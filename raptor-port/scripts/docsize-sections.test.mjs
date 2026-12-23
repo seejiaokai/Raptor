@@ -454,19 +454,28 @@ test('a new line opening with the new sections\' words is sent to them; a genera
 
 /* the fresh Opus read of e0ca4023ad (24 Dec 26), findings 1, 2, 3, 6, 8 and the advice */
 const LIST = '## Open its section first'
-/* the real page's list: each bullet's line number */
-const realList = page => { const ls = page.split('\n'), i = ls.indexOf(LIST), j = ls.findIndex((l, k) => k > i && l.startsWith('## ')); assert.ok(i > 0 && j > i, 'the page has no list: update this test'); return ls.map((l, k) => k).filter(k => k > i && k < j && ls[k].startsWith('- ')) }
+/* The bullets of the real page's list, each { from, to: its lines' indexes, text: joined }. The two tests on the real page
+   below run on every pull request, so they hold whatever the list says today: a section may have two bullets, a bullet two
+   sections or a second line, and no ruling is named (the second fresh read, 24 Dec 26: five ordinary edits the check
+   accepts had failed them). */
+const realList = page => {
+  const ls = page.split('\n'), sts = RL.statementsOf(page), i = sts.findIndex(s => s.text === LIST), j = sts.findIndex((s, k) => k > i && s.kind === 'heading')
+  assert.ok(i > 0 && j > i, 'the page has no list: update this test')
+  return sts.slice(i, j).filter(s => s.kind === 'bullet').map(s => { let to = s.line; while (ls[to]?.trim() && !/^\s*(?:[-*+]|\d+[.)])\s|^#/.test(ls[to])) to++; return { from: s.line - 1, to: to - 1, text: s.text } })
+}
+/* the guide's sections a bullet opens, in its own order */
+const opensOf = (text, names) => names.map(n => [text.indexOf('→ §' + n), n]).filter(([i]) => i >= 0).sort(([a, x], [b, y]) => a - b || y.length - x.length).map(([, n]) => n)
 
-test('the real page: any one line of its list dropped is a failure, and so is the whole list (finding 1)', () => {
-  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED), ls = page.split('\n'), at = realList(page)
-  assert.ok(at.length >= RL.guideSections(guide).length)
+test('the real page: a section whose every line in the list is gone is a failure, and so is the whole list (finding 1)', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED), ls = page.split('\n'), list = realList(page), names = RL.guideSections(guide).map(s => s.name)
+  const without = gone => ls.filter((l, i) => !gone.some(b => i >= b.from && i <= b.to)).join('\n')
   assert.deepEqual(RL.pointerProblems(page, guide, page), [])
-  for (const k of at) {
-    const got = RL.pointerProblems(ls.filter((l, i) => i !== k).join('\n'), guide, page)
-    assert.equal(got.length, 1, `${got.length} problems with this line gone: ${ls[k].slice(0, 80)}`)
-    assert.match(got[0], /has no line on how-we-work\.md pointing to it/)
+  for (const name of names) {
+    const own = list.filter(b => opensOf(b.text, names).includes(name))
+    assert.ok(own.length, name)
+    assert.ok(RL.pointerProblems(without(own), guide, page).some(p => p.startsWith(`§${name} of `) && /has no line on how-we-work\.md pointing to it/.test(p)), name)
   }
-  assert.ok(RL.pointerProblems(ls.filter((l, i) => !at.includes(i)).join('\n'), guide).length >= RL.guideSections(guide).length)
+  assert.ok(RL.pointerProblems(without(list), guide).length >= names.length)
 })
 
 test('only a line of the list saying when opens a section: not a mention, a bare name, or a line under another heading (finding 1)', () => {
@@ -497,15 +506,15 @@ test('a line that opens only a part of a section opens that part, and the part k
   assert.match(RL.pointerProblems(both, guide.replace('### The two accounts', '### Two accounts'), both).join(), /names the part "The two accounts", which §Compaction .* does not have/)
 })
 
-test('a new ruling on any line of the real page\'s list fails as that section\'s, and one changing a section\'s own ruling too (finding 3)', () => {
-  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED), ls = page.split('\n')
-  const strong = (pageNow, rows = new Map()) => RL.sortProblems({ pageNow, pageBase: page, guideNow: guide, rows, allowed: new Set() }).filter(p => p.strong).flatMap(p => p.sections.filter(s => s.strong).map(s => s.name))
-  for (const k of realList(page)) {
-    const name = /→ §([^.,\[]+)/.exec(ls[k])[1].trim()
-    assert.deepEqual(strong(ls.map((l, i) => i === k ? l + ' The kettle is filled twice before each start [D9301].' : l).join('\n')), [name], ls[k].slice(0, 80))
+test('a new ruling on any line of the real page\'s list fails as that section\'s, and one changing a ruling cited there too (finding 3)', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED), ls = page.split('\n'), names = RL.guideSections(guide).map(s => s.name)
+  const strong = ps => ps.filter(p => p.strong).flatMap(p => p.sections.filter(s => s.strong).map(s => s.name))
+  for (const b of realList(page)) {
+    const pageNow = ls.map((l, i) => i === b.to ? l + ' The kettle is filled twice before each start [D99301].' : l).join('\n')
+    assert.ok(strong(RL.sortProblems({ pageNow, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })).includes(opensOf(b.text, names)[0]), b.text.slice(0, 80))
   }
-  const rows = new Map([['D9302', row('D9302', 'It narrows D1033: less.')]])
-  assert.deepEqual(strong(page.replace('## Records\n', '## Records\n\n- The kettle is filled twice before each start [D9302].\n'), rows), ['Compaction'])
+  /* on the made-up page, whose rulings no one replaces */
+  assert.deepEqual(strong(run(add('- The kettle is filled twice before each start [D9302].', '## Records'), { rows: new Map([['D9302', row('D9302', 'It narrows D20: less.')]]) })), ['Compaction'])
 })
 
 test('a rule taken off the page, the guide only naming its number in words it already had, is noted for a reader (finding 2)', () => {
@@ -544,4 +553,50 @@ test('the sort\'s advice says when a rule goes on the page (D4500)', () => {
   const msg = RL.sortMessage(run(PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]'))[0])
   assert.match(msg, /state it in full there, its number beside it, not on the page/)
   assert.match(msg, /It goes on the page if most jobs need it, if a chat that sees only the page would do harm without it, or if in doubt \(D4500/)
+})
+
+/* the second fresh read, of 30f2953f94 (24 Dec 26), findings 2 to 5 */
+const TWO = { guide: GUIDE.replace('## Secrets and the repo', '### The two accounts\n- They take turns, one from Monday and one from Thursday [D50].\n\n## Secrets and the repo'),
+  whole: '- A compaction, held by a guard, or a change to its set-up → §Compaction' }
+test('a line meant to open one part but written another way fails, with the form to write (finding 2)', () => {
+  const page = after => PAGE.replace(TWO.whole, () => `- Changing accounts for the week → §Compaction${after}. Read it first.\n${TWO.whole}`)
+  assert.deepEqual(RL.pointerProblems(page(', only its part "The two accounts"'), TWO.guide), [])
+  for (const after of [', only the part "The two accounts"', ' — only its part "The two accounts"', ', only its part The two accounts', ' (only its part "The two accounts")', ', Only its part: "The two accounts"']) {
+    const got = RL.pointerProblems(page(after), TWO.guide)
+    assert.equal(got.length, 1, after)
+    assert.match(got[0], /^how-we-work\.md line 8 opens only a part of §Compaction, .* write it exactly so: → §Compaction, only its part "<the part's name, as its ### heading has it>"/, after)
+  }
+  /* other words after the name are free */
+  for (const after of [', under the heading that fits', ', its first part', '. Only he may say so', ', whose only rule binds here']) assert.deepEqual(RL.pointerProblems(page(after), TWO.guide), [], after)
+})
+
+test('a part\'s line gone: the failure names both ways out (finding 3)', () => {
+  const both = PAGE.replace(TWO.whole, () => `- Changing accounts for the week → §Compaction, only its part "The two accounts". Read it first.\n${TWO.whole}`)
+  const [p, ...more] = RL.pointerProblems(PAGE, TWO.guide, both)
+  assert.deepEqual(more, [])
+  assert.match(p, /add a bullet, .*; or write the part's name, "The two accounts", in the line that still opens §Compaction$/)
+})
+
+test('the names on a "When-needed guide:" line are checked, two on a line too, and no other sentence\'s (finding 4)', () => {
+  const at = line => PAGE.replace('More: §Compaction and §Overnight runs.', () => line), wrong = line => RL.pointerProblems(at(line), GUIDE).map(p => /points to §(.*), which is no section of/.exec(p)?.[1])
+  assert.deepEqual(wrong('When-needed guide: §Compaction and §Overnight runs.'), [])
+  assert.deepEqual(wrong('When-needed guide: §Compactions.'), ['Compactions'])
+  assert.deepEqual(wrong('When-needed guide: §Compaction and §Night runs.'), ['Night runs'])
+  assert.deepEqual(wrong('When-needed guide: §Saving the chat and §Night runs.'), ['Saving the chat', 'Night runs'])
+  assert.deepEqual(wrong('When-needed guide: §Saving the chat, §Overnight runs, and §Night runs.'), ['Saving the chat', 'Night runs'])
+  for (const other of ['When-needed guide: §Compaction. For what to read first, see `doc-structure.md` §What a chat reads.', 'See `record-decisions.md` §The rule.', 'The when-needed guide: §Night runs was its name once.', '- The checklist sends a walk to §2a of the order [D1, D2].']) assert.deepEqual(wrong(other), [], other)
+})
+
+test('a section\'s name may hold a comma, a full stop or a colon: the longest real name at that place is the one meant (finding 5)', () => {
+  const name = 'Power cuts, storms: heat etc. (all of it)', more = `${GUIDE}\n## Power cuts\n- A power cut is told to him at once by the chat [D40].\n\n## ${name} — what to do\n- When the power fails the chat saves first, then waits [D50].\n`
+  const page = PAGE.replace(TWO.whole, () => `- The lights going out on his PC → §Power cuts.\n- A power cut on his PC, or a storm → §${name}. Save first.\n${TWO.whole}`), live = withRow(full('D40'), full('D50'))
+  assert.deepEqual(RL.pointerProblems(page, more), [])
+  assert.deepEqual(owed({ live, page, guide: more }), [])
+  /* the longer name's line does not open the shorter section */
+  assert.deepEqual(RL.pointerProblems(page.replace('→ §Power cuts.', '→ the dark.'), more).map(p => p.split(' of ')[0]), ['§Power cuts'])
+  /* the older pointer and the bare line read it too, and a new ruling on such a line is tied to it */
+  assert.deepEqual(RL.pointerProblems(page.replace('More: §Compaction and', () => `When-needed guide: §${name} and §Compaction, §Power cuts and`), more), [])
+  const old = page + `- Before a storm, open \`raptor-port/docs/how-we-work-when-needed.md\` §${name} [D50].\n`
+  assert.deepEqual(RL.pointerProblems(old, more), [])
+  assert.deepEqual(sectionsOf(run(old.replace('(all of it) [D50]', '(all of it) [D50, D90]'), { pageBase: old, guide: more })), ['D90:' + name])
 })

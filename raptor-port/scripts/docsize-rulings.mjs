@@ -677,21 +677,43 @@ export function guideSections(text) {
   }
   return out
 }
-/* the section a "§…" names: its heading's name, whole — "§Compactions" is not §Compaction (the Opus read's tidiness note) */
-const sectionNamed = (secs, said) => { const s = (said || '').trim().toLowerCase(); return secs.find(x => { const n = x.name.toLowerCase(); return s.startsWith(n) && !/[\p{L}\p{N}]/u.test(s.charAt(n.length)) }) || null }
+/* the section named where `text` starts, just after a "§": its heading's name, whole — "§Compactions" is not §Compaction (the
+   Opus read's tidiness note) — and the longest that fits, so a name may hold a comma or a full stop, which cut it short
+   while the page's words alone said where a name ended (the second fresh read, 24 Dec 26) */
+const sectionNamed = (secs, text) => {
+  const s = text.toLowerCase(), fits = secs.filter(x => { const n = x.name.toLowerCase(); return s.startsWith(n) && !/[\p{L}\p{N}]/u.test(s.charAt(n.length)) })
+  return fits.sort((a, b) => b.name.length - a.name.length)[0] || null
+}
+/* a name that is no section's, as far as it can be read: up to the next mark or § */
+const unknownName = text => (/^[^`|;:,.\[(§]*/.exec(text)[0]).replace(/\s+and\s*$/, '').trim()
+/* every § a pattern ends on, read against the guide's sections: [{ sec: the section or null, said, after: what follows }] */
+const namesAt = (text, re, secs) => [...text.matchAll(re)].map(m => { const rest = text.slice(m.index + m[0].length), sec = sectionNamed(secs, rest), said = sec ? sec.name : unknownName(rest); return { sec, said, after: rest.slice(said.length) } })
 /* "…when-needed.md` §X", "…when-needed.md`, §X"; a follow-on opens "Of that section:", "Also of it, …:" (Fable's
    review 7, 11 Dec 26: a comma before §, or words before the colon, had made a pointer line read as general) */
-const POINTS = /how-we-work-when-needed\.md`?[,\s]*§\s*([^`|;:,.\[(]+)/g
+const POINTS = /how-we-work-when-needed\.md`?[,\s]*§\s*/g
 const FOLLOW_ON = /^(?:Of that section|Also of it|Also stated there|Of the diet)\b[^:]{0,40}:/i
 /* "<when> → §X": the shape of the list at the top of the page (D4500) */
-const ARROW = /→\s*§\s*([^`|;:,.\[(]+)/g
+const ARROW = /→\s*§\s*/g
 /* what a line of the page says it points to, in the three shapes a pointer line is written */
-const saidOn = st => { const said = [...st.text.matchAll(POINTS)].map(m => m[1]), of = /^Of §([^:]+):/.exec(st.text); if (of) said.push(of[1]); return [...said, ...[...st.text.matchAll(ARROW)].map(m => m[1])] }
+const saidOn = (st, secs) => [...namesAt(st.text, POINTS, secs), ...(/^Of §[^:]+:/.test(st.text) ? namesAt(st.text, /^Of §\s*/g, secs) : []), ...namesAt(st.text, ARROW, secs)]
+/* the names on a line that only says which section a heading's further rules are in, "When-needed guide: §X and §Y." — the
+   names one after another, up to the first word that is not one: a § later on the line may be another file's */
+function namesOnGuideLine(st, secs) {
+  const head = /^When-needed guide:/.exec(st.text), out = []
+  if (!head) return out
+  for (let rest = st.text.slice(head[0].length); ;) {
+    const next = /^(?:\s|,|;|\band\b)*§\s*/.exec(rest)
+    if (!next) return out
+    const [name] = namesAt(rest, /^(?:\s|,|;|\band\b)*§\s*/g, secs)
+    out.push(name); rest = name.after
+  }
+}
 /* WHAT OPENS A SECTION (D4500): a rule may stand in the guide alone only while the list at the top of the page names its
    section AND when to open it. So only a bullet under OPEN_FIRST counts, with words before its "→ §X". Any "§X" on the page
    once did: with a bare "More: §X" under a heading, the whole list could be deleted unseen (the fresh Opus read, 24 Dec
-   26). A bullet going on `, only its part "Y"` opens that part alone, the guide's "### Y".
-   [{ name, part: Y or null, text }] */
+   26). A bullet going on `, only its part "Y"` opens that part alone, the guide's "### Y". One saying "only" any other way
+   is `unread`: it had opened the whole section without a word (the second fresh read, 24 Dec 26).
+   [{ name, part: Y or null, unread, line, text }] */
 export const OPEN_FIRST = '## Open its section first'
 function openings(page, secs) {
   const out = []
@@ -699,9 +721,9 @@ function openings(page, secs) {
   for (const st of statementsOf(page)) {
     if (isTitle(st) || isSection(st)) { on = st.text === OPEN_FIRST; continue }
     if (!on || st.kind !== 'bullet' || (st.text.split('→')[0].match(/[\p{L}\p{N}]+/gu) || []).length < 2) continue
-    for (const m of st.text.matchAll(ARROW)) {
-      const sec = sectionNamed(secs, m[1]), part = /^,?\s*only its part ["“]([^"”]+)["”]/.exec(st.text.slice(m.index + m[0].length))
-      if (sec) out.push({ name: sec.name, part: part ? part[1].trim() : null, text: st.text })
+    for (const { sec, after } of namesAt(st.text, ARROW, secs)) {
+      const part = /^,?\s*only its part ["“]([^"”]+)["”]/.exec(after)
+      if (sec) out.push({ name: sec.name, part: part ? part[1].trim() : null, unread: !part && /^[\s,;:(—–-]*only\b/i.test(after), line: st.line, text: st.text })
     }
   }
   return out
@@ -733,7 +755,7 @@ export function pointerProblems(pageNow, guideNow, pageBase = '') {
   /* a guide gone or emptied would switch the whole sort off (Astra 3, 11 Dec 26) */
   if (!secs.length) return [`${WHEN_NEEDED} is missing or has no "## " sections — the general rulings page points to its sections (D2460, D3475): restore it from the base`]
   for (const st of sts) {
-    for (const s of saidOn(st)) { if (!sectionNamed(secs, s)) out.push(`${stem(GENERAL_PAGE)} line ${st.line} points to §${s.trim()}, which is no section of ${WHEN_NEEDED} — a section renamed or gone: point the line at the section's name as the guide's heading has it`) }
+    for (const { sec, said } of [...saidOn(st, secs), ...namesOnGuideLine(st, secs)]) { if (!sec) out.push(`${stem(GENERAL_PAGE)} line ${st.line} points to §${said}, which is no section of ${WHEN_NEEDED} — a section renamed or gone: point the line at the section's name as the guide's heading has it`) }
   }
   const opens = openings(pageNow, secs), at = placed(guideNow), parts = name => new Set(at.filter(p => p.sec === name && p.part).map(p => p.part))
   const none = what => `${what} has no line on ${stem(GENERAL_PAGE)} pointing to it under "${OPEN_FIRST}" — a chat is told there when to open it, or never reads its rules (D4500): add a bullet, the moment first, then "→ §" and the section's name as the guide's heading has it`
@@ -741,8 +763,9 @@ export function pointerProblems(pageNow, guideNow, pageBase = '') {
     const own = opens.filter(o => o.name === s.name), lost = at.some(p => p.sec === s.name && p.st.kind !== 'heading' && !openedBy(opens, p.sec, p.part))
     if (!own.length) out.push(none(`§${s.name} of ${WHEN_NEEDED}`))
     else if (lost) out.push(none(`§${s.name} of ${WHEN_NEEDED}, outside ${own.map(o => `"${o.part}"`).join(', ')},`))
+    for (const o of own) if (o.unread) out.push(`${stem(GENERAL_PAGE)} line ${o.line} opens only a part of §${s.name}, in words the check cannot read, which would open the whole section — write it exactly so: → §${s.name}, only its part "<the part's name, as its ### heading has it>"`)
     for (const o of own) if (o.part && !parts(s.name).has(o.part)) out.push(`${stem(GENERAL_PAGE)} names the part "${o.part}", which §${s.name} of ${WHEN_NEEDED} does not have — write the part's name as its "### " heading has it`)
-    for (const o of openings(pageBase, secs)) if (o.name === s.name && o.part && parts(s.name).has(o.part) && !own.some(n => n.text.includes(o.part))) out.push(none(`The part "${o.part}" of §${s.name} of ${WHEN_NEEDED}`))
+    for (const o of openings(pageBase, secs)) if (o.name === s.name && o.part && parts(s.name).has(o.part) && !own.some(n => n.text.includes(o.part))) out.push(none(`The part "${o.part}" of §${s.name} of ${WHEN_NEEDED}`) + (own.length ? `; or write the part's name, "${o.part}", in the line that still opens §${s.name}` : ''))
   }
   return out
 }
@@ -755,7 +778,7 @@ function pointersOf(statements, secs) {
     /* a pointer line names the guide's file before the §, opens "Of §X:", or is the list's "<when> → §X" (without which a
        ruling put on a list line was no longer tied to its section — the fresh Opus read, 24 Dec 26). A bare "§X" at the end
        of a general line ("account rota: §Compaction") does not make the whole line the section's (the fix read's 2) */
-    for (const s of saidOn(st)) { own = sectionNamed(secs, s); if (own) break }
+    own = saidOn(st, secs).find(s => s.sec)?.sec || null
     if (!own && prev && FOLLOW_ON.test(st.text)) own = prev
     prev = own
     return own ? own.name : null
@@ -835,7 +858,7 @@ export function sortProblems({ pageNow, pageBase, guideNow, guideBase = guideNow
       /* its full row: where it says it lives, and the rulings it changes */
       const cells = rows.get(d)
       if (cells) {
-        for (const m of (cells[cells.length - 1] || '').matchAll(POINTS)) { const s = sectionNamed(secs, m[1]); if (s) hint(s.name, `its full row names §${s.name}`) }
+        for (const { sec } of namesAt(cells[cells.length - 1] || '', POINTS, secs)) if (sec) hint(sec.name, `its full row names §${sec.name}`)
         const changed = new Set()
         for (const cell of [cells[2], cells[3]]) for (const m of (cell || '').matchAll(VERB)) changed.add(m[2])
         for (const [older, oc] of rows) if (older !== d && marksOf(oc).has(d)) changed.add(older)
