@@ -228,9 +228,9 @@ sign-in card true sign-in boxes
   [pic e15d-21-edit-foot.png]
 ["DIV.pl-inpnote \"To take an input off, press Reject on it\" 40,-140","DIV.pl-row gr-frominput \"MEETING09:0017:00ZenithC+ addDesk / staf\" 40,-58","DIV.pl-row gr-frominput \"APPOINTMENT10:0011:00BoltC+ addLATEHSP b\" 40,28","DIV.pl-row gr-frominput \"ATTACHCGambitC+ addKeen for any wave\" 40,243","DIV.sub plist one sec sec-inp \"⠿Personal Inputs3 inputs · 3 on programm\" 31,355","BUTTON.ntx inpedit \"OML\" 46,760","SPAN.t t-s txed inpt \"\" 238,757","SPAN.t t-e txed inpt \"\" 290,757","SPAN.ntx txed inpt \"Medical leave 13 Jul\" 424,760","BUTTON.ntx inpedit \"ATT C\" 46,799","SPAN.t t-s txed inpt \"\" 238,796","SPAN.t t-e txed inpt \"\" 290,796","SPAN.ntx txed inpt \"Medically down\" 424,799","DIV.pl-inpnote \"To take an input off, press Reject on it\" 604,-945"]
 !! Error: Retry the whole walk with a higher WALK_BROWSERS or split the group.
-    at enter (file:///home/user/Raptor/raptor-port/scripts/pc-places.mjs:794:13)
-    at async bookWalk (file:///home/user/Raptor/raptor-port/scripts/pc-places.mjs:942:16)
-    at async engine.<computed> [as launch] (file:///home/user/Raptor/raptor-port/scripts/pc-browser.mjs:53:53)
+    at enter (raptor-port/scripts/pc-places.mjs:794:13)
+    at async bookWalk (raptor-port/scripts/pc-places.mjs:942:16)
+    at async engine.<computed> [as launch] (raptor-port/scripts/pc-browser.mjs:53:53)
     at async G.world (file:///tmp/w/daemon.mjs:16:16)
     at async Module.default (file:///tmp/w/e15i.mjs?t=1797982264037:7:13)
     at async Server.<anonymous> (file:///tmp/w/daemon.mjs:80:136)
@@ -1540,3 +1540,847 @@ pressed its title bar ["events-sheet|bidsheet|z80|160,535 1120x351|Events","win-
    Escape 2: gone ["bidsheet:Events"] new [] keys body. " 142TALONEdit Schedul" 
   [pic e26dd-x-esc3.png]
    Escape 3: gone [] new [] keys body. " 142TALONEdit Schedul" 
+--- g5a.mjs 2026-12-22T23:50:53.207Z
+== world g5d (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #notifyBell @1113,28
+  text ^149$ -> 149
+  press [data-wtx] @907,131
+  key Escape
+  press #logout @1252,28
+  signed in ad9
+  press #topnav a[data-page="leavewar"] @628,28
+  press [data-testid="open-chip"] @179,162
+  press [data-testid="od-month-2026-07"] @743,768
+149 July Open for bidding 14 Jul – 31 Jul
+  key Escape
+  press #logout @1237,28
+  signed in ad
+  press #notifyBell @1113,28
+  [pic g5d-1-bell.png]
+  key Escape
+--- e29a.mjs 2026-12-22T23:52:28.596Z
+== world e29d (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="inputs"] @422,28
+  text Zenith -> EveryoneALL AVAILALLAceAnvilBasherBladeB
+  press [data-wtx] @978,91
+["win-inputedit|floatwin inpedwin front|z411|994,96 430x780|Zenith · 13 Jul"]
+  [pic e29d-i-0.png]
+  [pic e29d-i1-lists-0.png]
+  [pic e29d-i1-lists.png]
+  press .dcal-title @1104,603
+lists in front 35/49
+after the arrows {"title":"July 2026▾","lists":true,"box":""} keys button.wc-today[inpEdCal-today] ""
+  [pic e29d-i1-arrows.png]
+[i1] up ["floatwin:Zenith · 13 Jul",".dcal"] {"title":"July 2026▾","lists":true,"box":""}
+  [pic e29d-i1-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"title":"July 2026›","lists":false,"box":""}
+  [pic e29d-i1-esc2.png]
+   Escape 2: gone ["floatwin:Zenith · 13 Jul",".dcal"] new [] keys body.in-cal " 142TALONEdit Schedul" {"title":"-","lists":false,"box":""}
+  [pic e29d-i1-esc3.png]
+   Escape 3: gone [] new [] keys body.in-cal " 142TALONEdit Schedul" {"title":"-","lists":false,"box":""}
+--- e29b.mjs 2026-12-22T23:52:53.038Z
+  press .dcal-title @1104,603
+  [pic e29d-i2-moved.png]
+[i2] keys into the list, tabs 2 {"title":"August 2026▾","lists":true,"box":""} div.dcal-col[inpEdCal-months] "JulyAugustSeptemberOctoberNove"
+[i2] up ["floatwin:Zenith · 13 Jul",".dcal"] {"title":"August 2026▾","lists":true,"box":""}
+  [pic e29d-i2-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29d-i2-esc2.png]
+   Escape 2: gone ["floatwin:Zenith · 13 Jul",".dcal"] new [] keys body.in-cal " 142TALONEdit Schedul" {"title":"-","lists":false,"box":""}
+  [pic e29d-i2-esc3.png]
+   Escape 3: gone [] new [] keys body.in-cal " 142TALONEdit Schedul" {"title":"-","lists":false,"box":""}
+  press .dcal-title @1104,603
+  press #inpEditRmk @1166,531
+  [pic e29d-i3-untouched.png]
+[i3 box untouched] up ["floatwin:Zenith · 13 Jul",".dcal"] {"rmk":"Desk / staff work","title":"July 2026▾","lists":true,"ask":false}
+  [pic e29d-i3 box untouched-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"rmk":"Desk / staff work","title":"July 2026›","lists":false,"ask":false}
+  [pic e29d-i3 box untouched-esc2.png]
+   Escape 2: gone ["floatwin:Zenith · 13 Jul",".dcal"] new [] keys body.in-cal " 142TALONEdit Schedul" {"lists":false,"ask":false}
+  [pic e29d-i3 box untouched-esc3.png]
+   Escape 3: gone [] new [] keys body.in-cal " 142TALONEdit Schedul" {"lists":false,"ask":false}
+  press .dcal-title @1104,603
+  press #inpEditRmk @1166,531
+  [pic e29d-i4-typed.png]
+[i4 box typed] up ["floatwin:Zenith · 13 Jul",".dcal"] {"rmk":"Desk / staff workhalf","title":"July 2026▾","lists":true,"ask":false}
+  [pic e29d-i4 box typed-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"rmk":"Desk / staff workhalf","title":"July 2026›","lists":false,"ask":false}
+  [pic e29d-i4 box typed-esc2.png]
+   Escape 2: gone [] new ["inped-xask:Unsaved changes"] keys button.abtn.primary[inped-escask-stay] "" {"rmk":"Desk / staff workhalf","title":"July 2026›","lists":false,"ask":true}
+  [pic e29d-i4 box typed-esc3.png]
+   Escape 3: gone ["inped-xask:Unsaved changes"] new [] keys body.in-cal " 142TALONEdit Schedul" {"rmk":"Desk / staff workhalf","title":"July 2026›","lists":false,"ask":false}
+  [pic e29d-i4 box typed-esc4.png]
+   Escape 4: gone [] new ["inped-xask:Unsaved changes"] keys button.abtn.primary[inped-escask-stay] "" {"rmk":"Desk / staff workhalf","title":"July 2026›","lists":false,"ask":true}
+  press [data-testid="inped-escask-go"] @1237,223
+[] record []
+["LL","OL","OIL","CCL","PL","FCL","EL","CL","HL","OML","ATT C","ATT B","Upchit","Training","CSE","Meeting","Attach","Personal","Appointment","Duty","Event","OD","Other"]
+--- e29c.mjs 2026-12-22T23:53:16.780Z
+  [pic e29d-u-0.png]
+  PRESS not on screen: #inpEditUpDate
+calendar in front null {"title":"July 2026›","lists":false,"box":""}
+  [pic e29d-u-lists-0.png]
+  [pic e29d-u-lists.png]
+  press .dcal-title @1104,449
+lists in front 81/81 points in front
+  [pic e29d-u-a-moved.png]
+[u-a] keys into the list, tabs 2 {"title":"August 2026▾","lists":true,"box":""} div.dcal-col[inpEdCal-months] "JulyAugustSeptemberOctoberNove"
+[u-a] up ["floatwin:Zenith · 13 Jul",".dcal"] {"title":"August 2026▾","lists":true,"box":""}
+  [pic e29d-u-a-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29d-u-a-esc2.png]
+   Escape 2: gone [] new ["inped-xask:Unsaved changes"] keys button.abtn.primary[inped-escask-stay] "" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29d-u-a-esc3.png]
+   Escape 3: gone ["inped-xask:Unsaved changes"] new [] keys body.in-cal " 142TALONEdit Schedul" {"title":"August 2026›","lists":false,"box":""}
+["win-inputedit|floatwin inpedwin front|z411|994,96 430x780|Zenith · 13 Jul"]
+["win-inputedit|floatwin inpedwin front|z411|994,96 430x780|Zenith · 13 Jul"] record []
+  PRESS not on screen: #inpEditUpDate
+  press .dcal-title @1104,449
+keys from the pop-up calendar to the bell 24 button#notifyBell.bellbtn ""
+{"title":"August 2026›","lists":false,"box":""} button.abtn.primary[inped-escask-stay] ""
+bell first: tabs -1
+  [pic e29d-u-bell.png]
+then keys to the date box -1 button#inListBtn.abtn ""
+  [pic e29d-u-bellcal.png]
+[u-b] up ["floatwin:Zenith · 13 Jul",".dcal"] {"title":"August 2026›","lists":false,"box":""}
+  [pic e29d-u-b-esc1.png]
+   Escape 1: gone [] new ["inped-xask:Unsaved changes"] keys button.abtn.primary[inped-escask-stay] "" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29d-u-b-esc2.png]
+   Escape 2: gone ["inped-xask:Unsaved changes"] new [] keys body. " 142TALONEdit Schedul" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29d-u-b-esc3.png]
+   Escape 3: gone [] new ["inped-xask:Unsaved changes"] keys button.abtn.primary[inped-escask-stay] "" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29d-u-b-esc4.png]
+   Escape 4: gone ["inped-xask:Unsaved changes"] new [] keys body. " 142TALONEdit Schedul" {"title":"August 2026›","lists":false,"box":""}
+--- e29d.mjs 2026-12-22T23:53:35.868Z
+  press #inpEditCancel @1313,851
+!! page.evaluate: TypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:143)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at s.ev (/tmp/w/daemon.mjs:30:25)
+    at Module.default (/tmp/w/e29d.mjs?t=1797983615867:8:21)
+    at async Server.<anonymous> (/tmp/w/daemon.mjs:80:136)
+--- e29e.mjs 2026-12-22T23:53:38.976Z
+  [pic e29d-now.png]
+[null,"",0]
+--- e29f.mjs 2026-12-22T23:53:41.481Z
+  text ^Calendar$ -> Calendar
+  press [data-wtx] @795,91
+  press .dcal-title @1104,603
+to the bell 36
+  [pic e29d-v-list-then-bell.png]
+[v] up ["floatwin:Zenith · 13 Jul",".bell-list",".dcal"] {"title":"July 2026▾","lists":true,"box":""}
+  [pic e29d-v-esc1.png]
+   Escape 1: gone [".bell-list"] new [] keys button#notifyBell.bellbtn "" {"title":"July 2026▾","lists":true,"box":""}
+  [pic e29d-v-esc2.png]
+   Escape 2: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"title":"July 2026›","lists":false,"box":""}
+to the bell 36
+to the month name 38
+  [pic e29d-w-bell-then-list.png]
+[w] up ["floatwin:Zenith · 13 Jul",".dcal"] {"title":"July 2026▾","lists":true,"box":""}
+  [pic e29d-w-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"title":"July 2026›","lists":false,"box":""}
+  [pic e29d-w-esc2.png]
+   Escape 2: gone ["floatwin:Zenith · 13 Jul",".dcal"] new [] keys body.in-cal " 142TALONEdit Schedul" {"title":"-","lists":false,"box":""}
+  PRESS not on screen: [data-testid="inpEdCal-day-2026-07-16"]
+  PRESS not on screen: #inpEditSave
+[] 
+record []
+  press #topnav a[data-page="leavewar"] @627,28
+  PRESS not on screen: [data-testid="bid-postout"]
+["bid-picker|bidsheet|z80|440,627 560x259|Place a bid"]
+--- e29g.mjs 2026-12-22T23:53:56.984Z
+  [pic e29d-p-00.png]
+["portion-pm|PM|739","span-range|Pick a range|739","bid-LL|LL11.5|774","bid-OL|OL11.5|774","bid-OIL|OIL−1|774","bid-CCL|CCL1|774","bid-FCL|FCL4|809","bid-PL|PL0.5|809","bid-EL|EL3|809","bid-CL|CL−1|809","bid-file-CSE|CSE|844","bid-file-OD|OD|844","bid-oil|Grant OIL|844","bid-more|⋯|844"]
+  press [data-testid="bid-cancel"] @978,657
+  press #topnav a[data-page="inputs"] @421,28
+  [pic e29d-pick-0.png]
+  [pic e29d-pick.png]
+  press [data-testid="inpEdCal-day-2026-07-16"] @1185,757
+  [pic e29d-saved-0.png]
+  [pic e29d-saved.png]
+  press #inpEditSave @1381,851
+[] 
+record ["~ ls:raptor:inputs/imrjy279tvn7v8o: {\"person\":\"vinci\",\"date\":\"Jul 16\",\"allday\":false,\"s\":540,\"e\":1020,\"type\":\"Meeting\",\"remarks\":\"Desk / staff work\",\"mod\":\"2026-07-14\",\"by\":\"stiff\",\"at\":1782464160000,\"modBy\":\"stiff\",\"modAt\":1783990892134,\"yr\":2026,\"iid\":\"imrjy","+ ls:raptor:changes/cmrjy27c051a5iv-1: {\"type\":\"inputs.batch\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:01:32.172Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imrjy279tvn7v8o\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmrjy467v2a0m\",\"op\":\"put\"},{\"table\":","+ ls:raptor:settings/elog:mrjy278k068m.000001: {\"t\":1783990892170,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-16\",\"key\":\"\",\"lbl\":\"Zenith · Meeting · dates\",\"from\":\"13 Jul\",\"to\":\"16 Jul\",\"wdate\":\"2026-07-13\",\"iid\":\"imrjy279tvn7v8o\",\"itype\":\"Meeting\",\"","+ ls:raptor:notices/nmrjy467v2a0m: {\"id\":\"nmrjy467v2a0m\",\"to\":\"vinci\",\"by\":\"stiff\",\"at\":1783990892155,\"iid\":\"imrjy279tvn7v8o\",\"name\":\"Meeting\",\"day\":\"2026-07-16\",\"what\":[{\"k\":\"when\",\"a\":\"2026-07-16\",\"b\":\"2026-07-16\"}],\"u\":\"u142\"}"]
+--- e29h.mjs 2026-12-22T23:54:06.978Z
+  press #topnav a[data-page="leavewar"] @627,28
+  PRESS not on screen: [data-testid="bid-more"]
+  PRESS not on screen: [data-testid="bid-postout"]
+[]
+--- e29h.mjs 2026-12-22T23:54:11.889Z
+  press #topnav a[data-page="leavewar"] @627,28
+[4408.84375,715] []
+  [pic e29d-p-x.png]
+  PRESS not on screen: [data-testid="bid-more"]
+  PRESS not on screen: [data-testid="bid-postout"]
+[]
+--- e29h.mjs 2026-12-22T23:54:16.632Z
+  press #topnav a[data-page="leavewar"] @627,28
+  text ^JUL$ -> JUL
+  press [data-wtx] @324,204
+[909.84375,715] ["td.act[cell-mamba-2026-07-28]","tr[row-mamba]","tbody.mxbody","table.mx","div.mx-wrap","div.mx-outer.lw-sda.lw-pinsda"]
+  [pic e29d-p-x.png]
+  press [data-testid="bid-more"] @923,859
+  [pic e29d-p-1-0.png]
+  [pic e29d-p-1.png]
+  press [data-testid="bid-postout"] @912,776
+["bid-picker|bidsheet|z80|440,611 560x275|Post out"]
+--- e29i.mjs 2026-12-22T23:54:30.021Z
+  [pic e29d-p2-cal-0.png]
+  [pic e29d-p2-cal.png]
+  press [data-testid="po-date"] @584,765
+calendar in front 81/81 points in front
+  [pic e29d-p2-lists-0.png]
+  [pic e29d-p2-lists.png]
+  press .dcal-title @551,420
+lists in front 81/81 points in front
+  [pic e29d-p2-moved.png]
+[p2] keys into the list, tabs 2 {"title":"August 2026▾","lists":true,"box":""} div.dcal-col[dcal-months] "JulyAugustSeptemberOctoberNove"
+[p2] up ["bidsheet:Post out","dcal-card:Post Sidewinder out from — pick a date",".dcal"] {"date":"Tue 28 Jul 26▾","title":"August 2026▾","lists":true}
+  [pic e29d-p2-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"date":"Tue 28 Jul 26▾","title":"August 2026›","lists":false}
+  [pic e29d-p2-esc2.png]
+   Escape 2: gone ["dcal-card:Post Sidewinder out from — pick a date",".dcal"] new [] keys button.datebox.dateinput[po-date] "" {"date":"Tue 28 Jul 26▾","lists":false}
+  [pic e29d-p2-esc3.png]
+   Escape 3: gone ["bidsheet:Post out"] new [] keys body. " 142TALONEdit Schedul" {"lists":false}
+record []
+  press [data-testid="bid-more"] @923,859
+  press [data-testid="bid-postout"] @912,776
+  press [data-testid="po-date"] @584,765
+  press .dcal-title @551,420
+bell from the calendar -1 button.dcal-title.is-open[dcal-title] ""
+Tab inside -1 button.dcal-title.is-open[dcal-title] ""
+  [pic e29d-p3-trapped.png]
+[p3] up ["bidsheet:Post out","dcal-card:Post Sidewinder out from — pick a date",".dcal"] {"date":"Tue 28 Jul 26▾","title":"July 2026▾","lists":true}
+  [pic e29d-p3-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"date":"Tue 28 Jul 26▾","title":"July 2026›","lists":false}
+  [pic e29d-p3-esc2.png]
+   Escape 2: gone ["dcal-card:Post Sidewinder out from — pick a date",".dcal"] new [] keys button.datebox.dateinput[po-date] "" {"date":"Tue 28 Jul 26▾","lists":false}
+bell from the sheet -1 button.datebox.dateinput[po-date] ""
+  [pic e29d-p4-bell.png]
+["bid-picker|bidsheet|z80|440,611 560x275|Post out","dcal-card|dcal-card|zauto|453,389 336x352|Post Sidewinder out from — pick a date"]
+to the date box -1
+  PRESS not on screen: .dcal-title
+  [pic e29d-p4-bell-then-lists.png]
+[p4] up ["bidsheet:Post out"] {"date":"Tue 28 Jul 26▾","lists":false}
+  [pic e29d-p4-esc1.png]
+   Escape 1: gone ["bidsheet:Post out"] new [] keys body. " 142TALONEdit Schedul" {"lists":false}
+  [pic e29d-p4-esc2.png]
+   Escape 2: gone [] new [] keys body. " 142TALONEdit Schedul" {"lists":false}
+  [pic e29d-p4-esc3.png]
+   Escape 3: gone [] new [] keys body. " 142TALONEdit Schedul" {"lists":false}
+  [pic e29d-p4-esc4.png]
+   Escape 4: gone [] new [] keys body. " 142TALONEdit Schedul" {"lists":false}
+record []
+--- e29j.mjs 2026-12-22T23:54:58.850Z
+  press [data-testid="bid-more"] @923,859
+  press [data-testid="bid-postout"] @912,776
+  press [data-testid="po-date"] @584,765
+  [pic e29d-p5-pick-0.png]
+  [pic e29d-p5-pick.png]
+  press [data-testid="dcal-day-2026-07-30"] @621,662
+Thu 30 Jul 26▾ ["bid-picker|bidsheet|z80|440,611 560x275|Post out"]
+  [pic e29d-p5-saved-0.png]
+  [pic e29d-p5-saved.png]
+  press [data-testid="po-confirm"] @497,858
+record ["+ ls:raptor:leavewar/u142@profile:mamba: {\"post\":{\"id\":\"mamba\",\"callsign\":\"Sidewinder\",\"seat\":\"pilot\",\"band\":\"instructor\",\"sxo\":true,\"from\":null,\"to\":\"2026-07-29\",\"q\":\"IP","+ ls:raptor:settings/elog:mrjy278k068m.000002: {\"t\":1783990953932,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-30\",\"key\":\"\",\"lbl\":\"Leave War · Sidewinder · posti","+ ls:raptor:changes/cmrjy27c051a5iv-2: {\"type\":\"lw.postout\",\"seqs\":[2],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:02:33.933Z\",\"items\":[{\"table\":\"LeavePersonProfile\",\"key\":\"leav"]
+  press #topnav a[data-page="tracker"] @711,28
+  [pic e29d-t-0.png]
+  [pic e29d-t1-cal-0.png]
+  [pic e29d-t1-cal.png]
+  press #popDoneDate @576,373
+  [pic e29d-t1-lists-0.png]
+  [pic e29d-t1-lists.png]
+  press .dcal-title @579,428
+lists 81/81 points in front
+  [pic e29d-t1-moved.png]
+[t1] keys into the list, tabs 2 {"title":"August 2026▾","lists":true,"box":""} div.dcal-col[dcal-months] "JulyAugustSeptemberOctoberNove"
+[t1] up ["pop:ACG-04 · STUDENT A","dcal-card:Done on — pick a date",".dcal"] {"title":"August 2026▾","lists":true,"box":""}
+  [pic e29d-t1-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29d-t1-esc2.png]
+   Escape 2: gone ["dcal-card:Done on — pick a date",".dcal"] new [] keys button#popDoneDate.datebox.trpopdate.is-notyet "" {"title":"-","lists":false,"box":""}
+  [pic e29d-t1-esc3.png]
+   Escape 3: gone ["pop:ACG-04 · STUDENT A"] new [] keys div#board.board " ST-01 ST-02" {"title":"-","lists":false,"box":""}
+  [pic e29d-t1-end.png]
+--- e29k.mjs 2026-12-22T23:55:20.618Z
+boxes ["searchE|name / callsign|","hSearch|Find event…|","epwIn||2"]
+  PRESS not on screen: #searchE
+keys to the date box 18 button#courseStart.datebox.is-empty ""
+  press .dcal-title @1194,315
+  [pic e29d-t2-false.png]
+[t2 typed false] up ["dcal-card:Course start — pick a date",".dcal"] {"find":"/","title":"July 2026▾","lists":true}
+  [pic e29d-t2 typed false-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"find":"/","title":"July 2026›","lists":false}
+  [pic e29d-t2 typed false-esc2.png]
+   Escape 2: gone ["dcal-card:Course start — pick a date",".dcal"] new [] keys button#courseStart.datebox.is-empty "" {"find":"/","lists":false}
+  [pic e29d-t2 typed false-esc3.png]
+   Escape 3: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"/","lists":false}
+  [pic e29d-t2 typed false-esc4.png]
+   Escape 4: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"/","lists":false}
+  PRESS not on screen: #searchE
+keys to the date box 0 button#courseStart.datebox.is-empty ""
+  press .dcal-title @1194,315
+  [pic e29d-t2-true.png]
+[t2 typed true] up ["dcal-card:Course start — pick a date",".dcal"] {"find":"/","title":"July 2026▾","lists":true}
+  [pic e29d-t2 typed true-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"find":"/","title":"July 2026›","lists":false}
+  [pic e29d-t2 typed true-esc2.png]
+   Escape 2: gone ["dcal-card:Course start — pick a date",".dcal"] new [] keys button#courseStart.datebox.is-empty "" {"find":"/","lists":false}
+  [pic e29d-t2 typed true-esc3.png]
+   Escape 3: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"/","lists":false}
+  [pic e29d-t2 typed true-esc4.png]
+   Escape 4: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"/","lists":false}
+  press #popDoneDate @576,373
+keys out of the calendar to the bell -1
+keys from the mark to the bell -1 button. ""
+  [pic e29d-t3.png]
+record []
+--- e29l.mjs 2026-12-22T23:55:42.880Z
+  press #hSearch @942,82
+#hSearch typed zzq keys to the date box 22
+  press .dcal-title @1194,315
+  [pic e29d-t4hSearch3.png]
+[t4hSearch3] up ["dcal-card:Course start — pick a date",".dcal"] {"find":"zzq","epw":"2","title":"July 2026▾","lists":true}
+  [pic e29d-t4hSearch3-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"find":"zzq","epw":"2","title":"July 2026›","lists":false}
+  [pic e29d-t4hSearch3-esc2.png]
+   Escape 2: gone ["dcal-card:Course start — pick a date",".dcal"] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+  [pic e29d-t4hSearch3-esc3.png]
+   Escape 3: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+  [pic e29d-t4hSearch3-esc4.png]
+   Escape 4: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+  PRESS not on screen: #epwIn
+#epwIn typed  keys to the date box 0
+  press .dcal-title @1194,315
+  [pic e29d-t4epwIn0.png]
+[t4epwIn0] up ["dcal-card:Course start — pick a date",".dcal"] {"find":"zzq","epw":"2","title":"July 2026▾","lists":true}
+  [pic e29d-t4epwIn0-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"find":"zzq","epw":"2","title":"July 2026›","lists":false}
+  [pic e29d-t4epwIn0-esc2.png]
+   Escape 2: gone ["dcal-card:Course start — pick a date",".dcal"] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+  [pic e29d-t4epwIn0-esc3.png]
+   Escape 3: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+  [pic e29d-t4epwIn0-esc4.png]
+   Escape 4: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+  PRESS not on screen: #epwIn
+#epwIn typed 5 keys to the date box 0
+  press .dcal-title @1194,315
+  [pic e29d-t4epwIn1.png]
+[t4epwIn1] up ["dcal-card:Course start — pick a date",".dcal"] {"find":"zzq","epw":"2","title":"July 2026▾","lists":true}
+  [pic e29d-t4epwIn1-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"find":"zzq","epw":"2","title":"July 2026›","lists":false}
+  [pic e29d-t4epwIn1-esc2.png]
+   Escape 2: gone ["dcal-card:Course start — pick a date",".dcal"] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+  [pic e29d-t4epwIn1-esc3.png]
+   Escape 3: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+  [pic e29d-t4epwIn1-esc4.png]
+   Escape 4: gone [] new [] keys button#courseStart.datebox.is-empty "" {"find":"zzq","epw":"2","lists":false}
+record []
+  press #popDoneDate @576,378
+  [pic e29d-t5-pick-0.png]
+  [pic e29d-t5-pick.png]
+  press [data-testid="dcal-day-2026-07-10"] @693,543
+[".menu","#hSearchPanel","#pop","~#pop z60"] Fri 10 Jul 26▾
+--- e29m.mjs 2026-12-22T23:55:56.525Z
+  signed in ad
+SAVED ["~ ls:raptor:inputs/imrjy279tvn7v8o: {\"person\":\"vinci\",\"date\":\"Jul 16\",\"allday\":false,\"s\":540,\"e\":1020,\"type\":\"Meeting\",\"remarks\":\"Desk / staff work\",\"mod\":\"2026-07-14\",\"by\":\"stiff\",\"at\":1782464160000,\"modBy\":\"stiff\",\"modAt\":1783990892134,\"yr\":2026,\"iid\":\"imrjy279tvn7v8o\",\"ord\":9216,\"acc\":\"g\"}","+ ls:raptor:changes/cmrjy27c051a5iv-1: {\"type\":\"inputs.batch\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:01:32.172Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imrjy279tvn7v8o\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmrjy467v2a0m\",\"op\":\"put\"},{\"table\":\"EditLog\",\"key\":\"settings/elog:mrjy278k","+ ls:raptor:tracker/u142@v3:cmrjy5jcmgs5cni:sb2026:enr:smrjy5jcrz1uzak: {\"id\":\"smrjy5jcrz1uzak\",\"name\":\"STUDENT A\",\"ord\":1024}","+ ls:raptor:tracker/u142@v3:master:chart:sb2026: {\"id\":\"sb2026\",\"name\":\"2026\",\"base\":\"2026\"}","+ ls:ocuLocal:who:stiff:lastCourse: cmrjy5jcmgs5cni","+ ls:raptor:tracker/u142@v3:master:chart:sbagaa2026: {\"id\":\"sbagaa2026\",\"name\":\"A/G - A/A 2026\",\"base\":\"A/G - A/A 2026\"}","+ ls:ocuLocal:who:stiff:lastCourseAt: u142","+ ls:raptor:tracker/u142@v3:cmrjy5jcmgs5cni:idmig: 1","+ ls:raptor:tracker/u142@v3:seedstamp: 2026-07-22T00:30:11.314Z","+ ls:raptor:tracker/u142@v3:eventinfomig: 1","+ ls:raptor:tracker/u142@v3:cmrjy5jcmgs5cni:sb2026:enr:smrjy5jcrtaffta: {\"id\":\"smrjy5jcrtaffta\",\"name\":\"STUDENT B\",\"ord\":2048}","+ ls:raptor:tracker/u142@v3:cmrjy5jcmgs5cni:plan: {\"sylId\":\"sb2026\",\"mode\":\"pace\",\"epw\":2,\"target\":null,\"target2\":null,\"lulls\":[]}","+ ls:raptor:leavewar/u142@profile:mamba: {\"post\":{\"id\":\"mamba\",\"callsign\":\"Sidewinder\",\"seat\":\"pilot\",\"band\":\"instructor\",\"sxo\":true,\"from\":null,\"to\":\"2026-07-29\",\"q\":\"IP\",\"scd\":true,\"scn\":true,\"xq\":[\"daar\",\"imc\",\"naar\",\"nvg\",\"scDay\",\"scNight\",\"sched\",\"sxo\"],\"san\":false,\"poArchive\":true,\"poOutcome\":\"","+ ls:raptor:tracker/u142@v3:master:course:cmrjy5jcmgs5cni: {\"id\":\"cmrjy5jcmgs5cni\",\"name\":\"26ABSG\",\"ord\":1024}","+ ls:raptor:settings/elog:mrjy278k068m.000002: {\"t\":1783990953932,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-30\",\"key\":\"\",\"lbl\":\"Leave War · Sidewinder · posting out 30 Jul · Overseas Sqn\",\"from\":\"\",\"to\":\"\",\"sect\":\"abs\",\"sub\":\"mamba\",\"fld\":\"posting\",\"u\":\"u142\",\"lineId\":\"mrjy278k068m.000002\",\"ste","+ ls:raptor:settings/elog:mrjy278k068m.000001: {\"t\":1783990892170,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-16\",\"key\":\"\",\"lbl\":\"Zenith · Meeting · dates\",\"from\":\"13 Jul\",\"to\":\"16 Jul\",\"wdate\":\"2026-07-13\",\"iid\":\"imrjy279tvn7v8o\",\"itype\":\"Meeting\",\"sect\":\"abs\",\"sub\":\"vinci\",\"u\":\"u142\",\"lineId\":\"","+ ls:raptor:tracker/u142@v3:sylreset: 1","+ ls:raptor:tracker/u142@v3:cmrjy5jcmgs5cni:rostermig: 1","+ ls:raptor:changes/cmrjy27c051a5iv-2: {\"type\":\"lw.postout\",\"seqs\":[2],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:02:33.933Z\",\"items\":[{\"table\":\"LeavePersonProfile\",\"key\":\"leavewar/u142@profile:mamba\",\"op\":\"put\"},{\"table\":\"EditLog\",\"key\":\"settings/elog:mrjy278k068m.000002\",\"op\":\"put\"}]}","+ ls:raptor:tracker/u142@v3:master:chart:sbtx2026: {\"id\":\"sbtx2026\",\"name\":\"Tx 2026\",\"base\":\"Tx 2026\"}","+ ls:ocuLocal:who:stiff:lastSyl:cmrjy5jcmgs5cni@u142: sb2026","+ ls:raptor:tracker/u142@v3:master:chart:sb2024: {\"id\":\"sb2024\",\"name\":\"2024\",\"base\":\"2024\"}","+ ls:raptor:tracker/u142@v3:courseidmig: 1","+ ls:raptor:tracker/u142@v3:sylcatmig: 1","+ ls:raptor:notices/nmrjy467v2a0m: {\"id\":\"nmrjy467v2a0m\",\"to\":\"vinci\",\"by\":\"stiff\",\"at\":1783990892155,\"iid\":\"imrjy279tvn7v8o\",\"name\":\"Meeting\",\"day\":\"2026-07-16\",\"what\":[{\"k\":\"when\",\"a\":\"2026-07-16\",\"b\":\"2026-07-16\"}],\"u\":\"u142\"}"]
+  press #topnav a[data-page="tracker"] @712,28
+  [pic e29d-z-tracker.png]
+Tue 14 Jul 26▾
+  press #topnav a[data-page="leavewar"] @627,28
+  text ^JUL$ -> JUL
+  press [data-wtx] @324,204
+  [pic e29d-z-leavewar.png]
+  press #topnav a[data-page="inputs"] @421,28
+  [pic e29d-z-inputs.png]
+--- e29n.mjs 2026-12-22T23:56:21.444Z
+  press #topnav a[data-page="tracker"] @711,28
+  press #popDoneDate @576,373
+  press [data-testid="dcal-day-2026-07-10"] @693,538
+  [pic e29d-y-picked.png]
+  text ^DCO$ -> DCO
+  press [data-wtx] @625,238
+  [pic e29d-y-dco.png]
+
+  signed in ad
+SAVED ["+ ls:raptor:tracker/u142@v3:cmrjy5jcmgs5cni:lastStudent: smrjy5jcrz1uzak","+ ls:raptor:tracker/u142@v3:cmrjy5jcmgs5cni:sb2026:m:smrjy5jcrz1uzak: {\"ACG-04\":{\"g\":\"dco\",\"f\":0,\"d\":\"2026-07-10\",\"at\":\"2026-07-14T01:03:56.181Z\",\"by\":\"Saber\"}}","+ ls:raptor:tracker/u142@v3:cmrjy5jcmgs5cni:last:smrjy5jcrz1uzak: {\"syl\":\"sb2026\",\"event\":\"ACG-04\"}","+ ls:raptor:changes/cmrjy79cnmirnmi-0: {\"type\":\"trk.gesture\",\"seqs\":[0],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:03:56.183Z\",\"items\":[{\"table\":\"Setting\",\"key\":\"tracker/u142@v3:cmrjy5jcmgs5cni:last:smrjy5j"]
+  press #topnav a[data-page="tracker"] @712,28
+  [pic e29d-y-reload.png]
+Fri 10 Jul 26▾
+--- e29o.mjs 2026-12-22T23:56:32.080Z
+== world e29r (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in us
+  press #topnav a[data-page="inputs"] @311,28
+Ranger input at [719.9921875,532]
+["win-inputedit|floatwin inpedwin front|z411|994,96 430x780|Ranger · 16 Jul"]
+  press .dcal-title @1104,603
+  [pic e29r-i-moved.png]
+[i] keys into the list, tabs 2 {"title":"August 2026▾","lists":true,"box":""} div.dcal-col[inpEdCal-months] "JulyAugustSeptemberOctoberNove"
+[i] up ["floatwin:Ranger · 16 Jul",".dcal"] {"title":"August 2026▾","lists":true,"box":""}
+  [pic e29r-i-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29r-i-esc2.png]
+   Escape 2: gone ["floatwin:Ranger · 16 Jul",".dcal"] new [] keys body.in-cal " 142TALONEdit Schedul" {"title":"-","lists":false,"box":""}
+  [pic e29r-i-esc3.png]
+   Escape 3: gone [] new [] keys body.in-cal " 142TALONEdit Schedul" {"title":"-","lists":false,"box":""}
+Ranger input at [719.9921875,532]
+["win-inputedit|floatwin inpedwin front|z411|994,96 430x780|Ranger · 16 Jul"]
+  [pic e29r-pick-0.png]
+  [pic e29r-pick.png]
+  press [data-testid="inpEdCal-day-2026-07-17"] @1232,757
+  [pic e29r-saved-0.png]
+  [pic e29r-saved.png]
+  press #inpEditSave @1381,851
+[] record ["~ ls:raptor:inputs/imrjy279bcvirwl: {\"person\":\"bane\",\"date\":\"Jul 17\",\"allday\":false,\"s\":1020,\"e\":1110,\"type\":\"Appointment\",\"remark","+ ls:raptor:changes/cmrjy27bhb0zvni-1: {\"type\":\"inputs.batch\",\"seqs\":[1],\"actorId\":\"acus\",\"at\":\"2026-07-14T01:00:08.717Z\",\"items\":","+ ls:raptor:settings/elog:mrjy278hz5l4.000001: {\"t\":1783990808714,\"who\":\"Ranger\",\"pid\":\"bane\",\"di\":null,\"date\":\"2026-07-17\",\"key\":"]
+  press #topnav a[data-page="tracker"] @600,28
+  press #popDoneDate @576,373
+  press .dcal-title @579,428
+  [pic e29r-t-moved.png]
+[t] keys into the list, tabs 2 {"title":"August 2026▾","lists":true,"box":""} div.dcal-col[dcal-months] "JulyAugustSeptemberOctoberNove"
+[t] up ["pop:ACG-04 · STUDENT A","dcal-card:Done on — pick a date",".dcal"] {"title":"August 2026▾","lists":true,"box":""}
+  [pic e29r-t-esc1.png]
+   Escape 1: gone [] new [] keys button.dcal-title[dcal-title] "" {"title":"August 2026›","lists":false,"box":""}
+  [pic e29r-t-esc2.png]
+   Escape 2: gone ["dcal-card:Done on — pick a date",".dcal"] new [] keys button#popDoneDate.datebox.trpopdate.is-notyet "" {"title":"-","lists":false,"box":""}
+  [pic e29r-t-esc3.png]
+   Escape 3: gone ["pop:ACG-04 · STUDENT A"] new [] keys div#board.board " ST-01 ST-02" {"title":"-","lists":false,"box":""}
+  press #topnav a[data-page="leavewar"] @516,28
+  [pic e29r-lw.png]
+--- e29p.mjs 2026-12-22T23:57:01.795Z
+== world e29p (P) engine 26.5 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #burger @30,24
+  press #drawerNav a[data-page="tracker"] @170,343
+  [pic e29p-t0.png]
+[["ACG-07",293.19532775878906,356.4580535888672],["ACG-08",225.99645233154297,395.09739685058594],["ACG-09",225.99645233154297,433.73675537109375],["ST-06",280.59552001953125,452.2164306640625],["CFT-01",225.99645233154297,472.37611389160156]]
+  [pic e29p-t1-pop.png]
+{"cal":false,"lists":false,"pop":true,"sheet":false,"inp":false}
+  [pic e29p-t2-cal-0.png]
+  [pic e29p-t2-cal.png]
+  press #popDoneDate @289,557
+calendar 81/81 points in front
+  [pic e29p-t3-lists-0.png]
+  [pic e29p-t3-lists.png]
+  press .dcal-title @124,300
+lists 81/81 points in front {"cal":true,"lists":true,"title":"July 2026▾","pop":true,"sheet":false,"inp":false}
+  [pic e29p-t4-moved.png]
+{"cal":true,"lists":true,"title":"August 2026▾","pop":true,"sheet":false,"inp":false}
+  [pic e29p-t-esc1.png]
+Escape 1 {"cal":true,"lists":false,"title":"August 2026›","pop":true,"sheet":false,"inp":false}
+  [pic e29p-t-esc2.png]
+Escape 2 {"cal":false,"lists":false,"pop":true,"sheet":false,"inp":false}
+  [pic e29p-t-esc3.png]
+Escape 3 {"cal":false,"lists":false,"pop":false,"sheet":false,"inp":false}
+  press #popDoneDate @289,557
+  press .dcal-title @124,300
+  [pic e29p-t-tap1-0.png]
+  [pic e29p-t-tap1.png]
+tap outside 1 {"cal":false,"lists":false,"pop":true,"sheet":false,"inp":false}
+  [pic e29p-t-tap2-0.png]
+  [pic e29p-t-tap2.png]
+tap outside 2 {"cal":false,"lists":false,"pop":false,"sheet":false,"inp":false}
+  [pic e29p-t-tap3-0.png]
+  [pic e29p-t-tap3.png]
+tap outside 3 {"cal":false,"lists":false,"pop":false,"sheet":false,"inp":false}
+record []
+--- e29q.mjs 2026-12-22T23:57:31.847Z
+  press #burger @30,24
+  press #drawerNav a[data-page="leavewar"] @170,306
+[159.0546875,448.828125] ["td.act[cell-mamba-2026-07-16]","tr[row-mamba]","tbody.mxbody","table.mx.lw-small","div.mx-wrap","div.mx-outer.mx-banded.lw-sda.lw-pinsda"]
+  [pic e29p-l0.png]
+["cell-mamba-2026-07-16",159.0546875,436.828125]
+  press [data-testid="bid-more"] @335,833
+  [pic e29p-l1-0.png]
+  [pic e29p-l1.png]
+  press [data-testid="bid-postout"] @302,750
+  [pic e29p-l2-cal-0.png]
+  [pic e29p-l2-cal.png]
+  press [data-testid="po-date"] @111,739
+81/81 points in front
+  [pic e29p-l3-lists-0.png]
+  [pic e29p-l3-lists.png]
+  press .dcal-title @124,300
+81/81 points in front
+  [pic e29p-l4-moved.png]
+  [pic e29p-l-esc1.png]
+l Escape 1 {"cal":true,"lists":false,"title":"August 2026›","pop":false,"sheet":true,"inp":false}
+  [pic e29p-l-esc2.png]
+l Escape 2 {"cal":false,"lists":false,"pop":false,"sheet":true,"inp":false}
+  [pic e29p-l-esc3.png]
+l Escape 3 {"cal":false,"lists":false,"pop":false,"sheet":false,"inp":false}
+  press [data-testid="bid-more"] @335,833
+  press [data-testid="bid-postout"] @302,750
+  press [data-testid="po-date"] @111,739
+  [pic e29p-l5-pick-0.png]
+  [pic e29p-l5-pick.png]
+  press [data-testid="dcal-day-2026-07-30"] @201,542
+  [pic e29p-l6-saved-0.png]
+  [pic e29p-l6-saved.png]
+  press [data-testid="po-confirm"] @69,832
+record ["+ ls:raptor:leavewar/u142@profile:mamba: {\"post\":{\"id\":\"mamba\",\"callsign\":\"Sidewinder\",\"seat\":\"pilot\",\"band\":\"instructor\",\"sxo\":true,\"from\":null,\"to\":\"2026-07-2","+ ls:raptor:changes/cmrjy27kx5ds7at-1: {\"type\":\"lw.postout\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:00:50.021Z\",\"items\":[{\"table\":\"LeavePersonProfile\",\"","+ ls:raptor:settings/elog:mrjy27eq17mi.000001: {\"t\":1783990850018,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-30\",\"key\":\"\",\"lbl\":\"Leave War · Sidewind"]
+--- e29s.mjs 2026-12-22T23:57:54.262Z
+  press #burger @30,24
+  press #drawerNav a[data-page="inputs"] @170,195
+  [pic e29p-i0.png]
+  text ^List$ -> List
+  press [data-wtx] @297,120
+  TXT none: Flight safety brief|Medical / PHA
+  [pic e29p-i1.png]
+[] {"cal":false,"lists":false,"pop":false,"sheet":false,"inp":false}
+  PRESS not on screen: .dcal-title
+null
+!! page.evaluate: TypeError: null is not an object (evaluating 'e.scrollTop')
+    at s.ev (/tmp/w/daemon.mjs:30:25)
+    at flick (/tmp/w/e29p.mjs:4:52)
+    at Module.default (/tmp/w/e29s.mjs?t=1797983874262:7:219)
+    at async Server.<anonymous> (/tmp/w/daemon.mjs:80:136)
+--- e29t.mjs 2026-12-22T23:58:09.298Z
+  [pic e29p-i1.png]
+["win-inputedit|floatwin inpedwin front|z411|12,12 378x850|Ranger · 16 Jul"] {"cal":false,"lists":false,"title":"July 2026›","pop":false,"sheet":false,"inp":true}
+  [pic e29p-i2-lists-0.png]
+  [pic e29p-i2-lists.png]
+  press .dcal-title @122,434
+81/81 points in front
+  [pic e29p-i3-moved.png]
+  [pic e29p-i-esc1.png]
+Escape 1 {"cal":false,"lists":false,"title":"August 2026›","pop":false,"sheet":false,"inp":true}
+  [pic e29p-i-esc2.png]
+Escape 2 {"cal":false,"lists":false,"pop":false,"sheet":false,"inp":false}
+  [pic e29p-i4-pick-0.png]
+  [pic e29p-i4-pick.png]
+  press [data-testid="inpEdCal-day-2026-07-17"] @248,588
+  [pic e29p-i5-saved-0.png]
+  [pic e29p-i5-saved.png]
+  press #inpEditSave @347,836
+  press #burger @30,24
+  press #drawerNav a[data-page="tracker"] @170,343
+  press #popDoneDate @289,557
+  press [data-testid="dcal-day-2026-07-10"] @247,410
+  text ^DCO$ -> DCO
+  press [data-wtx] @338,420
+  [pic e29p-t5-dco.png]
+  signed in ad
+SAVED ["~ ls:raptor:inputs/imrjy27g6t3r9g7: {\"person\":\"bane\",\"date\":\"Jul 17\",\"allday\":false,\"s\":1020,\"e\":1110,\"type\":\"Appointment\",\"remarks\":\"Medical / PHA\",\"mod\":\"2026-07-14\",\"by\":\"bane\",\"at\":1782695220000,\"modBy\":\"st","+ ls:raptor:notices/nmrjy3t4a2kjw: {\"id\":\"nmrjy3t4a2kjw\",\"to\":\"bane\",\"by\":\"stiff\",\"at\":1783990875178,\"iid\":\"imrjy27g6t3r9g7\",\"name\":\"Appointment\",\"day\":\"2026-07-17\",\"what\":[{\"k\":\"when\",\"a\":\"2026-07-17\",\"b\":\"202","+ ls:raptor:changes/cmrjy27kx5ds7at-2: {\"type\":\"inputs.batch\",\"seqs\":[2],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:01:15.205Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imrjy27g6t3r9g7\",\"op\":\"put\"},{\"table\":\"Notice\",\"","+ ls:raptor:leavewar/u142@profile:mamba: {\"post\":{\"id\":\"mamba\",\"callsign\":\"Sidewinder\",\"seat\":\"pilot\",\"band\":\"instructor\",\"sxo\":true,\"from\":null,\"to\":\"2026-07-29\",\"q\":\"IP\",\"scd\":true,\"scn\":true,\"xq\":[\"daar\",\"im","+ ls:raptor:tracker/u142@v3:cmrjy2a4lxggsc6:sb2026:m:smrjy2a4ykj6417: {\"ACG-07\":{\"g\":\"dco\",\"f\":0,\"d\":\"2026-07-10\",\"at\":\"2026-07-14T01:01:21.559Z\",\"by\":\"Saber\"}}","+ ls:raptor:changes/cmrjy27kx5ds7at-1: {\"type\":\"lw.postout\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:00:50.021Z\",\"items\":[{\"table\":\"LeavePersonProfile\",\"key\":\"leavewar/u142@profile:mamba\",\"op\":\"put\"},{\"t","+ ls:raptor:settings/elog:mrjy27eq17mi.000001: {\"t\":1783990850018,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-30\",\"key\":\"\",\"lbl\":\"Leave War · Sidewinder · posting out 30 Jul · Overseas Sqn\",\"from\":\"\",","+ ls:raptor:tracker/u142@v3:cmrjy2a4lxggsc6:lastStudent: smrjy2a4ykj6417","+ ls:raptor:tracker/u142@v3:cmrjy2a4lxggsc6:plan: {\"sylId\":\"sb2026\",\"mode\":\"pace\",\"epw\":2,\"target\":null,\"target2\":null,\"lulls\":[]}","+ ls:raptor:changes/cmrjy27kx5ds7at-3: {\"type\":\"trk.gesture\",\"seqs\":[3],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:01:21.561Z\",\"items\":[{\"table\":\"Setting\",\"key\":\"tracker/u142@v3:cmrjy2a4lxggsc6:last:smrjy2a4ykj6417\",","+ ls:raptor:tracker/u142@v3:cmrjy2a4lxggsc6:last:smrjy2a4ykj6417: {\"syl\":\"sb2026\",\"event\":\"ACG-07\"}","+ ls:raptor:settings/elog:mrjy27eq17mi.000002: {\"t\":1783990875203,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-17\",\"key\":\"\",\"lbl\":\"Ranger · Appointment · dates\",\"from\":\"16 Jul\",\"to\":\"17 Jul\",\"wdate\":\"2"]
+--- g5b.mjs 2026-12-22T23:58:39.606Z
+== world g5k (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad9
+  press #topnav a[data-page="leavewar"] @628,28
+[["cell-kes9-2026-07-14","",223.6875,450,"KestrelIP–"],["cell-osp9-2026-07-14","",223.6875,525,"OspreyA–"],["cell-mer9-2026-07-14","",223.6875,569,"MerlinB–"],["cell-har9-2026-07-14","",223.6875,613,"HarrierC–"],["cell-fal9-2026-07-14","",223.6875,666,"FalconIW–"],["cell-her9-2026-07-14","",223.6875,741.5,"HeronA–1LL"],["cell-rav9-2026-07-14","",223.6875,786,"RavenB–"]]
+  press [data-testid="bid-more"] @923,859
+  press [data-testid="bid-postout"] @912,776
+  [pic g5k-1.png]
+On 14 Jul: archived, account suspended.
+  [pic g5k-2-0.png]
+  [pic g5k-2.png]
+  press [data-testid="po-confirm"] @497,858
+ []
+  press #logout @1237,28
+  signed in ad
+  press #notifyBell @1113,28
+  [pic g5k-3-bell.png]
+--- g5c.mjs 2026-12-22T23:58:53.402Z
+  text ^149$ -> 149
+  press [data-wtx] @907,131
+  [pic g5k-4-bell149.png]
+--- g5d.mjs 2026-12-22T23:59:15.622Z
+  key Escape
+  press #topnav a[data-page="tracker"] @712,28
+  press #sylMenuBtn @576,82
+  press #arrangeBtn @659,126
+  text ^Connect$ -> Connect
+  press [data-wtx] @208,128
+unsaved chart edit true
+  press #topnav a[data-page="help"] @777,28
+  press #bugText @720,288
+set up {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  [pic g5k-5-setup.png]
+  press #notifyBell @1113,28
+  [pic g5k-6-card-0.png]
+  [pic g5k-6-card.png]
+  press .bell-list .bl-line @956,81
+CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Report a problemDiscardKeep editing","box":[825,116,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]} {"cards":["Discard what you typed?Report a problemDiscardKeep editing"],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":true,"save":false,"wins":0}
+  [pic g5k-7-keep-0.png]
+  [pic g5k-7-keep.png]
+  press [data-testid="discard-stay"] @1063,197
+Keep editing {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #notifyBell @1113,28
+  press .bell-list .bl-line @956,81
+  key Escape
+  [pic g5k-8-esc.png]
+Escape at the card {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+--- g5e.mjs 2026-12-22T23:59:33.001Z
+  press #notifyBell @1113,28
+  press .bell-list .bl-line @956,81
+  [pic g5k-9-discard-0.png]
+  [pic g5k-9-discard.png]
+  press [data-testid="discard-go"] @971,197
+Discard: Tracker question {"cards":[],"trk":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":true,"save":false,"wins":0} ["div#dlgMsg","div#dlgModal.modal","div.tr-root.tab-flow.arranging","div.trk-host[trk-host]","section#page-tracker.page.doze.trk-askonly","div#shell"]
+  [pic g5k-10-stay-0.png]
+  [pic g5k-10-stay.png]
+  press #dlgCancel @699,485
+then Stay {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+record []
+  press #topnav a[data-page="tracker"] @710,28
+unsaved chart edit true
+  press #topnav a[data-page="help"] @777,28
+  press #bugText @720,288
+set up {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #notifyBell @1113,28
+  press .bell-list .bl-line @956,81
+  press [data-testid="discard-go"] @971,197
+  key Escape
+  [pic g5k-11-esc2.png]
+Discard, then Escape {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":true,"save":false,"wins":0}
+  press #topnav a[data-page="tracker"] @710,28
+  [pic g5k-12-trk.png]
+chart edit still there true
+--- g5f.mjs 2026-12-22T23:59:57.040Z
+  press #topnav a[data-page="tracker"] @710,28
+unsaved chart edit true
+  press #topnav a[data-page="help"] @777,28
+  press #bugText @720,288
+set up {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #topnav a[data-page="inputs"] @421,28
+  TXT none: ^Calendar…
+  PRESS not on screen: [data-testid="days-wd-0"]
+raised []
+  press #topnav a[data-page="help"] @777,28
+{"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  [pic g5k-20-raised.png]
+  press #notifyBell @1113,28
+  [pic g5k-21-card-0.png]
+  [pic g5k-21-card.png]
+  press .bell-list .bl-line @956,81
+CARD over the windows {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Report a problemDiscardKeep editing","box":[825,116,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]} {"cards":["Discard what you typed?Report a problemDiscardKeep editing"],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":true,"save":false,"wins":0}
+  press [data-testid="discard-stay"] @1063,197
+Keep editing {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0} []
+  press #notifyBell @1113,28
+  press .bell-list .bl-line @956,81
+  [pic g5k-22-trk-0.png]
+  [pic g5k-22-trk.png]
+  press [data-testid="discard-go"] @971,197
+Tracker question {"cards":[],"trk":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":true,"save":false,"wins":0} ["dlgCancel:true","dlgAlt:true","dlgOk:true"]
+  press #dlgCancel @699,485
+Stay {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0} []
+  press #notifyBell @1113,28
+  press .bell-list .bl-line @956,81
+  press [data-testid="discard-go"] @971,197
+  [pic g5k-23-save-0.png]
+  [pic g5k-23-save.png]
+  press #dlgOk @871,485
+Save them {"cards":[],"trk":null,"sqn":"149","page":"admin","bell":false,"save":false,"wins":0} [] 142 chart {"acg06prereqs":["ACG-02","ACG-03"],"keys":"id,name,base,def"} 149 chart {"acg06prereqs":"(as seeded)","keys":"id,name,base"}
+  [pic g5k-24-landed.png]
+  press #topnav a[data-page="help"] @776,28
+  [pic g5k-25-help.png]
+Help now {"cards":[],"trk":null,"sqn":"149","page":"help","cat":"Schedule board","txt":"","bell":false,"save":false,"wins":0}
+--- g5g.mjs 2026-12-23T00:00:24.708Z
+  press #sqnMenuBtn @73,28
+  press .sqm-row:nth-of-type(1) @154,117
+  press #topnav a[data-page="tracker"] @710,28
+  press #sylMenuBtn @576,82
+  press #arrangeBtn @659,126
+  text ^Connect$ -> Connect
+  press [data-wtx] @208,128
+unsaved true
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="help"] @777,28
+  press [data-testid="days-wd-0"] @206,294
+["win-days|floatwin dayswin|z410|132,96 880x602|Calendar","win-every|floatwin everywin front|z412|16,96 380x435|Every Monday"]
+["win-days|floatwin dayswin front|z412|560,2 880x602|Calendar","win-every|floatwin everywin|z410|560,2 380x435|Every Monday"]
+  [pic g5k-30-raised.png]
+keys to the bell 5
+  [pic g5k-31-bell.png]
+bell line ["span.bl-what","span.bl-main","button.bl-line[bell-line-nmrjy2br61m69]","div.bl-scroll","div.bell-list[bell-list]","div#shell"]
+  [pic g5k-32-card-0.png]
+  [pic g5k-32-card.png]
+  press .bell-list .bl-line @956,81
+CARD over the windows {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Report a problemDiscardKeep editing","box":[825,116,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]} {"cards":["Discard what you typed?Report a problemDiscardKeep editing"],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":true,"save":false,"wins":2}
+  press [data-testid="discard-stay"] @1063,197
+Keep editing {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":2}
+keys to the squadron list 16
+  [pic g5k-33-menu.png]
+  [pic g5k-34-card-0.png]
+  [pic g5k-34-card.png]
+  press .sqm-row:nth-of-type(2) @154,155
+CARD from the squadron list {"cls":"modal","text":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","box":[510,382,420,137],"inFront":[true,true,true,true,true],"btns":["Stay:pressable","Discard them:pressable","Save them:pressable"]}
+  key Escape
+Escape {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":2}
+--- g5h.mjs 2026-12-23T00:00:53.946Z
+  press .sqm-row:nth-of-type(2) @154,155
+question {"cards":[],"trk":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":2}
+  press #dlgCancel @699,485
+Stay {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":2}
+  press .sqm-row:nth-of-type(2) @154,155
+  [pic g5k-35-disc-0.png]
+  [pic g5k-35-disc.png]
+  press #dlgAlt @776,485
+Discard them {"cards":[],"trk":null,"sqn":"149","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0} []
+record ["~ ls:ocuLocal:who:stiff:lastCourse: cmrjy45c32dpzy5","~ ls:ocuLocal:who:stiff:lastCourseAt: u149"]
+  press .sqm-row:nth-of-type(1) @154,117
+back to 142 {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  [pic g5k-36-back.png]
+  press #bugText @720,288
+{"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Leave War","txt":"two words more","bell":false,"save":false,"wins":0}
+  press .sqm-row:nth-of-type(2) @154,155
+  [pic g5k-37-onlyhelp.png]
+list with only Help typed {"cards":[],"trk":null,"sqn":"149","page":"help","cat":"Leave War","txt":"two words more","bell":false,"save":false,"wins":0}
+  signed in ad
+  press #topnav a[data-page="tracker"] @712,28
+  [pic g5k-38-reload.png]
+after reload 142 {"acg06prereqs":["ACG-02","ACG-03"],"keys":"id,name,base,def"} 149 {"acg06prereqs":"(as seeded)","keys":"id,name,base"}
+--- g5i.mjs 2026-12-23T00:01:16.558Z
+== world g5p (P) engine 26.5 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad9
+  press #burger @30,24
+  press #drawerNav a[data-page="leavewar"] @170,304
+[117.109375,384.5] ["td.act[cell-osp9-2026-07-14]","tr[row-osp9]"]
+  press [data-testid="bid-more"] @335,833
+  press [data-testid="bid-postout"] @302,750
+On 14 Jul: archived, account suspended.
+  press [data-testid="po-confirm"] @69,832
+  press #burger @30,24
+  press #drawerLogout @49,535
+  signed in ad
+  press #notifyBell @371,24
+  text ^149$ -> 149
+  press [data-wtx] @134,128
+  [pic g5p-1-bell.png]
+  press #notifyBell @371,24
+  press #burger @30,24
+  press #drawerNav a[data-page="tracker"] @170,343
+  press #sylMenuBtn @361,67
+  press #arrangeBtn @296,109
+  [pic g5p-2-arr.png]
+["Move {\"x\":33.3125,\"y\":124.6875,\"width\":69.140625,\"height\":29,\"top","Connect {\"x\":187.828125,\"y\":124.6875,\"width\":86.4375,\"height\":29,\"to","Line {\"x\":219.75,\"y\":194.6875,\"width\":61.296875,\"height\":29,\"top\""] ACG-03 [166.40528869628906,450.85614013671875] ACG-06 [291.7386169433594,450.85614013671875]
+--- g5j.mjs 2026-12-23T00:01:45.471Z
+  text ^Connect$ -> Connect
+  press [data-wtx] @231,139
+unsaved true
+  press #burger @30,24
+  press #drawerNav a[data-page="help"] @170,380
+  press #bugText @201,306
+{"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #notifyBell @371,24
+  [pic g5p-3-card-0.png]
+  [pic g5p-3-card.png]
+  press .bell-list .bl-line @201,77
+CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Report a problemDiscardKeep editing","box":[13,112,300,120],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]} {"cards":["Discard what you typed?Report a problemDiscardKeep editing"],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":true,"save":false,"wins":0}
+  [pic g5p-4-keep-0.png]
+  [pic g5p-4-keep.png]
+  press [data-testid="discard-stay"] @251,197
+Keep editing {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #notifyBell @371,24
+  press .bell-list .bl-line @201,77
+  [pic g5p-5-trk-0.png]
+  [pic g5p-5-trk.png]
+  press [data-testid="discard-go"] @158,197
+Discard {"cards":[],"trk":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":true,"save":false,"wins":0}
+  [pic g5p-6-stay-0.png]
+  [pic g5p-6-stay.png]
+  press #dlgCancel @147,472
+Stay {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #notifyBell @371,24
+  press .bell-list .bl-line @201,77
+tap off the card {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #burger @30,24
+  press #drawerSqnBtn @62,29
+  [pic g5p-7-list.png]
+[[169.5,118.25,"149Full access"]]
+  [pic g5p-8-listq.png]
+from the list {"cards":[],"trk":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #dlgCancel @147,472
+Stay {"cards":[],"trk":null,"sqn":"142","page":"help","cat":"Quals","txt":"two words","bell":false,"save":false,"wins":0}
+  press #notifyBell @371,24
+  press .bell-list .bl-line @201,77
+  press [data-testid="discard-go"] @158,197
+  [pic g5p-10-disc-0.png]
+  [pic g5p-10-disc.png]
+  press #dlgAlt @228,472
+Discard them {"cards":[],"trk":null,"sqn":"149","page":"admin","bell":false,"save":false,"wins":0}
+  [pic g5p-11-landed.png]
+  signed in ad
+charts {"acg06prereqs":"(as seeded)","keys":"id,name,base"} {"acg06prereqs":"(as seeded)","keys":"id,name,base"}
+["~ ls:ocuLocal:who:stiff:lastCourse: cmrjy3928isfxjh","~ ls:ocuLocal:who:stiff:lastCourseAt: u149","+ ls:raptor:tracker/u149@v3:seedstamp: 2026-07-22T00:30:11.314Z","+ ls:raptor:tracker/u149@v3:cmrjy3928isfxjh:sb2026:enr:smrjy393xhu0203: {\"id\":\"smrjy393xhu0203\",\"nam","+ ls:raptor:tracker/u149@v3:master:chart:sb2026: {\"id\":\"sb2026\",\"name\":\"2026\",\"base\":\"2026\"}","+ ls:raptor:tracker/u149@v3:courseidmig: 1","+ ls:raptor:tracker/u149@v3:master:chart:sbagaa2026: {\"id\":\"sbagaa2026\",\"name\":\"A/G - A/A 2026\",\"bas","+ ls:raptor:tracker/u149@v3:master:course:cmrjy3928isfxjh: {\"id\":\"cmrjy3928isfxjh\",\"name\":\"26ABSG\",\"","+ ls:raptor:tracker/u149@v3:master:chart:sbtx2026: {\"id\":\"sbtx2026\",\"name\":\"Tx 2026\",\"base\":\"Tx 2026","+ ls:raptor:tracker/u149@v3:sylreset: 1","+ ls:raptor:settings/noticeseen:stiff: {\"upto\":0,\"ids\":[\"nmrjy2d9j1hrs\"]}","+ ls:raptor:tracker/u149@v3:eventinfomig: 1","+ ls:raptor:tracker/u149@v3:master:chart:sb2024: {\"id\":\"sb2024\",\"name\":\"2024\",\"base\":\"2024\"}","+ ls:raptor:tracker/u149@v3:sylcatmig: 1","+ ls:ocuLocal:who:stiff:lastCourse@u142: cmrjy2jmenr8zra","+ ls:raptor:tracker/u149@v3:cmrjy3928isfxjh:plan: {\"sylId\":\"sb2026\",\"mode\":\"pace\",\"epw\":2,\"target\":n","+ ls:raptor:tracker/u149@v3:cmrjy3928isfxjh:rostermig: 1","+ ls:ocuLocal:who:stiff:lastSyl:cmrjy3928isfxjh@u149: sb2026","+ ls:raptor:changes/cmrjy2hmdllab2p-1: {\"type\":\"notices.seen\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026","+ ls:raptor:tracker/u149@v3:cmrjy3928isfxjh:idmig: 1","+ ls:raptor:tracker/u149@v3:cmrjy3928isfxjh:sb2026:enr:smrjy393x532xg9: {\"id\":\"smrjy393x532xg9\",\"nam"]
+--- f22.mjs 2026-12-23T00:02:21.320Z
+== world e22z (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="inputs"] @422,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  [pic e22z-1-cal.png]
+["win-days|floatwin dayswin front|z411|560,60 880x602|Calendar"]
+  PRESS covered: #hSearch by SPAN.win-ttl#
+  [pic e22z-2-find.png]
+Find list null in front null [".menu","#hSearchPanel",".dayswin","~.floatwin.dayswin z411"]
+[find] up: [".dayswin"]
+  [pic e22z-find-esc1.png]
+   Escape 1: gone [".dayswin"] new [] left [] keys a.on "Tracker"
+  [pic e22z-find-esc2.png]
+   Escape 2: gone [] new [] left [] keys a.on "Tracker"
+  [pic e22z-find-esc3.png]
+   Escape 3: gone [] new [] left [] keys a.on "Tracker"
+["#lastSyll 1242,470 144x36 Pick a date▾","#downDays 1242,470 144x36 —›"]
+  press #lastSyll @1314,365
+  press [data-testid="dcal-day-2026-07-01"] @1220,486
+  [pic e22z-3-date.png]
+["#lastSyll 1242,470 144x36 Wed 1 Jul 26▾","#downDays 1242,470 144x36 —›"]
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  PRESS covered: #downDays by DIV.days-cell is-we#
+  [pic e22z-4-down.png]
+[".menu","#hSearchPanel",".dayswin","~.floatwin.dayswin z411"] down log in front null ["win-days|floatwin dayswin front|z411|560,60 880x602|Calendar"]
+[down] up: [".dayswin"]
+  [pic e22z-down-esc1.png]
+   Escape 1: gone [".dayswin"] new [] left [] keys a.on "Tracker"
+  [pic e22z-down-esc2.png]
+   Escape 2: gone [] new [] left [] keys a.on "Tracker"
+  [pic e22z-down-esc3.png]
+   Escape 3: gone [] new [] left [] keys a.on "Tracker"
+--- f23.mjs 2026-12-23T00:02:43.798Z
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+["win-days|floatwin dayswin front|z411|500,110 880x602|Calendar"]
+  press #hSearch @942,82
+  [pic e22z-5-find.png]
+Find list {"x":1031.3671875,"y":229.2578125,"l":856.4375,"t":101,"w":349.859375,"h":256.515625,"hit":false,"top":"DIV.days-head#"} in front 0/81 points in front covered by {"win-ttl":9,"win-bar":9,"win-body":63} [".menu","#hSearchPanel","#hSearchList",".dayswin","~#hSearchList z53","~.floatwin.dayswin z411"]
+[find2] up: ["#hSearchList",".dayswin"]
+  [pic e22z-find2-esc1.png]
+   Escape 1: gone ["#hSearchList"] new [] left [".dayswin"] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22z-find2-esc2.png]
+   Escape 2: gone [".dayswin"] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22z-find2-esc3.png]
+   Escape 3: gone [] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  press #lastCurr @1318,406
+  press [data-testid="dcal-day-2026-07-01"] @1220,527
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #downDays @1314,488
+  [pic e22z-6-down.png]
+[".menu","#hSearchPanel",".dayswin","~.floatwin.dayswin z411"] down log in front null —›
+[down2] up: [".dayswin"]
+  [pic e22z-down2-esc1.png]
+   Escape 1: gone [".dayswin"] new [] left [] keys button#downDays.datebox ""
+  [pic e22z-down2-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#downDays.datebox ""
+  [pic e22z-down2-esc3.png]
+   Escape 3: gone [] new [] left [] keys button#downDays.datebox ""
+--- f24.mjs 2026-12-23T00:03:04.739Z
+  press #downDays @1314,488
+  [pic e22z-7-down-alone.png]
+[".menu","#hSearchPanel"] ["downDays:144:flex:—›"]
