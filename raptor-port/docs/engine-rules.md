@@ -4583,6 +4583,14 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     (D4417, D3247): "Leave War · Ranger · LL 20 Jul · remarks: Trip → Family", beside the decision where "Approve" or "Refuse"
     changed them too. Several days changed at once are one line for each different old remark. Placing a bid tells nothing, nor
     does a member re-typing a bid of their own as another kind; a refused bid that new leave replaces has its own line (D4098).
+    A date typed into a bid's remark ("Trip till 11 Feb") is told, for a bid keeps it; approving that bid cuts it out, as every
+    leave's, and tells nothing. A bid somebody else re-types is told as changed, one line for each bid the new one came from,
+    never as deleted (D1460).
+  - **Every line about a half-day leave says its half** (D4419; `leavewar/leavewords.ts`): "Ranger · LL (AM) 20 Jul · remarks",
+    approved leave and leave filed on the Inputs page, a bid, and the words of its Undo and Redo; a whole day stays "LL 20 Jul".
+    The half is part of what makes one line, so a morning's change and an afternoon's are two lines, and so are two half-day
+    leaves approved, moved, sent back or deleted in one press. A change of times reads "AM → PM". Leave with set hours that are
+    neither half names no half; its hours stand where a line gives them. Only leave: a medical is named as it was.
   - **One line for one change:** one man's days of one kind of absence with one old value going to one new value. Any other
     kind of input keeps a line of its own.
   - **Each squadron is told its own days, under a man who is its own there** (`tellDays`; D2243, D663): a line across the
@@ -4593,14 +4601,15 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   - **An Undo or a Redo is told where its step's lines were, squadron by squadron and day by day** (`elogStepUnits`), and on
     no other day; only a step that told nothing (a bid placed) falls back to its records' days. Its line is kept in the
     squadron its step was told in even where the presser holds no rights there now, on six conditions in one place
-    (`state/perms.ts elogReversalOk`, asked by the writer and by the write guard, `elogLetIn`).
+    (`state/perms.ts elogReversalOk`, asked by the writer and by the write guard, `elogLetIn`). A line let in that way never
+    trims that squadron's list: the oldest lines past the limit go with the next line of somebody who may delete them.
   - **A reader never takes a line's first input for "its input", nor its outer edges for "its days"**
     (`engine/lineinput.ts`: `lineIds`, `lineNames`, `lineInputOn`; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
   - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any
     test it works out from the saved records what the history should say, and fails on a false, missing, doubled or
     misplaced line. A new saved collection does not compile until it answers there.
-  - Not built: naming the half in the line; the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
-    `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`. A half-day bid reads "LL (AM)" in every line (D1525).
+  - Not built: the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
+    `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`.
   **More of what one line says:**
   A posting set, changed or taken back
   is ONE line ("posting out 14 Oct · Overseas Sqn", "posting out changed · 14 Oct → 21 Oct", "posting out taken back",

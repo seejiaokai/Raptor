@@ -564,3 +564,12 @@ The tests named are the two challengers' own scratch files, which the build does
   is no one to name. A world in a test that never switched the history, or the Undo's telling, on has none to be held.
 - **Not in the check:** how often the writer looks at the list and at the days (rule 7's second half). `state/history-cost.test.ts` counts it.
 - **The teller reads an input's days by the one body every list asks** (`inputSpanIso`); it had a reading of its own.
+- **His three answers of 23 Dec 26 are built.** D4417 (step 4b-2): the switch is gone, on for good; a bid's remark is read as a bid
+  keeps it, its typed date included. D4418 (step 6b): `elogOwnLeaveOk`, for a person's own leave and bids alone, an admin's own too, on
+  days still to come. D4419: the half is in the key of a words line and of the war's decision lines, so two half-day leaves refused in
+  one press are two lines where the plan had one.
+- **Condition 2 of 2.6 asks that EVERY step an Undo's line names is the step's own,** and condition 6 that the line says what an Undo's
+  line says, word for word, with no other field: a line could name an earlier change that stands beside the one undone (the security read).
+- **The war's bid lines ask what a bid became too.** `warLines` still guessed, and told the second of two halves typed over by one whole
+  day as deleted. The standing check has two rules more: a line about half a day says which (11), and no bid whose successor stands is told
+  as deleted (12).
