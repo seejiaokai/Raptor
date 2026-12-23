@@ -612,10 +612,10 @@ export function InputEditor() {
     if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost], ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
-    /* …AND "CLOSE IT AND LOSE THEM?" GOES WITH THE LAST OF WHAT IT ASKED ABOUT (as the two above that hang from the foot; reached by the
+    /* …AND "CLOSE IT AND LOSE THEM?", OR "OPEN CINDER’S INPUT AND LOSE THEM?", GOES WITH THE LAST OF WHAT IT ASKED ABOUT (as the two above that hang from the foot; reached by the
        keys — a press on the bar is a press off the card): a remark typed, the ✕, his Undo of the remark, and it stood asking about
        changes there were none of. With something of his still unsaved it stays. */
-    if (byHim && escAsk && !changedFrom(cur, liveP, next, pplNow).length) setEscAsk(false)
+    if (byHim && (escAsk || swap) && !changedFrom(cur, liveP, next, pplNow).length) { setEscAsk(false); setSwap(null) }
     const wasClash = new Set(clash)
     if (hit.size !== wasClash.size || [...hit].some(k => !wasClash.has(k))) setClash([...hit])
     /* …and where the same ones stay in dispute, the note is drawn again: it prints "theirs" from `base` and `basePpl`, which

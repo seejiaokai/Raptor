@@ -239,6 +239,22 @@ describe('a question standing over the form', () => {
     await closeAsked(); await byKey('#undoBtn')
     expect([rmk(), title(), !!tid('inped-escask')]).toEqual(['old', 'Trip north', true])
   })
+  /* the same question, asked as he presses another input ("Open Cinder’s input and lose them?") */
+  const other = () => INPUTS.find((x: any) => x.title === 'Range') as any
+  const twoInputs = () => { expect(commitInput(null, draftOf({ person: CINDER, type: 'Duty', title: 'Range', date: 'Jul 16', yr: 2026, allday: true, remarks: '' }), [CINDER])).toBe(true); save(['dj'], { remarks: 'new' }) }
+  const swapAsked = async () => { await doing(() => setInpEdit(other())); expect(tid('inped-swap'), 'premise: it asks').not.toBeNull() }
+  it('"Open the other input and lose them?" goes too when his Undo leaves nothing to lose, and his window stays', async () => {
+    await start(['dj'], { first: twoInputs })
+    await typeIn('#inpEditRmk', 'mine')
+    await swapAsked(); await byKey('#undoBtn')
+    expect([rmk(), tid('inped-swap'), INPEDIT === row()]).toEqual(['old', null, true])
+  })
+  it('(pin) …and stays while something else of his is still unsaved', async () => {
+    await start(['dj'], { first: twoInputs })
+    await typeIn('#inpEditRmk', 'mine'); await typeIn('#inpEditOwnTitle', 'Trip north')
+    await swapAsked(); await byKey('#undoBtn')
+    expect([rmk(), title(), !!tid('inped-swap')]).toEqual(['old', 'Trip north', true])
+  })
   it('the document’s goes when his Undo changes a remark', async () => {
     await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
     await act(async () => { fireEvent.change($('#inpEditType')!, { target: { value: 'LL' } }) })
