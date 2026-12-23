@@ -24,7 +24,7 @@ async function clipOf(w, s, rows) {
   return () => l.evaluate((e, rows) => {
     const go = e.closest('.go, .sb-go'), h = go.querySelector('.go-tab, .sb-go-h').getBoundingClientRect(), b = e.getBoundingClientRect(), g = go.getBoundingClientRect()
     const x = Math.max(0, Math.min(h.left, b.left) - 6), y = Math.max(0, Math.min(h.top, b.top) - 6)
-    return { x, y, width: Math.min(innerWidth, Math.max(h.right, b.right) + 6) - x, height: Math.min(innerHeight - y, (rows ? Math.min(g.bottom, b.bottom + rows) : b.bottom) + 6 - y) }
+    return { x, y, width: Math.min(innerWidth - x, Math.max(h.right, b.right) + 6 - x, go.matches('.sb-go') ? 560 : 1e4), height: Math.min(innerHeight, rows ? Math.min(g.bottom, b.bottom + rows) : b.bottom) - y }
   }, rows)
 }
 const snap = (w, n, clip) => w.page.screenshot({ path: `${I.SHOTS}/${n}-${size}.png`, clip })
@@ -36,7 +36,7 @@ async function pair(w, n, s, bold, note, { rows = 0, blur = true, old = null } =
   const before = await w.page.screenshot({ clip: a }); const did = await draw(w, s, bold, note); I.record(`${n} drawn`, did)
   I.check(`${n}: same words, no line taller`, did.lines.every(l => l[1] && l[2]), true)
   const b = await clip(); await snap(w, `${n}-new`, b)
-  if (old) { await draw(w, s, bold.map(() => []), old); await snap(w, `${n}-old`, await clip()) }   // the choice not recommended
+  if (old) { await draw(w, s, st.bold.map(t => t ? [t] : []), old); await snap(w, `${n}-old`, await clip()) }   // the choice not recommended
   const { writeFileSync } = await import('node:fs'); writeFileSync(`${I.SHOTS}/${n}-today-${size}.png`, before)
   await I.show(w, s === 'week' ? 'week' : 'board', D)
 }
@@ -59,7 +59,7 @@ const SCENES = {
     while ((await I.state(w, 'week', D, G)).stored.length) { const n = (await I.state(w, 'week', D, G)).stored.length; await I.dropLine(w, 'week', D, G, n - 1) }
     await I.addLine(w, 'week', D, G); I.record('+ In-time made', (await I.state(w, 'week', D, G)).stored); await w.page.keyboard.press('Escape'); await pair(w, 'wait-a', 'week', [[]], '', { rows: 95, old: NONE('WAVE 1', 1) })
     await put(w, `ff:${D}.${G}.0.to`, '1240'); await pair(w, 'wait-b', 'week', [[]], NONE('WAVE 1', 1), { rows: 95 }) },
-  published: async w => { if (phone) return; await I.show(w, 'board', D); I.record('publish', await I.LIB.publish(w.page, D)); await setLines(w, 'week', D, G, ['VL IN TIME 09:00', '10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS']); await pair(w, 'published', 'week', [['VL', '09:00'], [R, 'RU']], '') },
+  published: async w => { if (phone) return; await I.show(w, 'board', D); I.record('publish', await I.LIB.publish(w.page, D)); await setLines(w, 'week', D, G, ['VL IN TIME 09:00', '1040H: FIRST WAVE RU IN TIME + WX/NOTAMS']); await pair(w, 'published', 'week', [['VL', '09:00'], [R, 'RU']], '') },
   bb: async w => {
     await snap(w, 'bb-before', await (await clipOf(w, 'week', 95))()); await I.show(w, 'board', D)
     const sel = w.page.locator(`#schedBoard [data-wsel="${D}.${G}"]`); await sel.scrollIntoViewIfNeeded(); await sel.selectOption('SC'); await I.sleep(900); await I.show(w, 'week', D)
