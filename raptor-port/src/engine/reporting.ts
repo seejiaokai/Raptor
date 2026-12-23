@@ -33,9 +33,9 @@ const TAIL='(?=$|[^A-Za-z0-9]|IN[\\s-]*TIME(?![A-Za-z]))';
    with 0, and only before a real time, so "VL 09:00:00" and "WAVE 09:00:00" stay 09:00. Known limit: "WAVE 10:00:00" is
    wave 10 at 00:00. SLIP: where that time is none ("WAVE 1:09:0", "WAVE 1:24:00", "WAVE 1:09:00VL") the wave's number is not
    the hour of one either: it was read 01:09, with no note. The scan takes the whole run of figures as no clock, and it is
-   an attempt at one below. */
+   an attempt at one below. Only after a ONE-figure number: 10 to 23 may be the hour itself ("WAVE 12:00: VL IN TIME" is 12:00). */
 const LABEL='(?:^|[^A-Za-z0-9])W(?:AVE)?\\s*[1-9]\\d?:', WAVE=LABEL+'(?=(?:[01]?\\d|2[0-3]):[0-5]\\d)';
-const SLIP='('+LABEL+')\\d{1,2}:[\\d:]*';
+const SLIP='('+LABEL.replace('\\d?','')+')\\d{1,2}:[\\d:]*';
 const CLOCK=new RegExp(LEAD.replace('(','('+WAVE+'|')+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL+'|'+SLIP,'gi');
 /* THE ONE SCAN: every clock-shaped figure of a line in order, with its place (its H or L in it) and, where it is a real
    time, its minutes. The reader takes the first real one (D501); the fold writes the colons. Figures, a colon and

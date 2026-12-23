@@ -279,6 +279,9 @@ describe('the colon the box adds never makes another time', () => {
     ['WAVE VL 10:09:00', '10:09', 'WAVE VL 10:09:00'], ['SHOCKWAVE 10:09:00', '10:09', 'SHOCKWAVE 10:09:00'], ['WAVES 10:09:00', '10:09', 'WAVES 10:09:00'],
     /* ...and with nothing after the pair it is a time, as it was */
     ['WAVE 1:09', '01:09', 'WAVE 01:09'],
+    /* ...and two figures after WAVE or W may be the hour itself: a slip is told only after a one-figure number (two blind readers, 23 Dec 26) */
+    ['WAVE 12:30:00', '12:30', 'WAVE 12:30:00'], ['w 12:24:00 wx', '12:24', 'w 12:24:00 wx'], ['W 10:30: VL', '10:30', 'W 10:30: VL'], ['SECOND WAVE 12:00: VL IN TIME', '12:00', 'SECOND WAVE 12:00: VL IN TIME'],
+    ['SECOND WAVE 1200: VL IN TIME', '12:00', 'SECOND WAVE 12:00: VL IN TIME'], ['WAVE 1030: VL IN TIME, BRIEF 1130', '10:30', 'WAVE 10:30: VL IN TIME, BRIEF 11:30'],
   ])('D4407 %s is in at %s and saved %s', (line, at, saved) => {
     expect([hhmm(intimeTime(line)!), intimeFold(line), hhmm(intimeTime(saved)!), intimeFold(saved)]).toEqual([at, saved, at, saved])
   })
@@ -293,8 +296,8 @@ describe('the colon the box adds never makes another time', () => {
     const w = { formations: [{ cs: 'RU', to: '14:00', aircraft: [] }] }
     const told = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).map((i: any) => i.msg)
     const NOTE = (n: number) => [`RU: reporting line ${n} has no recognised clock. Check the time.`]
-    it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:09:0', 'W1:24:00', 'W1:09:00VL', 'W 1:09:0', 'wave1:9:0', 'w 12:24:00 wx', 'WAVE 1:09:000', 'W1:09:000', 'WAVE 1:09:60',
-      'WAVE 12:30:00', 'WAVE 1:09: WX', 'WAVE 1:24:09:00', 'WAVE 1:09:0:0900', 'RU IN TIME WAVE 1:24:00H'])('%s: no time, saved as typed, the red note, and a line of its own', line => {
+    it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:09:0', 'W1:24:00', 'W1:09:00VL', 'W 1:09:0', 'wave1:9:0', 'WAVE 1:09:000', 'W1:09:000', 'WAVE 1:09:60',
+      'WAVE 1:09: WX', 'WAVE 1:24:09:00', 'WAVE 1:09:0:0900', 'RU IN TIME WAVE 1:24:00H'])('%s: no time, saved as typed, the red note, and a line of its own', line => {
       expect([intimeTime(line), lineClocks(line).filter(c => c.min != null), intimeFold(line), waveInTime({ formations: [], intimes: [line] })]).toEqual([null, [], line, null])
       expect(told(line)).toEqual(NOTE(1)); expect(told('RU IN TIME 09:00', line)).toEqual(NOTE(2))
       expect(reportingLinesTyped(['RU IN TIME 0900', line], w)).toEqual(['RU IN TIME 0900', line])
