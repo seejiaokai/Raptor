@@ -61,6 +61,8 @@ import { DutyButtons, GrantOilButton, LeaveButtons } from './LeaveButtons'
 import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, type OilPick } from './oilamountwords'
 import { noSansFrom, outcomeOffered } from './outcomewords'
+import { usePostingChoice } from './usePostingChoice'
+import { decidedWords } from './decidedwords'
 import { ReqWordsRows } from './ReqWords'
 import { emptyDraft, TILL_DEFAULT, wordsOf, type ReqDraft } from './reqdraft'
 import { getState, recordsAt, reqRunOn, type WhyOf } from '../state/store'
@@ -77,7 +79,7 @@ import { useKeepBelowStill, useKeepRowStill } from './keepbelow'
 import { SECOND_TAP_MS, tapClock } from './secondtap'
 import { BlockedNote } from './BlockedNote'
 import { sheetCountAsks } from './sheetask'
-import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_CHANGED, PART_DELETED, refusedDays, weekRefusal, type BlockedFacts, type Refusal } from './blockedwords'
+import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDays, weekRefusal, type BlockedFacts, type Refusal } from './blockedwords'
 
 type Slot = 'head' | 'acts' | 'leave' | 'oil' | 'post'
 const pressedRows = {
@@ -190,11 +192,12 @@ export function SelectSheet({
   const delAwardIds = useRef<string[]>([])   // a ref: never drawn, read only by the Delete that follows the confirm
   const [poOpen, setPoOpen] = useState(false)
   const [poDate, setPoDate] = useState(sel.from)
-  /* [POST-OUT-OUTCOMES]: which posting it is (D229) — Overseas Sqn by default; a Delete asks twice (D287 (3)) */
-  const [poPicked, setPoOutcome] = useState<PostOutcome>('overseas')
+  /* [POST-OUT-OUTCOMES]: which posting it is (D229) — the one saved on him and not yet run, else Overseas Sqn
+     (usePostingChoice.ts); a Delete asks twice (D287 (3)) */
+  const poChoice = usePostingChoice(sel.people[0]!)
   /* the day decides whether SANS is offered, and what is still on offer is what counts, as on the one-day sheet (BidPicker, D2163) */
   const poNoSans = noSansFrom(getState().people.find(x => x.id === sel.people[0]), poDate)
-  const poOutcome = outcomeOffered(poPicked, poNoSans)
+  const poOutcome = outcomeOffered(poChoice.picked, poNoSans)
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
   const poBtn = useRef<HTMLButtonElement>(null)
@@ -348,7 +351,7 @@ export function SelectSheet({
   const [words, setWords] = useState<ReqDraft>(() => carry?.unkept?.words ?? opened.words)
   /* D3613, D1341 — typing back the opening words changes nothing until this window has saved other
      words. After that, typing the opening words again is itself an edit. */
-  const [savedPosting, setSavedPosting] = useState(() => ({ poDate, piDate, poOutcome }))
+  const [savedPosting, setSavedPosting] = useState(() => ({ poDate, piDate }))
   const wroteOwn = useRef(!!carry?.unkept?.own)
   const wroteTill = useRef(!!carry?.unkept?.till)
   const kept = useRef<UnkeptWords['kept']>(carry?.unkept?.kept ?? { t: '', till: undefined, docs: new Set() })
@@ -551,7 +554,8 @@ export function SelectSheet({
     if (w.kept !== 'refused') return onDone(true)
     // D3613. The posting itself is already saved. Its date and outcome must not
     // ask him to discard them when he follows the instruction to retry the words.
-    setSavedPosting(prev => direction === 'in' ? { ...prev, piDate: date } : { ...prev, poDate: date, poOutcome })
+    setSavedPosting(prev => direction === 'in' ? { ...prev, piDate: date } : { ...prev, poDate: date })
+    if (direction === 'out') poChoice.saved()
     // Re-read after the posting and the failed metadata command's rollback. A Delete
     // may leave just the earlier days, or none. Show the draft itself if he must copy it.
     const canRetry = wordsHaveHome(sel.cells)
@@ -615,25 +619,12 @@ export function SelectSheet({
     const result = press('lw.decide', () => setBidStates(sel.cells, bid, tick === undefined ? undefined : { till: tick }), out => out.decided > 0, 'words first', undefined, bid !== 'approved')
     if (!result.went && result.why === 'refused') return sayBlocked('acts', result.refusal)
     const res = result.out
-    const { decided, skipped, already, why, refused } = res
+    const { skipped, already, why } = res
     if (result.went && !skipped && !already) return onDone(true)
     /* (a Refuse a damaged week stopped names the week, as Delete does) */
     const kept = why.some(w => isWeekWhy(w)) && bid !== 'approved' ? keptByWeek(sel.cells) : null
     if (kept && !result.went && !already && why.every(isWeekWhy)) return sayBlocked('acts', weekRefusal(kept.days))
-    const named = (w: string) => (kept ? [...new Set(w.split('. ').map(x => (isWeekWhy(x) ? kept.words : x)))].join('. ') : w)
-    /* an already-approved leave is said as such, never counted as a decision (AB7) */
-    const was = already ? ` ${already} already approved.` : ''
-    /* …the days the rules refused, with their reason — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it
-       (the fixes' M5, D1436); and the rest, skipped for having no bid to decide, counted apart (round 2, R2-5: the reason
-       stood against every skipped day, an empty one too) */
-    /* (a Refuse or a send-back the rules stopped is "not changed" — he asked for no approval: round 3, R3-3) */
-    const half = res.part && !!kept
-    const ruled = half ? `${PART_CHANGED}${reasons([...new Set(why.map(named))], res.whyBy.map(w => ({ ...w, why: named(w.why) })))}.` : refused ? `${refused} ${bid === 'approved' ? 'not approved' : 'not changed'}: ${reasons([...new Set(why.map(named))], res.whyBy.map(w => ({ ...w, why: named(w.why) })))}.` : ''
-    const rest = skipped - refused
-    const other = rest > 0 ? `${rest} skipped (no bid, or filed on the Inputs page).` : ''
-    setNote(decided === 0
-      ? (skipped ? (refused ? [ruled, other].filter(Boolean).join(' ') : 'None of those could be decided — a decision needs a bid, not a leave filed on the Inputs page.') + was : `Nothing to decide —${was}`)
-      : [half ? was.trim() : `${decided} decided.${was}`, ruled, other].filter(Boolean).join(' '))
+    setNote(decidedWords(res, bid, kept, reasons))
     if (result.went) onDone(true, true)
   }
 
@@ -693,8 +684,8 @@ export function SelectSheet({
   const lostWords = nPeople === 1 && !wordsHaveHome(sel.cells) ? words : opened.words
   const count: FormCount = {
     boxes: changedBoxes(
-      [lostWords.remarks, lostWords.till, lostWords.docIds, portion, oilNote, oilGiven, [oilPick, oilOther], poOutcome, poDate, piDate],
-      [opened.words.remarks, opened.words.till, opened.words.docIds, 'full', '', '', [oilAt, ''], savedPosting.poOutcome, savedPosting.poDate, savedPosting.piDate],
+      [lostWords.remarks, lostWords.till, lostWords.docIds, portion, oilNote, oilGiven, [oilPick, oilOther], poChoice.picked, poDate, piDate],
+      [opened.words.remarks, opened.words.till, opened.words.docIds, 'full', '', '', [oilAt, ''], poChoice.opened, savedPosting.poDate, savedPosting.piDate],
     ),
     ...(lostWords.docIds.length ? { always: true } : {}),
   }
@@ -823,7 +814,7 @@ export function SelectSheet({
             ...(role === 'admin' && onPostOut && nPeople === 1 ? [{ key: 'po', testid: 'sel-postout', label: 'Post out', title: 'Post out — their last day in the squadron',
               /* the leave's note steps aside with the leave's parts — a decision's words never stand under the posting's
                  button (chat 197: the fresh Opus and Fable reads, F2 / C) */
-              onPick: () => { begin(); setNoteAt('end'); setPoOpen(true); confirming.current = null } }] : []),
+              onPick: () => { begin(); setNoteAt('end'); poChoice.open(); setPoOpen(true); confirming.current = null } }] : []),
             /* …and its twin, Post in, as the one-day window's ⋯ holds them (his D1326; [LW-DRAG-MORE-MENU]) */
             ...(role === 'admin' && onPostIn && nPeople === 1 ? [{ key: 'pi', testid: 'sel-postin', label: 'Post in', title: 'Post in — their first day in the squadron',
               onPick: () => { begin(); setNoteAt('end'); setPiOpen(true); confirming.current = null } }] : []),
@@ -881,7 +872,7 @@ export function SelectSheet({
         <div className="po-form" ref={poForm}>
           {/* the choices first, then the date, the one line, the button — as on the one-day sheet (way C, D2653; D229,
               D294, D298, D300) */}
-          <OutcomeChips value={poOutcome} testid="sel-po" noSans={poNoSans} onChange={o => { setNote(''); setPoOutcome(o); setDelArmed(false) }} />
+          <OutcomeChips value={poOutcome} testid="sel-po" noSans={poNoSans} onChange={o => { setNote(''); poChoice.pick(o); setDelArmed(false) }} />
           <PostField label="PO from">
             {/* the app's own date box, as the one-day sheet's "PO from" (owner D796, D797) */}
             <DateBox className="dateinput" testid="sel-po-date" label={`Post ${people(sel.people[0])} out from`} value={poDate} onChange={v => { setNote(''); setDelArmed(false); setPoDate(v) }} />

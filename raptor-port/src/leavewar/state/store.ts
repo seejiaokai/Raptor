@@ -2065,6 +2065,14 @@ export function postingSame(id: string, kind: 'in' | 'out', date: string, outcom
   const shown = state.people.find(p => p.id === id)
   return !!shown && dated(shown).from === date
 }
+/** The choice saved on his posting out while that posting has NOT RUN — its date to come, or come and held or refused — else
+ *  null. A posting stored with none (practice data, D3164) is no choice. */
+export function postingWaiting(id: string): PostOutcome | null {
+  const rec = state.postOuts[id]
+  if (!rec || rec.gone || rec.to === null || rec.poDone === addDays(rec.to, 1)) return null
+  const o = outcomeOf(rec)
+  return o && o !== 'none' ? o : null
+}
 
 /**
  * Post a person OUT from a date, or clear it (owner, 18 Aug 26 — "PO… they are

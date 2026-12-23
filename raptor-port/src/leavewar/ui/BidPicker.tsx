@@ -20,6 +20,8 @@ import type { FormCount } from '../../state/guard'
 import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
 import { noSansFrom, outcomeLine, outcomeOffered } from './outcomewords'
+import { usePostingChoice } from './usePostingChoice'
+import { decidedWords } from './decidedwords'
 import '../../ui/postout.css'
 import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deletableRecords, fileStraight, FILED_STRAIGHT, leaveRunAt, placeApproved, decidableIn, defaultAwardHalf, deletableIn, getState, grantOilDays, heldRunAt, MAX_GIVEN_BY, MAX_REASON, movableRecords, setBidStates, setCell, setCellRange, setRequestWords, tooManyIfPlaced, type DecideTo, type LeaveRun, type MoveRec, type RangeWrite, type Stopped } from '../state/store'
 import { LeaveWords, ReqWordsRows } from './ReqWords'
@@ -327,12 +329,12 @@ export function BidPicker({
   // confirm. Folding also stops a reflex tap posting someone out.
   const [poOpen, setPoOpen] = useState(false)
   const [poDate, setPoDate] = useState(date)
-  /* the posting's outcome (D229) — Overseas Sqn by default, as "Archive on PO date" was on by default; a Delete's first
-     tap arms it (D287 (3): it asks twice) */
-  const [poPicked, setPoOutcome] = useState<PostOutcome>('overseas')
+  /* the posting's outcome (D229) — the one saved on him and not yet run, else Overseas Sqn (usePostingChoice.ts); a
+     Delete's first tap arms it (D287 (3): it asks twice) */
+  const poChoice = usePostingChoice(personId)
   /* the day decides whether SANS is offered (D2163), and everything below reads the outcome that is still on offer */
   const poNoSans = noSansFrom(getState().people.find(x => x.id === personId), poDate)
-  const poOutcome = outcomeOffered(poPicked, poNoSans)
+  const poOutcome = outcomeOffered(poChoice.picked, poNoSans)
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
   const poBtn = useRef<HTMLButtonElement>(null)
@@ -451,9 +453,13 @@ export function BidPicker({
     }
     /* (a leave that is no longer several days — joined or split under the window — is decided as the one day it now is) */
     const asked = cellsOf(null)
-    const { out: { decided, why }, blocked } = tried(asked.map(c => c.date), () => setBidStates(asked, bid))
+    const { out: res, blocked } = tried(asked.map(c => c.date), () => setBidStates(asked, bid))
     if (blocked) return setMoveErr(blocked)
-    if (decided > 0) return onClose()
+    const { decided, skipped, why } = res
+    if (decided > 0 && !skipped) return onClose()
+    /* …SOME OF IT DONE AND SOME LEFT: the window stays and says so in the drag window's own words (a range acts as a drag,
+       D335, D4273; the walk of 23 Dec 26, N-05). It closed without a word, and he believed every day was refused */
+    if (decided > 0) return setMoveErr(decidedWords(res, bid, bid !== 'approved' && why.some(isWeekWhy) ? keptByWeek(asked) : null, w => w.join('. ')))
     /* the rules' own reason where they gave one — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it (the
        fixes' M5, D1436) */
     setMoveErr(byWeek(asked, why) ?? why[0] ?? (span
@@ -502,7 +508,7 @@ export function BidPicker({
   /* G1-1 — EACH BOX AS THE WINDOW OPENED (his D3613 Q-B: a box counts while it differs from how the form opened): read once,
      from the very values the boxes above were seeded with — a Duration on its own half, the Grant OIL boxes filled from the
      day's award (an auto-filled box is not counted until changed) — so a box put back as it opened counts nothing */
-  const [opened] = useState(() => ({ portion, pick, oilNote, oilGiven, oilAmount: [oilPick, oilOther], poOutcome, poDate, piDate }))
+  const [opened] = useState(() => ({ portion, pick, oilNote, oilGiven, oilAmount: [oilPick, oilOther], poDate, piDate }))
   /** The cells a range covers, for the store's questions about them. */
   const spanCells = (r: Range) => {
     const out: { personId: string; date: string }[] = []
@@ -572,7 +578,13 @@ export function BidPicker({
     : whole ? (whole.kind === 'request' ? whole.parts.map(p => (p.recId ? bidHeldWhy(personId, p.date, p.recId) : null)).find(Boolean) ?? null : null)
     : heldAny ? bidHeldWhy(personId, date, heldAny.rec.id) : null
   /* the approved leave's own row speaks for the day only while no range widens it (a range's words go with the fill) */
-  const leaveRow = !span && !held && !onlyPortion ? approvedRow : null   // never the free half's (the fresh read's R1)
+  /* …AND NEVER WHILE THE DURATION IS ON THE FREE HALF BESIDE IT (the walks of 23 Dec 26, W14 and W18): PM lit beside an
+     approved morning, the box is the new afternoon leave's, empty to start, as beside a waiting bid (`covers`). It was the
+     morning's, so "Afternoon trip" replaced "Morning trip" and the afternoon had none (D1339) */
+  const onFreeHalf = !!heldHalf && portion === (heldHalf === 'am' ? 'pm' : 'am')
+  const leaveRow = !span && !held && !onlyPortion && !onFreeHalf ? approvedRow : null   // never the free half's (the fresh read's R1)
+  /* the words of something new: only what the box in sight holds, never a draft waiting behind the leave's own words */
+  const draftWords = () => (!held && !leaveRow ? wordsOf(draft) : undefined)
   const words = held ? (edit?.words ?? carry ?? draftOf(held.rec)) : draft
   /* A NEW FILE PAST 20 GOES NOWHERE (D4338): nothing is saved, it stays in the box, and the window's own "Blocked:" note says
      why. A press that would go on without it stops and says so again; an open posting form steps aside for the note. */
@@ -612,7 +624,7 @@ export function BidPicker({
     if (!flushWords()) return
     /* an Other and an Attach take the window's Duration (his D1365, D1380 — whole day, AM or PM); a course and an overseas
        duty whole days */
-    const filing = !held ? wordsOf(draft) : undefined
+    const filing = draftWords()
     const r = fileStraight(cellsOf(wholeNow()), code, filing, code === 'OTH' || code === 'ATCH' ? portion : 'full')
     /* …and where a day of a range was left out (it already held the same kind, a locked week) it is said (round 2's FULL
        check — the fresh code read's F2): as a passing note, since the window closes — the day tapped now holds the input,
@@ -707,7 +719,7 @@ export function BidPicker({
     if (!flushWords() && code) return
     // A live bid carries its own words; a new bid — beside a refused one too (D4115) — takes the box's. Only a
     // successful placement keeps the draft's files for Undo.
-    const newWords = !held ? wordsOf(draft) : undefined
+    const newWords = draftWords()
     const placed = (value: string) => {
       keepUsed(newWords?.docIds)
       onWrote?.(value)
@@ -882,7 +894,7 @@ export function BidPicker({
     /* Attach first, for everyone who may file on this row (his D1378, D1379) — a member's ⋯ holds it alone */
     { key: 'atch', testid: 'bid-file-ATCH', label: 'Attach', title: 'Attach: attached to another squadron, a job or an exercise — filed under Unavailable on the schedule, for the Duration picked; where to is added on the Inputs page', onPick: () => fileDuty('ATCH') },
     ...(isAdmin ? [{ key: 'oth', testid: 'bid-file-OTH', label: 'Other', title: 'Other: out of the manning — filed under Unavailable on the schedule, for the Duration picked; any other time is set on the Inputs page', onPick: () => fileDuty('OTH') }] : []),
-    ...(onPostOut ? [{ key: 'po', testid: 'bid-postout', label: 'Post out', title: 'Post out — their last day in the squadron', onPick: () => setPoOpen(true) }] : []),
+    ...(onPostOut ? [{ key: 'po', testid: 'bid-postout', label: 'Post out', title: 'Post out — their last day in the squadron', onPick: () => { poChoice.open(); setPoOpen(true) } }] : []),
     ...(onPostIn ? [{ key: 'pi', testid: 'bid-postin', label: 'Post in', title: 'Post in — their first day in the squadron', onPick: () => setPiOpen(true) }] : []),
   ]
   const panelOpen = oilOpen || poOpen || piOpen
@@ -935,8 +947,8 @@ export function BidPicker({
   const heldWar = held ? warHolding(st.wars, date) : undefined
   const count: FormCount = {
     boxes: changedBoxes(
-      [newBid.remarks, newBid.till, newBid.docIds, portion, span, pick, oilNote, oilGiven, [oilPick, oilOther], poOutcome, poDate, piDate],
-      [wasBid.remarks, wasBid.till, wasBid.docIds, opened.portion, null, opened.pick, opened.oilNote, opened.oilGiven, opened.oilAmount, opened.poOutcome, opened.poDate, opened.piDate],
+      [newBid.remarks, newBid.till, newBid.docIds, portion, span, pick, oilNote, oilGiven, [oilPick, oilOther], poChoice.picked, poDate, piDate],
+      [wasBid.remarks, wasBid.till, wasBid.docIds, opened.portion, null, opened.pick, opened.oilNote, opened.oilGiven, opened.oilAmount, poChoice.opened, opened.poDate, opened.piDate],
     ),
     ...(newBid.docIds.length ? { always: true } : {}),
     ...(heldWar ? { record: { coll: 'lw.cell', id: `${heldWar.period.id}:${personId}:${date}` } } : {}),
@@ -1078,8 +1090,8 @@ export function BidPicker({
               /* Clear the previous Duration's warning first (D4112). A refusal raised as the box loses focus
                  or saves here must survive the press that caused it (D850). */
               if (noteAt === 'top' || noteAt === 'leave') setNote('')
-              /* words typed on the held bid are saved onto it before the box turns to the other half's new bid */
-              if (held && !covers(p.portion) && !flushWords()) return
+              /* words typed on the held bid, or on the approved half, are saved onto it before the box turns to the other half */
+              if (((held && !covers(p.portion)) || (leaveRow && p.portion !== portion)) && !flushWords()) return
               setPortion(p.portion); confirming.current = null
             }}
           >
@@ -1286,7 +1298,7 @@ export function BidPicker({
               kind of posting before the date; D300's "each thing once" kept); one line saying what the chosen one does on
               the date; the button just "Post out". A Delete asks twice (D287 (3)). */}
           <OutcomeChips value={poOutcome} testid="po" noSans={poNoSans}
-            onChange={o => { setPoOutcome(o); setDelArmed(false); setPostErr('') }} />
+            onChange={o => { poChoice.pick(o); setDelArmed(false); setPostErr('') }} />
           <PostField label="PO from">
             {/* Deliberately unbounded — no min/max. A posting can predate the
                 war (strike their whole history from a past date) or land past

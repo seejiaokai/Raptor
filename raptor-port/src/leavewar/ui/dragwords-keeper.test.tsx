@@ -427,6 +427,11 @@ it('D4414 saved Delete dims without asking, Undo post out lights the same choice
   expect(postOut(personId, a, 'delete')).toBe(true)
   open()
   showPosting('postout')
+  /* it opens on the saved Delete, so it is dim at once (the walk of 23 Dec 26, P-05): it opened on Overseas Sqn, lit, and one
+     press archived him. Another choice lights it, the saved one again dims it (D4414) */
+  expect(el('po-delete').getAttribute('aria-pressed')).toBe('true')
+  expect(el('po-confirm')).toHaveProperty('disabled', true)
+  click('po-overseas')
   expect(el('po-confirm')).toHaveProperty('disabled', false)
   click('po-delete')
   expect(el('po-confirm')).toHaveProperty('disabled', true)
