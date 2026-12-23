@@ -1,93 +1,248 @@
-# [PC-DOOR] The PC's one door: the design and the build plan (D4430, 23 Dec 26)
+# [PC-DOOR] The PC's one door: the redesign (plan 2, D4430, 23 Dec 26)
 
-**NOT TO BE BUILT as it stands (23 Dec 26):** two blind readers found two parts wrong; a fresh Fable is redesigning it (D4340).
+By a fresh Fable designer, for an Opus builder (D4340). It replaces the first plan (kept as `2026-12-23-pc-door-plan-first.md`, not to be built) whole. His words and the night's figures: `../briefs/2026-12-23-pc-door-his-words.md`. The two reads it answers: `D:/raptor-work/pc-door/read-fable.md`, `read-opus.md`.
 
-**Goal:** nothing holds his whole PC that GitHub can run, nothing waits on it for long, nothing dead or stuck blocks it, and what happened is on record. His words, the six fixes and the night's figures: `../briefs/2026-12-23-pc-door-his-words.md`. The jam's notes: `../briefs/2026-12-23-pc-places-browser-jam.md`.
+**Goal (his four fixes):** (1) the PC refuses what GitHub can run and says how to send it, small jobs run alongside, the rest has a reason on record; (2) no wait for the PC passes 5 minutes; (3) dead and stuck tests stop blocking the PC by themselves; (5) a record that answers who used the PC, who waited and what should have gone elsewhere, with one morning summary.
 
-**Risk: high** (the guard and the booking code every chat runs through; a wrong refusal stops everyone, a wrong release gives false test failures). No app code, nothing on screen, so no walk of the app; the PC check in step 7 is this job's walk.
+**Risk: high** (the guard and the booking code every chat runs through). No app code, nothing on screen; the PC check (§6) is this job's walk.
 
-**What stays:** which work goes where (D4370, D3993, D3994); one command for several checks (D4032); small jobs wait while a heavy check queues (D4186); a walk's wait while another chat updates the record, up to two hours (D4188); the merge lock, wholly; every accepted very rare problem of [PC-PLACES] step 4 (D4187, D4223, D4234, D4236).
+**Marks:** **[P]** proved today by reading the code or by a scratch trial in `D:/raptor-work/pc-door/design/`; **[R]** proved by a reader's trial; **[A]** assumed, with what proves it or what stands if it fails.
 
-## Today, checked in the code
+**Never unsafe, unchanged:** two heavy checks never run together; a heavy check never starts beside a booked browser, build or install; no live booking is dropped from outside. The lock, its "starting" line, `holderGone`, the beat, the merge lock, D4188's two hours on a busy record and every accepted very rare problem (D4187, D4223, D4234, D4236) stay as built.
 
-- The guard (`.claude/hooks/push-guard.mjs`) reads each command. A heavy one is refused and told: run `gatelock.mjs exec`. GitHub is named only when another chat holds the PC. Anything through `gatelock.mjs` is let through.
-- `exec` takes the lock for any command, waits up to 2 hours for it, then up to 2 hours more for browsers and small jobs to finish ("drain"), holding the lock all along.
-- Without hooks (Codex), `vitest` with several files and `playwright` with several specs take the lock themselves (`startHeavy`).
-- A small job waits for ever behind a live heavy check. The guard refuses it at once, so chats wrote their own wait loops (about 20 last night).
-- A booking is dropped 15 minutes after its last refresh, even when its program is provably gone.
-- Under `node --test` a browser waits for a place inside the test's own time limit.
-- The lock's history has kind, length and end. Not who, not the wait, not a failed run; the length includes the drain.
+## 1. Why two parts of the first plan were wrong
 
-## The design
+1. **The door asked the wrong witnesses.** It decided from the command's text and from a reason the chat typed. Text cannot see inside a script, a loop or a filter, and a typed word cannot be checked. So it could be passed with `no-route`, walked round by dropping `exec`, and had no true answer for a mixed script. The facts sit elsewhere: each runner knows what it is about to run (vitest its real file list, Playwright its files, the smoke and the probes their own name), and git knows whether GitHub can take this folder. Plan 2 asks there.
+2. **Two short clocks were laid over mechanisms built for the opposite.** The lock is taken first and held while waiting: right when a wait may last two hours and always ends in a run, wrong at 5 minutes, when it shuts the PC for a wait that ends in nothing and keeps no turn. And a booking's process number was taken for the work itself: true for a walk's own browsers, false for a build's or install's programs, a walk's helper programs and Playwright's workers. Plan 2 waits without holding, and frees a dead place only where "owner gone" means "work gone".
 
-### 1. Sorting (`raptor-port/scripts/pc-sort.mjs`, new, no dependencies)
+## 2. The design
 
-`sortCommand(words | text, cwd)` answers `{ sort, files, send }`:
+### 2.1 The door: who may have the whole PC
 
-| sort | what | on the PC |
+**One rule: the whole PC is given only by `door()`.** The three things that take the checks lock call it (`exec`, `run`, `startHeavy`), and a runner that finds itself inside a hold asks it again. Nothing is sorted from text, and no reason travels in the environment (no `RAPTOR_PC_WHY`).
+
+| The check, and who knows it is one | GitHub's way | At the door |
 |---|---|---|
-| `light` | one unit test file; `npm run build` alone | runs at once as a small job, no lock |
-| `units` | several unit test files under `src/`; also a shell script one level deep whose only checks are those | refused; the filled-in `tests-send.mjs` command |
-| `suite` | the full unit suite, all browser tests, the gate set (`run`), Tracker smoke, speed check, probes, the document check's self-test | refused; "push: the pull request's run does it" |
-| `other` | several browser specs, `node --test` files, any other script or a mix | needs `--why` |
+| Several unit test files: vitest's own setup, from its real list of files | the sender | refused, with the send line |
+| The unit suite (vitest, no file); all browser tests (Playwright, no file); the gate set (`run`); Tracker smoke, speed check, probes (their own first line, `requireExclusive`); the document self-test (by its name) | the pull request's run | refused: "push" |
+| Several chosen browser files; one probe (`probes/run.cjs`); `node --test` files; any other command given to `exec` | none yet | runs, reason `no-route` |
 
-It reads only plain shapes: an optional `cd X &&`, settings before the command, one command, a redirect. Two commands joined, a pipe or anything it cannot read is `other`, never a guess. The guard's own reading of a command (`needAt`, `files`, `opensBrowser`) stays in the guard; the shared pieces (`files`, `VALUED`, `opensBrowser`) move here whole and the guard imports them.
+**The reasons (his short list), six, three typed.** Typed with `exec … --why <r>` or `run --why <r>`, only what the chat alone can know: `private` (needs files or a sign-in only this PC has), `windows` (tests how Windows itself behaves), `timing` (measures speed). Found by the door, never typed: `no-route` (the table), `copy` (GitHub cannot take this folder: no git, no commit shared with `origin/main`, or no sender script; two git calls, made only when the door is about to refuse) [P: `tests-send.mjs` `snapshot()` needs git and a commit shared with `origin/main`, so there the send line could not work].
 
-### 2. The reasons (`exec … --why <reason>`)
+`door(kind, { files, why, cwd })`, in order: a typed reason that is one of the three → run (any kind; it is recorded with the command and listed in the summary); any other typed word → exit 2, the list printed; no GitHub way → run as `no-route`; cannot send from here → run as `copy`; else refuse (§2.6).
 
-| reason | meaning | accepted for |
+**Where it is asked.**
+- **`startHeavy(kind, pc, facts)`** (vitest with several files or none, Playwright with anything but one file): before it joins the line. Refused: it throws, the runner prints the message and stops, nothing ran.
+- **Inside a hold:** vitest's setup, `setupBrowser` and `requireExclusive` read the hold's `why:` line. `no-route` means the hold was given to a command nobody could read, so they ask the door for their own kind and may be refused there. A typed reason or `copy`: run. No `why:` line (an older launcher): run. This one check closes pipes, `&&`, loops, list files and scripts.
+- **`exec`**, in order: inside its own hold → run the command, environment unchanged; no `--why` and the command books for itself → run it with no lock (its runner books a small place or browser places, or meets the door); the text names `docsize-selftest.mjs` → `door('document self-test')`; anything else → `door('other')`, print "not read: anything inside it that GitHub can run will be refused", then the line and the lock.
+- **`run`** → `door('gate set')`.
+
+**"Books for itself"** is a strict list; a miss only costs a hold, never a count. All must hold: several words, or one string of plain characters (letters, digits, `@%+=:,./\-` and spaces) with at most a trailing `> file` or `2>&1`, which mean the same in cmd and sh; run from this checkout's own `raptor-port`; the tool, through `npx` or not, is `vitest [run]`, `playwright test`, `npm test` or `npm run build | build:powerapps | pc | test | test:e2e | e2e:quick | e2e:leave`; no `--config`, `-c`, `--root`, `--dir`, `--prefix`, `-C`, `--workspace`, `-w`. So one unit file, a build, an install (`npm run pc -- ci`) and one browser file asked through `exec` run as the small jobs they are [P: each books in its own process: `pc-record.mjs` `setup`, `pc-places.mjs` `main` and `setupBrowser`], and a folder filter is counted by vitest itself, not by a reader of words.
+
+### 2.2 The guard (`.claude/hooks/push-guard.mjs`)
+
+It keeps its reading (`needAt`). Five changes:
+1. **Three more shapes need the lock**, so a script cannot walk round unnoticed: `node --test` with two files or more, a folder, or none; `node …docsize-selftest.mjs`; a shell given a script file, or the script file itself (`.sh .bash .ps1 .cmd .bat`), whose text, one level deep with comment lines out, names the self-test or has a `node … --test` line with two files or more, or with files it cannot count (a variable, a pattern, a folder, none). A script that names only vitest, Playwright, a build or an install passes: each part books, or meets the door, by itself. An unreadable file passes, as everywhere in the guard.
+2. **Its refusal of a heavy command uses the door's own words** (§2.6): the send line, or "push", or the `exec` line. With the PC free too.
+3. **A small job beside another chat's live hold waits by itself.** Started in the background, or with a limit of 6 minutes or more, it is let through and its own booking waits (§2.3). In the foreground it is refused with the one line that says so [P: a hook sees `tool_input.run_in_background`, `bg-cwd-guard.mjs:74`; A: `tool_input.timeout` likewise, as the tool's own field — a test fixture pins it]. So no refusal of wait loops is built: their cause is gone, and `status` ends with "do not poll".
+4. "Held by … (N min)" counts from the hold's `started:` line, not from its last beat.
+5. Each refusal writes one `refused` line to the record (§2.5).
+
+### 2.3 Waiting: 5 minutes, a line, nobody shut out for nothing
+
+| Who is there | A new walk or browser test | A new small job | A new heavy ask |
+|---|---|---|---|
+| The lock is held (finishing small jobs, or running) | waits | waits | joins the line |
+| A heavy ask is waiting right now, lock free | waits | waits (D4186, as ruled) | joins the line behind it |
+| A heavy ask's chat is away, its place kept | goes | goes | goes; the one away stands first again when it asks |
+
+- **W1. Every wait for the PC ends at 5 minutes:** `take` (the lock and the small jobs' finish together), and `book` for a walk, a browser test and now a small job too, counted inside `book`'s own loop. Time spent on a busy record is not counted and keeps D4188's two hours. The merge lock keeps its own wait.
+- **W2. A heavy ask waits in a line and holds nothing.** Its entry is a file of its own, `line/<id>.json` in the record folder (first asked, branch, session, what, how many asks), written only by its owner, so it needs no shared writer. While it waits it touches the file every 2 seconds; "waiting right now" means touched within 10 seconds, so a killed ask stops counting by itself.
+- **W3. It takes the lock only when it can use it:** the lock is free (a dead or stale one broken as today), no earlier ask is waiting right now, and no walk or browser test is booked. Then it waits for the small jobs to finish, as `drain` does today, and runs. A walk that slips in between the look and the take is waited for, as today.
+- **W4. While an ask is waiting right now, new walks, browser tests and small jobs wait** (`admission` reads the line folder when the lock is free). That is D4186 as he ruled it, now also true for the seconds before the lock; the case he was told of then (a walk that needs a build while a check waits for that walk) now ends at 5 minutes, not two hours. An ask whose chat is away blocks nobody.
+- **W5. The place is kept 15 minutes.** When the same chat (its session, or its branch where the session is unknown) asks the same command again within 15 minutes it takes up its first time and stands ahead of every later ask.
+- **W6. It leaves at once, not after 5 minutes, when the record says the wait cannot succeed:** the holder's usual finish (`expectedLeftMs`, as `status` already reads it) or a booked walk's (its kind's usual length) lies past the limit, or a booked walk or browser test of no known length is already over 5 minutes old. The message says when to ask again.
+- **W7. A give-up never becomes "run uncounted".** The error is an `InvalidBooking` with `busy: true`; of the three places that swallow errors, `startJob` (a build) and `vite.config.ts` `buildStart` learn to rethrow it, and the npm branch of `pc-browser.mjs` already rethrows that kind [P: all three read today]. B7 of the ownership plan (a delayed grant runs a build uncounted) stands.
+- **W8. A busy record when a heavy ask reads the bookings** fails at once as today ("PC record busy"), with its place kept and its own outcome in the record.
+
+`exec` exits 75 on a give-up. `run` and a test runner cannot promise a code, so the first words are the signal: `PC BUSY — NOT RUN`.
+
+### 2.4 Dead and stuck places
+
+- **D1. Dead.** A booking written by this code carries `v: 2`. In `update()`, a `v: 2` ticket whose owner's number gives ESRCH (nothing weaker) gets `deadAt` stamped on the ticket itself, once and for good, and is dropped when that stamp is 60 seconds old for a walk, 120 seconds for one browser test file. Never dropped early: a ticket without `v` (older code), a small job, an older small-job record (`light/*.json`), a walk marked `children`. They keep today's 15 minutes. A reused number reads as alive, the safe side [R: ESRCH, EPERM and reuse measured by the Fable reader].
+  - Why those two: a walk's own browsers hang on its pipe and exit when it closes; a stopped runner's workers ran on "up to about a minute" (D4234) [A, both: the PC check kills each owner alone; a kind whose programs outlive its figure is taken out of the table and keeps 15 minutes].
+  - Why not small jobs: `pc-places.mjs` `main` books, then starts tsc, vite or npm as programs of their own, which a kill of the owner alone leaves running [P]. No "uncertain" mark is needed: an owner still alive keeps the 15 minutes by its live number, and one that is gone has closed its own browsers' pipe.
+- **D2. `children`, written while healthy.** Before a walk's owner answers its first helper program (`acceptChild`), it writes `children: true` on its ticket, retried for 2 seconds (inside the helper's own 3-second wait for that answer); if it cannot, the helper is refused. A walk with no ticket (inside a heavy run, or uncounted) has nothing to mark.
+- **D3. The late browser (chat 528's jam).** In the preload, outside a heavy hold, when the entry file is named `*.test.*`: if it opens a browser by the guard's own static read (`opensBrowser`) or `WALK_BROWSERS` is set, its places are booked before the file loads (`prebookWalk`: the group made as `bookWalk` makes it, with no slot). Otherwise its first launch makes one try and fails at once, naming `WALK_BROWSERS=1`. So no wait happens inside a test and no browser opens after a test has given up. The one try also fails on a busy record or a processor over 90%; its message says so. [P: under `node --test` the preload runs once, in the test file's own process, with `argv[1]` the file, and a 2.5 s wait there did not trip a 1 s test limit; the same under plain `node` — `design/pre.mjs`, Node 24.21. No test-context variable is read.]
+- **D4. The close that never returns (chat 536's jam): covered.** The tracked `browser.close()` rejects after 60 seconds. The walk is not a pass, its script can end, and D1 or the 15 minutes gives the place back. It changes only a close that has not returned in a minute [A: that walk's browser came through the counter; its booking was being refreshed, so it did].
+- **D5. The backstop.** A walk's or browser test's own timer ends it when its booking is 45 minutes old, by the route a lost booking already takes (`expire` → `lost`: browsers closed, the walk failed, places returned, the limit named). Nothing is dropped from outside. It replaces the first plan's 20 minutes for `node --test` files and needs no way to tell a test from a walk.
+
+### 2.5 The record, the summary, `status`
+
+`door.jsonl` in the record folder (a sandbox can write there), one line per event, all through `note()`: one append, never throws, the command cut to 300 characters with setting values removed (`NAME=…`).
+
+| Event | Written by | Holds |
 |---|---|---|
-| `private` | needs files or a sign-in only this PC has | `other`; `units` only when a named file is ignored by git or outside the checkout |
-| `windows` | tests how Windows itself behaves | all |
-| `timing` | measures speed | all |
-| `no-route` | GitHub has no way to run this kind yet | `other` only |
-| `github-failed` | sent, and came back NO RESULT or could not be sent | all |
+| `ask` | `exec`, `run`, `startHeavy`, before the line | id, kind, what, reason, branch, session, the chat's number if `--chat <n>` was given |
+| `end` | the same, as it ends | id, outcome (`ran`, `gave-up`, `record-busy`), waited, ran (from the hand-over, the launcher's own clock), exit code |
+| `refused` | the door, the guard | kind, GitHub's way, what |
+| `waited` | `book`, when a wait passes 10 s or gives up | job type, kind, length, for whom, outcome |
+| `inside` | `book`, on an inherited answer | the holder, kind |
+| `dropped` | `update()` (D1), the timer (D5) | type, kind, branch |
+| `morning` | `report --morning`, after it has printed | |
 
-No reason, or one not accepted: exit 2, nothing run, no lock taken, the message naming what to do. `run` takes `--why` the same way. `startHeavy` reads the reason from `RAPTOR_PC_WHY` and refuses without one, so Codex meets the same door; inside a hold (`RAPTOR_GATE_HOLDER`) nothing is asked.
+An `ask` with no `end` is an ask stopped mid-way (the Bash tool's 2-minute limit). The lock's own history file is left as it is: no `running:` line, nothing older code must read differently.
 
-A `light` command given to `exec` runs straight away without the lock; its own process books its small-job place as it does today. That makes `exec` the one bounded way to wait for a small job too (3).
+`gatelock.mjs report [--since <time>] [--json]`, the last 12 hours by default, in plain words, by branch and by chat number where given: (1) **had the whole PC**: minutes by chat and by reason, the five longest, each typed reason with its command; (2) **waited**: by chat, asks, minutes, give-ups (three or more marked), stopped mid-wait, small jobs and walks too; (3) **sent to GitHub by the door**, by kind; (4) **should have gone elsewhere**: `no-route` holds by kind (what a new GitHub way would free), holds that booked only small jobs inside (should have run without `exec`), holds in the lock's history with no `ask` line (chats on older code); (5) **dead or stuck**: places dropped, walks ended at 45 minutes, bookings over 30 minutes old now. `report --morning` prints since the last `morning` mark, then writes the mark; a later caller is told "given at 05:10 by <branch>" and shown what is new since. `--since` shows any window again, so nothing is lost with a caller that dies.
 
-### 3. Waiting: 5 minutes, all of it
+`status`: the hold's true age (from `started:`); when it is finishing small jobs, which ones; the line (who, asked when, waiting now or away); each booking's age, and "program ended, frees at HH:MM" for a stamped one; last line "Do not poll this: a job asked for now waits its turn by itself."
 
-- `take` for the checks lock: one deadline, 5 minutes from the ask, for the lock and the drain together. Past it the lock is given back if held, exit 75, and the message names who holds the PC or which bookings it waited for, when it should be free if known, and where else the work goes (`ELSEWHERE`, by sort). The merge lock keeps its own wait.
-- A small job (`light`) and a walk's or browser test's wait for a place: 5 minutes, then the same kind of message. A build no longer falls through to "uncounted" on this error, only on an unreadable record as today. A wait on a busy record keeps D4188's two hours and does not count toward the 5 minutes.
-- The guard refuses a loop (`for`, `while`, `until`) that asks `gatelock.mjs status` or runs `gatelock.mjs exec` with a sleep between: "exec waits by itself, up to 5 minutes. After that do other work and ask again."
-- `PC_WAIT_MS` sets the limit for tests only.
+### 2.6 The words chats read (one builder, `say()`, used by the door, the guard, `take` and `book`)
 
-### 4. Nothing dead or stuck blocks the PC
+Every message names the next step for a Claude chat, a helper in a copy and Codex in a sandbox.
+- **GitHub can run it, several unit files:** `PC DOOR — NOT RUN HERE (D4430): GitHub can run these <n> unit test files.` / `Send them, in the background (about <m> min): cd "<checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat <your chat's number> --files "<src/a.test.ts …>"` (paths cleaned to `src/…`; over 10 minutes by `minutesFor`, two lines; "a test-name filter is not sent: the whole files run" when one was given) / `Cannot push from here? Run the files one at a time (each is a small job), or list them in your report for the host.` / `Only if it must run on this PC: node scripts/gatelock.mjs exec "<branch> — <what>" --why <private|windows|timing> -- <command>`.
+- **GitHub can run it, a whole check:** `PC DOOR — NOT RUN HERE (D4430): the pull request's own run does this (<kind>). Push, never while its checks are running, and read its run; with no pull request into main, open one (a branch without one, or based on another branch, runs no checks).` Then the same last line.
+- **Needs the lock, no GitHub way (the guard):** `LOCK GUARD (D4430): this needs the PC to itself and GitHub cannot run it yet. In the background: cd "<dir>" && node "<gatelock>" exec "<branch> — <what>" -- <command>. It waits up to 5 minutes and keeps its place. One test file at a time needs no lock.`
+- **A give-up:** `PC BUSY — NOT RUN: waited <n> min for <who> (<what>, booked <age> ago; free in about <N> min | finish time unknown).` Then by job. Heavy: `Your place in line is kept for 15 minutes. Do other work; ask again with the same command in about <N> min, in the background.` (the third time: `Name it under Not checked in your closing report.`). Small job: `Ask again in about <N> min, in the background. One unit test file can also go to GitHub: <send line>.` Walk: `A live walk goes to Claude's cloud now (D4370): <how-to>. A finished desktop walk script goes to GitHub: scripts/ci/walk-send.mjs. Fit, wrapping and exact looks stay here: ask again in about <N> min.` Browser test file: `Ask again in about <N> min.` A holder with no `why:` line adds `It runs older code: ask its chat to bring main in.` A booking over 30 minutes old adds `It may be stuck: tell its chat.` All end `Do not loop or poll: every ask waits by itself.`
+- **While it waits** (the first line `take` and `book` print): `WAIT — <job> waits for <who>, up to 5 minutes. In the foreground? Stop it and start it in the background.`
+- **A small job in the foreground beside a live hold (the guard):** `LOCK GUARD (D4430): another chat's check has the PC (<who>, since HH:MM). Run this again in the background, or with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.`
+- **No write access to the lock:** `Cannot take the PC lock from this sandbox. Run its test files one at a time (each is a small job), or list the command in your report for the host.`
 
-- **Dead:** each booking already names its process. When that process is gone (`ESRCH`, nothing weaker), the booking is marked with the time that was first seen and dropped 60 seconds later: time for a browser whose pipe has closed to exit. A booking left on purpose because a browser's shutdown could not be confirmed is marked `uncertain` and keeps its 15 minutes (the ownership plan's rule, D4030).
-- **Late browser:** under `node --test`, a file that opens a browser (`opensBrowser`, or `WALK_BROWSERS` set) books its place in the preload, before its first test starts. A file not recognised makes one try at launch and otherwise fails at once with a plain error naming `WALK_BROWSERS=1`. No browser is ever opened after a wait inside a test.
-- **Hung:** a `node --test` booking older than 20 minutes closes its browsers, returns its places and ends the file as failed.
-- **Said:** `status` shows how long the hold has really lasted, whether it is waiting, and for which bookings (branch, kind, age).
+## 3. The numbers
 
-### 5. The record
+| Figure | What | Why |
+|---|---|---|
+| 5 min | every wait for the PC | D4430 |
+| 2 s | a waiting heavy ask's look (was 30 s) | 88 of 117 gaps between holds last night were under 30 s [R]; the line, not luck, now sets the order |
+| 10 s | "waiting right now" | five missed looks |
+| 15 min | a place in line kept | the figure a silent booking already lapses at |
+| 5 min old | a booked walk not worth waiting for | of 1,144 passed walks and browser tests in 7 days, 90 in 100 ended within 1.4 min and 99 in 100 within 3.8 [P: `design/read-history.mjs`, read-only] |
+| 60 s, 120 s | a dead walk's, a dead browser test file's place | a browser leaves with its pipe [A]; D4234's measured minute, doubled [A] |
+| 60 s | a browser's close | a close takes seconds |
+| 45 min | the backstop | twice the longest passed walk in 7 days (21 min; 1 of 1,144 passed 15), three times D4370's line |
+| 6 min | the Bash limit a waiting small job needs | 5 and a margin |
+| 10 s | a wait worth a line in the record | small jobs' median length is 12 s [P] |
 
-- `asks.jsonl` beside the PC's record, one line per ask through `exec`, `run` and `startHeavy`: asked, started, ended, waited for the lock, drained, ran; outcome (`ran`, `light`, `sent-away`, `gave-up`); sort, reason, what, branch, session, exit code. Written in one append; a failed write warns and never stops a check. Nothing in it but command lines, on his PC only.
-- `gatelock.mjs report [--since <time>] [--json]`: the last 12 hours by default. Who used the PC and for how long, who waited and for how long, how many were sent away, what stayed for each reason, the longest holds. Plain words, no ids.
-- `report --morning`: the first caller of the day gets it, the rest get "already given by <branch>".
-- The hand-over from drain to run writes `running:` in the owner file, and the history counts from it, so the expected finish is a run's length, not its wait.
+`PC_WAIT_MS` shortens the 5 minutes for tests, and is read only when `RAPTOR_GATE_LOCK` names a disposable lock. A model of W1 to W6 on the Fable reader's case (a 12-minute walk, then a check that can only run here, small jobs every 90 s, walks every 2 min): the first plan's rule shut the PC to new work for 9.0 minutes of the check's wait, plan 2's for 4.5 and sent nothing away; the check started 3.5 minutes later (`design/turn-model.mjs`; a model, not the code).
 
-### 6. The words chats read
+## 4. Files and functions
 
-The guard's refusal of a heavy command says, in this order: the GitHub command when there is one, then `exec … --why <reason>` with the list. `shipping-steps.md` §The checks, `shipping.md` §The checks, `gates-and-deploy.md`, `file-map.md`, and the overnight guide's morning report (one line: the first chat gives him the PC summary).
+| File | What changes |
+|---|---|
+| `raptor-port/scripts/pc-door.mjs` (new; node's own modules and `ci/tests-form.mjs` only) | `ROUTES`, `door`, `insideDoor`, `booksItself`, `scriptNeedsLock`, `say`, `note`, `readNotes`; the line: `joinLine`, `touchLine`, `leaveLine`, `waitingNow`, `aheadOf`; moved whole from the guard: `opensBrowser`, `files`, `VALUED` |
+| `scripts/gatelock.mjs` | `tryTake` writes `why:` (above `waiting: drain`, which `handOver` needs last); `take` on the checks lock: W1 to W6, W8, options `why`, `what`, `waitMs`; `exec`: its four cases, `--why`, `--chat`, "who" skips their values, exit 75; `run --why`; `status`; `report`; `ELSEWHERE`'s words; usage; the no-access words in `tryTake` |
+| `scripts/pc-places.mjs` | `createPC({ door })`; `admission` (W4); `book` (W1, `waited`, `inside`); `PcBusy`; `startJob` (W7, D5); `update` (D1), tickets get `v: 2`, `mark`; `acceptChild` (D2); `monitor` (D4); `prebookWalk` and the one try (D3); `browserRequest` says whether files were named (none, default settings: all browser tests; else chosen files); `startHeavy(kind, pc, facts)`; `requireExclusive(command, kind)`; `drain(until)`; `record` adds the branch |
+| `scripts/pc-browser.mjs` | D3 (its catches already rethrow an `InvalidBooking`; a test pins that for a give-up) |
+| `scripts/pc-record.mjs` | `setup`: the file list first, then the door, outside and inside a hold; its own "Several test files…" line goes |
+| `vite.config.ts` | `buildStart` rethrows `busy` |
+| `probes/run.cjs`, `probes/adapted/run-all.cjs`, `probes/perf-port.cjs`, `scripts/ci/probes-gate.mjs`, `scripts/tracker/smoke.mjs` | one word each: their kind, to `requireExclusive` |
+| `scripts/ci/tests-send.mjs` (line 188) | words: "send again, or run the files one at a time" |
+| `.claude/hooks/push-guard.mjs` | §2.2 |
+| `.github/workflows/deploy.yml` (line 364) | `scripts/pc-door.test.mjs` added |
 
-## The build, in order (each fault first shown by a failing test)
+`docsize-selftest.mjs` is not touched (another test reads its source); it is known by name.
 
-1. `pc-sort.mjs` and its tests; the guard imports the shared pieces, its own tests unchanged and green.
-2. `exec` and `run` sort and ask for a reason; `startHeavy` too; the guard's words. **Review after this step: yes** (everything rests on the sorting).
-3. The 5-minute limit, small jobs and places; the loop refusal.
-4. Dead, late and hung bookings; `status`.
-5. The record, `report`, `running:`.
-6. The guides (two readers of their own changes, D3468).
-7. **The PC check**, on his PC, one at a time, in disposable locks except the last: a small job through `exec` beside another; a group refused with a command that then passes on GitHub; a wait that ends at 5 minutes; a killed test's place back in about a minute; the 23 Dec jam replayed (a 72-second wait, a 12-second test limit); a report from the night's shape.
+## 5. The build, in order (each fault first shown by a failing test)
 
-Tests: `scripts/pc-sort.test.mjs` (added to the workflow's line and to the test that holds that line), `scripts/pc-fixes.test.mjs`, `.claude/hooks/push-guard.test.mjs`, `src/testing/gatelock-*.test.ts`. An existing test that expects two hours, or `exec` without a reason, changes only by D4430, each listed in the closing report (D4303).
+0. **The shared pieces.** `pc-door.mjs` gets the three moved functions; the guard imports them. Proof: the guard's tests unchanged and green. Review: no (a move).
+1. **The door** (§2.1). Tests first. In `scripts/pc-door.test.mjs`: every kind with no reason, each typed reason, an unknown word, a folder with no git, with no `origin/main`, with no sender; "books for itself" for each tool and each thing that stops it (`--config`, a folder option, another checkout, a quote, a pipe). In `pc-fixes.test.mjs`: three unit files in a tiny repo that has an `origin/main` are refused, nothing runs, the send line holds vitest's own three files; a folder filter the same; inside a `no-route` hold refused, inside `--why windows` run, in a folder with no git run as `copy`; `exec` with one unit file never makes the lock folder; `exec` inside its own hold runs at once; `--why banana` exits 2 with no lock. **Review after: yes**: every later step rests on it, and a wrong refusal stops every chat.
+2. **The guard** (§2.2). Tests first in `push-guard.test.mjs`: each new shape refused with the PC free and held; a script naming only vitest and a build passes, an ordinary script passes; the send line appears with the PC free; a small job beside a hold passes in the background and with a 6-minute limit, is refused in the foreground; the hold's age comes from `started:`. Review: no; the final reads cover it.
+3. **Waiting** (§2.3). Tests first: the Fable reader's case (a booked 12-minute walk, then a heavy ask: the lock folder never appears; a small job asked meanwhile waits while the ask waits and is granted within 2 s of its leaving); two asks keep their order across a give-up; an away ask blocks nobody; `take`, and `book` for each job type, give up at the limit with the first words, `exec` with 75; time on a busy record is not counted; W6's three cases leave at once; a build's give-up through each of the three catch sites is an error, never "uncounted"; 'Fix2 2 paused writer bounds…' stands. **Review after: yes**: the lock's safety.
+4. **Dead and stuck** (§2.4). Tests first: the jam's own, with no real browser: a launch whose wait outlasts its test's limit leaves no browser open and no place booked, once pre-booked and once by the one try; a `v: 2` walk ticket with a dead owner is there at 59 s and gone at 61, a browser test file's at 119 and 121; kept 15 minutes: no `v`, a small job, `children`, a live number; a number reused after the stamp stays dropped; 'R5 edge a stopped parent…' gains a look at 61 s; a helper is refused when `children` cannot be written; a close that never returns rejects at 60 s and no pass is recorded; a 45-minute booking ends itself. Review: no; §6 proves the figures.
+5. **The record** (§2.5). Tests first: each event's line; an `ask` without `end`; `report --json` from a fixture shaped like the night answers the three questions and counts older-code holds; `--morning` twice; `status`. Review: no.
+6. **The guides**, with their own two readers (Astra, then a fresh Opus: D1761, D3468): `shipping-steps.md` §The checks (also "One `node --test` file…", and "Before such a merge": the unit tests that read documents go by the sender or one file at a time); `.claude/rules/shipping.md` §The checks; `AGENTS.md` 52 to 54; `codex-guide.md`'s sandbox lines; `gates-and-deploy.md` 228, 247, 444; `how-we-work-when-needed.md` 107; `file-map.md`; the overnight guide's morning report (one line: `report --morning`); `gatelock.mjs`'s header; the old `exec` line in the comments of four break scripts under `scripts/handpass/`.
+7. **The PC check** (§6), then the build's blind reads at high risk, his look at one summary, his "merge live".
 
-## Changeover
+**Fixtures.** The door is always on, whatever the lock, and no environment setting turns it off. It reaches the runners through the object they already take: `createPC({ door })`, the real one by default. Today's tests call the runners' setup in this checkout's own folder (by grep: 13 `setupBrowser(` and 2 `setupUnits(` in `pc-fixes.test.mjs`, one test in `pc-record.test.ts`), where the real door's answer would hang on that machine's git; their `pc` helper passes a stand-in that allows. That is a fixture-only change, listed. Tests of the door pass the real one and a tiny repo with an `origin/main`. **Tests expected to change, each by D4430 and each named in the closing report (D4303):** 'R2 M7 guard lets the booking tests run' (it expected the two files together to be allowed; now together they need `exec`, each alone still passes); 'D4370 a refusal while another chat holds the PC…' (a small job in the background now passes; GitHub is named with the PC free too); 'D4370 the PC status says…' (words); any test that waits out two hours in `book` or `take`; `tests-send.test.mjs` where it pins line 188. **Stop rule:** any other test that goes red is brought to the planner before it is touched.
 
-A chat has the new door only once it brings `main` in. Until then its old `exec` takes the lock as today and still waits its turn; the new code reads old locks and old bookings (no `uncertain`, no `running:`) as now. Every running chat is told when this is live (D4401).
+## 6. The PC check (his PC, one at a time; a disposable lock and record except the last; real browsers only in 3)
 
-## Not in this job
+1. **The door.** Three unit files in this checkout: refused; the printed line, pasted with the chat's number, comes back PASSED from GitHub. One unit file and a build through `exec`: no lock appears, each books a small place, both run beside a stand-in walk.
+2. **Waiting.** With real processes: an ask beside a booked walk takes no lock; it gives up at the shortened limit with 75; its second ask stands ahead of a later one; a small job in the background waits and then runs.
+3. **Dead.** A real Chromium walk and a real WebKit walk, the owner alone killed (`taskkill /F /PID`, no `/T`): no browser program left at 60 s, the place back in about a minute. One Playwright file, its runner alone killed: no worker left at 120 s. A walk with a helper program keeps its place 15 minutes. A kind that fails leaves D1's table before go-live.
+4. **Chat 528's jam**, with the main folder's preload by its `file:///` address: a `*.test.mjs` with a 12-second limit while the PC is held 72 seconds: booked before the first test, the test passes, no browser left. The same file with its launch hidden: fails at once, no browser.
+5. **Chat 536's jam.** A stand-in whose close never returns: rejected at 60 s, the script ends, the place returns.
+6. **The summary** from a copy of the night's lock history and a day of lines, read for plain words.
+7. **Last, on the real lock:** `status`, one small job through `exec`, `report`.
 
-Sending one browser test, or `node --test` files, to GitHub (fix 4: the backlog item from chat 536); a limit on how long one hold may last (the record will show whether it is needed); GitHub's own queue.
+## 7. Changeover
+
+- New code reads old locks and bookings as today. Older code ignores everything new: `line/`, `door.jsonl`, the `why:` line, `v`, `deadAt`, `children` [R: old writers re-save whole tickets and read owner lines by name].
+- **A chat on older code** still takes the lock when it is free and waits up to two hours holding it, and its walks do not see the line. All on the safe side: a new ask may be overtaken, and a wait behind an old hold ends at 5 minutes saying "it runs older code". The summary counts old holds. It ends as each chat brings `main` in.
+- **The main folder's copy** (`C:/Users/User/projects/Raptor/raptor-port/scripts/`), which older checkouts name by file address for the preload: the host brings the main folder level with `main` at go-live, before the message below. Check 4 of §6 uses that address.
+- **At go-live, one line to every running chat (D4401):** heavy checks GitHub can run are refused on the PC; what must run here goes through `exec`, with `--why` when GitHub could run it; every wait ends at 5 minutes, so run it in the background and never loop; bring `main` in; the morning report calls `report --morning`.
+- **When the repo goes private (D3904)** the full check returns to his PC: the "pull request's run" rows of `ROUTES` are switched off in that one table. Noted on [PC-DOOR].
+
+## 8. Left out, and why
+
+- **GitHub ways for one browser file, chosen browser files and `node --test` files** (fix 4; chat 536's item). Until then they hold the PC as `no-route`, and the summary says for how long.
+- **A `github-failed` reason and its receipt.** After NO RESULT a chat sends again, or runs the files one at a time as small jobs. One reason fewer, no new file, nothing taken on a chat's word.
+- **Freeing a dead small job early:** unproved (D1). Cost: a killed build can hold a heavy ask up to 15 minutes; the give-up says when it frees. The way in, if the summary shows it matters: `main` writes its programs' numbers on its ticket and the rule needs all of them gone.
+- **A stuck small job** (a hung install): nothing can stop one from outside safely. `status`, every give-up and the summary name it.
+- **Reading scripts inside `exec`**, and a script that calls another script (D4021's known gap, unchanged). Such a hold shows in the summary as "only small jobs ran".
+- **A refusal of wait loops, a `running:` line, any sorting by text:** each patched a cause that is now removed. **A limit on how long one hold may last:** the summary will show whether one is needed.
+- **Turn-taking between overlapping heavy asks and waiting small jobs,** and letting small jobs run while a check waits for a walk (the other choice of D4186): the record now counts those waits; each would be one condition in `admission`.
+- **Housekeeping:** `door.jsonl` grows by well under 1 MB a day; `report --morning` moves it aside past 10 MB.
+
+## 9. Every finding of both reads (F: `read-fable.md`, O: `read-opus.md`)
+
+| Finding | Result | How |
+|---|---|---|
+| F1a older small-job records dropped at 60 s | Taken | D1 touches only `v: 2` tickets; never `light/*.json`, never a small job |
+| F1b a small job's programs outlive its owner | Taken (its second way) | small jobs keep 15 minutes; §8 gives the way in |
+| F1c a walk's helper still has a browser; `uncertain` is written too late | Taken | D2: `children`, written while healthy, before the first answer |
+| F1d Playwright's workers run on about a minute | Taken | 120 s for one browser test file |
+| F1 a version and the dead time on the ticket; sticky; reuse | Taken | `v: 2`; `deadAt` on the ticket, stamped once |
+| F1 the browsers' exit unproved; the clash with R3 | Taken | §6 check 3, with a fallback per kind; the narrowing named in §10 |
+| F2 the 5-minute drain shuts the PC for nothing; a PC-only check gets no turn | Another way | W2 to W6. Its first way is W6. Its second (a longer wait in the background) is not taken: every wait ends at 5 minutes |
+| F2 small jobs get through only by the 30-second poll | Another way | the line sets the order (W4); what stays open is in §8 |
+| F3a a small job through `exec` can escape the count | Taken | "books for itself": this checkout's `raptor-port`, no folder or settings option |
+| F3b a give-up can become "run uncounted" | Taken | W7, three places, B7 kept |
+| F3c no sort for one browser file, a walk script, an install | Another way | nothing is sorted: what books for itself runs with no lock |
+| F3d a nested `exec` waits on its own ancestor | Taken | `exec`'s first case |
+| F4 "under `node --test`" undefined; the variable is inherited | Another way | D3 goes by the entry file's name [P]; no variable is read |
+| F4 one try against D4188; a busy processor; the words | Taken | D3 says both; D4188's narrowing named in §10 |
+| F4 the limit inside `book`'s loop, not raced round it | Taken | W1 |
+| F4 a pre-booked file that hangs; a 20-minute end is door-made | Another way | no 20-minute rule; D5 at 45 minutes for every booking of browsers, the limit named |
+| F5 the main folder's copy; old `exec` at two hours | Taken | §7 |
+| F5 the lock's history would mix two lengths | Another way | no `running:` line; the run's length is the launcher's own, in `door.jsonl` |
+| F6 the sorter reads another shell; pipes and `&&` pass | Another way | only "books for itself" reads text, plain characters alike in both shells; a hidden check meets the door inside the hold |
+| F7 "who" takes `--why`'s value | Taken | `exec` skips `--why`'s and `--chat`'s values |
+| F7 exit 75 not promised by `run` or a runner | Taken | the first words are the signal |
+| F7 a busy record needs its own outcome | Taken | W8 |
+| F7 one line at the end; small jobs' waits unrecorded; setting values saved | Taken | `ask` and `end`; `waited` from `book`; values cut |
+| F7 environment switches on the real PC | Taken | no `RAPTOR_PC_WHY`; `PC_WAIT_MS` only on a disposable lock |
+| F7 the guard's "N min" is the beat's age | Taken | §2.2 (4), `status` |
+| F7 a loop refusal misses script files and Monitor, must spare the merge lock | Another way | no loop refusal; its cause is removed |
+| F7 the Bash tool's 2-minute limit | Taken | §2.2 (3); every printed line says "in the background" |
+| F7 a stuck live booking that is not a `node --test` one | Taken for browsers | D5; a stuck small job is said in §8 |
+| F7 claim the morning after printing | Taken | §2.5 |
+| F its five corrections of "Today" | Taken | stated here as they are |
+| F simpler 1: `exec` books the small job itself | Not taken | `exec` books nothing: the command's own runner books, one path with or without `exec`, and `book` records the wait once |
+| F simpler 2, 3, 4: no `RAPTOR_PC_WHY`; the runner sorts itself; `children` | Taken | §2.1, D2 |
+| O-S1 walking round by dropping `exec` | Taken | §2.2 (1). And nothing is gained by it: what GitHub cannot run is asked no reason; what it can meets the door in its runner |
+| O-S2 `no-route` is an open pass | Another way | never typed; inside a `no-route` hold each runner asks the door |
+| O-S3 a mixed script has no true reason | Another way | it needs no `exec` and no lock: the guard passes it, each part books itself. Under `exec` it holds, and the summary says "only small jobs ran". A true D4032 run types the reason of its heaviest part |
+| O-S4 a give-up keeps no turn | Taken | the place kept (15 minutes, not 30); no lock for a wait that cannot succeed; a 2-second look; the message says when; a third give-up goes to the closing report |
+| O-M1 a reader's copy has no way out | Taken | `copy`, found by the door; "the checkout" is the folder the command runs in |
+| O-M2 the printed GitHub line often fails | Taken | §2.6: the chat's number the one blank, cleaned paths, split at 10 minutes, a dropped filter said |
+| O-M3 a folder filter sorts wrongly and loops | Another way | vitest counts its own files and the refusal lists them; no reason passes through the environment |
+| O-M4 one browser file and an install have no row | Taken | "books for itself" |
+| O-M5 the small job's refusal teaches loops | Taken | §2.2 (3); `status` says do not poll |
+| O-M6 the record cannot answer his three questions | Taken | §2.5: the guard's `refused` lines, every job's waits, the chat's number where given, "should have gone elsewhere", older-code holds |
+| O-M7 reasons taken on the chat's word | Another way | `github-failed` dropped; the three typed reasons are listed with their command for him to see |
+| O-M8 guides and messages left out | Taken | step 6 and §4 |
+| O-M9 Codex is told what it cannot do | Taken | the sandbox line in every door message; the lock's no-access words; `door.jsonl` and `line/` in the record folder |
+| O-M10 the notes-only merge check | Taken | step 6: by the sender, or one file at a time |
+| O small: the morning caller; a private repo; no pull request; one test needing a quiet PC | Taken | §2.5; §7; §2.6; `--why` always takes the lock |
+| O small: tell him the size of the gain | Taken | §10 |
+| O simpler: the door checks facts; a "books itself" sort | First taken | the second is answered at O-S3 |
+
+## 10. For the owner, and for the host's records
+
+**Nothing here changes what he was promised.** Three things to tell him in plain words before "merge live"; I recommend each as designed.
+1. A check that can only run on his PC is sent away after 5 minutes like everything else, but keeps its place for 15 minutes and stands first when it asks again.
+2. A walk or browser test that has held its place for 45 minutes is ended as failed, so that a stuck one cannot block the PC; the longest good walk in the last week took 21 minutes.
+3. The size of the gain: on last night's figures between a fifth and a third of the time the PC was held leaves it at once (66 of 345 minutes by the door's own rows, up to 47 more where a script hid unit test files) [R: the Opus reader's count]. About half, the database limits test's own files, stays until GitHub has a way to run them (fix 4), and the morning summary will show it.
+
+**For the host** (readings on D4430's row to restate, narrowings to mark; rule words by Opus, checked by a fresh Opus): a dead place returns after 1 minute for a walk's own browsers, 2 for one browser test file, 15 otherwise; there is no "GitHub failed" reason (send again, or one file at a time); the door finds two reasons itself and a chat types three; the 20-minute reading becomes point 2; inside a test file a launch with no booking fails at once, on a busy record too (narrows D4188 there); D1 narrows the ownership plan's R3 (D4030) for those two kinds; D4186 stands as ruled.
