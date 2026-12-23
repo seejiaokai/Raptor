@@ -21,7 +21,8 @@ function create(file, ticket) {
 
 /* A file whose text makes no sense never repairs itself: it is named, as the bookings' own file is (pc-places `bookings`). */
 const unreadable = (e, file) => e.code ? e : Object.assign(e, { record: 'broken', file })
-export function liveLight(base = root(), strict = false) {
+/** The small jobs running now. A file nobody can read ends the look when `strict`; else `bad` is told its name. */
+export function liveLight(base = root(), strict = false, bad = () => {}) {
   const tickets = []
   try {
     for (const name of readdirSync(join(base, 'light'))) {
@@ -34,7 +35,7 @@ export function liveLight(base = root(), strict = false) {
         // Step 2 writers do not refresh. SIMPLE jobs refresh their own entry instead.
         if (Date.now() - t.started >= 15 * minute) unlinkSync(file)
         else tickets.push(t)
-      } catch (e) { if (strict && e.code !== 'ENOENT') throw unreadable(e, join(base, 'light', name)) } // Another command can end during the scan.
+      } catch (e) { if (e.code !== 'ENOENT') { if (strict) throw unreadable(e, join(base, 'light', name)); bad(join(base, 'light', name)) } } // Another command can end during the scan.
     }
   } catch (e) { if (strict && e.code !== 'ENOENT') throw e }
   return tickets.sort((a, b) => a.started - b.started)
@@ -113,7 +114,7 @@ export default async function setup(project, pc) {
     kind = files.length === 1 && (hits || /\.test\.tsx?$/.test(files[0])) ? 'unit file' : 'unit files'
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
-  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx vitest', ...typed ?? ['run', ...filters ?? []]].join(' ') }
+  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
   let finish
   try {
     if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind) : enterHold(kind, pc, facts)

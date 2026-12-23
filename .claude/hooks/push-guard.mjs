@@ -29,8 +29,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
-import { NODE_VALUED, REDIRECT, VALUED, commandIndex, door, fedScript, files, launchAt, launches, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say, scriptNeedsLock,
-  scriptOf, sendName, note, recordRoot } from '../../raptor-port/scripts/pc-door.mjs'
+import { NODE_VALUED, REDIRECT, ROUTES, VALUED, commandFlag, commandIndex, door, fedScript, files, launchAt, launches, leftRunning, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say,
+  scriptLeaves, scriptNeedsLock, scriptOf, sendName, startsAndLeaves, note, recordRoot } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
 export { parse }
@@ -44,59 +44,72 @@ const nativePath = (p) => (process.platform === 'win32' ? String(p).replace(/^\/
 const MOVE = /^(cd|pushd|push-location|chdir|set-location|sl)$/i;
 const SHELL = /^(bash|sh|zsh|pwsh|powershell|cmd)(\.exe)?$/i;
 const isGit = (w) => /^git(\.exe)?$/i.test(basename(w || ''));
-/** A step that only sets a shell variable: `B=main`, `export B=main`, PowerShell's `$B = 'main'` — its name and value. */
-function assignment(w) {
-  const v = w[0] === 'export' || w[0] === 'set' ? w.slice(1) : w;
-  let m = v.length === 1 && /^\$?([A-Za-z_]\w*)=(.*)$/.exec(v[0]);
-  if (m) return [m[1], m[2]];
-  if (v.length === 3 && v[1] === '=' && /^\$[A-Za-z_]\w*$/.test(v[0])) return [v[0].slice(1), v[2]];
-  m = v.length === 2 && /^\$([A-Za-z_]\w*)=$/.exec(v[0]);
-  return m ? [m[1], v[1]] : null;
+/** What a step that only sets variables sets: `B=main`, `export CI=1 B=main`, `declare -x B=main`, PowerShell's `$B = 'main'` —
+ *  [name, value] of each, or null. */
+function assignments(w) {
+  const lead = /^(?:export|set|declare|typeset|readonly|local)$/.test(w[0]);
+  const v = lead ? w.slice(1).filter((x) => !/^[-+]/.test(x)) : w;
+  const pairs = v.map((x) => /^\$?([A-Za-z_]\w*)=(.*)$/.exec(x)).map((m) => m && [m[1], m[2]]);
+  // `$B= 'main'` is one name and its value, not a name set to nothing
+  if (v.length === 2 && /^\$[A-Za-z_]\w*=$/.test(v[0])) return [[v[0].slice(1, -1), v[1]]];
+  if (pairs.length && (lead ? pairs.some(Boolean) : pairs.every(Boolean))) return pairs.filter(Boolean);
+  if (v.length === 3 && v[1] === '=' && /^\$[A-Za-z_]\w*$/.test(v[0])) return [[v[0].slice(1), v[2]]];
+  return null;
 }
+/** The setting PowerShell gives to the programs it starts: `$env:CI = '1'`, `${env:CI}=1`, `Set-Item env:CI 1`. Its name, or null. */
+const programSetting = (w) => (/^\$\{?env:(\w+)\}?\s*=/i.exec(w.join(' ')) ?? /^(?:set-item|si)\s(?:-path\s)?env:[\\/]?(\w+)/i.exec(w.join(' ')))?.[1] ?? null;
+/* A lock or a record of its own, typed where the launcher put in front would take it too. */
+const OWN_LOCK = /^(?:RAPTOR_GATE_LOCK|RAPTOR_PC_RECORD)$/;
+const LOOP = /^(?:for|while|until|select)$/;
 
 /** Every step with the folder it runs in; a `cd` (or Set-Location) moves the folder for the steps after it. A step
  *  that starts another shell with a command (`bash -c "…"`, `powershell -Command "…"`) is read as that command, and the
  *  text run inside `$( … )` is read as a command of its own. `place` says where in the typed text the launcher would go: { at, lead }
- *  (in front of the outer shell, for what one is given to run), or { no: why there is none }. */
-function steps(cmd, cwd, tool, depth = 0, vars = {}, outer = null, behind = false) {
-  const out = []; let here = cwd, gateHolder = process.env.RAPTOR_GATE_HOLDER;
-  const ps = /powershell/i.test(tool || '');
-  for (const { w, q, sub, pipeIn, ends, starts } of parse(cmd, tool)) {
-    if (depth < 3) for (const t of sub) out.push(...steps(t, here, tool, depth + 1, vars, outer ?? { no: 'the step stands inside $( … ). Run it as a step of its own' }, behind));
+ *  (in front of the outer shell, for what one is given to run), or { no: why there is none }; `own`: a lock set in front of it;
+ *  `loop`: it stands in one. `behind`: the launcher it stands behind, { reason: one was typed }. `left`: the shell it was given to may
+ *  end before it does. */
+function steps(cmd, cwd, tool, depth = 0, vars = {}, outer = null, behind = null, left = false) {
+  const out = []; let here = cwd, gateHolder = process.env.RAPTOR_GATE_HOLDER, loops = 0;
+  const ps = /powershell/i.test(tool || ''), all = parse(cmd, tool), running = outer?.at != null ? leftRunning(all, tool) : new Set();
+  for (const [n, { w, q, sub, pipeIn, ends, starts }] of all.entries()) {
+    const stays = left || running.has(n);
+    if (depth < 3) for (const t of sub) out.push(...steps(t, here, tool, depth + 1, vars, outer ?? { no: 'the step stands inside $( … ). Run it as a step of its own' }, behind, stays));
     if (!w.length) continue;
+    if (!ps && w[0] === 'done') loops--;
+    if (!ps && LOOP.test(w.find((x) => !/^(?:then|do|else|!|time)$/.test(x)))) loops++;
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
-    const a = assignment(w);
+    const set = assignments(w), program = ps ? programSetting(w) : null;
+    for (const [name, value] of set ?? []) vars[ps ? name.toLowerCase() : name] = value;
+    if (program) vars['env:' + program.toLowerCase()] = '1';
     // A typed holder assignment must reach the refusal even as a separate export.
-    const keyed = a && a[0] === 'RAPTOR_GATE_HOLDER';
-    if (a && !keyed) { vars[ps ? a[0].toLowerCase() : a[0]] = a[1]; continue; }
+    const keyed = set?.some(([name]) => name === 'RAPTOR_GATE_HOLDER') || /^RAPTOR_GATE_HOLDER$/i.test(program ?? '');
+    if (set && !keyed) continue;
     if (MOVE.test(w[0])) {
       const target = w.slice(1).find((x) => !/^-/.test(x));
       if (target && here) here = isAbsolute(nativePath(target)) ? nativePath(target) : resolve(here, target);
       else if (target) here = nativePath(target);
       continue;
     }
-    if (w[0] === 'eval' && w.length > 1 && depth < 3) { out.push(...steps(w.slice(1).join(' '), here, tool, depth + 1, vars, outer ?? { no: 'the step stands inside eval. Run it as a step of its own' }, behind)); continue; }
-    const place = outer ?? { at: starts[launchAt(w)], lead: w[launchAt(w)] ?? '', end: ends.at(-1) }
-    const si = w.findIndex((x) => SHELL.test(basename(x)));
-    const ci = si >= 0 ? w.findIndex((x, j) => j > si && /^(-c|-lc|-ic|-command|\/\/?c)$/i.test(x)) : -1;
+    if (w[0] === 'eval' && w.length > 1 && depth < 3) { out.push(...steps(w.slice(1).join(' '), here, tool, depth + 1, vars, outer ?? { no: 'the step stands inside eval. Run it as a step of its own' }, behind, stays)); continue; }
+    const typed = [...w.slice(0, launchAt(w)).map((x) => /^(\w+)=/.exec(x)?.[1]), ...Object.keys(vars).map((k) => (ps ? /^env:(.*)$/.exec(k)?.[1].toUpperCase() : k))]
+    const place = outer ?? { at: starts[launchAt(w)], lead: w[launchAt(w)] ?? '', end: ends.at(-1), own: typed.find((x) => OWN_LOCK.test(x ?? '')), loop: loops > 0 }
+    const si = w.findIndex((x) => SHELL.test(basename(x))), shell = si < 0 ? '' : basename(w[si]).toLowerCase().replace(/\.exe$/, '');
+    const ci = si < 0 ? -1 : /^(?:bash|sh|zsh)$/.test(shell) ? commandFlag(w, si) : w.findIndex((x, j) => j > si && /^(-c|-command|\/\/?c)$/i.test(x));
     if (ci > 0 && w[ci + 1] && depth < 3) {
       // A shell the launcher starts runs inside that hold: the PC is asked for already.
-      const p = commandIndex(w), held = /^node(\.exe)?$/i.test(basename(w[p])) && /(?:^|[\\/])scripts[\\/]gatelock\.mjs$/i.test(w[p + 1] ?? '') && w[p + 2] === 'exec'
-      out.push(...steps(w.slice(ci + 1).join(' '), here, /^(pwsh|powershell)/i.test(basename(w[si])) ? 'PowerShell' : 'Bash', depth + 1, vars, place, behind || held));
+      const p = commandIndex(w), held = /^node(\.exe)?$/i.test(basename(w[p])) && /[\\/]scripts[\\/]gatelock\.mjs$/i.test(resolve(here ?? '.', nativePath(w[p + 1] ?? ''))) && w[p + 2] === 'exec'
+      const launcher = held ? { reason: w.slice(p, si).includes('--why') } : null
+      // What it sets is its own: a copy.
+      out.push(...steps(w.slice(ci + 1).join(' '), here, /^(pwsh|powershell)$/.test(shell) ? 'PowerShell' : shell === 'cmd' ? 'cmd' : 'Bash', depth + 1, { ...vars }, place, behind ?? launcher, stays));
       continue;
     }
     // The heavy key is inherited from `exec`, never typed (ownership plan piece 7, his D4032): a typed
     // assignment, in either shell, is refused outright; an argument that only names it counts for nothing.
     const member = gateHolder
     let typedKey = !!keyed
-    if (ps) {
-      if (/^\$env:RAPTOR_GATE_HOLDER\s*=/i.test(w.join(' '))) typedKey = true
-      if (/^\$env:CI\s*=/i.test(w.join(' '))) vars['env:ci'] = '1'
-    } else {
-      if (w.slice(0, commandIndex(w)).some(arg => arg.startsWith('RAPTOR_GATE_HOLDER='))) typedKey = true
-    }
-    out.push({ w, q, place, behind, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, typedKey, pipeIn: pipeIn || '',
+    if (!ps && w.slice(0, commandIndex(w)).some(arg => arg.startsWith('RAPTOR_GATE_HOLDER='))) typedKey = true
+    out.push({ w, q, place, behind, left: stays || outer?.at != null && startsAndLeaves(w, commandIndex(w)), seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, typedKey, pipeIn: pipeIn || '',
       original: depth===0 ? {cmd,ends} : null });
   }
   return out;
@@ -221,7 +234,9 @@ function needAt(w, p, cwd, warn, seen) {
     if (!names.length && !w.some((x, i) => /^--changed(?:=|$)/.test(x) && !VALUED.test(w[i - 1]))) return held('unit suite')
     // A folder, part of a name or --changed is counted by vitest, whose own setup then asks the door with the real list.
     const whole = names.length > 0 && names.every(f => TEST_FILE.test(sendName(f)))
-    seen.byVitest = !whole
+    // One file by its whole name is one small job wherever it stands: a reader's own test, with its own settings, outside src/.
+    const one = names.length === 1 && /\.test\.[cm]?[jt]sx?$/.test(names[0]) && !/[*?[\]{}]/.test(names[0].replace(/\$\{\w+\}/g, ''))
+    seen.byVitest = !whole && !one
     if (!whole || names.length === 1) return 'free'
     return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
   }
@@ -260,6 +275,7 @@ function needAt(w, p, cwd, warn, seen) {
     for (let i = p+1; i < w.length; i++) {
       const arg = w[i]
       if (arg === '--') { a = w[i+1]; break }
+      if (/^(?:-c|--check)$/.test(arg)) return null                                // only reads the file
       if (/^(?:-e|-p|--eval|--print)(?:=|$)/.test(arg)) {
         const source = arg.includes('=') ? arg.slice(arg.indexOf('=')+1) : w[i+1]
         if (!preload && launches(source)) return 'walk'
@@ -292,8 +308,8 @@ function needAt(w, p, cwd, warn, seen) {
   const script = scriptOf(w, p) ?? seen.fed
   // A file it cannot read passes, as everywhere in this guard.
   try {
-    const kind = script && scriptNeedsLock(readFileSync(resolve(cwd, nativePath(script)), 'utf8'), script)
-    if (kind) return held(kind)
+    const text = script && readFileSync(resolve(cwd, nativePath(script)), 'utf8'), kind = script && scriptNeedsLock(text, script)
+    if (kind) return held(kind, { left: scriptLeaves(text, script) })
   } catch {}
   return null;
 }
@@ -303,12 +319,18 @@ const SHELL_WORD = /^(?:source|\.|eval|exec|builtin|start-process|saps|start|iex
 /** The chat's own text with the launcher put in front of the heavy step, and nothing else touched: { text }, or { because }. It
  *  opens with the folder it was typed in: in the background a shell starts in another. */
 function ownLine({ cmd, cwd, tool }, step, facts, why) {
-  const { at, lead, no } = step.place, dir = String(cwd).replace(/\\/g, '/')
-  if (hasCI(step)) return { because: 'CI is set in it, and with CI set a run hides itself from the count. Take CI out' }
+  const { at, lead, no, own, loop } = step.place, dir = String(cwd).replace(/\\/g, '/'), ps = /powershell/i.test(tool), behind = !!step.behind
+  if (hasCI(step)) return { behind, because: 'CI is set in it, and with CI set a run hides itself from the count. Take CI out' }
   if (no) return { because: no }
+  // Three things the launcher in front would not cover: a run that outlives it, a lock that is not the PC's, one hold a turn.
+  if (step.left) return { behind, because: 'part of it goes on in the background after its shell has ended (a single &, or a start that does not wait), and the PC would be given back while it runs. Take that out, or end with: wait' }
+  if (own) return { behind, because: `${own} is set in front of it, and the launcher would then use that one, beside another chat's check on the PC. Set it behind the launcher${ps ? ', in the Bash tool' : ''}`,
+    instead: `env ${own}=<yours> <that step>` }
+  if (loop) return { because: 'it stands in a loop, so each turn would ask for the PC by itself, and a turn that gives up is lost among the others. Give the whole loop to one shell', instead: "bash -c '<the whole loop>'" }
   if (SHELL_WORD.test(lead)) return { because: `"${lead}" is the shell's own word, and the launcher starts programs. Write that step as a program and its words (bash <file>, node --test <files>)` }
   if (!safe(dir) || !safe(facts.launcher)) return { because: 'the folder\'s name holds a character a shell reads' }
-  const go = /powershell/i.test(tool) ? `Set-Location "${dir}"; ` : `cd "${dir}" && `
+  // A step of its own, ending it all where the folder is gone: `cd x && a & b` runs b somewhere else.
+  const go = ps ? `Set-Location -ErrorAction:Stop "${dir}"; ` : `cd "${dir}" || exit 1; `
   const text = go + cmd.slice(0, at) + say.front({ ...facts, why }) + ' ' + cmd.slice(at)
   return text.length > 3000 ? { because: 'the command is too long to give back' } : { text }
 }
@@ -322,13 +344,15 @@ function launcherFor(top) {
    has no booking code: beside another chat's check such a job would run uncounted, however it was started. */
 const OWN_SETTINGS = /^(?:--(?:no-config|config|root|workspaces?|global-?setup)|-c|-r|-w)(?:=|$)/i
 /* Typed before it, or in a step before this one. A shell variable merely named ci reaches no program. */
-const hasCI = step => step.w.some(x => /^(?:\$env:)?CI=/i.test(x)) || ['CI', 'env:ci'].some(k => k in (step.vars ?? {}))
+const hasCI = step => step.w.slice(0, commandIndex(step.w)).some(x => /^CI=/i.test(x)) || ['CI', 'env:ci'].some(k => k in (step.vars ?? {}))
 function hidesItself(step, build) {
   if (hasCI(step)) return true
   // What follows a build's `--` is the build's own; an option's value is not an option.
-  const w = step.w, end = build && w.includes('--') ? w.indexOf('--') : w.length
-  for (let i = commandIndex(w); i < end; i++) {
-    if (OWN_SETTINGS.test(w[i])) return true
+  const w = step.w, p = commandIndex(w), dash = w.includes('--') ? w.indexOf('--') : w.length, end = build ? dash : w.length
+  // -w is a workspace to npm, and only "watch" to vitest
+  const npms = /^p?npm(?:\.cmd|\.exe)?$/i.test(basename(w[p] || '')) ? dash : 0
+  for (let i = p; i < end; i++) {
+    if (OWN_SETTINGS.test(w[i]) && (w[i] !== '-w' || i < npms)) return true
     if (VALUED.test(w[i])) i++
   }
   return false
@@ -346,6 +370,14 @@ function lockVerdict(step, deps, typed, warn, waits) {
   let gap = false
   let need = lockNeed(step.w, step.q, step.cwd, () => { gap = true; warn() }, seen);
   if (!need) return null;
+  // Behind the launcher the PC is held already, unless the run would outlive that hold, the hold is on another lock, or CI keeps
+  // a check GitHub can run from asking, with no reason given.
+  if (step.behind) {
+    const hides = hasCI(step) && !step.behind.reason && (seen.byVitest || !!ROUTES[seen.kind])
+    if (need !== 'held' && !seen.byVitest || !(step.left || step.place.own || hides)) return null
+    if (!hides && need !== 'held') { need = 'held'; seen.kind = 'other' }
+  }
+  if (seen.left) step = { ...step, left: true }
   if (need === 'install' || need === 'walk') {
     const npm = step.w.findIndex(x=>!/^[A-Za-z_]\w*=/.test(x) && /^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
     const install = need === 'install' && npmInstall(step.w.slice(npm+1).map(nativePath),step.cwd)
@@ -382,19 +414,19 @@ function lockVerdict(step, deps, typed, warn, waits) {
     (!session || !owner || owner === 'unknown' || session === owner));
   // FULL's shared lock is held like any other chat's (ownership plan piece 4, D4030).
   const hidden = need === 'free' && hidesItself(step, seen.build)
-  // What vitest would have counted, and now will not, may be the whole suite.
-  if (need === 'free' && (!live || mine)) return hidden && seen.byVitest && !mine ? say.uncounted() : null;
+  if (need === 'free' && (!live || mine) && !(hidden && seen.byVitest && !mine)) return null;
   if (need === 'held' && mine) return null;
   const holder = live && !mine && { who: first, since: startedOf(live), ageMs: live.ageMs };
-  // A small job books for itself: where the call can last the wait, it is let through and waits its turn there.
-  if (need === 'free') return hidden || !countsItself(step, deps) ? say.uncounted(holder) : waits ? null : say.smallJob(holder);
   const { at, end } = step.place, shownStep = (at == null ? step.seg : typed.cmd.slice(at, end)).replace(/\s+/g, ' ')
   const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur, held: holder, warning: gap && gapWarning,
     step: shownStep.length > 80 ? shownStep.slice(0, 80) + '…' : shownStep, launcher: launcherFor(deps.top && deps.top(step.cwd)),
     // Whatever goes wrong here, the refusal stands.
     line: why => { try { return ownLine(typed, step, facts, why) } catch { return { because: 'this command cannot be read well enough' } } } }
+  // What vitest would have counted, and now will not, may be the whole suite. Any other small job books for itself: where the call can
+  // last the wait, it is let through and waits its turn there.
+  if (need === 'free') return hidden || holder && !countsItself(step, deps) ? say.uncounted(holder, facts) : waits ? null : say.smallJob(holder)
   const asked = door(seen.kind ?? 'other', facts)
-  deps.note?.({ event: 'refused', by: 'guard', kind: seen.kind ?? 'other', way: asked.way ?? null, what: step.w.slice(commandIndex(step.w)).join(' '), branch: cur || undefined, session })
+  deps.note?.({ event: 'refused', by: 'guard', kind: seen.kind ?? 'other', way: asked.way ?? null, what: step.w.slice(commandIndex(step.w)), branch: cur || undefined, session })
   return asked.run ? say.needsLock({ ...facts, found: asked.why }) : asked.text
 }
 
@@ -412,7 +444,6 @@ export function verdict(input, deps = realDeps) {
       const v = pushVerdict(p, deps); if (v && v.refuse) return v; if (v && v.note) note = v.note; continue; }
     if (step.typedKey) return { refuse: 'LOCK GUARD ([PUSH-LOCK-GUARD], D4032): refused — RAPTOR_GATE_HOLDER is inherited from '
       + 'gatelock exec, never typed. Run the heavy command through: node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>' };
-    if (step.behind) continue
     let gap = false
     const l = lockVerdict(step, deps, { cmd, cwd, tool: input.tool_name }, () => { gap = true }, waits);
     // A comment keeps the suggested command safe to paste in either shell.

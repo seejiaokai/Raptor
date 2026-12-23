@@ -422,3 +422,76 @@ test('last 1.6: the hold\'s command keeps its values to itself in every form, an
     assert.doesNotMatch(doorway.shown(text), /hunter2/, text)
   assert.match(doorway.shown('git log --author someone -u src/a.ts'), /someone -u src\/a\.ts/)
 })
+
+// ---- the read of the redesigned line (chat 558): "read <seat>.<finding>", each first shown failing --------------------------
+const KEYS = [['curl', '--password', 'correct HIDEME'], ['npm', 'run', 'perf', '--', '--api-key', 'a HIDEME'], ['x', '--token=a HIDEME'], ['curl', '-u', 'me:a HIDEME'], ['curl', '-H', 'Authorization: token HIDEME'], ['env', 'API_TOKEN=a HIDEME', 'node', 'x'],
+  ['env', 'PLAIN=a HIDEME', 'node', 'x'], ['x', '{"password":"a HIDEME"}'], ['x', '--pwd', 'HIDEME'], ['x', '--pat', 'HIDEME'], ['x', '--credential', 'HIDEME'], ['gh', 'secret', 'set', 'X', '--body', 'a HIDEME'],
+  ['npm', 'config', 'set', '//r.example/:_authToken=HIDEME'], ['run', 'xoxb-1-HIDEME'], ['bash', '-c', 'A=1 curl --password "a HIDEME" x']]
+test('read 1.1 and 1.4: a key is hidden to its word\'s end, in words and in a line, whoever writes it down', t => {
+  const w = world(t), line = words => words.map(x => /[\s"]/.test(x) ? `"${x.replace(/"/g, '\\"')}"` : x).join(' ')
+  for (const words of KEYS) for (const what of [words, line(words)]) if (!(typeof what === 'string' && /PLAIN/.test(what))) assert.doesNotMatch(doorway.shown(what), /HIDEME/, JSON.stringify(what))
+  for (const text of ['A+=HIDEME run', 'Set-Item env:KEY HIDEME; run', '"--password=a HIDEME" x']) assert.doesNotMatch(doorway.shown(text), /HIDEME/, text)
+  // what is no key stays readable
+  for (const words of [['node', '--test', '--test-name-pattern', 'W1 a', 'scripts/a.test.mjs'], ['npx', 'vitest', 'run', 'src/path/pattern.test.ts', '--path', 'x'], ['bash', '-c', 'node --test a b']])
+    assert.equal(doorway.shown(words), line(words))
+  assert.match(doorway.shown(['bash', '-c', 'A=1 node --test a b']), /A=… node --test a b/)
+  // the guard's own line, and the door's
+  verdict({ tool_name: 'Bash', cwd: w.dir, tool_input: { command: 'node --test a.test.mjs b.test.mjs --password "correct HIDEME"' } }, { branch: () => 'claude/x', lock: () => null, note: x => doorway.note(w.root, x) })
+  assert.equal(w.lines('refused').length, 1)
+  assert.doesNotMatch(fs.readFileSync(join(w.root, 'door.jsonl'), 'utf8'), /HIDEME/)
+})
+test('read 1.6 and 1.7: no key reaches any file, by the command or by the words that describe it', t => {
+  const w = world(t)
+  const r = w.cli(['exec', 'claude/a — run API_KEY=HIDEME now', '--', 'node', '-e', `console.log(require('fs').readFileSync(process.env.RAPTOR_GATE_LOCK + '/owner.txt', 'utf8'))`, '--', '--token', 'a HIDEME'])
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /^claude\/a — run API_KEY=… now\r?\nstarted: [^]*kind: node -e/m)
+  assert.doesNotMatch(r.stdout, /HIDEME/)
+  const all = [join(w.dir, 'lock-history'), ...fs.readdirSync(w.root, { recursive: true }).map(f => join(w.root, f))].filter(f => fs.statSync(f).isFile())
+  assert.ok(all.length >= 2)
+  const named = w.cli(['exec', 'claude/a — b', '--kind', 'walk KEY=HIDEME', '--', 'node', '-e', '0'])
+  assert.equal(named.status, 0, named.stderr)
+  assert.match(fs.readFileSync(join(w.dir, 'lock-history'), 'utf8'), /walk KEY=…/)
+  for (const f of all) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /HIDEME/, f)
+})
+test('read 1.2: status never says free over a file nobody can read, and names it', t => {
+  const w = world(t)
+  for (const name of ['places.json', 'ports/4601.json', 'light/a.json']) for (const left of [false, true]) {
+    const file = join(w.root, name)
+    fs.mkdirSync(join(file, '..'), { recursive: true })
+    fs.writeFileSync(file, '')
+    if (left) { fs.mkdirSync(w.lock); fs.writeFileSync(join(w.lock, 'owner.txt'), `claude/h — c\nstarted: ${new Date().toISOString()}\nsession: h\nholder-pid: ${dead()}\n`) }
+    const r = w.cli(['status']), json = w.cli(['status', '--json'])
+    assert.equal(r.status, 0, name + r.stderr)
+    assert.doesNotMatch(r.stdout, /^free/m, name)
+    assert.ok(r.stdout.includes(name) && /cannot tell what is running/.test(r.stdout), name + ': ' + r.stdout)
+    assert.ok(JSON.parse(json.stdout).unread.replaceAll('\\', '/').endsWith(name), name)
+    assert.match(w.cli(['report']).stdout, /The PC's record cannot be read/, name)
+    fs.rmSync(file)
+    fs.rmSync(w.lock, { recursive: true, force: true })
+  }
+  assert.match(w.cli(['status']).stdout, /^free/)
+})
+test('read 1.3: a check that hangs is not called stopped while it has the PC', async t => {
+  const w = world(t), now = Date.now(), at = min => now - min * MINUTE
+  const p = cp.spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore', windowsHide: true })
+  t.after(() => p.kill())
+  write(w, ...killed(at, 'a', process.pid, 'claude/one', 300, 300))
+  fs.mkdirSync(w.lock)
+  fs.writeFileSync(join(w.lock, 'owner.txt'), `claude/one — y\nstarted: ${new Date(at(300)).toISOString()}\nsession: h\nholder-pid: ${process.pid}\nkind: x\nchild-pid: starting\nchild-pid: ${p.pid}\n`)
+  fs.utimesSync(w.lock, new Date(at(60)), new Date(at(60)))
+  const text = w.cli(['report']).stdout
+  assert.match(text, /5 h 0 min — claude\/one[^\n]*no sign of life since \d\d:\d\d, and it still has the PC/)
+  assert.doesNotMatch(text, /stopped/)
+})
+test('read 1.5: a stopped check never counts past the next one, whoever has its number', t => {
+  const w = world(t), now = Date.now(), at = min => now - min * MINUTE
+  // a (cleared by older code, no line of it) and later b have one number; c, still waiting when it was stopped, has d's
+  write(w, ...killed(at, 'a', 7, 'claude/one', 170, 170), ...killed(at, 'x', 8, 'claude/two', 169, 169), { at: at(120), event: 'end', id: 'x', outcome: 'ran', waited: 0, ran: 49 * MINUTE, code: 0 },
+    ...killed(at, 'b', 7, 'claude/three', 60, 60), { at: at(50), event: 'broke', pid: 7, last: at(52) },
+    { at: at(45), event: 'ask', id: 'c', pid: process.pid, kind: 'other', why: 'no-route', branch: 'claude/four', what: 'x' }, ...killed(at, 'd', process.pid, 'claude/five', 20, 20))
+  fs.mkdirSync(w.lock)
+  fs.writeFileSync(join(w.lock, 'owner.txt'), `claude/five — y\nstarted: ${new Date(at(20)).toISOString()}\nsession: h\nholder-pid: ${process.pid}\nkind: x\n`)
+  const got = JSON.parse(w.cli(['report', '--json']).stdout), had = Object.fromEntries(got.had.by.map(x => [x.who, x.min]))
+  assert.deepEqual(had, { 'claude/one': 1, 'claude/two': 49, 'claude/three': 8, 'claude/five': 20 })
+  assert.equal(got.waited.find(x => x.who === 'claude/four')?.stopped, 1)
+})

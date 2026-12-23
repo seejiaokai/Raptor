@@ -39,7 +39,7 @@ function grouped(list, key) {
 const tally = (list, key) => Object.fromEntries(grouped(list, key).map(([k, xs]) => [k, xs.length]))
 
 /** The answers, as data. `history` is the lock's own history file, `held` the bookings now, `lock` who has the PC now
- *  ({ pid, started, last: its last sign of life, live }), `unread` a file of the record nobody can read and `waiting` the
+ *  ({ pid, started, last: its last sign of life, live, hung: live with no such sign }), `unread` a file of the record nobody can read and `waiting` the
  *  programs waiting in line. */
 export function summary({ notes, history = [], held = [], unread = null, lock = null, waiting = [], since, now }) {
   const inside = at => at >= since && at <= now, only = (list, key, value) => {
@@ -65,13 +65,15 @@ export function summary({ notes, history = [], held = [], unread = null, lock = 
     const end = ends.get(x.id), got = gots.get(x.id)
     if (end) return { end, waited: end.waited ?? 0, had: end.outcome === 'ran' && [end.at - end.ran, end.at] }
     const cleared = got && broke.find(b => b.pid === x.pid && b.at > got.at)
-    // The lock is this check's only where it was taken before the check had the PC.
-    const has = !!lock && lock.pid === x.pid && !cleared && (!got || !lock.started || lock.started <= got.at + 1000)
-    const going = has && lock.live || !got && waiting.includes(x.pid)
+    // The lock is this check's only where it was taken before the check had the PC, and no later ask has its number.
+    const reused = notes.some(y => y.event === 'ask' && y.pid === x.pid && y.at > x.at)
+    const has = !!lock && lock.pid === x.pid && !cleared && !reused && (!got || !lock.started || lock.started <= got.at + 1000)
+    const going = has && lock.live || !got && !reused && waiting.includes(x.pid)
     if (!got) return { going, waited: 0 }
     const last = going ? now : cleared?.last ?? (has ? lock.last : null)
+    // One check has the PC at a time: whatever was written, a stopped one had it no longer than to the next hold.
     const next = Math.min(now, ...begins.filter(at => at > got.at))
-    return { going, stopped: !going, atMost: last == null, waited: got.at - x.at, had: [got.at, Math.max(got.at, last ?? next)] }
+    return { going, stopped: !going, hung: going && lock.hung && lock.last, atMost: last == null, waited: got.at - x.at, had: [got.at, Math.max(got.at, going ? now : Math.min(last ?? next, next))] }
   }
   const asks = notes.filter(x => x.event === 'ask').map(x => ({ ...x, who: who(x), ...facts(x) })).filter(x => inside(x.end?.at ?? x.had?.[1] ?? x.at))
   const holds = asks.filter(x => x.had).map(x => {
@@ -82,7 +84,7 @@ export function summary({ notes, history = [], held = [], unread = null, lock = 
   // The lock keeps its own list, by whatever code: a hold there with no line here was older code's.
   const older = history.map(h => ({ ...h, to: Date.parse(h.ended) })).filter(h => inside(h.to) && !holds.some(x => Math.abs(x.to - h.to) < 5000))
     .map(h => ({ who: 'older code', why: null, what: shown(h.kind), ms: Math.min(h.ms, h.to - since), from: h.to - h.ms }))
-  const all = [...holds, ...older], brief = x => ({ who: x.who, min: min(x.ms), why: x.why, what: x.what, from: x.from, ...x.stopped && { stopped: true, atMost: x.atMost } })
+  const all = [...holds, ...older], brief = x => ({ who: x.who, min: min(x.ms), why: x.why, what: x.what, from: x.from, ...x.stopped && { stopped: true, atMost: x.atMost }, ...x.hung && { hung: x.hung } })
   const longestFirst = list => [...list].sort((a, b) => b.ms - a.ms)
   const minutes = (list, key) => grouped(list, key).map(([k, xs]) => [k, min(sum(xs, x => x.ms))]).sort((a, b) => b[1] - a[1])
 
@@ -125,7 +127,7 @@ const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`
 /** The same answers in plain words. */
 export function inWords(s) {
   const out = [`The PC, ${new Date(s.since).toDateString().slice(0, 10)} ${clock(s.since)} to ${clock(s.now)}`], say = (...lines) => out.push(...lines)
-  const one = x => `  ${long(x.min)} — ${x.who}: ${String(x.what ?? '').slice(0, 110)}${x.stopped ? ` (stopped by force; ${x.atMost ? 'this long at most' : 'about this long'})` : ''}`
+  const one = x => `  ${long(x.min)} — ${x.who}: ${String(x.what ?? '').slice(0, 110)}${x.stopped ? ` (stopped by force; ${x.atMost ? 'this long at most' : 'about this long'})` : x.hung ? ` (no sign of life since ${clock(x.hung)}, and it still has the PC: it may be hung)` : ''}`
   if (s.unread) say('', `The PC's record cannot be read (${s.unread.replaceAll('\\', '/')}): no heavy check can start until it is repaired. The next one refused says how.`)
   if (!s.had.by.length) say('', 'Nobody had the whole PC to themselves.')
   else {

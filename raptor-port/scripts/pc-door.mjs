@@ -87,7 +87,7 @@ export const isWaiting = (e, now = Date.now()) => !e.away && now - e.touched < W
  *  knows the same command again by its hash. The same chat asking the same command again takes up the place it left, by one
  *  claim, so two helpers of one chat never share one: the second joins as new. */
 export function joinLine(root, ask, now = Date.now()) {
-  const me = { ...ask, what: shown(ask.what), key: createHash('sha256').update(String(ask.what)).digest('hex'), id: randomUUID(), first: now, touched: now, pid: process.pid, asks: 1, walk: false, away: false }
+  const me = { ...ask, what: shown(ask.what), key: createHash('sha256').update([].concat(ask.what).join(' ')).digest('hex'), id: randomUUID(), first: now, touched: now, pid: process.pid, asks: 1, walk: false, away: false }
   const known = s => s && s !== 'unknown'
   const mine = e => e.key === me.key && (known(e.session) && known(me.session) ? e.session === me.session : e.branch === me.branch)
   try { mkdirSync(join(root, 'line'), { recursive: true }) } catch {}
@@ -122,20 +122,45 @@ export const firstWaiting = (root, me) => readLine(root).find(e => isWaiting(e) 
 export const recordRoot = () => process.env.RAPTOR_PC_RECORD || (process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')) + '.record'
 export const NOTES = 'door.jsonl'
 const VALUE = /(?:"[^"]*"|'[^']*'|`[^`]*`|\$\([^)]*\)|[^\s;&|"'])+/.source
-const SECRET = '(?:token|pass(?:word|wd)?|secret|key|auth(?:orization)?(?!\\w))'
+const SECRET = '(?:token|pass(?:word|wd|phrase)?|pwd|secret|credentials?|key|auth(?:orization)?(?!\\w)|(?<![a-z])pat(?![a-z]))'
 // Cut first: a pattern's time grows with the square of a long word's length, and the guard has 30 seconds in all.
 export const unvalued = text => String(text).slice(0, 2000).replace(/[\r\n]+/g, ' ')
   .replace(/(\/\/)[^\s\/@"']+@/g, '$1…@')
+  // to the end of its quotes: "Authorization: token KEY" has two words after the name
+  .replace(/\b((?:proxy-)?authorization\\*["']?\s*:\s*\\*["']?)[^"'\\]+/gi, '$1…')
   .replace(/\b(Bearer|Basic)\s+[^\s"']+/gi, '$1 …')
-  .replace(/\b(?:(?:gh[pousr]|github_pat)_|sk-|glpat-)[\w-]+/g, '…')
+  .replace(/\b(?:(?:gh[pousr]|github_pat)_|sk-|glpat-|xox[a-z]-|npm_(?=\w{30})|AKIA(?=[A-Z\d]{16}))[\w-]+/g, '…')
+  .replace(RegExp('(["\'])((?:--?)?[\\w-]*' + SECRET + '[\\w-]*=)[^"\']*\\1', 'gi'), '$1$2…$1')
+  .replace(RegExp('((?:^|[\\s"\'])[\\w.:/@-]*' + SECRET + '[\\w-]*=)(?:' + VALUE + ')', 'gi'), '$1…')
+  .replace(/(\bsecret\s+set\s.*?\s(?:-b|--body)[=\s]\s*)(?:"[^"]*"|'[^']*'|\S+)/gi, '$1…')
+  .replace(RegExp('(\\b(?:set-item|si)\\s+(?:-path\\s+)?env:\\w+\\s+(?:-value\\s+)?)(?:' + VALUE + ')', 'gi'), '$1…')
   .replace(RegExp('([?&][\\w.-]*' + SECRET + '[\\w.-]*=)[^\\s&"\']+', 'gi'), '$1…')
-  .replace(RegExp('([\\w-]*' + SECRET + '[\\w-]*["\']?\\s*:\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
-  .replace(/(\s(?:-u|--user[=\s])\s*)[^\s:]+:\S+/g, '$1…')
+  .replace(RegExp('([\\w-]*' + SECRET + '[\\w-]*\\\\*["\']?\\s*:\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
+  .replace(/(\s(?:-u|--user[=\s])\s*)(?:"[^":]*:[^"]*"|'[^':]*:[^']*'|[^\s:"']+:\S+)/g, '$1…')
   .replace(RegExp('(\\$\\{?env:\\w+\\}?\\s*=\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
-  .replace(RegExp('((?:^|[\\s;&("\'])[A-Za-z_]\\w*=)(?:' + VALUE + ')', 'g'), '$1…')
+  .replace(RegExp('((?:^|[\\s;&("\'])[A-Za-z_]\\w*\\+?=)(?:' + VALUE + ')', 'g'), '$1…')
   .replace(RegExp('(\\s--?[\\w-]*' + SECRET + '[=\\s]\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
-/** A command as it may be shown: to another chat, in the record, in his summary. */
-export const shown = what => cut(unvalued(what))
+/* Words as a program was given them. Each is hidden whole before they are joined: joined bare, a value ends at its first space. */
+const NAMED = RegExp('^--?[\\w-]*' + SECRET + '[\\w-]*$', 'i')
+const SETS = RegExp('^(?:\\$\\{?env:\\w+\\}?\\s*=|[A-Za-z_]\\w*\\+?=|[\\w.:/@-]*' + SECRET + '[\\w-]*=)', 'i')
+function unvaluedWords(words) {
+  const out = []
+  for (let i = 0, size = 0; i < words.length && size < 2000; i++) {
+    const w = String(words[i]).slice(0, 2000), before = String(words[i - 1] ?? '')
+    const secret = NAMED.test(before) || /^(?:-u|--user)$/.test(before) && w.includes(':') || /^env:\w+$/i.test(before) ||
+      /^(?:-b|--body)$/.test(before) && words.some((x, j) => x === 'secret' && words[j + 1] === 'set')
+    // What a shell is given to run is a command of its own: its first setting does not end it.
+    const own = !/^(?:-[a-z]*c|-command|\/\/?c)$/i.test(before) && SETS.exec(w)
+    const seen = secret ? '…' : own ? own[0] + '…' : unvalued(w)
+    out.push(/[\s"&|;<>]/.test(seen) ? '"' + seen.replace(/"/g, '\\"') + '"' : seen)
+    size += w.length
+  }
+  return out.join(' ')
+}
+/** A command with the values of its settings and its keys left out: its text, or its words. */
+export const masked = what => Array.isArray(what) ? unvaluedWords(what) : unvalued(what)
+/** The same, cut, as it may be shown: to another chat, in the record, in his summary. */
+export const shown = what => cut(masked(what))
 export function note(root, line) {
   try {
     const { what } = line, text = JSON.stringify({ at: Date.now(), ...line, ...what != null && { what: shown(what) } }) + '\n'
@@ -235,8 +260,12 @@ export const say = {
     const reason = why && `Only if it must run on this PC, with a true reason (${list(REASONS)}): `
     if (facts.from === 'exec') return `${reason}start the same command again with --why ${TYPED} before its "--".`
     if (facts.from === 'run') return `${reason}start it again with --why ${TYPED} after "run".`
-    const fill = why ? 'Put the reason in place of ' + TYPED + ', fill in <what>' : 'Fill in <what>'
-    const { text, because } = facts.line?.(why) ?? {}
+    // A frozen copy has no branch: named by nobody, the check is nobody's in the record.
+    const blanks = safe(facts.branch ?? '') ? '<what>' : '<branch> (this folder has none: your chat\'s number does) and <what>'
+    const fill = why ? 'Put the reason in place of ' + TYPED + ', fill in ' + blanks : 'Fill in ' + blanks
+    const { text, because, instead, behind } = facts.line?.(why) ?? {}
+    if (behind) return why ? `${reason}start the same command again with --why ${TYPED} before its "--".` : `The launcher is in front of it already, but ${because}.`
+    if (instead) return `${reason}No whole line can be given: ${because}. In the background, from the same folder, type it this way. ${fill}:\n${say.front({ ...facts, why })} ${instead}`
     if (text) return `${reason}In the background, your command with the launcher in front of that step. ${fill}; change nothing else:\n${text}`
     return `${reason}${because ? `No whole line can be given: ${because}. ` : ''}In the background, from the same folder, type your command again with this in front of ` +
       `${because ? 'that step' : 'the step that started this run'}. ${fill}:\n${say.front({ ...facts, why })}`
@@ -284,10 +313,11 @@ export const say = {
   send: (port, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${names.join(' ')}"`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
-  uncounted: held => !held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
+  uncounted: (held, facts) => (!held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
     'Run it plainly from raptor-port: it runs, or says how GitHub can.' :
     `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
-    'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.',
+    'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.') +
+    '\nIf it cannot run plainly, it needs the PC to itself. ' + say.again(facts),
   refused(kind, route, facts) {
     const { files, filtered, port } = facts, sends = route === 'send' && splitSends(files)
     const lines = []
@@ -441,11 +471,13 @@ export function parse(cmd, tool) {
     }
     word = ''; has = false; lead = false;
   };
-  const endStep = (end, piped) => {
+  const endStep = (end, piped, left) => {
     endWord(end); const keep = words.map((x) => x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
     if (!empty) steps.push({ w, q, sub: subs, pipeIn, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
+    // `{ …; } &` ends in an empty step: the & is the last one's
+    if (left && steps.length) steps.at(-1).left = true;
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
     words = []; qs = []; subs = []; ends = []; starts = [];
@@ -510,8 +542,9 @@ export function parse(cmd, tool) {
     if (c === '&' || c === '|') {
       if (c === '&' && (s[i - 1] === '>' || s[i + 1] === '>')) { word += c; continue; } // 2>&1, &>file, *>&1
       const piped = c === '|' && s[i + 1] !== '|';                         // a single | hands this step on to the next
+      const left = !ps && c === '&' && s[i + 1] !== '&';                   // a single & sends it to the background
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
-      endStep(at, piped); newStep(i + 1); continue;
+      endStep(at, piped, left); newStep(i + 1); continue;
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
     if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
@@ -521,6 +554,19 @@ export function parse(cmd, tool) {
   }
   endStep(s.length, false);
   return steps;
+}
+
+/** The steps that may still run when the shell that was given them ends: those before a single `&` with no `wait` after it. (A
+ *  `&` further on counts for them all: which group it closes is not read.) In cmd a single & only joins two steps. */
+export function leftRunning(steps, tool = '') {
+  const out = new Set()
+  let left = false
+  if (!/^cmd$/i.test(tool)) for (let i = steps.length - 1; i >= 0; i--) {
+    if (steps[i].w[0] === 'wait') break
+    left ||= !!steps[i].left
+    if (left) out.add(i)
+  }
+  return out
 }
 
 export const REDIRECT = /^(\d?>>?|\*>>?|&>|<)/;                                   // 2>, >>, *> (PowerShell), &>, <
@@ -536,6 +582,8 @@ const LAUNCHERS = {
   ionice: { valued: /^(?:-[cnpPu]|--(?:class|classdata|pid|pgid|uid))$/ },
   exec: { valued: /^-a$/ }, setsid: {}, winpty: {}, call: {},
 }
+/* PowerShell keeps what a step gives, `$r = node …` and `[void](node …)`: how many words that takes. A lone value is none. */
+const keptIn = (w, p) => /^\[void\]$/i.test(w[p]) || /^\$[\w:]+=$/.test(w[p]) && w.length > p + 2 ? 1 : /^\$[\w:]+$/.test(w[p]) && w[p + 1] === '=' && w.length > p + 3 ? 2 : 0
 /** Where the command itself stands: after the words that only launch the next one. */
 export function commandIndex(w) {
   // only the word in COMMAND position counts (the third read, 17 Oct 26): `grep -rn vitest .`, `git add …/smoke.mjs` and
@@ -543,6 +591,7 @@ export function commandIndex(w) {
   let p = 0;
   while (p < w.length) {
     if (/^(if|elseif|while|until|then|do|else|time|nohup|command|sudo|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p])) { p++; continue; }
+    if (keptIn(w, p)) { p += keptIn(w, p); continue; }
     const tool = Object.hasOwn(LAUNCHERS, w[p]) && LAUNCHERS[w[p]];
     if (!tool) break;
     p++;
@@ -556,7 +605,7 @@ export function commandIndex(w) {
 /** Where the launcher goes: the first word that is neither one the shell joins steps with nor a setting. */
 export function launchAt(w) {
   let p = 0;
-  while (p < w.length && (/^(?:if|elseif|while|until|then|do|else|time|command|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p]))) p++;
+  while (p < w.length && (/^(?:if|elseif|while|until|then|do|else|time|command|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p]) || keptIn(w, p))) p += keptIn(w, p) || 1;
   return p;
 }
 
@@ -584,8 +633,9 @@ const programAt = (w, p) => basename(w[p] || '').toLowerCase().replace(/\.exe$/,
 function oneByOne(tool, own, rest) {
   if (rest.some(x => !x.startsWith('-') && x !== '{}' && !/^[\\;]+$/.test(x))) return false
   if (tool === 'find') return own.at(-1) === '-exec' && /^[\\;]+$/.test(rest.at(-1))
-  const line = own.join(' ')
-  return /(?:^| )(?:-[nL] ?1|--max-(?:args|lines)[= ]1|-I ?\S+|--replace(?:=\S+)?)(?= |$)/.test(line) && !/(?:^| )(?:-P|--max-procs)/.test(line)
+  // One LINE at a time (-L1) can still be several files; -P may be joined to other letters (-0P4).
+  const one = own.some((x, i) => /^-[0rtpx]*(?:n1$|I)|^--(?:max-args=1$|replace)/.test(x) || /^(?:-[0rtpx]*n|--max-args)$/.test(x) && own[i + 1] === '1')
+  return one && !own.some(x => /^-[0rtpx]*P|^--max-procs/.test(x))
 }
 /* What a `start` hands on, from node's own word: PowerShell's Start-Process and cmd's start. Null: not one, or no node in it. */
 function started(w, p) {
@@ -615,17 +665,27 @@ export function runsSelfTest(all, from) {
   const words = started(all, from), w = words ?? all, p = words ? 0 : from
   if (!nodeAt(w, p)) return false
   for (let i = p + 1; i < w.length; i++) {
-    if (/^(?:-e|-p|--eval|--print)(?:=|$)/.test(w[i])) return false
+    // --check only reads the file
+    if (/^(?:-e|-p|--eval|--print|-c|--check)(?:=|$)/.test(w[i])) return false
     if (NODE_VALUED.test(w[i])) i++
     else if (!w[i].startsWith('-')) return /(?:^|[\\/])docsize-selftest\.mjs$/i.test(w[i])
   }
   return false
 }
+/** Where bash, sh or zsh (at `p`) has its `-c`, alone or joined to other letters (`-lc`, `-ec`, `-euxc`): -1 where it is given a file. */
+export function commandFlag(w, p) {
+  for (let i = p + 1; i < w.length; i++) {
+    if (/^-[a-z]*c$/.test(w[i])) return i
+    if (/^(?:[-+][a-z]*[oO]|--rcfile|--init-file)$/.test(w[i])) i++
+    else if (!/^[-+]/.test(w[i])) return -1
+  }
+  return -1
+}
 /* The command a shell is given on its own line (`bash -c "…"`, `cmd /c …`, `powershell -Command …`), or null. */
 function innerCommand(w, p) {
   const shell = programAt(w, p), posix = /^(?:bash|sh|zsh)$/.test(shell)
-  const flag = posix ? /^-l?c$/ : shell === 'cmd' ? /^\/\/?[ck]$/i : /^(?:powershell|pwsh)$/.test(shell) ? /^-c(?:ommand)?$/i : null
-  const at = flag ? w.findIndex((x, i) => i > p && flag.test(x)) : -1
+  const flag = shell === 'cmd' ? /^\/\/?[ck]$/i : /^(?:powershell|pwsh)$/.test(shell) ? /^-c(?:ommand)?$/i : null
+  const at = posix ? commandFlag(w, p) : flag ? w.findIndex((x, i) => i > p && flag.test(x)) : -1
   if (at < 0 || w.slice(p, at).some(x => /^-f(?:ile)?$/i.test(x))) return null
   return posix ? w[at + 1] : w.slice(at + 1).join(' ')
 }
@@ -649,6 +709,24 @@ function needsLock(line, tool, open) {
 /** Does this script file's text need the PC to itself with nobody asking for it? Its kind, or null. Everything else in it books,
  *  or meets the door, by itself. Read one level deep: a script it calls is not opened. */
 export const scriptNeedsLock = (source, file = '') => needsLock(String(source), /\.ps1$/i.test(file) ? 'PowerShell' : 'Bash')
+/** Does it leave such a run going when it ends? */
+export function scriptLeaves(source, file = '') {
+  if (/\.(?:cmd|bat)$/i.test(file)) return false
+  const all = parse(String(source), /\.ps1$/i.test(file) ? 'PowerShell' : 'Bash'), left = leftRunning(all)
+  return all.some(({ w }, i) => left.has(i) && (nodeTests(w, commandIndex(w)) > 1 || runsSelfTest(w, commandIndex(w))))
+}
+/** Does `start` or Start-Process, at `p`, come back before its program ends? */
+export const startsAndLeaves = (w, p) => /^(?:start-process|saps|start)$/.test(programAt(w, p)) && !w.some(x => /^[-/]w(?:ait)?$/i.test(x))
+/** Would this command's runner see CI, ask nobody and not be counted? Read of the words, or the one line, `exec` is given. */
+export function hidesByCI(parts) {
+  const sets = w => w.some(x => /^CI=/i.test(x))
+  let set = false
+  return (parts.length > 1 ? [{ w: parts }] : parse(parts[0])).some(({ w }) => {
+    const p = commandIndex(w)
+    if (/^(?:set|export)$/i.test(w[0])) { set ||= sets(w); return false }
+    return (set || sets(w.slice(0, p))) && /^(?:npx|p?npm|vitest|playwright)(?:\.cmd)?$/i.test(basename(w[p] || ''))
+  })
+}
 const SCRIPT = /\.(?:sh|bash|ps1|cmd|bat)$/i
 /** The script file a step runs (`bash x.sh`, `./x.sh`, `powershell -File x.ps1`, `source x.sh`), or null. */
 export function scriptOf(w, p) {

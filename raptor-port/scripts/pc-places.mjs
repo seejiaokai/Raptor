@@ -227,12 +227,13 @@ export function createPC(options = {}) {
   }
 
   function describe(tickets, strict = false) {
+    let unread
     const used = new Set(tickets.flatMap(t => t.numbers))
     const available = Array.from({ length: PLACES }, (_, i) => i+1).filter(n => !used.has(n))
     const held = tickets
     const tests = held.filter(t => t.type === 'browser').reduce((n,t) => n+t.places,0)
-    const light = [...liveLight(root,strict), ...held.filter(t => t.type === 'light')]
-    return { held, available, free: available.length, reserve: RESERVE, tests, light }
+    const light = [...liveLight(root,strict,file => { unread ??= file }), ...held.filter(t => t.type === 'light')]
+    return { held, available, free: available.length, reserve: RESERVE, tests, light, unread }
   }
   function snapshot() {
     return update(held => ({ ...describe(held), ports: livePorts(root) }))
@@ -1231,7 +1232,7 @@ export default async function setupBrowser(config, deps = {}) {
   const args = deps.args ?? process.argv.slice(3)
   const job = browserRequest(args, config.workers)
   const inside = ownExclusive()
-  const facts = { command: ['npx playwright test', ...args].join(' ') }
+  const facts = { command: ['npx', 'playwright', 'test', ...args] }
   let finish, server, completed, expired, valid, closing
   // Five minutes for all this run waits for together (D4430): the line, its build's place, its browsers, a quiet processor.
   let spent = 0

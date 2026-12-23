@@ -243,11 +243,13 @@ test('exec with one unit file takes no lock: vitest books its own small place', 
   assert.match(fs.readFileSync(join(r.root, 'light-history.jsonl'), 'utf8'), /"kind":"unit file"/)
 })
 test('exec with CI set still takes the lock: a runner that sees CI books nothing', t => {
-  for (const [args, env] of [[['npx', 'vitest', 'run', ONE], { CI: '1' }], [['CI=1 npx vitest run a.test.ts b.test.ts'], {}]]) {
-    const r = exec(t, ['t — ci', '--', ...args], { env })
-    assert.notEqual(r.status, 0)
-    assert.match(r.all, /Cannot take the PC lock|ENOENT/)
-  }
+  const r = exec(t, ['t — ci', '--', 'npx', 'vitest', 'run', ONE], { env: { CI: '1' } })
+  assert.notEqual(r.status, 0)
+  assert.match(r.all, /Cannot take the PC lock|ENOENT/)
+  // typed in the command itself it is refused before any lock is asked for (read 3.3)
+  const typed = exec(t, ['t — ci', '--', 'CI=1 npx vitest run a.test.ts b.test.ts'], {})
+  assert.equal(typed.status, 2)
+  assert.match(typed.all, /CI is set in this command/)
 })
 test('exec inside its own hold runs at once, its own key left as it is', t => {
   const inner = join(folder(t), 'inner.mjs')
@@ -746,4 +748,49 @@ test('line 8: a give-up is the last thing said, so a filter typed after the comm
   const r = node([GATELOCK, 'exec', 't — b', '--', 'node', '-e', '0'])
   assert.equal(r.status, 75, r.all)
   assert.match(r.stderr, /PC BUSY — NOT RUN[^]*\ngatelock: NOT RUN — the command after "--" did not start\.\s*$/)
+})
+
+// ---- the read of the redesigned line (chat 558): "read <seat>.<finding>", each first shown failing --------------------------
+test('read 3.3: CI is not passed on to a command given the PC with no reason, nor taken in its words', t => {
+  const { root } = pcWorld(t), see = ['node', '-e', 'console.log("ci " + process.env.CI)'], env = { ...process.env, CI: '1' }
+  const none = node([GATELOCK, 'exec', 't — a', '--', ...see], { env })
+  assert.match(none.stderr, /CI is not passed on to it/)
+  assert.match(none.stdout, /ci undefined/)
+  assert.match(node([GATELOCK, 'exec', 't — a', '--why', 'windows', '--', ...see], { env }).all, /ci 1/)
+  for (const words of [['env', 'CI=1', 'npx', 'vitest', 'run'], ['set CI=1&& npx vitest run'], ['CI=1 npx playwright test']]) {
+    const r = node([GATELOCK, 'exec', 't — b', '--', ...words])
+    assert.equal(r.status, 2, r.all)
+    assert.match(r.all, /CI is set in this command[^]*NOT RUN — the command after "--" did not start/)
+  }
+  assert.equal(doorway.hidesByCI(['node', '--test', 'a', 'CI=1']), false)
+  assert.equal(doorway.hidesByCI(['npx', 'vitest', 'run', '-t', 'CI=1 x']), false)
+  assert.equal(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').split('"event":"got"').length - 1, 2)
+})
+test('read 3.7: one word that is a file\'s name is started as that file, its space kept', t => {
+  const { dir } = pcWorld(t), win = process.platform === 'win32'
+  fs.writeFileSync(join(dir, win ? 'my run.cmd' : 'my run.sh'), win ? '@echo off\r\necho ran-it\r\nexit /b 3\r\n' : '#!/bin/sh\necho ran-it\nexit 3\n', { mode: 0o755 })
+  const r = node([GATELOCK, 'exec', 't — s', '--', win ? './my run.cmd' : './my run.sh'], { cwd: dir })
+  assert.match(r.all, /ran-it/)
+  assert.equal(r.status, 3, r.all)
+})
+test('read 2.4: a program that cannot start says so, on any system, and is never called run', { timeout: 60_000 }, async t => {
+  const { dir, lock, root } = pcWorld(t, { PC_WAIT_MS: '20000' }), win = process.platform === 'win32'
+  for (const words of [['nosuchprogram', 'a'], ['source', 'x.sh']]) {
+    const r = node([GATELOCK, 'exec', 't — n', '--', ...words])
+    assert.equal(r.status, 2, r.all)
+    assert.match(r.all, /Nothing ran\.[^]*NOT RUN — the command after "--" did not start\.\s*$/)
+  }
+  // gone while it waited: there when asked, deleted before the PC is given
+  const file = join(dir, win ? 'gone.exe' : 'gone')
+  fs.copyFileSync(win ? join(process.env.SystemRoot ?? process.env.SYSTEMROOT, 'System32/where.exe') : '/bin/true', file)
+  heldByOther(lock, 'windows')
+  const turn = later([GATELOCK, 'exec', 't — g', '--', file, 'x'])
+  for (const end = Date.now() + 15_000; !doorway.readLine(root).length;) { assert.ok(Date.now() < end, 'never in line'); await new Promise(r => setTimeout(r, 50)) }
+  fs.rmSync(file)
+  fs.rmSync(lock, { recursive: true })
+  const r = await turn
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.all, /could not be started \(ENOENT\)\. Nothing ran\.[^]*NOT RUN — the command after "--" did not start\.\s*$/)
+  assert.doesNotMatch(r.all, /the command exited/)
+  assert.equal(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).at(-1).outcome, 'failed')
 })

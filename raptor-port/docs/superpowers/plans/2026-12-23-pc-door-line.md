@@ -188,6 +188,25 @@ Words through the new start (`t-words.mjs`): 0 quiet differences; 4 refused alou
 - anything on GitHub or Linux;
 - the caret-escaping that would let a `.cmd` file take `%`.
 
+## After its first read (chat 558): "no whole line, and why" has three more entries
+
+Three seats read it blind; the design held (seat 3). Each finding has a test, "read <seat>.<finding>", failing on the code before.
+
+- **No whole line** where the launcher in front would not cover the step: a lock or record set in front of it (behind the launcher instead:
+  `L env RAPTOR_GATE_LOCK=… <step>`), a step still running when its shell ends (a single `&` with no `wait` after it, `start` without wait, a
+  script file that does it), a step in a Bash loop (the whole loop to one `bash -c`).
+- **Behind the launcher** a step is asked about after all where it would outlive the hold, the hold is on another lock, or CI is typed for a
+  check GitHub can run and no `--why` was given. `exec` does not pass CI on to a command given the PC with no reason, and refuses one that types it.
+- The folder step is `cd "…" || exit 1; ` and `Set-Location -ErrorAction:Stop "…"; ` (that order: the background-folder guard reads it).
+- A command goes into the record as its words, each hidden whole before they are joined (`masked`, `shown` in `pc-door.mjs`); the lock's owner
+  file and its history hold no key either.
+- Left: `-r` stays "settings of its own" (vitest's short `--root`); `-p KEY` is not hidden (`mkdir -p x` would be).
+- **Tests whose expected answer changed (D4303), each under D4430:** the folder step's words in 'finding 6…', 'D4430 the way through is written
+  for the shell that asked', 'line 1'; 'last 3.8' (`xargs -L1` was let through as one file: it is one LINE, so it is refused; `-0n1` stands in its
+  place); 'line 1' and 'line 4' (a lock set in front, and a loop, came back whole: no whole line now; `env RAPTOR_GATE_LOCK=…`, a first step sent
+  to the background and `$r = node …` stand in their place); 'exec with CI set still takes the lock…' (CI typed in the command went on to ask for
+  the lock: refused before that now).
+
 ## As built, where it differs
 
 - `say.launch` is `say.front`: a call written `.launch(` makes the door's own file read as a script that opens a browser.

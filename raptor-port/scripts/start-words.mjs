@@ -6,14 +6,15 @@ import { spawn } from 'node:child_process'
 import { statSync } from 'node:fs'
 import { delimiter, resolve } from 'node:path'
 
-/* The file a shell on Windows would start for this name: as written when it has an ending, else by PATHEXT; in the PATH's
-   folders, unless the name holds a folder. */
+const isFile = file => { try { return statSync(file).isFile() } catch { return false } }
+/* The file a shell would start for this name, in the PATH's folders unless the name holds a folder: as written, and on Windows
+   by PATHEXT where it has no ending. */
 function programFile(name) {
-  const { PATH = '', PATHEXT = '.COM;.EXE;.BAT;.CMD' } = process.env, exts = PATHEXT.split(';').filter(Boolean)
-  const tries = /\.[^.\\/]+$/.test(name) ? ['', ...exts] : exts
-  for (const dir of /[\\/]/.test(name) ? [''] : PATH.split(delimiter).filter(Boolean)) for (const ext of tries) {
+  const win = process.platform === 'win32', { PATH = '', PATHEXT = '.COM;.EXE;.BAT;.CMD' } = process.env, exts = win ? PATHEXT.split(';').filter(Boolean) : []
+  const tries = !win || /\.[^.\\/]+$/.test(name) ? ['', ...exts] : exts
+  for (const dir of (win ? /[\\/]/ : /\//).test(name) ? [''] : PATH.split(delimiter).filter(Boolean)) for (const ext of tries) {
     const file = resolve(dir, name + ext)
-    try { if (statSync(file).isFile()) return file } catch {}
+    if (isFile(file)) return file
   }
   return null
 }
@@ -24,12 +25,12 @@ const psQuote = a => "'" + a.replace(/['\u2018\u2019\u201a\u201b]/g, m => m + m)
 const no = why => ({ refused: `gatelock: ${why} Nothing ran.` })
 
 /** What to start for these words: { file, args, opts } for spawn, or { refused }, said before anything is waited for. One word
- *  holding a space is a whole command line, for the system's own shell. */
+ *  holding a space is a whole command line, for the system's own shell, unless it is a file's name. */
 export function howToStart(words) {
-  if (words.length === 1 && /\s/.test(words[0])) return { file: words[0], args: [], opts: { shell: true } }
-  const [name, ...args] = words
-  if (process.platform !== 'win32') return { file: name, args, opts: {} }
+  if (words.length === 1 && /\s/.test(words[0]) && !isFile(resolve(words[0]))) return { file: words[0], args: [], opts: { shell: true } }
+  const [first, ...args] = words, name = /\s/.test(first) && isFile(resolve(first)) ? resolve(first) : first
   const file = programFile(name), verbatim = { windowsVerbatimArguments: true }
+  if (file && process.platform !== 'win32') return { file: name, args, opts: {} }
   const direct = (exe, list) => ({ file: exe, args: list.map(quote), opts: { ...verbatim, argv0: '"' + exe + '"' } })
   if (file && /\.(?:exe|com)$/i.test(file)) return direct(file, args)
   if (file && /\.(?:cmd|bat)$/i.test(file)) {

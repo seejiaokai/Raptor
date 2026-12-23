@@ -48,7 +48,7 @@ import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
 import { howToStart, startWords } from './start-words.mjs'
-import { booksItself, door, firstWaiting, InvalidBooking, isWaiting, joinLine, leaveLine, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
+import { booksItself, door, firstWaiting, hidesByCI, InvalidBooking, isWaiting, joinLine, leaveLine, masked, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -164,8 +164,9 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
   const stage = lock + '.taking-' + randomUUID()
   // Both fields must stay on one line: the guard reads process numbers with a multiline match.
   const oneLine = value => String(value).replace(/[\r\n\u2028\u2029\u0085]+/g, ' ').trim()
-  who = oneLine(who)
-  const k = kind ? oneLine(kind) : ''
+  // Every word of this file is shown somewhere, and the kind stays in the lock's history: no key goes in. The branch is kept as it is.
+  who = oneLine(who).replace(/^(.*? — )?([^]*)$/, (_, branch = '', what) => branch + unvalued(what))
+  const k = kind ? unvalued(oneLine(kind)) : ''
   try {
     mkdirSync(stage)
     writeFileSync(join(stage, 'owner.txt'), `${who}\nstarted: ${new Date().toISOString()}\nsession: ${oneLine(session)}\n${k ? `kind: ${k}\n` : ''}${holderPid ? `holder-pid: ${holderPid}\n` : 'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\n'}`)
@@ -425,7 +426,7 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
   const root = box.root ?? (process.env.RAPTOR_PC_RECORD || lock + '.record')
   // The limit is kept on a clock nobody can set back.
   const clock = () => performance.now(), began = clock(), end = began + waitMs
-  const me = joinLine(root, { branch: ownerBranch(who), session, what: String(what ?? kind ?? who) })
+  const me = joinLine(root, { branch: ownerBranch(who), session, what: what ?? kind ?? who })
   const touch = setInterval(() => touchLine(root, me), WAIT.look)
   let said = false, held = false, freeSince = null, kept = true, looked = false
   /* The bookings. The first look writes, so a sandbox with no access to the record is found here: refused twice, it is told
@@ -728,6 +729,8 @@ function releaseOnSignal() {
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
 /* a command run with no lock of this launcher's: shown, ended with it, its code passed on */
+const notStarted = (name, e) => console.error(`gatelock: "${name}" could not be started (${e.code ?? e.message}). Nothing ran.`)
+/* False: it never started. */
 async function runPlain(how) {
   const p = child = startWords(how, { stdio: 'inherit', detached: process.platform !== 'win32' })
   // A small job's own runner hands its place back when interrupted: two seconds for that, then the whole tree is stopped.
@@ -740,9 +743,10 @@ async function runPlain(how) {
     setTimeout(() => { stopTree(p); process.exit(130) }, 2000)
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
-  const code = await new Promise(res => { p.on('close', c => res(c ?? 1)); p.on('error', () => res(1)) })
+  const code = await new Promise(res => { p.on('error', e => { if (!p.pid) notStarted(how.file, e); res(p.pid ? 1 : 2) }); p.on('close', c => res(c ?? 1)) })
   if (interrupted) process.exit(130)
   process.exitCode = code
+  return !!p.pid
 }
 /* The branch as git's own files hold it. Asking git took 54 to 93 ms on a quiet PC and far longer beside a heavy check, so the
    jobs that waited longest were the ones written down as "unknown". Undefined: none, or git keeps it another way. */
@@ -798,15 +802,22 @@ async function main() {
       const leftMs = await processorPercent() > 90 ? null : await pc.estimate(n, previews)
       return console.log(JSON.stringify({ held: leftMs !== 0, leftMs, owner: 'the browser places' }))
     }
-    let state
-    try { state = pc.snapshot() }
-    catch (e) { console.error('Cannot read PC bookings: ' + e.message) }
-    const light = state?.light ?? [], ports = state?.ports ?? livePorts()
+    let state, unread, writing = false, ports = []
+    try { state = pc.snapshot(); ({ ports, unread } = state) }
+    catch (e) {
+      unread = e.file
+      writing = e.record === 'busy'
+      console.error('Cannot read PC bookings: ' + e.message)
+      try { ports = livePorts() } catch (e) { unread ??= e.file }
+    }
+    const light = state?.light ?? []
+    const unsure = writing ? 'the PC\'s bookings are being written this moment: look again in a minute' : state && !unread ? '' :
+      `the PC's record cannot be read${unread ? ` (${unread.replaceAll('\\', '/')})` : ''}: cannot tell what is running. Ask the running chats`
     if (ours.includes('--json')) return console.log(JSON.stringify({ held: !!s, owner: s ? unvalued(s.owner.split('\n')[0]) : null,
       started: startedOf(s), kind: kindOf(s) && unvalued(kindOf(s)), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null,
-      light, ports, free: state?.free ?? null, reserve: 2, tickets: state?.held, tests: state?.tests, testLimit: 8, lightLimit: 4 }))
-    else if (!s) console.log(state ? 'free' : 'no heavy check, but the PC\'s bookings cannot be read: cannot tell what is running. Ask the running chats.')
-    else if (breakReason(s)) console.log(`free: left over from ${unvalued(s.owner.split('\n')[0])}, ` +
+      light, ports, unread: unread ?? null, free: state?.free ?? null, reserve: 2, tickets: state?.held, tests: state?.tests, testLimit: 8, lightLimit: 4 }))
+    else if (!s) console.log(unsure ? `no heavy check, but ${unsure}.` : 'free')
+    else if (breakReason(s)) console.log(`${unsure ? `no heavy check, but ${unsure}. A lock is` : 'free:'} left over from ${unvalued(s.owner.split('\n')[0])}, ` +
       (breakReason(s) === 'gone' ? 'whose run ended without releasing it' : `with no sign of life for ${Math.round(s.ageMs / 60000)} min`) + '. The next check that asks clears it.')
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
@@ -832,7 +843,7 @@ async function main() {
     const { report } = await import('./pc-report.mjs')
     // The bookings as they stand now: this look gives back what nobody holds, and writes it down.
     let held, unread
-    try { held = (await import('./pc-places.mjs')).createPC().snapshot().held }
+    try { ({ held, unread } = (await import('./pc-places.mjs')).createPC().snapshot()) }
     catch (e) {
       // Busy, or no access to write: read as they stand. What cannot be read at all is said, with its name.
       const file = join(recordRoot(), 'places.json')
@@ -841,7 +852,10 @@ async function main() {
       catch (e) { if (e.code !== 'ENOENT') unread ??= file }
     }
     const s = status(), pid = Number(/^holder-pid: (\d+)$/m.exec(s?.owner ?? '')?.[1])
-    process.exitCode = report({ held, unread, lock: pid ? { pid, started: startedOf(s), last: s.since, live: !breakReason(s) && s.ageMs < 3 * BEAT_MS } : null, root: recordRoot(), history: historyFile(), since: opt('--since'), json: ours.includes('--json'), morning: ours.includes('--morning'),
+    // No beat for three minutes: stopped, its number another program's by now, or hung with its command still there (it beats for
+    // four hours, and has the PC until the lock goes stale).
+    const quiet = !!s && s.ageMs >= 3 * BEAT_MS, live = !!s && !breakReason(s) && (!quiet || childAlive(s.owner))
+    process.exitCode = report({ held, unread, lock: pid ? { pid, started: startedOf(s), last: s.since, live, hung: live && quiet } : null, root: recordRoot(), history: historyFile(), since: opt('--since'), json: ours.includes('--json'), morning: ours.includes('--morning'),
       who: chat ? 'chat ' + chat : branchName(process.cwd()) })
   }
   else if (verb === 'port') {
@@ -900,29 +914,38 @@ async function main() {
     if (how.refused) { console.error(how.refused); process.exitCode = 2; return }
     // Inside its own hold: the command is part of that hold, its key unchanged. A command that books for itself (one test
     // file, a build, an install) needs no hold at all: its own runner books a small place, or meets the door.
-    if (membership().inside) { ran = true; return runPlain(how) }
+    if (membership().inside) { ran = true; ran = await runPlain(how); return }
     const { browserRequest } = await import('./pc-places.mjs')
     const oneBrowserFile = args => browserRequest(args, 1).type === 'browser'
-    if (typed === undefined && booksItself(parts, { oneBrowserFile })) { ran = true; return runPlain(how) }
+    if (typed === undefined && booksItself(parts, { oneBrowserFile })) { ran = true; ran = await runPlain(how); return }
     const kind = wholeCheck(parts)
     // A frozen copy has no branch: the words the chat gave say whose it is.
-    const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: cmd, branch, session: mySession(), chat }
+    const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: parts.length > 1 ? parts : cmd, branch, session: mySession(), chat }
     const asked = door(kind, { why: typed, cwd: movedTo(parts), branch, from: 'exec' })
     if (!asked.run) { noteRefused(recordRoot(), { ...told, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
+    // Given with no reason, the PC is asked for again by each runner inside, and with CI set none asks: CI is not passed on.
+    const unasked = asked.why === 'no-route', ci = unasked && Object.keys(process.env).filter(k => /^CI$/i.test(k))
+    if (unasked && hidesByCI(parts)) {
+      noteRefused(recordRoot(), { ...told, way: null })
+      console.error('PC DOOR — NOT RUN (D4430): CI is set in this command, and with CI set its runner asks nobody and is not counted. Take CI out: it runs, or says how GitHub can. ' + say.again({ from: 'exec' }, 'x'))
+      process.exitCode = 2
+      return
+    }
     // On stderr: a caller may be reading the command's own output.
-    if (asked.why === 'no-route') console.error('gatelock: this command is not read: anything inside it that GitHub can run will be refused (D4430)')
+    if (unasked) console.error('gatelock: this command is not read: anything inside it that GitHub can run will be refused (D4430)' + (ci.length ? '. CI is not passed on to it' : ''))
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
     asking = noteAsk(recordRoot(), { ...told, why: asked.why })
-    await asking.wait(take(who, { holderPid: process.pid, kind: opt('--kind') || cmd, what: cmd, why: asked.why }))
+    await asking.wait(take(who, { holderPid: process.pid, kind: opt('--kind') || masked(told.what), what: told.what, why: asked.why }))
     releaseOnSignal()
     stopBeat = keepBeating()
     let code = 1, started = false
     try {
       /* the port is chosen once the lock is ours (the night's blind read, L2); a refusal still releases it (finally) */
-      let env = process.env
+      let env = { ...process.env }
+      for (const k of ci || []) delete env[k]
       if (runsBrowser(cmd)) {
         try {
-          const ports = await browserPorts(process.env)
+          const ports = await browserPorts(env)
           env = ports.env
           chosenPorts = [Number(env.E2E_PORT), Number(env.SMOKE_PORT)]
           console.log(`gatelock: the browser runs on ${ports.said}`)
@@ -937,7 +960,13 @@ async function main() {
           return res(1)
         }
         started = ran = true
-        p.on('close', c => res(unprotected ? 1 : c ?? 1)); p.on('error', () => res(1))
+        p.on('error', e => {
+          if (p.pid) return res(1)
+          started = ran = false
+          notStarted(parts[0], e)
+          res(2)
+        })
+        p.on('close', c => res(unprotected ? 1 : c ?? 1))
       })
     } finally {
       if (!stopping || await quietPorts()) endHold(code === 0, started ? ` (the command exited ${code})` : ' (nothing ran)')
