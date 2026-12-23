@@ -71,4 +71,6 @@ Tests that now expect the opposite (D4303), old and new, each with his ruling:
 
 ## What was not walked, and why
 
+- **No second design made alongside** (his choice, 23 Dec 26, *"Hidden test lines"*): the redesign is tested on lines its maker never saw instead; a second design only if it does badly. The question, the risk he was told and the mark: the plan's section 13.
+
 ## The gates

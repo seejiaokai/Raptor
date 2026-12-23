@@ -422,3 +422,8 @@ VL 0900 BRIEF RU 1020 ; 0900 0900
 VL 0900 BRIEF 1020 RU 1000 ; 0900 0900
 VL BRIEF 1020, 1000 RU ; - -
 ```
+
+## 13. The redesign, and how it is tested (chat 567, 23 Dec 26)
+**His choice, 23 Dec 26, for this job (no ruling number, D4229):** he asked *"should we ask opus to redesign alongside and see which design is better"*. Put to him: a second design by Opus from the start, or Fable's design tested on hidden lines first, with Opus designing its own only if it does badly. Told: a wrong in-time can hide short crew rest, and Fable's score is on lines it can see. His answer: *"Hidden test lines"*.
+**How:** a fresh Opus, blind to the design, the code and the known lines, writes 300 lines with their answers, in two halves, A and B (kept apart; the host knows where). Fable is never shown them. The finished design runs on A. B stays unopened until any change A leads to is made, then tests that.
+**The mark, set before any line was run (the agent's figures):** (1) no line silently later than typed, on any answer a ruling or plain sense fixes; (2) at least 95 of every 100 everyday lines right; (3) the awkward ones not clearly worse than on the lines Fable knows (86 of 100). A miss of any of the three: Opus designs its own version, blind, and both run on the same hidden lines, as he was told. Lines marked `?` count for neither side.
