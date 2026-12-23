@@ -170,7 +170,8 @@ const liveHours = (bids: RequestRec[]) => bids.filter(r => r.state !== 'refused'
 
 // The filer wins over a later edit. If the hours already stood at the
 // step, keep the newest change to that bid or leave on those hours.
-function leaveWriter(key: string, hours: Win[], since: number): LeaveWriter {
+// Null: nobody touched them since (the stream keeps the whole session).
+function leaveWriter(key: string, hours: Win[], since: number): LeaveWriter | null {
   const stream = commandStream()
   const touches = (w: Win) => hours.some(h => overlaps(w, h))
   const bids = (value: unknown) => requests(value).filter(r => r.state !== 'refused' && touches(requestWin(r.code)))
@@ -200,7 +201,7 @@ function leaveWriter(key: string, hours: Win[], since: number): LeaveWriter {
     })
     latest = { action: approved ? 'approved' : 'changed', by }
   }
-  return latest ?? { action: 'filed' }
+  return latest ?? null
 }
 
 // Judge the whole step, including changes in the other store. A command
@@ -249,8 +250,13 @@ function leaveConflict(changes: Change[], since: number, actor?: string): LeaveC
       const clash = finalHours.filter(w => overlaps(w, win)).map(([a, b]): Win => [Math.max(a, win[0]), Math.min(b, win[1])])
       if (existing) {
         if (addedLeaveHours(clash, standing).length) return leaveConflictWords(date, { action: 'refused', by: existing.decidedBy })
-      } else {
-        return leaveConflictWords(date, leaveWriter(key, clash, since))
+      // Two leaves of one morning refused in turn: the step itself may bring
+      // back leave on the bid's hours (its Undo), and the other leave may have
+      // stood all along (its Redo). Neither is newer work: that stands now, and
+      // was written since.
+      } else if (clash.some(w => standing.some(h => overlaps(h, w)))) {
+        const writer = leaveWriter(key, clash, since)
+        if (writer) return leaveConflictWords(date, writer)
       }
     }
   }
