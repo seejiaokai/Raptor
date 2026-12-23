@@ -20,7 +20,7 @@ import type { FormCount } from '../../state/guard'
 import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
 import { noSansFrom, outcomeLine, outcomeOffered } from './outcomewords'
-import { usePostingChoice } from './usePostingChoice'
+import { postingDim, usePostingChoice } from './usePostingChoice'
 import { decidedWords } from './decidedwords'
 import '../../ui/postout.css'
 import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deletableRecords, fileStraight, FILED_STRAIGHT, leaveRunAt, placeApproved, decidableIn, defaultAwardHalf, deletableIn, getState, grantOilDays, heldRunAt, MAX_GIVEN_BY, MAX_REASON, movableRecords, setBidStates, setCell, setCellRange, setRequestWords, tooManyIfPlaced, type DecideTo, type LeaveRun, type MoveRec, type RangeWrite, type Stopped } from '../state/store'
@@ -1282,8 +1282,8 @@ export function BidPicker({
             <button
               className="dchip po-main"
               data-testid="pi-confirm"
-              disabled={!piDate}
-              onClick={() => { if (!flushWords()) return; const why = onPostIn(piDate); setPostErr(why || '') }}
+              disabled={postingDim(personId, 'in', piDate)}
+              onClick={() => { if (postingDim(personId, 'in', piDate) || !flushWords()) return; const why = onPostIn(piDate); setPostErr(why || '') }}
             >
               {/* D300 (the agent's reading, stated to him): "Post in", the date already in its own box */}
               Post in
@@ -1326,9 +1326,11 @@ export function BidPicker({
               ref={poBtn}
               className="dchip po-main"
               data-testid="po-confirm"
-              disabled={!poDate || poOutcome === 'none'}
+              disabled={postingDim(personId, 'out', poDate, poOutcome)}
               aria-expanded={delArmed || undefined}
               onClick={() => {
+                /* asked again: the posting may have been saved elsewhere since the button was drawn (D4433) */
+                if (postingDim(personId, 'out', poDate, poOutcome)) return
                 if (poOutcome === 'delete') { setDelArmed(true); return }
                 if (!flushWords()) return
                 const why = onPostOut(poDate, poOutcome); setPostErr(why || ''); setDelArmed(false)
@@ -1343,7 +1345,7 @@ export function BidPicker({
               {/* the Leave War's Delete look, a dashed grey edge, never red (his D2732 Q4, D332) — on the Leave War's
                   cards only (bidpicker.css .po-del); the app-wide reddish .abtn.danger is left as it is elsewhere */}
               <button type="button" className="abtn po-del" data-testid="po-delete-go"
-                onClick={() => { setDelArmed(false); if (!flushWords()) return; const why = onPostOut(poDate, 'delete'); setPostErr(why || '') }}>Delete</button>
+                onClick={() => { setDelArmed(false); if (postingDim(personId, 'out', poDate, 'delete') || !flushWords()) return; const why = onPostOut(poDate, 'delete'); setPostErr(why || '') }}>Delete</button>
               <button type="button" className="abtn primary" data-testid="po-delete-cancel" autoFocus onClick={() => setDelArmed(false)}>Cancel</button>
             </AskCard>
           )}

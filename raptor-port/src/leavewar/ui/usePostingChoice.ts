@@ -6,7 +6,18 @@
    under his finger. A choice he has made himself is kept when he opens the form again. */
 import { useState } from 'react'
 import type { PostOutcome } from '../engine'
-import { postingWaiting } from '../state/store'
+import { postingSame, postingWaiting } from '../state/store'
+import { postingWouldRun } from '../sync'
+
+/** WHEN "POST OUT" AND "POST IN" ARE DIM, one answer for both windows (his D4433, D4439): only while the form is exactly a saved
+ *  posting, or nothing is picked, or there is no date. A saved posting due and not run stays lit, since a press runs it; one
+ *  waiting for another admin does not, the amber line saying why. Asked as the button is drawn and again at the press: the
+ *  record may have changed since. */
+export function postingDim(personId: string, direction: 'in' | 'out', date: string, outcome: PostOutcome = 'none'): boolean {
+  if (!date) return true
+  if (direction === 'in') return postingSame(personId, 'in', date)
+  return outcome === 'none' || (postingSame(personId, 'out', date, outcome) && !postingWouldRun(personId))
+}
 
 export function usePostingChoice(personId: string) {
   const opensOn = () => {

@@ -36,7 +36,7 @@ import { outcomeLine } from './outcomewords'
 import '../../ui/postout.css'
 import {
   grantOilDays, MAX_GIVEN_BY, MAX_REASON, awardsIn, clearCells, clearCommandOf, decidableIn, deletableIn,
-  fileStraight, movableCells, placeApproved, postingBlocked, postingSame, setBidStates, setCells, type WarPressType,
+  fileStraight, movableCells, placeApproved, postingBlocked, setBidStates, setCells, type WarPressType,
 } from '../state/store'
 import { ApproveSwitch, MoreButton, useApproveMemory } from './BidBits'
 import { compactSpan } from './bidhelpers'
@@ -61,13 +61,13 @@ import { DutyButtons, GrantOilButton, LeaveButtons } from './LeaveButtons'
 import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, type OilPick } from './oilamountwords'
 import { noSansFrom, outcomeOffered } from './outcomewords'
-import { usePostingChoice } from './usePostingChoice'
+import { postingDim, usePostingChoice } from './usePostingChoice'
 import { decidedWords } from './decidedwords'
 import { ReqWordsRows } from './ReqWords'
 import { emptyDraft, TILL_DEFAULT, wordsOf, type ReqDraft } from './reqdraft'
 import { getState, recordsAt, reqRunOn, type WhyOf } from '../state/store'
 import { addDays } from '../engine'
-import { leaveInputsAt, postingWouldRun } from '../sync'
+import { leaveInputsAt } from '../sync'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { inputDates } from '../absences'
 import { keptByWeek, pressWithWords, saveWordsAlone, wordsHaveHome, wordsStopped, type WordsAlone } from './wordskeeper'
@@ -227,13 +227,9 @@ export function SelectSheet({
   /* POST IN, dated from the drag's first day as Post out is ([LW-DRAG-MORE-MENU], his report of 26 Oct 26) */
   const [piOpen, setPiOpen] = useState(false)
   const [piDate, setPiDate] = useState(sel.from)
-  // D4414. Ask again at the press in case the record changed since the button was drawn.
-  // A posting that came due while the page was open can still have work to do.
+  // D4433. The one-day window's own answer (usePostingChoice.ts), asked again at the press.
   function postingDisabled(direction: 'in' | 'out', outcome = poOutcome) {
-    const id = sel.people[0]!
-    return direction === 'in'
-      ? !piDate || postingSame(id, 'in', piDate)
-      : outcome === 'none' /* nothing picked: D4439 */ || (postingSame(id, 'out', poDate, outcome) && !postingWouldRun(id))
+    return postingDim(sel.people[0]!, direction, direction === 'in' ? piDate : poDate, outcome)
   }
   /* GRANT OIL OVER THE DRAG (his D1394, 26 Oct 26): one grant on each day picked, one reason for all — an admin's, the
      third place of the row under the leaves as on the one-day window (D1349). Its amount is the one control (D1392, D1395
