@@ -11,7 +11,7 @@ import { isOD, INPUTS, DATES, inpId, inpLabel, defaultAllday, isLateInput, idsOf
 import { DAYS } from '../engine/data'
 import { PEOPLE, isSpecial, whoId, sansOn } from '../engine/people'
 import { hideDetail, hideKey, hideNote } from '../engine/warnhide'
-import { dayApproved, dayDelta, signClear, markEdit, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, rowsLeftOut, unpublishBackTo } from '../engine/publish'
+import { dayApproved, dayDelta, signClear, markEdit, markInTimes, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, rowsLeftOut, unpublishBackTo } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { posKey } from '../engine/rowids'
 import { closePendList } from './pendlist'
@@ -47,7 +47,7 @@ import { dayIso } from '../engine/verid'
 import { UNIT } from '../engine/unitview'
 import { WARN } from '../engine/validate'
 import { hm24,parseHM } from '../engine/time'
-import { parseReportingLines,resolveReporting,REPORTING_LABEL } from '../engine/reporting'
+import { parseReportingLines,resolveReporting,intimeFold,REPORTING_LABEL } from '../engine/reporting'
 import { VCONF } from '../engine/rules'
 import { shiftWeek } from './weeknav'
 import { penSvg } from './pen'
@@ -1391,7 +1391,7 @@ export function routeClick(e: MouseEvent) {
     if (!canEditSched() || !HOOKS.editMode()) { HOOKS.toast(`Only a scheduler can edit ${REPORTING_LABEL}`, 'warn'); return }
     const [dis, gis] = ita.dataset.itadd!.split('|'); const di = +dis, gi = +gis
     const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || isStandalone(w)) return
-    const was = (w.intimes || []).join(', ')
+    const was = w.intimes || []
     const parsed = parseReportingLines(w)
     const flights = (w.formations || []).filter((f:any) => !f.cx && parseHM(f.to) != null)
     /* the typed lines alone decide the fill (D510, D600): a formation's own rally box is not an in-time, and
@@ -1399,10 +1399,11 @@ export function routeClick(e: MouseEvent) {
     const reports = flights.map((f:any) => resolveReporting(w,{ ...f, rl: '' },parseHM(f.to)!,parsed).report).filter((t:any) => t != null)
     const t0 = reports.length ? Math.min(...reports) : flights.length ? Math.min(...flights.map((f:any) => parseHM(f.to)!)) - VCONF.reportLead : null
     /* hh:mm since 30 Aug 26 — the minted line states its time in the app's one
-       colon form, exactly as an edited line commits (intimeFold) */
-    const line = (t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText
-    w.intimes = [...(w.intimes || []), line]
-    markEdit(`it:${di}.${gi}`, was, w.intimes.join(', '))
+       colon form, exactly as an edited line commits (intimeFold), Logic's own words too: "DOORS 0800" saved raw read as
+       a change once typed over and back on a published day (23 Dec 26) */
+    const line = intimeFold((t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText)
+    w.intimes = [...was, line]
+    markInTimes(di, gi, was)
     view.afterSchedMutate(); notify()
     /* the repaint lands after React commits (LogicPage's own idiom) — then put
        the caret at the end of the new line so typing can start at once. Scoped
@@ -1439,10 +1440,10 @@ export function routeClick(e: MouseEvent) {
     const wrap = itd.closest('.intimes')
     const ix = wrap ? [...wrap.querySelectorAll('[data-itdel]')].indexOf(itd) : +ixs
     const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || (w.intimes || [])[ix] == null) return
-    const was = w.intimes.join(', ')
+    const was = w.intimes
     const gone = String(w.intimes[ix])
     w.intimes = w.intimes.filter((_: any, i: number) => i !== ix)
-    markEdit(`it:${di}.${gi}`, was, w.intimes.join(', '))
+    markInTimes(di, gi, was)
     view.afterSchedMutate(); notify()
     HOOKS.toast(`${REPORTING_LABEL} line removed — ${gone.length > 40 ? gone.slice(0, 40) + '…' : gone}`, 'ok')
     return

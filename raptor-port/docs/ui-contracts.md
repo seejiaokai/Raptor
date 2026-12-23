@@ -806,6 +806,14 @@ a real edit still commits, and an emptied cell still stores the blank.
 
 ## In-time lines: added and removed per wave (owner, 21 Aug 26)
 
+**The time the app uses is bold, wherever it stands (D4421, 23 Dec 26; the drawings: `docs/mock/2026-12-23-intime-bold/`).** `ui/html.ts intimeLineHTML`
+asks the one reader (`engine/reporting.ts intimeClock`), never a pattern of its own: of two times the one used, its H or L with
+it; a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
+amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
+draws no In-time lines). A wave turned SC, AVALON or BB takes no time from its old lines, so none is bold; `itMarks` compares the words shown,
+never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
+letters typed straight after a bold time look bold until then. The markup holds a tag in the middle of a line: read a box by `boxLines`, never by its first text node.
+
 **The order: dragged on the Scheduler Board, sorted by time (D593, D594 — built 19 Oct 26, `[INTIME-LINES-DRAG]`).** On the
 board each line is a row (`.itrow`) with the app's six-dot grip; the grip is a row grip of `ui/rowdrag.ts` (`mv:it.di.gi.line`,
 its container the day and wave) and the drop is `engine/reorder.ts moveInTime` — an ordinary schedule write, so on a
@@ -813,7 +821,10 @@ published day a new order is a change waiting and the sign-offs fall; dragged ba
 draws no grip and shows the board's order; View-only Sched shows it read only. Auto sort (the wave's own ⇅) and Sort all order
 the lines by `engine/reporting.ts reportingSortKeys` — earliest first, an evening-before clock (D503) before the same day's, a
 line with no clock last — Sort all writing ONE history line for the whole sort. "To go out" names the lines that differ
-(`ui/pendlist.ts reportingLineWords`; a pure reorder reads "order changed"). Four details the check of the batch fixed, each
+(`ui/pendlist.ts reportingLineWords`; a pure reorder reads "order changed"). **"All changes" writes a wave's lines with " / "
+between them (D4406, 23 Dec 26)**, before and after, whatever changed them, through the one writer `engine/publish.ts markInTimes`:
+with a comma, a line split at its comma read the same twice and got no line at all. Only where the lines hold " / " themselves
+and would hide the split does it use the comma. A line stored before keeps its words. Four details the check of the batch fixed, each
 pinned: the board's rows stretch to the block's full width at every size (his find — the old grid's `align-items:center` had
 centred them); a press on a grip, ⇅ or Sort all first leaves the text box the caret is in, so a line being typed is saved
 before the order changes (never lost or doubled); an emptied line removed by that leave moves the rows below it up, and the
@@ -1661,7 +1672,8 @@ duty/sim/ground/programme `.atm` str-end (the `boxHTML` atm/tm branch + the
 (`ted`/`plRow`). The compact MINTERS are gone too: `dutytpl.tplTime`,
 `DUTYTPL_STD`, `engine/waves.ts waveDutyBlock` and the "+ In time" line all
 mint `07:00` now (old stored templates refold on load), and a committed IN
-TIME line folds just its recognised time tokens via `events.ts intimeFold`
+TIME line folds just its recognised time tokens via `events.ts intimeFold`, a space before a time typed straight after a
+label's number and colon (`WAVE 1:0900` → `WAVE 1: 09:00`, D4407); "+ In-time" saves its line through it too, Logic's words included
 (commit-time only — stored/seed lines are never rewritten at render, which is
 what keeps parity at 728/0); two lines in its box — Shift+Enter, or pasted — become two in-time lines on leaving it where
 each has a time of its own, one change and one Undo (`textedit.ts itLines`, `reporting.ts reportingLinesTyped`, D4317,

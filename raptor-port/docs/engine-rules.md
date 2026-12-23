@@ -209,11 +209,17 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   INTIME is read too (`VL IN TIME0900`, `09:00IN TIME`); figures against any other word are still part of it
   (`FL240`, `SHOWTIME0900`), a clock before one (`0900RALLY`, `09:00VL`) told as unreadable. **Two lines typed in one
   box (D4318)** become two in-time lines where each has a time of its own, whatever its words (D4353); which joins which: `reportingLinesTyped`.
-  **One scan finds every clock of a line (23 Dec 26, `reporting.ts lineClocks`)**, for the reader, the colon and the joining alike. The colon is
-  written time by time, only where the line then still reads the same times: `WAVE 1:0900` stays as typed, in at 09:00. **A half-typed time
+  **One scan finds every clock of a line (23 Dec 26, `reporting.ts lineClocks`)**, for the reader, the colon, the joining and the bold (D4421) alike. The colon is
+  written time by time, only where the line then still reads the same times. **Straight after a label's number and colon a time of four
+  figures takes a space with it (D4407, 23 Dec 26)**: `WAVE 1:0900` is saved `WAVE 1: 09:00`, in at 09:00, and so are `1:0900` and
+  `RU IN TIME 10:0900`; a time the app reads is no label (`0900:0930`). A time with a colon of its own is read there too, only after
+  WAVE or W, whole, and a number that does not start with 0: `WAVE 1:09:00`, `W1:09:00` and `W 1:9:00` are in at 09:00, saved with the space;
+  `VL 09:00:00`, `WAVE 09:00:00` and `NEW1:09:00` as before. Known limit: `WAVE 10:00:00` is wave 10 at 00:00. **A half-typed time
   (D4405)** — `10:0`, `09:` — in a line that says IN TIME and has no time the reader takes is told as unreadable, and stands alone;
   `09:` with nothing after it only where it opens the line, stands straight after IN TIME or ends the line, for elsewhere it
-  is a label (`WAVE 2:`). So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
+  is a label (`WAVE 2:`). **A bare hour is such a try too (D4409, 23 Dec 26)**: one or two figures, an H or L after them or not, that stand
+  straight after IN TIME and end the line (`RU IN TIME 10`), or stand on the row right under those words; `VL IN TIME 2 SHIPS` is
+  none. Known limit: `RU IN TIME 10 WX` under VL's line joins it, untold. So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
   `IN TIME RU 09:` stands alone. Figures, a colon and exactly three more (`09:000`, `WAVE 1:900`) are no clock but an attempt at one, told as `8h00` is, where the line has no other time.
   **D500 reaffirmed (2 Oct 26):** preserve the existing formation-name recognition and free-text input when designing In-time / Rally. A named line applies to that formation; an unnamed line supplies the wave-wide fallback. Existing specific-over-wide precedence is not changed by the clarification.
 

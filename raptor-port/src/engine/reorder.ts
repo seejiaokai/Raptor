@@ -1,5 +1,5 @@
 import { DAYS } from './data'
-import { markEdit, markMove, dayApproved, SCHED } from './publish'
+import { markEdit, markInTimes, markMove, dayApproved, SCHED } from './publish'
 import { permuteKeys, moveKeys } from './keys'
 import { ridKey } from './rowids'
 import { groundOrder } from './order'
@@ -235,9 +235,9 @@ export function moveNote(di:any,from:any,to:any){
    moves nothing worked out — the earliest applicable clock is used whatever the order (D506). */
 export function moveInTime(di:any,gi:any,from:any,to:any){
   const w=(DAYS[di]||{}).waves&&DAYS[di].waves[gi]; if(!w||!ok(w.intimes,from,to))return false;
-  const was=w.intimes.join(', ');
-  w.intimes=w.intimes.slice(); slide(w.intimes,from,to);
-  markEdit(`it:${di}.${gi}`,was,w.intimes.join(', '));
+  const was=w.intimes;
+  w.intimes=was.slice(); slide(w.intimes,from,to);
+  markInTimes(di,gi,was);
   REORDERED_DI=di; return true;
 }
 /* Ground is the one list rendered in a SORTED order (by start time, on the week
@@ -352,7 +352,7 @@ export function sortInTimes(di:any,gi:any){
   w.intimes=oldOf.map((o:any)=>w.intimes[o]);
   /* marked with no line of its own, as every sorter is: the sort that called it says what it did (Sort all's one line;
      the batch's check, 19 Oct 26) */
-  markEdit(`it:${di}.${gi}`);
+  markInTimes(di,gi);
   REORDERED_DI=di; return true;
 }
 /* THE BLOCKS THEMSELVES, ORDERED BY THE EARLIEST TIME INSIDE THEM (owner,

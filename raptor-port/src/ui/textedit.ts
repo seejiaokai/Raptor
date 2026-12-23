@@ -9,7 +9,7 @@ import { inpById, inpTimeText, remarksTyped } from '../engine/inputs'
 import { iuParts } from '../engine/keys'
 import { setInpField, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
-import { markEdit } from '../engine/publish'
+import { markEdit, markInTimes } from '../engine/publish'
 import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
 import { reportingLinesTyped } from '../engine/reporting'
@@ -386,7 +386,6 @@ function boxLeft(e: FocusEvent) {
     const away = document.activeElement === il, one = boxLines(il).length === 1
     AWAY = away ? { el: il, saved: one } : null
     if (away && !one) return
-    const itWas = lines.join(', ')
     /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
     const block = il.closest('.intimes')
     const readdress = () => block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
@@ -404,7 +403,7 @@ function boxLeft(e: FocusEvent) {
          positions until the deferred repaint lands (interactions.ts resolves
          a ✕ by position, exactly for this window) */
       w.intimes = lines.filter((_: any, i: number) => i !== ix)
-      commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
+      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       const btn = il.nextElementSibling
       if (row) row.remove()   // the row goes with it, and the rows left are re-addressed with their lines
       else {
@@ -424,14 +423,14 @@ function boxLeft(e: FocusEvent) {
        sides is a real edit. */
     if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix]))) {
       w.intimes = lines.flatMap((v: any, i: number) => i === ix ? typed : [v])
-      commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
+      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       txtCommit()
     }
-    const want = intimeLineHTML(nv); if (!away && !sameInner(il, want)) il.innerHTML = want
+    const want = intimeLineHTML(nv, w); if (!away && !sameInner(il, want)) il.innerHTML = want
     /* D4318: the lines split off go in under it NOW — the repaint waits while the caret is in another box */
     if (typed.length > 1) {
       const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)
-      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(x, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
+      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(w, x, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
       readdress()
     }
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
@@ -531,9 +530,10 @@ function refreshTextDestination(el: HTMLElement) {
     value = field === 'rmks' ? remarksTyped(inp.remarks, inp) : inpTimeText(inp, field)
   } else if (d.itline) {
     const [di, gi, ix] = d.itline.split('|').map(Number)
-    value = DAYS[di]?.waves?.[gi]?.intimes?.[ix]
+    const w = DAYS[di]?.waves?.[gi]
+    value = w?.intimes?.[ix]
     /* only when it differs: a rewrite moves the caret, and a click's own caret must stay where he put it */
-    const want = intimeLineHTML(value == null ? '' : value)
+    const want = intimeLineHTML(value == null ? '' : value, w)
     if (!sameInner(el, want)) el.innerHTML = want
     return
   } else {
@@ -646,8 +646,8 @@ export function routeKeyDown(e: KeyboardEvent) {
     else if (e.key === 'Escape') {
       e.preventDefault()
       const [di, gi, ix] = il.dataset.itline!.split('|')
-      const v = (DAYS[+di!].waves[+gi!].intimes || [])[+ix!]
-      il.innerHTML = intimeLineHTML(v == null ? '' : v)
+      const w = DAYS[+di!].waves[+gi!], v = (w.intimes || [])[+ix!]
+      il.innerHTML = intimeLineHTML(v == null ? '' : v, w)
       il.blur()
     }
     return

@@ -28,28 +28,43 @@ export function scReport(f:any,toM:number,lead?:number|null){
    0900IN). One piece each way for the reader, the fold and the "attempted clock" tests, so they cannot differ. */
 const LEAD='(^|[^A-Za-z0-9]|(?:^|[^A-Za-z0-9])IN[\\s-]*TIME)';
 const TAIL='(?=$|[^A-Za-z0-9]|IN[\\s-]*TIME(?![A-Za-z]))';
-const CLOCK=new RegExp(LEAD+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL,'gi');
+/* A WAVE'S LABEL BEFORE A TIME WITH A COLON OF ITS OWN (owner D4407, 23 Dec 26: "yes 09:00"; "Sometimes we also type W1:0900 or
+   W1: 0900 or W1:09:00 etc"): "WAVE 1:09:00" was read 01:09. Only after WAVE or W, whole, and a number that does not start
+   with 0, and only before a real time, so "VL 09:00:00" and "WAVE 09:00:00" stay 09:00. Known limit: "WAVE 10:00:00" is
+   wave 10 at 00:00. */
+const WAVE='(?:^|[^A-Za-z0-9])W(?:AVE)?\\s*[1-9]\\d?:(?=(?:[01]?\\d|2[0-3]):[0-5]\\d)';
+const CLOCK=new RegExp(LEAD.replace('(','('+WAVE+'|')+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL,'gi');
 /* THE ONE SCAN: every clock-shaped figure of a line in order, with its place (its H or L in it) and, where it is a real
    time, its minutes. The reader takes the first real one (D501); the fold writes the colons. Figures, a colon and
    exactly three figures ("09:000") hold no clock: the three were read alone, 00:00, a crew in at midnight with no note
    (23 Dec 26). However many stand before the colon, or "1210:010" would hold one time more than "12:10:010", its own fold. ATTEMPTS below still finds them, so the line is told, as 8h00 is (W19). */
-export interface LineClock { at:number; end:number; min:number|null; suf:string }
+/* `label`: a label's number and colon stand straight before it, and a space goes between when the colon is written ("WAVE
+   1:0900" is saved "WAVE 1: 09:00", D4407): four figures, or a time after a wave's label. A time the app reads is no label
+   ("0900:0930"). */
+export interface LineClock { at:number; end:number; min:number|null; suf:string; label:boolean }
 export function lineClocks(s:any):LineClock[]{
   const line=String(s==null?'':s), over=(m:any)=>m[4]?.length===3&&m[1]===':'&&/\d/.test(line.charAt(m.index-1));
+  let read=-1;   // where the last time read ends
   return [...line.matchAll(CLOCK)].filter(m=>!over(m)).map((m:any)=>{
     const h=m[2]!=null?+m[2]:+m[4].slice(0,-2), mi=m[2]!=null?+m[3]:+m[4].slice(-2);
-    return {at:m.index+m[1].length,end:m.index+m[0].length,min:h<24&&mi<60?h*60+mi:null,suf:m[5]};
+    const at=m.index+m[1].length,end=m.index+m[0].length,min=h<24&&mi<60?h*60+mi:null;
+    const label=(m[1].length>1&&m[1].endsWith(':'))||(m[4]?.length===4&&read!==at-1&&/\d:$/.test(line.slice(0,at)));
+    if(min!=null)read=end;
+    return {at,end,min,suf:m[5],label};
   });
 }
 const lineTimes=(s:string)=>lineClocks(s).map(c=>c.min).filter(t=>t!=null).join();
-export function intimeTime(s:any){return lineClocks(s).find(c=>c.min!=null)?.min??null;}
-/* THE COLON NEVER MAKES ANOTHER TIME (23 Dec 26): "WAVE 1:0900" was saved "WAVE 1:09:00" and read 01:09. A time takes its
-   colon only if the line then still reads the same times in the same order; one that would not is left as typed, and the
+/* the one the app uses: the reader's answer, and the one drawn bold (D4421) */
+export const intimeClock=(s:any)=>lineClocks(s).find(c=>c.min!=null);
+export function intimeTime(s:any){return intimeClock(s)?.min??null;}
+/* THE COLON NEVER MAKES ANOTHER TIME (23 Dec 26): "WAVE 1:0900" was saved "WAVE 1:09:00" and read 01:09; it takes a space
+   too now (`label`, above). A time takes its colon only if the line then still reads the same times in the same order; one
+   that would not is left as typed, and the
    others keep theirs. It ends where no more can take one, so a line folded twice is a line folded once (the box's
    "nothing changed" compare rests on that). All at once first: nearly every line passes there. */
 export function intimeFold(s:any){
   let line=String(s==null?'':s); const times=lineTimes(line);
-  const put=(x:string,c:LineClock)=>c.min==null?x:x.slice(0,c.at)+hm24(c.min)+c.suf+x.slice(c.end);
+  const put=(x:string,c:LineClock)=>c.min==null?x:x.slice(0,c.at)+(c.label?' ':'')+hm24(c.min)+c.suf+x.slice(c.end);
   const all=(x:string)=>lineClocks(x).reduceRight(put,x), whole=all(line);
   if(lineTimes(whole)===times&&all(whole)===whole)return whole;
   for(;;){
@@ -94,8 +109,13 @@ const ATTEMPTS=[new RegExp(LEAD+'(?:\\d{1,2}:\\d{2}|\\d{3,4})(?:\\s*[HL])?'+TAIL
 const FIG='\\d{1,2}:\\d(?!\\d)', BARE='\\d{1,2}:(?:\\s*[HL])?';
 const halfTyped=new RegExp([LEAD+FIG,'^\\s*'+BARE+TAIL,'(?:^|[^A-Za-z0-9])IN[\\s-]*TIME\\s*'+BARE+TAIL,LEAD+BARE+'\\s*$'].join('|'),'i');
 const saysInTime=/(?:^|[^A-Za-z0-9]|\d:\d?\s*[HL]?)IN[\s-]*TIME(?![A-Za-z])/i;
+/* …AND A BARE HOUR (owner D4409, 23 Dec 26): one or two figures that stand straight after IN TIME and end the line ("RU IN
+   TIME 10"), the same slip with no colon typed; "IN TIME 2 SHIPS" is none. Typed on the row under the words it is one too.
+   Known limit: "RU IN TIME 10 WX" is not told. */
+const HOUR='\\d{1,2}(?:\\s*[HL])?\\s*$', SAID='(?:^|[^A-Za-z0-9])IN[\\s-]*TIME\\s*';
+const bareHour=new RegExp(SAID+HOUR,'i'), hourRow=new RegExp('^\\s*'+HOUR,'i'), endsInTime=new RegExp(SAID+'$','i');
 /* every clock and every try at one, taken out to see whether a line has words of its own: the h of "8h00" is none */
-const TRIED=[CLOCK,...ATTEMPTS.map(re=>new RegExp(re.source,'gi')),new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\s*[HL](?![A-Za-z0-9]))?','gi')];
+const TRIED=[CLOCK,...ATTEMPTS.map(re=>new RegExp(re.source,'gi')),new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\s*[HL](?![A-Za-z0-9]))?','gi'),new RegExp('^(\\s*)'+HOUR,'i')];
 const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
 export function parseReportingLines(w:any):ReportingLine[]{
   const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
@@ -114,7 +134,7 @@ export function parseReportingLines(w:any):ReportingLine[]{
     const targets=css.filter(cs=>bounded(cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(text));
     /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take — 8h00, 8.00, 0800IN — gets the same
        "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
-    const malformed=clock==null&&(ATTEMPTS.some(re=>re.test(text))||(saysInTime.test(text)&&halfTyped.test(text)));
+    const malformed=clock==null&&(ATTEMPTS.some(re=>re.test(text))||(saysInTime.test(text)&&halfTyped.test(text))||bareHour.test(text));
     return {index,text,clock,activities,targets,immediate,malformed};
   });
 }
@@ -126,7 +146,8 @@ export function parseReportingLines(w:any):ReportingLine[]{
    One exception to "joins the one above": where that one has its time and its words already, and the next timed line lacks
    what this one says — it is only a time, or this names a formation and it names none — the line opens the next in-time
    ("VL IN TIME", "0900", "RU IN TIME", "1000" on four lines are VL at 09:00 and RU at 10:00). A half-typed time under a line
-   that says IN TIME is such a next time too (D4405): "RU IN TIME" over "10:0" opens a line of its own, with the note.
+   that says IN TIME is such a next time too (D4405): "RU IN TIME" over "10:0" opens a line of its own, with the note; a bare
+   hour right under the words IN TIME the same (D4409).
    And no row joins where its time, or the one above's, would then be neither read nor told: "09:" is a try only where it
    opens or ends its line, so "WX/NOTAMS" joined under "IN TIME RU 09:" took RU's note away (23 Dec 26). */
 export function reportingLinesTyped(typed:string[],w:any):string[]{
@@ -137,7 +158,7 @@ export function reportingLinesTyped(typed:string[],w:any):string[]{
   typed.forEach((text,i)=>{
     const now=each[i]!, above=out.length?read(out[out.length-1]!):null;
     let says=now.says;
-    const next=each.slice(i+1).find(x=>x.timed||((says=says||x.says)&&x.half));
+    const next=each.slice(i+1).find((x,k)=>x.timed||((says=says||x.says)&&x.half)||(hourRow.test(typed[i+1+k]!)&&endsInTime.test(typed[i+k]!)));
     const opens=!above||(now.timed?above.timed:above.timed&&above.words&&!!next&&(!next.words||(now.named&&!next.named)));
     if(opens||((now.timed||above.timed)&&!read(out[out.length-1]+' '+text).timed))out.push(text); else out[out.length-1]+=' '+text;
   });
