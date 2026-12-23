@@ -546,3 +546,21 @@ The tests named are the two challengers' own scratch files, which the build does
 - From section 6, unchanged: the guard rail for a remark dropped when two same-morning leaves are refused
   (D2404; the cause is now known: the war clears the first new refused bid when the second lands on the same half);
   naming the half; the bell; another squadron's stored war.
+
+## 8. As built, where it differs (chat 530, 23 Dec 26)
+
+- **A note also says which command it was said in (2.2).** The plan held that a refused command's note names a record that never
+  was. Not so for an approval joined to the leave beside it, which keeps its id: refused, then the same leave changed another way,
+  the old note spoke. Test: `state/history-relation.test.ts`, "what a refused command said is read by no other".
+- **Steps 4a and 4b's documents are one commit:** one body writes both.
+- **The standing check is `src/testing/history-rule.ts`,** beside the two other setup checks, not `src/test-support/`: the Leave War's
+  own test setup may not import from there.
+- **Its rules, where the plan's wording was false for a right line** (each found by running it under the whole suite):
+  rule 4, a line about an input of several is told where ANY of them is, so it asks that somebody it is about is that squadron's on each
+  edge day, and that its own man is on one of them; rule 6, asked of one line a command and only of the week on screen, the only one the
+  jump answers for, and not of an old filing kept as several records, which is headed by its count (D663); rule 8, two inputs that both
+  stood before and stand after changed their own days, one deleted and another added are both said, and two halves each re-filed to a bid
+  of its own are both explained; rules 9 and 10, a bid placed is no line, alone or beside what stands, and where nobody is signed in there
+  is no one to name. A world in a test that never switched the history, or the Undo's telling, on has none to be held.
+- **Not in the check:** how often the writer looks at the list and at the days (rule 7's second half). `state/history-cost.test.ts` counts it.
+- **The teller reads an input's days by the one body every list asks** (`inputSpanIso`); it had a reading of its own.
