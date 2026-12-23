@@ -46,7 +46,7 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { homeChangesOf, homeUnitOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
-import { isOD, inputSpanIso, inputTouches, inputUnitOf, INPUTS, inpLabel, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, peopleOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
+import { isOD, inputSpanIso, inputTouches, inputUnitOf, INPUTS, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, peopleOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
 import { parseVerId, dayIso } from '../engine/verid'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin, lwUnitNow } from './perms'
@@ -155,7 +155,6 @@ const warOf = (env: CommitEnvelope): string | undefined => env.stamp?.lw ?? lwUn
    15's history redesign, 23 Dec 26 — a walk over the half-days of such a record took a person's Delete from 7 s to 23 s). */
 const runOf = (s: Span | null): Run | null => (s ? [s.date, s.end] : null)
 const dayRuns = (ds: Iterable<string>): Run[] => joinRuns([...ds].map(d => [d, d] as const))
-/* in order, and joined where they overlap or touch */
 
 const runsText = (rs: readonly Run[]) => rs.map(r => spanWords({ date: r[0], end: r[1] })).join(', ')
 /* the days a line reached and the days it left, as the history keeps them (editlog.ts lineRuns reads them back): the outer
@@ -165,15 +164,17 @@ const daysAt = (on: readonly Run[], left: readonly Run[] = []): TellAt => ({
   wdate: left.length ? left[0]![0] : undefined, wend: left.length ? left[left.length - 1]![1] : undefined, wruns: left.length > 1 ? [...left] : undefined, wdays: undefined,
 })
 /* WHO A LINE IS ABOUT, on the days it reached and on the days it left. A line about an input is about the people in it before AND
-   after the press, ALL AVAIL counting as one of them; where nobody stays (it was handed over, added, deleted), the people it
-   holds after, else those it held. Never a man the same press put in or took out: his own line tells him that, on his own days,
-   and what became of a meeting he has left is not his squadron's to hear (the blind reads of 23 Dec 26). `home`: the squadron ALL
-   AVAIL stands for on each side, the input's own (engine/inputs.ts inputUnitOf). */
+   after the press, ALL AVAIL counting as one of them; where nobody stays, each side is asked of its own record: the days it reached
+   are about the people it holds now, the days it LEFT about those who had them (Hunter's meeting, handed to Ranger and moved in one
+   save, had its old days told under Ranger, in Ranger's squadron); an input added or deleted has one side only. Never a man the same press
+   put in or took out: his own line tells him that, on his own days, and what became of a meeting he has left is not his squadron's to
+   hear (the blind reads of 23 Dec 26). `home`: the squadron ALL AVAIL stands for on each side, the input's own (engine/inputs.ts
+   inputUnitOf). */
 type About = { now: readonly string[]; was: readonly string[]; home?: { now: string | null; was: string | null } }
 function aboutOf(b: any, a: any): About {
   const ids = (x: any): string[] => (x ? idsOf(x).map(String) : [])
-  const after = new Set(ids(a)), stay = ids(b).filter(p => after.has(p)), men = stay.length ? stay : ids(a || b)
-  return { now: men, was: men, home: { now: inputUnitOf(a || b), was: inputUnitOf(b || a) } }
+  const after = new Set(ids(a)), stay = ids(b).filter(p => after.has(p))
+  return { now: stay.length ? stay : ids(a || b), was: stay.length ? stay : ids(b || a), home: { now: inputUnitOf(a || b), was: inputUnitOf(b || a) } }
 }
 const isPlaceholder = (p: string) => !!placeholderOf({ people: [{ p }] })
 /* THE ONE TELLER OF A LINE ABOUT PEOPLE'S DAYS (D263, D2243). A line names days, and each day is told in the history of the
@@ -184,7 +185,7 @@ const isPlaceholder = (p: string) => !!placeholderOf({ people: [{ p }] })
    man who is (`sub`: the line's own where he is), ALL AVAIL only where nobody named is.
    IT IS HANDED FACTS, NEVER A FINISHED LINE. A squadron the input has left altogether hears that it left, and no more (his D4432):
    not its new kind, title or hours, in the words, on the row or in its item's heading. So a line about an input is worded
-   here, for each squadron, of the input as THAT squadron last had it (`known`); the callers once worded it of the input as it
+   here, for each squadron, of the input as THAT squadron last had it (`knownTo`); the callers once worded it of the input as it
    is now, before anybody had asked who would read it. */
 type Telling = {
   /* 'days': that it came, went, moved or changed hands, told to every squadron whose days it touches, before or after.
@@ -206,17 +207,17 @@ function tellDays(t: Telling): void {
   /* the input as a squadron knows it: as it is now where it has a day of it, as it was where it has none left, with those of it the
      line is about (one the same press took out hears that in a line of his own) */
   const were = new Set(about.was)
-  const known = (h: string | null): any => (a && (!b || has(h)) ? a : a ? { ...b, people: peopleOf(b).filter((e: any) => were.has(String(e.p))) } : b)
-  const rowFor = (h: string | null): TellAt => (t.iid ? lineAbout(t.iid, known(h), at) : at)
-  const say = (h: string | null, on: readonly Run[]) => (typeof t.words === 'string' ? t.words : t.words(known(h), on))
+  const knownTo = (h: string | null): any => (a && (!b || has(h)) ? a : a ? { ...b, people: peopleOf(b).filter((e: any) => were.has(String(e.p))) } : b)
+  const rowFor = (h: string | null): TellAt => (t.iid ? lineAbout(t.iid, knownTo(h), at) : at)
+  const say = (h: string | null, on: readonly Run[]) => (typeof t.words === 'string' ? t.words : t.words(knownTo(h), on))
   /* 1. WHOSE DAY EACH DAY IS, asked of the roster alone, a man's days cut where his squadron CHANGES (engine/roster.ts
      homeChangesOf) and never asked day by day. A man the roster does not have has no squadron */
   type Part = { side: 'now' | 'was'; man: string; home: string | null; run: Run }
   const parts: Part[] = []
   for (const side of ['now', 'was'] as const) for (const man of about[side]) {
-    const known = !!(PEOPLE as any)[man], ph = isPlaceholder(man)
+    const onRoster = !!(PEOPLE as any)[man], ph = isPlaceholder(man)
     for (const run of days[side]) {
-      if (ph || !known) { parts.push({ side, man, run, home: ph ? about.home?.[side] ?? null : null }); continue }
+      if (ph || !onRoster) { parts.push({ side, man, run, home: ph ? about.home?.[side] ?? null : null }); continue }
       let from = run[0]
       for (const d of [...homeChangesOf(man, run[0], run[1]), null]) {
         const to = d == null ? run[1] : prevIso(d)
@@ -238,17 +239,29 @@ function tellDays(t: Telling): void {
   /* a squadron's own copy: its days, under its own man. One told only of the days it LEFT shows the line on those */
   const copyOf = (h: string | null, ps: readonly Part[]): { on: Run[]; at: TellAt } => {
     const runs = (side: Part['side']) => joinRuns(ps.filter(p => p.side === side).map(p => p.run))
-    const now = runs('now'), was = runs('was'), on = now.length ? now : was, own = String(at.sub ?? '')
-    const men = [...new Set(ps.filter(p => !now.length || p.side === 'now').map(p => p.man))], named = men.filter(m => !isPlaceholder(m))
-    return { on, at: { ...rowFor(h), sub: named.find(m => m === own) ?? named[0] ?? men[0], ...daysAt(on, now.length ? was : []) } }
+    const came = runs('now'), was = runs('was'), on = came.length ? came : was, own = String(at.sub ?? '')
+    const men = [...new Set(ps.filter(p => !came.length || p.side === 'now').map(p => p.man))], named = men.filter(m => !isPlaceholder(m))
+    return { on, at: { ...rowFor(h), sub: named.find(m => m === own) ?? named[0] ?? men[0], ...daysAt(on, came.length ? was : []) } }
   }
   /* 3. MAY ITS GIVER TELL THAT SQUADRON, asked of the copy as that squadron would keep it (his rights there, an Undo's own line, his
      own leave: D3461, D4418); where not, the one that stands in, asked a man at a time (engine/editlog.ts elogStandIn), and never
      one step 2 left out: Ranger, 142's, moved his leave onto 149's days as a medical, and 142 was handed what 149 might not be
-     told */
+     told.
+     REFUSED WHOLE, THE COPY IS ASKED AGAIN CUT TO THE DAYS STILL TO COME THAT ARE, OR WERE, LEAVE (D4418, D4432's last sentence).
+     Ranger's leave of 149's 16th and 17th, made a medical to the 18th, was refused for that one day that never was leave, and all of
+     it told to 142, which never had a day of it. The right is no wider: whether it is his alone, and all else, is asked of the shorter
+     copy, by the same body (perms.ts elogOwnLeaveOk). And nothing of that squadron's then stands in elsewhere: it was told.
+     (The owner is asked whether a member's own input that is NOT leave is told in his next squadron: if he answers "told there", this
+     second ask goes, and with it rule 9's `heard` in testing/history-rule.ts) */
   const pid = HOOKS.whoamiId(), by = new Map<string, { h: string | null; ps: Part[] }>()
-  for (const [h, ps] of byHome) {
-    const may = !!h && elogMayFile(h, { ...copyOf(h, ps).at, pid })
+  const leaveDays = () => shared(joinRuns([b, a, ...now.map(x => x.inp)].flatMap((x: any): Run[] => { const r = x && isLeave(x.type) ? runOf(spanOf(x)) : null; return r ? [r] : [] })), [nextIso(rosterToday()), '9999-12-31'])
+  let cut = false    // (a copy cut may have as many parts as the whole one, and is still not the line as it was given)
+  for (const [h, whole] of byHome) {
+    let ps: Part[] = whole, may = !!h && elogMayFile(h, { ...copyOf(h, ps).at, pid })
+    if (h && !may) {
+      const leave = leaveDays(), fewer = whole.flatMap(p => leave.flatMap(l => shared([p.run], l)).map((run): Part => ({ ...p, run })))
+      if (fewer.length && elogMayFile(h, { ...copyOf(h, fewer).at, pid })) { ps = fewer; may = cut = true }
+    }
     for (const p of ps) {
       /* (a man the roster does not have: filed as a line about nobody always was) */
       const u = !h ? elogUnitFor({ sub: p.man, date: p.run[0] }, undefined, at.war) : may ? h : elogStandIn(isPlaceholder(p.man) ? null : p.man, h, at.war)
@@ -258,10 +271,12 @@ function tellDays(t: Telling): void {
       if (!l) by.set(u, { h, ps: [p] }); else { l.ps.push(p); if (h === u || (!has(l.h) && has(h))) l.h = h }
     }
   }
-  /* (told whole to one squadron: the line as it was given; cut in any way, each copy is written from its own days) */
+  /* (told whole to one squadron: the line as it was given; cut in any way, each copy is written from its own days. A copy with
+     not one day of that squadron's says that it stands in, here, where it is known, and nowhere else: engine/lineinput.ts reads it) */
   for (const [unit, { h, ps }] of by) {
-    if (by.size === 1 && ps.length === parts.length) { logAction(null, say(h, all), { ...rowFor(h), sub: copyOf(h, ps).at.sub, unit }); return }
-    const c = copyOf(h, ps); logAction(null, say(h, c.on), { ...c.at, unit })
+    const stand = ps.some(p => p.home === unit) ? {} : { stand: 1 as const }
+    if (!cut && by.size === 1 && ps.length === parts.length) { logAction(null, say(h, all), { ...rowFor(h), sub: copyOf(h, ps).at.sub, unit, ...stand }); return }
+    const c = copyOf(h, ps); logAction(null, say(h, c.on), { ...c.at, unit, ...stand })
   }
 }
 /* the live inputs, by id: looked up once a command, never searched from the top for each record that changed (300 meetings
@@ -524,7 +539,7 @@ function crossLines(env: CommitEnvelope, replaced: Set<string>): void {
       if (am.has(r.id) || replaced.has(r.id)) continue
       const what = r.kind === 'request' ? (covered(pid, date) ? 'bid taken away — an input covers it' : 'bid removed') : ''
       /* …each with the machine mark his person window strikes it through by, its code with its half ('*LL'), so the struck
-         line is rebuilt as the bid was (THE MACHINE MARKS, below; the code read's 2, 29 Oct 26) */
+         line is rebuilt as the bid was (THE MACHINE MARKS, above; the code read's 2, 29 Oct 26) */
       if (what) logAction(null, `Leave War · ${cs(pid)} · ${codeWords(r.code)} ${dayWord(date)}: ${what}`.replace('  ', ' '), { date, sect: 'abs', sub: pid, war: warOf(env), fld: 'deleted', itype: String(r.code || '') })
     }
   }
@@ -609,8 +624,10 @@ type WordLine = { was: Held; now: Held; name: string; from: string; to: string; 
 const partOf = (x: Held): LeavePart => (x.inp ? leavePart(x.inp) : codePart(x.code))
 /* the part of the day a words line is about, the one the old record and the new one share: the part it is now; where it is a whole
    day now, the part it was (a morning joined into a whole day is still the morning whose remark changed, D4419); and a bid cannot
-   hold set hours, so leave of set hours sent back to one is told by the hours it had (D4434) */
+   hold set hours, so leave of set hours sent back to one is told by the hours it had (D4434). Only leave has a part: a morning's
+   leave made a meeting of 14:00 is told as the meeting it is */
 function partShared(was: Held, now: Held): LeavePart {
+  if (now.inp && !isLeave(now.inp.type)) return ''
   const b = partOf(was), a = partOf(now)
   return a && !(!now.inp && isSetHours(b)) ? a : b
 }

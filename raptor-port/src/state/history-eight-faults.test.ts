@@ -99,6 +99,7 @@ it('a line kept in 142 because Ranger may not tell 149: 142 never had a day of t
   save({ remarks: 'Private' }, [RANGER]); elogFlush()
   const l = linesFor([D(17)]).find(x => / · remarks$/.test(x.rows[0]!.lbl))!
   expect([l.rows[0]!.u, !!lineInputOn(l.rows[0]!, D(17)), !!jumpOf(l, weekDates('13/07/2026'), D(17))]).toEqual(['u142', true, true])
+  expect(l.rows[0]!.stand, 'said by the line itself').toBe(1)
 })
 
 describe('H3: a meeting Ranger has left, and 149 with him: 149’s old lines keep their own words and open nothing (D2243, D4432)', () => {
@@ -133,6 +134,23 @@ describe('H4: leave of set hours refused with a new remark: the remark’s line 
     expect(kept().filter(r => / · remarks$/.test(String(r[1]))).map(r => r.slice(1, 4))).toEqual([
       ['Ranger · LL (08:00–09:00) 20 Jul · remarks', 'Dentist', 'Private'], ['Ranger · LL (10:00–11:00) 20 Jul · remarks', 'Bank', 'Private']])
   })
+})
+
+/* (24 Dec 26: the meeting of 14:00 was told, and its row kept, with the hours its leave had) */
+it.each<[string, object, object, string]>([
+  ['leave of set hours made a meeting of 14:00', { s: 600, e: 660 }, { half: '', sTime: '14:00', eTime: '15:00' }, 'Ranger · Meeting 20 Jul · remarks'],
+  ['a morning’s leave made a meeting of 14:00', { half: 'am', s: 0, e: 720 }, { half: '', sTime: '14:00', eTime: '15:00' }, 'Ranger · Meeting 20 Jul · remarks'],
+])('%s with a new remark in one save: the remark’s line gives it no part of the day it never had (D4419, D4434)', (_what, was, now, lbl) => {
+  signInAs('saber'); file({ type: 'LL', date: 'Jul 20', allday: false, remarks: 'Trip', ...was }); wipe()
+  save({ type: 'Meeting', remarks: 'Agenda', ...now }, [RANGER])
+  const l = all().find(r => / · remarks$/.test(r.lbl))
+  expect([l.lbl, l.itype, l.part]).toEqual([lbl, 'Meeting', undefined])
+})
+it('a meeting made a morning’s leave with a new remark in one save: the remark’s line says (AM) (D4419)', () => {
+  signInAs('saber'); file({ type: 'Meeting', date: 'Jul 20', remarks: 'Trip' }); wipe()
+  save({ type: 'LL', allday: false, half: 'am', sTime: '00:00', eTime: '12:00', remarks: 'Rest' }, [RANGER])
+  const l = all().find(r => / · remarks$/.test(r.lbl))
+  expect([l.lbl, l.itype, l.part]).toEqual(['Ranger · LL (AM) 20 Jul · remarks', 'LL', 'am'])
 })
 
 describe('H5: a morning and an afternoon in one press: each line leads to its own leave', () => {

@@ -2024,7 +2024,7 @@ function inputUnitViolation(env: CommitEnvelope): string | null {
    never carry it and the gate never sees one — the forged sweep commits with no change at all. Two doors instead:
    - elogUnitAllowed — asked by engine/editlog.ts push (HOOKS.elogUnitOk, installed by state/store.ts) before a line
      takes a squadron other than the unit in view, by its `unit` or by its man's home: a line the actor may not file
-     there is filed in the unit in view, as every other line is. Kept lines are written later by the app (the
+     there is filed in the squadron that stands in for it (engine/editlog.ts elogStandIn). Kept lines are written later by the app (the
      projection door), so the actor is read here, at the moment the line is given.
    - elogWriteProblem — asked by the settings write hook for every `elog:` write made inside a command by a person: the
      line kept, rewritten (the key-space remap) or deleted (the sweep, the cap's trim) is judged by its `u` (a saved
@@ -2086,7 +2086,8 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
    where he holds no rights yet. Yes only when all of these hold, each asked of the saved line and of the running command, never
    of the writer's word:
      1. the line is about an absence, by its days alone: no place of the schedule, no posting or figure of his, no Undo's, and
-        not about an input as a whole (`all`), which is others' as much as his;
+        not about an input as a whole (`all`), which is others' as much as his, nor said to stand in for another squadron
+        (`stand`): a line let in here is told in the squadron whose days they are;
      2. it is about the person who made the command, and names him as its maker;
      3. that squadron is his on every day it names, all of them still to come (the change was made before the move);
      4. the command running, a person's own, has itself changed leave or a bid that is his alone on every one of those days
@@ -2100,7 +2101,7 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
 const OWN_LEAVE_MARKS = new Set(['deleted', 'moved', 'kind', 'back', 'withdrawn'])
 export function elogOwnLeaveOk(env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean {
   if (!env || !a || !u || !row || a.personId == null) return false
-  if (row.sect !== 'abs' || row.all || row.key || row.di != null || row.rv || row.days || row.wdays || (row.fld && !OWN_LEAVE_MARKS.has(row.fld))) return false
+  if (row.sect !== 'abs' || row.all || row.stand || row.key || row.di != null || row.rv || row.days || row.wdays || (row.fld && !OWN_LEAVE_MARKS.has(row.fld))) return false
   const me = String(a.personId), today = todayIso()
   if (String(row.sub ?? '') !== me || String(row.pid ?? '') !== me) return false
   const runs = lineRuns(row), named = [...runs.now, ...runs.was]

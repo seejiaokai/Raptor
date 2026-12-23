@@ -1,0 +1,179 @@
+// @vitest-environment jsdom
+/* A LINE, AND A MOVE SAVED ON EITHER SIDE OF IT (the seven blind reads of 24 Dec 26). Every earlier test saved the man's move BEFORE
+   the line was written. In life leave is filed first and the move is saved after, or put off, or taken back; a line's squadron was
+   then worked out again from the roster as it had become, and an old line followed the leave out of its squadron (D2243, D4432).
+   Beside it, the two other faults of the same reads: his own leave made longer, or made of something else, across his move (D4418,
+   D4432), and an input handed over and moved in one save (D2243).
+   Ranger is 142's member and goes to 149 from Thu 16 Jul; it is Wed the 15th. Hunter is 142's admin, Kestrel 149's, Osprey 149's
+   member, Saber the master admin. The standing check (testing/history-rule.ts) looks at every press here too. */
+import { afterEach, describe, expect, it } from 'vitest'
+import { moveMan, on, signInAs, third, withThird, type Who } from '../test-support/msq-world'
+import { elogClear, elogFlush, elogLoad, rowTouches, weekDates, type ELogRow } from '../engine/editlog'
+import { store } from '../engine/hooks'
+import { INPUTS, inputTouches } from '../engine/inputs'
+import { homeUnitOf } from '../engine/roster'
+import { stashDrop } from '../engine/weekstash'
+import { jumpOf } from '../ui/changesjump'
+import { entriesOf, linesFor } from '../ui/changesmodel'
+import { commitInput, draftOf } from '../ui/inputedit'
+import { globalRedo, globalUndo } from '../undo'
+import { enterSquadron, writeInputs } from './store'
+
+withThird()
+const RANGER = 'bane', HUNTER = 'prowler', SABER = 'stiff'
+const D = (n: number) => `2026-07-${n}`
+const wipe = () => { elogFlush(); for (const k of store.keys('elog:')) store.set(k, null); elogClear() }
+const num = (u: string | undefined) => (u === third.u150 ? '150' : String(u).slice(1))
+const all = (): ELogRow[] => { elogFlush(); return store.keys('elog:').map(k => store.get(k, null) as ELogRow).filter(r => r?.lbl) }
+/* every line kept, whichever squadron's: [squadron, words, its days of 13 to 24 Jul] */
+const kept = (want = /./) => all().filter(r => want.test(r.lbl)).map(r => [num(r.u), r.lbl, Array.from({ length: 12 }, (_, i) => 13 + i).filter(n => rowTouches(r, D(n)))] as const)
+  .sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))
+const lines = (u: string, want = /./) => kept(want).filter(r => r[0] === u).map(r => r.slice(1))
+/* what a squadron's own reader sees of a day: each line's words, the item it stands under, and whether a tap leads anywhere */
+const reads = (who: Who, unit: string, n: number, week = '13/07/2026') => {
+  elogFlush(); signInAs(who); enterSquadron(unit); elogLoad()
+  return linesFor([D(n)]).map(l => [l.rows[0]!.lbl, entriesOf(l, [D(n)])[0]!.title, !!jumpOf(l, weekDates(week), D(n))])
+}
+const own = () => INPUTS.find(x => x.iid === 'own') as any
+const file = (x: object, men = [RANGER]) => { signInAs('saber'); expect(writeInputs(() => { INPUTS.push({ yr: 2026, allday: true, iid: 'own', people: men.map(p => ({ p })), remarks: 'Trip', ...x } as any) })).toBe(true) }
+const goes = (unit = 'u149') => { signInAs('saber'); expect(moveMan(RANGER, unit)).toMatchObject({ ok: true }) }
+const save = (change: object, men = [RANGER]) => expect(commitInput(own(), { ...draftOf(own()), ...change } as any, men)).toBe(true)
+afterEach(() => { stashDrop('20/07/2026') })
+
+describe('filed while he is 142’s, his move saved after: 142’s old line keeps its own words and opens nothing (D2243, D4432)', () => {
+  it.each<[string, () => void]>([['on the 15th', () => {}], ['on the 16th, once he is 149’s', () => on(16)]])('leave of the 17th made a medical by 149’s admin %s', (_when, wait) => {
+    file({ type: 'LL', date: 'Jul 17' }); goes(); wait()
+    signInAs('kestrel'); enterSquadron('u149'); save({ type: 'ATT C' })
+    expect(reads('hunter', 'u142', 17)).toEqual([[expect.stringMatching(/ added /), 'Input · Ranger · LL', false]])
+  })
+  it('a meeting of the 17th re-titled by 149’s admin', () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 17' })
+    expect(reads('hunter', 'u142', 17), 'as filed, it opens').toEqual([[expect.stringMatching(/Sync added/), 'Input · Ranger · Sync', true]])
+    goes(); on(16); signInAs('kestrel'); enterSquadron('u149'); save({ title: 'Board of inquiry' })
+    expect(lines('142', /Sync|Board/), 'and 142 hears no more of it').toHaveLength(1)
+    expect(reads('hunter', 'u142', 17)).toEqual([[expect.stringMatching(/Sync added/), 'Input · Ranger · Sync', false]])
+  })
+  it('an appointment in the week after, re-typed by the master admin', () => {
+    file({ type: 'Other', title: 'Dentist', date: 'Jul 20', endDate: 'Jul 21' }); goes()
+    save({ type: 'ATT C', title: '', remarks: 'Medically down' })
+    expect(inputTouches(own(), 'u142'), 'the premise: no day of it is 142’s').toBe(false)
+    expect(reads('hunter', 'u142', 20, '20/07/2026')).toEqual([[expect.stringMatching(/Dentist added/), 'Input · Ranger · Dentist', false]])
+  })
+})
+
+describe('149 is told while he is to come, and then he stays 142’s: 149’s old line keeps its own words and opens nothing (D2243, D4432)', () => {
+  it.each<[string, object, number[]]>([['wholly on days that were to be 149’s', { date: 'Jul 16', endDate: 'Jul 17' }, [16, 17]], ['across the move', { date: 'Jul 15', endDate: 'Jul 17' }, [16, 17]]])('leave %s, re-worded, the move taken back, then made a medical', (_what, dates, days) => {
+    file({ type: 'LL', ...dates }); goes(); wipe()
+    save({ remarks: 'Family' })
+    expect(lines('149'), 'the premise: 149 is told').toEqual([['Ranger · LL 16 Jul–17 Jul · remarks', days]])
+    goes('u142'); expect(homeUnitOf(RANGER, D(16)), 'the premise: he is 142’s after all').toBe('u142')
+    save({ type: 'ATT C', remarks: 'Knee' })
+    expect(lines('149'), 'no new line in 149').toHaveLength(1)
+    expect(reads('osprey', 'u149', 16)).toEqual([['Ranger · LL 16 Jul–17 Jul · remarks', 'Input · Ranger · LL', false]])
+  })
+})
+
+describe('a line kept in a squadron that only stands in says so on itself, as it is written', () => {
+  const standsIn = () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 17' }); goes(); signInAs('ranger'); wipe(); save({ remarks: 'Private' })
+    return all().filter(r => / · remarks$/.test(r.lbl))
+  }
+  it('Ranger may not tell 149 of his meeting there: 142’s line is marked, and the mark outlives a reload, so it still opens the meeting', () => {
+    expect(standsIn().map(r => [r.u, r.stand])).toEqual([['u142', 1]])
+    expect(reads('hunter', 'u142', 17).filter(r => / · remarks$/.test(String(r[0])))).toEqual([[expect.any(String), 'Input · Ranger · Sync', true]])
+  })
+  it('a line with even one day of its own squadron’s is no such line: marked so for nobody, and left behind once the meeting goes', () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 15', endDate: 'Jul 17' }); goes(); signInAs('ranger'); wipe(); save({ remarks: 'Private' })
+    expect(kept()).toEqual([['142', 'Ranger · Sync 15 Jul–17 Jul · remarks', [15, 16, 17]]])
+    expect(all().map(r => r.stand)).toEqual([undefined])
+    signInAs('saber'); save({ title: 'Board of inquiry', start: D(16) })
+    const read = reads('hunter', 'u142', 15).filter(r => / · remarks$/.test(String(r[0])))
+    expect(read).toEqual([['Ranger · Sync 15 Jul–17 Jul · remarks', 'Input · Ranger · Sync', false]])
+  })
+  it('told to each squadron on its own days: neither is marked', () => {
+    file({ type: 'LL', date: 'Jul 15', endDate: 'Jul 17' }); goes(); wipe(); save({ remarks: 'Family' })
+    expect(all().map(r => [num(r.u), r.stand]).sort()).toEqual([['142', undefined], ['149', undefined]])
+  })
+})
+
+/* (149 is told on the days that are, or were, leave, and on no other: what a member's own input that is not leave tells his next
+   squadron is the owner's to say) */
+describe('Ranger’s own leave, longer than it was or made of something else: 149 hears it on its leave days, and 142, which never had a day of it, hears nothing (D4418, D4432)', () => {
+  const turn = (x: object, change: object) => { file(x); goes(); signInAs('ranger'); wipe(); save(change) }
+  const LL = { type: 'LL', date: 'Jul 16', endDate: 'Jul 17' }
+  it('made a medical on the very same days', () => {
+    turn(LL, { type: 'ATT C' })
+    expect(kept()).toEqual([['149', 'Ranger · 16 Jul–17 Jul · type', [16, 17]]])
+  })
+  it('made a medical a day longer', () => {
+    turn(LL, { type: 'ATT C', end: D(18) })
+    expect(kept()).toEqual([['149', 'Ranger · 16 Jul–18 Jul · type', [16, 17]], ['149', 'Ranger · ATT C · dates', [16, 17]]])
+  })
+  it('made a medical on the two days after', () => {
+    turn(LL, { type: 'ATT C', start: D(18), end: D(19) })
+    expect(lines('142')).toEqual([])
+    expect(lines('149', / · dates$/)).toEqual([['Ranger · ATT C · dates', [16, 17]]])
+  })
+  it('a meeting of 15 to 18 Jul made leave on the 17th: 142 hears only that it left the 15th', () => {
+    turn({ type: 'Meeting', date: 'Jul 15', endDate: 'Jul 18' }, { type: 'LL', start: D(17), end: D(17) })
+    expect(lines('142')).toEqual([['Ranger · Meeting · dates', [15]]])
+    expect(lines('149').every(r => String(r[1]) === '17'), JSON.stringify(lines('149'))).toBe(true)
+    expect(JSON.stringify(lines('149', / · type$/))).toMatch(/17 Jul · type/)
+  })
+  it.each<[string, object, object, number]>([
+    ['a meeting of 15 to 17 Jul made leave on the 17th', { type: 'Meeting', title: 'Sync', date: 'Jul 15', endDate: 'Jul 17' }, { type: 'LL', title: '', start: D(17), end: D(17) }, 17],
+    ['an appointment of 14 to 17 Jul made leave on the 16th', { type: 'Other', title: 'Dentist', date: 'Jul 14', endDate: 'Jul 17' }, { type: 'LL', title: '', start: D(16), end: D(16) }, 16],
+  ])('%s: 149, whose man is on leave that day, is told', (_what, x, change, day) => {
+    turn(x, change)
+    expect(lines('149').map(r => r[1])).toContainEqual([day])
+    expect(lines('149').flatMap(r => r[1] as number[]).every(n => n === day)).toBe(true)
+  })
+  /* (found by the presses by lot, 24 Dec 26: the days of 149's behind him refused the whole of 149's copy, those ahead of him with it) */
+  it('Osprey, 149’s, was 150’s for the 16th alone and files leave of 14 to 21 Jul that day: 149 hears of it on the days ahead, 150 on its own', () => {
+    signInAs('saber'); expect(moveMan('osp9', third.u150)).toMatchObject({ ok: true })
+    on(16); signInAs('saber'); expect(moveMan('osp9', 'u149')).toMatchObject({ ok: true })
+    expect([15, 16, 17].map(n => num(homeUnitOf('osp9', D(n)) ?? undefined)), 'the premise').toEqual(['149', '150', '149'])
+    signInAs('osprey'); wipe()
+    expect(writeInputs(() => { INPUTS.push({ yr: 2026, allday: true, iid: 'own', people: [{ p: 'osp9' }], type: 'LL', date: 'Jul 14', endDate: 'Jul 21' } as any) })).toBe(true)
+    expect(kept(/ added /).map(r => [r[0], r[2]])).toEqual([['149', [17, 18, 19, 20, 21]], ['150', [16]]])
+  })
+  it.each<[string, object, object, RegExp]>([
+    ['his leave made a medical a day longer', LL, { type: 'ATT C', end: D(18) }, /^u?149 16,17$/],
+    ['his meeting made leave on the 17th', { type: 'Meeting', date: 'Jul 15', endDate: 'Jul 18' }, { type: 'LL', start: D(17), end: D(17) }, /^(142 15|149 17)$/],
+  ])('%s: its Undo and its Redo are told where the change was, and nowhere else (D3461)', (_what, x, change, where) => {
+    turn(x, change)
+    const days = (want: RegExp) => [...new Set(kept(want).map(r => `${r[0]} ${r[2].join()}`))].sort()
+    const told = days(/./)
+    expect(told.every(t => where.test(t)), told.join('; ')).toBe(true)
+    expect(globalUndo().ok).toBe(true); expect(days(/^Undo/)).toEqual(told)
+    expect(globalRedo().ok).toBe(true); expect(days(/^Redo/)).toEqual(told)
+  })
+})
+
+describe('handed to another man and moved in one save: the days it left are told of the man who had them (D2243)', () => {
+  it.each(['Meeting', 'LL'])('Hunter’s %s of 14 to 15 Jul, now Ranger’s on 17 to 18: 142’s line names Hunter and is under him', type => {
+    file({ type, date: 'Jul 14', endDate: 'Jul 15' }, [HUNTER]); goes(); wipe()
+    save({ start: D(17), end: D(18) })
+    const left = all().filter(r => r.u === 'u142' && / · dates$/.test(r.lbl))
+    expect(left.map(r => [r.lbl, r.sub, r.all])).toEqual([[`Hunter · ${type} · dates`, HUNTER, undefined]])
+  })
+  it.each<[string, object]>([['a meeting', { type: 'Meeting', title: 'Sync' }], ['leave', { type: 'LL' }]])('%s of Hunter’s on the 17th, now Ranger’s on the 15th: 149, which never had a day of it, hears nothing', (_what, x) => {
+    file({ ...x, date: 'Jul 17' }, [HUNTER]); goes(); wipe()
+    expect(inputTouches(own(), 'u149'), 'the premise: no day of 149’s before').toBe(false)
+    save({ start: D(15), end: D(15) })
+    expect(inputTouches(own(), 'u149'), 'the premise: nor after').toBe(false)
+    expect(lines('142').length).toBeGreaterThan(0)
+    expect(lines('149')).toEqual([])
+  })
+  it('its remark changed in the same save: told where it now is, and not in 149', () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 17' }, [HUNTER]); goes(); wipe()
+    save({ start: D(15), end: D(15), remarks: 'Private' })
+    expect(kept(/ · remarks$/)).toEqual([['142', 'Ranger · Sync 15 Jul · remarks', [15]]])
+    expect(lines('149')).toEqual([])
+  })
+  it('Hunter’s and Saber’s of the 15th, now Ranger’s alone on the 17th: 142’s line names the two it was', () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 15' }, [HUNTER, SABER]); goes(); wipe()
+    save({ start: D(17), end: D(17) })
+    expect(all().filter(r => r.u === 'u142' && / · dates$/.test(r.lbl)).map(r => [r.lbl, r.all, r.sub === HUNTER || r.sub === SABER])).toEqual([['Hunter, Saber · Sync · dates', 1, true]])
+  })
+})

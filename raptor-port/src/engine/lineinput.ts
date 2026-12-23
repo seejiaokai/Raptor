@@ -15,10 +15,9 @@
      input is no longer that man's, whatever has become of the input since. */
 import { holds, inpById, inputSpanIso, inputTouches } from './inputs'
 import { PEOPLE } from './people'
-import { homeChangesOf, homeUnitOf } from './roster'
 import { lineReaches, lineRuns, type LineDays } from './editlog'
 
-export type LineOf = LineDays & { iid?: string; iids?: readonly string[]; sub?: string; one?: unknown; all?: unknown; u?: string }
+export type LineOf = LineDays & { iid?: string; iids?: readonly string[]; sub?: string; one?: unknown; all?: unknown; u?: string; stand?: unknown }
 /** every input the line names, the first day's first */
 export const lineIds = (r: LineOf): string[] => [...new Set([...(r.iid ? [r.iid] : []), ...(r.iids ?? [])])]
 /** does the line name this input at all (by any of its ids)? */
@@ -26,18 +25,14 @@ export const lineNames = (r: LineOf, iid: string): boolean => r.iid === iid || (
 /** is the line about ONE man's part, not about everyone in the input: he was put in or taken out (`one`), or it is about his
  *  days across several inputs. On an input shared by several, such a line is on his row alone. */
 export const lineIsOneMans = (r: LineOf): boolean => !r.all && (!!r.one || lineIds(r).length > 1)
-/* is this input still the line's man's? A man put in or taken out (`one`), and a change to the whole of it (`all`), are lines
-   about the INPUT, which they stay; and a man the roster does not have is not asked for */
-/* …nor is it followed out of the squadron whose history the line is in: that had a day of it and has none left, so what it has become
-   since is none of theirs (D2243, D4432). A line kept in a squadron that never had one of its days, because its giver might not
-   tell the one that did (editlog.ts elogStandIn), leads to its input as ever */
-const wasThere = (r: LineOf): boolean => {
-  const man: any = r.sub ? (PEOPLE as any)[r.sub] : null
-  if (!man || man.special) return true
-  const { now, was } = lineRuns(r)
-  return [...now, ...was].some(([a, b]) => [a, ...homeChangesOf(r.sub, a, b)].some(d => homeUnitOf(r.sub, d) === r.u))
-}
-const left = (r: LineOf, x: any): boolean => !!r.u && !inputTouches(x, r.u) && wasThere(r)
+/* has the input left the squadron whose history the line is in? That had a day of it and has none now, so what it has become since is
+   none of theirs, and the line is not followed (D2243, D4432). One kept in a squadron that never had one of its days, because its
+   giver might not tell the one that did (editlog.ts elogStandIn), leads to its input as ever, and says so itself (`stand`, written
+   with it). It was worked out again here, from the roster as it is now: a move saved, put off or taken back since the line was
+   written made a true line look like one of those (24 Dec 26) */
+const left = (r: LineOf, x: any): boolean => !!r.u && !r.stand && !inputTouches(x, r.u)
+/* …and is it still the line's man's? A man put in or taken out (`one`), and a change to the whole of it (`all`), are lines about the
+   INPUT, which they stay; and a man the roster does not have is not asked for */
 const isHis = (r: LineOf, x: any): boolean => !left(r, x) && (!!r.one || !!r.all || !r.sub || !(PEOPLE as any)[r.sub] || holds(x, r.sub))
 
 export function lineInputOn(r: LineOf, iso?: string | null): any | null {

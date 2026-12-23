@@ -75,6 +75,7 @@ describe('what is let in beside his leaving', () => {
     ['with a title the leave has not', { iname: 'Board of inquiry' }],
     ['with a part of the day the leave has not', { part: 'am' }],
     ['with a group the leave has not', { grp: 'g' }],
+    ['said to stand in for another squadron', { stand: 1 }],
   ])('refused: a line %s', (_what, more) => { world(); expect(slip(more, leaves)).toEqual(OUT) })
   it('about the whole of it, and marked as his going too: the guard refuses it; the writer keeps his going alone', () => {
     world(); expect(slip({ all: 1 }, leaves)).toEqual({ writer: true, guard: false })
@@ -108,6 +109,13 @@ describe('the command it rides on', () => {
     world()
     expect(ask(leave(P, H), leave(H)), 'goes').toBe(true)
     expect([ask(leave(H), leave(P, H)), ask(leave(P, H), { ...leave(P, H), remarks: 'x' }), ask(leave(P, H), null), ask(null, leave(P, H))]).toEqual([false, false, false, false])
+  })
+  /* (the teller asks a refused copy again, cut to the days that are or were leave: state/changelines.ts tellDays. No button lets one man
+     change the whole of a leave of two across his move, so it is asked here) */
+  it('a leave made a meeting a day longer: his alone, yes on the leave days and no on the whole; of two, no to both', () => {
+    world()
+    const turned = (...men: string[]) => [D(17), D(18)].map(end => ask(leave(...men), { ...leave(...men), type: 'Meeting', endDate: 'Jul 18' }, 'u149', { one: undefined, end }))
+    expect([turned(P), turned(P, H)]).toEqual([[true, false], [false, false]])
   })
   it('a command of the app’s own, or an Undo: no', () => {
     world(); expect([ask(leave(P, H), leave(H), 'u149', {}, { origin: 'projection' }), ask(leave(P, H), leave(H), 'u149', {}, { origin: 'restore' })]).toEqual([false, false])
