@@ -16,7 +16,7 @@ import { INPUTS, inputLines, inputsListed, inpLabel, inpKindTag, isLateInput, la
 import { OilConfirm } from './OilConfirm'
 import { useGuardOpen } from './guard'
 import { discardStanding } from './discard'
-import { useStands } from './sheetfocus'
+import { useStands, useTurn } from './sheetfocus'
 import { bringForward } from './winorder'
 import { useSquadronChanged } from './squadronchange'
 import { PEOPLE } from '../engine/people'
@@ -456,7 +456,10 @@ export function InputsPage() {
   }, [calOpen, listShown])
   /* Escape closes it in its turn (ui/sheetfocus.ts): a window, a question or the viewer opened over it since goes first */
   const rangePop = useRef<HTMLDivElement>(null)
-  useStands(rangePop, calOpen && listShown, () => setCalOpen(false))
+  /* …opened again by the card that names it (above) it is not newer than the card, nor than the ☰ menu that raised it: it keeps the place he opened the
+     editor at, behind both */
+  const lookTurn = useTurn(lookEdit)
+  useStands(rangePop, calOpen && listShown, () => setCalOpen(false), mineAsked ? { at: lookTurn.at } : {})
 
   /* A MEMBER MAY FILE INPUTS (owner, 5 Aug 26). The reference's role gate turned a member away with "View only — ask
      a scheduler"; the squadron's inputs are the crews' OWN leave, downchits and detachments, so the people they belong

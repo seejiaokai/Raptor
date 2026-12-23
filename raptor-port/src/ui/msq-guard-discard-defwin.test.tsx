@@ -23,7 +23,7 @@ import { discardStanding } from './discard'
 import { formsAtRisk, GUARD_ROWS } from './guard'
 import { DISCARD_NAMES } from './discard-names'
 import { pickDate, tapDay } from './datecal-testkit'
-import { $, tid, app, press, settle, doing, guardTeardown, topPick } from '../test-support/msq-guard-testkit'
+import { $, tid, app, press, settle, doing, escape, guardTeardown, topPick } from '../test-support/msq-guard-testkit'
 import { UNIT } from '../engine/unitview'
 import { enterSquadron, notify } from '../state/store'
 import { lookaheadOf } from '../engine/lookahead'
@@ -91,6 +91,16 @@ describe('G1-6d (a) — the Inputs page\'s "Default window" (picture 07)', () =>
     expect([weeks(), sunday()]).toEqual([want.weeks, want.sunday])
     expect(document.activeElement?.id, 'the caret back in its box (D3413 142 A)').toBe('inLookWeeks')
     expect(inputsLookahead(), 'nothing saved').toEqual(la)
+  })
+  /* the pop-up opened again by the card joined Escape's list after the card: Escape took the pop-up and left the question, and at his iPhone the pop-up
+     was drawn over the card (e2e/msq-guard-discard.spec.ts; 23 Dec 26) */
+  it('Escape answers the card, which is in front: Keep editing, the window still open; then the window', async () => {
+    const { want } = await defaultWindow(true)
+    await pressTab('quals')
+    await escape()
+    expect([!!card(), weeks(), sunday(), drawnPage()]).toEqual([false, want.weeks, want.sunday, 'inputs'])
+    await escape()
+    expect($('#inRangePop')).toBeNull()
   })
   it('Discard: Quals shown; Inputs again — the setting as it was, the editor closed', async () => {
     const { la } = await defaultWindow(true)
