@@ -248,7 +248,7 @@ different:
 - **From the fix round of 23 Dec 26.** The Scheduler Board's ⋯ (a window 820 wide or less) opens in front of Changes or ALL AVAIL; it opened behind
   them. Tab on its last pick closes it and puts the keys back on ⋯, as in the board's other menus. A movable window dragged up stops under "Not
   saved", and on a phone's slim bar it stops above it. Logic's Filter opens in front of a window that was up already, and so does Admin → Users'
-  Filter, with the search row it hangs from, while it is open.
+  Filter, with the search row it hangs from and the top bar over that, while it is open.
 - While "Discard what you typed?" or the squadron list hangs from the top bar, the bar stands above any movable window it touches. Today
   the card can be half hidden under one.
 

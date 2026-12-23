@@ -297,12 +297,13 @@ describe('Admin → Users → Filter', () => {
     expect(!!$('#accFilterPanel'), 'the premise').toBe(true)
     const [a, b] = strips().map(drawnAt)
     expect(a!).toBeGreaterThan(standsAt(tid('win-days')!)!); expect(b).toBe(a)
+    expect(drawnAt($('.topbar'))!, 'the top bar, whose foot the strip tucks itself behind, just above it').toBe(a! + 1)
     await escape()
-    expect([!!$('#accFilterPanel'), !!DAYSWIN, ...strips().map(drawnAt)]).toEqual([false, true, null, null])
+    expect([!!$('#accFilterPanel'), !!DAYSWIN, ...strips().map(drawnAt), drawnAt($('.topbar'))]).toEqual([false, true, null, null, null])
   })
   it('the Calendar opened after it: the Calendar in front, the strip where it was', async () => {
     await app(); await goAdmin(); await filter(); await calendar()
-    expect([!!$('#accFilterPanel'), ...strips().map(drawnAt)]).toEqual([true, null, null])
+    expect([!!$('#accFilterPanel'), ...strips().map(drawnAt), drawnAt($('.topbar'))]).toEqual([true, null, null, null])
   })
 })
 

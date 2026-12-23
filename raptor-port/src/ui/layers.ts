@@ -38,10 +38,11 @@ export const STANDS: readonly (readonly [selector: string, layer: number])[] = [
 /* A BROWSER DECIDES WHO IS IN FRONT AT THE OUTERMOST BOX ROUND EACH THING THAT HAS A LAYER OF ITS OWN (pinned, numbered, frosted, turned); a
    number written inside such a box only puts in order what is inside it (chat 530, 23 Dec 26). So what opens hangs in no such box but one of
    these, or it is drawn on the page (ui/hang.ts); testing/escape-checker.ts fails any other, by its name. */
+const TOPBAR = '.topbar:not(.lw-top)', TOPBAR_AT = 60
 /** A STRIP THAT RISES with what hangs from it: the list writes the thing's turn on the strip too, so the strip stands over an older window while
     the thing is open. Only ever a strip; adding one is a decision. */
 export const RISES: readonly (readonly [selector: string, layer: number])[] = [
-  ['.topbar:not(.lw-top)', 60],   // 490 with its squadron list open (02-shell.css)
+  [TOPBAR, TOPBAR_AT],   // 490 with its squadron list open (02-shell.css)
   /* Admin → Users' pinned top, for its Filter: the panel is fitted to it by the stylesheet's own rules (D3102). The box that is pinned is the
      inner one on a narrow screen, the outer on a wide one */
   ['#page-admin #accTop>.od-topwrap', 40], ['#page-admin #accTop', 40],
@@ -124,6 +125,10 @@ export function drawOrder(list: readonly Standing[]): void {
     const el = x.inPlace ? b.closest<HTMLElement>(OVER_PAGE) : frameOf(b) ?? b
     for (let n: Node | null = el ? node(el) : null; n; n = n.up) n.place = Math.max(n.place, x.at)
   }
+  /* a strip pinned under the app's top bar tucks a few points of itself behind the bar's foot (Admin → Users'): risen, it would cover the foot, so
+     the bar goes with it, just above it */
+  const head = document.querySelector<HTMLElement>(TOPBAR)
+  for (const n of [...nodes.values()]) if (head && n.el !== head && !n.up && n.el.matches(RISING) && n.own < TOPBAR_AT) { const h = node(head); h.place = Math.max(h.place, n.place + 0.5) }
   const drawn = new Map<HTMLElement, number>()
   for (const parent of new Set([...nodes.values()].map(n => n.up))) {
     let top = -1
