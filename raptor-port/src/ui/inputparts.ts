@@ -14,7 +14,9 @@
                  IS SAVED (his D4359, D4360), never blank and never what he had typed in it, so it is settled the moment
                  its box goes, whatever took it away (settleParts);
      · `val`   — WHAT SAVE WOULD WRITE OF IT, as one value to compare, by the save's own normaliser for that part. Two
-                 drafts differ in a part only where their saves would.
+                 drafts differ in a part only where their saves would;
+     · `byBox` — for a part whose value on the record means something whatever its kind: an open window follows it by what its
+                 box holds, not by what a save of the record's own kind would write (partUnmoved, below).
    Pure: no store, no session, nothing said. What a save makes of a draft by looking at the record or the people too (one
    man's SANS run cut to his date) is done before this is asked — ui/inputedit.tsx draftSaved. ui/inputparts.test.ts fails
    when a key of the draft belongs to no part. */
@@ -31,6 +33,7 @@ export type Part = {
   note: string | null
   drawn?: (ctx: string, d: any, people: readonly string[]) => boolean
   val: (d: any) => unknown
+  byBox?: true
 }
 /* a new input added from the SANS panel, or from a pending upchit's card, has neither a title, a "To" nor a "Goes to" (`ctx`: the
    panel it was added from) */
@@ -55,7 +58,9 @@ export const PARTS: readonly Part[] = [
   { k: 'type', keys: ['type'], box: 'kind', note: 'Type', val: d => String(d?.type ?? '') },
   { k: 'title', keys: ['title'], box: 'title', note: 'Title', drawn: (ctx, d) => titledKind(d.type) && free(ctx), val: d => titleOf(d?.type, d?.title) },
   { k: 'to', keys: ['to'], box: 'To', note: '“To”', drawn: (ctx, d) => isFly(d.type) && free(ctx), val: d => (isFly(d?.type) ? toOf(d?.to) : '') },
-  { k: 'goes', keys: ['goes'], box: 'Goes to', note: '“Goes to”', drawn: (ctx, d, people) => isOther(d.type) && free(ctx) && !people.some(p => isSpecial(p)), val: d => (isOther(d?.type) ? d?.goes ?? null : null) },
+  /* (`byBox`: a course, a duty or a meeting stands somewhere too, though only an Other has the box. Its place changed behind the
+     window was "no change", and made an Other it was shown, and filed, where it had stood before — 23 Dec 26, the fifth read) */
+  { k: 'goes', byBox: true, keys: ['goes'], box: 'Goes to', note: '“Goes to”', drawn: (ctx, d, people) => isOther(d.type) && free(ctx) && !people.some(p => isSpecial(p)), val: d => (isOther(d?.type) ? d?.goes ?? null : null) },
   { k: 'sans', keys: ['sans'], box: 'Fly / OFT / AMT', note: 'Availability', drawn: (_ctx, d) => isSansAvail(d.type), val: sansVal },
   { k: 'hours', keys: ['allday', 'half', 'sTime', 'eTime'], box: 'hours', note: 'Duration', drawn: (_ctx, d) => !isUpchit(d.type), val: hoursVal },
   { k: 'docs', keys: ['docIds'], box: 'documents', note: 'Document', val: d => (d?.docIds || []).map(String).join(',') },
@@ -83,6 +88,10 @@ export const partHeld = (p: Part, a: any, b: any): boolean =>
  *  itself is a change of dates. */
 export const partSame = (p: Part, a: any, b: any): boolean =>
   JSON.stringify(p.val(a) ?? null) === JSON.stringify(p.val({ ...a, ...partTake(p, b) }) ?? null)
+/** IS IT AS IT WAS, for an open window following its record (ui/InputWindow.tsx "the record behind the window") — asked of the record
+ *  then and now, and of his draft against either. As a save would write it; "Goes to" by its box (`byBox`). What HE changed is
+ *  never asked here: that is changedParts, below. */
+export const partUnmoved = (p: Part, a: any, b: any): boolean => (p.byBox ? partHeld : partSame)(p, a, b)
 /* A DRAFT THAT SAYS NOTHING OF A PART DOES NOT CHANGE IT (a caller that never drew its box): silence is no instruction — by the
    save's own reading of silence, part by part: an undefined value, but for THE TILL-DATE TICK, whose key being there is the
    statement ('till' in draft — saveInputEdit). Put back to what its dates say it is written as undefined, and read as

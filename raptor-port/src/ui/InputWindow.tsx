@@ -50,7 +50,7 @@ import { useGuardCount } from './guard'
 import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
 import type { Span } from './inputedit'
 import { OIL_CHANGED } from './oilkey'
-import { PARTS, type Part, partDrawn, partHeld, partSame, partTake, settleParts, changedParts } from './inputparts'
+import { PARTS, type Part, partDrawn, partHeld, partTake, partUnmoved, settleParts, changedParts } from './inputparts'
 
 /* THE ROLE CHIP'S SWITCH BACK (the guard rail's plan §4.1 row 5): the held window's own way back to the admin view, so the
    window it is drawn on — the Input window's two rows — is left out of the guard's count, every other row still asked; it
@@ -484,7 +484,8 @@ export function InputEditor() {
        · the same record as a NEW object (a refused command and an Undo both put the list back as new objects) — it
          holds that one, without throwing away what he typed;
        · CHANGED — a field he has not touched takes the live value silently; one changed both ways is listed, with what
-         theirs is and what his is, and waits for his choice; Save is refused until he has made it;
+         theirs is and what his is, and waits for his choice; Save is refused until he has made it. WHERE IT STANDS is followed
+         for every kind, not for an Other alone (ui/inputparts.ts partUnmoved): any of them may be made an Other here;
        · CHANGED BY HIS OWN UNDO OR REDO (his D4359, 22 Dec 26 — "just show the user what this window is undid to") — what the
          step changed shows as it went back to, what he had typed there replaced and nothing asked; the rest of his
          typing stays, and so does a man he has just picked beside the ones it put back.
@@ -523,7 +524,7 @@ export function InputEditor() {
     const liveP: string[] = idsOf(now).map(String), bp = basePpl.current
     entryIds.current = [now.iid]
     const moved = liveP.join('\u0000') !== bp.join('\u0000')
-    const fields = new Set<string>(FOLLOWED.filter(f => !partSame(f, cur, b)).map(f => f.k))
+    const fields = new Set<string>(FOLLOWED.filter(f => !partUnmoved(f, cur, b)).map(f => f.k))
     /* AN ANSWER GIVEN OR TAKEN BACK BEHIND IT is no field of the form, but the OIL question standing over it was asked over the old
        ones: "Answer…" open for a day whose Yes an Undo or a Redo had put back wrote its own over it (D4356; 22 Dec 26) */
     const said = oilSaid(now), answered = said !== baseOil.current
@@ -571,7 +572,7 @@ export function InputEditor() {
       if (own) { close(); return }
     }
     /* a part of the form that is his: a box not drawn holds nothing of his */
-    const his = (f: Part) => shows(f.k, draft, ppl) && !partSame(f, draft, b)
+    const his = (f: Part) => shows(f.k, draft, ppl) && !partUnmoved(f, draft, b)
     let next = draft
     for (const f of FOLLOWED) {
       if (!fields.has(f.k)) {                                               // not changed behind him
@@ -584,15 +585,15 @@ export function InputEditor() {
       /* a date he has TAPPED is his, even where the tap was on the day already saved (`datesPicked`, above) */
       const tapped = datesPicked && date
       if (byHim) {
-        if ((tapped || his(f)) && !partSame(f, draft, cur)) lost.add(date ? 'dates' : f.k)
+        if ((tapped || his(f)) && !partUnmoved(f, draft, cur)) lost.add(date ? 'dates' : f.k)
         next = { ...next, ...partTake(f, cur) }; hit.delete(f.k); delete madeOver.current[f.k]
         continue
       }
       if (!tapped && !his(f)) { next = { ...next, ...partTake(f, cur) }; delete madeOver.current[f.k] } // he has not touched it: theirs, silently
-      else if (!partSame(f, draft, cur)) {                                // changed both ways…
+      else if (!partUnmoved(f, draft, cur)) {                             // changed both ways…
         if (!madeOver.current[f.k]) madeOver.current[f.k] = b
         /* …unless the record is BACK to what his change was made over (`madeOver`, above): nothing is in dispute */
-        if (partSame(f, cur, madeOver.current[f.k])) hit.delete(f.k)
+        if (partUnmoved(f, cur, madeOver.current[f.k])) hit.delete(f.k)
         else hit.add(f.k)
       }
       else { hit.delete(f.k); delete madeOver.current[f.k] }               // both made the same change
@@ -600,7 +601,7 @@ export function InputEditor() {
     /* …AND WHAT THE STEP TAKES OFF THE FORM WITH ITS KIND OR ITS PEOPLE: the Title of a leave made a meeting and undone went with
        his words in it, unsaid, and the ✕ then asked about something nobody could see. His own Undo names it with the rest. */
     for (const f of gone(next, pplNow)) {
-      if (byHim && his(f) && !partSame(f, draft, cur)) lost.add(f.k)
+      if (byHim && his(f) && !partUnmoved(f, draft, cur)) lost.add(f.k)
       hit.delete(f.k); delete madeOver.current[f.k]
     }
     next = settled(next, pplNow, cur)

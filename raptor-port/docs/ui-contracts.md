@@ -12557,14 +12557,15 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   `ui/inputedit.tsx draftSaved`): hours left under "all day", Fly unticked and ticked again, or a day the save cuts off a SANS offer (D2388: said, nothing
   written) are no change — the ✕ closes at once, and Save takes no stamp, no Undo step and no Redo. **What the window says of the saved input before it is saved**
   — its OIL lines, "Goes to", the title's dates — is `ui/inputedit.tsx inputAfter`, the input as the Save would leave it: a rejected input a scheduler gives
-  another kind shows the Ground Programme it will go to (D1399). `ui/inputafter.test.tsx` runs the real saves and holds all of it to them. **Dates never hide:** where no calendar is drawn (the schedule's pop-up, one man's SANS offer) the window's title says the
+  another kind shows the Ground Programme it will go to (D1399). **Where it stands is followed for EVERY kind** (`ui/inputparts.ts partUnmoved`, 23 Dec 26), though only an
+  Other draws "Goes to": rejected, filed or put back behind the window, a course or a duty then made an Other is shown, and filed, where it stands now. `ui/inputafter.test.tsx` runs the real saves and holds all of it to them. **Dates never hide:** where no calendar is drawn (the schedule's pop-up, one man's SANS offer) the window's title says the
   dates its Save would write. **A member's window says who it is for on the schedule too:** the people picker stays with him once he has changed them. How it is known: `undo/timeline.ts restoreMark`, read by `ui/undofollow.ts useUndoMark`;
   any other change (a bar dragged, another tab) still brings the box. The Undo's note adds what of his was replaced ("Your change to Remarks was
   replaced.") and, where something in the window is his, who is back or off ("This input is for Hex again, not Cinder.") — the words are all in
   `ui/undofollow.ts`, a part named if the window showed it just before the press. **Who the window is for is one thing, its people list** (`ppl`):
   the lead, the picker, the questions and the save all read it, and `ui/peoplepick-model.ts followPeople` joins a change behind it with his own
   picks. Tests: `ui/msq-input-window-people`, `ui/msq-input-window-undo`, `ui/msq-input-hidden-parts`, `ui/msq-input-picked-dates-title`,
-  `ui/msq-input-only-real-changes`, `ui/msq-input-shows-where-it-lands`, `ui/msq-input-window-draws-now`,
+  `ui/msq-input-only-real-changes`, `ui/msq-input-shows-where-it-lands`, `ui/msq-input-goes-to-followed`, `ui/msq-input-window-draws-now`,
   `ui/msq-input-member-who-for`. *(Two corrections from the job's bug check, 8 Oct 26: who it is for is
   unsaved work too — a person picked or un-picked, compared as a set against the people it opened with, asks the same
   question (it used to be thrown away without a word); and while it asks, the window follows only the record it is
