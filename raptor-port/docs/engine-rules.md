@@ -827,7 +827,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   — tested the SC-grading preview, removed an accepted Training back to
   Personal Inputs and it still rang: "if it goes there, stop it from flagging
   anything, until its added back to ground programme"). So saving or dragging it asks nothing about OIL while it stays rejected; Accept and → Unavail ask
-  first (his D4421, D793, D804). The `acc` states:
+  first (his D4441, D793, D804). The `acc` states:
   `'g'` landed on the Ground Programme (the row speaks; all-day keeps the raw
   voice) · `'u'` filed under Unavailable (bars everything, like leave) ·
   `'r'` **removed** — `unacceptInput` parks it instead of deleting `acc`, and

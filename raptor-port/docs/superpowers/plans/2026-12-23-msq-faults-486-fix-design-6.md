@@ -1,7 +1,7 @@
 # The input window and its OIL questions: redesign 6 (chat 536, 23 Dec 26)
 
 **What this is.** Four blind reads of the last fixes found the same family of faults again, so the patching stopped (D4340) and a fresh Fable redesigned it.
-A fresh Fable and a fresh Opus checked it before the build, on his word (D4420). **The host's decisions, first below, WIN over the design under them.** Built by Opus.
+A fresh Fable and a fresh Opus checked it before the build, on his word (D4440). **The host's decisions, first below, WIN over the design under them.** Built by Opus.
 The faults A to K are named in the design's section 3 and its tests; the build's result is in the evidence sheet `raptor-port/docs/handpass/2026-12-20-msq-faults-486.md`.
 
 ## Part 1. The host's decisions after the two checks

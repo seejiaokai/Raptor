@@ -156,7 +156,7 @@ describe('nothing stays asked for behind a list that has closed', () => {
     if (door === 'signed out') { await doing(() => signOut()); await doing(() => signInAs('saber')) } else await topPick('u149')
     expect([OILLIST, tid('win-oilday'), live('Fri').oil ?? null]).toEqual([null, null, null])
   })
-  /* (a day that comes back puts the pick out: his D4422, 23 Dec 26) */
+  /* (a day that comes back puts the pick out: his D4442, 23 Dec 26) */
   it('the holiday shortened and put back behind a picked list: one Later closes it', async () => {
     await doing(() => { file('Long', 17, 20); ph(FRI, MON) })
     await yes('Long')

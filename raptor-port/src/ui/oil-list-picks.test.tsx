@@ -52,7 +52,7 @@ describe('a pick keeps the days it was made for', () => {
     expect(row().oil?.[SAT], 'the premise: Saturday is open again').toBeUndefined()
   }
 
-  /* (his D4422, 23 Dec 26: the pick goes out, he presses it again, and Save writes only what is lit) */
+  /* (his D4442, 23 Dec 26: the pick goes out, he presses it again, and Save writes only what is lit) */
   it('Saturday, opened again by an Undo behind the list, is not answered by a Yes pressed for Sunday', async () => {
     await sundayOpen(async iid => {
       await press(`odl-yes-${iid}`)

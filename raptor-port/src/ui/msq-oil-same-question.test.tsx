@@ -218,7 +218,7 @@ describe('a change that waits on its answer', () => {
     await press(tid('oil-all')); await press(tid('oilconf-save'))
     expect([row().date, row().oil]).toEqual(['Jul 18', { [SAT]: 1, [SUN]: 1 }])
   })
-  /* (a remark saved on an input that STAYS rejected asks nothing, his D4421: msq-oil-rejected-not-asked; Accept and → Unavail ask while
+  /* (a remark saved on an input that STAYS rejected asks nothing, his D4441: msq-oil-rejected-not-asked; Accept and → Unavail ask while
      it is still rejected, by his D793 and D804) */
   it.each(['g', 'u'])('(pin) a rejected, unanswered Saturday Other put back or filed by a scheduler: still asked first (→ %s)', async dest => {
     await world(() => { file([HEX], { type: 'Other', title: null }); expect(unacceptInput(5, row())).toBe(true) })

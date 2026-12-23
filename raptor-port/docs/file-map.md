@@ -77,7 +77,7 @@ out of `setCell` whole so the note asks the write's own checks).
 
 20 Dec 26 on `claude/msq-faults-486` (chat 487 — the four multi-squadron faults, the crew lists and the sign-off boxes): **new**
 `scripts/handpass/m486/host/` — the walk's driver `m-lib.mjs` (over `l441/host/host-lib.mjs`), its further steps `m-more.mjs` (the Board, the phone's drawer, filing for several, the OIL list, a holiday), its set-up steps `m-world.mjs`, the second probe `m-probe2.mjs` and `m-probe3.mjs` and the host's
-route probe `m-probe.mjs`; the host's own looks of 23 Dec 26, `m-536.mjs` (fit and wrapping) and `m-539.mjs` (a rejected input and OIL, D4421); evidence `docs/handpass/2026-12-20-msq-faults-486.md`, pictures on D (D3374).
+route probe `m-probe.mjs`; the host's own looks of 23 Dec 26, `m-536.mjs` (fit and wrapping) and `m-539.mjs` (a rejected input and OIL, D4441); evidence `docs/handpass/2026-12-20-msq-faults-486.md`, pictures on D (D3374).
 
 16 Dec 26 on `claude/lookback-fable-441` (chat 441 — the fresh Fable review of permissions, a walk of the frozen
 `4a3c1370c9`): **new** `scripts/handpass/l441/` — the host's driver `host/host-lib.mjs` (a copy of `n278/sc-lib.mjs`)

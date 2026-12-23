@@ -1,6 +1,6 @@
 // m-539 v1 (chat 539, 23 Dec 26) - the host's own short look at the two last changes of the multi-squadron faults job
 // (docs/handpass/2026-12-20-msq-faults-486.md): (rej) an input a scheduler has rejected is not asked about OIL while it
-// stays rejected (D4421), by the window's Save and by a drag, and is asked when a scheduler accepts it; (tab) whether a
+// stays rejected (D4441), by the window's Save and by a drag, and is asked when a scheduler accepts it; (tab) whether a
 // scheduler's move made in a second tab reaches a member's open window. Presses only. On a reserved port:
 //   LANES=rej,tab SIZES=d,p WALK_PORT=<port> WALK_BROWSERS=2 node --import ./scripts/pc-browser.mjs scripts/handpass/m486/host/m-539.mjs
 import * as L from './m-more.mjs'

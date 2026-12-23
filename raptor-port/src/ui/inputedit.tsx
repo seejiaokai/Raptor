@@ -1058,7 +1058,7 @@ export function inputAfter(rec: any | null, draft: any, people: readonly string[
   return after
 }
 
-/** STILL REJECTED AFTER THIS SAVE (his D4421, 23 Dec 26): an input a scheduler has rejected earns no OIL while it stays so, and the list,
+/** STILL REJECTED AFTER THIS SAVE (his D4441, 23 Dec 26): an input a scheduler has rejected earns no OIL while it stays so, and the list,
  *  the bell and its window's lines say nothing of it, so saving it — a remark, other hours, a drag — asks nothing about OIL. Asked by
  *  the two doors that save it where it stands, the window's Save and a drag, and NOT inside the gate below: a scheduler's Accept and
  *  → Unavail ask that gate of the input still rejected, before they move it (his D793, D804), and so do the doors of a retype that

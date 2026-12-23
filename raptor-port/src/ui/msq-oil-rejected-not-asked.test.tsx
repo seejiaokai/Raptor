@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* AN INPUT A SCHEDULER HAS REJECTED ASKS NOTHING ABOUT OIL WHILE IT STAYS REJECTED (his D4421, 23 Dec 26 — ui/inputedit.tsx
+/* AN INPUT A SCHEDULER HAS REJECTED ASKS NOTHING ABOUT OIL WHILE IT STAYS REJECTED (his D4441, 23 Dec 26 — ui/inputedit.tsx
    staysRejected). It earns nothing there, and the list, the bell and the window's own lines say nothing of it; a remark saved on
    it still put "Does it deserve OIL?" once its day had become a day off, and a drag onto one waited for the answer. The question
    comes when a scheduler accepts it back or files it under Unavailable (D793, D804), and that is untouched. */
