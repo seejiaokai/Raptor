@@ -167,6 +167,7 @@ One walk, one set of reads, one merge (the host's call, D1087). **What it adds:*
 | With History on, a lit store's gold dot stood on its letters | the three Opus, each alone | real, this batch's; fixed, seen failing first |
 | `WAVE 1:09:0` and its kin read 01:09 with no note | an Opus, the Fable | real, older; fixed (D4407 with D4405, the agent's reading) |
 | `RU IN TIME 10,` had no note and joined VL's line | the Fable | real; fixed (D4409) |
+**The last fixes read again** (a fresh Opus, a fresh Fable, blind, on 51f1beb69d): both found that the second mend took `WAVE 12:00: VL IN TIME` from 12:00 to no time, and had turned an older expectation round (`WAVE 12:30:00`): this batch's, never live; cured by telling a slip only after a one-figure number, shown on the three versions side by side.
 Nothing wrong found in what is saved, counted or published. The dot and the 3px are ours: a change of element loses every style rule that names the old one.
 
 ## What was not walked, and why
