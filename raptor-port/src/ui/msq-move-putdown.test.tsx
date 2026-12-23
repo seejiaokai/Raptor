@@ -11,6 +11,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
 import { SCHED, signOf } from '../engine/publish'
 import { slotVal } from '../engine/slots'
 import { UNIT } from '../engine/unitview'
@@ -20,7 +21,7 @@ import { unitsLoad } from '../state/units'
 import { notify, setEntryTrigger, switchUnit } from '../state/store'
 import { SBDAY, setPage } from '../state/view'
 import { INPEDIT, setInpEdit } from './pops'
-import { newInputSeed } from './inputedit'
+import { newInputSeed, commitInput, draftOf } from './inputedit'
 import { openScheduler } from './board'
 import { applyDrop, setDrag, DRAG } from './drag'
 import { dayHTML } from './html'
@@ -229,4 +230,37 @@ it('the Scheduler Board closes at midnight, its line half typed, and the week be
   expect(SBDAY).toBeNull(); expect($('#schedBoard').hidden).toBe(true)
   expect($('#eWeek').dataset.unit, 'not held for a caret the closed board still has').toBe('u149')
   await act(async () => { (document.activeElement as HTMLElement | null)?.blur() }); await stands([REFUSED]); await untouched142()
+})
+
+/* THE BOARD'S OWN BOXES AND LISTS, saved by the browser's `change`. The board closes at midnight and only then is the box left, so
+   the change comes when the schedule in view is 149's already: 142's take-off was written to 149's Monday, with no note */
+type Box = HTMLInputElement | HTMLSelectElement
+const TO = '[data-bfld="ff:0.0.0.to"]', takeOff = () => (DAYS[0].waves[0] as any).formations[0].to
+const onBoard = async (sel: string, value: string | null) => {
+  await act(async () => { openScheduler(0); notify() }); await wait()
+  const box = $('#sbBoard ' + sel) as Box; await act(async () => { box.focus() })
+  if (value != null) { box.value = value; expect(box.value, 'typed or picked').toBe(value) }
+  return box
+}
+const change = (box: Box) => { box.dispatchEvent(new Event('change', { bubbles: true })) }
+/* a real browser says `change` as a box changed by hand is left, before it says the box is left; jsdom says none */
+const asABrowser = (box: Box) => { const leave = box.blur.bind(box); let owed = true; box.blur = () => { if (owed) { owed = false; change(box) } leave() } }
+const BOXES: [string, string, string][] = [['a take-off', TO, '0333'], ['a callsign', '[data-bfld="ff:0.0.0.cs"]', 'ZULU'], ['a wave\'s title list', '[data-wsel="0.0"]', 'AVALON'], ['an input\'s remark', '[data-ifld$=".rmks"]', 'MIDNIGHT']]
+it.each(BOXES.flatMap(([n, sel, v]) => [[n, 'left as the board closes', sel, v], [n, 'taken away, its change said last', sel, v]]))('the board at midnight, %s changed, %s: written to neither squadron, and the note once', async (_n, how, sel, value) => {
+  if (sel.includes('ifld')) await act(async () => { commitInput(null, { ...draftOf({ person: 'bane', type: 'LL', date: 'Jul 13', yr: 2026, allday: false, s: 840, e: 900, remarks: '' }) }, ['bane']); notify() })
+  await wait(); of142 = now(); const inputs = JSON.stringify(INPUTS), box = await onBoard(sel, value)
+  if (how.startsWith('left')) asABrowser(box)
+  await act(async () => { pastMidnight() }); await wait(); expect([UNIT, SBDAY]).toEqual(['u149', null])
+  if (!how.startsWith('left')) await act(async () => { change(box) })
+  await stands([REFUSED]); expect(JSON.stringify(INPUTS)).toBe(inputs); await untouched142()
+})
+it('...a box only held, nothing typed: no note', async () => {
+  await onBoard(TO, null); await act(async () => { pastMidnight() }); await wait(); await stands()
+})
+it('...no move: a time typed is saved as ever; and so is one on 149\'s board, opened after midnight', async () => {
+  for (const [typed, saved] of [['0333', '03:33'], ['0444', '04:44']]) {
+    const box = await onBoard(TO, typed!); asABrowser(box); await act(async () => { box.blur() }); await wait()
+    expect([takeOff(), box.isConnected ? box.value : saved, said()]).toEqual([saved, saved, []])
+    if (UNIT === 'u142') { await act(async () => { pastMidnight() }); await wait(); expect([UNIT, takeOff()]).toEqual(['u149', '09:40']) }
+  }
 })

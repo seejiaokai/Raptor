@@ -42,6 +42,8 @@ import { noteOpener, menuEscape, menuKeys, locate, keysBack } from './sheetfocus
 import { openAvailWinFrom } from './availopen'
 import { shownBuiltins, shownTemplates, waveFromTpl, kindLabel, WAVE_BUILTIN, WAVETPL_CFG } from '../engine/wavetpl'
 import { HOOKS } from '../engine/hooks'
+import { UNIT } from '../engine/unitview'
+import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { penSvg } from './pen'
 import { glyphSvg, GEAR_INNER, TEMPLATES_INNER, RESET_INNER } from './glyphs'
 import { canEditSched } from '../state/auth'
@@ -1315,6 +1317,12 @@ export function boardMbtn(e: MouseEvent) {
 /* the board field-change handler (through the text funnel) */
 export function boardChange(e: Event) {
   if (view.DPREV.has(view.SBDAY as any)) return   // same stale-markup guard as boardMbtn
+  /* THE BOARD DRAWN FOR THE SQUADRON HE HAS LEFT (23 Dec 26; D2243 Q7). At midnight of his own move the board closes, and only
+     then is the box he was typing in left: a box names a day and a place, so 142's take-off was written to 149's day. The
+     board carries the squadron it was drawn for, as the week does (pagemove.ts). Nothing is put back in the box: the board
+     is written afresh when it is opened again. */
+  const drawnFor = ((e.target as HTMLElement).closest('#sbBoard') as HTMLElement | null)?.dataset.unit
+  if (drawnFor != null && drawnFor !== UNIT) { HOOKS.toast(SCHED_MOVE_WORDS, 'warn'); return }
   /* boardChange carried NO check of any kind, role or mode — unlike
      boardMbtn and boardArmClick, which at least checked the role. This is
      the write path behind the flying line's callsign, mission, brief,

@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DAYS } from '../engine/data'
 import { shortYear } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
+import { UNIT } from '../engine/unitview'
 import { SBDAY, CURPAGE, DPREV, HISTMODE, esc, restArmed, HLSET, SEARCH, HLOPEN, toggleHlOpen, setSearch, ARM, navGen } from '../state/view'
 import { toggleChanges } from './changesopen'
 import { weekDates } from '../engine/editlog'
@@ -444,6 +445,7 @@ export function SchedBoard() {
       if (!caret || DPREV.has(SBDAY) || !boardRef.current || !boardRef.current.contains(caret)) return
     } else pendingPaint.current = null
     const di = SBDAY
+    boardRef.current!.dataset.unit = UNIT   // whose day is drawn here (board.ts boardChange)
     const put = (el: HTMLElement, key: string, html: string) => {
       if (panelPrev.current[key] === html) return
       /* the caret's own panel: owed, written whole when the caret leaves — and remembered as owed, not as what it last

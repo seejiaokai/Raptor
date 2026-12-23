@@ -1500,5 +1500,45 @@
   "tests": [
    "src/ui/boardmenukeys.test.tsx"
   ]
+ },
+ {
+  "n": 150,
+  "name": "a board box left at midnight writes nothing",
+  "file": "src/ui/board.ts",
+  "find": "if (drawnFor != null && drawnFor !== UNIT) {",
+  "put": "if (false) {",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 151,
+  "name": "...and says so",
+  "file": "src/ui/board.ts",
+  "find": "drawnFor !== UNIT) { HOOKS.toast(SCHED_MOVE_WORDS, 'warn'); return }",
+  "put": "drawnFor !== UNIT) { return }",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 152,
+  "name": "...the board says whose day it draws",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "    boardRef.current!.dataset.unit = UNIT   //",
+  "put": "    //",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 153,
+  "name": "...and says it afresh at each drawing",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "boardRef.current!.dataset.unit = UNIT   //",
+  "put": "boardRef.current!.dataset.unit ??= UNIT   //",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
  }
 ]

@@ -1038,11 +1038,12 @@ down whatever he holds (`ui/pagemove.ts putDownForMove`), then the whole week is
   duty's role), its listener for a press outside it too.
 - So no button, grip, puck or list needs a check of its own, and none may be added: that was tried first and always
   missed one.
+- The Scheduler Board closes at midnight, and only then is its box left. `#sbBoard` carries the squadron it was drawn for
+  (`data-unit`, `SchedBoard.tsx`), and `board.ts boardChange`, the one way its typed boxes, a wave's title list and an
+  input's own boxes are saved, writes nothing from another squadron's board and says the same note, once.
 - Not covered, each for `[MSQ-MIDNIGHT-CLOCK]`: a press whose button went down before midnight and came up after it; a
-  gesture whose own redraw is the first to see the new day; the note said while another window is in front; the
-  Scheduler Board's time and word boxes (`data-bfld`): `board.ts boardChange` never asks whose schedule is in view, so
-  one half typed as the board closes at midnight is written to the new squadron's day, with no note (23 Dec 26, in a
-  page test that sends the browser's own `change` by hand; older than this redesign); windows held in state (the plans and template editors, the OIL question).
+  gesture whose own redraw is the first to see the new day; the note said while another window is in front; windows held in state (the
+  plans and template editors, the OIL question).
 
 Pinned: `ui/msq-move-putdown.test.tsx`, `ui/editwarm.test.tsx`.
 
