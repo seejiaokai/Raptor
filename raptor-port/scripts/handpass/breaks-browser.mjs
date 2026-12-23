@@ -17,10 +17,11 @@
 // looking at anything (a preview left running would be serving a broken build).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { mustRun } from '../pc-door.mjs'
 
 const list = JSON.parse(readFileSync(process.argv[2], 'utf8'))
 const only = process.argv[3] ? new Set(process.argv[3].split(',')) : null
-const run = (cmd, env = {}) => spawnSync(cmd, { shell: true, encoding: 'utf8', timeout: 600000, env: { ...process.env, ...env } })
+const run = (cmd, env = {}) => mustRun(spawnSync(cmd, { shell: true, encoding: 'utf8', timeout: 600000, env: { ...process.env, ...env } }))
 const out = []
 try {
   for (const m of list.breaks) {

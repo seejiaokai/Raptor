@@ -6,6 +6,7 @@
      node scripts/handpass/trk-palette-breaks.mjs */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { stopIfNotRun } from '../pc-door.mjs'
 
 const BREAKS = [
   ['tracker.css: the sim token back to the old yellow', 'src/tracker/tracker.css', '--sim:#E5A83B;', '--sim:#ffe000;'],
@@ -38,12 +39,14 @@ for (const [what, file, from, to] of BREAKS) {
   const n = orig.split(from).length - 1
   if (n < 1) { rows.push({ what, red: null, note: `anchor not found in ${file}` }); continue }
   writeFileSync(file, orig.replace(from, to))
+  let r
   try {
-    const r = spawnSync('npx', ['vitest', 'run', 'src/tracker/trk-palette.test.ts'], { encoding: 'utf8', shell: true })
+    r = spawnSync('npx', ['vitest', 'run', 'src/tracker/trk-palette.test.ts'], { encoding: 'utf8', shell: true })
     const out = (r.stdout || '') + (r.stderr || '')
     const failed = [...new Set([...out.matchAll(/(?:×|✗|FAIL)\s+.*?trk-palette\.test\.ts\s*>\s*(.+?)(?:\s+\d+ms)?$/gm)].map(m => m[1].trim()))]
     rows.push({ what, red: r.status !== 0, failed })
   } finally { writeFileSync(file, orig) }
+  stopIfNotRun(r)
   const back = readFileSync(file, 'utf8') === orig
   if (!back) { console.error('RESTORE FAILED: ' + file); process.exit(2) }
   const last = rows[rows.length - 1]
