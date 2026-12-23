@@ -6,6 +6,12 @@
 
 **His words, 24 Dec, early morning, after both questions were put to him:** *"The permission should be extended for a month right"*. Not yet an answer to either question. The agent's reading, told to him: question 1's permission should last as long as the extended test environment, to the end of 6 Feb 27 (the original end, about 7 Jan, and 30 days), not 7 Jan. The end below is changed to that; his yes to question 1 settles it. **When he says yes, the same date goes into** both designs and both build orders (each says "7 Jan 27"; the tables' own yes is still asked apart). The accounts' design also says the third account's mailbox licence ends about 7 Jan: wrong, it is 8 Feb 27.
 
+**His words, 24 Dec, morning, later in the same round (to be written as a ruling at the round's end, D4172, D4349):** after asking whether way A could also build the real tables and be passed to his IT side, *"Actually my intent is to build what we tested, like fully in a test environment eventually. Which I'll sign up another trial account. Then pass something which idk what u call it a script or json file to my IT guy on the tables. Im not technical, u could advise"*.
+
+What is new in it: the full test before the handover goes on **another trial account he will sign up for**, not today's test account (it touches D1749 and D4311, which say "his own test account"). The rest is what stands: the file is the `tables.json` in the IT side's format, which they build from exactly (their answers of 7, 8 and 10 Nov 26). Told to him: sign up only when the app is finished, because a trial runs out; not checked, whether Microsoft gives him a second trial.
+
+**A fresh Fable's view, asked by him the same morning:** A for the practice tables (about 80% sure), the kit for the real ones, yes to question 1. It adds: ask the IT side now whether the kit's table making has been run for real; if not, a small run of the kit alone about 25 Jan, his yes first; a column-by-column form of A's instructions read in the same round; "extend the environment, about 31 Dec" a dated step of his. All three additions were put to him with both questions.
+
 ## Question 1
 
 **May I change the test's safety stop so that it can check your three test accounts?** (The safety stop is the part of the test that blocks everything it has not been told to allow.)
