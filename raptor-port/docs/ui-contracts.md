@@ -7265,8 +7265,9 @@ days alone. The List draws one of the two a row at most — "OIL?" while any day
 is unanswered, "OIL" once every day has an answer, and for an input of several
 people never "OIL": its answer is changed in its window. **An answer is written
 only to the question it was given to** (23 Dec 26; `ui/oilkey.ts`; D762, D783,
-D4356): its kind of input, its people, its days with their amounts and the
-answers standing — a new title or remark is no new question. ONE check for every
+D4356): its kind of input, its people, its days with their amounts, the answers
+standing and how many days off the input covers (`askKey`'s `total`) — a new
+title or remark is no new question. ONE check for every
 screen that draws it: `ui/OilConfirm.tsx` takes the question as its gate put it
 (`asked`) and the gate asked again (`again`), both required, watches them at
 every paint and hands `same` on with the answer. Not the same, nothing is
@@ -7278,11 +7279,13 @@ the same; a change that waits on its answer is not made, in its own words — an
 where it is the same question it is made of the input as it stands: a bar dragged
 on the calendar moves with the remark it has now, never the one it had at the
 drop (`ui/caldrag.ts`, `ui/msq-oil-waiting-drag.test.tsx`). The
-day's own list puts picks, not a question, and holds each to the same facts: its
-days, its people, its amount and its kind (`ui/oilday.ts pickOn`), and stands only while it
-covers every day its row still asks about: a day opened again that it was not
-made for puts it out, days taken away leave it for the days left; a held sign-off signs
-nothing where no answer was written. (`ui/msq-oil-same-question.test.tsx`,
+day's own list puts picks, not a question, and holds each to its days, its
+people, its amount and its kind (`ui/oilday.ts pickOn`): a pick stands only while
+it covers every day its row still asks about, so a day opened again that it was
+not made for puts it out, and days taken away leave it for the days left; a held
+sign-off signs nothing where no answer was written. The buttons that answer the
+question, the list and the window's two "lose them?" cards are one press each
+(`ui/AskCard.tsx eatAnswerTwin`, `ui/msq-input-answers-double-tap.test.tsx`). (`ui/msq-oil-same-question.test.tsx`,
 `ui/msq-oil-answer-stays-with-people.test.tsx`, `ui/oilkey.test.ts`.) **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
 (`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
 stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered, and the sheet's sentence
