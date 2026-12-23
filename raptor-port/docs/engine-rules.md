@@ -221,8 +221,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   (D4405)** — `10:0`, `09:` — in a line that says IN TIME and has no time the reader takes is told as unreadable, and stands alone;
   `09:` with nothing after it only where it opens the line, stands straight after IN TIME or ends the line, for elsewhere it
   is a label (`WAVE 2:`). **A bare hour is such a try too (D4409, 23 Dec 26)**: one or two figures, an H or L after them or not, that stand
-  straight after IN TIME and end the line (`RU IN TIME 10`), or stand on the row right under those words; `VL IN TIME 2 SHIPS` is
-  none. Known limit: `RU IN TIME 10 WX` under VL's line joins it, untold. So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
+  straight after IN TIME and end the line, marks aside (`RU IN TIME 10`, `10,`, `10 -`), or stand on the row right under those words; `VL IN TIME 2 SHIPS` is
+  none. Known limit: `RU IN TIME 10 WX`, or `10-12`, under VL's line joins it, untold. So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
   `IN TIME RU 09:` stands alone. Figures, a colon and exactly three more (`09:000`, `WAVE 1:900`) are no clock but an attempt at one, told as `8h00` is, where the line has no other time.
   **D500 reaffirmed (2 Oct 26):** preserve the existing formation-name recognition and free-text input when designing In-time / Rally. A named line applies to that formation; an unnamed line supplies the wave-wide fallback. Existing specific-over-wide precedence is not changed by the clarification.
 

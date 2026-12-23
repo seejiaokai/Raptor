@@ -314,6 +314,11 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     } finally { VCONF.reportText = was }
   })
 
+  it.each(['RU IN TIME 10,', 'RU IN TIME 10.', 'RU IN TIME 10 -'])('D4409 %s, a mark after the bare hour: over VL\'s line in one box it stands alone with the red note, RU never in at 09:00', async ru => {
+    expect(await put(WEEK, 0, ru + '<br>VL IN TIME 0900')).toBe('RU: reporting line 1 has no recognised clock. Check the time.')
+    expect(lines()).toEqual([ru, 'VL IN TIME 09:00', 'WX 06:30']); expect([at('VL'), at('RU')]).toEqual(['09:00', '06:30'])   // RU's is the whole wave's line, WX 06:30
+  })
+
   it('two lines for one formation both count, the earliest first', async () => {
     await put(WEEK, 0, 'VL IN TIME 0900<br>VL BRIEF 0800')
     expect(lines()).toEqual(['VL IN TIME 09:00', 'VL BRIEF 08:00', 'WX 06:30'])

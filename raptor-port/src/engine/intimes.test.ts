@@ -430,7 +430,9 @@ describe('which line joins which (D4318)', () => {
     })
     /* his M5, 23 Dec 26: the bare hour is the same slip */
     describe('D4409 a line ending in IN TIME and a bare hour is a try at a time too', () => {
-      it.each(['RU IN TIME 10', 'RU IN TIME 9', 'RU IN TIME 25', 'RU IN TIME 10H', 'RU IN TIME 9 L', 'RU IN TIME10', 'RU IN-TIME 10', 'ru intime 10', 'IN TIME 10', 'WAVE 2: RU IN TIME 10'])('%s: the note, and a line of its own under VL\'s and over it', line => {
+      it.each(['RU IN TIME 10', 'RU IN TIME 9', 'RU IN TIME 25', 'RU IN TIME 10H', 'RU IN TIME 9 L', 'RU IN TIME10', 'RU IN-TIME 10', 'ru intime 10', 'IN TIME 10', 'WAVE 2: RU IN TIME 10',
+        /* a mark or two after the hour is no word (the last blind reader's find, 23 Dec 26: "10," took VL's 09:00 with no note) */
+        'RU IN TIME 10,', 'RU IN TIME 10.', 'RU IN TIME 10 -', 'RU IN TIME 10/', 'RU IN TIME 10+', 'RU IN TIME 10?!', 'RU IN TIME 10H,', 'RU IN TIME 9 L. ', 'RU IN TIME10;', 'RU IN TIME 10:', 'RU IN TIME 10:,'])('%s: the note, and a line of its own under VL\'s and over it', line => {
         expect([intimeTime(line), intimeFold(line)]).toEqual([null, line])
         expect(told(line).length, 'by itself').toBeGreaterThan(0)
         expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
@@ -439,7 +441,7 @@ describe('which line joins which (D4318)', () => {
       it('RU gets the note by name, and no time from it', () => {
         expect(told('VL IN TIME 09:00', 'RU IN TIME 10')).toEqual([NOTE('RU', 2)])
       })
-      it.each([['10'], ['9H']])('the words over %s: a line of its own, as they are over 10:0', hour => {
+      it.each([['10'], ['9H'], ['10,'], ['9H.'], ['10 -']])('the words over %s: a line of its own, as they are over 10:0', hour => {
         expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME', hour], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME ' + hour])
         expect(reportingLinesTyped(['VL IN TIME 0900', 'RU', 'IN TIME', hour], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME ' + hour])
         expect(reportingLinesTyped(['VL IN TIME 0900', 'IN TIME', hour], w)).toEqual(['VL IN TIME 0900', 'IN TIME ' + hour])
@@ -448,14 +450,14 @@ describe('which line joins which (D4318)', () => {
         expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME 10', 'WX/NOTAMS'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 10', 'WX/NOTAMS'])
       })
       it('only straight after IN TIME and at the line\'s end, and only with no time the app can read', () => {
-        for (const s of ['VL IN TIME 2 SHIPS', 'VL IN TIME 30 PRIOR', 'RU WAVE 2', 'IN TIME RU 10', 'RU 10', 'RU IN TIME - 10', 'RU IN TIME AT 10', 'WITHIN TIME 10', 'RU IN TIMES 10', '10 IN TIME RU', '0900 VL IN TIME 10']) expect(told(s), s).toEqual([])
+        for (const s of ['VL IN TIME 2 SHIPS', 'IN TIME 2 SHIPS', 'VL IN TIME 2 SHIPS.', 'RU IN TIME, WX -', 'RU 10,', '0900 VL IN TIME 10,', 'VL IN TIME 30 PRIOR', 'RU WAVE 2', 'IN TIME RU 10', 'RU 10', 'RU IN TIME - 10', 'RU IN TIME AT 10', 'WITHIN TIME 10', 'RU IN TIMES 10', '10 IN TIME RU', '0900 VL IN TIME 10']) expect(told(s), s).toEqual([])
         for (const s of ['RU 2 SHIPS', 'IN TIME RU 10', '10']) expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900 ' + s])
         /* the figures on a row of their own belong to IN TIME only where that row stands right under the words */
         expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME', 'WX', '10'], w)).toEqual(['VL IN TIME 0900 RU IN TIME WX 10'])
         expect(reportingLinesTyped(['0900 VL IN TIME', 'RU', '10'], w)).toEqual(['0900 VL IN TIME RU 10'])
       })
-      it('known limit: words after the hour, and it joins VL\'s line with no note', () => {
-        for (const s of ['RU IN TIME 10 WX', 'IN TIME 10 RU']) { expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900 ' + s]); expect(told(s), s).toEqual([]) }
+      it('known limit: words or more figures after the hour, and it joins VL\'s line with no note', () => {
+        for (const s of ['RU IN TIME 10 WX', 'IN TIME 10 RU', 'RU IN TIME 10, WX', 'RU IN TIME 10-12']) { expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900 ' + s]); expect(told(s), s).toEqual([]) }
       })
     })
     it('standing alone, RU still has the whole wave\'s line, and never VL\'s time', () => {

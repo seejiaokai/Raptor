@@ -1914,7 +1914,7 @@
   "n": 193,
   "name": "D4409: ...only at the line's end",
   "file": "src/engine/reporting.ts",
-  "find": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?\\\\s*$'",
+  "find": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z0-9]*$'",
   "put": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?(?![A-Za-z0-9])'",
   "tests": [
    "src/engine/intimes.test.ts"
@@ -2196,6 +2196,27 @@
   "file": "src/engine/reporting.ts",
   "find": "const LABEL='(?:^|[^A-Za-z0-9])W",
   "put": "const LABEL='W",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 223,
+  "name": "D4409: a mark after the bare hour is no word",
+  "file": "src/engine/reporting.ts",
+  "find": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z0-9]*$'",
+  "put": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?\\\\s*$'",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 224,
+  "name": "D4409: ...a figure after it is",
+  "file": "src/engine/reporting.ts",
+  "find": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z0-9]*$'",
+  "put": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z]*$'",
   "tests": [
    "src/engine/intimes.test.ts"
   ]
