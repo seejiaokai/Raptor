@@ -297,10 +297,10 @@ You MUST complete each phase before proceeding to the next.
      the box to the centre first) can pass a fix that does not cure. Instrument
      the events — every pointer, focus and change event on the elements
      involved, with their values — rather than re-reasoning the cause
-   - Hand it to a fresh Fable, at high thinking, extra when a reader called the
-     design wrong, the job is very hard and high-risk, the last Fable's work came
-     back thin or wrong, or the fault has come back again (these cases
-     for extra are the agent's reading), never max (D4227): the symptom,
+   - Hand it to a fresh Fable, at high thinking, after one failed fix too (the
+     agent's reading); extra when a reader called the design wrong, the job is very
+     hard and high-risk, the last Fable's work came back thin or wrong, or the fault
+     has returned after a different model took it on; never max (D4486): the symptom,
      how to reproduce it, what was tried and what the evidence shows. It finds
      the cause and redesigns; Opus builds the redesign
    - A helper that cannot start one stops and reports this evidence to the chat

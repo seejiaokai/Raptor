@@ -31,6 +31,15 @@ the later merge keeps both (D78).
 - **Questions waiting for him:** none yet. **Rulings held:** D4500 to D4509.
 <!-- /now -->
 
+<!-- now:claude/high-thinking-default -->
+### ALL WORK ON HIGH THINKING (D4486) — the rule is live; the cloud walks' setting with this branch — written 24 Dec 26 — verify before use
+- **Live, 23 Dec (pull request 1048), the running chats told:** everything on high, extra only in a few listed cases, never max. D4486 replaces D4227.
+- **This branch, live if this block is on `main`:** `"effortLevel": "high"` in the project's settings, for walks in Claude's cloud, and each such walk prints its level. The app's own picker decides for the chats he opens. After the merge: one line to the running chats (D4401).
+- **Pick up here:** [CLOUD-WALK-THINKING]: the first cloud walk after the merge proves it or not; chat 568 asked the overnight chats to send this chat what `$CLAUDE_EFFORT` shows.
+- **Not tested:** whether the account signed in on 24 Dec has the cloud set-up "raptor"; its list did not show it.
+- **Reads:** a fresh Opus and a fresh Fable in Astra's place, twice; Astra reads the guide changes once its allowance is back, 27 Dec, 5:58 am (D3468). His personal instructions file still states the old rule: his to change (D2254).
+- **Rulings:** D4486; next free D4487 (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/great-vaughan-580ecd -->
 ### CHAT 518 — the three look-back fix jobs (OIL, the published record, accounts) held, none started; both prompts for the work corrected — written 23 Dec 26, about 22:55 — verify before use
 - **The pages, the only ones to use:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (what each job waits for, the faults, which are still there, the opening lines) and `2026-12-23-look-back-walks-prompt.md` beside it (the seven later walks). They replace `D:/raptor-work/425/pending-chats-444-446.md`, `prompt-447-walks.md` there and chat 415's prompts 426 to 428, which the blocks of chats 480, 449 and 425 below may still name.
@@ -91,15 +100,6 @@ the later merge keeps both (D78).
 - **Live too, 23 Dec (pull request 1035), the open chats told:** D4370, his *"yes"* in chat 534: a live walk expected over about 15 minutes goes to Claude's cloud at once, a shorter one only when his PC is busy; in D4367's place. Read by a fresh Opus (the pair whole, the rule, the how-to) and by Astra (the how-to, its first read as a guide); all fixed but Astra's two repeats of rules a walker's brief already carries.
 - **Pull request 1036, his *"Start on them"* (23 Dec): one `node --test` file no longer has to hold his whole PC.** The cause: the PC's browser count saw only its own folder's Playwright, so the guard sent every test file of an older checkout that could open a browser through the whole-PC route (chat 528's job, 152 of 156 runs on 22 Dec). Now any folder's is counted (`raptor-port/scripts/pc-browser.mjs`; how to use it: `raptor-port/docs/shipping-steps.md`, "One `node --test` file"). Medium risk; Astra and a fresh Opus read it twice. **Next, in order:** (1) once it is live, tell chat 528 the address of a copy level with `main` (never the main folder's, 194 behind on 23 Dec); its timing files keep the whole PC; (2) score the first five cloud walks (`D:/raptor-work/cloud-walks-2/score.md`; one done, chat 534's; one must be a phone walk with swipes and drags; cost measured after 24 Dec, 5 pm, on a quiet PC) and put them to him with the 15 minutes; (3) the WAIT line's hint.
 - **Rulings:** D4369 (a one-off, spent), D4370 · **Walk:** none, no app change · **Not checked:** a test send on a busy day to its end; a send killed midway; what a cloud walk costs · **Remind him** about 4 Jan 27 that the doubled usage ends (D4365) · **Model:** Opus 5.6.
-<!-- /now -->
-<!-- now:claude/lucid-cerf-c07e1c -->
-### CHAT 520 — Astra no longer reads rules (D4349); a records change, waiting for his "merge live" — written 22 Dec 26 — verify before use
-- **His words, 22 Dec 26:** *"Since my Astra allowance is getting lower. I'll remove Astra as a second reader for rules"*; then Q1 A (a fresh Opus checks each rule) and Q2 A (Astra stays on the working guides). Kept in `raptor-port/docs/superpowers/briefs/2026-12-22-astra-off-rules-his-words.md`.
-- **Done:** D4349 replaces D4344; the rulings pages, the recording rule, the bug-check rule file's citations, the handoff guide and `AGENTS.md` brought level.
-- **Reads:** a fresh Opus on the wording and the replaced pair, its finds fixed; Astra on the two guide edits, both right, one older gap filed under [MODEL-RULES-RIPPLE].
-- **For the open branches:** each brings `main` in to get it. Where a branch's own text still has Astra checking rules, D4349 wins (D90).
-- **Pick up here:** his "merge live" (a rule file, a guide and `AGENTS.md` changed, so not a notes-only merge; no app code). His private instructions file still says Astra checks each rule: his to change (D2254).
-- **Rulings:** D4349; D4350 free (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 521 (check the live titles) · **Model:** Opus 5.6.
 <!-- /now -->
 <!-- now:claude/silly-driscoll-8366f4 -->
 ### CHAT 508 — MODEL C, the new model mix (D4340 to D4345): LIVE since 22 Dec 26, pull request 1023; nothing left to build — written 22 Dec 26 — verify before use
