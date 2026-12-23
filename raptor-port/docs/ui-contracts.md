@@ -5434,7 +5434,15 @@ Three things stay decided:
   words row — "Yes · FO" or "Yes · HO" (`.upconf-seg`, picked: `.on-keep`) and "No" (picked: `.odl-no`, quiet grey); a
   second press un-picks. No "OIL?" tag inside. The foot: "What is left goes to the schedulers’ bells" (gone when every
   line is picked), "Later", "Save" (greyed until a pick). A press on a card's name opens that input's own window. On
-  a phone it is the shell's bottom panel, as tall as what is in it.
+  a phone it is the shell's bottom panel, as tall as what is in it. **What it says of the holiday is read at each draw
+  (22 Dec 26):** renamed or shortened behind the open list, its heading and first line follow; undone, both go, the picks for
+  its own days with them, and a list the holiday opened closes — unless a weekend day of the run still needs an answer
+  (D782), for which it stays, that day's pick kept. **A second list that opens by itself takes its
+  place at once,** what was picked and not saved with it; the first holiday's question stays on the bell. Until one window
+  holds both (D4358, [OIL-LIST-SECOND]). **A pick for a day no longer asked is gone for good,** so it is never saved for another
+  holiday entered on that day. The title is the days of the run still off; the name is the one its holidays share now, none
+  where they differ. Pinned in `ui/msq-oil-list-announces-now.test.tsx`,
+  `ui/msq-oil-list-follows-holiday.test.tsx` and `ui/msq-oil-list-whole-run.test.tsx`.
 - **The bell's line** for a holiday is a line of the bell's list like any other: the holiday's name in bold, its date
   ("Fri 17 Jul"; a run "Mon 20 – Tue 21 Jul"), then "4 inputs need an OIL answer · Saber" ("1 input needs…"), its age at
   the right. The number is read at every draw; at none left the line is not drawn and does not light the bell.
@@ -5448,7 +5456,12 @@ Three things stay decided:
   `leavewar/sync.ts holidaySpan`) — a holiday shortened names the days still a holiday, renamed its new name, taken
   away it has no line. The notice itself is made for the WHOLE holiday as the war's list has it (`tellHoliday`
   widens a run to the holiday that holds it), so a holiday lengthened by a day, or entered Friday to Monday, is one
-  notice and one list; and a newer notice whose live days hold all of an older one's takes its place. A live holiday
+  notice and one list. **Each day is on exactly one line (22 Dec 26):** a newer line of the same reader and squadron takes
+  from the older ones the days it shows, never its whole stored run, and the count, the name (its first off weekday's), the
+  day it covers and whether it shows at all go by the days left to it (`noticeSpan`'s `days`); a line left with weekend
+  days alone, or none, is hidden. So a holiday shortened, renamed or taken away and made again counts no input twice and
+  leaves none silent (`leavewar/msq-holiday-lines.test.ts`). The count is the squadron's fact (`oilOpenOn`), a row its
+  reader may not answer included. A live holiday
   line is never one of the lines the bell cuts at thirty — the bell's tap leaves a scheduler's own question on that
   day to it.
 - **One more door — an input put BACK on the programme (owner D793, 13 Oct 26 — "Yes it should wait on it"; built
@@ -7383,9 +7396,42 @@ to be revisable only by nudging the input's times; he chose a revise button
 over dedicated undo/redo, the global undo stack covering immediate regret).
 Where a decision EXISTS to change — `inputedit.tsx:oilAnswered(row)`: an
 ask-set, non-dormant row with at least one applicable day answered (a 0
-counts; unanswered-only stays the bell's business) — two surfaces draw it,
-both re-opening the same OilConfirm over EVERY applicable day with the
-standing answers pre-loaded, Save replacing the answer set wholesale:
+counts) — two surfaces draw it, the input's window ("Change…") and the desktop
+List ("OIL"), re-opening the same OilConfirm over EVERY applicable day with the
+standing answers pre-loaded. A day nobody has answered has a door of its own
+beside it (his D4356): the window's "Answer…" and the List's "OIL?" ask those
+days alone. The List draws one of the two a row at most — "OIL?" while any day
+is unanswered, "OIL" once every day has an answer, and for an input of several
+people never "OIL": its answer is changed in its window. **An answer is written
+only to the question it was given to** (23 Dec 26; `ui/oilkey.ts`; D762, D783,
+D4356): its kind of input, its people, its days with their amounts, the answers
+standing and how many days off the input covers (`askKey`'s `total`) — a new
+title or remark is no new question. ONE check for every
+screen that draws it: `ui/OilConfirm.tsx` takes the question as its gate put it
+(`asked`) and the gate asked again (`again`), both required, watches them at
+every paint and hands `same` on with the answer. Not the same, nothing is
+written: the window's Save says "That input changed while the question was open —
+nothing was saved" and leaves the form (a change of its people or its answers, or
+his own Undo, closes the question at once, as before); the List's asks again where its
+row still would and EVERY day of it is this reader's to answer (D2262), else says
+the same; a change that waits on its answer is not made, in its own words — and
+where it is the same question it is made of the input as it stands: a bar dragged
+on the calendar moves with the remark it has now, never the one it had at the
+drop (`ui/caldrag.ts`, `ui/msq-oil-waiting-drag.test.tsx`). The
+day's own list puts picks, not a question, and holds each to its days, its
+people, its amount and its kind (`ui/oilday.ts pickOn`): a pick stands only while
+it covers every day its row still asks about, so a day opened again that it was
+not made for puts it out, and days taken away leave it for the days left; a held
+sign-off signs nothing where no answer was written. The buttons that answer the
+question, the list and the window's two "lose them?" cards are one press each, the ✕ and the grey around the question too
+(`ui/AskCard.tsx eatAnswerTwin`, `ui/msq-input-answers-double-tap.test.tsx`). (`ui/msq-oil-same-question.test.tsx`,
+`ui/msq-oil-answer-stays-with-people.test.tsx`, `ui/oilkey.test.ts`.) **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
+(`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
+stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered, and the sheet's sentence
+names those days (his D4357 — `ui/oildaywords.ts`; every day asked: the whole count of days the input covers). The answer that stands, given again, is no change: nothing written,
+no stamp, no Undo step, no name cleared (D2869) — a Yes is the same Yes whatever half or full day it was stored at, so also after the
+"Full day of OIL" line moved (`oilStands`, `ui/msq-oil-same-answer.test.tsx`). Where any answer turns, every one given is
+written at the amount shown. "Only some days…" starts from the answers that still stand in the draft. Pinned in `ui/msq-oil-day-travels.test.tsx`:
 - the **InputEditor form** grows an `OIL` row — the standing in words
   (`oilSummary`: "credited on 2 of 3 non-working days" / "no OIL on its
   non-working day") beside a **Change…** button (testid `oil-revise`). It
@@ -7398,8 +7444,11 @@ standing answers pre-loaded, Save replacing the answer set wholesale:
   `reviseOil` opens the sheet off the SAVED row's own fields and its Save
   rewrites `row.oil` alone inside one `writeInputsBatch` — no field edit
   rides along; the toast says 'OIL decision updated'.
-Visibility reads the raw row, never `normalizeInputDraft` (which toasts —
-this runs per render). Pinned in `ui/oilconfirm.test.tsx` §the revise
+Visibility reads a raw row, never `normalizeInputDraft` (which toasts —
+this runs per render): the List the saved one; the window the one its Save
+would leave (`inputedit.tsx inputAfter`, 22 Dec 26), for its "Not answered yet"
+line, its summary and both buttons alike, so none of them speaks of a day the
+draft no longer asks about (`ui/msq-oil-lines-follow-draft.test.tsx`). Pinned in `ui/oilconfirm.test.tsx` §the revise
 button.
 
 **The bell's OIL trigger** (owner, 28 Aug 26 — "it will notify the
@@ -7410,12 +7459,18 @@ VIEW-AS person has an unanswered OIL question —
 shape, never a stored flag): that person's duty-&-commitments inputs with
 an applicable covered day missing from `row.oil` (an explicit 0 counts as
 answered; dormant `acc:'r'` rows never ring — the scheduler removed that
-commitment). Derived means it self-heals: answer the days, move the input,
+commitment). It names EVERY open day of each input (`days`, 22 Dec 26); the tap asks only those no live holiday line of
+his lists (`topstate.ts bellsOwn`), carried by `pops.OILDAYS`, so Saturday's question never rewrites Friday's answer
+nor takes down the names signed over it. Derived means it self-heals: answer the days, move the input,
 or retype it, and the glow goes out with no clearing discipline. The tap
-toasts 'Weekend/PH work — confirm your OIL', lands on the Inputs page and
+lands on the Inputs page (the window says 'Weekend/PH work — confirm your OIL' as its question opens, never with nothing asked) and
 opens `InputEditor` on the exact input (iid via `inpById` — never the row
 object, undo re-mints rows) with the OIL sheet already up (`pops.OILASK`, a
-one-shot consumed as `InputEditor` reads it). And a PH marked in Leave War
+one-shot consumed as `InputEditor` reads it — over the window as it stands, his typing kept, where that input's window is
+already open: `ui/msq-oil-bell-same-window.test.tsx`). **Over an open window (22 Dec 26, `ui/msq-oil-bell-over-window.test.tsx`):**
+nothing changed in it, the bell's own days; anything changed, every day the save would leave open. Another input's unsaved
+window is never asked over: "Discard and open" brings the bell's input in and asks it, "Keep editing" lets the question go.
+A window that cannot save an answer (a reader's, a held one) lets it go too. And a PH marked in Leave War
 AFTER the input exists lights the bell at once: the lwSubscribe lane in
 `wireLeaveWarSync` fires ONE signature-guarded raptor notify when the
 pending picture changes — this closed a confirmed missing-repaint gap,
@@ -7474,7 +7529,7 @@ placed it, the actions row, Remarks and Document, Duration, the leave buttons, t
 Auto-approve), and the head names the act, "Cinch  Post out" / "Cinch  Post in" (`.po-act`), the day only in its date
 box (D1462 narrowed for these sheets; lesson 105). Order down the sheet: the chips (equal; one row at a desk, two to a
 line at ≤520px), "PO from" (label over box, the box half the width — the other half is the Transfer step's "To
-squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D306, just above the button), the
+squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D4280, just above the button), the
 button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main`; his 18 Aug 26 grey hatched chip set
 aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
 design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
@@ -7503,7 +7558,7 @@ the person window needs no row (D1542). Pinned by `leavewar/ui/posting-already-s
 The approved mock-up `docs/mock/post-out.html` §1 is the design of record (D299). On EVERY posting door — the bid sheet's
 PO (`po-*`), an existing posting's Post out sheet (`postout-*`), the drag selection's PO (`sel-po-*`) — the same row:
 the date once, in its own box ("PO from"); the short chips `leavewar/ui/OutcomeChips.tsx` — "Overseas Sqn" (the
-default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too — nor for a man who is SANS already on the posting's day, his D2163: `outcomewords.ts noSansFrom` asks `engine/people.ts sansOn` of that day on all three doors — SANS by a tick or by a posting that has run, never by one still waiting, which the new posting replaces (`sansAheadFrom`) — and a posting stored as SANS keeps its chip lit; a SANS picked and then not offered, the date moved or he ticked SANS on Quals with the window open, leaves nothing picked (his D4439, 23 Dec 26): no chip lit, no line, "Post out" dim until he chooses, never on to Overseas Sqn by itself; and it is lit again when it is offered again (`outcomeOffered`, worked out each time the window is drawn); pinned by `leavewar/ui/posting-already-sans.test.tsx`); "Transfer to Sqn" was drawn greyed ("Comes with the
+default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too — nor for a man who is SANS already on the posting's day, his D2163: `outcomewords.ts noSansFrom` asks `engine/people.ts sansOn` of that day on all three doors — SANS by a tick or by a posting that has run, never by one still waiting, which the new posting replaces (`sansAheadFrom`) — and a posting stored as SANS keeps its chip lit; a SANS picked and then not offered, the date moved or he ticked SANS on Quals with the window open, leaves nothing picked (his D4439, 23 Dec 26): no chip lit, no line, "Post out" dim until he chooses, never on to Overseas Sqn by itself; and it is lit again when it is offered again; the drag window, kept open because its remark was refused after it saved a SANS posting that ran at once, keeps SANS lit (`outcomeOffered`, worked out each time the window is drawn); pinned by `leavewar/ui/posting-already-sans.test.tsx`); "Transfer to Sqn" was drawn greyed ("Comes with the
 shared database", D281) and is LEFT OUT altogether until the Transfer step (his D2659, 26 Nov 26), so three chips for an aircrew man, two for ground crew; ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
 suspended." — the account named only when he has one; "archived on Quals" until Quals lost its archive, D310); the button just "Post out" (D300; "Post in" likewise). Tapping
 the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **REPLACED 3 Dec 26 by D3164, now his D4439: tapping the chosen chip again does nothing, and a posting with none is refused; the one time none is chosen is a picked SANS no longer offered — built 4 Dec 26 on claude/msq-s2-u6c-242 ([PO-NEED-OUTCOME]): OutcomeChips sends nothing for the lit chip; leavewar/sync.ts postOutProblem refuses any outcome but the three, for every door; a posting already stored with none still reads as before (D56).** **A Delete
@@ -7556,7 +7611,7 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
     him — the add form's roster picker is gone);
   - then **Archive** `#accEdArchive` — ONE tap (D322): archived, his sign-in suspended, his welcome note cleared; on the
     Leave War "posted out from today", his past kept (D323 — `leavewar/sync.ts archivePerson`); refused for yourself, a
-    placeholder, a deleted man, or the last admin who can sign in (D306's rule), with the reason; the message says "his
+    placeholder, a deleted man, or the last admin who can sign in (D4280's rule), with the reason; the message says "his
     sign-in is suspended" only when he has one (Fable 4.7) and names a posting it replaced ("…his posting out on 14 Oct
     (Delete) is replaced");
   - **Delete** `#accEdDel` — two taps, "Tap again to delete <cs>", the line "Goes: his account, his Quals row, every day
@@ -10473,6 +10528,8 @@ The contract, in the order a reader meets it:
   the whole year / never prune" contract; the reveal cost is the reason. The
   on-screen signal is `leavewar/state/screen.ts` — a plain listener set, NOT the
   store, so flipping it never re-renders the grid.
+  On leaving and returning, the placeholders take their widths before the grid
+  or its rows measure anything, so the browser cannot scroll back to an earlier month.
 - **The desktop pre-warms after login** (owner, 5 Sep 26 — "load it while I type
   my password so there's no wait"). Once the user pauses after login, `Shell.tsx`
   mounts the tab HIDDEN (desktop only): that pulls its separate download and draws
@@ -11880,7 +11937,7 @@ first — so the window that comes forward as one closes never takes the same pr
 the front window closes. A question up in a window answers Escape wherever the keys are: the opened day's "Delete this
 input?" is Keep, the day staying; the input's window with anything not saved asks "Close it and lose them?" (Discard and
 close · Keep editing — Escape on it is Keep editing). A bar being carried on the Inputs calendar is put back by Escape and
-nothing moves (D1581, `ui/caldrag.ts`). **Its ✕ asks the same question as Escape when anything is not saved, and Cancel still closes at once (D1622, 3 Nov 26 — built in [INPUT-WIN-X-ASKS], `ui/InputWindow.tsx askClose`): with nothing of his unsaved ✕ closes at once; pressed again while the question stands it changes nothing; over the "open the other input?" question it asks the close question in its place.** *[D1624, D1626, 3 Nov 26: the close question is a small card hanging from the window's ✕, pointing at it (design C, his pick — "if u want to close, you position your hand to reach it"); the swap question and the app's other confirmations follow it once each is drawn for him, filed as [ASK-AT-THE-CONTROL]. D1627, 4 Nov 26: of those only the swap question, the window's Delete and Take me out — and, beyond this window, the Leave War posting's delete, from its chip, its date and (D1628) its Post out button, and the Delete key's "Delete this input?" (D1628) — are built so; the rest stay as today.]*)*
+nothing moves (D1581, `ui/caldrag.ts`). **Its ✕ asks the same question as Escape when anything is not saved, and Cancel still closes at once (D1622, 3 Nov 26 — built in [INPUT-WIN-X-ASKS], `ui/InputWindow.tsx askClose`): with nothing of his unsaved ✕ closes at once; pressed again while the question stands it changes nothing; over the "open the other input?" question it asks the close question in its place; his own Undo or Redo that leaves nothing unsaved takes the question away (23 Dec 26, `ui/msq-input-window-undo.test.tsx`).** *[D1624, D1626, 3 Nov 26: the close question is a small card hanging from the window's ✕, pointing at it (design C, his pick — "if u want to close, you position your hand to reach it"); the swap question and the app's other confirmations follow it once each is drawn for him, filed as [ASK-AT-THE-CONTROL]. D1627, 4 Nov 26: of those only the swap question, the window's Delete and Take me out — and, beyond this window, the Leave War posting's delete, from its chip, its date and (D1628) its Post out button, and the Delete key's "Delete this input?" (D1628) — are built so; the rest stay as today.]*)*
 
 *(And which one is "in front" — the same check, 8 Oct 26: the shell keeps the windows that are up in the order they were
 last brought forward (`ui/FloatWindow.tsx`, `UP`), so when the front one closes the one LEFT is in front — it wears
@@ -12423,7 +12480,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     page the line speaks for the ENTRY (`inputedit.tsx oilSummaryOf`): alike — exactly the old words; differing —
     "credited for 2 of 3 — Ranger: no" (each man with no credit named "no", one credited for only some days "1 of 2
     days"; a man who has not answered is named by the "Not answered yet" line under it, not here). It is drawn while
-    ANY man of the entry has an answer, and then "Change…" is the one button (no second "Answer…"). A reader's line
+    ANY man of the entry has an answer, with "Change…" beside it (every day); where days are still unanswered, their own line stands under it with "Answer…", which asks only those (his D4356, 22 Dec 26 — until then "Change…" was the one button). A reader's line
     carries no button (A7). In the schedule's and the board's dialog the line is the one man's, as before.
     *(SUPERSEDED 12 Oct 26 by the one-rule build — owner D762, which changes D731 (4): an input has one OIL answer
     for everyone in it, so its people can no longer carry different answers and there is nothing to count.
@@ -12435,8 +12492,8 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     he did not file is headed with his name alone. *(Since the one-rule build, 12 Oct 26 — D762: there is no "man's
     own answer" inside an input of several, so that last heading is never drawn; the heading's words are the
     window's title (`ui/inputedit.tsx inputWho`) — the first NAMED person A to Z and "+N", never "ALL AVAIL +1".)*
-  - **An OIL day in another year says its year (A5).** `inputedit.tsx oilDayLabel` — "9 Jan 2027" — is the one label of
-    the question's heading, the window's two "not answered yet" lines and the desktop row's "OIL?" chip.
+  - **An OIL day in another year says its year (A5).** `inputedit.tsx oilDayLabel` — "9 Jan 27" (two digits, D1096) — is the one label of
+    one day in the window's "Not answered yet: …" line, the question's heading and the "OIL?" note; several days are said by `ui/oildaywords.ts` (his D4357: "16 and 17 Jul", "17 to 19 Jul", "5 of 6 non-working days").
   - **Taking a request off names it (D731 (5)).** "Ranger's Sports day taken off the programme"; where its row stood on
     another day, "…taken off Tuesday's programme"; where it was filed under Unavailable, "…taken out of Unavailable"
     (`interactions.ts`, the week and the board alike). "Accept undone" is said nowhere.
@@ -12551,7 +12608,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   he did not file his own "Your OIL: not answered yet · Answer…" outside the read-only form *(GONE 12 Oct 26 — the
   one-rule build, D762: one answer for everyone, given by whoever filed it or an admin; "Your OIL" and a man's own
   Answer… are not drawn, and the unanswered line speaks for the INPUT)*; (d) saves an OIL answer
-  given ALONE by itself — who answered and when is stamped, the input's late date is NOT moved (as the desktop row's
+  given ALONE by itself — the input keeps who last changed it and when, never who answered (D2802), the input's late date is NOT moved (as the desktop row's
   chip does); with a change of the input it is one save of both; (e) carries a PAPERCLIP button beside its buttons,
   outside the form, for any saved input with a document — the phone's card has none — for every reader; (f) offers an
   admin changing a SAVED input the "Posted out / archived" people in its Person list, and keeps a deleted man's own
@@ -12673,8 +12730,28 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   a window the record can change, so **it never saves a field its user did not change**: a field he has not touched
   takes the live value silently; a field changed both ways is listed, theirs and his, and Save waits for his choice
   (asked again after any blocking question); a record that has gone closes the window and says so; a record put back
-  as a new object by a refusal or an Undo is followed without losing what he typed; another input asked for over
-  unsaved changes is asked about in the window. *(Two corrections from the job's bug check, 8 Oct 26: who it is for is
+  as a new object by a refusal or an Undo is followed without losing what he typed in the parts it did not change; another input
+  asked for over unsaved changes is asked about in the window. **His OWN Undo or Redo is different (his D4359, 22 Dec 26): nothing is asked and
+  no box is drawn. Every part it changed, in the window on Inputs or as the schedule's pop-up, shows what it went back to, typed over or not;
+  the rest stays, a man he has picked beside the people it put back among it; start and end dates go as one part.** **A part the form does not draw is worth
+  what is SAVED** (`ui/inputparts.ts settleParts` — Title, "To", "Goes to", Availability, Duration, the till-date tick): it is the record's from the press or the
+  Undo that takes its box away, never blanked, never kept for later, and where his own Undo takes it with something of his in it the note names it. An upchit has
+  no Duration and is saved all day. **The parts are ONE TABLE** (`ui/inputparts.ts PARTS`, 23 Dec 26): what each owns, its words in the box and in the note,
+  whether its box is drawn, and what Save would write of it. **A change is what Save would WRITE, never what a box was left holding** (`changedParts`, over
+  `ui/inputedit.tsx draftSaved`): hours left under "all day", Fly unticked and ticked again, or a day the save cuts off a SANS offer (D2388: said, nothing
+  written) are no change — the ✕ closes at once, and Save takes no stamp, no Undo step and no Redo. **What the window says of the saved input before it is saved**
+  — its OIL lines, "Goes to", the title's dates — is `ui/inputedit.tsx inputAfter`, the input as the Save would leave it: a rejected input a scheduler gives
+  another kind shows the Ground Programme it will go to (D1399). **Where it stands is followed for EVERY kind** (`ui/inputparts.ts partUnmoved`, 23 Dec 26), though only an
+  Other draws "Goes to": rejected, filed or put back behind the window, a course or a duty then made an Other is shown, and filed, where it stands now. `ui/inputafter.test.tsx` runs the real saves and holds all of it to them. **Dates never hide:** where no calendar is drawn (the schedule's pop-up, one man's SANS offer) the window's title says the
+  dates its Save would write. **A member's window says who it is for on the schedule too:** the people picker stays with him once he has changed them. How it is known: `undo/timeline.ts restoreMark`, read by `ui/undofollow.ts useUndoMark`;
+  any other change (a bar dragged, another tab) still brings the box — but for a member's "Goes to" once a scheduler has moved or rejected the input: it is
+  the scheduler's (D1388, D1398, D1399), so his pick is let go, nothing is asked, and a "lose them?" standing over that pick alone goes too. The Undo's note adds what of his was replaced ("Your change to Remarks was
+  replaced.") and, where something in the window is his, who is back or off ("This input is for Hex again, not Cinder.") — the words are all in
+  `ui/undofollow.ts`, a part named if the window showed it just before the press. **Who the window is for is one thing, its people list** (`ppl`):
+  the lead, the picker, the questions and the save all read it, and `ui/peoplepick-model.ts followPeople` joins a change behind it with his own
+  picks. Tests: `ui/msq-input-window-people`, `ui/msq-input-window-undo`, `ui/msq-input-hidden-parts`, `ui/msq-input-picked-dates-title`,
+  `ui/msq-input-only-real-changes`, `ui/msq-input-shows-where-it-lands`, `ui/msq-input-goes-to-followed`, `ui/msq-input-window-draws-now`,
+  `ui/msq-input-member-who-for`. *(Two corrections from the job's bug check, 8 Oct 26: who it is for is
   unsaved work too — a person picked or un-picked, compared as a set against the people it opened with, asks the same
   question (it used to be thrown away without a word); and while it asks, the window follows only the record it is
   SHOWING — it used to take the other input for its own record changed behind it, say "Changed while this window was
@@ -12838,7 +12915,7 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   as dates, not as their printed labels** (a label carries no year inside the loaded one: a move of exactly a year
   read as no change). Dates moved behind the open window (a bar dragged) are followed in it — **unless he has
   TAPPED the calendar (`datesPicked`): a tapped date is his even where the tap was on the day already saved, so a
-  move behind him then ASKS ("Keep mine" / "Take theirs")**; "Take theirs" makes the dates a finished range again,
+  move behind him then ASKS ("Keep mine" / "Take theirs")** — save his own Undo or Redo, which the dates follow (D4359); "Take theirs" makes the dates a finished range again,
   so the next tap is a new start. The calendar is made again whenever the window takes another record's dates
   (`calKey`), never on a tap — its month is seeded once, and it had been seeded from the input held before.
   A bar's drag still moves the input as it is, its length kept. Tests: `ui/groupeditor.test.tsx` ("the dates of a

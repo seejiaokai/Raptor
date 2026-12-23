@@ -195,8 +195,10 @@ export function SelectSheet({
   /* [POST-OUT-OUTCOMES]: which posting it is (D229) — the one saved on him and not yet run, else Overseas Sqn
      (usePostingChoice.ts); a Delete asks twice (D287 (3)) */
   const poChoice = usePostingChoice(sel.people[0]!)
-  /* the day decides whether SANS is offered, and what is still on offer is what counts, as on the one-day sheet (BidPicker, D2163) */
-  const poNoSans = noSansFrom(getState().people.find(x => x.id === sel.people[0]), poDate)
+  /* the day decides whether SANS is offered, and what is still on offer is what counts, as on the one-day sheet (BidPicker, D2163).
+     A SANS posting saved HERE and run at once, the window kept open because its words were refused (finishPosting), keeps its
+     choice, as an existing posting's own window does: it is what stands on him, not a choice withdrawn (D4439) */
+  const poNoSans = noSansFrom(getState().people.find(x => x.id === sel.people[0]), poDate, poChoice.savedHere)
   const poOutcome = outcomeOffered(poChoice.picked, poNoSans)
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */

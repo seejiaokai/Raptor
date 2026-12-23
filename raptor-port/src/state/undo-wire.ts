@@ -27,6 +27,7 @@ import { store } from '../engine/hooks'
 import { deletedRestoreProblem } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
+  restoreMark,
 } from '../undo'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
@@ -45,7 +46,7 @@ import { canEditSched, SESSION } from './auth'
 import { bringDayIntoView } from '../ui/highlights'
 import { boardTab } from '../ui/board'
 import { boardLandKeys, bringBoardChangeOnScreen } from '../ui/boardland'
-import { toast } from '../ui/toast'
+import { toast, toastShowing } from '../ui/toast'
 import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
@@ -1089,6 +1090,24 @@ function makeAdminStuck(entry: UndoEntry, dir: 'undo' | 'redo'): string | boolea
 let PLAN_CHECKS = true
 export const _planChecks = (on: boolean): void => { PLAN_CHECKS = on }
 
+/* THE UNDO'S NOTE, AND WHAT AN OPEN WINDOW ADDS TO IT (his D1582, widened by D4359): "Undid: Ace's Trip. The remark you typed
+   was replaced." The window learns what of his it replaced only as it is drawn again, after the note is up, so the note
+   is shown again whole in that same moment, before anything is painted; where a landing draws the page first, what is to be
+   added waits for the note. Kept for one Undo or Redo (its mark), each sentence once; and added only while that note is the
+   one showing, never over a later one. */
+let NOTE = { mark: -1, head: '', says: new Set<string>() }
+const noteNow = () => (NOTE.mark === restoreMark() ? NOTE : (NOTE = { mark: restoreMark(), head: '', says: new Set() }))
+const noteWords = (n: typeof NOTE): string => (n.says.size ? `${n.head}${/[.!?]$/.test(n.head) ? '' : '.'} ${[...n.says].join(' ')}` : n.head)
+export function sayUndone(text: string): void { const n = noteNow(); n.head = text; toast(noteWords(n), '') }
+export function undoNoteReplaced(says: readonly string[]): void {
+  const n = noteNow(), up = !!n.head && toastShowing()?.msg === noteWords(n)
+  if (n.head && !up) return
+  const had = n.says.size
+  for (const x of says) n.says.add(x)
+  if (n.says.size === had) return
+  if (up) toast(noteWords(n), '')
+}
+
 export function installGlobalUndo(): void {
   installUndo()
   /* A-v — the stamp and the one record key, in the command layer's revision counter */
@@ -1111,7 +1130,7 @@ export function installGlobalUndo(): void {
   setUndoHooks({
     loadContext,
     snapView,
-    showBubble: (text: string) => toast(text, ''),
+    showBubble: sayUndone,
     /* the change history's line for an undo or a redo, on every day it touched ([DRAFT-PENDING], Astra DP-04) */
     reversed: (entry, dir, restore) => {
       logReversed(entry as any, dir)

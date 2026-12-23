@@ -1862,7 +1862,7 @@ its own admin (a Plan holder of it no longer can — his D2626, D2806; U2, 27 No
 `mayGivePlanNow`) — "Kestrel is 149's last admin. Only 149's own admins or a master admin can make another." where the
 squadron has an admin of its own that day, and "Kestrel is 151's last admin. Only a master admin can make another." where
 it has none (D2816), the dated form and Archive's words with the same tails; with nobody signed in, as before;
-a posting it holds says "Kestrel is 149's last admin. The posting waits until 149 has another admin." (from the posting's date he counts as gone wherever people are planned or counted; only his sign-in and his place on Quals wait — D4247)
+a posting it holds says "Kestrel is 149's last admin. The posting waits until 149 has another admin." (from the posting's date he counts as gone wherever people are planned or counted; only his sign-in and his place on Quals wait — D4280, which makes that wait a safety net: a replacement is chosen first, not built, [LAST-ADMIN-GUARD])
 
 **Tightened by the fix read of that check (18 Nov 26 — Astra 1, 2 and 5, Opus 2 and 6; `src/state/perms.ts`
 homeUnitViolation, lastAdminViolation).** The accounts a command changes are read as the whole list,

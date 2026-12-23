@@ -4,7 +4,7 @@
 
    R9 "every test file of the guard and of part V sets up three squadrons" (his D2630; §10 step 0 (b); §21's ranges
    table): every test file under src/ whose name starts `msq-guard-`, `msq-s2-` or `msq-s3-` — those three prefixes
-   EXACTLY, never a looser match, which would catch the nine existing `msq-users-*` and `msq-bell-*` files that stay on
+   EXACTLY, never a looser match, which would catch the eleven existing `msq-users-*` and `msq-bell-*` files that stay on
    two squadrons — calls `withThird()` (test-support/msq-world.ts) in its set-up: a line of its own, at the start of the
    line, not inside a comment. `msq-s4-` (the posting sheet) has its own set-up (§21.4) and is not read here.
    This file is one of those it reads, so it calls `withThird()` itself.
@@ -54,9 +54,9 @@ describe('R9 — every test file of the guard and of part V sets up three squadr
     const missing = caught.filter(f => !callsWithThird(readFileSync(f, 'utf8'))).map(f => f.slice(SRC.length + 1).replace(/\\/g, '/'))
     expect(missing, 'a test file of the guard rail or part V that does not set up the third squadron — add withThird() (his D2630)').toEqual([])
   })
-  it('the match is the three prefixes exactly: the nine two-squadron files (msq-users-*, msq-bell-*) are not caught', () => {
+  it('the match is the three prefixes exactly: the eleven two-squadron files (msq-users-*, msq-bell-*) are not caught', () => {
     const two = testFiles(SRC).filter(f => /^msq-(users|bell)-/.test(basename(f)))
-    expect(two.length, 'the nine existing files (the ninth, msq-users-switch-clears, his D3315)').toBe(9)
+    expect(two.length, 'the eleven existing files (the ninth, msq-users-switch-clears, his D3315, plus both msq-bell-oil-own-sqn tests)').toBe(11)
     expect(two.filter(r9Caught)).toEqual([])
     /* …nor a name that only contains a prefix, nor the posting sheet's own */
     for (const n of ['x-msq-guard-a.test.ts', 'msq-guardian.test.ts', 'msq-s4-posting.test.tsx', 'msq-s20-a.test.ts', 'msq-users-x.test.tsx'])
@@ -121,6 +121,7 @@ const NOT_A_WINDOW: Record<string, string> = {
   INPEDIT_REFOUND: 'a hand-off: the same record found again after a refused save — the Input rows read INPEDIT',
   OILASK: 'a one-shot hand-off: the OIL question to open as the editor mounts — consumed at once',
   OILOWN: 'set and cleared with OILASK — a hand-off, no window',
+  OILDAYS: 'the days that question is about, set and cleared with OILASK — a hand-off, no window',
   BELLAT: 'which bell the list hangs under, set with BELLLIST — the belllist row reads BELLLIST',
   DAYSWIN_ASK: 'a counter of each ask for the Calendar\'s month, bumped with DAYSWIN by setDaysWin (G1-fix2 item 16) — the days row reads DAYSWIN',
   // state/view.ts — view state, a page's own choices, reveals and selections: none is a window
@@ -883,7 +884,7 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
     expect(tap).toContain('if (!first && !waiting()) return')
     const oil = fnBody(top, 'oilTap')!
     expect(oil).not.toContain('bellTap(')
-    expect(oil).toContain('c => oilTap(iid, who, c ?? carried, false)')
+    expect(oil).toContain('c => oilTap(iid, days, who, c ?? carried, false)')
     expect(oil).toContain('if (!row || (!first && !oilStill())) { notify(); return }')
     expect(fnBody(top, 'bellTap')!.split('bellTap(').length - 1, 'bellTap never calls itself').toBe(0)
   })
@@ -995,7 +996,7 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), stands)", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },
   /* step K9 (§10 step 7, §5.3 — his D2403, D2621): the two doors into an input's window that bring the input's own
      squadron into view first (state/inputsqn.ts INPUT_DOORS 'belloil', 'oilcard') */
-  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)", why: 'oilTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3); its run again bound to the question pressed (G1-fix8 item 2)' },
+  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, days, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)", why: 'oilTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3); its run again bound to the question pressed (G1-fix8 item 2)' },
   { file: 'ui/OilDayList.tsx', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o, tapLoses('inputs'), () => !!inpById(iid))", why: 'openInput — a card of the OIL list, the input\'s squadron first (row 10, §5.3)' },
 ]
 /* (G1-fix8 item 1) what each press of the pick opens beyond the squadron itself, by its call's line */
@@ -1222,7 +1223,7 @@ const LOGOUT_ROLL: PageRoll[] = [
 type HelperRoll = { file: string; at: string; row: string; now: 'mark' | 'nothing'; why: string }
 const HELPER_ROLL: HelperRoll[] = [
   { file: 'ui/topstate.ts', at: 'openAdminUsers({}, then', row: '5', now: 'nothing', why: 'the bell\'s access request (openBellRequest) asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice (openBellRequest hands it on as `o`)' },
-  { file: 'ui/topstate.ts', at: 'openInputOnPage(iid, () => { HOOKS.toast(', row: '5', now: 'nothing', why: 'the bell\'s OIL tap asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice' },
+  { file: 'ui/topstate.ts', at: 'openInputOnPage(iid, () => setOilAsk(', row: '5', now: 'nothing', why: 'the bell\'s OIL tap asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice' },
   { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: po.who }', row: '5, 6', now: 'nothing', why: 'a posting line asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice; on Admin already shown, row 6 asks first in openNotice (ringAsks)' },
   { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: who }', row: '5, 6', now: 'nothing', why: 'a squadron\'s Plan line asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice; row 6 the same' },
   { file: 'ui/topstate.ts', at: 'openWarAt(day', row: '5', now: 'nothing', why: 'a Leave War line asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice (round four 02)' },
@@ -1734,7 +1735,7 @@ const STANDS_ROLL: StandsRoll[] = [
   { file: 'state/undo-wire.ts', at: "stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went'", stands: 'must not', why: 'the Undo\'s own page landing: asked in the Undo\'s hook before the step, which re-judges the step itself (rerun); stepPage raises no card' },
   /* the helpers' callers (R11 (a2)) */
   { file: 'ui/topstate.ts', at: 'openAdminUsers({}, then', stands: 'hands', via: '...o', holdsIn: 'state/belltap.ts', holds: 'const o: GuardOpts = { ...(carried ? { discard: [...carried] } : {}), still: waiting }', why: 'the bell\'s access request: openBellRequest builds it into the opts it hands to `open` — the request still waiting, the same person (G1-fix7)' },
-  { file: 'ui/topstate.ts', at: 'openInputOnPage(iid, () => { HOOKS.toast(', stands: 'hands', via: 'oilStill', holds: O_INPUT, why: 'the bell\'s OIL tap: its own test (the same person, the question still his — oilStill) built into the page door\'s `still` by openInputOnPage, with the input still there' },
+  { file: 'ui/topstate.ts', at: 'openInputOnPage(iid, () => setOilAsk(', stands: 'hands', via: 'oilStill', holds: O_INPUT, why: 'the bell\'s OIL tap: its own test (the same person, the question still his — oilStill) built into the page door\'s `still` by openInputOnPage, with the input still there' },
   { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: po.who }', stands: 'hands', via: '...o', holds: O_LINE, why: 'a posting line: the bell line\'s own opts — the man deleted under the card opens nothing, the line read (G1-fix7; D1691)' },
   { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: who }', stands: 'hands', via: '...o', holds: O_LINE, why: 'a squadron\'s Plan line: the bell line\'s own opts — the man archived under the card opens nothing, the line read (G1-fix7; D1691)' },
   { file: 'ui/topstate.ts', at: 'openWarAt(day', stands: 'hands', via: '...o', holds: O_LINE, why: 'a Leave War line: the bell line\'s own opts — a line that left his bell under the card opens nothing (G1-fix7)' },

@@ -2703,11 +2703,8 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 
 ### Observation 1596: A stopped single test keeps its booked slot and blocks every chat's queue
 
-**Status:** OPEN
-**Date:** 2026-12-22
 **Session context:** chat 522, two blind readers of a build plan running single test files on their own copies (numbered past 1595, seen on another branch)
 **Skill:** codex-guide
-**Type:** internal
 **Phase/Area:** a reader's or helper's brief, the lines on running tests
 
 **Issue:** A reader started one test file on its copy and stopped it. The slot it had booked was not released, and each full run waits for every slot to clear, so three chats' runs stood still for about twelve minutes until it expired. The booking carried the host chat's session and the copy's branch name ("master"), so the host first took it for its own leftover.
@@ -2716,91 +2713,66 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 
 ### Observation 1597: A check that compares with another version fails quietly when it runs beside heavy work
 
-**Status:** OPEN
-**Date:** 2026-12-22
 **Session context:** chat 524, stage R2 of the drag window's redesign (numbered past the newest branches' logs)
-**Skill:** verification-before-completion
-**Type:** open-source
 **Phase/Area:** running the checks
 
 **Issue:** The tests, the build and the code check were started side by side to save time. The code check spent ten minutes and then said it could not read the version it compares with, so it had compared nothing. Run by itself straight afterwards it worked and found something.
 **Suggested improvement:** Run the tests and the build side by side, the comparing code check by itself after them, and read its words, not only its exit number: "compared nothing" is a check not run.
 **Principle:** Run checks together only where each still gives its answer; one that could not compare has not passed.
 
-### Observation 1600: A refused command skips its harmless first half too
+### Observation 1590: A host's own one-line expectation, written at the sizing step, made two correct behaviours look like faults
 
 **Status:** OPEN
-**Date:** 2026-12-22
-**Session context:** the In-time heights check, chat 527 (numbers checked against the newest 70 branches)
-**Skill:** verification-before-completion
+**Date:** 2026-12-20
+**Session context:** Chat 488, sizing and running a six-walker check after a join; the host added three steps of its own for what the join brought in
+**Skill:** New skill candidate: walk briefs (the project's walk-scripts guide, §2)
 **Type:** open-source
-**Phase/Area:** before saying a step is done
+**Phase/Area:** the sizing step and the walker's brief
 
-**Issue:** A script that added a test and the run of that test were sent as one command; a guard refused the whole command, so the test was never added, and the notes and a message to the owner said it was written. The next run passed with the old number of tests, which is what gave it away. The same hour a queued run gave up without starting, and its "exit 0" was the exit of the filter its output went through.
-**Suggested improvement:** After any refused command, list what else was in it and check each part on disk before saying it was done; send edits and guarded runs as separate commands; for a queued run read the run's own exit and one line only a real run prints (the number of tests).
-**Principle:** A refusal covers the whole command, and a success belongs to the last link of a chain: confirm the work by its own trace.
+**Issue:** The host summarised two behaviours from memory of the rules ("it asks before dropping them", "the question takes the key first") without the rule's own limits (it asks only with two or more boxes changed; answering that way also closes the list it came from). Both walkers met the built behaviour, one reported a FAIL and the other a judgment call, and the host spent a repeat run and two lookups to find that a test already asserted the built behaviour.
+**Suggested improvement:** In the walk guide's brief section: each step the host adds at sizing names the ruling AND the test that already pins it, its limits copied from them, before the brief leaves; a step with neither is marked RECORD.
+**Principle:** An expectation written from memory tests the writer's memory; copy it from the rule and from the test that holds it.
 
-### Observation 1601: A typecheck by hand can write compiled files beside the sources
 
-**Status:** OPEN
-**Date:** 2026-12-22
-**Session context:** the In-time heights check, chat 527 (numbers checked against the newest 70 branches)
-**Skill:** New skill candidate: running a project's checks
-**Type:** open-source
-**Phase/Area:** typecheck
 
-**Issue:** A type-check command typed with an option that turned output on wrote about 1,600 compiled files into the source folder; the test runner and the document check then read some of them, giving false results until they were removed.
-**Suggested improvement:** Use the project's own build or check command, never a hand-made variant; after any check look at the list of changed files before trusting the next one.
-**Principle:** A check that writes is not a check: look at what changed on disk after running one.
 
-### Observation 1602: Ask whether it ever happens before asking whether to fix it
 
-**Status:** OPEN
-**Date:** 2026-12-22
-**Session context:** the In-time heights job, chats 519 to 532, stopped by the owner (numbers checked against the newest 90 branches)
-**Skill:** brainstorming
-**Type:** open-source
-**Phase/Area:** before a job is made of a fault found by reading code
 
-**Issue:** An agent reading code for another job saw that a certain kind of text would be misread, and asked the owner "should this be fixed?", recommending yes. He agreed. Five chats, two walks and six code reads later he was shown the examples and said nobody ever types that there. His earlier answer had already hinted at it and was read only for the narrow point asked. The agents had also widened the job with a case he never raised.
-**Suggested improvement:** For a fault seen only in code, the first question is "does anyone ever do this, and when?", with the real place marked on a picture; the fix is offered only after a yes. When a later answer says the case hardly happens, stop and put the whole job again. List apart, at the start, every case the agents added themselves.
-**Principle:** A fault nobody can meet is not worth a risky change; ask for the occasion before the remedy.
 
-### Observation 1603: A repair that guesses what was meant spreads the fault it repairs
 
-**Status:** OPEN
-**Date:** 23 Dec 26
-**Session context:** the code reads of [INTIME-GLUED-TIME] (chat 535)
-**Skill:** systematic-debugging
-**Type:** open-source
-**Phase/Area:** choosing the fix, before writing it
 
-**Issue:** a button redrawn under a held press lost the press. Each repair found the "same" button again by its look or its place; each was right where it was found, and the last let a closed page's button act and a look-alike be pressed. All three readers found faults in it; its own tests and a walk had passed. Pasted markup had the same shape: the lines were guessed from the styling.
-**Suggested improvement:** before a repair that identifies a thing again by likeness (looks the same, stands in the same place, starts with digits), ask first whether what makes the guess necessary can be removed (delay the redraw, take only the plain words); if not, write down what else would match the guess, and test those.
-**Principle:** remove the need to guess before improving the guess; a matching rule is tested on what it must not match.
 
-### Observation 1604: A note that says "replaced by" may itself be out of date
 
-**Status:** OPEN
-**Date:** 23 Dec 26
-**Session context:** chat 537, condensing architecture notes that carried an old rule beside a later correction (numbered past other open branches' notes, the highest 1603)
-**Skill:** New skill candidate: condensing annotated notes; meanwhile verification-before-completion, Common Failures
-**Type:** open-source
-**Phase/Area:** rewriting a passage so that only today's rule is left
 
-**Issue:** A draft condensed several passages by keeping what each correction said and dropping what it corrected. The corrections were months old. Four of the "current" facts it kept had since been replaced too: a removed workflow, an incomplete list of writers, a boundary rule whose reason had ended, and a feature already ruled out but not yet removed. Two readers who opened the code and the later decisions found them. The draft's author had compared the text only with itself.
-**Suggested improvement:** When a passage is cut down to "what holds today", check each surviving sentence against the code and the newest decision on its subject, searched by subject, before the old text goes. A thing still in the code but ruled out is written as "still there until X removes it".
-**Principle:** Cutting old layers turns the last correction into a statement about today, so it needs a check made today.
 
-### Observation 1607: A list of what is allowed was found short three times; a plain copy to compare with was right the first time
+### Observation 1608: A step was handed to helpers that do not have its tool
 
 **Status:** OPEN
 **Date:** 2026-12-23
-**Session context:** chat 537, the test that holds the switches of the two required checks (pull request 1042); numbered past 1606 on another open branch
-**Skill:** systematic-debugging; the bug-check order §4 (a fix found short goes to a fresh designer)
+**Session context:** Chat 536, sending eight walkers to the cloud
+**Skill:** New skill candidate: cloud walks (the project's cloud-walks how-to, "Start it")
 **Type:** open-source
-**Phase/Area:** designing a check that a file still says what it must
+**Phase/Area:** starting a walker
 
-**Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
-**Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
-**Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.
+**Issue:** The host gave the sending of eight cloud tasks to two cheaper helpers to save its own room. Neither helper has the tool that makes such a task, so both came back with nothing sent. The host then sent all eight itself, and each answer repeats the whole order three times, about 17,000 tokens a walker: a quarter of the chat, and a compaction in the middle of the sending.
+**Suggested improvement:** In the how-to's "Start it": only the chat itself can send; helpers have no such tool. Plan about 17,000 tokens a walker, send at a point where a compaction is harmless, and write each task's id down before sending the next. Shorter: keep the shared part of the orders in one pushed file and let each task's prompt name it, if the rule that the whole order sits in the prompt is changed.
+**Principle:** Before handing a step to a helper, check that the helper has the one tool the step needs.
+### Observation 1605: New tests handed over by a builder that never ran them
+**Session context:** Chat 536, joining a redesign built by a helper
+**Phase/Area:** the builder's hand-back
+**Issue:** The builder wrote about 70 tests and ran none, since the machine was shared. On the new code 12 failed, all by their own set-up (a date already late, an account that may do the thing the test says it may not, a time limit). The same 12 had failed on the old code too, and had been counted as proof of the fault: a test wrong in its set-up fails everywhere.
+**Suggested improvement:** The build order says how the builder runs its tests (another machine, one file at a time) and that a test counts as "seen failing" only after it has also been seen passing on the fix; after a set-up is corrected, the old code is run again.
+**Principle:** A failure on the old code proves a fault only if the same test passes on the new code and fails for the reason it names.
+### Observation 1606: A long search left running in the background slowed a shared machine
+**Session context:** Chat 536, looking for a free ruling number
+**Phase/Area:** recording a ruling during the run
+**Issue:** The check for a taken ruling number searched every unmerged branch, one search a branch. It ran for many minutes in the background and slowed every other chat's work until it was stopped.
+**Suggested improvement:** `DECISIONS.md` step 1: search only the ten newest unmerged branches, in ONE command, limited to the rulings folders; and stop any search that has run over two minutes.
+**Principle:** Bound a search by what can matter before starting it, above all on a machine others are using.
+### Observation 1609: A size limit raised inside a merge can never pass the document check afterwards
+**Session context:** chat 543, GitHub's notes check on the multi-squadron faults branch
+**Skill:** session-handoff (its bring-in of `main`), `raptor-port/docs/shipping-steps.md`
+**Phase/Area:** bringing `main` into a branch whose pages both sides changed
+**Issue:** Two merges of `main` raised a rulings page's limit while the clash was settled. The check fails a merge that sets a limit neither side had and brings app code, and goes on failing it for as long as the merge is in the branch: only rewriting the pushed branch cures it, which needs his yes. The check run on the PC before the push named it, and was read as an older, known line.
+**Suggested improvement:** Where a bring-in will put a page over its limit, raise it in a docs-only commit on the branch BEFORE the merge. The records merge step should refuse to finish while the limit in the merge is neither side's, saying so in one line.
+**Principle:** A check that judges history must stop the act before it enters history; afterwards the cure is dearer than the fault.

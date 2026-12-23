@@ -129,8 +129,13 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - On a phone the list's "+ Input" and dates buttons stand in the row of the calendar / list switch, the filter and the gear, at that row's button height; the desktop list is unchanged [D910].
 - On a phone the list's day headings and cards take the screen's full width less the margin the filters and search box above them have [D1293].
 - On a phone the Inputs page's tab row (Inputs · SANS · Medical) sits 4px under the app's top bar, as the Leave War's does, so the tabs stand in the same place on both pages [D1280].
-- The "OIL?" sign: a small outlined "OIL?" tag on an input card's top line, left of the hours, where nobody has answered its OIL question — a day opened on the calendar and the list on a phone; the desktop list's "OIL?" button shows for an input of several people too; the month's bars get nothing [D777].
-- Undo and Redo name what they take back by person and kind — "Undid: Drifter's ISR brief", "Undo — Ranger's OL" — and several at once by count, "Undid: 3 inputs", never "a personal input" [D1582]; a late cut-off's by its window's heading, "Undid: the late cut-off for inputs" (or "…for SANS commitments") [D2267].
+- The "+OIL?" sign (built so far as "OIL?" — [INPUT-SEVEN-ANSWERS]): a small outlined tag on an input card's top line, left of the hours, where a day still needs an OIL answer — a day opened on the calendar and the list on a phone; the desktop list's OIL button is on the OIL page; the month's bars get nothing [D777, D4356, D4450].
+- Undo and Redo name what they take back by person and kind — "Undid: Drifter's ISR brief", "Undo — Ranger's OL" — and several at once by count, "Undid: 3 inputs", never "a personal input" [D1582, D4359, D4452, D4451, D4360]; a late cut-off's by its window's heading, "Undid: the late cut-off for inputs" (or "…for SANS commitments") [D2267].
+- He changes a saved input himself on this screen while its window is open: the window follows and asks nothing; what he had typed or picked in the part that changed is replaced, the note saying so, and the rest stays, unless who it is for changes (next line). Built for Undo and Redo; after any other change of his own, such as a drag on the calendar, the box still asks where he had changed the same part — [INPUT-SEVEN-ANSWERS] [D4451, D4359, D4452, D4360].
+- Where his Undo, Redo or other saved change behind the window changes who the input is for, everything not saved in the window goes, for one person or several, and it shows the input as saved: nothing asked first, Redo does not bring it back, the note says what was discarded. Built so far: what he typed stays, and so do people he picked, save one picked in place of an input's only person — [INPUT-SEVEN-ANSWERS] [D4452, D4359, D4451, D4360].
+- An Undo or Redo that takes the input away still asks "Discard what you typed?" first where anything is typed [D3413, D4005, D4359, D4452, D4451, D4360].
+- When somebody else changed the same part, or he did from another device, the box asking which to keep shows; today's box stands until its new design at the database step ([INPUT-CHOICE-POPUP]) [D4451, D4359, D4452, D4360].
+- A saved input's window titles itself with the date he picks as soon as he picks it, before Save, as a new input's does. Not built: [INPUT-SEVEN-ANSWERS] [D4453].
 
 ### The Inputs and SANS calendars' month
 - Three tabs across the top — Inputs, SANS, Medical — less tall, one place reaching all three, each calendar opening on its calendar; Inputs keeps its List; SANS availability is filed on the SANS calendar only, which has no list; the rest of the first mock-ups' drawings stand as drawn [D630].
@@ -225,7 +230,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D736.
 - What an input is filed for — ALL, ALL AVAIL, Event, Personal, its title: D702, D711, D713, D714, D716, D717, D778.
 - A cancelled input's look on its card, the list and the month's bar: D767.
-- The small choices of these pages, answered "yes to all", the document viewer's foot since losing Close and keeping one height once the one file window is built: D731, D762, D2627, D2825, D3349, D3613, D3413, D4005, D4249, D3156, D3252, D3218, D3240, D3242.
+- The small choices of these pages, answered "yes to all", the document viewer's foot since losing Close and keeping one height once the one file window is built: D731, D4455, D762, D2627, D2825, D3349, D3613, D3413, D4005, D4249, D3156, D3252, D3218, D3240, D3242.
 - The scheduler's other rulings that reach these pages: D189, D660, D682, D753, D762.
 - The late mark: the scheduler's Settled section, the cut-off itself on this page.
 - OIL asked and answered on these pages: D781, D782, D783, D793, D470.

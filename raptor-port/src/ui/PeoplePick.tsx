@@ -223,7 +223,9 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
                   app's own word for an empty choice, as drawn (D2729, the section page's group 3) */}
               {(first == null || first === '') && <option value="">Pick…</option>}
               {first != null && first !== '' && !roster.includes(first) && !isSpecial(first) && (more ? !!moreIds && !moreIds.includes(first) : true) && <option value={first}>{cs(first)}</option>}
-              {offerPh && <PlaceholderGroup type={type} current={first} />}
+              {/* a placeholder picked for a kind that then stopped taking one is still who is picked, and is named: with no line of
+                  its own the box read the first man on the list, whom nobody had picked (23 Dec 26). The Save refuses it, as before */}
+              {(offerPh || isSpecial(first)) && <PlaceholderGroup type={offerPh ? type : ''} current={first} />}
               {roster.map(id => <option key={id} value={id}>{cs(id)}</option>)}
               {more}
             </select>

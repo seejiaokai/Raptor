@@ -292,7 +292,7 @@ describe('A5 — an OIL day in another year carries its year', () => {
   it('a duty on Saturday 9 Jan 2027, unanswered: the window’s line, the question and the row’s chip all say 2027', async () => {
     const r = await single({ type: 'Duty', date: 'Jan 9', yr: 2027, allday: true, s: 0, e: 1439 })
     await openOn(r)
-    expect(tid('oil-unanswered')!.textContent).toMatch(/Not answered yet — 9 Jan 27/)
+    expect(tid('oil-unanswered')!.textContent).toMatch(/Not answered yet: 9 Jan 27/)
     await click(tid('oil-answer'))
     expect($('[data-testid="oilconf-ask"]')!.textContent).toMatch(/9 Jan 27/)
     await click($('[data-testid="oilconf"] .abtn.ghost'))
@@ -302,7 +302,7 @@ describe('A5 — an OIL day in another year carries its year', () => {
   it('THE CONTROL — a day of this year is named as before', async () => {
     const r = await single({ ...SAT })
     await openOn(r)
-    expect(tid('oil-unanswered')!.querySelector('.inped-oilsum')!.textContent).toBe('Not answered yet — 17 Oct')
+    expect(tid('oil-unanswered')!.querySelector('.inped-oilsum')!.textContent).toBe('Not answered yet: 17 Oct')
   })
 })
 
@@ -654,11 +654,11 @@ describe('D731 (4) — a shared input’s OIL line counts its people where their
      input. This case counted the two ("credited for 1 of 2") and named the unanswered man. What stands in its place:
      the input is answered or not as one thing — unanswered, the window says so for the INPUT, naming nobody, with ONE
      button; answered, the one line with ONE button. (The half that never changed: one button opens the question.) */
-  it('D762 — a shared duty is answered, or not, as ONE thing: "Not answered yet — 17 Oct" names nobody and has ONE button; answered, the one line and ONE button', async () => {
+  it('D762 — a shared duty is answered, or not, as ONE thing: "Not answered yet: 17 Oct" names nobody and has ONE button; answered, the one line and ONE button', async () => {
     const ppl = others().slice(0, 2)
     const rec = await sharedRec(ppl, { ...SAT })
     await openOn(rec)
-    expect($$('#inpEditPop .inped-oilsum').map(x => x.textContent), 'no "credited" line, and nobody named').toEqual(['Not answered yet — 17 Oct'])
+    expect($$('#inpEditPop .inped-oilsum').map(x => x.textContent), 'no "credited" line, and nobody named').toEqual(['Not answered yet: 17 Oct'])
     expect($$('#inpEditPop [data-testid="oil-answer"], #inpEditPop [data-testid="oil-revise"]')).toHaveLength(1)
     await click(tid('oil-answer')); await click(tid('oil-yes')); await click(tid('oilconf-save'))
     expect(live(rec.iid).oil, 'the one answer, for both').toEqual({ '2026-10-17': 1 })
@@ -770,7 +770,7 @@ describe('the schedule’s dialog on a shared input speaks for the ENTRY — the
     await act(async () => { goPage('editsched'); notify() })
     await openOn(rec)
     expect(tid('win-inputedit'), 'the blocking dialog, not the Inputs page’s window').toBeNull()
-    expect($$('#inpEditPop .inped-oilsum').map(x => x.textContent)).toEqual(['Not answered yet — 17 Oct'])
+    expect($$('#inpEditPop .inped-oilsum').map(x => x.textContent)).toEqual(['Not answered yet: 17 Oct'])
     expect($$('#inpEditPop [data-testid="oil-answer"], #inpEditPop [data-testid="oil-revise"]')).toHaveLength(1)
     await click(tid('oil-answer'))
     expect($('[data-testid="oilconf"] .airpop-head b')!.textContent, 'asked for both').toBe(`OIL: ${az1(ppl)} +1, Duty`)
@@ -783,7 +783,7 @@ describe('the schedule’s dialog on a shared input speaks for the ENTRY — the
     const rec = await sharedRec(ppl, { ...SAT })
     await openOn(rec)
     expect(tid('win-inputedit'), 'the Inputs page’s own window').toBeTruthy()
-    expect(tid('oil-unanswered')!.querySelector('.inped-oilsum')!.textContent).toBe('Not answered yet — 17 Oct')
+    expect(tid('oil-unanswered')!.querySelector('.inped-oilsum')!.textContent).toBe('Not answered yet: 17 Oct')
     for (const p of ppl) expect(tid('oil-unanswered')!.textContent, cs(p)).not.toContain(cs(p))
   })
 })

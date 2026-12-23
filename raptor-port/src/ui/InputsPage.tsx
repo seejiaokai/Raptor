@@ -24,7 +24,8 @@ import { hhmm } from '../engine/time'
 import { HOOKS } from '../engine/hooks'
 import { LOOK_MAX, LOOK_MIN, lookaheadParse, lookaheadLabel, lookaheadSavedNote, lookaheadRange, lookaheadOf, setLookaheadFor, type Lookahead } from '../engine/lookahead'
 import { canEditOwn } from '../state/auth'
-import { me, isAdmin, mayEditInput, pageUnit } from '../state/perms'
+import { me, isAdmin, mayEditInput, mayAnswerOil, pageUnit } from '../state/perms'
+import { askQuietly, OIL_CHANGED } from './oilkey'
 import { listReach } from '../state/inputsqn'
 import { todayIso } from '../engine/editlog'
 import { openWinFor } from '../state/cutoff'
@@ -41,7 +42,7 @@ import { InputsCal } from './InputsCal'
 import { SansCal } from './SansCal'
 /* the draft shape, the OIL question and the new input's seed are the input window's own — see ui/inputedit.tsx */
 import {
-  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, oilAnswered, oilUnansweredDay, oilDayLabel, oilSignDay, oilSignNote, inputWho,
+  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredWords, oilSignDay, oilSignWords, inputWho,
   rosterOptions as people, archivedOptions, inputTone, newInputSeed,
 } from './inputedit'
 import { docHas, rowDocIds } from '../state/docs'
@@ -478,27 +479,59 @@ export function InputsPage() {
      the upchit's summary, the medical clash, OIL) was the window's own body already, so nothing is asked differently. */
   const openInput = (r: any) => { setInpEdit(r); notify() }
 
+  /* WHAT A ROW'S OIL BUTTON WOULD ASK, for this reader ('' — it has none): `open`, the days nobody has answered, of an input
+     of one person or of several; `all`, to change the answer of one person's (D777, D762) */
+  const oilTag = (r: any): '' | 'open' | 'all' => (oilSignDay(r) ? 'open' : !several(r) && mayEditInput(r) && oilAnswered(r) ? 'all' : '')
   /* REVISE A RECORDED OIL ANSWER from the row itself (owner, 29 Aug 26 — a
      mistaken "No OIL" used to be revisable only by nudging the input's
      times). No field edit rides along: the sheet re-opens over every
      applicable day with the standing answers pre-loaded (oilGate's force),
      priced off the saved row's own fields (draftOf), and Save rewrites
      row.oil alone — one batch, one undo step. The sync pass reads the new
-     answers off the notify like any other write. */
-  const reviseOil = (r: any) => {
-    const g = oilGate(draftOf(r), r, true)
+     answers off the notify like any other write.
+     `open` — "OIL?", the sign of a question nobody answered: it asks the days
+     still unanswered and leaves the others as they stand (chat 507's row 8,
+     D762); "OIL" is the revise, over the whole input. */
+  const oilPuts = useRef(0)
+  const reviseOil = (r: any, open = false) => {
+    /* what the row's button puts, of the input as it is handed: `all` over every day, else over the days still unanswered */
+    const ask = (x: any, all = !open) => oilGate(draftOf(x), x, idsOf(x).map(String), all ? { force: true } : { days: 'open' })
+    /* …AND THE INPUT AS IT IS NOW: an Undo while the question stands puts it back as a new object, and the answer went onto
+       the old one, "OIL decision updated" said and nothing saved (22 Dec 26) */
+    const liveOf = (): any => (INPUTS.indexOf(r) >= 0 ? r : (r.iid != null && INPUTS.find((x: any) => x.iid === r.iid)) || null)
+    const g = ask(r)
     if (g.kind !== 'ask') return
     setOilConf({
       ...g,
+      /* made afresh each time it is put, never the one before with its choice still made in it: an input gone and come back asks the very
+         same question, so a key made of the question kept his Yes lit, and a second press of Save wrote it (23 Dec 26) */
+      key: `${r.iid} ${++oilPuts.current}`,
+      again: () => { const live = liveOf(); return live ? ask(live) : null },
       /* headed for EVERYONE the one answer is written for (D762) — the words of the input's own window ("Ace +1"),
          as every other door of the question says it (ui/inputedit.tsx inputWho); the row's "OIL?" button for an
          input of several is new with D777, and headed it with the one man the record leads with (the second
          re-walk, RX2-2) */
       who: inputWho(r) || g.who,
-      commit: (dec: Record<string, number>) => {
-        /* an answer alone is a change to the record: who gave it, and when (D629). `mod` — the date the late rule
-           reads — is NOT moved by it, as before */
-        if (saveBatch(() => { r.oil = dec; stampChanged(r) })) HOOKS.toast('OIL decision updated', 'ok')
+      commit: (dec: Record<string, number>, same: boolean) => {
+        /* an answer alone is a change to the record, which keeps who last changed it and when (D629) — never who answered
+           (D2802). `mod` — the date the late rule reads — is NOT moved by it, as before */
+        const live = liveOf()
+        if (!live) { HOOKS.toast('That input is no longer there — nothing was saved', 'warn'); return }
+        /* …THE SAME QUESTION, OR NOTHING (D762, D783, D4356; ui/oilkey.ts): the people and the answers were compared here by hand,
+           and not the days, the hours that price them or the kind, so "OIL?" for Sunday wrote Sunday's Yes onto a duty an
+           Undo had put back on Saturday. Nothing is written, and it is put again for the input as it is now — where its row
+           would still ask, and EVERY day of it is this reader's to answer (his D2262; state/perms.ts mayAnswerOil, the rule the
+           save is held to: asked again of a man of a squadron he may only view, he was then told "Blocked: nothing was kept").
+           Where not, he is told */
+        if (!same) {
+          const tag = oilTag(live), may = mayAnswerOil()
+          const next = tag === 'open' || (tag && !open) ? askQuietly(() => ask(live, tag === 'all')) : null
+          if (next?.kind === 'ask' && next.plan.every(p => may(live, p.iso))) reviseOil(live, tag === 'open')
+          else HOOKS.toast(OIL_CHANGED, 'warn')
+          return
+        }
+        if (oilStands(live, dec)) return               // the answer that stands, given again
+        if (saveBatch(() => { live.oil = mergeOil(live, dec); stampChanged(live) })) HOOKS.toast('OIL decision updated', 'ok')
       },
     })
   }
@@ -859,7 +892,7 @@ export function InputsPage() {
                   const when = cardWhen(r, b0 != null ? isoOfOrd(b0) : g.iso, g.iso)
                   /* the card is handed the input's ONE record, as a list of one (ui/inputcard-model.ts) */
                   return <InputCard key={r.iid} id={r.iid} tid="inl" row facts={cardOf([r], undefined, when)} when={when}
-                    late={lateNoteOf([r], lateWord)} oil={oilSignNote(oilSignDay(r))} flash={isLit(r)} onOpen={() => openInput(r)}
+                    late={lateNoteOf([r], lateWord)} oil={oilSignWords(r)} flash={isLit(r)} onOpen={() => openInput(r)}
                     onDoc={() => { setDocView({ row: r }); notify() }} />
                 })}
               </Fragment>
@@ -875,7 +908,7 @@ export function InputsPage() {
           <tbody id="inBody">
             {rows.map((r: any) => {
               /* does it hold several PEOPLE? — the record's own list (owner D756), never how many records */
-              const team = several(r)
+              const team = several(r), tag = oilTag(r)
               /* WHO IT IS FOR AND WHO FILED IT ARE THE CARD'S OWN ANSWERS (ui/inputcard-model.ts cardOf), so the desktop
                  list, the phone's list and the opened day cannot say different things:
                  · `names` — EVERY person of a shared input, A to Z, wrapping in the Name column; never "Drifter +3"
@@ -1017,36 +1050,24 @@ export function InputsPage() {
                         deleted — a shared input's for everyone, asked first (the plan §3.13). What stays here is what
                         acts on the record WITHOUT opening it: the paperclip above, and the OIL chips of an input of
                         ONE person its reader may change. An input of several has ONE answer for everyone in it (owner
-                        D762, 11 Oct 26 — "whoever filed it, or an admin, gives it"), given in its window beside the
-                        names it is given for; no chip here, and no man in it has an answer of his own. */}
-                    {!team && mayEditInput(r) && <>
-                      {/* revise a recorded OIL answer in place (owner, 29 Aug
-                          26) — shown exactly where a decision exists to
-                          change (oilAnswered), same right as editing the row */}
-                      {oilAnswered(r) && <button type="button" className="roil" data-oilrev={inx} title="Change the OIL decision" aria-label="Change the OIL decision"
-                        onClick={() => reviseOil(r)}>OIL</button>}
-                      {/* AND THE SIGN WHEN NOBODY HAS ANSWERED YET (Fable F6,
-                          22 Sep 26). The revise control above appears only where
-                          an answer EXISTS, so a request whose question was asked
-                          and dismissed — a hand-over where the sheet was
-                          cancelled — showed nothing at all outside the mode. The
-                          bell is per-member, so it lights for the man and never
-                          for the scheduler who made the change. Same predicate
-                          family, same place, and it opens the same sheet. */}
-                      {!oilAnswered(r) && oilUnansweredDay(r) && <button type="button" className="roil ask" data-oilask={inx}
-                        title={`Nobody has answered the OIL question for ${oilDayLabel(oilUnansweredDay(r))} — tap to answer it`}
-                        aria-label={`Answer the OIL question for ${oilDayLabel(oilUnansweredDay(r))}`}
-                        onClick={() => reviseOil(r)}>OIL?</button>}
-                    </>}
-                    {/* …AND FOR AN INPUT OF SEVERAL PEOPLE TOO (owner D777, 12 Oct 26 — "the desktop List's 'OIL?' button
-                        shows for an input of several people too"). The one sign of a question nobody answered, for
-                        whoever may answer it (ui/inputedit.tsx oilSignDay): it opens the same question, and the
-                        answer is the input's ONE answer, for everyone in it (D762). Its answer, once given, is still
-                        changed in its window — no "OIL" chip here for an input of several, as above. */}
-                    {team && oilSignDay(r) && <button type="button" className="roil ask" data-oilask={inx}
-                      title={`${oilSignNote(oilSignDay(r))} — tap to answer it`}
-                      aria-label={`Answer the OIL question for ${oilDayLabel(oilSignDay(r))}`}
-                      onClick={() => reviseOil(r)}>OIL?</button>}
+                        D762, 11 Oct 26 — "whoever filed it, or an admin, gives it"), changed in its window beside the
+                        names it is given for; no man in it has an answer of his own, and here it has the "OIL?" button
+                        alone, while a day of it is unanswered (D777, below). */}
+                    {/* ONE OIL BUTTON A ROW AT MOST (owner D4356, 22 Dec 26 — "1A with 1 button"; `oilTag`, above, says which, and
+                        for whom). "OIL": revise a recorded answer in place (owner, 29 Aug 26), once every day has one */}
+                    {tag === 'all' && <button type="button" className="roil" data-oilrev={inx} title="Change the OIL decision" aria-label="Change the OIL decision"
+                      onClick={() => reviseOil(r)}>OIL</button>}
+                    {/* "OIL?": THE SIGN WHILE NOBODY HAS ANSWERED FOR SOME DAY OF IT (Fable F6, 22 Sep 26), asking the
+                        unanswered days alone. A request whose question was asked and dismissed — a hand-over where the
+                        sheet was cancelled — showed nothing at all outside the mode, and the bell is per-member, so it
+                        lights for the man and never for the scheduler who made the change; one with Saturday answered and
+                        Sunday not showed "OIL", as if all of it were. For an input of several people too (owner D777, 12
+                        Oct 26): the answer is the input's ONE answer, for everyone in it (D762), and once given it is
+                        changed in its window — no "OIL" here for an input of several, as above. */}
+                    {tag === 'open' && <button type="button" className="roil ask" data-oilask={inx}
+                      title={`${oilSignWords(r)} — tap to answer it`}
+                      aria-label={`Answer the OIL question for ${oilUnansweredWords(r)}`}
+                      onClick={() => reviseOil(r, true)}>OIL?</button>}
                   </td>
                 </tr>
               )
@@ -1072,10 +1093,10 @@ export function InputsPage() {
       {tab === 'med' && <MedicalView />}
       {/* the OIL ask (owner, 28 Aug 26) — the desktop row's OIL chip: Save runs the
           stashed commit with the day decisions, Cancel writes nothing */}
-      {oilConf && <OilConfirm who={oilConf.who} typeLabel={oilConf.typeLabel}
-        plan={oilConf.plan} prev={oilConf.prev}
+      {oilConf && <OilConfirm key={oilConf.key} who={oilConf.who} typeLabel={oilConf.typeLabel}
+        plan={oilConf.plan} total={oilConf.total} prev={oilConf.prev} asked={oilConf} again={oilConf.again}
         onCancel={() => setOilConf(null)}
-        onSave={dec => { const c = oilConf.commit; setOilConf(null); c(dec) }} />}
+        onSave={(dec, same) => { const c = oilConf.commit; setOilConf(null); c(dec, same) }} />}
     </div>
   )
 }

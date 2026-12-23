@@ -50,7 +50,7 @@ import { rosterOf } from '../engine/roster'
 import { addDays } from '../state/flyplan-model'
 import { HOOKS } from '../engine/hooks'
 import { inputsInMode } from './sans-calendar-model'
-import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, commitInput, draftOf, oilSignDay, oilSignNote } from './inputedit'
+import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, commitInput, draftOf, oilSignWords } from './inputedit'
 import { INPEDIT, setDocView, setInpEdit, setMedMove } from './pops'
 import { initCalDrag } from './caldrag'
 import { initCalPick, SWIPE_MIN } from './calpick'
@@ -1143,7 +1143,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
                   const when = cardWhen(r, it.b, iso)
                   return (
                     <InputCard key={it.key} id={it.key} tid="idy" facts={cardOf(it.rows, undefined, when)} when={when} flash={litOn.has(it.key)}
-                      late={lateNoteOf(it.rows, lateWord)} oil={oilSignNote(oilSignDay(r))} onOpen={() => openInput(r)} onKey={onLineKey(it)}
+                      late={lateNoteOf(it.rows, lateWord)} oil={oilSignWords(r)} onOpen={() => openInput(r)} onKey={onLineKey(it)}
                       onDoc={() => { setDocView({ row: r }); notify() }}>
                       {/* HANGS FROM THE CARD THE DELETE KEY ACTED ON (owner D1628, 4 Nov 26): the input window's Delete question
                           and this one are one question, so they look the same — a card at the control (ui/AskCard.tsx) */}

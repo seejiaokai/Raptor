@@ -14,54 +14,100 @@
    (ui/App.tsx), opened by ui/pops.ts OILLIST.
 
    WHAT IT LISTS IS READ LIVE (leavewar/sync.ts oilOpenOn), on every draw: an input answered in its own window while
-   the list is up leaves it, a new one filed on the day joins it, and the count is of what stands NOW. What is PICKED is
+   the list is up leaves it, a new one filed on the day joins it, and the count is of what stands NOW. It is the SQUADRON'S
+   list, never cut to what its reader may answer (row 9, 22 Dec 26): a duty naming men of two squadrons was hidden from
+   everyone but a master admin, and nobody was told of it. What is PICKED is
    this window's own, until Save; Later, ✕ and Escape throw the picks away and write nothing — what is left stays on the
    schedulers' bells. Save writes the picks as one command (ui/oilday.ts) and closes. */
 import { useEffect, useState } from 'react'
 import { INPUTS, inpById } from '../engine/inputs'
 import { enterForLine, tapLoses } from '../state/belltap'
 import { inputSqn } from '../state/inputsqn'
-import { me, pageUnit } from '../state/perms'
-import { NOTICES, noticeRun, noticeSpan, noticeLive, holidayLineAny } from '../state/notices'
+import { mayAnswerOil, pageUnit } from '../state/perms'
+import { noticeRun, holidayLineAny } from '../state/notices'
 import { notify } from '../state/store'
 import { openInputOnPage } from './topstate'
+import { addDays } from '../state/flyplan-model'
 import { todayIso } from '../state/units'
-import { oilOpenOn, useWarFacts } from '../leavewar/sync'
+import { LONGEST_RUN } from '../leavewar/absences'
+import { holidayOwnNameOf, nonWorkingFor, oilOpenOn, unitDayFacts, useWarFacts, type OilOpen } from '../leavewar/sync'
+import { eatAnswerTwin } from './AskCard'
 import { FloatWin } from './FloatWindow'
 import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
 import { cardOf, cardWhen } from './inputcard-model'
 import { monthItems } from './inputscal-model'
-import { adminOfList, saveOilDay, type OilPick } from './oilday'
+import { adminOfList, pickOn, saveOilDay, type OilPick, type OilPicked } from './oilday'
 import { holdCanSign, holdIsLast, holdLater, holdSave, holdSaid, holdStands, type SignHold } from './oilsign'
 import { OILLIST, setOilList } from './pops'
 import { useVersion } from './useStore'
 
-/* THE SQUADRON THE LIST IS FOR (the Plan audit's PB4, the blind read's R3 — the reshape plan §19, §19b): as it was opened
-   (a holiday just saved names its own squadron — leavewar/sync.ts tellHoliday); else the reader's own live holiday line for
-   exactly these dates, whose squadron it carries (the bell's tap — ui/topstate.ts openNotice hands over only the dates);
-   else the page's own squadron, as before (a published version loaded back, a put-back) */
-function listUnit(o: { from: string; to: string; unit?: string }): string {
-  if (o.unit) return o.unit
-  const m = me()
-  for (const n of NOTICES) {
-    const s = m != null && n.to === m ? noticeSpan(n) : null
-    if (s && s.u && s.a === o.from && s.b === o.to && noticeLive(n)) return s.u
-  }
-  return pageUnit('own', todayIso())
+// Two squadrons can have holidays on the same dates. Only the opener knows whose list it is (D2195).
+function listUnit(o: { unit?: string }): string {
+  return o.unit || pageUnit('own', todayIso())
 }
+
+/* THE HOLIDAY OF THE LIST'S RUN, AS IT STANDS NOW: its first and last day and its name, null once none is left (row 26 and
+   the read by seven, 22 Dec 26). The list stays up while the page behind it works (D641), so its holiday can be renamed,
+   shortened or undone there, and what was said when it opened — "Trip is now a public holiday", "Public holiday · Trip" —
+   went on being said. Asked of the HOLIDAY on the run's days, never of "a day off": the Saturday inside a Friday-to-Monday
+   holiday is off either way.
+   ITS NAME IS THE ONE EVERY PUBLIC HOLIDAY DAY OF THE RUN SHARES, read now and never as the opener had it: a holiday with no
+   name when the bell's line opened the list may have been given one since. Over holidays of several names, or one named and
+   one not, it says none: the first one's name would stand over the other's day. A weekend day is asked as any other: one
+   inside a longer holiday carries its name, one with a holiday of its own has its own, and an ordinary one is no holiday
+   and says nothing.
+   OVER THE WHOLE RUN, to the stop every read of a run has (LONGEST_RUN): at 400 days it spoke for days it had not read. */
+function holidayNow(from: string, to: string, unit: string): { from: string; to: string; name: string } | null {
+  let first = '', last = ''
+  const names = new Set<string>()
+  for (let d = from, n = 0; d <= to && n < LONGEST_RUN; d = addDays(d, 1), n++) {
+    if (unitDayFacts(unit, d).kind !== 'ph') continue
+    first = first || d; last = d
+    names.add(holidayOwnNameOf(unit, d))
+  }
+  return first ? { from: first, to: last, name: names.size === 1 ? [...names][0]! : '' } : null
+}
+/* THE TITLE'S DAYS: the first and last of the run that are off NOW. A Thursday-to-Friday holiday shortened to its Friday went
+   on being titled "Thu 16 – Fri 17 Jul". None off any more: the run it was opened for. Looked for from each end, so a run of
+   years costs no more than a week's (every weekend is off), and its last day is the last Save can answer: the title of a
+   thirteen-month run stopped eleven days short of it (22 Dec 26). */
+function titleRun(from: string, to: string, unit: string): string {
+  const firstOff = (at: string, step: 1 | -1): string | null => {
+    for (let d = at, n = 0; d >= from && d <= to && n < LONGEST_RUN; d = addDays(d, step), n++) if (nonWorkingFor(unit, d)) return d
+    return null
+  }
+  return noticeRun(firstOff(from, 1) ?? from, firstOff(to, -1) ?? to)
+}
+
+/* what an open list is now. ITS HOLIDAY GONE, the list a new holiday opened closes (`over`) — unless a weekend day of the run
+   still needs an answer (D782): then it stays for that, announcing nothing, with what is picked for the weekend kept. */
+function listNow(o: NonNullable<typeof OILLIST>, unit: string) {
+  const now = o.plain ? null : holidayNow(o.from, o.to, unit)
+  const gone = !o.plain && !now
+  const over = gone && o.fresh && !oilOpenOn(o.from, o.to, unit).length
+  return { now, gone, over, name: now ? now.name : '' }
+}
+/* a list opened for another run of dates, or another squadron, is another list: its picks start empty
+   (…and one opened by another sign-off box holds another name, or the same name for another saved plan of the day, whose
+   signatures are its own — ui/oilsign.ts holdStands: its picks start empty too) */
+const listKey = (o: NonNullable<typeof OILLIST>, unit: string): string =>
+  `${unit}|${o.from}|${o.to}|${o.hold ? `${o.hold.di}.${o.hold.role}.${o.hold.who}.${o.hold.plan ?? ''}` : ''}`
 
 export function OilDayList() {
   useVersion()
+  useWarFacts()                                        // a holiday taken away is the war's own change
   const o = OILLIST
   const unit = o ? listUnit(o) : ''
   /* (the window is the gate: an admin of the squadron it lists — at home, by Plan, or a master admin — PB4) */
   const refused = !!o && !adminOfList(unit)
-  useEffect(() => { if (refused) setOilList(null) }, [refused])
-  if (!o || refused) return null
-  /* a list opened for another run of dates, or another squadron, is another list: its picks start empty */
-  /* (…and one opened by another sign-off box holds another name: its picks start empty too) */
-  return <Body key={`${unit}|${o.from}|${o.to}|${o.hold ? `${o.hold.di}.${o.hold.role}.${o.hold.who}` : ''}`} from={o.from} to={o.to} unit={unit} name={o.name} fresh={!!o.fresh} plain={!!o.plain} hold={o.hold} />
+  const is = o ? listNow(o, unit) : null
+  const shut = refused || !!is?.over
+  /* (asked again for each list put up, `o`: a second one refused straight after the first is drawn as the first was, as
+     nothing, so on `shut` alone this did not run again, and the list stayed asked for until its reader could open it) */
+  useEffect(() => { if (shut) { setOilList(null); notify() } }, [shut, o])
+  if (!o || !is || shut) return null
+  return <Body key={listKey(o, unit)} from={o.from} to={o.to} unit={unit} name={is.name} said={o.fresh ? is.now : null} plain={!!o.plain || is.gone} hold={o.hold} />
 }
 
 /* the held sign-off, drawn (out of Body so that function stays readable — the code check's own rule) */
@@ -76,14 +122,17 @@ function HeldSign({ held }: { held: { label: string; sch: boolean; cs: string } 
 /* the lead of a list a holiday's own save opened: named by its own name, else by its day or days */
 const leadSaid = (name: string, from: string, to: string): string =>
   name ? `${name} is now a public holiday.` : from === to ? `${noticeRun(from, to)} is now a public holiday.` : `${noticeRun(from, to)} are now public holidays.`
-/* the foot's buttons: Close where nothing is left to answer, else Later and Save */
+/* the foot's buttons: Close where nothing is left to answer, else Later and Save. Each takes the list away, so the second tap of a
+   double tap presses nothing on what was under it (his design lesson 51; ui/AskCard.tsx eatAnswerTwin): Save twice opened an input of
+   the page behind — the walk of 23 Dec 26 */
 type ButtonPress = React.MouseEventHandler<HTMLButtonElement>
-function FootButtons({ empty, done, onClose, onLater, onSave }: { empty: boolean; done: number; onClose: ButtonPress; onLater: ButtonPress; onSave: ButtonPress }) {
-  if (empty) return <button type="button" className="abtn primary" data-testid="odl-close" onClick={onClose}>Close</button>
+const once = (press: ButtonPress): ButtonPress => e => { eatAnswerTwin(); press(e) }
+function FootButtons({ empty, some, onClose, onLater, onSave }: { empty: boolean; some: boolean; onClose: ButtonPress; onLater: ButtonPress; onSave: ButtonPress }) {
+  if (empty) return <button type="button" className="abtn primary" data-testid="odl-close" onClick={once(onClose)}>Close</button>
   return (
     <>
-      <button type="button" className="abtn ghost" data-testid="odl-later" onClick={onLater}>Later</button>
-      <button type="button" className="abtn primary" data-testid="odl-save" disabled={!done} onClick={onSave}>Save</button>
+      <button type="button" className="abtn ghost" data-testid="odl-later" onClick={once(onLater)}>Later</button>
+      <button type="button" className="abtn primary" data-testid="odl-save" disabled={!some} onClick={once(onSave)}>Save</button>
     </>
   )
 }
@@ -100,9 +149,26 @@ function footSaid(held: { cs: string; last: boolean } | null, rows: number, done
   return held.last ? 'Save: the rest stays unanswered for now' : 'Save: the next sign-off asks the rest'
 }
 
-function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: string; unit: string; name: string; fresh: boolean; plain: boolean; hold?: SignHold }) {
+/* EVERY PICK CUT TO ITS DAYS STILL OPEN, and dropped with none left, with a day open that it was not made for, with other people on
+   the input, or with another amount or another kind to it (ui/oilday.ts pickOn). Where nothing drops the SAME object comes back:
+   this is asked after every draw, and a new one each time would draw the list again without end */
+type Picks = Record<string, Exclude<OilPicked, string> | undefined>
+function cutPicks(picks: Picks, open: readonly OilOpen[]): Picks {
+  const now = new Map(open.map(o => [o.iid, o])), kept: Picks = {}
+  let cut = false
+  for (const [iid, p] of Object.entries(picks)) {
+    if (!p) continue
+    const o = now.get(iid), k = o ? pickOn(p, o) : null
+    if (k) kept[iid] = k
+    if (k?.days.length !== p.days.length) cut = true
+  }
+  return cut ? kept : picks
+}
+
+/* `said` — the new holiday it announces, as it stands now; null where it announces nothing */
+function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: string; unit: string; name: string; said: { from: string; to: string } | null; plain: boolean; hold?: SignHold }) {
   useWarFacts()                                        // a holiday taken away, a period changed: the list is read again
-  const [picks, setPicks] = useState<Record<string, OilPick | undefined>>({})
+  const [picks, setPicks] = useState<Picks>({})
   /* the squadron it lists' inputs only (D2195 — each squadron answers for its own; PB4: the line's squadron, never the
      reader's home) */
   const open = oilOpenOn(from, to, unit)
@@ -111,7 +177,18 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
   const found = open.map(o => ({ o, r: INPUTS.find((x: any) => String(x.iid) === o.iid) as any })).filter(x => x.r)
   const order = monthItems(found.map(x => x.r), { fPerson: 'all', fType: 'all', fSearch: '' } as any).map(it => it.rows[0])
   const rows = found.slice().sort((x, y) => order.indexOf(x.r) - order.indexOf(y.r))
-  const done = rows.filter(x => picks[x.o.iid]).length
+  /* A ROW IS ANSWERED WHILE A PICK STANDS ON IT, and a pick stands only while it covers every day open on the row now (ui/oilday.ts
+     pickOn): the lit button, the heading's count and what Save writes are one thing. A day opened again behind the list puts out
+     a pick that was not made for it. */
+  const pickOf = (o: OilOpen) => pickOn(picks[o.iid], o)
+  const done = rows.filter(x => pickOf(x.o)).length
+  const some = done > 0
+  /* A PICK FOR A DAY NO LONGER ASKED IS GONE FOR GOOD (row 26, then the four readers of its first fix, 22 Dec 26): after every
+     draw each pick is cut to its days still open. Only narrowed as it was read, it lit again when its day came back — the
+     holiday shortened and put back, or another holiday entered on the freed day, whose question he was never asked. What is
+     picked for a day still open stays: a holiday renamed, a weekend day off either way. The same for a pick whose people,
+     whose amount or whose kind changed: they back again, it is asked again. */
+  useEffect(() => { setPicks(p => cutPicks(p, open)) })
   /* "WHAT IS LEFT GOES TO THE SCHEDULERS' BELLS" IS SAID ONLY WHERE IT IS TRUE (the fresh read of the finished code, F3 —
      14 Oct 26). A scheduler's bell carries an OIL line only for a day that was MADE a holiday while something on it
      could earn (a stored notice — leavewar/sync.ts tellHoliday). The list is also opened by a published version loaded
@@ -121,15 +198,28 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
      (the narrow read of the fix, L1 and L2): with the told holiday's input picked and only a plain Saturday's left,
      nothing is promised; and a scheduler with no line of his own still reads what is true of the others' bells. */
   /* (the list's own squadron's lines only — PB5: another squadron's line on the same day goes to no bell of this list's) */
-  const belled = rows.some(x => !picks[x.o.iid] && x.o.days.some(d => holidayLineAny(d, unit)))
+  const belled = rows.some(x => {
+    const said = new Set(pickOf(x.o)?.days)
+    return x.o.days.some(d => !said.has(d) && holidayLineAny(d, unit))
+  })
   const close = (e?: React.MouseEvent<HTMLButtonElement>) => {
     // A click can put focus inside the list too. Only Escape or a keyboard press should bring the day back.
     if (!e || e.detail === 0) keysAfterOilList()
     setOilList(null)
     notify()
   }
-  const pick = (iid: string, v: OilPick) => setPicks(p => ({ ...p, [iid]: p[iid] === v ? undefined : v }))
-  const all = (v: OilPick) => setPicks(Object.fromEntries(rows.map(x => [x.o.iid, v])))
+  /* (the lit button pressed again lets go) */
+  const pick = (o: OilOpen, v: OilPick) =>
+    setPicks(p => {
+      const was = pickOn(p[o.iid], o)
+      return { ...p, [o.iid]: was?.v === v ? undefined : { v, days: o.days, who: o.who, amt: o.amt, type: o.type } }
+    })
+  /* "YES TO ALL" AND "NO TO ALL" PICK ONLY WHAT HE MAY ANSWER (D2262, D2310): the gate refuses a whole Save for one row that is
+     not his — a duty naming a man of another squadron — so that row is left to whoever can answer it, and the rest save */
+  const all = (v: OilPick) => {
+    const may = mayAnswerOil()
+    setPicks(Object.fromEntries(rows.filter(x => may(x.r, x.o.days[0]!)).map(x => [x.o.iid, { v, days: x.o.days, who: x.o.who, amt: x.o.amt, type: x.o.type }])))
+  }
   /* OPENED BY A SIGN-OFF BOX (his D2294, D2299, D2800 — ui/oilsign.ts): the name picked there is held, not written. Save
      writes the answers and then the name; Later writes the name with no answer, and the next press asks again; ✕ and
      Escape close the list as ever, and the hold goes with it — nothing is signed, and the next press asks again. */
@@ -166,10 +256,10 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
     openInputOnPage(iid, undefined, undefined, { door: 'card', ...o, asks: 'undrawn' })
   }
   return (
-    <FloatWin id="oilday" title={`OIL — ${noticeRun(from, to)}`} sub={plain ? undefined : name ? `Public holiday · ${name}` : 'Public holiday'}
-      testid="win-oilday" className="oildaywin" onClose={close}>
+    <FloatWin id="oilday" title={`OIL — ${titleRun(from, to, unit)}`} sub={plain ? undefined : name ? `Public holiday · ${name}` : 'Public holiday'}
+      testid="win-oilday" className="oildaywin" onClose={(e?: React.MouseEvent<HTMLButtonElement>) => { eatAnswerTwin(); close(e) }}>
       {/* a holiday with no name of its own is named by its day — never by the preset's word ("PH is now…": the walk, E1) */}
-      {fresh && <p className="odl-lead" data-testid="odl-lead">{leadSaid(name, from, to)}</p>}
+      {said && <p className="odl-lead" data-testid="odl-lead">{leadSaid(name, said.from, said.to)}</p>}
       {rows.length === 0
         ? <p className="sd-empty" data-testid="odl-empty">Nothing left to answer.</p>
         : <>
@@ -184,14 +274,14 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
           </div>
           {rows.map(({ o, r }) => {
             const when = cardWhen(r, o.last, o.days[0]!)
-            const p = picks[o.iid]
+            const p = pickOf(o)?.v
             return (
               <InputCard key={o.iid} id={o.iid} tid="odl" facts={cardOf([r], undefined, when)} when={when} late="" onOpen={() => openInput(r)}
                 action={<>
                   <button type="button" className={'upconf-seg' + (p === 'y' ? ' on-pick' : '')} aria-pressed={p === 'y'}
-                    data-testid={`odl-yes-${o.iid}`} onClick={() => pick(o.iid, 'y')}>Yes · {o.amt === 1 ? 'FO' : 'HO'}</button>
+                    data-testid={`odl-yes-${o.iid}`} onClick={() => pick(o, 'y')}>Yes · {o.amt === 1 ? 'FO' : 'HO'}</button>
                   <button type="button" className={'upconf-seg' + (p === 'n' ? ' on-pick' : '')} aria-pressed={p === 'n'}
-                    data-testid={`odl-no-${o.iid}`} onClick={() => pick(o.iid, 'n')}>No</button>
+                    data-testid={`odl-no-${o.iid}`} onClick={() => pick(o, 'n')}>No</button>
                 </>} />
             )
           })}
@@ -200,7 +290,7 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
         {/* with a sign-off held the foot says what Later, or Save, leaves (his D2859 — footSaid above) */}
         {/* (a name that would be refused for a missing time is promised by no line — Astra's red-team read, 2) */}
         <span className="upconf-need" data-testid="odl-left">{held && !holdCanSign(hold!) ? '' : footSaid(held ? { cs: held.cs, last: holdIsLast(hold!) } : null, rows.length, done, belled && done < rows.length)}</span>
-        <FootButtons empty={rows.length === 0} done={done} onClose={close} onLater={later} onSave={save} />
+        <FootButtons empty={rows.length === 0} some={some} onClose={close} onLater={later} onSave={save} />
       </div>
     </FloatWin>
   )

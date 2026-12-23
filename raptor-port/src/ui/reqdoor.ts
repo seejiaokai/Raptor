@@ -73,7 +73,7 @@ import { me } from '../state/perms'
 import { stampChanged } from '../state/inputstamp'
 import { notify } from '../state/store'
 import { oilAskPlan } from '../leavewar/sync'
-import { commitInput, commitInputEdit, draftOf, saveBatchX, askOilIfPending, dryRun, oilGate, inputWho } from './inputedit'
+import { commitInput, commitInputEdit, draftOf, saveBatchX, askOilIfPending, dryRun, oilGate, mergeOil, inputWho } from './inputedit'
 import { holdForOil } from './oilwait'
 import type { OilWait, OilWaitKind } from '../state/view'
 
@@ -184,6 +184,7 @@ function gated(o: {
   const w: OilWait = {
     kind: o.kind, lead: o.lead, places: o.places,
     gate: { who: o.who ? o.who() : g.who, typeLabel: g.typeLabel, plan: g.plan, prev: g.prev },
+    asked: g, gateNow: o.gate,
     redo: oil => { LANDED = null; const a = o.make(oil); w.landed = LANDED; return a },
     ask: () => { LANDED = null; const a = o.again(); w.landed = LANDED; return a },
   }
@@ -276,8 +277,12 @@ export function rowPut(key: any, id: any, seat?: SeatTake, oil?: Oil): RowAnswer
   return gated({
     kind: swap ? 'swap' : 'add', oil, make, iid,
     lead: swap ? (seat ? `Swapping ${csOf(pid)} and ${csOf(at)}` : `Putting ${csOf(pid)} in place of ${csOf(at)}`) : `Adding ${csOf(pid)} to ${inpLabel(p.inp)}`,
-    /* a replacement is asked of the NEW holder — the first man's answer was his own; a join of the input as it stands */
-    gate: () => { const q = here(); return q ? oilGate(swap ? { ...draftOf(q.inp), person: pid } : draftOf(q.inp), q.inp) : null },
+    // D762, D2195. Ask for the people who will share this answer after the drop.
+    gate: () => {
+      const q = here()
+      if (!q) return null
+      return oilGate(swap ? { ...draftOf(q.inp), person: pid } : draftOf(q.inp), q.inp, swap ? [pid] : [...people(q.inp), pid])
+    },
     ...(swap ? {} : { who: () => { const q = here(); return inputWho({ people: [...(q ? people(q.inp) : ids), pid].map(x => ({ p: x })) }) } }),
     /* the puck dropped on (a "+ add": the row's own name box), and the seat he was dragged from */
     places: [ridWriteKey(`g:${p.di}.${p.ri}${at ? p.rest : ''}`, DAYS), ...(F ? [F] : [])],
@@ -380,7 +385,9 @@ export function rowMove(fromKey: any, toKey: any, oil?: Oil): RowAnswer {
   return gated({
     kind: 'move', oil, make, iid: bi,
     lead: `Moving ${csOf(pid)} to ${inpLabel(b.inp)}`,
-    gate: () => { const e = ends(); return e ? oilGate(draftOf(e[1].inp), e[1].inp) : null },
+    /* asked for the people the row he joins will hold, him among them (chat 507's row 6: his own squadron's holiday was
+       never asked, and no bell rang for it) */
+    gate: () => { const e = ends(); return e ? oilGate(draftOf(e[1].inp), e[1].inp, [...people(e[1].inp), pid]) : null },
     who: () => { const e = ends(); return inputWho({ people: [...people(e ? e[1].inp : b.inp), pid].map(x => ({ p: x })) }) },
     places: [A, ridWriteKey(`g:${b.di}.${b.ri}${bat ? b.rest : ''}`, DAYS)],
     again: () => { const ka = posKey(A, DAYS), kb = posKey(B, DAYS); return !ka || !kb || !ends() ? 'none' : rowMove(ka, kb) },
@@ -414,7 +421,7 @@ export function rowMark(key: any, what: 'cx' | 'flag' | 'info', on: boolean, rea
   if (!on && (what === 'cx' || what === 'info') && inp[what]) {
     const iid = String(inp.iid), mark = what
     const find = (): any => INPUTS.find((x: any) => String(x.iid) === iid)
-    const gateOf = (x: any) => { const as = { ...x, [mark]: false }; return quietGate(() => oilGate(draftOf(as), as)) }
+    const gateOf = (x: any) => { const as = { ...x, [mark]: false }; return quietGate(() => oilGate(draftOf(as), as, people(as))) }
     const g = gateOf(inp)
     if (g && g.kind === 'ask') {
       TRYING = true
@@ -453,6 +460,7 @@ export function rowMark(key: any, what: 'cx' | 'flag' | 'info', on: boolean, rea
         /* what flashes when it is not answered: the row's own button */
         places: btnPlace(),
         gate: { who: inputWho(x) || gg.who, typeLabel: gg.typeLabel, plan: gg.plan, prev: gg.prev },
+        asked: gg, gateNow: () => { const x2 = find(); return x2 && x2[mark] ? gateOf(x2) : null },
         /* the answer and the take-off are ONE command — one Undo step (D816 reading 3); the board's own word for a
            row brought back is said here, because the press that asked it was answered "not done" */
         redo: oil => {
@@ -491,7 +499,7 @@ function unmark(inp: any, mark: 'cx' | 'info', oil?: Oil): RowAnswer {
   if (!inp) return 'none'
   const out = saveBatchX(() => {
     if (mark === 'cx') { inp.cx = false; delete inp.cxr } else delete inp.info
-    if (oil) inp.oil = { ...oil }
+    if (oil) inp.oil = mergeOil(inp, oil)
     stampChanged(inp)
     return true
   })

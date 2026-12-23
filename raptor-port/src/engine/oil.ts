@@ -3,7 +3,7 @@
    of one reads pending where it would write anyone's OIL record (amount or worked times) differently, until the day is
    published again: D592 (4), D2044, oilev.ts oilRuleShift): rules.ts ruleNow, which is VCONF outside a day judged by its kept settings */
 import { ruleNow } from './rules'
-import { oilAsks, inputUnitOf } from './inputs'
+import { oilAsks, inputUnitOf, idsOf, noneRemain } from './inputs'
 import { UNIT } from './unitview'
 import { parseHM } from './time'
 import { isStandalone, saExemptKind, saFlies, saAnyFlies, saDeskFlies } from './waves'
@@ -119,36 +119,48 @@ export function inputOilAmt(allday:any,s:any,e:any,unit?:any){
   const d=en-s;
   return d<=0?null:(d>=ruleFor('oilFullMin',unit)?1:0.5);
 }
+/* AN ANSWER IS YES OR NO, SO A YES GOES STALE ONLY WHEN THE HOURS MOVE ITS PRICE (chat 515, 22 Dec 26 — D762, and his
+   28 Aug 26 rule: "a positive answer the new hours no longer price"). The stored amount is what the question showed when
+   it was given; the credit reads it as yes or no and works the amount out from the hours (oilev.ts claimDefault). So the
+   hours as they stood and as they now stand are priced under ONE squadron's threshold — that of whoever is first named
+   after the save — and compared with each other, never with the stored number: a man leaving, or the "Full day of OIL"
+   line moving, is no reason to ask again. */
+export function yesStale(before:any,after:any,unit:any=inputUnitOf(after)):boolean{
+  return inputOilAmt(before.allday,before.s,before.e,unit)!==inputOilAmt(after.allday,after.s,after.e,unit);
+}
 /* THE ANSWERS A CHANGE LEAVES STANDING — the voiding rule as ONE function (the Inputs / SANS redesign, plan §3.13).
    The rule is the owner's of 28 Aug 26 and lived inline in the editor's save: the answers belong to the commitment as
-   it was acknowledged, so retyped out of the kinds that ask, or handed to ANOTHER man, they are all void; a POSITIVE
-   answer the new hours no longer price is dropped (the day reads unanswered again); a no (0) stays — hours cannot
-   change a no; a change of dates alone keeps them (an answer for a day no longer covered is inert to the credit
-   pass). Two callers, one answer: the save itself (ui/inputedit.tsx commitInputEdit) and the check on what a member's
-   command really changed (state/perms.ts) — a filer may answer for another man (D660), and what he did not answer
-   must be exactly what this leaves. `before` is the record as it stood (its person, its answers); `after` as it now
-   stands (its person, type and hours). A fresh object, or undefined when none stand. */
-export function voidedOil(before:any,after:any):Record<string,number>|undefined{
+   it was acknowledged, so retyped out of the kinds that ask, or with NOBODY it held left in it (inputs.ts noneRemain),
+   they are all void; a POSITIVE answer the new hours no longer price (yesStale, above) is dropped (the day reads
+   unanswered again); a no (0) stays — hours cannot change a no; a change of dates alone keeps them (an answer for a day
+   no longer covered is inert to the credit pass). Three callers, one answer: the question's gate (ui/inputedit.tsx
+   oilGate), the save itself (saveInputEdit there) and the check on what a member's command really changed
+   (state/perms.ts) — a filer may answer for another man (D660), and what he did not answer must be exactly what this
+   leaves. `before` is the record as it stood (its people, its hours, its answers); `after` as it now stands (its people,
+   type and hours); `unit` as yesStale takes it. A fresh object, or undefined when none stand. */
+export function voidedOil(before:any,after:any,unit:any=inputUnitOf(after)):Record<string,number>|undefined{
   const was=before&&before.oil;
   if(!was||!after)return undefined;
-  if(!oilAsks(after.type)||after.person!==before.person)return undefined;
-  const now=inputOilAmt(after.allday,after.s,after.e,inputUnitOf(after)), out:Record<string,number>={};
-  for(const k of Object.keys(was)){ if(was[k]>0&&was[k]!==now)continue; out[k]=was[k]; }
+  if(!oilAsks(after.type)||noneRemain(before,idsOf(after)))return undefined;
+  const stale=yesStale(before,after,unit), out:Record<string,number>={};
+  for(const k of Object.keys(was)){ if(was[k]>0&&stale)continue; out[k]=was[k]; }
   return Object.keys(out).length?out:undefined;
 }
 /* …AND ITS TWIN FOR A CHANGE MADE FROM A ROW ON THE SCHEDULE (owner D739 reading 4, D740 reading 4, 10 Oct 26 — "no OIL
    question is asked on the schedule when the hours change — the answer the input carries stays and the amount is worked
    out from the new hours"; the plan docs/superpowers/plans/2026-10-10-group-input-one-row-plan.md §4.7). The same first
-   rule — retyped out of the kinds that ask, or handed to ANOTHER man, every answer is void (a new holder has not
-   answered) — and then the difference: a Yes STAYS a Yes, at what the new hours give; a No stays a No. A schedule-side
+   rule — retyped out of the kinds that ask, or with nobody it held left in it, every answer is void (a new holder has
+   not answered) — and then the difference: a Yes STAYS a Yes, at what the new hours give; a No stays a No. A schedule-side
    change never DELETES a Yes: hours that price nothing leave the stored amount as it was (the credit is worked out from
-   the hours, so it earns nothing meanwhile, and the next hours re-price it). The 28 Aug 26 rule above is the input's
+   the hours, so it earns nothing meanwhile, and the next hours re-price it). HOURS WORTH WHAT THEY WERE WORTH leave every
+   answer as it was (22 Dec 26): a remark typed on the row, after the "Full day of OIL" line had moved, rewrote a Yes for a
+   day the input no longer covers (D731 (7)) and wrote a line of OIL history for it. The 28 Aug 26 rule above is the input's
    own window's. One caller: ui/inputedit.tsx commitInputEdit, for a scheduler's save made from a row. */
 export function repricedOil(before:any,after:any):Record<string,number>|undefined{
   const was=before&&before.oil;
   if(!was||!after)return undefined;
-  if(!oilAsks(after.type)||after.person!==before.person)return undefined;
-  const now=inputOilAmt(after.allday,after.s,after.e,inputUnitOf(after)), out:Record<string,number>={};
+  if(!oilAsks(after.type)||noneRemain(before,idsOf(after)))return undefined;
+  const now=yesStale(before,after)?inputOilAmt(after.allday,after.s,after.e,inputUnitOf(after)):null, out:Record<string,number>={};
   for(const k of Object.keys(was))out[k]=(was[k]>0&&now!=null)?now:was[k];
   return Object.keys(out).length?out:undefined;
 }

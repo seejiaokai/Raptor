@@ -1304,7 +1304,7 @@ export function routeClick(e: MouseEvent) {
          can be changed under it (the Opus read, F5 — a row was written on a day it no longer covered) */
       const here = (x: any) => !!DAYS[di] && inputCoversDate(x, DAYS[di].dt)
       let g: ReturnType<typeof oilGate> | null = null
-      if ((dest === 'g' || dest === 'u') && off(r)) { const say = HOOKS.toast; HOOKS.toast = () => {}; try { g = oilGate(draftOf(r), r) } finally { HOOKS.toast = say } }
+      if ((dest === 'g' || dest === 'u') && off(r)) { const say = HOOKS.toast; HOOKS.toast = () => {}; try { g = oilGate(draftOf(r), r, idsOf(r).map(String)) } finally { HOOKS.toast = say } }
       if (!g || g.kind !== 'ask' || !dryRun(() => !!acceptInput(di, find(), dest))) {
         const x = find()                       // a tried save puts every record back as a new object
         return x && run(x) ? 'done' : 'refused'
@@ -1319,6 +1319,7 @@ export function routeClick(e: MouseEvent) {
         places: [`sel:[data-acck="${k}"]`],
         /* headed for EVERYONE the one answer is written for (D762), as every other door of the question says it */
         gate: { who: inputWho(now) || g.who, typeLabel: g.typeLabel, plan: g.plan, prev: g.prev },
+        asked: g, gateNow: () => { const x = find(); return x && off(x) && here(x) ? oilGate(draftOf(x), x, idsOf(x).map(String)) : null },
         redo: oil => { const x = find(); return !x || !off(x) || !here(x) ? 'none' : run(x, oil) ? 'done' : 'refused' },
         ask: () => { const x = find(); return !x || !off(x) || !here(x) ? 'none' : press() },
       })

@@ -159,8 +159,8 @@ export function inputSqn(r: any, pageSqn: string): string {
  *    Q8): Saber, home 142 with a move to 149 saved for 1 Dec, opens on his 142 page the leave he filed there for 5 Dec —
  *    149's on its day, and his own; live there as it always was. Never wider: a moved master admin's old 142 duty on his
  *    new 149 home page is not let (the list never shows it there, D2729 Q8; H6).
- *  (An input he filed for others in a squadron he has since lost his right in — N9 — needs no case: no bell line can
- *  open it, state/notices.ts rightHolds; F19.) */
+ *  D2310, D2622. For a filing for others, rightHolds checks the saved line and oilPendingFor checks the
+ *  live question separately. Neither lets a former planner open it through the bell. */
 export function letOpenOn(r: any, pageSqn: string, pid: string | null): string | null {
   if (!r || r._new || !pageSqn || !pid || !holds(r, pid)) return null
   const own = inputSqn(r, pageSqn)

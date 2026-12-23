@@ -11,7 +11,7 @@ import { postingWaiting } from '../state/store'
 export function usePostingChoice(personId: string) {
   const opensOn = () => {
     const o: PostOutcome = postingWaiting(personId) ?? 'overseas'
-    return { picked: o, opened: o }
+    return { picked: o, opened: o, savedHere: null as PostOutcome | null }
   }
   const [choice, setChoice] = useState(opensOn)
   return {
@@ -19,10 +19,12 @@ export function usePostingChoice(personId: string) {
     picked: choice.picked,
     /** …and the one the form opened on or last saved: a choice counts as typed work only while it differs from this (D3613) */
     opened: choice.opened,
+    /** …and the one this very window has saved while it stayed open, null until it has */
+    savedHere: choice.savedHere,
     pick: (o: PostOutcome) => setChoice(c => ({ ...c, picked: o })),
     /** as the form opens */
     open: () => setChoice(c => (c.picked === c.opened ? opensOn() : c)),
     /** as a posting is saved and the window stays */
-    saved: () => setChoice(c => ({ ...c, opened: c.picked })),
+    saved: () => setChoice(c => ({ ...c, opened: c.picked, savedHere: c.picked })),
   }
 }

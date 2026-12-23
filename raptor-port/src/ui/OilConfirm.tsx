@@ -31,17 +31,12 @@
 import { useEffect, useLayoutEffect, useState, useRef } from 'react'
 import { clickedSurround } from './outside'
 import { useSheet } from './sheetfocus'
-import { oilDayLabel } from './inputedit'
+import { dowLabel, oilDayWords } from './oildaywords'
 import { DateCal } from './DateCal'
-import { useNoTextUndoBehind } from './AskCard'
-
-/* the day the question is about, with its year where that is not the year in hand — the one label every place that
-   names an OIL day uses (ui/inputedit.tsx oilDayLabel; `[CARD-CHECK-SEEN]` 8: "9 Jan" for a day of 2027) */
-const dLabel = (v: string) => oilDayLabel(v)
-/* …and, in the question's own sentence, its weekday before it — "Sat 18 Jul" (the wording of record, D837). Worked out
-   from the date's own numbers in UTC, so the day never shifts with the zone the browser is in. */
-const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const dowLabel = (v: string) => `${DOW[new Date(Date.UTC(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10))).getUTCDay()]} ${dLabel(v)}`
+import { eatAnswerTwin, useNoTextUndoBehind } from './AskCard'
+import { useSameAsk } from './oilkey'
+import { useWarFacts } from '../leavewar/sync'
+import type { OilAsked } from '../state/view'
 
 /* `lead`, `noLabel`, `yesLabel` — THE QUESTION PUT BEFORE A CHANGE ([OIL-ASK-NOTIFY], owner D783 — the pictures of
    record docs/mock/2026-10-12-oil-notify/*-swap-3-question-waits.png): a swap, an add or a move that raises the
@@ -64,12 +59,22 @@ const dowLabel = (v: string) => `${DOW[new Date(Date.UTC(+v.slice(0, 4), +v.slic
    solid as the main button, the eye no longer knew which to press — the right-hand button stays the one solid one.
    THE FIRST ANSWER TAKES THE KEYBOARD AS THE SHEET OPENS (K7), and the ✕ is the last Tab stop (L2 — ui/sheetfocus.ts).
    Picking an answer answers nothing by itself: the right-hand button still has to be pressed. */
-export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead, noLabel, yesLabel }: {
+/* `total` — HOW MANY NON-WORKING DAYS THE INPUT COVERS, where the question is about some of them only (the bell's, "Answer…",
+   the List's "OIL?" — ui/inputedit.tsx oilGate): the sentence then says WHICH days it asks about (owner D4357, 22 Dec 26;
+   ui/oildaywords.ts), and what the input covers where it asks about all of them. Without it, the days asked are all. */
+/* `asked`, `again` — THE QUESTION AS ITS GATE PUT IT, AND THE GATE ASKED AGAIN, both required (23 Dec 26 — his D762, D783, D4356):
+   the input behind the question can change while it stands, and an answer is good only for the question it was given to. The
+   sheet watches that itself (ui/oilkey.ts useSameAsk) and hands `same` on with the decisions, so no screen that draws it can
+   leave the check out; what is written, and what is said where it is not the same, is each host's own. */
+export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, asked, again, onSave, onCancel, lead, noLabel, yesLabel }: {
   who: string
   typeLabel: string
   plan: { iso: string, amt: 0.5 | 1 }[]
+  total?: number
   prev: Record<string, number>
-  onSave: (decisions: Record<string, number>) => void
+  asked: OilAsked
+  again: () => OilAsked | null
+  onSave: (decisions: Record<string, number>, same: boolean) => void
   onCancel: () => void
   lead?: string
   noLabel?: string
@@ -80,6 +85,8 @@ export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead,
      the page — and Ctrl+Z took the Remarks back behind it). The hold lives in the sheet itself, as every question card's
      does (AskCard.tsx), so no door that draws it can leave it out; it has no box to type in */
   useNoTextUndoBehind(true)
+  useWarFacts()                                              // a holiday saved behind it is the war's own change: watched too
+  const same = useSameAsk(asked, again)
   const multi = plan.length > 1
   const amt = plan[0].amt                                    // one window → one standing for every day
   const amtWord = amt === 1 ? 'FO — a full day' : 'HO — half a day'          // the several-days form's, left whole (D808)
@@ -93,13 +100,17 @@ export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead,
   const toggle = (d: string) => setSel(s => {
     const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n
   })
+  /* WHAT TAKES THE SHEET AWAY IS ONE PRESS: Save, Back, the ✕, the grey around it (his design lesson 51; ui/AskCard.tsx eatAnswerTwin).
+     The second tap of a double tap on its Save opened the input under it — the walk of 23 Dec 26 */
+  const back = () => { eatAnswerTwin(); onCancel() }
   const save = () => {
+    eatAnswerTwin()
     const dec: Record<string, number> = {}
     for (const p of plan) {
       const yes = mode === 'yes' || mode === 'all' || (mode === 'some' && sel.has(p.iso))
       dec[p.iso] = yes ? p.amt : 0
     }
-    onSave(dec)
+    onSave(dec, same())
   }
   const seg = (k: typeof mode, label: string, tid: string) => (
     <button type="button" className={'upconf-seg' + (mode === k ? ' on-pick' : '')} data-testid={tid} aria-pressed={mode === k}
@@ -126,14 +137,14 @@ export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead,
   return (
     /* role="presentation": the shade is nothing a screen reader should name; the sheet's ✕ and buttons take the keys */
     <div className="airpop upconf-pop oilconf-pop" data-testid="oilconf" role="presentation"
-      onClick={e => { if (clickedSurround(e, 'upconf-pop')) onCancel() }}>
+      onClick={e => { if (clickedSurround(e, 'upconf-pop')) back() }}>
       <div className="airpop-box upconf-box" ref={boxRef} tabIndex={-1} style={{ outline: 'none' }}>
         <div className="airpop-head"><b>OIL: {who}, {typeLabel}</b>
-          <button className="x" aria-label="Close" onClick={onCancel}>✕</button></div>
+          <button className="x" aria-label="Close" onClick={back}>✕</button></div>
         <div className="airpop-body upconf-body">
           {lead && <div className="oilconf-what oilconf-lead" data-testid="oilconf-lead"><b>{lead}</b></div>}
           {multi ? <>
-            <div className="upconf-h">This input covers {plan.length} non-working days (weekend / PH)</div>
+            <div className="upconf-h">{plan.length < total ? `This asks about ${oilDayWords(plan.map(p => p.iso), total, true)}` : `This input covers ${total} non-working days`} (weekend / PH)</div>
             <div className="oilconf-what">Each confirmed day earns <b>{amtWord}</b> of OIL. Which days does it deserve?</div>
             <div className="oilconf-answers">
               {seg('all', 'All days', 'oil-all')}
@@ -166,7 +177,7 @@ export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead,
         </div>
         <div className="airpop-foot upconf-foot">
           <span style={{ flex: 1 }}></span>
-          <button className="abtn ghost" data-testid="oilconf-cancel" onClick={onCancel}>{noLabel || 'Back'}</button>
+          <button className="abtn ghost" data-testid="oilconf-cancel" onClick={back}>{noLabel || 'Back'}</button>
           <button className="abtn primary" data-testid="oilconf-save" disabled={!ready} onClick={save}>{yesLabel || 'Save'}</button>
         </div>
       </div>

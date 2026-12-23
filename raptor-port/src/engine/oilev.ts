@@ -955,8 +955,10 @@ function keyedDecisions(ev: OilEvidence): OilDecisions {
   }
   return { ...d, items: pick(d.items, k => k), people: pick(d.people, k => k.slice(k.indexOf('|') + 1)) }
 }
-/** one input's part of the key — ONE spelling, shared with oilMovedInputsOnly below */
-const insSeg = (day: any, i: OilInputEv) => `${i.iid}:${claimWho(i)}:${i.type}:${i.acc}:${standEarns(standIn(day, i)) ? 'y' : 'n'}:${i.win ? i.win.join('-') : ''}:${i.ans == null ? '' : i.ans}`
+/** one input's part of the key — ONE spelling, shared with oilMovedInputsOnly below. The answer is Yes (1) or No (0), never
+ *  the amount stored beside it: the credit is worked from the hours and the Logic values, which have parts of their own, so a
+ *  Yes given again at another amount is no change to the day (the same rule as publish.ts oilAnsBoundOk, 22 Dec 26). */
+const insSeg = (day: any, i: OilInputEv) => `${i.iid}:${claimWho(i)}:${i.type}:${i.acc}:${standEarns(standIn(day, i)) ? 'y' : 'n'}:${i.win ? i.win.join('-') : ''}:${i.ans == null ? '' : i.ans > 0 ? 1 : 0}`
 
 /** WHEN ONLY THE INPUTS MOVED THE OIL KEY ([LEAVE-LATE-PUBLISHED], D109 / D114's "one act, one change"). A request
  *  edited after publishing moves its own window in the block's input projection, so the OIL comparison reads a change

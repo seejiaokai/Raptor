@@ -555,7 +555,8 @@ export const OPEN: Record<string, Opener> = {
   oilwait: {
     /* the question a weekend change raises before it is written: set by the door (state/view.ts setOilWait) */
     open: async () => {
-      await doing(() => setOilWait({ kind: 'add', lead: 'Earn OIL for this?', gate: { who: 'Viper', typeLabel: 'Training', plan: [{ iso: '2026-07-18', amt: 1 }], prev: {} }, redo: () => 'none', ask: () => 'none', places: [] }))
+      const put = () => ({ kind: 'ask', type: 'Training', ids: ['viper'], plan: [{ iso: '2026-07-18', amt: 1 as const }], prev: {}, total: 1 })
+      await doing(() => setOilWait({ kind: 'add', lead: 'Earn OIL for this?', gate: { who: 'Viper', typeLabel: 'Training', plan: put().plan, prev: {} }, asked: put(), gateNow: put, redo: () => 'none', ask: () => 'none', places: [] }))
     },
     outs: { Cancel: x('oilconf-cancel'), Escape: escape },
   },

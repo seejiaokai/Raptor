@@ -10,6 +10,35 @@
 
 23 Dec 26 on `claude/lw-month-line-sans-fyw` ([LW-MONTH-EDGES], his D3022, D3024; [SANS-CHIP-ON-SANS], his D2163). **New:** `e2e/monthline-leavewar.spec.ts` (the cyan line where each month starts, read off the picture on a phone and a desktop: every month's first day and no other, the date row pinned or not, every zoom, the join with undrawn months, no day box changed, never over a pinned column, nothing placed or measured in a pinch), `src/leavewar/ui/posting-already-sans.test.tsx` (no "SANS" choice for a man SANS already on the posting's day, on the three doors, by date; a waiting SANS posting never hides it; a stored SANS posting still opens lit; a window closes when its man is no longer on the war), `scripts/handpass/lw-monthline-perf.mjs` (what the lines cost, two builds paired: a year-long swipe and a held pinch). **Changed:** `src/leavewar/ui/Matrix.tsx` (`placeMonthLines`, `stretchMonthLines`, `th.mstart`; nothing placed in a pinch), `src/ui/pinchzoom.ts` (`onStretch`), `src/leavewar/ui/matrix.css` (`.lw-monthlines`), `src/leavewar/ui/outcomewords.ts` (`noSansFrom`, `outcomeOffered`), `BidPicker.tsx`, `SelectSheet.tsx` (they ask them).
 
+21 Dec 26, chat 488 — [LW-NEW-SQN-EMPTY]. `src/leavewar/msq-new-sqn-second-visit.test.tsx` checks late joiners’ rows and that the grid sizes missing months before measuring on leaving and returning.
+
+20 Dec 26, chat 486 — [C389-MSQ-FAULTS]. In `src/leavewar/sync.ts`, `oilOpenOn` lists the squadron’s unanswered
+inputs: the OIL list, its count, the hold before a sign-off and the put-back note all read it. Who may answer one is
+`src/state/perms.ts` (`mayAnswerOil`), asked by the filer's own bell and by "Yes to all" (22 Dec 26, chat 515).
+23 Dec 26, chat 536 — the sixth redesign of the input window. **New**, in `src/ui/`: `inputparts.ts` (the window's parts, one table) with `inputparts.test.ts`;
+`oilkey.ts` (what an OIL question is about, and the one check before its answer is written) with `oilkey.test.ts`; `inputafter.test.tsx` (what the window says before a
+save, held to the save itself); `msq-input-only-real-changes` (a change is what Save would write), `msq-input-shows-where-it-lands` ("Goes to" on a retyped rejected
+input), `msq-oil-same-question` (every door of the OIL question), `msq-input-window-draws-now` (a holiday behind the window; ALL AVAIL still named).
+Its fix round, the same day, **new** there: `msq-input-goes-to-followed` (where an input stands, changed behind its window), `msq-oil-waiting-drag` (a drag waiting on its
+OIL answer moves the input as it stands), `msq-input-answers-double-tap` (a double tap on an answer is one press).
+New tests of chat 515, the window and its answers (`src/ui/`): `msq-input-window-people`, `msq-input-window-people-stored` (after a reload), `msq-oil-list-question-people`, `follow-people.test.ts` (who an input's window is for); `msq-oil-answer-open-days` (D4356); `oildaywords.test.ts`, `msq-oil-days-named` (D4357); `msq-input-window-undo`, `undofollow.test.tsx` and `src/undo/restore-mark.test.ts` (D4359); `msq-input-hidden-parts` (a part the form does not draw is worth what is saved), `msq-input-picked-dates-title` (dates picked are always in sight), `msq-input-member-who-for` (a member's window on the schedule), `msq-oil-answer-stays-with-people` (an OIL answer belongs to the people and answers it was asked over), `msq-oil-lines-follow-draft` (the window's OIL lines). Others: `src/ui/msq-oil-list-fact.test.tsx` (that list, A1), `oil-list-picks.test.tsx` (a pick keeps its days; a
+signed answer is Yes or No), `oil-list-holiday-gone.test.tsx`, `peek-sans-key.test.ts` (the next-week preview's SANS by day);
+`src/leavewar/msq-holiday-lines.test.ts` and `msq-holiday-line-moves.test.ts` (each day of a holiday on one bell line);
+in `src/ui/`, whom a save leaves and what its answers become: `msq-oil-people-added`, `-doors`, `-heading`, `-replaced`,
+`-rowmove`, `-window` and `msq-oil-yes-no`; the days a question carries and the merge: `msq-oil-day-travels`, `msq-oil-day-signed`.
+From the read by seven (22 Dec 26), in `src/ui/`: `msq-oil-list-announces-now` (the list's holiday read now; a second
+holiday's list takes its place, picks and all), `msq-oil-list-whole-run` (its title and name over the whole run, past 400 days), `msq-oil-bell-same-window`, `msq-oil-list-follows-holiday` (a pick for a day no longer asked gone for good; the title and name as they stand), `msq-oil-long-input` (an input past 400 days), `msq-oil-same-answer`, `msq-oil-remark-reprice`,
+`msq-input-kind-and-people` and `msq-input-save-leaves` (ALL AVAIL out and the kind changed in one save), `msq-oil-bell-over-window` (the bell pressed over an unsaved window), `peek-crew-key` (the preview's squadron, names, CATs).
+`src/ui/topstate.ts` matches the input and day to the holiday list. `src/ui/inputedit.tsx` checks the people who will
+be on the saved input. Tests in `src/ui/` cover the filing squadron (`msq-oil-list-filed-sqn.test.tsx`), permissions,
+notices and the holiday question (`msq-bell-oil-own-sqn.test.ts` and `msq-bell-oil-own-sqn.test.tsx`).
+A filing for several men opening the OIL list from its true first day: `leavewar/msq-filing-first-day.test.ts` (chat 515).
+
+`src/leavewar/sync.ts` reads the postings for a squadron in `postingsOf` and checks each person’s dates in `withUsOn`.
+ALL AVAIL and `src/engine/roster.ts` (`crewOf`) share that check. `src/ui/oilsign.ts` checks a held name again before
+signing. Tests in `src/leavewar/with-us-one-posting.test.ts` compare the crowd and published day across squadrons.
+`src/ui/crew-with-us.test.ts` covers crew lists, availability, CUR CK and held signatures.
+
 20 Dec 26 on `claude/msq-guard-491` (chat 491, [LW-UNDO-LANDING-GAPS], D4276).
 `src/state/guard.ts` names the exit for one close. In `src/leavewar/ui/`, `SelectSheet.tsx` remembers the refusal
 and times a second press with `secondtap.ts`. It shows `blockedwords.ts`’s reason in `BlockedNote.tsx` or as a
@@ -53,6 +82,10 @@ head says why). **Changed:** `ui/PlacedLine.tsx` and `ui/placedfacts.ts` (every 
 box and half; the refused bid's remark and files on one quiet read-only line), `ui/BidPicker.tsx` and `ui/SelectSheet.tsx`
 (the note's line above Duration; a refused bid is never the Remarks box's — D4115), `state/store.ts` (`bidLanding`, moved
 out of `setCell` whole so the note asks the write's own checks).
+
+20 Dec 26 on `claude/msq-faults-486` (chat 487 — the four multi-squadron faults, the crew lists and the sign-off boxes): **new**
+`scripts/handpass/m486/host/` — the walk's driver `m-lib.mjs` (over `l441/host/host-lib.mjs`), its further steps `m-more.mjs` (the Board, the phone's drawer, filing for several, the OIL list, a holiday), its set-up steps `m-world.mjs`, the second probe `m-probe2.mjs` and `m-probe3.mjs` and the host's
+route probe `m-probe.mjs`; the host's own looks of 23 Dec 26, `m-536.mjs` (fit and wrapping) and `m-539.mjs` (a rejected input and OIL, D4441); evidence `docs/handpass/2026-12-20-msq-faults-486.md`, pictures on D (D3374).
 
 16 Dec 26 on `claude/lookback-fable-441` (chat 441 — the fresh Fable review of permissions, a walk of the frozen
 `4a3c1370c9`): **new** `scripts/handpass/l441/` — the host's driver `host/host-lib.mjs` (a copy of `n278/sc-lib.mjs`)
@@ -983,7 +1016,7 @@ removed); `src/engine/overlay.ts` gains `asIssuedOrder` and `issuedRowOf`, and t
 itself as well as its mark; `src/engine/slots.ts acceptInput` (the issued order); `src/engine/publish.ts` (the people
 step gives a swapped-out man's seat back as its own change); `src/engine/oilev.ts` (the membership-only pass for a
 Personal input's ALL AVAIL, back); `src/state/inputstamp.ts` gains `stampWho`; `src/state/person-delete.ts` (who filed
-an input passes on with a deleted filer); `src/ui/inputedit.tsx` gains `ownPartSave`, `oilSignDay`, `oilSignNote`, and
+an input passes on with a deleted filer); `src/ui/inputedit.tsx` gains `ownPartSave`, `oilSignDay`, `oilSignWords`, and
 `reassignInput` passes "By" on; `src/ui/reqdoor.ts rowPut` (the Personal refusal withdrawn); `src/ui/InputCard.tsx`
 (the "OIL?" tag — the `oil` prop), `src/ui/InputsCal.tsx` and `src/ui/InputsPage.tsx` (the tag on both cards; the
 desktop row's "OIL?" button for an input of several); styles `scheduler/25-inputs-calendar.css` (`.icard .oiltag`) and
@@ -1607,6 +1640,10 @@ Empty since 10 Dec 26 (chat 339): every one of the 172 has its row. The heading 
 | `pagedownload.ts` | Non-component helpers for pageload: `pageDownload` makes a lazy page with its source path, `isDownloadFailure` recognises a page file that failed to download in any browser, plus the build's page-file list. Used by Shell and Login. |
 | `pageload.tsx` | Wraps a lazily downloaded page (Leave War, Tracker) so a failed download shows a "Couldn't open" card with Retry, which reloads the app, instead of blanking the whole app. A hidden pre-warm shows nothing. Used by Shell. |
 | `pen.ts` | The app's one pencil icon drawing, `PEN_INNER`, plus `penSvg` for the string-built screens. React's `PenIcon` in icons.tsx reuses it, so every edit pencil looks the same on every device. Used by board, interactions and icons. |
+| `undofollow.ts` | How an open window follows his own Undo or Redo (D4359): `useUndoMark`, and the sentences the Undo's note adds. The input window reads it; the other boxes will (D4360, [UNDO-BOXES-FOLLOW]). |
+| `inputparts.ts` | The parts of an input's window, ONE table (`PARTS`): the draft's keys each part owns, its words, when its box is drawn and what Save would write of it. `changedParts` answers "has anything changed?" for the ✕, Save and the unsaved count; `settleParts` takes a part with no box from the record (D4359, D4360). A new part of the window is a row here. |
+| `oilkey.ts` | What an OIL question is about, as one value (`askKey`), and the one check before its answer is written (`stillAsks`; `useSameAsk`, run by `OilConfirm.tsx`): the gate would still put this same question (D762, D783, D4356). |
+| `oildaywords.ts` | The one way unanswered OIL days are named (D4357): the input window's line, the question's heading, the "OIL?" note on the List and on an opened day's card. |
 | `peoplepick-model.ts` | The people picker's readings, split out of PeoplePick.tsx: who the picker offers (archived, placeholders and non-SANS people left out where they do not apply) and what is wrong with the people picked. Used by the Input window. |
 | `pinchzoom.ts` | Shared pinch-to-zoom for the Scheduler Board's desktop layout on a phone, Quals' table and the Leave War grids. It stretches the thing as a picture while fingers move, writes the zoom once at lift, and holds off the browser's own pinch. |
 | `placedline.ts` | Builds the small-print "Placed by X · date, time" line, with "for Y" or a people count and "changed by", from an input's filer and modified stamps. `placedLine` is shown on the SANS and Inputs calendars' opened day, the List, the editor foot and the document viewer. |

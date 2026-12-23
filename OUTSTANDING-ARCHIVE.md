@@ -9309,6 +9309,34 @@ short: `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`. The `/overnight` guide is not c
 **His call, 18 Dec 26 (chat 472, "Yes to all", after each was explained):** the leave-kinds branch closed — deleted on GitHub, its tip already inside `main`; (2) 880 brought to `main` by chat 472 — D3090 and [TEST-WEAKEN-GUARD] word for word, D3090's line placed under the general page's §Order of work, as the line it followed on 880 has since left that page; (3) 840 to be brought in by a fresh chat: `main` merged in, its one code clash (the start-up file) settled by Astra, read blind by two fresh Astras and Opus, and walked on the running app (Escape and the movable windows, phone and desktop, the readout on and off) before his "merge live". The original hold, Vercel's daily build limit of 24 Nov, no longer applies (GitHub preview links since D3356).
 
 
+*Moved here 2026-12-22 by backlog-archive.mjs ([QCARD-REDESIGN]). Forward facts: `.claude/decisions-full/design.md`.*
+
+### [QCARD-REDESIGN] The question card redesigned once, for every card that hangs from a pressed control (his D3361, 5 Dec 26, chat A297) — OPEN: he picked look A, Panel (D3614); the build is next, a job of its own
+
+**Picked 5 Dec 26 (D3614, card 123):** look A, "Panel" — the menus' own dark surface and edge, buttons unchanged; the
+drawing of record `raptor-port/docs/mock/2026-12-05-qcard-redesign/A-*.png` (its README has every number; its report
+`raptor-port/docs/superpowers/briefs/2026-12-05-qcard-redesign-draw-report.md`). **The build:** the shared card
+(`ui/AskCard.tsx`, `27-ask-card.css`) and the input window's own copy (`.inped-xask` in `25-inputs-calendar.css`,
+`InputWindow.tsx`) — fold the copy into the one card or style both alike; the Leave War posting's card (`.askcard` in
+`.bidsheet`, `bidpicker.css`) looked at first, it was not drawn; a test naming D3614; the drawing check against `A-*`.
+**Found while drawing, a fault to fix with it:** on a desktop Tab leaves the input window's "Close it and lose them?"
+card into the form behind it (four Tabs from Keep editing reached Person, "several", Type help, Type —
+`measures.json` `today-close-desktop.tabWalk`); maybe the same as the handoff's 5 Dec Leave War Tab-trap note.
+
+**What:** the small card a question hangs in from the control pressed (D1626, D1627 — today the input window's "Close it
+and lose them?", "Open the other input and lose them?", "Delete this input for all N people?", "Take yourself out of
+this input?", the Delete key's card, the Leave War posting's delete; G1's "Discard what you typed?", D3349, not yet
+built) gets one new look, the same on every such card. He asked whether the app's colours were the agent's choice and
+"not something more dark and cool design?"; the agent explained the card is the app's own (D1496) and offered this or
+the discard card alone; he chose everywhere, his look first (D3361).
+**Steps:** (1) two or three directions drawn on the real app, at his iPhone's size (402 × 874) and a desktop's, on a
+real card (G1's discard card at a pick, and one built card such as "Close it and lose them?"), each beside today's,
+a fresh Fable designing (a tough screen-design job, his rule of 21 Nov 26); his rulings that bound it named on the page
+(where the card hangs, how it closes, no glow, the Raptor look made cleaner, button sizes); the reading in D3361's row
+(full-screen questions not included) put to him; (2) his pick; (3) built for every card, held by a test naming D3361,
+the drawing check run against the approved picture. **Not** G1's build — G1 waits on cards 116–122 and draws its card
+in whatever look this settles.
+
 *Moved here 2026-12-23 by backlog-archive.mjs ([CSS-SCOPE-GUARD]). Forward facts: `raptor-port/src/ui/css-wrapper-css.test.ts`.*
 
 ### [CSS-SCOPE-GUARD] A rule begun at `body`, `html` or `:root` inside a page's wrapper matches nothing (skill notes 728 and 967; filed 20 Nov 26 by the skill-notes review)

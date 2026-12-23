@@ -39,6 +39,7 @@ const ALLOWED: Record<string, { n: number; why: string }> = {
   'state/seeds.ts': { n: 1, why: 'the seed: the whole roster emptied before the seed is laid' },
   'state/demoseed.ts': { n: 6, why: 'the demo seed: picks its seeded men out of the demo\'s one squadron by callsign and seat, before the second squadron\'s people are seeded — and, seeding 149 (step 4, seedDemo149), puts the placeholders back last in the people\'s key order' },
   'ui/peoplepick-model.ts': { n: 1, why: 'the two placeholders (ALL AVAIL, ALL) — on every squadron\'s schedule, nobody\'s own' },
+  'ui/peek.ts': { n: 1, why: 'the next-week preview\'s redraw key (facesSig): a change check on what each puck shows, never a list anyone reads — a row there can name a man of another squadron, or one with no squadron that day' },
   'probe-bridge.ts': { n: 1, why: 'the developer\'s test bridge hands the browser tests the whole record' },
   /* (state/accounts.ts linkablePeople and ui/UsersPanel.tsx's list left this list in batch 1's second half, §4 item 1:
      both read the page's squadron through rosterOf — ui/userslist-model.ts) */

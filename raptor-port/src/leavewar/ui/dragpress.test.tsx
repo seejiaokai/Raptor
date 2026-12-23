@@ -387,6 +387,21 @@ it.each([a, b])('D4240 a Delete from %s offers retry only while a selected entry
   expect(readRows()).toEqual(saved)
 })
 
+/* the posting just saved here ran at once and made him SANS: the choice he saved stays lit, so a second press is that same
+   posting again and never Overseas Sqn, which would archive him (the ninth read, 23 Dec 26) */
+it('a SANS posting run at once, its words refused: SANS stays lit, and a second press never archives him (D2163, D3164, D4240)', () => {
+  const { confirm } = postingDraft(a, 'sans')
+  setConflictChecker(() => activeEnvelope()?.type === 'lw.reqmeta' ? 'Words changed elsewhere' : null)
+  confirm()
+  setConflictChecker(null)
+  expect(PEOPLE[personId]!.san, 'the posting has run').toBe(true)
+  expect.soft(screen.queryByTestId('sel-po-sans')?.getAttribute('aria-pressed')).toBe('true')
+  expect.soft(el('po-line').textContent).toBe('On 20 Jul: becomes SANS.')
+  click('po-confirm')
+  expect(getState().postOuts[personId]).toMatchObject({ poOutcome: 'sans' })
+  expect(!!PEOPLE[personId]!.archived).toBe(false)
+})
+
 it.each(['overseas', 'sans', 'in'] as const)('D4240 a successful posting (%s) followed by refused words leaves the posting form open', outcome => {
   const { n, done, confirm } = postingDraft(a, outcome)
   const profile = () => db.read('profile:' + personId)
