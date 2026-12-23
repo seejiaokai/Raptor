@@ -76,6 +76,18 @@ export function remembered(): Like {
     return v
   }
 }
+/* ONE FOR ONE, IN ORDER (D3283): how the lines of two runs pair where any of the one could be any of the other. As many
+   pairs as the shorter run has, and no pair crossing another. Likeness is asked only where one run is longer, to say which
+   of its lines go without; where none is more alike, the first ones are taken. One body for the lines left over between
+   two standing lines (pairLines) and for the copies of one wording in a list put in a new order (sameLines): written
+   twice, the second let the most alike pair go first and crossed two lines nobody had swapped. */
+function inOrder(old: string[], live: string[], like: Like): Place[] {
+  const pairs = Array.from({ length: Math.min(old.length, live.length) }, (_, k): Place => [k, k])
+  if (old.length === live.length || !pairs.length) return pairs
+  const likeness = old.map(x => live.map(y => like(x, y)))
+  const best = likePairs(likeness)
+  return best.score > pairsScore(likeness, pairs) + 1e-9 ? best.pairs : pairs
+}
 export function sameLines(a: string[], b: string[], worded: [Naming, Naming], formed?: [Naming, Naming],
   like: Like = () => 0): Place[] {
   // A line without a wording goes by its reading: it can stand, and is never a line that was retimed.
@@ -85,18 +97,20 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   })
   const wordsA = wordings(a, worded[0]), wordsB = wordings(b, worded[1])
   const over = [without(wordsA, wordsB), without(wordsB, wordsA)]
-  // The wordings joined by their formations. A wording names some only where all its lines that day name the same, as
-  // nothing says which of its lines is the one left over.
+  // The wordings joined by their formations. Nothing says which line of a wording is the one left over, so a wording left
+  // over stands for every formation its lines of that day name. It is joined only where they all name the same, and
+  // where they do not it still counts against "exactly one" for each of them: a line of it may be that formation's
+  // second line left (VIPER 101 0600 and VIPER 102 0700 are one wording, as the reader takes both numbers for times).
   const linked = new Map<string, string>()
   if (formed) {
-    const named = (left: string[], wording: string[], lines: string[], name: Naming) => left.map(words => {
-      const names = new Set(lines.filter((_, i) => wording[i] === words).map(name))
-      return names.size === 1 ? [...names][0] : null
-    })
+    const named = (left: string[], wording: string[], lines: string[], name: Naming) =>
+      left.map(words => [...new Set(lines.filter((_, i) => wording[i] === words).map(name))])
     const old = named(over[0], wordsA, a, formed[0]), live = named(over[1], wordsB, b, formed[1])
-    const once = (names: (string | null)[], name: string) => names.filter(x => x === name).length === 1
-    old.forEach((name, i) => {
-      if (name !== null && once(old, name) && once(live, name)) linked.set(over[0][i], over[1][live.indexOf(name)])
+    const once = (names: (string | null)[][], name: string) => names.filter(x => x.includes(name)).length === 1
+    old.forEach(([name, ...others], i) => {
+      if (name === null || others.length || !once(old, name) || !once(live, name)) return
+      const j = live.findIndex(x => x.length === 1 && x[0] === name)
+      if (j >= 0) linked.set(over[0][i], over[1][j])
     })
   }
   const stood = (i: number, j: number) => a[i] === b[j]
@@ -166,8 +180,9 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   if (places.length === all && places.filter(([i, j]) => stood(i, j)).length === allStood) return places
 
   // No choice keeps the order. The number is then the same for every one of them, but the lines named are not. Lines that
-  // read the same are taken first with first, as nothing tells them apart; of the others the most alike first, and of
-  // those as alike the earlier.
+  // read the same are taken first with first, as nothing tells them apart. The lines of one wording still free are then
+  // taken one for one in their own order (inOrder, D3283), so the list's new order never crosses two lines that look
+  // alike: TANKER 0600, TANKER 0610 under a line dragged above them are still the first and the second TANKER.
   const taken: Place[] = []
   const goneA = new Set<number>(), goneB = new Set<number>()
   const take = (i: number, j: number) => {
@@ -179,24 +194,34 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     const j = b.findIndex((_, j) => !goneB.has(j) && stood(i, j))
     if (j >= 0) take(i, j)
   })
-  for (const test of [retimed, reformed]) {
-    const free: Place[] = []
-    a.forEach((_, i) => {
-      if (!goneA.has(i)) b.forEach((_, j) => { if (!goneB.has(j) && test(i, j)) free.push([i, j]) })
+  const free = (wording: string[], gone: Set<number>) => {
+    const places = new Map<string, number[]>()
+    wording.forEach((words, i) => {
+      if (gone.has(i)) return
+      const list = places.get(words)
+      if (list) list.push(i)
+      else places.set(words, [i])
     })
-    // A line with one line to go to, which no other line can go to, has no likeness to be asked.
-    const ways = [new Map<number, number>(), new Map<number, number>()]
-    for (const place of free) ways.forEach((count, side) => count.set(place[side], (count.get(place[side]) ?? 0) + 1))
-    const ranked = free.map(([i, j]) =>
-      ({ i, j, likeness: ways[0].get(i) === 1 && ways[1].get(j) === 1 ? 0 : like(a[i], b[j]) }))
-    ranked.sort((x, y) => y.likeness - x.likeness || x.i - y.i || x.j - y.j)
-    for (const { i, j } of ranked) if (!goneA.has(i) && !goneB.has(j)) take(i, j)
+    return places
   }
+  const freeA = free(wordsA, goneA), freeB = free(wordsB, goneB)
+  const again: Place[] = []
+  for (const [words, old] of freeA) {
+    const live = freeB.get(words) ?? []
+    for (const [x, y] of inOrder(old.map(i => a[i]), live.map(j => b[j]), like)) again.push([old[x], live[y]])
+  }
+  for (const [i, j] of again.sort((x, y) => x[0] - y[0])) take(i, j)
+  // By formation there is one line each day and nothing to choose.
+  a.forEach((_, i) => {
+    if (goneA.has(i)) return
+    const j = b.findIndex((_, j) => !goneB.has(j) && reformed(i, j))
+    if (j >= 0) take(i, j)
+  })
   return taken
 }
 
 /* The lines of a wave and the day's notes: what is left between the same two standing lines pairs one for one, as many
-   pairs as there can be, each pair one changed line. The most alike pair first and, where none is more alike, in order, as
+   pairs as there can be, each pair one changed line. In order, and where one side has more the most alike in that order, as
    the traffic marks pair them (D3283): "HELO removed, TANKER 0900 to 0910", never "HELO to TANKER 0910".
    `same` is where a wave's known lines stand on the two days (sameLines, D4313). One that reads differently is one word to
    the lineup, so it stands, a new order is asked of it as of any other line (D4309), and it is one changed line besides.
@@ -224,14 +249,7 @@ export function pairLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like
       live = live.filter(x => x !== j)
     }
     if (old.length && live.length) {
-      const inOrder = Array.from({ length: Math.min(old.length, live.length) }, (_, k): [number, number] => [k, k])
-      let chosen = inOrder
-      // As many on each side leaves one way to pair them without crossing.
-      if (old.length !== live.length) {
-        const likeness = old.map(i => live.map(j => like(a[i].word, b[j].word)))
-        const best = likePairs(likeness)
-        if (best.score > pairsScore(likeness, inOrder) + 1e-9) chosen = best.pairs
-      }
+      const chosen = inOrder(old.map(i => a[i].word), live.map(j => b[j].word), like)
       lines.push(...chosen.map(([x, y]): Pair<number> => [old[x], live[y]]))
       const paired = [new Set(chosen.map(p => p[0])), new Set(chosen.map(p => p[1]))]
       old = old.filter((_, k) => !paired[0].has(k))

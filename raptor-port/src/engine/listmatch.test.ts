@@ -149,3 +149,48 @@ it('D4166 D4308 the copies that wait are the ones that make the most replacement
   // A copy on a removed row never waits: its row's own line covers it.
   expect(replaced([at('a', 'all', false)], [at('a', 'bane')]).size).toBe(0)
 })
+
+it('D3283 D4313 in a new order the lines of one wording are taken one for one in their own order', () => {
+  const like = (a: string[], b: string[]) => sameLines(a, b, [letter, letter], undefined, lineup.alike)
+  // The most alike pair first (T 0610 with T 0710) would cross them: nobody swapped two TANKERs.
+  expect(like(['T 0600', 'T 0610', 'S'], ['S', 'T 0710', 'T 0730'])).toEqual([[2, 0], [0, 1], [1, 2]])
+  expect(like(['T 0600', 'T 0900', 'S'], ['S', 'T 0910', 'T 0610'])).toEqual([[2, 0], [0, 1], [1, 2]])
+  // One day has more: likeness says which goes without, and the rest still keep their order.
+  expect(like(['T 0600', 'T 0610', 'T 0900', 'S'], ['S', 'T 0710', 'T 0910'])).toEqual([[3, 0], [1, 1], [2, 2]])
+  expect(like(['S', 'T 0710', 'T 0910'], ['T 0600', 'T 0610', 'T 0900', 'S'])).toEqual([[0, 3], [1, 1], [2, 2]])
+  // Two wordings, each in its own order, whatever the other does.
+  expect(like(['T 1', 'U 1', 'T 2', 'U 2', 'S'], ['S', 'U 3', 'T 3', 'T 4', 'U 4'])).toEqual([[4, 0], [0, 2], [1, 1], [2, 3], [3, 4]])
+  // As many on each day: nothing is asked.
+  let times = 0
+  sameLines(['T 0600', 'T 0610', 'S'], ['S', 'T 0710', 'T 0730'], [letter, letter], undefined, () => { times++; return 0 })
+  expect(times).toBe(0)
+})
+
+it('D3283 D4313 two retimed lines of one wording never cross, whatever else moved', () => {
+  // a source that cannot fall into a short cycle
+  let state = 554
+  const rnd = (n: number) => {
+    state = (state + 0x6D2B79F5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) % n
+  }
+  const line = () => 'TSU'[rnd(3)] + ' 0' + (6 + rnd(4)) + rnd(6) + '0'
+  let newOrder = 0
+  for (let k = 0; k < 4000; k++) {
+    const a = Array.from({ length: 2 + rnd(5) }, line), b = Array.from({ length: 2 + rnd(5) }, line)
+    const places = sameLines(a, b, [letter, letter], undefined, lineup.alike)
+    if (places.some(([i, j]) => places.some(([p, q]) => i < p && j > q))) newOrder++
+    const again = places.filter(([i, j]) => a[i] !== b[j])
+    for (const [i, j] of again) for (const [p, q] of again) if (a[i][0] === a[p][0] && i < p) expect(j < q, JSON.stringify([a, b])).toBe(true)
+  }
+  expect(newOrder).toBeGreaterThan(1000)
+})
+
+it('D4313 a wording whose lines name different formations counts against "exactly one" for each of them', () => {
+  // a1 and a2 are one wording and both are left over; b1 names formation 1 as well: two lines are left for it.
+  expect(formed(['a1', 'a2', 'b1'], ['c1'])).toEqual([])
+  expect(formed(['c1'], ['a1', 'a2', 'b1'])).toEqual([])
+  // With a2 gone it is the only line left for formation 1, as before.
+  expect(formed(['a2', 'b1'], ['c1'])).toEqual([[1, 0]])
+})

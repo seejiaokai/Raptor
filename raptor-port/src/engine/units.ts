@@ -87,7 +87,9 @@ const words = (list: Entry[]) => list.map(x => x.word)
 // its row is new or gone: a row that stays never stands in for a namesake that
 // left, and two namesakes that left are still two. A line naming none says nothing.
 function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: string) => string | null {
-  const callsign = (cs?: string) => (cs ?? '').trim().toLowerCase()
+  // Read as the in-time reader beside it reads it (parseReportingLines), so one that is no text (a number, in hand-made
+  // data) is its figures and never stops the count.
+  const callsign = (cs?: unknown) => String(cs ?? '').trim().toLowerCase()
   const there = new Set((other.formations || []).map(f => f.rid).filter(Boolean))
   const rows = (wave.formations || []).map(f => ({ cs: callsign(f.cs),
     name: f.rid && there.has(f.rid) ? 'row ' + f.rid : 'callsign ' + callsign(f.cs) }))
@@ -109,7 +111,13 @@ function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: strin
 // never a line that lost its time: nobody moved it.
 function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: string[], keys: string[]): Unit[] {
   const { addr } = e
-  const from: string[] = JSON.parse(e.from!), to: string[] = JSON.parse(e.to!)
+  // A line that is no text (hand-made data) is read as the in-time reader reads it: by its figures, and as a blank line
+  // where there is nothing. A list that is none is a list of that one thing. So neither stops the count.
+  const texts = (json: string): string[] => {
+    const list: unknown = JSON.parse(json)
+    return (Array.isArray(list) ? list : [list]).map(x => String(x ?? ''))
+  }
+  const from = texts(e.from!), to = texts(e.to!)
   const list = (lines: string[]): Entry[] => lines.map((word, at) => ({ word, at }))
   const a = list(from), b = list(to)
   const worded = (line: string) => line.trim() ? clocklessWords(line) : null
@@ -356,8 +364,13 @@ export function unitsOf(base: Day, now: Day, di: number): Unit[] {
       // The entry names the wave by its place on the later day. On the earlier it is the one with the same hidden id or,
       // as the stored comparison has it, the one in the same place where that day's rows have none.
       const wave = (d: Day, key: string) => d.waves[+key.split('.')[1]]
-      result.push(...waveLines(e, wave(base, posKey(id, before) ?? item), wave(now, item), id, jump, keys))
-      continue
+      const lines = waveLines(e, wave(base, posKey(id, before) ?? item), wave(now, item), id, jump, keys)
+      // Two lists that differ only in a line that is no text (nothing where the other day has a blank line) read the same.
+      // The record still holds a change, and a stored change is never left unsaid: it is one line, below, as it is stored.
+      if (lines.length) {
+        result.push(...lines)
+        continue
+      }
     }
     // An unrecognised field also reaches this path, as "what".
     const group = aspect + ':' + id

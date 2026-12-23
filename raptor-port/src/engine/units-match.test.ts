@@ -1356,13 +1356,12 @@ it('D3283 D4313 100 lines a list: no pair of lines has its likeness worked out t
   }
   const hhmm = (k: number) => String(Math.floor(k / 60)).padStart(2, '0') + String(k % 60).padStart(2, '0')
   const all = Array.from({ length: 99 }, (_, i) => i)
-  // 99 of one wording, all retimed and shuffled, and the last line dragged to the top: any could be any.
+  // 99 of one wording, all retimed and shuffled, and the last line dragged to the top.
   const one = [...all.map(i => 'TANKER ' + hhmm(i * 10)), 'ST'], other = ['ST', ...all.map(i => 'TANKER ' + hhmm((i * 37 % 99) * 10 + 5))]
-  for (const both of [asked(one, other), asked(other, one)]) {
-    expect(both.said).toBe(100)
-    expect(both.asked).toBeGreaterThan(99 * 99 - 1)
-    expect(both.asked).toBeLessThanOrEqual(100 * 100)
-  }
+  // CHANGED 23 Dec 26. It used to expect a likeness for nearly every pair (more than 99 * 99 - 1, at most 100 * 100). It now
+  // expects none. Allowed by D3283 ("the most alike old line, in order"): with as many of the wording on each day they are
+  // taken in order, so there is no choice. One fewer on one day, where there is one, is the last test of this file.
+  for (const both of [asked(one, other), asked(other, one)]) expect(both).toEqual({ said: 100, asked: 0 })
   // As many lines, no two of a wording, and all of them retimed: each has one line to be.
   const own = [...all.map(i => `JET ${i} LOW ${hhmm(i * 10)}`), 'ST'], retimed = ['ST', ...all.map(i => `JET ${i} LOW ${hhmm(i * 10 + 5)}`)]
   expect(asked(own, retimed)).toEqual({ said: 100, asked: 0 })
@@ -1444,19 +1443,25 @@ it.each([
   // An H typed on a pair of times leaves the same words.
   ['HELO 0900-1000 WX', 'HELO - WX'],
   ['HELO 0900H-1000H WX', 'HELO - WX'],
-  // A numbered line, and a point that ends a word. Joined to a digit on both sides, a point makes a decimal.
+  // A numbered line, and a point that ends a word. A point makes a decimal where it joins the number to a digit behind it, or
+  // to three figures or more before it.
   ['1.0900H TANKER', '1. TANKER'],
   ['2.1000H HELO', '2. HELO'],
   ['1. 0900 TANKER', '1. TANKER'],
   ['1.09:00 TANKER', '1. TANKER'],
-  ['1.0900 TANKER', '1.0900 TANKER'],
+  // CHANGED 23 Dec 26. It used to expect '1.0900 TANKER': any figure and a point before a number made it a decimal, so a
+  // numbered line typed without its H kept its time among its words. It now expects the 0900 to be a time. NO RULING allows
+  // this yet: he is asked before it goes live (D4303).
+  ['1.0900 TANKER', '1. TANKER'],
   ['T/O.0900', 'T/O.'],
   ['HELO 0900 .5 HRS', 'HELO .5 HRS'],
   ['TOWER 121.500 0900H', 'TOWER 121.500'],
-  // Straight after FL the number is a level, however it is typed.
+  // Straight after FL the number is a level, unless it is typed with a colon.
   ['FL 0600H', 'FL 0600H'],
   ['FL 240 L TURN', 'FL 240 L TURN'],
-  ['HELO FL 13:00 0900', 'HELO FL 13:00'],
+  // CHANGED 23 Dec 26. It used to expect 'HELO FL 13:00': the number straight after FL was a level even with a colon. It now
+  // expects a time. Allowed by D4317: a formation may be called FL, and the In-time box writes the colon.
+  ['HELO FL 13:00 0900', 'HELO FL'],
   ['HELO FL 240 - 1300H', 'HELO FL 240 -'],
   ['HELO FL240-930H', 'HELO FL240-'],
   // An A inside a word is no altitude's, nor is a comma without FT behind it.
@@ -1523,3 +1528,159 @@ it.each([['no formations', []], ['two formations', [row('v', 'VL'), row('r', 'RU
     if (formations.length) both('intimes', ['VL 0600 WX', 'RU 0700'], ['RU 0700', 'VL 0610'], true, [['VL 0600 WX', 'VL 0610']])
     else both('intimes', ['VL 0600 WX', 'RU 0700'], ['RU 0700', 'VL 0610'], false, [['VL 0600 WX', null], [null, 'VL 0610']])
   })
+
+/* In a new order the lines of one wording keep their own order (D3283: "the most alike old line, in order"). The
+   third round took the most alike pair first there and crossed two lines nobody had swapped. Likeness still says which
+   line goes without where one day has more of them. Each holds the LINES, not the number: the number was always right. */
+const inNewOrder: typeof known = [
+  ['look-alike lines under a line dragged above them are still the first and the second: 3', 'traffic',
+    ['TANKER 0600H', 'TANKER 0610H', 'ST'], ['ST', 'TANKER 0710H', 'TANKER 0730H'], true,
+    [['TANKER 0600H', 'TANKER 0710H'], ['TANKER 0610H', 'TANKER 0730H']]],
+  ['two look-alike lines swapped and retimed read as each retimed in its place, with a line dragged above them: 3', 'traffic',
+    ['TANKER 0600H', 'TANKER 0900H', 'ST'], ['ST', 'TANKER 0910H', 'TANKER 0610H'], true,
+    [['TANKER 0600H', 'TANKER 0910H'], ['TANKER 0900H', 'TANKER 0610H']]],
+  ['and the same two lines with nothing dragged, as they always did: 2', 'traffic',
+    ['TANKER 0600H', 'TANKER 0900H'], ['TANKER 0910H', 'TANKER 0610H'], false,
+    [['TANKER 0600H', 'TANKER 0910H'], ['TANKER 0900H', 'TANKER 0610H']]],
+  ['the same for in-times: 3', 'intimes',
+    ['VL 06:00', 'VL 07:00', 'RU 08:00'], ['RU 08:00', 'VL 07:30', 'VL 06:10'], true,
+    [['VL 06:00', 'VL 07:30'], ['VL 07:00', 'VL 06:10']]],
+  ['three of a wording to two in a new order: the most alike, in order: 4', 'traffic',
+    ['T 0600', 'T 0610', 'T 0900', 'S'], ['S', 'T 0710', 'T 0910'], true,
+    [['T 0610', 'T 0710'], ['T 0900', 'T 0910'], ['T 0600', null]]],
+  // Held today, with no test: the wording is asked before the formation, so the line the wording leaves is the one its
+  // formation knows. Asked the other way round, VL 09:00 WX would be said to have become VL 06:30 STEP.
+  ['in a new order the line its wording leaves over is the one known by its formation: 3', 'intimes',
+    ['VL 09:00 WX', 'VL 06:00 WX', 'RU 08:00'], ['RU 08:00', 'VL 09:10 WX', 'VL 06:30 STEP'], true,
+    [['VL 09:00 WX', 'VL 09:10 WX'], ['VL 06:00 WX', 'VL 06:30 STEP']]],
+  /* A sign behind a height changes nothing but itself. */
+  ['D4314 a colon behind a block of levels, another top on a line that moved: 4', 'traffic',
+    ['TANKER FL200-250: 0900', 'JET FL100-150: 1000', 'ST'], ['ST', 'TANKER FL200-240: 0900', 'JET FL100-140: 1000'], false,
+    [['TANKER FL200-250: 0900', null], ['JET FL100-150: 1000', null], [null, 'TANKER FL200-240: 0900'], [null, 'JET FL100-140: 1000']]],
+  ['D4314 the same block, moved and retimed: 2', 'traffic',
+    ['TANKER FL200-250: 0900', 'ST'], ['ST', 'TANKER FL200-250: 0910'], true, [['TANKER FL200-250: 0900', 'TANKER FL200-250: 0910']]],
+  /* A numbered line with no H. */
+  ['two numbered lines with no H, moved and retimed: 3', 'traffic',
+    ['1.0900 TANKER', '2.1000 HELO', 'ST'], ['ST', '1.0910 TANKER', '2.1010 HELO'], true,
+    [['1.0900 TANKER', '1.0910 TANKER'], ['2.1000 HELO', '2.1010 HELO']]],
+  ['a frequency is still part of the words: 2', 'traffic',
+    ['TOWER 123.450 0900', 'ST'], ['ST', 'TOWER 123.475 0900'], false, [['TOWER 123.450 0900', null], [null, 'TOWER 123.475 0900']]],
+  /* Held today, with no test until now. */
+  ['a word starting with H or L behind a block is no H or L of a time: 4', 'traffic',
+    ['HELO FL100-250 HOLD', 'JET FL150-240 LOW', 'ST'], ['ST', 'HELO FL100-230 HOLD', 'JET FL150-210 LOW'], false,
+    [['HELO FL100-250 HOLD', null], ['JET FL150-240 LOW', null], [null, 'HELO FL100-230 HOLD'], [null, 'JET FL150-210 LOW']]],
+  ['D4314 a space before the dash only: a time, then a height: 2', 'traffic',
+    ['JET 1000 -1500 FT', 'ST'], ['ST', 'JET 1010 -1500 FT'], true, [['JET 1000 -1500 FT', 'JET 1010 -1500 FT']]],
+  ['D4314 a space behind the dash only: a time, then a height: 2', 'traffic',
+    ['JET 1000- 1500 FT', 'ST'], ['ST', 'JET 1010- 1500 FT'], true, [['JET 1000- 1500 FT', 'JET 1010- 1500 FT']]],
+  ['D4314 Fl 240 L TURN in small letters is a level and a word: 2', 'traffic',
+    ['HELO Fl 240 L TURN', 'ST'], ['ST', 'HELO Fl 250 L TURN'], false, [['HELO Fl 240 L TURN', null], [null, 'HELO Fl 250 L TURN']]],
+]
+it.each(inNewOrder)('D4313 %s', (_name, field, a, b, order, changed) => {
+  const key = field === 'intimes' ? 'it' : 'tr'
+  expect(lines(crewed(field, a), crewed(field, b))).toEqual(waveText(key, a, b, order, changed))
+  expect(lines(crewed(field, b), crewed(field, a)), 'backwards').toEqual(waveText(key, b, a, order, turned(changed)))
+})
+
+/* The reader: a sign behind a height; a time with its colon straight after FL; a numbered line. */
+it.each([
+  ['TANKER FL200-250: 0900', 'TANKER FL200-250:'],
+  ['TANKER FL200-250: ORBIT 0900', 'TANKER FL200-250: ORBIT'],
+  ['TANKER FL200-250:0900', 'TANKER FL200-250:'],
+  ['TANKER A200\u2013250: 0900', 'TANKER A200\u2013250:'],
+  ['HELO FL100 TO 250: 0900H', 'HELO FL100 TO 250:'],
+  ...[';', ')', '.', ',', '!', '?', ']', '"', "'"].map((sign): [string, string] => [`HELO FL100-250${sign} 0900`, `HELO FL100-250${sign}`]),
+  ...[':', ';', ')', '.', ','].map((sign): [string, string] => [`HELO 500-1000 FT${sign} 0900`, `HELO 500-1000 FT${sign}`]),
+  ['HELO FL240: 0900', 'HELO FL240:'],
+  ['HELO A200: 0900', 'HELO A200:'],
+  // A time typed as one behind a block is still a time: the clock reader says so, not the sign behind the number.
+  ['HELO FL100-12:30', 'HELO FL100-'],
+  ['HELO FL100-930H', 'HELO FL100-'],
+  ['HELO FL100-250 L', 'HELO FL100-'],
+  ['HELO FL100-250 LOW', 'HELO FL100-250 LOW'],
+  // Held today, with no test: four figures before a comma are no thousands, so a time typed tight before a height is a time.
+  ['HELO 0900,500 FT', 'HELO ,500 FT'],
+  // A formation may be called FL (D4317), and no level is typed with a colon.
+  ['FL 06:00', 'FL'],
+  ['FL 06:10H WX', 'FL WX'],
+  ['06:00 FL IN TIME', 'FL IN TIME'],
+  ['Fl 240 L TURN', 'Fl 240 L TURN'],
+  ['fl 0600h', 'fl 0600h'],
+  // One or two figures and a point number the line; three or more before the point are a frequency.
+  ['12.0900 TANKER', '12. TANKER'],
+  ['1.900 TANKER', '1. TANKER'],
+  ['TOWER 123.0900', 'TOWER 123.0900'],
+  ['GND 0900.5', 'GND 0900.5'],
+  ['1.0900 FT', '1.0900 FT'],
+])('D4313 D4314 D4317 the words of a line without its clock times, fourth round: %s', (line, words) => expect(clocklessWords(line)).toBe(words))
+
+it('D4317 two in-times of a formation called FL, both moved and retimed, are the same two lines: 3', () => {
+  const a = ['FL 06:00', 'FL 07:00', 'RU 08:00'], b = ['RU 08:00', 'FL 06:10', 'FL 07:10']
+  const rows = [row('f', 'FL'), row('r', 'RU')], changed: Changed[] = [['FL 06:00', 'FL 06:10'], ['FL 07:00', 'FL 07:10']]
+  expect(lines(crewed('intimes', a, rows), crewed('intimes', b, rows))).toEqual(waveText('it', a, b, true, changed))
+  expect(lines(crewed('intimes', b, rows), crewed('intimes', a, rows))).toEqual(waveText('it', b, a, true, turned(changed)))
+})
+
+/* "Exactly one line left for it" is asked of the lines. VIPER 101 0600 and VIPER 102 0700 are one wording, as
+   the reader takes both numbers for times, so that wording stands for both formations and VIPER 101 has two lines left. */
+it('D4313 a wording whose lines name different formations counts against "exactly one" for each of them: 4', () => {
+  const viper = (n: string) => [row('a', `VIPER ${n}1`), row('b', `VIPER ${n}2`)]
+  for (const n of ['10', '']) {
+    const a = [`VIPER ${n}1 STEP 0500`, 'X', `VIPER ${n}1 0600`, `VIPER ${n}2 0700`], b = ['Y', `VIPER ${n}1 BRIEF 0510`]
+    const changed: Changed[] = [[a[0], 'Y'], [a[2], b[1]], ['X', null], [a[3], null]]
+    expect(lines(crewed('intimes', a, viper(n)), crewed('intimes', b, viper(n))), 'VIPER ' + n + '1').toEqual(waveText('it', a, b, false, changed))
+    expect(lines(crewed('intimes', b, viper(n)), crewed('intimes', a, viper(n))), 'backwards').toEqual(waveText('it', b, a, false, turned(changed)))
+  }
+})
+
+/* Held today, with no test until now: a formation that is gone or new goes by its CALLSIGN, so VL (gone) and BM (new)
+   are never the same formation. With the callsign left out of that name both would be "a formation with no row", and
+   VL 0600 would be known again as BM 0610: 5. */
+it('D4313 a gone formation and a new one are not the same formation: 6', () => {
+  const a = ['VL 0600', 'FERRY', 'RU 0800'], b = ['RU 0800', 'BM 0610', 'CREW']
+  const was = crewed('intimes', a, [row('v', 'VL'), row('r', 'RU')]), is = crewed('intimes', b, [row('r', 'RU'), row('b', 'BM')])
+  const only = (x: Day, y: Day) => lines(x, y).filter(t => / it:2/.test(t))
+  expect(only(was, is)).toEqual(waveText('it', a, b, false, [['VL 0600', null], ['FERRY', null], [null, 'BM 0610'], [null, 'CREW']]))
+  expect(lines(was, is)).toHaveLength(6)
+  expect(lines(is, was)).toHaveLength(6)
+})
+
+/* Hand-made data: a callsign, a line or a list that is no text. The count never throws, says the same number
+   both ways, and never nothing beside a stored change. */
+it('D4313 a callsign, a line or a list that is no text never stops the count', () => {
+  const odd = (formations: any[], intimes: any, traffic: any = []): any =>
+    day({ waves: [{ rid: 'w', label: 'AM', night: false, intimes, traffic, formations }] })
+  const number = (rid: string, cs: any) => ({ ...row(rid, 'X'), cs })
+  const pairs: [any, any, number][] = [
+    [odd([number('v', 101)], ['VL 0600']), odd([number('v', 101)], ['VL 0610']), 1],
+    [odd([number('v', null), number('r', { a: 1 })], ['VL 0600']), odd([number('v', true), number('r', 6.5)], ['VL 0610']), 3],
+    [odd([row('v', 'VL')], [null, 'VL 0600', 900]), odd([row('v', 'VL')], ['VL 0610', 900]), 2],
+    [odd([row('v', 'VL')], [null, 'VL 0600']), odd([row('v', 'VL')], ['', 'VL 0600']), 1],
+    [odd([row('v', 'VL')], 'VL 0600'), odd([row('v', 'VL')], ['VL 0610']), 1],
+    [odd([row('v', 'VL')], [], [{ t: 1 }, 'TANKER 0900']), odd([row('v', 'VL')], [], ['TANKER 0910', ['HELO']]), 3],
+  ]
+  for (const [a, b, n] of pairs) {
+    expect(lines(a, b), JSON.stringify([a.waves[0], b.waves[0]])).toHaveLength(n)
+    expect(lines(b, a), 'backwards').toHaveLength(n)
+  }
+})
+
+/* 100 lines a list, in a new order. As many of the wording on each day: they are taken in order and no likeness is asked
+   at all. One fewer on one day: likeness says which line goes without, and each pair is asked once. */
+it('D3283 D4313 100 lines of one wording in a new order: no likeness where the days have as many, each pair once where not', () => {
+  const asked = (a: string[], b: string[]) => {
+    const before = trCounts.alike, units = unitsOf(crewed('traffic', a), crewed('traffic', b), 2)
+    return { said: units.length, asked: trCounts.alike - before }
+  }
+  const hhmm = (k: number) => String(Math.floor(k / 60)).padStart(2, '0') + String(k % 60).padStart(2, '0')
+  const all = Array.from({ length: 99 }, (_, i) => i)
+  const one = [...all.map(i => 'TANKER ' + hhmm(i * 10)), 'ST'], other = ['ST', ...all.map(i => 'TANKER ' + hhmm((i * 37 % 99) * 10 + 5))]
+  expect(asked(one, other)).toEqual({ said: 100, asked: 0 })
+  expect(asked(other, one)).toEqual({ said: 100, asked: 0 })
+  const fewer = other.filter((_, i) => i !== 50)
+  for (const both of [asked(one, fewer), asked(fewer, one)]) {
+    expect(both.said).toBe(100)
+    expect(both.asked).toBeGreaterThan(99 * 98 - 1)
+    expect(both.asked).toBeLessThanOrEqual(99 * 99)
+  }
+})

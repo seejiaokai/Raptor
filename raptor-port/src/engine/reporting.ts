@@ -84,12 +84,15 @@ export function intimeFold(s:any){
      - under FT, the foot of the range: written with a comma for its thousands (1,500), or smaller than the top, with no
        leading nought, and not four bare figures set off from the joiner by a space (1000 - 1500 FT is a time and a height,
        1000-1500 FT and 500 - 1000 FT are ranges);
-     - after FL or A, the top of the block: at most three figures, typed bare (no H or L, no colon).
-   A number with a comma for its thousands is one number, and counts only here, under FT. */
+     - after FL or A, the top of the block: at most three figures.
+   A number with a comma for its thousands is one number, and counts only here, under FT.
+   WHETHER A NUMBER IS TYPED AS A TIME IS NOT ASKED HERE. That is the clock reader's to say, and clocklessWords below asks
+   it of every number before it asks for a height. Asked here a second time, by what stands behind the number, it was
+   asked wrongly: a colon behind the top of a block ("FL200-250: 0900") made the top a clock time. */
 const DASH='-\u2010\u2011\u2013\u2014\u2212';
 const JOIN='\\s*['+DASH+']\\s*|\\/|\\s+TO\\s+', NUM='\\d{1,3}(?:,\\d{3})+|\\d+';
 const FEET=new RegExp('(^|[^A-Za-z0-9])(?:('+NUM+')('+JOIN+'))?('+NUM+')\\s*FT(?![A-Za-z0-9])','gi');
-const LEVELS=new RegExp('(^|[^A-Za-z0-9])(FL\\s*|A)(\\d+)(?:('+JOIN+')(\\d{1,3})(?![\\d:]|\\s*[HLhl](?![A-Za-z0-9])))?','gi');
+const LEVELS=new RegExp('(^|[^A-Za-z0-9])(FL\\s*|A)(\\d+)(?:('+JOIN+')(\\d{1,3})(?!\\d))?','gi');
 function heights(s:string):[number,number][]{
   const out:[number,number][]=[], feet=(n:string)=>+n.replace(/,/g,'');
   for(const m of s.matchAll(FEET)){
@@ -108,21 +111,25 @@ function heights(s:string):[number,number][]{
    retimed. A clock goes with its H or L, and the spaces it leaves behind say nothing, so a time typed at the other end
    of the line, or taken off it, leaves the same words. What the reader above takes for a clock is asked these questions,
    in this order, so that no answer hides another:
-     1. it stands straight after FL: a level, however it is typed (FL 240, D4314);
-     2. it is typed as a time, with a colon or its H or L: a time, whatever stands beside it (1.0900H TANKER,
-        0900H - 500 FT, FL240 - 1300H);
-     3. a point joins it to another digit, nothing between: a decimal, no time (123.450 MHz, 121.5);
-     4. it is one of the line's altitudes (heights, above): no time;
-     5. anything else: a time. A number with no mark is no altitude (D4314), so BLOCK 150-200 is read as the reader
+     1. it is typed with a colon: a time, wherever it stands. No level is typed with one, and a formation may be called
+        FL (D4317): FL 06:10 is that formation in at 06:10;
+     2. it stands straight after FL: a level, with an H or L behind it too (FL 240, FL 240 L TURN, D4314);
+     3. it is typed with its H or L: a time, whatever stands beside it (1.0900H TANKER, 0900H - 500 FT, FL240 - 1300H);
+     4. a point joins it to a digit behind it, or to three figures or more before it: a decimal, no time (123.450 MHz,
+        121.5). One or two figures and a point before it number the line (1.0900 TANKER);
+     5. it is one of the line's altitudes (heights, above): no time;
+     6. anything else: a time. A number with no mark is no altitude (D4314), so BLOCK 150-200 is read as the reader
         above reads it, and so are a heading and a squawk: each would need a list of words nobody sees. */
 export function clocklessWords(s:string):string{
   const bare=(x:string)=>x.split(/\s+/).filter(Boolean).join(' ');
   if(!/\d\d/.test(s))return bare(s);   // no time is written without two figures together
   const high=heights(s);
   const isTime=({at,end,min,suf}:LineClock)=>{
-    if(min==null||/(^|[^A-Za-z0-9])FL\s*$/i.test(s.slice(0,at)))return false;
-    if(suf||s.slice(at,end).includes(':'))return true;
-    return !(/\d\.$/.test(s.slice(0,at))||/^\.\d/.test(s.slice(end))||high.some(([from,to])=>from<=at&&end<=to));
+    if(min==null)return false;
+    if(s.slice(at,end).includes(':'))return true;
+    if(/(^|[^A-Za-z0-9])FL\s*$/i.test(s.slice(0,at)))return false;
+    if(suf)return true;
+    return !(/\d{3}\.$/.test(s.slice(0,at))||/^\.\d/.test(s.slice(end))||high.some(([from,to])=>from<=at&&end<=to));
   };
   return bare(lineClocks(s).filter(isTime).reduceRight((x,{at,end})=>x.slice(0,at)+x.slice(end),s));
 }
