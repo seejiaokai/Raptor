@@ -1035,6 +1035,7 @@ test('read 3.5: a step in a loop is told to put the whole command in a script fi
 })
 // ---- the second read (chat 559): "again <what>", each first shown failing: one picture of all that stands around a step ----
 const BY = (words, why = '') => LAUNCH.replace('exec', 'exec' + (why && ' --why ' + why)) + words
+const BARE = 'node D:/x/raptor-port/scripts/gatelock.mjs exec y -- '
 test('again, a lock of its own: no way of setting one in front of the launcher passes, and every name set is given', () => {
   for (const c of ['RAPTOR_GATE_LOCK=D:/x ' + BY(TWO_FILES), 'RAPTOR_PC_RECORD=D:/x ' + BY(TWO_FILES), 'export RAPTOR_GATE_LOCK=D:/x; ' + BY(TWO_FILES), 'env RAPTOR_GATE_LOCK=D:/x ' + BY(TWO_FILES),
     'export RAPTOR_PC_RECORD=D:/y; ' + BY('env RAPTOR_GATE_LOCK=D:/x ' + TWO_FILES), 'RAPTOR_GATE_LOCK=D:/x ' + BY('npx vitest run src/a.test.ts'), "bash -c 'RAPTOR_GATE_LOCK=D:/x " + BY(TWO_FILES) + "'"])
@@ -1049,7 +1050,7 @@ test('again, a lock of its own: no way of setting one in front of the launcher p
 test('again, left running: nothing that needs a place may outlive the hold it was started in', () => {
   for (const c of ['npx playwright test e2e/a.spec.ts', 'npx vitest run src/a.test.ts', 'npm run build', 'npm run perf', TWO_FILES]) {
     assert.match(told(BY("bash -c '" + c + " > o.txt 2>&1 &'"), 'Bash', world(), PORT), /The launcher is in front of it already, but part of it goes on in the background/, c)
-    for (const ok of [BY("bash -c '" + c + " & wait'"), BY("bash -c 'node server.mjs & " + c + "'"), BY(c + ' > o.txt 2>&1') + ' &', "bash -c '" + BY(c).replace(/"/g, '\\"') + " &'"].slice(0, 3)) assert.equal(told(ok, 'Bash', world(), PORT), 'let through', ok)
+    for (const ok of [BY("bash -c '" + c + " & wait'"), BY("bash -c 'node server.mjs & " + c + "'"), BY(c + ' > o.txt 2>&1') + ' &', "bash -c '" + BARE + c + " &'"]) assert.equal(told(ok, 'Bash', world(), PORT), 'let through', ok)
   }
   assert.equal(told(BY("bash -c 'npx vite preview --port 4173 & npm run smoke:tracker; kill %1'"), 'Bash', world(), PORT), 'let through')
 })
@@ -1070,6 +1071,36 @@ test('again, a setting in front of a shell is read as if it stood inside', () =>
     assert.doesNotMatch(told(c), /HOLDER=1/, c)
   }
   for (const c of ["B=main bash -c 'git push origin HEAD:$B'", BY("env B=main bash -c 'git push origin HEAD:$B'"), BY('"git push origin main"'), BY('git push origin main'), 'B=main; B=x git push origin HEAD:$B']) assert.match(told(c), /land on main/, c)
+})
+// ---- the breaks of that picture (chat 562): each of these was seen to notice one rule of it taken out ----
+test('again, the breaks: what is left running is seen however deep it was started', t => {
+  const dir = scripts(t, { 'left.sh': TWO_FILES + ' > o.txt 2>&1 &\n' }).replace(/\\/g, '/')
+  const left = /^LOCK GUARD \(D4430\): refused: [^]*The launcher is in front of it already, but part of it goes on in the background/
+  // a shell in a shell; a launcher left running inside another's hold; a script file in the folder --in names
+  for (const c of [BY('bash -c "bash -c \'' + TWO_FILES + '\' &"'), BY('cmd /c "start /b bash -c \'' + TWO_FILES + '\'"'),BY("bash -c '" + BARE + TWO_FILES + " &'"), BY('bash left.sh').replace(' -- ', ' --in "' + dir + '" -- ')]) assert.match(told(c), left, c)
+  assert.match(told('start node ' + TWO_FILES.slice(5)), /First change the command: "start" is the shell's own word, and comes back before its program ends/)
+  assert.match(told("Start-Process node '" + TWO_FILES.slice(5) + "'", 'PowerShell'), /First change the command: "Start-Process" is the shell's own word, and comes back/)
+})
+test('again, the breaks: a setting reaches every text the step holds', () => {
+  assert.match(told('export RAPTOR_GATE_LOCK=D:/x; X=$(' + BY(TWO_FILES) + ')'), /RAPTOR_GATE_LOCK is set in front of the launcher/)
+  assert.match(told('B=main; echo $(git push origin HEAD:$B)'), /land on main/)
+  assert.match(told('CI=1 ' + BY('"npx vitest run"'), 'Bash', world(), PORT), /CI is set in it/)
+  // on Windows a program reads ci as CI; a shell's own variable named so reaches no program
+  assert.match(told('ci=1 npx vitest run src/ui', 'Bash', world(), PORT), /CI is set in it/)
+  assert.equal(told('ci=1; npx vitest run src/ui', 'Bash', world(), PORT), 'let through')
+  // the reason given to the hold it all stands in is the one that counts
+  assert.equal(told(BY(BARE + "env CI=1 npx vitest run", 'windows'), 'Bash', world(), PORT), 'let through')
+})
+test('again, the breaks: the PC\'s key is refused from PowerShell, and in front of one', () => {
+  const never = /RAPTOR_GATE_HOLDER is inherited from gatelock exec, never typed/
+  for (const [c, tool] of [["$env:RAPTOR_GATE_HOLDER='1'; npx vitest run src/ui", 'PowerShell'],
+    ['RAPTOR_GATE_HOLDER=1 powershell -Command "npx vitest run src/ui"']]) assert.match(told(c, tool), never, c)
+})
+test('again, the breaks: a refusal behind the launcher goes into the record; taking a lock by hand starts nothing', () => {
+  const lines = []
+  assert.match(told('RAPTOR_GATE_LOCK=D:/x ' + BY(TWO_FILES), 'Bash', { ...world(), note: l => lines.push(l) }), /is set in front of the launcher/)
+  assert.deepEqual(lines.map(l => [l.event, l.by, l.way, l.branch, l.what.join(' ')]), [['refused', 'guard', null, 'claude/job', TWO_FILES]])
+  assert.equal(told('RAPTOR_GATE_LOCK=D:/m ' + LAUNCH.replace('exec', 'take') + TWO_FILES), 'let through')
 })
 test('read 3.6: only files truly handed over one at a time are small jobs', () => {
   for (const c of ['ls | xargs -0P4 -n1 node --test', 'ls | xargs -tP4 -n1 node --test', 'ls | xargs -n1 -0P 4 node --test', 'echo a.test.mjs b.test.mjs | xargs -L1 node --test', 'ls | xargs -L 1 node --test', 'ls | xargs --max-lines=1 node --test', 'ls | xargs -n1 --max-procs=3 node --test'])

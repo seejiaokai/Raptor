@@ -810,10 +810,12 @@ test('steady: a port asked for while the record is busy for a moment is still gi
 test('again 1.5: a port asked for while the record stays busy is given up once, in seconds, not port by port', { timeout: 30_000 }, async t => {
   const { root } = pcWorld(t), { givePort } = await import('./pc-record.mjs')
   fs.mkdirSync(root, { recursive: true })
-  let release, asked = 0
+  // busy for the first look too, four seconds of it: the look and the claim share the five
+  let release = tryWriter(root, 'writer'), asked = 0
   t.after(() => release?.())
+  setTimeout(() => { release(); release = null }, 4000)
   const began = Date.now()
   assert.equal(await givePort('a', async () => { asked++; release ??= tryWriter(root, 'writer'); return false }), null)
-  assert.ok(Date.now() - began < 9000, `${Date.now() - began} ms`)
+  assert.ok(Date.now() - began < 7500, `${Date.now() - began} ms`)
   assert.equal(asked, 1)
 })
