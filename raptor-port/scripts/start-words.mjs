@@ -75,7 +75,8 @@ export function howToStart(words) {
     const odd = unlike(words[0]), drive = strayCd(words[0])
     if (!odd && drive) return no(`a quoted command line is run by the system's own shell, and Windows' shell keeps a folder for each drive: from another drive a cd to ${drive} goes nowhere and says nothing, so the check after it would run in the wrong folder. Give the launcher the folder instead: --in "<the folder>" before the --, or put the command in a script file.`)
     // A setting in front (`A=1 node …`) Windows' shell takes for the program's name, or for a word of its own (PATH, TITLE), which starts nothing.
-    const setting = odd ? undefined : stepsOf(words[0]).map(program).find(name => /^\w+=/.test(name))
+    // CI is left to the launcher's own answer, which says what to do about it; past that one it fails aloud, CI being no word of that shell.
+    const setting = odd ? undefined : stepsOf(words[0]).map(program).find(name => /^(?!CI=)\w+=/i.test(name))
     if (setting !== undefined) return no(`a quoted command line is run by the system's own shell, and Windows' shell sets nothing by ${JSON.stringify(setting)} in front of a program. Put the command in a script file, ${ENDS}, and give the launcher the file.`)
     const file = odd ? undefined : notRun(words[0])
     if (file !== undefined) return no(`a quoted command line is run by the system's own shell, and Windows' shell does not run ${file}: it opens it in whatever program is set for that ending, and calls that a success. Typed in the Bash tool, put bash in front of a Bash script; give a .ps1 to the launcher by itself, with no quotes round the whole line.`)

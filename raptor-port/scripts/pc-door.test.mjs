@@ -726,6 +726,8 @@ test('cause A 3: a file Windows would open instead of run, named as a program in
 test('cause A 4: a setting typed in front of a program inside a quoted command line, which Windows never sets, is refused', async () => {
   const { howToStart } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
   for (const c of ['A=1 ' + T, T + ' && OUT=D:/x/out.txt ' + T, 'PATH=./node_modules/.bin vitest run', '>a.log A=1 ' + T]) assert.match(howToStart([c]).refused ?? 'taken', /^gatelock: [^]*sets nothing by [^]*script file, where a check that fails must still end it[^]*Nothing ran\.$/, c)
+  // CI has an answer of its own, further on ('exec with CI set…', 'read 3.3')
+  assert.equal(howToStart(['CI=1 ' + T]).refused, undefined)
 })
 test('cause A 2: a cd to another drive inside a quoted command line, which Windows leaves undone without a word, is refused', async () => {
   const { strayCd, howToStart } = await import('./start-words.mjs'), D = 'D:\\work\\copy', T = 'node --test a.test.mjs'
