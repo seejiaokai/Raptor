@@ -4609,17 +4609,26 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     day a man changes squadron is two lines, and an input shared by men of two squadrons is told in both. The dates, times,
     kind, hand-over, put-in, taken-out and deleted lines and a bid's Move all go through this one teller. A person who may
     write in one squadron alone gives one line there; but their own leave, changed before they move squadron, is told in each
-    squadron on its own days (D4418; `state/perms.ts elogOwnLeaveOk`).
+    squadron on its own days (D4418; `state/perms.ts elogOwnLeaveOk`). The teller asks the roster alone whose day each day is,
+    then asks once a squadron whether the person may tell it (`elogMayFile`); days they may not tell go with another squadron of
+    the same line, else to their own, never to the squadron on screen.
+  - **A line about an input of several, or with ALL AVAIL in it, is about the input as a whole** (`aboutOf`; 23 Dec 26). Its row
+    says so (`all: 1`), and `sub` is then only the name that squadron's copy is kept under. It is told to the squadrons of the
+    people in the input both before and after the press; where nobody stays, of those it holds after, or held when deleted. ALL
+    AVAIL stands for the input's own squadron, whatever its place in the list. Somebody put in or taken out by the same press
+    reads that alone, on their own days: not the new hours of a meeting they have left, or were not yet in. One person put in or
+    out (`one`), the hand-over of an input of one (`whose`), one person's own part and every leave decided on the war stay lines
+    about that person.
   - **An Undo or a Redo is told where its step's lines were, squadron by squadron and day by day** (`elogStepUnits`), and on
     no other day; only a step that told nothing (a bid placed) falls back to its records' days. Its line is kept in the
     squadron its step was told in even where the presser holds no rights there now, on six conditions in one place
     (`state/perms.ts elogReversalOk`, asked by the writer and by the write guard, `elogLetIn`). A line let in that way never
     trims that squadron's list: the oldest lines past the limit go with the next line of somebody who may delete them.
   - **A reader never takes a line's first input for "its input", nor its outer edges for "its days"**
-    (`engine/lineinput.ts`: `lineIds`, `lineNames`, `lineInputOn`; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
+    (`engine/lineinput.ts`: `lineIds`, `lineNames`, `lineInputOn`, `lineInputIn`; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
   - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any
-    test it works out from the saved records what the history should say, and fails on a false, missing, doubled or
-    misplaced line. A new saved collection does not compile until it answers there.
+    test it works out from the saved records what the history should say and to whom, and fails on a false, missing, doubled or
+    misplaced line, on one told to a squadron with nobody of it, and on an older line that no longer leads to its input. A new saved collection does not compile until it answers there.
   - Not built: the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
     `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`.
   **More of what one line says:**
@@ -4643,7 +4652,7 @@ Who changed which detail, when, and what it was before. Distinct from
 attribution); this is a per-key record with a name and a clock on it.
 
 `ELOG = {rows, cap, next}`, each row
-`{seq, t, who, pid, di, date, end?, wdate?, wend?, runs?, wruns?, iid?, iids?, sect?, key, lbl, from, to}` — a ring buffer, oldest dropped (the
+`{seq, t, who, pid, di, date, end?, wdate?, wend?, runs?, wruns?, iid?, iids?, sect?, sub?, one?, all?, key, lbl, from, to}` — a ring buffer, oldest dropped (the
 cap: 2,000 since `[DRAFT-PENDING]`; it was 400 while the log lived only as long as the tab).
 
 **The rows' keys move with the key space** (audit, 12 Aug 26). A delete or

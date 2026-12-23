@@ -570,6 +570,15 @@ The tests named are the two challengers' own scratch files, which the build does
   one press are two lines where the plan had one.
 - **Condition 2 of 2.6 asks that EVERY step an Undo's line names is the step's own,** and condition 6 that the line says what an Undo's
   line says, word for word, with no other field: a line could name an earlier change that stands beside the one undone (the security read).
+- **A second subject beside the one man: the input as a whole** (four blind reads, then a fresh Fable's design, 23 Dec 26; it
+  replaces 2.3's "the people BEFORE and the people AFTER" and "a placeholder's line"). A line about a shared input, or one with ALL
+  AVAIL in it, has no one man, and its row could not say so: each body put a man in for itself, and six faults came of it. Now the
+  row says `all`, one body says who it is about (`aboutOf`: those in it before AND after the press), only a hand-over has two sides,
+  the teller takes no squadron from its caller and never looks at the one on screen, and such a line leads to the input whoever is in
+  it. On "Week" a line opens from the first day its input stands on. The standing check works out the same from the records alone
+  (rules 2, 4 and 6), and asks older lines too.
+- **Waits for his answer:** what a squadron reads when a leave no longer touches it and its remark changes in the same save. As built
+  it reads both: that the leave left, and the new remark on the days it had.
 - **The war's bid lines ask what a bid became too.** `warLines` still guessed, and told the second of two halves typed over by one whole
   day as deleted. The standing check has two rules more: a line about half a day says which (11), and no bid whose successor stands is told
   as deleted (12).

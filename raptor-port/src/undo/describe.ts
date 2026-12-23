@@ -323,7 +323,7 @@ function lwLabel(entry: UndoEntry): string {
     /* (its one person, read from the record's own list — a record in either shape: engine/inputs.ts leadOf) */
     const one = leadOf(r)
     const who = one != null && rows.every(c => String(leadOf((c.before || c.after || {}) as any)) === String(one)) ? nameOf(String(one)) : null
-    const halves = new Set(rows.map(c => leaveHalf(c.before || c.after)))
+    const halves = new Set(rows.map(c => leaveHalf((c.before || c.after) as any)))
     const half = halves.size === 1 ? leaveHalf(r) : null
     const what = r.type ? (half ? codeInWords(String(r.type), false, half) : String(r.type)) : 'leave'
     const gone = rows.every(c => c.before && !c.after)

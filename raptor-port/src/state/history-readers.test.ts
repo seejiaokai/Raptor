@@ -278,8 +278,9 @@ it('the mark of a line about an input as a whole: saved, read back after a reloa
   logAction(null, 'whole', { ...at, all: 1 }); logAction(null, 'his', at); logAction(null, 'put in', { ...at, all: 1, one: 1 }); logAction(null, 'handed over', { ...at, all: 1, fld: 'whose' })
   const marks = () => ELOG.rows.map(r => [r.lbl, r.all ?? 0]).sort()
   const want = [['handed over', 0], ['his', 0], ['put in', 0], ['whole', 1]]
+  elogFlush()
   expect(marks()).toEqual(want)
-  elogFlush(); elogLoad()
+  elogLoad()
   expect(marks()).toEqual(want)
 })
 

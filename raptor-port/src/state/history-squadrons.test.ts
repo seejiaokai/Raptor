@@ -163,18 +163,21 @@ describe('an input as a whole', () => {
     save(r, {}, [HUNTER, RANGER])
     expect([told('u142', / · taken out$/), told('u149', / · taken out$/)]).toEqual([[[ALL, [17], []]], []])
   })
+  /* (no new input can name nobody; one kept from before inputs held a list of people still may) */
   it('that names nobody: told as a line about nobody always was, in the squadron on screen', () => {
     signInAs('saber')
-    expect(writeInputs(() => { INPUTS.push({ iid: 'none', type: 'Meeting', people: [], date: 'Jul 17', yr: 2026, allday: true, remarks: 'Trip' } as any) })).toBe(true)
+    expect(writeInputs(() => { INPUTS.push({ iid: 'none', type: 'Meeting', date: 'Jul 17', yr: 2026, allday: true, remarks: 'Trip' } as any) })).toBe(true)
     wipe()
     expect(writeInputs(() => { INPUTS.find(x => x.iid === 'none')!.remarks = 'Private' })).toBe(true)
     expect(told('u142', / · remarks$/).map(x => x[1])).toEqual([[17]])
   })
-  it('changed by one who may write in 142 alone: all of it in 142, the days 149 may not be told with them', () => {
+  /* (only one who may write in every squadron of a shared input may change it: state/perms.ts inputWhoProblem. The one thing left
+     to anybody else is to take themselves out, D755) */
+  it('left by Ranger, 142’s still, though its day is one of 149’s: told in 142, where they may write, on that day', () => {
     const r = meeting([HUNTER, RANGER], 17)
-    signInAs('hunter'); wipe()
-    save(r, { remarks: 'Private' }, [HUNTER, RANGER])
-    expect([told('u142', / · remarks$/), told('u149', / · remarks$/)]).toEqual([[[HUNTER, [17], []]], []])
+    signInAs('ranger'); wipe()
+    save(r, {}, [HUNTER])
+    expect([told('u142', / · taken out$/), told('u149', / · taken out$/)]).toEqual([[[RANGER, [17], []]], []])
   })
   /* THE ROW SAYS WHICH IT IS ABOUT, so no reader works it out from the man it is filed under */
   it('its row says so, after a reload too; a man put in or out, a hand-over and one man’s input do not', () => {

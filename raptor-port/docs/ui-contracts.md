@@ -1319,7 +1319,10 @@ history).
   the line's own man's, standing on that day. The tap opens THAT day's leave; the line stands under that leave's item; with
   no such input there now, the line is listed and is no button; its title still says whose it was and what, from the line.
   The gold dots, the bubble, "To go out"'s who and when, the phone's hint and the Leave War's person window ask the same.
-  A day between two of a line's runs shows nothing of it. Pins: `state/history-readers.test.ts` (a reader that takes a
+  A day between two of a line's runs shows nothing of it. A line about an input as a WHOLE (a shared meeting's hours, a duty with
+  ALL AVAIL in it) belongs to the input: it stays under the input's heading as that reads now and still opens it after one of
+  its people leaves or joins. On "Week", with no day picked, a line opens from the first day of the week its input stands on
+  (`lineInputIn`), not only from the first day it names. Pins: `state/history-readers.test.ts` (a reader that takes a
   line's first input, or its outer edges, by hand fails there).
 - **The window** — the ALL AVAIL window's pattern (D167, D38–D41): moved by its six-dot grip, resized by its corner on a
   desktop (380 × 560 to start, top right), the full-width bottom panel on a phone (12px margins, 62% tall — moves, does

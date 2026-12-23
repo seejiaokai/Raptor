@@ -14,10 +14,14 @@
    1 nothing false    a line "remarks: X → Y" is so: a record of his said X there, and what it became says Y
    2 nothing lost     his words on a day changed: a line says it, on that day, in the squadron that is his there
    3 once             never the same thing twice on one day in one squadron, about one input
-   4 right place      a line is in the squadron that is its man's on its days, and he is one of its input's people; a line about
-                      an input of several is told where ANY of them is, and is filed under one of them who is there
+   4 right place      a line is told to those it is about, and to nobody else: on each edge day of a squadron's copy, one of them is
+                      that squadron's, and the copy is filed under one who is. Whom a line about an input is about is worked out
+                      here from the records: the people in it before AND after the press, else those it holds, never one put in
+                      or taken out by it. Its row says whether it is about the whole of the input or about one man
    5 reversal         an Undo or a Redo is told on its step's own days, squadron by squadron, and on no other
-   6 readers          a line whose man still has that day in an input it names is headed with him, and its tap goes there
+   6 readers          a line whose man still has that day in an input it names is headed with him, and its tap goes there; one about
+                      an input as a whole is headed as the input reads now; so with no day picked; and an OLDER line about an
+                      input this press changed still leads to it, unless it is a man's who no longer has it
    7 cost             a line keeps runs of days, never a list of them, and no two of its runs touch
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
    9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there
@@ -115,6 +119,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const said = mine.filter(word)
   /* 1 */
   for (const r of said) {
+    if (!r.sub) continue                                          // (an input naming nobody, kept from an older build: nobody's days)
     const w = word(r)!
     for (const d of new Set(m.E.lineRuns(r).now.flat())) {
       const was = B.filter(h => on(h, d) && w.read(h.says) === r.from)
@@ -128,13 +133,38 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
       && (!r.iid || m.L.lineIds(r).some(id => m.L.lineNames(q, id))) && m.E.lineRuns(r).now.some(x => m.E.lineRuns(q).now.some(y => x[0] <= y[1] && y[0] <= x[1]))) say(3, `${show(r)} twice: ${show(q)}`)
   }))
   /* 4 */
-  for (const r of mine) if (r.sect === 'abs' && r.sub && (m.P.PEOPLE as any)[r.sub] && !m.I.placeholderOf({ people: [{ p: r.sub }] }) && (r.iid || word(r))) {
-    const its = [...B, ...A].filter(h => m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i))), edges = [...new Set(m.E.lineRuns(r).now.flat())]
-    const isHis = (man: string, d: string) => { const u = home(man, d); return !u || u === r.u }
-    const all = (r as any).one ? [r.sub] : [r.sub, ...its.map(h => h.man)]
-    for (const d of edges) if (!all.some(p => isHis(p, d))) say(4, `${show(r)} is not in his squadron of ${d}, ${home(r.sub, d)}`)
-    if (edges.length && !edges.some(d => isHis(r.sub!, d)) && !m.E.lineRuns(r).now.some(x => x[0] !== x[1])) say(4, `${show(r)} is filed under a man who is never that squadron's on its days`)
+  const ids = (x: any): string[] => (x ? m.I.idsOf(x).map(String) : []), isCrowd = (p: string) => !!m.I.placeholderOf({ people: [{ p }] })
+  const recOf = (id: string, side: 'before' | 'after'): any => { const c = carried.find(x => x.collection === 'inputs' && String(x.id) === id); return c ? c[side] ?? null : null }
+  const war = (env.scope as any)?.module === 'lw'
+  for (const r of mine) if (r.sect === 'abs' && r.sub && (r.iid || word(r)) && (m.P.PEOPLE as any)[r.sub]) {
+    const its = [...B, ...A].filter(h => m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i)))
     if (its.length && !its.some(h => h.man === r.sub)) say(4, `${show(r)} is under a man who is not in its input`)
+    /* the record it tells of, and the one that became it (an input re-filed under a new id) */
+    const a = r.iid ? recOf(r.iid, 'after') : null, prev = r.iid && !recOf(r.iid, 'before') ? B.find(h => !h.bid && h.man === r.sub && NEXT.get(h)!.has(m.M.inputRef(r.iid!))) : undefined
+    const b = r.iid ? recOf(r.iid, 'before') ?? prev?.says ?? null : null, now = a || b
+    const whole = !!now && (ids(now).length !== 1 || isCrowd(ids(now)[0]!))
+    const some = !!(r as any).one || r.fld === 'whose'
+    if (now && r.all && (some || !whole)) say(4, `${show(r)} says it is about the whole of an input, and is about ${some ? 'the men put in or taken out' : 'one man'}`)
+    if (now && !r.all && !some && !war && whole) say(4, `${show(r)} is about an input of several and does not say so`)
+    const stay = ids(b).filter(p => ids(a).includes(p))
+    const about = r.fld === 'whose' && !(r as any).one && now ? { now: ids(a), was: ids(b) } : ((p: string[]) => ({ now: p, was: p }))(!now || !r.all ? [r.sub] : stay.length ? stay : ids(now))
+    /* whose squadrons they are on a day: ALL AVAIL stands for the input's own (before, on the days it left) */
+    const homesOn = (side: 'now' | 'was', d: string) => about[side].map(p => (isCrowd(p) ? m.I.inputUnitOf(side === 'now' ? a || b : b || a) : (m.P.PEOPLE as any)[p] ? m.R.homeUnitOf(p, d) : null))
+    const may = (u: string, d: string) => HOOKS.elogUnitOk(u) || (d > today && his.some(h => on(h, d) && m.R.homeUnitOf(h.man, d) === u))
+    const runs = m.E.lineRuns(r), told = [...new Set([...runs.now, ...runs.was].flat())], left = new Set(runs.was.flat())
+    /* (days its giver may not tell their own squadron are kept in another squadron of the same line they may tell, or in theirs) */
+    const others = () => new Set([...told, ...its.flatMap(h => [...h.run])].flatMap(d => [...homesOn('now', d), ...homesOn('was', d)].filter(u => u && may(u, d))))
+    for (const d of told) {
+      /* (a copy told only of the days left shows itself on those: either side may answer for a day it is on) */
+      const hs = [...(runs.now.some(x => x[0] <= d && d <= x[1]) ? homesOn('now', d) : []), ...(left.has(d) || !runs.was.length ? homesOn('was', d) : [])]
+      if (hs.some(u => !u || u === r.u)) continue
+      if (hs.some(u => !may(u!, d)) && (r.u === HOOKS.elogOwnUnit() || others().has(r.u!))) continue
+      say(4, `${show(r)} is told in a squadron that has nobody of it on ${d}: ${hs.join(', ')}`)
+    }
+    const there = (p: string) => told.some(d => { const u = m.R.homeUnitOf(p, d); return !u || u === r.u })
+    const men = [...new Set([...about.now, ...about.was])].filter(p => !isCrowd(p) && (m.P.PEOPLE as any)[p])
+    /* (a hand-over is under the one who has it now, ALL AVAIL too) */
+    if (told.length && (isCrowd(r.sub) ? r.fld !== 'whose' : !there(r.sub)) && ![...runs.now, ...runs.was].some(x => x[0] !== x[1]) && men.some(there)) say(4, `${show(r)} is filed under one who is never that squadron's on its days`)
   }
   /* 12 (a leave with a day deleted out of it goes on as its other days, and is not asked) */
   for (const r of mine) if (r.fld === 'deleted' && !r.iid) for (const h of B) {
@@ -157,9 +187,10 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   for (const [man, days] of men) for (const d of days) {
     const b = B.filter(h => h.man === man && on(h, d)), a = A.filter(h => h.man === man && on(h, d))
     if (!b.length && !a.length) continue
-    /* 2 */
-    if (b.length === 1 && a.length === 1 && NEXT.get(b[0]!)!.has(a[0]!.ref)) for (const w of m.W.WORDS) {
-      if (w.turned(b[0]!.says, a[0]!.says) && !said.some(r => word(r) === w && names(r, man) && there(r, man, d))) say(2, `${name(man)}'s ${w.name} of ${d} went "${w.read(b[0]!.says)}" → "${w.read(a[0]!.says)}", and no line says it there`)
+    /* 2 — of every record he had that day and what it became, the line by its own two words */
+    for (const x of b) for (const y of a) if (NEXT.get(x)!.has(y.ref) && meet(x, y)) for (const w of m.W.WORDS) {
+      const from = w.read(x.says), to = w.read(y.says)
+      if (w.turned(x.says, y.says) && !said.some(r => word(r) === w && names(r, man) && r.from === from && r.to === to && there(r, man, d))) say(2, `${name(man)}'s ${w.name} of ${d} went "${from}" → "${to}", and no line says it there`)
     }
     /* 9 */
     const looks = (hs: Hold[]) => hs.map(h => h.looks).sort().join(' + ')
@@ -172,6 +203,12 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     /* 10 */
     const stands = a.filter(h => !placed(h))
     if (b.length && stands.length && files(b) !== files(stands) && !mine.some(r => there(r, man, d) && / · documents$| · dates$|added|deleted|taken|removed|replaced|moved/.test(r.lbl))) say(10, `${name(man)}'s files of ${d} went "${files(b)}" → "${files(stands)}", and no line of the day accounts for it`)
+  }
+  /* do two records of one day hold a part of it in common? A morning and an afternoon do not */
+  function meet(x: Hold, y: Hold): boolean {
+    const half = (h: Hold) => (h.bid ? (String(h.bid.code).startsWith('*') ? 'am' : String(h.bid.code).endsWith('*') ? 'pm' : '') : h.says.allday ? '' : String(h.says.half ?? ''))
+    const [p, q] = [half(x), half(y)]
+    return !p || !q || p === q
   }
   function files(hs: Hold[]): string { return [...new Set(hs.flatMap(h => m.W.docSet(h.says)))].sort().join('+') }
   /* 8 — an old part nobody carried on, and a new one nobody explained, on one day of his (two halves of a day, each re-filed
@@ -195,19 +232,31 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     if (b.bid ? b.bid.state === 'refused' || (!a.bid && (env.scope as any)?.module !== 'lw') : !a.bid && a.kind !== b.kind) continue
     say(8, `${name(a.man)}'s ${days[0]} passed from ${b.ref} (${b.looks}) to ${a.ref} (${a.looks}), and nobody said so`)
   }
-  /* 6 — of one line a command, the squadron in view's own */
-  const one = mine.find(r => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r))
-  const day = one && m.E.lineRuns(one).now[0]?.[0]
-  if (one && day && m.L.lineIds(one).some(i => { const r: any = m.I.inpById(i), sp = r && m.I.inputSpanIso(r); return sp && m.I.holds(r, one.sub) && sp[0] <= day && day <= sp[1] && !String(r.date).startsWith('20') })) {
+  /* 6 — of one man's line a command and one about the whole of an input, the squadron in view's own */
+  const inView = (r: ELogRow) => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r)
+  const week = [0, 1, 2, 3, 4, 5, 6].map(i => m.E.dateOfDi(i) ?? '')         // (the week on screen: the jump answers for no other)
+  for (const one of [mine.find(r => !r.all && inView(r)), mine.find(r => r.all && inView(r))]) {
+    const day = one && m.E.lineRuns(one).now[0]?.[0]
+    const inp: any = one && day && m.L.lineIds(one).map(i => m.I.inpById(i) as any).find(x => { const sp = x && m.I.inputSpanIso(x); return sp && (one.all || m.I.holds(x, one.sub)) && sp[0] <= day && day <= sp[1] && !String(x.date).startsWith('20') })
+    if (!one || !day || !inp) continue
     /* (an input is kept with its day as "Jul 14"; a test that files a draft's own picture, dated 2026-07-14, has one no page draws) */
     const line = m.V.linesFor([day], () => false).find(l => l.rows.includes(one))
     if (!line) say(6, `${show(one)} is not in the list of ${day}`)
     else {
       /* (an old filing of several records is headed by its count, its men listed under it: D663) */
-      if (!(one as any).grp && !m.V.itemOf(one, day).title.includes(name(String(one.sub)))) say(6, `${show(one)} stands under "${m.V.itemOf(one, day).title}"`)
-      const week = [0, 1, 2, 3, 4, 5, 6].map(i => m.E.dateOfDi(i) ?? '')     // (the week on screen: the jump answers for no other)
-      if (week.includes(day) && !m.J.jumpOf(line, week, day)) say(6, `${show(one)} goes nowhere from ${day}, though he has it there`)
+      const heads = one.all ? ids(inp) : [String(one.sub)], title = m.V.itemOf(one, day).title
+      if (!(one as any).grp && !heads.every(p => title.includes(name(p)))) say(6, `${show(one)} stands under "${title}"`)
+      if (week.includes(day)) for (const pick of [day, null]) if (!m.J.jumpOf(line, week, pick)) say(6, `${show(one)} goes nowhere from ${pick ?? 'the week'}, though it stands there`)
     }
+  }
+  /* …and the newest OLDER line about an input this command changed (two inputs a command are enough) */
+  for (const c of carried.filter(x => x.collection === 'inputs' && x.before && x.after).slice(0, 2)) {
+    const x: any = m.I.inpById(c.id), sp = x && m.I.inputSpanIso(x)
+    if (!sp || !(sp[0] <= week[6]! && week[0]! <= sp[1]) || String(x.date).startsWith('20')) continue
+    let q: ELogRow | undefined
+    for (let i = m.E.ELOG.rows.length - 1; i >= 0 && !q; i--) { const r = m.E.ELOG.rows[i]!; if (!r.rv && !rows.includes(r) && r.sect === 'abs' && m.L.lineNames(r, String(x.iid))) q = r }
+    if (!q || m.L.lineIds(q).length > 1 || !(q.all || (q as any).one || !q.sub || m.I.holds(x, q.sub))) continue
+    if (!m.J.jumpOf({ rows: [q], iid: q.iid } as any, week, null)) say(6, `the older line ${show(q)} no longer leads to its input, which stands from ${sp[0]} to ${sp[1]}`)
   }
   return bad
 }
