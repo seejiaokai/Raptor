@@ -191,7 +191,7 @@ test('a general line reworded with a new ruling is not a new line; a brand-new o
   assert.ok(old, 'the database-step line is no longer on the page in these words: update this test')
   const edited = old.replace('so nobody can erase', 'so that nobody can erase')
   assert.notEqual(edited, old)
-  const reworded = edited.replace('[D1752, D4218]', '[D1752, D4218, D9998]')
+  const reworded = edited.replace('[D1752, D4218', '[D9998, D1752, D4218')
   assert.notEqual(reworded, edited)
   assert.notEqual(reworded, old)
   const got = RL.sortProblems({ pageNow: page.replace(old, reworded), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
