@@ -20,8 +20,8 @@ import { setWarSheetsProbe, whileLeavingBy, type FormCount, type WarSheet } from
 import { MoveBandView } from '../../ui/MoveBand'
 import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
-import { holdPageScroll, titleRoom } from '../../ui/floatwin'
-import { screenBox } from '../../ui/kbscroll'
+import { belowWarning, holdPageScroll, titleRoom, warningBand } from '../../ui/floatwin'
+import { fixedOrigin, screenBox } from '../../ui/kbscroll'
 import { escToTop, inNewer, tabHeldOver, useGivesBack, useTurn } from '../../ui/sheetfocus'
 import { lwEscCloses } from './lwescape'
 import { usePhone } from './phone'
@@ -302,6 +302,38 @@ function useSheetDrag(enabled = true) {
       panel.style.setProperty('--lw-dx', `${dx}px`)
       panel.style.setProperty('--lw-dy', `${dy}px`)
     }
+    /* BELOW "NOT SAVED" (his D4437; the rule is ui/floatwin.ts belowWarning, every movable window's). How far the app has it down is an offset
+       of its own beside his, never written into his, so it goes back by itself. Taller than the room left, it is held shorter: by its height,
+       which nothing else writes (its greatest height is the keyboard follower's, below), its foot no lower than where a window of the war
+       stands, over Approvals' slim bar or the screen's foot. Nothing is measured while no save has failed. */
+    let low = 0, short = false, since = false          // `since`: he has moved it since the app put it down
+    const topOf = () => panel.getBoundingClientRect().top - fixedOrigin().top
+    const clearOfWarning = () => {
+      if (dragging) return
+      const band = warningBand()
+      if (!band && !low && !short) return
+      /* let go while held short: as short until the warning goes, then its own size, its title where he put it */
+      if (band && since && short && topOf() >= band.bottom) return
+      const at = since && short ? topOf() : null
+      panel.style.removeProperty('--lw-warn')
+      if (short) panel.style.height = ''
+      low = 0; short = since = false
+      if (at != null) { dy += at - topOf(); setVars() }
+      const h = panel.getBoundingClientRect().height, to = belowWarning(topOf(), h, band)
+      if (to == null) return
+      const slim = document.querySelector('[data-testid="appr-slim"]')?.getBoundingClientRect()
+      const room = Math.max(0, (slim?.height ? slim.top - fixedOrigin().top - 8 : window.innerHeight - 14) - to)
+      if (h > room) { panel.style.height = `${room}px`; short = true }
+      low = to - topOf()
+      panel.style.setProperty('--lw-warn', `${low}px`)
+    }
+    /* the warning comes and goes with a resize (ui/Shell.tsx), on which a window may dock itself again (PersonWindow.tsx): read once they
+       all have; and as it opens or changes its size */
+    let frame = 0
+    const soon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(clearOfWarning) }
+    window.addEventListener('resize', soon)
+    const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(clearOfWarning)
+    sized?.observe(panel)
     const down = (e: PointerEvent) => {
       // The ✕ and any control on the header keep doing their own job — a tick and its words too ("Approve what I enter",
       // M3's walk, fault A1: the drag captured the press, so a mouse click or a Safari tap never reached the tick).
@@ -314,6 +346,12 @@ function useSheetDrag(enabled = true) {
     }
     const move = (e: PointerEvent) => {
       if (!dragging || !rect0) return
+      /* moved, not only pressed: where the app has put it is his place now */
+      if ((low || short) && !since && (Math.abs(e.clientX - px) > 3 || Math.abs(e.clientY - py) > 3)) {
+        since = true
+        dy0 += low; low = 0
+        panel.style.removeProperty('--lw-warn')
+      }
       const rawDx = dx0 + (e.clientX - px)
       const rawDy = dy0 + (e.clientY - py)
       // Clamp against the viewport so at least a strip of the handle always
@@ -345,6 +383,7 @@ function useSheetDrag(enabled = true) {
     const up = (e: PointerEvent) => {
       dragging = false
       try { handle.releasePointerCapture(e.pointerId) } catch { /* ignore */ }
+      clearOfWarning()
     }
     handle.addEventListener('pointerdown', down)
     handle.addEventListener('pointermove', move)
@@ -359,6 +398,11 @@ function useSheetDrag(enabled = true) {
          drag offset goes with it, so the sheet it becomes opens where a sheet always does */
       panel.style.removeProperty('--lw-dx')
       panel.style.removeProperty('--lw-dy')
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', soon)
+      sized?.disconnect()
+      panel.style.removeProperty('--lw-warn')
+      if (short) panel.style.height = ''
     }
   }, [enabled])
   return panelRef

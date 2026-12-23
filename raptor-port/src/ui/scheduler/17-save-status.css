@@ -62,7 +62,7 @@
    with the page, by the same band, so each stands where it stood against the bar. So does the spot the two MOVABLE
    windows open at (the changes window, the ALL AVAIL window — 96px down the right edge, and they stay open while a
    person works): under a two-line bar they would open on Retry. Once a person has moved one it is where they put it
-   (its own inline place wins). Every other fixed thing is a window or a full-screen surface (D587: a window covers the
+   (its own inline place wins), but never over the warning (D4437 — ui/floatwin.ts belowWarning). Every other fixed thing is a window or a full-screen surface (D587: a window covers the
    bar as it always did; a full-screen surface has its own band). */
 .topbar.save-failed ~ .week-nav{top:calc(52% + var(--save-band))}
 .topbar.save-failed ~ .page .ros-rail{top:calc(150px + var(--save-band))}

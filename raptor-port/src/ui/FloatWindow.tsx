@@ -64,7 +64,7 @@
    below stands aside while it stands (`defaultPrevented`). A window with no `asks` — the Input window, which keeps its own
    question (his D1622, D3413 141 A), and the windows that only show things — closes as before. */
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { frontWin, holdPageScroll, phoneLayout, useFloatWin, useIsFront } from './floatwin'
+import { frontWin, holdPageScroll, phoneLayout, titleRoom, useFloatWin, useIsFront } from './floatwin'
 import { forward, pressForward, winBox, setWinBox, takeBeside } from './winorder'
 import { escCloses, nextTurn } from './sheetfocus'
 import { putBack, refit } from './kbscroll'
@@ -122,13 +122,16 @@ export function FloatWin({ id, title, shows, sub, onClose, testid, className, re
   useVersion()                                         // which window is in front is said through the app's own signal
   /* a place just chosen re-draws THIS window once (never the page): its height is then fitted to the room under it */
   const [, placed] = useState(0)
-  const { el, onBarDown, onBarMove, onBarUp } = useFloatWin({
+  /* (a finger on the phone panel's bar, below) */
+  const pull = useRef<{ y0: number; top0: number; top: number; moved: boolean } | null>(null)
+  const { el, place, onBarDown, onBarMove, onBarUp } = useFloatWin({
     open: true,
     getBox: () => winBox(id),
     setBox: b => { setWinBox(id, b); placed(n => n + 1) },
     deps: [id],
     closeSel: '.win-x, .win-tools',
     size: rests ? 'rests' : 'content',
+    pulled: () => !!pull.current,
   })
 
   /* OPENED BESIDE ANOTHER WINDOW (F9 of the 3 Nov 26 re-check — winorder.ts openBeside): asked for by a door in that window,
@@ -157,7 +160,6 @@ export function FloatWin({ id, title, shows, sub, onClose, testid, className, re
      stylesheet's two heights decide — `is-tall` or not. */
   const sheet = !!rests && phoneLayout()
   const [tall, setTall] = useState(!!tallFirst)
-  const pull = useRef<{ y0: number; top0: number; top: number; moved: boolean } | null>(null)
   /* a drag just ended on the bar: the click that may follow it is not a tap */
   const dragged = useRef(false)
   const sheetDown = (e: React.PointerEvent) => {
@@ -175,8 +177,8 @@ export function FloatWin({ id, title, shows, sub, onClose, testid, className, re
     if (!d || !n) return
     if (Math.abs(e.clientY - d.y0) > 3) d.moved = true
     if (!d.moved) return
-    /* never above the screen's top, never so low that the bar itself leaves the screen */
-    d.top = Math.min(Math.max(8, d.top0 + e.clientY - d.y0), Math.max(8, window.innerHeight - 120))
+    /* never above the screen's top nor over "Not saved" (floatwin.ts titleRoom), never so low that the bar itself leaves the screen */
+    d.top = Math.min(Math.max(8, titleRoom().top, d.top0 + e.clientY - d.y0), Math.max(8, window.innerHeight - 120))
     n.style.top = d.top + 'px'; n.style.height = 'auto'; n.style.maxHeight = 'none'
   }
   const sheetUp = () => {
@@ -184,6 +186,7 @@ export function FloatWin({ id, title, shows, sub, onClose, testid, className, re
     pull.current = null
     if (!d) return
     if (n) { n.style.top = ''; n.style.height = ''; n.style.maxHeight = '' }
+    place()   // (at its rest height it may stand over "Not saved" — D4437)
     if (!d.moved) { requestAnimationFrame(refit); return }   // a tap, not a pull: back above the keys (kbscroll.ts)
     dragged.current = true
     if (d.top0 - d.top > PULL) setTall(true)
