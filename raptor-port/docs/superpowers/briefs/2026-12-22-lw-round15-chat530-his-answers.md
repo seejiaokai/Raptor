@@ -60,3 +60,18 @@ His words: *"all as recommended. still awaiting 13-15"*, after the chat had list
 - **12 A, "Yes: LL (AM) 20 Jul and LL (PM) 20 Jul"** (same page): every line of "Changes" about a half-day leave, approved leave too, says its half, even when it is the only leave that day; a whole day stays "LL 20 Jul".
 
 Rule lines for 5, 6 and 9 to 12: written by Opus and checked by a fresh Opus before any of them is used.
+
+## 23 Dec 26, about 13:49, to chat 530: questions 14 and 15
+
+His words: *"14 and 15 as recommended"*, to the page https://claude.ai/artifact/YJZPHDRbN8MiGiNa1vtULY (version 1797998299-6f11), each with A recommended.
+
+- **14 A, "Put the old line back. A second Escape closes the window".** The case: Saber (142's admin) opens "Traffic" on a wave, starts changing a line's end time, gets as far as "16" and presses Escape. The first Escape puts the old line back; the second closes the window. Only the line being typed in goes back; lines finished stay. With nothing half typed, one Escape closes the window, as now. "Done", the cross and a press outside still keep what was typed. The catch he was told: someone who uses Escape to finish loses the line they were typing, then needs a second press to close. The page named his 18 Oct answer (Escape in a time box on the scheduler board puts the old time back). B was: keep what was typed and close.
+- **15 A, "Move down, just below the warning".** The case: Saber drags "Changes" to the top of the screen; later a save fails and "Not saved" comes up behind the window, all of it hidden on a phone. The window moves down by itself to just below the warning; it can still be moved anywhere below it. Once the save works and the warning goes, the window goes back to where he had it, unless he has moved it since. The same for every window that can be dragged. The catch he was told: a window he placed moves by itself, by about the height of the warning. It changes his 30 Oct answer, that a window he has moved keeps its place. B was: stay where he put it.
+
+Rule lines for 14 and 15: to be written by Opus and checked by a fresh Opus at this round's end, and before either is built (question 13 and the Save button still open).
+
+## 23 Dec 26, about 13:15 to 13:47, to chat 530: a Save button in the Leave War's windows (NOT YET A RULING)
+
+His words, in order: *"actually u have so many questions on remarks. is it because we dont have a save button thats why?"*; *"ok if we do a save button, it will change alot of the things we have built correct"*; *"but if approve saves immediately without pressing save, wouldnt it be different in terms of behaviour"*; *"wouldnt i make sense to have 1 save for all? if not its discard"*; *"Fable what do u think"*; *"Actually what triggers a remarks save currently"*; *"why drag window dont save like the 1 day window"*; *"fable can u see between 1 day window and drag window should they work as they should like what we plan for? intuitively"*; *"but it seems like theres no more space to put a save button beside remarks right?"*; *"how would u design a save rmks button?"*; *"draw it. show me side my side comparison between the 2 windows and your recommendation"*.
+
+- His go is to draw it. Nothing is approved to build. The plan drawn: nothing is saved until a button is pressed, and every button that changes the record takes what was typed with it; "Save" is for the words alone; closing asks "Discard what you typed?". Question 13 falls away if he approves it.
