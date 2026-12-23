@@ -267,7 +267,8 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   const tests = walk({ leave: still, known: (_was, _is, state) => state })
   const newOrder = 1 + Math.max(n, m) - (n - looseA.length)
 
-  // READING D4470: words only added or only taken off, not changed.
+  // WIDER THAN HIS RULING, to be narrowed: D4530 keeps this only for a list where nothing else changed but new lines typed
+  // (or, in reverse, lines deleted).
   // Q1. A LINE WITH WORDS ADDED OR TAKEN OFF WHERE IT STANDS is that line, where that makes fewer changes: the same clock
   // times, at least one, and every word of the one line in the other. It goes ahead of the tests, so a look-alike it leaves
   // behind need not be found again.

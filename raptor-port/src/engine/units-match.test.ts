@@ -1714,7 +1714,7 @@ it.each([
   // CHANGED 24 Dec 26 (the mend). It used to expect 2, "JET FL100-250: 0600 became JET FL100-240: 0600" and "JET FL100-250:
   // 0800H added". It now expects 3: the FL100-250 line moved to 0800H, a new line at FL100-240, and a new order. D4470 (his Q1)
   // was put to him as words ADDED to a line. The agents had built "or changed" as well, and it made any two lines with a word in
-  // common one line. The narrower reading (READING D4470) is the agents' too: this value WAITS FOR HIS ANSWER before it goes live.
+  // common one line. Allowed by D4530 (24 Dec 26): only words ADDED, where new lines are the list's only other change.
   ['Q1 another altitude typed over a line where it stood, and the old line typed again at the foot: 3', 'traffic', 'JET FL100-250: 0600 | HELO 500FT 0730', 'JET FL100-240: 0600 | HELO 500FT 0730 | JET FL100-250: 0800H', 'JET FL100-250: 0600 > JET FL100-250: 0800H | ∅ > JET FL100-240: 0600 | ORDER'],
   ['Q1 three lines changed in their places read as three changed lines: 3', 'traffic', 'TANKER 0900 | HELO 1000 | JET 1100', 'TANKER 0900 WX | BUS 1000 | TANKER 1200', 'TANKER 0900 > TANKER 0900 WX | HELO 1000 > BUS 1000 | JET 1100 > TANKER 1200'],
   ['Q1 a line reworded and retimed is not the line that stood there: 3', 'intimes', 'VL 06:00 | RU 07:00', 'VL 06:10 WX | RU 07:00 | VL 07:30', 'VL 06:00 > VL 07:30 | ∅ > VL 06:10 WX | ORDER'],
@@ -1749,7 +1749,7 @@ it.each([
   ['Q1 one in-time cancelled, two moved up and a new one at the foot: 4', 'crews', 'VL IN TIME 06:00 | RU IN TIME 07:00 | ST IN TIME 08:00', 'RU IN TIME 06:00 | ST IN TIME 07:00 | BM IN TIME 08:00',
     'VL IN TIME 06:00 > ∅ | RU IN TIME 07:00 > RU IN TIME 06:00 | ST IN TIME 08:00 > ST IN TIME 07:00 | ∅ > BM IN TIME 08:00'],
   ['Q1 BM typed over VL, and VL typed again at the foot at a later time: 3', 'crews', 'VL IN TIME 06:00 | RU IN TIME 07:00', 'BM IN TIME 06:00 | RU IN TIME 07:00 | VL IN TIME 08:00', 'VL IN TIME 06:00 > VL IN TIME 08:00 | ∅ > BM IN TIME 06:00 | ORDER'],
-  // This is the very question he is to be asked (READING D4470). It was 3 before Q1 was built, and waits for the same answer.
+  // It was 3 before Q1 was built. D4530 (24 Dec 26): two lines that exchange times and so change places are 3.
   ['Q1 two tankers change times: 3', 'traffic', 'TANKER TEXACO 0900 | TANKER SHELL 1000', 'TANKER SHELL 0900 | TANKER TEXACO 1000', 'TANKER TEXACO 0900 > TANKER TEXACO 1000 | TANKER SHELL 1000 > TANKER SHELL 0900 | ORDER'],
   ['Q1 D4314 two lines change times, each with its height and a space before FT: 3', 'traffic', 'HELO 500 FT 0900H | TANKER 5000 FT 1000H', 'TANKER 5000 FT 0900H | HELO 500 FT 1000H', 'HELO 500 FT 0900H > HELO 500 FT 1000H | TANKER 5000 FT 1000H > TANKER 5000 FT 0900H | ORDER'],
   ['Q1 D4314 the same with no space before FT: 3', 'traffic', 'HELO 500FT 0900H | TANKER 5000FT 1000H', 'TANKER 5000FT 0900H | HELO 500FT 1000H', 'HELO 500FT 0900H > HELO 500FT 1000H | TANKER 5000FT 1000H > TANKER 5000FT 0900H | ORDER'],
