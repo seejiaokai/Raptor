@@ -1320,7 +1320,7 @@ Verify inclusion in the pipeline type check. Name any file it skips.
    test go red. If nothing goes red, **that surface has no test, by proof** — write one before
    continuing. Two or three minutes per surface. The runners are `scripts/handpass/breaks.mjs` (unit tests) and
    `scripts/handpass/breaks-browser.mjs` (what only a browser can see): a job writes a LIST for them, never
-   another copy of the loop; a unit list may run on GitHub's machines instead, split across several
+   another copy of the loop; a unit list naming several test files runs on GitHub's machines (D4430), split across several
    (`breaks.yml` — how to start and read it: `docs/walk-scripts.md` §Break tests). And before writing the missing test, rule out the other readings of a break that
    stayed green — it never met a test able to see it, the wire is invisible to that test world, or the line
    decides nothing (`docs/walk-scripts.md` §Break tests). **A test builds its own precondition and asserts it:** a skip

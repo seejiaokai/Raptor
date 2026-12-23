@@ -4,6 +4,7 @@ purpose, the named test must go red, and the file is put back byte for byte. Run
   python scripts/handpass/hp-breaks.py e2e        (the painted ones — a real browser; E2E_PORT from the environment)
 A break whose test stays GREEN is a surface with no test, by proof: the script says so and exits 1."""
 import subprocess, sys, os
+from not_run import must_run
 NL = chr(10)
 
 UNIT = [
@@ -54,7 +55,7 @@ E2E = [
 ]
 
 def run(cmd):
-    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    r = must_run(subprocess.run(cmd, shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace'))
     return r.returncode, r.stdout + r.stderr
 
 def one(label, path, old, new, test, name, e2e=False):

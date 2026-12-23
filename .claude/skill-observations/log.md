@@ -723,3 +723,81 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
 **Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
 **Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.
+
+### Observation 1608: A standing duty of the next chat was kept only as a rule, so each new chat missed it
+
+**Status:** ACTIONED (2026-12-23) — `.claude/skills/session-handoff/SKILL.md`, the opening line's archive sentence (D4431)
+**Date:** 2026-12-23
+**Session context:** taking over a job from an earlier chat
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** The opening line he pastes
+
+**Issue:** The rule that a successor archives the chat it took over stood on a page every chat loads, yet the owner had to repeat it: no opening line carried it, and the outgoing chat told him to do it himself.
+**Suggested improvement:** Any step the next chat must do at its start goes into the line it is started with, filled in with the names it needs.
+**Principle:** A duty tied to one moment is kept by putting it in what is read at that moment, not by stating it once more among the rules.
+
+### Observation 1609: Tests written first for a missing time limit hung on the unfixed code
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** failing-first tests for a wait that could last two hours
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** Verify RED
+
+**Issue:** The new test showed the fault by waiting out the old two-hour limit, so the run never came back and had to be stopped.
+**Suggested improvement:** When the fault under test is a wait with no end or a long one, run the failing-first pass with a limit on each test (and forced exit), so it fails with a reason in seconds.
+**Principle:** A test for "this never ends" needs its own end.
+
+### Observation 1611: tests that lean on the folder they stand in pass here and fail on the build machine
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 551, the blind read of the PC door's fixes ([PC-DOOR]); numbered past every branch's log
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** watching a new test pass; before the first pull request
+
+**Issue:** New tests read this checkout's own branch, its copy of `main` and a scripts folder. All passed in every chat's folder. The build machine downloads one commit, on no branch, with no `main` and that folder left out, so several would have failed on the first pull request. Three readers found it; six chats of green runs had not.
+**Suggested improvement:** Give a test that needs a branch, a main or a folder a small checkout of its own. Before a job's first pull request, run its new test files once in a copy made the way the build machine makes it (one commit, detached, the same folders left out); borrowing the project's object store makes that copy in seconds.
+**Principle:** A test passes for the place it ran in; run it once in the place that will judge it.
+
+### Observation 1615: A guard's advice is tried while the thing it guards is in use
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], the redesigned line a chat is told to paste (chat 555)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** choosing the cases for a test of a guard, a lock or a queue
+
+**Issue:** A guard refuses a command and hands back one to run instead. Nineteen handed-back commands were run for real and compared with the originals, all the same, and ten deliberate breaks were caught. Two blind readers then found that some handed-back commands got round the lock altogether: every trial had run with the lock free, so taking no lock, or the wrong one, looked the same as taking the right one. Two of the cases even listed the bypass as the expected result.
+**Suggested improvement:** For a guard, a lock or a queue, run every case twice: with the resource free, and with it held by someone else. In the second the case must wait or be refused. Add a case for each way a program can leave the guard's reach: its own lock setting, work sent to the background, a mode that switches the guard off.
+**Principle:** A test of a guard that never meets a conflict proves the ordinary path, not the guard.
+
+### Observation 1616: Check what a folder holds before calling it "the old version"
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], the old guard against the new over really typed commands (chat 559)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** before-and-after comparisons
+
+**Issue:** The "before" side was taken from a finished session's working folder, at the right version an hour earlier. The app had since given that folder to another session, at another version. The comparison ran without an error and reported some 150 commands newly refused, none of them real.
+**Suggested improvement:** In any before-and-after check, print the version each side stands at as the first line of its output, and take the "before" side from a copy frozen for the job, never from another session's folder.
+**Principle:** A comparison names the version of both its sides, or its differences mean nothing.
+
+### Observation 1617: A break list written by hand still starts with the unbroken copy
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], 72 breaks of the redesigned guard (chat 562)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** proving that tests notice a break
+
+**Issue:** Each break ran in a cut-down copy of the project. Three tests failed there even with nothing broken, because the copy was not a git checkout, so every break of that file read as "caught": 68 of 72. With an unbroken run first and those failures left out, 19 of the 72 were caught by nothing. The project's own break tool runs the unbroken copy first (`raptor-port/docs/walk-scripts.md`); the list written by hand for files that tool does not cover did not, and the list it was copied from did not either.
+**Suggested improvement:** Any script that breaks code to test the tests runs the same tests on an unbroken copy first, prints what fails there, and counts a break as caught only by a test that passed unbroken. The same few names on every line of the output is the sign that this step is missing.
+**Principle:** A failing test shows a break only if it passed without it.

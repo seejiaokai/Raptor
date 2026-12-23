@@ -3,6 +3,7 @@
    node scripts/handpass/hj-breaks.mjs   (from raptor-port/) */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { stopIfNotRun } from '../pc-door.mjs'
 
 const HB = 'src/ui/histbubble.ts', IX = 'src/ui/interactions.ts'
 const CUTS = [
@@ -25,10 +26,11 @@ for (const c of CUTS) {
   const src = readFileSync(c.file, 'utf8')
   if (!src.includes(c.from)) { console.log(`NOT CUT  ${c.name} — the line was not found`); bad++; continue }
   writeFileSync(c.file, src.replace(c.from, c.to))
-  let out = ''
+  let out = '', r
   /* only the tests this wire should turn red are run (a minute saved a cut); a wire no such test names stays NOT RED */
-  try { const r = spawnSync('npx', ['vitest', 'run', 'src/ui/histjump.test.tsx', '-t', `"${c.red.source}"`], { encoding: 'utf8', shell: true }); out = (r.stdout || '') + (r.stderr || '') }
+  try { r = spawnSync('npx', ['vitest', 'run', 'src/ui/histjump.test.tsx', '-t', `"${c.red.source}"`], { encoding: 'utf8', shell: true }); out = (r.stdout || '') + (r.stderr || '') }
   finally { writeFileSync(c.file, src) }
+  stopIfNotRun(r)
   const failed = out.split('\n').filter(l => /×|FAIL/.test(l))
   const named = failed.filter(l => c.red.test(l))
   const n = (out.match(/Tests\s+(\d+) failed/) || [])[1] || '0'

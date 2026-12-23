@@ -11,6 +11,7 @@
    (§7, B30). */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { stopIfNotRun } from '../pc-door.mjs'
 
 const ROOT = process.argv[2]           // …/bt/raptor-port
 const only = process.argv[3] ? process.argv[3].split(',') : null
@@ -68,6 +69,7 @@ for (const [id, surface, file, find, repl, tests] of B) {
   try {
     r = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['vitest', 'run', ...tests], { cwd: ROOT, encoding: 'utf8', shell: true, maxBuffer: 64 << 20 })
   } finally { writeFileSync(p, orig) }
+  stopIfNotRun(r)
   const text = (r.stdout || '') + (r.stderr || '')
   const red = [...new Set([...text.matchAll(/^\s*×\s+(.+?)(?:\s+\d+ms)?$/gm)].map(m => m[1].trim()))]
   const summary = (text.match(/Tests\s+.+/) || [''])[0].trim()
