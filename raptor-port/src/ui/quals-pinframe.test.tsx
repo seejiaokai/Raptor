@@ -33,9 +33,15 @@ const realRect = Element.prototype.getBoundingClientRect
 const realMM = window.matchMedia
 const $ = (sel: string) => host.querySelector(sel) as HTMLElement | null
 const refusals = () => errors.mock.calls.filter((c: unknown[]) => c.some((a: unknown) => LIFECYCLE.test(String(a))))
-const click = async (el: Element | null) => {
+/* each press says when it was made, `after` ms past the last: a second unless a test says sooner, because a heading's ✕
+   does nothing within half a second of the last one (QualsPage.tsx SECOND_PRESS_MS) */
+let clock = 1e6
+const click = async (el: Element | null, after = 1000) => {
   expect(el, 'click target exists').toBeTruthy()
-  await act(async () => { (el as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+  const e = new MouseEvent('click', { bubbles: true })
+  clock += after
+  Object.defineProperty(e, 'timeStamp', { value: clock })
+  await act(async () => { (el as HTMLElement).dispatchEvent(e) })
 }
 
 /* the old way: the browser says it cannot run the scroll timeline, so the copy is mounted and taken out as before */
@@ -139,6 +145,21 @@ describe.each(WAYS)('Quals\' pinned heading (D1789) is never flushed from an eff
     expect(x('mgmt'), 'Management has no ✕ (D1502)').toBeNull()
     await act(async () => { setQualCols(shared); notify() })
     expect(cols()).toEqual(all)
+
+    /* a quick second press does nothing, whichever ✕ it lands on, in this row or the table's own */
+    const own = (k: string) => $(`#qtbl thead th[data-col="${k}"] .qdel`)
+    for (const [first, second] of [[x, x], [x, own], [own, x]] as const) {
+      await click(first('nvg')); await click(second('imc'), 200)
+      expect(cols(), 'only NVG goes').toEqual(all.filter(k => k !== 'nvg'))
+      await click(second('imc'), 300)
+      expect(cols(), 'half a second after NVG went, a press works').not.toContain('imc')
+      await act(async () => { setQualCols(shared); notify() })
+      await click(first('scDay')); await click(second('scDay'), 200)
+      expect(cols(), 'SC DAY still asks').toEqual(all)
+      await click(second('scDay'), 300)
+      expect(cols(), 'and a later press says yes').not.toContain('scDay')
+      await act(async () => { setQualCols(shared); notify() })
+    }
 
     /* a ✕ met by someone who may not remove (Edit quals off) removes nothing */
     await click($('#qEditQuals'))

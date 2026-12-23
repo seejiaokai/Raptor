@@ -91,6 +91,8 @@ const WIRED: any = {
   daar: 'the air-to-air refuelling rules', naar: 'the air-to-air refuelling rules',
   sxo: 'the VIEW AS filter, and who is appointed a scheduler automatically',
 }
+/* a second press on a heading's ✕ sooner than this after the last one that did something is the same tap still going */
+const SECOND_PRESS_MS = 500
 /* a heading becomes a key: letters and digits, first word lower-cased, so
    "Night SC" and "night sc" cannot become two columns holding one flag */
 const qualKey = (h: string) => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, '')
@@ -530,9 +532,20 @@ export function QualsPage() {
      the browser paints it. */
   useLayoutEffect(() => { reapplyDrag.current?.() }, [pinnedInner])
 
+  /* A PRESS ON A ✕ THAT IS NOT TO COUNT ([QUALS-PINNED-X-DEAD], 23 Dec 26), asked here for both heading rows at once:
+     - a quick second one. The first takes its column off and the next heading slides under the finger, so a double tap
+       took two; on a column the rules read, the second said yes before the question could be read. `at` is when the press
+       itself was made (the event's own time), not when the page got round to it: a slow phone still drawing the first
+       would otherwise count that wait as a pause.
+     - the click of a press that ended another pointer's column drag (`onDown` below): that press writes nothing. */
+  const lastDel = useRef(-Infinity)
+  const rivalPress = useRef(false)
+
   /* remove a column. WIRED ones arm first — see the note beside WIRED. */
-  const delQual = (k: string) => {
+  const delQual = (k: string, at: number) => {
+    if (rivalPress.current || at - lastDel.current < SECOND_PRESS_MS) return
     const c = cols.find((x: any) => x.k === k); if (!c || k === MGMT_KEY) return   // never Management (D1502)
+    lastDel.current = at
     if (WIRED[k] && armDel !== k) {
       setArmDel(k)
       return HOOKS.toast(`${c.h} is read by ${WIRED[k]}. Press REMOVE? to take it off the LoX — who already holds it is kept.`)
@@ -604,7 +617,7 @@ export function QualsPage() {
       const t = e.target as HTMLElement
       /* EDIT QUALS: the ✕ on a heading takes the column off the LoX */
       const del = t.closest('[data-del]') as HTMLElement | null
-      if (del && live.current.canEditQuals()) { live.current.delQual(del.dataset.del!); return }
+      if (del && live.current.canEditQuals()) { live.current.delQual(del.dataset.del!, e.timeStamp); return }
       /* the headings sort in EVERY mode — reading the table is not editing it,
          and this runs before the edit gate below for exactly that reason. The
          dir flip reads the live state through the functional update, so this
@@ -712,7 +725,8 @@ export function QualsPage() {
          the first pointer of its own kind, so it was taken for the start of a drag: it took the live one over without
          letting it go — the first heading left looking picked up, its landing mark standing, and the drop now the
          mouse's. The live drag is cancelled whole, and a press by any pointer but its own starts none. */
-      if (from) { const other = stranger(e); cancel(); if (other) return }
+      rivalPress.current = !!from && stranger(e)   // and its click on a ✕ removes nothing (delQual)
+      if (from) { cancel(); if (rivalPress.current) return }
       if (!live.current.canEditQuals()) return
       const th = (e.target as HTMLElement).closest('th[data-col]') as HTMLElement | null
       if (!th || (e.target as HTMLElement).closest('[data-del]')) return
@@ -1260,7 +1274,7 @@ export function QualsPage() {
           onPointerMove={e => pinnedDrag.current?.move(e.nativeEvent)}
           onClick={e => {
             const del = (e.target as HTMLElement).closest?.('[data-del]') as HTMLElement | null
-            if (del && canEditQuals()) { delQual(del.dataset.del!); return }
+            if (del && canEditQuals()) { delQual(del.dataset.del!, e.nativeEvent.timeStamp); return }
             const th = (e.target as HTMLElement).closest?.('th[data-sort]') as HTMLElement | null
             if (th) { const key = th.dataset.sort!; setSort(s => ({ key, dir: s.key === key ? -s.dir : 1 })) }
           }}>

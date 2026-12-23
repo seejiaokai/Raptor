@@ -3785,7 +3785,11 @@ bar still sorts, and in Edit quals a heading pressed in the bar drags its column
 as the table's own does ([QUALS-PINNED-HEAD-NO-DRAG], 11 Nov 26 — pinned by
 `e2e/geometry.spec.ts`, its last block), and its ✕ removes its column through the
 table's own removal — the rules' columns ask first ([QUALS-PINNED-X-DEAD],
-23 Dec 26 — pinned there and in `src/ui/quals-pinframe.test.tsx`). Browser-only — jsdom has no layout, so the mirror never mounts
+23 Dec 26 — pinned there and in `src/ui/quals-pinframe.test.tsx`). In either
+heading row a ✕ pressed within 500 ms of the last ✕ press that did something
+does nothing at all (a double tap took two columns off, or answered "remove?"
+unread), and so does the click of a press that ended another pointer's column
+drag; both are asked once, in `delQual` (`quals.test.tsx` too). Browser-only — jsdom has no layout, so the mirror never mounts
 there (`quals.test.tsx` pins its absence); the freeze is verified on the live
 view at desktop and phone widths.
 
