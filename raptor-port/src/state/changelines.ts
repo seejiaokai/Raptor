@@ -555,7 +555,7 @@ function wordLines(env: CommitEnvelope): void {
       if (!l) lines.set(key, l = { was, now, name: w.name, from, to, runs: [], ids: new Map() })
       l.runs.push(...runs)
       /* the inputs it names hold his days after the press; the one that held them before, only if it is gone or his still */
-      const first = runs.map(r => r[0]).sort()[0]!
+      const first = runs.reduce((d, r) => (r[0] < d ? r[0] : d), was.run[1])
       const gone = was.inp && !after.has(was.ref)
       for (const x of [now, ...(gone || (was.inp && holds(after.get(was.ref)!.inp, sub)) ? [was] : [])]) {
         const id = x.inp && x.ref.slice(2)
