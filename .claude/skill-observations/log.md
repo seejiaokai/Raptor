@@ -700,3 +700,15 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** a button redrawn under a held press lost the press. Each repair found the "same" button again by its look or its place; each was right where it was found, and the last let a closed page's button act and a look-alike be pressed. All three readers found faults in it; its own tests and a walk had passed. Pasted markup had the same shape: the lines were guessed from the styling.
 **Suggested improvement:** before a repair that identifies a thing again by likeness (looks the same, stands in the same place, starts with digits), ask first whether what makes the guess necessary can be removed (delay the redraw, take only the plain words); if not, write down what else would match the guess, and test those.
 **Principle:** remove the need to guess before improving the guess; a matching rule is tested on what it must not match.
+### Observation 1604: A note that says "replaced by" may itself be out of date
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 537, condensing architecture notes that carried an old rule beside a later correction (numbered past other open branches' notes, the highest 1603)
+**Skill:** New skill candidate: condensing annotated notes; meanwhile verification-before-completion, Common Failures
+**Type:** open-source
+**Phase/Area:** rewriting a passage so that only today's rule is left
+
+**Issue:** A draft condensed several passages by keeping what each correction said and dropping what it corrected. The corrections were months old. Four of the "current" facts it kept had since been replaced too: a removed workflow, an incomplete list of writers, a boundary rule whose reason had ended, and a feature already ruled out but not yet removed. Two readers who opened the code and the later decisions found them. The draft's author had compared the text only with itself.
+**Suggested improvement:** When a passage is cut down to "what holds today", check each surviving sentence against the code and the newest decision on its subject, searched by subject, before the old text goes. A thing still in the code but ruled out is written as "still there until X removes it".
+**Principle:** Cutting old layers turns the last correction into a statement about today, so it needs a check made today.

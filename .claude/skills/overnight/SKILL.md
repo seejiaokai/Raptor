@@ -151,8 +151,8 @@ and checked, so a short night leaves that pull request as its checked jobs.
 - Low and Medium keep both blind scenario designers on every walk (D4056), every required walker (D4342)
   and the same reviews. Choose scheduling and extra help only. At sizing record lock or booking needs under
   shipping. Under the lock a single script on a served build needs none (D228, D3994).
-- **Each selected job, or batch, runs the bug-check order in full** — roll-call, sized walk with pictures (the walkers
-  Sonnet 5.6, a fresh Opus too on medium and high risk, D4342), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
+- **Each selected job, or batch, runs the bug-check order in full** — roll-call, sized walk with pictures (the walker a
+  fresh Opus until he says to go back to Sonnet, D4365, and a second fresh Opus too on medium and high risk, D4342), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
   reason for a smaller check; if the night runs short, the LAST job is left, not a check.
 - **Each job is handed to one fresh helper** (the Agent tool, in the background), one job at a time — never two builders
   in this one checkout. Medium allows parallel help within the job. Give the helper the job's actual role under
@@ -224,9 +224,9 @@ and checked, so a short night leaves that pull request as its checked jobs.
   offers him one pull request carrying the related work (D822).
 - **Stop starting new jobs** when the time he gave is nearly up (keep the last hour for the report), or when his
   selection is done. Past 90% keep saving and working. Past about 93% check before each step that it fits before
-  about 98%. At about 98%, with no room for the next step, or at the scheduled account change (Monday and
+  about 99%. At about 99%, with no room for the next step, or at the scheduled account change (Monday and
   Thursday at 19:00 his time), stop at the last finished step, save, push and hand over. Never postpone
-  the scheduled change to use the remaining allowance (D1415, D3191, D3451).
+  the scheduled change to use the remaining allowance (D1415, D3191, D3451, D4017).
   **When the 5-hour figure passes 85%:** commit, push and write the
   block before it runs out, and carry on after it resets. A job half built at a stop is committed, pushed and written
   into the block as unfinished — never left in a state its tests do not describe.
