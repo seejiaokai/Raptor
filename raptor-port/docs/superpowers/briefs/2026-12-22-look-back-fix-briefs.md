@@ -166,6 +166,9 @@ its rulings, so no fix undoes a count he has settled.
 History and the amendment agree after Undo, Redo, reload and loading an older version; the FULL check is on its sheet.
 
 ## Part B3: accounts and shared inputs
+**The plan (chat 569, 24 Dec 26), challenged once:** `raptor-port/docs/superpowers/plans/2026-12-24-lookback-accounts-fix-plan.md`.
+It holds four questions for him. Part A's steps 1 to 7 still come first on the day.
+
 **Branch:** `claude/lookback-accounts`. **Five items:**
 - **The shared-input delete warning (R7-1, now the build of D4239 and D4347).** Agreed 22 Dec 26: build it to the drawing
   of record, `raptor-port/docs/mock/2026-12-22-shared-delete/index.html`, its pictures named phone-final and
