@@ -2109,3 +2109,329 @@ PASS V6 cr week pasted, box left = ["VL IN TIME 09:15","09:15"]
 PASS V6 cr week all bold after a reload = true
 RECORD v6 cr errors: []
 TOTAL v6 31 PASS 0 FAIL
+=== v7d
+GRANTED 1 places, port 4602
+PASS V7 desk week one line, typed = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+PASS V7 desk week split on a day not published = ["VL IN TIME 09:00","RU IN TIME 10:00"]
+RECORD V7 desk week All changes, day not published: ["▾","Wave · WAVE 1 · 3","13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","Saber · 23/12 13:23"]
+PASS V7 desk week …one Undo = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+RECORD V7 desk week published: [4,"Publish day","ORIG",0]
+RECORD V7 desk week remark: ["PRI LSR","PRI LSR WAITS",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}]
+PASS V7 desk week split on the published day = [["VL IN TIME 09:00","RU IN TIME 10:00"],["09:00","10:00"]]
+RECORD V7 desk week pending: {"btn":["2 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","0|0|1:/1","alk w:/1","fr:0.0.1.0:/1"]}
+RECORD V7 desk week All changes: ["▾","Wave · WAVE 1 · 4","13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","Saber · 23/12 13:23","Flying · RU BFM","Saber · 23/12 13:23","
+RECORD V7 desk week To go out: ["Waiting to go out as","AL1","· 2 changes","WAVE 1 · In-time","Saber","23/12 13:23","VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","RU · #1 remarks","Saber","23/12 13:23","PRI LSR → PRI LSR WAITS","Tap a change to go to it."]
+PASS V7 desk week both tabs say the two lines with " / " = [true,true]
+PASS V7 desk week one Undo: the split back, the remark kept = [["VL IN TIME 09:00, RU IN TIME 10:00"],"PRI LSR WAITS"]
+RECORD V7 desk week pending after Undo: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}
+PASS V7 desk week Redo = [["VL IN TIME 09:00","RU IN TIME 10:00"],"PRI LSR WAITS"]
+PASS V7 desk week after a reload = [["VL IN TIME 09:00","RU IN TIME 10:00"],true,true]
+RECORD V7 desk week AL1: [4,"Publish AL1","AL1",0]
+RECORD V7 desk week after AL1: {"btn":["18 changes","Unpublish"],"signed":0,"marks":["0|0|0:1/","0|0|1:1/","verchip:1/","alk nw:1/","fr:0.0.1.0:1/"]}
+RECORD V7 desk week All changes after AL1: ["▾","The day · 17","13:24","Published — AL1","Saber · 23/12 13:24","Signed · APPROVED BY · Cinch","Saber · 23/12 13:24","Signed · PLANNED BY · Bolt","Saber · 23/12 13:24","Signed · SKED CK · Basher","Saber · 23/12 13:24","Signed · CUR CK · Ace"]
+RECORD V7 desk week history bubble: [".hb-what | WAVE 1 · IN-TIME",".hb-all | 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS ¶ Saber · 23/12 13:23 ¶ 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:23"]
+RECORD after Unpublish: {"btn":["2 changes","Publish day"],"signed":0,"marks":[]}
+PASS V7 desk board one line, typed = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+PASS V7 desk board split on a day not published = ["VL IN TIME 09:00","RU IN TIME 10:00"]
+RECORD V7 desk board All changes, day not published: ["▾","Wave · WAVE 1 · 7","13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940
+PASS V7 desk board …one Undo = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+RECORD V7 desk board published: [4,"Publish day","ORIG",0]
+RECORD V7 desk board remark: ["PRI LSR WAITS","PRI LSR WAITS WAITS",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}]
+PASS V7 desk board split on the published day = [["VL IN TIME 09:00","RU IN TIME 10:00"],["09:00","10:00"]]
+RECORD V7 desk board pending: {"btn":["2 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","0|0|1:/1","alk w:/1","fr:0.0.1.0:/1"]}
+RECORD V7 desk board All changes: ["▾","Wave · WAVE 1 · 8","13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN
+RECORD V7 desk board To go out: ["Waiting to go out as","AL1","· 2 changes","WAVE 1 · In-time","Saber","23/12 13:24","VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","RU · #1 remarks","Saber","23/12 13:24","PRI LSR WAITS → PRI LSR WAITS WAITS","Tap a change to go to it."]
+PASS V7 desk board both tabs say the two lines with " / " = [true,true]
+PASS V7 desk board one Undo: the split back, the remark kept = [["VL IN TIME 09:00, RU IN TIME 10:00"],"PRI LSR WAITS WAITS"]
+RECORD V7 desk board pending after Undo: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}
+PASS V7 desk board Redo = [["VL IN TIME 09:00","RU IN TIME 10:00"],"PRI LSR WAITS WAITS"]
+PASS V7 desk board after a reload = [["VL IN TIME 09:00","RU IN TIME 10:00"],true,true]
+RECORD V7 desk board AL1: [4,"Publish AL1","AL1",0]
+RECORD V7 desk board after AL1: {"btn":["34 changes","Unpublish"],"signed":0,"marks":["0|0|0:1/","0|0|1:1/","verchip:1/","alk nw:1/","fr:0.0.1.0:1/"]}
+RECORD V7 desk board All changes after AL1: ["▾","The day · 36","13:24","Published — AL1","Saber · 23/12 13:24","Signed · APPROVED BY · Cinch","Saber · 23/12 13:24","Signed · PLANNED BY · Bolt","Saber · 23/12 13:24","Signed · SKED CK · Basher","Saber · 23/12 13:24","Signed · CUR CK · Ace"]
+RECORD V7 desk board + In-time: [["VL IN TIME 09:00","RU IN TIME 10:00","START 08:30"],["▾","Wave · WAVE 1 · 10","13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS","Saber · 23/12 13:24"]]
+RECORD V7 desk board dragged: [["RU IN TIME 10:00","START 08:30","VL IN TIME 09:00"],["▾","Wave · WAVE 1 · 11","13:25","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 → RU IN TIME 10:00 / START 08:30 / VL IN TIME 09:00","Saber · 23/12 13:25","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24"]]
+RECORD V7 desk board Auto sort: [["START 08:30","VL IN TIME 09:00","RU IN TIME 10:00"],["▾","Wave · WAVE 1 · 11","13:25","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 → RU IN TIME 10:00 / START 08:30 / VL IN TIME 09:00","Saber · 23/12 13:25","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24"]]
+RECORD V7 desk board ✕ on the first line: [["VL IN TIME 09:00","RU IN TIME 10:00"],["▾","Wave · WAVE 1 · 12","13:25","In-timeSTART 08:30 / VL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:25","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 → RU IN TIME 10:00 / START 08:30 / VL IN TIME 09:00","Saber · 23/12 13:25"]]
+RECORD V7 desk board history bubble: [".hb-what | WAVE 1 · IN-TIME",".hb-all scroll | 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS ¶ Saber · 23/12 13:23 ¶ 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00 / RU IN TIME 10:00 → VL IN 
+RECORD v7 desk errors: []
+TOTAL v7 16 PASS 0 FAIL
+=== v7wk
+GRANTED 1 places, port 4601
+PASS V7 wk week one line, typed = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+PASS V7 wk week split on a day not published = ["VL IN TIME 09:00","RU IN TIME 10:00"]
+RECORD V7 wk week All changes, day not published: ["▾","Wave · WAVE 1 · 3","13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","Saber · 23/12 13:23"]
+PASS V7 wk week …one Undo = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+RECORD V7 wk week published: [4,"Publish day","ORIG",0]
+RECORD V7 wk week remark: ["PRI LSR","PRI LSR WAITS",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}]
+PASS V7 wk week split on the published day = [["VL IN TIME 09:00","RU IN TIME 10:00"],["09:00","10:00"]]
+RECORD V7 wk week pending: {"btn":["2 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","0|0|1:/1","alk w:/1","fr:0.0.1.0:/1"]}
+RECORD V7 wk week All changes: ["▾","Wave · WAVE 1 · 4","13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","Saber · 23/12 13:23","Flying · RU BFM","Saber · 23/12 13:23","#1
+RECORD V7 wk week To go out: ["Waiting to go out as","AL1","· 2 changes","WAVE 1 · In-time","Saber","23/12 13:23","VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","RU · #1 remarks","Saber","23/12 13:23","PRI LSR → PRI LSR WAITS","Tap a change to go to it."]
+PASS V7 wk week both tabs say the two lines with " / " = [true,true]
+PASS V7 wk week one Undo: the split back, the remark kept = [["VL IN TIME 09:00, RU IN TIME 10:00"],"PRI LSR WAITS"]
+RECORD V7 wk week pending after Undo: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}
+PASS V7 wk week Redo = [["VL IN TIME 09:00","RU IN TIME 10:00"],"PRI LSR WAITS"]
+PASS V7 wk week after a reload = [["VL IN TIME 09:00","RU IN TIME 10:00"],true,true]
+RECORD V7 wk week AL1: [4,"Publish AL1","AL1",0]
+RECORD V7 wk week after AL1: {"btn":["18 changes","Unpublish"],"signed":0,"marks":["0|0|0:1/","0|0|1:1/","verchip:1/","alk nw:1/","fr:0.0.1.0:1/"]}
+RECORD V7 wk week All changes after AL1: ["▾","The day · 17","13:24","Published — AL1","Saber · 23/12 13:24","Signed · APPROVED BY · Cinch","Saber · 23/12 13:23","Signed · PLANNED BY · Bolt","Saber · 23/12 13:23","Signed · SKED CK · Basher","Saber · 23/12 13:23","Signed · CUR CK · Ace"]
+RECORD V7 wk week history bubble: [".hb-what | WAVE 1 · IN-TIME",".hb-all | 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:23"]
+RECORD after Unpublish: {"btn":["2 changes","Publish day"],"signed":0,"marks":[]}
+PASS V7 wk board one line, typed = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+PASS V7 wk board split on a day not published = ["VL IN TIME 09:00","RU IN TIME 10:00"]
+RECORD V7 wk board All changes, day not published: ["▾","Wave · WAVE 1 · 7","13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H:
+PASS V7 wk board …one Undo = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+RECORD V7 wk board published: [4,"Publish day","ORIG",0]
+RECORD V7 wk board remark: ["PRI LSR WAITS","PRI LSR WAITS WAITS",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}]
+PASS V7 wk board split on the published day = [["VL IN TIME 09:00","RU IN TIME 10:00"],["09:00","10:00"]]
+RECORD V7 wk board pending: {"btn":["2 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","0|0|1:/1","alk w:/1","fr:0.0.1.0:/1"]}
+RECORD V7 wk board All changes: ["▾","Wave · WAVE 1 · 8","13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN T
+RECORD V7 wk board To go out: ["Waiting to go out as","AL1","· 2 changes","WAVE 1 · In-time","Saber","23/12 13:24","VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","RU · #1 remarks","Saber","23/12 13:24","PRI LSR WAITS → PRI LSR WAITS WAITS","Tap a change to go to it."]
+PASS V7 wk board both tabs say the two lines with " / " = [true,true]
+PASS V7 wk board one Undo: the split back, the remark kept = [["VL IN TIME 09:00, RU IN TIME 10:00"],"PRI LSR WAITS WAITS"]
+RECORD V7 wk board pending after Undo: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}
+PASS V7 wk board Redo = [["VL IN TIME 09:00","RU IN TIME 10:00"],"PRI LSR WAITS WAITS"]
+PASS V7 wk board after a reload = [["VL IN TIME 09:00","RU IN TIME 10:00"],true,true]
+RECORD V7 wk board AL1: [4,"Publish AL1","AL1",0]
+RECORD V7 wk board after AL1: {"btn":["34 changes","Unpublish"],"signed":0,"marks":["0|0|0:1/","0|0|1:1/","verchip:1/","alk nw:1/","fr:0.0.1.0:1/"]}
+RECORD V7 wk board All changes after AL1: ["▾","The day · 36","13:24","Published — AL1","Saber · 23/12 13:24","Signed · APPROVED BY · Cinch","Saber · 23/12 13:24","Signed · PLANNED BY · Bolt","Saber · 23/12 13:24","Signed · SKED CK · Basher","Saber · 23/12 13:24","Signed · CUR CK · Ace"]
+RECORD V7 wk board + In-time: [["VL IN TIME 09:00","RU IN TIME 10:00","START 08:30"],["▾","Wave · WAVE 1 · 10","13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS","Saber · 23/12 13:24"]]
+RECORD V7 wk board Auto sort: [["START 08:30","VL IN TIME 09:00","RU IN TIME 10:00"],["▾","Wave · WAVE 1 · 10","13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS","Saber · 23/12 13:24"]]
+RECORD V7 wk board ✕ on the first line: [["VL IN TIME 09:00","RU IN TIME 10:00"],["▾","Wave · WAVE 1 · 11","13:25","In-timeSTART 08:30 / VL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:25","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24"]]
+RECORD V7 wk board history bubble: [".hb-what | WAVE 1 · IN-TIME",".hb-all | VL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS ¶ Saber · 23/12 13:24 ¶ VL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 ¶ Saber · 23/12 13:24 ¶ START 08:30 / VL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:25"]
+RECORD v7 wk errors: []
+TOTAL v7 16 PASS 0 FAIL
+=== v7cr
+GRANTED 1 places, port 4600
+PASS V7 cr week one line, typed = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+PASS V7 cr week split on a day not published = ["VL IN TIME 09:00","RU IN TIME 10:00"]
+RECORD V7 cr week All changes, day not published: ["▾","Wave · WAVE 1 · 3","13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","Saber · 23/12 13:23"]
+PASS V7 cr week …one Undo = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+RECORD V7 cr week published: [4,"Publish day","ORIG",0]
+RECORD V7 cr week remark: ["PRI LSR","PRI LSR WAITS",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}]
+PASS V7 cr week split on the published day = [["VL IN TIME 09:00","RU IN TIME 10:00"],["09:00","10:00"]]
+RECORD V7 cr week pending: {"btn":["2 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","0|0|1:/1","alk w:/1","fr:0.0.1.0:/1"]}
+RECORD V7 cr week All changes: ["▾","Wave · WAVE 1 · 4","13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","Saber · 23/12 13:23","Flying · RU BFM","Saber · 23/12 13:23","#1
+RECORD V7 cr week To go out: ["Waiting to go out as","AL1","· 2 changes","WAVE 1 · In-time","Saber","23/12 13:23","VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","RU · #1 remarks","Saber","23/12 13:23","PRI LSR → PRI LSR WAITS","Tap a change to go to it."]
+PASS V7 cr week both tabs say the two lines with " / " = [true,true]
+PASS V7 cr week one Undo: the split back, the remark kept = [["VL IN TIME 09:00, RU IN TIME 10:00"],"PRI LSR WAITS"]
+RECORD V7 cr week pending after Undo: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}
+PASS V7 cr week Redo = [["VL IN TIME 09:00","RU IN TIME 10:00"],"PRI LSR WAITS"]
+PASS V7 cr week after a reload = [["VL IN TIME 09:00","RU IN TIME 10:00"],true,true]
+RECORD V7 cr week AL1: [4,"Publish AL1","AL1",0]
+RECORD V7 cr week after AL1: {"btn":["18 changes","Unpublish"],"signed":0,"marks":["0|0|0:1/","0|0|1:1/","verchip:1/","alk nw:1/","fr:0.0.1.0:1/"]}
+RECORD V7 cr week All changes after AL1: ["▾","The day · 17","13:24","Published — AL1","Saber · 23/12 13:24","Signed · APPROVED BY · Cinch","Saber · 23/12 13:24","Signed · PLANNED BY · Bolt","Saber · 23/12 13:24","Signed · SKED CK · Basher","Saber · 23/12 13:23","Signed · CUR CK · Ace"]
+RECORD V7 cr week history bubble: [".hb-what | WAVE 1 · IN-TIME",".hb-all | 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:23 ¶ VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:23"]
+RECORD after Unpublish: {"btn":["2 changes","Publish day"],"signed":0,"marks":[]}
+PASS V7 cr board one line, typed = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+PASS V7 cr board split on a day not published = ["VL IN TIME 09:00","RU IN TIME 10:00"]
+RECORD V7 cr board All changes, day not published: ["▾","Wave · WAVE 1 · 7","13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-time0940H:
+PASS V7 cr board …one Undo = ["VL IN TIME 09:00, RU IN TIME 10:00"]
+RECORD V7 cr board published: [4,"Publish day","ORIG",0]
+RECORD V7 cr board remark: ["PRI LSR WAITS","PRI LSR WAITS WAITS",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}]
+PASS V7 cr board split on the published day = [["VL IN TIME 09:00","RU IN TIME 10:00"],["09:00","10:00"]]
+RECORD V7 cr board pending: {"btn":["2 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","0|0|1:/1","alk w:/1","fr:0.0.1.0:/1"]}
+RECORD V7 cr board All changes: ["▾","Wave · WAVE 1 · 8","13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 → VL IN TIME 09:00, RU IN TIME 10:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:23","In-timeVL IN TIME 09:00, RU IN T
+RECORD V7 cr board To go out: ["Waiting to go out as","AL1","· 2 changes","WAVE 1 · In-time","Saber","23/12 13:24","VL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","RU · #1 remarks","Saber","23/12 13:24","PRI LSR WAITS → PRI LSR WAITS WAITS","Tap a change to go to it."]
+PASS V7 cr board both tabs say the two lines with " / " = [true,true]
+PASS V7 cr board one Undo: the split back, the remark kept = [["VL IN TIME 09:00, RU IN TIME 10:00"],"PRI LSR WAITS WAITS"]
+RECORD V7 cr board pending after Undo: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1","fr:0.0.1.0:/1"]}
+PASS V7 cr board Redo = [["VL IN TIME 09:00","RU IN TIME 10:00"],"PRI LSR WAITS WAITS"]
+PASS V7 cr board after a reload = [["VL IN TIME 09:00","RU IN TIME 10:00"],true,true]
+RECORD V7 cr board AL1: [4,"Publish AL1","AL1",0]
+RECORD V7 cr board after AL1: {"btn":["34 changes","Unpublish"],"signed":0,"marks":["0|0|0:1/","0|0|1:1/","verchip:1/","alk nw:1/","fr:0.0.1.0:1/"]}
+RECORD V7 cr board All changes after AL1: ["▾","The day · 36","13:24","Published — AL1","Saber · 23/12 13:24","Signed · APPROVED BY · Cinch","Saber · 23/12 13:24","Signed · PLANNED BY · Bolt","Saber · 23/12 13:24","Signed · SKED CK · Basher","Saber · 23/12 13:24","Signed · CUR CK · Ace"]
+RECORD V7 cr board + In-time: [["VL IN TIME 09:00","RU IN TIME 10:00","START 08:30"],["▾","Wave · WAVE 1 · 10","13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS","Saber · 23/12 13:24"]]
+RECORD V7 cr board dragged: [["RU IN TIME 10:00","START 08:30","VL IN TIME 09:00"],["▾","Wave · WAVE 1 · 11","13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 → RU IN TIME 10:00 / START 08:30 / VL IN TIME 09:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24"]]
+RECORD V7 cr board Auto sort: [["START 08:30","VL IN TIME 09:00","RU IN TIME 10:00"],["▾","Wave · WAVE 1 · 11","13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 → RU IN TIME 10:00 / START 08:30 / VL IN TIME 09:00","Saber · 23/12 13:24","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30","Saber · 23/12 13:24"]]
+RECORD V7 cr board ✕ on the first line: [["VL IN TIME 09:00","RU IN TIME 10:00"],["▾","Wave · WAVE 1 · 12","13:25","In-timeSTART 08:30 / VL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00","Saber · 23/12 13:25","In-timeVL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 → RU IN TIME 10:00 / START 08:30 / VL IN TIME 09:00","Saber · 23/12 13:24"]]
+RECORD V7 cr board history bubble: [".hb-what | WAVE 1 · IN-TIME",".hb-all | VL IN TIME 09:00 / RU IN TIME 10:00 / 09:00H: IN TIME + WX/NOTAMS → VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 ¶ Saber · 23/12 13:24 ¶ VL IN TIME 09:00 / RU IN TIME 10:00 / START 08:30 → RU IN TIME 10:00 / START 08:30 / VL IN TIME 09:00 ¶ Saber · 23/12 13:24 ¶ START 08:30 / VL IN TIME 09:00 / RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 ¶ Saber · 23/12 13:25"]
+RECORD v7 cr errors: []
+TOTAL v7 16 PASS 0 FAIL
+=== v7b
+GRANTED 1 places, port 4600
+RECORD after Auto sort: [["1040H: FIRST WAVE RU IN TIME + WX/NOTAMS","11:00H: FIRST WAVE"],["Wave · WAVE 1 Saber · 23/12 13:25 In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 11:00H: FIRST WAVE / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"]]
+RECORD after a change and its Undo: [["1040H: FIRST WAVE RU IN TIME + WX/NOTAMS","11:00H: FIRST WAVE"],["The day Saber · 23/12 13:25 Undo — an In-time line","▾ Wave · WAVE 1 · 2 13:25 In-time1040H: FIRST WAVE RU IN TIME + WX/NOTAMS / 11:00H: FIRST WAVE → 10:45H: X / 11:00H: FIRST WAVE Saber · 23/12 13:25 In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 11:00H: FIRST WAVE / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS Saber · 23/12 13:25"]]
+RECORD the split: [["VL IN TIME 09:00","RU IN TIME 10:00"],"▾ Wave · WAVE 1 · 5 13:25 In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00 / RU IN TIME 10:00 Saber · 23/12 13:25 In-time1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00 Saber · 23/12 13:25 In-time1040H: FIRST WAVE RU IN TIME + WX/NOTAMS / 11:00H: FIRST WAVE → 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS Saber · 23/12 13:25 In-time1040H: FIRST WAVE RU IN TIME + WX/NOTAMS / 11:00H:"]
+RECORD v7b desk errors: []
+TOTAL v7b 0 PASS 0 FAIL
+=== v7blive
+GRANTED 1 places, port 4601
+RECORD live-after Auto sort: [["1040H: FIRST WAVE RU IN TIME + WX/NOTAMS","11:00H: FIRST WAVE"],["Wave · WAVE 1 Saber · 23/12 13:25 In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS, 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 11:00H: FIRST WAVE, 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"]]
+RECORD live-after a change and its Undo: [["1040H: FIRST WAVE RU IN TIME + WX/NOTAMS","11:00H: FIRST WAVE"],["The day Saber · 23/12 13:25 Undo — an In-time line","▾ Wave · WAVE 1 · 2 13:25 In-time1040H: FIRST WAVE RU IN TIME + WX/NOTAMS, 11:00H: FIRST WAVE → 10:45H: X, 11:00H: FIRST WAVE Saber · 23/12 13:25 In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS, 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 11:00H: FIRST WAVE, 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS Saber · 23/12 13:25"]]
+RECORD live-the split: [["VL IN TIME 09:00RU IN TIME 10:00"],"▾ Wave · WAVE 1 · 5 13:25 In-timeVL IN TIME 09:00, RU IN TIME 10:00 → VL IN TIME 09:00RU IN TIME 10:00 Saber · 23/12 13:25 In-time1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 09:00, RU IN TIME 10:00 Saber · 23/12 13:25 In-time1040H: FIRST WAVE RU IN TIME + WX/NOTAMS, 11:00H: FIRST WAVE → 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS Saber · 23/12 13:25 In-time1040H: FIRST WAVE RU IN TIME + WX/NOTAMS, 11:00H: FIRS"]
+RECORD v7b desk errors: []
+TOTAL v7b 0 PASS 0 FAIL
+=== v8d
+GRANTED 1 places, port 4602
+RECORD box: <input class="lgin lgin-text" data-lgset="reportText" data-lgi="9" value="IN TIME + WX/NOTAMS" maxlength="60" aria-label="In-time words">
+RECORD V8 desk words now: IN TIME, DOORS 0800
+RECORD V8 desk week "IN TIME, DOORS 0800" at once: [["09:40H: IN TIME, DOORS 08:00"],"it:0|0|0"]
+RECORD V8 desk week "IN TIME, DOORS 0800" nothing typed, clicked away: [{"stored":["09:40H: IN TIME, DOORS 08:00"],"drawn":["09:40H: IN TIME, DOORS 08:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 desk week "IN TIME, DOORS 0800" every time with its colon = [1,true,false,true]
+RECORD V8 desk week "IN TIME, DOORS 0800" published: [4,"Publish day","ORIG",0]
+PASS V8 desk week "IN TIME, DOORS 0800" four names signed again = 4
+RECORD V8 desk week "IN TIME, DOORS 0800" changed: [["07:15H: IN TIME, DOORS 08:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 desk week "IN TIME, DOORS 0800" changed back: 0 pending, no colour = [["09:40H: IN TIME, DOORS 08:00"],["12 changes","Unpublish"],[]]
+PASS V8 desk week "IN TIME, DOORS 0800" the four names stand = 4
+PASS V8 desk week "IN TIME, DOORS 0800" after a reload = [["09:40H: IN TIME, DOORS 08:00"],[],false,4]
+PASS V8 desk week "IN TIME, DOORS 0800" clicked in and out = {"btn":["12 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD V8 desk board "IN TIME, DOORS 0800" at once: [["09:40H: IN TIME, DOORS 08:00"],"it:0|0|0"]
+RECORD V8 desk board "IN TIME, DOORS 0800" nothing typed, clicked away: [{"stored":["09:40H: IN TIME, DOORS 08:00"],"drawn":["09:40H: IN TIME, DOORS 08:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 desk board "IN TIME, DOORS 0800" every time with its colon = [1,true,false,true]
+RECORD V8 desk board "IN TIME, DOORS 0800" published: [4,"Publish day","ORIG",0]
+PASS V8 desk board "IN TIME, DOORS 0800" four names signed again = 4
+RECORD V8 desk board "IN TIME, DOORS 0800" changed: [["07:15H: IN TIME, DOORS 08:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 desk board "IN TIME, DOORS 0800" changed back: 0 pending, no colour = [["09:40H: IN TIME, DOORS 08:00"],["24 changes","Unpublish"],[]]
+PASS V8 desk board "IN TIME, DOORS 0800" the four names stand = 4
+PASS V8 desk board "IN TIME, DOORS 0800" after a reload = [["09:40H: IN TIME, DOORS 08:00"],[],false,4]
+PASS V8 desk board "IN TIME, DOORS 0800" clicked in and out = {"btn":["24 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD box: <input class="lgin lgin-text" data-lgset="reportText" data-lgi="9" value="IN TIME, DOORS 0800" maxlength="60" aria-label="In-time words">
+RECORD V8 desk words now: WAVE 1:0900
+RECORD V8 desk week "WAVE 1:0900" at once: [["09:40H: WAVE 1: 09:00"],"it:0|0|0"]
+RECORD V8 desk week "WAVE 1:0900" nothing typed, clicked away: [{"stored":["09:40H: WAVE 1: 09:00"],"drawn":["09:40H: WAVE 1: 09:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 desk week "WAVE 1:0900" every time with its colon = [1,true,false,true]
+RECORD V8 desk week "WAVE 1:0900" published: [4,"Publish day","ORIG",0]
+PASS V8 desk week "WAVE 1:0900" four names signed again = 4
+RECORD V8 desk week "WAVE 1:0900" changed: [["07:15H: WAVE 1: 09:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 desk week "WAVE 1:0900" changed back: 0 pending, no colour = [["09:40H: WAVE 1: 09:00"],["36 changes","Unpublish"],[]]
+PASS V8 desk week "WAVE 1:0900" the four names stand = 4
+PASS V8 desk week "WAVE 1:0900" after a reload = [["09:40H: WAVE 1: 09:00"],[],false,4]
+PASS V8 desk week "WAVE 1:0900" clicked in and out = {"btn":["36 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD V8 desk board "WAVE 1:0900" at once: [["09:40H: WAVE 1: 09:00"],"it:0|0|0"]
+RECORD V8 desk board "WAVE 1:0900" nothing typed, clicked away: [{"stored":["09:40H: WAVE 1: 09:00"],"drawn":["09:40H: WAVE 1: 09:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 desk board "WAVE 1:0900" every time with its colon = [1,true,false,true]
+RECORD V8 desk board "WAVE 1:0900" published: [4,"Publish day","ORIG",0]
+PASS V8 desk board "WAVE 1:0900" four names signed again = 4
+RECORD V8 desk board "WAVE 1:0900" changed: [["07:15H: WAVE 1: 09:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 desk board "WAVE 1:0900" changed back: 0 pending, no colour = [["09:40H: WAVE 1: 09:00"],["48 changes","Unpublish"],[]]
+PASS V8 desk board "WAVE 1:0900" the four names stand = 4
+PASS V8 desk board "WAVE 1:0900" after a reload = [["09:40H: WAVE 1: 09:00"],[],false,4]
+PASS V8 desk board "WAVE 1:0900" clicked in and out = {"btn":["48 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD v8 desk errors: []
+TOTAL v8 24 PASS 0 FAIL
+=== v8wk
+GRANTED 1 places, port 4600
+RECORD box: <input class="lgin lgin-text" data-lgset="reportText" data-lgi="9" value="IN TIME + WX/NOTAMS" maxlength="60" aria-label="In-time words">
+RECORD V8 wk words now: IN TIME, DOORS 0800
+RECORD V8 wk week "IN TIME, DOORS 0800" at once: [["09:40H: IN TIME, DOORS 08:00"],"it:0|0|0"]
+RECORD V8 wk week "IN TIME, DOORS 0800" nothing typed, clicked away: [{"stored":["09:40H: IN TIME, DOORS 08:00"],"drawn":["09:40H: IN TIME, DOORS 08:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 wk week "IN TIME, DOORS 0800" every time with its colon = [1,true,false,true]
+RECORD V8 wk week "IN TIME, DOORS 0800" published: [4,"Publish day","ORIG",0]
+PASS V8 wk week "IN TIME, DOORS 0800" four names signed again = 4
+RECORD V8 wk week "IN TIME, DOORS 0800" changed: [["07:15H: IN TIME, DOORS 08:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 wk week "IN TIME, DOORS 0800" changed back: 0 pending, no colour = [["09:40H: IN TIME, DOORS 08:00"],["12 changes","Unpublish"],[]]
+PASS V8 wk week "IN TIME, DOORS 0800" the four names stand = 4
+PASS V8 wk week "IN TIME, DOORS 0800" after a reload = [["09:40H: IN TIME, DOORS 08:00"],[],false,4]
+PASS V8 wk week "IN TIME, DOORS 0800" clicked in and out = {"btn":["12 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD V8 wk board "IN TIME, DOORS 0800" at once: [["09:40H: IN TIME, DOORS 08:00"],"it:0|0|0"]
+RECORD V8 wk board "IN TIME, DOORS 0800" nothing typed, clicked away: [{"stored":["09:40H: IN TIME, DOORS 08:00"],"drawn":["09:40H: IN TIME, DOORS 08:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 wk board "IN TIME, DOORS 0800" every time with its colon = [1,true,false,true]
+RECORD V8 wk board "IN TIME, DOORS 0800" published: [4,"Publish day","ORIG",0]
+PASS V8 wk board "IN TIME, DOORS 0800" four names signed again = 4
+RECORD V8 wk board "IN TIME, DOORS 0800" changed: [["07:15H: IN TIME, DOORS 08:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 wk board "IN TIME, DOORS 0800" changed back: 0 pending, no colour = [["09:40H: IN TIME, DOORS 08:00"],["24 changes","Unpublish"],[]]
+PASS V8 wk board "IN TIME, DOORS 0800" the four names stand = 4
+PASS V8 wk board "IN TIME, DOORS 0800" after a reload = [["09:40H: IN TIME, DOORS 08:00"],[],false,4]
+PASS V8 wk board "IN TIME, DOORS 0800" clicked in and out = {"btn":["24 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD box: <input class="lgin lgin-text" data-lgset="reportText" data-lgi="9" value="IN TIME, DOORS 0800" maxlength="60" aria-label="In-time words">
+RECORD V8 wk words now: WAVE 1:0900
+RECORD V8 wk week "WAVE 1:0900" at once: [["09:40H: WAVE 1: 09:00"],"it:0|0|0"]
+RECORD V8 wk week "WAVE 1:0900" nothing typed, clicked away: [{"stored":["09:40H: WAVE 1: 09:00"],"drawn":["09:40H: WAVE 1: 09:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 wk week "WAVE 1:0900" every time with its colon = [1,true,false,true]
+RECORD V8 wk week "WAVE 1:0900" published: [4,"Publish day","ORIG",0]
+PASS V8 wk week "WAVE 1:0900" four names signed again = 4
+RECORD V8 wk week "WAVE 1:0900" changed: [["07:15H: WAVE 1: 09:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 wk week "WAVE 1:0900" changed back: 0 pending, no colour = [["09:40H: WAVE 1: 09:00"],["36 changes","Unpublish"],[]]
+PASS V8 wk week "WAVE 1:0900" the four names stand = 4
+PASS V8 wk week "WAVE 1:0900" after a reload = [["09:40H: WAVE 1: 09:00"],[],false,4]
+PASS V8 wk week "WAVE 1:0900" clicked in and out = {"btn":["36 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD V8 wk board "WAVE 1:0900" at once: [["09:40H: WAVE 1: 09:00"],"it:0|0|0"]
+RECORD V8 wk board "WAVE 1:0900" nothing typed, clicked away: [{"stored":["09:40H: WAVE 1: 09:00"],"drawn":["09:40H: WAVE 1: 09:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 wk board "WAVE 1:0900" every time with its colon = [1,true,false,true]
+RECORD V8 wk board "WAVE 1:0900" published: [4,"Publish day","ORIG",0]
+PASS V8 wk board "WAVE 1:0900" four names signed again = 4
+RECORD V8 wk board "WAVE 1:0900" changed: [["07:15H: WAVE 1: 09:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 wk board "WAVE 1:0900" changed back: 0 pending, no colour = [["09:40H: WAVE 1: 09:00"],["48 changes","Unpublish"],[]]
+PASS V8 wk board "WAVE 1:0900" the four names stand = 4
+PASS V8 wk board "WAVE 1:0900" after a reload = [["09:40H: WAVE 1: 09:00"],[],false,4]
+PASS V8 wk board "WAVE 1:0900" clicked in and out = {"btn":["48 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD v8 wk errors: []
+TOTAL v8 24 PASS 0 FAIL
+=== v8cr
+GRANTED 1 places, port 4601
+RECORD box: <input class="lgin lgin-text" data-lgset="reportText" data-lgi="9" value="IN TIME + WX/NOTAMS" maxlength="60" aria-label="In-time words">
+RECORD V8 cr words now: IN TIME, DOORS 0800
+RECORD V8 cr week "IN TIME, DOORS 0800" at once: [["09:40H: IN TIME, DOORS 08:00"],"it:0|0|0"]
+RECORD V8 cr week "IN TIME, DOORS 0800" nothing typed, clicked away: [{"stored":["09:40H: IN TIME, DOORS 08:00"],"drawn":["09:40H: IN TIME, DOORS 08:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 cr week "IN TIME, DOORS 0800" every time with its colon = [1,true,false,true]
+RECORD V8 cr week "IN TIME, DOORS 0800" published: [4,"Publish day","ORIG",0]
+PASS V8 cr week "IN TIME, DOORS 0800" four names signed again = 4
+RECORD V8 cr week "IN TIME, DOORS 0800" changed: [["07:15H: IN TIME, DOORS 08:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 cr week "IN TIME, DOORS 0800" changed back: 0 pending, no colour = [["09:40H: IN TIME, DOORS 08:00"],["12 changes","Unpublish"],[]]
+PASS V8 cr week "IN TIME, DOORS 0800" the four names stand = 4
+PASS V8 cr week "IN TIME, DOORS 0800" after a reload = [["09:40H: IN TIME, DOORS 08:00"],[],false,4]
+PASS V8 cr week "IN TIME, DOORS 0800" clicked in and out = {"btn":["12 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD V8 cr board "IN TIME, DOORS 0800" at once: [["09:40H: IN TIME, DOORS 08:00"],"it:0|0|0"]
+RECORD V8 cr board "IN TIME, DOORS 0800" nothing typed, clicked away: [{"stored":["09:40H: IN TIME, DOORS 08:00"],"drawn":["09:40H: IN TIME, DOORS 08:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 cr board "IN TIME, DOORS 0800" every time with its colon = [1,true,false,true]
+RECORD V8 cr board "IN TIME, DOORS 0800" published: [4,"Publish day","ORIG",0]
+PASS V8 cr board "IN TIME, DOORS 0800" four names signed again = 4
+RECORD V8 cr board "IN TIME, DOORS 0800" changed: [["07:15H: IN TIME, DOORS 08:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 cr board "IN TIME, DOORS 0800" changed back: 0 pending, no colour = [["09:40H: IN TIME, DOORS 08:00"],["24 changes","Unpublish"],[]]
+PASS V8 cr board "IN TIME, DOORS 0800" the four names stand = 4
+PASS V8 cr board "IN TIME, DOORS 0800" after a reload = [["09:40H: IN TIME, DOORS 08:00"],[],false,4]
+PASS V8 cr board "IN TIME, DOORS 0800" clicked in and out = {"btn":["24 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD box: <input class="lgin lgin-text" data-lgset="reportText" data-lgi="9" value="IN TIME, DOORS 0800" maxlength="60" aria-label="In-time words">
+RECORD V8 cr words now: WAVE 1:0900
+RECORD V8 cr week "WAVE 1:0900" at once: [["09:40H: WAVE 1: 09:00"],"it:0|0|0"]
+RECORD V8 cr week "WAVE 1:0900" nothing typed, clicked away: [{"stored":["09:40H: WAVE 1: 09:00"],"drawn":["09:40H: WAVE 1: 09:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 cr week "WAVE 1:0900" every time with its colon = [1,true,false,true]
+RECORD V8 cr week "WAVE 1:0900" published: [4,"Publish day","ORIG",0]
+PASS V8 cr week "WAVE 1:0900" four names signed again = 4
+RECORD V8 cr week "WAVE 1:0900" changed: [["07:15H: WAVE 1: 09:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 cr week "WAVE 1:0900" changed back: 0 pending, no colour = [["09:40H: WAVE 1: 09:00"],["36 changes","Unpublish"],[]]
+PASS V8 cr week "WAVE 1:0900" the four names stand = 4
+PASS V8 cr week "WAVE 1:0900" after a reload = [["09:40H: WAVE 1: 09:00"],[],false,4]
+PASS V8 cr week "WAVE 1:0900" clicked in and out = {"btn":["36 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD V8 cr board "WAVE 1:0900" at once: [["09:40H: WAVE 1: 09:00"],"it:0|0|0"]
+RECORD V8 cr board "WAVE 1:0900" nothing typed, clicked away: [{"stored":["09:40H: WAVE 1: 09:00"],"drawn":["09:40H: WAVE 1: 09:00"],"bold":["09:40H"],"note":""},["09:40","09:40"]]
+PASS V8 cr board "WAVE 1:0900" every time with its colon = [1,true,false,true]
+RECORD V8 cr board "WAVE 1:0900" published: [4,"Publish day","ORIG",0]
+PASS V8 cr board "WAVE 1:0900" four names signed again = 4
+RECORD V8 cr board "WAVE 1:0900" changed: [["07:15H: WAVE 1: 09:00"],{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}]
+PASS V8 cr board "WAVE 1:0900" changed back: 0 pending, no colour = [["09:40H: WAVE 1: 09:00"],["48 changes","Unpublish"],[]]
+PASS V8 cr board "WAVE 1:0900" the four names stand = 4
+PASS V8 cr board "WAVE 1:0900" after a reload = [["09:40H: WAVE 1: 09:00"],[],false,4]
+PASS V8 cr board "WAVE 1:0900" clicked in and out = {"btn":["48 changes","Unpublish"],"signed":4,"marks":[]}
+RECORD v8 cr errors: []
+TOTAL v8 24 PASS 0 FAIL
+=== v8b
+GRANTED 1 places, port 4601
+RECORD signed: ["11 changes","names 4",[]]
+RECORD in-time changed: ["1 pending","names 0",["0|0|0:/1","alk w:/1"]]
+RECORD in-time put back: ["11 changes","names 4",[]]
+RECORD signed: ["11 changes","names 4",[]]
+RECORD typed over with the same time: ["11 changes","names 4",[]]
+RECORD remark 1B: BFM-6X: ["1 pending","names 0",["alk w:/1","fr:0.0.0.0:/1"]]
+RECORD remark 1B: BFM-6: ["11 changes","names 4",[]]
+RECORD TPOD off: ["1 pending","names 0",["alk w:/1","rmkcell r1:/1"]]
+RECORD TPOD on again: ["11 changes","names 4",[]]
+RECORD in-time changed, then Undo: ["11 changes","names 4",[]]
+RECORD v8b desk errors: []
+TOTAL v8b 0 PASS 0 FAIL
+=== v8blive
+GRANTED 1 places, port 4600
+RECORD live-signed: ["11 changes","names 4",[]]
+RECORD live-in-time changed: ["1 pending","names 0",["0|0|0:/1","alk w:/1"]]
+RECORD live-in-time put back: ["11 changes","names 4",["0|0|0:/1"]]
+RECORD live-signed: ["11 changes","names 4",["0|0|0:/1"]]
+RECORD live-typed over with the same time: ["11 changes","names 4",["0|0|0:/1"]]
+RECORD live-remark 1B: BFM-6X: ["1 pending","names 0",["alk w:/1","fr:0.0.0.0:/1"]]
+RECORD live-remark 1B: BFM-6: ["11 changes","names 4",[]]
+RECORD live-TPOD off: ["1 pending","names 0",["alk w:/1","rmkcell r1:/1"]]
+RECORD live-TPOD on again: ["11 changes","names 4",["rmkcell r1:/1"]]
+RECORD live-in-time changed, then Undo: ["11 changes","names 4",["rmkcell r1:/1"]]
+RECORD v8b desk errors: []
+TOTAL v8b 0 PASS 0 FAIL
