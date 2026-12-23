@@ -8,8 +8,7 @@ import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engi
 import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
 import { unavailFaces } from '../engine/rowinput'
 import { isStandalone, scSpare, dayCount, mColor, saExempt, saFlies, saAnyFlies, saTyped, saDeskFlies, SAWAVE } from '../engine/waves'
-import { intimeFold } from '../engine/events'
-import { reportingIssuesForWave,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
+import { reportingIssuesForWave,intimeClock,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
 import { waveInTime } from '../engine/events'
 import { parseHM, hhmm, hm24, minus } from '../engine/time'
 import { slotVal, txtGet, TIME_TXT, whoArr, rowCrew, rowRef, acceptedDay } from '../engine/slots'
@@ -1412,12 +1411,12 @@ export function dayWarnHTML(di:any){
   }
   return h+`</div>`;
 }
-/* One line's display markup — the leading time bolded AND display-folded to
-   hh:mm (owner, 30 Aug 26: every time reads 08:00). The pattern matches the
-   whole grammar intimeTime accepts (0900 / 09:00, H/L suffix), and the fold
-   is intimeFold — the reader's own twin — so a token the reader skips (2590)
-   is left as typed and the fold can never change what a line means. DISPLAY
-   only: the model string is untouched here, which is what keeps the seed's
+/* One line's display markup (intimeLineHTML, below) — THE TIME THE APP USES IS BOLD, wherever it stands (owner D4421, 23 Dec
+   26, on the drawings): asked of the one reader (intimeClock), so the bold can never name another time than crew rest
+   takes; of two times only the one used, and a time nobody can read, or 2590 opening a line, is plain. A wave turned SC,
+   AVALON or BB (`w`) takes no time from its old lines, so none of theirs is bold. Drawn from the line as its box would
+   save it (intimeFold — owner, 30 Aug 26: every time reads 08:00), so a visit that types nothing reads back the line
+   stored. DISPLAY only: the model string is untouched here, which is what keeps the seed's
    stored lines byte-identical for parity (the html.test dayHTML compare
    folds the reference's own <b>NNNNH</b> the same way before comparing —
    its noItTime normaliser, a no-op on the port's already-folded output). */
@@ -1483,9 +1482,9 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
     if(want){ const label=head.firstElementChild, node=document.createTextNode(want); if(label)label.after(node); else head.prepend(node); }
   });
 }
-export function intimeLineHTML(t:any){
-  return esc(t).replace(/^(\s*)((?:\d{1,2}:\d{2}|\d{3,4})(?:\s*[HL])?)(?=$|[^0-9A-Za-z]|IN[\s-]*TIME(?![A-Za-z]))/i,
-    (_,sp,tok)=>`${sp}<b>${intimeFold(tok)}</b>`);}
+export function intimeLineHTML(t:any,w:any){
+  const s=intimeFold(t), c=isStandalone(w)?null:intimeClock(s);
+  return c?`${esc(s.slice(0,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>${esc(s.slice(c.end))}`:esc(s);}
 /* ek — the edit surfaces pass `${di}|${gi}` and the block renders PER-LINE:
    each line its own contenteditable span, each with an ordinary ✕ button
    BESIDE it (owner's iPhone, 21 Aug 26 — a button inside a contenteditable
@@ -1515,10 +1514,10 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
   const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
     const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
-    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeLineHTML(t))}
+    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t))}   // the words shown, not the bold: a wave turned SC changes none
   const cv=n?null:dayCurVer(di)
   let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
-  const shown=lines.map((t:any)=>intimeLineHTML(t))
+  const shown=lines.map((t:any)=>intimeFold(t))
   let base=linesIn(snap), rest:number[]=[]
   const out=shown.map((t:string,i:number)=>{const j=base.indexOf(t);if(j<0)return a;base.splice(j,1);rest.push(i);return ''})
   if(!out.some(Boolean))return {block:'',lines:lines.map(()=>a)}
@@ -1541,15 +1540,15 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
 }
 /* one line's box and its ✕ — in its row, with the grip, on the board. Its own body so a line split off while the caret is
    in another box can be put in at once (D4318, ui/textedit.ts) as the redraw will draw it */
-export function intimeBoxHTML(t:any,ek:string,i:number,grip?:boolean,m=''){
-  const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
+export function intimeBoxHTML(w:any,t:any,ek:string,i:number,grip?:boolean,m=''){
+  const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t,w)}</span>`
     +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
   return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
 }
 export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
     const m=(marks&&marks[i])||''
-    return ek?intimeBoxHTML(t,ek,i,grip,m):`<span${m}>${intimeLineHTML(t)}</span>`;
+    return ek?intimeBoxHTML(w,t,ek,i,grip,m):`<span${m}>${intimeLineHTML(t,w)}</span>`;
   }).join('')
     + (ek?`<span class="reporting-feedback" data-reporting-feedback data-warnkey="it:${ek.replace('|','.')}" role="status">${esc(reportNote(w))}</span>`:'');}
 /* AREA and TIME are not the model fields they are edited through. Until a

@@ -1,0 +1,319 @@
+{
+ "state": "published-desk",
+ "drawing": {
+  "script": "docs/mock/2026-12-23-intime-bold/d4.mjs",
+  "shot": "4-proposed-desktop"
+ },
+ "recorded": "2026-12-23T03:52:54.351Z",
+ "drawnOn": "8088690588",
+ "checkout": "82c9815189",
+ "viewport": {
+  "w": 1536,
+  "h": 864
+ },
+ "dpr": 2,
+ "scroll": {
+  "x": 0,
+  "y": 990
+ },
+ "parts": {
+  "lines": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 34,
+    "y": 401.9,
+    "w": 526,
+    "h": 60
+   },
+   "ink": {
+    "x": 45,
+    "y": 407.1,
+    "w": 498,
+    "h": 47
+   },
+   "text": "VL IN TIME 09:00 ✕ RU IN TIME 10:00 ✕ 10:40H : FIRST WAVE RU IN TIME + WX/NOTAMS ✕",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(229, 201, 74, 0.05)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.intimes.iedit"
+  },
+  "line1": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 43,
+    "y": 406.1,
+    "w": 481,
+    "h": 16.7
+   },
+   "ink": {
+    "x": 45,
+    "y": 407.1,
+    "w": 91.3,
+    "h": 13
+   },
+   "text": "VL IN TIME 09:00",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(248, 243, 55)",
+     "0px none rgb(248, 243, 55)",
+     "0px none rgb(248, 243, 55)",
+     "0px none rgb(248, 243, 55)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(248, 243, 55)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 10.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.itline"
+  },
+  "line2": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 43,
+    "y": 423.1,
+    "w": 481,
+    "h": 16.7
+   },
+   "ink": {
+    "x": 45,
+    "y": 424.1,
+    "w": 91.3,
+    "h": 13
+   },
+   "text": "RU IN TIME 10:00",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(255, 149, 72)",
+     "0px none rgb(255, 149, 72)",
+     "0px none rgb(255, 149, 72)",
+     "0px none rgb(255, 149, 72)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(255, 149, 72)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 10.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.itline"
+  },
+  "line3": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 43,
+    "y": 440.1,
+    "w": 481,
+    "h": 16.7
+   },
+   "ink": {
+    "x": 45,
+    "y": 441.1,
+    "w": 234,
+    "h": 13
+   },
+   "text": "10:40H : FIRST WAVE RU IN TIME + WX/NOTAMS",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(242, 214, 153)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 10.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.itline"
+  },
+  "bold1": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 107.8,
+    "y": 407.1,
+    "w": 28.5,
+    "h": 13
+   },
+   "ink": {
+    "x": 107.8,
+    "y": 407.1,
+    "w": 28.5,
+    "h": 13
+   },
+   "text": "09:00",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(255, 223, 158)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "bold2": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 107.8,
+    "y": 424.1,
+    "w": 28.5,
+    "h": 13
+   },
+   "ink": {
+    "x": 107.8,
+    "y": 424.1,
+    "w": 28.5,
+    "h": 13
+   },
+   "text": "10:00",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(255, 223, 158)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "bold3": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 45,
+    "y": 441.1,
+    "w": 34.3,
+    "h": 13
+   },
+   "ink": {
+    "x": 45,
+    "y": 441.1,
+    "w": 34.3,
+    "h": 13
+   },
+   "text": "10:40H",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(255, 223, 158)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  }
+ },
+ "approved": {
+  "picture": "4-proposed-desktop.png",
+  "identical": true
+ }
+}

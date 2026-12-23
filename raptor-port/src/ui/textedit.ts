@@ -422,11 +422,11 @@ function boxLeft(e: FocusEvent) {
       commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       txtCommit()
     }
-    const want = intimeLineHTML(nv); if (!away && !sameInner(il, want)) il.innerHTML = want
+    const want = intimeLineHTML(nv, w); if (!away && !sameInner(il, want)) il.innerHTML = want
     /* D4318: the lines split off go in under it NOW — the repaint waits while the caret is in another box */
     if (typed.length > 1) {
       const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)
-      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(x, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
+      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(w, x, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
       readdress()
     }
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
@@ -526,9 +526,10 @@ function refreshTextDestination(el: HTMLElement) {
     value = field === 'rmks' ? remarksTyped(inp.remarks, inp) : inpTimeText(inp, field)
   } else if (d.itline) {
     const [di, gi, ix] = d.itline.split('|').map(Number)
-    value = DAYS[di]?.waves?.[gi]?.intimes?.[ix]
+    const w = DAYS[di]?.waves?.[gi]
+    value = w?.intimes?.[ix]
     /* only when it differs: a rewrite moves the caret, and a click's own caret must stay where he put it */
-    const want = intimeLineHTML(value == null ? '' : value)
+    const want = intimeLineHTML(value == null ? '' : value, w)
     if (!sameInner(el, want)) el.innerHTML = want
     return
   } else {
@@ -641,8 +642,8 @@ export function routeKeyDown(e: KeyboardEvent) {
     else if (e.key === 'Escape') {
       e.preventDefault()
       const [di, gi, ix] = il.dataset.itline!.split('|')
-      const v = (DAYS[+di!].waves[+gi!].intimes || [])[+ix!]
-      il.innerHTML = intimeLineHTML(v == null ? '' : v)
+      const w = DAYS[+di!].waves[+gi!], v = (w.intimes || [])[+ix!]
+      il.innerHTML = intimeLineHTML(v == null ? '' : v, w)
       il.blur()
     }
     return

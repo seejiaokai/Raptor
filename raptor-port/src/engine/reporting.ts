@@ -54,7 +54,9 @@ export function lineClocks(s:any):LineClock[]{
   });
 }
 const lineTimes=(s:string)=>lineClocks(s).map(c=>c.min).filter(t=>t!=null).join();
-export function intimeTime(s:any){return lineClocks(s).find(c=>c.min!=null)?.min??null;}
+/* the one the app uses: the reader's answer, and the one drawn bold (D4421) */
+export const intimeClock=(s:any)=>lineClocks(s).find(c=>c.min!=null);
+export function intimeTime(s:any){return intimeClock(s)?.min??null;}
 /* THE COLON NEVER MAKES ANOTHER TIME (23 Dec 26): "WAVE 1:0900" was saved "WAVE 1:09:00" and read 01:09; it takes a space
    too now (`label`, above). A time takes its colon only if the line then still reads the same times in the same order; one
    that would not is left as typed, and the

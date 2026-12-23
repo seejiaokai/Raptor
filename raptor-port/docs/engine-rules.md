@@ -209,7 +209,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   INTIME is read too (`VL IN TIME0900`, `09:00IN TIME`); figures against any other word are still part of it
   (`FL240`, `SHOWTIME0900`), a clock before one (`0900RALLY`, `09:00VL`) told as unreadable. **Two lines typed in one
   box (D4318)** become two in-time lines where each has a time of its own, whatever its words (D4353); which joins which: `reportingLinesTyped`.
-  **One scan finds every clock of a line (23 Dec 26, `reporting.ts lineClocks`)**, for the reader, the colon and the joining alike. The colon is
+  **One scan finds every clock of a line (23 Dec 26, `reporting.ts lineClocks`)**, for the reader, the colon, the joining and the bold (D4421) alike. The colon is
   written time by time, only where the line then still reads the same times. **Straight after a label's number and colon a time of four
   figures takes a space with it (D4407, 23 Dec 26)**: `WAVE 1:0900` is saved `WAVE 1: 09:00`, in at 09:00, and so are `1:0900` and
   `RU IN TIME 10:0900`; a time the app reads is no label (`0900:0930`). A time with a colon of its own is read there too, only after

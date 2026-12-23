@@ -806,6 +806,14 @@ a real edit still commits, and an emptied cell still stores the blank.
 
 ## In-time lines: added and removed per wave (owner, 21 Aug 26)
 
+**The time the app uses is bold, wherever it stands (D4421, 23 Dec 26; the drawings: `docs/mock/2026-12-23-intime-bold/`).** `ui/html.ts intimeLineHTML`
+asks the one reader (`engine/reporting.ts intimeClock`), never a pattern of its own: of two times the one used, its H or L with
+it; a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
+amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
+draws no In-time lines). A wave turned SC, AVALON or BB takes no time from its old lines, so none is bold; `itMarks` compares the words shown,
+never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
+letters typed straight after a bold time look bold until then. The markup holds a tag in the middle of a line: read a box by `boxLines`, never by its first text node.
+
 **The order: dragged on the Scheduler Board, sorted by time (D593, D594 — built 19 Oct 26, `[INTIME-LINES-DRAG]`).** On the
 board each line is a row (`.itrow`) with the app's six-dot grip; the grip is a row grip of `ui/rowdrag.ts` (`mv:it.di.gi.line`,
 its container the day and wave) and the drop is `engine/reorder.ts moveInTime` — an ordinary schedule write, so on a
