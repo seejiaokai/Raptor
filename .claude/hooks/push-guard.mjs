@@ -97,7 +97,7 @@ function launcherAt(w, here) {
  *  WHAT IS KNOWN ENDS AT THE STEP (`lost`). A folder written out in plain letters is followed. One held in a name, made by a command or
  *  inside PowerShell's ( … ) is only guessed, its names filled in, for the lock's reading of a script there: from that step on a push
  *  whose landing leans on its folder is refused in true words (`destinations`), however right the guess may be. A name set again, unset,
- *  set inside a ( … ) or on one arm, a `$(…)/..` folded away: all end here, with no rule each.
+ *  set inside a ( … ) or on one arm, a `$(…)/..` folded away, a folder that cannot be seen from here: all end here, with no rule each.
  *  What a step gives another program to run is read as a step of its own: a shell's command (`bash -c "…"`, `powershell -Command
  *  "…"`), the words after the launcher's `--`, the text inside `$( … )`. Around it (every rule reads these, and nothing else):
  *  - `vars`: what `$NAME` holds in its text; `set`: the settings it is started with, those typed in front of it at any level too.
@@ -115,8 +115,8 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
   let here = cwd, lost = lostIn, before = [cwd, lostIn], kept = []
   const shells = [], fill = filler(known, ps)
   /* One step's words. `more`: what the launcher in front of them adds. */
-  function read({ w, q, sub = [], pipeIn, ends, starts, and, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, whole = true }) {
-    const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, there, lost, ...more })); return depth < 3 }
+  function read({ w, q, sub = [], pipeIn, ends, starts, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, unsure = lost, whole = true }) {
+    const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, more.cwd ?? cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, there, lost: more.unsure ?? unsure, ...more })); return depth < 3 }
     for (const t of sub) inner(t, tool, { vars: known, place: outside ?? { no: 'the step stands inside $( … )' } })
     if (!w.length) return
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
@@ -133,7 +133,7 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
     const at = launchAt(w)
     const place = outside ?? { at: starts[at], lead: w[at] ?? '', end: ends.at(-1), loop: stands.some((g) => g.loop),
       own: ownNames({ ...known, ...Object.fromEntries(w.slice(0, at).map((x) => [/^(\w*)=/.exec(x)?.[1] ?? '', 1])) }) }
-    const step = { w, q, place, launcher, set, vars: { ...known }, seg: w.join(' '), cwd, lost, ps, typedKey, pipeIn: pipeIn || '', member: process.env.RAPTOR_GATE_HOLDER,
+    const step = { w, q, place, launcher, set, vars: { ...known }, seg: w.join(' '), cwd, lost: unsure, ps, typedKey, pipeIn: pipeIn || '', member: process.env.RAPTOR_GATE_HOLDER,
       left: left || (given || !!launcher) && startsAndLeaves(w, commandIndex(w)), leaves: leaves || left, original: depth === 0 && whole ? { cmd, ends } : null }
     if (typedKey) return out.push(step)
     // popd goes to the newest folder kept, and in Bash that is a move like any other: `cd -` then comes back from it
@@ -145,24 +145,24 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
       if (named === '-') { if (!ps) { [here, lost] = before; before = was } return }
       // plain letters: no name, nothing made while running, nothing PowerShell works out inside ( … )
       const plain = !UNREAD.test(named) && !(ps && j > 0 && cmd.slice(ends[j - 1], starts[j]).includes('(')), to = named && folderFrom(here, fill(named))
-      // A folder that is not there: the step fails in the shell too, and the shell stays. Joined to what follows by &&, nothing after it
-      // runs unless the command itself has made the folder meanwhile, and that is one this guard cannot look at.
-      // One that still opens with a / is the chat's shell's own name for a folder (Git Bash's /tmp): not seen from here, it may well be there.
-      const gone = !!named && plain && !!there && !there(to), unseen = gone && nativePath(named).startsWith('/'), said = '"' + cutTo80(w.join(' ')) + '"'
-      if (gone && !unseen && !and) return
+      // A folder that cannot be seen from here: the step may fail and the shell stay, the command itself may make it, or the word is one only
+      // the shell can read (a *, Git Bash's own /tmp). Which of them, nobody can tell before it runs.
+      const said = '"' + cutTo80(w.join(' ')) + '"', gone = !!named && plain && !!there && !there(to)
       if (KEEPS.test(w[0])) kept.push(was)
       if (!named) return
       here = to; before = was
-      lost = !plain ? said + ': the folder is not written out in plain letters' : unseen ? said + ': this guard cannot look at that folder' : gone ? said + ': no folder is there now, and after && the push runs only once the command has made it' : rooted(named) ? '' : lost
+      lost = !plain ? said + ': the folder is not written out in plain letters' : gone ? said + ': no such folder can be seen from here now' : rooted(named) ? '' : lost
       return
     }
     if (w[0] === 'eval' && w.length > 1 && inner(w.slice(1).join(' '), tool, { vars: known, place: outside ?? { no: 'the step stands inside eval' } })) return
     const L = launcherAt(w, cwd)
     if (L) {
-      const own = w.slice(L.p, L.dash), folder = own[own.indexOf('--in') + 1], rest = w.slice(L.dash + 1)
+      const own = w.slice(L.p, L.dash), folder = own.includes('--in') ? own[own.indexOf('--in') + 1] : '', rest = w.slice(L.dash + 1)
       // Sent to the background by its own shell, a launcher stays, unless that shell stands in another's hold.
       const more = { place, launcher: launcher ?? { reason: own.some((x) => /^--why(?:=|$)/.test(x)), own: ownNames(set) }, left: launcher ? step.left : false, leaves: launcher ? step.leaves : false,
-        cwd: own.includes('--in') && folder ? resolve(cwd ?? '.', nativePath(folder)) : cwd }
+        // --in is a folder step like any other: followed where it is written out, a guess where it is not
+        cwd: folder ? folderFrom(cwd ?? '.', fill(folder)) : cwd,
+        unsure: !folder ? unsure : UNREAD.test(folder) ? `"--in ${folder}": the folder is not written out in plain letters` : rooted(folder) ? '' : unsure }
       // One word holding a space is a whole command line.
       if (rest.length === 1 && /\s/.test(rest[0])) { if (inner(rest[0], process.platform === 'win32' ? 'cmd' : 'Bash', { ...more, vars: set, given: true })) return }
       else return read({ w: rest, q: q.slice(L.dash + 1), pipeIn }, { ...more, front: set, whole: false })

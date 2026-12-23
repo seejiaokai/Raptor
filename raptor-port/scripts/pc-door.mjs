@@ -524,14 +524,13 @@ export function parse(cmd, tool) {
     }
     word = ''; has = false; lead = false;
   };
-  // `and`: the step is joined to the next by &&, so the next runs only where this one worked
-  const endStep = (end, piped, left, joined, and) => {
+  const endStep = (end, piped, left, joined) => {
     endWord(end); head = true; const d = groups.length;
     let lead = 0; while (lead < words.length && !qs[lead] && JOINS.test(words[lead])) lead++;
     const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, and: !!and, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
     // `{ …; } &` ends in an empty step: the & is the last one's
     // a } alone closes the step before it: that one ends here, at this depth, joined or not
     else if (steps.length && d < steps.at(-1).d) Object.assign(steps.at(-1), { d, joined: !!joined });
@@ -604,7 +603,7 @@ export function parse(cmd, tool) {
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
       // The call sign & outside ( … ) starts a statement with no word of its own: the block behind it (`& { … }`) is nobody's loop.
       // Every other statement puts its own first word in `ahead`'s place.
-      endStep(at, piped, left, !left, c === '&' && s[at + 1] === '&'); newStep(i + 1); ahead[round] = ''; continue;
+      endStep(at, piped, left, !left); newStep(i + 1); ahead[round] = ''; continue;
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
     if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }

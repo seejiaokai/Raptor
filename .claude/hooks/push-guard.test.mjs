@@ -1254,19 +1254,21 @@ test('sixth 1: a folder is followed for a push only where it is written out in p
     // and the way out the answer gives is right in any folder
     assert.equal(told(set + use.replace(/push( origin HEAD)?('?)$/, 'push origin HEAD:refs/heads/claude/x$2'), tool, w, from), 'let through', tool + ' in ' + from + ', the branch named: ' + set + use)
   }
-  // A folder that is not there: the step fails in the shell too and the shell stays, so the push is judged where the command stands
-  const gone = { ...w, there: cwd => !/gone/.test(cwd) }
-  for (const [c, tool] of [['cd ../gone; git push'], ['cd ../gone 2>/dev/null; git push'], ['cd ../gone || true; git push'], ['pushd ../gone; git push; popd'], ['cd ../gone\ngit push'], ['Set-Location ../gone; git push', 'PowerShell']]) {
-    assert.equal(told(c, tool, gone, '/repo/other'), 'let through', c)
-    assert.match(told(c, tool, gone, '/repo/one'), /would land on main/, c)
+  // A folder this guard cannot see. The step may fail and the shell stay; the command itself may have made it; it may be a name only the
+  // shell can read (a *, a {…}, Git Bash's own /tmp). One rule: it is not known, so a push that leans on it names its branch.
+  const gone = { ...w, there: cwd => !/gone|[*{?]|^\/tmp/.test(cwd) }
+  for (const [c, tool] of [['cd ../gone; git push'], ['cd ../gone 2>/dev/null; git push'], ['cd ../gone || true; git push'], ['pushd ../gone; git push; popd'], ['cd ../gone\ngit push'], ['cd ../gone && git push'], ['cd ../gone && ls; cd ..; git push'], ['git -C ../gone push'],
+    ['Set-Location ../gone; git push', 'PowerShell'], ['mkdir ../gone && cd ../gone && git push -u origin HEAD'], ['git worktree add ../gone; cd ../gone; git push'], ['cd ../o*; git push'], ['cd ../{other,x}; git push'], ['Set-Location ../*ther; git push', 'PowerShell'],
+    ['cd /tmp/clone; git push'], ['cd /tmp/clone\ngit push origin HEAD'], ['cd /tmp/clone && git push']]) for (const from of ['/repo/one', '/repo/other']) {
+    assert.match(told(c, tool, gone, from), LOST, c)
+    assert.equal(told(c.replace(/push( -u)?( origin HEAD)?(; popd)?$/, 'push origin HEAD:refs/heads/claude/x$3'), tool, gone, from), 'let through', c)
   }
-  // …but joined to the push by &&, the push runs only once the command itself has made the folder, and that one nobody can look at yet
-  for (const c of ['cd ../gone && git push', 'mkdir ../gone && cd ../gone && git push -u origin HEAD', 'git worktree add ../gone && cd ../gone && git push', 'git -C ../gone push']) for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, 'Bash', gone, from), LOST, c)
-  assert.equal(told('cd ../gone && git push origin claude/x', 'Bash', gone, '/repo/other'), 'let through')
-  // a folder only the chat's shell can see (Git Bash's own /tmp) is no missing one: the step works there, so the push is not judged here
-  const own = { ...w, there: cwd => !/^\/tmp/.test(cwd) }
-  for (const c of ['cd /tmp/clone; git push', 'cd /tmp/clone\ngit push origin HEAD', 'pushd /tmp/clone; git push; popd', 'cd /tmp/clone && git push']) for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, 'Bash', own, from), LOST, c)
-  assert.equal(told('cd /tmp/clone; git push origin HEAD:refs/heads/claude/x', 'Bash', own, '/repo/other'), 'let through')
+  // the folder --in gives the launcher is the one its command runs in, quoted or not, and known again where it is written out whole
+  const IN = f => 'node "D:/x/raptor-port/scripts/gatelock.mjs" exec "claude/job — y" --in ' + f + ' -- '
+  for (const q of ['git push', '"node -v && git push"']) {
+    for (const lead of ['', 'cd "$WT"; ']) { assert.match(told(lead + IN('/repo/one') + q, 'Bash', w, '/repo/other'), /would land on main/, q); assert.doesNotMatch(told(lead + IN('/repo/other') + q, 'Bash', w, '/repo/one'), /land/, q) }
+    for (const f of ['"$WT"', '"$WT/.."']) assert.match(told(IN(f) + q, 'Bash', w, '/repo/other'), LOST, f + q)
+  }
   // known again at a folder written out whole, and where a ( … ) ends; a push that sends nothing is not asked
   for (const c of ['cd "$WT"; cd /repo/other; git push', 'cd "$WT"; git -C /repo/other push', 'cd "$WT" && git push --dry-run', '(cd "$WT" && ls); git push', 'pushd "$WT"; popd; git push']) assert.equal(told(c, 'Bash', w, '/repo/other'), 'let through', c)
   for (const c of ['(cd "$WT" && ls); git push', 'cd "$WT"; cd /repo/one; git push']) assert.match(told(c, 'Bash', w, '/repo/one'), /would land on main/, c)
@@ -1275,6 +1277,8 @@ test('sixth 1: a folder is followed for a push only where it is written out in p
     for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, tool, w, from), LOST, c)
   for (const c of ['cd "$WT" && git push origin HEAD:refs/heads/claude/x', 'git -C "$WT" push origin claude/x']) assert.equal(told(c, 'Bash', w, '/repo/one'), 'let through', c)
   // what it lost goes with the folder: back to an unknown one is unknown still
+  // (W holds a value the guard can fill in, so nothing but what was lost speaks here: no $ is left in the folder's own name)
+  for (const c of ['cd "$W"; cd /repo/other; cd -; git push', 'pushd "$W"; pushd /repo/other; popd; git push', 'cd "$W"; git -C x push', 'cd "$W"; bash -c "git push"', '(cd "$W"; git push)']) assert.match(told('W=/repo/other; read W < f; ' + c, 'Bash', w, '/repo/other'), LOST, c)
   for (const c of ['cd "$WT"; cd /repo/other; cd -; git push', 'pushd "$WT"; pushd /repo/other; popd; git push', 'cd "$WT"; bash -c "git push"', 'cd "$WT"; bash -c "cd raptor-port && git push"']) assert.match(told(c, 'Bash', w, '/repo/other'), LOST, c)
   // …into a shell the command starts too, where the guessed folder's own name shows nothing (PowerShell's ( … ) leaves no $ in it)
   assert.match(told("Set-Location (Join-Path $a 'b'); powershell -Command \"git push\"", 'PowerShell', w, '/repo/other'), LOST)
@@ -1284,9 +1288,8 @@ test('sixth 2: the real folder reader is what tells a folder that is there from 
   assert.deepEqual([realDeps.there(dir), realDeps.there(join(dir, 'none'))], [true, false])
   const safe = cwd => /[\\/]in$/.test(cwd ?? ''), w = { ...TRACKS_MAIN, there: realDeps.there, branch: cwd => safe(cwd) ? 'claude/other' : 'claude/job', config: (cwd, k) => safe(cwd) ? null : TRACKS_MAIN.config(cwd, k) }
   assert.equal(told('cd in && git push', 'Bash', w, dir), 'let through')
-  assert.match(told('cd none; git push', 'Bash', w, dir), /would land on main/)
-  assert.equal(told('cd none; git push', 'Bash', w, join(dir, 'in')), 'let through')
-  assert.match(told('cd none && git push', 'Bash', w, join(dir, 'in')), /where this push lands cannot be read\.\nWhy: this guard cannot tell which folder it runs in \("cd none": no folder is there now, and after && the push runs only once the command has made it\)/)
+  for (const c of ['cd none; git push', 'cd none && git push', 'bash -c "cd none; git push"']) for (const from of [dir, join(dir, 'in')])
+    assert.match(told(c, 'Bash', w, from), /where this push lands cannot be read\.\nWhy: this guard cannot tell which folder it runs in \("cd none": no such folder can be seen from here now\)/, c)
 })
 test('fifth 2: a loop is a loop in PowerShell too, however it is written: the whole of it goes in a script file', () => {
   const LOOPED = /it stands in a loop[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- "<the file>\.ps1"$/
