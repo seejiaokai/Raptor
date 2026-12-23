@@ -9336,6 +9336,27 @@ no walk beyond the test's own red-then-green.
 **Built 23 Dec 26 (chat 537):** all 15, the lines on who walks too; what the reads changed and the readings: the plan, §Built. Nothing left over.
 
 
+*Moved here 2026-12-23 by backlog-archive.mjs ([LW-MONTH-EDGES]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [LW-MONTH-EDGES] The Leave War grid marks where each month begins and ends (his D3022; filed 1 Dec 26, chat 223) — OPEN
+- His ask: "a box to indicate" each month, because a sideways scroll into the next month is hard to notice. Keeps D1257 (no month band row over the dates). Options drawn on the real app and put to him on the day-window questions page (chat 223); his D3024 chose E, the cyan line alone (against the recommended grey B). Build with the next Leave War batch, checked beside `raptor-port/docs/mock/2026-12-01-month-edges/img/m-E-*`; the design guide's colour table gains the use, read as a guide change.
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([SANS-CHIP-ON-SANS]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [SANS-CHIP-ON-SANS] The Post out sheet offers "SANS" to a man already SANS (found 17 Nov 26, chat 102's SANS drawing helper, E2)
+**What:** the posting's four chips (Overseas Sqn, Delete, SANS, Transfer to Sqn) hide "SANS" only for ground crew
+(D1709 — `raptor-port/src/leavewar/ui/OutcomeChips.tsx`, its `noSans`, set from the man's ground-crew mark at its three
+doors: `BidPicker.tsx` twice, `Matrix.tsx`, `SelectSheet.tsx`); a man already SANS is offered "SANS" too, which posts
+him out to what he already is. His D2163 (17 Nov 26): the SANS chip is not offered for a SANS man. Host-checked in the
+code 17 Nov 26 (chat 103): `noSans` reads only the ground-crew mark. Not yet checked: whether today's Post out sheet
+opens on a SANS man's row at all (D2163's reading) — the fix's first step, on the app.
+**Steps:** tests first — a SANS man's Post out sheet (each of the three doors) shows Overseas Sqn, Delete and Transfer
+to Sqn, no SANS; then `noSans` set for a SANS man as for ground crew; a short walk. Nothing new to see, so no drawing
+(D1625). Independent of the multi-squadron build (D2086, D473).
+**Place:** the next Leave War batch (D490).
+
+
 *Moved here 2026-12-23 by backlog-archive.mjs ([QUALS-PINNED-X-DEAD]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
 
 ### [QUALS-PINNED-X-DEAD] The ✕ inside a pinned Quals heading does nothing (the night of 11 Nov 26, the walk)
