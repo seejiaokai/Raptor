@@ -25,9 +25,15 @@ let host: HTMLDivElement
 let root: Root
 const $ = (sel: string) => host.querySelector(sel) as HTMLElement
 const $$ = (sel: string) => [...host.querySelectorAll(sel)] as HTMLElement[]
-const click = async (el: Element | null) => {
+/* each press says when it was made, `after` ms past the last: a second unless a test says sooner, because a heading's ✕
+   does nothing within half a second of the last one (QualsPage.tsx SECOND_PRESS_MS) */
+let clock = 1e6
+const click = async (el: Element | null, after = 1000) => {
   expect(el, 'click target exists').toBeTruthy()
-  await act(async () => { (el as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+  const e = new MouseEvent('click', { bubbles: true })
+  clock += after
+  Object.defineProperty(e, 'timeStamp', { value: clock })
+  await act(async () => { (el as HTMLElement).dispatchEvent(e) })
 }
 /* heading labels: the sorted column carries an arrow and, in EDIT QUALS, a
    grip and a ✕ — the label element is the name on its own */
@@ -972,6 +978,45 @@ describe('Edit quals', () => {
     expect(Object.keys(PEOPLE).filter(id => PEOPLE[id].quals && PEOPLE[id].quals.scDay).length).toBe(held)
   })
 
+  /* a quick double tap took two columns off: the next heading slides under the finger, and SC DAY's second tap said yes
+     to a question nobody had read. By real touches and a mouse, in both rows: e2e/geometry.spec.ts. */
+  it('a second press on any heading\'s ✕ within half a second does nothing at all', async () => {
+    await on()
+    const shared = engineQualCols().map((c: any) => ({ ...c }))
+    const x = (k: string) => $(`#qtbl thead th[data-col="${k}"] .qdel`)
+    const said: string[] = [], keep = HOOKS.toast
+    HOOKS.toast = ((m: any) => { said.push(String(m)) }) as any
+    try {
+      for (const gap of [80, 200, 499]) {
+        const all = qualCols(), order = callsigns()
+        said.length = 0
+        await click(x('nvg'))
+        await click(x('imc'), gap)
+        expect(qualCols(), `${gap} ms: only NVG goes`).toEqual(all.filter(k => k !== 'nvg'))
+        expect(said.length, 'one message').toBe(1)
+        expect(said[0]).toContain('NVG removed')
+        expect(callsigns(), 'no sort').toEqual(order)
+        /* the wait runs from the press that did something, never from the one that did nothing */
+        await click(x('imc'), 500 - gap)
+        expect(qualCols(), 'half a second on, a press works').not.toContain('imc')
+        await act(async () => { setEngineQualCols(shared); notify() })
+
+        said.length = 0
+        await click(x('daar'))
+        await click(x('daar'), gap)
+        expect(qualCols(), `${gap} ms: DAAR still asks`).toContain('daar')
+        expect(x('daar').textContent).toBe('remove?')
+        expect(said.length, 'asked once').toBe(1)
+        await click(x('daar'), 700)
+        expect(qualCols(), 'and a later press says yes').not.toContain('daar')
+        await act(async () => { setEngineQualCols(shared); notify() })
+      }
+    } finally {
+      HOOKS.toast = keep
+      await act(async () => { setEngineQualCols(shared); notify() })
+    }
+  })
+
   it('removing the column the table is sorted by falls back to callsign', async () => {
     await click($('#qSave'))                       // sorting needs the reading mode
     await click($('#qtbl thead th[data-sort="nvg"]'))
@@ -1248,6 +1293,33 @@ describe('Edit quals', () => {
       await dragCol(a, b)
       expect(qualCols()).toEqual(before)
     } finally { layDown() }
+  })
+
+  it('a mouse\'s press on a ✕ while a finger holds a heading removes nothing; the next press does', async () => {
+    await on()
+    layOut()
+    const shared = engineQualCols().map((c: any) => ({ ...c }))
+    const ptr = async (type: string, el: Element | Document, pointerId: number, pointerType: string) =>
+      act(async () => { el.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true }), { pointerId, isPrimary: true, pointerType })) })
+    try {
+      const before = qualCols()
+      const free = before.find(k => ['nvg', 'imc', 'tf'].includes(k!))!, held = before.find(k => k !== free)!
+      const x = () => $(`#qtbl thead th[data-col="${free}"] .qdel`)
+      await ptr('pointerdown', $(`#qtbl thead th[data-col="${held}"]`), 7, 'touch')
+      expect($$('.qwrap .lift-frame.lift').length, 'the finger holds its column').toBe(1)
+      await ptr('pointerdown', x(), 1, 'mouse')
+      await ptr('pointerup', document, 1, 'mouse')
+      await click(x())
+      await ptr('pointerup', document, 7, 'touch')
+      expect(qualCols(), 'the competing press writes nothing').toEqual(before)
+      await ptr('pointerdown', x(), 1, 'mouse')
+      await ptr('pointerup', document, 1, 'mouse')
+      await click(x())
+      expect(qualCols(), 'a press by itself removes').toEqual(before.filter(k => k !== free))
+    } finally {
+      layDown()
+      await act(async () => { setEngineQualCols(shared); notify() })
+    }
   })
 
   /* `[CAL-CHECK-SEEN]` (walker D, in passing): the save's note read "Quals saved (prototype — writes to Dataverse in the
