@@ -810,7 +810,7 @@ a real edit still commits, and an emptied cell still stores the blank.
 asks the one reader (`engine/reporting.ts intimeClock`), never a pattern of its own: of two times the one used, its H or L with
 it; a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
 amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
-draws no In-time lines). A wave turned SC, AVALON or BB takes no time from its old lines, so none is bold; `itMarks` compares the words shown,
+draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words shown,
 never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
 letters typed straight after a bold time look bold until then. The markup holds a tag in the middle of a line: read a box by `boxLines`, never by its first text node.
 

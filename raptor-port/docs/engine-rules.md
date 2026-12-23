@@ -255,8 +255,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   them in, and `waveInTime` no longer falls back on them where no formation is left: crew rest, the long day, Insights'
   hours, the "Busy before" note, the SANS window (`avail.ts sansStart`, `events.ts seatIntime`) and the bands of the day
   (`waveWindows`) read the row's typed B or R (`scReport`), else START — the bands START alone, as before. OIL and the red
-  note never read them. The lines are kept and drawn, Sort all still orders them (`reportingSortKeys`), and an ordinary
-  title makes them count again. Pinned: `engine/standby-old-lines.test.ts`.
+  note never read them. The lines are kept but not drawn, no sort orders them (`sortInTimes` stops at a standby wave), and an
+  ordinary title makes them show and count again (D4425). Pinned: `engine/standby-old-lines.test.ts`.
 - **Each formation's own rally box (owner D1026, D1032, D1034, 19 Oct 26 — `[RALLY-PER-FORMATION]`).** `f.rl` is the
   formation's rally, typed in its R box (the week's R over B, the board's R before B). `resolveReporting` reads it as one
   more FORMATION-SPECIFIC rally — since D1995 the ONLY rally, no typed line making one (above) — with the same
