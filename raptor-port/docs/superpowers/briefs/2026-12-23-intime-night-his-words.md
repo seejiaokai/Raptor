@@ -97,11 +97,14 @@ numbers you'd change". **His answer, word for word:** *"Ohh yes agree"*, read as
   together, once you leave the box", with a table: `VL IN TIME 0900` VL and 09:00; `VL/RU IN TIME 0900` all three; `IN TIME 0900` the time only, the whole wave's; `UR IN TIME 1000`, a slip for RU, the
   time only; `VL IN TIME 0900 JOIN RU FOR LUNCH` VL, RU and 09:00, as the app puts RU in at 09:00 too; `RU IN TIME TBC` nothing, the red note names RU.
 
-## Four questions with the drawing (23 Dec 26, evening, chat 557) — WAITING
+## Four questions with the drawing (23 Dec 26, evening, chat 557) — ANSWERED, below
 On his private page https://claude.ai/artifact/FD5tBhd9Pv1oUt4DTDfV5n, "Reply with: all as recommended, or the ones you'd change, such as 2 B":
 - **1.** "Are these the right words for the two red notes?" A, as drawn (recommended); B, keep today's words for the first note. The words: `2026-12-23-intime-notes-words.md`.
 - **2.** "When should the notes show?" A, once you leave the box and the take-off is typed (recommended; a half-typed time such as `10:0` at once, as today); B, at once.
 - **3.** "The formation in bold: does it look right?" Yes, as drawn (recommended), or what to change.
 - **4.** "A wave turned into BB: hide its In-time lines?" A, hide them, as SC and AVALON do (recommended); B, leave them showing.
+
+**Before answering he asked, word for word:** *"If it 0900 WX NOTAMS does it count"*. Told: yes, it puts the whole wave in at 09:00, as today, with a table (`IN TIME 1000`, then `0900 WX NOTAMS`: everyone in at 09:00, the earliest); "I'd leave it as it is, since the app's own '+ In-time' line also has WX/NOTAMS in it"; "If it's only the time of the WX/NOTAMS, tell me and I'll have it ignored like a brief, but only in lines that don't say IN TIME".
+**His answer, word for word:** *"All as recommended"*. Read as: 1 A, 2 A, 3 yes, 4 A, and `0900 WX NOTAMS` left as it is (the last, the agent's reading, told to him).
 
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
