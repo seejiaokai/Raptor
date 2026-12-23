@@ -54,3 +54,33 @@ describe('149’s page open, and 149 has nothing to do with Hunter', () => {
     expect(kept()).toEqual([['142', 'remarks', [16, 17]]])
   })
 })
+
+/* a line about the whole of it, told to both men's squadrons */
+describe('a meeting of Hunter (150’s from the 16th) and Ranger (142’s)', () => {
+  const RANGER = 'bane'
+  const file = () => {
+    signInAs('saber')
+    expect(moveMan(HUNTER, third.u150)).toMatchObject({ ok: true })
+    expect(writeInputs(() => { INPUTS.push({ iid: 'own', type: 'Meeting', people: [HUNTER, RANGER].map(p => ({ p })), date: 'Jul 15', endDate: 'Jul 17', yr: 2026, allday: true, remarks: 'Trip' } as any) })).toBe(true)
+    wipe()
+    return INPUTS.find(x => x.iid === 'own')! as any
+  }
+  it('re-worded by the master: 142 all three days, 150 its two', () => {
+    const r = file()
+    expect(commitInput(r, { ...draftOf(r), remarks: 'Private' }, [HUNTER, RANGER])).toBe(true)
+    expect(kept()).toEqual([['142', 'remarks', [15, 16, 17]], ['150', 'remarks', [16, 17]]])
+  })
+  it('re-worded by Hunter with 149’s page open: he may not tell 150, so all of it is 142’s, and 149 hears nothing', () => {
+    const r = file()
+    signInAs('hunter'); enterSquadron('u149'); wipe()
+    expect(commitInput(r, { ...draftOf(r), remarks: 'Private' }, [HUNTER, RANGER])).toBe(true)
+    expect(kept()).toEqual([['142', 'remarks', [15, 16, 17]]])
+  })
+  it('Ranger taken out as it moves on: 142 hears he is out, and of the days Hunter left it on; nothing of the rest', () => {
+    const r = file()
+    expect(commitInput(r, { ...draftOf(r), start: '2026-07-18', end: '2026-07-19', allday: false, half: '', sTime: '10:00', eTime: '11:00' }, [HUNTER])).toBe(true)
+    const got = kept()
+    expect(got.filter(x => x[1] === 'taken out')).toEqual([['142', 'taken out', [15, 16, 17]]])
+    expect(got.filter(x => x[1] === 'dates')).toEqual([['142', 'dates', [15]], ['150', 'dates', [16, 17, 18, 19]]])
+  })
+})

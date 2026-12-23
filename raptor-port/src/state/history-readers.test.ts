@@ -139,15 +139,46 @@ describe('a line whose leave has since become somebody else’s, or is no longer
     /* (the filing and the remark were his; the hand-over is about the leave as Hunter's) */
     expect(items.map(g => [g.title, g.entries.length]).sort()).toEqual([['Input · Hunter · LL', 1], ['Input · Ranger · LL', 2]])
   })
-  it('shared, and Ranger since taken out into a leave of his own: the old line does not open the others’', () => {
+  /* (D663, D167; the design of 23 Dec 26: that line was about the leave of both, so it goes with the leave) */
+  it('shared, and Ranger since taken out into a leave of his own: the old line, about the leave of both, stays with that leave', () => {
     const r = file([P, 'prowler'])
     expect(setLeaveRemarks(r, 'Private')).toBe(true)
     const old = lineOn(17).rows[0]!
     expect(old.sub).toBe(P)
     expect(setLeaveRemarks(r, 'My own', P)).toBe(true)
     const l = linesFor([D(17)]).find(x => x.rows[0] === old)!
-    expect(entriesOf(l, [D(17)])[0]!.title).toContain('Ranger')
-    expect(jumpOf(l, weekDates('13/07/2026'), D(17))).toBe(null)
+    expect(entriesOf(l, [D(17)])[0]!.title).toBe('Input · Hunter · LL')
+    expect(jumpOf(l, weekDates('13/07/2026'), D(17))?.di).toBe(4)
+  })
+  it('the dates’ line of a leave of both, Ranger since taken out: under Hunter’s leave, and it opens it', () => {
+    const r = file([P, 'prowler'])
+    expect(commitInput(r, { ...draftOf(r), start: D(16) }, [P, 'prowler'])).toBe(true)
+    saved()
+    const dates = () => linesFor([D(16)]).find(l => / · dates$/.test(l.rows[0]!.lbl))!
+    expect(jumpOf(dates(), weekDates('13/07/2026'), D(16))?.di, 'while both are in it').toBe(3)
+    const live = inputOf(16, 'prowler')
+    expect(commitInput(live, draftOf(live), ['prowler'])).toBe(true)
+    saved()
+    expect([entriesOf(dates(), [D(16)])[0]!.title, jumpOf(dates(), weekDates('13/07/2026'), D(16))?.di ?? null]).toEqual(['Input · Hunter · LL', 3])
+  })
+  /* (no day picked: the first of the week's days it can be opened from, not only the first day it names) */
+  it('on the Week view, leave Mon to Fri re-worded and then cut to Wed to Fri: the remark’s line opens it on Wednesday', () => {
+    signInAs('saber')
+    expect(commitInput(null, draftOf({ person: P, type: 'LL', date: 'Jul 13', endDate: 'Jul 17', yr: 2026, allday: true, remarks: 'Trip' }), [P])).toBe(true)
+    const r = inputOf(13), week = weekDates('13/07/2026')
+    expect(setLeaveRemarks(r, 'Private')).toBe(true)
+    expect(commitInput(r, { ...draftOf(r), start: D(15) }, [P])).toBe(true)
+    saved()
+    const l = linesFor(week).find(x => / · remarks$/.test(x.rows[0]!.lbl))!
+    expect([l.rows[0]!.date, jumpOf(l, week, D(15))?.di, jumpOf(l, week, null)?.di, jumpOf(l, week, D(13))]).toEqual([D(13), 2, 2, null])
+  })
+  it('…and two leaves re-worded in one press, the first since deleted: it opens the one still there', () => {
+    signInAs('saber'); leave(14, 17)
+    reworded(14, 17)
+    INPUTS.splice(INPUTS.indexOf(inputOf(14)), 1)
+    saved()
+    const week = weekDates('13/07/2026'), l = linesFor(week).find(x => / · remarks$/.test(x.rows[0]!.lbl))!
+    expect([jumpOf(l, week, D(17))?.di, jumpOf(l, week, null)?.di]).toEqual([4, 4])
   })
   it('the middle day of three sent back to a bid with new words: it does not open the day beside it', () => {
     signInAs('saber')
