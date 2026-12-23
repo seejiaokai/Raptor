@@ -119,6 +119,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const said = mine.filter(word)
   /* 1 */
   for (const r of said) {
+    if (!r.sub) continue                                          // (an input naming nobody, kept from an older build: nobody's days)
     const w = word(r)!
     for (const d of new Set(m.E.lineRuns(r).now.flat())) {
       const was = B.filter(h => on(h, d) && w.read(h.says) === r.from)
@@ -162,7 +163,8 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     }
     const there = (p: string) => told.some(d => { const u = m.R.homeUnitOf(p, d); return !u || u === r.u })
     const men = [...new Set([...about.now, ...about.was])].filter(p => !isCrowd(p) && (m.P.PEOPLE as any)[p])
-    if (told.length && (isCrowd(r.sub) || !there(r.sub)) && ![...runs.now, ...runs.was].some(x => x[0] !== x[1]) && men.some(there)) say(4, `${show(r)} is filed under one who is never that squadron's on its days`)
+    /* (a hand-over is under the one who has it now, ALL AVAIL too) */
+    if (told.length && (isCrowd(r.sub) ? r.fld !== 'whose' : !there(r.sub)) && ![...runs.now, ...runs.was].some(x => x[0] !== x[1]) && men.some(there)) say(4, `${show(r)} is filed under one who is never that squadron's on its days`)
   }
   /* 12 (a leave with a day deleted out of it goes on as its other days, and is not asked) */
   for (const r of mine) if (r.fld === 'deleted' && !r.iid) for (const h of B) {

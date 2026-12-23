@@ -38,7 +38,7 @@ const reword = () => expect(setLeaveRemarks(leave(), 'Private')).toBe(true)
 describe('one leave re-worded', () => {
   it('told as it is: nothing found', () => { three(); reword(); expect(rules()).toEqual([]) })
   it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
-    ['said to be from words it never had', r => [{ ...r, from: 'Dentist' }], [1]],
+    ['said to be from words it never had', r => [{ ...r, from: 'Dentist' }], [1, 2]],
     ['not told', () => [], [2, 9]],
     ['told on one of its days only', r => [{ ...r, end: D(15), runs: [[D(15), D(15)]] }], [2, 9]],
     ['told twice', r => [r, { ...r }], [3]],
