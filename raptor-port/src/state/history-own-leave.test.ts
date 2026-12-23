@@ -4,7 +4,7 @@
    admin of both makes it, and so its Undo and its Redo. Ranger is 142's member and 149's from Thu 16 Jul; it is Wed the 15th.
    A PERMISSION: a line is let into a squadron its giver holds no rights in. So each check is shown to refuse by itself, at both
    places that ask (the writer, and the save's own guard), in the middle of a real change of his whose own lines are let in. */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { moveMan, pastMidnight, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { activeEnvelope, setConflictChecker } from '../command'
 import { ELOG, elogClear, elogFlush, elogLoad, logAction, rowTouches, type LineAt } from '../engine/editlog'
@@ -12,6 +12,7 @@ import { HOOKS, store } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
 import { leaveInputsAt } from '../leavewar/sync'
 import { openDates, placeApproved, recordsAt, setCell, setRequestWords } from '../leavewar/state/store'
+import { madeUpOnPurpose } from '../testing/history-rule'
 import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
 import { elogWriteProblem } from './perms'
@@ -64,11 +65,12 @@ describe('each squadron on its own days, its Undo and its Redo with it', () => {
     expect(writeInputs(() => { for (const x of INPUTS) if (x.remarks === 'Trip' && holds(x, P)) x.remarks = 'Private' })).toBe(true)
     expect(kept(/ · remarks$/)).toEqual([['u149', 'Ranger · LL 16 Jul–17 Jul · remarks', 'Trip', 'Private', [16, 17]]])
   })
-  it('the remark of his bid on a day that is 149’s', () => {
+  it('his bid on a day that is 149’s: he may take it back, and 149 is told; its words he cannot change there (D4279)', () => {
     world(() => expect(setCell(P, D(16), 'LL', { remarks: 'Trip' })).toBe(true))
     const bid = recordsAt(P, D(16)).find(r => r.kind === 'request')!
-    expect(setRequestWords(P, D(16), bid.id, { remarks: 'Private' })).toBe(true)
-    expect(units(/ · remarks$/)).toEqual([['u149', [16]]])
+    expect(setRequestWords(P, D(16), bid.id, { remarks: 'Private' })).toBe(false)
+    expect(setCell(P, D(16), '')).toBe(true)
+    expect(units(/bid withdrawn/)).toEqual([['u149', [16]]])
   })
 })
 
@@ -141,6 +143,7 @@ describe('the other squadron’s list full, and on their screen: the line is kep
 /* A LINE SOMEBODY MADE UP, given in the middle of his own change (he re-words his leave of 15 to 17 Jul): `row` is what is
    asked for, on 149's 16th and 17th about his own leave, and `more` spoils it in one way */
 describe('each check refuses by itself', () => {
+  beforeEach(() => madeUpOnPurpose(/made up/))
   afterEach(() => setConflictChecker(null))
   const slipIn = (more: LineAt & { pid?: string }, press: () => unknown, as?: string) => {
     let asked: string | null | undefined, done = false
@@ -175,7 +178,7 @@ describe('each check refuses by itself', () => {
     ['3: its outer days 142’s, its exact ones not', { date: D(15), end: D(17), runs: [[D(16), D(17)]] }],
     ['4: on a day he changed nothing of', { date: D(17), end: D(18) }],
     ['4: it left a day he changed nothing of', { wdate: D(20), wend: D(20) }],
-    ['4: naming an input the change did not touch', { iids: ['someone-else'] }],
+    ['4: naming an input the change did not touch', { iids: ['someone-else', 'another'] }],
   ])('%s', (_what, more) => { three(); expect(slipIn(more, reword)).toEqual(OUT) })
   it('2: made under another man’s name', () => { three(); expect(slipIn({}, reword, 'prowler')).toEqual(OUT) })
   it('3: the days are past: he is 149’s now, and the line is for 142', () => {

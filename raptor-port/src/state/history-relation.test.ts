@@ -273,7 +273,8 @@ describe('re-filed more than once in one press', () => {
     const cells = at(20, 21, 22, 23, 24)
     expect(pressWithWords({ type: 'lw.decide', cells, words: typed('Private'), order: 'words first', act: () => setBidStates(cells, 'approved'), did: o => o.decided > 0 }).went).toBe(true)
     expect(new Set(cells.flatMap(c => leaveInputsAt(P, c.date).map(r => r.iid))).size).toBe(1)
-    expect(told('remarks').sort()).toEqual([['Dentist', 'Private', P, [22]], ['Trip', 'Private', P, [20, 24]]])
+    /* (…and the two bids' own, which had none: D4417) */
+    expect(told('remarks').sort()).toEqual([['Dentist', 'Private', P, [22]], ['Trip', 'Private', P, [20, 24]], ['—', 'Private', P, [21, 23]]])
   })
 })
 

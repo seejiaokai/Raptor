@@ -193,8 +193,9 @@ function tellDays(text: string | ((on: readonly Run[]) => string), at: LineAt, n
   const say = (on: readonly Run[]) => (typeof text === 'string' ? text : text(on))
   type Part = { now: Run[]; was: Run[]; nowMen: string[]; wasMen: string[] }
   const by = new Map<string | null, Part>()
+  const nowMen = new Set(now), wasMen = new Set(was)
   if (!at.unit) for (const m of new Set([...now, ...was])) {
-    for (const p of homesOf(m, { now: now.includes(m) ? days.now : [], was: was.includes(m) ? days.was : [] }, at)) {
+    for (const p of homesOf(m, { now: nowMen.has(m) ? days.now : [], was: wasMen.has(m) ? days.was : [] }, at)) {
       let x = by.get(p.unit)
       if (!x) by.set(p.unit, x = { now: [], was: [], nowMen: [], wasMen: [] })
       x[p.side].push(p.run)
@@ -519,7 +520,7 @@ export const docSet = (r: Said) => [...new Set(rowDocIds(r))].sort()
 const remarkOf = (r: Said, asBid = r.bid) => (asBid ? String(r.remarks ?? '').trim() : remarksTyped(r.remarks, r))
 export const WORDS: ReadonlyArray<{ name: string; turned: (b: Said, a: Said) => boolean; read: (r: Said) => string }> = [
   /* as typed: one saved with its date in it before D948, saved again without, is no change of remarks */
-  { name: 'remarks', turned: (b, a) => remarkOf(b, b.bid && a.bid) !== remarkOf(a, b.bid && a.bid), read: r => remarkOf(r) || '—' },
+  { name: 'remarks', turned: (b, a) => { const bids = !!b.bid && !!a.bid; return remarkOf(b, bids) !== remarkOf(a, bids) }, read: r => remarkOf(r) || '—' },
   /* the tick (D953). A date or kind change that flips its default says so in its own line (dates, type), so this one is
      written where the default held, or where the save turned it against the new default as well (tillTurned) */
   { name: 'till date', turned: tillTurned, read: r => (tillShown(r) ? 'shown' : 'hidden') },
@@ -744,7 +745,8 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     const code = (x: Days) => codeInWords(g.t, false, x.half)
     const say = (days: Pick<Days, 'was' | 'now'>, text: string, more: LineAt = {}) => {
       const landing = days.now.length > 0, iid = landing ? holds('a', days.now) : holds('b', days.was)
-      const its = parts.size < 2 ? changed : changed.filter(x => x.a.some(d => days.now.includes(d)) || x.b.some(d => days.was.includes(d)))
+      const on = { a: new Set(days.now), b: new Set(days.was) }
+      const its = parts.size < 2 ? changed : changed.filter(x => x.a.some(d => on.a.has(d)) || x.b.some(d => on.b.has(d)))
       const iids = its.map(x => String(x.c.id))
       if (iids.includes(iid)) {
         iids.splice(iids.indexOf(iid), 1)
@@ -761,8 +763,9 @@ function warInputLines(env: CommitEnvelope): WarInputs {
       const ends = (side: 'was' | 'now') => odd.filter(x => x[side].length).map(x => `${code(x)} ${text(x[side])}`).join(', ')
       say({ was: odd.flatMap(x => x.was), now: odd.flatMap(x => x.now) }, `moved on the Leave War · ${ends('was')} → ${ends('now')}`, { fld: 'moved' })
     }
+    const saidAsOne = new Set(odd)
     for (const x of parts.values()) {
-      if (odd.includes(x)) continue
+      if (saidAsOne.has(x)) continue
       if (x.was.length && x.now.length) say(x, `${code(x)} moved on the Leave War · ${text(x.was)} → ${text(x.now)}`, { fld: 'moved' })
       else if (x.was.length) {
         const st = x.was.map(d => came.get(`${g.p}|${d}`)).find(s => s != null)

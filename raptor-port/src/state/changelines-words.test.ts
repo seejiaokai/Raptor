@@ -24,12 +24,18 @@ const D = (n: number) => `2026-07-${String(n).padStart(2, '0')}`
 const WINDOW = Array.from({ length: 19 }, (_, i) => D(13 + i))
 const at = (...ns: number[]) => ns.map(n => ({ personId: P, date: D(n) }))
 const typed = (t = '', till?: boolean, docs: string[] = []): TypedWords => ({ t, till, docs })
-type Words = { remarks: string; 'till date': string; documents: string; files: string; whole?: boolean }
+type Words = { remarks: string; 'till date': string; documents: string; files: string; whole?: boolean; bid?: string }
 type Held = Map<string, Words>
 const words = (r: any): Words => ({
   remarks: remarksTyped(r.remarks, r) || '—', 'till date': tillShown(r) ? 'shown' : 'hidden',
   documents: ((n: number) => (n ? `${n} document${n > 1 ? 's' : ''}` : 'none'))(rowDocIds(r).length), files: [...rowDocIds(r)].sort().join('|'),
 })
+/* a bid keeps a date typed into its remark ("Home till 30 Jul"), a leave cuts it out: a bid's is read as it is kept, and only
+   against another bid's does the date count (D4417) */
+const bidWords = (r: any): Words => ({ ...words(r), bid: String(r.remarks ?? '').trim() || '—' })
+const said1 = (w: Words, f: typeof FIELDS[number]) => (f === 'remarks' ? w.bid ?? w.remarks : w[f])
+const changed = (b: Words, a: Words, f: typeof FIELDS[number]) =>
+  (f === 'documents' ? a.files !== b.files : f === 'remarks' && a.bid && b.bid ? a.bid !== b.bid : a[f] !== b[f])
 const halvesOfCode = (c: string) => (c.startsWith('*') ? ['am'] : c.endsWith('*') ? ['pm'] : ['am', 'pm'])
 const seen = new Set<string>()
 /* what every half-day says now: his leave, and (`came`) a bid that was not there before the press */
@@ -41,7 +47,7 @@ function heldNow(came = false): Held {
       if (r.kind !== 'request' || (came && seen.has(r.id))) continue
       if (!came) { seen.add(r.id); continue }
       const type = r.code.replace(/\*/g, '')
-      for (const h of halvesOfCode(r.code)) out.set(`${type}|${date}|${h}`, { ...words({ type, remarks: r.remarks, till: r.till, docIds: r.docIds }), whole: halvesOfCode(r.code).length > 1 })
+      for (const h of halvesOfCode(r.code)) out.set(`${type}|${date}|${h}`, { ...bidWords({ type, remarks: r.remarks, till: r.till, docIds: r.docIds }), whole: halvesOfCode(r.code).length > 1 })
     }
   }
   return out
@@ -57,7 +63,7 @@ function difference(before: Held, after: Held, to: (day: string) => string = d =
     const [type, date, half] = k.split('|') as [string, string, string]
     const a = after.get(`${type}|${to(date)}|${half}`)
     if (!a) continue
-    for (const f of FIELDS) if (f === 'documents' ? a.files !== b.files : a[f] !== b[f]) out.add([named(type, half, b, a), date, f, b[f], a[f]].join(' | '))
+    for (const f of FIELDS) if (changed(b, a, f)) out.add([named(type, half, b, a), date, f, said1(b, f), said1(a, f)].join(' | '))
   }
   return [...out].sort()
 }
@@ -68,9 +74,9 @@ function difference(before: Held, after: Held, to: (day: string) => string = d =
 type Stand = Words & { kind: string; id: string; refused: boolean }
 function standing(bidsAlone: boolean): Map<string, Stand> {
   const out = new Map<string, Stand>()
-  const put = (date: string, h: string, kind: string, r: any, id: string, refused: boolean, whole: boolean) => { out.set(`${date}|${h}`, { ...words(r), kind, id, refused, whole }) }
+  const put = (date: string, h: string, kind: string, r: any, id: string, refused: boolean, whole: boolean, read = words) => { out.set(`${date}|${h}`, { ...read(r), kind, id, refused, whole }) }
   for (const date of WINDOW) {
-    for (const r of recordsAt(P, date)) if (r.kind === 'request') for (const h of halvesOfCode(r.code)) put(date, h, codeInWords(r.code.replace(/\*/g, '')), { type: 'LL', remarks: r.remarks, till: r.till, docIds: r.docIds }, r.id, r.state === 'refused', halvesOfCode(r.code).length > 1)
+    for (const r of recordsAt(P, date)) if (r.kind === 'request') for (const h of halvesOfCode(r.code)) put(date, h, codeInWords(r.code.replace(/\*/g, '')), { type: 'LL', remarks: r.remarks, till: r.till, docIds: r.docIds }, r.id, r.state === 'refused', halvesOfCode(r.code).length > 1, bidWords)
     if (!bidsAlone) for (const r of leaveInputsAt(P, date)) for (const h of r.allday ? ['am', 'pm'] : [String(r.half)]) put(date, h, String(r.type), r, String(r.iid), false, !!r.allday)
   }
   return out
@@ -80,7 +86,7 @@ const owedToBids = (were: Map<string, Stand>, approves = false): string[] => {
   return [...were].flatMap(([k, b]) => {
     const a = now.get(k)
     if (!a || (b.refused && a.id !== b.id && !approves)) return []
-    return FIELDS.filter(f => (f === 'documents' ? a.files !== b.files : a[f] !== b[f])).map(f => [named(a.kind, k.slice(11), b, a), k.slice(0, 10), f, b[f], a[f]].join(' | '))
+    return FIELDS.filter(f => changed(b, a, f)).map(f => [named(a.kind, k.slice(11), b, a), k.slice(0, 10), f, said1(b, f), said1(a, f)].join(' | '))
   })
 }
 const every = (...xs: string[][]) => [...new Set(xs.flat())].sort()
@@ -348,7 +354,7 @@ describe('an input edited on the Inputs page', () => {
   }
   const edits: Array<[string, object, string]> = [
     ['stretched', { endDate: 'Jul 24' }, 'LL 20 Jul–21 Jul'], ['shortened', { endDate: undefined }, 'LL 20 Jul–21 Jul'], ['moved', { date: 'Jul 27', endDate: 'Jul 28' }, 'LL 20 Jul–21 Jul'],
-    ['made a morning', { allday: false, half: 'am', s: 0, e: 720 }, 'LL 20 Jul–21 Jul'], ['made OL', { type: 'OL' }, 'OL 20 Jul–21 Jul'], ['as it was', {}, 'LL 20 Jul–21 Jul'],
+    ['made a morning', { allday: false, half: 'am', s: 0, e: 720 }, 'LL (AM) 20 Jul–21 Jul'], ['made OL', { type: 'OL' }, 'OL 20 Jul–21 Jul'], ['as it was', {}, 'LL 20 Jul–21 Jul'],
   ]
   it.each(edits)('%s, its remark changed in the same save: told on the days that held the old remark', (_what, change, where) => {
     signInAs('saber')

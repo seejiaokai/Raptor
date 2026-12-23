@@ -59,7 +59,10 @@ const FAILS: string[] = []
 /* A TEST THAT MAKES UP AN UNDO'S LINE ITSELF, to see it kept out (state/history-reversal.test.ts), says so: rule 5 is not asked
    of the rest of that test, whose Undo lines are not the app's */
 let MADE_UP = false
-export const madeUpOnPurpose = (): void => { MADE_UP = true }
+/* …and one that slips a line of its own into a real change (state/history-own-leave.test.ts) names its words: that line is not
+   the app's, and is left out; every other line of the command is held as ever */
+let NOT_THE_APPS: RegExp | null = null
+export const madeUpOnPurpose = (words?: RegExp): void => { if (words) NOT_THE_APPS = words; else MADE_UP = true }
 
 /* what was found since the test began, handed over: for the rule's own test, which spoils a history on purpose
    (testing/history-rule.test.ts) */
@@ -93,7 +96,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const bad: string[] = []
   const carried = env.changes.filter(c => CARRIES[c.collection] === 'days')
   const B = carried.flatMap(c => holds(m, c, 'before')), A = carried.flatMap(c => holds(m, c, 'after'))
-  const mine = rows.filter(r => !r.rv), at = (r: ELogRow, d: string) => m.E.rowTouches(r, d)
+  const mine = rows.filter(r => !r.rv && !NOT_THE_APPS?.test(r.lbl)), at = (r: ELogRow, d: string) => m.E.rowTouches(r, d)
   const name = (p: string) => String((m.P.PEOPLE as any)[p]?.cs ?? p)
   /* the squadron that is his on a day; null, where the person who pressed may write nothing there, or he has none. His own
      change to leave of his alone, on a day still to come, may be told there all the same (D4418) */
@@ -239,5 +242,5 @@ beforeAll(async () => {
     }) })
   })
 }, 60_000)
-beforeEach(() => { FAILS.length = 0; MADE_UP = false; KEPT = new WeakMap() })
+beforeEach(() => { FAILS.length = 0; MADE_UP = false; NOT_THE_APPS = null; KEPT = new WeakMap() })
 afterEach(() => { if (FAILS.length) { const all = FAILS.splice(0); throw new Error(`${all.slice(0, 8).join('\n')}${all.length > 8 ? `\n… and ${all.length - 8} more` : ''}`) } })

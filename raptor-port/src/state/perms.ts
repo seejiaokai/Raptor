@@ -2060,7 +2060,9 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
   if (!env || !a || !u || !row || (row.rv !== 'undo' && row.rv !== 'redo')) return false
   if (!restoreVouched(env)) return false
   const steps: string[] = Array.isArray(row.steps) ? row.steps.map(String) : [], its = RESTORE_LINE ? RESTORE_LINE(env) : null
-  if (!its || env.causedBy == null || !steps.includes(elogStepId(env.causedBy)) || !steps.every(s => its.steps.includes(s))) return false
+  if (!its || env.causedBy == null || !steps.includes(elogStepId(env.causedBy))) return false
+  const itsSteps = new Set(its.steps)
+  if (!steps.every(s => itsSteps.has(s))) return false
   const told = lineDays(elogStepUnits(steps).get(u) ?? []), named = lineDays([row])
   if (!named.length || !named.every(n => told.some(t => t[0] <= n[0] && n[1] <= t[1]))) return false
   if (a.personId == null || String(row.pid ?? '') !== String(a.personId)) return false
