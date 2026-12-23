@@ -93,6 +93,9 @@ working pass while nothing waits on it; an edited published day's working copy, 
 A new Logic setting the checks read joins `faceattrs.ts KEPT_RULE_KEYS` in the same change, or a published day
 starts flagging from it (the drift seam). Hours (D482) and OIL stay on today's (`validate.ts hoursEvd`, `oil.ts ruleNow`).
 Coverage: `docs/superpowers/specs/2026-10-02-rally-behaviour-register.md`.
+**What a line shows (D4460, D4462, 23 Dec 26):** the bold time and the formations bold with it (`html.ts intimeLineHTML`) come from
+`readLine` too, on Edit Schedule, the board, View-only Sched and a look back; the note under the box while a line is typed
+(`typingNote`) leaves out that box's `waits` alone. The seam: a new kind of note says whether it waits, in `reporting.ts`.
 
 D510/D511 mint flow: existing resolved report, else earliest uncancelled valid
 take-off minus live reportLead → clock + live reportText → existing `it:` writer,

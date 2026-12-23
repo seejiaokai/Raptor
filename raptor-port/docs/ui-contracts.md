@@ -773,13 +773,15 @@ the board's title list).** The `wl:` box asks `typedTitle` before `txtSet`: exac
 makes it that standby wave and the box then reads it in capitals; a title holding the whole word WAVE, and none of SC, AVALON,
 BB, typed over a standby wave makes it a flying one, in his words; any other title (`SC 1`, nothing) is only its name. The
 words the box already showed never turn a wave. Crew, times, Traffic and In-time lines stay; the lines are hidden meanwhile
-(D4425, D4461). One mark (`wl:`), one history line by the names, one Undo. A night wave turned by a typed title keeps
+(D4425, D4461). One mark (`wl:`), one history line by the names, one Undo; a flying wave already named SC reads the same before
+and after, so its line says the tag that comes beside the name, `SC · standalone`. A night wave turned by a typed title keeps
 that (`wasNight`) and is a night wave again once typed back; the board's list sets night by the title picked, as before.
 **The caret:** nothing is redrawn as the box is left. Tab and Shift+Tab (`schedule-tab.ts`) redraw once the box is saved and
 go on from the title as the page then stands. By a click, a tap or a phone's keyboard, what is still drawn is refused: an
 In-time line of a standby wave takes no caret and its leaving writes nothing, and its ✕, "+ In-time" and Traffic do nothing.
+The Traffic window closes when an Undo or a Redo turns its wave into a standby one (`Modals.tsx airGo`).
 The window left with such a title half typed turns nothing until the box is left. Pins: `ui/titleturn.test.tsx`,
-`ui/titleturn-reload.test.ts`.
+`ui/titleturn-day.test.tsx`, `ui/titleturn-reload.test.ts`.
 
 Most strings commit through `[data-txt]` → `txtSet` (the funnel). FOUR
 fields live outside that grammar and each need their own focusout branch —
@@ -819,13 +821,15 @@ a real edit still commits, and an emptied cell still stores the blank.
 
 ## In-time lines: added and removed per wave (owner, 21 Aug 26)
 
-**The time the app uses is bold, wherever it stands (D4423, 23 Dec 26; the drawings: `docs/mock/2026-12-23-intime-bold/`).** `ui/html.ts intimeLineHTML`
+**The time the app uses is bold, wherever it stands, and the formations it applies to with it (D4423, D4460, D4463, 23 Dec 26; the drawings:
+`docs/mock/2026-12-23-intime-bold/`, `docs/mock/2026-12-23-intime-one-rule/`).** Every name of the line, wherever it stands; a whole wave's line, its
+time alone; a line that gives no in-time, nothing, so a mistyped name stays plain. `ui/html.ts intimeLineHTML`
 asks the one reader (`engine/reporting.ts readLine`), never a pattern of its own: of two times the one used, its H or L with
 it, and both in a row read as two lines (D4444); a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
 amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
 draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words shown,
 never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
-letters typed straight after a bold time look bold until then. The markup holds a tag in the middle of a line: read a box by `boxLines`, never by its first text node.
+letters typed straight after a bold time or name look bold until then. The markup holds tags at the start and in the middle of a line: read a box by `boxLines`, never by its first text node. Pins: `ui/intimelook.test.tsx`, `ui/intimesplit.test.tsx`.
 
 **The order: dragged on the Scheduler Board, sorted by time (D593, D594 — built 19 Oct 26, `[INTIME-LINES-DRAG]`).** A
 standby wave's lines, hidden, are left alone (D4425). On the
@@ -908,7 +912,7 @@ the read-only compare needed nothing).
 per-line editor, add/delete doors and string storage remain. Both flying-wave
 add buttons and the board's derived header now say **In-time / Rally**.
 Formation names select scope; no person/role targeting or compulsory delimiter
-is added. Remarks remain free text. The engine's first-valid clock and separate
+is added. Remarks remain free text. The engine's one reading of a line and the
 IN/RALLY scope precedence are documented in `engine-rules.md`.
 
 An editable block has one empty-when-clear `reporting-feedback` status span.
@@ -919,7 +923,12 @@ unreadable whole-wave clock no longer repeats it once a line. The day's issues l
 `ui/reportnote.test.tsx` (with the refresh's own test, [WINDOWS-KEEP-KEYS]'s "AB-F2").
 The document input listener previews the active line in a cloned wave only:
 it updates this span, without storing, marking history, repainting the week
-or moving the caret. It names an actual wrong pair while typing. Blur/Enter
+or moving the caret. It names an actual wrong pair while typing. **The box being typed in is otherwise quiet (D4462, 23 Dec 26;
+`html.ts typingNote`):** of its own notes only a time tried and not read shows; no in-time found, and more than 8 hours before
+take-off (the issue's `waits`), come once the box is left. Every other line keeps the note the saved wave gives it, in its own
+number. A box only entered keeps the note it has; the line "+ In-time" has just made is quiet until its box is left; the
+window left is not the box left, and two lines typed in one row (D4444) are not saved then, as two rows are not. The warning
+list and the puck marks read what is saved, so they never wait. Pins: `ui/intimequiet.test.tsx`. Blur/Enter
 commit through the existing writer; Escape, deletion and a no-op restore the
 feedback from saved content. Draft conflicts remain saveable; **D509 supersedes
 the timing refusal:** first publish, AL and correcting reissue remain allowed
