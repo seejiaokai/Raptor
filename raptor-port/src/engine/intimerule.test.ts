@@ -3,7 +3,7 @@
    (docs/superpowers/plans/2026-12-23-intime-one-rule-plan.md, sections 6, 11 and 12), typed through the box's reader, saved as
    the box saves them and read by the readers crew rest and OIL use. */
 import { describe, expect, it } from 'vitest'
-import { callsignsOf, EARLY_INTIME, intimeFold, parseReportingLines, readLine, reportingIssuesForWave, reportingLinesTyped, reportingSortKeys, resolveReporting } from './reporting'
+import { callsignsOf, EARLY_INTIME, intimeFold, lineClocks, parseReportingLines, readLine, reportingIssuesForWave, reportingLinesTyped, reportingSortKeys, resolveReporting } from './reporting'
 import { seatIntime, waveInTime } from './events'
 import { fltOilWin } from './oil'
 import { parseHM } from './time'
@@ -252,7 +252,24 @@ RU IN TIME TBC 1000 ; - 1000
 RU IN TIME TBC | 1000 ; - 1000
 RU IN TIME 10.00 1000 ; - -!
 VL IN TIME BRIEF 1020 0900 ; -! -`
-for (const [name, text] of [['section 6, his words and the lines of D4317 to D4409', SIX], ['section 11, the two reads\' lines', ELEVEN], ['section 12, the reader\'s lines', TWELVE]] as const)
+const BUILT = `
+1020H: MASS BRIEF, VL IN TIME 0900 ; 0900 -
+0900H: VL IN TIME, 1000H: RU IN TIME, 1020H: MASS BRIEF ; 0900 1000
+VL IN TIME, 1020H: MASS BRIEF ; -! -
+0900H: WX/NOTAMS + MASS BRIEF, VL IN TIME ; 0900 -
+0900H: VL IN TIME + WX/NOTAMS + MASS BRIEF ; 0900 -
+VL IN TIME 0900 MASS BRIEF ; 0900 -
+VL BRIEF 1020 RU 1100 ; - -
+VL T/O 1240 RU 1340 ; - -
+VL 1240 T/O RU 1000 ; - 1000
+VL 2-SHIP 0900, RU 4-SHIP 1000 ; 0900 1000`
+/* read so on purpose and told to him, with no note: a row here changes only with his answer */
+const SILENT = `
+VL IN TIME 0900 1000 RU ; 0900 0900
+0900 IN TIME VL RU 1000 ; 1000 1000
+0900H: WX/NOTAMS + MASS BRIEF ; - -
+VL IN TIME 0900, BRIEF 1020, RU 1120 ; 0900 1120`
+for (const [name, text] of [['section 6, his words and the lines of D4317 to D4409', SIX], ['section 11, the two reads\' lines', ELEVEN], ['section 12, the reader\'s lines', TWELVE], ['section 12, points 21 to 24', BUILT], ['silent still', SILENT]] as const)
   describe(`the plan's ${name}`, () => {
     it.each(cases(text))('%s : %s', (line, want) => {
       const late = line.startsWith('late: '), typed = late ? line.slice(6) : line, lines = stored(typed, TWO, late), w = waveOf(lines)
@@ -354,6 +371,17 @@ describe('D4458 a line only about a brief, a step or a take-off puts nobody in, 
   it('a formation\'s own time beside one stays its in-time', () => {
     for (const s of ['VL 0900 BRIEF 1020 STEP', '0900 VL BRIEF 1020 STEP', 'VL 0900 BRIEF TBC', 'VL 0900 BRIEF 10', 'VL 0900 BRIEF 10.20', 'VL 0900 BRIEF RM 12 1020']) expect(at(s), s).toBe('0900 -')
   })
+  it('a formation that starts its own words after one is cut off from the words before it (plan section 12, 23)', () => {
+    const cut = (s: string) => reportingLinesTyped([s], waveOf([]))
+    expect(cut('VL 1240 T/O RU 1000')).toEqual(['VL 1240 T/O', 'RU 1000'])
+    expect(cut('VL BRIEF 1020 RU 1000 BRIEF 1120')).toEqual(['VL BRIEF 1020', 'RU 1000 BRIEF 1120'])
+    expect(cut('VL 1240 T/O, RU IN TIME 1000')).toEqual(['VL 1240 T/O', 'RU IN TIME 1000'])
+    for (const s of ['VL 1240 T/O RU 1000', 'VL BRIEF 1020 RU 1000 BRIEF 1120', 'VL 1240 T/O, RU IN TIME 1000', 'VL 2-SHIP 1240 T/O RU 4-SHIP 1000']) { expect(at(s), s).toBe('- 1000'); expect(at(s, TWO, true), 'stored, never cut: ' + s).toBe('- 1000') }
+  })
+  it('a mass brief beside each one\'s own in-time, wherever it stands in the row (21)', () => {
+    for (const s of ['0900 VL IN TIME, 1000 RU IN TIME, 1020H: MASS BRIEF', '1020H: MASS BRIEF, 0900 VL IN TIME, 1000 RU IN TIME', 'VL IN TIME 0900 RU IN TIME 1000 1020H: MASS BRIEF']) expect(at(s), s).toBe('0900 1000')
+    for (const s of ['1020H: MASS BRIEF, VL IN TIME 0900, STEP', 'VL IN TIME TBC 0900 MASS BRIEF', 'VL IN TIME, 0900, BRIEF 1020', '1020H: MASS BRIEF, VL 0900']) expect(at(s), s).toBe('0900 -')
+  })
   it('in a line that says IN TIME their times are passed over, a stretch whole', () => {
     for (const s of ['1020 BRIEF, 1155 STEP, VL IN TIME 0900', '1020-1050 BRIEF, VL IN TIME 0900', 'BRIEF 1020, STEP 1155, VL IN TIME 0900']) expect(at(s), s).toBe('0900 -')
     for (const s of ['BRIEF 1020, STEP 1155, VL IN TIME', 'BRIEF 1020-1050 VL IN TIME', '1020-1050 BRIEF, VL IN TIME', 'VL IN TIME/BRIEF/STEP']) expect(at(s), s).toBe('-! -')
@@ -414,7 +442,7 @@ describe('crew rest, OIL, the sort, the header, the note and the bold all give t
 describe('over many made-up lines', () => {
   const css = ['VL', 'RU'], w = waveOf([])
   const W = ['VL', 'RU', 'VL/RU', 'IN TIME', 'IN TIME', 'BRIEF', '0900', '1000', '09:00', '1020H', '900', '10', '10:0', '2590', '10.00', 'TBC', 'WX/NOTAMS', '+', ',', 'AND', 'WAVE 1:', 'FIRST WAVE', 'RALLY AFTER IN TIME', 'RALLY',
-    '2 SHIPS', 'STEP', 'T/O', 'O900', '1040Z', '0900HRS', 'AT', '/', '-', 'WAVE 1:0900', '24 DEC']
+    '2 SHIPS', 'STEP', 'T/O', 'O900', '1040Z', '0900HRS', 'AT', '/', '-', 'WAVE 1:0900', '24 DEC', 'MASS', 'MASS BRIEF', '2-SHIP', 'STEP', 'T/O']
   let seed = 7919
   const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 }
   const any = (n: number) => Array.from({ length: n }, () => W[Math.floor(rnd() * W.length)]).join(' ')
@@ -422,6 +450,20 @@ describe('over many made-up lines', () => {
   const one = (cs: string) => [[cs, 'IN TIME', any(1)], [any(1), cs, 'IN TIME'], [cs, any(1)], [any(1), cs]][Math.floor(rnd() * 4)]!.join(' ')
   const make = (n: number) => rnd() < 0.33 ? [one('VL'), rnd() < 0.3 ? any(1) : '', one('RU'), rnd() < 0.3 ? any(2) : ''].filter(Boolean).join(' ') : any(n)
   const reads = (s: string) => readLine(s, css).map(p => [p.targets.join('/'), p.clock, p.malformed])
+  it('in a line that does not say IN TIME, a time straight after BRIEF, STEP or T/O is nobody\'s in-time (D4458)', () => {
+    let seen = 0
+    for (let k = 0; k < 40_000; k++) {
+      const s = make(2 + Math.floor(rnd() * 7)); if (/IN TIME|RALLY/.test(s)) continue
+      const its = readLine(s, css).map(p => p.time?.at)
+      for (const m of s.matchAll(/(BRIEF|STEP|T\/O)(?:[^A-Za-z0-9]|\bAT\b)+/g)) {
+        const at = m.index! + m[0].length, t = lineClocks(s).find(c => c.at === at && c.min != null); if (!t) continue
+        /* but of "1020 BRIEF 0900 VL" the one before is the brief's, and the one after VL's (plan section 12, 2) */
+        if (lineClocks(s).some(c => c.min != null && c.end <= m.index! && /^[^A-Za-z0-9]*$/.test(s.slice(c.end, m.index!))) && /^[^A-Za-z0-9]*(VL|RU)\b/.test(s.slice(t.end))) continue
+        seen++; if (its.includes(at)) expect.fail(JSON.stringify([s, its]))
+      }
+    }
+    expect(seen).toBeGreaterThan(1000)
+  })
   it('the fold never moves an in-time, a cut row is never cut again, and no join loses a time but one under BRIEF, STEP or T/O', () => {
     let cuts = 0, joins = 0
     for (let k = 0; k < 6_000; k++) {

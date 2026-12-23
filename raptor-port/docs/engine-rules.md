@@ -196,18 +196,21 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   this bullet.** `reporting.ts readLine(line, callsigns)` is the one door for crew rest, OIL, the sort, the header, the notes
   and the bold; the callsigns are required, for a brief's time may stand beyond one (`BRIEF RU 1020`). In order:
   - **A brief's, a step's and a take-off's time is nobody's in-time (D4458),** found first (`eventTimes`). BRIEF, BRIEFS,
-    BRIEFING, STEP, T/O, TAKE-OFF, TAKEOFF, TAKE OFF, whole words. In a line that says IN TIME each takes one time, or one
-    stretch (`1020-1050`): the one after it, else the one before, with only marks, AT, IS or names between. In any other line
-    it takes every time up to the next such word, or to a formation first named after its own time; with none after it, the
-    nearest before, whatever words stand between (`1020H: MASS BRIEF`), but not one against a formation's name with a comma
-    or a `+` between (`VL 0900 + MASS BRIEF`). Joined to IN TIME or RALLY by `/`, `&` or AND it shares the time.
+    BRIEFING, STEP, T/O, TAKE-OFF, TAKEOFF, TAKE OFF, whole words. A time straight after the word is its own;
+    with none there, the nearest before it, whatever words stand between (`1020H: MASS BRIEF`), so `VL 1240 T/O RU 1000` has
+    RU in at 10:00 and VL at nothing. In a line that says IN TIME each takes one time, or one stretch (`1020-1050`); one before
+    it only where those words hold no IN TIME, formation's name, comma or `+`, and never one straight after IN TIME. In any
+    other line it takes every time up to the next such word, or to a formation first named after its own time; a formation
+    named straight before the word, or between it and its time, makes a list of its times (`VL T/O 1240 RU 1340`); one before
+    it is not taken where it stands against a formation's name with a comma or a `+` between (`VL 0900 + MASS BRIEF`). Joined to IN TIME or RALLY by `/`, `&` or AND it shares the time.
   - **Which time (D4445),** of what is left: the one that opens the line (a wave's label before it allowed), else the one
     beside IN TIME (the one after it, or if none the one before it), else the first. Where one of those places holds something tried and not read
     (`10.00`, `10 00`, `10AM`, `O900`, `1040Z`, `2590`) the line has no in-time and takes no other, but a try that opens the line gives
     way to a time beside IN TIME (`23.12 VL IN TIME 0900`). HR and HRS are read as H is. TBC, TBD and TBA are no time: one
     straight after them counts. In a line that says IN TIME a time after BRIEF, STEP or T/O is never "the first".
   - **One row, two formations, each with its own in-time, is two lines (D4444, `cutAt`),** cut where a line is READ, so a row
-    stored before its callsigns were typed reads right too; its two readings share the line's number, and Auto sort goes by the
+    stored before its callsigns were typed reads right too; a formation with its own time is cut off, too, from one before it that
+    has only a brief's, a step's or a take-off's time. A count of ships may stand between a name and its time (`VL 2-SHIP 0900`); its two readings share the line's number, and Auto sort goes by the
     earlier. The box shows it as two once it is changed and left; a visit writes nothing.
   - **Which rows of a box join (`reportingLinesTyped`):** never one that says IN TIME again, names another formation, or is a
     brief's beside an in-time; nor where an in-time or its note would be lost. A time alone under a row ending in BRIEF, STEP or
