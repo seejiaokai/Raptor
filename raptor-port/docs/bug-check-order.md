@@ -579,7 +579,7 @@ lived in a shared drawer and a new mode. **A cosmetic change to a shared drawer 
 
 | Tier | What is done | Cost on top of the build |
 |---|---|---|
-| **NONE** | Nothing. | 0 |
+| **NONE** | Nothing, but the `Guide:` line where words people see changed (§9, D4372). | 0 |
 | **LOOK** | The gates; one before/after picture at phone and desktop; a two-line evidence sheet. | 15–20 min |
 | **WALK** | The gates; the scenarios designed by Astra and a fresh Opus (§4, D2443, D4345); the roll-call (if a shared drawer); the door check (if a gesture); a walk of the touched surfaces at both widths, sized by the sizing step (§7.0); the new gesture in both orders; a break test per surface; the sheet. | 1–1½ h, plus the two designers' runs (not yet measured, D2443) |
 | **FULL** | Everything: the rules sweep; Astra and a fresh Opus design the scenarios (§4, D2443, D4345); the roll-call; the door check; a walk sized by the sizing step (§7.0); break tests; the case seeded into the demo data; the readers §4 names for the risk read the finished code and the same brief under §4's blindness rules, and are asked for absences; re-walk what the fixes touched; the sheet with its pictures; then the owner's look. | 3–5 h of agent time, plus the designers' runs (not yet measured, D2443) |
@@ -1389,6 +1389,9 @@ counts only the surfaces and orders actually walked; results carried by a test a
 `Not checked:` Say plainly what a person could meet that was not tested or looked at, and why.
 If nothing is left, say so and name what was covered. Keep every claim in the report within
 what was checked (the agent's reading, D4301).
+
+`Guide:` On a change people see, at any size of check, name the routes added to or corrected in
+`docs/find-your-way.md`, or say why none was needed (D4372).
 
 **And two lines about the documents, copied from the output of `npm run docsize`, never retyped**
 ([DOCS-GUARD], Fable F3/F8, 23 Sep 26). The first says whether every filed record survived the
