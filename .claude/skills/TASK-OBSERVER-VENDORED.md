@@ -144,6 +144,9 @@ where that procedure's defaults do not fit a git repo with vendored skills:
   headings, separate file ownership, late notes, a route to each lesson and staging by exact path. Here
   use the project guides to reach local lessons at the task step (Superpowers register, change 10).
   Keep D73's two notes open during cleanup.
+- **23 Dec 26, the instruction audit** (his "Yes to all", D4391, narrowing D1740): the "no observations" line after every
+  third step is gone from `SHORT-FORM.md` ("When to write") and `SKILL.md`. A note is written when there is one, and
+  pending notes still at each major deliverable or finished batch.
 
 ## Known caveats (not bugs)
 
