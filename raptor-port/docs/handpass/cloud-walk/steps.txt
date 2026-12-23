@@ -1396,3 +1396,716 @@ PASS V4 cr board 2 SHIPS under a timed line note and in-time = ["",null]
 PASS V4 cr board 2 SHIPS under a timed line the warnings say the same = []
 RECORD v4 cr errors: []
 TOTAL v4 72 PASS 0 FAIL
+=== v5
+GRANTED 3 places, port 4600
+RECORD V5 cr stored: {"stored":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"drawn":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"bold":["09:00","","","10:40H","09:00"],"note":"VL: reporting line 3 has no recognised clock. Check the time. RU: reporting line 2 has no recognised clock. Check the time. RU: reporting line 3 has no recognised clock. Check the time."}
+RECORD in at: ["09:00","09:00"]
+PASS V5 cr Edit Schedule draft words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr Edit Schedule draft look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD V5 wk stored: {"stored":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"drawn":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"bold":["09:00","","","10:40H","09:00"],"note":"VL: reporting line 3 has no recognised clock. Check the time. RU: reporting line 2 has no recognised clock. Check the time. RU: reporting line 3 has no recognised clock. Check the time."}
+RECORD in at: ["09:00","09:00"]
+PASS V5 wk Edit Schedule draft words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk Edit Schedule draft look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD V5 desk stored: {"stored":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"drawn":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"bold":["09:00","","","10:40H","09:00"],"note":"VL: reporting line 3 has no recognised clock. Check the time. RU: reporting line 2 has no recognised clock. Check the time. RU: reporting line 3 has no recognised clock. Check the time."}
+RECORD in at: ["09:00","09:00"]
+PASS V5 desk Edit Schedule draft words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk Edit Schedule draft look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD orig: [4,"Publish day","ORIG",0]
+RECORD orig: [4,"Publish day","ORIG",0]
+RECORD orig: [4,"Publish day","ORIG",0]
+RECORD AL1: [4,"Publish AL1","AL1",0]
+RECORD AL1: [4,"Publish AL1","AL1",0]
+RECORD AL1: [4,"Publish AL1","AL1",0]
+RECORD in at: ["09:05","09:00"]
+RECORD waiting: {"btn":["1 pending","Publish AL2","Unpublish"],"signed":0,"marks":["0|0|0:/2","0|0|3:1/","verchip:1/","alk nw:1/","alk w:/2"]}
+PASS V5 cr Edit Schedule words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr Edit Schedule look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD in at: ["09:05","09:00"]
+RECORD waiting: {"btn":["1 pending","Publish AL2","Unpublish"],"signed":0,"marks":["0|0|0:/2","0|0|3:1/","verchip:1/","alk nw:1/","alk w:/2"]}
+PASS V5 wk Edit Schedule words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk Edit Schedule look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr board words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr board look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk board words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk board look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD in at: ["09:05","09:00"]
+RECORD waiting: {"btn":["1 pending","Publish AL2","Unpublish"],"signed":0,"marks":["0|0|0:/2","0|0|3:1/","verchip:1/","alk nw:1/","alk w:/2"]}
+PASS V5 desk Edit Schedule words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk Edit Schedule look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD versions: ["2026-07-13#0 Originalread-only — look, don't change","2026-07-13#1 AL1read-only — look, don't change"]
+RECORD versions: ["2026-07-13#0 Originalread-only — look, don't change","2026-07-13#1 AL1read-only — look, don't change"]
+PASS V5 desk board words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk board look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr look back 2026-07-13#0 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr look back 2026-07-13#0 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD versions: ["2026-07-13#0 Originalread-only — look, don't change","2026-07-13#1 AL1read-only — look, don't change"]
+PASS V5 wk look back 2026-07-13#0 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk look back 2026-07-13#0 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk look back 2026-07-13#0 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk look back 2026-07-13#0 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr look back 2026-07-13#1 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr look back 2026-07-13#1 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk look back 2026-07-13#1 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk look back 2026-07-13#1 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk look back 2026-07-13#1 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk look back 2026-07-13#1 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk look back 2026-07-13#0 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk look back 2026-07-13#0 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr look back 2026-07-13#0 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr look back 2026-07-13#0 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk look back 2026-07-13#0 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk look back 2026-07-13#0 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk look back 2026-07-13#1 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk look back 2026-07-13#1 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr look back 2026-07-13#1 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr look back 2026-07-13#1 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk look back 2026-07-13#1 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk look back 2026-07-13#1 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk a saved plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk a saved plan look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr a saved plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr a saved plan look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk switched back to the first plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk switched back to the first plan look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr switched back to the first plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr switched back to the first plan look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD V5 wk view banner: ["AL1","i","AL1","Traffic","Traffic"]
+PASS V5 wk View-only Sched words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk View-only Sched look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD V5 cr view banner: ["AL1","i","AL1","Traffic","Traffic"]
+PASS V5 cr View-only Sched words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr View-only Sched look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk a saved plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk a saved plan look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD member page: viewsched
+PASS V5 wk as a member words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk as a member look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD v5 wk errors: []
+RECORD member page: viewsched
+PASS V5 cr as a member words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr as a member look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD v5 cr errors: []
+PASS V5 desk switched back to the first plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk switched back to the first plan look: ["09:05 w800 bold rgb(255, 223, 158) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD V5 desk view banner: ["AL1","i","AL1","Traffic","Traffic"]
+PASS V5 desk View-only Sched words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk View-only Sched look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(255, 223, 158) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+BROKE v5 desk: Error: COVERED by null for getByText('Jul 06', { exact: true }).filter({ visible: true }).first() |     at Module.press (file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:75:18) |     at async file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/v5.mjs:51:5 |     at async file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:114:31 |     at async Promise.all (index 0) |     at async Module.run (file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:112:3) |     at async file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/v5.mjs:4
+RECORD v5 desk errors: []
+TOTAL v5 32 PASS 1 FAIL
+=== v5d
+GRANTED 1 places, port 4601
+RECORD V5 desk stored: {"stored":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"drawn":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"bold":["09:00","","","10:40H","09:00"],"note":"VL: reporting line 3 has no recognised clock. Check the time. RU: reporting line 2 has no recognised clock. Check the time. RU: reporting line 3 has no recognised clock. Check the time."}
+RECORD in at: ["09:00","09:00"]
+PASS V5 desk Edit Schedule draft words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk Edit Schedule draft look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD orig: [4,"Publish day","ORIG",0]
+RECORD AL1: [4,"Publish AL1","AL1",0]
+RECORD in at: ["09:05","09:00"]
+RECORD waiting: {"btn":["1 pending","Publish AL2","Unpublish"],"signed":0,"marks":["0|0|0:/2","0|0|3:1/","verchip:1/","alk nw:1/","alk w:/2"]}
+PASS V5 desk Edit Schedule words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk Edit Schedule look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk board words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk board look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD versions: ["2026-07-13#0 Originalread-only — look, don't change","2026-07-13#1 AL1read-only — look, don't change"]
+PASS V5 desk look back 2026-07-13#0 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk look back 2026-07-13#0 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk look back 2026-07-13#1 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk look back 2026-07-13#1 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk look back 2026-07-13#0 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk look back 2026-07-13#0 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk look back 2026-07-13#1 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk look back 2026-07-13#1 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk a saved plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk a saved plan look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 desk switched back to the first plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk switched back to the first plan look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD V5 desk view banner: ["AL1","i","AL1","Traffic","Traffic"]
+PASS V5 desk View-only Sched words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk View-only Sched look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+FAIL V5 desk next-week peek
+   seen   "no lines box"
+   wanted "lines"
+RECORD member page: viewsched
+PASS V5 desk as a member words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 desk as a member look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD v5 desk errors: []
+TOTAL v5 11 PASS 1 FAIL
+=== v5wk
+GRANTED 1 places, port 4602
+RECORD V5 wk stored: {"stored":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"drawn":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"bold":["09:00","","","10:40H","09:00"],"note":"VL: reporting line 3 has no recognised clock. Check the time. RU: reporting line 2 has no recognised clock. Check the time. RU: reporting line 3 has no recognised clock. Check the time."}
+RECORD in at: ["09:00","09:00"]
+PASS V5 wk Edit Schedule draft words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk Edit Schedule draft look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD orig: [4,"Publish day","ORIG",0]
+RECORD AL1: [4,"Publish AL1","AL1",0]
+RECORD in at: ["09:05","09:00"]
+RECORD waiting: {"btn":["1 pending","Publish AL2","Unpublish"],"signed":0,"marks":["0|0|0:/2","0|0|3:1/","verchip:1/","alk nw:1/","alk w:/2"]}
+PASS V5 wk Edit Schedule words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk Edit Schedule look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk board words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk board look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD versions: ["2026-07-13#0 Originalread-only — look, don't change","2026-07-13#1 AL1read-only — look, don't change"]
+PASS V5 wk look back 2026-07-13#0 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk look back 2026-07-13#0 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk look back 2026-07-13#1 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk look back 2026-07-13#1 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk look back 2026-07-13#0 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk look back 2026-07-13#0 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk look back 2026-07-13#1 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk look back 2026-07-13#1 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk a saved plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk a saved plan look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 wk switched back to the first plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk switched back to the first plan look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD V5 wk view banner: ["AL1","i","AL1","Traffic","Traffic"]
+PASS V5 wk View-only Sched words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk View-only Sched look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD member page: viewsched
+PASS V5 wk as a member words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 wk as a member look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD v5 wk errors: []
+TOTAL v5 11 PASS 0 FAIL
+=== v5cr
+GRANTED 1 places, port 4600
+RECORD V5 cr stored: {"stored":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"drawn":["VL IN TIME 09:00 BRIEF 10:20","RU IN TIME 25:90","2590 WX","10:40H: FIRST WAVE","09:00IN TIME"],"bold":["09:00","","","10:40H","09:00"],"note":"VL: reporting line 3 has no recognised clock. Check the time. RU: reporting line 2 has no recognised clock. Check the time. RU: reporting line 3 has no recognised clock. Check the time."}
+RECORD in at: ["09:00","09:00"]
+PASS V5 cr Edit Schedule draft words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr Edit Schedule draft look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD orig: [4,"Publish day","ORIG",0]
+RECORD AL1: [4,"Publish AL1","AL1",0]
+RECORD in at: ["09:05","09:00"]
+RECORD waiting: {"btn":["1 pending","Publish AL2","Unpublish"],"signed":0,"marks":["0|0|0:/2","0|0|3:1/","verchip:1/","alk nw:1/","alk w:/2"]}
+PASS V5 cr Edit Schedule words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr Edit Schedule look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr board words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr board look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD versions: ["2026-07-13#0 Originalread-only — look, don't change","2026-07-13#1 AL1read-only — look, don't change"]
+PASS V5 cr look back 2026-07-13#0 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr look back 2026-07-13#0 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr look back 2026-07-13#1 from the board words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr look back 2026-07-13#1 from the board look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr look back 2026-07-13#0 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:40H: FIRST WAVE","10:40H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr look back 2026-07-13#0 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:40H w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr look back 2026-07-13#1 from the week words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr look back 2026-07-13#1 from the week look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr a saved plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr a saved plan look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+PASS V5 cr switched back to the first plan words and bold = [["VL IN TIME 09:05 BRIEF 10:20","09:05"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr switched back to the first plan look: ["09:05 w800 bold rgb(255, 149, 72) line rgb(255, 149, 72) underline dotted rgb(255, 149, 72) [-/2]","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD V5 cr view banner: ["AL1","i","AL1","Traffic","Traffic"]
+PASS V5 cr View-only Sched words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr View-only Sched look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD member page: viewsched
+PASS V5 cr as a member words and bold = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 25:90",""],["2590 WX",""],["10:45H: FIRST WAVE","10:45H"],["09:00IN TIME","09:00"]]
+RECORD V5 cr as a member look: ["09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","plain w bold  line rgb(242, 214, 153)  []","10:45H w800 bold rgb(248, 243, 55) line rgb(248, 243, 55) underline solid rgb(248, 243, 55) [1/-]","09:00 w800 bold rgb(255, 223, 158) line rgb(242, 214, 153)  []"]
+RECORD v5 cr errors: []
+TOTAL v5 11 PASS 0 FAIL
+=== v5p
+GRANTED 1 places, port 4600
+RECORD V5 peek of Monday 13 Jul on viewsched: {"words":"Next week: click a day to load itMondayJul 134 X 4Common Pro","boxes":0,"saysInTime":false}
+RECORD V5 peek of Monday 13 Jul on editsched: {"words":"Next week: click a day to load itMondayJul 134 X 4Common Pro","boxes":0,"saysInTime":false}
+RECORD v5p desk errors: []
+TOTAL v5p 0 PASS 0 FAIL
+=== v5plive
+GRANTED 1 places, port 4601
+RECORD V5 live-peek of Monday 13 Jul on viewsched: {"words":"Next week: click a day to load itMondayJul 134 X 4Common Pro","boxes":0,"saysInTime":false}
+RECORD V5 live-peek of Monday 13 Jul on editsched: {"words":"Next week: click a day to load itMondayJul 134 X 4Common Pro","boxes":0,"saysInTime":false}
+RECORD v5p desk errors: []
+TOTAL v5p 0 PASS 0 FAIL
+=== v6d
+GRANTED 1 places, port 4602
+PASS V6 desk week left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 desk week a click in and out saves nothing = [true,false]
+PASS V6 desk week two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 desk week two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week two rows: one Undo = 2
+PASS V6 desk week two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 desk week letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 desk week letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 desk week the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+RECORD V6 desk week copied: <span>VL IN TIME <b>09:15</b></span>
+RECORD V6 desk week clipboard: 
+RECORD V6 desk week pasted, in the box: <b>09:15H</b>: IN TIME + WX/NOTAMS
+FAIL V6 desk week a bold line copied and pasted
+   seen   [["VL IN TIME 09:15","09:15"],["09:15H: IN TIME + WX/NOTAMS","09:15H"]]
+   wanted [["VL IN TIME 09:15","09:15"],["VL IN TIME 09:15","09:15"]]
+FAIL V6 desk week all bold after a reload
+   seen   false
+   wanted true
+PASS V6 desk board left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 desk board a click in and out saves nothing = [true,false]
+PASS V6 desk board two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 desk board two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board two rows: one Undo = 2
+PASS V6 desk board two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 desk board the line under the finger: ["intimes iedit itdrag | <div class=\"itrow rowdrag lift\" data-move=\"mv:it.0.0.0\"><span class=\"sb-grip\" title=\"Drag to move this line\">⠿</span><span class=\"itline\" contenteditable=\"true\" spellcheck=\"false\" data-itline=\"0|0|0\" ","itrow rowdrag lift | <span class=\"sb-grip\" title=\"Drag to move this line\">⠿</span><span class=\"itline\" contenteditable=\"true\" spellcheck=\"false\" data-itline=\"0|0|0\" style=\"\">VL IN TIME <b>09:00</b></span><button class=\"it","intimes iedit itdrag | <div class=\"itrow\" data-move=\"mv:it.0.1
+FAIL V6 desk board dragged by the grip to the foot
+   seen   [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+   wanted [["START 08:30","08:30"],["RU IN TIME 10:00","10:00"],["VL IN TIME 09:00","09:00"]]
+FAIL V6 desk board drag: Undo
+   seen   [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+   wanted [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+FAIL V6 desk board drag: Redo
+   seen   [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+   wanted [["START 08:30","08:30"],["RU IN TIME 10:00","10:00"],["VL IN TIME 09:00","09:00"]]
+PASS V6 desk board the wave’s Auto sort = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Auto sort: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Auto sort: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 desk board Sort all asks: ["Sort all"]
+PASS V6 desk board Sort all = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Sort all: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Sort all: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 desk board letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 desk board letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 desk board the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+RECORD V6 desk board copied: <span>VL IN TIME <b>09:15</b></span>
+RECORD V6 desk board clipboard: 
+RECORD V6 desk board pasted, in the box: <b>09:15H</b>: IN TIME + WX/NOTAMS
+FAIL V6 desk board a bold line copied and pasted
+   seen   [["VL IN TIME 09:15","09:15"],["09:15H: IN TIME + WX/NOTAMS","09:15H"]]
+   wanted [["VL IN TIME 09:15","09:15"],["VL IN TIME 09:15","09:15"]]
+FAIL V6 desk board all bold after a reload
+   seen   false
+   wanted true
+RECORD v6 desk errors: []
+TOTAL v6 62 PASS 7 FAIL
+=== v6wk
+GRANTED 1 places, port 4601
+PASS V6 wk week left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk week Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk week Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk week blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk week another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk week a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk week the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 wk week a click in and out saves nothing = [true,false]
+PASS V6 wk week two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 wk week two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk week two rows: one Undo = 2
+PASS V6 wk week two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 wk week letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 wk week letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 wk week the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+PASS V6 wk week all bold after a reload = true
+PASS V6 wk board left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 wk board a click in and out saves nothing = [true,false]
+PASS V6 wk board two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 wk board two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board two rows: one Undo = 2
+PASS V6 wk board two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board the wave’s Auto sort = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Auto sort: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Auto sort: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 wk board Sort all asks: []
+FAIL V6 wk board Sort all
+   seen   [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+   wanted [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+FAIL V6 wk board Sort all: Undo
+   seen   [["VL IN TIME 09:00","09:00"]]
+   wanted [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+FAIL V6 wk board Sort all: Redo
+   seen   [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+   wanted [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 wk board letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 wk board letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 wk board the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+PASS V6 wk board all bold after a reload = true
+RECORD v6 wk errors: []
+TOTAL v6 61 PASS 3 FAIL
+=== v6cr
+GRANTED 1 places, port 4600
+PASS V6 cr week left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 cr week a click in and out saves nothing = [true,false]
+PASS V6 cr week two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 cr week two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week two rows: one Undo = 2
+PASS V6 cr week two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 cr week letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 cr week letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 cr week the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+RECORD V6 cr week copied: <span>VL IN TIME <b>09:15</b></span>
+RECORD V6 cr week clipboard: 
+RECORD V6 cr week pasted, in the box: <b>09:15H</b>: IN TIME + WX/NOTAMS
+FAIL V6 cr week a bold line copied and pasted
+   seen   [["VL IN TIME 09:15","09:15"],["09:15H: IN TIME + WX/NOTAMS","09:15H"]]
+   wanted [["VL IN TIME 09:15","09:15"],["VL IN TIME 09:15","09:15"]]
+FAIL V6 cr week all bold after a reload
+   seen   false
+   wanted true
+PASS V6 cr board left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 cr board a click in and out saves nothing = [true,false]
+PASS V6 cr board two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 cr board two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board two rows: one Undo = 2
+PASS V6 cr board two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 cr board the line under the finger: ["intimes iedit itdrag | <div class=\"itrow rowdrag lift\" data-move=\"mv:it.0.0.0\"><span class=\"sb-grip\" title=\"Drag to move this line\">⠿</span><span class=\"itline\" contenteditable=\"true\" spellcheck=\"false\" data-itline=\"0|0|0\" ","itrow rowdrag lift | <span class=\"sb-grip\" title=\"Drag to move this line\">⠿</span><span class=\"itline\" contenteditable=\"true\" spellcheck=\"false\" data-itline=\"0|0|0\" style=\"\">VL IN TIME <b>09:00</b></span><button class=\"it","intimes iedit itdrag | <div class=\"itrow\" data-move=\"mv:it.0.1.0
+FAIL V6 cr board dragged by the grip to the foot
+   seen   [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+   wanted [["START 08:30","08:30"],["RU IN TIME 10:00","10:00"],["VL IN TIME 09:00","09:00"]]
+FAIL V6 cr board drag: Undo
+   seen   [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+   wanted [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+FAIL V6 cr board drag: Redo
+   seen   [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+   wanted [["START 08:30","08:30"],["RU IN TIME 10:00","10:00"],["VL IN TIME 09:00","09:00"]]
+PASS V6 cr board the wave’s Auto sort = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Auto sort: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Auto sort: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 cr board Sort all asks: []
+FAIL V6 cr board Sort all
+   seen   [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+   wanted [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+FAIL V6 cr board Sort all: Undo
+   seen   [["VL IN TIME 09:00","09:00"]]
+   wanted [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+FAIL V6 cr board Sort all: Redo
+   seen   [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+   wanted [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 cr board letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 cr board letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 cr board the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+RECORD V6 cr board copied: <span>VL IN TIME <b>09:15</b></span>
+RECORD V6 cr board clipboard: 
+RECORD V6 cr board pasted, in the box: <b>09:15H</b>: IN TIME + WX/NOTAMS
+FAIL V6 cr board a bold line copied and pasted
+   seen   [["VL IN TIME 09:15","09:15"],["09:15H: IN TIME + WX/NOTAMS","09:15H"]]
+   wanted [["VL IN TIME 09:15","09:15"],["VL IN TIME 09:15","09:15"]]
+FAIL V6 cr board all bold after a reload
+   seen   false
+   wanted true
+RECORD v6 cr errors: []
+TOTAL v6 59 PASS 10 FAIL
+=== v6db
+GRANTED 1 places, port 4600
+PASS V6 desk board left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk board the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 desk board a click in and out saves nothing = [true,false]
+PASS V6 desk board two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 desk board two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board two rows: one Undo = 2
+PASS V6 desk board two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 desk board the line under the finger: ["intimes iedit itdrag | <div class=\"itrow rowdrag lift\" data-move=\"mv:it.0.0.0\"><span class=\"sb-grip\" title=\"Drag to move this line\">⠿</span><span class=\"itline\" contenteditable=\"true\" spellcheck=\"false\" data-itline=\"0|0|0\" ","itrow rowdrag lift | <span class=\"sb-grip\" title=\"Drag to move this line\">⠿</span><span class=\"itline\" contenteditable=\"true\" spellcheck=\"false\" data-itline=\"0|0|0\" style=\"\">VL IN TIME <b>09:00</b></span><button class=\"it","intimes iedit itdrag | <div class=\"itrow\" data-move=\"mv:it.0.1
+PASS V6 desk board dragged by the grip to the foot = [["START 08:30","08:30"],["RU IN TIME 10:00","10:00"],["VL IN TIME 09:00","09:00"]]
+PASS V6 desk board drag: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board drag: Redo = [["START 08:30","08:30"],["RU IN TIME 10:00","10:00"],["VL IN TIME 09:00","09:00"]]
+PASS V6 desk board the wave’s Auto sort = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Auto sort: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Auto sort: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 desk board Sort all asks: ["Sort all"]
+PASS V6 desk board Sort all = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Sort all: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk board Sort all: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 desk board letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 desk board letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 desk board the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+RECORD V6 desk board clipboard, copied from the box: VL IN TIME 09:15
+RECORD V6 desk board pasted, in the box: VL IN TIME 09:15
+PASS V6 desk board pasted, box left = ["VL IN TIME 09:15","09:15"]
+RECORD V6 desk board pasted, in the box: VL IN TIME 09:15
+PASS V6 desk board pasted, box left = ["VL IN TIME 09:15","09:15"]
+PASS V6 desk board all bold after a reload = true
+RECORD v6 desk errors: []
+TOTAL v6 40 PASS 0 FAIL
+=== v6wk2
+GRANTED 1 places, port 4602
+PASS V6 wk board left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 wk board the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 wk board a click in and out saves nothing = [true,false]
+PASS V6 wk board two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 wk board two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board two rows: one Undo = 2
+PASS V6 wk board two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board the wave’s Auto sort = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Auto sort: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Auto sort: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 wk board Sort all asks: ["Sort all"]
+PASS V6 wk board Sort all = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Sort all: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 wk board Sort all: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 wk board letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 wk board letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 wk board the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+PASS V6 wk board all bold after a reload = true
+RECORD v6 wk errors: []
+TOTAL v6 35 PASS 0 FAIL
+=== v6crb
+GRANTED 1 places, port 4601
+PASS V6 cr board left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr board the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 cr board a click in and out saves nothing = [true,false]
+PASS V6 cr board two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 cr board two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board two rows: one Undo = 2
+PASS V6 cr board two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 cr board the line under the finger: ["intimes iedit itdrag | <div class=\"itrow rowdrag lift\" data-move=\"mv:it.0.0.0\"><span class=\"sb-grip\" title=\"Drag to move this line\">⠿</span><span class=\"itline\" contenteditable=\"true\" spellcheck=\"false\" data-itline=\"0|0|0\" ","itrow rowdrag lift | <span class=\"sb-grip\" title=\"Drag to move this line\">⠿</span><span class=\"itline\" contenteditable=\"true\" spellcheck=\"false\" data-itline=\"0|0|0\" style=\"\">VL IN TIME <b>09:00</b></span><button class=\"it","intimes iedit itdrag | <div class=\"itrow\" data-move=\"mv:it.0.1.0
+PASS V6 cr board dragged by the grip to the foot = [["START 08:30","08:30"],["RU IN TIME 10:00","10:00"],["VL IN TIME 09:00","09:00"]]
+PASS V6 cr board drag: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board drag: Redo = [["START 08:30","08:30"],["RU IN TIME 10:00","10:00"],["VL IN TIME 09:00","09:00"]]
+PASS V6 cr board the wave’s Auto sort = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Auto sort: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Auto sort: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 cr board Sort all asks: ["Sort all"]
+PASS V6 cr board Sort all = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Sort all: Undo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr board Sort all: Redo = [["START 08:30","08:30"],["VL IN TIME 09:00","09:00"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 cr board letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 cr board letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 cr board the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+RECORD V6 cr board clipboard, copied from the box: VL IN TIME 09:15
+RECORD V6 cr board pasted, in the box: VL IN TIME 09:15
+PASS V6 cr board pasted, box left = ["VL IN TIME 09:15","09:15"]
+RECORD V6 cr board pasted, in the box: VL IN TIME 09:15
+PASS V6 cr board pasted, box left = ["VL IN TIME 09:15","09:15"]
+PASS V6 cr board all bold after a reload = true
+RECORD v6 cr errors: []
+TOTAL v6 40 PASS 0 FAIL
+=== v6dw
+GRANTED 1 places, port 4601
+PASS V6 desk week left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 desk week the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 desk week a click in and out saves nothing = [true,false]
+PASS V6 desk week two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 desk week two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 desk week two rows: one Undo = 2
+PASS V6 desk week two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 desk week letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 desk week letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 desk week the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+RECORD V6 desk week clipboard, copied from the box: VL IN TIME 09:15
+RECORD V6 desk week pasted, in the box: VL IN TIME 09:15
+PASS V6 desk week pasted, box left = ["VL IN TIME 09:15","09:15"]
+RECORD V6 desk week pasted, in the box: VL IN TIME 09:15
+PASS V6 desk week pasted, box left = ["VL IN TIME 09:15","09:15"]
+PASS V6 desk week all bold after a reload = true
+RECORD v6 desk errors: []
+TOTAL v6 31 PASS 0 FAIL
+=== v6crw
+GRANTED 1 places, port 4600
+PASS V6 cr week left by Enter = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week Enter: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week Enter: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by Tab = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week Tab: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week Tab: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by blank = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week blank: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week blank: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by another line = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week another line: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week another line: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by a button = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week a button: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week a button: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week left by the keys closed = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week the keys closed: Undo = ["VL IN TIME 08:00","08:00"]
+PASS V6 cr week the keys closed: Redo = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week after a reload = [["VL IN TIME 09:00 BRIEF 10:20","09:00"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week Escape half way: old words, old look, nothing to undo = [true,false]
+PASS V6 cr week a click in and out saves nothing = [true,false]
+PASS V6 cr week two rows, then straight into the remark: caret there = "fr:0.0.0.0"
+PASS V6 cr week two rows, then straight into the remark = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week …and settled = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+PASS V6 cr week two rows: one Undo = 2
+PASS V6 cr week two rows: Redo = [["VL IN TIME 09:00","09:00"],["START 08:30","08:30"],["RU IN TIME 10:00","10:00"]]
+RECORD V6 cr week letters after a bold time, still in the box: VL IN TIME <b>09:00 WX</b>
+PASS V6 cr week letters after a bold time, box left = [["VL IN TIME 09:00 WX","09:00"]]
+PASS V6 cr week the bold time deleted, typed at the end = [["VL IN TIME 09:15","09:15"]]
+RECORD V6 cr week clipboard, copied from the box: VL IN TIME 09:15
+RECORD V6 cr week pasted, in the box: VL IN TIME 09:15
+PASS V6 cr week pasted, box left = ["VL IN TIME 09:15","09:15"]
+RECORD V6 cr week pasted, in the box: VL IN TIME 09:15
+PASS V6 cr week pasted, box left = ["VL IN TIME 09:15","09:15"]
+PASS V6 cr week all bold after a reload = true
+RECORD v6 cr errors: []
+TOTAL v6 31 PASS 0 FAIL
