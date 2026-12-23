@@ -4,6 +4,7 @@
    earlier check sorted them apart from each other, and two lines with their jumps exchanged passed it. */
 import { expect, it } from 'vitest'
 import { canonicalDiff } from './canonical'
+import { trCounts } from './lineup'
 import { clocklessWords } from './reporting'
 import type { Day } from './schema'
 import { unitsOf } from './units'
@@ -1182,6 +1183,63 @@ const known: [string, 'intimes' | 'traffic', string[], string[], boolean, Change
   ['HELO deleted, the first of two equal TANKERs reworded, beside a line known again: 3', 'traffic',
     ['HELO', 'TANKER', 'TANKER', 'JET 0900'], ['TANKER LOW', 'TANKER', 'JET 0910'], false,
     [['HELO', null], ['TANKER', 'TANKER LOW'], ['JET 0900', 'JET 0910']]],
+  // Which of several copies is meant changes no number, but it says which line is named. The one taken is the one whose changed
+  // lines are the most alike, as the marks beside them settle it (D3283, D3336).
+  ['one of two equal TANKERs retimed, the other reworded: the HELO is the line that left: 3', 'traffic',
+    ['HELO', 'TANKER 0900', 'TANKER 0900'], ['TANKER LOW', 'TANKER 0910'], false,
+    [['HELO', null], ['TANKER 0900', 'TANKER 0910'], ['TANKER 0900', 'TANKER LOW']]],
+  ['of two of a wording, the one more like the later line was retimed: 2', 'traffic',
+    ['TANKER 0900', 'TANKER 1000'], ['TANKER 1010'], false, [['TANKER 1000', 'TANKER 1010'], ['TANKER 0900', null]]],
+  ['the same in a new order: 3', 'traffic',
+    ['TANKER 0900', 'TANKER 1000', 'ST'], ['ST', 'TANKER 1010'], true, [['TANKER 1000', 'TANKER 1010'], ['TANKER 0900', null]]],
+  ['three of a wording to two, the middle one gone: 3', 'traffic',
+    ['T 0900', 'T 1000', 'T 1100'], ['T 0905', 'T 1105'], false, [['T 0900', 'T 0905'], ['T 1100', 'T 1105'], ['T 1000', null]]],
+  // However alike they are, what lies above a line known again never pairs with what lies below it.
+  ['HELO LOW stands below the JET that was retimed, the HELO above it: 3', 'traffic',
+    ['HELO', 'JET 0900', 'JET 0900', 'VIP'], ['JET 0910', 'HELO LOW', 'VIP'], false,
+    [['HELO', null], ['JET 0900', 'JET 0910'], ['JET 0900', 'HELO LOW']]],
+  ['two lines for one formation, so neither is known: the more alike is the one changed: 2', 'intimes',
+    ['VL 0600 WX', 'VL 0700 WX', 'RU 0800'], ['VL 0710 STEP', 'RU 0800'], false, [['VL 0700 WX', 'VL 0710 STEP'], ['VL 0600 WX', null]]],
+  // The two ranks. A line that stood outweighs one that was retimed: were they worth the same, both TANKERs could be the
+  // retimed ones, and a new order would be said that nobody made. One that was retimed outweighs a line left over: were it
+  // worth as little, the first TANKER of the next case could be it, and the number would be 5.
+  ['one of two stood between two others of its wording: 2, no order', 'traffic',
+    ['TANKER 0900', 'TANKER 0900'], ['TANKER 1000', 'TANKER 0900', 'TANKER 1000'], false,
+    [['TANKER 0900', 'TANKER 1000'], [null, 'TANKER 1000']]],
+  ['the last of two retimed, below two lines typed: 4', 'traffic',
+    ['TANKER 0900', 'TANKER 0900', 'HELO'], ['VIP', 'VIP', 'TANKER 1000'], false,
+    [['TANKER 0900', 'TANKER 1000'], ['TANKER 0900', 'VIP'], ['HELO', null], [null, 'VIP']]],
+  // A line of spaces has no words, as an empty one has none. Nobody moved a line here.
+  ['a line that is only a clock deleted, a line of spaces added at the foot: 2', 'intimes',
+    ['06:00', 'VL 07:00'], ['VL 07:00', '  '], false, [['06:00', null], [null, '  ']]],
+  ['a line of spaces at the top deleted, another added at the foot: 2', 'traffic',
+    ['  ', 'TANKER 0900'], ['TANKER 0900', ' '], false, [['  ', null], [null, ' ']]],
+  ['24:30 and 10:60 are no clocks either: 4', 'traffic',
+    ['HELO 24:30', 'JET 10:60', 'ST'], ['ST', 'HELO 24:40', 'JET 11:60'], false,
+    [['HELO 24:30', null], ['JET 10:60', null], [null, 'HELO 24:40'], [null, 'JET 11:60']]],
+  // An altitude in every spelling (D4314). On a line that moved another altitude is another line, and the same one is the
+  // same line retimed.
+  ...([['FL100-250', 'FL100-240'], ['FL100\u2013250', 'FL100\u2013240'], ['FL100 TO 250', 'FL100 TO 240'], ['A100\u2013250', 'A100\u2013240'],
+    ['500\u20131000 FT', '600\u20131000 FT'], ['500-1,000 FT', '600-1,000 FT'], ['1,500-2,000 FT', '1,300-2,000 FT'],
+    ['500/1000 FT', '600/1000 FT']] as [string, string][]).flatMap(([x, y]): typeof known => [
+    ['D4314 another altitude on a line that moved is another line: 2: ' + x, 'traffic',
+      [`HELO ${x} 0900H`, 'ST'], ['ST', `HELO ${y} 0900H`], false, [[`HELO ${x} 0900H`, null], [null, `HELO ${y} 0900H`]]],
+    ['D4314 the same altitude, only moved and retimed: 2: ' + x, 'traffic',
+      [`HELO ${x} 0800H`, 'ST'], ['ST', `HELO ${x} 0810H`], true, [[`HELO ${x} 0800H`, `HELO ${x} 0810H`]]],
+  ]),
+  // A time can stand beside a height, joined to it as the other number of a range would be. The app itself parts a line
+  // with " / ".
+  ...['HELO 0900 - 500 FT', 'HELO 0900 / 500 FT', 'HELO 0900/500 FT', 'JET 1000 - 1500 FT', 'JET 1300-500 FT', '1.0900H TANKER']
+    .map((line): typeof known[number] => {
+      const later = line.replace(/00(?=H| -|-| ?\/)/, '10')
+      return ['D4314 a time beside a height or a number of its own, moved and retimed: 2: ' + line, 'traffic',
+        [line, 'ST'], ['ST', later], true, [[line, later]]]
+    }),
+  ['D4314 four figures typed tight before a height are the foot of a range: 2', 'traffic',
+    ['JET 1000-1500 FT', 'ST'], ['ST', 'JET 1200-1500 FT'], false, [['JET 1000-1500 FT', null], [null, 'JET 1200-1500 FT']]],
+  ['two numbered lines, moved and retimed: 3', 'traffic',
+    ['1.0900H TANKER', '2.1000H HELO', 'ST'], ['ST', '1.0910H TANKER', '2.1010H HELO'], true,
+    [['1.0900H TANKER', '1.0910H TANKER'], ['2.1000H HELO', '2.1010H HELO']]],
 ]
 it.each(known)('D4313 %s', (_name, field, a, b, order, changed) => {
   const key = field === 'intimes' ? 'it' : 'tr'
@@ -1221,6 +1279,95 @@ it('D4313 is for the lines of a wave only: a note moved and retimed is one remov
     lines(notes('b:Last', 'a:Crew bus 0710'), notes('a:Crew bus 0700', 'b:Last'))]
   expect(forward).toEqual(['add note:a | dn:2.1 ∅>Crew bus 0710 | dn:2.1 | dn:2.1', 'remove note:a | dn:2.0* Crew bus 0700>∅ |  | '])
   expect(back).toEqual(['add note:a | dn:2.0 ∅>Crew bus 0700 | dn:2.0 | dn:2.0', 'remove note:a | dn:2.1* Crew bus 0710>∅ |  | '])
+})
+
+/* Two formations of a wave may share a callsign, in either letter case, and a line that names it names both. So a line is
+   the same line only where the same rows are behind it on both days, each row that is new or gone counted by itself. Each
+   case is the lines and formations of the two days, whether a new order is said, the lines changed, and how many in all:
+   those, the order, and each formation added, removed or renamed. */
+const formationLines = (was: ReturnType<typeof row>[], is: ReturnType<typeof row>[]) => {
+  const fields = ['cs', 'msn', 'to', 'ld', 'br', 'rl']
+  const whole = (aspect: 'add' | 'remove', { rid, cs }: ReturnType<typeof row>, i: number) => {
+    const cells = [...[cs + '␟0␟␟', 'BFM', '10:00', '', '', ''].map((v, k) => [`ff:2.0.${i}.${fields[k]}`, v]),
+      [`fa:2.0.${i}`, '""'], [`ft:2.0.${i}`, '""']]
+    return [`${aspect} ff:2.w.${rid}.cs`, cells.map(([addr, v]) => aspect === 'add' ? `${addr} ∅>${v}` : `${addr}* ${v}>∅`).join(' + '),
+      aspect === 'add' ? `ff:2.0.${i}.cs` : '', [...fields.map(f => `ff:2.w.${rid}.${f}`), `ar:2.w.${rid}`, `at:2.w.${rid}`].join(' ')].join(' | ')
+  }
+  return [
+    ...was.flatMap((x, i) => is.some(y => y.rid === x.rid) ? [] : [whole('remove', x, i)]),
+    ...is.flatMap((y, i) => {
+      const x = was.find(z => z.rid === y.rid)
+      if (!x) return [whole('add', y, i)]
+      return x.cs === y.cs ? [] : [`what ff:2.w.${y.rid}.cs | ff:2.0.${i}.cs ${x.cs}␟0␟␟>${y.cs}␟0␟␟ | ff:2.0.${i}.cs | ff:2.w.${y.rid}.cs`]
+    }),
+  ]
+}
+type Flights = [rid: string, cs: string][]
+const moved: Changed[] = [['VL 0700 WX', 'VL 0710 WALK']], another: Changed[] = [['VL 0700 WX', null], [null, 'VL 0710 WALK']]
+const alone = ['VL 0700 WX', 'RU 0800'], after = ['RU 0800', 'VL 0710 WALK']
+const namesakes: [string, string[], Flights, string[], Flights, boolean, Changed[], number][] = [
+  ['no namesake: known by its formation', alone, [['v', 'VL'], ['r', 'RU']], after, [['v', 'VL'], ['r', 'RU']], true, moved, 2],
+  ['the namesake stays too: known', alone, [['v', 'VL'], ['r', 'RU'], ['u', 'vl']], after, [['v', 'VL'], ['r', 'RU'], ['u', 'vl']], true, moved, 2],
+  // The line named two formations and now names one. Were only the first row of a callsign seen, or only the last, one of
+  // these two would read as the same line, and the number would be 3 all the same.
+  ['the second of the two removed: no longer the same line', alone, [['v', 'VL'], ['r', 'RU'], ['u', 'vl']], after, [['v', 'VL'], ['r', 'RU']],
+    false, another, 3],
+  ['the first of the two removed: no longer the same line', alone, [['u', 'vl'], ['v', 'VL'], ['r', 'RU']], after, [['v', 'VL'], ['r', 'RU']],
+    false, another, 3],
+  ['the second renamed on its row, beside lines nobody can place', ['VL 06:00 WX', 'FERRY', 'RU 07:00'], [['v', 'VL'], ['u', 'vl'], ['r', 'RU']],
+    ['RU 07:00', 'VL 06:10 LOW', 'CREW'], [['v', 'VL'], ['u', 'HK'], ['r', 'RU']], false,
+    [['VL 06:00 WX', null], ['FERRY', null], [null, 'VL 06:10 LOW'], [null, 'CREW']], 5],
+  ['the second renamed on its row', alone, [['v', 'VL'], ['u', 'VL'], ['r', 'RU']], after, [['v', 'VL'], ['u', 'BM'], ['r', 'RU']], false, another, 3],
+  ['both removed and one typed again: two formations, then one', alone, [['v', 'VL'], ['u', 'vl'], ['r', 'RU']], after, [['r', 'RU'], ['n', 'VL']],
+    false, another, 5],
+  ['one removed and typed again while the other stays: two on both days', alone, [['v', 'VL'], ['u', 'vl'], ['r', 'RU']],
+    after, [['v', 'VL'], ['r', 'RU'], ['n', 'Vl']], true, moved, 4],
+  ['one removed, one line of its callsign retimed and one reworded past RU', ['VL 0600', 'RU 0800', 'VL 0700', 'HELO'],
+    [['v', 'VL'], ['r', 'RU'], ['u', 'vl']], ['VL 0610', 'VL 0710 WALK', 'OTHER', 'RU 0800'], [['v', 'VL'], ['r', 'RU']], false,
+    [['VL 0600', 'VL 0610'], ['VL 0700', null], ['HELO', null], [null, 'VL 0710 WALK'], [null, 'OTHER']], 6],
+  ['the same with the reworded line below RU', ['VL 05:30 WX', 'VL 06:00 WX', 'FERRY', 'RU 07:00'], [['v', 'VL'], ['u', 'vl'], ['r', 'RU']],
+    ['VL 05:40 WX', 'RU 07:00', 'VL 06:10 LOW', 'CREW'], [['v', 'VL'], ['r', 'RU']], false,
+    [['VL 05:30 WX', 'VL 05:40 WX'], ['VL 06:00 WX', null], ['FERRY', null], [null, 'VL 06:10 LOW'], [null, 'CREW']], 6],
+  // A space typed after a callsign is not seen, so the line still names that formation.
+  ['a callsign with a space typed after it, renamed on its row', ['VL 06:00 WX', 'RU 07:00'], [['v', 'VL '], ['r', 'RU']],
+    ['RU 07:00', 'BM 06:10'], [['v', 'BM'], ['r', 'RU']], true, [['VL 06:00 WX', 'BM 06:10']], 3],
+  // A callsign's own number reads as a clock, so the lines of VIPER 101 and VIPER 102 have one wording and name different
+  // formations. Nothing says which of the two is the one left over, so neither the first nor the last speaks for them.
+  ...([['the last', ['VIPER 101 06:00', 'VIPER 102 07:00']], ['the first', ['VIPER 102 07:00', 'VIPER 101 06:00']]] as [string, string[]][])
+    .map(([which, two]): typeof namesakes[number] => ['two lines of one wording that name different formations, ' + which + ' reworded and moved',
+      [...two, 'RU 08:00'], [['x', 'VIPER 101'], ['y', 'VIPER 102'], ['r', 'RU']],
+      ['VIPER 101 06:10', 'RU 08:00', 'VIPER 102 07:10 LOW'], [['x', 'VIPER 101'], ['y', 'VIPER 102'], ['r', 'RU']], false,
+      [['VIPER 101 06:00', 'VIPER 101 06:10'], ['VIPER 102 07:00', null], [null, 'VIPER 102 07:10 LOW']], 3]),
+]
+it.each(namesakes)('D4313 formations by their rows: %s', (_name, a, before, b, now, order, changed, number) => {
+  const flights = (list: Flights) => list.map(([rid, cs]) => row(rid, cs)), x = flights(before), y = flights(now)
+  const forward = [...waveText('it', a, b, order, changed), ...formationLines(x, y)]
+  expect(forward).toHaveLength(number)
+  expect(lines(crewed('intimes', a, x), crewed('intimes', b, y))).toEqual(forward.sort())
+  expect(lines(crewed('intimes', b, y), crewed('intimes', a, x)), 'backwards')
+    .toEqual([...waveText('it', b, a, order, turned(changed)), ...formationLines(y, x)].sort())
+})
+
+/* A likeness is the slow part, so how often one is worked out is what is held here, never a time on a clock. */
+it('D3283 D4313 100 lines a list: no pair of lines has its likeness worked out twice, nor any where there is no choice', () => {
+  const asked = (a: string[], b: string[]) => {
+    const before = trCounts.alike, units = unitsOf(crewed('traffic', a), crewed('traffic', b), 2)
+    return { said: units.length, asked: trCounts.alike - before }
+  }
+  const hhmm = (k: number) => String(Math.floor(k / 60)).padStart(2, '0') + String(k % 60).padStart(2, '0')
+  const all = Array.from({ length: 99 }, (_, i) => i)
+  // 99 of one wording, all retimed and shuffled, and the last line dragged to the top: any could be any.
+  const one = [...all.map(i => 'TANKER ' + hhmm(i * 10)), 'ST'], other = ['ST', ...all.map(i => 'TANKER ' + hhmm((i * 37 % 99) * 10 + 5))]
+  for (const both of [asked(one, other), asked(other, one)]) {
+    expect(both.said).toBe(100)
+    expect(both.asked).toBeGreaterThan(99 * 99 - 1)
+    expect(both.asked).toBeLessThanOrEqual(100 * 100)
+  }
+  // As many lines, no two of a wording, and all of them retimed: each has one line to be.
+  const own = [...all.map(i => `JET ${i} LOW ${hhmm(i * 10)}`), 'ST'], retimed = ['ST', ...all.map(i => `JET ${i} LOW ${hhmm(i * 10 + 5)}`)]
+  expect(asked(own, retimed)).toEqual({ said: 100, asked: 0 })
+  // Two readings beside two: the count and the pairing of what is left ask of the same four pairs.
+  expect(asked(['HELO', 'TANKER 0900', 'TANKER 0900'], ['TANKER LOW', 'TANKER 0910']).asked).toBeLessThanOrEqual(4)
 })
 
 /* What is left of a line once its clock times are out (D4313). A number is no clock where what stands against it says so: a
@@ -1267,6 +1414,52 @@ it.each([
   ['TANKER 0900,1000', 'TANKER ,'],
   ['06:00', ''],
   ['0610H', ''],
+  // Every kind of dash a phone or a paste puts in, TO, and a comma for the thousands.
+  ...['FL100\u2010250', 'FL100\u2011250', 'FL100\u2013250', 'FL100\u2014250', 'FL100\u2212250', 'FL100 \u2013 250', 'A100\u2013250', '500\u20131000 FT',
+    'FL100 TO 250', 'FL100 to 250', '500 TO 1000 FT', 'A100 TO A250', '500-1,000 FT', '1,500-2,000 FT', '1,500 FT', '1,500FT-2,000FT',
+    '10,000 FT', '500/1000 FT', '1000-1500 FT', '1000/1500 FT', '1,000 - 1,500 FT', '500 \u2013 1000 FT', '930 - 1500 FT', '10,000-1000 FT']
+    .map((altitude): [string, string] => [`HELO ${altitude} 0900H`, 'HELO ' + altitude]),
+  ['HELO 500-1000  FT', 'HELO 500-1000 FT'],
+  ['FL100 - 930', 'FL100 - 930'],
+  // A time, then a height.
+  ['HELO 0900 - 500 FT', 'HELO - 500 FT'],
+  ['HELO 0900-500 FT', 'HELO -500 FT'],
+  ['HELO 0900 / 500 FT', 'HELO / 500 FT'],
+  ['HELO 0900/500 FT', 'HELO /500 FT'],
+  ['HELO 0900-1000 FT', 'HELO -1000 FT'],
+  ['HELO 930 / 1500 FT', 'HELO / 1500 FT'],
+  ['JET 1000 - 1500 FT', 'JET - 1500 FT'],
+  ['JET 1000 TO 1500 FT', 'JET TO 1500 FT'],
+  ['JET 1300-500 FT', 'JET -500 FT'],
+  ['HELO 1500-500 FT', 'HELO -500 FT'],
+  ['HELO 0900H - 500 FT', 'HELO - 500 FT'],
+  ['HELO 930H-1500 FT', 'HELO -1500 FT'],
+  ['HELO 09:00 - 1500 FT', 'HELO - 1500 FT'],
+  // A numbered line, and a point that ends a word. Joined to a digit on both sides, a point makes a decimal.
+  ['1.0900H TANKER', '1. TANKER'],
+  ['2.1000H HELO', '2. HELO'],
+  ['1. 0900 TANKER', '1. TANKER'],
+  ['1.09:00 TANKER', '1. TANKER'],
+  ['1.0900 TANKER', '1.0900 TANKER'],
+  ['T/O.0900', 'T/O.'],
+  ['HELO 0900 .5 HRS', 'HELO .5 HRS'],
+  ['TOWER 121.500 0900H', 'TOWER 121.500'],
+  // Straight after FL the number is a level, however it is typed.
+  ['FL 0600H', 'FL 0600H'],
+  ['FL 240 L TURN', 'FL 240 L TURN'],
+  ['HELO FL 13:00 0900', 'HELO FL 13:00'],
+  ['HELO FL 240 - 1300H', 'HELO FL 240 -'],
+  ['HELO FL240-930H', 'HELO FL240-'],
+  // An A inside a word is no altitude's, nor is a comma without FT behind it.
+  ['XA100-900', 'XA100-'],
+  ['TANKER 930,945', 'TANKER ,'],
+  ['HELO 2,000 LBS', 'HELO 2, LBS'],
+  ['HELO 1500\' 0900', 'HELO \''],
+  ['HELO 1500 M', 'HELO M'],
+  ['HELO 24:30', 'HELO 24:30'],
+  ['HELO 2430', 'HELO 2430'],
+  ['HELO 10:60', 'HELO 10:60'],
+  ['HELO 1060', 'HELO 1060'],
   ['BLOCK 150-200', 'BLOCK -'],
   ['HDG 240', 'HDG'],
   ['SQUAWK 1234', 'SQUAWK'],

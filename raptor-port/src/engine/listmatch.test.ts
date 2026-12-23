@@ -71,6 +71,9 @@ it('D4313 by formation only what the wording leaves, and only where one such lin
   // One of two copies of a wording is left over, and they name different formations: nothing says which of them it is.
   expect(formed(['a1', 'a2'], ['a3', 'c1'])).toEqual([[0, 0]])
   expect(formed(['a3', 'c1'], ['a1', 'a2'])).toEqual([[0, 0]])
+  // Nor does the last of them speak for both.
+  expect(formed(['a1', 'a2'], ['a3', 'c2'])).toEqual([[0, 0]])
+  expect(formed(['a3', 'c2'], ['a1', 'a2'])).toEqual([[0, 0]])
 })
 
 it('D4313 which copy is which: the list keeps its order if any choice does that, then the fewest lines are left over', () => {
@@ -81,6 +84,36 @@ it('D4313 which copy is which: the list keeps its order if any choice does that,
   // A line that reads the same is the same line, before any other of its wording, though the order is new by it.
   expect(words(['a1', 'a2'], ['a2', 'a1'])).toEqual([[0, 1], [1, 0]])
   expect(words(['a1', 'a2'], ['a2', 'a3'])).toEqual([[1, 0], [0, 1]])
+})
+
+it('D4313 D3283 which copy, where the number does not say: the most alike, once a likeness is handed in', () => {
+  const like = (a: string[], b: string[]) => sameLines(a, b, [letter, letter], undefined, lineup.alike)
+  const kept: [string[], string[]] = [['T 0900', 'T 1000'], ['T 1010']], dragged: [string[], string[]] = [['T 0900', 'T 1000', 'S'], ['S', 'T 1010']]
+  // Without one the first way is taken, as before.
+  expect(words(...kept)).toEqual([[0, 0]])
+  expect(words(...dragged)).toEqual([[2, 0], [0, 1]])
+  expect(like(...kept)).toEqual([[1, 0]])
+  expect(like(...dragged)).toEqual([[2, 0], [1, 1]])
+  // Two lines left over side by side count as much as a known one: TANKER LOW was a TANKER, so the other one was retimed.
+  const bare = (x: string) => x.replace(/[0-9]+/, '')
+  const three: [string[], string[]] = [['HELO', 'TANKER 0900', 'TANKER 0900'], ['TANKER LOW', 'TANKER 0910']]
+  expect(sameLines(...three, [bare, bare])).toEqual([[1, 1]])
+  expect(sameLines(...three, [bare, bare], undefined, lineup.alike)).toEqual([[2, 1]])
+  // Each way as alike as the other: the earlier.
+  expect(like(['T 1', 'T 1'], ['T 2'])).toEqual([[0, 0]])
+  expect(like(['T 1', 'T 1', 'S'], ['S', 'T 2'])).toEqual([[2, 0], [0, 1]])
+})
+
+it('D4313 a likeness is asked only where there is a choice', () => {
+  const asked = (a: string[], b: string[]) => {
+    let times = 0
+    sameLines(a, b, [letter, letter], undefined, () => { times++; return 0 })
+    return times
+  }
+  expect(asked(['a1', 'b1', 'c1'], ['a2', 'b2', 'c2'])).toBe(0)
+  expect(asked(['a1', 'b1', 'c1'], ['c2', 'a2', 'b2'])).toBe(0)
+  expect(asked(['a1', 'a2'], ['a3'])).toBeGreaterThan(0)
+  expect(asked(['a1', 'a2', 'c1'], ['c1', 'a3'])).toBeGreaterThan(0)
 })
 
 it('D4313 a line known again stands, and is one changed line, wherever it now sits', () => {

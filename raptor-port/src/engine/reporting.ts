@@ -49,24 +49,53 @@ function eachClock(s:any,say:(h:number,mi:number,suf:string,typed:string,before:
 export function intimeFold(s:any){
   return eachClock(s,(h,mi,suf)=>String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+suf);
 }
+/* WHERE THE ALTITUDES OF A LINE STAND (D4314): [from, to) of each number that is one. An altitude is known by its mark and
+   by nothing else: FT after the number, FL before it, or an A typed against it. The A counts only against the number,
+   since PLAN A 0900 ends in a time. The mark covers both numbers of a range, whichever way the range is joined: a dash of
+   any kind, a slash typed tight, or TO. The other number could also be a time standing beside a height (0900 - 500 FT,
+   FL240 - 1300), so it is a height only where it can be one:
+     - under FT, the foot of the range: written with a comma for its thousands (1,500), or smaller than the top, with no
+       leading nought, and not four bare figures set off from the joiner by a space (1000 - 1500 FT is a time and a height,
+       1000-1500 FT and 500 - 1000 FT are ranges);
+     - after FL or A, the top of the block: at most three figures, typed bare (no H or L, no colon).
+   A number with a comma for its thousands is one number, and counts only here, under FT. */
+const DASH='-\u2010\u2011\u2013\u2014\u2212';
+const JOIN='\\s*['+DASH+']\\s*|\\/|\\s+TO\\s+', NUM='\\d{1,3}(?:,\\d{3})+|\\d+';
+const FEET=new RegExp('(^|[^A-Za-z0-9])(?:('+NUM+')('+JOIN+'))?('+NUM+')\\s*FT(?![A-Za-z0-9])','gi');
+const LEVELS=new RegExp('(^|[^A-Za-z0-9])(FL\\s*|A)(\\d+)(?:('+JOIN+')(\\d{1,3})(?![\\d:]|\\s*[HLhl](?![A-Za-z0-9])))?','gi');
+function heights(s:string):[number,number][]{
+  const out:[number,number][]=[], feet=(n:string)=>+n.replace(/,/g,'');
+  for(const m of s.matchAll(FEET)){
+    const [,edge,foot,join,top]=m, at=m.index+edge.length, topAt=at+(foot??'').length+(join??'').length;
+    out.push([topAt,topAt+top.length]);
+    if(foot!=null&&(foot.includes(',')||(feet(foot)<feet(top)&&!/^0/.test(foot)&&!(/^\d{4}$/.test(foot)&&/\s/.test(join)))))out.push([at,at+foot.length]);
+  }
+  for(const m of s.matchAll(LEVELS)){
+    const [all,edge,mark,level,,top]=m, at=m.index+edge.length+mark.length, end=m.index+all.length;
+    out.push([at,at+level.length]);
+    if(top!=null)out.push([end-top.length,end]);
+  }
+  return out;
+}
 /* THE WORDS OF A LINE WITHOUT ITS CLOCK TIMES (D4313) — how the count of changes knows a wave's line again once it is
    retimed. A clock goes with its H or L, and the spaces it leaves behind say nothing, so a time typed at the other end
-   of the line, or taken off it, leaves the same words. FL240 is no clock and stays, and so does a number that what
-   stands against it says is something else: a decimal point joining it to another digit (123.450 MHz, 121.5), or an
-   altitude (D4314), typed with FL, FT or an A, both numbers of a range too: FL 240, FL100-250, 500-1000 FT, A100-250. The
-   A counts only against the number, since PLAN A 0900 ends in a time. Taken for times, two lines with other frequencies
-   or altitudes read as one line. A number with none of these is no altitude (D4314), so BLOCK 150-200 is read as the
-   reader above reads it, and so are a heading and a squawk: each would need a list of words nobody sees. */
-function noClock(typed:string,suf:string,before:string,after:string){
-  if(/\d\.$/.test(before)||/^\.\d/.test(after)||/(^|[^A-Za-z0-9])FL\s*$/i.test(before))return true;
-  // 1300H and 13:00 are times whatever stands beside them. A level has three figures, so FL240 - 1300 ends in a time, and
-  // a slash with spaces round it starts another part of the line.
-  if(!/^\d+$/.test(typed)||suf.trim())return false;
-  return (typed.length===3&&/(^|[^A-Za-z0-9])(FL\s*|A)\d+(\s*-\s*|\/)$/i.test(before))
-    ||/^(\s*-\s*\d+|\/\d+)?\s*FT(?![A-Za-z0-9])/i.test(after);
-}
+   of the line, or taken off it, leaves the same words. What the reader above takes for a clock is asked these questions,
+   in this order, so that no answer hides another:
+     1. it stands straight after FL: a level, however it is typed (FL 240, D4314);
+     2. it is typed as a time, with a colon or its H or L: a time, whatever stands beside it (1.0900H TANKER,
+        0900H - 500 FT, FL240 - 1300H);
+     3. a point joins it to another digit, nothing between: a decimal, no time (123.450 MHz, 121.5);
+     4. it is one of the line's altitudes (heights, above): no time;
+     5. anything else: a time. A number with no mark is no altitude (D4314), so BLOCK 150-200 is read as the reader
+        above reads it, and so are a heading and a squawk: each would need a list of words nobody sees. */
 export function clocklessWords(s:string):string{
-  return eachClock(s,(_h,_mi,suf,typed,before,after)=>noClock(typed,suf,before,after)?null:'').split(/\s+/).filter(Boolean).join(' ');
+  const high=heights(s);
+  return eachClock(s,(_h,_mi,suf,typed,before,after)=>{
+    if(/(^|[^A-Za-z0-9])FL\s*$/i.test(before))return null;
+    if(/\D/.test(typed)||suf.trim())return '';
+    const at=before.length;
+    return /\d\.$/.test(before)||(!suf&&/^\.\d/.test(after))||high.some(([from,to])=>from<=at&&at+typed.length<=to)?null:'';
+  }).split(/\s+/).filter(Boolean).join(' ');
 }
 /* W6 (D498, D504; the Codex stack check, 5 Oct 26): the ONE name of the wave's reporting box, wherever it is drawn —
    the box's button and ✕, the wave header, the changes window, the pending list, the change record, the toasts, Undo.

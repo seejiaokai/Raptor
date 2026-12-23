@@ -5,7 +5,7 @@ import {
   type DeltaEntry,
 } from './canonical'
 import { onCommon } from './grouprows'
-import { match, pairLines, pairOff, replaced, sameLines, type Entry } from './listmatch'
+import { match, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { groundOrder } from './order'
 import { clocklessWords, parseReportingLines } from './reporting'
@@ -81,18 +81,20 @@ export function aspectOf(addr: string): Address {
 const words = (list: Entry[]) => list.map(x => x.word)
 
 // D4313. Which formations an in-time names on its own day, as crew rest reads
-// it. A formation renamed on its row is still that formation, so it goes by its
-// row where both days have it, and by its callsign where the row is new or gone.
-// A line naming none says nothing.
+// it: EVERY ROW whose callsign stands in the line, each by itself. Two formations
+// may share a callsign (VL and vl), and a line that names it names both. Each
+// goes by its own row where that row is on both days, and by its callsign where
+// its row is new or gone: a row that stays never stands in for a namesake that
+// left, and two namesakes that left are still two. A line naming none says nothing.
 function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: string) => string | null {
   const callsign = (cs?: string) => (cs ?? '').trim().toLowerCase()
-  const stays = (wave.formations || []).filter(f => f.rid && (other.formations || []).some(x => x.rid === f.rid))
+  const there = new Set((other.formations || []).map(f => f.rid).filter(Boolean))
+  const rows = (wave.formations || []).map(f => ({ cs: callsign(f.cs),
+    name: f.rid && there.has(f.rid) ? 'row ' + f.rid : 'callsign ' + callsign(f.cs) }))
   const named = new Map(parseReportingLines({ ...wave, intimes: lines }).map(({ text, targets }) => {
-    const names = targets.flatMap(cs => {
-      const rows = stays.filter(f => callsign(f.cs) === callsign(cs))
-      return rows.length ? rows.map(f => 'row ' + f.rid) : ['callsign ' + callsign(cs)]
-    })
-    return [text, names.length ? JSON.stringify(unique(names).sort()) : null]
+    const said = new Set(targets.map(callsign))
+    const names = rows.filter(r => said.has(r.cs)).map(r => r.name)
+    return [text, names.length ? JSON.stringify(names.sort()) : null]
   }))
   return line => named.get(line) ?? null
 }
@@ -110,9 +112,10 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
   const list = (lines: string[]): Entry[] => lines.map((word, at) => ({ word, at }))
   const a = list(from), b = list(to)
   const worded = (line: string) => line.trim() ? clocklessWords(line) : null
+  const like = remembered()
   const same = sameLines(from, to, [worded, worded],
-    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined)
-  const { reordered, lines } = pairLines(a, b, same)
+    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like)
+  const { reordered, lines } = pairLines(a, b, same, like)
   const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
     boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
   if (reordered) result.push({ item: keys[0], aspect: 'order', boxes: [orderBox(addr, words(a), words(b))], jump, keys })

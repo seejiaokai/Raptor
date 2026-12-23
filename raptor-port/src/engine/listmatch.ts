@@ -51,7 +51,8 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
      - of what is still left, and only where `formed` is given, two lines naming the same formations, where each day has
        exactly one such line left.
    WHICH COPY is which is chosen afterwards, so that the list keeps its order if any choice does that, and of those choices
-   by the fewest lines left over. A new order said where another copy kept the old one would be a drag nobody made. */
+   by the fewest lines left over, and of those by how alike the lines then named as changed are. A new order said where
+   another copy kept the old one would be a drag nobody made. */
 type Naming = (line: string) => string | null
 type Place = [was: number, is: number]
 /* what the first list holds and the second does not, copy by copy */
@@ -63,7 +64,20 @@ const without = (list: string[], other: string[]) => {
     return k < 0
   })
 }
-export function sameLines(a: string[], b: string[], worded: [Naming, Naming], formed?: [Naming, Naming]): Place[] {
+/* How alike two lines are, each pair worked out once. One of these is handed to sameLines and to pairLines, so that both
+   ask one likeness and no pair is worked out twice. */
+type Like = (x: string, y: string) => number
+export function remembered(): Like {
+  const known = new Map<string, number>()
+  return (x, y) => {
+    const key = x.length + ':' + x + y
+    let v = known.get(key)
+    if (v === undefined) known.set(key, v = alike(x, y))
+    return v
+  }
+}
+export function sameLines(a: string[], b: string[], worded: [Naming, Naming], formed?: [Naming, Naming],
+  like: Like = () => 0): Place[] {
   // A line without a wording goes by its reading: it can stand, and is never a line that was retimed.
   const wordings = (lines: string[], name: Naming) => lines.map(x => {
     const words = name(x)
@@ -100,26 +114,84 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
     score[i][j] = Math.max(joined(i, j), score[i + 1][j + 1] - 1, score[i][j + 1] - 1, score[i + 1][j] - 1)
   }
+  // The steps out of a cell that keep the best score, in the lineup's own order of preference: a known line, two left-over
+  // lines side by side, a new line passed over, an old one. A step names a line as changed where it takes a known line that
+  // reads differently or two left-over ones.
+  type Step = { down: 0 | 1, across: 0 | 1, known: boolean, changed: boolean }
+  const steps = (i: number, j: number): Step[] => {
+    const out: Step[] = []
+    if (score[i][j] === joined(i, j)) out.push({ down: 1, across: 1, known: true, changed: !stood(i, j) })
+    if (score[i][j] === score[i + 1][j + 1] - 1) out.push({ down: 1, across: 1, known: false, changed: true })
+    if (score[i][j] === score[i][j + 1] - 1) out.push({ down: 0, across: 1, known: false, changed: false })
+    if (score[i][j] === score[i + 1][j] - 1) out.push({ down: 1, across: 0, known: false, changed: false })
+    return out
+  }
+  // WHICH OF THE WAYS THAT GIVE THE NUMBER. The score above is the number and nothing else, and several ways can share it:
+  // which of two copies was retimed, which of them was left over. Taking the first of them named a line that nobody
+  // touched (a TANKER "removed" where the HELO was). So of those ways the one whose changed lines are the most alike is
+  // taken: a known line with its earlier reading, a left-over line with the one beside it. That is how the traffic marks
+  // settle it (D3283, D3336). Only cells on a best way are looked at, and only where there is more than one way, so a
+  // list with one works out no likeness here.
+  const on = score.map(row => row.map(() => false))
+  let open = false
+  on[0][0] = true
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (on[i][j]) {
+    const out = steps(i, j)
+    if (out.length > 1) open = true
+    for (const { down, across } of out) on[i + down][j + across] = true
+  }
+  // How alike the changed lines still to come are, from each such cell to the end of the lists.
+  const worth = open ? score.map(row => row.map(() => 0)) : []
+  const gain = (i: number, j: number, { down, across, changed }: Step) =>
+    (changed ? like(a[i], b[j]) : 0) + worth[i + down][j + across]
+  if (open) for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) if (on[i][j]) {
+    worth[i][j] = Math.max(...steps(i, j).map(step => gain(i, j, step)))
+  }
   const places: Place[] = []
   for (let i = 0, j = 0; i < n && j < m;) {
-    if (score[i][j] === joined(i, j)) places.push([i++, j++])
-    else if (score[i][j] === score[i + 1][j + 1] - 1) { i++; j++ }
-    else if (score[i][j] === score[i][j + 1] - 1) j++
-    else i++
+    const out = steps(i, j)
+    let pick = out[0]
+    if (open && out.length > 1) {
+      let best = -Infinity
+      // Only a better way is taken over an earlier step, never one just as good.
+      for (const step of out) {
+        const value = gain(i, j, step)
+        if (value > best + 1e-9) { best = value; pick = step }
+      }
+    }
+    if (pick.known) places.push([i, j])
+    i += pick.down
+    j += pick.across
   }
   if (places.length === all && places.filter(([i, j]) => stood(i, j)).length === allStood) return places
 
-  // No choice keeps the order. The number is then the same for every one of them, so they are taken first with first.
+  // No choice keeps the order. The number is then the same for every one of them, but the lines named are not. Lines that
+  // read the same are taken first with first, as nothing tells them apart; of the others the most alike first, and of
+  // those as alike the earlier.
   const taken: Place[] = []
   const goneA = new Set<number>(), goneB = new Set<number>()
-  for (const test of [stood, retimed, reformed]) a.forEach((_, i) => {
-    if (goneA.has(i)) return
-    const j = b.findIndex((_, j) => !goneB.has(j) && test(i, j))
-    if (j < 0) return
+  const take = (i: number, j: number) => {
     taken.push([i, j])
     goneA.add(i)
     goneB.add(j)
+  }
+  a.forEach((_, i) => {
+    const j = b.findIndex((_, j) => !goneB.has(j) && stood(i, j))
+    if (j >= 0) take(i, j)
   })
+  for (const test of [retimed, reformed]) {
+    const free: Place[] = []
+    a.forEach((_, i) => {
+      if (!goneA.has(i)) b.forEach((_, j) => { if (!goneB.has(j) && test(i, j)) free.push([i, j]) })
+    })
+    // A line with one line to go to, which no other line can go to, has no likeness to be asked.
+    const ways = [new Map<number, number>(), new Map<number, number>()]
+    for (const place of free) ways.forEach((count, side) => count.set(place[side], (count.get(place[side]) ?? 0) + 1))
+    const ranked = free.map(([i, j]) =>
+      ({ i, j, likeness: ways[0].get(i) === 1 && ways[1].get(j) === 1 ? 0 : like(a[i], b[j]) }))
+    ranked.sort((x, y) => y.likeness - x.likeness || x.i - y.i || x.j - y.j)
+    for (const { i, j } of ranked) if (!goneA.has(i) && !goneB.has(j)) take(i, j)
+  }
   return taken
 }
 
@@ -130,14 +202,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
    the lineup, so it stands, a new order is asked of it as of any other line (D4309), and it is one changed line besides.
    One that reads the same keeps its typed word: which of its equal copies stood is then settled as in the marks, by the
    likeness of what is left (D3336), and the number is the same whichever it is. */
-export function pairLines(a: Entry[], b: Entry[], same: Place[] = []) {
-  const known = new Map<string, number>()
-  const like = (x: string, y: string) => {
-    const key = x.length + ':' + x + y
-    let v = known.get(key)
-    if (v === undefined) known.set(key, v = alike(x, y))
-    return v
-  }
+export function pairLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like = remembered()) {
   const changed = same.filter(([i, j]) => a[i].word !== b[j].word)
   // One word for the two readings of such a line, which no typed line can equal; likeness is asked of what was typed.
   const lineup = (list: Entry[], side: 0 | 1) => list.map((x, i): Entry => {
