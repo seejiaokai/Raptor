@@ -788,3 +788,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The "before" side was taken from a finished session's working folder, at the right version an hour earlier. The app had since given that folder to another session, at another version. The comparison ran without an error and reported some 150 commands newly refused, none of them real.
 **Suggested improvement:** In any before-and-after check, print the version each side stands at as the first line of its output, and take the "before" side from a copy frozen for the job, never from another session's folder.
 **Principle:** A comparison names the version of both its sides, or its differences mean nothing.
+
+### Observation 1617: A break list written by hand still starts with the unbroken copy
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], 72 breaks of the redesigned guard (chat 562)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** proving that tests notice a break
+
+**Issue:** Each break ran in a cut-down copy of the project. Three tests failed there even with nothing broken, because the copy was not a git checkout, so every break of that file read as "caught": 68 of 72. With an unbroken run first and those failures left out, 19 of the 72 were caught by nothing. The project's own break tool runs the unbroken copy first (`raptor-port/docs/walk-scripts.md`); the list written by hand for files that tool does not cover did not, and the list it was copied from did not either.
+**Suggested improvement:** Any script that breaks code to test the tests runs the same tests on an unbroken copy first, prints what fails there, and counts a break as caught only by a test that passed unbroken. The same few names on every line of the output is the sign that this step is missing.
+**Principle:** A failing test shows a break only if it passed without it.
