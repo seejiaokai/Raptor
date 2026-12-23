@@ -147,12 +147,13 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
       const plain = !UNREAD.test(named) && !(ps && j > 0 && cmd.slice(ends[j - 1], starts[j]).includes('(')), to = named && folderFrom(here, fill(named))
       // A folder that is not there: the step fails in the shell too, and the shell stays. Joined to what follows by &&, nothing after it
       // runs unless the command itself has made the folder meanwhile, and that is one this guard cannot look at.
-      const gone = !!named && plain && !!there && !there(to), said = '"' + cutTo80(w.join(' ')) + '"'
-      if (gone && !and) return
+      // One that still opens with a / is the chat's shell's own name for a folder (Git Bash's /tmp): not seen from here, it may well be there.
+      const gone = !!named && plain && !!there && !there(to), unseen = gone && nativePath(named).startsWith('/'), said = '"' + cutTo80(w.join(' ')) + '"'
+      if (gone && !unseen && !and) return
       if (KEEPS.test(w[0])) kept.push(was)
       if (!named) return
       here = to; before = was
-      lost = !plain ? said + ': the folder is not written out in plain letters' : gone ? said + ': no folder is there now, and after && the push runs only once the command has made it' : rooted(named) ? '' : lost
+      lost = !plain ? said + ': the folder is not written out in plain letters' : unseen ? said + ': this guard cannot look at that folder' : gone ? said + ': no folder is there now, and after && the push runs only once the command has made it' : rooted(named) ? '' : lost
       return
     }
     if (w[0] === 'eval' && w.length > 1 && inner(w.slice(1).join(' '), tool, { vars: known, place: outside ?? { no: 'the step stands inside eval' } })) return

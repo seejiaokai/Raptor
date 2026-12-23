@@ -710,10 +710,21 @@ test('cause A: a quoted command line is taken only where every shell reads it al
   assert.match(howToStart(['node --test --test-name-pattern bad', 'one a.test.mjs && node --test b.test.mjs']).refused, /^gatelock: the command after "--" arrived as 2 words, and the first is a command line of its own \("node --test --test-name-pattern bad"\)[^]*Windows PowerShell[^]*script file[^]*Nothing ran\.$/)
   // a program whose own path holds a space is a program still
   assert.equal(howToStart([process.execPath, '--version']).refused, undefined)
+  // …and typed without its ending too, as Git Bash gives /usr/bin/bash on: the same finder that starts it is asked
+  if (process.platform === 'win32') assert.equal(howToStart([process.execPath.replace(/\.exe$/i, ''), '--version']).refused, undefined)
+  // both ways out say how a failing check ends the file, in either shell
+  for (const words of [[T + " -t 'x y'"], ['node --test --test-name-pattern bad', 'one a.test.mjs']]) assert.match(howToStart(words).refused, /&& in Bash, and in a \.ps1 the line if \(\$LASTEXITCODE\) \{ exit \$LASTEXITCODE \} after each/)
+})
+test('cause A 3: a file Windows would open instead of run, named as a program inside a quoted command line, is refused', async () => {
+  const { howToStart } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
+  for (const c of ['./check.sh && ' + T, T + ' && D:/x/check.sh', '.\\check.ps1 && ' + T, '"D:/a b/check.ps1" && ' + T, T + ' && run.mjs x', 'check.sh one']) assert.match(howToStart([c]).refused ?? 'taken', /^gatelock: [^]*Windows' shell does not run [^]*calls that a success[^]*Nothing ran\.$/, c)
+  for (const c of ['bash ./check.sh && ' + T, 'npm.cmd run a && ' + T, '"C:/Program Files/nodejs/node.exe" a.mjs && ' + T, 'node_modules/.bin/vitest run a && ' + T, 'node a.mjs "x && y.sh" && ' + T, 'cd ../x.y && ' + T]) assert.equal(howToStart([c]).refused, undefined, c)
 })
 test('cause A 2: a cd to another drive inside a quoted command line, which Windows leaves undone without a word, is refused', async () => {
   const { strayCd, howToStart } = await import('./start-words.mjs'), D = 'D:\\work\\copy', T = 'node --test a.test.mjs'
-  for (const c of ['cd C:/x && ' + T, 'cd C:\\x && ' + T, 'cd "c:/a b" && ' + T, T + ' && cd  C:/x && ' + T, 'chdir C:/x && ' + T]) assert.equal(strayCd(c, D)?.toLowerCase(), 'c:', c)
+  for (const c of ['cd C:/x && ' + T, 'cd C:\\x && ' + T, 'cd "c:/a b" && ' + T, T + ' && cd  C:/x && ' + T, 'chdir C:/x && ' + T, 'cd D:/x && cd C:/y && ' + T]) assert.equal(strayCd(c, D)?.toLowerCase(), 'c:', c)
+  // cd /d does change the drive: from then on that one is where the line stands
+  assert.equal(strayCd('cd /d C:/x && ' + T, D), null); assert.equal(strayCd('cd /d C:/x && ' + T + ' && cd D:/y && ' + T, D)?.toLowerCase(), 'd:')
   for (const c of ['cd D:/x && ' + T, 'cd d:\\x && ' + T, 'cd raptor-port && ' + T, 'cd .. && ' + T, 'node C:/x/a.mjs && ' + T, 'node a.mjs "cd C:/x"', T]) assert.equal(strayCd(c, D), null, c)
   // a folder with no drive (Linux) has none to leave
   assert.equal(strayCd('cd C:/x && ' + T, '/home/x'), null)

@@ -1263,6 +1263,10 @@ test('sixth 1: a folder is followed for a push only where it is written out in p
   // …but joined to the push by &&, the push runs only once the command itself has made the folder, and that one nobody can look at yet
   for (const c of ['cd ../gone && git push', 'mkdir ../gone && cd ../gone && git push -u origin HEAD', 'git worktree add ../gone && cd ../gone && git push', 'git -C ../gone push']) for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, 'Bash', gone, from), LOST, c)
   assert.equal(told('cd ../gone && git push origin claude/x', 'Bash', gone, '/repo/other'), 'let through')
+  // a folder only the chat's shell can see (Git Bash's own /tmp) is no missing one: the step works there, so the push is not judged here
+  const own = { ...w, there: cwd => !/^\/tmp/.test(cwd) }
+  for (const c of ['cd /tmp/clone; git push', 'cd /tmp/clone\ngit push origin HEAD', 'pushd /tmp/clone; git push; popd', 'cd /tmp/clone && git push']) for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, 'Bash', own, from), LOST, c)
+  assert.equal(told('cd /tmp/clone; git push origin HEAD:refs/heads/claude/x', 'Bash', own, '/repo/other'), 'let through')
   // known again at a folder written out whole, and where a ( … ) ends; a push that sends nothing is not asked
   for (const c of ['cd "$WT"; cd /repo/other; git push', 'cd "$WT"; git -C /repo/other push', 'cd "$WT" && git push --dry-run', '(cd "$WT" && ls); git push', 'pushd "$WT"; popd; git push']) assert.equal(told(c, 'Bash', w, '/repo/other'), 'let through', c)
   for (const c of ['(cd "$WT" && ls); git push', 'cd "$WT"; cd /repo/one; git push']) assert.match(told(c, 'Bash', w, '/repo/one'), /would land on main/, c)

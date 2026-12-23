@@ -46,12 +46,26 @@ export function unlike(text) {
   const at = ALIKE.exec(text)[0].length, inside = text[at] === '"' ? /[%$`\\\r\n]/.exec(text.slice(at + 1)) : null
   return at >= text.length ? null : inside ? { at: at + 1 + inside.index, sign: inside[0] } : { at, sign: text[at] }
 }
-/** The drive a `cd` in a quoted command line names, where it is not the one the command starts on: Windows' shell keeps a folder for each
- *  drive, so `cd C:/x` typed on D: goes nowhere, says nothing and ends well, and the check after it runs, and may pass, in the wrong folder. */
+/* The steps of a quoted command line that passed `unlike`: each the words between two &&, their quotes off. */
+const stepsOf = text => (text.match(/(?:"[^"]*"|[^\s"&])+|&&/g) ?? []).reduce((all, x) => { if (x === '&&') all.push([]); else all.at(-1).push(x.replace(/"/g, '')); return all }, [[]])
+/** The drive a `cd` in a quoted command line names, where it is not the one the line stands on by then: Windows' shell keeps a folder for
+ *  each drive, so `cd C:/x` typed on D: goes nowhere, says nothing and ends well, and the check after it runs, and may pass, in the wrong
+ *  folder. `cd /d` does change the drive. */
 export function strayCd(text, cwd = process.cwd()) {
-  const on = /^[A-Za-z]:/.exec(cwd)?.[0].toLowerCase()
-  return on ? [...text.matchAll(/(?:^|&&)\s*(?:cd|chdir)\s+"?([A-Za-z]:)/gi)].map(m => m[1]).find(d => d.toLowerCase() !== on) ?? null : null
+  const drive = x => /^[A-Za-z]:/.exec(x ?? '')?.[0].toLowerCase()
+  let on = drive(cwd)
+  for (const [name, a, b] of on ? stepsOf(text) : []) {
+    if (!/^(?:cd|chdir)$/i.test(name)) continue
+    if (/^\/d$/i.test(a)) on = drive(b) ?? on
+    else if (drive(a) && drive(a) !== on) return a.slice(0, 2)
+  }
+  return null
 }
+/* A file named as a program that Windows' shell does not run: it opens it in whatever program is set for that ending, goes on at once, and
+   ends well, so a script that never ran counts as passed. The same on every system: one rule, one table of tests. */
+const notRun = text => stepsOf(text).map(([name = '']) => name).find(name => /\.[A-Za-z]\w*$/.test(name) && !/\.(?:exe|com|cmd|bat)$/i.test(name))
+/* How a script file must end where a check in it fails: said by every answer that sends a command to one. */
+const ENDS = 'where a check that fails must still end it (&& in Bash, and in a .ps1 the line if ($LASTEXITCODE) { exit $LASTEXITCODE } after each)'
 
 /** What to start for these words: { file, args, opts } for spawn, or { refused }, said before anything is waited for. One word
  *  holding a space is a whole command line, for the system's own shell, unless it is a file's name. */
@@ -59,12 +73,14 @@ export function howToStart(words) {
   if (words.length === 1 && /\s/.test(words[0]) && !isFile(resolve(words[0]))) {
     const odd = unlike(words[0]), drive = strayCd(words[0])
     if (!odd && drive) return no(`a quoted command line is run by the system's own shell, and Windows' shell keeps a folder for each drive: from here (${process.cwd().slice(0, 2)}) a cd to ${drive} goes nowhere and says nothing, so the check after it would run in the wrong folder. Give the launcher the folder instead: --in "<the folder>" before the --, or put the command in a script file.`)
-    return odd ? no(`a quoted command line is run by the system's own shell, not by yours, and Windows' shell reads by other rules: a ' is a letter to it, it stops at a line end, a ; joins nothing, and behind a pipe a check's result is lost in any shell (send its output to a file with > instead). So only what every shell reads alike is taken (plain words, "quoted words", && between checks, > to a file), and this one holds ${JSON.stringify(odd.sign)} after ${JSON.stringify(words[0].slice(Math.max(0, odd.at - 40), odd.at))}. Put the command in a script file, where a check that fails must still end it (&& in Bash), and give the launcher the file: bash "<the file>", or "<the file>.ps1".`)
+    const file = odd ? undefined : notRun(words[0])
+    if (file !== undefined) return no(`a quoted command line is run by the system's own shell, and Windows' shell does not run ${file}: it opens it in whatever program is set for that ending, and calls that a success. Put bash in front of a Bash script; give a .ps1 to the launcher by itself, with no quotes round the whole line.`)
+    return odd ? no(`a quoted command line is run by the system's own shell, not by yours, and Windows' shell reads by other rules: a ' is a letter to it, it stops at a line end, a ; joins nothing, and behind a pipe a check's result is lost in any shell (send its output to a file with > instead). So only what every shell reads alike is taken (plain words, "quoted words", && between checks, > to a file), and this one holds ${JSON.stringify(odd.sign)} after ${JSON.stringify(words[0].slice(Math.max(0, odd.at - 40), odd.at))}. Put the command in a script file, ${ENDS}, and give the launcher the file: bash "<the file>", or "<the file>.ps1".`)
       : { file: words[0], args: [], opts: { shell: true } }
   }
   const [first, ...args] = words, name = /\s/.test(first) && isFile(resolve(first)) ? resolve(first) : first
   // Several words, the first a command line: Windows PowerShell has taken the double quotes out of a quoted command on its way here.
-  if (/\s/.test(first) && !isFile(resolve(first))) return no(`the command after "--" arrived as ${words.length} words, and the first is a command line of its own (${JSON.stringify(first)}). A quoted command with double quotes inside it is broken up like this by Windows PowerShell on its way to a program. Put the command in a script file and give the launcher the file.`)
+  if (/\s/.test(first) && !programFile(first)) return no(`the command after "--" arrived as ${words.length} words, and the first is a command line of its own (${JSON.stringify(first)}). A quoted command with double quotes inside it is broken up like this by Windows PowerShell on its way to a program. Put the command in a script file, ${ENDS}, and give the launcher the file.`)
   const file = programFile(name), verbatim = { windowsVerbatimArguments: true }
   if (file && process.platform !== 'win32') return { file: name, args, opts: {} }
   const direct = (exe, list) => ({ file: exe, args: list.map(quote), opts: { ...verbatim, argv0: '"' + exe + '"' } })
