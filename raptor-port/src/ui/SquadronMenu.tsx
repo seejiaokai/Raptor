@@ -62,8 +62,16 @@ export function SquadronMenu({ num }: { num: string }) {
     if (!shown) return
     const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(null) }
     const off = escCloses(() => panel.current, () => { setOpen(null); btn.current?.focus() }, btn.current)
+    /* pressed with the caret in a schedule box, the press only leaves the box (ui/textedit.ts) and nothing holds the keys: the
+       arrows go into the list all the same. The button is not given the keys: after typing, a browser would draw its keyboard
+       ring round it, on a tap too (seen on the phone, 23 Dec 26) */
+    const keys = (e: KeyboardEvent) => {
+      if (document.activeElement !== document.body || discardStanding() || !['ArrowDown', 'ArrowUp'].includes(e.key)) return
+      e.preventDefault(); setOpen({ keyboard: true })
+    }
     document.addEventListener('pointerdown', outside)
-    return () => { document.removeEventListener('pointerdown', outside); off() }
+    document.addEventListener('keydown', keys)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', keys); off() }
   }, [shown])
   if (!many) return <TalonMark num={num} />
   const toggle = (keyboard: boolean) => setOpen(o => (o ? null : { keyboard }))
