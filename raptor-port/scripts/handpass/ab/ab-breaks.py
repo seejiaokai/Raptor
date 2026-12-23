@@ -6,6 +6,8 @@ never the working one (a reviewer reading the code must never see a broken wire)
 The seventh wire (B7) turned nothing red; src/leavewar/ui/repaint.test.tsx was written for it. Results: the evidence
 sheet docs/handpass/2026-09-26-absence.md section 6."""
 import os, subprocess, re, json, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from not_run import must_run
 W = sys.argv[1]
 os.chdir(W)
 
@@ -53,7 +55,7 @@ for name, path, old, new, tests in BREAKS:
     if only and not any(name.startswith(o) for o in only): continue
     edit(path, old, new)
     try:
-        r = subprocess.run('npx vitest run ' + ' '.join(tests) + ' --reporter=verbose', shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
+        r = must_run(subprocess.run('npx vitest run ' + ' '.join(tests) + ' --reporter=verbose', shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600))
         txt = r.stdout + r.stderr
         red = sorted(set(m.strip() for m in re.findall(r'^\s*[×✗]\s+(.+?)(?:\s+\d+ms)?$', txt, re.M)))
         summ = [l.strip() for l in txt.splitlines() if re.search(r'^\s*Tests\s+', l)]

@@ -828,3 +828,23 @@ test('final 2.11: a script holding the self-test is told the pull request runs i
   assert.match(refuse, /^PC DOOR — NOT RUN HERE \(D4430\).*document self-test/)
   assert.doesNotMatch(refuse, /cannot run this one yet/)
 })
+
+// ---- the read of the fixes (chat 551), each first shown failing ------------------------------------------------------------
+test('last 3.7: a runner started by its own file, and a typed holder after env\'s options, are read like any other', () => {
+  const V = 'node node_modules/vitest/vitest.mjs', P = 'node ./node_modules/playwright/cli.js', P2 = 'node node_modules/@playwright/test/cli.js'
+  const held = { owner: 'claude/other — all\nstarted: ' + new Date().toISOString() + '\nholder-pid: ' + process.ppid, ageMs: 1000 }
+  for (const c of [V + ' run', 'CI=1 ' + V + ' run', P + ' test', 'CI=1 ' + P2 + ' test', V + ' run src/a.test.ts src/b.test.ts'])
+    assert.match(verdict(call(c), world())?.refuse ?? 'let through', /D4430/, c)
+  assert.match(verdict(call('CI=1 ' + V + ' run src/a.test.ts'), world({ lock: held }))?.refuse ?? 'let through', /would not be counted/)
+  for (const c of [V + ' run src/a.test.ts', P + ' test e2e/geometry.spec.ts', P + ' show-report', V + ' --version']) assert.equal(verdict(call(c), world()), null, c)
+  for (const c of ['env -u X RAPTOR_GATE_HOLDER=5 npm run build', 'env -i RAPTOR_GATE_HOLDER=5 npm run build', 'timeout 60 env RAPTOR_GATE_HOLDER=5 npm run build'])
+    assert.match(verdict(call(c), world())?.refuse ?? 'let through', /never typed/, c)
+})
+test('last 3.8: node test files handed over one at a time are small jobs, one after another', () => {
+  for (const c of ['ls *.test.mjs | xargs -n1 node --test', 'ls *.test.mjs | xargs -n 1 node --test', 'ls *.test.mjs | xargs -L1 node --test --test-reporter=tap', 'ls *.test.mjs | xargs -I {} node --test {}',
+    "find scripts -name '*.test.mjs' -exec node --test {} \\;", "find scripts -name '*.test.mjs' -exec node --test {} ';'"])
+    assert.equal(verdict(call(c), world()), null, c)
+  for (const c of ['ls | xargs -n1 -P4 node --test', 'ls | xargs -P 4 -n 1 node --test', 'ls | xargs -n1 node --test a.test.mjs', 'ls | xargs -n2 node --test', 'ls | xargs -n 14 node --test',
+    "find scripts -name '*.test.mjs' -exec node --test {} +", "find scripts -name '*.test.mjs' -exec node --test a.test.mjs {} \\;"])
+    assert.match(verdict(call(c), world())?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)/, c)
+})

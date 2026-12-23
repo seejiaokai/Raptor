@@ -801,10 +801,10 @@ async function main() {
     try { state = pc.snapshot() }
     catch (e) { console.error('Cannot read PC bookings: ' + e.message) }
     const light = state?.light ?? [], ports = state?.ports ?? livePorts()
-    if (ours.includes('--json')) return console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null,
-      started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null,
+    if (ours.includes('--json')) return console.log(JSON.stringify({ held: !!s, owner: s ? unvalued(s.owner.split('\n')[0]) : null,
+      started: startedOf(s), kind: kindOf(s) && unvalued(kindOf(s)), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null,
       light, ports, free: state?.free ?? null, reserve: 2, tickets: state?.held, tests: state?.tests, testLimit: 8, lightLimit: 4 }))
-    else if (!s) console.log('free')
+    else if (!s) console.log(state ? 'free' : 'no heavy check, but the PC\'s bookings cannot be read: cannot tell what is running. Ask the running chats.')
     else if (breakReason(s)) console.log(`free: left over from ${unvalued(s.owner.split('\n')[0])}, ` +
       (breakReason(s) === 'gone' ? 'whose run ended without releasing it' : `with no sign of life for ${Math.round(s.ageMs / 60000)} min`) + '. The next check that asks clears it.')
     else {
@@ -830,10 +830,17 @@ async function main() {
   else if (verb === 'report') {
     const { report } = await import('./pc-report.mjs')
     // The bookings as they stand now: this look gives back what nobody holds, and writes it down.
-    let held
-    try { held = (await import('./pc-places.mjs')).createPC().snapshot().held } catch {}
+    let held, unread
+    try { held = (await import('./pc-places.mjs')).createPC().snapshot().held }
+    catch (e) {
+      // Busy, or no access to write: read as they stand. What cannot be read at all is said, with its name.
+      const file = join(recordRoot(), 'places.json')
+      if (e.record === 'broken') unread = e.file
+      try { held = JSON.parse(readFileSync(file, 'utf8')).tickets.filter(t => Number.isFinite(t?.started)) }
+      catch (e) { if (e.code !== 'ENOENT') unread ??= file }
+    }
     const s = status(), pid = Number(/^holder-pid: (\d+)$/m.exec(s?.owner ?? '')?.[1])
-    process.exitCode = report({ held, lock: pid ? { pid, last: s.since, live: !breakReason(s) } : null, root: recordRoot(), history: historyFile(), since: opt('--since'), json: ours.includes('--json'), morning: ours.includes('--morning'),
+    process.exitCode = report({ held, unread, lock: pid ? { pid, started: startedOf(s), last: s.since, live: !breakReason(s) && s.ageMs < 3 * BEAT_MS } : null, root: recordRoot(), history: historyFile(), since: opt('--since'), json: ours.includes('--json'), morning: ours.includes('--morning'),
       who: chat ? 'chat ' + chat : branchName(process.cwd()) })
   }
   else if (verb === 'port') {

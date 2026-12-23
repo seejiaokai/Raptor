@@ -279,11 +279,14 @@ test('final 1.2: the branch of a chat that waited is known however busy the PC i
   const keep = process.env.PATH
   process.env.PATH = process.env.Path = ''
   try {
-    const real = process.cwd()
-    process.chdir(PORT)
+    // a checkout of its own: the one these tests stand in may be on no branch, as GitHub's is for a pull request
+    const real = process.cwd(), repo = join(w.dir, 'repo')
+    fs.mkdirSync(join(repo, '.git'), { recursive: true })
+    fs.writeFileSync(join(repo, '.git/HEAD'), 'ref: refs/heads/claude/mine\n')
+    process.chdir(repo)
     try {
       const pc = createPC({ sample: async () => 0, log() {} })
-      assert.notEqual(pc.branch, 'unknown')
+      assert.equal(pc.branch, 'claude/mine')
     } finally { process.chdir(real) }
   } finally { process.env.PATH = process.env.Path = keep }
   assert.equal(createPC({ sample: async () => 0 }).branch, branchName(process.cwd(), 'unknown'))
@@ -352,6 +355,70 @@ test('final 1.8: only what the door sent to GitHub counts as sent there', async 
   await assert.rejects(startHeavy('unit files', createPC({ sample: async () => 0, log() {} }), { files: [] }), /no unit test file/)
   assert.equal(w.cli(['run', '--why', 'banana'], {}, PORT).status, 2)
   assert.deepEqual(w.lines('refused').map(x => x.way), [null, null, null])
-  assert.equal(w.cli(['run'], {}, PORT).status, 2)
+  // a checkout GitHub can take, made here: where this one is not (a copy with no main) the gate set would really start
+  const repo = join(w.dir, 'repo'), git = (...args) => assert.equal(cp.spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: repo, windowsHide: true }).status, 0, args.join(' '))
+  fs.mkdirSync(join(repo, 'raptor-port/scripts/ci'), { recursive: true })
+  fs.writeFileSync(join(repo, 'raptor-port/scripts/ci/tests-send.mjs'), '')
+  git('init', '-q'); git('add', '-A'); git('commit', '-q', '-m', 'first'); git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  assert.equal(w.cli(['run'], {}, repo).status, 2)
   assert.equal(w.lines('refused').at(-1).way, 'run')
+})
+
+// ---- the read of the fixes (chat 551), each first shown failing ---------------------------------------------------------
+const killed = (at, id, pid, branch, ask, got) => [{ at: at(ask), event: 'ask', id, pid, kind: 'other', why: 'no-route', branch, what: 'x' }, { at: at(got), event: 'got', id }]
+test('last 1.2: a record nobody can read, or one that is busy, is said in the summary, with whom it turned away', t => {
+  const w = world(t), now = Date.now()
+  write(w, ...[1, 2, 3].flatMap(i => [{ at: now - i * MINUTE, event: 'ask', id: 'a' + i, pid: 1, kind: 'other', why: 'no-route', branch: 'claude/one', what: 'x' },
+    { at: now - i * MINUTE, event: 'end', id: 'a' + i, outcome: i === 3 ? 'record-busy' : 'record-broken', waited: 0, ran: 0 }]))
+  assert.match(w.cli(['report']).stdout, /claude\/one — could not start 3 times: the PC's record could not be read \(2\), was busy \(1\)/)
+  // busy: the bookings are read as they stand
+  w.book({ kind: 'walk live.mjs', started: now - 50 * MINUTE })
+  fs.mkdirSync(join(w.root, 'writer'))
+  fs.writeFileSync(join(w.root, 'writer', process.pid + '-x'), '')
+  assert.match(w.cli(['report']).stdout, /still booked after 50 min: walk live\.mjs/)
+  fs.rmSync(join(w.root, 'writer'), { recursive: true })
+  for (const [name, text] of [['places.json', ''], ['ports/4600.json', '']]) {
+    fs.mkdirSync(join(w.root, 'ports'), { recursive: true })
+    const file = join(w.root, name), old = fs.existsSync(file) && fs.readFileSync(file)
+    fs.writeFileSync(file, text)
+    const r = w.cli(['report'])
+    assert.match(r.stdout, RegExp('cannot be read[^\\n]*' + name.replace('.', '\\.')), name)
+    assert.equal(JSON.parse(w.cli(['report', '--json']).stdout).unread.replaceAll('\\', '/').endsWith(name), true)
+    old ? fs.writeFileSync(file, old) : fs.rmSync(file)
+  }
+})
+test('last 1.3: a stopped check ends where the next hold began, whoever cleared its lock', t => {
+  const w = world(t), now = Date.now(), at = min => now - min * MINUTE
+  write(w, ...killed(at, 'a', 1, 'claude/one', 600, 600))
+  // older code cleared it, and writes only the lock's own history
+  fs.writeFileSync(join(w.dir, 'lock-history'), [[500, 99.9], [400, 100], [200, 30]].map(([ended, ms]) => JSON.stringify({ kind: 'e2e', ms: ms * MINUTE, ended: new Date(at(ended)).toISOString() })).join('\n') + '\n')
+  const got = JSON.parse(w.cli(['report', '--json']).stdout)
+  assert.ok(got.had.min <= 720, String(got.had.min))
+  assert.deepEqual(got.had.by.find(x => x.who === 'claude/one')?.min, 0)
+})
+test('last 1.4: a stopped check is told from a program that has its number since', t => {
+  const w = world(t), now = Date.now(), at = min => now - min * MINUTE, had = () => JSON.parse(w.cli(['report', '--json']).stdout).had.longest.map(x => [x.who, x.min, !!x.stopped])
+  const hold = (started, beat) => {
+    fs.mkdirSync(w.lock, { recursive: true })
+    fs.writeFileSync(join(w.lock, 'owner.txt'), `claude/x — y\nstarted: ${new Date(started).toISOString()}\nsession: h\nholder-pid: ${process.pid}\nkind: x\n`)
+    fs.utimesSync(w.lock, new Date(beat), new Date(beat))
+  }
+  // its lock still there, its number a live program's: no sign of life for 100 minutes
+  write(w, ...killed(at, 'a', process.pid, 'claude/one', 110, 110))
+  hold(at(110), at(100))
+  assert.deepEqual(had(), [['claude/one', 10, true]])
+  assert.match(w.cli(['report']).stdout, /stopped by force; about this long/)
+  // its lock cleared, and the next check has the same number and the PC
+  write(w, ...killed(at, 'a', process.pid, 'claude/one', 110, 110), { at: at(60), event: 'broke', pid: process.pid, last: at(100) }, ...killed(at, 'b', process.pid, 'claude/two', 60, 60))
+  hold(at(60), now)
+  assert.deepEqual(had(), [['claude/two', 60, false], ['claude/one', 10, true]])
+})
+test('last 1.6: the hold\'s command keeps its values to itself in every form, and more shapes of a key', t => {
+  const w = world(t)
+  fs.mkdirSync(w.lock)
+  fs.writeFileSync(join(w.lock, 'owner.txt'), `claude/heavy — API_KEY=abc123 run\nstarted: ${new Date().toISOString()}\nsession: h\nholder-pid: ${process.ppid}\nkind: API_KEY=abc123 node x.mjs\n`)
+  assert.doesNotMatch(w.cli(['status', '--json']).stdout, /abc123/)
+  for (const text of ['curl -uuser:hunter2 x', 'run sk-ant-api03-hunter2', 'run glpat-hunter2', 'API_KEY=`cat hunter2` run', "${env:API_KEY} = 'hunter2'; run", 'x --auth hunter2'])
+    assert.doesNotMatch(doorway.shown(text), /hunter2/, text)
+  assert.match(doorway.shown('git log --author someone -u src/a.ts'), /someone -u src\/a\.ts/)
 })

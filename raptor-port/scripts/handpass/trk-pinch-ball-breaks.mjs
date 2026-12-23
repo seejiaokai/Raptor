@@ -8,6 +8,7 @@
 */
 import { readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { execSync } from 'node:child_process'
+import { mustRun } from '../pc-door.mjs'
 import { dirname, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CORE = resolve(ROOT, 'src/tracker/app/core.js')
 const URL = process.env.HP_URL || 'http://localhost:4180'
-const sh = (cmd, env = {}) => { try { return execSync(cmd, { cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 }) } catch (e) { return (e.stdout || '') + (e.stderr || '') } }
+const sh = (cmd, env = {}) => { try { return execSync(cmd, { cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 }) } catch (e) { mustRun(e); return (e.stdout || '') + (e.stderr || '') } }
 
 /* the smoke suite's [TRK-PINCH-DRAGS-BALL] block, run alone */
 const BLOCK = resolve(ROOT, 'scripts/tracker/_smoke-block.mjs')

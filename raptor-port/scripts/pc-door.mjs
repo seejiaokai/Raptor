@@ -121,17 +121,17 @@ export const firstWaiting = (root, me) => readLine(root).find(e => isWaiting(e) 
    fails anything. A command is cut, and the values of its settings are left out: they can hold a key. */
 export const recordRoot = () => process.env.RAPTOR_PC_RECORD || (process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')) + '.record'
 export const NOTES = 'door.jsonl'
-const VALUE = /(?:"[^"]*"|'[^']*'|\$\([^)]*\)|[^\s;&|"'])+/.source
-const SECRET = '(?:token|pass(?:word|wd)?|secret|key|authorization)'
+const VALUE = /(?:"[^"]*"|'[^']*'|`[^`]*`|\$\([^)]*\)|[^\s;&|"'])+/.source
+const SECRET = '(?:token|pass(?:word|wd)?|secret|key|auth(?:orization)?(?!\\w))'
 // Cut first: a pattern's time grows with the square of a long word's length, and the guard has 30 seconds in all.
 export const unvalued = text => String(text).slice(0, 2000).replace(/[\r\n]+/g, ' ')
   .replace(/(\/\/)[^\s\/@"']+@/g, '$1…@')
   .replace(/\b(Bearer|Basic)\s+[^\s"']+/gi, '$1 …')
-  .replace(/\b(?:gh[pousr]|github_pat)_\w+/g, '…')
+  .replace(/\b(?:(?:gh[pousr]|github_pat)_|sk-|glpat-)[\w-]+/g, '…')
   .replace(RegExp('([?&][\\w.-]*' + SECRET + '[\\w.-]*=)[^\\s&"\']+', 'gi'), '$1…')
   .replace(RegExp('([\\w-]*' + SECRET + '[\\w-]*["\']?\\s*:\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
-  .replace(/(\s(?:-u|--user)[=\s]+)[^\s:]+:\S+/g, '$1…')
-  .replace(RegExp('(\\$env:\\w+\\s*=\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
+  .replace(/(\s(?:-u|--user[=\s])\s*)[^\s:]+:\S+/g, '$1…')
+  .replace(RegExp('(\\$\\{?env:\\w+\\}?\\s*=\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
   .replace(RegExp('((?:^|[\\s;&("\'])[A-Za-z_]\\w*=)(?:' + VALUE + ')', 'g'), '$1…')
   .replace(RegExp('(\\s--?[\\w-]*' + SECRET + '[=\\s]\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
 /** A command as it may be shown: to another chat, in the record, in his summary. */
@@ -240,8 +240,8 @@ export const say = {
   },
   recordBusy: 'PC BUSY — NOT RUN: the PC\'s record is being written by another program. Your place in line is kept for 15 minutes: do other work, and ' +
     'ask again with the same command in about a minute, in the background.',
-  recordBroken: (file, why) => `PC BUSY — NOT RUN: the PC's record cannot be read (${slash(file)}: ${why}). Asking again will not help. Once no walk, ` +
-    'browser test, build or install is running on this PC, rename that file; the next ask makes a new one.',
+  recordBroken: (file, why) => `PC BUSY — NOT RUN: the PC's record cannot be read (${slash(file)}: ${why}). Asking again will not help, and nothing ` +
+    'on this PC can say what is running now. Ask every running chat: once none has a walk, browser test, build or install on, rename that file. The next ask makes a new one.',
   /** The wait is over with no PC. job: 'heavy', 'walk', 'browser', 'test file' or 'light'; asks: how often this check has asked;
    *  early: it left before its time, because what it waits for cannot end within it. */
   gaveUp({ job, kind, on, waited, asks = 1, files, early }) {
@@ -541,11 +541,21 @@ export function nodeTestFiles(w, p) {
 }
 const nodeAt = (w, p) => /^node(\.exe)?$/i.test(basename(w[p] || ''))
 const programAt = (w, p) => basename(w[p] || '').toLowerCase().replace(/\.exe$/, '')
+/* Does it hand node one file at a time, one after another: `xargs -n1`, `find … -exec … \;`? `own`: its words before node. */
+function oneByOne(tool, own, rest) {
+  if (rest.some(x => !x.startsWith('-') && x !== '{}' && !/^[\\;]+$/.test(x))) return false
+  if (tool === 'find') return own.at(-1) === '-exec' && /^[\\;]+$/.test(rest.at(-1))
+  const line = own.join(' ')
+  return /(?:^| )(?:-[nL] ?1|--max-(?:args|lines)[= ]1|-I ?\S+|--replace(?:=\S+)?)(?= |$)/.test(line) && !/(?:^| )(?:-P|--max-procs)/.test(line)
+}
 /** The same count for the command at `p`, and for one that hands node its files: xargs, find -exec (what they hand over is
  *  not on the line, so it cannot be counted) and PowerShell's Start-Process. */
 export function nodeTests(w, p) {
   const tool = programAt(w, p)
-  if (tool === 'xargs' || tool === 'find') return w.some((_, i) => i > p && nodeAt(w, i) && nodeTestFiles(w, i) != null) ? Infinity : null
+  if (tool === 'xargs' || tool === 'find') {
+    const at = w.findIndex((_, i) => i > p && nodeAt(w, i) && nodeTestFiles(w, i) != null)
+    return at < 0 ? null : oneByOne(tool, w.slice(p + 1, at), w.slice(at + 1)) ? 1 : Infinity
+  }
   if (tool === 'start-process' || tool === 'saps') {
     const words = []
     for (let i = p + 1; i < w.length; i++) {
@@ -598,14 +608,24 @@ export function fedScript(all, p, pipeIn = '') {
 }
 /** Did a check that was started from another program not run at all? Break scripts judge by a failed run: a refusal or a wait
  *  given up is neither a pass nor a break caught. `r` is spawnSync's result, or what execSync threw. */
+const NOT_RUN = /^PC (?:DOOR|BUSY) — NOT RUN/m
 export function notRun(r) {
   const text = String(r?.stderr ?? '') + String(r?.stdout ?? '')
-  return (r?.status === 75 || r?.status === 2) && /^PC (?:DOOR|BUSY) — NOT RUN/m.test(text) ? text : null
+  return (r?.status === 75 || r?.status === 2) && NOT_RUN.test(text) ? text : null
 }
 /** The same, for a script: it says so and ends with that code. Called once the broken file is put back. */
 export function stopIfNotRun(r) {
   const text = notRun(r)
   if (!text) return
-  console.error(text.slice(text.search(/^PC (?:DOOR|BUSY) — NOT RUN/m)).trimEnd() + '\nNo break was judged from this one on.')
+  console.error(text.slice(text.search(NOT_RUN)).trimEnd() + '\nNo break was judged from this one on.')
   process.exit(r.status)
+}
+/** The same, called while the file is still broken: it throws, so the script's own `finally` puts the file back. `r` may be a
+ *  walk's, which ends with 1 where a runner ends with 2 or 75. Gives `r` back. scripts/handpass/not_run.py is its twin. */
+export function mustRun(r) {
+  const text = String(r?.stderr ?? '') + String(r?.stdout ?? '')
+  if (r?.status === 0 || !NOT_RUN.test(text)) return r
+  const e = Error('not run')
+  e.stack = text.slice(text.search(NOT_RUN)).trimEnd() + '\nNo break was judged from this one on.'
+  throw e
 }

@@ -94,10 +94,7 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
       if (/^\$env:RAPTOR_GATE_HOLDER\s*=/i.test(w.join(' '))) typedKey = true
       if (/^\$env:CI\s*=/i.test(w.join(' '))) vars.ci = '1'
     } else {
-      for (const arg of w[0] === 'env' ? w.slice(1) : w) {
-        if (!/^[A-Za-z_]\w*=/.test(arg)) break
-        if (arg.startsWith('RAPTOR_GATE_HOLDER=')) typedKey = true
-      }
+      if (w.slice(0, commandIndex(w)).some(arg => arg.startsWith('RAPTOR_GATE_HOLDER='))) typedKey = true
     }
     out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, typedKey, pipeIn: pipeIn || '',
       original: depth===0 && ends ? {cmd,ends} : null });
@@ -277,6 +274,9 @@ function needAt(w, p, cwd, warn, seen) {
     a = a?.replace(/\\/g,'/')
     if (!a || /(?:^|\/)scripts\/(?:ci\/walk-send|gatelock|pc-places)\.mjs$/i.test(a)) return null
     if (SELF_TEST.test(a)) return held('document self-test')
+    // The runners by their own files: what `npx` starts.
+    const runner = /(?:^|\/)node_modules\/(?:(vitest)\/vitest\.mjs|(?:@playwright\/test|playwright)\/cli\.js)$/.exec(a)
+    if (runner) return needAt([runner[1] ?? 'playwright', ...w.slice(w.findIndex((x, i) => i > p && x.replace(/\\/g, '/') === a) + 1)], 0, cwd, warn, seen)
     const own = /(?:^|\/)(?:tracker\/(smoke)\.mjs|probes\/(?:(perf)-port|(run)|(adapted)\/run-all)\.cjs|ci\/(probes)-gate\.mjs)$/.exec(a)
     if (own) return held(own[1] ? 'Tracker smoke' : own[2] ? 'speed check' : own[3] ? 'one probe' : 'adapted probes')
     if (!preload && /(?:^|\/)scripts\/(?:handpass|drawcheck)\/.*\.[cm]?js$/i.test(a)) return 'walk'

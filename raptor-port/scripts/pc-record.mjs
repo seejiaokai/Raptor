@@ -1,6 +1,6 @@
 // Step 2 measurement and port formats remain readable by older branches.
 import { atomic, createPC, endRefused, enterHold, noteInside, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
-import { asTyped, DoorRefused, files as named } from './pc-door.mjs'
+import { asTyped, DoorRefused } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -19,6 +19,8 @@ function create(file, ticket) {
   try { linkSync(temp, file) } finally { try { unlinkSync(temp) } catch {} }
 }
 
+/* A file whose text makes no sense never repairs itself: it is named, as the bookings' own file is (pc-places `bookings`). */
+const unreadable = (e, file) => e.code ? e : Object.assign(e, { record: 'broken', file })
 export function liveLight(base = root(), strict = false) {
   const tickets = []
   try {
@@ -32,7 +34,7 @@ export function liveLight(base = root(), strict = false) {
         // Step 2 writers do not refresh. SIMPLE jobs refresh their own entry instead.
         if (Date.now() - t.started >= 15 * minute) unlinkSync(file)
         else tickets.push(t)
-      } catch (e) { if (strict && e.code !== 'ENOENT') throw e } // Another command can end during the scan.
+      } catch (e) { if (strict && e.code !== 'ENOENT') throw unreadable(e, join(base, 'light', name)) } // Another command can end during the scan.
     }
   } catch (e) { if (strict && e.code !== 'ENOENT') throw e }
   return tickets.sort((a, b) => a.started - b.started)
@@ -94,10 +96,16 @@ export default async function setup(project, pc) {
   // `related` and --changed choose the files themselves: vitest has them by now, and finding them again takes it half a minute.
   const chosen = config?.related?.length || config?.changed
   if (typed?.[0] === 'list') {
-    // It lists the tests of the files named, running none: a small job. With none named it loads every test file there is.
-    if (named(typed, 1).length) kind = 'unit file'
-    else return ownExclusive() ? undefined : endRefused(new DoorRefused('PC DOOR — NOT RUN: listing every test loads every test file. ' +
-      'For the files alone: npx vitest list --filesOnly. For the tests, name a file.'))
+    // It runs no test but loads every file it lists, and vitest has those by now: one is a small job, however it was named.
+    files = vitest.state.getPaths()
+    if (files.length === 1) kind = 'unit file'
+    else if (ownExclusive()) return
+    else {
+      const e = new DoorRefused(`PC DOOR — NOT RUN (D4430): listing these tests loads ${files.length} test files at once. ` +
+        'For the files alone: npx vitest list --filesOnly. For the tests, name one file.')
+      if (pc) throw e
+      return endRefused(e)
+    }
   } else if (filters?.length || chosen) {
     const hits = chosen ? vitest.state.getPaths().map(moduleId => ({ moduleId }))
       : vitest.globTestSpecifications ? await vitest.globTestSpecifications(filters) : null
@@ -155,7 +163,7 @@ export function livePorts(base = root()) {
         // Idle reservations expire at 12 hours, FULL's old ones too (D4030).
         if (!t.automatic && expired(t) && !booked(base, t.port)) removePort(file, expired)
         else ports.push(t)
-      } catch (e) { if (e.code !== 'ENOENT') throw e }
+      } catch (e) { if (e.code !== 'ENOENT') throw unreadable(e, file) }
     }
   } catch (e) {
     // Status falls back here after the writer lock failed. If the record

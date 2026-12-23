@@ -322,6 +322,9 @@ jobs:
             !/raptor-port/docs/mock/
             !/raptor-port/scripts/handpass/
             /raptor-port/scripts/handpass/walk-late.mjs
+            /raptor-port/scripts/handpass/**/*break*.mjs
+            /raptor-port/scripts/handpass/**/*break*.py
+            /raptor-port/scripts/handpass/not_run.py
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -360,6 +363,10 @@ jobs:
       - name: Chosen tests send
         working-directory: raptor-port
         run: node --test scripts/ci/tests-send.test.mjs
+      # The PC's door asks whether GitHub could take this folder: a commit shared with origin/main, which this download of one
+      # commit has not got ([PC-DOOR], D4430). Its own commit stands in.
+      - name: Give the door a main to compare with
+        run: git update-ref refs/remotes/origin/main HEAD
       - name: PC bookings and push guard
         working-directory: raptor-port
         run: node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs scripts/pc-door.test.mjs scripts/pc-line.test.mjs scripts/pc-dead.test.mjs scripts/pc-report.test.mjs

@@ -524,3 +524,25 @@ test('final 1.6: a look at the lock at the wrong moment fails neither the hand-o
   left = 0
   assert.equal(fs.existsSync(w.lock), false)
 })
+test('last 3.5: with a record nobody can read, no words say the PC is free or that a repair is safe by itself', async t => {
+  const w = world(t)
+  fs.writeFileSync(join(w.root, 'places.json'), '{')
+  const e = await w.ask('claude/heavy').then(() => assert.fail('taken'), e => e)
+  assert.match(e.message, /[Aa]sk every running chat/)
+  const r = cp.spawnSync(process.execPath, [join(PORT, 'scripts/gatelock.mjs'), 'status'], { cwd: w.dir, encoding: 'utf8', env: process.env, windowsHide: true })
+  assert.doesNotMatch(r.stdout, /^free/m)
+  assert.match(r.stdout, /cannot tell what is running/)
+})
+test('last 1.5: any file of the record nobody can read is named, with what to do', async t => {
+  const w = world(t)
+  for (const name of ['light/11111111-1111-4111-8111-111111111111.json', 'ports/4600.json']) {
+    const file = join(w.root, name)
+    fs.mkdirSync(join(file, '..'), { recursive: true })
+    fs.writeFileSync(file, '')
+    const e = await w.ask('claude/heavy').then(() => assert.fail('taken'), e => e)
+    assert.equal(e.busy, true, String(e))
+    assert.ok(e.message.replaceAll('\\', '/').includes(name), e.message)
+    assert.match(e.message, /^PC BUSY — NOT RUN[^]*rename/)
+    fs.rmSync(file)
+  }
+})

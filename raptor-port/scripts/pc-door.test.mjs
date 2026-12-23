@@ -597,3 +597,54 @@ test('final 2.12: run inside its own hold is refused at once; its refusal keeps 
   const end = fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).filter(x => x.event === 'end').at(-1)
   assert.equal(end.outcome, 'failed')
 })
+
+// ---- the read of the fixes (chat 551), each first shown failing ---------------------------------------------------------
+test('last 3.2: every break script stops on a check that did not run, whatever it runs and whatever it is written in', t => {
+  const dir = join(PORT, 'scripts/handpass'), own = f => fs.readFileSync(join(dir, f), 'utf8')
+  const all = fs.readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => /break[^/]*\.(?:mjs|py)$/.test(f))
+  const judges = all.filter(f => /spawnSync|execSync|subprocess/.test(own(f)))
+  assert.ok(judges.length >= 23, judges.join())
+  for (const f of judges) assert.match(own(f), /\b(?:stopIfNotRun|mustRun|must_run)\(/, f)
+  // the real ones, in a stand-in project whose vitest and Playwright are ones the door refused or that gave up
+  const { dir: box } = pcWorld(t), bin = join(box, 'node_modules/.bin'), env = { ...process.env }
+  for (const d of ['src/ui', 'src/engine', 'node_modules/.bin'].map(d => join(box, d))) fs.mkdirSync(d, { recursive: true })
+  const fake = join(box, 'fake.mjs')
+  for (const tool of ['vitest', 'playwright']) {
+    fs.writeFileSync(join(bin, tool + '.cmd'), `@node "${fake}" %*\r\n`)
+    fs.writeFileSync(join(bin, tool), `#!/bin/sh\nexec node "${fake.replaceAll('\\', '/')}" "$@"\n`, { mode: 0o755 })
+  }
+  const page = join(box, 'src/ui/LogicPage.tsx'), oil = join(box, 'src/engine/oil.ts')
+  const cases = [['breaks-logic-fixes-browser.mjs', page, "        if (rebuilding.current) return   // taken off the page", []],
+    ['ows-break.py', oil, 'scIntime(f.br,scWin[0],lead)', ['B28']]]
+  for (const [code, words] of [[75, 'PC BUSY — NOT RUN: waited'], [2, 'PC DOOR — NOT RUN HERE (D4430)']]) for (const [script, file, text, args] of cases) {
+    fs.writeFileSync(file, text)
+    fs.writeFileSync(fake, `console.error(${JSON.stringify(words)}); process.exit(${code})`)
+    const r = cp.spawnSync(script.endsWith('.py') ? 'python' : process.execPath, [join(dir, script), ...args], { cwd: box, encoding: 'utf8', env, windowsHide: true, timeout: 60_000 })
+    if (r.error?.code === 'ENOENT') continue                                     // a machine with no python
+    assert.notEqual(r.status, 0, script)
+    assert.ok((r.stdout + r.stderr).includes(words), script + ': ' + r.stdout + r.stderr)
+    assert.doesNotMatch(r.stdout, /RED|GREEN|CAUGHT/, script)
+    assert.equal(fs.readFileSync(file, 'utf8'), text, script + ': the file put back')
+  }
+})
+test('last 3.3: a break script never cuts its tests short while they wait for the PC', () => {
+  const dir = join(PORT, 'scripts/handpass')
+  for (const f of fs.readdirSync(dir).filter(f => /break.*\.mjs$/.test(f))) {
+    const text = fs.readFileSync(join(dir, f), 'utf8')
+    for (const [line] of text.matchAll(/^.*vitest.*\btimeout: .*$/gm)) assert.match(line, /timeout: \w+ \+ .*waitLimit\(\)/, f)
+  }
+})
+test('last 3.4: vitest list is known for the files it loads, whatever was typed', async t => {
+  const { root } = pcWorld(t), argv = process.argv
+  t.after(() => { process.argv = argv })
+  const lists = (files, ...typed) => {
+    process.argv = [argv[0], VITEST, 'list', ...typed]
+    return { isRootProject: () => true, vitest: { config: {}, state: { getPaths: () => files.map(f => join(PORT, f).replaceAll('\\', '/')) } } }
+  }
+  for (const typed of [['src/ui'], ['t'], ['--json', 'out.json'], []])
+    await assert.rejects(setupUnits(lists(three, ...typed), createPC(quiet)), /NOT RUN[^]*3 test files[^]*--filesOnly/, typed.join(' '))
+  const pc = createPC(quiet), done = await setupUnits(lists(three.slice(0, 1), 'src/ui/a'), pc)
+  assert.deepEqual(pc.snapshot().light.map(x => x.kind), ['unit file'])
+  await done()
+  assert.ok(root)
+})

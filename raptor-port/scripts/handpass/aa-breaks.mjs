@@ -6,7 +6,7 @@
 //   node scripts/handpass/aa-breaks.mjs            (from raptor-port/; about five minutes)
 import { execSync, spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { stopIfNotRun } from '../pc-door.mjs'
+import { stopIfNotRun, waitLimit } from '../pc-door.mjs'
 
 const sh = (c) => execSync(c, { encoding: 'utf8' })
 if (sh('git status --porcelain -- src').trim()) { console.log('REFUSED: src/ has uncommitted changes — commit first, so every break can be put back from git'); process.exit(2) }
@@ -103,7 +103,7 @@ for (const [name, file, from, to, tests] of BREAKS) {
   if (src.split(from).length !== 2) { console.log(`SKIP   ${name} — the text to break is not there exactly once in ${file}`); green++; continue }
   writeFileSync(file, src.replace(from, to))
   let r
-  try { r = spawnSync('npx', ['vitest', 'run', ...tests], { encoding: 'utf8', shell: true, timeout: 240000 }) }
+  try { r = spawnSync('npx', ['vitest', 'run', ...tests], { encoding: 'utf8', shell: true, timeout: 240000 + waitLimit() }) }
   finally { writeFileSync(file, src) }
   stopIfNotRun(r)
   const out = (r.stdout || '') + (r.stderr || '')
