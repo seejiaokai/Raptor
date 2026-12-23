@@ -87,8 +87,25 @@ const TABLE: [string, string, string][] = [
 describe('the table of faults, and the rules', () => {
   it.each(TABLE)('%s: %s', (_, line, want) => { expect(answer(line, want.split(' ').filter(x => x !== 'n').length === 3 ? THREE : TWO)).toBe(want) })
   it('D504 a callsign keeps its formation\'s meaning in remarks too: the line is that formation\'s', () => {
-    for (const s of ['IN TIME 0900, VL TO DO WX', 'IN TIME 0900 VL BRIEF 1020', '0900H: FIRST WAVE IN TIME, VL TO DO WX/NOTAMS']) expect(answer(s), s).toBe('0900 -')
-    for (const s of ['VL IN TIME 0900 MEET RU 1130', 'VL IN TIME 0900, STEP WITH RU']) expect(answer(s), s).toBe('0900 0900')
+    for (const s of ['IN TIME 0900 VL BRIEF 1020', '0900 IN TIME VL WX/NOTAMS', 'VL WX/NOTAMS, IN TIME 0900', 'VL BFM, IN TIME 0900']) expect(answer(s), s).toBe('0900 -')
+    for (const s of ['VL IN TIME 0900 MEET RU 1130', 'VL IN TIME 0900, STEP WITH RU', 'VL IN TIME 0900 JOIN RU FOR LUNCH', 'VL IN TIME 0900, RU TO DO WX']) expect(answer(s), s).toBe('0900 0900')
+  })
+  /* his answer of 24 Dec 26, over D504 as it was built: RU was left with no in-time, and nothing said so */
+  it('D4473 the whole wave\'s in-time stays the wave\'s where a formation is only given a job, in either order', () => {
+    for (const s of ['IN TIME 0900, VL TO DO WX', 'VL TO DO WX, IN TIME 0900', '0900H: FIRST WAVE IN TIME, VL TO DO WX/NOTAMS', 'IN TIME 0900 RU BRING NVG', 'RU TO BRING NVG. IN TIME 0900', 'IN TIME 0900, VL/RU TO DO WX', 'VL TO DO WX, 0900 IN TIME', 'IN TIME 0900 VL TO COLLECT MAPS']) {
+      expect(answer(s), s).toBe('0900 0900'); expect(readLine(s, ['VL', 'RU']).map(r => [r.targets, r.names]), s).toEqual([[[], []]])
+    }
+    /* the formation's own stays its own */
+    for (const s of ['VL IN TIME 0900', '0900 VL', 'VL, IN TIME 0900', 'IN TIME 0900 VL', 'IN TIME 0900, VL', 'VL TO BE IN TIME 0900', 'VL TO REPORT, IN TIME 0900', 'VL IN TIME 0900 TO DO WX']) expect(answer(s), s).toBe('0900 -')
+    /* one with a time of its own keeps it; two in-times, each beside a job, are each that formation's */
+    expect(answer('IN TIME 0900, VL TO DO WX, RU IN TIME 1000', THREE)).toBe('0900 1000 0900')
+    expect(answer('VL TO DO WX, IN TIME 0900. RU TO DO NOTAMS, IN TIME 1000')).toBe('0900 1000')
+    /* the job's own time is no in-time: nobody is in later than the wave */
+    for (const s of ['IN TIME 0900 VL TO DO WX BY 1000', 'IN TIME 0900, VL TO DO WX AT 1000', 'IN TIME 0900: VL TO DO WX BY 1000', '0900H: IN TIME VL TO SET UP BY 0930H', 'IN TIME 0900 VL TO COLLECT NVG BY 1000']) expect(answer(s), s).toBe('0900 0900')
+  })
+  it('PLUS, and a + after a count of jets, join two formations as AND does', () => {
+    for (const s of ['VL PLUS RU IN TIME 0910', 'VL (4) + RU (2) IN TIME 0910', 'VL (4) & RU (2) IN TIME 0910', '0910 VL PLUS RU']) expect(answer(s), s).toBe('0910 0910')
+    expect(answer('VL IN TIME 0910 PLUS WX')).toBe('0910 -')
   })
   it('a name left out is bold no more than it is in, and a reading handed out is the caller\'s own', () => {
     const css = ['VL', 'RU'], a = readLine('ALL BUT RU IN TIME 0900', css), b = () => readLine('VL IN TIME 0900', css)
@@ -1447,7 +1464,9 @@ IN TIME 0900 VL SET UP BY 0930, IN TIME 1000 RU => 0900 1000
 0900 IN TIME VL SIM 1030, 1000 IN TIME RU => 0900 1000
 IN TIME 0900 VL IN TIME 1000 RU => 0900 1000
 IN TIME 0900, VL 1000 => 1000 0900
-IN TIME 0900, VL SIM 1020 => 1020 0900
+IN TIME 0900, VL SIM 1020 => 0900 0900
+VL TO DO WX, IN TIME 0900 => 0900 0900
+IN TIME 0900, RU SIM 1000 => 0900 0900
 0900 VL, RU 1000 => 0900 1000
 VL IN TIME 0830, ALL IN TIME 0900 => 0830 0900
 VL IN TIME 0830. IN TIME 0900. => 0830 0900
@@ -1783,18 +1802,18 @@ IN TIME 0900 VL DOORS 1200 => 0900 -
 IN TIME 0900 VL TAXI 1220 => 0900 -
 IN TIME 0900 VL LAND 1400 => 0900 -
 IN TIME 0900 VL GYM 1000 => 0900 -
-IN TIME 0900 VL TO COLLECT NVG BY 1000 => 0900 -
-IN TIME 0900 VL TO DO WX BY 1000 => 0900 -
+IN TIME 0900 VL TO COLLECT NVG BY 1000 => 0900 0900
+IN TIME 0900 VL TO DO WX BY 1000 => 0900 0900
 IN TIME 0900 VL SET UP BY 0930, IN TIME 1000 RU => 0900 1000
 IN TIME 0900 FOR VL, SIM 1020 => 0900 -
 IN TIME 0900 VL, 1000 WX => 0900 -
-IN TIME 0900: VL TO DO WX BY 1000 => 0900 -
+IN TIME 0900: VL TO DO WX BY 1000 => 0900 0900
 REPORT 0900 VL SIM 1020 => 0900 -
 0900 IN TIME VL SIM 1020 => 0900 -
 0900 IN TIME VL WX BY 0930 => 0900 -
 0900H IN TIME VL + WX/NOTAMS BY 0930H => 0900 -
 0900 IN TIME: VL, WX BY 0930 => 0900 -
-0900H: IN TIME VL TO SET UP BY 0930H => 0900 -
+0900H: IN TIME VL TO SET UP BY 0930H => 0900 0900
 0900 VL SIM 1020 => 0900 -
 0900 VL WX BY 0930 => 0900 -
 0900H: VL IN TIME, WX BY 0930H => 0900 -
@@ -1963,8 +1982,7 @@ VL RU TG 0900 1000 1030 => 0900 1000 1030 => 0900 0900 0900
 @VL=12:40,RU=13:40
 0830H: VL WX, 0900H: ALL IN => 0830 0900 => 0830 -
 0830 VL SET UP, 0900 IN TIME => 0830 0900 => 0830 -
-VL TO DO WX AT 0830, IN TIME 0900 => 0830 0900 => 0900 -
-VL TO DO WX, IN TIME 0900 => 0900 0900 => 0900 -
+VL TO DO WX AT 0830, IN TIME 0900 => 0830 0900 => 0900 0900
 0800 RU TO SET UP, 0900 ALL IN => 0900 0800 => - 0800
 IN TIME 0900 BRIEF 1020 VL, IN TIME 1000 BRIEF 1120 RU => 0900 1000 => 1000 1000
 IN TIME 0900 BRIEF 1020 VL IN TIME 1000 BRIEF 1120 RU => 0900 1000 => 1000 1000
@@ -2026,7 +2044,6 @@ WX BRIEF 0830 BY VL. RU 0930. => - 0930 => 0930 0930
 WX BRIEF 0830 VL, IN TIME 0900 => 0900 0900 => 0900 -
 WX BRIEF 0830, ALL 0900 => 0900 0900 => - -
 IN TIME 0900 VL + WX 0930, IN TIME 1000 RU + BIRDS 1030 => 0900 1000 => 0900 1030
-IN TIME 0900, RU SIM 1000 => 0900 0900 => 0900 1000
 VL IN TIME 0900, RU SAME => 0900 - n => 0900 0900
 VL 0900 SELF BRIEF => 0900 - => - -
 IN TIME 0900 BRIEF 1020 VL. IN TIME 1000 BRIEF 1120 RU. => 0900 1000 => 1000 1000
