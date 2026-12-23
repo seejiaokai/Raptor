@@ -797,5 +797,22 @@ for (const [label, viewport, touch] of SIZES.filter(s => s[0] === 'phone 390' ||
       await works(page); await page.waitForTimeout(400)
       expect(await winBox(page, PW), 'and when it goes').toEqual(b1)
     })
+    test('a Leave War window as tall as the screen allows, never moved: held shorter below the warning, its foot where it was', async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: 640 })   // short enough for the settings to fill it
+      await login(page); await go(page, 'leavewar')
+      const SET = '[data-testid="settings-sheet"]'
+      const b = page.locator('[data-testid="settings-open"]')
+      if (touch) await b.tap(); else await b.click()
+      await expect(page.locator(SET)).toBeVisible()
+      const b0 = await winBox(page, SET)
+      await failSaves(page)
+      const foot = await bandFoot(page, BAR)
+      expect(b0[1], 'it stood where the warning comes (or this test proves nothing)').toBeLessThan(foot)
+      await expect.poll(() => top(page, SET), { message: 'just below the warning' }).toBe(foot + 8)
+      const b1 = await winBox(page, SET)
+      expect(Math.abs(b1[1] + b1[3] - b0[1] - b0[3]), 'its foot where it was').toBeLessThanOrEqual(1)
+      await works(page)
+      await expect.poll(() => winBox(page, SET), { message: 'its size back' }).toEqual(b0)
+    })
   })
 }
