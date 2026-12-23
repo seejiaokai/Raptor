@@ -203,8 +203,8 @@ one stands.**
   goes nowhere, says nothing, and the check runs in the wrong folder. Refused, naming `--in`.
 - **Cause B: the guard kept a belief where its reading ended:** a name's old value, a move that failed, `$(…)/..` folded away. **The rule:** a folder is
   followed for a push only where it is written out in plain letters. From any other folder step on, a push that does not name its branch is
-  told to name it. A folder that is not there moves nothing, except before `&&`. A guess from names still decides only which script the
-  lock side reads.
+  told to name it. A folder that cannot be seen from here (not there, made by the same command, a `*`, Git Bash's `/tmp`) is not known either.
+  A guess from names still decides only which script the lock side reads. The folder `--in` gives the launcher is read the same way.
 - **What stands behind the guard:** GitHub's own rule on `main` (nobody can bypass it) refuses a push of any commit whose checks are not green, a
   forced push and a deletion. A stray push can only publish work that is already green, without his word.
 - **Cause C:** a PowerShell block is a loop's by the words at its own bracket depth, so a loop inside `( … )` is one. The loop's answer no longer
@@ -213,9 +213,13 @@ one stands.**
   refused; of 121 plain pushes 112 follow a folder written out, none a name.
 - **Tests, over the families:** 'cause A', 'cause A 2', 'sixth 1' (504 lines: every way a name comes to hold a folder by every way a push leans on it),
   'sixth 2' in two files, 'fifth 2', 'third 4', 'fifth 5' (real runs in both shells). Seven failed on the code before. 23 parts taken out one at a time, 22
-  noticed; the last (`cd -` forgetting what was lost) changes no answer. **Expected answers that changed (D4303), under D4430:** 'sixth 1'
-  (new with 5bb5e137d3, never live) followed `W=…; cd "$W" && git push` and now has it refused once; `cd <a folder not there>; git push` was refused
-  and is judged where it stands.
+  noticed; the last (`cd -` forgetting what was lost) does change an answer, as a reader showed, and has its row now. **Expected answer that
+  changed (D4303), under D4430:** 'sixth 1' (new with 5bb5e137d3, never live) followed `W=…; cd "$W" && git push` and now has it refused once.
+- **Read by three seats** (29a7d3f5e6; `568/two-1.md` to `two-3.md`): both rules held. Fixed since, by the builder, each with a test that failed first
+  ('cause A 3', 'sixth 3', more in 'cause A', 'cause A 2', 'sixth 1', 'sixth 2'): a `.sh` or `.ps1` named as a program inside a quoted command, which Windows
+  opens and calls a success; "not there, so the shell stayed", which let a push from `cd ../job-*` through and sent an install in a scratch
+  folder to the app's own packages (now the plain rule above); `--in` unread for a quoted command; a program Git Bash names without its ending
+  (`/usr/bin/bash`) refused; how a check ends a `.ps1`, said in both refusals. 19,619 typed commands again: no answer moved.
 - **Left:** [PC-DOOR-GUARD-GAPS].
 
 ## After the read of that build (chat 568): a folder in a name is followed, and the exit code is the truth (D4340)
