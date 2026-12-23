@@ -210,7 +210,7 @@ Follow How we work §Models and readers for roles, fix rounds, stops and owed re
 If his answers change an important plan after both blind reads, one fresh reader checks only the rewrite
 against his answers and the rest of the plan before building. Guide changes keep one round (D4171).
 Two scenario designers stay (D4056), Astra and a fresh Opus (D4345). Sonnet walks and signs off, a fresh Opus also
-walks medium and high risk (D4342). At low risk one Astra reads and covers both jobs. At medium risk one Astra and
+walks medium and high risk (D4342). Until he says to go back to Sonnet, a fresh Opus does Sonnet's walks and alone signs off (D4365). At low risk one Astra reads and covers both jobs. At medium risk one Astra and
 one Opus read, at high risk two Astras and one Opus, all blind. Opus covers security. Opus builds and fixes. When a
 fix fails once or a reader says the design is wrong, a fresh Fable finds the cause and redesigns (D4340). Keep the
 multi-squadron and database limits exceptions. Record stopped multi-squadron fix reads as partial without replacing Astra (D2232).
@@ -415,7 +415,8 @@ heads written from memory were wrong on exactly the facts the reads were later c
 
 **Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). The host may take a short look. Sonnet 5.6
 walks and alone signs off, a fresh Opus that did not build the change walking too at medium and high risk, re-walks
-included (D4342). If the chosen pass is long, D16 requires parallel helpers, as below.**
+included (D4342). Until he says to go back to Sonnet, a fresh Opus walks, and alone signs off, wherever this order names Sonnet as the walker (D4365).
+If the chosen pass is long, D16 requires parallel helpers, as below.**
 **A long walk is FANNED OUT across parallel helpers, not walked serially (owner, D16, 21 Sep 26).** The
 helpers are Sonnet 5.6 walkers, with a fresh Opus walker too on medium and high risk (D588, D4342 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
 copy of the demo data — so no two share a fixture; each is handed the fixture recipe rather than left to
@@ -483,7 +484,7 @@ evidence sheet and here, and tells him; he can overrule.** His answer to each
 **As it stands (owner, D4342, 22 Dec 26 — "Walk I'll go with sonnet plus opus"):** the walk’s helpers are Sonnet 5.6, and
 Sonnet’s walk alone signs off. On a walk of medium or high risk a fresh Opus, never the chat that built the change, walks
 too: it makes bad data appear, presses the last button after a switch and checks what was saved, not only the screen; its
-finds count once the host reproduces them. A low-risk walk is Sonnet’s alone. No Sonnet-against-Opus walker trial is run or offered. The host still opens the pictures, reproduces every finding and may run a short look itself (§7.0).
+finds count once the host reproduces them. A low-risk walk is Sonnet’s alone. **For now (D4365, 22 Dec 26), until he says to go back to Sonnet:** a fresh Opus does Sonnet’s walks, with Sonnet’s brief, and alone signs off; on medium and high risk the second walker above is a second fresh Opus. No Sonnet-against-Opus walker trial is run or offered. The host still opens the pictures, reproduces every finding and may run a short look itself (§7.0).
 
 **The owner's trigger rule, in one line:**
 
@@ -788,7 +789,7 @@ Check later rulings against earlier fixtures and expected results. Strike invali
 the changed cases, including any setup helper whose name no longer describes its result.
 
 - **What can be chosen:** how many walkers (a long pass is fanned out, §4, D16; who walks is D4342's: Sonnet always, a
-  fresh Opus too at medium and high risk; the host may take a short look); how
+  fresh Opus too at medium and high risk; until he says to go back to Sonnet, a fresh Opus in Sonnet's place, D4365; the host may take a short look); how
   many scenarios; which sizes are useful BEYOND the required ones (phone and desktop width always, §7.2's short screen
   where it applies, and — for a layout change to a page that fits the screen or scrolls inside itself — the narrowest
   desktop width just above the phone split and a mid width, its sideways scroll walked at the narrow one: 13 Nov 26,

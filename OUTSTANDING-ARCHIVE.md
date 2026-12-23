@@ -9337,3 +9337,9 @@ a fresh Fable designing (a tough screen-design job, his rule of 21 Nov 26); his 
 the drawing check run against the approved picture. **Not** G1's build — G1 waits on cards 116–122 and draws its card
 in whatever look this settles.
 
+*Moved here 2026-12-23 by backlog-archive.mjs ([PROMPT-AUDIT-FIXES]). Forward facts: `raptor-port/docs/superpowers/plans/2026-12-23-prompt-audit-fixes.md`, `.claude/skills/SUPERPOWERS-VENDORED.md`.*
+
+### [PROMPT-AUDIT-FIXES] Fifteen faults in the agents' own instructions, his yes to every fix (23 Dec 26) — OPEN, nothing applied
+**What:** the brought-in working guides, the project guide, `AGENTS.md` and two architecture files disagree with his rulings, state old facts or use wording written for older models. He said yes to all 15 fixes; D4390 and D4391 are the new rulings. **The list, his words, where each fix goes and how it ships:** `raptor-port/docs/superpowers/plans/2026-12-23-prompt-audit-fixes.md`; items 9 to 14 are drafted in the `.diff` beside it, items 1 to 8 are still to write. **Do with it:** [MODEL-RULES-RIPPLE]'s lines on who walks, the same lines as item 1.
+**Built 23 Dec 26 (chat 537):** all 15, the lines on who walks too; what the reads changed and the readings: the plan, §Built. Nothing left over.
+

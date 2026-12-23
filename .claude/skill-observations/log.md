@@ -30,8 +30,6 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 
 **Principle:** A second occurrence of a multi-hour integration is the moment to capture it as a skill; the two collision audits are the part nobody remembers and the browser suite is the only thing that catches what they miss.
 
-## 2026-09-06
-
 ### Observation 122: "Keep it mounted" is not enough when the HOST unmounts everything — a once-only imperative init needs a remount redraw
 
 **Status:** OPEN — deferred by the owner (D73, 2026-09-23): write the "whole app as a new tab" guide only if a third app is brought in as a tab
@@ -2571,6 +2569,19 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** In the walk's list of orders add: open by the keyboard, then use something else; and enter words with no key and no press (a browser's text insert), a tick by a bare click, a pick by value. In a design that closes something on another control's event, state what it redraws, and redraw only that thing.
 **Principle:** A listener that runs before the control has read its own event must not cause a redraw of that control.
 
+### Observation 1604: A note that says "replaced by" may itself be out of date
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 537, condensing architecture notes that carried an old rule beside a later correction (numbered past other open branches' notes, the highest 1603)
+**Skill:** New skill candidate: condensing annotated notes; meanwhile verification-before-completion, Common Failures
+**Type:** open-source
+**Phase/Area:** rewriting a passage so that only today's rule is left
+
+**Issue:** A draft condensed several passages by keeping what each correction said and dropping what it corrected. The corrections were months old. Four of the "current" facts it kept had since been replaced too: a removed workflow, an incomplete list of writers, a boundary rule whose reason had ended, and a feature already ruled out but not yet removed. Two readers who opened the code and the later decisions found them. The draft's author had compared the text only with itself.
+**Suggested improvement:** When a passage is cut down to "what holds today", check each surviving sentence against the code and the newest decision on its subject, searched by subject, before the old text goes. A thing still in the code but ruled out is written as "still there until X removes it".
+**Principle:** Cutting old layers turns the last correction into a statement about today, so it needs a check made today.
+
 ### Observation 1538: A records branch cut from a feature branch: bring that branch in before main, not main straight in
 
 **Status:** OPEN
@@ -2714,7 +2725,7 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** In the walk guide's brief section: each step the host adds at sizing names the ruling AND the test that already pins it, its limits copied from them, before the brief leaves; a step with neither is marked RECORD.
 **Principle:** An expectation written from memory tests the writer's memory; copy it from the rule and from the test that holds it.
 
-### Observation 1604: A step was handed to helpers that do not have its tool
+### Observation 1608: A step was handed to helpers that do not have its tool
 
 **Status:** OPEN
 **Date:** 2026-12-23
