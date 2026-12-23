@@ -2713,3 +2713,42 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The host summarised two behaviours from memory of the rules ("it asks before dropping them", "the question takes the key first") without the rule's own limits (it asks only with two or more boxes changed; answering that way also closes the list it came from). Both walkers met the built behaviour, one reported a FAIL and the other a judgment call, and the host spent a repeat run and two lookups to find that a test already asserted the built behaviour.
 **Suggested improvement:** In the walk guide's brief section: each step the host adds at sizing names the ruling AND the test that already pins it, its limits copied from them, before the brief leaves; a step with neither is marked RECORD.
 **Principle:** An expectation written from memory tests the writer's memory; copy it from the rule and from the test that holds it.
+
+### Observation 1604: A step was handed to helpers that do not have its tool
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** Chat 536, sending eight walkers to the cloud
+**Skill:** New skill candidate: cloud walks (the project's cloud-walks how-to, "Start it")
+**Type:** open-source
+**Phase/Area:** starting a walker
+
+**Issue:** The host gave the sending of eight cloud tasks to two cheaper helpers to save its own room. Neither helper has the tool that makes such a task, so both came back with nothing sent. The host then sent all eight itself, and each answer repeats the whole order three times, about 17,000 tokens a walker: a quarter of the chat, and a compaction in the middle of the sending.
+**Suggested improvement:** In the how-to's "Start it": only the chat itself can send; helpers have no such tool. Plan about 17,000 tokens a walker, send at a point where a compaction is harmless, and write each task's id down before sending the next. Shorter: keep the shared part of the orders in one pushed file and let each task's prompt name it, if the rule that the whole order sits in the prompt is changed.
+**Principle:** Before handing a step to a helper, check that the helper has the one tool the step needs.
+
+### Observation 1605: New tests handed over by a builder that never ran them
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** Chat 536, joining a redesign built by a helper
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** the builder's hand-back
+
+**Issue:** The builder wrote about 70 tests and ran none, since the machine was shared. On the new code 12 failed, all by their own set-up (a date already late, an account that may do the thing the test says it may not, a time limit). The same 12 had failed on the old code too, and had been counted as proof of the fault: a test wrong in its set-up fails everywhere.
+**Suggested improvement:** The build order says how the builder runs its tests (another machine, one file at a time) and that a test counts as "seen failing" only after it has also been seen passing on the fix; after a set-up is corrected, the old code is run again.
+**Principle:** A failure on the old code proves a fault only if the same test passes on the new code and fails for the reason it names.
+
+### Observation 1606: A long search left running in the background slowed a shared machine
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** Chat 536, looking for a free ruling number
+**Skill:** overnight
+**Type:** internal
+**Phase/Area:** recording a ruling during the run
+
+**Issue:** The check for a taken ruling number searched every unmerged branch, one search a branch. It ran for many minutes in the background and slowed every other chat's work until it was stopped.
+**Suggested improvement:** `DECISIONS.md` step 1: search only the ten newest unmerged branches, in ONE command, limited to the rulings folders; and stop any search that has run over two minutes.
+**Principle:** Bound a search by what can matter before starting it, above all on a machine others are using.
