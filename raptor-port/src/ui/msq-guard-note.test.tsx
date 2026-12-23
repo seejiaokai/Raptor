@@ -238,7 +238,7 @@ describe('the door → place table (§4.6 — "which control", never the geometr
   const fake = (html: string) => { const d = document.createElement('div'); d.dataset.k3Fake = '1'; d.innerHTML = html; document.body.append(d); return d }
   it('each door names its control, its edge and what it stands under', () => {
     fake('<div class="topbar"><button id="sqnMenuBtn"></button><span id="roleBadge"></span><button class="bellbtn" id="bellBtn"></button></div>'
-      + '<div class="bell-list"><button data-testid="bell-line-n7"></button></div><button class="bellbtn" id="sbBell"></button>')
+      + '<div class="bell-list" data-stand-in><button data-testid="bell-line-n7"></button></div><button class="bellbtn" id="sbBell"></button>')
     const pick = noteAtFor('pick')
     expect([pick.under()?.id, pick.edge, pick.below]).toEqual(['sqnMenuBtn', 'left', 'bar'])
     for (const d of ['toMember', 'toAdmin']) {

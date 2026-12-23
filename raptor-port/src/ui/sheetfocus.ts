@@ -422,12 +422,12 @@ const standsIn = (x: EscEntry): HTMLElement | null => { const b = seen(x); retur
 /** Is `n` in something that opened, or came forward, after `at`? Asked by a window that takes the page's presses for itself (the Leave
     War's touch shield): such a press is that thing's. */
 export const inNewer = (at: number, n: Node | null): boolean => !!n && escs.some(x => x.at > at && !!standsIn(x)?.contains(n))
-/** Is Tab another's? Something newer than `at` keeps the keys, or has them, or is a movable window and they are nowhere; `own`, the asking
-    window, and `mine`, the parts it takes round with it (the Events list's note), are not another. */
+/** Is Tab another's? Something newer than `at` keeps the keys, or has them; `own`, the asking window, and `mine`, the parts it takes round
+    with it (the Events list's note), are not another. */
 export const tabHeldOver = (at: number, own: HTMLElement, mine: (keys: Element) => boolean = () => false): boolean => escs.some(x => {
   const s = x.at > at ? standsIn(x) : null
   const keys = document.activeElement
-  return !!s && (!!holding(x, s) || (!s.contains(own) && (s.contains(keys) ? !(keys && mine(keys)) : !!x.win && !own.contains(keys))))
+  return !!s && (!!holding(x, s) || (!s.contains(own) && s.contains(keys) && !(keys && mine(keys))))
 })
 /** the layer the list gave a thing, by its name or its place; null, its stylesheet's own (ui/layers.ts): for the tests */
 export function _layerOf(who: string | number): number | null {
