@@ -168,6 +168,8 @@ One walk, one set of reads, one merge (the host's call, D1087). **What it adds:*
 | `WAVE 1:09:0` and its kin read 01:09 with no note | an Opus, the Fable | real, older; fixed (D4407 with D4405, the agent's reading) |
 | `RU IN TIME 10,` had no note and joined VL's line | the Fable | real; fixed (D4409) |
 **The last fixes read again** (a fresh Opus, a fresh Fable, blind, on 51f1beb69d): both found that the second mend took `WAVE 12:00: VL IN TIME` from 12:00 to no time, and had turned an older expectation round (`WAVE 12:30:00`): this batch's, never live; cured by telling a slip only after a one-figure number, shown on the three versions side by side.
+That cure read once more (a fresh Opus, a fresh Fable, on e41e2c46a4): ready; its limits named (`WAVE 9:00: VL IN TIME` gets the note).
+**S1 A (D4425)** and the last fixes in the real app (the PC, the joined build index-CQ3yd1gg.js, 14:40): the four last spellings typed on the week and the board, desktop and phone, 9 of 9 each, and the same after a reload; a wave turned SC and AVALON from the title list: no line, no "+ In-time" on the board, Edit Schedule or View-only, kept through a reload, back and bold with the flying title; the build of the night before drew them (`kept/2026-12-23-intime-glued-time/s1-sc-hides-lines-phone.png`). Met beside it, older, the old build the same: the title list pressed straight after a line is typed and left with Tab loses the press ([SCHED-PRESS-ODDITIES] 3).
 Nothing wrong found in what is saved, counted or published. The dot and the 3px are ours: a change of element loses every style rule that names the old one.
 
 ## What was not walked, and why
