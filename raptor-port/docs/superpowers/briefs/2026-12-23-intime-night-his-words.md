@@ -47,4 +47,9 @@ Then he asked: *"what other scenarios will we get a red note currently"* (answer
 His words, with a picture of the line `09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS`: *"N2 A, N1 what about wrong timing that are in this sequence which is the default examples in the add when a new line is added in this format?"*
 N2 as put to him: "should typing SC on Edit Schedule turn the wave into SC? A (recommended): yes. Typing exactly SC or AVALON, in capitals or not, does what the board's list does. Typing a flying title such as WAVE 1 turns it back. A wave that says SC should be SC. B: no. Typing stays a name only, and you turn a wave from the board." With it: "A changes more than the in-time lines: the wave also leaves the day's flying count, and its crew are checked as SC. That's already what happens from the board."
 
+## Fable asked on N1, and the merge (23 Dec 26, about 16:00, to chat 538)
+His words: *"Fable did we miss anything out for examples and what do u recommend for N1."*, then *"merge live now"* (pull request 1031 merged at 16:03).
+The choice D as put to him before: "(1) If an IN TIME line starts with a number and the app can't read a time in it, it gets the red note. (2) An IN TIME line with a number anywhere never joins the line above."
+A fresh Fable's advice: `2026-12-23-n1-fable-advice.md`, beside this file; the host ran its examples and they hold. Put to him as the choice E, recommended by both: (1) rows typed in one box never join if that would put two IN TIMEs or two different formations in one line; (2) any line that says IN TIME and has no time the app can read gets the red note, but not "RALLY AFTER IN TIME" (D2022). Its one catch, found by the host: "+ In-time" on a wave with no take-off yet adds its line with no time, so the note would show at once. N1 is NOT answered yet.
+
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
