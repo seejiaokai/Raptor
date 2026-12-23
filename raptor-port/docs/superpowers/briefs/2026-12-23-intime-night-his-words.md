@@ -108,3 +108,21 @@ On his private page https://claude.ai/artifact/FD5tBhd9Pv1oUt4DTDfV5n, "Reply wi
 **His answer, word for word:** *"All as recommended"*. Read as: 1 A, 2 A, 3 yes, 4 A, and `0900 WX NOTAMS` left as it is (the last, the agent's reading, told to him).
 
 **Recorded as:** 1 and 3 of the drawing D4463, 2 D4462, 4 D4461, `0900 WX NOTAMS` D4464; S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
+
+## The last three questions, and three more (24 Dec 26, early morning, chat 571) — ANSWERED
+On his private page https://claude.ai/artifact/KBui3yu5QUxdUtA9KNkQc8 (1 to 3), and in the chat (1b, 4, 5):
+- **1.** "A line gives the wave's in-time, then gives one formation a job. Who is the time for?" `IN TIME 0900, VL TO DO WX`: A, the whole wave is in at 09:00 (recommended); B, only VL, as built. Told with A: "A line that
+  starts with the formation, such as `VL IN TIME 0900`, is still VL's alone. So is `0900 VL`", and "This makes one exception: a name that comes after the wave's time, with a job of its own."
+- **1b.** "The same line the other way round: `VL TO DO WX, IN TIME 0900`. Who is the time for?" A, "the whole wave again. The words mean the same, and the risk to RU is the same" (recommended); B, only VL, as built.
+- **2.** "When the app can't be sure of a line, should a red note say so?" A, yes (recommended); B, no note. The cost told: about 2 to 5 good lines in every 100 get it too (`VL IN TIME 0900, ROOM OPENS 0830`), and a line that
+  could be a brief or an in-time, such as `0900 VL BRIEF CANX`, would now get one, where he had ruled that a line only about a brief gets none; that stays for `BRIEF 1020`.
+- **3.** "Shorten the label on a BB or AVALON wave on a phone?" A, just "STANDALONE", the full label staying on a desktop (recommended); B, leave it.
+
+**Before answering he asked, word for word:** *"Actually if the scheduler genuinely wants to write somethings but the app flags incorrectly. Should we not show the red text on the published schedule and view schedule? Is it a lot
+of bugs"*. Told: members should not see these notes; the red text under the line is on Edit Schedule and the Scheduler Board only, but the same note stands in View-only Sched's warning list; a hidden note keeps its red text; a wrong
+note never changes a time or stops publishing. Two questions put, with two pictures of the app:
+- **4.** "Should View-only Sched leave these In-time notes out of its warning list?" A, "yes, only schedulers see them. This covers 'no in-time found', 'more than 8h before take-off' and the new 'not sure' note. Members still see
+  real problems such as crew rest, clashes, or an in-time later than the brief" (recommended); B, leave them for everyone.
+- **5.** "When you hide one of these notes, should the red text under the line go too?" A, "yes, one tap clears both. The note comes back only if what it says changes" (recommended); B, the red text stays until the line changes.
+Told with 4 and 5: "I'd show you a picture of both before building."
+**His answer, word for word:** *"All as recommended"*. Read as 1 A, 1b A, 2 A, 3 A, 4 A, 5 A.
