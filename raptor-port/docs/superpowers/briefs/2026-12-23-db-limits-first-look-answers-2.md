@@ -38,3 +38,7 @@ Put to him about 19:50 (23 Dec 26, chat 541), after both reads of the fourth des
 Recommended yes: built and tested that night, a fresh Opus and a fresh Fable read it before he signs in again, Astra not needed for this one. Told that his next try would be the next evening, because the week's Fable allowance was 94% used until 24 Dec, 5 pm; and that the next try could stop again if the guess is wrong, the note then saying what to fix.
 
 **His answer: *"yes do it tonight"*** (23 Dec 26, to chat 541). The rule is D4386.
+
+## The second try, 23 Dec 26, 22:38: done
+
+He pasted the one line `DONE OK A 0 results/`. The note on his PC says the same: stage done, code OK. Asked in the steps which tabs he saw: *"yes i see what u described"* (the sign-in tab, the error page with Reload, one small tab after it, the window closing by itself). The sign-in was cleared from his PC at 22:39. **The first look is done.**
