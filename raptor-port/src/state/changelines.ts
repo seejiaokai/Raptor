@@ -946,6 +946,8 @@ function keepLineUnit(env: CommitEnvelope): void {
 }
 /* the local day of a moment (the step's `madeAt`) */
 const dayOfMs = (ms: number): string => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+/* the words of an Undo's or a Redo's own line: here, and what the save's guard holds such a line to (state/perms.ts) */
+export const reversalWords = (label: string | undefined, dir: 'undo' | 'redo'): string => `${dir === 'undo' ? 'Undo' : 'Redo'}${label ? ' — ' + label : ''}`
 export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?: number }, dir: 'undo' | 'redo'): void {
   /* (runs of days, never one entry a day: a step may be about an input that runs to 31 Dec 9999) */
   const spans: Run[] = []
@@ -978,7 +980,7 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
   const told = elogStepUnits(rev.steps)
   const own = lineDays([...told.values()].flat())
   const sorted = own.length ? own : joinRuns(spans.filter(isDays))
-  const what = `${dir === 'undo' ? 'Undo' : 'Redo'}${entry.label ? ' — ' + entry.label : ''}`
+  const what = reversalWords(entry.label, dir)
   /* WHOSE HISTORY (the fix read, 18 Nov 26 — Astra 4, Opus 3b): a change to men of the roster (their Quals, their name)
      is filed with each man's own squadron (engine/editlog.ts push), so its Undo and Redo go there too — filed under the
      squadron in view, the master's Undo of Osprey's CAT made from 142 showed in 142's history and not in 149's. Men of

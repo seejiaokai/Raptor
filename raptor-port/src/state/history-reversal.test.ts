@@ -15,6 +15,8 @@ import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
 import { commitInputsProjection } from './sched-commit'
 import { enterSquadron, writeInputs } from './store'
+import { reversalWords } from './changelines'
+import { applyingRestore } from '../undo/timeline'
 import { madeUpOnPurpose } from '../testing/history-rule'
 
 useMsqWorld()
@@ -86,21 +88,25 @@ describe('where the step was told, though its man has changed squadron since', (
   }
   /* (looked up among the inputs: past midnight the war on screen is 149's) */
   const leave = (): any => INPUTS.find(x => x.type === 'LL' && holds(x, P) && ['Trip', 'Private', 'Family'].includes(String(x.remarks)))!
-  /* a line somebody made up, given while the next command that is not the history's own runs */
+  /* a line somebody made up, given while the next command that is not the history's own runs: found again by the name it was
+     given under. Its words are the real line's, unless the case says others (`words`) */
   const madeUp = (more: object) => ({ sect: 'day', unit: 'u142', rv: 'undo', ...more }) as any
-  const slipIn = (more: object, as?: string) => {
+  const slipIn = (more: object, as?: string, words?: string) => {
     let done = false
     madeUpOnPurpose()
     setConflictChecker(() => {
       if (done || String(activeEnvelope()?.type).startsWith('elog')) return null
       done = true
-      const me = HOOKS.whoamiId
+      const me = HOOKS.whoamiId, name = HOOKS.whoami, step = applyingRestore(activeEnvelope()!)
       if (as) HOOKS.whoamiId = () => as
-      try { logAction(null, 'Undo — made up', madeUp(more)) } finally { HOOKS.whoamiId = me }
+      HOOKS.whoami = () => 'made up'
+      try { logAction(null, words ?? reversalWords(step?.entry.label, 'undo'), madeUp(more)) } finally { HOOKS.whoamiId = me; HOOKS.whoami = name }
       return null
     })
-    return () => { setConflictChecker(null); expect(done).toBe(true); elogFlush(); return kept(/made up/).filter(x => x[0] === 'u142') }
+    return () => { setConflictChecker(null); expect(done).toBe(true); elogFlush(); return keptBy('made up').filter(x => x[0] === 'u142') }
   }
+  const keptBy = (who: string) => (store.keys('elog:').map(k => store.get(k, null)) as any[]).filter(r => r?.who === who)
+    .map(r => [r.u, Array.from({ length: 19 }, (_, i) => 13 + i).filter(n => rowTouches(r, D(n)))])
 
   it('his Undo, and his Redo, after midnight: with the change, each squadron on its own days', () => {
     hisOwn()
@@ -147,6 +153,11 @@ describe('where the step was told, though its man has changed squadron since', (
     ['about an input', { iid: 'i1' }, null],
     ['about a place of the schedule', { key: 'dn:0.0' }, null],
     ['that is no Undo’s', { rv: undefined }, null],
+    ['with an old value in it', { from: 'Trip' }, null],
+    ['with a new value in it', { to: 'Ranger is on leave' }, null],
+    ['of a kind of input', { itype: 'LL' }, null],
+    ['with an input’s title', { iname: 'Dentist' }, null],
+    ['about an absence', { sect: 'abs' }, null],
   ] as const)('inside his real Undo, a line %s', (_what, more, days) => {
     const step = hisOwn()
     pastMidnight()
@@ -154,6 +165,27 @@ describe('where the step was told, though its man has changed squadron since', (
     undo()
     expect(got()).toEqual(days ? [['u142', days]] : [])
     expect(kept('undo').filter(x => x[0] === 'u142').length).toBe(days ? 2 : 1)
+  })
+  it('inside his real Undo, a line in words of its own', () => {
+    const step = hisOwn()
+    pastMidnight()
+    const got = slipIn({ date: D(15), end: D(15), steps: [step] }, undefined, 'Undo — Ranger was at the dentist')
+    undo()
+    expect(got()).toEqual([])
+  })
+  /* (found by the security read of 23 Dec 26: the later change was told in 149 alone, and naming it beside the earlier one let a
+     line of 142's in, for a change that stands) */
+  it('inside a real Undo of a change told in 149 alone, a line for 142 that names an earlier change as well, which stands', () => {
+    const earlier = hisOwn()
+    pastMidnight()
+    expect(commitInput(null, draftOf({ person: P, type: 'Meeting', date: 'Jul 17', yr: 2026, allday: true, remarks: 'Old' } as any), [P])).toBe(true)
+    elogFlush()
+    const later = (store.keys('elog:').map(k => store.get(k, null)) as any[]).find(r => r?.step && r.step !== earlier)!
+    expect(later.u).toBe('u149')
+    const got = slipIn({ date: D(15), end: D(15), steps: [later.step, earlier] })
+    undo()
+    expect(leave().remarks, 'the earlier change stands').toBe('Private')
+    expect(got()).toEqual([])
   })
   /* (the other step was told in 142 on those very days, so only its not being the one taken back keeps the line out) */
   it('inside his real Undo, a line of an earlier change of his, told in 142 on the same days, which stands', () => {

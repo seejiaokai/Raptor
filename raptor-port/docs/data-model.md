@@ -1903,9 +1903,10 @@ squadron are judged by whose they are:
   (23 Dec 26, D3461: a change and its Undo meet in one list): an Undo's or a Redo's OWN line is kept in the squadron its step
   was told in, though the presser holds no rights there now** — Ranger's change told in 142, then he is 149's and presses
   Undo. Only when all six hold (`state/perms.ts elogReversalOk`, the one body asked by the writer and by the write guard):
-  the command running is the Undo list's own restore; the line's steps include the step it takes back; a line of that step
-  was kept in that squadron; every day it names lies inside the days those lines named there; its maker is the person signed
-  in; it names no person, no input and no place on the schedule. It lets him write one line and read nothing. **And a
+  the command running is the Undo list's own restore; every step the line names is part of the step it takes back; a line of
+  that step was kept in that squadron; every day it names lies inside the days those lines named there; its maker is the
+  person signed in; it says what such a line says, word for word, and nothing more: no person, no input, no place on the
+  schedule, no old or new value. It lets him write one line and read nothing. **And a
   second (23 Dec 26, his D4418): a person's own change, made before they move squadron, to their own leave that runs past the
   move day is told in each squadron on its own days** — Ranger, 142's until the 16th, re-words his leave of 15 to 17 Jul: 142's
   history says so on the 15th, 149's on the 16th and 17th. Only when all four hold (`state/perms.ts elogOwnLeaveOk`, asked by

@@ -2044,21 +2044,27 @@ export function elogOwnUnit(a: Actor | null | undefined): string | null {
    still counted what he had taken back. ONE CONTRACT, asked by both places that judge a line (elogLetIn, below). Yes only when
    all of these hold:
      1. the command running is the Undo list's own restore (restoreVouched, never the label `restore` alone);
-     2. the line's steps include the step that restore takes back;
+     2. every step the line names is part of the step that restore takes back, that step itself among them;
      3. a line of those steps was kept in that squadron (noted only once the save took it — editlog.ts push);
      4. every day the line names lies inside the days those lines named there;
      5. its maker is the person signed in;
-     6. it names no person, no input and no place of the schedule.
+     6. it says what an Undo's or a Redo's line says, word for word, and nothing more: no person, no input, no place of the
+        schedule, no old or new value, nor any field such a line does not have.
    It ends with the restore: outside one, or in any other command, nothing is let in by it. */
+/* (what the running restore is, asked of the Undo list: the steps it takes back or brings again, and its line's own words) */
+type RestoreLine = (env: CommitEnvelope) => { steps: string[]; words: string } | null
+let RESTORE_LINE: RestoreLine | null = null
+export function setRestoreLine(fn: RestoreLine | null): void { RESTORE_LINE = fn }
+const REVERSAL_FIELDS = new Set(['t', 'who', 'pid', 'date', 'end', 'wdate', 'wend', 'runs', 'wruns', 'lbl', 'sect', 'rv', 'steps', 'u', 'lineId', 'seq'])
 export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean {
   if (!env || !a || !u || !row || (row.rv !== 'undo' && row.rv !== 'redo')) return false
   if (!restoreVouched(env)) return false
-  const steps: string[] = Array.isArray(row.steps) ? row.steps.map(String) : []
-  if (env.causedBy == null || !steps.includes(elogStepId(env.causedBy))) return false
+  const steps: string[] = Array.isArray(row.steps) ? row.steps.map(String) : [], its = RESTORE_LINE ? RESTORE_LINE(env) : null
+  if (!its || env.causedBy == null || !steps.includes(elogStepId(env.causedBy)) || !steps.every(s => its.steps.includes(s))) return false
   const told = lineDays(elogStepUnits(steps).get(u) ?? []), named = lineDays([row])
   if (!named.length || !named.every(n => told.some(t => t[0] <= n[0] && n[1] <= t[1]))) return false
   if (a.personId == null || String(row.pid ?? '') !== String(a.personId)) return false
-  return !row.sub && !row.iid && !row.iids && !row.key && row.di == null
+  return row.lbl === its.words && row.sect === 'day' && Object.keys(row).every(k => REVERSAL_FIELDS.has(k) || row[k] == null || row[k] === '')
 }
 /* HIS OWN CHANGE TO HIS OWN LEAVE THAT RUNS PAST THE DAY HE MOVES SQUADRON IS TOLD IN EACH SQUADRON ON ITS OWN DAYS (his
    D4418): Ranger, 142's until the 16th, re-words his leave of 15 to 17 Jul, and 149's history says so on the 16th and 17th,
