@@ -133,8 +133,14 @@ export function intimePressed(di: number, gi: number, ix: number, typing: Elemen
 
 /* D502: preview the active text without writing a keystroke to history or
    repainting the editable span. The ordinary blur/Enter path still commits.
-   The box typed in is quiet but for what is told at once (D4462, html.ts typingNote); a box only entered keeps the note it has. */
-export function routeReportingInput(e:Event){ noteWhileTyping((e.target as HTMLElement)?.closest?.('[data-itline]') as HTMLElement|null) }
+   The box typed in is quiet but for what is told at once (D4462, html.ts typingNote); a box only entered keeps the note it has.
+   Its words are plain while he types (D4460: bold once the box is left): a browser puts letters typed over a bold name in that
+   bold, so the line is marked and the stylesheet draws it plain. */
+export function routeReportingInput(e:Event){
+  const line=(e.target as HTMLElement)?.closest?.('[data-itline]') as HTMLElement|null;
+  if(line)line.dataset.typed='1';
+  noteWhileTyping(line);
+}
 /* also for the line "+ In-time" has just made, whose box is entered and not yet left (ui/interactions.ts) */
 export function noteWhileTyping(line:HTMLElement|null){
   if(!line||!canEditSched())return;
@@ -480,6 +486,7 @@ function boxLeft(e: FocusEvent) {
       txtCommit()
     }
     const want = intimeLineHTML(nv, css); if (!away && !sameInner(il, want)) il.innerHTML = want
+    if (!away) delete il.dataset.typed
     /* D4318: the lines split off go in under it NOW — the repaint waits while the caret is in another box */
     if (typed.length > 1) {
       const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)

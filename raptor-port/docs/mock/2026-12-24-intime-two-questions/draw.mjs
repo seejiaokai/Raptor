@@ -1,5 +1,5 @@
-/* [INTIME-ONE-RULE], the two questions left (chat 567, 24 Dec 26): a formation only mentioned on a line (D504), and a red note where
-   the app passes over a time typed on it. The real app, driven through its own controls; the one transform is `draw`: the bold of
+/* [INTIME-ONE-RULE], the questions left (chat 567, 24 Dec 26): a formation only mentioned on a line (D504), and a red note where
+   the app passes over a time typed on it; a wave turned into BB, whose label is cut on a phone. The real app, driven through its own controls; the one transform is `draw`: the bold of
    a line and the red note's words. `-now` is the build untouched. From raptor-port/, the build made:
      SIZE=phone|desktop HP_SHOTS=<folder> WALK_PORT=auto node --import ./scripts/pc-browser.mjs docs/mock/2026-12-24-intime-two-questions/draw.mjs */
 import { I, world, setLines } from '../2026-12-23-intime-one-rule/kit.mjs'
@@ -31,8 +31,17 @@ const SCENES = {
   mention: async w => { await now(w, 'mention', ['IN TIME 09:00, VL TO DO WX']); I.check('bold drawn', await draw(w, [['09:00']], ''), true); await snap(w, 'mention-new') },
   changed: async w => { await now(w, 'changed', ['VL IN TIME 10:00 CHANGED TO 09:00', 'RU IN TIME 10:40']); I.check('note drawn', await draw(w, [['VL', '10:00'], ['RU', '10:40']], UNUSED('VL', 1, '10:00', '09:00')), true); await snap(w, 'changed-new') },
   room: async w => { await now(w, 'room', ['VL IN TIME 09:00, ROOM OPENS 10:00', 'RU IN TIME 10:40']); I.check('note drawn', await draw(w, [['VL', '09:00'], ['RU', '10:40']], UNUSED('VL', 1, '09:00', '10:00')), true); await snap(w, 'room-new') },
+  bb: async w => {
+    const t = w.page.locator(`#eWeek [data-txt="wl:${D}.${G}"]:visible`).first()
+    await I.press(w, t); await w.page.keyboard.press('Control+A'); await w.page.keyboard.type('BB', { delay: 15 }); await w.page.keyboard.press('Enter'); await I.sleep(6800); if (!phone) await w.page.mouse.move(2, 2)
+    const go = () => t.evaluate(e => { const g = e.closest('.go'); g.scrollIntoView({ block: 'center' }); const b = g.getBoundingClientRect(), x = Math.max(0, b.left - 6), y = Math.max(0, b.top - 6); return { x, y, width: Math.min(innerWidth, b.right + 6) - x, height: Math.min(150, innerHeight - y) } })
+    const pic = async n => w.page.screenshot({ path: `${I.SHOTS}/${n}-${size}.png`, clip: await go() })
+    I.record('bb tag', await t.evaluate(e => { const x = e.closest('.go').querySelector('.satag'), r = x.getBoundingClientRect(); return [x.textContent, Math.round(r.right), innerWidth] })); await pic('bb-now')
+    await t.evaluate(e => { e.closest('.go').querySelector('.satag').textContent = 'standalone' }); await I.sleep(200); await pic('bb-new') },
 }
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean)
 for (const [n, run] of Object.entries(SCENES)) {
+  if (ONLY.length && !ONLY.includes(n)) continue
   const w = await world(phone)
   try { await I.show(w, 'week', D); await run(w) } catch (e) { I.check(`${n} ran`, e.message.slice(0, 400), 'ran'); await I.shot(w, `stopped-${n}-${size}`).catch(() => {}) }
   I.check(`${n} errors`, w.errors, []); await w.browser.close()

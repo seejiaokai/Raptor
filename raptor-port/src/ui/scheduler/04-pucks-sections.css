@@ -376,6 +376,7 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
 .intimes .itline span{display:inline}
 .intimes .itline{outline:none;border-radius:3px;padding:1px 2px;margin:-1px -2px}
 .intimes .itline:focus{background:rgba(229,201,74,.12)}
+.intimes .itline[data-typed]:focus b{font-weight:inherit;color:inherit}
 /* the Scheduler Board's lines drag into order (owner D593, D594): each line and its ✕ sit in a row of their own behind
    the board's six-dot grip, in the same 18px lane as the flying lines' grips below (13-board-rows-responsive.css) */
 /* `stretch`, not the grid rule's `center` above: in a column a centred row shrank to its words and stood mid-panel (his

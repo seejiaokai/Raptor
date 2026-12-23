@@ -57,6 +57,14 @@ describe('D4460 on the page and the board', () => {
     await put(r, 1, 'RU IN TIME TBC'); expect(bolds(boxes(r)[1]!)).toEqual([])
     await put(r, 1, ROW); expect(boxes(r).map(bolds), 'cut in two, each its own').toEqual([['VL', 'RU', '09:00'], ['VL', '09:00'], ['RU', '10:00']])
   })
+  /* a real browser types over a bold name INTO the bold: the whole line stood bold until the box was left (the drawing check, 24 Dec 26) */
+  both('%s: words typed into the bold are marked plain while he types, and the mark goes with the box', async (_n, r) => {
+    await open(r)
+    const el = box(r, 0); el.focus(); expect(el.dataset.typed, 'only entered: as it stands').toBeUndefined()
+    const b = el.querySelector('b')!; b.textContent = 'RU IN TIME 1000'; el.replaceChildren(b); el.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(el.dataset.typed).toBe('1')
+    await leave(el); expect([box(r, 0).dataset.typed, bolds(box(r, 0))]).toEqual([undefined, ['RU', '10:00']])
+  })
   both('%s: a visit by Tab there and back writes nothing on a published day, a legacy line among them, and rewrites nothing under the caret', async (_n, r) => {
     await store('VL/RU IN TIME 0900', L[1]!); await publish(); await open(r)
     const n = elogRows().length, was = JSON.stringify(W()), drawn = boxes(r).map(b => b.innerHTML), kids = [...box(r, 0).childNodes]
