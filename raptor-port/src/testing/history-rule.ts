@@ -18,21 +18,32 @@
    4 right place      a line is told to those it is about, and to nobody else: on each edge day of a squadron's copy, one of them is
                       that squadron's, and the copy is filed under one who is. Whom a line about an input is about is worked out
                       here from the records: the people in it before AND after the press, else those it holds, never one put in
-                      or taken out by it. Its row says whether it is about the whole of the input or about one man
-   5 reversal         an Undo or a Redo is told on its step's own days, squadron by squadron, and on no other
+                      or taken out by it. Its row says whether it is about the whole of the input or about one man. Where its giver may
+                      not tell that squadron: a line about a record of a Leave War, in that war's squadron; any other, in one that is
+                      one of its own men's today; never in the giver's, or the one on screen, as such (D2194)
+   5 reversal         an Undo or a Redo is told on its step's own days, squadron by squadron, and on no other; a step that did
+                      nothing but place waiting bids has none (D4435)
    6 readers          a line whose man still has that day in an input it names is headed with him, and its tap goes there; one about
                       an input as a whole is headed as the input reads now; so with no day picked; and an OLDER line about an
-                      input this press changed still leads to it, unless it is a man's who no longer has it
+                      input this press changed still leads to it, unless it is a man's who no longer has it, or its squadron had
+                      a day of it and has none left (D2243, D4432)
    7 cost             a line keeps runs of days, never a list of them, and no two of its runs touch
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
-   9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there
+   9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there; and a posting, an award, a
+                      balance or a grade changed: a line of his says it, somewhere
    10 files           the files he holds on a day changed: a line of that day says documents, or that the record came or went
    11 which half      a line about leave of his that was and is one half of a day says that half (D4419)
    12 not deleted     no line says a bid was deleted where what it became stands
+   13 left behind     a squadron with no day of an input left is told of its days and of nothing else; no line there, its row, its
+                      heading and its Undo included, names what the input is now, and no older line there leads to it (D4432)
+   14 which part      a line about leave names a part of the day that leave has, its hours where they were set (D4434); its row
+                      keeps the part it says; its tap goes to the leave of that part
+   15 a bid gone      a waiting bid that went, and became nothing, is marked as gone, by its code (D1460, D1480)
 
    Not here: how many times the writer looks at the list and at the days (state/history-cost.test.ts counts those). */
 import { afterEach, beforeAll, beforeEach } from 'vitest'
 import { HOOKS } from '../engine/hooks'
+import { unitOf } from '../storage/unitid'
 import { storeLoaded } from './entry-checker'
 import type { ELogRow, DayRun } from '../engine/editlog'
 import type { Change, CommitEnvelope, LogicalCollection } from '../command/types'
@@ -73,6 +84,7 @@ export const madeUpOnPurpose = (words?: RegExp): void => { if (words) NOT_THE_AP
    (testing/history-rule.test.ts) */
 export const takeFinds = (): string[] => FAILS.splice(0)
 
+const clock = (n: any) => { const two = (x: number) => String(x).padStart(2, '0'); return `${two(Math.floor(+n / 60) % 24)}:${two(+n % 60)}` }
 /* one man's share of one record: its days, what it says, and what a reader would call a change of it */
 type Hold = { ref: string; at: string; man: string; known: boolean; run: DayRun; says: any; kind: string; bid: any | null; looks: string }
 const shift = (iso: string, n: number) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
@@ -113,6 +125,13 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const refs = new Set(A.map(h => h.ref))
   const became = (h: Hold) => new Set([h.ref, ...m.M.becameIn(env, h.ref, r => refs.has(r))])
   const NEXT = new Map(B.map(h => [h, became(h)]))
+  /* (looked up, never searched for, a line at a time: 300 leaves in one save) */
+  const group = <T,>(xs: readonly T[], key: (x: T) => string) => { const by = new Map<string, T[]>(); for (const x of xs) { const k = key(x), l = by.get(k); if (l) l.push(x); else by.set(k, [x]) } return (k: string) => by.get(k) ?? [] }
+  const ofRef = group([...B, ...A], h => h.ref), ofMan = group([...B, ...A], h => h.man), linesOf = group(mine, r => String(r.sub ?? ''))
+  const recordsOf = (r: ELogRow) => m.L.lineIds(r).flatMap(i => ofRef(m.M.inputRef(i)))
+  /* had this line's squadron ever a day of what it is about? (one that stands in for another never had) */
+  const wasThere = (r: ELogRow) => !r.sub || !!m.I.placeholderOf({ people: [{ p: r.sub }] }) || Object.values(m.E.lineRuns(r)).flat().some(([f, t]) => [f, ...m.R.homeChangesOf(r.sub, f, t)].some(d => m.R.homeUnitOf(r.sub, d) === r.u))
+  const leftIt = (r: ELogRow, x: any) => !!r.u && !m.I.inputTouches(x, r.u) && wasThere(r)
   const say = (rule: number, text: string) => bad.push(`rule ${rule}: ${text}`)
   const show = (r: ELogRow) => `"${r.lbl}: ${r.from} → ${r.to}" (${r.u}, ${name(String(r.sub ?? ''))}, ${JSON.stringify(m.E.lineRuns(r))})`
 
@@ -139,29 +158,33 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const ids = (x: any): string[] => (x ? m.I.idsOf(x).map(String) : []), isCrowd = (p: string) => !!m.I.placeholderOf({ people: [{ p }] })
   const recOf = (id: string, side: 'before' | 'after'): any => { const c = carried.find(x => x.collection === 'inputs' && String(x.id) === id); return c ? c[side] ?? null : null }
   const war = (env.scope as any)?.module === 'lw'
-  for (const r of mine) if (r.sect === 'abs' && r.sub && (r.iid || word(r)) && (m.P.PEOPLE as any)[r.sub]) {
-    const its = [...B, ...A].filter(h => m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i)))
+  /* (a record of another squadron's stored war names its squadron outright: state/changelines.ts crossLines) */
+  const otherWars = new Set(env.changes.filter(c => c.collection.startsWith('lwx.')).map(c => unitOf(String(c.id))))
+  for (const r of mine) if (r.sect === 'abs' && r.sub && (m.P.PEOPLE as any)[r.sub]) {
+    const its = recordsOf(r)
     if (its.length && !its.some(h => h.man === r.sub)) say(4, `${show(r)} is under a man who is not in its input`)
     /* the record it tells of, and the one that became it (an input re-filed under a new id) */
     const a = r.iid ? recOf(r.iid, 'after') : null, prev = r.iid && !recOf(r.iid, 'before') ? B.find(h => !h.bid && h.man === r.sub && NEXT.get(h)!.has(m.M.inputRef(r.iid!))) : undefined
     const b = r.iid ? recOf(r.iid, 'before') ?? prev?.says ?? null : null, now = a || b
-    const whole = !!now && (ids(now).length !== 1 || isCrowd(ids(now)[0]!))
+    const stay = ids(b).filter(p => ids(a).includes(p))
+    /* (in a squadron it has left: as it was there, of the people who stay in it) */
+    const theirs = a && b && r.u && !m.I.inputTouches(a, r.u) && m.I.inputTouches(b, r.u) && stay.length ? stay : ids(now)
+    const whole = !!now && (theirs.length !== 1 || isCrowd(theirs[0]!))
     const some = !!(r as any).one || r.fld === 'whose'
     if (now && r.all && (some || !whole)) say(4, `${show(r)} says it is about the whole of an input, and is about ${some ? 'the men put in or taken out' : 'one man'}`)
     if (now && !r.all && !some && !war && whole) say(4, `${show(r)} is about an input of several and does not say so`)
-    const stay = ids(b).filter(p => ids(a).includes(p))
     const about = r.fld === 'whose' && !(r as any).one && now ? { now: ids(a), was: ids(b) } : ((p: string[]) => ({ now: p, was: p }))(!now || !r.all ? [r.sub] : stay.length ? stay : ids(now))
     /* whose squadrons they are on a day: ALL AVAIL stands for the input's own (before, on the days it left) */
     const homesOn = (side: 'now' | 'was', d: string) => about[side].map(p => (isCrowd(p) ? m.I.inputUnitOf(side === 'now' ? a || b : b || a) : (m.P.PEOPLE as any)[p] ? m.R.homeUnitOf(p, d) : null))
     const may = (u: string, d: string) => HOOKS.elogUnitOk(u) || (d > today && his.some(h => on(h, d) && m.R.homeUnitOf(h.man, d) === u))
     const runs = m.E.lineRuns(r), told = [...new Set([...runs.now, ...runs.was].flat())], left = new Set(runs.was.flat())
-    /* (days its giver may not tell their own squadron are kept in another squadron of the same line they may tell, or in theirs) */
-    const others = () => new Set([...told, ...its.flatMap(h => [...h.run])].flatMap(d => [...homesOn('now', d), ...homesOn('was', d)].filter(u => u && may(u, d))))
+    /* where it stands in, on days its giver may not tell their own squadron */
+    const standsIn = !r.iid && env.stamp?.lw ? r.u === env.stamp.lw : [...about.now, ...about.was].some(p => (isCrowd(p) ? r.u === HOOKS.elogOwnUnit() || r.u === m.U.UNIT : m.R.homeUnitOf(p, today) === r.u))
     for (const d of told) {
       /* (a copy told only of the days left shows itself on those: either side may answer for a day it is on) */
       const hs = [...(runs.now.some(x => x[0] <= d && d <= x[1]) ? homesOn('now', d) : []), ...(left.has(d) || !runs.was.length ? homesOn('was', d) : [])]
-      if (hs.some(u => !u || u === r.u)) continue
-      if (hs.some(u => !may(u!, d)) && (r.u === HOOKS.elogOwnUnit() || others().has(r.u!))) continue
+      if (hs.some(u => !u || u === r.u) || (!r.iid && otherWars.has(r.u!))) continue
+      if (hs.some(u => !may(u!, d)) && standsIn) continue
       say(4, `${show(r)} is told in a squadron that has nobody of it on ${d}: ${hs.join(', ')}`)
     }
     const there = (p: string) => told.some(d => { const u = m.R.homeUnitOf(p, d); return !u || u === r.u })
@@ -207,6 +230,21 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     const stands = a.filter(h => !placed(h))
     if (b.length && stands.length && files(b) !== files(stands) && !mine.some(r => there(r, man, d) && / · documents$| · dates$|added|deleted|taken|removed|replaced|moved/.test(r.lbl))) say(10, `${name(man)}'s files of ${d} went "${files(b)}" → "${files(stands)}", and no line of the day accounts for it`)
   }
+  /* 9 — …and a record of the war that is no day of his: his posting, an award, a balance, his grade (a man made, archived, restored or
+     deleted in the same command is said by that) */
+  const entries = (x: any): any[] => (Array.isArray(x) ? x : x ? [x] : []), field = (r: ELogRow) => String(r.fld ?? '')
+  if (env.actor?.personId != null && !/^person\./.test(env.type)) for (const c of env.changes) {
+    const told9 = (man: string, what: string, mark: (r: ELogRow) => boolean) => { if (!linesOf(man).some(mark)) say(9, `${name(man)}'s ${what} changed, and nothing is told of it`) }
+    const id = String(c.id), b: any = c.before ?? {}, a: any = c.after ?? {}
+    if (c.collection === 'lw.grade' && c.after) told9(id, 'grade', r => field(r) === 'grade')
+    if (c.collection === 'lw.balance' && c.after) told9(id.slice(0, id.lastIndexOf(':')), 'balance', r => /^(balance|carried)$/.test(field(r)))
+    if (c.collection === 'lw.postouts' && id !== 'all' && !env.changes.some(x => x.collection === 'people' && !x.before && String(x.id) === id)
+      && ['from', 'to', ...(a.to ? ['poOutcome'] : [])].some(k => String(b[k] ?? '') !== String(a[k] ?? ''))) told9(id, 'posting', r => field(r) === 'posting')
+    if (c.collection === 'lw.ledger') {
+      const [was, now] = [entries(c.before), entries(c.after)]
+      for (const e of [...was, ...now]) if (JSON.stringify(was.find(x => x.id === e.id)) !== JSON.stringify(now.find(x => x.id === e.id))) told9(String(e.personId ?? ''), 'award', r => !r.iid && !r.fld && /^Leave War · /.test(r.lbl))
+    }
+  }
   /* do two records of one day hold a part of it in common? A morning and an afternoon do not */
   function meet(x: Hold, y: Hold): boolean {
     const half = (h: Hold) => (h.bid ? (String(h.bid.code).startsWith('*') ? 'am' : String(h.bid.code).endsWith('*') ? 'pm' : '') : h.says.allday ? '' : String(h.says.half ?? ''))
@@ -235,12 +273,49 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     if (b.bid ? b.bid.state === 'refused' || (!a.bid && (env.scope as any)?.module !== 'lw') : !a.bid && a.kind !== b.kind) continue
     say(8, `${name(a.man)}'s ${days[0]} passed from ${b.ref} (${b.looks}) to ${a.ref} (${a.looks}), and nobody said so`)
   }
+  /* 13 — what a squadron with no day of it left is told (D4432, D2243): that it went, by the name it had there; never what it is now,
+     not in the words, nor in what the row keeps, nor in the item it stands under */
+  const labels = (x: any): string[] => [String(x.type), m.I.titleOf(x.type, x.title), ...(x.allday || x.half ? [] : [`${clock(x.s)}–${clock(x.e)}`])].filter(Boolean)
+  for (const c of carried) if (c.collection === 'inputs' && c.before && c.after) {
+    const b: any = c.before, a: any = c.after, fresh = labels(a).filter(t => !labels(b).includes(t) && !labels(b).some(z => z.includes(t)))
+    /* (a day of it sent back to a bid is a day of it still) */
+    const bidIn = (u: string) => B.filter(h => h.ref === m.M.inputRef(c.id)).some(h => A.some(x => x.bid && NEXT.get(h)!.has(x.ref) && m.R.homeUnitOf(x.man, x.run[0]) === u))
+    for (const r of mine) if (r.iid === String(c.id) && r.u && m.I.inputTouches(b, r.u) && !m.I.inputTouches(a, r.u) && !bidIn(r.u)) {
+      if (!(r as any).one && r.fld !== 'whose' && r.fld !== 'moved' && !/ · dates$/.test(r.lbl)) say(13, `${show(r)} is told in a squadron it has left, and is not about its days`)
+      const seen = [r.lbl, r.from, r.to, r.itype, r.iname, r.part, m.V.itemOf(r, m.E.lineRuns(r).now[0]?.[0]).title].join(' | '), leak = fresh.find(t => seen.includes(t))
+      if (leak) say(13, `${show(r)} tells a squadron it has left what it is now: "${leak}" in ${seen}`)
+    }
+  }
+  /* …and an OLDER line of a squadron with no day of it left neither follows it nor is headed by it */
+  for (const c of carried.filter(x => x.collection === 'inputs' && x.after).slice(0, 2)) {
+    const q = [...TOLD].reverse().find(r => !r.rv && !rows.includes(r) && r.u && r.sect === 'abs' && m.L.lineNames(r, String(c.id)) && leftIt(r, c.after))
+    const day = q && m.E.lineRuns(q).now[0]?.[0]
+    if (q && (m.L.lineItem(q, day).inp || m.L.lineInputOn(q, day))) say(13, `the older line ${show(q)} is headed by, or leads to, what its input is now, though ${q.u} has no day of it`)
+  }
+  /* 14 — the part of the day (D4419, D4434): one of the leave's own, kept on the row as it is said, and the tap goes to the leave of that part */
+  const PART = /\((AM|PM|\d\d:\d\d–\d\d:\d\d)\)/g
+  const partOf = (h: Hold): string => (h.bid ? (String(h.bid.code).startsWith('*') ? 'AM' : String(h.bid.code).endsWith('*') ? 'PM' : '') : !m.I.isLeave(h.kind) || h.says.allday ? '' : h.says.half ? String(h.says.half).toUpperCase() : `${clock(h.says.s)}–${clock(h.says.e)}`)
+  const standing = new Set(A)
+  for (const r of mine) if (r.sect === 'abs' && r.sub && m.I.isLeave(String(r.itype ?? '').replace(/[*]/g, ''))) {
+    const days = [...m.E.lineRuns(r).now, ...m.E.lineRuns(r).was].flat(), theirs = r.iid ? recordsOf(r).filter(h => h.man === r.sub || r.fld === 'whose') : []
+    const its = theirs.length ? theirs : ofMan(r.sub).filter(h => days.some(d => on(h, d)))
+    const said = [...new Set([...`${r.lbl} ${r.from} ${r.to}`.matchAll(PART)].map(x => x[1]!))], has = its.map(partOf)
+    for (const p of said) if (its.length && !has.includes(p) && (/:/.test(p) || !has.includes(''))) say(14, `${show(r)} says (${p}), which no leave of it is: ${[...new Set(has)].join(', ')}`)
+    if (its.length && has.every(p => /:/.test(p)) && !said.length) say(14, `${show(r)} is about leave of set hours, and gives none`)
+    const lblPart = [...r.lbl.matchAll(PART)].map(x => x[1]!)
+    if (r.iid && r.fld && r.fld !== 'kind' && lblPart.length === 1 && String(r.part ?? '').toUpperCase() !== lblPart[0]) say(14, `${show(r)} says (${lblPart[0]}), and its row keeps "${r.part ?? ''}"`)
+    const day = m.E.lineRuns(r).now[0]?.[0], there = day && !(r as any).one && lblPart.length === 1 ? ofMan(r.sub).filter(h => standing.has(h) && !h.bid && on(h, day) && partOf(h) === lblPart[0]) : []
+    if (r.iid && r.u && day && there.length && m.I.isLeave(there[0]!.kind) && m.R.homeUnitOf(r.sub, day) === r.u) { const go: any = m.L.lineInputOn(r, day); if (!go || !there.some(h => h.ref === m.M.inputRef(go.iid))) say(14, `${show(r)} is about the ${lblPart[0]} leave, and leads to ${go ? go.iid : 'nothing'}`) }
+  }
+  /* 15 — a waiting bid that went, and became nothing, is marked as gone, by its code: his own window strikes it by that alone (D1460, D1480) */
+  if (env.actor?.personId != null) for (const h of B) if (h.bid && h.known && h.bid.state === 'pending' && NEXT.get(h)!.size === 1 && !refs.has(h.ref)
+    && !linesOf(h.man).some(r => at(r, h.run[0]) && r.itype === h.bid.code && (r.fld === 'deleted' || r.fld === 'withdrawn'))) say(15, `${name(h.man)}'s ${h.bid.code} of ${h.run[0]} is gone, and no line is marked so`)
   /* 6 — of one man's line a command and one about the whole of an input, the squadron in view's own */
   const inView = (r: ELogRow) => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r)
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => m.E.dateOfDi(i) ?? '')         // (the week on screen: the jump answers for no other)
   for (const one of [mine.find(r => !r.all && inView(r)), mine.find(r => r.all && inView(r))]) {
     const day = one && m.E.lineRuns(one).now[0]?.[0]
-    const inp: any = one && day && m.L.lineIds(one).map(i => m.I.inpById(i) as any).find(x => { const sp = x && m.I.inputSpanIso(x); return sp && (one.all || m.I.holds(x, one.sub)) && sp[0] <= day && day <= sp[1] && !String(x.date).startsWith('20') })
+    const inp: any = one && day && m.L.lineIds(one).map(i => m.I.inpById(i) as any).find(x => { const sp = x && m.I.inputSpanIso(x); return sp && (one.all || m.I.holds(x, one.sub)) && !leftIt(one, x) && sp[0] <= day && day <= sp[1] && !String(x.date).startsWith('20') })
     if (!one || !day || !inp) continue
     /* (an input is kept with its day as "Jul 14"; a test that files a draft's own picture, dated 2026-07-14, has one no page draws) */
     const line = m.V.linesFor([day], () => false).find(l => l.rows.includes(one))
@@ -258,7 +333,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     if (!sp || !(sp[0] <= week[6]! && week[0]! <= sp[1]) || String(x.date).startsWith('20')) continue
     let q: ELogRow | undefined
     for (let i = m.E.ELOG.rows.length - 1; i >= 0 && !q; i--) { const r = m.E.ELOG.rows[i]!; if (!r.rv && !rows.includes(r) && r.sect === 'abs' && m.L.lineNames(r, String(x.iid))) q = r }
-    if (!q || m.L.lineIds(q).length > 1 || !(q.all || (q as any).one || !q.sub || m.I.holds(x, q.sub))) continue
+    if (!q || m.L.lineIds(q).length > 1 || leftIt(q, x) || !(q.all || (q as any).one || !q.sub || m.I.holds(x, q.sub))) continue
     if (!m.J.jumpOf({ rows: [q], iid: q.iid } as any, week, null)) say(6, `the older line ${show(q)} no longer leads to its input, which stands from ${sp[0]} to ${sp[1]}`)
   }
   return bad
@@ -268,6 +343,16 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
 function checkRestore(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const rv = rows.filter(r => r.rv), steps = rv[0]?.steps ?? (env.causedBy == null ? [] : [m.E.elogStepId(env.causedBy)])
   const told = m.E.elogStepUnits(steps), bad: string[] = []
+  /* (a cell with waiting bids more on one side, and all else as it stood) */
+  const list = (x: unknown): any[] => (Array.isArray(x) ? x : [])
+  const adds = (x: any[], y: any[]) => y.length > x.length && x.every(r => y.some(q => JSON.stringify(q) === JSON.stringify(r))) && y.every(q => x.some(r => r.id === q.id) || (q.kind === 'request' && q.state === 'pending'))
+  const placed = (x: 'before' | 'after', y: 'before' | 'after') => env.changes.length > 0 && env.changes.every(c => c.collection === 'lw.cell' && adds(list(c[x]), list(c[y])))
+  if (!MADE_UP && m.T.reversalsAreTold() && env.actor?.personId != null && rv.length && !told.size && (placed('before', 'after') || placed('after', 'before'))) bad.push(`rule 5: "${rv[0]!.lbl}" takes back the placing of a bid, which nobody was told of`)
+  const ins = env.changes.filter(c => c.collection === 'inputs' && c.id !== '__order'), x: any = ins[0]
+  if (ins.length === 1 && x.before && x.after) for (const r of rv) for (const [there, gone] of [[x.before, x.after], [x.after, x.before]]) {
+    /* (`gone`: the side with no day in that squadron) */
+    if (r.u && m.I.inputTouches(there, r.u) && !m.I.inputTouches(gone, r.u)) { const t = m.I.inpLabel(gone); if (t !== m.I.inpLabel(there) && r.lbl.includes(t)) bad.push(`rule 13: "${r.lbl}" names, in ${r.u}, what it is where ${r.u} has no day of it`) }
+  }
   /* (a step that told nothing keeps its Undo on its records' days: a bid placed) */
   if (MADE_UP || !m.T.reversalsAreTold() || ![...told.values()].some(ls => m.E.lineDays(ls).length) || env.actor?.personId == null) return bad
   for (const u of new Set([...told.keys(), ...rv.map(r => r.u ?? '')])) {
@@ -277,7 +362,9 @@ function checkRestore(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   return bad
 }
 
-HOOKS.elogKept = r => { const env = X?.C.activeEnvelope(); if (env) { const l = KEPT.get(env); if (l) l.push(r); else KEPT.set(env, [r]) } }
+/* every line kept since the test began, whichever squadron's */
+const TOLD: ELogRow[] = []
+HOOKS.elogKept = r => { TOLD.push(r); const env = X?.C.activeEnvelope(); if (env) { const l = KEPT.get(env); if (l) l.push(r); else KEPT.set(env, [r]) } }
 
 beforeAll(async () => {
   if (X || !storeLoaded()) return
@@ -294,5 +381,5 @@ beforeAll(async () => {
     }) })
   })
 }, 60_000)
-beforeEach(() => { FAILS.length = 0; MADE_UP = false; NOT_THE_APPS = null; KEPT = new WeakMap() })
+beforeEach(() => { FAILS.length = 0; TOLD.length = 0; MADE_UP = false; NOT_THE_APPS = null; KEPT = new WeakMap() })
 afterEach(() => { if (FAILS.length) { const all = FAILS.splice(0); throw new Error(`${all.slice(0, 8).join('\n')}${all.length > 8 ? `\n… and ${all.length - 8} more` : ''}`) } })
