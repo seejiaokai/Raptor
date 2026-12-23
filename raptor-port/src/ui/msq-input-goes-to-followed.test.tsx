@@ -21,7 +21,7 @@ import { makeSchema, schemaJSON } from '../storage/schema'
 import { Whiteboard } from '../storage/whiteboard'
 import { globalRedo, globalUndo } from '../undo'
 import { accCtl } from './html'
-import { commitInput, draftOf, goesOf, markMoved, saveBatch } from './inputedit'
+import { commitInput, draftOf, fieldSay, goesOf, markMoved, saveBatch } from './inputedit'
 import { routeClick } from './interactions'
 import { INPEDIT, setInpEdit } from './pops'
 
@@ -204,6 +204,24 @@ describe('a meeting being made an Other, "Unavailable" picked by him', () => {
     await undo()
     expect(goes()).toEqual(GROUND)
     expect(note()).toContain(REPLACED)
+  })
+})
+
+describe('the box says what a rejected input is', () => {
+  const q = () => [...tid('inped-clash')!.querySelectorAll('.inped-ask-q')].map(x => x.textContent)
+  it.each(['Other', 'Meeting'])('an input (%s) he is sending to Unavailable, rejected by somebody else: "rejected by a scheduler", never "the programme"', async type => {
+    await filed(type); await openIt(); if (type !== 'Other') await kind('Other')
+    await press(tid('inpEdit-goes-u'))
+    await theirs('r')
+    expect(q()).toEqual(['Goes to — theirs rejected by a scheduler, yours Unavailable'])
+  })
+  it('(pin) …as the window itself says it, of an Other, once he takes theirs', async () => {
+    await filed('Other'); await openIt(); await press(tid('inpEdit-goes-u'))
+    await theirs('r'); await press(tid('inped-clash-theirs-goes'))
+    expect(goes()).toEqual(['Rejected by a scheduler', 'false', 'false'])
+  })
+  it('(pin) the programme and Unavailable keep the words they had', () => {
+    expect([fieldSay('goes', { goes: 'g' }), fieldSay('goes', { goes: 'u' })]).toEqual(['the programme', 'Unavailable'])
   })
 })
 
