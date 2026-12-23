@@ -19,6 +19,7 @@ import { mountPeek } from './peek'
 import { editingText, textCaret, CARET_GONE } from './textedit'
 import { UNIT } from '../engine/unitview'
 import { wireRowDrag } from './rowdrag'
+import { putDownForMove } from './pagemove'
 import { useVersion } from './useStore'
 import { canEditSched } from '../state/auth'
 import { swapDay, swapDayAround, holdingPlace, chunksOfHTML, type DayChunks } from './dayswap'
@@ -84,6 +85,7 @@ export function EditWeek() {
       const ed = canEditSched()
       const html = asIfEditOpen(() => editDayStrings(ed))
       root.innerHTML = html.join('')
+      root.dataset.unit = UNIT
       prev.current = { ed, html, chunks: html.map(() => null) }
       /* the desktop next-week preview is a SECOND seven days of markup (ui/peek.ts)
          — the traced open still spent ~1s at 4x building it after the warm had
@@ -129,9 +131,13 @@ export function EditWeek() {
        reaching this effect at all. */
     if (CURPAGE !== 'editsched') { pendingPaint.current = null; return }
     const root = ref.current!
+    /* THE WEEK STANDING HERE IS ANOTHER SQUADRON'S (his own move at midnight; ui/pagemove.ts): never held for the caret and
+       never compared, or a button, a grip or his typed words of the old week would stay on screen and act on the new one */
+    const moved = root.dataset.unit != null && root.dataset.unit !== UNIT
+    if (moved) putDownForMove(root)
     /* never repaint under the caret — the deferred commit repaints once focus
        has left every text field (the reference's txtCommit guarantee) */
-    if (editingText()) {
+    if (editingText() && !moved) {
       pendingPaint.current = navGen()
       /* …BUT EVERYTHING THAT DOES NOT HOLD THE CARET IS WRITTEN NOW (W15, the Codex stack check, 5 Oct 26; D509). With
          the Tab route a whole day can be typed without the caret ever leaving text, and until it did the day's warning
@@ -166,7 +172,7 @@ export function EditWeek() {
       return
     }
     pendingPaint.current = null
-    root.dataset.unit = UNIT   // whose week stands here: a paint held for the caret leaves the last one's (textedit.ts oldPage)
+    root.dataset.unit = UNIT   // whose week stands here (moved, above)
     const ed = HOOKS.editMode()
     const html = editDayStrings(ed)
     const p = prev.current
@@ -178,7 +184,7 @@ export function EditWeek() {
        the desktop peek preview (ui/peek.ts) appends its own trailing day
        sections, root always carries more children than html.length on an
        ordinary repaint. */
-    const whole = !p || p.ed !== ed || p.html.length !== html.length || root.children.length < html.length
+    const whole = moved || !p || p.ed !== ed || p.html.length !== html.length || root.children.length < html.length
     /* a changed day rewrites only its changed BLOCKS (ui/dayswap.ts) — a drop
        into one row re-parses, re-styles and lays out one ~150-element block
        instead of the ~1,500-element day (the 6 Sep 26 drop round) */

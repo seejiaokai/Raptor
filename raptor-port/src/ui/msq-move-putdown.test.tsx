@@ -1,0 +1,225 @@
+// @vitest-environment jsdom
+/* AT MIDNIGHT OF HIS OWN MOVE THE WEEK IS THE NEW SQUADRON'S, WHOLE, AT ONCE (the redesign of 23 Dec 26 on
+   [INTIME-GLUED-TIME]; his D2243 Q7: never saved into the new squadron, never dropped without a word). Saber, 142's master
+   admin, is 149's from Thu 16 Jul. The box with his caret used to hold the redraw, so 142's Monday stood on screen while
+   the schedule in view was 149's, and every button, grip, puck and list on it names only a day and a place: it acted on
+   149's Monday. A check at each door kept missing one (a section's grip, last). Now nothing of 142's week outlives the
+   change: what he holds is put down, and the week is written whole. No press is needed for it. */
+import { useMsqWorld, signInAs, pastMidnight, PID, on, mem } from '../test-support/msq-world'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { App } from './App'
+import { DAYS } from '../engine/data'
+import { SCHED, signOf } from '../engine/publish'
+import { slotVal } from '../engine/slots'
+import { UNIT } from '../engine/unitview'
+import { HOOKS } from '../engine/hooks'
+import { setMissionTracking } from '../engine/insights-config'
+import { unitsLoad } from '../state/units'
+import { notify, setEntryTrigger, switchUnit } from '../state/store'
+import { SBDAY, setPage } from '../state/view'
+import { INPEDIT, setInpEdit } from './pops'
+import { newInputSeed } from './inputedit'
+import { openScheduler } from './board'
+import { applyDrop, setDrag, DRAG } from './drag'
+import { dayHTML } from './html'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+/* the built-in week is put back before the world boots each test (the last one's own press takes a line of it) */
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => { DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)) })
+useMsqWorld()
+
+const REFUSED = 'This change could not be saved.'
+const editable = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'isContentEditable')
+let host: HTMLDivElement, root: Root, of142 = '', of149 = ''
+const $ = (sel: string) => { const el = document.querySelector<HTMLElement>(sel); expect(el, sel).toBeTruthy(); return el! }
+const wait = (ms = 20) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+const said = () => (HOOKS.toast as any).mock.calls.map((c: any[]) => String(c[0]))
+/* the schedule in view, but for the rows' own numbers, minted afresh at each load of a week never saved */
+const now = () => JSON.stringify([DAYS, SCHED.dayOK, SCHED.als, SCHED.pending], (k, v) => k === 'rid' ? undefined : v)
+const LINE = '#eWeek [data-itline="0|0|0"]', MSN = '#eWeek [data-txt="ff:0.0.0.msn"]', SEAT = '#eWeek .seat[data-slot="0.0.0.0.p"]'
+const TYPED = 'VL IN TIME 0930<br>RU IN TIME'
+const mouse = (at: Element | Document, name: string, x = 400, button = 0) =>
+  at.dispatchEvent(Object.assign(new MouseEvent(name, { bubbles: true, cancelable: true, button, clientX: x, clientY: 300 }), { isPrimary: true, pointerId: 1, pointerType: 'mouse' }))
+
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'isContentEditable', { configurable: true, get() {
+    const at = (this as HTMLElement).closest('[contenteditable]')
+    return !!at && at.getAttribute('contenteditable') !== 'false'
+  } })
+  document.elementFromPoint = () => null
+})
+afterAll(() => {
+  delete (document as any).elementFromPoint
+  if (editable) Object.defineProperty(HTMLElement.prototype, 'isContentEditable', editable); else delete (HTMLElement.prototype as any).isContentEditable
+})
+beforeEach(async () => {
+  /* his two squadrons as they are saved: another master admin moved him (nobody moves himself), and a master admin still edits after it */
+  const home = (id: string, unit: string, from: string) => { mem[`sqn142_home:${id}`] = JSON.stringify({ id, pid: PID.saber, unit, from }) }
+  on(15, 23, 57); home('h1', 'u142', '2026-07-15'); home('h2', 'u149', '2026-07-16')
+  unitsLoad(); signInAs('saber')
+  setEntryTrigger(false); switchUnit('u149'); of149 = now(); switchUnit('u142'); setEntryTrigger(true)
+  setPage('editsched'); host = document.body.appendChild(document.createElement('div')); root = createRoot(host)
+  await act(async () => { root.render(<App />) }); await wait()
+  expect(UNIT).toBe('u142'); of142 = now()
+})
+afterEach(async () => {
+  await act(async () => { root.unmount() }); host.remove(); setDrag(null); setEntryTrigger(true)
+  document.querySelectorAll('.wavemenu,.stmenu').forEach(x => x.remove())
+})
+
+/* 142's Monday made its own, and signed, so that Publish would go through; 149's week is as it was built */
+const make142sOwn = async () => {
+  await act(async () => { DAYS[0].waves.forEach((w: any) => { w.intimes = ['06:00 IN TIME'] }); Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); notify() })
+  await wait(); of142 = now()
+}
+const type = (sel: string, html: string | null) => act(async () => {
+  const el = $(sel); el.focus()
+  if (html != null) { el.innerHTML = html; el.dispatchEvent(new Event('input', { bubbles: true })) }
+})
+/* 149's week stands whole, day for day as it is drawn afresh; the caret is nowhere; nothing was done to 149's schedule */
+const stands = async (notes: string[] = []) => {
+  await wait()
+  expect($('#eWeek').dataset.unit).toBe('u149')
+  const days = [...$('#eWeek').children].slice(0, 7), box = document.createElement('div')
+  days.forEach((d, di) => { box.innerHTML = dayHTML(di, true, true); expect(d.textContent, `day ${di} is 149's`).toBe(box.textContent) })
+  expect(document.activeElement).toBe(document.body)
+  expect(said()).toEqual(notes)
+  expect(now(), 'nothing done to 149\'s week').toBe(of149)
+}
+/* midnight by the app's own wake, nothing pressed */
+const midnight = async (notes: string[] = []) => {
+  await act(async () => { pastMidnight() }); await wait()
+  expect(UNIT).toBe('u149'); await stands(notes)
+}
+const untouched142 = async () => { setEntryTrigger(false); await act(async () => { switchUnit('u142') }); expect(now(), 'nor to 142\'s').toBe(of142) }
+
+it.each([['half typed', TYPED, [REFUSED]], ['untouched', null, []]] as [string, string | null, string[]][])('a line %s: at midnight the caret is out of it and the whole week is 149\'s', async (_n, typed, notes) => {
+  await make142sOwn(); const el = $(LINE), wave = $('#eWeek [data-itline="0|1|0"]'), left: boolean[] = []
+  await type(LINE, typed); el.addEventListener('blur', () => left.push(el.isConnected)); await midnight(notes)
+  expect(left, 'left once, before it was taken away: an iPhone\'s keys go down').toEqual([true])
+  expect([el.isConnected, wave.isConnected]).toEqual([false, false]); await untouched142()
+})
+it('a mission box half typed, and its old self left again later: neither squadron has the words', async () => {
+  const box = $(MSN); await type(MSN, 'MIDNIGHT WORDS'); await midnight([REFUSED])
+  expect(box.isConnected).toBe(false); await act(async () => { box.focus(); box.blur() })
+  expect(now()).toBe(of149); await untouched142()
+})
+it('nothing drawn for 142 is kept, not a day\'s own frame: the week is written whole, never compared', async () => {
+  const was = [...$('#eWeek').querySelectorAll('*')]; expect(was.length).toBeGreaterThan(100)
+  await midnight(); expect(was.filter(b => b.isConnected).length).toBe(0)
+})
+
+/* EVERY DOOR OF 142'S WEEK is gone with it */
+const DOORS: [string, string][] = [['a line\'s ✕', '#eWeek [data-itdel="0|0|0"]'], ['+ In-time', '#eWeek [data-itadd="0|0"]'], ['Make public', '#eWeek [data-notepub]'],
+  ['Publish day', '#eWeek [data-beak="0"]'], ['a seat', SEAT], ['the plans button', '#eWeek [data-planmenu="0"]'], ['Templates', '#eWeek [data-daytplopen]'],
+  ['a jet\'s stores', '#eWeek [data-stcfg]'], ['a section\'s grip', '#eWeek .secgrip'], ['a wave\'s grip', '#eWeek .wvgrip'], ['a sign-off list', '#eWeek select[data-sign]']]
+it.each(DOORS)('%s of 142\'s Monday, pressed, dragged or right-clicked after midnight, does nothing to 149\'s', async (_n, sel) => {
+  await make142sOwn(); const b = $(sel); await type(LINE, TYPED); await midnight([REFUSED])
+  expect(b.isConnected, 'it is no longer on the page').toBe(false)
+  await act(async () => { mouse(b, 'pointerdown'); mouse(b, 'mousedown'); mouse(document, 'pointermove', 460); mouse(document, 'pointerup', 460); b.click(); mouse(b, 'contextmenu', 400, 2) })
+  await stands([REFUSED])
+})
+it('the next press is 149\'s own: the right button takes 149\'s man off the seat drawn there, the ✕ takes 149\'s line', async () => {
+  await make142sOwn(); await type(LINE, TYPED); await midnight([REFUSED])
+  expect(slotVal('0.0.0.0.p')).toBe(PID.kestrel); await act(async () => { mouse($(SEAT), 'contextmenu', 400, 2) }); await wait(); expect(slotVal('0.0.0.0.p')).toBe('')
+  await act(async () => { $('#eWeek [data-itadd="0|0"]').click() }); await wait(); const n = (DAYS[0].waves[0] as any).intimes.length
+  await act(async () => { $('#eWeek [data-itdel="0|0|0"]').click() }); expect((DAYS[0].waves[0] as any).intimes.length).toBe(n - 1)
+})
+
+/* IN THE HAND AT MIDNIGHT. Neither week is changed first, so a day-by-day comparison would keep every node of 142's */
+it.each([['section', '.secgrip', '[data-secmove]', '.secdrag'], ['wave', '.wvgrip', '[data-move^="mv:w.0."]', '.rowdrag']])('a %s carried by its grip is put down, and the lift moves nothing', async (_n, grip, unit, look) => {
+  const all = () => [...document.querySelectorAll<HTMLElement>(`#eWeek .day[data-day="0"] ${unit}`)].filter(x => x.querySelector(grip))
+  expect(all().length).toBeGreaterThan(1)
+  await act(async () => { mouse(all()[0]!.querySelector(grip)!, 'pointerdown') }); expect(document.querySelector(`#eWeek ${look}.lift`), 'picked up').toBeTruthy()
+  await midnight(); expect(document.querySelector('.secdrag,.rowdrag,.lift,.secdrop,.rowdrop')).toBeNull()
+  await act(async () => { mouse(all().at(-1)!, 'pointermove', 460); mouse(document, 'pointerup', 460) }); await stands()
+  expect(document.querySelector('.secdrop,.rowdrop')).toBeNull()
+})
+it('a puck carried by the mouse is put down, and the lift places nobody', async () => {
+  const puck = $(SEAT).closest('[data-drag]')!; expect(puck).toBeTruthy()
+  await act(async () => { mouse(puck, 'pointerdown'); mouse(document.body, 'pointermove', 460) }); expect([!!DRAG, !!document.querySelector('.dragimg')]).toEqual([true, true])
+  await midnight(); expect([DRAG, document.querySelector('.dragimg,.tdghost'), document.body.matches('.dnd,.tdrag,.mdrag')]).toEqual([null, null, false])
+  document.elementFromPoint = () => $('#eWeek .seat[data-slot="0.0.0.0.w"]')
+  await act(async () => { mouse(document.body, 'pointerup', 460) }); document.elementFromPoint = () => null; await stands()
+})
+it('a name held from the crew list is put down too: let go on a seat, he is placed nowhere', async () => {
+  await act(async () => { $('#eRoster [data-person="bane"][data-drag]').dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true })) }); await wait()
+  expect([DRAG?.id, document.body.matches('.dnd')]).toEqual(['bane', true])
+  await midnight(); expect([DRAG, document.body.matches('.dnd')]).toEqual([null, false])
+  await act(async () => { applyDrop($(SEAT), 400, 300) }); await stands()
+})
+
+/* A LIST LEFT OPEN */
+const listGoes = async (sel: string) => {
+  await act(async () => { $(sel).click() }); await wait(); const list = $('.wavemenu'); expect(list.querySelector('button')).toBeTruthy()
+  const off = (list as any)._offClick, unhook = vi.spyOn(document, 'removeEventListener')
+  await midnight(); expect(document.querySelector('.wavemenu,.stmenu')).toBeNull()
+  if (off) expect(unhook.mock.calls.some(c => c[0] === 'click' && c[1] === off), 'its listener for a press outside it is gone').toBe(true)
+  unhook.mockRestore()
+}
+it.each([['the plans', '#eWeek [data-planmenu="0"]'], ['Templates', '#eWeek [data-daytplopen]'], ['a jet\'s stores', '#eWeek [data-stcfg]']])('%s list open over the week at midnight closes', async (_n, sel) => { await listGoes(sel) })
+it.each([['+ Wave', '#sbBoard [data-wvadd]'], ['+ Block', '#sbBoard [data-dwadd]'], ['a duty\'s role', '#sbBoard [data-rolepick]']])('%s list open over the Scheduler Board closes with it', async (_n, sel) => {
+  await act(async () => { openScheduler(0); notify() }); await wait(); await listGoes(sel); expect(SBDAY).toBeNull()
+})
+
+it('Escape after midnight, his caret in a wave 149\'s Monday has not: nothing is thrown', async () => {
+  await act(async () => { DAYS[0].waves.push(structuredClone(DAYS[0].waves[0])); notify() }); await wait()
+  const at = `#eWeek [data-itline="0|${DAYS[0].waves.length - 1}|0"]`, el = $(at); await type(at, TYPED); await midnight([REFUSED])
+  const thrown = vi.fn(), hear = (e: ErrorEvent) => { thrown(e.message); e.preventDefault() }
+  window.addEventListener('error', hear)
+  await act(async () => { (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
+  window.removeEventListener('error', hear); expect(thrown).not.toHaveBeenCalled(); expect(el.isConnected).toBe(false); await stands([REFUSED])
+})
+it('a Blue or Red question with the keys on it goes, and the week is 149\'s', async () => {
+  await act(async () => { setMissionTracking(true); notify() })
+  const rmk = '#eWeek [data-txt="fr:0.0.0.0"]'; await type(rmk, 'DS FOR EAGLE'); await act(async () => { $(rmk).blur() }); await wait(); of142 = now()
+  await act(async () => { $('.mission-role-question button').focus() }); expect(document.activeElement!.closest('.mission-role-question')).toBeTruthy()
+  await midnight(); expect(document.querySelector('.mission-role-question')).toBeNull(); await untouched142()
+})
+
+/* ANOTHER WINDOW IN FRONT AT MIDNIGHT: the box is left without a word to the page, so the note does not wait for one */
+const windowLeft = (sel: string) => act(async () => { $(sel).dispatchEvent(new FocusEvent('focusout', { bubbles: true })) })
+it('the box left without the page being told: the note is said all the same, once, and nothing is saved', async () => {
+  const hush = (e: Event) => e.stopImmediatePropagation()
+  await type(LINE, TYPED); window.addEventListener('focusout', hush, true)
+  try { await midnight([REFUSED]) } finally { window.removeEventListener('focusout', hush, true) }
+  await untouched142()
+})
+it.each([['a line', LINE, '0930 IN TIME'], ['a mission box', MSN, 'BFM 9']])('%s saved as he went to another window: at midnight no note, for nothing is lost', async (_n, sel, words) => {
+  await type(sel, words); await windowLeft(sel); expect(now(), 'saved').not.toBe(of142); of142 = now()
+  await midnight(); await untouched142()
+})
+it('two lines not saved yet when he went to another window are refused with the note', async () => {
+  await type(LINE, TYPED); await windowLeft(LINE); expect(now()).toBe(of142)
+  await midnight([REFUSED]); await untouched142()
+})
+
+/* WHAT STAYS AS IT WAS */
+it('no move: a redraw under the caret leaves his block standing, his words in it', async () => {
+  const el = $(LINE); await type(LINE, TYPED)
+  await act(async () => { (DAYS[1].waves[0] as any).intimes = ['07:07 IN TIME']; notify() }); await wait()
+  expect($('#eWeek [data-itline="1|0|0"]').textContent).toBe('07:07 IN TIME')
+  expect([el.isConnected, document.activeElement === el, el.innerHTML, $('#eWeek').dataset.unit, said().length]).toEqual([true, true, TYPED, 'u142', 0])
+})
+it('the week is written once at midnight, never twice', async () => {
+  await type(LINE, TYPED); let written = 0
+  const seen = new MutationObserver(rs => { written += rs.filter(r => [...r.removedNodes].some(n => (n as Element).matches?.('.day[data-day="0"]'))).length }); seen.observe($('#eWeek'), { childList: true })
+  await midnight([REFUSED]); seen.disconnect(); expect(written).toBe(1)
+})
+it('the Input window open at midnight keeps his caret and its band; the week behind it is 149\'s', async () => {
+  await act(async () => { setInpEdit({ ...newInputSeed('2026-07-20'), remarks: 'MIDNIGHT' }); notify() }); await wait()
+  await act(async () => { $('#inpEditRmk').focus() }); await act(async () => { pastMidnight() }); await wait()
+  expect(document.activeElement!.id).toBe('inpEditRmk')
+  expect(INPEDIT).toBeTruthy(); expect($('[data-testid="inped-moveband"]').textContent).toContain(REFUSED); expect($('#eWeek').dataset.unit).toBe('u149')
+  await act(async () => { setInpEdit(null); notify() })
+})
+it('the Scheduler Board closes at midnight, its line half typed, and the week behind it is 149\'s', async () => {
+  await act(async () => { openScheduler(0); notify() }); await wait()
+  await type('#sbBoard [data-itline="0|0|0"]', TYPED); await act(async () => { pastMidnight() }); await wait()
+  expect(SBDAY).toBeNull(); expect($('#schedBoard').hidden).toBe(true)
+  expect($('#eWeek').dataset.unit, 'not held for a caret the closed board still has').toBe('u149')
+  await act(async () => { (document.activeElement as HTMLElement | null)?.blur() }); await stands([REFUSED]); await untouched142()
+})

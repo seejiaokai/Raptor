@@ -187,30 +187,6 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
 }
 
-/* THE WEEK STILL DRAWN FOR THE SQUADRON HE HAS LEFT (a walker's find, 23 Dec 26: at midnight of his own move, a line half
-   typed, one press on 142's Monday deleted 149's line, or published 149's day). The schedule in view has moved, but the box
-   with his caret holds the redraw, and every button, puck and seat drawn names only a day and a place. So a press on such a
-   week is no press at all: the box is left (its words refused, and said so, below), the week is drawn again, and nothing
-   he pressed is done. The week says itself whose it is, written by its own paint (EditWeek.tsx): a box remembers only
-   the squadron it was entered on, and he may have come to it, or back to its window, after the change.
-   Told at the press as well as at the click: a mouse takes the caret out as it goes down, and the week is another by the
-   time the button is up, or the right button's menu is asked for. His own box is his: a press in it is left alone. */
-const pageUnit = (t: any): string => t?.closest?.('#eWeek')?.dataset.unit || UNIT
-export const oldPage = (t: any): boolean => pageUnit(t) !== UNIT
-export function leaveOldPage() { (document.activeElement as HTMLElement | null)?.blur(); notify() }
-if (typeof document !== 'undefined') {
-  let pressed = false
-  document.addEventListener('pointerdown', e => { pressed = oldPage(e.target) }, true)
-  document.addEventListener('keydown', () => { pressed = false }, true)
-  const refuse = (e: Event) => {
-    const box = textBoxOf(document.activeElement)
-    if (!pressed && !oldPage(e.target) || box?.contains(e.target as Node) && !box.matches('[data-role-ui]')) return
-    pressed = false
-    e.stopImmediatePropagation(); e.preventDefault(); leaveOldPage()
-  }
-  window.addEventListener('click', refuse, true); window.addEventListener('contextmenu', refuse, true)
-}
-
 /* A CONTROL PRESSED WITH THE CARET IN A SCHEDULE BOX: THE BOX IS LEFT AT THE CLICK, THEN THE CONTROL ACTS, ALL IN ONE TURN
    ([EDIT-BUTTON-AFTER-CHANGE], 19 Oct 26; the redesign of [INTIME-GLUED-TIME], 23 Dec 26). A mouse's press took the caret
    out of the box, the box saved and the redraw replaced the button before the lift, so the browser clicked nothing; the
@@ -267,16 +243,18 @@ export function enteredOnAnother(el: Element | null): { typed: boolean } | null 
 let AWAY: { el: Element; saved: boolean } | null = null
 
 export function routeFocusOut(e: FocusEvent) {
+  boxLeft(e)
+  /* the window left, not the box, and its words saved: they are no longer words a move at midnight would lose */
+  if (ENTERED && (!AWAY || AWAY.saved)) ENTERED.text = String(ENTERED.el.textContent ?? '')
+}
+function boxLeft(e: FocusEvent) {
   const rt = e.relatedTarget as HTMLElement | null
   ARRIVING = textBoxOf(rt) ? rt : (ARRIVING && rt == null && PRESSING ? ARRIVING : null)
   {
     const t0 = e.target as HTMLElement | null
     const box0 = t0 && t0.closest ? t0.closest(ARRIVALS) as HTMLElement | null : null
-    /* …nor is a box of a week still drawn for the squadron left ever written, whenever he came to it (oldPage, above). The
-       box he goes to next holds no redraw either: it is of that week too */
-    const moved = enteredOnAnother(box0) || (box0 && oldPage(box0) ? { typed: false } : null)
+    const moved = enteredOnAnother(box0)
     if (box0 && moved) {
-      ARRIVING = null
       if (moved.typed) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')
       const p0 = box0.dataset.txt
       if (p0 != null) { const v = txtGet(p0); heal(box0, TIME_TXT.test(p0) ? fmtTxt(v) : String(v == null ? '' : v)) }
@@ -585,7 +563,7 @@ export function routeFocusIn(e: FocusEvent) {
   if (back && !back.saved) return
   const same = !!back && ENTERED?.unit === UNIT
   /* the squadron whose schedule is in view as the box (or a sign-off list) takes the caret — enteredOnAnother, above */
-  ENTERED = t ? { el: el ?? t, unit: pageUnit(t), text: '' } : null
+  ENTERED = t ? { el: el ?? t, unit: UNIT, text: '' } : null
   if (!same && canEditSched() && view.CURPAGE === 'editsched' && el && !el.closest('[data-role-ui],.pv-frozen')) refreshTextDestination(el)
   if (ENTERED) ENTERED.text = String(ENTERED.el.textContent ?? '')
 }

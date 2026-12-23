@@ -28,7 +28,6 @@ import { DBG, initDragDbg } from './dragdbg'
 import { edgeStep, EDGE, TOUCH_EDGE, shownTop } from './edgescroll'
 import { panDays } from './pan'
 import { scaleOf } from './pinchzoom'
-import { oldPage, leaveOldPage } from './textedit'
 
 const editMode = () => HOOKS.editMode()
 
@@ -214,8 +213,6 @@ export function applyDrop(el: any, x: any, y: any) {
      role check sits here rather than at each call site: this is what actually
      stops it. */
   if (view.OILDAY != null) { DRAG = null; dndOff(); HOOKS.toast(OIL_NO_MOVE, 'warn'); return false }
-  /* nor onto a week still drawn for the squadron he has left (ui/textedit.ts oldPage): the place names another man's seat */
-  if (oldPage(el)) { DRAG = null; dndOff(); leaveOldPage(); return false }
   if (!DRAG || !el || !el.closest) { DRAG = null; dndOff(); return false }
   /* WARN as it stands before anything is written — the drop delta's baseline
      (state/dropflag.ts). validate() reassigns WARN, so this is a snapshot by
@@ -714,6 +711,8 @@ export function touchDragBusy() { return !!TD }
    is let go before it arms (cancelTouchHold) — otherwise the puck would lift out from under a zoom. */
 export function touchDragArmed() { return !!(TD && TD.armed) }
 export function cancelTouchHold() { if (TD && !TD.armed) tdClear() }
+/* the puck in the hand is put back where it came from, nothing written (ui/pagemove.ts) */
+export function dropDragInHand() { tdClear(); DRAG = null; dndOff() }
 function tdScrollerFor(el: any) {
   let n = el
   while (n && n !== document.body && n !== document.documentElement) {
@@ -928,7 +927,7 @@ function tdArm() {
 function onPointerDown(e: PointerEvent) {
   if (!e.isPrimary) return
   const src = (e.target as HTMLElement).closest && (e.target as HTMLElement).closest('[data-drag]')
-  if (!src || oldPage(src)) return
+  if (!src) return
   const mouse = e.pointerType === 'mouse'
   /* the mouse claims ONLY what dragFrom recognises — a puck on a seat or in
      the palette — and only on its primary button. Anything else (a stray

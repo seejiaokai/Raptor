@@ -1027,15 +1027,24 @@ button. Pinned: `ui/intimepress.test.tsx`, `ui/timeguard-screens.test.tsx` (N3, 
 `e2e/schedule-tab.spec.ts` "one press…"; in Chromium and WebKit by hand,
 `scripts/handpass/itr-oneturn.mjs`.
 
-**A press on a week still drawn for the squadron he has left is no press (23 Dec 26; his D2243 Q7).** At midnight of his own
-move a box with his caret holds the week's redraw, while the schedule in view is already the other squadron's, and
-everything drawn names only a day and a place. `#eWeek` carries the squadron its last paint was for (`data-unit`,
-`EditWeek.tsx`); `textedit.ts oldPage` compares it with the one in view. On such a week a click or the right button's menu,
-on anything but his own box, leaves the box (its words refused, the note as before), draws the week again and goes no
-further; it is told at the press too, as a mouse has the week drawn again before the button is up. No box of it is written,
-whenever he came to it, no puck of it is picked up and none is dropped on it (`drag.ts`). The board closes at the move. Not
-covered: a list already open over the page (plans, + Wave, Templates, a jet's stores) and a puck in the hand at the moment
-of midnight; neither needs a caret, and both are older. Pinned: `ui/msq-oldpage-press.test.tsx`.
+**The week never outlives a change of squadron (23 Dec 26, the redesign on `[INTIME-GLUED-TIME]`; his D2243 Q7).** Everything
+drawn on the week names only a day and a place, which is safe only while what stands there is the schedule in view.
+`#eWeek` carries the squadron its last paint was for (`data-unit`, `EditWeek.tsx`, the idle warm build too). Where that is
+not the one in view (midnight of his own move), the paint is neither held for the caret nor compared: he first puts
+down whatever he holds (`ui/pagemove.ts putDownForMove`), then the whole week is written, once.
+- Put down: the box with his caret, its words saved in neither squadron and "This change could not be saved." said where
+  something typed was not saved; a puck in the hand (`drag.ts dropDragInHand`); a section, wave or row carried by its
+  grip (`rowdrag.ts cancelRowDrags`); every list hung over the page (plans, Templates, + Wave, + Block, a jet's stores, a
+  duty's role), its listener for a press outside it too.
+- So no button, grip, puck or list needs a check of its own, and none may be added: that was tried first and always
+  missed one.
+- Not covered, each for `[MSQ-MIDNIGHT-CLOCK]`: a press whose button went down before midnight and came up after it; a
+  gesture whose own redraw is the first to see the new day; the note said while another window is in front; the
+  Scheduler Board's time and word boxes (`data-bfld`): `board.ts boardChange` never asks whose schedule is in view, so
+  one half typed as the board closes at midnight is written to the new squadron's day, with no note (23 Dec 26, in a
+  page test that sends the browser's own `change` by hand; older than this redesign); windows held in state (the plans and template editors, the OIL question).
+
+Pinned: `ui/msq-move-putdown.test.tsx`, `ui/editwarm.test.tsx`.
 
 **An In-time line's grip follows the LINE, not its number (D4318, 22 Dec 26).** A grip leaves the box at the press, not
 at a click, and leaving it adds lines (two typed in it) or removes one (its words cleared), so every line below is
