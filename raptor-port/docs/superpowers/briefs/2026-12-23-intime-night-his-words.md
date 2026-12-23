@@ -75,4 +75,8 @@ As put to him, T1: "1. Each formation's row is its own line. 2. Two formations o
 **N2b:** "you type some other title over an SC wave, such as `SC 1` or `BFM 4-SHIP`. A (recommended): only the name changes, and it stays an SC wave. Only a clear flying title, such as WAVE 1 or NIGHT WAVE, turns it back. B: anything that isn't SC, AVALON or BB makes it a flying wave." **His answer, about 16:50: *"N2b A"*, in D4448.**
 **T3** (found by the wording check: T1's "a brief time is never taken as an in-time" against his D4353 of 22 Dec): `BRIEF 1020` on a row of its own under VL's line, RU with no line. A (recommended): a time beside the word BRIEF never counts as an in-time, so RU has none; `VL BRIEF 0800` alone gives VL the red note. B: as today, RU in at 10:20. **His answer, about 17:15: *"T3 A, just ignore the brief? no need for a red note?"* Told: right, ignored, and no red note; and, in a table, that `1020 BRIEF VL IN TIME 0900` has VL in at 09:00 and `VL IN TIME BRIEF 1020` gets the red note, as it says IN TIME but gives no in-time. D4449.**
 
+## Should the formation be bold too (23 Dec 26, evening, to chat 553) — OPEN
+His words, while the plan was being mended: *"Should the formation that is registered by the app also be bold?"* A question, not a ruling: answered with a recommendation (yes: the name goes bold with
+the time it gives); drawn for him before it is built. It would widen D4423.
+
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
