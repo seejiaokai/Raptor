@@ -173,8 +173,8 @@ History and the amendment agree after Undo, Redo, reload and loading an older ve
   lock D4239 removed (a scheduler adding someone no longer takes the filer's right away); R7-1's test expects it, so
   write new tests for the two rulings. Keep the one-person rule (D655) and the lock on where a scheduler has moved an
   input (D1388, D1398). Wait to build until the joined branch holds D4346 and D4347. The card's look is D4346, [QCARD-BIG-BUTTONS]: build that first or
-  with this, once for every card, joined with the batch's own [QCARD-REDESIGN]. **One open reading to put to him before
-  the bell part:** when a scheduler deletes a shared input, are the other schedulers told too? (D4347's row.)
+  with this, once for every card, joined with the batch's own [QCARD-REDESIGN]. **His answer,
+  24 Dec 26 (D4490):** when a scheduler deletes a shared input, every other scheduler in the squadron is told too.
 - **R7-2 (Medium):** a member removing another person leaves LATE hidden and the change date stale. Taking only himself
   out, and a scheduler's own change, keep their present treatment.
 - **R7-3 (Low):** the next person's name and "Saved" vanish when only a document is still saving. **R7-4 (Low):** three
