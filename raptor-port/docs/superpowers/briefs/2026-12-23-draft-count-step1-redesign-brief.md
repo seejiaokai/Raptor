@@ -51,3 +51,9 @@ about a minute each; never fewer days to save time. Do not open `D:/raptor-work/
 5. What you ran, what you did not, what you leave out and what it costs, with how likely a scheduler is to type it. 6. Tests: every expected value that changes with the ruling that allows it (D4303); the new ones;
 the gaps the readers named (the H asked before the point; a line that is nothing read as blank; the random test in `units-count.test.ts` that takes "left over" and "which twin stood" from the code's own reading).
 7. Anything that is still his to decide.
+
+## Two designers (23 Dec 26)
+
+His words: *"u can also ask opus to redesign in parallel to see who has a better idea"*. This job only. A fresh Fable and a fresh Opus each work from this brief,
+blind to each other. The host runs its own check on both; a fresh reader who wrote neither compares them, names taken off; Fable's is built where neither is
+clearly better (the agent's reading).
