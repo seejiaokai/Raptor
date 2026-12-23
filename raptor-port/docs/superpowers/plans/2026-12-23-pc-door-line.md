@@ -188,6 +188,32 @@ Words through the new start (`t-words.mjs`): 0 quiet differences; 4 refused alou
 - anything on GitHub or Linux;
 - the caret-escaping that would let a `.cmd` file take `%`.
 
+## After the narrow read (chat 568): what a step stands in is read once, for both shells, and the advice holds no code (D4340)
+
+Three seats read the fixes at the end of the section after this one, blind (`D:/raptor-work/568/narrow-1.md` to `narrow-3.md`). They fell short again,
+so a fresh Fable found the cause and redesigned (`568/fable/design.md`), and Opus built it (e609ede914). **Where this differs from the
+sections after it, this one stands.**
+
+- **The faults, of the four kinds:** the guard's own words for several checks at once (`P="$P $!"` and a loop of waits) lost a failing check
+  in PowerShell and gave the PC back too early; a PowerShell loop was given a line with the launcher inside it, so a turn that never ran
+  was lost; `time` in front of a group hid its `&`; after a step into another worktree and back, a bare push was judged in the wrong
+  folder; a brace joined to its word (`try{`, `%{`) hid what stood in it; a `.ps1` naming a program that is not there, after one that
+  passed, ended with 0.
+- **Cause 1:** only `parse` sees what a step stands in, but it handed on one number. Three places worked the rest out again from words, each with
+  a list of its own, each for one shell. **Now** every step carries `in`: the groups it stands in, each with what opened it and whether it is a
+  loop, for both shells. `steps` reads the loop and the end of a `( … )` from that; its own count and `LOOP` are gone. It follows `popd`,
+  `Pop-Location` and `cd -`. In PowerShell a `{` is a block unless it follows `@` or `$`, which is PowerShell's own rule.
+- **Cause 2:** advice written as shell code has to be right in two shells, two kinds of quotes and every script; three wordings each failed
+  somewhere. **Now** `LEFT` holds no code: checks one after another, each behind a launcher of its own, or several files to one `node --test`.
+- **A chat's own `&` with a wait is still let through:** 43 of 19,619 typed commands lean on one, 28 of them on a bare `wait`, which holds.
+- **Measured:** over those 19,619 commands, the PC free and held, no answer changed (the designer's run).
+- **Tests** 'fifth 1' to 'fifth 6'; 'third 4', 'fourth 1', 'fourth 2' and 'line 4' ask more. Eight failed on the code before. 17 parts taken out one at
+  a time, 16 noticed; the 17th (`leaves` never handed on behind a launcher) changes no answer. **Expected answers that changed (D4303),
+  under D4430:** 'third 4' the advice's words; 'fourth 2' names the answer each place calls for.
+- **Found by GitHub's runs on the way:** a script typed as `.\x.ps1` is read on Linux too; the mark of a check that has just given the PC back counts
+  from its first millisecond ('fifth 1' of `pc-line.test.mjs`).
+- **Left:** [PC-DOOR-GUARD-GAPS].
+
 ## After its third read (chat 562): every step is asked first, and keys are hidden as words (D4340)
 
 Three seats read the section after this one, as built, blind (`D:/raptor-work/562/read-1.md` to `read-3.md`). The one picture held. Two parts
