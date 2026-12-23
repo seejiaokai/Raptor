@@ -188,6 +188,29 @@ Words through the new start (`t-words.mjs`): 0 quiet differences; 4 refused alou
 - anything on GitHub or Linux;
 - the caret-escaping that would let a `.cmd` file take `%`.
 
+## After the read of that build (chat 568): a folder in a name is followed, and the exit code is the truth (D4340)
+
+Three seats read the build of the section after this one, blind (`D:/raptor-work/568/build-1.md` to `build-3.md`). The redesign held. Its edges
+did not, the advice for the fourth time, so a fresh Fable took only those (`568/fable2/design.md`) and Opus built it (5bb5e137d3).
+**Where this differs from the sections after it, this one stands.**
+
+- **A folder held in a name** (`W=…; cd "$W" && git push`, `git -C "$W" push`, PowerShell too): the guard held the value but did not fill it into
+  the folder, so git was asked in the hook's own folder and a push to main passed. **Now** names are filled in for `cd`, `pushd`, `Set-Location` and
+  `-C`; `-ErrorAction Stop` is stepped over. A folder still unknown, or not there yet: a plain or `HEAD` push is refused, saying so and
+  naming the way out; a push that names its branch passes.
+- **The folder, the one before and the kept ones** go back together where a `( … )` ends. `popd` counts as a move. `cd -` goes back only in Bash:
+  Windows PowerShell has none, and following it was a new way to main opened by e609ede914.
+- **The advice:** several checks go behind ONE launcher as one quoted command joined with `&&`, so the exit code is right without reading a
+  line; the same words hold in both shells and agree with `shipping-steps.md`. A server goes in a call of its own. Only files written for
+  `node --test` are sent there. A loop's script file is told to keep each turn's result.
+- **`if ($i % 2) {`** is no loop: a quoted word and a word inside `( … )` do not count, and `%` only as the first word.
+- **The just-freed mark** counts as now when it reads up to 20 ms ahead of the clock.
+- **Tests:** 'sixth 1' in two files; 'third 4', 'fifth 1', 'fifth 2', 'fifth 5' ask more. Six failed on the code before. 20 parts taken out one at a
+  time, each noticed; random folder steps against the real shells, 1,356 in Bash (18 wrong before, 0 now) and 1,400 in PowerShell (0);
+  19,619 typed commands, no answer changed (the designer's runs). **Expected answer that changed (D4303), under D4430:** 'fifth 5' accepted a 0
+  after a failing check, each behind its own launcher; it follows the new words, where a failing check ends the call as failed.
+- **Left:** [PC-DOOR-GUARD-GAPS].
+
 ## After the narrow read (chat 568): what a step stands in is read once, for both shells, and the advice holds no code (D4340)
 
 Three seats read the fixes at the end of the section after this one, blind (`D:/raptor-work/568/narrow-1.md` to `narrow-3.md`). They fell short again,
