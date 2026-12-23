@@ -29,7 +29,7 @@ import { _resetTimeline } from '../undo/timeline'
 import { openScheduler, boardHTML } from './board'
 import { intimeLineHTML as lineHTML, viewDayHTML, withDaySnap } from './html'
 /* the reader, the fold and the drawing, with the wave's callsigns (all three need them since [INTIME-ONE-RULE]) */
-const CSS = ['VL', 'RU'], intimeFold = (s: any) => fold(s, CSS), intimeTime = (s: any) => readLine(s, CSS)[0]!.clock, intimeLineHTML = (s: any) => lineHTML(s, CSS)
+const CSS = ['VL', 'RU'], intimeFold = (s: any) => fold(s, CSS), intimeLineHTML = (s: any) => lineHTML(s, CSS)
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -383,9 +383,10 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       for (let k = 0; k < 6_000; k++) {
         let s = ''
         for (let j = 0; j < 1 + (k % 7); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
-        const all = bolds(shown(s)), t = intimeTime(s), b = all.filter(x => x !== 'VL'), read = readLine(intimeFold(s), CSS), named = read.reduce((n, p) => n + p.names.length, 0)
-        if (read.length > 1 && (read.length !== 2 || read.map(p => p.targets.join()).sort().join('|') !== '|VL' || read.some(p => p.clock == null))) expect.fail(JSON.stringify([s, read]))
-        if (t == null ? all.length : b.length !== read.length || b.some((x, i) => lineClocks(x)[0]?.min !== read[i]!.clock) || lineClocks(b[0])[0]?.min !== t || all.length !== b.length + named) expect.fail(JSON.stringify([s, all]))
+        /* a half with no time of its own ("0900, 10 VL") bolds nothing */
+        const all = bolds(shown(s)), b = all.filter(x => x !== 'VL'), timed = (x: string) => readLine(x, CSS).filter(p => p.clock != null), read = timed(intimeFold(s)), t = timed(s).map(p => p.clock)
+        if (read.length > 1 && read.map(p => p.targets.join()).sort().join('|') !== '|VL') expect.fail(JSON.stringify([s, read]))
+        if (b.map(x => lineClocks(x)[0]?.min).join() !== t.join() || all.length !== b.length + read.reduce((n, p) => n + p.names.length, 0)) expect.fail(JSON.stringify([s, all, t]))
       }
     })
     it.each([['Edit Schedule', WEEK], ['the Scheduler Board', BOARD]])('%s: bold once the box is left, never before', async (_n, r) => {
