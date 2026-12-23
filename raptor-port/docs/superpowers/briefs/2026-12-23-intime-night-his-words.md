@@ -11,3 +11,12 @@
 **His answer, word for word (about 02:39):** *"M1 and m2 as recommended"*. So M1: only the first goes (D4404); M2: it joins, with no note (set aside minutes later, below: D4405). The host had come to lean the other way on M2 meanwhile (`RU IN TIME 10:0` puts RU in at VL's 09:00 without a word), which he had not been shown; told to him after, his to change.
 
 **Told at once why the other way is safer** (`VL IN TIME 0900`, then `RU IN TIME 10:0` under it, meaning 10:00: as agreed RU is in at 09:00 with VL and nothing warns him; the other way RU's line stands on its own with the red note; it could also put a red note on a remark that only looks like a half-typed time, so it would be limited to lines that say IN TIME; "reply 'M2 red note' if you want the slip to show"). **His answer, word for word (about 02:43):** *"Ok M2 B"*, then *"M2 with red note"*. So M2 is the red note: D4405.
+
+## The six questions answered (23 Dec 26, about 10:55, to chat 538)
+His words: *"All as recommended"*, to the list in the chat of 10:25, each with its recommendation (the first five with pictures on his private page https://claude.ai/artifact/Hx16F53CDuigWjPgtP8Tjj):
+- **B1.** "You leave an In-time box: should the time the app uses turn bold, as drawn? Yes."
+- **H1.** "You turn a comma into a new line, making two In-time lines. 'All changes' doesn't list that today. Add it? A, add it."
+- **M3.** "You type `WAVE 1:0900`. Save it as `WAVE 1: 09:00`, with a space? B, yes. `WAVE 1:900` would get the red note."
+- **M4.** "You press a button, then slide off before letting go. Should you stay in the box with nothing saved? A, yes. The live app saves at that point, and one test now expects the new way, so I need your yes before it goes live."
+- **M5.** "You type `RU IN TIME 10`, with no colon. Show the red note? A, yes."
+- **C1.** "Five cloud walks are now scored. All five finished with every picture back, and they found one real fault in the changes they walked. Keep them, for walks over about 15 minutes? Keep."
