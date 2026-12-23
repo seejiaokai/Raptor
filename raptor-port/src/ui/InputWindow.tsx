@@ -388,12 +388,14 @@ export function InputEditor() {
      whatever order: a man taken out and put back is no change. (A part its kind has no box for needs no asking: it is the
      record's by then.) …AND ON THE DRAFT AS THE SAVE TIDIES IT for this record and these people (ui/inputedit.tsx draftSaved, his
      D2388): a day picked that is left out of a SANS offer again is no change either. Asked of the record the window SHOWS, for the one
-     paint in which `r` is another input's ("one editor at a time", below); a new input is on no record yet, and is all his. */
-  const typedOver = (saved: any): string[] => {
+     paint in which `r` is another input's ("one editor at a time", below); a new input is on no record yet, and is all his.
+     (`d`, `people`: the draft and the people as they are about to be, where they are not the window's yet.) */
+  const typedOver = (saved: any, d: any = draft, people: readonly string[] = ppl): string[] => {
     const rec = shown.current
-    return changedParts(rec && !rec._new ? draftSaved(rec, draft, ppl).draft : draft, saved).filter(k => k !== 'person')
+    return changedParts(rec && !rec._new ? draftSaved(rec, d, people).draft : d, saved).filter(k => k !== 'person')
   }
-  const changedFrom = (saved: any, inIt: readonly string[]) => [...typedOver(saved), ...(samePeople(ppl, inIt) ? [] : ['people'])]
+  const changedFrom = (saved: any, inIt: readonly string[], d: any = draft, people: readonly string[] = ppl) =>
+    [...typedOver(saved, d, people), ...(samePeople(people, inIt) ? [] : ['people'])]
   /* WHICH PARTS THE FORM DRAWS, for a draft and its people — asked by the form below and by the Undo's note, which names no part
      that was not on screen as he pressed (Availability once he has picked a leave) */
   const shows = (k: string, d: any, people: readonly string[]): boolean =>
@@ -610,6 +612,10 @@ export function InputEditor() {
     if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost], ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
+    /* …AND "CLOSE IT AND LOSE THEM?" GOES WITH THE LAST OF WHAT IT ASKED ABOUT (as the two above that hang from the foot; reached by the
+       keys — a press on the bar is a press off the card): a remark typed, the ✕, his Undo of the remark, and it stood asking about
+       changes there were none of. With something of his still unsaved it stays. */
+    if (byHim && escAsk && !changedFrom(cur, liveP, next, pplNow).length) setEscAsk(false)
     const wasClash = new Set(clash)
     if (hit.size !== wasClash.size || [...hit].some(k => !wasClash.has(k))) setClash([...hit])
     /* …and where the same ones stay in dispute, the note is drawn again: it prints "theirs" from `base` and `basePpl`, which
