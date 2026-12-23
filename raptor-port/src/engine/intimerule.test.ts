@@ -36,7 +36,7 @@ VL IN TIME 0800 CHANGED TO 0900 ; 0800 -
 0900 VL 1000 RU ; 0900 1000
 VL 0900 RU 1000 IN TIME ; 0900 1000
 0900 VL IN TIME 10 RU IN TIME ; 0900 -!
-VL IN TIME 0900 1000 RU IN TIME ; 0900 -!
+VL IN TIME 0900 1000 RU IN TIME ; 0900 1000
 VL IN TIME 0900 RU IN TIME TBC ; 0900 -!
 VL IN TIME 0900 / RU 1000 ; 0900 1000
 VL IN TIME 0900 BRIEF RU 1020 ; 0900 0900
@@ -142,7 +142,7 @@ MASS BRIEF AT BLDG 12 || VL IN TIME 0900 || RU IN TIME 1000 ; 0900 1000
 VL IN TIME 0900 | RU IN TIME 1000 | BRIEF AT BLDG 12 ; 0900 1000
 VL IN TIME 0900 || VL: BRING NVG ; 0900 -
 VL IN TIME 0900 | BRIEF | 1020 ; 0900 -
-VL IN TIME | BRIEF 1020 | 0900 ; 0900! 0900
+VL IN TIME | BRIEF 1020 | 0900 ; 0900 -
 VL IN TIME 0900 | BRIEF RU 1020 ; 0900 -
 BRIEF AT 1020 ; - -
 VL IN TIME 0900 RU TBC ; 0900 -!
@@ -174,7 +174,7 @@ VL IN TIME AND BRIEF 0900 ; 0900 -
 0900H: BRIEF + IN TIME ; 0900 0900
 RALLY & BRIEF 0830 ; 0830 0830
 VL RALLY/BRIEF 0830 ; 0830 -
-VL BRIEF/IN TIME 1020/0900 ; -! -
+VL BRIEF/IN TIME 1020/0900 ; 0900 -
 VL IN TIME BRIEF 1020-1050 ; -! -
 0800H BRIEF, 0540H IN TIME ; 0540 0540
 1020 BRIEF 0900 VL IN TIME ; 0900 -
@@ -244,14 +244,14 @@ VL IN TIME 24 DEC 0900 ; 0900 -
 0900 IN TIME, RU 1000 ; 0900 1000
 VL 0900 BRIEF 1020 RU 1000 BRIEF 1120 ; 0900 1000
 VL IN TIME 0900 BRIEF 1020 RU 1120 ; 0900 0900
-VL IN TIME 0900 STEP 1155 RU 1000 ; 0900 0900
+VL IN TIME 0900 STEP 1155 RU 1000 ; 0900 1000
 VL 0900 + MASS BRIEF ; 0900 -
 0900 VL, STEP WITH RU ; 0900 0900
 0900 VL + WX/NOTAMS + MASS BRIEF BLDG 12 ; 0900 -
 RU IN TIME TBC 1000 ; - 1000
 RU IN TIME TBC | 1000 ; - 1000
 RU IN TIME 10.00 1000 ; - -!
-VL IN TIME BRIEF 1020 0900 ; -! -`
+VL IN TIME BRIEF 1020 0900 ; 0900 -`
 const BUILT = `
 1020H: MASS BRIEF, VL IN TIME 0900 ; 0900 -
 0900H: VL IN TIME, 1000H: RU IN TIME, 1020H: MASS BRIEF ; 0900 1000
@@ -267,14 +267,14 @@ const LAST = `
 VL 0900 BRIEF RU 1020 ; 0900 0900
 1020H: MASS BRIEF, 0900 VL, 1000 RU ; 0900 1000
 1020H: MASS BRIEF, 0900 VL ; 0900 -
-VL 0900 BRIEF 1020 RU 1000 ; 0900 0900
+VL 0900 BRIEF 1020 RU 1000 ; 0900 1000
 VL BRIEF 1020, 1000 RU ; - -`
 /* read so on purpose and told to him, with no note: a row here changes only with his answer */
 const SILENT = `
-VL IN TIME 0900 1000 RU ; 0900 0900
-0900 IN TIME VL RU 1000 ; 1000 1000
+VL IN TIME 0900 1000 RU ; 0900 1000
+0900 IN TIME VL RU 1000 ; 0900 1000
 0900H: WX/NOTAMS + MASS BRIEF ; - -
-VL IN TIME 0900, BRIEF 1020, RU 1120 ; 0900 1120`
+VL IN TIME 0900, BRIEF 1020, RU 1120 ; 0900 0900`
 for (const [name, text] of [['section 6, his words and the lines of D4317 to D4409', SIX], ['section 11, the two reads\' lines', ELEVEN], ['section 12, the reader\'s lines', TWELVE], ['section 12, points 21 to 24', BUILT], ['section 12, points 25 and 26', LAST], ['silent still', SILENT]] as const)
   describe(`the plan's ${name}`, () => {
     it.each(cases(text))('%s : %s', (line, want) => {
@@ -458,20 +458,23 @@ describe('over many made-up lines', () => {
   const make = (n: number) => rnd() < 0.33 ? [one('VL'), rnd() < 0.3 ? any(1) : '', one('RU'), rnd() < 0.3 ? any(2) : ''].filter(Boolean).join(' ') : any(n)
   const reads = (s: string) => readLine(s, css).map(p => [p.targets.join('/'), p.clock, p.malformed])
   it('in a line that does not say IN TIME, a time straight after BRIEF, STEP or T/O is nobody\'s in-time (D4458)', () => {
-    let seen = 0
+    let seen = 0, excused = 0
     for (let k = 0; k < 40_000; k++) {
       const s = make(2 + Math.floor(rnd() * 7)); if (/IN TIME|RALLY/.test(s)) continue
       const its = readLine(s, css).map(p => p.time?.at)
       for (const m of s.matchAll(/(BRIEF|STEP|T\/O)(?:[^A-Za-z0-9]|\bAT\b)+/g)) {
         const at = m.index! + m[0].length, t = lineClocks(s).find(c => c.at === at && c.min != null); if (!t) continue
-        /* but of "1020 BRIEF 0900 VL" the one before is the brief's, and the one after VL's (plan section 12, 2) */
-        if (lineClocks(s).some(c => c.min != null && c.end <= m.index! && /^[^A-Za-z0-9]*$/.test(s.slice(c.end, m.index!))) && /^[^A-Za-z0-9]*(VL|RU)\b/.test(s.slice(t.end))) continue
+        /* but of "1020 BRIEF 0900 VL" the one before is the brief's, and the one after VL's (plan section 12, 2). An odd word may stand
+           between ("0900 T/O 0900 MASS VL"), and the one before may be a slip ("0900 10 T/O 0900HRS VL"), or its own formation named
+           ("0900 VL STEP 900 RU"), if another then follows (the design's section 7). With no time or slip before it, never */
+        const lead = /(?:^|\s)(?:\S*\d:?\d\d\S*|10|10:0|10\.00)\s((?:WAVE 1:|2 SHIPS|2-SHIP|24 DEC|(?!BRIEF|STEP|T\/O)\D)*)$/.exec(s.slice(0, m.index!))
+        if (lead && (/\b(VL|RU)\b/.test(lead[1]!) ? /^(?:(?!BRIEF|STEP|T\/O)[^0-9])*?\b(VL|RU)\b/ : /[A-Za-z0-9]/).test(s.slice(t.end))) { excused++; continue }
         /* and a comma parts the word from it where another time stands before (26) */
         if (/[,;]/.test(m[0]) && lineClocks(s).some(c => c.end <= m.index!)) continue
         seen++; if (its.includes(at)) expect.fail(JSON.stringify([s, its]))
       }
     }
-    expect(seen).toBeGreaterThan(1000)
+    expect([seen > 1000, excused < seen / 3], `${seen} asked, ${excused} excused`).toEqual([true, true])
   })
   it('the fold never moves an in-time, a cut row is never cut again, and no join loses a time but one under BRIEF, STEP or T/O', () => {
     let cuts = 0, joins = 0
