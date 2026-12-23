@@ -170,14 +170,40 @@ One walk, one set of reads, one merge (the host's call, D1087). **What it adds:*
 **The last fixes read again** (a fresh Opus, a fresh Fable, blind, on 51f1beb69d): both found that the second mend took `WAVE 12:00: VL IN TIME` from 12:00 to no time, and had turned an older expectation round (`WAVE 12:30:00`): this batch's, never live; cured by telling a slip only after a one-figure number, shown on the three versions side by side.
 That cure read once more (a fresh Opus, a fresh Fable, on e41e2c46a4): ready; its limits named (`WAVE 9:00: VL IN TIME` gets the note).
 **S1 A (D4425)** and the last fixes in the real app (the PC, the joined build index-CQ3yd1gg.js, 14:40): the four last spellings typed on the week and the board, desktop and phone, 9 of 9 each, and the same after a reload; a wave turned SC and AVALON from the title list: no line, no "+ In-time" on the board, Edit Schedule or View-only, kept through a reload, back and bold with the flying title; the build of the night before drew them (`kept/2026-12-23-intime-glued-time/s1-sc-hides-lines-phone.png`). Met beside it, older, the old build the same: the title list pressed straight after a line is typed and left with Tab loses the press ([SCHED-PRESS-ODDITIES] 3).
+**S1 read** (a fresh Opus, a fresh Fable, blind, on eb00b902b3; by reading, the PC being held at every try): no fault. Both named one gap, a wave published as SC and turned back, with no test: `ui/intimes-hidden-standby.test.tsx`, first written by the Opus. To tell him: lines that come back in an amendment carry no mark, only the wave's title.
 Nothing wrong found in what is saved, counted or published. The dot and the 3px are ours: a change of element loses every style rule that names the old one.
+
+### Who found what (D4122), the last batch and the reads after it
+| Seat | Real finds, reproduced by the host | Found by it alone | Cost, tokens |
+|---|---|---|---|
+| Opus, saved record (Astra 1's seat) | 1 (the dot) | 0 | not noted |
+| Opus, routes (Astra 2's seat) | 2 (the dot, `WAVE 1:09:0`) | 0 | not noted |
+| Opus, security and rulings | 1 (the dot) | 0 | not noted |
+| Fable | 2 (`WAVE 1:09:0`, `RU IN TIME 10,`) | 1 (the comma) | not noted |
+| The last fixes: Opus, Fable | 1 each, the same (`WAVE 12:00:`) | 0 | 230,000 and 313,000 |
+| That cure: Opus, Fable | none; limits named | 0 | 183,000 and 219,000 |
+| S1: Opus, Fable | none; the same missing test | 0 | 239,000 and 237,000 |
+| The two cloud walkers | 1, older (the lost first press) | 1 | not shown |
+
+### The breaks, at the close
+`intime-glued-532.json`: every one caught on GitHub, in more than one run (51254010908 the whole list; 33, 36, 52, 59 and 66 ran out of time there and were caught when run again; 182 after a new row; those D4425 touched, 204 to 226, in 51269087142; 207, 208, 209 and 211 had lost their subject and drop the bold in each place now). `intime-older-538.json`: 19 of 19 (51261055028).
+
+### Tests that now expect something else (D4303), the last batch
+| Test | Before | Now | His decision |
+|---|---|---|---|
+| `intimes.test.ts`: `WAVE 1:0900` and four lines like it | saved as typed | a space and a colon put in: `WAVE 1: 09:00` | D4407 |
+| `intimes.test.ts`: `RU IN TIME 10` | no note | the red note, a line of its own | D4409 |
+| `timeguard-screens.test.tsx`, the second N4 | a press slid off left the time saved | nothing saved until the box is left | D4408 |
+| `standby-old-lines.test.ts`: Sort all on an SC wave (this branch only) | put its lines in time order | leaves them alone | D4425 |
+| `intimesplit.test.tsx`: a wave turned SC (this branch only) | its lines drawn plain | not drawn | D4425 |
 
 ## What was not walked, and why
 
-A real iPhone: its keyboard's second row, a paste from Notes or WhatsApp, a tap that leaves the caret in the box (his look). ✕ Wave and Traffic with the caret in a line; Publish AL1 with the caret in.
+Two schedulers at once, one turning a wave into SC while the other has the caret in one of its lines. A real iPhone: its keyboard's second row, a paste from Notes or WhatsApp, a tap that leaves the caret in the box (his look). ✕ Wave and Traffic with the caret in a line; Publish AL1 with the caret in.
 
 Known limits, not faults (for the closing report):
 - With no callsigns typed on the wave yet, `VL IN TIME 0900`, `RU`, `IN TIME 1000` on three lines keeps `RU` with VL: nothing says it is a formation.
 - A single figure copied off the schedule and pasted into the middle of a time (`0|00`) may break that time in two; it shows broken on screen at once.
 
 ## The gates
+GitHub, the pull request's own run: fully green on 9458e1b5e2, cb01ce7af6, e41e2c46a4 and f3d2f445ed (51269060646), the app as he looks at it; the last push adds one test and records.
