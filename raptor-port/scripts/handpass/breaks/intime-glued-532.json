@@ -63,8 +63,8 @@
   "n": 7,
   "name": "D4317: small letters count",
   "file": "src/engine/reporting.ts",
-  "find": "+TAIL,'gi');",
-  "put": "+TAIL,'g');",
+  "find": "+SLIP,'gi');",
+  "put": "+SLIP,'g');",
   "tests": [
    "src/engine/intimes.test.ts"
   ]
@@ -103,8 +103,8 @@
   "n": 11,
   "name": "D4405: a colon with three figures after it holds no clock",
   "file": "src/engine/reporting.ts",
-  "find": ".filter(m=>!over(m))",
-  "put": "",
+  "find": ".filter(m=>m[6]==null&&!over(m))",
+  "put": ".filter(m=>m[6]==null)",
   "tests": [
    "src/engine/intimes.test.ts"
   ]
@@ -949,8 +949,8 @@
   "n": 96,
   "name": "a button is a control",
   "file": "src/ui/textedit.ts",
-  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
-  "put": "const CONTROL = '[role=\"button\"],[role=\"menuitem\"],[data-store]'",
+  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"]'",
+  "put": "const CONTROL = '[role=\"button\"],[role=\"menuitem\"]'",
   "tests": [
    "src/ui/intimepress.test.tsx"
   ]
@@ -959,18 +959,8 @@
   "n": 97,
   "name": "a page tab is a control",
   "file": "src/ui/textedit.ts",
-  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
-  "put": "const CONTROL = 'button,[role=\"menuitem\"],[data-store]'",
-  "tests": [
-   "src/ui/intimepress.test.tsx"
-  ]
- },
- {
-  "n": 98,
-  "name": "a jet's lit store is a control",
-  "file": "src/ui/textedit.ts",
-  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
-  "put": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"]'",
+  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"]'",
+  "put": "const CONTROL = 'button,[role=\"menuitem\"]'",
   "tests": [
    "src/ui/intimepress.test.tsx"
   ]
@@ -1794,8 +1784,8 @@
   "n": 180,
   "name": "D4407: ...no number that starts with 0",
   "file": "src/engine/reporting.ts",
-  "find": "[1-9]\\\\d?:(?=",
-  "put": "\\\\d{1,2}:(?=",
+  "find": "[1-9]\\\\d?:',",
+  "put": "\\\\d{1,2}:',",
   "tests": [
    "src/engine/intimes.test.ts"
   ]
@@ -1804,8 +1794,8 @@
   "n": 181,
   "name": "D4407: ...a number of two figures",
   "file": "src/engine/reporting.ts",
-  "find": "[1-9]\\\\d?:(?=",
-  "put": "[1-9]:(?=",
+  "find": "[1-9]\\\\d?:',",
+  "put": "[1-9]:',",
   "tests": [
    "src/engine/intimes.test.ts"
   ]
@@ -2148,6 +2138,66 @@
   "put": "const shown=lines.map((t:any)=>intimeLineHTML(t,w))",
   "tests": [
    "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 217,
+  "name": "D4407: a slip after a wave's label is seen at all",
+  "file": "src/engine/reporting.ts",
+  "find": "+TAIL+'|'+SLIP,'gi');",
+  "put": "+TAIL,'gi');",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 218,
+  "name": "D4407: ...and is no clock",
+  "file": "src/engine/reporting.ts",
+  "find": "m=>m[6]==null&&!over(m)",
+  "put": "m=>!over(m)",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 219,
+  "name": "D4405: ...but a try at one, told",
+  "file": "src/engine/reporting.ts",
+  "find": ",new RegExp(SLIP,'i')];",
+  "put": "];",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 220,
+  "name": "D4407: ...its whole run of figures",
+  "file": "src/engine/reporting.ts",
+  "find": "')\\\\d{1,2}:[\\\\d:]*';",
+  "put": "')\\\\d{1,2}:';",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 221,
+  "name": "D4407: ...its label a word of the line",
+  "file": "src/engine/reporting.ts",
+  "find": "[new RegExp(SLIP,'gi'),CLOCK,",
+  "put": "[CLOCK,",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 222,
+  "name": "D4407: W stands alone",
+  "file": "src/engine/reporting.ts",
+  "find": "const LABEL='(?:^|[^A-Za-z0-9])W",
+  "put": "const LABEL='W",
+  "tests": [
+   "src/engine/intimes.test.ts"
   ]
  }
 ]

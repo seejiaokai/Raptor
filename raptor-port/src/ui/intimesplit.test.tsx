@@ -302,6 +302,18 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     } finally { VCONF.reportText = was }
   })
 
+  it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:24:00'])('D4407, D4405 %s, a slip after a wave\'s label: the red note in the box and from "+ In-time", saved as typed, no time bold', async slip => {
+    const TOLD = 'has no recognised clock. Check the time.', bolds = (i: number) => $(`${WEEK} [data-itline="0|0|${i}"]`).querySelectorAll('b').length
+    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>' + slip)).toContain('reporting line 2 ' + TOLD)
+    expect(lines()).toEqual(['VL IN TIME 09:00', slip, 'WX 06:30']); expect([bolds(0), bolds(1)]).toEqual([1, 0]); expect(at('VL')).toBe('09:00')
+    const was = VCONF.reportText
+    try {
+      VCONF.reportText = slip; await act(async () => { W0().formations.forEach((f: any) => { f.to = '' }); notify() }); await tick()
+      await press(`${WEEK} [data-itadd="0|0"]`)
+      expect(lines()[3]).toBe(slip); expect($(WEEK + ' [data-reporting-feedback]').textContent).toContain('reporting line 4 ' + TOLD); expect(bolds(3)).toBe(0)
+    } finally { VCONF.reportText = was }
+  })
+
   it('two lines for one formation both count, the earliest first', async () => {
     await put(WEEK, 0, 'VL IN TIME 0900<br>VL BRIEF 0800')
     expect(lines()).toEqual(['VL IN TIME 09:00', 'VL BRIEF 08:00', 'WX 06:30'])

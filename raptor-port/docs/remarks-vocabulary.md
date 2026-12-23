@@ -91,7 +91,7 @@ read those words until then; each now reads as an in-time at its clock, for the 
 | `RALLY AFTER IN TIME` or `RALLY AFTER IN`, with no clock | nothing — no clock, no instruction, nothing to check (D1995); before D1995: immediate rally at its applicable in-time |
 | `0830H: VL RALLY AFTER IN TIME` — the same words WITH a clock | VL's own in-time at 08:30, replacing the whole-wave in-time for VL (D1995 with D505's scope — the agent's reading, put to him); before D1995: VL's rally at 08:30 and nothing else (the Codex stack check's W3, 5 Oct 26) |
 | `0900` `09:00` `0900H` `09:00H` `0900L` `09:00L` without a recognised activity | the legacy unlabelled in-time |
-| `WAVE 1:0900`, `W1:0900`, `W1: 0900`, `W1 0900`, `WAVE 1:09:00`, `W1:09:00` | in-time at 09:00; W and a number is a wave as the word WAVE is; saved with a space after the label's colon (`W1: 09:00`, D4407). `WAVE 1:900`, three figures, gets the "no recognised clock" line |
+| `WAVE 1:0900`, `W1:0900`, `W1: 0900`, `W1 0900`, `WAVE 1:09:00`, `W1:09:00` | in-time at 09:00; W and a number is a wave as the word WAVE is; saved with a space after the label's colon (`W1: 09:00`, D4407). `WAVE 1:900`, three figures, gets the "no recognised clock" line, and so does a slip with a colon (`WAVE 1:09:0`, `WAVE 1:24:00`): the wave's number is never the hour |
 | `0900 RALLYING` | also legacy unlabelled in-time: RALLYING is not the bounded word RALLY |
 | `0900H: RU RALLY`, or a formation name in remarks | that activity applies to this wave's named formation; only its own formation callsigns are recognised |
 | no recognised formation name (`0900H: IN TIME + WX/NOTAMS`) | wave-wide fallback for that activity |

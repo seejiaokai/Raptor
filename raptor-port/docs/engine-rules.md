@@ -214,7 +214,10 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   figures takes a space with it (D4407, 23 Dec 26)**: `WAVE 1:0900` is saved `WAVE 1: 09:00`, in at 09:00, and so are `1:0900` and
   `RU IN TIME 10:0900`; a time the app reads is no label (`0900:0930`). A time with a colon of its own is read there too, only after
   WAVE or W, whole, and a number that does not start with 0: `WAVE 1:09:00`, `W1:09:00` and `W 1:9:00` are in at 09:00, saved with the space;
-  `VL 09:00:00`, `WAVE 09:00:00` and `NEW1:09:00` as before. Known limit: `WAVE 10:00:00` is wave 10 at 00:00. **A half-typed time
+  `VL 09:00:00`, `WAVE 09:00:00` and `NEW1:09:00` as before. Known limit: `WAVE 10:00:00` is wave 10 at 00:00. **A slip there
+  (23 Dec 26)** — `WAVE 1:09:0`, `WAVE 1:24:00`, `W1:09:00VL`: one or two figures and a colon straight after the label's colon, and no time — is
+  never read from the wave's own number (it was in at 01:09, untold): the whole run of figures is no clock but an attempt at one, saved as typed,
+  told as `WAVE 1:900` is where the line has no other time. So is `WAVE 12:30:00`; `WAVE 1:09`, nothing after it, is 01:09 still. **A half-typed time
   (D4405)** — `10:0`, `09:` — in a line that says IN TIME and has no time the reader takes is told as unreadable, and stands alone;
   `09:` with nothing after it only where it opens the line, stands straight after IN TIME or ends the line, for elsewhere it
   is a label (`WAVE 2:`). **A bare hour is such a try too (D4409, 23 Dec 26)**: one or two figures, an H or L after them or not, that stand

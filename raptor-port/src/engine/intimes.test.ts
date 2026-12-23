@@ -277,8 +277,8 @@ describe('the colon the box adds never makes another time', () => {
     /* ...only there: a clock with its seconds stays the time it is, and no wave's number starts with 0 */
     ['09:00:00', '09:00', '09:00:00'], ['VL 09:00:00', '09:00', 'VL 09:00:00'], ['RU IN TIME 09:00:00', '09:00', 'RU IN TIME 09:00:00'], ['WAVE 09:00:00', '09:00', 'WAVE 09:00:00'],
     ['WAVE VL 10:09:00', '10:09', 'WAVE VL 10:09:00'], ['SHOCKWAVE 10:09:00', '10:09', 'SHOCKWAVE 10:09:00'], ['WAVES 10:09:00', '10:09', 'WAVES 10:09:00'],
-    /* ...and only a real time: 12:30 with its seconds, for 30:00 is none */
-    ['WAVE 12:30:00', '12:30', 'WAVE 12:30:00'],
+    /* ...and with nothing after the pair it is a time, as it was */
+    ['WAVE 1:09', '01:09', 'WAVE 01:09'],
   ])('D4407 %s is in at %s and saved %s', (line, at, saved) => {
     expect([hhmm(intimeTime(line)!), intimeFold(line), hhmm(intimeTime(saved)!), intimeFold(saved)]).toEqual([at, saved, at, saved])
   })
@@ -288,9 +288,32 @@ describe('the colon the box adds never makes another time', () => {
     expect(reportingIssuesForWave(w).map((i: any) => i.msg)).toEqual(['VL: reporting line 1 has no recognised clock. Check the time.'])
     expect(intimeFold('WAVE 1:2590'), 'nor four that are no time').toBe('WAVE 1:2590')
   })
+  /* a blind reader's find, 23 Dec 26: after a wave's label the time was a slip, and the wave's own number was read as its hour (01:09), with no note */
+  describe('D4407, D4405 a slip after a wave\'s label: the wave\'s number is never the hour', () => {
+    const w = { formations: [{ cs: 'RU', to: '14:00', aircraft: [] }] }
+    const told = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).map((i: any) => i.msg)
+    const NOTE = (n: number) => [`RU: reporting line ${n} has no recognised clock. Check the time.`]
+    it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:09:0', 'W1:24:00', 'W1:09:00VL', 'W 1:09:0', 'wave1:9:0', 'w 12:24:00 wx', 'WAVE 1:09:000', 'W1:09:000', 'WAVE 1:09:60',
+      'WAVE 12:30:00', 'WAVE 1:09: WX', 'WAVE 1:24:09:00', 'WAVE 1:09:0:0900', 'RU IN TIME WAVE 1:24:00H'])('%s: no time, saved as typed, the red note, and a line of its own', line => {
+      expect([intimeTime(line), lineClocks(line).filter(c => c.min != null), intimeFold(line), waveInTime({ formations: [], intimes: [line] })]).toEqual([null, [], line, null])
+      expect(told(line)).toEqual(NOTE(1)); expect(told('RU IN TIME 09:00', line)).toEqual(NOTE(2))
+      expect(reportingLinesTyped(['RU IN TIME 0900', line], w)).toEqual(['RU IN TIME 0900', line])
+      expect(reportingLinesTyped([line, 'RU IN TIME 0900'], w)).toEqual([line, 'RU IN TIME 0900'])
+    })
+    it('another time of the line the app can read is the one used, with no note', () => {
+      for (const [line, at, saved] of [['WAVE 1:24:00 RU IN TIME 1000', 600, 'WAVE 1:24:00 RU IN TIME 10:00'], ['0900 WAVE 1:09:0', 540, '09:00 WAVE 1:09:0'], ['W1:09:0, W2:10:00', 600, 'W1:09:0, W2: 10:00']] as const)
+        expect([intimeTime(line), intimeFold(line), told(line)], line).toEqual([at, saved, []])
+    })
+    it('the label is a word of the line: on a row of its own it takes the words\' place, as WAVE 1:900 does', () => {
+      for (const s of ['WAVE 1:900', 'WAVE 1:24:00']) expect(reportingLinesTyped([s, 'WX', '1000'], w), s).toEqual([s, 'WX 1000'])
+    })
+    it('as it was: W1:09 with nothing after it is no time and no try at one', () => {
+      expect([intimeTime('W1:09'), intimeFold('W1:09'), told('W1:09')]).toEqual([null, 'W1:09', []])
+    })
+  })
   it('for many lines: the same times in the same order before and after, and a second fold changes nothing', () => {
     const times = (s: string) => lineClocks(s).map(c => c.min).filter(t => t != null).join()
-    const bits = ['VL', 'IN TIME', 'IN-TIME', '1:', '09:', '10:0', ':', '0900', '900', '1000H', '9:00', '09:00', '1:9:00', '2590', '1', '12', '0', 'H', 'L', ' ', ' ', ',', '/', '-', '8h00']
+    const bits = ['VL', 'IN TIME', 'IN-TIME', 'WAVE ', 'W1:', '1:', '09:', '10:0', ':', '0900', '900', '1000H', '9:00', '09:00', '1:9:00', '24:00', '2590', '1', '12', '0', 'H', 'L', ' ', ' ', ',', '/', '-', '8h00']
     let n = 11, refused = 0
     for (let k = 0; k < 20_000; k++) {
       let s = ''
