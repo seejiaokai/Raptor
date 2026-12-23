@@ -231,7 +231,7 @@ export function SelectSheet({
     const id = sel.people[0]!
     return direction === 'in'
       ? !piDate || postingSame(id, 'in', piDate)
-      : postingSame(id, 'out', poDate, outcome) && !postingWouldRun(id)
+      : outcome === 'none' /* nothing picked: D4439 */ || (postingSame(id, 'out', poDate, outcome) && !postingWouldRun(id))
   }
   /* GRANT OIL OVER THE DRAG (his D1394, 26 Oct 26): one grant on each day picked, one reason for all — an admin's, the
      third place of the row under the leaves as on the one-day window (D1349). Its amount is the one control (D1392, D1395
@@ -877,7 +877,7 @@ export function SelectSheet({
             {/* the app's own date box, as the one-day sheet's "PO from" (owner D796, D797) */}
             <DateBox className="dateinput" testid="sel-po-date" label={`Post ${people(sel.people[0])} out from`} value={poDate} onChange={v => { setNote(''); setDelArmed(false); setPoDate(v) }} />
           </PostField>
-          {outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0]))) && (
+          {poOutcome !== 'none' && outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0]))) && (
             <PostLine testid="sel-po-line">{outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0])))}</PostLine>
           )}
           {postingBlocked(sel.people[0], poOutcome) && <PostWarn testid="sel-po-blocked">{postingBlocked(sel.people[0], poOutcome)}</PostWarn>}

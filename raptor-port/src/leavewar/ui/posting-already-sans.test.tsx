@@ -62,6 +62,15 @@ const sansMan = () => {
 }
 const has = (testid: string) => screen.queryByTestId(testid) !== null
 const lit = (testid: string) => screen.queryByTestId(testid)?.getAttribute('aria-pressed') === 'true'
+const dim = (stem: 'po' | 'sel-po') => (screen.getByTestId(`${stem}-confirm`) as HTMLButtonElement).disabled
+/* SANS withdrawn with SANS picked: no choice lit, no line saying what would happen, the button dim (D4439) */
+const nothingPicked = (stem: 'po' | 'sel-po') => {
+  expect(has(`${stem}-sans`)).toBe(false)
+  expect(lit(`${stem}-overseas`), 'never Overseas Sqn by itself').toBe(false)
+  expect(lit(`${stem}-delete`)).toBe(false)
+  expect(has(`${stem}-line`), 'no line for a posting nobody chose').toBe(false)
+  expect(dim(stem)).toBe(true)
+}
 const openNew = (id: string, day: string) => {
   render(<Matrix />)
   fireEvent.click(screen.getByTestId(`cell-${id}-${day}`))
@@ -141,31 +150,37 @@ describe('"already SANS" is asked of the day the posting starts, never of the ti
     pickDate(screen.getByTestId('sel-po-date'), '2026-07-15')
     expect(has('sel-po-sans')).toBe(true)
   })
-  it('SANS picked in the drag window, then the date moved onto a day he is SANS: no hidden choice is posted; back again, it is lit (D2163)', () => {
+  it('SANS picked in the drag window, then the date moved onto a day he is SANS: nothing is picked and it cannot be posted; back again, SANS is lit (D2163, D4439)', () => {
     sansStart(P(MAN), '2026-07-10')
     const posted = openDrag(MAN, '2026-07-08')
     fireEvent.click(screen.getByTestId('sel-po-sans'))
     pickDate(screen.getByTestId('sel-po-date'), '2026-07-12')
-    expect(has('sel-po-sans')).toBe(false)
-    expect(screen.getByTestId('sel-po-line').textContent).toBe('On 12 Jul: off the manpower, nothing else.')
+    nothingPicked('sel-po')
     pickDate(screen.getByTestId('sel-po-date'), '2026-07-09')
     expect(lit('sel-po-sans'), 'he picked it').toBe(true)
     expect(screen.getByTestId('sel-po-line').textContent).toBe('On 9 Jul: becomes SANS.')
+    expect(dim('sel-po')).toBe(false)
     pickDate(screen.getByTestId('sel-po-date'), '2026-07-12')
     fireEvent.click(screen.getByTestId('sel-po-confirm'))
+    expect(posted, 'nothing picked, nothing posted').not.toHaveBeenCalled()
+    /* …until he chooses: then that choice, and no other, is what is posted */
+    fireEvent.click(screen.getByTestId('sel-po-overseas'))
+    expect(lit('sel-po-overseas')).toBe(true)
+    expect(dim('sel-po')).toBe(false)
+    fireEvent.click(screen.getByTestId('sel-po-confirm'))
     expect(posted).toHaveBeenCalledTimes(1)
-    expect(posted.mock.calls[0] as unknown[]).toEqual([MAN, '2026-07-12', 'none'])
+    expect((posted.mock.calls[0] as unknown[]).slice(0, 3)).toEqual([MAN, '2026-07-12', 'overseas'])
   })
-  it('…and on the one-day sheet the same (D2163)', () => {
+  it('…and on the one-day sheet the same (D2163, D4439)', () => {
     sansStart(P(MAN), '2026-07-10')
     openNew(MAN, '2026-07-08')
     fireEvent.click(screen.getByTestId('po-sans'))
     pickDate(screen.getByTestId('po-date'), '2026-07-12')
-    expect(has('po-sans')).toBe(false)
-    expect(screen.getByTestId('po-line').textContent).toBe('On 12 Jul: off the manpower, nothing else.')
+    nothingPicked('po')
     pickDate(screen.getByTestId('po-date'), '2026-07-09')
     expect(lit('po-sans'), 'he picked it').toBe(true)
     expect(screen.getByTestId('po-line').textContent).toBe('On 9 Jul: becomes SANS.')
+    expect(dim('po')).toBe(false)
   })
 })
 
@@ -207,31 +222,68 @@ describe('a SANS posting not yet run never hides the choice from the posting tha
   })
 })
 
-/* HE IS TICKED SANS ON QUALS WHILE THE WINDOW STANDS OPEN with SANS picked: the choice goes, and everything the window says
-   and saves goes with it — it used to keep the line "becomes SANS" and save it. */
-describe('a SANS choice no longer offered is neither said nor saved (D2163)', () => {
+/* HE IS TICKED SANS ON QUALS WHILE THE WINDOW STANDS OPEN with SANS picked: the choice goes, nothing is picked in its place, and
+   "Post out" is dim until he chooses (his D4439) — never on to Overseas Sqn by itself, which would archive the man. */
+describe('a SANS choice no longer offered leaves nothing picked, and nothing to post (D4439, D2163)', () => {
   const tickOnQuals = () => act(() => { expect(updatePersonField(MAN, { tick: 'san' })).toBe(null); raptorNotify() })
   it('the one-day sheet', () => {
     expect(setShowSans(true)).toBe(true)
     openNew(MAN, '2026-07-20')
     fireEvent.click(screen.getByTestId('po-sans'))
     tickOnQuals()
-    expect(has('po-sans')).toBe(false)
-    expect(screen.getByTestId('po-line').textContent).toBe('On 20 Jul: off the manpower, nothing else.')
+    nothingPicked('po')
     fireEvent.click(screen.getByTestId('po-confirm'))
-    expect(getState().postOuts[MAN]).toMatchObject({ to: '2026-07-19' })
-    expect(getState().postOuts[MAN]!.poOutcome ?? 'none').toBe('none')
+    expect(getState().postOuts[MAN]).toBeUndefined()
+    fireEvent.click(screen.getByTestId('po-overseas'))
+    expect(lit('po-overseas')).toBe(true)
+    expect(screen.getByTestId('po-line').textContent).toMatch(/^On 20 Jul: archived/)
+    fireEvent.click(screen.getByTestId('po-confirm'))
+    expect(getState().postOuts[MAN]).toMatchObject({ to: '2026-07-19', poOutcome: 'overseas' })
   })
   it('the drag window', () => {
     expect(setShowSans(true)).toBe(true)
     openDrag(MAN, '2026-07-20', (pid, from, o) => (postOut(pid, from, o) ? undefined : 'refused'))
     fireEvent.click(screen.getByTestId('sel-po-sans'))
     tickOnQuals()
-    expect(has('sel-po-sans')).toBe(false)
-    expect(screen.getByTestId('sel-po-line').textContent).toBe('On 20 Jul: off the manpower, nothing else.')
+    nothingPicked('sel-po')
     fireEvent.click(screen.getByTestId('sel-po-confirm'))
-    expect(getState().postOuts[MAN]).toMatchObject({ to: '2026-07-19' })
-    expect(getState().postOuts[MAN]!.poOutcome ?? 'none').toBe('none')
+    expect(getState().postOuts[MAN]).toBeUndefined()
+    fireEvent.click(screen.getByTestId('sel-po-overseas'))
+    expect(lit('sel-po-overseas')).toBe(true)
+    expect(screen.getByTestId('sel-po-line').textContent).toMatch(/^On 20 Jul: archived/)
+    fireEvent.click(screen.getByTestId('sel-po-confirm'))
+    expect(getState().postOuts[MAN]).toMatchObject({ to: '2026-07-19', poOutcome: 'overseas' })
+  })
+})
+
+/* THE THIRD WAY SANS GOES: his own SANS posting, not yet run, is open in the form as midnight comes, and it runs under it */
+describe('his SANS posting runs at midnight under the open form: nothing is picked (D4439)', () => {
+  const midnight = () => {
+    vi.setSystemTime(new Date(2026, 6, 22, 0, 5, 0)); act(() => raptorNotify())
+    expect(P(MAN).san, 'the posting has run').toBe(true)
+  }
+  beforeEach(() => {
+    expect(setShowSans(true)).toBe(true)
+    vi.setSystemTime(new Date(2026, 6, 21, 23, 50, 0)); act(() => raptorNotify())
+    expect(postOut(MAN, '2026-07-22', 'sans')).toBe(true)
+  })
+  it('the one-day sheet, its date on a day after', () => {
+    openNew(MAN, '2026-07-21')
+    expect(lit('po-sans'), 'the form opens on what is saved on him').toBe(true)
+    pickDate(screen.getByTestId('po-date'), '2026-07-24')
+    midnight()
+    nothingPicked('po')
+    fireEvent.click(screen.getByTestId('po-confirm'))
+    expect(getState().postOuts[MAN]).toMatchObject({ to: '2026-07-21', poOutcome: 'sans' })
+  })
+  it('the drag window the same', () => {
+    const posted = openDrag(MAN, '2026-07-21')
+    expect(lit('sel-po-sans')).toBe(true)
+    pickDate(screen.getByTestId('sel-po-date'), '2026-07-24')
+    midnight()
+    nothingPicked('sel-po')
+    fireEvent.click(screen.getByTestId('sel-po-confirm'))
+    expect(posted).not.toHaveBeenCalled()
   })
 })
 

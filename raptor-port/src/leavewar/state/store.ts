@@ -2066,7 +2066,7 @@ export function postingSame(id: string, kind: 'in' | 'out', date: string, outcom
   return !!shown && dated(shown).from === date
 }
 /** The choice saved on his posting out while that posting has NOT RUN — its date to come, or come and held or refused — else
- *  null. A posting stored with none (practice data, D3164) is no choice. */
+ *  null. A posting stored with none (practice data, D4439) is no choice. */
 export function postingWaiting(id: string): PostOutcome | null {
   const rec = state.postOuts[id]
   if (!rec || rec.gone || rec.to === null || rec.poDone === addDays(rec.to, 1)) return null

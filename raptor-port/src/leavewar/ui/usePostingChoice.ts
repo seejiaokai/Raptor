@@ -1,6 +1,6 @@
 /* WHICH POSTING THE "POST OUT" FORM STANDS ON — one answer for the one-day window and the drag window (walk W13 of 23 Dec 26,
    P-05: both always opened on Overseas Sqn, so a man saved as Delete or SANS read "archived, account suspended" and one press
-   archived him). The form opens on the choice saved on him while that posting has not run, else on Overseas Sqn (D3164).
+   archived him). The form opens on the choice saved on him while that posting has not run, else on Overseas Sqn (D4439).
    Read as the FORM opens, not the window: the window can stand open while the posting is saved on another page. Held from
    then on, never followed live: a SANS posting that runs at midnight under the open form must not turn into Overseas Sqn
    under his finger. A choice he has made himself is kept when he opens the form again. */

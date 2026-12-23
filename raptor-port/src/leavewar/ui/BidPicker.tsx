@@ -1311,7 +1311,7 @@ export function BidPicker({
             <DateBox className="dateinput" testid="po-date" label={`Post ${callsign} out from`}
               value={poDate} onChange={v => { setPostErr(''); setDelArmed(false); setPoDate(v) }} />
           </PostField>
-          {outcomeLine(poOutcome, poDate, !!hasAccount) && (
+          {poOutcome !== 'none' && outcomeLine(poOutcome, poDate, !!hasAccount) && (
             <PostLine testid="po-line">{outcomeLine(poOutcome, poDate, !!hasAccount)}</PostLine>
           )}
           {/* the last admin's line just above the button, as drawn — said before the confirm (D306) */}
@@ -1326,7 +1326,7 @@ export function BidPicker({
               ref={poBtn}
               className="dchip po-main"
               data-testid="po-confirm"
-              disabled={!poDate}
+              disabled={!poDate || poOutcome === 'none'}
               aria-expanded={delArmed || undefined}
               onClick={() => {
                 if (poOutcome === 'delete') { setDelArmed(true); return }
@@ -1685,7 +1685,7 @@ export function PostOutSheet({
           if (askDate !== null) { setAskDate(null); return }
           if (o === 'delete') { setDelArm(true); return }
           /* another chip tapped while Delete is armed is "not that after all, this one": the armed Delete goes and the chip
-             tapped is saved (a lit chip tapped sends nothing — his D3164 — so the armed Delete is left by its card's Cancel) */
+             tapped is saved (a lit chip tapped sends nothing — his D4439 — so the armed Delete is left by its card's Cancel) */
           if (delArm) setDelArm(false)
           setErr(onChange(poFrom, o) || '')
         }} />}

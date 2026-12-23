@@ -6,8 +6,9 @@
    The same choices on the three doors: the bid sheet's Post out, an existing posting's Post out sheet, the drag
    selection's Post out.
 
-   ONE CHOICE IS ALWAYS LIT (his D3164, 3 Dec 26 — [PO-NEED-OUTCOME], replacing D303): a sheet opens on Overseas Sqn and
-   tapping the lit chip does nothing, so a posting is never "off the manpower, nothing else" (the old un-choose, once the
+   ONE CHOICE IS LIT, BUT FOR ONE CASE (his D4439, first ruled 3 Dec 26 — [PO-NEED-OUTCOME]): a sheet opens on Overseas Sqn and
+   tapping the lit chip does nothing; a picked SANS that stops being offered leaves none lit and the button dim
+   (outcomewords.ts `outcomeOffered`), so a posting is never "off the manpower, nothing else" (the old un-choose, once the
    stopgap for a move to another squadron — that now waits for Transfer). The writer refuses a posting with none whatever
    door asks (leavewar/sync.ts postOutProblem). A posting already stored with none (practice data, D56) draws no chip lit
    on its sheet; a chip tapped there picks it.
