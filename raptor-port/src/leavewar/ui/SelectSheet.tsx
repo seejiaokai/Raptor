@@ -218,7 +218,7 @@ export function SelectSheet({
   /* POST IN, dated from the drag's first day as Post out is ([LW-DRAG-MORE-MENU], his report of 26 Oct 26) */
   const [piOpen, setPiOpen] = useState(false)
   const [piDate, setPiDate] = useState(sel.from)
-  // D4278. Ask again at the press in case the record changed since the button was drawn.
+  // D4414. Ask again at the press in case the record changed since the button was drawn.
   // A posting that came due while the page was open can still have work to do.
   function postingDisabled(direction: 'in' | 'out', outcome = poOutcome) {
     const id = sel.people[0]!

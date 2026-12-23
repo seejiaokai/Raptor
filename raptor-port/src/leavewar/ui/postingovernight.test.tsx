@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-/* D4278, OVERNIGHT: "If it's due but hasn't run, keep the button lit so pressing runs it." The drag window works out whether
+/* D4414, OVERNIGHT: "If that posting is due but hasn't run, keep the button lit so pressing runs it, unless it is waiting for
+   another admin: then dim it". The drag window works out whether
    Post out is dimmed only as it is drawn, so a form left open over a matching saved posting could have stood dimmed on the
    morning the posting came due. The evening before, the form is opened on the app's own grid; midnight comes by the app's own
    wake (test-support/msq-world.ts pastMidnight), never by a redraw the test asks for. */
@@ -47,7 +48,7 @@ function evening(pid: string, remark = '') {
   expect(ranOn(pid)).toBeUndefined()
 }
 
-it('D4278 the wake runs the posting itself, so the button rests dimmed with nothing left to run, and lights once it is taken back', () => {
+it('D4414 the wake runs the posting itself, so the button rests dimmed with nothing left to run, and lights once it is taken back', () => {
   signInAs('saber')
   evening(PID.ranger)
   act(() => { expect(pastMidnight()).toBe(THU) })
@@ -60,7 +61,7 @@ it('D4278 the wake runs the posting itself, so the button rests dimmed with noth
 })
 
 /* the morning's run refused (the commit layer's test switch), so the app gives the posting up until it is next opened */
-it('D4278 a posting the app has given up: lit; refused, the window stays with its reason and his words; the cause gone, a press runs it', () => {
+it('D4414 a posting the app has given up: lit; refused, the window stays with its reason and his words; the cause gone, a press runs it', () => {
   signInAs('saber')
   for (const d of [THU, FRI]) expect(setCell(PID.ranger, d, 'LL')).toBe(true)
   const words = () => [THU, FRI].map(d => recordsAt(PID.ranger, d).find((r): r is RequestRec => r.kind === 'request')?.remarks ?? '')
@@ -82,7 +83,7 @@ it('D4278 a posting the app has given up: lit; refused, the window stays with it
   expect(screen.queryByTestId('select-sheet')).toBeNull()
 })
 
-it('D4278 a posting held for the last admin stays dimmed after midnight, its reason on the form', () => {
+it('D4414 a posting held for the last admin stays dimmed after midnight, its reason on the form', () => {
   signInAs('saber')
   expect(updateAccount(ACCT.hunter, { role: 'main' })).toBeNull()
   evening(PID.saber)
