@@ -13,6 +13,7 @@ import { INPUTS, holds } from '../engine/inputs'
 import { lineInputOn } from '../engine/lineinput'
 import { leaveInputsAt } from '../leavewar/sync'
 import { openDates, placeApproved, recordsAt, setBidStates, setCell, setCells, setRequestWords } from '../leavewar/state/store'
+import { personLeave } from '../leavewar/ui/personleave'
 import { pressWithWords, type TypedWords } from '../leavewar/ui/wordskeeper'
 import { applyMedPlan, commitInput, draftOf, mintMedSegments, setInpField } from '../ui/inputedit'
 import { writeInputs } from './store'
@@ -67,6 +68,35 @@ describe.each(['Dentist', 'Bank'] as const)('two leaves of one day refused in on
     expect(bids(20)).toHaveLength(1)
     const kept = bids(20)[0].remarks as string, gone = kept === 'Bank' ? 'Dentist' : 'Bank'
     expect(told('remarks')).toEqual([[gone, kept, P, [20]]])
+  })
+})
+
+/* (a blind read of 23 Dec 26, finding 2: the second half was told as deleted, and struck through in his own window) */
+describe('two half-day bids typed over by one whole day', () => {
+  const lines = () => { elogFlush(); return ELOG.rows.map(r => `${r.lbl}${r.from || r.to ? `: ${r.from} → ${r.to}` : ''}`).sort() }
+  const halves = () => {
+    signInAs('saber')
+    expect(setCell(P, D(20), '*LL', { docIds: ['a'] })).toBe(true); expect(setCell(P, D(20), 'LL*', { docIds: ['b'] })).toBe(true)
+    wipe()
+  }
+  it.each(['LL', 'OL'])('as %s: each is told as changed, once, and neither as deleted', code => {
+    halves()
+    expect(setCells(at(20), code).written).toBe(1)
+    expect(bids(20).map(r => [r.code, [...r.docIds].sort()])).toEqual([[code, ['a', 'b']]])
+    expect(lines().filter(l => !/ · documents/.test(l))).toEqual(['AM', 'PM'].map(h => `Leave War · Ranger · ${code} 20 Jul: kind changed: LL (${h}) → ${code}`))
+  })
+  it('his own window: the bid there now, and nothing struck through', () => {
+    halves()
+    expect(setCells(at(20), 'OL').written).toBe(1)
+    elogFlush()
+    /* (read with Saber still signed in, so the marks are named another man's: one's own are never news) */
+    for (const r of ELOG.rows) if (r.fld) r.pid = 'prowler'
+    expect(personLeave(P, 0).filter(l => l.from === D(20)).map(l => [l.code, l.half, l.state])).toEqual([['OL', '', 'pending']])
+  })
+  it('one bid of the two typed over, the other left: one line, about it alone', () => {
+    halves()
+    expect(setCells(at(20), 'OL*').written).toBe(1)
+    expect(lines()).toEqual(['Leave War · Ranger · OL (PM) 20 Jul: kind changed: LL (PM) → OL (PM)'])
   })
 })
 

@@ -397,10 +397,25 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
      the same day (the old request goes, a new one comes) is no withdrawal. */
   const actorPid = env.actor && env.actor.personId != null ? String(env.actor.personId) : null
   const cameOn = new Set([...came.values()].filter(x => x.rec.kind === 'request').map(x => `${x.pid}|${x.date}`))
+  /* WHAT A BID BECAME IS ASKED OF THE BODY THAT RE-FILED IT (leavewar/state/moved.ts), never guessed from what else arrived: LL
+     (AM) and LL (PM) typed over by one whole day are both that one bid now. The first guess took it, and the second half was told
+     as deleted, which nobody had done (a blind read, 23 Dec 26) */
+  const requests = new Map([...came, ...both.map(x => [x.now.rec.id, x.now] as const)].filter(([, x]) => x.rec.kind === 'request'))
+  const answered = new Set<string>()
   /* a request that left one day and reached another is a MOVE (the record keeps its id) */
   for (const [id, g] of gone) {
     const c = came.get(id)
     if (c && g.rec.kind === 'request') { came.delete(id); say(c, `moved from ${dayWord(g.date)}`, { wdate: g.date, fld: 'moved', itype: String(c.rec.code || '') }); continue }
+    const next = g.rec.kind === 'request' ? becameIn(env, bidRef(id), r => requests.has(r.slice(2))).map(r => requests.get(r.slice(2))!) : []
+    if (next.length) {
+      for (const x of next) {
+        answered.add(x.rec.id)
+        /* (a member re-typing his own bid is no decision) */
+        if (String(x.rec.code) !== String(g.rec.code)) { if (admin || actorPid !== x.pid) say(x, 'kind changed', { fld: 'kind', itype: String(x.rec.code || ''), from: codeWords(g.rec.code), to: codeWords(x.rec.code) }) }
+        else if (x.rec.state !== g.rec.state) say(x, STATE_WORD[x.rec.state] || x.rec.state)
+      }
+      continue
+    }
     if (g.rec.kind === 'request') {
       if (approvedFor.has(`${g.pid}|${g.date}`)) continue          // approved — the Input's own line says it
       /* ITS KIND CHANGED (D1460): the old request goes and one of another code comes on the same day — one line, "kind
@@ -412,6 +427,7 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
     }
   }
   for (const [, c] of came) {
+    if (answered.has(c.rec.id)) continue
     /* a request that reappears because its approval was taken back is said by the Input's own line; a bid a member
        places is not a decision (D263 names decisions) — only a request that arrives already decided is a line */
     if (c.rec.kind === 'request') { if (!backToBid.has(`${c.pid}|${c.date}`) && c.rec.state !== 'pending') say(c, STATE_WORD[c.rec.state] || c.rec.state); continue }
