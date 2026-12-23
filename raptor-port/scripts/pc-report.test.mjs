@@ -306,13 +306,19 @@ test('final 1.3: the summary lists as booked only what is still booked, and says
 })
 test('final 1.4: a check stopped by force while it had the PC is counted, whoever has its number now', async t => {
   const w = world(t), long = join(w.dir, 'long.mjs')
-  fs.writeFileSync(long, `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(join(w.dir, 'up'))}, '')\nsetTimeout(() => {}, 60000)\n`)
+  fs.writeFileSync(long, `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(join(w.dir, 'pid'))}, String(process.pid))\nfs.writeFileSync(${JSON.stringify(join(w.dir, 'up'))}, '')\nsetTimeout(() => {}, 60000)\n`)
   const p = cp.spawn(process.execPath, [GATELOCK, 'exec', 'claude/one — a long check', '--', `"${process.execPath}" "${long}"`], { cwd: w.dir, env: process.env, stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32' })
   for (const end = Date.now() + 20_000; !fs.existsSync(join(w.dir, 'up'));) { assert.ok(Date.now() < end); await sleep(50) }
   const running = JSON.parse(w.cli(['report', '--json']).stdout)
   assert.deepEqual([running.waited, running.had.by.map(x => x.who)], [[], ['claude/one']], 'still running: not stopped')
   if (process.platform === 'win32') cp.spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true })
-  else process.kill(-p.pid, 'SIGKILL')
+  else {
+    // there the check has a group of its own: with only its launcher gone it goes on, and is rightly not counted as stopped
+    const check = Number(fs.readFileSync(join(w.dir, 'pid'), 'utf8'))
+    process.kill(-p.pid, 'SIGKILL')
+    process.kill(check, 'SIGKILL')
+    for (const end = Date.now() + 10_000; !doorway.programGone(check);) { assert.ok(Date.now() < end); await sleep(50) }
+  }
   await new Promise(r => p.exitCode != null || p.signalCode ? r() : p.once('exit', r))
   await sleep(200)
   const seen = () => { const got = JSON.parse(w.cli(['report', '--json']).stdout); return [got.had.by.map(x => x.who), got.had.longest.map(x => x.stopped), got.waited.map(x => x.stopped)] }

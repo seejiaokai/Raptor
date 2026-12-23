@@ -339,9 +339,9 @@ function needAt(w, p, cwd, warn, seen) {
     return null
   }
   const script = scriptOf(w, p) ?? seen.fed
-  // A file it cannot read passes, as everywhere in this guard.
+  // A file it cannot read passes, as everywhere in this guard. PowerShell takes `.\x.ps1` on Linux too.
   try {
-    const text = script && readFileSync(resolve(cwd, nativePath(script)), 'utf8'), kind = script && scriptNeedsLock(text, script)
+    const text = script && readFileSync(resolve(cwd, nativePath(script).replace(/\\/g, '/')), 'utf8'), kind = script && scriptNeedsLock(text, script)
     if (kind) return held(kind, { left: scriptLeaves(text, script) })
   } catch {}
   return null;
