@@ -145,6 +145,9 @@ steps 1 to 7 still come first on the day.
 right after publishing, republishing, an amendment, Undo, Redo and reload; the FULL check is on its evidence sheet.
 
 ## Part B2: the published record
+**The plan (chat 569, 24 Dec 26), challenged once, for six of the ten:** `raptor-port/docs/superpowers/plans/2026-12-24-lookback-published-fix-plan.md`.
+R2-1's signature half is on live `main` too and can go alone, first, on his word. R2-10 is cured on the change count's branch (its saved test passes there).
+
 **Branch:** `claude/lookback-published`. **Ten faults, signatures first:**
 - **R2-1 (High):** a changed overseas duty remark goes out under the old four signatures. If the wait for chat 516 is
   long, this is the one to offer him on its own, once the holders release its files.
