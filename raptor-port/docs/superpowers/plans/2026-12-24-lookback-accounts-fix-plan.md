@@ -111,6 +111,7 @@ look-back's `R7-1.test.ts` tests the old rule: it is replaced, not mended.
 ## 3. R7-2: LATE stays hidden after the filer takes someone off
 **What happens.** Ranger's late meeting for three shows LATE. Saber hides the mark. Ranger then takes Hex off. The mark stays hidden. **Cause.** `ui/inputedit.tsx commitInput`
 clears the hidden mark when a field changes or someone is added, never for a removal alone, and a removal does not move the input's change date.
+**Seen on screen (24 Dec 26):** the List on the Inputs page shows LATE even when a scheduler has hidden it; only the schedule hides it, the board drawing it dim.
 **No ruling settles it.** D1620: a member's later change takes the hiding off, and "if that new change is itself late, LATE shows again". Is taking someone off such a change?
 D742's third reading says a change in the input's own window after the cut-off reads late. Against that, `groupwrite.test.ts` OR27 says "a man taken off after the cut-off marks
 nobody late", and `ui-contracts.md` names only a save and an added person.
@@ -167,7 +168,7 @@ line. One reader after step 4 (D4054, D4082); the rest "no". R7-3 and R7-4 are n
 
 ## 8. Questions for him
 **Question 1, before step 2.** Now and then: Ranger files Saturday's brief for four. Saber adds Outlaw. Ranger can't go and takes himself out. May he still change or delete it?
-- **A (recommended): yes.** He arranged it, and today he keeps it anyway unless a scheduler had added someone, which nothing on screen shows him. The cost: a man who is not going
+- **A (recommended): yes.** He arranged it, and today he keeps it anyway unless a scheduler had added someone (his window then says "A scheduler has changed who is in this"). The cost: a man who is not going
   still answers its OIL question, unless one man is left, who answers for himself.
 - **B: no, as today:** it passes to Saber, the OIL question with it. The cost: "Take only me out" would quietly take his right away.
 
@@ -195,7 +196,8 @@ line. One reader after step 4 (D4054, D4082); the rest "no". R7-3 and R7-4 are n
   reads "Deleted", as today, without the count. "Take only me out" keeps his typing on screen.
 
 ## 9. What this plan rests on, and one thing seen on the way
-- The five saved tests still fail at `758755568b` (run 51366419760, before this plan). Nothing was built or pressed for it.
+- The five saved tests still fail at `758755568b` (run 51366419760, before this plan). Nothing was built for it; its four questions' cases were pressed on today's app, their pictures on
+  the question page (`raptor-port/docs/mock/2026-12-24-lookback-questions/`).
 - **Challenged once, 24 Dec 26,** by a fresh Opus and a fresh Fable, blind (Astra's allowance is out, D3464). Taken: the bell line's shape, Redo, two squadrons, the refused filer,
   R7-2 held whole, questions 1 and 2, the SXO list. A fresh reader checks §2 and §3 against his answers before building.
 - **Not proved:** that the Tab fault is cured; that the window follows his own take-out with typing in it; that asking the squadrons' check in `mayChangeInput` costs nothing on a
