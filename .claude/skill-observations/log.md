@@ -649,6 +649,19 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In the walk's list of orders add: open by the keyboard, then use something else; and enter words with no key and no press (a browser's text insert), a tick by a bare click, a pick by value. In a design that closes something on another control's event, state what it redraws, and redraw only that thing.
 **Principle:** A listener that runs before the control has read its own event must not cause a redraw of that control.
 
+### Observation 1604: A note that says "replaced by" may itself be out of date
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 537, condensing architecture notes that carried an old rule beside a later correction (numbered past other open branches' notes, the highest 1603)
+**Skill:** New skill candidate: condensing annotated notes; meanwhile verification-before-completion, Common Failures
+**Type:** open-source
+**Phase/Area:** rewriting a passage so that only today's rule is left
+
+**Issue:** A draft condensed several passages by keeping what each correction said and dropping what it corrected. The corrections were months old. Four of the "current" facts it kept had since been replaced too: a removed workflow, an incomplete list of writers, a boundary rule whose reason had ended, and a feature already ruled out but not yet removed. Two readers who opened the code and the later decisions found them. The draft's author had compared the text only with itself.
+**Suggested improvement:** When a passage is cut down to "what holds today", check each surviving sentence against the code and the newest decision on its subject, searched by subject, before the old text goes. A thing still in the code but ruled out is written as "still there until X removes it".
+**Principle:** Cutting old layers turns the last correction into a statement about today, so it needs a check made today.
+
 ### Observation 1607: A list of what is allowed was found short three times; a plain copy to compare with was right the first time
 
 **Status:** OPEN

@@ -11,10 +11,10 @@ Dispatch a fresh implementer subagent to build and test each task. Dispatch a ta
 
 **Core principle:** Fresh implementer and tests per task + review of marked tasks (spec + quality) + broad final review (D4054, D4082).
 
-**Narration:** between tool calls, narrate at most one short line — the
-ledger and the tool results carry the record.
+**Updates:** say in a sentence what is starting when a task begins, and give a short update when a task ends, a fix
+round opens, the plan changes or something slow is launched. The ledger holds the detail.
 
-**Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are: BLOCKED status you cannot resolve, ambiguity that genuinely prevents progress, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
+**Continuous execution:** Run every task in the plan without asking whether to continue. Stop only for a finding marked `with human`, a BLOCKED status you cannot resolve, ambiguity that genuinely prevents progress, or the end of the plan.
 
 ## When to Use
 
@@ -22,22 +22,18 @@ ledger and the tool results carry the record.
 digraph when_to_use {
     "Have implementation plan?" [shape=diamond];
     "Tasks mostly independent?" [shape=diamond];
-    "Stay in this session?" [shape=diamond];
     "subagent-driven-development" [shape=box];
     "executing-plans" [shape=box];
     "Manual execution or brainstorm first" [shape=box];
 
     "Have implementation plan?" -> "Tasks mostly independent?" [label="yes"];
     "Have implementation plan?" -> "Manual execution or brainstorm first" [label="no"];
-    "Tasks mostly independent?" -> "Stay in this session?" [label="yes"];
-    "Tasks mostly independent?" -> "Manual execution or brainstorm first" [label="no - tightly coupled"];
-    "Stay in this session?" -> "subagent-driven-development" [label="yes"];
-    "Stay in this session?" -> "executing-plans" [label="no - parallel session"];
+    "Tasks mostly independent?" -> "subagent-driven-development" [label="yes, several large ones"];
+    "Tasks mostly independent?" -> "executing-plans" [label="no - few, small or closely tied"];
 }
 ```
 
-**vs. Executing Plans (parallel session):**
-- Same session (no context switch)
+**vs. Executing Plans (the chat builds the plan itself):**
 - Fresh subagent per task (no context pollution)
 - Review only tasks the plan marks (spec compliance + code quality), broad review at the end (D4054, D4082)
 - Faster iteration (no human-in-loop between tasks)
@@ -54,64 +50,59 @@ digraph process {
         "Implementer asks questions?" [shape=diamond];
         "Answer questions, provide context" [shape=box];
         "Implementer implements, tests, commits, self-reviews" [shape=box];
-        "Plan marks this task for review?" [shape=diamond]; // (D4054, D4082)
+        "Fault the task was sent to fix still there?" [shape=diamond]; // (D4340)
+        "Review planned and not yet run?" [shape=diamond]; // (D4054, D4082)
         "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" [shape=box];
         "Spec ✅ and quality approved?" [shape=diamond];
-        "Finding conflicts with plan text?" [shape=diamond];
-        "Does that plan text record a decision (a chosen behaviour or trade-off)?" [shape=diamond];
-        "Ask human partner which governs" [shape=box];
-        "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" [shape=box];
-        "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [shape=box];
-        "Dispatch scoped re-review (./re-review-prompt.md)" [shape=box];
-        "All findings addressed?" [shape=diamond];
-        "R = 5?" [shape=diamond];
-        "Adjudicate each open finding" [shape=box];
-        "Any load-bearing finding?" [shape=diamond];
-        "STOP: report BLOCKED to human partner" [shape=box];
-        "Park findings in ledger with rulings" [shape=box];
+        "Mark each new finding (4. The fix loop)" [shape=box];
+        "Do each mark's step (the table in 4)" [shape=box];
+        "A finding with human?" [shape=diamond];
+        "Stop: report to human partner" [shape=box];
+        "Every finding closed?" [shape=diamond];
         "Append completion to ledger, mark todo complete" [shape=box];
     }
 
     "Setup: worktree, ledger check, read plan, pre-flight review" [shape=box];
     "More tasks remain?" [shape=diamond];
     "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [shape=box];
-    "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals" [shape=box];
+    "Final findings: mark each, do each mark's step (the same table)" [shape=box];
+    "A final finding with human?" [shape=diamond];
+    "Stop: report to human partner before calling it ready" [shape=box];
+    "Every final finding closed?" [shape=diamond];
     "Final review clean: delete this plan's workspace" [shape=box];
-    "Use finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+    "Ship by .claude/rules/shipping.md" [shape=box style=filled fillcolor=lightgreen];
 
     "Setup: worktree, ledger check, read plan, pre-flight review" -> "Dispatch implementer subagent (./implementer-prompt.md)";
     "Dispatch implementer subagent (./implementer-prompt.md)" -> "Implementer asks questions?";
     "Implementer asks questions?" -> "Answer questions, provide context" [label="yes"];
     "Answer questions, provide context" -> "Implementer implements, tests, commits, self-reviews";
     "Implementer asks questions?" -> "Implementer implements, tests, commits, self-reviews" [label="no"];
-    "Implementer implements, tests, commits, self-reviews" -> "Plan marks this task for review?";
-    "Plan marks this task for review?" -> "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" [label="yes"];
-    "Plan marks this task for review?" -> "Append completion to ledger, mark todo complete" [label="no"];
+    "Implementer implements, tests, commits, self-reviews" -> "Fault the task was sent to fix still there?";
+    "Fault the task was sent to fix still there?" -> "Mark each new finding (4. The fix loop)" [label="yes"];
+    "Fault the task was sent to fix still there?" -> "Review planned and not yet run?" [label="no"];
+    "Review planned and not yet run?" -> "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" [label="yes"];
+    "Review planned and not yet run?" -> "Append completion to ledger, mark todo complete" [label="no"];
     "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" -> "Spec ✅ and quality approved?";
     "Spec ✅ and quality approved?" -> "Append completion to ledger, mark todo complete" [label="yes"];
-    "Spec ✅ and quality approved?" -> "Finding conflicts with plan text?" [label="no"];
-    "Finding conflicts with plan text?" -> "Does that plan text record a decision (a chosen behaviour or trade-off)?" [label="yes"];
-    "Does that plan text record a decision (a chosen behaviour or trade-off)?" -> "Ask human partner which governs" [label="yes"];
-    "Does that plan text record a decision (a chosen behaviour or trade-off)?" -> "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" [label="no - a technical premise the finding disproves"];
-    "Ask human partner which governs" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model";
-    "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model";
-    "Finding conflicts with plan text?" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [label="no"];
-    "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" -> "Dispatch scoped re-review (./re-review-prompt.md)";
-    "Dispatch scoped re-review (./re-review-prompt.md)" -> "All findings addressed?";
-    "All findings addressed?" -> "Append completion to ledger, mark todo complete" [label="yes"];
-    "All findings addressed?" -> "R = 5?" [label="no"];
-    "R = 5?" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [label="no - next round"];
-    "R = 5?" -> "Adjudicate each open finding" [label="yes - breaker trips"];
-    "Adjudicate each open finding" -> "Any load-bearing finding?";
-    "Any load-bearing finding?" -> "STOP: report BLOCKED to human partner" [label="yes"];
-    "Any load-bearing finding?" -> "Park findings in ledger with rulings" [label="no"];
-    "Park findings in ledger with rulings" -> "Append completion to ledger, mark todo complete";
+    "Spec ✅ and quality approved?" -> "Mark each new finding (4. The fix loop)" [label="no"];
+    "Mark each new finding (4. The fix loop)" -> "Do each mark's step (the table in 4)";
+    "Do each mark's step (the table in 4)" -> "A finding with human?";
+    "A finding with human?" -> "Stop: report to human partner" [label="yes"];
+    "Stop: report to human partner" -> "Do each mark's step (the table in 4)" [label="their answer sets the mark"];
+    "A finding with human?" -> "Every finding closed?" [label="no"];
+    "Every finding closed?" -> "Mark each new finding (4. The fix loop)" [label="no"];
+    "Every finding closed?" -> "Review planned and not yet run?" [label="yes"];
     "Append completion to ledger, mark todo complete" -> "More tasks remain?";
     "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
     "More tasks remain?" -> "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [label="no"];
-    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals";
-    "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals" -> "Final review clean: delete this plan's workspace";
-    "Final review clean: delete this plan's workspace" -> "Use finishing-a-development-branch";
+    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings: mark each, do each mark's step (the same table)";
+    "Final findings: mark each, do each mark's step (the same table)" -> "A final finding with human?";
+    "A final finding with human?" -> "Stop: report to human partner before calling it ready" [label="yes"];
+    "Stop: report to human partner before calling it ready" -> "Final findings: mark each, do each mark's step (the same table)" [label="their answer sets the mark"];
+    "A final finding with human?" -> "Every final finding closed?" [label="no"];
+    "Every final finding closed?" -> "Final findings: mark each, do each mark's step (the same table)" [label="no"];
+    "Every final finding closed?" -> "Final review clean: delete this plan's workspace" [label="yes"];
+    "Final review clean: delete this plan's workspace" -> "Ship by .claude/rules/shipping.md";
 }
 ```
 
@@ -133,12 +124,14 @@ a ledger file, not only in todos.
   every artifact for THIS plan: ledger, briefs, reports, review packages.
   Another plan's directory is never yours to read or write.
 - Check for this plan's ledger at `<workspace>/progress.md`. If its first
-  line names your plan file, tasks with a `Task <N>: complete` line are DONE
-  — do not re-dispatch them; resume at the first task without one. A task
-  whose last line is a fix round is mid-loop: resume the loop at the next
-  round. A ledger whose first line names a different plan file — or a stray
-  ledger at the old flat path `.superpowers/sdd/progress.md` — is another
-  plan's progress: leave it in place and start your own, fresh.
+  line names your plan file, tasks with a `Task <N>: complete` line are done:
+  do not re-dispatch them, and resume at the first task without one. If that
+  task, or the final review, has finding lines (`Task <N> F<k>: …`,
+  `Final F<k>: …`), it is mid-loop: do the step each finding's last mark names
+  in the table of **4. The fix loop**. A ledger whose first line names a
+  different plan file — or a stray ledger at the old flat path
+  `.superpowers/sdd/progress.md` — is another plan's progress: leave it in
+  place and start your own, fresh.
 - Create the ledger with its identity as the first line:
   `# SDD ledger — plan: <plan file path>`.
 - The ledger is your recovery map: the commits it names exist in git even
@@ -183,40 +176,24 @@ conflicts that only emerge from implementation.
 
 ## Model Selection
 
-Use the least powerful model that can handle each role to conserve cost and increase speed.
+Who builds and who reads follows Model C, stated in `.claude/rules/decisions/how-we-work.md` §Models and readers. Open it
+for the detail and the jobs that keep their own readers. In short:
 
-**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
+- **Implementers and fixers:** a fresh Opus, at every risk (D4340). Sonnet may build only a small, fully specified fix
+  (a rename, a test's title, a records fix), and Opus reads it. It never touches OIL, permissions, sign-in, the
+  published record, saved data or the rules engine (D588, D3472). A line stating a ruling or a working rule is
+  Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
+- **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
+  and redesigns, and a fresh Opus builds it (D4340).
+- **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
+- **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
+  readers and who they are follow the job's risk (D4341).
 
-**Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
+Choose by the work, not by the price of a model. A cheaper model often takes two or three times the turns on multi-step
+work and costs more overall.
 
-**Architecture and design tasks**: use the most capable available model.
-The final whole-branch review is one of these — dispatch it on the most
-capable available model, not the session default.
-
-**Review tasks**: choose the model with the same judgment, scaled to the
-diff's size, complexity, and risk. A small mechanical diff does not need the
-most capable model; a subtle concurrency change does. Scoped re-reviews of
-small fix diffs take a cheap-to-mid tier.
-
-**Fix-loop escalation (rounds 4-5)**: use a model at least one tier above
-the implementer that got stuck.
-
-**Always specify the model explicitly when dispatching a subagent.** An
-omitted model inherits your session's model — often the most capable and
-most expensive — which silently defeats this section.
-
-**Turn count beats token price.** Wall-clock and context cost scale with how
-many turns a subagent takes, and the cheapest models routinely take 2-3× the
-turns on multi-step work — costing more overall. Use a mid-tier model as the
-floor for reviewers and for implementers working from prose descriptions.
-When the task's plan text contains the complete code to write, the
-implementation is transcription plus testing: use the cheapest tier for
-that implementer. Single-file mechanical fixes also take the cheapest tier.
-
-**Task complexity signals (implementation tasks):**
-- Touches 1-2 files with a complete spec → cheap model
-- Touches multiple files with integration concerns → standard model
-- Requires design judgment or broad codebase understanding → most capable model
+**Name the model and the thinking level in every dispatch** (D4227). A helper started without them inherits the
+session's model and runs at the default level, whether or not that suits the job.
 
 ## The Task Loop
 
@@ -263,7 +240,7 @@ and fix-round diffs need it.
 - If an earlier task parked a finding in the area this task touches, carry
   a pointer to that ledger entry in the dispatch.
 - Record the implementer's agent identity from the dispatch result —
-  fix-loop rounds 1-3 resume this agent.
+  a fix round resumes the agent that last built the task.
 - Never dispatch multiple implementation subagents in parallel on
   overlapping files (conflicts). What is safe: a read-only reviewer beside the
   next implementer, always; a second implementer only on a provably separate
@@ -276,22 +253,26 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 Implementer subagents report one of four statuses. Handle each appropriately:
 
-**DONE:** Check the implementer's test results. Follow the plan's review decision (D4054, D4082).
+**DONE:** Check the implementer's test results. A task sent to fix a fault, whose test still shows that fault, has a finding whichever way the plan marks it: handle it by **4. The fix loop**. Otherwise follow the plan's review decision (D4054, D4082).
 
-- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after). If any is missing or a test fails, resume the implementer to finish it; never complete a task on the summary line alone. Once the tests pass, go to **5. Complete the task**.
+- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after); never complete a task on the summary line alone. If any is missing, resume the implementer to supply it. A test still failing in a finished report is a finding: **4. The fix loop** sets its mark. Once the tests pass, go to **5. Complete the task**.
 - **Yes:** Generate the review package (`scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory). It prints the unique file path it wrote. BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task. Dispatch the task reviewer with the printed path.
 
 **DONE_WITH_CONCERNS:** Read the concerns before proceeding. Address concerns about correctness or scope. Note observations (e.g., "this file is getting large"). If a concern names a requirement the implementer left undone ("beyond the brief — their call"), resume the implementer to finish and test it. Then follow **DONE** above. For a marked task, review the combined diff (D4054, D4082). An implementer whose measured value disagrees with a number in the brief reports it here; neither the code nor the test is bent to match silently. You settle it: check the measured value against the fixture, correct the brief and the plan, and ledger it — a number is yours to verify, never a question for your human partner.
 
 **NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
 
-**BLOCKED:** The implementer cannot complete the task. Assess the blocker:
+**BLOCKED:** The implementer cannot complete the task. Assess the blocker.
+
+If a fix it was sent to make has failed (the fault is still there), that report is the finding's verdict, on a marked task or not: write its line and take its step by **4. The fix loop**. Nothing goes back to a builder first.
+
+For any other blocker:
 1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch with a more capable model
+2. If the task requires more reasoning, re-dispatch a fresh Opus at a higher thinking level (D4227)
 3. If the task is too large, break it into smaller pieces
 4. If the plan itself is wrong, escalate to the human
 
-**Never** ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.
+Never ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.
 
 If the implementer asks questions — before starting or mid-task — answer
 clearly and completely, provide additional context if needed, and don't
@@ -345,126 +326,163 @@ Template: [task-reviewer-prompt.md](task-reviewer-prompt.md)
 
 ### 4. The fix loop
 
-The loop triggers when the review reports spec ❌, any Critical or Important
-finding, or a ⚠️ item you confirmed as a real gap.
+A finding is a spec ❌ gap, a Critical or Important issue, a ⚠️ item you confirmed
+as a real gap, a test still failing in a finished report, or a fault still there
+after a builder was sent to fix it.
 
-Before the loop starts, two routes leave it immediately:
+Three kinds are settled before any mark:
 
-- Record Minor findings in the progress ledger as you go
-  (`Task <N>: minor (deferred): <one-liner>`), and point the final
-  whole-branch review at that list so it can triage which must be fixed
-  before merge. A roll-up nobody reads is a silent discard. Minor findings
-  never trigger or extend a round; they may only ride one that is already
-  open (see "What rides along" below).
-- A finding labeled plan-mandated — or any finding that conflicts with
-  what the plan's text requires — is the human's decision, like any plan
-  contradiction: present the finding and the plan text, ask which governs.
-  Do not dismiss the finding because the plan mandates it, and do not
-  dispatch a fix that contradicts the plan without asking.
-  **Escalate decisions, not premises.** That rule is for plan text that
-  records a CHOICE (a behaviour, a trade-off). When the plan text rests on a
-  technical premise the finding proves false, and the design's intent is
-  stated elsewhere, rule for the intent yourself: the fix round also corrects
-  the plan/spec sentence, and the ledger records your ruling with its
-  evidence. A question your human partner cannot answer in their own terms is
-  not their decision.
-Everything else enters the loop. A fix round is one fix dispatch plus one
-scoped re-review. Five rounds maximum per task:
+- Minor findings go in the ledger as you meet them
+  (`Task <N>: minor (deferred): <one-liner>`), and the final review is pointed at
+  that list to say which must be fixed before merge. A roll-up nobody reads is a
+  silent discard. Minors never open or extend a round (see "What rides along").
+- At the final review, reproduce each finding first (D4341). One that does not
+  reproduce is `closed — not reproduced: <evidence>`.
+- A finding that conflicts with what the plan's text requires is your human
+  partner's decision: present the finding and the plan text, ask which governs,
+  and mark it `with human`; if the finding governs, it then takes its first
+  mark. Neither dismiss it because the plan mandates it nor dispatch a fix that
+  contradicts the plan.
+  **Escalate decisions, not premises:** that is for plan text recording a choice
+  (a behaviour, a trade-off). When the text rests on a technical premise the
+  finding proves false, and the design's intent is stated elsewhere, rule for the
+  intent yourself: the fix also corrects the plan or spec sentence, and the
+  ledger records your ruling with its evidence. A question your human partner
+  cannot answer in their own terms is not their decision.
 
-**Rounds 1-3 — resume the original implementer.** Send it the open findings
-verbatim. Its context is intact: it knows the task, the code, and its own
-choices. If your harness cannot send another message to a live subagent,
-dispatch a fresh implementer carrying the brief path, the report-file path,
-and the findings — the report file is the persistent memory either way.
+**A finding's next step.** Each finding has its own ledger lines,
+`Task <N> F<k>: <mark> — <note>` (`Final F<k>` at the final review), and the mark
+on its last line names its one next step. Only this table sets the steps; every
+other part of this guide points here.
 
-**Rounds 4-5 — dispatch a fresh implementer on a more capable model** (per
-Model Selection), with the brief path, the report-file path, the open
-findings, and this framing: "A prior implementer attempted this task
-[N] times; you own it now. Read the report file for what was tried." A loop
-that survives three resumes usually means the implementer cannot see its
-own problem — fresh eyes and a capability bump in one move.
+| Last mark | Its one next step, then the mark to write |
+|---|---|
+| `fix due` | Its one fix. At the dispatch: `fix sent` |
+| `fix sent` | The verdict. Addressed: `closed`. Still there: `Fable due` |
+| `Fable due` (fix failed, or design called wrong) | The Fable step (D4340). At the builder's dispatch: `redesign sent` |
+| `redesign sent` | The verdict. Addressed: `closed`. Still there: `ruling due` |
+| `ruling due` (redesign failed too, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
+| `with human` | Wait for their answer, dispatching nothing else in that task or review; it gives the next mark |
+| `closed` (addressed, or parked with a ruling) | None |
 
-**Every round, either way:** the implementer fixes, re-runs the tests
-covering the amended code, appends its fix report to the same report file,
-and returns the short contract. Before re-dispatching the reviewer, confirm
-the fix report contains the covering tests, the command run, and the
-output; dispatch the re-review once all three are present. Name the
-covering test files in the fix message — a one-line fix does not need the
-whole suite.
+Write the line in the same message as the dispatch, verdict or ruling that moved
+the mark: a step that left no line is repeated after a compaction, which for a
+fix means a second patch. The first line states the finding and who raised it. A
+`sent` line gives `round <R>/5`, the head at the dispatch, and the builder's
+model and thinking level (D4227).
+
+**The first mark** depends on the fault's history, so look for the same fault in
+the whole ledger, other tasks included. A closed finding that comes back is
+entered as a new finding of the task in hand, its line naming the one it
+continues. Take the first that fits:
+
+1. it has a `redesign sent` line: `ruling due`;
+2. it has a `fix sent` line, or fixing it was a task's own job: `Fable due` (a
+   fault that comes back later is a fix that failed: the agent's reading of D4340);
+3. a reader says the design itself is wrong: `Fable due`, with no fix first;
+4. otherwise `fix due`. New Critical or Important breakage in a fix or redesign
+   diff is a new finding and starts here, with one fix of its own (the agent's
+   reading of D4340).
+
+**Order and rounds.** Each time you act: the verdicts that are due, then the
+rulings (a load-bearing finding stops the plan), then one build dispatch for
+everything marked `fix due` or `Fable due` (two builders in the same files
+collide). That dispatch and its verdicts are a round. A task has five, and the
+final review five of its own (the agent's reading); after the fifth, every
+finding still due a fix or a Fable step becomes `ruling due`.
+
+**Its one fix.** Resume the implementer that last built the task with every
+`fix due` finding, verbatim: its context is intact. If your harness cannot
+message a live subagent, dispatch a fresh Opus with the brief path, the
+report-file path and the findings. (With a Fable step due too, see its step 3.)
+
+**The Fable step (D4340).** A second patch on a cause nobody has found usually
+moves the fault instead of curing it.
+
+1. Dispatch a fresh Fable with the brief path, the report-file path, the failed
+   fix's diff if there is one and the finding lines: at high thinking, extra when
+   a reader called the design wrong, the job is very hard and high-risk, the last
+   Fable's work came back thin or wrong, or the fault has come back again (these
+   cases for extra are the agent's reading), never max (D4227). It finds the cause and returns a redesign for
+   the `Fable due` findings, not code. If it finds no fault, mark `ruling due`.
+2. Save the redesign beside the task's report and name its path on the finding's
+   line, so a resumed chat goes on from step 3. A part that changes a choice the
+   plan records as your human partner's goes to them first, and so does anything
+   new a person will see, as a mock-up (D1625): `with human`.
+3. Dispatch a fresh Opus builder with the redesign, the brief path and the
+   report-file path. It also makes the first fix of any `fix due` finding, since
+   a redesign often replaces the code the breakage sits in.
+
+**The verdict.** Name the covering test files in the fix message; a one-line fix
+does not need the whole suite. The builder appends its fix report (those tests,
+the command, the output) to the same report file. Then one of:
+
+- **Marked task or final review: a scoped re-review,** dispatched once the fix
+  report shows all three. Run `scripts/review-package PLAN_FILE FIX_BASE HEAD`,
+  FIX_BASE being the head on the `sent` line or, when other work's commits
+  landed in between, the commit just before the fix's first commit (otherwise
+  the re-review reads someone else's diff). Dispatch [re-review-prompt.md](re-review-prompt.md) with
+  the `sent` findings, the brief, the report file and the printed diff path. It
+  verdicts each ADDRESSED or NOT ADDRESSED and flags new breakage in the fix diff
+  only; out-of-scope observations become deferred minors.
+- **Unmarked task: the fault's own test** in that fix report, failing before and
+  passing after, read by you. No re-review (the agent's reading of D4082).
+- **A builder's BLOCKED saying its fix failed, or a test or the walk still showing
+  the fault,** is already the verdict for the findings it names: still there. The
+  others get theirs as above. A builder that made no fix keeps the mark `sent`:
+  handle its blocker by **2. Handle the report**.
+
+**The ruling.** You hold the plan and the cross-task context the reviewer lacks:
+
+- **The reviewer is wrong, the point is contestable, or it is real but nothing
+  downstream builds on it:** `closed — parked: <ruling>`, the ruling saying which
+  and why. The final review sees both sides.
+- **Real and load-bearing** (a later task builds on it, or it reveals a plan
+  defect): `with human`. Stop and report the finding, the plan text it collides
+  with and its ledger lines. Parking a structural failure lets every dependent
+  task build on it and hands the final review a problem it cannot fix either.
+
+At the final review every real Critical or Important finding that reaches a
+ruling counts as load-bearing, since nothing later will catch what is parked (the
+agent's reading): it is never parked, and goes to your human partner before the
+work is called ready.
+
+Rule only on a `ruling due` finding; ruling earlier to end a loop is pre-judging
+under another name. Never fix a finding yourself: your context stays clean for
+coordination, and a controller's fix skips review.
 
 **What rides along, and what a fix brief must say:**
-- Each finding is stated as the case, the wrong result and the RIGHT result in
+- Each finding is stated as the case, the wrong result and the right result in
   the user's terms, with the test that must go red first; a mechanism, if
   given, is marked a suggestion to check against that right result — a
   prescribed mechanism is built even when it is wrong ("land on the first row
   whose place differs" landed on a neighbour that had only shifted).
-- Minor findings never TRIGGER a round, but when a round is open anyway, send
-  that task's ledgered minors with it under a separate "optional, not
-  blocking" heading; the re-review verdicts them ADDRESSED or DEFERRED without
-  extending the loop. The implementer who still holds the context fixes them
-  in minutes.
+- When a round is open anyway, send that task's ledgered minors with it under a
+  separate "optional, not blocking" heading; the re-review verdicts them
+  ADDRESSED or DEFERRED without extending the loop. The implementer who still
+  holds the context fixes them in minutes.
 - Two findings of one class: state the rule they break and have the round fix
   every place it applies, not the two named sites (receiving-code-review).
 - "Delete X and what depends on it": build the dependents by tracing what
   reads X and what those write — never from a name two features happen to
-  share — and write into the brief what STAYS beside what goes.
+  share — and write into the brief what stays beside what goes.
 - A round that changes a value or behaviour an earlier round documented
   re-reads every sentence about that behaviour. Search for the old
   behaviour's wording, not only the number: prose describes effects, so a
   search for the constant finds nothing.
 
-**The re-review is scoped.** Run `scripts/review-package PLAN_FILE FIX_BASE HEAD`
-where FIX_BASE is the head the previous review saw — or, when other work's
-commits landed in between, the commit just before the fix's first commit,
-named in the ledger (otherwise the re-review reads someone else's diff) — and
-dispatch
-[re-review-prompt.md](re-review-prompt.md) with the findings list, the
-brief, the report file, and the printed diff path. The re-reviewer verdicts
-each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
-diff only. New Critical/Important breakage in the fix diff joins the open
-findings list. Out-of-scope observations go to the ledger as deferred
-minors — they never extend the loop.
-
-**After each round,** append to the ledger:
-`Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
-
-Never fix findings yourself in the controller session — your context stays
-clean for coordination, and controller fixes skip review.
-
-**The breaker.** When round 5's re-review still leaves findings open, stop
-dispatching. Adjudicate each open finding yourself — you hold the plan and
-the cross-task context the reviewer lacks:
-
-- **The reviewer is wrong, or the point is contestable:** park it —
-  `Task <N>: parked — <finding> — ruling: <why the code stands>`. The final
-  review sees both sides.
-- **Real, but nothing downstream builds on it:** park it the same way, with
-  a ruling that says it's real and deferred.
-- **Real and load-bearing** — a later task builds on it, or it reveals a
-  plan defect: STOP. Append `Task <N>: BLOCKED — <reason>` and report to
-  your human partner with the finding, the plan text it collides with, and
-  the fix history. Parking a structural failure lets every dependent task
-  build on it and hands the final review a problem it cannot fix either.
-
-Adjudicate only at the cap. Adjudicating earlier to end a loop is
-pre-judging with a different name. Every adjudication is a ledger entry —
-a silent discard is forbidden.
-
 ### 5. Complete the task
 
-For a task marked no, record completion once the implementer's tests pass.
-For a marked task, wait until the review comes back clean or every open
-finding is parked with a ruling at the cap (D4054, D4082). Append the
-completion line to the ledger in the same message as your other bookkeeping:
+A task is complete when its tests pass, its review is back if the plan marks one,
+and every finding in its ledger lines is `closed` (D4054, D4082). Append the
+completion line in the same message as your other bookkeeping:
 
 - `Task <N>: complete (commits <base7>..<head7>, tests passed, no task review planned)`
 - `Task <N>: complete (commits <base7>..<head7>, review clean)`
-- `Task <N>: complete (commits <base7>..<head7>, <K> parked)` after a
-  tripped breaker
+- `Task <N>: complete (commits <base7>..<head7>, <K> parked)`
 
-Then mark the todo complete and move on. Never move to the next task while
-the review has open Critical/Important issues that are neither fixed nor
-parked-with-ruling at the cap.
+Then mark the todo complete and move on. Never move to the next task while one
+of this task's findings is not `closed`.
 
 ## Final Review
 
@@ -473,7 +491,7 @@ The final whole-branch review gets a package too: run
 branch started from, e.g. `git merge-base main HEAD`) and include the
 printed path in the final review dispatch, so the final reviewer reads
 one file instead of re-deriving the branch diff with git commands. Dispatch
-on the most capable available model (see Model Selection), using
+the readers the job's risk sets (see Model Selection), using
 requesting-code-review's
 [code-reviewer.md](../requesting-code-review/code-reviewer.md). Point it at
 the ledger's deferred-minor and parked lines so it can triage which must be
@@ -486,44 +504,45 @@ idea" that arrived mid-build is a surfaced decision, not something the
 reviewer has to discover — the plan's review often priced that alternative
 already.
 
-If the final whole-branch review returns findings, dispatch ONE fix subagent
-with the complete findings list — not one fixer per finding.
-Per-finding fixers each rebuild context and re-run suites; a real
-session's final-review fix wave cost more than all its tasks combined.
-Then run exactly one scoped re-review of the fix wave
-(`scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
-[re-review-prompt.md](re-review-prompt.md)).
-Adjudicate any residual findings as in the task loop's breaker: park with
-rulings, or stop on load-bearing ones. There is no second fix wave —
-residual load-bearing findings surface to your human partner when
-finishing-a-development-branch presents the options.
+The final review's findings go through the table in **4. The fix loop**; no step
+is set here. Enter each as `Final F<k>`. Two things differ from a task:
+
+- **The first mark is read against the whole ledger.** A fault a task already
+  fixed or redesigned comes in with that history: its line names the task finding
+  it continues, and it may start at `Fable due` or `ruling due`.
+- **The round's one builder is a fresh Opus,** there being no single task builder
+  to resume, and it gets the complete list. Per-finding fixers each rebuild
+  context and re-run suites; a real session's final-review fix wave cost more
+  than all its tasks combined.
+
+The work is ready when every `Final` finding is `closed`.
 
 ## Finish
 
-When the final whole-branch review is clean and its fixes are merged,
+When every final finding is `closed` and the fixes are merged,
 delete this plan's workspace (`rm -rf <workspace>`) — the git history is
 the record now. Sibling directories belong to other plans; leave them
 alone.
 
-Use finishing-a-development-branch.
+Ship it by `.claude/rules/shipping.md`.
 
 ## Common Rationalizations
 
 | Excuse | Reality |
 |--------|---------|
-| "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix or hit the cap and adjudicate — those are the only exits. |
-| "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Resume the implementer. |
-| "One more round will converge" | Past the cap, rounds don't converge — the failure is structural. Adjudicate and route. |
+| "Close enough on spec compliance" | A spec gap is a finding. It ends addressed, or ruled on once it is `ruling due` (the table in 4). |
+| "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Do the step its mark names. |
+| "One more patch will do it" | A finding gets one fix. After that the table in 4 names its step (D4340). |
 | "The reviewer will just find something new anyway" | Scoped re-reviews verify fixes; they cannot wander. New findings on untouched code go to the ledger, not the loop. |
-| "This finding is obviously wrong, I'll drop it" | You adjudicate only at the cap, and every ruling is a ledger entry. Silent discards are forbidden. |
-| "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every round ends with a scoped re-review. |
+| "This finding is obviously wrong, I'll drop it" | You rule only on a `ruling due` finding, and every ruling is a ledger line. Silent discards are forbidden. |
+| "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. A `sent` finding closes only on its verdict. |
 | "Reviews slow the loop down" | The plan decides which tasks get reviewed. Never skip a marked task's review or the final review (D4054, D4082). |
 | "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
 
 ## Example Workflow
 
 ```
-You: I'm using Subagent-Driven Development to execute this plan.
+You: Starting the plan. The first task is the installation script.
 
 [Setup: worktree verified]
 [Read plan file once: docs/superpowers/plans/feature-plan.md]
@@ -568,7 +587,10 @@ Task reviewer: Spec ❌:
   - Missing: Progress reporting (spec says "report every 100 items")
   Issues (Important): Magic number (100)
 
-[Fix round 1: resume the implementer with both findings]
+[Ledger: Task 2 F1: fix due — no progress reporting (spec: every 100 items); task review]
+[Ledger: Task 2 F2: fix due — magic number 100; task review]
+[Resume the implementer with both]
+[Ledger: Task 2 F1, F2: fix sent — round 1/5, head b7c8d9e, Opus at high]
 Implementer: Added progress reporting, extracted PROGRESS_INTERVAL constant.
   Re-ran test/recovery.test.js — 10/10 passing. Fix report appended.
 
@@ -577,16 +599,16 @@ Re-reviewer: Missing progress reporting — ADDRESSED (src/recovery.js:41).
   Magic number — ADDRESSED (src/recovery.js:7). New breakage: none.
   Verdict: all findings addressed.
 
-[Ledger: Task 2: fix round 1/5 (2 addressed, 0 open; commits d4e5f6a..b7c8d9e)]
-[Ledger: Task 2: complete (commits d4e5f6a..b7c8d9e, review clean)]
+[Ledger: Task 2 F1, F2: closed — addressed (commits b7c8d9e..c9d0e1f)]
+[Ledger: Task 2: complete (commits d4e5f6a..c9d0e1f, review clean)]
 
 ...
 
 [After all tasks]
-[Run review-package PLAN_FILE MERGE_BASE HEAD; dispatch final code-reviewer, most capable model]
+[Run review-package PLAN_FILE MERGE_BASE HEAD; dispatch the final readers the job's risk sets]
 Final reviewer: All requirements met. Deferred minors triaged: none block merge.
 
 [Delete this plan's workspace — the record now lives in git]
 
-Done! Using finishing-a-development-branch.
+Done! Shipping by .claude/rules/shipping.md.
 ```

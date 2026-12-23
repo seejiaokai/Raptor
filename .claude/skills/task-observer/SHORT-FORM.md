@@ -60,9 +60,8 @@ Open-source is the default (a lesson others could use, its specifics stripped); 
 own specifics or preferences. Evidence that lives only in this session is saved into the repo first and named on a
 `**Reference file:**` line.
 
-**When to write:** after about every third task-list step you complete, write to the log — your notes, or a one-line
-"no observations" marker; and whenever you present or render a major deliverable or finish a batch of steps, write
-what is pending first.
+**When to write:** log a note when it arises, and write whatever is pending whenever you present or render a major
+deliverable or finish a batch of steps. With nothing to log, write nothing.
 
 **A trap met again** is not a new note: add a dated line under the earlier one ("met again <date>: <job>") — or, if it
 is closed, a new note citing its number — and propose a guard: a check inside the action that triggers it, or, where a

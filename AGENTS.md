@@ -45,8 +45,8 @@ or change anything.**
 ## Hard limits
 
 - **Never push to `main`, never merge a pull request, never open one for merging.** "Merge live" is his word alone,
-  and it cannot be given for anything you built until Claude has read it (D67). Push BRANCHES freely — each gives him
-  a Vercel link to look at (`shipping.md`).
+  and it cannot be given for anything you built until Claude has read it (D67). Push BRANCHES freely. The GitHub preview
+  link he looks at comes with the pull request, which Claude opens (`shipping.md`).
 - **Branches:** each build job gets its own branch, `codex/<short-name>`, cut from `main` unless he names another
   base.
 - **Heavy checks go to GitHub first.** On his PC run the full unit suite, several test files together, Tracker
