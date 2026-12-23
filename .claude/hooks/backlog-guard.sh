@@ -3,7 +3,8 @@
 # no filed backlog record was destroyed. A STOP hook, not an edit hook, on purpose: on 22 Sep 26 the
 # destruction was done by a script run through the shell, which an Edit/Write hook never sees; Stop
 # fires however the edit was made. It runs only the inventory half of the document gate — a file
-# over its line budget must never block a turn (that is D29 rule 3's whole point). Since 24 Sep 26 the
+# over its line budget must never block a turn (that is D29 rule 3's whole point), but for the general rulings page
+# and the guide opened when needed, which the chat that filled them tidies at once (his D4502, 24 Dec 26). Since 24 Sep 26 the
 # inventory also carries the MISFILING checks (D140: a document put where the structure has no place for
 # it) — those are about where a file sits, never its size, so they may block a turn.
 #
@@ -44,6 +45,12 @@ failures=$(printf '%s\n' "$out" | grep -E '^\s+- ')
 other=$(printf '%s\n' "$failures" | grep -v '^  - stale: ')
 if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && [ -z "$other" ]; then
   printf '%s\n' "$failures" >&2
+  exit 2
+fi
+# only the page or its guide too full, or their figures (his D4502): each line says what to do, and nothing was lost
+other=$(printf '%s\n' "$failures" | grep -v '^  - room: ')
+if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && [ -z "$other" ]; then
+  printf '%s\n' "$failures" "Nothing was lost. Finish the tidy before you hand the turn back; if it is half done, carry on with it." >&2
   exit 2
 fi
 {

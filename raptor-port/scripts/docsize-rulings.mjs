@@ -863,32 +863,55 @@ export function sortMessage(p) {
 /* what `main` added to a page since the branch left it — none projected while `main` is being brought in, when the page
    on disk may already hold it (Astra 5, 11 Dec 26) */
 export const mainGrowth = ({ mainBytes, baseBytes, merging, hasMain = false }) => merging || hasMain ? 0 : mainBytes - baseBytes /* hasMain: this commit already holds main's tip — main itself, or after the bring-in (the Opus read's F6) */
-/* THE GENERAL PAGE'S LIMIT IS HIS (D4501, 23 Dec 26): it loads in every chat and grew by almost half in 13 days, one
-   small raise at a time under D3601 — his standing word that a page's limit goes up without asking whenever a line needs
-   the room. On this page that word no longer serves: its limit is raised only under a ruling he gives for it, new in the
-   change, whose own row — his words or what they mean, not its home — names this page and carries the new figure: any new
-   ruling once served, the likely slip being the very one whose line does not fit (the fresh Opus read, 24 Dec 26). Whether
-   that row is truly his yes is a reader's to judge, so every raise is also said loudly. */
-export const LIMIT_WAYS = `ask him for the room, state the rule in its section of ${WHEN_NEEDED} if it matters only at one moment (D4500), or tighten the wording, no rule dropped`
-/* the page's figures in a copy of docsize.mjs (the base's): PAGE_LIMITS' set, limit and ruling, RULING_BYTES' tripwire */
-export function limitsIn(source, f) {
-  const at = `^\\s*\\['${f.replace(/[.]/g, '\\.')}',\\s*`
-  const page = new RegExp(`${at}(\\d+),\\s*(\\d+),\\s*'([^']*)'\\]`, 'm').exec(source), bytes = new RegExp(`${at}\\d+,\\s*(\\d+)\\]`, 'm').exec(source)
-  return page && bytes ? { set: +page[1], limit: +page[2], by: page[3], ceiling: +bytes[1] } : null
+/* THE GENERAL PAGE AND ITS GUIDE KEEP THEMSELVES SHORT (his D4502, 24 Dec 26, in place of D4501): the page loads in every
+   chat and grew by almost half in 13 days, one small raise at a time. So whoever's change fills the page, or a section
+   of the guide, makes the room in that change, and only then raises the figure, without asking him. The figures stand in
+   a notes file of their own, one plain table, read the same way at any commit: they were once picked out of this
+   check's own source. What a program can hold is held: the size, and that a raised figure comes with a new "Last
+   tidied" line. Whether the tidy was a good one is for the fresh Opus that compares before and after. */
+export const ROOM_FILE = 'raptor-port/docs/how-we-work-room.md'
+const figure = n => n.toLocaleString('en-US'), bytesOf = t => Buffer.byteLength(t.replace(/\r\n/g, '\n'), 'utf8'), plural = n => `${figure(n)} byte${n === 1 ? '' : 's'}`
+const ROOM_WAYS = `make the room in this same change: state a rule needed only at one moment in its section of ${WHEN_NEEDED} (D4500), shorten wording, join repeats, put related rules together, archive finished one-offs (backlog-archive.mjs --rulings). No rule is dropped or changed: a fresh Opus that did not write it compares before and after. Only if it still does not fit, raise its figure in ${ROOM_FILE} by what the line needs, without asking him, say there under "Last tidied" what was done, and name both in the closing report (D4502)`
+/* { page, held: Map name -> bytes, other, sections: Map name -> bytes, tidied }, or null when any of it cannot be read:
+   a row this does not know must never pass as "no limit" */
+export function roomOf(text) {
+  const rows = (text || '').split(/\r?\n/).filter(l => l.startsWith('|')).slice(2), room = { held: new Map(), sections: new Map(), tidied: /^\*\*Last tidied:\*\*[ \t]*(\S.*)$/m.exec(text || '')?.[1].trim() }
+  for (const row of rows) {
+    const [, what, n] = /^\|\s*(\S.*?)\s*\|\s*(\d[\d,]*)\s*\|\s*$/.exec(row) || [], bytes = n && +n.replace(/,/g, '')
+    const into = !what ? null : what === 'The page' ? 'page' : what === 'Any other section' ? 'other' : what.startsWith('Held: ') ? room.held : what.startsWith('§') ? room.sections : null
+    if (!into) return null
+    const name = what.replace(/^(?:Held: |§)/, '')
+    if (typeof into === 'string' ? into in room : into.has(name)) return null
+    if (typeof into === 'string') room[into] = bytes; else into.set(name, bytes)
+  }
+  return room.page && room.other && room.tidied ? room : null
 }
-const NAMES_PAGE = /how-we-work\b|\bgeneral rulings page\b|\bhow we work\b/i
-const figure = n => n.toLocaleString('en-US'), carries = (text, n) => new RegExp(`(?<![\\w.,])${figure(n).replace(/,/g, '[, ]?')}(?!\\d|[.,]\\d)`).test(text)
-/* the page's limit as it stands beside the base's: null when nothing went up, else { said: what did, problem: why it may
-   not, or null }. `now` and `was`: { set, limit, ceiling, by }; `rows`: Map d -> cells, every live ruling's full row;
-   `before`: every ruling that had a row at the base, the archive's included. */
-export function limitRaise({ now, was, rows, before }) {
-  const up = [['limit', 'its size limit'], ['ceiling', 'its tripwire in RULING_BYTES'], ['set', 'the first figure of its row in PAGE_LIMITS']].filter(([k]) => now[k] > was[k])
-  if (!up.length) return null
-  const said = `${GENERAL_PAGE}: ${up.map(([k, what]) => `${what} was raised from ${was[k]} to ${now[k]}`).join(' and ')}`
-  const cells = rows.get(now.by), row = cells ? `${cells[2]} ${cells[3]}` : '', figures = [...new Set(up.map(([k]) => now[k]))]
-  const why = now.by === 'D3601' ? 'D3601, his standing word for the other pages, never serves here' : !cells ? `${now.by}, cited beside it, is no live ruling` : before.has(now.by) ? `${now.by}, cited beside it, is not new in this change`
-    : !NAMES_PAGE.test(row) || !figures.every(n => carries(row, n)) ? `${now.by}, cited beside it, does not say in its own row that this page may grow to ${figures.map(figure).join(' and ')}` : null
-  return { said, problem: why && `${said}, but this page loads in every chat and its limit goes up only with a new ruling of his (D4501) — ${why}. Put the figure back, then: ${LIMIT_WAYS}. Once he has said yes, record his ruling, its row naming the general rulings page and the new figure, and cite it beside the limit in PAGE_LIMITS` }
+export const pageRoom = room => room.page - [...room.held.values()].reduce((a, b) => a + b, 0)
+/* each section of the guide and its size in bytes, its heading counted */
+export function sectionSizes(guide) {
+  const ls = guide.replace(/\r\n/g, '\n').split('\n'), at = statementsOf(guide).filter(s => isTitle(s) || isSection(s))
+  return at.map((s, i) => [isSection(s) && guideName(s.text), bytesOf(ls.slice(s.line - 1, at[i + 1] ? at[i + 1].line - 1 : undefined).join('\n') + (at[i + 1] ? '\n' : ''))]).filter(([name]) => name)
+}
+/* { fails, notes }; `was` is the figures at the base (or `main`'s while it is being brought in), null when it had none */
+export function roomProblems({ room, was, page, guide }) {
+  if (!room) return { fails: [`${ROOM_FILE} could not be read, so how full the general rulings page and its guide are is not known (D4502): it needs one table, "| What | Bytes |", its rows "The page", "Held: <job>", "Any other section" and "§<section>" each once with a plain figure, and a line "**Last tidied:** <date> — <what was done>"`], notes: [] }
+  const fails = [], notes = [], sizes = sectionSizes(guide), names = new Set(sizes.map(([n]) => n))
+  for (const n of room.sections.keys()) if (!names.has(n)) fails.push(`${ROOM_FILE} names §${n}, which is no section of ${WHEN_NEEDED}: name it as the guide's heading has it, or take its row out`)
+  const may = pageRoom(room), size = bytesOf(page)
+  if (size > may) fails.push(`${stem(GENERAL_PAGE)} is ${plural(size - may)} over the ${figure(may)} it may fill now${room.held.size ? ` (${figure(room.page)}, less ${figure(room.page - may)} held for ${[...room.held.keys()].join(', ')})` : ''}: ${ROOM_WAYS}`)
+  const own = (r, n) => r.sections.get(n) ?? r.other
+  for (const [n, bytes] of sizes) if (bytes > own(room, n)) fails.push(`§${n} of ${WHEN_NEEDED} is ${plural(bytes - own(room, n))} over its ${figure(own(room, n))}: ${ROOM_WAYS}`)
+  if (!was) return { fails, notes }
+  const up = [['the page', was.page, room.page], ['any other section', was.other, room.other], ...[...room.sections.keys()].map(n => [`§${n}`, own(was, n), own(room, n)])].filter(([, a, b]) => b > a).map(([what, a, b]) => `${what} from ${figure(a)} to ${figure(b)}`)
+  if (up.length && room.tidied === was.tidied) fails.push(`${ROOM_FILE} raises ${up.join(' and ')}, but its "Last tidied" line is the one it had: a figure goes up only after the room was looked for (D4502). First ${ROOM_WAYS}`)
+  else if (up.length) notes.push(`RAISED — ${ROOM_FILE}: ${up.join(' and ')}, after "${room.tidied}". The closing report names the tidy and the raise (D4502)`)
+  for (const [n, a] of was.held) { const b = room.held.get(n) ?? 0; if (b < a) notes.push(`${ROOM_FILE}: ${figure(a - b)} held for ${n} given up — right only in that job's own change, as it brings its lines in (D4502)`) }
+  return { fails, notes }
+}
+/* said on every run, so a full page is seen coming: the page's room, and each section with less than one line's */
+export function roomTable(room, page, guide) {
+  const may = pageRoom(room), size = bytesOf(page), near = sectionSizes(guide).map(([n, b]) => [n, (room.sections.get(n) ?? room.other) - b]).filter(([, left]) => left < STATEMENT_MAX)
+  return `  room (${ROOM_FILE}, D4502): ${stem(GENERAL_PAGE)} ${figure(size)} of ${figure(may)} bytes — ${size > may ? `${figure(size - may)} OVER` : `${figure(may - size)} left`}${near.length ? `; sections of the guide with less than one line's room: ${near.map(([n, left]) => `§${n} ${figure(left)}`).join(', ')}` : ''}`
 }
 /* the room left on a rulings page under its hard limit (D1932), said on every run so a raise is seen coming; with
    `mainGrowth` (bytes `main` added to the page since the fork), the room once `main` comes in too (Fable's review 6) */
@@ -897,5 +920,5 @@ export function roomLine(f, bytes, limit, mainGrowth = 0) {
   const after = mainGrowth ? `; once main comes in (it ${mainGrowth > 0 ? `added ${mainGrowth}` : `took out ${-mainGrowth}`} since this branch left it), ${limit - bytes - mainGrowth < 0 ? `${bytes + mainGrowth - limit} OVER` : `${limit - bytes - mainGrowth} left`}` : ''
   if (left < 0) return `${head}${-left} OVER${after}`
   if (left >= STATEMENT_MAX) return `${head}${left} left${after}`
-  return `${head}${left} left${after}; a new line of up to ${STATEMENT_MAX} characters may not fit: ${f === GENERAL_PAGE ? `${LIMIT_WAYS} — its limit is not raised without his yes (D4501)` : `tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)`}`
+  return `${head}${left} left${after}; a new line of up to ${STATEMENT_MAX} characters may not fit: tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)`
 }

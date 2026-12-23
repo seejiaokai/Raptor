@@ -324,14 +324,14 @@ test('the lines kept on the page that day are not failed', () => {
 })
 
 test('the room left on a page is said in bytes, and a page that cannot take one more full line says so', () => {
-  assert.equal(RL.roomLine('.claude/rules/decisions/how-we-work.md', 41914, 41950), '  how-we-work.md: 41914 of 41950 bytes — 36 left; a new line of up to 600 characters may not fit: ask him for the room, state the rule in its section of raptor-port/docs/how-we-work-when-needed.md if it matters only at one moment (D4500), or tighten the wording, no rule dropped — its limit is not raised without his yes (D4501)')
+  assert.match(RL.roomLine('.claude/rules/decisions/oil.md', 41914, 41950), /^  oil\.md: 41914 of 41950 bytes — 36 left; a new line of up to 600 characters may not fit: tighten the page's wording, no rule dropped, or raise the limit/)
   assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 17000, 18200), '  oil.md: 17000 of 18200 bytes — 1200 left')
   assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 18300, 18200), '  oil.md: 18300 of 18200 bytes — 100 OVER')
   /* with main's growth since the fork: the overflow seen before the bring-in (Fable's review 6) */
   assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 17000, 18200, 1500), '  oil.md: 17000 of 18200 bytes — 1200 left; once main comes in (it added 1500 since this branch left it), 300 OVER')
 })
 
-/* A RULE STATED IN THE GUIDE COUNTS, AND THE GENERAL PAGE'S LIMIT IS HIS (his D4500, D4501, 23 Dec 26): about 80 rules
+/* A RULE STATED IN THE GUIDE COUNTS (his D4500, 23 Dec 26): about 80 rules
    moved word for word from the general page to the guide, each opened by section when its moment comes. Read through
    debtSources and pageDebts, as the gate and the recorder both read them. */
 const full = (d, mark = '') => `| ${d} | 11 Dec 26 | w | ${mark}**The rule of ${d}.** x | y |`
@@ -398,36 +398,63 @@ test('…while main is being brought in, a debt main\'s own guide has is not thi
   assert.deepEqual(owed({ live, guide, bases: null }), [])
 })
 
-test('the general page\'s limit rises only with a new ruling of his that says so; lowering it is free (D4501)', () => {
-  const was = { set: 43000, limit: 43000, ceiling: 43000, by: 'D4501' }, before = new Set(['D3601', 'D4501'])
-  const yes = (d, says) => [d, RL.cellsOf(`| ${d} | 24 Dec 26 | w | **${says}** x | \`.claude/rules/decisions/how-we-work.md\` |`)]
-  const rows = new Map([yes('D3601', 'A page is raised to 43,100 whenever a line needs it.'), yes('D4501', 'The general rulings page stays at 43,100 or less.'),
-    yes('D4600', 'The general rulings page may grow to 43,100 bytes.'), yes('D4601', 'How we work may grow to 43100 bytes.'),
-    yes('D4602', 'Every report to him is written in British spelling.'), yes('D4603', 'The general rulings page may grow a little.'),
-    yes('D4604', 'The OIL page may grow to 43,100 bytes.'), yes('D4605', 'The general rulings page may grow to 143,100 bytes, or 43,1005.')])
-  const go = (now, w = was, b = before) => RL.limitRaise({ now: { ...was, ...now }, was: w, rows, before: b }), say = now => go(now)?.problem
-  assert.equal(go({}), null)
-  assert.equal(go({ by: 'D3601' }), null)                                    // unchanged: whatever is cited
-  assert.equal(go({ set: 42000, limit: 42000, ceiling: 42000 }), null)       // lowered
-  for (const up of [{ limit: 43100 }, { ceiling: 43100 }, { set: 43100 }]) {
-    assert.match(say(up), /goes up only with a new ruling of his/)             // under the ruling that set it
-    assert.match(say({ ...up, by: 'D3601' }), /D3601, his standing word for the other pages, never serves here/)
-    assert.match(say({ ...up, by: 'D4700' }), /D4700, cited beside it, is no live ruling/)
-    for (const by of ['D4600', 'D4601']) { assert.equal(say({ ...up, by }), null, by); assert.match(go({ ...up, by }).said, /raised from 43000 to 43100/) }
-    /* a new ruling on any other subject, one with no figure, one of another page, another figure (the fresh read's 4) */
-    for (const by of ['D4602', 'D4603', 'D4604', 'D4605']) assert.match(say({ ...up, by }), new RegExp(`${by}, cited beside it, does not say in its own row that this page may grow to 43,100`), by)
+/* THE PAGE AND ITS GUIDE KEEP THEMSELVES SHORT (his D4502, 24 Dec 26): the figures stand in a notes file, read here */
+const roomFile = (rows, tidied = '24 Dec 26 — the first figures') => ['# Room', '', '| What | Bytes |', '|---|---|', ...rows.map(([k, n]) => `| ${k} | ${n} |`), '', `**Last tidied:** ${tidied}`, ''].join('\n')
+const ROOM_ROWS = [['The page', '1,500'], ['Held: job one (`claude/one`)', '300'], ['Held: job two', '200'], ['Any other section', '400'], ['§Compaction', '700']]
+const swap = (k, n) => ROOM_ROWS.map(r => r[0] === k ? [k, n] : r), drop = k => ROOM_ROWS.filter(r => r[0] !== k)
+const fill = (head, bytes) => head + 'x'.repeat(bytes - Buffer.byteLength(head) - 1) + '\n'
+const pageOf = n => fill('# How we work\n\n- ', n), guideOf = (night, save) => '# Guide\n\n' + fill('## Overnight runs\n\n- ', night) + fill('## Compaction\n\n- ', save)
+const roomSays = (o = {}) => RL.roomProblems({ room: RL.roomOf(o.now ?? roomFile(ROOM_ROWS)), was: o.was === null ? null : RL.roomOf(o.was ?? roomFile(ROOM_ROWS)), page: o.page ?? pageOf(900), guide: o.guide ?? guideOf(300, 600) })
+
+test('the page is too full at its limit less the room held for named jobs; each section at its own figure (D4502)', () => {
+  assert.deepEqual(roomSays().fails, [])
+  assert.deepEqual(roomSays({ page: pageOf(1000), guide: guideOf(400, 700) }).fails, [])      // to the byte
+  const over = roomSays({ page: pageOf(1001) }).fails
+  assert.equal(over.length, 1); assert.match(over[0], /how-we-work\.md is 1 byte over the 1,000 it may fill now \(1,500, less 500 held for job one \(`claude\/one`\), job two\)/)
+  const night = roomSays({ guide: guideOf(450, 700) }).fails
+  assert.equal(night.length, 1); assert.match(night[0], /§Overnight runs of raptor-port\/docs\/how-we-work-when-needed\.md is 50 bytes over its 400/)
+  assert.match(roomSays({ guide: guideOf(400, 701) }).fails.join(), /§Compaction .* is 1 byte over its 700/)
+  /* what to do is said each time, in his order: make the room, a fresh read, only then the figure, and never ask him */
+  for (const f of [over[0], night[0]]) {
+    const at = [/make the room in this same change/, /No rule is dropped or changed/, /a fresh Opus/, /Only if it still does not fit/, /raptor-port\/docs\/how-we-work-room\.md/, /without asking him/].map(r => f.search(r))
+    assert.ok(at.every((x, i) => x > (at[i - 1] ?? -1)), f)
   }
-  /* D3601 never serves, even where its row is new to the base */
-  assert.match(go({ limit: 43100, by: 'D3601' }, was, new Set()).problem, /never serves here/)
-  const msg = say({ limit: 43100 })
-  assert.match(msg, /from 43000 to 43100/)
-  assert.match(msg, /ask him/i); assert.match(msg, /section of raptor-port\/docs\/how-we-work-when-needed\.md/); assert.match(msg, /tighten the wording/)
+  /* Windows line ends count once, and letters by their bytes */
+  assert.deepEqual(roomSays({ page: pageOf(1000).replace(/\n/g, '\r\n'), guide: guideOf(400, 700).replace(/\n/g, '\r\n') }).fails, [])
+  assert.equal(roomSays({ page: pageOf(1000).replace('xx', '—') }).fails.length, 1)
 })
 
-test('the limit is read from the check\'s own text, at whatever commit: today\'s rows are found (D4501)', () => {
-  const got = RL.limitsIn(real('raptor-port/scripts/docsize.mjs'), RL.GENERAL_PAGE)
-  assert.ok(got && got.set > 0 && got.limit >= got.set && got.ceiling === got.limit && /^D\d+$/.test(got.by), JSON.stringify(got))
-  assert.equal(RL.limitsIn('nothing here', RL.GENERAL_PAGE), null)
+test('a figure goes up only in a change that says what was tidied; down, or a held share given up by its job, is free (D4502)', () => {
+  const ups = [[swap('The page', '1,600'), /the page from 1,500 to 1,600/], [swap('§Compaction', '800'), /§Compaction from 700 to 800/], [swap('Any other section', '500'), /any other section from 400 to 500/],
+    [[...ROOM_ROWS, ['§Overnight runs', '450']], /§Overnight runs from 400 to 450/]]
+  for (const [rows, what] of ups) {
+    const bare = roomSays({ now: roomFile(rows) })
+    assert.equal(bare.fails.length, 1); assert.match(bare.fails[0], what); assert.match(bare.fails[0], /"Last tidied" line is the one it had/)
+    const told = roomSays({ now: roomFile(rows, '25 Dec 26 — two repeats joined; compared by a fresh Opus') })
+    assert.deepEqual(told.fails, []); assert.match(told.notes.join(), what); assert.match(told.notes.join(), /closing report/)
+  }
+  for (const rows of [swap('The page', '1,400'), swap('§Compaction', '650'), swap('Any other section', '350')]) assert.deepEqual(roomSays({ now: roomFile(rows) }), { fails: [], notes: [] })
+  /* a section's own row taken out: it falls to the common figure, which is lower here */
+  assert.deepEqual(roomSays({ now: roomFile(drop('§Compaction')), guide: guideOf(300, 390) }), { fails: [], notes: [] })
+  /* job one brings its lines in and gives up its share: the page may fill that much more, and it is said */
+  const took = roomSays({ now: roomFile(drop('Held: job one (`claude/one`)')), page: pageOf(1300) })
+  assert.deepEqual(took.fails, []); assert.match(took.notes.join(), /300 held for job one .* given up/)
+  assert.match(roomSays({ now: roomFile(swap('Held: job two', '50')) }).notes.join(), /150 held for job two given up/)
+  /* the file's first change has nothing to be measured from */
+  assert.deepEqual(roomSays({ was: null }).fails, [])
+})
+
+test('figures that cannot be read fail, never pass as "no limit"; a section named wrongly too (D4502)', () => {
+  for (const bad of ['', '# Room\n', roomFile(drop('The page')), roomFile(drop('Any other section')), roomFile(swap('The page', 'about 1,500')), roomFile(swap('§Compaction', '')), roomFile([...ROOM_ROWS, ['Compaction', '700']]),
+    roomFile([...ROOM_ROWS, ['The page', '9,000']]), roomFile(ROOM_ROWS).replace(/\*\*Last tidied.*\n/, ''), roomFile(ROOM_ROWS, ' ')]) {
+    assert.equal(RL.roomOf(bad), null, bad); assert.match(roomSays({ now: bad }).fails.join(), /how-we-work-room\.md could not be read/)
+  }
+  assert.match(roomSays({ now: roomFile([...ROOM_ROWS, ['§Compactions', '700']]) }).fails.join(), /names §Compactions, which is no section/)
+})
+
+test('today\'s figures are read, and today\'s page and guide fit them (D4502)', () => {
+  const room = RL.roomOf(real(RL.ROOM_FILE)); assert.ok(room)
+  assert.deepEqual(RL.roomProblems({ room, was: room, page: real(RL.GENERAL_PAGE), guide: real(RL.WHEN_NEEDED) }).fails, [])
 })
 
 test('a new line opening with the new sections\' words is sent to them; a general line that only brushes them is not (D4500)', () => {

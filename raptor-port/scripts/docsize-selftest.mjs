@@ -1533,64 +1533,58 @@ scenario('file map: …unless the base had no list at all', false, c => { c.edit
 scenario('file map: a file owed that now has its row must leave the list', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed'); mapRowFor('ui/newthing.ts')(c) }, { mustSay: 'has its row now', base: 'HEAD' })
 scenario('file map: a file owed that is gone must leave the list', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed'); c.git('rm', '-q', 'raptor-port/src/ui/newthing.ts') }, { mustSay: 'is gone', base: 'HEAD' })
 
-/* THE GUIDE OPENED WHEN NEEDED, AND THE GENERAL PAGE'S LIMIT (his D4500, D4501, 23 Dec 26): the general page under its real
+/* THE GUIDE OPENED WHEN NEEDED, AND HOW FULL IT AND THE PAGE MAY GET (his D4500, D4502, 23 and 24 Dec 26): the general page under its real
    name beside the guide, as in the project — the gate and the recorder, end to end. The readings themselves are tested in
    docsize-sections.test.mjs. */
 const HWW = '.claude/rules/decisions/how-we-work.md', HWW_FULL = '.claude/decisions-full/how-we-work.md', WHEN = 'raptor-port/docs/how-we-work-when-needed.md'
 const guideRow = (d, w, mark = '') => fullRow(d, w, 'this file').replace('**Rule', mark + '**Rule')
-/* the page's limit rows, set to the test's own figures: the project's name rulings this small repo does not hold */
-const limitRow = (c, set, limit, by, bytes = limit) => c.edit('raptor-port/scripts/docsize.mjs', t => {
-  const u = t.replace(/(\['\.claude\/rules\/decisions\/how-we-work\.md',\s*\d+,\s*)\d+\]/, (_, a) => `${a}${bytes}]`).replace(/(\['\.claude\/rules\/decisions\/how-we-work\.md',\s*)\d+,\s*\d+,\s*'D\d+'\]/, (_, a) => `${a}${set}, ${limit}, '${by}']`)
-  if (u === t) throw new Error('the general page\'s limit rows were not found — update this self-test')
-  return u
-})
+/* the figures of the page and the guide's sections, the test's own */
+const ROOM = 'raptor-port/docs/how-we-work-room.md'
+const roomRow = (c, page, { held = [], other = 2000, tidied = '22 Sep 26 — the first figures' } = {}) => c.write(ROOM, ['# Room', '', '| What | Bytes |', '|---|---|', `| The page | ${page} |`, ...held.map(([k, n]) => `| Held: ${k} | ${n} |`), `| Any other section | ${other} |`, '', `**Last tidied:** ${tidied}`, ''].join('\n'))
 const withWhen = c => {
   c.write(HWW, ['<!-- shape: page -->', '', '# How we work', '', '- Rule seventy holds in every chat, whatever the job [D70].', '', '## Open its section first', '', '- An unattended run, or any he leaves → §Overnight runs. He selects its jobs [D71].', '', '## Long runs', '', 'More: §Overnight runs.', ''].join('\n'))
   c.write(HWW_FULL, FULL0.replace('general', 'how we work').replace(/^\| D[12] .*\n/gm, '').trimEnd() + '\n' + guideRow('D72', 'ab') + '\n' + guideRow('D71', 'aa', '**— NARROWED 22 Sep 26 BY D72: less.** ') + '\n' + guideRow('D70', 'z') + '\n')
   c.write(WHEN, ['# The rulings read when needed', '', 'Moved whole from the page.', '', '## Overnight runs', '', '- He selects the jobs of the night, fewer of them since [D71, D72].', '- The selection of the night, as first ruled [D71].', ''].join('\n'))
   c.edit('DECISIONS.md', t => t.replace('| Archive |', mapRow('How we work', HWW, 'D72, D71, D70') + '\n| Archive |'))
   c.edit(HWW, t => t.replace('its jobs [D71]', 'its jobs, fewer since [D71, D72]'))
-  limitRow(c, 5000, 5000, 'D70'); c.commit('the general page and its guide')
+  roomRow(c, 5000); c.commit('the general page and its guide')
 }
 /* a new ruling recorded, its row in place and the map level */
 const rule73 = (c, mark71 = '', says = 'ac') => { c.edit(HWW_FULL, t => topOf(t, guideRow('D73', says)).replace('BY D72: less.** ', 'BY D72: less.** ' + mark71)); setMap(c, HWW, 'D73, D72, D71, D70') }
 const inGuide = (c, line) => c.edit(WHEN, t => t + line + '\n'), RULE73 = '- A run he leaves ends with one report in the morning [D73].'
 const guided = (name, expectFail, mutate, mustSay, more = {}) => scenario(name, expectFail, c => { withWhen(c); mutate(c) }, { base: 'HEAD', mustSay, ...more })
-guided('the general page beside its guide, its limit unchanged, the guide owing one old change mark: let be (D4500, D4501)', false, () => {})
+guided('the general page beside its guide, its figures unchanged, the guide owing one old change mark: let be (D4500, D4502)', false, () => {})
 guided('a new general ruling stated only in a section of the guide the page points to: no page line owed (D4500)', false, c => { rule73(c); inGuide(c, RULE73) })
 guided('…stated only in a section no line of the page points to', true, c => { rule73(c); inGuide(c, '\n## Lost runs\n\n' + RULE73) }, 'which no chat is told to open')
 guided('…stated only in the guide\'s head', true, c => { rule73(c); c.edit(WHEN, t => t.replace('Moved whole from the page.', RULE73.slice(2))) }, 'D73 is a live ruling of ' + HWW)
 guided('a second line of the guide leaving off the same change is new, and fails', true, c => inGuide(c, '- And the night is selected again here, as first ruled [D71].'), `${WHEN} line 9 states D71 but does not cite D72`)
 guided('a guide line left behind by a new ruling that changes it fails', true, c => { rule73(c, '**— NARROWED 23 Sep 26 BY D73: less.** '); inGuide(c, RULE73) }, `${WHEN} line 7 states D71 but does not cite D73`)
-guided('…raised under D3601, his standing word for the other pages', true, c => { limitRow(c, 5000, 5100, 'D3601') }, 'D3601, his standing word for the other pages, never serves here')
-guided('…raised under a ruling that is not new', true, c => { limitRow(c, 5000, 5100, 'D70') }, 'D70, cited beside it, is not new in this change')
-guided('…its first figure raised with it, so the two still agree', true, c => { limitRow(c, 5100, 5100, 'D70') }, 'the first figure of its row in PAGE_LIMITS was raised from 5000 to 5100')
-const ownRuling = c => { rule73(c, '', 'the general rulings page may grow to 5,100 bytes'); inGuide(c, RULE73) }
-guided('…raised under a new ruling of his that names the page and the figure: allowed, and said loudly', false, c => { ownRuling(c); limitRow(c, 5000, 5100, 'D73') }, '*** RAISED — .claude/rules/decisions/how-we-work.md: its size limit was raised from 5000 to 5100')
-guided('…raised under a new ruling on another subject (the fresh read\'s 4)', true, c => { rule73(c); inGuide(c, RULE73); limitRow(c, 5000, 5100, 'D73') }, 'D73, cited beside it, does not say in its own row that this page may grow to 5,100')
+const TIDIED = { tidied: '24 Sep 26 — two repeats joined; compared by a fresh Opus' }
+guided('the page\'s figure raised, nothing said to be tidied (D4502)', true, c => { roomRow(c, 5100) }, 'raises the page from 5,000 to 5,100, but its "Last tidied" line is the one it had')
+guided('…raised in a change that says what was tidied: allowed, and said loudly', false, c => { roomRow(c, 5100, TIDIED) }, '*** RAISED — raptor-port/docs/how-we-work-room.md: the page from 5,000 to 5,100')
+guided('a section too full for its figure (D4502)', true, c => { roomRow(c, 5000, { other: 100 }) }, '§Overnight runs of raptor-port/docs/how-we-work-when-needed.md is ')
+guided('the page filled into the room held for another job (D4502)', true, c => { roomRow(c, 5000, { held: [['job one', 4900]] }) }, 'less 4,900 held for job one')
+guided('the figures\' file gone', true, c => { c.git('rm', '-q', ROOM) }, 'how-we-work-room.md could not be read')
 /* nothing to measure from: one branch, no main, no base given (the fresh read's 5) */
 const noMain = c => c.git('branch', '-m', 'alone')
-guided('…with no base given and no main here, it says the limit was not compared', false, noMain, 'size limit was not compared', { base: '' })
-guided('…and fails where GitHub runs it', true, noMain, 'size limit was not compared', { base: '', env: { DOCSGUARD_STRICT: '1' } })
-/* the rows written another way are not read as "no raise" (the fresh read's 9) */
-const reshape = c => c.edit('raptor-port/scripts/docsize.mjs', t => t.replace("how-we-work.md', 5000, 5000, 'D70'],", "how-we-work.md', 5_000, 5_000, 'D70'],").replace(/(how-we-work\.md',\s*)5000,\s*5000,\s*'D70'\]/, "$15_000, 5_000, 'D70']"))
-guided('…its rows written in a way the check cannot read, now', true, reshape, 'could not be read in raptor-port/scripts/docsize.mjs as it stands')
-guided('…or at the base', true, c => { const was = c.read('raptor-port/scripts/docsize.mjs'); reshape(c); c.commit('another shape'); c.write('raptor-port/scripts/docsize.mjs', was) }, 'could not be read in raptor-port/scripts/docsize.mjs at the base')
+guided('…with no base given and no main here, it says the figures were not compared', false, noMain, 'was not compared with', { base: '' })
+guided('…and fails where GitHub runs it', true, noMain, 'was not compared with', { base: '', env: { DOCSGUARD_STRICT: '1' } })
 guided('the line saying when to open a section gone from the list, its bare name left on the page (the fresh read\'s 1)', true, c => { c.edit(HWW, t => t.replace(/^- An unattended run.*\n/m, '- He selects the jobs of a night, fewer since [D71, D72].\n')) }, '§Overnight runs of raptor-port/docs/how-we-work-when-needed.md has no line on how-we-work.md pointing to it')
 guided('a rule taken off the page, only named in a line the guide already had: said, not failed (the fresh read\'s 2)', false, c => { inGuide(c, '- The kit is unpacked at night, as any job is [D70, D72].'); c.commit('a passing mention'); c.edit(HWW, t => t.replace(/^- Rule seventy.*\n/m, '')) }, '1 ruling left how-we-work.md')
 guided('a new ruling moved to the guide, its row still naming the page as its home: told to change the home', true, c => { c.edit(HWW_FULL, t => topOf(t, fullRow('D73', 'ac', '`' + HWW + '`'))); setMap(c, HWW, 'D73, D72, D71, D70'); inGuide(c, RULE73); c.edit(HWW, t => t + '\n') }, `it is in ${WHEN} — name that file as its home instead`)
-guided('…lowered: always free', false, c => { limitRow(c, 4000, 4000, 'D70') })
-guided('the general page over its limit: no word of raising it without him (D4501)', true, c => { limitRow(c, 200, 200, 'D70') }, 'Never raise it without his yes')
+guided('the page\'s figure lowered: always free', false, c => { roomRow(c, 4000) })
+guided('the general page too full: make the room first, never ask him (D4502)', true, c => { roomRow(c, 200) }, 'over the 200 it may fill now: make the room in this same change')
+guided('…on a code change too: a full page is never put off', true, c => { roomRow(c, 200); c.edit('raptor-port/src/app.ts', x => x + 'export const b = 2\n') }, 'over the 200 it may fill now')
 /* main moves its limit while a branch is open, and is then brought in: measured from the fork point, still being merged */
-const mainMoves = (c, { to, by, prep = () => {} }, resolve = () => {}) => {
+const mainMoves = (c, to, resolve = () => {}) => {
   c.git('switch', '-q', '-c', 'feature'); c.edit('docs/home.md', t => t + 'a line of the branch\n'); c.commit('the branch')
-  c.git('switch', '-q', 'main'); prep(c); limitRow(c, Math.min(to, 5000), to, by); c.commit('main moves the limit')
+  c.git('switch', '-q', 'main'); roomRow(c, to, TIDIED); c.commit('main moves the figure')
   c.git('switch', '-q', 'feature'); c.git('merge', '-q', '--no-ff', '--no-commit', 'main'); resolve(c)
 }
 const atFork = { base: c => c.git('merge-base', 'HEAD', 'main').trim() }
-guided('main\'s own raise, under a new ruling of his, while main is brought in: not this branch\'s (D4501)', false, c => mainMoves(c, { to: 5100, by: 'D73', prep: ownRuling }), undefined, atFork)
-guided('…a raise past main\'s in that merge, under the ruling main used', true, c => mainMoves(c, { to: 5100, by: 'D73', prep: ownRuling }, () => limitRow(c, 5000, 5200, 'D73')), 'its size limit was raised from 5100 to 5200', atFork)
-guided('…main having lowered it, the branch\'s old higher figure kept in that merge', true, c => mainMoves(c, { to: 4000, by: 'D70' }, () => limitRow(c, 5000, 5000, 'D70')), 'its size limit was raised from 4000 to 5000', atFork)
+guided('main\'s own raise while main is brought in: not this branch\'s (D4502)', false, c => mainMoves(c, 5100), undefined, atFork)
+guided('…a raise past main\'s in that merge, nothing more tidied', true, c => mainMoves(c, 5100, () => roomRow(c, 5200, TIDIED)), 'raises the page from 5,100 to 5,200', atFork)
+guided('…main having lowered it, the branch\'s old higher figure kept in that merge', true, c => mainMoves(c, 4000, () => roomRow(c, 5000, TIDIED)), 'raises the page from 4,000 to 5,000', atFork)
 mover('the recorder takes a general ruling stated only in the guide, its section pointed to; the guide\'s old debt is not printed (D4500)', true, { prep: c => { withWhen(c); rule73(c); inGuide(c, RULE73) }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
 mover('…and one stated nowhere is owed, the guide named beside the page', false, { prep: c => { withWhen(c); rule73(c) }, args: ['--rulings'], check: (c, r) => !/D73 \("Rule ac\."\): no line of .*how-we-work\.md states it.* state it in the section of raptor-port\/docs\/how-we-work-when-needed\.md opened then/.test(r.stdout) ? 'the edit owed did not name the guide' : /states D71/.test(r.stdout) ? 'the guide\'s old debt was printed' : '' })
 mover('…a new debt of the guide is printed as the gate reads it', false, { prep: c => { withWhen(c); inGuide(c, '- And the night is selected again here, as first ruled [D71].') }, args: ['--rulings'], check: (c, r) => /how-we-work-when-needed\.md line 9 \(## Overnight runs\) states D71: cite D72/.test(r.stdout) ? '' : 'the edit owed was not printed' })
