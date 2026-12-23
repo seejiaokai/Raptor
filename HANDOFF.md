@@ -21,22 +21,12 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/great-vaughan-580ecd -->
-### CHAT 518 — the three look-back fix jobs held; the night of 23 Dec 26 done: which faults are still there, the walks' prompt corrected — written 23 Dec 26 — verify before use
-- **After a compaction:** re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
-- **His word:** `/overnight 12`, typed at about 02:14 on 23 Dec in the chat "Overnight chat notifications" (read there by this chat); then "Low" here at about 02:26, to a message recommending jobs 1 and 2 on Low. The hours end about 14:14. No "auto merge live": nothing merges.
-- **Job 1, DONE:** the saved tests of [ASTRA-LOOK-BACK-FAULTS] run on GitHub against `claude/msq-faults-486` (`5e7faedcf2`) and `claude/msq-guard-496` (`bf73567bb2`): on the first, OIL R1-5, R1-6 and R1-7 are cured; every other fault of the three jobs is still there on both. The table is in the briefs page, "Which faults are still there". No fix, no app change.
-- **Job 2, DONE:** the seven later walks' prompt corrected: `raptor-port/docs/superpowers/briefs/2026-12-23-look-back-walks-prompt.md`. A fresh Opus (medium) read it: 12 points, the main ones checked by the host and all taken.
-- **NOT to be done:** job 3, the OIL fix plan. It needed his yes; he gave none. It still does.
-- **Branch:** this one, `claude/great-vaughan-580ecd`, records only. Scratch: `D:/raptor-work/518/`. No walk: no app change.
-- **The PC may sleep:** auto mode refused the keep-awake hold; he was told.
-- **Questions waiting for him:** none.
-- **Start check, 23 Dec about 02:16:** none can start. OIL and accounts wait for chat 536 (the review of `claude/msq-faults-486`: built, its last read and walk owed) and chat 530 (`claude/msq-guard-496`), joined; the published record for those and the change count (`claude/draft-count-handover-360`, step 1 not passed).
-- **The briefs, the only ones to use:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (his "yes, correct the three old briefs now", 22 Dec 26): what each job waits for, what every chat does, the faults, the opening lines he pastes. It replaces `D:/raptor-work/425/pending-chats-444-446.md` and chat 415's prompts 426 to 428, which the blocks of chats 511, 480, 449 and 425 below still name.
-- **Pick up here:** when he says "check OIL again", or 515 and 517 are done, repeat the check (Part A, steps 1 to 3), then tell him. Start a chat only on his word.
-- **Compacted** once, 22 Dec 26, after the briefs were pushed. Then the briefs' line on who checks rule lines was corrected for D4349 (a fresh Opus, not Astra), on chat 520's word, checked against `main`.
-- **`main` brought in, 22 Dec 26, evening,** and the briefs' walkers corrected for D4365: a fresh Opus in Sonnet's place, signing off alone, a second beside it, until he says to go back. They also point to the cloud walks how-to on `main`, `raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md` (the copy on D is retired). The start check was not repeated.
-- **`main` brought in again, 23 Dec, after the night,** on chat 538's notice: both pages now name D4424 (in D4370's place) for where a walk runs. The start check was not repeated.
-- **Rulings:** none · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 546 (check the live titles) · **Model:** Opus 5.6, high.
+### CHAT 518 — the three look-back fix jobs held; which faults are still there, and both prompts for the work corrected — written 23 Dec 26 — verify before use
+- **The pages, the only ones to use:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (the three fix jobs: what each waits for, the faults, which are still there, the opening lines) and `2026-12-23-look-back-walks-prompt.md` beside it (the seven later walks). They replace `D:/raptor-work/425/pending-chats-444-446.md`, `prompt-447-walks.md` there and chat 415's prompts 426 to 428, which the blocks of chats 480, 449 and 425 below may still name.
+- **Start check, 23 Dec about 02:16, not repeated since:** none can start. OIL and accounts wait for chat 536 (`claude/msq-faults-486`) and chat 530 (`claude/msq-guard-496`), joined; the published record for those and the change count (`claude/draft-count-handover-360`). On those two branches, at `5e7faedcf2` and `bf73567bb2`, the saved tests show only OIL R1-5, R1-6 and R1-7 cured, on the first alone.
+- **Pick up here:** when he says "check OIL again", repeat the check (the briefs' Part A, steps 1 to 3), then tell him. Start a chat only on his word. The OIL fix plan needs his yes; he gave none on the night of 23 Dec. These records merge under the notes rule at this chat's close, or sooner if he asks.
+- **From chat 511's block, removed here (its work is live, its open points are in [QCARD-BIG-BUTTONS], [ASTRA-LOOK-BACK-FAULTS] and D4346 to D4348):** on 22 Dec these of [C389-MSQ-FAULTS] were started on no branch: R3-4, R3-6, R5-4, R6-1, R6-2, R6-5, R6-6, R6-7. `D:/raptor-work/511/app` is a worktree whose `raptor-port/node_modules` is a JUNCTION: `cmd /c rmdir` the link first.
+- **Scratch:** `D:/raptor-work/518/` · **Rulings:** none · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 546 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/intime-glued-time-532 -->
 ### CHAT 538 — THE NIGHT OF 23 DEC 26: [INTIME-GLUED-TIME] redesigned, being read, then built (took over from 535, archived) — written 23 Dec 26, about 2:32 am; verify before use
@@ -99,18 +89,6 @@ the later merge keeps both (D78).
 - **For the open branches:** each brings `main` in to get it. Where a branch's own text still has Astra checking rules, D4349 wins (D90).
 - **Pick up here:** his "merge live" (a rule file, a guide and `AGENTS.md` changed, so not a notes-only merge; no app code). His private instructions file still says Astra checks each rule: his to change (D2254).
 - **Rulings:** D4349; D4350 free (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 521 (check the live titles) · **Model:** Opus 5.6.
-<!-- /now -->
-<!-- now:claude/cranky-heisenberg-b18db0 -->
-### CHAT 511 — the look-back faults held; the shared-input delete warning and every question card's look AGREED and recorded; nothing built — written 22 Dec 26 — verify before use
-- **His answers, 22 Dec 26, word for word:** *"dark card with big buttons, rest as recommended. in the future make sure u reference what the app design is, even those not built but agreed upon and follow it."* Recorded: **D4346** (every small question card: dark, big buttons), **D4347** (the delete warning names everyone, a scheduler's too; every scheduler in the squadron told once a member has deleted one), **D4348** (how we work: find and follow the agreed design, unbuilt too, before drawing). Written by Opus, checked by Astra; design lesson 181.
-- **Drawing of record:** `raptor-port/docs/mock/2026-12-22-shared-delete/index.html` (his page: https://claude.ai/artifact/C6h2w7LGAUSfCs4xdKm4MD); the questions he answered are kept beside it in `questions.html`; `shoot.mjs` part "final" draws it again.
-- **This chat's miss, the reason for D4348:** he had already picked these cards' look on 5 Dec 26 (D3614), recorded only on the multi-squadron branches. **When those branches meet main:** D3614 is marked REPLACED BY D4346 after one fresh reader's check, their page line restated, their item for the dark card and [QCARD-BIG-BUTTONS] made one. Chats 507 and 512 told.
-- **The builds wait:** [QCARD-BIG-BUTTONS] for the multi-squadron batch; D4347 with the accounts job of [ASTRA-LOOK-BACK-FAULTS]. New small items: [SANS-EDGE-OVER-FOOT], [AGREED-DESIGN-SEARCH].
-- **The start check, 22 Dec 26:** 30 items not started on any branch: OIL 6, published record 10, accounts and shared inputs 5 ([ASTRA-LOOK-BACK-FAULTS]); 8 of [C389-MSQ-FAULTS] (R3-4, R3-6, R5-4, R6-1, R6-2, R6-5, R6-6, R6-7); the Quals change-history gap of [MSQ-FABLE-REVIEW]. The tests were not re-run. **All wait:** OIL and the published record for chats 507, 509 (now 512) and 510; accounts for 507, 512 and the Refresh card. The briefs in `D:/raptor-work/425/pending-chats-444-446.md` predate Model C: correct them first (Opus plans and builds, D4340, D4341), with new chat numbers. Start a chat only on his word. His three chats of the 13 Dec lines (OIL, Published-record, Accounts and sign-in) changed nothing; he archived them from his phone, this PC still listed them open.
-- **Pick up here:** ask for his "merge live" for these records (a design-guide lesson is among them, so not a notes-only merge; no app code). Then wait for his word on the held jobs.
-- **Reading open, not asked:** when a scheduler deletes a shared input, are the other schedulers told (D4347's row)?
-- **Clean up when the job closes:** `D:/raptor-work/511/app` is a worktree whose `raptor-port/node_modules` is a JUNCTION to this chat's folder: `cmd /c rmdir` the link first.
-- **Rulings:** D4346 to D4348; D4349 free · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 514 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/silly-driscoll-8366f4 -->
 ### CHAT 508 — MODEL C, the new model mix (D4340 to D4345): LIVE since 22 Dec 26, pull request 1023; nothing left to build — written 22 Dec 26 — verify before use
