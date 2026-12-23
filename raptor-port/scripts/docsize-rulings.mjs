@@ -648,6 +648,8 @@ export const WHEN_NEEDED = 'raptor-port/docs/how-we-work-when-needed.md'
    general one; the tests fail when the guide gains, loses or renames a section without this list following it. */
 export const SECTION_WORDS = {
   'The rules diet': /\brules diet\b/i,
+  /* its own section since 24 Dec 26, once a part of the diet's: the words its own lines open with */
+  'Recording or changing a ruling': /\b(?:rulings? (?:that )?(?:clash|conflict)|new ruling that changes|a ruling's rule)\b/i,
   'The platform and the database': /\b(?:database step|Dataverse|Power Apps|M365|IT side|React Doctor)\b/i,
   'Overnight runs': /\b(?:overnight|unattended)\b/i,
   'Compaction': /\bcompact(?:s|ed|ing|ion)?\b/i,
@@ -685,7 +687,7 @@ const sectionNamed = (secs, text) => {
   return fits.sort((a, b) => b.name.length - a.name.length)[0] || null
 }
 /* a name that is no section's, as far as it can be read: up to the next mark or § */
-const unknownName = text => (/^[^`|;:,.\[(§]*/.exec(text)[0]).replace(/\s+and\s*$/, '').trim()
+const unknownName = text => (/^[^`|;:,.\[(§]*/.exec(text)[0]).replace(/\s+(?:and|or)\s*$/, '').trim()
 /* every § a pattern ends on, read against the guide's sections: [{ sec: the section or null, said, after: what follows }] */
 const namesAt = (text, re, secs) => [...text.matchAll(re)].map(m => { const rest = text.slice(m.index + m[0].length), sec = sectionNamed(secs, rest), said = sec ? sec.name : unknownName(rest); return { sec, said, after: rest.slice(said.length) } })
 /* "…when-needed.md` §X", "…when-needed.md`, §X"; a follow-on opens "Of that section:", "Also of it, …:" (Fable's
@@ -696,60 +698,46 @@ const FOLLOW_ON = /^(?:Of that section|Also of it|Also stated there|Of the diet)
 const ARROW = /→\s*§\s*/g
 /* what a line of the page says it points to, in the three shapes a pointer line is written */
 const saidOn = (st, secs) => [...namesAt(st.text, POINTS, secs), ...(/^Of §[^:]+:/.test(st.text) ? namesAt(st.text, /^Of §\s*/g, secs) : []), ...namesAt(st.text, ARROW, secs)]
-/* the names on a line that only says which section a heading's further rules are in, "When-needed guide: §X and §Y." — the
-   names one after another, up to the first word that is not one: a § later on the line may be another file's */
-function namesOnGuideLine(st, secs) {
-  const head = /^When-needed guide:/.exec(st.text), out = []
-  if (!head) return out
-  for (let rest = st.text.slice(head[0].length); ;) {
-    const next = /^(?:\s|,|;|\band\b)*§\s*/.exec(rest)
-    if (!next) return out
-    const [name] = namesAt(rest, /^(?:\s|,|;|\band\b)*§\s*/g, secs)
-    out.push(name); rest = name.after
-  }
-}
+/* A line that only says which sections a heading's further rules are in: "When-needed guide: §X and §Y." Every § on it is
+   the guide's, whatever joins the names; only one straight after another file's name in backticks ("`doc-structure.md`
+   §What a chat reads") is that file's. The words between the names are never read: a list of joiners (a comma, "and") had
+   let a wrong name through after "or", "&", a full stop or a bracket (the third fresh read, 24 Dec 26). */
+const GUIDE_LINE = /^[*_]*When-needed guide[*_]*:/i
+const namesOnGuideLine = (st, secs) => GUIDE_LINE.test(st.text) ? namesAt(st.text, /(?<!`[,\s]*)§\s*/g, secs) : []
 /* WHAT OPENS A SECTION (D4500): a rule may stand in the guide alone only while the list at the top of the page names its
    section AND when to open it. So only a bullet under OPEN_FIRST counts, with words before its "→ §X". Any "§X" on the page
    once did: with a bare "More: §X" under a heading, the whole list could be deleted unseen (the fresh Opus read, 24 Dec
-   26). A bullet going on `, only its part "Y"` opens that part alone, the guide's "### Y". One saying "only" any other way
-   is `unread`: it had opened the whole section without a word (the second fresh read, 24 Dec 26).
-   [{ name, part: Y or null, unread, line, text }] */
+   26).
+   THE CHECK READS MARKS AND NAMES, NEVER THE WORDS AROUND THEM (the fresh Fable's redesign, 24 Dec 26): the mark "→ §", then
+   the longest heading of the guide that fits. What follows the name is the page's own to word — "its first part", "under
+   the heading that fits", "only when he is away" — and always opens the whole section. A line could once open one part
+   of a section (`, only its part "Y"`): told from an ordinary sentence by its words, it first opened the whole section
+   when written loosely, then failed every sentence with "only" in it and still missed others. So there are no parts:
+   rules that need a line of their own in the list are a "## " section of their own in the guide. The "### " headings
+   there are for its readers; this check does not read them.
+   [{ name, line, text }] — exported so the tests on the real page read its list as the check does, never by a second
+   reading of their own (the same read: theirs had failed four edits the check accepts) */
 export const OPEN_FIRST = '## Open its section first'
-function openings(page, secs) {
+export function openings(page, secs) {
   const out = []
   let on = false
   for (const st of statementsOf(page)) {
     if (isTitle(st) || isSection(st)) { on = st.text === OPEN_FIRST; continue }
     if (!on || st.kind !== 'bullet' || (st.text.split('→')[0].match(/[\p{L}\p{N}]+/gu) || []).length < 2) continue
-    for (const { sec, after } of namesAt(st.text, ARROW, secs)) {
-      const part = /^,?\s*only its part ["“]([^"”]+)["”]/.exec(after)
-      if (sec) out.push({ name: sec.name, part: part ? part[1].trim() : null, unread: !part && /^[\s,;:(—–-]*only\b/i.test(after), line: st.line, text: st.text })
-    }
+    for (const { sec } of namesAt(st.text, ARROW, secs)) if (sec) out.push({ name: sec.name, line: st.line, text: st.text })
   }
   return out
 }
-const partName = heading => heading.replace(/^###\s+/, '').trim()
-/* the guide's lines as [{ st, sec, part }]: the section and the "### " part each statement stands in, null for none */
-function placed(guide) {
-  let sec = null, part = null
-  return statementsOf(guide).map(st => {
-    if (isTitle(st)) sec = part = null
-    else if (isSection(st)) { sec = guideName(st.text); part = null }
-    else if (st.kind === 'heading' && /^###\s/.test(st.text)) part = partName(st.text)
-    return { st, sec, part }
-  })
-}
-const openedBy = (opens, sec, part) => opens.some(o => o.name === sec && (o.part === null || o.part === part))
-/* the first line of every statement of the guide a chat is never told when to open */
+/* the first line of every statement of the guide a chat is never told when to open: its head, and any section with no
+   line in the list */
 function unopenedLines(page, guide) {
-  const opens = openings(page, guideSections(guide))
-  return new Set(placed(guide).filter(p => !openedBy(opens, p.sec, p.part)).map(p => p.st.line))
+  const open = new Set(openings(page, guideSections(guide)).map(o => o.name))
+  let sec = null
+  return new Set(statementsOf(guide).filter(st => { if (isTitle(st)) sec = null; else if (isSection(st)) sec = guideName(st.text); return !open.has(sec) }).map(st => st.line))
 }
 /* the page's pointers and the guide's sections must meet: a § the page names that the guide lacks (a section renamed)
-   would switch the layout clues off without a sound (Fable's review 4); and each section needs its line in the list (above).
-   `pageBase`: a line that opened one part must stay, or another line of that section name the part — the section's other
-   line does not say when that part is needed. */
-export function pointerProblems(pageNow, guideNow, pageBase = '') {
+   would switch the layout clues off without a sound (Fable's review 4); and each section needs its line in the list (above). */
+export function pointerProblems(pageNow, guideNow) {
   const secs = guideSections(guideNow), sts = statementsOf(pageNow).filter(s => s.kind !== 'heading'), out = []
   if (!sts.length) return out
   /* a guide gone or emptied would switch the whole sort off (Astra 3, 11 Dec 26) */
@@ -757,16 +745,8 @@ export function pointerProblems(pageNow, guideNow, pageBase = '') {
   for (const st of sts) {
     for (const { sec, said } of [...saidOn(st, secs), ...namesOnGuideLine(st, secs)]) { if (!sec) out.push(`${stem(GENERAL_PAGE)} line ${st.line} points to §${said}, which is no section of ${WHEN_NEEDED} — a section renamed or gone: point the line at the section's name as the guide's heading has it`) }
   }
-  const opens = openings(pageNow, secs), at = placed(guideNow), parts = name => new Set(at.filter(p => p.sec === name && p.part).map(p => p.part))
-  const none = what => `${what} has no line on ${stem(GENERAL_PAGE)} pointing to it under "${OPEN_FIRST}" — a chat is told there when to open it, or never reads its rules (D4500): add a bullet, the moment first, then "→ §" and the section's name as the guide's heading has it`
-  for (const s of secs) {
-    const own = opens.filter(o => o.name === s.name), lost = at.some(p => p.sec === s.name && p.st.kind !== 'heading' && !openedBy(opens, p.sec, p.part))
-    if (!own.length) out.push(none(`§${s.name} of ${WHEN_NEEDED}`))
-    else if (lost) out.push(none(`§${s.name} of ${WHEN_NEEDED}, outside ${own.map(o => `"${o.part}"`).join(', ')},`))
-    for (const o of own) if (o.unread) out.push(`${stem(GENERAL_PAGE)} line ${o.line} opens only a part of §${s.name}, in words the check cannot read, which would open the whole section — write it exactly so: → §${s.name}, only its part "<the part's name, as its ### heading has it>"`)
-    for (const o of own) if (o.part && !parts(s.name).has(o.part)) out.push(`${stem(GENERAL_PAGE)} names the part "${o.part}", which §${s.name} of ${WHEN_NEEDED} does not have — write the part's name as its "### " heading has it`)
-    for (const o of openings(pageBase, secs)) if (o.name === s.name && o.part && parts(s.name).has(o.part) && !own.some(n => n.text.includes(o.part))) out.push(none(`The part "${o.part}" of §${s.name} of ${WHEN_NEEDED}`) + (own.length ? `; or write the part's name, "${o.part}", in the line that still opens §${s.name}` : ''))
-  }
+  const open = new Set(openings(pageNow, secs).map(o => o.name))
+  for (const s of secs) if (!open.has(s.name)) out.push(`§${s.name} of ${WHEN_NEEDED} has no line on ${stem(GENERAL_PAGE)} pointing to it under "${OPEN_FIRST}" — a chat is told there when to open it, or never reads its rules (D4500): add a bullet, the moment first, then "→ §" and the section's name as the guide's heading has it`)
   return out
 }
 /* which section each statement of the page points to: a line naming the guide's §X, "Of §X:", "→ §X", or a follow-on line

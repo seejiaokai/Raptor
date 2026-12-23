@@ -9,6 +9,14 @@ readings he was told are in the full rows, `.claude/decisions-full/how-we-work.m
 
 When to open each section is listed in one place, the top of that page, and not repeated here.
 
+## Recording or changing a ruling
+
+- The general rulings page, loaded in every chat, keeps only the rules most jobs need. A general rule needed only at one moment may stand in this guide alone, still in force, if the list at the top of the page names its section and when to open it. Rules move here word for word. A new general rule goes on the page if most jobs need it, if a chat that sees only the page would do harm without it, or if in doubt; otherwise in its section here (the agent's readings). Beside each section the page's list carries the few rules that do most harm if missed (the agent's reading). It gives no word for a further removal round [D4500, D3441].
+- Where two of his rulings conflict, the later one wins: every clash is named — the ruling followed and the one set aside, both dates; a rule with no date loses to a dated one; what the old one left behind is fixed in the same change — the documents, the app (the build filed), the lists; where the newer one does not clearly cover the case, it goes to him as a question [D90, D201].
+- A ruling's rule is written in ordinary letters — capitals only where a name or a short form such as OIL has them — and no word is changed for it [D970].
+- Opus also writes his words, the background and where it lives, and runs the recording steps. A fresh reader still checks each replaced pair, and the fresh Opus's check may be that read (the agent's reading). That check replaces no other read [D4349].
+- A new ruling that changes an old one states the whole rule as it now stands. The old one goes to the archive and the pages cite only the newest. A fresh reader checks each pair to make sure nothing the old one still required is lost. Nothing is deleted [D3244]. The old chains already on the pages are [RULES-CHAINS-RESTATE]'s. No job restates any page's old chains without his go for that page. A line a new ruling changes is still restated [D3448, D4349].
+
 ## The rules diet — how the rules are kept, loaded and shortened
 
 ### Moving, shortening or archiving a rule
@@ -34,14 +42,6 @@ When to open each section is listed in one place, the top of that page, and not 
 ### A mistake in how agents work, a check or guard, or a by-hand step replaced by one
 
 - For a mistake in how agents work, first try to make it impossible. If you can't, automate only plain yes-or-no checks on steps agents have already skipped or done wrong. Never delay recording a ruling or lesson for a check. His rulings stay written and live on their pages, never replaced by checks. Keep steps needing judgement in writing. File any check too big or complicated for the job and keep its written step. To replace a by-hand step, the check must cover it in full, including exceptions, and run by itself for both Claude and Codex wherever the step was done. See it fail on the real past mistake and pass on correct work. Once the change's blind reads find no judgement lost, get his yes for each replacement. If his ruling names the step, record his yes to the replacement as a new ruling restating the whole rule as it now stands [D3244]. Restore the written step in any change that weakens or stops the check. If the check stops for any other reason, restore the step at once. No check replaces a walk of the running app, a required read or his "merge live" [D4235]. A check gives no new permission to remove a ruling. Move a line to the register of rules held by tests only for a ruling solely about how one built thing behaves, under the register's conditions and exceptions in the two bullets beginning "No whole-page rewording" and "No nightly sorting" [D3380, D3393, D3394, D3441].
-
-### Recording or changing a ruling
-
-- The general rulings page, loaded in every chat, keeps only the rules most jobs need. A general rule needed only at one moment may stand in this guide alone, still in force, if the list at the top of the page names its section and when to open it. Rules move here word for word. A new general rule goes on the page if most jobs need it, if a chat that sees only the page would do harm without it, or if in doubt; otherwise in its section here (the agent's readings). Beside each section the page's list carries the few rules that do most harm if missed (the agent's reading). It gives no word for a further removal round [D4500, D3441].
-- Where two of his rulings conflict, the later one wins: every clash is named — the ruling followed and the one set aside, both dates; a rule with no date loses to a dated one; what the old one left behind is fixed in the same change — the documents, the app (the build filed), the lists; where the newer one does not clearly cover the case, it goes to him as a question [D90, D201].
-- A ruling's rule is written in ordinary letters — capitals only where a name or a short form such as OIL has them — and no word is changed for it [D970].
-- Opus also writes his words, the background and where it lives, and runs the recording steps. A fresh reader still checks each replaced pair, and the fresh Opus's check may be that read (the agent's reading). That check replaces no other read [D4349].
-- A new ruling that changes an old one states the whole rule as it now stands. The old one goes to the archive and the pages cite only the newest. A fresh reader checks each pair to make sure nothing the old one still required is lost. Nothing is deleted [D3244]. The old chains already on the pages are [RULES-CHAINS-RESTATE]'s. No job restates any page's old chains without his go for that page. A line a new ruling changes is still restated [D3448, D4349].
 
 ### What stands on a page, and what may leave it
 

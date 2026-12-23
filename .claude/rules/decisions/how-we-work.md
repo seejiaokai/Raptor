@@ -23,7 +23,7 @@ Many rules in force stand only in `raptor-port/docs/how-we-work-when-needed.md`.
 - Making or changing a mock-up or a questions page; putting a question to him, in the chat too; a list he will pass on, or setup steps for him → §Mock-ups and question pages. Every question to him shows its number or letter, a recommendation and, if it is about a design or a screen, a picture, and first says when it happens in real life [D2920, D3121, D541, D853, D2439]. A redraw changes only what he asked for, what must change because of it and what a later ruling requires, and he is told each extra change [D4374].
 - Drawing or changing any screen; a design correction from him; the wording pass, the consistency look or the writing guide → §Design jobs. His correction becomes a lesson in the design guide the same day [D852, D941, D1417].
 - Choosing the next job; planning a heavy build; tidying away old branches or records; an outside skill, guide or tool → §Order of work, its first part. Starting a job the backlog names in square brackets: search that section for its name. No tidy-up deletes anything of the SANS availability calendar's new layout [D610].
-- Recording or changing a rule, or two of his rulings that clash → §The rules diet, only its part "Recording or changing a ruling". A new general rule goes on this page if most jobs need it, if a chat that sees only this page would do harm without it, or if in doubt; otherwise in its section of the guide (the agent's readings) [D4500].
+- Recording or changing a rule, or two of his rulings that clash → §Recording or changing a ruling. A new general rule goes on this page if most jobs need it, if a chat that sees only this page would do harm without it, or if in doubt; otherwise in its section of the guide (the agent's readings) [D4500].
 - Moving, shortening or archiving a rule; raising a rulings page's limit; joining two branches' notes; a mistake in how agents work; building a check or guard, or replacing a by-hand step with one; merging live a change to how chats work → §The rules diet, under the heading that fits. For a mistake, first try to make it impossible [D4235]. This page's size limit is never raised without his yes, asked each time (the agent's reading) [D4501].
 - An `/overnight` run, or any run he leaves unattended → §Overnight runs. A question never stops the run, and nothing merges, notes included, unless he gave "auto merge live" [D596, D1980].
 - A compaction, or a change to its set-up; his weekly allowance past about 90%; his two accounts changing over, Monday and Thursday 19:00 his time; the guide check he runs → §Compaction. Read the allowance and give it in each report (this and the 90%: the agent's readings). Work is never held back to save it, but stops, saved and pushed, at about 99% and at each change of account [D1033, D1415, D3191, D3451, D4017].
@@ -33,7 +33,7 @@ Many rules in force stand only in `raptor-port/docs/how-we-work-when-needed.md`.
 
 ## Records
 
-When-needed guide: §The rules diet.
+When-needed guide: §The rules diet and §Recording or changing a ruling.
 
 - Check all his messages for missed rulings before the first closing save, done report or handoff, then only new messages [D4058].
 - Records state the decision, not the transcript: his words only where the exact words matter, otherwise one line, the date and a pointer; a condensed record never changes what the original meant [D14, D138, D141, D390, D1735].

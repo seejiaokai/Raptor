@@ -1663,8 +1663,7 @@ const sorted = sortSkip ? [] : RL.sortProblems({ pageNow: sortPage, pageBase: so
   guideBase: (readBase(RL.WHEN_NEEDED) || sortGuide) + '\n\n' + atMerge(RL.WHEN_NEEDED),
   rows: new Map(identityRows('now').filter(r => r.kind === 'full').map(r => [r.d, RL.cellsOf(r.line)])),
   allowed: new Set([...RL.everyChatAllowed(allow), ...mergeAllowed]), oldRulings: new Set([...identityRows('base').map(r => r.d), ...mergeRows]) })
-/* beside `main`'s page while `main` is being brought in: what `main` changed in the list is not this branch's */
-const pointerFails = sortPage ? RL.pointerProblems(sortPage, sortGuide, atMerge(RL.GENERAL_PAGE) || sortBase) : []
+const pointerFails = sortPage ? RL.pointerProblems(sortPage, sortGuide) : []
 for (const p of sorted.filter(p => !p.strong)) console.log(`  note: ${RL.sortMessage(p)}`)
 /* each ruling this branch declared to bind every chat, named with its line — the escape is seen, never silent */
 for (const d of RL.everyChatAllowed(allow)) console.log(`  declared every-chat: ${d} — ${splitLines(sortPage).map((l, i) => RL.citesIn(l).all.has(d) ? `page line ${i + 1}` : null).filter(Boolean).join(', ') || 'not on the page'}`)
