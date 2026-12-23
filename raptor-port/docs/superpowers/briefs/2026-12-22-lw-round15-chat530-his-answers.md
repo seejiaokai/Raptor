@@ -86,3 +86,16 @@ His words: *"16-19 as recommended"*. The four were put in the chat at his ask ("
 - **19 A.** Ranger (member) places a bid and presses Undo: "Changes" lists neither the bid (D4417) nor its Undo. B was, as built: the Undo listed by itself.
 
 Rule lines for 16 to 19: with those of 14 and 15, by Opus, checked by a fresh Opus, at this round's end and before any is built.
+
+## 23 Dec 26, about 14:44, to chat 530: the second reader of a mock-up or questions page
+
+His question: *"just to confirm did my rule say to have 1 opus to build the mock up and a fresh opus to review it and make it clear and concise? Im thinking actually do i need 1 fresh opus, if i gave that instructions to the builder would u create quality work without a fresh reviewer"*. His answer: *"yes, skip it for small redraws"*.
+
+- He was told: keep the fresh reader for any page that asks him to decide something or shows a new design; skip it for a small redraw, where he has already seen the drawing and only asked for something like a word, size or place to change: the builder checks its own work and the ordering chat still checks it before he sees it. The reasons given: readers had found five must-fix wordings on one page and six on another, and a question he had already answered on a third; a reader costs roughly ten minutes or more a page.
+- It narrows D4337 (22 Dec) for small redraws only. The reads D4035 and D3438 asked of the same reader fall to the ordering chat for a small redraw (the agent's reading, not asked). In force at once.
+
+Rule line: with those of 14 to 19 at this round's end, by Opus, checked by a fresh Opus. Its home: `.claude/rules/decisions/how-we-work.md` §Models and readers and §Showing him, asking him (every line citing D4337), and `.claude/skills/brainstorming/mockups-on-the-real-app.md` §Showing It.
+
+## 23 Dec 26, about 14:41, to chat 530: the Save page (WAITING FOR HIS ANSWER)
+
+https://claude.ai/artifact/7TanM4JgU1ajR69pk6KCqq, version 1798008071-c256. It asks: the rule, yes or the row to change (a yes covers its five details and answers question 13); Q1, A recommended; Q2, A recommended.
