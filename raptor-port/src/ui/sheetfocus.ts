@@ -290,13 +290,15 @@ const typingBox = (n: HTMLElement): boolean => n.tagName === 'TEXTAREA' || n.isC
   || (n.tagName === 'INPUT' && !TICKS.test((n as HTMLInputElement).type))
 const isSearch = (n: HTMLElement): n is HTMLInputElement => n.tagName === 'INPUT' && (n as HTMLInputElement).type === 'search'
 const wordsOf = (n: HTMLElement): string => (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' ? (n as HTMLInputElement).value : n.textContent ?? '')
-let came: { box: HTMLElement; words: string | null; since: number } | null = null
+let came: { box: HTMLElement; words: string | null; since: number; typed?: boolean } | null = null
 /* null, not seen arriving: taken as typed in, just now, since the press is only offered to it */
 const standsAs = (n: HTMLElement): string | null => n.dataset.stands ?? (came?.box === n ? came.words : null)
 /** HAS HE TYPED IN IT, AND NOT SAVED? The one rule, for every box. (A figure refused, its words still beside the box, is not done with; an
     empty search box holds nothing to put back.) Asked by the Scheduler Board too, the ground under everything (ui/boardescape.ts) */
 export const typedIn = (n: HTMLElement): boolean => typingBox(n) && !(isSearch(n) && !n.value)
   && (standsAs(n) !== wordsOf(n) || (n.dataset.stands !== undefined && n.getAttribute('aria-invalid') === 'true'))
+/** he typed in it since the keys came, and has saved it or put it back by hand: it is done with. (One he has typed nothing in is not: ui/boardescape.ts) */
+export const doneWith = (n: HTMLElement): boolean => came?.box === n && !!came.typed && !typedIn(n)
 const typedAt = (n: HTMLElement): number => (came?.box === n && came.since ? came.since : Infinity)
 /* a search box is emptied by Escape, as the browser does it by itself where nothing is up: here, since the press goes no further */
 function emptied(n: HTMLElement): boolean {
@@ -350,12 +352,13 @@ if (typeof document !== 'undefined') {
     const n = e.target
     if (!(n instanceof HTMLElement) || !typingBox(n)) return
     if (came?.box !== n) came = { box: n, words: null, since: 0 }
+    came.typed = true
     if (standsAs(n) === wordsOf(n)) came.since = 0
     else if (!came.since) came.since = nextTurn()
   }, true)
   /* heard last, once whoever saves it has: what it left in the box is what stands */
   window.addEventListener('change', e => {
-    if (came?.since && came.box === e.target) came = { box: came.box, words: wordsOf(came.box), since: 0 }
+    if (came?.since && came.box === e.target) came = { box: came.box, words: wordsOf(came.box), since: 0, typed: true }
   })
   window.addEventListener('keydown', escTop, true)
   document.addEventListener('keydown', keepKeys, true)

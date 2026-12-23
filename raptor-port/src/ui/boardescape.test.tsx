@@ -153,9 +153,12 @@ describe('Escape in one of the board\'s own boxes', () => {
     expect([boardOpen(), txtGet(p)]).toEqual([false, '05:35'])
     txtSet(p, was); await act(async () => { notify() })
   })
-  it('a box with the keys in it and nothing typed: the one rule for every box, the Escape is the board\'s', async () => {
+  it('a box with the keys in it and nothing typed: the first Escape leaves the box, the next closes the board', async () => {
     await openBoard(2)
-    await act(async () => { $('#sbBoard input.tm[data-bfld$=".to"]').focus() })
+    const box = $('#sbBoard input.tm[data-bfld$=".to"]')
+    await act(async () => { box.focus() })
+    await key('Escape')
+    expect([boardOpen(), document.activeElement === box]).toEqual([true, false])
     await key('Escape')
     expect(boardOpen()).toBe(false)
   })
