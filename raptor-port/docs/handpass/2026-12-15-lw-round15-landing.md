@@ -1027,3 +1027,103 @@ thinking) rethinks the design before Astra fixes rows 1 to 10 and 12.
   carry over.", "Refused bid’s Document / Documents", "his" in the combined line); no objection to any approved word;
   no file changed; `refusednote.test.tsx` 29 passed, `m4list.test.tsx` 88 passed. One read of this round's wording
   (D3470): this one.
+
+## Chat 564: the change history's eight faults, the last thirteen walks and the seven reads (23 to 24 Dec 26)
+
+The night of 23 Dec, high risk, all on high thinking. Design: a fresh Fable and a fresh Opus apart, one base (D4485). Build: a fresh Opus. Notes and reports: `D:/raptor-work/564/`.
+
+### The orders walked
+
+Opus 5.6 walkers, thinking high, each in its own world. W19 on his PC, the twelve others in Claude's cloud. W19 to W24 walked `7b1d8cd8b5` (before the change-history build), the others `8c89805701` (with it).
+
+| Walk | What | Result | Pictures |
+|---|---|---|---|
+| W19 | a member's drag, 9 | 8 PASS, 1 order wrong | about 4,900 |
+| W20 | the windows' answers and Undo, 15 | 10 PASS, 5 judged, none new | 1,456 |
+| W21 | words, bells, Changes, 12 | all judged, one fault of this work: "Keep editing" after a file | 1,344 |
+| W22 | refusals and moves, 6 | 3 PASS, 3 judged | 1,439 |
+| W23 | Approvals and phones, 14 | 12 PASS, 2 judged | 1,117 |
+| W24 | landing and going to a day, 11 | 10 PASS, 1 judged | 1,270 |
+| W25 | six rows left over | 5 PASS, 1 judged | 1,574 |
+| W26 | H1 to H8 and the everyday round of the change history, 10 | 9 PASS, CH-4 judged | 662 |
+| W27 | the re-walks, Escape, a failed posting, "Keep editing", 12 | 8 PASS, 4 judged | 764 |
+| W7 | Changes lines and decisions, 11 | 8 PASS, 3 judged | 1,014 |
+| W16 | shared leave and refusals, 8 | 4 PASS, 4 judged | 1,356 |
+| W6 | a leave of two men, two of one day, hours, 6 | 3 PASS, 3 judged | 1,797 |
+| W8 | people of two squadrons, the notice rules, the rules that stop one half, 8 | 5 PASS, 3 judged | 1,022 |
+
+### What the walks found, and each disposition
+
+Judged by a fresh Opus against the rulings, the backlog and the code (`walks/sorted.md`, `sorted-more.md`, `sorted-w19.md`, `sorted2.md`, `sorted3.md`), its tests run by the host where a cure followed. Brought by this branch:
+
+| Find | Walks | Disposition |
+|---|---|---|
+| "Keep editing" jumps the page after a file | W21, W27 | cured twice; below |
+| Two refused leaves of one morning: the first one's remark and file lost, "deleted" said | W6 H-05, W16 | HIS QUESTION 4; holds the going live |
+| Undo of those two wrongly refused, "Leave was added" | W6 H-05 | built in `7eae21bcfc`; its read found that three in turn still stick: open |
+| An older line of 142's headed by the man who stayed, leading nowhere | W8 and W16 H-13 | built in `2e8437dfd2` |
+| 142 not told that a 149 man was taken out of its meeting | W26 CH-4 | his question 5 |
+
+Every other find is older than the branch, by the code compared with `main`, or as he ruled, or the order was wrong: [R15-LAST-WALKS-FINDS] and the sorted files name each.
+
+- Filed from W19 to W24: [R15-LAST-WALKS-FINDS]; additions to [LW-SLIMBAR-HIDES-MOVE], [LW-DRAG-WINDOW-LEFTOVERS], [LW-REFUSAL-NOTE-PLACE], [LW-UNDO-LANDING-GAPS].
+- "Keep editing" after a file: cured once in `0b290812d5` (the hidden file box was remembered); W27 found the page still jumps 243px in the one-day window on a computer, so the first cure failed and a fresh Fable took the cause (D4340). Cause: the shade behind the window was counted as a thing pinned over the page. Built in `400c7fe084` with a browser test that scrolls the page first; tried by Fable in a real browser on the walked code (420 stays 420). The new build itself has not been walked.
+
+### The seven blind reads (D4341, the multi-squadron redesign)
+
+Fable in the two Astra seats (its allowance is out until 27 Dec, D3464: nothing owed), Fable on safety and the design, Opus on security, three fresh Opus beside. All seven reported; the host ran each failing test.
+
+| Find | Seats | Weight | Disposition |
+|---|---|---|---|
+| An older line of a squadron the man has left is headed by, and opens, what the input became, when his move was saved, taken back or put off after the line was written | A, C, D, E | High; no man can be moved on screen today | built in `793555eb5b` and `0bb3280aa5`, designed by a fresh Fable; read again by four, below |
+| His own leave turned into something else, or an appointment into leave, across his move: nobody or the wrong squadron told | C, E, G | Medium | the same build |
+| An input handed over and moved in one save: a line with no name | F, G | Medium | the same build |
+| A leave's old hours printed on the meeting it became | E | Low | the same build |
+| "Edit input", the bell's line and the OIL card leave the window behind; the keys lost at the Board, the menu, Traffic | B, F, G | Low | the same build |
+| His own window strikes 1 of 3 days of a leave deleted across his move | C | Low, older | filed |
+| `describeFor` asks today's roster at Undo time | D, Fable's design | no press reaches it | filed |
+| A refused delete answers "done" | C, E | no press reaches it | filed |
+| His own appointment on his next squadron's days; the filer's bell; the Undo of a bid's new kind | A, B, C, E, G | questions | put to him, 24 Dec |
+
+No reader found a weakened test or a way to write into another squadron beyond the permission.
+
+### The read of the fixes by four (`7eae21bcfc`, 24 Dec 26)
+
+Fable in the two Astra seats and on safety, Opus on security. Every find run red by the host; all go into one more design (D4340), none cured yet.
+
+| Find | Seat | Weight |
+|---|---|---|
+| Three leaves of one morning refused in turn: the second Undo refused | D | Medium |
+| Undo or Redo refused though the man only re-worded a leave that stood all along | C | Medium |
+| A line standing in on some of its days opens nothing on those days | A | Medium, new in this build; needs a man between squadrons |
+| A line marked as standing in follows the input for good, its new title too | A, D | Medium, older; the same |
+| A hand-over's remark told on a day the new man never had | D | Low, older |
+| "Keep editing" leaves Remarks out of sight where the window's own list was scrolled | C | Low, older |
+| Leave written by no command of the session (another tab) no longer refuses the Undo | B | web-only (D4182) |
+
+The permission holds against every forged line tried. No test loosened; the standing check asks less in three named places (rules 1, 4 and 9), read by two seats, nothing let through that a ruling forbids.
+
+### Tests that now expect something else (D4303)
+
+`history-rule.test.ts`: a planted fault that rule 4 alone reported is now reported by rules 4 and 13: stricter (D4432). No older test of the second build had its expected answer turned over.
+
+### What was NOT walked, and why
+
+- This night's second build (the readers' fixes): nobody has pressed it yet: "Keep editing" on a computer, a window asked for again by every door, the keys after the Board, the menu, Traffic and the week calendar, Undo and Redo of two refusals. Its tests, and a try of the page jump on the older code, are all there is.
+- On a real iPhone: opening a kept file, the font, the keyboard, W24's drags by a real finger: the test phone cannot keep files or drag.
+- Fit, wrapping and exact looks in every cloud walk: only his PC judges them.
+- Refuse, and some of W19's later cases, on a phone (G1-21, G1-22 b, G1-25 b to e, G1-26 to G1-28, G1-30): walked on a computer only.
+- G2-06 (b) and G2-05 at 125% zoom; G1-53 (b), "Add to the …" (the world was made wrongly); G2-21 with several men on a phone; the Inputs list on a phone (G1-32, G1-33 h).
+- "Your access is suspended" seen once by a good admin at a first start (W23): not met again.
+- Two people signed in at once: not before the shared database.
+
+The pictures kept in the project are chosen at the job's close, after the last walk; until then all are in `D:/raptor-work/564/walks/`.
+
+Walk: this sheet · about 19,700 pictures · 13 walks, thinking high · the second build NOT walked · MISSING: question 4 open, the rest cured, ruled or filed
+
+### The gate counts
+
+- Full run on `8c89805701` (the first build): 21 jobs green, two red. One strict-type test in the Leave War, cured in `991dcf9e54`; the group "raptor 3/6" ran into its 20 minute limit just as its 3,457 tests had passed, the evening's new files having no times in `src/testing/unit-times.ts`, now given.
+- The second build, sent to GitHub in groups by its builder, all green: history 483 tests, Undo 387, on its last code; windows and keys 1,044, guard doors 470, Undo and person window 498, before the three additions. Type check and code check clean at `edb9dfd1e0`.
+- The full run on the pushed tip is read on the pull request.
+- 17 breaks in the first build and 25 in the second, each put in and taken out: all caught but one, the jump to a date (`ui/WeekCal.tsx`), where no press was found that shows the fault.
