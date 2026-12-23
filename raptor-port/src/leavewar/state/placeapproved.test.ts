@@ -25,12 +25,13 @@ describe('placeApproved', () => {
     expect(getState().grid.dusk?.['2026-02-11']).toBeUndefined()
   })
 
-  it('writes the leave and leaves no pending request where the door approves it', () => {
-    const r = placeApproved([{ personId: 'dusk', date: '2026-02-11' }], 'LL')
-    expect(r.written).toBe(1)
-    /* without the Raptor door (this unit world) the approval is skipped and the day is named pending — the window says so */
-    if (r.approved === 0) expect(r.pending).toEqual([{ personId: 'dusk', date: '2026-02-11' }])
-    else expect(getState().states.dusk?.['2026-02-11']?.state).not.toBe('pending')
+  it('writes the leave approved, as an input, and leaves no request behind', () => {
+    const cells = [{ personId: 'dusk', date: '2026-02-11' }]
+    expect(leaveInputsAt('dusk', '2026-02-11')).toEqual([])
+    /* (through the real absence door: leavewar/test-setup.ts installs it for every file) */
+    expect(placeApproved(cells, 'LL')).toMatchObject({ written: 1, placed: 1, approved: 1, pending: [], why: [] })
+    expect(leaveInputsAt('dusk', '2026-02-11')).toMatchObject([{ type: 'LL' }])
+    expect(recordsAt('dusk', '2026-02-11')).toEqual([])
   })
 
   it('a member\'s empty code or no code writes nothing', () => {

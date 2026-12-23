@@ -135,10 +135,10 @@ describe('a posting that could not run rings his squadron’s admins once (his D
   })
 })
 
-/* A PRESS OF POST OUT OVER A POSTING THE APP HAS GIVEN UP (D4414: "If that posting is due but hasn't run, keep the button lit so
+/* A PRESS OF POST OUT OVER A POSTING THE APP HAS GIVEN UP (D4433: "If that posting is due but hasn't run, keep the button lit so
    pressing runs it"). The press answered yes and ran nothing, and so did Undo post out and the same Post out again: the
    posting stayed marked as given up until the app was next opened. */
-describe('D4414 Post out pressed over a posting the app has given up', () => {
+describe('D4433 Post out pressed over a posting the app has given up', () => {
   const look = () => ({ sans: !!P('bane').san, ran: getState().postOuts.bane?.poDone ?? null, lit: postingWouldRun('bane'), amber: postingHeldNote('bane') === ROW, bell: JSON.stringify(NOTICES) })
   const press = () => { let why: { reason: string } | null = null; const went = postOut('bane', PO, 'sans', x => { why = x }); return { went, why } }
   /* given up, and what stands then: due, not run, the button lit, his amber line, one bell line an admin */

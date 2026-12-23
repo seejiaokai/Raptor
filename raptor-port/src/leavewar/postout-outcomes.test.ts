@@ -27,8 +27,8 @@ import { NOTICES } from '../state/notices'
 import { BACKPROMPT } from '../state/view'
 import { commit, commandStream } from '../command'
 import {
-  decideRequests, getState, initStore as lwInitStore, lwHistInit, lwStore, postedOutBy, postingBlocked, postingSame,
-  recordsAt, setCell, setPeople, setPostIn, setPostOut, setRole, setShowSans,
+  decideRequests, getState, initStore as lwInitStore, lwHistInit, lwStore, openDates, placeApproved, postedOutBy, postingBlocked,
+  postingSame, postingWaiting, recordsAt, setBidStates, setCell, setPeople, setPostIn, setPostOut, setRole, setShowSans,
 } from './state/store'
 import { setMemberTodayForTests } from './engine/opendates'
 import { memoryBackend } from './state/storage'
@@ -564,7 +564,7 @@ describe('the words a door says across two squadrons', () => {
   })
 })
 
-describe('D4414 — matching a posting and running it are separate questions', () => {
+describe('D4433 — matching a posting and running it are separate questions', () => {
   const id = 'bane'
   const past = '2026-03-02', left = '2026-07-10', ahead = '2026-07-20', later = '2026-09-01'
   function snapshot(pid: string) {
@@ -646,5 +646,59 @@ describe('D4414 — matching a posting and running it are separate questions', (
     expect(PEOPLE[id].archived).toBe(true)
     expect(accountByName('us')!.on).toBe(false)
     expect(postingWouldRun(id)).toBe(false)
+  })
+})
+
+describe('the choice of a posting still to come stays as picked', () => {
+  const id = 'bane'
+  const inFrom = '2026-07-13', left = '2026-07-27', later = '2026-07-28', leaveDay = '2026-07-20'
+  const posting = () => { const p = getState().postOuts[id]; return p && { from: p.from, to: p.to, choice: p.poOutcome, ran: p.poDone } }
+
+  it.each(['sans', 'delete', 'overseas'] as const)('%s — through a reload of the war, then a post-in set and taken back', choice => {
+    /* the war read again from its own saved rows, as the next opening of the app reads it */
+    const saved = memoryBackend()
+    const load = () => { lwInitStore(saved); setPeople(projectPeople()) }
+    const carryOn = () => { raptorNotify(); signInAs('ad', 'a') }
+    load()
+    carryOn()
+    expect(postOut(id, left, choice)).toBe(true)
+    raptorNotify()
+    load()
+    /* looked at before the app's first repaint: that one puts a posting in memory back to its saved row (revertUnsavedPostOuts),
+       which would hide a reload that had read the choice wrongly */
+    expect(posting(), 'as it was read').toEqual({ from: null, to: '2026-07-26', choice, ran: undefined })
+    carryOn()
+    expect(posting()).toEqual({ from: null, to: '2026-07-26', choice, ran: undefined })
+    expect(postingWaiting(id)).toBe(choice)
+    expect(postingSame(id, 'out', left, choice)).toBe(true)
+    expect(setPostIn(id, inFrom)).toBe(true)
+    expect(posting()).toEqual({ from: inFrom, to: '2026-07-26', choice, ran: undefined })
+    expect(postingWaiting(id)).toBe(choice)
+    expect(setPostIn(id, null)).toBe(true)
+    expect(postingWaiting(id)).toBe(choice)
+  })
+
+  it('through an Undo and a Redo of another step', () => {
+    const cells = [{ personId: id, date: leaveDay }]
+    _resetTimeline()
+    lwHistInit()
+    installGlobalUndo()
+    try {
+      setMemberTodayForTests(TODAY)
+      openDates('2026-07-01', '2026-07-31')
+      expect(placeApproved(cells, 'LL').approved).toBe(1)
+      expect(setBidStates(cells, 'refused').decided).toBe(1)
+      expect(postOut(id, later, 'sans')).toBe(true)
+      raptorNotify()
+      expect(globalUndo().ok).toBe(true)
+      expect(leaveInputAt(id, leaveDay), 'the refusal is what was undone').toBeTruthy()
+      expect(posting()).toEqual({ from: null, to: left, choice: 'sans', ran: undefined })
+      expect(postingWaiting(id)).toBe('sans')
+      expect(globalRedo().ok).toBe(true)
+      expect(postingWaiting(id)).toBe('sans')
+    } finally {
+      setMemberTodayForTests(null)
+      _resetTimeline()
+    }
   })
 })

@@ -3147,7 +3147,7 @@ const tellOnce = (key: string, t: string): void => { const k = `${key}|${t}`; if
 const PO_INFLIGHT = new Set<string>()
 /* A PASS THE GATE REFUSED (the fix read, 18 Nov 26 — Opus 1): its own notify ran it again at once, refused again, until
    the page ran out of stack. A posting whose pass was refused is not tried again by the app this session (it runs on the
-   next load, once what refused it is put right, or at once when an admin presses Post out on it again: postOut, D4414); a
+   next load, once what refused it is put right, or at once when an admin presses Post out on it again: postOut, D4433); a
    refused pass of several is tried again one posting at a time, so one bad posting never holds the others back. Keyed as
    PO_INFLIGHT. */
 const PO_REFUSED = new Set<string>()
@@ -3160,7 +3160,7 @@ function poDueNow(id: string, today: string): PoDue | null {
   return poDueOf(id, getState().postOuts[id], today)
 }
 
-/** D4414. Would pressing Post out on this saved posting run it? An unchanged posting can fall due while the form stays open
+/** D4433. Would pressing Post out on this saved posting run it? An unchanged posting can fall due while the form stays open
  *  overnight. One the app has given up this session (PO_REFUSED) counts: the press tries it again (postOut). One held for a
  *  reason (poHeldReason) does not. */
 export function postingWouldRun(id: string): boolean {
@@ -4596,7 +4596,7 @@ export function postOut(id: string, from: string, archive: boolean | PostOutcome
      `postingLinesOf`'s. Saved unchanged, nothing is taken back. */
   const w = getState().postOuts[id]
   const changed = !!w && !!w.to && !(addDays(w.to, 1) === from && outcomeOf(w) === outcome)
-  /* A POSTING THE APP HAS GIVEN UP IS TRIED AGAIN BY THE PRESS (D4414: "keep the button lit so pressing runs it"): the pass
+  /* A POSTING THE APP HAS GIVEN UP IS TRIED AGAIN BY THE PRESS (D4433: "keep the button lit so pressing runs it"): the pass
      this command raises runs his posting inside it, but skipped one marked as given up, so the press said yes and ran
      nothing, and so did Undo post out and the same Post out again. The marks go before the command; where it is refused
      they come back, so the app goes on leaving that posting alone, its amber line and its bell lines as they were. */

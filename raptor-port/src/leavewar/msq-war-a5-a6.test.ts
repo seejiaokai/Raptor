@@ -209,7 +209,7 @@ describe('§7 item 7 — another squadron’s posting that could not run', () =>
       setConflictChecker(null)
     }
   })
-  /* D4414's dead press, looked for here: what is given up with 142 loaded is marked apart, and Post out writes only the war
+  /* D4433's dead press, looked for here: what is given up with 142 loaded is marked apart, and Post out writes only the war
      loaded. So 142's page cannot press it, and on 149's own page the mark stops nothing */
   it('given up with 142 loaded: Post out there takes nothing; on 149’s own page it is tried again, and a press runs it', () => {
     const stop = () => setConflictChecker(ch => ch.some(c => c.collection === 'people' && String(c.id) === 'osp9') ? 'refused for the test' : null)

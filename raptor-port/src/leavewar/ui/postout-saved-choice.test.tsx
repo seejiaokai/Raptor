@@ -85,7 +85,7 @@ describe.each(WINDOWS)('"Post out" over a saved posting opens on what was saved:
     dueNotRun()
     openWindow(w); openForm(w)
     expect(picked(w)).toEqual(['sans'])
-    expect(confirm(w).disabled, 'due and not run (D4414)').toBe(false)
+    expect(confirm(w).disabled, 'due and not run (D4433)').toBe(false)
     act(() => { fireEvent.click(confirm(w)); notify() })
     expect([archived(), !!PEOPLE[MAN()]!.san]).toEqual([false, true])
     expect(saved()).toEqual([WED, 'sans', THU])
