@@ -1,0 +1,74 @@
+# Evidence sheet — one rule for the in-times, and a typed title that turns the wave ([INTIME-ONE-RULE], D4444, D4445, D4456 to D4464)
+
+Branch `claude/intime-n1-n2`, built by chat 560 from 23 Dec 26. A blank cell is a thing nobody has walked yet. Plan: `../superpowers/plans/2026-12-23-intime-one-rule-plan.md`, its section 11 first.
+
+## The eight answers and the tier — FULL, high risk
+
+1. Money — YES: OIL runs from the in-time. 2. The published record — YES: a line cut in two, or a wave turned, on a published day goes out in its amendment. 3. Saved data — YES: one saved mark on a wave turned from a night wave.
+4. A shared drawer — YES: the lines' bold is drawn on every page that shows a wave. 5. A new gesture or mode — YES: a typed title turns a wave. 6. A new surface — NO: the notes stand where today's do. 7. Roles — NO: the same people may type. 8. The warning list — YES: two notes, one new.
+
+## What changed
+
+## The roll-call
+
+| Place | Shows the bold and the notes | Usable there | What else is painted there | Scenario, picture |
+|---|---|---|---|---|
+| Edit Schedule's week, desktop | | | | |
+| Edit Schedule's week, phone | | | | |
+| Scheduler Board, desktop | | | | |
+| Scheduler Board, phone | | | | |
+| Scheduler Board, desktop layout on a phone | | | | |
+| View-only Sched, member and admin | | | | |
+| The next-week preview | | | | |
+| A look back at an issued version, week and board | | | | |
+| A look at a saved plan | | | | |
+| Print | | | | |
+
+| Reads a line's time or its formations | The same answer as the bold | Scenario |
+|---|---|---|
+| Crew rest and its warning | | |
+| The long day, Insights' work hours | | |
+| OIL Earn and the Leave War | | |
+| The wave header's "(prev day)", the free-crew strip, the SANS check | | |
+| Auto sort, Sort all | | |
+| The red note and the warning list | | |
+| "+ In-time"'s fill | | |
+
+| Writes or records it | Right on screen | Scenario |
+|---|---|---|
+| Leaving the box by Tab, Shift+Tab, Enter, a click, a button, the window switched | | |
+| "N pending", the changes window, the history | | |
+| Undo, Redo, a reload | | |
+| Publish, an amendment, Unpublish, a version loaded back | | |
+
+| The wave's kind is read by | Follows a typed title | Scenario |
+|---|---|---|
+| Edit Schedule, the board's title list, View-only Sched, the preview, print | | |
+| The day's flying count, Insights | | |
+| Crew rest, conflicts, seat checks, OIL | | |
+| Traffic, "+ In-time", "+ Line" | | |
+
+## The door check
+
+| The action | The control that does it | In every state |
+|---|---|---|
+| Turn a flying wave into SC, AVALON or BB | its title typed on Edit Schedule; the board's title list for SC and AVALON | |
+| Turn it back | a flying title typed; the board's title list | |
+
+## The rulings, each against the running build
+
+## The tests and the breaks
+
+Tests that now expect the opposite (D4303), old and new, each with his ruling:
+
+## The sizing (the order's §7.0)
+
+## The walk
+
+## The reads
+
+## Errors seen
+
+## What was not walked, and why
+
+## The gates
