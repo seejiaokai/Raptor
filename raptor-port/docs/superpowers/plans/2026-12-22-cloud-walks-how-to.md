@@ -26,7 +26,7 @@ six-part walk, desktop and phone, started by itself and came back whole.
 1. Push the commit to walk; the task clones `main` and the order fetches your commit. While your pull request's checks run
    (D151), push it to a spare branch instead.
 2. Copy `D:/raptor-work/cloud-walks-2/task-template.json`. Fill the name, the time (`date -u` plus 3 minutes), a new uuid and the
-   order. Keep `clear_mcp_connections` true: it switches off his connected apps. Then `RemoteTrigger` `create`. Go on only
+   order. Read the filled file back: it must still say `${CLAUDE_EFFORT:-none}`, not a level your own shell put in its place. Keep `clear_mcp_connections` true: it switches off his connected apps. Then `RemoteTrigger` `create`. Go on only
    if the answer shows `"mcp_connections":[]`; if not, `update` the task with `"enabled": false` and walk on the PC. Fill the time last: it must
    still be ahead when you send. Never copy the create answer into the project: it carries his account's details.
 3. Tell him in one line that it is set to start and when, what it walks, and his weekly figure. Say it has started only once its run shows (4).
@@ -40,7 +40,7 @@ https://claude.ai/code/routines. Never use a helper with `isolation` "remote": i
 ## The order — put all of this in the prompt
 1. A live walk for `<job>`, not a bug check of its own: write no project records. Never stop to ask. Send no notification. Use no connector
    (Gmail or any other), only the repository and the browser.
-2. `git fetch origin <full commit>` and check it out; print `git rev-parse HEAD`. From `raptor-port/`: `npm run pc -- ci`, `npm run build`;
+2. `git fetch origin <full commit>` and check it out; print `git rev-parse HEAD` and `echo "thinking=${CLAUDE_EFFORT:-none}"`. From `raptor-port/`: `npm run pc -- ci`, `npm run build`;
    print the bundle's name from `dist/index.html`.
 3. The clock at his offset, UTC+08:00, never a place's name: `timezoneId: 'Etc/GMT-8'` (the minus sign is right); print the date the app shows.
 4. Serve the build: `npx vite preview --port 4610 --strictPort`, in the background. Sign in with the demo admin in
@@ -55,8 +55,8 @@ https://claude.ai/code/routines. Never use a helper with `isolation` "remote": i
 7. Push to the branch the session was given or, if none, to `claude/cloud-walk-<chat>-<job>-<walker>`, a new one for each walker and each try, never the job's own: a folder `raptor-port/docs/handpass/cloud-walk/` with `report.md`, `steps.txt`
    (a `.log` file is left out by git) and EVERY picture. No pull request, never
    `main`. The repository is public: before the push, look through the report,
-   the steps and the pictures for personal details, tokens, environment values or place names.
-8. The report: commit, bundle, the app's date, browser version, no model name (the host reads it from the run log), start and end times, every scenario PASS / FAIL /
+   the steps and the pictures for personal details, tokens, environment values (the `thinking=` line is fine) or place names.
+8. The report: commit, bundle, the app's date, browser version, no model name (the host reads it from the run log), the `thinking=` line printed in 2, start and end times, every scenario PASS / FAIL /
    NOT DONE with its picture, the number of pictures, its branch, and a last line "END: <done> of <planned>".
 
 ## When it comes back
@@ -65,8 +65,11 @@ https://claude.ai/code/routines. Never use a helper with `isolation` "remote": i
   `worker_status` "idle". The log cuts long text: read the report from the branch. No report by 60 minutes after it started, or by
   twice the walker's expected minutes plus 10 if that is later: read the run log. Still working: look again in 15 minutes. Stopped or stuck:
   NOT WALKED, walk on the PC.
-- Accept it only with everything in 8, the picture count matching, and from Opus 5.6 (the run log's `init` line; D4365).
-  Otherwise: NOT WALKED. Its thinking level can be neither set nor read: write "not shown" (D4486).
+- Accept it only with everything in 8 (but for the thinking level, below), the picture count matching, and from Opus 5.6 (the run log's `init` line; D4365).
+  Otherwise: NOT WALKED.
+- Name its thinking level in the `Walk:` line, "not shown" if neither the report nor the run log has it. It should be `high`: the project's
+  settings should set it, since the start takes none (D4486). The first walk to read `high` proves it: record that under [CLOUD-WALK-THINKING].
+  Anything else: the walk still counts (the agent's reading), but tell him the level and note it there; the item says what he can add.
 - Every row taken out for the PC, and every NOT DONE, is walked on the PC by a fresh Opus, or by the host's own short look (D4342), before
   the `Walk:` line is written. Until then the walk is not finished.
 - Copy its folder to `D:/raptor-work/<chat>/walks/<date>-<job>-<walker>/` (D3391), check the count, open the deciding pictures. Then
