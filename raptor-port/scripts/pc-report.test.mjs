@@ -453,6 +453,27 @@ test('read 1.6 and 1.7: no key reaches any file, by the command or by the words 
   assert.match(fs.readFileSync(join(w.dir, 'lock-history'), 'utf8'), /walk KEY=…/)
   for (const f of all) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /HIDEME/, f)
 })
+test('again 1.1: words hide all that the same words hide as a line', () => {
+  const line = words => words.map(x => /[\s"&|;<>]/.test(x) ? `"${x.replace(/"/g, '\\"')}"` : x).join(' ')
+  for (const words of [...KEYS, ['curl', '--user=me:HIDEME', 'x'], ['curl', '-ume:HIDEME', 'x'], ['x', 'Authorization:', 'Bearer', 'HIDEME'], ['x', 'token:', 'HIDEME'], ['x', 'Bearer', 'HIDEME'],
+    ['gh', 'secret', 'set', 'X', '--body=HIDEME'], ['x', '--user=me:a HIDEME'], ['x', '--env=API_KEY=a HIDEME'], ['--token', 'HIDEME'], ['x', '--db=A;Pwd=HIDEME'], ['env', 'NOTE=a b HIDEME', 'node', 'x']]) {
+    assert.doesNotMatch(doorway.shown(words), /HIDEME/, JSON.stringify(words))
+    if (!/HIDEME/.test(doorway.shown(line(words)))) assert.doesNotMatch(doorway.shown(words), /HIDEME/, 'as a line: ' + JSON.stringify(words))
+  }
+})
+test('again 1.3: a word after an ordinary flag stays readable, whatever letters the flag holds', () => {
+  for (const words of [['npx', 'vitest', 'run', '--passWithNoTests', 'src/a.test.ts', 'src/b.test.ts'], ['x', '--keys', 'a.json'], ['x', '--bypass-lock', 'x'], ['x', '--keyboard', 'x']])
+    assert.equal(doorway.shown(words), words.join(' '))
+})
+test('again 1.2: no key reaches a file as the branch of a check', async t => {
+  const w = world(t)
+  for (const who of ['run with API_KEY=HIDEME', 'API_KEY=HIDEME run — b']) assert.equal(w.cli(['exec', who, '--', 'node', '-e', `console.log(require('fs').readFileSync(process.env.RAPTOR_GATE_LOCK + '/owner.txt', 'utf8'))`]).stdout.includes('HIDEME'), false, who)
+  // and while it waits in line
+  doorway.leaveLine(w.root, doorway.joinLine(w.root, { branch: 'API_KEY=HIDEME run', session: 's', what: 'x' }), true)
+  assert.match(w.cli(['status']).stdout, /in line — API_KEY=… run/)
+  assert.equal(doorway.joinLine(w.root, { branch: 'claude/a', session: 's2', what: 'x' }).branch, 'claude/a')
+  for (const f of [join(w.dir, 'lock-history'), ...fs.readdirSync(w.root, { recursive: true }).map(f => join(w.root, f))].filter(f => fs.statSync(f).isFile())) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /HIDEME/, f)
+})
 test('read 1.2: status never says free over a file nobody can read, and names it', t => {
   const w = world(t)
   for (const name of ['places.json', 'ports/4601.json', 'light/a.json']) for (const left of [false, true]) {

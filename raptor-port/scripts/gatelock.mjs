@@ -48,7 +48,7 @@ import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
 import { howToStart, startWords } from './start-words.mjs'
-import { booksItself, door, firstWaiting, hidesByCI, InvalidBooking, isWaiting, joinLine, leaveLine, masked, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
+import { booksItself, door, firstWaiting, hidesByCI, InvalidBooking, isWaiting, joinLine, leaveLine, masked, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, whose, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -164,8 +164,9 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
   const stage = lock + '.taking-' + randomUUID()
   // Both fields must stay on one line: the guard reads process numbers with a multiline match.
   const oneLine = value => String(value).replace(/[\r\n\u2028\u2029\u0085]+/g, ' ').trim()
-  // Every word of this file is shown somewhere, and the kind stays in the lock's history: no key goes in. The branch is kept as it is.
-  who = oneLine(who).replace(/^(.*? — )?([^]*)$/, (_, branch = '', what) => branch + unvalued(what))
+  // Every word of this file is shown somewhere, and the kind stays in the lock's history: no key goes in.
+  const [branch, ...what] = oneLine(who).split(' — ')
+  who = [whose(branch), ...what.length ? [unvalued(what.join(' — '))] : []].join(' — ')
   const k = kind ? unvalued(oneLine(kind)) : ''
   try {
     mkdirSync(stage)

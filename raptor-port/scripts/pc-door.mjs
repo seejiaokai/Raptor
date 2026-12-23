@@ -87,7 +87,7 @@ export const isWaiting = (e, now = Date.now()) => !e.away && now - e.touched < W
  *  knows the same command again by its hash. The same chat asking the same command again takes up the place it left, by one
  *  claim, so two helpers of one chat never share one: the second joins as new. */
 export function joinLine(root, ask, now = Date.now()) {
-  const me = { ...ask, what: shown(ask.what), key: createHash('sha256').update([].concat(ask.what).join(' ')).digest('hex'), id: randomUUID(), first: now, touched: now, pid: process.pid, asks: 1, walk: false, away: false }
+  const me = { ...ask, branch: ask.branch && whose(ask.branch), what: shown(ask.what), key: createHash('sha256').update([].concat(ask.what).join(' ')).digest('hex'), id: randomUUID(), first: now, touched: now, pid: process.pid, asks: 1, walk: false, away: false }
   const known = s => s && s !== 'unknown'
   const mine = e => e.key === me.key && (known(e.session) && known(me.session) ? e.session === me.session : e.branch === me.branch)
   try { mkdirSync(join(root, 'line'), { recursive: true }) } catch {}
@@ -139,31 +139,25 @@ export const unvalued = text => String(text).slice(0, 2000).replace(/[\r\n]+/g, 
   .replace(/(\s(?:-u|--user[=\s])\s*)(?:"[^":]*:[^"]*"|'[^':]*:[^']*'|[^\s:"']+:\S+)/g, '$1…')
   .replace(RegExp('(\\$\\{?env:\\w+\\}?\\s*=\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
   .replace(RegExp('((?:^|[\\s;&("\'])[A-Za-z_]\\w*\\+?=)(?:' + VALUE + ')', 'g'), '$1…')
-  .replace(RegExp('(\\s--?[\\w-]*' + SECRET + '[=\\s]\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
-/* Words as a program was given them. Each is hidden whole before they are joined: joined bare, a value ends at its first space. */
-const NAMED = RegExp('^--?[\\w-]*' + SECRET + '[\\w-]*$', 'i')
-const SETS = RegExp('^(?:\\$\\{?env:\\w+\\}?\\s*=|[A-Za-z_]\\w*\\+?=|[\\w.:/@-]*' + SECRET + '[\\w-]*=)', 'i')
-function unvaluedWords(words) {
-  const out = []
-  for (let i = 0, size = 0; i < words.length && size < 2000; i++) {
-    const w = String(words[i]).slice(0, 2000), before = String(words[i - 1] ?? '')
-    const secret = NAMED.test(before) || /^(?:-u|--user)$/.test(before) && w.includes(':') || /^env:\w+$/i.test(before) ||
-      /^(?:-b|--body)$/.test(before) && words.some((x, j) => x === 'secret' && words[j + 1] === 'set')
-    // What a shell is given to run is a command of its own: its first setting does not end it.
-    const own = !/^(?:-[a-z]*c|-command|\/\/?c)$/i.test(before) && SETS.exec(w)
-    const seen = secret ? '…' : own ? own[0] + '…' : unvalued(w)
-    out.push(/[\s"&|;<>]/.test(seen) ? '"' + seen.replace(/"/g, '\\"') + '"' : seen)
-    size += w.length
-  }
-  return out.join(' ')
-}
+  .replace(RegExp('((?:^|\\s)--?[\\w-]*' + SECRET + '[=\\s]\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
+/* Words as a program was given them, written as one line, a value with a space in quotes of its own: one reader hides the keys of
+   both. What a shell is given to run (after -c) is quoted whole: its first setting does not end it. */
+const QUOTED = /[\s"&|;<>]/, inQuotes = s => '"' + s.replace(/"/g, '\\"') + '"'
+const NAMED = /^((?:--?[\w-]+|\$\{?env:\w+\}?|[\w.:/@-]+)\+?=)([^]*)$/i
+const asText = words => words.map(String).map((w, i) => {
+  if (!QUOTED.test(w)) return w
+  const named = !/^(?:-[a-z]*c|-command|\/\/?c)$/i.test(String(words[i - 1] ?? '')) && NAMED.exec(w)
+  return named ? named[1] + inQuotes(named[2]) : inQuotes(w)
+}).join(' ')
 /** A command with the values of its settings and its keys left out: its text, or its words. */
-export const masked = what => Array.isArray(what) ? unvaluedWords(what) : unvalued(what)
+export const masked = what => unvalued(Array.isArray(what) ? asText(what) : what)
+/** Whose a check is, as it may be written down: a branch as it is; any other words a chat typed there with their keys left out. */
+export const whose = branch => /^[\w./@+-]*$/.test(branch) ? branch : unvalued(branch)
 /** The same, cut, as it may be shown: to another chat, in the record, in his summary. */
 export const shown = what => cut(masked(what))
 export function note(root, line) {
   try {
-    const { what } = line, text = JSON.stringify({ at: Date.now(), ...line, ...what != null && { what: shown(what) } }) + '\n'
+    const { what, branch } = line, text = JSON.stringify({ at: Date.now(), ...line, ...what != null && { what: shown(what) }, ...branch && { branch: whose(branch) } }) + '\n'
     try { appendFileSync(join(root, NOTES), text) }
     catch (e) { if (e.code !== 'ENOENT') throw e; mkdirSync(root, { recursive: true }); appendFileSync(join(root, NOTES), text) }
   } catch {}
