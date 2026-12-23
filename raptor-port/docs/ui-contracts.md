@@ -774,8 +774,9 @@ makes it that standby wave and the box then reads it in capitals; a title holdin
 BB, typed over a standby wave makes it a flying one, in his words; any other title (`SC 1`, nothing) is only its name. The
 words the box already showed never turn a wave. Crew, times, Traffic and In-time lines stay; the lines are hidden meanwhile
 (D4425, D4461). One mark (`wl:`), one history line by the names, one Undo; a flying wave already named SC reads the same before
-and after, so its line says the tag that comes beside the name, `SC · standalone`. A night wave turned by a typed title keeps
-that (`wasNight`) and is a night wave again once typed back; the board's list sets night by the title picked, as before.
+and after, so its line says the tag that comes beside the name, `SC · standalone`. A night wave turned by either door keeps
+that (`wasNight`), through a change of kind too, and is a night wave again once a flying title is typed back; a flying title
+picked on the board's list sets night by the title picked, as before, and the mark goes.
 **The caret:** nothing is redrawn as the box is left. Tab and Shift+Tab (`schedule-tab.ts`) redraw once the box is saved and
 go on from the title as the page then stands. By a click, a tap or a phone's keyboard, what is still drawn is refused: an
 In-time line of a standby wave takes no caret and its leaving writes nothing, and its ✕, "+ In-time" and Traffic do nothing.

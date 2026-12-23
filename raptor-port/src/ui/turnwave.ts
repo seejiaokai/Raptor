@@ -14,14 +14,14 @@ export function typedTitle(w: any, typed: string): 'turn' | 'name' | 'same' {
   return isStandalone(w) && /\bWAVE\b/i.test(typed) && !/\b(SC|AVALON|BB)\b/i.test(typed) ? 'turn' : 'name'
 }
 
-/* `typed`: his own words are the name, and a night wave turned to a standby kind keeps that in `wasNight` until a typed
-   title turns it back (told him under D4459). The board's list sets night by the title picked and keeps no such mark. */
+/* A flying night wave turned to a standby kind, by either door, keeps that in `wasNight`, through a change of kind too, until
+   it flies again. A flying title typed gives the night back (told him under D4459); one picked on the board's list sets night
+   by the title picked. `typed`: his own words are the name. */
 export function turnWave(w: any, title: string, typed = false) {
   const kind = titleToKind(title)
   if (kind) {
     const S = SAWAVE[kind]
-    if (!typed) delete w.wasNight
-    else if (!isStandalone(w) && w.night) w.wasNight = true
+    if (!isStandalone(w) && w.night) w.wasNight = true
     w.standalone = true; w.kind = kind; w.noconf = !!S.all; w.night = kind !== 'sc'; w.label = S.label
     return
   }

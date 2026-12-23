@@ -40,11 +40,22 @@ describe('D4459 a night wave turned and turned back is a night wave again', () =
     await type('avalon'); expect('wasNight' in W()).toBe(false)
     await type('sc'); await type('WAVE 1'); expect(kind()).toEqual(['flies', 'WAVE 1', false, false])
   })
-  it('the board\'s list as today: it sets night by the title picked, and drops the mark', async () => {
-    await type('sc', 1); await board(); await pick('AVALON', 1); expect('wasNight' in W(1)).toBe(false)
-    await pick('2nd wave', 1); expect(kind(1)).toEqual(['flies', 'WAVE 2', false, false])
+  it('the board\'s list keeps the night too; a flying title picked on it sets night by that title, and drops the mark', async () => {
+    await type('sc', 1); await board(); await pick('AVALON', 1); expect(W(1).wasNight).toBe(true)
+    await pick('2nd wave', 1); expect(kind(1)).toEqual(['flies', 'WAVE 2', false, false]); expect('wasNight' in W(1)).toBe(false)
     await pick('Night wave', 1); expect(kind(1)).toEqual(['flies', 'NIGHT WAVE', true, false])
-    await pick('SC', 1); expect(kind(1)).toEqual(['sc', 'SC', false, false]); expect('wasNight' in W(1)).toBe(false)
+    await pick('SC', 1); expect(kind(1)).toEqual(['sc', 'SC', false, false]); expect(W(1).wasNight).toBe(true)
+  })
+  /* the first walk of the typed title, 24 Dec 26: it came back a day wave, with "WAVE 2 · night → WAVE 2" waiting */
+  it.each([['SC'], ['AVALON']])('a published night wave turned %s on the board, its own title typed back, is the night wave that went out', async v => {
+    await publish(); await board(); await pick(v, 1); await shut(); expect(dayShownPendCount(0)).toBe(1)
+    await type('WAVE 2', 1); expect(kind(1)).toEqual(['flies', 'WAVE 2', true, false]); expect('wasNight' in W(1)).toBe(false)
+    expect([dayShownPendCount(0), Object.keys(SCHED.pending)]).toEqual([0, []])
+  })
+  it('through a kind picked and a kind typed the night is kept; a day wave turned on the board comes back a day wave', async () => {
+    await board(); await pick('SC', 1); await pick('AVALON', 1); await pick('SC'); await pick('AVALON'); await shut(); expect('wasNight' in W()).toBe(false)
+    await type('bb', 1); await type('WAVE 2', 1); expect(kind(1)).toEqual(['flies', 'WAVE 2', true, false])
+    await type('WAVE 1'); expect(kind()).toEqual(['flies', 'WAVE 1', false, false])
   })
   it('the board\'s list after a typed turn, and a typed turn after the board\'s list', async () => {
     await type('sc'); await board(); expect(($(`${BOARD} [data-wsel="0.0"]`) as HTMLSelectElement).value).toBe('SC')
@@ -149,10 +160,11 @@ describe('D4459 on a published day', () => {
     await publish(); await type('sc', 1); expect(dayShownPendCount(0)).toBe(1); await AL(); expect(dayShownPendCount(0)).toBe(0)
     await type('WAVE 2', 1); expect(dayShownPendCount(0)).toBe(1)
     await type('sc', 1); expect([dayShownPendCount(0), W(1).wasNight]).toEqual([0, true])
-    /* the board's list drops the mark: nothing a page shows differs from what went out, so nothing waits */
+    /* a kind picked on the board and picked back, the mark kept; then the mark gone by itself: nothing a page shows differs from what went out */
     const dg = digest(DAYS[0], 0)
     await board(); await pick('AVALON', 1); await pick('SC', 1)
-    expect(['wasNight' in W(1), digest(DAYS[0], 0) === dg, dayShownPendCount(0)]).toEqual([false, true, 0])
+    expect([W(1).wasNight, digest(DAYS[0], 0) === dg, dayShownPendCount(0)]).toEqual([true, true, 0])
+    delete W(1).wasNight; await act(async () => { notify() }); expect([digest(DAYS[0], 0) === dg, dayShownPendCount(0)]).toEqual([true, 0])
   })
   it('Undo leaves nothing waiting; Redo, the one change, the kept night with it', async () => {
     await publish(); await type('bb', 1)
