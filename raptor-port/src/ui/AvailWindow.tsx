@@ -26,7 +26,7 @@
 import { useEffect } from 'react'
 import { useFloatWin, useIsFront, openKey, BOARD_BAR } from './floatwin'
 import { useEscWindow } from './sheetfocus'
-import { forward } from './winorder'
+import { pressForward } from './winorder'
 import { closeAvailWin } from './availopen'
 import { availDrawn } from './windrawn'
 import { placeToast } from './toast'
@@ -359,7 +359,7 @@ export function AvailWindow() {
       className={'availwin' + (front ? ' front' : '')}
       ref={el}
       /* the one pressed last is in front of the changes window (Astra DP-10 — ui/floatwin.ts) */
-      onPointerDownCapture={() => { if (forward('avail')) notify() }}
+      onPointerDownCapture={() => pressForward('avail')}
       /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats over the schedule without blocking it (D38, D41), and is raised over or under the changes window by a press (frontWin) — layered on purpose */
       role="dialog"
       aria-label={`${m && m.lbl.found ? m.lbl.name : name} — who is available`}

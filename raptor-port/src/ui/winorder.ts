@@ -18,6 +18,11 @@ export function _resetFloatWins(): void { BOXES.clear() }
 /* THE WINDOWS' ORDER IS THE APP'S ONE LIST (ui/sheetfocus.ts): a press brings a window forward there, and what is in front, for the
    mark, for Escape and on the screen, is read from it. True where that changed which window wears the mark (the caller repaints) */
 export const forward = raiseWin
+/** A PRESS ON A WINDOW BRINGS IT FORWARD, AND NEVER REDRAWS WHAT IS UNDER THE FINGER. The app was repainted here, while the press was still on its
+ *  way to what it landed on: a part drawn from words (a man's name on a planning note) was drawn afresh and never heard it, so the first
+ *  carry of a man off his note did nothing with a newer window up (walk W3's E-17, 23 Dec 26). Nothing needs that repaint: the layer is
+ *  written at once by the list, and the front mark listens to it (floatwin.ts useIsFront). */
+export const pressForward = (id: string): void => { forward(id) }
 /** A DOOR THAT OPENS A WINDOW BRINGS IT FORWARD WHEN IT IS ALREADY UP. Opening sets a flag; a window that is up does
  *  not mount again, so nothing raised it: "Calendar..." pressed in a settings window left the Calendar window BEHIND
  *  the settings window that asked for it (the calendar job's bug check, 8 Oct 26 - walker G). A window that is not up

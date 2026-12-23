@@ -65,7 +65,7 @@
    question (his D1622, D3413 141 A), and the windows that only show things — closes as before. */
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { frontWin, holdPageScroll, phoneLayout, useFloatWin, useIsFront } from './floatwin'
-import { forward, winBox, setWinBox, takeBeside } from './winorder'
+import { forward, pressForward, winBox, setWinBox, takeBeside } from './winorder'
 import { escCloses, nextTurn } from './sheetfocus'
 import { putBack, refit } from './kbscroll'
 import { useVersion } from './useStore'
@@ -299,7 +299,7 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
         if (!(e.currentTarget as HTMLElement).contains(e.target as Node)) return
         /* a bystander: the press puts the keys in it (its Escape is then its own), the order untouched */
         if (bystander) { const n = el.current; if (n && !n.contains(document.activeElement)) n.focus({ preventScroll: true }); return }
-        if (forward(id)) notify()
+        pressForward(id)
       }}
     >
       <div className={'win-bar' + (mark ? ' has-mark' : '')} {...bar}>

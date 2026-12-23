@@ -22,7 +22,7 @@
    dots the panel says so in his words: "History on: Tap a gold dot on the schedule". */
 import { useFloatWin, phoneLayout, useIsFront, openKey, BOARD_BAR } from './floatwin'
 import { escRedraw, useEscWindow } from './sheetfocus'
-import { forward } from './winorder'
+import { pressForward } from './winorder'
 import { closeChanges } from './changesopen'
 import { chgDrawn } from './windrawn'
 import { useVersion } from './useStore'
@@ -190,7 +190,7 @@ export function ChangesWindow() {
     return (
       // eslint-disable-next-line react-doctor/prefer-html-dialog -- the slim bar of the window below: a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose
       <div className={'chgwin bar' + (front ? ' front' : '')} ref={el} role="dialog" aria-label="Changes"
-        onPointerDownCapture={() => { if (forward('chg')) notify() }}>
+        onPointerDownCapture={() => pressForward('chg')}>
         <button className="cw-barbtn" onClick={() => set({ bar: false })} aria-label={`Show the changes — ${n} change${n === 1 ? '' : 's'}`}>
           <span className="cw-barl">{histHere ? 'History on' : 'Changes'}</span><span className="cw-barn">{' · '}{n} change{n === 1 ? '' : 's'}</span>
           <span className="cw-show">Show ▴</span>
@@ -231,7 +231,7 @@ export function ChangesWindow() {
       /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose */
       role="dialog"
       aria-label={title}
-      onPointerDownCapture={() => { if (forward('chg')) notify() }}
+      onPointerDownCapture={() => pressForward('chg')}
     >
       <div className="win-bar" onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={onBarUp}>
         {/* D40 — the app's own six-dot grip, "drag me" */}
