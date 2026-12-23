@@ -153,15 +153,18 @@ describe('rows 2 and 5: "Add a person" lying whole in a box that scrolls (100 to
     expect(m.page, 'the page is not scrolled: the box is on the screen').toEqual([])
     void box
   })
-  it('on the page, and the box that scrolls itself off the screen’s foot: that box first, then the page', async () => {
+  it.each<[string, number, number, number]>([
+    ['the form under its foot: that box first, then the page', 1160, 1220, 1094],
+    ['the form in its sight already: that box is left alone, and the page still moves', 750, 800, 684],
+  ])('on the page, the box that scrolls itself off the screen’s foot (700 to 1100 of 768), %s', async (_where, formTop, boxTop, page) => {
     await app('hunter'); await openAddForm()
     await typeIn('#accAddCs', 'Bandit'); await typeIn('#accAddIni', 'BK')
     await anotherSquadron()
     const form = $('#accAddBlock') as HTMLElement, inner = form.parentElement!
     const m = measured([bar(), { el: inner, top: 700, bottom: 1100, css: { overflowY: 'auto' }, scroll: { all: 2000, shown: 400, at: 50 } },
-      { el: form, top: 1160, bottom: 1300 }, ...[...form.querySelectorAll('*')].map(el => ({ el, top: 1220, bottom: 1250 }))])
+      { el: form, top: formTop, bottom: formTop + 140 }, ...[...form.querySelectorAll('*')].map(el => ({ el, top: boxTop, bottom: boxTop + 30 }))])
     await keep()
-    expect(m.at(inner), '50 + (1160 − 710)').toBe(500)
-    expect(m.page, 'and the page, by the form’s top as it was measured: 1160 − 66').toEqual([1094])
+    expect(m.at(inner), 'under its foot: 50 + (1160 − 710)').toBe(formTop > 1100 ? 500 : 50)
+    expect(m.page, 'and the page, by the form’s top as it was measured, to 66').toEqual([page])
   })
 })

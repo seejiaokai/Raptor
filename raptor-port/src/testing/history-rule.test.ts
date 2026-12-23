@@ -11,7 +11,8 @@ import { gradesList, openDates, placeApproved, setBidStates, setCell, setDayAwar
 import { leaveInputsAt, postOut } from '../leavewar/sync'
 import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalUndo } from '../undo'
-import { enterSquadron, writeInputs } from '../state/store'
+import { stashDrop } from '../engine/weekstash'
+import { enterSquadron, loadWeek, writeInputs } from '../state/store'
 import { takeFinds } from './history-rule'
 
 const JUMP = vi.hoisted(() => ({ broken: false }))
@@ -192,6 +193,12 @@ describe('where a line stands in, and what it is told of', () => {
     signInAs('saber'); expect(moveMan(P, 'u142')).toMatchObject({ ok: true }); save({ remarks: 'Hall 2' }); expect(moveMan(P, 'u149')).toMatchObject({ ok: true }); expect(rules()).toEqual([])
     READER.follows = true; READER.only = old
     signInAs('kestrel'); enterSquadron('u149'); save({ title: 'Board of inquiry' }); expect(rules()).toEqual([13])
+  })
+  /* (142 has the 14th and 15th of it, the week on screen the 20th and 21st: its older line is listed there and is no button, and that is right) */
+  it('leave of 14 to 21 Jul re-worded twice with the week of the 20th on screen, none of whose days of it is 142’s', () => {
+    file({ type: 'LL', date: 'Jul 14', endDate: 'Jul 21' }); loadWeek('20/07/2026'); rules()
+    save({ remarks: 'Family' }); save({ remarks: 'Private' }); expect(rules()).toEqual([])
+    loadWeek('13/07/2026'); stashDrop('20/07/2026')
   })
   /* (his leave of 149's 16th and 17th, made a medical to the 18th by himself: told in 149 on the leave days. The 18th shows no line) */
   it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
