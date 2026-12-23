@@ -263,6 +263,25 @@ describe('6a — the focused box is left while the old squadron is in view, so i
       expect(lwState().eventDefs[0]!.name, 'the preset as it was').toBe(was)
     } finally { setReloadSeam(back) }
   })
+  it('the same, answered Keep editing: the sentence waits for the answer, then says why the name is back as it was', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    await press(tid('settings-open'), 'the Leave War\'s gear')
+    await press(tid('settings-events'), 'Events…')
+    await press(tid('events-presets'), 'Edit presets')
+    for (const [t, v] of [['evtype-add-name', 'Stand-down'], ['evtype-add-short', 'SD']] as const)
+      await act(async () => { fireEvent.change(tid(t)!, { target: { value: v } }) })
+    const was = lwState().eventDefs[0]!.name
+    const box = tid('evtype-name-0') as HTMLInputElement
+    await act(async () => { box.focus(); fireEvent.change(box, { target: { value: '' } }) })
+    await settle()
+    await press($('#logout'), 'Logout')
+    expect([tid('discard-card') !== null, tid('event-problem')], 'the question stands, no sentence under it').toEqual([true, null])
+    await press(tid('discard-stay'), 'Keep editing')
+    await settle()
+    expect(tid('event-problem')?.textContent, 'the sentence').toBe('An event type needs a name')
+    expect([(tid('evtype-name-0') as HTMLInputElement).value, lwState().eventDefs[0]!.name], 'the name as it was').toEqual([was, was])
+  })
 })
 
 /* ================= 6c / 6d — the Leave War loop, and nothing left behind ================= */

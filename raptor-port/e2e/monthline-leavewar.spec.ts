@@ -180,6 +180,18 @@ test('where the months not drawn yet begin there is one line, where the next mon
   for (const [i, x] of [...at.heads, at.join].entries()) expect(Math.abs(lines[i]! - x)).toBeLessThanOrEqual(1)
 })
 
+test('a line standing past the end of the grid adds nothing to how far it scrolls (D3024, D672)', async ({ page }) => {
+  /* as one does for a moment each time the grid is drawn narrower: the lines are placed after the months (Matrix.tsx placeMonthLines) */
+  await toMonth(page, 12)
+  const w = await page.evaluate(() => {
+    const wrap = document.querySelector<HTMLElement>('.mx-wrap')!, line = document.querySelector<HTMLElement>('[data-testid="month-lines"] > :last-child')!
+    const before = wrap.scrollWidth
+    line.style.transform = `translateX(${before + 500}px)`
+    return { before, after: wrap.scrollWidth }
+  })
+  expect(w.after).toBe(w.before)
+})
+
 test('the line adds nothing to a day box and never shows on a pinned column (D3024, D1518)', async ({ page }) => {
   await toMonth(page, 4)
   await expect(page.locator('[data-testid="month-lines"]')).toHaveCount(1)

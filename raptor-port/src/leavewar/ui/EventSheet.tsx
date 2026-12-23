@@ -65,6 +65,7 @@ import { Sheet, SheetX } from './Sheet'
 import { changedBoxes, formsOneByOne } from './sheetcount'
 import { askSheet, sheetCountAsks } from './sheetask'
 import { closingForDoor } from '../../state/guard'
+import { discardStanding } from '../../ui/discard'
 import { shortSpan } from './dates'
 import { useVersion } from './useStore'
 import './eventsheet.css'
@@ -190,13 +191,23 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
       document.removeEventListener('pointercancel', up, true)
     }
   }, [view])
+  /* THE BOX LEFT BY THE PRESS THAT ASKS "DISCARD WHAT YOU TYPED?" (23 Dec 26): the sentence waits for his answer. Keep editing
+     shows it, for the name is back as it was; Discard closes the window, and nothing is said while he signs out (D2825) */
+  const sayProblem = (err: string) => {
+    const card = err ? discardStanding() : null
+    if (!card) { setProblem(err); return }
+    void card.done.then(gone => { if (!gone) setProblem(err) })
+  }
   /* show a box's refusal: at once, or — mid-press — after the press's click (or a short wait, for a press that never
      becomes one), so nothing moves under the pointer */
   const showProblem = (err: string) => {
-    if (!pressing.current) { setProblem(err); return }
+    if (!pressing.current) { sayProblem(err); return }
     let done = false
-    const run = () => { if (done) return; done = true; document.removeEventListener('click', onClick, true); clearTimeout(t); setProblem(err) }
-    const onClick = () => run()
+    const run = () => { if (done) return; done = true; document.removeEventListener('click', onClick, true); removeEventListener('click', run); clearTimeout(t); sayProblem(err) }
+    /* (once the click has been heard by what was pressed, so a question it raises is standing by then: as it leaves the page, or, where
+       something stopped it on the way, straight after) */
+    const onClick = () => { setTimeout(run) }
+    addEventListener('click', run)
     const t = setTimeout(run, 1500)
     document.addEventListener('click', onClick, true)
   }

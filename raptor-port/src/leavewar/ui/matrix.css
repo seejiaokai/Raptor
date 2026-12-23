@@ -112,13 +112,18 @@ touch-action: pan-x pan-y;
 /* THE MONTH LINE (his D3022, D3024 — drawing E, docs/mock/2026-12-01-month-edges/): 2px of the Leave War's cyan at 60% where
    each month starts, over the days and the outline above, under every pinned column (z 2 and up). One unseen box at the
    grid's left edge holding a plain box for each line, made and placed by Matrix.tsx `placeMonthLines` — never one box's
-   shadows, whose painted area is the whole grid. No tint, no box, no band over the dates (D1257). */
+   shadows, whose painted area is the whole grid. No tint, no box, no band over the dates (D1257).
+   `contain: layout`: a line is drawn outside its box and never counted in how far the grid scrolls. The lines are placed after
+   the months are, so for a moment one stands where a wider grid had it, past the new grid's end: counted, it kept the browser
+   from stopping the scroll there, and an Undo that landed on the last days of December was put back short of them, by more
+   at each month drawn (23 Dec 26). */
 .mx-wrap > .lw-monthlines {
   position: absolute;
   z-index: 1;
   left: 0;
   width: 2px;
   pointer-events: none;
+  contain: layout;
 }
 /* (each moved to its place by a transform, not `left`: a box's own edges are rounded to whole pixels of the screen, which
    at a screen scaled to 125%, or in a pinch, drew it a shade off the approved look) */

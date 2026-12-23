@@ -78,9 +78,9 @@ export default function Legend() {
     if (btn.current) btn.current.focus({ preventScroll: true });
   };
   useEffect(() => { if (open && body.current) body.current.focus({ preventScroll: true }); }, [open]);
-  /* Escape closes it, in its turn (ui/sheetfocus.ts) */
-  useStands(body, open, close);
-  /* (Tab stays inside, §2, the list its only stop: the same list sees to it, since a scrim takes the page's presses) */
+  /* Escape closes it, in its turn, and Tab stays inside, §2, the list its only stop (ui/sheetfocus.ts): `holds`, since what joins is
+     the list and not the pop-out round it */
+  useStands(body, open, close, { holds: true });
   return (
     <>
       <button className={'sm' + (open ? ' primary' : '')} id="legendBtn" ref={btn} data-testid="trk-legend-open"
