@@ -451,3 +451,21 @@ It is also the smaller to hold: nine rules and one table of 11 faults, against 1
 5. **The note on a left-over time is not built** until he answers: off, or only where the time passed over is earlier than the one used (both designers recommend that one). The prototype holds it.
 
 **Built, and tried on hidden half B (24 Dec 26, 03:21; opened then for the first time):** everyday 96 of 100, awkward 44 of 46, none later than typed and none left out unseen; the first build on the same lines 96 and 41, with one later and two left out. The mark of section 13 is met. The six misses are on the safe side: two needless notes (`VL n RU in time 0930`, `4 SHIP VL / 2 SHIP RU IN TIME 0930`, both to be mended), two early (`VL IN TIME 0900 WITH RU AT 1000`, `VL, RU IN TIME 0910, 1010`), two given a time not meant (`RALLY 0930 VL IN TIME 0900`, `VL IN TIME 0915 USE RU LOCKERS`, the second by D504).
+
+## 16. How the reader chooses (24 Dec 26, 04:30): wins over section 15 where they differ
+A blind read of the build (`../briefs/2026-12-24-intime-blind-read-choosing.md`) found the shape right and the choosing wrong: the table counts untidiness and has no safe side. A fresh Fable found the cause and redesigned it (`../briefs/2026-12-24-intime-choosing-fable.md`; prototype `D:/raptor-work/567/choice/`, `mk.mjs` makes it from the project's files).
+
+**The design:** the table still says how a line reads; three rules add the safe side (a remark never puts a man in later than a plain IN TIME; the whole wave's in-time stays the wave's; nearness alone never makes a man later than the wave), and ONE red note says when the app is not sure or passes over an earlier time. The note is a switch, OFF until he answers (the page, question 2).
+
+**The scores, by the host.** The hidden lines are three halves by blind writers, 300 everyday and 139 awkward; half D is still sealed.
+
+| | everyday right, of 300 | awkward right, of 139 | later or left out, unseen | needless note, everyday |
+|---|---|---|---|---|
+| today's build | 298 | 136 | none | none |
+| the redesign, note off | 297 | 136 | none | none |
+| the redesign, note on | 297 | 136 | none | 3 |
+
+On the 604 lines written to break it (the reader's 433, Fable's 171): later with no note 68 today, 41 with the rules, **5 with the note**; left out with no note 58, 45, **13**. So most of the gain is the NOTE, and that is his to decide.
+
+**Decided by the host:** the redesign is built, with the reader's two ready cures (its findings 4 and 8), the walk's signal (`lone`) as part of the same note, the BRIEF property's excuse tightened, and the cut's scraps tidied (a hanging `)`, EXCEPT). The close ways are kept inside the one search (the prototype reads every way in turn: too slow). One everyday line of the hidden half A gains an extra man by the new rules: found and mended without opening half D. Then hidden half D, a fresh blind read, what changed walked again.
+**His first:** question 1 (a name only mentioned, D504), question 2 (the note; it narrows D4458's "no red note" for a line that may be only about a brief), the note's words. **Agent's reading, to tell him:** `VL IN TIME 0830. IN TIME 0900` puts everyone else in at 09:00 (D500).
