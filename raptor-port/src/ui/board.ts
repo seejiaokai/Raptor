@@ -363,7 +363,7 @@ function boardHTMLBody(di: number, pv?: boolean) {
                  or a renamed store types markup on the board same as the week
                  used to before that fix. */
               + STORE_CFG.filter(([k]: any) => (a.opts || {})[k]).map(([k, lab]: any) =>
-                  `<span class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</span>`).join('')
+                  `<button type="button" tabindex="-1" class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</button>`).join('')
               + storesGone(key, a.opts)
               + `<button class="stcfg" data-stcfg="${key}" title="Stores configuration">C</button>`
               + `<span class="bombs${view.stSavedOn(key) ? ' stsaved' : ''}" contenteditable="true" data-bombs="${key}">${esc((a.opts || {}).bombs || '')}</span></span>`)}

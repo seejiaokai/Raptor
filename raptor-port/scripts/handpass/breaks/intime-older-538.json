@@ -128,5 +128,35 @@
   "tests": [
    "src/ui/putback-marks.test.tsx"
   ]
+ },
+ {
+  "n": 14,
+  "name": "a finger's tap on a lit store, Edit Schedule: words again, not a button",
+  "file": "src/ui/html.ts",
+  "find": "<button type=\"button\" tabindex=\"-1\" class=\"stchip on\" data-store=\"${key}.${k}\" title=\"Remove ${esc(lab)}\">${esc(lab)}</button>",
+  "put": "<span class=\"stchip on\" data-store=\"${key}.${k}\" title=\"Remove ${esc(lab)}\">${esc(lab)}</span>",
+  "tests": [
+   "src/ui/store-chip-finger.test.tsx"
+  ]
+ },
+ {
+  "n": 15,
+  "name": "a finger's tap on a lit store, the board",
+  "file": "src/ui/board.ts",
+  "find": "<button type=\"button\" tabindex=\"-1\" class=\"stchip on\" data-store=\"${key}.${k}\" title=\"Remove ${esc(lab)}\">${esc(lab)}</button>",
+  "put": "<span class=\"stchip on\" data-store=\"${key}.${k}\" title=\"Remove ${esc(lab)}\">${esc(lab)}</span>",
+  "tests": [
+   "src/ui/store-chip-finger.test.tsx"
+  ]
+ },
+ {
+  "n": 16,
+  "name": "a store's press no longer lets a lit name go",
+  "file": "src/ui/interactions.ts",
+  "find": "button:not([data-store])",
+  "put": "button",
+  "tests": [
+   "src/ui/store-chip-finger.test.tsx"
+  ]
  }
 ]
