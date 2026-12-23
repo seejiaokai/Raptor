@@ -8,7 +8,7 @@ import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engi
 import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
 import { unavailFaces } from '../engine/rowinput'
 import { isStandalone, scSpare, dayCount, mColor, saExempt, saFlies, saAnyFlies, saTyped, saDeskFlies, SAWAVE } from '../engine/waves'
-import { reportingIssuesForWave,readLine,callsignsOf,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
+import { reportingIssuesForWave,type ReportingIssue,readLine,callsignsOf,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
 import { waveInTime } from '../engine/events'
 import { parseHM, hhmm, hm24, minus } from '../engine/time'
 import { slotVal, txtGet, TIME_TXT, whoArr, rowCrew, rowRef, acceptedDay } from '../engine/slots'
@@ -1412,8 +1412,10 @@ export function dayWarnHTML(di:any){
   return h+`</div>`;
 }
 /* One line's display markup (intimeLineHTML, below) — THE TIME THE APP USES IS BOLD, wherever it stands (owner D4423, 23 Dec
-   26, on the drawings): asked of the one reader (readLine, with the wave's callsigns), so the bold can never name another time than crew rest
-   takes; of two times only the one used, but both in a row read as two lines (D4444, D4460), and a time nobody can read, or 2590 opening a line, is plain. Drawn from the line as its box would
+   26, on the drawings), AND SO ARE THE FORMATIONS IT APPLIES TO (D4460, D4463): asked of the one reader (readLine, with the
+   wave's callsigns), so the bold can never name another time than crew rest takes. Of two times only the one used, but each
+   part's own in a row read as two lines (D4444); a line for the whole wave, its time alone; a line that gives no in-time,
+   nothing, so a mistyped name stays plain and he sees where the time went. Drawn from the line as its box would
    save it (intimeFold — owner, 30 Aug 26: every time reads 08:00), so a visit that types nothing reads back the line
    stored. DISPLAY only: the model string is untouched here, which is what keeps the seed's
    stored lines byte-identical for parity (the html.test dayHTML compare
@@ -1446,8 +1448,18 @@ export function sbPrevDay(w:any):boolean{if(!w||isStandalone(w))return false; co
    recognised clock. Check the time." three times. Each distinct sentence is said once now, in the order first met; the
    day's issues list (engine/reporting.ts reportingIssuesForDay, read by validate) is unchanged. A fault the formation's
    own R box causes is the box's to explain, never the lines' (D509 — the box carries it), as before. */
-export function reportNote(w:any,gi=0):string{
-  return [...new Set(reportingIssuesForWave(w,gi).filter(i=>!(i.box&&!i.lines.length)).map(i=>i.msg))].join(' ');
+const lineIssues=(w:any,gi:number)=>reportingIssuesForWave(w,gi).filter(i=>!(i.box&&!i.lines.length));
+const onceEach=(xs:ReportingIssue[])=>[...new Set(xs.map(i=>i.msg))].join(' ');
+export function reportNote(w:any,gi=0):string{return onceEach(lineIssues(w,gi));}
+/* …AND WHILE A LINE IS BEING TYPED (owner D4462): that box is quiet but for what is told at once — a time tried and not read,
+   and a wrong order (D509). Its other notes wait for the box to be left (engine/reporting.ts `waits`). Only that box: every
+   other line keeps the note the saved wave gives it, in the number it has there, whatever stands above it meanwhile.
+   `typed` are the lines now in the box of line `at`. */
+export function typingNote(w:any,gi:number,at:number,typed:string[]):string{
+  const intimes=[...(w.intimes||[])]; intimes.splice(at,1,...typed);
+  const now=lineIssues({...w,intimes},gi), saved=lineIssues(w,gi).filter(i=>i.code!=='REPORT_ORDER'), line=(i:ReportingIssue)=>i.lines[0]!;
+  return onceEach([...now.filter(i=>i.code==='REPORT_ORDER'),...saved.filter(i=>line(i)<at),
+    ...now.filter(i=>i.code!=='REPORT_ORDER'&&!i.waits&&line(i)>=at&&line(i)<at+typed.length),...saved.filter(i=>line(i)>at)]);
 }
 export function refreshWaveReports(root:ParentNode|null|undefined):void{
   if(!root)return;
@@ -1483,7 +1495,8 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
 }
 export function intimeLineHTML(t:any,css:readonly string[]){
   const s=intimeFold(t,css); let h='', from=0;
-  readLine(s,css).forEach(({time:c})=>{if(c){h+=`${esc(s.slice(from,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>`;from=c.end;}});
+  readLine(s,css).flatMap(p=>p.time?[p.time,...p.names]:[]).sort((a,b)=>a.at-b.at)
+    .forEach(c=>{h+=`${esc(s.slice(from,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>`;from=c.end;});
   return h+esc(s.slice(from));}
 /* ek — the edit surfaces pass `${di}|${gi}` and the block renders PER-LINE:
    each line its own contenteditable span, each with an ordinary ✕ button
@@ -2201,7 +2214,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          waves are excluded: a shift briefs nothing, and a typed in-time there
          would silently move waveWindows. interactions.ts owns the click. */
       /* the mark on the changed line's words alone, never the block (the walk's fault 3: itMarks) */
-      /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425; BB the same, READING D4425) */
+      /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425; BB the same, D4461) */
       if(!sa&&w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
         h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
       h+=sa

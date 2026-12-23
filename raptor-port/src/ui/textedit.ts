@@ -25,7 +25,7 @@ import { isStandalone } from '../engine/waves'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
-import { fmtTxt, intimeLineHTML, intimeBoxHTML, areaText, atimeText, boxText, reportNote } from './html'
+import { fmtTxt, intimeLineHTML, intimeBoxHTML, areaText, atimeText, boxText, reportNote, typingNote } from './html'
 import { fmtHM } from '../engine/time'
 import { routeScheduleTab } from './schedule-tab'
 
@@ -130,17 +130,16 @@ export function intimePressed(di: number, gi: number, ix: number, typing: Elemen
 }
 
 /* D502: preview the active text without writing a keystroke to history or
-   repainting the editable span. The ordinary blur/Enter path still commits. */
-export function routeReportingInput(e:Event){
-  if(!canEditSched())return;
-  const target=e.target as HTMLElement;
-  const line=target?.closest?.('[data-itline]') as HTMLElement|null;
-  if(!line)return;
+   repainting the editable span. The ordinary blur/Enter path still commits.
+   The box typed in is quiet but for what is told at once (D4462, html.ts typingNote); a box only entered keeps the note it has. */
+export function routeReportingInput(e:Event){ noteWhileTyping((e.target as HTMLElement)?.closest?.('[data-itline]') as HTMLElement|null) }
+/* also for the line "+ In-time" has just made, whose box is entered and not yet left (ui/interactions.ts) */
+export function noteWhileTyping(line:HTMLElement|null){
+  if(!line||!canEditSched())return;
   const [di,gi,ix]=line.dataset.itline!.split('|').map(Number);
   const w=DAYS[di]?.waves?.[gi], feedback=line.closest('.intimes')?.querySelector('[data-reporting-feedback]');
   if(!w||!feedback)return;
-  const intimes=[...(w.intimes||[])];intimes.splice(ix,1,...itLines(line,w,intimes[ix]));
-  feedback.textContent=reportNote({...w,intimes},gi);
+  feedback.textContent=typingNote(w,gi,ix,itLines(line,w,(w.intimes||[])[ix]));
 }
 
 /* [ARCH-STACK] f/u#1 (F-05): a text mutation records SYNCHRONOUSLY through a
@@ -321,7 +320,10 @@ function boxLeft(e: FocusEvent) {
       if (does !== 'name') {
         if (does === 'turn') {
           const was = txtGet(p)
-          turnWave(w, title, true); noteChange(p, was, txtGet(p))
+          turnWave(w, title, true)
+          /* a flying wave already named SC: the name is the same before and after, and what he sees come is the tag beside it
+             (html.ts satag), so the history says that — it had no line at all */
+          const now = txtGet(p); noteChange(p, was, now === was ? `${now} · standalone` : now)
           commitText(p, () => markEdit()); txtCommit()
         }
         if (document.activeElement !== tx) heal(tx, txtGet(p))
@@ -401,9 +403,10 @@ function boxLeft(e: FocusEvent) {
        the rest of the prose as typed — intimeFold shares the reader's grammar,
        so it can only reformat a token the reader already understood */
     const css = callsignsOf(w), typed = itLines(il, w, lines[ix]).map(x => intimeFold(x, css)), nv = typed[0] || ''
-    /* the window was left, not the box (AWAY, above): one row of words is saved as ever; more, or none in a box cleared to
-       be typed again, are still being typed (RU's time to come), and wait for the box to be left */
-    const away = document.activeElement === il, one = boxLines(il).length === 1
+    /* the window was left, not the box (AWAY, above): one row of words is saved as ever; more, one that cuts in two (D4444)
+       among them, or none in a box cleared to be typed again, are still being typed (RU's time to come), and wait for the
+       box to be left. So do its notes (D4462): the one he has as he types stays */
+    const away = document.activeElement === il, one = typed.length === 1 && boxLines(il).length === 1
     AWAY = away ? { el: il, saved: one } : null
     if (away && !one) return
     /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
@@ -454,7 +457,7 @@ function boxLeft(e: FocusEvent) {
       readdress()
     }
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
-    if(feedback)feedback.textContent=reportNote(w,+gi!)
+    if(feedback&&!away)feedback.textContent=reportNote(w,+gi!)
     return
   }
   /* the typed stores text ("bombs…") — opts.bombs lives outside the txt-key

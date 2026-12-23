@@ -496,25 +496,27 @@ test.describe('one press after a changed box — the rest', () => {
   })
 })
 
-/* the time the app uses is bold in the middle of its line (D4423), so a line holds a tag where it held plain words */
+/* the time the app uses is bold in the middle of its line (D4423), and the formation it is for with it (D4460), so a line holds
+   tags where it held plain words; `time` is the last of them */
 for (const surface of ['#eWeek', '#sbBoard']) test(`the caret in a line whose bold time stands in its middle: typed before it, in it and after it, split at it, and a visit writes nothing — ${surface === '#sbBoard' ? 'the board' : 'the week'}`, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await login(page); await go(page, 'editsched'); await setLines(page, ['VL IN TIME 09:00 WX', '11:30 IN TIME']); if (surface === '#sbBoard') await openBoard(page)
   const box = page.locator(`${surface} [data-itline="0|0|0"]`), first = async () => (await D(page)).lines[0]
   const caret = () => box.evaluate(e => { const s = getSelection()!, r = document.createRange(); r.selectNodeContents(e); r.setEnd(s.focusNode!, s.focusOffset); return r.toString().length })
   const to = async (n: number) => { await box.click(); await page.keyboard.press('Home'); for (let i = 0; i < n; i++) await page.keyboard.press('ArrowRight'); expect(await caret(), 'the caret counts letters, the tag none').toBe(n) }
-  await expect(box.locator('b')).toHaveText('09:00')
+  const time = box.locator('b').last()
+  await expect(box.locator('b')).toHaveText(['VL', '09:00'])
   /* by a click on the bold itself: the caret stays where it was put, and leaving saves nothing */
   const logged = () => page.evaluate(() => JSON.stringify([(window as any).DAYS, (window as any).SCHED]))
   const before = await logged()
-  await box.locator('b').click({ position: { x: 2, y: 4 } }); expect(await caret()).toBeGreaterThanOrEqual(11); expect(await caret()).toBeLessThanOrEqual(12)
+  await time.click({ position: { x: 2, y: 4 } }); expect(await caret()).toBeGreaterThanOrEqual(11); expect(await caret()).toBeLessThanOrEqual(12)
   await page.keyboard.press('Tab'); expect(await logged()).toBe(before)
   await to(0); await page.keyboard.type('A '); await page.keyboard.press('Enter'); await expect.poll(first).toBe('A VL IN TIME 09:00 WX')
-  await to(17); await page.keyboard.press('Backspace'); await page.keyboard.type('3'); await page.keyboard.press('Enter'); await expect.poll(first).toBe('A VL IN TIME 09:30 WX'); await expect(box.locator('b')).toHaveText('09:30')
-  await to(18); await page.keyboard.type('H'); await page.keyboard.press('Enter'); await expect.poll(first).toBe('A VL IN TIME 09:30H WX'); await expect(box.locator('b')).toHaveText('09:30H')
+  await to(17); await page.keyboard.press('Backspace'); await page.keyboard.type('3'); await page.keyboard.press('Enter'); await expect.poll(first).toBe('A VL IN TIME 09:30 WX'); await expect(time).toHaveText('09:30')
+  await to(18); await page.keyboard.type('H'); await page.keyboard.press('Enter'); await expect.poll(first).toBe('A VL IN TIME 09:30H WX'); await expect(time).toHaveText('09:30H')
   await to(19); await page.keyboard.press('Shift+Enter'); await page.keyboard.type('RU IN TIME 1000'); await page.keyboard.press('Enter')
   await expect.poll(async () => (await D(page)).lines).toEqual(['A VL IN TIME 09:30H', 'RU IN TIME 10:00 WX', '11:30 IN TIME'])
-  expect(await page.locator(`${surface} [data-itline^="0|0|"]`).evaluateAll(l => l.map(e => [...e.querySelectorAll('b')].map(b => b.textContent).join()))).toEqual(['09:30H', '10:00', '11:30'])
+  expect(await page.locator(`${surface} [data-itline^="0|0|"]`).evaluateAll(l => l.map(e => [...e.querySelectorAll('b')].map(b => b.textContent).join()))).toEqual(['VL,09:30H', 'RU,10:00', '11:30'])
 })
 
 test.describe('one press after a changed box — a phone, the page then scrolled', () => {

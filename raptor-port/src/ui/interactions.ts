@@ -31,6 +31,7 @@ import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, stor
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
 import { setDayPop, setAirKey, airWaves, setDrawer, setInpEdit } from './pops'
+import { noteWhileTyping } from './textedit'
 import { menuEscape, menuKeys, menuFirst } from './sheetfocus'
 import { oilPutBackWatch, oilNeedSaid } from './oilputback'
 import { iuParts } from '../engine/keys'
@@ -1415,7 +1416,7 @@ export function routeClick(e: MouseEvent) {
       if (!blk) return
       const sp = blk.querySelectorAll('.itline'); const last = sp[sp.length - 1] as HTMLElement | undefined
       if (!last) return
-      last.focus()
+      last.focus(); noteWhileTyping(last)   // its box is not left yet, so its own notes wait (D4462)
       try {
         const r = document.createRange(); r.selectNodeContents(last); r.collapse(false)
         const s = window.getSelection()!; s.removeAllRanges(); s.addRange(r)

@@ -309,7 +309,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
   it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:24:00'])('D4407, D4405 %s, a slip after a wave\'s label: the red note in the box and from "+ In-time", saved as typed, no time bold', async slip => {
     const bolds = (i: number) => $(`${WEEK} [data-itline="0|0|${i}"]`).querySelectorAll('b').length
     expect(await put(WEEK, 0, 'VL IN TIME 0900<br>' + slip)).toContain('no in-time found on In-time line 2. Type a time like 09:00.')
-    expect(lines()).toEqual(['VL IN TIME 09:00', slip, 'WX 06:30']); expect([bolds(0), bolds(1)]).toEqual([1, 0]); expect(at('VL')).toBe('09:00')
+    expect(lines()).toEqual(['VL IN TIME 09:00', slip, 'WX 06:30']); expect([bolds(0), bolds(1)], 'VL and its time; nothing').toEqual([2, 0]); expect(at('VL')).toBe('09:00')
     const was = VCONF.reportText
     try {
       VCONF.reportText = slip; await act(async () => { W0().formations.forEach((f: any) => { f.to = '' }); notify() }); await tick()
@@ -359,30 +359,31 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     }
   })
 
-  /* his B1, 23 Dec 26, on the drawings: the time the app takes from a line is the bold one, wherever it stands */
+  /* his B1, 23 Dec 26, on the drawings: the time the app takes from a line is the bold one, wherever it stands; its formations
+     bold with it since D4460 the same evening (intimelook.test.tsx) */
   describe('D4423 the time the app uses is bold', () => {
     const bolds = (el: Element) => [...el.querySelectorAll('b')].map(b => b.textContent)
     const shown = (s: string) => { const d = document.createElement('div'); d.innerHTML = intimeLineHTML(s); return d }
     it.each([
-      ['VL IN TIME 09:00', 'VL IN TIME <b>09:00</b>'], ['10:40H: FIRST WAVE RU IN TIME', '<b>10:40H</b>: FIRST WAVE RU IN TIME'],
-      ['VL IN TIME 09:00 BRIEF 10:20', 'VL IN TIME <b>09:00</b> BRIEF 10:20'], ['VL IN TIME 09:00 L + WX', 'VL IN TIME <b>09:00 L</b> + WX'],
-      ['VL IN TIME09:00', 'VL IN TIME<b>09:00</b>'], ['09:00IN TIME VL', '<b>09:00</b>IN TIME VL'], ['WAVE 1: 09:00', 'WAVE 1: <b>09:00</b>'],
-      ['2590 VL IN TIME 09:00', '2590 VL IN TIME <b>09:00</b>'],
+      ['VL IN TIME 09:00', '<b>VL</b> IN TIME <b>09:00</b>'], ['10:40H: FIRST WAVE RU IN TIME', '<b>10:40H</b>: FIRST WAVE <b>RU</b> IN TIME'],
+      ['VL IN TIME 09:00 BRIEF 10:20', '<b>VL</b> IN TIME <b>09:00</b> BRIEF 10:20'], ['VL IN TIME 09:00 L + WX', '<b>VL</b> IN TIME <b>09:00 L</b> + WX'],
+      ['VL IN TIME09:00', '<b>VL</b> IN TIME<b>09:00</b>'], ['09:00IN TIME VL', '<b>09:00</b>IN TIME <b>VL</b>'], ['WAVE 1: 09:00', 'WAVE 1: <b>09:00</b>'],
+      ['2590 VL IN TIME 09:00', '2590 <b>VL</b> IN TIME <b>09:00</b>'],
       /* none it can read: plain */
       ['2590 VL', '2590 VL'], ['RU IN TIME 25:90', 'RU IN TIME 25:90'], ['VL IN TIME', 'VL IN TIME'], ['RU IN TIME 10', 'RU IN TIME 10'], ['', ''],
       /* its words stay words */
-      ['<i>VL</i> 09:00 & <b>WX</b>', '&lt;i&gt;VL&lt;/i&gt; <b>09:00</b> &amp; &lt;b&gt;WX&lt;/b&gt;'],
+      ['<i>VL</i> 09:00 & <b>WX</b>', '&lt;i&gt;<b>VL</b>&lt;/i&gt; <b>09:00</b> &amp; &lt;b&gt;WX&lt;/b&gt;'],
       /* a line saved before the colons came shows its time with one */
-      ['VL IN TIME 0900', 'VL IN TIME <b>09:00</b>'], ['WAVE 1:0900', 'WAVE 1: <b>09:00</b>'], ['WAVE 1:09:00', 'WAVE 1: <b>09:00</b>'], ['W1:0900', 'W1: <b>09:00</b>'],
+      ['VL IN TIME 0900', '<b>VL</b> IN TIME <b>09:00</b>'], ['WAVE 1:0900', 'WAVE 1: <b>09:00</b>'], ['WAVE 1:09:00', 'WAVE 1: <b>09:00</b>'], ['W1:0900', 'W1: <b>09:00</b>'],
     ])('%s', (line, html) => { expect(intimeLineHTML(line)).toBe(html) })
-    it('for many lines: what is bold is the very time the reader takes, one or none', () => {
+    it('for many lines: what is bold is the very time the reader takes, one or none, and every name of its line with it', () => {
       const bits = ['VL', 'IN TIME', 'WAVE ', '1:', '10:0', ':', '0900', '900', '1000H', '9:00', '2590', '1', '12', 'H', ' ', ' ', ',', '/', '8h00', '<', '&']
       let n = 9
       for (let k = 0; k < 6_000; k++) {
         let s = ''
         for (let j = 0; j < 1 + (k % 7); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
-        const b = bolds(shown(s)), t = intimeTime(s)
-        if (t == null ? b.length : b.length !== 1 || lineClocks(b[0])[0]?.min !== t) expect.fail(JSON.stringify([s, b]))
+        const all = bolds(shown(s)), t = intimeTime(s), b = all.filter(x => x !== 'VL'), named = readLine(intimeFold(s), CSS)[0]!.names.length
+        if (t == null ? all.length : b.length !== 1 || lineClocks(b[0])[0]?.min !== t || all.length !== 1 + named) expect.fail(JSON.stringify([s, all]))
       }
     })
     it.each([['Edit Schedule', WEEK], ['the Scheduler Board', BOARD]])('%s: bold once the box is left, never before', async (_n, r) => {
@@ -391,39 +392,39 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       await act(async () => { el.textContent = 'VL IN TIME 0900 BRIEF 1020'; el.dispatchEvent(new Event('input', { bubbles: true })) })
       expect(bolds(el), 'while typing').toEqual([])
       await act(async () => { el.blur() }); await tick()
-      expect(boxes(r).map(bolds)).toEqual([['09:00'], ['06:30']]); expect(boxes(r)[0]!.textContent).toBe('VL IN TIME 09:00 BRIEF 10:20')
+      expect(boxes(r).map(bolds)).toEqual([['VL', '09:00'], ['06:30']]); expect(boxes(r)[0]!.textContent).toBe('VL IN TIME 09:00 BRIEF 10:20')
     })
     it('View-only Sched, a published day and its waiting change: each face bolds its own line\'s time', async () => {
       const face = () => { const d = document.createElement('div'); d.innerHTML = viewDayHTML(0); return [...d.querySelector('.intimes')!.querySelectorAll(':scope > span')].map(bolds) }
       W0().intimes = ['VL IN TIME 09:00', 'RU IN TIME TBC']
-      expect(face()).toEqual([['09:00'], []])
+      expect(face()).toEqual([['VL', '09:00'], []])
       await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); commitSetDayApproved(0, true); notify() }); await tick()
       await put(WEEK, 1, 'RU IN TIME 1000')
-      expect(face()).toEqual([['09:00'], []])
-      expect(boxes(WEEK).map(bolds)).toEqual([['09:00'], ['10:00']])
+      expect(face()).toEqual([['VL', '09:00'], []])
+      expect(boxes(WEEK).map(bolds)).toEqual([['VL', '09:00'], ['RU', '10:00']])
       expect(boxes(WEEK).map(b => b.getAttribute('data-aln')), 'the mark is on the line, the bold inside it').toEqual([null, '1'])
     })
     it('a visit to a line with its bold in the middle types nothing: nothing is written, nothing under the caret redrawn', async () => {
       await put(WEEK, 0, 'VL IN TIME 0900 + WX'); const n = elogRows().length, was = lines(), el = $(`${WEEK} [data-itline="0|0|0"]`), kids = [...el.childNodes]
-      expect(kids, 'words, the bold, words').toHaveLength(3)
+      expect(kids, 'the name, words, the time, words').toHaveLength(4)
       await focus(el); expect([...el.childNodes].every((x, i) => x === kids[i]), 'the same words, caret and all').toBe(true)
       await act(async () => { el.blur() }); await tick()
       expect([lines(), elogRows().length]).toEqual([was, n])
     })
     it('two lines made out of one with its bold: a break in the plain part, or inside the bold itself', async () => {
       await saved('VL IN TIME 09:00, RU IN TIME 10:00')
-      const el = $(`${WEEK} [data-itline="0|0|0"]`); expect(el.innerHTML, 'a row read as two has both times bold (D4444; only the first was)').toBe('VL IN TIME <b>09:00</b>, RU IN TIME <b>10:00</b>')
+      const el = $(`${WEEK} [data-itline="0|0|0"]`); expect(el.innerHTML, 'a row read as two has both parts bold (D4444, D4460)').toBe('<b>VL</b> IN TIME <b>09:00</b>, <b>RU</b> IN TIME <b>10:00</b>')
       await focus(el); await act(async () => { el.innerHTML = 'VL IN TIME <b>09:00</b><br>RU IN TIME 10:00'; el.blur() }); await tick()
-      expect(lines()).toEqual([...TWO, 'WX 06:30']); expect(boxes(WEEK).map(bolds)).toEqual([['09:00'], ['10:00'], ['06:30']])
+      expect(lines()).toEqual([...TWO, 'WX 06:30']); expect(boxes(WEEK).map(bolds)).toEqual([['VL', '09:00'], ['RU', '10:00'], ['06:30']])
       await put(WEEK, 2, 'VL IN TIME <b>09:00<br>RU IN TIME 10:00</b>'); expect(lines()).toEqual([...TWO, ...TWO])
     })
     it('a paste over the bold time goes where the caret is, and the new time is the bold one', async () => {
       await put(WEEK, 0, 'VL IN TIME 0900 WX')
-      const el = $(`${WEEK} [data-itline="0|0|0"]`), t = el.querySelector('b')!.firstChild!; await focus(el)
+      const el = $(`${WEEK} [data-itline="0|0|0"]`), t = el.querySelectorAll('b')[1]!.firstChild!; await focus(el)
       const r = document.createRange(); r.setStart(t, 0); r.setEnd(t, 5); window.getSelection()!.removeAllRanges(); window.getSelection()!.addRange(r)
       await pasteInto(el, '0930'); expect(el.textContent).toBe('VL IN TIME 0930 WX')
       await act(async () => { el.blur() }); await tick(); expect(lines()[0]).toBe('VL IN TIME 09:30 WX')
-      expect(bolds(boxes(WEEK)[0]!)).toEqual(['09:30'])
+      expect(bolds(boxes(WEEK)[0]!)).toEqual(['VL', '09:30'])
     })
     const publish = async () => { await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); commitSetDayApproved(0, true); notify() }); await tick() }
     /* every road back to a drawn line gives the line a fresh draw would */
@@ -438,15 +439,15 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     })
     it('the board: the same bold after a line is dragged, and after Auto sort', async () => {
       await act(async () => { openScheduler(0); W0().intimes = ['VL IN TIME 10:00', '2590 RU', 'RU IN TIME 09:00']; notify() }); await tick()
-      await act(async () => { applyMove('mv:it.0.0.1', 'mv:it.0.0.0'); notify() }); await tick(); expect(lines()[0]).toBe('2590 RU'); fresh(BOARD); expect(boxes(BOARD).map(bolds)).toEqual([[], ['10:00'], ['09:00']])
-      await act(async () => { sortInTimes(0, 0); notify() }); await tick(); expect(lines()).toEqual(['RU IN TIME 09:00', 'VL IN TIME 10:00', '2590 RU']); fresh(BOARD); expect(boxes(BOARD).map(bolds)).toEqual([['09:00'], ['10:00'], []])
+      await act(async () => { applyMove('mv:it.0.0.1', 'mv:it.0.0.0'); notify() }); await tick(); expect(lines()[0]).toBe('2590 RU'); fresh(BOARD); expect(boxes(BOARD).map(bolds)).toEqual([[], ['VL', '10:00'], ['RU', '09:00']])
+      await act(async () => { sortInTimes(0, 0); notify() }); await tick(); expect(lines()).toEqual(['RU IN TIME 09:00', 'VL IN TIME 10:00', '2590 RU']); fresh(BOARD); expect(boxes(BOARD).map(bolds)).toEqual([['RU', '09:00'], ['VL', '10:00'], []])
     })
     it('a look back, on the week and on the board, bolds the times of the lines it shows', async () => {
       await put(WEEK, 0, 'VL IN TIME 0900 BRIEF 1020'); await publish()
       const ver = dayCurVer(0)!; await put(WEEK, 0, 'VL IN TIME 0930')
       const first = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return [...d.querySelector('.intimes')!.querySelectorAll(':scope > span')].map(bolds) }
       DPREV.set(0, ver)
-      try { expect(first(viewDayHTML(0))).toEqual([['09:00'], ['06:30']]); expect(first(withDaySnap(0, ver, () => boardHTML(0, true)))).toEqual([['09:00'], ['06:30']]) } finally { DPREV.delete(0) }
+      try { expect(first(viewDayHTML(0))).toEqual([['VL', '09:00'], ['06:30']]); expect(first(withDaySnap(0, ver, () => boardHTML(0, true)))).toEqual([['VL', '09:00'], ['06:30']]) } finally { DPREV.delete(0) }
     })
     const turnTo = (kind: string | null) => act(async () => { if (kind) Object.assign(W0(), { standalone: true, kind }); else { delete W0().standalone; delete W0().kind } notify() })
     it.each([['sc'], ['avalon'], ['bb']])('D4425: a wave turned %s hides its old lines on every page, and turned back shows them again, the times bold', async kind => {
