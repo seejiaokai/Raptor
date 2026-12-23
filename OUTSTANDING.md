@@ -250,7 +250,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 **Look, words and the phone (the whole app)**
 - [QCARD-BIG-BUTTONS] — his D4346: every small question card dark, with big buttons that fill the row — ready to build once the multi-squadron batch is in, one job with that branch's own item for the dark card.
-- [INTIME-ONE-RULE] — one rule for the in-times: each formation its own line, one red note, the 8-hour check, and SC typed on Edit Schedule really turning the wave, the formation bold with its time — his D4444, D4445 and D4456 to D4460, 23 Dec 26; next for a fresh chat, high risk.
+- [INTIME-ONE-RULE] — one rule for the in-times: each formation its own line, one red note, the 8-hour check, and SC typed on Edit Schedule really turning the wave, the formation bold with its time — his D4444, D4445 and D4456 to D4464, 23 Dec 26; next for a fresh chat, high risk.
 - [SCHED-PRESS-ODDITIES] — nine small things a press on the schedule does today (a wrong take-off goes back without a word; a quick second ✕ takes the next line); older, low.
 - [INTIME-WEEK-STEP-CARET] — sliding to another week with the caret left in an In-time line may write that line over next week's (the buttons are mended; the dots' slide and the swipe are left; older; do it early).
 - [PUTBACK-EMPTY-VALUES] — on a published day a box typed and cleared again where there was never anything still says "1 pending" (a Config box, a store chip, an area); older, a job and a check of its own.
