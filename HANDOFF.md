@@ -21,13 +21,13 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/intime-glued-time-532 -->
-### CHAT 557 — [INTIME-ONE-RULE]: designed and read; the notes' words read; the drawing and its page being made — written 23 Dec 26, evening; verify before use
+### CHAT 557 — [INTIME-ONE-RULE]: designed and read; the drawing is with him, four questions waiting — written 23 Dec 26, evening; verify before use
 - **Branch:** `claude/intime-n1-n2`; notes and a drawing script only, no pull request; they go live with the job. Nothing in the app is changed.
 - **The plan:** `raptor-port/docs/superpowers/plans/2026-12-23-intime-one-rule-plan.md`. Its section 11 wins over sections 1 to 10. Astra is out of allowance until 27 Dec, 05:58; a Fable sat in, nothing owed.
 - **His answers:** D4456 to D4460 (questions 2 to 7); question 1 waits for the drawing.
 - **The notes' words:** `raptor-port/docs/superpowers/briefs/2026-12-23-intime-notes-words.md`: Opus drafted, a fresh Opus adjusted, a third read them cold. It holds five points the build must test.
-- **The drawing:** `raptor-port/docs/mock/2026-12-23-intime-one-rule/` (`draw.mjs`, `kit.mjs`, `words.mjs`), run by `D:/raptor-work/557/probe/shoot.sh` (five groups side by side, one PC place each). Pictures and the page: `D:/raptor-work/557/page/`, the page written by `build.py` there. Four questions: 1 the words, 2 when the notes show, 3 the formation bold, 4 a wave turned into BB hides its lines (D4425's open reading).
-- **NEXT:** (1) open every picture, re-shoot what is wrong; (2) a fresh Opus reviews the page's words (D4337), the host checks each line against the rulings; (3) publish it as an Artifact, notify him; keep the approved pictures beside the script; (4) his answers recorded; one fresh reader on section 11 against them (D4171); (5) build in the plan's section 9 order, a read after its step 3, the FULL check; the walk: first guess two walkers, sized later.
+- **The drawing:** `raptor-port/docs/mock/2026-12-23-intime-one-rule/` (`draw.mjs`, `kit.mjs`, `words.mjs`), run by `D:/raptor-work/557/probe/shoot.sh` (five groups side by side, one PC place each). **The page he answers:** https://claude.ai/artifact/FD5tBhd9Pv1oUt4DTDfV5n (private to him; its pictures in `img/` beside the script, the page itself written by `D:/raptor-work/557/page/build.py`). Four questions, all WAITING: 1 the words, 2 when the notes show, 3 is the bold's look right (the bold itself is agreed, D4460), 4 a wave turned into BB hides its lines (D4425's open reading). Reviewed by a fresh Opus (D4337), 23 fixes taken. The foot of the page tells him the changed readings, `BRF`, and the rest of the new words.
+- **NEXT:** (1) his four answers: saved word for word in the words file, recorded, a fresh Opus checking the rule lines; (2) one fresh reader on the plan's section 11 against them (D4171); (3) build in the plan's section 9 order, a read after its step 3, the FULL check; the walk: first guess two walkers, sized later.
 - **After it, recommended:** [SCHED-PRESS-ODDITIES] 3, the first press after typing in a box is lost.
 - **Told to him, no answer needed:** lines that come back in an amendment carry no mark.
 - **Chat 530's branch** (`claude/msq-530-escape`) changes `drag.ts` and `rowdrag.ts` too: `dropDragInHand()` and `cancelRowDrags()`; whoever joins `main` second makes the two one.
