@@ -99,3 +99,10 @@ Rule line: with those of 14 to 19 at this round's end, by Opus, checked by a fre
 ## 23 Dec 26, about 14:41, to chat 530: the Save page (WAITING FOR HIS ANSWER)
 
 https://claude.ai/artifact/7TanM4JgU1ajR69pk6KCqq, version 1798008071-c256. It asks: the rule, yes or the row to change (a yes covers its five details and answers question 13); Q1, A recommended; Q2, A recommended.
+
+## 23 Dec 26, about 14:45 to 14:55, to chat 530: the windows' changes as one job
+
+His words, in order: *"with the new leave war batch design. can u look for that, did u change the document to just an icon? so that gives us space horizontally."*; *"also the delete sure button is designed to amber right? not sure if its this chat or other chats working on it"*; *"would it clash that we are working different parts of the window"*; *"so if i say yes 1 job which means that after the multi sqn batch is done then we collate all these together and build it at once?"*; *"because honestly the layout affects one another. And all these changes will affect how its displayed."*
+
+- What was put to him: one drawing of both windows, then one build and one check, for the new day window ([LW-DRAG-LISTS-LEAVE], D3027), "Save" with its closing rule, the document button ([DOC-ONE-BUTTON]), the amber "Delete?" in these windows (D4413) and the numbers on "Approve" and "Refuse" (D4410). The three faults the walks found are fixed before it, not held for it. D3027 already puts the day window after the multi-squadron batch is live.
+- His last message gives the reason for one job; the agent reads it as his yes and told him so, his to correct. The document button only as wide as what it holds, and the Save page's three answers, are still open.
