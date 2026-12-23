@@ -92,6 +92,7 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
     let typedKey = !!keyed
     if (ps) {
       if (/^\$env:RAPTOR_GATE_HOLDER\s*=/i.test(w.join(' '))) typedKey = true
+      if (/^\$env:CI\s*=/i.test(w.join(' '))) vars.ci = '1'
     } else {
       for (const arg of w[0] === 'env' ? w.slice(1) : w) {
         if (!/^[A-Za-z_]\w*=/.test(arg)) break
@@ -301,6 +302,19 @@ function runPart(all, q, tool) {
   return w.slice(at).map((x) => quoteWord(x, tool)).join(' ');
 }
 
+/* Does a small job really book its place? Its runner books nothing with CI set, with settings of its own, or in a folder that
+   has no booking code: beside another chat's check such a job would run uncounted, however it was started. */
+const OWN_SETTINGS = /^(?:--(?:no-config|config|root|workspaces?|global-?setup)|-c|-r|-w)(?:=|$)/i
+function countsItself(step, deps) {
+  if (step.w.some(x => /^(?:\$env:)?CI=/i.test(x)) || Object.keys(step.vars ?? {}).some(k => /^(?:\$?env:)?ci$/i.test(k))) return false
+  const p = commandIndex(step.w)
+  if (step.w.slice(p).some(x => OWN_SETTINGS.test(x))) return false
+  if (!deps.top || !deps.hasPC) return true
+  const npm = step.w.findIndex(x => /^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
+  const prefix = npm >= 0 && npmCommand(step.w.slice(npm + 1)).prefix
+  const top = deps.top(prefix ? resolve(step.cwd ?? '.', nativePath(prefix)) : step.cwd)
+  return !!top && deps.hasPC(resolve(top, 'raptor-port'))
+}
 /** The reason to refuse a run for the PC lock, or null. `waits`: this call can sit out a wait of five minutes. */
 function lockVerdict(step, deps, tool, warn, waits) {
   const seen = {}
@@ -345,7 +359,7 @@ function lockVerdict(step, deps, tool, warn, waits) {
   if (need === 'held' && mine) return null;
   const holder = live && !mine && { who: first, since: startedOf(live), ageMs: live.ageMs };
   // A small job books for itself: where the call can last the wait, it is let through and waits its turn there.
-  if (need === 'free') return waits ? null : say.smallJob(holder);
+  if (need === 'free') return !countsItself(step, deps) ? say.uncounted(holder) : waits ? null : say.smallJob(holder);
   const dir = step.cwd ? String(step.cwd).replace(/\\/g, '/') : '';
   const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur || '<branch>', command: runPart(step.w, step.q, tool), held: holder,
     go: !dir ? '' : tool === 'PowerShell' ? `Set-Location "${dir}"; ` : `cd "${dir}" && `,

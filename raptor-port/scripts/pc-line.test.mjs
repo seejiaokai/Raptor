@@ -177,7 +177,8 @@ test('W1 every wait ends at its limit with the same first words, and says where 
     assert.match(e.message, re)
     assert.match(e.message, /Do not loop or poll: every ask waits by itself\.$/)
   }
-  await words({ type: 'light', kind: 'build' }, /Ask again in about \d+ min, in the background/)
+  // D4402: a build or an install for a walk counts towards that walk's five minutes, so the walk is told where to go.
+  for (const kind of ['build', 'install']) await words({ type: 'light', kind }, /Ask again in about \d+ min, in the background[^]*If it was for a live walk, the walk goes to Claude's cloud now \(D4370\).*cloud-walks-how-to\.md/)
   await words({ type: 'walk', kind: 'walk a.mjs', places: 1 }, /cloud.*cloud-walks-how-to\.md[^]*walk-send\.mjs/)
   await words({ type: 'browser', kind: 'browser test', places: 1 }, /Ask again in about \d+ min/)
   const e = await w.ask('claude/heavy', { waitMs: 300 }).then(() => assert.fail('taken'), e => e)
@@ -410,4 +411,57 @@ test('read: with too little time left the PC is not shut to small jobs at all', 
   await ask.end
   assert.equal(ask.error?.busy, true, String(ask.error))
   assert.equal(lock.seen, false, 'shut for the last moments')
+})
+
+// ---- the last blind reads (chat 547, 23 Dec 26) ---------------------------------------------------------------------------
+test('read: a finished walk script is not told the PC is free while a check waits in line (D3993)', async t => {
+  const w = world(t), { routeFor } = await import('./ci/walk-send.mjs')
+  const answer = () => { const r = cp.spawnSync(process.execPath, [join(PORT, 'scripts/gatelock.mjs'), 'status', '--json', '--previews', '1', '--for-walk', '1'], { cwd: PORT, env: process.env, encoding: 'utf8' }); return JSON.parse(r.stdout) }
+  const e = joinLine(w.root, { branch: 'claude/heavy', session: 'h', what: 'x' }), keep = setInterval(() => doorway.touchLine(w.root, e), 500)
+  t.after(() => clearInterval(keep))
+  doorway.touchLine(w.root, e)
+  // status takes a moment to start: the ask must still be waiting when it looks
+  const got = answer()
+  assert.equal(routeFor(got), 'github', JSON.stringify(got))
+  assert.equal(got.owner, 'claude/heavy')
+  doorway.leaveLine(w.root, e, true)
+  assert.notEqual(answer().owner, 'claude/heavy', 'one whose chat is away holds nobody back')
+})
+test('read: a browser test or a walk that asked before a waiting check goes before it; one that asks later waits', async t => {
+  const w = world(t)
+  assert.ok(tryTake('claude/one — checks', w.lock, process.pid, 'k', 'o', false, 'no-route'))
+  const early = settled(w.pc({ waitMs: 12_000 }).book({ type: 'browser', kind: 'browser x', places: 1 }))
+  await sleep(100)
+  const heavy = settled(w.ask('claude/two', { waitMs: 12_000 }))
+  await until(() => readLine(w.root).some(e => isWaiting(e)))
+  await sleep(20)
+  const late = settled(w.pc({ waitMs: 12_000 }).book({ type: 'walk', kind: 'walk late.mjs', places: 1 }))
+  free(w.lock)
+  await early.end
+  assert.equal(early.value?.answer, 'GRANTED', String(early.error))
+  assert.equal(heavy.done, false, 'the check waits for it')
+  assert.equal(late.done, false, 'the later walk waits for the check')
+  await w.pc().close(early.value.id)
+  await heavy.end
+  assert.equal(heavy.error, undefined, String(heavy.error))
+  assert.equal(late.done, false)
+  free(w.lock)
+  await late.end
+  assert.equal(late.value?.answer, 'GRANTED', String(late.error))
+})
+test('read: the value of a setting is not kept in the line nor shown to another chat', async t => {
+  const w = world(t), what = 'API_KEY=SECRETLINE node --test a.mjs b.mjs'
+  w.book({})
+  const heavy = settled(w.ask('claude/a', { waitMs: 2500, what }))
+  await until(() => readLine(w.root)[0]?.walk)
+  for (const f of fs.readdirSync(join(w.root, 'line'))) assert.doesNotMatch(fs.readFileSync(join(w.root, 'line', f), 'utf8'), /SECRETLINE/)
+  const small = await w.pc({ waitMs: 300 }).book({ type: 'light', kind: 'build' }).catch(e => e)
+  assert.match(small.message, /API_KEY=….*node --test/)
+  assert.doesNotMatch(small.message + w.said.join('\n'), /SECRETLINE/)
+  await heavy.end
+  // The place is still known by the whole command: the same one takes it up, one with another value does not.
+  await w.ask('claude/a', { waitMs: 60, what }).catch(() => {})
+  assert.equal(readLine(w.root)[0].asks, 2)
+  await w.ask('claude/a', { waitMs: 60, what: what.replace('SECRETLINE', 'OTHER') }).catch(() => {})
+  assert.equal(readLine(w.root).length, 2)
 })

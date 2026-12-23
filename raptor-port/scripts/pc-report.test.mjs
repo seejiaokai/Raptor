@@ -240,3 +240,33 @@ test("status: a hold's true age, and the small jobs it is finishing", t => {
   assert.match(out, /held by claude\/heavy.*\(25 min\)/)
   assert.match(out, /finishing small jobs first: install \(claude\/walker\)/)
 })
+
+// ---- the last blind reads (chat 547, 23 Dec 26) ---------------------------------------------------------------------------
+test('note: a key written any common way is left out', t => {
+  const w = world(t)
+  const shapes = ['curl -H "Authorization: Bearer HIDEME.abc" x', 'git clone https://user:HIDEME@host/x', 'curl "https://h/x?access_token=HIDEME&a=1"', 'curl -u user:HIDEME x',
+    'node x.mjs ghp_HIDEME0123456789', `node -e '{"token":"HIDEME"}'`, 'KEY=ab"HIDEME" node x', 'KEY=$(echo HIDEME) node x', 'node x --pass HIDEME', 'set "KEY=HIDEME" && node x',
+    'node x --api-key HIDEME', "$env:KEY = 'HIDEME'; node x", 'curl -H "X-Api-Key: HIDEME" x']
+  for (const what of shapes) doorway.note(w.root, { event: 'ask', what })
+  const kept = w.lines('ask').map(x => x.what)
+  assert.equal(kept.length, shapes.length)
+  assert.deepEqual(kept.filter(x => /HIDEME/.test(x)), [])
+  // what the command is stays readable
+  assert.match(kept[0], /curl -H/)
+  assert.match(kept[6], /KEY=….*node x/)
+  doorway.note(w.root, { event: 'plain', what: 'node --test --test-name-pattern="W1 a" scripts/a.test.mjs' })
+  assert.equal(w.lines('plain')[0].what, 'node --test --test-name-pattern="W1 a" scripts/a.test.mjs')
+})
+test('note: a very long command costs no time', t => {
+  const w = world(t), began = Date.now()
+  doorway.note(w.root, { event: 'ask', what: 'node x ' + '-'.repeat(120_000) })
+  assert.ok(Date.now() - began < 1000, Date.now() - began + ' ms')
+  assert.equal(w.lines('ask').length, 1)
+})
+test('report: an older checkout\'s hold is shown without the values of its settings', t => {
+  const w = world(t)
+  fs.writeFileSync(join(w.dir, 'lock-history'), JSON.stringify({ kind: 'API_KEY=HIDEME node old.mjs', ms: 20 * MINUTE, ended: new Date(Date.now() - MINUTE).toISOString(), passed: true }) + '\n')
+  const all = w.cli(['report']).stdout
+  assert.match(all, /older code: API_KEY=… node old\.mjs/)
+  assert.doesNotMatch(all, /HIDEME/)
+})

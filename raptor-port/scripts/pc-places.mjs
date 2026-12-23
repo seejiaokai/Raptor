@@ -247,9 +247,10 @@ export function createPC(options = {}) {
     }
     if (!live) {
       // The lock is free, but a check may be first in line for it ([PC-DOOR] §2.3): new browsers wait for it, and new small
-      // jobs too while it waits for a walk (D4186). One whose chat is away holds nobody back.
+      // jobs too while it waits for a walk (D4186). One whose chat is away holds nobody back, and whoever asked before the
+      // check goes before it: else checks asked back to back would shut a browser test out for as long as they last.
       const first = firstWaiting(root)
-      if (!first || job.type === 'light' && !first.walk) return
+      if (!first || job.asked < first.first || job.type === 'light' && !first.walk) return
       return {answer:'WAIT', on:{who:first.branch, what:'waiting for the PC first: '+first.what.slice(0,120), since:first.first, freeIn:null}}
     }
     const who = live.owner.split('\n')[0], on = heldBy(live,lock)
@@ -382,7 +383,7 @@ export function createPC(options = {}) {
     const began = now(), facts = { type: job.type, kind: job.kind ?? job.type, branch, session }
     const waited = outcome => { if (now()-began > 10_000 || outcome === 'gave-up') note(root, { event: 'waited', ...facts, ms: now()-began, outcome }) }
     try {
-      const ticket = await turn(job)
+      const ticket = await turn({ ...job, asked: began })
       waited(ticket.answer === 'UNCOUNTED' ? 'uncounted' : 'granted')
       if (ticket.answer === 'INHERITED') noteInside(root, facts.kind)
       return ticket
@@ -427,7 +428,7 @@ export function createPC(options = {}) {
       const on = ticket.on ?? { who: ticket.who || ticket.problem || 'a free place', freeIn: null }
       // A check's usual finish past the limit: no use waiting for it.
       if (!waitingForRecord && (now() >= end || on.freeIn > end-now()))
-        throw new PcBusy(say.gaveUp({ job: job.type, on, waited: now()-began, files: job.files, early: now() < end }))
+        throw new PcBusy(say.gaveUp({ job: job.type, kind: job.kind, on, waited: now()-began, files: job.files, early: now() < end }))
       if (now() >= report || failures === 1) {
         log(waitingForRecord ? 'WAIT — '+(job.kind || job.type)+' waiting for '+ticket.problem : say.waiting(job.kind || job.type,on))
         report = now()+MINUTE
@@ -726,7 +727,7 @@ function releaseAtExit(code) {
     if (!ticket?.finishNow) continue
     if (group.open.size || group.uncertain) {
       console.error(group.open.size+' browser'+(group.open.size === 1 ? '' : 's')+
-        ' not confirmed closed; places held up to 15 minutes. End walks with await finishWalk(code).')
+        ' not confirmed closed; places held for about a minute, or up to 15 if it started helper programs. End walks with await finishWalk(code).')
       continue
     }
     // A group already ending may lose its return to the exit; never record a

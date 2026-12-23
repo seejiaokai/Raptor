@@ -129,7 +129,8 @@ test('the lock: a full run needs explicit membership; unrelated builds wait', t 
 // with D4370 live: at 5 minutes, or sooner if the wait is known to be longer, a short live walk goes elsewhere.
 test('D4370 a refusal while another chat holds the PC says where the work goes, never just to wait', () => {
   const lock = { owner: 'claude/other — e2e', ageMs: 0 }
-  // D4430: a small job waits its turn by itself, five minutes at most, and its own give-up then names the cloud or GitHub.
+  // D4430: a small job waits its turn by itself, five minutes at most, and its own give-up then says where to go: a unit file
+  // to GitHub, a walk a build or an install was for to the cloud (pinned in pc-line.test.mjs, 'W1 every wait ends…').
   for (const cmd of ['cd raptor-port && npm run build', 'cd raptor-port && npx vitest run src/a.test.ts']) {
     const { refuse } = verdict(call(cmd), world({ lock }))
     assert.match(refuse, /in the background.*up to 5 minutes, then says where to go/, cmd)
@@ -761,4 +762,16 @@ test('D4430 how long the PC has been held counts from when the check began, not 
   const heavy = verdict(call('node --test a.test.mjs b.test.mjs'), busy())?.refuse ?? 'let through'
   assert.match(heavy, /Held now by claude\/other — e2e, since \d\d:\d\d, 42 min/)
   assert.match(verdict(call('npm run build'), busy('claude/other — e2e\nstarted: x')).refuse, /\(claude\/other — e2e, 0 min\)/, 'no start it can read: the last sign of life')
+})
+
+test('D4430 a small job that would not count itself is never let through beside another chat\'s check', () => {
+  const lock = { owner: 'claude/other — e2e\nstarted: ' + new Date(Date.now() - 60_000).toISOString() + '\nholder-pid: ' + process.ppid, ageMs: 1000 }
+  const deps = { ...world({ lock }), top: cwd => /other/.test(cwd) ? 'D:/other' : join(PORT, '..'), hasPC: port => !/other/.test(port) }
+  const ask = (command, tool = 'Bash') => verdict({ tool_name: tool, cwd: PORT, tool_input: { command, run_in_background: true } }, deps)
+  for (const c of ['CI=1 npm run build', 'CI=1 npx vitest run src/a.test.ts', 'CI= npx vitest run src/a.test.ts', 'export CI=1; npm run build', 'env CI=true npx playwright test e2e/geometry.spec.ts',
+    'npx vitest run src/a.test.ts --config D:/x/other.config.ts', 'npx vitest run src/a.test.ts --root=../x', 'cd D:/other && npm run build', 'npm --prefix D:/other run build'])
+    assert.match(ask(c)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\).*would not be counted/, c)
+  assert.match(ask("$env:CI='1'; npm run build", 'PowerShell')?.refuse ?? 'let through', /would not be counted/)
+  for (const c of ['npm run build', 'npx vitest run src/a.test.ts', 'npx vitest run src/a.test.ts -t "CI"', 'npm --prefix ' + PORT.replaceAll('\\', '/') + ' run build', 'npx playwright test e2e/geometry.spec.ts'])
+    assert.equal(ask(c)?.refuse, undefined, c)
 })

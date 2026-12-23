@@ -414,3 +414,8 @@ test('read 10: with CI set the preload books nothing; inside a hold with no reas
   assert.match(node([file, 'speed check'], { cwd }).stderr, /PC DOOR/)
   assert.match(node([file, 'one probe'], { cwd }).stdout, /it runs/)
 })
+
+test('the door says a send is public, and what to do with work that must stay private', () => {
+  const text = say.refused('unit files', 'send', { files: ['src/a.test.ts', 'src/b.test.ts'], port: PORT })
+  assert.match(text, /unsaved work too, on a public branch[^]*must stay private, run the files one at a time here/)
+})

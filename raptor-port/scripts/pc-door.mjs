@@ -9,7 +9,7 @@
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MAX_SENDS, minutesFor, readTimes, TEST_FILE, TOO_WIDE } from './ci/tests-form.mjs'
@@ -83,12 +83,13 @@ export function readLine(root, now = Date.now()) {
   return out.sort((a, b) => a.first - b.first || (a.id < b.id ? -1 : 1))
 }
 export const isWaiting = (e, now = Date.now()) => !e.away && now - e.touched < WAIT.now && !programGone(e.pid)
-/** Join it: { branch, session, what }. The same chat asking the same command again takes up the place it left, by one
+/** Join it: { branch, session, what }. The line is read out to other chats, so it keeps the command as it may be shown, and
+ *  knows the same command again by its hash. The same chat asking the same command again takes up the place it left, by one
  *  claim, so two helpers of one chat never share one: the second joins as new. */
 export function joinLine(root, ask, now = Date.now()) {
-  const me = { ...ask, id: randomUUID(), first: now, touched: now, pid: process.pid, asks: 1, walk: false, away: false }
+  const me = { ...ask, what: shown(ask.what), key: createHash('sha256').update(String(ask.what)).digest('hex'), id: randomUUID(), first: now, touched: now, pid: process.pid, asks: 1, walk: false, away: false }
   const known = s => s && s !== 'unknown'
-  const mine = e => e.what === me.what && (known(e.session) && known(me.session) ? e.session === me.session : e.branch === me.branch)
+  const mine = e => e.key === me.key && (known(e.session) && known(me.session) ? e.session === me.session : e.branch === me.branch)
   try { mkdirSync(join(root, 'line'), { recursive: true }) } catch {}
   for (const e of readLine(root, now)) if (mine(e) && !isWaiting(e, now)) {
     // One claim, made with an exclusive create: two renames of one file can both succeed on Windows. The place must still
@@ -120,14 +121,24 @@ export const firstWaiting = (root, me) => readLine(root).find(e => isWaiting(e) 
    fails anything. A command is cut, and the values of its settings are left out: they can hold a key. */
 export const recordRoot = () => process.env.RAPTOR_PC_RECORD || (process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')) + '.record'
 export const NOTES = 'door.jsonl'
-const VALUE = /"[^"]*"|'[^']*'|[^\s;&|"']+/.source
-const unvalued = text => String(text).replace(/[\r\n]+/g, ' ')
+const VALUE = /(?:"[^"]*"|'[^']*'|\$\([^)]*\)|[^\s;&|"'])+/.source
+const SECRET = '(?:token|pass(?:word|wd)?|secret|key|authorization)'
+// Cut first: a pattern's time grows with the square of a long word's length, and the guard has 30 seconds in all.
+export const unvalued = text => String(text).slice(0, 2000).replace(/[\r\n]+/g, ' ')
+  .replace(/(\/\/)[^\s\/@"']+@/g, '$1…@')
+  .replace(/\b(Bearer|Basic)\s+[^\s"']+/gi, '$1 …')
+  .replace(/\b(?:gh[pousr]|github_pat)_\w+/g, '…')
+  .replace(RegExp('([?&][\\w.-]*' + SECRET + '[\\w.-]*=)[^\\s&"\']+', 'gi'), '$1…')
+  .replace(RegExp('([\\w-]*' + SECRET + '[\\w-]*["\']?\\s*:\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
+  .replace(/(\s(?:-u|--user)[=\s]+)[^\s:]+:\S+/g, '$1…')
   .replace(RegExp('(\\$env:\\w+\\s*=\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
   .replace(RegExp('((?:^|[\\s;&("\'])[A-Za-z_]\\w*=)(?:' + VALUE + ')', 'g'), '$1…')
-  .replace(RegExp('(--?\\S*(?:token|password|secret|key)[=\\s]\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
+  .replace(RegExp('(\\s--?[\\w-]*' + SECRET + '[=\\s]\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
+/** A command as it may be shown: to another chat, in the record, in his summary. */
+export const shown = what => cut(unvalued(what))
 export function note(root, line) {
   try {
-    const { what } = line, text = JSON.stringify({ at: Date.now(), ...line, ...what != null && { what: cut(unvalued(what)) } }) + '\n'
+    const { what } = line, text = JSON.stringify({ at: Date.now(), ...line, ...what != null && { what: shown(what) } }) + '\n'
     try { appendFileSync(join(root, NOTES), text) }
     catch (e) { if (e.code !== 'ENOENT') throw e; mkdirSync(root, { recursive: true }); appendFileSync(join(root, NOTES), text) }
   } catch {}
@@ -223,7 +234,7 @@ export const say = {
   },
   /** The wait is over with no PC. job: 'heavy', 'walk', 'browser' or 'light'; asks: how often this check has asked;
    *  early: it left before its time, because what it waits for cannot end within it. */
-  gaveUp({ job, on, waited, asks = 1, files, early }) {
+  gaveUp({ job, kind, on, waited, asks = 1, files, early }) {
     // One that has waited says how long: "not within 5 minutes" is for an ask that left as it came.
     early &&= waited < 5000
     const n = on.freeIn > 0 ? Math.ceil(on.freeIn / MINUTE) : 5, lines = []
@@ -233,6 +244,8 @@ export const say = {
     else if (job === 'walk') lines.push('A live walk goes to Claude\'s cloud now (D4370): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.',
       `A finished desktop walk script goes to GitHub: raptor-port/scripts/ci/walk-send.mjs. Fit, wrapping and exact looks stay here: ask again in about ${n} min, in the background.`)
     else lines.push(`Ask again in about ${n} min, in the background.`)
+    // A build or an install made for a walk counts towards that walk's five minutes (D4370, D4402).
+    if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4370): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
     const port = files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendFrom(process.cwd())
     if (port) lines.push('One unit test file can also go to GitHub: ' + say.send(port, files.map(sendName)))
     if (on.older) lines.push('It runs older code: ask its chat to bring main in.')
@@ -246,6 +259,8 @@ export const say = {
   send: (port, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${names.join(' ')}"`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
+  uncounted: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
+    'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.',
   refused(kind, route, facts) {
     const { files, filtered, port } = facts, sends = route === 'send' && splitSends(files)
     const lines = []
@@ -254,6 +269,7 @@ export const say = {
       let times = {}
       try { times = readTimes() } catch {}
       for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` + say.send(port, group))
+      lines.push('This puts this folder\'s code, unsaved work too, on a public branch for a few minutes. If anything in it must stay private, run the files one at a time here instead.')
       if (filtered) lines.push('A test-name filter is not sent: the whole files run.')
       lines.push('Cannot push from here? Run the files one at a time (each is a small job), or list them in your report for the host.')
     } else if (route === 'breaks') {

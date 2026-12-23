@@ -47,7 +47,7 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
-import { booksItself, door, firstWaiting, isWaiting, joinLine, leaveLine, noteAsk, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
+import { booksItself, door, firstWaiting, isWaiting, joinLine, leaveLine, noteAsk, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -406,7 +406,7 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
   const root = box.root ?? (process.env.RAPTOR_PC_RECORD || lock + '.record')
   // The limit is kept on a clock nobody can set back.
   const clock = () => performance.now(), began = clock(), end = began + waitMs
-  const me = joinLine(root, { branch: ownerBranch(who), session, what: String(what ?? kind ?? who).slice(0, 2000) })
+  const me = joinLine(root, { branch: ownerBranch(who), session, what: String(what ?? kind ?? who) })
   const touch = setInterval(() => touchLine(root, me), WAIT.look)
   let said = false, held = false, freeSince = null, kept = true, looked = false
   /* The bookings. The first look writes, so a sandbox with no access to the record is found here: refused twice, it is told
@@ -743,6 +743,9 @@ async function main() {
     if (opt('--for-walk')) {
       const n = Number(opt('--for-walk'))
       if (!Number.isInteger(n) || n < 1 || n > 12) throw Error('Expected 1–12 browsers')
+      // With a check in line the PC is not free, whoever holds it: a walk asked now waits behind it, nobody knows how long.
+      const first = firstWaiting(pc.root)
+      if (first) return console.log(JSON.stringify({ held: true, owner: first.branch, started: first.first, leftMs: null }))
       if (s && !breakReason(s)) return console.log(JSON.stringify({
         held: true, owner: s.owner.split('\n')[0], started: startedOf(s), leftMs: left }))
       const previews = Number(opt('--previews') ?? 1)
@@ -761,7 +764,7 @@ async function main() {
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
       // Its true age, not that of its last beat.
-      console.log(`held by ${s.owner.replace(/\n/g, ' · ')} (${Math.round((Date.now() - (startedOf(s) ?? s.since)) / 60000)} min) — ${when}`)
+      console.log(`held by ${unvalued(s.owner.replace(/\n/g, ' · '))} (${Math.round((Date.now() - (startedOf(s) ?? s.since)) / 60000)} min) — ${when}`)
       if (/^waiting: drain$/m.test(s.owner) && light.length) console.log('finishing small jobs first: ' + light.map(t => `${t.kind} (${t.branch})`).join(', '))
       // Only for another chat's live check: never this chat's own, a dead one, or the merge lock (it holds no work back).
       const own = sessionOf(s.owner) !== 'unknown' && sessionOf(s.owner) === mySession()

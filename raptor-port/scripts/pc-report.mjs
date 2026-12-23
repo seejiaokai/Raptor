@@ -3,7 +3,7 @@
 // waited, and what should have gone elsewhere. It changes nothing but the morning mark.
 import { existsSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { note, NOTES, programGone, REASONS } from './pc-door.mjs'
+import { note, NOTES, programGone, REASONS, shown } from './pc-door.mjs'
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE
 const ASIDE = 'door.1.jsonl', MOST = 10 * 1024 * 1024
@@ -56,7 +56,7 @@ export function summary({ notes, history = [], held = [], since, now }) {
   })
   // The lock keeps its own list, by whatever code: a hold there with no line here was older code's.
   const older = history.map(h => ({ ...h, to: Date.parse(h.ended) })).filter(h => inside(h.to) && !holds.some(x => Math.abs(x.to - h.to) < 5000))
-    .map(h => ({ who: 'older code', why: null, what: h.kind, ms: Math.min(h.ms, h.to - since), from: h.to - h.ms }))
+    .map(h => ({ who: 'older code', why: null, what: shown(h.kind), ms: Math.min(h.ms, h.to - since), from: h.to - h.ms }))
   const all = [...holds, ...older], brief = x => ({ who: x.who, min: min(x.ms), why: x.why, what: x.what, from: x.from })
   const longestFirst = list => [...list].sort((a, b) => b.ms - a.ms)
   const minutes = (list, key) => grouped(list, key).map(([k, xs]) => [k, min(sum(xs, x => x.ms))]).sort((a, b) => b[1] - a[1])
