@@ -269,7 +269,8 @@ VL 0900 BRIEF RU 1020 ; 0900 0900
 1020H: MASS BRIEF, 0900 VL ; 0900 -
 VL 0900 BRIEF 1020 RU 1000 ; 0900 1000
 VL BRIEF 1020, 1000 RU ; - -`
-/* read so on purpose and told to him, with no note: a row here changes only with his answer */
+/* read so on purpose and told to him, with no note: a row here changes only with his answer. Three did on 24 Dec 26, two given
+   the time typed for them, one no longer in at its brief's (D4444, D4458; the plan's section 15) */
 const SILENT = `
 VL IN TIME 0900 1000 RU ; 0900 1000
 0900 IN TIME VL RU 1000 ; 0900 1000

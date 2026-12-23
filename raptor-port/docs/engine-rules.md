@@ -193,27 +193,44 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
 - **The in-time line's grammar** (owner, 21 Aug 26 — "accept any form of
   combination", "U make the call on what u detect").
   **ONE RULE READS EVERY LINE ([INTIME-ONE-RULE], 23 Dec 26; D4444, D4445, D4456–D4464), and it wins over the older text of
-  this bullet.** `reporting.ts readLine(line, callsigns)` is the one door for crew rest, OIL, the sort, the header, the notes
-  and the bold; the callsigns are required, for a brief's time may stand beyond one (`BRIEF RU 1020`). In order:
-  - **A brief's, a step's and a take-off's time is nobody's in-time (D4458),** found first (`eventTimes`). BRIEF, BRIEFS,
-    BRIEFING, STEP, T/O, TAKE-OFF, TAKEOFF, TAKE OFF, whole words. A time straight after the word is its own;
-    with none there, the nearest before it, whatever words stand between (`1020H: MASS BRIEF`), so `VL 1240 T/O RU 1000` has
-    RU in at 10:00 and VL at nothing; but a formation's own time before BRIEF stays its own (`VL 0900 BRIEF RU 1020`). Where a time
-    stands before the word, a comma straight after the word parts it from the next time (`1020H: MASS BRIEF, 0900 VL, 1000 RU`).
-    In a line that says IN TIME each takes one time, or one stretch (`1020-1050`); one before
-    it only where those words hold no IN TIME, formation's name, comma or `+`, and never one straight after IN TIME. In any
-    other line it takes every time up to the next such word, or to a formation first named after its own time; a formation
-    named straight before the word, or between it and its time, makes a list of its times (`VL T/O 1240 RU 1340`); one before
-    it is not taken where it stands against a formation's name with a comma or a `+` between (`VL 0900 + MASS BRIEF`). Joined to IN TIME or RALLY by `/`, `&` or AND it shares the time.
-  - **Which time (D4445),** of what is left: the one that opens the line (a wave's label before it allowed), else the one
-    beside IN TIME (the one after it, or if none the one before it), else the first. Where one of those places holds something tried and not read
-    (`10.00`, `10 00`, `10AM`, `O900`, `1040Z`, `2590`) the line has no in-time and takes no other, but a try that opens the line gives
-    way to a time beside IN TIME (`23.12 VL IN TIME 0900`). HR and HRS are read as H is. TBC, TBD and TBA are no time: one
-    straight after them counts. In a line that says IN TIME a time after BRIEF, STEP or T/O is never "the first".
-  - **One row, two formations, each with its own in-time, is two lines (D4444, `cutAt`),** cut where a line is READ, so a row
-    stored before its callsigns were typed reads right too; a formation with its own time is cut off, too, from one before it that
-    has only a brief's, a step's or a take-off's time. A count of ships may stand between a name and its time (`VL 2-SHIP 0900`); its two readings share the line's number, and Auto sort goes by the
-    earlier. The box shows it as two once it is changed and left; a visit writes nothing.
+  this bullet.** `readLine(line, callsigns)` is the one door for crew rest, OIL, the sort, the header, the notes
+  and the bold; the callsigns are required, for a brief's time may stand beyond one (`BRIEF RU 1020`). It is written in
+  `intimeread.ts` (one line, read) and handed on by `reporting.ts` (a wave's lines together). **Every time on the line has words of
+  its own (24 Dec 26)**, and is read by those alone, in four steps:
+  - **Words.** The line is marked: the times, the formations' names, IN TIME, REPORT, BRIEF (BRIEFS, BRIEFING), STEP, T/O (TAKE-OFF,
+    TAKEOFF, TAKE OFF), whole words, the stops and the other words. A stretch is one time (`1020-1050`), its first; so are times with
+    nothing between them, each later than the last, before a name (`0900 1020 1155 1240 VL`). As many times as names or words beside them go one each, in order
+    (`VL/RU 0900/1000`, `BRIEF/IN TIME 1020/0900`). OTHERS, REST and `ALL BUT RU` are everyone else. A number after RM, BLDG, FL and the like, or QNH's, is no time.
+    A take-off only talked of has none (`T/O AS PLANNED`, `NO BRIEF`).
+  - **Share.** Of all the ways to divide the words among the times, each keeping words that stand beside it, the one with the
+    fewest points against it wins. The one table (`FAULTS`), each with the line that breaks without it:
+
+    | points | fault | a line it decides |
+    |---|---|---|
+    | 3 | a name is left with no time | `IN 0900 VL IN 1000 RU` |
+    | 3 | an IN TIME, a REPORT, a BRIEF, a STEP or a T/O is left with no time | `SIM 0800 VL REPORT 0900 - 1000 RU REPORT BRIEF 1120 STEP 1255` |
+    | 3 | a time is left with no words, or a brief goes to a time that is over | `0900 (VL) / BRIEF 1020 & RU BY 1000 (GYM FIRST)` |
+    | 3 | a time is parted from the words its colon or its FOR points to | `REPORT 1000 FOR RU 1300 TAXI` |
+    | 3 | a brief is parted from the time straight after it, unless each time has its own after it | `VL 0900 BRIEF 1020 STEP` |
+    | 2 | an in-time comes after the brief, the step or the take-off beside it | `VL 1240 T/O RU 1000` |
+    | 2 | an in-time goes to nobody: whoever it is for has one | `IN 0900 VL STEP 1155; IN 1000 RU STEP 1255` |
+    | 2 | a time has only words that say neither what it is nor whose | `0900 VL / RU IN 1000 WX` |
+    | 1 | a stop stands between a time and its words | `VL 0900 (WX); IN 1000 RU, SIM 1500` |
+    | 1 | a brief's time stands between its word and a name | `0900 - VL 1020 BRIEF 1155 STEP 1000 - RU / BRIEF 1120, MASS BRIEF 1130` |
+    | 1 | a name stands on the other side of its time than the line's others | `SIM 0800 VL IN 0900. RU IN 1000` |
+
+  - **Mean.** A time with BRIEF, STEP or T/O is nobody's in-time (D4458); joined to IN TIME by `/`, `&` or AND, the two words share it.
+    `WAS 0800` and `UNTIL 0800` no longer hold. A time that says nothing of itself, after a brief's and later than it, runs on in that
+    list (`VL T/O 1240 RU 1340`: nobody is in); one earlier than it is an in-time (`VL BRIEF 1020 RU 1000`).
+  - **Gather.** Each formation has the pieces that name it, and of a piece's in-times the one that opens the line counts, else the one
+    with IN TIME, else the first (D4445). Something tried there and not read (`10.00`, `10AM`, `O900`, `1040Z`, `2590`) stops it: no
+    in-time, and no other is taken, but a try that opens the line gives way to a time beside IN TIME (`23.12 VL IN TIME 0900`). HR and
+    HRS are read as H is; TBC, TBD and TBA are no time, and one straight after them counts. Two formations, each with its own in-time,
+    are two lines (D4444), cut where a line is READ, so a row stored before its callsigns were typed reads right too; the two share the
+    line's number, and Auto sort goes by the earlier. The box shows it as two once it is changed and left; a visit writes nothing.
+  - **A callsign in a remark keeps its formation's meaning (D504):** `IN TIME 0900, VL TO DO WX` is VL's alone. One only spoken of
+    after a time of another's (`VL IN TIME 0900 AFTER RU`) is in by it too. A formation left out (`EXCEPT RU`) has no in-time from
+    that line and no note; left out of a brief (`BRIEF 1020 LESS RU`) it keeps the in-time.
   - **Which rows of a box join (`reportingLinesTyped`):** never one that says IN TIME again, names another formation, or is a
     brief's beside an in-time; nor where an in-time or its note would be lost. A time alone under a row ending in BRIEF, STEP or
     T/O is that word's.
@@ -223,7 +240,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     wave's in-time, only if it says IN TIME; one naming nobody only if it says IN TIME, one note for the wave (`fails` lists the
     formations); `RALLY AFTER IN TIME` and a line only about a brief, a step or a take-off never. `REPORT_EARLY`: more than 8 hours
     (`EARLY_INTIME`) before both the first take-off of those the line speaks for and the take-off of one it puts in.
-  Pinned: `engine/intimerule.test.ts`. The plan: `superpowers/plans/2026-12-23-intime-one-rule-plan.md`.
+  Pinned: `engine/intimerule.test.ts`, and `engine/intimeshare.test.ts`, the lists line by line, one line a fault and a rule. The plan, its
+  section 15 the reading rule: `superpowers/plans/2026-12-23-intime-one-rule-plan.md`.
   **Superseded by In-time / Rally below (D497–D507) and by the rule above; retained historical grammar.** The reader
   read the FIRST valid clock time in a line — `0900`, `09:00`, `0900H`,
   `09:00H`, `0900L`, `09:00L`, any case — and never misreads glued tokens
@@ -241,7 +259,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   INTIME is read too (`VL IN TIME0900`, `09:00IN TIME`); figures against any other word are still part of it
   (`FL240`, `SHOWTIME0900`), a clock before one (`0900RALLY`, `09:00VL`) told as unreadable. **Two lines typed in one
   box (D4318)** become two in-time lines where each has a time of its own, whatever its words (D4353); which joins which: `reportingLinesTyped`.
-  **One scan finds every clock of a line (23 Dec 26, `reporting.ts lineClocks`)**, for the reader, the colon, the joining and the bold (D4423) alike. The colon is
+  **One scan finds every clock of a line (23 Dec 26, `intimeread.ts lineClocks`)**, for the reader, the colon, the joining and the bold (D4423) alike. The colon is
   written time by time, only where the line then still reads the same times. **Straight after a label's number and colon a time of four
   figures takes a space with it (D4407, 23 Dec 26)**: `WAVE 1:0900` is saved `WAVE 1: 09:00`, in at 09:00, and so are `1:0900` and
   `RU IN TIME 10:0900`; a time the app reads is no label (`0900:0930`). A time with a colon of its own is read there too, only after

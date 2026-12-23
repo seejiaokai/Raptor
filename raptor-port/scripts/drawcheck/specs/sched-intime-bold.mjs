@@ -3,6 +3,8 @@
 // iPhone (WebKit), the Scheduler Board with two times in a line and two that are no time, and a published day.
 // A line drawn plain has no bold to measure, so the words' place and width stand for it here; that nothing else is bold is
 // seen by the pictures, compared dot for dot (record.mjs, and the drawing scripts run again on the build).
+// SINCE D4460 (23 Dec 26) the formations are bold with their time, which the drawings of record do not show: on the build a time's bold
+// is found by what it says (`markTimes`), never by its place among the bolds. The words after a bold name stand a little further right.
 // Record (from raptor-port/, PORT from `node scripts/gatelock.mjs port`, the scripts' own pictures to a scratch folder):
 //   HP_URL=http://localhost:PORT WALK_PORT=PORT HP_SHOTS=<scratch> DRAWCHECK_ORIGIN=http://localhost:PORT DRAWCHECK_DIST=<the drawn build> \
 //     DRAWCHECK_SPEC=scripts/drawcheck/specs/sched-intime-bold.mjs DRAWCHECK_APPROVED=docs/mock/2026-12-23-intime-bold DRAWCHECK_DRAWN_ON='8088690588' \
@@ -17,19 +19,21 @@ async function open(page, { origin, phone }) {
   await page.goto(origin + '/'); await I.calm(page); await I.LIB.login(page, 'a')
   return { page, phone }
 }
-const plain = (surf, lines) => async (page, o) => { const w = await open(page, o); await setLines(w, surf, 0, 0, lines); await place(w, surf, 0, 0) }
+/* the bolds that hold a time, marked in the page once it stands as it will be measured */
+const markTimes = page => page.evaluate(() => { for (const b of document.querySelectorAll('.itline b')) if (/\d:\d\d/.test(b.textContent)) b.setAttribute('data-bold-time', '') })
+const plain = (surf, lines) => async (page, o) => { const w = await open(page, o); await setLines(w, surf, 0, 0, lines); await place(w, surf, 0, 0); await markTimes(page) }
 const published = async (page, o) => {
   const w = await open(page, o)
   await setLines(w, 'week', 0, 0, ['VL IN TIME 08:45', 'RU IN TIME 09:50', U]); await publish(w)
   await setLines(w, 'week', 0, 0, ['VL IN TIME 09:00', 'RU IN TIME 09:50', U]); await publish(w)
-  await setLines(w, 'week', 0, 0, ['VL IN TIME 09:00', 'RU IN TIME 10:00', U]); await place(w, 'week', 0, 0)
+  await setLines(w, 'week', 0, 0, ['VL IN TIME 09:00', 'RU IN TIME 10:00', U]); await place(w, 'week', 0, 0); await markTimes(page)
 }
 const WORDS = ['words-place', 'colour', 'letters', 'text']
 const parts = (root, bolds) => {
-  const blk = `${root} .intimes[data-intimes="0|0"]`, same = (name, label, sel, nth, check, rel) => ({ name, label, draw: { sel, nth }, build: { sel, nth }, check, rel })
+  const blk = `${root} .intimes[data-intimes="0|0"]`, same = (name, label, sel, nth, check, rel, build = sel) => ({ name, label, draw: { sel, nth }, build: { sel: build, nth }, check, rel })
   return [same('lines', 'the In-time lines', blk, 0, ['size', 'fill']),
     ...[0, 1, 2].map(i => same('line' + (i + 1), `line ${i + 1}`, blk + ' .itline', i, ['place', 'size', ...WORDS], 'lines')),
-    ...bolds.map((n, i) => same('bold' + n, `line ${n}'s bold time`, blk + ' .itline b', i, ['place', 'size', ...WORDS], 'line' + n))]
+    ...bolds.map((n, i) => same('bold' + n, `line ${n}'s bold time`, blk + ' .itline b', i, ['place', 'size', ...WORDS], 'line' + n, blk + ' .itline b[data-bold-time]'))]
 }
 export default {
   name: 'The time the app uses is bold (D4423)',

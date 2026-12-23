@@ -35,19 +35,20 @@ describe('the lists, every line its wanted answer', () => {
   it('the designers\' attack lines', () => { expect(wrong(MINE)).toEqual([]) })
 })
 
-/* ONE SHORT LINE FOR EACH FAULT OF THE TABLE AND EACH RULE: with that one taken out, its line breaks */
+/* ONE SHORT LINE FOR EACH FAULT OF THE TABLE AND EACH RULE: with that one taken out, its line breaks. Three answers: a third
+   formation, TG, is in the wave */
 const TABLE: [string, string, string][] = [
-  ['loose', '1000 RU REPORT (T/O 1340) - VL IN 0900 BRIEF AT 1020', '0900 1000'],
-  ['unused', 'VL BRIEF 1020 IN 0900 RU BRIEF 1120 IN 1000', '0900 1000'],
+  ['loose', 'IN 0900 VL IN 1000 RU', '0900 1000 -'],
+  ['unused', 'SIM 0800 VL REPORT 0900 - 1000 RU REPORT BRIEF 1120 STEP 1255', '0900 1000'],
   ['bare', '0900 (VL) / BRIEF 1020 & RU BY 1000 (GYM FIRST)', '0900 1000'],
-  ['colon', '0900H: VL 1000H: RU', '0900 1000'],
+  ['colon', 'REPORT 1000 FOR RU 1300 TAXI', '- 1000'],
   ['beside', 'VL 0900 BRIEF 1020 STEP', '0900 -'],
   ['order', 'VL 1240 T/O RU 1000', '- 1000'],
   ['nobody', 'IN 0900 VL STEP 1155; IN 1000 RU STEP 1255', '0900 1000'],
-  ['remark', 'VL OFF SIM 0800, IN TIME 1000', '1000 -'],
-  ['apart', 'VL 0900, RU 1000', '0900 1000'],
+  ['remark', '0900 VL / RU IN 1000 WX', '0900 1000'],
+  ['apart', 'VL 0900 (WX); IN 1000 RU, SIM 1500', '0900 1000'],
   ['around', '0900 - VL 1020 BRIEF 1155 STEP 1000 - RU / BRIEF 1120, MASS BRIEF 1130', '0900 1000'],
-  ['turned', '0900 - VL 1020 BRIEF 1155 STEP 1000 - RU / BRIEF 1120, MASS BRIEF 1130', '0900 1000'],
+  ['turned', 'SIM 0800 VL IN 0900. RU IN 1000', '0900 1000'],
   ['a take-off only talked of', '0900 (VL), 1000 (RU) T/O AS PLANNED', '0900 1000'],
   ['a take-off talked of, then the next formation', '0900 VL T/O AS PLANNED 1000 RU', '0900 1000'],
   ['T/O REPORT is the take-off\'s', 'T/O REPORT 1240', '- -'],
@@ -56,18 +57,19 @@ const TABLE: [string, string, string][] = [
   ['WAS no longer holds', 'VL WAS 0800 NOW 0900', '0900 -'],
   ['a name only spoken of', 'VL IN TIME 0900 AFTER RU 1000 BRIEF', '0900 0900'],
   ['OTHERS and REST', 'VL IN TIME 0900, OTHERS 1000', '0900 1000'],
-  ['a name with words of its own', '0900 VL, RU TO DO WX', '0900 0900'],
+  ['a name with words of its own', '0900 1020 IN RU NOTAMS', '- 0900'],
   ['one each, in order', 'VL/RU 0900/1000', '0900 1000'],
   ['one each, words', 'BRIEF/IN TIME 1020/0900', '0900 0900'],
   ['the order of a day', 'VL T/O 1240 RU 1340', '- -'],
   ['a stop before the words', 'VL IN TIME, 1020H: MASS BRIEF', '- - n'],
   ['the time that opens the line', '0900 WX, VL IN TIME 1000', '0900 0900'],
-  ['a number that is no time', 'VL IN TIME 0900 RM 204, RU IN TIME 1000 RM 101', '0900 1000'],
+  ['a number that is no time', 'VL RM 204 REPORT 0900', '0900 -'],
+  ['a cut only where each part still says the same', '0900 (VL); 1000 REPORT RU, SIM 1500', '0900 1000'],
   ['figures against a callsign', 'VL0900', '- - n'],
   ['left out of a brief, not of the in-time', 'IN TIME 0900, BRIEF 1020 LESS RU', '0900 0900'],
 ]
 describe('the table of faults, and the rules', () => {
-  it.each(TABLE)('%s: %s', (_, line, want) => { expect(answer(line)).toBe(want) })
+  it.each(TABLE)('%s: %s', (_, line, want) => { expect(answer(line, want.split(' ').filter(x => x !== 'n').length === 3 ? THREE : TWO)).toBe(want) })
   it('D504 a callsign keeps its formation\'s meaning in remarks too: the line is that formation\'s', () => {
     for (const s of ['IN TIME 0900, VL TO DO WX', 'IN TIME 0900 VL BRIEF 1020', '0900H: FIRST WAVE IN TIME, VL TO DO WX/NOTAMS']) expect(answer(s), s).toBe('0900 -')
     for (const s of ['VL IN TIME 0900 MEET RU 1130', 'VL IN TIME 0900, STEP WITH RU']) expect(answer(s), s).toBe('0900 0900')

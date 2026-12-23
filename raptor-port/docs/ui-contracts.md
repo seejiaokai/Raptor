@@ -834,7 +834,7 @@ a real edit still commits, and an emptied cell still stores the blank.
 **The time the app uses is bold, wherever it stands, and the formations it applies to with it (D4423, D4460, D4463, 23 Dec 26; the drawings:
 `docs/mock/2026-12-23-intime-bold/`, `docs/mock/2026-12-23-intime-one-rule/`).** Every name of the line, wherever it stands; a whole wave's line, its
 time alone; a line that gives no in-time, nothing, so a mistyped name stays plain. `ui/html.ts intimeLineHTML`
-asks the one reader (`engine/reporting.ts readLine`), never a pattern of its own: of two times the one used, its H or L with
+asks the one reader (`readLine`, `engine/intimeread.ts` by way of `engine/reporting.ts`), never a pattern of its own: of two times the one used, its H or L with
 it, and both in a row read as two lines (D4444); a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
 amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
 draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words shown,

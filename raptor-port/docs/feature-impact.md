@@ -68,7 +68,7 @@ the board (drag), Edit Schedule's week and View-only Sched (the order shown, no 
 D1026 moved the rally into a box on each formation (`[RALLY-PER-FORMATION]`, live 19 Oct 26, archived).
 
 **Reporting flow added2 Oct26 (D497–D507):** existing `w.intimes` strings →
-`engine/reporting.ts readLine`, one in-time a line or a formation's piece of it (never a brief's, a step's or a take-off's time) + own-wave formation/activity scope (none of a standby wave's lines, 23 Dec 26:
+`readLine` (`engine/intimeread.ts`, through `engine/reporting.ts`), one in-time a line or a formation's piece of it (never a brief's, a step's or a take-off's time) + own-wave formation/activity scope (none of a standby wave's lines, 23 Dec 26:
 its rows' B or R, else START) → per-formation signed actual report → `events.ts` → workSpan/LONGDAY/Insights,
 crew-rest and SANS. Ordinary busy remains step/dekit; ~~OIL remains nominal
 reportLead/debrief~~ *(changed 6 Oct 26 — D591, D592, `[OIL-WORK-START]`: OIL reads the same resolved report —
@@ -96,6 +96,8 @@ Coverage: `docs/superpowers/specs/2026-10-02-rally-behaviour-register.md`.
 **What a line shows (D4460, D4462, 23 Dec 26):** the bold time and the formations bold with it (`html.ts intimeLineHTML`) come from
 `readLine` too, on Edit Schedule, the board, View-only Sched and a look back; the note under the box while a line is typed
 (`typingNote`) leaves out that box's `waits` alone. The seam: a new kind of note says whether it waits, in `reporting.ts`.
+**A new word on an In-time line (24 Dec 26):** teach it in `intimeread.ts` alone, as a word or a fault of the one table, with its line in
+`intimeshare.test.ts`; crew rest, the long day, OIL, the sort, the header, the notes, the box's join, the colon and the bold all follow.
 
 D510/D511 mint flow: existing resolved report, else earliest uncancelled valid
 take-off minus live reportLead → clock + live reportText → existing `it:` writer,
