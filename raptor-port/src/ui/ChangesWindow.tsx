@@ -22,7 +22,7 @@
    dots the panel says so in his words: "History on: Tap a gold dot on the schedule". */
 import { useFloatWin, phoneLayout, useIsFront, openKey, BOARD_BAR } from './floatwin'
 import { escRedraw, useEscWindow } from './sheetfocus'
-import { pressForward } from './winorder'
+import { bringForward, pressForward } from './winorder'
 import { closeChanges } from './changesopen'
 import { chgDrawn } from './windrawn'
 import { useVersion } from './useStore'
@@ -191,7 +191,7 @@ export function ChangesWindow() {
       // eslint-disable-next-line react-doctor/prefer-html-dialog -- the slim bar of the window below: a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose
       <div className={'chgwin bar' + (front ? ' front' : '')} ref={el} role="dialog" aria-label="Changes"
         onPointerDownCapture={() => pressForward('chg')}>
-        <button className="cw-barbtn" onClick={() => set({ bar: false })} aria-label={`Show the changes — ${n} change${n === 1 ? '' : 's'}`}>
+        <button className="cw-barbtn" onClick={() => { set({ bar: false }); bringForward('chg') }} aria-label={`Show the changes — ${n} change${n === 1 ? '' : 's'}`}>
           <span className="cw-barl">{histHere ? 'History on' : 'Changes'}</span><span className="cw-barn">{' · '}{n} change{n === 1 ? '' : 's'}</span>
           <span className="cw-show">Show ▴</span>
         </button>
