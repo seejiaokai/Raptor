@@ -2055,7 +2055,7 @@
   "name": "D4423: ...in the boxes drawn",
   "file": "src/ui/html.ts",
   "find": "${intimeLineHTML(t)}</span>`\n    +`<button",
-  "put": "${intimeLineHTML(t,null)}</span>`\n    +`<button",
+  "put": "${intimeLineHTML(t).replace(/<\\/?b>/g,'')}</span>`\n    +`<button",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
@@ -2065,7 +2065,7 @@
   "name": "D4423: ...on View-only",
   "file": "src/ui/html.ts",
   "find": ":`<span${m}>${intimeLineHTML(t)}</span>`",
-  "put": ":`<span${m}>${intimeLineHTML(t,null)}</span>`",
+  "put": ":`<span${m}>${intimeLineHTML(t).replace(/<\\/?b>/g,'')}</span>`",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
@@ -2075,7 +2075,7 @@
   "name": "D4423: ...in a box just left",
   "file": "src/ui/textedit.ts",
   "find": "intimeLineHTML(nv)",
-  "put": "intimeLineHTML(nv, null)",
+  "put": "intimeLineHTML(nv).replace(/<\\/?b>/g,'')",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
@@ -2095,7 +2095,7 @@
   "name": "D4423: ...in a box entered",
   "file": "src/ui/textedit.ts",
   "find": "intimeLineHTML(value == null ? '' : value)",
-  "put": "intimeLineHTML(value == null ? '' : value, null)",
+  "put": "intimeLineHTML(value == null ? '' : value).replace(/<\\/?b>/g,'')",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
