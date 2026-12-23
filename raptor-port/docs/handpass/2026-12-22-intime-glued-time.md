@@ -122,6 +122,16 @@ Astra 2 calls the press rescue's design wrong, so a fresh Fable redesigns (D4340
 3. **Q4, two quick ✕ on warnings:** the list moves up after the first, so the second takes the next one; older (the live app loses the first press as well). Filed with the other older oddities: [SCHED-PRESS-ODDITIES].
 4. **To tell him:** a WhatsApp message pasted with its stamp counts the stamp's time; an Excel cell of two lines copied with its neighbour is one line, RU then in at VL's time with no note. The live app reads both the same.
 
+### The re-walk of the midnight fault on this PC, and the code reads (23 Dec 26, 07:40 to 09:16)
+**Reproduced** in a real browser by a fresh Opus, mouse, desktop 1536: nine presses changed 149's day on fdd8a0eaf3 and none on 6d39ea2f6b (`D:/raptor-work/538/walks/rewalk-1.md`). The finger, the right button and the ordinary presses were not walked: the PC was another chat's.
+**The code reads (D4403), on 6d39ea2f6b, blind:** a fresh Fable, and a fresh Opus in Astra's seat (its allowance is out until 27 Dec, D3464: nothing owed). Neither could run a test file (the PC held).
+1. **Both: a section's or a wave's grip still reached the new squadron's day.** The first mend had failed, so a fresh Fable found the cause and redesigned (D4340): the week's own paint puts down what he holds and draws the new squadron's week whole, at once; no check at any button. Built smaller than designed, from one place (`ui/pagemove.ts`, 6de989009d, e96e797356; `ui/msq-move-putdown.test.tsx` replaces `msq-oldpage-press.test.tsx`).
+2. **Both, two halves of one: a row joining a line took its red note away** (`IN TIME RU 10:` over `WX/NOTAMS`): fixed, 2ea47e073d.
+3. **The Opus: a duty role picked by mouse left the caret nowhere:** fixed, 597dc98fb1; to be looked at in a browser.
+4. **The Fable: a press might skip the OIL question raised by leaving a box:** could not be made to happen (those boxes raise none, D739, D740); nothing changed.
+5. **The builder: a time half typed on the Scheduler Board at midnight is saved into the new squadron's day** (`board.ts boardChange`; older): being mended.
+Also: the Leave War's flash test looked once a second for a flash of 0.7 seconds; it now looks ten times a second (fce6246a59).
+
 ### The breaks
 `scripts/handpass/breaks/intime-glued-532.json`: 135, every one caught (GitHub, 51182145334, 51193616536, 51195782813). The first run left 31 uncaught: 29 rules had no test and have one now; 2 were taken out, another line doing the same job. 1 to 74 were not run again after the midnight mend, which touches none of their lines.
 
