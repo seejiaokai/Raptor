@@ -687,17 +687,24 @@ it.each(['the person window', 'neither'])('the OIL list opened from the bell clo
 it('first the list, then the board', () => {
   render(<SchedBoard />)
   act(() => openScheduler(1))
-  const heard = vi.fn()
+  const heard = vi.fn(), page = vi.fn()
   window.addEventListener('keydown', heard, true)
+  /* every other place a listener can stand: the document on the way down and up, and the window on the way up */
+  document.addEventListener('keydown', page, true); document.addEventListener('keydown', page); window.addEventListener('keydown', page)
   try {
     ring()
     expect(esc()).toBe(false)
-    /* heard on the window as a press already answered, never as one to answer (22 Dec 26: what counts presses there must know of it) */
+    expect(page, 'nothing of the page hears it').not.toHaveBeenCalled()
+    /* one place still does, the window on the way down, and only as a press already answered: a double tap's two halves are told apart by the
+       keys counted there (his design lesson 51, D2112: one press, one thing; ui/sheetfocus.ts take) */
     expect(heard.mock.calls.map(([e]) => (e as Event).defaultPrevented)).toEqual([true])
     expect(list()).toBeNull()
     expect(SBDAY).toBe(1)
     expect(find('#schedBoard:not([hidden])')).toBeTruthy()
-  } finally { window.removeEventListener('keydown', heard, true) }
+  } finally {
+    window.removeEventListener('keydown', heard, true)
+    document.removeEventListener('keydown', page, true); document.removeEventListener('keydown', page); window.removeEventListener('keydown', page)
+  }
   esc()
   expect(SBDAY).toBeNull()
   expect(find('#schedBoard:not([hidden])')).toBeNull()

@@ -31,11 +31,20 @@ async function drag() {
   await settle()
 }
 const balances = async () => { await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances') }
+const gear = async () => { await goLeaveWar(); await press(tid('settings-open'), 'the gear') }
 const WAR: Record<string, Door> = {
   'Selected days (does not block)': { open: drag },
   'a person\'s window (does not block)': { open: async () => { await balances(); await press($('[data-testid^="bal-name-"]'), 'a name') } },
   'Grades (does not block)': { open: async () => { await balances(); await press(tid('bal-grades'), 'Grades…') } },
   'the Events list (blocks)': { open: async () => { await goLeaveWar(); await press(tid('settings-open'), 'the gear'); await press(tid('settings-events'), 'Events…') } },
+  'the war\'s Settings (blocks)': { open: gear },
+  'a counter\'s form (blocks)': { open: async () => { await gear(); await press(tid('counter-add'), '+ Counter') } },
+  'one event\'s sheet (blocks)': { open: async () => { await gear(); await press(tid('event-add'), '+ Event') } },
+  'a day\'s own window (blocks)': { open: async () => { await goLeaveWar(); await press(tid(`cell-${PID.ranger}-2026-07-20`), 'an empty day') } },
+  /* what opens inside a window of the war's: a part of it, and the window keeps Tab (the read of 23 Dec 26) */
+  'Open for bidding, its exact days': { open: async () => { await goLeaveWar(); await press(tid('open-chip'), 'Open for bidding'); await press(tid('od-more'), 'exact days') } },
+  'the ⋯ menu of Selected days': { open: async () => { await drag(); await press(tid('sel-more'), '⋯') } },
+  'a group\'s colours in Settings': { open: async () => { await gear(); await press(tid('gadd-q:scDay'), '+ SC DAY') } },
   'the war\'s Legend': { open: async () => { await goLeaveWar(); await press(tid('legend-open'), 'Legend') } },
 }
 /* the Calendar itself is what everything is opened beside. "Leave filed on the Inputs page" is opened there by a member, who has no Calendar: here

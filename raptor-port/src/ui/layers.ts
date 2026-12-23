@@ -77,7 +77,7 @@ export const blocks = (n: HTMLElement): boolean => {
 }
 
 export interface Standing { at: number; box: () => HTMLElement | null; inPlace?: boolean }
-interface Node { el: HTMLElement; own: number; place: number; up: Node | null; still: boolean }
+interface Standee { el: HTMLElement; own: number; place: number; up: Standee | null; still: boolean }
 
 const unlisted = new WeakMap<HTMLElement, number>()
 const wrote = new Map<HTMLElement, string>()          // what each box's own style said before this file wrote on it
@@ -109,12 +109,12 @@ const ownLayer = (el: HTMLElement): { own: number; still: boolean } => {
 
 /** DRAW THE LIST: called by the list itself each time it changes (ui/sheetfocus.ts), by nobody else. */
 export function drawOrder(list: readonly Standing[]): void {
-  const nodes = new Map<HTMLElement, Node>()
-  const node = (el: HTMLElement): Node => {
+  const nodes = new Map<HTMLElement, Standee>()
+  const node = (el: HTMLElement): Standee => {
     const had = nodes.get(el)
     if (had) return had
     const up = frameOf(el.parentElement)
-    const n: Node = { el, ...ownLayer(el), place: 0, up: up ? node(up) : null }
+    const n: Standee = { el, ...ownLayer(el), place: 0, up: up ? node(up) : null }
     nodes.set(el, n)
     return n
   }
@@ -123,7 +123,7 @@ export function drawOrder(list: readonly Standing[]): void {
     if (!b || !b.isConnected) continue
     /* a row or a bar of the page brings forward the window it is in, never the page itself */
     const el = x.inPlace ? b.closest<HTMLElement>(OVER_PAGE) : frameOf(b) ?? b
-    for (let n: Node | null = el ? node(el) : null; n; n = n.up) n.place = Math.max(n.place, x.at)
+    for (let n: Standee | null = el ? node(el) : null; n; n = n.up) n.place = Math.max(n.place, x.at)
   }
   /* a strip pinned under the app's top bar tucks a few points of itself behind the bar's foot (Admin → Users'): risen, it would cover the foot, so
      the bar goes with it, just above it */
@@ -150,7 +150,7 @@ export function drawOrder(list: readonly Standing[]): void {
   }
   /* a strip in a strip carries the same number: which of the two makes the layer can depend on the screen's width (Admin → Users' top), and a
      number on a box that makes none does nothing */
-  const top = (n: Node): Node => (n.up?.el.matches(RISING) ? top(n.up) : n)
+  const top = (n: Standee): Standee => (n.up?.el.matches(RISING) ? top(n.up) : n)
   for (const n of nodes.values()) if (n.el.matches(RISING) && top(n) !== n) { const z = drawn.get(top(n).el); if (z != null) drawn.set(n.el, z) }
   for (const el of [...wrote.keys()]) if (!drawn.has(el)) lay(el, null)
   for (const [el, z] of drawn) lay(el, z)

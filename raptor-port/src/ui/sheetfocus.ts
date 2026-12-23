@@ -1,4 +1,7 @@
-/* A QUESTION SHEET TAKES THE KEYBOARD WHEN IT OPENS — AND KEEPS IT (W12, the Codex stack check, 5–6 Oct 26).
+/* THE APP'S ONE LIST OF WHAT ESCAPE CLOSES (his D2112, D4258): what is up, in the order he opened it or brought it forward. The next Escape closes the
+   newest thing he can see (`front`), the same order is drawn on the screen (ui/layers.ts), and what takes the page away keeps Tab. What joins, and how:
+   docs/ui-contracts.md. The oldest part of the file, and why it began here:
+   A QUESTION SHEET TAKES THE KEYBOARD WHEN IT OPENS — AND KEEPS IT (W12, the Codex stack check, 5–6 Oct 26).
    The confirmation sheets — the OIL question, the upchit one, "covers other days", "no medical document", and on the
    Scheduler Board the cancel-reason and Sort all dialogs — are drawn over whatever surface asked for them, and none
    took focus: the caret stayed where it was, behind the sheet. From the schedule's own text boxes that meant typed
@@ -49,7 +52,8 @@ export function useTurn(open: unknown): Turn {
   return next
 }
 const isOpen = (open: unknown): boolean => open != null && open !== false
-const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'
+/** what Tab stops at (the Scheduler Board adds what is typed in on the page: boardescape.ts) */
+export const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'
 /* WHO KEEPS TAB: WHAT TAKES THE PAGE AWAY. A thing that says so (`holds`), or that draws a shade (ui/layers.ts blocks): then nobody has to
    remember to say it, and the day's details, Traffic, the jump to a week and the Tracker's Show All, which had not, let Tab walk out onto
    buttons under their shade (walks W1 E-03 and W3, 23 Dec 26). A movable window opened over such a thing has no page behind it to give the keys

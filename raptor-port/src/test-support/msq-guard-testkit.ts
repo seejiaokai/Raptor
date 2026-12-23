@@ -140,7 +140,8 @@ export async function press(el: Element | null, what = 'the control') {
   /* the click carries its count (detail 1), as a person's press does: a click with no count is what a key on a focused
      button sends, and the menus read it so (ui/SquadronMenu.tsx, ui/Drawer.tsx — `e.detail === 0` opens their list by the
      keys, the keys put on a row). A press that is meant as a key is the drops kit's keyPress (chat A297, KR-3) */
-  await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!, { detail: 1 }) })
+  /* (and it lets go: a finger left down on the Leave War's grid becomes a hold, a block of days in the hand, which Escape gives up first) */
+  await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.pointerUp(el!); fireEvent.mouseUp(el!); fireEvent.click(el!, { detail: 1 }) })
   await settle()
 }
 /* a tap on a calendar's day: the press and the lift in one moment, then the click a browser sends (inputscal.test.tsx) */
