@@ -693,6 +693,34 @@ test('line 5: the shell reader keeps every word\'s place in the typed text', () 
     assert.ok(cmd.startsWith(cmd.includes('last') ? 'last' : cmd.endsWith('q') ? 'q' : 'node --test', last.starts[0]), JSON.stringify(last))
   }
 })
+test('cause A: a quoted command line is taken only where every shell reads it alike, and all else is refused before anything runs', async () => {
+  const { howToStart, unlike } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
+  // what every shell reads alike: plain words, "…" words, && between checks, output to a file
+  for (const c of [T + ' && ' + T, 'npm run build && npx vitest run src/a.test.ts -t "bad one"', 'node --test --test-name-pattern "it\'s (a|b) ^x; y & z <w> *?" a.test.mjs', 'node D:\\x\\a.mjs > D:/logs/a.log 2>&1 && ' + T,
+    'node "D:\\a b\\c.mjs" --flag=1,2 @scope/x', T + ' >> a.log 2>&1', T + ' 1>&2', 'cd raptor-port && npm run test:e2e -- e2e/a.spec.ts e2e/b.spec.ts']) { assert.equal(unlike(c), null, c); assert.equal(howToStart([c]).opts?.shell, true, c) }
+  // THE FAMILY: the ways the two shells differ, a row each: what is typed, and the sign the refusal names
+  for (const [c, sign] of [[T + " -t 'bad one'", "'"], [T + '\n&& ' + T, '\n'], [T + '\r\n' + T, '\r'], [T + ' 2>&1 | tail -4 && ' + T, '|'], [T + '; ' + T, ';'], [T + ' & ' + T, '&'], [T + ' || ' + T, '|'],
+    ['node $FILE x', '$'], ['node "$FILE" x', '$'], ['node $(ls) x', '$'], ['node `ls` x', '`'], ['node "%NAME%" x', '%'], ['node %NAME% x', '%'], ['node a^b x', '^'], ['node --test *.test.mjs', '*'], ['node a?.mjs x', '?'], ['node ~/a.mjs x', '~'],
+    [T + ' # note', '#'], ['(' + T + ')', '('], ['node {a,b}.mjs x', '{'], ['node x < in.txt', '<'], ['node !x y', '!'], ['node "a\\"b" x', '\\'], ['node a\\"b x', '\\'], [T + ' &> a.log', '&'], [T + ' >& a.log', '&'], ['node [ab].mjs x', '['], ['node "a b', '"'],
+    ['node \u2014x y', '\u2014']]) {
+    assert.equal(unlike(c)?.sign, sign, JSON.stringify(c))
+    assert.match(howToStart([c]).refused, /^gatelock: a quoted command line is run by the system's own shell[^]*and this one holds [^]* Put the command in a script file[^]*Nothing ran\.$/, c)
+  }
+  // Windows PowerShell takes the double quotes out of a quoted command: it arrives as several words, and the answer says so
+  assert.match(howToStart(['node --test --test-name-pattern bad', 'one a.test.mjs && node --test b.test.mjs']).refused, /^gatelock: the command after "--" arrived as 2 words, and the first is a command line of its own \("node --test --test-name-pattern bad"\)[^]*Windows PowerShell[^]*script file[^]*Nothing ran\.$/)
+  // a program whose own path holds a space is a program still
+  assert.equal(howToStart([process.execPath, '--version']).refused, undefined)
+})
+test('cause A 2: a cd to another drive inside a quoted command line, which Windows leaves undone without a word, is refused', async () => {
+  const { strayCd, howToStart } = await import('./start-words.mjs'), D = 'D:\\work\\copy', T = 'node --test a.test.mjs'
+  for (const c of ['cd C:/x && ' + T, 'cd C:\\x && ' + T, 'cd "c:/a b" && ' + T, T + ' && cd  C:/x && ' + T, 'chdir C:/x && ' + T]) assert.equal(strayCd(c, D)?.toLowerCase(), 'c:', c)
+  for (const c of ['cd D:/x && ' + T, 'cd d:\\x && ' + T, 'cd raptor-port && ' + T, 'cd .. && ' + T, 'node C:/x/a.mjs && ' + T, 'node a.mjs "cd C:/x"', T]) assert.equal(strayCd(c, D), null, c)
+  // a folder with no drive (Linux) has none to leave
+  assert.equal(strayCd('cd C:/x && ' + T, '/home/x'), null)
+  if (process.platform !== 'win32') return
+  const there = /^c:/i.test(process.cwd()) ? 'D:' : 'C:'
+  assert.match(howToStart(['cd ' + there + '/x && ' + T]).refused, /^gatelock: [^]*a folder for each drive[^]*--in "<the folder>"[^]*Nothing ran\.$/)
+})
 test('line 6: exec hands every word over whole, or says aloud that it cannot, before anything is waited for', { timeout: 60_000 }, async t => {
   const { howToStart, startWords } = await import('./start-words.mjs'), dir = folder(t), win = process.platform === 'win32'
   fs.writeFileSync(join(dir, 'argv.mjs'), 'console.log(JSON.stringify(process.argv.slice(2)))')

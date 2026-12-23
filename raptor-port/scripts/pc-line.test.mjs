@@ -315,6 +315,13 @@ test('sixth 1: a just-freed mark a millisecond or two ahead of the clock counts 
   t.mock.method(Date, 'now', () => now)
   await assert.rejects(w.ask('claude/one', { waitMs: 400 }), /PC BUSY/)
 })
+test('sixth 2: a just-freed mark further ahead of the clock than two readings apart can be is no mark', async t => {
+  const w = world(t), now = Date.now(), at = (now + 500) / 1000
+  fs.writeFileSync(join(w.root, 'freed'), '')
+  fs.utimesSync(join(w.root, 'freed'), at, at)
+  t.mock.method(Date, 'now', () => now)
+  await w.ask('claude/one', { waitMs: 400 })
+})
 test('read 3: a walk past its usual length and over five minutes old ends the ask at once', async t => {
   const w = world(t), began = Date.now()
   w.history(join(w.root, 'history.jsonl'), 'walk a.mjs', MINUTE)

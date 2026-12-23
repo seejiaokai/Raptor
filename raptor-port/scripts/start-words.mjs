@@ -34,12 +34,37 @@ function programFile(name) {
 const quote = a => /^[\w+=:,./\\-][\w@+=:,./\\-]*$/.test(a) ? a : '"' + a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, '$1$1') + '"'
 const psQuote = a => "'" + a.replace(/['\u2018\u2019\u201a\u201b]/g, m => m + m) + "'"
 const no = why => ({ refused: `gatelock: ${why} Nothing ran.` })
+/* What every shell reads alike in a command line: plain words, a "…" word holding nothing a shell fills in or ends on, spaces, && between
+   checks, output sent to a file. A quoted command is read by the system's own shell, on Windows a third language beside the chat's two.
+   The list of what differs there has no end (a ' is a letter, a line end stops it, a ; joins nothing, % and ^ are eaten, * is not filled
+   in), so this is the list of what does NOT differ, and all else is refused before anything waits or runs. A pipe is left out on purpose:
+   behind one the launcher is given the last program's result, and a failed check ends as passed. */
+const ALIKE = /^(?:[\w@+=:,.\/ \t-]|\\(?!["\\])|"(?:[^"%$`\\\r\n]|\\(?!["\\]))*"|&&|>>?(?:&[12](?![\w.]))?)*/
+/** Where a quoted command line stops being what every shell reads alike: { at, sign }, or null where all of it is. Inside a "…" word the
+ *  sign is what spoils it, not its opening quote. */
+export function unlike(text) {
+  const at = ALIKE.exec(text)[0].length, inside = text[at] === '"' ? /[%$`\\\r\n]/.exec(text.slice(at + 1)) : null
+  return at >= text.length ? null : inside ? { at: at + 1 + inside.index, sign: inside[0] } : { at, sign: text[at] }
+}
+/** The drive a `cd` in a quoted command line names, where it is not the one the command starts on: Windows' shell keeps a folder for each
+ *  drive, so `cd C:/x` typed on D: goes nowhere, says nothing and ends well, and the check after it runs, and may pass, in the wrong folder. */
+export function strayCd(text, cwd = process.cwd()) {
+  const on = /^[A-Za-z]:/.exec(cwd)?.[0].toLowerCase()
+  return on ? [...text.matchAll(/(?:^|&&)\s*(?:cd|chdir)\s+"?([A-Za-z]:)/gi)].map(m => m[1]).find(d => d.toLowerCase() !== on) ?? null : null
+}
 
 /** What to start for these words: { file, args, opts } for spawn, or { refused }, said before anything is waited for. One word
  *  holding a space is a whole command line, for the system's own shell, unless it is a file's name. */
 export function howToStart(words) {
-  if (words.length === 1 && /\s/.test(words[0]) && !isFile(resolve(words[0]))) return { file: words[0], args: [], opts: { shell: true } }
+  if (words.length === 1 && /\s/.test(words[0]) && !isFile(resolve(words[0]))) {
+    const odd = unlike(words[0]), drive = strayCd(words[0])
+    if (!odd && drive) return no(`a quoted command line is run by the system's own shell, and Windows' shell keeps a folder for each drive: from here (${process.cwd().slice(0, 2)}) a cd to ${drive} goes nowhere and says nothing, so the check after it would run in the wrong folder. Give the launcher the folder instead: --in "<the folder>" before the --, or put the command in a script file.`)
+    return odd ? no(`a quoted command line is run by the system's own shell, not by yours, and Windows' shell reads by other rules: a ' is a letter to it, it stops at a line end, a ; joins nothing, and behind a pipe a check's result is lost in any shell (send its output to a file with > instead). So only what every shell reads alike is taken (plain words, "quoted words", && between checks, > to a file), and this one holds ${JSON.stringify(odd.sign)} after ${JSON.stringify(words[0].slice(Math.max(0, odd.at - 40), odd.at))}. Put the command in a script file, where a check that fails must still end it (&& in Bash), and give the launcher the file: bash "<the file>", or "<the file>.ps1".`)
+      : { file: words[0], args: [], opts: { shell: true } }
+  }
   const [first, ...args] = words, name = /\s/.test(first) && isFile(resolve(first)) ? resolve(first) : first
+  // Several words, the first a command line: Windows PowerShell has taken the double quotes out of a quoted command on its way here.
+  if (/\s/.test(first) && !isFile(resolve(first))) return no(`the command after "--" arrived as ${words.length} words, and the first is a command line of its own (${JSON.stringify(first)}). A quoted command with double quotes inside it is broken up like this by Windows PowerShell on its way to a program. Put the command in a script file and give the launcher the file.`)
   const file = programFile(name), verbatim = { windowsVerbatimArguments: true }
   if (file && process.platform !== 'win32') return { file: name, args, opts: {} }
   const direct = (exe, list) => ({ file: exe, args: list.map(quote), opts: { ...verbatim, argv0: '"' + exe + '"' } })

@@ -294,10 +294,10 @@ export const say = {
     // A frozen copy has no branch: named by nobody, the check is nobody's in the record.
     const blanks = safe(facts.branch ?? '') ? '<what>' : '<branch> (this folder has none: your chat\'s number does) and <what>'
     const fill = why ? 'Put the reason in place of ' + TYPED + ', fill in ' + blanks : 'Fill in ' + blanks
-    const { text, change, file, first, run } = facts.line?.(why) ?? {}
+    const { text, change, file, first, run, kept } = facts.line?.(why) ?? {}
     if (change) return `${reason}First change the command: ${change}. Then run it again: this guard gives the whole line.`
     if (file) return `${reason}No whole line can be given: ${file}. Put the command in a script file: its first line\n${first}\n` +
-      `then your whole command exactly as you typed it. In the background, give the launcher that file. ${fill}, and the file's path:\n${say.front({ ...facts, why })} ${run}`
+      `then your whole command exactly as you typed it.${kept ? ' Typed so, a loop ends as its last turn did: where an earlier turn\'s failure must count, keep each turn\'s result in the file and end it as failed.' : ''} In the background, give the launcher that file. ${fill}, and the file's path:\n${say.front({ ...facts, why })} ${run}`
     if (text) return `${reason}In the background, your command with the launcher in front of that step. ${fill}; change nothing else:\n${text}`
     return `${reason}In the background, from the same folder, type your command again with this in front of the step that started this run. ${fill}:\n${say.front({ ...facts, why })}`
   },
@@ -504,16 +504,19 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  const groups = []; const braces = []; let seen = []; let round = 0; let ahead = ''; let deep = []; let head = true; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
+  const groups = []; const braces = []; let seen = []; let round = 0; let ahead = []; let fresh = true; let head = true; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
   const enter = (g) => { groups.push(g); seen.push(g); };
   // Is the PowerShell block that opens here a loop's? By the first word of its statement (the word joined to the brace, where that is the
-  // first), or by a word of its own step. A quoted word and a word inside ( … ) name nothing (`if ($mode -eq 'for') {`), and % is the
-  // remainder sign anywhere but first (`if ($i % 2) {`). `deep`: how many ( were open where each word of the step ended.
-  const psLoop = () => PS_LOOPS.test(word && !lead && !round && !words.length ? word : ahead) || [...words, word].some((x, j) => x !== '%' && !(qs[j] ?? lead) && !(deep[j] ?? round) && PS_LOOPS.test(x));
+  // first), or by a loop's word later in that statement: each AT THE BLOCK'S OWN BRACKET DEPTH. So a loop inside ( … ) or @( … ) is one,
+  // and a word of the ( … ) before a block names nothing (`if (Get-Alias foreach) {`). A quoted word names nothing (`if ($mode -eq
+  // 'for') {`), and % is the remainder sign anywhere but first (`if ($i % 2) {`). `ahead[n]`: that word for the statement open at
+  // depth n, kept over the ; inside `for (…;…;…)` and over a line end, or the word its ( is joined to (`$x.ForEach({`); `fresh`: the
+  // next word is a statement's first.
+  const psLoop = () => PS_LOOPS.test((word && !lead && fresh ? word : ahead[round]) ?? '') || !lead && word !== '%' && PS_LOOPS.test(word);
   const endWord = (end) => {
     if (word || has) {
-      if (ps) { if (!round && !words.length) ahead = lead ? '' : word; deep.push(round); }
+      if (ps) { if (fresh || !lead && word !== '%' && PS_LOOPS.test(word)) ahead[round] = lead ? '' : word; fresh = false; }
       else if (head && !lead) { if (OPENS.test(word)) enter({ k: word, loop: LOOPS.test(word) }); else if (CLOSES.test(word)) groups.pop(); }
       head &&= !lead && JOINS.test(word);
       ends.push(end); starts.push(at);
@@ -521,22 +524,23 @@ export function parse(cmd, tool) {
     }
     word = ''; has = false; lead = false;
   };
-  const endStep = (end, piped, left, joined) => {
+  // `and`: the step is joined to the next by &&, so the next runs only where this one worked
+  const endStep = (end, piped, left, joined, and) => {
     endWord(end); head = true; const d = groups.length;
     let lead = 0; while (lead < words.length && !qs[lead] && JOINS.test(words[lead])) lead++;
     const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, and: !!and, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
     // `{ …; } &` ends in an empty step: the & is the last one's
     // a } alone closes the step before it: that one ends here, at this depth, joined or not
     else if (steps.length && d < steps.at(-1).d) Object.assign(steps.at(-1), { d, joined: !!joined });
     if (left && steps.length) Object.assign(steps.at(-1), { left: true, leftAt: d });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
-    words = []; qs = []; subs = []; ends = []; starts = []; deep = [];
+    words = []; qs = []; subs = []; ends = []; starts = [];
   };
-  const newStep = (at) => { stepStart = at; pipeIn = nextPipe; seen = [...groups]; };
+  const newStep = (at) => { stepStart = at; pipeIn = nextPipe; seen = [...groups]; fresh = true; };
   const recorded = () => st.some((e) => e.start >= 0);
   const open = (k, start) => st.push({ k, start: recorded() ? -1 : start });   // only the outermost is read on its own
   const close = (i) => { const e = st.pop(); if (e.start >= 0) subs.push(s.slice(e.start, i)); };
@@ -600,7 +604,7 @@ export function parse(cmd, tool) {
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
       // The call sign & outside ( … ) starts a statement with no word of its own: the block behind it (`& { … }`) is nobody's loop.
       // Every other statement puts its own first word in `ahead`'s place.
-      endStep(at, piped, left, !left); newStep(i + 1); if (!round) ahead = ''; continue;
+      endStep(at, piped, left, !left, c === '&' && s[at + 1] === '&'); newStep(i + 1); ahead[round] = ''; continue;
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
     if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
@@ -608,7 +612,7 @@ export function parse(cmd, tool) {
     // statement the block belongs to, kept over the ( … ) and the line end between them: `for ($i = 0; …) {`, and a { on a line of its own.
     if (ps && c === '{') { const block = !/[@$]$/.test(word) && { k: c, loop: psLoop() }; braces.push(block); if (block) { endStep(i, false); enter(block); newStep(i + 1); continue; } }
     else if (ps && c === '}' && braces.pop()) { endStep(i, false); groups.pop(); newStep(i + 1); continue; }
-    if (c === '(' || c === ')') { endWord(i); if (ps) round = Math.max(0, round + (c === '(' ? 1 : -1)); else if (c === '(') enter({ k: c, loop: false }); else if (groups.at(-1)?.k === '(') groups.pop(); continue; }
+    if (c === '(' || c === ')') { const joined = c === '(' && !lead ? word : ''; endWord(i); if (ps) { round = Math.max(0, round + (c === '(' ? 1 : -1)); fresh = c === '('; if (fresh) ahead[round] = joined; } else if (c === '(') enter({ k: c, loop: false }); else if (groups.at(-1)?.k === '(') groups.pop(); continue; }
     if (/\s/.test(c)) { endWord(i); continue; }
     word += c;
   }

@@ -1164,7 +1164,7 @@ test('third 3: what is left running is seen where the launcher stands in $( … 
 })
 // The guard's advice, word for word. 'third 4' holds the guard to it; 'fifth 5' follows each sentence for real, in both shells, and names
 // the sentence beside the lines that follow it: new words here mean new lines there.
-const ADVICE = 'Keep each check in the foreground, started by its own name: the tool itself can put the whole command in the background. Several checks go behind one launcher as one quoted command, joined with &&, so that the first to fail ends it with its code; several test files written for node --test go to one node --test, which runs them side by side. A server a check needs is started in a call of its own, which the tool puts in the background, and stopped when the check has ended.'
+const ADVICE = 'Keep each check in the foreground, started by its own name: the tool itself can put the whole command in the background. Several checks go behind one launcher as one quoted command of plain words, joined with &&, so that the first to fail ends it with its code (a command it could not run as typed the launcher refuses, and that one goes in a script file); several test files written for node --test go to one node --test, which runs them side by side. A server a check needs is started in a call of its own, which the tool puts in the background, and stopped when the check has ended.'
 test('third 4: only what is really left running is called so: a check may start its own server, and wait for its own parts', () => {
   const at = c => told(c, 'Bash', world(), PORT)
   for (const c of ['npm run build; npx vite preview --port 4173 & npm run smoke:tracker; kill %1', 'npm run build\nnpx vite preview --port 4173 &\nsleep 5\nnpm run perf\nkill %1', 'npx vitest run src/a.test.ts; node server.mjs & sleep 1; kill %1', TWO_FILES + '; node server.mjs & sleep 1; kill %1',
@@ -1232,26 +1232,57 @@ test('fifth 1: a folder step is taken back where the shell takes it back, so a p
   assert.match(told('cd ../one; git log -1; cd -; git push', 'PowerShell', w, '/repo/other'), /would land on main/)
   assert.equal(told('cd ../third; git log -1; cd -; git push', 'PowerShell', w, '/repo/one'), 'let through')
 })
-test('sixth 1: a folder held in a name is read for what the name holds, and one nobody can know is said to be so', () => {
+test('sixth 1: a folder is followed for a push only where it is written out in plain letters; from any other folder step on, a push that leans on its folder is told to name its branch', () => {
   const safe = cwd => /other/.test(cwd ?? ''), w = { ...TRACKS_MAIN, branch: cwd => safe(cwd) ? 'claude/other' : 'claude/job', config: (cwd, k) => safe(cwd) ? null : TRACKS_MAIN.config(cwd, k) }
-  // typed in the safe folder, run in the one that tracks main
-  for (const [c, tool] of [['W=/repo/one; cd "$W" && git push'], ['W=/repo/one; git -C "$W" push'], ['W=/repo/one; cd ${W} && git push'], ['ROOT=/repo; W="$ROOT/one"; cd "$W" && git push'], ['export W=/repo/one; pushd "$W"; git push'],
-    ["$w = '/repo/one'; git -C $w push", 'PowerShell'], ["$W = '/repo/one'; Set-Location $w; git push", 'PowerShell'], ['Set-Location -ErrorAction Stop /repo/one; git push', 'PowerShell'], ["$w = '/repo/one'; Push-Location -ea Stop -Path $w; git push", 'PowerShell']])
+  const LOST = /refused — where this push lands cannot be read\.\nWhy: this guard cannot tell which folder it runs in \("[^\n]*": [^\n]+\), and [^\n]+\.\nName the branch, which is right in any folder:\n {2}git push origin HEAD:refs\/heads\/<this branch>$/
+  // plain letters are followed, both ways round, in both shells
+  for (const [c, tool] of [['cd /repo/one && git push'], ['git -C /repo/one push'], ['cd ../x; cd /repo/one; git push'], ['Set-Location -ErrorAction Stop /repo/one; git push', 'PowerShell'], ['Push-Location -ea Stop -Path /repo/one; git push', 'PowerShell']])
     assert.match(told(c, tool, w, '/repo/other'), /would land on main/, c)
-  // and the other way round: typed in the folder that tracks main, run in the safe one
-  for (const [c, tool] of [['W=/repo/other; cd "$W" && git push'], ['W=/repo/other; git -C "$W" push'], ["$w = '/repo/other'; git -C $w push", 'PowerShell'], ['Set-Location -ErrorAction Stop /repo/other; git push', 'PowerShell']])
-    assert.equal(told(c, tool, w, '/repo/one'), 'let through', c)
-  // a folder nobody can know before the command runs: a push whose landing depends on it is refused in true words, with the way out
-  const LOST = /refused — where this push lands cannot be read\.\nWhy: it runs in a folder this guard cannot know before the command runs \("[^"]*"\), and [^\n]+\.\nName the branch, which is right in any folder:\n {2}git push origin HEAD:refs\/heads\/<this branch>$/
-  for (const [c, tool] of [['cd "$(git rev-parse --show-toplevel)" && git push'], ['cd "$WT" && git push'], ['git -C "$WT" push -u origin HEAD'], ['for d in a b; do cd "$d" && git push; done'], ['Set-Location $wt; git push', 'PowerShell'], ['git -C $env:WT push', 'PowerShell']])
-    for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, tool, w, from), LOST, c)
-  // one that names its branch is right in any folder; a folder known again is read again; a push that sends nothing is not asked
-  for (const c of ['cd "$WT" && git push origin HEAD:refs/heads/claude/x', 'git -C "$WT" push origin claude/x', 'cd "$WT"; cd /repo/other; git push', 'cd "$WT" && git push --dry-run']) assert.equal(told(c, 'Bash', w, '/repo/one'), 'let through', c)
-  // a folder that is not there when the hook asks is no better known (the real reader looks; a stand-in that cannot look is believed)
+  for (const [c, tool] of [['cd /repo/other && git push'], ['git -C /repo/other push'], ['Set-Location -ErrorAction Stop /repo/other; git push', 'PowerShell']]) assert.equal(told(c, tool, w, '/repo/one'), 'let through', c)
+  // THE FAMILY. Every way a name comes to hold a folder (SET) by every way a push leans on a folder that is not written out (USE), typed
+  // in either folder: none is believed, whatever the name held before. The first row of each SET is one the guard could read, on purpose:
+  // one rule, and no reading that can fall behind the shell.
+  const SET = { Bash: ['W=/repo/other; ', 'W=/repo/one; W=/repo/other; ', 'W=/repo; W+=/other; ', 'W=/repo/other; unset W; ', 'W=/repo/other; read W < f; ', 'W=/repo/other; for W in /repo/one; do :; done; ', 'W=/repo/one; (W=/repo/other; ls); ',
+      'W=/repo/one; [ -d none ] && W=/repo/other; ', 'W=/repo/one; if [ -d none ]; then W=/repo/other; fi; ', 'W=$(git rev-parse --show-toplevel); ', 'export W=/repo/other; ', ''],
+    PowerShell: ["$w = '/repo/other'; ", "$w = '/repo'; $w = Join-Path $w 'other'; ", "$w = '/repo'; $w += '/other'; ", "$w = '/repo/one'; if (Test-Path none) { $w = '/repo/other' }; ", '$w = (git rev-parse --show-toplevel); ', '$w = Get-Location; ', "[string]$w = '/repo/other'; ", ''] }
+  const USE = { Bash: ['cd "$W" && git push', 'cd $W; git push', 'cd ${W} && git push', 'cd "${W%/}" && git push', 'cd "${W:-/repo/other}" && git push', 'git -C "$W" push', 'pushd "$W" && git push origin HEAD', 'cd "$W" && cd .. && git push', 'cd "$W/.." && git push',
+      "bash -c 'cd \"$W\" && git push'", "bash -c 'git -C \"$W\" push'", 'cd "$PWD" && git push', 'cd "$HOME/x" && git push', 'cd "$(git rev-parse --git-common-dir)/.." && git push', 'cd `pwd` && git push'],
+    PowerShell: ['Set-Location $w; git push', 'git -C $w push', 'Push-Location $w; git push origin HEAD', 'Set-Location $w; Set-Location ..; git push', "Set-Location (Join-Path $w 'x'); git push", 'Set-Location "$w\\.."; git push', 'Set-Location $env:WT; git push', 'Set-Location $PWD; git push',
+      'Set-Location (git rev-parse --show-toplevel); git push'] }
+  for (const tool of ['Bash', 'PowerShell']) for (const set of SET[tool]) for (const use of USE[tool]) for (const from of ['/repo/one', '/repo/other']) {
+    assert.match(told(set + use, tool, w, from), LOST, tool + ' in ' + from + ': ' + set + use)
+    // and the way out the answer gives is right in any folder
+    assert.equal(told(set + use.replace(/push( origin HEAD)?('?)$/, 'push origin HEAD:refs/heads/claude/x$2'), tool, w, from), 'let through', tool + ' in ' + from + ', the branch named: ' + set + use)
+  }
+  // A folder that is not there: the step fails in the shell too and the shell stays, so the push is judged where the command stands
   const gone = { ...w, there: cwd => !/gone/.test(cwd) }
-  assert.match(told('cd ../gone; git push', 'Bash', gone, '/repo/other'), LOST)
+  for (const [c, tool] of [['cd ../gone; git push'], ['cd ../gone 2>/dev/null; git push'], ['cd ../gone || true; git push'], ['pushd ../gone; git push; popd'], ['cd ../gone\ngit push'], ['Set-Location ../gone; git push', 'PowerShell']]) {
+    assert.equal(told(c, tool, gone, '/repo/other'), 'let through', c)
+    assert.match(told(c, tool, gone, '/repo/one'), /would land on main/, c)
+  }
+  // …but joined to the push by &&, the push runs only once the command itself has made the folder, and that one nobody can look at yet
+  for (const c of ['cd ../gone && git push', 'mkdir ../gone && cd ../gone && git push -u origin HEAD', 'git worktree add ../gone && cd ../gone && git push', 'git -C ../gone push']) for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, 'Bash', gone, from), LOST, c)
   assert.equal(told('cd ../gone && git push origin claude/x', 'Bash', gone, '/repo/other'), 'let through')
-  assert.equal(told('cd ../other && git push', 'Bash', gone, '/repo/one'), 'let through')
+  // known again at a folder written out whole, and where a ( … ) ends; a push that sends nothing is not asked
+  for (const c of ['cd "$WT"; cd /repo/other; git push', 'cd "$WT"; git -C /repo/other push', 'cd "$WT" && git push --dry-run', '(cd "$WT" && ls); git push', 'pushd "$WT"; popd; git push']) assert.equal(told(c, 'Bash', w, '/repo/other'), 'let through', c)
+  for (const c of ['(cd "$WT" && ls); git push', 'cd "$WT"; cd /repo/one; git push']) assert.match(told(c, 'Bash', w, '/repo/one'), /would land on main/, c)
+  // the rows of the test this one replaces that the tables above do not hold word for word: none is lost
+  for (const [c, tool] of [['for d in a b; do cd "$d" && git push; done'], ['git -C "$WT" push -u origin HEAD'], ['cd "$(git rev-parse --show-toplevel)" && git push'], ['git -C $env:WT push', 'PowerShell']])
+    for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, tool, w, from), LOST, c)
+  for (const c of ['cd "$WT" && git push origin HEAD:refs/heads/claude/x', 'git -C "$WT" push origin claude/x']) assert.equal(told(c, 'Bash', w, '/repo/one'), 'let through', c)
+  // what it lost goes with the folder: back to an unknown one is unknown still
+  for (const c of ['cd "$WT"; cd /repo/other; cd -; git push', 'pushd "$WT"; pushd /repo/other; popd; git push', 'cd "$WT"; bash -c "git push"', 'cd "$WT"; bash -c "cd raptor-port && git push"']) assert.match(told(c, 'Bash', w, '/repo/other'), LOST, c)
+  // …into a shell the command starts too, where the guessed folder's own name shows nothing (PowerShell's ( … ) leaves no $ in it)
+  assert.match(told("Set-Location (Join-Path $a 'b'); powershell -Command \"git push\"", 'PowerShell', w, '/repo/other'), LOST)
+})
+test('sixth 2: the real folder reader is what tells a folder that is there from one that is not', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pg-there-')); t.after(() => rmSync(dir, { recursive: true, force: true })); mkdirSync(join(dir, 'in'))
+  assert.deepEqual([realDeps.there(dir), realDeps.there(join(dir, 'none'))], [true, false])
+  const safe = cwd => /[\\/]in$/.test(cwd ?? ''), w = { ...TRACKS_MAIN, there: realDeps.there, branch: cwd => safe(cwd) ? 'claude/other' : 'claude/job', config: (cwd, k) => safe(cwd) ? null : TRACKS_MAIN.config(cwd, k) }
+  assert.equal(told('cd in && git push', 'Bash', w, dir), 'let through')
+  assert.match(told('cd none; git push', 'Bash', w, dir), /would land on main/)
+  assert.equal(told('cd none; git push', 'Bash', w, join(dir, 'in')), 'let through')
+  assert.match(told('cd none && git push', 'Bash', w, join(dir, 'in')), /where this push lands cannot be read\.\nWhy: this guard cannot tell which folder it runs in \("cd none": no folder is there now, and after && the push runs only once the command has made it\)/)
 })
 test('fifth 2: a loop is a loop in PowerShell too, however it is written: the whole of it goes in a script file', () => {
   const LOOPED = /it stands in a loop[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- "<the file>\.ps1"$/
@@ -1266,11 +1297,20 @@ test('fifth 2: a loop is a loop in PowerShell too, however it is written: the wh
   // and a loop stays one behind a name, a label, a ( … ) holding a block of its own, and a line end
   for (const c of ['$r = 1..3 | % { ' + TWO_FILES + ' }', ':outer foreach ($i in 1..2) { ' + TWO_FILES + ' }', 'foreach ($x in (Get-ChildItem | Where-Object { $_.Name })) { ' + TWO_FILES + ' }', 'do\n{\n  ' + TWO_FILES + '\n}\nwhile ($x)', 'while ($x) { echo a }\nwhile ($y) { ' + TWO_FILES + ' }'])
     assert.match(told(c, 'PowerShell'), LOOPED, c)
+  // THE FAMILY: every loop word by every way of standing in a bracket is a loop still (chat 568's third design)
+  for (const loop of ['foreach ($i in 1..3) { T }', '1..3 | ForEach-Object { T }', '1..3 | % { T }', 'for ($i = 0; $i -lt 3; $i++) { T }', 'while ($x) { T }', 'do { T } while ($x)', '$a.ForEach({ T })', 'foreach($i in 1..3){ T }'])
+    for (const around of ['$r = @(L)', '$r = (L)', '(L) | Select-String fail', '(Measure-Command { L }).TotalSeconds', 'if ((L) -contains 1) { exit 1 }', '$r = @(@(L))', '$r = @($s = L)', 'L'])
+      assert.match(told(around.replace('L', () => loop.replace('T', () => TWO_FILES)), 'PowerShell'), LOOPED, around + ' / ' + loop)
+  // and a bracket makes no loop of what is none
+  for (const c of ['$r = @(if ($n % 2) { ' + TWO_FILES + ' })', '(Measure-Command { ' + TWO_FILES + ' }).TotalSeconds', '$r = @(1..3 | % { echo $_ }); ' + TWO_FILES, '$r = (Get-Alias foreach); if ($r) { ' + TWO_FILES + ' }',
+    'if (@(foreach ($i in 1..2) { $i }).Count) { ' + TWO_FILES + ' }']) assert.match(told(c, 'PowerShell'), WHOLE, c)
   // Bash's other two loops
   for (const c of ['until ' + TWO_FILES + '; do sleep 5; done', 'select f in a b; do ' + TWO_FILES + '; done']) assert.match(told(c), /it stands in a loop[^]*Put the command in a script file: [^]*-- bash "<the file>"$/, c)
   // the script file ends as its last turn did, and the answer says so ('fifth 5' shows it for real)
   for (const [c, tool] of [['for f in a b; do ' + TWO_FILES + '; done'], ['foreach ($i in 1..4) { ' + TWO_FILES + ' }', 'PowerShell']])
-    assert.match(told(c, tool), /lost among the others\. A loop ends as its last turn did: in the file, keep the result of each turn too, and end as failed where any failed\. Put the command in a script file/, c)
+    assert.match(told(c, tool), /lost among the others\. Put the command in a script file: its first line\n[^\n]*\nthen your whole command exactly as you typed it\. Typed so, a loop ends as its last turn did: where an earlier turn's failure must count, keep each turn's result in the file and end it as failed\. In the background/, c)
+  // an answer that is no loop's says nothing of turns
+  assert.doesNotMatch(told("eval '" + TWO_FILES + "'"), /a loop ends as/)
 })
 test('fifth 3: a PowerShell brace joined to its word opens a block all the same, and @{ and ${ stay part of theirs', () => {
   const LOOPED = /it stands in a loop[^]*Put the command in a script file/
@@ -1294,16 +1334,20 @@ test('fifth 5: each sentence of the advice, followed for real in both shells, en
   const L = 'node "' + G + '" exec "claude/job — y" --why windows -- ', B = 'node --test bad.test.mjs ok.test.mjs', S = 'node --test slow.test.mjs ok.test.mjs'
   // The sentences the lines below follow. Where the guard's words change, 'third 4' fails first and this fails here: its lines are then
   // written again from the new words, never left as they were.
-  const JOINED = 'Several checks go behind one launcher as one quoted command, joined with &&, so that the first to fail ends it with its code', ONE = 'several test files written for node --test go to one node --test, which runs them side by side',
-    SERVER = 'A server a check needs is started in a call of its own, which the tool puts in the background, and stopped when the check has ended', LOOP = 'A loop ends as its last turn did: in the file, keep the result of each turn too, and end as failed where any failed'
+  const JOINED = 'Several checks go behind one launcher as one quoted command of plain words, joined with &&, so that the first to fail ends it with its code (a command it could not run as typed the launcher refuses, and that one goes in a script file)', ONE = 'several test files written for node --test go to one node --test, which runs them side by side',
+    SERVER = 'A server a check needs is started in a call of its own, which the tool puts in the background, and stopped when the check has ended', LOOP = 'Typed so, a loop ends as its last turn did: where an earlier turn\'s failure must count, keep each turn\'s result in the file and end it as failed'
   for (const said of [JOINED, ONE, SERVER]) assert.ok(ADVICE.includes(said), said)
   for (const [c, tool] of [['for f in a b; do ' + B + '; done', 'Bash'], ['foreach ($f in 1, 2) { ' + B + ' }', 'PowerShell']]) assert.ok(told(c, tool).includes(LOOP), c)
   /* One call as the tool makes it, in a shell of its own. `code`: how it must end; `mark`: whether the slow check ran to its end before the call came back
      (true), or never started (false); `server`: one started first in a call of its own, still up when the check's call ends, then stopped. */
-  async function one([shell, line, code, mark, server]) {
+  async function one([shell, line, code, mark, server, says]) {
     const dir = scripts(t, { 'bad.test.mjs': "import { test } from 'node:test'\ntest('bad', () => { throw Error('fails') })\n", 'ok.test.mjs': "import { test } from 'node:test'\ntest('ok', () => {})\n",
       'slow.test.mjs': "import { test } from 'node:test'\nimport fs from 'node:fs'\ntest('slow', async () => { await new Promise(r => setTimeout(r, 3000)); fs.writeFileSync(process.env.MARK, '') })\n", 'server.mjs': 'setInterval(() => {}, 1000)\n',
       // a loop as it is typed, and the same with each turn's result kept
+      // a test with a name of two words, and the two script files the launcher's refusal sends such a check to
+      'named.test.mjs': "import { test } from 'node:test'\ntest('bad one', () => { throw Error('fails') })\ntest('good one', () => {})\n",
+      'named.sh': "node --test --test-name-pattern 'bad one' named.test.mjs ok.test.mjs &&\nnode --test slow.test.mjs ok.test.mjs\n",
+      'named.ps1': 'node --test --test-name-pattern "bad one" named.test.mjs ok.test.mjs\nif ($LASTEXITCODE) { exit $LASTEXITCODE }\nnode --test slow.test.mjs ok.test.mjs\n',
       'loop.sh': 'for f in bad slow; do node --test $f.test.mjs ok.test.mjs; done\n', 'kept.sh': 'R=0; for f in bad slow; do node --test $f.test.mjs ok.test.mjs || R=1; done; exit $R\n',
       'loop.ps1': "foreach ($f in 'bad', 'slow') { node --test \"$f.test.mjs\" ok.test.mjs }\n", 'kept.ps1': "$r = 0; foreach ($f in 'bad', 'slow') { node --test \"$f.test.mjs\" ok.test.mjs; if ($LASTEXITCODE) { $r = 1 } }; exit $r\n" }), box = scripts(t, {})
     const env = { ...process.env, MARK: join(box, 'mark'), PC_WAIT_MS: '30000', RAPTOR_GATE_LOCK: join(box, 'lock'), RAPTOR_PC_RECORD: join(box, 'record'), RAPTOR_GATE_HISTORY: join(box, 'history') }
@@ -1317,20 +1361,32 @@ test('fifth 5: each sentence of the advice, followed for real in both shells, en
     const got = await new Promise(res => p.on('close', res)), alive = up && up.exitCode === null && up.signalCode === null
     if (up) { const ended = new Promise(res => up.on('close', res)); up.kill(); await ended }
     assert.deepEqual([got, fs.existsSync(env.MARK), !!alive], [code, mark, !!server], shell + ': ' + line + '\n' + out)
+    if (says) assert.match(out, says, shell + ': ' + line)
   }
   const Q = (a, b) => L + '"' + a + ' && ' + b + '"'
+  // a check that names a test of two words, in the quotes `q`; what the launcher says to a quoted command it will not run, and to one that arrived in pieces
+  const NAMED = q => 'node --test --test-name-pattern ' + q + 'bad one' + q + ' named.test.mjs ok.test.mjs', REFUSED = /gatelock: a quoted command line is run by the system's own shell[^]*Put the command in a script file[^]*Nothing ran\.\r?\ngatelock: NOT RUN/
+  const PIECES = /gatelock: the command after "--" arrived as \d+ words, and the first is a command line of its own[^]*Windows PowerShell[^]*Nothing ran\./
   const both = [
     // ONE: several files to one node --test, the failing one first and last
     [L + 'node --test bad.test.mjs slow.test.mjs ok.test.mjs', 1, true], [L + 'node --test slow.test.mjs ok.test.mjs bad.test.mjs', 1, true],
     // JOINED: one launcher, one quoted command, the same words in both shells (the system's own shell reads the &&, so Windows PowerShell, which has none, need not)
-    [Q(B, S), 1, false], [Q(S, B), 1, true], [Q(S, 'node --test ok.test.mjs'), 0, true],
+    [Q(B, S), 1, false, false, /gatelock: released \(the command exited 1\)/], [Q(S, B), 1, true], [Q(S, 'node --test ok.test.mjs'), 0, true, false, /gatelock: released \(the command exited 0\)/],
+    // …and a quoted command the system's own shell would read otherwise than it was typed is refused before anything runs: the name of a
+    // test in ' ', a line end, a pipe on a check. None of the three starts the slow check, and all three end as failed.
+    [Q(NAMED("'"), S), 2, false, false, REFUSED], [L + '"' + S + '\n&& ' + B + '"', 2, false, false, REFUSED], [Q(B + ' 2>&1 | tail -4', S), 2, false, false, REFUSED],
+    // what the refusal says to do with the pipe, done: the check's output to a file
+    [Q(B + ' > b.log 2>&1', S), 1, false],
     // SERVER: the check's call ends as the check did while the server is still up, and nothing holds the call open
     [L + B, 1, false, true], [L + S, 0, true, true]]
   // JOINED, as Bash also writes it: a launcher each, and each one's output in a file of its own (the habit that hid the launcher's own line)
   const bash = [[L + B + ' > a.log 2>&1 && ' + L + S + ' > b.log 2>&1', 1, false], [L + S + ' > a.log 2>&1 && ' + L + B + ' > b.log 2>&1', 1, true],
     // LOOP: as typed the file ends as its last turn did, though its first turn failed; with each turn's result kept it ends as failed
-    [L + 'bash loop.sh', 0, true], [L + 'bash kept.sh', 1, true]]
-  const ps = [[L + './loop.ps1', 0, true], [L + './kept.ps1', 1, true]]
+    [L + 'bash loop.sh', 0, true], [L + 'bash kept.sh', 1, true],
+    // the named test: in a script file, as the refusal says; and in " " inside ' ', which every shell reads alike
+    [L + 'bash named.sh', 1, false], [L + "'" + NAMED('"') + ' && ' + S + "'", 1, false]]
+  // Windows PowerShell takes the " " out of a quoted command on its way to the launcher: it arrives in pieces, and the launcher says so
+  const ps = [[L + './loop.ps1', 0, true], [L + './kept.ps1', 1, true], [L + './named.ps1', 1, false], [L + "'" + NAMED('"') + ' && ' + S + "'", 2, false, false, PIECES]]
   const left = [...both.map(l => ['Bash', ...l]), ...bash.map(l => ['Bash', ...l]), ...(process.platform === 'win32' ? [...both, ...ps].map(l => ['PowerShell', ...l]) : [])]
   await Promise.all(Array.from({ length: 4 }, async () => { while (left.length) await one(left.shift()) }))
 })
