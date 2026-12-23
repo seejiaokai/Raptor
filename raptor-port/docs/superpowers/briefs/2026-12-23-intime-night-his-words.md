@@ -56,4 +56,8 @@ A fresh Fable's advice: `2026-12-23-n1-fable-advice.md`, beside this file; the h
 His words: *"VL IN TIME 0900 RU IN TIME 1000 so will the app recognise VL 0900 and RU 1000?"*, then *"U mentioned what scenario the app will split the inputs into 2 rows automatically"*
 Tried on the time reader as merged: on ONE row it stays one line, VL and RU both in at 09:00, only 09:00 bold, no note; on TWO rows of one box it becomes two lines, VL 09:00 and RU 10:00. Put to him as N3: A (recommended), one row that says IN TIME twice, for two different formations, each with a time of its own, becomes two lines once the box is left; B, as built. `VL IN TIME 0900 / RU 1000` says IN TIME once and stays one line under A. Not answered yet; N1 not either.
 
+## One set of rules for nearly every timing (23 Dec 26, about 16:11, to chat 538)
+His words: *"fable what do u think is your recommendation to cover almost all scenarios so that the app covers the correct timings?"*, then *"opus can u review this too and come up with recommendations"*
+Asked of the same Fable and of a fresh Opus blind to it; he was told to hold N1 and N3 until both are in.
+
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
