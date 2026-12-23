@@ -22,6 +22,7 @@ import { DOCVIEW, setDocView, setInpEdit } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
 import { useSheet } from './sheetfocus'
+import { showInputWin } from './winorder'
 import { useBarFree } from './barfree'
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one window for a document and the entries beside it (turn, upchit, close), whose state and effects run in one order; split, that order would move
@@ -133,7 +134,7 @@ export function DocViewer() {
      (leavewar/sync.ts openRequestDocs) */
   const ro = !!(v && v.readOnly)
   const mine = r && !ro && (canEditOwn() || isMe(pid))
-  const edit = () => { setDocView(null); setInpEdit(r); notify() }
+  const edit = () => { setDocView(null); showInputWin(r) }
   /* the pending card's own Upchit path (owner, 27 Aug 26 — "the user can
      click on their own puck and upload their document to upchit"): a seed
      row for the shared editor in its upchit context, person fixed */

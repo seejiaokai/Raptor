@@ -21,7 +21,7 @@
    lands (e2e/keys-windows.spec.ts); jsdom has no layout, and there every window is taken as free, as the Traffic window
    always was. */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
-import { locate } from './sheetfocus'
+import { keysNow, locate } from './sheetfocus'
 
 /* the bar over a window: the Scheduler Board's own while it is open (it lies over the top bar), else the top bar */
 export const BAR_OVER = (): Element | null =>
@@ -53,8 +53,8 @@ export function useBarFree(pop: RefObject<HTMLElement | null>, open: boolean, cl
   useEffect(() => {
     if (!open) return
     const n = pop.current
-    const was = document.activeElement as HTMLElement | null
-    opener.current = was && was !== document.body && was.isConnected && !(n && n.contains(was)) ? locate(was) : null
+    const was = keysNow()
+    opener.current = was && was.isConnected && !(n && n.contains(was)) ? locate(was) : null
     return () => {
       /* closed with the keys on Undo or Redo (pressed while it was up): they go back to its opener */
       const a = document.activeElement as HTMLElement | null

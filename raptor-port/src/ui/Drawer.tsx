@@ -22,7 +22,7 @@ import { discardStanding } from './discard'
 import { DRAWER, setDrawer } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
-import { escCloses } from './sheetfocus'
+import { escCloses, keysNow } from './sheetfocus'
 import { saveRefused } from '../storage/savewait'
 
 export function Drawer() {
@@ -85,7 +85,7 @@ export function Drawer() {
      reaches every listener on it. Joined, the newest answers alone (sheetfocus.ts escCloses). */
   useEffect(() => {
     if (!drawerOpen) return
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const opener = keysNow()
     let byKeys = false
     try { byKeys = !!opener && opener.matches(':focus-visible') } catch { /* a browser without :focus-visible */ }
     if (byKeys) {

@@ -51,6 +51,7 @@ import { validate } from '../engine/validate'
 import { notify as raptorNotify, subscribe as raptorSubscribe, getVersion as raptorVersion, writeInputsBatch, setSessionWorldHook } from '../state/store'
 import { DAYSWIN, setDaysWin, setDocView, setInpEdit, setOilAsk, setOilList } from '../ui/pops'
 import { puck } from '../ui/html'
+import { bringForward } from '../ui/winorder'
 import type { DayWhatIf } from './engine/whatif'
 import { lwSyncTurn } from './state/store'
 import {
@@ -5140,6 +5141,7 @@ export function openDays(iso: string): void {
   openWinFor('days', pageUnit('own'))
   setDaysWin(iso)
   raptorNotify()
+  bringForward('days')      // (up already, behind the day's panel: he asked for it)
 }
 
 /* …AND WHETHER IT IS UP, read back the same way ([LW-DOUBLETAP-MORE-WINDOWS], the fix brief of 15 Nov 26, item 3): on a

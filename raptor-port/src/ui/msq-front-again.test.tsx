@@ -1,18 +1,23 @@
 // @vitest-environment jsdom
 /* A WINDOW ASKED FOR IS THE ONE IN FRONT (his D2112, D641; the blind read of 23 Dec 26, its first two finds). The page behind a window works, so an
    opened day can be brought over the input's window and "+ Input", or an input's own card, pressed in it. The window was up already and stayed
-   behind the day: on a phone the press looked dead, and the next Escape closed the day. */
+   behind the day: on a phone the press looked dead, and the next Escape closed the day. The other doors to the same windows, from the bell, the
+   papers, a sign-off and the Leave War's settings, are the blind reads' of 24 Dec 26. */
 import '../ui/escape'
 import { afterEach, expect, it } from 'vitest'
 import { act } from '@testing-library/react'
-import { withThird, PID } from '../test-support/msq-world'
-import { $, tid, app, doing, escape, goInputsCal, guardTeardown, press, settle, tap, typeIn } from '../test-support/msq-guard-testkit'
+import { signInAs, withThird, PID } from '../test-support/msq-world'
+import { $, tid, app, doing, escape, goInputsCal, goLeaveWar, guardTeardown, press, settle, tap, typeIn } from '../test-support/msq-guard-testkit'
 import { INPUTS, inpId } from '../engine/inputs'
+import { openInputWindow } from '../leavewar/sync'
+import { openDayPanel } from '../leavewar/ui/daypanelopen'
+import { noticesFor } from '../state/notices'
 import { writeInputs } from '../state/store'
 import { setPage, setInpView } from '../state/view'
 import { frontWin } from './floatwin'
 import { standsAt } from './layers'
-import { setDaysWin } from './pops'
+import { signPick } from './oilsign'
+import { DAYSWIN, INPEDIT, setBellList, setDaysWin, setDocView, setOilList } from './pops'
 import { bringForward } from './winorder'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 withThird()
@@ -89,4 +94,75 @@ it('...and from its row in the List, its window behind the Calendar', async () =
   expect(frontWin()).toBe('days')
   await press(row(), 'its row'); await settle()
   expect(frontWin()).toBe('inputedit')
+})
+
+/* Saber files leave for Hunter, and his bell says so; Hunter opens it from its day, then presses that day again */
+const behindItsDay = async () => {
+  const a: any = { remarks: '', yr: 2026, allday: true, s: 0, e: 1439, people: [{ p: PID.hunter }], type: 'LL', date: 'Jul 20' }; inpId(a)
+  signInAs('saber'); expect(writeInputs(() => { INPUTS.unshift(a) })).toBe(true)
+  await app('hunter'); await goInputsCal('member')
+  await day(20)
+  await pressIn(tid('win-inputsday')!.querySelector<HTMLElement>(`[data-popiid="${a.iid}"] [data-testid="idy-open"]`)!)
+  expect(frontWin(), 'the premise: open, in front').toBe('inputedit')
+  await day(20); expect(frontWin(), 'the premise: the day is over it').toBe('inputsday')
+  return a
+}
+const itsWindowIsFirst = async () => {
+  expect([!!tid('win-inputedit'), !!tid('win-inputsday')], 'the premise: both up').toEqual([true, true])
+  expect(frontWin()).toBe('inputedit')
+  await escape()
+  expect([!!tid('win-inputedit'), !!tid('win-inputsday')], 'and Escape is its own').toEqual([false, true])
+}
+it('an input\'s window behind its day, asked for by the bell\'s line about it: it comes forward', async () => {
+  const a = await behindItsDay()
+  const n = noticesFor(PID.hunter).find(x => x.iid === a.iid)!
+  expect(!!n, 'the premise: his bell has its line').toBe(true)
+  await doing(() => setBellList(true, 'bellBtn')); await settle()
+  await press(tid(`bell-line-${n.id}`), 'the bell’s line'); await settle()
+  await itsWindowIsFirst()
+})
+it('...and by "Edit input" under its papers', async () => {
+  const a = await behindItsDay()
+  await doing(() => setDocView({ row: INPUTS.find((x: any) => x.iid === a.iid) }))      // (the paper clip on its card: InputsCal.tsx onDoc)
+  await pressIn($('#docViewEdit')!)
+  await itsWindowIsFirst()
+})
+it('an input opened from the Leave War is never behind: off the Inputs page there is no window of it, so there it opens afresh, in front', async () => {
+  const a = await behindItsDay()
+  await goLeaveWar()
+  expect([!!INPEDIT, !!tid('win-inputedit'), !!$('#inpEditPop')], 'the premise: the blocking box, no window').toEqual([true, false, true])
+  await doing(() => { expect(openInputWindow(String(a.iid))).toBe(true) }); await settle()
+  expect(!!tid('win-inputedit')).toBe(true)
+  expect(frontWin()).toBe('inputedit')
+})
+it('the OIL list a sign-off put up, behind the Calendar: the same box pressed again brings it forward', async () => {
+  const a: any = { remarks: '', yr: 2026, allday: true, s: 0, e: 1439, people: [{ p: PID.ranger }], type: 'Duty', date: 'Jul 18' }; inpId(a)
+  signInAs('saber'); expect(writeInputs(() => { INPUTS.unshift(a) })).toBe(true)
+  await app('hunter'); await doing(() => setPage('editsched'))
+  const box = () => signPick(5, 'cur', PID.hunter)
+  await doing(() => { expect(box(), 'the premise: the list asks first').toBe('held') })
+  expect(frontWin(), 'the premise: up, in front').toBe('oilday')
+  await doing(() => { setDaysWin('2026-07-01'); bringForward('days') })
+  expect(frontWin(), 'the premise: the Calendar over it').toBe('days')
+  await doing(() => { box() })
+  expect(frontWin()).toBe('oilday')
+  await escape()
+  expect([!!tid('win-oilday'), !!tid('win-days')], 'and Escape is its own').toEqual([false, true])
+})
+it('...and whichever door asks for the very same list (a holiday’s line, an input put back, a filing from the Leave War): each puts it up through one setter', async () => {
+  const same = { from: '2026-07-18', to: '2026-07-18', name: '', plain: true, unit: 'u142' }
+  await app('hunter'); await doing(() => { setPage('editsched'); setOilList(same) })
+  await doing(() => { setDaysWin('2026-07-01'); bringForward('days') })
+  expect(frontWin(), 'the premise').toBe('days')
+  await doing(() => setOilList(same))
+  expect(frontWin()).toBe('oilday')
+})
+it('the Calendar behind the Leave War\'s day panel, asked for again from the war\'s ⚙ Settings: it comes forward', async () => {
+  await app('hunter'); await goLeaveWar()
+  const ask = async () => { await press(tid('settings-open'), 'the war’s Settings'); await press(tid('settings-days'), 'Calendar…') }
+  await ask(); expect([DAYSWIN != null, frontWin()], 'the premise: up, in front').toEqual([true, 'days'])
+  await doing(() => openDayPanel('2026-07-20'))
+  expect(frontWin(), 'the premise: the day panel over it').toBe('lwday')
+  await ask()
+  expect(frontWin()).toBe('days')
 })

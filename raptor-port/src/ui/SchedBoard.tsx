@@ -25,7 +25,7 @@ import { versionFaceWarn } from '../engine/validate'
 import { isDraftVer, draftVerLabel } from '../engine/drafts'
 import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
 import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, type PanelKids } from './dayswap'
-import { useSheet, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
+import { useSheet, keysNow, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
 import { cxDrawn, sortAllDrawn } from './windrawn'
 import { wireBoardEscape } from './boardescape'
 import { reconcileMissionRoleOffer } from './mission-role-offer'
@@ -157,8 +157,8 @@ export function SchedBoard() {
     const off = wireBoardEscape()
     /* the board's own box, held for the close below (it is one box for the board's life — `hidden`, never re-made) */
     const root = rootRef.current
-    const was = document.activeElement as HTMLElement | null
-    const back = was && was !== document.body && was.isConnected && !root?.contains(was) ? locate(was) : null
+    const was = keysNow()
+    const back = was && was.isConnected && !root?.contains(was) ? locate(was) : null
     /* OPENED BY THE KEYS — Enter or Space on the week's date ([BOARD-OPEN-BY-KEYS], board.ts openSchedulerByKeys): the
        keys go onto the board's own box (no ring of its own: a place for them to land, as a question sheet's box is), so
        the next Tab reaches the board's first button and not the week hidden behind it. The way back above is read first,

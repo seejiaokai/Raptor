@@ -17,7 +17,8 @@ import { openAdminUsers } from './adminopen'
 import { hasUsersRow } from './userslist-model'
 import { oilOpenOn, oilPendingFor, openWarAt } from '../leavewar/sync'
 import { inpById } from '../engine/inputs'
-import { setOilAsk, setInpEdit, BELLLIST, setBellList, setOilList } from './pops'
+import { setOilAsk, BELLLIST, setBellList, setOilList } from './pops'
+import { showInputWin } from './winorder'
 import { me, pageUnit } from '../state/perms'
 import { inputSqn } from '../state/inputsqn'
 import { holidayLineOn, noticeSpan, isWarNotice, postOf, isAcctNotice, noticeLive, sansDueOf, type HolidaySpan, type Notice } from '../state/notices'
@@ -458,7 +459,7 @@ export function openInputOnPage(iid: string, first?: () => void, still?: () => b
     const row = inpById(iid)
     if (!row) return
     if (first) first()
-    setInpEdit(row); notify()
+    showInputWin(row)
   })
 }
 

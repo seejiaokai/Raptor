@@ -40,6 +40,7 @@ import { monthItems } from './inputscal-model'
 import { adminOfList, pickOn, saveOilDay, type OilPick, type OilPicked } from './oilday'
 import { holdCanSign, holdIsLast, holdLater, holdSave, holdSaid, holdStands, type SignHold } from './oilsign'
 import { OILLIST, setOilList } from './pops'
+import { newNo } from './winorder'
 import { useVersion } from './useStore'
 
 // Two squadrons can have holidays on the same dates. Only the opener knows whose list it is (D2195).
@@ -107,7 +108,7 @@ export function OilDayList() {
      nothing, so on `shut` alone this did not run again, and the list stayed asked for until its reader could open it) */
   useEffect(() => { if (shut) { setOilList(null); notify() } }, [shut, o])
   if (!o || !is || shut) return null
-  return <Body key={listKey(o, unit)} from={o.from} to={o.to} unit={unit} name={is.name} said={o.fresh ? is.now : null} plain={!!o.plain || is.gone} hold={o.hold} />
+  return <Body key={listKey(o, unit)} from={o.from} to={o.to} unit={unit} name={is.name} said={o.fresh ? is.now : null} plain={!!o.plain || is.gone} hold={o.hold} asked={newNo(o)} />
 }
 
 /* the held sign-off, drawn (out of Body so that function stays readable — the code check's own rule) */
@@ -166,7 +167,7 @@ function cutPicks(picks: Picks, open: readonly OilOpen[]): Picks {
 }
 
 /* `said` — the new holiday it announces, as it stands now; null where it announces nothing */
-function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: string; unit: string; name: string; said: { from: string; to: string } | null; plain: boolean; hold?: SignHold }) {
+function Body({ from, to, unit, name, said, plain, hold, asked }: { from: string; to: string; unit: string; name: string; said: { from: string; to: string } | null; plain: boolean; hold?: SignHold; asked: string }) {
   useWarFacts()                                        // a holiday taken away, a period changed: the list is read again
   const [picks, setPicks] = useState<Picks>({})
   /* the squadron it lists' inputs only (D2195 — each squadron answers for its own; PB4: the line's squadron, never the
@@ -256,7 +257,8 @@ function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: s
     openInputOnPage(iid, undefined, undefined, { door: 'card', ...o, asks: 'undrawn' })
   }
   return (
-    <FloatWin id="oilday" title={`OIL — ${titleRun(from, to, unit)}`} sub={plain ? undefined : name ? `Public holiday · ${name}` : 'Public holiday'}
+    /* (`asked`: put up again for the same days, it comes forward, whichever door asked: it stayed behind the window opened since) */
+    <FloatWin id="oilday" shows={asked} title={`OIL — ${titleRun(from, to, unit)}`} sub={plain ? undefined : name ? `Public holiday · ${name}` : 'Public holiday'}
       testid="win-oilday" className="oildaywin" onClose={(e?: React.MouseEvent<HTMLButtonElement>) => { eatAnswerTwin(); close(e) }}>
       {/* a holiday with no name of its own is named by its day — never by the preset's word ("PH is now…": the walk, E1) */}
       {said && <p className="odl-lead" data-testid="odl-lead">{leadSaid(name, said.from, said.to)}</p>}
