@@ -93,7 +93,7 @@ could go ahead alone and what it would cost; do not start it unasked.
     Changes, Checks, Walk, `Not checked:` (D4301), Rulings; an answer to every test-guard flag and the trial count, before
     any "merge live" is asked for, until the guard blocks or he drops it; and, for any test that now expects the
     opposite, what it expected, what it expects now and which decision of his allowed it (D4303).
-14. **Helpers.** Set every helper's thinking level by the job and name it: high for these, never max (D4227). Work
+14. **Helpers.** Set every helper's thinking level by the job and name it: high for these, never max (D4486). Work
     orders for Astra carry the rules through `raptor-port/scripts/astra-rules.mjs`.
 
 **Parked, his to decide, not yours (D994):** R2-2 and R5-5.

@@ -66,7 +66,7 @@ https://claude.ai/code/routines. Never use a helper with `isolation` "remote": i
   twice the walker's expected minutes plus 10 if that is later: read the run log. Still working: look again in 15 minutes. Stopped or stuck:
   NOT WALKED, walk on the PC.
 - Accept it only with everything in 8, the picture count matching, and from Opus 5.6 (the run log's `init` line; D4365).
-  Otherwise: NOT WALKED. Its thinking level can be neither set nor read: write "not shown" (D4227).
+  Otherwise: NOT WALKED. Its thinking level can be neither set nor read: write "not shown" (D4486).
 - Every row taken out for the PC, and every NOT DONE, is walked on the PC by a fresh Opus, or by the host's own short look (D4342), before
   the `Walk:` line is written. Until then the walk is not finished.
 - Copy its folder to `D:/raptor-work/<chat>/walks/<date>-<job>-<walker>/` (D3391), check the count, open the deciding pictures. Then
