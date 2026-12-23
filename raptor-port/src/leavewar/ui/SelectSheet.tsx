@@ -54,7 +54,7 @@ import { dayLineCode } from './daylinecode'
 import { DutyButtons, GrantOilButton, LeaveButtons } from './LeaveButtons'
 import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, type OilPick } from './oilamountwords'
-import { noSansFrom } from './outcomewords'
+import { noSansFrom, outcomeOffered } from './outcomewords'
 import { ReqWordsRows } from './ReqWords'
 import { emptyDraft, wordsOf, type ReqDraft } from './reqdraft'
 import { getState, recordsAt, reqRunKey, type WhyOf } from '../state/store'
@@ -151,9 +151,10 @@ export function SelectSheet({
   const [poOpen, setPoOpen] = useState(false)
   const [poDate, setPoDate] = useState(sel.from)
   /* [POST-OUT-OUTCOMES]: which posting it is (D229) — Overseas Sqn by default; a Delete asks twice (D287 (3)) */
-  const [poOutcome, setPoOutcome] = useState<PostOutcome>('overseas')
-  /* the day decides whether SANS is offered, as on the one-day sheet (BidPicker, D2163) */
-  const noSansOn = (day: string) => noSansFrom(getState().people.find(x => x.id === sel.people[0]), day)
+  const [poPicked, setPoOutcome] = useState<PostOutcome>('overseas')
+  /* the day decides whether SANS is offered, and what is still on offer is what counts, as on the one-day sheet (BidPicker, D2163) */
+  const poNoSans = noSansFrom(getState().people.find(x => x.id === sel.people[0]), poDate)
+  const poOutcome = outcomeOffered(poPicked, poNoSans)
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
   const poBtn = useRef<HTMLButtonElement>(null)
@@ -564,10 +565,10 @@ export function SelectSheet({
         <div className="po-form" ref={poForm}>
           {/* the choices first, then the date, the one line, the button — as on the one-day sheet (way C, D2653; D229,
               D294, D298, D300) */}
-          <OutcomeChips value={poOutcome} testid="sel-po" noSans={noSansOn(poDate)} onChange={o => { setNote(''); setPoOutcome(o); setDelArmed(false) }} />
+          <OutcomeChips value={poOutcome} testid="sel-po" noSans={poNoSans} onChange={o => { setNote(''); setPoOutcome(o); setDelArmed(false) }} />
           <PostField label="PO from">
             {/* the app's own date box, as the one-day sheet's "PO from" (owner D796, D797) */}
-            <DateBox className="dateinput" testid="sel-po-date" label={`Post ${people(sel.people[0])} out from`} value={poDate} onChange={v => { setNote(''); setDelArmed(false); setPoDate(v); if (poOutcome === 'sans' && noSansOn(v)) setPoOutcome('none') }} />
+            <DateBox className="dateinput" testid="sel-po-date" label={`Post ${people(sel.people[0])} out from`} value={poDate} onChange={v => { setNote(''); setDelArmed(false); setPoDate(v) }} />
           </PostField>
           {outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0]))) && (
             <PostLine testid="sel-po-line">{outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0])))}</PostLine>
