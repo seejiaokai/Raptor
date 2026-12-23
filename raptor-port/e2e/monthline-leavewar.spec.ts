@@ -367,3 +367,50 @@ test('at every new zoom the line and the outline run from the date row to the la
   expect(Math.max(...seen), 'all the way in').toBeCloseTo(1.4, 2)
   expect(Math.min(...seen), 'and all the way out').toBeLessThan(0.6)
 })
+
+/* THE PAGE LEFT IN THE MIDDLE OF A ZOOM (the design of 23 Dec 26, its part 2): a Ctrl+scroll is laid out a moment after its last
+   notch, and by then Quals is up and the grid cannot be measured. Coming back puts the lines and the outline on their dates. */
+test('the page left for Quals before a zoom has settled: back on it every line, and the outline, stand on their dates (D3024, D1177)', async ({ page }) => {
+  test.skip(isPhone(), 'Ctrl+scroll is the desktop zoom')
+  const yearDrawn = () => expect(page.locator('.mx-wrap > table.mx .mxhead th.lwph')).toHaveCount(0, { timeout: 20000 })
+  await openMonths(page, ['2026-06'])
+  await toMonth(page, 6)
+  await yearDrawn()
+  const sits = async (what: string) => {
+    const at = await page.evaluate(() => {
+      const day = (d: string) => document.querySelector(`[data-testid="head-2026-06-${d}"]`)!.getBoundingClientRect(), b = document.querySelector('[data-testid="bid-box"][data-from^="2026-06-01"]')!.getBoundingClientRect()   // June's own: the world opens January to March too
+      return { zoom: +getComputedStyle(document.querySelector('.mx-wrap > table.mx')!).zoom, names: document.querySelector('[data-testid="counter-head"]')!.getBoundingClientRect().right, left: b.left - day('01').left, right: b.right - day('30').right }
+    })
+    const want = (await edges(page)).filter(x => x > at.names), got = await drawn(page)
+    expect(want.length, `${what}: months in the grid`).toBeGreaterThan(3)
+    expect.soft(got.length, `${what}, zoom ${at.zoom}: a line for each — ${JSON.stringify({ got, want })}`).toBe(want.length)
+    for (const [n, x] of want.entries()) expect.soft(Math.abs(got[n]! - x), `${what}, zoom ${at.zoom}: line ${n} — ${JSON.stringify({ got, want })}`).toBeLessThanOrEqual(1)
+    expect.soft(Math.abs(at.left), `${what}, zoom ${at.zoom}: the outline, its left`).toBeLessThanOrEqual(1)
+    expect.soft(Math.abs(at.right), `${what}, zoom ${at.zoom}: the outline, its right`).toBeLessThanOrEqual(1)
+    await whole(page, what)
+  }
+  await sits('as opened')
+  for (const dy of [120, -300]) {
+    /* the notch and the tab in one go, so nothing can settle between them */
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- one visit after another
+    const left = await page.evaluate(deltaY => {
+      const h = document.querySelector('[data-testid="head-2026-06-01"]')!.getBoundingClientRect(), x = h.left + 40, y = h.top + 160
+      document.elementFromPoint(x, y)!.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY, clientX: x, clientY: y, bubbles: true, cancelable: true }))
+      const mid = () => !!document.querySelector('#page-leavewar .lw-pinching')
+      const zooming = mid()
+      document.querySelector<HTMLElement>('#topnav a[data-page="quals"]')!.click()
+      return { zooming, still: mid() }
+    }, dy)
+    expect(left, 'left with the zoom not yet settled').toEqual({ zooming: true, still: true })
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- as above
+    await page.waitForFunction(() => (window as any).CURPAGE === 'quals' && !document.querySelector('#page-leavewar .lw-pinching'))
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- as above
+    await page.locator('#topnav a[data-page="leavewar"]').click()
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- as above
+    await gridAtRest(page, iso(6))
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- as above
+    await yearDrawn()
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- as above
+    await sits(`back after Ctrl+scroll ${dy}`)
+  }
+})

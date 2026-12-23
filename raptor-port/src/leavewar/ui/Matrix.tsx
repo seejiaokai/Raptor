@@ -248,7 +248,15 @@ export function Matrix() {
      re-chose the sheet from the day's new state, so a bid sheet appeared under his hands, one tap from placing leave.
      Read at the tap, from the day as it stood; unset for every other sheet, which follows the day live (a PO placed
      from the bid sheet closes that sheet — the next tap on the greyed day opens the Post out sheet). */
-  const [open, setOpen] = useState<{ id: string; callsign: string; date: string; posting?: 'po' | 'pi' } | null>(null)
+  const [openAt, setOpen] = useState<{ id: string; callsign: string; date: string; posting?: 'po' | 'pi' } | null>(null)
+  /* A WINDOW STANDS ONLY WHILE ITS MAN IS ON THE WAR (the design of 23 Dec 26): ticked SANS on Quals with "+ SANS" off he has
+     no row any more, and his windows stood on about nobody — SANS still offered to him (D2163), his id for his name, leave
+     written onto a row nobody sees. So `open`, and whether the drag window is drawn, are read from what was opened and the
+     war's people of this very draw (no frame is drawn about nobody), and the effect below forgets what was opened, so
+     nothing reopens when he comes back.
+     Not under the midnight band: his typed words stay until he presses Close (D2243). */
+  const stands = (...ids: string[]) => !!warBand() || ids.every(id => people.some(p => p.id === id))
+  const open = openAt && stands(openAt.id) ? openAt : null
   const close = () => { setOpen(null) }
   // The DRAG-SELECTION (owner, 27 Aug 26): the rectangle the last drag left,
   // and the sheet it opens. `moveSel` is the selection currently being MOVED
@@ -266,6 +274,13 @@ export function Matrix() {
   // undo, so a phone drop is a two-step — preview then commit, owner 27 Aug 26).
   // Desktop lands on the click and never sets this.
   const [movePreview, setMovePreview] = useState<string | null>(null)
+  /* what was opened, dragged over or picked up for a man who has left is forgotten (`stands`, above), each on its own */
+  const openLeft = !!openAt && !open, selLeft = !!sel && !stands(...sel.people), moveLeft = !!moveSel && !stands(...moveSel.people)
+  useEffect(() => {
+    if (openLeft) setOpen(null)
+    if (selLeft) setSel(null)
+    if (moveLeft) { setMoveSel(null); setMovePreview(null); setMoveErr('') }
+  }, [openLeft, selLeft, moveLeft])
   // The EVENT counterpart of moveSel (owner, 31 Aug 26 — "drag an existing event
   // to move it"): the event span being moved (its own line + from/to), waiting
   // for a drop onto a day. Same phone stage/desktop-commit split, same
@@ -4587,7 +4602,7 @@ export function Matrix() {
       {/* The drag-selection sheet — batched fill / decide / delete / move over
           the whole rectangle (owner, 27 Aug 26). Independent of the single-cell
           `open`; a drag never sets `open`. */}
-      {sel && (
+      {sel && !selLeft && (
         <SelectSheet
           flushRef={selFlushRef}
           /* a NEW drag while the panel is up replaces what it acts on (D642) — and starts it afresh: a Delete armed
