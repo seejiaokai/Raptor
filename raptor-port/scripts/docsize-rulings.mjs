@@ -864,14 +864,14 @@ export function sortMessage(p) {
    on disk may already hold it (Astra 5, 11 Dec 26) */
 export const mainGrowth = ({ mainBytes, baseBytes, merging, hasMain = false }) => merging || hasMain ? 0 : mainBytes - baseBytes /* hasMain: this commit already holds main's tip — main itself, or after the bring-in (the Opus read's F6) */
 /* THE GENERAL PAGE AND ITS GUIDE KEEP THEMSELVES SHORT (his D4502, 24 Dec 26, in place of D4501): the page loads in every
-   chat and grew by almost half in 13 days, one small raise at a time. So whoever's change fills the page, or a section
-   of the guide, makes the room in that change, and only then raises the figure, without asking him. The figures stand in
+   chat and grew by almost half in 13 days, one small raise at a time. So the chat whose change takes the page, or a section
+   of the guide, over its figure makes room first, and only then raises the figure, without asking him. The figures stand in
    a notes file of their own, one plain table, read the same way at any commit: they were once picked out of this
    check's own source. What a program can hold is held: the size, and that a raised figure comes with a new "Last
    tidied" line. Whether the tidy was a good one is for the fresh Opus that compares before and after. */
 export const ROOM_FILE = 'raptor-port/docs/how-we-work-room.md'
 const figure = n => n.toLocaleString('en-US'), bytesOf = t => Buffer.byteLength(t.replace(/\r\n/g, '\n'), 'utf8'), plural = n => `${figure(n)} byte${n === 1 ? '' : 's'}`
-const ROOM_WAYS = `make the room in this same change: state a rule needed only at one moment in its section of ${WHEN_NEEDED} (D4500), shorten wording, join repeats, put related rules together, archive finished one-offs (backlog-archive.mjs --rulings). No rule is dropped or changed: a fresh Opus that did not write it compares before and after. Only if it still does not fit, raise its figure in ${ROOM_FILE} by what the line needs, without asking him, say there under "Last tidied" what was done, and name both in the closing report (D4502)`
+const ROOM_WAYS = `make room first, before this change goes live, in a commit of its own that touches no app code: shorten wording, join repeats, put related rules together, archive finished one-offs, and state a rule only some jobs need in its section of ${WHEN_NEEDED} (D4500). No rule is dropped or changed: a fresh Opus that did not do the tidying compares before and after. Only if it still does not fit, raise its figure in ${ROOM_FILE} by what the line needs, without asking him, say there under "Last tidied" what was done, and name both in the closing report (D4502)`
 /* { page, held: Map name -> bytes, other, sections: Map name -> bytes, tidied }, or null when any of it cannot be read:
    a row this does not know must never pass as "no limit" */
 export function roomOf(text) {
@@ -903,7 +903,7 @@ export function roomProblems({ room, was, page, guide }) {
   for (const [n, bytes] of sizes) if (bytes > own(room, n)) fails.push(`§${n} of ${WHEN_NEEDED} is ${plural(bytes - own(room, n))} over its ${figure(own(room, n))}: ${ROOM_WAYS}`)
   if (!was) return { fails, notes }
   const up = [['the page', was.page, room.page], ['any other section', was.other, room.other], ...[...room.sections.keys()].map(n => [`§${n}`, own(was, n), own(room, n)])].filter(([, a, b]) => b > a).map(([what, a, b]) => `${what} from ${figure(a)} to ${figure(b)}`)
-  if (up.length && room.tidied === was.tidied) fails.push(`${ROOM_FILE} raises ${up.join(' and ')}, but its "Last tidied" line is the one it had: a figure goes up only after the room was looked for (D4502). First ${ROOM_WAYS}`)
+  if (up.length && room.tidied === was.tidied) fails.push(`${ROOM_FILE} raises ${up.join(' and ')}, but its "Last tidied" line is the one it had: a figure goes up only after room was made first and was not enough (D4502). So ${ROOM_WAYS}`)
   else if (up.length) notes.push(`RAISED — ${ROOM_FILE}: ${up.join(' and ')}, after "${room.tidied}". The closing report names the tidy and the raise (D4502)`)
   for (const [n, a] of was.held) { const b = room.held.get(n) ?? 0; if (b < a) notes.push(`${ROOM_FILE}: ${figure(a - b)} held for ${n} given up — right only in that job's own change, as it brings its lines in (D4502)`) }
   return { fails, notes }

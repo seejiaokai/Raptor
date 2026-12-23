@@ -416,7 +416,7 @@ test('the page is too full at its limit less the room held for named jobs; each 
   assert.match(roomSays({ guide: guideOf(400, 701) }).fails.join(), /§Compaction .* is 1 byte over its 700/)
   /* what to do is said each time, in his order: make the room, a fresh read, only then the figure, and never ask him */
   for (const f of [over[0], night[0]]) {
-    const at = [/make the room in this same change/, /No rule is dropped or changed/, /a fresh Opus/, /Only if it still does not fit/, /raptor-port\/docs\/how-we-work-room\.md/, /without asking him/].map(r => f.search(r))
+    const at = [/make room first, before this change goes live, in a commit of its own/, /No rule is dropped or changed/, /a fresh Opus/, /Only if it still does not fit/, /raptor-port\/docs\/how-we-work-room\.md/, /without asking him/].map(r => f.search(r))
     assert.ok(at.every((x, i) => x > (at[i - 1] ?? -1)), f)
   }
   /* Windows line ends count once, and letters by their bytes */

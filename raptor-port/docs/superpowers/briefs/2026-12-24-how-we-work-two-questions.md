@@ -35,8 +35,9 @@ whatever you answer to question 1.
 
 ## The line to every running chat, once live (D4401)
 
-"How we work changed on `main` (D4500, D4501): most of its rules needed only at one moment now stand in
+"How we work changed on `main` (D4500, D4502): most of its rules needed only at one moment now stand in
 `raptor-port/docs/how-we-work-when-needed.md`, and the list at the top of the page says when to open each section. Do
-differently: open the section at its moment. The page's limit, 38,500 bytes, is never raised without his yes. When you
+differently: open the section at its moment. When the document check says the page or a section is too full, make room first, no rule dropped, a fresh Opus comparing; raise its figure in
+`raptor-port/docs/how-we-work-room.md` only if that is not enough, without asking him (D4502). When you
 next bring `main` in, start from `main`'s side of the page and add only your branch's own lines, each to the page or its
 section, as [HOW-WE-WORK-MOVE-REST] in `OUTSTANDING.md` says."

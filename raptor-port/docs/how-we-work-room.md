@@ -11,16 +11,16 @@ brings its lines in, and nobody else does. Once no row is held, the page's figur
 | What | Bytes |
 |---|---|
 | The page | 50,500 |
-| Held: the multi-squadron work (`claude/msq-guard-496`) | 7,000 |
-| Held: the database limits test (`claude/db-limits-test-398`) | 4,500 |
+| Held: the multi-squadron work (`claude/msq-guard-496`) | 7,250 |
+| Held: the database limits test (`claude/db-limits-test-398`) | 4,750 |
 | Held: the "N new" count on a draft day's heading (`claude/draft-count-handover-360`) | 500 |
 | Any other section | 6,000 |
-| §The rules diet | 16,000 |
+| §The rules diet | 16,500 |
 | §The platform and the database | 11,500 |
 | §Readers and checks | 7,000 |
 | §Order of work | 19,500 |
 
-A figure goes up only after the room was looked for, by what the line needs, with this line rewritten in the same
-change: the date, what was tidied, and who compared before and after.
+A figure goes up only after room was made first and was not enough, by what the line needs, with this line rewritten in
+the same change: the date, what was tidied, and who compared before and after.
 
 **Last tidied:** 24 Dec 26 — the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day rounded up.

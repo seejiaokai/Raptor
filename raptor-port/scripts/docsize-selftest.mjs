@@ -1573,7 +1573,7 @@ guided('the line saying when to open a section gone from the list, its bare name
 guided('a rule taken off the page, only named in a line the guide already had: said, not failed (the fresh read\'s 2)', false, c => { inGuide(c, '- The kit is unpacked at night, as any job is [D70, D72].'); c.commit('a passing mention'); c.edit(HWW, t => t.replace(/^- Rule seventy.*\n/m, '')) }, '1 ruling left how-we-work.md')
 guided('a new ruling moved to the guide, its row still naming the page as its home: told to change the home', true, c => { c.edit(HWW_FULL, t => topOf(t, fullRow('D73', 'ac', '`' + HWW + '`'))); setMap(c, HWW, 'D73, D72, D71, D70'); inGuide(c, RULE73); c.edit(HWW, t => t + '\n') }, `it is in ${WHEN} — name that file as its home instead`)
 guided('the page\'s figure lowered: always free', false, c => { roomRow(c, 4000) })
-guided('the general page too full: make the room first, never ask him (D4502)', true, c => { roomRow(c, 200) }, 'over the 200 it may fill now: make the room in this same change')
+guided('the general page too full: make the room first, never ask him (D4502)', true, c => { roomRow(c, 200) }, 'over the 200 it may fill now: make room first, before this change goes live')
 guided('…on a code change too: a full page is never put off', true, c => { roomRow(c, 200); c.edit('raptor-port/src/app.ts', x => x + 'export const b = 2\n') }, 'over the 200 it may fill now')
 /* main moves its limit while a branch is open, and is then brought in: measured from the fork point, still being merged */
 const mainMoves = (c, to, resolve = () => {}) => {
@@ -1610,6 +1610,9 @@ hook('clean', 0, { input: '{}' })
 hook('a lost record hands the turn back', 2, { prep: loseBravo, input: '{"stop_hook_active":false}' })
 hook('already holding the turn, with odd JSON spacing, lets go', 0, { prep: loseBravo, input: '{\n  "stop_hook_active" :\n  true\n}' })
 hook('over a line ceiling never blocks a turn', 0, { prep: c => c.edit('DECISIONS.md', t => t + 'x\n'.repeat(200)), input: '{}' })
+const fullGuide = c => { withWhen(c); roomRow(c, 200) }
+hook('the general page too full hands the turn back (D4502)', 2, { prep: fullGuide, input: '{}' })
+hook('…and lets go when it already held the turn', 0, { prep: fullGuide, input: '{"stop_hook_active":true}' })
 hook('no gate script in the project', 0, { prep: c => rmSync(join(c.dir, 'raptor-port/scripts/docsize.mjs')), input: '{}' })
 hook('a misfiled document hands the turn back (D140)', 2, { prep: c => c.write('PLAN.md', '# a plan left at the root\n'), input: '{}' })
 

@@ -117,7 +117,7 @@ editing in an area, open its file yourself; D68). Three lines of the ripple map 
   line is ADDED to it, never edited — and declares the dropped heading this way.
 - **The ceilings — TRIPWIRES, not targets** (D141, 24 Sep 26). Each always-read file has a line ceiling; **each loaded
   rulings file a tripwire in UTF-8 bytes of the whole file** (D390, 28 Sep 26 — each ruling is one line, so a line count
-  cannot see it grow; every area file must have one, and crossing it means split the area or raise it with its reason; How we work's is raised only on his yes, asked each time (the agent's reading), D4501). Crossing it means "look at what in this file does not belong here and move it to its home" (`.claude/rules/doc-structure.md`) — never "cut to a number"; when what crossed it genuinely belongs, the ceiling RISES with its reason. **Over a ceiling inside a code change
+  cannot see it grow; every area file must have one, and crossing it means split the area or raise it with its reason; How we work's is raised, unasked, only if making room first was not enough, D4502). Crossing it means "look at what in this file does not belong here and move it to its home" (`.claude/rules/doc-structure.md`) — never "cut to a number"; when what crossed it genuinely belongs, the ceiling RISES with its reason. **Over a ceiling inside a code change
   is reported and deferred, never failed** — a code change is never where docs get trimmed (D29
   rule 3). Over a ceiling on a docs-only change fails, because that change is the trim pass.
 - **The rulings.** No D-number may be lost or newly doubled across the rulings files (`DECISIONS.md`,
@@ -211,7 +211,7 @@ full row before acting on its detail or putting a question to him about it** (`g
 .claude/decisions-full/*.md`, or Read that line). A mark on an older ruling (DECISIONS.md step 2) goes in its FULL row,
 and its short line is rewritten to state the rule as it now stands. In a full row's home cell, "this file" or "this
 row" means its area's rulings. A tripwire in bytes guards each area file: crossing it means split the area (`--move-rows`)
-or raise it with its reason (How we work's only on his yes, D4501) — never trim a ruling. The design, its red teams and the merge story:
+or raise it with its reason (How we work: make room first, D4502) — never trim a ruling. The design, its red teams and the merge story:
 `raptor-port/docs/superpowers/plans/2026-09-28-rulings-slim-down-plan.md`.
 
 **Or as a page, once an area converts (D1735, 7 Nov 26 — the rules diet).** The area file is marked
