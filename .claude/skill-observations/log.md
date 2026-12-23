@@ -723,3 +723,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
 **Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
 **Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.
+
+### Observation 1618: A rule mended one example at a time is asked for its design verdict before it is built, not after
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** building one reading rule for free typed lines from a plan mended by three readers
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the plan's review, before the build
+
+**Issue:** Each reader of the plan listed misread lines, and each was answered by one more point (26 in the end). The build then followed them faithfully, and only the blind read of the code asked whether the shape was right: it was not, and a build and three rounds were spent. A prototype had passed its own 185 lines all along, since the lines and the rules were written together.
+**Suggested improvement:** For a rule over free input, the plan's reader is asked "is this shape right, or a pile of cases?" and runs a generator of ordinary inputs with known answers before the build; a second round of added cases is itself the sign to stop.
+**Principle:** Examples written beside a rule cannot show what the rule leaves out; generated inputs with known answers can.
