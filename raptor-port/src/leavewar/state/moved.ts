@@ -8,6 +8,8 @@ export interface MovedDay {
   code: string
   from: string
   to: string
+  /** the hours of a leave of set hours (leavewar/leavewords.ts leaveHours): two of one morning have one code */
+  hours?: string
 }
 
 /* A refused Move never reaches Changes. Keep its days with its command so even

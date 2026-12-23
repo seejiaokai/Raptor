@@ -35,6 +35,33 @@ const world = (men: string[], more: object = {}) => {
 const save = (r: any, change: object, men: string[]) => { expect(commitInput(r, { ...draftOf(r), ...change }, men)).toBe(true) }
 const KINDS = ['Meeting', 'LL', 'CSE'] as const
 
+/* his D4432: a save that takes a leave off every day it had in a squadron tells that squadron it was shortened, and nothing else
+   the save changed; a squadron whose days it still covers hears it all */
+describe('cut back as something else of it changes (D4432)', () => {
+  const lines = (u: string) => { elogFlush(); enterSquadron(u); return ELOG.rows.filter(r => !r.rv).map(r => [r.lbl.split(' · ').pop(), nums(lineRuns(r).now), nums(lineRuns(r).was)]).sort() }
+  it.each([['remarks', { remarks: 'Private' }], ['times', { allday: false, sTime: '10:00', eTime: '12:00' }], ['type', { type: 'OL' }]])('to the 15th, its %s changed: 149 hears of the days alone, 142 of both', (what, change) => {
+    save(world([RANGER]), { ...change, end: D(15) }, [RANGER])
+    expect(lines('u149').map(x => x[0])).toEqual(['dates'])
+    expect(lines('u142').map(x => x[0]).sort()).toEqual(['dates', what].sort())
+    expect(lines('u142').flatMap(x => x[1] as number[])).toEqual([15, 15])
+  })
+  it('to the 16th: 149 still has a day of it, and hears the new remark', () => {
+    save(world([RANGER]), { remarks: 'Private', end: D(16) }, [RANGER])
+    expect(lines('u149').map(x => x[0])).toEqual(['dates', 'remarks'])
+    expect(lines('u142').map(x => x[0])).toEqual(['dates', 'remarks'])
+  })
+  it('off 142’s days instead: 142 hears of the days alone, 149 of both', () => {
+    save(world([RANGER]), { remarks: 'Private', start: D(16) }, [RANGER])
+    expect(lines('u142').map(x => x[0])).toEqual(['dates'])
+    expect(lines('u149').map(x => x[0])).toEqual(['dates', 'remarks'])
+  })
+  it('off 149’s days onto new ones of 142’s: 142 hears the remark, on the days it now has', () => {
+    save(world([RANGER], { date: 'Jul 16' }), { remarks: 'Private', start: D(13), end: D(14) }, [RANGER])
+    expect(lines('u149').map(x => x[0])).toEqual(['dates'])
+    expect(lines('u142')).toEqual([['dates', [13, 14], []], ['remarks', [13, 14], []]])
+  })
+})
+
 describe('a leave across the move', () => {
   it('begun a day earlier: the dates’ line, its Undo and its Redo, each squadron on its own days', () => {
     const r = world([RANGER])

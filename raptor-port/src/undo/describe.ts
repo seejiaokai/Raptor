@@ -18,8 +18,7 @@
 
    The bubble prepends "Undid: " / "Redid: "; this returns the bare label. */
 import { leadOf, idsOf } from '../engine/inputs'
-import { labelWithHalf, leaveHalf } from '../leavewar/leavewords'
-import { codeInWords } from '../leavewar/engine/codes'
+import { labelWithHalf, leaveHalf, leaveHours, withPart } from '../leavewar/leavewords'
 import type { UndoEntry } from './types'
 import type { Change } from '../command'
 import { parseHideDetail } from '../engine/hidedetail'
@@ -323,9 +322,9 @@ function lwLabel(entry: UndoEntry): string {
     /* (its one person, read from the record's own list — a record in either shape: engine/inputs.ts leadOf) */
     const one = leadOf(r)
     const who = one != null && rows.every(c => String(leadOf((c.before || c.after || {}) as any)) === String(one)) ? nameOf(String(one)) : null
-    const halves = new Set(rows.map(c => leaveHalf((c.before || c.after) as any)))
-    const half = halves.size === 1 ? leaveHalf(r) : null
-    const what = r.type ? (half ? codeInWords(String(r.type), false, half) : String(r.type)) : 'leave'
+    /* (its half, or its set hours, where every record of the step has the same: D4419, D4434) */
+    const parts = new Set(rows.map(c => { const x = (c.before || c.after) as any; return leaveHalf(x) ?? leaveHours(x) }))
+    const what = !r.type ? 'leave' : parts.size === 1 ? withPart(String(r.type), leaveHalf(r), leaveHours(r)) : String(r.type)
     const gone = rows.every(c => c.before && !c.after)
     return who ? `${gone ? 'removing ' : ''}${who}’s ${what}` : gone ? 'removing leave on the Leave War' : 'leave on the Leave War'
   }

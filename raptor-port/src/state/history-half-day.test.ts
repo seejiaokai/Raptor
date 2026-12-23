@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /* A HALF-DAY LEAVE'S LINES SAY WHICH HALF (his D4419): "LL (AM) 20 Jul", "LL (PM) 20 Jul", approved leave and leave filed on the
    Inputs page alike, even when it is the day's only leave; a whole day stays "LL 20 Jul". A morning's change and an afternoon's
-   are two lines, never one, and a leave of set hours is never given a half it does not have. */
+   are two lines, never one. A leave of set hours is never given a half it does not have: every line about it gives its hours, so
+   two on one morning can be told apart (his D4434). */
 import { afterEach, describe, expect, it } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { ELOG, elogClear, elogFlush, rowTouches } from '../engine/editlog'
@@ -79,13 +80,18 @@ describe('leave filed on the Inputs page', () => {
     save({ type: 'OL' })
     expect(said().find(r => / · type$/.test(String(r[0])))!.slice(0, 3)).toEqual(['Ranger · 20 Jul · type', 'LL (AM)', 'OL (AM)'])
   })
-  it('set hours are neither half: the line gives the hours where it gave them, and no half', () => {
+  it('set hours are neither half: every line gives the hours, and no half (D4434)', () => {
     file({ allday: false, s: 540, e: 660 })
-    expect(said()[0]![0]).toMatch(/^Ranger · LL added · 20 Jul/)
+    expect(said()[0]![0]).toMatch(/^Ranger · LL \(09:00–11:00\) added · 20 Jul/)
     save({ sTime: '10:00', eTime: '12:00' })
-    expect(said().map(r => r.slice(0, 3))).toEqual([['Ranger · LL 20 Jul · times', '09:00–11:00', '10:00–12:00']])
+    expect(said().map(r => r.slice(0, 3))).toEqual([['Ranger · LL (10:00–12:00) 20 Jul · times', '09:00–11:00', '10:00–12:00']])
     save({ remarks: 'Private' })
-    expect(said().map(r => r[0])).toEqual(['Ranger · LL 20 Jul · remarks'])
+    expect(said().map(r => r[0])).toEqual(['Ranger · LL (10:00–12:00) 20 Jul · remarks'])
+    expect(globalUndo().ok).toBe(true)
+    expect(said(true).map(r => r[0]), 'its Undo too').toEqual([expect.stringMatching(/^Undo — .*LL \(10:00–12:00\)/)])
+    save({ type: 'OL' })
+    expect(said().find(r => / · type$/.test(String(r[0])))!.slice(0, 3)).toEqual(['Ranger · 20 Jul · type', 'LL (10:00–12:00)', 'OL (10:00–12:00)'])
+    save({ type: 'LL' })
     save({ half: 'am', sTime: '00:00', eTime: '12:00' })
     expect(said().map(r => r.slice(0, 3))).toEqual([['Ranger · LL (AM) 20 Jul · times', '10:00–12:00', 'AM']])
   })
@@ -131,13 +137,37 @@ describe('leave on the Leave War', () => {
     expect(setBidStates(at(20), 'approved').decided).toBe(1)
     expect(said().map(r => r[0])).toContain('Ranger · LL (PM) approved on the Leave War · 20 Jul')
   })
-  it('a leave of set hours sent back is given no half', () => {
+  it('a leave of set hours sent back is given its hours, and no half (D4434)', () => {
     signInAs('saber')
     place(20, '*LL')
     expect(writeInputs(() => { const r = leaveInputsAt(P, D(20))[0] as any; delete r.half; r.s = 480; r.e = 540 })).toBe(true)
     wipe()
     expect(setBidStates(at(20), 'pending').decided).toBe(1)
-    expect(said().map(r => r[0]).filter(t => /approval taken back/.test(String(t)))).toEqual(['Ranger · LL approval taken back — back to a bid · 20 Jul'])
+    expect(said().map(r => r[0]).filter(t => /approval taken back/.test(String(t)))).toEqual(['Ranger · LL (08:00–09:00) approval taken back — back to a bid · 20 Jul'])
+  })
+})
+
+/* his D4434's own case: Ranger, 0800 to 0900 and 1000 to 1100 on 20 Jul */
+describe('two leaves of set hours on one morning (D4434)', () => {
+  const two = () => {
+    signInAs('saber')
+    place(20, '*LL')
+    place(20, 'LL*')
+    expect(writeInputs(() => { for (const r of leaveInputsAt(P, D(20)) as any[]) { const am = r.half === 'am'; delete r.half; r.s = am ? 480 : 600; r.e = am ? 540 : 660 } })).toBe(true)
+    wipe()
+  }
+  it('both remarks changed in one save: a line each, by its hours', () => {
+    two()
+    expect(writeInputs(() => { for (const x of leaveInputsAt(P, D(20))) (x as any).remarks = 'Private' })).toBe(true)
+    expect(said()).toEqual([['Ranger · LL (08:00–09:00) 20 Jul · remarks', 'Trip', 'Private', [20]], ['Ranger · LL (10:00–11:00) 20 Jul · remarks', 'Trip', 'Private', [20]]])
+  })
+  it('both moved in one press, then both sent back: a line each, by its hours', () => {
+    two()
+    expect(moveRecords(movableRecords(at(20)), 1)).toBe('moved')
+    expect(said().map(r => r[0])).toEqual(['Ranger · LL (08:00–09:00) moved on the Leave War · 20 Jul → 21 Jul', 'Ranger · LL (10:00–11:00) moved on the Leave War · 20 Jul → 21 Jul'])
+    wipe()
+    expect(setBidStates(at(21), 'pending').decided).toBeGreaterThan(0)
+    expect(said().map(r => r[0]).filter(t => /approval taken back/.test(String(t)))).toEqual(['Ranger · LL (08:00–09:00) approval taken back — back to a bid · 21 Jul', 'Ranger · LL (10:00–11:00) approval taken back — back to a bid · 21 Jul'])
   })
 })
 

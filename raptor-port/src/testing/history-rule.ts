@@ -11,7 +11,8 @@
    record's first and last day, and the day either side.
 
    The rules (the plan docs/superpowers/plans/2026-12-23-lw-round15-history-one-subject-plan.md §5):
-   1 nothing false    a line "remarks: X → Y" is so: a record of his said X there, and what it became says Y
+   1 nothing false    a line "remarks: X → Y" is so: a record of his said X there, and what it became says Y; or, in a squadron the
+                      record had no day in until this press, that same record said X where it was and says Y there now (D4432)
    2 nothing lost     his words on a day changed: a line says it, on that day, in the squadron that is his there
    3 once             never the same thing twice on one day in one squadron, about one input
    4 right place      a line is told to those it is about, and to nobody else: on each edge day of a squadron's copy, one of them is
@@ -123,7 +124,9 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     const w = word(r)!
     for (const d of new Set(m.E.lineRuns(r).now.flat())) {
       const was = B.filter(h => on(h, d) && w.read(h.says) === r.from)
-      if (!was.some(h => A.some(a => NEXT.get(h)!.has(a.ref) && (h.man === r.sub || a.man === r.sub) && w.read(a.says) === r.to))) say(1, `${show(r)} is not so on ${d}`)
+      const arrived = () => B.some(h => h.man === r.sub && w.read(h.says) === r.from && [h.run[0], ...m.R.homeChangesOf(h.man, h.run[0], h.run[1])].every(x => m.R.homeUnitOf(h.man, x) !== r.u)
+        && A.some(a => a.ref === h.ref && a.man === h.man && on(a, d) && w.read(a.says) === r.to))
+      if (!was.some(h => A.some(a => NEXT.get(h)!.has(a.ref) && (h.man === r.sub || a.man === r.sub) && w.read(a.says) === r.to)) && !arrived()) say(1, `${show(r)} is not so on ${d}`)
     }
   }
   /* 3 */

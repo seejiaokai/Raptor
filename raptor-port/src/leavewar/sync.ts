@@ -214,6 +214,7 @@ import {
   labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, contribsOfInput, inputDates, LONGEST_RUN, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
   type AbsenceIndex, type WarInput, type InputRead,
 } from './absences'
+import { leaveHours } from './leavewords'
 
 /* Re-entrancy: ingest persists-and-notifies per cell, and writeInputsBatch's
    epilogue notifies too, so each reconciler fires the other's subscription
@@ -1108,7 +1109,7 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
     if ([...here, ...reqs].some(o => barsWrite({ ...contrib, id: 'moving' }, o))) return { reason: 'occupied', at: to }
     if (liveRequestsOn(landing, portionOf(contrib.win)).length) return { reason: 'occupied', at: to }
     if (!check) carried.push({
-      personId: it.personId, type: String(row.type), code: notationOf(contrib.code, contrib.win), from: it.date, to,
+      personId: it.personId, type: String(row.type), code: notationOf(contrib.code, contrib.win), from: it.date, to, hours: leaveHours(row) || undefined,
     })
   }
   if (check) return null

@@ -60,12 +60,23 @@ describe('on the days the step was told on', () => {
     undo()
     expect(kept('undo').flatMap(x => x[1])).toEqual([20, 27])
   })
-  it('a bid placed tells nothing, and its Undo is told on its day, as it always was', () => {
+  /* TURNED OVER by his D4435 (23 Dec 26): the Undo was told by itself, of a bid "Changes" had never listed */
+  it('a bid placed tells nothing, nor does its Undo, nor its Redo (D4435)', () => {
     signInAs('saber')
     wipe()
     expect(setCell(P, D(20), 'LL')).toBe(true)
     elogFlush()
     expect(ELOG.rows).toEqual([])
+    undo()
+    expect(kept('undo')).toEqual([])
+    expect(globalRedo().ok).toBe(true)
+    expect(kept('redo')).toEqual([])
+  })
+  it('a waiting bid deleted is told, and so is its Undo: only the placing is left out', () => {
+    signInAs('saber')
+    expect(setCell(P, D(20), 'LL')).toBe(true)
+    wipe()
+    expect(setCell(P, D(20), '')).toBe(true)
     undo()
     expect(kept('undo')).toEqual([['u142', [20]]])
   })
