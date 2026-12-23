@@ -3,9 +3,19 @@
 // started as words, through no second shell: joined for Windows' shell, 20 of 48 trial words arrived changed, none said so
 // (%PATH% filled in, ^ eaten, an empty word lost, a line end cutting the command off).
 import { spawn } from 'node:child_process'
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { delimiter, resolve } from 'node:path'
 
+/* Windows PowerShell reads a file with no mark in the old code page, where a dash ends a string: such a file never ran. It is given as the
+   text it is, unless it asks where it stands, which only a file can answer. */
+function asScript(file, quoted) {
+  const bytes = readFileSync(file)
+  return !bytes.some(b => b > 127) || bytes.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf])) || /\$(?:PSScriptRoot|PSCommandPath|MyInvocation)\b/i.test(bytes)
+    ? '& ' + quoted : `& ([scriptblock]::Create([IO.File]::ReadAllText(${quoted}, [Text.Encoding]::UTF8)))`
+}
+/* No program ended: that is 1 where one was not found or the file could not be read as a script, which said 0 before. An error the script
+   itself let pass is its own business. */
+const PS_CODE = "if ($null -ne $LASTEXITCODE) { exit $LASTEXITCODE }; exit [int][bool]($Error | Where-Object { $_.FullyQualifiedErrorId -eq 'CommandNotFoundException' -or $_.CategoryInfo.Category -eq 'ParserError' })"
 const isFile = file => { try { return statSync(file).isFile() } catch { return false } }
 /* The file a shell would start for this name, in the PATH's folders unless the name holds a folder: as written, and on Windows
    by PATHEXT where it has no ending. */
@@ -41,7 +51,7 @@ export function howToStart(words) {
   if (file && /\.ps1$/i.test(file)) {
     // By -File a script's failure is lost: it ends with 0. Started as PowerShell itself starts it, its last program's code is kept.
     const shell = programFile('powershell')
-    return shell ? direct(shell, ['-NoProfile', '-Command', `& ${psQuote(file)} ${args.map(a => /^-[A-Za-z]\w*$/.test(a) ? a : psQuote(a)).join(' ')}; exit $LASTEXITCODE`])
+    return shell ? direct(shell, ['-NoProfile', '-Command', `$Error.Clear(); $global:LASTEXITCODE = $null; ${asScript(file, psQuote(file))} ${args.map(a => /^-[A-Za-z]\w*$/.test(a) ? a : psQuote(a)).join(' ')}; ${PS_CODE}`])
       : no(`no PowerShell on this PATH to run ${name}.`)
   }
   if (file && /\.(?:sh|bash)$/i.test(file)) {

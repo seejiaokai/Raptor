@@ -461,6 +461,39 @@ test('again 1.1: words hide all that the same words hide as a line', () => {
     if (!/HIDEME/.test(doorway.shown(line(words)))) assert.doesNotMatch(doorway.shown(words), /HIDEME/, 'as a line: ' + JSON.stringify(words))
   }
 })
+test('third 1.1: a key with a quote mark in it is hidden whole, as words, as a line, and read a second time', () => {
+  const line = words => words.map(x => /[\s"'&|;<>]/.test(x) ? '"' + x.replace(/"/g, '\\"') + '"' : x).join(' ')
+  for (const words of [['node', 'x.mjs', '--password', "it's-HIDEME"], ['node', 'x', "--token=it's-HIDEME"], ['env', "API_KEY=it's-HIDEME", 'node', 'x'], ['curl', '-u', 'me:a"HIDEME'], ['x', '--password', 'a HIDEME\\'], ['x', '--token=a" HIDEME'], ['env', 'NOTE=a" b HIDEME', 'node', 'x'],
+    ['aws', 'x', '--secret-string', 'HIDEME'], ['x', '--token-value', 'HIDEME'], ['curl', '-H', 'X-Api-Key: two HIDEME'], ['env', 'A=' + 'a'.repeat(1955), 'node', 'x', '--password', 'aa HIDEME and more ' + 'b'.repeat(200)]]) {
+    const once = doorway.masked(words)
+    for (const got of [once, doorway.masked(line(words)), doorway.masked(once)]) assert.doesNotMatch(got, /HIDEME/, JSON.stringify(words))
+    assert.equal(doorway.masked(once), once, 'read again, nothing changes')
+  }
+})
+test('third 1.2: a quoted setting hides itself and not the command after it, in the record and in the history', t => {
+  const w = world(t), T = 'node --test a.test.mjs b.test.mjs'
+  for (const words of [['bash', '-c', 'echo "n=3"; ' + T], ['bash', '-c', 'export "K=v" && ' + T], ['cmd', '/c', 'set "K=v" && ' + T], ['bash', '-c', 'curl -H "Authorization: Bearer HIDEME" u && ' + T]])
+    for (const got of [doorway.masked(words), doorway.masked(doorway.masked(words))]) { assert.ok(got.includes(T), got); assert.doesNotMatch(got, /HIDEME|K=v/, got) }
+  const r = w.cli(['exec', 'claude/a — b', '--', 'bash', '-c', 'echo "n=3"; true ' + T])
+  assert.equal(r.status, 0, r.stderr)
+  for (const f of [join(w.dir, 'lock-history'), join(w.root, 'door.jsonl')]) assert.match(fs.readFileSync(f, 'utf8'), /node --test a\.test\.mjs b\.test\.mjs/, f)
+})
+test('third 1.4: a key in the body of a here-document is hidden too, and what stands around it stays', () => {
+  const T = 'node --test a.test.mjs b.test.mjs'
+  for (const text of ["python - <<'EOF'\nimport os\nAPI_KEY='it is HIDEME'\nprint(1)\nEOF\n" + T, 'cat > .env <<EOF\nTOKEN=HIDEME\nEOF\n' + T, "node - <<-'JS'\nconst password = \"a HIDEME\"\n// it's\n\tJS\n" + T])
+    for (const what of [text, ['bash', '-c', text]]) {
+      const got = doorway.masked(what)
+      assert.doesNotMatch(got, /HIDEME/, got)
+      assert.ok(got.includes(T), got)
+      assert.doesNotMatch(doorway.masked(got), /HIDEME/, got)
+    }
+  // cut off inside the body, with no end to it
+  assert.doesNotMatch(doorway.masked('cat <<EOF\nTOKEN=HIDEME and more'), /HIDEME/)
+})
+test('third 1.3: words written as a line are read back as the same words', () => {
+  const odd = ['a b', "it's", 'a"b', 'a\\', 'a\\"b', 'D:\\x y\\z', '$HOME x', 'a`b', '', '#x', 'a;b', '(x)', 'C:\\Users\\x']
+  assert.deepEqual(doorway.parse(doorway.masked(odd), 'Bash').flatMap(s => s.w), odd)
+})
 test('again 1.3: a word after an ordinary flag stays readable, whatever letters the flag holds', () => {
   for (const words of [['npx', 'vitest', 'run', '--passWithNoTests', 'src/a.test.ts', 'src/b.test.ts'], ['x', '--keys', 'a.json'], ['x', '--bypass-lock', 'x'], ['x', '--keyboard', 'x']])
     assert.equal(doorway.shown(words), words.join(' '))

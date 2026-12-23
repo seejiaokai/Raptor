@@ -121,36 +121,72 @@ export const firstWaiting = (root, me) => readLine(root).find(e => isWaiting(e) 
    fails anything. A command is cut, and the values of its settings are left out: they can hold a key. */
 export const recordRoot = () => process.env.RAPTOR_PC_RECORD || (process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')) + '.record'
 export const NOTES = 'door.jsonl'
-const VALUE = /(?:"[^"]*"|'[^']*'|`[^`]*`|\$\([^)]*\)|[^\s;&|"'])+/.source
+/* The keys are hidden as WORDS: a text is split into words first, by the reader the guard uses (`parse`), and a value is the rest of its
+   word or the next word. No pattern has to find where a value ends: two rounds of patterns each showed a key, or lost the command
+   after one. Only then is anything written as a line. */
 const SECRET = '(?:token|pass(?:word|wd|phrase)?|pwd|secret|credentials?|key|auth(?:orization)?(?!\\w)|(?<![a-z])pat(?![a-z]))'
-// Cut first: a pattern's time grows with the square of a long word's length, and the guard has 30 seconds in all.
-export const unvalued = text => String(text).slice(0, 2000).replace(/[\r\n]+/g, ' ')
-  .replace(/(\/\/)[^\s\/@"']+@/g, '$1…@')
-  // to the end of its quotes: "Authorization: token KEY" has two words after the name
-  .replace(/\b((?:proxy-)?authorization\\*["']?\s*:\s*\\*["']?)[^"'\\]+/gi, '$1…')
-  .replace(/\b(Bearer|Basic)\s+[^\s"']+/gi, '$1 …')
-  .replace(/\b(?:(?:gh[pousr]|github_pat)_|sk-|glpat-|xox[a-z]-|npm_(?=\w{30})|AKIA(?=[A-Z\d]{16}))[\w-]+/g, '…')
-  .replace(RegExp('(["\'])((?:--?)?[\\w-]*' + SECRET + '[\\w-]*=)[^"\']*\\1', 'gi'), '$1$2…$1')
-  .replace(RegExp('((?:^|[\\s"\'])[\\w.:/@-]*' + SECRET + '[\\w-]*=)(?:' + VALUE + ')', 'gi'), '$1…')
-  .replace(/(\bsecret\s+set\s.*?\s(?:-b|--body)[=\s]\s*)(?:"[^"]*"|'[^']*'|\S+)/gi, '$1…')
-  .replace(RegExp('(\\b(?:set-item|si)\\s+(?:-path\\s+)?env:\\w+\\s+(?:-value\\s+)?)(?:' + VALUE + ')', 'gi'), '$1…')
-  .replace(RegExp('([?&][\\w.-]*' + SECRET + '[\\w.-]*=)[^\\s&"\']+', 'gi'), '$1…')
-  .replace(RegExp('([\\w-]*' + SECRET + '[\\w-]*\\\\*["\']?\\s*:\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
-  .replace(/(\s(?:-u|--user[=\s])\s*)(?:"[^":]*:[^"]*"|'[^':]*:[^']*'|[^\s:"']+:\S+)/g, '$1…')
-  .replace(RegExp('(\\$\\{?env:\\w+\\}?\\s*=\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
-  .replace(RegExp('((?:^|[\\s;&("\'])[A-Za-z_]\\w*\\+?=)(?:' + VALUE + ')', 'g'), '$1…')
-  .replace(RegExp('((?:^|\\s)--?[\\w-]*' + SECRET + '[=\\s]\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
-/* Words as a program was given them, written as one line, a value with a space in quotes of its own: one reader hides the keys of
-   both. What a shell is given to run (after -c) is quoted whole: its first setting does not end it. */
-const QUOTED = /[\s"&|;<>]/, inQuotes = s => '"' + s.replace(/"/g, '\\"') + '"'
-const NAMED = /^((?:--?[\w-]+|\$\{?env:\w+\}?|[\w.:/@-]+)\+?=)([^]*)$/i
-const asText = words => words.map(String).map((w, i) => {
-  if (!QUOTED.test(w)) return w
-  const named = !/^(?:-[a-z]*c|-command|\/\/?c)$/i.test(String(words[i - 1] ?? '')) && NAMED.exec(w)
-  return named ? named[1] + inQuotes(named[2]) : inQuotes(w)
-}).join(' ')
+const SEP = '(?:^|[\\s;&("\',=])'
+// inside one word: [pattern, what stays]
+const INSIDE = [
+  [/(\/\/)[^\s\/@"']+@/g, '$1…@'],
+  [/\b(?:(?:gh[pousr]|github_pat)_|sk-|glpat-|xox[a-z]-|npm_(?=\w{30})|AKIA(?=[A-Z\d]{16}))[\w-]+/g, '…'],
+  [/\b(Bearer|Basic)\s+\S+/gi, '$1 …'],
+  [RegExp('([?&][\\w.-]*' + SECRET + '[\\w.-]*=)[^\\s&"\']+', 'gi'), '$1…'],
+  // from a name to the END OF THE WORD: a setting that names a key, any setting, a key and a colon, -u's own value
+  [RegExp('(' + SEP + '(?:--?)?[\\w.:/@-]*' + SECRET + '[\\w-]*\\s*\\+?=\\s*)[^]+', 'i'), '$1…'],
+  [RegExp('(' + SEP + '(?:[A-Za-z_]\\w*|\\$\\{?env:\\w+\\}?)\\+?=)[^]+', 'i'), '$1…'],
+  [RegExp('([\\w-]*' + SECRET + '[\\w-]*["\']?\\s*:\\s*)[^]+', 'i'), '$1…'],
+  [/^(-u|--(?:proxy-)?user=)(?![A-Za-z]:[\\/])[^:]+:[^]+/, '$1…'],
+]
+const FLAG = RegExp('^--?[\\w-]*' + SECRET + '(?:-(?:string|value|header))?$', 'i')   // its value is the next word
+const ENDS_AT_COLON = RegExp(SECRET + '[\\w-]*["\']?:$', 'i')
+const GIVEN_TO = /^(?:bash|sh|zsh|pwsh|powershell|cmd)(?:\.exe)?$/i, RUNS_IT = /^(?:-[a-z]*c|-command|\/\/?c)$/i
+
+/** The same words with every key left out. A value is the rest of its word, or the next word: nothing is guessed. */
+function hideWords(words, depth = 0) {
+  const out = []
+  let take = false
+  for (const [i, x] of words.map(String).entries()) {
+    const prev = words[i - 1] ?? '', shell = words.slice(0, i).some(w => GIVEN_TO.test(basename(String(w))))
+    if (take) { out.push('…'); take = /^(?:Bearer|Basic|token|-value)$/i.test(x); continue }
+    // what a shell is given to run is a command of its own, and so is the one word the launcher is given
+    if (depth < 3 && (shell && RUNS_IT.test(prev) || prev === '--' && i === words.length - 1 && /\s/.test(x))) { out.push(hideText(x, depth + 1)); continue }
+    let y = x
+    for (const [pattern, keep] of INSIDE) y = y.replace(pattern, keep)
+    out.push(y)
+    take = FLAG.test(x) || ENDS_AT_COLON.test(x) || /^(?:Bearer|Basic)$/i.test(x)
+      || /^(?:-u|--user|--proxy-user|-U)$/.test(x) && /^(?![A-Za-z]:[\\/])[^:]+:./.test(words[i + 1] ?? '')
+      || /^(?:-b|--body)$/.test(x) && /\bsecret set\b/.test(words.slice(0, i).join(' '))
+      || /^env:/i.test(x) && /^(?:set-item|si|-path)$/i.test(prev)
+      || x === '=' && RegExp('^(?:\\$\\{?env:\\w+\\}?|\\$?\\{?\\w*' + SECRET + '\\w*\\}?)$', 'i').test(prev)
+    if (/^--body=./.test(x) && /\bsecret set\b/.test(words.slice(0, i).join(' '))) out[i] = '--body=…'
+  }
+  return out
+}
+/* One word as a shell would have to be given it: `parse` reads it back as the same word. For showing only: it hides nothing. */
+const QUOTED = /[\s"'&|;<>()$`#]|^$/, inQuotes = s => '"' + s.replace(/\\(?=["\\$`]|$)|["$`]/g, '\\$&') + '"'
+const asText = words => words.map(String).map(w => QUOTED.test(w) ? inQuotes(w) : w).join(' ')
+/** A typed text with every key left out: its words are found by the reader, hidden as words, and only a changed word is rewritten. */
+function hideText(text, depth = 0) {
+  // Cut first: a pattern's time grows with the square of a long word's length, and the guard has 30 seconds in all.
+  let s = String(text).slice(0, 2000)
+  const cuts = [], subs = []
+  for (const { w, starts, ends, sub } of parse(s, 'Bash')) {
+    const hidden = hideWords(w, depth)
+    for (const [j, x] of hidden.entries()) if (x !== w[j]) cuts.push([starts[j], ends[j], asText([x])])
+    if (depth < 3) subs.push(...sub)
+  }
+  for (const [from, to, x] of cuts.sort((a, b) => b[0] - a[0])) s = s.slice(0, from) + x + s.slice(to)
+  for (const t of subs) if (t.trim()) s = s.replace(t, () => hideText(t, depth + 1))
+  // The reader passes over a here-document's body: each of its lines is a text of its own, so a quote left open in one ends there.
+  if (depth < 3) s = s.replace(/(<<-?\s*(["']?)([\w-]+)\2[^\n]*\n)([^]*?)(?=\n[ \t]*\3[ \t]*(?:\n|$)|$)/g, (_, head, q, end, body) => head + body.split('\n').map(l => hideText(l, depth + 1)).join('\n'))
+  return s.replace(/[\r\n]+/g, ' ')
+}
+// What cannot be read is hidden whole: writing the record, or a lock's owner, never fails for it.
+const orHidden = read => { try { return read() } catch { return '…' } }
+export const unvalued = text => orHidden(() => hideText(text))
 /** A command with the values of its settings and its keys left out: its text, or its words. */
-export const masked = what => unvalued(Array.isArray(what) ? asText(what) : what)
+export const masked = what => Array.isArray(what) ? orHidden(() => asText(hideWords(what)).replace(/[\r\n]+/g, ' ')) : unvalued(what)
 /** Whose a check is, as it may be written down: a branch as it is; any other words a chat typed there with their keys left out. */
 export const whose = branch => /^[\w./@+-]*$/.test(branch) ? branch : unvalued(branch)
 /** The same, cut, as it may be shown: to another chat, in the record, in his summary. */
@@ -441,6 +477,7 @@ export function opensBrowser(file, seen = new Set()) {
 /** Drop text that is never run — heredoc bodies (bash) and here-strings (PowerShell) — then join continued lines: a
  *  `\` line end in bash, a backtick line end in PowerShell. Bodies go first, so a line inside one is never joined. What is dropped
  *  becomes spaces, so a place in the text read is the same place in the text typed. */
+const JOINS = /^(?:if|elif|elseif|then|else|do|while|until|!)$/i
 function prepare(cmd, ps) {
   let s = String(cmd).replace(/<<-?\s*(['"]?)([^\s'"<>|&;()]+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\r?\n|$)/g, (m) => m.slice(0, m.indexOf('\n')) + m.slice(m.indexOf('\n')).replace(/[^\r\n]/g, ' '));
   if (ps) s = s.replace(/@(['"])[ \t]*\r?\n(?:[\s\S]*?\r?\n)?\1@/g, (m) => "''" + ' '.repeat(m.length - 2)).replace(/`\r?\n/g, (m) => ' '.repeat(m.length));
@@ -459,7 +496,7 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
+  let closed = false; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
   const endWord = (end) => {
     if (word || has) {
@@ -468,13 +505,15 @@ export function parse(cmd, tool) {
     }
     word = ''; has = false; lead = false;
   };
-  const endStep = (end, piped, left) => {
-    endWord(end); const keep = words.map((x) => x !== '{' && x !== '}');
+  const endStep = (end, piped, left, joined) => {
+    endWord(end); const group = closed || /^(?:\}|done|fi|esac)$/.test(words[0] ?? ''); closed = false;
+    let lead = 0; while (lead < words.length && !qs[lead] && JOINS.test(words[lead])) lead++;
+    const joins = words.slice(0, lead); const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, joins, joined: !!joined, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
     // `{ …; } &` ends in an empty step: the & is the last one's
-    if (left && steps.length) steps.at(-1).left = true;
+    if (left && steps.length) steps.at(-1).left = group ? 'group' : true;
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
     words = []; qs = []; subs = []; ends = []; starts = [];
@@ -541,11 +580,11 @@ export function parse(cmd, tool) {
       const piped = c === '|' && s[i + 1] !== '|';                         // a single | hands this step on to the next
       const left = !ps && c === '&' && s[i + 1] !== '&';                   // a single & sends it to the background
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
-      endStep(at, piped, left); newStep(i + 1); continue;
+      endStep(at, piped, left, !left); newStep(i + 1); continue;
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
     if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
-    if (c === '(' || c === ')') { endWord(i); continue; }
+    if (c === '(' || c === ')') { endWord(i); if (c === ')') closed = true; continue; }
     if (/\s/.test(c)) { endWord(i); continue; }
     word += c;
   }
@@ -557,11 +596,10 @@ export function parse(cmd, tool) {
  *  `&` further on counts for them all: which group it closes is not read.) In cmd a single & only joins two steps. */
 export function leftRunning(steps, tool = '') {
   const out = new Set()
-  let left = false
-  if (!/^cmd$/i.test(tool)) for (let i = steps.length - 1; i >= 0; i--) {
-    if (steps[i].w[0] === 'wait') break
-    left ||= !!steps[i].left
-    if (left) out.add(i)
+  if (!/^cmd$/i.test(tool)) for (let i = steps.length - 1; i >= 0 && steps[i].w[0] !== 'wait'; i--) {
+    if (!steps[i].left) continue
+    out.add(i)
+    for (let j = i - 1; j >= 0 && steps[j].w[0] !== 'wait' && (steps[i].left === 'group' || steps[j].joined); j--) out.add(j)
   }
   return out
 }
@@ -587,7 +625,7 @@ export function commandIndex(w) {
   // `which vitest` name a tool without running it. Words that only launch the next one are skipped first.
   let p = 0;
   while (p < w.length) {
-    if (/^(if|elseif|while|until|then|do|else|time|nohup|command|sudo|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p])) { p++; continue; }
+    if (/^(time|nohup|command|sudo|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p])) { p++; continue; }
     if (keptIn(w, p)) { p += keptIn(w, p); continue; }
     const tool = Object.hasOwn(LAUNCHERS, w[p]) && LAUNCHERS[w[p]];
     if (!tool) break;
@@ -602,7 +640,7 @@ export function commandIndex(w) {
 /** Where the launcher goes: the first word that is neither one the shell joins steps with nor a setting. */
 export function launchAt(w) {
   let p = 0;
-  while (p < w.length && (/^(?:if|elseif|while|until|then|do|else|time|command|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p]) || keptIn(w, p))) p += keptIn(w, p) || 1;
+  while (p < w.length && (/^(?:time|command|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p]) || keptIn(w, p))) p += keptIn(w, p) || 1;
   return p;
 }
 

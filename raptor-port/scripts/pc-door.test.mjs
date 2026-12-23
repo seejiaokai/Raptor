@@ -807,6 +807,25 @@ test('steady: a port asked for while the record is busy for a moment is still gi
   })
   assert.equal(claimed?.port, 4602)
 })
+test('third 2.1: a PowerShell file that never ran does not end with 0, and one saved with no mark is read as it was written', { skip: process.platform !== 'win32' && 'Windows only', timeout: 60_000 }, async t => {
+  const { howToStart, startWords } = await import('./start-words.mjs'), dir = folder(t)
+  const run = async (name, text, ...args) => {
+    fs.writeFileSync(join(dir, name), text)
+    const child = startWords(howToStart([join(dir, name), ...args]), { stdio: 'pipe' })
+    let out = ''
+    child.stdout.on('data', d => { out += d })
+    return { code: await new Promise(r => child.on('close', r)), out: out.trim() }
+  }
+  const [dash, none, broken, plain, quiet, root, args] = await Promise.all([run('dash.ps1', 'Write-Output "tests \u2014 ran"; node -e "process.exit(3)"\n'), run('none.ps1', 'nosuchprogram-xyz a\n'), run('broken.ps1', 'if (\n'),
+    run('plain.ps1', 'Write-Output fine\n'), run('quiet.ps1', 'Remove-Item nothere.txt -ErrorAction SilentlyContinue\nWrite-Output fine\n'),
+    run('root.ps1', '# a note \u2014 here\nWrite-Output "root: $PSScriptRoot"; node -e "process.exit(0)"\n'), run('args.ps1', 'param($a, [switch]$Fast)\nWrite-Output "\u2014 $a $Fast"\n', 'x y', '-Fast')])
+  assert.equal(dash.code, 3); assert.match(dash.out, /^tests .* ran$/)
+  assert.equal(none.code, 1); assert.equal(broken.code, 1)
+  // nothing wrong with these: no program to end, a file quietly not there, a file that asks where it stands
+  assert.deepEqual([plain, quiet], [{ code: 0, out: 'fine' }, { code: 0, out: 'fine' }])
+  assert.equal(root.code, 0); assert.ok(root.out.includes(dir), root.out)
+  assert.equal(args.code, 0); assert.match(args.out, /x y True$/)
+})
 test('again 1.5: a port asked for while the record stays busy is given up once, in seconds, not port by port', { timeout: 30_000 }, async t => {
   const { root } = pcWorld(t), { givePort } = await import('./pc-record.mjs')
   fs.mkdirSync(root, { recursive: true })

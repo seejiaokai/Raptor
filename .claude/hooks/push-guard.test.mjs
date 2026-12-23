@@ -929,6 +929,7 @@ for (const name of ['50% ^x', 'other']) test(name, () => appendFileSync(process.
       ['PowerShell', "node --test a.test.mjs 'b c.test.mjs' --test-name-pattern \"50% \\^x\""], ['PowerShell', 'node --test `\n  a.test.mjs `\n  b.test.mjs'], ['PowerShell', '$r = ' + T + '; Write-Output "done $($r.Count -gt 3)"; exit $LASTEXITCODE'],
       ['PowerShell', '$env:RAPTOR_GATE_LOCK="$env:OTHER/lock"; $env:RAPTOR_PC_RECORD="$env:OTHER/record"; ' + T, 'file']] : [],
     ['Bash', 'S="$PWD"; for f in a b; do node --test "$S/$f.test.mjs"; done; echo done', 'file'], ['Bash', 'cd sub && for f in a "b c"; do node --test "../$f.test.mjs"; done', 'file'],
+    ['Bash', 'bash -c \'node --test c.test.mjs; node -e "setTimeout(() => {}, 20000)" & ' + T + '; R=$?; kill %1; exit $R\''],
     ['Bash', 'export RAPTOR_GATE_LOCK="$OTHER/lock" RAPTOR_PC_RECORD="$OTHER/record"; ' + T, 'file'], ['Bash', 'X=$(' + T + '); echo "done ${#X}" | cut -c1-4', 'file'],
   ]
   async function one([tool_name, command, way]) {
@@ -961,6 +962,7 @@ for (const name of ['50% ^x', 'other']) test(name, () => appendFileSync(process.
       assert.equal(verdict({ tool_name, cwd: dir, tool_input: { command: text } }, { ...world(), top: () => null }), null, text)
     }
     assert.ok(text, command + '\n' + refuse)
+    assert.equal(verdict({ tool_name, cwd: dir, tool_input: { command: text } }, { ...world(), top: () => null }), null, 'refused by the guard that gave it: ' + text)
     const { err: _, ...typed } = await run(command, dir), { err, ...pasted } = await run(text.replace('<what>', 'x'), tmpdir())
     assert.ok(typed.log.length >= 2, command + ': the test itself ran nothing')
     assert.deepEqual(pasted, typed, command + '\n' + text + '\n' + err)
@@ -1120,9 +1122,56 @@ test('read 2.1: one test file by its whole name is a small job wherever it stand
   assert.match(at('npx vitest run --config D:/x/v.ts D:/x/a.test.ts', world({ lock })), /would not be counted beside it[^]*-- npx vitest run/, 'beside another check it still waits')
 })
 test('again 3.5: a test file named without its folder is part of a name to vitest, and may be many files', () => {
-  for (const c of ['CI=1 npx vitest run store.test.ts', 'npx vitest run --config D:/x/v.ts store.test.ts', 'npx vitest run --config D:/x/v.ts .test.ts'])
+  for (const c of ['CI=1 npx vitest run store.test.ts', 'npx vitest run --config D:/x/v.ts store.test.ts', 'npx vitest run --config D:/x/v.ts .test.ts', 'CI=1 npx vitest run ./store.test.ts', 'CI=1 npx vitest run state/store.test.ts', 'CI=1 npx vitest run "./$f.test.ts"'])
     assert.match(told(c, 'Bash', world(), PORT), /would not be counted/, c)
-  for (const c of ['npx vitest run store.test.ts', 'CI=1 npx vitest run ./store.test.ts', 'CI=1 npx vitest run src/state/store.test.ts', 'for f in a b; do CI=1 npx vitest run "src/state/${f}.test.ts"; done']) assert.equal(told(c, 'Bash', world(), PORT), 'let through', c)
+  for (const c of ['npx vitest run store.test.ts', 'CI=1 npx vitest run ./src/state/store.test.ts', 'CI=1 npx vitest run src/state/store.test.ts', 'for f in a b; do CI=1 npx vitest run "src/state/${f}.test.ts"; done']) assert.equal(told(c, 'Bash', world(), PORT), 'let through', c)
+})
+// ---- the third design (chat 562, D4340): "third <what>", each first shown failing ----
+const TRACKS_MAIN = { ...world(), config: (_c, k) => /merge$/.test(k) ? 'refs/heads/main' : /remote$/.test(k) ? 'origin' : k === 'push.default' ? 'upstream' : null }
+test('third 1: nothing is sent out of this guard\'s sight before every step was asked about a push, the key, CI and what it leaves running', () => {
+  const LOOPED = 'for f in a b; do node --test "$f.test.mjs" "$f.2.test.mjs"; done'
+  for (const first of [LOOPED, 'n=$(' + TWO_FILES + ' | grep -c ok)', 'export RAPTOR_GATE_LOCK=D:/x; ' + TWO_FILES, TWO_FILES]) {
+    for (const push of ['git push origin main', 'git push', 'echo x && git push origin HEAD:main']) {
+      const said = told(first + '; ' + push, 'Bash', TRACKS_MAIN)
+      assert.match(said, /land on main/, first + '; ' + push)
+      assert.doesNotMatch(said, /script file/)
+    }
+    assert.match(told(first + '; RAPTOR_GATE_HOLDER=1 npx vitest run src/ui'), /never typed/, first)
+  }
+  assert.match(told('$x = $(' + TWO_FILES + '); git push origin main', 'PowerShell'), /land on main/)
+  assert.match(told(LOOPED + '; CI=1 npx vitest run'), /First change the command: in "CI=1 npx vitest run": CI is set in it[^]*Take CI out\. Then run it again/)
+  assert.match(told(LOOPED + ' > all.txt 2>&1 &'), /First change the command: in "node --test [^"]*[^]*goes on in the background/)
+  // a push that may go is no reason to refuse, and a loop still gets its script file
+  assert.match(told(LOOPED + '; git push origin claude/job'), /Put the command in a script file/)
+  assert.match(told(LOOPED + '; echo done'), /Put the command in a script file/)
+})
+test('third 2: a setting after do, then or else is read as it is without them', () => {
+  const lock = 'export RAPTOR_GATE_LOCK=D:/x; '
+  for (const [c, why] of [['for i in 1; do ' + lock + BY(TWO_FILES) + '; done', /RAPTOR_GATE_LOCK is set in front of the launcher/], ['if true; then ' + lock + 'fi; ' + BY(TWO_FILES), /RAPTOR_GATE_LOCK is set in front of the launcher/],
+    ['if false; then :; else ' + lock + 'fi; ' + BY(TWO_FILES), /RAPTOR_GATE_LOCK is set in front of the launcher/], ['for s in a b; do export CI=1; npx vitest run src/$s; done', /CI is set in it/], ['if true; then export CI=1; fi; ' + BY('npx vitest run'), /CI is set in it/],
+    ['for s in a; do export RAPTOR_GATE_HOLDER=1; npx vitest run src/ui; done', /never typed/], ['if true; then B=main; fi; git push origin HEAD:$B', /land on main/], ['for i in 1; do B=main; done; git push origin HEAD:$B', /land on main/],
+    ['if true; then eval "git push origin main"; fi', /land on main/]]) assert.match(told(c, 'Bash', world(), PORT), why, c)
+})
+test('third 3: what is left running is seen where the launcher stands in $( … ) or eval too', () => {
+  const left = /The launcher is in front of it already, but part of it goes on in the background/, bg = "bash -c '" + TWO_FILES + " > o.txt 2>&1 &'"
+  for (const [c, tool] of [['out=$(' + BY(bg) + ')'], ['echo $(' + BY("bash -c 'npm run perf &'") + ')'], ['eval "' + BARE + bg + '"'], ['$x = $(' + BY('cmd /c "start /b ' + TWO_FILES + '"') + ')', 'PowerShell']]) assert.match(told(c, tool), left, c)
+  assert.equal(told('out=$(' + BY(TWO_FILES) + ')'), 'let through')
+})
+test('third 4: only what is really left running is called so: a check may start its own server, and wait for its own parts', () => {
+  const at = c => told(c, 'Bash', world(), PORT)
+  for (const c of ['npm run build; npx vite preview --port 4173 & npm run smoke:tracker; kill %1', 'npm run build\nnpx vite preview --port 4173 &\nsleep 5\nnpm run perf\nkill %1', 'npx vitest run src/a.test.ts; node server.mjs & sleep 1; kill %1', TWO_FILES + '; node server.mjs & sleep 1; kill %1',
+    'for f in a b; do ' + TWO_FILES + ' & P="$P $!"; done; for p in $P; do wait $p || R=1; done; exit $R', TWO_FILES + ' & p=$!; npm run build; if wait $p; then echo ok; fi', TWO_FILES + ' & p=$!; ! wait $p']) {
+    assert.equal(at(BY("bash -c '" + c + "'")), 'let through', c)
+    // typed without the launcher, the line this guard gives is one it lets through
+    const line = WHOLE.exec(at("bash -c '" + c + "'"))?.[1].replace(/<private[^>]*>/, 'windows').replace('<what>', 'x')
+    if (/node --test a|smoke|perf/.test(c)) assert.ok(line, c)
+    if (line) assert.equal(at(line), 'let through', line)
+  }
+  for (const c of [TWO_FILES + ' & sleep 5', 'cd x && ' + TWO_FILES + ' & sleep 5', '(cd x; ' + TWO_FILES + ') & sleep 5', '{ ' + TWO_FILES + '; echo ok; } > log 2>&1 &', 'for f in a b; do ' + TWO_FILES + '; done > all.txt 2>&1 &', TWO_FILES + ' | tee log &'])
+    assert.match(at(BY("bash -c '" + c + "'")), /part of it goes on in the background/, c)
+  // the way out it names keeps a failing check's result ("; wait" ended with 0)
+  assert.match(at(BY("bash -c '" + TWO_FILES + " &'")), /p=\$! straight after it, and wait \$p before the end/)
+  assert.doesNotMatch(at(BY("bash -c '" + TWO_FILES + " &'")), /end with: wait/)
 })
 test('read 2.3: in a folder with no branch the chat is told to fill that in too', () => {
   assert.match(told(TWO_FILES, 'Bash', { ...world(), branch: () => null }), /Fill in <branch> \([^)]+\) and <what>; change nothing else:\n[^]*exec "<branch> — <what>"/)
