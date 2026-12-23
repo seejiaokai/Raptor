@@ -135,8 +135,8 @@ it.each([['section', '.secgrip', '[data-secmove]', '.secdrag'], ['wave', '.wvgri
   expect(all().length).toBeGreaterThan(1)
   await act(async () => { mouse(all()[0]!.querySelector(grip)!, 'pointerdown') }); expect(document.querySelector(`#eWeek ${look}.lift`), 'picked up').toBeTruthy()
   await midnight(); expect(document.querySelector('.secdrag,.rowdrag,.lift,.secdrop,.rowdrop')).toBeNull()
-  await act(async () => { mouse(all().at(-1)!, 'pointermove', 460); mouse(document, 'pointerup', 460) }); await stands()
-  expect(document.querySelector('.secdrop,.rowdrop')).toBeNull()
+  await act(async () => { mouse(all().at(-1)!, 'pointermove', 460) }); expect(document.querySelector('.secdrop,.rowdrop'), 'nothing is in the hand: no landing line on 149\'s').toBeNull()
+  await act(async () => { mouse(document, 'pointerup', 460) }); await stands()
 })
 it('a puck carried by the mouse is put down, and the lift places nobody', async () => {
   const puck = $(SEAT).closest('[data-drag]')!; expect(puck).toBeTruthy()
@@ -203,6 +203,13 @@ it('no move: a redraw under the caret leaves his block standing, his words in it
   await act(async () => { (DAYS[1].waves[0] as any).intimes = ['07:07 IN TIME']; notify() }); await wait()
   expect($('#eWeek [data-itline="1|0|0"]').textContent).toBe('07:07 IN TIME')
   expect([el.isConnected, document.activeElement === el, el.innerHTML, $('#eWeek').dataset.unit, said().length]).toEqual([true, true, TYPED, 'u142', 0])
+})
+it('a caret in a text box anywhere else on the page does not hold 142\'s week either', async () => {
+  const box = document.body.appendChild(document.createElement('div')); box.setAttribute('contenteditable', 'true'); box.tabIndex = 0
+  try {
+    await act(async () => { box.focus() }); await act(async () => { pastMidnight() }); await wait()
+    expect([document.activeElement === box, UNIT, $('#eWeek').dataset.unit]).toEqual([true, 'u149', 'u149'])
+  } finally { box.remove() }
 })
 it('the week is written once at midnight, never twice', async () => {
   await type(LINE, TYPED); let written = 0
