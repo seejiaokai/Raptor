@@ -28,6 +28,7 @@ import { DBG, initDragDbg } from './dragdbg'
 import { edgeStep, EDGE, TOUCH_EDGE, shownTop } from './edgescroll'
 import { panDays } from './pan'
 import { scaleOf } from './pinchzoom'
+import { escHeld } from './sheetfocus'
 
 const editMode = () => HOOKS.editMode()
 
@@ -691,6 +692,7 @@ const TD_SLOP = 8, TD_GIVEUP = 26, TD_HOLD = 180, TD_EDGE = 52, TD_SPEED = 16, T
 function tdClear() {
   if (!TD) return
   clearTimeout(TD.timer)
+  TD.letGo?.()
   if (TD.raf) cancelAnimationFrame(TD.raf)
   if (TD.ghost && TD.ghost.parentNode) TD.ghost.parentNode.removeChild(TD.ghost)
   if (TD.armed) { document.body.classList.remove('tdrag', 'mdrag'); dndOff(); DRAG = null }
@@ -711,6 +713,9 @@ export function touchDragBusy() { return !!TD }
    is let go before it arms (cancelTouchHold) — otherwise the puck would lift out from under a zoom. */
 export function touchDragArmed() { return !!(TD && TD.armed) }
 export function cancelTouchHold() { if (TD && !TD.armed) tdClear() }
+/* PUT THE CARRIED PUCK BACK, AND WRITE NOTHING: he goes back where he was picked up, and the let-go that follows drops nobody. Escape's, and
+   anybody's who takes the ground from under a carry (ui/rowdrag.ts cancelRowDrags is the same for a row or a section) */
+export function dropDragInHand() { DBG.can(); tdClear(); DRAG = null; dndOff() }
 function tdScrollerFor(el: any) {
   let n = el
   while (n && n !== document.body && n !== document.documentElement) {
@@ -884,6 +889,8 @@ function tdArm() {
   if (!TD || TD.armed) return
   const d = dragFrom(TD.src); if (!d) { tdClear(); return }
   DRAG = d; TD.armed = true
+  /* the newest thing there is while it is in the hand: Escape puts him back and letting go writes nothing (his D1581, walk W3's E-17) */
+  TD.letGo = escHeld(dropDragInHand)
   DBG.arm()
   TD.scroller = tdScrollerFor(TD.src)
   TD.wide = !TD.mouse ? TD.src.closest('#schedBoard.sb-wide') : null

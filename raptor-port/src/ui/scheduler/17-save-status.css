@@ -91,6 +91,11 @@
    press, is solid amber as Retry is (it was the app's cyan accent before D1655); "OK" is the band's quiet button. Both
    buttons are Retry's height. */
 .topbar.oil-waiting{padding-bottom:calc(12px + var(--save-band))}
+/* ON A PHONE THE CREW PANEL, PULLED OUT, STARTS UNDER THE BAR WHILE A LINE WITH A BUTTON STANDS IN IT (walk W3, 23 Dec 26): it opened from the
+   screen's top, over "Answer OIL", and took the tap meant for it. The Scheduler Board's own panel already starts under its bar. */
+@media (max-width:820px){
+  body.ros-open .topbar:is(.oil-waiting,.save-failed) ~ .page .edit-board .eroster{top:var(--topbar-h)}
+}
 .topbar.save-failed.oil-waiting{padding-bottom:calc(12px + 2 * var(--save-band))}
 .oilband{box-sizing:border-box;height:var(--save-band);margin:0;padding:0 20px;display:flex;align-items:center;justify-content:flex-start;
   gap:calc(10px * var(--oil-fit,1));border:0;border-top:1px solid rgba(229,194,74,.5);border-radius:0;overflow:hidden;

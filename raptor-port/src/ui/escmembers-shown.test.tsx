@@ -10,6 +10,8 @@ import { withThird, PID } from '../test-support/msq-world'
 import { $, SHOWN, doing, goLeaveWar, guardTeardown, press, settle, tid } from '../test-support/msq-guard-testkit'
 import { INPUTS, inpId } from '../engine/inputs'
 import { writeInputs } from '../state/store'
+import { setPage } from '../state/view'
+import { setDayPop, setWeekCal } from './pops'
 import { holdToThePromise, type Door } from '../test-support/escmembers'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 withThird()
@@ -44,8 +46,15 @@ WAR['"Leave filed on the Inputs page" (blocks)'] = { open: async () => {
   inpId(x); await doing(() => writeInputs(() => { INPUTS.unshift(x) }))
   await goLeaveWar(); await press(tid(`cell-${PID.ranger}-2026-07-20`), 'the leave\'s day')
 } }
+/* the three of the schedule that draw a shade and hold no form */
+const sched = (f: () => void) => async () => { await doing(() => setPage('editsched')); await doing(f) }
+const SCHED: Record<string, Door> = {
+  'Traffic (blocks)': { open: async () => { await sched(() => {})(); await press($('#eWeek [data-air]'), 'a wave\'s Traffic') } },
+  'the day\'s details (blocks)': { open: sched(() => setDayPop(0)) },
+  'jump to a week (blocks)': { open: sched(() => setWeekCal('view')) },
+}
 const parts: Record<string, Door> = Object.fromEntries(Object.entries({ ...shown }).map(([k, d]) => [k, /^an untouched "(Every|Add)/.test(k) ? { ...d, goes: 'a form of the Calendar\'s' } : d]))
-holdToThePromise({ ...parts, ...WAR }, {
+holdToThePromise({ ...parts, ...WAR, ...SCHED }, {
   trkinfo: 'the event\'s details bubble: it follows the pointer, and goes with the next press',
   'lwday behind another tab': 'the day window asked for out of sight: it joins, and is passed over until he comes back to it',
 }, ['lwday', 'Selected days (does not block)', 'the Events list (blocks)'])

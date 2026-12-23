@@ -3,7 +3,7 @@
 // yet (My leave, Ledger, Rules, Roster) and no "closes in N days", which
 // the engine does not model. See CLAUDE-facing restyle brief for why.
 
-import { lwEscCloses } from './lwescape'
+import { useLwStands } from './lwescape'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { boxText, evaluatePeriod, kindOf, memberToday, openFrom, stretchLabel } from '../engine'
 import { CODE_GLOSSARY } from '../engine/codes'
@@ -446,8 +446,8 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
      Each stands in the app's one Escape list (lwescape.ts), and is drawn over what he had up when it opened. */
   const legBox = useRef<HTMLDivElement>(null)
   const listBox = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => (legOpen ? lwEscCloses(() => legBox.current, () => setLegOpen(false), legRef.current) : undefined), [legOpen])
-  useLayoutEffect(() => (showList ? lwEscCloses(() => listBox.current, () => setListOpen(false), chipRef.current) : undefined), [showList])
+  useLwStands(legBox, legOpen, () => setLegOpen(false))
+  useLwStands(listBox, showList, () => setListOpen(false))
   useLayoutEffect(() => {
     if (!legOpen) { setLegAt(null); return }
     const r = legRef.current?.getBoundingClientRect()

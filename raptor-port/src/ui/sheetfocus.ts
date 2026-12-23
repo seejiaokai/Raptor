@@ -23,40 +23,62 @@
    answer answers nothing until the sheet's right-hand button is pressed, so nothing is one key-press from being done by
    accident. Every other sheet still lands on its box. */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { drawnAt, drawOrder, frameOf } from './layers'
+import { blocks, drawnAt, drawOrder, frameOf } from './layers'
 
 let lastJoined = 0
 /** ONE COUNT for everything Escape can close (the one list, below) */
 export const nextTurn = (): number => ++lastJoined
 /* the place a thing takes, as it is first drawn: a window is drawn before what stands in it, and joins after it. Kept in state, a new one
    for each opening, set as it is drawn: a memo is only for speed and may be thrown away, and a place taken again would bring the
-   thing in front of what opened over it */
-function useTurn(open: unknown): number {
-  const [mine, setMine] = useState(() => ({ open, at: nextTurn() }))
-  if (Object.is(mine.open, open)) return mine.at
-  const next = { open, at: nextTurn() }
+   thing in front of what opened over it. With it, what had the keys then (a box that takes them as it is drawn has not yet), and the way back
+   to it: a button of a menu or a window that goes as this one opens leads on to where that one would have given them */
+interface Turn { at: number; keys: HTMLElement | null; back: (() => HTMLElement | null) | null }
+const turnOf = (open: unknown): Turn & { open: unknown } => {
+  const n = typeof document === 'undefined' ? null : document.activeElement
+  const keys = n instanceof HTMLElement && n !== document.body ? n : null
+  if (!keys) return { open, at: nextTurn(), keys, back: null }
+  const its = locate(keys), round = [...escs].reverse().find(x => x.box()?.contains(keys))
+  const on = round ? round.back ?? (round.from ? locate(round.from) : null) : null
+  return { open, at: nextTurn(), keys, back: () => its() ?? on?.() ?? null }
+}
+export function useTurn(open: unknown): Turn {
+  const [mine, setMine] = useState(() => turnOf(open))
+  if (Object.is(mine.open, open)) return mine
+  const next = turnOf(open)
   setMine(next)
-  return next.at
+  return next
 }
 const isOpen = (open: unknown): boolean => open != null && open !== false
 const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'
+/* WHO KEEPS TAB: WHAT TAKES THE PAGE AWAY. A thing that says so (`holds`), or that draws a shade (ui/layers.ts blocks): then nobody has to
+   remember to say it, and the day's details, Traffic, the jump to a week and the Tracker's Show All, which had not, let Tab walk out onto
+   buttons under their shade (walks W1 E-03 and W3, 23 Dec 26). A movable window opened over such a thing has no page behind it to give the keys
+   to, so it keeps them the same (the OIL list over the Events list: W2 E-10); over the plain page it does not (his D641) */
+const holding = (x: EscEntry, b: HTMLElement): EscMore['holds'] => x.holds ?? (!x.inPlace && blocks(b) ? true : undefined)
 function keepKeys(e: KeyboardEvent): void {
   if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return
-  const holder = newest(x => !!x.holds)
+  const under = newest((x, b) => !!holding(x, b))
+  if (!under) return
+  const keys = document.activeElement, over = (x: EscEntry) => !!x.win && x.at > under.entry.at
+  const holder = under.box.contains(keys) ? under : newest((x, b) => over(x) && b.contains(keys)) ?? newest(over) ?? under
+  const each = holding(holder.entry, holder.box)
   /* (a Leave War window keeps its own; and the keys in something opened over the holder since are that thing's) */
-  if (!holder || holder.entry.holds === 'itself' || tabHeldOver(holder.entry.at, holder.box)) return
+  if (each === 'itself' || tabHeldOver(holder.entry.at, holder.box)) return
   const el = holder.box
-  const stops = [...el.querySelectorAll<HTMLElement>(STOPS)].filter(n => !(n as HTMLButtonElement).disabled && !n.closest('[hidden]'))
+  const all = [...el.querySelectorAll<HTMLElement>(STOPS)].filter(n => !(n as HTMLButtonElement).disabled && !n.closest('[hidden], [inert]'))
+  /* (one the stylesheet hides cannot take them; where nothing is drawn, in the unit tests, every one counts) */
+  const drawn = all.filter(n => n.getClientRects().length > 0), stops = drawn.length ? drawn : all
   const at = document.activeElement as HTMLElement | null
   /* the order the keys go round in: the sheet's own, with the head's ✕ moved to the end */
   const x = stops.find(n => n.classList.contains('x') && !!n.closest('.airpop-head, .modal-head'))
   const order = x ? [...stops.filter(n => n !== x), x] : stops
   const first = order[0], last = order[order.length - 1]
-  if (!first || !last) { e.preventDefault(); el.focus({ preventScroll: true }); return }
+  /* (nothing in it to press, the war's Legend: the thing itself has them) */
+  if (!first || !last) { e.preventDefault(); if (!el.hasAttribute('tabindex')) el.tabIndex = -1; el.focus({ preventScroll: true }); return }
   const go = (n: HTMLElement) => { e.preventDefault(); n.focus({ preventScroll: true }) }
   if (!at || at === el || !el.contains(at)) { go(e.shiftKey ? last : first); return }
   /* a question card's answers: each step is taken here, for a browser that passes buttons over (Safari) would walk out of the card */
-  if (holder.entry.holds === 'each') { go(order[(order.indexOf(at) + (e.shiftKey ? -1 : 1) + order.length) % order.length]!); return }
+  if (each === 'each') { go(order[(order.indexOf(at) + (e.shiftKey ? -1 : 1) + order.length) % order.length]!); return }
   if (e.shiftKey && at === first) { go(last); return }
   if (!e.shiftKey && at === last) { go(first); return }
   if (!x) return
@@ -76,12 +98,24 @@ export function useSheet(box: RefObject<HTMLElement | null>, open: unknown, clos
 /** ANYTHING ELSE A COMPONENT DRAWS THAT ESCAPE CLOSES: in the list while `open`, by its own box. `open` is false, null or undefined while
     it is shut; any other value is open, an empty name too (a new note has none yet), and a new value is a new opening. */
 export function useStands(box: RefObject<HTMLElement | null> | (() => HTMLElement | null), open: unknown, close: () => void, more: EscMore = {}): void {
-  const at = useTurn(open), up = isOpen(open), now = useRef(close), drawn = useRef<HTMLElement | null>(null)
+  const { at, keys, back } = useTurn(open), up = isOpen(open), now = useRef(close), drawn = useRef<HTMLElement | null>(null)
   const el = () => (typeof box === 'function' ? box() : box.current)
   useLayoutEffect(() => { now.current = close })
-  useLayoutEffect(() => (up ? escCloses(el, () => now.current(), null, { at, ...more }) : undefined), [up, at])  // eslint-disable-line react-hooks/exhaustive-deps -- on opening and closing only: `box` is the caller's ref, `close` is read through its own, `more` is fixed for its life
+  useLayoutEffect(() => (up ? escCloses(el, () => now.current(), null, { at, back, ...more }) : undefined), [up, at])  // eslint-disable-line react-hooks/exhaustive-deps -- on opening and closing only: `box` is the caller's ref, `close` is read through its own, `more` is fixed for its life
+  useGivesBack(el, up, { at, keys, back }, !!more.holds)
   /* a box drawn after it joined (the bell's list waits for its place), or drawn again as another element, is numbered then */
   useLayoutEffect(() => { const n = up ? el() : null; if (n !== drawn.current) { drawn.current = n; if (n) drawOrder(escs) } })
+}
+
+/** WHAT KEPT TAB GIVES THE KEYS BACK as it closes, to what had them as it opened, where they are nowhere or were left in it: Show All to its
+    button, a question answered "Keep editing" to the box he was typing in, a Leave War window to what opened it (the read of 23 Dec 26, F7 and
+    F8; walk W1's E-03). Last of all, so a window with a way back of its own has used it already */
+export function useGivesBack(box: () => HTMLElement | null, up: boolean, { at, keys, back }: Turn, holds = false): void {
+  useEffect(() => {
+    const n = up ? box() : null
+    if (!n || !(holds || blocks(n)) || (keys && n.contains(keys))) return
+    return () => keysBack(back, n)
+  }, [up, at])  // eslint-disable-line react-hooks/exhaustive-deps -- on opening and closing only: `box` reads the caller's ref, the rest is fixed for the opening
 }
 
 /** The keys only: into the sheet as it opens, back where they were as it closes. `useSheet` is the caller; nothing else is (the roll-call). */
@@ -180,8 +214,9 @@ export function locate(el: HTMLElement): () => HTMLElement | null {
    redesign, 22 Dec 26).
    EVERYTHING ESCAPE CLOSES STANDS IN THIS LIST, and nothing else in the app closes anything on Escape: windows, sheets, questions,
    menus, small lists, an opened row, a picked seat, the bell's list, the Tracker's own windows. Joining (`escCloses`, or one of the
-   hooks below that call it) gives a thing three things at once, and none can be had without the others: its turn for Escape, its
-   layer on the screen (ui/layers.ts), and its Tab where it holds the keys.
+   hooks below that call it) gives a thing its turn for Escape and, with it, its number on the screen (ui/layers.ts) and its Tab where it
+   draws a shade. The number counts only where nothing with a layer of its own stands between the thing and the page: that is the
+   builder's to see to, and testing/escape-checker.ts fails a thing that hangs in such a box.
    WHY THERE IS NO "WAIT FOR THAT ONE" HERE. Until 22 Dec 26 a thing that answered Escape by itself was made good by telling the
    others about it: a list of what to wait for, a second order for the floating windows, a third for the question sheets, a flag per
    kind for the layer. Each round's faults were the pairs nobody had told. So a thing outside the list is a fault, never a case to
@@ -205,12 +240,14 @@ export interface EscMore {
   /** its place, where it was taken as the thing was first drawn (nextTurn); left out, it is the newest now. 0: under everything, a mark of
    *  the page's own (a run of dates picked by the keys), let go once no window is up */
   at?: number
+  /** where closing it gives the keys; left out, the button it hangs from (`from`) */
+  back?: (() => HTMLElement | null) | null
   /** does it answer now? Its page, kept mounted behind another tab, is the one showing (the Leave War's); the keys are on it (the OIL bar) */
   shown?: () => boolean
   /** drawn in the page's own flow (a row, a picked seat): it has no layer, and what is round or in it is not its own */
   inPlace?: boolean
-  /** it keeps Tab: `true`, here (keepKeys); 'each', here, every step of it (a question card's answers); 'itself', by its own listener
-   *  (leavewar/ui/Sheet.tsx) */
+  /** it keeps Tab though it draws no shade (one that does keeps it unsaid: `holding`): `true`, here (keepKeys); 'each', here, every step of it
+   *  (a question card's answers); 'itself', by its own listener (leavewar/ui/Sheet.tsx) */
   holds?: true | 'each' | 'itself'
 }
 type EscEntry = EscMore & { at: number; box: () => HTMLElement | null; close: () => void; from: HTMLElement | null }
@@ -276,7 +313,7 @@ const pressedIn = (e: KeyboardEvent): HTMLElement | null => [e.target, document.
    presses there must know a key went down (gridguard.ts, a double tap's two halves; AskCard.tsx, the press that raised a card) */
 const take = (e: KeyboardEvent): void => { e.stopPropagation(); e.preventDefault() }
 function escTop(e: KeyboardEvent): void {
-  offered = null
+  offered = null; pressedOn = new Set()                       // (a key's answer has no second half: below)
   if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || e.isComposing) return
   /* a menu taken off the page by any other way (a click outside, a pick, another menu) leaves the list here; one whose box is only
      not drawn for a moment (a row a filter hides) names none, and keeps its place */
@@ -333,11 +370,32 @@ export function escCloses(box: () => HTMLElement | null, close: () => void, from
   moved()
   return () => {
     const j = escs.indexOf(entry)
-    if (j >= 0) { escs.splice(j, 1); moved() }
+    if (j < 0) return
+    if (pressedOn.has(entry)) answered()
+    escs.splice(j, 1); moved()
   }
 }
-/** A THING CARRIED IN THE HAND (a bar, a note, a row): newer than anything on the page while it is held, so Escape puts it back. */
-export const escHeld = (putBack: () => void): (() => void) => escCloses(() => document.body, putBack, null, { inPlace: true })
+/* A PRESS THAT CLOSES WHAT TOOK THE PAGE AWAY IS ONE PRESS, HOWEVER FAST HE MAKES IT TWICE (his design lesson 51; walks W2 and W3, 23 Dec 26): a
+   question answered, a sheet's Back, a window's cross. The thing goes as the first tap lands, and the second pressed what stood behind it:
+   another day, a new input, a switch. So its going is told, from here, for every one of them; what is left of the double tap is eaten where a
+   press's own record is kept (ui/AskCard.tsx eatAnswerTwin). A key's answer has no second half. */
+let pressedOn = new Set<EscEntry>()
+let answered = (): void => {}
+export const onAnswered = (fn: () => void): void => { answered = fn }
+if (typeof window !== 'undefined') window.addEventListener('pointerdown', e => {
+  pressedOn = new Set(escs.filter(x => { const b = seen(x); return !!b && !!holding(x, b) && b.contains(e.target as Node) }))
+}, true)
+/** A THING CARRIED IN THE HAND (a bar, a note, a row, a puck): newer than anything on the page while it is held, so Escape puts it back, and
+    letting go afterwards presses nothing. */
+export const escHeld = (putBack: () => void): (() => void) => escCloses(() => document.body, () => { eatLetGo(); putBack() }, null, { inPlace: true })
+/* the click a browser sends as he lets go, where he pressed and let go on one thing: not a press. It comes at once after the let-go, or not
+   at all, and the next press is his own */
+function eatLetGo(): void {
+  const eat = (e: Event) => { e.stopPropagation(); e.preventDefault(); off() }
+  const off = () => { window.removeEventListener('click', eat, true); window.removeEventListener('pointerdown', off, true); window.removeEventListener('pointerup', soon, true) }
+  const soon = () => { setTimeout(off, 0) }
+  window.addEventListener('click', eat, true); window.addEventListener('pointerdown', off, true); window.addEventListener('pointerup', soon, true)
+}
 /** Is anything up that Escape would close? Asked by the Scheduler Board, the ground everything opens over (ui/boardescape.ts). */
 export const escUp = (): boolean => !!front()
 /** The window named `id`, opened again or pressed, answers the next Escape first and is drawn in front: "Escape closes what opened
@@ -363,14 +421,14 @@ const standsIn = (x: EscEntry): HTMLElement | null => { const b = seen(x); retur
 /** Is `n` in something that opened, or came forward, after `at`? Asked by a window that takes the page's presses for itself (the Leave
     War's touch shield): such a press is that thing's. */
 export const inNewer = (at: number, n: Node | null): boolean => !!n && escs.some(x => x.at > at && !!standsIn(x)?.contains(n))
-/** Is Tab another's? Something newer than `at` holds the keys, or has them; `own`, the asking window, and `mine`, the parts it takes round
-    with it (the Events list's note), are not another. */
+/** Is Tab another's? Something newer than `at` keeps the keys, or has them, or is a movable window and they are nowhere; `own`, the asking
+    window, and `mine`, the parts it takes round with it (the Events list's note), are not another. */
 export const tabHeldOver = (at: number, own: HTMLElement, mine: (keys: Element) => boolean = () => false): boolean => escs.some(x => {
   const s = x.at > at ? standsIn(x) : null
   const keys = document.activeElement
-  return !!s && (!!x.holds || (!s.contains(own) && s.contains(keys) && !(keys && mine(keys))))
+  return !!s && (!!holding(x, s) || (!s.contains(own) && (s.contains(keys) ? !(keys && mine(keys)) : !!x.win && !own.contains(keys))))
 })
-/** the layer the list gave a thing, by its name or its place; null, its stylesheet's own (ui/layers.ts) */
+/** the layer the list gave a thing, by its name or its place; null, its stylesheet's own (ui/layers.ts): for the tests */
 export function layerOf(who: string | number): number | null {
   const b = escs.find(x => (typeof who === 'string' ? x.id === who : x.at === who))?.box()
   return b ? drawnAt(frameOf(b) ?? b) : null
@@ -391,7 +449,7 @@ export function keysBack(to: (() => HTMLElement | null) | null, from?: HTMLEleme
   if (el && el.isConnected) el.focus({ preventScroll: true })
 }
 
-/* A window that does not hold the keys (the Traffic window, the day-details window — ui/Modals.tsx): Escape closes it, and
+/* A window that does not take the keys as it opens (the Traffic window, the day-details window — ui/Modals.tsx): Escape closes it, and
    only it, while it is up; what is being typed in one of its boxes is saved the ordinary way first, by that box's blur, as
    a press on its ✕ saves it; and when it closes, by any way out, the keys go back to where they were when it opened — its
    Traffic button or ⓘ — if they are nowhere or were inside it. `box` is the window's own element while it is up.
@@ -530,5 +588,5 @@ export function menuFirst(box: HTMLElement): HTMLElement | null {
   return list.find(b => b.classList.contains('wm')) || list[0] || null
 }
 
-/** the newest sheet holding the keyboard, if any (the Scheduler Board asks before its own Escape and Tab) */
-export const topSheet = (): HTMLElement | null => newest(x => !!x.holds && x.holds !== 'itself')?.box ?? null
+/** the newest sheet holding the keyboard, if any (the Scheduler Board asks before its own Tab) */
+export const topSheet = (): HTMLElement | null => newest((x, b) => { const h = holding(x, b); return !!h && h !== 'itself' })?.box ?? null

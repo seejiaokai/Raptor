@@ -66,15 +66,7 @@ function Body({ btn, close }) {
   }, []);
   /* Escape leaves it as its ✕ does, in its turn (ui/sheetfocus.ts); the question it may ask is the newer */
   useStands(box, true, leave);
-  /* Tab stays inside (design guide §2): round from the last stop to the first, and back */
-  const trap = e => {
-    if (e.key !== 'Tab' || !box.current) return;
-    const stops = [...box.current.querySelectorAll('button, input, [tabindex="0"]')].filter(x => !x.disabled);
-    if (!stops.length) return;
-    const i = stops.indexOf(document.activeElement);
-    if (e.shiftKey && i <= 0) { e.preventDefault(); stops[stops.length - 1].focus(); }
-    else if (!e.shiftKey && i === stops.length - 1) { e.preventDefault(); stops[0].focus(); }
-  };
+  /* (Tab stays inside, design guide §2: the same list sees to it, since a scrim takes the page's presses) */
   const save = async () => {
     const nums = from.map(digits);
     const bad = core.flexProblem(nums);
@@ -93,7 +85,7 @@ function Body({ btn, close }) {
       {/* A tap outside closes it and does nothing else — the scrim takes it (the Legend's scrim), the ⚙ included */}
       <div className="tflexscrim" data-testid="trk-flex-scrim" role="presentation" onClick={leave} />
       <div className="tflexwin" id="trkFlexWin" data-testid="trk-flex" role="dialog" aria-modal="true" aria-label="Flex settings"
-        ref={box} style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined} onKeyDown={trap}>
+        ref={box} style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined}>
         <div className="tflex-hd">
           <span className="tflex-ttl">Flex settings<small>{admin ? 'admins only' : 'only an admin can change these'}</small></span>
           <button type="button" className="tflex-x" ref={xBtn} data-testid="trk-flex-x" title="Close" aria-label="Close Flex settings" onClick={leave}>✕</button>

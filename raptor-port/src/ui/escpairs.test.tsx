@@ -233,6 +233,14 @@ describe('the OIL bar, the keys on it', () => {
     await escape()
     expect([!!tid('oilbar'), !!up()]).toEqual([true, false])
   })
+  it('the Calendar opened after it, then the keys put back on it: the bar first', async () => {
+    await app(); await doing(() => view.setPage('editsched')); await bar(); await calendar()
+    await act(async () => { tid('oilbar-answer')!.focus() })
+    await escape()
+    expect([!!tid('oilbar'), !!DAYSWIN]).toEqual([false, true])
+    await escape()
+    expect(!!DAYSWIN).toBe(false)
+  })
 })
 
 describe('the Inputs list\'s dates pop-up', () => {
@@ -395,6 +403,19 @@ describe('a small list opened by the keys beside a window', () => {
     await press($('#lgFilterBtn'), 'the filter')
     await escape()
     expect([!!$('#lgFilters'), !!DAYSWIN]).toEqual([false, true])
+  })
+})
+
+describe('the squadron list on a phone', () => {
+  it('a tap on the dimmed page closes it, and presses nothing else', async () => {
+    const wide = window.innerWidth
+    ;(window as any).innerWidth = 390
+    try {
+      await app(); await press($('#sqnMenuBtn'), 'the squadron button')
+      expect([!!$('#sqnMenu'), !!$('.sqm-dim')], 'the premise: the list over the dimmed page').toEqual([true, true])
+      await tap($('.sqm-dim'), 'the dimmed page')
+      expect(!!$('#sqnMenu')).toBe(false)
+    } finally { (window as any).innerWidth = wide }
   })
 })
 

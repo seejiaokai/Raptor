@@ -14,6 +14,7 @@
      what it added (reading 11), and Undo brings it back (`deleteGrade`). One nobody holds goes at once.
    Every change is one command the top bar's Undo takes back (`lw.grades`). */
 import { lwEscCloses } from './lwescape'
+import { escHeld } from '../../ui/sheetfocus'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { addGrade, deleteGrade, gradeDaysNow, gradeHolders, gradeNameProblem, liveGrades, moveGrade, renameGrade, setGradeDays } from '../state/store'
 import { ErrWords, FigBox } from './BalancesPage'
@@ -141,7 +142,10 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
       if (over !== cur.over || after !== cur.after) { cur = { over, after }; setDrag({ id, ...cur }) }
     }
     const move = (ev: PointerEvent) => hover(ev.clientX, ev.clientY)
+    /* (carried, it is the newest thing there is: Escape puts the grade back and the window stays: ui/sheetfocus.ts escHeld) */
+    const letGo = escHeld(() => end(false))
     const end = (commit: boolean) => {
+      letGo()
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', cancel)

@@ -420,22 +420,12 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
      effect below, which may close the day through showDay() and so read it in the same commit */
   useLayoutEffect(() => { settlePick.current = pickFor != null ? cancelPick : null })
   /* THE KEYBOARD STAYS IN THE PICKER while it is up (Sol S1): it is a blocking chooser, and Tab used to walk out of it
-     onto the notes beneath. It takes the focus as it opens; Tab and Shift+Tab turn round at its ends. */
+     onto the notes beneath. It takes the focus as it opens; Tab and Shift+Tab turn round at its ends, by the app's one list, since it
+     draws a shade (ui/sheetfocus.ts). */
   useEffect(() => {
     if (pickFor == null) return
     const box = document.querySelector('.ic-pick') as HTMLElement | null
     if (box && !box.contains(document.activeElement)) box.focus()
-    const tab = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || !box) return
-      const stops = [...box.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, select, [tabindex]:not([tabindex="-1"])')].filter(n => n.offsetParent !== null || n === document.activeElement)
-      if (!stops.length) { e.preventDefault(); return }
-      const first = stops[0], last = stops[stops.length - 1], at = document.activeElement as HTMLElement | null
-      if (!at || !box.contains(at) || at === box) { e.preventDefault(); (e.shiftKey ? last : first).focus() }
-      else if (e.shiftKey && at === first) { e.preventDefault(); last.focus() }
-      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus() }
-    }
-    document.addEventListener('keydown', tab, true)
-    return () => document.removeEventListener('keydown', tab, true)
   }, [pickFor])
   /* A NOTE CHANGED BY UNDO OR REDO (state/undo-wire.ts → PLANREVEAL; D672, Sol S3): the month has been turned to it; a
      day window open on ANOTHER day is brought to its day — it stood over the change. With no day open, or its own day

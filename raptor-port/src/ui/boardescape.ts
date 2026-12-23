@@ -29,11 +29,8 @@ import { closeScheduler } from './board'
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
 /* something stands over the board, and Escape is its to answer */
 export function overBoard(): boolean {
-  /* the app's one list (ui/sheetfocus.ts) knows whatever is up, a picked seat too; `windowOverSchedule`, what is asked for and not drawn yet */
-  if (windowOverSchedule() || escUp()) return true
-  if (typeof document === 'undefined') return false
-  /* a puck or a row being dragged */
-  return document.body.classList.contains('tdrag') || document.body.classList.contains('dnd') || !!document.querySelector('.rowdrag, .secdrag')
+  /* the app's one list (ui/sheetfocus.ts) knows whatever is up, a picked seat and a puck in the hand too; `windowOverSchedule`, what is asked for and not drawn yet */
+  return windowOverSchedule() || escUp()
 }
 
 type Want = '' | 'close' | 'leave'

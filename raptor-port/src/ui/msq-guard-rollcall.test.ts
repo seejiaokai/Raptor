@@ -585,7 +585,7 @@ const TRK_FRAMES: Record<string, string[]> = {
   'tracker/components/Legend.jsx': ['no the Legend — a list, a press outside closes it (§3.2 (g))', 'no the Legend — a list, a press outside closes it (§3.2 (g))'],
   'tracker/components/Modals.jsx': ['trk dlg', 'trk dlg', 'trk dlg', 'trk editId', 'trk infoId', 'trk sylModalOpen', 'trk ordMode', 'trk copyOpen'],
   'tracker/components/Pop.jsx': ['trk pop', 'trk pop'],
-  'tracker/components/ShowAllPanel.jsx': ['trk showAllOpen', 'trk showAllOpen', 'trk showAllOpen'],
+  'tracker/components/ShowAllPanel.jsx': ['trk showAllOpen', 'trk showAllOpen'],
   'tracker/components/SidePanel.jsx': ['trk lullPick', 'trk lullCopy', 'trk failLog', 'trk downLog', 'trk downLog'],
 }
 const PANEL_FILE = 'tracker/components/SidePanel.jsx'

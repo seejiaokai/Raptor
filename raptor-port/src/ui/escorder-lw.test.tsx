@@ -122,6 +122,21 @@ describe('an older Leave War window, pressed, is in front of the Calendar and cl
     expect([!!tid(win), !!DAYSWIN]).toEqual([false, true])
   }
   it('Selected days', async () => { await app('hunter'); await goLeaveWar(); await drag(); await inFront('select-sheet', '.bidsheet-hd') })
+  it('Required figures for the picked days', async () => {
+    await app('hunter'); await goLeaveWar()
+    const cells = [...document.querySelectorAll<HTMLElement>('[data-testid^="req-p-2026-07-"], [data-testid^="req-w-2026-07-"]')], a = cells[0]!, b = cells[1]!
+    expect(!!a && !!b, 'the premise: the Required rows are drawn').toBe(true)
+    ;(document as any).elementFromPoint = () => b
+    await act(async () => {
+      const p = { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 5, button: 0 }
+      a.dispatchEvent(new PointerEvent('pointerdown', p))
+      window.dispatchEvent(new PointerEvent('pointermove', { ...p, clientX: 40 })); window.dispatchEvent(new PointerEvent('pointerup', p))
+      await new Promise(r => setTimeout(r, 2))
+    })
+    await settle()
+    ;(document as any).elementFromPoint = () => null
+    await inFront('req-panel', '.bidsheet-hd')
+  })
   it('a man\'s window', async () => {
     await app('hunter'); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances'); await press($('[data-testid^="bal-name-"]'), 'a name')
     await inFront('person-window', '.bidsheet-hd')
@@ -130,6 +145,20 @@ describe('an older Leave War window, pressed, is in front of the Calendar and cl
     await app('hunter'); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances')
     await press([...document.querySelectorAll('#page-leavewar button')].find(b => b.textContent?.startsWith('Grades')) ?? null, 'Grades…')
     await inFront(document.querySelector('.bidsheet.nonmodal')!.getAttribute('data-testid')!, '.bidsheet-hd')
+  })
+  it('a grade carried by its grip: Escape puts it back, the window stays, and letting go moves nothing (D1581)', async () => {
+    await app('hunter'); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances'); await press(tid('bal-grades'), 'Grades…')
+    const ids = () => [...document.querySelectorAll<HTMLElement>('.gw-row[data-gid]')].map(n => n.dataset.gid)
+    const was = ids(), rows = [...document.querySelectorAll<HTMLElement>('.gw-row[data-gid]')]
+    expect(rows.length).toBeGreaterThan(1)
+    ;(document as any).elementFromPoint = () => rows[0]
+    await act(async () => { fireEvent.pointerDown(rows.at(-1)!.querySelector('button')!, { button: 0 }) })
+    await act(async () => { window.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 0 })) })
+    await escape()
+    expect(ids().length, 'the window stays').toBe(was.length)
+    await act(async () => { window.dispatchEvent(new MouseEvent('pointerup')) })
+    expect(ids()).toEqual(was)
+    ;(document as any).elementFromPoint = () => null
   })
   it('a day of the grid asked for again: that day\'s window', async () => {
     await app('hunter'); await goLeaveWar(); await doing(() => { openDayPanel(day) }); await calendar()

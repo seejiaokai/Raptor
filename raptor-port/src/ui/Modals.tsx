@@ -272,7 +272,7 @@ export function AirPop() {
     setAirKey(null); notify()
   }
   useBarFree(popRef, open, closeAir)
-  /* ESCAPE CLOSES IT, AND ONLY IT ([VEILED-WINDOWS-BAR], 3 Nov 26 — ui/sheetfocus.ts useEscWindow): it holds no keys, so
+  /* ESCAPE CLOSES IT, AND ONLY IT ([VEILED-WINDOWS-BAR], 3 Nov 26 — ui/sheetfocus.ts useEscWindow): it takes no keys as it opens, so
      Escape used to do nothing with it up — over the Scheduler Board it is the newer, so the board stays (boardescape.ts overBoard). A
      line being typed is saved first by its own blur (airEdit), as a press on ✕ saves it; the keys go back to the Traffic
      button that opened it. */

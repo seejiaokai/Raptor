@@ -8,12 +8,13 @@
    TRK_OPENERS, held whole by ui/msq-guard-rollcall.test.ts): a window added there is held to the promise with no line to add. What opens and
    is nothing Escape closes is named by the test file that asks (`none`), with what it is; such a name fails the day the thing joins. */
 import { afterAll, describe, expect, it } from 'vitest'
-import { app, doing, escape, tid } from './msq-guard-testkit'
+import { act, fireEvent } from '@testing-library/react'
+import { $, app, doing, escape, tid } from './msq-guard-testkit'
 import { setDaysWin } from '../ui/pops'
 import { bringForward } from '../ui/winorder'
 import { CURPAGE, setPage } from '../state/view'
 import { _escFront, _escSeen } from '../ui/sheetfocus'
-import { frameOf, standsAt } from '../ui/layers'
+import { blocks, frameOf, standsAt } from '../ui/layers'
 
 /** `who`: signed in from the start, where its opener would sign him in, which closes everything. `goes`: drawn with the Calendar window, whose
  *  close closes it too — what it is */
@@ -56,6 +57,28 @@ export function holdToThePromise(things: Record<string, Door>, none: Record<stri
       if (t.goes) return
       await escape()
       expect(inList(mine)).toBe(false)
+    })
+    /* WHAT DRAWS A SHADE KEEPS TAB AND GIVES THE KEYS BACK (the design guide's keyboard rules; walks W1 E-03, W2 E-10, W3, 23 Dec 26); what leaves
+       the page working (his D641) keeps none. Which of the two it is, is the shade it draws (ui/layers.ts blocks), said nowhere here */
+    it('Tab: kept inside where it draws a shade, and the keys back where they were; left alone where the page works', async () => {
+      await app(t.who ?? 'hunter')
+      const was = () => $('#burger')!
+      await act(async () => { was().focus() })
+      await t.open()
+      const front = _escFront()!, x = _escSeen().find(e => e.box === front)!
+      if (x.inPlace) return
+      const tab = async (from: HTMLElement, shiftKey = false) => { let left = true; await act(async () => { from.focus(); left = fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey }) }); return left }
+      if (!blocks(front)) { if (front.matches('.floatwin, .availwin, .chgwin')) expect(await tab(was()), 'the page works: the step is the browser\'s').toBe(true); return }
+      for (const back of [false, true]) {
+        /* (a Leave War window hears Tab by its own listener, in the same way) */
+        await tab(was(), back)
+        expect(front.contains(document.activeElement), 'from the page behind, Tab comes into it').toBe(true)
+        const stops = [...front.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(n => !(n as HTMLButtonElement).disabled)
+        for (const n of [stops[0], stops.at(-1)]) if (n) { await tab(n, back); expect(front.contains(document.activeElement), 'and never leaves it').toBe(true) }
+      }
+      await escape()
+      if (inList(front)) return
+      expect(document.activeElement, 'closed: the keys are not lost').not.toBe(document.body)
     })
     /* (one whose box is drawn afresh, on the other page or coming back, is the newest again, and is drawn so: the input window is the
        schedule's blocking form away from the Inputs page) */

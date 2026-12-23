@@ -47,10 +47,20 @@ const BAR = '.chgwin.bar', WINDOWS = '.floatwin, .availwin, .chgwin'
 /** What is drawn just before a box (its shade) or just after it (its strip) and is part of it: it goes where its box goes. */
 const SHADES = '.sheetscrim, .umscrim, .med-cal-scrim, .tlegscrim, .tflexscrim, .lullback, .overlay', STRIPS = '.flyedit-strip.desk'
 
+/** …and what is its own shade, all over the screen itself */
+const OWN_SHADE = '.airpop, .modal, .drawer.open, .ic-pickwrap'
+
 const OVER_PAGE = STANDS.map(r => r[0]).join(',')
 const ALL = [OVER_PAGE, ...PAGE_PARTS.map(r => r[0])].join(',')
 /** the box a thing stands in: itself or the nearest one round it; null, a thing in the page's own flow (a row, a picked seat) */
 export const frameOf = (n: Element | null): HTMLElement | null => (n ? n.closest<HTMLElement>(ALL) : null)
+
+/** DOES IT TAKE THE PAGE AWAY? It draws a shade, dark or see-through, so no press reaches what is behind it; and then Tab must not either
+    (ui/sheetfocus.ts). A window that leaves the page working draws none (his D641). */
+export const blocks = (n: HTMLElement): boolean => {
+  const f = frameOf(n) ?? n
+  return !!f.previousElementSibling?.matches(SHADES) || (f.matches(OWN_SHADE) && !f.closest('#page-tracker'))
+}
 
 export interface Standing { at: number; box: () => HTMLElement | null; inPlace?: boolean }
 interface Node { el: HTMLElement; own: number; place: number; up: Node | null; still: boolean }

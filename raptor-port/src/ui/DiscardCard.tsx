@@ -25,7 +25,7 @@ import { createPortal, flushSync } from 'react-dom'
 import { requestAdminUsers, requestAdminSquadrons } from '../state/view'
 import { notify } from '../state/store'
 import { usersOutOfSight, squadronsOutOfSight } from './guard'
-import { AskCard, eatAnswerTwin } from './AskCard'
+import { AskCard } from './AskCard'
 import { useVersion } from './useStore'
 import { discardStanding, discardStale, type DiscardStanding } from './discard'
 import { oneName } from './discard-names'
@@ -161,9 +161,9 @@ export function DiscardCard() {
      G1-fix3 item 6 by the card itself, as every question card holds them (AskCard.tsx useNoTextUndoBehind) */
   if (!s) return null
   /* (an answer pressed by a pointer: the second tap of the same double tap presses nothing that arrives under it — G1-fix2
-     item 13, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */
-  const keep = () => { eatAnswerTwin(); keepEditing(s) }
-  const go = () => { eatAnswerTwin(); s.answer(true) }
+     item 13, and every question card's since 23 Dec 26, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */
+  const keep = () => keepEditing(s)
+  const go = () => s.answer(true)
   const host = s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
   const card = (
     <AskCard at={s.at} onCancel={keep} portal={!host} look="panel" testid="discard-card" label="Discard what you typed?"

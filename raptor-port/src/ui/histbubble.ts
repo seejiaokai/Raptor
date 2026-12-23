@@ -488,6 +488,8 @@ export function refreshHistDots(root: ParentNode | null | undefined) {
   /* History off takes EVERY dot down at once, on every surface — the board, shut, does not repaint, and its cells kept
      theirs until it opened again (the walk, H18) */
   if (!HISTMODE) {
+    /* …and the bubble with them: it stayed up, on a phone till its own time ran out (walk W1, 23 Dec 26) */
+    hideHistBub()
     if (!DOTS_UP) return
     document.querySelectorAll('[data-histdot]').forEach(el => el.removeAttribute('data-histdot'))
     DOTS_UP = false

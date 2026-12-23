@@ -22,7 +22,7 @@ import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
 import { holdPageScroll } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
-import { escToTop, inNewer, nextTurn, tabHeldOver } from '../../ui/sheetfocus'
+import { escToTop, inNewer, tabHeldOver, useGivesBack, useTurn } from '../../ui/sheetfocus'
 import { lwEscCloses } from './lwescape'
 import { usePhone } from './phone'
 import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
@@ -607,7 +607,8 @@ export function Sheet({
     const c = tappedControl(t)
     leaveRef.current('tap', c && !c.closest('.floatwin') ? c : null)
   })
-  const [turn] = useState(nextTurn)
+  const mine = useTurn(true), turn = mine.at, { back } = mine
+  useGivesBack(() => panelRef.current, true, mine, modal)
   const scrimRef = useGridPan(movedRef, tapRef, panelRef, turn)
   /* the head ✕'s press, handed down to SheetX — one function for the window's life, the latest `leave` read through its ref */
   const xPress = useRef((at: HTMLElement) => leaveRef.current('x', at)).current
@@ -678,7 +679,7 @@ export function Sheet({
      THE LIST DRAWS IT TOO, whichever kind of window it is: over what it opened over, its veil with it. Until 22 Dec 26 only a window
      that blocks was lifted, by a class worked out here at each draw, and the four that leave the grid working (Selected days, Required,
      a man's window, Grades) opened BEHIND the Calendar while Escape closed them first (row 14; round 15's reads, row 6). */
-  useLayoutEffect(() => lwEscCloses(() => panelRef.current, () => leaveRef.current('esc', null), null, { at: turn, ...(modal ? { holds: 'itself' as const } : { id: `lw-${turn}` }) }), [panelRef, turn, modal])
+  useLayoutEffect(() => lwEscCloses(() => panelRef.current, () => leaveRef.current('esc', null), null, { at: turn, back, ...(modal ? { holds: 'itself' as const } : { id: `lw-${turn}` }) }), [panelRef, turn, back, modal])
   /* A WINDOW THAT LEAVES THE GRID WORKING COMES FORWARD WHEN IT IS PRESSED, as the app's movable windows do (ui/FloatWindow.tsx; his D641,
      D2112): Selected days, Required, a man's window and Grades, opened before the Calendar, stayed behind it however often they were pressed.
      One that blocks has nothing newer beside it but what opened over it, and keeps its place. */

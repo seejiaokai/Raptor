@@ -80,8 +80,7 @@ export default function Legend() {
   useEffect(() => { if (open && body.current) body.current.focus({ preventScroll: true }); }, [open]);
   /* Escape closes it, in its turn (ui/sheetfocus.ts) */
   useStands(body, open, close);
-  /* Tab stays inside (§2): the list is the pop-out's only stop. */
-  const trap = e => { if (e.key === 'Tab') { e.preventDefault(); if (body.current) body.current.focus({ preventScroll: true }); } };
+  /* (Tab stays inside, §2, the list its only stop: the same list sees to it, since a scrim takes the page's presses) */
   return (
     <>
       <button className={'sm' + (open ? ' primary' : '')} id="legendBtn" ref={btn} data-testid="trk-legend-open"
@@ -94,7 +93,7 @@ export default function Legend() {
               press of the button lands here and closes it. */}
           <div className="tlegscrim" data-testid="trk-legend-scrim" role="presentation" onClick={close} />
           <div className="tleglist" id="trkLegend" data-testid="trk-legend" role="dialog" aria-label="What the chart is telling you"
-            style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined} onKeyDown={trap}>
+            style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined}>
             <div className="tleg-hd">What the chart is telling you</div>
             {/* eslint-disable-next-line react-doctor/no-noninteractive-tabindex -- the scrolling list is the pop-out's one keyboard stop, so the arrow keys scroll it (design guide §2) */}
             <div className="tleg-body" ref={body} tabIndex={0}>
