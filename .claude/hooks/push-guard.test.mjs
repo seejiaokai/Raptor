@@ -867,6 +867,7 @@ test('last 2.12: only what hides a small job is refused beside a check, and a fo
 // raptor-port/docs/superpowers/plans/2026-12-23-pc-door-line.md) ----------------------------------------------------------------
 const WHOLE = /change nothing else:\n([^]*)$/, FRONT = /node "[^"]+gatelock\.mjs" exec "claude\/job — <what>" (?:--why <private\|windows\|timing> )?-- /
 const TWO_FILES = 'node --test a.test.mjs b.test.mjs'
+const FILE = /Put the command in a script file: its first line\n(.*)\nthen your whole command exactly as you typed it\.[^\n]*\n([^]*)$/
 test('line 1: whatever was typed comes back letter for letter, the launcher\'s words put in once, last in the message', () => {
   const { readFileSync } = require_('node:fs')
   const strings = [...readFileSync(fileURLToPath(import.meta.url), 'utf8').matchAll(/'((?:\\.|[^'\\\n])*)'|"((?:\\.|[^"\\\n])*)"/g)]
@@ -899,7 +900,7 @@ test('line 2: where no whole line can be given the reason is said, with the word
     ["Start-Process node '" + TWO_FILES.slice(5) + "'", /"Start-Process" is the shell's own word/, 'PowerShell'], [TWO_FILES + ' ' + 'c.test.mjs '.repeat(300), /too long to give back/]]) {
     const { refuse } = verdict({ tool_name, cwd: '/repo', tool_input: { command } }, world())
     assert.match(refuse, why, command)
-    assert.match(refuse, /No whole line can be given: .*with this in front of that step\. Fill in <what>:\nnode "[^"]+gatelock\.mjs" exec "claude\/job — <what>" --$/, command)
+    assert.match(refuse, /(?:First change the command: .*this guard gives the whole line\.|No whole line can be given: .*Put the command in a script file: [^]*exec "claude\/job — <what>" -- (?:bash "<the file>"|"<the file>\.ps1"))$/, command)
     assert.doesNotMatch(refuse, /change nothing else/)
   }
   const odd = verdict(call(TWO_FILES, '/a$b'), world()).refuse
@@ -925,9 +926,12 @@ for (const name of ['50% ^x', 'other']) test(name, () => appendFileSync(process.
     ['Bash', "cat > n.txt <<'EOF'\nnode --test x.test.mjs y.test.mjs\nEOF\nnode --test \\\n  a.test.mjs \\\n  b.test.mjs"], ['Bash', 'timeout 60 ' + T], ['Bash', './two.sh label'], ['Bash', "bash -c 'SHOTS=in " + T + "'"],
     ['Bash', 'ls a.test.mjs b.test.mjs | xargs node --test'], ['Bash', "cd sub && node --test ../a.test.mjs '../b c.test.mjs' --test-name-pattern '50% \\^x' > out.txt; echo done"], ['Bash', 'cat two.sh | bash -s fed'],
     ...win ? [['Bash', './two.cmd label'], ['PowerShell', "$env:SHOTS='pics'; " + T], ['PowerShell', '.\\two.ps1 label'], ['PowerShell', 'Write-Output before; if ($?) { ' + T + ' }; Write-Output after'],
-      ['PowerShell', "node --test a.test.mjs 'b c.test.mjs' --test-name-pattern \"50% \\^x\""], ['PowerShell', 'node --test `\n  a.test.mjs `\n  b.test.mjs'], ['PowerShell', '$r = ' + T + '; Write-Output "done $($r.Count -gt 3)"; exit $LASTEXITCODE']] : [],
+      ['PowerShell', "node --test a.test.mjs 'b c.test.mjs' --test-name-pattern \"50% \\^x\""], ['PowerShell', 'node --test `\n  a.test.mjs `\n  b.test.mjs'], ['PowerShell', '$r = ' + T + '; Write-Output "done $($r.Count -gt 3)"; exit $LASTEXITCODE'],
+      ['PowerShell', '$env:RAPTOR_GATE_LOCK="$env:OTHER/lock"; $env:RAPTOR_PC_RECORD="$env:OTHER/record"; ' + T, 'file']] : [],
+    ['Bash', 'S="$PWD"; for f in a b; do node --test "$S/$f.test.mjs"; done; echo done', 'file'], ['Bash', 'cd sub && for f in a "b c"; do node --test "../$f.test.mjs"; done', 'file'],
+    ['Bash', 'export RAPTOR_GATE_LOCK="$OTHER/lock" RAPTOR_PC_RECORD="$OTHER/record"; ' + T, 'file'], ['Bash', 'X=$(' + T + '); echo "done ${#X}" | cut -c1-4', 'file'],
   ]
-  async function one([tool_name, command, holds = 1]) {
+  async function one([tool_name, command, way]) {
     const dir = scripts(t, { 'a.test.mjs': probe, 'b.test.mjs': probe, 'c.test.mjs': probe, 'b c.test.mjs': probe, 'two.sh': '#!/bin/bash\necho ran-sh $1\n' + T + '\nexit 3\n', 'two.ps1': 'Write-Output "ran-ps1 $($args[0])"\n' + T + '\nnode -e "process.exit(3)"\n',
       'two.cmd': '@echo off\r\necho ran-cmd %1\r\n' + T + '\r\nexit /b 3\r\n' }), box = scripts(t, {}), other = scripts(t, {}).replace(/\\/g, '/')
     fs.mkdirSync(join(dir, 'sub'))
@@ -947,12 +951,20 @@ for (const name of ['50% ^x', 'other']) test(name, () => appendFileSync(process.
       return { code, log, said: out.split(/\r?\n/).filter(l => /^(?:ran-|before|after|done)/.test(l)), err }
     }
     const got = root => fs.existsSync(join(root, 'door.jsonl')) ? fs.readFileSync(join(root, 'door.jsonl'), 'utf8').split('\n').filter(l => l.includes('"event":"got"')).length : 0
-    const { refuse } = verdict({ tool_name, cwd: dir, tool_input: { command } }, { ...world(), top: () => null }), text = WHOLE.exec(refuse)?.[1]
+    const { refuse } = verdict({ tool_name, cwd: dir, tool_input: { command } }, { ...world(), top: () => null }), put = FILE.exec(refuse)
+    assert.equal(!!put, way === 'file', command + '\n' + refuse)
+    let text = WHOLE.exec(refuse)?.[1]
+    if (put) {
+      const bash = tool_name === 'Bash', file = join(box, bash ? 'put.sh' : 'put.ps1').replace(/\\/g, '/')
+      fs.writeFileSync(file, (bash ? '' : '\ufeff') + put[1] + '\n' + command + '\n')
+      text = put[2].replace(/"<the file>(?:\.ps1)?"/, '"' + file + '"')
+      assert.equal(verdict({ tool_name, cwd: dir, tool_input: { command: text } }, { ...world(), top: () => null }), null, text)
+    }
     assert.ok(text, command + '\n' + refuse)
     const { err: _, ...typed } = await run(command, dir), { err, ...pasted } = await run(text.replace('<what>', 'x'), tmpdir())
     assert.ok(typed.log.length >= 2, command + ': the test itself ran nothing')
     assert.deepEqual(pasted, typed, command + '\n' + text + '\n' + err)
-    assert.equal(got(join(box, 'record')), holds, command)
+    assert.equal(got(join(box, 'record')), 1, command)
     assert.equal(got(join(other, 'record')), 0, command + ': the PC\'s own lock is the one taken')
   }
   // six at a time: his PC is shared
@@ -968,20 +980,20 @@ test('read 3.1: a lock or a record set in front of the step gets no whole line, 
     ["$env:RAPTOR_GATE_LOCK='D:/x'; " + TWO_FILES, 'PowerShell'], ['${env:RAPTOR_PC_RECORD} = 1; ' + TWO_FILES, 'PowerShell'], ['Set-Item env:RAPTOR_GATE_LOCK D:/x; ' + TWO_FILES, 'PowerShell']]) {
     const said = told(command, tool)
     assert.doesNotMatch(said, /change nothing else/, command)
-    assert.match(said, /RAPTOR_(?:GATE_LOCK|PC_RECORD) is set in front of it[^]*exec "claude\/job — <what>" -- env RAPTOR_(?:GATE_LOCK|PC_RECORD)=<yours> <that step>$/, command)
+    assert.match(said, /RAPTOR_(?:GATE_LOCK|PC_RECORD) is set in front of it[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- (?:bash "<the file>"|"<the file>\.ps1")$/, command)
   }
   // behind the launcher, or inside the shell it starts, the PC's own lock is the one taken
   assert.equal(told(LAUNCH + 'env RAPTOR_GATE_LOCK=D:/x ' + TWO_FILES), 'let through')
   assert.match(told("bash -c 'RAPTOR_GATE_LOCK=D:/x " + TWO_FILES + "'"), WHOLE)
   // in front of a launcher that is given a shell, it is that launcher's lock
-  assert.match(told('RAPTOR_GATE_LOCK=D:/x ' + LAUNCH + "bash -c '" + TWO_FILES + "'"), /The launcher is in front of it already, but RAPTOR_GATE_LOCK is set in front of it/)
+  assert.match(told('RAPTOR_GATE_LOCK=D:/x ' + LAUNCH + "bash -c '" + TWO_FILES + "'"), /The launcher is in front of it already, but RAPTOR_GATE_LOCK is set in front of the launcher/)
 })
 test('read 3.2: a step left running when its shell ends is never put behind the launcher, nor let through there', t => {
   const dir = scripts(t, { 'left.sh': TWO_FILES + ' > o.txt 2>&1 &\n', 'waits.sh': TWO_FILES + ' &\nwait\n', 'server.sh': 'node server.mjs &\n' + TWO_FILES + '\nkill %1\n' })
   const shells = ["bash -c '" + TWO_FILES + " > o.txt 2>&1 &'", "bash -c 'nohup " + TWO_FILES + " & echo started'", "bash -c '{ " + TWO_FILES + "; } &'", "bash -c 'for f in 1 2; do " + TWO_FILES + "; done &'",
     "bash -ec '(" + TWO_FILES + ") & disown'", 'cmd //c "start /b ' + TWO_FILES + '"', "powershell -Command \"Start-Process node '--test a.test.mjs b.test.mjs'\""]
   for (const c of shells) {
-    assert.match(told(c), /No whole line can be given: part of it goes on in the background/, c)
+    assert.match(told(c), /First change the command: part of it goes on in the background/, c)
     assert.match(told(LAUNCH + c), /The launcher is in front of it already, but part of it goes on in the background/, c)
   }
   assert.match(told('bash left.sh', 'Bash', world(), dir), /part of it goes on in the background/)
@@ -1014,12 +1026,50 @@ test('read 3.4: the folder step ends it all where the folder is gone, and passes
     assert.match(told(text, tool, world(), '/elsewhere'), RegExp(tool === 'Bash' ? 'cd "/elsewhere"' : 'Stop "/elsewhere"'))
   }
 })
-test('read 3.5: a step in a loop is told to give the whole loop to one shell', () => {
+test('read 3.5: a step in a loop is told to put the whole command in a script file', () => {
   for (const c of ['for f in a.test.mjs b.test.mjs; do node --test "$f"; done', 'while read f; do A=1 node --test $f; done < list.txt', 'ls | while read f; do if true; then node --test $f; fi; done', 'until ' + TWO_FILES + '; do sleep 1; done']) {
-    assert.match(told(c), /it stands in a loop[^]*exec "claude\/job — <what>" -- bash -c '<the whole loop>'$/, c)
+    assert.match(told(c), /it stands in a loop[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- bash "<the file>"$/, c)
     assert.match(told("bash -c '" + c + "'"), WHOLE, c + ' in one shell')
   }
   for (const c of ['for f in a b; do echo $f; done; ' + TWO_FILES, 'if true; then ' + TWO_FILES + '; fi']) assert.match(told(c), WHOLE, c)
+})
+// ---- the second read (chat 559): "again <what>", each first shown failing: one picture of all that stands around a step ----
+const BY = (words, why = '') => LAUNCH.replace('exec', 'exec' + (why && ' --why ' + why)) + words
+test('again, a lock of its own: no way of setting one in front of the launcher passes, and every name set is given', () => {
+  for (const c of ['RAPTOR_GATE_LOCK=D:/x ' + BY(TWO_FILES), 'RAPTOR_PC_RECORD=D:/x ' + BY(TWO_FILES), 'export RAPTOR_GATE_LOCK=D:/x; ' + BY(TWO_FILES), 'env RAPTOR_GATE_LOCK=D:/x ' + BY(TWO_FILES),
+    'export RAPTOR_PC_RECORD=D:/y; ' + BY('env RAPTOR_GATE_LOCK=D:/x ' + TWO_FILES), 'RAPTOR_GATE_LOCK=D:/x ' + BY('npx vitest run src/a.test.ts'), "bash -c 'RAPTOR_GATE_LOCK=D:/x " + BY(TWO_FILES) + "'"])
+    assert.match(told(c), /^LOCK GUARD \(D4430\): refused: [^]*The launcher is in front of it already, but RAPTOR_(?:GATE_LOCK|PC_RECORD) is set in front of the launcher, [^]*behind its "--"/, c)
+  assert.match(told("$env:RAPTOR_GATE_LOCK='D:/x'; " + BY(TWO_FILES), 'PowerShell'), /RAPTOR_GATE_LOCK is set in front of the launcher/)
+  const both = 'export RAPTOR_GATE_LOCK=D:/x RAPTOR_PC_RECORD=D:/y; '
+  assert.match(told(both + BY(TWO_FILES)), /RAPTOR_GATE_LOCK and RAPTOR_PC_RECORD are set in front of the launcher/)
+  assert.match(told(both + TWO_FILES), /RAPTOR_GATE_LOCK and RAPTOR_PC_RECORD are set in front of it/)
+  for (const c of [BY('env RAPTOR_GATE_LOCK=D:/x RAPTOR_PC_RECORD=D:/y ' + TWO_FILES), 'RAPTOR_GATE_LOCK=D:/x ' + BY('node -e 0'), "RAPTOR_GATE_LOCK='C:/Users/User/.raptor-merge-lock' node raptor-port/scripts/gatelock.mjs take \"claude/job — merge 7\"",
+    BY(TWO_FILES), BY("bash -c 'export RAPTOR_GATE_LOCK=D:/x; " + TWO_FILES + "'")]) assert.equal(told(c), 'let through', c)
+})
+test('again, left running: nothing that needs a place may outlive the hold it was started in', () => {
+  for (const c of ['npx playwright test e2e/a.spec.ts', 'npx vitest run src/a.test.ts', 'npm run build', 'npm run perf', TWO_FILES]) {
+    assert.match(told(BY("bash -c '" + c + " > o.txt 2>&1 &'"), 'Bash', world(), PORT), /The launcher is in front of it already, but part of it goes on in the background/, c)
+    for (const ok of [BY("bash -c '" + c + " & wait'"), BY("bash -c 'node server.mjs & " + c + "'"), BY(c + ' > o.txt 2>&1') + ' &', "bash -c '" + BY(c).replace(/"/g, '\\"') + " &'"].slice(0, 3)) assert.equal(told(ok, 'Bash', world(), PORT), 'let through', ok)
+  }
+  assert.equal(told(BY("bash -c 'npx vite preview --port 4173 & npm run smoke:tracker; kill %1'"), 'Bash', world(), PORT), 'let through')
+})
+test('again, no dead end: a chat that gave its reason is told what is really wrong', () => {
+  for (const [c, why] of [[BY("bash -c 'npm run perf &'", 'timing'), /goes on in the background/], [BY("bash -c 'npx vitest run src/a.test.ts src/b.test.ts &'", 'windows'), /goes on in the background/],
+    ['RAPTOR_GATE_LOCK=D:/x ' + BY("bash -c 'npm run perf'", 'timing'), /RAPTOR_GATE_LOCK is set/]]) {
+    const said = told(c, 'Bash', world(), PORT)
+    assert.match(said, why, c)
+    assert.doesNotMatch(said.slice(said.indexOf('The launcher is in front')), /--why/, c)
+  }
+})
+test('again, a setting in front of a shell is read as if it stood inside', () => {
+  for (const c of ["CI=1 bash -c 'npx vitest run src/ui'", "env CI=1 bash -c 'npx vitest run src/ui'", BY("env CI=1 bash -c 'npx vitest run'"), "CI=1 " + BY("bash -c 'npx vitest run'"), BY("cmd /c \"set CI=1&& npx vitest run\"")])
+    assert.match(told(c, 'Bash', world(), PORT), /CI is set in it/, c)
+  assert.equal(told(BY("env CI=1 bash -c 'npx vitest run'", 'windows'), 'Bash', world(), PORT), 'let through')
+  for (const c of ["RAPTOR_GATE_HOLDER=1 bash -c '" + TWO_FILES + "'", "RAPTOR_GATE_HOLDER=1 bash -c 'npx vitest run src/ui'", 'RAPTOR_GATE_HOLDER=1 ' + BY("bash -c '" + TWO_FILES + "'"), BY("env RAPTOR_GATE_HOLDER=1 bash -c '" + TWO_FILES + "'"), BY('env RAPTOR_GATE_HOLDER=1 ' + TWO_FILES)]) {
+    assert.match(told(c), /RAPTOR_GATE_HOLDER is inherited from gatelock exec, never typed/, c)
+    assert.doesNotMatch(told(c), /HOLDER=1/, c)
+  }
+  for (const c of ["B=main bash -c 'git push origin HEAD:$B'", BY("env B=main bash -c 'git push origin HEAD:$B'"), BY('"git push origin main"'), BY('git push origin main'), 'B=main; B=x git push origin HEAD:$B']) assert.match(told(c), /land on main/, c)
 })
 test('read 3.6: only files truly handed over one at a time are small jobs', () => {
   for (const c of ['ls | xargs -0P4 -n1 node --test', 'ls | xargs -tP4 -n1 node --test', 'ls | xargs -n1 -0P 4 node --test', 'echo a.test.mjs b.test.mjs | xargs -L1 node --test', 'ls | xargs -L 1 node --test', 'ls | xargs --max-lines=1 node --test', 'ls | xargs -n1 --max-procs=3 node --test'])
@@ -1034,7 +1084,7 @@ test('read 2.1: one test file by its whole name is a small job wherever it stand
     assert.match(at(c), /would not be counted/, c)
     assert.match(at(c), /it needs the PC to itself\. In the background, your command[^]*exec "claude\/job — <what>" -- npx vitest run --config/, c)
   }
-  assert.match(at('CI=1 npx vitest run src/ui'), /would not be counted[^]*No whole line can be given: CI is set in it/)
+  assert.match(at('CI=1 npx vitest run src/ui'), /would not be counted[^]*First change the command: CI is set in it/)
   const lock = { owner: 'claude/other — e2e\nstarted: ' + new Date().toISOString() + '\nholder-pid: ' + process.ppid, ageMs: 1000 }
   assert.match(at('npx vitest run --config D:/x/v.ts D:/x/a.test.ts', world({ lock })), /would not be counted beside it[^]*-- npx vitest run/, 'beside another check it still waits')
 })

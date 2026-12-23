@@ -188,6 +188,32 @@ Words through the new start (`t-words.mjs`): 0 quiet differences; 4 refused alou
 - anything on GitHub or Linux;
 - the caret-escaping that would let a `.cmd` file take `%`.
 
+## After its second read (chat 559): one picture of what stands around a step (D4340)
+
+Three seats read the fixes below blind (`D:/raptor-work/559/read-1.md` to `read-3.md`). The whole line held again: 27 of 28 pastes ran the
+same. Two fixes fell short, so a fresh Fable found the cause and redesigned them, and Opus built it. **Where this differs from the
+section after it, this one stands.**
+
+- **The cause (the guard):** each rule looked for its fact in the one typed shape it was written for: `behind` only where a shell with
+  `-c` followed the launcher, settings in front of a shell dropped, the lock, CI and the key each reading a different part. **Now**
+  `steps()` builds one picture for each step (`set`, `launcher`, `left`, `place`, `typedKey`) and every rule reads only that. The words
+  after the launcher's `--` are read as a step of their own, one quoted string among them (so a push to main in one is stopped too).
+- **Behind the launcher** there is one answer, `say.behind`: what goes on in the background, a lock or record set in front of it (every
+  name given), or CI with no reason typed. The door is not asked there: `exec` asks it.
+- **No "type it this way" any more.** Pieces of a command (`bash -c '<the whole loop>'`, `env NAME=<yours> <that step>`) dropped what was
+  typed before them. `ownLine` gives one of three: the whole line; what to change first (CI, left running); or "put the command in a
+  script file", with its first line and the line that starts it. In PowerShell the launcher is given the `.ps1` itself, not
+  `powershell -File`, which loses a failure's code (the builder's change to the design).
+- **The cause (keys):** a second, partial reader for words beside the one for text. **Now** the words are written as one line and one
+  reader hides the keys of both; the "branch" a chat types is hidden the same way (`whose`).
+- By the host, not part of the redesign: a port ask gives up after five seconds in all ('again 1.5'); a test file named without its
+  folder is not "one file" ('again 3.5').
+- **Tests:** 'again …' in the three files, each seen failing first; 'line 4' now follows the script-file answers for real too (five
+  shapes). **Expected answers that changed (D4303), words only, under D4430:** 'line 2' (the reason, then what to change or the script
+  file, no longer the bare words), 'read 2.1', 'read 3.1', 'read 3.2' and 'read 3.5' (its title too).
+- **Left:** CI written inside a script file given to the launcher; a browser or unit file left running by a script file; a chat with no
+  guard (Codex) typing `exec … -- env CI=1 bash -c …`; one small job with a record of its own and no launcher, on purpose.
+
 ## After its first read (chat 558): "no whole line, and why" has three more entries
 
 Three seats read it blind; the design held (seat 3). Each finding has a test, "read <seat>.<finding>", failing on the code before.

@@ -257,13 +257,16 @@ export const say = {
     // A frozen copy has no branch: named by nobody, the check is nobody's in the record.
     const blanks = safe(facts.branch ?? '') ? '<what>' : '<branch> (this folder has none: your chat\'s number does) and <what>'
     const fill = why ? 'Put the reason in place of ' + TYPED + ', fill in ' + blanks : 'Fill in ' + blanks
-    const { text, because, instead, behind } = facts.line?.(why) ?? {}
-    if (behind) return why ? `${reason}start the same command again with --why ${TYPED} before its "--".` : `The launcher is in front of it already, but ${because}.`
-    if (instead) return `${reason}No whole line can be given: ${because}. In the background, from the same folder, type it this way. ${fill}:\n${say.front({ ...facts, why })} ${instead}`
+    const { text, change, file, first, run } = facts.line?.(why) ?? {}
+    if (change) return `${reason}First change the command: ${change}. Then run it again: this guard gives the whole line.`
+    if (file) return `${reason}No whole line can be given: ${file}. Put the command in a script file: its first line\n${first}\n` +
+      `then your whole command exactly as you typed it. In the background, give the launcher that file. ${fill}, and the file's path:\n${say.front({ ...facts, why })} ${run}`
     if (text) return `${reason}In the background, your command with the launcher in front of that step. ${fill}; change nothing else:\n${text}`
-    return `${reason}${because ? `No whole line can be given: ${because}. ` : ''}In the background, from the same folder, type your command again with this in front of ` +
-      `${because ? 'that step' : 'the step that started this run'}. ${fill}:\n${say.front({ ...facts, why })}`
+    return `${reason}In the background, from the same folder, type your command again with this in front of the step that started this run. ${fill}:\n${say.front({ ...facts, why })}`
   },
+  /* the launcher is in front of the step, and does not cover it */
+  behind: (step, because) => `LOCK GUARD (D4430): refused: ${step}. The launcher is in front of it already, but ${because}.`,
+  unlessWhy: `. Only if it must run on this PC with CI set, for a true reason (${list(REASONS)}): add --why ${TYPED} before the launcher's "--"`,
   /* who has the PC: first line of its owner, when it began (ms, or null), its age in ms */
   holder: ({ who, since, ageMs }) => who + (since ? ', since ' + clock(since) : '') + `, ${Math.max(0, Math.round((since ? Date.now() - since : ageMs) / 60_000))} min`,
   /* what a wait is for: { who, what, since, freeIn (ms, or null: unknown), ended, older } */
