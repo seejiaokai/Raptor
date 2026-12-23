@@ -1,7 +1,9 @@
 # The eight small questions put to him, 23 Dec 26 (chat 543): questions 5 to 12
 
 The words of https://claude.ai/artifact/Da5ysYyPyrwpyQXg87EBwe as put to him; its pictures and its source: `D:/raptor-work/543/page/`. Question 4 left the page (overtaken by D4359).
-The open readings each answer closes: 5, D4356; 6, 7, 8 and 9, D4359's four; 7 also D4360's first two (its A says yes to both); 11, D4360's third. 10 and 12 are new. **His answers: none yet.**
+The open readings each answer closes: 5, D4356; 6, 7, 8 and 9, D4359's four; 7 also D4360's first two (its A says yes to both); 11, D4360's third. 10 and 12 are new. **His answers so far:**
+- **Question 5, 23 Dec 26, about 15:10, to chat 543 (by /impeccable), word for word:** *"Q5 actually when i see OIL, i thought the input is oil taken. which is misleading. Anyway we can design it such that it means OIL credited? something simple."* Not 5A or 5B: he asks for a new label first. To draw and put to him (D1625); no rule recorded yet.
+
 What the page does not say, to be told with the answer: 9, with one person before the Undo and one after, a person picked in his place is replaced (as built); 11 holds on any touch screen, not only a phone.
 
 Eight small questions: inputs, OIL and Undo
