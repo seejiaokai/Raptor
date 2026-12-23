@@ -814,7 +814,8 @@ draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old li
 never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
 letters typed straight after a bold time look bold until then. The markup holds a tag in the middle of a line: read a box by `boxLines`, never by its first text node.
 
-**The order: dragged on the Scheduler Board, sorted by time (D593, D594 — built 19 Oct 26, `[INTIME-LINES-DRAG]`).** On the
+**The order: dragged on the Scheduler Board, sorted by time (D593, D594 — built 19 Oct 26, `[INTIME-LINES-DRAG]`).** A
+standby wave's lines, hidden, are left alone (D4425). On the
 board each line is a row (`.itrow`) with the app's six-dot grip; the grip is a row grip of `ui/rowdrag.ts` (`mv:it.di.gi.line`,
 its container the day and wave) and the drop is `engine/reorder.ts moveInTime` — an ordinary schedule write, so on a
 published day a new order is a change waiting and the sign-offs fall; dragged back, it nets to nothing. Edit Schedule's week
