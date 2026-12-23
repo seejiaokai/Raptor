@@ -1,4 +1,4 @@
-// m-536 v2 (chat 536, 23 Dec 26) - the second walk's own looks on his PC: the exact looks the cloud cannot judge (fit and
+// m-536 v4 (chat 536, 23 Dec 26) - the second walk's own looks on his PC: the exact looks the cloud cannot judge (fit and
 // wrapping of the window's OIL lines, the OIL question, the holiday's list, the Undo's notes), at his desktop's scale and his
 // iPhone's size. The host's own short look (D4342); every start is made by presses. Run by booked places, on a reserved port:
 //   WALK_PORT=<port> WALK_BROWSERS=2 node --import ./scripts/pc-browser.mjs scripts/handpass/m486/host/m-536.mjs
@@ -9,7 +9,7 @@ const MON = Date.parse('2026-07-13T09:00:00+08:00')
 const WANT = (process.env.LANES || 'oil,undo').split(','), SIZES = (process.env.SIZES || 'd,p').split(',')
 let bad = 0
 const lane = async (name, phone, state, fn) => {
-  const s = await L.open({ phone, state, clock: MON })
+  const s = await L.open({ phone, state, clock: MON }); s.phone = phone
   try { await fn(s) } catch (e) { bad++; say('ERROR', name, e.message.split('\n')[0]); await shot(s, name + '-error').catch(() => {}) }
   say(name, 'errs', J(s.errs)); await L.done(s)
 }
@@ -55,13 +55,20 @@ async function file(s, { who, type, start, end, remark }) {
   if (remark) await s.page.fill('#inpEditRmk', remark)
 }
 const save = (s, ms = 1000) => hit(s, '#inpEditSave', ms)
+/* every window up shut by its own cross, the newest first */
+async function shutAll(s) { for (let i = 0; i < 5 && await vis(s, '.floatwin .win-x').count(); i++) await hit(s, vis(s, '.floatwin .win-x').last(), 500) }
 /* THE LIST'S ROW OF A MAN'S INPUT, opened */
 async function openRow(s, cs, type) {
-  await go(s, 'inputs'); await sleep(400); if (await vis(s, '#inListBtn').count()) await hit(s, '#inListBtn', 700)
-  const r = s.page.locator('#inList tr[data-iid]').filter({ hasText: cs }).filter({ hasText: type }).filter({ visible: true }).first()
-  await r.scrollIntoViewIfNeeded(); await hit(s, r.locator(tid('in-open')), 800)
+  await shutAll(s); await go(s, 'inputs'); await sleep(400); if (await vis(s, '#inListBtn').count()) await hit(s, '#inListBtn', 700)
+  const r = s.page.locator('#inBody tr[data-iid], #inList [data-iid]').filter({ hasText: cs }).filter({ hasText: type }).filter({ visible: true }).first()
+  await r.scrollIntoViewIfNeeded(); await hit(s, r.locator(tid('in-open') + ', ' + tid('inl-open')).first(), 800)
 }
-const undo = async s => { for (const u of ['#undoBtn', '#dkUndo', '[data-act="undo"]']) if (await vis(s, u).count()) { await hit(s, u, 50); return u } return null }
+async function lower(s) {
+  const b = await vis(s, '.floatwin.inpedwin .win-ttl').first().boundingBox(); if (!b || b.y > 300) return
+  const x = b.x + 40, y = b.y + b.height / 2; await s.page.mouse.move(x, y); await s.page.mouse.down()
+  for (let i = 1; i <= 10; i++) await s.page.mouse.move(x, y + i * 45); await s.page.mouse.up(); await sleep(400)
+}
+const undo = async s => { if (s.phone) await lower(s); for (const u of ['#undoBtn', '#dkUndo', '[data-act="undo"]']) if (await vis(s, u).count()) { await hit(s, u, 50); return u } return null }
 
 for (const z of SIZES) {
   const phone = z === 'p'
@@ -70,9 +77,8 @@ for (const z of SIZES) {
     await file(s, { who: 'Hex', type: 'Duty', start: L.ISO.fri, end: L.ISO.sat }); await look(s, z + '1-new', WINDOW); await save(s)
     await look(s, z + '2-question-one-day', tid('oilconf'))
     await hit(s, tid('oil-yes'), 300); await hit(s, tid('oilconf-save'), 1000)
-    await L.holiday(s, L.ISO.fri, 'Founders Day'); await sleep(600)
+    await shutAll(s); await L.holiday(s, L.ISO.fri, 'Founders Day'); await sleep(600)
     await look(s, z + '3-list-by-itself', L.LIST); await L.oilPress(s, 'later'); await shot(s, z + '3b-after-later')
-    for (let i = 0; i < 4 && await vis(s, '.floatwin .win-x').count(); i++) await hit(s, vis(s, '.floatwin .win-x').last(), 500)
     await openRow(s, 'Hex', 'Duty'); await look(s, z + '4-window-mixed', WINDOW)
     const a = vis(s, tid('oil-answer')).first(); await a.scrollIntoViewIfNeeded(); await shot(s, z + '4b-window-oil-lines'); await hit(s, a, 700)
     await look(s, z + '5-answer-friday-only', tid('oilconf'))
