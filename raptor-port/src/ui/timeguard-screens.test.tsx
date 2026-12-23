@@ -223,7 +223,7 @@ describe('Edit Schedule\'s sign-off line (D2854)', () => {
     expect(weekLine(THU).textContent, 'the time saved').toBe('1 item missing a time · 4 to sign')
     expect(document.activeElement && document.activeElement.getAttribute('data-txt'), 'the caret on in the next empty box').toBe(other)
   })
-  /* CHANGED 23 Dec 26 (M4, put to him before it goes live — D4303): this used to expect no box with the caret, for the
+  /* CHANGED 23 Dec 26 (his yes, D4408; D4303): this used to expect no box with the caret, for the
      press itself had taken it out and saved the time. He is still typing now: nothing is saved until the box is left. */
   it('the press dragged off the line before the lift: nothing is pressed, and he is still in the box he was typing in (N4)', async () => {
     const { box } = await press('off')
