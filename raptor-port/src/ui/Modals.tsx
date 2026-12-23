@@ -124,9 +124,11 @@ function airEdit() {
   if (!airEditable()) return
   const g = airGo()
   if (!g) return; const [di, gi] = String(AIRKEY).split('|')
-  const now = trText(g)
-  markEdit(`tr:${+di!}.${+gi!}`, TRWAS.join(' · '), now)
-  TRWAS = ((g.traffic || []) as any[]).slice()
+  /* a line left as it stood marks nothing (his D4436): on a published day its mark, put on and taken off again, was an Undo
+     step that took nothing back */
+  const list = (g.traffic || []) as any[]
+  if (list.length !== TRWAS.length || list.some((a, i) => a !== TRWAS[i])) markEdit(`tr:${+di!}.${+gi!}`, TRWAS.join(' · '), trText(g))
+  TRWAS =((g.traffic || []) as any[]).slice()
   afterSchedMutate(); notify()
 }
 /* EACH CHANGED LINE WEARS ITS AMENDMENT'S MARK (his D3279, 4 Dec 26 — restating his D3278 of the same day, "Go" on the
@@ -183,6 +185,11 @@ function trPaintInPlace(body: HTMLElement, rows: TrRow[] | null, lines: any[]) {
     body.insertBefore(n, lineRows[k] || tail)
   }
 }
+/* what stands in each line: its words as last saved (TRWAS), never the half-typed ones a repaint finds in the list. The app's
+   one Escape list reads it (ui/sheetfocus.ts typedIn) */
+function trStands(body: HTMLElement) {
+  body.querySelectorAll<HTMLInputElement>('[data-airi]').forEach((b, i) => { b.dataset.stands = String(TRWAS[i] ?? '') })
+}
 export function AirPop() {
   useVersion()
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -229,7 +236,7 @@ export function AirPop() {
     if (!inPlace) TRWAS = traffic.slice()
     const layout = inPlace && body.contains(document.activeElement) && TRWAS.length === traffic.length ? TRWAS : traffic
     const rows = trafficRows(+dis!, AIRVER, AIRRID, +gis!, layout.map((a: any) => String(a)))
-    if (inPlace) { trPaintInPlace(body, rows, layout); return }
+    if (inPlace) { trPaintInPlace(body, rows, layout); trStands(body); return }
     body.dataset.airkey = String(AIRKEY)
     body.dataset.airadmin = admin ? '1' : '0'
     /* each row in order: a line (its mark, if any) or a removed line's kept place; no rows worked out = every line plain */
@@ -239,6 +246,7 @@ export function AirPop() {
       body.innerHTML = order.map((r, j) => ('gone' in r) ? trGoneHTML('airrow trgone', r.mark, run[j]!).replace('<div ', `<div data-trm="${r.mark.seq}${r.mark.kind}" `) : `<div class="airrow"><span class="adot"></span>
       <input value="${esc(traffic[r.line])}" data-airi="${r.line}" aria-label="Airspace line ${r.line + 1}"${trMarkAttr(r.mark)}${r.mark && String(layout[r.line] ?? '') === '' ? ' class="alemp"' : ''}><button class="del" data-airdel="${r.line}">✕</button></div>`).join('')
         + (traffic.length ? '' : `<div style="color:var(--ink-3);font-size:12px">No traffic booked. Add a row.</div>`)
+      trStands(body)
     } else {
       /* esc() as the admin branch above does: a traffic line is admin-typed
          free text and airspace shorthand really does contain bare `<`
@@ -249,6 +257,25 @@ export function AirPop() {
         + (traffic.length ? '' : '<span style="color:var(--ink-3)">No traffic booked.</span>') + `</div>`
     }
   })
+  /* ESCAPE PUTS THE LINE BEING TYPED BACK FIRST, AND ONLY THE NEXT CLOSES THE WINDOW (his D4436, 23 Dec 26, following D1011):
+     the app's one list tells the box to with `lw-revert`, only while its words differ from what stands (trStands). Each key went
+     straight into the day's list, so the old words go back the same way: nothing was saved, and nothing is now. Repainted, for a
+     page drawn behind the window while the line was half typed. */
+  useEffect(() => {
+    const body = bodyRef.current
+    if (!open || !body) return
+    const revert = (e: Event) => {
+      const b = (e.target as HTMLElement).closest('[data-airi]') as HTMLInputElement | null
+      const gg = b && airEditable() ? airGo() : null
+      if (!b || !gg?.traffic) return
+      const i = +b.dataset.airi!
+      gg.traffic[i] = TRWAS[i]
+      b.value = b.dataset.stands!
+      notify()
+    }
+    body.addEventListener('lw-revert', revert, true)          // (it does not bubble: heard on the way down)
+    return () => body.removeEventListener('lw-revert', revert, true)
+  }, [open])
   /* THE BAR STAYS PRESSABLE OVER THIS WINDOW ([TRAFFIC-WIN-COVERS-UNDO], found by the walk of 21 Oct 26; the agent's
      placing, 30 Oct 26, under the window rules D641 and D686). The window's veil covered the whole screen, the top bar
      with it, so its Undo and Redo could not be pressed while a line of traffic was being put right. The veil now starts
@@ -274,8 +301,7 @@ export function AirPop() {
   useBarFree(popRef, open, closeAir)
   /* ESCAPE CLOSES IT, AND ONLY IT ([VEILED-WINDOWS-BAR], 3 Nov 26 — ui/sheetfocus.ts useEscWindow): it takes no keys as it opens, so
      Escape used to do nothing with it up — over the Scheduler Board it is the newer, so the board stays (boardescape.ts overBoard). A
-     line being typed is saved first by its own blur (airEdit), as a press on ✕ saves it; the keys go back to the Traffic
-     button that opened it. */
+     line half typed is put back first (above); the keys go back to the Traffic button that opened it. */
   useEscWindow(popRef, open, closeAir)
   if (!open) return <div className="airpop" id="airpop" hidden />
   const close = closeAir
