@@ -47,7 +47,7 @@ import { dayIso } from '../engine/verid'
 import { UNIT } from '../engine/unitview'
 import { WARN } from '../engine/validate'
 import { hm24,parseHM } from '../engine/time'
-import { parseReportingLines,resolveReporting,intimeFold,REPORTING_LABEL } from '../engine/reporting'
+import { parseReportingLines,resolveReporting,intimeFold,callsignsOf,REPORTING_LABEL } from '../engine/reporting'
 import { VCONF } from '../engine/rules'
 import { shiftWeek } from './weeknav'
 import { penSvg } from './pen'
@@ -1401,7 +1401,7 @@ export function routeClick(e: MouseEvent) {
     /* hh:mm since 30 Aug 26 — the minted line states its time in the app's one
        colon form, exactly as an edited line commits (intimeFold), Logic's own words too: "DOORS 0800" saved raw read as
        a change once typed over and back on a published day (23 Dec 26) */
-    const line = intimeFold((t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText)
+    const line = intimeFold((t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText, callsignsOf(w))
     w.intimes = [...was, line]
     markInTimes(di, gi, was)
     view.afterSchedMutate(); notify()

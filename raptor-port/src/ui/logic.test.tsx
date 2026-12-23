@@ -16,7 +16,7 @@ import { VCONF, SHIFT_HARD, RULE_SPEC, RULE_STD, ruleFmt, ruleParse, rulesOffCou
 import { WCODE, validate, lgFired } from '../engine/validate'
 import { WAVE_BUILTIN, kindNote } from '../engine/wavetpl'
 import { setLgEdit } from '../state/auth'
-import { LG_HIDDEN, lgChecks, lgSettings } from './logic-html'
+import { LG_HIDDEN, lgChecks, lgChkName, lgSettings } from './logic-html'
 import { store, storeBackend } from '../engine/hooks'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -638,10 +638,13 @@ describe('the Logic lines the nine rule fixes changed say what the app now does'
     for (const g of lgSettings()) for (const s of g.items) if (s.name === name) return s.line()
     throw new Error(name)
   }
-  it('D1995: a typed line is an in-time whatever its words; a line with no clock sets no time; only an unreadable clock is unresolved', () => {
-    expect(how('reportorder')).toContain('A formation\'s rally is its R box alone. An In-time line is an in-time whatever its words, even one that says RALLY, and its first clock is used (09:00H or 0900).')
-    expect(how('reportorder')).toContain('A line with no clock, RALLY AFTER IN TIME included, sets no time.')
-    expect(line('reportunres')).toBe('The app cannot read the clock on an In-time line.')
+  it('D1995: a typed line is an in-time whatever its words; a line with no time sets none; D4458 but for a brief\'s, a step\'s or a take-off\'s; D4445 which of several; the two notes\' lines (D4463)', () => {
+    expect(how('reportorder')).toContain('A formation\'s rally is its R box alone. A time on an In-time line is an in-time whatever the line\'s words, even RALLY, unless it is the time of a brief, a step or a take-off. Of several times, the one at the very start of the line counts, or else the one beside IN TIME, or else the first one on it. Type it as 09:00, 09:00H or 0900.')
+    expect(how('reportorder')).toContain('A time later than take-off means the day before.')
+    expect(how('reportorder')).toContain('A line with no time, RALLY AFTER IN TIME included, sets no time.')
+    expect(line('reportunres')).toBe('An In-time line was typed for a formation or the whole wave, but the app finds no in-time on it.')
+    expect(line('reportearly')).toBe('An in-time is more than 8 hours before take-off. A line for the whole wave is measured from the wave\'s first take-off.')
+    expect([lgChkName(chk('reportunres')), lgChkName(chk('reportearly'))]).toEqual(['In-time — none found on a line', 'In-time — more than 8h before take-off'])
   })
   it('D1996: a standby shift that flies is checked as a sortie, every clash with it red', () => {
     /* the bug check of 12 Nov 26 (the Opus read, a): "checked as a sortie is" was untrue — a flying shift gets no brief or

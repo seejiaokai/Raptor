@@ -157,7 +157,8 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
     expect(reportingIssuesForDay({waves:[{...w,standalone:true,kind:'sc'}]})).toEqual([])
   })
   /* D1995: "VL RALLY AFTER IN" with no clock makes no rally, so it has nothing to resolve — a clockless note like
-     "RALLY TBD"; the "no recognised clock" line for an unreadable clock is unchanged */
+     "RALLY TBD". Since D4457 (23 Dec 26) a line that says IN TIME with no in-time in it is told, once its box is left; a
+     line naming nobody gives one note for the wave (D4463) */
   it('D502 unresolved prose remains nonblocking; D501 first valid token and clockless notes preserved', () => {
     for(const text of ['25:90 IN TIME']){
       const w=wave([text],[formation()]); const issues=reportingIssuesForWave(w)
@@ -170,8 +171,10 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
       expect(reportingIssuesForWave(w)).toEqual([])
       expect(resolveReporting(w,w.formations[0],720).report).toBe(null)
     }
-    for(const text of ['RALLY TBD','IN TIME TBD','NO RALLY','IN TIME + WX/NOTAMS'])
-      expect(reportingIssuesForWave(wave([text]))).toEqual([])
+    for(const text of ['RALLY TBD','NO RALLY'])
+      expect(reportingIssuesForWave(wave([text]))).toEqual([]);
+    for(const text of ['IN TIME TBD','IN TIME + WX/NOTAMS'])
+      expect(reportingIssuesForWave(wave([text])).map(i=>[i.code,i.waits,i.fails]),text).toEqual([['REPORT_UNRESOLVED',true,[0,1]]])
     const w=wave(['2590 THEN 0900 INTIME'])
     expect(resolveReporting(w,w.formations[0],720).inTime).toBe(540)
   })
@@ -179,10 +182,13 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
     for(const text of ['8h00 VL IN TIME','8.00 IN TIME','08.00 RALLY','0800IN + WX/NOTAMS','2590IN TIME + WX/NOTAMS','800RALLY']){
       const w=wave([text],[formation()]); const issues=reportingIssuesForWave(w)
       expect(issues,text).toHaveLength(1)
-      expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:'VL: reporting line 1 has no recognised clock. Check the time.'})
+      expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:`${text.includes('VL')?'VL':'FIRST WAVE'}: no in-time found on In-time line 1. Type a time like 09:00.`})
     }
-    for(const text of ['IN TIME + 2 SHIPS','RALLY AT FL240','IN TIME BLDG 12','RALLY 2.5 HRS PRIOR','IN TIME A0900 glued','IN TIME 12345 block','8 IN TIME'])
+    for(const text of ['RALLY AT FL240','RALLY 2.5 HRS PRIOR'])
       expect(reportingIssuesForWave(wave([text],[formation()])),text).toEqual([])
+    /* the figures are no slip and nothing is told at once; it says IN TIME and gives none, so the note that waits (D4457) */
+    for(const text of ['IN TIME + 2 SHIPS','IN TIME BLDG 12','IN TIME A0900 glued','IN TIME 12345 block','8 IN TIME'])
+      expect(reportingIssuesForWave(wave([text],[formation()])).map(i=>i.waits),text).toEqual([true])
     /* straight before the whole words IN TIME it is a time since his D4319 (22 Dec 26); W19 told it as unreadable until then */
     expect(reportingIssuesForWave(wave(['0800IN TIME + WX/NOTAMS'],[formation()]))).toEqual([])
     /* a readable clock elsewhere on the line is the line's clock — nothing to say */
@@ -193,7 +199,7 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
     for(const text of ['8h00 IN TIME','0800IN + WX/NOTAMS','25:90 IN TIME']){
       const issues=reportingIssuesForWave(wave([text],[blank]))
       expect(issues,text).toHaveLength(1)
-      expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:'VL: reporting line 1 has no recognised clock. Check the time.'})
+      expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:'FIRST WAVE: no in-time found on In-time line 1. Type a time like 09:00.'})
     }
     /* nothing invented: a readable clock, a plain note, and "rally after in-time" all wait for the take-off */
     for(const text of ['23:00 IN TIME','IN TIME + WX/NOTAMS','RALLY AFTER IN TIME','RALLY TBD'])
@@ -204,7 +210,7 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
   })
   it('RF5b a wave left with NO line at all still says an unreadable clock is unreadable — once, and by the name of the wave', () => {
     const empty={label:'FIRST WAVE',intimes:['8h00 IN TIME','IN TIME + WX/NOTAMS','0900 RALLY'],formations:[] as any[]}
-    expect(reportingIssuesForWave(empty,3)).toEqual([{gi:3,li:0,lines:[0],code:'REPORT_UNRESOLVED',blocking:false,msg:'FIRST WAVE: reporting line 1 has no recognised clock. Check the time.'}])
+    expect(reportingIssuesForWave(empty,3)).toEqual([{gi:3,li:0,lines:[0],code:'REPORT_UNRESOLVED',blocking:false,fails:[],msg:'FIRST WAVE: no in-time found on In-time line 1. Type a time like 09:00.'}])
     /* a line added back: the formation says it, once — never twice */
     const back=wave(['8h00 IN TIME'],[{...formation(),to:'',ld:'',br:''}])
     expect(reportingIssuesForWave(back)).toHaveLength(1)

@@ -12,7 +12,7 @@ import { reqRowText } from './reqrow'
 import { markEdit, markInTimes } from '../engine/publish'
 import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
-import { reportingLinesTyped } from '../engine/reporting'
+import { callsignsOf, reportingLinesTyped } from '../engine/reporting'
 import { storesText } from '../engine/stores'
 import { validate } from '../engine/validate'
 import { afterSchedMutate } from '../state/view'
@@ -71,7 +71,8 @@ function boxLines(box: Node): string[] {
   walk(box)
   return s.split('\n').map(x => x.trim()).filter(Boolean)
 }
-const itLines = (box: Node, w: any) => reportingLinesTyped(boxLines(box), w)
+/* `was`: the line as stored — a box left as it was is never cut (reportingLinesTyped) */
+const itLines = (box: Node, w: any, was: any) => reportingLinesTyped(boxLines(box), w, was)
 
 /* A PASTE INTO AN IN-TIME LINE BRINGS ITS PLAIN WORDS AND NOTHING ELSE (D4318; the redesign of 23 Dec 26). The box took
    whatever markup came and guessed its lines from it: a time with one figure in colour was cut in two, two lines copied off
@@ -136,7 +137,7 @@ export function routeReportingInput(e:Event){
   const [di,gi,ix]=line.dataset.itline!.split('|').map(Number);
   const w=DAYS[di]?.waves?.[gi], feedback=line.closest('.intimes')?.querySelector('[data-reporting-feedback]');
   if(!w||!feedback)return;
-  const intimes=[...(w.intimes||[])];intimes.splice(ix,1,...itLines(line,w));
+  const intimes=[...(w.intimes||[])];intimes.splice(ix,1,...itLines(line,w,intimes[ix]));
   feedback.textContent=reportNote({...w,intimes},gi);
 }
 
@@ -377,9 +378,9 @@ function boxLeft(e: FocusEvent) {
     const lines = w.intimes || []
     if (lines[ix] == null) return              // deleted or undone from under the caret
     /* the fold gives every typed time the colon (0900H → 09:00H) while leaving
-       the rest of the prose as typed — intimeFold shares intimeTime's grammar,
+       the rest of the prose as typed — intimeFold shares the reader's grammar,
        so it can only reformat a token the reader already understood */
-    const typed = itLines(il, w).map(x => intimeFold(x)), nv = typed[0] || ''
+    const css = callsignsOf(w), typed = itLines(il, w, lines[ix]).map(x => intimeFold(x, css)), nv = typed[0] || ''
     /* the window was left, not the box (AWAY, above): one row of words is saved as ever; more, or none in a box cleared to
        be typed again, are still being typed (RU's time to come), and wait for the box to be left */
     const away = document.activeElement === il, one = boxLines(il).length === 1
@@ -420,16 +421,16 @@ function boxLeft(e: FocusEvent) {
        string, same meaning. Writing it would mint an amendment on a published
        day for a tab-through. Only a difference that survives folding BOTH
        sides is a real edit. */
-    if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix]))) {
+    if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix], css))) {
       w.intimes = lines.flatMap((v: any, i: number) => i === ix ? typed : [v])
       commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       txtCommit()
     }
-    const want = intimeLineHTML(nv); if (!away && !sameInner(il, want)) il.innerHTML = want
+    const want = intimeLineHTML(nv, css); if (!away && !sameInner(il, want)) il.innerHTML = want
     /* D4318: the lines split off go in under it NOW — the repaint waits while the caret is in another box */
     if (typed.length > 1) {
       const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)
-      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(x, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
+      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(x, css, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
       readdress()
     }
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
@@ -532,7 +533,7 @@ function refreshTextDestination(el: HTMLElement) {
     const w = DAYS[di]?.waves?.[gi]
     value = w?.intimes?.[ix]
     /* only when it differs: a rewrite moves the caret, and a click's own caret must stay where he put it */
-    const want = intimeLineHTML(value == null ? '' : value)
+    const want = intimeLineHTML(value == null ? '' : value, callsignsOf(w))
     if (!sameInner(el, want)) el.innerHTML = want
     return
   } else {
@@ -646,7 +647,7 @@ export function routeKeyDown(e: KeyboardEvent) {
       e.preventDefault()
       const [di, gi, ix] = il.dataset.itline!.split('|')
       const w = DAYS[+di!].waves[+gi!], v = (w.intimes || [])[+ix!]
-      il.innerHTML = intimeLineHTML(v == null ? '' : v)
+      il.innerHTML = intimeLineHTML(v == null ? '' : v, callsignsOf(w))
       il.blur()
     }
     return

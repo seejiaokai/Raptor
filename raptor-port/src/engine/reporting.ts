@@ -36,7 +36,7 @@ const TAIL='(?=$|[^A-Za-z0-9]|IN[\\s-]*TIME(?![A-Za-z]))';
    an attempt at one below. Only after a ONE-figure number: 10 to 23 may be the hour itself ("WAVE 12:00: VL IN TIME" is 12:00). */
 const LABEL='(?:^|[^A-Za-z0-9])W(?:AVE)?\\s*[1-9]\\d?:', WAVE=LABEL+'(?=(?:[01]?\\d|2[0-3]):[0-5]\\d)';
 const SLIP='('+LABEL.replace('\\d?','')+')\\d{1,2}:[\\d:]*';
-const CLOCK=new RegExp(LEAD.replace('(','('+WAVE+'|')+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL+'|'+SLIP,'gi');
+const CLOCK=new RegExp(LEAD.replace('(','('+WAVE+'|')+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*(?:HRS?|[HL]))?)'+TAIL+'|'+SLIP,'gi');
 /* THE ONE SCAN: every clock-shaped figure of a line in order, with its place (its H or L in it) and, where it is a real
    time, its minutes. The reader takes the first real one (D501); the fold writes the colons. Figures, a colon and
    exactly three figures ("09:000") hold no clock: the three were read alone, 00:00, a crew in at midnight with no note
@@ -56,22 +56,35 @@ export function lineClocks(s:any):LineClock[]{
     return {at,end,min,suf:m[5],label};
   });
 }
-const lineTimes=(s:string)=>lineClocks(s).map(c=>c.min).filter(t=>t!=null).join();
-/* the one the app uses: the reader's answer, and the one drawn bold (D4423) */
-export const intimeClock=(s:any)=>lineClocks(s).find(c=>c.min!=null);
-export function intimeTime(s:any){return intimeClock(s)?.min??null;}
+/* THE FORMATIONS' NAMES IN A LINE (D500): bounded, any case, and where two could stand at one place the longer ("VL 2" beside
+   "VL"). A figure inside a name is no time ("VL 101"), and a name inside a time is no name. */
+interface Span { at:number; end:number }
+interface Name extends Span { cs:string }
+const esc=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+export const callsignsOf=(w:any):string[]=>[...new Set<string>(((w&&w.formations)||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
+const found=(re:RegExp,s:string)=>[...s.matchAll(re)].map((m:any)=>({at:m.index+m[1].length,end:m.index+m[0].length,word:m[0].slice(m[1].length).toUpperCase() as string}));
+function namesIn(s:string,css:readonly string[],clocks:LineClock[]):Name[]{
+  if(!css.length)return [];
+  const re=new RegExp('(^|[^A-Za-z0-9])(?:'+[...css].sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![A-Za-z0-9])','gi');
+  return found(re,s).filter(n=>!clocks.some(c=>c.at<n.at&&c.end>n.at)).map(n=>({at:n.at,end:n.end,cs:n.word}));
+}
+const clocksIn=(s:string,css:readonly string[])=>{
+  const all=lineClocks(s); if(!css.some(c=>/\d/.test(c)))return all;
+  const names=namesIn(s,css,all); return all.filter(c=>!names.some(n=>c.at>=n.at&&c.at<n.end));
+};
+const lineTimes=(s:string,css:readonly string[])=>clocksIn(s,css).map(c=>c.min).filter(t=>t!=null).join();
 /* THE COLON NEVER MAKES ANOTHER TIME (23 Dec 26): "WAVE 1:0900" was saved "WAVE 1:09:00" and read 01:09; it takes a space
    too now (`label`, above). A time takes its colon only if the line then still reads the same times in the same order; one
    that would not is left as typed, and the
    others keep theirs. It ends where no more can take one, so a line folded twice is a line folded once (the box's
    "nothing changed" compare rests on that). All at once first: nearly every line passes there. */
-export function intimeFold(s:any){
-  let line=String(s==null?'':s); const times=lineTimes(line);
+export function intimeFold(s:any,css:readonly string[]){
+  let line=String(s==null?'':s); const times=lineTimes(line,css);
   const put=(x:string,c:LineClock)=>c.min==null?x:x.slice(0,c.at)+(c.label?' ':'')+hm24(c.min)+c.suf+x.slice(c.end);
-  const all=(x:string)=>lineClocks(x).reduceRight(put,x), whole=all(line);
-  if(lineTimes(whole)===times&&all(whole)===whole)return whole;
+  const all=(x:string)=>clocksIn(x,css).reduceRight(put,x), whole=all(line);
+  if(lineTimes(whole,css)===times&&all(whole)===whole)return whole;
   for(;;){
-    const next=lineClocks(line).map(c=>put(line,c)).find(x=>x!==line&&lineTimes(x)===times);
+    const next=clocksIn(line,css).map(c=>put(line,c)).find(x=>x!==line&&lineTimes(x,css)===times);
     if(next==null)return line;
     line=next;
   }
@@ -86,13 +99,19 @@ export const REPORTING_LABEL='In-time';
    or a formation's own R box (D1026) — it says both: the wave header's evening-before note (html.ts waveHeadTail). */
 export const REPORT_WORD='In-time / Rally';
 type Activity='inTime'|'rally';
+/* ONE READING. A stored line gives one, or one a piece where it names two formations each with its own in-time (D4444), the
+   pieces sharing the line's number. `time` and `names` are places in the STORED line, for the bold (D4423, D4460). `says`: it
+   says IN TIME (not the one inside RALLY AFTER IN TIME). `event`: only about a brief, a step or a take-off (D4458). */
 export interface ReportingLine {
   index:number; text:string; clock:number|null; activities:Activity[];
   targets:string[]; immediate:boolean; malformed:boolean;
+  time:Span|null; names:Span[]; says:boolean; event:boolean; rallyAfter:boolean;
 }
+/* `fails`: which of the wave's formations the note is about (their places); a line naming nobody gives ONE note for all of
+   them. `waits`: told only once the box is left (D4462), so the box being typed in can leave it out. */
 export interface ReportingIssue {
-  gi:number; li:number; lines:number[]; code:'REPORT_ORDER'|'REPORT_UNRESOLVED';
-  msg:string; blocking:boolean;
+  gi:number; li:number; lines:number[]; code:'REPORT_ORDER'|'REPORT_UNRESOLVED'|'REPORT_EARLY';
+  msg:string; blocking:boolean; fails?:number[]; waits?:boolean;
   /* the fault is the formation's own R box (D1026): its warning points at the box, and the box explains it */
   box?:boolean;
 }
@@ -114,56 +133,288 @@ const halfTyped=new RegExp([LEAD+FIG,'^\\s*'+BARE+TAIL,'(?:^|[^A-Za-z0-9])IN[\\s
 const saysInTime=/(?:^|[^A-Za-z0-9]|\d:\d?\s*[HL]?)IN[\s-]*TIME(?![A-Za-z])/i;
 /* …AND A BARE HOUR (owner D4409, 23 Dec 26): one or two figures that stand straight after IN TIME and end the line ("RU IN
    TIME 10"), the same slip with no colon typed; "IN TIME 2 SHIPS" is none. Typed on the row under the words it is one too.
-   Marks after it are no words ("10,", "10 -"). Known limit: "RU IN TIME 10 WX" and "10-12" are not told. */
+   Marks after it are no words ("10,", "10 -"). "RU IN TIME 10 WX" and "10-12" are none of these, so their note waits (D4457). */
 const HOUR='\\d{1,2}(?:\\s*[HL])?[^A-Za-z0-9]*$', SAID='(?:^|[^A-Za-z0-9])IN[\\s-]*TIME\\s*';
 const bareHour=new RegExp(SAID+HOUR,'i'), hourRow=new RegExp('^\\s*'+HOUR,'i'), endsInTime=new RegExp(SAID+'$','i');
 /* every clock and every try at one, taken out to see whether a line has words of its own: the h of "8h00" is none */
 const TRIED=[new RegExp(SLIP,'gi'),CLOCK,...ATTEMPTS.map(re=>new RegExp(re.source,'gi')),new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\s*[HL](?![A-Za-z0-9]))?','gi'),new RegExp('^(\\s*)'+HOUR,'i')];
 const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
-export function parseReportingLines(w:any):ReportingLine[]{
-  const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
-  return (w.intimes||[]).map((value:any,index:number)=>{
+
+/* ==== THE ONE READER OF AN IN-TIME LINE ([INTIME-ONE-RULE], 23 Dec 26; D4444, D4445, D4456 to D4464) ====
+   Crew rest, OIL, the bold, the sort, the header, the notes, the cut and the join all ask it, so none can name another time.
+   In order: SCAN finds the marks of a line; EVENTTIMES gives a brief, a step and a take-off their times; READPIECE takes the
+   in-time from what is left; CUT makes two pieces of a row with two formations' in-times. The callsigns are a required
+   argument, for a brief's time may stand beyond one ("BRIEF RU 1020"). The plan:
+   docs/superpowers/plans/2026-12-23-intime-one-rule-plan.md, section 12 over 11 over 1 to 10. */
+interface Event extends Span { shared:boolean; first:boolean }
+interface Scan { s:string; times:LineClock[]; names:Name[]; says:Span[]; rallyAfter:boolean; events:Event[]; opener:LineClock|undefined;
+  after:(i:number,words?:RegExp|null,names?:boolean,also?:Span[])=>number }
+const SAYS=/(^|[^A-Za-z0-9]|\d(?:[HL]|\s?HRS?)?)IN[\s-]*TIME(?![A-Za-z])/gi, RALLY=/(^|[^A-Za-z0-9])RALLY(?![A-Za-z0-9])/gi,
+  RALLY_AFTER=/(^|[^A-Za-z0-9])RALLY\s+AFTER\s+IN(?:[\s-]*TIME)?(?![A-Za-z])/gi,
+  EVENT=/(^|[^A-Za-z0-9])(?:BRIEF(?:S|ING)?|STEP|T\/O|TAKE[\s-]?OFF)(?![A-Za-z0-9])/gi;
+const AT_IS=/(?:AT|IS)(?![A-Za-z0-9])/iy, AT_IS_FOR=/(?:AT|IS|FOR)(?![A-Za-z0-9])/iy, OWN=/(?:IN[\s-]*TIME|IN|AT|IS)(?![A-Za-z])/iy,
+  TO_NAME=/(?:IN[\s-]*TIME|FOR|AND|(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|NIGHT|\d(?:ST|ND|RD|TH))\s+WAVE|WAVE\s*\d{1,2}|\d\s*-?SHIP)(?![A-Za-z])/iy;
+const MARKS=/[^A-Za-z0-9]+/y, FIGLABEL=/\d+:\s*/y, OPENS=/^[^A-Za-z0-9]*(?:W(?:AVE)?\s*(?:\d{1,2}\s*[:\s]\s*)?)?(?:\d+:\s*)?$/i;
+/* two times or two words that share a place, and the two ends of one stretch of time */
+const PAIR=/^\s*(?:[/&]|AND)\s*$/i, PLUS=/^\s*\+\s*$/, RANGE=/^\s*(?:[-\u2013\u2014]|TO)\s*$/i;
+const upTo=(re:RegExp,s:string,i:number)=>{re.lastIndex=i;const m=re.exec(s);return m&&m[0]?i+m[0].length:-1};
+function scan(s:string,css:readonly string[]):Scan{
+  const all=lineClocks(s), inAny=(x:Span,ys:Span[])=>ys.some(y=>x.at>=y.at&&x.at<y.end);
+  const rallies=found(RALLY_AFTER,s), says=found(SAYS,s).filter(n=>!inAny(n,rallies));
+  const names=namesIn(s,css,all).filter(n=>!says.some(i=>n.at<i.end&&n.end>i.at)), times=all.filter(c=>!inAny(c,names));
+  const events:Event[]=found(EVENT,s).filter(e=>!inAny(e,names)).map(e=>({at:e.at,end:e.end,shared:false,first:false}));
+  /* A word joined to IN TIME or RALLY by a slash, & or AND shares its time and takes none ("IN TIME/BRIEF 0900"), and one
+     joined to such a word the same; a + only before IN TIME ("BRIEF + IN TIME"). `first`: it stands before its partner. */
+  const partners:{x:Span,first:boolean|null,plus:boolean}[]=[...says.map(x=>({x,first:null,plus:true})),...found(RALLY,s).map(x=>({x,first:null,plus:false}))];
+  for(let more=true;more;){ more=false;
+    for(const e of events)if(!e.shared)for(const p of partners){
+      const under=p.x.end<=e.at&&PAIR.test(s.slice(p.x.end,e.at)), over=e.end<=p.x.at&&(PAIR.test(s.slice(e.end,p.x.at))||(p.plus&&PLUS.test(s.slice(e.end,p.x.at))));
+      if(under||over){e.shared=more=true;e.first=p.first??over;partners.push({x:e,first:e.first,plus:false});break;}
+    }
+  }
+  /* on from i over marks, a figure's label ("10: 0900") and, as asked, names and small words: where it stops */
+  const after:Scan['after']=(i,words,overNames=true,also=[])=>{
+    for(;;){
+      if(times.some(t=>t.at===i&&t.min!=null))return i;
+      // eslint-disable-next-line react-doctor/js-index-maps -- the names and words of one typed line, one or two of each: a map would cost more than the look
+      const from=i, hop=(overNames&&names.find(n=>n.at===i))||also.find(x=>x.at===i);
+      if(hop)i=hop.end;
+      else{ const l=upTo(FIGLABEL,s,i); i=l>0&&times.some(t=>t.at===l)?l:Math.max(i,upTo(MARKS,s,i),words?upTo(words,s,i):-1); }
+      if(i===from)return i;
+    }
+  };
+  const open=times.filter(t=>OPENS.test(s.slice(0,t.at)));
+  return {s,times,names,says,rallyAfter:rallies.length>0,events,opener:open.find(t=>t.min!=null)??open[0],after};
+}
+/* A TRY: something standing where a time would, that is no time (D4445). Looked for only where one would stand. A date is none,
+   nor a count ("2 SHIPS"). `late` is straight after IN TIME or a formation's name: a stand-in, a bare colon, a bare figure
+   that ends the line or has a mark after it, and TWO figures whatever follows. */
+const END='(?![A-Za-z0-9]|:\\d)', TB=/TB[CDA](?![A-Za-z0-9])/iy;
+const DATE=/(?:\d{1,2}\/\d{1,2}(?![\d:])|\d{1,2}[.-]\d{1,2}[.-]\d{2,4}(?!\d)|\d{1,2}(?:ST|ND|RD|TH)?\s*(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUNE?|JULY?|AUG(?:UST)?|SEPT?(?:EMBER)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)(?![A-Za-z]))/iy;
+const SHAPES=['\\d{1,2}(?:[.;,-]\\d{2}|[.,](?:\\d{3,4}|\\d{1,2}:\\d{2}))(?!\\d)(?:\\s?[AP]M|[HLZ])?'+END,'\\d{1,2} \\d{2}(?:\\s?[HL])?'+END,'\\d{1,2}:\\d(?!\\d)','\\d{1,2}:\\d{3,}','\\d{1,2}:\\d{2}[A-Z]+','\\d{3,4}[A-Z]+','\\d{5,}[A-Z]*',
+  '(?=[\\dO:]*\\d)(?=[\\d:]*O)[\\dO]{1,2}:?[\\dO]{2}[HL]?'+END,'\\d{1,2}\\s?[AP]M'+END,'\\d{1,2}\\s?[HL]'+END,'\\d{1,2}H\\d{2}'].map(x=>new RegExp(x,'iy'));
+const LATE=[TB,/\d{1,2}:(?!\d)/iy,/\d{1,2}(?=\s*(?:HRS?\s*)?(?:$|[^A-Za-z0-9\s:](?![A-Za-z])))/iy,/\d{2}(?![\dA-Za-z:])/iy];
+const tryAt=(s:string,i:number,late:boolean)=>{
+  if(upTo(DATE,s,i)>0)return -1;
+  for(const re of late?[...SHAPES,...LATE]:SHAPES){const e=upTo(re,s,i);if(e>0)return e;}
+  return -1;
+};
+/* the last try before `to` that nothing but what `reaches` allows parts from it */
+const tryBefore=({s,times}:Scan,from:number,to:number,bare:boolean,reaches:(end:number)=>boolean):Span|null=>{
+  for(let i=from;i<to;i++){
+    if(!/[\dO]/i.test(s[i]!)||(i&&/[A-Za-z0-9]/.test(s[i-1]!))||times.some(t=>i>=t.at&&i<t.end))continue;
+    let e=tryAt(s,i,false); if(e<0&&bare&&upTo(DATE,s,i)<0)e=upTo(LATE[3]!,s,i);
+    if(e>0&&e<=to&&reaches(e))return {at:i,end:e};
+  }
+  return null;
+};
+/* THE TIMES OF A BRIEF, A STEP AND A TAKE-OFF (D4458), which are nobody's in-time: found first, and not looked at again.
+   In a line that says IN TIME each word takes one, the one after it, else the one before it, with only marks, AT, IS or
+   names between. In any other line it takes every time up to the next such word, or to a formation first named after the
+   word's own time ("BRIEF 1020 VL 0900"), whatever words stand between; with none after it, the nearest before.
+   Asked from the last word back, so of "1020 BRIEF 1155 STEP" each has the time it stands beside. */
+function eventTimes(z:Scan):Span[]{
+  const {s,times,names,says,after}=z, own=z.events.filter(e=>!e.shared), out:Span[]=[];
+  if(!own.length)return out;
+  const free=(t:Span)=>!out.some(o=>t.at>=o.at&&t.at<o.end), only=(a:number,b:number)=>a<=b&&!/[A-Za-z0-9]/.test(s.slice(a,b));
+  /* a line that opens with its in-time writes the time first, so a time standing after a name there is not that name's */
+  const leads=!!z.opener&&!own.some(e=>only(z.opener!.end,e.at));
+  const afterSays=new Set(says.map(i=>after(i.end,AT_IS_FOR))), kept=(t:Span)=>!leads&&afterSays.has(t.at);
+  const beside=(a:number,b:number)=>a<=b&&/^(?:[^A-Za-z0-9,;+]|\b(?:AT|IS|IN)\b)*$/i.test(s.slice(a,b));
+  const named=(t:Span,ahead:boolean)=>names.some(n=>(ahead&&beside(n.end,t.at))||beside(t.end,n.at));
+  /* the time before the k-th word that may be its own */
+  const before=(k:number):LineClock|null=>{
+    const e=own[k]!, p=times.filter(t=>t.end<=e.at).at(-1);
+    if(!p||!free(p)||(says.length&&(kept(p)||after(p.end)<e.at)))return null;
+    if(named(p,!leads)&&/[,;+]/.test(s.slice(p.end,e.at)))return null;   // "VL 0900 + MASS BRIEF" is VL's
+    return k&&own[k-1]!.end<=p.at&&after(own[k-1]!.end,AT_IS)===p.at&&!before(k-1)?null:p;   // the word before has it
+  };
+  /* with the other end of its stretch ("1020-1050"), and before the words "BRIEF/STEP" both of "1020/1155" */
+  const take=(t:LineClock,k=0)=>{
+    let more=0; for(let j=k;j>0&&PAIR.test(s.slice(own[j-1]!.end,own[j]!.at));j--)more++;
+    const i=times.indexOf(t), gap=(j:number)=>s.slice(times[j]!.end,times[j+1]!.at); out.push(t);
+    for(let j=i;times[j+1]&&RANGE.test(gap(j));j++)out.push(times[j+1]!);
+    for(let j=i-1;j>=0&&!kept(times[j]!)&&(RANGE.test(gap(j))||(more-->0&&PAIR.test(gap(j))));j--)out.push(times[j]!);
+  };
+  for(let k=own.length-1;k>=0;k--){
+    const e=own[k]!, i=after(e.end,AT_IS), end=own[k+1]?.at??s.length;
+    const seg=says.length?times.filter(t=>t.at===i):times.filter(t=>t.at>=e.end&&t.at<end), a=seg.find(free), p=before(k);
+    if(a&&says.length){ take(p&&says.some(n=>n.at>=a.end&&after(a.end,AT_IS_FOR)===n.at)?p:a); continue; }   // "0800H BRIEF, 0540H IN TIME"
+    if(a){
+      const flip=!!p&&only(p.end,e.at)&&named(a,true)&&!named(p,!leads), t0=flip?p!:a;   // "1020 BRIEF VL 0900"
+      const stop=!flip&&names.some(n=>n.at>=e.end&&n.at<t0.at)?undefined:names.find(n=>n.at>=(flip?e.end:t0.end));   // "BRIEF VL 1020 RU 1100" is a list
+      take(t0);
+      seg.forEach(t=>{if(free(t)&&!(stop&&(t.at>=stop.at||only(t.end,stop.at))))out.push(t);});
+      continue;
+    }
+    const t=seg.length?-1:tryAt(s,i,false);
+    if(t>0){out.push({at:i,end:t});continue;}
+    /* its own time is a later word's ("VL 0900 BRIEF 1020 STEP") or not known yet ("BRIEF TBC"): a formation's time before it
+       stays the formation's. Not where the later word's is a formation's too: "VL 1240 T/O RU 1340 T/O" are two take-offs */
+    if(p){ if(!((seg.length?!named(seg[0]!,true):tryAt(s,i,true)>0)&&named(p,!leads)))take(p,k); continue; }
+    const b=tryBefore(z,0,e.at,false,x=>only(x,e.at)); if(b&&free(b))out.push(b);
+  }
+  return out;
+}
+interface Reading { text:string; clock:number|null; time:LineClock|null; names:Name[]; targets:string[]; says:boolean; event:boolean; rallyAfter:boolean; timed:boolean; malformed:boolean; spent:boolean }
+/* WHICH TIME (D4445), of one piece: the one that opens the line, else the one beside IN TIME, else the first */
+function readPiece(s:string,css:readonly string[]):Reading{
+  const z=scan(s,css), {times,says,after,opener}=z, spent=eventTimes(z), own=z.events.filter(e=>!e.shared), shared=z.events.filter(e=>e.shared);
+  const free=(i:number)=>!spent.some(x=>i>=x.at&&i<x.end), left=times.filter(t=>free(t.at)), o=opener&&free(opener.at)?opener:null;
+  let hit:LineClock|null=null, unread=false;
+  const land=(t:LineClock)=>{if(t.min!=null)hit=t;else unread=true;};
+  if(o&&(o.min!=null||!says.length))land(o);
+  else if(says.length){
+    for(const n of says){   // after IN TIME
+      const i=after(n.end,AT_IS_FOR,true,shared); if(!free(i))continue;
+      // eslint-disable-next-line react-doctor/js-index-maps -- the times of one typed line, two or three, and nearly always one IN TIME
+      const t=left.find(x=>x.at===i); if(t){land(t);break;}
+      const tb=upTo(TB,s,i);   // TBC is no time: one straight after it is the line's
+      if(tb>0){const j=after(tb,AT_IS,false),u=left.find(x=>x.at===j&&x.min!=null);if(u)hit=u;else unread=true;break;}
+      if(tryAt(s,i,true)>0){unread=true;break;}
+    }
+    if(!hit&&!unread)for(const n of says){   // before it
+      const t=left.filter(x=>x.end<=n.at).at(-1); if(t&&after(t.end,AT_IS_FOR)>=n.at){land(t);break;}
+    }
+    /* a try that opens the line stops it only here: a time beside IN TIME came first ("23.12 VL IN TIME 0900") */
+    if(!hit&&!unread){const i=Math.max(0,upTo(/[^A-Za-z0-9]*(?:W(?:AVE)?\s*\d{1,2}\s*:\s+)?/iy,s,0));if(o||(free(i)&&tryAt(s,i,false)>0))unread=true;}
+  }
+  if(!hit&&!unread)hit=left.find(t=>t.min!=null&&!(says.length&&own.some(e=>e.end<=t.at)))??null;
+  /* "BRIEF/IN TIME 1020/0900": which is which cannot be known */
+  const h=hit as LineClock|null, mixed=!!h&&shared.some(e=>e.first)&&left.some(t=>t.at>=h.end&&/^(?:[\s/&,-]|AND)*$/i.test(s.slice(h.end,t.at)));
+  if(mixed){hit=null;unread=true;}
+  const got=hit as LineClock|null;
+  /* TOLD AT ONCE (D4462): a try by the tests that told one before this rule, asked of what is left once the times that were
+     read or spent, and a callsign's own figures, are taken out. Every other line with no in-time waits for its note. */
+  let malformed=false;
+  if(!got){
+    const bare=[...spent,...times.filter(t=>t.min!=null),...z.names.filter(n=>/\d/.test(n.cs))].reduce((t,x)=>t.slice(0,x.at)+' '.repeat(x.end-x.at)+t.slice(x.end),s);
+    malformed=ATTEMPTS.some(re=>re.test(bare))||(saysInTime.test(bare)&&halfTyped.test(bare))||bareHour.test(bare);
+  }
+  const up=new Set(z.names.map(n=>n.cs));
+  return {text:s,clock:got?got.min:null,time:got,names:z.names,targets:css.filter(c=>up.has(c.toUpperCase())),says:says.length>0,event:own.length>0&&!says.length,
+    rallyAfter:z.rallyAfter&&!says.length,timed:!!got||malformed,malformed,spent:spent.length>0};
+}
+/* ONE ROW, TWO FORMATIONS, EACH WITH ITS OWN IN-TIME (D4444): where the second begins, or null. Names side by side are one
+   group ("VL/RU"). Cut before a group with a new name where both sides say IN TIME, or each side has a time or a try of its
+   own against its name and nothing but marks, AND, THEN or BUT stands since the last time, or a comma or a slash before the name. */
+interface Group extends Span { cs:string[] }
+function cutAt(s:string,css:readonly string[]):number|null{
+  const z=scan(s,css), {names,says,after}=z; if(!names.length)return null;
+  const spent=eventTimes(z), free=(i:number)=>!spent.some(x=>i>=x.at&&i<x.end), T=z.times.filter(t=>free(t.at)), G:Group[]=[];
+  for(const n of names){const g=G.at(-1);if(g&&/^(?:[^A-Za-z0-9]|\bAND\b)*$/i.test(s.slice(g.end,n.at))){g.end=n.end;g.cs.push(n.cs);}else G.push({at:n.at,end:n.end,cs:[n.cs]});}
+  /* the row writes each time before its name. One that opens "IN TIME 0900" does so only if its last name has no time after it */
+  const g0=G[0]!, t0=T[0], tail=after(G.at(-1)!.end,OWN,false), leads=!!t0&&t0.at<g0.at&&!(T.some(t=>t.at===tail)&&says.some(n=>after(n.end,AT_IS_FOR,false)===t0.at));
+  // eslint-disable-next-line react-doctor/js-set-map-lookups -- the callsigns written side by side in one line, one or two
+  const next=(g:Group)=>G.find(x=>x.at>g.at&&x.cs.some(c=>!g.cs.includes(c)));
+  /* the time or try standing at i, unless the row writes its times first and it is the next formation's */
+  const stands=(i:number,g:Group):Span|null=>{
+    if(!free(i))return null;
+    const t=T.find(x=>x.at===i), e=t?t.end:tryAt(s,i,true), n=next(g); if(e<0||(n&&i>=n.at))return null;
+    return leads&&n&&after(e,TO_NAME,false)>=n.at?null:{at:i,end:e};
+  };
+  const own=(g:Group)=>stands(after(g.end,OWN,false),g), saysNext=(g:Group)=>says.some(n=>n.at===after(g.end,null,false));
+  const before=(g:Group):Span|null=>{
+    const p=G.filter(x=>x.at<g.at).at(-1), t=T.filter(x=>x.end<=g.at).at(-1);
+    if(t&&after(t.end,TO_NAME,false)>=g.at)return t;
+    const b=tryBefore(z,p?p.end:0,g.at,true,e=>after(e,TO_NAME,false)>=g.at); return b&&free(b.at)?b:null;
+  };
+  /* one same word between name and time on both sides: "VL RALLY 0830 RU RALLY 0930" */
+  const via=(g:Group)=>{const m=/^[^A-Za-z0-9]*([A-Za-z]+)/.exec(s.slice(g.end)); if(!m)return null; const i=after(g.end+m[0].length,AT_IS,false); return T.some(t=>t.at===i)?m[1]!.toUpperCase():null;};
+  /* a wave's label goes with the time it stands before ("0900 VL, WAVE 1: 1000 RU") */
+  const labelled=(p:number)=>/W(?:AVE)?\s*\d{1,2}\s*:\s*$/i.exec(s.slice(0,p))?.index??p;
+  const clear=(q:number,g:Group)=>{
+    const p=labelled(q);
+    const to=next(g)?.at??s.length, right=z.events.some(e=>e.at>=g.end&&e.at<to)&&spent.some(x=>x.at>=g.end&&x.at<to);
+    const from=Math.max(0,...[...T,...says,...(right?spent:[]),...G.map(own).filter((x):x is Span=>!!x)].map(x=>x.end).filter(e=>e<=p));
+    const mid=names.filter(n=>n.at>=from&&n.end<=p).reduceRight((x,n)=>x.slice(0,n.at-from)+x.slice(n.end-from),s.slice(from,p));
+    return /^(?:[^A-Za-z0-9]|\b(?:AND|THEN|BUT)\b)*$/i.test(mid)||/[,;/](?:[^A-Za-z0-9]|\b(?:AND|THEN|BUT)\b)*$/i.test(mid);
+  };
+  const cut=(p:number)=>/[A-Za-z0-9]/.test(s.slice(0,labelled(p)))?labelled(p):null;
+  /* a whole wave's in-time before the first name is a line of its own: "IN TIME 0900 RU 1000" */
+  const lastSays=says.filter(n=>n.end<=g0.at).at(-1);
+  if(lastSays){
+    const b=own(g0)?null:before(g0), mine=b&&T.some(t=>t.min!=null&&t.end<=b.at)&&b.at>=lastSays.end?b:null, p=mine?mine.at:g0.at;
+    if(T.some(t=>t.min!=null&&t.end<=p)&&(saysNext(g0)||((own(g0)||mine)&&clear(p,g0))))return cut(p);
+  }
+  const have=new Set(g0.cs), seen=[g0];
+  for(const g of G.slice(1)){
+    if(!g.cs.every(c=>have.has(c))){
+      const to=next(g)?.at??s.length, mineAfter=own(g)||says.some(n=>n.at>=g.end&&n.at<to&&stands(after(n.end,AT_IS,false),g));
+      const b=leads&&!mineAfter?before(g):null, mine=b&&b.at>=g0.end?b:null, p=mine?mine.at:g.at, v=via(g), same=!!v&&seen.some(x=>via(x)===v);
+      const both=says.some(n=>n.at<g.at)&&says.some(n=>n.at>=g.end&&n.at<to), leftOwn=same||seen.some(x=>own(x)||(leads&&before(x)));
+      if(both||(leftOwn&&(own(g)||mine||same)&&clear(p,g)))return cut(p);
+    }
+    g.cs.forEach(c=>have.add(c)); seen.push(g);
+  }
+  return null;
+}
+/* the pieces of one line and where each begins in it. Marks and AND left hanging at a cut go; every other word stays. Each
+   side is asked again by itself, as it will be read, so a piece is never cut again. */
+function pieces(s:string,css:readonly string[],at=0):{at:number,text:string}[]{
+  const p=cutAt(s,css); if(p==null)return [{at,text:s}];
+  const left=s.slice(0,p).replace(/(?:[\s,;/&+(\u2013-]|\bAND)+$/i,'');
+  return [...pieces(left,css,at),...pieces(s.slice(p),css,at+p)];
+}
+/* THE READINGS OF ONE LINE, in order: one, or one a formation's piece. The one door; no caller takes a time from a line by hand. */
+export function readLine(value:any,css:readonly string[],index=0):ReportingLine[]{
+  const s=String(value??'');
+  return pieces(s,css).map(({at,text})=>{
     /* EVERY TYPED LINE IS AN IN-TIME, WHATEVER ITS WORDS (owner D1995, 11 Nov 26 — "we should just recognise that time as
        an in time. Rally time will be in the rally box … Just use the earliest time"; over D1034's "a typed line that still
-       says RALLY stays a rally", 19 Oct 26 — the later wins, D90). A line with a clock is an in-time — "09:00H: RALLY",
-       "VL RALLY 08:30" and "RALLY AFTER IN TIME 07:00" alike — for the formation it names or the whole wave (D500, D505
-       unchanged); the rally is each formation's own R box alone; the report is the earlier of the two (D506). A line with
-       no clock carries no time, so it is no instruction at all: "RALLY AFTER IN TIME" typed alone no longer makes a rally
-       to resolve. `immediate` stays on the line's record but never speaks. This replaces W3's (D505) reading of "RALLY
-       AFTER IN TIME" with a clock as that formation's rally: it is now that formation's own in-time, which replaces the
-       whole-wave in-time for it (D505's scope, kept — the agent's reading of D1995, put to him). */
-    const text=String(value??''), clock=intimeTime(text), after=immediateWord.test(text), immediate=clock==null&&after;
-    const activities:Activity[]=clock!=null?['inTime']:[];
-    const targets=css.filter(cs=>bounded(cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(text));
-    /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take — 8h00, 8.00, 0800IN — gets the same
-       "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
-    const malformed=clock==null&&(ATTEMPTS.some(re=>re.test(text))||(saysInTime.test(text)&&halfTyped.test(text))||bareHour.test(text));
-    return {index,text,clock,activities,targets,immediate,malformed};
+       says RALLY stays a rally", 19 Oct 26 — the later wins, D90), but for a line only about a brief, a step or a take-off
+       (D4458). A line with an in-time — "09:00H: RALLY", "VL RALLY 08:30" and "RALLY AFTER IN TIME 07:00" alike — is one for
+       the formation it names or the whole wave (D500, D505 unchanged); the rally is each formation's own R box alone; the
+       report is the earlier of the two (D506). A line with none is no instruction at all: "RALLY AFTER IN TIME" typed alone
+       makes no rally to resolve. `immediate` stays on the line's record but never speaks. */
+    const r=readPiece(text,css), move=(x:Span)=>({at:x.at+at,end:x.end+at}), activities:Activity[]=r.clock!=null?['inTime']:[];
+    return {index,text,clock:r.clock,activities,targets:r.targets,immediate:r.clock==null&&immediateWord.test(text),malformed:r.malformed,
+      time:r.time&&move(r.time),names:r.names.map(move),says:r.says,event:r.event,rallyAfter:r.rallyAfter};
   });
 }
-/* TWO LINES TYPED IN ONE BOX (owner D4318, 22 Dec 26: "why no VL 0900 and RU 1000"): the lines of one in-time box, as the
-   in-time lines they are to become. Each line with a time of its own is one; a line with none joins the one above, or,
-   first of all, the one below. A line with a time, under one that has its own, stands alone whatever its words
-   ("BRIEF 1020" too: ruled D4353, his "A"), as it does typed as a separate line (D1995). A time nobody can read is that line's own as well: joined, it
-   would silently take its neighbour's.
-   One exception to "joins the one above": where that one has its time and its words already, and the next timed line lacks
-   what this one says — it is only a time, or this names a formation and it names none — the line opens the next in-time
-   ("VL IN TIME", "0900", "RU IN TIME", "1000" on four lines are VL at 09:00 and RU at 10:00). A half-typed time under a line
-   that says IN TIME is such a next time too (D4405): "RU IN TIME" over "10:0" opens a line of its own, with the note; a bare
-   hour right under the words IN TIME the same (D4409).
-   And no row joins where its time, or the one above's, would then be neither read nor told: "09:" is a try only where it
-   opens or ends its line, so "WX/NOTAMS" joined under "IN TIME RU 09:" took RU's note away (23 Dec 26). */
-export function reportingLinesTyped(typed:string[],w:any):string[]{
-  const read=(text:string)=>{const p=parseReportingLines({formations:w&&w.formations,intimes:[text]})[0]!;
-    return {timed:p.clock!=null||p.malformed,named:p.targets.length>0,get half(){return halfTyped.test(text);},get says(){return saysInTime.test(text);},
-      get words(){return /[A-Za-z]/.test(TRIED.reduce((t,re)=>t.replace(re,'$1'),text));}};};
-  const each=typed.map(read), out:string[]=[];
-  typed.forEach((text,i)=>{
+export function parseReportingLines(w:any):ReportingLine[]{
+  const css=callsignsOf(w);
+  return (w.intimes||[]).flatMap((value:any,index:number)=>readLine(value,css,index));
+}
+/* THE LINES TYPED IN ONE BOX (owner D4318, 22 Dec 26: "why no VL 0900 and RU 1000"), as the in-time lines they are to become.
+   Each row is cut first (above). Then down the rows: one with a time of its own is a line, whatever its words (D4353); one
+   with none joins the one above, or, first of all, the one below. A time nobody can read is that row's own as well.
+   One exception to "joins the one above": where that one has its time and its words already, and the next timed row lacks
+   what this one says — it is only a time, or this names a formation and it names none — the row opens the next in-time
+   ("VL IN TIME", "0900", "RU IN TIME", "1000" on four rows are VL at 09:00 and RU at 10:00). A half-typed time under a row
+   that says IN TIME is such a next time too (D4405), and a bare hour right under the words (D4409).
+   A row never joins where it says IN TIME again, names another formation, or is a brief's and the other is not (`apart`,
+   D4444), nor where an in-time, or its note, would then be lost or changed. But a time alone under a row that ends in BRIEF,
+   STEP or T/O is that word's.
+   `was`: the line as stored. A box left as it was is never cut: a visit writes nothing. */
+const endsEvent=new RegExp('(?:^|[^A-Za-z0-9])(?:BRIEF(?:S|ING)?|STEP|T/O|TAKE[\\s-]?OFF)(?:\\s+AT)?[^A-Za-z0-9]*$','i');
+export function reportingLinesTyped(typed:string[],w:any,was?:any):string[]{
+  const css=callsignsOf(w);
+  if(was!=null&&typed.length===1&&intimeFold(typed[0],css)===intimeFold(String(was).trim(),css))return typed;
+  const begins=new Set<number>(), rows:string[]=[];   // `begins`: the rows a cut made, which never join what they were cut from
+  typed.forEach(t=>pieces(t,css).forEach((p,k,ps)=>{if(k)begins.add(rows.length);rows.push(ps.length>1?p.text.trim():t);}));
+  const read=(text:string)=>{const r=readPiece(text,css);
+    return {...r,named:r.targets.length>0,briefed:r.event&&r.spent&&r.clock==null,asks:endsEvent.test(text)&&!r.says&&!lineClocks(text).length,half:halfTyped.test(text),
+      words:/[A-Za-z]/.test(TRIED.reduce((t,re)=>t.replace(re,'$1'),text))};};
+  type Row=ReturnType<typeof read>;
+  const apart=(a:Row,b:Row)=>(a.says&&b.says)
+    ||(b.targets.some(t=>!a.targets.includes(t))&&(a.named||(a.timed&&a.words&&!(b.says&&!a.says&&!b.timed))))
+    ||(a.briefed&&(b.timed||b.says||b.named))||(b.briefed&&a.timed);
+  const each=rows.map(read), out:string[]=[];
+  rows.forEach((text,i)=>{
     const now=each[i]!, above=out.length?read(out[out.length-1]!):null;
-    let says=now.says;
-    const next=each.slice(i+1).find((x,k)=>x.timed||((says=says||x.says)&&x.half)||(hourRow.test(typed[i+1+k]!)&&endsInTime.test(typed[i+k]!)));
-    const opens=!above||(now.timed?above.timed:above.timed&&above.words&&!!next&&(!next.words||(now.named&&!next.named)));
-    if(opens||((now.timed||above.timed)&&!read(out[out.length-1]+' '+text).timed))out.push(text); else out[out.length-1]+=' '+text;
+    if(!above||begins.has(i)||apart(above,now)){out.push(text);return;}
+    let says=now.says, next:Row|undefined;
+    for(let k=i+1;k<rows.length&&!begins.has(k)&&(!apart(each[k-1]!,each[k]!)||each[k-1]!.asks);k++){
+      const x=each[k]!; says=says||x.says;
+      if(x.timed||x.briefed||(says&&x.half)||(hourRow.test(rows[k]!)&&endsInTime.test(rows[k-1]!))){next=x;break;}
+    }
+    let opens=now.timed?above.timed:above.timed&&above.words&&!!next&&(!next.words||(now.named&&!next.named));
+    if(!opens&&!(above.asks&&!now.words)){
+      const line=out[out.length-1]+' '+text, all=read(line), keeps=above.clock??now.clock;
+      opens=(keeps!=null&&all.clock!==keeps)||((above.timed||now.timed)&&!all.timed)||cutAt(line,css)!=null;
+    }
+    if(opens)out.push(text); else out[out.length-1]+=' '+text;
   });
   return out;
 }
@@ -199,26 +450,27 @@ export function resolveReporting(w:any,f:any,to:number,parsed=parseReportingLine
   const box=w.standalone?null:parseHM(f.rl);
   const incoming=pick('inTime',null), rally=pick('rally',incoming.time,box);
   const stages=[incoming.time,rally.time].filter((t):t is number=>t!=null);
-  const unresolved=parsed.filter(p=>!p.targets.length||p.targets.some(t=>t.toLowerCase()===cs))
-    .filter(p=>p.malformed||(scope('rally').includes(p)&&p.immediate&&incoming.time==null&&(box==null||p.targets.length>0)));
   return {inTime:incoming.time,rally:rally.time,report:stages.length?Math.min(...stages):null,
-    sourceLines:[...new Set([...incoming.lines,...rally.lines])], unresolved, rallyBox:rally.box, inTimeLines:incoming.lines};
+    sourceLines:[...new Set([...incoming.lines,...rally.lines])], rallyBox:rally.box, inTimeLines:incoming.lines};
 }
 /* D594 (5 Oct 26): Auto sort and Sort all order a wave's In-time / Rally lines by time — earliest first, an
    evening-before clock before the same day's, a line with no clock last. The key is the line's clock read with the
    SAME evening-before rule resolveReporting applies (D503), against the earliest take-off the line speaks for: its
    named formations, else every formation not cancelled. A line whose formations have no take-off yet keeps its bare
-   clock. One body for the sort and the reader, so the two cannot drift. */
+   clock. One key a STORED line: of one read as two (D4444) the earlier. One body for the sort and the reader, so the two cannot drift. */
 export function reportingSortKeys(w:any):(number|null)[]{
   const fs=(w&&w.formations||[]).filter((f:any)=>!f.cx);
-  return parseReportingLines(w||{}).map(p=>{
+  const key=(p:ReportingLine)=>{
     if(p.clock==null)return null;
     const own=p.targets.length?fs.filter((f:any)=>p.targets.some(t=>t.toLowerCase()===String(f.cs??'').trim().toLowerCase())):fs;
     const tos=own.map((f:any)=>parseHM(f.to)).filter((t:any)=>t!=null&&Number.isFinite(t)) as number[];
     if(!tos.length)return p.clock;
     const to=Math.min(...tos);
     return p.clock>to&&(!w.standalone||to-VCONF.reportLead<0)?p.clock-1440:p.clock;
-  });
+  };
+  const keys:(number|null)[]=((w&&w.intimes)||[]).map(()=>null);
+  parseReportingLines(w||{}).forEach(p=>{const k=key(p),was=keys[p.index]??null;if(k!=null&&(was==null||k<was))keys[p.index]=k;});
+  return keys;
 }
 /* `lead`: the brief lead the day is judged by — today's setting, or on a published day judged by the official pass the
    one its issued version kept (D1991; events.ts buildDay passes faceattrs.ts ruleFor) */
@@ -227,25 +479,66 @@ export function flightBrief(f:any,to:number,lead:number=VCONF.briefLead){
   return typed!=null?(to-lead<0&&typed>to?typed-1440:typed):to-lead;
 }
 export const stated=(t:number,short=false)=>hm24(t)+(t<0?short?' (prev day)':' (previous day)':t>=1440?' (next day)':'');
+/* AN IN-TIME THIS LONG BEFORE TAKE-OFF IS PROBABLY A SLIP (D4456): 8 hours, in minutes. Not a Logic setting: he was told it
+   is the agent's guess, and it changes on his word. */
+export const EARLY_INTIME=480;
+/* THE NOTES ON THE LINES THEMSELVES (D4456, D4457, D4462; the words D4463). A line naming nobody gives ONE note, headed by
+   the wave's name, whichever formations it fails; one naming several gives one each. None ever blocks publishing.
+   1. No in-time found. A time tried and not read is told at once, before a take-off too, whatever else is typed (W19, RF5).
+      Every other line waits for the take-off and for the box to be left (`waits`): one that names a formation the app then has
+      no in-time for; one that says IN TIME where the formation has only its rally or the whole wave's in-time, or where it
+      names nobody. Never a "rally after in-time" line (D2022), nor one only about a brief, a step or a take-off (D4458).
+   2. More than 8 hours early: before BOTH the first take-off of those the line speaks for and the take-off of a formation it
+      puts in, each read by D503 — else 13:00 for RU's 13:40 would read as the evening before VL's 12:40. */
+function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
+  const all:{f:any,li:number,to:number|null}[]=(w.formations||[]).map((f:any,li:number)=>({f,li,to:parseHM(f.to)})), out:ReportingIssue[]=[];
+  const flying=all.filter(x=>!x.f.cx), wave=String(w.label||'Wave'), low=(x:any)=>String(x.f.cs??'').trim().toLowerCase();
+  const timed=flying.filter((x):x is {f:any,li:number,to:number}=>x.to!=null&&Number.isFinite(x.to));
+  const day=new Map(timed.map(x=>[x.li,resolveReporting(w,x.f,x.to,parsed)]));
+  const names=(p:ReportingLine,x:any)=>p.targets.some(t=>t.toLowerCase()===low(x));
+  /* a formation's own take-offs are compared round midnight: one more than 12 hours earlier by the clock than another of the
+     wave is after it, so of 23:30 and 00:30 the first is 23:30 */
+  const last=Math.max(...timed.map(x=>x.to)), turn=(to:number)=>to<last-720?to+1440:to;
+  const early=(clock:number,to:number)=>{const at=clock>to?clock-1440:clock;return to-at>EARLY_INTIME?at:null;};
+  const add=(p:ReportingLine,fails:number[],head:string,issue:Pick<ReportingIssue,'code'|'msg'|'waits'>)=>{
+    const msg=`${head}: ${issue.msg}`; if(!out.some(i=>i.msg===msg&&i.li===(fails[0]??0)))out.push({gi,li:fails[0]??0,lines:[p.index],blocking:false,...issue,msg,fails});
+  };
+  for(const p of parsed){
+    const speaks=p.targets.length?flying.filter(x=>names(p,x)):flying, due=timed.filter(x=>speaks.some(y=>y.li===x.li));
+    /* one note a formation named, or one for the wave */
+    const tell=(xs:{f:any,li:number}[],code:ReportingIssue['code'],say:(x?:any)=>string,waits?:boolean)=>{
+      if(p.targets.length)xs.forEach(x=>add(p,[x.li],String(x.f.cs),{code,msg:say(x),...(waits?{waits}:{})}));
+      else if(xs.length)add(p,xs.map(x=>x.li),wave,{code,msg:say(),...(waits?{waits}:{})});
+    };
+    const none=()=>`no in-time found on In-time line ${p.index+1}. Type a time like 09:00.`;
+    if(p.malformed){
+      /* a wave whose last formation has been removed keeps its lines, and says it itself (RF5b) */
+      if(!all.length)add(p,[],wave,{code:'REPORT_UNRESOLVED',msg:none()}); else tell(speaks,'REPORT_UNRESOLVED',none);
+    }else if(p.clock==null){
+      if(p.rallyAfter||p.event)continue;
+      tell(due.filter(x=>{
+        const inTime=day.get(x.li)!.inTime;
+        if(!p.targets.length)return inTime==null&&p.says;
+        if(inTime==null)return p.says||parseHM(x.f.rl)==null;
+        return p.says&&!parsed.some(q=>q.clock!=null&&names(q,x));
+      }),'REPORT_UNRESOLVED',none,true);
+    }else if(due.length){
+      const first=due.reduce((a,b)=>turn(b.to)<turn(a.to)?b:a).to, at=early(p.clock,first); if(at==null)continue;
+      /* those it puts in: the time that counts for the formation is this one's */
+      const puts=due.filter(x=>{const e=early(p.clock!,x.to),r=day.get(x.li)!;return e!=null&&r.inTime===e&&r.inTimeLines.includes(p.index);});
+      const than=(t:number,to:string)=>`in-time ${stated(t)} is more than ${EARLY_INTIME/60}h before ${to}. Check the in-time.`;
+      tell(puts,'REPORT_EARLY',x=>x?than(early(p.clock!,x.to)!,`take-off ${hm24(x.to)}`):than(at,`the first take-off ${hm24(first)}`),true);
+    }
+  }
+  return out;
+}
 export function reportingIssuesForWave(w:any,gi=0):ReportingIssue[]{
   if(w.standalone)return [];
   const parsed=parseReportingLines(w), issues:ReportingIssue[]=[];
-  /* RF5b (6 Oct 26, Astra's and Sol's second reads): a wave whose last line has been removed keeps its reporting text —
-     and with no formation to speak for it, an unreadable clock there went quiet again. The wave says it itself. */
-  if(!(w.formations||[]).length)parsed.filter(p=>p.malformed).forEach(p=>issues.push({gi,li:0,lines:[p.index],code:'REPORT_UNRESOLVED',blocking:false,
-    msg:`${String(w.label||'Wave')}: reporting line ${p.index+1} has no recognised clock. Check the time.`}));
   (w.formations||[]).forEach((f:any,li:number)=>{
     if(f.cx)return;
     const to=parseHM(f.to), name=String(f.cs||w.label||'Formation');
-    if(to==null||!Number.isFinite(to)){
-      /* RF5 (6 Oct 26, Astra's and Sol's reads; W19): no take-off yet, so no order to check — but a clock the reader
-         cannot read is told so now, not only once a take-off is typed. Only that: "rally after in-time" with no
-         in-time, and every order check, still wait for the take-off. */
-      parsed.filter(p=>p.malformed&&(!p.targets.length||p.targets.some(t=>t.toLowerCase()===String(f.cs??'').trim().toLowerCase())))
-        .forEach(p=>issues.push({gi,li,lines:[p.index],code:'REPORT_UNRESOLVED',blocking:false,
-          msg:`${name}: reporting line ${p.index+1} has no recognised clock. Check the time.`}));
-      return;
-    }
+    if(to==null||!Number.isFinite(to))return;
     const r=resolveReporting(w,f,to,parsed);
     const stages:{name:string,time:number}[]=[];
     if(r.inTime!=null)stages.push({name:'in-time',time:r.inTime});
@@ -264,12 +557,8 @@ export function reportingIssuesForWave(w:any,gi=0):ReportingIssue[]{
       issues.push({gi,li,lines:box?(before.name==='in-time'?r.inTimeLines:[]):r.sourceLines,code:'REPORT_ORDER',blocking:true,...(box?{box:true}:{}),
         msg:`${name}: ${before.name} ${stated(before.time)} is later than ${after.name} ${stated(after.time)}.`});
     }
-    /* since D1995 only an unreadable clock is unresolved — a "RALLY AFTER IN TIME" line makes no rally, so its old
-       "has no applicable in-time clock" was untrue even when such a line's clock could not be read */
-    r.unresolved.forEach(p=>issues.push({gi,li,lines:[p.index],code:'REPORT_UNRESOLVED',blocking:false,
-      msg:`${name}: reporting line ${p.index+1} has no recognised clock. Check the time.`}));
   });
-  return issues;
+  return [...issues,...lineNotes(w,gi,parsed)];
 }
 export function reportingIssuesForDay(d:any):ReportingIssue[]{
   return (d?.waves||[]).flatMap((w:any,gi:number)=>reportingIssuesForWave(w,gi));

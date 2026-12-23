@@ -16,7 +16,7 @@ import { INPUTS } from '../engine/inputs'
 import { SCHED, signOf, dayApproved, dayCurVer, dayShownPendCount } from '../engine/publish'
 import { ensureRowIds } from '../engine/rowids'
 import { applyMove, sortInTimes } from '../engine/reorder'
-import { intimeFold, intimeTime, lineClocks, resolveReporting } from '../engine/reporting'
+import { intimeFold as fold, lineClocks, readLine, resolveReporting } from '../engine/reporting'
 import { hhmm } from '../engine/time'
 import { VCONF } from '../engine/rules'
 import { elogRows } from '../engine/editlog'
@@ -27,7 +27,9 @@ import { setPage, DPREV } from '../state/view'
 import { installUndo, registerUndoStore, setCutoverModules, setUndoHooks } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { openScheduler, boardHTML } from './board'
-import { intimeLineHTML, viewDayHTML, withDaySnap } from './html'
+import { intimeLineHTML as lineHTML, viewDayHTML, withDaySnap } from './html'
+/* the reader, the fold and the drawing, with the wave's callsigns (all three need them since [INTIME-ONE-RULE]) */
+const CSS = ['VL', 'RU'], intimeFold = (s: any) => fold(s, CSS), intimeTime = (s: any) => readLine(s, CSS)[0]!.clock, intimeLineHTML = (s: any) => lineHTML(s, CSS)
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -44,6 +46,8 @@ const W0 = () => DAYS[0].waves[0] as any
 const lines = () => [...W0().intimes]
 const boxes = (r: string) => [...document.querySelectorAll<HTMLElement>(`${r} .intimes[data-intimes="0|0"] [data-itline]`)]
 const WEEK = '#eWeek', BOARD = '#sbBoard'
+/* a row of two formations saved before one was cut in two as its box is left (D4444) */
+const saved = async (row: string) => { await act(async () => { W0().intimes = [row, ...lines().slice(1)]; notify() }); await tick() }
 const at = (cs: string) => { const f = W0().formations.find((x: any) => x.cs === cs); const r = resolveReporting(W0(), f, 840).report; return r == null ? null : hhmm(r) }
 /* type or paste into a line's box, then leave it */
 const put = async (r: string, i: number, html: string) => {
@@ -197,7 +201,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       const r = document.createRange(); r.setStart(el.firstChild!, 11); r.collapse(true)
       window.getSelection()!.removeAllRanges(); window.getSelection()!.addRange(r)
       await pasteInto(el, '2590\nRU IN TIME 1000')
-      expect(el.closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent).toContain('no recognised clock')
+      expect(el.closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent).toContain('no in-time found')
       await act(async () => { el.blur() }); await tick()
       expect(lines()).toEqual(['VL IN TIME 2590', 'RU IN TIME 10:00 WX', 'WX 06:30'])
     })
@@ -254,7 +258,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
 
   it('a time nobody can read stands alone with its note and never takes the next line\'s, the note while typing too', async () => {
     const note = await put(WEEK, 0, 'VL IN TIME 2590<br>RU IN TIME 1000')
-    expect(note).toBe('VL: reporting line 1 has no recognised clock. Check the time.')
+    expect(note).toBe('VL: no in-time found on In-time line 1. Type a time like 09:00.')
     expect(lines()).toEqual(['VL IN TIME 2590', 'RU IN TIME 10:00', 'WX 06:30'])
     expect(at('RU')).toBe('10:00')
   })
@@ -303,38 +307,39 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
   })
 
   it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:24:00'])('D4407, D4405 %s, a slip after a wave\'s label: the red note in the box and from "+ In-time", saved as typed, no time bold', async slip => {
-    const TOLD = 'has no recognised clock. Check the time.', bolds = (i: number) => $(`${WEEK} [data-itline="0|0|${i}"]`).querySelectorAll('b').length
-    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>' + slip)).toContain('reporting line 2 ' + TOLD)
+    const bolds = (i: number) => $(`${WEEK} [data-itline="0|0|${i}"]`).querySelectorAll('b').length
+    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>' + slip)).toContain('no in-time found on In-time line 2. Type a time like 09:00.')
     expect(lines()).toEqual(['VL IN TIME 09:00', slip, 'WX 06:30']); expect([bolds(0), bolds(1)]).toEqual([1, 0]); expect(at('VL')).toBe('09:00')
     const was = VCONF.reportText
     try {
       VCONF.reportText = slip; await act(async () => { W0().formations.forEach((f: any) => { f.to = '' }); notify() }); await tick()
       await press(`${WEEK} [data-itadd="0|0"]`)
-      expect(lines()[3]).toBe(slip); expect($(WEEK + ' [data-reporting-feedback]').textContent).toContain('reporting line 4 ' + TOLD); expect(bolds(3)).toBe(0)
+      expect(lines()[3]).toBe(slip); expect($(WEEK + ' [data-reporting-feedback]').textContent).toContain('no in-time found on In-time line 4. Type a time like 09:00.'); expect(bolds(3)).toBe(0)
     } finally { VCONF.reportText = was }
   })
 
   it.each(['RU IN TIME 10,', 'RU IN TIME 10.', 'RU IN TIME 10 -'])('D4409 %s, a mark after the bare hour: over VL\'s line in one box it stands alone with the red note, RU never in at 09:00', async ru => {
-    expect(await put(WEEK, 0, ru + '<br>VL IN TIME 0900')).toBe('RU: reporting line 1 has no recognised clock. Check the time.')
+    expect(await put(WEEK, 0, ru + '<br>VL IN TIME 0900')).toBe('RU: no in-time found on In-time line 1. Type a time like 09:00.')
     expect(lines()).toEqual([ru, 'VL IN TIME 09:00', 'WX 06:30']); expect([at('VL'), at('RU')]).toEqual(['09:00', '06:30'])   // RU's is the whole wave's line, WX 06:30
   })
 
   it('two lines for one formation both count, the earliest first', async () => {
     await put(WEEK, 0, 'VL IN TIME 0900<br>VL BRIEF 0800')
     expect(lines()).toEqual(['VL IN TIME 09:00', 'VL BRIEF 08:00', 'WX 06:30'])
-    expect(at('VL')).toBe('08:00')
+    expect(at('VL'), 'a brief\'s time is no in-time (D4458; it was, 08:00)').toBe('09:00')
+    await put(WEEK, 1, 'VL RALLY 0800'); expect(at('VL')).toBe('08:00')
   })
 
   it('D4405 a time half typed under VL\'s line stands alone with the red note, while typing and once left', async () => {
-    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 10:0')).toBe('RU: reporting line 2 has no recognised clock. Check the time.')
+    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 10:0')).toBe('RU: no in-time found on In-time line 2. Type a time like 09:00.')
     expect(lines()).toEqual(['VL IN TIME 09:00', 'RU IN TIME 10:0', 'WX 06:30'])
-    expect(document.querySelector('#eWeek .intimes[data-intimes="0|0"] [data-reporting-feedback]')!.textContent).toBe('RU: reporting line 2 has no recognised clock. Check the time.')
+    expect(document.querySelector('#eWeek .intimes[data-intimes="0|0"] [data-reporting-feedback]')!.textContent).toBe('RU: no in-time found on In-time line 2. Type a time like 09:00.')
     expect(at('VL')).toBe('09:00')
     expect(at('RU'), 'the whole wave\'s line, never VL\'s').toBe('06:30')
   })
 
   it('D4409 a bare hour under VL\'s line stands alone with the red note, and so it does typed in a box of its own', async () => {
-    const NOTE = (n: number) => `RU: reporting line ${n} has no recognised clock. Check the time.`
+    const NOTE = (n: number) => `RU: no in-time found on In-time line ${n}. Type a time like 09:00.`
     const said = () => document.querySelector('#eWeek .intimes[data-intimes="0|0"] [data-reporting-feedback]')!.textContent
     expect(await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 10')).toBe(NOTE(2))
     expect(lines()).toEqual(['VL IN TIME 09:00', 'RU IN TIME 10', 'WX 06:30'])
@@ -406,8 +411,8 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       expect([lines(), elogRows().length]).toEqual([was, n])
     })
     it('two lines made out of one with its bold: a break in the plain part, or inside the bold itself', async () => {
-      await put(WEEK, 0, 'VL IN TIME 0900, RU IN TIME 1000')
-      const el = $(`${WEEK} [data-itline="0|0|0"]`); expect(el.innerHTML).toBe('VL IN TIME <b>09:00</b>, RU IN TIME 10:00')
+      await saved('VL IN TIME 09:00, RU IN TIME 10:00')
+      const el = $(`${WEEK} [data-itline="0|0|0"]`); expect(el.innerHTML, 'a row read as two has both times bold (D4444; only the first was)').toBe('VL IN TIME <b>09:00</b>, RU IN TIME <b>10:00</b>')
       await focus(el); await act(async () => { el.innerHTML = 'VL IN TIME <b>09:00</b><br>RU IN TIME 10:00'; el.blur() }); await tick()
       expect(lines()).toEqual([...TWO, 'WX 06:30']); expect(boxes(WEEK).map(bolds)).toEqual([['09:00'], ['10:00'], ['06:30']])
       await put(WEEK, 2, 'VL IN TIME <b>09:00<br>RU IN TIME 10:00</b>'); expect(lines()).toEqual([...TWO, ...TWO])
@@ -459,7 +464,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
   })
 
   it('a time against another word stands alone with its note, never silently given the next line\'s', async () => {
-    expect(await put(WEEK, 0, '09:00VL IN TIME<br>RU IN TIME 1000')).toContain('reporting line 1 has no recognised clock')
+    expect(await put(WEEK, 0, '09:00VL IN TIME<br>RU IN TIME 1000')).toContain('no in-time found on In-time line 1. Type a time like 09:00.')
     expect(lines()).toEqual(['09:00VL IN TIME', 'RU IN TIME 10:00', 'WX 06:30'])
   })
 
@@ -555,10 +560,31 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
   })
 
   /* his H1, 23 Dec 26: joined by ", ", the lines read the same before and after, so the history had no line at all */
+  describe('D4444 one row of two formations, each with its own in-time', () => {
+    const ROW = 'VL IN TIME 09:00 RU IN TIME 10:00'
+    it('typed, it is two lines once the box is left: one change, its history as D4406 writes a split', async () => {
+      const n = elogRows().length; await put(WEEK, 0, 'VL IN TIME 0900 RU IN TIME 1000')
+      expect(lines()).toEqual([...TWO, 'WX 06:30']); expect(elogRows().length - n).toBe(1); expect([at('VL'), at('RU')]).toEqual(['09:00', '10:00'])
+      expect([elogRows()[0]!.from, elogRows()[0]!.to]).toEqual(['06:00 IN TIME / WX 06:30', 'VL IN TIME 09:00 / RU IN TIME 10:00 / WX 06:30'])
+    })
+    it('saved before, a visit writes nothing and leaves it whole, twice over, on a published day too; it reads right all the same', async () => {
+      await saved(ROW); await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); commitSetDayApproved(0, true); notify() }); await tick()
+      const n = elogRows().length, el = () => $(`${WEEK} [data-itline="0|0|0"]`), drawn = el().innerHTML
+      for (let k = 0; k < 2; k++) { await focus(el()); await focus($(`${WEEK} [data-itline="0|0|1"]`)); expect(boxes(WEEK)).toHaveLength(2) }
+      await tick(); expect([lines(), elogRows().length, dayShownPendCount(0), el().innerHTML]).toEqual([[ROW, 'WX 06:30'], n, 0, drawn])
+      expect([at('VL'), at('RU')]).toEqual(['09:00', '10:00'])
+    })
+    it('its ✕: a saved row goes whole; newly typed, only the first part (D4404)', async () => {
+      await saved(ROW); await press(`${WEEK} [data-itdel="0|0|0"]`); expect(lines()).toEqual(['WX 06:30'])
+      const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); el.textContent = 'VL IN TIME 0900 RU IN TIME 1000'
+      await press(`${WEEK} [data-itdel="0|0|0"]`); expect(lines()).toEqual(['RU IN TIME 10:00'])
+    })
+  })
+
   describe('D4406 the history says a line was split, as "To go out" does', () => {
     const newest = () => { const r = elogRows()[0]!; return [r.lbl, r.from, r.to] }
     it.each([['a day not published', false], ['a published day', true]])('%s: its comma swapped for a new line', async (_n, published) => {
-      await put(WEEK, 0, 'VL IN TIME 09:00, RU IN TIME 10:00')
+      await saved('VL IN TIME 09:00, RU IN TIME 10:00')
       if (published) { await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); commitSetDayApproved(0, true); notify() }); await tick(); expect(dayApproved(0)).toBe(true) }
       const n = elogRows().length
       await put(WEEK, 0, 'VL IN TIME 09:00<br>RU IN TIME 10:00')
@@ -567,7 +593,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       expect(newest()).toEqual(['WAVE 1 · In-time', 'VL IN TIME 09:00, RU IN TIME 10:00 / WX 06:30', 'VL IN TIME 09:00 / RU IN TIME 10:00 / WX 06:30'])
     })
     it('a line that holds " / " itself, split there: still a line of its own, in the words the history always used', async () => {
-      await put(WEEK, 0, 'VL IN TIME 09:00 / RU IN TIME 10:00'); const n = elogRows().length
+      await saved('VL IN TIME 09:00 / RU IN TIME 10:00'); const n = elogRows().length
       await put(WEEK, 0, 'VL IN TIME 09:00<br>RU IN TIME 10:00')
       expect(elogRows().length - n).toBe(1)
       expect(newest().slice(1)).toEqual(['VL IN TIME 09:00 / RU IN TIME 10:00, WX 06:30', 'VL IN TIME 09:00, RU IN TIME 10:00, WX 06:30'])

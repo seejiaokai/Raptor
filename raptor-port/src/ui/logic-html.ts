@@ -137,12 +137,13 @@ export function lgChecks(): LgGroup<LgChk>[] {
           `The B on the line is what is checked. A blank B is checked as the suggested brief, take-off less ${T('briefLead')}.`,
           'Out of order is red, but it never stops a day being published.',
           /* D1995: every typed line is an in-time, whatever its words; a line with no clock is no instruction */
-          'A formation\'s rally is its R box alone. An In-time line is an in-time whatever its words, even one that says RALLY, and its first clock is used (09:00H or 0900).',
+          'A formation\'s rally is its R box alone. A time on an In-time line is an in-time whatever the line\'s words, even RALLY, unless it is the time of a brief, a step or a take-off. Of several times, the one at the very start of the line counts, or else the one beside IN TIME, or else the first one on it. Type it as 09:00, 09:00H or 0900.',
           'A formation\'s name makes the line that formation\'s; otherwise it is the whole wave\'s.',
-          'A clock later than take-off means the day before.',
-          'A line with no clock, RALLY AFTER IN TIME included, sets no time.',
+          'A time later than take-off means the day before.',
+          'A line with no time, RALLY AFTER IN TIME included, sets no time.',
         ] },
-      { id: 'reportunres', sev: 'adv', code: 'REPORT_UNRESOLVED', line: () => 'The app cannot read the clock on an In-time line.' },
+      { id: 'reportunres', sev: 'adv', code: 'REPORT_UNRESOLVED', line: () => 'An In-time line was typed for a formation or the whole wave, but the app finds no in-time on it.' },
+      { id: 'reportearly', sev: 'adv', code: 'REPORT_EARLY', line: () => 'An in-time is more than 8 hours before take-off. A line for the whole wave is measured from the wave\'s first take-off.' },   // D4456, D4463
       { id: 'nobrief', sev: 'adv', code: 'NO_BRIEF', line: () => 'Something sits between the brief and take-off. A blank B counts as the suggested one (Brief before take-off).' },
       { id: 'debrief', sev: 'adv', code: 'DEBRIEF', line: () => `Something sits inside landing plus ${T('debrief')} (Debrief after landing).` },
       { id: 'turn', sev: 'adv', code: 'TURN', line: () => `Less than ${turn} from landing to the next take-off (Tight turn, or Dekit plus Step if longer).` },

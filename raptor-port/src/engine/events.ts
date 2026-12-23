@@ -234,7 +234,7 @@ function standaloneHits(di:any,id:any,s:any,e:any,selfKey:any,kind:any,seatsOnly
 }
 /* D503: flight reporting resolves against each formation's take-off; SC's
    existing typed-B priority and bounded shift-date rule remain separate. */
-export { intimeTime, intimeFold } from './reporting'
+export { intimeFold } from './reporting'
 export function seatIntime(w:any,f:any,toM:any,parsed?:ReportingLine[]){
   /* its in-time box or its rally box, the earlier (D1041) — on every standby line now: on AVALON and BB a typed B or R
      makes the shift fly ([STANDBY-FLIES], D1045), and only a row that flies reaches here (a non-flying one is collected

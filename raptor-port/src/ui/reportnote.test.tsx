@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /* THE RED NOTE UNDER A WAVE'S IN-TIME LINES (ui/html.ts reportNote, refreshWaveReports; ui/textedit.ts).
    · An unreadable clock is said ONCE (owner D1648, 5 Nov 26): a wave of three unnamed lines with no take-off times and an
-     in-time line typed "25:90" said "WAVE 3: reporting line 1 has no recognised clock. Check the time." three times — once
+     in-time line typed "25:90" said the same sentence for WAVE 3 three times — once
      a line, each line named for the wave. Every writer of the note says each distinct sentence once now: the builder, the
-     refresh, the line being typed and the line committed. The day's issues list keeps one issue a line, as it was. Red on
-     the code before this change.
+     refresh, the line being typed and the line committed. Red on the code before this change. Since D4463 (23 Dec 26) a line
+     naming nobody is one issue in the day's list too, naming the formations it fails.
    · The refresh keeps the note true when the wave changes behind it (the Rally reader's second pass, "AB-F2", 6 Oct 26 —
      [WINDOWS-KEEP-KEYS]'s leftover: it had no test of its own): a take-off committed elsewhere rewrites the note at once,
      text only; the block the caret is typing in is left alone. A pin of behaviour already built — it is red if the
@@ -20,7 +20,7 @@ import { intimesInner, refreshWaveReports, reportNote } from './html'
 import { routeFocusOut, routeReportingInput } from './textedit'
 
 const original = JSON.stringify(DAYS), book = JSON.stringify(SCHED)
-const SAID = 'WAVE 3: reporting line 1 has no recognised clock. Check the time.'
+const SAID = 'WAVE 3: no in-time found on In-time line 1. Type a time like 09:00.'   // D4463
 const w = () => DAYS[0].waves[0]
 const draw = () => { document.body.innerHTML = `<div class="intimes iedit" data-intimes="0|0" data-warnkey="it:0.0">${intimesInner(w(), '0|0')}</div>` }
 const note = () => document.querySelector('[data-reporting-feedback]')!.textContent || ''
@@ -40,8 +40,8 @@ afterEach(() => {
 })
 
 describe('[D1648] an unreadable clock is said once under the wave\'s lines', () => {
-  it('the day\'s issues list keeps one issue a line, as it was', () => {
-    expect(reportingIssuesForWave(w(), 0).filter(i => i.code === 'REPORT_UNRESOLVED')).toHaveLength(3)
+  it('the day\'s issues list has it once too, for all three lines (D4463; three before it)', () => {
+    expect(reportingIssuesForWave(w(), 0).filter(i => i.code === 'REPORT_UNRESOLVED').map(i => i.fails)).toEqual([[0, 1, 2]])
   })
   it('the builder says it once', () => {
     expect(times(note(), SAID), note()).toBe(1)
@@ -66,9 +66,13 @@ describe('[D1648] an unreadable clock is said once under the wave\'s lines', () 
     expect(note()).toBe(SAID)
   })
   it('two different sentences are both said, each once, in the order met', () => {
+    /* a formation given a callsign no longer makes a second one of a line naming nobody (D4463): two lines do */
     DAYS[0].waves[0].formations[1].cs = 'VL'
     refreshWaveReports(document)
-    expect(note()).toBe(`${SAID} VL: reporting line 1 has no recognised clock. Check the time.`)
+    expect(note()).toBe(SAID)
+    w().intimes.push('VL IN TIME 2590')
+    refreshWaveReports(document)
+    expect(note()).toBe(`${SAID} VL: no in-time found on In-time line 2. Type a time like 09:00.`)
   })
 })
 

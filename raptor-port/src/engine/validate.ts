@@ -40,7 +40,8 @@ export const WCODE:any={DOUBLE_BOOK:'Conflict',DNIF_FLY:'Downchit + planned',LEA
   FLT_NO_LEN:'Flight times — take-off and landing are the same',
   SA_FLY_NO_TIME:'Standby line flies — no start or end',
   REPORT_ORDER:'In-time / Rally — timings out of order',
-  REPORT_UNRESOLVED:'In-time — check the reporting instruction',
+  REPORT_UNRESOLVED:'In-time — none found on a line',
+  REPORT_EARLY:'In-time — more than 8h before take-off',
   OIL_OLD_BLOCK:'Published before these seats counted — republish to credit them',
   /* the four OIL advisories printed their CODE as the heading ("OIL_UNPUBLISHED — …") —
      [HUMAN-RETEST] amendment re-test, walk W4-F5, 24 Sep 26; pinned in ui/amendretest.test.tsx */
