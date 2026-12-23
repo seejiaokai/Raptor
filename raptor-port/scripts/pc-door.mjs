@@ -7,7 +7,8 @@
 // decide what the command is: each runner knows what it is about to run, and git knows whether GitHub can take this folder.
 // On GitHub (CI set) nothing asks it: that check stays the first line of every runner's setup.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -105,6 +106,44 @@ export function leaveLine(root, e, keep) {
 }
 /** The first waiting now, or the first waiting ahead of `me`. */
 export const firstWaiting = (root, me) => readLine(root).find(e => isWaiting(e) && (!me || e.id !== me.id && (e.first < me.first || e.first === me.first && e.id < me.id)))
+
+// ---- the record ----------------------------------------------------------------------------------------------------------
+/* door.jsonl in the record folder, one line per event ([PC-DOOR] §2.5): who asked for the whole PC and how it ended, what
+   was refused, who waited, what ran inside a hold, which places were dropped. pc-report.mjs reads it. Writing it never
+   fails anything. A command is cut, and the values of its settings are left out: they can hold a key. */
+export const recordRoot = () => process.env.RAPTOR_PC_RECORD || (process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')) + '.record'
+export const NOTES = 'door.jsonl'
+const VALUE = /"[^"]*"|'[^']*'|[^\s;&|"']+/.source
+const unvalued = text => String(text).replace(/[\r\n]+/g, ' ')
+  .replace(RegExp('(\\$env:\\w+\\s*=\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
+  .replace(RegExp('((?:^|[\\s;&("\'])[A-Za-z_]\\w*=)(?:' + VALUE + ')', 'g'), '$1…')
+  .replace(RegExp('(--?\\S*(?:token|password|secret|key)[=\\s]\\s*)(?:' + VALUE + ')', 'gi'), '$1…')
+export function note(root, line) {
+  try {
+    const { what } = line, text = JSON.stringify({ at: Date.now(), ...line, ...what != null && { what: cut(unvalued(what)) } }) + '\n'
+    try { appendFileSync(join(root, NOTES), text) }
+    catch (e) { if (e.code !== 'ENOENT') throw e; mkdirSync(root, { recursive: true }); appendFileSync(join(root, NOTES), text) }
+  } catch {}
+}
+const cut = text => text.length > 300 ? text.slice(0, 300) + '…' : text
+/** One ask for the whole PC: { kind, what, why, branch, session, chat }. `wait` follows the wait, `end` closes it, once. An
+ *  ask with no end was stopped part-way. */
+export function noteAsk(root, facts) {
+  const id = randomUUID(), at = Date.now()
+  let got, done = false
+  note(root, { event: 'ask', id, pid: process.pid, ...facts })
+  const end = (outcome, code) => {
+    if (done) return
+    done = true
+    note(root, { event: 'end', id, outcome, waited: (got ?? Date.now()) - at, ran: got ? Date.now() - got : 0, code })
+  }
+  return { end, async wait(turn) {
+    try { await turn; got = Date.now() }
+    catch (e) { end(e.busy ? 'gave-up' : /record busy/i.test(e.message) ? 'record-busy' : 'failed'); throw e }
+  } }
+}
+/** What the door or the guard sent away, and GitHub's way for it (null: none yet). */
+export const noteRefused = (root, { by = 'door', kind, ...facts }) => note(root, { event: 'refused', by, kind, way: ROUTES[kind] ?? null, ...facts })
 
 /* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself. Its raptor-port, or null. Two
    git calls, made only when the door is about to refuse. */

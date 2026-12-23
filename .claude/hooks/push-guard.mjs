@@ -30,7 +30,7 @@ import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-po
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 import { NODE_VALUED, REDIRECT, SELF_TEST, commandIndex, door, files, launches, nodeTestFiles, opensBrowser, parse, redirectAt, say, scriptNeedsLock,
-  scriptOf, sendName } from '../../raptor-port/scripts/pc-door.mjs'
+  scriptOf, sendName, note, recordRoot, ROUTES } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
 export { parse }
@@ -351,6 +351,7 @@ function lockVerdict(step, deps, tool, warn, waits) {
     go: !dir ? '' : tool === 'PowerShell' ? `Set-Location "${dir}"; ` : `cd "${dir}" && `,
     launcher: `${((deps.top && deps.top(step.cwd)) || '<repo>').replace(/\\/g, '/')}/raptor-port/scripts/gatelock.mjs` }
   const asked = door(seen.kind ?? 'other', facts)
+  deps.note?.({ event: 'refused', by: 'guard', kind: seen.kind ?? 'other', way: asked.run ? null : ROUTES[seen.kind] ?? null, what: facts.command, branch: cur || undefined, session })
   return asked.run ? say.needsLock(facts) : asked.text
 }
 
@@ -400,6 +401,7 @@ export const realDeps = {
     const s = status(process.env.RAPTOR_GATE_LOCK || LOCK,true)
     return holderGone(s) ? null : s
   },
+  note: line => note(recordRoot(), line),
 };
 
 // Run as the hook only when this file is the one invoked (the test imports verdict() instead).

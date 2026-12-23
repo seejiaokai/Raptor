@@ -1239,7 +1239,8 @@ test('Fix4 4 only the owner renews even when a child opens near expiry',async t=
   // Ownership plan piece 2: use needs a confirmation under 14 minutes old (was 15).
   advance(14*60000-1)
   const child=await launchWalk(null,engine,{},createPC(opts),preview)
-  assert.deepEqual(pc.snapshot().held,[original])
+  // The one change a helper makes to its owner's booking ([PC-DOOR] D2).
+  assert.deepEqual(pc.snapshot().held,[{...original,children:true}])
   await tick()
   advance(1)
   assert.equal(pc.snapshot().held[0].last,pc.now()-1)
@@ -1684,7 +1685,7 @@ test('Child waits for a local place and reuses it without changing the group',as
   setTimeout(()=>parent.close(),60)
   const child=await launchWalk(null,engine,{},createPC(opts),preview)
   assert.equal(walkAddress(child),walkAddress(parent))
-  assert.deepEqual(pc.snapshot().held,before)
+  assert.deepEqual(pc.snapshot().held,before.map(b=>({...b,children:true})))
   await child.close()
 })
 
@@ -2776,7 +2777,7 @@ const FILE=${JSON.stringify(join(theirs, 'index.js'))},HREF=${JSON.stringify(new
 ${body}
 const held=()=>JSON.parse(readFileSync(process.env.RAPTOR_PC_RECORD+'/places.json','utf8')).tickets.filter(t=>t.type!=='light').reduce((n,t)=>n+t.places,0)
 const b=await chromium['launch']();console.log('HELD '+held());await b.close()`)
-  const r = cp.spawnSync(process.execPath, ['--import', preload, ...flags, script], { cwd: join(dir, 'elsewhere'), encoding: 'utf8', timeout: 30000, windowsHide: true,
+  const r = cp.spawnSync(process.execPath, ['--import', new URL('./pc-test-cpu.mjs', import.meta.url).href, '--import', preload, ...flags, script], { cwd: join(dir, 'elsewhere'), encoding: 'utf8', timeout: 30000, windowsHide: true,
     env: { ...process.env, CI: undefined, NODE_OPTIONS: '', NODE_TEST_CONTEXT: undefined } })
   assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /HELD 1/, r.stderr)
   assert.equal(pc.snapshot().free, 12)

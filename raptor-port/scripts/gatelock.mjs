@@ -8,6 +8,8 @@
  * "is anyone running?" test on every file system. Inside, owner.txt says who and since when.
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
+ *   node raptor-port/scripts/gatelock.mjs report [--since <time>] [--json] [--morning]   who had the PC, who waited, what should have
+ *        gone elsewhere, in plain words; the last 12 hours, or since the last morning report (pc-report.mjs)
  *   node raptor-port/scripts/gatelock.mjs port [--who "<branch — what>"] | port --release <port> [--force]
  *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  the merge lock only (RAPTOR_GATE_LOCK naming .raptor-merge-lock):
  *        wait until free (checks every 30 s), then take it. The checks lock is never taken by hand (his D4032): heavy work
@@ -41,7 +43,7 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
-import { booksItself, door, firstWaiting, joinLine, leaveLine, PcBusy, say, touchLine, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
+import { booksItself, door, firstWaiting, isWaiting, joinLine, leaveLine, noteAsk, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -297,6 +299,7 @@ export function keepBeating(lock = LOCK, everyMs = BEAT_MS, maxMs = MAX_BEAT_MS,
   return () => clearInterval(t)
 }
 /* this chat's session, and the branch of a folder — what `beat` asks before it refreshes a lock taken by hand */
+const clock = ms => new Date(ms).toTimeString().slice(0, 5)
 export const mySession = () => process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID || 'unknown'
 const sessionOf = owner => /^session: (.+)$/m.exec(owner)?.[1].trim() || 'unknown'
 const ownerBranch = owner => owner.split('\n')[0].split(' — ')[0].trim()
@@ -346,6 +349,7 @@ export function breakLock(lock, judged) {
 }
 let child = null                                                           // the command a run or an exec is running
 let stopping = false, ended = false, stopBeat
+let asking                                                                 // this run's line in the record
 let chosenPorts = [], waitingForPorts
 let exitedChild
 const commandExited = p => p === exitedChild || p.exitCode != null || p.signalCode != null
@@ -567,10 +571,11 @@ function runOne(cmd, args, cwd, file, env = process.env) {
     p.on('error', () => { out.end(); res(1) })
   })
 }
-async function runAll(from, logs, why) {
+async function runAll(from, logs, why, chat) {
   mkdirSync(logs, { recursive: true })
   const who = `${process.env.GATELOCK_WHO || branchName(from)} — the full gate set`
-  await take(who, { holderPid: process.pid, kind: 'the full gate set', what: 'the full gate set', why })
+  asking = noteAsk(recordRoot(), { kind: 'the full gate set', what: 'the full gate set', why, branch: branchName(from), session: mySession(), chat })
+  await asking.wait(take(who, { holderPid: process.pid, kind: 'the full gate set', what: 'the full gate set', why }))
   releaseOnSignal()
   stopBeat = keepBeating()
   let bad = 0, passed = false
@@ -591,6 +596,7 @@ async function runAll(from, logs, why) {
     passed = bad === 0
   } finally {
     if (!stopping || await quietPorts()) endHold(passed)
+    asking.end('ran', passed ? 0 : 1)
   }
   return bad
 }
@@ -660,7 +666,7 @@ function releaseOnSignal() {
       while (!stopped() && performance.now() < deadline) await sleep(25)
       if (!stopped()) console.error('gatelock: the command did not stop; keeping the lock')
       else if (await quietPorts()) endHold(false)
-    } finally { process.exit(130) }
+    } finally { asking?.end('ran', 130); process.exit(130) }
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
@@ -697,9 +703,10 @@ async function main() {
   const who = ours.find((word, i) => !word.startsWith('--') && !['--kind', '--why', '--chat', '--in'].includes(ours[i - 1]))
   // a missing value reads as an empty reason, which the door refuses with its list
   const typed = ours.includes('--why') ? opt('--why') ?? '' : undefined
+  const chat = opt('--chat') ?? undefined
   if (verb === 'status') {
     const { livePorts } = await import('./pc-record.mjs')
-    const { createPC, processorPercent } = await import('./pc-places.mjs')
+    const { createPC, freesAt, processorPercent } = await import('./pc-places.mjs')
     const pc = createPC()
     const s = status()
     const left = s ? expectedLeftMs(s, readHistory()) : null
@@ -723,17 +730,28 @@ async function main() {
     else if (!s) console.log('free')
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
-      console.log(`held by ${s.owner.replace(/\n/g, ' · ')} (${Math.round(s.ageMs / 60000)} min) — ${when}`)
+      // Its true age, not that of its last beat.
+      console.log(`held by ${s.owner.replace(/\n/g, ' · ')} (${Math.round((Date.now() - (startedOf(s) ?? s.since)) / 60000)} min) — ${when}`)
+      if (/^waiting: drain$/m.test(s.owner) && light.length) console.log('finishing small jobs first: ' + light.map(t => `${t.kind} (${t.branch})`).join(', '))
       // Only for another chat's live check: never this chat's own, a dead one, or the merge lock (it holds no work back).
       const own = sessionOf(s.owner) !== 'unknown' && sessionOf(s.owner) === mySession()
       if (!own && !breakReason(s) && basename(LOCK) !== '.raptor-merge-lock') console.log(ELSEWHERE)
     }
     if (state) {
       console.log(`places: ${12-state.free} held, ${state.free} free, 2 held back · light: ${light.length}/4 · browser tests: ${state.tests}/8`)
-      for (const t of state.held) console.log(`${t.numbers.join(',') || 'light'} — ${t.branch} (${t.session}) ${t.kind} · port ${t.port || '-'}`)
+      for (const t of state.held) console.log(`${t.numbers.join(',') || 'light'} — ${t.branch} (${t.session}) ${t.kind} · port ${t.port || '-'} · ${Math.round((Date.now() - t.started) / 60000)} min` +
+        (freesAt(t) ? ` · program ended, frees at ${clock(freesAt(t))}` : ''))
     }
+    for (const e of readLine(pc.root)) console.log(`in line — ${e.branch} · ${e.what.slice(0, 120)} · asked ${clock(e.first)} · ` +
+      (isWaiting(e) ? 'waiting now' : `away, its place kept until ${clock(e.touched + WAIT.kept)}`))
     if (light.length) console.log(`light work now: ${light.length} — ` + light.map(t => `${t.kind} (${t.branch})`).join(', '))
     if (ports.length) console.log('ports given out: ' + ports.map(t => `${t.port} (${t.who})`).join(', '))
+    console.log('Do not poll this: a job asked for now waits its turn by itself.')
+  }
+  else if (verb === 'report') {
+    const { report } = await import('./pc-report.mjs')
+    process.exitCode = report({ root: recordRoot(), history: historyFile(), since: opt('--since'), json: ours.includes('--json'), morning: ours.includes('--morning'),
+      who: chat ? 'chat ' + chat : branchName(process.cwd()) })
   }
   else if (verb === 'port') {
     const { givePort, releasePort } = await import('./pc-record.mjs')
@@ -764,9 +782,10 @@ async function main() {
     const from = resolve(opt('--from') || join(dirname(fileURLToPath(import.meta.url)), '..'))
     const logs = resolve(opt('--logs') || join(tmpdir(), 'raptor-gates'))
     const asked = door('the full gate set', { why: typed, cwd: from, branch: branchName(from), command: 'npm test' })
-    if (!asked.run) { console.error(asked.text.replace(/ exec ".*$/m, ' run --why <private|windows|timing>')); process.exitCode = asked.code; return }
+    if (!asked.run) { noteRefused(recordRoot(), { kind: 'the full gate set', what: 'the full gate set', branch: branchName(from), session: mySession(), chat })
+      console.error(asked.text.replace(/ exec ".*$/m, ' run --why <private|windows|timing>')); process.exitCode = asked.code; return }
     let code = 1
-    try { code = (await runAll(from, logs, asked.why)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); if (e?.busy) code = 75 }
+    try { code = (await runAll(from, logs, asked.why, chat)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); if (e?.busy) code = 75 }
     process.exitCode = stopping ? 130 : code
   } else if (verb === 'exec' && who && dash > 0 && rest.length > dash + 1) {
     // one word after "--" is a whole command line, run as written; several are words, each kept whole
@@ -784,12 +803,15 @@ async function main() {
     const oneBrowserFile = args => browserRequest(args, 1).type === 'browser'
     if (typed === undefined && booksItself(parts, { oneBrowserFile })) return runPlain(cmd)
     const kind = wholeCheck(parts)
-    const asked = door(kind, { why: typed, branch: branchName(process.cwd()), command: cmd })
-    if (!asked.run) { console.error(asked.text); process.exitCode = asked.code; return }
+    // A frozen copy has no branch: the words the chat gave say whose it is.
+    const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: cmd, branch, session: mySession(), chat }
+    const asked = door(kind, { why: typed, branch, command: cmd })
+    if (!asked.run) { noteRefused(recordRoot(), told); console.error(asked.text); process.exitCode = asked.code; return }
     // On stderr: a caller may be reading the command's own output.
     if (asked.why === 'no-route') console.error('gatelock: this command is not read: anything inside it that GitHub can run will be refused (D4430)')
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
-    await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd, what: cmd, why: asked.why })
+    asking = noteAsk(recordRoot(), { ...told, why: asked.why })
+    await asking.wait(take(who, { holderPid: process.pid, kind: opt('--kind') || cmd, what: cmd, why: asked.why }))
     releaseOnSignal()
     stopBeat = keepBeating()
     let code = 1
@@ -816,7 +838,8 @@ async function main() {
       })
     } finally {
       if (!stopping || await quietPorts()) endHold(code === 0, ` (the command exited ${code})`)
+      asking.end('ran', code)
     }
     process.exitCode = stopping ? 130 : code
-  } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--why <r>] [--from raptor-port] [--logs dir] | exec "<who — what>" [--why <private|windows|timing>] [--in <folder>] [--chat <n>] [--kind <k>] -- <command>'); process.exitCode = 2 }
+  } else { console.log('usage: gatelock.mjs status [--json] | report [--since <time>] [--json] [--morning] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--why <r>] [--from raptor-port] [--logs dir] | exec "<who — what>" [--why <private|windows|timing>] [--in <folder>] [--chat <n>] [--kind <k>] -- <command>'); process.exitCode = 2 }
 }

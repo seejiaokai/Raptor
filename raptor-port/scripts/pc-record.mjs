@@ -1,5 +1,5 @@
 // Step 2 measurement and port formats remain readable by older branches.
-import { atomic, createPC, endRefused, enterHold, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
+import { atomic, createPC, endRefused, enterHold, noteInside, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
 import { asTyped } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -98,7 +98,7 @@ export default async function setup(project, pc) {
   const facts = { files, filtered: !!vitest.config?.testNamePattern, command: asTyped(['npx vitest run', ...(filters ?? [])]) }
   let finish
   try {
-    if (ownExclusive()) return kind === 'unit file' ? undefined : enterHold(kind, pc, facts)
+    if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind) : enterHold(kind, pc, facts)
     finish = kind === 'unit file' ? await startLightJob(kind, pc, undefined, files) : await startHeavy(kind, pc, facts)
   } catch (e) { if (pc) throw e; endRefused(e) }
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))

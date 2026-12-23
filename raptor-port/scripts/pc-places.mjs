@@ -14,7 +14,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renam
 import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive,
   take, keepBeating, releaseIfMine, typicalMs, readHistory, heldBy } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, ownedPort, returnPort } from './pc-record.mjs'
-import { asTyped, door as theDoor, DoorRefused, firstWaiting, insideDoor, InvalidBooking, PcBusy, programGone, say, WAIT, waitLimit } from './pc-door.mjs'
+import { asTyped, door as theDoor, DoorRefused, firstWaiting, insideDoor, InvalidBooking, note, noteAsk, noteRefused, PcBusy, programGone, recordRoot, say, WAIT, waitLimit } from './pc-door.mjs'
 
 const PLACES = 12, RESERVE = 2, LIGHT = 4, TEST = 8
 const MINUTE = 60_000
@@ -26,6 +26,8 @@ const LONGEST = 45 * MINUTE
    start programs that outlive the one that booked, and so may a walk's helper programs; older code (no `v`) marks nothing. */
 const deadFor = t => t.v !== 2 || t.children ? undefined
   : t.type === 'walk' ? MINUTE : t.type === 'browser' || t.kind === 'unit file' ? 2 * MINUTE : undefined
+/** When a booking whose program has ended frees, or null while it is not known to have ended. */
+export const freesAt = t => t.deadAt == null || !deadFor(t) ? null : t.deadAt + deadFor(t)
 const due = (t, time) => t.deadAt != null && time - t.deadAt >= deadFor(t)
 const current = (t, time) => time - t.last < EXPIRY && !due(t, time)
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -205,6 +207,8 @@ export function createPC(options = {}) {
           if (result?.answer === 'GRANTED' && result.port) returnPort(root,result.port,result.id)
           throw e
         }
+        for (const t of data.tickets) if (!current(t, time)) note(root, { event: 'dropped', type: t.type, kind: t.kind, branch: t.branch,
+          why: due(t, time) ? 'its program had ended' : '15 minutes with no sign of life' })
       }
       // A return cannot free a port still named by a published booking.
       if (result?.port && result.id && !result.answer) {
@@ -373,7 +377,18 @@ export function createPC(options = {}) {
     return {answer:'UNCOUNTED', places}
   }
 
+  // A wait worth a line in the record: past ten seconds, or given up. One that found itself inside a hold says so too.
   async function book(job) {
+    const began = now(), facts = { type: job.type, kind: job.kind ?? job.type, branch, session }
+    const waited = outcome => { if (now()-began > 10_000 || outcome === 'gave-up') note(root, { event: 'waited', ...facts, ms: now()-began, outcome }) }
+    try {
+      const ticket = await turn(job)
+      waited(ticket.answer === 'UNCOUNTED' ? 'uncounted' : 'granted')
+      if (ticket.answer === 'INHERITED') noteInside(root, facts.kind)
+      return ticket
+    } catch (e) { waited(e.busy ? 'gave-up' : 'failed'); throw e }
+  }
+  async function turn(job) {
     const counted = job.type !== 'light'
     const temporary = e => e.code === 'EBUSY' || e.code === 'EPERM'
     let report = 0, failures = 0, refusedSince
@@ -569,6 +584,10 @@ export function ownExclusive() {
   return membership().inside
 }
 
+/** A job that runs inside a hold, on the record: a hold in which only small jobs ran need not have had the whole PC. */
+export function noteInside(root = recordRoot(), kind) {
+  note(root, { event: 'inside', kind, holder: membership(undefined, undefined, () => {}).live?.owner.split('\n')[0] })
+}
 /** The door's answer to a script in this folder, inside a hold or out of one. */
 export function askHere(kind, more) {
   const { inside, live } = membership(), facts = { branch: branchName(process.cwd(), '<branch>', 500), dir: process.cwd(), ...more }
@@ -587,14 +606,18 @@ export function endRefused(e) {
 export function requireExclusive(command, kind = 'other') {
   if (process.env.CI !== undefined) return
   const { inside, asked, facts } = askHere(kind, { command })
-  if (inside && asked.run) return
+  if (inside && asked.run) return noteInside(undefined, kind)
+  noteRefused(recordRoot(), { kind, what: command, branch: facts.branch, session: mySession() })
   console.error(asked.run ? say.needsLock(facts) : asked.text)
   process.exit(1)
 }
 // What a runner inside a hold is about to do, asked of the door: refused, it throws and nothing runs.
 export function enterHold(kind, pc, facts = {}) {
   const asked = insideDoor(kind, { branch: pc?.branch, dir: process.cwd(), ...facts }, membership().live?.owner, pc?.door)
-  if (!asked.run) throw new DoorRefused(asked.text)
+  const root = pc?.root ?? recordRoot()
+  if (asked.run) return noteInside(root, kind)
+  noteRefused(root, { kind, what: facts.command, branch: pc?.branch, session: mySession() })
+  throw new DoorRefused(asked.text)
 }
 
 export async function startJob(job, pc = createPC(), lost) {
@@ -608,7 +631,8 @@ export async function startJob(job, pc = createPC(), lost) {
   }
   if (!ticket.id) return { ...ticket, finish(){} }
   let confirmed = ticket.last, interrupted = false
-  function expire(why = 'Browser booking expired. Retry the whole group.') {
+  function expire(why = 'Browser booking expired. Retry the whole group.', short) {
+    if (short) note(pc.root, { event: 'dropped', type: ticket.type, kind: ticket.kind, branch: ticket.branch, why: short })
     interrupted = true
     clearInterval(timer)
     pc.log(why)
@@ -619,7 +643,7 @@ export async function startJob(job, pc = createPC(), lost) {
   const timer = setInterval(() => {
     if (!ticket || interrupted) return
     const time = pc.now()
-    if (time-ticket.started >= most) return expire('This has had its places for 45 minutes, the most a walk or a browser test may (D4430). It is ended, not a pass. Split it.')
+    if (time-ticket.started >= most) return expire('This has had its places for 45 minutes, the most a walk or a browser test may (D4430). It is ended, not a pass. Split it.','45 minutes')
     // A late timer must not renew a booking already in its shutdown minute.
     if (lost && time-confirmed >= EXPIRY-MINUTE) return expire()
     let renewed
@@ -1161,8 +1185,10 @@ async function build(env, args = []) {
 export async function startHeavy(kind, pc = createPC(), facts = {}) {
   const { lock, branch } = pc
   const asked = (pc.door ?? theDoor)(kind, { branch, dir: process.cwd(), ...facts })
-  if (!asked.run) throw new DoorRefused(asked.text)
-  await take(branch + ' — ' + kind, { lock, holderPid: process.pid, kind, pc, what: facts.command ?? kind, why: asked.why })
+  const told = { kind, what: facts.command ?? kind, branch, session: mySession() }
+  if (!asked.run) { noteRefused(pc.root, told); throw new DoorRefused(asked.text) }
+  const ask = noteAsk(pc.root, { ...told, why: asked.why })
+  await ask.wait(take(branch + ' — ' + kind, { lock, holderPid: process.pid, kind, pc, what: told.what, why: asked.why }))
   const stop = keepBeating(lock)
   const old = process.env.RAPTOR_GATE_HOLDER
   process.env.RAPTOR_GATE_HOLDER = String(process.pid)
@@ -1171,6 +1197,7 @@ export async function startHeavy(kind, pc = createPC(), facts = {}) {
     if (old === undefined) delete process.env.RAPTOR_GATE_HOLDER
     else process.env.RAPTOR_GATE_HOLDER = old
     releaseIfMine(lock, process.pid, passed)
+    ask.end('ran', passed ? 0 : 1)
   }
 }
 

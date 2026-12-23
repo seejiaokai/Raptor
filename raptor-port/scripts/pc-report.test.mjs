@@ -1,0 +1,241 @@
+// The PC's record and its summary ([PC-DOOR] step 5, his D4430): who had the PC, who waited, what should have gone
+// elsewhere. Every test uses a disposable lock and record; none opens a browser.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import cp from 'node:child_process'
+import { join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'
+import { createPC, startHeavy, startJob } from './pc-places.mjs'
+import { branchName } from './gatelock.mjs'
+import * as doorway from './pc-door.mjs'
+import { verdict } from '../../.claude/hooks/push-guard.mjs'
+
+const PORT = resolve(fileURLToPath(new URL('../', import.meta.url)))
+const GATELOCK = join(PORT, 'scripts', 'gatelock.mjs')
+const SECOND = 1000, MINUTE = 60_000
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const dead = () => { const r = cp.spawnSync(process.execPath, ['-e', '']); assert.equal(r.status, 0); return r.pid }
+
+function world(t) {
+  const dir = fs.mkdtempSync(join(tmpdir(), 'pc-report-')), old = process.env
+  const lock = join(dir, 'lock'), root = join(dir, 'record'), file = join(root, 'places.json')
+  process.env = { ...old, RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD: root, RAPTOR_GATE_HISTORY: join(dir, 'lock-history'), CLAUDE_CODE_HOST_SESSION_ID: 'me' }
+  for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'RAPTOR_LIGHT_TICKET', 'RAPTOR_WALK_GROUP', 'WALK_BROWSERS', 'PC_WAIT_MS', 'NODE_OPTIONS', 'NODE_TEST_CONTEXT']) delete process.env[k]
+  t.after(() => { process.env = old; fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) })
+  fs.mkdirSync(root)
+  let ahead = 0
+  const pc = (more = {}) => createPC({ lock, root, now: () => Date.now() + ahead, sample: async () => 0, busy: async () => false, log: () => {}, branch: 'claude/small', session: 'small', door: () => ({ run: true, why: 'windows' }), ...more })
+  const book = (...tickets) => fs.writeFileSync(file, JSON.stringify({ tickets: tickets.map((b, i) => ({ id: 'b' + i, branch: 'claude/walker', session: 's', kind: 'walk a.mjs', v: 2,
+    type: 'walk', places: b.type === 'light' ? 0 : 1, numbers: b.type === 'light' ? [] : [i + 1], started: Date.now(), last: Date.now(), pid: process.pid, ...b })) }))
+  const lines = event => { try { return fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').flatMap(x => { try { return [JSON.parse(x)] } catch { return [] } }).filter(x => !event || x.event === event) } catch { return [] } }
+  const cli = (args, env = {}, cwd = dir) => cp.spawnSync(process.execPath, [GATELOCK, ...args], { cwd, encoding: 'utf8', timeout: 30_000, windowsHide: true, env: { ...process.env, ...env } })
+  return { dir, lock, root, file, pc, book, lines, cli, advance: ms => { ahead += ms } }
+}
+
+// ---- each event's line -------------------------------------------------------------------------------------------------
+test('note: one line, a long command cut, the values of settings left out, never an error', t => {
+  const w = world(t)
+  doorway.note(w.root, { event: 'ask', what: `SECRET_KEY=abc123 $env:OTHER = 'hidden' node --token xyz789 run.mjs --files=src/a.test.ts ` + 'x'.repeat(500) })
+  const [line] = w.lines()
+  assert.ok(line.what.length <= 301, line.what.length)
+  assert.doesNotMatch(line.what, /abc123|hidden|xyz789/)
+  assert.match(line.what, /SECRET_KEY=.*OTHER.*run\.mjs/)
+  assert.ok(Math.abs(line.at - Date.now()) < 5000)
+  doorway.note(join(w.dir, 'places.json', 'nowhere', '\0'), { event: 'ask' })
+})
+test('exec: an ask, its reason and chat, and its end with the code', t => {
+  const w = world(t)
+  const r = w.cli(['exec', 'claude/one — a job', '--chat', '545', '--', 'node -e "process.exit(3)"'])
+  assert.equal(r.status, 3, r.stderr)
+  const [ask] = w.lines('ask'), [end] = w.lines('end')
+  assert.deepEqual([ask.kind, ask.why, ask.branch, ask.session, ask.chat], ['other', 'no-route', 'claude/one', 'me', '545'])
+  assert.match(ask.what, /process\.exit\(3\)/)
+  assert.equal(end.id, ask.id)
+  assert.deepEqual([end.outcome, end.code], ['ran', 3])
+  assert.ok(end.ran > 0 && end.ran < 20_000 && end.waited < 20_000)
+})
+test('exec: a give-up and a refusal are written', t => {
+  const w = world(t)
+  w.book({})
+  const r = w.cli(['exec', 'claude/one — a job', '--', 'node -e "0"'], { PC_WAIT_MS: '300' })
+  assert.equal(r.status, 75, r.stderr)
+  assert.equal(w.lines('end')[0].outcome, 'gave-up')
+  // From a folder GitHub can take: this checkout.
+  assert.equal(w.cli(['exec', 'claude/one — all', '--', 'npm run smoke:tracker'], { PC_WAIT_MS: '300' }, PORT).status, 2)
+  const [no] = w.lines('refused')
+  assert.deepEqual([no.by, no.kind, no.way, no.branch], ['door', 'Tracker smoke', 'run', branchName(PORT, 'claude/one')])
+})
+test('a runner that takes the PC by itself: asked, ended; refused by the door', async t => {
+  const w = world(t)
+  const done = await startHeavy('chosen browser files', w.pc(), { command: 'npx playwright test a b' })
+  done(true)
+  assert.equal(w.lines('ask')[0].kind, 'chosen browser files')
+  assert.deepEqual([w.lines('end')[0].outcome, w.lines('end')[0].code], ['ran', 0])
+  await assert.rejects(startHeavy('unit files', w.pc({ door: () => ({ run: false, text: 'no', code: 1 }) }), { command: 'npx vitest run a b' }))
+  assert.deepEqual([w.lines('refused')[0].kind, w.lines('refused')[0].way], ['unit files', 'send'])
+})
+test("the guard's refusal is written, with GitHub's way where there is one", () => {
+  const told = []
+  const deps = { hasPC: () => true, branch: () => 'claude/one', top: () => resolve(PORT, '..'), config: () => null, remoteSha: () => null, runs: () => [], lock: () => null, note: line => told.push(line) }
+  const ask = command => verdict({ tool_name: 'Bash', cwd: PORT, tool_input: { command } }, deps)
+  assert.ok(ask('npm run smoke:tracker')?.refuse)
+  assert.ok(ask('node --test scripts/a.test.mjs scripts/b.test.mjs')?.refuse)
+  assert.equal(ask('git status'), null)
+  assert.deepEqual(told.map(x => [x.event, x.by, x.way, x.branch]), [['refused', 'guard', 'run', 'claude/one'], ['refused', 'guard', null, 'claude/one']])
+})
+test('waited: only a wait past ten seconds, or one given up', async t => {
+  const w = world(t)
+  await (await startJob({ type: 'light', kind: 'build' }, w.pc())).finish()
+  assert.deepEqual(w.lines('waited'), [])
+  w.book({ places: 12, numbers: Array.from({ length: 12 }, (_, i) => i + 1) })
+  await assert.rejects(w.pc({ waitMs: 200 }).book({ type: 'walk', kind: 'walk b.mjs' }), /PC BUSY/)
+  const [gave] = w.lines('waited')
+  assert.deepEqual([gave.type, gave.kind, gave.outcome, gave.branch], ['walk', 'walk b.mjs', 'gave-up', 'claude/small'])
+  const pc = w.pc(), later = pc.book({ type: 'walk', kind: 'walk c.mjs' })
+  await sleep(300)
+  w.advance(12 * SECOND)
+  w.book()
+  assert.equal((await later).answer, 'GRANTED')
+  assert.equal(w.lines('waited')[1].outcome, 'granted')
+  assert.ok(w.lines('waited')[1].ms >= 12 * SECOND)
+})
+test('inside: a job that runs within a hold says which', async t => {
+  const w = world(t), pc = w.pc()
+  const done = await startHeavy('other', pc, { command: 'bash x.sh' })
+  await startJob({ type: 'light', kind: 'build' }, pc)
+  done(true)
+  const [inside] = w.lines('inside')
+  assert.equal(inside.kind, 'build')
+  assert.match(inside.holder, /claude\/small/)
+})
+test('dropped: a dead place given back is written once', t => {
+  const w = world(t), pc = w.pc()
+  w.book({ pid: dead() })
+  pc.snapshot()
+  w.advance(61 * SECOND)
+  pc.snapshot(); pc.snapshot()
+  assert.deepEqual(w.lines('dropped').map(x => [x.type, x.kind, x.branch, x.why]), [['walk', 'walk a.mjs', 'claude/walker', 'its program had ended']])
+})
+
+// ---- the summary ---------------------------------------------------------------------------------------------------------
+/* a night in small: chat 541's node tests hold the PC twice, a build is held as heavy, one check is refused, one gives up
+   three times, one is stopped part-way, one hold is older code's */
+function night(w) {
+  const now = Date.now(), at = min => now - min * MINUTE
+  const script = join(w.dir, 'tests.sh')
+  fs.writeFileSync(script, 'node --test scripts/a.test.mjs scripts/b.test.mjs\n')
+  const hold = (id, start, ran, more, waited = 0) => [
+    { at: at(start) - waited, event: 'ask', id, kind: 'other', why: 'no-route', session: id, ...more },
+    { at: at(start) + ran * MINUTE, event: 'end', id, outcome: 'ran', waited, ran: ran * MINUTE, code: 0 }]
+  const gaveUp = (id, start) => [{ at: at(start), event: 'ask', id, kind: 'other', why: 'no-route', branch: 'claude/two', what: 'node x.mjs' }, { at: at(start) + 5 * MINUTE, event: 'end', id, outcome: 'gave-up', waited: 5 * MINUTE, ran: 0 }]
+  const lines = [
+    ...hold('old', 60 * 20, 30, { branch: 'claude/yesterday', what: 'node old.mjs' }),
+    ...hold('a', 300, 40, { branch: 'claude/limits', chat: '541', what: 'node --test scripts/a.test.mjs scripts/b.test.mjs' }, 2 * MINUTE),
+    ...hold('b', 240, 20, { branch: 'claude/limits', chat: '541', what: `bash ${script}` }),
+    { at: at(239), event: 'inside', kind: 'build', holder: 'claude/limits — tests' },
+    ...hold('c', 200, 17, { branch: 'claude/two', what: 'npm run build && echo done' }),
+    { at: at(199), event: 'inside', kind: 'build', holder: 'claude/two — a build' },
+    ...hold('d', 150, 5, { branch: 'claude/two', why: 'timing', kind: 'speed check', what: 'npm run perf' }),
+    { at: at(140), event: 'refused', by: 'guard', kind: 'unit files', way: 'send', branch: 'claude/two' },
+    { at: at(139), event: 'refused', by: 'door', kind: 'unit files', way: 'send', branch: 'claude/two' },
+    { at: at(138), event: 'refused', by: 'guard', kind: 'node tests', way: null, branch: 'claude/two' },
+    ...gaveUp('e', 130), ...gaveUp('f', 120), ...gaveUp('g', 110),
+    { at: at(100), event: 'ask', id: 'h', kind: 'other', why: 'no-route', branch: 'claude/three', what: 'node y.mjs' },
+    { at: at(90), event: 'waited', type: 'walk', kind: 'walk z.mjs', ms: 3 * MINUTE, outcome: 'granted', branch: 'claude/three' },
+    { at: at(80), event: 'dropped', type: 'walk', kind: 'walk q.mjs', branch: 'claude/three', why: 'its program had ended' },
+    { at: at(70), event: 'dropped', type: 'walk', kind: 'walk r.mjs', branch: 'claude/three', why: '45 minutes' },
+  ]
+  fs.writeFileSync(join(w.root, 'door.jsonl'), lines.map(x => JSON.stringify(x)).join('\n') + '\n{"half a li\n')
+  const ended = (start, ran) => new Date(at(start) + ran * MINUTE).toISOString()
+  fs.writeFileSync(join(w.dir, 'lock-history'), [{ kind: 'node --test a b', ms: 40 * MINUTE, ended: ended(300, 40) }, { kind: 'an old check', ms: 9 * MINUTE, ended: ended(50, 9) }].map(x => JSON.stringify(x)).join('\n') + '\n')
+  w.book({ started: now - 50 * MINUTE, kind: 'walk stuck.mjs' })
+}
+test('report --json answers the three questions of a night', t => {
+  const w = world(t)
+  night(w)
+  const r = w.cli(['report', '--json'])
+  assert.equal(r.status, 0, r.stderr)
+  const got = JSON.parse(r.stdout)
+  // who had the PC
+  assert.deepEqual(got.had.by.map(x => [x.who, x.min]), [['chat 541 (claude/limits)', 60], ['claude/two', 22], ['older code', 9]])
+  assert.deepEqual(got.had.reasons, { 'no-route': 77, timing: 5 })
+  assert.equal(got.had.longest[0].min, 40)
+  assert.equal(got.had.longest.length, 5)
+  assert.deepEqual(got.had.typed.map(x => [x.why, x.what]), [['timing', 'npm run perf']])
+  // who waited
+  const two = got.waited.find(x => x.who === 'claude/two'), three = got.waited.find(x => x.who === 'claude/three')
+  assert.deepEqual([two.asks, two.min, two.gaveUp], [5, 15, 3])
+  assert.deepEqual([three.stopped, three.small], [1, 3])
+  // what went, and what should have gone, elsewhere
+  assert.deepEqual(got.sent, { 'unit files': 2 })
+  assert.deepEqual(got.noRoute.map(x => [x.kind, x.min]), [['node tests', 60], ['other', 17]])
+  assert.deepEqual(got.onlySmall.map(x => [x.who, x.min]), [['claude/two', 17]])
+  assert.deepEqual(got.olderCode, { holds: 1, min: 9 })
+  // dead or stuck
+  assert.deepEqual(got.dropped, { 'its program had ended': 1, '45 minutes': 1 })
+  assert.deepEqual(got.oldNow.map(x => x.kind), ['walk stuck.mjs'])
+})
+test('report in plain words; --since shows any window', t => {
+  const w = world(t)
+  night(w)
+  const all = w.cli(['report']).stdout
+  assert.match(all, /Had the whole PC: 1 h 31 min/)
+  assert.match(all, /chat 541 \(claude\/limits\).*60 min/)
+  assert.match(all, /claude\/two.*gave up 3 times/)
+  assert.match(all, /walk stuck\.mjs/)
+  assert.doesNotMatch(all, /undefined|NaN|\[object/)
+  const last = JSON.parse(w.cli(['report', '--json', '--since', new Date(Date.now() - 155 * MINUTE).toISOString()]).stdout)
+  assert.deepEqual(last.had.reasons, { timing: 5 })
+  assert.equal(w.cli(['report', '--since', 'banana']).status, 2)
+})
+test('report on a quiet PC says so', t => {
+  const w = world(t)
+  const r = w.cli(['report'])
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /Nobody had the whole PC/)
+  assert.doesNotMatch(r.stdout, /undefined|NaN/)
+})
+test('report --morning is given once; a later caller sees when, and only what is new', t => {
+  const w = world(t)
+  night(w)
+  assert.match(w.cli(['report', '--morning', '--chat', '600']).stdout, /1 h 31 min/)
+  assert.equal(w.lines('morning').length, 1)
+  const again = w.cli(['report', '--morning', '--chat', '601']).stdout
+  assert.match(again, /given at \d\d:\d\d by chat 600/)
+  assert.match(again, /Nobody had the whole PC/)
+})
+test('report --morning moves a record past 10 MB aside, and still reads it', t => {
+  const w = world(t)
+  night(w)
+  fs.appendFileSync(join(w.root, 'door.jsonl'), ('x'.repeat(1023) + '\n').repeat(10 * 1024 + 1))
+  w.cli(['report', '--morning'])
+  assert.ok(fs.statSync(join(w.root, 'door.jsonl')).size < 10_000)
+  assert.match(w.cli(['report']).stdout, /1 h 31 min/)
+})
+
+// ---- status --------------------------------------------------------------------------------------------------------------
+test('status: ages, a dead booking, the line, and not to poll', t => {
+  const w = world(t)
+  w.book({ started: Date.now() - 12 * MINUTE }, { kind: 'walk dead.mjs', pid: dead(), deadAt: Date.now() - 20 * SECOND })
+  const e = doorway.joinLine(w.root, { branch: 'claude/heavy', session: 'h', what: 'node --test a b' })
+  const gone = doorway.joinLine(w.root, { branch: 'claude/away', session: 'x', what: 'npm run x' })
+  doorway.leaveLine(w.root, gone, true)
+  const out = w.cli(['status']).stdout
+  assert.match(out, /walk a\.mjs.*12 min/)
+  assert.match(out, /walk dead\.mjs.*program ended, frees at \d\d:\d\d/)
+  assert.match(out, /in line.*claude\/heavy.*node --test a b.*waiting now/)
+  assert.match(out, /in line.*claude\/away.*away/)
+  assert.match(out.trim().split('\n').at(-1), /Do not poll this/)
+  doorway.leaveLine(w.root, e)
+})
+test("status: a hold's true age, and the small jobs it is finishing", t => {
+  const w = world(t)
+  fs.mkdirSync(w.lock)
+  fs.writeFileSync(join(w.lock, 'owner.txt'), `claude/heavy — checks\nstarted: ${new Date(Date.now() - 25 * MINUTE).toISOString()}\nsession: h\nholder-pid: ${process.pid}\nkind: x\nwaiting: drain\n`)
+  w.book({ type: 'light', kind: 'install' })
+  const out = w.cli(['status']).stdout
+  assert.match(out, /held by claude\/heavy.*\(25 min\)/)
+  assert.match(out, /finishing small jobs first: install \(claude\/walker\)/)
+})
