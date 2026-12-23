@@ -13,7 +13,7 @@ import { DAYSWIN, INPEDIT, setDaysWin, setInpEdit } from './pops'
 import { INPUTS } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { PLANPUCKS, addPlanPuck } from '../state/plan'
-import { notify } from '../state/store'
+import { notify, subscribe } from '../state/store'
 import { drawnAt, standsAt } from './layers'
 import { openChanges } from './changesopen'
 import { openDayPanel } from '../leavewar/ui/daypanelopen'
@@ -322,7 +322,12 @@ describe('a man carried off his note, a newer window up', () => {
       expect(!!tid('win-inputedit'), 'the premise: the newer window is up').toBe(true)
       const at = (type: string, x: number) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: x, clientY: 5 })
       const name = $('[data-testid="win-inputsday"] .ic-secpk[data-pkidx="0"] .puck')!
+      /* (a browser redraws in the middle of a press and the tests' page only after it, so what is held here is that the press asks for no redraw) */
+      let redraws = 0
+      const stop = subscribe(() => { redraws++ })
       await act(async () => { name.dispatchEvent(at('pointerdown', 5)) })
+      stop()
+      expect([redraws, standsAt(tid('win-inputsday')!)! > standsAt(tid('win-inputedit')!)!], 'his window comes forward, and nothing under the finger is drawn afresh').toEqual([0, true])
       await act(async () => { window.dispatchEvent(at('pointermove', 40)) })
       expect(document.body.classList.contains('ic-dragging'), 'he is in the hand').toBe(true)
       await escape()
