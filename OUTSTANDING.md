@@ -614,7 +614,8 @@ From `raptor-port/docs/handpass/2026-12-23-lw-month-line.md`, each older than th
 7. The corner still reads the old year while 1 January stands just right of the names.
 8. Not reproduced, from a code read: changing a posting that has run (another choice, or a later date) lifts the archive without asking whether the callsign has since been taken, as "Undo post out" does ask (`leavewar/sync.ts` postOut). A failing unit test first; near the multi-squadron work.
 9. The grid settles 13 to 25px up or down as the fingers lift from a pinch.
-10. Not a fault, left over from [LW-MONTH-EDGES]: the design guide's colour table is still to gain the cyan month line (D3024), a working-guide change with its two reads.
+10. From a code read, not run: under the band shown when a squadron changes at midnight, "Close" saves words typed in the window of dragged days, where D2243 says nothing is saved; the one-day window asks `warBand()` and `SelectSheet.tsx` keepWords does not. The fix is one line and its test is written (`D:/raptor-work/find-your-way/lw/read4-opus.md`); the multi-squadron branches change that file.
+11. Not a fault, left over from [LW-MONTH-EDGES]: the design guide's colour table is still to gain the cyan month line (D3024), a working-guide change with its two reads.
 **Place:** low, with the next Leave War batch; 8 first if it reproduces.
 
 ### [PINCH-PAGE-LEFT] A page left in the middle of a zoom (from a code read, 23 Dec 26; not reproduced)
