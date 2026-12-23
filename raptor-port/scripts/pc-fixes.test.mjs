@@ -194,7 +194,7 @@ test('D4424 the PC status says where the work goes only while another chat holds
   const quiet = (owner, why) => {
     fs.writeFileSync(join(lock,'owner.txt'),owner)
     const out = say()
-    assert.match(out,/^held by/,why)
+    assert.match(out,why==='dead'?/^free: left over from claude\/other/:/^held by/,why)
     assert.doesNotMatch(out,/cloud-walks-how-to/,why)
   }
   process.env.CLAUDE_CODE_HOST_SESSION_ID = 'mine'
@@ -675,7 +675,7 @@ function npmProbe(t) {
   fs.mkdirSync(bin,{recursive:true})
   fs.writeFileSync(join(cwd,'package.json'),'{"type":"module"}')
   fs.mkdirSync(join(cwd,'scripts/ci'))
-  for (const name of ['pc-browser','pc-places','gatelock','pc-record','pc-install','pc-door','ci/tests-form']) {
+  for (const name of ['pc-browser','pc-places','gatelock','pc-record','pc-install','pc-door','start-words','ci/tests-form']) {
     fs.copyFileSync('scripts/'+name+'.mjs',join(cwd,'scripts',name+'.mjs'))
   }
   const cli = join(bin,'npm-cli.js')
@@ -3389,7 +3389,7 @@ if(opts.noKill){
 }
 if(opts.sigintAfter!=null){
   const sp=cp.spawn
-  cp.spawn=(...a)=>{const p=sp(...a);if(String(a[0]).includes(opts.tag))setTimeout(()=>process.emit('SIGINT'),opts.sigintAfter);return p}
+  cp.spawn=(...a)=>{const p=sp(...a);if([a[0]].concat(a[1]).join(' ').includes(opts.tag))setTimeout(()=>process.emit('SIGINT'),opts.sigintAfter);return p}
 }
 syncBuiltinESMExports()`
 const p6Within = (p, ms) => Promise.race([p, sleep(ms, undefined, { ref: false }).then(() => { throw Error('timed out after ' + ms + ' ms') })])
@@ -3572,7 +3572,7 @@ async function interruptPreview(t, mode) {
       const spawn = cp.spawn
       cp.spawn = (...args) => {
         const p = spawn(...args)
-        if (String(args[0]).includes(opts.tag)) p.once('close', interrupt)
+        if ([args[0]].concat(args[1]).join(' ').includes(opts.tag)) p.once('close', interrupt)
         return p
       }
       syncBuiltinESMExports()
@@ -4021,7 +4021,7 @@ function blindLauncher(dir, mode) {
     process.argv = mode === 'interrupt'
       ? [process.execPath, gl, 'run', '--why', 'windows', '--logs',
          ${JSON.stringify(join(dir, 'logs'))}]
-      : [process.execPath, gl, 'exec', 'blind - test', '--', 'demo']
+      : [process.execPath, gl, 'exec', 'blind - test', '--', process.execPath]
     await import('./scripts/gatelock.mjs')
   `
   return cp.spawnSync(process.execPath,
@@ -4054,7 +4054,7 @@ test('READ 2 an interrupt whose tree kill takes over half a second still release
 const ss=cp.spawnSync
 cp.spawnSync=(c,...a)=>{const r=ss(c,...a);if(c==='taskkill')Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,600);return r}
 const sp=cp.spawn
-cp.spawn=(...a)=>{const p=sp(...a);if(String(a[0]).includes(process.env.P6_TAG))setTimeout(()=>fs.stat('.',()=>process.emit('SIGINT')),800);return p}
+cp.spawn=(...a)=>{const p=sp(...a);if([a[0]].concat(a[1]).join(' ').includes(process.env.P6_TAG))setTimeout(()=>fs.stat('.',()=>process.emit('SIGINT')),800);return p}
 syncBuiltinESMExports()`)
   let text = ''
   const child = cp.spawn(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs', 'scripts/gatelock.mjs', 'exec', 'test — heavy',
