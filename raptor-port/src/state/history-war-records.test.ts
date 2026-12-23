@@ -28,11 +28,11 @@ const given = (posted = false) => {
 }
 
 describe('what Kestrel presses', () => {
-  it('his waiting bid deleted, by itself and in a cleared range', () => {
+  it('his waiting bid deleted by itself', () => {
     given(); expect(setCell(OSPREY, D(22), '')).toBe(true)
     expect(kept()).toEqual([['149', 'Leave War · Osprey · LL 22 Jul: deleted', D(22)]])
   })
-  it('…in a cleared range', () => {
+  it('his waiting bid deleted in a cleared range', () => {
     given(); expect(clearCells([21, 22].map(n => ({ personId: OSPREY, date: D(n) }))).written).toBe(1)
     expect(kept()).toEqual([['149', 'Leave War · Osprey · LL 22 Jul: deleted', D(22)]])
   })
