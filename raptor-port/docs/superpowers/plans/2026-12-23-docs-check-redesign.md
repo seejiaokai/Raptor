@@ -47,7 +47,7 @@ Two blind reads of chat 537's first build found three fixes that covered only th
 
 **Design: plain copies.**
 - `docs-guard.held.yml` and `deploy.held.yml` hold every line that does something. Of `deploy.yml`: all above the jobs, the first job ("what changed") and the job "checks passed". The gate jobs change with the tests and are not held.
-- Any difference is refused. The message names the first line that differs in both files, and says what to do. Comments, blank lines and line ends do not count; white space at a line's start or end does, and both lines are printed so that it shows.
+- Any difference is refused. The message names the first line that differs in both files, and says what to do. Comments, blank lines and line ends do not count; white space at a line's start or end does, and both lines are printed whole, so that a space or an indent shows (a no-break space or a byte-order mark still does not: point (e) of the item).
 - The first job of "checks passed" compares `docs-guard.yml` on every pull request. For that its download list in `deploy.yml` names the file, the one line changed under `.github/`; it waits for his "merge live".
 - `checks-passed.test.mjs`, which docs-guard runs, compares both workflows. So emptying either check is red in the other.
 - One rule stays, since the copy cannot see a gate job: exactly one job of `deploy.yml` is named "checks passed".
