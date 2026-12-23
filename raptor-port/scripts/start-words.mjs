@@ -64,7 +64,8 @@ export function strayCd(text, cwd = process.cwd()) {
 /* A file named as a program that Windows' shell does not run: it opens it in whatever program is set for that ending, goes on at once, and
    ends well, so a script that never ran counts as passed. The same on every system: one rule, one table of tests. A setting typed in front
    (`A=x.txt node …`) is no program: Windows' shell says so itself, and fails. */
-const notRun = text => stepsOf(text).map(([name = '']) => name.replace(/>.*/, '')).find(name => !/^\w+=/.test(name) && /\.[A-Za-z]\w*$/.test(name) && !/\.(?:exe|com|cmd|bat)$/i.test(name))
+const program = words => /^\d?>/.test(words[0] ?? '') ? program(words.slice(/>$/.test(words[0]) ? 2 : 1)) : (words[0] ?? '').replace(/>.*/, '')
+const notRun = text => stepsOf(text).map(program).find(name => !/^\w+=/.test(name) && /\.[A-Za-z]\w*$/.test(name) && !/\.(?:exe|com|cmd|bat)$/i.test(name))
 /* How a script file must end where a check in it fails: said by every answer that sends a command to one. */
 const ENDS = 'where a check that fails must still end it (&& in Bash, and in a .ps1 the line if ($LASTEXITCODE) { exit $LASTEXITCODE } after each)'
 

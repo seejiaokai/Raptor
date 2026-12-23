@@ -1307,8 +1307,10 @@ test('sixth 4: after a folder step that may have failed, a heavy script is looke
   const w = { ...world(), there: realDeps.there }
   // the chat stands in raptor-port already and types the step again: it fails, the shell stays, the script runs
   for (const [c, tool] of [['cd raptor-port 2>/dev/null; bash scripts/all.sh'], ['cd raptor-port\nbash scripts/all.sh'], ['cd raptor-port || true; ./scripts/all.sh'], ['cd raptor-port; cat scripts/all.sh | bash'], ['cd raptor-port; bash -c "bash scripts/all.sh"'], ['(cd raptor-port; bash scripts/all.sh)'],
-    ['cd raptor-port; cd ..; bash all.sh'], ['cd raptor-port; cd e2e; bash all.sh'], ['pushd raptor-port; pushd e2e; popd; bash scripts/all.sh'], ['cd raptor-port; cd e2e; cd -; bash scripts/all.sh'], ['Set-Location raptor-port; bash scripts/all.sh', 'PowerShell']])
+    ['cd raptor-port; cd ..; bash all.sh'], ['cd raptor-port; cd e2e; bash all.sh'], ['pushd raptor-port; pushd e2e; popd; bash scripts/all.sh'], ['cd raptor-port; cd e2e; cd -; bash scripts/all.sh'], ['cd raptor-port; (cd "' + dir.replace(/\\/g, '/') + '" && ls); bash scripts/all.sh'], ['Set-Location raptor-port; bash scripts/all.sh', 'PowerShell']])
     assert.match(told(c, tool, w, port), /LOCK GUARD/, c)
+  // what the answer says is asked in both folders too: a loop that leaves its checks running is told so, never sent to a file as it is
+  for (const lead of ['', 'cd raptor-port; ']) assert.match(told(lead + 'for t in 1 2; do bash scripts/all.sh & done', 'Bash', w, port), /First change the command[^]*goes on in the background/, lead)
   // once a folder written out whole is stood in, the old one is no guess any more; and a light script stays light
   for (const c of ['cd raptor-port; cd "' + dir.replace(/\\/g, '/') + '"; bash scripts/all.sh', 'cd raptor-port; bash light.sh', 'cd raptor-port; bash none.sh']) assert.equal(told(c, 'Bash', w, port), 'let through', c)
 })

@@ -418,8 +418,8 @@ function ownLine({ cmd, cwd, tool, all = [] }, step, facts, why) {
   // What the launcher would not cover in the steps that will stand behind it is changed first, while this guard still reads them.
   const stop = (list, inFile) => {
     for (const s of list) {
-      const seen = { pipeIn: s.pipeIn }
-      if (!lockNeed(s.w, s.q, s.cwd, () => {}, seen)) continue
+      const { need, seen } = needOf(s)
+      if (!need) continue
       const because = (inFile ? s.leaves : s.left) || seen.left ? LEFT : hasCI(s) && !why && (seen.byVitest || ROUTES[seen.kind]) ? CI_SET : null
       if (because) return { change: 'in "' + cutTo80(s.seg) + '": ' + because }
     }
@@ -469,18 +469,17 @@ function countsItself(step, deps) {
   return !!top && deps.hasPC(resolve(top, 'raptor-port'))
 }
 const cutTo80 = text => (text = text.replace(/\s+/g, ' ')).length > 80 ? text.slice(0, 80) + '…' : text
+/** What a step needs of the PC, and the folder it needs it in. Where nothing heavy can be read in a folder that cannot be seen, the step into
+ *  it may have failed and the script be the one where the shell would still stand: asked there too, by every rule that asks. */
+function needOf(step, warn = () => {}) {
+  let seen = { pipeIn: step.pipeIn }, need = lockNeed(step.w, step.q, step.cwd, warn, seen)
+  if (!need && step.stood) { step = { ...step, cwd: step.stood }; seen = { pipeIn: step.pipeIn }; need = lockNeed(step.w, step.q, step.cwd, warn, seen) }
+  return { need, seen, step }
+}
 /** The reason to refuse a run for the PC lock, or null. `waits`: this call can sit out a wait of five minutes. */
 function lockVerdict(step, deps, typed, warn, waits) {
-  let seen = { pipeIn: step.pipeIn }
-  let gap = false
-  const ask = () => lockNeed(step.w, step.q, step.cwd, () => { gap = true; warn() }, seen)
-  let need = ask()
-  if (!need && step.stood) {
-    // Nothing heavy to be read in a folder that cannot be seen: the step into it may have failed, and the script be this one. Not an
-    // install: in a folder just made it is that folder's own.
-    step = { ...step, cwd: step.stood }; seen = { pipeIn: step.pipeIn }; need = ask()
-    if (need === 'install') return null
-  }
+  let gap = false, need, seen;
+  ({ need, seen, step } = needOf(step, () => { gap = true; warn() }))
   if (!need) return null;
   if (seen.left) step = { ...step, left: true }
   const cur = deps.branch(step.cwd) || '';
