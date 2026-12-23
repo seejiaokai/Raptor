@@ -64,4 +64,4 @@ Two blind reads of chat 537's first build found three fixes that covered only th
 - **Not built, agreed by both:** comparing the self-test's count with a typed number. It would need editing with every new case; the printed count against the handoff's recorded one is the comparison.
 
 ## What is left open
-Filed under [DOCS-GUARD-LEFTOVERS] in `OUTSTANDING.md`: the first proof on GitHub, one pull request that switches off both workflows, a copy changed by rote, and another job reporting as "docs-guard" or "checks passed". Under [RECORDS-MERGE-READS-443]: main's line in a moved block, and the replay's reading of code blocks across git's marks.
+Filed under [DOCS-GUARD-LEFTOVERS] in `OUTSTANDING.md`: the first proof on GitHub (done 23 Dec 26, pull requests 1044 and 1045), and what stays open: one pull request that switches off both workflows, a copy changed by rote, and another job reporting as "docs-guard" or "checks passed". Under [RECORDS-MERGE-READS-443]: main's line in a moved block, and the replay's reading of code blocks across git's marks.
