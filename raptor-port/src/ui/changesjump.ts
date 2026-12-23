@@ -2,7 +2,7 @@
    (3 Nov 26 — React Doctor's only-export-components: the window's file hands out its parts alone, so it can be swapped in
    place while the app is being built). The window asks it for every line (may it go, and where); the tests ask it too. */
 import { DAYS } from '../engine/data'
-import { inpId, inputCoversDate, idsOf, holds } from '../engine/inputs'
+import { inpId, inputCoversDate, inputOnDay, idsOf, holds } from '../engine/inputs'
 import { lineReaches } from '../engine/editlog'
 import { lineInputIn, lineInputOn } from '../engine/lineinput'
 import { posKey } from '../engine/rowids'
@@ -18,6 +18,7 @@ export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: s
        days several inputs hold, and read by its first id alone Friday's line opened Tuesday's leave, and Ranger's old line
        the leave he had since handed to Hunter. None there now: the line is listed, not a button */
     const row = l.rows && l.rows[0] ? l.rows[0] : l
+    const unit = l.rows && l.rows[0] ? l.rows[0].u : undefined   // the squadron whose history the line is in
     const inp: any = pick && days.includes(pick) ? lineInputOn(row, pick) : lineInputIn(row, days)
     if (!inp) return null
     const iid = String(inpId(inp))
@@ -40,7 +41,10 @@ export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: s
     const on = new Set<number>()
     DAYS.forEach((d: any, di: number) => {
       if (di >= days.length) return
-      if (standsOn(d, iid, inp) || (d.dt && inputCoversDate(inp, d.dt))) on.add(di)
+      /* (…a day its dates cover that is the line's squadron's: on a day of another's this schedule does not draw it, and a line
+         shown on a day it left went there, Ranger's leave moved from 149's 17th to the 15th and 16th leading 149 to the 15th) */
+      const theirs = !unit || !days[di] || inputOnDay(inp, unit, days[di])
+      if (standsOn(d, iid, inp) || (d.dt && inputCoversDate(inp, d.dt) && theirs)) on.add(di)
     })
     if (!on.size) return null
     /* one man's row of an input that holds several is named with him (engine/keys.ts iuParts) — the line's own man */

@@ -1383,11 +1383,13 @@ history).
   The gold dots, the bubble, "To go out"'s who and when, the phone's hint and the Leave War's person window ask the same.
   A day between two of a line's runs shows nothing of it. A line about an input as a WHOLE (a shared meeting's hours, a duty with
   ALL AVAIL in it) belongs to the input: it stays under the input's heading as that reads now and still opens it after one of
-  its people leaves or joins. In a squadron the input has left (it had a day there and has none now), its older lines
-  keep the title and kind they were written with and lead nowhere: what it became since is not that squadron's to read (D2243,
-  D4432). The same on one day of it: leave of two men over three days, one taken out and the other gone to another squadron after the
-  first, still opens there on the first day and not on the others. A line that only stands in for another squadron says so itself
-  (`stand`) and leads to its input as ever. The Leave War's person window tells a morning from an afternoon, and two leaves of set hours, by the line's own `part`,
+  its people leaves or joins. **On a day, a line is headed by its input and opens it only where that is a day its
+  squadron has of the input NOW** (`lineinput.ts left`; D2243, D4432, D2194; 24 Dec 26). On any other day of the input the line keeps
+  the title and kind it was written with and leads nowhere: what the input is there is not that squadron's to read. From a day the
+  input is not on at all, it leads to where the input is, on a day that is that squadron's (`changesjump.ts jumpOf`). Nothing is asked of
+  the past, so a line kept in a squadron that only stands in for another (`editlog.ts elogStandIn`) is read there and is no button on
+  the other's days. So leave of two men over three days, one taken out and the other gone to another squadron after the
+  first, still opens there on the first day and not on the others. The Leave War's person window tells a morning from an afternoon, and two leaves of set hours, by the line's own `part`,
   and a mark that names an input marks that one alone. On "Week", with no day picked, a line opens from the first day of the week its input stands on
   (`lineInputIn`), not only from the first day it names. Pins: `state/history-readers.test.ts` (a reader that takes a
   line's first input, or its outer edges, by hand fails there).
@@ -1972,9 +1974,10 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   whichever door (`newNo` in `shows`), and the Calendar asked for from the war's ⚙ Settings is brought forward (`leavewar/sync.ts openDays`).
   A window whose keys go back to its opener asks `keysNow()` which control that was, never `document.activeElement`: with the caret in a
   schedule box, that is the box and not the button pressed. `timingwindow.tsx` alone asks the page: it imports nothing of the app.
-- **"Keep editing" scrolls only what can bring the form into view** (`DiscardCard.tsx`; D3413, 24 Dec 26): the nearest box round it that
-  scrolls, else the page, and nothing for a window fixed to the screen. What reaches the foot of the screen, a window's own shade
-  among them, is never counted as pinned at the top.
+- **"Keep editing" scrolls only what can bring the box he typed in into sight** (`DiscardCard.tsx bringIntoView`, its table at the head;
+  D3413, 24 Dec 26): every box round it that scrolls, innermost first, each against its own inside and under what is stuck at its head.
+  A window fixed to the screen that scrolls itself (the one-day window) is one of them. The page comes last, and never for a box
+  in a window fixed to the screen. What reaches the foot, a window's own shade among them, is never counted as pinned at the top.
   What hangs inside a thing goes before it. Out of sight it is passed
   over, not forgotten, so it holds no press back. **One answer to "can this be seen now?"** (`inSight`), asked by the list, by what holds Tab and
   by the tests' checker; a page that hides a part of itself by its stylesheet says so there (`hidesPart`: the Tracker's Info panel behind its

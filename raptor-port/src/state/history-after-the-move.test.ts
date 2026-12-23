@@ -92,26 +92,60 @@ describe('149 is told while he is to come, and then he stays 142’s: 149’s ol
   })
 })
 
-describe('a line kept in a squadron that only stands in says so on itself, as it is written', () => {
-  const standsIn = () => {
+/* ONE RULE, ASKED OF TODAY (24 Dec 26): a line is headed by its input, and opens it, on a day that is its squadron's of that input NOW, and
+   on no other. Whether the line was that squadron's own or only stood in for another when it was written is asked of nobody: four rounds
+   each found one more order of events in which that was answered wrongly */
+describe('a line is headed by its input and opens it only on a day that is its squadron’s of that input now (D2243, D4432, D2194)', () => {
+  const remark = (who: Who, unit: string, n: number) => reads(who, unit, n).find(r => / · remarks$/.test(String(r[0])))!
+  it('Ranger may not tell 149 of his meeting there, so 142 keeps the line: no day of the meeting is 142’s, and the line is read and opens nothing', () => {
     file({ type: 'Meeting', title: 'Sync', date: 'Jul 17' }); goes(); signInAs('ranger'); wipe(); save({ remarks: 'Private' })
-    return all().filter(r => / · remarks$/.test(r.lbl))
-  }
-  it('Ranger may not tell 149 of his meeting there: 142’s line is marked, and the mark outlives a reload, so it still opens the meeting', () => {
-    expect(standsIn().map(r => [r.u, r.stand])).toEqual([['u142', 1]])
-    expect(reads('hunter', 'u142', 17).filter(r => / · remarks$/.test(String(r[0])))).toEqual([[expect.any(String), 'Input · Ranger · Sync', true]])
+    expect(kept()).toEqual([['142', 'Ranger · Sync 17 Jul · remarks', [17]]])
+    expect(remark('hunter', 'u142', 17)).toEqual(['Ranger · Sync 17 Jul · remarks', 'Input · Ranger · Sync', false])
   })
-  it('a line with even one day of its own squadron’s is no such line: marked so for nobody, and left behind once the meeting goes', () => {
+  it('his meeting of 15 to 17 Jul re-worded by him, one line in 142: it opens from the 15th, 142’s own, and not from the 16th or 17th, 149’s; once the meeting goes from the 15th, from nowhere', () => {
     file({ type: 'Meeting', title: 'Sync', date: 'Jul 15', endDate: 'Jul 17' }); goes(); signInAs('ranger'); wipe(); save({ remarks: 'Private' })
     expect(kept()).toEqual([['142', 'Ranger · Sync 15 Jul–17 Jul · remarks', [15, 16, 17]]])
-    expect(all().map(r => r.stand)).toEqual([undefined])
+    expect([15, 16, 17].map(n => remark('hunter', 'u142', n)[2])).toEqual([true, false, false])
     signInAs('saber'); save({ title: 'Board of inquiry', start: D(16) })
-    const read = reads('hunter', 'u142', 15).filter(r => / · remarks$/.test(String(r[0])))
-    expect(read).toEqual([['Ranger · Sync 15 Jul–17 Jul · remarks', 'Input · Ranger · Sync', false]])
+    expect(remark('hunter', 'u142', 15)).toEqual(['Ranger · Sync 15 Jul–17 Jul · remarks', 'Input · Ranger · Sync', false])
   })
-  it('told to each squadron on its own days: neither is marked', () => {
-    file({ type: 'LL', date: 'Jul 15', endDate: 'Jul 17' }); goes(); wipe(); save({ remarks: 'Family' })
-    expect(all().map(r => [num(r.u), r.stand]).sort()).toEqual([['142', undefined], ['149', undefined]])
+  it('two moves (149 from the 16th, 150 from the 18th), his meeting of 16 to 19 re-worded on the 17th: 149’s line opens it on the 17th, and not on the 18th or 19th', () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 16', endDate: 'Jul 19' }); goes()
+    on(17); signInAs('saber'); expect(moveMan(RANGER, third.u150)).toMatchObject({ ok: true })
+    signInAs('ranger'); wipe(); save({ remarks: 'Hall 3' })
+    expect(all().map(r => r.u)).toEqual(['u149'])
+    expect([17, 18, 19].map(n => remark('osprey', 'u149', n)[2])).toEqual([true, false, false])
+  })
+  it('149’s admin re-titles it once he is 149’s: 142’s line, kept there for 149, does not read the new title', () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 17' }); goes(); signInAs('ranger'); wipe(); save({ remarks: 'Private' })
+    on(16); signInAs('kestrel'); enterSquadron('u149'); save({ title: 'Board of inquiry' })
+    const r = reads('hunter', 'u142', 17)
+    expect(JSON.stringify(r)).not.toMatch(/Board of inquiry/)
+    expect(r.map(x => x[2])).toEqual([false])
+  })
+  it('his move saved, taken back, saved again: both of 142’s lines, the one kept for 149 and the one of its own day in between, keep their own words and open nothing', () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 17' }); goes(); signInAs('ranger'); wipe(); save({ remarks: 'Private' })
+    goes('u142'); expect(homeUnitOf(RANGER, D(17)), 'the move taken back: the 17th is 142’s').toBe('u142')
+    expect(remark('hunter', 'u142', 17)[2], 'while the 17th is 142’s, the older line opens it').toBe(true)
+    signInAs('saber'); save({ remarks: 'Hall 2' })
+    goes(); expect(inputTouches(own(), 'u142'), 'saved again: no day of it is 142’s').toBe(false)
+    signInAs('kestrel'); enterSquadron('u149'); save({ title: 'Board of inquiry' })
+    const r = reads('hunter', 'u142', 17)
+    expect(JSON.stringify(r), 'D4432, D2243: 142 hears no more of it').not.toMatch(/Board of inquiry/)
+    expect(r.map(x => x[2])).toEqual([false, false])
+  })
+  it('his meeting of 15 and 16 Jul made a day longer by him, one line in 142 for all three days: picked on the 17th, 149’s, it opens nothing; with the week looked at it leads to the 15th, 142’s own', () => {
+    file({ type: 'Meeting', title: 'Sync', date: 'Jul 15', endDate: 'Jul 16' }); goes(); signInAs('ranger'); wipe(); save({ end: D(17) })
+    expect(kept()).toEqual([['142', 'Ranger · Sync · dates', [15, 16, 17]]])
+    elogFlush(); signInAs('hunter'); enterSquadron('u142'); elogLoad()
+    const l = linesFor([D(17)]).find(x => / · dates$/.test(x.rows[0]!.lbl))!
+    expect([jumpOf(l, weekDates('13/07/2026'), D(17)), jumpOf(l, weekDates('13/07/2026'), D(16)), jumpOf(l, weekDates('13/07/2026'), null)?.di]).toEqual([null, null, 2])
+  })
+  it('leave of the 17th, 149’s, moved to the 15th and 16th: from the 17th it left, 149’s line leads to the 16th, its own, never to the 15th, 142’s', () => {
+    file({ type: 'LL', date: 'Jul 17' }); goes(); wipe(); save({ start: D(15), end: D(16) })
+    elogFlush(); signInAs('osprey'); enterSquadron('u149'); elogLoad()
+    const l = linesFor([D(17)]).find(x => / · dates$/.test(x.rows[0]!.lbl))!
+    expect(jumpOf(l, weekDates('13/07/2026'), D(17))?.di).toBe(3)
   })
 })
 

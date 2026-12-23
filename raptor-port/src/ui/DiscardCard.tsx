@@ -44,61 +44,94 @@ import { DRAWER, setDrawer } from './pops'
 const MENU_HOSTS = '.sqm-wrap, #drawer .drawer-sqn, #drawer .drawer-panel, .bell-list'
 const TYPED = 'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable]:not([contenteditable="false"])'
 
-/* WHAT STAYS PINNED AT THE TOP while the page scrolls (the top bar, Admin's own strip of jumps on a phone): found by what
-   lies at the top of the screen, never by name — round two's 06A found the strip covering the box when only the top bar
-   was counted. The card's own menu (still open under it) and the form itself are never counted */
-function pinnedOf(el: Element): HTMLElement | null {
-  for (let e: Element | null = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
-    const p = getComputedStyle(e).position
-    if (p === 'fixed' || p === 'sticky') return e as HTMLElement
+/* WHO SCROLLS WHAT, FOR WHICH FORM: one body (24 Dec 26; his D3413 142 A). It was asked of the FORM, answered with one scroller or
+   none, and measured against the screen alone. That failed twice: the page was pulled up for a window fixed to the screen (walks W21,
+   W27), and a Leave War window that is itself the box that scrolls was never moved, its Remarks left out of sight (the read of 24 Dec
+   26). It is asked of the BOX he typed in, of every box that scrolls round it, innermost first, each against its OWN sight:
+
+     the form                                      | scrolled by                 | in sight means                     | what moves
+     on the page (Admin's rows)                    | the page                    | under all pinned at the top of the | the form's top to just under
+                                                   |                             | screen, above its foot             | them; too tall, the box
+     in a box that scrolls, on the page            | that box, then the page     | within the box, under what is      | the same, in each
+                                                   |                             | stuck at its head; then as above   |
+     a window fixed to the screen, nothing in it   | nobody                      | (not asked)                        | nothing, and never the page
+     scrolling (the drag window)                   |                             |                                    |
+     a fixed window that scrolls itself (the one-  | the window                  | within the window, under its own   | the box, by the shorter way;
+     day window grown long, a Tracker window)      |                             | stuck head                         | never the page
+     a fixed window with a box that scrolls in it  | that box (the window too,   | within that box, under what is     | the box (a form lying whole
+     (a floating window's body, a dialog's box,    | where it scrolls as well)   | stuck at its head                  | in the box: by its top);
+     the OIL tracker's list)                       |                             |                                    | never the page
+
+   So the page is scrolled only where nothing round the box is fixed to the screen, and a box out of sight inside a window is brought
+   back by that window's own scroll. */
+type Scroller = HTMLElement | Window
+/** every box that scrolls round `box`, innermost first, up to the window fixed to the screen; then the page, where none is */
+function scrollersOf(box: HTMLElement): Scroller[] {
+  const out: Scroller[] = []
+  for (let e = box.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+    const s = getComputedStyle(e)
+    if (/(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight) out.push(e)
+    /* (a window fixed to the screen is not moved by the page's scroll: the page is never scrolled for a box in one) */
+    if (s.position === 'fixed') return out
+  }
+  return [...out, window]
+}
+/* what stays put at the top of a scroller while it scrolls: of the page, whatever is fixed or stuck (the top bar, Admin's own strip of
+   jumps on a phone); of a box, what is stuck to its head (a window's title strip, a list's heading rows; never a column stuck to its side) */
+function pinnedOf(el: Element, within: HTMLElement | null): HTMLElement | null {
+  for (let e: Element | null = el; e && e !== within && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+    const s = getComputedStyle(e)
+    if (within ? s.position === 'sticky' && s.top !== 'auto' : s.position === 'fixed' || s.position === 'sticky') return e as HTMLElement
   }
   return null
 }
-function pinnedBottom(form: HTMLElement, ignore: HTMLElement | null): number {
-  if (typeof document.elementsFromPoint !== 'function') return 0
-  const xs = [0.2, 0.5, 0.8].map(f => Math.round(window.innerWidth * f))
-  /* WHAT REACHES THE FOOT OF THE SCREEN IS NOT PINNED AT THE TOP (walk W27, 24 Dec 26): nothing can be brought clear below it. A window's
-     own shade is such a thing, fixed over the whole screen and drawn beside the window, not round it: counted, it put every box of the
-     one-day window "out of view", and Keep editing pulled the page up 243 pixels */
-  const foot = document.documentElement.clientHeight || window.innerHeight
-  let bottom = 0
-  for (let y = 1; y < window.innerHeight / 2; y += 6) {
-    let hit = false
-    for (const x of xs) for (const el of document.elementsFromPoint(x, y)) {
-      if (ignore?.contains(el) || form.contains(el)) continue
-      const p = pinnedOf(el)
-      if (!p || p.contains(form) || ignore?.contains(p)) continue
-      const pb = p.getBoundingClientRect().bottom
-      if (Math.ceil(pb) >= foot) continue
-      bottom = Math.max(bottom, pb)
-      hit = true
+/** THE SIGHT A SCROLLER GIVES: from under everything pinned at its top to its foot. Found by what lies there, never by name: round two's
+ *  06A found Admin's strip covering the box when only the top bar was counted. Never counted: the card's own menu (still open under it),
+ *  whatever holds the box, and, where the scroller moves the form whole, the form itself */
+function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTMLElement | null): { top: number; foot: number } {
+  const own = sc instanceof HTMLElement ? sc : null, r = own ? own.getBoundingClientRect() : null
+  const head = own && r ? r.top + own.clientTop : 0, high = own ? own.clientHeight : window.innerHeight
+  const whole = !own || (own !== form && own.contains(form))
+  /* WHAT REACHES THE FOOT IS NOT PINNED AT THE TOP (walk W27, 24 Dec 26): nothing can be brought clear below it. A window's own shade is
+     such a thing, fixed over the whole screen and drawn beside the window, not round it: counted, it put every box of the one-day window
+     "out of view", and Keep editing pulled the page up 243 pixels */
+  const end = own ? head + high : document.documentElement.clientHeight || window.innerHeight
+  let bottom = head
+  if (typeof document.elementsFromPoint === 'function') {
+    const xs = [0.2, 0.5, 0.8].map(f => Math.round((r ? r.left : 0) + (r ? r.width : window.innerWidth) * f))
+    for (let y = head + 1; y < head + high / 2; y += 6) {
+      let hit = false
+      for (const x of xs) for (const el of document.elementsFromPoint(x, y)) {
+        if (ignore?.contains(el) || (whole && form.contains(el)) || (own && (el === own || !own.contains(el)))) continue
+        const p = pinnedOf(el, own)
+        if (!p || p.contains(box) || ignore?.contains(p)) continue
+        const pb = p.getBoundingClientRect().bottom
+        if (Math.ceil(pb) >= end) continue
+        bottom = Math.max(bottom, pb)
+        hit = true
+      }
+      if (!hit && y > bottom) break
     }
-    if (!hit && y > bottom) break
   }
-  return bottom
+  return { top: bottom, foot: head + high }
 }
-/** who can bring the form into view: the nearest box round it that scrolls; the page; or nobody, for a window fixed to the screen is not
- *  moved by the page's scroll, so the page is never scrolled for a form in one */
-function scrollerOf(el: HTMLElement): HTMLElement | Window | null {
-  for (let e: HTMLElement | null = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
-    const s = getComputedStyle(e)
-    if (e !== el && /(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight) return e
-    if (s.position === 'fixed') return null
-  }
-  return window
-}
-/** the form brought into view, only when the box is out of view — the form's top just under everything pinned (06A); a
- *  form taller than the screen, the box itself */
+/** the box brought into sight, only where it is out of it, by each scroller round it in turn. A form the scroller moves whole: its top
+ *  just under everything pinned (06A), and the box itself where the form is too tall. A form that holds the scroller, or is it: the box,
+ *  by the shorter way */
 function bringIntoView(form: HTMLElement, box: HTMLElement, ignore: HTMLElement | null): void {
-  const top = pinnedBottom(form, ignore) + 10
-  const b = box.getBoundingClientRect()
-  if (b.top >= top - 10 && b.bottom <= window.innerHeight) return
-  const f = form.getBoundingClientRect()
-  let dy = f.top - top
-  if (b.bottom - dy > window.innerHeight) dy = b.top - top
-  const sc = scrollerOf(form)
-  if (sc instanceof HTMLElement) sc.scrollTop += dy
-  else sc?.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })
+  for (const sc of scrollersOf(box)) {
+    const own = sc instanceof HTMLElement ? sc : null
+    const { top, foot } = sightOf(sc, form, box, ignore), aim = top + 10
+    const b = box.getBoundingClientRect()
+    if (b.top >= top && b.bottom <= foot) continue
+    let dy: number
+    if (!own || (own !== form && own.contains(form))) {
+      dy = form.getBoundingClientRect().top - aim
+      if (b.bottom - dy > foot) dy = b.top - aim
+    } else dy = b.top < top ? b.top - aim : Math.min(b.bottom - foot + 10, b.top - aim)
+    if (own) own.scrollTop += dy
+    else window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })
+  }
 }
 /** where the keys go back: the box typed in last, inside a form the card named; else the first box of the first form */
 function caretBox(s: DiscardStanding): { box: HTMLElement; form: HTMLElement } | null {

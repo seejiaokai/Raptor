@@ -75,7 +75,6 @@ describe('what is let in beside his leaving', () => {
     ['with a title the leave has not', { iname: 'Board of inquiry' }],
     ['with a part of the day the leave has not', { part: 'am' }],
     ['with a group the leave has not', { grp: 'g' }],
-    ['said to stand in for another squadron', { stand: 1 }],
   ])('refused: a line %s', (_what, more) => { world(); expect(slip(more, leaves)).toEqual(OUT) })
   it('about the whole of it, and marked as his going too: the guard refuses it; the writer keeps his going alone', () => {
     world(); expect(slip({ all: 1 }, leaves)).toEqual({ writer: true, guard: false })

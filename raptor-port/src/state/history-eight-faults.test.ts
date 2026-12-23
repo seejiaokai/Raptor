@@ -94,12 +94,11 @@ describe('H2, by the man himself: Ranger moves his own input from 142’s last d
     expect(kept('142').map(r => String(r[1]).split(' · ').slice(1))).toEqual([[(was as any).title ?? 'LL', 'dates']])
   })
 })
-it('a line kept in 142 because Ranger may not tell 149: 142 never had a day of that meeting, and the line still opens it', () => {
+it('a line kept in 142 because Ranger may not tell 149: no day of that meeting is 142’s, so the line is read there and opens nothing, from the day or from the week', () => {
   across([RANGER], { type: 'Meeting', title: 'Sync', date: 'Jul 17' }); signInAs('ranger'); wipe()
   save({ remarks: 'Private' }, [RANGER]); elogFlush()
   const l = linesFor([D(17)]).find(x => / · remarks$/.test(x.rows[0]!.lbl))!
-  expect([l.rows[0]!.u, !!lineInputOn(l.rows[0]!, D(17)), !!jumpOf(l, weekDates('13/07/2026'), D(17))]).toEqual(['u142', true, true])
-  expect(l.rows[0]!.stand, 'said by the line itself').toBe(1)
+  expect([l.rows[0]!.u, !!lineInputOn(l.rows[0]!, D(17)), !!jumpOf(l, weekDates('13/07/2026'), D(17)), !!jumpOf(l, weekDates('13/07/2026'), null)]).toEqual(['u142', false, false, false])
 })
 
 describe('H3: a meeting Ranger has left, and 149 with him: 149’s old lines keep their own words and open nothing (D2243, D4432)', () => {

@@ -4657,9 +4657,8 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   - **Days they may not tell go to one stand-in, or nowhere** (`engine/editlog.ts elogStandIn`; D2194, 24 Dec 26). A line about a
     Leave War's own record (a bid, a posting, an award, a typed balance, a grade): that war's squadron, handed on by its writer as
     `war`, which is not saved. Any other line about a man: the squadron that is his today. Never the giver's own squadron as
-    such, nor the one on screen. Such a copy says so itself (`stand: 1`, written once, by the teller, where it is known; 24 Dec 26):
-    it leads to its input though that squadron has no day of it. No reader works it out again from the roster, which a move saved, put
-    off or taken back since would answer otherwise.
+    such, nor the one on screen. Such a copy carries no mark of it: a reader asks only whose day it is of the input now, so it is
+    read there and opens nothing (`engine/lineinput.ts left`; `ui-contracts.md`, the changes window; 24 Dec 26).
   - **A person's own leave refused whole is asked again, cut to its days still to come that are, or were, leave** (D4418, D4432;
     24 Dec 26), so leave made a medical a day longer is still told in the next squadron on its leave days. The right is no wider:
     `elogOwnLeaveOk` answers for the shorter copy as for any. The price: the added day, which never was leave, shows no line there.
@@ -4687,8 +4686,10 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     (`engine/lineinput.ts`: `lineIds`, `lineNames`, `lineInputOn`, `lineInputIn`; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
   - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any
     test it works out from the saved records what the history should say and to whom, and fails on a false, missing, doubled or
-    misplaced line, on one told to a squadron with nobody of it, on an older line that no longer leads to its input, on a squadron
-    told more than that the input left it (rule 13; who had a day of it is noted as each line is kept, and asked day by day), on a line of the wrong part of the day (14) and on a bid gone with no line
+    misplaced line, on one told to a squadron with nobody of it, on an older line that no longer leads to its input (6), on a squadron
+    told more than that the input left it, and on ANY line, older or new, that is headed by its input or opens it on a day of it that is
+    not that squadron's now (13; asked of the newest 24 about the input, from its people and the roster as they are, nothing remembered),
+    on a line of the wrong part of the day (14) and on a bid gone with no line
     marked so (15). A new saved collection does not compile until it answers there.
   - Not built: the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
     `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`.

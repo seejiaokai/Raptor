@@ -173,7 +173,6 @@ describe('each check refuses by itself', () => {
     ['1: about a figure of his', { fld: 'balance' }],
     ['1: an Undo’s', { rv: 'undo', steps: ['x.s1'] }],
     ['1: about an input as a whole', { all: 1 }],
-    ['1: said to stand in for another squadron', { stand: 1 }],
     ['2: about another man', { sub: 'prowler' }],
     ['3: on a day that is 142’s', { date: D(15), end: D(15) }],
     ['3: on 142’s last day and 149’s first', { date: D(15), end: D(16) }],

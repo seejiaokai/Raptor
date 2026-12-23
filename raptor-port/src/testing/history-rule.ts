@@ -22,15 +22,13 @@
                       those it holds now, on the days it left those who had them; never one put in or taken out by it. Its row says
                       whether it is about the whole of the input or about one man. Where its giver may not tell that squadron: a line
                       about a record of a Leave War, in that war's squadron; any other, in one that is one of its own men's today;
-                      never in the giver's, or the one on screen, as such (D2194). Such a line is marked as standing in, and no line
-                      that had a day of that squadron's is
+                      never in the giver's, or the one on screen, as such (D2194)
    5 reversal         an Undo or a Redo is told on its step's own days, squadron by squadron, and on no other; a step that did
                       nothing but place waiting bids has none (D4435)
-   6 readers          a line whose man still has that day in an input it names is headed with him, and its tap goes there; one about
-                      an input as a whole is headed as the input reads now; so with no day picked; and an OLDER line about an
-                      input this press changed still leads to it, unless it is a man's who no longer has it, or its squadron had
-                      a day of it as the line was kept (noted then, whatever the roster became since) and has none left, or not that
-                      day of it (D2243, D4432)
+   6 readers          a line whose man still has that day in an input it names, the day being its squadron's of that input, is headed
+                      with him, and its tap goes there; one about an input as a whole is headed as the input reads now; so with no
+                      day picked; and an OLDER line about an input this press changed still leads to it, unless it is a man's who no
+                      longer has it, or its squadron has no day of it now, or none in the week on screen (D2243, D4432)
    7 cost             a line keeps runs of days, never a list of them, and no two of its runs touch
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
    9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there; on a day his giver may not tell
@@ -40,8 +38,10 @@
    11 which half      a line about leave of his that was and is one half of a day says that half (D4419)
    12 not deleted     no line says a bid was deleted where what it became stands
    13 left behind     a squadron with no day of an input left is told of its days and of nothing else, under one who was in it, by his
-                      name; no line there, its row, its heading and its Undo included, names what the input is now, and no older
-                      line there leads to it (D4432), nor on a day of it that is no longer that squadron's
+                      name; no line there, its row, its heading and its Undo included, names what the input is now; and NO line of any
+                      squadron, older or this press's own, kept as its own or standing in for another, is headed by the input or
+                      leads to it from a day of it that is not that squadron's NOW (D4432, D2194). Asked of the people in it and the
+                      roster as they are, here; nothing is remembered of what the roster was when a line was kept
    14 which part      a line about leave names a part of the day that leave has, its hours where they were set (D4434); its row
                       keeps the part it says; its tap goes to the leave of that part; and a row about anything else keeps no part
    15 a bid gone      a waiting bid that went, and became nothing, is marked as gone, by its code (D1460, D1480)
@@ -77,8 +77,6 @@ type Mods = {
 }
 let X: Mods | null = null
 let KEPT = new WeakMap<object, ELogRow[]>()
-/* had the line's squadron a day of what it is about, asked as the line was kept and never again: the roster moves on (rules 4, 6, 13) */
-const HAD = new WeakMap<ELogRow, boolean>()
 const FAILS: string[] = []
 /* A TEST THAT MAKES UP AN UNDO'S LINE ITSELF, to see it kept out (state/history-reversal.test.ts), says so: rule 5 is not asked
    of the rest of that test, whose Undo lines are not the app's */
@@ -138,15 +136,17 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const group = <T,>(xs: readonly T[], key: (x: T) => string) => { const by = new Map<string, T[]>(); for (const x of xs) { const k = key(x), l = by.get(k); if (l) l.push(x); else by.set(k, [x]) } return (k: string) => by.get(k) ?? [] }
   const ofRef = group([...B, ...A], h => h.ref), ofMan = group([...B, ...A], h => h.man), linesOf = group(mine, r => String(r.sub ?? ''))
   const recordsOf = (r: ELogRow) => m.L.lineIds(r).flatMap(i => ofRef(m.M.inputRef(i)))
-  /* (one that stands in for another never had a day; an older line this file never saw kept is taken at its own word) */
-  for (const r of mine) if (r.iid && !HAD.has(r)) HAD.set(r, !r.sub || !!m.I.placeholderOf({ people: [{ p: r.sub }] }) || Object.values(m.E.lineRuns(r)).flat().some(([f, t]) => [f, ...m.R.homeChangesOf(r.sub, f, t)].some(d => m.R.homeUnitOf(r.sub, d) === r.u)))
-  const hadDay = (r: ELogRow) => HAD.get(r) ?? !r.stand
-  const leftIt = (r: ELogRow, x: any, day?: string) => {
-    if (!r.u || !hadDay(r)) return false
-    if (!m.I.inputTouches(x, r.u)) return true
-    const sp = day && m.I.inputSpanIso(x), men = m.I.idsOf(x).map(String).filter((p: string) => !m.I.placeholderOf({ people: [{ p }] }))
-    return !!sp && sp[0] <= day && day <= sp[1] && (men.length ? !men.some((p: string) => m.R.homeUnitOf(p, day) === r.u) : m.I.inputUnitOf(x) !== r.u)
+  /* HAS A SQUADRON, NOW, THE DAY ASKED OF AN INPUT (no day asked, or one the input is not on: any day of it)? The check's own answer, from
+     the people in it and the roster as they are, never the reader's (engine/lineinput.ts), and nothing remembered: rules 6 and 13 */
+  const namedIn = (x: any): string[] => m.I.idsOf(x).map(String).filter((p: string) => !m.I.placeholderOf({ people: [{ p }] }))
+  const sqnHas = (u: string, x: any, day?: string): boolean => {
+    const sp = m.I.inputSpanIso(x), men = namedIn(x)
+    if (!sp) return false
+    if (!men.length) return m.I.inputUnitOf(x) === u
+    if (day && sp[0] <= day && day <= sp[1]) return men.some(p => m.R.homeUnitOf(p, day) === u)
+    return men.some(p => [sp[0], ...m.R.homeChangesOf(p, sp[0], sp[1])].some(d => m.R.homeUnitOf(p, d) === u))
   }
+  const leftIt = (r: ELogRow, x: any, day?: string) => !!r.u && !sqnHas(r.u, x, day)
   const say = (rule: number, text: string) => bad.push(`rule ${rule}: ${text}`)
   const show = (r: ELogRow) => `"${r.lbl}: ${r.from} → ${r.to}" (${r.u}, ${name(String(r.sub ?? ''))}, ${JSON.stringify(m.E.lineRuns(r))})`
 
@@ -162,7 +162,8 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
         && A.some(a => a.ref === h.ref && a.man === h.man && on(a, d) && w.read(a.says) === r.to))
       const handed = () => B.some(h => w.read(h.says) === r.from && !A.some(a => a.ref === h.ref && B.some(b => b.ref === a.ref && b.man === a.man))
         && A.some(a => a.ref === h.ref && a.man === r.sub && on(a, d) && w.read(a.says) === r.to))
-      if (!was.some(h => A.some(a => NEXT.get(h)!.has(a.ref) && (h.man === r.sub || a.man === r.sub) && w.read(a.says) === r.to)) && !arrived() && !handed()) say(1, `${show(r)} is not so on ${d}`)
+      /* (under one who had no part of it before: only on a day he has it now. Handed over and moved, it was told on the old man's day) */
+      if (!was.some(h => A.some(a => NEXT.get(h)!.has(a.ref) && (h.man === r.sub || (a.man === r.sub && on(a, d))) && w.read(a.says) === r.to)) && !arrived() && !handed()) say(1, `${show(r)} is not so on ${d}`)
     }
   }
   /* 3 */
@@ -204,8 +205,6 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
       if (hs.some(u => !may(u!, d)) && standsIn) continue
       say(4, `${show(r)} is told in a squadron that has nobody of it on ${d}: ${hs.join(', ')}`)
     }
-    if (r.stand && HAD.get(r)) say(4, `${show(r)} is marked as standing in, in a squadron that had a day of it`)
-    if (now && r.u && !r.stand && ![a, b].some(x => x && m.I.inputTouches(x, r.u))) say(4, `${show(r)} is kept in a squadron no day of its input is, or was, and is not marked as standing in`)
     const there = (p: string) => told.some(d => { const u = m.R.homeUnitOf(p, d); return !u || u === r.u })
     const men = [...new Set(r.fld === 'whose' ? [...about.now, ...about.was] : about.now)].filter(p => !isCrowd(p) && (m.P.PEOPLE as any)[p])
     /* (a hand-over is under the one who has it now, ALL AVAIL too) */
@@ -312,13 +311,17 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
       if (leak) say(13, `${show(r)} tells a squadron it has left what it is now: "${leak}" in ${seen}`)
     }
   }
-  /* …and an OLDER line of a squadron with no day of it left neither follows it nor is headed by it */
+  /* …and NO line about it, older or this command's own, in whichever squadron and however it came to be kept there, is headed by it or
+     leads to it from a day that is not that squadron's of it now: every such line is asked (the newest alone was, and an older one
+     kept as standing in went on following the input behind it), at its runs' edges and where one of its people changes squadron */
   for (const c of carried.filter(x => x.collection === 'inputs' && x.after).slice(0, 2)) {
-    const goneOn = (r: ELogRow) => { const now = m.E.lineRuns(r).now; return leftIt(r, c.after) ? now[0]?.[0] : now.flat().find(d => leftIt(r, c.after, d)) }
-    const older = (r: ELogRow) => !r.rv && !rows.includes(r) && r.u && r.sect === 'abs' && m.L.lineNames(r, String(c.id))
-    const q = [...TOLD].reverse().find(r => older(r) && (leftIt(r, c.after) || goneOn(r)))
-    const day = q && goneOn(q)
-    if (q && (m.L.lineItem(q, day).inp || m.L.lineInputOn(q, day))) say(13, `the older line ${show(q)} is headed by, or leads to, what its input is now, though ${q.u} has no day of it, or not ${day}`)
+    const x: any = c.after, about = TOLD.filter(r => !r.rv && !!r.u && r.sect === 'abs' && m.L.lineNames(r, String(c.id))).slice(-24)
+    for (const q of about) {
+      const now = m.E.lineRuns(q).now, gone = leftIt(q, x)
+      const day = gone ? now[0]?.[0] : now.flatMap(([f, t]) => [f, t, ...namedIn(x).flatMap(p => m.R.homeChangesOf(p, f, t))]).find(d => leftIt(q, x, d))
+      if (!gone && !day) continue
+      if (m.L.lineItem(q, day).inp || m.L.lineInputOn(q, day)) { say(13, `the line ${show(q)} is headed by, or leads to, what its input is now, though ${q.u} has ${gone ? 'no day of it' : `not ${day} of it`}`); break }
+    }
   }
   /* 14 — the part of the day (D4419, D4434): one of the leave's own, kept on the row as it is said, and the tap goes to the leave of that part */
   const PART = /\((AM|PM|\d\d:\d\d–\d\d:\d\d)\)/g
@@ -364,6 +367,8 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     let q: ELogRow | undefined
     for (let i = m.E.ELOG.rows.length - 1; i >= 0 && !q; i--) { const r = m.E.ELOG.rows[i]!; if (!r.rv && !rows.includes(r) && r.sect === 'abs' && m.L.lineNames(r, String(x.iid))) q = r }
     if (!q || m.L.lineIds(q).length > 1 || leftIt(q, x) || !(q.all || (q as any).one || !q.sub || m.I.holds(x, q.sub))) continue
+    /* (it leads to a day that is its squadron's of the input: none in the week on screen, and it is no button) */
+    if (q.u && !week.some(d => sp[0] <= d && d <= sp[1] && sqnHas(q.u!, x, d))) continue
     if (!m.J.jumpOf({ rows: [q], iid: q.iid } as any, week, null)) say(6, `the older line ${show(q)} no longer leads to its input, which stands from ${sp[0]} to ${sp[1]}`)
   }
   return bad

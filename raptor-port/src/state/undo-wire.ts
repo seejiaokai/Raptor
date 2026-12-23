@@ -168,9 +168,37 @@ const callsignOf = (pid?: string): string | undefined => pid ? PEOPLE[pid]?.cs :
 const requests = (value: unknown): RequestRec[] => Array.isArray(value) ? value.filter(r => r?.kind === 'request') : []
 const liveHours = (bids: RequestRec[]) => bids.filter(r => r.state !== 'refused').map(r => requestWin(r.code))
 
-// The filer wins over a later edit. If the hours already stood at the
-// step, keep the newest change to that bid or leave on those hours.
-// Null: nobody touched them since (the stream keeps the whole session).
+// D4093's ONE FACT: the leave on these hours now that the SAME record did
+// not hold there at the step. Everything done since is folded to one net
+// change a record (its first image before, its last after), as
+// leaveConflict folds its own step. A refusal taken back nets to nothing,
+// and so does a re-wording; leave filed, approved, moved or widened onto
+// the hours does not. Leave no command wrote (another tab) is not seen.
+function newerLeaveHours(key: string, hours: Win[], since: number): Win[] {
+  const stream = commandStream(), net = new Map<string, Change>()
+  let from = stream.length, cell: Change | undefined
+  while (from > 0 && stream[from - 1]!.seq > since) from--
+  for (let i = from; i < stream.length; i++) {
+    const env = stream[i]!
+    for (const c of env.changes) {
+      if (c.collection === 'inputs') { const first = net.get(c.id); net.set(c.id, first ? { ...c, before: first.before } : c) }
+      else if (c.collection === 'lw.cell' && c.id === key && (!env.stamp?.lw || env.stamp.lw === lwUnitNow())) cell = cell ? { ...c, before: cell.before } : c
+    }
+  }
+  const newer: Win[] = []
+  for (const c of net.values()) {
+    const day = leaveReplacements([c]).days.get(key)
+    if (day) newer.push(...addedLeaveHours(day.after, day.before))
+  }
+  const was = requests(cell?.before).filter(r => r.state !== 'refused')
+  for (const r of requests(cell?.after)) {
+    if (r.state !== 'refused') newer.push(...addedLeaveHours([requestWin(r.code)], was.filter(b => b.id === r.id).map(b => requestWin(b.code))))
+  }
+  return newer.filter(w => hours.some(h => overlaps(w, h)))
+}
+
+// WHO to name for it, never whether: the filer wins over a later edit.
+// Null: no command since names those hours.
 function leaveWriter(key: string, hours: Win[], since: number): LeaveWriter | null {
   const stream = commandStream()
   const touches = (w: Win) => hours.some(h => overlaps(w, h))
@@ -250,13 +278,12 @@ function leaveConflict(changes: Change[], since: number, actor?: string): LeaveC
       const clash = finalHours.filter(w => overlaps(w, win)).map(([a, b]): Win => [Math.max(a, win[0]), Math.min(b, win[1])])
       if (existing) {
         if (addedLeaveHours(clash, standing).length) return leaveConflictWords(date, { action: 'refused', by: existing.decidedBy })
-      // Two leaves of one morning refused in turn: the step itself may bring
-      // back leave on the bid's hours (its Undo), and the other leave may have
-      // stood all along (its Redo). Neither is newer work: that stands now, and
-      // was written since.
-      } else if (clash.some(w => standing.some(h => overlaps(h, w)))) {
-        const writer = leaveWriter(key, clash, since)
-        if (writer) return leaveConflictWords(date, writer)
+      } else {
+        // Two leaves of one morning refused in turn: the step itself may bring
+        // back leave on the bid's hours (its Undo), and the other leave may have
+        // stood all along (its Redo). Neither is newer work.
+        const newer = newerLeaveHours(key, clash, since)
+        if (newer.length) return leaveConflictWords(date, leaveWriter(key, newer, since) ?? { action: 'filed' })
       }
     }
   }

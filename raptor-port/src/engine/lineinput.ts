@@ -17,7 +17,7 @@ import { holds, inpById, inputOnDay, inputSpanIso, inputTouches } from './inputs
 import { PEOPLE } from './people'
 import { lineReaches, lineRuns, type LineDays } from './editlog'
 
-export type LineOf = LineDays & { iid?: string; iids?: readonly string[]; sub?: string; one?: unknown; all?: unknown; u?: string; stand?: unknown }
+export type LineOf = LineDays & { iid?: string; iids?: readonly string[]; sub?: string; one?: unknown; all?: unknown; u?: string }
 /** every input the line names, the first day's first */
 export const lineIds = (r: LineOf): string[] => [...new Set([...(r.iid ? [r.iid] : []), ...(r.iids ?? [])])]
 /** does the line name this input at all (by any of its ids)? */
@@ -25,16 +25,15 @@ export const lineNames = (r: LineOf, iid: string): boolean => r.iid === iid || (
 /** is the line about ONE man's part, not about everyone in the input: he was put in or taken out (`one`), or it is about his
  *  days across several inputs. On an input shared by several, such a line is on his row alone. */
 export const lineIsOneMans = (r: LineOf): boolean => !r.all && (!!r.one || lineIds(r).length > 1)
-/* has the input left the squadron whose history the line is in? That had a day of it and has none now, so what it has become since is
-   none of theirs, and the line is not followed (D2243, D4432). One kept in a squadron that never had one of its days, because its
-   giver might not tell the one that did (editlog.ts elogStandIn), leads to its input as ever, and says so itself (`stand`, written
-   with it). It was worked out again here, from the roster as it is now: a move saved, put off or taken back since the line was
-   written made a true line look like one of those (24 Dec 26).
-   AND SO OF ONE DAY OF IT: an input of Ranger and Hunter over 15 to 17 Jul, Hunter taken out, has a day of 142's still, the 15th, and on
-   the 17th, 149's now, 142's older line was headed by Ranger alone (the walk of 24 Dec 26, H-13). A day the input is not on now is
-   nobody's: the line leads from there to where it is */
+/* ONE QUESTION, ASKED OF TODAY AND OF NOTHING ELSE (24 Dec 26): is the day looked at a day of this input that the line's squadron has
+   NOW? Only there is the line headed by the input and does it lead to it; everywhere else it keeps its own words and is no button
+   (D2243, D4432, D2194). Nothing is asked of the past: not whether that squadron once had a day of it, nor whether the line only stood in
+   for another when it was written (editlog.ts elogStandIn). Each of those was a guess about the roster as it had been, each was wrong
+   for one more order of events (a move saved, put off, taken back, saved again), and a line that stands in led to a day of that
+   squadron's schedule on which the input is not drawn. A day the input is not on at all is nobody's: the line leads from there to
+   where the input is, where this squadron has a day of it */
 const covers = (x: any, a: string, b: string): boolean => { const sp = inputSpanIso(x); return !!sp && sp[0] <= b && a <= sp[1] }
-const left = (r: LineOf, x: any, iso?: string | null): boolean => !!r.u && !r.stand && (!inputTouches(x, r.u) || (!!iso && covers(x, iso, iso) && !inputOnDay(x, r.u, iso)))
+const left = (r: LineOf, x: any, iso?: string | null): boolean => !!r.u && (iso && covers(x, iso, iso) ? !inputOnDay(x, r.u, iso) : !inputTouches(x, r.u))
 /* …and is it still the line's man's? A man put in or taken out (`one`), and a change to the whole of it (`all`), are lines about the
    INPUT, which they stay; and a man the roster does not have is not asked for */
 const isHis = (r: LineOf, x: any, iso?: string | null): boolean => !left(r, x, iso) && (!!r.one || !!r.all || !r.sub || !(PEOPLE as any)[r.sub] || holds(x, r.sub))

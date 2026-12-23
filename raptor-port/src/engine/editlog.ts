@@ -74,8 +74,6 @@ export type ELogRow = {
   wruns?: DayRun[]    //   and before
   days?: string[]     // …or listed one by one: the war's own decision lines, whose days are the cells dragged, and lines kept
   wdays?: string[]    //   before the runs (23 Dec 26). Read by lineRuns and rowTouches alone, below
-  stand?: 1           // kept here STANDING IN for the squadron whose days these are: no day it names was this squadron's when it was
-                      //   written. Said by the teller (state/changelines.ts tellDays), read by engine/lineinput.ts left
   all?: 1             // the line is about the input as a WHOLE (several people, or ALL AVAIL): it belongs to the input, whoever
                       //   is in it now, and `sub` is only the name this squadron's copy is kept under (engine/lineinput.ts)
   sub?: string        // the PERSON a Quals, Leave War or absence line is about, by his id (a rename never loses it — Astra 03)
@@ -282,7 +280,6 @@ export function elogLoad(): void {
        pinned across a save and a load in ui/reqdoor.test.tsx) */
     if (r.sub && (x.one === 1 || x.one === true)) (r as any).one = 1
     if (r.iid && (x.all === 1 || x.all === true)) r.all = 1
-    if (x.stand === 1 || x.stand === true) r.stand = 1
     const strs = (v: any, ok: (s: string) => boolean) => Array.isArray(v) ? v.filter((s: any) => typeof s === 'string' && ok(s)) : []
     const ids = strs(x.iids, s => !!s), ds = strs(x.days, isoOk), ws = strs(x.wdays, isoOk)
     if (ids.length > 1) r.iids = ids
@@ -631,7 +628,6 @@ export type LineAt = {
   iids?: string[]; days?: string[]; wdays?: string[]
   runs?: DayRun[]; wruns?: DayRun[]
   one?: 1 | boolean
-  stand?: 1           // it stands in for the squadron whose days these are (ELogRow, above)
   all?: 1             // about the INPUT AS A WHOLE, not about one man's days (below, logAction)
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
   war?: string        // a line about a record of a Leave War: that war's squadron, for elogStandIn alone. Never stored, and never on a line that names an input (`iid`)
@@ -668,7 +664,6 @@ export function logAction(di: any, text: string, at?: LineAt) {
      23 Dec 26: once he was taken out, the line went dead under his name, though the leave it was about stood). Never beside
      `one`, nor on a hand-over, which is about the two men of it */
   if (at && at.all && at.iid && !at.one && at.fld !== 'whose') row.all = 1
-  if (at && at.stand) row.stand = 1
   if (at && at.iids && at.iids.length > 1) row.iids = at.iids.slice()
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()

@@ -271,12 +271,12 @@ function tellDays(t: Telling): void {
       if (!l) by.set(u, { h, ps: [p] }); else { l.ps.push(p); if (h === u || (!has(l.h) && has(h))) l.h = h }
     }
   }
-  /* (told whole to one squadron: the line as it was given; cut in any way, each copy is written from its own days. A copy with
-     not one day of that squadron's says that it stands in, here, where it is known, and nowhere else: engine/lineinput.ts reads it) */
+  /* (told whole to one squadron: the line as it was given; cut in any way, each copy is written from its own days. A copy kept where
+     it only stands in carries no mark of it: on a day that is not that squadron's of the input, no reader follows it, whatever it was
+     when it was written: engine/lineinput.ts) */
   for (const [unit, { h, ps }] of by) {
-    const stand = ps.some(p => p.home === unit) ? {} : { stand: 1 as const }
-    if (!cut && by.size === 1 && ps.length === parts.length) { logAction(null, say(h, all), { ...rowFor(h), sub: copyOf(h, ps).at.sub, unit, ...stand }); return }
-    const c = copyOf(h, ps); logAction(null, say(h, c.on), { ...c.at, unit, ...stand })
+    if (!cut && by.size === 1 && ps.length === parts.length) { logAction(null, say(h, all), { ...rowFor(h), sub: copyOf(h, ps).at.sub, unit }); return }
+    const c = copyOf(h, ps); logAction(null, say(h, c.on), { ...c.at, unit })
   }
 }
 /* the live inputs, by id: looked up once a command, never searched from the top for each record that changed (300 meetings
@@ -684,11 +684,14 @@ function wordLines(env: CommitEnvelope): void {
     const next = becameIn(env, was.ref, r => after.has(r)).map(r => after.get(r)!)
     if (!same && !next.length) continue
     for (const man of men.length ? men : ['']) {
-      /* (an input handed to another man is the same input, told of him who holds it now) */
-      const still = same && (his(same, man) || !men.some(m => his(same, m))) ? same : null
+      /* (an input handed to another man is the same input, told of him who holds it now, ON THE DAYS HE HOLDS IT: none of its old
+         days was his. Handed over, moved and re-worded in one save, its remark was told under the new man on the day the old one had) */
+      const still = same && his(same, man) ? same : null
+      const handed = same && !still && !men.some(m => his(same, m)) ? same : null
       const pieces = next.filter(x => his(x, man))
       let left: Run[] = [was.run]
       const take = (x: Held, rs: readonly Run[]) => { if (rs.length) tell(was, x, rs); for (const r of rs) left = without(left, r) }
+      if (handed) tell(was, handed, [handed.run])
       /* a Move says where each day went: told on the day it left, of the record that holds the day it landed on */
       for (const m of moves) if (was.inp && m.personId === man && m.type === String(was.inp.type)) {
         const x = [...pieces, ...(still ? [still] : [])].find(y => y.inp && y.run[0] <= m.to && m.to <= y.run[1])
