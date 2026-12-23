@@ -195,8 +195,8 @@ async function resizeWin(page: Page, sel: string, dx: number) {
   expect(h, 'the resized window is taller than the warning’s cap would let it be').toBeGreaterThan(page.viewportSize()!.height - 120 - 36)
 }
 /* the warning comes (at `band`) and goes, and the window's box is the one it had. It goes by the app's own retry, once
-   storage works again — not by a press on Retry: a window he has placed may lie over the warning (D587 — a window covers
-   the bar; and see [WIN-RESIZED-OVER-RETRY]), and what is asked here is the window's box, not the warning's reach */
+   storage works again — not by a press on Retry: what is asked here is the window's box, not the warning's reach. For a window
+   that is clear of the warning: one that is over it moves down (D4437, below) */
 async function keepsItsBox(page: Page, sel: string, what: string, band: string) {
   const b0 = await winBox(page, sel)
   await failSaves(page, band)
@@ -208,6 +208,7 @@ async function keepsItsBox(page: Page, sel: string, what: string, band: string) 
   await page.waitForTimeout(400)
   expect(await winBox(page, sel), `${what}, once the warning has gone`).toEqual(b0)
 }
+const bandFoot = async (page: Page, sel: string) => { const b = (await page.locator(sel).first().boundingBox())!; return Math.round(b.y + b.height) }
 /* the board's preview bar and the window `sel`: does the window start below the bar, can a finger at each of the bar's
    buttons press it, and where is the window's foot */
 const clearOfPreview = (page: Page, sel: string) => page.evaluate(sel => {
@@ -561,7 +562,7 @@ for (const [label, viewport, touch] of SIZES) {
        his size from its first frame (floatwin.ts records it, and the next drawing marks the window placed); made as tall
        as the screen allows, so the warning's cap — 36px shorter — would bite at every desktop size were it to reach the
        window. */
-    /* …BUT A WINDOW HE HAS ONLY RESIZED, NEVER MOVED, MOVES DOWN BELOW THE WARNING (his D1523, 30 Oct 26 — "Q5 ok";
+    /* …BUT A WINDOW HE HAS ONLY RESIZED, NEVER MOVED, MOVES DOWN BELOW THE WARNING (30 Oct 26; his D4437 —
        [WIN-RESIZED-OVER-RETRY]). Where the top bar is two lines (1200, 1366) a resized changes window kept its top just under
        the bar, and the warning's line grew under it: "Not saved" and Retry lay under the window. Its place was the app's, not
        his — so it now opens below the bar's foot as an unmoved window does, keeping the width he chose and the height he chose
@@ -589,7 +590,9 @@ for (const [label, viewport, touch] of SIZES) {
       await expect(page.locator(BAR)).toHaveCount(0, { timeout: 40_000 })
       await expect.poll(() => winBox(page, CHG), { message: 'once the warning has gone: its place and the size he chose' }).toEqual(b0)
     })
-    if (!touch) test('an ALL AVAIL window he has moved and resized keeps its place and size when the warning comes and when it goes', async ({ page }) => {
+    /* (until 23 Dec 26 it kept its place over the warning too, his D1523; D4437 turned that over: where the top bar is two lines, 1200 and
+       1366, its top lies where the warning comes, and it moves down below it) */
+    if (!touch) test('an ALL AVAIL window he has moved and resized moves below the warning only where it lies over it, and has its place and size when it goes', async ({ page }) => {
       await login(page)
       await go(page, 'editsched')
       await page.evaluate(() => { const w = window as any; w.DAYS[0].allhands = [{ prog: 'SAFETY BRIEF', str: '08:00', end: '10:00', who: 'allavail' }]; w.afterSchedMutate() })
@@ -598,7 +601,19 @@ for (const [label, viewport, touch] of SIZES) {
       await expect(page.locator(AVAIL)).toBeVisible()
       await dragWin(page, AVAIL, -420, 0)   // sideways only: its corner stays on a short screen, and it can still be pulled taller than the cap
       await resizeWin(page, AVAIL, 60)
-      await keepsItsBox(page, AVAIL, 'the moved and resized ALL AVAIL window', BAR)
+      const b0 = await winBox(page, AVAIL)
+      await failSaves(page)
+      await expect.poll(async () => (await look(page, BAR)).seen, { message: 'the warning is whole and on top' }).toBe(true)
+      const foot = await bandFoot(page, BAR), over = b0[1] < foot
+      await expect.poll(async () => (await winBox(page, AVAIL))[1], { message: 'its top with the warning up' }).toBe(over ? foot + 8 : b0[1])
+      await page.waitForTimeout(400)   // long enough for a held height to have been recorded as "his size", were it to be
+      const b1 = await winBox(page, AVAIL)
+      expect([b1[0], b1[2]], 'its left edge and its width').toEqual([b0[0], b0[2]])
+      if (over) expect(b1[1] + b1[3], 'its foot stays on the screen').toBeLessThanOrEqual(viewport.height)
+      else expect(b1[3], 'its height').toBe(b0[3])
+      await page.evaluate(() => { (window as any).__lsRefuse = false })
+      await expect(page.locator(BAR)).toHaveCount(0, { timeout: 40_000 })
+      await expect.poll(() => winBox(page, AVAIL), { message: 'once the warning has gone' }).toEqual(b0)
     })
     /* THE BOARD'S PREVIEW BAR (a published day looked at as its original, "← Back to live copy"): a window he has NOT
        placed opens below that bar — its own inline place, which the warning's stylesheet rule never outranks — and the
@@ -670,6 +685,117 @@ for (const [label, viewport, touch] of SIZES) {
       await retrySaves(page, BAR, touch)
       await expect(page.locator('.topbar > .savestat')).toHaveCount(0)
       await expect.poll(async () => Math.round((await win.boundingBox())!.y)).toBe(Math.round(top0))
+    })
+  })
+}
+
+/* NO WINDOW THAT CAN BE DRAGGED COVERS "NOT SAVED" OR ITS RETRY (his D4437, 23 Dec 26, question 15: Saber drags "Changes" to the top of the
+   screen; later a save fails, and "Not saved" comes up behind the window, all of it hidden on a phone, Retry too). The window moves down by
+   itself to just below the warning, and goes back where he had it when the warning goes, unless he has moved it since; his size is kept.
+   The arithmetic and the finer cases are ui/warningwindow.test.tsx and leavewar/ui/sheet-warning.test.tsx; here the real thing, on the
+   phone and at a desktop whose top bar is two lines. */
+for (const [label, viewport, touch] of SIZES.filter(s => s[0] === 'phone 390' || s[0] === 'desktop 1366, a short window')) {
+  test.describe(`a movable window and the failed save at ${label}`, () => {
+    test.use({ viewport, hasTouch: touch })
+    test.beforeEach(() => { test.setTimeout(90_000) })
+    /* taken by its bar and let go with its top at `y` (as near as the screen lets it) */
+    const carry = async (page: Page, win: string, bar: string, y: number) => {
+      const g = (await page.locator(bar).first().boundingBox())!, w = (await page.locator(win).first().boundingBox())!
+      const x = g.x + 16, from = g.y + g.height / 2
+      await page.mouse.move(x, from); await page.mouse.down()
+      await page.mouse.move(x, from + y - w.y, { steps: 8 }); await page.mouse.up()
+    }
+    const top = async (page: Page, sel: string) => (await winBox(page, sel))[1]
+    const works = async (page: Page) => { await page.evaluate(() => { (window as any).__lsRefuse = false }); await expect(page.locator(BAR)).toHaveCount(0, { timeout: 40_000 }) }
+    /* clear of the warning: just below it, Retry under a press, the window's foot on the screen */
+    const clear = async (page: Page, sel: string, when: string) => {
+      const foot = await bandFoot(page, BAR)
+      await expect.poll(() => top(page, sel), { message: `${when}: just below the warning` }).toBe(foot + 8)
+      expect((await look(page, BAR)).seen, `${when}: the warning whole and on top, Retry too`).toBe(true)
+      const b = await winBox(page, sel)
+      expect(b[1] + b[3], `${when}: its foot on the screen`).toBeLessThanOrEqual(viewport.height)
+    }
+    const openChanges = async (page: Page) => { const b = page.locator('#histBtn'); if (touch) await b.tap(); else await b.click(); await expect(page.locator(CHG)).toBeVisible() }
+    const CHGBAR = CHG + ' .win-bar'
+
+    test('the changes window dragged to the top: below the warning, back when it goes, and the same a second time; moved while it is up, it stays', async ({ page }) => {
+      await login(page); await go(page, 'editsched'); await openChanges(page)
+      await carry(page, CHG, CHGBAR, 0)
+      const b0 = await winBox(page, CHG)
+      expect(b0[1], 'he has it at the very top').toBe(0)
+      for (const when of ['the first time', 'the second time']) {
+        await failSaves(page)
+        await clear(page, CHG, when)
+        await page.waitForTimeout(300)
+        if (when === 'the first time') await retryRefused(page, BAR, touch)
+        await works(page)
+        await expect.poll(() => winBox(page, CHG), { message: `${when}: back where he had it, at his size` }).toEqual(b0)
+      }
+      /* dragged up against the warning, it stops at its foot; let go lower down, it stays there when the warning goes */
+      await failSaves(page)
+      await clear(page, CHG, 'the third time')
+      const foot = await bandFoot(page, BAR)
+      await carry(page, CHG, CHGBAR, 0)
+      expect(await top(page, CHG), 'it cannot be left over the warning').toBe(foot)
+      expect((await look(page, BAR)).seen, 'the warning still whole').toBe(true)
+      await carry(page, CHG, CHGBAR, foot + 60)
+      await works(page); await page.waitForTimeout(300)
+      expect(await top(page, CHG), 'moved since: his new place').toBe(foot + 60)
+    })
+    test('clear of the warning, it does not move', async ({ page }) => {
+      await login(page); await go(page, 'editsched'); await openChanges(page)
+      await carry(page, CHG, CHGBAR, 260)
+      await keepsItsBox(page, CHG, 'the changes window, lower down', BAR)
+    })
+    if (!touch) test('too tall to move down: held shorter with its foot on the screen, its own size back after', async ({ page }) => {
+      await login(page); await go(page, 'editsched'); await openChanges(page)
+      await carry(page, CHG, CHGBAR, 0); await resizeWin(page, CHG, -60)
+      const b0 = await winBox(page, CHG)
+      await failSaves(page)
+      await clear(page, CHG, 'a tall one')
+      expect((await winBox(page, CHG))[3], 'held shorter').toBeLessThan(b0[3])
+      await page.waitForTimeout(400)   // long enough for the held height to have been recorded as "his size", were it to be
+      await page.evaluate(() => (window as any).afterSchedMutate())
+      await works(page)
+      await expect.poll(() => winBox(page, CHG), { message: 'its place and its size back' }).toEqual(b0)
+    })
+    test('opened while the warning is up, the page reloaded in between: below it', async ({ page }) => {
+      await login(page); await go(page, 'inputs')
+      const SET = '[data-testid="win-inputsset"]'
+      const open = async () => { const g = page.locator('#inGear'); if (touch) await g.tap(); else await g.click(); await expect(page.locator(SET)).toBeVisible() }
+      await open(); await carry(page, SET, SET + ' .win-bar', 0)
+      const b0 = await winBox(page, SET)
+      await page.locator('[data-testid="win-inputsset-x"]').click()
+      await failSaves(page)
+      await open(); await clear(page, SET, 'put back at his old place, the warning up')
+      await works(page)
+      await expect.poll(() => top(page, SET), { message: 'and at that place when it goes' }).toBe(b0[1])
+      /* reloaded, no place is remembered: the window opens where the app puts it, never over the warning */
+      await login(page); await go(page, 'inputs')
+      await failSaves(page)
+      await open()
+      await expect.poll(() => top(page, SET), { message: 'reloaded: never over the warning' }).toBeGreaterThanOrEqual(await bandFoot(page, BAR))
+      expect((await look(page, BAR)).seen, 'reloaded: the warning whole').toBe(true)
+    })
+    test('a Leave War window the same: below the warning, and back when it goes', async ({ page }) => {
+      await login(page); await go(page, 'leavewar')
+      const PW = '[data-testid="person-window"]', HD = PW + ' .bidsheet-hd'
+      await page.waitForSelector('[data-testid="person-slipway"]')
+      await page.locator('[data-testid="person-slipway"]').click()
+      await expect(page.locator(PW)).toBeVisible()
+      await carry(page, PW, HD, 0)
+      const b0 = await winBox(page, PW)
+      await failSaves(page)
+      await clear(page, PW, 'a man’s window')
+      await works(page)
+      await expect.poll(() => winBox(page, PW), { message: 'back where he had it, at its size' }).toEqual(b0)
+      /* lower down it is not over the warning, and does not move with the page */
+      await carry(page, PW, HD, b0[1] + 150)
+      const b1 = await winBox(page, PW)
+      await failSaves(page); await page.waitForTimeout(400)
+      expect(await top(page, PW), 'clear of the warning').toBe(b1[1])
+      await works(page); await page.waitForTimeout(400)
+      expect(await winBox(page, PW), 'and when it goes').toEqual(b1)
     })
   })
 }

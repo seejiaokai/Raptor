@@ -1992,7 +1992,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   (`RISES`: the top bar, Admin → Users' pinned top). A strip is added there by decision; a ground never.
 - **What a movable window may not cover (`KEEP_CLEAR`, `floatwin.ts titleRoom`).** Dragged up, it stops under "Not saved"; dragged down, its title
   stops above the phone's slim Changes bar, as it stops at the screen's own edge. One rule for every movable window, the Leave War's own too. A
-  window he moved before the warning came keeps its place (D1523).
+  window that stands where the warning comes, one he has moved among them, moves down by itself to just below it, and goes back when the
+  warning goes unless he has moved it since (`belowWarning`, D4437; §The failed-save warning).
 - **The phone.** A Leave War window that blocks takes a tap on the page behind for itself, but never one on what opened over it (`inNewer`).
 - **What holds it whole.** `testing/escape-checker.ts` runs inside every unit test: at each press, and as the test's own steps end, it fails if something
   stands over the page and is not in the list, if the newest is not drawn highest as a browser compares, or if a listed thing hangs in a box with a
@@ -13056,11 +13057,19 @@ board's ⋯ menu hangs from its button's right edge when the left-hung menu woul
   `.save-failed` too. Desktop only (621px and wider) — on a phone both are bottom panels and the rule must not reach
   them — and shorter by the band, so the foot stays on a short screen. Only a window still at its default spot: one a
   person has moved or resized carries `data-placed` (`ui/floatwin.ts`), so this stylesheet rule leaves it alone — capped
-  by the stylesheet, its shrunken height would be recorded as the size he chose. One he has moved keeps its own box;
-  one he has only resized, never moved, keeps its size but is placed by `ui/floatwin.ts` as an unplaced window is,
-  below the bar and the band, so "Not saved" and Retry are never covered (owner D1523, 30 Oct 26). Where he puts it is
-  his, over the warning included. **A new thing pinned at a fixed height near
+  by the stylesheet, its shrunken height would be recorded as the size he chose. One he has only resized, never moved, keeps its size but is placed by `ui/floatwin.ts` as an unplaced window is,
+  below the bar and the band. **A new thing pinned at a fixed height near
   the top must do the same**, or be measured from the bar.
+- **NO WINDOW THAT CAN BE DRAGGED COVERS "NOT SAVED" OR ITS RETRY (D4437, 23 Dec 26, which replaces D1523).** One that would, moved or
+  resized by him or not, on a phone or a desktop, moves down to 8px below the warning; when the warning goes it is back where he had it,
+  unless he has moved it since. One clear of the warning does not move. His size is kept: one too tall for the room left is held shorter
+  while the warning shows, its foot on the screen, and its own size comes back after. One opened, or put back at his old place, while the
+  warning is up follows the same rule. Where he put it is never written over (`FloatBox`), nor the held height recorded as his size.
+  One rule, `ui/floatwin.ts` `warningBand` and `belowWarning`, in two bodies: `useFloatWin` (the changes window, ALL AVAIL, every
+  `FloatWin`, a phone's day panel among them) and `leavewar/ui/Sheet.tsx useSheetDrag` (every Leave War window that drags; its own offset
+  `--lw-warn` beside his `--lw-dy`). Not the OIL tracker, nor on a phone "Open for bidding" and the Events list: they fill the screen and
+  cannot be dragged. "Not kept" has no Retry and moves nothing. **A new window that can be dragged is built on one of the two.** Pins:
+  `ui/warningwindow.test.tsx`, `leavewar/ui/sheet-warning.test.tsx`, `e2e/save-note.spec.ts`.
 - **…and under a two-line top bar** (the schedule pages and the Inputs page, about 900–1366 wide on his PC; at 1440 too on
   GitHub's Linux machines, whose letters are wider) a window still at its default spot — the changes window, the ALL
   AVAIL window, every window of the shell — opens 8px under the bar's real bottom, wherever the bar is what lies under the
@@ -13078,7 +13087,7 @@ board's ⋯ menu hangs from its button's right edge when the left-hung menu woul
   returns to its height; the board, the Inputs calendar, the Medical view and the OIL tracker each show it and their
   Retry works; one warning exposed at a time; a frozen header and the Tracker's column follow the bar when the warning
   comes and goes, and the Tracker's open Tools set stays open; with the changes window open Retry still takes the press,
-  its foot stays on a 600-tall screen, on a phone it stays a bottom panel, and one he has moved keeps its box. Every
+  its foot stays on a 600-tall screen, on a phone it stays a bottom panel, and one he has moved keeps its box unless it lies over the warning (D4437). Every
   press on Retry is proven to try to save ITSELF, apart from the app's automatic retry. `ui/SaveStatus.test.tsx`
   (the states). The walk's driver: `scripts/handpass/sn-cover.mjs`, `sn-board.mjs`.
 - **Device caveat:** on an iPhone, pulling the page down past its top lets the bar bounce while a fixed note stays —

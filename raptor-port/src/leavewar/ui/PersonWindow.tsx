@@ -90,6 +90,7 @@ const PANEL = () => document.querySelector<HTMLElement>('[data-testid="person-wi
    bar; built from the formula on a page at rest, it stood 64 under the grid card at y 200 and its last lines ran below the
    screen's foot — his pick of 29 Oct 26 puts it where the picture has it.) The grid card is hidden behind the Balances
    and Approvals pages, so there the Leave War's page stands in for it. */
+const draggedOff = (p: HTMLElement): boolean => ['--lw-dx', '--lw-dy'].some(v => !!parseFloat(p.style.getPropertyValue(v)))
 function dock(p: HTMLElement): void {
   const grid = document.querySelector('#page-leavewar .mx-outer')?.parentElement
   let r = grid?.getBoundingClientRect()
@@ -160,7 +161,8 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
     if (!p) return
     if (phone) { p.style.left = ''; p.style.top = ''; p.style.bottom = ''; p.style.maxHeight = ''; delete p.dataset.docked; return }
     dock(p)
-    const re = () => dock(p)
+    /* one he has dragged is not docked again as "Not saved" comes or goes: Sheet.tsx moves it only where it is over the warning (D4437) */
+    const re = (e: Event) => { if (!((e as Event & { saveBand?: boolean }).saveBand && draggedOff(p))) dock(p) }
     window.addEventListener('resize', re)
     return () => window.removeEventListener('resize', re)
   }, [phone])

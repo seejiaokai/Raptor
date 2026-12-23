@@ -53,8 +53,9 @@
   left: 50%;
   /* translateX(-50%) centres it; the --lw-dx/--lw-dy pair is the DRAG offset
      (owner, 28 Aug 26 — the panel is movable, Sheet.tsx:useSheetDrag). Both
-     default to 0, so an untouched panel opens exactly where it always did. */
-  transform: translateX(-50%) translate(var(--lw-dx, 0px), var(--lw-dy, 0px));
+     default to 0, so an untouched panel opens exactly where it always did.
+     --lw-warn is not his: how far the app has it down, below "Not saved" (D4437). */
+  transform: translateX(-50%) translate(var(--lw-dx, 0px), calc(var(--lw-dy, 0px) + var(--lw-warn, 0px)));
   bottom: 14px;
   width: min(560px, calc(100vw - 24px));
   background: var(--panel);
