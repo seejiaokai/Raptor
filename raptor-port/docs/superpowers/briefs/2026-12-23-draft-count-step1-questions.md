@@ -36,3 +36,5 @@ Needed before this goes live (D4303). Either way a frequency inside a line (`HEL
 Recorded as D4470 (Q1 to Q3, D4313 restated whole) and D4471 (Q4).
 *"All as recommended"* (23 Dec 26, to chat 554, after the four questions were put to him in the chat as they stand above, each with its example): Q1 A, Q2 A, Q3 A, Q4 A.
 Told with them: Q2, a slip of two gaps still says "new order", the shorter way to say it; Q3, where the times cannot tell, first with first, which can still name them wrongly; Q4, the new count already works A's way, and `HELO 5.540 MHZ`, wrongly read as a time, is mended whichever he picks; how often each happens is a guess.
+
+**Q1 changed 24 Dec 26 by D4530** (it restates D4470 whole; Q2, Q3 and Q4 stand): his words in `2026-12-24-draft-count-step1-narrow-his-words.md` beside this file.

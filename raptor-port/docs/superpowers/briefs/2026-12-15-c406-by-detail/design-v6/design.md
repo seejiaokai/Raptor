@@ -290,8 +290,8 @@ way (§7); only the grouping opens the two values and pairs their lines:
    naming moves, never the number.
 7. **[D4313, 22 Dec 26]** A line is known again wherever it now sits. Once lines that read exactly the same are matched, a line whose words are the same but for its clock times is the same line (an altitude, typed with FT, FL or A as A200, is no clock time: D4314); then an in-time line, where just
    one line on each day is left naming that formation. Such a line can stand in a new order, and its change counts 1: `[VL 06:00, RU 07:00, ST]` → `[ST, VL 06:10, RU 06:50]` = 3; `[VL 06:00, RU 07:00, ST]` → `[ST, BM 06:10, HK 06:50]` = 4.
-   **[D4470, 23 Dec 26, replaces D4313]** Three things beside it. A line given other words that kept its place and its time is still that line, ahead of both tests, where that makes fewer
-   changes: `[VL 06:00, RU 07:00]` → `[VL 06:00 WX, RU 07:00, VL 07:30]` = 2. Look-alikes that passed only each other are no new order where the number is the same without it: `[TANKER 0900, 1000, 1100]` →
+   **[D4530, 24 Dec 26, replaces D4470]** Three things beside it. Where a list's only changes are words added to lines and new lines typed, each line with words added, at its old place and time, is still that line, ahead of both tests; the same in
+   reverse, words taken off and lines deleted: `[VL 06:00, RU 07:00]` → `[VL 06:00 WX, RU 07:00, VL 07:30]` = 2. If anything else in the list was moved, retimed or swapped, this stays out and the two tests decide. Look-alikes that passed only each other are no new order where the number is the same without it: `[TANKER 0900, 1000, 1100]` →
    `[1000, 1100, 1200]` = 2, one removed and one added. In a list that has a new order, retimed look-alikes pair by the nearest time, then first with first. **[D4471]** A number that opens the line numbers it:
    in `1.0900 TANKER` the 0900 is the time; a decimal further in (`HELO 5.540 MHZ`) is part of the words. The limits of each: the two full rows.
 8. **[step 1, chat 510]** The day's written notes follow steps 1 to 6: a changed note is its "what", a note added or removed
