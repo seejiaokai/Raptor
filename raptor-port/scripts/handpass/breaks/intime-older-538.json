@@ -158,5 +158,15 @@
   "tests": [
    "src/ui/store-chip-finger.test.tsx"
   ]
+ },
+ {
+  "n": 17,
+  "name": "a finger's tap on a sim row's empty \"+\": words again, not a button",
+  "file": "src/ui/board-html.ts",
+  "find": "`<button type=\"button\" tabindex=\"-1\" class=\"sb-slot empty${cls}${g?' algone':''}\" data-slot=\"${k}\"${g} title=\"${title}\">+${alSaid(g,true)}</button>`",
+  "put": "`<span class=\"sb-slot empty${cls}${g?' algone':''}\" data-slot=\"${k}\"${g} title=\"${title}\">+${alSaid(g,true)}</span>`",
+  "tests": [
+   "src/ui/store-chip-finger.test.tsx"
+  ]
  }
 ]

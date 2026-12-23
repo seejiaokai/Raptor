@@ -10,6 +10,7 @@ import { App } from './App'
 import { DAYS } from '../engine/data'
 import { storeBackend } from '../engine/hooks'
 import { initStore, setSession, notify } from '../state/store'
+import { armedKey } from '../state/view'
 import { openScheduler, closeScheduler } from './board'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -58,6 +59,18 @@ describe.each(PAGES)('a lit store on %s', (name, at) => {
     await press($(`${at} [data-store="0.0.0.0.tpod"]`))
     expect(lit(), 'none lit after the press').toBe(0)
   })
+})
+
+it('the board: every empty "+" of a sim row is a real button, and a press arms that seat', async () => {
+  await act(async () => { openScheduler(0); notify() })
+  const at = '#sbBoard .sb-slot.empty[data-slot^="s:"]', all = $$(at)
+  expect(all.length).toBeGreaterThan(1)
+  expect(all.filter(b => !(b instanceof HTMLButtonElement) || b.type !== 'button' || b.tabIndex !== -1).map(b => b.outerHTML)).toEqual([])
+  const key = all[0]!.dataset.slot!
+  await press(all[0]!)
+  expect(armedKey()).toBe(key)
+  await press($(`#sbBoard .sb-slot.empty[data-slot="${key}"]`))
+  expect(armedKey()).toBeFalsy()
 })
 
 it('a page that is only read shows the stores as words, not buttons', async () => {
