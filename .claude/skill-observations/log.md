@@ -2745,7 +2745,7 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 
 
 
-### Observation 1608: A step was handed to helpers that do not have its tool
+### Observation 1633: A step was handed to helpers that do not have its tool
 
 **Status:** OPEN
 **Date:** 2026-12-23
@@ -2769,7 +2769,7 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The check for a taken ruling number searched every unmerged branch, one search a branch. It ran for many minutes in the background and slowed every other chat's work until it was stopped.
 **Suggested improvement:** `DECISIONS.md` step 1: search only the ten newest unmerged branches, in ONE command, limited to the rulings folders; and stop any search that has run over two minutes.
 **Principle:** Bound a search by what can matter before starting it, above all on a machine others are using.
-### Observation 1609: A size limit raised inside a merge can never pass the document check afterwards
+### Observation 1634: A size limit raised inside a merge can never pass the document check afterwards
 **Session context:** chat 543, GitHub's notes check on the multi-squadron faults branch
 **Skill:** session-handoff (its bring-in of `main`), `raptor-port/docs/shipping-steps.md`
 **Phase/Area:** bringing `main` into a branch whose pages both sides changed
@@ -2815,3 +2815,159 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A script that settled clash blocks matched `<<<<<<<` anywhere in the text. An old note quoted the mark in a sentence, so the block it settled began hundreds of lines too early; a search for left-over marks caught it.
 **Suggested improvement:** Match clash marks at the start of a line only, assert how many blocks there are, and afterwards check that every entry of both sides stands whole.
 **Principle:** Text about a format contains the format; anchor the pattern and count what it matched.
+
+### Observation 1600: A refused command skips its harmless first half too
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** the In-time heights check, chat 527 (numbers checked against the newest 70 branches)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** before saying a step is done
+
+**Issue:** A script that added a test and the run of that test were sent as one command; a guard refused the whole command, so the test was never added, and the notes and a message to the owner said it was written. The next run passed with the old number of tests, which is what gave it away. The same hour a queued run gave up without starting, and its "exit 0" was the exit of the filter its output went through.
+**Suggested improvement:** After any refused command, list what else was in it and check each part on disk before saying it was done; send edits and guarded runs as separate commands; for a queued run read the run's own exit and one line only a real run prints (the number of tests).
+**Principle:** A refusal covers the whole command, and a success belongs to the last link of a chain: confirm the work by its own trace.
+
+### Observation 1601: A typecheck by hand can write compiled files beside the sources
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** the In-time heights check, chat 527 (numbers checked against the newest 70 branches)
+**Skill:** New skill candidate: running a project's checks
+**Type:** open-source
+**Phase/Area:** typecheck
+
+**Issue:** A type-check command typed with an option that turned output on wrote about 1,600 compiled files into the source folder; the test runner and the document check then read some of them, giving false results until they were removed.
+**Suggested improvement:** Use the project's own build or check command, never a hand-made variant; after any check look at the list of changed files before trusting the next one.
+**Principle:** A check that writes is not a check: look at what changed on disk after running one.
+
+### Observation 1602: Ask whether it ever happens before asking whether to fix it
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** the In-time heights job, chats 519 to 532, stopped by the owner (numbers checked against the newest 90 branches)
+**Skill:** brainstorming
+**Type:** open-source
+**Phase/Area:** before a job is made of a fault found by reading code
+
+**Issue:** An agent reading code for another job saw that a certain kind of text would be misread, and asked the owner "should this be fixed?", recommending yes. He agreed. Five chats, two walks and six code reads later he was shown the examples and said nobody ever types that there. His earlier answer had already hinted at it and was read only for the narrow point asked. The agents had also widened the job with a case he never raised.
+**Suggested improvement:** For a fault seen only in code, the first question is "does anyone ever do this, and when?", with the real place marked on a picture; the fix is offered only after a yes. When a later answer says the case hardly happens, stop and put the whole job again. List apart, at the start, every case the agents added themselves.
+**Principle:** A fault nobody can meet is not worth a risky change; ask for the occasion before the remedy.
+
+### Observation 1603: A repair that guesses what was meant spreads the fault it repairs
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** the code reads of [INTIME-GLUED-TIME] (chat 535)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** choosing the fix, before writing it
+
+**Issue:** a button redrawn under a held press lost the press. Each repair found the "same" button again by its look or its place; each was right where it was found, and the last let a closed page's button act and a look-alike be pressed. All three readers found faults in it; its own tests and a walk had passed. Pasted markup had the same shape: the lines were guessed from the styling.
+**Suggested improvement:** before a repair that identifies a thing again by likeness (looks the same, stands in the same place, starts with digits), ask first whether what makes the guess necessary can be removed (delay the redraw, take only the plain words); if not, write down what else would match the guess, and test those.
+**Principle:** remove the need to guess before improving the guess; a matching rule is tested on what it must not match.
+
+### Observation 1604: A note that says "replaced by" may itself be out of date
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 537, condensing architecture notes that carried an old rule beside a later correction (numbered past other open branches' notes, the highest 1603)
+**Skill:** New skill candidate: condensing annotated notes; meanwhile verification-before-completion, Common Failures
+**Type:** open-source
+**Phase/Area:** rewriting a passage so that only today's rule is left
+
+**Issue:** A draft condensed several passages by keeping what each correction said and dropping what it corrected. The corrections were months old. Four of the "current" facts it kept had since been replaced too: a removed workflow, an incomplete list of writers, a boundary rule whose reason had ended, and a feature already ruled out but not yet removed. Two readers who opened the code and the later decisions found them. The draft's author had compared the text only with itself.
+**Suggested improvement:** When a passage is cut down to "what holds today", check each surviving sentence against the code and the newest decision on its subject, searched by subject, before the old text goes. A thing still in the code but ruled out is written as "still there until X removes it".
+**Principle:** Cutting old layers turns the last correction into a statement about today, so it needs a check made today.
+
+### Observation 1607: A list of what is allowed was found short three times; a plain copy to compare with was right the first time
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** chat 537, the test that holds the switches of the two required checks (pull request 1042); numbered past 1606 on another open branch
+**Skill:** systematic-debugging; the bug-check order §4 (a fix found short goes to a fresh designer)
+**Type:** open-source
+**Phase/Area:** designing a check that a file still says what it must
+
+**Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
+**Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
+**Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.
+
+### Observation 1608: A standing duty of the next chat was kept only as a rule, so each new chat missed it
+
+**Status:** ACTIONED (2026-12-23) — `.claude/skills/session-handoff/SKILL.md`, the opening line's archive sentence (D4431)
+**Date:** 2026-12-23
+**Session context:** taking over a job from an earlier chat
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** The opening line he pastes
+
+**Issue:** The rule that a successor archives the chat it took over stood on a page every chat loads, yet the owner had to repeat it: no opening line carried it, and the outgoing chat told him to do it himself.
+**Suggested improvement:** Any step the next chat must do at its start goes into the line it is started with, filled in with the names it needs.
+**Principle:** A duty tied to one moment is kept by putting it in what is read at that moment, not by stating it once more among the rules.
+
+### Observation 1609: Tests written first for a missing time limit hung on the unfixed code
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** failing-first tests for a wait that could last two hours
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** Verify RED
+
+**Issue:** The new test showed the fault by waiting out the old two-hour limit, so the run never came back and had to be stopped.
+**Suggested improvement:** When the fault under test is a wait with no end or a long one, run the failing-first pass with a limit on each test (and forced exit), so it fails with a reason in seconds.
+**Principle:** A test for "this never ends" needs its own end.
+
+### Observation 1611: tests that lean on the folder they stand in pass here and fail on the build machine
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 551, the blind read of the PC door's fixes ([PC-DOOR]); numbered past every branch's log
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** watching a new test pass; before the first pull request
+
+**Issue:** New tests read this checkout's own branch, its copy of `main` and a scripts folder. All passed in every chat's folder. The build machine downloads one commit, on no branch, with no `main` and that folder left out, so several would have failed on the first pull request. Three readers found it; six chats of green runs had not.
+**Suggested improvement:** Give a test that needs a branch, a main or a folder a small checkout of its own. Before a job's first pull request, run its new test files once in a copy made the way the build machine makes it (one commit, detached, the same folders left out); borrowing the project's object store makes that copy in seconds.
+**Principle:** A test passes for the place it ran in; run it once in the place that will judge it.
+
+### Observation 1615: A guard's advice is tried while the thing it guards is in use
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], the redesigned line a chat is told to paste (chat 555)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** choosing the cases for a test of a guard, a lock or a queue
+
+**Issue:** A guard refuses a command and hands back one to run instead. Nineteen handed-back commands were run for real and compared with the originals, all the same, and ten deliberate breaks were caught. Two blind readers then found that some handed-back commands got round the lock altogether: every trial had run with the lock free, so taking no lock, or the wrong one, looked the same as taking the right one. Two of the cases even listed the bypass as the expected result.
+**Suggested improvement:** For a guard, a lock or a queue, run every case twice: with the resource free, and with it held by someone else. In the second the case must wait or be refused. Add a case for each way a program can leave the guard's reach: its own lock setting, work sent to the background, a mode that switches the guard off.
+**Principle:** A test of a guard that never meets a conflict proves the ordinary path, not the guard.
+
+### Observation 1616: Check what a folder holds before calling it "the old version"
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], the old guard against the new over really typed commands (chat 559)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** before-and-after comparisons
+
+**Issue:** The "before" side was taken from a finished session's working folder, at the right version an hour earlier. The app had since given that folder to another session, at another version. The comparison ran without an error and reported some 150 commands newly refused, none of them real.
+**Suggested improvement:** In any before-and-after check, print the version each side stands at as the first line of its output, and take the "before" side from a copy frozen for the job, never from another session's folder.
+**Principle:** A comparison names the version of both its sides, or its differences mean nothing.
+
+### Observation 1617: A break list written by hand still starts with the unbroken copy
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], 72 breaks of the redesigned guard (chat 562)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** proving that tests notice a break
+
+**Issue:** Each break ran in a cut-down copy of the project. Three tests failed there even with nothing broken, because the copy was not a git checkout, so every break of that file read as "caught": 68 of 72. With an unbroken run first and those failures left out, 19 of the 72 were caught by nothing. The project's own break tool runs the unbroken copy first (`raptor-port/docs/walk-scripts.md`); the list written by hand for files that tool does not cover did not, and the list it was copied from did not either.
+**Suggested improvement:** Any script that breaks code to test the tests runs the same tests on an unbroken copy first, prints what fails there, and counts a break as caught only by a test that passed unbroken. The same few names on every line of the output is the sign that this step is missing.
+**Principle:** A failing test shows a break only if it passed without it.

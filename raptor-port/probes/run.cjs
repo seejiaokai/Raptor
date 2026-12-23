@@ -3,7 +3,7 @@
    Usage: node probes/run.cjs <probe|all> <ref|port|both>
    The port must be served first: npx vite preview --port 4173.
    Screenshot paths inside probes are redirected into probes/out/. */
-require('../scripts/pc-places.mjs').requireExclusive('node probes/run.cjs ' + process.argv.slice(2).join(' '))
+require('../scripts/pc-places.mjs').requireExclusive('node probes/run.cjs ' + process.argv.slice(2).join(' '), 'one probe')
 const fs = require('fs')
 const path = require('path')
 const { execFileSync } = require('child_process')

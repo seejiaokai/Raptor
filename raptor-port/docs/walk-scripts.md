@@ -35,7 +35,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   Overlapping opens in one script share the preview until the last closes. In auto mode read `BASE` after opening.
   A direct Playwright launch needs that same preload to book each browser or an exclusive run. It still needs
   its own build address (or §8's in-browser serving). Close every browser. Never choose a fixed port.
-- **End every walk script with `await finishWalk(code)`.** Exiting with a browser still open keeps the places booked for up to 15 minutes (D4030). Any uncaught error up to the exit fails the walk, including one from a step still waiting when the browsers close — await or catch every step (or `await page.unrouteAll({ behavior: 'ignoreErrors' })`) before `finishWalk`.
+- **End every walk script with `await finishWalk(code)`.** Exiting with a browser still open keeps the places booked for about a minute, or up to 15 if the walk started helper programs. A walk still holding its places after 45 minutes is ended as failed: split it (D4030, D4430). Any uncaught error up to the exit fails the walk, including one from a step still waiting when the browsers close — await or catch every step (or `await page.unrouteAll({ behavior: 'ignoreErrors' })`) before `finishWalk`.
 - **Saved world or address needed before opening** — reserve with `node scripts/gatelock.mjs port --who "<branch> — <walk>"`,
   serve with `npx vite preview --port <p> --strictPort` and set `WALK_PORT=<p>`. Keep the same port for saving and
   loading. An explicit `HP_URL` must agree. Afterwards stop the server and run `node scripts/gatelock.mjs port --release <p>`.
@@ -45,7 +45,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   neither. There is no default port.
 - **Multiple browsers and live walks** (D4020) — set `WALK_BROWSERS` to the peak simultaneous count before
   the first open, even if the second opens later. One script takes the whole group together. Live walks refresh
-  like scripted ones. A stopped driver's booking expires after 15 minutes. For a finished desktop walk use the
+  like scripted ones. A stopped driver's places come back after about a minute, or 15 if the walk started helper programs (D4430). For a finished desktop walk use the
   send command first (shipping steps, §The checks). Exit 5 means launch locally, with the same import as above.
 - **A picture taken while the PC ran late is re-taken** ([PC-PLACES] step 2): a picture saved through a shared driver's
   own page — its `shot()`, a page screenshot or a locator's — gets one line in `walk-lateness.jsonl` in its folder,
@@ -521,7 +521,8 @@ list.
   re-target the `find`) and run that break again; only NOT CAUGHT — its tests stayed green — is a rule with no test,
   read by the four readings below. Any break not CAUGHT ends the run red (exit 1), on his PC as on GitHub
   ([CHECKS-ON-GITHUB], D3500).
-- **A unit list can run on GitHub's machines instead, split across up to eight** — the branch pushed with the list and
+- **A unit list whose chosen breaks name more than one test file runs on GitHub's machines, split across up to eight:** his PC
+  refuses it and prints this line (D4430). One whose breaks all name the same file may run on either — the branch pushed with the list and
   the code it breaks: `gh workflow run breaks.yml --ref <branch> -f list=scripts/handpass/breaks/<list>.json
   [-f only=1,4,7] [-f machines=4]`. Read the run's summary — on the run's page, or printed in its `report` job's log
   (`gh run view <id> --log`): one table of the results that came back, by break and machine, red unless every break is
@@ -529,6 +530,8 @@ list.
   table; each machine's results: `gh run download <id>`. Nothing broken leaves a machine. Browser and walk
   lists stay on his PC for now ([BREAKS-BROWSER-ON-GITHUB]).
 
+- **A run that did not happen is not a break caught (D4430):** a script that judges a break by vitest's exit code puts the
+  file back, then calls `stopIfNotRun(result)` (`scripts/pc-door.mjs`): on a refusal (2) or a busy PC (75) it says so and stops.
 - **Commit first, and break where nobody is reading.** The runner restores the exact bytes it changed. By hand,
   restore from a copy taken just before the break — never `git checkout` / `git restore` on a file with uncommitted
   work, which returns it to the last commit and throws the fix away — and read `git diff --stat` afterwards. While a

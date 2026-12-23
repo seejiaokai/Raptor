@@ -109,7 +109,10 @@ it('registers one unit job at the root across both projects, using actual filena
   const kinds = run(js(`
     import setup from './scripts/pc-record.mjs'
     import {createPC} from './scripts/pc-places.mjs'
-    const pc = createPC({sample:async()=>0})
+    import {WAIT} from './scripts/pc-door.mjs'
+    // Its checks follow each other in one program: the three seconds left to small jobs between two are not its subject.
+    WAIT.settle = 0
+    const pc = createPC({sample:async()=>0, door:()=>({run:true, why:'windows'})})
     import assert from 'node:assert/strict'
     for (const [filenamePattern, hits] of [[undefined], [['one.test.ts']], [['folder']], [['a','b']],
       [['one'], 1], [['shared.test.ts'], 2], [['folder'], 3], [['none'], 0]]) {
@@ -201,7 +204,7 @@ it('passes the holder to every run child without starting any real gates', () =>
       return child
     }
     syncBuiltinESMExports()
-    process.argv = ['node', resolve('scripts/gatelock.mjs'), 'run', '--logs', process.env.HP_SHOTS]
+    process.argv = ['node', resolve('scripts/gatelock.mjs'), 'run', '--why', 'windows', '--logs', process.env.HP_SHOTS]
     await import('./scripts/gatelock.mjs')
   `))
   expect(output).toContain('own=true')
@@ -241,7 +244,17 @@ it('publishes every complete ticket under concurrent writers and scanners', asyn
       if (file.endsWith('.json')) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30)
     }
     syncBuiltinESMExports()
-    for (let i = 0; i < 10; ++i) console.log(startLight('build', ` + process.pid + `))
+    // Each booking is a command of its own in life: without a gap one writer in a loop keeps the others out past their 100 ms.
+    // Asking git for the branch used to leave one by accident; the branch is now read from its files.
+    // On a busy PC one can still be kept out that long, and is then not counted (startLight gives nothing back): it asks again, twenty
+    // times at most, so a booking that never works still fails here.
+    const rest = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+    for (let i = 0; i < 10; ++i) {
+      let id
+      for (let n = 0; n < 20 && !(id = startLight('build', ` + process.pid + `)); n++) rest(50)
+      console.log(id)
+      rest(60)
+    }
   `
   const scanner = `
     import fs from 'node:fs'

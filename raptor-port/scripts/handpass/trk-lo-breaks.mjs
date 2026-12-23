@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { stopIfNotRun } from '../pc-door.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const T = 'src/tracker/leftovers.test.tsx'
@@ -84,14 +85,15 @@ for (const [name, file, from, to, filter] of BREAKS) {
   const n = before.split(from).length - 1
   if (n !== 1) { rows.push({ name, pass: false, said: `the line to break is there ${n} times, not once` }); console.log(' SKIP  ' + name + ' — anchor x' + n); continue }
   writeFileSync(p, before.replace(from, to))
-  let red = false, said = ''
+  let red = false, said = '', r
   try {
-    const r = spawnSync(process.execPath, [resolve(ROOT, 'node_modules/vitest/vitest.mjs'), 'run', T, '-t', filter], { cwd: ROOT, encoding: 'utf8' })
+    r = spawnSync(process.execPath, [resolve(ROOT, 'node_modules/vitest/vitest.mjs'), 'run', T, '-t', filter], { cwd: ROOT, encoding: 'utf8' })
     const out = (r.stdout || '') + (r.stderr || '')
     const m = out.match(/Tests\s+([^\n]+)/)
     red = r.status !== 0 && /failed/.test(m ? m[1] : out)
     said = m ? m[1].trim() : out.slice(-300)
   } finally { writeFileSync(p, before) }
+  stopIfNotRun(r)
   const back = readFileSync(p, 'utf8') === before
   rows.push({ name, pass: red && back, said: (red ? 'RED: ' : 'STAYED GREEN: ') + said + (back ? '' : ' — FILE NOT RESTORED') })
   console.log((red && back ? ' PASS  ' : ' FAIL  ') + name + ' — ' + said)

@@ -21,7 +21,11 @@ function countBuild(): Plugin {
       try {
         const { startLightJob } = createRequire(import.meta.url)('./scripts/pc-places.mjs')
         finish = await startLightJob('build')
-      } catch (error) { console.warn('Running build uncounted:', error) }
+      } catch (error) {
+        // The PC stayed busy for the whole wait: this build does not run ([PC-DOOR], D4430).
+        if ((error as { busy?: boolean }).busy) throw error
+        console.warn('Running build uncounted:', error)
+      }
     },
     buildEnd(error) { if (error) close(false) },
     closeBundle() { close(true) },

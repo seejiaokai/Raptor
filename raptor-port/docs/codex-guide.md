@@ -99,8 +99,10 @@ named commits and check its paths against their changes. Never include working e
      scripts. Declare the peak with `WALK_BROWSERS` for several browsers. Use `npm run pc -- ci` or
      `npm run pc -- install …` even here. A bare install goes uncounted. Builds and unit tests count themselves.
      `--add-dir` opens only the record. Walks and light jobs need no write access to the old lock.
-     If counting fails they warn and run. Heavy checks go to GitHub first. If the sandbox cannot take the
-     heavy lock, the host runs any necessary local heavy command from this copy (shipping steps, §The checks).
+     If counting fails they warn and run. Heavy checks go to GitHub first, and the PC refuses the ones GitHub can
+     run (D4430). Astra cannot push, so it runs its test files one at a time, each a light job, or names the check
+     in its report. The host then sends it, or runs it from this copy when GitHub cannot (shipping steps, §The checks).
+     A light job waits up to 5 minutes for the PC. `PC BUSY — NOT RUN` is no result: ask again later, never in a loop.
      Keep the home folder private. A second grant on an existing lock cannot cover its removal and re-creation.
 
      About 90 seconds in, it checks the log has grown past its first lines; a log missing, or older than this run,
