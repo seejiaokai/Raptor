@@ -555,12 +555,15 @@ export function elogUnitFor(row: LineAt & { pid?: string | null }, unit?: string
   /* (an Undo's or a Redo's own line goes where its step was told, though the man who presses it has changed squadron since:
      D3461, a change and its Undo meet in one list. And a man's change to his own leave, made before he moves squadron, goes to
      the squadron that is his on its days: D4418. The write guard asks the very same — state/perms.ts elogLetIn) */
-  if (HOOKS.elogUnitOk(u0) || HOOKS.elogLetIn(u0, row)) return u0
+  if (elogMayFile(u0, row)) return u0
   /* (a line about one man never falls to the squadron in view, which may have nothing to do with him: Hunter, 142's, moving to
      150, read 149's page and changed his own leave, and 149 was told both his remarks — 23 Dec 26. It goes to its giver's own) */
   const aMan = !!row.sub && !row.key && !!(PEOPLE as any)[row.sub]
   return !aMan && u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
 }
+/** may the person giving this line have it kept in this squadron: by their rights there, or let in for what the line is (an Undo's
+ *  or a Redo's own, D3461; their own leave, D4418). The write guard asks the very same (state/perms.ts elogLetIn). */
+export const elogMayFile = (unit: string, row: LineAt & { pid?: string | null }): boolean => HOOKS.elogUnitOk(unit) || HOOKS.elogLetIn(unit, row)
 /* the one writer: gives the line its identity and place, saves its row, and keeps the newest `cap` — the oldest line's
    row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
    refused command burns none and the order is the order kept; kept with no command running, it goes through the door
