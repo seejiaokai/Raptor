@@ -199,6 +199,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /raptor-port/scripts/ci/
+            /.github/workflows/docs-guard.yml
       - id: c
         run: |
           set -euo pipefail
