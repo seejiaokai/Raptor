@@ -322,9 +322,123 @@ test('the lines kept on the page that day are not failed', () => {
 })
 
 test('the room left on a page is said in bytes, and a page that cannot take one more full line says so', () => {
-  assert.equal(RL.roomLine('.claude/rules/decisions/how-we-work.md', 41914, 41950), '  how-we-work.md: 41914 of 41950 bytes — 36 left; a new line of up to 600 characters may not fit: state a when-needed section\'s ruling in raptor-port/docs/how-we-work-when-needed.md, or raise the limit as the page\'s limit rule allows (D1932)')
+  assert.equal(RL.roomLine('.claude/rules/decisions/how-we-work.md', 41914, 41950), '  how-we-work.md: 41914 of 41950 bytes — 36 left; a new line of up to 600 characters may not fit: ask him for the room, state the rule in its section of raptor-port/docs/how-we-work-when-needed.md if it matters only at one moment (D4500), or tighten the wording, no rule dropped — its limit is not raised without his yes (D4501)')
   assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 17000, 18200), '  oil.md: 17000 of 18200 bytes — 1200 left')
   assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 18300, 18200), '  oil.md: 18300 of 18200 bytes — 100 OVER')
   /* with main's growth since the fork: the overflow seen before the bring-in (Fable's review 6) */
   assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 17000, 18200, 1500), '  oil.md: 17000 of 18200 bytes — 1200 left; once main comes in (it added 1500 since this branch left it), 300 OVER')
+})
+
+/* A RULE STATED IN THE GUIDE COUNTS, AND THE GENERAL PAGE'S LIMIT IS HIS (his D4500, D4501, 23 Dec 26): about 80 rules
+   moved word for word from the general page to the guide, each opened by section when its moment comes. Read through
+   debtSources and pageDebts, as the gate and the recorder both read them. */
+const full = (d, mark = '') => `| ${d} | 11 Dec 26 | w | ${mark}**The rule of ${d}.** x | y |`
+const liveOf = (rows, area = 'how-we-work.md') => new Map(rows.map(l => [RL.idOf(l), { line: l, area }]))
+const LIVE = liveOf(['D1', 'D2', 'D10', 'D11', 'D20', 'D21', 'D22', 'D30', 'D31'].map(d => full(d)))
+const withRow = (...rows) => new Map([...LIVE, ...liveOf(rows)])
+const owed = ({ page = PAGE, guide = GUIDE, live = LIVE, archived = new Map(), bases = [{ guide: GUIDE, live: LIVE, archived: new Map() }], pages = [], rules = [] } = {}) =>
+  RL.pageDebts(RL.debtSources({ pages: [{ f: RL.GENERAL_PAGE, text: page }, ...pages], rules, guide, bases }), live, archived)
+    .map(x => `${x.kind}:${x.d}${x.missing ? '>' + x.missing.join('+') : ''}${x.by ? '>' + x.by : ''}${x.why ? ':' + x.why : ''}`)
+/* the compaction section with one more line in it */
+const guideLine = (line, guide = GUIDE) => guide.replace('- Every chat compacts', line + '\n- Every chat compacts')
+
+test('a general ruling stated in a section the page points to is stated: the page owes no line for it (D4500)', () => {
+  assert.deepEqual(owed({ live: withRow(full('D50')) }), ['unstated:D50'])
+  assert.deepEqual(owed({ live: withRow(full('D50')), guide: guideLine('- A rule moved here word for word, read at its moment [D50].') }), [])
+})
+
+test('…stated only in the guide\'s head, in a section no page line points to, in a comment, or by a bare list, it is not (D4500)', () => {
+  const live = withRow(full('D50')), says = 'A rule moved here word for word, read at its moment [D50].'
+  assert.deepEqual(owed({ live, guide: GUIDE.replace('Moved whole from the page.', says) }), ['unstated:D50:unopened'])
+  assert.deepEqual(owed({ live, guide: GUIDE + `\n## Lost section\n- ${says}\n` }), ['unstated:D50:unopened'])
+  assert.deepEqual(owed({ live, guide: guideLine(`<!-- ${says} -->`) }), ['unstated:D50'])
+  assert.deepEqual(owed({ live, guide: guideLine('- See also [D50, D20].') }), ['unstated:D50:short'])
+  /* the pointer itself must be on the page, not in a comment of it */
+  const guide = guideLine(`- ${says}`), hidden = PAGE.split('\n').map(l => l.includes('§Compaction') ? `<!-- ${l} -->` : l).join('\n')
+  assert.ok(owed({ live, guide, page: hidden }).includes('unstated:D50:unopened'))
+})
+
+test('…and another area\'s ruling is never stated by the guide, which holds the general area\'s only', () => {
+  const oil = { f: '.claude/rules/decisions/oil.md', text: '---\npaths:\n  - a/**\n---\n\n<!-- shape: page -->\n\n# OIL — how it works now\n' }
+  const live = new Map([...LIVE, ...liveOf([full('D60')], 'oil.md')])
+  assert.deepEqual(owed({ live, pages: [oil], guide: guideLine('- A rule of the leave area, spoken of here in passing [D60].') }), ['unstated:D60:elsewhere'])
+})
+
+test('a new line of the guide is checked as a page line is: a change left off, a replaced ruling, a number that is none', () => {
+  const live = withRow(full('D51', '**— NARROWED 12 Dec 26 BY D52: less.** '), full('D52'))
+  const archived = new Map([['D9', RL.cellsOf('| D9 | 1 Dec 26 | **REPLACED BY D10 (11 Dec 26).** w | **The rule of D9.** x | y |')]])
+  const both = '- The rule and its later change are stated here in full words [D51, D52].'
+  assert.deepEqual(owed({ live, archived, guide: guideLine(both) }), [])
+  assert.deepEqual(owed({ live, archived, guide: guideLine(both + '\n- The older rule stands here as it was first said [D51].') }), ['mark:D51>D52'])
+  assert.deepEqual(owed({ live, archived, guide: guideLine(both + '\n- A rule that was replaced is still said here [D9].') }), ['stale:D9>D10'])
+  assert.deepEqual(owed({ live, archived, guide: guideLine(both + '\n- A rule with a mistyped number is said here [D400].') }), ['none:D400'])
+})
+
+test('…a debt the guide already had at the base is let be, its line moved or reworded too; one more of it, or a new change, is caught', () => {
+  const live = withRow(full('D51', '**— NARROWED 12 Dec 26 BY D52: less.** '), full('D52')), both = '- The rule and its later change are stated here in full words [D51, D52].'
+  const line = '- The older rule stands here as it was first said [D51].'
+  const guide = guideLine(both + '\n' + line), bases = [{ guide, live, archived: new Map() }]
+  assert.deepEqual(owed({ live, guide, bases }), [])
+  assert.deepEqual(owed({ live, bases, guide: guideLine(both) + '\n' + line + '\n' }), [])
+  assert.deepEqual(owed({ live, bases, guide: guide.replace('as it was first said', 'as he first said it') }), [])
+  assert.deepEqual(owed({ live, bases, guide: guideLine('- And the older rule is said a second time here [D51].', guide) }), ['mark:D51>D52'])
+  /* a later ruling changes it too: the old debt stays quiet, the new one is named alone */
+  const later = new Map([...live, ...liveOf([full('D51', '**— NARROWED 12 Dec 26 BY D52: less.** **— NARROWED 13 Dec 26 BY D53: less.** '), full('D53')])])
+  assert.deepEqual(owed({ live: later, bases, guide: guide + '\n## Overnight runs\n- The latest change of all is stated here [D53].\n' }).filter(x => x.startsWith('mark:')), ['mark:D51>D53', 'mark:D51>D53'])
+})
+
+test('…while main is being brought in, a debt main\'s own guide has is not this branch\'s; with no base at all nothing of the guide is judged', () => {
+  const live = withRow(full('D51', '**— NARROWED 12 Dec 26 BY D52: less.** '), full('D52'))
+  const guide = guideLine('- The rule and its later change are stated here in full words [D51, D52].\n- The older rule stands here as it was first said [D51].')
+  const fork = { guide: GUIDE, live: LIVE, archived: new Map() }, main = { guide, live, archived: new Map() }
+  assert.deepEqual(owed({ live, guide, bases: [fork] }), ['mark:D51>D52'])
+  assert.deepEqual(owed({ live, guide, bases: [fork, main] }), [])
+  assert.deepEqual(owed({ live, guide, bases: null }), [])
+})
+
+test('the general page\'s limit rises only with a new ruling of his; lowering it is free (D4501)', () => {
+  const was = { set: 43000, limit: 43000, ceiling: 43000, by: 'D4501' }, live = new Set(['D3601', 'D4501', 'D4600']), before = new Set(['D3601', 'D4501'])
+  const say = (now, w = was) => RL.limitRaiseProblem({ now: { ...was, ...now }, was: w, live, before })
+  assert.equal(say({}), null)
+  assert.equal(say({ by: 'D3601' }), null)                                   // unchanged: whatever is cited
+  assert.equal(say({ set: 42000, limit: 42000, ceiling: 42000 }), null)      // lowered
+  for (const up of [{ limit: 43100 }, { ceiling: 43100 }, { set: 43100 }]) {
+    assert.match(say(up), /goes up only with a new ruling of his/)             // under the ruling that set it
+    assert.match(say({ ...up, by: 'D3601' }), /D3601, his standing word for the other pages, never serves here/)
+    assert.match(say({ ...up, by: 'D4700' }), /goes up only with a new ruling/) // no such ruling
+    assert.equal(say({ ...up, by: 'D4600' }), null)                            // live now, no row before
+  }
+  /* D3601 never serves, even where its row is new to the base */
+  assert.match(RL.limitRaiseProblem({ now: { ...was, limit: 43100, by: 'D3601' }, was, live, before: new Set() }), /never serves here/)
+  const msg = say({ limit: 43100 })
+  assert.match(msg, /from 43000 to 43100/)
+  assert.match(msg, /ask him/i); assert.match(msg, /section of raptor-port\/docs\/how-we-work-when-needed\.md/); assert.match(msg, /tighten the wording/)
+})
+
+test('the limit is read from the check\'s own text, at whatever commit: today\'s rows are found (D4501)', () => {
+  const got = RL.limitsIn(real('raptor-port/scripts/docsize.mjs'), RL.GENERAL_PAGE)
+  assert.ok(got && got.set > 0 && got.limit >= got.set && got.ceiling === got.limit && /^D\d+$/.test(got.by), JSON.stringify(got))
+  assert.equal(RL.limitsIn('nothing here', RL.GENERAL_PAGE), null)
+})
+
+test('a new line opening with the new sections\' words is sent to them; a general line that only brushes them is not (D4500)', () => {
+  const page = real(RL.GENERAL_PAGE), names = ['Readers and checks', 'Walks and his PC', 'Mock-ups and question pages']
+  const guide = real(RL.WHEN_NEEDED) + names.filter(n => !RL.guideSections(real(RL.WHEN_NEEDED)).some(s => s.name === n)).map(n => `\n## ${n}\n- Its rules are read here at their moment.\n`).join('')
+  const strong = line => RL.sortProblems({ pageNow: page.replace('## Records\n', '## Records\n' + line + '\n'), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+    .filter(p => p.strong).flatMap(p => p.sections.filter(s => s.strong).map(s => s.name))
+  for (const [line, want] of [
+    ['- Each code read of a large change now opens with the oldest file first [D9201].', names[0]],
+    ['- Fresh, blind readers get the list of files in one message [D9202].', names[0]],
+    ['- A live walk that loses its browser starts again from its last picture [D9203].', names[1]],
+    ['- The booked places are shown to him in the morning note [D9204].', names[1]],
+    ['- Every mock-up carries the date it was drawn in its corner [D9205].', names[2]],
+    ['- A questions page never holds more than five questions [D9206].', names[2]],
+  ]) assert.deepEqual(strong(line), [want], line)
+  for (const line of [
+    '- Read the whole message before answering him, and check each number in it [D9211].',
+    '- His PC is never restarted by a chat without his word [D9212].',
+    '- A question he has answered is never asked again in other words [D9213].',
+    '- Check the date of a rule before relying on it, and say which one was followed [D9214].',
+    '- A picture he sends is opened at full size before it is spoken of [D9215].',
+  ]) assert.deepEqual(strong(line), [], line)
 })

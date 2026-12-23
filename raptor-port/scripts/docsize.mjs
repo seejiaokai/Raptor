@@ -482,7 +482,10 @@ const RULING_BYTES = [
    Since 11 Dec 26 his standing word is D3601 (restating D3600, and D2148 before it, which covered new features' rulings
    only): the agent raises a page's limit without asking him whenever a line needs the room, a step of the rules diet
    included, never ahead, names each raise in its closing report, and cites D3601 in `by`; a page is still tightened in
-   wording, never by dropping a rule. */
+   wording, never by dropping a rule.
+   THE GENERAL PAGE, how-we-work.md, IS THE EXCEPTION (his D4501, 23 Dec 26): D3601 no longer serves there. Neither figure
+   below, nor its tripwire above, goes up unless `by` names a new ruling of his for it — measured against the base
+   (docsize-rulings.mjs limitRaiseProblem). A rule that matters only at one moment goes to the guide instead (D4500). */
 const PAGE_LIMITS = [
   // file,                                         set (D1932),  limit, by
   ['.claude/rules/decisions/how-we-work.md',     41950, 59800, 'D3601'],  // 59350 -> 59800 (23 Dec 26, chat 537, main brought into pull request 1042): his D3601, named to him - the line of D4392 joined with main's. 58750 -> 59350 (23 Dec 26, chat 537, main brought into pull request 1039): his D3601, named to him - the lines of D4390 and D4391 joined with main's. 58350 -> 58750 (23 Dec 26, main brought in): his D3601, named to him - this branch's lines joined with main's; 56950 -> 57300 (23 Dec 26, chat 538): his D3601, named to him - the lines of D4401 and D4402. 56950 -> 58350 (23 Dec 26): his D3601, named to him - the lines of D4372, D4373 and D4374. 56850 -> 56950 (22 Dec 26, chat 530): his D3601, named to him - D4337's line. 55920 -> 56850 (20 Dec 26, chat 494): the same raise; 55820 -> 55920 (20 Dec 26, chat 481): D3601, the same join; 55780 -> 55820 (20 Dec 26, chat 482): his D3601, named to him - D4270's line under Secrets and the repo; 55810 bytes; 55250 -> 55780 (19 Dec 26, chat 476, bringing main into pull request 1002): his D3601, named to him - D4235's line (chat 470) beside main's D3090 and D3263 lines; 55759 bytes; 55000 -> 55250 (18 Dec 26, chat 472): his D3601, named to him - D3090's line brought from pull request 880; 55208 bytes; 54850 -> 55000 (18 Dec 26, chat 472): his D3601, named to him - D3263's line brought to main from claude/lw-leave-types-246-7dcc8b; 54975 bytes; 54525 -> 54850 (18 Dec 26, chat 471, bringing main in to pull request 978): his D3601, named to him - this branch's lines (D4225, D4228, D4229, D4234, D4236; chat 460's 54600) together with main's (D4231-D4233); 54820 bytes; 54500 -> 54525 (18 Dec 26, chat 469): his D3601, named to him - D4232's pointer says this round's rule steps wait for his "merge live" (fix round 2 of the fresh Opus read); 54000 -> 54500 (18 Dec 26, chat 465): his D3601, named to him - D4232's pointer and D4233's line stated, D4231 rewrote two lines; 53850 -> 54000 (17 Dec 26, chat 456): his D3601, named to him - D4227 restates D4226 in full on its line (walkers, extra never max, rules never on low, a repeated fault to another model at high); 53500 -> 53850 (17 Dec 26, chat 456): his D3601, named to him - D4226 stated (each helper's thinking level chosen by the job's difficulty and risk); 53350 -> 53500 (16 Dec 26, chat 431): his D3601, named to him - D4173 and D4170 on a bullet of their own (the skill-notes review: Astra's work; lessons pointed to at each step); 53000 -> 53350 (16 Dec 26, chat 431): his D3601, named to him - D4171 and D4172 stated (the plan readers line; the list-of-questions line split in two); 52930 -> 53000 (16 Dec 26, chat 431): his D3601, named to him - D4170 cited on the Order of work line (the skill-notes review Astra's work); 52900 -> 52930 (16 Dec 26, chat 425): his D3601, named to him - D4140's runner line; 49720 -> 52900 (16 Dec 26, chat 415): his D3601, named to him - D4128's combo-of-readers bullet and the reader lines it rewrites; 48950 -> 49720 (15 Dec 26, chat 416, the limits test's rulings taken to main on his "merge live"): his D3601, named to him - D4124's and D4125's lines, D4111 and D4126 cited on the database lines; 49714 bytes.  // 48790 -> 48950 (15 Dec 26, chat 413, bringing main in again): his D3601, named to him - D4121's guards line (the install guard) on top of D4122's and D4123's; 48940 bytes.  // 48460 -> 48790 (15 Dec 26, the busy-cerf chat): his D3601, named to him - D4123's line; 48773 bytes.  // 48160 -> 48460 (15 Dec 26, the busy-cerf chat): his D3601, named to him - D4122's line; 48452 bytes.  // 47000 -> 48160 (15 Dec 26, chat 406): his D3601, named to him - D4046, D4070, D4071 and D4072 brought to main from the count branch; 48141 bytes.  // 45720 -> 47000 (15 Dec 26, the unhobble-audit chat): his D3601, named to him - D4052-D4059 and D4063-D4066's lines; 46925 bytes.   // 45280 -> 45720 (13 Dec 26, chat 378): his D3601, named to him - D4001's restated walkers line and D4003's line, taken to main on his word; 45692 bytes.   // 45175 -> 45280 (13 Dec 26, chat 383): his D3601, named to him - D4000 stated on the booked-places line and cited on the §Order of work line; 45277 bytes.  // 45150 -> 45175 (13 Dec 26, chat 381): his D3601, to be named to him - D3997 named on the §Order of work line; 45171 bytes.  // 44900 -> 45150 (13 Dec 26, chat 376, the fresh Fable's read of the D3993 and D3994 lines, D3473): his D3601, to be named to him - the walks line split in two (it stood at 598 of 600 characters), D1797's reason put back, the cut-off marked the agents' call, and D3994's conditions stated (the trial passed, live on his "merge live", the lock standing till then, work needing nothing never held, the figures reported), tightened first; 45129 bytes.  // 44500 -> 44900 (13 Dec 26, chat 376): his D3601, named to him - his D3993 and D3994 (walks to GitHub when his PC is busy; booked places after a trial) restate the walks line, tightened first, 363 bytes still needed;  // 44450 -> 44500 (13 Dec 26, chat 376): his D3601, named to him - D3421's switch-day clause on the [GITHUB-SHRINK] line; 44474 bytes.  // 44250 -> 44450 (12 Dec 26, chat 374): his D3601, named to him - D3991's line (Astra fixes too) and its clause on the multi-squadron line, after a fresh Fable's read; 44430 bytes.  // 44200 -> 44250 (12 Dec 26, chat 370, bringing main in): his D3601, named to him - main's D3950 and this branch's D3970-D3973 on one line; 44211 bytes.   // 43750 -> 44200 (12 Dec 26, chat 363): his D3601, named to him - D3942's line; about 44120 bytes.   // 43600 -> 43750 (12 Dec 26, chat 363): his D3601, named to him - D3941's line; 43657 bytes.   // 43350 -> 43600 (12 Dec 26, chat 363): his D3601, named to him - the line for D3940; 43585 bytes.   // 43050 -> 43350 (12 Dec 26, chat 349): his D3601, named to him - the line for D3906; 43325 bytes.   // 42950 -> 43050 (12 Dec 26, chat 348): his D3601, named to him - the Secrets lines for D3904; 43035 bytes.   // 42600 -> 42950 (11 Dec 26, chat 358): his D3601, named to him - the clauses for D3468 and its citations; 42941 bytes.   // 42530 -> 42600 (11 Dec 26, chat 355): his D3601, named to him - the clause for D3500; 42598 bytes.   // 42300 -> 42530 (11 Dec 26, chat 352, bringing main in): main's raise plus this branch's +230.   // 42200 -> 42300 (11 Dec 26, chat 346): his D3601, named to him — the §Order of work line for D3900-D3903; 42287 bytes.   // 41950 -> 42200 (11 Dec 26, chat 344): his D3601, named to him; 42131 bytes.   // 40160 -> 41950 (10 Dec 26, chat 338): his D3486, a one-off, for D3483-D3485 (D1932: a raise needs his ruling);   // 40700 -> 40160 (10 Dec 26, chat 336, the job's close): a lowering, D3475 spent (D1932: a raise needs his ruling);   // 46523 -> 40700 (10 Dec 26, chat 336): lowered to fit after the removal round of his D3475 (D1932: a raise needs his ruling; this lowers it);   // 44473 -> 46523 (10 Dec 26, chat 333): his D3476, a one-off (D1932);   // 44423 -> 44473 (9 Dec 26): his D3452, a one-off, for D3451 (D1932);   // 43770 -> 44423 (8 Dec 26, chat 323): his D3449, a one-off (D1932);   // 43600 -> 43770 (8 Dec 26, chat 318): his D3433, a one-off (D1932);   // 43530 -> 43600 (8 Dec 26, chat 308): his D3423, a one-off, for D3422 (D1932: a raise needs his ruling); 43420 -> 43530 (7 Dec 26, chat 304): his D3395, a one-off, for D3392-D3394 stated whole (D1932: a raise needs his ruling); 42820 -> 43420 (6 Dec 26, the disk-clean-up chat): his D3377, a one-off, for D3374-D3376 (D1932: a raise needs his ruling); 42550 -> 42820 (6 Dec 26, the disk-clean-up chat): his D3372, a one-off, for D3371 (D1932: a raise needs his ruling); 42400 -> 42550 (5 Dec 26, chat 287): his D3354, a one-off, for D3353 and D3355 (D1932: a raise needs his ruling); 42150 -> 42400 (4 Dec 26, coordinator chat 269): his D3322 ("c3 a") for D3321's two clauses; 42050 -> 42150 (4 Dec 26, chat 267): his D3275, "D1 as recommended" - room for chat 263's D3271 line on top of chat 259's rules' homes line and the coordinator line (D3270, D3274), which together came to about 42,084; 41250 -> 41700 (24 Nov 26, claude/fable-rule-stands): a one-off put to him with this change, for D2441 and the lines D2440 left to reconcile, taken only on his "merge live" for it (D1932; his standing word D2148 covers new features' rulings only); raised from 41050 (22 Nov 26, chat 132, main brought in): main's +200 on his word D2291, for D2290; raised from 40800 on his standing word, D2148 (22 Nov 26, chat 132), for D2264 and D2268; raised from 40400 on his standing word, D2148 (21 Nov 26, chat 131), for D2258 and D2259; raised from 40300 on his standing word, D2148 (21 Nov 26, chat 131), for D2255; raised from 40100 on his word "Raise it" (21 Nov 26, chat 130), for D2254; raised from 40000 on his standing word, D2148 (20 Nov 26, chat 124), for D2238; raised from 39900 on his standing word, D2148 (20 Nov 26, chat 123), for D2237; raised from 39800 on his standing word, D2148 (20 Nov 26, chat 123), for D2236; raised from 39700 on his standing word, D2148 (20 Nov 26, chat 123), for D2235; raised from 39500 on his standing word, D2148 (20 Nov 26, chat 122), for D2233 and D2234; raised from 39400 on his standing word, D2148 (19 Nov 26, chat 115), for D2224; raised from 39200 on his standing word, D2148 (19 Nov 26, chat 111): D2208 and D2209 both stated, each raised to 39200 on its own branch; raised from 39000 on his word under D2148 (18 Nov 26, chat 109), for D2208; from 38500 on his standing word, D2148 (17 Nov 26); from 38000 on his word, D2141;   // its tripwire as it stood; the page shrank (59,493 -> 37,952), left as it is 41700 -> 42050 (24 Nov 26, chat 156): main's raise and chat 155's, for D2392 and D2393, added together; D2148's standing raise, named in the report.
@@ -553,24 +556,10 @@ function treeNow() {
 }
 const isCommit = ref => ref && tryGit('rev-parse', '--verify', '--quiet', `${ref}^{commit}`) !== null
 
-/* The base is what the change is measured against. CI passes the PR's base commit. Locally it is
-   the fork point from main, so a destructive edit already COMMITTED on the branch is still seen —
-   comparing against HEAD alone would miss it the moment it was committed. */
-function findBase() {
-  const env = process.env.DOCSGUARD_BASE
-  if (env && !/^0+$/.test(env) && isCommit(env)) return env.trim()
-  /* An unusable DOCSGUARD_BASE (all zeroes on a first push, or not a commit) falls through to the fork point from main,
-     as a local run does — HEAD~1 alone missed a ruling dropped two commits back (Astra's code read, 28 Sep 26). Only
-     when that fork point IS HEAD (a push to main itself) does it fall back to the commit before. */
-  const head = tryGit('rev-parse', 'HEAD')?.trim()
-  for (const ref of ['origin/main', 'main']) {
-    const mb = tryGit('merge-base', 'HEAD', ref)?.trim()
-    if (mb && !(env && mb === head)) return mb
-  }
-  if (env) { const prev = tryGit('rev-parse', 'HEAD~1'); if (prev) return prev.trim() }
-  return head || null
-}
-const BASE = findBase()
+/* The base is what the change is measured against — docsize-rulings.mjs findBase, shared with the recorder. */
+const BASE = RL.findBase(tryGit, process.env.DOCSGUARD_BASE)
+/* `main` as it stands here, and its commit being brought in right now, or null (docsize-rulings.mjs mergeOfMain) */
+const mainNow = RL.mainTips(tryGit), mergeHead = RL.mergeOfMain(tryGit, mainNow)
 
 // The inventory and the stale-lines check share one snapshot of each loaded page and full row.
 const snapshot = new Map()
@@ -923,6 +912,7 @@ function rulings(allow) {
   /* THE PAGES (owner, D1735, 7 Nov 26 — the rules diet, plan raptor-port/docs/superpowers/plans/2026-11-07-rules-diet-plan.md
      §2, §5). For each area converted to a page: its shape (docsize-rulings.mjs pageShapeProblems); every live ruling of
      the area STATED — its number cited on a statement of its own page or, a general ruling, of an always-loaded rules file
+     or of a section of the when-needed guide the general page points to (his D4500, 23 Dec 26)
      (D136 as D1735 narrows it: no longer a line of its own, but never out of what loads; anywhere else a citation only
      points — the step-1 reader's F1); every statement, wherever it stands, that cites a ruling of a converted area also
      cites each live ruling that ruling's full row marks as changing it, another area's included (F2)
@@ -939,8 +929,9 @@ function rulings(allow) {
        each debt as the edit to make (part 2 of the diet's step 1) */
     const archived = new Map(rowsNow.filter(r => r.file === RULINGS_ARCHIVE).map(r => [r.d, RL.cellsOf(r.line)]))
     const live = new Map([...fullLive].map(([d, r]) => [d, { line: r.line, area: RL.stem(r.file) }]))
-    const generalPages = [...areas].filter(f => !RL.isScoped(readNow(f))).map(RL.stem).filter(s => pageOf.has(s))
-    const sources = [...[...pageOf].map(([s, f]) => ({ f, text: readNow(f), homes: new Set([s]), area: s })), ...alwaysLoadedRules().map(f => ({ f, text: readNow(f), homes: new Set(generalPages) }))]
+    /* the guide opened when needed states general rulings too, in a section the page points to (his D4500) */
+    const sources = RL.debtSources({ pages: [...pageOf.values()].map(f => ({ f, text: readNow(f) })), rules: alwaysLoadedRules().map(f => ({ f, text: readNow(f) })),
+      guide: readNow(RL.WHEN_NEEDED), bases: RL.guideBases(tryGit, [BASE, mergeHead]) })
     for (const [, f] of pageOf) for (const p of RL.pageShapeProblems(readNow(f))) fails.push(`${f}, a page: ${p}`)
     /* D1941's trial: a ruling named on a trial page's "Built, held by tests" line is taken only when a test names it —
        the one finder, shared with rulecheck.mjs (docsize-rulings.mjs testNamer) */
@@ -961,7 +952,7 @@ function rulings(allow) {
       : x.kind === 'mark' ? `${x.f} line ${x.line} states ${x.d} but does not cite ${x.missing.join(', ')}, which ${x.missing.length > 1 ? 'change' : 'changes'} it (the mark in ${x.d}'s full row) — write the line as it stands since then and cite [${[x.d, ...x.missing].join(', ')}] on it`
       : x.kind === 'stale' ? `${x.f} line ${x.line} cites ${x.d}, which ${x.by} replaced (${RULINGS_ARCHIVE}) — rewrite the line as it stands now and cite the ruling that holds it (D201)`
       : x.kind === 'none' ? `${x.f} line ${x.line} cites ${x.d}, which is no ruling — not in ${FULL_DIR}/ nor ${RULINGS_ARCHIVE}`
-      : `${x.d} is a live ruling of ${pageOf.get(x.area)}, a page, and no statement states it${x.at ? ` — it is cited only at ${x.at}, ${x.why === 'elsewhere' ? 'a page or file that may only point to it' : 'which is a list or too short to state anything'}` : ''}: state the rule on its own page — a general ruling may be stated in an always-loaded rules file instead — and cite [${x.d}] after it (at least four words, two for each ruling cited); or, if it is spent or replaced, mark its full row and archive it (${DECISIONS}, step 2)`)
+      : `${x.d} is a live ruling of ${pageOf.get(x.area)}, a page, and no statement states it${x.at ? ` — it is cited only at ${x.at}, ${x.why === 'elsewhere' ? 'a page or file that may only point to it' : x.why === 'unopened' ? `in the guide's head or in a section no line of ${RL.GENERAL_PAGE} points to, which no chat is told to open` : 'which is a list or too short to state anything'}` : ''}: state the rule on its own page — a general ruling may be stated in an always-loaded rules file instead, or, where it matters only at one moment, in a section of ${RL.WHEN_NEEDED} the page points to (D4500) — and cite [${x.d}] after it (at least four words, two for each ruling cited); or, if it is spent or replaced, mark its full row and archive it (${DECISIONS}, step 2)`)
   }
 
   const src = readNow(RULECHECK)
@@ -1364,6 +1355,18 @@ function ceilings(codeChange) {
   let rTier0 = 0, rTok0 = 0
   /* D1932: a converted page's ceiling is a hard limit — checked against PAGE_LIMITS, and the ruling cited for any raise */
   const liveNow = new Set(rulingRows('now').map(r => r.d))
+  /* D4501: the general page's own limit, beside the base's — or beside `main`'s while `main` is being brought in, when what
+     `main` raised is not this branch's, and a branch still holding the older, higher figure must take `main`'s */
+  const from = mergeHead || BASE, script = from ? tryGit('show', `${from}:${SELF}`) : null, general = PAGE_LIMITS.find(r => r[0] === RL.GENERAL_PAGE)
+  if (script && general) {
+    const was = RL.limitsIn(script, RL.GENERAL_PAGE), [, set, limit, by] = general
+    if (!was) console.log(`  note: ${RL.GENERAL_PAGE}'s limit was not compared — its rows could not be read in ${SELF} at ${from.slice(0, 8)}`)
+    else {
+      const raise = RL.limitRaiseProblem({ now: { set, limit, by, ceiling: RULING_BYTES.find(r => r[0] === RL.GENERAL_PAGE)?.[2] ?? 0 }, was,
+        live: new Set(identityRows('now').filter(r => r.file.startsWith(FULL_DIR + '/')).map(r => r.d)), before: new Set([...identityRows('base').map(r => r.d), ...mergeRows]) })
+      if (raise) fails.push(raise)
+    }
+  }
   for (const [f, tier, ceiling] of RULING_BYTES) {
     if (!existsSync(join(REPO, f))) { if (!f.startsWith(RL.SEAM_DIR + '/')) console.log(`  ${pad(f, 44)} MISSING`); continue }
     const text = readNow(f), n = Buffer.byteLength(text, 'utf8'), tok = estTokens(text)
@@ -1374,9 +1377,9 @@ function ceilings(codeChange) {
       else {
         const [, set, limit, by] = hard
         if (ceiling !== limit) fails.push(`${f}'s tripwire in RULING_BYTES is ${ceiling} but its hard limit in PAGE_LIMITS is ${limit} — the two must agree (D1932)`)
-        if (limit > set && (by === 'D1932' || !/^D\d+$/.test(by) || !liveNow.has(by))) fails.push(`${f}'s hard limit was raised from ${set} to ${limit} without a ruling of his cited beside it — a converted page's limit is raised only under a live ruling of his (D1932; his standing word D3601): cite it in PAGE_LIMITS, or put the limit back and tighten the page's wording (no rule dropped)`)
+        if (limit > set && (by === 'D1932' || !/^D\d+$/.test(by) || !liveNow.has(by))) fails.push(`${f}'s hard limit was raised from ${set} to ${limit} without a ruling of his cited beside it — a converted page's limit is raised only under a live ruling of his (${f === RL.GENERAL_PAGE ? 'D1932; on this page a new one of his each time, D4501' : 'D1932; his standing word D3601'}): cite it in PAGE_LIMITS, or put the limit back and tighten the page's wording (no rule dropped)`)
       }
-      if (n > ceiling) { fails.push(`${f} is ${n - ceiling} bytes over its HARD LIMIT of ${ceiling} — a converted page's limit is a hard limit (D1932): tighten its wording (one-line bullets, merged repeats, pointers for other areas' rulings), never dropping a rule, a condition, an exception or a citation; or, when a line needs the room, raise it without asking him, citing D3601 in PAGE_LIMITS and naming the raise in the closing report (D3601)`); console.log(`  ${pad(f, 44)} ${pad(tier, 5)} ${pad(n, 8)} ${pad('~' + tok, 8)} ${pad(0, 8)} ${ceiling}   *** OVER THE HARD LIMIT by ${n - ceiling} bytes ***`); continue }
+      if (n > ceiling) { fails.push(`${f} is ${n - ceiling} bytes over its HARD LIMIT of ${ceiling} — a converted page's limit is a hard limit (D1932): ${f === RL.GENERAL_PAGE ? `${RL.LIMIT_WAYS}. Never raise it without his yes: this page loads in every chat (D4501)` : `tighten its wording (one-line bullets, merged repeats, pointers for other areas' rulings), never dropping a rule, a condition, an exception or a citation; or, when a line needs the room, raise it without asking him, citing D3601 in PAGE_LIMITS and naming the raise in the closing report (D3601)`}`); console.log(`  ${pad(f, 44)} ${pad(tier, 5)} ${pad(n, 8)} ${pad('~' + tok, 8)} ${pad(0, 8)} ${ceiling}   *** OVER THE HARD LIMIT by ${n - ceiling} bytes ***`); continue }
     }
     /* the short lines a later ruling changed — read each against it at the next tidy: one it restates in full leaves (D971) */
     const shorts = splitLines(text).filter(l => ROW_ID.test(l) && RL.kindOf(l) === 'short')
@@ -1590,10 +1593,6 @@ if (sortSkip && sortPage) console.log(`  note: the when-needed sort did not run 
    lines, its rulings, its every-chat declarations — is not this branch's new work, and counts as old (the Opus read's
    F1: a ruling `main` added had failed every turn of an open merge) */
 const merging = tryGit('rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== null
-/* only a merge of `main` — a commit `main` holds, not only its tip, which moves when another chat fetches (the round-two
-   read): another branch's new rulings are this change's to sort (the fix read's (b)) */
-const mainNow = ['origin/main', 'main'].map(r => tryGit('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim()).filter(Boolean)
-const mergeHead = merging ? [tryGit('rev-parse', 'MERGE_HEAD')?.trim()].find(h => h && mainNow.some(m => tryGit('merge-base', '--is-ancestor', h, m) !== null)) || null : null
 const atMerge = f => mergeHead ? (tryGit('show', `${mergeHead}:${f}`) || '') : ''
 // Only trace incoming archives for a named, newly archived job. An uncertain origin can only warn.
 function incomingArchives() {
@@ -1698,6 +1697,7 @@ if (failures.length) {
   console.error(`A rulings map out of step, or a replaced/spent ruling still live: ${MOVER_CMD} fixes both.`)
   console.error('A file over its ceiling on a docs-only change: this change is the trim pass. Raising a ceiling is a')
   console.error('deliberate edit here, with its reason in the commit, in a commit that touches no raptor-port/src.')
+  console.error('Never the general rulings page\'s limit: that goes up only with a new ruling of his (D4501).')
   process.exit(1)
 }
 if (INVENTORY_ONLY && process.argv.includes('--stop'))

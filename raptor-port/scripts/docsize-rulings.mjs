@@ -444,9 +444,100 @@ export const sectionAt = (text, line) => (sectionsOf(text).filter(s => s.line < 
    changing" (namedByTest, the any-test-anywhere finder, does not count here). Entries whose tests do not owe
    { kind: 'held', d, area, at, problems } — whether or not a page still states it: the mark claims a hold that is not
    there. A caller that passes no `heldOf` reads no register, and a mark counts for nothing. */
+/* THE GUIDE STATES TOO (his D4500, 23 Dec 26): a live general ruling may be stated in a section of WHEN_NEEDED instead of
+   on the general page, by the same word test, while a line of the page points to that section (openedSections) — a chat is
+   then told when to open it. In the guide's head, or in a section nothing points to, it is only cited: why: 'unopened'.
+   What the guide's own lines owe ('mark', 'stale', 'none') is read as a page's is, but the guide was never checked before
+   and had 26 such debts on the day it was (23 mark, 3 stale): one it already had at the base is let be (newDebts), only
+   a new one is caught. Both callers build `sources` with debtSources, so they cannot disagree about any of it. */
+/* what one statement owes: the change marks it leaves off, and — on a page, a general rules file or the guide — a
+   citation of a replaced ruling or of a number that is none */
+function lineDebts(f, s, live, archived, pages, whole) {
+  const out = []
+  if (s.states) for (const d of s.cites) {
+    if (!live.has(d) || !pages.has(live.get(d).area)) continue
+    const missing = [...marksOf(cellsOf(live.get(d).line))].filter(m => live.has(m) && !s.cites.has(m))
+    if (missing.length) out.push({ kind: 'mark', f, line: s.line, d, missing })
+  }
+  if (!whole) return out
+  for (const d of s.cites) { const by = archived.has(d) && REPLACED_BY.exec(archived.get(d)[2] || ''); if (by) out.push({ kind: 'stale', f, line: s.line, d, by: by[1] }) }
+  for (const d of s.named) if (!live.has(d) && !archived.has(d)) out.push({ kind: 'none', f, line: s.line, d })
+  return out
+}
+/* The guide's debts that no base already had. Each debt is counted by what it is (its kind, its ruling, the ruling left
+   off), never by its line: a line moved or reworded still owes what it owed, and one more of the same is new. Where the
+   count has grown, a line standing word for word as it owed at the base is let be first, so the new one is named.
+   Against each base in turn — the fork point and, while `main` is being brought in, `main` — so what `main` brings is not
+   this branch's. No base at all (null): nothing is judged, since every old debt would read as new. */
+function newDebts(statements, live, archived, pages, bases) {
+  if (!bases) return []
+  const each = (sts, l, a) => sts.flatMap(s => lineDebts(WHEN_NEEDED, s, l, a, pages, true)
+    .flatMap(x => (x.missing || [null]).map(m => ({ x: m ? { ...x, missing: [m] } : x, key: [x.kind, x.d, m || ''].join(), text: s.text }))))
+  let now = each(statements, live, archived)
+  for (const b of bases) {
+    const left = new Map(), was = new Map(), bump = (m, k, n) => m.set(k, (m.get(k) || 0) + n)
+    for (const o of each(statementsOf(b.guide), b.live, b.archived)) { bump(left, o.key, 1); bump(was, o.key + '\0' + o.text, 1) }
+    const take = (m, k) => (m.get(k) || 0) > 0 && !!bump(m, k, -1)
+    now = now.filter(o => !(take(was, o.key + '\0' + o.text) && take(left, o.key))).filter(o => !take(left, o.key))
+  }
+  /* a line leaving off several rulings is one edit to make */
+  const out = []
+  for (const { x } of now) {
+    const same = x.missing && out.find(y => y.kind === 'mark' && y.line === x.line && y.d === x.d)
+    if (same) same.missing.push(...x.missing); else out.push(x)
+  }
+  return out
+}
+/* What pageDebts reads, built one way for both callers. `pages`: every converted page, and `rules`: every always-loaded
+   rules file, each { f, text }; `guide`: WHEN_NEEDED's text; `bases`: guideBases below. The guide is read only once the
+   general page is a page. */
+export function debtSources({ pages, rules, guide, bases }) {
+  const general = pages.find(p => p.f === GENERAL_PAGE), unscoped = pages.filter(p => !isScoped(p.text)).map(p => stem(p.f))
+  return [...pages.map(({ f, text }) => ({ f, text, homes: new Set([stem(f)]), area: stem(f) })), ...rules.map(({ f, text }) => ({ f, text, homes: new Set(unscoped) })),
+    ...(general && guide ? [{ f: WHEN_NEEDED, text: guide, homes: new Set([stem(GENERAL_PAGE)]), unopened: unopenedLines(general.text, guide), bases }] : [])]
+}
+/* the guide and every ruling's row as they stood at each of `refs` — null where there is none to measure from. `git`
+   gives a command's output, or null when it fails. */
+export function guideBases(git, refs) {
+  const at = refs.filter(Boolean)
+  if (!at.length) return null
+  const rowsAt = (ref, f) => { const ls = (git('show', `${ref}:${f}`) || '').split('\n').map(l => l.replace(/\r$/, '')), inF = fencedFlags(ls); return ls.filter((l, i) => !inF[i] && isRow(l) && kindOf(l) !== 'short') }
+  return at.map(ref => ({
+    guide: git('show', `${ref}:${WHEN_NEEDED}`) || '',
+    live: new Map((git('ls-tree', '-r', '--name-only', ref, '--', FULL_DIR) || '').split('\n').filter(f => f.endsWith('.md')).flatMap(f => rowsAt(ref, f).map(l => [idOf(l), { line: l, area: stem(f) }]))),
+    archived: new Map(rowsAt(ref, RULINGS_ARCHIVE).map(l => [idOf(l), cellsOf(l)])),
+  }))
+}
+/* THE BASE a change is measured against — asked one way by the gate and the recorder. CI passes the PR's base commit
+   (`given`, DOCSGUARD_BASE). Locally it is the fork point from main, so a destructive edit already COMMITTED on the branch
+   is still seen — comparing against HEAD alone would miss it the moment it was committed. */
+export function findBase(git, given) {
+  const isCommit = ref => git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`) !== null
+  if (given && !/^0+$/.test(given) && isCommit(given)) return given.trim()
+  /* An unusable DOCSGUARD_BASE (all zeroes on a first push, or not a commit) falls through to the fork point from main,
+     as a local run does — HEAD~1 alone missed a ruling dropped two commits back (Astra's code read, 28 Sep 26). Only
+     when that fork point IS HEAD (a push to main itself) does it fall back to the commit before. */
+  const head = git('rev-parse', 'HEAD')?.trim()
+  for (const ref of ['origin/main', 'main']) {
+    const mb = git('merge-base', 'HEAD', ref)?.trim()
+    if (mb && !(given && mb === head)) return mb
+  }
+  if (given) { const prev = git('rev-parse', 'HEAD~1'); if (prev) return prev.trim() }
+  return head || null
+}
+/* `main` as it stands here, the remote's first */
+export const mainTips = git => ['origin/main', 'main'].map(r => git('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim()).filter(Boolean)
+/* the commit of `main` being brought in right now, or null: only a merge of `main` — a commit `main` holds, not only its
+   tip, which moves when another chat fetches (the round-two read); another branch's new rulings are this change's to sort
+   (the fix read's (b)) */
+export function mergeOfMain(git, tips = mainTips(git)) {
+  const h = git('rev-parse', '--verify', '--quiet', 'MERGE_HEAD')?.trim()
+  return h && tips.some(m => git('merge-base', '--is-ancestor', h, m) !== null) ? h : null
+}
 export function pageDebts(sources, live, archived, namedByTest, itemOf, heldOf) {
   const out = [], stated = new Set(), pointed = new Map(), pages = new Set(sources.filter(s => s.area).map(s => s.area))
-  for (const { f, text, homes } of sources) for (const s of statementsOf(text)) {
+  const RANK = { short: 0, elsewhere: 1, unopened: 2 } // which "only cited" is said, where a ruling is cited in several places
+  for (const { f, text, homes, unopened } of sources) for (const s of statementsOf(text)) {
     if (s.kind === 'bullet' && BUILT_LINE.test(s.text) && homes.size && isTrialPage(text)) {
       for (const d of s.cites) {
         if (!live.has(d)) continue // the 'none' and 'stale' checks below read it
@@ -457,19 +548,14 @@ export function pageDebts(sources, live, archived, namedByTest, itemOf, heldOf) 
     } else for (const d of s.cites) {
       /* a "Built, held by tests" line outside the trial states nothing — only the trial's marker lets it stand for a rule */
       const states = s.states && !(s.kind === 'bullet' && BUILT_LINE.test(s.text))
-      if (states && homes.has(live.get(d)?.area)) { stated.add(d); continue }
-      const why = states ? 'elsewhere' : 'short'
-      if (!pointed.has(d) || (why === 'elsewhere' && pointed.get(d).why === 'short')) pointed.set(d, { at: `${f} line ${s.line}`, why })
+      const home = homes.has(live.get(d)?.area)
+      if (states && home && !unopened?.has(s.line)) { stated.add(d); continue }
+      const why = !states ? 'short' : home ? 'unopened' : 'elsewhere'
+      if (!pointed.has(d) || RANK[why] > RANK[pointed.get(d).why]) pointed.set(d, { at: `${f} line ${s.line}`, why })
     }
-    if (s.states) for (const d of s.cites) {
-      if (!live.has(d) || !pages.has(live.get(d).area)) continue
-      const missing = [...marksOf(cellsOf(live.get(d).line))].filter(m => live.has(m) && !s.cites.has(m))
-      if (missing.length) out.push({ kind: 'mark', f, line: s.line, d, missing })
-    }
-    if (!homes.size) continue
-    for (const d of s.cites) { const by = archived.has(d) && REPLACED_BY.exec(archived.get(d)[2] || ''); if (by) out.push({ kind: 'stale', f, line: s.line, d, by: by[1] }) }
-    for (const d of s.named) if (!live.has(d) && !archived.has(d)) out.push({ kind: 'none', f, line: s.line, d })
+    if (!unopened) out.push(...lineDebts(f, s, live, archived, pages, homes.size > 0))
   }
+  for (const s of sources) if (s.unopened) out.push(...newDebts(statementsOf(s.text), live, archived, pages, s.bases))
   for (const [d, r] of live) {
     const cells = cellsOf(r.line)
     if (!pages.has(r.area) || isRetired(cells)) continue
@@ -531,12 +617,20 @@ export const SECTION_WORDS = {
   'Secrets and the repo': /\b(?:secrets?|push protection|SWiFT|Vercel|the repo (?:stays|is) public|runner)\b/i,
   'Multi-squadron reads and one-offs': /\b(?:multi-squadron|detachment build|section chats?)\b/i,
   'Order of work': /\b(?:queued jobs|outside skill|order of work)\b/i,
+  /* the three of 23 Dec 26 (D4500). "reader", "walk", "walkers", "picture", "question" and "his PC" alone are left out:
+     each opens lines that bind every chat ("When he asks a question…"). Replayed over the page's 107 changes on `main`
+     from 24 Nov to 23 Dec 26, these would have failed 6 new lines, one of them wrongly (the diet's line, on "code read");
+     "walkers" had also failed the line on how hard every helper thinks (D4227) */
+  'Readers and checks': /\b(?:code read(?:s|ers?)?|security read|blind read(?:s|ers?)?|reads-owed list|fix rounds?)\b/i,
+  'Walks and his PC': /\b(?:live walks?|walk scripts?|booked places?|checks lock|plain-user round)\b/i,
+  'Mock-ups and question pages': /\b(?:mock-ups?|questions? pages?|question cards?)\b/i,
 }
+const guideName = heading => heading.replace(/^##\s+/, '').split(' — ')[0].trim()
 /* the guide's sections: each `## ` heading's name (before any " — "), and every ruling its body cites */
 export function guideSections(text) {
   const out = []
   for (const st of statementsOf(text)) {
-    if (st.kind === 'heading' && /^##\s/.test(st.text)) { out.push({ name: st.text.replace(/^##\s+/, '').split(' — ')[0].trim(), cites: new Set() }); continue }
+    if (st.kind === 'heading' && /^##\s/.test(st.text)) { out.push({ name: guideName(st.text), cites: new Set() }); continue }
     if (out.length) for (const d of st.cites) out[out.length - 1].cites.add(d)
   }
   return out
@@ -549,6 +643,25 @@ const BARE = /§\s*([^`|;:,.\[(]+)/g
    review 7, 11 Dec 26: a comma before §, or words before the colon, had made a pointer line read as general) */
 const POINTS = /how-we-work-when-needed\.md`?[,\s]*§\s*([^`|;:,.\[(]+)/g
 const FOLLOW_ON = /^(?:Of that section|Also of it|Also stated there|Of the diet)\b[^:]{0,40}:/i
+/* what a line of the page says it points to, in the two shapes a pointer line is written */
+const saidOn = st => { const said = [...st.text.matchAll(POINTS)].map(m => m[1]), of = /^Of §([^:]+):/.exec(st.text); if (of) said.push(of[1]); return said }
+/* the guide's sections some line of the page points to, a bare "§<name>" included */
+export function openedSections(page, guide) {
+  const secs = guideSections(guide), out = new Set()
+  for (const st of statementsOf(page)) if (st.kind !== 'heading') for (const s of [...saidOn(st), ...[...st.text.matchAll(BARE)].map(m => m[1])]) { const sec = sectionNamed(secs, s); if (sec) out.add(sec.name) }
+  return out
+}
+/* the first line of every statement of the guide a chat is never told to open: its head's, and those of a section no line
+   of the page points to */
+function unopenedLines(page, guide) {
+  const opened = openedSections(page, guide), out = new Set()
+  let sec = null
+  for (const st of statementsOf(guide)) {
+    if (st.kind === 'heading' && /^##\s/.test(st.text)) sec = guideName(st.text)
+    if (!opened.has(sec)) out.add(st.line)
+  }
+  return out
+}
 /* the page's pointers and the guide's sections must meet: a § the page names that the guide lacks (a section renamed)
    would switch the layout clues off without a sound (Fable's review 4) */
 export function pointerProblems(pageNow, guideNow) {
@@ -556,12 +669,9 @@ export function pointerProblems(pageNow, guideNow) {
   if (!sts.length) return out
   /* a guide gone or emptied would switch the whole sort off (Astra 3, 11 Dec 26) */
   if (!secs.length) return [`${WHEN_NEEDED} is missing or has no "## " sections — the general rulings page points to its sections (D2460, D3475): restore it from the base`]
-  const pointed = new Set()
+  const pointed = openedSections(pageNow, guideNow)
   for (const st of sts) {
-    const said = [...st.text.matchAll(POINTS)].map(m => m[1]), of = /^Of §([^:]+):/.exec(st.text)
-    if (of) said.push(of[1])
-    for (const m of st.text.matchAll(BARE)) { const sec = sectionNamed(secs, m[1]); if (sec) pointed.add(sec.name) }
-    for (const s of said) { const sec = sectionNamed(secs, s); if (sec) pointed.add(sec.name); else out.push(`${stem(GENERAL_PAGE)} line ${st.line} points to §${s.trim()}, which is no section of ${WHEN_NEEDED} — a section renamed or gone: point the line at the section's name as the guide's heading has it`) }
+    for (const s of saidOn(st)) { if (!sectionNamed(secs, s)) out.push(`${stem(GENERAL_PAGE)} line ${st.line} points to §${s.trim()}, which is no section of ${WHEN_NEEDED} — a section renamed or gone: point the line at the section's name as the guide's heading has it`) }
   }
   for (const s of secs) if (!pointed.has(s.name)) out.push(`§${s.name} of ${WHEN_NEEDED} has no line on ${stem(GENERAL_PAGE)} pointing to it — each section keeps a short line on the page naming it (D2460, D3475); add it, or name the section as the line has it`)
   return out
@@ -682,6 +792,25 @@ export function sortMessage(p) {
 /* what `main` added to a page since the branch left it — none projected while `main` is being brought in, when the page
    on disk may already hold it (Astra 5, 11 Dec 26) */
 export const mainGrowth = ({ mainBytes, baseBytes, merging, hasMain = false }) => merging || hasMain ? 0 : mainBytes - baseBytes /* hasMain: this commit already holds main's tip — main itself, or after the bring-in (the Opus read's F6) */
+/* THE GENERAL PAGE'S LIMIT IS HIS (D4501, 23 Dec 26): it loads in every chat and grew by almost half in 13 days, one
+   small raise at a time under D3601 — his standing word that a page's limit goes up without asking whenever a line needs
+   the room. On this page that word no longer serves: its limit is raised only under a ruling he gives for it. The check
+   sees a number that had no row at the base, not what it says: whether it allows the raise is the reader's. */
+export const LIMIT_WAYS = `ask him for the room, state the rule in its section of ${WHEN_NEEDED} if it matters only at one moment (D4500), or tighten the wording, no rule dropped`
+/* the page's figures in a copy of docsize.mjs (the base's): PAGE_LIMITS' set, limit and ruling, RULING_BYTES' tripwire */
+export function limitsIn(source, f) {
+  const at = `^\\s*\\['${f.replace(/[.]/g, '\\.')}',\\s*`
+  const page = new RegExp(`${at}(\\d+),\\s*(\\d+),\\s*'([^']*)'\\]`, 'm').exec(source), bytes = new RegExp(`${at}\\d+,\\s*(\\d+)\\]`, 'm').exec(source)
+  return page && bytes ? { set: +page[1], limit: +page[2], by: page[3], ceiling: +bytes[1] } : null
+}
+/* what is wrong with the page's limit as it stands beside the base's, or null. `now` and `was`: { set, limit, ceiling,
+   by }; `live`: every live ruling; `before`: every ruling that had a row at the base, the archive's included. */
+export function limitRaiseProblem({ now, was, live, before }) {
+  const up = [['limit', 'its size limit'], ['ceiling', 'its tripwire in RULING_BYTES'], ['set', 'the first figure of its row in PAGE_LIMITS']].filter(([k]) => now[k] > was[k])
+  if (!up.length || (now.by !== 'D3601' && live.has(now.by) && !before.has(now.by))) return null
+  const why = now.by === 'D3601' ? 'D3601, his standing word for the other pages, never serves here' : !live.has(now.by) ? `${now.by}, cited beside it, is no live ruling` : `${now.by}, cited beside it, is not new in this change`
+  return `${GENERAL_PAGE}: ${up.map(([k, said]) => `${said} was raised from ${was[k]} to ${now[k]}`).join(' and ')}, but this page loads in every chat and its limit goes up only with a new ruling of his (D4501) — ${why}. Put the figure back, then: ${LIMIT_WAYS}. Once he has said yes, record his ruling and name it beside the limit in PAGE_LIMITS`
+}
 /* the room left on a rulings page under its hard limit (D1932), said on every run so a raise is seen coming; with
    `mainGrowth` (bytes `main` added to the page since the fork), the room once `main` comes in too (Fable's review 6) */
 export function roomLine(f, bytes, limit, mainGrowth = 0) {
@@ -689,5 +818,5 @@ export function roomLine(f, bytes, limit, mainGrowth = 0) {
   const after = mainGrowth ? `; once main comes in (it ${mainGrowth > 0 ? `added ${mainGrowth}` : `took out ${-mainGrowth}`} since this branch left it), ${limit - bytes - mainGrowth < 0 ? `${bytes + mainGrowth - limit} OVER` : `${limit - bytes - mainGrowth} left`}` : ''
   if (left < 0) return `${head}${-left} OVER${after}`
   if (left >= STATEMENT_MAX) return `${head}${left} left${after}`
-  return `${head}${left} left${after}; a new line of up to ${STATEMENT_MAX} characters may not fit: ${f === GENERAL_PAGE ? `state a when-needed section's ruling in ${WHEN_NEEDED}, or raise the limit as the page's limit rule allows (D1932)` : `tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)`}`
+  return `${head}${left} left${after}; a new line of up to ${STATEMENT_MAX} characters may not fit: ${f === GENERAL_PAGE ? `${LIMIT_WAYS} — its limit is not raised without his yes (D4501)` : `tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)`}`
 }
