@@ -672,3 +672,29 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
 **Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
 **Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.
+
+### Observation 1608: A standing duty of the next chat was kept only as a rule, so each new chat missed it
+
+**Status:** ACTIONED (2026-12-23) — `.claude/skills/session-handoff/SKILL.md`, the opening line's archive sentence (D4431)
+**Date:** 2026-12-23
+**Session context:** taking over a job from an earlier chat
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** The opening line he pastes
+
+**Issue:** The rule that a successor archives the chat it took over stood on a page every chat loads, yet the owner had to repeat it: no opening line carried it, and the outgoing chat told him to do it himself.
+**Suggested improvement:** Any step the next chat must do at its start goes into the line it is started with, filled in with the names it needs.
+**Principle:** A duty tied to one moment is kept by putting it in what is read at that moment, not by stating it once more among the rules.
+
+### Observation 1609: Tests written first for a missing time limit hung on the unfixed code
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** failing-first tests for a wait that could last two hours
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** Verify RED
+
+**Issue:** The new test showed the fault by waiting out the old two-hour limit, so the run never came back and had to be stopped.
+**Suggested improvement:** When the fault under test is a wait with no end or a long one, run the failing-first pass with a limit on each test (and forced exit), so it fails with a reason in seconds.
+**Principle:** A test for "this never ends" needs its own end.
