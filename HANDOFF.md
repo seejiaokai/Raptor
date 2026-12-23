@@ -39,13 +39,11 @@ the later merge keeps both (D78).
 - **Branch:** `claude/msq-faults-486`, draft pull request 1022 · **Gates:** on `d5889d0de3` all green but the two reds above; **`ee86e7925e`: one red of the whole set, a long test over its 20 seconds on a slow machine (`inputafter.test.tsx`, given its own limit since); all green on `22197c6078`** (23 Dec 26, GitHub's run of pull request 1022 with `main` in, the notes check included), before it on `f139accb83` (23 Dec 26, GitHub's run of pull request 1022, the notes check included; the notes-only `b538f8db3e` after it met one red, the known unsteady test [LW-APPROVALS-PHONE-FLAKE]) · **Rulings:** D4356 to D4360, D4440 (spent), D4441, D4442, D4450 to D4455 · **Walk:** the evidence sheet, `raptor-port/docs/handpass/2026-12-20-msq-faults-486.md` · **Reads owed:** none · **Model:** Opus 5.6, high.
 
 <!-- /now -->
-<!-- now:claude/high-thinking-default -->
-### ALL WORK ON HIGH THINKING (D4486) — the rule is live; the cloud walks' setting with this branch — written 24 Dec 26 — verify before use
-- **Live, 23 Dec (pull request 1048), the running chats told:** everything on high, extra only in a few listed cases, never max. D4486 replaces D4227.
-- **This branch, live if this block is on `main`:** `"effortLevel": "high"` in the project's settings, for walks in Claude's cloud, and each such walk prints its level. The app's own picker decides for the chats he opens. After the merge: one line to the running chats (D4401).
-- **Pick up here:** [CLOUD-WALK-THINKING]: the first cloud walk after the merge proves it or not; chat 568 asked the overnight chats to send this chat what `$CLAUDE_EFFORT` shows.
-- **Not tested:** whether the account signed in on 24 Dec has the cloud set-up "raptor"; its list did not show it.
-- **Reads:** a fresh Opus and a fresh Fable in Astra's place, twice; Astra reads the guide changes once its allowance is back, 27 Dec, 5:58 am (D3468). His personal instructions file still states the old rule: his to change (D2254).
+<!-- now:claude/high-thinking-close -->
+### ALL WORK ON HIGH THINKING (D4486): LIVE and proved, nothing left to build — written 24 Dec 26 — verify before use
+- **Live, the running chats told:** everything on high, extra only in a few listed cases, never max (pull request 1048); the project's settings put cloud walks on high (1049), proved by two walks. The app's own picker decides for the chats he opens. His personal instructions file carries the rule too.
+- **Cloud set-up:** the account signed in on 24 Dec has its own "RAPTOR" set-up, with another id than the task template first named; walks start there.
+- **Left:** Astra reads the guide changes of 1048 and 1049 once its allowance is back, 27 Dec, 5:58 am, only its finds to him (D3468). If this block is on `main`, the next handoff may move that line to its home and remove it.
 - **Rulings:** D4486; next free D4487 (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/great-vaughan-580ecd -->
