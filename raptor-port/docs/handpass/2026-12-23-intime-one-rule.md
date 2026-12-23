@@ -21,10 +21,10 @@ One reader gives every place a line's time and formations (its rule is being red
 | Scheduler Board, phone | yes, both | the same; drag by finger | the same | C5; C6 `R38-tp-*` |
 | Scheduler Board, desktop layout on a phone | yes, the bold | looked at only | none | C6 R38 |
 | View-only Sched, member and admin | bold yes; no note under the lines, both in the warning list, as ruled | nothing to type in, no ✕ | the issued face only until the amendment | C4 R4, P1; C6 R10, R31, P8 |
-| The next-week preview | NOT LOOKED AT for the bold; a title yes | nothing pressable | none | C1 R34; left for the PC |
+| The next-week preview | must not: it draws no In-time lines, on `main` neither; a title turned to BB, yes; a phone has no preview | nothing to type in | none | the host's looks (`peek-desk`); C1 R34 |
 | A look back at an issued version, week and board | yes, that version's own words and bold | read only | its own kind, night colour and warnings | C6 R16, P8; the Original from View-only NOT DONE |
 | A look at a saved plan | yes | read only | an old red ring from another plan ([WAVE-TURN-SMALL-FINDS]) | C2 R22; C6 R41 |
-| Print | the lines; no note | none | print for BB NOT LOOKED AT | C5 P22 (`P22-print-*`), desktop only |
+| Print | must not: the report has no column for the In-time lines, as before; a BB wave prints as BB, no brief made up; no note | none | none; the phone's print sheet not opened | C5 P22; the host's looks (`print-bb-desk`) |
 | The day's warning list on each page, its count, a struck-out hidden line | both notes, amber, with their short names | a tap goes to the lines; hide and show again | a member reads 'Type a time like 09:00' too (told to him) | C5 R29, R30, P22; C6 R31 |
 | The changes window, "To go out", "All changes", the History bubble; a member's too | the words, no bold | a tap goes to the line | one row for a cut; the bubble stays after Escape (older: [INTIME-WALK-SMALL-FINDS]) | C6 R10, P45 |
 | Undo's and Redo's words | must not: general words ("an In-time line") | one press a change | none | C5 P33; C6 R18 |
@@ -87,13 +87,14 @@ One reader gives every place a line's time and formations (its rule is being red
 3. **A new fault of the first mend:** with the page at its very top there is no room left to scroll, so the pressed box moves up as the lines above it go (22 to 75 px), and a second press at the same spot lands on the box below: a START meant, an END typed (`p-s4b-double-ff200to-0`, seen by the host). 300 px down, right. To mend.
 **Written down, not passed:** a first press on a seat straight from the title only turns the wave, the second arms the seat; Undo pressed straight from the title takes the turn back at once; a day wave typed SC, NIGHT WAVE, then WAVE 1 stays a night wave, as WAVE 1 over a flying wave is a name only.
 
-   **MENDED** by the host (bcdedb7da4): the week lends the room above until its ordinary paint. Its browser test at both sizes failed first; not yet walked again.
+   **MENDED** by the host (bcdedb7da4): the week lends the room above until its ordinary paint. Its browser test at both sizes failed first. **Pressed again by the host** (04:39, desktop and WebKit phone): START, END, the mission and the callsign each pressed twice at one spot from the page's very top; the box stays, what is typed lands in it, nothing else is written, the room lent is taken back; 48 checks, `D:/raptor-work/567/last/top-*`.
 
 **C4, C5, C6, the reading rule, 24 Dec 26, 03:28 to 04:10** (Claude's cloud, three fresh Opus 5.6, blind, thinking=high; commit 452369b1aa): **54 of 54 scenarios, no FAIL, no console error**; 474, 428 and 288 pictures back, counts right (`D:/raptor-work/567/walks/2026-12-24-intime-part-1/` to `-3/`). Desktop, WebKit phone, a finger in Chrome. About 190 lines of the walkers' own beside the listed ones.
 - **C4, times, rest, OIL (20):** one row and its twin in two lines give the same crew rest, OIL, hours, sort, crew list. **What it found, written as RECORD, is the reader's fault again:** `VL 0900 EVERYONE ELSE 1000`, `VL 0900 EVERYBODY 1000`, `VL IN TIME 0900 UR 1000`, `VL 0900, R 1000` leave RU with no in-time and no note (`HURRY-d2`, seen by the host). Given to the redesign.
 - **C5, the box (19):** every way of leaving it, both pages, both sizes. No line of its own that meant one time was shown clean with a later one.
 - **C6, the published day and a morning's work (15):** the change waits for its amendment everywhere; OIL on a Saturday followed through AL1 to AL3.
 - **Older or as built, written down:** [INTIME-WALK-SMALL-FINDS]. **Not walked:** the empty cells above; fit, wrapping, exact looks; the phone's own keyboard and paste menu.
+- **The host's looks, 04:36 to 04:41,** closed three gaps: the page-top mend, the next-week preview, BB in print.
 - **They walked the reading as built then.** Whatever the redesign changes is walked again.
 
 ## The rulings, each against the running build
@@ -143,7 +144,7 @@ High risk (crew rest, OIL, the published record): FULL. Scenarios by two fresh O
 
 ## The walk
 
-**Walk:** 82 scenarios in six walks in Claude's cloud (C1 14, C2 6, C3 8, C4 20, C5 19, C6 15), desktop and WebKit phone, each by a fresh Opus 5.6 on high, 24 Dec 26, 00:40 to 04:09. Three faults found, all in the typed title and all mended: two walked again (C3), the third (the page's top) held by its browser test, NOT yet walked again. The reading rule: 54 of 54, on the build of 452369b1aa; its choosing is being rebuilt, so what changes is to be walked again.
+**Walk:** 82 scenarios in six walks in Claude's cloud (C1 14, C2 6, C3 8, C4 20, C5 19, C6 15), desktop and WebKit phone, each by a fresh Opus 5.6 on high, 24 Dec 26, 00:40 to 04:09. Three faults found, all in the typed title and all mended: two walked again (C3), the third (the page's top) pressed again by the host. The reading rule: 54 of 54, on the build of 452369b1aa; its choosing is being rebuilt, so what changes is to be walked again.
 
 **The drawing check** (24 Dec 26, 04:18): the approved drawing's own scenes on the build, 13 of 15 pictures the same dot for dot. One mended (words typed over a bold name stood bold while he types), one put to him (a BB wave's long label on a phone).
 
@@ -168,7 +169,7 @@ High risk (crew rest, OIL, the published record): FULL. Scenarios by two fresh O
 ## What was not walked, and why
 
 - **No second design made alongside** (his choice, 23 Dec 26, *"Hidden test lines"*): the redesign is tested on lines its maker never saw instead; a second design only if it does badly. The question, the risk he was told and the mark: the plan's section 13.
-- **Not walked, by 04:40 on 24 Dec:** the page-top mend again; print for BB; the next-week preview's bold; the free-crew strip and a SANS man's hours; the day-details window; the spreadsheet export; a wave with cut lines dragged to a new place; the phone's own keyboard and paste menu; exact looks, fit and wrapping beyond the drawing check.
+- **Not walked, by 04:42 on 24 Dec:** the free-crew strip and a SANS man's hours; the day-details window; the spreadsheet export; a wave with cut lines dragged to a new place; the phone's own keyboard and paste menu; exact looks, fit and wrapping beyond the drawing check.
 
 ## The gates
 
