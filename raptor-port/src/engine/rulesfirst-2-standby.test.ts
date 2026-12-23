@@ -12,7 +12,7 @@ import { validate, dayEvents } from './validate'
 import { makeStandalone, saFlies, dayCount } from './waves'
 import { dayOilWork } from './oil'
 import { computeInsights } from './insights'
-import { dayEngaged, dayStandby, slotBar } from './avail'
+import { dayEngaged, dayStandby, dayTasked, slotBar } from './avail'
 import { dayKeys } from './restore'
 import { blockFromTpl } from './dutytpl'
 import { addWaveTpl, setWaveTplLine, waveFromTpl, delWaveTpl } from './wavetpl'
@@ -238,8 +238,8 @@ describe('W20 — SC, AVALON and BB are not flying load unless the line flies; S
   })
 })
 
-describe('W21 — in the crew list a man whose only task is standing by is not faded; the day\'s figures not changed (D1120)', () => {
-  it('SC SPARE, an AVALON / BB row that does not fly and the AVALON desk read free in the crew list; the figures keep AVALON, BB and the desk tasked; flying, or tasked elsewhere, he is tasked', () => {
+describe('W21 — in the crew list a man whose only task is standing by is not faded (D1120); the day\'s figures read him as free too, the Leave War not changed (D2858)', () => {
+  it('SC SPARE, an AVALON / BB row that does not fly and the AVALON desk read free in the crew list and in the day\'s figures; the Leave War keeps AVALON, BB and the desk tasked; flying, or tasked elsewhere, he is tasked', () => {
     const d: any = { dow: 'Tue', dt: 'Jul 14', waves: [], dutywaves: [], sims: { amt: [], oft: [] }, ground: [], allhands: [] }
     const sc: any = makeStandalone('sc'); sc.formations[0].aircraft[2].p = 'ignite'
     const av: any = makeStandalone('avalon'); av.formations[0].aircraft[0].p = 'split'; av.formations[0].aircraft[1].p = 'bullet'
@@ -248,13 +248,16 @@ describe('W21 — in the crew list a man whose only task is standing by is not f
     d.dutywaves.push({ ...blockFromTpl('avalon'), rows: [{ role: 'SXO', id: 'bane', str: '19:00', end: '07:00' }] })
     d.dutywaves.push({ ...blockFromTpl('sc'), rows: [{ role: 'SXO AM', id: 'stiff', str: '07:00', end: '13:00' }] })
     d.sims.amt.push({ label: 'EP-4N', p: 'bullet', w: '', str: '09:00', end: '11:00' })   // bullet is tasked elsewhere too
-    const crewList = dayEngaged(d, true), figures = dayEngaged(d)
+    const crewList = dayEngaged(d, true), figures = dayTasked(d), leaveWar = dayEngaged(d)
     expect(['ignite', 'split', 'stuff', 'bane'].filter(id => crewList.has(id)), 'standing by: not tasked in the crew list').toEqual([])
     expect(['bullet', 'stiff'].filter(id => crewList.has(id)), 'a sim, an SC desk').toEqual(['bullet', 'stiff'])
-    expect(['split', 'stuff', 'bane'].filter(id => figures.has(id)), 'the day\'s figures not changed').toEqual(['split', 'stuff', 'bane'])
+    /* D2858 (26 Nov 26) narrows D1120: this line used to say the day's figures were not changed, reading dayEngaged for them */
+    expect([...figures].sort(), 'D2858: the day\'s figures — only the sim and the SC desk are tasked').toEqual(['bullet', 'stiff'])
+    expect(['split', 'stuff', 'bane'].filter(id => leaveWar.has(id)), 'the Leave War not changed (D2858)').toEqual(['split', 'stuff', 'bane'])
     expect([...dayStandby(d).keys()].sort()).toEqual(['bane', 'bullet', 'ignite', 'split', 'stuff'])
     av.formations[0].rl = '18:30'
     expect(dayEngaged(d, true).has('split'), 'a standby row that flies is a flight, so a task').toBe(true)
+    expect(dayTasked(d).has('split'), 'and so in the day\'s figures').toBe(true)
   })
 })
 
