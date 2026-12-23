@@ -79,6 +79,16 @@ describe('RT6 D509 publication retains incorrect timing as a warning',()=>{
     expect(reportingIssuesForDay(DAYS[0]).every(i=>!i.blocking)).toBe(true);
     sign();setDayApproved(0,true);expect(dayApproved(0)).toBe(true);
   });
+  it('D4456, D4457 the two notes on In-time lines are advisories in the day\'s list, at the wave\'s lines, and never stop a publish',()=>{
+    DAYS[0].waves[0].intimes=['VL IN TIME 03:00','IN TIME TBC'];
+    DAYS[0].waves[0].formations.push({cs:'RU',to:'14:00',ld:'15:00',br:'12:00',aircraft:[]});
+    const notes=(s:any)=>s.warns.filter((w:any)=>/^REPORT_/.test(w.code)).map((w:any)=>[w.code,w.sev,w.msg,w.key]);
+    validate();const want=[
+      ['REPORT_EARLY','adv','VL: in-time 03:00 is more than 8h before take-off 12:00. Check the in-time.','it:0.0'],
+      ['REPORT_UNRESOLVED','adv','FIRST WAVE: no in-time found on In-time line 2. Type a time like 09:00.','it:0.0']];
+    expect(notes(workingWarn().byDay[0])).toEqual(want);
+    sign();setDayApproved(0,true);expect(dayApproved(0)).toBe(true);expect(notes(SCHED.orig[0].w.byDay)).toEqual(want);noRefusal();
+  });
   it('member command access remains denied even with valid reporting',()=>{
     sign();setSession({user:'ignite',role:'member'});const before=snap();
     commitSetDayApproved(0,true);expect(snap()).toBe(before);expect(dayApproved(0)).toBe(false);
