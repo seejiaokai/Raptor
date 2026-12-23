@@ -34,7 +34,7 @@ export function bringForward(id: string): void {
 /** THE ONE DOOR TO AN INPUT'S OWN WINDOW, from a card, a row or a bar. Another input shown brings the window forward by itself (FloatWindow.tsx
  *  `shows`); the one it shows already changes nothing in it, so it is brought forward here: pressed again on its day, it stayed behind that
  *  day and the press looked dead (the read of 23 Dec 26). Another input waits for "lose them?" where he typed, and the window behind it stays */
-export function openInputWindow(r: any): void {
+export function showInputWin(r: any): void {
   const again = !!r && !!INPEDIT && (r === INPEDIT || (r.iid != null && r.iid === INPEDIT.iid))
   setInpEdit(r); notify()
   if (again) bringForward('inputedit')

@@ -1962,7 +1962,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   `lwEscCloses` (`lwescape.ts`), on the Tracker `useTrkWindow`. A thing drawn in the page's own flow says `inPlace` and has no layer.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
   too), come to show something else (another date, another input, another new input), or asked for again while it was up, last: a door to an
-  input's window is `winorder.ts openInputWindow`, a Leave War window that leaves the grid working says what it was asked for (`Sheet` `asked`).
+  input's window is `winorder.ts showInputWin`, a Leave War window that leaves the grid working says what it was asked for (`Sheet` `asked`).
   What hangs inside a thing goes before it. Out of sight it is passed
   over, not forgotten, so it holds no press back. **One answer to "can this be seen now?"** (`inSight`), asked by the list, by what holds Tab and
   by the tests' checker; a page that hides a part of itself by its stylesheet says so there (`hidesPart`: the Tracker's Info panel behind its

@@ -17,7 +17,7 @@ import { OilConfirm } from './OilConfirm'
 import { useGuardOpen } from './guard'
 import { discardStanding } from './discard'
 import { useStands, useTurn } from './sheetfocus'
-import { bringForward, openInputWindow } from './winorder'
+import { bringForward, showInputWin } from './winorder'
 import { useSquadronChanged } from './squadronchange'
 import { PEOPLE } from '../engine/people'
 import { hhmm } from '../engine/time'
@@ -477,7 +477,7 @@ export function InputsPage() {
      gone: a tap on a row or a card opens the input's own window (ui/inputedit.tsx), which changes every field — its
      dates too, since this change (`datesHere`) — and deletes it. Every question the row's save asked (the document,
      the upchit's summary, the medical clash, OIL) was the window's own body already, so nothing is asked differently. */
-  const openInput = openInputWindow
+  const openInput = showInputWin
 
   /* WHAT A ROW'S OIL BUTTON WOULD ASK, for this reader ('' — it has none): `open`, the days nobody has answered, of an input
      of one person or of several; `all`, to change the answer of one person's (D777, D762) */
