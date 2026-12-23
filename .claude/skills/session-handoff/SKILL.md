@@ -93,6 +93,15 @@ itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/
     stop and tell him which folder holds it and why it was left alone." The `-u` line matters: git's `push.default`
     here is `upstream`, so a branch left tracking `origin/main` pushes to main.
   - **A branch that has just merged:** never named.
+- **An opening line that hands this chat's work over, a continued branch or a new job, ends its switching steps with
+  (D4431):** "Once you hold the work, archive chat <this chat's number> yourself, without asking me, and tell me in one
+  line. First check that it has stopped working and that nothing is left only in its folder, <this chat's folder>,
+  because archiving can delete that folder: `git -C <folder> status --porcelain --ignored` lists only things that can be
+  rebuilt (`node_modules`, `dist`), and after `git fetch origin`, `git -C <folder> branch -r --contains HEAD` names a
+  branch on `origin`. If `node_modules` there is a link, remove only the link first. If a check fails or the app refuses,
+  leave the chat open and tell me why." Fill in the number and the folder. Before releasing the branch, move any walk
+  pictures or results still in this folder to the chat's D folder (D3373, D3391). Never tell him to archive this chat
+  himself. Leave the sentence out only when this chat stays open by design (below).
 - **Every opening line the agent writes — at a handoff or in any reply that opens a chat beside this one — carries this
   sentence whole, its condition and its write test with it, never the fallback alone as an order:** "First list the
   live chats (`ListAgents`; where this chat has no such tool, say whose the folder is cannot be checked, and take the
