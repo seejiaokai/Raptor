@@ -97,7 +97,8 @@ itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/
   (D4431):** "Once you hold the work, archive chat <this chat's number> yourself, without asking me, and tell me in one
   line. First check that it has stopped working and that nothing is left only in its folder, <this chat's folder>,
   because archiving can delete that folder: `git -C <folder> status --porcelain --ignored` lists only things that can be
-  rebuilt (`node_modules`, `dist`), and after `git fetch origin`, `git -C <folder> branch -r --contains HEAD` names a
+  rebuilt or are copies (`node_modules`, `dist`, `.local`, `test-results`, `.claude/settings.local.json` the same as the
+  main folder's), and after `git fetch origin`, `git -C <folder> branch -r --contains HEAD` names a
   branch on `origin`. If `node_modules` there is a link, remove only the link first. If a check fails or the app refuses,
   leave the chat open and tell me why." Fill in the number and the folder. Before releasing the branch, move any walk
   pictures or results still in this folder to the chat's D folder (D3373, D3391). Never tell him to archive this chat
