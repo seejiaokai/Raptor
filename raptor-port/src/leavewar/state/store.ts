@@ -2055,7 +2055,7 @@ function updateWar(id: string, fn: (war: LeaveWar) => LeaveWar): void {
    sheet — is GONE: D460, D461, 30 Sep 26. A man's seat, band and SXO change only
    on Quals; the war shows what the projection says.) */
 
-/** D4278. Compare the saved posting even when showing SANS hides its end date.
+/** D4414. Compare the saved posting even when showing SANS hides its end date.
  *  A matching posting may still be due to run. */
 export function postingSame(id: string, kind: 'in' | 'out', date: string, outcome?: PostOutcome): boolean {
   if (kind === 'out') {

@@ -564,7 +564,7 @@ describe('the words a door says across two squadrons', () => {
   })
 })
 
-describe('D4278 — matching a posting and running it are separate questions', () => {
+describe('D4414 — matching a posting and running it are separate questions', () => {
   const id = 'bane'
   const past = '2026-03-02', left = '2026-07-10', ahead = '2026-07-20', later = '2026-09-01'
   function snapshot(pid: string) {

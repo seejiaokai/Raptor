@@ -27,12 +27,13 @@
 import { SESSION, ME, setEffectiveRole } from './auth'
 import { checkEntry } from './guard'
 import { store, unitSetting } from '../engine/hooks'
-import { INPUTS, inpMeta, typeGroup, isSansAvail, needsDoc, peopleOf, idsOf, leadOf, onlyNamed, holds, placeHeld, placeOf, namedOf, placeholderOf, inputSpanIso, inputSquadrons, inputUnitOf, sansNewDayProblem } from '../engine/inputs'
+import { INPUTS, inpMeta, typeGroup, isLeave, isSansAvail, needsDoc, peopleOf, idsOf, leadOf, onlyNamed, holds, placeHeld, placeOf, namedOf, placeholderOf, inputSpanIso, inputSquadrons, inputUnitOf, sansNewDayProblem } from '../engine/inputs'
 import { dayNamedIds } from '../engine/publish'
 import { dayIso } from '../engine/verid'
 import { deriveActor } from '../command/actor'
 import { voidedOil } from '../engine/oil'
-import { elogStepId, elogStepUnits, lineDays } from '../engine/editlog'
+import { elogStepId, elogStepUnits, joinRuns, lineDays, lineRuns, type DayRun } from '../engine/editlog'
+import { homeChangesOf } from '../engine/roster'
 /* the seeded accounts, read only by the posting pass's first-write rule below (accounts.ts imports this file; the call is
    made only when a command is judged, never as the module loads) */
 import { seedAccounts, ACCOUNTS_LIST, isMasterAccount, accountBefore, levelAcct, madeAdminAcct, readAccounts, adminLineAudience, type Account } from './accounts'
@@ -2040,25 +2041,75 @@ export function elogOwnUnit(a: Actor | null | undefined): string | null {
 }
 /* AN UNDO'S OR A REDO'S OWN LINE IS KEPT WHERE ITS STEP WAS TOLD, whoever presses it and whenever (D3461: a change and its
    Undo meet in one list): Ranger's own change is told in 142; past midnight he is 149's, and his Undo went to 149, so 142
-   still counted what he had taken back. ONE CONTRACT, asked by both places that judge a line (engine/editlog.ts elogUnitFor
-   through HOOKS.elogReversal, and elogWriteProblem below). Yes only when all of these hold:
+   still counted what he had taken back. ONE CONTRACT, asked by both places that judge a line (elogLetIn, below). Yes only when
+   all of these hold:
      1. the command running is the Undo list's own restore (restoreVouched, never the label `restore` alone);
-     2. the line's steps include the step that restore takes back;
+     2. every step the line names is part of the step that restore takes back, that step itself among them;
      3. a line of those steps was kept in that squadron (noted only once the save took it — editlog.ts push);
      4. every day the line names lies inside the days those lines named there;
      5. its maker is the person signed in;
-     6. it names no person, no input and no place of the schedule.
+     6. it says what an Undo's or a Redo's line says, word for word, and nothing more: no person, no input, no place of the
+        schedule, no old or new value, nor any field such a line does not have.
    It ends with the restore: outside one, or in any other command, nothing is let in by it. */
+/* (what the running restore is, asked of the Undo list: the steps it takes back or brings again, and its line's own words) */
+type RestoreLine = (env: CommitEnvelope) => { steps: string[]; words: string } | null
+let RESTORE_LINE: RestoreLine | null = null
+export function setRestoreLine(fn: RestoreLine | null): void { RESTORE_LINE = fn }
+const REVERSAL_FIELDS = new Set(['t', 'who', 'pid', 'date', 'end', 'wdate', 'wend', 'runs', 'wruns', 'lbl', 'sect', 'rv', 'steps', 'u', 'lineId', 'seq'])
 export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean {
   if (!env || !a || !u || !row || (row.rv !== 'undo' && row.rv !== 'redo')) return false
   if (!restoreVouched(env)) return false
-  const steps: string[] = Array.isArray(row.steps) ? row.steps.map(String) : []
-  if (env.causedBy == null || !steps.includes(elogStepId(env.causedBy))) return false
+  const steps: string[] = Array.isArray(row.steps) ? row.steps.map(String) : [], its = RESTORE_LINE ? RESTORE_LINE(env) : null
+  if (!its || env.causedBy == null || !steps.includes(elogStepId(env.causedBy))) return false
+  const itsSteps = new Set(its.steps)
+  if (!steps.every(s => itsSteps.has(s))) return false
   const told = lineDays(elogStepUnits(steps).get(u) ?? []), named = lineDays([row])
   if (!named.length || !named.every(n => told.some(t => t[0] <= n[0] && n[1] <= t[1]))) return false
   if (a.personId == null || String(row.pid ?? '') !== String(a.personId)) return false
-  return !row.sub && !row.iid && !row.iids && !row.key && row.di == null
+  return row.lbl === its.words && row.sect === 'day' && Object.keys(row).every(k => REVERSAL_FIELDS.has(k) || row[k] == null || row[k] === '')
 }
+/* HIS OWN CHANGE TO HIS OWN LEAVE THAT RUNS PAST THE DAY HE MOVES SQUADRON IS TOLD IN EACH SQUADRON ON ITS OWN DAYS (his
+   D4418): Ranger, 142's until the 16th, re-words his leave of 15 to 17 Jul, and 149's history says so on the 16th and 17th,
+   where he holds no rights yet. Yes only when all of these hold, each asked of the saved line and of the running command, never
+   of the writer's word:
+     1. the line is about an absence, by its days alone: no place of the schedule, no posting or figure of his, no Undo's, and
+        not about an input as a whole (`all`), which is others' as much as his;
+     2. it is about the person who made the command, and names him as its maker;
+     3. that squadron is his on every day it names, all of them still to come (the change was made before the move);
+     4. the command running, a person's own, has itself changed leave or a bid that is his alone on every one of those days
+        (all he changed taken together: one line may tell of two of his leaves side by side), and any input it names is one.
+   It gives him no right there: he reads nothing, and a line of anything else he does goes where it always went. */
+const OWN_LEAVE_MARKS = new Set(['deleted', 'moved', 'kind', 'back', 'withdrawn'])
+export function elogOwnLeaveOk(env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean {
+  if (!env || !a || !u || !row || a.personId == null) return false
+  if (row.sect !== 'abs' || row.all || row.key || row.di != null || row.rv || row.days || row.wdays || (row.fld && !OWN_LEAVE_MARKS.has(row.fld))) return false
+  const me = String(a.personId), today = todayIso()
+  if (String(row.sub ?? '') !== me || String(row.pid ?? '') !== me) return false
+  const runs = lineRuns(row), named = [...runs.now, ...runs.was]
+  const inside = (rs: readonly DayRun[], f: string, t: string) => rs.some(r => r[0] <= f && t <= r[1])
+  if (!named.length || !named.every(([f, t]) => ISO_DAY.test(f) && ISO_DAY.test(t) && f > today && homeOn(me, f) === u && !homeChangesOf(me, f, t).length)) return false
+  if ([row.date, row.end, row.wdate, row.wend].some(d => d && !inside(named, d, d))) return false
+  if (env.origin !== 'user') return false
+  const mine: DayRun[] = [], ids = new Set<string>()
+  for (const c of env.changes) {
+    if (deepEqual(c.before ?? null, c.after ?? null)) continue
+    if (c.collection === 'inputs' && c.id !== '__order') for (const x of [c.before, c.after] as any[]) {
+      const span = x && isLeave(x.type) && idsOf(x).map(String).join() === me ? inputSpanIso(x) : null
+      if (span) { mine.push([span[0], span[1]]); ids.add(String(c.id)) }
+    }
+    if (c.collection === 'lw.cell') {
+      const [date, who] = String(c.id).split(':').reverse()
+      const bids = (x: unknown) => (Array.isArray(x) ? x.filter((r: any) => r && r.kind === 'request') : [])
+      if (date && who === me && !deepEqual(bids(c.before), bids(c.after))) mine.push([date, date])
+    }
+  }
+  const changed = joinRuns(mine)
+  return named.every(([f, t]) => inside(changed, f, t)) && [row.iid, ...(row.iids ?? [])].every(i => !i || ids.has(String(i)))
+}
+/* …and the two that are let in, asked as one by the writer (engine/editlog.ts elogUnitFor, HOOKS.elogLetIn) and by the write
+   guard below, so the two can never disagree */
+export const elogLetIn = (env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean =>
+  elogReversalOk(env, a, u, row) || elogOwnLeaveOk(env, a, u, row)
 export function elogWriteProblem(a: Actor | null | undefined, key: string, v: unknown, env?: CommitEnvelope | null): string | null {
   if (!a || a.role === 'system') return null
   const unitOfLine = (x: any): string => (x && typeof x === 'object' && typeof x.u === 'string' && x.u ? x.u : BOOT_UNIT)
@@ -2066,7 +2117,7 @@ export function elogWriteProblem(a: Actor | null | undefined, key: string, v: un
   if (!was && !is) return null
   if (was && is && unitOfLine(was) !== unitOfLine(is)) return `a history line moved to another squadron (${key})`
   const u = unitOfLine(is || was)
-  if (!was && !lineOk(a, u) && elogReversalOk(env, a, u, is)) return null
+  if (!was && !lineOk(a, u) && elogLetIn(env, a, u, is)) return null
   if (!lineOk(a, u)) return `a history line of another squadron (${u}) ${is ? 'written' : 'deleted'} by one without rights there (${key})`
   return null
 }

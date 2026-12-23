@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-/* LEAVE SAYS ITS WORDS BY ITS DAYS (D263; state/changelines.ts leaveWordsLines — the redesign of 23 Dec 26).
+/* LEAVE SAYS ITS WORDS BY ITS DAYS (D263, D4417; state/changelines.ts wordLines — the redesign of 23 Dec 26).
 
-   THE PROMISE, held here for every press in the table, with its Undo and Redo: each old value of an approved leave (its
-   remark, its till date, its documents) that changed is told ONCE, on exactly the days that held it, in the history of the
+   THE PROMISE, held here for every press in the table, with its Undo and Redo: each old value of an approved leave or of a bid
+   (its remark, its till date, its documents) that changed is told ONCE, on exactly the days that held it, in the history of the
    squadron each day is the man's; nothing is told that did not change; the decision keeps its own line.
 
    Each case is checked two ways: against the lines written by hand in the table, and against a picture the test takes
@@ -48,14 +48,14 @@ const autoApprove = (ds: number[], code: string, w: TypedWords) => expect(pressW
   act: () => placeApproved(cells(...ds), code, { ...(w.t ? { remarks: w.t } : {}) }, w.till), did: o => o.placed > 0 || o.approved > 0 }).went, 'Auto-approve went').toBe(true)
 
 /* ---- the test's own picture: what each half-day says, whatever record carries it ---- */
-type Said = { remarks: string; till: string; documents: string; kind: string }
+type Said = { remarks: string; till: string; documents: string; kind: string; whole: boolean; refused?: string }
 const docsWords = (n: number) => (n ? `${n} document${n === 1 ? '' : 's'}` : 'none')
 const halvesOfRow = (r: any): string[] => (r.allday ? ['am', 'pm'] : r.half === 'am' ? ['am'] : r.half === 'pm' ? ['pm'] : ['am', 'pm'])
 /* every half-day of approved leave of his, by `day|half` */
 function leavePicture(): Map<string, Said> {
   const out = new Map<string, Said>()
   for (const d of DAYS) for (const r of leaveInputsAt(P, iso(d)) as any[]) for (const h of halvesOfRow(r))
-    out.set(`${d}|${h}`, { remarks: remarksTyped(r.remarks, r) || '—', till: tillShown(r) ? 'shown' : 'hidden', documents: docsWords(rowDocIds(r).length), kind: String(r.type) })
+    out.set(`${d}|${h}`, { remarks: remarksTyped(r.remarks, r) || '—', till: tillShown(r) ? 'shown' : 'hidden', documents: docsWords(rowDocIds(r).length), kind: String(r.type), whole: !!r.allday })
   return out
 }
 /* …and what stands on every half-day: the approved leave, else a bid of his */
@@ -65,21 +65,23 @@ function standingPicture(): Map<string, Said> {
     if (r.kind !== 'request') continue
     const c = parseCell(r.code)!
     for (const h of c.portion === 'am' ? ['am'] : c.portion === 'pm' ? ['pm'] : ['am', 'pm'])
-      out.set(`${d}|${h}`, { remarks: remarksTyped(r.remarks ?? '') || '—', till: (r.till ?? true) ? 'shown' : 'hidden', documents: docsWords((r.docIds ?? []).length), kind: c.type })
+      out.set(`${d}|${h}`, { remarks: remarksTyped(r.remarks ?? '') || '—', till: (r.till ?? true) ? 'shown' : 'hidden', documents: docsWords((r.docIds ?? []).length), kind: c.type, whole: c.portion === 'full', ...(r.state === 'refused' ? { refused: String(r.id) } : {}) })
   }
   for (const [k, v] of leavePicture()) out.set(k, v)
   return out
 }
 const FIELDS = ['remarks', 'till date', 'documents'] as const
 const fieldOf = (s: Said, f: typeof FIELDS[number]) => (f === 'till date' ? s.till : f === 'remarks' ? s.remarks : s.documents)
-/* what the promise owes: `kind|field|from|to|day` for every day a half of which said one thing and now says another. A bid
-   (`stood`, where the leave picture has nothing) is owed its documents alone (D3247) */
-function owed(before: Map<string, Said>, after: Map<string, Said>, stood: Map<string, Said>): string[] {
+/* what the promise owes: `kind|field|from|to|day` for every day a half of which said one thing and now says another, leave or
+   bid (D4417), the kind with its half unless the day was whole and still is (D4419). A refused bid that new leave replaced is owed nothing: it has a line of its own (D4098) */
+function owed(after: Map<string, Said>, stood: Map<string, Said>): string[] {
   const out = new Set<string>()
   for (const [k, b] of stood) {
     const a = after.get(k)
     if (!a) continue                                // the leave left that half-day: its own line says so
-    for (const f of before.has(k) ? FIELDS : ['documents'] as const) if (fieldOf(b, f) !== fieldOf(a, f)) out.add(`${a.kind}|${f}|${fieldOf(b, f)}|${fieldOf(a, f)}|${k.split('|')[0]}`)
+    if (b.refused && a.refused !== b.refused) continue
+    const kind = b.whole && a.whole ? a.kind : `${a.kind} (${k.split('|')[1]!.toUpperCase()})`
+    for (const f of FIELDS) if (fieldOf(b, f) !== fieldOf(a, f)) out.add(`${kind}|${f}|${fieldOf(b, f)}|${fieldOf(a, f)}|${k.split('|')[0]}`)
   }
   return [...out].sort()
 }
@@ -89,10 +91,13 @@ const WORDS = / · (remarks|till date|documents)$/
 const lines = (): ELogRow[] => { elogFlush(); return ELOG.rows.filter(r => r.sect === 'abs' && r.sub === P) }
 const wordLines = () => lines().filter(r => !r.rv && WORDS.test(r.lbl))
 const daysOf = (r: ELogRow) => DAYS.filter(d => rowTouches(r, iso(d)))
+/* (a bid's line speaks in the war's voice, "Leave War · Ranger · LL 20 Jul · remarks", and names no input) */
+const BIDS = /^Leave War · Ranger · /
+const kindOf = (r: ELogRow) => /^(?:Leave War · )?Ranger · (\w+(?: \([AP]M\))?) /.exec(r.lbl)![1]!
 /* what the history tells: the same `kind|field|from|to|day`, one a day a line touches — and never the same thing twice */
 function toldNow(): string[] {
   const out: string[] = []
-  for (const r of wordLines()) for (const d of daysOf(r)) out.push(`${r.itype}|${WORDS.exec(r.lbl)![1]}|${r.from}|${r.to}|${d}`)
+  for (const r of wordLines()) for (const d of daysOf(r)) out.push(`${kindOf(r)}|${WORDS.exec(r.lbl)![1]}|${r.from}|${r.to}|${d}`)
   expect(new Set(out).size, `nothing told twice: ${JSON.stringify(out)}`).toBe(out.length)
   return out.sort()
 }
@@ -106,8 +111,8 @@ const named = (ds: number[]): string => {
    finds it on (a line found from 22 Jul that reads "20 Jul" tells the day wrong) */
 type Line = [string, string, string, string, number[]]
 const wrote = (): Line[] => wordLines().map(r => {
-  expect(r.lbl, 'its words name its days').toBe(`Ranger · ${r.itype} ${named(daysOf(r))} · ${WORDS.exec(r.lbl)![1]}`)
-  return [String(r.itype), WORDS.exec(r.lbl)![1]!, r.from, r.to, daysOf(r)] as Line
+  expect(r.lbl, 'its words name its days').toBe(`${BIDS.test(r.lbl) ? 'Leave War · ' : ''}Ranger · ${kindOf(r)} ${named(daysOf(r))} · ${WORDS.exec(r.lbl)![1]}`)
+  return [kindOf(r), WORDS.exec(r.lbl)![1]!, r.from, r.to, daysOf(r)] as Line
 }).sort((x, y) => JSON.stringify(x) < JSON.stringify(y) ? -1 : 1)
 const DECISION = / approved on the Leave War · | approval taken back — | approved leave deleted on the Leave War · | moved on the Leave War · /
 const decisions = () => lines().filter(r => !r.rv && DECISION.test(r.lbl)).length
@@ -130,22 +135,21 @@ type Case = {
 const TRIP = { remarks: 'Trip' }, DENTIST = { remarks: 'Dentist' }
 const three = () => hold([20, 21, 22], 'LL', TRIP)
 const table: Case[] = [
-  /* ---- an approval that joins ---- */
-  { name: 'join the leave before: only its own day is told', given: () => { hold([20], 'LL', DENTIST); bid(21) }, press: () => approve([20, 21], typed('Private')),
-    lines: [['LL', 'remarks', 'Dentist', 'Private', [20]]], decisions: 1 },
+  /* ---- an approval that joins (the bid's own changed remark and tick are told on its own day: D4417) ---- */
+  { name: 'join the leave before: each on its own day', given: () => { hold([20], 'LL', DENTIST); bid(21) }, press: () => approve([20, 21], typed('Private')),
+    lines: [['LL', 'remarks', 'Dentist', 'Private', [20]], ['LL', 'remarks', '—', 'Private', [21]]], decisions: 1 },
   { name: 'join the leave after', given: () => { bid(20); hold([21], 'LL', TRIP) }, press: () => approve([20, 21], typed('Private')),
-    lines: [['LL', 'remarks', 'Trip', 'Private', [21]]], decisions: 1 },
+    lines: [['LL', 'remarks', 'Trip', 'Private', [21]], ['LL', 'remarks', '—', 'Private', [20]]], decisions: 1 },
   { name: 'join both sides, different old words: each on its own day', given: () => { hold([20], 'LL', DENTIST); bid(21); hold([22], 'LL', TRIP) }, press: () => approve([20, 21, 22], typed('Private')),
-    lines: [['LL', 'remarks', 'Dentist', 'Private', [20]], ['LL', 'remarks', 'Trip', 'Private', [22]]], decisions: 1 },
+    lines: [['LL', 'remarks', 'Dentist', 'Private', [20]], ['LL', 'remarks', 'Trip', 'Private', [22]], ['LL', 'remarks', '—', 'Private', [21]]], decisions: 1 },
   { name: 'join both sides, the same old words: one line, on the two days that held them', given: () => { hold([20], 'LL', TRIP); bid(21); hold([22], 'LL', TRIP) }, press: () => approve([20, 21, 22], typed('Private')),
-    lines: [['LL', 'remarks', 'Trip', 'Private', [20, 22]]], decisions: 1 },
+    lines: [['LL', 'remarks', 'Trip', 'Private', [20, 22]], ['LL', 'remarks', '—', 'Private', [21]]], decisions: 1 },
   { name: 'join both sides, only one side\'s words change', given: () => { hold([20], 'LL', { remarks: 'Private' }); bid(21); hold([22], 'LL', TRIP) }, press: () => approve([21, 22], typed('Private')),
-    lines: [['LL', 'remarks', 'Trip', 'Private', [22]]], decisions: 1 },
+    lines: [['LL', 'remarks', 'Trip', 'Private', [22]], ['LL', 'remarks', '—', 'Private', [21]]], decisions: 1 },
   { name: 'join both sides, nobody\'s words change: no words line', given: () => { hold([20], 'LL', TRIP); bid(21, 'LL', TRIP); hold([22], 'LL', TRIP) }, press: () => approve([21], typed()),
     lines: [], decisions: 1 },
   { name: 'join with the remark, the till date and a document changed', given: () => { hold([20], 'LL', TRIP); bid(21) }, press: () => approve([20, 21], typed('Private', false, ['doc-a'])),
-    /* (the bid's file is told with the leave's: D3247. Its remark and its tick are not) */
-    lines: [['LL', 'documents', 'none', '1 document', [20, 21]], ['LL', 'remarks', 'Trip', 'Private', [20]], ['LL', 'till date', 'shown', 'hidden', [20]]], decisions: 1 },
+    lines: [['LL', 'documents', 'none', '1 document', [20, 21]], ['LL', 'remarks', 'Trip', 'Private', [20]], ['LL', 'remarks', '—', 'Private', [21]], ['LL', 'till date', 'shown', 'hidden', [20, 21]]], decisions: 1 },
   /* ---- a refusal that cuts ---- */
   { name: 'refuse the first day with words: one line, on all three days', given: three, press: () => refuse([20], typed('Private')),
     lines: [['LL', 'remarks', 'Trip', 'Private', [20, 21, 22]]], decisions: 1 },
@@ -163,11 +167,11 @@ const table: Case[] = [
     lines: [['LL', 'remarks', 'Trip', 'Private', [20, 21, 22]]], decisions: 1 },
   /* ---- two halves of one day ---- */
   { name: 'two approved halves of two kinds refused with words: a line each', given: () => { hold([20], '*LL', { remarks: 'Old' }); hold([20], 'OL*', { remarks: 'Old' }) }, press: () => refuse([20, 21], typed('Private')),
-    lines: [['LL', 'remarks', 'Old', 'Private', [20]], ['OL', 'remarks', 'Old', 'Private', [20]]], decisions: 2 },
+    lines: [['LL (AM)', 'remarks', 'Old', 'Private', [20]], ['OL (PM)', 'remarks', 'Old', 'Private', [20]]], decisions: 2 },
   { name: 'two approved halves of one kind, different old words, refused with words', given: () => { hold([20], '*LL', DENTIST); hold([20], 'LL*', TRIP) }, press: () => refuse([20], typed('Private')),
-    lines: [['LL', 'remarks', 'Dentist', 'Private', [20]], ['LL', 'remarks', 'Trip', 'Private', [20]]], decisions: 1 },
-  { name: 'two approved halves of one kind, the same old words: one line', given: () => { hold([20], '*LL', { remarks: 'Old' }); hold([20], 'LL*', { remarks: 'Old' }) }, press: () => wordsAlone([20], typed('Private')),
-    lines: [['LL', 'remarks', 'Old', 'Private', [20]]], decisions: 0 },
+    lines: [['LL (AM)', 'remarks', 'Dentist', 'Private', [20]], ['LL (PM)', 'remarks', 'Trip', 'Private', [20]]], decisions: 2 },
+  { name: 'two approved halves of one kind, the same old words: a line each, by its half (D4419)', given: () => { hold([20], '*LL', { remarks: 'Old' }); hold([20], 'LL*', { remarks: 'Old' }) }, press: () => wordsAlone([20], typed('Private')),
+    lines: [['LL (AM)', 'remarks', 'Old', 'Private', [20]], ['LL (PM)', 'remarks', 'Old', 'Private', [20]]], decisions: 0 },
   { name: 'two approved halves refused without words: no words line', given: () => { hold([20], '*LL', { remarks: 'Old' }); hold([20], 'OL*', { remarks: 'Old' }) }, press: () => refuse([20], typed()),
     lines: [], decisions: 2 },
   /* ---- words alone ---- */
@@ -175,8 +179,8 @@ const table: Case[] = [
     lines: [['LL', 'remarks', 'Trip', 'Private', [20, 22]]], decisions: 0, untouched: [21] },
   { name: 'the till date alone turned on a two-day leave, one of its days dragged: told on both its days', given: () => hold([20, 21], 'LL', TRIP), press: () => wordsAlone([20], typed('', false)),
     lines: [['LL', 'till date', 'shown', 'hidden', [20, 21]]], decisions: 0 },
-  { name: 'words alone over a leave and a bid: the bid\'s own words are no line', given: () => { hold([20], 'LL', TRIP); bid(22, 'LL', { remarks: 'Mine' }) }, press: () => wordsAlone([20, 21, 22], typed('Private')),
-    lines: [['LL', 'remarks', 'Trip', 'Private', [20]]], decisions: 0 },
+  { name: 'words alone over a leave and a bid: each tells its own words', given: () => { hold([20], 'LL', TRIP); bid(22, 'LL', { remarks: 'Mine' }) }, press: () => wordsAlone([20, 21, 22], typed('Private')),
+    lines: [['LL', 'remarks', 'Mine', 'Private', [22]], ['LL', 'remarks', 'Trip', 'Private', [20]]], decisions: 0 },
   /* ---- Move, Delete, a replaced refusal ---- */
   { name: 'two leaves moved together, one landing on the other\'s old day: no words line', given: () => { hold([20], 'LL', { remarks: 'Wedding' }); hold([22], 'LL', DENTIST) }, press: () => move([20, 22], 2),
     lines: [], decisions: 1, moved: true },
@@ -194,12 +198,12 @@ describe('every press: each old value told once, on the days that held it; Undo 
     signInAs('saber')
     c.given()
     elogClear()
-    const before = leavePicture(), stood = standingPicture()
+    const stood = standingPicture()
     c.press()
     const after = standingPicture()
     /* by hand, and by the test's own picture of the days */
     expect(wrote()).toEqual(c.lines)
-    if (!c.moved) expect(toldNow()).toEqual(owed(before, after, stood))
+    if (!c.moved) expect(toldNow()).toEqual(owed(after, stood))
     expect(decisions(), JSON.stringify(lines().map(r => r.lbl))).toBe(c.decisions)
     const first = lines().filter(r => !r.rv).map(r => [r.lbl, r.from, r.to, daysOf(r)])
     const touched = [...new Set(lines().filter(r => !r.rv).flatMap(daysOf))].sort((a, b) => a - b)

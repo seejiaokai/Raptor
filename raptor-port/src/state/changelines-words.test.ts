@@ -2,8 +2,8 @@
 /* D263: A CHANGED REMARK, TILL DATE OR DOCUMENT IS TOLD ONCE, ON EXACTLY THE DAYS THAT HELD THE OLD ONE, whatever
    the press did to the leave: joined, split, cut, moved, refused back to a bid, replaced. The answer is not written here by
    hand: `heldNow` reads what each half-day says straight from the stored leaves and bids, before and after, and the history
-   must say the difference and nothing else (state/changelines.ts wordLines). A line names its days, not the half: two halves
-   that said different things are two lines, two that said the same are one. */
+   must say the difference and nothing else (state/changelines.ts wordLines). A line names its days, and its half where the part
+   that changed is half a day (his D4419): a morning's and an afternoon's words are two lines, a whole day's one. */
 import { afterEach, describe, expect, it } from 'vitest'
 import { moveMan, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { ELOG, elogClear, elogFlush, elogLoad, rowTouches, type ELogRow } from '../engine/editlog'
@@ -24,29 +24,38 @@ const D = (n: number) => `2026-07-${String(n).padStart(2, '0')}`
 const WINDOW = Array.from({ length: 19 }, (_, i) => D(13 + i))
 const at = (...ns: number[]) => ns.map(n => ({ personId: P, date: D(n) }))
 const typed = (t = '', till?: boolean, docs: string[] = []): TypedWords => ({ t, till, docs })
-type Words = { remarks: string; 'till date': string; documents: string; files: string }
+type Words = { remarks: string; 'till date': string; documents: string; files: string; whole?: boolean; bid?: string }
 type Held = Map<string, Words>
 const words = (r: any): Words => ({
   remarks: remarksTyped(r.remarks, r) || '—', 'till date': tillShown(r) ? 'shown' : 'hidden',
   documents: ((n: number) => (n ? `${n} document${n > 1 ? 's' : ''}` : 'none'))(rowDocIds(r).length), files: [...rowDocIds(r)].sort().join('|'),
 })
+/* a bid keeps a date typed into its remark ("Home till 30 Jul"), a leave cuts it out: a bid's is read as it is kept, and only
+   against another bid's does the date count (D4417) */
+const bidWords = (r: any): Words => ({ ...words(r), bid: String(r.remarks ?? '').trim() || '—' })
+const said1 = (w: Words, f: typeof FIELDS[number]) => (f === 'remarks' ? w.bid ?? w.remarks : w[f])
+const changed = (b: Words, a: Words, f: typeof FIELDS[number]) =>
+  (f === 'documents' ? a.files !== b.files : f === 'remarks' && a.bid && b.bid ? a.bid !== b.bid : a[f] !== b[f])
 const halvesOfCode = (c: string) => (c.startsWith('*') ? ['am'] : c.endsWith('*') ? ['pm'] : ['am', 'pm'])
 const seen = new Set<string>()
 /* what every half-day says now: his leave, and (`came`) a bid that was not there before the press */
 function heldNow(came = false): Held {
   const out: Held = new Map()
   for (const date of WINDOW) {
-    for (const r of leaveInputsAt(P, date)) for (const h of r.allday ? ['am', 'pm'] : [String(r.half)]) out.set(`${r.type}|${date}|${h}`, words(r))
+    for (const r of leaveInputsAt(P, date)) for (const h of r.allday ? ['am', 'pm'] : [String(r.half)]) out.set(`${r.type}|${date}|${h}`, { ...words(r), whole: !!r.allday })
     for (const r of recordsAt(P, date)) {
       if (r.kind !== 'request' || (came && seen.has(r.id))) continue
       if (!came) { seen.add(r.id); continue }
       const type = r.code.replace(/\*/g, '')
-      for (const h of halvesOfCode(r.code)) out.set(`${type}|${date}|${h}`, words({ type, remarks: r.remarks, till: r.till, docIds: r.docIds }))
+      for (const h of halvesOfCode(r.code)) out.set(`${type}|${date}|${h}`, { ...bidWords({ type, remarks: r.remarks, till: r.till, docIds: r.docIds }), whole: halvesOfCode(r.code).length > 1 })
     }
   }
   return out
 }
 const FIELDS = ['remarks', 'till date', 'documents'] as const
+/* …named with its half unless the day was whole before and is whole after (his D4419); set hours are neither half */
+const named = (type: string, h: string, b: { whole?: boolean }, a: { whole?: boolean }) =>
+  (b.whole && a.whole) || (h !== 'am' && h !== 'pm') ? type : `${type} (${h.toUpperCase()})`
 /* the difference, a row a day: kind, day, what, old, new. `to`: where a Move took the day */
 function difference(before: Held, after: Held, to: (day: string) => string = d => d): string[] {
   const out = new Set<string>()
@@ -54,20 +63,21 @@ function difference(before: Held, after: Held, to: (day: string) => string = d =
     const [type, date, half] = k.split('|') as [string, string, string]
     const a = after.get(`${type}|${to(date)}|${half}`)
     if (!a) continue
-    for (const f of FIELDS) if (f === 'documents' ? a.files !== b.files : a[f] !== b[f]) out.add([type, date, f, b[f], a[f]].join(' | '))
+    for (const f of FIELDS) if (changed(b, a, f)) out.add([named(type, half, b, a), date, f, said1(b, f), said1(a, f)].join(' | '))
   }
   return [...out].sort()
 }
-/* A WAITING BID'S DOCUMENTS ARE TOLD AS A LEAVE'S ARE (D3247): what each half-day's bid held before the press, against what
-   stands on that half now, bid or leave, of whatever kind. A refused bid replaced by new leave is not (D4098): one that is
-   gone counts only where the press approved it (`approves`). A Move changes no file, so it owes a bid nothing. */
-type Stand = { kind: string; documents: string; files: string; id: string; refused: boolean }
+/* A BID'S WORDS ARE TOLD AS A LEAVE'S ARE (its documents D3247, its remark and its tick D4417): what each half-day's bid said
+   before the press, against what stands on that half now, bid or leave, of whatever kind. A refused bid replaced by new leave is
+   not (D4098): one that is gone counts only where the press approved it (`approves`). A Move changes no words, so it owes a bid
+   nothing. */
+type Stand = Words & { kind: string; id: string; refused: boolean }
 function standing(bidsAlone: boolean): Map<string, Stand> {
   const out = new Map<string, Stand>()
-  const put = (date: string, h: string, kind: string, r: any, id: string, refused: boolean) => { const w = words(r); out.set(`${date}|${h}`, { kind, documents: w.documents, files: w.files, id, refused }) }
+  const put = (date: string, h: string, kind: string, r: any, id: string, refused: boolean, whole: boolean, read = words) => { out.set(`${date}|${h}`, { ...read(r), kind, id, refused, whole }) }
   for (const date of WINDOW) {
-    for (const r of recordsAt(P, date)) if (r.kind === 'request') for (const h of halvesOfCode(r.code)) put(date, h, codeInWords(r.code), { type: 'LL', docIds: r.docIds }, r.id, r.state === 'refused')
-    if (!bidsAlone) for (const r of leaveInputsAt(P, date)) for (const h of r.allday ? ['am', 'pm'] : [String(r.half)]) put(date, h, String(r.type), r, String(r.iid), false)
+    for (const r of recordsAt(P, date)) if (r.kind === 'request') for (const h of halvesOfCode(r.code)) put(date, h, codeInWords(r.code.replace(/\*/g, '')), { type: 'LL', remarks: r.remarks, till: r.till, docIds: r.docIds }, r.id, r.state === 'refused', halvesOfCode(r.code).length > 1, bidWords)
+    if (!bidsAlone) for (const r of leaveInputsAt(P, date)) for (const h of r.allday ? ['am', 'pm'] : [String(r.half)]) put(date, h, String(r.type), r, String(r.iid), false, !!r.allday)
   }
   return out
 }
@@ -75,7 +85,8 @@ const owedToBids = (were: Map<string, Stand>, approves = false): string[] => {
   const now = standing(false)
   return [...were].flatMap(([k, b]) => {
     const a = now.get(k)
-    return a && a.files !== b.files && (!b.refused || a.id === b.id || approves) ? [[a.kind, k.slice(0, 10), 'documents', b.documents, a.documents].join(' | ')] : []
+    if (!a || (b.refused && a.id !== b.id && !approves)) return []
+    return FIELDS.filter(f => changed(b, a, f)).map(f => [named(a.kind, k.slice(11), b, a), k.slice(0, 10), f, said1(b, f), said1(a, f)].join(' | '))
   })
 }
 const every = (...xs: string[][]) => [...new Set(xs.flat())].sort()
@@ -87,7 +98,7 @@ const lines = (): ELogRow[] => { elogFlush(); return ELOG.rows.filter(r => !r.rv
 const told = (rows: readonly ELogRow[] = lines()): string[] => rows.flatMap(r => {
   const f = WORDY.exec(r.lbl)![1]!
   expect(r.sub).toBe(P)
-  const kind = /^Leave War · Ranger · (.+?) \d+ Jul/.exec(r.lbl)?.[1] ?? r.itype
+  const kind = /^(?:Leave War · )?Ranger(?:, [^·]+)? · (.+?) \d+ Jul/.exec(r.lbl)?.[1] ?? r.itype
   return WINDOW.filter(d => rowTouches(r, d)).map(d => [kind, d, f, r.from, r.to].join(' | '))
 }).sort()
 const shape = (r: ELogRow) => [r.lbl, r.from, r.to, r.date, r.end, r.days, r.iid, r.iids, r.u]
@@ -158,16 +169,18 @@ describe('an approval that joins', () => {
     signInAs('saber')
     place([20], 'LL', { remarks: 'Dentist' }); place([22], 'LL', { remarks: 'Trip' })
     setCell(P, D(21), 'LL')
-    check(decide([20, 21, 22], 'approved', typed('Private')), { n: 2 })
+    /* (and the bid its own, on the 21st: D4417) */
+    check(decide([20, 21, 22], 'approved', typed('Private')), { n: 3 })
     expect(leaves()).toBe(1)
-    expect(lines().map(r => [r.lbl, r.from, r.to])).toEqual([['Ranger · LL 20 Jul · remarks', 'Dentist', 'Private'], ['Ranger · LL 22 Jul · remarks', 'Trip', 'Private']])
+    expect(lines().map(r => [r.lbl, r.from, r.to]).sort()).toEqual([['Ranger · LL 20 Jul · remarks', 'Dentist', 'Private'], ['Ranger · LL 21 Jul · remarks', '—', 'Private'], ['Ranger · LL 22 Jul · remarks', 'Trip', 'Private']])
   })
   it('the same old words on both sides are one line, the gap between named by its absence', () => {
     signInAs('saber')
     place([20], 'LL', { remarks: 'Trip' }); place([22], 'LL', { remarks: 'Trip' })
     setCell(P, D(21), 'LL')
-    check(decide([20, 21, 22], 'approved', typed('Private')), { n: 1 })
-    expect(lines()[0]).toMatchObject({ lbl: 'Ranger · LL 20 Jul, 22 Jul · remarks', runs: [[D(20), D(20)], [D(22), D(22)]] })
+    /* (the bid between them had no remark: a line of its own, D4417) */
+    check(decide([20, 21, 22], 'approved', typed('Private')), { n: 2 })
+    expect(lines().find(r => r.from === 'Trip')).toMatchObject({ lbl: 'Ranger · LL 20 Jul, 22 Jul · remarks', runs: [[D(20), D(20)], [D(22), D(22)]] })
   })
   it('the same files in another order are no change of documents', () => {
     signInAs('saber')
@@ -214,13 +227,13 @@ describe('two halves', () => {
     signInAs('saber')
     place([20], p[0], s[0]); place([20], p[1], s[1])
     check(decide([20, 21], to, w))
-    for (const r of lines()) expect(r.lbl).toMatch(/^Ranger · (LL|OL) 20 Jul · /)
+    for (const r of lines()) expect(r.lbl).toMatch(/^Ranger · (LL|OL) \((AM|PM)\) 20 Jul · /)
   })
   it('one half of a longer leave beside the other half: neither borrows the other', () => {
     signInAs('saber')
     place([20, 21, 22], '*LL', { remarks: 'Dentist' }); place([21], 'LL*', { remarks: 'Trip' })
     check(decide([21], 'refused', typed('Private')), { n: 2 })
-    expect(lines().map(r => r.lbl).sort()).toEqual(['Ranger · LL 20 Jul–22 Jul · remarks', 'Ranger · LL 21 Jul · remarks'])
+    expect(lines().map(r => r.lbl).sort()).toEqual(['Ranger · LL (AM) 20 Jul–22 Jul · remarks', 'Ranger · LL (PM) 21 Jul · remarks'])
   })
   it('one half alone refused, by the day window: the other is told nothing', () => {
     signInAs('saber')
@@ -320,13 +333,14 @@ describe('a leave crossing a squadron move', () => {
     expect(lines()).toEqual([])
     expect(in149()).toEqual([['Ranger · LL 20 Jul · remarks', 'Trip', 'Private']])
   })
-  it('changed by one who may write nothing in 149’s history, himself the day before he moves: all of it in 142’s, one line', () => {
+  /* (it was all told in 142's, on the days that are 149's as well: his D4418) */
+  it('changed by one who may write nothing in 149’s history, himself the day before he moves: each squadron still told its own days', () => {
     world({ remarks: 'Trip' })
     signInAs('ranger')
     wipe()
     expect(setLeaveRemarks(leaveInputsAt(P, D(15))[0]!, 'Private', P)).toBe(true)
-    expect(lines().map(r => [r.lbl, r.from, r.to])).toEqual([['Ranger · LL 15 Jul–17 Jul · remarks', 'Trip', 'Private']])
-    expect(in149()).toEqual([])
+    expect(lines().map(r => [r.lbl, r.from, r.to])).toEqual([['Ranger · LL 15 Jul · remarks', 'Trip', 'Private']])
+    expect(in149()).toEqual([['Ranger · LL 16 Jul–17 Jul · remarks', 'Trip', 'Private']])
   })
 })
 
@@ -340,7 +354,7 @@ describe('an input edited on the Inputs page', () => {
   }
   const edits: Array<[string, object, string]> = [
     ['stretched', { endDate: 'Jul 24' }, 'LL 20 Jul–21 Jul'], ['shortened', { endDate: undefined }, 'LL 20 Jul–21 Jul'], ['moved', { date: 'Jul 27', endDate: 'Jul 28' }, 'LL 20 Jul–21 Jul'],
-    ['made a morning', { allday: false, half: 'am', s: 0, e: 720 }, 'LL 20 Jul–21 Jul'], ['made OL', { type: 'OL' }, 'OL 20 Jul–21 Jul'], ['as it was', {}, 'LL 20 Jul–21 Jul'],
+    ['made a morning', { allday: false, half: 'am', s: 0, e: 720 }, 'LL (AM) 20 Jul–21 Jul'], ['made OL', { type: 'OL' }, 'OL 20 Jul–21 Jul'], ['as it was', {}, 'LL 20 Jul–21 Jul'],
   ]
   it.each(edits)('%s, its remark changed in the same save: told on the days that held the old remark', (_what, change, where) => {
     signInAs('saber')

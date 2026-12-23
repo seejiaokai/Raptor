@@ -73,6 +73,8 @@ export type ELogRow = {
   wruns?: DayRun[]    //   and before
   days?: string[]     // …or listed one by one: the war's own decision lines, whose days are the cells dragged, and lines kept
   wdays?: string[]    //   before the runs (23 Dec 26). Read by lineRuns and rowTouches alone, below
+  all?: 1             // the line is about the input as a WHOLE (several people, or ALL AVAIL): it belongs to the input, whoever
+                      //   is in it now, and `sub` is only the name this squadron's copy is kept under (engine/lineinput.ts)
   sub?: string        // the PERSON a Quals, Leave War or absence line is about, by his id (a rename never loses it — Astra 03)
   fld?: string        //   and which of his details (q, seat, pers, san, sxo, archived, deleted, cs, a qualification's key;
                       //   'roster' — added to the roster; 'posting' — a posting out or in, [CHG-BY-ITEM]; 'whose' — an input of one
@@ -104,7 +106,7 @@ export const ELOG: { rows: ELogRow[]; cap: number; next: number } = { rows: [], 
 
 /* test and admin-sweep helper: the in-memory list emptied (the saved record follows on the next save). A sign-out
    no longer calls it (D336 (b)). */
-export function elogClear() { ELOG.rows.length = 0; ELOG.next = 1 }
+export function elogClear() { ELOG.rows.length = 0; ELOG.next = 1; OVER = [] }
 
 /* the calendar day of a day index of the week loaded NOW — taken at write time, so a week switch never moves it */
 export function dateOfDi(di: number | null | undefined): string | null {
@@ -247,6 +249,9 @@ const isoOk = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
    defensively and never written back: a row that will not read, or lacks its time, is left as it is and not read (only
    an explicit delete removes a row — plan §2.2); its id is its key's. The old whole-history record (`settings/elog`)
    is never read: the fold turns it into rows (elogConverter, state/settingsrows.ts). */
+/* the saved lines of the squadron in view past its limit, left by one who might not delete them (push): not read, and deleted
+   with the next line kept by one who may */
+let OVER: ELogRow[] = []
 export function elogLoad(): void {
   const rows: ELogRow[] = []
   for (const k of store.keys(ROW_PFX)) {
@@ -272,6 +277,7 @@ export function elogLoad(): void {
        saved and never read back, so a reload undid what the mark is for (Fable's second read, finding 1 — 12 Oct 26;
        pinned across a save and a load in ui/reqdoor.test.tsx) */
     if (r.sub && (x.one === 1 || x.one === true)) (r as any).one = 1
+    if (r.iid && (x.all === 1 || x.all === true)) r.all = 1
     const strs = (v: any, ok: (s: string) => boolean) => Array.isArray(v) ? v.filter((s: any) => typeof s === 'string' && ok(s)) : []
     const ids = strs(x.iids, s => !!s), ds = strs(x.days, isoOk), ws = strs(x.wdays, isoOk)
     if (ids.length > 1) r.iids = ids
@@ -288,6 +294,7 @@ export function elogLoad(): void {
   }
   rows.sort(lineCmp)
   ELOG.rows.length = 0
+  OVER = rows.slice(0, -ELOG.cap)
   rows.slice(-ELOG.cap).forEach((r, i) => { r.seq = i + 1; ELOG.rows.push(r) })
   ELOG.next = ELOG.rows.length + 1
 }
@@ -527,7 +534,7 @@ export function keyLabel(key: any, days: any[] = DAYS): string {
 
 /** WHOSE HISTORY A LINE IS KEPT IN, the one answer: the writer (push) and a line that tells several days (state/changelines.ts
  *  wordLines, which gives each squadron its own days) both ask it. Null: its giver may file it nowhere. */
-export function elogUnitFor(row: { sub?: string; key?: string; date?: string | null }, unit?: string): string | null {
+export function elogUnitFor(row: LineAt & { pid?: string | null }, unit?: string): string | null {
   /* whose history it is, read now, not when a held line is kept: a line about one man with no schedule place (his Quals,
      his absence, his posting — `sub` with no key) is his own squadron's, wherever it was made from (the master changing a
      149 man from 142's view filed it in 142's history, which 142's members read — the fix's blind read, F2); any other
@@ -546,10 +553,17 @@ export function elogUnitFor(row: { sub?: string; key?: string; date?: string | n
      change, kept no line at all) */
   const own = HOOKS.elogOwnUnit()
   /* (an Undo's or a Redo's own line goes where its step was told, though the man who presses it has changed squadron since:
-     D3461, a change and its Undo meet in one list. The write guard asks the very same — state/perms.ts elogReversalOk) */
-  if (unit && !HOOKS.elogUnitOk(unit) && HOOKS.elogReversal(unit, row)) return unit
-  return HOOKS.elogUnitOk(u0) ? u0 : u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
+     D3461, a change and its Undo meet in one list. And a man's change to his own leave, made before he moves squadron, goes to
+     the squadron that is his on its days: D4418. The write guard asks the very same — state/perms.ts elogLetIn) */
+  if (elogMayFile(u0, row)) return u0
+  /* (a line about one man never falls to the squadron in view, which may have nothing to do with him: Hunter, 142's, moving to
+     150, read 149's page and changed his own leave, and 149 was told both his remarks — 23 Dec 26. It goes to its giver's own) */
+  const aMan = !!row.sub && !row.key && !!(PEOPLE as any)[row.sub]
+  return !aMan && u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
 }
+/** may the person giving this line have it kept in this squadron: by their rights there, or let in for what the line is (an Undo's
+ *  or a Redo's own, D3461; their own leave, D4418). The write guard asks the very same (state/perms.ts elogLetIn). */
+export const elogMayFile = (unit: string, row: LineAt & { pid?: string | null }): boolean => HOOKS.elogUnitOk(unit) || HOOKS.elogLetIn(unit, row)
 /* the one writer: gives the line its identity and place, saves its row, and keeps the newest `cap` — the oldest line's
    row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
    refused command burns none and the order is the order kept; kept with no command running, it goes through the door
@@ -567,6 +581,10 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     /* (noted once the save has taken it: a line the gate refuses was told nowhere, and an Undo must not follow it there) */
     if (r.step) noteStepUnit(r.step, u, r)
     HOOKS.elogKept(r)
+    /* (the list is trimmed only by one who may delete its lines: a line may be let into a squadron its giver holds no rights
+       in — D3461, D4418 — and the delete it then caused was refused, out of a press that had gone through) */
+    if (!HOOKS.elogUnitOk(UNIT)) return
+    for (const r of OVER.splice(0)) dropRow(r)
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)
   }
   if (DEFER && DEFER(keep)) return
@@ -609,6 +627,7 @@ export type LineAt = {
   iids?: string[]; days?: string[]; wdays?: string[]
   runs?: DayRun[]; wruns?: DayRun[]
   one?: 1 | boolean
+  all?: 1             // about the INPUT AS A WHOLE, not about one man's days (below, logAction)
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
   rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
 }
@@ -637,6 +656,11 @@ export function logAction(di: any, text: string, at?: LineAt) {
      the changes window keeps his name on it and History tells it on his row alone by this mark - which was handed in
      here and never stored (the one-rule job's walk, shares C and J, 12 Oct 26; pinned in ui/reqdoor.test.tsx) */
   if (at && at.one && at.sub) (row as any).one = 1
+  /* …and a line about the INPUT AS A WHOLE, one that holds several people or ALL AVAIL, says that on the row: `sub` is then only
+     the man its squadron's copy is kept under, and no reader may take him for whom the line is about (the four blind reads of
+     23 Dec 26: once he was taken out, the line went dead under his name, though the leave it was about stood). Never beside
+     `one`, nor on a hand-over, which is about the two men of it */
+  if (at && at.all && at.iid && !at.one && at.fld !== 'whose') row.all = 1
   if (at && at.iids && at.iids.length > 1) row.iids = at.iids.slice()
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()

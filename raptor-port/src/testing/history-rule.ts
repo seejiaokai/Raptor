@@ -22,6 +22,8 @@
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
    9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there
    10 files           the files he holds on a day changed: a line of that day says documents, or that the record came or went
+   11 which half      a line about leave of his that was and is one half of a day says that half (D4419)
+   12 not deleted     no line says a bid was deleted where what it became stands
 
    Not here: how many times the writer looks at the list and at the days (state/history-cost.test.ts counts those). */
 import { afterEach, beforeAll, beforeEach } from 'vitest'
@@ -57,14 +59,17 @@ const FAILS: string[] = []
 /* A TEST THAT MAKES UP AN UNDO'S LINE ITSELF, to see it kept out (state/history-reversal.test.ts), says so: rule 5 is not asked
    of the rest of that test, whose Undo lines are not the app's */
 let MADE_UP = false
-export const madeUpOnPurpose = (): void => { MADE_UP = true }
+/* …and one that slips a line of its own into a real change (state/history-own-leave.test.ts) names its words: that line is not
+   the app's, and is left out; every other line of the command is held as ever */
+let NOT_THE_APPS: RegExp | null = null
+export const madeUpOnPurpose = (words?: RegExp): void => { if (words) NOT_THE_APPS = words; else MADE_UP = true }
 
 /* what was found since the test began, handed over: for the rule's own test, which spoils a history on purpose
    (testing/history-rule.test.ts) */
 export const takeFinds = (): string[] => FAILS.splice(0)
 
 /* one man's share of one record: its days, what it says, and what a reader would call a change of it */
-type Hold = { ref: string; man: string; known: boolean; run: DayRun; says: any; kind: string; bid: any | null; looks: string }
+type Hold = { ref: string; at: string; man: string; known: boolean; run: DayRun; says: any; kind: string; bid: any | null; looks: string }
 const shift = (iso: string, n: number) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 const on = (h: { run: DayRun }, d: string) => h.run[0] <= d && d <= h.run[1]
 
@@ -76,15 +81,14 @@ function holds(m: Mods, c: Change, side: 'before' | 'after'): Hold[] {
     if (!run) return []
     const times = r.allday ? 'all day' : `${r.half || ''} ${r.s}-${r.e}`
     const looks = [r.type, times, m.I.titleOf(r.type, r.title), r.cx ? `CX ${r.cxr || ''}` : '', words(r)].join(' · ')
-    return m.I.idsOf(r).map(String).map(man => ({ ref: m.M.inputRef(c.id), man, known: known(man), run, says: r, kind: String(r.type), bid: null, looks }))
+    return m.I.idsOf(r).map(String).map(man => ({ ref: m.M.inputRef(c.id), at: c.collection + c.id, man, known: known(man), run, says: r, kind: String(r.type), bid: null, looks }))
   }
   const list: any[] = Array.isArray(c[side]) ? (c[side] as any[]) : [], id = String(c.id)
   const date = id.slice(id.lastIndexOf(':') + 1), rest = id.slice(0, id.lastIndexOf(':')), man = rest.slice(rest.lastIndexOf(':') + 1)
   return list.filter(r => r && r.kind === 'request').map(r => {
-    const kind = String(r.code || '').replace(/[*]/g, ''), says = { type: kind, remarks: r.remarks, till: r.till, docIds: r.docIds }
-    /* (its remark and its tick wait for his answer: changelines.ts BID_TELLS_REMARK_AND_TICK) */
-    const looks = [r.code, r.state, m.W.BID_TELLS_REMARK_AND_TICK ? words(says) : m.W.docSet(says).join('+')].join(' · ')
-    return { ref: m.M.bidRef(r.id), man, known: known(man), run: [date, date] as const, says, kind, bid: r, looks }
+    const kind = String(r.code || '').replace(/[*]/g, ''), says = { type: kind, remarks: r.remarks, till: r.till, docIds: r.docIds, bid: true }
+    const looks = [r.code, r.state, words(says)].join(' · ')
+    return { ref: m.M.bidRef(r.id), at: c.collection + c.id, man, known: known(man), run: [date, date] as const, says, kind, bid: r, looks }
   })
 }
 
@@ -92,10 +96,13 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const bad: string[] = []
   const carried = env.changes.filter(c => CARRIES[c.collection] === 'days')
   const B = carried.flatMap(c => holds(m, c, 'before')), A = carried.flatMap(c => holds(m, c, 'after'))
-  const mine = rows.filter(r => !r.rv), at = (r: ELogRow, d: string) => m.E.rowTouches(r, d)
+  const mine = rows.filter(r => !r.rv && !NOT_THE_APPS?.test(r.lbl)), at = (r: ELogRow, d: string) => m.E.rowTouches(r, d)
   const name = (p: string) => String((m.P.PEOPLE as any)[p]?.cs ?? p)
-  /* the squadron that is his on a day; null, where the person who pressed may write nothing there, or he has none */
-  const home = (man: string, d: string) => { const u = m.R.homeUnitOf(man, d); return u && HOOKS.elogUnitOk(u) ? u : null }
+  /* the squadron that is his on a day; null, where the person who pressed may write nothing there, or he has none. His own
+     change to leave of his alone, on a day still to come, may be told there all the same (D4418) */
+  const today = m.R.rosterToday(), own = new Set(carried.filter(c => JSON.stringify(c.before ?? null) !== JSON.stringify(c.after ?? null)).map(c => c.collection + c.id))
+  const his = [...B, ...A].filter(h => h.man === String(env.actor?.personId ?? '') && (h.bid ? own.has(h.at) : own.has(h.at) && m.I.isLeave(h.kind) && m.I.idsOf(h.says).length === 1))
+  const home = (man: string, d: string) => { const u = m.R.homeUnitOf(man, d); return u && (HOOKS.elogUnitOk(u) || (d > today && his.some(h => h.man === man && on(h, d)))) ? u : null }
   const there = (r: ELogRow, man: string, d: string) => { const u = home(man, d); return at(r, d) && (!u || r.u === u) }
   const names = (r: ELogRow, man: string) => r.sub === man || m.L.lineIds(r).some(i => [...B, ...A].some(h => h.man === man && h.ref === m.M.inputRef(i)))
   const refs = new Set(A.map(h => h.ref))
@@ -123,11 +130,21 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   /* 4 */
   for (const r of mine) if (r.sect === 'abs' && r.sub && (m.P.PEOPLE as any)[r.sub] && !m.I.placeholderOf({ people: [{ p: r.sub }] }) && (r.iid || word(r))) {
     const its = [...B, ...A].filter(h => m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i))), edges = [...new Set(m.E.lineRuns(r).now.flat())]
-    const his = (man: string, d: string) => { const u = home(man, d); return !u || u === r.u }
+    const isHis = (man: string, d: string) => { const u = home(man, d); return !u || u === r.u }
     const all = (r as any).one ? [r.sub] : [r.sub, ...its.map(h => h.man)]
-    for (const d of edges) if (!all.some(p => his(p, d))) say(4, `${show(r)} is not in his squadron of ${d}, ${home(r.sub, d)}`)
-    if (edges.length && !edges.some(d => his(r.sub!, d)) && !m.E.lineRuns(r).now.some(x => x[0] !== x[1])) say(4, `${show(r)} is filed under a man who is never that squadron's on its days`)
+    for (const d of edges) if (!all.some(p => isHis(p, d))) say(4, `${show(r)} is not in his squadron of ${d}, ${home(r.sub, d)}`)
+    if (edges.length && !edges.some(d => isHis(r.sub!, d)) && !m.E.lineRuns(r).now.some(x => x[0] !== x[1])) say(4, `${show(r)} is filed under a man who is never that squadron's on its days`)
     if (its.length && !its.some(h => h.man === r.sub)) say(4, `${show(r)} is under a man who is not in its input`)
+  }
+  /* 12 (a leave with a day deleted out of it goes on as its other days, and is not asked) */
+  for (const r of mine) if (r.fld === 'deleted' && !r.iid) for (const h of B) {
+    if (h.bid && h.man === r.sub && h.run[0] === r.date && String(h.bid.code) === r.itype && [...NEXT.get(h)!].some(n => n !== h.ref)) say(12, `${show(r)} was not deleted: it is ${[...NEXT.get(h)!].join(', ')} now`)
+  }
+  /* 11 */
+  for (const r of mine) if (r.sect === 'abs' && r.iid) {
+    const cut = (h: Hold) => (m.I.isLeave(h.kind) && !h.says.allday ? { am: ' (AM)', pm: ' (PM)' }[String(h.says.half)] : undefined)
+    const its = [...B, ...A].filter(h => h.man === r.sub && m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i))), half = its[0] && cut(its[0])
+    if (half && its.every(h => cut(h) === half) && ![r.lbl, r.from, r.to].some(t => String(t ?? '').includes(half))) say(11, `${show(r)} is about${half} and does not say so`)
   }
   /* 7 */
   for (const r of mine) {
@@ -142,7 +159,6 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     if (!b.length && !a.length) continue
     /* 2 */
     if (b.length === 1 && a.length === 1 && NEXT.get(b[0]!)!.has(a[0]!.ref)) for (const w of m.W.WORDS) {
-      if (b[0]!.bid && w.name !== 'documents' && !m.W.BID_TELLS_REMARK_AND_TICK) continue
       if (w.turned(b[0]!.says, a[0]!.says) && !said.some(r => word(r) === w && names(r, man) && there(r, man, d))) say(2, `${name(man)}'s ${w.name} of ${d} went "${w.read(b[0]!.says)}" → "${w.read(a[0]!.says)}", and no line says it there`)
     }
     /* 9 */
@@ -226,5 +242,5 @@ beforeAll(async () => {
     }) })
   })
 }, 60_000)
-beforeEach(() => { FAILS.length = 0; MADE_UP = false; KEPT = new WeakMap() })
+beforeEach(() => { FAILS.length = 0; MADE_UP = false; NOT_THE_APPS = null; KEPT = new WeakMap() })
 afterEach(() => { if (FAILS.length) { const all = FAILS.splice(0); throw new Error(`${all.slice(0, 8).join('\n')}${all.length > 8 ? `\n… and ${all.length - 8} more` : ''}`) } })

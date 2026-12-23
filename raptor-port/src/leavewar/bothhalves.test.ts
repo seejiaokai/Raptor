@@ -171,7 +171,8 @@ function over() {
   expect(writeInputs(() => { const r = leaveInputsAt(P, M)[0]!; delete r.docId; r.docIds = ids(25) })).toBe(true)
   expect(rowDocIds(leaveInputsAt(P, M)[0]!)).toHaveLength(25)
 }
-it('D4338 Refuse from the drag window over a leave holding 25 files: refused with nothing added, no file dropped, no other day changed', () => {
+/* (what it does today. His D4338 rules what Refuse over such a leave should do, and its build is another branch's) */
+it('today: Refuse from the drag window over a leave holding 25 files is refused with nothing added, no file dropped, no other day changed', () => {
   signInAs('saber')
   over()
   expect(setCell(P, T, 'LL', { remarks: 'Bid' })).toBe(true)

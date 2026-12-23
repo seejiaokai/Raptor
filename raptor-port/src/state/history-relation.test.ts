@@ -12,7 +12,8 @@ import { store } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
 import { lineInputOn } from '../engine/lineinput'
 import { leaveInputsAt } from '../leavewar/sync'
-import { placeApproved, recordsAt, setBidStates, setCell, setCells, setRequestWords } from '../leavewar/state/store'
+import { openDates, placeApproved, recordsAt, setBidStates, setCell, setCells, setRequestWords } from '../leavewar/state/store'
+import { personLeave } from '../leavewar/ui/personleave'
 import { pressWithWords, type TypedWords } from '../leavewar/ui/wordskeeper'
 import { applyMedPlan, commitInput, draftOf, mintMedSegments, setInpField } from '../ui/inputedit'
 import { writeInputs } from './store'
@@ -67,6 +68,58 @@ describe.each(['Dentist', 'Bank'] as const)('two leaves of one day refused in on
     expect(bids(20)).toHaveLength(1)
     const kept = bids(20)[0].remarks as string, gone = kept === 'Bank' ? 'Dentist' : 'Bank'
     expect(told('remarks')).toEqual([[gone, kept, P, [20]]])
+  })
+})
+
+/* (a blind read of 23 Dec 26, finding 2: the second half was told as deleted, and struck through in his own window) */
+describe('two half-day bids typed over by one whole day', () => {
+  const lines = () => { elogFlush(); return ELOG.rows.map(r => `${r.lbl}${r.from || r.to ? `: ${r.from} → ${r.to}` : ''}`).sort() }
+  const halves = () => {
+    signInAs('saber')
+    expect(setCell(P, D(20), '*LL', { docIds: ['a'] })).toBe(true); expect(setCell(P, D(20), 'LL*', { docIds: ['b'] })).toBe(true)
+    wipe()
+  }
+  it.each(['LL', 'OL'])('as %s: each is told as changed, once, and neither as deleted', code => {
+    halves()
+    expect(setCells(at(20), code).written).toBe(1)
+    expect(bids(20).map(r => [r.code, [...r.docIds].sort()])).toEqual([[code, ['a', 'b']]])
+    expect(lines().filter(l => !/ · documents/.test(l))).toEqual(['AM', 'PM'].map(h => `Leave War · Ranger · ${code} 20 Jul: kind changed: LL (${h}) → ${code}`))
+  })
+  it('his own window: the bid there now, and nothing struck through', () => {
+    halves()
+    expect(setCells(at(20), 'OL').written).toBe(1)
+    elogFlush()
+    /* (read with Saber still signed in, so the marks are named another man's: one's own are never news) */
+    for (const r of ELOG.rows) if (r.fld) r.pid = 'prowler'
+    expect(personLeave(P, 0).filter(l => l.from === D(20)).map(l => [l.code, l.half, l.state])).toEqual([['OL', '', 'pending']])
+  })
+  it('one bid of the two typed over, the other left: one line, about it alone', () => {
+    halves()
+    expect(setCells(at(20), 'OL*').written).toBe(1)
+    expect(lines()).toEqual(['Leave War · Ranger · OL (PM) 20 Jul: kind changed: LL (PM) → OL (PM)'])
+  })
+})
+
+/* (a blind read of 23 Dec 26: the date was cut out of both sides, and the change told nobody anything) */
+describe('a date typed into a bid’s remark, which a bid keeps', () => {
+  const change = (remarks: string) => { wipe(); expect(setRequestWords(P, D(20), bids(20)[0].id, { remarks })).toBe(true); expect(bids(20)[0].remarks).toBe(remarks) }
+  const held = (remarks: string) => { signInAs('saber'); expect(setCell(P, D(20), 'LL', { remarks })).toBe(true); wipe() }
+  it('added, changed, and taken out: each told as it reads', () => {
+    held('Trip')
+    change('Trip till 11 Feb'); expect(told('remarks')).toEqual([['Trip', 'Trip till 11 Feb', P, [20]]])
+    change('Trip till 12 Feb'); expect(told('remarks')).toEqual([['Trip till 11 Feb', 'Trip till 12 Feb', P, [20]]])
+    change('Trip'); expect(told('remarks')).toEqual([['Trip till 12 Feb', 'Trip', P, [20]]])
+  })
+  it('approved: the leave prints its own date, so nobody’s words have changed', () => {
+    held('Trip till 11 Feb')
+    expect(setBidStates(at(20), 'approved').decided).toBe(1)
+    expect(leaveInputsAt(P, D(20))[0]!.remarks).toBe('Trip')
+    expect(told('remarks')).toEqual([])
+  })
+  it('refused with other words: told from the words it had', () => {
+    held('Trip till 11 Feb')
+    refuse(20, typed('Private'))
+    expect(told('remarks')).toEqual([['Trip till 11 Feb', 'Private', P, [20]]])
   })
 })
 
@@ -136,6 +189,65 @@ describe('a waiting bid’s documents', () => {
   })
 })
 
+/* (D4417: "Changes" lists a changed remark or "till" tick on a waiting or refused bid as it does for approved leave, whoever
+   changed it. The words are the page's own example) */
+describe('a waiting or refused bid’s remark and “till” tick', () => {
+  /* every line of the press: its words, old and new, who pressed */
+  const all = () => (elogFlush(), ELOG.rows.filter(r => !r.rv).map(r => [r.lbl, r.from ?? '', r.to ?? '', r.pid]))
+  const said = () => all().map(r => r.slice(0, 3)).sort()
+  const bid = (n: number, remarks = 'Trip', code = 'LL') => expect(setCell(P, D(n), code, { remarks })).toBe(true)
+  const world = (...ns: number[]) => { signInAs('saber'); for (const n of ns) bid(n); wipe() }
+  const change = (n: number, w: object) => expect(setRequestWords(P, D(n), bids(n)[0].id, w)).toBe(true)
+  const decide = (ns: number[], to: 'approved' | 'refused', w: TypedWords) => expect(pressWithWords({
+    type: 'lw.decide', cells: at(...ns), words: w, order: 'words first', putsBack: to === 'refused', act: () => setBidStates(at(...ns), to), did: o => o.decided > 0,
+  }).went).toBe(true)
+  it('an admin changes the remark: who, the old and the new', () => {
+    world(20)
+    change(20, { remarks: 'Family' })
+    expect(all()).toEqual([['Leave War · Ranger · LL 20 Jul · remarks', 'Trip', 'Family', 'stiff']])
+  })
+  it('the member changes the remark of their own bid: told the same, as theirs', () => {
+    world(20)
+    openDates(D(20), D(24)); signInAs('ranger'); wipe()
+    change(20, { remarks: 'Family' })
+    expect(all()).toEqual([['Leave War · Ranger · LL 20 Jul · remarks', 'Trip', 'Family', P]])
+  })
+  it('the tick', () => {
+    world(20)
+    change(20, { till: false })
+    expect(all()).toEqual([['Leave War · Ranger · LL 20 Jul · till date', 'shown', 'hidden', 'stiff']])
+  })
+  it('a refused bid’s remark, changed twice: a line each time', () => {
+    world(20)
+    refuse(20); wipe()
+    for (const t of ['Family', 'Wedding']) change(20, { remarks: t })
+    expect(said()).toEqual([['Leave War · Ranger · LL 20 Jul · remarks', 'Family', 'Wedding'], ['Leave War · Ranger · LL 20 Jul · remarks', 'Trip', 'Family']])
+  })
+  it('approved with a new remark: two lines, the decision and the remark', () => {
+    world(20)
+    decide([20], 'approved', typed('Family'))
+    expect(said()).toEqual([['Ranger · LL 20 Jul · remarks', 'Trip', 'Family'], ['Ranger · LL approved on the Leave War · 20 Jul', '', '']])
+  })
+  it('refused with a new remark: two lines, the decision and the remark', () => {
+    world(20)
+    decide([20], 'refused', typed('Family'))
+    expect(said()).toEqual([['Leave War · Ranger · LL 20 Jul · remarks', 'Trip', 'Family'], ['Leave War · Ranger · LL 20 Jul: refused', '', '']])
+  })
+  it('several days at once: one line for one old remark, a line each for two', () => {
+    world(20, 21)
+    bid(22, 'Dentist'); wipe()
+    decide([20, 21, 22], 'refused', typed('Family'))
+    expect(said().filter(r => r[1])).toEqual([
+      ['Leave War · Ranger · LL 20 Jul–21 Jul · remarks', 'Trip', 'Family'], ['Leave War · Ranger · LL 22 Jul · remarks', 'Dentist', 'Family']])
+  })
+  it('a bid placed with a remark, and a member’s own bid re-typed as another kind: nothing', () => {
+    signInAs('saber'); openDates(D(20), D(24)); signInAs('ranger'); wipe()
+    bid(20); bid(20, 'Trip', 'OL')
+    expect(bids(20).map(r => [r.code, r.remarks])).toEqual([['OL', 'Trip']])
+    expect(all()).toEqual([])
+  })
+})
+
 describe('re-filed more than once in one press', () => {
   const press = (act: () => void) => expect(pressWithWords({ type: 'lw.edit', cells: at(20), words: typed(), order: 'act first', act: () => { act(); return { written: 1 } }, did: o => o.written > 0 }).went).toBe(true)
   it('a bid re-typed twice, a file each time: its first files against its last, once', () => {
@@ -161,7 +273,8 @@ describe('re-filed more than once in one press', () => {
     const cells = at(20, 21, 22, 23, 24)
     expect(pressWithWords({ type: 'lw.decide', cells, words: typed('Private'), order: 'words first', act: () => setBidStates(cells, 'approved'), did: o => o.decided > 0 }).went).toBe(true)
     expect(new Set(cells.flatMap(c => leaveInputsAt(P, c.date).map(r => r.iid))).size).toBe(1)
-    expect(told('remarks').sort()).toEqual([['Dentist', 'Private', P, [22]], ['Trip', 'Private', P, [20, 24]]])
+    /* (…and the two bids' own, which had none: D4417) */
+    expect(told('remarks').sort()).toEqual([['Dentist', 'Private', P, [22]], ['Trip', 'Private', P, [20, 24]], ['—', 'Private', P, [21, 23]]])
   })
 })
 

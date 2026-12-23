@@ -14,7 +14,8 @@
    the button retarget (§9) imports the same helpers.
 
    Ordinary TS/React-layer style (new file). */
-import { logReversed } from './changelines'
+import { logReversed, reversalWords } from './changelines'
+import { elogStepId } from '../engine/editlog'
 import { roleStore, invalidateRoleTargets } from './mission-roles'
 import { decodeRoleId } from '../engine/mission-role'
 import { peopleStore, settingsStore } from './people-settings-commit'
@@ -27,8 +28,8 @@ import { deletedRestoreProblem } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
 } from '../undo'
-import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
-import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
+import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
+import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
@@ -1215,6 +1216,9 @@ export function installGlobalUndo(): void {
   /* …and asks the same moment of the restore it judges (fault E) */
   setRestoreOffAt(restoreOffAt)
   setRestoreDir(restoreDir)
+  /* …and which steps it takes back and in what words its line says so, where that line is let into a squadron its maker holds
+     no rights in (perms.ts elogReversalOk) */
+  setRestoreLine(env => { const a = applyingRestore(env); return a && { steps: stepSeqs(a.entry).map(elogStepId), words: reversalWords(a.entry.label, a.dir) } })
   /* …and a member's restore onto a Leave War day closed for him only where it is his Undo of a closed-day step (D1263) */
   setLwRestoreCheck(verifiedWarRestore)
   /* …and Piece B's backstop reads what the restore's step recorded, as the leave-out did (perms.ts restoreGrantCtx) — its

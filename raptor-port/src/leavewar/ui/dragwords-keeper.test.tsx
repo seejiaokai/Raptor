@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* D4240, D4278, D4279. Close on success as the grid does. Reload the war and Inputs
+/* D4240, D4414, D4279. Close on success as the grid does. Reload the war and Inputs
    from their own saved rows, so a rollback in memory alone cannot pass. */
 import { readFileSync } from 'node:fs'
 import { useState } from 'react'
@@ -388,7 +388,7 @@ it('D3349 D3613 a member’s closed refused bids cannot take a remark, till or f
   unchanged(before, n)
 })
 
-it.each(['postout', 'postin'])('D4278 %s lights for a new posting or changed date, dims on return and saves the waiting remark only at ✕', button => {
+it.each(['postout', 'postin'])('D4414 %s lights for a new posting or changed date, dims on return and saves the waiting remark only at ✕', button => {
   seed()
   open()
   const confirm = showPosting(button)
@@ -423,7 +423,7 @@ it.each(['postout', 'postin'])('D4278 %s lights for a new posting or changed dat
   expect(bid()?.remarks).toBe('Family trip')
 })
 
-it('D4278 saved Delete dims without asking, Undo post out lights the same choice', () => {
+it('D4414 saved Delete dims without asking, Undo post out lights the same choice', () => {
   expect(postOut(personId, a, 'delete')).toBe(true)
   open()
   showPosting('postout')
@@ -438,7 +438,7 @@ it('D4278 saved Delete dims without asking, Undo post out lights the same choice
   expect(el('po-delete-ask')).toBeTruthy()
 })
 
-it('D4278 Post in taken back lights the same date', () => {
+it('D4414 Post in taken back lights the same date', () => {
   expect(setPostIn(personId, a)).toBe(true)
   open()
   showPosting('postin')
@@ -447,7 +447,7 @@ it('D4278 Post in taken back lights the same date', () => {
   expect(el('pi-confirm')).toHaveProperty('disabled', false)
 })
 
-it.each([personId, 'stiff'])('D4278 a posting due for %s runs on press unless held for the last admin', pid => {
+it.each([personId, 'stiff'])('D4414 a posting due for %s runs on press unless held for the last admin', pid => {
   const held = pid === 'stiff'
   if (held) expect(updateAccount('acad2', { role: 'main' })).toBeNull()
   expect(postOut(pid, a, 'overseas')).toBe(true)

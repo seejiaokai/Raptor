@@ -17,7 +17,9 @@
      page", "suspending Outlaw's sign-in" (Fable 3e, S23).
 
    The bubble prepends "Undid: " / "Redid: "; this returns the bare label. */
-import { leadOf, idsOf, inpLabel } from '../engine/inputs'
+import { leadOf, idsOf } from '../engine/inputs'
+import { labelWithHalf, leaveHalf } from '../leavewar/leavewords'
+import { codeInWords } from '../leavewar/engine/codes'
 import type { UndoEntry } from './types'
 import type { Change } from '../command'
 import { parseHideDetail } from '../engine/hidedetail'
@@ -321,7 +323,9 @@ function lwLabel(entry: UndoEntry): string {
     /* (its one person, read from the record's own list — a record in either shape: engine/inputs.ts leadOf) */
     const one = leadOf(r)
     const who = one != null && rows.every(c => String(leadOf((c.before || c.after || {}) as any)) === String(one)) ? nameOf(String(one)) : null
-    const what = r.type ? String(r.type) : 'leave'
+    const halves = new Set(rows.map(c => leaveHalf(c.before || c.after)))
+    const half = halves.size === 1 ? leaveHalf(r) : null
+    const what = r.type ? (half ? codeInWords(String(r.type), false, half) : String(r.type)) : 'leave'
     const gone = rows.every(c => c.before && !c.after)
     return who ? `${gone ? 'removing ' : ''}${who}’s ${what}` : gone ? 'removing leave on the Leave War' : 'leave on the Leave War'
   }
@@ -460,7 +464,7 @@ function oneInputNamed(entry: UndoEntry): string | null {
   if (ch.length !== 1) return null
   const rec: any = ch[0]!.after || ch[0]!.before
   if (!rec) return null
-  const label = inpLabel(rec), ids = idsOf(rec).map(String)
+  const label = labelWithHalf(rec), ids = idsOf(rec).map(String)     // (a half-day leave by its half: this names its line in Changes, D4419)
   if (!label) return null
   if (ids.length === 1) { const who = nameOf(ids[0]!); return who ? `${who}’s ${label}` : label }
   return ids.length > 1 ? `${label} for ${ids.length} people` : label
