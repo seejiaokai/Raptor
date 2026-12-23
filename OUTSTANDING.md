@@ -300,6 +300,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [LW-PAGE-LEFTOVERS] — the Leave War's page's leftovers (D1947): D1177's and D333's readings to keep as built, D1318 against D1211, the tests for 7 written-out rulings, archivals and stale reference docs — each on his word.
 - [MAIN-CHECKOUT-STALE] — step 2 left: a guide line to bring the main folder level after a merge that touches settings, hooks or skills.
 - [CI-BROWSER-DEPS-DOWNLOAD] — the browser checks run inside Playwright's own image, LIVE 14 Nov 26 (pull request 761); `main`'s runs green since. Left, not built: cover for an outage of that image's store, a font read-out from a bare machine, the image tag written once — with the next checks job.
+- [FIND-YOUR-WAY] — his D4372: where to click for the common tasks, by area, each route pressed by a check; being built, then the next few walks say what is missing.
 - [WALK-LOOK-TRIAL] — his D3375: walks looking at fewer pictures, trialled after 10 Dec on three walks both ways.
 - [GITHUB-SHRINK] — his D3376: the GitHub project shrunk once (about 10 GB to about 1 GB) into a new project, talon, Raptor kept as the archive; backups and a rehearsal first; the switch after the multi-squadron batch merges. Rehearsal 2 passed 8 Dec 26, and its four preparation jobs are done; the switch waits for 826 and a quiet day.
 - [COPY-CLEANUP-STEPS] — his D3373: every recipe that makes a working copy ends with its own delete step, and a closing report or handoff says the chat's copies are gone; a working-guide change.
@@ -385,6 +386,11 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [FIND-YOUR-WAY] The "Find your way" guide: where to click, by area, each route pressed by a check (his D4372, 23 Dec 26) — OPEN, built and read twice, pull request 1037, waiting for his "merge live"
+**What:** `raptor-port/docs/find-your-way.md` and the check that presses its routes, desktop and phone, 39 of the commonest tasks to start. His words and what he was told: `raptor-port/docs/superpowers/briefs/2026-12-23-find-your-way-his-words.md`.
+**Before it goes live:** the time it adds to GitHub's checks measured and told to him; Astra and a fresh Opus read the guide changes; his "merge live".
+**After:** the next few walks use it and note where they still got stuck; those routes are added, then this closes. A check that flags a new button with no route is built only if chats are seen skipping the step (D4235).
 
 ### [QCARD-BIG-BUTTONS] Every small question card: the dark card with big buttons (his D4346, 22 Dec 26, chat 511) — OPEN, ready to build
 **What:** the card a question hangs in from the control pressed (`raptor-port/src/ui/AskCard.tsx`, `27-ask-card.css`) and the Input window's own copy (`.inped-xask`, `25-inputs-calendar.css`, "Close it and lose them?") take the menus' dark surface and edge, and buttons that fill the row. **Drawing of record:** `raptor-port/docs/mock/2026-12-22-shared-delete/img/`, the pictures named phone-final and desktop-final; every rule used is `LOOKS.final` in `raptor-port/docs/mock/2026-12-22-shared-delete/shoot.mjs` (its part "final" draws them again). **Every card it reaches:** the Input window's "Delete this input for all N people?", "Take yourself out of this input?", "Open the other input and lose them?" and "Close it and lose them?"; the Delete key's card in the calendar's opened day; the Leave War posting's delete cards (`BidPicker.tsx` twice, `SelectSheet.tsx`; their dashed grey Delete stays, D2732; not drawn, so drawn first); "Discard what you typed?" on the multi-squadron batch.
@@ -3402,7 +3408,7 @@ lands on the Balances tab button at the top rather than on the next box — seen
 wrapped each box with its pending tag (`KindBox`, not focusable); the box itself — typing, saving on leaving, its keys —
 is word for word as on `main`, so it is most likely older. **Next:** reproduce on `main`; if it is there too, a small fix
 (the next box keeps the focus after the save re-draws the row) or a question to him if the save's re-draw is meant to end
-the typing. **Place:** with the next Balances change.
+the typing. **Place:** with chat 530's one-Escape redesign, which rewrites that box's keys (its word, 23 Dec 26).
 
 ### [LW-FOUR-ITEMS-LEFTOVERS] What the four Leave War items left for him (pull request 801, merged 17 Nov 26, chat 106)
 **What:** the job's evidence sheet (`raptor-port/docs/handpass/2026-11-17-lw-four-items.md`, "Candidates to put to him"
