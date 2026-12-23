@@ -369,9 +369,10 @@ const citation = r => r.dropped
   ? `cites Observation ${r.from} (this branch's copy of main's Observation ${r.to} was dropped here)`
   : `cites Observation ${r.from} (renumbered here to ${r.to})`
 /* the same diff whatever a person's git settings say: diff.interHunkContext, for one, joins two changes with the unchanged
-   lines between them ([RECORDS-MERGE-READS-443] 4). --minimal: the fewest lines read as added, so a line main holds
-   already is not named for this branch's */
-const RANGES = ['--no-color', '-U0', '--no-ext-diff', '--inter-hunk-context=0', '--diff-algorithm=myers', '--minimal', '--default-prefix']
+   lines between them ([RECORDS-MERGE-READS-443] 4). A line main holds already is not named for this branch's: minimal
+   reads the fewest lines as added, -M follows a file this branch renamed, and --ignore-space-at-eol passes over how a
+   line ends (another line end, none, or a lone carriage return) */
+const RANGES = ['--no-color', '-U0', '--no-ext-diff', '--inter-hunk-context=0', '--diff-algorithm=minimal', '--default-prefix', '-M', '--ignore-space-at-eol']
 /* every line a diff adds, with the file and the line number it has on the diff's new side */
 function addedLines(diff, name) {
   const out = []
@@ -564,7 +565,7 @@ for (const [f, ids] of stages) {
     if (match === 'already') { if (res.settled.length) { already.push(f); report() } continue }
     if (!match) { leftBy.set(f, [`its working copy is not what git wrote when the merge stopped, in any of git's three conflict styles (merge.conflictStyle here: ${CONFIG_STYLE}) — edited since; left to you, untouched`]); continue }
     if (!res.settled.length) continue // nothing a rule could settle: git's own marks stay exactly as git wrote them
-    plan.push({ f, text: res.text, before: disk }); report()
+    plan.push({ f, text: res.text, before: disk, main: st[3] }); report()
   } catch (e) {
     if (!(e instanceof Leave)) throw e
     leftBy.set(f, [`left whole — ${e.message}`])
@@ -597,20 +598,27 @@ if (ctx.changes.length) {
      file adds it to main's copy. Git says which those are and where each stands in the merged file, so no line is
      followed from an older copy or looked up by its words. A file this step writes is read as it will stand (a dry run
      has not written it); every other file as it stands on disk. */
-  const mine = addedLines(tryGit('-c', 'core.quotePath=false', 'diff', ...RANGES, mergeHead, '--', '.', ...plan.map(p => `:(exclude,literal)${p.f}`)) || '')
+  let failed = false
+  const added = (argv, name) => {
+    const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', ...RANGES, ...argv], { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20 })
+    if (r.status !== 0 && r.status !== 1) failed = true // 1: the two copies differ; anything else, git could not compare
+    return addedLines(r.stdout || '', name)
+  }
+  const mine = added([mergeHead, '--', '.', ...plan.map(p => `:(exclude,literal)${p.f}`)])
   for (const p of plan) {
     const a = join(scratch, `${scratchN}-main`), b = join(scratch, `${scratchN++}-now`)
-    writeFileSync(a, tryGit('cat-file', 'blob', `${mergeHead}:${p.f}`) ?? ''); writeFileSync(b, p.text)
-    mine.push(...addedLines(spawnSync('git', ['diff', '--no-index', ...RANGES, a, b], { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20 }).stdout || '', p.f))
+    writeFileSync(a, p.main); writeFileSync(b, p.text)
+    mine.push(...added(['--no-index', a, b], p.f))
   }
   const logText = plan.find(p => p.f === SKILL_LOG)?.text ?? (existsSync(join(REPO, SKILL_LOG)) ? readFileSync(join(REPO, SKILL_LOG), 'utf8') : '')
-  const example = closedFencedFlags(linesOf(logText)) // in the log a line inside a code block is an example, as its headings are
+  /* in the log a line inside a code block is an example, as its headings are. While part of the log is left, git's marks
+     stand in it and a code block may close once on each side, so no line is passed over */
+  const example = leftBy.has(SKILL_LOG) ? [] : closedFencedFlags(linesOf(logText))
   for (const { file, line, text } of mine.sort((x, y) => (x.file < y.file ? -1 : x.file > y.file ? 1 : x.line - y.line))) {
-    const inLog = file === SKILL_LOG
-    if (inLog && example[line - 1]) continue
-    const said = inLog && OBS_HEAD.test(text) ? text.slice(text.indexOf(':')) : text // a heading's own number is not a citation
-    for (const r of ctx.changes) if (new RegExp(`\\bObservation ${r.from}(?!\\d)`).test(said)) say(`    look by hand: ${file}:${line} ${citation(r)}`)
+    if (file === SKILL_LOG && example[line - 1]) continue
+    for (const r of ctx.changes) if (new RegExp(`\\bObservation ${r.from}(?!\\d)`).test(text)) say(`    look by hand: ${file}:${line} ${citation(r)}`)
   }
+  if (failed) say(`    look by hand: git could not compare this branch with main's copy, so the lines that cite ${ctx.changes.map(r => `Observation ${r.from}`).join(', ')} could not all be listed — search this branch's own lines for them`)
 }
 const leftCount = [...leftBy.values()].reduce((a, b) => a + b.length, 0)
 for (const [f, s] of leftBy) { say(`  LEFT for you in ${f}:`); for (const x of s) say(`    - ${x}`) }

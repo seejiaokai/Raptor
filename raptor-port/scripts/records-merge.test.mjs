@@ -1035,7 +1035,7 @@ test('…and one taken out by hand is not listed, nor an older line in its place
 }))
 /* the redesign after two blind reads (23 Dec 26, docs/superpowers/plans/2026-12-23-docs-check-redesign.md): a line is this
    branch's when the merged file adds it to main's copy, for the log and every other file alike */
-const listed = (out, file) => [...out.matchAll(/look by hand: (\S+):(\S+)( \(this branch's copy\))? cites/g)].filter(m => m[1] === file).map(m => m[3] ? 'gone' : +m[2])
+const listed = (out, file) => [...out.matchAll(/look by hand: (\S+):(\d+) cites/g)].filter(m => m[1] === file).map(m => +m[2])
 const holding = (c, file, words) => c.read(file).split('\n').flatMap((l, i) => (l.replace(/\r$/, '') === words ? [i + 1] : []))
 /* pins: the same fault inside the log — an older note held the words, and its line was named */
 test('skill log: a citation added to an old note is listed inside that note, not at an older note\'s line of the same words ([RECORDS-MERGE-READS-443] 1, redesign)', withRepo({ [L]: LOG0.replace('body nine', 'See Observation 11').replace('body ten', 'a\nb\nc\nd\ne') + obs(8, 'eight', 'z') }, c => {
@@ -1090,8 +1090,8 @@ test('two lines of the same words, only blank lines between, this branch\'s and 
   const at = listed(c.run().out, 'notes.md')
   assert.equal(at.length, 1); assert.ok([3, 5].includes(at[0]), String(at))
 }))
-/* pins: a line inside a code block of the log is an example, and a note's own heading number is no citation */
-test('skill log: a fenced example and a heading\'s own number are not listed ([RECORDS-MERGE-READS-443] 1, redesign)', withRepo({ [L]: LOG0 }, c => {
+/* pins: a line inside a code block of the log is an example */
+test('skill log: a fenced example is not listed ([RECORDS-MERGE-READS-443] 1, redesign)', withRepo({ [L]: LOG0 }, c => {
   c.sides(x => x.edit(L, t => t + shared(11) + obs(13, 'mine', '~~~', 'See Observation 11', '~~~', 'and Observation 11')), x => x.edit(L, t => t + obs(11, 'main', 'm') + shared(12)))
   const r = c.run()
   assert.equal(r.code, 0, r.out)
@@ -1214,4 +1214,66 @@ test('skill log: a note both sides added under one number, on another day on eac
   assert.doesNotMatch(r.out, /Observation 11: added on main's side/)
   const again = c.run()
   assert.equal(again.code, 0, again.out); assert.match(again.out, /already settled by an earlier run/); assert.equal(c.read(L), main + local)
+}))
+/* ---------- the second redesign, 23 Dec 26: how git is asked for this branch's lines ---------- */
+const X = 'See Observation 11'
+const oursLog = x => x.edit(L, t => t + shared(11)), mainLog = x => x.edit(L, t => t + shared(12))
+/* the dry run, the run and a second run list the same lines */
+const same3 = c => { const dry = c.run('--dry-run'), r = c.run('--no-checks'), again = c.run('--no-checks'); const ls = o => o.out.split('\n').filter(l => l.includes('look by hand')); assert.deepEqual(ls(dry), ls(r), 'dry run'); assert.deepEqual(ls(again), ls(r), 'second run'); return r }
+
+/* pins: a code block that closes once on each side of a clash left in the log hides no line below it */
+test('a citing line below a clash left inside a note with a code block is still listed ([RECORDS-MERGE-READS-443] 1, second redesign)', withRepo({ [L]: LOG0.replace('body nine', 'intro\n~~~\ncode\n~~~\nafter') }, c => {
+  c.sides(x => x.edit(L, t => t.replace('code\n~~~\nafter', 'code, ours\n~~~\nafter, ours') + obs(11, 'mine', 'm') + obs(12, 'later', 'cites Observation 11', '~~~', 'example', '~~~')),
+    x => x.edit(L, t => t.replace('code\n~~~\nafter', 'code, main\n~~~\nafter, main') + obs(11, 'main', 'M')))
+  const r = same3(c)
+  assert.equal(r.code, 2, r.out)
+  assert.deepEqual(listed(r.out, L), holding(c, L, 'cites Observation 11'), r.out)
+}))
+test('…and with nothing left in the log, a citing line inside a code block is an example, not listed ([RECORDS-MERGE-READS-443] 1, second redesign)', withRepo({ [L]: LOG0 }, c => {
+  c.sides(x => x.edit(L, t => t + obs(11, 'mine', 'm') + obs(12, 'later', 'cites Observation 11', '~~~', 'example of Observation 11', '~~~')), x => x.edit(L, t => t + obs(11, 'main', 'M')))
+  const r = same3(c)
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual(listed(r.out, L), holding(c, L, 'cites Observation 11'), r.out)
+}))
+for (const [name, end] of [['no line end', ''], ['a lone carriage return', '\r'], ['a carriage return and a line feed', '\r\n']]) {
+  test(`main's last citing line, ended by ${name}, is not listed when this branch's note goes after it ([RECORDS-MERGE-READS-443] 1, second redesign)`, withRepo({ [L]: LOG0 }, c => {
+    c.sides(x => x.edit(L, t => t + obs(11, 'ours', 'n')), x => x.write(L, LOG0 + '### Observation 11: main\n\n' + X + end))
+    const r = same3(c)
+    assert.match(r.out, /renumbered in/)
+    assert.deepEqual(listed(r.out, L), [], r.out)
+  }))
+}
+test('a file this branch saved with other line ends: main\'s old citing line is not listed, this branch\'s new one is ([RECORDS-MERGE-READS-443] 1, second redesign)', withRepo({ [L]: LOG0, 'notes.md': 'A\n' + X + '\nB\n' }, c => {
+  c.sides(x => { oursLog(x); x.write('notes.md', 'A\r\n' + X + '\r\nB\r\nnew: ' + X + '\r\n') }, mainLog)
+  const r = same3(c)
+  assert.deepEqual(listed(r.out, 'notes.md'), [4], r.out)
+}))
+test('an old citing last line with no line end, and this branch adds below it: not listed ([RECORDS-MERGE-READS-443] 1, second redesign)', withRepo({ [L]: LOG0, 'notes.md': 'A\n' + X }, c => {
+  c.sides(x => { oursLog(x); x.write('notes.md', 'A\n' + X + '\nmore\n') }, mainLog)
+  const r = same3(c)
+  assert.match(r.out, /kept once in/)
+  assert.deepEqual(listed(r.out, 'notes.md'), [], r.out)
+}))
+for (const renames of ['false', 'true']) {
+  test(`a file this branch renamed: its old citing lines are not listed, its new one is, with diff.renames=${renames} ([RECORDS-MERGE-READS-443] 1, second redesign)`, withRepo({ [L]: LOG0, 'old.md': 'A\nB\nC\n' + X + '\nD\n' }, c => {
+    c.sides(x => { oursLog(x); x.git('mv', 'old.md', 'new.md'); x.edit('new.md', t => t + 'and ' + X + '\n') }, mainLog)
+    c.git('config', 'diff.renames', renames)
+    const r = same3(c)
+    assert.deepEqual(listed(r.out, 'new.md'), [6], r.out)
+  }))
+}
+test('a person whose git compares another way (diff.algorithm=histogram) gets the same list: a line main holds is not named ([RECORDS-MERGE-READS-443] 1, second redesign)', withRepo({ [L]: LOG0, 'notes.md': [X, '**Status:** OPEN', X, ''].join('\n') }, c => {
+  c.sides(x => { oursLog(x); x.write('notes.md', ['**Status:** OPEN', '**Status:** OPEN', X, '**Status:** OPEN', 'a', X, ''].join('\n')) }, mainLog)
+  c.git('config', 'diff.algorithm', 'histogram')
+  const r = same3(c)
+  assert.match(r.out, /kept once in/)
+  assert.deepEqual(listed(r.out, 'notes.md'), [], r.out)
+}))
+/* pins: a list git could not make is never read as an empty one */
+test('when git cannot compare, the step says so ([RECORDS-MERGE-READS-443] 1, second redesign)', withRepo({ [L]: LOG0, 'notes.md': 'A\n' }, c => {
+  c.sides(x => { oursLog(x); x.write('notes.md', 'A\n' + X + '\n') }, mainLog)
+  c.git('config', 'diff.wsErrorHighlight', 'nonsense')
+  const r = c.run('--no-checks')
+  assert.match(r.out, /kept once in/)
+  assert.match(r.out, /look by hand: git could not compare/, r.out)
 }))
