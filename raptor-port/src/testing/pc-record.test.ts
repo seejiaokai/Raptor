@@ -246,9 +246,14 @@ it('publishes every complete ticket under concurrent writers and scanners', asyn
     syncBuiltinESMExports()
     // Each booking is a command of its own in life: without a gap one writer in a loop keeps the others out past their 100 ms.
     // Asking git for the branch used to leave one by accident; the branch is now read from its files.
+    // On a busy PC one can still be kept out that long, and is then not counted (startLight gives nothing back): it asks again, twenty
+    // times at most, so a booking that never works still fails here.
+    const rest = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
     for (let i = 0; i < 10; ++i) {
-      console.log(startLight('build', ` + process.pid + `))
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 60)
+      let id
+      for (let n = 0; n < 20 && !(id = startLight('build', ` + process.pid + `)); n++) rest(50)
+      console.log(id)
+      rest(60)
     }
   `
   const scanner = `

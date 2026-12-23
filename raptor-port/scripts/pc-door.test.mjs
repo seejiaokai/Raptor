@@ -794,3 +794,16 @@ test('read 2.4: a program that cannot start says so, on any system, and is never
   assert.doesNotMatch(r.all, /the command exited/)
   assert.equal(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).at(-1).outcome, 'failed')
 })
+test('steady: a port asked for while the record is busy for a moment is still given, the lowest free one', async t => {
+  const { root } = pcWorld(t), { givePort } = await import('./pc-record.mjs')
+  fs.mkdirSync(root, { recursive: true })
+  let release = tryWriter(root, 'writer')
+  setTimeout(() => release(), 500)
+  assert.equal((await givePort('a', async p => p === 4600))?.port, 4601)
+  // busy again between the look and the claim
+  const claimed = await givePort('b', async p => {
+    if (p === 4602) { release = tryWriter(root, 'writer'); setTimeout(() => release(), 500) }
+    return p === 4600
+  })
+  assert.equal(claimed?.port, 4602)
+})

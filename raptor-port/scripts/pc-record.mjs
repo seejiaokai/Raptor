@@ -176,17 +176,22 @@ export function livePorts(base = root()) {
   return ports
 }
 
+/* Another program writes the record for a moment: asked again, up to five seconds. A chat was told "no port" for that. */
+async function patiently(ask) {
+  for (const end = Date.now() + 5000; ;) try { return ask() }
+  catch (e) { if (e.record !== 'busy' || Date.now() >= end) throw e; await new Promise(r => setTimeout(r, 20)) }
+}
 export async function givePort(who, busy = portBusy) {
   try {
     if (process.env.CI !== undefined) return null
     mkdirSync(folder('ports'), { recursive: true })
     const branch = branchName(process.cwd(), 'unknown', 500)
-    const taken = new Set(createPC({branch,root:root()}).snapshot().ports.map(t => t.port))
+    const taken = new Set((await patiently(() => createPC({branch,root:root()}).snapshot())).ports.map(t => t.port))
     for (let port = 4600; port <= 4649; port++) {
       try {
         if (taken.has(port) || await busy(port)) continue
         const ticket = { port, who: who || branch, branch, session: mySession(), given: Date.now() }
-        atomic(root(), () => create(portFile(port), ticket))
+        await patiently(() => atomic(root(), () => create(portFile(port), ticket)))
         return ticket
       } catch {} // A probe or claim can fail on just this port.
     }
