@@ -30,6 +30,8 @@
 18. **The base values during a look** (the gap in decision 4, found by the build order's writer, confirmed by the host): `firstSettings` is asked at every step and refuses while the old pin stands, so a corrected admin name could never open a window. A look therefore fixes the base fingerprint of his file once, as it opens, for that store and that run only; while it is fixed, `firstSettings` compares his file with it and writes nothing; `proofHosts` holds the real pin in its answer, so a pin changed during the run still stops it; it is cleared at the run's end. **This loosens a shared check for the length of a look: it is named in every reader's brief.** It is within what section 11 tells him ("A mistake can be put right").
 19. **`saved` in the note means "about to save":** the note is written before the save. The agent trusts `saved` or `compared` only beside a `DONE`.
 20. **After the build order's two reads:** his file is read once for rules 4 and 5 and the hold; the last stretch also decides rule 5 again, so a file changed in between, or an `again` taken back, saves nothing; his mark is written only after all four readers have read parts 0 to 4. Where the build order and a point above differ, the build order wins.
+21. **"Made" means made at Microsoft** (section 11's own words): a tools folder or a Windows sign-in entry on his PC does not shut `bind` or `signin`. Found by the reader of the kit's design.
+22. **For a later design, added to point 1:** the full comparison of the list of users guards the first making only. A later window that only reads or removes what the test made checks the environment, the organisation and the admin, and notes any other difference. Otherwise the third account being switched off when its mailbox licence ends would shut the removal out.
 
 **The build order:** `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-parked-commands-build.md`. **His steps for the third account:** `raptor-port/docs/superpowers/briefs/2026-12-24-db-limits-third-account-steps.md`.
 
@@ -236,11 +238,13 @@ After every run the agent clears the sign-in with `abandon-local`. It prints "Lo
 - **Guesses:** that "who is signed in" answers a Basic User; that no set-up page shows once set-up is done outside; that a closed window sends the stop nothing more; the hours.
 - **Not tried:** a real browser; the fix's two left proofs.
 
-## 11. For him: one question (the read's wording, four sign-ins)
+## 11. For him: one question (worded by one Opus, reviewed by another; as it stands on the page he reads, `raptor-port/docs/superpowers/briefs/2026-12-24-db-limits-two-questions.md`)
 
-**May I change the test's safety stop so that it can check your three test accounts?**
+**May I change the test's safety stop so that it can check your three test accounts?** (The safety stop is the part of the test that blocks everything it has not been told to allow.)
 
-*What happens.* In one sitting of about 30 minutes you sign in four times, in the same closed-off window as on 23 Dec:
+*First,* you make the third account: about 20 minutes, plus a wait for its mailbox. The steps are ready.
+
+*What happens then.* In one sitting of about 30 minutes (a guess) you sign in four times, in the same closed-off window as on 23 Dec:
 1. as the test admin;
 2. as the test admin again, after you have added the third account to the test environment;
 3. as the member;
@@ -248,16 +252,17 @@ After every run the agent clears the sign-in with `abandon-local`. It prints "Lo
 
 Each time, the test asks the database who is signed in. In the admin's window it also asks which environment this is, and for the list of users. It only reads.
 
-*Before it is used,* all four checkers read the change to the safety stop.
+Outside this window you also set up two-step sign-in for the third account and the member, and add the third account on Microsoft's admin page, with Microsoft's standard "Basic User" role.
+
+*Before it is used,* all four checkers read the change. Astra is back on 27 Dec, so the sitting comes after that.
 
 *What becomes looser:*
 - **Four sign-ins instead of one.** If a run stops, repeating it is one more. The agent clears each sign-in from your PC afterwards.
 - **The extra Microsoft server you approved** now also passes on the member's and the third account's sign-in.
-- **The test keeps some details,** in its private folder on your PC and never in the project: the ids of the three accounts, the environment, the database and your test Microsoft account; the database's address; the three sign-in names; the third account's email; and a count and a coded fingerprint of the users in the list.
+- **The test keeps some details** in its private folder on your PC, never in the project: the accounts' ids and sign-in names, the third account's email, which database it is, and a count and coded fingerprint of the users.
 - **The program alone decides that the accounts are right,** by comparing the database's answers with your private file. No second chat approves it, and the Session details box is not used.
 - **A mistake can be put right.** If you typed a value wrongly, or the list changed and you say that is fine, the accounts can be recorded again, as long as the test has made nothing at Microsoft. Only the third account's email is brought up to date without asking you.
 - **Blank names are let through** for everyone except your three accounts. The program cannot tell whether such a user is Microsoft's own or a person.
-- **You add the third account to the environment yourself,** with Microsoft's standard "Basic User" role.
 
 *One thing to watch.* Signing in can itself add that account to the environment, or switch it back on. The safety stop cannot prevent this. So in each window, sign in only as the account it names.
 
@@ -265,4 +270,5 @@ Each time, the test asks the database who is signed in. In the admin's window it
 
 *Still not allowed:* any other server or question; any Power Apps page; making, changing or deleting anything at Microsoft through the test; your work account; the hosting trial's app; every later step, until you have seen its design and said yes.
 
-**Recommended: yes.** Nothing can be tested with three people until the test knows for certain which account is which.
+- **A (recommended): yes.** Nothing can be tested with three people until the test knows for certain which account is which.
+- **B: no, or change something first.** Nothing changes on your account. The test stops here until we agree another way, because every later step needs these accounts checked.

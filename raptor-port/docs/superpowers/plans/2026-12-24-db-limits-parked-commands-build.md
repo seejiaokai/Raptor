@@ -44,7 +44,7 @@
    - While held, `firstSettings` compares his file with the hold (`BASE_CHANGED` if it differs) and writes nothing.
    - `fresh` is untouched.
    - `export { validate, base }`, their texts unchanged, `base` imported under another name. The formula is never written twice.
-2. **`limits-local.mjs`:** `madeKinds(store)`, today's owed list without profile rows or the binding line, also used by `abandonLocal`; `lookMark(marks,look,now)`.
+2. **`limits-local.mjs`:** `madeKinds(store)`, today's owed list without the binding line and without what is only on his PC (the sign-in folders, the tools folder, the Windows sign-in entry): "made" means made at Microsoft (point 21), also used by `abandonLocal`; `lookMark(marks,look,now)`.
 3. **`limits-privacy.mjs`:** the code `ALREADY_MADE`.
 4. **`proofHosts(io,look,letter)`:**
    - Today's checks first, then the mark.

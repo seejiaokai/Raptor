@@ -1,0 +1,64 @@
+# Two questions for him — [DB-LIMITS-TEST] (chat 565, 24 Dec 26)
+
+**Not answered; never taken as given. The two do not depend on each other.** Reviewed by a fresh Opus, every point of its review taken (D4337). Behind question 1: `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-parked-commands-design.md` and its build order. Behind question 2: the tables check (`raptor-port/docs/superpowers/briefs/2026-12-24-db-limits-tables-check.md`), a design for repairing our side of the kit and its two blind reads (private, `D:/raptor-work/565/kit-design.md`, `reads/out/kit-fable.md`, `kit-opus.md`). *If he asks what the checkers think:* the Fable says A; the Opus calls the kit's way safe once four serious points of the repair plan are fixed; the repair plan's own writer recommended the kit.
+
+**Beside both:** he can extend the test environment himself, once, from about 31 December. Without that, everything has to fit between 27 December and about 7 January.
+
+## Question 1
+
+**May I change the test's safety stop so that it can check your three test accounts?** (The safety stop is the part of the test that blocks everything it has not been told to allow.)
+
+*First,* you make the third account: about 20 minutes, plus a wait for its mailbox. The steps are ready.
+
+*What happens then.* In one sitting of about 30 minutes (a guess) you sign in four times, in the same closed-off window as on 23 Dec:
+1. as the test admin;
+2. as the test admin again, after you have added the third account to the test environment;
+3. as the member;
+4. as the third account.
+
+Each time, the test asks the database who is signed in. In the admin's window it also asks which environment this is, and for the list of users. It only reads.
+
+Outside this window you also set up two-step sign-in for the third account and the member, and add the third account on Microsoft's admin page, with Microsoft's standard "Basic User" role.
+
+*Before it is used,* all four checkers read the change. Astra is back on 27 Dec, so the sitting comes after that.
+
+*What becomes looser:*
+- **Four sign-ins instead of one.** If a run stops, repeating it is one more. The agent clears each sign-in from your PC afterwards.
+- **The extra Microsoft server you approved** now also passes on the member's and the third account's sign-in.
+- **The test keeps some details** in its private folder on your PC, never in the project: the accounts' ids and sign-in names, the third account's email, which database it is, and a count and coded fingerprint of the users.
+- **The program alone decides that the accounts are right,** by comparing the database's answers with your private file. No second chat approves it, and the Session details box is not used.
+- **A mistake can be put right.** If you typed a value wrongly, or the list changed and you say that is fine, the accounts can be recorded again, as long as the test has made nothing at Microsoft. Only the third account's email is brought up to date without asking you.
+- **Blank names are let through** for everyone except your three accounts. The program cannot tell whether such a user is Microsoft's own or a person.
+
+*One thing to watch.* Signing in can itself add that account to the environment, or switch it back on. The safety stop cannot prevent this. So in each window, sign in only as the account it names.
+
+*It ends* when the last of these sign-ins is done, or at the end of 7 Jan 27, whichever comes first.
+
+*Still not allowed:* any other server or question; any Power Apps page; making, changing or deleting anything at Microsoft through the test; your work account; the hosting trial's app; every later step, until you have seen its design and said yes.
+
+- **A (recommended): yes.** Nothing can be tested with three people until the test knows for certain which account is which.
+- **B: no, or change something first.** Nothing changes on your account. The test stops here until we agree another way, because every later step needs these accounts checked.
+
+## Question 2. How should the three practice tables be made?
+
+*When:* once, after your three test accounts are checked. The tables hold only made-up rows and are removed at the end.
+
+*Why I ask again:* on 14 December you twice chose your IT side's kit over a way much like A, because it copies the real database step. We have now found that our own program around the kit cannot run it, and the repair plan has four serious faults to fix.
+
+**A (recommended): I send Microsoft's published instructions from your signed-in test window.** You chose this for the practice roles, the Teams flow, the made-up rows and the removal.
+- About 10 minutes of yours: one sign-in, as the test admin.
+- About 17 hours to build.
+- The safety stop checks each instruction before it goes, about 26 in all.
+- *You lose:* this test won't show whether the kit works. You would find out at the database step, before anything goes to your IT side.
+- *Not certain:* we have never made a table this way. If Microsoft refuses, I stop and ask you.
+
+**B: your IT side's kit, as you chose.**
+- You learn now whether it works.
+- About 20 minutes: two sign-ins in the test window, and at least one in Windows' own box, which may also show your work account.
+- About 23 hours to build. Microsoft's building tools are downloaded into the test's folder.
+- The safety stop cannot see the kit working. It only compares before and after.
+- *Not certain:* its makers have never run this part live. If its sign-in is refused, nothing is made and we come back to A.
+
+*Either way:* the times are guesses. Your answer only picks the way. I will show you what becomes looser in the safety stop and ask for your yes before building. If Microsoft refuses a removal, you may have to clear up by hand.
+
+**Why A:** less of your time, and the safety stop sees every instruction.
