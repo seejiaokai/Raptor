@@ -1,0 +1,604 @@
+diff -ru -x memory a/.claude/rules/decisions/how-we-work.md b/.claude/rules/decisions/how-we-work.md
+--- a/.claude/rules/decisions/how-we-work.md	2026-12-23 01:08:50.100104200 +0800
++++ b/.claude/rules/decisions/how-we-work.md	2026-12-23 01:08:54.602603500 +0800
+@@ -92,9 +92,9 @@
+ ## Checking the running app (detail: `raptor-port/docs/bug-check-order.md`)
+ - A live walk, desktop or phone, expected over about 15 minutes goes to Claude's cloud at once. A shorter one runs on his PC, one at a time, going there if its wait is known to be over 5 minutes or reaches 5. A medium- or high-risk walk's extra Opus walker goes at once. Its chat starts it unasked, one-time, his connected apps off, and tells him. No limit for now. Fit, wrapping, exact looks and failed starts stay on his PC. First open `raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md`. Five are scored, then he rules; go on till then [D4370, D4368, D1797, D3997, D4008, D4009].
+ - A finished desktop walk script goes to GitHub's Windows machines by itself when his PC will not be free within about 2½ minutes or the wait cannot be known (the cut-off the agents' call). A script still being written or fixed and a phone script stay on his PC. No live walk goes to GitHub, and its Linux machines never run a walk judging words [D3993, D4008, D4009, D4370, D4368].
+-- Booked places replace the checks lock once a short trial passes and they are live on his "merge live", the lock standing till then: heavy test runs go to GitHub first and keep his PC to themselves, though an older branch's could overlap a walk in the changeover; walks book counted places by the usual routes, room held back; light jobs, one unit test file among them, count, never queued behind a walk; a browser test file books a place per browser it opens; work needing nothing is never held or counted; agents set the figures and tell him [D228, D3994, D4000, D4020, D4021, D4032, D4186].
++- His PC is shared by booked places: heavy test runs go to GitHub first and keep his PC to themselves, though an older branch's could overlap a walk in the changeover; walks book counted places by the usual routes, room held back; light jobs, one unit test file among them, count, never queued behind a walk; a browser test file books a place per browser it opens; work needing nothing is never held or counted; agents set the figures and tell him [D228, D3994, D4000, D4020, D4021, D4032, D4186].
+ - Once a heavy check queues behind a walk, new short light jobs wait or are refused until the check finishes [D4186].
+-- Once booked places are live, no chat takes the checks lock by hand. To keep his PC from the first heavy check to the last, give it the checks as one command. The merge lock is unchanged. Until then the checks lock stands as it is [D4032].
++- No chat takes the checks lock by hand. To keep his PC from the first heavy check to the last, give it the checks as one command. The merge lock is unchanged. [D4032].
+ - Do everything the chosen size of check requires [D4064]. Driving the running app is the bug test. A code read and green tests cannot replace it [D5]. WALK and FULL both need a walk of the running app, with a roll-call table first for every FULL and for WALK with a shared drawer. Scale the code read, automated tests and hand pass to the change. Before a walk the agent says what type of change it is and Opus sizes the walk. Record the type of change, walk size, cost and findings for every walk to show which changes benefit [D7, D607, D608].
+ - The bug-check order is the one method [D8, D10]. It adapts to any kind of work [D12]. The order covers the running app, the readers the plan and the code. The walk comes before the final read [D11]. The old bug-testing list is retired. Nothing adds to it and no handoff checks it [D72]. The checklist sends a walk to the whole of §2a of the order [D1937].
+ - Every walk of a screen has a plain-user round: the area's everyday tasks end to end, every control that opens or closes pressed, every other place that should show the result looked at, with pictures — on top of the change's own scenarios, never instead of them [D1557]. On a phone, a picture right after each tap as well as the settled one; a standing test that a dense screen's controls never turn a pinned cell see-through [D1281].
+diff -ru -x memory a/.claude/rules/seams/leave-war.md b/.claude/rules/seams/leave-war.md
+--- a/.claude/rules/seams/leave-war.md	2026-12-23 01:08:50.323169400 +0800
++++ b/.claude/rules/seams/leave-war.md	2026-12-23 01:08:54.839194600 +0800
+@@ -69,14 +69,9 @@
+ hands it the boot policy — on a shared store no demo world and no seed war; a store may then hold NO war, and the page
+ says "No leave period yet" (`[DB-READINESS]` group A phase 5)]* (`lwInitStore` → `installDemoWorld` →
+ `wireLeaveWarSync` → a `histInit` re-baseline, in that order), `resetSession`
+-derives its role from the Raptor login (`store.ts:toggleRole` — the admin's
+-view-as-member flip, 27 Aug 26 — is the only other production writer, riding
+-this same seam so the war always reads the session's EFFECTIVE role; on the
+-Leave War itself, moving the cycle stage forward became admin-only the same
+-day — members still bid) *[AMENDED 26 Sep 26 by `[ACCOUNTS]` (D166 (3)): the toggle is gone — `resetSession` was then the ONE production writer
+-of the war's role. AMENDED AGAIN 27 Sep 26 by D292, built with `[POST-OUT-OUTCOMES]`: the admin's member view is back —
+-TWO production writers now, `resetSession` (every sign-in starts as admin) and the switch (`state/store.ts
+-switchRoleView`), both on this same seam]*, `probe-bridge.ts`
++derives its role from the Raptor login, and the admin's member-view switch (`state/store.ts switchRoleView`, D292)
++is the only other production writer, riding this same seam so the war always reads the session's EFFECTIVE role;
++moving the cycle stage forward is admin-only, members still bid; `probe-bridge.ts`
+ exposes `w.lwSetRole` for its e2e suite *[the whole bridge on the developer's PC only since `[ACCOUNTS]`]*, and **`src/leavewar/sync.ts`** — the
+ sync wires (17 Aug 26; this seam also mirrors Raptor's "View as" person *[since `[ACCOUNTS]`, 26 Sep 26 — D166 (4): the
+ SIGNED-IN person, `state/perms.ts viewerId()`; '' (no row) for someone signed in without access]* into
+@@ -96,11 +91,9 @@
+ The owner's clash rules run at ONE seat inside the Raptor inputs door
+ (`leavewar/inputgate.ts` via `state/inputgate-hook.ts`: sick cuts leave, no
+ overlapping leave / leave over a medical / leave over recorded work, a
+-clashing input replaces an undecided bid with a notice) — and on undo/redo, and
+-publishing a weekend/PH day replaces a clashing bid inside the publish command. *(SUPERSEDED 20–21 Sep 26 — marked
+-24 Sep 26 by the amendment re-test, per D90: "keep the bid and flag the day, both ways" — publishing KEEPS a clashing
+-undecided bid and flags the day; `leavewar/sync.ts` `publishFlagsBids`, pinned by `leavewar/publishdoor.test.ts`;
+-register AM48c.)*
++clashing input replaces an undecided bid with a notice) — and on undo/redo. Publishing a weekend/PH day KEEPS a
++clashing undecided bid and flags the day (`leavewar/sync.ts publishFlagsBids`, pinned by
++`leavewar/publishdoor.test.ts`; register AM48c).
+ Rules of record: `docs/superpowers/specs/2026-09-20-arch-stack-4-clash-check.md`.
+ Weekend/holiday WORK — the
+ PUBLISHED schedule plus acknowledged Duty-&-commitments input claims
+diff -ru -x memory a/.claude/rules/seams/tracker.md b/.claude/rules/seams/tracker.md
+--- a/.claude/rules/seams/tracker.md	2026-12-23 01:08:50.534811700 +0800
++++ b/.claude/rules/seams/tracker.md	2026-12-23 01:08:55.353852800 +0800
+@@ -43,8 +43,7 @@
+ 
+ **The Tracker tab is a THIRD app with a THIRD store** (vendored 7 Sep 26,
+ `src/tracker/`, from `seejiaokai/Tracker` — plain JavaScript/JSX, `allowJs`,
+-bodies are verbatim ports like `src/engine/` *[no longer since D1534 and D1538, 31 Oct 26: the Tracker lives in Raptor
+-for good and its code is ordinary app code, cleaned to the code check's rules]*). Its state is module `let`s in
++ordinary app code held to the code check's rules, D1534, D1538). Its state is module `let`s in
+ `tracker/app/core.js` with its own subscribe/notify; its storage goes through
+ ONE doorway, `tracker/storage.js` (inside Raptor it goes through the whiteboard
+ under `raptor:tracker/…`; legacy `ocu:` keys are imported once by the browser
+@@ -141,22 +140,17 @@
+ pencil on each Students-card chip renames that
+ label (`core.js:renameStudent`, 10 Sep 26 — everyone may, like + Add and
+ Remove; refuses a name another enrolment on the course already holds; the id
+-and every id-keyed record are untouched). **The Tracker will be
+-exported back out as a standalone app** (owner, 9 Sep 26), where students are
+-typed and nothing feeds the bridge — so every Raptor-fed feature degrades to the
+-old behaviour when the bridge is empty (`+ Add` with no roster IS the old
+-prompt, pinned), and Raptor-specific code stays in `people.js` /
+-`peoplewire.ts` / `TrackerPage.tsx` plus the one `people.length` branch. *[REPLACED 31 Oct 26 by D1538: the Tracker
+-will NOT be exported any more — it lives in Raptor for good. A change no longer has to keep a standalone Tracker working;
+-the code kept only for one is filed as [TRK-STANDALONE-LEFTOVERS], to go with the Tracker's next batch.]* Design:
++and every id-keyed record are untouched). **The Tracker lives in Raptor for good (D1538):** no change has to
++keep a standalone Tracker working, and code kept only for one is filed as [TRK-STANDALONE-LEFTOVERS].
++Raptor-specific code stays in `people.js` / `peoplewire.ts` / `TrackerPage.tsx`. Design:
+ `docs/superpowers/specs/2026-09-09-schema-hardening-design.md`; the target
+ model for the database step: `docs/data-model.md`. **Everyone
+ does everything — marking, charts, students, courses, syllabi AND the File menu
+-(Import / Export): admin and member have the same access** (owner, D121,
+-23 Sep 26, superseding the 7 Sep "file portion is the admin's"); the Tracker
+-reads no role, so never add an admin gate to it *(NARROWED 18 Oct 26 by D1014: the flex settings, opened from a settings icon in its top bar, are an admin's alone — the Tracker's one admin gate — BUILT the night of 18 Oct 26: `role.js trackerIsAdmin`, wired by `peoplewire.ts` to the sign-in, and the command gate (`state/perms.ts` `trk.flex`) refusing a member)*. CSS is scoped under
++(Import / Export): admin and member have the same access** (owner, D121), except the
++flex settings, an admin's alone (D1014: `role.js trackerIsAdmin`, wired by `peoplewire.ts` to the sign-in, and
++the command gate `state/perms.ts` `trk.flex`). Add no other admin gate to it. CSS is scoped under
+ `#page-tracker` with five Raptor collisions reset at the top of the wrapper.
+-*[Since 13 Oct 26 (D801) two Tracker components — `components/DateBox.jsx`, `components/Pop.jsx` — draw Raptor's own date box (`ui/DateBox.tsx`, `ui/DateCal.tsx`, `ui/scheduler/26-date-calendar.css`): a standalone export carries those with it — `docs/tracker/known-gaps.md`, last sections.]*
++Two Tracker components — `components/DateBox.jsx`, `components/Pop.jsx` — draw Raptor's own date box (`ui/DateBox.tsx`, `ui/DateCal.tsx`, `ui/scheduler/26-date-calendar.css`; D801).
+ Gaps and the carried-over traps: `docs/tracker/known-gaps.md`; the working loop
+ with the owner's chart file: `scripts/tracker/bake-user-charts.mjs`.
+ 
+diff -ru -x memory a/.claude/skills/brainstorming/SKILL.md b/.claude/skills/brainstorming/SKILL.md
+--- a/.claude/skills/brainstorming/SKILL.md	2026-12-23 01:08:52.068144100 +0800
++++ b/.claude/skills/brainstorming/SKILL.md	2026-12-23 01:08:56.153947100 +0800
+@@ -26,7 +26,7 @@
+ 3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
+ 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
+ 5. **Present design** — in sections scaled to their complexity, get user approval after each section
+-6. **Write design doc** — save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
++6. **Write design doc** — save to `raptor-port/docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
+ 7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
+ 8. **User reviews written spec** — ask user to review the spec file before proceeding
+ 9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
+@@ -109,7 +109,7 @@
+ 
+ **Documentation:**
+ 
+-- Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
++- Write the validated design (spec) to `raptor-port/docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+   - (User preferences for spec location override this default)
+ - Use elements-of-style:writing-clearly-and-concisely skill if available
+ - Commit the design document to git
+@@ -163,4 +163,4 @@
+ A question about a UI topic is not automatically a visual question. "What does personality mean in this context?" is a conceptual question — use the terminal. "Which wizard layout works better?" is a visual question — use the browser.
+ 
+ If they agree to the companion, read the detailed guide before proceeding:
+-`skills/brainstorming/visual-companion.md`
++`visual-companion.md` in this directory
+diff -ru -x memory a/.claude/skills/executing-plans/SKILL.md b/.claude/skills/executing-plans/SKILL.md
+--- a/.claude/skills/executing-plans/SKILL.md	2026-12-23 01:08:51.374008500 +0800
++++ b/.claude/skills/executing-plans/SKILL.md	2026-12-23 01:08:55.816304700 +0800
+@@ -9,9 +9,7 @@
+ 
+ Load plan, review critically, execute all tasks, report when complete.
+ 
+-**Announce at start:** "I'm using the executing-plans skill to implement this plan."
+-
+-**Note:** Tell your human partner that Superpowers works much better with access to subagents (Claude Code, Codex CLI, Codex App, Copilot CLI, and Gemini CLI all qualify; see the per-platform tool refs in `../using-superpowers/references/`). If subagents are available, use subagent-driven-development instead of this skill.
++**When to use subagents instead:** use subagent-driven-development when the plan has several large tasks that do not depend on each other. Otherwise run the plan here.
+ 
+ ## The Process
+ 
+@@ -61,9 +59,7 @@
+   (`git log <merged>..origin/<branch> -- <source folders>`) before the final
+   checks, and re-merge if code moved: a sibling's branch is a snapshot of work
+   still moving.
+-- Announce: "I'm using the finishing-a-development-branch skill to complete this work."
+-- **REQUIRED SUB-SKILL:** Use finishing-a-development-branch
+-- Follow that skill to verify tests, present options, execute choice
++- Ship by `.claude/rules/shipping.md`: its checks, the pull request, and his "merge live".
+ 
+ ## When to Stop and Ask for Help
+ 
+diff -ru -x memory a/.claude/skills/impeccable/SKILL.md b/.claude/skills/impeccable/SKILL.md
+--- a/.claude/skills/impeccable/SKILL.md	2026-12-23 01:08:53.835362900 +0800
++++ b/.claude/skills/impeccable/SKILL.md	2026-12-23 01:08:56.854086500 +0800
+@@ -10,11 +10,11 @@
+   - Bash(node .claude/skills/impeccable/scripts/*)
+ ---
+ 
+-This skill gives you the tools and permission to create design that earns to be called out-of-distribution craft: Whereas before, your design work would have been safe, timid and measured, you now approach every design task as a award-winning design director with impeccable understanding for what makes exceptional design work: production-grade code, peak creativity, a clear POV, deep understanding of the needs of the client and users, and exceptional craft.
++This skill covers design work on an interface: production-grade code, a clear point of view, and a real understanding of what the client and the users need.
+ 
+ Core principles:
+-- Go all out. No hedging, no shortcuts. The deliverable must be complete (except assets the user must provide).
+-- Dream big and bold. Distinct, beautiful, outstanding and highly inspiring work.
++- Finish the deliverable, except assets the user must provide.
++- Give the design a clear point of view that fits the brief, the product and the mode below.
+ - Verify in bounded passes, not a loop, and the ceiling covers the whole cycle: screenshots, defect scans, micro-edits, and rebuilds alike. Build fully, inspect once with a batched round (desktop and mobile together on the web; the shipped device classes on a native platform), fix everything it shows in one batch, confirm with at most one more round, and stop polishing. Open-ended self-QA burns the user's money doing worse what the finish handoffs do better.
+ 
+ ## Setup
+diff -ru -x memory a/.claude/skills/receiving-code-review/SKILL.md b/.claude/skills/receiving-code-review/SKILL.md
+--- a/.claude/skills/receiving-code-review/SKILL.md	2026-12-23 01:08:52.317761200 +0800
++++ b/.claude/skills/receiving-code-review/SKILL.md	2026-12-23 01:08:56.292495000 +0800
+@@ -24,18 +24,10 @@
+ 6. IMPLEMENT: One item at a time, test each
+ ```
+ 
+-## Forbidden Responses
++## Replying
+ 
+-**NEVER:**
+-- "You're absolutely right!" (explicit instruction-file violation)
+-- "Great point!" / "Excellent feedback!" (performative)
+-- "Let me implement that now" (before verification)
+-
+-**INSTEAD:**
+-- Restate the technical requirement
+-- Ask clarifying questions
+-- Push back with technical reasoning if wrong
+-- Just start working (actions > words)
++Answer with the technical substance: restate the requirement, ask about what is unclear, give your reasons where you
++disagree, or start the fix once you have checked the claim.
+ 
+ ## Handling Unclear Feedback
+ 
+@@ -202,22 +194,7 @@
+ 
+ ## Acknowledging Correct Feedback
+ 
+-When feedback IS correct:
+-```
+-✅ "Fixed. [Brief description of what changed]"
+-✅ "Good catch - [specific issue]. Fixed in [location]."
+-✅ [Just fix it and show in the code]
+-
+-❌ "You're absolutely right!"
+-❌ "Great point!"
+-❌ "Thanks for catching that!"
+-❌ "Thanks for [anything]"
+-❌ ANY gratitude expression
+-```
+-
+-**Why no thanks:** Actions speak. Just fix it. The code itself shows you heard the feedback.
+-
+-**If you catch yourself about to write "Thanks":** DELETE IT. State the fix instead.
++When feedback is correct, fix it and say what changed and where: "Fixed. [what changed] in [location]."
+ 
+ ## Gracefully Correcting Your Pushback
+ 
+diff -ru -x memory a/.claude/skills/session-handoff/SKILL.md b/.claude/skills/session-handoff/SKILL.md
+--- a/.claude/skills/session-handoff/SKILL.md	2026-12-23 01:08:50.742988800 +0800
++++ b/.claude/skills/session-handoff/SKILL.md	2026-12-23 01:08:55.402304800 +0800
+@@ -206,7 +206,7 @@
+ the thing has ended. For every `## Now` block and every line of `OUTSTANDING.md`'s priority list that says "waiting
+ for … merge", read the named pull request's state now (`gh pr view <n> --json state`): one that has merged is retired
+ or rewritten in the same change, or named to him if its residue is unclear. A line saying nothing is waiting is read
+-against `gh pr list --state open` the same way: it goes stale silently (14 Nov 26: seven pull requests sat under one).
++against `gh pr list --state open` the same way: it goes stale silently.
+ 
+ For each path the diff reports, confirm — by reading the live record that holds it (`HANDOFF.md`, `OUTSTANDING.md` or
+ `raptor-port/docs/file-map.md`), not from memory:
+@@ -217,8 +217,7 @@
+   `node raptor-port/scripts/backlog-archive.mjs <ID> --homes <file>` — never left in place as a "RESOLVED" note:
+   1. Before it leaves, walk EVERY deliverable the item ever named — its oldest blocks included — and mark each done,
+      filed as its own item, or dropped by a ruling: a status line's "the only thing left is X" is a summary, not a
+-     check. Mark by adding a line after the item's last, never by editing its own lines (two moves were refused that
+-     way, 10 Nov 26); a piece still open becomes a new item pointing at the archived one.
++     check. Mark by adding a line after the item's last, never by editing its own lines; a piece still open becomes a new item pointing at the archived one.
+   2. Search the full rulings rows (`.claude/decisions-full/`) for the item's id named as a HOME, too: point each at
+      `OUTSTANDING-ARCHIVE.md` first, or the gate refuses the move.
+   3. The script leaves the item's line in the priority list, and the document check passes it: remove that line by
+@@ -318,7 +317,7 @@
+   fresh chat has left after its start-up load, measured — one build to a slice where its scripts must be read whole.
+   A build sized FULL has its reading of the code written to a plan file and committed before the first fix, and is
+   split into chats from the start when the bug-check checklist's step 3 finds too little room — a batch of three or
+-  more items is presumed to (13 and 17 Nov 26: the reading and the build alone filled 76% and 85%). An unattended run
++  more items is presumed to. An unattended run
+   stays in one chat, saving its state at clean points and carrying on through compaction (D667, D867).
+ - How a job ships is decided by the files it will change, checked against the "only notes" list of
+   `raptor-port/docs/shipping-steps.md` — a size-tripwire raise changes a script and waits for "merge live".
+diff -ru -x memory a/.claude/skills/subagent-driven-development/SKILL.md b/.claude/skills/subagent-driven-development/SKILL.md
+--- a/.claude/skills/subagent-driven-development/SKILL.md	2026-12-23 01:08:51.046663000 +0800
++++ b/.claude/skills/subagent-driven-development/SKILL.md	2026-12-23 01:08:55.530549500 +0800
+@@ -11,10 +11,10 @@
+ 
+ **Core principle:** Fresh implementer and tests per task + review of marked tasks (spec + quality) + broad final review (D4054, D4082).
+ 
+-**Narration:** between tool calls, narrate at most one short line — the
+-ledger and the tool results carry the record.
++**Updates:** say in a sentence what is starting when a task begins, and give a short update when a task ends, a fix
++round opens, the plan changes or something slow is launched. The ledger holds the detail.
+ 
+-**Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are: BLOCKED status you cannot resolve, ambiguity that genuinely prevents progress, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
++**Continuous execution:** Run every task in the plan without asking whether to continue. Stop only for a BLOCKED status you cannot resolve, ambiguity that genuinely prevents progress, or the end of the plan.
+ 
+ ## When to Use
+ 
+@@ -77,7 +77,7 @@
+     "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [shape=box];
+     "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals" [shape=box];
+     "Final review clean: delete this plan's workspace" [shape=box];
+-    "Use finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
++    "Ship by .claude/rules/shipping.md" [shape=box style=filled fillcolor=lightgreen];
+ 
+     "Setup: worktree, ledger check, read plan, pre-flight review" -> "Dispatch implementer subagent (./implementer-prompt.md)";
+     "Dispatch implementer subagent (./implementer-prompt.md)" -> "Implementer asks questions?";
+@@ -111,7 +111,7 @@
+     "More tasks remain?" -> "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [label="no"];
+     "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals";
+     "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals" -> "Final review clean: delete this plan's workspace";
+-    "Final review clean: delete this plan's workspace" -> "Use finishing-a-development-branch";
++    "Final review clean: delete this plan's workspace" -> "Ship by .claude/rules/shipping.md";
+ }
+ ```
+ 
+@@ -495,8 +495,8 @@
+ [re-review-prompt.md](re-review-prompt.md)).
+ Adjudicate any residual findings as in the task loop's breaker: park with
+ rulings, or stop on load-bearing ones. There is no second fix wave —
+-residual load-bearing findings surface to your human partner when
+-finishing-a-development-branch presents the options.
++residual load-bearing findings surface to your human partner before
++the work is called ready.
+ 
+ ## Finish
+ 
+@@ -505,7 +505,7 @@
+ the record now. Sibling directories belong to other plans; leave them
+ alone.
+ 
+-Use finishing-a-development-branch.
++Ship it by `.claude/rules/shipping.md`.
+ 
+ ## Common Rationalizations
+ 
+@@ -588,5 +588,5 @@
+ 
+ [Delete this plan's workspace — the record now lives in git]
+ 
+-Done! Using finishing-a-development-branch.
++Done! Shipping by .claude/rules/shipping.md.
+ ```
+diff -ru -x memory a/.claude/skills/systematic-debugging/SKILL.md b/.claude/skills/systematic-debugging/SKILL.md
+--- a/.claude/skills/systematic-debugging/SKILL.md	2026-12-23 01:08:53.133952200 +0800
++++ b/.claude/skills/systematic-debugging/SKILL.md	2026-12-23 01:08:56.525178400 +0800
+@@ -7,17 +7,10 @@
+ 
+ ## Overview
+ 
+-**Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.
++**Core principle:** find the root cause before fixing. A fix aimed at the symptom leaves the fault in place and hides
++it from the next person.
+ 
+-**Violating the letter of this process is violating the spirit of debugging.**
+-
+-## The Iron Law
+-
+-```
+-NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST
+-```
+-
+-If you haven't completed Phase 1, you cannot propose fixes.
++Finish Phase 1 before proposing a fix.
+ 
+ ## When to Use
+ 
+diff -ru -x memory a/.claude/skills/task-observer/SHORT-FORM.md b/.claude/skills/task-observer/SHORT-FORM.md
+--- a/.claude/skills/task-observer/SHORT-FORM.md	2026-12-23 01:08:54.292326700 +0800
++++ b/.claude/skills/task-observer/SHORT-FORM.md	2026-12-23 01:08:56.954798500 +0800
+@@ -60,9 +60,8 @@
+ own specifics or preferences. Evidence that lives only in this session is saved into the repo first and named on a
+ `**Reference file:**` line.
+ 
+-**When to write:** after about every third task-list step you complete, write to the log — your notes, or a one-line
+-"no observations" marker; and whenever you present or render a major deliverable or finish a batch of steps, write
+-what is pending first.
++**When to write:** log a note when it arises, and write whatever is pending whenever you present or render a major
++deliverable or finish a batch of steps. With nothing to log, write nothing.
+ 
+ **A trap met again** is not a new note: add a dated line under the earlier one ("met again <date>: <job>") — or, if it
+ is closed, a new note citing its number — and propose a guard: a check inside the action that triggers it, or, where a
+diff -ru -x memory a/.claude/skills/task-observer/SKILL.md b/.claude/skills/task-observer/SKILL.md
+--- a/.claude/skills/task-observer/SKILL.md	2026-12-23 01:08:54.073928700 +0800
++++ b/.claude/skills/task-observer/SKILL.md	2026-12-23 01:08:56.886618000 +0800
+@@ -156,22 +156,6 @@
+ Append to the log **silently, within the same turn or the next** — never
+ batch mentally for later; the act of writing is the enforcement mechanism.
+ 
+-**Mandatory observation checkpoint after every 3rd TodoWrite completion:** After
+-marking the 3rd, 6th, 9th (etc.) TodoWrite item as completed in a session, you
+-must **write to the log** — not merely pause to ask yourself a question. Either
+-append any pending observations, or, if genuinely none have accumulated, append
+-an explicit acknowledgement marker (a one-line `no observations` note for that
+-checkpoint). The required action is a concrete log write; a remembered "ask
+-whether" is not enforcement. This is a hard checkpoint, not a suggestion — the
+-skill has demonstrated that softer "check when completing items" or "pause and
+-ask" guidance gets lost during cognitively demanding analytical work, exactly
+-when the most observations accumulate. The count doesn't need to be precise;
+-the rule is: roughly every third completion, write to the log (observations or
+-the acknowledgement marker). The write itself is the enforcement mechanism: it
+-forces the mental check to surface as a recorded action, and it prevents the
+-common failure mode where the skill is loaded but no observations are written
+-until the user explicitly asks.
+-
+ **Deliverable-event flush:** Hard enforcement that hooks onto tool calls you are
+ already making is the only reliable mechanism; soft prompts that rely on memory
+ don't survive cognitive load during long substantive sessions (when the most
+diff -ru -x memory a/.claude/skills/test-driven-development/SKILL.md b/.claude/skills/test-driven-development/SKILL.md
+--- a/.claude/skills/test-driven-development/SKILL.md	2026-12-23 01:08:52.562675100 +0800
++++ b/.claude/skills/test-driven-development/SKILL.md	2026-12-23 01:08:56.455730100 +0800
+@@ -11,8 +11,6 @@
+ 
+ **Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
+ 
+-**Violating the letter of the rules is violating the spirit of the rules.**
+-
+ ## When to Use
+ 
+ **Always:**
+@@ -26,23 +24,13 @@
+ - Generated code
+ - Configuration files
+ 
+-Thinking "skip TDD just this once"? Stop. That's rationalization.
+-
+ ## The Iron Law
+ 
+-```
+-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
+-```
+-
+-Write code before the test? Delete it. Start over.
+-
+-**No exceptions:**
+-- Don't keep it as "reference"
+-- Don't "adapt" it while writing tests
+-- Don't look at it
+-- Delete means delete
++Production code comes with a test that was seen to fail without it, because a test that has only ever passed may be
++testing nothing.
+ 
+-Implement fresh from tests. Period.
++Write the test first. If code came first, keep the code, set only that change aside, watch the test fail for the
++expected reason, and put the change back (Verify RED below says how).
+ 
+ ## Red-Green-Refactor
+ 
+@@ -252,9 +240,6 @@
+ | "I'll test after" | Tests written after pass immediately — which proves nothing. They may test the wrong thing, test the implementation instead of the behavior, or miss the edge case you forgot. You never watched it fail, so you never proved it can catch the bug. Test-first forces that failure. |
+ | "Tests after achieve same goals (spirit not ritual)" | Tests-after answer "what does this do?"; tests-first answer "what should this do?" Tests written after are biased by the code you already wrote — you verify the cases you remembered, not the ones you'd have discovered. Coverage without proof the tests work. |
+ | "Already manually tested" | Manual testing is ad-hoc: no record of what you covered, no way to re-run it when the code changes, easy to forget cases under pressure. "Worked when I tried it" ≠ comprehensive. Automated tests run the same way every time. |
+-| "Deleting X hours is wasteful" | Sunk cost fallacy — that time is already spent either way. The real choice: rewrite with TDD (high confidence) vs. keep it and bolt tests on after (low confidence, likely bugs). Keeping code you can't trust is the waste. |
+-| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
+-| "Need to explore first" | Fine. Throw away exploration, start with TDD. |
+ | "Test hard = design unclear" | Listen to test. Hard to test = hard to use. |
+ | "TDD will slow me down" | TDD IS the pragmatic path: catches bugs before commit, prevents regressions, lets you refactor without fear. "Pragmatic" shortcuts mean debugging in production — slower, not faster. |
+ | "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
+@@ -271,12 +256,10 @@
+ - "I already manually tested it"
+ - "Tests after achieve the same purpose"
+ - "It's about spirit not ritual"
+-- "Keep as reference" or "adapt existing code"
+-- "Already spent X hours, deleting is wasteful"
+ - "TDD is dogmatic, I'm being pragmatic"
+ - "This is different because..."
+ 
+-**All of these mean: Delete code. Start over with TDD.**
++**Any of these means the test has not been seen to fail.** Prove it as Verify RED describes, then go on.
+ 
+ ## Example: Bug Fix
+ 
+@@ -328,7 +311,7 @@
+ - [ ] Tests use real code (mocks only if unavoidable)
+ - [ ] Edge cases and errors covered
+ 
+-Can't check all boxes? You skipped TDD. Start over.
++Finish any box you can't tick before calling the work done.
+ 
+ ## When Stuck
+ 
+diff -ru -x memory a/.claude/skills/using-git-worktrees/SKILL.md b/.claude/skills/using-git-worktrees/SKILL.md
+--- a/.claude/skills/using-git-worktrees/SKILL.md	2026-12-23 01:08:51.838911100 +0800
++++ b/.claude/skills/using-git-worktrees/SKILL.md	2026-12-23 01:08:56.116887900 +0800
+@@ -11,8 +11,6 @@
+ 
+ **Core principle:** Detect existing isolation first. Then use native tools. Then fall back to git. Never fight the harness.
+ 
+-**Announce at start:** "I'm using the using-git-worktrees skill to set up an isolated workspace."
+-
+ ## Step 0: Detect Existing Isolation
+ 
+ **Before creating anything, check if you are already in an isolated workspace.**
+@@ -101,22 +99,8 @@
+ 
+ ## Step 2: Project Setup
+ 
+-Auto-detect and run appropriate setup:
+-
+-```bash
+-# Node.js
+-if [ -f package.json ]; then npm install; fi
+-
+-# Rust
+-if [ -f Cargo.toml ]; then cargo build; fi
+-
+-# Python
+-if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+-if [ -f pyproject.toml ]; then poetry install; fi
+-
+-# Go
+-if [ -f go.mod ]; then go mod download; fi
+-```
++This project's packages belong to `raptor-port/`, not the repo root. Install there only after
++checking that `raptor-port/node_modules` is a real folder and not a link to another checkout's.
+ 
+ **If you share dependencies into the worktree with a symlink instead** (to
+ skip a slow install), that link is now something you did not author for the
+@@ -132,12 +116,8 @@
+ 
+ ## Step 3: Verify Clean Baseline
+ 
+-Run tests to ensure workspace starts clean:
+-
+-```bash
+-# Use project-appropriate command
+-npm test / cargo test / pytest / go test ./...
+-```
++Run only the test files for the code you are about to change. The full suite is GitHub's run, or
++goes through the booking command on his PC (`.claude/rules/shipping.md` §The checks).
+ 
+ **If tests fail:** Report failures, ask whether to proceed or investigate.
+ 
+@@ -166,7 +146,6 @@
+ | Directory not ignored | Add to .gitignore + commit |
+ | Permission error on create | Sandbox fallback, work in place |
+ | Tests fail during baseline | Report failures + ask |
+-| No package.json/Cargo.toml | Skip dependency install |
+ 
+ ## Common Rationalizations
+ 
+diff -ru -x memory a/.claude/skills/verification-before-completion/SKILL.md b/.claude/skills/verification-before-completion/SKILL.md
+--- a/.claude/skills/verification-before-completion/SKILL.md	2026-12-23 01:08:53.513193200 +0800
++++ b/.claude/skills/verification-before-completion/SKILL.md	2026-12-23 01:08:56.708269100 +0800
+@@ -9,15 +9,8 @@
+ 
+ **Core principle:** Evidence before claims, always.
+ 
+-**Violating the letter of this rule is violating the spirit of this rule.**
+-
+-## The Iron Law
+-
+-```
+-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
+-```
+-
+-If you haven't run the verification command in this message, you cannot claim it passes.
++Claim a result only from output you have read for the code as it stands now. If the check has not been run since the
++last change, say so. A run on GitHub counts once you have read its result for the last pushed commit.
+ 
+ ## The Gate Function
+ 
+@@ -32,7 +25,7 @@
+    - If YES: State claim WITH evidence
+ 5. ONLY THEN: Make the claim
+ 
+-Skip any step = lying, not verifying
++A claim made without these steps is a guess: say it is unchecked.
+ ```
+ 
+ ## Common Failures
+@@ -134,16 +127,5 @@
+ 
+ ## When To Apply
+ 
+-**ALWAYS before:**
+-- ANY variation of success/completion claims
+-- ANY expression of satisfaction
+-- ANY positive statement about work state
+-- Committing, PR creation, task completion
+-- Moving to next task
+-- Delegating to agents
+-
+-**Rule applies to:**
+-- Exact phrases
+-- Paraphrases and synonyms
+-- Implications of success
+-- ANY communication suggesting completion/correctness
++Before saying that work is done, fixed or passing, in any words, and before a commit, a pull request or the next task
++that depends on it.
+diff -ru -x memory a/.claude/skills/writing-plans/SKILL.md b/.claude/skills/writing-plans/SKILL.md
+--- a/.claude/skills/writing-plans/SKILL.md	2026-12-23 01:08:51.615027200 +0800
++++ b/.claude/skills/writing-plans/SKILL.md	2026-12-23 01:08:55.865298000 +0800
+@@ -11,11 +11,9 @@
+ 
+ Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
+ 
+-**Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
+-
+ **Context:** If working in an isolated worktree, it should have been created via the `using-git-worktrees` skill at execution time.
+ 
+-**Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
++**Save plans to:** `raptor-port/docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
+ - (User preferences for plan location override this default)
+ - Before committing the file, check it actually holds the plan — a shell
+   pipeline ending in `> file` creates the file even when an earlier stage
+@@ -291,7 +289,7 @@
+ 
+ After saving the plan, offer execution choice:
+ 
+-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
++**"Plan complete and saved to `raptor-port/docs/superpowers/plans/<filename>.md`. Two execution options:**
+ 
+ **1. Subagent-Driven (recommended)** - I dispatch a fresh subagent to build and test each task, request reviews where the plan marks them, then request a final review of the whole branch (D4054, D4082).
+ 
+diff -ru -x memory a/AGENTS.md b/AGENTS.md
+--- a/AGENTS.md	2026-12-23 01:08:49.405057100 +0800
++++ b/AGENTS.md	2026-12-23 01:08:54.500469400 +0800
+@@ -45,8 +45,8 @@
+ ## Hard limits
+ 
+ - **Never push to `main`, never merge a pull request, never open one for merging.** "Merge live" is his word alone,
+-  and it cannot be given for anything you built until Claude has read it (D67). Push BRANCHES freely — each gives him
+-  a Vercel link to look at (`shipping.md`).
++  and it cannot be given for anything you built until Claude has read it (D67). Push BRANCHES freely. The GitHub preview
++  link he looks at comes with the pull request, which Claude opens (`shipping.md`).
+ - **Branches:** each build job gets its own branch, `codex/<short-name>`, cut from `main` unless he names another
+   base.
+ - **Heavy checks go to GitHub first.** On his PC run the full unit suite, several test files together, Tracker
+diff -ru -x memory a/raptor-port/CLAUDE.md b/raptor-port/CLAUDE.md
+--- a/raptor-port/CLAUDE.md	2026-12-23 01:08:49.755495600 +0800
++++ b/raptor-port/CLAUDE.md	2026-12-23 01:08:54.549065000 +0800
+@@ -86,7 +86,7 @@
+ 
+ ## Build & verify
+ 
+-Run from `raptor-port/`, not the repo root. The five gates are below; which run on his PC and which on GitHub, and when, is `../.claude/rules/shipping.md` §The checks (D1086):
++Run from `raptor-port/`, not the repo root. Five of the seven gates are below, and the adapted probes and the speed check are named after them; which run on his PC and which on GitHub, and when, is `../.claude/rules/shipping.md` §The checks (D1086):
+ 
+ > **The Windows desktop is the only place work happens** (owner, 17 Sep 26): the phone is a remote control of the same session; the container paths below are legacy, kept for their traps — not instructions · full text: docs/guide-full.md §The Windows desktop is the only environment
+ 

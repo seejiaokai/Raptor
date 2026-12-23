@@ -37,16 +37,22 @@
  *     blank lines that END the note — those say where the note stood (the file's last note ends without a blank
  *     line), not what it says (round 3; one definition, wordsOf, for this, for a pair under one number and for a
  *     second run knowing its own renumbering). For placing, this branch's copy stands as main's note, number and
- *     text, so this branch's own notes keep their side of it (round 2). It is settled only where it cannot be wrong:
- *     the whole log is left when a note both sides added follows a different earlier record on each side (another
- *     day, or another place in one day — round 3), when the two sides hold such notes in different orders, or when
+ *     text, so this branch's own notes keep their side of it (round 2). Under a different day on each side it stands
+ *     on main's day, and this branch's own notes stay on theirs ([RECORDS-MERGE-READS-443] 6). It is settled only
+ *     where it cannot be wrong: the whole log is left when a note both sides added follows a different earlier record
+ *     of one day on each side (round 3), when the two sides hold such notes in different orders, or when
  *     a match has several copies on either side. A number too large to count exactly leaves the log too.
  *     Two different entries with one number, added on both sides since the base: this branch's is renumbered past
  *     the highest number on this branch, main, the log's archive and every branch, local and remote (the skill notes' short form,
  *     step 1); only the heading changes — a citation is NEVER rewritten (round 3: which note it means cannot be known);
- *     each renumber or dropped copy is printed with both numbers and the title. Every line this branch added that
- *     cites the old number, in the log or any other file, is listed "look by hand: <file>:<line> cites Observation N"
- *     with the reason. Main's new notes are placed before this branch's at the same spot, so the numbers run upward
+ *     each renumber or dropped copy is printed with both numbers and the title. Every line the merged files add to
+ *     main's copy that cites the old number, in the log or any other file, is listed "look by hand: <file>:<line>
+ *     cites Observation N" with the reason, at its line in the merged file. Three kinds of line are not listed, being
+ *     gone or main's already ([RECORDS-MERGE-READS-443], the redesign): one taken out of the merged file by hand, one
+ *     inside main's copy of a shared note, and one both sides added in the same words at the same place. Where a line
+ *     of main's says the same and only blank lines part the two, either may be the one named. A line of main's IS listed
+ *     when it stands in a block this branch moved: git reads a move as an addition. Main's new notes are placed before
+ *     this branch's at the same spot, so the numbers run upward
  *     (the agent's reading of the plan's "where their side put them" — Opus 9).
  *     Day headings (`## `) changed on either side since the base — added, removed, reworded or moved — leave the whole
  *     log (rounds 3 and 4 — which note goes under which day is never guessed).
@@ -145,14 +151,18 @@ const sameConflict = (a, b) => a === b || markless(a) === markless(b)
 /* lines with their endings kept, so a record is its exact bytes */
 const linesOf = t => t.match(/[^\n]*\n|[^\n]+$/g) || []
 const nl = t => (t && !t.endsWith('\n') ? t + '\n' : t)
+/* ONE meaning of a line's end ([RECORDS-MERGE-READS-443] 2): lines are cut at \n only (linesOf), and what a line SAYS is
+   the line less its end, a carriage return alone at the end of the file's last line included. Whatever reads or compares
+   lines goes through bare; whatever is written is whole lines copied from git's copies */
+const LINE_END = /\r?\n$|\r$/
+const bare = l => l.replace(LINE_END, '')
 
 /* ---------- cutting a file into its records ---------- */
 function cut(text, keyOf, fenced) {
   const recs = [], ls = linesOf(text), inF = fenced ? closedFencedFlags(ls) : ls.map(() => false) // a fence open at the end is text (round 3, Opus re-read 3)
   let cur = { key: 'head', text: '' }
   for (const [i, line] of ls.entries()) {
-    const bare = line.replace(/\r?\n$/, '')
-    const k = !inF[i] ? keyOf(bare) : null
+    const k = !inF[i] ? keyOf(bare(line)) : null
     if (k) { recs.push(cur); cur = { key: k, text: '' } }
     cur.text += line
   }
@@ -267,12 +277,13 @@ function readHighest(refs) {
   return { max, titles }
 }
 const titleOf = text => OBS_HEAD.exec(text.split('\n', 1)[0].replace(/\r$/, ''))[2].trim()
-/* ROUND 3 (readers C 2, D 1): what a note says is its heading from the colon on and every line after it, spaces and
-   line endings kept — apart from the line ends and blank lines that END it. Those are its place, not its words: the
+/* ROUND 3 (readers C 2, D 1): what a note says is its heading from the colon on and every line after it, spaces kept
+   — apart from how each line ends (bare: a copy in CRLF is the same note as one in LF) and the blank lines that END
+   the note. Those are its place, not its words: the
    live log's last note ends with one line end and no blank line, the same note with another written after it ends
    with a blank line, and the end of mergeRecords already sets them as the place needs. Matched on its exact bytes, a
    note that was the last of the file on one side was a different note from its own copy, and was kept twice */
-const wordsOf = text => text.slice(text.indexOf(':')).replace(/(\r?\n)+$/, '')
+const wordsOf = text => linesOf(text.slice(text.indexOf(':'))).map(bare).join('\n').replace(/\n+$/, '')
 /* Count even a same-number match before deciding whether a different-number match is unique. A pair under ONE
    number that differs only in how it ends is a copy too — it stands as main's, with nothing to report (round 3,
    reader C 2: it was renumbered against itself and kept twice). */
@@ -311,11 +322,11 @@ function notesOnDisk(disk) {
   const ls = linesOf(disk || ''), fenced = closedFencedFlags(ls), out = []
   let cur = null, inConflict = false
   for (const [i, line] of ls.entries()) {
-    const bare = line.replace(/\r?\n$/, ''), m = !fenced[i] && OBS_HEAD.exec(bare)
+    const says = bare(line), m = !fenced[i] && OBS_HEAD.exec(says)
     if (m) out.push(cur = { n: m[1], body: line.slice(line.indexOf(':')) })
-    else if (!fenced[i] && MARK_OPEN.test(bare)) { cur = null; inConflict = true }
-    else if (!fenced[i] && inConflict && MARK_CLOSE.test(bare)) { cur = null; inConflict = false }
-    else if (!fenced[i] && (/^## /.test(bare) || (inConflict && MARK_INSIDE.test(bare)))) cur = null
+    else if (!fenced[i] && MARK_OPEN.test(says)) { cur = null; inConflict = true }
+    else if (!fenced[i] && inConflict && MARK_CLOSE.test(says)) { cur = null; inConflict = false }
+    else if (!fenced[i] && (/^## /.test(says) || (inConflict && MARK_INSIDE.test(says)))) cur = null
     else if (cur) cur.body += line
   }
   return out
@@ -355,54 +366,27 @@ function renumber(B, O, T, ctx) {
   })
 }
 
-/* Round 3: never rewrite a citation, even inside the note itself. Read this branch BEFORE dropping copies:
-   a citation in a shared note survives in main's copy. Find new notes by their final heading so an identical
-   line elsewhere in the log cannot take their place in the report. */
+/* Round 3: never rewrite a citation, even inside the note itself — each is only listed, with why */
 const citation = r => r.dropped
   ? `cites Observation ${r.from} (this branch's copy of main's Observation ${r.to} was dropped here)`
   : `cites Observation ${r.from} (renumbered here to ${r.to})`
-/* A line added to an existing note may repeat an old line verbatim. Use git's line ranges in the staged copy
-   for those edits. A newly added note is this branch's throughout, even if git aligned part of it with the base. */
-function addedLogLines() {
-  const diff = git('diff', '--no-color', '-U0', `:1:${SKILL_LOG}`, `:2:${SKILL_LOG}`, '--')
-  const added = new Set()
-  for (const [, start, count = '1'] of diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
-    for (let i = 0; i < +count; i++) added.add(+start + i)
+/* the git settings known to change the list are set aside here: diff.interHunkContext, for one, joins two changes with the
+   unchanged lines between them ([RECORDS-MERGE-READS-443] 4), and a textconv filter compares other text than the file's.
+   A line main holds already is not named for this branch's: minimal reads the fewest lines as added, -M follows a file
+   this branch renamed (-l0: however many), and --ignore-space-at-eol passes over how a line ends (another line end, none,
+   or a lone carriage return) */
+const RANGES = ['--no-color', '-U0', '--no-ext-diff', '--inter-hunk-context=0', '--diff-algorithm=minimal', '--default-prefix', '--no-textconv', '-M', '-l0', '--ignore-space-at-eol']
+/* every line a diff adds, with the file and the line number it has on the diff's new side */
+function addedLines(diff, name) {
+  const out = []
+  let file = null, at = 0
+  for (const l of diff.split('\n')) {
+    if (l.startsWith('diff --git ')) { file = null; at = 0; continue }
+    if (!at && !file && l.startsWith('+++ ')) { file = name ?? l.slice(6).replace(/\t$/, ''); continue }
+    const h = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(l); if (h) { at = +h[1]; continue }
+    if (file && at && l.startsWith('+')) out.push({ file, line: at++, text: l.slice(1).replace(/\r$/, '') })
   }
-  return added
-}
-function logCitations(B, O, merged, ctx) {
-  if (!ctx.changes.length) return
-  const changes = new Map(ctx.changes.map(r => [r.from, r]))
-  const base = new Map(B.map(r => [r.key, r.text]))
-  const heads = new Map(observationHeads(merged).map(h => [h.n, h.line]))
-  const lines = merged.split('\n').map(l => l.replace(/\r$/, '')), taken = new Set()
-  let offset = 0, added
-  for (const r of O) {
-    const ls = linesOf(r.text), first = offset
-    offset += ls.length
-    if (base.get(r.key) === r.text) continue
-    const n = r.key.startsWith('obs:') ? r.key.slice(4) : null
-    const start = n ? heads.get(changes.get(n)?.to ?? n) : undefined
-    const fenced = closedFencedFlags(ls)
-    for (const [i, l] of ls.entries()) {
-      if (fenced[i]) continue
-      const body = n && i === 0 ? l.slice(l.indexOf(':')) : l
-      const cited = new Set([...body.matchAll(/\bObservation (\d+)/g)].map(m => m[1]).filter(k => changes.has(k)))
-      if (!cited.size) continue
-      if (base.get(r.key)) {
-        added ??= addedLogLines()
-        if (!added.has(first + i + 1)) continue
-      }
-      const line = l.replace(/\r?\n$/, '')
-      const expected = (start ?? first) + i
-      const at = !base.has(r.key) || (lines[expected] === line && !taken.has(expected))
-        ? expected : lines.findIndex((x, j) => x === line && !taken.has(j))
-      taken.add(at)
-      const where = at >= 0 ? at + 1 : `${first + i + 1} (this branch's copy)`
-      for (const k of cited) ctx.unsure.push(`${SKILL_LOG}:${where} ${citation(changes.get(k))}`)
-    }
-  }
+  return out
 }
 
 /* ---------- the insertion-only files: git's own clash regions, read three ways ---------- */
@@ -518,17 +502,22 @@ function settle(f, st, labels, ctx) {
       if (both(O) !== both(T)) throw new Leave('both sides hold the same new notes in different orders — which order is meant is yours to judge')
     }
     /* ROUND 3 (readers C 1, D 2): a note both sides added is placed where main put it, and this branch's own notes
-       after it go with it — so where the two sides put it after a different earlier record (under another day, or
-       elsewhere in one day), following it would move this branch's notes to a place nobody wrote them. Which place is
-       meant is not known: the whole log is left */
+       after it go with it — so where the two sides put it after a different earlier record, following it would move this
+       branch's notes to a place nobody wrote them. Elsewhere in one day, which place is meant is not known: the whole
+       log is left. Under another DAY ([RECORDS-MERGE-READS-443] 6) it is main's note and stands on main's day, and
+       nothing need follow it: this branch's copy is taken out, so its own notes are placed by their other neighbours
+       and stay on the day they were written under (the days themselves are the same on both sides — above) */
     const inBase = new Set(B.map(r => r.key))
     const baseBefore = S => { const m = new Map(); let last; for (const r of S) { if (inBase.has(r.key)) last = r.key; else m.set(r.key, last) } return m }
-    const mainBefore = baseBefore(T)
+    const daysOf = S => { const m = new Map(); let day = 'head'; for (const r of S) { if (r.key.startsWith('sec:')) day = r.key; m.set(r.key, day) } return m }
+    const mainBefore = baseBefore(T), ourDay = daysOf(O), mainDay = daysOf(T), onMainsDay = new Set()
     for (const [k, at] of baseBefore(O)) {
-      if (k.startsWith('obs:') && mainBefore.has(k) && mainBefore.get(k) !== at) throw new Leave(`both sides added ${describe(k)}${copies.size ? ' (this branch perhaps under another number)' : ''} — after ${describe(at)} on this branch, after ${describe(mainBefore.get(k))} on main's side; where it and the notes around it go is yours to judge`)
+      if (!k.startsWith('obs:') || !mainBefore.has(k) || mainBefore.get(k) === at) continue
+      if (ourDay.get(k) === mainDay.get(k)) throw new Leave(`both sides added ${describe(k)}${copies.size ? ' (this branch perhaps under another number)' : ''} — after ${describe(at)} on this branch, after ${describe(mainBefore.get(k))} on main's side; where it and the notes around it go is yours to judge`)
+      onMainsDay.add(k)
     }
-    const res = mergeRecords(B, O, T, { labels, first: 'theirs', leaveNewHeadings: true })
-    logCitations(B, O0, res.text, ctx)
+    const res = mergeRecords(B, O.filter(r => !onMainsDay.has(r.key)), T, { labels, first: 'theirs', leaveNewHeadings: true })
+    for (const k of onMainsDay) res.settled[res.settled.indexOf(`${describe(k)}: added on main's side`)] = `${describe(k)}: added on both sides under different days — kept once, where main has it, in ${describe(mainDay.get(k))} (this branch had it in ${describe(ourDay.get(k))})`
     return res
   }
   return settleInsertions(o, b, t, labels)
@@ -538,7 +527,6 @@ function settle(f, st, labels, ctx) {
 const sh = (...a) => (tryGit(...a) || '').trim()
 const mergeHead = sh('rev-parse', '-q', '--verify', 'MERGE_HEAD'), head = sh('rev-parse', 'HEAD')
 if (!mergeHead) die('this runs during a `git merge` that has not been committed (there is no MERGE_HEAD). Start it with: git merge --no-commit --no-ff origin/main')
-const mergeBase = sh('merge-base', head, mergeHead)
 
 /* the unmerged paths and their stages — never the files on disk */
 const stages = new Map()
@@ -554,7 +542,7 @@ if (stale.length) die(`a temporary copy from an interrupted run is still here ($
 /* every branch: the remote ones, and the local ones too — the other chats on this PC work in worktrees of this same
    repository, so their notes not yet pushed sit on local branches (Opus 6 of the code read) */
 const remotes = (tryGit('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes') || '').split('\n').filter(r => r && !r.endsWith('/HEAD'))
-const ctx = { refs: [head, mergeHead, ...remotes], changes: [], unsure: [] }
+const ctx = { refs: [head, mergeHead, ...remotes], changes: [] }
 const written = [], already = [], leftBy = new Map(), settledBy = new Map(), rulingsLeft = [], others = []
 const plan = []
 for (const [f, ids] of stages) {
@@ -569,18 +557,18 @@ for (const [f, ids] of stages) {
     let fctx, res, match = null
     for (const s of STYLES) {
       useStyle(s)
-      fctx = { refs: ctx.refs, changes: [], unsure: [], disk }
+      fctx = { refs: ctx.refs, changes: [], disk }
       res = settle(f, st, labels, fctx)
       if (disk === res.text) { match = 'already'; break }
       if (disk !== null && sameConflict(disk, mergeFile(st[2], st[1] ?? '', st[3], labels, STYLE_ARGS).text)) { match = 'gits'; break }
     }
     useStyle(CONFIG_STYLE)
-    const report = () => { ctx.changes.push(...fctx.changes); ctx.unsure.push(...fctx.unsure); if (res.settled.length) settledBy.set(f, res.settled) }
+    const report = () => { ctx.changes.push(...fctx.changes); if (res.settled.length) settledBy.set(f, res.settled) }
     if (match && res.left.length) leftBy.set(f, res.left)
     if (match === 'already') { if (res.settled.length) { already.push(f); report() } continue }
     if (!match) { leftBy.set(f, [`its working copy is not what git wrote when the merge stopped, in any of git's three conflict styles (merge.conflictStyle here: ${CONFIG_STYLE}) — edited since; left to you, untouched`]); continue }
     if (!res.settled.length) continue // nothing a rule could settle: git's own marks stay exactly as git wrote them
-    plan.push({ f, text: res.text, before: disk }); report()
+    plan.push({ f, text: res.text, before: disk, main: st[3] }); report()
   } catch (e) {
     if (!(e instanceof Leave)) throw e
     leftBy.set(f, [`left whole — ${e.message}`])
@@ -608,26 +596,32 @@ for (const r of ctx.changes) {
   if (r.dropped) say(`  kept once in ${SKILL_LOG}: this branch's Observation ${r.from} "${r.title}" is main's Observation ${r.to}, word for word`)
   else say(`  renumbered in ${SKILL_LOG}: Observation ${r.from} → ${r.to} "${r.title}" (main has its own ${r.from})`)
 }
-for (const u of ctx.unsure) say(`    look by hand: ${u}`)
-if (ctx.changes.length && mergeBase) {
-  /* the citations outside the log are this branch's to look at: its new lines that still name the old number, each at
-     its line in the working copy (or, where the merge moved it out of sight, in this branch's own copy) */
-  const diff = tryGit('-c', 'core.quotePath=false', 'diff', '-U0', '--no-color', '--default-prefix', mergeBase, head, '--', '.', `:(exclude)${SKILL_LOG}`) || ''
-  let file = null, at = 0, lines = [], taken = new Set()
-  for (const l of diff.split('\n')) {
-    if (l.startsWith('diff --git ')) { file = null; continue }
-    if (!file && l.startsWith('+++ b/')) { file = l.slice(6).replace(/\t$/, ''); taken = new Set(); try { lines = readFileSync(join(REPO, file), 'utf8').split('\n').map(x => x.replace(/\r$/, '')) } catch { lines = [] } continue }
-    const h = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(l); if (h) { at = +h[1]; continue }
-    if (!file || !l.startsWith('+')) continue
-    const text = l.slice(1).replace(/\r$/, '')
-    for (const r of ctx.changes) if (new RegExp(`\\bObservation ${r.from}(?!\\d)`).test(text)) {
-      const matches = (x, j) => x === text && !taken.has(`${j}:${r.from}`)
-      const i = matches(lines[at - 1], at - 1) ? at - 1 : lines.findIndex(matches)
-      if (i >= 0) taken.add(`${i}:${r.from}`)
-      say(`    look by hand: ${file}:${i >= 0 ? i + 1 : `${at} (this branch's copy)`} ${citation(r)}`)
-    }
-    at++
+if (ctx.changes.length) {
+  /* THE LINES TO LOOK AT BY HAND, read one way for the log and every other file: a line is this branch's when the merged
+     file adds it to main's copy. Git says which those are and where each stands in the merged file, so no line is
+     followed from an older copy or looked up by its words. A file this step writes is read as it will stand (a dry run
+     has not written it); every other file as it stands on disk. */
+  let failed = false
+  const added = (argv, name) => {
+    const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', ...RANGES, ...argv], { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20 })
+    if (r.status !== 0 && r.status !== 1) failed = true // 1: the two copies differ; anything else, git could not compare
+    return addedLines(r.stdout || '', name)
   }
+  const mine = added([mergeHead, '--', '.', ...plan.map(p => `:(exclude,literal)${p.f}`)])
+  for (const p of plan) {
+    const a = join(scratch, `${scratchN}-main`), b = join(scratch, `${scratchN++}-now`)
+    writeFileSync(a, p.main); writeFileSync(b, p.text)
+    mine.push(...added(['--no-index', a, b], p.f))
+  }
+  const logText = plan.find(p => p.f === SKILL_LOG)?.text ?? (existsSync(join(REPO, SKILL_LOG)) ? readFileSync(join(REPO, SKILL_LOG), 'utf8') : '')
+  /* in the log a line inside a code block is an example, as its headings are. While part of the log is left, git's marks
+     stand in it and a code block may close once on each side, so no line is passed over */
+  const example = leftBy.has(SKILL_LOG) ? [] : closedFencedFlags(linesOf(logText))
+  for (const { file, line, text } of mine.sort((x, y) => (x.file < y.file ? -1 : x.file > y.file ? 1 : x.line - y.line))) {
+    if (file === SKILL_LOG && example[line - 1]) continue
+    for (const r of ctx.changes) if (new RegExp(`\\bObservation ${r.from}(?!\\d)`).test(text)) say(`    look by hand: ${file}:${line} ${citation(r)}`)
+  }
+  if (failed) say(`    look by hand: git could not compare this branch with main's copy, so the lines that cite ${ctx.changes.map(r => `Observation ${r.from}`).join(', ')} could not all be listed — search this branch's own lines for them`)
 }
 const leftCount = [...leftBy.values()].reduce((a, b) => a + b.length, 0)
 for (const [f, s] of leftBy) { say(`  LEFT for you in ${f}:`); for (const x of s) say(`    - ${x}`) }

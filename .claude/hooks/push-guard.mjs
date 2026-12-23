@@ -25,7 +25,7 @@ import { basename, dirname, resolve, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { LOCK, holderGone, membership, status } from '../../raptor-port/scripts/gatelock.mjs'
+import { ELSEWHERE, HEAVY_ELSEWHERE, LOCK, holderGone, membership, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 
@@ -480,7 +480,8 @@ function lockVerdict(step, deps, tool, warn) {
   const lines = [`LOCK GUARD ([PUSH-LOCK-GUARD], D976): refused — ${need === 'held' ? 'a full check run needs the PC lock' : 'another chat holds the PC lock'}.`];
   if (live && !mine) lines.push(`Held by: ${first} (${Math.round(live.ageMs / 60000)} min). Two check runs at once give false failures (D86, D228).`);
   else lines.push('Several chats share this PC; two check runs at once give false failures (D86, D228).');
-  if (need === 'free') return lines.join(' ') + ' Retry this command after the exclusive run.';
+  if (need === 'free') return lines.join(' ') + ' ' + ELSEWHERE;
+  if (live && !mine) lines.push(HEAVY_ELSEWHERE + ' If it must run here, it waits its turn.');
   return lines.join(' ') + ` Run: ${go}node "${gl}" exec "${who}" -- ${runPart(step.w, step.q, tool)}`;
 }
 

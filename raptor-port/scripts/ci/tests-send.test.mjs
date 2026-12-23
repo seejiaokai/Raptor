@@ -1,0 +1,244 @@
+// Tests for the chosen-tests send ([TESTS-SEND]). Run: node --test scripts/ci/tests-send.test.mjs
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { filesOf, judge, messageOf, minutesFor, readTimes, runHere } from './tests-form.mjs'
+import { main, readCommand, sendId, snapshot } from './tests-send.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const A = 'src/ui/a.test.tsx', B = 'src/engine/b.test.ts', NOW = Date.UTC(2026, 11, 22, 14, 44, 52)
+const HASH = 'c'.repeat(40), JOB = '.github/workflows/tests-send.yml'
+
+// ---- the verdict ----
+const one = (file, ...tests) => ({ name: '/home/runner/work/Raptor/Raptor/raptor-port/' + file, status: tests.some(t => t[1] === 'failed') ? 'failed' : 'passed',
+  assertionResults: tests.map(([fullName, status]) => ({ fullName, status, failureMessages: status === 'failed' ? ['Error: expected 1 to be 2\n  at x'] : [] })) })
+const whole = (...results) => ({ success: !results.some(r => r.status === 'failed'), numTotalTests: results.flatMap(r => r.assertionResults ?? []).length,
+  numFailedTests: results.flatMap(r => r.assertionResults ?? []).filter(a => a.status === 'failed').length, testResults: results })
+const good = whole(one(A, ['x', 'passed']), one(B, ['y', 'passed'], ['z', 'skipped']))
+const word = (report, conclusion = 'success', files = [A, B]) => judge(report, files, conclusion).word
+
+test('PASSED only for every asked file, whole and passed; skipped tests are counted aloud', () => {
+  const v = judge(good, [A, B], 'success')
+  assert.equal(v.word, 'PASSED'); assert.match(v.tally, /2 tests in 2 files, 1 skipped/); assert.deepEqual(v.lines, [`skipped: ${B} — z`])
+})
+test('FAILED names the test and its first line, whatever else is missing or broken', () => {
+  const v = judge(whole(one(A, ['x', 'failed'], ['ok', 'passed'])), [A, B], 'failure')
+  assert.equal(v.word, 'FAILED'); assert.match(v.lines.join('\n'), /src\/ui\/a\.test\.tsx — x\n\s+Error: expected 1 to be 2$/)
+  for (const broken of [null, {}, { name: 7, assertionResults: 'no' }]) assert.equal(word({ testResults: [one(A, ['x', 'failed']), broken] }, 'failure'), 'FAILED')
+})
+test('a file that did not load is FAILED, even with an empty message', () => {
+  const v = judge(whole({ ...one(A), status: 'failed', message: '' }, one(B, ['y', 'passed'])), [A, B], 'failure')
+  assert.equal(v.word, 'FAILED'); assert.match(v.lines.join('\n'), /the file itself\n\s+no message: read the log/)
+})
+test('anything short of proof is NO RESULT, never a pass or a failure', () => {
+  const p = one(A, ['x', 'passed']), q = one(B, ['y', 'passed'])
+  for (const [why, report, conclusion] of [
+    ['no report', undefined], ['an empty one', {}], ['a file missing', whole(p)], ['a file twice', whole(p, p, q)],
+    ['a bare record', whole(p, { name: q.name })], ['every test skipped', whole(p, one(B, ['y', 'skipped']))],
+    ['a test still waiting', whole(p, one(B, ['y', 'passed'], ['z', 'queued']))], ['a file nobody asked for', whole(p, q, one('src/ui/c.test.ts', ['c', 'passed']))],
+    ['success not true', { ...whole(p, q), success: false }], ['a failure only in the count', { ...whole(p, q), numFailedTests: 1 }],
+    ['tests lost from the list', { ...whole(p, q), numTotalTests: 3 }], ['an error outside a test', whole(p, q), 'failure'], ['stopped', whole(p, q), 'cancelled'],
+    ['another folder with the same ending', whole(p, { ...q, name: '/home/runner/raptor-port/other/' + B })],
+  ]) assert.equal(word(report, conclusion), 'NO RESULT', why)
+  assert.equal(word(whole(one(A, ['x', 'passed'])), 'success', ['src/ui/a.test.ts']), 'NO RESULT', 'the .tsx twin')
+  assert.equal(word(whole(p, q, one('src/ui/c.test.ts', ['c', 'failed'])), 'failure'), 'NO RESULT', 'a failure in a file nobody asked for')
+})
+
+// ---- GitHub's side ----
+test('the commit message gives back exactly the files; with none, vitest is never started', () => {
+  assert.deepEqual(filesOf(messageOf('9-x', [A, B])), [A, B])
+  const calls = [], fake = message => (cmd, args) => { calls.push([cmd, ...args]); return cmd === 'git' ? { status: 0, stdout: message } : { status: 7 } }
+  assert.equal(runHere(fake('Chosen tests\n\nnothing\n'), '/tmp/x'), 1); assert.equal(calls.length, 1)
+  assert.equal(runHere(fake(messageOf('9-x', [A, B])), '/tmp/x'), 7)
+  assert.deepEqual(calls.at(-1), ['npx', 'vitest', 'run', A, B, '--shard=1/1', '--reporter=default', '--reporter=json', '--outputFile.json=/tmp/x/tests-report/tests.json'])
+})
+test('the report is written outside the checkout, so none that came with the commit can be it; with nowhere to write, nothing starts', () => {
+  const calls = [], run = cmd => { calls.push(cmd); return { status: 0, stdout: messageOf('9-x', [A]) } }
+  assert.equal(runHere(run, ''), 1); assert.ok(!calls.includes('npx'))
+  assert.equal(runHere(() => ({ status: 1, stdout: '' }), '/tmp/x'), 1)
+  assert.ok(!/rmSync|unlink|results\//.test(readFileSync(join(here, 'tests-form.mjs'), 'utf8')), 'it deletes nothing and names no report in the checkout')
+})
+test('the GitHub job: its own branches, read-only, one test command, the report kept on a red run', () => {
+  const yml = readFileSync(join(here, '../../..', JOB), 'utf8').replace(/^\s*#.*$/gm, '')
+  assert.match(yml, /on:\s+push:\s+branches: \['tests\/\*\*'\]/)
+  assert.ok(!/pull_request|workflow_dispatch|secrets\.|write|continue-on-error|\|\||run: \|/.test(yml))
+  assert.deepEqual(yml.match(/\$\{\{.*?\}\}/g), ['${{ runner.temp }}'])
+  assert.match(yml, /permissions:\s+contents: read\s/)
+  assert.match(yml, /persist-credentials: false/)
+  assert.deepEqual([...yml.matchAll(/run: (.*)/g)].map(m => m[1].trim()), ['npm ci', 'node scripts/ci/tests-form.mjs run'])
+  assert.match(yml, /if: always\(\)\s+uses: actions\/upload-artifact@v4\s+with:\s+name: tests-report\s+path: \$\{\{ runner\.temp \}\}\/tests-report\/tests\.json/)
+  assert.match(yml, /^ {2}tests:$/m)
+})
+test('the times come from GitHub\'s own list; a set too wide for one machine is measured by it', () => {
+  assert.ok(Object.keys(readTimes()).length > 1000)
+  assert.ok(Math.abs(minutesFor([A, B], { [A]: 299_000, [B]: 9000 }) - 5) < 0.01)
+  assert.ok(Math.abs(minutesFor(Array.from({ length: 30 }, (_, i) => 'f' + i), {}) - 1) < 0.01)
+})
+
+// ---- the snapshot, on real throwaway repositories ----
+function repo(t) {
+  const base = mkdtempSync(join(tmpdir(), 'tests-send-test-')), dir = join(base, 'work'), own = join(base, 'own')
+  t.after(() => rmSync(base, { recursive: true, force: true }))
+  mkdirSync(own); mkdirSync(dir)
+  const raw = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' })
+  const git = (...args) => { const r = raw(...args); assert.equal(r.status, 0, args.join(' ') + ': ' + r.stderr); return r.stdout.trimEnd() }
+  const put = (p, text) => { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), text) }
+  spawnSync('git', ['init', '-q', '--bare', join(base, 'remote')])
+  git('init', '-q', '-b', 'main'); git('config', 'user.name', 'A Person'); git('config', 'user.email', 'person@example.invalid'); git('config', 'core.autocrlf', 'false')
+  put('.gitignore', '*.local\n'); put(JOB, 'x'); put('raptor-port/' + A, 'old'); put('raptor-port/' + B, 'b'); put('raptor-port/src/gone.ts', 'x'); put('root.txt', 'r')
+  git('add', '-A'); git('commit', '-qm', 'base'); git('remote', 'add', 'origin', join(base, 'remote')); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(dir, 'raptor-port'), encoding: 'utf8', ...opts })
+  const state = () => [raw('status', '--porcelain').stdout, git('rev-parse', 'HEAD'), git('ls-files', '-s', '-v'), git('branch', '--list'), git('stash', 'list')]
+  const snap = (files = [A, B], id = sendId('9', NOW)) => { const before = state(); try { return snapshot(run, own, files, id, NOW) } finally { assert.deepEqual(state(), before) } }
+  const show = (s, p) => git('show', `${s.commit}:${p}`), names = s => git('ls-tree', '-r', '-z', '--name-only', s.commit).split('\0').filter(Boolean)
+  return { base, dir, git, raw, put, snap, show, names, state }
+}
+
+test('saved and unsaved work go; the checkout stays exactly as it was; new files are sent or named', t => {
+  const { git, put, dir, snap, show, names } = repo(t)
+  put('raptor-port/' + A, 'new'); put('root.txt', 'edited'); rmSync(join(dir, 'raptor-port/src/gone.ts'))
+  put('raptor-port/' + B, 'staged'); git('add', 'raptor-port/' + B); put('raptor-port/' + B, 'later')
+  put('raptor-port/src/a [b].ts', 'h'); put('raptor-port/src/a b.txt', 't'); put('raptor-port/scripts/dump.json', '{}'); put('private.txt', 'p')
+  put('raptor-port/public/p.svg', 's'); put('raptor-port/src/x.local', 'secret'); put('chosen.json', '{}'); git('add', 'chosen.json')
+  const s = snap(), there = names(s)
+  assert.equal(show(s, 'raptor-port/' + A), 'new'); assert.equal(show(s, 'raptor-port/' + B), 'later'); assert.equal(show(s, 'root.txt'), 'edited')
+  assert.ok(there.includes('raptor-port/src/a [b].ts') && there.includes('chosen.json') && !there.includes('raptor-port/src/gone.ts'))
+  assert.deepEqual(s.left.sort(), ['private.txt', 'raptor-port/public/p.svg', 'raptor-port/scripts/dump.json', 'raptor-port/src/a b.txt'])
+  for (const no of [...s.left, 'raptor-port/src/x.local']) assert.ok(!there.includes(no), no)
+  assert.deepEqual(s.unsaved.sort(), ['A chosen.json', 'A raptor-port/src/a [b].ts', 'D raptor-port/src/gone.ts', 'M raptor-port/' + B, 'M raptor-port/' + A, 'M root.txt'].sort())
+})
+test('unpushed history and the PC\'s own name are never published', t => {
+  const { git, raw, put, snap } = repo(t)
+  put('draft.txt', 'PRIVATE'); git('add', '-A'); git('commit', '-qm', 'draft'); const blob = git('rev-parse', 'HEAD:draft.txt')
+  git('rm', '-q', 'draft.txt'); git('commit', '-qm', 'gone')
+  const s = snap()
+  assert.equal(git('rev-parse', s.commit + '^'), git('rev-parse', 'origin/main'))
+  git('push', '-q', 'origin', s.commit + ':refs/heads/tests/x')
+  assert.notEqual(spawnSync('git', ['cat-file', '-e', blob], { cwd: git('remote', 'get-url', 'origin') }).status, 0)
+  assert.match(git('log', '-1', '--format=%an %ae %cn %ce %ai %ci', s.commit), /^Claude noreply@anthropic\.com Claude noreply@anthropic\.com 2026-12-22 14:44:52 \+0000 2026-12-22 14:44:52 \+0000$/)
+  assert.deepEqual(filesOf(raw('log', '-1', '--format=%B', s.commit).stdout), [A, B])
+  assert.notEqual(snap().commit, snap().commit)
+})
+test('a file kept out of the checkout stays as saved; written again, it goes as written', t => {
+  const { git, dir, put, snap, show } = repo(t)
+  git('sparse-checkout', 'set', '--no-cone', '/*', '!/root.txt', '!/raptor-port/src/gone.ts')
+  assert.ok(!existsSync(join(dir, 'root.txt'))); put('raptor-port/src/gone.ts', 'again')
+  const s = snap(); assert.equal(show(s, 'root.txt'), 'r'); assert.equal(show(s, 'raptor-port/src/gone.ts'), 'again')
+})
+test('refused, with the checkout untouched: hidden edits, conflicts, a wrong or doubled name, no shared commit', t => {
+  const { git, raw, put, snap } = repo(t)
+  assert.throws(() => snap(['src/ui/none.test.ts']), /no such test file/); assert.throws(() => snap(['src/UI/a.test.tsx']), /no such test file/)
+  put('raptor-port/src/ui/a.test.ts', 'twin'); assert.throws(() => snap(['src/ui/a.test.ts']), /ask for both/); assert.ok(snap(['src/ui/a.test.ts', A]))
+  git('update-index', '--assume-unchanged', 'root.txt'); assert.throws(() => snap(), /assume-unchanged/); git('update-index', '--no-assume-unchanged', 'root.txt')
+  git('update-index', '--skip-worktree', 'root.txt'); put('root.txt', 'hidden'); assert.throws(() => snap(), /skipped but is there|clear the mark/); git('update-index', '--no-skip-worktree', 'root.txt')
+  git('commit', '-qam', 'mine'); git('checkout', '-q', '-b', 'other', 'HEAD^'); put('root.txt', 'theirs'); git('commit', '-qam', 'theirs'); raw('merge', 'main')
+  assert.throws(() => snap(), /conflicts/); git('merge', '--abort')
+  git('update-ref', '-d', 'refs/remotes/origin/main'); assert.throws(() => snap(), /git fetch origin/)
+})
+
+// ---- the command line ----
+test('every wrong command is refused before anything is sent, with exit 2', async () => {
+  const files = ['--files', A], chat = ['--chat', '9']
+  assert.deepEqual(readCommand([...chat, '--files', `${A} ${B}`, '--files', A, '--dry-run']), { chat: '9', files: [A, B], dry: true })
+  for (const bad of [[], chat, files, [...chat, ...files, '--dryrun'], [...chat, ...files, B], [...chat, ...chat, ...files], ['--chat', 'a b', ...files], ['--chat', ...files],
+    [...chat, '--files', ''], [...chat, '--files', 'src/x.ts'], [...chat, '--files', '../src/a.test.ts'], [...chat, '--files', 'src/../a.test.ts'], [...chat, '--files', '--config=src/a.test.ts'],
+    [...chat, ...files, '--name', 'x'], [...chat, ...files, '--anyway']]) {
+    const w = world(); assert.equal(await main(bad, w.deps), 2, bad.join(' ')); assert.deepEqual(w.did(/^(?:g|snap)/), []); assert.match(w.said.at(-1), /^WRONG COMMAND/)
+  }
+  const w = world({ times: { [A]: 700_000 } }); assert.equal(await w.go(), 2); assert.match(w.said.at(-1), /split it in two/)
+})
+
+// ---- the send, with git's and GitHub's replies played ----
+function world({ branches = [], push = 0, there = false, runs, job = {}, finish = 3, report = good, download = 0, fail = () => false, times = {}, refuse, left = [] } = {}) {
+  const calls = [], said = []; let clock = NOW, ref, looks = 0
+  const reply = (stdout, status = 0) => ({ status, stdout, stderr: status ? 'no' : '' })
+  const run = (cmd, args) => {
+    const line = [cmd, ...args].join(' '); calls.push(line)
+    if (fail(line, calls)) return reply('', 1)
+    if (/^git ls-remote origin refs\/heads\/tests\/\*$/.test(line)) return reply(branches.map(b => b.join('\t')).join('\n') + '\n')
+    if (/^git ls-remote/.test(line)) return reply(there ? `${there === true ? HASH : there}\t${ref}\n` : '')
+    if (/^git push.*--delete/.test(line)) return reply('')
+    if (/^git push/.test(line)) { ref = args.at(-1).split(':')[1]; return reply('', push) }
+    if (/^gh api.*runs\?head_sha=/.test(line)) return reply(JSON.stringify({ workflow_runs: (runs ?? (m => [m]))({ id: 9, head_sha: HASH, head_branch: ref.slice(11), path: JOB, html_url: 'https://g/9' }) }))
+    if (/^gh api.*runs\/9\/jobs$/.test(line)) {
+      const done = ++looks >= finish
+      return reply(JSON.stringify({ jobs: [{ name: 'other', status: 'completed', runner_name: 'r' }, { name: 'tests', status: done ? 'completed' : looks > 1 ? 'in_progress' : 'queued', started_at: 'always', runner_name: looks > 1 ? 'r' : '', conclusion: done ? 'success' : null, ...job }] }))
+    }
+    if (/^gh run cancel 9$/.test(line)) return reply('')
+    if (/^gh run download 9 -n tests-report/.test(line)) { const to = args.at(-1); mkdirSync(to, { recursive: true }); writeFileSync(join(to, 'tests.json'), typeof report === 'string' ? report : JSON.stringify(report)); return reply('', download) }
+    throw Error('unexpected: ' + line)
+  }
+  const deps = { run, log: s => { said.push(s); calls.push('said ' + s) }, now: () => clock, sleep: async ms => { clock += ms }, times: () => times,
+    snapshot: (_, own) => { calls.push('snapshot'); deps.own = own; writeFileSync(join(own, 'index'), ''); if (refuse) throw refuse; return { commit: HASH, left, unsaved: ['M x'], top: 'D:/here', branch: 'mine' } } }
+  const go = (...more) => main(['--chat', '9', '--files', `${A} ${B}`, ...more], deps)
+  const did = re => calls.filter(c => re.test(c))
+  return { calls, said, deps, go, did, ref: () => ref, minutes: () => (clock - NOW) / 60_000 }
+}
+const PUSH = /^git push (?!.*--delete)/, DELETE = /^git push.*--delete/
+
+test('a send: snapshot first, its own commit to its own branch, the result, then only its own branch gone', async () => {
+  const w = world(); assert.equal(await w.go(), 0)
+  assert.equal(w.ref(), 'refs/heads/tests/9-20261222-144452-' + HASH)
+  assert.deepEqual(w.did(PUSH), [`git push --porcelain --force-with-lease=${w.ref()}: origin ${HASH}:${w.ref()}`])
+  assert.deepEqual(w.did(DELETE), [`git push --force-with-lease=${w.ref()}:${HASH} origin --delete ${w.ref()}`])
+  assert.deepEqual(w.did(/cancel/), [])
+  assert.equal(w.calls[0], 'snapshot'); assert.match(w.calls[1], /^said SNAPSHOT TAKEN: you may edit now/)
+  assert.match(w.said.at(-1), /^PASSED: 2 tests in 2 files, 1 skipped/); assert.ok(!existsSync(w.deps.own))
+})
+test('a failing test is FAILED, exit 3, and what was left out is said again beside it', async () => {
+  const w = world({ report: whole(one(A, ['x', 'failed']), one(B, ['y', 'passed'])), job: { conclusion: 'failure' }, left: ['n.json'] })
+  assert.equal(await w.go(), 3); assert.match(w.said.at(-1), /^FAILED: 1 failed/); assert.equal(w.said.filter(s => /LEFT OUT[\s\S]*n\.json/.test(s)).length, 2)
+  assert.equal(w.did(DELETE).length, 1); assert.deepEqual(readdirSync(w.deps.own), ['report-1']); rmSync(w.deps.own, { recursive: true, force: true })
+})
+test('the job\'s real ending reaches the verdict; a dry run and a crash are NO RESULT, never 1', async () => {
+  assert.equal(await world({ job: { conclusion: 'failure' }, finish: 1 }).go(), 4)
+  const dry = world(); assert.equal(await dry.go('--dry-run'), 4); assert.deepEqual(dry.did(/^g/), []); assert.match(dry.said.at(-1), /^NO RESULT: a dry run/)
+  const crash = world({ refuse: Error('boom') }); assert.equal(await crash.go(), 4); assert.deepEqual(crash.did(/^g/), [])
+})
+test('a lost push reply carries on if the commit is there; otherwise no result, and the delete stays leased', async () => {
+  assert.equal(await world({ push: 1, there: true }).go(), 0)
+  for (const there of [false, 'd'.repeat(40)]) { const w = world({ push: 1, there }); assert.equal(await w.go(), 4); assert.deepEqual(w.did(/^gh/), []); assert.ok(w.did(DELETE).every(c => c.includes(':' + HASH + ' '))) }
+})
+test('a refused push says why: GitHub may have found a secret', async () => {
+  const w = world({ push: 1 }); assert.equal(await w.go(), 4); assert.ok(w.said.some(s => /^GitHub's answer[\s\S]*\bno$/.test(s)))
+})
+test('a run that is not this send\'s own is never read or stopped', async () => {
+  for (const other of [{ head_sha: 'd'.repeat(40) }, { head_branch: 'tests/9-other' }, { path: '.github/workflows/deploy.yml' }]) {
+    const w = world({ runs: m => [{ ...m, ...other }] }); assert.equal(await w.go(), 4); assert.deepEqual(w.did(/jobs|cancel|download/), [])
+    assert.equal(await world({ runs: m => [{ ...m, id: 8, ...other }, m] }).go(), 0)
+  }
+})
+test('a job still queued has not started, whatever started_at says: stopped after 15 minutes', async () => {
+  const w = world({ job: { status: 'queued', runner_name: '' } }); assert.equal(await w.go(), 4)
+  assert.ok(w.minutes() > 15 && w.minutes() < 16); assert.equal(w.did(/cancel 9/).length, 1); assert.equal(w.did(DELETE).length, 1)
+  assert.ok(w.calls.findIndex(c => /cancel/.test(c)) < w.calls.findIndex(c => DELETE.test(c)))
+})
+test('a machine that never finishes is stopped 22 minutes after it started', async () => {
+  const w = world({ job: { status: 'in_progress', runner_name: 'r' } }); assert.equal(await w.go(), 4)
+  assert.ok(w.minutes() > 22 && w.minutes() < 24); assert.equal(w.did(/cancel 9/).length, 1)
+})
+test('a failed read is tried again; a failed or cut download is no result, even with a file written', async () => {
+  let n = 0; assert.equal(await world({ fail: l => /^gh api/.test(l) && n++ < 4 }).go(), 0)
+  const w = world({ download: 1 }); assert.equal(await w.go(), 4); assert.equal(w.did(/download/).length, 3)
+  assert.equal(await world({ report: '{"success":true' }).go(), 4)
+})
+test('three sends out: no result, nothing pushed; other names do not count; a dead one is cleared at its own commit', async () => {
+  const id = i => String(i).repeat(40), name = (m, i, end = id(i)) => `refs/heads/tests/${i}-${new Date(NOW - m * 60_000).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${end}`
+  const w = world({ branches: [1, 2, 3].map(i => [id(i), name(59, i)]) }); assert.equal(await w.go(), 4); assert.deepEqual(w.did(PUSH), []); assert.deepEqual(w.did(DELETE), [])
+  const x = world({ branches: [[id(1), name(5, 1)], [id(2), name(5, 2)], ['b', 'refs/heads/tests/other'], ['b', 'refs/heads/tests/other-20200101-000000-' + id(1)], [id(4), name(61, 4)]] })
+  assert.equal(await x.go(), 0)
+  assert.deepEqual(x.did(DELETE).slice(0, -1), [`git push --force-with-lease=${name(61, 4)}:${id(4)} origin --delete ${name(61, 4)}`]); assert.deepEqual(x.did(/commits\//), [])
+  // work put on a spare branch since, amended or added, has another commit's number: named, never deleted, never counted
+  const z = world({ branches: [[id(5), name(61, 4)], [id(5), name(5, 1)], [id(5), name(5, 2)], [id(5), name(5, 3)], [id(6), name(61, 6, '00000006')]] })
+  assert.equal(await z.go(), 0); assert.equal(z.did(DELETE).length, 1); assert.ok(z.did(DELETE)[0].includes(HASH)); assert.equal(z.said.filter(s => /left alone/.test(s)).length, 5)
+  const y = world({ fail: l => /ls-remote/.test(l) }); assert.equal(await y.go(), 4); assert.deepEqual(y.did(PUSH), [])
+})
+test('tidying up never changes the verdict, and the temporary folder goes', async () => {
+  const before = readdirSync(tmpdir()).filter(f => f.startsWith('raptor-tests-send-')).length
+  assert.equal(await world({ fail: l => DELETE.test(l) }).go(), 0)
+  assert.equal(readdirSync(tmpdir()).filter(f => f.startsWith('raptor-tests-send-')).length, before)
+})

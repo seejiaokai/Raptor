@@ -37,6 +37,11 @@ Node < 22 is on PATH (the container ships v22, so it runs). This was previously
 the repo's only `.claude/settings.json` — a later session adding project
 settings must MERGE into this file, not overwrite it, or the hook goes dark.
 
+## Local changes to the vendored skill
+
+- **23 Dec 26, the instruction audit** (his "Yes to all", D4391): `SKILL.md`'s opening paragraph and its first two core
+  principles said plainly, without "go all out" and "dream big and bold". An upstream refresh overwrites them: reapply.
+
 ## Known caveats (not bugs)
 
 - **A critique's snapshot is not saved in this repo** (settled 27 Oct 26, the skill-notes review). `/impeccable

@@ -24,6 +24,7 @@ import { popAt } from './popat'
 import { clampWin, leftGrowAbsorbable, rollingTarget, stepAllowedInMotion, stepToward, visibleSpan, windowAround, WINDOW_FROM_MONTHS, type ColWin } from './colwindow'
 import type { PostOutcome, Portion } from '../engine'
 import { outcomeOf, bandAt, classifyEvent, dayEvent, dayEventKind, EVENT_KIND_WORDS } from '../engine'
+import { noSansFrom } from './outcomewords'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
 import { creditGiver } from '../engine/warrecs'
 import { msSinceInput } from '../../state/idle'
@@ -247,7 +248,15 @@ export function Matrix() {
      re-chose the sheet from the day's new state, so a bid sheet appeared under his hands, one tap from placing leave.
      Read at the tap, from the day as it stood; unset for every other sheet, which follows the day live (a PO placed
      from the bid sheet closes that sheet — the next tap on the greyed day opens the Post out sheet). */
-  const [open, setOpen] = useState<{ id: string; callsign: string; date: string; posting?: 'po' | 'pi' } | null>(null)
+  const [openAt, setOpen] = useState<{ id: string; callsign: string; date: string; posting?: 'po' | 'pi' } | null>(null)
+  /* A WINDOW STANDS ONLY WHILE ITS MAN IS ON THE WAR (the design of 23 Dec 26): ticked SANS on Quals with "+ SANS" off he has
+     no row any more, and his windows stood on about nobody — SANS still offered to him (D2163), his id for his name, leave
+     written onto a row nobody sees. So `open`, and whether the drag window is drawn, are read from what was opened and the
+     war's people of this very draw (no frame is drawn about nobody), and the effect below forgets what was opened, so
+     nothing reopens when he comes back.
+     Not under the midnight band: his typed words stay until he presses Close (D2243). */
+  const stands = (...ids: string[]) => !!warBand() || ids.every(id => people.some(p => p.id === id))
+  const open = openAt && stands(openAt.id) ? openAt : null
   const close = () => { setOpen(null) }
   // The DRAG-SELECTION (owner, 27 Aug 26): the rectangle the last drag left,
   // and the sheet it opens. `moveSel` is the selection currently being MOVED
@@ -265,6 +274,15 @@ export function Matrix() {
   // undo, so a phone drop is a two-step — preview then commit, owner 27 Aug 26).
   // Desktop lands on the click and never sets this.
   const [movePreview, setMovePreview] = useState<string | null>(null)
+  /* what was opened, dragged over or picked up for a man who has left is forgotten (`stands`, above), each on its own; the
+     drag window's typed words are first kept on the leave they were typed over, as its own closing keeps them and as the
+     day window's do on theirs (D1339, D4422) */
+  const openLeft = !!openAt && !open, selLeft = !!sel && !stands(...sel.people), moveLeft = !!moveSel && !stands(...moveSel.people)
+  useEffect(() => {
+    if (openLeft) setOpen(null)
+    if (selLeft) { selFlushRef.current?.(); setSel(null) }
+    if (moveLeft) { setMoveSel(null); setMovePreview(null); setMoveErr('') }
+  }, [openLeft, selLeft, moveLeft])
   // The EVENT counterpart of moveSel (owner, 31 Aug 26 — "drag an existing event
   // to move it"): the event span being moved (its own line + from/to), waiting
   // for a drop onto a day. Same phone stage/desktop-commit split, same
@@ -1361,7 +1379,9 @@ export function Matrix() {
         pinchShow(fixedRow, headRef.current)
         outer.classList.add('lw-pinching')
         pinchingRef.current = true
+        startMonthLines()
       },
+      onStretch: stretchMonthLines,
       /* (called with the stretch already taken off, before the zoom is written: the frozen row is measured at rest; a new
          zoom measures it again through the mirror effect's own `zoom`) */
       onEnd: () => {
@@ -1372,6 +1392,11 @@ export function Matrix() {
         pinchingRef.current = false
         repinRef.current()
         holdShown(fixedRow)
+        /* the month lines and the open-dates outline, which nothing placed while the fingers were down: once, at rest. A new
+           zoom, written straight after this, places them itself (their effect's `zoom`); at the zoom it began at nothing
+           would, so what is still owed when this event is done is placed then, before anything is drawn. */
+        placeOwedRef.current = true
+        queueMicrotask(() => { if (placeOwedRef.current) measureBidBoxRef.current() })
       },
       /* WHILE THE FINGERS ARE DOWN THE PINNED PARTS STAY PINNED (owner D1287, 23 Oct 26 — his iPhone pictures mid-pinch:
          the names column and the corner had stood in from the grid's left edge with days on their left, the date row had
@@ -1409,8 +1434,9 @@ export function Matrix() {
       /* the frozen date row's days: where the row follows the grid by the browser (`lw-sda`) its days stretch inside the
          row's box, which keeps both edges of the screen; elsewhere the row's box stretches, as before */
       also: () => (outer.classList.contains('lw-sda') ? [] : [...outer.querySelectorAll<HTMLElement>(':scope > .mxfixed > .mxfixed-scroll')]),
-      /* the open-dates outline runs from the date row's top: it goes where the date row goes (the fix read, finding 1) */
-      alsoTop: () => [...(wrapRef.current?.querySelectorAll<HTMLElement>(':scope > .lw-bidbox') ?? [])],
+      /* the open-dates outline runs from the date row's top: it goes where the date row goes (the fix read, finding 1) —
+         and the month lines with it (D3024) */
+      alsoTop: () => [...(wrapRef.current?.querySelectorAll<HTMLElement>(':scope > .lw-bidbox, :scope > .lw-monthlines') ?? [])],
       /* part-way down the page the page itself scrolls with the pinch, so no band opens above the date row (D1288) */
       scrollPage: true,
       alsoIn: () => (outer.classList.contains('lw-sda') ? [anim()] : []),
@@ -1848,6 +1874,8 @@ export function Matrix() {
   // and the outline — placed off the header — kept its old top until the next
   // store change or zoom. Its own effect never hears a change local to the block.
   const measureBidBoxRef = useRef<() => void>(() => {})
+  /* a pinch has just ended and they are not yet placed again (the pinch's onEnd) */
+  const placeOwedRef = useRef(false)
   const onArchiveChange = useCallback(() => {
     widthGenRef.current = {}
     remeasureRef.current()
@@ -2566,7 +2594,7 @@ export function Matrix() {
             data-testid={testids ? `head-${d.date}` : undefined}
             data-d={d.date}
             tabIndex={testids && d.date === headTab ? 0 : undefined}
-            className={`day${d.blocked ? ' blocked' : ''}${isWeekend(d.date) ? ' weekend' : ''}${evKind.has(d.date) ? ` ${evKind.get(d.date)}` : ''}${lockedDate(d.date) ? ' locked' : ''}${d.date === focusDate ? ' focus' : ''}`}
+            className={`day${d.blocked ? ' blocked' : ''}${isWeekend(d.date) ? ' weekend' : ''}${evKind.has(d.date) ? ` ${evKind.get(d.date)}` : ''}${lockedDate(d.date) ? ' locked' : ''}${d.date === focusDate ? ' focus' : ''}${mon && d.date !== period.start ? ' mstart' : ''}`}
             title={[d.blocked ? d.blockedReason : '', d.events.filter(Boolean).join(' / ')]
               .filter(Boolean)
               .join(' — ')}
@@ -2944,6 +2972,7 @@ export function Matrix() {
     // className and would wipe an imperatively-added class on its next render,
     // but it never sets `pointer-events`, so this property is left alone.
     if (bandRef.current) bandRef.current.style.pointerEvents = (wrapRef.current?.scrollLeft ?? 0) > 0 ? 'auto' : 'none'
+    showMonthLines()
     measureStrip()
     // Draw WHILE MOVING (owner, 5 Sep 26): the view's months just moved
     // (measureStrip updated them), so wake the fill engine now — it draws the
@@ -3364,9 +3393,82 @@ export function Matrix() {
   // 0×0) leaves it null, which also keeps every geometry-free test honest.
   type BidBox = { key: string; left: number; top: number; width: number; height: number; cutL: boolean; cutR: boolean }
   const [bidBoxes, setBidBoxes] = useState<BidBox[]>([])
+  /* THE MONTH LINE (his D3022, D3024 — "E", 23 Dec 26): a thin cyan line where each month starts, from the date row's top to
+     the grid's foot, so a sideways scroll into another month shows. One overlay beside the outline above, placed by the same
+     signals and lying in the same layer (over the days, under every pinned column). A line is never a cell's own border, so
+     no day box changes size. ONE unseen box at the grid's left edge holds a plain 2px box for each line, made and written
+     here, never through React: a month drawn mid-scroll must not re-render the grid for it. A box of its own for each,
+     never one element's shadows: those paint as one area as wide as the year, all of it again whenever a line passes the
+     names. The period's first month has none (the pinned columns' edge is there); the month the right-hand placeholder
+     starts with has its line already, where its first day will stand once drawn. */
+  const monthLinesRef = useRef<HTMLDivElement>(null)
+  /* where each line stands in the grid; how much of its 2px lies under the names (0 all of it drawn, 2 none); their top and
+     height; the pinned columns' width; the grid's scroll when last heard; and, in a pinch, where the grid stood as it
+     began and the stretch as last drawn */
+  const monthAtRef = useRef({ el: null as HTMLElement | null, xs: [] as number[], under: [] as number[], top: NaN, height: NaN, pin: 0, sl: 0, from: { left: 0, sl: 0 }, stretch: { k: 1, x: 0, dx: 0 } })
+  /* one line's part under the names, written only when it changes */
+  const cutMonthLine = (i: number, under: number) => {
+    const at = monthAtRef.current, line = monthLinesRef.current?.children[i] as HTMLElement | undefined
+    if (!line || at.under[i] === under) return
+    at.under[i] = under
+    line.style.visibility = under >= 2 ? 'hidden' : ''
+    line.style.clipPath = under > 0 && under < 2 ? `inset(0 0 0 ${under}px)` : ''
+  }
+  /* A line wholly under the pinned names is not drawn: rows of a part-pixel height leave hairline gaps between the pinned
+     cells (his PC's 125% has them), and it would show through as a speck (D1518). Sums only, and a write only to the line
+     that passes the names' edge, so the scroll that calls it pays nothing. */
+  const showMonthLines = () => {
+    const at = monthAtRef.current
+    at.sl = wrapRef.current?.scrollLeft ?? 0
+    if (pinchingRef.current) return stretchMonthLines(at.stretch)
+    at.xs.forEach((x, i) => cutMonthLine(i, x > at.sl + at.pin - 2 ? 0 : 2))
+  }
+  /* While a pinch stretches the grid its names are drawn in the grid's own layer, under this one, and the lines move with no
+     scroll to say so: each line is cut at the names' edge as the stretch puts it, till the lift (D1287, D1518). WORKED OUT
+     from the stretch, never measured (D991): the lines are stretched about the fingers and carried (`alsoTop`), the names
+     about the grid's left edge (`pinAt`), so the edge is worked back into the lines' own px. */
+  const stretchMonthLines = (stretch: { k: number; x: number; dx: number }) => {
+    const { k, x, dx } = stretch, at = monthAtRef.current, about = x - at.from.left + at.from.sl
+    at.stretch = stretch
+    const edge = about + at.pin + (at.sl - about - dx) / k
+    at.xs.forEach((l, i) => cutMonthLine(i, Math.min(2, Math.max(0, edge - l))))
+  }
+  const startMonthLines = () => {
+    const at = monthAtRef.current, wrap = wrapRef.current
+    if (!wrap) return
+    at.sl = wrap.scrollLeft
+    at.from = { left: wrap.getBoundingClientRect().left, sl: at.sl }
+    stretchMonthLines({ k: 1, x: at.from.left, dx: 0 })
+  }
+  const placeMonthLines = (wrap: HTMLElement, head: HTMLElement) => {
+    const el = monthLinesRef.current, table = wrap.querySelector<HTMLElement>(':scope > table.mx')
+    const wr = wrap.getBoundingClientRect()
+    if (!el || !table || wr.width === 0) return // jsdom / not laid out — left as it was
+    const dpr = window.devicePixelRatio || 1
+    /* on a whole pixel of the SCREEN, as the days' own edges are drawn (the grid's box may start part-way through one) */
+    const xs = [...head.querySelectorAll<HTMLElement>('th.mstart, th.lwph-r')]
+      .map(th => Math.round(th.getBoundingClientRect().left * dpr) / dpr - wr.left + wrap.scrollLeft)
+    const top = head.getBoundingClientRect().top, foot = table.getBoundingClientRect().bottom
+    const at = monthAtRef.current
+    if (at.el !== el) Object.assign(at, { el, xs: [], under: [], top: NaN, height: NaN })   // a new, empty box
+    at.pin = (head.querySelector('th.bal')?.getBoundingClientRect().right ?? wr.left) - wr.left
+    /* written only where it moved: this runs on every change of the war's, and the reads after it must not lay out again */
+    if (at.top !== top - wr.top) el.style.top = `${at.top = top - wr.top}px`
+    if (at.height !== foot - top) el.style.height = `${at.height = foot - top}px`
+    while (el.children.length > xs.length) { el.lastElementChild!.remove(); at.under.pop() }
+    while (el.children.length < xs.length) { el.appendChild(document.createElement('i')); at.under.push(0) }
+    xs.forEach((x, i) => { if (at.xs[i] !== x) (el.children[i] as HTMLElement).style.transform = `translateX(${x}px)` })
+    at.xs = xs
+    showMonthLines()
+  }
   const measureBidBox = () => {
+    /* NEVER WHILE FINGERS STRETCH THE GRID: a month drawn, a change or a resize then would measure stretched dates, and the
+       pinch stretch the result again. They stay as they are, stretched with the grid, and are placed once at the lift. */
+    if (pinchingRef.current) return
+    placeOwedRef.current = false
     const wrap = wrapRef.current, head = headRef.current
     if (!wrap || !head) return
+    placeMonthLines(wrap, head)
     const none = () => setBidBoxes(prev => (prev.length ? [] : prev))
     /* only the open days from today, for the admin as for a member (owner D1269, 23 Oct 26 — D1268's rule on the grid):
        a stretch wholly past has no outline; the window still lists it, reading "past" */
@@ -3418,6 +3520,10 @@ export function Matrix() {
     // too, not only the drawn-day count (same reason as the strip effect
     // above: Mar+Apr and May+Jun both span 61 days, and the box is placed off
     // the first and last drawn day — bug-hunt fix, 6 Sep 26).
+    // `stripH` (23 Dec 26): the month buttons' row takes its height in a
+    // second pass, after the zoom that called for it, and everything below it
+    // moves — with the whole year drawn no other signal follows, and the
+    // outline and the month lines stood off the date row's top.
     // `arranging` (7 Sep 26): Rearrange WIDENS the frozen name column
     // (`.mx-arranging` re-sets `--who-w`), pushing the day columns right — so
     // the box's LEFT edge, placed off the first day's header cell, must be
@@ -3428,7 +3534,7 @@ export function Matrix() {
     // measure effects (the month strip, the frozen-mirror geometry) already
     // carry `arranging` for the same reason; this one had been missed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [version, period.id, openSig, role, zoom, visWindow, drawnDates.length, colWin?.lo, colWin?.hi, countsOpen, folded, arranging])
+  }, [version, period.id, openSig, role, zoom, stripH, visWindow, drawnDates.length, colWin?.lo, colWin?.hi, countsOpen, folded, arranging])
 
   // iOS WebKit settles the frozen-column width change a FRAME LATER than the
   // synchronous layout-effect above reads it: on LEAVING Rearrange the column
@@ -4217,6 +4323,8 @@ export function Matrix() {
               style={{ left: b.left, top: b.top, width: b.width, height: b.height }}
             />
           ))}
+          {/* the line where each month starts (D3024) — placed by `placeMonthLines`, never by React */}
+          <div className="lw-monthlines" data-testid="month-lines" aria-hidden="true" ref={monthLinesRef} />
         </div>
         {/* The phone's frozen header — the fixed mirror described above the
             sticky machinery. Sits under the top bar (z 55 < the bar's 60 and
@@ -4496,7 +4604,7 @@ export function Matrix() {
       {/* The drag-selection sheet — batched fill / decide / delete / move over
           the whole rectangle (owner, 27 Aug 26). Independent of the single-cell
           `open`; a drag never sets `open`. */}
-      {sel && (
+      {sel && !selLeft && (
         <SelectSheet
           flushRef={selFlushRef}
           /* a NEW drag while the panel is up replaces what it acts on (D642) — and starts it afresh: a Delete armed
@@ -4581,7 +4689,7 @@ export function Matrix() {
           poFrom={addDays(openPerson!.to!, 1)}
           outcome={outcomeOf(openPerson) ?? 'none'}
           hasAccount={hasAccount(open.id)}
-          noSans={!!openPerson?.pers}
+          noSans={noSansFrom(openPerson, addDays(openPerson!.to!, 1), outcomeOf(openPerson))}
           blockedFor={o => postingBlocked(open.id, o)}
           /* [ONE-DOOR] (Fable F1 / Astra 2): archived on Admin → Users — Restore there is the one way back; the store's
              lock, installed by the sync, as the account and block lookups are (the war never reads Raptor's people) */

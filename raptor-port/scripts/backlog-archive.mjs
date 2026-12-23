@@ -34,7 +34,7 @@ const LIVE = 'OUTSTANDING.md', ARCHIVE = 'OUTSTANDING-ARCHIVE.md'
 const GATE = join(REPO, 'raptor-port', 'scripts', 'docsize.mjs')
 
 const die = msg => { console.error(`backlog-archive: ${msg}`); process.exit(1) }
-const git = (...a) => { try { return execFileSync('git', a, { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' } }
+const git = (...a) => { try { return execFileSync('git', a, { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' } }
 
 const args = process.argv.slice(2)
 
@@ -117,7 +117,7 @@ if (args.includes('--rulings')) {
     if (other.length) die(`resolve the other conflicted files first (the gate reads them too), then run this again: ${other.join(', ')}`)
     if (!base) die('no merge base between HEAD and MERGE_HEAD.')
     const tree = (ref, dir) => git('ls-tree', '-r', '--name-only', ref, '--', dir).split('\n').filter(f => f.endsWith('.md'))
-    const show = (ref, f) => { try { return execFileSync('git', ['show', `${ref}:${f}`], { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return null } }
+    const show = (ref, f) => { try { return execFileSync('git', ['show', `${ref}:${f}`], { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return null } }
     const newRef = tree(head, FULL_DIR).length ? head : tree(mh, FULL_DIR).length ? mh : null
     if (!newRef) die(`neither side of this merge has ${FULL_DIR}/ — it is not a merge across the slim-down; resolve the rulings files by hand as before.`)
     const otherRef = newRef === head ? mh : head
@@ -184,7 +184,7 @@ if (args.includes('--rulings')) {
       const dir = mkdtempSync(join(tmpdir(), 'rulings-merge-')), p = n => join(dir, n)
       try {
         writeFileSync(p('here'), here); writeFileSync(p('base'), was); writeFileSync(p('there'), there)
-        const r = spawnSync('git', ['merge-file', '-p', '-L', 'here', '-L', 'base', '-L', 'there', p('here'), p('base'), p('there')], { cwd: REPO, encoding: 'utf8' })
+        const r = spawnSync('git', ['merge-file', '-p', '-L', 'here', '-L', 'base', '-L', 'there', p('here'), p('base'), p('there')], { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20 })
         if (r.status == null || r.status < 0 || r.error) die(`git merge-file could not merge ${f} (${r.error?.message || r.stderr.trim()}) — nothing written.`)
         if (r.status === 0) return { text: r.stdout }
         const ls = r.stdout.split('\n'), a = ls.findIndex(l => l.startsWith('<<<<<<< ')), m = ls.findIndex((l, i) => i > a && l.startsWith('======='))
@@ -637,7 +637,7 @@ if (args.includes('--rulings')) {
     for (const f of changed) { mkdirSync(dirname(join(REPO, f)), { recursive: true }); writeFileSync(tmp(f), textOf(f)); if (readFileSync(tmp(f), 'utf8') !== textOf(f)) throw new Error(`the temporary copy of ${f} did not read back as written`) }
     for (const f of changed) renameSync(tmp(f), join(REPO, f))
   } catch (err) { putBack(`writing failed (${err.code || err.message})`) }
-  const r = spawnSync(process.execPath, [GATE, '--inventory'], { cwd: REPO, encoding: 'utf8' })
+  const r = spawnSync(process.execPath, [GATE, '--inventory'], { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20 })
   if (r.status !== 0) {
     /* During --merge the result STAYS written (found on the first real trial merge, 28 Sep 26): what is left is the
        merging chat's own hand work — the printed lines re-applied (a new ruling's "Also read" home), a mark its new rows
@@ -786,7 +786,7 @@ if (args.includes('--move')) {
   } catch (err) { putBack(`writing failed (${err.code || err.message})`) }
   const landed = count(readFileSync(join(REPO, dest), 'utf8'), blockM), left = count(readFileSync(join(REPO, src), 'utf8'), blockM)
   if (landed !== 1 || left !== 0) putBack(`after writing, the block is in ${dest} ${landed} time(s) and still in ${src} ${left} time(s)`)
-  const r = spawnSync(process.execPath, [GATE, '--inventory'], { cwd: REPO, encoding: 'utf8' })
+  const r = spawnSync(process.execPath, [GATE, '--inventory'], { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20 })
   if (r.status !== 0) { console.error(r.stdout + r.stderr); putBack('the inventory was not clean after the move') }
   console.log('moved; the block landed once and the inventory is clean.')
   process.exit(0)
@@ -860,7 +860,7 @@ if (dry) { console.log('--dry-run: nothing written.'); process.exit(0) }
 
 writeFileSync(join(REPO, LIVE), newLive)
 writeFileSync(join(REPO, ARCHIVE), newArch)
-const r = spawnSync(process.execPath, [GATE, '--inventory'], { cwd: REPO, encoding: 'utf8' })
+const r = spawnSync(process.execPath, [GATE, '--inventory'], { cwd: REPO, encoding: 'utf8', maxBuffer: 256 << 20 })
 if (r.status !== 0) {
   writeFileSync(join(REPO, LIVE), live)
   writeFileSync(join(REPO, ARCHIVE), arch)

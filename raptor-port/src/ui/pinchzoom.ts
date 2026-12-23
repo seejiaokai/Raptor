@@ -91,6 +91,9 @@ export type PinchOpts = {
   onStart?: () => void
   /** called once the pinch has ended, on every path (the lift, a cancel, the clean-up) — before the zoom is written */
   onEnd?: () => void
+  /** called at each step of the fingers with the stretch just drawn: `k` times as big about the screen's `x`, then carried
+   *  `dx` across — for a caller that must work out where something now stands, so that it never measures (D991) */
+  onStretch?: (at: { k: number; x: number; dx: number }) => void
   /** other boxes drawn over the zoomed thing that must stretch with it while the fingers move — Quals' pinned heading
    *  row (unzoomed boxes, stretched about the same screen point, from their own top) */
   also?: () => (HTMLElement | null)[]
@@ -224,6 +227,7 @@ export function wirePinch(opts: PinchOpts): () => void {
       S = e.y0 - window.scrollY
     }
     const dyp = dy - S
+    opts.onStretch?.({ k: live.k, x: live.sx, dx })
     t.style.transformOrigin = `${live.ox}px ${live.oy}px`
     t.style.transform = `translate(${dx / s}px, ${dyp / s}px) scale(${live.k})`
     for (const a of live.also) {

@@ -206,7 +206,7 @@ running the script by hand.
 the thing has ended. For every `## Now` block and every line of `OUTSTANDING.md`'s priority list that says "waiting
 for … merge", read the named pull request's state now (`gh pr view <n> --json state`): one that has merged is retired
 or rewritten in the same change, or named to him if its residue is unclear. A line saying nothing is waiting is read
-against `gh pr list --state open` the same way: it goes stale silently (14 Nov 26: seven pull requests sat under one).
+against `gh pr list --state open` the same way: it goes stale silently.
 
 For each path the diff reports, confirm — by reading the live record that holds it (`HANDOFF.md`, `OUTSTANDING.md` or
 `raptor-port/docs/file-map.md`), not from memory:
@@ -217,8 +217,7 @@ For each path the diff reports, confirm — by reading the live record that hold
   `node raptor-port/scripts/backlog-archive.mjs <ID> --homes <file>` — never left in place as a "RESOLVED" note:
   1. Before it leaves, walk EVERY deliverable the item ever named — its oldest blocks included — and mark each done,
      filed as its own item, or dropped by a ruling: a status line's "the only thing left is X" is a summary, not a
-     check. Mark by adding a line after the item's last, never by editing its own lines (two moves were refused that
-     way, 10 Nov 26); a piece still open becomes a new item pointing at the archived one.
+     check. Mark by adding a line after the item's last, never by editing its own lines; a piece still open becomes a new item pointing at the archived one.
   2. Search the full rulings rows (`.claude/decisions-full/`) for the item's id named as a HOME, too: point each at
      `OUTSTANDING-ARCHIVE.md` first, or the gate refuses the move.
   3. The script leaves the item's line in the priority list, and the document check passes it: remove that line by
@@ -318,7 +317,7 @@ Same structure every time. Write "none" rather than dropping a line — stable s
   fresh chat has left after its start-up load, measured — one build to a slice where its scripts must be read whole.
   A build sized FULL has its reading of the code written to a plan file and committed before the first fix, and is
   split into chats from the start when the bug-check checklist's step 3 finds too little room — a batch of three or
-  more items is presumed to (13 and 17 Nov 26: the reading and the build alone filled 76% and 85%). An unattended run
+  more items is presumed to. An unattended run
   stays in one chat, saving its state at clean points and carrying on through compaction (D667, D867).
 - How a job ships is decided by the files it will change, checked against the "only notes" list of
   `raptor-port/docs/shipping-steps.md` — a size-tripwire raise changes a script and waits for "merge live".

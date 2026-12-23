@@ -1719,6 +1719,18 @@ flagged correctly and still swept the man out of the crew palette.
   whose only commitment is a timed absence would read free in every wave), and
   its inverse on a **non-flying day**, where with no bands to bucket into he
   must stay in `anyWave` or vanish from the strip.
+- **A man only standing by is free in the day's figures (owner D2858, 26 Nov 26).** That "the day's figures" takes in
+  "Free all day" and the free-crew strip, as well as "Aircrew tasked", is the agent's reading. All three read `dayTasked`,
+  whose `standbyFree` is on by default: an AVALON or BB row that does not fly tasks nobody (an SC SPARE never did), nor does
+  that standby's desk while no row of its kind flies that day. A row that flies, and its desk, are tasks as before (D1120,
+  D1997). A man not free all day and not away all day is judged wave by wave: `availByWave` asks `personBusy(d, id, true)`,
+  so standby hours close no wave (D2065) and a man standing by with half a day's leave is offered in the waves clear of it,
+  as anyone with that leave is. That a man with a sim as well, so tasked, is offered in the waves clear of the sim is the
+  agent's reading too. (The strip draws no SANS man, whatever `availByWave` answers.) **Not asked for `standbyFree`,
+  `dayEngaged` holds a man on such an AVALON or BB row or desk, but never an SC SPARE whose row does not fly;
+  `personBusy` gives the standby hours of all of them, that SPARE's too.** The ALL AVAIL crowd (`leavewar/sync.ts
+  availableFor`) reads both that way until [ALL-AVAIL-STANDBY] is built (D2614). Pins:
+  `engine/figures-standby-free.test.ts`, `engine/rulesfirst-2-standby.test.ts` W21, `ui/figures-standby-drawn.test.ts`.
 - `palette-html.ts`'s `offReason` takes the same `awayAllDay` filter, or a man
   carrying both an all-day and a half-day absence can have the half-day named
   as the reason his whole day is gone.

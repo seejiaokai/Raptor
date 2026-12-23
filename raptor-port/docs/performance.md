@@ -253,6 +253,15 @@ Grouped by area. Each is the short rule; the source has the full story.
 
 ### E. Leave War (the heavy grid — ~28k nodes)
 
+**The month lines (23 Dec 26, [LW-MONTH-EDGES] — D3024).** One 2px box a line, at most eleven, moved to its place by a transform,
+never one element's shadows (their painted area is the whole year); only the
+line passing the names is written; in a pinch where they are cut is worked out from the stretch (`pinchzoom.ts onStretch`),
+nothing measured (D991). Measured against the shadows it replaced, paired on the built bundle, CPU 4x, six runs each
+(`scripts/handpass/lw-monthline-perf.mjs`; median and range, ms). A pinch held for 90 steps on a phone: script 1,850
+[1,710–2,015] → 784 [658–816], raster 601 [576–627] → 533 [527–566]; paint 7,927 → 7,196, inside the spread, nearly all of it
+the grid's own. A year-long swipe on a phone or a desktop, and Ctrl+scroll on a desktop: every figure inside the run-to-run
+spread, no difference seen (a desktop swipe's paint 1,392 → 1,362). The time between frames: no difference seen anywhere.
+
 **The names as the schedule's puck (28 Oct 26, [LW-NAME-PUCKS] — D1468–D1471, D1476).** One node more a drawn name (the puck holding the name and its chip, where the bar and badge were two): measured paired on the built bundle at 4x CPU (`scripts/handpass/lw-name-pucks-perf.mjs`), the desktop grid 24,348 → 24,397 nodes and the phone's 11,178 → 11,276 (the row and its frozen copy); the tab opened to the names drawn 455–469 → 471–478 ms on a desktop and 1,057–1,557 → 1,080–1,471 ms on a phone, inside each size's own run-to-run spread. The day cells are untouched.
 
 **One bid redraws its own month, not the grid (23–24 Oct 26, M3 — [LW-MONTH-MEMO-UNPINNED]).** Measured in the unit grid (16 drawn rows, the redraw counter of `matrix-rows-memo.test.tsx`): one `setCell` drew 5,840 day cells again — every day of every drawn row — because four inputs every month is handed (`evKind`, the drawn days and their month slices, `lockedCols`) were rebuilt on every store change (keyed on `version`). Keyed now on what each reads (the period, the event types, the role, today — a bid leaves the period the same object, checked), and `PersonMonth` compares its own person's slices, then only its own days, a day the merge rebuilt with the same content read by content (`MatrixRows.tsx sameMonth`): after, 28 — February's days alone. The store's `version` no longer reaches a month; everything a month draws arrives in its props (a new day or new open dates replace `lockedCols` / the period — D1266 still holds). The built bundle's tap-to-bid timing is measured in the M3 walk. **WIDENED 30 Oct 26 ([LW-MONTH-MEMO-UNPINNED], the second
