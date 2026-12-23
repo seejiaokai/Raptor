@@ -22,10 +22,10 @@
    AND WHAT THE DAYS GIVEN BACK WILL CUT (owner D1023, 18 Oct 26 — "Ok as recommended"): each leave and each bid of his
    the Leave War's rules will cut there, one line each under the give-back, in the Leave War's own words (`cuts` — the
    caller's save tried and thrown away, ui/inputedit.tsx giveBackCuts). Nothing about the cut itself changes. */
-import { useEffect, useState, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { ordLabel } from '../engine/medical'
 import { clickedSurround } from './outside'
-import { useSheetFocus } from './sheetfocus'
+import { useSheet } from './sheetfocus'
 import { useNoTextUndoBehind } from './AskCard'
 
 export function UpchitConfirm({ who, dateLabel, effects, cuts = [], onSave, onCancel, deleting }: {
@@ -46,17 +46,9 @@ export function UpchitConfirm({ who, dateLabel, effects, cuts = [], onSave, onCa
   const [choice, setChoice] = useState<Record<number, 'keep' | 'remove'>>({})
   const ready = effects.leftovers.every((_: any, i: number) => !!choice[i])
   const span = (r: any) => r.date + (r.endDate ? ' – ' + r.endDate : '')
-  /* its own Escape = cancel THIS sheet only — capture, added after any parent
-     dialog's own listener, and the parent's (InputEditor) branches on the
-     sheet being open, so neither closes the dialog underneath */
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onCancel() } }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  })
-  /* the sheet takes the keyboard when it opens (W12 — ui/sheetfocus.ts) */
+  /* the sheet takes the keyboard when it opens, and Escape cancels it alone (ui/sheetfocus.ts) */
   const boxRef = useRef<HTMLDivElement>(null)
-  useSheetFocus(boxRef)
+  useSheet(boxRef, true, onCancel)
   return (
     /* role="presentation": the shade is nothing a screen reader should name; the sheet's ✕ and buttons take the keys */
     <div className="airpop upconf-pop" data-testid="upconf" role="presentation"

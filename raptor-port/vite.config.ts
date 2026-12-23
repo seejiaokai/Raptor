@@ -42,7 +42,8 @@ export default defineConfig(({ mode }) => ({
      (src/leavewar/LeaveWarPage.tsx, src/tracker/TrackerPage.tsx — ui/Shell.tsx names them; pagedownload.ts reads it). */
   build: { manifest: 'page-files.json' },
   test: {
-    globalSetup: './scripts/pc-record.mjs',
+    /* (the second reads the stylesheets once a run for the Escape checker: src/testing/layered.ts) */
+    globalSetup: ['./scripts/pc-record.mjs', './src/testing/layered.ts'],
     /* GitHub's unit legs (`--shard=k/n`, .github/workflows/deploy.yml) split the files by their measured time, not
        vitest's equal-count hash split, which put the heavy files on one machine ([CI-UNIT-SHARE-2-6], 21 Oct 26);
        without --shard (his PC, `npm test`) it is vitest's own order. src/testing/timed-sequencer.ts. */
@@ -75,9 +76,10 @@ export default defineConfig(({ mode }) => ({
           /* the marks guard ([WARN-HIDE-KEPT], 1 Oct 26): after every validate() of every test, each puck flag must
              belong to a warning of its own — src/testing/marks-guard.ts; the entry checker (the guard rail's step K7):
              no squadron or view change by press goes through with something open its door did not leave out, and
-             nothing opens behind a refusal — src/testing/entry-checker.ts; the history rule: what the change history
-             kept of every command, Undo and Redo is held against what it did to people's days — src/testing/history-rule.ts */
-          setupFiles: ['src/testing/marks-guard.ts', 'src/testing/entry-checker.ts', 'src/testing/history-rule.ts'],
+             nothing opens behind a refusal — src/testing/entry-checker.ts; everything over the page is in the one Escape list
+             — src/testing/escape-checker.ts; the history rule: what the change history kept of every command, Undo and Redo
+             is held against what it did to people's days — src/testing/history-rule.ts */
+          setupFiles: ['src/testing/marks-guard.ts', 'src/testing/entry-checker.ts', 'src/testing/escape-checker.ts', 'src/testing/history-rule.ts'],
           /* 20s like leavewar's, for the same reason: headroom on a slow
              shared runner, not a target. The default 5s failed main's deploy
              on 19 Aug 26 — a board.test.tsx test that runs ~1s locally timed

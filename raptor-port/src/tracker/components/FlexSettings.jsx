@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as core from '../app/core.js';
 import { fixedOrigin } from '../../ui/kbscroll';
+import { useStands } from '../../ui/sheetfocus';
 import { GearGlyph } from './Glyphs.jsx';
 import { useTrkFormCount } from './formcount.js';
 
@@ -63,32 +64,9 @@ function Body({ btn, close }) {
     if (first) first.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the keyboard goes in once, when the window opens; a later change of who may edit must not pull it back to the first box
   }, []);
-  /* Escape closes it — and only it: caught on the way down and stopped, so the Tracker's own Escape (the marking
-     pop-up, the search) never fires behind it. Not while another tab is up: the page is kept mounted (the Legend's
-     guard). While "Discard what you typed?" stands the key is the card's — its Escape is Keep editing — whichever of the
-     two listeners hears it first (G1-6b — the second Fable check's F7: both are on the document's way down). */
-  useEffect(() => {
-    const esc = e => {
-      if (e.defaultPrevented) return;
-      if (document.querySelector('.askcard')) return;
-      if (e.key !== 'Escape') return;
-      const pg = document.getElementById('page-tracker');
-      if (pg && !pg.classList.contains('on')) return;
-      e.stopPropagation(); e.preventDefault();
-      core.closeAsking('flexWinOpen', xBtn.current, close);
-    };
-    document.addEventListener('keydown', esc, true);
-    return () => document.removeEventListener('keydown', esc, true);
-  }, [close]);
-  /* Tab stays inside (design guide §2): round from the last stop to the first, and back */
-  const trap = e => {
-    if (e.key !== 'Tab' || !box.current) return;
-    const stops = [...box.current.querySelectorAll('button, input, [tabindex="0"]')].filter(x => !x.disabled);
-    if (!stops.length) return;
-    const i = stops.indexOf(document.activeElement);
-    if (e.shiftKey && i <= 0) { e.preventDefault(); stops[stops.length - 1].focus(); }
-    else if (!e.shiftKey && i === stops.length - 1) { e.preventDefault(); stops[0].focus(); }
-  };
+  /* Escape leaves it as its ✕ does, in its turn (ui/sheetfocus.ts); the question it may ask is the newer */
+  useStands(box, true, leave);
+  /* (Tab stays inside, design guide §2: the same list sees to it, since a scrim takes the page's presses) */
   const save = async () => {
     const nums = from.map(digits);
     const bad = core.flexProblem(nums);
@@ -106,8 +84,9 @@ function Body({ btn, close }) {
     <>
       {/* A tap outside closes it and does nothing else — the scrim takes it (the Legend's scrim), the ⚙ included */}
       <div className="tflexscrim" data-testid="trk-flex-scrim" role="presentation" onClick={leave} />
+      {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's one order of windows (ui/layers.ts), with its own backdrop and focus rules; this one hangs off its button over the Tracker's own scrim, layered on purpose */}
       <div className="tflexwin" id="trkFlexWin" data-testid="trk-flex" role="dialog" aria-modal="true" aria-label="Flex settings"
-        ref={box} style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined} onKeyDown={trap}>
+        ref={box} style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined}>
         <div className="tflex-hd">
           <span className="tflex-ttl">Flex settings<small>{admin ? 'admins only' : 'only an admin can change these'}</small></span>
           <button type="button" className="tflex-x" ref={xBtn} data-testid="trk-flex-x" title="Close" aria-label="Close Flex settings" onClick={leave}>✕</button>

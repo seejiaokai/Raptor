@@ -27,7 +27,8 @@
    THE SAVED-ROW REVEAL (state/view.ts INPREVEAL — kept whole from the first calendar): a commitment just saved, or
    brought back by Undo, opens its own day on its own month, ONCE; closing that day, opening another or leaving the
    calendar spends it, so a second visit does not open it again (Opus's read of the first build, step 0). */
-import { escCloses } from './sheetfocus'
+import { escCloses, useStands } from './sheetfocus'
+import { bringForward } from './winorder'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { INPUTS, isSansAvail } from '../engine/inputs'
 import { getTones, sansCommittedOn } from '../state/flyplan'
@@ -53,7 +54,6 @@ import { useMedia } from './usemedia'
 import { MonthJump } from './MonthJump'
 import { useVersion } from './useStore'
 import { KEYBOARD_MIN, screenBox } from './kbscroll'
-import { frontWin } from './floatwin'
 import { useGuardCloses } from './guard'
 
 /* THE PAGE'S SQUADRON AND ITS COLOURS — one place the page and its tests read (the reshape plan §3.2 A-ii): the SANS
@@ -159,7 +159,7 @@ export function SansCal({ lead }: { lead?: ReactNode } = {}) {
   /* ---- the reveal: spent once its day has been shown and left --------------------------------------------------- */
   const shown = useRef<typeof INPREVEAL>(null)
   const spendReveal = () => { if (shown.current && INPREVEAL === shown.current) clearInpReveal(); shown.current = null }
-  const showDay = (iso: string | null) => { if (shown.current && iso !== shown.current.iso) spendReveal(); setDayIso(iso) }
+  const showDay = (iso: string | null) => { if (shown.current && iso !== shown.current.iso) spendReveal(); setDayIso(iso); if (iso) bringForward('sansday') }
   /* the SANS day only shows things, so a pick or the view switch closes it by itself (his D2597): its state is this
      calendar's own, so its closer — the day's own ✕ — is handed to the guard for as long as a day is open (ui/guard.ts) */
   useGuardCloses('sansday', !!dayIso, () => showDay(null))
@@ -242,13 +242,10 @@ export function SansCal({ lead }: { lead?: ReactNode } = {}) {
       e.preventDefault()
       if (kb) { const [a, b] = kb.anchor <= kb.end ? [kb.anchor, kb.end] : [kb.end, kb.anchor]; setKb(null); openSansAdd(a, b) }
       else showDay(iso)
-    } else if (e.key === 'Escape') {
-      if (kb) { e.preventDefault(); e.stopPropagation(); setKb(null) }
-      /* the day only while it is the window in front (the bug check of 3 Nov 26, W1 S01 — the Inputs calendar's twin): with
-         the settings or the Calendar window in front, the key is the shell's, which closes the front one */
-      else if (dayIso) { if (frontWin() && frontWin() !== 'sansday') return; e.preventDefault(); e.stopPropagation(); showDay(null) }
     }
   }
+  /* a run of dates picked by the keys is let go by Escape too, after every window (the Inputs calendar's twin) */
+  useStands(gridRef, !!kb, () => setKb(null), { inPlace: true, at: 0 })
 
   /* ---- ON A PHONE THE MONTH TAKES THE FULL SCREEN (D664): the week rows share the height from under the top rows to the
      foot of the screen — measured from what the browser really shows, and measured again when that changes (its own
@@ -313,7 +310,7 @@ export function SansCal({ lead }: { lead?: ReactNode } = {}) {
               read as the day-flying sun beside it. Admins only; everyone has the line below. */}
           {isAdmin() && (
             <button type="button" className="abtn sc-gear" data-testid="sc-gear" title="SANS calendar settings — day colours, the late cut-off, the Calendar"
-              aria-label="SANS calendar settings" onClick={() => { openWinFor('sans', sansCalUnit()); setSansSet(true); notify() }}><GearIcon /></button>
+              aria-label="SANS calendar settings" onClick={() => { openWinFor('sans', sansCalUnit()); setSansSet(true); notify(); bringForward('sansset') }}><GearIcon /></button>
           )}
         </div>
         <div className="sc-sub">

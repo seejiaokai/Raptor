@@ -23,7 +23,7 @@ import { carryTimeRed } from './timegap-paint'
 import { DRAFTSEDIT, setDraftsEdit, OILLIST } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
-import { useSheetFocus, useEscClose } from './sheetfocus'
+import { useSheet } from './sheetfocus'
 import { draftsDrawn } from './windrawn'
 import { useGuardOpen } from './guard'
 import { closingForDoor } from '../state/guard'
@@ -47,8 +47,7 @@ export function DraftsModal() {
      before the early return, as hooks must be */
   const boxRef = useRef<HTMLDivElement>(null)
   const up = draftsDrawn()   // !!DRAFTSEDIT && !(SESSION && !canEditSched()) && CURPAGE === 'editsched' — the one predicate the guard reads too (ui/windrawn.ts)
-  useSheetFocus(boxRef, up)
-  useEscClose(boxRef, up, () => { setNm(null); setDraftsEdit(null); notify() })
+  useSheet(boxRef, up, () => { setNm(null); setDraftsEdit(null); notify() })
   /* …and a door closes it the same way, a name half typed in the box let go (step KR — his D2825; the plan §3's `drafts`
      row). The box is left first, while the squadron is still in view (KR-2's closing step), so a name it takes renames
      this day's plan, as leaving the box does; one it refuses is dropped silently (closingForDoor, in commitName) */

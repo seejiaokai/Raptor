@@ -1,11 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as core from '../app/core.js';
+import { useTrkWindow } from './useTrkWindow.js';
 import { isComposing } from './keys.js';
 import { DateBox } from './DateBox.jsx';
 import { useTrkFormCount } from './formcount.js';
 /* Restore wears the app's drawn Reset arrow in place of its typed one, as Reset layout does (owner D1792 (c), 8 Nov 26 — "put back") */
 import { ResetGlyph, SrchGlyph } from './Glyphs.jsx';
 import { edgeAutoScroll } from '../../ui/edgescroll';
+import { escHeld } from '../../ui/sheetfocus';
 import { markLand, paintLand } from '../../ui/lift';
 
 /* ---------- generic in-page dialog (uiConfirm / uiPrompt / uiAlert / uiChoice) ---------- */
@@ -112,6 +114,7 @@ function DlgButtons({ d, cancel, ok }) {
 }
 
 export function DlgModal() {
+  useTrkWindow('dlgModal');
   const d = core.dlg;
   const [val, setVal] = useState('');
   const [q, setQ] = useState('');
@@ -198,7 +201,7 @@ export function DlgModal() {
           the details window (90/91), so Export's "Tick at least one syllabus."
           was drawn behind the window that asked it ([HUMAN-RETEST] Fable #6,
           23 Sep 26). Raptor's own overlays (400+) stay above the whole tab. */}
-      {/* role="presentation": the shade, not a control — a tap on it answers "no", as Escape does (core.handleEscapeKey) */}
+      {/* role="presentation": the shade, not a control — a tap on it answers "no", as Escape does (useTrkWindow.js) */}
       <div className="overlay" id="dlgOverlay" style={{ zIndex: 100, display: 'block' }} role="presentation" onClick={cancel}></div>
       {/* named by its own question (dlgMsg), which is what a screen reader says on opening it */}
       <div className="modal" id="dlgModal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="dlgMsg" onKeyDown={trapTab} style={{ zIndex: 101, width: 'min(420px, 92vw)', display: 'block' }}>
@@ -209,7 +212,7 @@ export function DlgModal() {
           <input id="dlgInput" ref={inputRef} style={{ width: '100%', marginBottom: 12 }} value={val}
             placeholder={d.placeholder || undefined}
             onChange={e => setVal(e.target.value)}
-            /* Escape is left to the app's own handler (core.handleEscapeKey), which
+            /* Escape is left to the app's one list (useTrkWindow.js), which
                closes this dialog and stops. Cancelling here as well let the same
                press carry on to the document and shut the editor underneath. */
             onKeyDown={e => { if (e.key === 'Enter' && !isComposing(e)) ok(); }} />
@@ -222,6 +225,7 @@ export function DlgModal() {
 
 /* ---------- inline ball editor (Edit poke-ball) ---------- */
 function EditModalInner({ id }) {
+  useTrkWindow('editModal');
   const ev = core.byid[id];
   const d = core.infoFor(id);
   const [text, setText] = useState(ev.label || ev.id);
@@ -281,6 +285,7 @@ export function EditModal() {
 
 /* ---------- event info editor ---------- */
 function InfoModalInner({ id }) {
+  useTrkWindow('infoModal');
   const init = core.infoFor(id);
   const [name, setName] = useState(init.name || '');
   const [fmtV, setFmtV] = useState(init.fmt || '');
@@ -305,7 +310,7 @@ function InfoModalInner({ id }) {
       {/* above #showAllPanel (81) so it can never open behind the Show All list */}
       {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does; with two boxes
           changed it asks "Discard what you typed?" first (his D3413 140 A, D3613 121 A — G1-6b, core.js closeAsking) */}
-      <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.closeAsking('infoId', null, core.closeInfo)}></div>
+      <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.leaveForm('infoId')}></div>
       <div className="modal" id="infoModal" style={{ zIndex: 91, width: 'min(440px,94vw)', display: 'block' }}>
         <h2 id="infoTitle">{id} — details</h2>
         <div className="field"><label htmlFor="ifName">Name</label><input id="ifName" style={{ flex: 1 }} value={name} onChange={e => setName(e.target.value)} /></div>
@@ -332,6 +337,7 @@ export function InfoModal() {
 
 /* ---------- syllabus editor (raw JSON) ---------- */
 function SylModalInner() {
+  useTrkWindow('sylModal');
   const [text, setText] = useState(() => JSON.stringify(core.SYL, null, 1));
   const [err, setErr] = useState('');
   const save = async () => { const e = await core.saveSylText(text); if (e) setErr(e); };
@@ -392,6 +398,7 @@ const ORD_MODES = {
   },
 };
 function OrdModalInner({ mode }) {
+  useTrkWindow('ordModal');
   const cfg = ORD_MODES[mode] || ORD_MODES.syllabus;
   const [list, setList] = useState(() => cfg.read());
   /* THE DRAG (D922, D924). One pointer machine for a finger and a mouse, the shape of a day's notes on the Inputs
@@ -454,7 +461,7 @@ function OrdModalInner({ mode }) {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', cancel);
-      window.removeEventListener('keydown', key, true);
+      letGo();
       window.removeEventListener('blur', lost);
       dragEnd.current = null;
       setDrag(null); setOver(null);
@@ -468,12 +475,11 @@ function OrdModalInner({ mode }) {
     const up = ev => { if (ev.pointerId === pid) end(true); };
     const cancel = ev => { if (ev.pointerId === pid) end(false); };
     const lost = () => end(false);                // the window lost focus mid-carry (F2)
-    /* Escape ends the drag, not the window (heard before the Tracker's own Escape, which would close it) */
-    const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); end(false); } };
+    /* Escape ends the drag, not the window: what is in the hand is the newest thing (ui/sheetfocus.ts) */
+    const letGo = escHeld(() => end(false));
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
-    window.addEventListener('keydown', key, true);
     window.addEventListener('blur', lost);
     dragEnd.current = end;
     hoverAt(x0, y0);
@@ -587,6 +593,7 @@ export function OrdModal() {
    default). The ids keep their `copy` prefix — the mechanism is the same copy
    the "Save a copy" dialog made; only its job widened. */
 function CopyModalInner() {
+  useTrkWindow('copyModal');
   const ids = core.orderedSylIds();          /* copyPick keys by syllabus id (§9) */
   const picked = ids.filter(id => core.copyPick[id]).length;
   /* A FORM OF THREE BOXES (the fix round's item 5, chat 325 — Astra's first-run claim; his D3349, D3613: every window with
@@ -599,8 +606,9 @@ function CopyModalInner() {
   useTrkFormCount('copyOpen', now, opened);
   return (
     <>
-      {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does */}
-      <div className="overlay" id="copyOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={core.closeCopy}></div>
+      {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does: with two boxes changed
+          both ask "Discard what you typed?" first (core.js leaveForm); Cancel never */}
+      <div className="overlay" id="copyOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.leaveForm('copyOpen')}></div>
       <div className="modal" id="copyModal" aria-label="Export" style={{ zIndex: 91, width: 'min(460px, 92vw)', display: 'block' }}>
         <div style={{ fontWeight: 600, marginBottom: 10 }}>Export</div>
         <div className="mini" style={{ marginBottom: 10 }}>

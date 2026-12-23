@@ -692,7 +692,8 @@ it('first the list, then the board', () => {
   try {
     ring()
     expect(esc()).toBe(false)
-    expect(heard).not.toHaveBeenCalled()
+    /* heard on the window as a press already answered, never as one to answer (22 Dec 26: what counts presses there must know of it) */
+    expect(heard.mock.calls.map(([e]) => (e as Event).defaultPrevented)).toEqual([true])
     expect(list()).toBeNull()
     expect(SBDAY).toBe(1)
     expect(find('#schedBoard:not([hidden])')).toBeTruthy()

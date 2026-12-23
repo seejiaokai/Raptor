@@ -7,6 +7,8 @@
    Reset while editing (the mock-up's per-setting Reset). The RULES MODIFIED stamp on the schedule pages went in D1098 (21 Oct 26); the strip here is the only mark. */
 import { PenIcon, SrchIcon } from './icons'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { hang, tabEnds, underRight } from './hang'
 import { VCONF, SHIFT_HARD, RULE_SPEC, RULE_STD, KIND_LABEL, ruleFmt, ruleParse, ruleOff, kindOff, rulesOffCount, rulesCheckedOffCount, rulesSave, rulesReset } from '../engine/rules'
 import { WARN, validate, lgFired } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
@@ -14,10 +16,12 @@ import { setLgEdit, lgCanEdit, canEditSched, LGEDIT } from '../state/auth'
 import { useGuardCloses } from './guard'
 import { useSquadronChanged } from './squadronchange'
 import { pageUnit } from '../state/perms'
+import { bringForward } from './winorder'
 import { openWinFor } from '../state/cutoff'
 import { esc } from '../state/view'
 import { notify } from '../state/store'
 import { useVersion } from './useStore'
+import { useStands } from './sheetfocus'
 import { lgSettings, lgChecks, lgChkName, lgKinds, LG_TIER, type LgSet, type LgChk } from './logic-html'
 import { setInpSet, setSansSet } from './pops'
 import { missionTracking, setMissionTracking } from '../engine/insights-config'
@@ -180,6 +184,7 @@ function logicBody(LGQ: string, LGF: LgFilter) {
   return { html, firedN }
 }
 
+// eslint-disable-next-line react-doctor/no-giant-component -- the page's bar, its Filter, its search and the settings being edited share one set of state and refs; split, its hooks and the order its effects run in would move
 export function LogicPage() {
   useVersion()
   const [LGQ, setLGQ] = useState('')
@@ -191,6 +196,10 @@ export function LogicPage() {
   const barRef = useRef<HTMLDivElement>(null)
   const fBtnRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  /* THE MENU IS DRAWN ON THE PAGE, NOT IN THE BAR (chat 530, 23 Dec 26; ui/hang.ts): the bar is pinned and frosted, so it has a layer of its
+     own, and a menu inside it opened behind a window that was up already: the press seemed to do nothing */
+  const filtRef = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => (menu && menuRef.current && filtRef.current ? hang(menuRef.current, filtRef.current, underRight()) : undefined), [menu])
 
   /* D561: the page scrolls under Shell's sticky bar. Measure only its size,
      on mount/resize, without repainting the rules or following each scroll. */
@@ -231,16 +240,16 @@ export function LogicPage() {
   useEffect(() => {
     if (!menu) return
     const onDown = (e: PointerEvent) => { const t = e.target as Node; if (!menuRef.current?.contains(t) && !fBtnRef.current?.contains(t)) setMenu(false) }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMenu(false); fBtnRef.current?.focus() } }
     document.addEventListener('pointerdown', onDown, true)
-    document.addEventListener('keydown', onKey, true)
     ;(menuRef.current?.querySelector('[aria-checked="true"]') as HTMLElement | null)?.focus()
-    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey, true) }
+    return () => document.removeEventListener('pointerdown', onDown, true)
   }, [menu])
+  useStands(menuRef, menu, () => { setMenu(false); fBtnRef.current?.focus() })
   const menuKeys = (e: React.KeyboardEvent) => {
+    const items = [...(menuRef.current?.querySelectorAll('[role="menuitemradio"]') || [])] as HTMLElement[]
+    if (tabEnds(e, items, () => { setMenu(false); fBtnRef.current?.focus() })) return
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
-    const items = [...(menuRef.current?.querySelectorAll('[role="menuitemradio"]') || [])] as HTMLElement[]
     const i = items.indexOf(document.activeElement as HTMLElement)
     items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus()
   }
@@ -380,7 +389,7 @@ export function LogicPage() {
         if (!canEditSched()) return
         /* stamped with the squadron in view as it opens (step A, R-O5) */
         if (b.dataset.lgopen === 'sans') { openWinFor('sans', null); setSansSet(true) } else { openWinFor('inputs', null); setInpSet(true) }
-        notify()
+        notify(); bringForward(b.dataset.lgopen === 'sans' ? 'sansset' : 'inputsset')
         return
       }
       /* one setting back to the squadron standard — the changed value shows changed, so no note says it (D850) */
@@ -436,16 +445,16 @@ export function LogicPage() {
         <h1 className="lgttl">Logic</h1>
         <div className="searchbox"><SrchIcon /><input id="lgSearch" placeholder="Search" aria-label="Search the rules"
           value={LGQ} onChange={e => setLGQ(e.target.value)} /></div>
-        <span className="lgfilt">
+        <span className="lgfilt" ref={filtRef}>
           <button type="button" ref={fBtnRef} className={'abtn' + (LGF !== 'all' ? ' on' : '')} id="lgFilterBtn"
             aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>{LGF === 'all' ? 'Filter' : FILTER_WORD[LGF]}</button>
-          {menu && <div className="lgmenu" id="lgFilters" role="menu" aria-label="Show" ref={menuRef} onKeyDown={menuKeys}>
+          {menu && createPortal(<div className="lgmenu onpage" id="lgFilters" role="menu" aria-label="Show" ref={menuRef} onKeyDown={menuKeys}>
             {FILTERS.map(f =>
               <button key={f} type="button" role="menuitemradio" aria-checked={LGF === f} className={'lgmi' + (LGF === f ? ' on' : '')} data-lgf={f}
                 onClick={() => { setLGF(f); setMenu(false); fBtnRef.current?.focus() }}>
                 {FILTER_WORD[f]}{f === 'fired' ? ` (${b.firedN})` : ''}
               </button>)}
-          </div>}
+          </div>, document.body)}
         </span>
         <button type="button" className="abtn" id="lgEdit" hidden={!admin || editing}
           onClick={() => { setLgEdit(true); notify(); HOOKS.toast('Editing rules — the schedule rechecks as you type') }}><PenIcon />Edit</button>

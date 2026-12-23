@@ -10,6 +10,7 @@ import { withThird, PID } from '../test-support/msq-world'
 import { $, tid, app, doing, escape, goLeaveWar, guardTeardown, press, settle, typeIn } from '../test-support/msq-guard-testkit'
 import { DAYSWIN, OILLIST, setDaysWin, setOilList } from './pops'
 import { openDayPanel } from '../leavewar/ui/daypanelopen'
+import { standsAt } from './layers'
 import * as W from '../leavewar/state/store'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -108,6 +109,66 @@ describe('a box he can type in, on the page behind', () => {
   })
 })
 
+/* A WINDOW THAT LEAVES THE GRID WORKING COMES FORWARD WHEN IT IS PRESSED (his D641, D2112; walk W2's E-05, 23 Dec 26): older than the Calendar,
+   it stayed behind it however often it was pressed, and the Calendar closed first */
+describe('an older Leave War window, pressed, is in front of the Calendar and closes first', () => {
+  const inFront = async (win: string, on: string) => {
+    const z = (t: string) => standsAt(tid(t)!)!
+    await calendar()
+    expect(z('win-days'), 'the premise: the Calendar, the newer, is over it').toBeGreaterThan(z(win))
+    await press($(`[data-testid="${win}"] ${on}`), 'a word in it')
+    expect(z(win)).toBeGreaterThan(z('win-days'))
+    await escape()
+    expect([!!tid(win), !!DAYSWIN]).toEqual([false, true])
+  }
+  it('Selected days', async () => { await app('hunter'); await goLeaveWar(); await drag(); await inFront('select-sheet', '.bidsheet-hd') })
+  it('Required figures for the picked days', async () => {
+    await app('hunter'); await goLeaveWar()
+    const cells = [...document.querySelectorAll<HTMLElement>('[data-testid^="req-p-2026-07-"], [data-testid^="req-w-2026-07-"]')], a = cells[0]!, b = cells[1]!
+    expect(!!a && !!b, 'the premise: the Required rows are drawn').toBe(true)
+    ;(document as any).elementFromPoint = () => b
+    await act(async () => {
+      const p = { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 5, button: 0 }
+      a.dispatchEvent(new PointerEvent('pointerdown', p))
+      window.dispatchEvent(new PointerEvent('pointermove', { ...p, clientX: 40 })); window.dispatchEvent(new PointerEvent('pointerup', p))
+      await new Promise(r => setTimeout(r, 2))
+    })
+    await settle()
+    ;(document as any).elementFromPoint = () => null
+    await inFront('req-panel', '.bidsheet-hd')
+  })
+  it('a man\'s window', async () => {
+    await app('hunter'); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances'); await press($('[data-testid^="bal-name-"]'), 'a name')
+    await inFront('person-window', '.bidsheet-hd')
+  })
+  it('Grades', async () => {
+    await app('hunter'); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances')
+    await press([...document.querySelectorAll('#page-leavewar button')].find(b => b.textContent?.startsWith('Grades')) ?? null, 'Grades…')
+    await inFront(document.querySelector('.bidsheet.nonmodal')!.getAttribute('data-testid')!, '.bidsheet-hd')
+  })
+  it('a grade carried by its grip: Escape puts it back, the window stays, and letting go moves nothing (D1581)', async () => {
+    await app('hunter'); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances'); await press(tid('bal-grades'), 'Grades…')
+    const ids = () => [...document.querySelectorAll<HTMLElement>('.gw-row[data-gid]')].map(n => n.dataset.gid)
+    const was = ids(), rows = [...document.querySelectorAll<HTMLElement>('.gw-row[data-gid]')]
+    expect(rows.length).toBeGreaterThan(1)
+    ;(document as any).elementFromPoint = () => rows[0]
+    await act(async () => { fireEvent.pointerDown(rows.at(-1)!.querySelector('button')!, { button: 0 }) })
+    await act(async () => { window.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 0 })) })
+    await escape()
+    expect(ids().length, 'the window stays').toBe(was.length)
+    await act(async () => { window.dispatchEvent(new MouseEvent('pointerup')) })
+    expect(ids()).toEqual(was)
+    ;(document as any).elementFromPoint = () => null
+  })
+  it('a day of the grid asked for again: that day\'s window', async () => {
+    await app('hunter'); await goLeaveWar(); await doing(() => { openDayPanel(day) }); await calendar()
+    await doing(() => { openDayPanel(day) }); await escape()
+    expect([!!tid('win-lwday'), !!DAYSWIN]).toEqual([false, true])
+    await doing(() => { openDayPanel(day) }); await calendar(); await doing(() => { openDayPanel('2026-07-22') }); await escape()
+    expect([!!tid('win-lwday'), !!DAYSWIN]).toEqual([false, true])
+  })
+})
+
 /* ROW 14: what stands in front is what Escape closes. A blocking window opened over a floating one is drawn over it (`raised`);
    a floating window opened over that one is drawn over both, and so on, in the order they came forward. */
 describe('row 14: the eye reads the same order as the keys', () => {
@@ -116,7 +177,7 @@ describe('row 14: the eye reads the same order as the keys', () => {
     const own = Number(el.style.zIndex)
     if (own) return own
     if (el.matches('.bidsheet')) return el.classList.contains('raised') ? 481 : 80
-    return el.classList.contains('front') ? 411 : 410
+    return 411
   }
   const events = async () => {
     await press(tid('settings-open'), 'the gear')

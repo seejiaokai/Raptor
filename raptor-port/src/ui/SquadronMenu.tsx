@@ -110,7 +110,8 @@ export function SquadronMenu({ num }: { num: string }) {
         onKeyDown={e => { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); setOpen({ keyboard: true }) } }}>
         <TalonMark num={num} menu />
       </button>
-      {shown && phone && <span className="sqm-dim" style={at ? { top: at.top } : undefined} aria-hidden="true" />}
+      {/* a tap on the dimmed page closes the list and presses nothing else (walk W3, 23 Dec 26: the shade is drawn in here, so the press outside, below, took it for the list's own) */}
+      {shown && phone && <span className="sqm-dim" style={at ? { top: at.top } : undefined} aria-hidden="true" onClick={() => setOpen(null)} />}
       {shown && <div className={'sb-moremenu sqm-panel' + (phone ? ' sheet' : '')} id="sqnMenu" role="menu" aria-label="Schedules"
         ref={panel} onKeyDown={move} style={at ? (phone ? { top: at.top } : { left: at.left, top: at.top }) : { visibility: 'hidden' }}>
         <h5 className="sqm-head">Schedules</h5>

@@ -35,7 +35,7 @@ import { setWaveEdit } from './pops'
 import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { clickedOutside } from './outside'
-import { useSheetFocus, useEscClose } from './sheetfocus'
+import { useSheet } from './sheetfocus'
 import { waveTplDrawn } from './windrawn'
 import { EYE_INNER } from './glyphs'
 
@@ -55,8 +55,7 @@ export function WaveTplModal() {
      opened it ([WINDOWS-KEEP-KEYS], [BOARD-MODALS-ESCAPE] — ui/sheetfocus.ts); before the early return, as hooks must be */
   const boxRef = useRef<HTMLDivElement>(null)
   const open = waveTplDrawn()   // WAVEEDIT && !(SESSION && !canEditSched()) — the one predicate the guard reads too (ui/windrawn.ts)
-  useSheetFocus(boxRef, !!open)
-  useEscClose(boxRef, !!open, () => { setWaveEdit(false); notify() })
+  useSheet(boxRef, !!open, () => { setWaveEdit(false); notify() })
   /* GATE THE WHOLE EDITOR ON THE ROLE, not just the two admin-gated openers
      (bug hunt, 31 Aug 26 — point-2 authority sweep). The + Wave ⚙ and the Admin
      button both refuse a member, but the flag they set (WAVEEDIT) is NOT cleared

@@ -7,6 +7,7 @@ import { moveSectionTo } from '../state/store'
 import { setSecDefOffer } from './pops'
 import { liftOn, liftOff, markLand } from './lift'
 import { shownTop } from './edgescroll'
+import { escHeld } from './sheetfocus'
 
 /* ---- dragging to reorder, in place (owner, 8 Aug 26; sections + wave blocks
    added 29 Aug 26 pt.3, replacing the Arrange sheet) ------------------------
@@ -71,6 +72,7 @@ export const rowEdge = (top: number, bot: number) => Math.min(72, Math.max(0, bo
    press, so a pinch whose first finger landed on a grip was also carrying that row, and dropped it at the lift. The
    board's pinch (SchedBoard.tsx, ui/pinchzoom.ts onStart) calls this to drop every live grip drag, moving nothing. */
 const LIVE_CLEARS = new Set<() => void>()
+/** put the carried row or section back, and write nothing: Escape's, and anybody's who takes the ground from under a carry (as a puck, ui/drag.ts dropDragInHand) */
 export function cancelRowDrags() { LIVE_CLEARS.forEach(c => c()) }
 export function wireRowDrag(el: HTMLElement) {
   let from = ''          // an mv: address (row or wave), '' when not an mv drag
@@ -152,12 +154,14 @@ export function wireRowDrag(el: HTMLElement) {
     raf = 0; vel = 0; scroller = null
   }
 
+  let letGo = () => {}
   const clear = () => {
     /* rowdrag/secdrag are STATE classes now (they recolour the grip); the box
        is the shared .lift, so both come off together — liftOff also ends a
        landing flash still running on this element, which a re-lift would
        otherwise inherit. */
     if (carry) { carry.classList.remove('rowdrag', 'secdrag'); liftOff(carry) }
+    letGo(); letGo = () => {}
     if (over) over.classList.remove('rowdrop', 'secdrop')
     carry = null; over = null; from = ''; fromSec = ''; kind = ''
     stopScroll()
@@ -235,6 +239,8 @@ export function wireRowDrag(el: HTMLElement) {
       kind = from.slice(3).split('.')[0]
       carry = row; row.classList.add('rowdrag'); liftOn(row)
     }
+    /* the newest thing there is while it is in the hand: Escape puts it back and letting go moves nothing (his D1581; as a puck, ui/drag.ts) */
+    letGo = escHeld(cancelRowDrags)
     try { grip.releasePointerCapture?.(e.pointerId) } catch { /* mouse: nothing to release */ }
     /* the surface this drag can reach off-screen ends of, and the loop that
        scrolls it while the finger holds an edge */
@@ -323,7 +329,7 @@ export function wireRowDrag(el: HTMLElement) {
   document.addEventListener('pointerup', onUp)
   document.addEventListener('pointercancel', onUp)
   return () => {
-    LIVE_CLEARS.delete(clear)
+    LIVE_CLEARS.delete(clear); letGo()
     el.removeEventListener('pointerdown', onDown)
     document.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerup', onUp)

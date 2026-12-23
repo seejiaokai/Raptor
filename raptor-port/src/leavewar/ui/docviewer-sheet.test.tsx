@@ -12,6 +12,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Sheet } from './Sheet'
 import { DocViewer } from '../../ui/DocViewer'
+import { escCloses } from '../../ui/sheetfocus'
 import { DOCVIEW, setDocView } from '../../ui/pops'
 import { initStore, notify } from '../../state/store'
 import { docAdd } from '../../state/docs'
@@ -74,10 +75,11 @@ describe('the document viewer opened over a Leave War window, on a touch screen'
     const pop = document.createElement('div'); pop.className = 'airpop upconf-pop'
     const btn = document.createElement('button'); const hit = vi.fn(); btn.addEventListener('click', hit); pop.appendChild(btn)
     document.body.appendChild(pop)
+    const off = escCloses(() => pop, () => {})   // it stands in the app's one list, as every pop-up of the app's does (22 Dec 26)
     act(() => { tap(btn) })
     expect(hit).toHaveBeenCalledTimes(1)
     expect(onClose).not.toHaveBeenCalled()
-    pop.remove()
+    off(); pop.remove()
   })
   /* TAB GOES ROUND THE VIEWER, NOT THE WINDOW BEHIND ([LW-VIEWER-TAB], found by the doc-chip read, 2 Nov 26). The window's own
      Tab keeping was heard first and pulled the keys into the window; the viewer's then pulled them back to its first button —

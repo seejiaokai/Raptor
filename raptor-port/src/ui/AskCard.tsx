@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
    it"; which questions, D1627 and D1628, 4 Nov 26). The card is the input window's ✕ card (`.inped-xask`) made to hang
@@ -108,6 +109,10 @@ function swallowRest(id: number): void {
    right or middle press, or a finger after a mouse, on the same spot is a press off the card like any other). */
 const DOUBLE_MS = 400, DOUBLE_PX = 24
 interface Press { x: number; y: number; end: number | null; kind: string; button: number; id: number }
+/* WHEN HE PRESSED, not when the page got round to hearing it (walk W5's G5-02, 23 Dec 26): an answer that changes the squadron keeps the page busy,
+   and the second tap, made 60 to 180 ms after the first, was heard 0.6 to 0.8 s after it. The browser writes the time on the press itself; a
+   made-up press that carries another clock's time is taken as made when heard */
+const madeAt = (e: Event): number => { const now = performance.now(); return e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now }
 let lastPress: Press | null = null
 let live: Press | null = null
 let liveOff = 0
@@ -130,7 +135,7 @@ if (typeof window !== 'undefined') {
      Pinned by askcard-twofix-{astra,opus}.test.tsx and askcard-letgo-once.test.tsx.) */
   window.addEventListener('pointerup', e => {
     if (!lastPress || e.isPrimary === false || e.pointerId !== lastPress.id || lastPress.end !== null) return
-    lastPress.end = performance.now()
+    lastPress.end = madeAt(e)
     hear(lastPress)
   }, true)
   /* (a click the keyboard made — Enter or Space, `detail` 0 — is a key: a card it raises has no raising press. A
@@ -146,32 +151,32 @@ if (typeof window !== 'undefined') {
    with its "Quals" link where Discard stood — took the second tap of the same double tap. So once an answer is pressed by
    a pointer, the next press is eaten whole (`swallowRest`) when it comes within ANSWER_TWIN_MS of that press's let-go,
    within DOUBLE_PX of where it went down, by the same kind of pointer and button — the twin rule above, for the card's
-   answers. Any other press ends it and goes through; so does the time running out. A key's answer has no twin. */
+   answers. Any other press ends it and goes through, one made after that time too: the time is asked of the press, never kept by a
+   timer, which would run out while the page is busy. A key's answer has no twin. */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
 // eslint-disable-next-line react-doctor/only-export-components -- it reads the press this file's own twin rule keeps (lastPress, live); moved out, that press record would have to leave its one home and be shared by two files
 export function eatAnswerTwin(): void {
-  answerOff?.()
+  /* (asked again for the same answer, or after its press is over: nothing changes) */
   const p = lastPress
   if (!p || p.end === null || live !== p) return
+  answerOff?.()
   const until = p.end + ANSWER_TWIN_MS
   const down = (e: PointerEvent) => {
     off()
     if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button) return
-    if (performance.now() > until || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_PX) return
+    if (madeAt(e) > until || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_PX) return
     /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
     e.stopImmediatePropagation()
     if (e.cancelable) e.preventDefault()
     swallowRest(e.pointerId)
   }
-  const timer = window.setTimeout(() => off(), Math.max(0, until - performance.now()))
   /* (a key pressed meanwhile is something else he did — Escape raising a card again at the same place — so the next press
      is an ordinary one: a key ends it, as a key ends the raising press's twin above) */
   const key = () => off()
   const off = () => {
     if (answerOff !== off) return
     answerOff = null
-    window.clearTimeout(timer)
     window.removeEventListener('pointerdown', down, true)
     window.removeEventListener('keydown', key, true)
   }
@@ -179,6 +184,10 @@ export function eatAnswerTwin(): void {
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('keydown', key, true)
 }
+/* EVERY QUESTION'S ANSWER, NOT "DISCARD"'S ALONE (walks W2 and W3, 23 Dec 26: "Keep editing" twice switched on what stood under it, "Back" twice
+   changed the day behind): the app's one list says when a thing that took the page away was closed by a press in it, a card, a question
+   sheet, a window with a shade */
+onAnswered(eatAnswerTwin)
 /** the eater above ended now, whatever is left of its half second — module state that outlives a page, so the test
  *  set-ups end it between tests (test-support/msq-guard-testkit.ts guardTeardown; the OIL test file's afterEach): a test
  *  ending on an answer must never eat the next test's first press (G1-fix3 item 5 — the third reads' Opus F3) */
@@ -259,7 +268,7 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
       if (!twinChecked) {
         twinChecked = true
         if (raiser && raiser.end !== null && e.pointerType === raiser.kind && e.button === raiser.button
-          && performance.now() - raiser.end < DOUBLE_MS && Math.hypot(e.clientX - raiser.x, e.clientY - raiser.y) < DOUBLE_PX) return
+          && madeAt(e) - raiser.end < DOUBLE_MS && Math.hypot(e.clientX - raiser.x, e.clientY - raiser.y) < DOUBLE_PX) return
       }
       cancelRef.current?.()
     }
@@ -282,38 +291,25 @@ export interface AskCardProps {
   sub?: ReactNode
   /** the answers, right-aligned: the safe one last, filled, holding the keyboard */
   children: ReactNode
-  /** Escape anywhere on the page answers the card so (its safe answer), wherever the keyboard is — for a card in a sheet
-   *  that leaves Escape to it (the Leave War's Sheet does while a card stands in it) */
-  onEscape?: () => void
   /** look A, "Panel" (his D3614): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
    *  makes it every card's look (the G1-2 brief's Fable check F7) */
   look?: 'panel'
 }
 
-/* TAB AND SHIFT+TAB GO ROUND THE CARD'S OWN ANSWERS (the design guide's keyboard rules; round 15, row 10): "Delete Ranger?" let
-   Tab walk into the window behind while the question stood. Held here, so every question card has it */
-function holdTab(e: React.KeyboardEvent<HTMLElement>): void {
-  if (e.key !== 'Tab') return
-  const btns = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
-  if (!btns.length) return
-  const i = btns.indexOf(document.activeElement as HTMLButtonElement)
-  e.preventDefault()
-  btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]!.focus()
+/** WHAT EVERY QUESTION CARD IS, in one place: `cancel`, its safe answer, is a press off it and is Escape; it stands in the app's one
+ *  list (ui/sheetfocus.ts), so it answers in its turn, is drawn in front and keeps Tab on its own answers (the design guide's keyboard
+ *  rules; round 15, rows 4 and 10); and the text-undo keys are held behind it. The input window's own card, drawn without AskCard, had
+ *  each of these by hand and was missing Tab. `on`: the card stands. */
+// eslint-disable-next-line react-doctor/only-export-components -- the question cards' one body, beside the card it was made for; the Input window's own card calls it too
+export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true): void {
+  useOffCard(card, on ? cancel : null)
+  useNoTextUndoBehind(on)
+  useStands(card, on, cancel, { holds: 'each' })
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onEscape, look }: AskCardProps) {
-  const escRef = useRef(onEscape)
-  useLayoutEffect(() => { escRef.current = onEscape })
-  useEffect(() => {
-    if (!onEscape) return
-    const k = (e: KeyboardEvent) => { if (e.key !== 'Escape' || e.defaultPrevented) return; e.preventDefault(); escRef.current?.() }
-    document.addEventListener('keydown', k)
-    return () => document.removeEventListener('keydown', k)
-  }, [!onEscape])  // eslint-disable-line react-hooks/exhaustive-deps -- armed once while a handler is given; the latest is read through escRef
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, look }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
-  useOffCard(card, onCancel)
-  /* (the text-undo keys held while it stands — every question card, G1-fix3 item 6) */
-  useNoTextUndoBehind(true)
+  useQuestion(card, onCancel)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
@@ -397,7 +393,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
     <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}${look === 'panel' ? ' ac-panel' : ''}`} data-testid={testid}
-      onKeyDown={holdTab} onFocus={() => { hadFocus.current = true }}
+      onFocus={() => { hadFocus.current = true }}
       style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>
       {sub && <span className="askcard-sub">{sub}</span>}

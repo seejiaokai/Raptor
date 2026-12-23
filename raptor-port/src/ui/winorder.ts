@@ -4,46 +4,45 @@
    SANS day — and the tests that forget every window's place import these from here). Module state, never component
    state, as it always was. */
 import { notify } from '../state/store'
-import { isFrontWin, raiseWin, setFrontWin, UP, type FloatBox } from './floatwin'
+import { frontWin, raiseWin, type FloatBox } from './floatwin'
+import { escGone, windowsUp } from './sheetfocus'
 
 /* where he left each window, by its id — module state, never component state: the page behind re-renders on every
    keystroke, and component state would throw a window back to its corner mid-drag (floatwin.ts) */
 const BOXES = new Map<string, FloatBox | null>()
 export const winBox = (id: string): FloatBox | null => BOXES.get(id) ?? null
 export function setWinBox(id: string, b: FloatBox | null): void { BOXES.set(id, b) }
-/** test-only: forget every window's place and which was in front */
-export function _resetFloatWins(): void { BOXES.clear(); UP.length = 0; raiseWin('') }
+/** test-only: forget every window's place */
+export function _resetFloatWins(): void { BOXES.clear() }
 
-/* THE WINDOWS THAT ARE UP, in the order they were last brought forward - so that when the front one closes, the one
-   left is in front. "In front" (ui/floatwin.ts) is one remembered name; a closing window used to leave it behind, so
-   NO window on screen was in front: none wore the mark, and Escape did nothing until one was pressed (the calendar
-   job's bug check, 8 Oct 26). The input editor asks the same question before it takes an Escape (ui/InputWindow.tsx). The list
-   itself, UP, stands in ui/floatwin.ts, which asks it too. */
-export function forward(id: string): boolean {
-  const i = UP.indexOf(id)
-  if (i >= 0) UP.splice(i, 1)
-  UP.push(id)
-  return raiseWin(id)
-}
+/* THE WINDOWS' ORDER IS THE APP'S ONE LIST (ui/sheetfocus.ts): a press brings a window forward there, and what is in front, for the
+   mark, for Escape and on the screen, is read from it. True where that changed which window wears the mark (the caller repaints) */
+export const forward = raiseWin
+/** A PRESS ON A WINDOW BRINGS IT FORWARD, AND NEVER REDRAWS WHAT IS UNDER THE FINGER. The app was repainted here, while the press was still on its
+ *  way to what it landed on: a part drawn from words (a man's name on a planning note) was drawn afresh and never heard it, so the first
+ *  carry of a man off his note did nothing with a newer window up (walk W3's E-17, 23 Dec 26). Nothing needs that repaint: the layer is
+ *  written at once by the list, and the front mark listens to it (floatwin.ts useIsFront). */
+export const pressForward = (id: string): void => { forward(id) }
 /** A DOOR THAT OPENS A WINDOW BRINGS IT FORWARD WHEN IT IS ALREADY UP. Opening sets a flag; a window that is up does
  *  not mount again, so nothing raised it: "Calendar..." pressed in a settings window left the Calendar window BEHIND
  *  the settings window that asked for it (the calendar job's bug check, 8 Oct 26 - walker G). A window that is not up
  *  is never named in front. */
 export function bringForward(id: string): void {
-  if (UP.includes(id) && forward(id)) notify()
+  if (forward(id)) notify()
 }
 /** IS THIS MOVABLE WINDOW UP? — read only (the guard rail's table, ui/guard.ts — plan §3.2 (a)). A FloatWin joins the
  *  order in its own layout effect and leaves it as it unmounts, so for this frame "up" is "drawn"; a bystander window
  *  (the speed readout) never joins, so it is never counted. */
-export const winUp = (id: string): boolean => UP.includes(id)
+export const winUp = (id: string): boolean => windowsUp().includes(id)
 /** IS `a` IN FRONT OF `b`? — read only: both up, `a` brought forward after `b` (ui/guard.ts calendarOver: a settings
  *  window lies under the Calendar on a phone only when the Calendar came forward after it — the guard's note read it
  *  until KR-5 took its words out; nothing in the app reads it now) — kept for G1-1 (KR-5 brief, Part B) */
-export const winAbove = (a: string, b: string): boolean => UP.includes(a) && UP.includes(b) && UP.indexOf(a) > UP.indexOf(b)
+export const winAbove = (a: string, b: string): boolean => { const up = windowsUp(); return up.includes(b) && up.indexOf(a) > up.indexOf(b) }
+/** closed by its own door: out of the order at once, before it is taken off the page */
 export function gone(id: string): boolean {
-  const i = UP.indexOf(id)
-  if (i >= 0) UP.splice(i, 1)
-  return isFrontWin(id) && setFrontWin(UP[UP.length - 1] || '')
+  const was = frontWin()
+  escGone(id)
+  return frontWin() !== was
 }
 
 /* A WINDOW OPENED BESIDE ANOTHER (F9 of the 3 Nov 26 re-check — the Inputs batch): "Calendar…" in a SANS day opened the

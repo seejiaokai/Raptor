@@ -32,9 +32,9 @@ function groupRule(ts: string[]) {
   const best = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || ''
   return n[best] > 1 ? best : ''
 }
-/** `shut`: something that must be answered has opened over the form (a question sheet) — the card gives way.
- *  `front`: read no more. Which thing Escape is for is the one list's to say (ui/sheetfocus.ts); its caller still hands it. */
-export function TypeLegend({ shut }: { shut?: boolean; front?: () => boolean } = {}) {
+/** `shut`: something that must be answered has opened over the form (a question sheet) — the card gives way. Which thing Escape is for is
+ *  the one list's to say (ui/sheetfocus.ts). */
+export function TypeLegend({ shut }: { shut?: boolean } = {}) {
   const [open, setOpen] = useState(false)
   const box = useRef<any>(null)
   /* THE CARD GIVES WAY TO A QUESTION (Astra's read of the code, 10 Oct 26 — finding 4): Add pressed from the keyboard

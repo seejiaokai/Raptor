@@ -181,7 +181,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       document.addEventListener('pointercancel', done, true)
       setTimeout(() => document.addEventListener('pointerdown', done, true), 0)
     }
-    const offEsc = lwEscCloses(() => pickRef.current, () => { setPicking(false); pickBtn.current?.focus() }, pickBtn.current)
+    const offEsc = lwEscCloses(() => pickRef.current, () => { setPicking(false); pickBtn.current?.focus() }, pickBtn.current, { inPlace: true })
     document.addEventListener('pointerdown', down, true)
     return () => { document.removeEventListener('pointerdown', down, true); offEsc() }
   }, [picking])

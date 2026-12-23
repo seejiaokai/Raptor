@@ -1129,6 +1129,19 @@ describe('Edit quals', () => {
     } finally { vi.useRealTimers(); layDown() }
   })
 
+  it('Escape while a heading is carried puts it back, and letting go moves nothing (his D1581)', async () => {
+    await on()
+    const before = qualCols()
+    await pointer('pointerdown', $(`#qtbl thead th[data-col="${before[before.length - 1]}"]`))
+    await pointer('pointermove', $(`#qtbl thead th[data-col="${before[0]}"]`))
+    expect($$('.qdragging').length, 'the premise: carried').toBeGreaterThan(0)
+    const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    await act(async () => { document.body.dispatchEvent(e) })
+    expect([e.defaultPrevented, $$('.qdragging').length]).toEqual([true, 0])
+    await pointer('pointerup', document)
+    expect(qualCols()).toEqual(before)
+  })
+
   it('a cancel — or a release over no heading — leaves the frame hidden', async () => {
     await on()
     layOut()

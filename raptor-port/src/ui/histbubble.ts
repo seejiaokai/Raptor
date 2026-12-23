@@ -484,17 +484,21 @@ function place(b: HTMLDivElement, el: HTMLElement) {
    (no style churn); History off takes every dot down. A version or saved-plan LOOK wears none (`.pv-frozen` on the
    board, `.preview` on the week — a document, not your history; the OG tag's P4 rule). The paint is scheduler.css
    `[data-histdot]`. */
-let DOTS_UP = false
+let DOTS_UP = false, WAS_ON = false
 export function refreshHistDots(root: ParentNode | null | undefined) {
   if (!root) return
   /* History off takes EVERY dot down at once, on every surface — the board, shut, does not repaint, and its cells kept
      theirs until it opened again (the walk, H18) */
   if (!HISTMODE) {
+    /* …and the bubble as History is turned off: it stayed up, on a phone till its own time ran out (walk W1, 23 Dec 26). One pinned from the list
+       of changes while History is off is not this one's to take down */
+    if (WAS_ON) { WAS_ON = false; hideHistBub() }
     if (!DOTS_UP) return
     document.querySelectorAll('[data-histdot]').forEach(el => el.removeAttribute('data-histdot'))
     DOTS_UP = false
     return
   }
+  WAS_ON = true
   const set = elogKeySet()
   /* an input's lines, by the input (a row's `iu:` key finds them — storyOf's rule, as a lookup) */
   const byInp = new Map<string, ELogRow[]>()

@@ -16,6 +16,18 @@ import { getVersion as raptorVersion } from '../../state/store'
 import { openNewPeriod } from '../sync'
 import { peekNewWarAsk, clearNewWarAsk } from './warask'
 import { Topbar } from './Chrome'
+import { escCloses } from '../../ui/sheetfocus'
+import { standsAt } from '../../ui/layers'
+
+/* WHAT IS DRAWN IN FRONT IS WHAT OPENED LAST (his D2112; the third redesign, 22 Dec 26): the layer comes from the app's one Escape list,
+   so a window of the scheduler's really stands in it here. Until then a class, `raised`, said it. */
+const floatUp = () => {
+  const el = document.createElement('div'); el.className = 'floatwin'; document.body.append(el)
+  const off = escCloses(() => el, () => {}, null, { id: 'days', win: true })
+  return { el, down: () => { off(); el.remove() } }
+}
+const over = (el: HTMLElement, under: HTMLElement) => standsAt(el)! > standsAt(under)!
+const veil = () => Number(document.querySelector<HTMLElement>('[data-testid="sheet-scrim"]')!.style.zIndex)
 
 /* "+ New period" is a line of the period list since D1244 (its first since D2890) — no "+ New" button on the row: choosing it opens the
    new-period window. */
@@ -68,12 +80,14 @@ describe('openNewPeriod — the seam', () => {
 
 describe('the war’s top row answers it', () => {
   it('opens its own New-period sheet with those dates picked, above the scheduler’s windows — and the ask is spent', () => {
+    const w = floatUp()
     render(<Topbar />)
     expect(sheet()).toBeNull()
     act(() => { openNewPeriod(`${FREE}-04-01`, `${FREE}-12-31`) })
     expect(sheet()).toBeTruthy()
-    expect(sheet()!.className).toContain('raised')
-    expect(document.querySelector('.bidscrim.raised, .sheetscrim.raised, [data-testid="sheet-scrim"].raised')).toBeTruthy()
+    expect(over(sheet()!, w.el), 'over the window that asked').toBe(true)
+    expect(veil(), 'its veil with it').toBe(standsAt(sheet()!))
+    w.down()
     /* the dates are picked: the calendar opens on April and says the span */
     expect(screen.getByTestId('war').getAttribute('data-month')).toMatch(/-04$/)
     expect(screen.getByTestId('war-selection').textContent).toMatch(/1 Apr/)
@@ -99,18 +113,18 @@ describe('the war’s top row answers it', () => {
      the Holidays list asks for was raised. Any sheet that BLOCKS is the question now being asked: it is drawn over a
      window of the scheduler's that is up. */
   it('a blocking sheet opened while one of the scheduler\u2019s windows is up is raised over it - whoever asked', () => {
-    const w = document.createElement('div'); w.className = 'floatwin'; document.body.append(w)
+    const w = floatUp()
     try {
       render(<Topbar />)
       chooseNewPeriod()
-      expect(sheet()!.className).toContain('raised')
-      expect(document.querySelector('[data-testid="sheet-scrim"].raised')).toBeTruthy()
-    } finally { w.remove() }
+      expect(over(sheet()!, w.el)).toBe(true)
+      expect(veil()).toBe(standsAt(sheet()!))
+    } finally { w.down() }
   })
   it('the sheet "+ New" opens by itself is as it was: no dates picked, not raised', () => {
     render(<Topbar />)
     chooseNewPeriod()
-    expect(sheet()!.className).not.toContain('raised')
+    expect(sheet()!.style.zIndex, 'its stylesheet\'s own layer').toBe('')
     expect(screen.queryByTestId('war-clear')).toBeNull()
     /* and closed, a later ask still opens it with ITS dates */
     fireEvent.click(screen.getByTestId('war-cancel'))
@@ -123,7 +137,7 @@ describe('the war’s top row answers it', () => {
     fireEvent.click(screen.getByTestId('war-cancel'))
     expect(sheet()).toBeNull()
     chooseNewPeriod()
-    expect(sheet()!.className).not.toContain('raised')
+    expect(sheet()!.style.zIndex).toBe('')
     expect(screen.queryByTestId('war-clear')).toBeNull()
     expect(screen.getByTestId('war-selection').textContent).toBe('Pick a start date')
   })

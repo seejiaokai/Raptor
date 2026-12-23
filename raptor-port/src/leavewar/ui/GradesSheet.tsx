@@ -14,6 +14,7 @@
      what it added (reading 11), and Undo brings it back (`deleteGrade`). One nobody holds goes at once.
    Every change is one command the top bar's Undo takes back (`lw.grades`). */
 import { lwEscCloses } from './lwescape'
+import { escHeld } from '../../ui/sheetfocus'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { addGrade, deleteGrade, gradeDaysNow, gradeHolders, gradeNameProblem, liveGrades, moveGrade, renameGrade, setGradeDays } from '../state/store'
 import { ErrWords, FigBox } from './BalancesPage'
@@ -26,7 +27,7 @@ import { useVersion } from './useStore'
 const people = (n: number) => (n === 1 ? '1 person' : `${n} people`)
 const daysProblem = (n: number) => (Number.isFinite(n) && n >= 0 && Number.isInteger(n * 2) ? null : 'Type the days added each 1 Jan, like 36')
 
-/** A GRADE'S NAME BOX: saved on Enter or on leaving it; Escape puts the old name back (the window's own Escape waits for it). */
+/** A GRADE'S NAME BOX: saved on Enter or on leaving it; Escape puts the old name back first, then it is the window's (ui/sheetfocus.ts). */
 function NameBox({ id, name, testid, onSave }: { id: string; name: string; testid: string; onSave: (v: string) => string | null }) {
   const [text, setText] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -51,7 +52,7 @@ function NameBox({ id, name, testid, onSave }: { id: string; name: string; testi
         ref={ref}
         className="gw-nm"
         data-testid={testid}
-        data-dirty={text !== null ? '1' : undefined}
+        data-stands={name}
         type="text"
         aria-label={`Grade name: ${name}`}
         aria-invalid={err ? true : undefined}
@@ -91,16 +92,8 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
     // eslint-disable-next-line react-hooks/exhaustive-deps -- placed and focused as it opens and when the screen changes size class; re-run on a new anchor it would take the keyboard back to the first grip mid-edit
   }, [phone])
 
-  /* ESCAPE IN A BOX PUTS ITS OLD VALUE BACK FIRST, and only the next closes the window (the design guide §3: Escape closes
-     what opened last). Asked by the window's own Escape (Sheet.tsx). A new grade's row is put
-     away the same, in a place of its own in the list: it opened last. */
-  const putBack = () => {
-    const a = document.activeElement
-    if (!(a instanceof HTMLInputElement) || !panel()?.contains(a)) return false
-    if (!a.dataset.dirty) return false
-    a.dispatchEvent(new Event('lw-revert'))
-    return true
-  }
+  /* ESCAPE IN A BOX PUTS ITS OLD VALUE BACK FIRST, and only the next closes the window: the app's one list does it (`data-stands`,
+     `lw-revert`). A new grade's row is put away in a place of its own in the list: it opened last. */
   const drafting = !!draft
   /* put away by Escape: its row is still on the page when the keys go back to "+ Grade", and leaving the row adds the grade */
   const putAway = useRef(false)
@@ -149,7 +142,10 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
       if (over !== cur.over || after !== cur.after) { cur = { over, after }; setDrag({ id, ...cur }) }
     }
     const move = (ev: PointerEvent) => hover(ev.clientX, ev.clientY)
+    /* (carried, it is the newest thing there is: Escape puts the grade back and the window stays: ui/sheetfocus.ts escHeld) */
+    const letGo = escHeld(() => end(false))
     const end = (commit: boolean) => {
+      letGo()
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', cancel)
@@ -196,7 +192,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
   }
 
   return (
-    <Sheet testid="grades-sheet" label="Grades" onClose={onClose} modal={false} onEscape={putBack}>
+    <Sheet testid="grades-sheet" label="Grades" onClose={onClose} modal={false}>
       <div className="bidsheet-hd gw-hd">
         <b>Grades</b>
         <SheetX testid="grades-close" label="Close Grades" />

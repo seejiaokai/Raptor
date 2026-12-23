@@ -10,7 +10,7 @@ afterEach(cleanup)
 const t = (id: string) => screen.getByTestId(id)
 const tab = (shiftKey = false) => fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey })   // false: the browser's own step is stopped
 function mount(portal = false) {
-  render(<div className="bidsheet">
+  render(<div className="bidsheet" data-stand-in="">
     <button type="button" data-testid="behind">Post out</button>
     <AskCard at={null} onCancel={() => {}} portal={portal} testid="ask" label="Delete Ranger?" question="Delete Ranger?">
       <button type="button" disabled data-testid="off">Not now</button>

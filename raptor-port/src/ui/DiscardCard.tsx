@@ -20,17 +20,16 @@
      another part shows (ruled D3442, card 154's reading 1 — never another page), then scrolled, clear of everything pinned
      at the top (round two's 06A). All inside the press's own handler — never after a timer or a smooth scroll — so his
      iPhone raises its keyboard. */
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { requestAdminUsers, requestAdminSquadrons } from '../state/view'
 import { notify } from '../state/store'
 import { usersOutOfSight, squadronsOutOfSight } from './guard'
-import { AskCard, eatAnswerTwin } from './AskCard'
+import { AskCard } from './AskCard'
 import { useVersion } from './useStore'
 import { discardStanding, discardStale, type DiscardStanding } from './discard'
 import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
-import { escCloses } from './sheetfocus'
 import { closeBellList } from './topstate'
 import { bringForward } from './winorder'
 import { DRAWER, setDrawer } from './pops'
@@ -134,7 +133,6 @@ function keepEditing(s: DiscardStanding): void {
   if (s.at?.closest('.bell-list')) closeBellList()
   s.answer(false)
 }
-const cardOnPage = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-testid="discard-card"]')
 
 /* THE SECOND LINE, WRAPPED, NEVER CUT (a fresh Fable's read of the names — docs/superpowers/briefs/
    2026-12-08-msq-guard-g1-2a-names-fable.md, "A long name at 300px"): the name is the only reason the line is there, so no
@@ -158,18 +156,14 @@ export function DiscardCard() {
   const s = discardStanding()
   /* read again on every change of the store: no longer standing for what it asked → Keep editing, dropped (ui/discard.ts) */
   useEffect(() => { if (s && discardStale()) s.answer(false) })
-  /* Escape: the newest entry of the app's Escape list while it stands, so no menu's Escape is reached first */
-  useLayoutEffect(() => {
-    if (!s) return
-    return escCloses(cardOnPage, () => { const t = discardStanding(); if (t) keepEditing(t) })
-  }, [s])
+  /* (Escape is Keep editing: every question card's own, AskCard.tsx useQuestion) */
   /* NOTHING MOVES BEHIND IT BEFORE HIS ANSWER (G1-fix2 item 14): the text-undo keys are held while the card stands — since
      G1-fix3 item 6 by the card itself, as every question card holds them (AskCard.tsx useNoTextUndoBehind) */
   if (!s) return null
   /* (an answer pressed by a pointer: the second tap of the same double tap presses nothing that arrives under it — G1-fix2
-     item 13, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */
-  const keep = () => { eatAnswerTwin(); keepEditing(s) }
-  const go = () => { eatAnswerTwin(); s.answer(true) }
+     item 13, and every question card's since 23 Dec 26, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */
+  const keep = () => keepEditing(s)
+  const go = () => s.answer(true)
   const host = s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
   const card = (
     <AskCard at={s.at} onCancel={keep} portal={!host} look="panel" testid="discard-card" label="Discard what you typed?"
