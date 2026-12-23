@@ -251,6 +251,52 @@ test.describe('G1-6a on a desktop (1536 × 864)', () => {
     await expect(page.locator('[data-testid="bid-picker"] .bidsheet-hd')).toContainText('13 Jan')
   })
 
+  /* (walks W21 and W27, 24 Dec 26; his D3413 142 A: the page stays. By a mouse, for a finger's press goes through the window's shade; and well
+     away from the page's top and its end, for there the browser stops a jump by itself and hides it) */
+  test('Keep editing in a day’s window, a remark typed and a PDF added, the page scrolled down: the page, the grid and the window stand where they were, the keys in Remarks', async ({ page }) => {
+    await openLeaveWar(page)
+    await tid(page, 'month-JAN').click()
+    await page.waitForTimeout(300)
+    await page.mouse.move(768, 500)
+    const room = () => page.evaluate(() => ({ y: Math.round(scrollY), end: Math.round(document.documentElement.scrollHeight - innerHeight - scrollY) }))
+    for (let i = 0; i < 12 && (await room()).y < 420; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(80) }
+    const at = await room()
+    expect(Math.min(at.y, at.end), `the premise: 300 or more from the page's top (${at.y}) and from its end (${at.end})`).toBeGreaterThanOrEqual(300)
+    /* an empty day on screen, clear of what is pinned over the grid, pressed where it stands: nothing is scrolled to reach it */
+    const day = await page.evaluate(() => {
+      for (const c of document.querySelectorAll<HTMLElement>('#page-leavewar [data-testid^="cell-"]')) {
+        const r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
+        if (r.top < 260 || r.bottom > innerHeight - 260 || r.left < 420 || r.right > innerWidth - 60 || c.textContent!.trim()) continue
+        const h = document.elementFromPoint(x, y)
+        if (h && c.contains(h)) return { x, y }
+      }
+      return null
+    })
+    expect(day, 'the premise: an empty day on screen').not.toBeNull()
+    await page.mouse.click(day!.x, day!.y)
+    const win = tid(page, 'bid-picker')
+    await expect(win).toBeVisible()
+    await tid(page, 'bid-remarks').click()
+    await page.keyboard.type('Dentist')
+    await win.locator('.docfield input[type=file]').first().setInputFiles({ name: 'leave-form.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 %%EOF') })
+    await expect(win.locator('.docfield').first()).toContainText('leave-form.pdf')
+    const places = () => page.evaluate(() => {
+      const g = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!, w = document.querySelector<HTMLElement>('[data-testid="bid-picker"]')!.getBoundingClientRect()
+      return { page: Math.round(scrollY), grid: [Math.round(g.scrollLeft), Math.round(g.scrollTop)], win: [w.left, w.top, w.width, w.height].map(Math.round) }
+    })
+    const before = await places()
+    expect(before.page, 'the premise: opening it moved nothing').toBe(at.y)
+    await win.locator('[data-sheet-x]').click()
+    await page.waitForSelector(CARD)
+    await tid(page, 'discard-stay').click()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    expect(await places()).toEqual(before)
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid), 'the keys in Remarks').toBe('bid-remarks')
+    await page.keyboard.type('s')
+    await expect(tid(page, 'bid-remarks')).toHaveValue('Dentists')
+    expect(await places(), 'and typing on moves nothing').toEqual(before)
+  })
+
   /* the OIL tracker, from its first entry, as an admin */
   async function tracker(page: Page) {
     await openLeaveWar(page)

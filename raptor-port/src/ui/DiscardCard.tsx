@@ -57,6 +57,10 @@ function pinnedOf(el: Element): HTMLElement | null {
 function pinnedBottom(form: HTMLElement, ignore: HTMLElement | null): number {
   if (typeof document.elementsFromPoint !== 'function') return 0
   const xs = [0.2, 0.5, 0.8].map(f => Math.round(window.innerWidth * f))
+  /* WHAT REACHES THE FOOT OF THE SCREEN IS NOT PINNED AT THE TOP (walk W27, 24 Dec 26): nothing can be brought clear below it. A window's
+     own shade is such a thing, fixed over the whole screen and drawn beside the window, not round it: counted, it put every box of the
+     one-day window "out of view", and Keep editing pulled the page up 243 pixels */
+  const foot = document.documentElement.clientHeight || window.innerHeight
   let bottom = 0
   for (let y = 1; y < window.innerHeight / 2; y += 6) {
     let hit = false
@@ -64,19 +68,24 @@ function pinnedBottom(form: HTMLElement, ignore: HTMLElement | null): number {
       if (ignore?.contains(el) || form.contains(el)) continue
       const p = pinnedOf(el)
       if (!p || p.contains(form) || ignore?.contains(p)) continue
-      bottom = Math.max(bottom, p.getBoundingClientRect().bottom)
+      const pb = p.getBoundingClientRect().bottom
+      if (Math.ceil(pb) >= foot) continue
+      bottom = Math.max(bottom, pb)
       hit = true
     }
     if (!hit && y > bottom) break
   }
   return bottom
 }
-function scrollerOf(el: HTMLElement): HTMLElement | null {
-  for (let e = el.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+/** who can bring the form into view: the nearest box round it that scrolls; the page; or nobody, for a window fixed to the screen is not
+ *  moved by the page's scroll, so the page is never scrolled for a form in one */
+function scrollerOf(el: HTMLElement): HTMLElement | Window | null {
+  for (let e: HTMLElement | null = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
     const s = getComputedStyle(e)
-    if (/(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight) return e
+    if (e !== el && /(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight) return e
+    if (s.position === 'fixed') return null
   }
-  return null
+  return window
 }
 /** the form brought into view, only when the box is out of view — the form's top just under everything pinned (06A); a
  *  form taller than the screen, the box itself */
@@ -88,8 +97,8 @@ function bringIntoView(form: HTMLElement, box: HTMLElement, ignore: HTMLElement 
   let dy = f.top - top
   if (b.bottom - dy > window.innerHeight) dy = b.top - top
   const sc = scrollerOf(form)
-  if (sc) sc.scrollTop += dy
-  else window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })
+  if (sc instanceof HTMLElement) sc.scrollTop += dy
+  else sc?.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })
 }
 /** where the keys go back: the box typed in last, inside a form the card named; else the first box of the first form */
 function caretBox(s: DiscardStanding): { box: HTMLElement; form: HTMLElement } | null {
