@@ -709,7 +709,7 @@ export function Sheet({
       /* the sheet's own parts drawn on the page (`.sheet-part` — the Events list's note with Undo) are in the round too, after
          the panel's own: the keyboard reaches them and comes back to them (the Events fix's narrow read, 29 Oct 26) */
       const parts = [...document.querySelectorAll<HTMLElement>('.sheet-part')].flatMap(p => [...p.querySelectorAll<HTMLElement>(SEL)])
-      const f = [...panel.querySelectorAll<HTMLElement>(SEL), ...parts].filter(el => !el.closest('[hidden], [inert]'))
+      const f = [...panel.querySelectorAll<HTMLElement>(SEL), ...parts].filter(el => el.tabIndex >= 0 && !el.closest('[hidden], [inert]'))   // (a month's days: one stop between them)
       const at = document.activeElement as HTMLElement | null
       if (!f.length) { e.preventDefault(); return }
       const first = f[0]!, last = f[f.length - 1]!

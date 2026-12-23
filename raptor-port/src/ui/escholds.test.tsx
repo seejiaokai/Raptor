@@ -37,6 +37,12 @@ describe('Tab', () => {
     const w = join(put('<div class="leglist">words</div>'))
     expect(tab(page)).toBe(false); expect(document.activeElement).toBe(w)
   })
+  /* the jump to a week, pressed in a real browser: a month's days are one stop, and Tab from it walked out under the shade */
+  it('what Tab never comes to is not the last stop', () => {
+    const w = join(put('<div class="airpop"><button>one</button><button>today</button><button tabindex="-1">another day</button></div>')), [a, b] = [...w.querySelectorAll('button')] as unknown as [HTMLElement, HTMLElement]
+    expect(tab(b)).toBe(false); expect(document.activeElement).toBe(a)
+    expect(tab(a, true)).toBe(false); expect(document.activeElement).toBe(b)
+  })
   it('left alone by a movable window over the working page (his D641)', () => {
     const w = join(put(`<div class="floatwin">${two}</div>`), { win: true })
     expect([tab(page), tab(w.lastElementChild as HTMLElement)]).toEqual([true, true])

@@ -65,7 +65,8 @@ function keepKeys(e: KeyboardEvent): void {
   /* (a Leave War window keeps its own; and the keys in something opened over the holder since are that thing's) */
   if (each === 'itself' || tabHeldOver(holder.entry.at, holder.box)) return
   const el = holder.box
-  const all = [...el.querySelectorAll<HTMLElement>(STOPS)].filter(n => !(n as HTMLButtonElement).disabled && !n.closest('[hidden], [inert]'))
+  /* (a month's days are one stop between them, the rest at -1: Tab never comes to those, so none of them is the last) */
+  const all = [...el.querySelectorAll<HTMLElement>(STOPS)].filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled && !n.closest('[hidden], [inert]'))
   /* (one the stylesheet hides cannot take them; where nothing is drawn, in the unit tests, every one counts) */
   const drawn = all.filter(n => n.getClientRects().length > 0), stops = drawn.length ? drawn : all
   const at = document.activeElement as HTMLElement | null
@@ -555,7 +556,7 @@ export function menuKeys(box: HTMLElement, anchor: HTMLElement): void {
     if (e.key === 'Tab' && !e.altKey && !e.ctrlKey && !e.metaKey) {
       const at = document.activeElement as HTMLElement | null
       if (!at || !box.contains(at)) return
-      const stops = [...box.querySelectorAll<HTMLElement>(STOPS)].filter(n => !(n as HTMLButtonElement).disabled && !n.closest('[hidden]'))
+      const stops = [...box.querySelectorAll<HTMLElement>(STOPS)].filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled && !n.closest('[hidden]'))
       if (stops.length && at !== (e.shiftKey ? stops[0] : stops[stops.length - 1])) return
       e.preventDefault()
       const out = (box as any)._offClick
