@@ -29,8 +29,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
-import { NODE_VALUED, REDIRECT, SELF_TEST, commandIndex, door, files, launches, nodeTestFiles, opensBrowser, parse, redirectAt, say, scriptNeedsLock,
-  scriptOf, sendName, note, recordRoot, ROUTES } from '../../raptor-port/scripts/pc-door.mjs'
+import { NODE_VALUED, REDIRECT, SELF_TEST, commandIndex, door, fedScript, files, launches, nodeTests, nodeTestFiles, opensBrowser, parse, redirectAt, say, scriptNeedsLock,
+  scriptOf, sendName, note, recordRoot } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
 export { parse }
@@ -46,7 +46,7 @@ const SHELL = /^(bash|sh|zsh|pwsh|powershell|cmd)(\.exe)?$/i;
 const isGit = (w) => /^git(\.exe)?$/i.test(basename(w || ''));
 /** A word written back for a shell: as it is when it holds no shell character, otherwise in SINGLE quotes, so a `$` in it
  *  is never expanded — bash writes a quote inside as '\'', PowerShell as '' ([PUSH-GUARD-LEFTOVERS] (2)). */
-const quoteWord = (x, tool) => (/^[\w@%+=:,./\\-]+$/.test(x) ? x
+const quoteWord = (x, tool) => ((/powershell/i.test(tool || '') ? /^[\w@%+=:,./\\-]+$/ : /^[\w@%+=:,./-]+$/).test(x) ? x
   : /powershell/i.test(tool || '') ? `'${x.replace(/'/g, "''")}'` : `'${x.replace(/'/g, "'\\''")}'`);
 /** A step that only sets a shell variable: `B=main`, `export B=main`, PowerShell's `$B = 'main'` — its name and value. */
 function assignment(w) {
@@ -208,7 +208,8 @@ export function lockNeed(all, q = [], cwd = process.cwd(), warn = () => {}, seen
   const cut = redirectAt(all, q);
   const w = cut < 0 ? all : all.slice(0, cut);
   if (w.some((x) => /^(--version|-v|-V|--help|-h|--list)$/.test(x))) return null;
-  return needAt(w,commandIndex(w),cwd,warn,seen);
+  const p = commandIndex(w);
+  return needAt(w, p, cwd, warn, Object.assign(seen, { fed: fedScript(all, p, seen.pipeIn) }));
 }
 const gapWarning = 'A command written on the spot that calls another script, a browser started outside the counter or a new or unusual option can leave browsers uncounted. If a browser test fails while this may have happened, run it again with the PC free.'
 /** The lock a command needs when its tool sits at word `p`. `seen` takes what the door is asked: the kind, the files. */
@@ -226,6 +227,8 @@ function needAt(w, p, cwd, warn, seen) {
     return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
   }
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
+  // Handed their files by another program: what to run them with is not on the line.
+  if (nodeTests(w, p) > 1) return held('node tests', { handed: nodeTestFiles(w, p) == null || !/^node$/.test(t) })
   if (t === 'npm' || t === 'pnpm') {
     const job = npmCommand(w.slice(p+1))
     if (!job.command) return null
@@ -253,7 +256,6 @@ function needAt(w, p, cwd, warn, seen) {
   }
   if (t === 'playwright') return w[p + 1] === 'test' ? browserNeed(w.slice(p+2)) : null;
   if (t === 'node') {
-    if (nodeTestFiles(w, p) > 1) return held('node tests')
     // Walk names after a sender or booking command are data.
     let preload = w.slice(0,p).some(word => /^NODE_OPTIONS=.*--import[= ].*[/\\]pc-browser\.mjs(?:\s|$)/i.test(word)), a
     for (let i = p+1; i < w.length; i++) {
@@ -286,22 +288,47 @@ function needAt(w, p, cwd, warn, seen) {
     }
     return null
   }
-  const script = scriptOf(w, p)
+  const script = scriptOf(w, p) ?? seen.fed
   // A file it cannot read passes, as everywhere in this guard.
-  try { if (script && scriptNeedsLock(readFileSync(resolve(cwd, nativePath(script)), 'utf8'), script)) return held('other') } catch {}
+  try {
+    const kind = script && scriptNeedsLock(readFileSync(resolve(cwd, nativePath(script)), 'utf8'), script)
+    if (kind) return held(kind, { script })
+  } catch {}
   return null;
 }
 
 /** The command itself, written back with its quotes: from the tool that runs it (npm, npx, node, vitest, playwright) to
- *  its last word before a redirect — never a PowerShell `if ($?) {` around it. */
-function runPart(all, q, tool) {
+ *  its last word before a redirect — never a PowerShell `if ($?) {` around it. exec runs it in Windows' own shell, which
+ *  starts no script file by its name alone but a .cmd, and knows no xargs. */
+function runPart(all, q, tool, { script, handed }) {
   const cut = redirectAt(all, q); const w = cut < 0 ? all : all.slice(0, cut);
+  if (handed) return `${/powershell/i.test(tool || '') ? 'powershell -NoProfile -File' : 'bash'} <a script file holding this command>`;
+  if (script) {
+    const p = commandIndex(w), at = w.indexOf(script, p), named = at === p || /^(?:source|\.)$/.test(w[p]);
+    const starts = /\.ps1$/i.test(script) ? ['powershell', '-NoProfile', '-File'] : /\.(?:cmd|bat)$/i.test(script) ? [] : ['bash'];
+    const words = at < 0 ? [...starts, script] : named ? [...starts, script, ...w.slice(at + 1)] : w.slice(p);
+    if (!starts.length) words[0] = words[0].replace(/\//g, '\\');
+    return words.map((x) => quoteWord(x, tool)).join(' ');
+  }
   // A folder setting can itself end in /node or /npm.
   const at = w.findIndex((x) => !/^[A-Za-z_]\w*=/.test(x) && /^(npm|npx|pnpm|node|vitest|playwright)(\.cmd|\.exe)?$/i.test(basename(x)));
-  if (at < 0) return w.slice(commandIndex(w)).map((x) => quoteWord(x, tool)).join(' ');   // a script file
   return w.slice(at).map((x) => quoteWord(x, tool)).join(' ');
 }
 
+/** The settings typed before a command (`WALK_BROWSERS=2 node …`), for the line it is given back in: they reach the command
+ *  through the launcher. Not CI, which would hide the run from the door. PowerShell sets them in a step of their own. */
+function settings(w, q, tool) {
+  const typed = w.slice(0, commandIndex(w)).filter((x) => /^[A-Za-z_]\w*=/.test(x));
+  const kept = typed.filter((x) => !/^(?:CI|RAPTOR_\w*)=/i.test(x));
+  return { set: kept.map((x) => { const at = x.indexOf('=') + 1; return x.slice(0, at) + quoteWord(x.slice(at), tool) + ' '; }).join(''),
+    leftOut: typed.some((x) => /^CI=/i.test(x)) ? 'CI' : '' };
+}
+/** The launcher to name: the folder's own, or this guard's where the folder is in no checkout that has one. */
+function launcherFor(top) {
+  const own = (root) => join(root, 'raptor-port/scripts/gatelock.mjs');
+  const there = top && (!existsSync(top) || existsSync(own(top)));
+  return own(there ? top : fileURLToPath(new URL('../..', import.meta.url))).replace(/\\/g, '/');
+}
 /* Does a small job really book its place? Its runner books nothing with CI set, with settings of its own, or in a folder that
    has no booking code: beside another chat's check such a job would run uncounted, however it was started. */
 const OWN_SETTINGS = /^(?:--(?:no-config|config|root|workspaces?|global-?setup)|-c|-r|-w)(?:=|$)/i
@@ -317,7 +344,7 @@ function countsItself(step, deps) {
 }
 /** The reason to refuse a run for the PC lock, or null. `waits`: this call can sit out a wait of five minutes. */
 function lockVerdict(step, deps, tool, warn, waits) {
-  const seen = {}
+  const seen = { pipeIn: step.pipeIn }
   let need = lockNeed(step.w, step.q, step.cwd, warn, seen);
   if (!need) return null;
   if (need === 'install' || need === 'walk') {
@@ -361,11 +388,12 @@ function lockVerdict(step, deps, tool, warn, waits) {
   // A small job books for itself: where the call can last the wait, it is let through and waits its turn there.
   if (need === 'free') return !countsItself(step, deps) ? say.uncounted(holder) : waits ? null : say.smallJob(holder);
   const dir = step.cwd ? String(step.cwd).replace(/\\/g, '/') : '';
-  const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur || '<branch>', command: runPart(step.w, step.q, tool), held: holder,
-    go: !dir ? '' : tool === 'PowerShell' ? `Set-Location "${dir}"; ` : `cd "${dir}" && `,
-    launcher: `${((deps.top && deps.top(step.cwd)) || '<repo>').replace(/\\/g, '/')}/raptor-port/scripts/gatelock.mjs` }
+  const { set, leftOut } = settings(step.w, step.q, tool);
+  const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur || '<branch>', command: runPart(step.w, step.q, tool, seen), held: holder, leftOut,
+    go: (!dir ? '' : tool === 'PowerShell' ? `Set-Location "${dir}"; ` : `cd "${dir}" && `) + set,
+    launcher: launcherFor(deps.top && deps.top(step.cwd)) }
   const asked = door(seen.kind ?? 'other', facts)
-  deps.note?.({ event: 'refused', by: 'guard', kind: seen.kind ?? 'other', way: asked.run ? null : ROUTES[seen.kind] ?? null, what: facts.command, branch: cur || undefined, session })
+  deps.note?.({ event: 'refused', by: 'guard', kind: seen.kind ?? 'other', way: asked.way ?? null, what: facts.command, branch: cur || undefined, session })
   return asked.run ? say.needsLock(facts) : asked.text
 }
 

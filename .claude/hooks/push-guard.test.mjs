@@ -718,7 +718,7 @@ test('D4430 a script file is read one level deep: only one hiding several node t
   const dir = scripts(t, { ...heavy, ...light }), at = c => verdict(call(c, dir), world())
   for (const name of Object.keys(heavy)) {
     for (const c of name.endsWith('.sh') ? ['bash ' + name + ' label', './' + name, 'bash -x ' + name, 'sh "' + dir.replace(/\\/g, '/') + '/' + name + '"'] : ['./' + name])
-      assert.match(at(c)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)/, c)
+      assert.match(at(c)?.refuse ?? 'let through', name === 'self.sh' ? /^(?:PC DOOR|LOCK GUARD).*D4430/ : /^LOCK GUARD \(D4430\)/, c)
   }
   for (const c of ['& .\\two.ps1', 'powershell -ExecutionPolicy Bypass -File two.ps1 a'])
     assert.ok(refused(verdict({ tool_name: 'PowerShell', cwd: dir, tool_input: { command: c } }, world())), c)
@@ -774,4 +774,57 @@ test('D4430 a small job that would not count itself is never let through beside 
   assert.match(ask("$env:CI='1'; npm run build", 'PowerShell')?.refuse ?? 'let through', /would not be counted/)
   for (const c of ['npm run build', 'npx vitest run src/a.test.ts', 'npx vitest run src/a.test.ts -t "CI"', 'npm --prefix ' + PORT.replaceAll('\\', '/') + ' run build', 'npx playwright test e2e/geometry.spec.ts'])
     assert.equal(ask(c)?.refuse, undefined, c)
+})
+
+// ---- the last reads (chat 549), each first shown failing -------------------------------------------------------------------
+test('final 2.4: several node test files are seen however node is started', t => {
+  const dir = scripts(t, { 'x.sh': 'node --test a.test.mjs b.test.mjs\n', 'one.sh': 'node --test a.test.mjs\n', 'list.sh': 'ls scripts/*.test.mjs | xargs node --test\n', 'nice.sh': 'nice -n 5 node --test a.test.mjs b.test.mjs\n' })
+  const ask = (command, tool_name = 'Bash') => verdict({ tool_name, cwd: dir, tool_input: { command } }, world())
+  for (const c of ['ls scripts/*.test.mjs | xargs node --test', 'ls | xargs -n 4 node --test', "find scripts -name '*.test.mjs' -exec node --test {} +", 'timeout -k 5 600 node --test a.test.mjs b.test.mjs',
+    'timeout --signal=KILL 600 node --test a.test.mjs b.test.mjs', 'env -u CI node --test a.test.mjs b.test.mjs', 'nice node --test a.test.mjs b.test.mjs', 'nice -n 10 node --test a.test.mjs b.test.mjs',
+    'stdbuf -oL node --test a.test.mjs b.test.mjs', 'cat x.sh | bash', 'bash < x.sh', 'cat "x.sh" | sh', 'bash list.sh', 'bash nice.sh'])
+    assert.match(ask(c)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)/, c)
+  for (const c of ["Start-Process node -ArgumentList '--test','a.test.mjs','b.test.mjs'", "Start-Process -FilePath node -ArgumentList '--test a.test.mjs b.test.mjs' -NoNewWindow -Wait"])
+    assert.match(ask(c, 'PowerShell')?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)/, c)
+  for (const c of ['timeout -k 5 600 node --test a.test.mjs', 'nice node --test a.test.mjs', 'env -u CI node --test a.test.mjs', 'cat one.sh | bash', 'bash < one.sh', 'cat x.sh | grep node', 'ls | xargs node x.mjs',
+    'find . -name node', 'cat x.sh | xargs echo', 'timeout', 'nice'])
+    assert.equal(ask(c), null, c)
+  assert.equal(ask("Start-Process node -ArgumentList '--test','a.test.mjs'", 'PowerShell'), null)
+})
+test('final 2.5: the line the guard prints works as it stands', { timeout: 60_000 }, t => {
+  const dir = scripts(t, { 'two.sh': 'echo ran-sh $1 $SHOTS\nnode --test a.test.mjs b.test.mjs\n', 'two.ps1': 'Write-Output "ran-ps1"\nnode --test a.test.mjs b.test.mjs\n', 'two.cmd': '@echo off\r\necho ran-cmd\r\nnode --test a.test.mjs b.test.mjs\r\n',
+    'a.test.mjs': '', 'b.test.mjs': '' })
+  const deps = { ...world(), top: () => null }
+  const told = (command, tool_name = 'Bash') => {
+    const { refuse } = verdict({ tool_name, cwd: dir, tool_input: { command } }, deps)
+    assert.match(refuse, /^LOCK GUARD \(D4430\)/, command)
+    assert.doesNotMatch(refuse, /<repo>/, command)
+    return refuse
+  }
+  for (const [c, re] of [['./two.sh label', /-- bash \.?\/?two\.sh label/], ['source two.sh', /-- bash two\.sh/], ['. ./two.sh', /-- bash \.\/two\.sh/], ['bash < two.sh', /-- bash two\.sh/], ['cat two.sh | bash', /-- bash two\.sh/]])
+    assert.match(told(c), re, c)
+  assert.match(told('.\\two.ps1 a', 'PowerShell'), /-- powershell -NoProfile -File \.\\two\.ps1 a/)
+  for (const c of ['ls *.mjs | xargs node --test', 'find . -name "*.mjs" -exec node --test {} +']) assert.match(told(c), /-- bash <a script file holding this command>/, c)
+  // a setting typed before the command goes with it, but CI, which would hide the run from the door
+  const kept = told('WALK_BROWSERS=2 CI=1 SHOTS="my pictures" node --test a.test.mjs b.test.mjs')
+  assert.match(kept, /WALK_BROWSERS=2 SHOTS='my pictures' node "[^"]+gatelock\.mjs" exec .* -- node --test a\.test\.mjs b\.test\.mjs/)
+  assert.match(kept, /CI is left out/)
+  if (process.platform !== 'win32') return
+  // pasted as printed, on a lock of its own
+  const box = scripts(t, {}), env = { ...process.env, RAPTOR_GATE_LOCK: join(box, 'lock'), RAPTOR_PC_RECORD: join(box, 'record'), RAPTOR_GATE_HISTORY: join(box, 'history') }
+  for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete env[k]
+  const paste = (text, sh) => {
+    const line = /^.*(?:In the background: )(.*)$/m.exec(text)[1].replace('<what>', 'x')
+    const r = sh === 'bash' ? spawnSync('bash', ['-c', line], { encoding: 'utf8', env }) : spawnSync('powershell', ['-NoProfile', '-Command', line], { encoding: 'utf8', env })
+    return r.stdout + r.stderr
+  }
+  assert.match(paste(told('SHOTS=pics ./two.sh label'), 'bash'), /ran-sh label pics/)
+  assert.match(paste(told('.\\two.ps1', 'PowerShell'), 'powershell'), /ran-ps1/)
+  for (const [c, tool, sh] of [['./two.cmd', 'Bash', 'bash'], ['.\\two.cmd', 'PowerShell', 'powershell']]) assert.match(paste(told(c, tool), sh), /ran-cmd/, c)
+})
+test('final 2.11: a script holding the self-test is told the pull request runs it', t => {
+  const dir = scripts(t, { 'self.sh': 'node scripts/docsize-selftest.mjs\n' })
+  const { refuse } = verdict({ tool_name: 'Bash', cwd: PORT, tool_input: { command: 'bash ' + dir.replace(/\\/g, '/') + '/self.sh' } }, world())
+  assert.match(refuse, /^PC DOOR — NOT RUN HERE \(D4430\).*document self-test/)
+  assert.doesNotMatch(refuse, /cannot run this one yet/)
 })

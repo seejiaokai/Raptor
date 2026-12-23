@@ -47,7 +47,7 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
-import { booksItself, door, firstWaiting, isWaiting, joinLine, leaveLine, noteAsk, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
+import { booksItself, door, firstWaiting, InvalidBooking, isWaiting, joinLine, leaveLine, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -141,6 +141,18 @@ export function noteChild(p, lock = LOCK, holderPid = process.pid) {
   } catch (e) { console.error('Cannot record the heavy command: '+e.message); return false }
 }
 const NO_ACCESS = 'Cannot take the PC lock from this sandbox. Run its test files one at a time (each is a small job), or list the command in your report for the host.'
+/* A move another program can refuse for a moment: every look at the lock opens a file in it, and Windows then refuses to move
+   that file or its folder. `still`: asked before each new try, false when there is nothing left to move. */
+function move(from, to, still = () => true) {
+  for (let i = 0; ; i++) {
+    try { renameSync(from, to); return true }
+    catch (e) {
+      if (i === 12 || !['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) throw e
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 8)
+      if (!still()) return false
+    }
+  }
+}
 /* one attempt: true when this caller now holds it. The owner file names the chat — its branch in the first line, and the
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
    taken by hand and so told a waiter nothing ([GATELOCK-STALE-LIVE]). */
@@ -159,8 +171,7 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
     if (why) appendFileSync(join(stage,'owner.txt'), `why: ${oneLine(why)}\n`)
     // Last: the handover takes this line off the end.
     if (waiting) appendFileSync(join(stage,'owner.txt'), 'waiting: drain\n')
-    renameSync(stage, lock)
-    return true
+    return move(stage, lock, () => !existsSync(lock))
   } catch (e) {
     if (existsSync(lock)) return false
     if (['EPERM','EACCES'].includes(e.code)) {
@@ -222,7 +233,7 @@ function recordHold(lock, s, now = Date.now()) {
    and let a third run start beside it. So `run`, `exec` and their signal path release only a lock whose owner file still
    names their own process. A successor chat can clear a stopped run by hand, but only the run knows it succeeded. */
 export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false, ended = false } = {}) {
-  let owner = ''
+  let owner = '', left = null
   try { owner = retryOwner(()=>readFileSync(join(lock, 'owner.txt'), 'utf8')) } catch (e) {
     if (pid != null) return false
     if (e.code !== 'ENOENT') throw e
@@ -250,6 +261,7 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
       if (!folder) return false
       if (!force || Date.now() - folder.mtimeMs <= 3 * BEAT_MS) return refuse('still running — ' + owner.split('\n')[0])
     }
+    left = statSync(lock, { throwIfNoEntry: false })?.mtimeMs
     record = false
   } else {
     const theirs = sessionOf(owner), ours = mySession()
@@ -271,10 +283,13 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
   // Free the name in one step. A failed cleanup must never leave a lock
   // with no owner to tell the next walk whether it can start.
   const aside = `${lock}.released-${process.pid}-${Date.now()}`
-  renameSync(lock, aside)
+  if (!move(lock, aside, () => { try { return readFileSync(join(lock, 'owner.txt'), 'utf8') === owner } catch (e) { return e.code !== 'ENOENT' } })) return false
   try { rmSync(aside, { recursive: true, force: true }) } catch {}
   if (record) recordHold(lock, { owner })
-  if (basename(lock) !== '.raptor-merge-lock') try { writeFileSync(freedFile(lock), '') } catch {}
+  if (basename(lock) !== '.raptor-merge-lock') {
+    try { writeFileSync(freedFile(lock), '') } catch {}
+    if (left != null) noteBroke(dirname(freedFile(lock)), owner, left)
+  }
   return true
 }
 /* When a check last gave the PC back: the next one, whoever asks, leaves the small jobs their three seconds, or checks run
@@ -378,15 +393,16 @@ function handOver(lock, owner) {
   writeFileSync(staged, owner.replace(/\nwaiting: drain$/, '') + '\n', {flag:'wx'})
   try {
     if (currentOwner(lock) !== owner) throw Error('PC lock changed during handover.')
-    renameSync(staged, join(lock,'owner.txt'))
+    if (!move(staged, join(lock,'owner.txt'), () => currentOwner(lock) === owner)) throw Error('PC lock changed during handover.')
   } finally { rmSync(staged, {force:true}) }
 }
 
 /* a dead or stale lock set aside, and said. A lock that cannot be broken (a folder still in use) is waited on like any
    other — never retried without a pause */
-function brokeDead(lock, s, log) {
+function brokeDead(lock, s, log, root) {
   const broken = breakReason(s)
   if (!broken || !breakLock(lock, s)) return false
+  if (root) noteBroke(root, s.owner, s.since)
   const who = s.owner.split('\n')[0]
   log(broken === 'gone' ? `gatelock: broke a lock whose run ended without releasing it — ${who}`
     : `gatelock: broke a stale lock (no sign of life for ${Math.round(s.ageMs / 60000)} min) — ${who}`)
@@ -397,6 +413,8 @@ export function heldBy(s, lock = LOCK) {
   const left = expectedLeftMs(s, readHistory(historyFile(lock)))
   return { who: s.owner.split('\n')[0], since: startedOf(s), freeIn: left > 0 ? left : null, older: !/^why: /m.test(s.owner) }
 }
+/* The bookings' record is busy, or cannot be read (pc-places marks the error): the check did not run, and its place is kept. */
+const recordWords = e => new PcBusy(e.record === 'busy' ? say.recordBusy : say.recordBroken(e.file, e.message), 'record-' + e.record)
 /* THE PC, FOR A HEAVY CHECK ([PC-DOOR] §2.3, his D4430). It waits in a line and holds nothing: the lock is taken only
    when it can be used, so nobody is shut out for a wait that ends in nothing. Then the small jobs already running are
    waited for, as before. Five minutes in all; the place in line is kept for fifteen. */
@@ -410,13 +428,15 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
   const touch = setInterval(() => touchLine(root, me), WAIT.look)
   let said = false, held = false, freeSince = null, kept = true, looked = false
   /* The bookings. The first look writes, so a sandbox with no access to the record is found here: refused twice, it is told
-     what to do. One brief refusal, a file another program has open, is not that. */
+     what to do. One brief refusal, a file another program has open, is not that. A record that is busy, or that nobody can
+     read, ends the ask: what is booked is not known (W8). */
   async function look() {
     for (let again = false; ; again = true) try {
       const seen = await box.peek?.(!looked) ?? {}
       looked = true
       return seen
     } catch (e) {
+      if (e.record) throw recordWords(e)
       if (!['EPERM', 'EACCES'].includes(e.code)) throw e
       if (again) throw Error(NO_ACCESS)
       await sleep(250)
@@ -426,7 +446,7 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
   try {
     for (;;) {
       const s = status(lock)
-      if (s && brokeDead(lock, s, log)) continue
+      if (s && brokeDead(lock, s, log, root)) continue
       let on = null, pause = everyMs, settling = false
       if (s) { held = true; freeSince = null; on = heldBy(s, lock) }
       else {
@@ -458,6 +478,9 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
       if (!settling) pause = Math.min(pause, Math.max(1, end - clock()))
       await sleep(pause)
     }
+  } catch (e) {
+    // Whatever stopped it, the check did not run, and a runner that shows these words must not call it a failed test.
+    throw e instanceof InvalidBooking ? e : new InvalidBooking('PC DOOR — NOT RUN: ' + e.message, { cause: e })
   } finally {
     clearInterval(touch)
     leaveLine(root, me, kept)
@@ -477,8 +500,11 @@ async function closePC(lock, holderPid, box, left, busy) {
   } catch (e) {
     // If the count is unknown a heavy run cannot safely start.
     if (!owner || status(lock)?.owner === owner) release(lock, false, holderPid)
+    if (e.record) throw recordWords(e)
     if (!e.busy) throw e
-    const { walk, ended, old, small } = await box.peek?.() ?? {}
+    let seen
+    try { seen = await box.peek?.() } catch {}
+    const { walk, ended, old, small } = seen ?? {}
     throw busy(walk ?? ended ?? old ?? small ?? { who: 'the PC', what: 'small jobs', freeIn: null })
   } finally { stop?.() }
 }
@@ -717,14 +743,32 @@ async function runPlain(cmd) {
   if (interrupted) process.exit(130)
   process.exitCode = code
 }
-/* the branch, so the lock's owner line names it (the guard matches "<branch> — …"); a worktree's .git is a file, so ask git */
+/* The branch as git's own files hold it. Asking git took 54 to 93 ms on a quiet PC and far longer beside a heavy check, so the
+   jobs that waited longest were the ones written down as "unknown". Undefined: none, or git keeps it another way. */
+function headBranch(from) {
+  if (process.env.GIT_DIR) return
+  try {
+    for (let dir = resolve(from); ; dir = dirname(dir)) {
+      const dot = join(dir, '.git'), found = statSync(dot, { throwIfNoEntry: false })
+      if (found) {
+        const at = found.isDirectory() ? dot : resolve(dir, /^gitdir: (.+)$/m.exec(readFileSync(dot, 'utf8'))[1].trim())
+        return /^ref: refs\/heads\/(?!\.invalid$)(.+)$/m.exec(readFileSync(join(at, 'HEAD'), 'utf8'))?.[1].trim()
+      }
+      if (dirname(dir) === dir) return
+    }
+  } catch {}
+}
+/* the branch, so the lock's owner line names it (the guard matches "<branch> — …"); what its files do not say, git is asked */
 export function branchName(from, fallback = 'a chat', timeout = 0) {
+  const read = headBranch(from)
+  if (read) return read
   try { const r = spawnSync('git', ['symbolic-ref', '--short', '-q', 'HEAD'], { cwd: from, encoding: 'utf8', windowsHide: true, timeout }); return (r.status === 0 && r.stdout.trim()) || fallback } catch { return fallback }
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
 // Load record helpers after this module has exported the old lock functions.
-if (isMain) main().catch(e => { console.error(e.message); process.exitCode = e.busy ? 75 : 1 })
+const codeOf = e => e?.busy ? 75 : e instanceof InvalidBooking ? 2 : 1
+if (isMain) main().catch(e => { console.error(e.message); process.exitCode = codeOf(e) })
 async function main() {
   const [verb, ...rest] = process.argv.slice(2)
   // an option is read only before a "--": what follows it is exec's command, whose own words are never ours
@@ -761,6 +805,8 @@ async function main() {
       started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null,
       light, ports, free: state?.free ?? null, reserve: 2, tickets: state?.held, tests: state?.tests, testLimit: 8, lightLimit: 4 }))
     else if (!s) console.log('free')
+    else if (breakReason(s)) console.log(`free: left over from ${unvalued(s.owner.split('\n')[0])}, ` +
+      (breakReason(s) === 'gone' ? 'whose run ended without releasing it' : `with no sign of life for ${Math.round(s.ageMs / 60000)} min`) + '. The next check that asks clears it.')
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
       // Its true age, not that of its last beat.
@@ -768,7 +814,7 @@ async function main() {
       if (/^waiting: drain$/m.test(s.owner) && light.length) console.log('finishing small jobs first: ' + light.map(t => `${t.kind} (${t.branch})`).join(', '))
       // Only for another chat's live check: never this chat's own, a dead one, or the merge lock (it holds no work back).
       const own = sessionOf(s.owner) !== 'unknown' && sessionOf(s.owner) === mySession()
-      if (!own && !breakReason(s) && basename(LOCK) !== '.raptor-merge-lock') console.log(ELSEWHERE)
+      if (!own && basename(LOCK) !== '.raptor-merge-lock') console.log(ELSEWHERE)
     }
     if (state) {
       console.log(`places: ${12-state.free} held, ${state.free} free, 2 held back · light: ${light.length}/4 · browser tests: ${state.tests}/8`)
@@ -783,7 +829,11 @@ async function main() {
   }
   else if (verb === 'report') {
     const { report } = await import('./pc-report.mjs')
-    process.exitCode = report({ root: recordRoot(), history: historyFile(), since: opt('--since'), json: ours.includes('--json'), morning: ours.includes('--morning'),
+    // The bookings as they stand now: this look gives back what nobody holds, and writes it down.
+    let held
+    try { held = (await import('./pc-places.mjs')).createPC().snapshot().held } catch {}
+    const s = status(), pid = Number(/^holder-pid: (\d+)$/m.exec(s?.owner ?? '')?.[1])
+    process.exitCode = report({ held, lock: pid ? { pid, last: s.since, live: !breakReason(s) } : null, root: recordRoot(), history: historyFile(), since: opt('--since'), json: ours.includes('--json'), morning: ours.includes('--morning'),
       who: chat ? 'chat ' + chat : branchName(process.cwd()) })
   }
   else if (verb === 'port') {
@@ -814,11 +864,18 @@ async function main() {
   else if (verb === 'run') {
     const from = resolve(opt('--from') || join(dirname(fileURLToPath(import.meta.url)), '..'))
     const logs = resolve(opt('--logs') || join(tmpdir(), 'raptor-gates'))
+    if (membership().inside) {
+      // It would wait for the command it was started by.
+      console.error('PC DOOR — NOT RUN: this command already has the PC, and `run` takes it for itself. Start `gatelock.mjs run` on its own, or run the gates one by one here.')
+      process.exitCode = 2
+      return
+    }
     const asked = door('the full gate set', { why: typed, cwd: from, branch: branchName(from), command: 'npm test' })
-    if (!asked.run) { noteRefused(recordRoot(), { kind: 'the full gate set', what: 'the full gate set', branch: branchName(from), session: mySession(), chat })
-      console.error(asked.text.replace(/ exec ".*$/m, ' run --why <private|windows|timing>')); process.exitCode = asked.code; return }
+    if (!asked.run) { noteRefused(recordRoot(), { kind: 'the full gate set', way: asked.way, what: 'the full gate set', branch: branchName(from), session: mySession(), chat })
+      const same = ['--chat', '--from', '--logs'].flatMap(n => opt(n) ? [n, n === '--chat' ? opt(n) : `"${resolve(opt(n)).replaceAll('\\', '/')}"`] : []).join(' ')
+      console.error(asked.text.replace(/ exec ".*$/m, () => ` run --why <private|windows|timing> ${same}`.trimEnd())); process.exitCode = asked.code; return }
     let code = 1
-    try { code = (await runAll(from, logs, asked.why, chat)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); if (e?.busy) code = 75 }
+    try { code = (await runAll(from, logs, asked.why, chat)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); code = codeOf(e) }
     process.exitCode = stopping ? 130 : code
   } else if (verb === 'exec' && who && dash > 0 && rest.length > dash + 1) {
     // one word after "--" is a whole command line, run as written; several are words, each kept whole
@@ -839,7 +896,7 @@ async function main() {
     // A frozen copy has no branch: the words the chat gave say whose it is.
     const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: cmd, branch, session: mySession(), chat }
     const asked = door(kind, { why: typed, branch, command: cmd })
-    if (!asked.run) { noteRefused(recordRoot(), told); console.error(asked.text); process.exitCode = asked.code; return }
+    if (!asked.run) { noteRefused(recordRoot(), { ...told, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
     // On stderr: a caller may be reading the command's own output.
     if (asked.why === 'no-route') console.error('gatelock: this command is not read: anything inside it that GitHub can run will be refused (D4430)')
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
@@ -847,7 +904,7 @@ async function main() {
     await asking.wait(take(who, { holderPid: process.pid, kind: opt('--kind') || cmd, what: cmd, why: asked.why }))
     releaseOnSignal()
     stopBeat = keepBeating()
-    let code = 1
+    let code = 1, started = false
     try {
       /* the port is chosen once the lock is ours (the night's blind read, L2); a refusal still releases it (finally) */
       let env = process.env
@@ -867,11 +924,12 @@ async function main() {
           console.error('gatelock: could not protect the heavy command; nothing ran')
           return res(1)
         }
+        started = true
         p.on('close', c => res(unprotected ? 1 : c ?? 1)); p.on('error', () => res(1))
       })
     } finally {
-      if (!stopping || await quietPorts()) endHold(code === 0, ` (the command exited ${code})`)
-      asking.end('ran', code)
+      if (!stopping || await quietPorts()) endHold(code === 0, started ? ` (the command exited ${code})` : ' (nothing ran)')
+      asking.end(started ? 'ran' : 'failed', code)
     }
     process.exitCode = stopping ? 130 : code
   } else { console.log('usage: gatelock.mjs status [--json] | report [--since <time>] [--json] [--morning] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--why <r>] [--from raptor-port] [--logs dir] | exec "<who — what>" [--why <private|windows|timing>] [--in <folder>] [--chat <n>] [--kind <k>] -- <command>'); process.exitCode = 2 }

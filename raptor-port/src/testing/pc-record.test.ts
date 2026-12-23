@@ -244,7 +244,12 @@ it('publishes every complete ticket under concurrent writers and scanners', asyn
       if (file.endsWith('.json')) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30)
     }
     syncBuiltinESMExports()
-    for (let i = 0; i < 10; ++i) console.log(startLight('build', ` + process.pid + `))
+    // Each booking is a command of its own in life: without a gap one writer in a loop keeps the others out past their 100 ms.
+    // Asking git for the branch used to leave one by accident; the branch is now read from its files.
+    for (let i = 0; i < 10; ++i) {
+      console.log(startLight('build', ` + process.pid + `))
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 60)
+    }
   `
   const scanner = `
     import fs from 'node:fs'

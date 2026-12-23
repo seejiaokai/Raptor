@@ -3,6 +3,7 @@
    node scripts/handpass/breaks-logic-fixes.mjs   (from raptor-port/; holds src/ui/LogicPage.tsx until it prints DONE) */
 import { readFileSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
+import { notRun, stopIfNotRun } from '../pc-door.mjs'
 
 const F = 'src/ui/LogicPage.tsx'
 const orig = readFileSync(F, 'utf8')
@@ -20,6 +21,7 @@ const BREAKS = [
   ['B9+B11 both guards of F2 broken together', ["if (a?.dataset?.lgset && r.dataset.lgreset!.split(',').includes(a.dataset.lgset)) a.value = a.defaultValue", ''], [' && was.defaultValue === el.defaultValue) {', ') {']],
   ['B10 a carried value owes no change (F3)', "      el.dataset.lgowed = '1'", ''],
 ]
+let threw
 try {
   for (const [name, ...rest] of BREAKS) {
     /* a break is one pair (from, to), or several pairs broken together */
@@ -27,11 +29,14 @@ try {
     if (pairs.some(([from]) => orig.split(from).length !== 2)) { console.log(`NOT RUN ${name} — its line is not found exactly once`); continue }
     writeFileSync(F, pairs.reduce((txt, [from, to]) => txt.replace(from, () => to), orig))
     let red = false, out = ''
-    try { out = execSync('npx vitest run src/ui/logic.test.tsx', { encoding: 'utf8', stdio: 'pipe' }) } catch (e) { red = true; out = String(e.stdout || '') }
+    threw = null
+    try { out = execSync('npx vitest run src/ui/logic.test.tsx', { encoding: 'utf8', stdio: 'pipe' }) } catch (e) { red = true; threw = e; out = String(e.stdout || '') }
+    if (notRun(threw)) break
     const failed = (out.match(/×[^\n]*/g) || []).map(s => s.slice(2, 110))
     console.log(`${red ? 'RED  ' : 'GREEN'} ${name}${failed.length ? '\n        ' + failed.join('\n        ') : ''}`)
   }
 } finally {
   writeFileSync(F, orig)
+  stopIfNotRun(threw)
   console.log('DONE — the file put back')
 }

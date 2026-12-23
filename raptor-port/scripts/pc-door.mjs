@@ -38,12 +38,12 @@ export const REASONS = {
 }
 export class DoorRefused extends Error {}
 /* A booking that cannot stand: never "run it uncounted". PcBusy is the one that waited its time out (or could not have
-   got the PC within it): the caller stops, with the words of say.gaveUp. */
+   got the PC within it), or met a record it cannot use: the caller stops, with those words. */
 export class InvalidBooking extends Error { code = 'INVALID_BOOKING' }
 export class PcBusy extends InvalidBooking {
   busy = true
   // Its words are the whole of it: a stack under them pushes them out of the last lines a chat reads.
-  constructor(words) { super(words); this.stack = words }
+  constructor(words, outcome = 'gave-up') { super(words); this.stack = words; this.outcome = outcome }
 }
 
 // ---- waiting: five minutes at most, and a line ---------------------------------------------------------------------------
@@ -155,13 +155,19 @@ export function noteAsk(root, facts) {
     done = true
     note(root, { event: 'end', id, outcome, waited: (got ?? Date.now()) - at, ran: got ? Date.now() - got : 0, code })
   }
+  // `got` is written as well: a check stopped by force never writes its end.
   return { end, async wait(turn) {
-    try { await turn; got = Date.now() }
-    catch (e) { end(e.busy ? 'gave-up' : /record busy/i.test(e.message) ? 'record-busy' : 'failed'); throw e }
+    try { await turn; got = Date.now(); note(root, { event: 'got', id }) }
+    catch (e) { end(e.outcome ?? 'failed'); throw e }
   } }
 }
-/** What the door or the guard sent away, and GitHub's way for it (null: none yet). */
-export const noteRefused = (root, { by = 'door', kind, ...facts }) => note(root, { event: 'refused', by, kind, way: ROUTES[kind] ?? null, ...facts })
+/** What the door or the guard sent away, and GitHub's way for it as the door's answer gave it (null: it pointed to none). */
+export const noteRefused = (root, { by = 'door', kind, way = null, ...facts }) => note(root, { event: 'refused', by, kind, way, ...facts })
+/** A lock found with nobody behind it: whose it was, and its last sign of life (ms). */
+export function noteBroke(root, owner, last) {
+  const pid = /^holder-pid: (\d+)$/m.exec(owner)?.[1]
+  if (pid) note(root, { event: 'broke', pid: Number(pid), last })
+}
 
 /* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself. Its raptor-port, or null. Two
    git calls, made only when the door is about to refuse. */
@@ -175,7 +181,7 @@ function sendFrom(cwd) {
 /* a test file as the sender takes it: src/…, whatever folder or slashes it was named with */
 export const sendName = f => slash(f).replace(/^.*\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
 
-/** May this check have the whole PC? { run: true, why } or { run: false, code, text }.
+/** May this check have the whole PC? { run: true, why } or { run: false, code, text, way (GitHub's, when that is the answer) }.
  *  facts: files (unit test files), why (typed), cwd, branch, command (to run it here all the same), filtered (a test-name filter). */
 export function door(kind, facts = {}) {
   const { why, cwd = process.cwd() } = facts
@@ -191,7 +197,7 @@ export function door(kind, facts = {}) {
   if (process.env.CLAUDE_CODE_REMOTE) return { run: true, why: 'cloud' }
   const port = sendFrom(cwd)
   if (!port) return { run: true, why: 'copy' }
-  return { run: false, code: 2, text: say.refused(kind, route, { ...facts, files, port }) }
+  return { run: false, code: 2, way: route, text: say.refused(kind, route, { ...facts, files, port }) }
 }
 /** The same question inside a hold, whose owner file says why it was given. Only a hold given to a command nobody could
  *  read ('no-route') asks again: this is what closes pipes, loops, list files and scripts. */
@@ -232,18 +238,24 @@ export const say = {
       on.freeIn > 0 ? `free in about ${min(on.freeIn)} min` : 'finish time unknown'].filter(Boolean)
     return `${on.who} (${facts.join(', ')})`
   },
-  /** The wait is over with no PC. job: 'heavy', 'walk', 'browser' or 'light'; asks: how often this check has asked;
+  recordBusy: 'PC BUSY — NOT RUN: the PC\'s record is being written by another program. Your place in line is kept for 15 minutes: do other work, and ' +
+    'ask again with the same command in about a minute, in the background.',
+  recordBroken: (file, why) => `PC BUSY — NOT RUN: the PC's record cannot be read (${slash(file)}: ${why}). Asking again will not help. Once no walk, ` +
+    'browser test, build or install is running on this PC, rename that file; the next ask makes a new one.',
+  /** The wait is over with no PC. job: 'heavy', 'walk', 'browser', 'test file' or 'light'; asks: how often this check has asked;
    *  early: it left before its time, because what it waits for cannot end within it. */
   gaveUp({ job, kind, on, waited, asks = 1, files, early }) {
     // One that has waited says how long: "not within 5 minutes" is for an ask that left as it came.
     early &&= waited < 5000
     const n = on.freeIn > 0 ? Math.ceil(on.freeIn / MINUTE) : 5, lines = []
     lines.push('PC BUSY — NOT RUN: ' + (early ? 'the PC will not be free within 5 minutes, held by ' : `waited ${waited < MINUTE ? Math.round(waited / 1000) + ' s' : Math.round(waited / MINUTE) + ' min'} for `) + say.on(on) + '.')
-    if (job === 'heavy') lines.push(`Your place in line is kept for 15 minutes. Do other work; ask again with the same command in about ${n} min, in the background.` +
+    // Never later than the place is kept.
+    if (job === 'heavy') lines.push(`Your place in line is kept for 15 minutes. Do other work; ask again with the same command in about ${Math.min(n, 14)} min, in the background.` +
+      (n > 14 ? ' Each ask keeps the place 15 minutes more.' : '') +
       (asks >= 3 ? ' This was ask ' + asks + ': if it cannot wait, stop here. Name it under Not checked in your closing report.' : ''))
     else if (job === 'walk') lines.push('A live walk goes to Claude\'s cloud now (D4370): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.',
       `A finished desktop walk script goes to GitHub: raptor-port/scripts/ci/walk-send.mjs. Fit, wrapping and exact looks stay here: ask again in about ${n} min, in the background.`)
-    else lines.push(`Ask again in about ${n} min, in the background.`)
+    else lines.push((job === 'test file' ? 'This test file did not run: node calls it failed; it is not. ' : '') + `Ask again in about ${n} min, in the background.`)
     // A build or an install made for a walk counts towards that walk's five minutes (D4370, D4402).
     if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4370): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
     const port = files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendFrom(process.cwd())
@@ -274,7 +286,7 @@ export const say = {
       lines.push('Cannot push from here? Run the files one at a time (each is a small job), or list them in your report for the host.')
     } else if (route === 'breaks') {
       lines.push('PC DOOR — NOT RUN HERE (D4430): GitHub\'s break job runs this list, on several machines at once.',
-        `Push the branch with the list on it, then: gh workflow run breaks.yml --ref ${facts.branch ?? '<branch>'} -f list=${facts.list}${facts.only ? ' -f only=' + facts.only : ''}`,
+        (facts.copyTo ? `First copy the list to ${facts.list} and commit it: GitHub reads it from the branch. ` : '') + `Push the branch with the list on it, then: gh workflow run breaks.yml --ref ${facts.branch ?? '<branch>'} -f list=${facts.list}${facts.only ? ' -f only=' + facts.only : ''}`,
         'Cannot push from here? Run the breaks whose tests are one file by their numbers (each is a small job), or name the list in your report for the host.')
     } else {
       lines.push(`PC DOOR — NOT RUN HERE (D4430): the pull request's own run does this (${kind}).`,
@@ -288,6 +300,7 @@ export const say = {
     return lines.join('\n')
   },
   needsLock: facts => 'LOCK GUARD (D4430): a full check run needs the PC to itself, and GitHub cannot run this one yet. In the background: ' + say.exec(facts) +
+    (facts.leftOut ? `\n${facts.leftOut} is left out of that line: with it set a run hides itself from the count.` : '') +
     (facts.held ? '\nHeld now by ' + say.holder(facts.held) + '.' : '') +
     '\nIt waits up to 5 minutes and keeps its place. One test file at a time needs no lock. Cannot take the lock from here? Name it in your report for the host.',
 }
@@ -320,11 +333,14 @@ export function booksItself(parts, { cwd = process.cwd(), env = process.env, one
   if (w[at] === 'vitest') return w[at + 1] === 'run'
   return w[at] === 'playwright' && w[at + 1] === 'test' && oneBrowserFile(w.slice(at + 2))
 }
-/** A command that is, word for word, a check the pull request's run covers meets the door before the PC is closed for it. */
-export function wholeCheck(parts, wholeBrowserSuite = allBrowserTests) {
-  // Its name alone is read, so a Windows path or a quote round it does not hide it; it asks no door of its own.
-  if (/^node(?:\.exe)?\s+"?[^\s"&|;]*docsize-selftest\.mjs"?(?:\s[^&|;]*(?:2>&1)?)?$/i.test(parts.join(' ').trim())) return 'document self-test'
-  const w = toolOf(plainWords(parts))
+/** A command that is, word for word, a check the pull request's run covers meets the door before the PC is closed for it
+ *  (after a `cd`, too). The document self-test asks no door of its own, so it is looked for in the whole of the command, and in
+ *  a script file it runs: nothing inside the hold would refuse it. */
+export function wholeCheck(parts, wholeBrowserSuite = allBrowserTests, cwd = process.cwd()) {
+  const text = parts.join(' ').trim()
+  // A Windows path is read as it stands.
+  if (/docsize-selftest|\.(?:sh|bash|ps1|cmd|bat)\b/i.test(text) && needsLock(slash(text), 'Bash', name => readFileSync(resolve(cwd, name), 'utf8')) === SELF) return SELF
+  const w = toolOf(plainWords(parts.length > 1 ? parts : [text.replace(/^(?:cd\s+(?:\/d\s+)?(?:"[^"]*"|[^\s"&|;]+)\s*&&\s*)+/i, '')]))
   if (!w) return 'other'
   const script = w[0] === 'npm' && w[1] === 'run' && w[2]
   const args = script ? w.slice(w[3] === '--' ? 4 : 3) : w[0] === 'npx' && w[1] === 'playwright' && w[2] === 'test' ? w.slice(3) : null
@@ -482,15 +498,25 @@ export const REDIRECT = /^(\d?>>?|\*>>?|&>|<)/;                                 
 /** Where a command's own words end: the first redirect that was not written inside quotes (-1: none). */
 export const redirectAt = (w, q = []) => w.findIndex((x, j) => !q[j] && REDIRECT.test(x));
 
+/* Programs that only start the next command: the options of theirs that take a value, and how many words they need first. */
+const LAUNCHERS = {
+  timeout: { valued: /^(?:-k|--kill-after|-s|--signal)$/, words: 1 },
+  env: { valued: /^(?:-u|--unset|-C|--chdir)$/ },
+  nice: { valued: /^(?:-n|--adjustment)$/ },
+  stdbuf: { valued: /^(?:-[ioe]|--(?:input|output|error))$/ },
+}
 /** Where the command itself stands: after the words that only launch the next one. */
 export function commandIndex(w) {
   // only the word in COMMAND position counts (the third read, 17 Oct 26): `grep -rn vitest .`, `git add …/smoke.mjs` and
   // `which vitest` name a tool without running it. Words that only launch the next one are skipped first.
   let p = 0;
   while (p < w.length) {
-    if (/^(if|elseif|while|until|then|do|else|time|env|nohup|command|sudo|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p])) { p++; continue; }
-    if (w[p] === 'timeout') { p += 2; continue; }                         // timeout <seconds> <command>
-    break;
+    if (/^(if|elseif|while|until|then|do|else|time|nohup|command|sudo|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p])) { p++; continue; }
+    const tool = Object.hasOwn(LAUNCHERS, w[p]) && LAUNCHERS[w[p]];
+    if (!tool) break;
+    p++;
+    while (p < w.length && w[p].startsWith('-')) p += tool.valued.test(w[p]) ? 2 : 1;
+    p += tool.words ?? 0;                                                 // timeout <seconds> <command>
   }
   return p;
 }
@@ -514,21 +540,45 @@ export function nodeTestFiles(w, p) {
   return test ? n || Infinity : null
 }
 const nodeAt = (w, p) => /^node(\.exe)?$/i.test(basename(w[p] || ''))
-export const SELF_TEST = /(?:^|[\\/])docsize-selftest\.mjs$/i
-/** Does this script file's text need the PC to itself with nobody asking for it? Only two things do: the document
- *  self-test, and node's own tests, several at once. Everything else in it books, or meets the door, by itself. Read one
- *  level deep: a script it calls is not opened. */
-export function scriptNeedsLock(source, file = '') {
-  const tool = /\.ps1$/i.test(file) ? 'PowerShell' : 'Bash'
-  const read = (text, depth) => parse(text, tool).some(({ w: all, q, sub }) => {
-    if (depth < 3 && sub.some(t => read(t, depth + 1))) return true
-    const end = redirectAt(all, q), w = end < 0 ? all : all.slice(0, end), p = commandIndex(w)
-    const inner = /^(?:bash|sh|zsh)(?:\.exe)?$/i.test(basename(w[p] || '')) && w[w.findIndex((x, i) => i > p && /^-l?c$/.test(x)) + 1 || w.length]
-    if (inner) return depth < 3 && read(inner, depth + 1)
-    return nodeAt(w, p) && (nodeTestFiles(w, p) > 1 || SELF_TEST.test(w.slice(p + 1).find(x => !x.startsWith('-')) ?? ''))
-  })
-  return read(String(source), 0)
+const programAt = (w, p) => basename(w[p] || '').toLowerCase().replace(/\.exe$/, '')
+/** The same count for the command at `p`, and for one that hands node its files: xargs, find -exec (what they hand over is
+ *  not on the line, so it cannot be counted) and PowerShell's Start-Process. */
+export function nodeTests(w, p) {
+  const tool = programAt(w, p)
+  if (tool === 'xargs' || tool === 'find') return w.some((_, i) => i > p && nodeAt(w, i) && nodeTestFiles(w, i) != null) ? Infinity : null
+  if (tool === 'start-process' || tool === 'saps') {
+    const words = []
+    for (let i = p + 1; i < w.length; i++) {
+      if (/^-(?:WorkingDirectory|RedirectStandard\w+|WindowStyle|Verb|Credential)$/i.test(w[i])) i++
+      else if (!/^-[A-Za-z]+$/.test(w[i])) words.push(...w[i].split(/[\s,@]+/).filter(Boolean))
+    }
+    const at = words.findIndex((_, i) => nodeAt(words, i))
+    return at < 0 ? null : nodeTestFiles(words, at)
+  }
+  return nodeAt(w, p) ? nodeTestFiles(w, p) : null
 }
+export const SELF_TEST = /(?:^|[\\/])docsize-selftest\.mjs$/i
+const SELF = 'document self-test'
+/* Which of the two things that ask nobody a command line holds: the document self-test before node's own tests, several at
+   once, since GitHub can run the first. `open`: how the script files it runs are read; none is, inside a script. */
+function needsLock(line, tool, open) {
+  let found = null
+  const seen = kind => { if (kind && found !== SELF) found = kind }
+  const read = (text, depth) => { for (const { w: all, q, sub } of parse(text, tool)) {
+    if (depth < 3) for (const t of sub) read(t, depth + 1)
+    const end = redirectAt(all, q), w = end < 0 ? all : all.slice(0, end), p = commandIndex(w)
+    const inner = /^(?:bash|sh|zsh)$/.test(programAt(w, p)) && w[w.findIndex((x, i) => i > p && /^-l?c$/.test(x)) + 1 || w.length]
+    if (inner) { if (depth < 3) read(inner, depth + 1); continue }
+    if (nodeAt(w, p) && SELF_TEST.test(w.slice(p + 1).find(x => !x.startsWith('-')) ?? '')) seen(SELF)
+    else if (nodeTests(w, p) > 1) seen('node tests')
+    else if (open) { const file = scriptOf(w, p); try { if (file) seen(scriptNeedsLock(open(file), file)) } catch {} }
+  } }
+  read(line, 0)
+  return found
+}
+/** Does this script file's text need the PC to itself with nobody asking for it? Its kind, or null. Everything else in it books,
+ *  or meets the door, by itself. Read one level deep: a script it calls is not opened. */
+export const scriptNeedsLock = (source, file = '') => needsLock(String(source), /\.ps1$/i.test(file) ? 'PowerShell' : 'Bash')
 const SCRIPT = /\.(?:sh|bash|ps1|cmd|bat)$/i
 /** The script file a step runs (`bash x.sh`, `./x.sh`, `powershell -File x.ps1`, `source x.sh`), or null. */
 export function scriptOf(w, p) {
@@ -538,4 +588,24 @@ export function scriptOf(w, p) {
   if (tool === 'powershell' || tool === 'pwsh') return rest.find(x => SCRIPT.test(x)) ?? null
   if (!/^(?:bash|sh|zsh|source|\.)$/.test(tool)) return null
   return rest.find((x, i) => !/^[-+]/.test(x) && !/^[-+][oO]$/.test(rest[i - 1] ?? '')) ?? null
+}
+/** The script a shell is fed when it names none: `bash < x.sh`, `cat x.sh | bash`. Or null. */
+export function fedScript(all, p, pipeIn = '') {
+  if (!/^(?:bash|sh|zsh|pwsh|powershell)$/.test(programAt(all, p))) return null
+  const at = all.findIndex(x => /^<(?!<)/.test(x))
+  const name = at < 0 ? /(?:^|\|\s*)\s*cat\s+["']?([^\s|;&"']+)["']?\s*\|\s*$/.exec(pipeIn)?.[1] : all[at].slice(1) || all[at + 1]
+  return name && SCRIPT.test(name) ? name : null
+}
+/** Did a check that was started from another program not run at all? Break scripts judge by a failed run: a refusal or a wait
+ *  given up is neither a pass nor a break caught. `r` is spawnSync's result, or what execSync threw. */
+export function notRun(r) {
+  const text = String(r?.stderr ?? '') + String(r?.stdout ?? '')
+  return (r?.status === 75 || r?.status === 2) && /^PC (?:DOOR|BUSY) — NOT RUN/m.test(text) ? text : null
+}
+/** The same, for a script: it says so and ends with that code. Called once the broken file is put back. */
+export function stopIfNotRun(r) {
+  const text = notRun(r)
+  if (!text) return
+  console.error(text.slice(text.search(/^PC (?:DOOR|BUSY) — NOT RUN/m)).trimEnd() + '\nNo break was judged from this one on.')
+  process.exit(r.status)
 }

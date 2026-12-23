@@ -73,7 +73,7 @@ test('a runner that takes the PC by itself: asked, ended; refused by the door', 
   done(true)
   assert.equal(w.lines('ask')[0].kind, 'chosen browser files')
   assert.deepEqual([w.lines('end')[0].outcome, w.lines('end')[0].code], ['ran', 0])
-  await assert.rejects(startHeavy('unit files', w.pc({ door: () => ({ run: false, text: 'no', code: 1 }) }), { command: 'npx vitest run a b' }))
+  await assert.rejects(startHeavy('unit files', w.pc({ door: () => ({ run: false, text: 'no', code: 1, way: 'send' }) }), { command: 'npx vitest run a b' }))
   assert.deepEqual([w.lines('refused')[0].kind, w.lines('refused')[0].way], ['unit files', 'send'])
 })
 test("the guard's refusal is written, with GitHub's way where there is one", () => {
@@ -269,4 +269,89 @@ test('report: an older checkout\'s hold is shown without the values of its setti
   const all = w.cli(['report']).stdout
   assert.match(all, /older code: API_KEY=… node old\.mjs/)
   assert.doesNotMatch(all, /HIDEME/)
+})
+
+// ---- the last reads (chat 549), each first shown failing -------------------------------------------------------------------
+const write = (w, ...lines) => fs.writeFileSync(join(w.root, 'door.jsonl'), lines.map(x => JSON.stringify(x)).join('\n') + '\n')
+test('final 1.2: the branch of a chat that waited is known however busy the PC is', async t => {
+  const w = world(t)
+  // git too slow to answer, as under a heavy check: here not to be found at all
+  const keep = process.env.PATH
+  process.env.PATH = process.env.Path = ''
+  try {
+    const real = process.cwd()
+    process.chdir(PORT)
+    try {
+      const pc = createPC({ sample: async () => 0, log() {} })
+      assert.notEqual(pc.branch, 'unknown')
+    } finally { process.chdir(real) }
+  } finally { process.env.PATH = process.env.Path = keep }
+  assert.equal(createPC({ sample: async () => 0 }).branch, branchName(process.cwd(), 'unknown'))
+  assert.equal(branchName(w.dir, 'none here'), 'none here')
+  const now = Date.now()
+  write(w, { at: now - 3 * MINUTE, event: 'waited', type: 'light', kind: 'build', branch: 'unknown', session: 's1', ms: MINUTE, outcome: 'gave-up' },
+    { at: now - 2 * MINUTE, event: 'waited', type: 'light', kind: 'build', branch: 'claude/known', session: 's1', ms: MINUTE, outcome: 'gave-up' })
+  assert.deepEqual(JSON.parse(w.cli(['report', '--json']).stdout).waited.map(x => [x.who, x.smallGaveUp]), [['claude/known', 2]])
+})
+test('final 1.3: the summary lists as booked only what is still booked, and says what was given back', t => {
+  const w = world(t), now = Date.now()
+  w.book({ type: 'light', kind: 'build', started: now - 190 * MINUTE, last: now - 180 * MINUTE }, { kind: 'walk killed.mjs', pid: dead(), started: now - 130 * MINUTE, last: now - 121 * MINUTE, deadAt: now - 120 * MINUTE },
+    { kind: 'walk live.mjs', started: now - 50 * MINUTE })
+  const got = JSON.parse(w.cli(['report', '--json']).stdout)
+  assert.deepEqual(got.oldNow.map(x => x.kind), ['walk live.mjs'])
+  assert.equal(Object.values(got.dropped).reduce((a, b) => a + b, 0), 2)
+})
+test('final 1.4: a check stopped by force while it had the PC is counted, whoever has its number now', async t => {
+  const w = world(t), long = join(w.dir, 'long.mjs')
+  fs.writeFileSync(long, `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(join(w.dir, 'up'))}, '')\nsetTimeout(() => {}, 60000)\n`)
+  const p = cp.spawn(process.execPath, [GATELOCK, 'exec', 'claude/one — a long check', '--', `"${process.execPath}" "${long}"`], { cwd: w.dir, env: process.env, stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32' })
+  for (const end = Date.now() + 20_000; !fs.existsSync(join(w.dir, 'up'));) { assert.ok(Date.now() < end); await sleep(50) }
+  const running = JSON.parse(w.cli(['report', '--json']).stdout)
+  assert.deepEqual([running.waited, running.had.by.map(x => x.who)], [[], ['claude/one']], 'still running: not stopped')
+  if (process.platform === 'win32') cp.spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true })
+  else process.kill(-p.pid, 'SIGKILL')
+  await new Promise(r => p.exitCode != null || p.signalCode ? r() : p.once('exit', r))
+  await sleep(200)
+  const seen = () => { const got = JSON.parse(w.cli(['report', '--json']).stdout); return [got.had.by.map(x => x.who), got.had.longest.map(x => x.stopped), got.waited.map(x => x.stopped)] }
+  assert.deepEqual(seen(), [['claude/one'], [true], [1]])
+  assert.match(w.cli(['report']).stdout, /stopped by force/)
+  // its number given to another program since: the same answer
+  const file = join(w.root, 'door.jsonl'), text = fs.readFileSync(file, 'utf8')
+  fs.writeFileSync(file, text.replaceAll(`"pid":${p.pid}`, `"pid":${process.pid}`))
+  assert.deepEqual(seen(), [['claude/one'], [true], [1]])
+  fs.writeFileSync(file, text)
+  // the next check clears the lock, and writes when the stopped one last showed a sign of life
+  assert.equal(w.cli(['exec', 'claude/two — next', '--', 'node --version']).status, 0)
+  assert.equal(w.lines('broke').length, 1)
+  assert.equal(w.lines('broke')[0].pid, p.pid)
+  assert.deepEqual(JSON.parse(w.cli(['report', '--json']).stdout).had.by.map(x => x.who).sort(), ['claude/one', 'claude/two'])
+})
+test('final 1.4: a stopped check is counted to its last sign of life, not to the next one', t => {
+  const w = world(t), now = Date.now(), at = min => now - min * MINUTE
+  write(w, { at: at(300), event: 'ask', id: 'a', pid: 1, kind: 'other', why: 'no-route', branch: 'claude/one', what: 'x' }, { at: at(290), event: 'got', id: 'a' },
+    { at: at(60), event: 'broke', pid: 1, last: at(270) }, { at: at(60), event: 'ask', id: 'b', pid: 2, kind: 'other', why: 'no-route', branch: 'claude/two', what: 'y' }, { at: at(60), event: 'got', id: 'b' },
+    { at: at(55), event: 'end', id: 'b', outcome: 'ran', waited: 0, ran: 5 * MINUTE, code: 0 })
+  const got = JSON.parse(w.cli(['report', '--json']).stdout)
+  assert.deepEqual(got.had.by.map(x => [x.who, x.min]), [['claude/one', 20], ['claude/two', 5]])
+  assert.deepEqual(got.waited.map(x => [x.who, x.min, x.stopped]), [['claude/one', 10, 1]])
+})
+test('final 1.7: status says a hold whose run was killed is left over, not held', t => {
+  const w = world(t)
+  fs.mkdirSync(w.lock)
+  fs.writeFileSync(join(w.lock, 'owner.txt'), `claude/heavy — checks\nstarted: ${new Date(Date.now() - 25 * MINUTE).toISOString()}\nsession: h\nholder-pid: ${dead()}\nkind: x\n`)
+  const out = w.cli(['status']).stdout
+  assert.match(out, /claude\/heavy — checks.*ended without releasing it.*next check/s)
+  assert.doesNotMatch(out, /held by/)
+})
+test('final 1.8: only what the door sent to GitHub counts as sent there', async t => {
+  const w = world(t)
+  // the way out it prints is the lock, not GitHub: a folder GitHub cannot take, no such file, a wrong reason
+  const ask = join(w.dir, 'ask.mjs')
+  fs.writeFileSync(ask, `import { requireExclusive } from ${JSON.stringify(new URL('./pc-places.mjs', import.meta.url).href)}\nrequireExclusive('node x.cjs', 'adapted probes')\n`)
+  assert.equal(cp.spawnSync(process.execPath, [ask], { cwd: w.dir, env: process.env, windowsHide: true }).status, 1)
+  await assert.rejects(startHeavy('unit files', createPC({ sample: async () => 0, log() {} }), { files: [] }), /no unit test file/)
+  assert.equal(w.cli(['run', '--why', 'banana'], {}, PORT).status, 2)
+  assert.deepEqual(w.lines('refused').map(x => x.way), [null, null, null])
+  assert.equal(w.cli(['run'], {}, PORT).status, 2)
+  assert.equal(w.lines('refused').at(-1).way, 'run')
 })

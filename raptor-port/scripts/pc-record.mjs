@@ -1,6 +1,6 @@
 // Step 2 measurement and port formats remain readable by older branches.
 import { atomic, createPC, endRefused, enterHold, noteInside, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
-import { asTyped } from './pc-door.mjs'
+import { asTyped, DoorRefused, files as named } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -87,15 +87,25 @@ export function endLight(id) {
 export default async function setup(project, pc) {
   if (!project.isRootProject() || process.env.CI !== undefined) return
   const { vitest } = project
-  const filters = vitest.filenamePattern
+  const filters = vitest.filenamePattern, { config } = vitest
   let kind = 'unit suite', files
-  if (filters?.length) {
-    const hits = vitest.globTestSpecifications ? await vitest.globTestSpecifications(filters) : null
+  // The words after vitest's own name, where this is vitest's program: `run`, `related x.ts`, `list`.
+  const typed = /(?:^|[\\/])vitest(?:\.mjs)?$/i.test(process.argv[1] ?? '') ? process.argv.slice(2) : null
+  // `related` and --changed choose the files themselves: vitest has them by now, and finding them again takes it half a minute.
+  const chosen = config?.related?.length || config?.changed
+  if (typed?.[0] === 'list') {
+    // It lists the tests of the files named, running none: a small job. With none named it loads every test file there is.
+    if (named(typed, 1).length) kind = 'unit file'
+    else return ownExclusive() ? undefined : endRefused(new DoorRefused('PC DOOR — NOT RUN: listing every test loads every test file. ' +
+      'For the files alone: npx vitest list --filesOnly. For the tests, name a file.'))
+  } else if (filters?.length || chosen) {
+    const hits = chosen ? vitest.state.getPaths().map(moduleId => ({ moduleId }))
+      : vitest.globTestSpecifications ? await vitest.globTestSpecifications(filters) : null
     files = hits ? [...new Set(hits.map(h => h.moduleId))] : filters
     kind = files.length === 1 && (hits || /\.test\.tsx?$/.test(files[0])) ? 'unit file' : 'unit files'
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
-  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: asTyped(['npx vitest run', ...(filters ?? [])]) }
+  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: asTyped(typed ? ['npx vitest', ...typed] : ['npx vitest run', ...(filters ?? [])]) }
   let finish
   try {
     if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind) : enterHold(kind, pc, facts)

@@ -465,3 +465,62 @@ test('read: the value of a setting is not kept in the line nor shown to another 
   await w.ask('claude/a', { waitMs: 60, what: what.replace('SECRETLINE', 'OTHER') }).catch(() => {})
   assert.equal(readLine(w.root).length, 2)
 })
+
+// ---- the last reads (chat 549), each first shown failing -------------------------------------------------------------------
+test('final 2.2: a check that has the PC looks again when the record is busy for a moment, and goes on', async t => {
+  const w = world(t), pc = w.pc(), job = await pc.book({ type: 'light', kind: 'build' })
+  const heavy = settled(w.ask('claude/heavy', { waitMs: 9000, pc }))
+  await until(() => fs.existsSync(w.lock))
+  await sleep(300)
+  let release
+  await until(() => (release = tryWriter(w.root, 'writer')))
+  await sleep(1400)
+  release()
+  await sleep(100)
+  assert.equal(heavy.done, false, String(heavy.error))
+  await pc.close(job.id)
+  await heavy.end
+  assert.equal(heavy.value, true, String(heavy.error))
+  free(w.lock)
+})
+test('final 1.5: a record that cannot be read is named, with what to do, and the code of a wait given up', async t => {
+  const w = world(t), file = join(w.root, 'places.json')
+  for (const text of ['', JSON.stringify({ tickets: [{ id: 'x', type: 'light', kind: 'build', places: 0, numbers: [], started: Date.now(), pid: process.pid }] })]) {
+    fs.writeFileSync(file, text)
+    const e = await w.ask('claude/heavy').then(() => assert.fail('taken'), e => e)
+    assert.equal(e.busy, true, String(e))
+    assert.match(e.message, /^PC BUSY — NOT RUN: the PC's record cannot be read[^]*places\.json[^]*[Rr]ename/)
+    assert.equal(fs.existsSync(w.lock), false)
+  }
+  fs.rmSync(file)
+  const r = cp.spawnSync(process.execPath, [join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/x — y', '--', 'node --version'], { cwd: w.dir, encoding: 'utf8', env: process.env, windowsHide: true })
+  assert.equal(r.status, 0, r.stderr)
+})
+test('final 1.6: a look at the lock at the wrong moment fails neither the hand-over nor the release', async t => {
+  const w = world(t), real = fs.renameSync
+  const { syncBuiltinESMExports } = await import('node:module')
+  let left = 0, refused = 0
+  // another program has the file open for a moment, as every look at the lock does
+  fs.renameSync = (a, b) => {
+    if (left > 0 && (String(b).endsWith('owner.txt') || String(b).includes('.released-') || b === w.lock)) { left--; refused++; throw Object.assign(Error('EPERM: operation not permitted, rename'), { code: 'EPERM' }) }
+    return real(a, b)
+  }
+  syncBuiltinESMExports()
+  t.after(() => { fs.renameSync = real; syncBuiltinESMExports() })
+  left = 2
+  assert.ok(tryTake('claude/a — x', w.lock, process.pid, 'x', 'one', true), 'the taking')
+  const { release } = await import('./gatelock.mjs')
+  assert.equal(release(w.lock, false, process.pid), true)
+  left = 0
+  const ask = w.ask('claude/heavy', { pc: { drain: async () => { left = 2 } } })
+  assert.equal(await ask, true)
+  left = 2
+  assert.equal(free(w.lock), true)
+  assert.equal(refused, 6)
+  assert.equal(fs.existsSync(w.lock), false)
+  // a refusal that lasts is still an error, never a lock left half made
+  left = 1e6
+  assert.throws(() => tryTake('claude/a — x', w.lock, process.pid), /sandbox/)
+  left = 0
+  assert.equal(fs.existsSync(w.lock), false)
+})

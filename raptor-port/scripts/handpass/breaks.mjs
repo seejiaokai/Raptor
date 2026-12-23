@@ -24,10 +24,10 @@
 // browser test once on the broken build.
 import { readFileSync, writeFileSync, rmSync, existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, isAbsolute, join, relative, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { askHere } from '../pc-places.mjs'
-import { asTyped } from '../pc-door.mjs'
+import { asTyped, stopIfNotRun, waitLimit } from '../pc-door.mjs'
 import { checkList, parseOnly, verdictOf, passedNames, hitsOf, checkJsonOut, UNBROKEN_MINUTES } from '../ci/breaks-plan.mjs'
 
 // A WRITE THAT FAILS IS TRIED AGAIN. On Windows a file another program has just touched (a virus scanner, an editor's
@@ -69,7 +69,9 @@ const chosen = list.filter(m => numbers.includes(m.n))
 // Several test files at once need the whole PC, and GitHub's break job runs such a list ([PC-DOOR], D4430). Asked here,
 // before anything is broken: refused later, inside vitest, it read as "the guard tests fail unbroken".
 if (process.env.CI === undefined && new Set(chosen.flatMap(m => m.tests)).size > 1) {
-  const { asked } = askHere('break tests', { list: listPath.replaceAll('\\', '/').replace(/^.*\/raptor-port\//, ''), only: numbersArg,
+  // GitHub reads the list from the branch: one kept elsewhere has to be put in it first.
+  const from = relative(process.cwd(), resolve(listPath)), outside = isAbsolute(from) || from.startsWith('..')
+  const { asked } = askHere('break tests', { list: outside ? 'scripts/handpass/breaks/' + basename(listPath) : from.replaceAll('\\', '/'), copyTo: outside, only: numbersArg,
     command: asTyped(['node', 'scripts/handpass/breaks.mjs', ...process.argv.slice(2)]) })
   if (!asked.run) { console.error(asked.text); process.exit(asked.code) }
 }
@@ -87,12 +89,14 @@ let runs = 0
 function vitest(files, limitMs) {
   const report = join(tmp, `report-${++runs}.json`)
   const t0 = Date.now()
+  // It may wait for its place on his PC first: that is not the tests' own time, and its give-up must be heard.
   const r = spawnSync(process.execPath, [VITEST, 'run', ...files, '--reporter=dot', '--reporter=json', `--outputFile.json=${report}`],
-    { encoding: 'utf8', timeout: limitMs, maxBuffer: 256 * 1024 * 1024, killSignal: 'SIGKILL' })
+    { encoding: 'utf8', timeout: limitMs + (process.env.CI === undefined ? waitLimit() : 0), maxBuffer: 256 * 1024 * 1024, killSignal: 'SIGKILL' })
   let parsed = null
   if (existsSync(report)) { try { parsed = JSON.parse(readFileSync(report, 'utf8')) } catch { parsed = null } }
   const timedOut = r.error?.code === 'ETIMEDOUT' || (r.status === null && !!r.signal)
   return {
+    ended: r,
     run: { status: r.status, timedOut, error: r.error ? (r.error.code || r.error.message) : null, report: parsed },
     text: (r.stdout || '') + (r.stderr || ''),
     seconds: Math.round((Date.now() - t0) / 100) / 10,
@@ -109,6 +113,7 @@ let passedUnbroken = new Set()
 if (guardFiles.length) {
   console.log(`The guard tests unbroken first (${guardFiles.length} files)…`)
   const g = vitest(guardFiles, UNBROKEN_MINUTES * 60000)
+  stopIfNotRun(g.ended)
   const v = verdictOf(g.run, guardFiles)
   passedUnbroken = passedNames(g.run.report)
   unbroken = { ok: v.verdict === 'NOT CAUGHT', seconds: g.seconds, files: guardFiles.length, detail: v.verdict === 'NOT CAUGHT' ? '' : `${v.verdict} — ${v.detail}${v.names.length ? `: ${v.names.join('; ')}` : ''}` }
@@ -139,6 +144,7 @@ for (const m of chosen) {
   } finally {
     put(m.file, before)
   }
+  stopIfNotRun(g.ended)
   const v = verdictOf(g.run, m.tests, passedUnbroken)
   out.push({ n: m.n, name: m.name, verdict: v.verdict, detail: v.detail, names: v.names, seconds: g.seconds, machine })
   console.log(`${m.n}. ${v.verdict} — ${v.detail} — ${m.name}`)

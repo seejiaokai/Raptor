@@ -494,6 +494,8 @@ list.
   table; each machine's results: `gh run download <id>`. Nothing broken leaves a machine. Browser and walk
   lists stay on his PC for now ([BREAKS-BROWSER-ON-GITHUB]).
 
+- **A run that did not happen is not a break caught (D4430):** a script that judges a break by vitest's exit code puts the
+  file back, then calls `stopIfNotRun(result)` (`scripts/pc-door.mjs`): on a refusal (2) or a busy PC (75) it says so and stops.
 - **Commit first, and break where nobody is reading.** The runner restores the exact bytes it changed. By hand,
   restore from a copy taken just before the break — never `git checkout` / `git restore` on a file with uncommitted
   work, which returns it to the last commit and throws the fix away — and read `git diff --stat` afterwards. While a

@@ -339,3 +339,13 @@ test('D5 not a small job, nor on a cloud machine', async t => {
   assert.deepEqual(lost, [])
   await walk.finish()
 })
+
+// ---- the last reads (chat 549) -----------------------------------------------------------------------------------------------
+test('final 2.8: a test file that gave up says node will call it failed, and is not sent where only a walk can go', async t => {
+  const w = world(t)
+  full(w)
+  const r = await run(w, testFile(w, `console.log('LOADED');${jam(PLAIN)}`), { env: { PC_WAIT_MS: '400' }, flags: ['--test'] }).end
+  assert.notEqual(r.code, 0, r.out)
+  assert.match(r.out, /PC BUSY — NOT RUN[^]*This test file did not run[^]*node calls it failed; it is not[^]*Ask again in about \d+ min/)
+  assert.doesNotMatch(r.out, /LOADED|live walk|walk-send/)
+})

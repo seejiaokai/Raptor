@@ -6,6 +6,7 @@
 //   node scripts/handpass/on-breaks.mjs [only-regex] > breaks.log      (from raptor-port/; about half an hour)
 import { execSync, spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { stopIfNotRun } from '../pc-door.mjs'
 
 const sh = (c) => execSync(c, { encoding: 'utf8' })
 if (sh('git status --porcelain -- src').trim()) { console.log('REFUSED: src/ has uncommitted changes — commit first, so every break can be put back from git'); process.exit(2) }
@@ -198,6 +199,7 @@ for (const [name, file, from0, to0, tests] of BREAKS) {
   let r
   try { r = spawnSync('npx', ['vitest', 'run', ...tests], { encoding: 'utf8', shell: true, timeout: 300000 }) }
   finally { writeFileSync(file, src) }
+  stopIfNotRun(r)
   const out = ((r.stdout || '') + (r.stderr || '')).replace(/\x1b\[[0-9;]*m/g, '')
   const failed = /Tests\s+\d+ failed/.test(out) || /Test Files\s+\d+ failed/.test(out)
   const n = (out.match(/Tests\s+(\d+) failed/) || [])[1] || '?'
