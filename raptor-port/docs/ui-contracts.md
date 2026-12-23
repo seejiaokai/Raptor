@@ -1899,7 +1899,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
 - **Tab is kept by what takes the page away:** whatever draws a shade (`layers.ts blocks`), said nowhere else, and a movable window opened over such a
   thing. A movable window over the working page keeps none (D641). As such a thing closes the keys go back to what had them as it opened.
 - **What is carried in the hand** (`escHeld`: a puck, a row, a section, a bar, a note, a man on a note, a heading of Quals, a row of the Leave War, a
-  grade) answers Escape before everything: it goes back, and letting go then writes and presses nothing (D1581). To put a carry back from anywhere
+  grade; a run of dates, a block of days, months being swept, anything pressed on the Tracker's chart; every file that follows a pointer says so in
+  `escape-rollcall.test.ts`) answers Escape before everything: it goes back, and letting go then writes and presses nothing (D1581). To put a carry back from anywhere
   else: `drag.ts dropDragInHand`, `rowdrag.ts cancelRowDrags`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
