@@ -104,6 +104,15 @@ describe('the List’s question', () => {
     await save(); await reload()
     expect(row().oil).toEqual({ [SAT]: 0 })
   })
+  it('…and it is put again with nothing picked, so a second press of Save writes nothing either', async () => {
+    await world(() => { file([HEX], {}, { [SAT]: 0 }); edit({}, ['ammo'], { [SAT]: 0 }) })
+    await askList('[data-oilrev]')
+    await step(); await step(globalRedo)
+    await save()
+    expect([!!tid('oilconf'), picked(), (tid('oilconf-save') as HTMLButtonElement | null)?.disabled]).toEqual([true, 'false', true])
+    await save(); await reload()
+    expect(row().oil).toEqual({ [SAT]: 0 })
+  })
   it('the duty made another kind behind it: nothing is written under the old heading', async () => {
     await world(() => file())
     await askList()
@@ -238,5 +247,16 @@ describe('the day’s OIL list', () => {
     /* …and it does not come back with the hours */
     await press($('#redoBtn'), 'Redo')
     expect([yes()?.textContent, yes()?.getAttribute('aria-pressed')]).toEqual(['Yes · FO', 'false'])
+  })
+  it('a "Yes" picked for a duty his Undo makes a meeting again: the pick goes out, and does not come back at the Redo', async () => {
+    await world(() => { file([HEX], { type: 'Meeting', title: null }); edit({ type: 'Duty' }) })
+    await doing(() => setOilList({ from: SAT, to: SUN, plain: true } as any))
+    const lit = () => [row().type, tid('odl-yes-' + row().iid)?.getAttribute('aria-pressed'), (tid('odl-save') as HTMLButtonElement).disabled]
+    await press(tid('odl-yes-' + row().iid))
+    expect(lit(), 'premise').toEqual(['Duty', 'true', false])
+    await press($('#undoBtn'), 'Undo')
+    expect(lit()).toEqual(['Meeting', 'false', true])
+    await press($('#redoBtn'), 'Redo')
+    expect(lit()).toEqual(['Duty', 'false', true])
   })
 })

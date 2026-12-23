@@ -23,7 +23,7 @@ import { HOOKS } from '../engine/hooks'
 import { LOOK_MAX, LOOK_MIN, lookaheadParse, lookaheadLabel, lookaheadSavedNote, lookaheadRange, lookaheadOf, setLookaheadFor, type Lookahead } from '../engine/lookahead'
 import { canEditOwn } from '../state/auth'
 import { me, isAdmin, mayEditInput, mayAnswerOil, pageUnit } from '../state/perms'
-import { askKey, askQuietly, OIL_CHANGED } from './oilkey'
+import { askQuietly, OIL_CHANGED } from './oilkey'
 import { listReach } from '../state/inputsqn'
 import { todayIso } from '../engine/editlog'
 import { openWinFor } from '../state/cutoff'
@@ -499,6 +499,7 @@ export function InputsPage() {
      `open` — "OIL?", the sign of a question nobody answered: it asks the days
      still unanswered and leaves the others as they stand (chat 507's row 8,
      D762); "OIL" is the revise, over the whole input. */
+  const oilPuts = useRef(0)
   const reviseOil = (r: any, open = false) => {
     /* what the row's button puts, of the input as it is handed: `all` over every day, else over the days still unanswered */
     const ask = (x: any, all = !open) => oilGate(draftOf(x), x, idsOf(x).map(String), all ? { force: true } : { days: 'open' })
@@ -509,8 +510,9 @@ export function InputsPage() {
     if (g.kind !== 'ask') return
     setOilConf({
       ...g,
-      /* another question for other people, days, amounts or answers, never this one with its choice still made in it */
-      key: [r.iid, askKey(g)].join(' '),
+      /* made afresh each time it is put, never the one before with its choice still made in it: an input gone and come back asks the very
+         same question, so a key made of the question kept his Yes lit, and a second press of Save wrote it (23 Dec 26) */
+      key: `${r.iid} ${++oilPuts.current}`,
       again: () => { const live = liveOf(); return live ? ask(live) : null },
       /* headed for EVERYONE the one answer is written for (D762) — the words of the input's own window ("Ace +1"),
          as every other door of the question says it (ui/inputedit.tsx inputWho); the row's "OIL?" button for an

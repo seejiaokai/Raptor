@@ -43,14 +43,14 @@ import { DateBox } from './DateBox'
 import { TypeLegend } from './TypeLegend'
 import { clickedOutside } from './outside'
 import { useSheetFocus, topSheet, escListTop } from './sheetfocus'
-import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
+import { AskCard, eatAnswerTwin, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
 import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
 import type { Span } from './inputedit'
 import { OIL_CHANGED } from './oilkey'
-import { PARTS, type Part, partDrawn, partHeld, partSame, partTake, settleParts, changedParts } from './inputparts'
+import { PARTS, type Part, partDrawn, partHeld, partTake, partUnmoved, settleParts, changedParts } from './inputparts'
 
 /* THE ROLE CHIP'S SWITCH BACK (the guard rail's plan §4.1 row 5): the held window's own way back to the admin view, so the
    window it is drawn on — the Input window's two rows — is left out of the guard's count, every other row still asked; it
@@ -388,12 +388,14 @@ export function InputEditor() {
      whatever order: a man taken out and put back is no change. (A part its kind has no box for needs no asking: it is the
      record's by then.) …AND ON THE DRAFT AS THE SAVE TIDIES IT for this record and these people (ui/inputedit.tsx draftSaved, his
      D2388): a day picked that is left out of a SANS offer again is no change either. Asked of the record the window SHOWS, for the one
-     paint in which `r` is another input's ("one editor at a time", below); a new input is on no record yet, and is all his. */
-  const typedOver = (saved: any): string[] => {
+     paint in which `r` is another input's ("one editor at a time", below); a new input is on no record yet, and is all his.
+     (`d`, `people`: the draft and the people as they are about to be, where they are not the window's yet.) */
+  const typedOver = (saved: any, d: any = draft, people: readonly string[] = ppl): string[] => {
     const rec = shown.current
-    return changedParts(rec && !rec._new ? draftSaved(rec, draft, ppl).draft : draft, saved).filter(k => k !== 'person')
+    return changedParts(rec && !rec._new ? draftSaved(rec, d, people).draft : d, saved).filter(k => k !== 'person')
   }
-  const changedFrom = (saved: any, inIt: readonly string[]) => [...typedOver(saved), ...(samePeople(ppl, inIt) ? [] : ['people'])]
+  const changedFrom = (saved: any, inIt: readonly string[], d: any = draft, people: readonly string[] = ppl) =>
+    [...typedOver(saved, d, people), ...(samePeople(people, inIt) ? [] : ['people'])]
   /* WHICH PARTS THE FORM DRAWS, for a draft and its people — asked by the form below and by the Undo's note, which names no part
      that was not on screen as he pressed (Availability once he has picked a leave) */
   const shows = (k: string, d: any, people: readonly string[]): boolean =>
@@ -484,7 +486,8 @@ export function InputEditor() {
        · the same record as a NEW object (a refused command and an Undo both put the list back as new objects) — it
          holds that one, without throwing away what he typed;
        · CHANGED — a field he has not touched takes the live value silently; one changed both ways is listed, with what
-         theirs is and what his is, and waits for his choice; Save is refused until he has made it;
+         theirs is and what his is, and waits for his choice; Save is refused until he has made it. WHERE IT STANDS is followed
+         for every kind, not for an Other alone (ui/inputparts.ts partUnmoved): any of them may be made an Other here;
        · CHANGED BY HIS OWN UNDO OR REDO (his D4359, 22 Dec 26 — "just show the user what this window is undid to") — what the
          step changed shows as it went back to, what he had typed there replaced and nothing asked; the rest of his
          typing stays, and so does a man he has just picked beside the ones it put back.
@@ -523,7 +526,7 @@ export function InputEditor() {
     const liveP: string[] = idsOf(now).map(String), bp = basePpl.current
     entryIds.current = [now.iid]
     const moved = liveP.join('\u0000') !== bp.join('\u0000')
-    const fields = new Set<string>(FOLLOWED.filter(f => !partSame(f, cur, b)).map(f => f.k))
+    const fields = new Set<string>(FOLLOWED.filter(f => !partUnmoved(f, cur, b)).map(f => f.k))
     /* AN ANSWER GIVEN OR TAKEN BACK BEHIND IT is no field of the form, but the OIL question standing over it was asked over the old
        ones: "Answer…" open for a day whose Yes an Undo or a Redo had put back wrote its own over it (D4356; 22 Dec 26) */
     const said = oilSaid(now), answered = said !== baseOil.current
@@ -571,7 +574,7 @@ export function InputEditor() {
       if (own) { close(); return }
     }
     /* a part of the form that is his: a box not drawn holds nothing of his */
-    const his = (f: Part) => shows(f.k, draft, ppl) && !partSame(f, draft, b)
+    const his = (f: Part) => shows(f.k, draft, ppl) && !partUnmoved(f, draft, b)
     let next = draft
     for (const f of FOLLOWED) {
       if (!fields.has(f.k)) {                                               // not changed behind him
@@ -584,15 +587,15 @@ export function InputEditor() {
       /* a date he has TAPPED is his, even where the tap was on the day already saved (`datesPicked`, above) */
       const tapped = datesPicked && date
       if (byHim) {
-        if ((tapped || his(f)) && !partSame(f, draft, cur)) lost.add(date ? 'dates' : f.k)
+        if ((tapped || his(f)) && !partUnmoved(f, draft, cur)) lost.add(date ? 'dates' : f.k)
         next = { ...next, ...partTake(f, cur) }; hit.delete(f.k); delete madeOver.current[f.k]
         continue
       }
       if (!tapped && !his(f)) { next = { ...next, ...partTake(f, cur) }; delete madeOver.current[f.k] } // he has not touched it: theirs, silently
-      else if (!partSame(f, draft, cur)) {                                // changed both ways…
+      else if (!partUnmoved(f, draft, cur)) {                             // changed both ways…
         if (!madeOver.current[f.k]) madeOver.current[f.k] = b
         /* …unless the record is BACK to what his change was made over (`madeOver`, above): nothing is in dispute */
-        if (partSame(f, cur, madeOver.current[f.k])) hit.delete(f.k)
+        if (partUnmoved(f, cur, madeOver.current[f.k])) hit.delete(f.k)
         else hit.add(f.k)
       }
       else { hit.delete(f.k); delete madeOver.current[f.k] }               // both made the same change
@@ -600,7 +603,7 @@ export function InputEditor() {
     /* …AND WHAT THE STEP TAKES OFF THE FORM WITH ITS KIND OR ITS PEOPLE: the Title of a leave made a meeting and undone went with
        his words in it, unsaid, and the ✕ then asked about something nobody could see. His own Undo names it with the rest. */
     for (const f of gone(next, pplNow)) {
-      if (byHim && his(f) && !partSame(f, draft, cur)) lost.add(f.k)
+      if (byHim && his(f) && !partUnmoved(f, draft, cur)) lost.add(f.k)
       hit.delete(f.k); delete madeOver.current[f.k]
     }
     next = settled(next, pplNow, cur)
@@ -609,6 +612,10 @@ export function InputEditor() {
     if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost], ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
+    /* …AND "CLOSE IT AND LOSE THEM?" GOES WITH THE LAST OF WHAT IT ASKED ABOUT (as the two above that hang from the foot; reached by the
+       keys — a press on the bar is a press off the card): a remark typed, the ✕, his Undo of the remark, and it stood asking about
+       changes there were none of. With something of his still unsaved it stays. */
+    if (byHim && escAsk && !changedFrom(cur, liveP, next, pplNow).length) setEscAsk(false)
     const wasClash = new Set(clash)
     if (hit.size !== wasClash.size || [...hit].some(k => !wasClash.has(k))) setClash([...hit])
     /* …and where the same ones stay in dispute, the note is drawn again: it prints "theirs" from `base` and `basePpl`, which
@@ -1546,6 +1553,10 @@ export function InputEditor() {
               ? 'Pick the day he is fit for full duty and attach the upchit document — the medical entry ends the day before, and a summary asks before anything is changed.'
               : ctx === 'u'
               ? 'Pick the dates on the calendar. A leave syncs to the Inputs page and Leave War.'
+              /* (…where the Save files it under Unavailable instead — a course, an Attach, an Other sent there — its date alone: it said
+                 "straight onto the Ground Programme" of an input that does not go there; the fifth read, 23 Dec 26) */
+              : ctx === 'g' && lands === 'u'
+                ? `Added on ${when}.`
               : ctx === 'g'
                 ? `Added on ${when}, straight onto the ${progOf(ppl)}. For a multi-day span, use the Inputs page.`
                 : `Added on ${when}. For a multi-day span, use the Inputs page.`
@@ -1707,14 +1718,17 @@ export function InputEditor() {
      anchor has no height and sticks to the top of the window's body, so the form never moves and a scrolled
      form still shows the card under the ✕. ONE CARD, DRAWN IN BOTH SHAPES (G1-6c — his D3442 reading 14, card 154 part 1;
      drawn: round three's 09a, 09b): in the schedule's pop-up it stands right under the pop-up's head, under its ✕. */
+  /* (its two answers, and the swap question's: the second tap of a double tap presses nothing that arrives under the finger — his design
+     lesson 51, ui/AskCard.tsx eatAnswerTwin. "Keep editing" twice lit an answer on the OIL list behind it, "Discard and close" twice
+     opened the input under it — the walk of 23 Dec 26) */
   const xCard = escAsk && !swap && (
     <div className="inped-xask-at">
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question inside this window: it leaves the page behind working (D641) and hangs from the window's own ✕; a <dialog> would open in the top layer over every window */}
       <div ref={escCard} className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
         <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
         <span className="inped-xask-btns">
-          <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={close}>Discard and close</button>
-          <button type="button" className="abtn primary" data-testid="inped-escask-stay" autoFocus onClick={() => setEscAsk(false)}>Keep editing</button>
+          <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={() => { eatAnswerTwin(); close() }}>Discard and close</button>
+          <button type="button" className="abtn primary" data-testid="inped-escask-stay" autoFocus onClick={() => { eatAnswerTwin(); setEscAsk(false) }}>Keep editing</button>
         </span>
       </div>
     </div>
@@ -1731,8 +1745,8 @@ export function InputEditor() {
           <AskCard at={swapAt.current} portal onCancel={() => setSwap(null)} testid="inped-swap" label="Unsaved changes"
             question={<>This input has unsaved changes. Open {swap._new ? 'a new input' : `${inputWho(swap) || 'the other'}’s input`} and lose them?</>}>
             <button type="button" className="abtn danger" data-testid="inped-swap-go"
-              onClick={() => { if (swapOn.current !== pageSqn) { setSwap(null); return } const to = swap._new ? swap : (INPUTS.find((x: any) => x.iid === swap.iid) || null); swapOk.current = true; setSwap(null); setInpEdit(to); notify() }}>Discard and open</button>
-            <button type="button" className="abtn primary" data-testid="inped-swap-stay" autoFocus onClick={() => setSwap(null)}>Keep editing</button>
+              onClick={() => { eatAnswerTwin(); if (swapOn.current !== pageSqn) { setSwap(null); return } const to = swap._new ? swap : (INPUTS.find((x: any) => x.iid === swap.iid) || null); swapOk.current = true; setSwap(null); setInpEdit(to); notify() }}>Discard and open</button>
+            <button type="button" className="abtn primary" data-testid="inped-swap-stay" autoFocus onClick={() => { eatAnswerTwin(); setSwap(null) }}>Keep editing</button>
           </AskCard>
         )}
         {xCard}

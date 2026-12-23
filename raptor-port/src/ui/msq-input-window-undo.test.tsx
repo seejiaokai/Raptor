@@ -217,6 +217,28 @@ describe('a question standing over the form', () => {
     await doing(() => { expect(globalUndo().ok).toBe(true) })
     expect([tid('inped-delall'), rmk(), row().remarks]).toEqual([null, 'old', 'old'])
   })
+  /* (reached by the keys: a press on the top bar with the ✕'s question up is a press off it, which only closes it) */
+  const byKey = (sel: string) => act(async () => { fireEvent.click($(sel)!, { detail: 0 }) })
+  const closeAsked = async () => { await press(tid('win-inputedit-x'), 'the ✕'); expect(tid('inped-escask'), 'premise: it asks').not.toBeNull() }
+  it('"This input has unsaved changes. Close it and lose them?" goes when his Undo leaves nothing to lose', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await closeAsked(); await byKey('#undoBtn')
+    expect([rmk(), tid('inped-escask'), INPEDIT === row()]).toEqual(['old', null, true])
+  })
+  it('…at his Redo too, and where who it is for was all of it', async () => {
+    await start([HEX], { first: () => save([CINDER]) })
+    await undo()
+    await act(async () => { fireEvent.change($('#inpEditPerson')!, { target: { value: 'dj' } }) })
+    await closeAsked(); await byKey('#redoBtn')
+    expect([picked(), tid('inped-escask'), INPEDIT === row()]).toEqual([[CINDER], null, true])
+  })
+  it('(pin) …and stays while something else of his is still unsaved', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine'); await typeIn('#inpEditOwnTitle', 'Trip north')
+    await closeAsked(); await byKey('#undoBtn')
+    expect([rmk(), title(), !!tid('inped-escask')]).toEqual(['old', 'Trip north', true])
+  })
   it('the document’s goes when his Undo changes a remark', async () => {
     await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
     await act(async () => { fireEvent.change($('#inpEditType')!, { target: { value: 'LL' } }) })

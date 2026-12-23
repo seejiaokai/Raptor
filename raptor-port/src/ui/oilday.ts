@@ -13,8 +13,8 @@
    (D762), stamped as the window's answer-only save stamps it (who changed it, when).
    Only a scheduler — the list is his (D782); a member answers for his own input in its own window, as before. What is
    listed is found again at the save: an input answered or deleted while the list was up is simply not written — and a
-   day that opened after its Yes or No was pressed is not answered by it, nor is an input for other people than it was
-   pressed for (OilPicked, below).
+   row a day of which opened after its Yes or No was pressed is not answered by it, nor is an input for other people than it
+   was pressed for, of another kind or worth another amount (OilPicked, below).
    It lists the squadron's open inputs, one its reader may not answer among them; WHO may answer is the gate's alone
    (state/perms.ts), and such a row picked by hand is refused there, aloud, the list staying up. */
 import { HOOKS } from '../engine/hooks'
@@ -30,22 +30,25 @@ import { sayDate } from './daysfmt'
 export type OilPick = 'y' | 'n'
 /** A PICK KEEPS THE DAYS IT WAS MADE FOR (the fix design of 22 Dec 26, correction 9). The list is read live while the page
  *  behind it works (D641), so an Undo there can open a day again: Yes pressed while a Sat–Sun duty had only its Sunday
- *  open then answered the Saturday too, a day nobody had been asked about. …AND THE PEOPLE IT WAS MADE FOR (`who`; the read
- *  of 22 Dec 26 — D762, D783): Yes picked for Cinder's duty, the duty handed back to Hex behind the list, gave Hex the OIL.
+ *  open then answered the Saturday too, a day nobody had been asked about. A DAY OPENED AGAIN THAT IT WAS NOT MADE FOR PUTS IT OUT
+ *  (23 Dec 26, two walkers): cut to its own days it stood lit on a row the heading counted as still to answer, and Save wrote part
+ *  of the row and left the rest unanswered with no word. Days only taken away leave it standing, for the days left.
+ *  …AND THE PEOPLE IT WAS MADE FOR (`who`; the read of 22 Dec 26 — D762, D783): Yes picked for Cinder's duty, the duty handed back to Hex behind the list, gave Hex the OIL.
  *  …AND THE AMOUNT ITS BUTTON SAID (`amt`; 23 Dec 26): "Yes · FO" picked, the duty then two hours again by his own Undo, stood lit as
- *  "Yes · HO" and Save wrote the half day. The same facts a question on screen is held to (ui/oilkey.ts). A
+ *  "Yes · HO" and Save wrote the half day. …AND THE KIND IT WAS MADE OF (`type`; the fifth read, 23 Dec 26): a Yes picked for a Duty
+ *  that his Undo makes a Meeting again is dropped too, as every question on screen is another one then (ui/oilkey.ts). A
  *  bare 'y' or 'n' is every day still open, for whoever is in it — a caller with no window up, so nothing can have changed
  *  since. */
-export type OilPicked = OilPick | { v: OilPick; days: readonly string[]; who: readonly string[]; amt: OilOpen['amt'] }
-/** the pick as it stands on the input NOW (`o`): what was pressed and which of its open days it covers; null where nothing was
- *  picked, the input is for other people (their order is no difference) or worth another amount, or none of the days it was
- *  made for is open any more. The window draws by it and the Save writes by it. */
-export function pickOn(p: OilPicked | undefined, o: Pick<OilOpen, 'days' | 'who' | 'amt'>): { v: OilPick; days: string[]; who: readonly string[]; amt: OilOpen['amt'] } | null {
+export type OilPicked = OilPick | { v: OilPick; days: readonly string[]; who: readonly string[]; amt: OilOpen['amt']; type: string }
+/** the pick as it stands on the input NOW (`o`): what was pressed, for the days still open, EVERY ONE of which it was made for; null
+ *  where nothing was picked, the input is for other people (their order is no difference), of another kind or worth another
+ *  amount, a day is open that it was not made for, or none is open any more. The window draws by it and the Save writes by it. */
+export function pickOn(p: OilPicked | undefined, o: Pick<OilOpen, 'days' | 'who' | 'amt' | 'type'>): { v: OilPick; days: string[]; who: readonly string[]; amt: OilOpen['amt']; type: string } | null {
   if (!p) return null
-  const { v, days: pressed, who, amt } = typeof p === 'string' ? { v: p, ...o } : p
-  if (!samePeople(who, o.who) || amt !== o.amt) return null
-  const made = new Set(pressed), days = o.days.filter(d => made.has(d))
-  return days.length ? { v, days, who, amt } : null
+  const { v, days: pressed, who, amt, type } = typeof p === 'string' ? { v: p, ...o } : p
+  if (!samePeople(who, o.who) || amt !== o.amt || type !== o.type) return null
+  const made = new Set(pressed)
+  return o.days.length && o.days.every(d => made.has(d)) ? { v, days: [...o.days], who, amt, type } : null
 }
 
 /** AN ADMIN OF THE LIST'S SQUADRON (the blind read's R3 — the reshape plan §19b; D2201, D2241): the role in force is admin

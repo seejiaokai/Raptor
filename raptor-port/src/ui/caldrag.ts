@@ -130,12 +130,20 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
   const [fy, fm, fd] = parts(fromIso), [ty, tm, td] = parts(toIso)
   const days = (Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000
 
-  const d = draftOf(r)
-  d.start = shiftIso(d.start, days)
-  /* an absent end stays absent by construction — there is no separate branch
-     that could forget to check it, so the span's length (including "no end
-     at all") can never drift across a move */
-  if (d.end) d.end = shiftIso(d.end, days)
+  /* THE INPUT AS IT STANDS, MOVED: made afresh of the record it is handed each time. A move waiting on its OIL answer (below) kept
+     the draft of the drop, so hours, a kind or words changed behind the question were no other question to its gate, and its
+     save wrote the old ones back with the answer (23 Dec 26, the fifth read; D762, D783) */
+  const moved = (x: any) => {
+    const n = draftOf(x)
+    n.start = shiftIso(n.start, days)
+    /* an absent end stays absent by construction — there is no separate branch
+       that could forget to check it, so the span's length (including "no end
+       at all") can never drift across a move */
+    if (n.end) n.end = shiftIso(n.end, days)
+    return n
+  }
+  /* …and as it is at the drop, for what is asked and said there: the who-rule, the medical question, the waiting question's lead */
+  const d = moved(r)
 
   /* THE WHO-RULE'S REFUSAL IS SAID HERE, BEFORE ANYTHING IS TRIED (the walk of 21 Nov 26, W1-01: Ranger's 14–17 Jul leave,
      which runs across his move, dragged by Hunter snapped back with no word). The input's own window asks the same
@@ -175,11 +183,12 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
     same: x => idsOf(x).map(String).join(',') === people && x.date === date0 && (x.endDate || '') === end0,
     make: (x, oil) => {
       /* (`moved`: the whole entry dragged to other dates is refused a day it cannot stand on, never cut — D2388) */
-      const ok = whole ? commitInput(x, d, idsOf(x), { moved: true, ...(oil ? { oil } : {}) }) : commitInputEdit(x, d, undefined, undefined, { moved: true, ...(oil ? { oil } : {}) })
+      const n = moved(x)
+      const ok = whole ? commitInput(x, n, idsOf(x), { moved: true, ...(oil ? { oil } : {}) }) : commitInputEdit(x, n, undefined, undefined, { moved: true, ...(oil ? { oil } : {}) })
       if (ok) HOOKS.toast('Moved to ' + fmtDay(d.start), 'ok')
       return !!ok
     },
-    gate: x => oilGate(whole ? d : { ...d, person: idsOf(x)[0] }, x, idsOf(x).map(String)),   // a drag moves its dates, never who is in it
+    gate: x => oilGate(whole ? moved(x) : { ...moved(x), person: idsOf(x)[0] }, x, idsOf(x).map(String)),   // a drag moves its dates, never who is in it
     /* an input of several: the waiting question is headed for everyone its one answer is written for (D762 —
        [OIL-ASK-HEAD-SEVERAL]), "Ace +2", as its row's door heads it; one man's keeps the gate's own */
     ...(whole ? { who: (x: any) => inputWho(x) } : {}),

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { INPUT_TYPES } from '../engine/inputs'
 import { draftOf } from './inputedit'
-import { PARTS, changedParts, partDrawn, settleParts } from './inputparts'
+import { PARTS, changedParts, partDrawn, partUnmoved, settleParts } from './inputparts'
 
 const rec = (type: string) => ({ person: 'rocky', type, date: 'Jul 18', endDate: 'Jul 20', yr: 2026, allday: true, remarks: 'x', title: 'Trip', to: 'Home', sans: { f: true }, till: false })
 
@@ -40,6 +40,15 @@ describe('the one table of the window’s parts', () => {
     expect(changedParts({ ...d, end: d.start }, { ...d, end: '' }), 'an end on its start is one day').toEqual([])
     expect(changedParts({ ...d, goes: 'u' }, d), 'a place picked, on a kind that has no "Goes to"').toEqual([])
     expect(changedParts({ ...d, allday: false, sTime: '08:00', eTime: '09:00' }, d)).toEqual(['hours'])
+  })
+  /* (23 Dec 26, the fifth read: a course's place changed behind its window was "no change", and an Other made of it was filed by the old one) */
+  it('a window following its record sees where the input stands change, whatever its kind; what HE changed is still what Save would write', () => {
+    for (const t of INPUT_TYPES) {
+      const was = draftOf({ ...rec(t), acc: 'r' }), now = draftOf({ ...rec(t), acc: 'u' })
+      expect(PARTS.filter(p => !partUnmoved(p, now, was)).map(p => p.k), t).toEqual(['goes'])
+      expect(changedParts(now, was), t).toEqual(t === 'Other' ? ['goes'] : [])
+      expect(PARTS.filter(p => !partUnmoved(p, now, { ...now, sTime: '08:00' })).map(p => p.k), `${t}: a time under "all day"`).toEqual([])
+    }
   })
   it('a part the draft does not state changes nothing; the till-date tick states "as its dates say" by its key alone', () => {
     const d: any = draftOf(rec('Duty'))

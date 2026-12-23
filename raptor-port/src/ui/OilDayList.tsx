@@ -31,6 +31,7 @@ import { addDays } from '../state/flyplan-model'
 import { todayIso } from '../state/units'
 import { LONGEST_RUN } from '../leavewar/absences'
 import { holidayOwnNameOf, nonWorkingFor, oilOpenOn, unitDayFacts, useWarFacts, type OilOpen } from '../leavewar/sync'
+import { eatAnswerTwin } from './AskCard'
 import { FloatWin } from './FloatWindow'
 import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
@@ -121,14 +122,17 @@ function HeldSign({ held }: { held: { label: string; sch: boolean; cs: string } 
 /* the lead of a list a holiday's own save opened: named by its own name, else by its day or days */
 const leadSaid = (name: string, from: string, to: string): string =>
   name ? `${name} is now a public holiday.` : from === to ? `${noticeRun(from, to)} is now a public holiday.` : `${noticeRun(from, to)} are now public holidays.`
-/* the foot's buttons: Close where nothing is left to answer, else Later and Save */
+/* the foot's buttons: Close where nothing is left to answer, else Later and Save. Each takes the list away, so the second tap of a
+   double tap presses nothing on what was under it (his design lesson 51; ui/AskCard.tsx eatAnswerTwin): Save twice opened an input of
+   the page behind — the walk of 23 Dec 26 */
 type ButtonPress = React.MouseEventHandler<HTMLButtonElement>
+const once = (press: ButtonPress): ButtonPress => e => { eatAnswerTwin(); press(e) }
 function FootButtons({ empty, some, onClose, onLater, onSave }: { empty: boolean; some: boolean; onClose: ButtonPress; onLater: ButtonPress; onSave: ButtonPress }) {
-  if (empty) return <button type="button" className="abtn primary" data-testid="odl-close" onClick={onClose}>Close</button>
+  if (empty) return <button type="button" className="abtn primary" data-testid="odl-close" onClick={once(onClose)}>Close</button>
   return (
     <>
-      <button type="button" className="abtn ghost" data-testid="odl-later" onClick={onLater}>Later</button>
-      <button type="button" className="abtn primary" data-testid="odl-save" disabled={!some} onClick={onSave}>Save</button>
+      <button type="button" className="abtn ghost" data-testid="odl-later" onClick={once(onLater)}>Later</button>
+      <button type="button" className="abtn primary" data-testid="odl-save" disabled={!some} onClick={once(onSave)}>Save</button>
     </>
   )
 }
@@ -145,9 +149,9 @@ function footSaid(held: { cs: string; last: boolean } | null, rows: number, done
   return held.last ? 'Save: the rest stays unanswered for now' : 'Save: the next sign-off asks the rest'
 }
 
-/* EVERY PICK CUT TO ITS DAYS STILL OPEN, and dropped with none left, with other people on the input, or with another amount to it
-   (ui/oilday.ts pickOn). Where nothing drops the SAME object comes back: this is
-   asked after every draw, and a new one each time would draw the list again without end */
+/* EVERY PICK CUT TO ITS DAYS STILL OPEN, and dropped with none left, with a day open that it was not made for, with other people on
+   the input, or with another amount or another kind to it (ui/oilday.ts pickOn). Where nothing drops the SAME object comes back:
+   this is asked after every draw, and a new one each time would draw the list again without end */
 type Picks = Record<string, Exclude<OilPicked, string> | undefined>
 function cutPicks(picks: Picks, open: readonly OilOpen[]): Picks {
   const now = new Map(open.map(o => [o.iid, o])), kept: Picks = {}
@@ -173,18 +177,17 @@ function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: s
   const found = open.map(o => ({ o, r: INPUTS.find((x: any) => String(x.iid) === o.iid) as any })).filter(x => x.r)
   const order = monthItems(found.map(x => x.r), { fPerson: 'all', fType: 'all', fSearch: '' } as any).map(it => it.rows[0])
   const rows = found.slice().sort((x, y) => order.indexOf(x.r) - order.indexOf(y.r))
-  /* A ROW IS ANSWERED ONCE ITS PICK COVERS EVERY DAY OPEN ON IT NOW (correction 9 — ui/oilday.ts OilPicked): a day opened
-     again behind the list leaves the button lit for the days it was pressed for, and the row still to answer. Save is there
-     while any pick has a day to write. */
+  /* A ROW IS ANSWERED WHILE A PICK STANDS ON IT, and a pick stands only while it covers every day open on the row now (ui/oilday.ts
+     pickOn): the lit button, the heading's count and what Save writes are one thing. A day opened again behind the list puts out
+     a pick that was not made for it. */
   const pickOf = (o: OilOpen) => pickOn(picks[o.iid], o)
-  const whole = (o: OilOpen) => pickOf(o)?.days.length === o.days.length
-  const done = rows.filter(x => whole(x.o)).length
-  const some = rows.some(x => pickOf(x.o))
+  const done = rows.filter(x => pickOf(x.o)).length
+  const some = done > 0
   /* A PICK FOR A DAY NO LONGER ASKED IS GONE FOR GOOD (row 26, then the four readers of its first fix, 22 Dec 26): after every
      draw each pick is cut to its days still open. Only narrowed as it was read, it lit again when its day came back — the
      holiday shortened and put back, or another holiday entered on the freed day, whose question he was never asked. What is
-     picked for a day still open stays: a holiday renamed, a weekend day off either way. The same for a pick whose people, or
-     whose amount, changed: they back again, it is asked again. */
+     picked for a day still open stays: a holiday renamed, a weekend day off either way. The same for a pick whose people,
+     whose amount or whose kind changed: they back again, it is asked again. */
   useEffect(() => { setPicks(p => cutPicks(p, open)) })
   /* "WHAT IS LEFT GOES TO THE SCHEDULERS' BELLS" IS SAID ONLY WHERE IT IS TRUE (the fresh read of the finished code, F3 —
      14 Oct 26). A scheduler's bell carries an OIL line only for a day that was MADE a holiday while something on it
@@ -205,17 +208,17 @@ function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: s
     setOilList(null)
     notify()
   }
-  /* (the lit button pressed again lets go — or, where a day has opened since, takes that day in first) */
+  /* (the lit button pressed again lets go) */
   const pick = (o: OilOpen, v: OilPick) =>
     setPicks(p => {
       const was = pickOn(p[o.iid], o)
-      return { ...p, [o.iid]: was?.v === v && was.days.length === o.days.length ? undefined : { v, days: o.days, who: o.who, amt: o.amt } }
+      return { ...p, [o.iid]: was?.v === v ? undefined : { v, days: o.days, who: o.who, amt: o.amt, type: o.type } }
     })
   /* "YES TO ALL" AND "NO TO ALL" PICK ONLY WHAT HE MAY ANSWER (D2262, D2310): the gate refuses a whole Save for one row that is
      not his — a duty naming a man of another squadron — so that row is left to whoever can answer it, and the rest save */
   const all = (v: OilPick) => {
     const may = mayAnswerOil()
-    setPicks(Object.fromEntries(rows.filter(x => may(x.r, x.o.days[0]!)).map(x => [x.o.iid, { v, days: x.o.days, who: x.o.who, amt: x.o.amt }])))
+    setPicks(Object.fromEntries(rows.filter(x => may(x.r, x.o.days[0]!)).map(x => [x.o.iid, { v, days: x.o.days, who: x.o.who, amt: x.o.amt, type: x.o.type }])))
   }
   /* OPENED BY A SIGN-OFF BOX (his D2294, D2299, D2800 — ui/oilsign.ts): the name picked there is held, not written. Save
      writes the answers and then the name; Later writes the name with no answer, and the next press asks again; ✕ and

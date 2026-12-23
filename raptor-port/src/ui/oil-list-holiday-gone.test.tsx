@@ -8,7 +8,7 @@ import { $, tid, app, doing, press, guardTeardown, topPick, escape, typeIn } fro
 import { INPUTS } from '../engine/inputs'
 import { UNIT } from '../engine/unitview'
 import { noticeSpan, noticesFor } from '../state/notices'
-import { holidayAdd } from '../leavewar/state/store'
+import { holidayAdd, holidayChange } from '../leavewar/state/store'
 import { oilOpenOn, holidaysIn } from '../leavewar/sync'
 import { commitInput, draftOf } from './inputedit'
 import { OILLIST, setInpEdit } from './pops'
@@ -55,6 +55,45 @@ describe('the holiday undone behind its own list', () => {
     expect.soft(tid('win-oilday')!.textContent).not.toContain('Public holiday')
     await press(tid('odl-save'))
     expect(duty().oil).toEqual({ [SAT]: 1, [SUN]: 1 })
+  })
+})
+
+/* (23 Dec 26, two walkers, each alone: "Yes · FO" pressed for both days, the holiday cut to its first and put back — Yes stood lit, the
+   heading said the row was still to answer, and Save wrote the first day only, the second left unanswered with no word) */
+describe('a day opened again that a pick was not made for puts the pick out', () => {
+  const list = () => [tid('odl-count')?.textContent, tid('odl-yes-' + duty().iid)?.getAttribute('aria-pressed'), (tid('odl-save') as HTMLButtonElement)?.disabled]
+  const [THU2, FRI2] = ['2026-07-16', '2026-07-17']
+  const line = () => holidaysIn(2026).find(x => x.from === THU2)! as any
+  const change = (to: string) => doing(() => { expect(holidayChange(line(), { kind: 'ph', name: 'Trip', from: THU2, to }).ok).toBe(true) })
+  const days = () => oilOpenOn(THU2, FRI2, 'u142').find(o => o.iid === duty().iid)?.days
+  async function picked() {
+    await app('saber')
+    await press($('#topnav a[data-page="inputs"]'))
+    await doing(() => {
+      INPUTS.length = 0
+      for (const [who, title, last] of [['ammo', 'Gate', 'Jul 16'], ['dj', 'Range', 'Jul 16'], ['rocky', 'Check', 'Jul 17']])
+        expect(commitInput(null, draftOf({ person: who, type: 'Duty', title, date: 'Jul 16', ...(last === 'Jul 16' ? {} : { endDate: last }), yr: 2026, allday: true, remarks: '' }), [who])).toBe(true)
+    })
+    await doing(() => { expect(holidayAdd({ kind: 'ph', name: 'Trip', from: THU2, to: FRI2 }).ok).toBe(true) })
+    await press(tid('odl-yes-' + duty().iid))
+    expect([days(), list()], 'premise').toEqual([[THU2, FRI2], ['1 of 3 answered', 'true', false]])
+    await change(THU2)
+    expect([days(), list()], 'fewer days: the pick stands for the one left').toEqual([[THU2], ['1 of 3 answered', 'true', false]])
+  }
+  it.each([
+    ['his Undo', () => doing(() => { globalUndoEngine().undo() })],
+    ['its own window', () => change(FRI2)],
+  ])('the holiday cut to its first day and put back by %s: Yes is not lit, the row is to answer, and Save has nothing of it', async (_n, back) => {
+    await picked()
+    await back()
+    expect([days(), list()]).toEqual([[THU2, FRI2], ['3 to answer', 'false', true]])
+    await press(tid('odl-yes-' + INPUTS.find(x => x.title === 'Gate')!.iid)); await press(tid('odl-save'))
+    expect([duty().oil ?? null, INPUTS.find(x => x.title === 'Gate')!.oil]).toEqual([null, { [THU2]: 1 }])
+  })
+  it('(pin) the day left alone is saved: Yes for it, and no other', async () => {
+    await picked()
+    await press(tid('odl-save'))
+    expect(duty().oil).toEqual({ [THU2]: 1 })
   })
 })
 

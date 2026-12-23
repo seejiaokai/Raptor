@@ -7265,8 +7265,9 @@ days alone. The List draws one of the two a row at most — "OIL?" while any day
 is unanswered, "OIL" once every day has an answer, and for an input of several
 people never "OIL": its answer is changed in its window. **An answer is written
 only to the question it was given to** (23 Dec 26; `ui/oilkey.ts`; D762, D783,
-D4356): its kind of input, its people, its days with their amounts and the
-answers standing — a new title or remark is no new question. ONE check for every
+D4356): its kind of input, its people, its days with their amounts, the answers
+standing and how many days off the input covers (`askKey`'s `total`) — a new
+title or remark is no new question. ONE check for every
 screen that draws it: `ui/OilConfirm.tsx` takes the question as its gate put it
 (`asked`) and the gate asked again (`again`), both required, watches them at
 every paint and hands `same` on with the answer. Not the same, nothing is
@@ -7274,10 +7275,17 @@ written: the window's Save says "That input changed while the question was open 
 nothing was saved" and leaves the form (a change of its people or its answers, or
 his own Undo, closes the question at once, as before); the List's asks again where its
 row still would and EVERY day of it is this reader's to answer (D2262), else says
-the same; a change that waits on its answer is not made, in its own words. The
-day's own list puts picks, not a question, and holds each to the same facts: its
-days, its people and its amount (`ui/oilday.ts pickOn`); a held sign-off signs
-nothing where no answer was written. (`ui/msq-oil-same-question.test.tsx`,
+the same; a change that waits on its answer is not made, in its own words — and
+where it is the same question it is made of the input as it stands: a bar dragged
+on the calendar moves with the remark it has now, never the one it had at the
+drop (`ui/caldrag.ts`, `ui/msq-oil-waiting-drag.test.tsx`). The
+day's own list puts picks, not a question, and holds each to its days, its
+people, its amount and its kind (`ui/oilday.ts pickOn`): a pick stands only while
+it covers every day its row still asks about, so a day opened again that it was
+not made for puts it out, and days taken away leave it for the days left; a held
+sign-off signs nothing where no answer was written. The buttons that answer the
+question, the list and the window's two "lose them?" cards are one press each
+(`ui/AskCard.tsx eatAnswerTwin`, `ui/msq-input-answers-double-tap.test.tsx`). (`ui/msq-oil-same-question.test.tsx`,
 `ui/msq-oil-answer-stays-with-people.test.tsx`, `ui/oilkey.test.ts`.) **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
 (`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
 stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered, and the sheet's sentence
@@ -11753,7 +11761,7 @@ first — so the window that comes forward as one closes never takes the same pr
 the front window closes. A question up in a window answers Escape wherever the keys are: the opened day's "Delete this
 input?" is Keep, the day staying; the input's window with anything not saved asks "Close it and lose them?" (Discard and
 close · Keep editing — Escape on it is Keep editing). A bar being carried on the Inputs calendar is put back by Escape and
-nothing moves (D1581, `ui/caldrag.ts`). **Its ✕ asks the same question as Escape when anything is not saved, and Cancel still closes at once (D1622, 3 Nov 26 — built in [INPUT-WIN-X-ASKS], `ui/InputWindow.tsx askClose`): with nothing of his unsaved ✕ closes at once; pressed again while the question stands it changes nothing; over the "open the other input?" question it asks the close question in its place.** *[D1624, D1626, 3 Nov 26: the close question is a small card hanging from the window's ✕, pointing at it (design C, his pick — "if u want to close, you position your hand to reach it"); the swap question and the app's other confirmations follow it once each is drawn for him, filed as [ASK-AT-THE-CONTROL]. D1627, 4 Nov 26: of those only the swap question, the window's Delete and Take me out — and, beyond this window, the Leave War posting's delete, from its chip, its date and (D1628) its Post out button, and the Delete key's "Delete this input?" (D1628) — are built so; the rest stay as today.]*)*
+nothing moves (D1581, `ui/caldrag.ts`). **Its ✕ asks the same question as Escape when anything is not saved, and Cancel still closes at once (D1622, 3 Nov 26 — built in [INPUT-WIN-X-ASKS], `ui/InputWindow.tsx askClose`): with nothing of his unsaved ✕ closes at once; pressed again while the question stands it changes nothing; over the "open the other input?" question it asks the close question in its place; his own Undo or Redo that leaves nothing unsaved takes the question away (23 Dec 26, `ui/msq-input-window-undo.test.tsx`).** *[D1624, D1626, 3 Nov 26: the close question is a small card hanging from the window's ✕, pointing at it (design C, his pick — "if u want to close, you position your hand to reach it"); the swap question and the app's other confirmations follow it once each is drawn for him, filed as [ASK-AT-THE-CONTROL]. D1627, 4 Nov 26: of those only the swap question, the window's Delete and Take me out — and, beyond this window, the Leave War posting's delete, from its chip, its date and (D1628) its Post out button, and the Delete key's "Delete this input?" (D1628) — are built so; the rest stay as today.]*)*
 
 *(And which one is "in front" — the same check, 8 Oct 26: the shell keeps the windows that are up in the order they were
 last brought forward (`ui/FloatWindow.tsx`, `UP`), so when the front one closes the one LEFT is in front — it wears
@@ -12557,14 +12565,15 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   `ui/inputedit.tsx draftSaved`): hours left under "all day", Fly unticked and ticked again, or a day the save cuts off a SANS offer (D2388: said, nothing
   written) are no change — the ✕ closes at once, and Save takes no stamp, no Undo step and no Redo. **What the window says of the saved input before it is saved**
   — its OIL lines, "Goes to", the title's dates — is `ui/inputedit.tsx inputAfter`, the input as the Save would leave it: a rejected input a scheduler gives
-  another kind shows the Ground Programme it will go to (D1399). `ui/inputafter.test.tsx` runs the real saves and holds all of it to them. **Dates never hide:** where no calendar is drawn (the schedule's pop-up, one man's SANS offer) the window's title says the
+  another kind shows the Ground Programme it will go to (D1399). **Where it stands is followed for EVERY kind** (`ui/inputparts.ts partUnmoved`, 23 Dec 26), though only an
+  Other draws "Goes to": rejected, filed or put back behind the window, a course or a duty then made an Other is shown, and filed, where it stands now. `ui/inputafter.test.tsx` runs the real saves and holds all of it to them. **Dates never hide:** where no calendar is drawn (the schedule's pop-up, one man's SANS offer) the window's title says the
   dates its Save would write. **A member's window says who it is for on the schedule too:** the people picker stays with him once he has changed them. How it is known: `undo/timeline.ts restoreMark`, read by `ui/undofollow.ts useUndoMark`;
   any other change (a bar dragged, another tab) still brings the box. The Undo's note adds what of his was replaced ("Your change to Remarks was
   replaced.") and, where something in the window is his, who is back or off ("This input is for Hex again, not Cinder.") — the words are all in
   `ui/undofollow.ts`, a part named if the window showed it just before the press. **Who the window is for is one thing, its people list** (`ppl`):
   the lead, the picker, the questions and the save all read it, and `ui/peoplepick-model.ts followPeople` joins a change behind it with his own
   picks. Tests: `ui/msq-input-window-people`, `ui/msq-input-window-undo`, `ui/msq-input-hidden-parts`, `ui/msq-input-picked-dates-title`,
-  `ui/msq-input-only-real-changes`, `ui/msq-input-shows-where-it-lands`, `ui/msq-input-window-draws-now`,
+  `ui/msq-input-only-real-changes`, `ui/msq-input-shows-where-it-lands`, `ui/msq-input-goes-to-followed`, `ui/msq-input-window-draws-now`,
   `ui/msq-input-member-who-for`. *(Two corrections from the job's bug check, 8 Oct 26: who it is for is
   unsaved work too — a person picked or un-picked, compared as a set against the people it opened with, asks the same
   question (it used to be thrown away without a word); and while it asks, the window follows only the record it is
