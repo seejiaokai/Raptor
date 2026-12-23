@@ -448,6 +448,22 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['pho
       }
     })
 
+    /* the page at its very top has nothing left to scroll by, and the lines above the box go (the re-walk of 24 Dec 26): the box
+       slid up, and a second press at the same spot put a START's time in END */
+    test('a wave turned with the page at its very top: the box pressed stays under his hand, and a second press lands in it too', async ({ page }) => {
+      await login(page); await go(page, 'editsched')
+      const t = page.locator('#eWeek [data-txt="wl:2.0"]'), to = page.locator('#eWeek [data-txt="ff:2.0.0.to"]')
+      await press(page, t); await t.fill('SC'); await page.evaluate(() => window.scrollTo(0, 0)); await settled(page)
+      const a = (await to.boundingBox())!, x = a.x + a.width / 2, y = a.y + a.height / 2
+      expect(await page.evaluate(() => window.scrollY), 'the premise: the very top').toBe(0); expect(y, 'in sight').toBeLessThan(page.viewportSize()!.height)
+      await hit(page, x, y); await expect(to).toBeFocused(); await settled(page)
+      expect(await page.locator('#eWeek [data-move="mv:w.2.0"] .satag').count(), 'drawn turned').toBe(1)
+      expect(Math.abs((await to.boundingBox())!.y - a.y), 'the box did not move under his hand').toBeLessThanOrEqual(1)
+      await page.waitForTimeout(700); await hit(page, x, y); await expect(to, 'a second press').toBeFocused()
+      await page.keyboard.press('Escape'); await page.keyboard.press('Tab'); await page.evaluate(() => (document.activeElement as HTMLElement).blur()); await settled(page)
+      expect(await page.locator('#eWeek').evaluate(e => (e as HTMLElement).style.paddingTop), 'the room lent is taken back').toBe('')
+    })
+
     test('a title that turns its wave, then two quick presses, and a press on an In-time line', async ({ page }) => {
       await login(page); await go(page, 'editsched')
       const msn = page.locator('#eWeek [data-txt="ff:0.0.1.msn"]')

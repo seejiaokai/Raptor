@@ -272,15 +272,17 @@ export function kidsOfHTML(html: string): PanelKids {
   return { html: kids.map(c => c.outerHTML), ids: kids.map(blockId) }
 }
 /* run a write that may move things above the caret, and put the page back so the box he is typing in stays where it
-   was on screen (Chromium's own scroll anchoring usually has already; Safari has none) */
-export function holdingPlace(caret: Element, write: () => void): void {
+   was on screen (Chromium's own scroll anchoring usually has already; Safari has none). Gives back how far up the box still
+   is from its place, the page having had no more room to scroll. */
+export function holdingPlace(caret: Element, write: () => void): number {
   const y0 = caret.getBoundingClientRect().top
   write()
-  if (!caret.isConnected) return
+  if (!caret.isConnected) return 0
   const dy = caret.getBoundingClientRect().top - y0
-  if (!dy) return
+  if (!dy) return 0
   let sc: Element | null = caret.parentElement
   while (sc && !(sc.scrollHeight > sc.clientHeight && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement
   const owner = sc || document.scrollingElement
   if (owner && typeof (owner as any).scrollBy === 'function') owner.scrollBy({ top: owner === document.scrollingElement ? dy : dy / scaleOf(owner), behavior: 'instant' as ScrollBehavior })   // inside the board's pinch zoom a list's pixels are not the screen's (D1109, ui/pinchzoom.ts)
+  return Math.max(0, y0 - caret.getBoundingClientRect().top)
 }
