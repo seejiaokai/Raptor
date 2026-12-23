@@ -432,3 +432,20 @@ VL BRIEF 1020, 1000 RU ; - -
 ## 14. What the first walk of the typed title changed (chat 567, 24 Dec 26)
 1. **The page at once, by every way out of the title.** Section 11's point 17 covered Tab only: a press straight into another box left the old wave on screen until every box was left, though D4425 hides its lines on every page. The turned wave is redrawn once the press has landed, the pressed box keeping its caret. Still no redraw inside the leave.
 2. **It replaces section 12's point 19 (the agents' reading, not a ruling):** a night wave turned SC, AVALON or BB by either door, the board's title list or a typed title, keeps its night, through a change of kind too; a flying title typed restores it; a flying title picked on the board sets night by the title picked. Before, one turned on the board and typed back by the very title it had came back a day wave and left the published day pending. To be told to him.
+
+## 15. The reading rule, chosen: the second design (chat 567, 24 Dec 26). It wins over every section above on which time counts, whose it is and where a row is cut
+**How it was chosen.** Fable's design missed the mark of section 13 by its point (5), so a fresh Opus made its own, blind. Both ran on hidden half A, seen by neither:
+
+| Half A | everyday, of 100 | awkward, of 46 | silently later, or left with none where the default is later |
+|---|---|---|---|
+| the first build | 96 | 39 | 4 |
+| Fable's design | 99 | 40 | 3 |
+| Opus's design | 100 | 43 | 2 (`ALL BUT RU IN TIME 0930`, and with a third formation) |
+
+It is also the smaller to hold: nine rules and one table of 11 faults, against 17 rules and 14 reaches. It misses point (5) on one shape, mended in the build (below); half B, unopened, then tests the build. **The design, whole:** `../briefs/2026-12-24-intime-design-opus.md`; the one not taken: `../briefs/2026-12-24-intime-design-fable.md`.
+**The host's decisions on it:**
+1. **His D504 stands** ("a token matching an actual formation callsign keeps its existing formation meaning, including in free-text remarks"): built with the design's switch `letter` that way, so `IN TIME 0900, VL TO DO WX` is VL's alone, as today. The score on half A is the same either way. The other way, everyone in at 09:00, is a question to him, one line to change.
+2. **The nine rows of its section 6 change** and are told to him before "merge live": D4444's and D4445's own words ask for eight, and in the ninth 11:20 is RU's brief (D4458). The three of them on the "Silent still" lists were told to him as lines the app misreads, not as answers he chose. `VL IN TIME 0900 1000 RU IN TIME` was told with D4444 as leaving RU with the note; it now has RU in at 10:00.
+3. **EXCEPT, BUT, LESS, NOT RU takes RU out** of a line for everyone; today RU alone gets the time. To be told to him.
+4. **Mended in the build, each a line first seen failing:** `ALL BUT RU`; `0900 VL T/O AS PLANNED 1000 RU` (nobody in); `T/O REPORT 1240` (everyone in at take-off); `0900 1020 1155 1240 VL` (VL at 12:40). None may end later than typed without a note.
+5. **The note on a left-over time is not built** until he answers: off, or only where the time passed over is earlier than the one used (both designers recommend that one). The prototype holds it.
