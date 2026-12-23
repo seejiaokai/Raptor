@@ -316,8 +316,8 @@ export const ROUTES = [
       { tap: `${T('appr-line-wolf')} ${T('appr-approve')}`, say: 'Press **Approve** on the person\'s line (here Static\'s)' },
     ],
     shows: {
-      see: `${T('appr-line-wolf')} ${T('appr-approve')}[aria-pressed="true"]`, text: 'Approved', say: 'The button lit and reading **Approved**, the line staying where it was',
-      also: [{ gone: '.appr-line.lit-approved:not([data-testid="appr-line-wolf"]), .appr-line.lit-refused' }],
+      see: T('appr-note-words'), text: 'Approved Static\'s', say: 'The line leaves the list, and a note names what you approved, with **Undo**',
+      also: [{ gone: T('appr-line-wolf') }],
     },
     trap: 'The page lists the leave period chosen in **VIEW**. Leave waiting in another period is only counted, at the top.',
   },
@@ -328,10 +328,10 @@ export const ROUTES = [
       { tap: `${T('appr-line-slipway')} ${T('appr-refuse')}`, say: 'Press **Refuse** on the person\'s line (here Drifter\'s)' },
     ],
     shows: {
-      see: `${T('appr-line-slipway')} ${T('appr-refuse')}[aria-pressed="true"]`, text: 'Refused', say: 'The button lit and reading **Refused**',
-      also: [{ gone: '.appr-line.lit-refused:not([data-testid="appr-line-slipway"]), .appr-line.lit-approved' }],
+      see: T('appr-note-words'), text: 'Refused Drifter\'s', say: 'The line leaves the list, and a note names what you refused, with **Undo**',
+      also: [{ gone: T('appr-line-slipway') }],
     },
-    trap: 'Pressing the lit button again puts the leave back to waiting.',
+    trap: 'The line is gone once pressed: a slip is put right with **Undo** on the note, or on the grid.',
   },
   {
     id: 'balances', area: 'leave', task: 'See or change everyone\'s leave balances', who: 'admin', start: 'leavewar',
@@ -393,7 +393,8 @@ export const ROUTES = [
     id: 'add-person', area: 'people', task: 'Add a person', who: 'admin', start: 'admin',
     steps: [
       { tap: '.adm-cat:has-text("Users")', only: 'phone', say: 'Press **Users** (a desktop opens on it)' },
-      { type: '#accAddCs', text: 'Newman', say: 'Under ADD A PERSON, below the list of people, type the **Callsign/Name**' },
+      { tap: '#accAddOpen', say: 'Press **+ Add a person** at the top' },
+      { type: '#accAddCs', text: 'Newman', say: 'Type the **Callsign/Name**' },
       { type: '#accAddIni', text: 'NM', say: 'Type the **Initials**' },
       { pick: '#accAddSeat', option: 'Pilot', say: 'Choose **Pilot**, **WSO** or **Personnel**' },
       { pick: '#accAddCat', option: 'C', say: 'Choose the **CAT**' },

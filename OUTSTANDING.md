@@ -317,7 +317,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [G1-OIL-CARD-DRAWING] — the OIL list's input card drops another page's form without asking (G1's roll-call row 24, undrawn): drawn for his approval first (D1625), then built.
 - [G1-CARD-UNDER-POPUP-KEYS] — a door reached by the KEYS while a pop-up is open: "Discard what you typed?" stands behind the pop-up's backdrop (G1 finding 18; an iPad with a keyboard would meet it).
 - [G1-OLDER-DROPS] — three older drops G1's walk met: the narrow Calendar's Month tab drops a sheet read in; the Tracker's Export window's surround and Escape; Keep editing cannot bring Admin → Data's section or a Default window behind a SANS / Medical tab into view.
-- [CARD-OLDER-PLACING] — three older question-card faults the card-placing walk met: the Tracker's corner card stays put when the window narrows; the OIL bar's card 8 not 9 from its edge; "Delete this input?" lets a fast second tap open the input under it.
+- [CARD-OLDER-PLACING] — three older question-card faults the card-placing walk met: the Tracker's corner card stays put when the window narrows; the OIL bar's card 8 not 9 from its edge; "Delete this input?" and the window's other buttons that close something let a fast second tap press what lies under them.
+- [INPUT-WINDOW-READ7-LOW] — three low, older faults of an open input window, from the seventh read of the multi-squadron faults job: an admin's own input on another squadron's days, a shared input gone read only, a window held by the member view.
 - [MSQ-NIGHT-153-OPEN] — what the night of 24 Nov 26's last reads and walks left on pull request 826: two medium faults that let a Plan holder or master admin change a 142 input under a bar saying 149 (the OIL list, the bell's OIL line), the Tracker's press handling (medium and three low), five questions for him, three low faults; fix before "merge live".
 - [ROLE-BOX-CUT-IPHONE] — on an iPhone, Admin → Users' Role box cuts "Admin — schedules and manages" off mid-word (found 22 Nov 26); fixed with batch 1's second half
 - [ACCOUNT-STATUS-TOLD] — a person told on his own bell when his account status changes (D2251); drawn first
@@ -703,12 +704,28 @@ double tap on Keep — the first tap closes the card, the second lands on the in
 (nothing changed or lost); "Discard what you typed?" already swallows the second tap (G1 fix 2, item 13), the other cards
 do not (the order's §7.11 lesson 55's case). **Part done by chat 536, 23 Dec 26** (two walkers met it again, on a phone lighting an OIL answer on another
 man's row): the input window's "Discard and open", "Discard and close" and "Keep editing", the OIL question's and the holiday OIL list's
-buttons now swallow it (`ui/msq-input-answers-double-tap.test.tsx`). Still open: "Delete this input?" and every other question card.
+buttons now swallow it (`ui/msq-input-answers-double-tap.test.tsx`), and the OIL list's ✕ and the grey around the OIL question. Still open: "Delete this input?" and every other question card.
+**Who takes which (23 Dec 26, chats 530 and 536):** the guard has gone in button by button. Chat 530 builds it into the shared card (`ui/AskCard.tsx`), so
+every question drawn with it is cured at once; `eatAnswerTwin()` stays for the rest. Left to this item, the input window's own buttons that are not
+that card and close something with a page behind it: Save, Cancel, Delete, "Take me out", "Delete for all"; the document sheet's "Add", "Back" and "No
+document"; the upchit and medical sheets. Try each on a phone with two quick taps, over a list and over the calendar.
 **To do:** red first each — (1) the stand-in follows its window (or is re-placed on resize); (2) the stand-in on the
 panel's outer edge, and the leavewar spec's tolerance tightened with it; (3) the second tap swallowed for every question
 card, as the discard card does. Low; with the guard rail's next fix round or the batch's tidy-up (D490). **Sources:** the
 sheet `raptor-port/docs/handpass/2026-12-11-askcard-fraction.md` §14; its kept pictures
 `docs/handpass/kept/2026-12-11-askcard-fraction/`.
+
+### [INPUT-WINDOW-READ7-LOW] Three low, older faults of an open input window (the seventh read of the multi-squadron faults job, 23 Dec 26, chat 536) — OPEN
+Each is older than that job. Nothing wrong is saved in any: the save itself refuses or leaves the place alone.
+(1) **An admin's own input on another squadron's days.** Hunter, 142's admin, moves to 149 tomorrow and files his own Other for a day after that; 149's
+admin rejects it. His window offers "Goes to" and the "Changed while this window was open" box as to a scheduler, and Save then refuses the place with the rest of what he
+typed. Cause: `state/perms.ts mayMovePlace` asks his role only, not whose days they are (D1388, D1398). Fix: ask `inputWhoProblemNow` there too; the window,
+`inputAfter` and the save all read it. Reproduced by the host on `13625992b3`; older than the job by the reader's reading.
+(2) **A shared input gone read only.** A scheduler adds a man to Ranger's shared input while his window is open with a "Goes to" picked. The window turns read only (D755)
+but goes on showing his unsaved pick as if it were the place. Reproduced by the host on `13625992b3`; older than the job by the reader's reading.
+(3) **A window held by the member view.** A scheduler's pick would be dropped as a member's if the view were switched under an open window. No press reaches it today: the switch
+asks about the window first. `&& !held` in `taken` (`ui/InputWindow.tsx`) would close it.
+**Place:** with [UNDO-BOXES-FOLLOW], which works in the same window; a failing test first for each. **Sources:** `D:/raptor-work/536/reads/fix7-us.md`, `fix7-u2.md`, `repro7.txt`.
 
 ### [G1-CARD-UNDER-POPUP-KEYS] "Discard what you typed?" stands behind a pop-up when a door is reached by the keys (filed 9 Dec 26, chat 332 — G1's finding 18, found by chat 325's walkers) — OPEN
 

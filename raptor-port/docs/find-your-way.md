@@ -334,7 +334,7 @@ From **Leave War**, as an admin. Route `approve-leave`.
 1. Press **Approvals** — `[data-testid="lw-tab-approvals"]`
 2. Press **Approve** on the person's line (here Static's) — `[data-testid="appr-line-wolf"] [data-testid="appr-approve"]`
 
-**Shows:** The button lit and reading **Approved**, the line staying where it was — `[data-testid="appr-line-wolf"] [data-testid="appr-approve"][aria-pressed="true"]`
+**Shows:** The line leaves the list, and a note names what you approved, with **Undo** — `[data-testid="appr-note-words"]`
 
 **Trap:** The page lists the leave period chosen in **VIEW**. Leave waiting in another period is only counted, at the top.
 
@@ -345,9 +345,9 @@ From **Leave War**, as an admin. Route `refuse-leave`.
 1. Press **Approvals** — `[data-testid="lw-tab-approvals"]`
 2. Press **Refuse** on the person's line (here Drifter's) — `[data-testid="appr-line-slipway"] [data-testid="appr-refuse"]`
 
-**Shows:** The button lit and reading **Refused** — `[data-testid="appr-line-slipway"] [data-testid="appr-refuse"][aria-pressed="true"]`
+**Shows:** The line leaves the list, and a note names what you refused, with **Undo** — `[data-testid="appr-note-words"]`
 
-**Trap:** Pressing the lit button again puts the leave back to waiting.
+**Trap:** The line is gone once pressed: a slip is put right with **Undo** on the note, or on the grid.
 
 ### See or change everyone's leave balances
 
@@ -426,11 +426,12 @@ From **Quals**, as an admin. Route `change-cat`.
 From **Admin**, as an admin. Route `add-person`.
 
 1. *phone:* Press **Users** (a desktop opens on it) — `.adm-cat:has-text("Users")`
-2. Under ADD A PERSON, below the list of people, type the **Callsign/Name** — `#accAddCs`
-3. Type the **Initials** — `#accAddIni`
-4. Choose **Pilot**, **WSO** or **Personnel** — `#accAddSeat`
-5. Choose the **CAT** — `#accAddCat`
-6. Press **Add person** — `#accAdd`
+2. Press **+ Add a person** at the top — `#accAddOpen`
+3. Type the **Callsign/Name** — `#accAddCs`
+4. Type the **Initials** — `#accAddIni`
+5. Choose **Pilot**, **WSO** or **Personnel** — `#accAddSeat`
+6. Choose the **CAT** — `#accAddCat`
+7. Press **Add person** — `#accAdd`
 
 **Shows:** His row in PEOPLE — `#accList .acc-row`
 
