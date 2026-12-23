@@ -1,0 +1,477 @@
+===== bold
+--- bold-typed-Tab
+--- bold-typed-avalon-and-back
+--- bold-typed-on-week
+typed ["#sbBoard VL IN TIME <b>10:00</b>","#sbBoard <b>11:40H</b>: SECOND WAVE RU IN TIME + WX/NOTAMS","#eWeek <b>12:00H</b>: SECOND WAVE VL IN TIME + WX/NOTAMS","#eWeek <b>11:40H</b>: SECOND WAVE RU IN TIME + WX/NOTAMS"]
+SC ["#sbBoard VL IN TIME 10:00","#sbBoard 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS","#eWeek VL IN TIME 10:00","#eWeek 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS"]
+AVALON ["#sbBoard VL IN TIME 10:00","#sbBoard 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS","#eWeek VL IN TIME 10:00","#eWeek 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS"]
+flying ["#sbBoard VL IN TIME <b>10:00</b>","#sbBoard <b>11:40H</b>: SECOND WAVE RU IN TIME + WX/NOTAMS","#eWeek VL IN TIME <b>10:00</b>","#eWeek <b>11:40H</b>: SECOND WAVE RU IN TIME + WX/NOTAMS"]
+SC ["#sbBoard VL IN TIME 10:00","#sbBoard 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS","#eWeek VL IN TIME 10:00","#eWeek 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS"]
+bold-typed-Tab after a reload ["#sbBoard VL IN TIME 10:00","#sbBoard 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS","#eWeek VL IN TIME 10:00","#eWeek 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS"]
+TOTAL 0 PASS, 0 FAIL
+BROKE bold-typed-on-week: locator.waitFor: Timeout 8000ms exceeded. Call log: [2m  - waiting for locator('#eWeek [data-itline="1|1|0"]:visible').first() to be visible[22m @ w/bold.mjs:12,w/bold.mjs:6,w/l.mjs:96
+TOTAL 0 PASS, 1 FAIL
+bold-typed-avalon-and-back after a reload ["#sbBoard VL IN TIME 10:00","#sbBoard 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS","#eWeek VL IN TIME 10:00","#eWeek 11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS"]
+TOTAL 0 PASS, 0 FAIL
+===== x1
+--- x1-line-typed
+--- x1-ground-typed
+--- x1-line-rename
+opened on [data-lcx="0.0.0.0"] 
+PASS x1-line-rename premise: the box and the board are open: [true,true]
+clock 23:59:56 toasts so far []
+opened on [data-lcx="0.0.0.0"] 
+opened on [data-grcx="0.6"] {"prog":"APPOINTMENT","str":"10:00","end":"11:00","who":"yeti","rmks":"HSP blood panel","srcType":"Appointment","src":"imrm9jlswcmr8li","srcv":"a7fqxb","rid":"rimrm9jlswcmr8li"}
+PASS x1-line-typed premise: the box and the board are open: [true,true]
+clock 23:59:54 toasts so far []
+PASS x1-ground-typed premise: the box and the board are open: [true,true]
+clock 23:59:54 toasts so far []
+clock 00:00:08
+PASS x1-line-rename at midnight, nothing pressed: box shut, board shut, the week is 149's: [false,false,"u149"]
+PASS x1-line-rename note: 1
+all notes ["This change could not be saved."] focus BODY
+pressed where Cancel line was, on SPAN.nm
+PASS x1-line-rename after the press and Enter, in 149: {"cx":[],"order":"09:40,06:00","ground":9}
+notes after press []
+saved records changed since before midnight []
+PASS x1-line-rename nothing saved but at most bookkeeping: []
+clock 00:00:08
+clock 00:00:08
+PASS x1-ground-typed at midnight, nothing pressed: box shut, board shut, the week is 149's: [false,false,"u149"]
+PASS x1-ground-typed note: 1
+all notes ["This change could not be saved."] focus BODY
+PASS x1-line-typed at midnight, nothing pressed: box shut, board shut, the week is 149's: [false,false,"u149"]
+PASS x1-line-typed note: 1
+all notes ["This change could not be saved."] focus BODY
+pressed where Cancel line was, on DIV.sub-h wv-sech
+pressed where Cancel line was, on DIV.sub-h wv-sech
+PASS x1-ground-typed after the press and Enter, in 149: {"cx":[],"order":"09:40,06:00","ground":9}
+notes after press []
+saved records changed since before midnight []
+PASS x1-ground-typed nothing saved but at most bookkeeping: []
+PASS x1-line-typed after the press and Enter, in 149: {"cx":[],"order":"09:40,06:00","ground":9}
+notes after press []
+saved records changed since before midnight []
+PASS x1-line-typed nothing saved but at most bookkeeping: []
+after reload he sees  {"cx":[],"order":"09:40,06:00","ground":9}
+142 by Hunter {"cx":[],"order":"12:40,19:45","ground":12}
+after reload he sees  {"cx":[],"order":"09:40,06:00","ground":9}
+after reload he sees  {"cx":[],"order":"09:40,06:00","ground":9}
+PASS x1-line-rename 142 nothing cancelled, its reasons: [[],["WX","OPS","LOGS"]]
+142 by Hunter {"cx":[],"order":"12:40,19:45","ground":12}
+142 by Hunter {"cx":[],"order":"12:40,19:45","ground":12}
+PASS x1-ground-typed 142 nothing cancelled, its reasons: [[],["WX","OPS","LOGS"]]
+PASS x1-line-typed 142 nothing cancelled, its reasons: [[],["WX","OPS","LOGS"]]
+PASS x1-line-rename 149 by Kestrel: [{"cx":[],"order":"09:40,06:00","ground":9},["WX","OPS","LOGS"]]
+PASS x1-line-rename page errors: []
+TOTAL 8 PASS, 0 FAIL
+--- x1-line-add
+PASS x1-ground-typed 149 by Kestrel: [{"cx":[],"order":"09:40,06:00","ground":9},["WX","OPS","LOGS"]]
+PASS x1-ground-typed page errors: []
+TOTAL 8 PASS, 0 FAIL
+PASS x1-line-typed 149 by Kestrel: [{"cx":[],"order":"09:40,06:00","ground":9},["WX","OPS","LOGS"]]
+PASS x1-line-typed page errors: []
+TOTAL 8 PASS, 0 FAIL
+--- x1-line-none
+--- x1-ground-rename
+opened on [data-lcx="0.0.0.0"] 
+PASS x1-line-add premise: the box and the board are open: [true,true]
+clock 23:59:56 toasts so far []
+opened on [data-lcx="0.0.0.0"] 
+opened on [data-grcx="0.6"] {"prog":"APPOINTMENT","str":"10:00","end":"11:00","who":"yeti","rmks":"HSP blood panel","srcType":"Appointment","src":"imrm9jlsypqyqv8","srcv":"a7fqxb","rid":"rimrm9jlsypqyqv8"}
+PASS x1-line-none premise: the box and the board are open: [true,true]
+clock 23:59:54 toasts so far []
+PASS x1-ground-rename premise: the box and the board are open: [true,true]
+clock 23:59:56 toasts so far []
+clock 00:00:08
+PASS x1-line-add at midnight, nothing pressed: box shut, board shut, the week is 149's: [false,false,"u149"]
+PASS x1-line-add note: 1
+all notes ["This change could not be saved."] focus BODY
+pressed where Cancel line was, on SPAN.nm
+pressed where Add was, on DIV.sub-h wv-sech
+PASS x1-line-add after the press and Enter, in 149: {"cx":[],"order":"09:40,06:00","ground":9}
+notes after press []
+saved records changed since before midnight []
+PASS x1-line-add nothing saved but at most bookkeeping: []
+after reload he sees  {"cx":[],"order":"09:40,06:00","ground":9}
+clock 00:00:08
+PASS x1-line-none at midnight, nothing pressed: box shut, board shut, the week is 149's: [false,false,"u149"]
+PASS x1-line-none note: 0
+all notes [] focus BODY
+clock 00:00:08
+PASS x1-ground-rename at midnight, nothing pressed: box shut, board shut, the week is 149's: [false,false,"u149"]
+PASS x1-ground-rename note: 1
+all notes ["This change could not be saved."] focus BODY
+pressed where Cancel line was, on DIV.sub-h wv-sech
+pressed where Cancel line was, on SPAN.nm
+PASS x1-line-none after the press and Enter, in 149: {"cx":[],"order":"09:40,06:00","ground":9}
+notes after press []
+saved records changed since before midnight []
+PASS x1-line-none nothing saved but at most bookkeeping: []
+142 by Hunter {"cx":[],"order":"12:40,19:45","ground":12}
+PASS x1-ground-rename after the press and Enter, in 149: {"cx":[],"order":"09:40,06:00","ground":9}
+notes after press []
+saved records changed since before midnight []
+PASS x1-ground-rename nothing saved but at most bookkeeping: []
+PASS x1-line-add 142 nothing cancelled, its reasons: [[],["WX","OPS","LOGS"]]
+after reload he sees  {"cx":[],"order":"09:40,06:00","ground":9}
+after reload he sees  {"cx":[],"order":"09:40,06:00","ground":9}
+142 by Hunter {"cx":[],"order":"12:40,19:45","ground":12}
+142 by Hunter {"cx":[],"order":"12:40,19:45","ground":12}
+PASS x1-line-add 149 by Kestrel: [{"cx":[],"order":"09:40,06:00","ground":9},["WX","OPS","LOGS"]]
+PASS x1-line-add page errors: []
+TOTAL 8 PASS, 0 FAIL
+PASS x1-line-none 142 nothing cancelled, its reasons: [[],["WX","OPS","LOGS"]]
+--- x1-ground-add
+PASS x1-ground-rename 142 nothing cancelled, its reasons: [[],["WX","OPS","LOGS"]]
+PASS x1-line-none 149 by Kestrel: [{"cx":[],"order":"09:40,06:00","ground":9},["WX","OPS","LOGS"]]
+PASS x1-line-none page errors: []
+TOTAL 8 PASS, 0 FAIL
+PASS x1-ground-rename 149 by Kestrel: [{"cx":[],"order":"09:40,06:00","ground":9},["WX","OPS","LOGS"]]
+PASS x1-ground-rename page errors: []
+TOTAL 8 PASS, 0 FAIL
+--- x1-ground-none
+opened on [data-grcx="0.6"] {"prog":"APPOINTMENT","str":"10:00","end":"11:00","who":"yeti","rmks":"HSP blood panel","srcType":"Appointment","src":"imrm9jlrcyfdx8s","srcv":"a7fqxb","rid":"rimrm9jlrcyfdx8s"}
+opened on [data-grcx="0.6"] {"prog":"APPOINTMENT","str":"10:00","end":"11:00","who":"yeti","rmks":"HSP blood panel","srcType":"Appointment","src":"imrm9jlszte6uho","srcv":"a7fqxb","rid":"rimrm9jlszte6uho"}
+PASS x1-ground-add premise: the box and the board are open: [true,true]
+clock 23:59:56 toasts so far []
+PASS x1-ground-none premise: the box and the board are open: [true,true]
+clock 23:59:54 toasts so far []
+clock 00:00:08
+PASS x1-ground-add at midnight, nothing pressed: box shut, board shut, the week is 149's: [false,false,"u149"]
+PASS x1-ground-add note: 1
+all notes ["This change could not be saved."] focus BODY
+pressed where Cancel line was, on SPAN.nm
+pressed where Add was, on DIV.sub-h wv-sech
+PASS x1-ground-add after the press and Enter, in 149: {"cx":[],"order":"09:40,06:00","ground":9}
+notes after press []
+saved records changed since before midnight []
+PASS x1-ground-add nothing saved but at most bookkeeping: []
+clock 00:00:08
+PASS x1-ground-none at midnight, nothing pressed: box shut, board shut, the week is 149's: [false,false,"u149"]
+PASS x1-ground-none note: 0
+all notes [] focus BODY
+pressed where Cancel line was, on DIV.sub-h wv-sech
+PASS x1-ground-none after the press and Enter, in 149: {"cx":[],"order":"09:40,06:00","ground":9}
+notes after press []
+saved records changed since before midnight []
+PASS x1-ground-none nothing saved but at most bookkeeping: []
+after reload he sees  {"cx":[],"order":"09:40,06:00","ground":9}
+after reload he sees  {"cx":[],"order":"09:40,06:00","ground":9}
+142 by Hunter {"cx":[],"order":"12:40,19:45","ground":12}
+142 by Hunter {"cx":[],"order":"12:40,19:45","ground":12}
+PASS x1-ground-add 142 nothing cancelled, its reasons: [[],["WX","OPS","LOGS"]]
+PASS x1-ground-none 142 nothing cancelled, its reasons: [[],["WX","OPS","LOGS"]]
+PASS x1-ground-add 149 by Kestrel: [{"cx":[],"order":"09:40,06:00","ground":9},["WX","OPS","LOGS"]]
+PASS x1-ground-add page errors: []
+TOTAL 8 PASS, 0 FAIL
+PASS x1-ground-none 149 by Kestrel: [{"cx":[],"order":"09:40,06:00","ground":9},["WX","OPS","LOGS"]]
+PASS x1-ground-none page errors: []
+TOTAL 8 PASS, 0 FAIL
+===== x2
+--- x2-desk-sort-board-enter
+--- x2-desk-sort-board-mouse
+--- x2-desk-stores-week-rename
+PASS x2-desk-sort-board-enter premise: open: [true,"u142"]
+PASS x2-desk-sort-board-mouse premise: open: [true,"u142"]
+PASS x2-desk-stores-week-rename premise: open: [1,"u142"]
+PASS x2-desk-sort-board-enter at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-desk-sort-board-enter note: 0
+all notes []
+PASS x2-desk-sort-board-mouse at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-desk-sort-board-mouse note: 0
+all notes []
+PASS x2-desk-stores-week-rename at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-desk-stores-week-rename note: 1
+all notes ["This change could not be saved."]
+PASS x2-desk-stores-week-rename 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-desk-stores-week-rename nothing saved: []
+PASS x2-desk-sort-board-enter 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-desk-sort-board-enter nothing saved: []
+pressed where Sort all was, on DIV.day-body
+PASS x2-desk-sort-board-mouse 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-desk-sort-board-mouse nothing saved: []
+PASS x2-desk-stores-week-rename the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-sort-board-enter the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-sort-board-mouse the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-stores-week-rename Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-desk-sort-board-enter Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-desk-sort-board-mouse Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-desk-stores-week-rename after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-desk-sort-board-enter after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-desk-sort-board-mouse after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-desk-stores-week-rename 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-sort-board-enter 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-sort-board-mouse 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-week-rename 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-week-rename page errors: []
+TOTAL 11 PASS, 0 FAIL
+PASS x2-desk-sort-board-enter 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+--- x2-desk-stores-week-new
+PASS x2-desk-sort-board-enter page errors: []
+TOTAL 11 PASS, 0 FAIL
+PASS x2-desk-sort-board-mouse 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-sort-board-mouse page errors: []
+TOTAL 11 PASS, 0 FAIL
+--- x2-desk-stores-week-none
+--- x2-desk-stores-board-rename
+PASS x2-desk-stores-week-none premise: open: [1,"u142"]
+PASS x2-desk-stores-week-new premise: open: [1,"u142"]
+PASS x2-desk-stores-board-rename premise: open: [1,"u142"]
+PASS x2-desk-stores-week-new at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-desk-stores-week-new note: 1
+all notes ["This change could not be saved."]
+PASS x2-desk-stores-week-new 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-desk-stores-week-new nothing saved: []
+PASS x2-desk-stores-week-none at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-desk-stores-week-none note: 0
+all notes []
+PASS x2-desk-stores-week-none 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-desk-stores-week-none nothing saved: []
+PASS x2-desk-stores-board-rename at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-desk-stores-board-rename note: 1
+all notes ["This change could not be saved."]
+PASS x2-desk-stores-board-rename 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-desk-stores-board-rename nothing saved: []
+PASS x2-desk-stores-week-new the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-stores-week-none the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-stores-board-rename the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-stores-week-new Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-desk-stores-week-none Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-desk-stores-board-rename Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-desk-stores-week-new after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-desk-stores-week-none after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-desk-stores-board-rename after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-desk-stores-week-new 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-week-none 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-board-rename 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-week-new 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-week-new page errors: []
+TOTAL 11 PASS, 0 FAIL
+PASS x2-desk-stores-week-none 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+--- x2-desk-stores-board-new
+PASS x2-desk-stores-week-none page errors: []
+TOTAL 11 PASS, 0 FAIL
+PASS x2-desk-stores-board-rename 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-board-rename page errors: []
+--- x2-desk-stores-board-none
+TOTAL 11 PASS, 0 FAIL
+--- x2-phone-sort-board-mouse
+PASS x2-phone-sort-board-mouse premise: open: [true,"u142"]
+PASS x2-desk-stores-board-none premise: open: [1,"u142"]
+PASS x2-desk-stores-board-new premise: open: [1,"u142"]
+PASS x2-phone-sort-board-mouse at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-phone-sort-board-mouse note: 0
+all notes []
+pressed where Sort all was, on DIV.sub-h wv-sech
+PASS x2-phone-sort-board-mouse 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-phone-sort-board-mouse nothing saved: []
+PASS x2-phone-sort-board-mouse the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-stores-board-new at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-desk-stores-board-new note: 1
+all notes ["This change could not be saved."]
+PASS x2-desk-stores-board-new 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-desk-stores-board-new nothing saved: []
+PASS x2-phone-sort-board-mouse Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-desk-stores-board-none at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-desk-stores-board-none note: 0
+all notes []
+PASS x2-desk-stores-board-none 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-desk-stores-board-none nothing saved: []
+PASS x2-desk-stores-board-new the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-stores-board-none the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-desk-stores-board-new Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-desk-stores-board-none Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-phone-sort-board-mouse after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-desk-stores-board-new after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-desk-stores-board-none after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-phone-sort-board-mouse 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-board-new 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-board-none 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-sort-board-mouse 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-sort-board-mouse page errors: []
+TOTAL 11 PASS, 0 FAIL
+--- x2-phone-sort-board-enter
+PASS x2-desk-stores-board-new 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-board-new page errors: []
+TOTAL 11 PASS, 0 FAIL
+PASS x2-desk-stores-board-none 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-desk-stores-board-none page errors: []
+TOTAL 11 PASS, 0 FAIL
+--- x2-phone-stores-week-rename
+--- x2-phone-stores-week-new
+PASS x2-phone-stores-week-rename premise: open: [1,"u142"]
+PASS x2-phone-sort-board-enter premise: open: [true,"u142"]
+PASS x2-phone-stores-week-new premise: open: [1,"u142"]
+PASS x2-phone-stores-week-rename at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-phone-stores-week-rename note: 1
+all notes ["This change could not be saved."]
+PASS x2-phone-stores-week-rename 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-phone-stores-week-rename nothing saved: []
+PASS x2-phone-stores-week-rename the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-phone-stores-week-rename Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-phone-sort-board-enter at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-phone-sort-board-enter note: 0
+all notes []
+PASS x2-phone-sort-board-enter 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-phone-sort-board-enter nothing saved: []
+PASS x2-phone-stores-week-new at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-phone-stores-week-new note: 1
+all notes ["This change could not be saved."]
+PASS x2-phone-stores-week-new 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-phone-stores-week-new nothing saved: []
+PASS x2-phone-sort-board-enter the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-phone-stores-week-new the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-phone-sort-board-enter Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-phone-stores-week-rename after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-phone-stores-week-new Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-phone-sort-board-enter after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-phone-stores-week-new after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-phone-stores-week-rename 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-sort-board-enter 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-week-new 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-week-rename 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-week-rename page errors: []
+TOTAL 11 PASS, 0 FAIL
+--- x2-phone-stores-week-none
+PASS x2-phone-sort-board-enter 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-sort-board-enter page errors: []
+TOTAL 11 PASS, 0 FAIL
+PASS x2-phone-stores-week-new 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-week-new page errors: []
+TOTAL 11 PASS, 0 FAIL
+--- x2-phone-stores-board-rename
+--- x2-phone-stores-board-new
+PASS x2-phone-stores-week-none premise: open: [1,"u142"]
+PASS x2-phone-stores-board-rename premise: open: [1,"u142"]
+PASS x2-phone-stores-board-new premise: open: [1,"u142"]
+PASS x2-phone-stores-week-none at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-phone-stores-week-none note: 0
+all notes []
+PASS x2-phone-stores-week-none 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-phone-stores-week-none nothing saved: []
+PASS x2-phone-stores-week-none the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-phone-stores-week-none Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-phone-stores-board-rename at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-phone-stores-board-rename note: 1
+all notes ["This change could not be saved."]
+PASS x2-phone-stores-board-rename 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-phone-stores-board-rename nothing saved: []
+PASS x2-phone-stores-board-new at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-phone-stores-board-new note: 1
+all notes ["This change could not be saved."]
+PASS x2-phone-stores-board-new 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-phone-stores-board-new nothing saved: []
+PASS x2-phone-stores-board-rename the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-phone-stores-board-new the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-phone-stores-board-rename Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-phone-stores-week-none after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-phone-stores-board-new Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-phone-stores-board-rename after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-phone-stores-board-new after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-phone-stores-week-none 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-board-rename 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-board-new 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-week-none 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-week-none page errors: []
+TOTAL 11 PASS, 0 FAIL
+--- x2-phone-stores-board-none
+PASS x2-phone-stores-board-rename 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-board-rename page errors: []
+TOTAL 11 PASS, 0 FAIL
+PASS x2-phone-stores-board-new 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-board-new page errors: []
+TOTAL 11 PASS, 0 FAIL
+PASS x2-phone-stores-board-none premise: open: [1,"u142"]
+PASS x2-phone-stores-board-none at midnight, nothing pressed: {"sort":false,"stores":0,"board":false,"unit":"u149"}
+PASS x2-phone-stores-board-none note: 0
+all notes []
+PASS x2-phone-stores-board-none 149 untouched: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+undo button [true,true]
+PASS x2-phone-stores-board-none nothing saved: []
+PASS x2-phone-stores-board-none the first press after midnight works: + In-time adds one line to 149's wave 1: "09:40/1,06:00/2"
+PASS x2-phone-stores-board-none Undo takes that one back: "09:40/0,06:00/2"
+undo left true history lines before the press 16
+PASS x2-phone-stores-board-none after a reload 149: {"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"}
+PASS x2-phone-stores-board-none 142 by Hunter: its order and list: ["12:40/2,19:45/2",["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-board-none 149 by Kestrel: its list: [{"order":"09:40/0,06:00/2","ground":9,"stores":"tk2,tk2"},["TPOD","2 TKS","NAV","N/C","3 TKS","CL"]]
+PASS x2-phone-stores-board-none page errors: []
+TOTAL 11 PASS, 0 FAIL
+===== x3
+--- x3
+seat emptied 
+front seat of VL pump
+1-flying {"title":"WAVE 2","red":true,"chip":"R","warns":["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."],"lines":["VL IN TIME 10:00"],"bold":["10:00"]}
+PASS x3 1-flying: red: [true,true]
+PASS x3 1-flying: the line still shows: ["VL IN TIME 10:00"]
+PASS x3 1 bold: ["10:00"]
+2-SC {"title":"SC","red":false,"chip":"","warns":[],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 2-SC: red: [false,false]
+PASS x3 2-SC: the line still shows: ["VL IN TIME 10:00"]
+PASS x3 2 bold: [""]
+3-SC-B1000 {"title":"SC","red":true,"chip":"R","warns":["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. VL SAT in-time 10:00: 11h15 rest, needs 12h."],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 3-SC-B1000: red: [true,true]
+PASS x3 3-SC-B1000: the line still shows: ["VL IN TIME 10:00"]
+PASS x3 3 bold: [""]
+4-SC-B-cleared {"title":"SC","red":false,"chip":"","warns":[],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 4-SC-B-cleared: red: [false,false]
+PASS x3 4-SC-B-cleared: the line still shows: ["VL IN TIME 10:00"]
+5-SC-R1000 {"title":"SC","red":true,"chip":"R","warns":["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. VL SAT rally 10:00: 11h15 rest, needs 12h."],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 5-SC-R1000: red: [true,true]
+PASS x3 5-SC-R1000: the line still shows: ["VL IN TIME 10:00"]
+6-SC-R-cleared {"title":"SC","red":false,"chip":"","warns":[],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 6-SC-R-cleared: red: [false,false]
+PASS x3 6-SC-R-cleared: the line still shows: ["VL IN TIME 10:00"]
+7-SC-after-reload {"title":"SC","red":false,"chip":"","warns":[],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 7-SC-after-reload: red: [false,false]
+PASS x3 7-SC-after-reload: the line still shows: ["VL IN TIME 10:00"]
+8-flying-again {"title":"WAVE 2","red":true,"chip":"R","warns":["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."],"lines":["VL IN TIME 10:00"],"bold":["10:00"]}
+PASS x3 8-flying-again: red: [true,true]
+PASS x3 8-flying-again: the line still shows: ["VL IN TIME 10:00"]
+PASS x3 8 bold: ["10:00"]
+9-AVALON {"title":"AVALON","red":false,"chip":"","warns":[],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 9-AVALON: red: [false,false]
+PASS x3 9-AVALON: the line still shows: ["VL IN TIME 10:00"]
+PASS x3 9 bold: [""]
+10-AVALON-flies {"title":"AVALON","red":false,"chip":"","warns":[],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 10-AVALON-flies: red: [false,false]
+PASS x3 10-AVALON-flies: the line still shows: ["VL IN TIME 10:00"]
+ticked true
+11-AVALON-flies-B1000 {"title":"AVALON","red":true,"chip":"R","warns":["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. AVALON SAT in-time 10:00: 11h15 rest, needs 12h."],"lines":["VL IN TIME 10:00"],"bold":[""]}
+PASS x3 11-AVALON-flies-B1000: red: [true,true]
+PASS x3 11-AVALON-flies-B1000: the line still shows: ["VL IN TIME 10:00"]
+undo of the clearing true
+redo false
+the week page ["puck","VL IN TIME 10:00"]
+PASS x3 page errors: []
+TOTAL 28 PASS, 0 FAIL
