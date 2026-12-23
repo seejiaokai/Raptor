@@ -88,7 +88,7 @@ test('the door: the send line names the files as GitHub takes them, split at ten
   const cwd = checkout(t)
   const text = (files, facts = {}) => door('unit files', { cwd, files, ...facts }).text
   assert.match(text(['.\\src\\ui\\a.test.tsx', join(cwd, 'src/c.test.ts')]), /--files "src\/ui\/a\.test\.tsx src\/c\.test\.ts"/)
-  assert.match(text(three), /in the background \(about \d+ min\): cd ".*raptor-port" && node scripts\/ci\/tests-send\.mjs --chat <your chat's number>/)
+  assert.match(text(three), /in the background \(about \d+ min\): node "[^"]*raptor-port\/scripts\/ci\/tests-send\.mjs" --chat <your chat's number>/)
   assert.doesNotMatch(text(three), /test-name filter/)
   assert.match(text(three, { filtered: true }), /test-name filter is not sent/)
   assert.match(text(three), /one at a time/)

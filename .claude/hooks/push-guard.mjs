@@ -11,9 +11,10 @@
 //     asked (no `gh`, offline, slow), the push goes through with a note — the guard must never be what stops work.
 //  2. PC BOOKINGS. Full runs, smoke, probes and perf need an exclusive.
 //     Builds and single files are refused only during another chat's
-//     exclusive. Walks hold no lock (D3994,
-//     D4000, `.claude/rules/shipping.md`
-//     §The checks). The refusal names the one command that takes the lock, runs, and always releases it:
+//     exclusive, and only in the foreground: elsewhere they wait their turn by themselves. Walks hold no lock
+//     (D3994, D4000, `.claude/rules/shipping.md` §The checks). So do several `node --test` files, the document
+//     self-test, and a script file hiding either (D4430). What a heavy command is told, the PC's door says
+//     (raptor-port/scripts/pc-door.mjs): GitHub's way, or the one command that takes the lock, runs, and always releases it:
 //     `node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>`. A command that goes through
 //     gatelock.mjs is always let through.
 //
@@ -21,14 +22,18 @@
 // a commit message or a pull request's text routinely NAMES a check or a push without running one (the fresh read's
 // finding 1, 17 Oct 26). Like bg-cwd-guard.mjs, anything it cannot read is let through (exit 0) — a guard that breaks
 // every command would be worse than the traps it guards. Its tests: `node --test .claude/hooks/push-guard.test.mjs`.
-import { basename, dirname, resolve, isAbsolute, join } from 'node:path';
+import { basename, resolve, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { ELSEWHERE, HEAVY_ELSEWHERE, LOCK, holderGone, membership, status } from '../../raptor-port/scripts/gatelock.mjs'
+import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
-import { files, launches, opensBrowser } from '../../raptor-port/scripts/pc-door.mjs'
+import { NODE_VALUED, REDIRECT, SELF_TEST, commandIndex, door, files, launches, nodeTestFiles, opensBrowser, parse, redirectAt, say, scriptNeedsLock,
+  scriptOf, sendName } from '../../raptor-port/scripts/pc-door.mjs'
+import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
+// install-guard.mjs and script-guard.mjs read a command through this file
+export { parse }
 
 const MAIN = /^(main|master)$/;
 
@@ -36,119 +41,8 @@ const MAIN = /^(main|master)$/;
 const nativePath = (p) => (process.platform === 'win32' ? String(p).replace(/^\/([a-zA-Z])(\/|$)/, '$1:/') : String(p));
 
 // ---- reading the command line --------------------------------------------------------------------------------------
-/** Drop text that is never run — heredoc bodies (bash) and here-strings (PowerShell) — then join continued lines: a
- *  `\` line end in bash, a backtick line end in PowerShell. Bodies go first, so a line inside one is never joined. */
-function prepare(cmd, ps) {
-  let s = String(cmd).replace(/<<-?\s*(['"]?)([^\s'"<>|&;()]+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\r?\n|$)/g, (m) => m.slice(0, m.indexOf('\n')));
-  if (ps) s = s.replace(/@(['"])[ \t]*\r?\n(?:[\s\S]*?\r?\n)?\1@/g, "''").replace(/`\r?\n/g, ' ');
-  else s = s.replace(/\\\r?\n/g, ' ');
-  return s;
-}
-
-/** A command line read as its shell reads it. Returns { steps: [{ w: words, sub: [texts run inside it] }] }:
- *  `&&`, `||`, `&`, `|`, `;` and new lines separate steps only OUTSIDE quotes and `$( … )`; quotes are removed from a
- *  top-level word; `(`, `)`, `{`, `}` that group steps are dropped; a `#` comment (and PowerShell's `<# … #>`) is skipped;
- *  the escape is `\` in bash and the backtick in PowerShell; the text inside `$( … )` (and bash's backticks) is kept as a
- *  command of its own to be read too — `out=$(npx vitest run)` runs the suite. */
-export function parse(cmd, tool) {
-  const ps = /powershell/i.test(tool || ''); const s = prepare(cmd, ps);
-  // `q[n]` says word n BEGAN inside a quote ([PUSH-GUARD-LEFTOVERS] (1)): a quoted ">8h rest" is a word, never a
-  // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
-  const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
-  // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = [];
-  const opening = () => { if (word === '' && !has) lead = true; has = true; };
-  const endWord = (end) => {
-    if (word || has) {
-      ends.push(end)
-      words.push(word); qs.push(lead);
-    }
-    word = ''; has = false; lead = false;
-  };
-  const endStep = (end, piped) => {
-    endWord(end); const keep = words.map((x) => x !== '{' && x !== '}');
-    const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
-    const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, ends: s === cmd ? ends.filter((_,j)=>keep[j]) : null });
-    // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
-    nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
-    words = []; qs = []; subs = []; ends = [];
-  };
-  const newStep = (at) => { stepStart = at; pipeIn = nextPipe; };
-  const recorded = () => st.some((e) => e.start >= 0);
-  const open = (k, start) => st.push({ k, start: recorded() ? -1 : start });   // only the outermost is read on its own
-  const close = (i) => { const e = st.pop(); if (e.start >= 0) subs.push(s.slice(e.start, i)); };
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i]; const k = st.length ? st[st.length - 1].k : null;
-    if (k === 'sq') {
-      // PowerShell writes a quote inside single quotes as two: 'it''s' is one word, it's ([PUSH-GUARD-LEFTOVERS] (2))
-      if (c === "'" && ps && s[i + 1] === "'") { word += st.length > 1 ? "''" : "'"; i++; continue; }
-      if (c === "'") { st.pop(); if (st.length) word += c; } else word += c;
-      continue;
-    }
-    // bash's $'…' quote, whose \' is an escaped quote, not its end ([PUSH-GUARD-LEFTOVERS] (3))
-    if (k === 'ansi') {
-      if (c === '\\' && i + 1 < s.length) { word += (st.length > 1 ? c : '') + s[i + 1]; i++; continue; }
-      if (c === "'") { st.pop(); if (st.length) word += c; } else word += c;
-      continue;
-    }
-    if (!ps && c === '\\' && /["'\\$`]/.test(s[i + 1] || '')) {
-      // inside a top-level "…" bash drops the backslash before $ ` " \ (the word is what the command receives); elsewhere
-      // it stays — the fix's read: a suggestion written back in single quotes must not keep it
-      const drop = !st.length || (k === 'dq' && st.length === 1 && s[i + 1] !== "'");
-      word += (drop ? '' : c) + s[i + 1]; i++; continue;
-    }
-    if (ps && c === '`' && i + 1 < s.length) { word += (st.length ? c : '') + s[i + 1]; i++; continue; }
-    if (k === 'bt') { if (c === '`') close(i); word += c; continue; }
-    if (k === 'dq') {
-      if (c === '"' && ps && s[i + 1] === '"') { word += st.length > 1 ? '""' : '"'; i++; }   // PowerShell's "" inside "…"
-      else if (c === '"') { st.pop(); if (st.length) word += c; }
-      else if (c === '$' && s[i + 1] === '(') { word += '$('; i++; open('paren', i + 1); }
-      else if (!ps && c === '`') { word += c; open('bt', i + 1); }
-      else word += c;
-      continue;
-    }
-    if (k === 'paren') {
-      // a comment inside $( … ) — its apostrophe must not open a quote that hides the closing bracket
-      if (c === '#' && /[\s(]/.test(s[i - 1] || ' ')) { const nl = s.indexOf('\n', i); const end = nl < 0 ? s.length : nl; word += s.slice(i, end); i = end - 1; continue; }
-      if (c === ')') { word += c; close(i); }
-      else if (c === '$' && s[i + 1] === '(') { word += '$('; i++; open('paren', i + 1); }
-      else if (c === '(') { word += c; st.push({ k: 'paren', start: -1 }); }
-      else if (c === '"') { word += c; st.push({ k: 'dq', start: -1 }); }
-      else if (!ps && c === '$' && s[i + 1] === "'") { word += "$'"; i++; st.push({ k: 'ansi', start: -1 }); }
-      else if (c === "'") { word += c; st.push({ k: 'sq', start: -1 }); }
-      else if (!ps && c === '`') { word += c; open('bt', i + 1); }
-      else word += c;
-      continue;
-    }
-    // the top level
-    if (c === '#' && word === '' && !has) { const nl = s.indexOf('\n', i); i = nl < 0 ? s.length : nl - 1; continue; }
-    if (ps && c === '<' && s[i + 1] === '#') { const e = s.indexOf('#>', i + 2); i = e < 0 ? s.length : e + 1; continue; }
-    if (!ps && c === '$' && s[i + 1] === "'") { st.push({ k: 'ansi', start: -1 }); opening(); i++; continue; }
-    if (c === "'") { st.push({ k: 'sq', start: -1 }); opening(); continue; }
-    if (c === '"') { st.push({ k: 'dq', start: -1 }); opening(); continue; }
-    if (c === '$' && s[i + 1] === '(') { word += '$('; i++; open('paren', i + 1); continue; }
-    if (!ps && c === '`') { word += c; open('bt', i + 1); continue; }
-    if (c === '\n' || c === '\r' || c === ';') { endStep(i, false); newStep(i + 1); continue; }
-    if (c === '&' || c === '|') {
-      if (c === '&' && (s[i - 1] === '>' || s[i + 1] === '>')) { word += c; continue; } // 2>&1, &>file, *>&1
-      const piped = c === '|' && s[i + 1] !== '|';                         // a single | hands this step on to the next
-      const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
-      endStep(at, piped); newStep(i + 1); continue;
-    }
-    if (c === '(' || c === ')') { endWord(i); continue; }
-    if (/\s/.test(c)) { endWord(i); continue; }
-    word += c;
-  }
-  endStep(s.length, false);
-  return steps;
-}
-
 const MOVE = /^(cd|pushd|push-location|chdir|set-location|sl)$/i;
 const SHELL = /^(bash|sh|zsh|pwsh|powershell|cmd)(\.exe)?$/i;
-const REDIRECT = /^(\d?>>?|\*>>?|&>|<)/;                                   // 2>, >>, *> (PowerShell), &>, <
-/** Where a command's own words end: the first redirect that was not written inside quotes (-1: none). */
-const redirectAt = (w, q = []) => w.findIndex((x, j) => !q[j] && REDIRECT.test(x));
 const isGit = (w) => /^git(\.exe)?$/i.test(basename(w || ''));
 /** A word written back for a shell: as it is when it holds no shell character, otherwise in SINGLE quotes, so a `$` in it
  *  is never expanded — bash writes a quote inside as '\'', PowerShell as '' ([PUSH-GUARD-LEFTOVERS] (2)). */
@@ -308,31 +202,27 @@ function pushVerdict(p, deps) {
 
 // ---- the PC lock -----------------------------------------------------------------------------------------------------
 /** What a step runs, for the PC lock: 'held' (needs this chat to hold it), 'free' (needs no one else to), or null. */
-export function lockNeed(all, q = [], cwd = process.cwd(), warn = () => {}) {
+export function lockNeed(all, q = [], cwd = process.cwd(), warn = () => {}, seen = {}) {
   // a redirect ends the command's own words: `npx vitest run > out.log` names no test file (a quoted ">…" is a word)
   const cut = redirectAt(all, q);
   const w = cut < 0 ? all : all.slice(0, cut);
   if (w.some((x) => /^(--version|-v|-V|--help|-h|--list)$/.test(x))) return null;
-  return needAt(w,commandIndex(w),cwd,warn);
-}
-function commandIndex(w) {
-  // only the word in COMMAND position counts (the third read, 17 Oct 26): `grep -rn vitest .`, `git add …/smoke.mjs` and
-  // `which vitest` name a tool without running it. Words that only launch the next one are skipped first.
-  let p = 0;
-  while (p < w.length) {
-    if (/^(if|elseif|while|until|then|do|else|time|env|nohup|command|sudo|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p])) { p++; continue; }
-    if (w[p] === 'timeout') { p += 2; continue; }                         // timeout <seconds> <command>
-    break;
-  }
-  return p;
+  return needAt(w,commandIndex(w),cwd,warn,seen);
 }
 const gapWarning = 'A command written on the spot that calls another script, a browser started outside the counter or a new or unusual option can leave browsers uncounted. If a browser test fails while this may have happened, run it again with the PC free.'
-/** The lock a command needs when its tool sits at word `p`. */
-function needAt(w, p, cwd, warn) {
+/** The lock a command needs when its tool sits at word `p`. `seen` takes what the door is asked: the kind, the files. */
+function needAt(w, p, cwd, warn, seen) {
+  const held = (kind, more) => { Object.assign(seen, { kind }, more); return 'held' }
   function browserNeed(args) {
     const job = browserRequest(args, 1)
     if (job.unknownOption) warn()
-    return job.type === 'browser' ? 'free' : 'held'
+    return job.type === 'browser' ? 'free' : held(job.kind)
+  }
+  function unitNeed(names) {
+    if (!names.length) return held('unit suite')
+    // A folder or part of a name is counted by vitest, whose own setup then asks the door with the real list.
+    if (names.length === 1 || !names.every(f => TEST_FILE.test(sendName(f)))) return 'free'
+    return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
   }
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
   if (t === 'npm' || t === 'pnpm') {
@@ -341,26 +231,28 @@ function needAt(w, p, cwd, warn) {
     if (job.command === 'ci' || job.command === 'install') return job.global ? null : 'install'
     const script = job.script ?? job.command
     let k = p + 1 + job.at
-    if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k, cwd, warn); }
+    if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k, cwd, warn, seen); }
     const f = script ? files(w, k + 1) : [];
-    if (script === 'test' || script === 't') return f.length === 1 ? 'free' : 'held';
+    if (script === 'test' || script === 't') return unitNeed(f);
     if (['test:e2e','e2e:quick','e2e:leave'].includes(script)) {
       const args = w.slice(k+1)
       if (args[0] === '--') args.shift()
       if (script === 'e2e:leave') args.unshift('e2e/leavewar.spec.ts')
       return browserNeed(args)
     }
-    if (['e2e:board','smoke:tracker','perf','probes:adapted'].includes(script)) return 'held';
+    const kind = { 'e2e:board': 'chosen browser files', 'smoke:tracker': 'Tracker smoke', perf: 'speed check', 'probes:adapted': 'adapted probes' }[script]
+    if (kind) return held(kind);
     if (['build','build:powerapps','pc'].includes(script)) return 'free';
     return null;
   }
-  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn); }
+  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn, seen); }
   if (t === 'vitest') {
     const sub = w[p + 1];
-    return files(w, sub === 'run' ? p + 2 : p + 1).length === 1 ? 'free' : 'held';
+    return unitNeed(files(w, sub === 'run' ? p + 2 : p + 1));
   }
   if (t === 'playwright') return w[p + 1] === 'test' ? browserNeed(w.slice(p+2)) : null;
   if (t === 'node') {
+    if (nodeTestFiles(w, p) > 1) return held('node tests')
     // Walk names after a sender or booking command are data.
     let preload = w.slice(0,p).some(word => /^NODE_OPTIONS=.*--import[= ].*[/\\]pc-browser\.mjs(?:\s|$)/i.test(word)), a
     for (let i = p+1; i < w.length; i++) {
@@ -376,12 +268,14 @@ function needAt(w, p, cwd, warn) {
       if (arg === '--import' || arg.startsWith('--import=')) {
         const path = arg === '--import' ? w[++i] : arg.slice(9)
         preload ||= /(?:^|[\\/])pc-browser\.mjs$/i.test(path)
-      } else if (/^(?:-r|--require|--(?:experimental-)?loader|--env-file(?:-if-exists)?|--conditions|-C|--input-type|--title|--test-name-pattern)$/.test(arg)) i++
+      } else if (NODE_VALUED.test(arg)) i++
       else if (!arg.startsWith('-')) { a = arg; break }
     }
     a = a?.replace(/\\/g,'/')
     if (!a || /(?:^|\/)scripts\/(?:ci\/walk-send|gatelock|pc-places)\.mjs$/i.test(a)) return null
-    if (/(^|\/)(tracker\/smoke\.mjs|probes\/(perf-port|run|adapted\/run-all)\.cjs|ci\/probes-gate\.mjs)$/.test(a)) return 'held'
+    if (SELF_TEST.test(a)) return held('document self-test')
+    const own = /(?:^|\/)(?:tracker\/(smoke)\.mjs|probes\/(?:(perf)-port|(run)|(adapted)\/run-all)\.cjs|ci\/(probes)-gate\.mjs)$/.exec(a)
+    if (own) return held(own[1] ? 'Tracker smoke' : own[2] ? 'speed check' : own[3] ? 'one probe' : 'adapted probes')
     if (!preload && /(?:^|\/)scripts\/(?:handpass|drawcheck)\/.*\.[cm]?js$/i.test(a)) return 'walk'
     if (!preload && /\.[cm]?[jt]s$/i.test(a)) {
       try {
@@ -391,6 +285,9 @@ function needAt(w, p, cwd, warn) {
     }
     return null
   }
+  const script = scriptOf(w, p)
+  // A file it cannot read passes, as everywhere in this guard.
+  try { if (script && scriptNeedsLock(readFileSync(resolve(cwd, nativePath(script)), 'utf8'), script)) return held('other') } catch {}
   return null;
 }
 
@@ -400,12 +297,14 @@ function runPart(all, q, tool) {
   const cut = redirectAt(all, q); const w = cut < 0 ? all : all.slice(0, cut);
   // A folder setting can itself end in /node or /npm.
   const at = w.findIndex((x) => !/^[A-Za-z_]\w*=/.test(x) && /^(npm|npx|pnpm|node|vitest|playwright)(\.cmd|\.exe)?$/i.test(basename(x)));
-  return w.slice(at < 0 ? 0 : at).map((x) => quoteWord(x, tool)).join(' ');
+  if (at < 0) return w.slice(commandIndex(w)).map((x) => quoteWord(x, tool)).join(' ');   // a script file
+  return w.slice(at).map((x) => quoteWord(x, tool)).join(' ');
 }
 
-/** The reason to refuse a run for the PC lock, or null. */
-function lockVerdict(step, deps, tool, warn) {
-  let need = lockNeed(step.w, step.q, step.cwd, warn);
+/** The reason to refuse a run for the PC lock, or null. `waits`: this call can sit out a wait of five minutes. */
+function lockVerdict(step, deps, tool, warn, waits) {
+  const seen = {}
+  let need = lockNeed(step.w, step.q, step.cwd, warn, seen);
   if (!need) return null;
   if (need === 'install' || need === 'walk') {
     const npm = step.w.findIndex(x=>!/^[A-Za-z_]\w*=/.test(x) && /^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
@@ -444,25 +343,25 @@ function lockVerdict(step, deps, tool, warn) {
   // FULL's shared lock is held like any other chat's (ownership plan piece 4, D4030).
   if (need === 'free' && (!live || mine)) return null;
   if (need === 'held' && mine) return null;
-  const who = `${cur || '<branch>'} — <what>`;
-  const gl = `${((deps.top && deps.top(step.cwd)) || '<repo>').replace(/\\/g, '/')}/raptor-port/scripts/gatelock.mjs`;
+  const holder = live && !mine && { who: first, since: startedOf(live), ageMs: live.ageMs };
+  // A small job books for itself: where the call can last the wait, it is let through and waits its turn there.
+  if (need === 'free') return waits ? null : say.smallJob(holder);
   const dir = step.cwd ? String(step.cwd).replace(/\\/g, '/') : '';
-  const go = !dir ? '' : tool === 'PowerShell' ? `Set-Location "${dir}"; ` : `cd "${dir}" && `;
-  const lines = [`LOCK GUARD ([PUSH-LOCK-GUARD], D976): refused — ${need === 'held' ? 'a full check run needs the PC lock' : 'another chat holds the PC lock'}.`];
-  if (live && !mine) lines.push(`Held by: ${first} (${Math.round(live.ageMs / 60000)} min). Two check runs at once give false failures (D86, D228).`);
-  else lines.push('Several chats share this PC; two check runs at once give false failures (D86, D228).');
-  if (need === 'free') return lines.join(' ') + ' ' + ELSEWHERE;
-  if (live && !mine) lines.push(HEAVY_ELSEWHERE + ' If it must run here, it waits its turn.');
-  return lines.join(' ') + ` Run: ${go}node "${gl}" exec "${who}" -- ${runPart(step.w, step.q, tool)}`;
+  const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur || '<branch>', command: runPart(step.w, step.q, tool), held: holder,
+    go: !dir ? '' : tool === 'PowerShell' ? `Set-Location "${dir}"; ` : `cd "${dir}" && `,
+    launcher: `${((deps.top && deps.top(step.cwd)) || '<repo>').replace(/\\/g, '/')}/raptor-port/scripts/gatelock.mjs` }
+  const asked = door(seen.kind ?? 'other', facts)
+  return asked.run ? say.needsLock(facts) : asked.text
 }
 
 /** The verdict for one tool call: { refuse } or { note } or null. `deps` reads git, GitHub and the lock. */
 export function verdict(input, deps = realDeps) {
   const ti = input && input.tool_input;
   const cmd = ti && typeof ti.command === 'string' ? ti.command : '';
-  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke|probes|handpass|node/i.test(cmd))) return null;
+  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke|probes|handpass|node|\.(?:sh|bash|ps1|cmd|bat)\b|\b(?:ba|z)?sh\b/i.test(cmd))) return null;
   const cwd = (input.cwd && nativePath(input.cwd)) || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let note = null;
+  const waits = ti.run_in_background === true || ti.timeout >= 6 * 60_000;
   for (const step of steps(cmd, cwd, input.tool_name)) {
     const p = pushOf(step);
     if (p) {
@@ -470,7 +369,7 @@ export function verdict(input, deps = realDeps) {
     if (step.typedKey) return { refuse: 'LOCK GUARD ([PUSH-LOCK-GUARD], D4032): refused — RAPTOR_GATE_HOLDER is inherited from '
       + 'gatelock exec, never typed. Run the heavy command through: node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>' };
     let gap = false
-    const l = lockVerdict(step, deps, input.tool_name, () => { gap = true });
+    const l = lockVerdict(step, deps, input.tool_name, () => { gap = true }, waits);
     // A comment keeps the suggested command safe to paste in either shell.
     if (l) return { refuse: gap ? l + '\n# ' + gapWarning : l };
     if (gap) note = gapWarning

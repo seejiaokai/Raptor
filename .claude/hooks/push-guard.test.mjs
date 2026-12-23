@@ -23,6 +23,7 @@ function world({ branch = 'claude/job', cfg = {}, sha = { 'origin/claude/job': '
   };
 }
 const refused = (v) => !!(v && v.refuse);
+const PORT = join(HERE, '../../raptor-port');
 
 test('refuses a push that names main, however it is written', () => {
   for (const c of [
@@ -128,18 +129,15 @@ test('the lock: a full run needs explicit membership; unrelated builds wait', t 
 // with D4370 live: at 5 minutes, or sooner if the wait is known to be longer, a short live walk goes elsewhere.
 test('D4370 a refusal while another chat holds the PC says where the work goes, never just to wait', () => {
   const lock = { owner: 'claude/other — e2e', ageMs: 0 }
+  // D4430: a small job waits its turn by itself, five minutes at most, and its own give-up then names the cloud or GitHub.
   for (const cmd of ['cd raptor-port && npm run build', 'cd raptor-port && npx vitest run src/a.test.ts']) {
     const { refuse } = verdict(call(cmd), world({ lock }))
-    assert.match(refuse, /5 minutes/, cmd)
-    assert.match(refuse, /cloud-walks-how-to\.md/, cmd)
-    assert.match(refuse, /walk-send\.mjs/, cmd)
-    assert.match(refuse, /tests-send\.mjs/, cmd)
+    assert.match(refuse, /in the background.*up to 5 minutes, then says where to go/, cmd)
     assert.doesNotMatch(refuse, /Retry this command after the exclusive run/, cmd)
   }
-  // A heavy check is told of GitHub before the command that queues here; with the PC free, only the command.
-  const full = 'cd raptor-port && npx vitest run'
-  assert.match(verdict(call(full), world({ lock })).refuse, /GitHub first.*tests-send\.mjs.*exec "claude\/job/)
-  assert.doesNotMatch(verdict(call(full), world()).refuse, /GitHub first/)
+  // A heavy check GitHub can run is told so whether or not the PC is free (D4430), before the command that runs it here.
+  for (const deps of [world({ lock }), world()])
+    assert.match(verdict(call('npx vitest run', PORT), deps).refuse, /NOT RUN HERE.*pull request's own run[^]*exec "claude\/job/)
 })
 
 // Ownership plan piece 4 (D4030): FULL's code is gone, so its shared lock is held like any other.
@@ -550,9 +548,10 @@ test('R2 H3 guard resolves npm aliases, parent packages and prefix', t => {
   assert.equal(verdict(call('npm ci',src),deps),null)
 })
 
-test('R2 M7 guard lets the booking tests run',()=>{
-  const cmd='node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs'
-  assert.equal(verdict(call(cmd,join(HERE,'../../raptor-port')),world()),null)
+test('R2 M7 guard lets the booking tests run one file at a time; D4430: together they need the PC',()=>{
+  const names=['scripts/pc-fixes.test.mjs','../.claude/hooks/push-guard.test.mjs']
+  for (const name of names) assert.equal(verdict(call('node --test '+name,PORT),world()),null,name)
+  assert.match(verdict(call('node --test '+names.join(' '),PORT),world())?.refuse ?? 'let through',/gatelock\.mjs" exec "claude\/job — <what>" -- node --test /)
 })
 
 test('S5 indirect walk needs inherited counting', () => {
@@ -668,4 +667,98 @@ test('READ 4 a key set by export or env is refused too', () => {
   for (const c of ['export RAPTOR_GATE_HOLDER=' + process.pid + '; node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs',
     'env RAPTOR_GATE_HOLDER=' + process.pid + ' node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs'])
     assert.ok(refused(verdict(call(c), world({ lock }))), c)
+})
+
+// ---- [PC-DOOR] step 2 (his D4430, 23 Dec 26): three more shapes need the PC, and the refusals use the door's words -----
+const busy = (owner = 'claude/other — e2e\nstarted: ' + new Date(Date.now() - 42 * 60000).toISOString()) => world({ lock: { owner, ageMs: 5000 } })
+function scripts(t, texts) {
+  const dir = mkdtempSync(join(tmpdir(), 'door-scripts-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  for (const [name, text] of Object.entries(texts)) writeFileSync(join(dir, name), text)
+  return dir
+}
+
+test('D4430 node --test needs the PC with two files, a folder, a pattern or none; one file never does', () => {
+  for (const c of ['node --test a.test.mjs b.test.mjs', 'node --test', 'node --test scripts/', 'node --test scripts/ci', 'node --test "scripts/*.test.mjs"',
+    'node --test $F', 'timeout 300 node --import file:///C:/x/hook.mjs --test --test-reporter tap a.test.mjs b.test.mjs > out.tap 2>&1',
+    'node --test --test-name-pattern "R5 a" a.test.mjs b.test.mjs'])
+    for (const deps of [world(), busy()]) assert.match(verdict(call(c), deps)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)[^]*exec "claude\/job — <what>" -- node /, c)
+  for (const c of ['node --test a.test.mjs', 'node --test --test-reporter=tap a.test.mjs > out.tap 2>&1', 'node --test --test-reporter tap a.test.mjs',
+    'node --import ./hook.mjs --test --test-name-pattern "R5 a" a.test.mjs', 'node scripts/tool.mjs --test a b', 'node "$P" --test a.test.mjs', 'echo node --test a b'])
+    for (const deps of [world(), busy()]) assert.equal(verdict(call(c), deps), null, c)
+})
+
+test('D4430 the document self-test is sent to the pull request\'s run, the PC free or not', () => {
+  for (const deps of [world(), busy()])
+    assert.match(verdict(call('node scripts/docsize-selftest.mjs', PORT), deps)?.refuse ?? 'let through', /^PC DOOR — NOT RUN HERE \(D4430\).*document self-test/)
+  assert.equal(verdict(call('git diff scripts/docsize-selftest.mjs', PORT), world()), null)
+})
+
+test('D4430 a script file is read one level deep: only one hiding several node tests or the self-test needs the PC', t => {
+  const heavy = {
+    'two.sh': '#!/bin/bash\ncd x\nnode --test a.test.mjs b.test.mjs\n',
+    'side.sh': 'one() {\n  timeout 300 node --test --test-reporter=tap "scripts/$1.test.mjs" > "$out/$1.tap" 2>&1\n}\nfor f in "$@"; do one "$f" & done; wait\n',
+    'self.sh': 'npm run build && node scripts/docsize-selftest.mjs\n',
+    'joined.sh': 'node --test \\\n  a.test.mjs \\\n  b.test.mjs\n',
+    'sub.sh': 'out=$(node --test scripts/)\n',
+    'line.sh': 'run() { timeout 150 node --test --test-reporter=tap "${@:2}" > $1.tap 2>&1; }\nrun a a.test.mjs & run b b.test.mjs & wait\n',
+    'inner.sh': "timeout 90 bash -c 'node --test scripts/ > x.tap'\n",
+    'two.ps1': 'Set-Location x\nnode --test a.test.mjs `\n b.test.mjs\n',
+    'two.cmd': '@echo off\r\nnode --test a.test.mjs b.test.mjs\r\n',
+  }
+  const light = {
+    'books.sh': 'npx vitest run src/a.test.ts\nnpx vitest run\nnpm run build\nnpx playwright test e2e/a.spec.ts\n',
+    'ordinary.sh': 'grep -E "a|b" notes.txt | head -3\necho "node --test a b"\n',
+    'one.sh': '# node --test a.test.mjs b.test.mjs\nnode --test --test-name-pattern="R5|R6; x" scripts/a.test.mjs > a.tap 2>&1 &\nnode --test b.test.mjs & wait\n',
+    'doc.sh': "cat > n.txt <<'EOF'\nnode --test a b\nEOF\n",
+    'line1.sh': "run() { node --test a.test.mjs; }\nbash -c 'node --test a.test.mjs'\n",
+    'held.sh': 'node scripts/gatelock.mjs exec "x — y" -- node --test a.test.mjs b.test.mjs\n',
+  }
+  const dir = scripts(t, { ...heavy, ...light }), at = c => verdict(call(c, dir), world())
+  for (const name of Object.keys(heavy)) {
+    for (const c of name.endsWith('.sh') ? ['bash ' + name + ' label', './' + name, 'bash -x ' + name, 'sh "' + dir.replace(/\\/g, '/') + '/' + name + '"'] : ['./' + name])
+      assert.match(at(c)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)/, c)
+  }
+  for (const c of ['& .\\two.ps1', 'powershell -ExecutionPolicy Bypass -File two.ps1 a'])
+    assert.ok(refused(verdict({ tool_name: 'PowerShell', cwd: dir, tool_input: { command: c } }, world())), c)
+  assert.match(at('bash two.sh label').refuse, /-- bash two\.sh label/, 'the whole command is handed back')
+  for (const name of Object.keys(light)) for (const c of ['bash ' + name, './' + name]) assert.equal(at(c), null, c)
+  for (const c of ['bash gone.sh', 'bash $X/two.sh', 'cat two.sh', 'chmod +x two.sh && git add two.sh', 'bash'])
+    assert.equal(at(c), null, 'cannot be read, or not run: ' + c)
+})
+
+test('D4430 the send line comes with the PC free, for whole test file names only', () => {
+  const two = 'npx vitest run src/engine/elogwho.test.ts src/testing/pc-record.test.ts'
+  for (const deps of [world(), busy()]) {
+    const { refuse } = verdict(call(two, PORT), deps)
+    assert.match(refuse, /tests-send\.mjs" --chat <your chat's number> --files "src\/engine\/elogwho\.test\.ts src\/testing\/pc-record\.test\.ts"/)
+    assert.match(refuse, /--why <private\|windows\|timing> -- npx vitest run src\/engine/)
+  }
+  assert.match(verdict(call('npm test -- raptor-port/src/engine/elogwho.test.ts src/testing/pc-record.test.ts -t "a b"', PORT), world()).refuse,
+    /--files "src\/engine\/elogwho\.test\.ts src[^]*test-name filter is not sent/)
+  // vitest counts a folder or part of a name itself, and its own setup asks the door
+  for (const c of ['npx vitest run src/engine src/ui', 'npx vitest run elogwho pc-record']) assert.equal(verdict(call(c, PORT), world()), null, c)
+})
+
+test('D4430 the way through is written for the shell that asked', () => {
+  const ask = tool_name => verdict({ tool_name, cwd: PORT, tool_input: { command: 'npx vitest run src/a.test.ts src/b.test.ts' } }, world()).refuse
+  assert.doesNotMatch(ask('PowerShell'), /&&/)
+  assert.match(ask('PowerShell'), /Set-Location "[^"]+raptor-port"; node "[^"]+gatelock\.mjs" exec/)
+  assert.match(ask('Bash'), /cd "[^"]+raptor-port" && node "[^"]+gatelock\.mjs" exec/)
+})
+
+test('D4430 a small job beside another chat\'s check waits by itself: in the background, or with six minutes to wait', () => {
+  const ask = (command, extra) => verdict({ tool_name: 'Bash', cwd: PORT, tool_input: { command, ...extra } }, busy())
+  for (const c of ['npm run build', 'npx vitest run src/a.test.ts', 'npx playwright test e2e/geometry.spec.ts', 'npm run pc -- ci']) {
+    for (const extra of [{ run_in_background: true }, { timeout: 360000 }, { timeout: 600000 }]) assert.equal(ask(c, extra), null, c + JSON.stringify(extra))
+    for (const extra of [{}, { timeout: 359999 }, { run_in_background: false }, { run_in_background: 'true' }]) assert.match(ask(c, extra)?.refuse ?? 'let through',
+      /^LOCK GUARD \(D4430\): another chat's check has the PC \(claude\/other — e2e, since \d\d:\d\d, 42 min\)\. Run this again in the background, or with a limit of 6 minutes or more/, c + JSON.stringify(extra))
+  }
+  assert.ok(refused(ask('npx vitest run', { run_in_background: true })), 'a heavy check never passes this way')
+})
+
+test('D4430 how long the PC has been held counts from when the check began, not from its last sign of life', () => {
+  const heavy = verdict(call('node --test a.test.mjs b.test.mjs'), busy())?.refuse ?? 'let through'
+  assert.match(heavy, /Held now by claude\/other — e2e, since \d\d:\d\d, 42 min/)
+  assert.match(verdict(call('npm run build'), busy('claude/other — e2e\nstarted: x')).refuse, /\(claude\/other — e2e, 0 min\)/, 'no start it can read: the last sign of life')
 })

@@ -8,7 +8,7 @@
 // On GitHub (CI set) nothing asks it: that check stays the first line of every runner's setup.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MAX_SENDS, minutesFor, readTimes, TEST_FILE, TOO_WIDE } from './ci/tests-form.mjs'
 
@@ -43,7 +43,7 @@ function sendFrom(cwd) {
   return existsSync(join(port, 'scripts/ci/tests-send.mjs')) && git('merge-base', 'HEAD', 'origin/main').status === 0 ? port : null
 }
 /* a test file as the sender takes it: src/…, whatever folder or slashes it was named with */
-const sendName = f => slash(f).replace(/^.*?\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
+export const sendName = f => slash(f).replace(/^.*?\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
 
 /** May this check have the whole PC? { run: true, why } or { run: false, code, text }.
  *  facts: files (unit test files), why (typed), cwd, branch, command (to run it here all the same), filtered (a test-name filter). */
@@ -83,10 +83,15 @@ export function splitSends(files, times) {
 
 // ---- the words a chat reads --------------------------------------------------------------------------------------------
 const list = reasons => Object.entries(reasons).map(([k, v]) => `${k} (${v})`).join(', ')
-const launcher = `node "${slash(PORT)}/scripts/gatelock.mjs"`
+const clock = ms => new Date(ms).toTimeString().slice(0, 5)
+/* The guard names the folder and the checkout of the command it read (go, launcher); a runner is already in its own. */
 export const say = {
-  exec: ({ branch = '<branch>', command = '<command>', why = '' }) =>
-    `${launcher} exec "${branch} — <what>" ${why && `--why ${why} `}-- ${command}`,
+  exec: ({ branch = '<branch>', command = '<command>', why = '', go = '', launcher = slash(PORT) + '/scripts/gatelock.mjs' }) =>
+    `${go}node "${launcher}" exec "${branch} — <what>" ${why && `--why ${why} `}-- ${command}`,
+  /* who has the PC: first line of its owner, when it began (ms, or null), its age in ms */
+  holder: ({ who, since, ageMs }) => who + (since ? ', since ' + clock(since) : '') + `, ${Math.max(0, Math.round((since ? Date.now() - since : ageMs) / 60_000))} min`,
+  smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
+    'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
   refused(kind, route, facts) {
     const { files, filtered, port } = facts, sends = route === 'send' && splitSends(files)
     const lines = []
@@ -94,8 +99,9 @@ export const say = {
       lines.push(`PC DOOR — NOT RUN HERE (D4430): GitHub can run these ${files.length} unit test files.`)
       let times = {}
       try { times = readTimes() } catch {}
-      for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): cd "${slash(port)}" && ` +
-        `node scripts/ci/tests-send.mjs --chat <your chat's number> --files "${group.join(' ')}"`)
+      // By its full address, so the same line works in either shell and from any folder.
+      for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` +
+        `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${group.join(' ')}"`)
       if (filtered) lines.push('A test-name filter is not sent: the whole files run.')
       lines.push('Cannot push from here? Run the files one at a time (each is a small job), or list them in your report for the host.')
     } else {
@@ -106,7 +112,8 @@ export const say = {
     lines.push(`Only if it must run on this PC, with a true reason (${list(REASONS)}):`, '  ' + say.exec({ ...facts, why: '<private|windows|timing>' }))
     return lines.join('\n')
   },
-  needsLock: facts => 'LOCK GUARD (D4430): this needs the PC to itself and GitHub cannot run it yet. In the background: ' + say.exec(facts) +
+  needsLock: facts => 'LOCK GUARD (D4430): a full check run needs the PC to itself, and GitHub cannot run this one yet. In the background: ' + say.exec(facts) +
+    (facts.held ? '\nHeld now by ' + say.holder(facts.held) + '.' : '') +
     '\nIt waits up to 5 minutes and keeps its place. One test file at a time needs no lock. Cannot take the lock from here? Name it in your report for the host.',
 }
 
@@ -176,4 +183,177 @@ export function opensBrowser(file, seen = new Set()) {
   for (const [, name] of source.matchAll(/(?:\bfrom\s*|\b(?:import|require)\s*\(?\s*)['"](\.{1,2}\/[^'"]+\.[cm]?[jt]s)['"]/g))
     if (opensBrowser(resolve(dirname(file),name),seen)) return true
   return false
+}
+
+// ---- the shell reader, moved whole from the guard --------------------------------------------------------------------
+/** Drop text that is never run — heredoc bodies (bash) and here-strings (PowerShell) — then join continued lines: a
+ *  `\` line end in bash, a backtick line end in PowerShell. Bodies go first, so a line inside one is never joined. */
+function prepare(cmd, ps) {
+  let s = String(cmd).replace(/<<-?\s*(['"]?)([^\s'"<>|&;()]+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\r?\n|$)/g, (m) => m.slice(0, m.indexOf('\n')));
+  if (ps) s = s.replace(/@(['"])[ \t]*\r?\n(?:[\s\S]*?\r?\n)?\1@/g, "''").replace(/`\r?\n/g, ' ');
+  else s = s.replace(/\\\r?\n/g, ' ');
+  return s;
+}
+
+/** A command line read as its shell reads it. Returns { steps: [{ w: words, sub: [texts run inside it] }] }:
+ *  `&&`, `||`, `&`, `|`, `;` and new lines separate steps only OUTSIDE quotes and `$( … )`; quotes are removed from a
+ *  top-level word; `(`, `)`, `{`, `}` that group steps are dropped; a `#` comment (and PowerShell's `<# … #>`) is skipped;
+ *  the escape is `\` in bash and the backtick in PowerShell; the text inside `$( … )` (and bash's backticks) is kept as a
+ *  command of its own to be read too — `out=$(npx vitest run)` runs the suite. */
+export function parse(cmd, tool) {
+  const ps = /powershell/i.test(tool || ''); const s = prepare(cmd, ps);
+  // `q[n]` says word n BEGAN inside a quote ([PUSH-GUARD-LEFTOVERS] (1)): a quoted ">8h rest" is a word, never a
+  // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
+  const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
+  // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
+  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = [];
+  const opening = () => { if (word === '' && !has) lead = true; has = true; };
+  const endWord = (end) => {
+    if (word || has) {
+      ends.push(end)
+      words.push(word); qs.push(lead);
+    }
+    word = ''; has = false; lead = false;
+  };
+  const endStep = (end, piped) => {
+    endWord(end); const keep = words.map((x) => x !== '{' && x !== '}');
+    const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
+    const empty = !w.length && !subs.length;
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, ends: s === cmd ? ends.filter((_,j)=>keep[j]) : null });
+    // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
+    nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
+    words = []; qs = []; subs = []; ends = [];
+  };
+  const newStep = (at) => { stepStart = at; pipeIn = nextPipe; };
+  const recorded = () => st.some((e) => e.start >= 0);
+  const open = (k, start) => st.push({ k, start: recorded() ? -1 : start });   // only the outermost is read on its own
+  const close = (i) => { const e = st.pop(); if (e.start >= 0) subs.push(s.slice(e.start, i)); };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]; const k = st.length ? st[st.length - 1].k : null;
+    if (k === 'sq') {
+      // PowerShell writes a quote inside single quotes as two: 'it''s' is one word, it's ([PUSH-GUARD-LEFTOVERS] (2))
+      if (c === "'" && ps && s[i + 1] === "'") { word += st.length > 1 ? "''" : "'"; i++; continue; }
+      if (c === "'") { st.pop(); if (st.length) word += c; } else word += c;
+      continue;
+    }
+    // bash's $'…' quote, whose \' is an escaped quote, not its end ([PUSH-GUARD-LEFTOVERS] (3))
+    if (k === 'ansi') {
+      if (c === '\\' && i + 1 < s.length) { word += (st.length > 1 ? c : '') + s[i + 1]; i++; continue; }
+      if (c === "'") { st.pop(); if (st.length) word += c; } else word += c;
+      continue;
+    }
+    if (!ps && c === '\\' && /["'\\$`]/.test(s[i + 1] || '')) {
+      // inside a top-level "…" bash drops the backslash before $ ` " \ (the word is what the command receives); elsewhere
+      // it stays — the fix's read: a suggestion written back in single quotes must not keep it
+      const drop = !st.length || (k === 'dq' && st.length === 1 && s[i + 1] !== "'");
+      word += (drop ? '' : c) + s[i + 1]; i++; continue;
+    }
+    if (ps && c === '`' && i + 1 < s.length) { word += (st.length ? c : '') + s[i + 1]; i++; continue; }
+    if (k === 'bt') { if (c === '`') close(i); word += c; continue; }
+    if (k === 'dq') {
+      if (c === '"' && ps && s[i + 1] === '"') { word += st.length > 1 ? '""' : '"'; i++; }   // PowerShell's "" inside "…"
+      else if (c === '"') { st.pop(); if (st.length) word += c; }
+      else if (c === '$' && s[i + 1] === '(') { word += '$('; i++; open('paren', i + 1); }
+      else if (!ps && c === '`') { word += c; open('bt', i + 1); }
+      else word += c;
+      continue;
+    }
+    if (k === 'paren') {
+      // a comment inside $( … ) — its apostrophe must not open a quote that hides the closing bracket
+      if (c === '#' && /[\s(]/.test(s[i - 1] || ' ')) { const nl = s.indexOf('\n', i); const end = nl < 0 ? s.length : nl; word += s.slice(i, end); i = end - 1; continue; }
+      if (c === ')') { word += c; close(i); }
+      else if (c === '$' && s[i + 1] === '(') { word += '$('; i++; open('paren', i + 1); }
+      else if (c === '(') { word += c; st.push({ k: 'paren', start: -1 }); }
+      else if (c === '"') { word += c; st.push({ k: 'dq', start: -1 }); }
+      else if (!ps && c === '$' && s[i + 1] === "'") { word += "$'"; i++; st.push({ k: 'ansi', start: -1 }); }
+      else if (c === "'") { word += c; st.push({ k: 'sq', start: -1 }); }
+      else if (!ps && c === '`') { word += c; open('bt', i + 1); }
+      else word += c;
+      continue;
+    }
+    // the top level
+    if (c === '#' && word === '' && !has) { const nl = s.indexOf('\n', i); i = nl < 0 ? s.length : nl - 1; continue; }
+    if (ps && c === '<' && s[i + 1] === '#') { const e = s.indexOf('#>', i + 2); i = e < 0 ? s.length : e + 1; continue; }
+    if (!ps && c === '$' && s[i + 1] === "'") { st.push({ k: 'ansi', start: -1 }); opening(); i++; continue; }
+    if (c === "'") { st.push({ k: 'sq', start: -1 }); opening(); continue; }
+    if (c === '"') { st.push({ k: 'dq', start: -1 }); opening(); continue; }
+    if (c === '$' && s[i + 1] === '(') { word += '$('; i++; open('paren', i + 1); continue; }
+    if (!ps && c === '`') { word += c; open('bt', i + 1); continue; }
+    if (c === '\n' || c === '\r' || c === ';') { endStep(i, false); newStep(i + 1); continue; }
+    if (c === '&' || c === '|') {
+      if (c === '&' && (s[i - 1] === '>' || s[i + 1] === '>')) { word += c; continue; } // 2>&1, &>file, *>&1
+      const piped = c === '|' && s[i + 1] !== '|';                         // a single | hands this step on to the next
+      const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
+      endStep(at, piped); newStep(i + 1); continue;
+    }
+    // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
+    if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
+    if (c === '(' || c === ')') { endWord(i); continue; }
+    if (/\s/.test(c)) { endWord(i); continue; }
+    word += c;
+  }
+  endStep(s.length, false);
+  return steps;
+}
+
+export const REDIRECT = /^(\d?>>?|\*>>?|&>|<)/;                                   // 2>, >>, *> (PowerShell), &>, <
+/** Where a command's own words end: the first redirect that was not written inside quotes (-1: none). */
+export const redirectAt = (w, q = []) => w.findIndex((x, j) => !q[j] && REDIRECT.test(x));
+
+/** Where the command itself stands: after the words that only launch the next one. */
+export function commandIndex(w) {
+  // only the word in COMMAND position counts (the third read, 17 Oct 26): `grep -rn vitest .`, `git add …/smoke.mjs` and
+  // `which vitest` name a tool without running it. Words that only launch the next one are skipped first.
+  let p = 0;
+  while (p < w.length) {
+    if (/^(if|elseif|while|until|then|do|else|time|env|nohup|command|sudo|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p])) { p++; continue; }
+    if (w[p] === 'timeout') { p += 2; continue; }                         // timeout <seconds> <command>
+    break;
+  }
+  return p;
+}
+
+// ---- node's own test runner, and script files --------------------------------------------------------------------------
+// node options whose value is a word of its own, so the value is not a file
+export const NODE_VALUED = /^(?:-r|--import|--require|--(?:experimental-)?loader|--env-file(?:-if-exists)?|--conditions|-C|--input-type|--title|--test-(?:name-pattern|skip-pattern|reporter|reporter-destination|concurrency|shard|timeout|global-setup))$/
+/** How many test files `node --test` is given (`p` is where node stands). Null: not a test run. Infinity: it cannot be
+ *  counted — a variable, a pattern, a folder, or no file at all, where node looks for every test there is. */
+export function nodeTestFiles(w, p) {
+  let test = false, n = 0
+  for (let i = p + 1; i < w.length; i++) {
+    const x = w[i]
+    if (x === '--test') { test = true; continue }
+    if (NODE_VALUED.test(x)) { i++; continue }
+    if (x.startsWith('-')) continue
+    if (!test) { if (/[$%]/.test(x)) continue; return null }      // a script, whose own words follow
+    if (/[$%*?[\]{}]/.test(x) || !/\.[cm]?[jt]sx?$/i.test(x)) return Infinity
+    n++
+  }
+  return test ? n || Infinity : null
+}
+const nodeAt = (w, p) => /^node(\.exe)?$/i.test(basename(w[p] || ''))
+export const SELF_TEST = /(?:^|[\\/])docsize-selftest\.mjs$/i
+/** Does this script file's text need the PC to itself with nobody asking for it? Only two things do: the document
+ *  self-test, and node's own tests, several at once. Everything else in it books, or meets the door, by itself. Read one
+ *  level deep: a script it calls is not opened. */
+export function scriptNeedsLock(source, file = '') {
+  const tool = /\.ps1$/i.test(file) ? 'PowerShell' : 'Bash'
+  const read = (text, depth) => parse(text, tool).some(({ w: all, q, sub }) => {
+    if (depth < 3 && sub.some(t => read(t, depth + 1))) return true
+    const end = redirectAt(all, q), w = end < 0 ? all : all.slice(0, end), p = commandIndex(w)
+    const inner = /^(?:bash|sh|zsh)(?:\.exe)?$/i.test(basename(w[p] || '')) && w[w.findIndex((x, i) => i > p && /^-l?c$/.test(x)) + 1 || w.length]
+    if (inner) return depth < 3 && read(inner, depth + 1)
+    return nodeAt(w, p) && (nodeTestFiles(w, p) > 1 || SELF_TEST.test(w.slice(p + 1).find(x => !x.startsWith('-')) ?? ''))
+  })
+  return read(String(source), 0)
+}
+const SCRIPT = /\.(?:sh|bash|ps1|cmd|bat)$/i
+/** The script file a step runs (`bash x.sh`, `./x.sh`, `powershell -File x.ps1`, `source x.sh`), or null. */
+export function scriptOf(w, p) {
+  const first = w[p] || '', tool = basename(first).toLowerCase().replace(/\.exe$/, '')
+  if (SCRIPT.test(first)) return first
+  const rest = w.slice(p + 1)
+  if (tool === 'powershell' || tool === 'pwsh') return rest.find(x => SCRIPT.test(x)) ?? null
+  if (!/^(?:bash|sh|zsh|source|\.)$/.test(tool)) return null
+  return rest.find((x, i) => !/^[-+]/.test(x) && !/^[-+][oO]$/.test(rest[i - 1] ?? '')) ?? null
 }

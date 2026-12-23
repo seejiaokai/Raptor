@@ -185,7 +185,7 @@ export const ELSEWHERE = 'Do not just wait. A live walk expected to take over ab
   + 'exact looks, and any walk the cloud or GitHub refused or did not start.'
 export const historyFile = (lock = LOCK) => process.env.RAPTOR_GATE_HISTORY || `${lock}.history.jsonl`
 export const kindOf = s => { const m = s && /^kind: (.+)$/m.exec(s.owner); return m ? m[1].trim() : null }
-const startedOf = s => { const m = s && /^started: (.+)$/m.exec(s.owner); const t = m ? Date.parse(m[1]) : NaN; return Number.isFinite(t) ? t : null }
+export const startedOf = s => { const m = s && /^started: (.+)$/m.exec(s.owner); const t = m ? Date.parse(m[1]) : NaN; return Number.isFinite(t) ? t : null }
 export function readHistory(file = historyFile()) {
   let text = ''
   try { text = readFileSync(file, 'utf8') } catch { return [] }
