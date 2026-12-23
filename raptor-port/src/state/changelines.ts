@@ -152,20 +152,25 @@ const daysAt = (on: readonly Run[], left: readonly Run[] = []): LineAt => ({
   date: on.length ? on[0]![0] : undefined, end: on.length ? on[on.length - 1]![1] : undefined, runs: on.length > 1 ? [...on] : undefined, days: undefined,
   wdate: left.length ? left[0]![0] : undefined, wend: left.length ? left[left.length - 1]![1] : undefined, wruns: left.length > 1 ? [...left] : undefined, wdays: undefined,
 })
-/* WHOSE HISTORY EACH DAY OF A RUN IS, for one man: the squadron he is in on each day (D2243), cut at the days his squadron
-   CHANGES (engine/roster.ts homeChangesOf) and never asked day by day. A man the roster does not have has none: his part is
-   filed as a line about nobody always was. `at` is the line itself, for whether its giver may tell those days there (D4418). */
-function homesOf(man: string, run: Run, at: LineAt): Array<{ unit: string | null; run: Run }> {
+/* WHOSE HISTORY EACH DAY OF A LINE IS, for one man: the squadron he is in on each day (D2243), cut at the days his squadron
+   CHANGES (engine/roster.ts homeChangesOf) and never asked day by day. Where the giver may not tell a squadron its own days
+   (`at` is the line itself, D4418), those days go with another of HIS squadrons on this line that the giver may write in, else
+   to the giver's own (elogUnitFor), and never to one that is not his on some day of it. A man the roster does not have has no
+   squadron: his part is filed as a line about nobody always was. */
+type Told = { side: 'now' | 'was'; unit: string | null; run: Run }
+function homesOf(man: string, days: { now: readonly Run[]; was: readonly Run[] }, at: LineAt): Told[] {
   const unitOn = (r: Run) => elogUnitFor({ ...at, sub: man, pid: HOOKS.whoamiId(), ...daysAt([r]) })
-  if (!(PEOPLE as any)[man]) return [{ unit: unitOn(run), run }]
-  const out: Array<{ unit: string | null; run: Run }> = []
-  let from = run[0]
-  for (const d of [...homeChangesOf(man, run[0], run[1]), null]) {
-    const to = d == null ? run[1] : prevIso(d)
-    if (from <= to) out.push({ unit: unitOn([from, to]), run: [from, to] })
-    if (d != null) from = d
+  const known = !!(PEOPLE as any)[man], out: Array<Told & { home: string | null }> = []
+  for (const side of ['now', 'was'] as const) for (const run of days[side]) {
+    let from = run[0]
+    for (const d of [...(known ? homeChangesOf(man, run[0], run[1]) : []), null]) {
+      const to = d == null ? run[1] : prevIso(d)
+      if (from <= to) out.push({ side, run: [from, to], home: known ? homeUnitOf(man, from) : null, unit: unitOn([from, to]) })
+      if (d != null) from = d
+    }
   }
-  return out
+  const open = out.find(p => p.home && HOOKS.elogUnitOk(p.home))?.home
+  return out.map(({ home, unit, ...p }) => ({ ...p, unit: open && home && unit !== home ? open : unit }))
 }
 /* THE ONE TELLER OF A LINE ABOUT A MAN'S DAYS (D263, D2243). A line names days, and each day is told in the history of the
    squadron that is the man's on THAT day: a line whose days lie in two squadrons is two lines, each carrying its own runs of
@@ -183,14 +188,15 @@ function tellDays(text: string | ((on: readonly Run[]) => string), at: LineAt, n
   const say = (on: readonly Run[]) => (typeof text === 'string' ? text : text(on))
   type Part = { now: Run[]; was: Run[]; nowMen: string[]; wasMen: string[] }
   const by = new Map<string | null, Part>()
-  if (!at.unit) for (const side of ['now', 'was'] as const) for (const m of side === 'now' ? now : was) {
-    for (const r of days[side]) for (const p of homesOf(m, r, at)) {
+  if (!at.unit) for (const m of new Set([...now, ...was])) {
+    for (const p of homesOf(m, { now: now.includes(m) ? days.now : [], was: was.includes(m) ? days.was : [] }, at)) {
       let x = by.get(p.unit)
       if (!x) by.set(p.unit, x = { now: [], was: [], nowMen: [], wasMen: [] })
-      x[side].push(p.run)
-      x[`${side}Men`].push(m)
+      x[p.side].push(p.run)
+      x[`${p.side}Men`].push(m)
     }
   }
+  if (by.size === 1 && by.has(null)) return                    // (its giver may tell it nowhere)
   if (by.size < 2) { logAction(null, say(joinRuns(days.now.length ? days.now : days.was)), { ...at, unit: at.unit ?? [...by.keys()][0] ?? undefined }); return }
   for (const [unit, x] of by) {
     if (unit == null) continue
