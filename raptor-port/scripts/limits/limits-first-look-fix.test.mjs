@@ -216,7 +216,7 @@ function routed(options,line) {
   // The stop's own line to the browser, where a test gives one: what it was asked, and what it listens for.
   if(line) context.newCDPSession=async page=>{
     assert.equal(page,r.tab)
-    return line.next?.()??{on(name,fn) {line.heard[name]=fn},async send(method) {line.asked.push(method);await line.answer?.(method)}}
+    return line.next?.()??{on(name,fn) {line.heard[name]=fn},async send(method,sent) {line.asked.push(method);line.sent?.push([method,sent]);await line.answer?.(method)}}
   }
   const g=guard({...r.w,policy:r.policy},'A')
   return Object.assign(r,{g,heard,file:()=>r.req('https://telemetry.invalid/x.png',{nav:false}),attach:()=>g.attach(context),
@@ -490,9 +490,10 @@ test('H5 '+label,async()=>{
 
 // 8. A request the browser itself gave up before it had asked the stop. Two reports count, word for word, in the step.
 const givenUp=(r,request)=>{r.heard.request(request);r.heard.requestfailed(request);return r.g.failed()}
-test('H8 a page load he replaced before the stop was asked, and a file the page’s own rules forbid, end nothing',async()=>{
+test('H8 a page load he replaced before the stop was asked, a file the page itself cancelled, and a file the page’s own rules forbid, end nothing',async()=>{
   const r=await stepping('signin')
   assert.equal(givenUp(r,worded(next.signin(r),'net::ERR_ABORTED')),undefined)
+  assert.equal(givenUp(r,worded(r.req(login+'/poll',{nav:false}),'net::ERR_ABORTED')),undefined)
   assert.equal(givenUp(r,worded(r.req(login+'/logo.png',{nav:false}),'csp')),undefined)
   assert.deepEqual(await soon(r.g.readStates),[],'and nothing waits for either')
   assert.equal(r.policy.settled(),false)
@@ -501,7 +502,9 @@ test('H8 a page load he replaced before the stop was asked, and a file the page�
 test('H8 every other report of a request the stop never judged still trips it',async()=>{
   const other=tabPage(),inner={page:()=>undefined}
   const cases=[
-    ['a file cancelled by the browser',r=>worded(r.req(login+'/poll',{nav:false}),'net::ERR_ABORTED')],
+    ['a cancelled file of a frame inside the tab',r=>Object.assign(worded(r.req(login+'/poll',{nav:false}),'net::ERR_ABORTED'),{frame:()=>inner})],
+    ['a cancelled file of another tab',r=>worded(r.req(login+'/poll',{nav:false,from:other}),'net::ERR_ABORTED')],
+    ['a cancelled file whose frame cannot be told',r=>Object.assign(worded(r.req(login+'/poll',{nav:false}),'net::ERR_ABORTED'),{frame() {throw Error('no frame')}})],
     ['a page load of a frame inside the tab',r=>Object.assign(worded(r.req(login+'/frame'),'net::ERR_ABORTED'),{frame:()=>inner})],
     ['a forbidden file of a frame inside the tab',r=>Object.assign(worded(r.req(login+'/logo.png',{nav:false}),'csp'),{frame:()=>inner})],
     ['a page load of another tab',r=>worded(r.req(login+'/login',{from:other}),'net::ERR_ABORTED')],
@@ -523,7 +526,8 @@ test('H8 every other report of a request the stop never judged still trips it',a
   assert.equal(finished.g.failed(),'UNROUTED','a page load that finished, whatever else is said of it')
 })
 test('H8 outside the sign-in step, and in every other window, both reports still trip the stop',async()=>{
-  for(const make of [r=>worded(r.req(url+'/'),'net::ERR_ABORTED'),r=>worded(r.req(url+'/logo.png',{nav:false}),'csp')]) {
+  for(const make of [r=>worded(r.req(url+'/'),'net::ERR_ABORTED'),r=>worded(r.req(url+'/logo.png',{nav:false}),'csp'),
+    r=>worded(r.req(url+'/poll',{nav:false}),'net::ERR_ABORTED')]) {
     const before=routed()
     await before.attach()
     assert.equal(givenUp(before,make(before)),'UNROUTED','before the step')
@@ -535,6 +539,25 @@ test('H8 outside the sign-in step, and in every other window, both reports still
     plain.g.hisClick('signin')
     assert.equal(givenUp(plain,make(plain)),'UNROUTED','an old sign-in window')
   }
+})
+test('H8 a background script of the page trips the stop when it starts, so no request of one is ever weighed',async()=>{
+  for(const start of ['worker','serviceworker']) {
+    const r=routed(),on={}
+    r.tab.on=(name,fn)=>{on[name]=fn}
+    await r.attach()
+    r.g.hisClick('prove')
+    await upTo('signin',r)
+    assert.equal(r.g.failed(),undefined,'control')
+    ;(on[start]??r.heard[start])()
+    assert.equal(r.g.failed(),'UNROUTED',start)
+  }
+})
+test('H8 a file the page cancelled that comes to the stop after all trips it',async()=>{
+  const r=await stepping('signin'),request=worded(r.req(login+'/poll',{nav:false}),'net::ERR_ABORTED')
+  assert.equal(givenUp(r,request),undefined,'control')
+  let sent=0
+  await r.send(request,{fetch:async()=>{sent++;return r.res(200)}})
+  assert.deepEqual([sent,r.g.failed()],[0,'UNROUTED'])
 })
 test('H8 a request the browser gave up that comes to the stop after all trips it',async()=>{
   const r=await stepping('signin'),request=worded(next.signin(r),'net::ERR_ABORTED')
@@ -637,7 +660,7 @@ const lined=()=>({heard:{},asked:[]})
 for(const point of ['start','signin','done'])
 test('H10 the browser saying on the stop’s line that it sends a request itself trips the stop, at '+point,async()=>{
   const line=lined(),r=await stepping(point,line)
-  assert.deepEqual(line.asked,['Target.setDiscoverTargets','Network.enable'])
+  assert.deepEqual(line.asked,['Target.setDiscoverTargets','Network.enable','Fetch.enable'])
   if(point==='done') await r.g.leave(r.tab)
   assert.equal(r.g.failed(),undefined,'control: silent, it trips nothing')
   line.heard[sending]({requestId:'1'})
@@ -655,10 +678,36 @@ test('H10 control: no other window asks the browser for its own sends or listens
   assert.deepEqual(line.asked,['Target.setDiscoverTargets'])
   assert.deepEqual(Object.keys(line.heard),['Target.targetCreated','Target.targetInfoChanged'])
 })
-test('H10 a line the browser will not turn on opens no first look',async()=>{
+for(const refused of ['Network.enable','Fetch.enable'])
+test('H10 a line the browser will not turn on opens no first look: '+refused,async()=>{
   const line=lined()
-  line.answer=method=>{if(method==='Network.enable') throw Error('made up')}
+  line.answer=method=>{if(method===refused) throw Error('made up')}
   await assert.rejects(routed(undefined,line).attach(),/made up/)
+})
+// D4382. The stop holds every request of the tab on its own line too. One the browser announced goes on to the route.
+// One it never announced is refused there, unsent, and trips nothing.
+test('H11 on its own line the stop lets an announced request go on to the route and refuses one the browser never announced',async()=>{
+  const line=lined()
+  line.sent=[]
+  const r=await stepping('signin',line)
+  assert.deepEqual(line.sent.at(-1),['Fetch.enable',{patterns:[{urlPattern:'*'}]}],'control: every request of the tab is held')
+  line.sent.length=0
+  line.heard['Fetch.requestPaused']({requestId:'a',networkId:'7'})
+  line.heard['Fetch.requestPaused']({requestId:'b'})
+  line.heard['Fetch.requestPaused']({requestId:'c',networkId:''})
+  await tick()
+  assert.deepEqual(line.sent,[['Fetch.continueRequest',{requestId:'a'}],['Fetch.failRequest',{requestId:'b',errorReason:'BlockedByClient'}],
+    ['Fetch.failRequest',{requestId:'c',errorReason:'BlockedByClient'}]])
+  assert.equal(r.g.failed(),undefined,'refused, not a trip')
+  assert.deepEqual(await soon(r.g.readStates),[],'and nothing waits for it')
+})
+test('H11 a held request the line will not let go, or will not refuse, trips nothing by itself',async()=>{
+  const line=lined(),r=await stepping('signin',line)
+  line.answer=()=>{throw Error('made up')}
+  line.heard['Fetch.requestPaused']({requestId:'a',networkId:'7'})
+  line.heard['Fetch.requestPaused']({requestId:'b'})
+  await tick()
+  assert.equal(r.g.failed(),undefined)
 })
 for(const [label,alive,trips] of [['while the tab is still there trips the stop',true,'UNROUTED'],['with the tab does not',false,undefined]])
 test('H10 the line lost '+label,async()=>{
@@ -669,4 +718,12 @@ test('H10 the line lost '+label,async()=>{
   assert.equal(r.g.failed(),trips)
   // Deaf, the stop takes neither of the browser's two reports on trust any more.
   if(!alive) assert.equal(givenUp(r,worded(next.signin(r),'net::ERR_ABORTED')),'UNROUTED')
+})
+test('H10 with the line lost, a file the page cancelled is not taken on trust either',async()=>{
+  const line=lined(),r=await stepping('signin',line)
+  line.next=()=>Promise.reject(Error('Target page, context or browser has been closed'))
+  line.heard.close()
+  await tick()
+  assert.equal(r.g.failed(),undefined,'control: the tab is gone, and nothing tripped')
+  assert.equal(givenUp(r,worded(r.req(login+'/poll',{nav:false}),'net::ERR_ABORTED')),'UNROUTED')
 })

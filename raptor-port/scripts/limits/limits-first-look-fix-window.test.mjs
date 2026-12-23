@@ -498,3 +498,39 @@ test('W17 the stop’s own line lost because he closed '+label+' trips nothing',
   assert.deepEqual(printed,['STOPPED INTERRUPTED'])
   assert.equal(s.profiles.get('A').failed(),undefined)
 })
+
+// D4382. The browser's cancel word now also counts for a file of the tab's own page, in the step. So a file that was
+// really sent must be heard on the stop's own line, whatever the page then does with it. The window's own rules are
+// taken away here, as in W16: with them nothing can be sent at all.
+for(const which of ['small','full'])
+test('W18 a file that got past the stop and that the browser itself sent trips the stop, though the page then cancels it: the '+which+' browser',limit,async t=>{
+  const s=await lined(t,{which,sealed:false,past,async at(x) {
+    if(x.label==='signin GET /authorize') x.html(post('/login','Next')+'<script>const c=new AbortController();'+
+      'fetch("'+past+'/held",{mode:"no-cors",signal:c.signal}).catch(()=>{});'+
+      'fetch("/gate").then(()=>{c.abort();setTimeout(()=>document.forms[0].submit(),300)})</script>')
+    else if(x.label==='signin GET /gate') {
+      await until(()=>s.arrivals.includes('past GET /held'))
+      x.html('go')
+    // Received, and never answered.
+    } else if(x.label!=='past GET /held') return false
+    return true
+  }})
+  const lines=await s.go()
+  assert.ok(s.arrivals.includes('past GET /held'),'control: it went out, and the stop was never asked about it')
+  assert.ok(s.said.includes('SENT'),'control: the browser said that it sent it')
+  assert.equal(lines[0],'FAILED UNROUTED')
+})
+// D4382. In a first look the page has no fetchLater. A page that leaves a message for later only when it can signs in
+// all the same, and nothing is asked for.
+for(const which of ['small','full'])
+test('W19 a sign-in page that would use fetchLater when it is there signs in all the same, and asks for nothing: the '+which+' browser',limit,async t=>{
+  const s=await lined(t,{which,at(x) {
+    if(x.label!=='signin GET /authorize') return false
+    x.html(post('/login','Next')+'<script>if(typeof fetchLater==="function") fetchLater("/later",{method:"POST",body:"typed=made-up",activateAfter:0});'+
+      'setTimeout(()=>document.forms[0].submit(),300)</script>')
+    return true
+  }})
+  assert.deepEqual(await s.go(),['DONE'])
+  assert.ok(!s.arrivals.some(x=>x.includes('/later')),'nothing arrived')
+  assert.deepEqual(s.said.filter(x=>x==='SENT'),[],'and the browser never said that it sent anything')
+})

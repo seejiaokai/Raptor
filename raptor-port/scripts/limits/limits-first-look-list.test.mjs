@@ -1,0 +1,365 @@
+// The list (V6): everything that can still turn DONE into a stop, taken from the code (D4382). The
+// limits-first-look-list-N test files hold its rows between them. No browser. All names, addresses and ids are made up.
+//
+// It rings by itself, and stays rung (every place that calls the stop's own `fail`, or sets its word, in createGuard):
+//   protect        a method the stop has locked is touched
+//   watch          a download; a background script of a page
+//   attach         a shared background script, made or changed; the browser saying that it sends a request itself; the
+//                  line lost and a new one given; a service worker; a request redirected inside the browser; a request the
+//                  stop never judged that is over: finished, failed on the internet, given up by a frame, or given up by
+//                  the tab's own page (in the step that one ends nothing, by D4382); a request the stop refused that the
+//                  browser says finished: one asked before the step, and one asked in it
+//   route          a request that comes to the stop and that the browser never announced
+//   requestStates  a refusal the browser would not take, so that nobody knows how its request ended
+// It is only looked at (proveFirst, proofHosts, unchanged, readStates, leave, signPage, database, visit):
+//   his files      each of the three marks given again; the list changed and marked again; the list changed and not marked;
+//                  his mark on the extra server taken back; his private file changed; his private file not to be read
+//   the window     a request still open; the line lost and no new one given; the window closed by him
+//   the rest       the time limits; the test bound to its accounts by another command; a note that cannot be saved
+// The closing finds it (command, close): a window that will not close; and any of the first sort while it closes.
+//
+// Not in the list, because it ends nothing: a page of the tab that moves, a refused file, a second call for one request.
+// Nor is what a server or the database answers, or a page the exchange refuses: those are the run's own steps, held by
+// R9 to R17b of limits-first-look.test.mjs.
+//
+// Each is fired straight after every single reading, from the window's opening to the printed line. The readings are
+// counted by wrapping what is read: his files, the clock, the pages, the browser's and the servers' answers, the stop's
+// own word, its waits, the save and the closing. A reading added later is counted by itself.
+//
+// Never DONE alone. Beside each event stands the only place where it may be: from where it is after the run, or where a
+// rule of his says that it ends nothing.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {registerHooks} from 'node:module'
+import {readFileSync,readdirSync} from 'node:fs'
+import {Script} from 'node:vm'
+import {visit,liveIO} from './limits-live.mjs'
+import {guard} from './limits-guard.mjs'
+import {keepProfile,profileAt} from './limits-guard-live.mjs'
+import {Refusal,need,after} from './limits-lib.mjs'
+import {outcome} from './limits-privacy.mjs'
+import {url,id} from './fixtures.mjs'
+import {mark} from './limits-live-standin.mjs'
+
+// Borrow the made-up approvals of the first look's own test file. Its tests do not run here.
+const file=new URL('./limits-first-look-fix.test.mjs?list',import.meta.url)
+const hook=registerHooks({load(u,c,nextLoad) {
+  const m=nextLoad(u,c)
+  if(u!==file.href) return m
+  const from="import test,{describe} from 'node:test'",source=String(m.source)
+  assert.equal(source.split(from).length,2,'once')
+  return {...m,source:source.replace(from,()=>'const test=()=>{},describe=()=>{}')+'\nexport {renew,world,relay,login}'}
+}})
+const {renew,world,relay,login}=await import(file.href).finally(()=>hook.deregister())
+const turn=()=>new Promise(resolve=>setImmediate(resolve))
+
+const gone=()=>Error('Target page, context or browser has been closed')
+// The command, its closing and its printer, cut from the file as V5 of limits-first-look-verdict.test.mjs
+// cuts them, and read once.
+let cut
+function typedCommand() {
+  if(cut) return cut
+  const source=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
+  return cut=new Script('(async()=>{'+source.slice(source.indexOf('const parked='),source.indexOf('export async function visit'))+
+    source.slice(source.indexOf('async function command(argv)'),source.indexOf('// 6b records'))
+      .replaceAll('await import(','await fixture(').replace('if(import.meta.main)','if(true)')
+      .replace('Promise.resolve().then(()=>command','return Promise.resolve().then(()=>command')+'})()')
+}
+// The whole command as it is typed, with the real reads, policy, stop, closing and printer, behind a made-up browser and
+// made-up servers. The event is fired straight after reading number `at`.
+async function whole(fire,at=0) {
+  const w=world(),{replies}=w,disk={store:w.store,readPrivate:w.readPrivate},lines=[],trace=[],on={},heard={}
+  const process={argv:['node','test','first-look']},realNow=Date.now,realTimeout=globalThis.setTimeout
+  const s={w,on,heard,phase:'opening',shut:false,ahead:0,broken:{}}
+  let quiet=true,fired
+  function took(kind,value) {
+    if(quiet) return value
+    if(trace.push(kind)===at) {
+      quiet=true
+      fired={at,kind,phase:s.phase,shut:s.shut}
+      try {if(fire(s)===false) fired.early=true} finally {quiet=false}
+    }
+    return value
+  }
+  // His files, and the save.
+  const {get,put}=w.store
+  w.store.get=key=>took('file '+key,get(key))
+  w.store.put=(key,value)=>{
+    if(s.broken.save) throw Error('EPERM: rename')
+    put(key,value)
+    took('save '+key.split(':')[0])
+  }
+  disk.readPrivate=()=>{
+    if(s.broken.read) throw Error('EBUSY: read')
+    return took('file private',w.readPrivate())
+  }
+  // The browser, and the servers behind the stop.
+  const moves=[],tabs=[]
+  let handler,closing,roots=0
+  function page() {
+    const p={at:'about:blank',closed:false,heard:{},on(name,fn) {p.heard[name]=fn},context:()=>context,
+      url:()=>took('page',p.at),isClosed:()=>took('page',p.closed)},frame={page:()=>p}
+    p.mainFrame=()=>frame
+    p.goto=async address=>{
+      const asked=ask(p,address)
+      moves.push(asked.catch(()=>{}))
+      const answer=await asked
+      if(!answer) throw Error('page.goto: net::ERR_FAILED')
+      return answer
+    }
+    p.evaluate=async(_,address)=>{
+      const answer=await ask(p,address,{nav:false})
+      if(!answer) throw TypeError('Failed to fetch')
+      return answer.json()
+    }
+    tabs.push(p)
+    return p
+  }
+  s.request=(address,{method='GET',body=null,headers={},nav=true,from=s.tab}={})=>({url:()=>address,method:()=>method,postData:()=>body,
+    isNavigationRequest:()=>nav,frame:()=>from.mainFrame(),failure:()=>null,
+    headers:()=>({...(body===null?{}:{'content-type':'application/x-www-form-urlencoded'}),...headers})})
+  s.file=()=>s.request('https://telemetry.invalid/x.png',{nav:false})
+  s.route=(q,{abort=async()=>{},fulfill=async()=>{}}={})=>handler({request:()=>q,abort,fulfill,fetch:async()=>took('answer',served(q))})
+  function served(q) {
+    const address=q.url(),{pathname,search}=new URL(address)
+    const to=address!==url+'/'?undefined:q.method()==='POST'?url+'/':roots++?'/main.aspx':
+      login+'/authorize?response_mode=form_post&redirect_uri='+encodeURIComponent(relay+'/')
+    const body=search.endsWith('=more')?replies.more:replies[pathname.split('/').at(-1).split('(')[0]]
+    return {status:()=>to?302:200,headers:()=>to?{location:to}:{},headersArray:()=>to?[{name:'Location',value:to}]:[],
+      json:async()=>took('body',structuredClone(body))}
+  }
+  // One request of a page: announced, brought to the stop, answered or refused, and reported.
+  async function ask(from,address,options={}) {
+    if(s.shut) throw gone()
+    const q=s.request(address,{...options,from})
+    let answer
+    on.request(q)
+    await s.route(q,{fulfill:async x=>{answer=x.response??{status:()=>x.status}}})
+    await turn()
+    if(s.shut) throw gone()
+    if(answer&&options.nav!==false) from.at=address
+    on[answer?'requestfinished':'requestfailed'](Object.assign(q,answer?{}:{failure:()=>({errorText:'net::ERR_FAILED'})}))
+    return answer
+  }
+  s.close=()=>{
+    if(s.shut) return
+    s.shut=true
+    for(const p of tabs) p.closed=true
+    for(const p of tabs) p.heard.close?.()
+    heard.close?.()
+  }
+  const context={pages:()=>took('page',tabs.filter(p=>!p.closed)),on(name,fn) {on[name]=fn},
+    async route(_,fn) {handler=fn},async routeWebSocket() {},
+    async newPage() {
+      if(s.shut) throw gone()
+      const p=page()
+      on.page(p)
+      return p
+    },
+    async newCDPSession() {
+      if(s.shut||s.broken.line) throw gone()
+      return heard.close?{on() {},async send() {}}:{on(name,fn) {heard[name]=fn},async send(name) {took('line '+name)}}
+    },
+    // A window takes some turns to close. What the browser still says comes in them.
+    close:()=>closing??=(async()=>{
+      took('close')
+      for(let n=0;n<3;n++) await turn()
+      if(s.broken.close) throw Error('close')
+      s.close()
+    })()}
+  Object.assign(s,{context,tab:page()})
+  // A file the stop refuses, unsent. The browser says nothing of it yet.
+  const refused=async()=>{
+    const q=s.file()
+    on.request(q)
+    await s.route(q)
+    return q
+  }
+  async function openProfile(io,a) {
+    quiet=false
+    const g=guard(io,a)
+    await g.attach(context)
+    s.before=await refused()
+    s.stop=g
+    return keepProfile(io,a,context,{...g,failed:()=>took('stop',g.failed()),readStates:async()=>took('wait',await g.readStates()),
+      hisClick(kind) {
+        g.hisClick(kind)
+        s.phase='step'
+      },
+      async leave(p) {
+        await g.leave(p)
+        s.phase='after'
+        took('left')
+      }})
+  }
+  // He signs in. The sign-in server's page sends him on to the extra server, and that one back to the database.
+  async function signs() {
+    s.inside=await refused()
+    const moved=async()=>{while(moves.length) await moves.shift()}
+    const form=(address,origin)=>ask(s.tab,address,{method:'POST',body:'a=b',headers:{origin}})
+    await moved()
+    await form(login+'/login',login)
+    await form(relay+'/',login)
+    await form(url+'/',relay)
+    await moved()
+  }
+  // Nobody sits a sleep out: it takes five turns, and the clock runs on by a thousand times as much. So the ten seconds
+  // that the stop waits for an open request are over after its first short sleep.
+  Date.now=()=>took('clock',realNow()+s.ahead)
+  globalThis.setTimeout=(fn,ms,...args)=>{
+    void (async()=>{
+      for(let n=0;n<5;n++) await turn()
+      s.ahead+=ms*1001
+      fn(...args)
+    })()
+  }
+  try {
+    await typedCommand().runInNewContext({process,need,after,Refusal,outcome,visit,profileAt,liveIO,
+      log:x=>lines.push(x.split(' ').slice(0,2).join(' ')),practiceStore:()=>w.store,diskInputs:()=>disk,
+      fixture:()=>({openProfile}),tellOwner:signs,localRemoval:()=>({}),profileFolder() {}})
+  } finally {
+    Date.now=realNow
+    globalThis.setTimeout=realTimeout
+  }
+  return {lines,exit:process.exitCode,trace,fired,tripped:s.stop?.failed()}
+}
+const told=(table,name,...said)=>table[name]?void table[name](...said):false
+const over=(s,report,change={})=>{
+  if(!s.on.requestfailed) return false
+  const q=Object.assign(s.file(),change)
+  s.on.request(q)
+  s.on[report](q)
+}
+const word=errorText=>({failure:()=>({errorText})})
+const marks=(s,change)=>s.w.store.put('lists',change(s.w.store.get('lists')))
+function listed(s) {
+  const list=s.w.store.get('firstLook')
+  list.hosts.push({origin:'https://more.invalid',kind:'signin'})
+  s.w.store.put('firstLook',list)
+  return list
+}
+const shut=x=>x.shut
+// From the last reading of this kind on.
+const since=kind=>(x,{trace})=>x.at>trace.lastIndexOf(kind)
+// His marks: not from their own last reading, but from the last reading of anything of his. Nothing may be read behind them.
+const read=(x,{trace})=>x.at>trace.findLastIndex(kind=>kind.startsWith('file '))
+const events=[
+  // What rings by itself. Only once the window is closed is it after the run: a browser that is gone says nothing more.
+  ['a locked method is touched',s=>{try {return s.context.browser} catch { /* refused */ }},shut],
+  ['a download',s=>told(s.tab.heard,'download',{cancel() {}}),shut],
+  ['a background script of a page',s=>told(s.tab.heard,'worker'),shut],
+  ['a shared background script is made',s=>told(s.heard,'Target.targetCreated',{targetInfo:{type:'shared_worker'}}),shut],
+  ['a target becomes a shared background script',s=>told(s.heard,'Target.targetInfoChanged',{targetInfo:{type:'shared_worker'}}),shut],
+  ['the browser says that it sends a request itself',s=>told(s.heard,'Network.requestWillBeSentExtraInfo',{requestId:'1'}),shut],
+  ['the line is lost and a new one is given',s=>told(s.heard,'close'),shut],
+  ['a service worker',s=>told(s.on,'serviceworker'),shut],
+  ['a request is redirected inside the browser',s=>told(s.on,'request',Object.assign(s.file(),{redirectedFrom:()=>({})})),shut],
+  ['a request never judged finished',s=>over(s,'requestfinished'),shut],
+  ['a request never judged failed on the internet',s=>over(s,'requestfailed',word('net::ERR_CONNECTION_RESET')),shut],
+  ['a request never judged was given up by a frame',s=>over(s,'requestfailed',{...word('net::ERR_ABORTED'),frame:()=>({page:()=>s.tab})}),shut],
+  ['a request never judged was given up by the tab’s own page',s=>over(s,'requestfailed',word('net::ERR_ABORTED')),x=>x.shut||x.phase==='step'],
+  ['a file refused before the step finished',s=>s.before?told(s.on,'requestfinished',s.before):false,shut],
+  ['a file refused in the step finished',s=>s.inside?told(s.on,'requestfinished',s.inside):false,shut],
+  ['a request never announced comes to the stop',s=>s.on.requestfailed?void s.route(s.file()):false,shut],
+  ['a refusal that the browser would not take',s=>{
+    if(!s.on.requestfailed) return false
+    const q=Object.assign(s.file(),word('net::ERR_FAILED'))
+    s.on.request(q)
+    void s.route(q,{abort:async()=>{throw gone()}}).then(()=>s.on.requestfailed(q))
+  },shut],
+  // What is only looked at. After its last look it is after the run.
+  ...['firstLook','vocabulary','relay'].map(key=>['the mark of '+key+' is given again',s=>renew(s.w,key),read]),
+  ['the list is changed and marked again',s=>{
+    const list=listed(s)
+    marks(s,all=>({...all,firstLook:mark(list)}))
+  },read],
+  ['the list is changed and not marked',s=>void listed(s),since('file firstLook')],
+  ['his mark on the extra server is taken back',s=>marks(s,({relay:_,...rest})=>rest),read],
+  ['his private file names another account',s=>{s.w.privateValues.PA_ADMIN_OBJECT_ID=id(4)},since('file private')],
+  ['his private file cannot be read',s=>{s.broken.read=true},since('file private')],
+  ['a request is asked and stays open',s=>told(s.on,'request',s.file()),since('wait')],
+  ['the line is lost and no new one is given',s=>{
+    s.broken.line=true
+    return told(s.heard,'close')
+  },since('wait')],
+  // Closing the window takes back nothing that was already answered (V4's last row in the verdict file, and `unfailed` in limits-live.mjs).
+  ['he closes the window',s=>s.on.requestfailed?s.close():false,since('body')],
+  // The fifteen minutes run from the step's start to the exchange's last answer, the two minutes of the reads from the
+  // first read to the database's last answer (F1 of limits-first-look-fix.test.mjs, X2 of the window proofs of chat 523).
+  ['the time limits pass',s=>{s.ahead+=900001},(x,{trace})=>{
+    const left=trace.indexOf('left'),answered=trace.lastIndexOf('answer',left)+1,asked=trace.indexOf('clock',trace.indexOf('wait',left))+1
+    return x.phase==='opening'||x.at>answered&&x.at<asked||x.at>trace.lastIndexOf('answer')+1
+  }],
+  // The step's own end (`leave`) looks last at whether the test is bound. Afterwards nobody looks, and nobody can bind it:
+  // on the real store the command refuses `bind` by name (AWAITS_DESIGN, R2 of limits-first-look.test.mjs), and nothing
+  // else that can be typed writes the binding (held by "V6 the binding" below).
+  ['the test is bound to its accounts by another command',s=>{s.w.store.put('pins',{made:'up'})},since('file pins')],
+  ['the note cannot be saved',s=>{s.broken.save=true},since('save looks')],
+  // What the closing finds.
+  ['the window will not close',s=>{s.broken.close=true},shut],
+]
+const parts=5
+// Each part file holds every fifth row, and the control.
+export function part(n) {
+test('V6 control: with nothing fired the whole command prints DONE alone, each time after the same readings, and looks once more at the end',async()=>{
+  const good=await whole(()=>{}),again=await whole(()=>{}),{trace}=good
+  assert.deepEqual([good.lines,good.exit,good.tripped],[['DONE OK'],0,undefined])
+  assert.deepEqual(again.trace,trace,'the readings are the same in every good run')
+  // After the last wait for the window everything of his is looked at once more, the marks last. Then come only the stop's
+  // own word, the note and the closing. That nothing else gets a turn from that wait to the note is V2's. The last check
+  // begins with the marks, so the last wait is the run's own, not the one that follows the database's last answer.
+  const end=trace.slice(trace.lastIndexOf('wait')+1),files=end.slice(0,end.lastIndexOf('file lists')+1),rest=end.slice(files.length)
+  assert.equal(files[0],'file lists','the last wait stands straight before the last check of his approvals: '+end.join(', '))
+  for(const kind of ['file firstLook','file private','file lists']) assert.ok(files.includes(kind),kind+' is read after the last wait: '+end.join(', '))
+  assert.ok(files.every(x=>x.startsWith('file ')),files.join(', '))
+  assert.deepEqual([rest.filter(x=>x.startsWith('file ')),rest.slice(0,2),rest.at(-1)],[[],['stop','save looks'],'stop'],rest.join(', '))
+})
+for(const [k,[name,fire,may]] of events.entries()) if(k%parts===n-1)
+test('V6.'+(k+1)+' '+name+', straight after any reading: never DONE alone',async t=>{
+  const good=await whole(()=>{}),alone=[],unsaid=[]
+  let fired=0,early=0,after=0
+  for(let at=1;;at++) {
+    const x=await whole(fire,at)
+    if(!x.fired) break
+    // The window is not there yet to say it.
+    if(x.fired.early) {early++;continue}
+    fired++
+    const where=at+' ('+x.fired.kind+', '+x.fired.phase+')'
+    if(x.lines.join()==='DONE OK') {
+      if(may(x.fired,good)) after++
+      else alone.push(where)
+    } else if(x.exit!==1||!x.lines.some(line=>line!=='DONE OK')) unsaid.push(where+' '+x.lines)
+  }
+  t.diagnostic('fired after '+fired+' readings, before the window can say it '+early+', DONE alone where it may be '+after)
+  assert.equal(good.lines.join(),'DONE OK','control: with nothing fired it is DONE')
+  assert.ok(good.trace.length>99&&fired+early>=good.trace.length,'control: every reading of a good run had its turn: '+fired+' and '+early+' of '+good.trace.length)
+  assert.ok(fired>after,'control: it was fired where it must be told')
+  assert.deepEqual(unsaid,[],'whatever is not DONE alone is printed, and the command ends 1')
+  assert.deepEqual(alone,[],alone.length+' of '+fired+' moments end in DONE alone')
+})
+}
+// Run by itself this file holds the two checks of the list. The parts only borrow from it.
+if(import.meta.main) {
+test('V6 the part files hold every row of the list between them, each exactly once',()=>{
+  const here=new URL('.',import.meta.url),calls=readdirSync(here).filter(x=>x.endsWith('.mjs'))
+    .flatMap(x=>[...readFileSync(new URL(x,here),'utf8').matchAll(/^part\((\d+)\)$/gm)].map(([,n])=>Number(n))).sort()
+  assert.deepEqual(calls,[1,2,3,4,5])
+  assert.equal(parts,calls.length)
+  const rows=calls.flatMap(n=>events.filter((_,k)=>k%parts===n-1).map(([name])=>name))
+  assert.deepEqual([rows.length,new Set(rows).size],[32,32])
+  assert.deepEqual(rows.toSorted(),events.map(([name])=>name).toSorted())
+})
+test('V6 the binding is written in one place, and only by the command that the real store refuses',()=>{
+  const here=new URL('.',import.meta.url),count=word=>readdirSync(here).filter(x=>x.endsWith('.mjs')&&!x.endsWith('.test.mjs')&&
+    x!=='fixtures.mjs').flatMap(x=>readFileSync(new URL(x,here),'utf8').split('\n')
+    .filter(line=>line.includes(word)).map(line=>x+': '+line.trim().slice(0,60)))
+  assert.deepEqual(count("put('pins'"),["limits-lib.mjs: if (!previous || replace) io.store.put('pins',proposed)"])
+  assert.deepEqual(count('approveSet(').map(x=>x.split(':')[0]),Array(3).fill('limits-lib.mjs'),'itself, and the two that lead to it')
+  assert.deepEqual(count('rebind('),['limits-lib.mjs: export async function rebind(io,{ replace,approve } = {}) {'],'nobody calls it')
+  assert.deepEqual(count('bindAccounts(').map(x=>x.split(':')[0]),['limits-live.mjs'])
+  const live=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
+  assert.equal(live.split("if(op==='bind') {").length,2)
+  assert.ok(live.split("if(op==='bind') {")[1].split('need(op===')[0].includes('return bindAccounts(io,'),'it is called by bind')
+  assert.match(live,/const parked=\[[^\]]*'bind'/)
+})
+}

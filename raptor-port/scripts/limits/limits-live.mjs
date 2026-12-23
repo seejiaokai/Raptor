@@ -879,16 +879,25 @@ async function proveFirst(io,handles,letter,open,wait,flags) {
   // Nothing an earlier first look saved may outlive a new one, even one that stops before its window.
   if(io.store.get('lookAddress')!=null) io.store.put('lookAddress',null)
   const approvals=proofHosts(io)
+  const same=()=>{
+    let now
+    try {now=proofHosts(io)} catch(error) {throw translated(error,'FIRST_LOOK_CHANGED','A')}
+    need(now===approvals,'FIRST_LOOK_CHANGED','A')
+  }
   const handle=await open('A',{first:true,mode:'observe',prove:true})
   handles.set('A',handle)
+  // The stop took its own reading of his approvals as the window opened. Both are of one approval, or nothing is sent.
+  same()
   handle.hisClick('prove')
   await signPage(io,'A','prove',wait)
   await finishSign(io,'A',false)
   await handle.readStates()
   await io.proveDatabase()
-  let now
-  try {now=proofHosts(io)} catch(error) {throw translated(error,'FIRST_LOOK_CHANGED','A')}
-  need(now===approvals,'FIRST_LOOK_CHANGED','A')
+  // D4352. The verdict. Everything that can still turn DONE into a stop is read here, after the last question, in
+  // one run with the note that follows: the window's requests and the stop's line once more, then his approvals,
+  // last of all, then whether the stop tripped (visit). Nothing may wait between this wait's end and the note.
+  await handle.readStates()
+  same()
 }
 async function visiting(io,handles,op,letter,open,wait,flags) {
   need(!flags.length||flags.length===1&&flags.at(0)==='--signin','ARGUMENTS')
@@ -1018,7 +1027,10 @@ async function command(argv) {
     const first=closeFailures.length
     const letters=['A','B','C']
     // Any guard can trip while another window closes, even after its own window closed.
-    const sound=final?letters.map(a=>profileAt(io,a)).filter(handle=>handle&&!handle.failed?.()):[]
+    // D4382. A window that had tripped before closing began is left out, because its trip was the run's refusal and
+    // has its line. A first look that was not refused has printed no such line: a trip since its last look at the
+    // window is found here, and printed after DONE.
+    const sound=final?letters.map(a=>profileAt(io,a)).filter(handle=>handle&&(!handle.failed?.()||op==='first-look'&&!refused)):[]
     for(const a of letters) {
       const handle=profileAt(io,a)
       if(!handle) continue

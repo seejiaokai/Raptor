@@ -110,6 +110,8 @@ export function hostKind(io,address,change=false,first=true,personal=false) {
 // D4352. One approval is judged whole. The three marks are read first, and once more after every check that reads
 // them again. They must be the same marks: each carries the moment it was given, so an approval given again in
 // between shows, the same list on the same day included. A mark with no moment could not show it, and is refused.
+// The marks are the last thing a check reads: nothing of his is read after them, so no approval given during the
+// check falls behind its last look.
 export function proofHosts(io) {
   const three=marks=>[marks?.firstLook,marks?.vocabulary,marks?.relay]
   const read=io.store.get('lists'),[first,words,mark]=three(read)
@@ -126,8 +128,9 @@ export function proofHosts(io) {
   named(relays[0].origin,'relay','prove','NOT_APPROVED')
   const moment=x=>typeof x?.date==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x.date)&&Number.isFinite(Date.parse(x.date))
   need([first,words,mark].every(moment),'NOT_APPROVED')
+  const address=addressKey(io)
   need(equal(three(io.store.get('lists')),[first,words,mark]),'FIRST_LOOK_CHANGED')
-  return fingerprint([list,first,words,mark,addressKey(io)])
+  return fingerprint([list,first,words,mark,address])
 }
 
 const known=new Set(vocabulary)

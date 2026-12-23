@@ -1,6 +1,6 @@
 # The first look's third design: one moment decides — [DB-LIMITS-TEST] (chat 528, 23 Dec 26)
 
-**For building, on his yes of 23 Dec 26 (D4382).** NOT BUILT YET. The host's page first; the designer's own text, word for word but for its model id, under it.
+**For building, on his yes of 23 Dec 26 (D4382).** BUILT on 23 Dec 26 (chat 541; "As built" at the end); its reads are open. The host's page first; the designer's own text, word for word but for its model id, under it.
 
 ## The host's decisions
 
@@ -281,3 +281,52 @@ All through the PC's lock; results in `round/out/`, run scripts in `round/`.
 5. He presses sign-in once and waits. The fix for pressing twice waits until after his first sign-in.
 6. What it costs: a build of about an hour by Opus from my copy, then one round of the four readers. Nothing changes in what he does at the sitting.
 7. What stays as it is, as he was told: five smaller faults, all on the safe side.
+
+## As built (chat 541, 23 Dec 26)
+
+**The product text is section 3's, character for character:** all three parts, and the four renewed entries with the figures of its table. `structure()` gives `[]` for the three files and the table.
+
+**What differs from the text, and why:**
+- **The standing test the host asked for (his point 4) is V6.** `limits-first-look-list.test.mjs` holds a list of 32 events, taken from the code, and fires each straight after every reading of the whole typed command: 602 readings in a good run, counted by wrapping what is read. Five part files share the rows, so that they run side by side. The shared module is a test file by name, because the folder's own scan (6a6) refuses a module that drives pages, even made-up ones.
+- **Where `DONE` alone is allowed stands beside each event.** One thing is not looked at again at the end: whether the test has meanwhile been bound to its accounts (`pins`). The step's own end looks last. The host accepted it: on the real store `bind` is refused by name, and nothing else that can be typed writes the binding. Two tests hold that reason. A running first look does not hold the store's lock, so the lock is no part of the reason.
+- **H8 "a file the page cancelled that comes to the stop after all" is no control.** Section 4 lists it as one. It is red without part 2, because its own first line needs it.
+- X1 has W3's mend. The accepted faults 5, 6, 7, 8 and 11 stand as "to do" with their number, eight rows.
+- `astra1-redesign-528` and `astra2-redesign-528` are in the folder with their import paths mended. Four proofs lost a reader's model name from their opening comment.
+
+**Red first, then green.** "As it stood" is `2df5841c39`; the window files were not run on it again.
+
+| File | As it stood | Built |
+|---|---|---|
+| `limits-first-look-verdict` | 9 pass, 8 fail | 17 pass |
+| `limits-first-look-list-1` to `-5` (the control in each, 32 rows) | the control and 22 rows fail, 10 rows pass | 37 pass |
+| `limits-first-look-list` | 2 pass | 2 pass |
+| `limits-first-look-fix` | 67 pass, 8 fail | 75 pass |
+| `astra1-redesign-528` | 6 pass, 4 fail, 2 to do | 10 pass, 2 to do |
+| `astra2-redesign-528` | 5 pass, 4 fail, 2 to do | 9 pass, 2 to do |
+| `security-redesign-528`, `standin1-redesign-528`, `standin2-redesign-528` | 5 pass, 4 to do | the same |
+| `standin2-walk-528` | 20 pass | 20 pass |
+| Real browser: `limits-first-look-fix-window`, `limits-first-look-window`, `fable-first-look-fix-523-window`, `fable-stress-523-window` | not run | 36, 38, 8, 3 pass |
+| Real browser: `security-redesign-528-window`, `standin1-redesign-528-window`, `fable-redesign-528`, `standin2-alarm-528-window`, `security-w11-control-523-window` | not run | 6, 8, 4, 2, 1 pass |
+
+The rows that pass on both are controls of what already held. Another 28 files that read or run the product text were run once on it: all pass.
+
+**Each guard taken out in a copy, and what turned red:**
+
+| Without | Red |
+|---|---|
+| The last wait | V2, V4, the list's control, `astra1` offline |
+| The marks read last | V1 x3, the list's control and row 18, `astra1` 4, `astra2` last read |
+| The trip at a refusal that did not hold | V3 in the step, rows 14 and 15 |
+| The line asked about at the wait | V4, row 27, `astra1` offline, `astra2` live |
+| The reading at the opening | `astra1` before, `astra2` opening |
+| The closing's look | V5, rows 2 and 8 |
+| `deaf` | H10 x2 |
+| The step | H8 outside the step, row 13 |
+| `own` | H8 every other report, row 12 |
+| The hold on the line | H10 x4, H11 x2; five of the readers' 14 window proofs |
+| `fetchLater` taken away | W19 x2 |
+| The line's alarm | H10 x4, row 6; W18 x2 |
+
+**Not covered by the list:** the reading at the opening and `deaf` have no row of their own that turns red. Their tests above hold them.
+
+**Open:** the whole folder on this text; a visible window; everything section 5 names as not tried. `limits-window` (3 minutes, the older sign-in window) is left to the whole-folder run.

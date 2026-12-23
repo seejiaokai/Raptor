@@ -29,9 +29,15 @@ test('X1 two tries he left and the page’s own request '+label+': DONE alone, a
   const s=await setup(t,{byHand:true,async at(x) {
     if(x.label==='signin POST /login'&&x.count===1) held.push(()=>x.go('/again'))
     else if(x.label==='signin POST /login'&&x.count===2) held.push(()=>x.html('An old page'+post(relay+'/')+auto))
-    else if(x.label==='signin POST /login') x.html(noise+'<script>fetch("/own").catch(()=>{})</script>'+post(relay+'/')+auto)
+    else if(x.label==='signin POST /login') x.html(noise+post(relay+'/')+
+      '<script>fetch("/own").catch(()=>{});fetch("/gate").then(()=>document.forms[0].submit())</script>')
     else if(x.label==='signin GET /own') held.push(()=>x.html('late'))
-    else if(x.label==='relay POST /') {
+    // The page moves on only once its own request has reached the server, as in W3 of the fix's own window tests. Under
+    // load the post could be judged first, and the test died in its own set-up.
+    else if(x.label==='signin GET /gate') {
+      await until(()=>s.arrivals.includes('signin GET /own'))
+      x.html('go')
+    } else if(x.label==='relay POST /') {
       await until(()=>s.arrivals.includes('signin GET /own'))
       return false
     } else if(x.label===who&&!asked++) {
@@ -53,7 +59,7 @@ test('X1 two tries he left and the page’s own request '+label+': DONE alone, a
   }),['DONE'])
   assert.equal(held.length,3,'control: all three were still waiting when the sign-in went through')
   assert.equal(asked,1,'control: the first read was reached')
-  assert.deepEqual(s.arrivals.filter(x=>x!=='signin GET /own'),
+  assert.deepEqual(s.arrivals.filter(x=>!['signin GET /own','signin GET /gate'].includes(x)),
     [...exchange.slice(0,2),'signin POST /login','signin POST /login','signin POST /login',...exchange.slice(3),...reads])
   assert.ok(!s.arrivals.includes('signin GET /again'),'the old redirect was not opened')
   assert.equal(noteCode(s),'OK')

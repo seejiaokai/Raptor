@@ -1,5 +1,27 @@
 # The file map — where each source file lives and what it does
 
+23 Dec 26 on `claude/db-limits-test-398` (chat 541 — [DB-LIMITS-TEST], first look, the third design; D4382).
+
+| File in `scripts/limits/` | What it does |
+|---|---|
+| `limits-first-look-verdict.test.mjs` | Checks the end of a first look without a browser: his approvals read last, nothing between the last wait and the note, and every trip printed, also after `DONE`. |
+| `limits-first-look-list.test.mjs` | Holds the list of 32 events that can still turn `DONE` into a stop, and the made-up run they are fired in. By itself it checks that the parts hold every row once. |
+| `limits-first-look-list-1.test.mjs` | Fires the list's rows 1, 6, 11 and so on after every reading of a first look. |
+| `limits-first-look-list-2.test.mjs` | The same for rows 2, 7, 12 and so on. |
+| `limits-first-look-list-3.test.mjs` | The same for rows 3, 8, 13 and so on. |
+| `limits-first-look-list-4.test.mjs` | The same for rows 4, 9, 14 and so on. |
+| `limits-first-look-list-5.test.mjs` | The same for rows 5, 10, 15 and so on. |
+| `astra1-redesign-528.test.mjs` | Checks the whole command when an approval changes, a refused file finishes or the stop's line is lost. Two accepted faults stand as to do. |
+| `astra2-redesign-528.test.mjs` | Checks the same through the visit, and the five page moves. Two accepted faults stand as to do. |
+| `security-redesign-528.test.mjs` | Checks when a page that the stop opened counts as a lost answer. One accepted fault stands as to do. |
+| `security-redesign-528-window.test.mjs` | Checks in a real browser that a request of the page comes to the stop, is never sent, or trips it. |
+| `standin1-redesign-528.test.mjs` | Checks the reason given when his approvals change while a page request is judged. One accepted fault stands as to do. |
+| `standin1-redesign-528-window.test.mjs` | Checks in a real browser what becomes of a message that a page sends as it is left. |
+| `standin2-redesign-528.test.mjs` | Checks a page-open that ran out of time, whatever its address holds. Two accepted faults stand as to do. |
+| `standin2-walk-528.test.mjs` | Checks every refusal on a request's way through the stop, and the five page moves as built. |
+| `standin2-alarm-528-window.test.mjs` | Checks in a real browser, with the window's lock taken away, that a file that got out trips the stop. |
+| `fable-redesign-528.test.mjs` | Checks in a real browser that no file of a busy page gets out, and without one that a refused file reported as finished trips the stop. |
+
 20 Dec 26 on `claude/db-limits-test-398` (chat 497 — [DB-LIMITS-TEST], first look, fix round 5). The four readers’ tests run through `index.js`.
 
 | File in `scripts/limits/` | What it does |

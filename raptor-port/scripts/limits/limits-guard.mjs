@@ -456,6 +456,8 @@ function createGuard(io,letter,policy) {
   function settle(event,why) {
     if(policy?.prove&&event) event.settled??=why
   }
+  // D4380. The first look's own tab, and whether the stop has lost its line to it.
+  let tab,deaf=false
   // A full check revokes permission to act while it checks again. A real
   // interruption also invalidates the maker page's reading.
   function disarm() {
@@ -759,8 +761,7 @@ function createGuard(io,letter,policy) {
     c.pages().forEach(watch)
     // A two-process rehearsal also has a disk store, but no browser.
     // Any actual browser over a disk store must have the live policy.
-    const tab=c.pages()[0]
-    let deaf=false
+    tab=c.pages()[0]
     if(newSession) {
       need(!io.store.disk||policy,'NO_SHAPE')
       const session=await newSession(tab)
@@ -771,12 +772,23 @@ function createGuard(io,letter,policy) {
       // D4380. The first look's window sends nothing itself: the stop answers or refuses every request. So on this
       // line the browser must never say that it is sending a request of the tab's own page on a connection of its
       // own. Said once, from here to the window's close, a request got out past the stop, and the stop trips. A line
-      // lost while the tab is still there trips too: the stop would be deaf. Lost with the tab, there is nothing
-      // left for it to hear, and the browser gives no new line to a tab that is gone.
+      // lost while the tab is still there trips too: the stop would be deaf. If the browser gives a new line, the tab
+      // is there, and the stop trips at once. If it gives none, that says nothing either way: the tab itself is
+      // asked where every wait ends (readStates). Lost with the tab, there is nothing left for it to hear.
       if(policy?.prove) {
         session.on('Network.requestWillBeSentExtraInfo',fail)
         session.on('close',()=>{deaf=true;void newSession(tab).then(fail,()=>{})})
+        // D4382. The browser holds some requests of the tab's page without ever announcing them: files a page asks
+        // for as it is replaced, a message it leaves behind. Such a request comes to no listener and to no route. So
+        // the stop also holds every request of the tab on this line. One the browser has announced goes on from here
+        // to the route, which judges it as before. One it has not announced is refused here, unsent. Refused, not a
+        // trip: a good page makes a few.
+        session.on('Fetch.requestPaused',({requestId,networkId})=>{
+          void (networkId?session.send('Fetch.continueRequest',{requestId}):
+            session.send('Fetch.failRequest',{requestId,errorReason:'BlockedByClient'})).catch(()=>{})
+        })
         await session.send('Network.enable')
+        await session.send('Fetch.enable',{patterns:[{urlPattern:'*'}]})
       }
     }
     const restrict=()=>{
@@ -785,6 +797,11 @@ function createGuard(io,letter,policy) {
     }
     if(c.addInitScript) {
       await c.addInitScript(restrict)
+      // D4382. In a first look every later document also loses fetchLater: what a page asks for that way the browser
+      // sends later by itself, and never brings to the stop. The window opens on an empty page, which asks nothing.
+      if(policy?.prove) await c.addInitScript(()=>{
+        Object.defineProperty(globalThis,'fetchLater',{value:undefined,configurable:false,writable:false})
+      })
       // Init scripts run on the next document. Cover the already open
       // document as well, including any frames it had at attachment.
       for(const tab of c.pages()) for(const frame of tab.frames()) await frame.evaluate(restrict)
@@ -797,25 +814,37 @@ function createGuard(io,letter,policy) {
       if(!personal) attempts.push(event)
       if(r.redirectedFrom?.()) fail()
     })
-    // D4380. In the first look's sign-in step the browser itself may give a request of the tab's own page up before
-    // it has asked the stop: a page load he replaced by pressing again (net::ERR_ABORTED), or a file the page's own
-    // content rules forbid (csp). Nothing of it was sent. Only these two reports count, word for word. A request
-    // the stop never judged that finished, or failed with any other word, at any other time or from any other
-    // frame, trips as before. The browser has one word for cancelled unsent and cancelled after sending. The word
-    // does not tell them apart: the stop's own line does, where a request the browser sends is heard and trips.
-    // With that line lost, neither report counts.
+    // D4380, D4382. In the first look's sign-in step the browser itself may give a request of the tab's own page up
+    // before it has asked the stop: a page load he replaced by pressing again or a file the page itself cancelled
+    // (net::ERR_ABORTED), or a file the page's own content rules forbid (csp). Nothing of it was sent. Only these two
+    // reports count, word for word, and only for the tab's own main frame, in the step, with the stop's line alive.
+    // A request the stop never judged that finished, or failed with any other word, at any other time or from a
+    // frame or another tab, trips as before; a background script trips when it starts. The browser has one word
+    // for cancelled unsent and cancelled after sending. The word does not tell them apart. What keeps the second out
+    // is that this window can send nothing itself (openProfile's launch rules). The stop's own line is the second
+    // guard: it hears a request the browser announced and then sends, and trips, cancelled afterwards or not; and it
+    // refuses a request the browser never announced. With the line lost, neither report counts.
     const gaveUp=r=>{
       if(deaf||!policy?.prove||personal!=='prove'||routed.has(r)) return false
-      let word,own=false,page=false
+      let word,own=false
       try {
         word=r.failure()?.errorText
         own=r.frame()===tab?.mainFrame()
-        page=own&&r.isNavigationRequest()
       } catch { /* a request with no frame: not one of these */ }
-      return own&&(word==='csp'||page&&word==='net::ERR_ABORTED')
+      return own&&(word==='csp'||word==='net::ERR_ABORTED')
     }
     const end=(r,gone)=>{ if(!routed.has(r)&&!gone) fail(); if(events.has(r)) events.get(r).open=false; pending.delete(r) }
-    c.on('requestfinished',r=>end(r))
+    // D4352. In a first look the stop answers what it approved and refuses the rest, so a request it judged and did
+    // not approve cannot finish. If the browser says that it did, the refusal did not hold, and the stop trips at
+    // that moment: in the step or after it, before the last wait or after it.
+    c.on('requestfinished',r=>{
+      if(policy?.prove&&routed.has(r)&&!events.get(r)?.approved) {
+        failure??='REQUEST_UNCERTAIN'
+        fail()
+        reason='REQUEST_UNCERTAIN'
+      }
+      end(r)
+    })
     c.on('requestfailed',r=>{if(events.has(r)) events.get(r).failed=true;end(r,gaveUp(r))})
     await installSocket('**/*',async socket=>{
       try {
@@ -1341,10 +1370,14 @@ function createGuard(io,letter,policy) {
     const waiting=()=>[...pending].map(req=>events.get(req)).some(x=>x!==active?.checking&&!x.settled)
     while(waiting()&&Date.now()<until)
       await new Promise(resolve=>setTimeout(resolve,10))
-    if(waiting()) {
-      failure??='REQUEST_UNCERTAIN'
+    // D4380. A first look's stop that has lost its line while the tab is still there is deaf, whether or not the
+    // browser then gave it a new one. It says so here, where every wait ends, the last one before DONE included.
+    const mute=deaf&&!tab.isClosed()
+    if(waiting()||mute) {
+      const code=mute?'UNROUTED':'REQUEST_UNCERTAIN'
+      failure??=code
       fail()
-      reason='REQUEST_UNCERTAIN'
+      reason=code
       const error=new Refusal(reason,letter)
       error.status='FAILED'
       throw error
