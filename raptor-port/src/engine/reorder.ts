@@ -346,7 +346,7 @@ export function sortWave(di:any,gi:any){
    ties in their own order — reporting.ts reportingSortKeys holds the reading. One list behind one key (moveInTime's
    note), so the whole new order is one field change, and an already-sorted wave marks nothing. */
 export function sortInTimes(di:any,gi:any){
-  const w=(DAYS[di]||{}).waves&&DAYS[di].waves[gi]; if(!w||!Array.isArray(w.intimes)||w.intimes.length<2)return false;
+  const w=(DAYS[di]||{}).waves&&DAYS[di].waves[gi]; if(!w||w.standalone||!Array.isArray(w.intimes)||w.intimes.length<2)return false;   // a standby wave draws none of its lines (D4425): a sort nobody could see would still wait to go out
   const ks=reportingSortKeys(w), oldOf=keySort(w.intimes.length,(i:any)=>ks[i]);
   if(isIdentity(oldOf))return false;
   w.intimes=oldOf.map((o:any)=>w.intimes[o]);

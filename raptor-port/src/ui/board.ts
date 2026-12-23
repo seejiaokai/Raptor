@@ -208,7 +208,8 @@ function boardHTMLBody(di: number, pv?: boolean) {
        before; this makes the published lines themselves editable here too
        (owner, 14 Aug 26 — the board should edit everything the week can). */
     /* the mark on the changed line's words alone, never the block (the walk's fault 3: html.ts itMarks) */
-    if (w.intimes && w.intimes.length) {
+    /* not on a wave turned into SC or AVALON: kept, not drawn (his D4425), as on the week */
+    if (!sa && w.intimes && w.intimes.length) {
       const im = itMarks(di, gi, w)
       fly += `<div class="intimes${mvRO ? '' : ' iedit itdrag'}" data-warnkey="it:${di}.${gi}"${im.block} ${mvRO ? '' : `data-intimes="${di}|${gi}"`}>${intimesInner(w, mvRO ? null : `${di}|${gi}`, !mvRO, im.lines)}</div>`
     }

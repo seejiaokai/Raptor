@@ -1482,8 +1482,8 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
     if(want){ const label=head.firstElementChild, node=document.createTextNode(want); if(label)label.after(node); else head.prepend(node); }
   });
 }
-export function intimeLineHTML(t:any,w:any){
-  const s=intimeFold(t), c=isStandalone(w)?null:intimeClock(s);
+export function intimeLineHTML(t:any){
+  const s=intimeFold(t), c=intimeClock(s);
   return c?`${esc(s.slice(0,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>${esc(s.slice(c.end))}`:esc(s);}
 /* ek — the edit surfaces pass `${di}|${gi}` and the block renders PER-LINE:
    each line its own contenteditable span, each with an ordinary ✕ button
@@ -1514,7 +1514,7 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
   const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
     const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
-    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t))}   // the words shown, not the bold: a wave turned SC changes none
+    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t))}   // the words shown, not the bold
   const cv=n?null:dayCurVer(di)
   let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
   const shown=lines.map((t:any)=>intimeFold(t))
@@ -1540,15 +1540,15 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
 }
 /* one line's box and its ✕ — in its row, with the grip, on the board. Its own body so a line split off while the caret is
    in another box can be put in at once (D4318, ui/textedit.ts) as the redraw will draw it */
-export function intimeBoxHTML(w:any,t:any,ek:string,i:number,grip?:boolean,m=''){
-  const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t,w)}</span>`
+export function intimeBoxHTML(t:any,ek:string,i:number,grip?:boolean,m=''){
+  const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
     +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
   return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
 }
 export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
     const m=(marks&&marks[i])||''
-    return ek?intimeBoxHTML(w,t,ek,i,grip,m):`<span${m}>${intimeLineHTML(t,w)}</span>`;
+    return ek?intimeBoxHTML(t,ek,i,grip,m):`<span${m}>${intimeLineHTML(t)}</span>`;
   }).join('')
     + (ek?`<span class="reporting-feedback" data-reporting-feedback data-warnkey="it:${ek.replace('|','.')}" role="status">${esc(reportNote(w))}</span>`:'');}
 /* AREA and TIME are not the model fields they are edited through. Until a
@@ -2200,7 +2200,8 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          waves are excluded: a shift briefs nothing, and a typed in-time there
          would silently move waveWindows. interactions.ts owns the click. */
       /* the mark on the changed line's words alone, never the block (the walk's fault 3: itMarks) */
-      if(w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
+      /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425) */
+      if(!sa&&w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
         h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
       h+=sa
         ? `<div class="cols formcols"><span>${esc(w.label||'')}<br>SHIFT</span><span class="c-c">${SA_TIME_HEAD[0]}</span><span class="c-c sa-se">${SA_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`

@@ -157,10 +157,11 @@ describe('the bands of the day', () => {
 })
 
 describe('the lines stay lines', () => {
-  it('Sort all still puts them in time order', () => {
-    const w = retitle(put(wave(['11:00 IN TIME', 'WX/NOTAMS', '09:00 IN TIME'])), 'sc')
-    expect(reportingSortKeys(w)).toEqual([h(11), null, h(9)])
-    expect(sortInTimes(TUE, 0)).toBe(true)
+  it('D4425: hidden there, so no sort moves them; a flying wave\'s are sorted', () => {
+    const typed = ['11:00 IN TIME', 'WX/NOTAMS', '09:00 IN TIME'], w = put(wave(typed.slice()))
+    retitle(w, 'sc'); expect(sortInTimes(TUE, 0)).toBe(false); expect(w.intimes).toEqual(typed)
+    delete w.standalone; delete w.kind
+    expect(reportingSortKeys(w)).toEqual([h(11), null, h(9)]); expect(sortInTimes(TUE, 0)).toBe(true)
     expect(w.intimes).toEqual(['09:00 IN TIME', '11:00 IN TIME', 'WX/NOTAMS'])
   })
 })

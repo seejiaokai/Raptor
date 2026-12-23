@@ -2034,18 +2034,18 @@
   "n": 205,
   "name": "D4423: the line is drawn as its box would save it",
   "file": "src/ui/html.ts",
-  "find": "const s=intimeFold(t), c=isStandalone",
-  "put": "const s=String(t??''), c=isStandalone",
+  "find": "const s=intimeFold(t), c=",
+  "put": "const s=String(t??''), c=",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
  },
  {
   "n": 206,
-  "name": "D4423: no bold on a wave turned SC, AVALON or BB",
+  "name": "D4425: the week hides a standby wave's old lines",
   "file": "src/ui/html.ts",
-  "find": "c=isStandalone(w)?null:intimeClock(s)",
-  "put": "c=intimeClock(s)",
+  "find": "if(!sa&&w.intimes&&w.intimes.length)",
+  "put": "if(w.intimes&&w.intimes.length)",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
@@ -2054,7 +2054,7 @@
   "n": 207,
   "name": "D4423: ...in the boxes drawn",
   "file": "src/ui/html.ts",
-  "find": "${intimeLineHTML(t,w)}</span>`\n    +`<button",
+  "find": "${intimeLineHTML(t)}</span>`\n    +`<button",
   "put": "${intimeLineHTML(t,null)}</span>`\n    +`<button",
   "tests": [
    "src/ui/intimesplit.test.tsx"
@@ -2064,7 +2064,7 @@
   "n": 208,
   "name": "D4423: ...on View-only",
   "file": "src/ui/html.ts",
-  "find": ":`<span${m}>${intimeLineHTML(t,w)}</span>`",
+  "find": ":`<span${m}>${intimeLineHTML(t)}</span>`",
   "put": ":`<span${m}>${intimeLineHTML(t,null)}</span>`",
   "tests": [
    "src/ui/intimesplit.test.tsx"
@@ -2074,7 +2074,7 @@
   "n": 209,
   "name": "D4423: ...in a box just left",
   "file": "src/ui/textedit.ts",
-  "find": "intimeLineHTML(nv, w)",
+  "find": "intimeLineHTML(nv)",
   "put": "intimeLineHTML(nv, null)",
   "tests": [
    "src/ui/intimesplit.test.tsx"
@@ -2084,7 +2084,7 @@
   "n": 210,
   "name": "D4423: ...in a line split off",
   "file": "src/ui/textedit.ts",
-  "find": "intimeBoxHTML(w, x,",
+  "find": "intimeBoxHTML(x,",
   "put": "intimeBoxHTML(null, x,",
   "tests": [
    "src/ui/intimesplit.test.tsx"
@@ -2094,7 +2094,7 @@
   "n": 211,
   "name": "D4423: ...in a box entered",
   "file": "src/ui/textedit.ts",
-  "find": "intimeLineHTML(value == null ? '' : value, w)",
+  "find": "intimeLineHTML(value == null ? '' : value)",
   "put": "intimeLineHTML(value == null ? '' : value, null)",
   "tests": [
    "src/ui/intimesplit.test.tsx"
@@ -2135,7 +2135,7 @@
   "name": "the marks never see the bold (today's line)",
   "file": "src/ui/html.ts",
   "find": "const shown=lines.map((t:any)=>intimeFold(t))",
-  "put": "const shown=lines.map((t:any)=>intimeLineHTML(t,w))",
+  "put": "const shown=lines.map((t:any)=>intimeLineHTML(t))",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
@@ -2219,6 +2219,26 @@
   "put": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z]*$'",
   "tests": [
    "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 225,
+  "name": "D4425: ...and the board",
+  "file": "src/ui/board.ts",
+  "find": "if (!sa && w.intimes && w.intimes.length)",
+  "put": "if (w.intimes && w.intimes.length)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 226,
+  "name": "D4425: ...and no sort moves them",
+  "file": "src/engine/reorder.ts",
+  "find": "if(!w||w.standalone||",
+  "put": "if(!w||",
+  "tests": [
+   "src/engine/standby-old-lines.test.ts"
   ]
  }
 ]

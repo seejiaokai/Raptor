@@ -234,7 +234,9 @@ describe('the other marks, pressed there and back on the board', () => {
     expect(report()).toBe(360)
     await title('SC'); expect([wave().standalone, wave().intimes, dayShownPendCount(0)]).toEqual([true, ['06:00 IN TIME'], 1])
     expect(report(), 'its START').toBe(600)
-    await title('1st wave'); clean(BOARD, 'the old title back'); expect(report()).toBe(360)
+    const drawn = () => [...document.querySelectorAll(`${BOARD} .intimes, ${WEEK} .intimes`)].filter(b => b.getAttribute('data-warnkey') === 'it:0.0').length
+    expect(drawn(), 'D4425: hidden on both pages').toBe(0)
+    await title('1st wave'); expect(drawn(), 'back with the flying title').toBeGreaterThan(0); clean(BOARD, 'the old title back'); expect(report()).toBe(360)
   })
   it('"+ Line" and its ✕', async () => {
     await start(BOARD, true); await publish(); const n = wave().formations.length

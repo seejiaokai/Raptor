@@ -349,7 +349,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     for (let k = 0; k < 8_000; k++) {
       let s = ''
       for (let j = 0; j < 1 + (k % 7); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
-      d.innerHTML = intimeLineHTML(s, {})
+      d.innerHTML = intimeLineHTML(s)
       if (intimeFold(d.textContent) !== intimeFold(s)) expect.fail(JSON.stringify([s, d.textContent]))
     }
   })
@@ -357,7 +357,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
   /* his B1, 23 Dec 26, on the drawings: the time the app takes from a line is the bold one, wherever it stands */
   describe('D4423 the time the app uses is bold', () => {
     const bolds = (el: Element) => [...el.querySelectorAll('b')].map(b => b.textContent)
-    const shown = (s: string) => { const d = document.createElement('div'); d.innerHTML = intimeLineHTML(s, {}); return d }
+    const shown = (s: string) => { const d = document.createElement('div'); d.innerHTML = intimeLineHTML(s); return d }
     it.each([
       ['VL IN TIME 09:00', 'VL IN TIME <b>09:00</b>'], ['10:40H: FIRST WAVE RU IN TIME', '<b>10:40H</b>: FIRST WAVE RU IN TIME'],
       ['VL IN TIME 09:00 BRIEF 10:20', 'VL IN TIME <b>09:00</b> BRIEF 10:20'], ['VL IN TIME 09:00 L + WX', 'VL IN TIME <b>09:00 L</b> + WX'],
@@ -369,7 +369,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       ['<i>VL</i> 09:00 & <b>WX</b>', '&lt;i&gt;VL&lt;/i&gt; <b>09:00</b> &amp; &lt;b&gt;WX&lt;/b&gt;'],
       /* a line saved before the colons came shows its time with one */
       ['VL IN TIME 0900', 'VL IN TIME <b>09:00</b>'], ['WAVE 1:0900', 'WAVE 1: <b>09:00</b>'], ['WAVE 1:09:00', 'WAVE 1: <b>09:00</b>'], ['W1:0900', 'W1: <b>09:00</b>'],
-    ])('%s', (line, html) => { expect(intimeLineHTML(line, {})).toBe(html) })
+    ])('%s', (line, html) => { expect(intimeLineHTML(line)).toBe(html) })
     it('for many lines: what is bold is the very time the reader takes, one or none', () => {
       const bits = ['VL', 'IN TIME', 'WAVE ', '1:', '10:0', ':', '0900', '900', '1000H', '9:00', '2590', '1', '12', 'H', ' ', ' ', ',', '/', '8h00', '<', '&']
       let n = 9
@@ -422,7 +422,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     })
     const publish = async () => { await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); commitSetDayApproved(0, true); notify() }); await tick() }
     /* every road back to a drawn line gives the line a fresh draw would */
-    const fresh = (r: string) => { expect(boxes(r).map(b => b.innerHTML)).toEqual(lines().map(x => intimeLineHTML(x, W0()))); expect(boxes(r).flatMap(bolds).length).toBeGreaterThan(0) }
+    const fresh = (r: string) => { expect(boxes(r).map(b => b.innerHTML)).toEqual(lines().map(x => intimeLineHTML(x))); expect(boxes(r).flatMap(bolds).length).toBeGreaterThan(0) }
     it.each([['Edit Schedule', WEEK, '#undoBtn', '#redoBtn'], ['the Scheduler Board', BOARD, '#sbUndo', '#sbRedo']])('%s: the same bold after a split with the caret gone straight on, Escape, Undo and Redo', async (_n, r, undo, redo) => {
       if (r === BOARD) { await act(async () => { openScheduler(0); notify() }); await tick() }
       const a = $(`${r} [data-itline="0|0|0"]`); await focus(a); a.innerHTML = 'VL IN TIME 0900 BRIEF 1020<br>RU IN TIME 1000'
@@ -443,21 +443,18 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       DPREV.set(0, ver)
       try { expect(first(viewDayHTML(0))).toEqual([['09:00'], ['06:30']]); expect(first(withDaySnap(0, ver, () => boardHTML(0, true)))).toEqual([['09:00'], ['06:30']]) } finally { DPREV.delete(0) }
     })
-    it.each([['sc'], ['avalon'], ['bb']])('a wave turned %s takes no time from its old lines, so none is bold, by any road', async kind => {
-      await act(async () => { Object.assign(W0(), { standalone: true, kind }); notify() }); await tick()
-      { const d = document.createElement('div'); d.innerHTML = viewDayHTML(0); expect(bolds(d.querySelector('.intimes')!), 'View-only').toEqual([]) }
-      expect(boxes(WEEK).map(x => x.innerHTML)).toEqual(['06:00 IN TIME', 'WX 06:30'])
-      const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); expect(bolds(el), 'the caret in it').toEqual([])
-      await act(async () => { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) }); expect(bolds(el), 'Escape').toEqual([])
-      const again = $(`${WEEK} [data-itline="0|0|0"]`); await focus(again); again.innerHTML = '0700 IN TIME<br>0800 WX'
-      await focus($(`${WEEK} [data-itline="0|0|1"]`)); expect(boxes(WEEK).map(x => x.innerHTML)).toEqual(['07:00 IN TIME', '08:00 WX', 'WX 06:30'])
+    const turnTo = (kind: string | null) => act(async () => { if (kind) Object.assign(W0(), { standalone: true, kind }); else { delete W0().standalone; delete W0().kind } notify() })
+    it.each([['sc'], ['avalon'], ['bb']])('D4425: a wave turned %s hides its old lines on every page, and turned back shows them again, the times bold', async kind => {
+      const was = lines(), html = () => { const d = document.createElement('div'); d.innerHTML = [viewDayHTML(0), boardHTML(0, true), boardHTML(0, false)].join(''); return [...d.querySelectorAll('.intimes')].filter(b => b.getAttribute('data-warnkey') === 'it:0.0') }
+      expect(html().length).toBe(3); await turnTo(kind); await tick()
+      expect([boxes(WEEK).length, document.querySelectorAll(`${WEEK} .intimes[data-warnkey="it:0.0"]`).length, html().length]).toEqual([0, 0, 0]); expect(lines(), 'kept').toEqual(was)
+      await turnTo(null); await tick(); expect(boxes(WEEK).map(bolds)).toEqual([['06:00'], ['06:30']]); expect(html().length).toBe(3)
     })
-    /* the bold goes with the wave's kind, and the amendment marks are for words that changed */
-    it.each([['turned SC', false], ['turned back from SC', true]])('a wave %s on a published day: only the line whose words changed is marked', async (_n, sc) => {
-      const turn = (on: boolean) => act(async () => { if (on) Object.assign(W0(), { standalone: true, kind: 'sc' }); else { delete W0().standalone; delete W0().kind } notify() })
-      await turn(sc); await tick(); await publish()
-      await put(WEEK, 1, 'WX 0645'); const marks = () => boxes(WEEK).map(b => b.getAttribute('data-aln')); expect(marks()).toEqual([null, '1'])
-      await turn(!sc); await tick(); expect(marks()).toEqual([null, '1'])
+    it('D4425: the published page keeps the lines of the wave it issued; the change made before the turn is still marked after it is turned back', async () => {
+      await publish(); await put(WEEK, 1, 'WX 0645'); const marks = () => boxes(WEEK).map(b => b.getAttribute('data-aln')); expect(marks()).toEqual([null, '1'])
+      await turnTo('sc'); await tick(); expect(marks()).toEqual([])
+      { const d = document.createElement('div'); d.innerHTML = viewDayHTML(0); expect(d.querySelector('.intimes')!.textContent).toContain('WX 06:30') }
+      await turnTo(null); await tick(); expect(marks()).toEqual([null, '1'])
     })
   })
 
