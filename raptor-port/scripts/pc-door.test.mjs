@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as doorway from './pc-door.mjs'
-import { createPC, requireExclusive, startHeavy } from './pc-places.mjs'
+import { createPC, requireExclusive, startHeavy, tryWriter } from './pc-places.mjs'
 import setupBrowser from './pc-places.mjs'
 import setupUnits from './pc-record.mjs'
 import { status, tryTake } from './gatelock.mjs'
@@ -647,4 +647,33 @@ test('last 3.4: vitest list is known for the files it loads, whatever was typed'
   assert.deepEqual(pc.snapshot().light.map(x => x.kind), ['unit file'])
   await done()
   assert.ok(root)
+})
+
+// ---- the read of the fixes, its second seat (chat 555), each first shown failing ------------------------------------------
+test('last 2.8: the document self-test never gets the PC through exec, whatever starts it, nor a check of a folder moved to', t => {
+  const dir = folder(t), S = 'node scripts/docsize-selftest.mjs'
+  fs.writeFileSync(join(dir, 'check.cmd'), '@echo off\r\n' + S + '\r\n')
+  fs.writeFileSync(join(dir, 'check.sh'), S + '\n')
+  for (const c of [`cmd /c "${S}"`, `cmd /d /s /c "${S}"`, `powershell -NoProfile -Command "${S}"`, 'call ' + S, 'start /b ' + S, 'start /wait /b ' + S, 'npx node scripts/docsize-selftest.mjs', 'cmd /c check.cmd', 'call check.cmd', 'bash < check.sh',
+    'node --import x scripts/docsize-selftest.mjs', 'node -r ./x.cjs scripts/docsize-selftest.mjs'])
+    assert.equal(wholeCheck([c], undefined, dir), 'document self-test', c)
+  for (const c of ['cmd /c "node x.mjs scripts/docsize-selftest.mjs"', 'call x.cmd', 'start scripts/docsize-selftest.mjs', 'npx prettier scripts/docsize-selftest.mjs']) assert.equal(wholeCheck([c], undefined, dir), 'other', c)
+  // from a folder in no checkout, a command that first moves into one is that checkout's
+  const cwd = checkout(t).replaceAll('\\', '/'), away = folder(t)
+  pcWorld(t)
+  for (const c of [`cd ${cwd} && npm run perf`, `cd "${cwd}" && ${S}`]) {
+    const r = node([GATELOCK, 'exec', 't — m', '--in', away, '--', c])
+    assert.equal(r.status, 2, r.all)
+    assert.match(r.all, /^PC DOOR — NOT RUN HERE/m)
+  }
+})
+test('last 2.12: a build that waits only for a busy record is not told it waits for the PC', async t => {
+  const { root } = pcWorld(t), said = []
+  let release
+  const pc = createPC({ ...quiet, log: line => { said.push(line); release?.() } })
+  fs.mkdirSync(root, { recursive: true })
+  release = tryWriter(root, 'writer')
+  const ticket = await pc.book({ type: 'light', kind: 'build' })
+  if (ticket.id) await pc.close?.(ticket.id, true)
+  assert.equal(said[0], 'WAIT — build waiting for PC record busy')
 })

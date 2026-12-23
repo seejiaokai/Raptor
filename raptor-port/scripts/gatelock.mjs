@@ -47,7 +47,7 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
-import { booksItself, door, firstWaiting, InvalidBooking, isWaiting, joinLine, leaveLine, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
+import { booksItself, door, firstWaiting, InvalidBooking, isWaiting, joinLine, leaveLine, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -902,7 +902,7 @@ async function main() {
     const kind = wholeCheck(parts)
     // A frozen copy has no branch: the words the chat gave say whose it is.
     const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: cmd, branch, session: mySession(), chat }
-    const asked = door(kind, { why: typed, branch, command: cmd })
+    const asked = door(kind, { why: typed, cwd: movedTo(parts), branch, command: cmd })
     if (!asked.run) { noteRefused(recordRoot(), { ...told, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
     // On stderr: a caller may be reading the command's own output.
     if (asked.why === 'no-route') console.error('gatelock: this command is not read: anything inside it that GitHub can run will be refused (D4430)')

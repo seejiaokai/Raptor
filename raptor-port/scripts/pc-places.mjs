@@ -438,7 +438,7 @@ export function createPC(options = {}) {
       if (!waitingForRecord && (now() >= end || on.freeIn > end-now()))
         throw new PcBusy(say.gaveUp({ job: job.testFile ? 'test file' : job.type, kind: job.kind, on, waited: spent+now()-began, files: job.files, early: now() < end }))
       if (now() >= report || failures === 1) {
-        log(waitingForRecord ? 'WAIT — '+(job.kind || job.type)+' waiting for '+ticket.problem : say.waiting(job.kind || job.type,on))
+        log(waitingForRecord || ticket.problem && !ticket.on ? 'WAIT — '+(job.kind || job.type)+' waiting for '+ticket.problem : say.waiting(job.kind || job.type,on))
         report = now()+MINUTE
       }
       await sleep(1000)
@@ -626,7 +626,7 @@ export function requireExclusive(command, kind = 'other') {
   const { inside, asked, facts } = askHere(kind, { command })
   if (inside && asked.run) return noteInside(undefined, kind)
   noteRefused(recordRoot(), { kind, way: asked.way, what: command, branch: facts.branch, session: mySession() })
-  console.error(asked.run ? say.needsLock(facts) : asked.text)
+  console.error(asked.run ? say.needsLock({ ...facts, found: asked.why }) : asked.text)
   process.exit(1)
 }
 // What a runner inside a hold is about to do, asked of the door: refused, it throws and nothing runs.

@@ -29,7 +29,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
-import { NODE_VALUED, REDIRECT, SELF_TEST, commandIndex, door, fedScript, files, launches, nodeTests, nodeTestFiles, opensBrowser, parse, redirectAt, say, scriptNeedsLock,
+import { NODE_VALUED, REDIRECT, VALUED, commandIndex, door, fedScript, files, launches, nodeTests, nodeTestFiles, opensBrowser, parse, redirectAt, runsSelfTest, say, scriptNeedsLock,
   scriptOf, sendName, note, recordRoot } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
@@ -81,7 +81,7 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
     }
     if (w[0] === 'eval' && w.length > 1 && depth < 3) { out.push(...steps(w.slice(1).join(' '), here, tool, depth + 1, vars)); continue; }
     const si = w.findIndex((x) => SHELL.test(basename(x)));
-    const ci = si >= 0 ? w.findIndex((x, j) => j > si && /^(-c|-lc|-ic|-command|\/c)$/i.test(x)) : -1;
+    const ci = si >= 0 ? w.findIndex((x, j) => j > si && /^(-c|-lc|-ic|-command|\/\/?c)$/i.test(x)) : -1;
     if (ci > 0 && w[ci + 1] && depth < 3) {
       out.push(...steps(w.slice(ci + 1).join(' '), here, /^(pwsh|powershell)/i.test(basename(w[si])) ? 'PowerShell' : 'Bash', depth + 1, vars));
       continue;
@@ -92,7 +92,7 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
     let typedKey = !!keyed
     if (ps) {
       if (/^\$env:RAPTOR_GATE_HOLDER\s*=/i.test(w.join(' '))) typedKey = true
-      if (/^\$env:CI\s*=/i.test(w.join(' '))) vars.ci = '1'
+      if (/^\$env:CI\s*=/i.test(w.join(' '))) vars['env:ci'] = '1'
     } else {
       if (w.slice(0, commandIndex(w)).some(arg => arg.startsWith('RAPTOR_GATE_HOLDER='))) typedKey = true
     }
@@ -218,13 +218,16 @@ function needAt(w, p, cwd, warn, seen) {
     return job.type === 'browser' ? 'free' : held(job.kind)
   }
   function unitNeed(names) {
-    if (!names.length) return held('unit suite')
-    // A folder or part of a name is counted by vitest, whose own setup then asks the door with the real list.
-    if (names.length === 1 || !names.every(f => TEST_FILE.test(sendName(f)))) return 'free'
+    if (!names.length && !w.some((x, i) => /^--changed(?:=|$)/.test(x) && !VALUED.test(w[i - 1]))) return held('unit suite')
+    // A folder, part of a name or --changed is counted by vitest, whose own setup then asks the door with the real list.
+    const whole = names.length > 0 && names.every(f => TEST_FILE.test(sendName(f)))
+    seen.byVitest = !whole
+    if (!whole || names.length === 1) return 'free'
     return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
   }
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
   // Handed their files by another program: what to run them with is not on the line.
+  if (runsSelfTest(w, p)) return held('document self-test')
   if (nodeTests(w, p) > 1) return held('node tests', { handed: nodeTestFiles(w, p) == null || !/^node$/.test(t) })
   if (t === 'npm' || t === 'pnpm') {
     const job = npmCommand(w.slice(p+1))
@@ -243,7 +246,7 @@ function needAt(w, p, cwd, warn, seen) {
     }
     const kind = { 'e2e:board': 'chosen browser files', 'smoke:tracker': 'Tracker smoke', perf: 'speed check', 'probes:adapted': 'adapted probes' }[script]
     if (kind) return held(kind);
-    if (['build','build:powerapps','pc'].includes(script)) return 'free';
+    if (['build','build:powerapps','pc'].includes(script)) { seen.build = true; return 'free'; }
     return null;
   }
   if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn, seen); }
@@ -273,7 +276,6 @@ function needAt(w, p, cwd, warn, seen) {
     }
     a = a?.replace(/\\/g,'/')
     if (!a || /(?:^|\/)scripts\/(?:ci\/walk-send|gatelock|pc-places)\.mjs$/i.test(a)) return null
-    if (SELF_TEST.test(a)) return held('document self-test')
     // The runners by their own files: what `npx` starts.
     const runner = /(?:^|\/)node_modules\/(?:(vitest)\/vitest\.mjs|(?:@playwright\/test|playwright)\/cli\.js)$/.exec(a)
     if (runner) return needAt([runner[1] ?? 'playwright', ...w.slice(w.findIndex((x, i) => i > p && x.replace(/\\/g, '/') === a) + 1)], 0, cwd, warn, seen)
@@ -332,10 +334,18 @@ function launcherFor(top) {
 /* Does a small job really book its place? Its runner books nothing with CI set, with settings of its own, or in a folder that
    has no booking code: beside another chat's check such a job would run uncounted, however it was started. */
 const OWN_SETTINGS = /^(?:--(?:no-config|config|root|workspaces?|global-?setup)|-c|-r|-w)(?:=|$)/i
+function hidesItself(step, build) {
+  // A shell variable merely named ci reaches no program.
+  if (step.w.some(x => /^(?:\$env:)?CI=/i.test(x)) || ['CI', 'env:ci'].some(k => k in (step.vars ?? {}))) return true
+  // What follows a build's `--` is the build's own; an option's value is not an option.
+  const w = step.w, end = build && w.includes('--') ? w.indexOf('--') : w.length
+  for (let i = commandIndex(w); i < end; i++) {
+    if (OWN_SETTINGS.test(w[i])) return true
+    if (VALUED.test(w[i])) i++
+  }
+  return false
+}
 function countsItself(step, deps) {
-  if (step.w.some(x => /^(?:\$env:)?CI=/i.test(x)) || Object.keys(step.vars ?? {}).some(k => /^(?:\$?env:)?ci$/i.test(k))) return false
-  const p = commandIndex(step.w)
-  if (step.w.slice(p).some(x => OWN_SETTINGS.test(x))) return false
   if (!deps.top || !deps.hasPC) return true
   const npm = step.w.findIndex(x => /^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
   const prefix = npm >= 0 && npmCommand(step.w.slice(npm + 1)).prefix
@@ -382,11 +392,13 @@ function lockVerdict(step, deps, tool, warn, waits) {
   const mine = !!(member && cur && first.split(' — ')[0].trim() === cur &&
     (!session || !owner || owner === 'unknown' || session === owner));
   // FULL's shared lock is held like any other chat's (ownership plan piece 4, D4030).
-  if (need === 'free' && (!live || mine)) return null;
+  const hidden = need === 'free' && hidesItself(step, seen.build)
+  // What vitest would have counted, and now will not, may be the whole suite.
+  if (need === 'free' && (!live || mine)) return hidden && seen.byVitest && !mine ? say.uncounted() : null;
   if (need === 'held' && mine) return null;
   const holder = live && !mine && { who: first, since: startedOf(live), ageMs: live.ageMs };
   // A small job books for itself: where the call can last the wait, it is let through and waits its turn there.
-  if (need === 'free') return !countsItself(step, deps) ? say.uncounted(holder) : waits ? null : say.smallJob(holder);
+  if (need === 'free') return hidden || !countsItself(step, deps) ? say.uncounted(holder) : waits ? null : say.smallJob(holder);
   const dir = step.cwd ? String(step.cwd).replace(/\\/g, '/') : '';
   const { set, leftOut } = settings(step.w, step.q, tool);
   const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur || '<branch>', command: runPart(step.w, step.q, tool, seen), held: holder, leftOut,
@@ -394,7 +406,7 @@ function lockVerdict(step, deps, tool, warn, waits) {
     launcher: launcherFor(deps.top && deps.top(step.cwd)) }
   const asked = door(seen.kind ?? 'other', facts)
   deps.note?.({ event: 'refused', by: 'guard', kind: seen.kind ?? 'other', way: asked.way ?? null, what: facts.command, branch: cur || undefined, session })
-  return asked.run ? say.needsLock(facts) : asked.text
+  return asked.run ? say.needsLock({ ...facts, found: asked.why }) : asked.text
 }
 
 /** The verdict for one tool call: { refuse } or { note } or null. `deps` reads git, GitHub and the lock. */

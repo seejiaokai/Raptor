@@ -271,7 +271,9 @@ export const say = {
   send: (port, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${names.join(' ')}"`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
-  uncounted: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
+  uncounted: held => !held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
+    'Run it plainly from raptor-port: it runs, or says how GitHub can.' :
+    `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
     'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.',
   refused(kind, route, facts) {
     const { files, filtered, port } = facts, sends = route === 'send' && splitSends(files)
@@ -299,7 +301,8 @@ export const say = {
     else lines.push(`Only if it must run on this PC, with a true reason (${list(REASONS)}):`, '  ' + say.exec({ ...facts, why: '<private|windows|timing>' }))
     return lines.join('\n')
   },
-  needsLock: facts => 'LOCK GUARD (D4430): a full check run needs the PC to itself, and GitHub cannot run this one yet. In the background: ' + say.exec(facts) +
+  needsLock: facts => 'LOCK GUARD (D4430): a full check run needs the PC to itself' + ({ 'no-route': ', and GitHub cannot run this one yet',
+    copy: ', and GitHub cannot take this folder (only a checkout that shares a commit with main)' }[facts.found] ?? '') + '. In the background: ' + say.exec(facts) +
     (facts.leftOut ? `\n${facts.leftOut} is left out of that line: with it set a run hides itself from the count.` : '') +
     (facts.held ? '\nHeld now by ' + say.holder(facts.held) + '.' : '') +
     '\nIt waits up to 5 minutes and keeps its place. One test file at a time needs no lock. Cannot take the lock from here? Name it in your report for the host.',
@@ -333,14 +336,23 @@ export function booksItself(parts, { cwd = process.cwd(), env = process.env, one
   if (w[at] === 'vitest') return w[at + 1] === 'run'
   return w[at] === 'playwright' && w[at + 1] === 'test' && oneBrowserFile(w.slice(at + 2))
 }
+const MOVED = /^\s*cd\s+(?:\/d\s+)?(?:"([^"]*)"|([^\s"&|;]+))\s*&&\s*/i
+/** The folder a command given to exec runs in: its own, after any `cd … &&` it opens with. */
+export function movedTo(parts, cwd = process.cwd()) {
+  let text = parts.join(' ')
+  for (let m; (m = MOVED.exec(text)); text = text.slice(m[0].length)) cwd = resolve(cwd, m[1] ?? m[2])
+  return cwd
+}
 /** A command that is, word for word, a check the pull request's run covers meets the door before the PC is closed for it
  *  (after a `cd`, too). The document self-test asks no door of its own, so it is looked for in the whole of the command, and in
  *  a script file it runs: nothing inside the hold would refuse it. */
 export function wholeCheck(parts, wholeBrowserSuite = allBrowserTests, cwd = process.cwd()) {
   const text = parts.join(' ').trim()
   // A Windows path is read as it stands.
-  if (/docsize-selftest|\.(?:sh|bash|ps1|cmd|bat)\b/i.test(text) && needsLock(slash(text), 'Bash', name => readFileSync(resolve(cwd, name), 'utf8')) === SELF) return SELF
-  const w = toolOf(plainWords(parts.length > 1 ? parts : [text.replace(/^(?:cd\s+(?:\/d\s+)?(?:"[^"]*"|[^\s"&|;]+)\s*&&\s*)+/i, '')]))
+  if (/docsize-selftest|\.(?:sh|bash|ps1|cmd|bat)\b/i.test(text) && needsLock(slash(text), 'Bash', name => readFileSync(resolve(movedTo(parts, cwd), name), 'utf8')) === SELF) return SELF
+  let own = text
+  while (MOVED.test(own)) own = own.replace(MOVED, '')
+  const w = toolOf(plainWords(parts.length > 1 ? parts : [own]))
   if (!w) return 'other'
   const script = w[0] === 'npm' && w[1] === 'run' && w[2]
   const args = script ? w.slice(w[3] === '--' ? 4 : 3) : w[0] === 'npx' && w[1] === 'playwright' && w[2] === 'test' ? w.slice(3) : null
@@ -504,6 +516,8 @@ const LAUNCHERS = {
   env: { valued: /^(?:-u|--unset|-C|--chdir)$/ },
   nice: { valued: /^(?:-n|--adjustment)$/ },
   stdbuf: { valued: /^(?:-[ioe]|--(?:input|output|error))$/ },
+  ionice: { valued: /^(?:-[cnpPu]|--(?:class|classdata|pid|pgid|uid))$/ },
+  exec: { valued: /^-a$/ }, setsid: {}, winpty: {}, call: {},
 }
 /** Where the command itself stands: after the words that only launch the next one. */
 export function commandIndex(w) {
@@ -515,9 +529,10 @@ export function commandIndex(w) {
     const tool = Object.hasOwn(LAUNCHERS, w[p]) && LAUNCHERS[w[p]];
     if (!tool) break;
     p++;
-    while (p < w.length && w[p].startsWith('-')) p += tool.valued.test(w[p]) ? 2 : 1;
+    while (p < w.length && w[p].startsWith('-')) p += tool.valued?.test(w[p]) ? 2 : 1;
     p += tool.words ?? 0;                                                 // timeout <seconds> <command>
   }
+  if (/^npx(?:\.cmd)?$/i.test(w[p]) && /^node(?:\.exe)?$/i.test(w[p + 1])) p++;
   return p;
 }
 
@@ -548,6 +563,17 @@ function oneByOne(tool, own, rest) {
   const line = own.join(' ')
   return /(?:^| )(?:-[nL] ?1|--max-(?:args|lines)[= ]1|-I ?\S+|--replace(?:=\S+)?)(?= |$)/.test(line) && !/(?:^| )(?:-P|--max-procs)/.test(line)
 }
+/* What a `start` hands on, from node's own word: PowerShell's Start-Process and cmd's start. Null: not one, or no node in it. */
+function started(w, p) {
+  if (!/^(?:start-process|saps|start)$/.test(programAt(w, p))) return null
+  const words = []
+  for (let i = p + 1; i < w.length; i++) {
+    if (/^-(?:WorkingDirectory|RedirectStandard\w+|WindowStyle|Verb|Credential)$/i.test(w[i])) i++
+    else if (!/^[-/][A-Za-z]+$/.test(w[i])) words.push(...w[i].split(/[\s,@]+/).filter(Boolean))
+  }
+  const at = words.findIndex((_, i) => nodeAt(words, i))
+  return at < 0 ? null : words.slice(at)
+}
 /** The same count for the command at `p`, and for one that hands node its files: xargs, find -exec (what they hand over is
  *  not on the line, so it cannot be counted) and PowerShell's Start-Process. */
 export function nodeTests(w, p) {
@@ -556,32 +582,42 @@ export function nodeTests(w, p) {
     const at = w.findIndex((_, i) => i > p && nodeAt(w, i) && nodeTestFiles(w, i) != null)
     return at < 0 ? null : oneByOne(tool, w.slice(p + 1, at), w.slice(at + 1)) ? 1 : Infinity
   }
-  if (tool === 'start-process' || tool === 'saps') {
-    const words = []
-    for (let i = p + 1; i < w.length; i++) {
-      if (/^-(?:WorkingDirectory|RedirectStandard\w+|WindowStyle|Verb|Credential)$/i.test(w[i])) i++
-      else if (!/^-[A-Za-z]+$/.test(w[i])) words.push(...w[i].split(/[\s,@]+/).filter(Boolean))
-    }
-    const at = words.findIndex((_, i) => nodeAt(words, i))
-    return at < 0 ? null : nodeTestFiles(words, at)
-  }
-  return nodeAt(w, p) ? nodeTestFiles(w, p) : null
+  const words = started(w, p)
+  return words ? nodeTestFiles(words, 0) : nodeAt(w, p) ? nodeTestFiles(w, p) : null
 }
-export const SELF_TEST = /(?:^|[\\/])docsize-selftest\.mjs$/i
 const SELF = 'document self-test'
+/** Is this node running the document self-test? */
+export function runsSelfTest(all, from) {
+  const words = started(all, from), w = words ?? all, p = words ? 0 : from
+  if (!nodeAt(w, p)) return false
+  for (let i = p + 1; i < w.length; i++) {
+    if (/^(?:-e|-p|--eval|--print)(?:=|$)/.test(w[i])) return false
+    if (NODE_VALUED.test(w[i])) i++
+    else if (!w[i].startsWith('-')) return /(?:^|[\\/])docsize-selftest\.mjs$/i.test(w[i])
+  }
+  return false
+}
+/* The command a shell is given on its own line (`bash -c "…"`, `cmd /c …`, `powershell -Command …`), or null. */
+function innerCommand(w, p) {
+  const shell = programAt(w, p), posix = /^(?:bash|sh|zsh)$/.test(shell)
+  const flag = posix ? /^-l?c$/ : shell === 'cmd' ? /^\/\/?[ck]$/i : /^(?:powershell|pwsh)$/.test(shell) ? /^-c(?:ommand)?$/i : null
+  const at = flag ? w.findIndex((x, i) => i > p && flag.test(x)) : -1
+  if (at < 0 || w.slice(p, at).some(x => /^-f(?:ile)?$/i.test(x))) return null
+  return posix ? w[at + 1] : w.slice(at + 1).join(' ')
+}
 /* Which of the two things that ask nobody a command line holds: the document self-test before node's own tests, several at
    once, since GitHub can run the first. `open`: how the script files it runs are read; none is, inside a script. */
 function needsLock(line, tool, open) {
   let found = null
   const seen = kind => { if (kind && found !== SELF) found = kind }
-  const read = (text, depth) => { for (const { w: all, q, sub } of parse(text, tool)) {
+  const read = (text, depth) => { for (const { w: all, q, sub, pipeIn } of parse(text, tool)) {
     if (depth < 3) for (const t of sub) read(t, depth + 1)
     const end = redirectAt(all, q), w = end < 0 ? all : all.slice(0, end), p = commandIndex(w)
-    const inner = /^(?:bash|sh|zsh)$/.test(programAt(w, p)) && w[w.findIndex((x, i) => i > p && /^-l?c$/.test(x)) + 1 || w.length]
+    const inner = innerCommand(w, p)
     if (inner) { if (depth < 3) read(inner, depth + 1); continue }
-    if (nodeAt(w, p) && SELF_TEST.test(w.slice(p + 1).find(x => !x.startsWith('-')) ?? '')) seen(SELF)
+    if (runsSelfTest(w, p)) seen(SELF)
     else if (nodeTests(w, p) > 1) seen('node tests')
-    else if (open) { const file = scriptOf(w, p); try { if (file) seen(scriptNeedsLock(open(file), file)) } catch {} }
+    else if (open) { const file = scriptOf(w, p) ?? fedScript(all, p, pipeIn); try { if (file) seen(scriptNeedsLock(open(file), file)) } catch {} }
   } }
   read(line, 0)
   return found
@@ -597,13 +633,15 @@ export function scriptOf(w, p) {
   const rest = w.slice(p + 1)
   if (tool === 'powershell' || tool === 'pwsh') return rest.find(x => SCRIPT.test(x)) ?? null
   if (!/^(?:bash|sh|zsh|source|\.)$/.test(tool)) return null
-  return rest.find((x, i) => !/^[-+]/.test(x) && !/^[-+][oO]$/.test(rest[i - 1] ?? '')) ?? null
+  const at = rest.findIndex((x, i) => !/^[-+]/.test(x) && !/^[-+][oO]$/.test(rest[i - 1] ?? ''))
+  // with -s the script is what it is fed, and the words are that script's own
+  return at < 0 || rest.slice(0, at).some(x => /^-[a-z]*s$/.test(x)) ? null : rest[at]
 }
-/** The script a shell is fed when it names none: `bash < x.sh`, `cat x.sh | bash`. Or null. */
+/** The script a shell is fed when it names none: `bash < x.sh`, `cat x.sh | bash`, `head -20 x.sh | bash`. Or null. */
 export function fedScript(all, p, pipeIn = '') {
   if (!/^(?:bash|sh|zsh|pwsh|powershell)$/.test(programAt(all, p))) return null
   const at = all.findIndex(x => /^<(?!<)/.test(x))
-  const name = at < 0 ? /(?:^|\|\s*)\s*cat\s+["']?([^\s|;&"']+)["']?\s*\|\s*$/.exec(pipeIn)?.[1] : all[at].slice(1) || all[at + 1]
+  const name = at < 0 ? /(?:^|\|\s*)\s*(?:cat|head|tail|type|gc|get-content)\s+(?:-\S+\s+(?:\d+\s+)?)*["']?([^\s|;&"']+)["']?\s*\|\s*$/i.exec(pipeIn)?.[1] : all[at].slice(1) || all[at + 1]
   return name && SCRIPT.test(name) ? name : null
 }
 /** Did a check that was started from another program not run at all? Break scripts judge by a failed run: a refusal or a wait

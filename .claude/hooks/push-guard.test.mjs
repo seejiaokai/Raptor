@@ -848,3 +848,48 @@ test('last 3.8: node test files handed over one at a time are small jobs, one af
     "find scripts -name '*.test.mjs' -exec node --test {} +", "find scripts -name '*.test.mjs' -exec node --test a.test.mjs {} \\;"])
     assert.match(verdict(call(c), world())?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)/, c)
 })
+
+// ---- the read of the fixes, its second seat (chat 555), each first shown failing --------------------------------------------
+test('last 2.3: a folder of unit tests is never let through where vitest would not count it, the PC free or not', () => {
+  const ask = (command, tool_name = 'Bash') => verdict({ tool_name, cwd: PORT, tool_input: { command, run_in_background: true } }, world())
+  for (const c of ['CI=1 npx vitest run src/ui', 'CI=1 npx vitest run elogwho pc-record', 'export CI=1; npm test -- src/ui', 'env CI=true npx vitest run src/engine/elog', 'npx vitest run src/ui --config D:/x/other.config.ts',
+    'npx vitest run src/ui --root=../x', 'CI=1 npx vitest related src/a.ts', 'CI=1 npx vitest run --changed', 'CI=1 node node_modules/vitest/vitest.mjs run src/ui'])
+    assert.match(ask(c)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\): .*would not be counted/, c)
+  assert.match(ask("$env:CI='1'; npx vitest run src/ui", 'PowerShell')?.refuse ?? 'let through', /would not be counted/)
+  // counted by vitest itself, or one small job
+  for (const c of ['npx vitest run src/ui', 'npx vitest run elogwho pc-record', 'npx vitest related src/a.ts', 'CI=1 npx vitest run src/a.test.ts', 'CI=1 npm run build', 'npx vitest run src/ui -t "--config"'])
+    assert.equal(ask(c), null, c)
+})
+test('last 2.8: the document self-test is known behind the words that only start it', t => {
+  const dir = scripts(t, { 'pre.sh': 'node --import ./pre.mjs scripts/docsize-selftest.mjs\n' })
+  for (const [tool_name, command] of [['Bash', 'bash pre.sh'], ['Bash', 'npx node scripts/docsize-selftest.mjs'], ['Bash', 'cmd //c "node scripts/docsize-selftest.mjs"'], ['PowerShell', 'cmd /c "node scripts/docsize-selftest.mjs"'],
+    ['PowerShell', "Start-Process node 'scripts/docsize-selftest.mjs'"]])
+    assert.match(verdict({ tool_name, cwd: dir, tool_input: { command } }, world())?.refuse ?? 'let through', /D4430/, command)
+})
+test('last 2.9: several node test files are seen behind the other words that start them', t => {
+  const dir = scripts(t, { 'x.sh': 'node --test a.test.mjs b.test.mjs\n', 'one.sh': 'node --test a.test.mjs\n' })
+  const ask = (command, tool_name = 'Bash') => verdict({ tool_name, cwd: dir, tool_input: { command } }, world())
+  const T = 'node --test a.test.mjs'
+  for (const c of ['cat x.sh | bash -s -- a', 'bash -s a < x.sh', 'head -20 x.sh | bash', 'cmd //c "' + T + ' b.test.mjs"', ...['winpty', 'exec', 'setsid', 'setsid -w', 'ionice -c 3', 'ionice -c3'].map(x => `${x} ${T} b.test.mjs`)])
+    assert.match(ask(c)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)/, c)
+  for (const c of ["start node '--test a.test.mjs b.test.mjs'", "start node '--test','a.test.mjs','b.test.mjs'", 'cmd /c "' + T + ' b.test.mjs"'])
+    assert.match(ask(c, 'PowerShell')?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)/, c)
+  for (const c of ['cat one.sh | bash -s -- a', 'bash -s a < one.sh', 'head -20 one.sh | bash', 'head x.sh', 'cmd //c "' + T + '"', 'exec ' + T, 'setsid ' + T, 'ionice -c 3 ' + T, 'exec 3>&1', 'exec', 'bash -s', 'start notes.txt', 'npx node x.mjs'])
+    assert.equal(ask(c), null, c)
+  assert.equal(ask("start node '--test a.test.mjs'", 'PowerShell'), null)
+})
+test('last 2.11: --changed alone is counted by vitest, never read as the whole suite', () => {
+  for (const c of ['npx vitest run --changed', 'npx vitest run --changed=HEAD~1', 'npm test -- --changed']) assert.equal(verdict(call(c, PORT), world()), null, c)
+  for (const c of ['npx vitest run', 'npx vitest run -t "--changed"']) assert.ok(refused(verdict(call(c, PORT), world())), c)
+})
+test('last 2.12: only what hides a small job is refused beside a check, and a folder GitHub cannot take is named', () => {
+  const lock = { owner: 'claude/other — e2e\nstarted: ' + new Date(Date.now() - 60_000).toISOString() + '\nholder-pid: ' + process.ppid, ageMs: 1000 }
+  const ask = (command, tool_name = 'Bash') => verdict({ tool_name, cwd: PORT, tool_input: { command, run_in_background: true } }, world({ lock }))
+  for (const c of ['ci=5; npm run build', 'npx vitest run src/a.test.ts -t "-c"', 'npm run build -- -c x', 'npx playwright test e2e/geometry.spec.ts -g "-c"']) assert.equal(ask(c)?.refuse, undefined, c)
+  assert.equal(ask('$ci = 5; npm run build', 'PowerShell')?.refuse, undefined)
+  for (const c of ['CI=1; npm run build', 'npx vitest run src/a.test.ts -c x.ts', 'npx vitest run src/a.test.ts -t x --config x.ts']) assert.match(ask(c)?.refuse ?? 'let through', /would not be counted/, c)
+  const away = verdict(call('npm run perf', tmpdir()), world()).refuse
+  assert.match(away, /GitHub cannot take this folder/)
+  assert.doesNotMatch(away, /cannot run this one yet/)
+  assert.match(verdict(call('node --test a.test.mjs b.test.mjs', PORT), world()).refuse, /GitHub cannot run this one yet/)
+})
