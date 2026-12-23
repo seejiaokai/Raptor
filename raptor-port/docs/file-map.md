@@ -1,16 +1,33 @@
 # The file map — where each source file lives and what it does
 
+23 Dec 26 on `claude/db-limits-test-398` (chat 541 — [DB-LIMITS-TEST], first look, the fourth design; D4383).
+
+| File in `scripts/limits/` | What it does |
+|---|---|
+| `limits-first-look-kinds.test.mjs` | Holds the table of what the browser may say of a request after what the stop last did with it, and makes a test of every cell. Also what may stand beside the sign-in tab. No browser. |
+| `limits-first-look-kinds-window.test.mjs` | Checks in a real browser that a frame of any sort or a pop-up trips the stop, and that a page without them still signs in. |
+| `limits-first-look-list-6.test.mjs` | Fires the list's rows 6, 16, 26 and so on after every reading of a first look. |
+| `limits-first-look-list-7.test.mjs` | Fires the list's rows 7, 17, 27 and so on after every reading of a first look. |
+| `limits-first-look-list-8.test.mjs` | Fires the list's rows 8, 18, 28 and so on after every reading of a first look. |
+| `limits-first-look-list-9.test.mjs` | Fires the list's rows 9, 19, 29 and so on after every reading of a first look. |
+| `limits-first-look-list-10.test.mjs` | Fires the list's rows 10, 20, 30 and 40 after every reading of a first look. |
+| `fable-design3-541.test.mjs` | Checks that a refused or withheld file reported as answered or finished trips the stop, and that a page finds no `fetchLater`. |
+| `standin1-design3-541.test.mjs` | Checks the clear-up command typed as the window opens, every value of his private file, and a trip of a run that stops. One accepted fault stands as to do. |
+| `standin2-design3-541.test.mjs` | Checks a late answer, a redirect let go and a request still unanswered, each reported as finished. |
+| `standin2-design3-541-window.test.mjs` | Checks in a real browser that a sandboxed frame never ends in `DONE`, also with the window's lock taken away. |
+| `security-design3-541.test.mjs` | Checks in a real browser a sandboxed frame, a report that a server orders, and a message left behind; and without one an answer kept back. |
+
 23 Dec 26 on `claude/db-limits-test-398` (chat 541 — [DB-LIMITS-TEST], first look, the third design; D4382).
 
 | File in `scripts/limits/` | What it does |
 |---|---|
 | `limits-first-look-verdict.test.mjs` | Checks the end of a first look without a browser: his approvals read last, nothing between the last wait and the note, and every trip printed, also after `DONE`. |
-| `limits-first-look-list.test.mjs` | Holds the list of 32 events that can still turn `DONE` into a stop, and the made-up run they are fired in. By itself it checks that the parts hold every row once. |
-| `limits-first-look-list-1.test.mjs` | Fires the list's rows 1, 6, 11 and so on after every reading of a first look. |
-| `limits-first-look-list-2.test.mjs` | The same for rows 2, 7, 12 and so on. |
-| `limits-first-look-list-3.test.mjs` | The same for rows 3, 8, 13 and so on. |
-| `limits-first-look-list-4.test.mjs` | The same for rows 4, 9, 14 and so on. |
-| `limits-first-look-list-5.test.mjs` | The same for rows 5, 10, 15 and so on. |
+| `limits-first-look-list.test.mjs` | Holds the list of 47 events that can still turn `DONE` into a stop, and the made-up run they are fired in. By itself it checks that the parts hold every row once. |
+| `limits-first-look-list-1.test.mjs` | Fires the list's rows 1, 11, 21 and so on after every reading of a first look. |
+| `limits-first-look-list-2.test.mjs` | The same for rows 2, 12, 22 and so on. |
+| `limits-first-look-list-3.test.mjs` | The same for rows 3, 13, 23 and so on. |
+| `limits-first-look-list-4.test.mjs` | The same for rows 4, 14, 24 and so on. |
+| `limits-first-look-list-5.test.mjs` | The same for rows 5, 15, 25 and so on. |
 | `astra1-redesign-528.test.mjs` | Checks the whole command when an approval changes, a refused file finishes or the stop's line is lost. Two accepted faults stand as to do. |
 | `astra2-redesign-528.test.mjs` | Checks the same through the visit, and the five page moves. Two accepted faults stand as to do. |
 | `security-redesign-528.test.mjs` | Checks when a page that the stop opened counts as a lost answer. One accepted fault stands as to do. |

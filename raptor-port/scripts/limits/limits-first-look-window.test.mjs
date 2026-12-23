@@ -274,21 +274,26 @@ test('B12 '+(hops+1)+' redirects in a row',limit,async t=>{
   assert.deepEqual(await s.run(),[result])
   assert.equal(s.arrivals.includes('signin GET /hop'+hops),hops===4)
 })
-test('B13 another tab, a pop-up and a frame reach nothing',limit,async t=>{
+// D4383. In a first look the window holds the one tab with its one frame. Each of the three used to reach nothing and
+// leave the sign-in to end DONE. Each now trips the stop as it appears, and still reaches nothing.
+for(const [name,body,act] of [['a frame','<iframe src="/frame"></iframe>',async()=>{}],
+  ['a pop-up','<button onclick="window.open(\'/popup\')">More</button>',async({page})=>{await page.getByText('More').click()}],
+  ['another tab','',async({context})=>{
+    const extra=await context.newPage()
+    for(const address of [login+'/tab',url+'/',relay+'/',maker+home]) await extra.goto(address).catch(()=>{})
+  }]])
+test('B13 '+name+' trips the stop, and reaches nothing',limit,async t=>{
   const s=await setup(t,{byHand:true,at(x) {
     if(x.label!=='signin GET /authorize') return false
-    x.html('<iframe src="/frame"></iframe><button onclick="window.open(\'/popup\')">More</button>'+post('/login','Next'))
+    x.html(body+post('/login','Next'))
     return true
   }})
   assert.deepEqual(await s.run(async()=>{
-    const {page,context}=s,extra=await context.newPage()
-    for(const address of [login+'/tab',url+'/',relay+'/',maker+home]) await assert.rejects(extra.goto(address))
-    const popup=context.waitForEvent('page')
-    await page.getByText('More').click()
-    await popup
-    await page.getByText('Next').click()
-  }),['DONE'])
-  assert.deepEqual(s.arrivals,[...exchange,...reads])
+    await loaded(s).catch(()=>{})
+    await act(s).catch(()=>{})
+  }),['FAILED UNROUTED'])
+  assert.deepEqual(s.arrivals,exchange.slice(0,2))
+  assert.equal(s.note().code,'UNROUTED')
 })
 test('B14 the limit passes, on the sign-in page or later',limit,async t=>{
   const s=await setup(t,{byHand:true})

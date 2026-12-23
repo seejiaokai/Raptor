@@ -1,13 +1,13 @@
 # The first look's fourth design: one table and one tab — [DB-LIMITS-TEST] (chat 541, 23 Dec 26)
 
-**For building, on his yes of 23 Dec 26 (D4383).** NOT BUILT YET. The host's page first; the designer's own text, word for word, under it.
+**For building, on his yes of 23 Dec 26 (D4383).** BUILT on 23 Dec 26 ("As built" at the end); its reads are open. The host's page first; the designer's own text, word for word, under it.
 
 ## The host's decisions
 
 1. **Checked against D4383 by the real difference of the four product files.** Parts A, B, C1, C2, C3, C5 and C6 only make the stop stricter. No new server, no new question to the database, no longer wait, no other window changed, no browser wall taken down.
 2. **C4 is NOT built.** At a trip just as the note is written, the run today prints `FAILED UNROUTED` alone; with C4 it would print `DONE`, then `FAILED UNROUTED`. That prints a `DONE` where none stands now. The designer calls it "neither"; the host reads D4383's "stricter only" strictly. So the last lines of `visit` stay as they are, and the note then says `OK` beside a `FAILED` line: a smaller fault left, and he is shown it. The lines count, not the note.
-3. **What C4 held in the tests:** the list's check that the note holds the first line's code gets one named exception: a trip between the note's saving and `visit`'s last look, where the one line is `FAILED UNROUTED` and the note `OK`. Nothing else may differ. `standin1-design3-541`'s fourth test stands as "to do" with that reason.
-4. **Part B's price, looked up again.** The recording of 21 Dec counted every frame that asked a server for anything or moved to an address: none, in both sign-ins, and no second tab. The builder settles by one probe whether an empty frame that never loads anything would have been counted. If not, that is said to him: such a frame would now end the run `FAILED UNROUTED`, nothing sent, and he is asked.
+3. **What C4 held in the tests:** the list's check that the note holds the first line's code gets one named exception, mended on the builder's proof: a trip at the stop's last look before the note is saved, or straight after the save, gives exactly one line, `FAILED` with the stop's own code, beside one note `OK`. No other moment, line or note may differ. `standin1-design3-541`'s fourth test stands as "to do" with that reason.
+4. **Part B's price, looked up again.** The recorder of 21 Dec listened to every frame that takes any address, an empty one's `about:blank` included (the builder's probe shows that the browser says so), and counted none in both sign-ins; and no second tab. So his real page held no frame of any sort that day.
 5. **The builder is a fresh Opus,** from the copy `D:/raptor-work/541/design4/copy`: tests first, red on the code as it stands, then the text part by part.
 6. **Turned expectations (D4303)** are told to him as section 8 has them, by D4383.
 7. **Runs:** the six older window files that the designer did not run again on the last text, and the whole folder, once each on the final build.
@@ -230,3 +230,61 @@ All through the PC's lock.
 4. Honestly: the stop cannot hear everything; the sealed window is what keeps everything in. The stop now makes sure a run never says `DONE` with something in the window that it cannot hear.
 5. Nothing is looser. No new server, no new question to the database, no longer wait, no other window changed.
 6. Six smaller faults are fixed with it. One stays: he types one command at a time while a first look runs.
+
+---
+
+## As built (chat 541, 23 Dec 26)
+
+**What differs from the design:**
+
+- C4 is not built. The last lines of `visit` are as they were.
+- `standin1-design3-541`'s fourth test stands as "to do" with that reason.
+- The list's check of the note has decision 3's one exception. It holds at two readings, the stop's last look before the note and the save itself, and only for a stop that has tripped by then: one line, `FAILED` with the stop's own code, beside one note `OK`. Two new checks in `limits-first-look-list` hold it narrow.
+- Two comments mended: the opening line of `fable-design3-541`, and a pointer in the list to a check that stands in the list itself.
+- Nothing else. `limits-guard.mjs`, `limits-guard-live.mjs` and `limits-approved.mjs` are the design's, character for character. The seven entries of section 5, made anew by the table's own rule, are the design's figures. `structure()` gives `[]` for the guard, the live guard and the command.
+
+**Red first, then green.** "As it stood" is `675dae2839`.
+
+| File | As it stood | Built |
+|---|---|---|
+| `limits-first-look-kinds` | 218 pass, 219 fail | 437 pass |
+| `fable-design3-541` | 3 pass, 5 fail | 8 pass |
+| `standin1-design3-541` | 4 pass, 5 fail | 8 pass, 1 to do |
+| `standin2-design3-541` | 2 pass, 3 fail | 5 pass |
+| `limits-first-look-list` (three checks, now five) | 2 pass, 1 fail of the three | 5 pass |
+| `limits-first-look-list-1` to `-10` (the control in each, 47 rows) | 27 pass, 30 fail | 57 pass |
+| Real browser: `limits-first-look-kinds-window` | 10 pass, 14 fail | 24 pass |
+| Real browser: `security-design3-541` | 4 pass, 4 fail | 8 pass |
+| Real browser: `standin2-design3-541-window` | 1 pass, 2 fail | 3 pass |
+
+Fifteen of the list's 30 red rows (1 to 6 and 8 to 16) were red only for the note, so for C4. With C4 out they are controls. `security-design3-541` has four red, not three: its turned control is the fourth. `limits-first-look-kinds-window` has 14 red, not 15 of 18: a sandboxed frame in the full browser tripped by chance.
+
+**Also run once on the built text, all pass:** `limits-first-look-fix` 75, `limits-first-look-verdict` 17, `limits-approved` 112, `limits-guard` 140, `limits-first-look` 114, `limits-live` 123, `limits-look` 25, `limits-outcome` 27, the thirteen older readers' files (eight "to do" rows as before), `astra-look-436` 75, `security-look-436` 4; in a real browser `limits-first-look-fix-window` 36, `limits-first-look-window` 40, `limits-window` 25, `security-w11-control-523-window` 1, `security-redesign-528-window` 6, `standin1-redesign-528-window` 8, `fable-redesign-528` 4, `fable-first-look-fix-523-window` 8, `fable-stress-523-window` 3. `astra1-look-436` failed one test beside three other files and passed 6 of 6 alone.
+
+**One older file does not pass every time:** `standin2-alarm-528-window`, its second test. It failed beside two others and again alone. Its own control asks that, with the lock taken away and the stop's line silenced, a file gets out in at least one of six runs. That is chance. In 24 rounds on each text, with the line silenced a file got out in 0 of 24 on the text as it stood and in 11 of 24 on the built text, all in one stretch. With the stop as built it got out in none, on both texts. So it is not this change. The test stays as it is, and the whole-folder run can meet it.
+
+**The exception is narrow.** With a trip of each code: one reading before the gap the note holds the code of the `FAILED` line; at the two readings it says `OK` beside that line alone; one reading after, the run prints `DONE OK`, then the `FAILED` line, as the rule asks. Another moment, a second line, `DONE` before it, another code, another note, two notes, no note, or a run that ends other than `DONE` is refused.
+
+**Each guard taken out, in a copy:**
+
+| Without | Red |
+|---|---|
+| The listener for "answered" | 11 cells, `fable` 2 |
+| `did` before the hand-over; before the blank page | 100 cells, `fable` 2, `standin2` 2; 24 cells |
+| `did` before the refusal; before the let-go | 28 cells, `standin2` 1; 1 cell |
+| The words; the deed read; the fences | 147 cells; 140 cells, `fable` 1, `standin2` 3; K2 x2 |
+| The frame rule | K4 x4; real browser: KW1 x11, `standin2` window x2 |
+| The tab rule | K4 x4; real browser: KW1 x2 |
+| Its three conditions: the step ended, the step itself, one tab only | K4 x1 each |
+| `visit`'s last look (it stood before this design; the exception's own proof) | the exception's two checks, and all seven rows with the gap that were run (5, 6, 15, 16, 25, 26, 27) |
+| C1; C2 | K4 x1, `security` 1; K4 x1, `fable` 2, KW2 x2 |
+| C3; C5; C6 | `standin1` 2, row 37, every value; `standin1` 1, rows 46 and 47; `standin1` 1 |
+
+**The probe of decision 4,** in the full browser: `framenavigated` fires for an empty frame (`about:blank`), for one added by script (`about:blank`) and for `srcdoc` (`about:srcdoc`), also for one dropped at once. None of the four sends a request. The host read the recorder of 21 Dec: it listened to that event for every frame but the main one, dropped no address, and counted none in both sign-ins. So not even an empty frame was there.
+
+**Open:**
+
+1. A visible window; everything section 11 names as not tried.
+2. C6: if the lock cannot be let go once the browser has started, the opening fails and nobody closes that window. It is sealed, empty and has no stop. No way to it is known. Left, by the host.
+
+**The whole folder (the host, 23 Dec, on a busy PC):** 128 files, 2,735 pass, 1 fail, 9 to do. In the one run of all, `limits-acting` was cut off by the run's own 400 seconds a file; again beside one other file, 124 of 124 pass. The one failure is B25 (`fable-fixread-408`, borrowed by `astra-look-436`), an older command's window that waits ten seconds. Its timing weakness is old and known: by itself, in turn on both texts, it failed 1 of 4 on `6f6c3ebf96` and 1 of 4 on this one.

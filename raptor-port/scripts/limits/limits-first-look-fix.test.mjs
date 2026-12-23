@@ -30,8 +30,11 @@ function world() {
 }
 function made(options=proving) {
   const w=world(),policy=readPolicy(w,'A',options),tab=tabPage()
+  // A request that the browser reports as failed carries a word, as in the real browser. Unless a test gives another
+  // (`worded`), it is the word of the stop's own refusal.
   const req=(address,{method='GET',body=null,headers={},nav=true,from=tab}={})=>({url:()=>address,method:()=>method,postData:()=>body,
-    isNavigationRequest:()=>nav,frame:()=>from.mainFrame(),headers:()=>({...(body===null?{}:form),...headers})})
+    isNavigationRequest:()=>nav,frame:()=>from.mainFrame(),headers:()=>({...(body===null?{}:form),...headers}),
+    failure:()=>({errorText:'net::ERR_FAILED'})})
   const res=(status,location)=>({status:()=>status,headers:()=>location?{location}:{},
     headersArray:()=>location?[{name:'Location',value:location}]:[]})
   const code=act=>Promise.resolve().then(act).then(()=>'passed',e=>e.code)
@@ -509,7 +512,7 @@ test('H8 every other report of a request the stop never judged still trips it',a
     ['a forbidden file of a frame inside the tab',r=>Object.assign(worded(r.req(login+'/logo.png',{nav:false}),'csp'),{frame:()=>inner})],
     ['a page load of another tab',r=>worded(r.req(login+'/login',{from:other}),'net::ERR_ABORTED')],
     ['a forbidden file of another tab',r=>worded(r.req(login+'/logo.png',{nav:false,from:other}),'csp')],
-    ['a page load with no report of why',r=>r.req(login+'/login')],
+    ['a page load with no report of why',r=>Object.assign(r.req(login+'/login'),{failure:()=>null})],
     ['a page load whose frame cannot be told',r=>Object.assign(worded(r.req(login+'/login'),'net::ERR_ABORTED'),{frame() {throw Error('no frame')}})],
     ...['','net::ERR_FAILED','net::ERR_PROXY_CONNECTION_FAILED','net::ERR_NAME_NOT_RESOLVED','net::ERR_CONNECTION_REFUSED','net::ERR_CONNECTION_RESET',
       'net::ERR_TIMED_OUT','net::ERR_BLOCKED_BY_CLIENT','net::ERR_BLOCKED_BY_CSP','net::ERR_ABORTED; maybe frame was detached?','NET::ERR_ABORTED',

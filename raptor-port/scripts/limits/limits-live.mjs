@@ -1030,7 +1030,10 @@ async function command(argv) {
     // D4382. A window that had tripped before closing began is left out, because its trip was the run's refusal and
     // has its line. A first look that was not refused has printed no such line: a trip since its last look at the
     // window is found here, and printed after DONE.
-    const sound=final?letters.map(a=>profileAt(io,a)).filter(handle=>handle&&(!handle.failed?.()||op==='first-look'&&!refused)):[]
+    // D4383. The same for a first look that was refused for another reason: its trip has a line only if the refusal
+    // carries one for that window and that code. A trip that has none is found here, and printed after the reason.
+    const told=handle=>refused&&[stop,...(stop?.later??[])].some(x=>x?.status==='FAILED'&&x.letter===handle.letter&&x.code===handle.failed())
+    const sound=final?letters.map(a=>profileAt(io,a)).filter(handle=>handle&&(!handle.failed?.()||op==='first-look'&&!told(handle))):[]
     for(const a of letters) {
       const handle=profileAt(io,a)
       if(!handle) continue

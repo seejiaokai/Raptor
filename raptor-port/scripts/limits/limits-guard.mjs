@@ -175,17 +175,31 @@ export async function openProfile(io,letter,folder) {
   const policy=requirePolicy(io,letter)
   const instance=createGuard(io,letter,policy)
   localFolder(io,folder,false)
-  await io.store.lock(()=>{
+  const record=()=>{
     io.madeHere(letter,folder)
     recordLocal(io,{kind:'profile',id:folder,name:letter,operation:'open'})
-  })
-  need(requirePolicy(io,letter)===policy,'NO_SHAPE',letter)
+  }
   const options={...profileOptions(),headless:false}
   // D4351. The first look's own window has no way out: no name or address resolves in it, its proxy does not
   // exist, and a peer connection may use nothing else. The guard sends every approved request itself, from Node.
   if(policy.prove) options.args.push('--host-resolver-rules=MAP * ~NOTFOUND','--proxy-server=http://127.0.0.1:9',
     '--proxy-bypass-list=<-loopback>','--webrtc-ip-handling-policy=disable_non_proxied_udp')
-  const context=await chromium.launchPersistentContext(folder,options)
+  const launch=()=>{
+    need(requirePolicy(io,letter)===policy,'NO_SHAPE',letter)
+    return chromium.launchPersistentContext(folder,options)
+  }
+  // D4383. A first look's browser starts under the same lock that records its folder. With the lock let go in
+  // between, a clear-up typed in that instant removed the folder, the browser made it again unrecorded, and neither
+  // command could use it afterwards. Every other window opens as before.
+  let context
+  if(policy.prove) context=await io.store.lock(()=>{
+    record()
+    return launch()
+  })
+  else {
+    await io.store.lock(record)
+    context=await launch()
+  }
   try {
     need(requirePolicy(io,letter)===policy,'NO_SHAPE',letter)
     localFolder(io,folder)
@@ -437,6 +451,25 @@ export function guard(io,letter) {
   return createGuard(io,letter,io.policy)
 }
 const profileCheck=need
+// D4383. In a first look only the stop gives the browser anything for a request: an answer, or a refusal. So what the
+// browser may say of a request follows from what the stop last did with it, and from nothing else. This is the one
+// place that says so. The stop's deed (written by `did`, in createGuard):
+//   unjudged  the browser announced the request and never brought it to the stop
+//   held      the stop is judging it or has sent it itself, and has given the browser nothing yet
+//   refused   the stop told the browser to drop it: refused unsent, an answer kept back, a redirect let go
+//   handed    the stop handed the browser an answer: the server's, or its own blank page
+// The browser's report: answered or finished (it has an answer); failed with the word of a request given up
+// (cancelled, net::ERR_ABORTED), of the page's own rules (forbidden, csp), of the stop's own refusal (dropped,
+// net::ERR_FAILED), or with any other word or none (failed: it failed somewhere the stop cannot see).
+// `true` ends nothing. A code trips the stop with it. 'fenced' is D4382's: nothing inside its four fences, the step,
+// the tab's own main frame, never judged, the line alive; UNROUTED outside any of them. A cell that is not here trips.
+export const browserMay=(cells=>(deed,report)=>cells[deed]?.[report])(Object.freeze({
+  unjudged:Object.freeze({answered:'UNROUTED',finished:'UNROUTED',cancelled:'fenced',forbidden:'fenced',dropped:'UNROUTED',failed:'UNROUTED'}),
+  held:Object.freeze({answered:'REQUEST_UNCERTAIN',finished:'REQUEST_UNCERTAIN',cancelled:true,forbidden:true,
+    dropped:'REQUEST_UNCERTAIN',failed:'REQUEST_UNCERTAIN'}),
+  refused:Object.freeze({answered:'REQUEST_UNCERTAIN',finished:'REQUEST_UNCERTAIN',cancelled:true,forbidden:true,dropped:true,
+    failed:'REQUEST_UNCERTAIN'}),
+  handed:Object.freeze({answered:true,finished:true,cancelled:true,forbidden:true,dropped:true,failed:true})}))
 function createGuard(io,letter,policy) {
   const need=(ok,code,account=letter)=>profileCheck(ok,code,account)
   need(['A','B','C'].includes(letter),'ACCOUNT')
@@ -455,6 +488,12 @@ function createGuard(io,letter,policy) {
   // in hand. Every wait reads this one word. Nothing else writes it, and it is never written for another window.
   function settle(event,why) {
     if(policy?.prove&&event) event.settled??=why
+  }
+  // D4383. In a first look the stop also says what it last gave the browser for a request, straight before it gives
+  // it: 'refused' before every refusal, 'handed' before every answer. Until then the request is held. Every report
+  // the browser makes of the request is read against this word (browserMay). Nothing else writes it.
+  function did(event,deed) {
+    if(policy?.prove&&event) event.deed=deed
   }
   // D4380. The first look's own tab, and whether the stop has lost its line to it.
   let tab,deaf=false
@@ -747,6 +786,10 @@ function createGuard(io,letter,policy) {
     page.on('download',d=>{ void d.cancel(); fail() })
     page.on('close',()=>interrupt())
     page.on('worker',fail)
+    // D4383. A frame can have a line and a process of its own, which the stop's line and its hold do not reach, and
+    // the browser lets a request of a frame that is already gone go on without asking anybody. So in a first look a
+    // tab is one frame: a second one trips the stop as it appears, whatever it holds.
+    if(policy?.prove) page.on('frameattached',fail)
   }
   async function attach(c) {
     need(!context,'REQUEST')
@@ -757,7 +800,14 @@ function createGuard(io,letter,policy) {
       newSession:originalMethod(c,'newCDPSession')})
     const {http,socket:installSocket,newSession}=routes.get(c)
     protect(c)
-    c.on('page',p=>{interrupt();watch(p)})
+    // D4383. A further tab or a pop-up has a line of its own too. In a first look the window holds the one tab, and
+    // once the step has ended on its last answer the one tab the stop opens itself for the reads. Any other trips.
+    let reads=0
+    c.on('page',p=>{
+      if(policy?.prove&&(personal||!policy.settled()||reads++)) fail()
+      interrupt()
+      watch(p)
+    })
     c.pages().forEach(watch)
     // A two-process rehearsal also has a disk store, but no browser.
     // Any actual browser over a disk store must have the live policy.
@@ -799,8 +849,11 @@ function createGuard(io,letter,policy) {
       await c.addInitScript(restrict)
       // D4382. In a first look every later document also loses fetchLater: what a page asks for that way the browser
       // sends later by itself, and never brings to the stop. The window opens on an empty page, which asks nothing.
+      // D4383. The name goes too, so that a page which asks whether it is there is told no, and runs on. Only a
+      // browser that will not let the name go keeps it, with no value.
       if(policy?.prove) await c.addInitScript(()=>{
-        Object.defineProperty(globalThis,'fetchLater',{value:undefined,configurable:false,writable:false})
+        delete globalThis.fetchLater
+        if('fetchLater' in globalThis) Object.defineProperty(globalThis,'fetchLater',{value:undefined,configurable:false,writable:false})
       })
       // Init scripts run on the next document. Cover the already open
       // document as well, including any frames it had at attachment.
@@ -824,28 +877,42 @@ function createGuard(io,letter,policy) {
     // is that this window can send nothing itself (openProfile's launch rules). The stop's own line is the second
     // guard: it hears a request the browser announced and then sends, and trips, cancelled afterwards or not; and it
     // refuses a request the browser never announced. With the line lost, neither report counts.
-    const gaveUp=r=>{
-      if(deaf||!policy?.prove||personal!=='prove'||routed.has(r)) return false
-      let word,own=false
-      try {
-        word=r.failure()?.errorText
-        own=r.frame()===tab?.mainFrame()
-      } catch { /* a request with no frame: not one of these */ }
-      return own&&(word==='csp'||word==='net::ERR_ABORTED')
+    // D4383. The two words and "never judged" are the table's (browserMay). The other fences are these.
+    const fenced=r=>{
+      if(deaf||personal!=='prove') return false
+      try {return r.frame()===tab?.mainFrame()} catch {return false /* a request with no frame: not one of these */}
     }
-    const end=(r,gone)=>{ if(!routed.has(r)&&!gone) fail(); if(events.has(r)) events.get(r).open=false; pending.delete(r) }
-    // D4352. In a first look the stop answers what it approved and refuses the rest, so a request it judged and did
-    // not approve cannot finish. If the browser says that it did, the refusal did not hold, and the stop trips at
-    // that moment: in the step or after it, before the last wait or after it.
-    c.on('requestfinished',r=>{
-      if(policy?.prove&&routed.has(r)&&!events.get(r)?.approved) {
-        failure??='REQUEST_UNCERTAIN'
-        fail()
-        reason='REQUEST_UNCERTAIN'
+    const wordOf=r=>{
+      let word
+      try {word=r.failure()?.errorText} catch { /* no report of why */ }
+      return word==='net::ERR_ABORTED'?'cancelled':word==='csp'?'forbidden':word==='net::ERR_FAILED'?'dropped':'failed'
+    }
+    // D4352, D4383. Every report the browser makes of a request comes here: answered, finished or failed. In a first
+    // look the one table says what the report means after what the stop last did with the request, and a report
+    // that does not follow from it trips the stop at that moment: in the step or after it, before the last wait or
+    // after it. In every other window a request the stop never judged that is over trips, as before.
+    const said=(r,report)=>{
+      const event=events.get(r)
+      if(policy?.prove) {
+        const cell=browserMay(routed.has(r)?event?.deed??'held':'unjudged',report==='failed'?wordOf(r):report)
+        const code=cell==='fenced'?fenced(r)||'UNROUTED':cell
+        if(code==='UNROUTED') fail()
+        else if(code!==true) {
+          failure??='REQUEST_UNCERTAIN'
+          fail()
+          reason='REQUEST_UNCERTAIN'
+        }
+      } else if(!routed.has(r)) fail()
+      if(report==='answered') return
+      if(event) {
+        if(report==='failed') event.failed=true
+        event.open=false
       }
-      end(r)
-    })
-    c.on('requestfailed',r=>{if(events.has(r)) events.get(r).failed=true;end(r,gaveUp(r))})
+      pending.delete(r)
+    }
+    if(policy?.prove) c.on('response',x=>said(x.request(),'answered'))
+    c.on('requestfinished',r=>said(r,'finished'))
+    c.on('requestfailed',r=>said(r,'failed'))
     await installSocket('**/*',async socket=>{
       try {
         need(!readingOnly,'READINGS_ONLY')
@@ -963,6 +1030,7 @@ function createGuard(io,letter,policy) {
         if(await policy.reply(info,response)) {
           // The guarded fetch got the answer. Never hand the browser
           // a Location to follow or a sign-in response body to execute.
+          did(event,'handed')
           await handler.fulfill({status:info.root?200:401,contentType:'text/html',body:'<link rel="icon" href="data:,">'})
           return
         }
@@ -974,6 +1042,7 @@ function createGuard(io,letter,policy) {
           const next=new URL(response.headers().location,raw).href
           address(next)
           if(!policy.prove) navigations.set(page,count+1)
+          did(event,'refused')
           await handler.abort()
           // He may have replaced this try while it was let go. The page he is on now stays.
           if(policy.stale?.(info)) return
@@ -995,7 +1064,14 @@ function createGuard(io,letter,policy) {
           return
         }
         if(req.isNavigationRequest()) navigations.delete(req.frame().page())
-        await handler.fulfill({response})
+        did(event,'handed')
+        if(!policy.prove) return void await handler.fulfill({response})
+        // D4383. The browser's own network part answers to no tab's line: what it sends, nobody hears. A server orders
+        // its reports by three headers of an answer. In a first look the stop hands the answer on without them, and
+        // every other header as it came.
+        const order=['reporting-endpoints','report-to','nel']
+        await handler.fulfill({response,headers:Object.fromEntries(Object.entries(response.headers()).filter(([name])=>
+          !order.includes(name.toLowerCase())))})
         return
       }
       const kind=address(raw)
@@ -1091,6 +1167,7 @@ function createGuard(io,letter,policy) {
         if(log.ticket()!==null) return log.record('request',{account:letter,count:0})
       },letter,later)
       if(event&&!event.fetched) event.aborted=true
+      did(event,'refused')
       if(await after(()=>handler.abort(),letter,later)&&event) event.aborted=false
       // D4351. In a first look the stop has the last word on a request it refused unsent, once the browser has taken
       // the refusal. The page may be gone before the browser says that the request ended.

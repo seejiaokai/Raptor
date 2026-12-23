@@ -27,8 +27,11 @@ async function atSignin() {
   w.store.put('firstLook',list)
   w.store.put('lists',{...w.store.get('lists'),firstLook:mark(list),relay:{by:'owner',date:'2026-12-22T01:00:00.000Z',digest:fingerprint(relay)}})
   const policy=readPolicy(w,'A',{prove:true,first:true,mode:'observe'}),tab=tabPage(),heard={}
+  // D4383. A request that the browser reports as failed carries a word, as in the real browser: here the word of the
+  // stop's own refusal.
   const req=(address,{method='GET',body=null,headers={}}={})=>({url:()=>address,method:()=>method,postData:()=>body,
-    isNavigationRequest:()=>true,frame:()=>tab.mainFrame(),headers:()=>({...(body===null?{}:form),...headers})})
+    isNavigationRequest:()=>true,frame:()=>tab.mainFrame(),headers:()=>({...(body===null?{}:form),...headers}),
+    failure:()=>({errorText:'net::ERR_FAILED'})})
   const res=(status,location)=>({status:()=>status,headers:()=>location?{location}:{},
     headersArray:()=>location?[{name:'Location',value:location}]:[]})
   let handler

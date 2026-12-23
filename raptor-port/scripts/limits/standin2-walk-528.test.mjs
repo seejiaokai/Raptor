@@ -28,8 +28,11 @@ function world() {
 }
 function made(options=proving) {
   const w=world(),policy=readPolicy(w,'A',options),tab=tabPage()
+  // D4383. A request that the browser reports as failed carries a word, as in the real browser: the word of the stop's
+  // own refusal, unless a test gives another.
   const req=(address,{method='GET',body=null,headers={},nav=true,from=tab}={})=>({url:()=>address,method:()=>method,postData:()=>body,
-    isNavigationRequest:()=>nav,frame:()=>from.mainFrame(),headers:()=>({...(body===null?{}:form),...headers})})
+    isNavigationRequest:()=>nav,frame:()=>from.mainFrame(),headers:()=>({...(body===null?{}:form),...headers}),
+    failure:()=>({errorText:'net::ERR_FAILED'})})
   const res=(status,location)=>({status:()=>status,headers:()=>location?{location}:{},
     headersArray:()=>location?[{name:'Location',value:location}]:[]})
   const code=act=>Promise.resolve().then(act).then(()=>'passed',e=>e.code)

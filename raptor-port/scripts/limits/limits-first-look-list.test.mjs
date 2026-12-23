@@ -36,7 +36,7 @@ import {Script} from 'node:vm'
 import {visit,liveIO} from './limits-live.mjs'
 import {guard} from './limits-guard.mjs'
 import {keepProfile,profileAt} from './limits-guard-live.mjs'
-import {Refusal,need,after} from './limits-lib.mjs'
+import {Refusal,need,after,firstSettings} from './limits-lib.mjs'
 import {outcome} from './limits-privacy.mjs'
 import {url,id} from './fixtures.mjs'
 import {mark} from './limits-live-standin.mjs'
@@ -67,17 +67,20 @@ function typedCommand() {
 }
 // The whole command as it is typed, with the real reads, policy, stop, closing and printer, behind a made-up browser and
 // made-up servers. The event is fired straight after reading number `at`.
-async function whole(fire,at=0) {
+async function whole(fire,at=0,base) {
   const w=world(),{replies}=w,disk={store:w.store,readPrivate:w.readPrivate},lines=[],trace=[],on={},heard={}
   const process={argv:['node','test','first-look']},realNow=Date.now,realTimeout=globalThis.setTimeout
   const s={w,on,heard,phase:'opening',shut:false,ahead:0,broken:{}}
   let quiet=true,fired
+  // A run that ends other than DONE: the world is changed before the command starts.
+  base?.(s)
   function took(kind,value) {
     if(quiet) return value
     if(trace.push(kind)===at) {
       quiet=true
       fired={at,kind,phase:s.phase,shut:s.shut}
       try {if(fire(s)===false) fired.early=true} finally {quiet=false}
+      fired.tripped=s.stop?.failed()
     }
     return value
   }
@@ -119,7 +122,7 @@ async function whole(fire,at=0) {
     isNavigationRequest:()=>nav,frame:()=>from.mainFrame(),failure:()=>null,
     headers:()=>({...(body===null?{}:{'content-type':'application/x-www-form-urlencoded'}),...headers})})
   s.file=()=>s.request('https://telemetry.invalid/x.png',{nav:false})
-  s.route=(q,{abort=async()=>{},fulfill=async()=>{}}={})=>handler({request:()=>q,abort,fulfill,fetch:async()=>took('answer',served(q))})
+  s.route=(q,{abort=async()=>{},fulfill=async()=>{},fetch=async()=>took('answer',served(q))}={})=>handler({request:()=>q,abort,fulfill,fetch})
   function served(q) {
     const address=q.url(),{pathname,search}=new URL(address)
     const to=address!==url+'/'?undefined:q.method()==='POST'?url+'/':roots++?'/main.aspx':
@@ -138,6 +141,8 @@ async function whole(fire,at=0) {
     await turn()
     if(s.shut) throw gone()
     if(answer&&options.nav!==false) from.at=address
+    // The first page request that the stop answers with nothing: the database's redirect, which it lets go.
+    if(!answer&&options.nav!==false) s.letGo??=q
     on[answer?'requestfinished':'requestfailed'](Object.assign(q,answer?{}:{failure:()=>({errorText:'net::ERR_FAILED'})}))
     return answer
   }
@@ -152,7 +157,7 @@ async function whole(fire,at=0) {
     async route(_,fn) {handler=fn},async routeWebSocket() {},
     async newPage() {
       if(s.shut) throw gone()
-      const p=page()
+      const p=s.reading=page()
       on.page(p)
       return p
     },
@@ -167,7 +172,7 @@ async function whole(fire,at=0) {
       if(s.broken.close) throw Error('close')
       s.close()
     })()}
-  Object.assign(s,{context,tab:page()})
+  Object.assign(s,{context,tab:page(),page})
   // A file the stop refuses, unsent. The browser says nothing of it yet.
   const refused=async()=>{
     const q=s.file()
@@ -198,7 +203,21 @@ async function whole(fire,at=0) {
     const moved=async()=>{while(moves.length) await moves.shift()}
     const form=(address,origin)=>ask(s.tab,address,{method:'POST',body:'a=b',headers:{origin}})
     await moved()
+    // D4383. Two requests of the sign-in page that the stop never hands over. One it sends itself, and the server
+    // never answers it. The other is a try that he replaces: the browser gives it up, its answer comes late, and the
+    // stop keeps the answer back.
+    s.held=s.request(login+'/poll',{nav:false})
+    on.request(s.held)
+    void s.route(s.held,{fetch:()=>new Promise(()=>{})})
+    const old=s.request(login+'/login',{method:'POST',body:'a=b',headers:{origin:login}}),late=Promise.withResolvers()
+    on.request(old)
+    const first=s.route(old,{fetch:()=>late.promise})
+    await turn()
+    on.requestfailed(Object.assign(old,{failure:()=>({errorText:'net::ERR_ABORTED'})}))
     await form(login+'/login',login)
+    late.resolve(took('answer',served(old)))
+    await first
+    s.kept=old
     await form(relay+'/',login)
     await form(url+'/',relay)
     await moved()
@@ -221,7 +240,7 @@ async function whole(fire,at=0) {
     Date.now=realNow
     globalThis.setTimeout=realTimeout
   }
-  return {lines,exit:process.exitCode,trace,fired,tripped:s.stop?.failed()}
+  return {lines,exit:process.exitCode,trace,fired,tripped:s.stop?.failed(),notes:w.store.entries('looks').flat().map(note=>note.code)}
 }
 const told=(table,name,...said)=>table[name]?void table[name](...said):false
 const over=(s,report,change={})=>{
@@ -239,6 +258,7 @@ function listed(s) {
   return list
 }
 const shut=x=>x.shut
+const anotherUser=s=>{s.w.replies.WhoAmI.UserId='fa000000-0000-4000-8000-0000000000ff'}
 // From the last reading of this kind on.
 const since=kind=>(x,{trace})=>x.at>trace.lastIndexOf(kind)
 // His marks: not from their own last reading, but from the last reading of anything of his. Nothing may be read behind them.
@@ -267,6 +287,26 @@ const events=[
     s.on.request(q)
     void s.route(q,{abort:async()=>{throw gone()}}).then(()=>s.on.requestfailed(q))
   },shut],
+  // D4383. The kind of fault 2: a report that does not follow from what the stop last did with the request. Each deed
+  // that can be contradicted, with each sort of report that contradicts it (the whole table: limits-first-look-kinds).
+  ['a request never judged is answered',s=>{
+    if(!s.on.requestfailed) return false
+    const q=s.file()
+    s.on.request(q)
+    return told(s.on,'response',{request:()=>q})
+  },shut],
+  ['a file refused in the step is answered',s=>s.inside?told(s.on,'response',{request:()=>s.inside}):false,shut],
+  ['a file refused in the step failed on the internet',s=>s.inside?told(s.on,'requestfailed',Object.assign(s.inside,word('net::ERR_PROXY_CONNECTION_FAILED'))):false,shut],
+  ['a request the stop sent and holds is answered',s=>s.held?told(s.on,'response',{request:()=>s.held}):false,shut],
+  ['a request the stop sent and holds finished',s=>s.held?told(s.on,'requestfinished',s.held):false,shut],
+  ['a request the stop sent and holds failed on the internet',s=>s.held?told(s.on,'requestfailed',Object.assign(s.held,word('net::ERR_CONNECTION_RESET'))):false,shut],
+  ['an answer the stop kept back, and its request is answered',s=>s.kept?told(s.on,'response',{request:()=>s.kept}):false,shut],
+  ['an answer the stop kept back, and its request finished',s=>s.kept?told(s.on,'requestfinished',s.kept):false,shut],
+  ['a redirect the stop let go, and its request finished',s=>s.letGo?told(s.on,'requestfinished',s.letGo):false,shut],
+  // D4383. The kind of fault 4: something beside the tab's one frame that could have a line of its own.
+  ['a frame appears in the sign-in tab',s=>told(s.tab.heard,'frameattached',{}),shut],
+  ['a frame appears in the reads’ own tab',s=>s.reading?told(s.reading.heard,'frameattached',{}):false,shut],
+  ['another tab or a pop-up appears',s=>s.on.page?void s.on.page(s.page()):false,shut],
   // What is only looked at. After its last look it is after the run.
   ...['firstLook','vocabulary','relay'].map(key=>['the mark of '+key+' is given again',s=>renew(s.w,key),read]),
   ['the list is changed and marked again',s=>{
@@ -276,6 +316,9 @@ const events=[
   ['the list is changed and not marked',s=>void listed(s),since('file firstLook')],
   ['his mark on the extra server is taken back',s=>marks(s,({relay:_,...rest})=>rest),read],
   ['his private file names another account',s=>{s.w.privateValues.PA_ADMIN_OBJECT_ID=id(4)},since('file private')],
+  // D4383. One of the five values that are no part of the address. Each value by itself: the check of every value at the end of this file.
+  // The id is one that the file holds nowhere else: a doubled id would stop the run for another reason.
+  ['his private file names another hosting app',s=>{s.w.privateValues.LT_HOSTING_APP_ID='fa000000-0000-4000-8000-0000000000ff'},since('file private')],
   ['his private file cannot be read',s=>{s.broken.read=true},since('file private')],
   ['a request is asked and stays open',s=>told(s.on,'request',s.file()),since('wait')],
   ['the line is lost and no new one is given',s=>{
@@ -297,9 +340,29 @@ const events=[
   ['the note cannot be saved',s=>{s.broken.save=true},since('save looks')],
   // What the closing finds.
   ['the window will not close',s=>{s.broken.close=true},shut],
+  // D4383. A run that ends other than DONE: the database answers for another user, STOPPED ACCOUNT. A trip rings by
+  // itself whatever caused it, so one trip of each code stands for the sort: whenever it comes before the window is
+  // shut, it has its own line beside the reason.
+  ['in a run that stops for a reason, the browser says that it sends a request itself',s=>told(s.heard,'Network.requestWillBeSentExtraInfo',{requestId:'1'}),shut,anotherUser],
+  ['in a run that stops for a reason, a file refused in the step finished',s=>s.inside?told(s.on,'requestfinished',s.inside):false,shut,anotherUser],
 ]
-const parts=5
-// Each part file holds every fifth row, and the control.
+// D4383. The one note holds the code of the line printed first. A run that prints DONE has its note.
+const agrees=x=>{
+  const first=x.lines[0]?.split(' ')[1]
+  return x.notes.length<2&&(x.notes.length?x.notes[0]===first:first!=='OK')
+}
+// The one exception (the fourth design, the host's decision 3). After the stop's last look before the note the run writes
+// OK, and it looks once more before it prints DONE. A trip between these two looks ends the run FAILED alone, beside a note
+// that says OK. That is two readings: the last look itself, and the save. There, and only for a stop that has tripped by
+// then, the run must end in exactly that. At every other moment the rule above holds.
+const gap=trace=>{
+  const save=trace.lastIndexOf('save looks')+1
+  return [save-1,save]
+}
+const gapped=x=>x.lines.length===1&&x.lines[0]==='FAILED '+x.fired.tripped&&x.notes.length===1&&x.notes[0]==='OK'
+const noted=(x,good,base)=>!base&&x.fired.tripped&&gap(good.trace).includes(x.fired.at)?gapped(x):agrees(x)
+const parts=10
+// Each part file holds every tenth row, and the control.
 export function part(n) {
 test('V6 control: with nothing fired the whole command prints DONE alone, each time after the same readings, and looks once more at the end',async()=>{
   const good=await whole(()=>{}),again=await whole(()=>{}),{trace}=good
@@ -314,40 +377,82 @@ test('V6 control: with nothing fired the whole command prints DONE alone, each t
   assert.ok(files.every(x=>x.startsWith('file ')),files.join(', '))
   assert.deepEqual([rest.filter(x=>x.startsWith('file ')),rest.slice(0,2),rest.at(-1)],[[],['stop','save looks'],'stop'],rest.join(', '))
 })
-for(const [k,[name,fire,may]] of events.entries()) if(k%parts===n-1)
-test('V6.'+(k+1)+' '+name+', straight after any reading: never DONE alone',async t=>{
-  const good=await whole(()=>{}),alone=[],unsaid=[]
+for(const [k,[name,fire,may,base]] of events.entries()) if(k%parts===n-1)
+test('V6.'+(k+1)+' '+name+', straight after any reading: never '+(base?'the reason alone':'DONE alone'),async t=>{
+  const good=await whole(()=>{},0,base),usual=good.lines.join(),alone=[],unsaid=[],lost=[],apart=[]
   let fired=0,early=0,after=0
   for(let at=1;;at++) {
-    const x=await whole(fire,at)
+    const x=await whole(fire,at,base)
     if(!x.fired) break
     // The window is not there yet to say it.
     if(x.fired.early) {early++;continue}
     fired++
     const where=at+' ('+x.fired.kind+', '+x.fired.phase+')'
-    if(x.lines.join()==='DONE OK') {
+    if(x.lines.join()===usual) {
       if(may(x.fired,good)) after++
       else alone.push(where)
     } else if(x.exit!==1||!x.lines.some(line=>line!=='DONE OK')) unsaid.push(where+' '+x.lines)
+    // D4383. A trip that comes before the window is shut has a line of its own, however the run ends. One heard while
+    // the window is still opening is the known exception: it prints STOPPED INTERNAL.
+    if(x.tripped&&!x.fired.shut&&x.fired.phase!=='opening'&&!x.lines.includes('FAILED '+x.tripped)) lost.push(where+' '+x.lines)
+    if(!noted(x,good,base)) apart.push(where+' '+x.lines+', the note '+x.notes)
   }
-  t.diagnostic('fired after '+fired+' readings, before the window can say it '+early+', DONE alone where it may be '+after)
-  assert.equal(good.lines.join(),'DONE OK','control: with nothing fired it is DONE')
-  assert.ok(good.trace.length>99&&fired+early>=good.trace.length,'control: every reading of a good run had its turn: '+fired+' and '+early+' of '+good.trace.length)
+  t.diagnostic('fired after '+fired+' readings, before the window can say it '+early+', the usual end where it may be '+after)
+  assert.deepEqual([usual,good.notes],base?['STOPPED ACCOUNT',['ACCOUNT']]:['DONE OK',['OK']],'control: with nothing fired')
+  assert.ok(good.trace.length>99&&fired+early>=good.trace.length,'control: every reading of that run had its turn: '+fired+' and '+early+' of '+good.trace.length)
   assert.ok(fired>after,'control: it was fired where it must be told')
   assert.deepEqual(unsaid,[],'whatever is not DONE alone is printed, and the command ends 1')
-  assert.deepEqual(alone,[],alone.length+' of '+fired+' moments end in DONE alone')
+  assert.deepEqual(alone,[],alone.length+' of '+fired+' moments end as if nothing had happened')
+  assert.deepEqual(lost,[],lost.length+' of '+fired+' trips have no line')
+  assert.deepEqual(apart,[],apart.length+' of '+fired+' notes do not hold what they must')
 })
 }
-// Run by itself this file holds the two checks of the list. The parts only borrow from it.
+// Run by itself this file holds the checks of the list. The parts only borrow from it.
 if(import.meta.main) {
 test('V6 the part files hold every row of the list between them, each exactly once',()=>{
   const here=new URL('.',import.meta.url),calls=readdirSync(here).filter(x=>x.endsWith('.mjs'))
-    .flatMap(x=>[...readFileSync(new URL(x,here),'utf8').matchAll(/^part\((\d+)\)$/gm)].map(([,n])=>Number(n))).sort()
-  assert.deepEqual(calls,[1,2,3,4,5])
+    .flatMap(x=>[...readFileSync(new URL(x,here),'utf8').matchAll(/^part\((\d+)\)$/gm)].map(([,n])=>Number(n))).sort((a,b)=>a-b)
+  assert.deepEqual(calls,[1,2,3,4,5,6,7,8,9,10])
   assert.equal(parts,calls.length)
   const rows=calls.flatMap(n=>events.filter((_,k)=>k%parts===n-1).map(([name])=>name))
-  assert.deepEqual([rows.length,new Set(rows).size],[32,32])
+  assert.deepEqual([rows.length,new Set(rows).size],[47,47])
   assert.deepEqual(rows.toSorted(),events.map(([name])=>name).toSorted())
+})
+// D4383. The exception for the note is two readings long, and no longer: with a trip of each code, the reading before it
+// and the reading after it are held to the rule.
+for(const [code,fire] of [['UNROUTED',s=>told(s.heard,'Network.requestWillBeSentExtraInfo',{requestId:'1'})],
+  ['REQUEST_UNCERTAIN',s=>told(s.on,'requestfinished',s.inside)]])
+test('V6 a trip around the note, FAILED '+code+': the note says OK beside it at two readings, and at no other',async()=>{
+  const good=await whole(()=>{}),{trace}=good,[look,save]=gap(trace),runs=[]
+  assert.deepEqual([trace[look-1],trace[save-1],trace.filter(x=>x==='save looks').length],['stop','save looks',1],'control: the last look, then the save')
+  for(const at of [look-1,look,save,save+1]) runs.push(await whole(fire,at))
+  assert.ok(runs.every(x=>x.fired.tripped===code),'control: each trips at once')
+  assert.deepEqual(runs.map(x=>[x.lines,x.notes]),[[['FAILED '+code],[code]],[['FAILED '+code],['OK']],[['FAILED '+code],['OK']],
+    [['DONE OK','FAILED '+code],['OK']]])
+  assert.deepEqual(runs.map(x=>agrees(x)),[true,false,false,true],'the rule alone')
+  assert.deepEqual(runs.map(x=>noted(x,good)),[true,true,true,true])
+  // What it does not cover: another moment, a second line, DONE before it, another code, another note, two notes, none.
+  const [,,x]=runs,other=code==='UNROUTED'?'REQUEST_UNCERTAIN':'UNROUTED',changes=[{fired:{...x.fired,at:look-1}},{fired:{...x.fired,at:save+1}},
+    {lines:[...x.lines,'FAILED '+other]},{lines:['DONE OK',...x.lines]},{lines:['FAILED '+other]},{lines:['STOPPED '+code]},{notes:[code]},{notes:['OK','OK']},{notes:[]}]
+  assert.deepEqual(changes.map(change=>noted({...x,...change},good)),changes.map(()=>false))
+  assert.equal(noted(x,good,()=>{}),false,'nor a run that ends other than DONE')
+})
+// D4383. Not one value of his private file may fall behind the last look: each value that a first look reads, by
+// itself, changed straight after every reading from the database's last answer to the run's last reading of the file.
+test('V6 every value of his private file that a first look reads, changed before the run’s last reading of it: never DONE',async()=>{
+  const {trace,lines}=await whole(()=>{}),last=trace.lastIndexOf('file private')+1,from=trace.lastIndexOf('body')+1
+  const keys=Object.keys(firstSettings(world())),ends=[]
+  assert.deepEqual([lines,from<last,keys.length>9],[['DONE OK'],true,true],'control: '+keys)
+  const other=value=>typeof value!=='string'?'other':/^[0-9a-f-]{36}$/i.test(value)?value.slice(0,-1)+(value.endsWith('f')?'e':'f'):
+    value.includes('@')?'zz'+value:value.replace('.','z.')
+  for(const key of keys) for(let at=from;at<last;at++) {
+    const x=await whole(s=>{
+      assert.notEqual(other(s.w.privateValues[key]),s.w.privateValues[key],key)
+      s.w.privateValues[key]=other(s.w.privateValues[key])
+    },at)
+    if(x.lines.join()==='DONE OK') ends.push(key+' '+at+' '+x.fired.kind)
+  }
+  assert.deepEqual(ends,[])
 })
 test('V6 the binding is written in one place, and only by the command that the real store refuses',()=>{
   const here=new URL('.',import.meta.url),count=word=>readdirSync(here).filter(x=>x.endsWith('.mjs')&&!x.endsWith('.test.mjs')&&

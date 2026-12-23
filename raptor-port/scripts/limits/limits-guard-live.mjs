@@ -128,7 +128,8 @@ export function proofHosts(io) {
   named(relays[0].origin,'relay','prove','NOT_APPROVED')
   const moment=x=>typeof x?.date==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x.date)&&Number.isFinite(Date.parse(x.date))
   need([first,words,mark].every(moment),'NOT_APPROVED')
-  const address=addressKey(io)
+  // D4383. Every value of his private file that a first look reads, not only the four of the address.
+  const address=fingerprint(firstSettings(io))
   need(equal(three(io.store.get('lists')),[first,words,mark]),'FIRST_LOOK_CHANGED')
   return fingerprint([list,first,words,mark,address])
 }
