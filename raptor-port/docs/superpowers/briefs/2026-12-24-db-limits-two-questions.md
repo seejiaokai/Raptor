@@ -48,7 +48,7 @@ Outside this window you also set up two-step sign-in for the third account and t
 **A (recommended): I send Microsoft's published instructions from your signed-in test window.** You chose this for the practice roles, the Teams flow, the made-up rows and the removal.
 - About 10 minutes of yours: one sign-in, as the test admin.
 - About 17 hours to build.
-- The safety stop checks each instruction before it goes, about 26 in all.
+- The safety stop checks each instruction before it goes: eight to make the tables, five to remove them.
 - *You lose:* this test won't show whether the kit works. You would find out at the database step, before anything goes to your IT side.
 - *Not certain:* we have never made a table this way. If Microsoft refuses, I stop and ask you.
 

@@ -9,7 +9,7 @@
 
 ## The host's decisions after the read. They win over the text below
 
-1. **Four sign-ins, not five: the sitting's step 7 goes.** The first admin step of the inventory's own design runs `bind`'s comparison in its window before anything is made, and that is a hard condition of that design.
+1. **Four sign-ins, not five: the sitting's step 7 goes.** The first admin step of the inventory's own design runs `bind`'s comparison in its window before anything is made, and that is a hard condition of that design. *Changed the same night, after the tables' design was read:* that step reads the list and **notes** any difference for the agent and him; it stops only for the environment, the organisation or the admin's own row. A new user of Microsoft's own would otherwise shut the making for good (`raptor-port/docs/superpowers/plans/2026-12-24-db-limits-tables-design.md`).
 2. **The note tells saving from comparing:** `saved` or `compared`, with the moment. When an older binding is replaced, the note also says how the list differs from it (row 11's words). `mayLook` refuses an `again` later than now (`NOT_APPROVED`).
 3. **A new save means `signin B` and `signin C` again.** Their note carries the binding's `saved` moment; `signin` is refused while `again` counts (`BINDING_MISMATCH`).
 4. **Only `bind` replaces the base pin,** in the same last stretch as the binding's save and before it. No refusing cell saves anything.

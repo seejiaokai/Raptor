@@ -1,0 +1,116 @@
+# Making and removing the three practice tables: the build order — [DB-LIMITS-TEST] (chat 565, 24 Dec 26)
+
+**On paper. Nothing is built before his choice of A and his yes to the design's section 6 (D4310).** It stands on `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-tables-design.md`.
+
+---
+
+**Rules.** After the accounts' parts 1 to 4. Tests first, in part order; each part goes green by itself. Paths are in `raptor-port/scripts/limits/`. Everything a first look, `bind` or `signin` does stays byte for byte: lines, notes, questions, clocks. Nothing is built before his yes (D4310). His mark is written only after all four readers have read parts 1 to 6 as one change.
+
+### Approved entries
+
+| Part | `limits-guard-live.mjs` | `limits-guard.mjs` |
+|---|---|---|
+| 1, 5, 6 | none | none |
+| 2 | `import ./limits-local.mjs`, `proofHosts` | `mayLook` |
+| 3 | `import ./limits-shapes.mjs`, `readPolicy`, `browserSource` | none |
+| 4 | both imports, `readPolicy`, `browserSource`, `states`, `settle` (its comment only; the code line stays byte for byte) | `createGuard` / `protect`, `route` |
+
+Any other entry changing means stop: above all `structure`, `hostKind`, `approvedList`, `attach`, `readStates`, `requestStates`, `browserMay`, `leave`, `openProfile`.
+
+### Shapes used throughout
+- **`practiceTables`:** deeply frozen, the design's section 1 word for word, each entry with its Microsoft page's title.
+- **`tableSteps(publisherId)`:** eight records `{n,method,path,headers,body}`, each body serialised once.
+- **`tableReads`:** the ten new forms, each `{path,slots,strong}`.
+- **The journal,** record `tables`: `{list,destination,admin,opened,stages,closed}`. A stage is `{n,state,absentAt,sentAt,ids,answer}`. States: `not sent`, `sent`, `made`, `refused`. Forward only, but for `sent` back to `not sent` on "absent, 10 minutes on" (`sentAt` is kept), and `refused` to `made` when the name is found after all.
+- **His mark,** `lists.tables`: `{by:'owner',date,until,list,firstLook,relay}`; any other key refuses. `until` governs `make` only, and is at most 7 Jan 27, 23:59:59.999 Singapore time.
+- **`look`:** `{word:'tables',part,letter:'A'}`, `part` being `make` or `remove`.
+- **Time:** `Date.now()`, as in the accounts' build; tests fix the clock.
+
+### Part 1: the list, the forms, the judging (pure)
+- **Touches:** `limits-shapes.mjs` only, new exports at its foot: the three above, and `answerOf(n,status)`, `madeId(header)`, `absentIn(answer,name)`, `compareMade(reads)`.
+- **Tests, each red because the name is absent:**
+  - the list: three tables, 24 columns, the kinds, nothing required, no `If-None-Match`, built twice the same;
+  - every instruction differs from its fixture when any one fact changes;
+  - `answerOf`: H5's table, with 404 on step 5 refused and on step 6 not known; its own form for a delete, where a 404 is not known;
+  - `madeId`: both published forms of a column's answer; no header gives nothing;
+  - `absentIn`: true only for a 200 with a `value` list and no further page; a 404, a body without `value`, an unfollowed next page: "not known";
+  - `compareMade`: fails on a listed column missing, a wrong kind or length, a date whose behaviour is `UserLocal` under `Format` DateOnly, a link whose delete is not `Restrict`, a wrong ownership; notes an extra column, a flag off, Microsoft's own columns.
+- **Traps.** In this file the checker lets only `rows`, `argumentsByName`, `before.pageRows`, `after.pageRows` and `reply.headers` be indexed, and only `descriptions`, `headers`, `grant`, `entry` and those three be enumerated. Use arrays, `Map`, `.at()`, `.find()` and destructuring; never `x[key]` or `Object.keys` on a new name. Never bind `rows`, `descriptions`, `headers`, `grant`, `entry` or `argumentsByName` again.
+- **Unchanged, byte for byte:** `rows`, `firstReads`, `vocabulary`, `shape`, `matchRequest`, `documentedReply`, `checkCondition`. A mark hangs on `vocabulary`, and the tests over every row on `rows`.
+- **Check:** `limits-live`, `limits-approved` and the guard's own tests.
+
+### Part 2: the journal, his mark, the table, the word
+- **Touches.**
+  - `limits-local.mjs`: the record key `tables`; `journalMove(journal,n,to,facts,now)`, pure; `madeKinds` also counts a journal that is not closed; `tablesMark(marks,look,now)`.
+  - `proofHosts`: for a tables look it checks the mark and keeps journal and ledger out of its answer.
+  - `mayLook`: `make` opens with his mark in date, a binding that fits, the accounts' mark gone; `remove` opens with his mark present and a journal standing.
+  - The front of `command`: `tables make`, `tables remove`; another form is `ARGUMENTS`. Until parts 5 and 6 an allowed look ends `AWAITS_DESIGN` before any window.
+- **Tests, and red today:**
+  - `journalMove`, every move and every refused move; "absent" refused under 10 minutes. Absent.
+  - With a standing journal `bind` and `signin` answer `ALREADY_MADE`; with a closed one they open. Today they open.
+  - `mayLook`, cell by cell, and through `command`: no window, nothing written. No such cells.
+  - `remove` still opens with his mark past its `until`, a changed list digest, no binding that fits. No word.
+  - Each wrong field of the mark. Ignored.
+- **Traps.** Those of the accounts' part 2: the cuts of `command`, new functions above `const parked=`, no `Object.keys(mark)` in `limits-local.mjs`. `tables` never joins `parked`. In `limits-live.mjs` never bind `made`, `steps`, `item`, `rows`, `current`, `prior`: hence `stages`.
+- **Unchanged:** `remember`, `abandonLocal` but for its owed line, R2's eight parked words.
+- **Check:** the whole folder.
+
+### Part 3: the window's reads
+- **Touches.** `readPolicy`: for a tables look, its own list of read names, the forms from `tableReads`, the `Consistency: Strong` header, a next page followed only as the same read with a `$skiptoken`, 45 minutes in all. `browserSource`: one door, `tableRead(name,slots)`.
+- **Tests,** a real browser on stand-in servers. Red today: the door is absent; asked through `ask`, every new read is `NOT_ON_READ_LIST`.
+  - each listed read passes in its exact form; one changed character, a missing header, an unlisted read: refused unsent;
+  - a 404, a 500, a body out of form: "not known", never "absent";
+  - a first look, `bind` and `signin` still pass only their own questions, with their own clocks.
+- **Traps.** `approvedList` wants exactly `firstReads`: the new names never go there. `proofHosts` reads his marks last.
+- **Check:** the window files alone, then the whole folder.
+
+### Part 4: the instruction path and its one new ending
+- **Touches.**
+  - `readPolicy`: `step(page,n)` for a make, and for a delete by a stage's recorded id. It builds the request itself; demands the next number, nothing unanswered, `WhoAmI` just asked and the admin's, the address the bound database's and of the kind "data" (`hostKind` asked as for a read), the page's request equal whole; "sent" is written before the fetch.
+  - `route`: a non-GET in a tables look goes to that check; its ticket carries 5 minutes, a tables read's 60 seconds; a listed instruction sent and not answered is settled as "reading".
+  - `protect`: hands the ticket's time limit to the fetch it rebuilds, and nothing else.
+  - `states`: a request settled as "reading" is "unanswered", not "uncertain".
+  - `browserSource`: the door `tableStep(n)`.
+- **Tests,** real browser. A fixed clock does not move Playwright's own limit: `io.stepLimit`, for memory stores only, as `proveLimit` is, and one real answer slower than 30 seconds. Red today: every change is `NOT_ON_READ_LIST`.
+  - the eight pass in order; refused unsent: a changed byte, a wrong order, a repeat, a second while one waits, a ninth, a delete of an id the journal lacks, any change from another tab;
+  - a slow answer passes. Red once `step` is in and before `route` and `protect` change: cut at 30 seconds;
+  - an instruction never answered: the next reads pass in the same window. Red once `step` is in and before `states` changes: `REQUEST_UNCERTAIN`;
+  - any other request left unanswered still trips; so does a read;
+  - in a first look, `bind` and `signin` nothing is "reading" and the fetch keeps 30 seconds.
+- **Traps.** `settle` is called with the new word; only its comment is edited. The stop's giving up is followed by the browser's "dropped", which `browserMay` allows: do not touch the table. While the stop waits, the request stays held, never handed.
+- **Check:** every window file, twice; then take out each new demand in turn, and a named test must go red.
+
+### Part 5: `tables remove`
+- **Touches:** `limits-live.mjs`, the run of the design's section 5; the deletes built by `shape` from today's three rows and sent through part 4's path; the store's lock, the hold and the 15-minute rule, as `make` has them.
+- **Tests,** on journals written by hand. Red today: `AWAITS_DESIGN`.
+  - from every part-made state, in `removalOrder`; a doubled name: both;
+  - a "sent" step under 10 minutes old: it waits, then settles;
+  - a refusal stops; nothing is sent twice in one run; a new run sends again;
+  - a thing of our name the journal never sent is never deleted;
+  - it opens after a changed user list, a new solution of Microsoft's, his mark's end;
+  - each row of the removal's own table of endings;
+  - a thing refused as a duplicate because its first sending landed late: found, recorded, removed;
+  - `DONE` marks every ledger row removed, closes the journal, and `bind` opens again.
+- **Unchanged:** `removeMade`, the parked `remove`.
+
+### Part 6: `tables make`
+- **Touches:** `limits-live.mjs`, the run of section 3; the store's lock from the journal's first line to the end, taken only after the window has opened, because the opening takes it itself; the hold on journal and ledger from the same moment.
+- **Tests.** Red today: `AWAITS_DESIGN`.
+  - a whole good run; the same against the real hold; another writer trips it;
+  - one run for each row of section 4's table, with what is on file after;
+  - killed at each point, then the word again: nothing there is sent again; a missing ledger row is written first;
+  - a stranger's `talon_event`, made between two runs, is never recorded: `STOPPED EXISTS`;
+  - a table that appears 5 minutes late; an absent one sent again only 10 minutes on;
+  - step 8 refused: `DONE`, noted;
+  - a changed user list: noted, `DONE`;
+  - ledger rows: one a thing, each with its id, none before its id.
+- **Check:** the whole folder, twice clean; a full rehearsal on stand-ins, make then remove. The host compares the renewed entries with the table above. Then the four readers.
+
+### Stop and ask when
+- an approved entry outside the table changes, or `leave` does not admit a tables look as the accounts' part 3 left it;
+- a test not named here goes red, or an expected answer would have to change;
+- a run lands in no row of section 4;
+- a good run needs another server, another read, or a wait the design does not name;
+- another new code seems needed;
+- a fix fails once;
+- anything needs his private file, the test's own folder or a real sign-in.

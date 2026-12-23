@@ -3783,3 +3783,29 @@ name the files, and make any other file a question, not an edit.
 **Issue:** A correction was written to two files in the second in which the script ran `git add`. The commit succeeded and was pushed, and both files lacked their last words (189 and 27 characters): the size was read before the edit and the text after it. Only an unexpected "modified" in the next status showed it.
 **Suggested improvement:** Never write a file that a running save is about to add; or have the script copy the named files first and commit the copies. After each such commit compare every committed file with the one on disk (`git show HEAD:<file> | cmp - <file>`) before pushing.
 **Principle:** A commit that succeeded is not proof of what it holds; compare the stored text with the text meant.
+
+### Observation 1630: A repair was designed whole before anyone asked whether it was the right way
+
+**Status:** OPEN
+**Date:** 2026-12-24
+**Session context:** chat 565, a design to repair our wrapper around an outside tool, twelve faults and about 23 hours of building
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** before a repair is designed
+
+**Issue:** The order asked for the repair and only allowed other ways "weighed honestly" at the end; the designer kept the tool. One of the two blind readers was given a single first job, "is this the right way at all?", and showed that a simpler way, already in use for four neighbouring steps, needed eight instructions and none of the riskiest unknowns. It came after the full design was paid for.
+**Suggested improvement:** When a check finds that something needs more than two or three repairs, first ask a fresh reader only that question, with the ways side by side (work, the owner's time, what stays unknown, which decisions change), and design afterwards. Keep one reader's seat for it on every important plan.
+**Principle:** The cheapest moment to question the way is before the repair is designed, and it needs a reader with no other job.
+
+### Observation 1631: Run the check's quick rules alone before the slow whole check
+
+**Status:** OPEN
+**Date:** 2026-12-24
+**Session context:** chat 565, a document check of four to twelve minutes on a busy PC, refused four times for one line's length, its citations or a file's line count
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** before a slow gate
+
+**Issue:** Each refusal cost a whole run, though the failing rule itself takes a second. Importing the page rule and counting lines beforehand ended the refusals.
+**Suggested improvement:** For a gate over about two minutes, run its cheap, exact rules on the changed files first, by importing them, then the whole gate once.
+**Principle:** Fail on the cheap rule in a second, not at the end of the slow run.

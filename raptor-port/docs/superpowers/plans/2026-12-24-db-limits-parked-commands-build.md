@@ -104,7 +104,7 @@ Until parts 3 and 4, an allowed look ends `AWAITS_DESIGN` before any window.
 - `visit` and `proveFirst`: `look` after `flags`; the run's letter in place of `A`; `op` stays `prove`. `proveFirst`'s first `proofHosts` answer returns through `visit`, with the proposed binding and the note's words.
 - A look path beside `proveDatabase`; `lookVerdict`, pure, above `const parked=`. It is asked for row 2 before the list, then for the rest.
 - `readPolicy`: keeps `look`; the questions allowed (three for `bind`, one for `signin`, others `NOT_ON_READ_LIST`); the note.
-- `leave`: a look may be left with a binding on file.
+- `leave`: any look, whatever its word, may be left with a binding on file (the tables' words come later).
 - `tellOwner(letter,look)`, passed as a closure, since `signPage` hands on only the letter.
 - `limits-local.mjs`: `base` leaves the write-once list.
 - `command`'s ending, and the printer.
