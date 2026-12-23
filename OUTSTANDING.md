@@ -692,6 +692,7 @@ On the night of 23 Dec 26 chat 536's builders spent roughly 2 hours of 6 hours 4
 22. **An Undo's words ask the roster of today** (`undo/describe.ts` `describeFor`), the shape the history was cured of; no press reaches it while the Undo list empties at sign-in. With the shared database.
 23. **A delete refused in another squadron answers "done"** (`leavewar/state/store.ts` `changeAbsenceById`); no door on screen reaches it.
 24. **A window fixed at the right (Changes) counts as pinned over the page** for "Keep editing" in a form that is part of the page, such as a row of Admin → Users (`ui/DiscardCard.tsx`). Read, not met.
+25. **A Redo is refused though no hours are new:** Dentist's refusal is undone, then Ranger re-words his own part of a leave he shares with Hunter, which goes on as a new record; the Redo says "Ranger changed this after your action" (`state/undo-wire.ts` `newerLeaveHours` compares one record with itself). As it was before chat 570's build, run red; nothing false is saved. Test `D:/raptor-work/570/build/shared-part.test.ts.txt`.
 
 Not traced, small: W6 leads 2, 3, 5, 6, 9; W7 lead 5; W8 leads 2, 3, 6; W16 lead 6; W26 CH-10's "moving a bid" said of approved leave; W27 leads 3 to 9. In each walk's `report.md`.
 

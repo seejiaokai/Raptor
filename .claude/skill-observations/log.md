@@ -2971,3 +2971,29 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Each break ran in a cut-down copy of the project. Three tests failed there even with nothing broken, because the copy was not a git checkout, so every break of that file read as "caught": 68 of 72. With an unbroken run first and those failures left out, 19 of the 72 were caught by nothing. The project's own break tool runs the unbroken copy first (`raptor-port/docs/walk-scripts.md`); the list written by hand for files that tool does not cover did not, and the list it was copied from did not either.
 **Suggested improvement:** Any script that breaks code to test the tests runs the same tests on an unbroken copy first, prints what fails there, and counts a break as caught only by a test that passed unbroken. The same few names on every line of the output is the sign that this step is missing.
 **Principle:** A failing test shows a break only if it passed without it.
+
+### Observation 1638: A log settled "ours whole" at a join lost six of the other side's notes, and the next join would have carried the loss on
+
+**Status:** OPEN
+**Date:** 2026-12-24
+**Session context:** bringing the main line into a long-lived branch
+**Skill:** New skill candidate: settling clashes in shared records
+**Type:** open-source
+**Phase/Area:** a file the settle tool leaves whole for the chat
+
+**Issue:** The settle tool leaves the log whole when a day heading stands twice in it. An earlier join then took one side of it, and six notes of the other side were gone. No check counts notes, so nobody saw it. At the next join git read them as deleted on this side and would have deleted them from the main line too. A note-by-note comparison of the common ancestor with both sides showed it at once.
+**Suggested improvement:** When a record file is settled by hand, list what the ancestor and the other side hold that the result does not, by heading, before committing; a check that a note's heading is never lost (moved to an archive counts) would hold it.
+**Principle:** After settling a clash by hand, prove that nothing either side held is missing; a clean merge only proves that no marks are left.
+
+### Observation 1639: An archived chat's folder was still lent to twenty-one copies
+
+**Status:** OPEN
+**Date:** 2026-12-24
+**Session context:** taking over a job and closing the chat before it
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line's checks before archiving
+
+**Issue:** The opening line's checks (nothing left only in the folder, its own packages no link) all passed. Twenty-one test copies of another job had their packages linked INTO that folder, so removing it would have broken them. Only a rule kept elsewhere, met by a reader of another change, made the chat look.
+**Suggested improvement:** Add to the opening line: look for links from other copies into the folder, and leave the chat open while there are any.
+**Principle:** Before removing a thing, ask what points at it as well as what it holds.
