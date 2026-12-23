@@ -218,8 +218,8 @@ lands on the short form, which names the section here. The rulings behind each l
   A heavy check sent away keeps its place in line for 15 minutes: ask again with the same command and it goes ahead of
   every heavy check that asked later, after the walks and light jobs already started. After the third `PC BUSY` for the
   same check, name it under `Not checked:` if it cannot wait. A walk or browser test does not count time spent waiting for a
-  busy PC record, which keeps its two hours (D4188). A heavy check that finds the record busy stops at once with
-  `PC record busy` (exit 1): nothing ran and its place in line is kept, so ask again. The merge lock keeps its own wait.
+  busy PC record, which keeps its two hours (D4188). A heavy check that finds the record busy or
+  unreadable stops at once with the same `PC BUSY — NOT RUN` (exit 75) and says what to do. The merge lock keeps its own wait.
 - **What `exec` and `run` do.** They wait in line holding nothing, take the lock once no walk or browser test is booked,
   let the light jobs finish, then start. Three seconds are left after each heavy check so that waiting light jobs get in. They keep
   the lock while their child is still running. Builds and browsers inside that command are part of its hold.
