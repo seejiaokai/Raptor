@@ -68,3 +68,30 @@ it('(pin) a rejected Other opened and left as it is still says so; "Unavailable"
   await press($('#inpEditSave'))
   expect(goesOf(row())).toBe('u')
 })
+
+/* …AND THE LINE AT THE FOOT OF THE BOARD'S "+ INPUTS" FORM (23 Dec 26, the fifth read; his D1356, D1372, D1374): opened from the
+   Ground Programme it said "straight onto the Ground Programme" of an input its Save files under Unavailable */
+const plus = async (type: string, person = 'rocky') => {
+  await app('saber')
+  await doing(() => { INPUTS.length = 0; setPage('sched'); setInpEdit({ _new: true, _ctx: 'g', person, type, date: 'Jul 15', yr: 2026, allday: true, s: 0, e: 1439 } as any) })
+}
+const foot = () => document.querySelector('.inped-hint')?.textContent
+const onto = (where: string) => `Added on Jul 15, straight onto the ${where}. For a multi-day span, use the Inputs page.`
+it('"+ Inputs": an Other sent to Unavailable is not said to go onto the Ground Programme; back on it, it is', async () => {
+  await plus('Meeting'); await kind('Other'); await press(tid('inpEdit-goes-u'))
+  expect([goes()[0], foot()]).toEqual(['Counted as away on the Leave War', 'Added on Jul 15.'])
+  await press(tid('inpEdit-goes-g'))
+  expect(foot()).toBe(onto('Ground Programme'))
+  await press(tid('inpEdit-goes-u')); await press($('#inpEditSave'))
+  expect([row().type, row().acc]).toEqual(['Other', 'u'])
+})
+it('…nor a course or an Attach, which land under Unavailable by themselves', async () => {
+  await plus('Meeting')
+  for (const type of ['Attach', 'CSE']) { await kind(type); expect([type, foot()]).toEqual([type, 'Added on Jul 15.']) }
+  await press($('#inpEditSave'))
+  expect([row().type, row().acc]).toEqual(['CSE', 'u'])
+})
+it.each([['rocky', 'Ground Programme'], ['allavail', 'Common Programme']])('(pin) a meeting for %s goes onto the %s, and the line says so as it did', async (who, where) => {
+  await plus('Meeting', who)
+  expect(foot()).toBe(onto(where))
+})

@@ -1553,6 +1553,10 @@ export function InputEditor() {
               ? 'Pick the day he is fit for full duty and attach the upchit document — the medical entry ends the day before, and a summary asks before anything is changed.'
               : ctx === 'u'
               ? 'Pick the dates on the calendar. A leave syncs to the Inputs page and Leave War.'
+              /* (…where the Save files it under Unavailable instead — a course, an Attach, an Other sent there — its date alone: it said
+                 "straight onto the Ground Programme" of an input that does not go there; the fifth read, 23 Dec 26) */
+              : ctx === 'g' && lands === 'u'
+                ? `Added on ${when}.`
               : ctx === 'g'
                 ? `Added on ${when}, straight onto the ${progOf(ppl)}. For a multi-day span, use the Inputs page.`
                 : `Added on ${when}. For a multi-day span, use the Inputs page.`
