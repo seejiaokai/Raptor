@@ -2776,3 +2776,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The check for a taken ruling number searched every unmerged branch, one search a branch. It ran for many minutes in the background and slowed every other chat's work until it was stopped.
 **Suggested improvement:** `DECISIONS.md` step 1: search only the ten newest unmerged branches, in ONE command, limited to the rulings folders; and stop any search that has run over two minutes.
 **Principle:** Bound a search by what can matter before starting it, above all on a machine others are using.
+
+### Observation 1609: A size limit raised inside a merge can never pass the document check afterwards
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** chat 543, GitHub's notes check on the multi-squadron faults branch
+**Skill:** session-handoff (its bring-in of `main`), `raptor-port/docs/shipping-steps.md`
+**Type:** internal
+**Phase/Area:** bringing `main` into a branch whose pages both sides changed
+
+**Issue:** Two merges of `main` raised a rulings page's limit while the clash was settled. The check fails a merge that sets a limit neither side had and brings app code, and goes on failing it for as long as the merge is in the branch: only rewriting the pushed branch cures it, which needs his yes. The check run on the PC before the push named it, and was read as an older, known line.
+**Suggested improvement:** Where a bring-in will put a page over its limit, raise it in a docs-only commit on the branch BEFORE the merge. The records merge step should refuse to finish while the limit in the merge is neither side's, saying so in one line.
+**Principle:** A check that judges history must stop the act before it enters history; afterwards the cure is dearer than the fault.

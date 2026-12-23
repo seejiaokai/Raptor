@@ -74,8 +74,9 @@ for (const z of SIZES) {
   })
   if (WANT.includes('drag') && !phone) await lane('drag-' + z, phone, MON, async s => {
     await L.signIn(s, 'saber'); await file(s, { who: 'Hex', type: 'Duty', day: L.ISO.fri, remark: 'gate watch' })
-    await calendar(s); const bar = vis(s, '[data-icday]').locator('xpath=//*[@data-iid or @data-icid]').filter({ hasText: /Hex/ }).filter({ hasText: /Duty|gate/ }).filter({ visible: true }).first()
-    await hit(s, bar, 900); await hit(s, tid('inpEdCal-day-' + L.ISO.tue), 500); await shot(s, z + '-drag-1-picked')
+    const iid = await openRow(s, 'Hex', 'gate watch'); await shutAll(s); await calendar(s)
+    const bar = vis(s, `[data-iid="${iid}"], [data-icid="${iid}"], [data-inp="${iid}"]`).first()
+    await hit(s, bar, 900); const tue = vis(s, tid('inpEdCal-day-' + L.ISO.tue)).first(); await tue.scrollIntoViewIfNeeded(); await hit(s, tue, 500); await shot(s, z + '-drag-1-picked')
     const c = await bar.boundingBox(), t = await vis(s, `[data-icday="${L.ISO.wed}"]`).first().boundingBox()
     await s.page.mouse.move(c.x + 12, c.y + c.height / 2); await s.page.mouse.down()
     for (let i = 1; i <= 12; i++) await s.page.mouse.move(c.x + 12 + (t.x + t.width / 2 - c.x - 12) * i / 12, c.y + c.height / 2 + (t.y + t.height - 14 - c.y - c.height / 2) * i / 12)
