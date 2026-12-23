@@ -33,7 +33,7 @@ import { clickedSurround } from './outside'
 import { useSheetFocus } from './sheetfocus'
 import { dowLabel, oilDayWords } from './oildaywords'
 import { DateCal } from './DateCal'
-import { useNoTextUndoBehind } from './AskCard'
+import { eatAnswerTwin, useNoTextUndoBehind } from './AskCard'
 import { useSameAsk } from './oilkey'
 import { useWarFacts } from '../leavewar/sync'
 import type { OilAsked } from '../state/view'
@@ -100,7 +100,11 @@ export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, as
   const toggle = (d: string) => setSel(s => {
     const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n
   })
+  /* ITS BUTTONS ARE ONE PRESS EACH (his design lesson 51; ui/AskCard.tsx eatAnswerTwin): the sheet goes, and the second tap of a double tap
+     on its Save opened the input under it — the walk of 23 Dec 26 */
+  const back = () => { eatAnswerTwin(); onCancel() }
   const save = () => {
+    eatAnswerTwin()
     const dec: Record<string, number> = {}
     for (const p of plan) {
       const yes = mode === 'yes' || mode === 'all' || (mode === 'some' && sel.has(p.iso))
@@ -142,7 +146,7 @@ export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, as
       onClick={e => { if (clickedSurround(e, 'upconf-pop')) onCancel() }}>
       <div className="airpop-box upconf-box" ref={boxRef} tabIndex={-1} style={{ outline: 'none' }}>
         <div className="airpop-head"><b>OIL: {who}, {typeLabel}</b>
-          <button className="x" aria-label="Close" onClick={onCancel}>✕</button></div>
+          <button className="x" aria-label="Close" onClick={back}>✕</button></div>
         <div className="airpop-body upconf-body">
           {lead && <div className="oilconf-what oilconf-lead" data-testid="oilconf-lead"><b>{lead}</b></div>}
           {multi ? <>
@@ -179,7 +183,7 @@ export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, as
         </div>
         <div className="airpop-foot upconf-foot">
           <span style={{ flex: 1 }}></span>
-          <button className="abtn ghost" data-testid="oilconf-cancel" onClick={onCancel}>{noLabel || 'Back'}</button>
+          <button className="abtn ghost" data-testid="oilconf-cancel" onClick={back}>{noLabel || 'Back'}</button>
           <button className="abtn primary" data-testid="oilconf-save" disabled={!ready} onClick={save}>{yesLabel || 'Save'}</button>
         </div>
       </div>

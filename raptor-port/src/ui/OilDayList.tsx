@@ -31,6 +31,7 @@ import { addDays } from '../state/flyplan-model'
 import { todayIso } from '../state/units'
 import { LONGEST_RUN } from '../leavewar/absences'
 import { holidayOwnNameOf, nonWorkingFor, oilOpenOn, unitDayFacts, useWarFacts, type OilOpen } from '../leavewar/sync'
+import { eatAnswerTwin } from './AskCard'
 import { FloatWin } from './FloatWindow'
 import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
@@ -121,14 +122,17 @@ function HeldSign({ held }: { held: { label: string; sch: boolean; cs: string } 
 /* the lead of a list a holiday's own save opened: named by its own name, else by its day or days */
 const leadSaid = (name: string, from: string, to: string): string =>
   name ? `${name} is now a public holiday.` : from === to ? `${noticeRun(from, to)} is now a public holiday.` : `${noticeRun(from, to)} are now public holidays.`
-/* the foot's buttons: Close where nothing is left to answer, else Later and Save */
+/* the foot's buttons: Close where nothing is left to answer, else Later and Save. Each takes the list away, so the second tap of a
+   double tap presses nothing on what was under it (his design lesson 51; ui/AskCard.tsx eatAnswerTwin): Save twice opened an input of
+   the page behind — the walk of 23 Dec 26 */
 type ButtonPress = React.MouseEventHandler<HTMLButtonElement>
+const once = (press: ButtonPress): ButtonPress => e => { eatAnswerTwin(); press(e) }
 function FootButtons({ empty, some, onClose, onLater, onSave }: { empty: boolean; some: boolean; onClose: ButtonPress; onLater: ButtonPress; onSave: ButtonPress }) {
-  if (empty) return <button type="button" className="abtn primary" data-testid="odl-close" onClick={onClose}>Close</button>
+  if (empty) return <button type="button" className="abtn primary" data-testid="odl-close" onClick={once(onClose)}>Close</button>
   return (
     <>
-      <button type="button" className="abtn ghost" data-testid="odl-later" onClick={onLater}>Later</button>
-      <button type="button" className="abtn primary" data-testid="odl-save" disabled={!some} onClick={onSave}>Save</button>
+      <button type="button" className="abtn ghost" data-testid="odl-later" onClick={once(onLater)}>Later</button>
+      <button type="button" className="abtn primary" data-testid="odl-save" disabled={!some} onClick={once(onSave)}>Save</button>
     </>
   )
 }

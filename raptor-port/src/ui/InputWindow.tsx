@@ -43,7 +43,7 @@ import { DateBox } from './DateBox'
 import { TypeLegend } from './TypeLegend'
 import { clickedOutside } from './outside'
 import { useSheetFocus, topSheet, escListTop } from './sheetfocus'
-import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
+import { AskCard, eatAnswerTwin, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
@@ -1708,14 +1708,17 @@ export function InputEditor() {
      anchor has no height and sticks to the top of the window's body, so the form never moves and a scrolled
      form still shows the card under the ✕. ONE CARD, DRAWN IN BOTH SHAPES (G1-6c — his D3442 reading 14, card 154 part 1;
      drawn: round three's 09a, 09b): in the schedule's pop-up it stands right under the pop-up's head, under its ✕. */
+  /* (its two answers, and the swap question's: the second tap of a double tap presses nothing that arrives under the finger — his design
+     lesson 51, ui/AskCard.tsx eatAnswerTwin. "Keep editing" twice lit an answer on the OIL list behind it, "Discard and close" twice
+     opened the input under it — the walk of 23 Dec 26) */
   const xCard = escAsk && !swap && (
     <div className="inped-xask-at">
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question inside this window: it leaves the page behind working (D641) and hangs from the window's own ✕; a <dialog> would open in the top layer over every window */}
       <div ref={escCard} className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
         <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
         <span className="inped-xask-btns">
-          <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={close}>Discard and close</button>
-          <button type="button" className="abtn primary" data-testid="inped-escask-stay" autoFocus onClick={() => setEscAsk(false)}>Keep editing</button>
+          <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={() => { eatAnswerTwin(); close() }}>Discard and close</button>
+          <button type="button" className="abtn primary" data-testid="inped-escask-stay" autoFocus onClick={() => { eatAnswerTwin(); setEscAsk(false) }}>Keep editing</button>
         </span>
       </div>
     </div>
@@ -1732,8 +1735,8 @@ export function InputEditor() {
           <AskCard at={swapAt.current} portal onCancel={() => setSwap(null)} testid="inped-swap" label="Unsaved changes"
             question={<>This input has unsaved changes. Open {swap._new ? 'a new input' : `${inputWho(swap) || 'the other'}’s input`} and lose them?</>}>
             <button type="button" className="abtn danger" data-testid="inped-swap-go"
-              onClick={() => { if (swapOn.current !== pageSqn) { setSwap(null); return } const to = swap._new ? swap : (INPUTS.find((x: any) => x.iid === swap.iid) || null); swapOk.current = true; setSwap(null); setInpEdit(to); notify() }}>Discard and open</button>
-            <button type="button" className="abtn primary" data-testid="inped-swap-stay" autoFocus onClick={() => setSwap(null)}>Keep editing</button>
+              onClick={() => { eatAnswerTwin(); if (swapOn.current !== pageSqn) { setSwap(null); return } const to = swap._new ? swap : (INPUTS.find((x: any) => x.iid === swap.iid) || null); swapOk.current = true; setSwap(null); setInpEdit(to); notify() }}>Discard and open</button>
+            <button type="button" className="abtn primary" data-testid="inped-swap-stay" autoFocus onClick={() => { eatAnswerTwin(); setSwap(null) }}>Keep editing</button>
           </AskCard>
         )}
         {xCard}
