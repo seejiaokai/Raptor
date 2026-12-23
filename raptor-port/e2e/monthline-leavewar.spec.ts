@@ -4,10 +4,12 @@
    zoom and at the join with the months not drawn yet; never over a pinned column; and no day box a hair wider for it.
    Runs on the phone and the desktop (the lw-phone and lw-desktop projects). */
 import { expect, test, type Page } from '@playwright/test'
-import { expectPinned, gridAtRest, openLeaveWar, openManning } from './app'
+import { expectPinned, gridAtRest, openLeaveWar, openManning, openMonths } from './app'
 
 const isPhone = () => test.info().project.name === 'lw-phone'
 const iso = (m: number, d = '01') => `2026-${String(m).padStart(2, '0')}-${d}`
+/* the Ctrl+scroll that takes 1.4 back to 1 (pinchzoom.ts WHEEL_RATE) */
+const BACK = Math.log(1.4) / 0.002
 const NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
 /* where month starts stand on the screen now (the dates' own headings), past the pinned columns; and the band's sides */
@@ -75,6 +77,38 @@ async function toMonth(page: Page, m: number) {
   await page.mouse.move(2, 2)
 }
 
+/* every line runs from the date row's top to the grid's foot, as it stands now */
+async function whole(page: Page, what: string) {
+  const b = await page.evaluate(() => {
+    const l = document.querySelector('[data-testid="month-lines"]')!.getBoundingClientRect(), t = document.querySelector('.mx-wrap > table.mx')!
+    const h = t.querySelector('.mxhead')!.getBoundingClientRect()
+    return { top: l.top - h.top, foot: l.bottom - t.getBoundingClientRect().bottom }
+  })
+  expect(Math.abs(b.top), `${what}: from the date row's top`).toBeLessThan(1)
+  expect(Math.abs(b.foot), `${what}: to the grid's foot`).toBeLessThan(1)
+}
+/* the lines as they are drawn: each one's left edge on the screen, those under the names left out */
+const drawn = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid="month-lines"] > *')]
+  .filter(l => getComputedStyle(l).visibility === 'visible').map(l => l.getBoundingClientRect().left))
+/* the drawn months' first days and the join, on the screen */
+const edges = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.mx-wrap > table.mx .mxhead th.day[data-d$="-01"], .mx-wrap > table.mx .mxhead th.lwph-r')]
+  .filter(h => h.dataset.d !== '2026-01-01').map(h => h.getBoundingClientRect().left))
+/* two fingers about the point (x, 480), `d` apart */
+async function fingers(page: Page, x = 300) {
+  const cdp = await page.context().newCDPSession(page)
+  return (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', d = 0) => cdp.send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x: x - d / 2, y: 480, id: 1 }, { x: x + d / 2, y: 480, id: 2 }],
+  })
+}
+/* one Ctrl+scroll over the grid, and its zoom laid out */
+async function ctrlScroll(page: Page, dy: number) {
+  await page.keyboard.down('Control')
+  await page.mouse.wheel(0, dy)
+  await page.waitForFunction(() => !!document.querySelector('#page-leavewar .lw-pinching'))
+  await page.keyboard.up('Control')
+  await page.waitForFunction(() => !document.querySelector('#page-leavewar .lw-pinching'))
+}
+
 test.beforeEach(async ({ page }) => { await openLeaveWar(page, 'a') })
 
 test('every month after the first has the line at its first day, no other day has one, in a month drawn late too (D3024)', async ({ page }) => {
@@ -97,21 +131,15 @@ test('every month after the first has the line at its first day, no other day ha
 test('the line runs from the date row to the last man, and stands in the date row pinned under the bar (D3024, D1257)', async ({ page }) => {
   await toMonth(page, 5)
   await expect(page.locator('[data-testid="month-lines"]')).toHaveCount(1)
-  const box = () => page.evaluate(() => {
-    const l = document.querySelector('[data-testid="month-lines"]')!.getBoundingClientRect(), t = document.querySelector('.mx-wrap > table.mx')!
-    const h = t.querySelector('.mxhead')!.getBoundingClientRect()
-    return { top: l.top - h.top, foot: l.bottom - t.getBoundingClientRect().bottom, strip: h.top }
-  })
-  const whole = async (what: string) => { const b = await box(); expect(Math.abs(b.top), `${what}: from the date row's top`).toBeLessThan(1); expect(Math.abs(b.foot), `${what}: to the grid's foot`).toBeLessThan(1) }
-  await whole('as opened')
+  await whole(page, 'as opened')
   const dates = await page.evaluate(() => { const r = document.querySelector('.mx-wrap .mxhead')!.getBoundingClientRect(); return { top: r.top, h: r.height } })
   expect(await linesAt(page, Math.round(dates.top + 3), 'the date row')).toBeGreaterThan(0)
   /* rows come and go: the Manning rows opened, a group folded */
   await openManning(page)
-  await whole('with the Manning rows open')
+  await whole(page, 'with the Manning rows open')
   /* pressed where it stands: on a phone the names' copy covers it, and a real click would first slide the grid to it */
   await page.locator('[data-testid^="groupfold-"]').first().dispatchEvent('click')
-  await whole('with a group folded')
+  await whole(page, 'with a group folded')
   await page.evaluate(() => window.scrollBy(0, document.querySelector('.mx-wrap .mxhead')!.getBoundingClientRect().bottom + 60))
   await expectPinned(page, 'sticky-head', true)
   /* just above the row's foot, under its words (a month's name is cyan too) */
@@ -142,16 +170,14 @@ test('where the months not drawn yet begin there is one line, where the next mon
   test.skip(!isPhone(), 'a desktop draws the whole year; a phone keeps a window of months')
   await toMonth(page, 3)
   await expect(page.locator('[data-testid="month-lines"]')).toHaveCount(1)
+  const lines = await drawn(page)
   const at = await page.evaluate(() => {
-    const el = document.querySelector<HTMLElement>('[data-testid="month-lines"]')!
-    const x0 = el.getBoundingClientRect().left
-    const lines = [...el.style.boxShadow.matchAll(/([\d.]+)px 0px/g)].map(m => x0 + +m[1]!)
     const names = document.querySelector('[data-testid="counter-head"]')!.getBoundingClientRect().right
     const heads = [...document.querySelectorAll<HTMLElement>('.mx-wrap .mxhead th.day[data-d$="-01"]')].filter(h => h.dataset.d !== '2026-01-01').map(h => h.getBoundingClientRect().left).filter(x => x > names)
-    return { lines, heads, join: document.querySelector('.mx-wrap .mxhead th.lwph-r')!.getBoundingClientRect().left }
+    return { heads, join: document.querySelector('.mx-wrap .mxhead th.lwph-r')!.getBoundingClientRect().left }
   })
-  expect(at.lines.length, 'the drawn months not under the names, and the join, each once').toBe(at.heads.length + 1)
-  for (const [i, x] of [...at.heads, at.join].entries()) expect(Math.abs(at.lines[i]! - x)).toBeLessThanOrEqual(1)
+  expect(lines.length, 'the drawn months not under the names, and the join, each once').toBe(at.heads.length + 1)
+  for (const [i, x] of [...at.heads, at.join].entries()) expect(Math.abs(lines[i]! - x)).toBeLessThanOrEqual(1)
 })
 
 test('the line adds nothing to a day box and never shows on a pinned column (D3024, D1518)', async ({ page }) => {
@@ -179,28 +205,165 @@ test('the line adds nothing to a day box and never shows on a pinned column (D30
   expect((await page.screenshot({ clip: names })).toString('base64') === withLine.names, 'the pinned names and figures, the same picture').toBe(true)
 })
 
-test('while two fingers stretch the grid the line is never drawn over the names (D3024, D1287, D1518)', async ({ page, context }) => {
+test('while two fingers stretch the grid the line stays on its day, and is never drawn over the names (D3024, D1287, D1518)', async ({ page }) => {
   test.skip(!isPhone(), 'two fingers')
   await openManning(page)
   await toMonth(page, 6)
-  const cdp = await context.newCDPSession(page)
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', d: number) => cdp.send('Input.dispatchTouchEvent', {
-    type, touchPoints: type === 'touchEnd' ? [] : [{ x: 300 - d / 2, y: 480, id: 1 }, { x: 300 + d / 2, y: 480, id: 2 }],
-  })
+  const touch = await fingers(page)
   const names = () => page.evaluate(() => {
     const w = document.querySelector('.mx-wrap')!.getBoundingClientRect(), b = document.querySelector('[data-testid="counter-head"]')!.getBoundingClientRect()
     return { clip: { x: w.left, y: b.top + 3, width: Math.floor(b.right - w.left) - 1, height: innerHeight - b.top - 30 }, edge: b.right, x: document.querySelector('[data-testid="head-2026-06-01"]')!.getBoundingClientRect().left }
   })
   await touch('touchStart', 60)
+  await touch('touchMove', 66)
+  await touch('touchMove', 70)
+  await expect(page.locator('#page-leavewar .lw-pinching').first()).toBeAttached()
+  /* first in open view: the line is there, on 1 June, as wide as the stretch makes it, and no other day has one */
+  const open = await names()
+  expect(open.x, '1 June is still clear of the names').toBeGreaterThan(open.edge + 6)
+  const y = await page.evaluate(() => { const r = [...document.querySelectorAll('.mx-wrap tr.grp td.grpfill')].map(h => h.getBoundingClientRect()).find(q => q.top > innerHeight / 2 && q.bottom < innerHeight - 30)!; return Math.round(r.top + r.height / 2) })
+  const got = await painted(page, y, Math.ceil(open.edge), page.viewportSize()!.width)
+  expect(got.length, `one line while the fingers are down — ${JSON.stringify(got)}, 1 June at ${open.x}`).toBe(1)
+  expect(Math.abs(got[0]!.x - open.x)).toBeLessThanOrEqual(1)
+  expect(Math.abs(got[0]!.w - 2 * 70 / 60)).toBeLessThanOrEqual(0.7)
   for (const d of [80, 100, 120, 140]) {
     // eslint-disable-next-line react-doctor/async-await-in-loop -- one finger step after another
     await touch('touchMove', d)
   }
-  await expect(page.locator('#page-leavewar .lw-pinching').first()).toBeAttached()
   const at = await names()
   expect(at.x, 'the stretch carried 1 June under the names').toBeLessThan(at.edge - 4)
-  const drawn = (await page.screenshot({ clip: at.clip })).toString('base64')
+  const withLines = (await page.screenshot({ clip: at.clip })).toString('base64')
   await page.addStyleTag({ content: '.lw-monthlines { display: none !important }' })
-  expect((await page.screenshot({ clip: at.clip })).toString('base64') === drawn, 'the names, the same picture with no lines at all').toBe(true)
-  await touch('touchEnd', 0)
+  expect((await page.screenshot({ clip: at.clip })).toString('base64') === withLines, 'the names, the same picture with no lines at all').toBe(true)
+  await touch('touchEnd')
+})
+
+/* THE COST (the code read of 23 Dec 26): the lines were one element's shadows, so it painted nearly the whole grid, all of it
+   again each time a line passed the names; and a pinch measured two boxes a frame, which it must never do (D991). */
+test('each line is a 2px box of its own: only the one passing the names is written, and a pinch measures nothing (D3024, D991)', async ({ page }) => {
+  test.skip(!isPhone(), 'two fingers, and a slide under the names')
+  await toMonth(page, 6)
+  const each = await page.evaluate(() => {
+    const el = document.querySelector<HTMLElement>('[data-testid="month-lines"]')!
+    return { shadow: getComputedStyle(el).boxShadow, wide: [...el.children].map(l => l.getBoundingClientRect().width) }
+  })
+  expect(each.shadow, 'no shadow standing for lines').toBe('none')
+  expect(each.wide.length).toBe((await edges(page)).length)
+  for (const w of each.wide) expect(w).toBeCloseTo(2, 1)
+  /* 1 June slid under the names: one line written, the rest and the overlay left alone */
+  const written = await page.evaluate(async () => {
+    const el = document.querySelector<HTMLElement>('[data-testid="month-lines"]')!, wrap = document.querySelector<HTMLElement>('.mx-wrap')!
+    const hit = new Set<Node>()
+    const mo = new MutationObserver(l => { for (const m of l) hit.add(m.target) })
+    mo.observe(el, { attributes: true, childList: true, subtree: true })
+    for (let i = 0; i < 12; i++) { wrap.scrollLeft += 10; await new Promise(r => requestAnimationFrame(() => r(null))) }
+    mo.disconnect()
+    return { lines: [...el.children].filter(c => hit.has(c)).length, overlay: hit.has(el) }
+  })
+  expect(written, 'one line, once').toEqual({ lines: 1, overlay: false })
+  await gridAtRest(page, iso(6))
+  /* and in a pinch neither the overlay nor the names are measured while the fingers move */
+  const touch = await fingers(page)
+  await touch('touchStart', 60)
+  await touch('touchMove', 64)
+  await page.evaluate(() => {
+    const w = window as any, real = Element.prototype.getBoundingClientRect
+    w.__measured = 0
+    Element.prototype.getBoundingClientRect = function (this: Element) { if (this.matches('.lw-monthlines, .lw-monthlines *, th.bal')) w.__measured++; return real.call(this) }
+  })
+  for (const d of [70, 76, 82, 88, 94, 100]) {
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- one finger step, then the frame it is drawn in
+    await touch('touchMove', d)
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- as above
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => r(null))))
+  }
+  expect(await page.evaluate(() => (window as any).__measured), 'boxes measured while the fingers moved').toBe(0)
+  await touch('touchEnd')
+})
+
+/* A PLACING IN THE MIDDLE OF A PINCH measured stretched dates, and a pinch that ended at the zoom it began at measured nothing
+   again, so every line, and the open-dates outline, stood off its day until the next change. */
+for (const how of ['touchEnd', 'touchCancel'] as const) {
+  test(`a change or a resize while the fingers are down leaves every line, and the outline, on its day at the ${how === 'touchEnd' ? 'lift' : 'cancel'} (D3024, D1177)`, async ({ page }) => {
+    test.skip(!isPhone(), 'two fingers')
+    await openMonths(page, ['2026-06'])
+    await toMonth(page, 6)
+    const outline = () => page.evaluate(() => {
+      const b = document.querySelector('[data-testid="bid-box"]')!.getBoundingClientRect()
+      return { left: b.left - document.querySelector('[data-testid="head-2026-06-01"]')!.getBoundingClientRect().left, right: b.right - document.querySelector('[data-testid="head-2026-06-30"]')!.getBoundingClientRect().right }
+    })
+    const was = await outline()
+    const touch = await fingers(page)
+    await touch('touchStart', 60)
+    for (const d of [70, 84]) {
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- one finger step after another
+      await touch('touchMove', d)
+    }
+    const before = (await drawn(page)).length
+    await page.evaluate(() => { window.dispatchEvent(new Event('resize')); (window as any).lwSetCell('slipway', '2026-06-10', 'LL') })
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))))
+    expect.soft((await drawn(page)).length, 'the lines stay drawn').toBe(before)
+    for (const d of [70, 60]) {
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- as above, back to the zoom it began at
+      await touch('touchMove', d)
+    }
+    await touch(how)
+    await page.waitForFunction(() => !document.querySelector('#page-leavewar .lw-pinching'))
+    const names = await page.evaluate(() => document.querySelector('[data-testid="counter-head"]')!.getBoundingClientRect().right)
+    const want = (await edges(page)).filter(x => x > names), got = await drawn(page)
+    expect.soft(got.length, `a line for each — ${JSON.stringify({ got, want })}`).toBe(want.length)
+    for (const [n, x] of want.entries()) expect.soft(Math.abs(got[n]! - x), `line ${n} — ${JSON.stringify({ got, want })}`).toBeLessThanOrEqual(1)
+    const now = await outline()
+    expect.soft(Math.abs(now.left - was.left), 'the outline, its left').toBeLessThanOrEqual(1)
+    expect.soft(Math.abs(now.right - was.right), 'the outline, its right').toBeLessThanOrEqual(1)
+    await whole(page, 'after the pinch')
+  })
+}
+
+/* THE MONTH BUTTONS' ROW TAKES ITS HEIGHT A MOMENT AFTER A ZOOM (the walk of 23 Dec 26): the lines and the outline were placed
+   before that and never again, so at a new zoom they stood up to 52px off the date row and the grid's foot, on a phone and a
+   desktop. Read straight after each zoom settles, nothing scrolled. */
+test('at every new zoom the line and the outline run from the date row to the last man, as soon as it settles (D3024, D1177, D1284)', async ({ page }) => {
+  await openMonths(page, ['2026-06'])
+  await toMonth(page, 6)
+  if (!isPhone()) await expect(page.locator('.mx-wrap > table.mx .mxhead th.lwph')).toHaveCount(0, { timeout: 20000 })
+  const sits = async (what: string) => {
+    const at = await page.evaluate(() => {
+      const t = document.querySelector('.mx-wrap > table.mx')!, h = t.querySelector('.mxhead')!.getBoundingClientRect().top, foot = t.getBoundingClientRect().bottom
+      const off = (q: string) => { const r = document.querySelector(q)!.getBoundingClientRect(); return [r.top - h, r.bottom - foot] }
+      return { zoom: +getComputedStyle(t).zoom, off: { line: off('[data-testid="month-lines"]'), outline: off('[data-testid="bid-box"]') } }
+    })
+    for (const [who, [top, foot]] of Object.entries(at.off) as [string, [number, number]][]) {
+      expect.soft(Math.abs(top), `${what}, zoom ${at.zoom}: the ${who} from the date row's top, off by ${top}`).toBeLessThanOrEqual(1)
+      expect.soft(Math.abs(foot), `${what}, zoom ${at.zoom}: the ${who} to the grid's foot, off by ${foot}`).toBeLessThanOrEqual(1)
+    }
+    return at.zoom
+  }
+  const seen = [await sits('as opened')]
+  if (isPhone()) {
+    const touch = await fingers(page, 195)
+    /* out by steps to the furthest, in by steps to the nearest, and out and in all the way at once */
+    for (const [from, to] of [[300, 240], [300, 230], [300, 200], [100, 160], [100, 170], [100, 200], [330, 60], [60, 330]] as const) {
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- one pinch after another
+      await touch('touchStart', from)
+      for (let n = 1; n <= 4; n++) {
+        // eslint-disable-next-line react-doctor/async-await-in-loop -- one finger step after another
+        await touch('touchMove', from + (to - from) * n / 4)
+      }
+      await touch('touchEnd')
+      await page.waitForFunction(() => !document.querySelector('#page-leavewar .lw-pinching'))
+      seen.push(await sits(`fingers ${from} to ${to}`))
+    }
+  } else {
+    const c = (await page.locator(`[data-testid="head-${iso(6)}"]`).boundingBox())!
+    await page.mouse.move(c.x + 40, c.y + 160)
+    for (const dy of [60, 60, 120, 800, -60, -120, -1600, BACK, -1600, 1600]) {
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- one zoom after another
+      await ctrlScroll(page, dy)
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- as above
+      seen.push(await sits(`Ctrl+scroll ${Math.round(dy)}`))
+    }
+  }
+  expect(Math.max(...seen), 'all the way in').toBeCloseTo(1.4, 2)
+  expect(Math.min(...seen), 'and all the way out').toBeLessThan(0.6)
 })

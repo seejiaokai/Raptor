@@ -7077,7 +7077,7 @@ otherwise about the look or order, this paragraph wins; what each posting DOES i
 The approved mock-up `docs/mock/post-out.html` §1 is the design of record (D299). On EVERY posting door — the bid sheet's
 PO (`po-*`), an existing posting's Post out sheet (`postout-*`), the drag selection's PO (`sel-po-*`) — the same row:
 the date once, in its own box ("PO from"); the short chips `leavewar/ui/OutcomeChips.tsx` — "Overseas Sqn" (the
-default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too — nor for a man who is SANS already on the posting's day, his D2163: `outcomewords.ts noSansFrom` asks `engine/people.ts sansOn` of that day on all three doors, a posting stored as SANS keeps its chip lit, and a SANS picked before the date moves onto such a day falls to no choice; pinned by `leavewar/ui/posting-already-sans.test.tsx`); "Transfer to Sqn" was drawn greyed ("Comes with the
+default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too — nor for a man who is SANS already on the posting's day, his D2163: `outcomewords.ts noSansFrom` asks `engine/people.ts sansOn` of that day on all three doors — SANS by a tick or by a posting that has run, never by one still waiting, which the new posting replaces (`sansAheadFrom`) — and a posting stored as SANS keeps its chip lit; a SANS picked and then not offered, the date moved or he ticked SANS on Quals with the window open, counts as no choice in the chips, the line, the warnings and what is saved, and is lit again when it is offered again (`outcomeOffered`, worked out each time the window is drawn); pinned by `leavewar/ui/posting-already-sans.test.tsx`); "Transfer to Sqn" was drawn greyed ("Comes with the
 shared database", D281) and is LEFT OUT altogether until the Transfer step (his D2659, 26 Nov 26), so three chips for an aircrew man, two for ground crew; ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
 suspended." — the account named only when he has one; "archived on Quals" until Quals lost its archive, D310); the button just "Post out" (D300; "Post in" likewise). Tapping
 the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **A Delete
@@ -9591,10 +9591,12 @@ stands at the left edge of each month's first day, from the date row's top to th
 No tint, no box, and still no month band over the dates (D1257).
 
 - **It is never part of a day box.** One overlay, `.lw-monthlines`, beside the open-bidding outline in `.mx-wrap`; no border,
-  margin or padding, so no box's width or height moves. One element for every line: an unseen box at the grid's left
-  edge, each line a solid shadow of it. `Matrix.tsx placeMonthLines` writes it straight onto the element, never through state, so a month drawn
-  mid-scroll does not re-render the grid. It runs wherever `measureBidBox` does: a change that moves a day column without
-  one of that effect's signals must call it, for the outline and the lines alike.
+  margin or padding, so no box's width or height moves. An unseen box at the grid's left edge holds one plain 2px box a
+  line, made and placed by `Matrix.tsx placeMonthLines`, never through React, so a month drawn mid-scroll does not
+  re-render the grid. Never one element's shadows: they paint as one area as wide as the year (`performance.md` §E). It
+  runs wherever `measureBidBox` does: a change that moves a day column, or anything above the date row (`stripH`, the month
+  buttons' height, set a moment after a zoom), without one of that effect's signals must call it, for the outline and the
+  lines alike.
 - **Which months.** The dates marked `th.mstart` (a 1st, save the period's first day) and the left edge of the right-hand
   placeholder, where the next undrawn month will start: its line is there before the month is, and does not move when it
   lands. Inside a placeholder there is none — the widths there are estimates.
@@ -9603,10 +9605,13 @@ No tint, no box, and still no month band over the dates (D1257).
   the pinned row a little; it is drawn full there to make up for it.
 - **Layering.** `z-index: 1`: over the days, their boxes, the outline (a month opening for bidding shares the edge), the
   hover ring and a picked block, as drawn; under every pinned column and group heading. A line wholly under the pinned names is not drawn at all
-  (`showMonthLines`, on the grid's own scroll: sums only, a write only as a line passes their edge), since rows of a
+  (`showMonthLines`, on the grid's own scroll: sums only, a write only to the line passing their edge), since rows of a
   part-pixel height leave hairline gaps between the pinned cells and it would show through them (D1518). While a pinch or
-  Ctrl+scroll stretches the grid the names lie in the grid's layer, under the lines, so `clipMonthLines` cuts the lines at
-  the names' edge each frame until the lift.
+  Ctrl+scroll stretches the grid the names lie in the grid's layer, under the lines, so `stretchMonthLines` cuts the line
+  at the names' edge until the lift, worked out from the stretch the pinch hands it (`pinchzoom.ts onStretch`), nothing
+  measured (D991).
+- **Nothing is placed while the fingers are down**, the lines or the outline: a month drawn, a change or a resize then would
+  measure stretched dates. They stretch with the grid and are placed once at the lift or a cancel, at rest, whatever the zoom.
 
 Pinned in `e2e/monthline-leavewar.spec.ts`, read off the picture.
 

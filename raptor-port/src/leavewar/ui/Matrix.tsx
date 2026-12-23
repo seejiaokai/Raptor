@@ -1362,8 +1362,9 @@ export function Matrix() {
         pinchShow(fixedRow, headRef.current)
         outer.classList.add('lw-pinching')
         pinchingRef.current = true
-        clipMonthLines()
+        startMonthLines()
       },
+      onStretch: stretchMonthLines,
       /* (called with the stretch already taken off, before the zoom is written: the frozen row is measured at rest; a new
          zoom measures it again through the mirror effect's own `zoom`) */
       onEnd: () => {
@@ -1371,10 +1372,14 @@ export function Matrix() {
         const fixedRow = outer.querySelector<HTMLElement>('.mxfixed')
         if (fixedRow) { fixedRow.classList.remove('lw-pinching'); fixedRow.style.visibility = '' }
         outer.classList.remove('lw-pinching')
-        if (monthLinesRef.current) { monthLinesRef.current.style.clipPath = ''; showMonthLines() }
         pinchingRef.current = false
         repinRef.current()
         holdShown(fixedRow)
+        /* the month lines and the open-dates outline, which nothing placed while the fingers were down: once, at rest. A new
+           zoom, written straight after this, places them itself (their effect's `zoom`); at the zoom it began at nothing
+           would, so what is still owed when this event is done is placed then, before anything is drawn. */
+        placeOwedRef.current = true
+        queueMicrotask(() => { if (placeOwedRef.current) measureBidBoxRef.current() })
       },
       /* WHILE THE FINGERS ARE DOWN THE PINNED PARTS STAY PINNED (owner D1287, 23 Oct 26 — his iPhone pictures mid-pinch:
          the names column and the corner had stood in from the grid's left edge with days on their left, the date row had
@@ -1852,6 +1857,8 @@ export function Matrix() {
   // and the outline — placed off the header — kept its old top until the next
   // store change or zoom. Its own effect never hears a change local to the block.
   const measureBidBoxRef = useRef<() => void>(() => {})
+  /* a pinch has just ended and they are not yet placed again (the pinch's onEnd) */
+  const placeOwedRef = useRef(false)
   const onArchiveChange = useCallback(() => {
     widthGenRef.current = {}
     remeasureRef.current()
@@ -3372,37 +3379,49 @@ export function Matrix() {
   /* THE MONTH LINE (his D3022, D3024 — "E", 23 Dec 26): a thin cyan line where each month starts, from the date row's top to
      the grid's foot, so a sideways scroll into another month shows. One overlay beside the outline above, placed by the same
      signals and lying in the same layer (over the days, under every pinned column). A line is never a cell's own border, so
-     no day box changes size. ONE element for every line — an unseen box at the grid's left edge, each line a solid shadow of
-     it — written straight onto it, never through state: a month drawn mid-scroll must not re-render the grid for it. The period's first month has
-     none (the pinned columns' edge is there); the month the right-hand placeholder starts with has its line already, where
-     its first day will stand once drawn. */
+     no day box changes size. ONE unseen box at the grid's left edge holds a plain 2px box for each line, made and written
+     here, never through React: a month drawn mid-scroll must not re-render the grid for it. A box of its own for each,
+     never one element's shadows: those paint as one area as wide as the year, all of it again whenever a line passes the
+     names. The period's first month has none (the pinned columns' edge is there); the month the right-hand placeholder
+     starts with has its line already, where its first day will stand once drawn. */
   const monthLinesRef = useRef<HTMLDivElement>(null)
-  /* where each line stands in the grid, and the pinned columns' width */
-  const monthAtRef = useRef<{ xs: number[]; pin: number }>({ xs: [], pin: 0 })
+  /* where each line stands in the grid; how much of its 2px lies under the names (0 all of it drawn, 2 none); their top and
+     height; the pinned columns' width; the grid's scroll when last heard; and, in a pinch, where the grid stood as it
+     began and the stretch as last drawn */
+  const monthAtRef = useRef({ el: null as HTMLElement | null, xs: [] as number[], under: [] as number[], top: NaN, height: NaN, pin: 0, sl: 0, from: { left: 0, sl: 0 }, stretch: { k: 1, x: 0, dx: 0 } })
+  /* one line's part under the names, written only when it changes */
+  const cutMonthLine = (i: number, under: number) => {
+    const at = monthAtRef.current, line = monthLinesRef.current?.children[i] as HTMLElement | undefined
+    if (!line || at.under[i] === under) return
+    at.under[i] = under
+    line.style.visibility = under >= 2 ? 'hidden' : ''
+    line.style.clipPath = under > 0 && under < 2 ? `inset(0 0 0 ${under}px)` : ''
+  }
   /* A line wholly under the pinned names is not drawn: rows of a part-pixel height leave hairline gaps between the pinned
-     cells (his PC's 125% has them), and it would show through as a speck (D1518). Sums only, and a write only when a line
-     passes the names' edge, so the scroll that calls it pays nothing. */
-  const showMonthLines = (all = false) => {
-    const el = monthLinesRef.current, { xs, pin } = monthAtRef.current
-    if (!el || xs.length === 0) return
-    const edge = all ? -Infinity : (wrapRef.current?.scrollLeft ?? 0) + pin - 2
-    const shadow = xs.filter(x => x > edge).map(x => `${x}px 0`).join(', ') || 'none'
-    if (el.dataset.at === shadow) return
-    el.dataset.at = shadow
-    el.style.boxShadow = shadow
+     cells (his PC's 125% has them), and it would show through as a speck (D1518). Sums only, and a write only to the line
+     that passes the names' edge, so the scroll that calls it pays nothing. */
+  const showMonthLines = () => {
+    const at = monthAtRef.current
+    at.sl = wrapRef.current?.scrollLeft ?? 0
+    if (pinchingRef.current) return stretchMonthLines(at.stretch)
+    at.xs.forEach((x, i) => cutMonthLine(i, x > at.sl + at.pin - 2 ? 0 : 2))
   }
   /* While a pinch stretches the grid its names are drawn in the grid's own layer, under this one, and the lines move with no
-     scroll to say so: every line is drawn, cut each frame at the names' edge, till the lift (D1287, D1518). */
-  const clipMonthLines = () => {
-    showMonthLines(true)
-    const frame = () => {
-      const el = monthLinesRef.current, names = headRef.current?.querySelector('th.bal')
-      if (!pinchingRef.current || !el || !names) return
-      const r = el.getBoundingClientRect(), k = r.width / 2 || 1
-      el.style.clipPath = `inset(0 -99999px 0 ${(names.getBoundingClientRect().right - r.left) / k}px)`
-      requestAnimationFrame(frame)
-    }
-    frame()
+     scroll to say so: each line is cut at the names' edge as the stretch puts it, till the lift (D1287, D1518). WORKED OUT
+     from the stretch, never measured (D991): the lines are stretched about the fingers and carried (`alsoTop`), the names
+     about the grid's left edge (`pinAt`), so the edge is worked back into the lines' own px. */
+  const stretchMonthLines = (stretch: { k: number; x: number; dx: number }) => {
+    const { k, x, dx } = stretch, at = monthAtRef.current, about = x - at.from.left + at.from.sl
+    at.stretch = stretch
+    const edge = about + at.pin + (at.sl - about - dx) / k
+    at.xs.forEach((l, i) => cutMonthLine(i, Math.min(2, Math.max(0, edge - l))))
+  }
+  const startMonthLines = () => {
+    const at = monthAtRef.current, wrap = wrapRef.current
+    if (!wrap) return
+    at.sl = wrap.scrollLeft
+    at.from = { left: wrap.getBoundingClientRect().left, sl: at.sl }
+    stretchMonthLines({ k: 1, x: at.from.left, dx: 0 })
   }
   const placeMonthLines = (wrap: HTMLElement, head: HTMLElement) => {
     const el = monthLinesRef.current, table = wrap.querySelector<HTMLElement>(':scope > table.mx')
@@ -3412,14 +3431,24 @@ export function Matrix() {
     /* on a whole pixel of the SCREEN, as the days' own edges are drawn (the grid's box may start part-way through one) */
     const xs = [...head.querySelectorAll<HTMLElement>('th.mstart, th.lwph-r')]
       .map(th => Math.round(th.getBoundingClientRect().left * dpr) / dpr - wr.left + wrap.scrollLeft)
-    const top = head.getBoundingClientRect().top
-    monthAtRef.current = { xs, pin: (head.querySelector('th.bal')?.getBoundingClientRect().right ?? wr.left) - wr.left }
-    el.style.display = xs.length ? '' : 'none'
-    el.style.top = `${top - wr.top}px`
-    el.style.height = `${table.getBoundingClientRect().bottom - top}px`
+    const top = head.getBoundingClientRect().top, foot = table.getBoundingClientRect().bottom
+    const at = monthAtRef.current
+    if (at.el !== el) Object.assign(at, { el, xs: [], under: [], top: NaN, height: NaN })   // a new, empty box
+    at.pin = (head.querySelector('th.bal')?.getBoundingClientRect().right ?? wr.left) - wr.left
+    /* written only where it moved: this runs on every change of the war's, and the reads after it must not lay out again */
+    if (at.top !== top - wr.top) el.style.top = `${at.top = top - wr.top}px`
+    if (at.height !== foot - top) el.style.height = `${at.height = foot - top}px`
+    while (el.children.length > xs.length) { el.lastElementChild!.remove(); at.under.pop() }
+    while (el.children.length < xs.length) { el.appendChild(document.createElement('i')); at.under.push(0) }
+    xs.forEach((x, i) => { if (at.xs[i] !== x) (el.children[i] as HTMLElement).style.transform = `translateX(${x}px)` })
+    at.xs = xs
     showMonthLines()
   }
   const measureBidBox = () => {
+    /* NEVER WHILE FINGERS STRETCH THE GRID: a month drawn, a change or a resize then would measure stretched dates, and the
+       pinch stretch the result again. They stay as they are, stretched with the grid, and are placed once at the lift. */
+    if (pinchingRef.current) return
+    placeOwedRef.current = false
     const wrap = wrapRef.current, head = headRef.current
     if (!wrap || !head) return
     placeMonthLines(wrap, head)
@@ -3474,6 +3503,10 @@ export function Matrix() {
     // too, not only the drawn-day count (same reason as the strip effect
     // above: Mar+Apr and May+Jun both span 61 days, and the box is placed off
     // the first and last drawn day — bug-hunt fix, 6 Sep 26).
+    // `stripH` (23 Dec 26): the month buttons' row takes its height in a
+    // second pass, after the zoom that called for it, and everything below it
+    // moves — with the whole year drawn no other signal follows, and the
+    // outline and the month lines stood off the date row's top.
     // `arranging` (7 Sep 26): Rearrange WIDENS the frozen name column
     // (`.mx-arranging` re-sets `--who-w`), pushing the day columns right — so
     // the box's LEFT edge, placed off the first day's header cell, must be
@@ -3484,7 +3517,7 @@ export function Matrix() {
     // measure effects (the month strip, the frozen-mirror geometry) already
     // carry `arranging` for the same reason; this one had been missed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [version, period.id, openSig, role, zoom, visWindow, drawnDates.length, colWin?.lo, colWin?.hi, countsOpen, folded, arranging])
+  }, [version, period.id, openSig, role, zoom, stripH, visWindow, drawnDates.length, colWin?.lo, colWin?.hi, countsOpen, folded, arranging])
 
   // iOS WebKit settles the frozen-column width change a FRAME LATER than the
   // synchronous layout-effect above reads it: on LEAVING Rearrange the column

@@ -108,17 +108,19 @@ touch-action: pan-x pan-y;
 .mx-wrap .lw-bidbox.cut-l.cut-r { clip-path: inset(-12px 3px -12px 3px); }
 
 /* THE MONTH LINE (his D3022, D3024 — drawing E, docs/mock/2026-12-01-month-edges/): 2px of the Leave War's cyan at 60% where
-   each month starts, over the days and the outline above, under every pinned column (z 2 and up). One element, placed by
-   Matrix.tsx `placeMonthLines`: an unseen box at the grid's left edge, each line a solid shadow of it (this colour, no blur).
-   No tint, no box, no band over the dates (D1257). */
+   each month starts, over the days and the outline above, under every pinned column (z 2 and up). One unseen box at the
+   grid's left edge holding a plain box for each line, made and placed by Matrix.tsx `placeMonthLines` — never one box's
+   shadows, whose painted area is the whole grid. No tint, no box, no band over the dates (D1257). */
 .mx-wrap > .lw-monthlines {
   position: absolute;
   z-index: 1;
   left: 0;
   width: 2px;
   pointer-events: none;
-  color: rgba(59, 198, 232, .6);
 }
+/* (each moved to its place by a transform, not `left`: a box's own edges are rounded to whole pixels of the screen, which
+   at a screen scaled to 125%, or in a pinch, drew it a shade off the approved look) */
+.lw-monthlines > i { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgba(59, 198, 232, .6); }
 /* …and in the copy of the date row pinned under the top bar, which covers that element: the same line on the month's first
    date, over its 1px edges. Divided by the grid's zoom (`--lwz`), so it is 2px on the screen at every zoom, as the line
    below it is. (`.day` / `.lwph` are there to outrank the day headings' `static` further down.) */
