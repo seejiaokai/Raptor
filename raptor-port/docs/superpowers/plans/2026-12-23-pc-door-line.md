@@ -215,6 +215,13 @@ this differs from the sections after it, this one stands.**
 - **Tests:** 'third …', each seen failing first; 'line 4' also gives the guard every line it gave. 72 breaks of the second design and 48 of
   this one: each caught, but for six that change nothing a chat could meet. **Expected answer that changed (D4303), under D4430:**
   'again 3.5' let `./store.test.ts` through as one file; vitest runs fourteen for it, so it is refused.
+- **After the read of this design (chat 562; `last-1.md` to `last-3.md`, the design `562/fable2/design.md`, d380193d97):** four faults, each of the
+  kinds he chose to have fixed. `parse` now counts the groups open where a step ends (`d`, `leftAt`), in place of `group` and "the & stands on
+  the group's end", so a loop or a group piped or joined and then sent to the background is left running as a whole. A brace no longer
+  stops the joining words, and in PowerShell a block's braces part steps (`try`, `foreach` and `ForEach-Object` are read now). `leaves` is
+  handed into a nested shell, `$( … )` and `eval`. The advice says to leave the `&` out, and for several at once `P="$P $!"` and a loop of
+  waits: `-Wait` and one `p=$!` for a whole loop each lost a failing result. A `.ps1` that never ran ends with 1 with a dash in it too.
+  Tests 'fourth …'; 21 breaks, each caught. 'third 4' expects the new words (D4303, D4430).
 - **Left:** [PC-DOOR-GUARD-GAPS]. How much more is fixed after the next read: the backlog item's "How much more to check".
 
 ## After its second read (chat 559): one picture of what stands around a step (D4340)
