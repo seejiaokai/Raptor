@@ -17,3 +17,12 @@ The rule is D4383.
 While the security Opus and the Fable read the fourth design (about 19:20), with no question put to him: *"My basic plan expires on 7 Jan. I'll like to skip the Astra review and continue if it works"* (23 Dec 26, to chat 541). He had turned off the renewal of Microsoft 365 Business Basic that day.
 
 **How it is read (the agent's reading, told to him at once):** Astra's two sessions of 27 Dec are not waited for before his first sign-in. "If it works" means: the two readers now at work find no serious fault, or none that he has not decided. Everything after the first look that makes, changes or deletes something keeps its full checks (D4310). The rule is D4384.
+
+## Question 2, the same evening: the second tab the stop cannot see
+
+Put to him about 19:50 (23 Dec 26, chat 541), after both reads of the fourth design were in and the host had run their proofs. Told: during the sign-in Microsoft's page could open a second tab whose own page never loads; the stop does not notice it and the run still ends in `DONE`; the same if he opens a tab in the first moment while the window comes up; nothing left the window in any test, its lock on or off; no way into a wrong account or address was found; what breaks is the promise that `DONE` means only the one tab was open; unlikely, since his page of 21 Dec opened no second tab; the third time a fault of this kind came back.
+
+- **A (recommended):** accept it for this first sign-in. He watches the tabs himself: one small tab may open by itself after he has signed in, and that is normal; if he sees any other tab he closes the window and tells the agent, even if it says `DONE`. The agent fixes it afterwards, and Astra reads the fix before any step that makes, changes or deletes something.
+- **B:** fix it first, all tests again and a fresh reader, about 2 hours.
+
+**His answer: *"A"*** (23 Dec 26, to chat 541). The rule is D4385.
