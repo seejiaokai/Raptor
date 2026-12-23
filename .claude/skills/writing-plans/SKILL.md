@@ -11,11 +11,9 @@ Write comprehensive implementation plans assuming the engineer has zero context 
 
 Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
 
-**Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
-
 **Context:** If working in an isolated worktree, it should have been created via the `using-git-worktrees` skill at execution time.
 
-**Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
+**Save plans to:** `raptor-port/docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
 - Before committing the file, check it actually holds the plan — a shell
   pipeline ending in `> file` creates the file even when an earlier stage
@@ -89,7 +87,7 @@ Work is split where it is planned, never where a session happens to fill up.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development (recommended) or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use [subagent-driven-development | executing-plans: write the one chosen, see Execution Handoff] to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -289,20 +287,9 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 ## Execution Handoff
 
-After saving the plan, offer execution choice:
+After saving the plan, choose how it is built, and tell him in a sentence which way and why. He is not asked: it is a technical choice (D4390).
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
+- **Fresh helpers** (subagent-driven-development): the plan has several large tasks that do not depend on each other. A fresh helper builds and tests each one.
+- **In this chat** (executing-plans): the tasks are few, small or closely tied together.
 
-**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent to build and test each task, request reviews where the plan marks them, then request a final review of the whole branch (D4054, D4082).
-
-**2. Inline Execution** - Execute tasks in this session using executing-plans, batch execution with checkpoints
-
-**Which approach?"**
-
-**If Subagent-Driven chosen:**
-- **REQUIRED SUB-SKILL:** Use subagent-driven-development
-- Fresh implementer and tests per task + review of marked tasks + final whole-branch review (D4054, D4082)
-
-**If Inline Execution chosen:**
-- **REQUIRED SUB-SKILL:** Use executing-plans
-- Batch execution with checkpoints for review
+Either way the reviews the plan marks and the final whole-branch review happen (D4054, D4082), and who builds and who reads do not change (D4340, D4341). A plan that needs a read or his approval first waits for it.
