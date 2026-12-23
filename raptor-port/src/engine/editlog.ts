@@ -545,6 +545,9 @@ export function elogUnitFor(row: { sub?: string; key?: string; date?: string | n
      squadron in view goes to his own squadron: a 142 member with View of 149, 149 in view, undoing his own input's
      change, kept no line at all) */
   const own = HOOKS.elogOwnUnit()
+  /* (an Undo's or a Redo's own line goes where its step was told, though the man who presses it has changed squadron since:
+     D3461, a change and its Undo meet in one list. The write guard asks the very same — state/perms.ts elogReversalOk) */
+  if (unit && !HOOKS.elogUnitOk(unit) && HOOKS.elogReversal(unit, row)) return unit
   return HOOKS.elogUnitOk(u0) ? u0 : u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
 }
 /* the one writer: gives the line its identity and place, saves its row, and keeps the newest `cap` — the oldest line's

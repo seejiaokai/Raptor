@@ -149,6 +149,9 @@ export const HOOKS = {
      about one man, or one an Undo files with the change it takes back, names a squadron; the state layer answers from
      his rights there (state/perms.ts elogUnitAllowed). Headless: yes. */
   elogUnitOk: (_unit: string): boolean => true,
+  /* may THIS line, an Undo's or a Redo's own, be kept under this squadron though its giver holds no rights there: it is the
+     running restore's, and the step it takes back was told there (state/perms.ts elogReversalOk). Headless: no. */
+  elogReversal: (_unit: string, _row: object): boolean => false,
   /* the squadron of the person giving a history line — an admin's or a member's own home today (the state layer answers,
      state/store.ts): a line naming no man and no squadron (an Undo's or a Redo's own line) that its giver may not file in
      the squadron in view goes to his own squadron, never lost (job 2's fix read, 1). Headless and for nobody: null. */
