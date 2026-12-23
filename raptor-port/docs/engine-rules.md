@@ -196,7 +196,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   this bullet.** `readLine(line, callsigns)` is the one door for crew rest, OIL, the sort, the header, the notes
   and the bold; the callsigns are required, for a brief's time may stand beyond one (`BRIEF RU 1020`). It is written in
   `intimeread.ts` (one line, read) and handed on by `reporting.ts` (a wave's lines together). **Every time on the line has words of
-  its own (24 Dec 26)**, and is read by those alone, in four steps:
+  its own (24 Dec 26)**, and is read by those alone, in five steps:
   - **Words.** The line is marked: the times, the formations' names, IN TIME, REPORT, BRIEF (BRIEFS, BRIEFING), STEP, T/O (TAKE-OFF,
     TAKEOFF, TAKE OFF), whole words, the stops and the other words. A stretch is one time (`1020-1050`), its first; so are times with
     nothing between them, each later than the last, before a name (`0900 1020 1155 1240 VL`). As many times as names or words beside them go one each, in order
@@ -228,6 +228,20 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     HRS are read as H is; TBC, TBD and TBA are no time, and one straight after them counts. Two formations, each with its own in-time,
     are two lines (D4444), cut where a line is READ, so a row stored before its callsigns were typed reads right too; the two share the
     line's number, and Auto sort goes by the earlier. The box shows it as two once it is changed and left; a visit writes nothing.
+  - **Choose, the safe side (24 Dec 26, the plan's section 16).** The points say how tidily a line reads, not which of two tidy ways is
+    meant; so where the way chosen is weak, the earlier time is taken. Three rules, each only ever moving a man earlier or in:
+    1. *The whole wave's.* An in-time naming nobody, after a formation with its own, is everyone else's (`VL 0900, ALL IN TIME 1000`: RU
+       10:00), if it says IN TIME or ALL, EVERYONE, WAVE and the like, and is for nothing else. A formation's own next step is not one
+       (`VL IN TIME 0900, RALLY 0930`; `VL 0900, SIM FOR ALL 0930`: RU has none).
+    2. *A remark.* A time with only a remark's words never keeps a formation from an earlier one that says IN TIME or REPORT, where a way
+       within 3 points gives it that one (`IN TIME 0900 VL SIM 1020`: 09:00). `VL IN TIME 1000 NOT 0900` is 10:00: no such way.
+    3. *Nearness.* One formation holding an in-time that does not name it, only because it was spoken of last, is never later than the wave.
+    Words between IN TIME and a brief's own time part the two (`IN TIME FOR BRIEF 1020`), and a count of jets in brackets is no time tried
+    (`VL (4) IN TIME 0900`). The close ways come out of the one search, and only where a remark is in doubt; the search is bounded
+    (`STATES`, `WAYS`), so a pasted page is read by the lightest way found.
+  - **The note for "not sure" is BUILT AND OFF: whether the app shows it is a question put to him (`reporting.ts TELL_UNSURE`; `REPORT_UNSURE`, its words in `UNSURE`).** On, it says
+    where a line has an earlier time than the one used, or a time that may be the in-time of a formation left with none; it waits as
+    `REPORT_EARLY` does, never blocks and changes no reading. Before it is switched on: its line on the Logic page, and the warning list's heading for it read.
   - **A callsign in a remark keeps its formation's meaning (D504):** `IN TIME 0900, VL TO DO WX` is VL's alone. One only spoken of
     after a time of another's (`VL IN TIME 0900 AFTER RU`) is in by it too. A formation left out (`EXCEPT RU`) has no in-time from
     that line and no note; left out of a brief (`BRIEF 1020 LESS RU`) it keeps the in-time.
@@ -240,8 +254,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     wave's in-time, only if it says IN TIME; one naming nobody only if it says IN TIME, one note for the wave (`fails` lists the
     formations); `RALLY AFTER IN TIME` and a line only about a brief, a step or a take-off never. `REPORT_EARLY`: more than 8 hours
     (`EARLY_INTIME`) before both the first take-off of those the line speaks for and the take-off of one it puts in.
-  Pinned: `engine/intimerule.test.ts`, and `engine/intimeshare.test.ts`, the lists line by line, one line a fault and a rule. The plan, its
-  section 15 the reading rule: `superpowers/plans/2026-12-23-intime-one-rule-plan.md`.
+  Pinned: `engine/intimerule.test.ts`, and `engine/intimeshare.test.ts`, the lists line by line, one line a fault and a rule, and
+  the lines still read wrong with what they give (`STILL`). The plan, its sections 15 and 16 the reading rule: `superpowers/plans/2026-12-23-intime-one-rule-plan.md`.
   **Superseded by In-time / Rally below (D497–D507) and by the rule above; retained historical grammar.** The reader
   read the FIRST valid clock time in a line — `0900`, `09:00`, `0900H`,
   `09:00H`, `0900L`, `09:00L`, any case — and never misreads glued tokens

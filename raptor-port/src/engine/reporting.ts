@@ -153,7 +153,7 @@ export const stated=(t:number,short=false)=>hm24(t)+(t<0?short?' (prev day)':' (
 /* AN IN-TIME THIS LONG BEFORE TAKE-OFF IS PROBABLY A SLIP (D4456): 8 hours, in minutes. Not a Logic setting: he was told it
    is the agent's guess, and it changes on his word. */
 export const EARLY_INTIME=480;
-/* THE NOTE FOR "NOT SURE" IS OFF UNTIL HE ANSWERS ([INTIME-ONE-RULE], the plan's section 16): it says where a line has an earlier time than
+/* THE NOTE FOR "NOT SURE" IS OFF: whether the app shows it at all is a question put to the owner, open on 24 Dec 26 ([INTIME-ONE-RULE], the plan's section 16): it says where a line has an earlier time than
    the one the app uses, or a time that may be the in-time of a formation left with none. On, the Logic page needs its line too. */
 export const TELL_UNSURE:boolean=false;
 /* its words, each after the formation's name and a colon (docs/mock/2026-12-24-intime-two-questions/words.mjs) */

@@ -761,9 +761,18 @@ function besideEvent(s:string,css:readonly string[],c:LineClock){
 /* ONE ROW, SEVERAL READINGS: cut where the next begins, marks and AND left hanging taken off; only where each part, read by
    itself, still says the same, so a row reads alike cut or whole and is never cut again */
 const told=(r:Reading)=>JSON.stringify([r.targets,r.clock,r.malformed,r.event]);
+/* a cut leaves no scrap: both halves of a bracket it parts go, and at its end the marks and joining words that led on to the next */
+function tidy(s:string,all:readonly Reading[]){
+  const open:number[]=[], lone=new Set<number>(), part=(at:number)=>Math.max(0,all.filter(r=>r.at<=at).length-1);
+  [...s].forEach((c,at)=>{if(c==='(')open.push(at);else if(c===')'){const from=open.pop();if(from==null){if(part(at)<all.length-1&&/^\)[\s,;/&+-]*$/.test(s.slice(at,all[part(at)+1]!.at)))lone.add(at);}else if(part(from)!==part(at))lone.add(from).add(at);}});
+  return all.map((r,i)=>{
+    const t=[...r.text].filter((_,k)=>!lone.has(r.at+k)).join('').trim();
+    return i<all.length-1?t.replace(/(?:[\s,;/&+(\u2013-]|\b(?:AND|N|EXCEPT|BUT|THEN))+$/i,''):t;
+  });
+}
 export function pieces(s:string,css:readonly string[]):string[]{
   const all=readings(s,css); if(all.length<2||all.some(r=>r.held)||new Set(all.map(r=>r.at)).size<all.length)return [s];
-  const parts=all.map((r,i)=>i<all.length-1?r.text.replace(/(?:[\s,;/&+(\u2013-]|\b(?:AND|N))+$/i,''):r.text);
+  const parts=tidy(s,all);
   return parts.every((p,i)=>{const one=readings(p,css);return one.length===1&&told(one[0]!)===told(all[i]!);})?parts:[s];
 }
 /* what the box's join asks of one row, or of several put together */

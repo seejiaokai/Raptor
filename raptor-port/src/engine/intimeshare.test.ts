@@ -4,6 +4,7 @@
    worst fault there is: crew rest and OIL are worked out from it. The plan's own rows are intimerule.test.ts. */
 import { describe, expect, it } from 'vitest'
 import { callsignsOf, intimeFold, readLine, reportingIssuesForWave, reportingLinesTyped, resolveReporting, TELL_UNSURE } from './reporting'
+import { pieces } from './intimeread'
 
 type F = { cs: string, to: string }
 const TWO: F[] = [{ cs: 'VL', to: '12:40' }, { cs: 'RU', to: '13:40' }], THREE: F[] = [...TWO, { cs: 'TG', to: '14:40' }]
@@ -97,7 +98,16 @@ describe('the table of faults, and the rules', () => {
   })
 })
 
-/* THE NOTE FOR "NOT SURE", built and off until he answers (the plan's section 16). The two words of 24 Dec 26, 04:45: a line that names
+describe('a cut leaves no scraps', () => {
+  it.each([
+    ['VL IN TIME 0900 BUT RU IN TIME 1000', ['VL IN TIME 0900', 'RU IN TIME 1000']], ['VL IN TIME 0900, THEN RU IN TIME 1000', ['VL IN TIME 0900', 'RU IN TIME 1000']],
+    ['IN TIME 0900 ALL EXCEPT RU 1000', ['IN TIME 0900 ALL', 'RU 1000']], ['VL IN TIME 0900 (RU IN TIME 1000)', ['VL IN TIME 0900', 'RU IN TIME 1000']],
+    ['(VL IN TIME 0900 RU IN TIME 1000)', ['VL IN TIME 0900', 'RU IN TIME 1000']], ['VL IN TIME (0900 RU IN TIME 1000)', ['VL IN TIME 0900', 'RU IN TIME 1000']],
+    ['VL IN TIME 0900) RU IN TIME 1000', ['VL IN TIME 0900', 'RU IN TIME 1000']], ['VL (IN TIME 0900) RU 1000', ['VL (IN TIME 0900)', 'RU 1000']], ['VL 0900 (WX) RU 1000', ['VL 0900 (WX)', 'RU 1000']],
+  ])('%s', (line, want) => { expect(pieces(line, ['VL', 'RU'])).toEqual(want) })
+})
+
+/* THE NOTE FOR "NOT SURE", built and off: whether the app shows it at all is a question put to the owner (the plan's section 16). The two words of 24 Dec 26, 04:45: a line that names
    the formation is not asked whose the time is, and three times are not "two" */
 describe('the note for "not sure"', () => {
   const notes = (typed: string, on?: boolean, fs: F[] = TWO) => { const l = saved([typed], fs); return reportingIssuesForWave(wave(l, fs), 0, on).filter(i => i.code !== 'REPORT_ORDER') }
