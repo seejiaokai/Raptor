@@ -2726,3 +2726,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The tests, the build and the code check were started side by side to save time. The code check spent ten minutes and then said it could not read the version it compares with, so it had compared nothing. Run by itself straight afterwards it worked and found something.
 **Suggested improvement:** Run the tests and the build side by side, the comparing code check by itself after them, and read its words, not only its exit number: "compared nothing" is a check not run.
 **Principle:** Run checks together only where each still gives its answer; one that could not compare has not passed.
+
+### Observation 1604: A note that says "replaced by" may itself be out of date
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 537, condensing architecture notes that carried an old rule beside a later correction (numbered past other open branches' notes, the highest 1603)
+**Skill:** New skill candidate: condensing annotated notes; meanwhile verification-before-completion, Common Failures
+**Type:** open-source
+**Phase/Area:** rewriting a passage so that only today's rule is left
+
+**Issue:** A draft condensed several passages by keeping what each correction said and dropping what it corrected. The corrections were months old. Four of the "current" facts it kept had since been replaced too: a removed workflow, an incomplete list of writers, a boundary rule whose reason had ended, and a feature already ruled out but not yet removed. Two readers who opened the code and the later decisions found them. The draft's author had compared the text only with itself.
+**Suggested improvement:** When a passage is cut down to "what holds today", check each surviving sentence against the code and the newest decision on its subject, searched by subject, before the old text goes. A thing still in the code but ruled out is written as "still there until X removes it".
+**Principle:** Cutting old layers turns the last correction into a statement about today, so it needs a check made today.

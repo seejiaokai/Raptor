@@ -1,0 +1,69 @@
+# WHAT A REQUIRED CHECK RESTS ON, HELD AS A COPY (D4270) — not a workflow; GitHub never reads this file.
+# Of deploy.yml: its lines above the jobs, its first job ("what changed") and the job "checks passed". The gates between are not held.
+# GitHub lets nothing into main until "docs-guard" and "checks passed" pass, and it counts a skipped check as passed.
+# So checks-passed.mjs refuses any difference between this copy and .github/workflows/deploy.yml, comments and blank lines aside.
+# A change that is meant is made in both, in one pull request. Nothing else may change this file.
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!**.md'
+      - '!.claude/**'
+      - '!.impeccable/**'
+      - '!raptor-port/scripts/docsize*.mjs'
+      - '!raptor-port/scripts/backlog-archive.mjs'
+      - '!raptor-port/scripts/records-merge*'
+      - '!.github/workflows/docs-guard.yml'
+      - 'raptor-port/docs/held-by-tests.md'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: true
+jobs:
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.c.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/ci/
+            /.github/workflows/docs-guard.yml
+      - id: c
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --no-renames --name-only HEAD~1 HEAD | node raptor-port/scripts/ci/checks-passed.mjs changes
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+  checks-passed:
+    name: checks passed
+    needs: [changes, pc, build, unit, geometry, held-by-runners, tracker, code-check]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/ci/
+      - name: Every gate passed, or the change is notes only
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+        run: node raptor-port/scripts/ci/checks-passed.mjs verdict

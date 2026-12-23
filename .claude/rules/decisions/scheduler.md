@@ -33,6 +33,7 @@ paths:
   - raptor-port/e2e/consistency-heights.spec.ts
   - raptor-port/e2e/datecal.spec.ts
   - raptor-port/e2e/feedback-marks.spec.ts
+  - raptor-port/e2e/find-your-way.spec.ts
   - raptor-port/e2e/geometry.spec.ts
   - raptor-port/e2e/grouprow.spec.ts
   - raptor-port/e2e/input-allavail.spec.ts
