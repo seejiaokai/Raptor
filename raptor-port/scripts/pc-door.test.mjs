@@ -693,7 +693,7 @@ test('line 5: the shell reader keeps every word\'s place in the typed text', () 
     assert.ok(cmd.startsWith(cmd.includes('last') ? 'last' : cmd.endsWith('q') ? 'q' : 'node --test', last.starts[0]), JSON.stringify(last))
   }
 })
-test('cause A: a quoted command line is taken only where every shell reads it alike, and all else is refused before anything runs', async () => {
+test('cause A: a quoted command line is taken only where every shell reads it alike, and all else is refused before anything runs', async t => {
   const { howToStart, unlike } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
   // what every shell reads alike: plain words, "…" words, && between checks, output to a file
   for (const c of [T + ' && ' + T, 'npm run build && npx vitest run src/a.test.ts -t "bad one"', 'node --test --test-name-pattern "it\'s (a|b) ^x; y & z <w> *?" a.test.mjs', 'node D:\\x\\a.mjs > D:/logs/a.log 2>&1 && ' + T,
@@ -712,6 +712,9 @@ test('cause A: a quoted command line is taken only where every shell reads it al
   assert.equal(howToStart([process.execPath, '--version']).refused, undefined)
   // …and typed without its ending too, as Git Bash gives /usr/bin/bash on: the same finder that starts it is asked
   if (process.platform === 'win32') assert.equal(howToStart([process.execPath.replace(/\.exe$/i, ''), '--version']).refused, undefined)
+  // …and a script of the folder the chat stands in, its name holding a space
+  const dir = folder(t), was = process.cwd(); fs.writeFileSync(join(dir, 'my check.sh'), 'exit 0\n')
+  try { process.chdir(dir); for (const words of [['my check.sh'], ['my check.sh', 'one']]) assert.doesNotMatch(howToStart(words).refused ?? '', /holds a space/, words.join('|')) } finally { process.chdir(was) }
   // both ways out say how a failing check ends the file, in either shell
   for (const words of [[T + " -t 'x y'"], ['node --test --test-name-pattern bad', 'one a.test.mjs']]) assert.match(howToStart(words).refused, /&& in Bash, and in a \.ps1 the line if \(\$LASTEXITCODE\) \{ exit \$LASTEXITCODE \} after each/)
 })

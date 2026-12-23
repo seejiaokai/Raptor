@@ -1268,6 +1268,8 @@ test('sixth 1: a folder is followed for a push only where it is written out in p
   for (const q of ['git push', '"node -v && git push"']) {
     for (const lead of ['', 'cd "$WT"; ']) { assert.match(told(lead + IN('/repo/one') + q, 'Bash', w, '/repo/other'), /would land on main/, q); assert.doesNotMatch(told(lead + IN('/repo/other') + q, 'Bash', w, '/repo/one'), /land/, q) }
     for (const f of ['"$WT"', '"$WT/.."']) assert.match(told(IN(f) + q, 'Bash', w, '/repo/other'), LOST, f + q)
+    // …and with no --in it is the one the launcher is typed in
+    assert.doesNotMatch(told(IN('x').replace('--in x ', '') + q, 'Bash', w, '/repo/other'), /land/, q); assert.match(told(IN('x').replace('--in x ', '') + q, 'Bash', w, '/repo/one'), /would land on main/, q)
   }
   // known again at a folder written out whole, and where a ( … ) ends; a push that sends nothing is not asked
   for (const c of ['cd "$WT"; cd /repo/other; git push', 'cd "$WT"; git -C /repo/other push', 'cd "$WT" && git push --dry-run', '(cd "$WT" && ls); git push', 'pushd "$WT"; popd; git push']) assert.equal(told(c, 'Bash', w, '/repo/other'), 'let through', c)
@@ -1296,6 +1298,19 @@ test('sixth 3: an install in a folder the same command has just made is that fol
   for (const [c, tool] of [['mkdir -p ../../scratch\ncd ../../scratch\nnpm init -y\nnpm install jsdom'], ['mkdir /scratch; cd /scratch; npm install jsdom'], ['git clone x /scratch; cd /scratch; npm ci'], ['mkdir /scratch && cd /scratch && npm install jsdom'],
     ['mkdir /scratch; Set-Location /scratch; npm install jsdom', 'PowerShell']]) assert.equal(told(c, tool, w, from), 'let through', c)
   for (const c of ['npm ci', 'cd /scratch; cd /repo/raptor-port; npm ci']) assert.match(told(c, 'Bash', w, from), /INSTALL GUARD/, c)
+})
+test('sixth 4: after a folder step that may have failed, a heavy script is looked for where the shell would still stand too', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'pg-stood-')), port = join(dir, 'raptor-port'); t.after(() => rmSync(dir, { recursive: true, force: true }))
+  mkdirSync(join(port, 'scripts'), { recursive: true }); mkdirSync(join(port, 'e2e'))
+  const heavy = 'node --test a.test.mjs b.test.mjs\n'; for (const f of ['all.sh', 'raptor-port/scripts/all.sh', 'raptor-port/e2e/all.sh']) writeFileSync(join(dir, f), heavy)
+  writeFileSync(join(port, 'light.sh'), 'git status -sb\n')
+  const w = { ...world(), there: realDeps.there }
+  // the chat stands in raptor-port already and types the step again: it fails, the shell stays, the script runs
+  for (const [c, tool] of [['cd raptor-port 2>/dev/null; bash scripts/all.sh'], ['cd raptor-port\nbash scripts/all.sh'], ['cd raptor-port || true; ./scripts/all.sh'], ['cd raptor-port; cat scripts/all.sh | bash'], ['cd raptor-port; bash -c "bash scripts/all.sh"'], ['(cd raptor-port; bash scripts/all.sh)'],
+    ['cd raptor-port; cd ..; bash all.sh'], ['cd raptor-port; cd e2e; bash all.sh'], ['pushd raptor-port; pushd e2e; popd; bash scripts/all.sh'], ['cd raptor-port; cd e2e; cd -; bash scripts/all.sh'], ['Set-Location raptor-port; bash scripts/all.sh', 'PowerShell']])
+    assert.match(told(c, tool, w, port), /LOCK GUARD/, c)
+  // once a folder written out whole is stood in, the old one is no guess any more; and a light script stays light
+  for (const c of ['cd raptor-port; cd "' + dir.replace(/\\/g, '/') + '"; bash scripts/all.sh', 'cd raptor-port; bash light.sh', 'cd raptor-port; bash none.sh']) assert.equal(told(c, 'Bash', w, port), 'let through', c)
 })
 test('fifth 2: a loop is a loop in PowerShell too, however it is written: the whole of it goes in a script file', () => {
   const LOOPED = /it stands in a loop[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- "<the file>\.ps1"$/

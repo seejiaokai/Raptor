@@ -72,7 +72,7 @@ const ENDS = 'where a check that fails must still end it (&& in Bash, and in a .
 export function howToStart(words) {
   if (words.length === 1 && /\s/.test(words[0]) && !isFile(resolve(words[0]))) {
     const odd = unlike(words[0]), drive = strayCd(words[0])
-    if (!odd && drive) return no(`a quoted command line is run by the system's own shell, and Windows' shell keeps a folder for each drive: from here (${process.cwd().slice(0, 2)}) a cd to ${drive} goes nowhere and says nothing, so the check after it would run in the wrong folder. Give the launcher the folder instead: --in "<the folder>" before the --, or put the command in a script file.`)
+    if (!odd && drive) return no(`a quoted command line is run by the system's own shell, and Windows' shell keeps a folder for each drive: from another drive a cd to ${drive} goes nowhere and says nothing, so the check after it would run in the wrong folder. Give the launcher the folder instead: --in "<the folder>" before the --, or put the command in a script file.`)
     const file = odd ? undefined : notRun(words[0])
     if (file !== undefined) return no(`a quoted command line is run by the system's own shell, and Windows' shell does not run ${file}: it opens it in whatever program is set for that ending, and calls that a success. Put bash in front of a Bash script; give a .ps1 to the launcher by itself, with no quotes round the whole line.`)
     return odd ? no(`a quoted command line is run by the system's own shell, not by yours, and Windows' shell reads by other rules: a ' is a letter to it, it stops at a line end, a ; joins nothing, and behind a pipe a check's result is lost in any shell (send its output to a file with > instead). So only what every shell reads alike is taken (plain words, "quoted words", && between checks, > to a file), and this one holds ${JSON.stringify(odd.sign)} after ${JSON.stringify(words[0].slice(Math.max(0, odd.at - 40), odd.at))}. Put the command in a script file, ${ENDS}, and give the launcher the file: bash "<the file>", or "<the file>.ps1".`)
@@ -80,7 +80,7 @@ export function howToStart(words) {
   }
   const [first, ...args] = words, name = /\s/.test(first) && isFile(resolve(first)) ? resolve(first) : first
   // Several words, the first a command line: Windows PowerShell has taken the double quotes out of a quoted command on its way here.
-  if (/\s/.test(first) && !programFile(first)) return no(`the command after "--" arrived as ${words.length} words, and the first (${JSON.stringify(first)}) holds a space and is no program here. Where that is a file's name, look at how it is spelt. Where it is a command, Windows PowerShell broke a quoted one up on its way here, as it does with double quotes inside: put the command in a script file, ${ENDS}, and give the launcher the file.`)
+  if (/\s/.test(first) && !isFile(resolve(first)) && !programFile(first)) return no(`the command after "--" arrived as ${words.length} words, and the first (${JSON.stringify(first)}) holds a space and is no program here. Where that is a file's name, look at how it is spelt. Where it is a command, Windows PowerShell broke a quoted one up on its way here, as it does with double quotes inside: put the command in a script file, ${ENDS}, and give the launcher the file.`)
   const file = programFile(name), verbatim = { windowsVerbatimArguments: true }
   if (file && process.platform !== 'win32') return { file: name, args, opts: {} }
   const direct = (exe, list) => ({ file: exe, args: list.map(quote), opts: { ...verbatim, argv0: '"' + exe + '"' } })

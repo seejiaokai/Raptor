@@ -106,17 +106,18 @@ function launcherAt(w, here) {
  *    `given` (a shell, or the launcher, was handed this text) says when that is asked. `typedKey`: the PC's key is typed for it.
  *  - `place`: where in the typed text the launcher would go: { at, lead } (in front of the outer shell, for what one is given to
  *    run), or { no: why there is none }; `own`: a lock or record set in front of that; `loop`: it stands in one. */
-function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false, there = null, lost: lostIn = '' } = {}) {
+function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false, there = null, lost: lostIn = '', stood: stoodIn = null } = {}) {
   const out = [], ps = /powershell/i.test(tool || ''), all = parse(cmd, tool), amp = leftRunning(all, tool)
   const known = { ...vars }
   // The folder: `before` is where Bash's `cd -` goes back to, `kept` what popd does. The three are one thing: `shells` holds them as
   // each open ( … ) found them, and its end puts them back whole.
-  // `lost`: why the folder is no longer known, or ''. It goes with its folder: `before` and each of `kept` is [folder, lost].
-  let here = cwd, lost = lostIn, before = [cwd, lostIn], kept = []
+  // `lost`: why the folder is no longer known, or ''. `stood`: where the shell stands instead if the step into an unseen folder failed, or
+  // null: a push asks neither, but a heavy script is looked for in both. They go with their folder: `before` and each of `kept` is all three.
+  let here = cwd, lost = lostIn, stood = stoodIn, before = [cwd, lostIn, stoodIn], kept = []
   const shells = [], fill = filler(known, ps)
   /* One step's words. `more`: what the launcher in front of them adds. */
-  function read({ w, q, sub = [], pipeIn, ends, starts, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, unsure = lost, whole = true }) {
-    const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, more.cwd ?? cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, there, lost: more.unsure ?? unsure, ...more })); return depth < 3 }
+  function read({ w, q, sub = [], pipeIn, ends, starts, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, unsure = lost, stay = stood, whole = true }) {
+    const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, more.cwd ?? cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, there, lost: more.unsure ?? unsure, stood: more.stay === undefined ? stay : more.stay, ...more })); return depth < 3 }
     for (const t of sub) inner(t, tool, { vars: known, place: outside ?? { no: 'the step stands inside $( … )' } })
     if (!w.length) return
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
@@ -133,16 +134,16 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
     const at = launchAt(w)
     const place = outside ?? { at: starts[at], lead: w[at] ?? '', end: ends.at(-1), loop: stands.some((g) => g.loop),
       own: ownNames({ ...known, ...Object.fromEntries(w.slice(0, at).map((x) => [/^(\w*)=/.exec(x)?.[1] ?? '', 1])) }) }
-    const step = { w, q, place, launcher, set, vars: { ...known }, seg: w.join(' '), cwd, lost: unsure, ps, typedKey, pipeIn: pipeIn || '', member: process.env.RAPTOR_GATE_HOLDER,
+    const step = { w, q, place, launcher, set, vars: { ...known }, seg: w.join(' '), cwd, lost: unsure, stood: stay, ps, typedKey, pipeIn: pipeIn || '', member: process.env.RAPTOR_GATE_HOLDER,
       left: left || (given || !!launcher) && startsAndLeaves(w, commandIndex(w)), leaves: leaves || left, original: depth === 0 && whole ? { cmd, ends } : null }
     if (typedKey) return out.push(step)
     // popd goes to the newest folder kept, and in Bash that is a move like any other: `cd -` then comes back from it
-    if (whole && BACK.test(w[0])) { if (kept.length) { const was = [here, lost]; [here, lost] = kept.pop(); before = was } return }
+    if (whole && BACK.test(w[0])) { if (kept.length) { const was = [here, lost, stood]; [here, lost, stood] = kept.pop(); before = was } return }
     if (whole && MOVE.test(w[0])) {
       // the folder it names: the first word that is no option and no option's value
-      const j = w.findIndex((x, j) => j > 0 && !/^-./.test(x) && !(ps && PS_VALUED.test(w[j - 1]))), named = j < 0 ? '' : w[j], was = [here, lost]
+      const j = w.findIndex((x, j) => j > 0 && !/^-./.test(x) && !(ps && PS_VALUED.test(w[j - 1]))), named = j < 0 ? '' : w[j], was = [here, lost, stood]
       // Windows PowerShell has no `cd -`: it says so and stays where it is
-      if (named === '-') { if (!ps) { [here, lost] = before; before = was } return }
+      if (named === '-') { if (!ps) { [here, lost, stood] = before; before = was } return }
       // plain letters: no name, nothing made while running, nothing PowerShell works out inside ( … )
       const plain = !UNREAD.test(named) && !(ps && j > 0 && cmd.slice(ends[j - 1], starts[j]).includes('(')), to = named && folderFrom(here, fill(named))
       // A folder that cannot be seen from here: the step may fail and the shell stay, the command itself may make it, or the word is one only
@@ -150,6 +151,8 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
       const said = '"' + cutTo80(w.join(' ')) + '"', gone = !!named && plain && !!there && !there(to)
       if (KEEPS.test(w[0])) kept.push(was)
       if (!named) return
+      const from = stood ?? here, or = gone || stood ? folderFrom(from, fill(named)) : null
+      stood = !gone && rooted(named) ? null : or && (there?.(or) ? or : from)
       here = to; before = was
       lost = !plain ? said + ': the folder is not written out in plain letters' : gone ? said + ': no such folder can be seen from here now' : rooted(named) ? '' : lost
       return
@@ -162,7 +165,8 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
       const more = { place, launcher: launcher ?? { reason: own.some((x) => /^--why(?:=|$)/.test(x)), own: ownNames(set) }, left: launcher ? step.left : false, leaves: launcher ? step.leaves : false,
         // --in is a folder step like any other: followed where it is written out, a guess where it is not
         cwd: folder ? folderFrom(cwd ?? '.', fill(folder)) : cwd,
-        unsure: !folder ? unsure : UNREAD.test(folder) ? `"--in ${folder}": the folder is not written out in plain letters` : rooted(folder) ? '' : unsure }
+        unsure: !folder ? unsure : UNREAD.test(folder) ? `"--in ${folder}": the folder is not written out in plain letters` : rooted(folder) ? '' : unsure,
+        stay: folder ? null : stay }
       // One word holding a space is a whole command line.
       if (rest.length === 1 && /\s/.test(rest[0])) { if (inner(rest[0], process.platform === 'win32' ? 'cmd' : 'Bash', { ...more, vars: set, given: true })) return }
       else return read({ w: rest, q: q.slice(L.dash + 1), pipeIn }, { ...more, front: set, whole: false })
@@ -175,8 +179,8 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
   }
   for (const [n, one] of all.entries()) {
     // a ( … ) that has ended takes its folder steps with it: the folder, the one before it and the kept ones, whole
-    while (shells.length && !one.in.includes(shells.at(-1)[0])) [, here, before, kept, lost] = shells.pop()
-    for (const g of one.in) if (g.k === '(' && !shells.some(([x]) => x === g)) shells.push([g, here, before, [...kept], lost])
+    while (shells.length && !one.in.includes(shells.at(-1)[0])) [, here, before, kept, lost, stood] = shells.pop()
+    for (const g of one.in) if (g.k === '(' && !shells.some(([x]) => x === g)) shells.push([g, here, before, [...kept], lost, stood])
     read(one, { place: outer, launcher, left: left || given && amp.has(n), leaves: leaves || amp.has(n) })
   }
   return out;
@@ -467,9 +471,16 @@ function countsItself(step, deps) {
 const cutTo80 = text => (text = text.replace(/\s+/g, ' ')).length > 80 ? text.slice(0, 80) + '…' : text
 /** The reason to refuse a run for the PC lock, or null. `waits`: this call can sit out a wait of five minutes. */
 function lockVerdict(step, deps, typed, warn, waits) {
-  const seen = { pipeIn: step.pipeIn }
+  let seen = { pipeIn: step.pipeIn }
   let gap = false
-  let need = lockNeed(step.w, step.q, step.cwd, () => { gap = true; warn() }, seen);
+  const ask = () => lockNeed(step.w, step.q, step.cwd, () => { gap = true; warn() }, seen)
+  let need = ask()
+  if (!need && step.stood) {
+    // Nothing heavy to be read in a folder that cannot be seen: the step into it may have failed, and the script be this one. Not an
+    // install: in a folder just made it is that folder's own.
+    step = { ...step, cwd: step.stood }; seen = { pipeIn: step.pipeIn }; need = ask()
+    if (need === 'install') return null
+  }
   if (!need) return null;
   if (seen.left) step = { ...step, left: true }
   const cur = deps.branch(step.cwd) || '';
