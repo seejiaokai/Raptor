@@ -22,7 +22,7 @@ const pageEl = () => document.getElementById(PAGE_ID);
 function Board() {
   /* The flow chart is rendered imperatively into this container by the core
      engine (renderBoard), exactly as in the original app. */
-  useTrkWindow('board');   // a line half drawn on it: Escape's, in its turn
+  useTrkWindow('board');   // a thing half made on it: Escape's, in its turn
   return (
     // eslint-disable-next-line react-doctor/no-noninteractive-tabindex -- the chart is the one Tab stop the arrow keys drive (owner D980); the engine listens for its keys on this box
     <div className="board" id="board" tabIndex={0} />

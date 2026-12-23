@@ -4720,7 +4720,7 @@ const BALL_HALF = 29;
 function onChart(pt) { return { x: Math.max(0, pt.x), y: Math.max(0, pt.y) }; }
 function svgPtOnChart(ev) { return onChart(svgPt(ev)); }
 function connectClick(id) {
-  if (!connectSrc) { connectSrc = id; renderBoard(); return; }
+  if (!connectSrc) { connectSrc = id; renderBoard(); notify(); return; }
   if (connectSrc === id) { connectSrc = null; renderBoard(); return; }
   const src = connectSrc, dst = id; connectSrc = null;
   const ev = byid[dst];
@@ -6917,10 +6917,19 @@ export function toggleArrange() {
   followIfHeld();   /* the editor closed with nothing left unsaved: the door held for it moves on (D2395, D2243) */
 }
 export function fitViewClick() { if (arrangeMode) fitView(); }
-/* Escape finishes an in-progress line. The line stands in the app's one Escape list (components/useTrkWindow.js), as every window
-   and question of the Tracker does: the engine hears no Escape of its own */
+/* A THING HALF MADE ON THE CHART: a line begun, the first event of a Connect, the first line of a Merge or Unmerge. The next press would finish
+   it, so Escape lets it go: a line ends where it is, a first pick is dropped (walk W4's E-28, 23 Dec 26: the ring stayed, and the next press
+   made a join he had tried to give up). It stands in the app's one Escape list (components/useTrkWindow.js), as every window and question of
+   the Tracker does: the engine hears no Escape of its own */
 export const lineDrawing = () => (arrangeMode && tool === 'line' ? drawing : null);
-export function endLine() { if (lineDrawing()) finishLine(drawing.pts.length >= 2); }
+export const halfMade = () => lineDrawing() || (arrangeMode && (connectSrc || mergeFirst)) || null;
+export function endHalfMade() {
+  if (lineDrawing()) { finishLine(drawing.pts.length >= 2); return; }
+  if (!halfMade()) return;
+  if (mergeFirst) { selEdge = null; selLine = null; }
+  connectSrc = null; mergeFirst = null;
+  renderBoard(); notify();
+}
 /* Delete / Backspace removes the current selection while arranging */
 export async function handleDeleteKey(e) {
   if (e.key !== 'Delete' && e.key !== 'Backspace') return;

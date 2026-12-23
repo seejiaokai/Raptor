@@ -26,9 +26,9 @@ const WINDOWS = {
   sylModal: { up: () => core.sylModalOpen, close: () => core.closeModal() },
   /* a question answers "no", and keeps Tab: from outside it too, which its own hold never heard (Modals.jsx trapTab) */
   dlgModal: { up: () => core.dlg, close: () => core.dlgClose(core.dlg && core.dlg.input ? null : false), more: { holds: true } },
-  /* A LINE HALF DRAWN ON THE CHART: a mark of the page, not a window. Escape ends it where it is, in its turn: what opened over the chart
-     since goes first. The engine lets it go in many ways and does not always draw again, so it is asked at the press */
-  board: { up: () => core.lineDrawing(), close: () => core.endLine(), more: { inPlace: true, shown: () => !!core.lineDrawing() } },
+  /* A THING HALF MADE ON THE CHART (a line, a Connect, a Merge): a mark of the page, not a window. Escape lets it go, in its turn: what opened
+     over the chart since goes first. The engine lets it go in many ways and does not always draw again, so it is asked at the press */
+  board: { up: () => core.halfMade(), close: () => core.endHalfMade(), more: { inPlace: true, shown: () => !!core.halfMade() } },
 };
 
 export function useTrkWindow(id) {

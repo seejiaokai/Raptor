@@ -57,6 +57,41 @@ describe('the Tracker\'s "Save them before switching?" over another page', () =>
   })
 })
 
+/* walk W5's G5-02 (his design lesson 51): "Discard them" tapped twice opened another man's Duty behind it. The squadron changing keeps the page
+   busy, so the second tap is heard long after he made it; the browser writes on it when he did */
+describe('a double tap on an answer of the Tracker\'s question', () => {
+  const at = (type: string, when: number, x = 100) => {
+    const e = new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: 100, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 })
+    Object.defineProperty(e, 'timeStamp', { value: when })
+    return e
+  }
+  const tapOn = async (el: Element, when: number) => {
+    await act(async () => {
+      el.dispatchEvent(at('pointerdown', when)); el.dispatchEvent(at('pointerup', when + 20))
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 100, clientY: 100 }))
+    })
+  }
+  it.each<[string, string, number, number]>([
+    ['Cancel, its second tap 120 ms after', '#dlgCancel', 120, 0],
+    ['its answer, its second tap 120 ms after', '#dlgOk', 120, 0],
+    ['its answer, another tap 700 ms after', '#dlgOk', 700, 1],
+  ])('%s, both heard late', async (_n, answer, later, presses) => {
+    await app(); await openTrkAsk()
+    const under = document.body.appendChild(document.createElement('button'))
+    let n = 0
+    under.addEventListener('click', () => { n++ })
+    try {
+      await act(async () => { await new Promise(r => setTimeout(r, 30)) })
+      const t0 = performance.now() - 25
+      await tapOn($(answer)!, t0)
+      expect(!!$('#dlgModal'), 'the premise: answered').toBe(false)
+      await act(async () => { await new Promise(r => setTimeout(r, 750)) })
+      await tapOn(under, t0 + later)
+      expect(n).toBe(presses)
+    } finally { under.remove() }
+  })
+})
+
 describe('the Tracker with the Calendar left open over it', () => {
   it('a menu of its bar: the menu alone', async () => {
     await app(); await calendar(); await goTracker()
@@ -73,6 +108,42 @@ describe('the Tracker with the Calendar left open over it', () => {
     expect([box().value, !!DAYSWIN]).toEqual(['', true])
     await escape()
     expect(!!DAYSWIN).toBe(false)
+  })
+  /* walk W4's E-22: on a wide screen the list was drawn behind the Calendar, and the first Escape emptied it unseen */
+  it('the matches of its search: drawn over the Calendar, and the first to go', async () => {
+    await app(); await calendar(); await goTracker()
+    const box = $('#hSearch') as HTMLInputElement
+    await act(async () => { box.focus(); fireEvent.input(box, { target: { value: String(C.SYL[0].id).slice(0, 3) } }) }); await settle()
+    const list = $('#hSearchList.on')!
+    expect(list, 'the premise: the matches are shown').not.toBeNull()
+    expect(standsAt(list)!).toBeGreaterThan(standsAt(tid('win-days')!)!)
+    await escape()
+    expect([!!$('#hSearchList.on'), !!DAYSWIN]).toEqual([false, true])
+  })
+  /* walk W4's E-28: the ring stayed after Escape, and the next press made the join he had tried to give up */
+  describe('a Connect or a Merge half made on its chart', () => {
+    const ball = (i: number) => $(`#flowSvg .ball[data-id="${C.SYL[i].id}"]`)!
+    const start = async () => {
+      await goTracker(); await trkDo(() => { if (!C.arrangeMode) C.toggleArrange(); C.setTool('connect') })
+      await act(async () => { ball(0).dispatchEvent(new MouseEvent('click', { bubbles: true })) }); await settle()
+      expect(C.halfMade(), 'the premise: the first event picked').toBe(C.SYL[0].id)
+    }
+    it('Escape lets the first event go before the Calendar, and the next press joins nothing', async () => {
+      await app(); await calendar(); await start()
+      const was = JSON.stringify(C.SYL.map((e: any) => e.prereqs))
+      await escape()
+      expect([C.halfMade(), !!DAYSWIN]).toEqual([null, true])
+      await act(async () => { ball(3).dispatchEvent(new MouseEvent('click', { bubbles: true })) }); await settle()
+      expect(JSON.stringify(C.SYL.map((e: any) => e.prereqs))).toBe(was)
+      expect(C.halfMade(), 'that press is a first one').toBe(C.SYL[3].id)
+    })
+    it('the Calendar opened after it: the Calendar first, then the pick', async () => {
+      await app(); await start(); await calendar()
+      await escape()
+      expect([C.halfMade(), !!DAYSWIN]).toEqual([C.SYL[0].id, false])
+      await escape()
+      expect(C.halfMade()).toBeNull()
+    })
   })
   describe('a line half drawn on its chart', () => {
     const at = (type: string, x: number, y: number) => {
