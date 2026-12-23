@@ -9,6 +9,8 @@ Branch `claude/intime-n1-n2`, built by chat 560 from 23 Dec 26. A blank cell is 
 
 ## What changed
 
+One reader gives every place a line's time and formations (its rule is being redesigned: the plan's section 13). A row for two formations is cut in two when its box is left (D4444). Two red notes, no in-time found and more than 8 hours before take-off, wait for the box to be left and a take-off (D4456, D4457, D4462, D4463). The formation is bold with its time (D4460). A typed title turns a wave (D4459, D4461).
+
 ## The roll-call
 
 | Place | Shows the bold and the notes | Usable there | What else is painted there | Scenario, picture |
@@ -23,6 +25,12 @@ Branch `claude/intime-n1-n2`, built by chat 560 from 23 Dec 26. A blank cell is 
 | A look back at an issued version, week and board | | | | |
 | A look at a saved plan | | | | |
 | Print | | | | |
+| The day's warning list on each page, its count, a struck-out hidden line | | | | |
+| The changes window, "To go out", "All changes", the History bubble; a member's too | | | | |
+| Undo's and Redo's words | | | | |
+| The Logic page: the two notes, the order check's fourth entry | | | | |
+| The day-details window; the Traffic window; the board's title list for a BB wave | | | | |
+| OIL Earn on the board; the spreadsheet export | | | | |
 
 | Reads a line's time or its formations | The same answer as the bold | Scenario |
 |---|---|---|
@@ -33,6 +41,9 @@ Branch `claude/intime-n1-n2`, built by chat 560 from 23 Dec 26. A blank cell is 
 | Auto sort, Sort all | | |
 | The red note and the warning list | | |
 | "+ In-time"'s fill | | |
+| The crew list's strikes and reasons, "Busy before"; ALL AVAIL's count and window | | |
+| The dotted mark on the day before, and across the week's edge | | |
+| A SANS man's bell and hours; the publish note on OIL | | |
 
 | Writes or records it | Right on screen | Scenario |
 |---|---|---|
@@ -40,6 +51,9 @@ Branch `claude/intime-n1-n2`, built by chat 560 from 23 Dec 26. A blank cell is 
 | "N pending", the changes window, the history | | |
 | Undo, Redo, a reload | | |
 | Publish, an amendment, Unpublish, a version loaded back | | |
+| A paste; a drag; Auto sort; Sort all; a line's ✕ | | |
+| A plan switched; a template saved and placed; a wave dragged to a new place | | |
+| A callsign or a take-off changed after the line; CX; the R box; a warning hidden; another window of the app | | |
 
 | The wave's kind is read by | Follows a typed title | Scenario |
 |---|---|---|
@@ -47,8 +61,13 @@ Branch `claude/intime-n1-n2`, built by chat 560 from 23 Dec 26. A blank cell is 
 | The day's flying count, Insights | | |
 | Crew rest, conflicts, seat checks, OIL | | |
 | Traffic, "+ In-time", "+ Line" | | |
+| The missing-time count and sign-off line; the faint brief and rally; "✓ FLIES", MAIN / SPARE; START and END for TO and LD | | |
+| A standby desk that follows its wave; the Blue/Red question; night and AAR checks; "+ Wave"'s numbering; days in a row | | |
+| Templates and plans | | |
 
 ## The door check
+
+**No control for it (told to him, or as ruled):** a flying wave turned into BB on the board (told); seeing or deleting a standby wave's hidden lines, but by turning it back; a second row in one box on a phone (Enter leaves the box); one row back once it is cut, but by Undo.
 
 | The action | The control that does it | In every state |
 |---|---|---|
