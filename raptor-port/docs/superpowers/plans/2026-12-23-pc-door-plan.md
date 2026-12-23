@@ -1,5 +1,7 @@
 # [PC-DOOR] The PC's one door: the design and the build plan (D4430, 23 Dec 26)
 
+**NOT TO BE BUILT as it stands (23 Dec 26):** two blind readers found two parts wrong; a fresh Fable is redesigning it (D4340).
+
 **Goal:** nothing holds his whole PC that GitHub can run, nothing waits on it for long, nothing dead or stuck blocks it, and what happened is on record. His words, the six fixes and the night's figures: `../briefs/2026-12-23-pc-door-his-words.md`. The jam's notes: `../briefs/2026-12-23-pc-places-browser-jam.md`.
 
 **Risk: high** (the guard and the booking code every chat runs through; a wrong refusal stops everyone, a wrong release gives false test failures). No app code, nothing on screen, so no walk of the app; the PC check in step 7 is this job's walk.
