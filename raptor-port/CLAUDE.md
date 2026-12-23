@@ -88,7 +88,7 @@ in what this repo actually has rather than a generic checklist:
 
 Run from `raptor-port/`, not the repo root. Five of the seven gates are below, and the adapted probes and the speed check are named after them; which run on his PC and which on GitHub, and when, is `../.claude/rules/shipping.md` §The checks (D1086):
 
-> **Chats run on the Windows desktop** (owner, 17 Sep 26), his phone a remote control. Heavy checks go to GitHub first; live walks may run in Claude's cloud (D4370), finished desktop walk scripts on GitHub (D3993). The container paths below are legacy, kept for their traps, not instructions · full text: docs/guide-full.md §The Windows desktop, and what runs elsewhere
+> **Chats run on the Windows desktop** (owner, 17 Sep 26), his phone a remote control. Heavy checks go to GitHub first; live walks may run in Claude's cloud (D4424), finished desktop walk scripts on GitHub (D3993). The container paths below are legacy, kept for their traps, not instructions · full text: docs/guide-full.md §The Windows desktop, and what runs elsewhere
 
 > **A backgrounded command starts in the folder the chat started in:** move into `raptor-port/` by its full path inside it (`cd "<repo>/raptor-port" && …`), or a bare `npm` fails at once and can still exit 0; a hook refuses one that would run elsewhere ([BG-CWD-GUARD], D162) · full text: docs/guide-full.md §A background command starts in the chat's starting folder
 

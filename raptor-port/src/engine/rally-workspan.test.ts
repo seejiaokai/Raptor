@@ -176,19 +176,21 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
     expect(resolveReporting(w,w.formations[0],720).inTime).toBe(540)
   })
   it('W19 a clock spelt in a way the app does not read is told so, like 25:90 — and prose with digits is left alone', () => {
-    for(const text of ['8h00 VL IN TIME','8.00 IN TIME','08.00 RALLY','0800IN TIME + WX/NOTAMS','800RALLY']){
+    for(const text of ['8h00 VL IN TIME','8.00 IN TIME','08.00 RALLY','0800IN + WX/NOTAMS','2590IN TIME + WX/NOTAMS','800RALLY']){
       const w=wave([text],[formation()]); const issues=reportingIssuesForWave(w)
       expect(issues,text).toHaveLength(1)
       expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:'VL: reporting line 1 has no recognised clock. Check the time.'})
     }
     for(const text of ['IN TIME + 2 SHIPS','RALLY AT FL240','IN TIME BLDG 12','RALLY 2.5 HRS PRIOR','IN TIME A0900 glued','IN TIME 12345 block','8 IN TIME'])
       expect(reportingIssuesForWave(wave([text],[formation()])),text).toEqual([])
+    /* straight before the whole words IN TIME it is a time since his D4319 (22 Dec 26); W19 told it as unreadable until then */
+    expect(reportingIssuesForWave(wave(['0800IN TIME + WX/NOTAMS'],[formation()]))).toEqual([])
     /* a readable clock elsewhere on the line is the line's clock — nothing to say */
     expect(reportingIssuesForWave(wave(['8.00 or 08:00 IN TIME'],[formation()]))).toEqual([])
   })
   it('RF5 a clock the app cannot read is told so even before the line has a take-off; chronology still waits for one', () => {
     const blank={...formation(),to:'',ld:'',br:''}
-    for(const text of ['8h00 IN TIME','0800IN TIME + WX/NOTAMS','25:90 IN TIME']){
+    for(const text of ['8h00 IN TIME','0800IN + WX/NOTAMS','25:90 IN TIME']){
       const issues=reportingIssuesForWave(wave([text],[blank]))
       expect(issues,text).toHaveLength(1)
       expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:'VL: reporting line 1 has no recognised clock. Check the time.'})

@@ -9276,8 +9276,83 @@ no walk beyond the test's own red-then-green.
 **Built 23 Dec 26 (chat 537):** all 15, the lines on who walks too; what the reads changed and the readings: the plan, §Built. Nothing left over.
 
 
+*Moved here 2026-12-23 by backlog-archive.mjs ([LW-MONTH-EDGES]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [LW-MONTH-EDGES] The Leave War grid marks where each month begins and ends (his D3022; filed 1 Dec 26, chat 223) — OPEN
+- His ask: "a box to indicate" each month, because a sideways scroll into the next month is hard to notice. Keeps D1257 (no month band row over the dates). Options drawn on the real app and put to him on the day-window questions page (chat 223); his D3024 chose E, the cyan line alone (against the recommended grey B). Build with the next Leave War batch, checked beside `raptor-port/docs/mock/2026-12-01-month-edges/img/m-E-*`; the design guide's colour table gains the use, read as a guide change.
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([SANS-CHIP-ON-SANS]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [SANS-CHIP-ON-SANS] The Post out sheet offers "SANS" to a man already SANS (found 17 Nov 26, chat 102's SANS drawing helper, E2)
+**What:** the posting's four chips (Overseas Sqn, Delete, SANS, Transfer to Sqn) hide "SANS" only for ground crew
+(D1709 — `raptor-port/src/leavewar/ui/OutcomeChips.tsx`, its `noSans`, set from the man's ground-crew mark at its three
+doors: `BidPicker.tsx` twice, `Matrix.tsx`, `SelectSheet.tsx`); a man already SANS is offered "SANS" too, which posts
+him out to what he already is. His D2163 (17 Nov 26): the SANS chip is not offered for a SANS man. Host-checked in the
+code 17 Nov 26 (chat 103): `noSans` reads only the ground-crew mark. Not yet checked: whether today's Post out sheet
+opens on a SANS man's row at all (D2163's reading) — the fix's first step, on the app.
+**Steps:** tests first — a SANS man's Post out sheet (each of the three doors) shows Overseas Sqn, Delete and Transfer
+to Sqn, no SANS; then `noSans` set for a SANS man as for ground crew; a short walk. Nothing new to see, so no drawing
+(D1625). Independent of the multi-squadron build (D2086, D473).
+**Place:** the next Leave War batch (D490).
+
+
 *Moved here 2026-12-23 by backlog-archive.mjs ([QUALS-PINNED-X-DEAD]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
 
 ### [QUALS-PINNED-X-DEAD] The ✕ inside a pinned Quals heading does nothing (the night of 11 Nov 26, the walk)
 In Edit quals with the page scrolled down, each heading in the pinned row under the top bar shows the ✕ that removes its column, and a press on it does nothing (11 columns before and after); the table's own ✕ removes the column at once and Undo brings it back. Older than the night's job — the pinned copy takes no click (`raptor-port/docs/handpass/2026-11-11-quals-small.md` §3 row b2, the walk's B4). **Place:** small, with the next Quals job — the press handed to the table's own ✕, or the ✕ not drawn in the pinned row.
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-CARET-PUBLISH]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-CARET-PUBLISH] A tap that leaves the caret in an In-time line acts before the line is saved (found 23 Dec 26, Astra 2's read of [INTIME-GLUED-TIME]) — OPEN
+**What:** all four names signed, a line half typed, the tap on a button leaving the caret in it (an iPhone's): Publish sends out the old in-time (06:00 in its test), and the typed line lands on the working copy only once the caret leaves. The plan picker's copy the same way puts the typing in the new plan and leaves the old one as it was. **From** Astra 2's own tests of the app's code, on both pages; not yet reproduced by the host, nor seen on an iPhone. Older than [INTIME-GLUED-TIME] and in the live app. **Where:** `raptor-port/src/ui/interactions.ts` and `board.ts`: only the ✕, "+ In-time", the sorts, Undo and the grips leave the box first (`textedit.ts leaveInTimeBox`). **To do:** if the redesign of [INTIME-GLUED-TIME] leaves the box in one place before any button acts, a failing test for each of these two there and this closes with it; otherwise a job of its own, high risk (the published record).
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-ADD-CARET]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-ADD-CARET] "+ In-time" can copy a time that is still being changed (found 22 Dec 26, chat 531, by Astra) — OPEN
+**What:** change a wave's In-time line from 07:00 to 06:00 and, the caret still in it, press "+ In-time": the new line says 07:00. **Seen** in a test page, with an ordinary line; the walk's 24 pressed it in the app after a height and the fill was right (09:30), so it may need a press that leaves the caret where it is. **To do:** the host's own repeat on his PC and a phone, then the line saved before the fill is worked out. **Where:** `raptor-port/src/ui/interactions.ts`, the "+ In-time" press.
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-WORDS-FOLD]). Forward facts: `raptor-port/docs/engine-rules.md`.*
+
+### [INTIME-WORDS-FOLD] A line "+ In-time" made from Logic's own words can read as changed after an edit is put back (found 22 Dec 26, chat 521, by Astra) — OPEN
+**What:** set Logic's In-time words to "0900 VL IN TIME A200"; with no take-off typed press "+ In-time": the line is stored "0900 …" but drawn "09:00 …". Publish, change A200 to A250, change it back: both read alike, yet the day says 1 pending, since the edit stored "09:00". **Seen** by Astra running the app's own pieces, not on screen. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).** **Where:** `raptor-port/src/ui/interactions.ts`, the "+ In-time" press: store the line folded, as an edited one is (D511's words kept).
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-LABEL-COLON]). Forward facts: `raptor-port/docs/engine-rules.md`.*
+
+### [INTIME-LABEL-COLON] A time typed straight after a number and a colon changes when it is saved (found 22 Dec 26, chat 531, by Astra) — OPEN
+**What:** type `WAVE 1:0900` in a wave's In-time line: while typing it is read 09:00; saved, it becomes `WAVE 1:09:00` and is read 01:09, so crew rest starts at 01:09. **Seen** by running the app's own reader and box, not on screen; the same on `main`. **Where:** `raptor-port/src/engine/reporting.ts` (`intimeFold`, `firstClock`). **To do:** a failing test, then leave such a time without its colon, or read the whole of it first. Crew rest reads it, so high risk. **Settled by his D4407 (23 Dec 26):** saved as `WAVE 1: 09:00`, with a space, in at 09:00; `WAVE 1:09:00` and `W1:09:00` too. Built with [INTIME-GLUED-TIME]; this closes with it.
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([SC-OLD-INTIME-LINE]). Forward facts: `raptor-port/docs/engine-rules.md`.*
+
+### [SC-OLD-INTIME-LINE] A flying wave turned into SC keeps its old in-time for crew rest (found 22 Dec 26, chat 527, by the In-time heights walk) — OPEN
+**What:** on the board a manned flying wave with `IN TIME 0900` is given the title SC, its R and B left empty. Crew rest warns from 09:00 ("VL in-time 09:00: 11h rest, needs 12h"); OIL counts the written shift, and a fresh SC with the same shift draws no warning. By his D2064 an SC MAIN's crew rest is measured to its START where both boxes are blank, and `engine-rules.md` says a standalone wave reads no reporting line. **Seen** in the running app at both sizes, with an ordinary line as with a height; a B or an R typed clears it. **Where:** `raptor-port/src/engine/events.ts seatIntime`: where the two boxes are empty it falls through to the wave's typed lines; `avail.ts` calls it too. **To do:** a failing test, then no typed line read on a standalone wave; whether the old line should still show there is a question for him with a picture. Crew rest reads it, so high risk. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).**
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-PUTBACK-MARK]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-PUTBACK-MARK] An In-time line typed back leaves the whole wave's lines marked (found 22 Dec 26, chat 527, by the In-time heights walk) — OPEN
+**What:** publish a day; on the board change line 1 of a wave's In-time lines and press Enter: "1 pending", line 1 underlined. Type its old words back: nothing is pending, yet every line of the wave, the untouched ones too, is underlined dotted in the waiting colour, on the board, the week and View-only's working copy, and after a reload. After AL1 and AL2 the same puts AL3's line on all of them and hides AL1's and AL2's colours. By D98 a day back to what was published shows nothing pending, and by D2977 only the changed line is marked. **Seen** by a walker at both sizes, with an ordinary line as with a height; Undo, a reorder dragged back and an MSN box put back do clear theirs. **Where:** `raptor-port/src/ui/html.ts itMarks` (where no line differs it marks them all, meant for a deletion or a reorder), and the wave's mark, which a typed put-back leaves standing. **Repeated by the host** 22 Dec 26 (chat 532), ordinary lines on the board. **To do:** a failing test, the fix. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).**
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([STORE-CHIP-FINGER]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [STORE-CHIP-FINGER] A lit store chip does not come off by finger on his iPhone (found 23 Dec 26, chat 538's re-walk; confirmed by him the same day) — OPEN, being fixed in chat 538
+**What:** on a phone, on the week or the board, tap a lit TPOD on a jet: it stays lit and the caret goes into the remark above it; a second tap does the same on the week. **Confirmed** on his iPhone, on the live app, 23 Dec 26: *"the TPOD landed in remarks. seems like a problem"*. Seen first in the walk's Safari engine at 390, on the older build too; a finger in Chrome and a mouse take the chip off. **Why (a guess, not traced):** Safari does not count the chip as something to press (a plain label with an ordinary pointer), so it gives the tap to the remark box beside it. **Where:** the chips `raptor-port/src/ui/board.ts` and `html.ts` draw, their press in `interactions.ts` (`data-store`). **To do:** a failing test, the fix, a look on his iPhone. **Report and pictures:** `D:/raptor-work/538/walks/rewalk-2.md`, FAIL 1; `D:/raptor-work/538/rewalk/pics2/`, `C-store-week-settled-p`, `C-store-board-settled-p`.
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-GLUED-TIME]). Forward facts: `raptor-port/docs/engine-rules.md`, `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-GLUED-TIME] A time typed straight against IN TIME counts, and two lines in one box are two (his D4317, D4318, D4319, 22 Dec 26) — OPEN, being built on `claude/intime-glued-time-532`
+**What:** `VL IN TIME0900` and `VL IN TIME09:00` in a wave's In-time line give VL no in-time today, and no note says so. By his D4317 both are VL in at 09:00. The box also drops the break where two table cells, list lines or a Shift+Enter meet, which is how a time comes to stand against a word: "VL IN TIME 0900" and "RU IN TIME 1000" typed on two lines of one box become "0900RU", and VL is in at 10:00. **Where:** `raptor-port/src/engine/reporting.ts` (`intimeTime`, `intimeFold`, the "attempted clock" tests), `raptor-port/src/ui/textedit.ts` (the words of the box). **Weight:** crew rest and OIL read these lines, so high risk: a FULL check.
+**Added the same day:** a time straight before the words counts too (`09:00IN TIME`, D4319), and two lines typed or pasted in one box, each with a time, become two In-time lines on leaving it (D4318; `reporting.ts reportingLinesTyped`, `textedit.ts itLines`). Built by chat 533.
+**His answers of 23 Dec 26:** a box's own ✕ with two lines typed takes only the first (D4404); a half-typed time in a line that says IN TIME (`RU IN TIME 10:0`) stands alone with the red note, never joining a line that has its own time (D4405, built on the branch with the one reader).
+**His six answers of the same day, about 10:55 to 11:14, five of them this job's:** a comma turned into a new line gets its own line in "All changes" (D4406); `WAVE 1:0900` is saved `WAVE 1: 09:00`, and so are `WAVE 1:09:00` and `W1:09:00` (D4407, which settles [INTIME-LABEL-COLON]); a press slid off a button leaves the caret in the box, nothing saved (D4408, built); `RU IN TIME 10` gets the red note and stands alone (D4409). D4406, D4407, D4409 and the bold (D4423) are to be built. **To tell him:** other In-time changes in "All changes" would read " / " too, if built that way; `RU IN TIME 10 WX` under VL's line still joins it with no note.
+**Its readers (his D4403, this job only):** the design by a fresh Fable and a fresh Opus; the code by one Astra and one Fable, every round.
+**Added 23 Dec 26 (his D4423, in D4400's place):** the time the app takes from a line goes bold wherever it stands in it, not only where it opens the line; a step of its own in the build, to be built as the drawing he approved the same day (phone and desktop; one line waiting and one published in an amendment among them). It must come from the line's own words alone, or `itMarks` marks unchanged lines.
+**What came before:** the heights job it follows ([INTIME-BOX-HEIGHTS], D4315, D4316: `500 FT` kept a height in these lines) was stopped by him before it went live, as nobody types heights there; its work and records stay on the branch `claude/intime-heights-521` (pull request 1027, closed unmerged). **The draft count's branch** (`claude/draft-count-handover-360`) still carries an item [INTIME-BOX-HEIGHTS] and names D4315 in D4314's row: when it next takes `main` in, that item goes, D4314's row points to D4317, its page line's last words on the In-time box ("to be fixed [INTIME-BOX-HEIGHTS]") become "left as it is (D4317)", and its own `noClock` stays.
 

@@ -178,7 +178,7 @@ test('W1 every wait ends at its limit with the same first words, and says where 
     assert.match(e.message, /Do not loop or poll: every ask waits by itself\.$/)
   }
   // D4402: a build or an install for a walk counts towards that walk's five minutes, so the walk is told where to go.
-  for (const kind of ['build', 'install']) await words({ type: 'light', kind }, /Ask again in about \d+ min, in the background[^]*If it was for a live walk, the walk goes to Claude's cloud now \(D4370\).*cloud-walks-how-to\.md/)
+  for (const kind of ['build', 'install']) await words({ type: 'light', kind }, /Ask again in about \d+ min, in the background[^]*If it was for a live walk, the walk goes to Claude's cloud now \(D4424\).*cloud-walks-how-to\.md/)
   await words({ type: 'walk', kind: 'walk a.mjs', places: 1 }, /cloud.*cloud-walks-how-to\.md[^]*walk-send\.mjs/)
   await words({ type: 'browser', kind: 'browser test', places: 1 }, /Ask again in about \d+ min/)
   const e = await w.ask('claude/heavy', { waitMs: 300 }).then(() => assert.fail('taken'), e => e)

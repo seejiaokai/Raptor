@@ -295,11 +295,11 @@ export const say = {
     if (job === 'heavy') lines.push(`Your place in line is kept for 15 minutes. Do other work; ask again with the same command in about ${Math.min(n, 14)} min, in the background.` +
       (n > 14 ? ' Each ask keeps the place 15 minutes more.' : '') +
       (asks >= 3 ? ' This was ask ' + asks + ': if it cannot wait, stop here. Name it under Not checked in your closing report.' : ''))
-    else if (job === 'walk') lines.push('A live walk goes to Claude\'s cloud now (D4370): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.',
+    else if (job === 'walk') lines.push('A live walk goes to Claude\'s cloud now (D4424): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.',
       `A finished desktop walk script goes to GitHub: raptor-port/scripts/ci/walk-send.mjs. Fit, wrapping and exact looks stay here: ask again in about ${n} min, in the background.`)
     else lines.push((job === 'test file' ? 'This test file did not run: node calls it failed; it is not. ' : '') + `Ask again in about ${n} min, in the background.`)
-    // A build or an install made for a walk counts towards that walk's five minutes (D4370, D4402).
-    if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4370): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
+    // A build or an install made for a walk counts towards that walk's five minutes (D4424, D4402).
+    if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4424): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
     const port = files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendFrom(process.cwd())
     if (port) lines.push('One unit test file can also go to GitHub: ' + say.send(port, files.map(sendName)))
     if (on.older) lines.push('It runs older code: ask its chat to bring main in.')

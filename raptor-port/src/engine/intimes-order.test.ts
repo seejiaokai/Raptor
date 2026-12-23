@@ -48,6 +48,11 @@ describe('dragging an In-time / Rally line (D593)', () => {
     const after = resolveReporting(w, w.formations[0], parseHM('09:00')!)
     expect([after.inTime, after.rally, after.report]).toEqual([before.inTime, before.rally, before.report])
   })
+  it('D4406 the history says the new order with " / " between the lines, as "To go out" does', () => {
+    wave(['07:00H: IN TIME', '07:30H: RALLY']); elogClear()
+    moveInTime(0, 0, 1, 0)
+    expect(elogRows(0).map(r => [r.from, r.to])).toEqual([['07:00H: IN TIME / 07:30H: RALLY', '07:30H: RALLY / 07:00H: IN TIME']])
+  })
   it('on a published day the new order is a pending change, and dragging back nets to nothing (D594)', () => {
     wave(['07:00H: IN TIME', '07:30H: RALLY'])
     sign(0); setDayApproved(0, true)
