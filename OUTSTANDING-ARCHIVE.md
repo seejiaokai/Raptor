@@ -9281,3 +9281,45 @@ no walk beyond the test's own red-then-green.
 ### [QUALS-PINNED-X-DEAD] The ✕ inside a pinned Quals heading does nothing (the night of 11 Nov 26, the walk)
 In Edit quals with the page scrolled down, each heading in the pinned row under the top bar shows the ✕ that removes its column, and a press on it does nothing (11 columns before and after); the table's own ✕ removes the column at once and Undo brings it back. Older than the night's job — the pinned copy takes no click (`raptor-port/docs/handpass/2026-11-11-quals-small.md` §3 row b2, the walk's B4). **Place:** small, with the next Quals job — the press handed to the table's own ✕, or the ✕ not drawn in the pinned row.
 
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-CARET-PUBLISH]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-CARET-PUBLISH] A tap that leaves the caret in an In-time line acts before the line is saved (found 23 Dec 26, Astra 2's read of [INTIME-GLUED-TIME]) — OPEN
+**What:** all four names signed, a line half typed, the tap on a button leaving the caret in it (an iPhone's): Publish sends out the old in-time (06:00 in its test), and the typed line lands on the working copy only once the caret leaves. The plan picker's copy the same way puts the typing in the new plan and leaves the old one as it was. **From** Astra 2's own tests of the app's code, on both pages; not yet reproduced by the host, nor seen on an iPhone. Older than [INTIME-GLUED-TIME] and in the live app. **Where:** `raptor-port/src/ui/interactions.ts` and `board.ts`: only the ✕, "+ In-time", the sorts, Undo and the grips leave the box first (`textedit.ts leaveInTimeBox`). **To do:** if the redesign of [INTIME-GLUED-TIME] leaves the box in one place before any button acts, a failing test for each of these two there and this closes with it; otherwise a job of its own, high risk (the published record).
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-ADD-CARET]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-ADD-CARET] "+ In-time" can copy a time that is still being changed (found 22 Dec 26, chat 531, by Astra) — OPEN
+**What:** change a wave's In-time line from 07:00 to 06:00 and, the caret still in it, press "+ In-time": the new line says 07:00. **Seen** in a test page, with an ordinary line; the walk's 24 pressed it in the app after a height and the fill was right (09:30), so it may need a press that leaves the caret where it is. **To do:** the host's own repeat on his PC and a phone, then the line saved before the fill is worked out. **Where:** `raptor-port/src/ui/interactions.ts`, the "+ In-time" press.
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-WORDS-FOLD]). Forward facts: `raptor-port/docs/engine-rules.md`.*
+
+### [INTIME-WORDS-FOLD] A line "+ In-time" made from Logic's own words can read as changed after an edit is put back (found 22 Dec 26, chat 521, by Astra) — OPEN
+**What:** set Logic's In-time words to "0900 VL IN TIME A200"; with no take-off typed press "+ In-time": the line is stored "0900 …" but drawn "09:00 …". Publish, change A200 to A250, change it back: both read alike, yet the day says 1 pending, since the edit stored "09:00". **Seen** by Astra running the app's own pieces, not on screen. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).** **Where:** `raptor-port/src/ui/interactions.ts`, the "+ In-time" press: store the line folded, as an edited one is (D511's words kept).
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-LABEL-COLON]). Forward facts: `raptor-port/docs/engine-rules.md`.*
+
+### [INTIME-LABEL-COLON] A time typed straight after a number and a colon changes when it is saved (found 22 Dec 26, chat 531, by Astra) — OPEN
+**What:** type `WAVE 1:0900` in a wave's In-time line: while typing it is read 09:00; saved, it becomes `WAVE 1:09:00` and is read 01:09, so crew rest starts at 01:09. **Seen** by running the app's own reader and box, not on screen; the same on `main`. **Where:** `raptor-port/src/engine/reporting.ts` (`intimeFold`, `firstClock`). **To do:** a failing test, then leave such a time without its colon, or read the whole of it first. Crew rest reads it, so high risk. **Settled by his D4407 (23 Dec 26):** saved as `WAVE 1: 09:00`, with a space, in at 09:00; `WAVE 1:09:00` and `W1:09:00` too. Built with [INTIME-GLUED-TIME]; this closes with it.
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([SC-OLD-INTIME-LINE]). Forward facts: `raptor-port/docs/engine-rules.md`.*
+
+### [SC-OLD-INTIME-LINE] A flying wave turned into SC keeps its old in-time for crew rest (found 22 Dec 26, chat 527, by the In-time heights walk) — OPEN
+**What:** on the board a manned flying wave with `IN TIME 0900` is given the title SC, its R and B left empty. Crew rest warns from 09:00 ("VL in-time 09:00: 11h rest, needs 12h"); OIL counts the written shift, and a fresh SC with the same shift draws no warning. By his D2064 an SC MAIN's crew rest is measured to its START where both boxes are blank, and `engine-rules.md` says a standalone wave reads no reporting line. **Seen** in the running app at both sizes, with an ordinary line as with a height; a B or an R typed clears it. **Where:** `raptor-port/src/engine/events.ts seatIntime`: where the two boxes are empty it falls through to the wave's typed lines; `avail.ts` calls it too. **To do:** a failing test, then no typed line read on a standalone wave; whether the old line should still show there is a question for him with a picture. Crew rest reads it, so high risk. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).**
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-PUTBACK-MARK]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-PUTBACK-MARK] An In-time line typed back leaves the whole wave's lines marked (found 22 Dec 26, chat 527, by the In-time heights walk) — OPEN
+**What:** publish a day; on the board change line 1 of a wave's In-time lines and press Enter: "1 pending", line 1 underlined. Type its old words back: nothing is pending, yet every line of the wave, the untouched ones too, is underlined dotted in the waiting colour, on the board, the week and View-only's working copy, and after a reload. After AL1 and AL2 the same puts AL3's line on all of them and hides AL1's and AL2's colours. By D98 a day back to what was published shows nothing pending, and by D2977 only the changed line is marked. **Seen** by a walker at both sizes, with an ordinary line as with a height; Undo, a reorder dragged back and an MSN box put back do clear theirs. **Where:** `raptor-port/src/ui/html.ts itMarks` (where no line differs it marks them all, meant for a deletion or a reorder), and the wave's mark, which a typed put-back leaves standing. **Repeated by the host** 22 Dec 26 (chat 532), ordinary lines on the board. **To do:** a failing test, the fix. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).**
+
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([STORE-CHIP-FINGER]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [STORE-CHIP-FINGER] A lit store chip does not come off by finger on his iPhone (found 23 Dec 26, chat 538's re-walk; confirmed by him the same day) — OPEN, being fixed in chat 538
+**What:** on a phone, on the week or the board, tap a lit TPOD on a jet: it stays lit and the caret goes into the remark above it; a second tap does the same on the week. **Confirmed** on his iPhone, on the live app, 23 Dec 26: *"the TPOD landed in remarks. seems like a problem"*. Seen first in the walk's Safari engine at 390, on the older build too; a finger in Chrome and a mouse take the chip off. **Why (a guess, not traced):** Safari does not count the chip as something to press (a plain label with an ordinary pointer), so it gives the tap to the remark box beside it. **Where:** the chips `raptor-port/src/ui/board.ts` and `html.ts` draw, their press in `interactions.ts` (`data-store`). **To do:** a failing test, the fix, a look on his iPhone. **Report and pictures:** `D:/raptor-work/538/walks/rewalk-2.md`, FAIL 1; `D:/raptor-work/538/rewalk/pics2/`, `C-store-week-settled-p`, `C-store-board-settled-p`.
+

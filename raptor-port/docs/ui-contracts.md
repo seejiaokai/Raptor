@@ -1038,6 +1038,13 @@ button. Pinned: `ui/intimepress.test.tsx`, `ui/timeguard-screens.test.tsx` (N3, 
 `e2e/schedule-tab.spec.ts` "one press…"; in Chromium and WebKit by hand,
 `scripts/handpass/itr-oneturn.mjs`.
 
+**A small thing a finger presses is a real `<button>` (`[STORE-CHIP-FINGER]`, his iPhone, 23 Dec 26).** An iPhone gives a tap
+to the nearest thing it knows takes a press; a span the page listens for from above is not one, so a tap on a jet's lit
+store went to the remark beside it, and one on a sim row's empty "+" to the name beside it. Both are buttons now
+(`tabindex=-1`, drawn as before). `role` alone does not cure it. A change of element drops every style rule that names the
+old one (the gold History dot, 3px of height): measure before and after. Pinned: `ui/store-chip-finger.test.tsx`; the tap
+itself only in WebKit, by hand.
+
 **The week never outlives a change of squadron (23 Dec 26, the redesign on `[INTIME-GLUED-TIME]`; his D2243 Q7).** Everything
 drawn on the week names only a day and a place, which is safe only while what stands there is the schedule in view.
 `#eWeek` carries the squadron its last paint was for (`data-unit`, `EditWeek.tsx`, the idle warm build too). Where that is

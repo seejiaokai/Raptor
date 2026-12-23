@@ -129,7 +129,7 @@ Astra 2 calls the press rescue's design wrong, so a fresh Fable redesigns (D4340
 2. **Both, two halves of one: a row joining a line took its red note away** (`IN TIME RU 10:` over `WX/NOTAMS`): fixed, 2ea47e073d.
 3. **The Opus: a duty role picked by mouse left the caret nowhere:** fixed, 597dc98fb1; to be looked at in a browser.
 4. **The Fable: a press might skip the OIL question raised by leaving a box:** could not be made to happen (those boxes raise none, D739, D740); nothing changed.
-5. **The builder: a time half typed on the Scheduler Board at midnight is saved into the new squadron's day** (`board.ts boardChange`; older): being mended.
+5. **The builder: a time half typed on the Scheduler Board at midnight is saved into the new squadron's day** (`board.ts boardChange`; older): mended.
 Also: the Leave War's flash test looked once a second for a flash of 0.7 seconds; it now looks ten times a second (fce6246a59).
 
 ### The breaks
@@ -137,7 +137,37 @@ Also: the Leave War's flash test looked once a second for a flash of 0.7 seconds
 
 ### Tests that now expect the opposite (D4303), for him before it goes live
 - `timeguard-screens.test.tsx`, the second N4 (live): a press slid off a button used to leave the time saved and no caret; now the caret is still in the box and nothing is saved until it is left. **His M4 allowed it (D4408, 23 Dec 26).** N3 and the first N4 are one test in the new order, same outcome.
-- On this branch only: `intimepress.test.tsx`, "a press dragged off", the same; `intimes.test.ts`, the old colon expected only where no time changes (`WAVE 1:0900`: his M3, since answered: saved as `WAVE 1: 09:00`, D4407, to be built); a line with `09:000` left out of "reads as it did".
+- On this branch only: `intimepress.test.tsx`, "a press dragged off", the same; `intimes.test.ts`, the old colon expected only where no time changes (`WAVE 1:0900`: his M3, since answered: saved as `WAVE 1: 09:00`, D4407, built); a line with `09:000` left out of "reads as it did".
+
+### The second fix read and re-walk 2 (23 Dec 26, 10:00 to 10:52, on 9038b0baaf)
+**Re-walk 2** (a fresh Opus on the PC, mouse and finger): every midnight case PASS; the build before showed the fault. Two older faults met: a lit store does not come off by finger (he then met it on his iPhone: [STORE-CHIP-FINGER]); a right click lost after two rows typed ([SCHED-PRESS-ODDITIES] 9).
+**The reads** (a fresh Fable, a fresh Opus in Astra's seat): the four fixes held. New, older: "Cancel line" and "Sort all?" open at midnight wrote to the new squadron (the Opus, by failing tests), and so did the stores list: mended in fbff41bad7, f156ffb2cd, d822f6e6f8.
+
+## The last batch (23 Dec 26, from 11:00): his answers, the older faults, the finger's tap — FULL, high risk
+One walk, one set of reads, one merge (the host's call, D1087). **What it adds:** the bold time (D4423), a split told in "All changes" (D4406), `WAVE 1: 09:00` and `W1: 09:00` (D4407), a bare hour's red note (D4409); [SC-OLD-INTIME-LINE]; [INTIME-PUTBACK-MARK]; the windows at midnight; [STORE-CHIP-FINGER]: a jet's lit store and a sim row's empty "+" are real buttons.
+**The finger's fault:** an iPhone's browser gives a finger's tap to the nearest thing it knows takes a press; a word the page listens for from above is not one. **Why the earlier walks missed it (D4057):** each pressed a store by mouse, or by a finger in Chrome, which has no such fault, or by a scripted press sent straight to it; none tapped every small control in the iPhone's own kind of browser. The kind of gap: a control checked with another device's finger. Measured before: 21 of 28 stores missed on the week, 43 of 43 on the board, 12 of 12 sim "+".
+
+**The roll-call, the places the batch touches**
+| Place | The bold | The buttons | Old lines on SC, AVALON |
+|---|---|---|---|
+| Edit Schedule's week | has it | has them | drawn plain, count for nothing |
+| The Scheduler Board | has it | has them, the sim "+" too | the same |
+| View-only Sched, a member's page | has it | must not: words, only read | the same |
+| A saved plan, a look back, both pages | has it | must not: only read | the same |
+| The next-week peek | must not: it draws no In-time lines (as live) | must not | must not |
+| Crew rest, long day, SANS window, bands, "Busy before", Insights | reads the same one time | — | go by START, or a typed B or R |
+
+**On the PC, by the host** (cb01ce7af6, then b790c468fa): every store and empty "+" tapped in WebKit at 390, 90 of 90 land; 413 stores, seats and boxes measured before and after: 7 were 3px shorter, mended, then none different; the drawing check of the bold, 26 parts, none different; a store pressed with a man lit, a highlight on, History on, a "+" armed: as before.
+**The walk** (18 scenarios from two fresh Opus's lists, blind; two fresh Opus in Claude's cloud, 12:37 to 13:46, on cb01ce7af6; reports `D:/raptor-work/538/walks/cloud-batch-1.md`, `-2.md`; 468 and 530 pictures):
+1. **Walker 1** (signs off): V1 to V8 PASS. V9, the everyday round: one FAIL, **older, the live app the same**: the first press on an empty seat, or on a name, straight after typing in a box is lost ([SCHED-PRESS-ODDITIES] 3, now first in line).
+2. **Walker 2:** X1 to X9 PASS. On the live app the same scripts fail at X1, X2, X3, X4 and X7, so they can fail.
+**The reads** (blind, on cb01ce7af6: two fresh Opus in Astra's seats, a fresh Opus for security and the rulings, a fresh Fable; Astra out of allowance, nothing owed):
+| Find | By | What was done |
+|---|---|---|
+| With History on, a lit store's gold dot stood on its letters | the three Opus, each alone | real, this batch's; fixed, seen failing first |
+| `WAVE 1:09:0` and its kin read 01:09 with no note | an Opus, the Fable | real, older; fixed (D4407 with D4405, the agent's reading) |
+| `RU IN TIME 10,` had no note and joined VL's line | the Fable | real; fixed (D4409) |
+Nothing wrong found in what is saved, counted or published. The dot and the 3px are ours: a change of element loses every style rule that names the old one.
 
 ## What was not walked, and why
 
