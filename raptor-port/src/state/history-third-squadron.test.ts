@@ -70,11 +70,11 @@ describe('a meeting of Hunter (150’s from the 16th) and Ranger (142’s)', () 
     expect(commitInput(r, { ...draftOf(r), remarks: 'Private' }, [HUNTER, RANGER])).toBe(true)
     expect(kept()).toEqual([['142', 'remarks', [15, 16, 17]], ['150', 'remarks', [16, 17]]])
   })
-  it('re-worded by Hunter with 149’s page open: he may not tell 150, so all of it is 142’s, and 149 hears nothing', () => {
+  it('re-worded by Hunter with 149’s page open: refused, for they may not write in 150, and nobody hears of it', () => {
     const r = file()
     signInAs('hunter'); enterSquadron('u149'); wipe()
-    expect(commitInput(r, { ...draftOf(r), remarks: 'Private' }, [HUNTER, RANGER])).toBe(true)
-    expect(kept()).toEqual([['142', 'remarks', [15, 16, 17]]])
+    expect(commitInput(r, { ...draftOf(r), remarks: 'Private' }, [HUNTER, RANGER])).toBe(false)
+    expect(kept()).toEqual([])
   })
   it('Ranger taken out as it moves on: 142 hears he is out, and of the days Hunter left it on; nothing of the rest', () => {
     const r = file()
