@@ -248,7 +248,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `rallybox.test.ts`, `oilworkstart.test.ts`. The lines above about RALLY lines describe the reading before D1995.
   A wave's header time (`waveInTime`) reads a formation with no take-off yet as the day's
   checks do — the typed clock on its own day (W5, 5 Oct 26).
-- **A standby wave (SC, AVALON, BB) reads none of its typed lines, for anything** (23 Dec 26, `[SC-OLD-INTIME-LINE]`; D2064).
+- **A standby wave (SC, AVALON, BB) reads none of its typed lines, for anything** (23 Dec 26, `[SC-OLD-INTIME-LINE]`; D2064),
+  **and no page draws them (D4425):** they stay on the wave (`intimes`) and come back with a flying title; no sort moves them meanwhile.
   A flying wave given such a title on the Scheduler Board keeps the lines typed above it, and with the row's R and B
   empty crew rest was measured to them. `resolveReporting` now takes a standalone wave's lines as none, whoever hands
   them in, and `waveInTime` no longer falls back on them where no formation is left: crew rest, the long day, Insights'

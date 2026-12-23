@@ -30,4 +30,8 @@ His words: *"Sometimes we also type W1:0900 or W1: 0900 or W1:09:00 etc"*
 ## The store chip on his iPhone (23 Dec 26, to chat 538)
 His words: *"the TPOD landed in remarks. seems like a problem"*, on his iPhone, on the live app, to the question: does a tap on a lit TPOD take it off, or does the caret land in the remark? A confirmed fault, being fixed in this chat: [STORE-CHIP-FINGER].
 
-**Recorded as:** B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
+## S1, a wave turned into SC (23 Dec 26, about 14:29, to chat 538)
+First he asked: *"just to confirm SC waves have no in time option?"* Answered: yes, no "+ In-time" button on either page, nor on AVALON; the R and B boxes give an SC crew's in-time, else START.
+His words then: *"S1A"*, to: "A wave turned into SC: hide its old in-time lines? A (recommended): hide them while the wave is SC. They are kept, not deleted: turn the wave back into a flying wave and they show and count again. The same for a wave turned into AVALON, and on every page that shows the wave. B: leave them showing, counting for nothing."
+
+**Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).

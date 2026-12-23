@@ -108,6 +108,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - When two lines, each with a time of its own, have been typed in one box of a wave's In-time lines, that box's own ✕ removes only the first; the second stays as an In-time line of its own. [D4404].
 - In a wave's In-time lines, a line that says IN TIME and whose time is only half typed, such as `RU IN TIME 10:0` under VL's 09:00 line, stands alone with the red note and never joins VL's line; so does a line whose time the app cannot read (`2590`, `25:90`, `09:000`, `WAVE 1:900`), and a bare hour (the next line). [D4405, D4407, D4409].
 - In a wave's In-time lines, a line that ends in IN TIME and a bare hour with no minutes, such as `RU IN TIME 10`, gets the red note. It stands alone and never joins VL's line, whether typed under it or in a box of its own. [D4409].
+- When a flying wave is turned into SC or AVALON, the In-time lines typed on it are hidden on every page that shows the wave. They are kept, not deleted: turned back into a flying wave, it shows them again and they count again [D4425].
 - When one In-time line is made into two by putting a new line in place of its comma, "All changes" gets its own line for it, written as in "To go out": the two lines with " / " between them. [D4406].
 - On Edit Schedule and the Scheduler Board, a button pressed while the caret is in a text box, then slid off before the lift, does nothing: the caret stays in the box and nothing is saved until it leaves. A full press saves the box, and then the button acts. [D4408].
 
