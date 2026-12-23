@@ -484,6 +484,83 @@ for(const [detail,edit] of [
   const error=await asked(edit).run()
   assert.deepEqual([error.code,error.letter,error.detail],['ACCOUNT','A',detail])
 })
+// D4386. Microsoft's own accounts can carry a blank name or email. This check rests on ids alone.
+for(const key of ['domainname','internalemailaddress']) for(const blank of ['',' ',null]) for(const own of [false,true])
+test('R18 a '+JSON.stringify(blank)+' '+key+' of '+(own?'the admin':'another account')+' does not stop the user list',async()=>{
+  const s=asked(replies=>{replies.systemusers.value[own?0:1][key]=blank})
+  assert.equal(await s.run(),'passed')
+  assert.equal(s.names.length,4,'every page is read')
+})
+test('R18 with blank names everywhere the admin must still match by id, once, and be switched on',async()=>{
+  const blank=replies=>{for(const user of [...replies.systemusers.value,...replies.more.value]) user.domainname=user.internalemailaddress=''}
+  for(const [detail,edit] of [['other',r=>{r.WhoAmI.UserId=id(77)}],['absent',r=>{r.systemusers.value.shift()}],
+    ['disabled',r=>{r.systemusers.value[0].isdisabled=true}],['doubled',r=>{r.more.value.push({...r.systemusers.value[0],systemuserid:id(77)})}]]) {
+    const error=await asked(replies=>{blank(replies);edit(replies)}).run()
+    assert.deepEqual([error.code,error.detail],['ACCOUNT',detail])
+  }
+  assert.equal(await asked(blank).run(),'passed')
+})
+// D4386. What was wrong with an answer, in fixed words, every part of it at once.
+for(const [detail,edit] of [
+  ['answer',r=>{r.WhoAmI=[]}],['answer',r=>{r.WhoAmI={error:{code:'x'}}}],
+  ['user organisation unit',r=>{r.WhoAmI={}}],['user',r=>{r.WhoAmI.UserId='private@words.invalid'}],
+  ['organisation',r=>{delete r.WhoAmI.OrganizationId}],['unit',r=>{r.WhoAmI.BusinessUnitId=null}],['list',r=>{r.WhoAmI.value=[]}],
+  ['organisation environment tenant',r=>{r.RetrieveCurrentOrganization={}}],
+  ['environment',r=>{r.RetrieveCurrentOrganization.Detail.EnvironmentId='Default-'+id(1)}],
+  ['tenant',r=>{r.RetrieveCurrentOrganization.Detail.TenantId=''}],
+  ['list',r=>{r.systemusers={}}],['user',r=>{r.systemusers.value[1].systemuserid='x'}],['user directory enabled name email',r=>{r.systemusers.value.push(null)}],
+  ['enabled',r=>{r.systemusers.value[1].isdisabled=0}],['directory',r=>{r.systemusers.value[1].azureactivedirectoryobjectid=''}],
+  ['directory',r=>{delete r.more.value[0].azureactivedirectoryobjectid}],
+  ['name email',r=>{delete r.systemusers.value[0].domainname;r.systemusers.value[1].internalemailaddress=7}],
+  ['next',r=>{r.WhoAmI['@odata.nextLink']='x'}],['next',r=>{r.systemusers['@odata.nextLink']='/x'}],
+  ['next',r=>{r.more['@odata.nextLink']=r.systemusers['@odata.nextLink']}],
+]) test('R19 a malformed answer says what was wrong: '+detail+' '+edit.toString().slice(4,60),async()=>{
+  const error=await asked(edit).run()
+  assert.deepEqual([error.code,error.detail],['FORM',detail])
+})
+for(const name of ['WhoAmI','RetrieveCurrentOrganization','systemusers']) {
+  const at=async()=>{
+    const r=await proven(),page=tabPage('read')
+    if(name!=='WhoAmI') await reading(r,'WhoAmI',answers(r),{page})
+    return {r,page}
+  }
+  test('R19 the note names a refused '+name+' and its form, in fixed words only',async()=>{
+    const {r,page}=await at()
+    await reading(r,name,answers(r),{page})
+    const [row]=notes(r,()=>r.policy.note('FORM','name email'))
+    assert.deepEqual([row.code,row.read,row.detail,row.stage],['FORM',name,'name email','done'])
+    for(const word of ['private@words.invalid','name  email','Name','',7,['name'],'name\nemail','404','constructor'])
+      assert.throws(()=>r.policy.note('FORM',word),{code:'NO_SHAPE'},String(word))
+  })
+  for(const status of [204,400,404,429,500,503]) test('R19 the note names a '+name+' answered '+status,async()=>{
+    const {r,page}=await at()
+    const {error}=await reading(r,name,async ask=>{
+      assert.equal(await r.answered(r.check(ask,false),r.res(status)),'passed')
+      return {status,text:'{}'}
+    },{page})
+    assert.equal(error.code,'FORM')
+    const [row]=notes(r,()=>r.policy.note('FORM'))
+    assert.deepEqual([row.read,row.detail],[name,String(status)])
+  })
+  test('R19 the note says that a '+name+' was no usable text',async()=>{
+    const {r,page}=await at()
+    assert.equal((await reading(r,name,answers(r,'<html>'),{page})).error.code,'FORM')
+    const [row]=notes(r,()=>r.policy.note('FORM'))
+    assert.deepEqual([row.read,row.detail],[name,'answer'])
+  })
+}
+test('R19 every other note is as before: no read and no word',async()=>{
+  const r=await proven()
+  await reading(r,'WhoAmI',answers(r))
+  for(const code of ['OK','INTERRUPTED','BINDING_MISMATCH','UNROUTED']) {
+    const [row]=notes(r,()=>r.policy.note(code))
+    assert.deepEqual([row.code,row.read,row.detail],[code,null,null])
+  }
+  const early=await upTo('relay')
+  early.tried(early.req(url+'/x',rootPost))
+  const [row]=notes(early,()=>early.policy.note('FORM'))
+  assert.deepEqual([row.read,row.detail],[null,null],'a sign-in that ended by its form names no read')
+})
 test('R17 a malformed answer is FORM, a changed setting its own code',async()=>{
   for(const edit of [replies=>{replies.WhoAmI={}},replies=>{replies.RetrieveCurrentOrganization={}},
     replies=>{replies.systemusers.value[0].systemuserid='x'},replies=>{replies.systemusers['@odata.nextLink']='/x'},

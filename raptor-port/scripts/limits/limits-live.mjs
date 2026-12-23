@@ -118,7 +118,14 @@ export function consume(io,kind,value) {
   io.store.put(used,{digest:hash,kind,attempt:proposal.attempt})
   return true
 }
-const form=x=>need(x,'FORM')
+const form=(x,detail)=>{
+  if(!x) throw Object.assign(new Refusal('FORM'),detail&&{detail})
+}
+// D4386. Every part of an answer that has not its form, as fixed words. Nothing out of the answer itself.
+const fit=parts=>{
+  const wrong=Object.keys(parts).filter(word=>!parts[word])
+  form(!wrong.length,wrong.join(' '))
+}
 const matches=(x,letter)=>need(x,'BINDING_MISMATCH',letter)
 const guid=x=>typeof x==='string'&&GUID.test(x)
 const string=x=>typeof x==='string'&&x.trim().length>0
@@ -141,8 +148,9 @@ export function practiceId(row,table) {
     table==='talon_event'?row?.talon_eventid:undefined
 }
 function checked(name,result,s) {
-  form(result&&typeof result==='object'&&!array(result)&&!result.error)
-  if(name==='WhoAmI') form([result.UserId,result.OrganizationId,result.BusinessUnitId].every(guid)&&!array(result.value))
+  form(result&&typeof result==='object'&&!array(result)&&!result.error,'answer')
+  if(name==='WhoAmI') fit({user:guid(result.UserId),organisation:guid(result.OrganizationId),
+    unit:guid(result.BusinessUnitId),list:!array(result.value)})
   else if(name==='roleOrigin') form(result.roleid===s.role&&string(result.name)&&guid(result._createdby_value)&&
     string(result.createdon)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(result.createdon)&&
     Number.isFinite(Date.parse(result.createdon))&&!array(result.value))
@@ -150,11 +158,17 @@ function checked(name,result,s) {
     result.RolePrivileges.every(x=>guid(x?.PrivilegeId)&&depths.includes(x.Depth)))
   else if(name==='RetrieveCurrentOrganization') {
     const d=result.Detail
-    form(d&&[d.OrganizationId,d.EnvironmentId,d.TenantId].every(guid)&&!array(result.value))
+    fit({organisation:guid(d?.OrganizationId),environment:guid(d?.EnvironmentId),tenant:guid(d?.TenantId),
+      list:!array(result.value)})
   } else if(name==='systemusers') {
-    form(array(result.value)&&result.value.every(user=>guid(user?.systemuserid)&&typeof user.isdisabled==='boolean'&&
-      (guid(user.azureactivedirectoryobjectid)||user.azureactivedirectoryobjectid===null)&&
-      ['domainname','internalemailaddress'].every(k=>string(user[k])||user[k]===null)))
+    form(array(result.value),'list')
+    // D4386. A name or an email may be blank, as on Microsoft's own accounts. No check of a first look reads them,
+    // and databaseUsers still asks both of the three test accounts.
+    const every=ok=>result.value.every(user=>ok(user??{})),text=x=>x===null||typeof x==='string'
+    fit({user:every(x=>guid(x.systemuserid)),
+      directory:every(x=>guid(x.azureactivedirectoryobjectid)||x.azureactivedirectoryobjectid===null),
+      enabled:every(x=>typeof x.isdisabled==='boolean'),name:every(x=>text(x.domainname)),
+      email:every(x=>text(x.internalemailaddress))})
   } else if(Object.hasOwn(rightsColumns,name)) {
     const [id,label]=rightsColumns[name]
     form(array(result.value)&&result.value.every(entity=>guid(entity?.[id])&&(!label||string(entity[label]))&&
@@ -309,21 +323,21 @@ export function liveReads(source) {
       const list=approvedList(io,initial)
       need(list.reads.includes(name),'NOT_ON_READ_LIST')
       hostKind(io,wire.url,false,initial)
-      need(!seen.has(wire.url),'FORM')
+      form(!seen.has(wire.url),'next')
       seen.add(wire.url)
       const raw=await source.ask(letter,name,{...wire},slots)
       sameSettings(v)
       if(name==='practiceOne'&&raw===403&&seen.size===1&&letter!=='A') return 'privilege'
       const response=checked(name,raw,slots)
       if(!array(response.value)) {
-        form(!Object.keys(response).some(k=>/nextlink/i.test(k)))
+        form(!Object.keys(response).some(k=>/nextlink/i.test(k)),'next')
         return response
       }
       all.push(...response.value)
       const {'@odata.nextLink':next}=response
       if(!Object.hasOwn(response,'@odata.nextLink')) return all
       const prefix=first+(first.includes('?')?'&':'?')+'$skiptoken='
-      form(typeof next==='string'&&next.startsWith(prefix)&&/^(?:[A-Za-z0-9._~+-]|%[\da-fA-F]{2})+$/.test(next.slice(prefix.length)))
+      form(typeof next==='string'&&next.startsWith(prefix)&&/^(?:[A-Za-z0-9._~+-]|%[\da-fA-F]{2})+$/.test(next.slice(prefix.length)),'next')
       wire.url=next
     }
   }
@@ -335,7 +349,7 @@ export function liveReads(source) {
       signin:x.domainname,email:x.internalemailaddress,disabled:x.isdisabled}))
     for(const [i,id] of [v.PA_ADMIN_OBJECT_ID,v.PA_MEMBER_OBJECT_ID,v.LT_C_OBJECT_ID].entries()) {
       const group=people.filter(x=>x.directory===id.toLowerCase())
-      matches(group.length<2&&!group.some(x=>x.disabled||!x.signin||!x.email),users.at(i))
+      matches(group.length<2&&!group.some(x=>x.disabled||!string(x.signin)||!string(x.email)),users.at(i))
     }
     matches(new Set(people.map(x=>x.user)).size===people.length)
     return people

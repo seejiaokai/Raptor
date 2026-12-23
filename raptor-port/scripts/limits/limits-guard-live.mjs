@@ -371,7 +371,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
   const answers={}
   // A page request of the tab that a newer one replaced, and the page request behind each sign-in answer.
   const left=new WeakSet(),asked=new WeakMap()
-  let tab,stage='idle',stuck,told,until,newest,awaiting,proving,reading,readUntil,asking,denied,userPages=0
+  let tab,stage='idle',stuck,told,until,newest,awaiting,proving,reading,readUntil,asking,got,denied,userPages=0
   const listed=(kind,origin)=>servers.some(x=>x.kind===kind&&x.origin===origin)
   const shut=target=>target.isClosed()
   // The first reason stays. Nothing passes after it, a late answer included. An answer lost
@@ -466,6 +466,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
         denied={detail:redirect?'redirect':String(status),read:asking}
         return true
       }
+      got=status===200?'answer':String(status)
       if(pending) pending.answered=true
       return
     }
@@ -647,9 +648,15 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     awaited:(page,token)=>Boolean(prove&&token&&page===tab&&token===awaiting),
     // The one record of a first look: fixed words only.
     note(code,detail) {
-      need(prove&&/^[A-Z_]+$/.test(code)&&['absent','disabled','doubled','other',undefined].includes(detail),'NO_SHAPE')
+      const words=['absent','disabled','doubled','other','answer','user','organisation','unit','environment','tenant',
+        'directory','enabled','name','email','list','next']
+      need(prove&&/^[A-Z_]+$/.test(code)&&(detail===undefined||typeof detail==='string'&&
+        detail.split(' ').every(x=>words.includes(x))),'NO_SHAPE')
       const {root=null,post=null,again=null}=answers
-      io.store.put('looks:'+pass,[{letter,stage,code,detail:detail??denied?.detail??null,read:denied?.read??null,
+      // D4386. Which of the database's answers was refused for its form, and by what: a word, or the number of its status.
+      const misread=code==='FORM'&&asking?{read:asking,detail:got}:{}
+      io.store.put('looks:'+pass,[{letter,stage,code,detail:detail??denied?.detail??misread.detail??null,
+        read:denied?.read??misread.read??null,
         root,post,again,refused:refusals}])
     },
     signedIn:()=>signinOK,
@@ -730,6 +737,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
         if(name==='systemusers') userPages++
         need(Date.now()<=readUntil&&userPages<=21,'FORM')
         asking=name
+        got='late'
       }
       const exact=shape(name,{...slots,url:base})
       if(request.url!==exact.url) {
