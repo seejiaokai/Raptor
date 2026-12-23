@@ -1233,130 +1233,272 @@
   "n": 123,
   "name": "the week says whose it is",
   "file": "src/ui/EditWeek.tsx",
-  "find": "    root.dataset.unit = UNIT",
+  "find": "    root.dataset.unit = UNIT   //",
   "put": "    //",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 124,
-  "name": "a click on the old week is no press",
-  "file": "src/ui/textedit.ts",
-  "find": "window.addEventListener('click', refuse, true)",
-  "put": "",
+  "name": "...the one built in idle time too",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "      root.dataset.unit = UNIT\n      prev.current",
+  "put": "      prev.current",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/editwarm.test.tsx"
   ]
  },
  {
   "n": 125,
-  "name": "...nor the right button",
-  "file": "src/ui/textedit.ts",
-  "find": "window.addEventListener('contextmenu', refuse, true)",
-  "put": "",
+  "name": "another squadron's week is seen to be so",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "const moved = root.dataset.unit != null && root.dataset.unit !== UNIT",
+  "put": "const moved = false",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 126,
-  "name": "...told at the press",
-  "file": "src/ui/textedit.ts",
-  "find": "pressed = oldPage(e.target)",
-  "put": "pressed = false",
+  "name": "...what he holds is put down",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "    if (moved) putDownForMove(root)\n",
+  "put": "",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 127,
-  "name": "...his own box is his",
-  "file": "src/ui/textedit.ts",
-  "find": " || box?.contains(e.target as Node) && !box.matches('[data-role-ui]')) return\n    pressed",
-  "put": ") return\n    pressed",
+  "name": "...it is not held for a caret elsewhere",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "if (editingText() && !moved) {",
+  "put": "if (editingText()) {",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 128,
-  "name": "...the click goes no further",
-  "file": "src/ui/textedit.ts",
-  "find": "e.stopImmediatePropagation(); e.preventDefault(); leaveOldPage()",
-  "put": "e.preventDefault(); leaveOldPage()",
+  "name": "...it is written whole, never compared",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "const whole = moved || !p ||",
+  "put": "const whole = !p ||",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 129,
-  "name": "...the box is left",
-  "file": "src/ui/textedit.ts",
-  "find": "(document.activeElement as HTMLElement | null)?.blur(); notify() }",
-  "put": "notify() }",
+  "name": "the box is left before it is taken away",
+  "file": "src/ui/pagemove.ts",
+  "find": "    a.blur()\n",
+  "put": "",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 130,
-  "name": "...the week is drawn again, a caret in it or not",
-  "file": "src/ui/textedit.ts",
-  "find": "(document.activeElement as HTMLElement | null)?.blur(); notify() }",
-  "put": "(document.activeElement as HTMLElement | null)?.blur() }",
+  "name": "...told though the browser said nothing",
+  "file": "src/ui/pagemove.ts",
+  "find": "    if (enteredOnAnother(a)?.typed) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')\n",
+  "put": "",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 131,
-  "name": "no box of the old week is written",
-  "file": "src/ui/textedit.ts",
-  "find": " || (box0 && oldPage(box0) ? { typed: false } : null)",
-  "put": "",
+  "name": "...only a box of the week",
+  "file": "src/ui/pagemove.ts",
+  "find": "if (a instanceof HTMLElement && week.contains(a)) {",
+  "put": "if (a instanceof HTMLElement) {",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 132,
-  "name": "the box he goes to next holds no redraw",
-  "file": "src/ui/textedit.ts",
-  "find": "    if (box0 && moved) {\n      ARRIVING = null\n",
-  "put": "    if (box0 && moved) {\n",
+  "name": "the puck in the hand is put down",
+  "file": "src/ui/pagemove.ts",
+  "find": "  dropDragInHand()\n",
+  "put": "",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 133,
-  "name": "a box of the old week come to later is the old squadron's",
-  "file": "src/ui/textedit.ts",
-  "find": "unit: pageUnit(t), text",
-  "put": "unit: UNIT, text",
+  "name": "...its ghost with it",
+  "file": "src/ui/drag.ts",
+  "find": "dropDragInHand() { tdClear(); DRAG = null; dndOff() }",
+  "put": "dropDragInHand() { DRAG = null; dndOff() }",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 134,
-  "name": "nobody is dropped on the old week",
+  "name": "...the man in it too",
   "file": "src/ui/drag.ts",
-  "find": "if (oldPage(el)) {",
-  "put": "if (false) {",
+  "find": "dropDragInHand() { tdClear(); DRAG = null; dndOff() }",
+  "put": "dropDragInHand() { tdClear(); dndOff() }",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
   ]
  },
  {
   "n": 135,
-  "name": "nobody is picked up off the old week",
+  "name": "...and the page's look of a drag",
   "file": "src/ui/drag.ts",
-  "find": "if (!src || oldPage(src)) return",
-  "put": "if (!src) return",
+  "find": "dropDragInHand() { tdClear(); DRAG = null; dndOff() }",
+  "put": "dropDragInHand() { tdClear(); DRAG = null }",
   "tests": [
-   "src/ui/msq-oldpage-press.test.tsx"
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 136,
+  "name": "the section or wave in the hand is put down",
+  "file": "src/ui/pagemove.ts",
+  "find": "  cancelRowDrags()\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 137,
+  "name": "the lists over the page close",
+  "file": "src/ui/pagemove.ts",
+  "find": "    x.remove()\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 138,
+  "name": "...their listener with them",
+  "file": "src/ui/pagemove.ts",
+  "find": "    if (off) document.removeEventListener('click', off)\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 139,
+  "name": "another window: words saved are not lost at midnight",
+  "file": "src/ui/textedit.ts",
+  "find": "  if (ENTERED && (!AWAY || AWAY.saved)) ENTERED.text = String(ENTERED.el.textContent ?? '')\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 140,
+  "name": "...words not saved yet are",
+  "file": "src/ui/textedit.ts",
+  "find": "if (ENTERED && (!AWAY || AWAY.saved)) ENTERED.text",
+  "put": "if (ENTERED) ENTERED.text",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 141,
+  "name": "words typed on another squadron's week are refused",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!el || !en || en.el !== el || en.unit === UNIT) return null",
+  "put": "if (!el || !en || en.el !== el || true) return null",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 142,
+  "name": "D4405: a row joined never takes the note away",
+  "file": "src/engine/reporting.ts",
+  "find": "||((now.timed||above.timed)&&!read(out[out.length-1]+' '+text).timed)",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 143,
+  "name": "...the note of the row above",
+  "file": "src/engine/reporting.ts",
+  "find": "((now.timed||above.timed)&&!read(",
+  "put": "(now.timed&&!read(",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 144,
+  "name": "...or of the row itself",
+  "file": "src/engine/reporting.ts",
+  "find": "((now.timed||above.timed)&&!read(",
+  "put": "(above.timed&&!read(",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 145,
+  "name": "...only where there is a time to lose",
+  "file": "src/engine/reporting.ts",
+  "find": "((now.timed||above.timed)&&!read(",
+  "put": "(!read(",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 146,
+  "name": "...a time still read or told keeps the words",
+  "file": "src/engine/reporting.ts",
+  "find": "&&!read(out[out.length-1]+' '+text).timed)",
+  "put": ")",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 147,
+  "name": "a role picked by the mouse gives the caret back",
+  "file": "src/ui/board.ts",
+  "find": "const had = held || box.contains(",
+  "put": "const had = box.contains(",
+  "tests": [
+   "src/ui/boardmenukeys.test.tsx"
+  ]
+ },
+ {
+  "n": 148,
+  "name": "...only to the box that had it",
+  "file": "src/ui/board.ts",
+  "find": "held = e.pointerType === 'mouse' && back() === document.activeElement",
+  "put": "held = e.pointerType === 'mouse'",
+  "tests": [
+   "src/ui/boardmenukeys.test.tsx"
+  ]
+ },
+ {
+  "n": 149,
+  "name": "...never after a finger",
+  "file": "src/ui/board.ts",
+  "find": "held = e.pointerType === 'mouse' && back() === document.activeElement",
+  "put": "held = back() === document.activeElement",
+  "tests": [
+   "src/ui/boardmenukeys.test.tsx"
   ]
  }
 ]
