@@ -981,6 +981,10 @@ Two doors, the Scheduler Board's title list and Edit Schedule's title box, one b
 day's flying count, which checks the crew get, crew rest (START or a typed B or R, never the In-time lines), OIL, the crew
 list, and whether the In-time lines, "+ In-time" and Traffic are drawn. A third door calls it, never sets the fields itself.
 A new control that acts on a flying wave alone refuses a standby one: it can be pressed on a wave just turned and not yet redrawn.
+A new BOX only a flying wave has joins `ui/textedit.ts goneWithTurn`, or the caret can land in it on a wave just turned. The turned
+wave is drawn at once round the box with the caret (`ui/dayswap.ts writeRound`), which finds that box in the new markup by its
+address: a new kind of text box on the week joins its `ADDRESS` list, and stands at the same depth in a flying and a standby
+wave. A night wave keeps its night (`wasNight`) whichever door turns it.
 
 #### A seat with hours and the same seat without (D605, 6 Oct 26)
 

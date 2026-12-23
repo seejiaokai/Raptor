@@ -723,7 +723,8 @@ W16, W12, W11).** "Never repaint under the caret" used to mean nothing was redra
 route that is a whole day. Now, after each commit: on the WEEK every changed block of every day is written except the
 one block (a `.dsec` section, the day head, the sign-off strip, the warnings box) that contains the caret
 (`dayswap.ts swapDayAround` — it hands back chunks that still describe what is on screen, so the ordinary paint writes
-the held block when the caret leaves; a change needing the whole day replaced waits whole); on the BOARD every panel
+the held block when the caret leaves; a change needing the whole day replaced waits whole; a wave just turned by its title
+is the one exception, drawn round the box: "The page at once", below); on the BOARD every panel
 but the caret's own (`SchedBoard.tsx`), and inside the day's own panel every section but the caret's — the day bar and
 each section are its blocks (since 25 Nov 26 — `dayswap.ts swapKidsAround`; `[UI-SLEEK-PASS]` round 4's leftovers (4):
 an input's start typed under Personal Inputs, the caret Tabbed on to its End box, left the Board's own Ground Programme
@@ -777,12 +778,20 @@ words the box already showed never turn a wave. Crew, times, Traffic and In-time
 and after, so its line says the tag that comes beside the name, `SC · standalone`. A night wave turned by either door keeps
 that (`wasNight`), through a change of kind too, and is a night wave again once a flying title is typed back; a flying title
 picked on the board's list sets night by the title picked, as before, and the mark goes.
-**The caret:** nothing is redrawn as the box is left. Tab and Shift+Tab (`schedule-tab.ts`) redraw once the box is saved and
-go on from the title as the page then stands. By a click, a tap or a phone's keyboard, what is still drawn is refused: an
-In-time line of a standby wave takes no caret and its leaving writes nothing, and its ✕, "+ In-time" and Traffic do nothing.
+**The page at once, and the caret (24 Dec 26, the first walk's find):** nothing is redrawn as the box is left. Tab and
+Shift+Tab (`schedule-tab.ts`) redraw once the box is saved and go on from the title as the page then stands. By a press or a
+phone's own next key straight into another box, the turned wave is drawn once the press has landed (`textedit.ts drawTurned`:
+the mouse or finger lifted and the focus arrived, never before), ROUND the box that has the caret (`dayswap.ts writeRound`,
+called by `EditWeek.tsx`): that box is the same element throughout, so the caret, letters picked out or half composed and a
+phone's keys stay, nothing typed is lost, and it keeps its place on screen (`holdingPlace`). Only a turn does this: after an
+ordinary edit the block with the caret still waits (above). Until it is drawn, what goes with the turn is refused: on a standby
+wave an In-time line, the stores, the area and its times take no caret and their leaving writes nothing, a line's ✕, "+ In-time"
+and Traffic do nothing, and the faint suggested time in an empty B or R box is not put in (`interactions.ts placeSuggestion`: a
+time there would make the standby wave fly, D1039, D1045).
 The Traffic window closes when an Undo or a Redo turns its wave into a standby one (`Modals.tsx airGo`).
 The window left with such a title half typed turns nothing until the box is left. Pins: `ui/titleturn.test.tsx`,
-`ui/titleturn-day.test.tsx`, `ui/titleturn-reload.test.ts`.
+`ui/titleturn-day.test.tsx`, `ui/titleturn-press.test.tsx`, `ui/titleturn-reload.test.ts`, `ui/dayswap.test.ts`; in a browser
+`e2e/schedule-tab.spec.ts` ("a wave turned by its title…").
 
 Most strings commit through `[data-txt]` → `txtSet` (the funnel). FOUR
 fields live outside that grammar and each need their own focusout branch —

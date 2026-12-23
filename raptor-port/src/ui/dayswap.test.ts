@@ -153,6 +153,39 @@ describe('swapDayAround — the block holding the caret is left standing, every 
   })
 })
 
+/* D4459 (the first walk of the typed title, 24 Dec 26): a wave turned by its title is drawn at once, so the caret's block is
+   written too, round the box: the box is the same node, everything beside it is as the new markup has it. */
+describe('swapDayAround, round the box: the caret\'s block is written, the box itself never replaced', () => {
+  const box = (txt: string, k = 'ff:0.0.0.to', more = '') => `<span class="t" contenteditable="true" data-txt="${k}"${more}>${txt}</span>`
+  const wave = (cls: string, lines: string, inside: string, tail = '') => `<div class="go ${cls}"><div class="tab">${cls}</div>${lines}words<div class="form"><b>${inside}</b>${tail}</div></div>`
+  const flies = day({ b: 'head' + wave('fly', '<div class="intimes">09:00</div>', '1' + box('12:40', undefined, ' data-ph="x"') + '2', '<i>area</i>') + '<p>other</p>' })
+  const sc = day({ warn: '1 issue', b: 'HEAD' + wave('sa', '', '3' + box('13:00') + '4') + '<p>another</p><p>more</p>' })
+  const start = (html = flies) => { const sec = mount(html); const b = sec.querySelector<HTMLElement>('.t')!; return { sec, b, prev: chunksOf(sec) } }
+  it('what stands beside the way down to the box is the new markup\'s; the box keeps its node and its words, not its old dress', () => {
+    const { sec, b, prev } = start(); b.textContent = '1300'; b.dataset.fresh = '1'
+    const r = swapDayAround(sec, sc, prev, b, true)
+    expect(sec.querySelector('.t')).toBe(b); expect([b.textContent, b.dataset.ph, b.dataset.fresh]).toEqual(['1300', undefined, '1'])
+    b.textContent = '13:00'; b.removeAttribute('data-fresh'); expect(sec.outerHTML).toBe(mount(sc).outerHTML)
+    expect(r.held, 'still owed: the paint after the caret has left writes it').toBe(true)
+    root.replaceChildren(sec); swapDay(sec, sc, r.chunks); expect(b.isConnected).toBe(false); expect(sec.outerHTML).toBe(mount(sc).outerHTML)
+  })
+  it('a day whose shape changed is written whole round the box, and the rest of it is known as drawn', () => {
+    const { sec, b, prev } = start(), next = sc.replace('<div class="day-body">', '<div class="signoff">sign</div><div class="day-body">')
+    const r = swapDayAround(sec, next, prev, b, true)
+    expect(sec.querySelector('.t')).toBe(b); expect(sec.querySelector('.signoff')!.textContent).toBe('sign'); expect(sec.querySelector('.go')!.className).toBe('go sa')
+    const prog = sec.querySelector('[data-secmove="0.prog"]'), sign = sec.querySelector('.signoff')
+    swapDay(sec, next, r.chunks)
+    expect([sec.querySelector('[data-secmove="0.prog"]') === prog, sec.querySelector('.signoff') === sign, b.isConnected], 'only the caret\'s block again').toEqual([true, true, false])
+    expect(sec.outerHTML).toBe(mount(next).outerHTML)
+  })
+  it.each([['the box is not in the new markup', sc.replace('ff:0.0.0.to', 'ff:0.0.0.ld')], ['it stands another way down', sc.replace('<b>', '<b><u>').replace('</b></div>', '</u></b></div>')]])('%s: that block stands as it was', (_n, next) => {
+    const { sec, b, prev } = start(), was = sec.querySelector('[data-secmove="0.waves"]')!.outerHTML
+    const r = swapDayAround(sec, next, prev, b, true)
+    expect(sec.querySelector('[data-secmove="0.waves"]')!.outerHTML).toBe(was); expect(b.isConnected).toBe(true); expect(r.held).toBe(true)
+    expect(sec.querySelector('.dwbox')!.textContent, 'the others are written').toBe('1 issue')
+  })
+})
+
 /* P2-F1 (the Tab-route reader's second pass, 6 Oct 26): a day with nothing to warn about draws NO warnings box, so its
    first warning adds a block — a shape change, which held the whole day back while the caret was in it: the one case
    W15 most needed. The box coming and going is handled on its own; everything else still lines up block for block. */

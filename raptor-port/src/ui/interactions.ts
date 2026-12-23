@@ -813,6 +813,10 @@ export function placeSuggestion(el: HTMLElement): boolean {
   }
   const sug = el.dataset.ph
   if (!sug || (el.textContent || '').trim() || el.getAttribute('contenteditable') !== 'true') return false
+  /* the wave's title has just turned it SC, AVALON or BB and its old boxes are still drawn: a standby line has no suggested
+     time (D1039), and one put in B or R would make it fly (D1045) */
+  const [, di, gi] = /^ff:(\d+)\.(\d+)\./.exec(el.dataset.txt || '') || []
+  if (gi && isStandalone(DAYS[+di!]?.waves?.[+gi])) return false
   el.textContent = sug
   try {
     el.focus()

@@ -16,7 +16,7 @@ import { refreshHighlights } from './highlights'
 import { beginGlide } from './weekglide'
 import { weekLanding, panHold, panForget } from './pan'
 import { mountPeek } from './peek'
-import { editingText, textCaret, CARET_GONE } from './textedit'
+import { editingText, textCaret, drawingRound, CARET_GONE } from './textedit'
 import { UNIT } from '../engine/unitview'
 import { wireRowDrag } from './rowdrag'
 import { putDownForMove } from './pagemove'
@@ -145,7 +145,8 @@ export function EditWeek() {
          ordinary paint above catches it up when the caret leaves — pendingPaint stays set); inside that block the wave
          header's clock is corrected in place (W16). Kept narrow on purpose: the caret must be in THIS week (a caret in
          the board over it leaves the hidden week to its one repaint afterwards, as before), nothing about the week's
-         shape may have changed, and no landing is waiting — any of those is the ordinary paint's job. */
+         shape may have changed, and no landing is waiting — any of those is the ordinary paint's job.
+         A WAVE TURNED BY ITS TITLE IS WRITTEN IN THAT BLOCK TOO, round the box (D4459; textedit.ts drawTurned). */
       const caret = textCaret()
       const was = prev.current, edit = HOOKS.editMode()
       if (!caret || !was || was.ed !== edit || !root.contains(caret) || WEEKJUMP != null || PEEKLAND != null || CARRYDAY != null) return
@@ -157,7 +158,7 @@ export function EditWeek() {
       holdingPlace(caret, () => {
         now.forEach((h, i) => {
           if (h === was.html[i]) return
-          const r = swapDayAround(days[i]!, h, was.chunks[i] || chunksOfHTML(was.html[i]!), caret)
+          const r = swapDayAround(days[i]!, h, was.chunks[i] || chunksOfHTML(was.html[i]!), caret, drawingRound())
           any = true; kept[i] = r.chunks
           /* a day with a block still owed is never "unchanged" to the next paint: its string is kept unequal to any real one */
           shown[i] = r.held ? HELD + h : h

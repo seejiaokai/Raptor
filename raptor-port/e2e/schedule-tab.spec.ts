@@ -410,6 +410,79 @@ for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['pho
       await expect.poll(async () => (await D(page)).forms).toBe(n + 1)
       await expect(page.locator(`#sbBoard [data-ifld="${key}"]`).first()).toHaveValue('ONE PRESS')
     })
+
+    /* A TITLE THAT TURNS ITS WAVE, LEFT BY A PRESS ON ANOTHER BOX (D4459, D4425; the first walk of the typed title, 24 Dec 26):
+       the old wave stood there until every box was left. The jsdom half: src/ui/titleturn-press.test.tsx. */
+    const WAVE = '#eWeek [data-move="mv:w.0.0"]', RMK = '#eWeek [data-txt="fr:0.0.0.0"]'
+    const wave = (page: Page) => page.evaluate(sel => { const g = document.querySelector(sel)!; return [g.querySelectorAll('[data-itline]').length, g.querySelectorAll('[data-air],[data-itadd]').length, g.querySelectorAll('.satag').length, g.querySelectorAll('.form-area').length] }, WAVE)
+    const FLIES = [2, 2, 0, 2], STANDBY = [0, 0, 1, 0]
+    /* the title typed over, the caret still in it; then the page brought to the box pressed next, as his hand would have it */
+    const title = async (page: Page, v: string, next: string) => { const t = page.locator('#eWeek [data-txt="wl:0.0"]'); await press(page, t); await t.fill(v); await middle(page.locator(next)); await settled(page) }
+    const hit = (page: Page, x: number, y: number) => phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+    const spot = (page: Page) => page.evaluate(sel => { const e = document.querySelector(sel)!, s = getSelection()!; return { on: document.activeElement === e, at: s.focusOffset, picked: String(s), top: e.getBoundingClientRect().top, left: e.getBoundingClientRect().left } }, RMK)
+    const words = (page: Page) => page.evaluate(() => (window as any).DAYS[0].waves[0].formations[0].aircraft[0].rmks as string)
+
+    for (const published of [false, true]) test(`a wave turned by its title is drawn at one press into another box, the caret where he pressed, every letter kept${published ? ', on a published day' : ''}`, async ({ page }) => {
+      await login(page); await go(page, 'editsched')
+      await page.evaluate(pub => {
+        const w = window as any; w.txtSet('fr:0.0.0.0', 'ABCDEFGHIJ')
+        if (pub) { const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(0, true) }
+        w.afterSchedMutate()
+      }, published)
+      const rmk = page.locator(RMK); await expect(rmk).toHaveText('ABCDEFGHIJ'); expect(await wave(page), 'the premise').toEqual(FLIES)
+      const third = async () => { const b = (await rmk.boundingBox())!; const w = await rmk.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width }); return [b.x + w * 0.42, b.y + b.height / 2] as const }
+      /* where that press puts the caret with nothing turned */
+      await middle(rmk); await hit(page, ...await third()); await expect(rmk).toBeFocused(); const plain = (await spot(page)).at
+      expect(plain).toBeGreaterThan(1); expect(plain).toBeLessThan(9); await page.keyboard.press('Escape')
+      for (const [v, now] of [['SC', STANDBY], ['WAVE 1', FLIES]] as const) {
+        await title(page, v, RMK); const was = await spot(page)
+        await hit(page, ...await third())
+        await page.keyboard.type('xy')   // at once, the page given no time
+        await settled(page); expect(await wave(page), `${v}: as turned, the caret still in the box`).toEqual(now)
+        const is = await spot(page); expect(is.on).toBe(true); expect(is.at).toBe(plain + 2)
+        expect(Math.abs(is.top - was.top), 'the box did not move under his hand').toBeLessThanOrEqual(1); expect(Math.abs(is.left - was.left)).toBeLessThanOrEqual(1)
+        await page.keyboard.type('z'); const want = 'ABCDEFGHIJ'.slice(0, plain) + 'xyz' + 'ABCDEFGHIJ'.slice(plain)
+        await expect(rmk).toHaveText(want); await page.keyboard.press('Enter'); await expect.poll(() => words(page)).toBe(want); await expect(rmk).toHaveText(want)
+        expect(await wave(page)).toEqual(now)
+        await page.evaluate(() => { const w = window as any; w.txtSet('fr:0.0.0.0', 'ABCDEFGHIJ'); w.afterSchedMutate() }); await expect(rmk).toHaveText('ABCDEFGHIJ')
+      }
+    })
+
+    test('a title that turns its wave, then two quick presses, and a press on an In-time line', async ({ page }) => {
+      await login(page); await go(page, 'editsched')
+      const msn = page.locator('#eWeek [data-txt="ff:0.0.1.msn"]')
+      await title(page, 'SC', RMK)
+      const a = (await page.locator(RMK).boundingBox())!, b = (await msn.boundingBox())!
+      await Promise.all([hit(page, a.x + 8, a.y + a.height / 2), hit(page, b.x + 6, b.y + b.height / 2)])
+      await expect(msn).toBeFocused(); await settled(page); expect(await wave(page)).toEqual(STANDBY)
+      await page.keyboard.type('Q'); await expect(msn).toContainText('Q'); await page.keyboard.press('Escape')
+      await title(page, 'WAVE 1', '#eWeek [data-txt="ff:0.0.0.to"]'); await page.keyboard.press('Enter'); await expect.poll(() => wave(page)).toEqual(FLIES)
+      const lines = (await D(page)).lines, line = '#eWeek [data-itline="0|0|1"]'
+      await title(page, 'SC', line); const l = (await page.locator(line).boundingBox())!
+      await hit(page, l.x + 20, l.y + l.height / 2); await page.keyboard.type('9'); await settled(page)
+      expect(await wave(page)).toEqual(STANDBY); expect((await D(page)).lines, 'nothing written').toEqual(lines)
+    })
+
+    if (!phone) test('letters picked out by a held mouse, and one half composed, live through the drawing of a turned wave', async ({ page }) => {
+      await login(page); await go(page, 'editsched')
+      await page.evaluate(() => { const w = window as any; w.txtSet('fr:0.0.0.0', 'ABCDEFGHIJ'); w.afterSchedMutate() })
+      const rmk = page.locator(RMK), cdp = await page.context().newCDPSession(page); await expect(rmk).toHaveText('ABCDEFGHIJ')
+      await title(page, 'SC', RMK); const b = (await rmk.boundingBox())!, y = b.y + b.height / 2
+      await page.mouse.move(b.x + 1, y); await page.mouse.down(); await page.mouse.move(b.x + 20, y, { steps: 4 }); await settled(page)
+      const held = await spot(page); expect(held.picked.length).toBeGreaterThan(1); expect(await wave(page), 'nothing is drawn while the mouse is held').toEqual(FLIES)
+      await page.mouse.up(); await settled(page)
+      expect(await wave(page)).toEqual(STANDBY); expect((await spot(page)).picked).toBe(held.picked)
+      await page.keyboard.type('-'); const cut = 'ABCDEFGHIJ'.replace(held.picked, '-'); await expect(rmk).toHaveText(cut)
+      await page.keyboard.press('Enter'); await expect.poll(() => words(page)).toBe(cut)
+      /* a letter composed (an accent, an Asian keyboard) in the box as the wave is drawn; and the title's own last letter still composed as he presses away */
+      const t = page.locator('#eWeek [data-txt="wl:0.0"]'); await press(page, t); await t.fill('WAVE '); await cdp.send('Input.imeSetComposition', { text: '1', selectionStart: 1, selectionEnd: 1 })
+      await middle(rmk); await settled(page); const c = (await rmk.boundingBox())!
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await page.mouse.down(); await page.keyboard.press('End')
+      await cdp.send('Input.imeSetComposition', { text: 'k', selectionStart: 1, selectionEnd: 1 }); await settled(page); expect(await wave(page)).toEqual(STANDBY)
+      await page.mouse.up(); await settled(page); expect(await wave(page)).toEqual(FLIES)
+      await cdp.send('Input.imeSetComposition', { text: 'ka', selectionStart: 2, selectionEnd: 2 }); await cdp.send('Input.insertText', { text: '\u304b' })
+      await expect(rmk).toHaveText(cut + '\u304b'); await page.keyboard.press('Enter'); await expect.poll(() => words(page)).toBe(cut + '\u304b')
+    })
   })
 }
 

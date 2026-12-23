@@ -134,7 +134,43 @@ export function swapDay(live: Element, html: string, prev: DayChunks | null): Da
    put the stored value back to that markup, the next paint found "no change" and left the typed time on screen for good.
    OWED equals no real markup, so the paint after the caret has left always rewrites it. */
 const OWED = '\u0000owed'
-export function swapDayAround(live: Element, html: string, prev: DayChunks | null, keep: Element): { chunks: DayChunks | null; held: boolean } {
+/* …BUT ONCE A TITLE HAS TURNED ITS WAVE THAT BLOCK IS WRITTEN TOO, ROUND THE BOX (owner D4459, D4425; the first walk of the
+   typed title, 24 Dec 26): a press from the title straight into another box left the old wave's In-time lines, Traffic and
+   headings on screen until the caret was out of every box. The box is never replaced, moved or given its focus again, so
+   what a new box would lose stays as it is: the caret, letters picked out or half composed, a phone's keys. Its twin is
+   found in the new markup by its address, and everything beside the way down to it is exchanged for what stands beside
+   the way down to the twin. False, and nothing written: no twin, or not the same way down. */
+const ADDRESS = ['txt', 'inp', 'bombs', 'area', 'atime', 'itline']
+function writeRound(live: Element, next: Element, box: Element): boolean {
+  const key = (el: Element) => ADDRESS.map(k => (el as HTMLElement).dataset[k] ?? '').join('|'), mine = key(box)
+  const twin = /[^|]/.test(mine) && [...next.querySelectorAll('[contenteditable="true"]')].find(el => key(el) === mine)
+  if (!twin) return false
+  const way: [Element, Element][] = [[box, twin]]
+  while (way[0]![0] !== live && way[0]![1] !== next) {
+    const l = way[0]![0].parentElement!, n = way[0]![1].parentElement!
+    if (l.tagName !== n.tagName) return false
+    way.unshift([l, n])
+  }
+  if (way[0]![0] !== live || way[0]![1] !== next) return false
+  way.forEach(([l, n], i) => {
+    const down = way[i + 1]
+    /* the box's own dress changes with the wave (a faint suggested time a standby wave has not); what was hung on it when it
+       was pressed stays (ui/interactions.ts: a time ready to be replaced, one just placed) */
+    if (!down) {
+      const hung = ['data-fresh', 'data-placed'].filter(a => l.hasAttribute(a)).map(a => [a, l.getAttribute(a)!] as const), took = l.classList.contains('sugtook')
+      syncAttrs(l, n); hung.forEach(([a, v]) => l.setAttribute(a, v)); if (took) l.classList.add('sugtook')
+      return
+    }
+    syncAttrs(l, n)
+    const [stays, twinSide] = down, beside = [...n.childNodes], at = beside.indexOf(twinSide)
+    ;[...l.childNodes].forEach(c => { if (c !== stays) c.remove() })
+    stays.before(...beside.slice(0, at)); stays.after(...beside.slice(at + 1))
+  })
+  return true
+}
+/* `round`: a wave was turned, so the caret's block is written round the box (above); it stays owed for all that, and the
+   paint after the caret has left writes it the ordinary way. */
+export function swapDayAround(live: Element, html: string, prev: DayChunks | null, keep: Element, round = false): { chunks: DayChunks | null; held: boolean } {
   const holds = (el: Element) => el === keep || el.contains(keep)
   if (!holds(live)) return { chunks: swapDay(live, html, prev), held: false }
   const next = parseDay(html)
@@ -155,7 +191,13 @@ export function swapDayAround(live: Element, html: string, prev: DayChunks | nul
       else { lw!.remove(); prev = { attrs: prev.attrs, kids: prev.kids.map((k, i) => i === at ? { attrs: pb.attrs, kids: pb.kids.slice(1) } : k) } }
     }
   }
-  if (!fits(live, next, prev, chunks)) return { chunks: prev, held: true }
+  if (!fits(live, next, prev, chunks)) {
+    if (!round || !writeRound(live, next, keep)) return { chunks: prev, held: true }
+    /* the whole day written round the box: every block as drawn, the caret's still owed */
+    const lk = kidsOf(live)
+    return { held: true, chunks: { attrs: chunks.attrs, kids: chunks.kids.map((k, i) => !holds(lk[i]!) ? k
+      : typeof k === 'string' ? OWED : { attrs: k.attrs, kids: k.kids.map((s, j) => holds(kidsOf(lk[i]!)[j]!) ? OWED : s) }) } }
+  }
   if (chunks.attrs !== prev.attrs) syncAttrs(live, next)
   let held = false
   const lk = kidsOf(live), nk = kidsOf(next)
@@ -164,7 +206,7 @@ export function swapDayAround(live: Element, html: string, prev: DayChunks | nul
     const p = prev.kids[i]!, l = lk[i]!, n = nk[i]!
     if (typeof k === 'string') {
       if (k === p) { shown.kids.push(k); return }
-      if (holds(l)) { held = true; shown.kids.push(OWED); return }
+      if (holds(l)) { held = true; if (round) writeRound(l, n, keep); shown.kids.push(OWED); return }
       l.replaceWith(n); shown.kids.push(k); return
     }
     const pb = p as BodyChunk
@@ -172,7 +214,7 @@ export function swapDayAround(live: Element, html: string, prev: DayChunks | nul
     const lb = kidsOf(l), nb = kidsOf(n)
     shown.kids.push({ attrs: k.attrs, kids: k.kids.map((s, j) => {
       if (s === pb.kids[j]) return s
-      if (holds(lb[j]!)) { held = true; return OWED }
+      if (holds(lb[j]!)) { held = true; if (round) writeRound(lb[j]!, nb[j]!, keep); return OWED }
       lb[j]!.replaceWith(nb[j]!); return s
     }) })
   })

@@ -3,6 +3,8 @@
    funnel), Enter commits everywhere (including sim notes), Escape restores
    the model value, and contenteditable drift is healed in place from the
    model rather than by a rebuild. */
+// eslint-disable-next-line react-doctor/no-flush-sync -- a turned wave is drawn whole before a next press can begin, as Tab's redraw is (drawTurned, below); no view transition is used here
+import { flushSync } from 'react-dom'
 import { DAYS } from '../engine/data'
 import { txtGet, txtSet, noteChange, TIME_TXT } from '../engine/slots'
 import { inpById, inpTimeText, remarksTyped } from '../engine/inputs'
@@ -184,13 +186,41 @@ const textBoxOf = (t: any): HTMLElement | null => {
    all seven days for nothing (docs/performance.md — a gesture that only moves the view never notifies). */
 export const CARET_GONE = 'raptor-caret-gone'
 let PRESSING = false
-const letGo = () => { if (ARRIVING && document.activeElement !== ARRIVING) { ARRIVING = null; document.dispatchEvent(new Event(CARET_GONE)) } }
+const letGo = () => { if (ARRIVING && document.activeElement !== ARRIVING) { ARRIVING = null; document.dispatchEvent(new Event(CARET_GONE)); turnedSoon() } }
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', e => { PRESSING = true; const b = textBoxOf(e.target); if (b && document.activeElement !== b) ARRIVING = b }, true)
-  document.addEventListener('pointercancel', () => { PRESSING = false; letGo() }, true)
+  document.addEventListener('pointercancel', () => { PRESSING = false; letGo(); turnedSoon() }, true)
   /* a finger's lift and the mouse-style events that then move the focus come as separate steps (the walk's phone board,
      19 Oct 26): let go of the box only well after a touch, at once after a mouse */
-  document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
+  document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; turnedSoon(); if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
+}
+
+/* A TITLE HAS TURNED ITS WAVE AND THE CARET WENT STRAIGHT ON TO ANOTHER BOX (owner D4459, D4425; the first walk of the typed
+   title, 24 Dec 26). An ordinary edit's block waits until the caret has left it (txtCommit); the old wave would stand there
+   with its In-time lines, Traffic and headings, though the wave is saved turned. So the week is drawn now, round the box
+   he is in (EditWeek.tsx, dayswap.ts writeRound). NEVER WHILE A PRESS IS ON ITS WAY: things moving under a finger or a held
+   mouse would land the press on another box, or pick out other letters. It is asked again as the press is lifted or
+   cancelled and as the focus arrives. With no box holding the caret the ordinary redraw has done it. */
+let TURNED = false, ROUND = false
+/** is the week being drawn round the box that has the caret? */
+export const drawingRound = () => ROUND
+const turnedSoon = () => { if (TURNED) setTimeout(drawTurned, 0) }
+function drawTurned() {
+  const to = arriving()
+  if (!TURNED || PRESSING || (to && document.activeElement !== to)) return
+  TURNED = false
+  if (!editingText()) return
+  ROUND = true
+  try { flushSync(() => notify()) } finally { ROUND = false }
+}
+/* A BOX ONLY A FLYING WAVE HAS — its In-time lines, the stores, the area and its times — on a wave its title has just turned
+   standby, still drawn for a moment. It takes no caret and its leaving writes nothing, or he would type into what is no
+   longer shown (D4425). */
+const FLYING_ONLY = '[data-itline],[data-bombs],[data-area],[data-atime]'
+const goneWithTurn = (t: HTMLElement | null) => {
+  const d = (t?.closest?.(FLYING_ONLY) as HTMLElement | null)?.dataset
+  const [di, gi] = String(d?.itline ?? d?.bombs ?? d?.area ?? d?.atime ?? '').split(/[|.]/)
+  return !!gi && isStandalone(DAYS[+di!]?.waves?.[+gi])
 }
 
 /* A CONTROL PRESSED WITH THE CARET IN A SCHEDULE BOX: THE BOX IS LEFT AT THE CLICK, THEN THE CONTROL ACTS, ALL IN ONE TURN
@@ -275,7 +305,7 @@ function boxLeft(e: FocusEvent) {
      check at the top closes all five without scattering it across branches. */
   if (!canEditSched()) return
   const t = e.target as HTMLElement
-  if (!t || !t.closest) return
+  if (!t || !t.closest || goneWithTurn(t)) return
   const tx = t.closest('[data-txt]') as HTMLElement | null
   if (tx) {
     const p = tx.dataset.txt!
@@ -325,6 +355,7 @@ function boxLeft(e: FocusEvent) {
              (html.ts satag), so the history says that — it had no line at all */
           const now = txtGet(p); noteChange(p, was, now === was ? `${now} · standalone` : now)
           commitText(p, () => markEdit()); txtCommit()
+          TURNED = true; turnedSoon()
         }
         if (document.activeElement !== tx) heal(tx, txtGet(p))
         return
@@ -398,7 +429,6 @@ function boxLeft(e: FocusEvent) {
     const w = DAYS[+di!].waves[+gi!]
     const lines = w.intimes || []
     if (lines[ix] == null) return              // deleted or undone from under the caret
-    if (isStandalone(w)) return                // turned by its title: its lines are hidden and kept (D4425), never written here
     /* the fold gives every typed time the colon (0900H → 09:00H) while leaving
        the rest of the prose as typed — intimeFold shares the reader's grammar,
        so it can only reformat a token the reader already understood */
@@ -581,6 +611,7 @@ function refreshTextDestination(el: HTMLElement) {
 const ARRIVALS = '[data-txt],[data-bfld],[data-inp],[data-ifld],[data-itline],[data-bombs],[data-area],[data-atime]'
 export function routeFocusIn(e: FocusEvent) {
   ARRIVING = null
+  turnedSoon()
   const t = e.target as HTMLElement
   const el = t && t.closest ? t.closest(ARRIVALS) as HTMLElement | null : null
   /* back from another window, still in the box he was typing in: his words and his caret stay as they are. Words not saved
@@ -588,12 +619,7 @@ export function routeFocusIn(e: FocusEvent) {
   const back = AWAY && el === AWAY.el ? AWAY : null
   AWAY = null
   if (back && !back.saved) return
-  /* an In-time line of a wave its title has just turned SC, AVALON or BB, still drawn until the caret is out of its block
-     (D4425, D4459): it refuses the caret, whatever brought it, or he would type into a line that is no longer shown */
-  if (el?.dataset.itline) {
-    const [di, gi] = el.dataset.itline.split('|')
-    if (isStandalone(DAYS[+di!]?.waves?.[+gi!])) { ENTERED = null; el.blur(); return }
-  }
+  if (el && goneWithTurn(el)) { ENTERED = null; el.blur(); return }   // whatever brought the caret there
   const same = !!back && ENTERED?.unit === UNIT
   /* the squadron whose schedule is in view as the box (or a sign-off list) takes the caret — enteredOnAnother, above */
   ENTERED = t ? { el: el ?? t, unit: UNIT, text: '' } : null
