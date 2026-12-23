@@ -1367,6 +1367,7 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
    over the window or over the page (findings 25, 34, 44). **Lesson:** every question card or sheet a person answers is
    walked in a real browser with a fast double tap on each answer — a picture after, and the walk asks what the second
    tap pressed — and with Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z while it stands, the boxes behind it read before and after.
+   *(Met again 23 Dec 26, the input window's second walk, S40: this lesson sent two walkers to tap twice on the window's own cards, the OIL question and the holiday's OIL list, and "Keep editing" lit an OIL answer on another man's row. In December one card alone had been cured. A cure found for one card is tried on every other the same day.)*
 56. **A door reached by the keys while a pop-up covers the bar (G1's FULL check, 9 Dec 26 — finding 18; caught by the
    walkers).** With the schedule's Input pop-up open, a squadron picked by the keys, and Logout by the keys, brought the
    question card up behind the pop-up's backdrop, which covered its buttons. Only the keys reach those doors there, so
@@ -1416,6 +1417,17 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
    what it was for — the thing, not the kind of thing — and judge that same thing again after the wait; every such
    scenario holds two of the kind, the one pressed going while the question stands, and asks that nothing is done to
    the other.
+64. **A window followed its input by the rules of the kind it was saved as (the input window's redesign, 23 Dec 26; the fifth
+   read's A).** The new table said of each part what Save would write for the kind the input HAD. "Goes to" is written only
+   for an Other, so a course whose place an Undo had changed read as unchanged, and made an Other in the window it was
+   filed where it had stood before. Every test that changed something behind the window did so under an input whose own kind
+   had that box. **Lesson:** a change behind an open window is tried twice: with the kind as saved, and with the kind
+   changed in the window, before it or after it, to one that has a box the saved kind has not.
+65. **A test that held a lit answer covering part of its row (the holiday's OIL list; the second walk's S24, 23 Dec 26).** A holiday
+   was shortened and put back under a lit Yes. Two tests expected just what the app did: the button lit, one day of the
+   two saved. Neither read the heading, which counted the row as still to answer, and no word told him the second day was
+   left. **Lesson:** where a pick stands on something that can shrink and grow, take it away and give it back while the pick
+   stands, and read three things together: what is lit, what the heading counts, what Save writes. They are one answer.
 
 ## 8. Making the checks FIND rather than CONFIRM
 
