@@ -239,4 +239,15 @@ describe('the day’s OIL list', () => {
     await press($('#redoBtn'), 'Redo')
     expect([yes()?.textContent, yes()?.getAttribute('aria-pressed')]).toEqual(['Yes · FO', 'false'])
   })
+  it('a "Yes" picked for a duty his Undo makes a meeting again: the pick goes out, and does not come back at the Redo', async () => {
+    await world(() => { file([HEX], { type: 'Meeting', title: null }); edit({ type: 'Duty' }) })
+    await doing(() => setOilList({ from: SAT, to: SUN, plain: true } as any))
+    const lit = () => [row().type, tid('odl-yes-' + row().iid)?.getAttribute('aria-pressed'), (tid('odl-save') as HTMLButtonElement).disabled]
+    await press(tid('odl-yes-' + row().iid))
+    expect(lit(), 'premise').toEqual(['Duty', 'true', false])
+    await press($('#undoBtn'), 'Undo')
+    expect(lit()).toEqual(['Meeting', 'false', true])
+    await press($('#redoBtn'), 'Redo')
+    expect(lit()).toEqual(['Duty', 'false', true])
+  })
 })

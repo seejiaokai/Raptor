@@ -8,8 +8,8 @@
    another question) writes nothing. The check is of the question, never of the input: a holiday taken away changes no
    input at all.
    WHO MUST ASK IT: ui/OilConfirm.tsx, which every screen that draws the question goes through, and ui/oilwait.ts
-   answerOilWait at the write itself. The day's OIL list puts no question of its own but keeps the same facts with each
-   pick (ui/oilday.ts pickOn). */
+   answerOilWait at the write itself. The day's OIL list puts no question of its own but keeps with each pick the
+   days, the people, the amount and the kind it was made of (ui/oilday.ts pickOn). */
 import { useLayoutEffect, useRef } from 'react'
 import { HOOKS } from '../engine/hooks'
 import type { OilAsked } from '../state/view'

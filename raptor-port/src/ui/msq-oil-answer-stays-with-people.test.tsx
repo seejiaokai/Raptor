@@ -126,7 +126,7 @@ describe('a sign-off held by the list', () => {
   it('…nor by the Save itself, handed a pick made for somebody else', async () => {
     await heldName()
     const hold = OILLIST!.hold!
-    const pick = { v: 'y' as const, days: [SAT], who: [HEX], amt: 1 as const }
+    const pick = { v: 'y' as const, days: [SAT], who: [HEX], amt: 1 as const, type: 'Duty' }
     await doing(() => { expect(holdSave(hold, SAT, 'u142', { [String(row().iid)]: pick })).toBe(false) })
     expect([signShown(5).cur || '', row().oil ?? null]).toEqual(['', null])
   })

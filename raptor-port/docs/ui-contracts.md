@@ -7279,7 +7279,7 @@ where it is the same question it is made of the input as it stands: a bar dragge
 on the calendar moves with the remark it has now, never the one it had at the
 drop (`ui/caldrag.ts`, `ui/msq-oil-waiting-drag.test.tsx`). The
 day's own list puts picks, not a question, and holds each to the same facts: its
-days, its people and its amount (`ui/oilday.ts pickOn`); a held sign-off signs
+days, its people, its amount and its kind (`ui/oilday.ts pickOn`); a held sign-off signs
 nothing where no answer was written. (`ui/msq-oil-same-question.test.tsx`,
 `ui/msq-oil-answer-stays-with-people.test.tsx`, `ui/oilkey.test.ts`.) **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
 (`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
