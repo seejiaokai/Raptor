@@ -2776,3 +2776,42 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Two merges of `main` raised a rulings page's limit while the clash was settled. The check fails a merge that sets a limit neither side had and brings app code, and goes on failing it for as long as the merge is in the branch: only rewriting the pushed branch cures it, which needs his yes. The check run on the PC before the push named it, and was read as an older, known line.
 **Suggested improvement:** Where a bring-in will put a page over its limit, raise it in a docs-only commit on the branch BEFORE the merge. The records merge step should refuse to finish while the limit in the merge is neither side's, saying so in one line.
 **Principle:** A check that judges history must stop the act before it enters history; afterwards the cure is dearer than the fault.
+
+### Observation 1612: A background job's "completed, exit 0" was the wrapper's, not the tool's
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 550, two long branches joined (numbers checked against the newest branches)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** reading a background result
+
+**Issue:** A ten-minute filing step was started as `tool; echo exit $?`. The echo made the whole command end with 0, the notice said "completed", and the work was committed and reported as clean. The tool's own last lines said it had failed and put every file back.
+**Suggested improvement:** Start such a job so that its own exit code is the command's (`tool; r=$?; …; exit $r`), and read the tool's own closing words before the commit, in a separate call from the commit.
+**Principle:** A notice reports the last command run, not the one that mattered; success is read in the tool's own words.
+
+### Observation 1613: Two runs of one file-rewriting tool were started at once, and stopping them left a half-written state
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 550, two long branches joined (numbers checked against the newest branches)
+**Skill:** New skill candidate: bringing a long branch in
+**Type:** open-source
+**Phase/Area:** re-running a slow step
+
+**Issue:** A slow tool printed what still had to be edited; the edit was made and the tool started again while the first run was still working. Either could have put old files back over the other's. Both were stopped, which left files half written, and the merge then refused to be backed out.
+**Suggested improvement:** Before starting a slow writing tool again, check that the earlier run's own closing line is there. Keep every hand choice of a merge in scripts, so that a clean reset and a replay cost seconds.
+**Principle:** One writer at a time; and make the state cheap to rebuild before running anything that can spoil it.
+
+### Observation 1614: A clash-mark pattern not tied to the line's start matched a note that quoted one
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 550, two long branches joined (numbers checked against the newest branches)
+**Skill:** New skill candidate: bringing a long branch in
+**Type:** open-source
+**Phase/Area:** settling clashes by script
+
+**Issue:** A script that settled clash blocks matched `<<<<<<<` anywhere in the text. An old note quoted the mark in a sentence, so the block it settled began hundreds of lines too early; a search for left-over marks caught it.
+**Suggested improvement:** Match clash marks at the start of a line only, assert how many blocks there are, and afterwards check that every entry of both sides stands whole.
+**Principle:** Text about a format contains the format; anchor the pattern and count what it matched.
