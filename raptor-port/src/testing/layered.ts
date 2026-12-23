@@ -8,7 +8,8 @@
    only still traps what hangs in it there.
    READ ONCE A RUN (vite.config.ts globalSetup), and handed to each test file (`inject`): read by every file, it was two minutes of the suite. */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 /** one selector of one rule: for each way to a layer, what it says of it ('' takes it away); `rank`, its strength, then its place; `always`, in no
  *  width's block */
@@ -85,8 +86,11 @@ export function blocks(css: string, done: (b: Block) => void): void {
   }
 }
 
+/** the app's `src`, found from this file, never from the folder the run was started in: the PC door's tests start the real vitest from
+ *  a made-up checkout (scripts/pc-door.test.mjs), where reading this failed before the door could say its words */
+const SRC = dirname(dirname(fileURLToPath(import.meta.url)))
 /** every rule of every stylesheet under `src` that gives its box a layer of its own, or takes one away */
-export function layeredRules(src = join(process.cwd(), 'src')): Layered[] {
+export function layeredRules(src = SRC): Layered[] {
   const out: Layered[] = []
   for (const f of sheets(src)) {
     const file = f.slice(src.length + 1).replace(/\\/g, '/')
