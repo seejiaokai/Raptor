@@ -57,13 +57,13 @@ One reader gives every place a line's time and formations (its rule is being red
 
 | The wave's kind is read by | Follows a typed title | Scenario |
 |---|---|---|
-| Edit Schedule, the board's title list, View-only Sched, the preview, print | | |
-| The day's flying count, Insights | | |
-| Crew rest, conflicts, seat checks, OIL | | |
-| Traffic, "+ In-time", "+ Line" | | |
+| Edit Schedule, the board's title list, View-only Sched, the preview, print | yes, but late when he leaves the title by pressing another box (fault 1, being mended); print for BB, not looked at | C1: R34, R36, P37; C2: P11, P42 |
+| The day's flying count, Insights | yes: 2 to 0 / 1 and back; a line with a brief typed still counts | C1: R15, R36; C2: R14 |
+| Crew rest, conflicts, seat checks, OIL | yes: BB earns nothing, SC from START to END, back once and not twice, the published day and the Leave War only with the amendment | C1: R15, R36; C2: P11, R14 |
+| Traffic, "+ In-time", "+ Line" | yes; its window closes when Undo turns the wave | C1: R34, R37, P38 |
 | The missing-time count and sign-off line; the faint brief and rally; "✓ FLIES", MAIN / SPARE; START and END for TO and LD | | |
 | A standby desk that follows its wave; the Blue/Red question; night and AAR checks; "+ Wave"'s numbering; days in a row | | |
-| Templates and plans | | |
+| Templates and plans | yes; the hidden lines and the kept night travel with a day template and come back when the wave is turned back | C2: R21, R22 |
 
 ## The door check
 
@@ -71,8 +71,17 @@ One reader gives every place a line's time and formations (its rule is being red
 
 | The action | The control that does it | In every state |
 |---|---|---|
-| Turn a flying wave into SC, AVALON or BB | its title typed on Edit Schedule; the board's title list for SC and AVALON | |
-| Turn it back | a flying title typed; the board's title list | |
+| Turn a flying wave into SC, AVALON or BB | its title typed on Edit Schedule; the board's title list for SC and AVALON | pressed, desktop and phone, day unpublished and published (C1, C2) |
+| Turn it back | a flying title typed; the board's title list | pressed, desktop and phone; a night wave turned on the board came back a day wave (fault 2, being mended) |
+
+## The walks
+**C1, the typed title, 24 Dec 26, 00:40 to 01:07** (Claude's cloud, a fresh Opus 5.6, thinking high; commit d7693941e5): 14 of 14 scenarios, desktop and WebKit phone, 344 pictures, `D:/raptor-work/567/walks/2026-12-24-intime-title-1/`. Two faults, each seen by the host in its picture:
+1. A title typed, then a press straight into another box: the wave is saved as SC, the old flying wave stays drawn until every box is left (`34-D-to`). Plan section 14, point 1.
+2. A night wave picked SC on the board, `WAVE 2` typed back: a day wave, 1 pending (`17b-boardsc-back`). Plan section 14, point 2.
+
+**C2, the records behind it, 00:52 to 01:19** (the same, thinking=high): 6 of 6, 243 pictures, `...-title-2/`. No fault of the change. Ranger's Saturday OIL followed through seven places, for BB and for SC.
+**Written down, not passed:** `W1`, `2nd go`, `SC AM` typed over SC change the name only; after AL2 only the title is marked, not the lines that came back (told to him); the bell says nothing when a published OIL day goes, halves or returns; the known swipe fault [INTIME-WEEK-STEP-CARET] is still there. The older small things: [WAVE-TURN-SMALL-FINDS].
+**Left for the PC:** fit, wrapping and exact looks; print for BB; the two faults once mended. **Not set up by C1:** a flying SC desk made from a template (P38), and `sc` over a flying wave only named SC (typing SC always turns it).
 
 ## The rulings, each against the running build
 
