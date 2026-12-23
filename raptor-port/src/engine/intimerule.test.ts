@@ -440,8 +440,8 @@ describe('crew rest, OIL, the sort, the header, the note and the bold all give t
     const bold = lines.flatMap(x => [...intimeLineHTML(x, ['VL', 'RU']).matchAll(/<b>(\d\d):(\d\d)/g)].map(m => +m[1]! * 60 + +m[2]!))
     if (t == null) expect(bold, 'the bold').toEqual([]); else expect(bold, 'the bold').toContain((t + 1440) % 1440)
   })
-  it('a cut row still on one line has both its times bold, and only those', () => {
-    expect(intimeLineHTML('VL IN TIME 0900 RU IN TIME 1000 BRIEF 1120', ['VL', 'RU'])).toBe('VL IN TIME <b>09:00</b> RU IN TIME <b>10:00</b> BRIEF 11:20')
+  it('a cut row still on one line has both its formations bold with their times, and the brief plain (D4460)', () => {
+    expect(intimeLineHTML('VL IN TIME 0900 RU IN TIME 1000 BRIEF 1120', ['VL', 'RU'])).toBe('<b>VL</b> IN TIME <b>09:00</b> <b>RU</b> IN TIME <b>10:00</b> BRIEF 11:20')
   })
 })
 

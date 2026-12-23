@@ -79,7 +79,7 @@ export const state = (w, surf, di, gi) => w.page.evaluate(([r, d, g]) => {
   const lines = [...document.querySelectorAll(`${r} [data-itline^="${d}|${g}|"]`)].filter(vis)
   const blk = lines[0]?.closest('.intimes')
   return {
-    stored: (W.intimes || []).slice(), drawn: lines.map(e => e.textContent), bold: lines.map(e => e.querySelector('b')?.textContent || ''),
+    stored: (W.intimes || []).slice(), drawn: lines.map(e => e.textContent), bold: lines.map(e => [...e.querySelectorAll('b')].map(b => b.textContent).find(t => /\d:\d\d/.test(t)) || ''), names: lines.map(e => [...e.querySelectorAll('b')].map(b => b.textContent).filter(t => !/\d:\d\d/.test(t))),
     mark: lines.map(e => { const c = getComputedStyle(e); return [e.getAttribute('data-alc') || '-', e.getAttribute('data-aln') || '-', c.textDecorationLine, c.textDecorationStyle, c.color].join(' ') }),
     note: (blk?.querySelector('[data-reporting-feedback]')?.textContent || '').trim(),
     head: (blk?.closest('.go, .sb-go')?.querySelector('.go-tab .asd, .sb-go-h')?.textContent || '').replace(/\s+/g, ' ').trim(),
