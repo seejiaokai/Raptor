@@ -952,7 +952,11 @@ export function CxDialog() {
                   {CXR_CFG.map((q, i) => (
                     <div className="cxedit-row" key={i + ':' + q}>
                       <input className="cxedit-name" defaultValue={q} aria-label={'Cancel reason ' + (i + 1)} maxLength={24}
-                        onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
+                        onKeyDown={e => {
+                          const b = e.target as HTMLInputElement
+                          if (e.key === 'Enter') b.blur()
+                          else if (e.key === 'Escape') b.value = q   // the old name back first (D550, D1011); closing the window would leave the box, and leaving it saves
+                        }}
                         onBlur={e => {
                           const v = e.target.value.trim()
                           if (!v) { e.target.value = q; return }
