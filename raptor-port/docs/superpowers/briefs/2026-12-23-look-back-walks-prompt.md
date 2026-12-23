@@ -9,7 +9,7 @@ on his word.
 | Opus 5.5 hosts, Fable plans fixes, Astra builds, readers by D4128 | Opus 5.6 hosts, plans and builds; Fable after a failed fix or a design called wrong; the multi-squadron seats (D4340, D4341) |
 | Two Sonnet walkers and an Astra walker | Two fresh Opus walkers: the first with Sonnet's brief, alone signing off; the second with the Opus walker's brief, not signing off. Sonnet again once he says so (D4365, D4342) |
 | A fresh Fable and Astra design the scenarios | Astra and a fresh Opus, each blind to the other (D4345, D4056) |
-| Live on his PC only, one at a time | Split by expected length between Claude's cloud and his PC (D4370, D4368); on his PC still one at a time. Never on GitHub's machines (D4008) |
+| Live on his PC only, one at a time | Split by expected length between Claude's cloud and his PC, the second Opus walker to the cloud at once whatever its length (D4424, D4368); on his PC still one at a time. Never on GitHub's machines (D4008) |
 | Branch from `claude/msq-s1-guard-340`; wait for chats 441, 442, 444 | That branch is behind and those numbers went to other jobs. Branch from the newest joined branch its holder names |
 | The Model B tally | Ended. The counts of D4122 and D4123 and the running score of D4125 go on |
 | The shared-input ruling "D4009, if renumbered" | D4239, with D4347 for the delete warning |

@@ -175,6 +175,37 @@ test('D4020 no bridge, numbered shared places, one PC-wide browser cap, no parti
   assert.match(s.stdout,/5,6,7,8,9.*two/)
 })
 
+test('D4424 the PC status says where the work goes only while another chat holds the PC with a live check', async t => {
+  const { lock } = fixture(t)
+  const say = (...more) => cp.spawnSync(process.execPath,['scripts/gatelock.mjs','status',...more],{encoding:'utf8'}).stdout
+  assert.match(say(),/^free/)
+  assert.doesNotMatch(say(),/cloud-walks-how-to/)
+  fs.mkdirSync(lock)
+  fs.writeFileSync(join(lock,'owner.txt'),'claude/other — e2e\nholder-pid: '+process.pid)
+  const held = say()
+  assert.match(held,/^held by claude\/other/)
+  assert.match(held,/5 minutes[^]*cloud-walks-how-to\.md[^]*walk-send\.mjs[^]*tests-send\.mjs/)
+  // The programs that read the answer get the same record as before.
+  assert.equal(JSON.parse(say('--json')).held,true)
+  // No other chat's live check to wait for: this chat's own, a dead one, or the merge lock, which holds no work back.
+  const quiet = (owner, why) => {
+    fs.writeFileSync(join(lock,'owner.txt'),owner)
+    const out = say()
+    assert.match(out,/^held by/,why)
+    assert.doesNotMatch(out,/cloud-walks-how-to/,why)
+  }
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'mine'
+  quiet('claude/job — e2e\nsession: mine\nholder-pid: '+process.pid,'its own')
+  const gone = cp.spawnSync(process.execPath,['-e','0'])
+  quiet('claude/other — e2e\nholder-pid: '+gone.pid,'dead')
+  const merge = join(lock,'..','.raptor-merge-lock')
+  fs.mkdirSync(merge)
+  fs.writeFileSync(join(merge,'owner.txt'),'claude/other — merge')
+  process.env.RAPTOR_GATE_LOCK = merge
+  assert.match(say(),/^held by claude\/other — merge/)
+  assert.doesNotMatch(say(),/cloud-walks-how-to/)
+})
+
 test('D4020 old lock closes admission first, exec starts only after walk AND light job finish', async t => {
   const { pc, lock, dir } = fixture(t)
   const a = await pc.request(walk), b = await pc.request(light)

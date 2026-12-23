@@ -11,8 +11,10 @@
 import { describe, expect, it, afterEach } from 'vitest'
 import { act } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { setCell, worldUnit, openDates, rawState } from './state/store'
+import { getState, setCell, worldUnit, openDates, rawState } from './state/store'
 import { setHome } from '../state/units'
+import { notify as raptorNotify } from '../state/store'
+import { PEOPLE, sansStart } from '../engine/people'
 import { useMsqWorld, signInAs, on, pastMidnight } from '../test-support/msq-world'
 import { warHolding } from './engine'
 import { recsAt, type RequestRec } from './engine/warrecs'
@@ -105,5 +107,35 @@ describe('W3-F5 — an admin who moved: his held window never closes on a leave 
     fireEvent.click(screen.getByTestId('bid-LL'))
     fireEvent.click(screen.queryByTestId('bid-LL') ?? document.body)   // (a below-zero ask, if any, answered by the same press)
     expect(screen.queryByTestId('bid-remarks'), 'the window closed').toBeNull()
+  })
+})
+
+/* THE BAND KEEPS A WINDOW EVEN WHERE ITS MAN LOSES HIS ROW (the design of 23 Dec 26, beside D2243): off the band such a window
+   closes (ui/posting-already-sans.test.tsx); under it his words stay until he presses Close. */
+describe('the bid window held under the band outlives his row (D2243)', () => {
+  it('ticked SANS after midnight: his row goes, the window and his words stay', () => {
+    setup('prowler')
+    signInAs('hunter')
+    render(<Matrix />)
+    fireEvent.click(screen.getByTestId(`cell-prowler-${WED}`))
+    type(WORDS)
+    act(() => { pastMidnight() })
+    expect(screen.getByTestId('move-band'), 'the band is up').toBeTruthy()
+    act(() => { sansStart((PEOPLE as any).prowler, '2026-07-01'); raptorNotify() })
+    expect(getState().people.some(p => p.id === 'prowler'), 'his row has gone').toBe(false)
+    expect(worldUnit(), 'the war still waits').toBe('u142')
+    expect(box().value, 'his words still in the box').toBe(WORDS)
+    expect(screen.getByTestId('move-band')).toBeTruthy()
+  })
+  it('…and where he turns SANS at that very midnight', () => {
+    setup('prowler')
+    signInAs('hunter')
+    render(<Matrix />)
+    fireEvent.click(screen.getByTestId(`cell-prowler-${WED}`))
+    type(WORDS)
+    act(() => { sansStart((PEOPLE as any).prowler, '2026-07-16'); pastMidnight() })   // one change of the page: the band and his row together
+    expect(getState().people.some(p => p.id === 'prowler'), 'his row has gone').toBe(false)
+    expect(screen.getByTestId('move-band')).toBeTruthy()
+    expect(box().value, 'his words still in the box').toBe(WORDS)
   })
 })

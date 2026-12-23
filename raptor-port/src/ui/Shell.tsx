@@ -34,7 +34,7 @@ import { useVersion, useUndoVersion } from './useStore'
 import { ViewWeek } from './ViewWeek'
 import { legendHTML, timeLegendHTML } from './html'
 import { routeClick, routeOpenKey, routeMenuKey } from './interactions'
-import { routeFocusOut, routeFocusIn, routeKeyDown, routeReportingInput, enteredOnAnother } from './textedit'
+import { routeFocusOut, routeFocusIn, routeKeyDown, routeReportingInput, routePaste, enteredOnAnother } from './textedit'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { DayPop, InsightsModal, AirPop } from './Modals'
 import { WeekCal } from './WeekCal'
@@ -277,6 +277,7 @@ export function Shell() {
     document.addEventListener('focusout', routeFocusOut)
     document.addEventListener('focusin', routeFocusIn)
     document.addEventListener('input', routeReportingInput)
+    document.addEventListener('paste', routePaste)
     document.addEventListener('keydown', routeKeyDown)
     document.addEventListener('keydown', routeOpenKey)
     document.addEventListener('keydown', routeMenuKey)
@@ -291,6 +292,7 @@ export function Shell() {
       document.removeEventListener('contextmenu', onCtx)
       document.removeEventListener('focusout', routeFocusOut)
       document.removeEventListener('input', routeReportingInput)
+      document.removeEventListener('paste', routePaste)
       document.removeEventListener('keydown', routeKeyDown)
       document.removeEventListener('keydown', routeOpenKey)
       document.removeEventListener('keydown', routeMenuKey)

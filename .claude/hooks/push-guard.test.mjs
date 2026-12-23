@@ -124,6 +124,24 @@ test('the lock: a full run needs explicit membership; unrelated builds wait', t 
   assert.match(v.refuse, /gatelock\.mjs" exec "claude\/job — <what>" -- npx vitest run/);
 });
 
+// Chat 538 (23 Dec 26) was told only "Retry this command after the exclusive run" and set itself to wait 30 minutes,
+// with D4424 live: at 5 minutes, or sooner if the wait is known to be longer, a short live walk goes elsewhere.
+test('D4424 a refusal while another chat holds the PC says where the work goes, never just to wait', () => {
+  const lock = { owner: 'claude/other — e2e', ageMs: 0 }
+  for (const cmd of ['cd raptor-port && npm run build', 'cd raptor-port && npx vitest run src/a.test.ts']) {
+    const { refuse } = verdict(call(cmd), world({ lock }))
+    assert.match(refuse, /5 minutes/, cmd)
+    assert.match(refuse, /cloud-walks-how-to\.md/, cmd)
+    assert.match(refuse, /walk-send\.mjs/, cmd)
+    assert.match(refuse, /tests-send\.mjs/, cmd)
+    assert.doesNotMatch(refuse, /Retry this command after the exclusive run/, cmd)
+  }
+  // A heavy check is told of GitHub before the command that queues here; with the PC free, only the command.
+  const full = 'cd raptor-port && npx vitest run'
+  assert.match(verdict(call(full), world({ lock })).refuse, /GitHub first.*tests-send\.mjs.*exec "claude\/job/)
+  assert.doesNotMatch(verdict(call(full), world()).refuse, /GitHub first/)
+})
+
 // Ownership plan piece 4 (D4030): FULL's code is gone, so its shared lock is held like any other.
 test('Fix2 6 a FULL shared lock is held like any other chat\'s',()=>{
   const check=owner=>verdict(call('npm run build'),world({lock:{owner,ageMs:16*60000}}))

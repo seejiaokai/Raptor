@@ -2,9 +2,12 @@
 // — the Docs guard runs this file on every pull request and push to main, so the notes-only list cannot drift unseen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { NOTES_ONLY, EXCEPT, notesOnly, verdict } from './checks-passed.mjs';
+import { NOTES_ONLY, EXCEPT, GUARD, DEPLOY, copyOf, differs, held, notesOnly, verdict } from './checks-passed.mjs';
 
 const ok = (r) => ({ result: r });
 const PR = 'pull_request';
@@ -101,4 +104,162 @@ test('the probes gate runs in the tracker job and in his PC job, never left out 
   }
   assert.equal(/^  probes:\n/m.test(yml), false, 'no probes job of its own outside the verdict lists');
   assert.match(block('tracker'), /name: Build[\s\S]*probes-gate\.mjs/, 'the tracker job builds before the gate serves dist');
+});
+
+/* ---------- what the two required checks rest on, held as plain copies ([DOCS-GUARD-LEFTOVERS] 4, 23 Dec 26, D4270) ----------
+   A skipped check counts as passed, and a check cannot hold its own switch: skipped, it runs nothing. So the first job of
+   "checks passed" compares docs-guard.yml with its copy on every pull request, and this file, which docs-guard runs,
+   compares both workflows. No list says which edits are bad: any line that does something, changed, added or gone, is
+   refused until the copy says the same. One pull request that switches off both workflows is not caught. */
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const text = (file) => readFileSync(join(ROOT, file), 'utf8').replaceAll('\r\n', '\n');
+const copy = (file) => readFileSync(copyOf(file), 'utf8');
+const guard = text(GUARD), deploy = text(DEPLOY);
+/** `whole` with one piece swapped, sure that the piece was there. */
+function swap(whole, from, to) {
+  const changed = whole.replace(from, () => to);
+  assert.notEqual(changed, whole, `this test alters a line the workflow no longer holds, so nothing was tried: bring the test up to date with the workflow. It looked for ${from}`);
+  return changed;
+}
+
+test('docs-guard.yml and deploy.yml say what their held copies say', () => {
+  assert.equal(held(GUARD, ROOT), '');
+  assert.equal(held(DEPLOY, ROOT), '');
+});
+
+test('any line of docs-guard.yml that does something, changed, added or taken out, is refused', () => {
+  const job = '  docs-guard:\n', gate = '      - name: Inventory and ceilings against the base\n';
+  const tests = "      - name: The \"checks passed\" script's tests\n        run: node --test raptor-port/scripts/ci/checks-passed.test.mjs\n";
+  for (const [from, to] of [
+    // the second round's reads: each left the old lists green
+    ['          filter: blob:none\n', '          ref: main\n          filter: blob:none\n'],           // the job would check main, not the pull request
+    ['          mkdir "$GIT_TRACE2_EVENT"\n', '          mkdir "$GIT_TRACE2_EVENT"\n          exit 0\n'],
+    ["          DOCSGUARD_STRICT: '1'\n          DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}\n", "          DOCSGUARD_STRICT: '1'\n          DOCSGUARD_BASE: HEAD\n"],
+    [gate, '      - name: decoy\n        run: |\n          node raptor-port/scripts/docsize.mjs\n' + gate + '        if: false\n'],
+    [tests, ''],                                                                                       // the step that holds the other check's switch
+    ['        run: node --test raptor-port/scripts/ci/checks-passed.test.mjs\n', '        run: echo\n'],
+    ['        run: node --test raptor-port/scripts/docsize-history.test.mjs\n', '        run: echo\n'],
+    ['      - name: The history download and proof tests\n        run: node --test raptor-port/scripts/docsize-history.test.mjs\n', ''],
+    ['      - name: Self-test — the gate still catches a destroyed record\n        run: node raptor-port/scripts/docsize-selftest.mjs --parts 4\n', ''],
+    ['      - name: Self-test — the gate still catches a destroyed record\n', '      -   if: false\n          name: x\n'],
+    ['        run: node raptor-port/scripts/docsize-selftest.mjs --parts 4\n', '        run: node raptor-port/scripts/docsize-selftest.mjs --parts 4 || true\n'],
+    // the first round's
+    [job, job + '    if: false\n'],
+    [job, job + '    "i\\u0066": false\n'],
+    [job, job + "    if: github.event_name == 'push'\n"],
+    [job, job + "    'if' : false\n"],
+    [job, job + '    <<: *skipped\n'],
+    [job, job + '    environment: production\n'],
+    [job, job + '    concurrency: one\n'],
+    [job, job + '    strategy: { matrix: { os: [a, b] } }\n'],
+    [job, job + '    needs: other\n'],
+    [job, job + '    continue-on-error: true\n'],
+    [job, job + '    name: Docs guard\n'],
+    [job, '  document-guard:\n'],
+    [job, '  docs-guard: # the check\n'],
+    ['    runs-on: ubuntu-latest\n', '    runs-on: self-hosted\n'],
+    ['  pull_request:\n    branches: [main]\n', "  pull_request:\n    branches: [main]\n    paths: ['raptor-port/docs/**']\n"],
+    ['  pull_request:\n    branches: [main]\n', ''],
+    ['  pull_request:\n    branches: [main]\n', '  pull_request:\n    branches: [main]\n    types: [opened]\n'],
+    ['  push:\n    branches: [main]\n', ''],
+    ['  workflow_dispatch:\n', ''],
+    ['on:\n', '"on":\n'],
+    ['  group: docs-guard-${{ github.event_name }}-', '  group: docs-guard-'],
+    ['jobs:\n', 'jobs:\n  other:\n    name: docs-guard\n    runs-on: ubuntu-latest\n'],
+    ['jobs:\n', 'env:\n  X: 1\njobs:\n'],
+    [gate, gate + '        if: false\n'],
+    [gate, gate + '        "i\\u0066": false\n'],
+    [gate, gate + '        continue-on-error: true\n'],
+    ['      - name: Self-test — the gate still catches a destroyed record\n', '      - name: Self-test — the gate still catches a destroyed record\n        if: false\n'],
+    ['          node raptor-port/scripts/docsize.mjs\n', '          echo skipped\n'],
+    ['          node raptor-port/scripts/docsize.mjs\n', '          # node raptor-port/scripts/docsize.mjs\n'],   // commented out is taken out
+    // a line may end in more ways than one: YAML would read the second half, so it is read here too
+    [job, job + '    # a comment\r    if: false\n'],
+    [job, job + '    # a comment\u2028    if: false\n'],
+    // YAML takes only spaces and tabs for white space: after a no-break space this is no comment, it joins the value above
+    ['    runs-on: ubuntu-latest\n', '    runs-on: ubuntu-latest\n      \u00a0# x\n'],
+  ]) {
+    assert.match(differs(GUARD, swap(guard, from, to), copy(GUARD)), /no longer says what its held copy says/, to);
+  }
+});
+
+test('…and so is any such line of deploy.yml above the jobs, in its first job and in "checks passed"', () => {
+  const always = "    if: always() && github.event_name == 'pull_request'\n";
+  const verdictStep = '      - name: Every gate passed, or the change is notes only\n';
+  for (const [from, to] of [
+    ['      code: ${{ steps.c.outputs.code }}\n', "      code: 'false'\n"],                               // every pull request "notes only"
+    ['checks-passed.mjs changes\n', 'checks-passed.mjs changes\n            echo "code=false" >> "$GITHUB_OUTPUT"\n'],
+    ['          persist-credentials: false\n          fetch-depth: 2\n', '          persist-credentials: false\n          ref: main\n          fetch-depth: 2\n'],
+    ['            /.github/workflows/docs-guard.yml\n', ''],                                            // the first job could no longer read it
+    ['    name: checks passed\n', '    name: gates\n'],
+    [always, '    if: false\n'],
+    [always, "    if: github.event_name == 'pull_request'\n"],
+    [always, ''],
+    [always, always + '    continue-on-error: true\n'],
+    ['held-by-runners, tracker, code-check]', 'held-by-runners, code-check]'],
+    [verdictStep, verdictStep + '        if: false\n'],
+    [verdictStep, verdictStep + '        continue-on-error: true\n'],
+    ['checks-passed.mjs verdict\n', 'checks-passed.mjs verdict || true\n'],
+    ['  pull_request:\n    branches: [main]\n', "  pull_request:\n    branches: [main]\n    paths: ['raptor-port/src/**']\n"],
+    ['    name: what changed\n', '    name: what changed\n    if: false\n'],
+    ['      - id: c\n', '      - id: c\n        continue-on-error: true\n'],
+    ['checks-passed.mjs changes\n', 'checks-passed.mjs changes || true\n'],
+  ]) {
+    assert.match(differs(DEPLOY, swap(deploy, from, to), copy(DEPLOY)), /no longer says what its held copy says|names 0 jobs "checks passed"/, to);
+  }
+  // a gate job, which the copy does not hold, under the required name
+  for (const name of ['name: checks passed', "name: 'checks passed'", 'name: checks passed   # the gates', '"name" : "checks passed"']) {
+    assert.match(differs(DEPLOY, swap(deploy, '  pc:\n    name: all gates (your PC)\n', '  pc:\n    ' + name + '\n'), copy(DEPLOY)), /names 2 jobs "checks passed"/, name);
+  }
+});
+
+test('the refusal names the first line that differs, in the workflow and in the copy, and says what to do', () => {
+  const limit = /^ {4}timeout-minutes: \d+$/m.exec(guard)?.[0];   // whatever the limit is, so that raising it leaves this test be
+  assert.ok(limit, 'docs-guard has no time limit');
+  const at = guard.split('\n').indexOf(limit) + 1;
+  const said = differs(GUARD, swap(guard, limit + '\n', limit + '\n    if: false\n'), copy(GUARD));
+  assert.ok(said.includes(`The workflow has line ${at + 1}, "    if: false" where docs-guard.held.yml has line `), said);
+  assert.ok(said.includes('"    steps:"') && said.endsWith('. If this change is meant, make the same change in raptor-port/scripts/ci/docs-guard.held.yml, in this pull request; if it is not, put the workflow back as it was'), said);
+  assert.match(differs(GUARD, guard.slice(0, guard.lastIndexOf('          exit "$code"')), copy(GUARD)), /The workflow has its end where/);
+  // a difference in white space alone can be seen
+  const runs = '    runs-on: ubuntu-latest\n';
+  assert.match(differs(GUARD, swap(guard, runs, '    runs-on: ubuntu-latest \n'), copy(GUARD)), /"    runs-on: ubuntu-latest " where .*"    runs-on: ubuntu-latest"/);
+  assert.match(differs(GUARD, swap(guard, runs, '     runs-on: ubuntu-latest\n'), copy(GUARD)), /"     runs-on: ubuntu-latest" where .*"    runs-on: ubuntu-latest"/);
+});
+
+test('a comment, a blank line, another line end, and any change to a gate job are not refused', () => {
+  assert.equal(differs(GUARD, swap(guard, 'jobs:\n', '# a new comment\n \t\njobs:\n \t    # and one further in\n'), copy(GUARD)), '');
+  assert.equal(differs(GUARD, guard.replaceAll('\n', '\r\n'), copy(GUARD)), '');
+  assert.equal(differs(GUARD, guard, copy(GUARD).replaceAll('\n', '\r\n')), '');
+  const gates = swap(deploy, '  pc:\n    name: all gates (your PC)\n', '  lint:\n    runs-on: ubuntu-latest\n    if: false\n  pc:\n    name: every gate\n    timeout-minutes: 1\n');
+  assert.equal(differs(DEPLOY, gates, copy(DEPLOY)), '');
+});
+
+/** `changes` run as GitHub's first job runs it, in a folder standing in for its copy of the project. */
+function changes(guardText, list) {
+  const dir = mkdtempSync(join(tmpdir(), 'checks-passed-'));
+  try {
+    if (guardText !== null) { mkdirSync(dirname(join(dir, GUARD)), { recursive: true }); writeFileSync(join(dir, GUARD), guardText); }
+    const script = fileURLToPath(new URL('./checks-passed.mjs', import.meta.url));
+    const r = spawnSync(process.execPath, [script, 'changes'], { cwd: dir, input: list.join('\n') + '\n', encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: join(dir, 'out') } });
+    return { code: r.status, out: r.stdout + r.stderr, wrote: existsSync(join(dir, 'out')) ? readFileSync(join(dir, 'out'), 'utf8') : '' };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('the first job of "checks passed" fails, with no answer written, when docs-guard.yml is switched off, gone or not laid down — whatever the pull request lists', () => {
+  for (const [guardText, said] of [[swap(guard, '  docs-guard:\n', '  docs-guard:\n    if: false\n'), /no longer says what its held copy says/], [null, /is not here/]]) {
+    for (const list of [[GUARD, 'HANDOFF.md'], ['HANDOFF.md']]) {
+      const r = changes(guardText, list);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, said);
+      assert.equal(r.wrote, '');
+    }
+  }
+  assert.equal(verdict({ ...SKIPPED, changes: ok('failure') }, PR).ok, false);
+});
+
+test('…and passes, answering as before, when it says what the copy says', () => {
+  assert.deepEqual(changes(guard, [GUARD, 'HANDOFF.md']), { code: 0, out: 'notes only: the gates skip this change\n', wrote: 'code=false\n' });
+  assert.equal(changes(guard, ['HANDOFF.md', 'raptor-port/src/ui/board.ts']).wrote, 'code=true\n');
+  assert.equal(changes(guard, [GUARD, 'raptor-port/scripts/ci/docs-guard.held.yml']).wrote, 'code=true\n');   // a meant change runs the gates
 });

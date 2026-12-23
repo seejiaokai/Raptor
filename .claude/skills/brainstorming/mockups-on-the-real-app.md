@@ -112,6 +112,18 @@ Before driving use the intended checkout's absolute build path and match the ser
    the top bar, whatever the scroll"), and the builder takes the picture's
    place (29 Oct 26: a copied formula put a window 136px low at the page's top).
 
+## When He Asks for a Change to a Drawing He Has Seen
+
+The order for the redraw says this, whoever draws it (his D4374, 23 Dec 26):
+
+- Change what he asked for, and anything that has to change because of it. List each of those.
+- Leave everything else as it was. What a later ruling requires still goes in, named and shown beside it.
+- Say where two pictures disagree — his drawing and the app, or two drawings.
+
+The chat that ordered it then tells him each extra change (a bigger Delete no longer fits beside Cancel, so Cancel moved
+below it). Redraw every picture of the changed part of that screen. The same part on another screen of the app is named
+and put to him, not changed. Anything else that would look better is a suggestion at most, never drawn in.
+
 ## Traps When Injecting Into a Live Page
 
 - Before cloning, read current input, selection and tick values. Set and verify them on the copy.

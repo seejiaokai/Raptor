@@ -371,6 +371,9 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    ordinary button outside any editable region (iOS will not reliably tap a
    button inside one — owner's phone, 21 Aug 26). */
 .intimes.iedit{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center}
+/* …and what the box holds stands in line, as it is read (ui/textedit.ts boxLines): the rule above drew every span a browser
+   left there as a line of its own, so the screen showed two lines where one was saved (23 Dec 26) */
+.intimes .itline span{display:inline}
 .intimes .itline{outline:none;border-radius:3px;padding:1px 2px;margin:-1px -2px}
 .intimes .itline:focus{background:rgba(229,201,74,.12)}
 /* the Scheduler Board's lines drag into order (owner D593, D594): each line and its ✕ sit in a row of their own behind

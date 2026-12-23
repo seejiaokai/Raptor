@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
-import { dayEngaged, dayOff, dayStandby, slotRules } from '../engine/avail'
+import { dayEngaged, dayOff, dayStandby, dayTasked, slotRules } from '../engine/avail'
 import { validate } from '../engine/validate'
 import { SCHED } from '../engine/publish'
 import { rosterPuck, paletteHTML, sansAvailHTML, specialRowHTML } from './palette-html'
@@ -298,7 +298,9 @@ describe('D1120 — a man only standing by (SC SPARE, AVALON, BB) is not faded a
       const id = freeId()
       addWave(kind, id)
       const d = DAYS[0]
-      expect(dayEngaged(d).has(id), "the day's own tasked list is unchanged").toBe(true)
+      /* D2858 (26 Nov 26) narrows D1120: the day's figures read him free too; only the Leave War's reading is unchanged */
+      expect(dayEngaged(d).has(id), 'the Leave War\'s reading, dayEngaged(d), is unchanged (D2858)').toBe(true)
+      expect(dayTasked(d).has(id), 'the day\'s figures: not tasked (D2858)').toBe(false)
       expect(dayEngaged(d, true).has(id)).toBe(false)
       expect(dayStandby(d).get(id)).toBe(kind.toUpperCase())
       const html = paletteHTML(0)

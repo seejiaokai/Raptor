@@ -806,14 +806,26 @@ a real edit still commits, and an emptied cell still stores the blank.
 
 ## In-time lines: added and removed per wave (owner, 21 Aug 26)
 
-**The order: dragged on the Scheduler Board, sorted by time (D593, D594 — built 19 Oct 26, `[INTIME-LINES-DRAG]`).** On the
+**The time the app uses is bold, wherever it stands (D4423, 23 Dec 26; the drawings: `docs/mock/2026-12-23-intime-bold/`).** `ui/html.ts intimeLineHTML`
+asks the one reader (`engine/reporting.ts intimeClock`), never a pattern of its own: of two times the one used, its H or L with
+it; a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
+amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
+draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words shown,
+never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
+letters typed straight after a bold time look bold until then. The markup holds a tag in the middle of a line: read a box by `boxLines`, never by its first text node.
+
+**The order: dragged on the Scheduler Board, sorted by time (D593, D594 — built 19 Oct 26, `[INTIME-LINES-DRAG]`).** A
+standby wave's lines, hidden, are left alone (D4425). On the
 board each line is a row (`.itrow`) with the app's six-dot grip; the grip is a row grip of `ui/rowdrag.ts` (`mv:it.di.gi.line`,
 its container the day and wave) and the drop is `engine/reorder.ts moveInTime` — an ordinary schedule write, so on a
 published day a new order is a change waiting and the sign-offs fall; dragged back, it nets to nothing. Edit Schedule's week
 draws no grip and shows the board's order; View-only Sched shows it read only. Auto sort (the wave's own ⇅) and Sort all order
 the lines by `engine/reporting.ts reportingSortKeys` — earliest first, an evening-before clock (D503) before the same day's, a
 line with no clock last — Sort all writing ONE history line for the whole sort. "To go out" names the lines that differ
-(`ui/pendlist.ts reportingLineWords`; a pure reorder reads "order changed"). Four details the check of the batch fixed, each
+(`ui/pendlist.ts reportingLineWords`; a pure reorder reads "order changed"). **"All changes" writes a wave's lines with " / "
+between them (D4406, 23 Dec 26)**, before and after, whatever changed them, through the one writer `engine/publish.ts markInTimes`:
+with a comma, a line split at its comma read the same twice and got no line at all. Only where the lines hold " / " themselves
+and would hide the split does it use the comma. A line stored before keeps its words. Four details the check of the batch fixed, each
 pinned: the board's rows stretch to the block's full width at every size (his find — the old grid's `align-items:center` had
 centred them); a press on a grip, ⇅ or Sort all first leaves the text box the caret is in, so a line being typed is saved
 before the order changes (never lost or doubled); an emptied line removed by that leave moves the rows below it up, and the
@@ -1007,12 +1019,62 @@ as up against the tallest visible screen seen at this width with nothing typed i
 `ui/amendbatch-app.test.tsx` (the board as page content), `e2e/kbscroll.spec.ts` KS1–KS8, KS3d (the pinned foot), KS3e (a late pan) and KS3f (a pan past the window) (a stand-in visual viewport —
 Chromium cannot raise an iPhone keyboard).
 
-**A button pressed straight after a changed box does its job (`[EDIT-BUTTON-AFTER-CHANGE]`, 19 Oct 26).** The press
-takes the focus from the box, the box saves and the redraw replaces the button under the press, so the browser's click
-reached nothing. `textedit.ts` notes a press that lands on a button while a text box has the caret; once the browser
-has had its chance to click (at once after a mouse, 400ms after a finger), a press whose button was replaced and whose
-click reached no copy of it gives the click to the same button drawn again under the lift. Pinned:
-`e2e/schedule-tab.spec.ts` "one press of a button after a changed box does its job" (red first, phone and desktop).
+**A control pressed with the caret in a schedule box: the box is left at the click, then the control acts, in one turn
+(`[EDIT-BUTTON-AFTER-CHANGE]`, 19 Oct 26; redesigned for `[INTIME-GLUED-TIME]`, 23 Dec 26).** For any text box of the week
+or the board and any `button`, `role="button"` or `role="menuitem"` on the page, on
+every device alike (`textedit.ts`):
+- the press (`mousedown`, the left button) leaves the caret in the box, so nothing is saved or drawn between press and
+  lift, and a press slid off, or a board closed meanwhile, does nothing;
+- the click is stopped on the window, the box left (it saves), and a copy of the same click sent to the same place from
+  inside that listener. React draws between two listeners but never while a script runs, so the control acts on the page
+  as it was pressed. Never `.click()`: its `detail` of 0 reads as the keyboard.
+- Left alone: Undo and Redo (`data-own-leave`; `topstate.ts offCaret` leaves the box), the bell (the same mark:
+  its list opens over the typing and touches none of it, D4258) and the Blue or Red question (`data-role-ui`), which keeps the
+  caret.
+**What a handler may count on:** the box is saved, and the page is not yet redrawn. So it names what it acts on by
+something a save cannot move: a row's place among what is drawn (an In-time line's ✕ and its block), a key, an id; never a
+number read before the box was left. What opens by its button (`board.ts popMenu`, `interactions.ts openStoresMenu`) looks
+for the button again once the save is drawn. A new pressable thing that is none of these is not covered: make it a
+button. Pinned: `ui/intimepress.test.tsx`, `ui/timeguard-screens.test.tsx` (N3, N4),
+`e2e/schedule-tab.spec.ts` "one press…"; in Chromium and WebKit by hand,
+`scripts/handpass/itr-oneturn.mjs`.
+
+**A small thing a finger presses is a real `<button>` (`[STORE-CHIP-FINGER]`, his iPhone, 23 Dec 26).** An iPhone gives a tap
+to the nearest thing it knows takes a press; a span the page listens for from above is not one, so a tap on a jet's lit
+store went to the remark beside it, and one on a sim row's empty "+" to the name beside it. Both are buttons now
+(`tabindex=-1`, drawn as before). `role` alone does not cure it. A change of element drops every style rule that names the
+old one (the gold History dot, 3px of height): measure before and after. Pinned: `ui/store-chip-finger.test.tsx`; the tap
+itself only in WebKit, by hand.
+
+**The week never outlives a change of squadron (23 Dec 26, the redesign on `[INTIME-GLUED-TIME]`; his D2243 Q7).** Everything
+drawn on the week names only a day and a place, which is safe only while what stands there is the schedule in view.
+`#eWeek` carries the squadron its last paint was for (`data-unit`, `EditWeek.tsx`, the idle warm build too). Where that is
+not the one in view (midnight of his own move), the paint is neither held for the caret nor compared: he first puts
+down whatever he holds (`ui/pagemove.ts putDownForMove`), then the whole week is written, once.
+- Put down: the box with his caret, its words saved in neither squadron and "This change could not be saved." said where
+  something typed was not saved; a puck in the hand (`drag.ts dropDragInHand`); a section, wave or row carried by its
+  grip (`rowdrag.ts cancelRowDrags`); every list hung over the page (plans, Templates, + Wave, + Block, a jet's stores, a
+  duty's role), its listener for a press outside it too. A store's name half typed in the stores list is written to
+  neither squadron's list, and the same note is said: the list keeps the squadron it was opened for
+  (`interactions.ts openStoresMenu`).
+- So no button, grip, puck or list needs a check of its own, and none may be added: that was tried first and always
+  missed one.
+- The Scheduler Board closes at midnight, and only then is its box left. `#sbBoard` carries the squadron it was drawn for
+  (`data-unit`, `SchedBoard.tsx`), and `board.ts boardChange`, the one way its typed boxes, a wave's title list and an
+  input's own boxes are saved, writes nothing from another squadron's board and says the same note, once.
+- The board's two questions, "Cancel line" and "Sort all", close with it (`HOOKS.closeBoardDialogs(true)`, `store.ts
+  switchUnit`), nothing done; the same note where a reason or a quick reason's name was half typed. A change of day or
+  week leaves them as before.
+- Not covered, each for `[MSQ-MIDNIGHT-CLOCK]`: a press whose button went down before midnight and came up after it; a
+  gesture whose own redraw is the first to see the new day; the note said while another window is in front; windows held in state (the
+  plans and template editors, the OIL question).
+
+Pinned: `ui/msq-move-putdown.test.tsx`, `ui/editwarm.test.tsx`.
+
+**An In-time line's grip follows the LINE, not its number (D4318, 22 Dec 26).** A grip leaves the box at the press, not
+at a click, and leaving it adds lines (two typed in it) or removes one (its words cleared), so every line below is
+renumbered: `textedit.ts intimePressed` is asked at the press and answered once the box is left (`rowdrag.ts`). Pinned:
+`ui/intimepress.test.tsx`.
 
 **Review fixes D509–D511 (3 Oct26):** blank B is named as suggested brief in
 timing messages. Both headers label a previous-day report `(prev day)`; the
@@ -1563,7 +1625,12 @@ panel.
 it cannot tell), and `reconcileIssuedMarks` (`engine/drafts.ts`, called from
 `afterSchedMutate` after the write) drops any pending FIELD key whose live value
 again equals the issued snapshot's, restoring the AL tint that field carried
-when issued. So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it. It
+when issued. A writer that saves by a command of its own, with no
+`afterSchedMutate` in it, runs the sweep itself, AFTER its own mark is on (23 Dec
+26, `[INTIME-PUTBACK-MARK]`): `textedit.ts commitText` and the two store-chip
+presses in `interactions.ts`; `ui/putback-marks.test.tsx` presses every control
+there and back. A box that held nothing, typed in and cleared, is stored
+differently from what went out and still waits (`[PUTBACK-EMPTY-VALUES]`). So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it. It
 only ever REMOVES a stale mark (never adds one, so it cannot hide a real
 change); `del:`/`inp:` marks are left alone by name. Three refinements (16 Aug
 26, the owner's "swap the pucks and swap it back… it shouldn't register"):
@@ -1613,9 +1680,14 @@ duty/sim/ground/programme `.atm` str-end (the `boxHTML` atm/tm branch + the
 (`ted`/`plRow`). The compact MINTERS are gone too: `dutytpl.tplTime`,
 `DUTYTPL_STD`, `engine/waves.ts waveDutyBlock` and the "+ In time" line all
 mint `07:00` now (old stored templates refold on load), and a committed IN
-TIME line folds just its recognised time tokens via `events.ts intimeFold`
+TIME line folds just its recognised time tokens via `events.ts intimeFold`, a space before a time typed straight after a
+label's number and colon (`WAVE 1:0900` → `WAVE 1: 09:00`, D4407; a slip there, `WAVE 1:24:00`, stays as typed); "+ In-time" saves its line through it too, Logic's words included
 (commit-time only — stored/seed lines are never rewritten at render, which is
-what keeps parity at 728/0). Typing accepts `800`/`0800`/`8:00`/`08:00`
+what keeps parity at 728/0); two lines in its box — Shift+Enter, or pasted — become two in-time lines on leaving it where
+each has a time of its own, one change and one Undo (`textedit.ts itLines`, `reporting.ts reportingLinesTyped`, D4317,
+D4318). A paste there brings the clipboard's plain words only (`textedit.ts routePaste`, 23 Dec 26): its line ends are
+the lines, a sheet's row one line with its cells a space apart; with no plain words the browser pastes as it likes, and
+the box reads only breaks and blocks as line ends, everything else as it is drawn, in line. Typing accepts `800`/`0800`/`8:00`/`08:00`
 (`parseHM`/`hmOK`) and the colon appears on commit — nobody types `:`. The one
 deliberate 4-digit survivor is the AREA window token (`0800-0900`,
 `atimeText`) — the reference app prints it compact and `tfin.js` pins that.
@@ -1795,7 +1867,8 @@ top bar: the next paragraph's own (D1645 since 5 Nov 26). Pinned by `ui/boardkey
 opened by Enter, Space or ↓ on its button (↓ in the role box — `interactions.ts routeMenuKey`) puts the keys on its first
 pick (`.wm`, not the pencil); ↑ ↓ move through every button in it, round the ends; Enter or Space picks, the keys then
 back on its button (`board.ts popMenu`; the stores menu keeps them on the store pressed though it draws its buttons
-again). "By the keys" is the last Enter, Space or ↓ pressed on that button with no pointer pressed since; a menu opened by
+again). A role picked by the mouse while the caret is in the role box gives the caret back to it; a finger's pick leaves the
+keys down (23 Dec 26). "By the keys" is the last Enter, Space or ↓ pressed on that button with no pointer pressed since; a menu opened by
 the mouse or a finger is as before. The ring is the app's cyan keyboard ring, `:focus-visible` only (`10-board-history.css`
 — inside a pick's edge, outside the small buttons). The board's day and week chips (`board.ts dayTabsHTML`) and the edit
 week's day name (`html.ts`, `.dow.crewday`) are `role="button"` `tabindex="0"` stops pressed by Enter and Space (`SchedBoard.tsx`
@@ -3783,7 +3856,13 @@ moment it appears") so the frozen callsign column's own sticky-left works
 inside it. `z-index:55` sits under the top bar's 60. A click on a heading in the
 bar still sorts, and in Edit quals a heading pressed in the bar drags its column
 as the table's own does ([QUALS-PINNED-HEAD-NO-DRAG], 11 Nov 26 — pinned by
-`e2e/geometry.spec.ts`, its last block). Browser-only — jsdom has no layout, so the mirror never mounts
+`e2e/geometry.spec.ts`, its last block), and its ✕ removes its column through the
+table's own removal — the rules' columns ask first ([QUALS-PINNED-X-DEAD],
+23 Dec 26 — pinned there and in `src/ui/quals-pinframe.test.tsx`). In either
+heading row a ✕ pressed within 500 ms of the last ✕ press that did something
+does nothing at all (a double tap took two columns off, or answered "remove?"
+unread), and so does the click of a press that ended another pointer's column
+drag; both are asked once, in `delQual` (`quals.test.tsx` too). Browser-only — jsdom has no layout, so the mirror never mounts
 there (`quals.test.tsx` pins its absence); the freeze is verified on the live
 view at desktop and phone widths.
 
@@ -5397,7 +5476,9 @@ header keeps its true count" — and the D469 / D471 / D472 / D475 note that sto
 - **Hide a specific warning — Mute a specific check (owner, Aug 26; 29 Aug 26 "both are in sync"; `[WARN-HIDE-KEPT]`,
   D469 / D471 / D472 / D475, 1 Oct 26 — the approved picture is `docs/mock/warn-hide.html`).** Each row of the board's
   issues panel (`board.ts boardWarnHTML`, `.wln`) and of Edit Schedule's day list (`html.ts dayWarnHTML`, `.witem`)
-  carries a `✕` (`data-woff`); a scheduler's tap hides THAT warning.
+  carries a `✕` (`data-woff`, and `data-wkey`: the warning's own key, by which the tap finds it — never by its place in
+  the list, which a box saved on the way to the ✕ moves, 23 Dec 26); a scheduler's tap hides THAT warning, or, once it is
+  no longer raised, none, and says so.
   - **Kept with its day, for everyone, until someone flags it again (D469):** the hide rides the day's saved row and is
     read back at every boot and week load; a sign-in does not clear it. One set for the board and Edit Schedule
     (`state/view.ts WARNOFF` — the working copy's hides), so a hide on either shows on both, and Undo takes it back from
@@ -7074,10 +7155,18 @@ and the drag window; chat 197, the three code reads' finds, pinned by `leavewar/
 by `leavewar/ui/msq-s4-posting.test.tsx` and `e2e/msq-s4-posting-leavewar.spec.ts`. Where the older text below says
 otherwise about the look or order, this paragraph wins; what each posting DOES is unchanged.
 
+**A window about a man stands only while he is on the war (his D4422, 23 Dec 26):** ticked SANS on Quals with "+ SANS" off
+he has no row, so his day window, his Post out or Post in window, a drag window holding him and a move of his records close
+at once and say nothing; nothing is posted, words typed on leave already there are kept on it (D1339), words for leave not
+yet placed go with the window, and nothing reopens when he comes back (`Matrix.tsx` `stands`).
+It stays for a man who keeps his row (posted out, archived, deleted, or "+ SANS" on) and under the midnight band (D2243);
+the person window needs no row (D1542). Pinned by `leavewar/ui/posting-already-sans.test.tsx` and
+`leavewar/msq-warfix-held-window-words.test.tsx`.
+
 The approved mock-up `docs/mock/post-out.html` §1 is the design of record (D299). On EVERY posting door — the bid sheet's
 PO (`po-*`), an existing posting's Post out sheet (`postout-*`), the drag selection's PO (`sel-po-*`) — the same row:
 the date once, in its own box ("PO from"); the short chips `leavewar/ui/OutcomeChips.tsx` — "Overseas Sqn" (the
-default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too); "Transfer to Sqn" was drawn greyed ("Comes with the
+default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too — nor for a man who is SANS already on the posting's day, his D2163: `outcomewords.ts noSansFrom` asks `engine/people.ts sansOn` of that day on all three doors — SANS by a tick or by a posting that has run, never by one still waiting, which the new posting replaces (`sansAheadFrom`) — and a posting stored as SANS keeps its chip lit; a SANS picked and then not offered, the date moved or he ticked SANS on Quals with the window open, counts as no choice in the chips, the line, the warnings and what is saved, and is lit again when it is offered again (`outcomeOffered`, worked out each time the window is drawn); pinned by `leavewar/ui/posting-already-sans.test.tsx`); "Transfer to Sqn" was drawn greyed ("Comes with the
 shared database", D281) and is LEFT OUT altogether until the Transfer step (his D2659, 26 Nov 26), so three chips for an aircrew man, two for ground crew; ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
 suspended." — the account named only when he has one; "archived on Quals" until Quals lost its archive, D310); the button just "Post out" (D300; "Post in" likewise). Tapping
 the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **A Delete
@@ -9583,6 +9672,37 @@ no label. It marks which columns the squadron may bid on. The contract:
 
 Pinned in `e2e/leavewar.spec.ts` (real-browser: the box frames 1 Jan – 31 Mar
 with its left edge on the Jan 1 column, and clears when bidding closes).
+
+## The line where each month starts on the Leave War grid (D3022, D3024 — [LW-MONTH-EDGES], 23 Dec 26)
+
+Drawing of record: `docs/mock/2026-12-01-month-edges/` (`m-E-*`, `i-E-*`). A line 2px wide, the Leave War's cyan at 60%,
+stands at the left edge of each month's first day, from the date row's top to the grid's foot, on a phone and a desktop.
+No tint, no box, and still no month band over the dates (D1257).
+
+- **It is never part of a day box.** One overlay, `.lw-monthlines`, beside the open-bidding outline in `.mx-wrap`; no border,
+  margin or padding, so no box's width or height moves. An unseen box at the grid's left edge holds one plain 2px box a
+  line, made and placed by `Matrix.tsx placeMonthLines`, never through React, so a month drawn mid-scroll does not
+  re-render the grid. Never one element's shadows: they paint as one area as wide as the year (`performance.md` §E). It
+  runs wherever `measureBidBox` does: a change that moves a day column, or anything above the date row (`stripH`, the month
+  buttons' height, set a moment after a zoom), without one of that effect's signals must call it, for the outline and the
+  lines alike.
+- **Which months.** The dates marked `th.mstart` (a 1st, save the period's first day) and the left edge of the right-hand
+  placeholder, where the next undrawn month will start: its line is there before the month is, and does not move when it
+  lands. Inside a placeholder there is none — the widths there are estimates.
+- **The pinned date row** covers the overlay, so its copy draws the same 2px on `th.mstart` (`::before`, divided by `--lwz`).
+  A closed date's dimming (.45) dims its line in
+  the pinned row a little; it is drawn full there to make up for it.
+- **Layering.** `z-index: 1`: over the days, their boxes, the outline (a month opening for bidding shares the edge), the
+  hover ring and a picked block, as drawn; under every pinned column and group heading. A line wholly under the pinned names is not drawn at all
+  (`showMonthLines`, on the grid's own scroll: sums only, a write only to the line passing their edge), since rows of a
+  part-pixel height leave hairline gaps between the pinned cells and it would show through them (D1518). While a pinch or
+  Ctrl+scroll stretches the grid the names lie in the grid's layer, under the lines, so `stretchMonthLines` cuts the line
+  at the names' edge until the lift, worked out from the stretch the pinch hands it (`pinchzoom.ts onStretch`), nothing
+  measured (D991).
+- **Nothing is placed while the fingers are down**, the lines or the outline: a month drawn, a change or a resize then would
+  measure stretched dates. They stretch with the grid and are placed once at the lift or a cancel, at rest, whatever the zoom.
+
+Pinned in `e2e/monthline-leavewar.spec.ts`, read off the picture.
 
 ## The Leave War grid draws a window of months (3 Sep 26)
 

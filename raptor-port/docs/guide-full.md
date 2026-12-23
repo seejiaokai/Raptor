@@ -179,6 +179,10 @@ the post-build code inspection.
 
 ### Brainstorming is the heavy path
 
+**Since 23 Dec 26 (D4390)** the guide asks for his approval of a design first only when the job is big or its shape is
+unclear, and its written spec and plan apply only where the risk test ("Match the process to the risk") calls for them.
+The text below is history where it says the guide always demands both.
+
 **`/brainstorming` overrides this section, and usually should not.** That
 skill mandates a committed spec document and then a task-by-task
 implementation plan — the HEAVY path. For a list of concrete asks ("rename
@@ -244,7 +248,8 @@ barely more than one.
 ### Models
 
 - **SUPERSEDED 22 Dec 26 by Model C (D4340 to D4345), stated in `../.claude/rules/decisions/how-we-work.md` §Models and readers:**
-  Opus 5.6 plans, builds and fixes at every risk; Sonnet 5.6 walks, a fresh Opus too on medium and high risk; Astra reads
+  Opus 5.6 plans, builds and fixes at every risk; Sonnet 5.6 walks (until he says to go back to Sonnet, a fresh
+  Opus does its walks, D4365), a fresh Opus too on medium and high risk; Astra reads
   code at every risk, with fresh Opus readers by risk; a fresh Fable is called when a fix fails once or a design is wrong.
   The bullets below are history where they differ.
 - **NARROWED since — who is called now (D1734, 7 Nov 26; D1760, D1761 and D1770, 8 Nov 26):** Astra is the standing
@@ -296,7 +301,8 @@ barely more than one.
 
 ### Delegate frugally
 
-**Model choice now follows Model C (D4340, D4345):** Opus at every risk, Sonnet for walks, checks, chores and small fixes; Opus
+**Model choice now follows Model C (D4340, D4345):** Opus at every risk, Sonnet for walks, checks, chores and small fixes (its
+walks are a fresh Opus's until he says to go back to Sonnet, D4365); Opus
 drafts the app's words and a different fresh Opus helper adjusts them. A Fable helper is started with its model named. Where the
 older text below says otherwise, these win.
 
@@ -308,7 +314,8 @@ older text below says otherwise, these win.
   code-writing on sonnet — stands only if he later reopens cheaper helpers.
   *(1 Oct 26, D476: he has opened ONE trial — a Sonnet 5.5 walker beside the Opus ones on the next walk; nothing
   else moves until he rules on its result.)*
-  *(D588, D595, D3472, D4342) Sonnet 5.6 walks the app, runs the checks and does document chores. The host checks
+  *(D588, D595, D3472, D4342) Sonnet 5.6 walks the app (a fresh Opus in its place until he says to go back, D4365),
+  runs the checks and does document chores. The host checks
   the results. Sonnet may build a small, fully specified fix — a rename, a test's title or a correction to a figure,
   date, pointer or list — and Opus reads the result. The job's own required reads still apply. No other build or fix,
   no plan, no wording of a ruling or working rule, no roll-call, no reading code for bugs or deciding whether a
@@ -497,7 +504,16 @@ of the log and of the OPEN notes stands.
 
 ## Build & verify
 
-### The Windows desktop is the only environment
+### The Windows desktop, and what runs elsewhere
+
+**What now runs away from his PC** (this narrows the 17 Sep text below, where they differ):
+- A live walk expected over about 15 minutes runs in Claude's cloud, and so does a shorter one whose wait for his PC is known
+  to be over 5 minutes or reaches 5 (D4424). Fit, wrapping, exact looks and failed starts stay on his PC.
+- A finished desktop walk script goes to GitHub's Windows machines when his PC will not be free within about 2½ minutes or
+  the wait cannot be known (D3993).
+- Heavy test runs go to GitHub first (`../.claude/rules/shipping.md` §The checks).
+
+The rules in full: `../.claude/rules/decisions/how-we-work.md` §Checking the running app.
 
 > **ENVIRONMENT (owner, 17 Sep 26): the WINDOWS DESKTOP is the only place work
 > happens.** He remote-controls that same session from his phone — the phone is

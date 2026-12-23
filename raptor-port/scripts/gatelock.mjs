@@ -167,6 +167,18 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
  * the whole command for exec unless named. A successful release records how long it took beside the lock folder,
  * and the expected end uses the median of the same kind's last five successful holds. No kind, no history, or past the
  * expected end: unknown. A broken (dead or stale) lock is not recorded — its length is not a run's. */
+// What a chat reads while another holds the PC: the guard's refusal and `status` both say it, so neither sends it to
+// wait (his "yes to both", 23 Dec 26: a chat that knew D4424 waited because the guard said only "retry").
+export const HEAVY_ELSEWHERE = 'Heavy checks go to GitHub first (D3994): the pull request\'s own run, or '
+  + 'raptor-port/scripts/ci/tests-send.mjs for several unit test files.'
+export const ELSEWHERE = 'Do not just wait. A live walk expected to take over about 15 minutes, and a medium- or high-risk '
+  + 'walk\'s extra Opus walker, go to Claude\'s cloud at once. A shorter live walk goes there when its wait is known to be '
+  + 'over 5 minutes or reaches 5, counted from the first refusal, an install or a build for it included (D4424): '
+  + 'raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md. A finished desktop walk script goes to GitHub '
+  + 'when this PC will not be free within about 2½ minutes or that cannot be known (D3993): '
+  + 'raptor-port/scripts/ci/walk-send.mjs. ' + HEAVY_ELSEWHERE + ' The rest tries again here once this check finishes: a '
+  + 'lone build, install, unit test file or browser test, a phone script or one still being written or fixed, a look at fit, wrapping or '
+  + 'exact looks, and any walk the cloud or GitHub refused or did not start.'
 export const historyFile = (lock = LOCK) => process.env.RAPTOR_GATE_HISTORY || `${lock}.history.jsonl`
 export const kindOf = s => { const m = s && /^kind: (.+)$/m.exec(s.owner); return m ? m[1].trim() : null }
 const startedOf = s => { const m = s && /^started: (.+)$/m.exec(s.owner); const t = m ? Date.parse(m[1]) : NaN; return Number.isFinite(t) ? t : null }
@@ -627,6 +639,9 @@ async function main() {
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
       console.log(`held by ${s.owner.replace(/\n/g, ' · ')} (${Math.round(s.ageMs / 60000)} min) — ${when}`)
+      // Only for another chat's live check: never this chat's own, a dead one, or the merge lock (it holds no work back).
+      const own = sessionOf(s.owner) !== 'unknown' && sessionOf(s.owner) === mySession()
+      if (!own && !breakReason(s) && basename(LOCK) !== '.raptor-merge-lock') console.log(ELSEWHERE)
     }
     if (state) {
       console.log(`places: ${12-state.free} held, ${state.free} free, 2 held back · light: ${light.length}/4 · browser tests: ${state.tests}/8`)

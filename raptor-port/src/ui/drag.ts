@@ -711,6 +711,8 @@ export function touchDragBusy() { return !!TD }
    is let go before it arms (cancelTouchHold) — otherwise the puck would lift out from under a zoom. */
 export function touchDragArmed() { return !!(TD && TD.armed) }
 export function cancelTouchHold() { if (TD && !TD.armed) tdClear() }
+/* the puck in the hand is put back where it came from, nothing written (ui/pagemove.ts) */
+export function dropDragInHand() { tdClear(); DRAG = null; dndOff() }
 function tdScrollerFor(el: any) {
   let n = el
   while (n && n !== document.body && n !== document.documentElement) {

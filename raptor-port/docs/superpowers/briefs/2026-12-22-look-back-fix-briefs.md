@@ -64,7 +64,7 @@ could go ahead alone and what it would cost; do not start it unasked.
     roll-call (D4059). Roll-call and door check, scenarios by Astra and a fresh Opus. The walk: a fresh Opus with
     Sonnet's brief, alone signing off, and a second fresh Opus with the Opus walker's brief, not signing off (D4365;
     Sonnet again once he says so), phone and desktop, with Undo, Redo and reload. Which walk goes to
-    Claude's cloud and which stays on his PC is D4370, its start D4368: read the how-to afresh on the day,
+    Claude's cloud and which stays on his PC is D4424, its start D4368: read the how-to afresh on the day,
     `git show origin/main:raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md`.
 11. **Reads.** These jobs join the multi-squadron batch, so its seats apply (the agent's reading of D4341): seven on
     the first and last read and on any larger round such as a redesign, four on the small fix rounds between, all fresh
