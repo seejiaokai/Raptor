@@ -26,3 +26,15 @@ Put to him about 19:50 (23 Dec 26, chat 541), after both reads of the fourth des
 - **B:** fix it first, all tests again and a fresh reader, about 2 hours.
 
 **His answer: *"A"*** (23 Dec 26, to chat 541). The rule is D4385.
+
+## Question 3, the same night: two small changes after his first sign-in
+
+**What happened first.** He signed in at 21:34 (23 Dec 26). The run printed `STOPPED FORM A 0`. The note: every step of the sign-in went as on 21 Dec, and the stop then refused the form of one of the database's three answers; it does not say which. Seen by him: after "stay signed in" an error page with Reload (the browser's own page for the front page the stop refuses, expected), a new small tab (the reads' tab, expected), then the window closed. The sign-in was cleared from his PC.
+
+**Put to him about 21:42,** told that the agent's best guess, not proved, is the user list: the test refuses the whole list if any account has a blank name or email, and Microsoft's built-in accounts may have those. May the agent make two small changes before his next try?
+1. The note says which answer was refused and why, in fixed words only, never his names or values.
+2. A blank name or email in the user list no longer stops the run. Told that this is slightly looser; this check does not use names or emails; his own account must still match by its id, appear once and be switched on.
+
+Recommended yes: built and tested that night, a fresh Opus and a fresh Fable read it before he signs in again, Astra not needed for this one. Told that his next try would be the next evening, because the week's Fable allowance was 94% used until 24 Dec, 5 pm; and that the next try could stop again if the guess is wrong, the note then saying what to fix.
+
+**His answer: *"yes do it tonight"*** (23 Dec 26, to chat 541). The rule is D4386.
