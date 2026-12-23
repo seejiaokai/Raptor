@@ -62,10 +62,9 @@ export function strayCd(text, cwd = process.cwd()) {
   return null
 }
 /* A file named as a program that Windows' shell does not run: it opens it in whatever program is set for that ending, goes on at once, and
-   ends well, so a script that never ran counts as passed. The same on every system: one rule, one table of tests. A setting typed in front
-   (`A=x.txt node …`) is no program: Windows' shell says so itself, and fails. */
+   ends well, so a script that never ran counts as passed. The same on every system: one rule, one table of tests. */
 const program = words => /^\d?>/.test(words[0] ?? '') ? program(words.slice(/>$/.test(words[0]) ? 2 : 1)) : (words[0] ?? '').replace(/>.*/, '')
-const notRun = text => stepsOf(text).map(program).find(name => !/^\w+=/.test(name) && /\.[A-Za-z]\w*$/.test(name) && !/\.(?:exe|com|cmd|bat)$/i.test(name))
+const notRun = text => stepsOf(text).map(program).find(name => /\.[A-Za-z]\w*$/.test(name) && !/\.(?:exe|com|cmd|bat)$/i.test(name))
 /* How a script file must end where a check in it fails: said by every answer that sends a command to one. */
 const ENDS = 'where a check that fails must still end it (&& in Bash, and in a .ps1 the line if ($LASTEXITCODE) { exit $LASTEXITCODE } after each)'
 
@@ -75,6 +74,9 @@ export function howToStart(words) {
   if (words.length === 1 && /\s/.test(words[0]) && !isFile(resolve(words[0]))) {
     const odd = unlike(words[0]), drive = strayCd(words[0])
     if (!odd && drive) return no(`a quoted command line is run by the system's own shell, and Windows' shell keeps a folder for each drive: from another drive a cd to ${drive} goes nowhere and says nothing, so the check after it would run in the wrong folder. Give the launcher the folder instead: --in "<the folder>" before the --, or put the command in a script file.`)
+    // A setting in front (`A=1 node …`) Windows' shell takes for the program's name, or for a word of its own (PATH, TITLE), which starts nothing.
+    const setting = odd ? undefined : stepsOf(words[0]).map(program).find(name => /^\w+=/.test(name))
+    if (setting !== undefined) return no(`a quoted command line is run by the system's own shell, and Windows' shell sets nothing by ${JSON.stringify(setting)} in front of a program. Put the command in a script file, ${ENDS}, and give the launcher the file.`)
     const file = odd ? undefined : notRun(words[0])
     if (file !== undefined) return no(`a quoted command line is run by the system's own shell, and Windows' shell does not run ${file}: it opens it in whatever program is set for that ending, and calls that a success. Typed in the Bash tool, put bash in front of a Bash script; give a .ps1 to the launcher by itself, with no quotes round the whole line.`)
     return odd ? no(`a quoted command line is run by the system's own shell, not by yours, and Windows' shell reads by other rules: a ' is a letter to it, it stops at a line end, a ; joins nothing, and behind a pipe a check's result is lost in any shell (send its output to a file with > instead). So only what every shell reads alike is taken (plain words, "quoted words", && between checks, > to a file), and this one holds ${JSON.stringify(odd.sign)} after ${JSON.stringify(words[0].slice(Math.max(0, odd.at - 40), odd.at))}. Put the command in a script file, ${ENDS}, and give the launcher the file: bash "<the file>", or "<the file>.ps1".`)

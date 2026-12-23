@@ -721,7 +721,11 @@ test('cause A: a quoted command line is taken only where every shell reads it al
 test('cause A 3: a file Windows would open instead of run, named as a program inside a quoted command line, is refused', async () => {
   const { howToStart } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
   for (const c of ['./check.sh && ' + T, T + ' && D:/x/check.sh', '.\\check.ps1 && ' + T, '"D:/a b/check.ps1" && ' + T, T + ' && run.mjs x', 'check.sh one', './check.sh>out && ' + T, './check.sh> a.log && ' + T, '>a.log ./check.sh && ' + T, '> a.log 2>b.log ./check.sh']) assert.match(howToStart([c]).refused ?? 'taken', /^gatelock: [^]*Windows' shell does not run [^]*calls that a success[^]*Typed in the Bash tool, put bash in front of a Bash script; [^]*give a \.ps1 to the launcher by itself[^]*Nothing ran\.$/, c)
-  for (const c of ['bash ./check.sh && ' + T, 'npm.cmd run a && ' + T, '"C:/Program Files/nodejs/node.exe" a.mjs && ' + T, 'node_modules/.bin/vitest run a && ' + T, 'node a.mjs "x && y.sh" && ' + T, 'cd ../x.y && ' + T, 'OUT=D:/x/out.txt ' + T, 'vitest>out.log && ' + T]) assert.equal(howToStart([c]).refused, undefined, c)
+  for (const c of ['bash ./check.sh && ' + T, 'npm.cmd run a && ' + T, '"C:/Program Files/nodejs/node.exe" a.mjs && ' + T, 'node_modules/.bin/vitest run a && ' + T, 'node a.mjs "x && y.sh" && ' + T, 'cd ../x.y && ' + T, 'vitest>out.log && ' + T, 'node a.mjs OUT=1 && ' + T]) assert.equal(howToStart([c]).refused, undefined, c)
+})
+test('cause A 4: a setting typed in front of a program inside a quoted command line, which Windows never sets, is refused', async () => {
+  const { howToStart } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
+  for (const c of ['A=1 ' + T, T + ' && OUT=D:/x/out.txt ' + T, 'PATH=./node_modules/.bin vitest run', '>a.log A=1 ' + T]) assert.match(howToStart([c]).refused ?? 'taken', /^gatelock: [^]*sets nothing by [^]*script file, where a check that fails must still end it[^]*Nothing ran\.$/, c)
 })
 test('cause A 2: a cd to another drive inside a quoted command line, which Windows leaves undone without a word, is refused', async () => {
   const { strayCd, howToStart } = await import('./start-words.mjs'), D = 'D:\\work\\copy', T = 'node --test a.test.mjs'
