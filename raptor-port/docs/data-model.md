@@ -695,7 +695,7 @@ Today the rows `settings/seen:<pid>`, holding each squadron's cursor under `unit
 | `inputId` | ref Input | no | the input a line is about |
 | `subjectPersonId`, `subjectField` | ref Person, string | no | a Quals line's person and which of his details (`sub`, `fld` — kept by id, so a rename or a reused callsign never mixes two men); an absence line's person (`sub`); the hand-over line of an input of one (`fld` = `whose`, `sub` = the person it was handed to — 13 Oct 26) |
 | `inputIds` | ref Input, many | no | every input a war decision is about (`iids` — a move re-files the moved day as a new record) |
-| `days`, `wasDays` | date, many | no | the exact days after / before when they are not one run (`days`, `wdays` — a gap day is not touched) |
+| `runs`, `wasRuns` | date pair, many | no | the exact days after / before when they are not one run, as runs: the first and last day of each (`runs`, `wruns` — a gap day is not touched). Never one row a day: an input may run to 31 Dec 9999. (Until 23 Dec 26 a list of days, `days`, `wdays`: demo data, nothing to migrate) |
 | `byName` | string | yes | `who`, from `HOOKS.whoami()` |
 | `weekId` | ref ScheduleWeek | no | |
 | `dayIndex` | int | no | null for a structural edit |
@@ -1899,7 +1899,13 @@ squadron are judged by whose they are:
   and a line kept, rewritten or deleted inside a person's command needs, in the line's squadron, admin from an admin and
   home or rights there from anyone else; the squadron in view is asked as well, and a line its giver may file in neither is
   not kept — a View right writes nothing there (job 2, 19 Nov 26: Astra 5); a line naming nobody (an Undo's own line) its
-  giver may not file in view goes to an admin's or a member's own squadron (the fix read, 1). At the database step the `EditLog` table takes a unit column and the same rule.
+  giver may not file in view goes to an admin's or a member's own squadron (the fix read, 1). **One thing more is let in
+  (23 Dec 26, D3461: a change and its Undo meet in one list): an Undo's or a Redo's OWN line is kept in the squadron its step
+  was told in, though the presser holds no rights there now** — Ranger's change told in 142, then he is 149's and presses
+  Undo. Only when all six hold (`state/perms.ts elogReversalOk`, the one body asked by the writer and by the write guard):
+  the command running is the Undo list's own restore; the line's steps include the step it takes back; a line of that step
+  was kept in that squadron; every day it names lies inside the days those lines named there; its maker is the person signed
+  in; it names no person, no input and no place on the schedule. It lets him write one line and read nothing. At the database step the `EditLog` table takes a unit column and the same rule.
 - *An admin's bell lines and read records* (his D2194): a `Notice` addressed to another person, and another person's
   `EditLogSeen` / `LeaveApprovalsSeen` / `AccessRequestSeen` row (the last judged by its account's person;
   job 2, 19 Nov 26: SEC-1; a `NoticeSeen` row left this list on 24 Nov 26 — its owner alone writes it, whoever runs the

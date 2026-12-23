@@ -1316,6 +1316,13 @@ counts), `ui/changesopen.ts` (the opener), `ui/floatwin.ts` (the chrome it share
 `state/changes.ts` (new to you), `state/changelines.ts` (the lines the cell funnels never see), `engine/editlog.ts` (the
 history).
 
+- **One line may name several inputs, and days with a gap between them** (two leaves re-worded in one press; 23 Dec 26, round
+  15). So every reader asks one answer which input a line is about on the day looked at (`engine/lineinput.ts lineInputOn`):
+  the line's own man's, standing on that day. The tap opens THAT day's leave; the line stands under that leave's item; with
+  no such input there now, the line is listed and is no button; its title still says whose it was and what, from the line.
+  The gold dots, the bubble, "To go out"'s who and when, the phone's hint and the Leave War's person window ask the same.
+  A day between two of a line's runs shows nothing of it. Pins: `state/history-readers.test.ts` (a reader that takes a
+  line's first input, or its outer edges, by hand fails there).
 - **The window** — the ALL AVAIL window's pattern (D167, D38–D41): moved by its six-dot grip, resized by its corner on a
   desktop (380 × 560 to start, top right), the full-width bottom panel on a phone (12px margins, 62% tall — moves, does
   not resize, D77); the schedule behind stays usable. Like the ALL AVAIL window it never opens over the board's preview

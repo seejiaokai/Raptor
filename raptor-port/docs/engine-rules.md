@@ -4531,7 +4531,8 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   save wins, as for every record in the app (Fable F10 / Astra DP-01 — declined here, filed under `[DB-READINESS]`).
 - **Week-safe** — every line keeps its CALENDAR day (`date`, ISO), taken when it is written (`dayIso(CURWEEK, di)`); an
   absence line keeps its span after (`date`–`end`) and before (`wdate`–`wend`) and shows on both, never between (Astra
-  DP-05). `elogFor` / `elogAllFor` answer only for the loaded week's day.
+  DP-05), and, where its days are not one run, the runs themselves (`runs`, `wruns`: first and last day of each, never one
+  entry a day, since an input may run to 31 Dec 9999). `elogFor` / `elogAllFor` answer only for the loaded week's day.
 - **`seq`** — a number that only rises, kept across a reload: the line's identity, what "new to you" points at
   (`state/changes.ts`, the per-person seen record `changeseen`, one command `changes.seen`, own entry only).
 - **2,000 lines** (was 400), the oldest first to go.
@@ -4548,7 +4549,7 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   a door that knows why hands its reason in (`elogReason`). The inputs' own call-site sentences went (Astra DP-03); the
   accept door writes nothing of its own: the catch-all command it runs diffs every input, so the subscriber says the filing
   once (a second writer, `logFiling`, doubled it and went — Fable's final read, F1). Undo and
-  Redo write their line at the global undo's success, on every day the step touched (`logReversed`, Astra DP-04); a
+  Redo write their line at the global undo's success, on the days the step's own lines name (`logReversed`, Astra DP-04; below); a
   sign-off signed or cleared writes its own, inside its command. **Added by Fable's scenario design (28 Sep 26):** a bid an
   input takes away (filed over it on the Inputs page, the board or an edit window — the Leave War's gate removes it inside
   the INPUT's command) is a line of its own, "Leave War · Ranger · LL 2 Feb: bid taken away — an input covers it"
@@ -4567,18 +4568,37 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   they are (`warInputLines` — Fable F2, FF1, FF3; Astra's read of the fixes, 01); a move names each landed piece whole and
   the days it came from ("2 Feb–3 Feb → 3 Feb–4 Feb" for a two-day leave slid one day — Fable G1); the line points at the
   record holding the days it is about (never a split's untouched remainder) and keeps every record of the decision
-  (`iids`), and keeps its exact days when they are not one run (`days`, `wdays`), so a gap day between is untouched
-  (Astra R3-01–03, Fable G2–G3). **WHAT AN INPUT SAYS — its remark, its till date, its documents — is told by the DAY,
-  never by the record (`wordLines`, 23 Dec 26, round 15):** each half-day an input held before the command is asked what
-  stands there now, and the old value is told on exactly the days that held it. What stands there, the first that answers:
-  where a Move took the day; the same record if it still holds the half; an absence or a bid that came to that half in this
-  command (`newcomersOf`; absences only, since two meetings may share a morning); the same record wherever its days are now;
-  nothing, and the delete's own line tells it. So a join, a cut, a refusal back to a bid and a re-filing are all one rule,
-  and no door has a case of its own. One man's days of one kind of absence with one old value going the same way are one
-  line, its exact days in `days` when they are not one run; any other input keeps a line of its own. Each squadron is told
-  its own days (`elogUnitFor`, D2243), and an Undo or Redo of a step told in two squadrons is told in each on the days that
-  squadron heard of, and on any day neither did (`elogStepUnits` keeps each step's lines' days). Not built: naming the half
-  in the line. An input shared by men of two squadrons is told in the first man's history alone.
+  (`iids`), and keeps its exact days when they are not one run (`runs`, `wruns`), so a gap day between is untouched
+  (Astra R3-01–03, Fable G2–G3). **WHAT AN INPUT OR A BID SAYS, its remark, its till date and its documents (`wordLines`,
+  round 15, 23 Dec 26; the plan `superpowers/plans/2026-12-23-lw-round15-history-one-subject-plan.md`):** one line a change,
+  on exactly the days that said the old thing (D263).
+  - **What an old part became is DECLARED, never worked out from hours or dates.** Every body that re-files a record under
+    a new id says so as it does it: `noteBecame(old, new)` (`leavewar/state/moved.ts`; from the engine, `HOOKS.became`).
+    Seven places: the war's gate cutting an input, an approval (a bid made leave, and the leaves it joins), the refusal back
+    to a bid, a bid re-typed in its cell, one man's part of a shared input, and the two pieces of a split medical (the
+    medical, and the leave it cuts). `becameIn` follows the notes of the
+    command being told; a record with no note became itself, or nothing, and then its delete's line tells it. A new body that
+    copies a record under a new id must say so: `state/history-relation.test.ts` finds every such place in the code.
+  - **A waiting bid's documents are told as a leave's are** (D3247). Its remark and its till tick are not, until he answers
+    (the plan's Q2): one switch, `BID_TELLS_REMARK_AND_TICK`.
+  - **One line for one change:** one man's days of one kind of absence with one old value going to one new value. Any other
+    kind of input keeps a line of its own.
+  - **Each squadron is told its own days, under a man who is its own there** (`tellDays`; D2243, D663): a line across the
+    day a man changes squadron is two lines, and an input shared by men of two squadrons is told in both. The dates, times,
+    kind, hand-over, put-in, taken-out and deleted lines and a bid's Move all go through this one teller. A person who may
+    write in one squadron alone gives one line there (the plan's Q1).
+  - **An Undo or a Redo is told where its step's lines were, squadron by squadron and day by day** (`elogStepUnits`), and on
+    no other day; only a step that told nothing (a bid placed) falls back to its records' days. Its line is kept in the
+    squadron its step was told in even where the presser holds no rights there now, on six conditions in one place
+    (`state/perms.ts elogReversalOk`, asked by the writer and by the write guard).
+  - **A reader never takes a line's first input for "its input", nor its outer edges for "its days"**
+    (`engine/lineinput.ts`: `lineIds`, `lineNames`, `lineInputOn`; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
+  - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any
+    test it works out from the saved records what the history should say, and fails on a false, missing, doubled or
+    misplaced line. A new saved collection does not compile until it answers there.
+  - Not built: naming the half in the line; the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
+    `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`. A half-day bid reads "LL (AM)" in every line (D1525).
+  **More of what one line says:**
   A posting set, changed or taken back
   is ONE line ("posting out 14 Oct · Overseas Sqn", "posting out changed · 14 Oct → 21 Oct", "posting out taken back",
   "posting in …" — `postoutLines`, F4), decided by WHOSE act the command is: the posting command (`lw.postout` — its
@@ -4599,7 +4619,7 @@ Who changed which detail, when, and what it was before. Distinct from
 attribution); this is a per-key record with a name and a clock on it.
 
 `ELOG = {rows, cap, next}`, each row
-`{seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, key, lbl, from, to}` — a ring buffer, oldest dropped (the
+`{seq, t, who, pid, di, date, end?, wdate?, wend?, runs?, wruns?, iid?, iids?, sect?, key, lbl, from, to}` — a ring buffer, oldest dropped (the
 cap: 2,000 since `[DRAFT-PENDING]`; it was 400 while the log lived only as long as the tab).
 
 **The rows' keys move with the key space** (audit, 12 Aug 26). A delete or
