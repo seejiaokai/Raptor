@@ -1,7 +1,7 @@
 # [INTIME-ONE-RULE] — the design and the plan (chat 553, Opus, 23 Dec 26)
 
 **Status:** read blind by a fresh Fable and a fresh Opus, both READY WITH CHANGES; MENDED in section 11, which wins over sections 1 to 10 wherever they differ. Not approved. High risk (crew rest, the flying count, OIL, what is published): FULL check.
-**Rulings built:** D4444 to D4449 (scheduler). **Bound by:** D4317, D4318, D4319, D4353, D4404, D4405, D4406, D4407, D4409,
+**Rulings built:** D4444, D4445 and D4456 to D4460 (scheduler; the last five replace D4446 to D4449). **Bound by:** D4317, D4318, D4319, D4353, D4404, D4405, D4406, D4407, D4409,
 D4423, D4425, D500, D501, D503, D505, D509, D1648, D1995, D2022, D2064. His words and each question as put:
 `../briefs/2026-12-23-intime-night-his-words.md`. The two advices: `../briefs/2026-12-23-timing-rules-fable.md`, `-opus.md`.
 
@@ -276,7 +276,7 @@ The one: `VL IN TIME | BRIEF 1020 | 0900` now gives a line `0900` for the whole 
 
 **The join.** 11. A row naming a new formation also stops under a line with a time and words of its own (`DOORS 0900`), but for a row that says IN TIME and has no time (F4).
 
-**The note.** 12. The 8 hours: from the first take-off among the formations that use that line, none cancelled (F14, O14). 13. While he types, only what is told at once shows; the
+**The note.** 12. The 8 hours: a whole wave's line from the wave's first take-off (his words, D4456), a line naming formations from the first of theirs, none cancelled (F14, O14). 13. While he types, only what is told at once shows; the
 rest when the box is left (O15). 14. In the table's third row, TBC gets no note.
 
 **The box** (`textedit.ts`)
@@ -295,9 +295,8 @@ OIL, the sort and the header, each caller with `BRIEF RU 1020`; a look back pass
 Traffic, an in-time's ✕, Enter, Escape, Undo; a published day; `sc`, `SC 1`, nothing, NIGHT WAVE; over AVALON; the board's list after it.
 **Words to change too:** the Logic page's "its first clock is used" (a test pins it), `ui-contracts.md` "The first clock wins", `remarks-vocabulary.md` (BRIEF switches a rule).
 
-**To him, in place of section 8:** (1) the notes' words, the wait for a take-off, and quiet while typing. (2) `IN TIME 0600`, RU off 14:30: recommended, no note. (3) RU with a rally only and
-`RU BRING NVG`: recommended, no note unless it says IN TIME. (4) In a line about a brief only, does any time count: recommended, no. (5) `STEP 1155` or `T/O 1240` on a row of its own puts
-RU in at that time, as today: recommended, passed over like a brief's. (6) BB typed: recommended, turns the wave (the board's list has no BB: D4448's reading says it has). (7) His own, 23 Dec: the
-formation bold too.
+**His answers (23 Dec 26, evening: *"Ohh yes agree"*), in place of section 8:** D4456 (the whole wave's 8 hours), D4457 (a rally in the R box), D4458 (a line only about a brief, a step or
+a take-off; STEP and T/O are read as BRIEF is, in points 2 to 4 too), D4459 (BB), D4460 (the formation bold with its time, drawn first). They replace D4446 to D4449 wherever this plan names those.
+**Still to him, with the drawing:** does a wave turned into BB hide its in-time lines, as SC does (D4425's open reading; recommended yes); the notes' words, the wait for a take-off, the quiet while he types; and D4460's look.
 **Told, no answer needed:** a wave with a B or R typed still flies once turned SC, so it stays in the flying count (F11); a brief-only line sorts last; `BRF` and `PREBRIEF` are no BRIEF.
-**Silent still:** `VL IN TIME 0800 CHANGED TO 0900`; `VL/RU IN TIME 0900/1000`; `IN TIME 0900 RU BRING NVG` on one row (VL none); `VL IN TIME STEP 1200` (12:00, until question 5).
+**Silent still:** `VL IN TIME 0800 CHANGED TO 0900`; `VL/RU IN TIME 0900/1000`; `IN TIME 0900 RU BRING NVG` on one row (VL none); `VL IN TIME 0900 RU STEP 1200` (RU at 09:00).

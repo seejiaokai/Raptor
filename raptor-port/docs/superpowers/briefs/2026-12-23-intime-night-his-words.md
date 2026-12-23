@@ -81,7 +81,7 @@ the time it gives); drawn for him before it is built. It would widen D4423.
 
 ## Seven questions, six answered (23 Dec 26, evening, to chat 553)
 He asked *"What questions"* and was given these, a wave with VL off 12:40 and RU off 13:40, each with its recommendation and "To answer now: reply '2 to 7 as recommended', or give the
-numbers you'd change". **His answer, word for word:** *"Ohh yes agree"*, read as 2 to 7 as recommended (told to him at once). **1 waits for its drawing.**
+numbers you'd change". **His answer, word for word:** *"Ohh yes agree"*, read as 2 to 7 as recommended (told to him at once). **1 waits for its drawing.** Recorded: 2 D4456, 3 D4457, 4 and 5 D4458, 6 D4459, 7 D4460.
 - **1 (OPEN).** The new red notes: the wording of the two; waiting until the formation has a take-off typed; staying quiet while he types, apart from a time the app can't read, such as `10:0`.
 - **2.** "You type `IN TIME 0600` for the whole wave, but RU takes off at 14:30. That's 8½ hours for RU. Should RU get the 'more than 8 hours' note? Recommended: no. Measure from the wave's first
   take-off, since everyone is reporting together on purpose."
