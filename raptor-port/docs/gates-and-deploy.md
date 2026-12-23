@@ -419,7 +419,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   `--base HEAD --worktree`. To include committed changes and files recreated since deletion, use
   `--base origin/main --worktree`. A file still on disk is compared even if Git lists it as deleted.
   With `--worktree`, the guard can miss a file Git has been told to assume unchanged.
-- **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
+- **The Docs guard's time limit** is 15 minutes: 8 from 20 to 23 Dec 26 (D4259), then 15 again (D4445), since on a branch of
+  2,400 commits the inventory step alone passed five minutes. A timeout fails the check.
   With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
   parts. Keep the four parts under this limit: on a slow day (7 Dec 26) the self-test alone took 6 to 7 minutes in one process.
   The download took about 13 seconds. It keeps the history without old file contents. It leaves PNG, JPG and ZIP

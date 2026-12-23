@@ -114,3 +114,11 @@ His words: *"ok so i hand off? yes ill pick A"*
 - What was put to him, with three pictures (`D:/raptor-work/548/q20/img`): he is posting Hex out and has picked SANS; before the press SANS stops being a choice, for example because another admin ticks Hex as SANS on the Quals page. **A (recommended, his pick):** nothing is picked, and "Post out" stays dim until he chooses. B: it changes to Overseas Sqn by itself, and one press would archive Hex and suspend the account.
 - Rule line OWED before item 13b is built: by Opus, checked by a fresh Opus. It stands beside D2163, D3164 and D4433 (read those first).
 - Sent to chat 543 the same day.
+
+## 23 Dec 26, the two visible changes from the Escape work, to chat 556
+
+His words: *"Both as recommended"*. He was asked three things in one message, numbered: 1, the names panel below "Answer OIL" on a phone; 2, Filter in front of the Calendar window on Admin → Users; 3, the document check's limit back from 8 to 15 minutes; each with yes recommended. A minute later: *"As in 3 also as recommended"*, then *"All as recommended"*: yes to all three. The before and after pictures were sent to him twice, with a worked example each (`D:/raptor-work/556/escape`).
+
+- **1, yes.** The case: on a phone a swap on a weekend is left unanswered, the yellow bar "Not swapped, OIL not answered" stands at the top, and an empty seat is tapped. The names panel starts just below the bar; it covered the bar and the top buttons. Told: the list of names starts a little lower.
+- **2, yes.** The case: the Calendar window is open over Admin → Users and "Filter" is pressed. Its choices open in front of the Calendar; they opened behind it.
+- **3, yes.** Told: GitHub's check on the notes needs more than 8 minutes on this branch, so it is stopped before it finishes; he lowered it himself on 20 Dec 26 (D4259); the check stays as strict.

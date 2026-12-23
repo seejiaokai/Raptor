@@ -142,8 +142,8 @@ function step(name) {
   return hits[0]
 }
 
-test('workflow allows eight minutes and runs all four self-test parts before the gate', () => {
-  assert.ok(job.includes('    timeout-minutes: 8'), 'eight-minute limit')
+test('workflow allows fifteen minutes (his D4445) and runs all four self-test parts before the gate', () => {
+  assert.ok(job.includes('    timeout-minutes: 15'), 'fifteen-minute limit')
   const self = step('Self-test — the gate still catches a destroyed record')
   assert.deepEqual(self.slice(1), ['run: node raptor-port/scripts/docsize-selftest.mjs --parts 4'])
   assert.ok(steps.indexOf(self) < steps.indexOf(step('Inventory and ceilings against the base')))

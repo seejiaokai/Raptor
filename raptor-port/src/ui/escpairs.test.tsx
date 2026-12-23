@@ -289,7 +289,7 @@ describe('a window already up, asked to show something else with the Calendar op
 
 /* the Filter of Admin → Users opened behind a window that was up already: the strip it hangs in has a layer of its own (the read of 23 Dec 26).
    On a narrow screen the pinned box is the inner one, on a wide one the outer: both carry the number, and both give it back */
-describe('Admin → Users → Filter', () => {
+describe('Admin → Users → Filter (his D4444)', () => {
   const filter = () => press($('#page-admin [aria-controls="accFilterPanel"]'), 'Filter')
   const strips = () => [$('#accTop')!, $('#accTop > .od-topwrap')!]
   it('opened with the Calendar up: its strip stands over the Calendar while it is open, and no longer', async () => {
