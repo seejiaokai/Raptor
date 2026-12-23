@@ -464,8 +464,13 @@ A blind read of the build (`../briefs/2026-12-24-intime-blind-read-choosing.md`)
 | today's build | 298 | 136 | none | none |
 | the redesign, note off | 297 | 136 | none | none |
 | the redesign, note on | 297 | 136 | none | 3 |
+| the same, with the walk's signal (`lone`) in it, as it is to be built | 297 | 136 | none | 6 (and 8 of 139 awkward) |
 
 On the 604 lines written to break it (the reader's 433, Fable's 171): later with no note 68 today, 41 with the rules, **5 with the note**; left out with no note 58, 45, **13**. So most of the gain is the NOTE, and that is his to decide.
+
+**Corrected 04:33:** the first count of needless notes (3 of 300) was taken without `lone`; with it, 6 of 300. On the project's held lines it is 57 of 1,175 and on Fable's everyday lines 6 of 113 (its report, section 3). The page tells him "between 2 and 5 good lines in every 100".
+
+**From the page's reviewer, for the build of the note:** a line that names the formation (`0900 VL BRIEF CANX`) may not be told "can't tell who the 09:00 is for": it needs its own words, which he is then told ("VL: no in-time. The app can't tell if the 09:00 on In-time line 1 is an in-time. Check the line." is suggested); with three times or more "has two times" is false ("has more than one time"). `VL TO DO WX, IN TIME 0900`, the same slip in the other order, stays VL's under question 1's A as worded: ask him if he takes A.
 
 **Decided by the host:** the redesign is built, with the reader's two ready cures (its findings 4 and 8), the walk's signal (`lone`) as part of the same note, the BRIEF property's excuse tightened, and the cut's scraps tidied (a hanging `)`, EXCEPT). The close ways are kept inside the one search (the prototype reads every way in turn: too slow). One everyday line of the hidden half A gains an extra man by the new rules: found and mended without opening half D. Then hidden half D, a fresh blind read, what changed walked again.
 **His first:** question 1 (a name only mentioned, D504), question 2 (the note; it narrows D4458's "no red note" for a line that may be only about a brief), the note's words. **Agent's reading, to tell him:** `VL IN TIME 0830. IN TIME 0900` puts everyone else in at 09:00 (D500).
