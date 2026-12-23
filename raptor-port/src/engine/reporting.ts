@@ -154,7 +154,8 @@ export const stated=(t:number,short=false)=>hm24(t)+(t<0?short?' (prev day)':' (
    is the agent's guess, and it changes on his word. */
 export const EARLY_INTIME=480;
 /* THE NOTE FOR "NOT SURE" IS OFF: whether the app shows it at all is a question put to the owner, open on 24 Dec 26 ([INTIME-ONE-RULE], the plan's section 16): it says where a line has an earlier time than
-   the one the app uses, or a time that may be the in-time of a formation left with none. On, the Logic page needs its line too. */
+   the one the app uses, or a time that may be the in-time of a formation left with none. Before it is on: its heading in the
+   warning list (validate.ts WCODE) and its line on the Logic page, which go together (logic.test.tsx) and would now tell of a note nobody gets. */
 export const TELL_UNSURE:boolean=false;
 /* its words, each after the formation's name and a colon (docs/mock/2026-12-24-intime-two-questions/words.mjs) */
 export const UNSURE={

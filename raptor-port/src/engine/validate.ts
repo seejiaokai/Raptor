@@ -42,7 +42,6 @@ export const WCODE:any={DOUBLE_BOOK:'Conflict',DNIF_FLY:'Downchit + planned',LEA
   REPORT_ORDER:'In-time / Rally — timings out of order',
   REPORT_UNRESOLVED:'In-time — none found on a line',
   REPORT_EARLY:'In-time — more than 8h before take-off',
-  REPORT_UNSURE:'In-time — not sure on a line',   // told only once reporting.ts TELL_UNSURE is on; its words not yet read by the wording reviewer
   OIL_OLD_BLOCK:'Published before these seats counted — republish to credit them',
   /* the four OIL advisories printed their CODE as the heading ("OIL_UNPUBLISHED — …") —
      [HUMAN-RETEST] amendment re-test, walk W4-F5, 24 Sep 26; pinned in ui/amendretest.test.tsx */

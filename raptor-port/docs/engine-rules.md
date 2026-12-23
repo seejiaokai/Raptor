@@ -241,7 +241,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     (`STATES`, `WAYS`), so a pasted page is read by the lightest way found.
   - **The note for "not sure" is BUILT AND OFF: whether the app shows it is a question put to him (`reporting.ts TELL_UNSURE`; `REPORT_UNSURE`, its words in `UNSURE`).** On, it says
     where a line has an earlier time than the one used, or a time that may be the in-time of a formation left with none; it waits as
-    `REPORT_EARLY` does, never blocks and changes no reading. Before it is switched on: its line on the Logic page, and the warning list's heading for it read.
+    `REPORT_EARLY` does, never blocks and changes no reading. Before it is switched on: its line on the Logic page, and its heading in the warning list (`WCODE`), the two together.
   - **A callsign in a remark keeps its formation's meaning (D504):** `IN TIME 0900, VL TO DO WX` is VL's alone. One only spoken of
     after a time of another's (`VL IN TIME 0900 AFTER RU`) is in by it too. A formation left out (`EXCEPT RU`) has no in-time from
     that line and no note; left out of a brief (`BRIEF 1020 LESS RU`) it keeps the in-time.
