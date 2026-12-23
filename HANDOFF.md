@@ -21,21 +21,18 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/eager-jones-dea421 -->
-### THE NIGHT OF 23 DEC 26 — the How we work page cut by a third and capped (chat "How we work.md length concerns"): D4500, D4501 — written 24 Dec 26, 00:58 — verify before use
+### THE NIGHT OF 23 DEC 26 — the How we work page cut by a third and capped (chat "How we work.md length concerns"): D4500, D4501, built and read, waiting for his "merge live" — written 24 Dec 26, 02:55 — verify before use
 - After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
-- **The night:** `/overnight 6`, 23:51 to about 05:50; no "auto merge live"; this job only. His words, his call for a Fable review and what he was told: `raptor-port/docs/superpowers/briefs/2026-12-23-how-we-work-move-his-words.md`.
-- **Done:** the page 59,800 to about 38,000 bytes, a list on top naming each section of `raptor-port/docs/how-we-work-when-needed.md` and when to open it; the document check counts a rule stated there and refuses a raise of the page's limit without a new ruling; 16 finished one-offs archived. Drafts, scripts and reports: `D:/raptor-work/how-we-work-move/`.
-- **Step in hand:** the blind reads of the committed work — fresh Opus on the moved lines, fresh Opus on the script, fresh Fable on the whole (in Astra's seat for the guide edits too: its allowance is out till 27 Dec, D3468). **Then:** fixes, the checks, push, the pull request, his "merge live".
-- **Left:** [HOW-WE-WORK-MOVE-REST], the 23 lines other branches are changing. **Questions waiting for him:** none yet. **Rulings:** D4500, D4501; D4502 to D4509 held.
+- **The job:** his words and what he was told, `raptor-port/docs/superpowers/briefs/2026-12-23-how-we-work-move-his-words.md`. The page 59,800 to 38,386 bytes, limit 38,500; a list on top names each section of `raptor-port/docs/how-we-work-when-needed.md` and when to open it; the document check guards the list, the moved rules and the limit; 16 finished one-offs archived. The first yes was D4500, the limit D4501.
+- **Reads:** two fresh Opus on the rules, two on the check's code (the second on its fixes), a fresh Fable on the whole, his call, in Astra's seat for the guide edits (its allowance is out; Astra reads those later, D3468). Reports and scripts: `D:/raptor-work/how-we-work-move/`.
+- **Questions waiting for him, two, in their final words:** `raptor-port/docs/superpowers/briefs/2026-12-24-how-we-work-two-questions.md`. Neither holds the merge.
+- **Next:** the pull request green, his "merge live", then one line to every running chat (D4401; the words in the questions' file). **Left:** [HOW-WE-WORK-MOVE-REST], [WHEN-NEEDED-GUIDE-SIZE]. **Rulings:** D4500, D4501; D4502 to D4509 held · **Walk:** none, no app change · **Model:** Opus 5.6.
 <!-- /now -->
-
-<!-- now:claude/high-thinking-default -->
-### ALL WORK ON HIGH THINKING (D4486) — the rule is live; the cloud walks' setting with this branch — written 24 Dec 26 — verify before use
-- **Live, 23 Dec (pull request 1048), the running chats told:** everything on high, extra only in a few listed cases, never max. D4486 replaces D4227.
-- **This branch, live if this block is on `main`:** `"effortLevel": "high"` in the project's settings, for walks in Claude's cloud, and each such walk prints its level. The app's own picker decides for the chats he opens. After the merge: one line to the running chats (D4401).
-- **Pick up here:** [CLOUD-WALK-THINKING]: the first cloud walk after the merge proves it or not; chat 568 asked the overnight chats to send this chat what `$CLAUDE_EFFORT` shows.
-- **Not tested:** whether the account signed in on 24 Dec has the cloud set-up "raptor"; its list did not show it.
-- **Reads:** a fresh Opus and a fresh Fable in Astra's place, twice; Astra reads the guide changes once its allowance is back, 27 Dec, 5:58 am (D3468). His personal instructions file still states the old rule: his to change (D2254).
+<!-- now:claude/high-thinking-close -->
+### ALL WORK ON HIGH THINKING (D4486): LIVE and proved, nothing left to build — written 24 Dec 26 — verify before use
+- **Live, the running chats told:** everything on high, extra only in a few listed cases, never max (pull request 1048); the project's settings put cloud walks on high (1049), proved by two walks. The app's own picker decides for the chats he opens. His personal instructions file carries the rule too.
+- **Cloud set-up:** the account signed in on 24 Dec has its own "RAPTOR" set-up, with another id than the task template first named; walks start there.
+- **Left:** Astra reads the guide changes of 1048 and 1049 once its allowance is back, 27 Dec, 5:58 am, only its finds to him (D3468). If this block is on `main`, the next handoff may move that line to its home and remove it.
 - **Rulings:** D4486; next free D4487 (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/great-vaughan-580ecd -->
