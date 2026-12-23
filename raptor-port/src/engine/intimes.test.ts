@@ -348,6 +348,20 @@ describe('which line joins which (D4318)', () => {
       expect(reportingLinesTyped(['VL IN TIME', '10:0', 'RU IN TIME', '1000'], w)).toEqual(['VL IN TIME 10:0', 'RU IN TIME 1000'])
       expect(reportingLinesTyped(['FIRST WAVE', 'RU IN TIME 10:0'], w)).toEqual(['FIRST WAVE RU IN TIME 10:0'])
     })
+    /* two readers' find, 23 Dec 26: a bare colon counts only where it opens or ends its line, so a row joined to it took the
+       note away, and RU had no time and no word of it */
+    it.each([
+      [['VL IN TIME 0900', 'IN TIME RU 10:', 'WX/NOTAMS'], ['VL IN TIME 0900', 'IN TIME RU 10:', 'WX/NOTAMS']],
+      [['RU IN TIME AT 10:', 'WX/NOTAMS'], ['RU IN TIME AT 10:', 'WX/NOTAMS']],
+      [['IN TIME FOR VL', '09:', 'WX/NOTAMS'], ['IN TIME FOR VL 09:', 'WX/NOTAMS']],
+      [['FIRST WAVE', '09: RU IN TIME'], ['FIRST WAVE', '09: RU IN TIME']],
+      [['IN TIME RU 09:', 'WX', 'NOTAMS'], ['IN TIME RU 09:', 'WX NOTAMS']],
+    ])('%j: joining never takes a line\'s note away', (typed, lines) => {
+      expect(reportingLinesTyped(typed, w)).toEqual(lines); expect(told(...lines)).toHaveLength(1)
+    })
+    it('...where the time is still read, or still told, the words join as ever', () => {
+      for (const s of ['RU IN TIME 10:', 'RU IN TIME 10:0', 'RU IN TIME 2590', 'RU IN TIME 1000']) expect(reportingLinesTyped([s, 'WX/NOTAMS'], w), s).toEqual([s + ' WX/NOTAMS'])
+    })
     it('its own H or L is no word, so words with no callsign above it go to it; where neither says IN TIME it is no try, and all stay one line', () => {
       expect(reportingLinesTyped(['VL IN TIME 0900', 'IN TIME', '10:0H'], w)).toEqual(['VL IN TIME 0900', 'IN TIME 10:0H'])
       expect(reportingLinesTyped(['VL IN TIME 0900', 'RU BRIEF', '10:0'], w)).toEqual(['VL IN TIME 0900 RU BRIEF 10:0'])

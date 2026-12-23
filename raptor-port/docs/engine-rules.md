@@ -213,7 +213,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   written time by time, only where the line then still reads the same times: `WAVE 1:0900` stays as typed, in at 09:00. **A half-typed time
   (D4405)** — `10:0`, `09:` — in a line that says IN TIME and has no time the reader takes is told as unreadable, and stands alone;
   `09:` with nothing after it only where it opens the line, stands straight after IN TIME or ends the line, for elsewhere it
-  is a label (`WAVE 2:`). Figures, a colon and exactly three more (`09:000`, `WAVE 1:900`) are no clock but an attempt at one, told as `8h00` is, where the line has no other time.
+  is a label (`WAVE 2:`). So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
+  `IN TIME RU 09:` stands alone. Figures, a colon and exactly three more (`09:000`, `WAVE 1:900`) are no clock but an attempt at one, told as `8h00` is, where the line has no other time.
   **D500 reaffirmed (2 Oct 26):** preserve the existing formation-name recognition and free-text input when designing In-time / Rally. A named line applies to that formation; an unnamed line supplies the wave-wide fallback. Existing specific-over-wide precedence is not changed by the clarification.
 
 - **In-time / Rally (D497–D507, 2 Oct 26).** `resolveReporting` is the shared

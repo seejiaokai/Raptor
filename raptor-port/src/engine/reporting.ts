@@ -126,7 +126,9 @@ export function parseReportingLines(w:any):ReportingLine[]{
    One exception to "joins the one above": where that one has its time and its words already, and the next timed line lacks
    what this one says — it is only a time, or this names a formation and it names none — the line opens the next in-time
    ("VL IN TIME", "0900", "RU IN TIME", "1000" on four lines are VL at 09:00 and RU at 10:00). A half-typed time under a line
-   that says IN TIME is such a next time too (D4405): "RU IN TIME" over "10:0" opens a line of its own, with the note. */
+   that says IN TIME is such a next time too (D4405): "RU IN TIME" over "10:0" opens a line of its own, with the note.
+   And no row joins where its time, or the one above's, would then be neither read nor told: "09:" is a try only where it
+   opens or ends its line, so "WX/NOTAMS" joined under "IN TIME RU 09:" took RU's note away (23 Dec 26). */
 export function reportingLinesTyped(typed:string[],w:any):string[]{
   const read=(text:string)=>{const p=parseReportingLines({formations:w&&w.formations,intimes:[text]})[0]!;
     return {timed:p.clock!=null||p.malformed,named:p.targets.length>0,get half(){return halfTyped.test(text);},get says(){return saysInTime.test(text);},
@@ -137,7 +139,7 @@ export function reportingLinesTyped(typed:string[],w:any):string[]{
     let says=now.says;
     const next=each.slice(i+1).find(x=>x.timed||((says=says||x.says)&&x.half));
     const opens=!above||(now.timed?above.timed:above.timed&&above.words&&!!next&&(!next.words||(now.named&&!next.named)));
-    if(opens)out.push(text); else out[out.length-1]+=' '+text;
+    if(opens||((now.timed||above.timed)&&!read(out[out.length-1]+' '+text).timed))out.push(text); else out[out.length-1]+=' '+text;
   });
   return out;
 }
