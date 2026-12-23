@@ -50,6 +50,8 @@ None of these lets anything reach a server he has not approved. Only the first t
 |---|---|---|
 | Microsoft's page opens a tab whose own page never loads, or he opens a tab while the window comes up | `DONE`, with one tab too many | Closes the window and tells the agent |
 | The page asks for something out of its own memory. The stop does not hear that; nothing leaves the window (the reads' F1) | Nothing different | Nothing |
+| The PC stalls for two minutes between two questions | `STOPPED FORM`; the note can name the wrong answer | Tells the agent; runs it again on its word |
+| The database lists more than 5,000 users | `STOPPED FORM`; the note says `next` | Nothing: a test database holds few |
 | He presses sign-in twice, or again after the next page has begun to load | `STOPPED FORM` | Tells the agent. He signs in again, one press each time. The fuller fix waits until after his first sign-in, and he is asked first (D4382) |
 | Microsoft's page holds a frame, opens a tab or asks the browser to load pages ahead; or a link he pressed opened a tab | `FAILED UNROUTED`, nothing sent | Tells the agent, and whether he pressed a link. If the page did it by itself, he is asked before the design changes |
 | An alarm rings just as the note is written | `FAILED` and its word, while the note on his PC says `OK` | Tells the agent the line. The line counts, not the note |
