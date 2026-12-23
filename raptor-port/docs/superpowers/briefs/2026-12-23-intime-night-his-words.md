@@ -20,3 +20,6 @@ His words: *"All as recommended"*, to the list in the chat of 10:25, each with i
 - **M4.** "You press a button, then slide off before letting go. Should you stay in the box with nothing saved? A, yes. The live app saves at that point, and one test now expects the new way, so I need your yes before it goes live."
 - **M5.** "You type `RU IN TIME 10`, with no colon. Show the red note? A, yes."
 - **C1.** "Five cloud walks are now scored. All five finished with every picture back, and they found one real fault in the changes they walked. Keep them, for walks over about 15 minutes? Keep."
+
+## The last question of M3 (23 Dec 26, about 11:07, to chat 538)
+His words: *"yes 09:00"*, to: "One small question left over from M3: you type `WAVE 1:09:00`, with both colons. Today the app reads that as 01:09. Should it read 09:00 and save `WAVE 1: 09:00`? I recommend yes, but only after the word WAVE and a number. Until you answer, it stays as it is today."
