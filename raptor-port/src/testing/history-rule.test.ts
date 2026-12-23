@@ -59,6 +59,13 @@ describe('one leave re-worded', () => {
     expect(rules()).toEqual([5])
   })
 })
+it('a morning’s leave re-worded, its half not said', () => {
+  signInAs('saber')
+  expect(placeApproved([{ personId: P, date: D(15) }], '*LL', { remarks: 'Trip' }).approved).toBe(1)
+  expect(rules(), 'the filing itself').toEqual([])
+  spoil(r => [{ ...r, lbl: r.lbl.replace(' (AM)', '') }]); reword()
+  expect(rules()).toEqual([11])
+})
 describe('records', () => {
   it('a part of a leave that goes on under a new id with nobody saying so', () => {
     three()

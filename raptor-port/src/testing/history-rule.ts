@@ -22,6 +22,7 @@
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
    9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there
    10 files           the files he holds on a day changed: a line of that day says documents, or that the record came or went
+   11 which half      a line about leave of his that was and is one half of a day says that half (D4419)
 
    Not here: how many times the writer looks at the list and at the days (state/history-cost.test.ts counts those). */
 import { afterEach, beforeAll, beforeEach } from 'vitest'
@@ -130,6 +131,12 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     for (const d of edges) if (!all.some(p => isHis(p, d))) say(4, `${show(r)} is not in his squadron of ${d}, ${home(r.sub, d)}`)
     if (edges.length && !edges.some(d => isHis(r.sub!, d)) && !m.E.lineRuns(r).now.some(x => x[0] !== x[1])) say(4, `${show(r)} is filed under a man who is never that squadron's on its days`)
     if (its.length && !its.some(h => h.man === r.sub)) say(4, `${show(r)} is under a man who is not in its input`)
+  }
+  /* 11 */
+  for (const r of mine) if (r.sect === 'abs' && r.iid) {
+    const cut = (h: Hold) => (m.I.isLeave(h.kind) && !h.says.allday ? { am: ' (AM)', pm: ' (PM)' }[String(h.says.half)] : undefined)
+    const its = [...B, ...A].filter(h => h.man === r.sub && m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i))), half = its[0] && cut(its[0])
+    if (half && its.every(h => cut(h) === half) && ![r.lbl, r.from, r.to].some(t => String(t ?? '').includes(half))) say(11, `${show(r)} is about${half} and does not say so`)
   }
   /* 7 */
   for (const r of mine) {
