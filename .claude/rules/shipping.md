@@ -20,7 +20,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   An unattended run's notes wait till morning unless he gave "auto merge live" (D1093, D1980).
 - **Before deciding a job ships as notes only, and before merging one, open the steps** — §"Push" and "merge live" —
   for the exact file list and the checks to run on his PC first. Rulings files, `HANDOFF.md`, `OUTSTANDING*.md`, evidence
-  sheets, reference documents under `raptor-port/docs/` and D3601 limit raises in `docsize.mjs` (D4072) can qualify,
+  sheets, reference documents under `raptor-port/docs/` and D3601 limit raises in `docsize.mjs` (D4072; How we work's in `how-we-work-room.md`, only after making room, D4502) can qualify,
   but unscoped rule files, working guides, hooks, settings, skills, agents, `.claude/launch.json`, anything under
   `.github/`, `AGENTS.md` and `raptor-port/CLAUDE.md` cannot (D1407, D4072, D3603, D1980, D4230).
 - **Before every merge into `main`** — on his word, a notes-only one, an "auto merge live" run — **open the steps and

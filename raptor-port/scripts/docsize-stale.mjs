@@ -7,8 +7,6 @@ import { cellsOf, citesIn, idOf, isRow, statementsOf } from './docsize-rulings.m
 
 const items = text => [...text.matchAll(/\[([A-Z][A-Z0-9-]+)\]/g)].map(m => m[1])
 const standingRules = [
-  { page: '.claude/rules/decisions/how-we-work.md', quote: 'loaded rule lines about finished jobs that still say "trial", "until", "not built" or "one-off"',
-    reason: 'D4233 names the words the check looks for, even after the check is built.' },
   { page: '.claude/rules/decisions/how-we-work.md', quote: 'cheaper-model trial stays small',
     reason: 'D595 sets the size of future comparisons too.' },
   { page: '.claude/rules/decisions/leave-war.md', quote: 'on the live app and not on the trial',

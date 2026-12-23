@@ -3,7 +3,8 @@
 # no filed backlog record was destroyed. A STOP hook, not an edit hook, on purpose: on 22 Sep 26 the
 # destruction was done by a script run through the shell, which an Edit/Write hook never sees; Stop
 # fires however the edit was made. It runs only the inventory half of the document gate — a file
-# over its line budget must never block a turn (that is D29 rule 3's whole point). Since 24 Sep 26 the
+# over its line budget must never block a turn (that is D29 rule 3's whole point), but for the general rulings page
+# and the guide opened when needed, which the chat that filled them tidies at once (his D4502, 24 Dec 26). Since 24 Sep 26 the
 # inventory also carries the MISFILING checks (D140: a document put where the structure has no place for
 # it) — those are about where a file sits, never its size, so they may block a turn.
 #
@@ -46,6 +47,12 @@ if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && [ -z "$other
   printf '%s\n' "$failures" >&2
   exit 2
 fi
+# only the page or its guide too full, or their figures (his D4502): each line says what to do, and nothing was lost
+other=$(printf '%s\n' "$other" | grep -v '^  - room: ')
+if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && [ -z "$other" ]; then
+  printf '%s\n' "$failures" "Nothing was lost. Finish the tidy before you hand the turn back; if it is half done, carry on with it." >&2
+  exit 2
+fi
 {
   echo "BACKLOG GUARD: a filed record in OUTSTANDING.md / OUTSTANDING-ARCHIVE.md / the rulings looks lost, damaged or misfiled — or a document sits where the structure has no place for it (.claude/rules/doc-structure.md)."
   echo "$out" | grep -E '^\s+- |^FAIL'
@@ -55,7 +62,7 @@ fi
   sorting='stated nowhere in raptor-port/docs/how-we-work-when-needed.md'
   pointing='which is no section of raptor-port/docs/how-we-work-when-needed.md\|has no line on how-we-work.md pointing to it\|how-we-work-when-needed.md is missing or has no'
   if printf '%s\n' "$other" | grep -q "$sorting"; then
-    echo "A ruling on the general rulings page belongs in a section of raptor-port/docs/how-we-work-when-needed.md — the line above names the section. State it there and cite it on the page's line for that section, or, if it truly binds every chat, declare it in the commit: Docs-guard-allow: every-chat:D<n>."
+    echo "A ruling on the general rulings page belongs in a section of raptor-port/docs/how-we-work-when-needed.md — the line above names the section. State it there, not on the page (D4500), unless most jobs need it, a chat that sees only the page would do harm without it, or it is in doubt. Then keep it on the page and declare it in the commit: Docs-guard-allow: every-chat:D<n>."
   fi
   if printf '%s\n' "$other" | grep -q "$pointing"; then
     echo "The general rulings page's pointer lines and the sections of raptor-port/docs/how-we-work-when-needed.md no longer meet — the line above says which; name each section on the page exactly as the guide's heading has it (no trailer clears this)."

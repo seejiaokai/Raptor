@@ -801,3 +801,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Each break ran in a cut-down copy of the project. Three tests failed there even with nothing broken, because the copy was not a git checkout, so every break of that file read as "caught": 68 of 72. With an unbroken run first and those failures left out, 19 of the 72 were caught by nothing. The project's own break tool runs the unbroken copy first (`raptor-port/docs/walk-scripts.md`); the list written by hand for files that tool does not cover did not, and the list it was copied from did not either.
 **Suggested improvement:** Any script that breaks code to test the tests runs the same tests on an unbroken copy first, prints what fails there, and counts a break as caught only by a test that passed unbroken. The same few names on every line of the output is the sign that this step is missing.
 **Principle:** A failing test shows a break only if it passed without it.
+
+### Observation 1632: A search that asks for the words around a match can run for ever on very long lines
+
+**Status:** OPEN
+**Date:** 24 Dec 26
+**Session context:** the How we work move (D4500, D4501), its last code reader
+**Skill:** New skill candidate: reader and helper briefs
+**Type:** open-source
+**Phase/Area:** searching a repo with very long lines
+
+**Issue:** a helper ran `git grep -o -E ".{0,160}(words).{0,120}"` to see each match with its surroundings. The leading `.{0,160}` makes the search try every start on every line, and some lines run to thousands of characters: 15 minutes at full load, over two hours of processor time, other chats' timed tests failing, until another chat noticed.
+**Suggested improvement:** every helper's brief says: search for plain words (`git grep -n -F -e "words" -- <files>`), cut long lines with `cut -c`, and give each search a time limit. A guard could refuse a pattern that opens with `.{0,N}` or `.*`.
+**Principle:** Find with a fixed string first, then cut the context from the few lines found; never ask the search itself for the context.

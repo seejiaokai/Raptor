@@ -20,6 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/eager-jones-dea421 -->
+### THE HOW WE WORK PAGE CUT BY A THIRD, AND KEPT SHORT BY ITSELF (chat "How we work.md length concerns"): D4500, D4502, pull request 1051, not live — written 24 Dec 26, 06:32 — verify before use
+- After a compaction: re-read this block and the files of the step in hand before the next change (last compacted 24 Dec, about 05:25).
+- **The job:** his words, `raptor-port/docs/superpowers/briefs/2026-12-23-how-we-work-move-his-words.md` and `2026-12-24-how-we-work-his-answers.md`. The page 59,800 to about 37,800 bytes; a list on top names each section of `raptor-port/docs/how-we-work-when-needed.md` and when to open it; 16 finished one-offs archived.
+- **D4502, his "Yes" of 24 Dec:** the page and each section of the guide have a figure in `raptor-port/docs/how-we-work-room.md`; the document check, at each turn's end and on GitHub, tells the chat that fills one to make room first, a fresh Opus comparing; the figure goes up, without asking him, only with a new "Last tidied" line. 12,600 bytes are held there for three jobs (his 2 B). D4501 replaced before it went live.
+- **`main` (pull request 1046, chat 568) brought in,** read by a fresh Opus: no rule lost or brought back, its small finds fixed. D4502's words and the check's code each read by a fresh Opus, the whole by a fresh Fable; their finds fixed. A second fresh Opus read those fixes and found one new fault (two jobs' held rows both gone in a join failed GitHub's check for good), mended as it had tried it; a third read the mend: right, nothing to fix before go-live. Reports: `raptor-port/docs/superpowers/briefs/2026-12-24-how-we-work-move/record.md`; scripts: `D:/raptor-work/how-we-work-move/`.
+- **Next:** his "merge live" (tell him first the readings D4502's row marks "to be told"); the four merge steps; then one line to every running chat (D4401; the words at the foot of `raptor-port/docs/superpowers/briefs/2026-12-24-how-we-work-two-questions.md`). **Left, the next job, before any other new rule if it can be:** the page has 85 bytes free: the two lines ready to move in [HOW-WE-WORK-MOVE-REST] (D3900, D6) and the finished jobs' histories in [WHEN-NEEDED-GUIDE-SIZE], way (2). **Kept from the high-thinking chat's removed block:** the account signed in on 24 Dec has its own cloud set-up, with another id than the task template first named: `D:/raptor-work/cloud-walks-2/WHICH-ACCOUNT.md`.
+- **Rulings:** D4500, D4502; D4503 to D4509 held · **Walk:** none, no app change · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/jovial-bardeen-ddedea -->
 ### CHATS 562 AND 568: HIS PC'S ONE DOOR ([PC-DOOR], D4430): built, read, tested; pull request 1046 waits for his "merge live" — written by chat 568, 24 Dec 26 — verify before use
 - **State:** nothing is half done. No app change: nothing on screen to look at; he reads the morning summary and says "merge live". The block as it stood through the night, longer: commit 99ff614c21.
@@ -37,13 +47,6 @@ the later merge keeps both (D78).
 - **Opening line, only if chat 568 cannot go on:** "This is chat 570 (check the next free number first: `main`'s HANDOFF.md, the live titles, D:/raptor-work/): merge the PC fixes, [PC-DOOR], on my merge live. Confirm you are Opus 5.6, high. First list the live chats and say where you are: git branch --show-current, git status --short --untracked-files=no. Wait for the copy's first trimming to finish; never delete a lock file. If a live chat already holds this job, message it first; if another chat works in this folder, stop and tell me. Then run: git fetch origin && git switch claude/jovial-bardeen-ddedea && git branch -u origin/claude/jovial-bardeen-ddedea && git pull --ff-only. If the switch is refused because another folder holds the branch, tell me which one and stop. Once you hold the work, archive chat 568 yourself, without asking me, and tell me in one line. First check that it has stopped working, is not waiting on an answer only it can take, and that nothing is left only in its folder, D:/raptor-work/chats/Raptor/ecstatic-taussig-ee3b7e: git -C <folder> status --porcelain --ignored lists only things that can be rebuilt or are copies (open anything else, a .log or a .env file included, and leave the chat open if it holds work or results found nowhere else), and after git fetch origin, git -C <folder> branch -r --contains HEAD names a branch on origin. If node_modules there is a link, remove only the link first. If a check fails, the app refuses or this account does not list the chat, leave it open and tell me why. Then read HANDOFF.md, the claude/jovial-bardeen-ddedea block under ## Now, and carry on from its 'Next, in order', step 1."
 <!-- /now -->
 
-<!-- now:claude/high-thinking-close -->
-### ALL WORK ON HIGH THINKING (D4486): LIVE and proved, nothing left to build — written 24 Dec 26 — verify before use
-- **Live, the running chats told:** everything on high, extra only in a few listed cases, never max (pull request 1048); the project's settings put cloud walks on high (1049), proved by two walks. The app's own picker decides for the chats he opens. His personal instructions file carries the rule too.
-- **Cloud set-up:** the account signed in on 24 Dec has its own "RAPTOR" set-up, with another id than the task template first named; walks start there.
-- **Left:** Astra reads the guide changes of 1048 and 1049 once its allowance is back, 27 Dec, 5:58 am, only its finds to him (D3468). If this block is on `main`, the next handoff may move that line to its home and remove it.
-- **Rulings:** D4486; next free D4487 (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Model:** Opus 5.6, high.
-<!-- /now -->
 <!-- now:claude/great-vaughan-580ecd -->
 ### CHAT 518 — the three look-back fix jobs (OIL, the published record, accounts) held, none started; both prompts for the work corrected — written 23 Dec 26, about 22:55 — verify before use
 - **The pages, the only ones to use:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (what each job waits for, the faults, which are still there, the opening lines) and `2026-12-23-look-back-walks-prompt.md` beside it (the seven later walks). They replace `D:/raptor-work/425/pending-chats-444-446.md`, `prompt-447-walks.md` there and chat 415's prompts 426 to 428, which the blocks of chats 480, 449 and 425 below may still name.
@@ -105,16 +108,6 @@ the later merge keeps both (D78).
 - **Pull request 1036, his *"Start on them"* (23 Dec): one `node --test` file no longer has to hold his whole PC.** The cause: the PC's browser count saw only its own folder's Playwright, so the guard sent every test file of an older checkout that could open a browser through the whole-PC route (chat 528's job, 152 of 156 runs on 22 Dec). Now any folder's is counted (`raptor-port/scripts/pc-browser.mjs`; how to use it: `raptor-port/docs/shipping-steps.md`, "One `node --test` file"). Medium risk; Astra and a fresh Opus read it twice. **Next, in order:** (1) once it is live, tell chat 528 the address of a copy level with `main` (never the main folder's, 194 behind on 23 Dec); its timing files keep the whole PC; (2) score the first five cloud walks (`D:/raptor-work/cloud-walks-2/score.md`; one done, chat 534's; one must be a phone walk with swipes and drags; cost measured after 24 Dec, 5 pm, on a quiet PC) and put them to him with the 15 minutes; (3) the WAIT line's hint.
 - **Rulings:** D4369 (a one-off, spent), D4370 · **Walk:** none, no app change · **Not checked:** a test send on a busy day to its end; a send killed midway; what a cloud walk costs · **Remind him** about 4 Jan 27 that the doubled usage ends (D4365) · **Model:** Opus 5.6.
 <!-- /now -->
-<!-- now:claude/silly-driscoll-8366f4 -->
-### CHAT 508 — MODEL C, the new model mix (D4340 to D4345): LIVE since 22 Dec 26, pull request 1023; nothing left to build — written 22 Dec 26 — verify before use
-- **Where it started:** Opus 5.6 and Sonnet 5.6 came out and he asked what the mix should be. His words, the table he approved and the readings: `raptor-port/docs/superpowers/plans/2026-12-22-model-c.md`. His "Merge live and inform all chats" is his yes to the table and his "merge live" for this change.
-- **Done:** a blind rule-writing test, Opus 5.6 against Astra, a near tie (`raptor-port/docs/superpowers/briefs/2026-12-22-rule-writing-test.md`); six rulings; eleven replaced ones archived; the general page, the bug-check order and its checklist, the Codex, design, overnight, handoff and mock-up guides, `AGENTS.md` and the project guide brought level; his personal instructions file on his PC too (the old copy: `D:/raptor-work/506-writing-test/personal-claude-before.md`). Read blind by Astra and a fresh Opus, their findings fixed. Notes, rules and guides only, no app file.
-- **Told:** chats 488, 502, 504 and 505, before the merge; 502, 504, 505 and 507 that it is live.
-- **Left:** the twin build on the next suitable new medium-risk job (D4124); the Claude cost after 4 Jan 27; [ASTRA-BLIND-TEST] and [HIGH-RISK-ASTRA-GUIDES] to archive; the old staffing history in the order's §4 and the guide's full text to an archive ([MODEL-RULES-RIPPLE]). The Model B trial's end totals were not drawn up.
-- **For the open branches:** each brings `main` in to get Model C. Where a branch's own text still names the old mix, D4340 to D4345 win (D90).
-- **Opening line:** none — nothing to continue.
-- **Rulings:** D4340 to D4345 (How we work); D4346 to D4349 free · **Walk:** none — no app change · **Not checked:** Opus 5.6 as a builder here; whether each open chat acts on the message · **Reads owed:** none · **Next chat number:** 509 (506 is promised to chat 502's opening line) · **Model:** Opus 5.6 hosting
-<!-- /now -->
 <!-- now:claude/lucid-hertz-043843 -->
 ### CHAT 494 — the test guard on GitHub, kept for a trial, reporting only (D4303, restating D4302), and the "Not checked:" report line (D4301): pull request 1020 open, not live — written 20 Dec 26, late evening — verify before use
 - **Where it started:** he sent a Reddit comment and a newsletter (an AI hiding its faults) and asked what to improve and whether Claude had ever changed tests to pass. Found: no hidden case; three softened tests, over a dozen that could never fail, reports that claimed too much. His "go, start on the GitHub test guard and report line".
@@ -137,20 +130,6 @@ the later merge keeps both (D78).
 - **Scorecard 2:** `raptor-port/docs/superpowers/plans/2026-12-19-scorecard-2.md`; the next is due 26 Dec 26.
 - **Opening line:** none — nothing to continue.
 - **Rulings:** D4258 (screen design), D4260 (How we work) · **Next free ruling:** D4261 to D4269, then D4271 (check every branch) · **Walk:** done and re-walked · **Reads owed:** none · **Next chat number:** 485 · **Model:** Opus 5.5 hosting (high); Astra (high) the fixes, two blind reads a round and the rule lines; Fable (high) the bell's design; Opus (high) the last read
-<!-- /now -->
-<!-- now:claude/docs-guard-leftovers-482 -->
-### CHAT 482 — the document check made faster, and a must on GitHub (pull requests 1017 and 1018) — written 20 Dec 26 — verify before use
-- **Where it started:** his "Let's do the things filed for later" (20 Dec 26), after 1017 (the lighter download) went live; his "After everything is done merge live" the same day.
-- **Built:** the check's self-test runs in four parts: the whole check takes about 2 minutes instead of 3½ (6 to 12 before 1017). Its limit is 8 minutes, down from 15 (D4259). All 469 cases give the same words as before. Results and reads: `raptor-port/docs/superpowers/briefs/2026-12-20-docs-guard-light-download.md`.
-- **On GitHub since 20 Dec 26:** nothing merges into `main` unless "docs-guard" has passed, beside "checks passed" (D4270, his yes). How it works and how to undo it: `raptor-port/docs/gates-and-deploy.md`, the "checks passed" lines.
-- **If the check goes red at "Check every history read" or says "Git read failed":** a download failed, not a lost record; re-run the job once.
-- **Left:** [DOCS-GUARD-LEFTOVERS], small, none urgent.
-- **Told to him:** every check on GitHub leaves the walk pictures out; Vercel and a new copy on his PC still take them all; [GITHUB-SHRINK] makes both about 7 times lighter.
-- **Branch:** `claude/docs-guard-leftovers-482`, done once 1018 is live. Nothing running.
-- **Gates:** GitHub's run on the pull request, the full set.
-- **Open questions for him:** none.
-- **Opening line:** none — nothing to continue.
-- **Rulings:** D4259, done and archived; D4270, standing, on the How we work page · **Walk:** none — no app change · **Reads owed:** none · **Next chat number:** 485 · **Next free ruling:** D4271, with D4260–D4269 left to chat 481 and D4247–D4257 chat 483's — check every branch · **Model:** Opus 5.5 hosting (high); Astra built (high); two Astras, Opus and Fable read (high)
 <!-- /now -->
 <!-- now:claude/astra-look-back-386 -->
 ### CHAT 480 (after 389 and 479) — the Astra look-back's records brought to `main` (pull request 975); next, pull request 840's bug check — written 19 Dec 26 — verify before use
