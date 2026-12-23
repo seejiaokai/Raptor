@@ -9,6 +9,10 @@ tier that gates its step.** A step that does not apply to the tier is passed, sa
 find its heading or bold start (`grep -n '^## 6\.\|^\*\*7\.0 ' docs/bug-check-order.md`) and read from there to the
 next. Never from memory — the order changes.
 
+At the corresponding step open the local checks named in `.claude/skills/SUPERPOWERS-VENDORED.md`
+change 10: Plan and Start before the work, Delegate or Review at handoff, Test before tests, Diagnose
+on failure and Finish before reporting. Use the project rules for roles and approvals.
+
 ## The steps
 
 1. **It has fired** (`.claude/rules/bug-check.md`, the order §0a): a bug check, a test, a "make sure it works", a
@@ -19,10 +23,12 @@ next. Never from memory — the order changes.
    target, mode or button), a new surface, roles, the warning list (what warnings say, or how a rule is read); a question
    not answerable NO with a written reason is YES. YES to 1, 2, 3, 7 or 8 → FULL; else YES to 4, 5 or 6 → WALK; else
    cosmetic on one surface → LOOK; words only → NONE. A cosmetic change to a shared drawer is never LOOK.
-3. **Tell him, in one block** (§0a step 3): the tier, its checks, the walk's size and why (step 10), and how long — from
-   the last recorded run or "not measured". He reads it; he does not choose it. A FULL check names its chats too when
-   its start plus what its area pages will load (`docsize.mjs --reads`) leaves too little room for the walk: A for the
-   tier, sheet, roll-call, break tests and scenario brief, B for the walk, the reads and the fixes.
+3. **Tell him at once, in one block, the tier and its checks** (§0a step 3, D4059). For a walk give a first estimate
+   of size and time — from the last recorded run or "not measured". Once all affected places are listed and before
+   walking, tell him the firm size, why and how long it should take (step 10). He reads it. He does not choose it.
+   A FULL check names its chats too when its start plus what its area pages will load (`docsize.mjs --reads`) leaves
+   too little room for the walk — A for the tier, sheet, roll-call, break tests and scenario brief, B for the walk,
+   the reads and the fixes.
 4. **Lay down the evidence sheet now** (WALK and FULL) — open **§9**: every section it lists as an empty heading, the
    roll-call table drawn one row per surface, so a row nobody walked shows as a blank during the walk, not at the close.
 5. **Something new he will see** — a box, a message, a mark, a button, even inside a fix: drawn and shown to him before
@@ -32,11 +38,15 @@ next. Never from memory — the order changes.
    `raptor-port/CLAUDE.md`'s standing order "sweep the rules"); each checked against the running build, pass or fail;
    on FULL, swept one mark per surface (§5's table; open **§2a** whole, its "Rules and logic" row). A ruling's "left as
    it is today" half is pinned by a test before the changed half is built (§8, its point 7). **WALK and FULL also:**
-   the scenarios designed by Astra and a fresh, blind Fable, each blind to the other, neither of them the builder, the
-   host combining the lists, whatever the risk (D2443), their brief naming the screen's job item, its plan and its
+   the scenarios designed by Astra and a fresh Opus, each blind to the other, neither of them the builder, the
+   host combining the lists, whatever the risk (D2443, D4345), their brief naming the screen's job item, its plan and its
    `Look only` rows — a look-only choice is on no page, and is a scenario too (D3241, D3243) — open **§4** (who reads now, the finder wording, what is not a finding, "before a brief
    leaves").
+   Before building, open §6's saved-write and wait/reload checks where applicable. Put the required tables
+   in the builder's brief.
 7. **Build, then open the pull request into `main`** — GitHub's run is the gates while the repo is public (§5, D1086).
+   Built something people will set out to do? Add its route to `docs/find-your-way.md` in the same job (its head says
+   how, D4372). A route that went red: find out why. Correct it only if the change was meant; otherwise fix the app.
 8. **The roll-call** — open **§6**. **Its table** (WALK with a shared drawer, and FULL), with **§2a** opened whole
    (its table for the kind of work): name the thing; list every place the app draws it; three columns — does it SHOW,
    is the gesture USABLE, what else is PAINTED there; each cell YES / NO-because / MISSING, no blanks. **Its rows by
@@ -44,7 +54,8 @@ next. Never from memory — the order changes.
    them a floating surface, a wording or one writer of a record, a navigating action (one row per opener), a changed
    quantity, a removed or replaced control, form, event or way out (its list sizes the check), a removed, renamed or
    moved selector (what scrolls among them), a writer's "nothing happened", a listener above its own component, a
-   component's second home, a storage writer, a skipped call, a dry-run save, a new kind of record, every reader of a
+   component's second home, competing paint states, replaced record addresses, immediate or deferred writers,
+   waiting and reloading across actors and orders, a skipped call, a dry-run save, a new kind of record, every reader of a
    changed input or setting (who counts as away, the settings a day keeps), a part drawn in several copies, a part
    drawn inside another surface by a different owner, a second answer to a question the app already answers.
 9. **The door check** (a new gesture or mode): every action the data allows → the control that does it, in every state
@@ -53,9 +64,10 @@ next. Never from memory — the order changes.
     is; the words under it: what the day that has everything on it is for the Tracker and the Leave War, and that a new
     area writes its own once) and the walk ledger's sizing step (`docs/walk-ledger.md` §Before any walk). Five lines
     into the sheet; a WALK or FULL never has no walk; a screen with an approved drawing gets the drawing check; a test
-    carries only repeated cases of a route already walked; resize when the evidence changes. **Go through every lesson
-    below**, in the sizing lines and in each walker's brief: for each, the scenario or named test that covers it, or
-    why it cannot apply — opening its full text in **§7.11** for each that applies.
+    carries only repeated cases of a route already walked; resize when the evidence changes. **Check the scenarios
+    against all lessons below once at sizing** (D4057). In the sizing lines name the scenario or test for each, opening
+    the full text of each applicable lesson in **§7.11**. A lesson that cannot apply counts as covered once the sizing
+    lines say why. Give each walker only the lessons for its part. Check the combined results cover every lesson.
 11. **The plain-user round** (**§7.0a**): the area's everyday tasks start to finish, every control that opens or closes
     something pressed, every other place that shows the result looked at.
 12. **The fixture** — the day that has everything on it, in the demo seed (**§7.1**), made through the app's own controls
@@ -77,24 +89,28 @@ next. Never from memory — the order changes.
     assertion: search `docs/held-by-tests.md` for its file first — one the register names gets proved cover in the
     same change, or its rule's line goes back on its rulings page (§8, its point 9; D3306).
 17. **The reads, after the walk** (FULL, and any job that needs a code read) — open **§4** ("Who reads the finished code
-    now", the brief, "What to do with what they hand back") and **§4a**. §4's current arrangement wins: the fresh Opus
-    reader gets the same brief and the finished code, and has seen neither the walk's report nor another reader's (D790);
-    any evidence handed to a reader follows §4's blindness rules. Readers are asked for what is
+    now", the brief, "What to do with what they hand back") and **§4a**. Follow How we work §Models and readers.
+    Give the same brief and each reader's role. No walk report, no other reader's report (D4341).
+    Any evidence handed to a reader follows §4’s blindness rules. Readers are asked for what is
     missing; before the sheet goes to anyone, every test or file a "proved by" cell names is checked to exist (§9). **Whatever the tier:** a change that touches sign-in, who may do or see what, or what one
     person can see of another gets the security read too (§5, D1411).
 18. **Fix, then re-walk what the fixes touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
 19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
+    `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or
+    corrected, or why none, D4372),
+    each reversed test's old and new answers and his ruling (ask him before release if none), answers to all guard flags and the trial count while due (D4303),
     and the `Docs:` and `docsize:` lines copied from `npm run docsize`. No `Walk:` line, no "ready for merge live".
 21. **Before calling it bug-checked** — open **§12** and tick every box; nothing stands in for an unticked one.
 22. **His look** (**§11**): last, a "look here" card of three to five lines in the app's own words.
 23. **A fault he finds** — every defect he finds costs the method a line: a roll-call row, an order line, a kind for the
-    everything day or an anti-pattern, in the same change as the fix (§11). One a walk missed (§7.11's head, D1297):
-    fixed red-first the same day, and why the walk missed it written as a new lesson there, read by one fresh reader,
-    named in the closing report.
+    everything day or an anti-pattern, in the same change as the fix (§11). For one a walk missed (§7.11's head,
+    D4057), the same day, without asking him, show it in a failing test, fix it and log why the walk missed it there.
+    Name the kind of gap, never just the screen. One fresh reader checks each lesson says what was missed. Every
+    closing report names the lessons added, and he may strike any (the agent's readings under D4057).
 
-**LOOK:** the gates, one before-and-after picture at phone and desktop, a two-line sheet (§5); a surface an earlier walk
-script already pictures re-runs that one step into a new folder (§5; `docs/walk-scripts.md` §6). **NONE:** nothing.
+**LOOK:** the gates, one before-and-after picture at phone and desktop, a two-line sheet (§5), the `Guide:` line (step 20); a surface an earlier walk
+script already pictures re-runs that one step into a new folder (§5; `docs/walk-scripts.md` §6). **NONE:** nothing, but the `Guide:` line where words people see changed (step 20).
 **Every two weeks:** the scorecard — §9a whole, and the comparison it asks for (D1409).
 **Background, opened when asked why or when changing the order:** §1, §2, §13.
 

@@ -21,6 +21,8 @@ text size — before drawing; his picture is then the "today" frame, and the
 proposal is drawn as his device measures it, said so on the page (4 Nov 26:
 his iPhone's wider letters wrapped a bar the PC drew on two rows).
 
+Before driving use the intended checkout's absolute build path and match the served bundle to it (walk-scripts §1).
+
 1. Drive a local or preview build — throwaway data, the clock held still where
    the date colours the screen — to the "today" state through the app's own
    controls, and picture it at each size the app ships — the phone at his
@@ -40,7 +42,9 @@ his iPhone's wider letters wrapped a bar the PC drew on two rows).
    changing only its words, named on the page — a forced state the app
    corrects takes its box away with it (5 Nov 26).
 2. Do the nearest REAL interaction first (a real drag, a real open) and record
-   its look and its markup. Reuse those; never restyle them.
+   its look and its markup. Reuse those and never restyle them. Picture the opening position before any scripted scroll or reset.
+   Assert the actual window and the record or empty fields behind it. If another real route is needed,
+   show which and why, and record the failed route.
 3. Apply ONE named transform on the page: it moves, hides or clones existing
    nodes, never removes one the app drew (Traps). New parts are cloned from a
    real neighbour and marked as new; an edge a new part shares with a neighbour
@@ -63,9 +67,16 @@ his iPhone's wider letters wrapped a bar the PC drew on two rows).
    element and inside it where a list clips, and the crop takes in every tag
    (17 Nov 26). A tag says a number he answers by, or "New" — never a review
    code or a ruling number (D2164: round 7's tags printed the findings' codes).
+   Measure across the join too. Compare the printed centres of adjacent labels and check the ink in the crop,
+   explaining any intentional offset. Inspect existing decoration before marking. Leave a gap around a line
+   being judged or label it alongside. Scroll first and clear all previous step marks before placing new ones.
+   For an existing style, try its own attributes on a temporary copy. Reuse the checked capture script
+   for both states in one run, applying the transform afresh without stacking it.
 4. Picture the same frames again at the same sizes. Lay them out
    today-beside-proposed, numbered, so the owner answers by number, and say on
    the page which pictures are real and which are drawn in.
+   Check the window title, person and date against the example each step. Label sample files visibly
+   and open the final crop to verify the mark leaves the evidence visible.
 5. Write down everything the transform had to touch that the design note did
    not name — four places printing one count, a list that was not grouped
    after all. That list goes into the plan: each item is a requirement nobody
@@ -101,8 +112,23 @@ his iPhone's wider letters wrapped a bar the PC drew on two rows).
    the top bar, whatever the scroll"), and the builder takes the picture's
    place (29 Oct 26: a copied formula put a window 136px low at the page's top).
 
+## When He Asks for a Change to a Drawing He Has Seen
+
+The order for the redraw says this, whoever draws it (his D4374, 23 Dec 26):
+
+- Change what he asked for, and anything that has to change because of it. List each of those.
+- Leave everything else as it was. What a later ruling requires still goes in, named and shown beside it.
+- Say where two pictures disagree — his drawing and the app, or two drawings.
+
+The chat that ordered it then tells him each extra change (a bigger Delete no longer fits beside Cancel, so Cancel moved
+below it). Redraw every picture of the changed part of that screen. The same part on another screen of the app is named
+and put to him, not changed. Anything else that would look better is a suggestion at most, never drawn in.
+
 ## Traps When Injecting Into a Live Page
 
+- Before cloning, read current input, selection and tick values. Set and verify them on the copy.
+  For replacement content hide the original and add a sibling. Undo the transform and restore originals
+  before the app closes or navigates. Check for page errors through the last close.
 - The app owns its DOM: a scroll, a repaint or a partial swap wipes injected
   state silently. Do every scroll first, inject last, and re-apply the fragile
   part immediately before the picture. Have the capture step ASSERT its
@@ -283,6 +309,16 @@ his iPhone's wider letters wrapped a bar the PC drew on two rows).
 
 ## Showing It
 
+- Opus 5.6 takes the pictures and builds the page. The host checks every picture and line against the rulings,
+  then publishes (D4343).
+- Build the page from completed pictures, checking actual subjects and dates. Give retakes new paths and
+  reopen those files beside their measurements. On the served page start at the top at phone width:
+  check hidden overlays really hide. Keep styles in the page and switch classes or variables only.
+  Test that picture links open separately (`target="_blank"`) and no script adds a style element or
+  stylesheet. Test every switch on the served page.
+- Compare the final cards and images to the reviewed text. Send changed questions, explanations and choices
+  to a fresh Opus that made none of the page: do they make sense, are they clear and concise (D4337). Trace new app words to their one fresh Opus review, including lines added during assembly.
+  Check unchanged words still fit. Record who checked the final copy (D2441, D3470, D4343, D4345).
 - A change to the LOOK or LAYOUT of a surface the owner uses daily gets a
   full-screen before/after put to him BEFORE it is built — whoever filed it,
   and even when it is framed as a defect. Whether it is an improvement is the

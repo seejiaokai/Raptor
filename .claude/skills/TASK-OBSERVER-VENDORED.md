@@ -86,7 +86,10 @@ where that procedure's defaults do not fit a git repo with vendored skills:
   Fable; the two reads it goes without are on `OUTSTANDING.md` `[NO-ASTRA-LIST]`.)* *(D1414, 27 Oct 26 — the same for
   the review of 27 Oct 26 ONLY: one fresh, blind Opus reader, then the drafts put to him grouped by guide, in rounds of
   at most four.)* *(D1761, 8 Nov 26 — "call in Astra": every guide change, a skill's included, is read by Astra, beside a
-  fresh, blind Opus reader, each blind to the other; Sol 6.1 only on his call.)*
+  fresh, blind Opus reader, each blind to the other; Sol 6.1 only on his call.)* *(D4170, 16 Dec 26 — for the review
+  begun that day ONLY: Astra does the whole review's work — sorts every open note, drafts the guide changes in the
+  holding folder, the backlog additions and the note statuses, and writes the questions; the Claude chat hosts, checks
+  and commits; the readers stay two who did not write the drafts: a fresh Astra session and a fresh, blind Opus reader.)* *(D4173, 16 Dec 26 — lessons from past reviews stay in one place each; every working guide points a chat to just the lessons for the step at hand, nothing extra loading at the start of every chat.)*
 - **Clean up when the review ends (owner, D69):** after installing, delete the
   holding folder (git keeps the drafts), move the resolved entries to
   `archive/` the same day, and delete the review's handoff note once merged.
@@ -135,6 +138,15 @@ where that procedure's defaults do not fit a git repo with vendored skills:
   addition only; `references/environments.md` §Recommended activation setup gained the edges of a hook that prints a
   longer text read from a file (a host's size cap, a control character, the fallback and the four test cases). The
   short form, `SHORT-FORM.md`, is unchanged.
+
+- **16 Dec 26 review (all Astra's work, D4170; read by a fresh Astra session and a fresh, blind Opus reader; approved
+  D4174):** `references/weekly-review.md` steps 1 and 3 and Delivery cover malformed
+  headings, separate file ownership, late notes, a route to each lesson and staging by exact path. Here
+  use the project guides to reach local lessons at the task step (Superpowers register, change 10).
+  Keep D73's two notes open during cleanup.
+- **23 Dec 26, the instruction audit** (his "Yes to all", D4391, narrowing D1740): the "no observations" line after every
+  third step is gone from `SHORT-FORM.md` ("When to write") and `SKILL.md`. A note is written when there is one, and
+  pending notes still at each major deliverable or finished batch.
 
 ## Known caveats (not bugs)
 

@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Use when you have a written implementation plan to execute in a separate session with review checkpoints
+description: Use when you have a written implementation plan whose tasks are few, small or closely tied, to build in this chat
 ---
 
 # Executing Plans
@@ -9,9 +9,7 @@ description: Use when you have a written implementation plan to execute in a sep
 
 Load plan, review critically, execute all tasks, report when complete.
 
-**Announce at start:** "I'm using the executing-plans skill to implement this plan."
-
-**Note:** Tell your human partner that Superpowers works much better with access to subagents (Claude Code, Codex CLI, Codex App, Copilot CLI, and Gemini CLI all qualify; see the per-platform tool refs in `../using-superpowers/references/`). If subagents are available, use subagent-driven-development instead of this skill.
+**When to use subagents instead:** use subagent-driven-development when the plan has several large tasks that do not depend on each other. Otherwise run the plan here.
 
 ## The Process
 
@@ -27,6 +25,9 @@ Load plan, review critically, execute all tasks, report when complete.
      (what it is missing). Read the state of any pull request it mentions.
    - If the work already landed, stop and say so instead of rebuilding it.
 3. Read plan file
+   Before Task 1, fill any missing review mark and record it. Give each task
+   a reason: yes if hard to undo or later tasks depend on it, no otherwise.
+   Missing never means no. Keep the final review (D4054, D4082).
 4. Review critically - identify any questions or concerns about the plan
 5. If concerns: Raise them with your human partner before starting
 6. If no concerns: Create todos for the plan items and proceed
@@ -37,7 +38,8 @@ For each task:
 1. Mark as in_progress
 2. Follow each step exactly (plan has bite-sized steps)
 3. Run verifications as specified
-4. Mark as completed
+4. If the plan marks this task for review, request code review (requesting-code-review) and fix what it finds before the next task (D4054, D4082)
+5. Mark as completed
 
 A step that says "each of these N sites" is a pointer, not the scope: re-derive
 the full set with an exhaustive read-only sweep before building, and enforce
@@ -57,9 +59,7 @@ After all tasks complete and verified:
   (`git log <merged>..origin/<branch> -- <source folders>`) before the final
   checks, and re-merge if code moved: a sibling's branch is a snapshot of work
   still moving.
-- Announce: "I'm using the finishing-a-development-branch skill to complete this work."
-- **REQUIRED SUB-SKILL:** Use finishing-a-development-branch
-- Follow that skill to verify tests, present options, execute choice
+- Ship by `.claude/rules/shipping.md`: its checks, the pull request, and his "merge live".
 
 ## When to Stop and Ask for Help
 
@@ -67,9 +67,10 @@ After all tasks complete and verified:
 - Hit a blocker (missing dependency, test fails, instruction unclear)
 - Plan has critical gaps preventing starting
 - You don't understand an instruction
-- Verification fails repeatedly
 
 **Ask for clarification rather than guessing.**
+
+**A fix that has failed once is not a question for him.** Stop patching and follow systematic-debugging, Phase 4 step 4: a fresh Fable finds the cause (D4340).
 
 ## When to Revisit Earlier Steps
 

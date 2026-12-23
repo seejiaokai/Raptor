@@ -670,9 +670,10 @@ The model: Fable, high (his rule for a risky one-off). Record his go as a ruling
 - [ ] 5.3 Actions: all actions allowed; workflow permission read-only; may not approve reviews. No secret or
   variable is needed — the workflows read only `github.token` and `vars.CI_ON_GITHUB` (unset on purpose).
 - [ ] 5.4 The ruleset, copied from Raptor's (`gh api repos/seejiaokai/Raptor/rulesets/26267463`, posted to talon
-  without its ids): default branch; no deletion; no force-push; required `secrets scan` and `checks passed` from
-  GitHub Actions; not strict; no bypass. Made **after** 4.3, or it would refuse the first push. Read back through
+  without its ids): default branch; no deletion; no force-push; required checks from GitHub Actions as Raptor's
+  ruleset reads that day (20 Dec 26: `checks passed` and `docs-guard`, D4270; `secrets scan` is no longer one); not strict; no bypass. Made **after** 4.3, or it would refuse the first push. Read back through
   the API and compared field by field — that read is the proof `main` is guarded; nobody is asked to try a push.
+  The Secrets scan workflow is switched off by hand on Raptor (D3988); a new project does not inherit that, so switch it off on talon too, but only after step 6.5's manual whole-history scan is green.
 - [ ] 5.5 His PC's runner is not registered to talon (not needed while public; if the project ever goes private he
   registers it himself, D89). *Seen 6 Dec 26: Raptor's runner "JK" shows online though D106 says it stays stopped
   while public — told to him, his call.*
@@ -867,7 +868,7 @@ the pictures again. Old copies are left as they are; new ones are made from talo
   hour the old project stays writable and its link stays up is an hour a push can be stranded there or the stale app
   can write to his phone's saved data. Each changes the archive's settings, not its contents, and is undone by a
   click.
-- [ ] 8.4 The closing report: Status / Changes / Checks / Walk (the look of 6.3, its pictures) / Rulings /
+- [ ] 8.4 The closing report: Status / Changes / Checks / Walk (the look of 6.3, its pictures) / Not checked (D4301) / Rulings /
   reads done and owed; `OUTSTANDING.md` item closed with its homes; a row in the walk ledger for the look.
 
 ## Risks, worst first

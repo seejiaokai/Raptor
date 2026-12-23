@@ -8,8 +8,7 @@ import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engi
 import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
 import { unavailFaces } from '../engine/rowinput'
 import { isStandalone, scSpare, dayCount, mColor, saExempt, saFlies, saAnyFlies, saTyped, saDeskFlies, SAWAVE } from '../engine/waves'
-import { intimeFold } from '../engine/events'
-import { reportingIssuesForWave,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
+import { reportingIssuesForWave,intimeClock,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
 import { waveInTime } from '../engine/events'
 import { parseHM, hhmm, hm24, minus } from '../engine/time'
 import { slotVal, txtGet, TIME_TXT, whoArr, rowCrew, rowRef, acceptedDay } from '../engine/slots'
@@ -28,7 +27,7 @@ import { dayDrafts, curDraftId, isDraftVer, draftVerLabel } from '../engine/draf
 import { keyDay } from '../engine/keys'
 import { VCONF } from '../engine/rules'
 import { esc, escMsg, SBDAY, WFOCUS, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle } from '../state/view'
-import { shownWarns, hideTitle } from '../engine/warnhide'
+import { shownWarns, hideTitle, hideKey } from '../engine/warnhide'
 import { canEditSched } from '../state/auth'
 import { mayReadMedicalOf, isMember } from '../state/perms'
 /* who else the scheduler's sign-off boxes offer — a Plan holder and a master admin (R8, D2245): handed to the engine as it loads */
@@ -1374,7 +1373,7 @@ export function dayWarnHTML(di:any){
         +`<b>${esc(names)}</b>${names?' — ':''}${escMsg(w.msg||'')}${hid?'':sigNew(w)}</span>`
         /* a hidden line's flag-again is the app's drawn Reset arrow, "put back" as on the Leave War's Reset order (owner D1792 (d),
            8 Nov 26); the ✕ that hides a line stays typed, the app's close-and-remove mark */
-        +(ed?`<button class="witem-mute" data-woff="${di}.${ix}" title="${hid?'Flag this again':esc(hideTitle(w))}">${hid?glyphSvg(RESET_INNER,'wmuteico'):'✕'}</button>`:'')
+        +(ed?`<button class="witem-mute" data-wkey="${esc(hideKey(w))}" data-woff="${di}.${ix}" title="${hid?'Flag this again':esc(hideTitle(w))}">${hid?glyphSvg(RESET_INNER,'wmuteico'):'✕'}</button>`:'')
         /* THE WAY OUT, BESIDE THE REASON (owner's ruling D19, 22 Sep 26 —
            "indicate that the leave war period doesn't exist, create it"). Only
            this one check carries an action, and only for a scheduler: saying
@@ -1412,12 +1411,11 @@ export function dayWarnHTML(di:any){
   }
   return h+`</div>`;
 }
-/* One line's display markup — the leading time bolded AND display-folded to
-   hh:mm (owner, 30 Aug 26: every time reads 08:00). The pattern matches the
-   whole grammar intimeTime accepts (0900 / 09:00, H/L suffix), and the fold
-   is intimeFold — the reader's own twin — so a token the reader skips (2590)
-   is left as typed and the fold can never change what a line means. DISPLAY
-   only: the model string is untouched here, which is what keeps the seed's
+/* One line's display markup (intimeLineHTML, below) — THE TIME THE APP USES IS BOLD, wherever it stands (owner D4423, 23 Dec
+   26, on the drawings): asked of the one reader (intimeClock), so the bold can never name another time than crew rest
+   takes; of two times only the one used, and a time nobody can read, or 2590 opening a line, is plain. Drawn from the line as its box would
+   save it (intimeFold — owner, 30 Aug 26: every time reads 08:00), so a visit that types nothing reads back the line
+   stored. DISPLAY only: the model string is untouched here, which is what keeps the seed's
    stored lines byte-identical for parity (the html.test dayHTML compare
    folds the reference's own <b>NNNNH</b> the same way before comparing —
    its noItTime normaliser, a no-op on the port's already-folded output). */
@@ -1484,8 +1482,8 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
   });
 }
 export function intimeLineHTML(t:any){
-  return esc(t).replace(/^(\s*)((?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?)(?![0-9A-Za-z])/i,
-    (_,sp,tok)=>`${sp}<b>${intimeFold(tok)}</b>`);}
+  const s=intimeFold(t), c=intimeClock(s);
+  return c?`${esc(s.slice(0,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>${esc(s.slice(c.end))}`:esc(s);}
 /* ek — the edit surfaces pass `${di}|${gi}` and the block renders PER-LINE:
    each line its own contenteditable span, each with an ordinary ✕ button
    BESIDE it (owner's iPhone, 21 Aug 26 — a button inside a contenteditable
@@ -1515,10 +1513,10 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
   const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
     const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
-    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeLineHTML(t))}
+    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t))}   // the words shown, not the bold
   const cv=n?null:dayCurVer(di)
   let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
-  const shown=lines.map((t:any)=>intimeLineHTML(t))
+  const shown=lines.map((t:any)=>intimeFold(t))
   let base=linesIn(snap), rest:number[]=[]
   const out=shown.map((t:string,i:number)=>{const j=base.indexOf(t);if(j<0)return a;base.splice(j,1);rest.push(i);return ''})
   if(!out.some(Boolean))return {block:'',lines:lines.map(()=>a)}
@@ -1539,13 +1537,17 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   }
   return {block:'',lines:out}
 }
+/* one line's box and its ✕ — in its row, with the grip, on the board. Its own body so a line split off while the caret is
+   in another box can be put in at once (D4318, ui/textedit.ts) as the redraw will draw it */
+export function intimeBoxHTML(t:any,ek:string,i:number,grip?:boolean,m=''){
+  const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
+    +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
+  return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
+}
 export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
     const m=(marks&&marks[i])||''
-    if(!ek)return `<span${m}>${intimeLineHTML(t)}</span>`;
-    const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
-      +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
-    return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
+    return ek?intimeBoxHTML(t,ek,i,grip,m):`<span${m}>${intimeLineHTML(t)}</span>`;
   }).join('')
     + (ek?`<span class="reporting-feedback" data-reporting-feedback data-warnkey="it:${ek.replace('|','.')}" role="status">${esc(reportNote(w))}</span>`:'');}
 /* AREA and TIME are not the model fields they are edited through. Until a
@@ -2197,7 +2199,8 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          waves are excluded: a shift briefs nothing, and a typed in-time there
          would silently move waveWindows. interactions.ts owns the click. */
       /* the mark on the changed line's words alone, never the block (the walk's fault 3: itMarks) */
-      if(w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
+      /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425; BB the same, READING D4425) */
+      if(!sa&&w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
         h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
       h+=sa
         ? `<div class="cols formcols"><span>${esc(w.label||'')}<br>SHIFT</span><span class="c-c">${SA_TIME_HEAD[0]}</span><span class="c-c sa-se">${SA_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`
@@ -2282,13 +2285,16 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
           <div class="fcell ld${badCls}"${badAtt} style="${spans}">${ted(fp+'.to',f.to,ed,'tox','span')}${ted(fp+'.ld',f.ld,ed,'ntx')}</div>`;
         f.aircraft.forEach((a:any,ai:any)=>{
           const key=`${di}.${gi}.${li}.${ai}`, o=a.opts||{};
+          /* A store a press takes off is a real button: an iPhone gives a finger's tap to the nearest thing it knows as
+             pressable, and a span the page listens for from above is not one, so the tap went to the remark beside it (his
+             iPhone, 23 Dec 26). Tab passes it by, as it always did: C beside it is the way by keyboard. */
           /* edit mode shows the on-chips (click one to remove it) plus C, which
              opens a box listing EVERY store, lit where the jet carries it. The
              box lists everything rather than just the leftovers because it is
              not always rendered next to on-chips it could lean on to tell the
              rest of the story. View mode shows the on-chips only. */
           const stores=ed
-            ? `<span class="stores">`+STORE_CFG.filter(([k]:any)=>o[k]).map(([k,lab]:any)=>`<span class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</span>`).join('')
+            ? `<span class="stores">`+STORE_CFG.filter(([k]:any)=>o[k]).map(([k,lab]:any)=>`<button type="button" tabindex="-1" class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</button>`).join('')
               +storesGone(key,o)   // all taken off: the short mark where they were (D3015)
               +`<button class="stcfg" data-stcfg="${key}" title="Stores configuration">C</button>`
               +`<span class="bombs${stSavedOn(key)?' stsaved':''}" contenteditable="true" data-bombs="${key}">${esc(o.bombs||'')}</span></span>`

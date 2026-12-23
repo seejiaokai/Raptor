@@ -45,6 +45,7 @@ import { baseReset, baseSnapshot, rederive } from './holderbase'
 import { stashRows, joinWeek } from './weekrows'
 import { afterSchedMutate } from './view'
 import * as view from './view'
+import { endTimingSession } from '../ui/timing'
 import { histPush, histInit, histSnap, histRestore, schedFields } from './history'
 import { setSession as authSetSession, canEditSched, SESSION, setMe, DEFAULT_ME, setLgEdit } from './auth'
 import { me, roleOf, isAdmin, mayViewAsMember, switchRoleInForce, pageUnit, lwUnitNow, trkUnitNow, pickStandsOn } from './perms'
@@ -436,9 +437,12 @@ export function resetSession(s: any) {
   /* OWNER RULING 17 Sep 26: a session ending is NOT a boundary event — only the
      shared database registering a publish is. The old discloseCurrentIssued()
      call here is gone; see state/disclosure.ts. */
+  // Login has already started its own measurement from the empty session (chat 481, 20 Dec 26).
+  const endingSession = !s || SESSION != null
   authSetSession(s)
   view.bumpNav()                  // a session change invalidates a pending day-template-apply confirm (P2-REV2-07)
   view.setPage('viewsched')
+  if (endingSession) endTimingSession()  // also cancel the move above
   view.setBoardDay(null)          // also disarms a slot armed on the outgoing session's day
   view.selDrop()                  // SELID, SELSEEN, SELPREV, PFOCUS, WFOCUS, DWOPEN
   view.clearOtherHL()             // HLSET, SEARCH (and SELID again — harmless)
@@ -894,6 +898,9 @@ export function switchUnit(unit: string): void {
   }
   /* the squadron entered is the loaded calendar now: its stored half holds nothing of it (state/plan-foreign.ts) */
   dropStoredPlan(unit)
+  /* the board's own questions name a line or a day of the week left (enterWeek closes the board, not these): answered after
+     midnight of his move, "Cancel line" cancelled the new squadron's input and "Sort all" sorted its day (23 Dec 26) */
+  HOOKS.closeBoardDialogs(true)
   enterWeek(CURWEEK)
 }
 /* the unit a session starts in: the signed-in person's home today (state/units.ts homeOn — D2094), else the boot unit

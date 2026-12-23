@@ -562,8 +562,10 @@ export function sbSimRowsPanel(d:any,di:any,pv?:any,ro?:any){
          draws its own list and marks nothing it did not mark before (D3019). An untouched row draws as before. */
       const oilOn=oilModeOn(di)
       const gapG=(k:string)=>oilOn?'':goneAttr(k)
+      /* a real button, or an iPhone gives a finger's tap to the puck beside it (the same fault as a jet's lit store, html.ts;
+         found by tapping every one, 23 Dec 26). Tab passes it by, as before */
       const gap=(k:string,cls:string,title:string)=>{const g=gapG(k)
-        return ro?(g?`<span class="algone"${g}>${alSaid(g,true)}</span>`:''):`<span class="sb-slot empty${cls}${g?' algone':''}" data-slot="${k}"${g} title="${title}">+${alSaid(g,true)}</span>`}
+        return ro?(g?`<span class="algone"${g}>${alSaid(g,true)}</span>`:''):`<button type="button" tabindex="-1" class="sb-slot empty${cls}${g?' algone':''}" data-slot="${k}"${g} title="${title}">+${alSaid(g,true)}</button>`}
       /* how many places to draw: the list, and on to the last place past it the book marks (bookTail — every one, not
          only up to the first unmarked, no limit: the fix list's item 7) */
       const upto=(pre:string,len:number)=>{let n=len;for(const i of bookTail(pre))if(i>=len&&gapG(pre+i))n=Math.max(n,i+1);return n}

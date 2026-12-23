@@ -14,6 +14,7 @@ import { App } from './App'
 import { DAYS } from '../engine/data'
 import { initStore, setSession, notify } from '../state/store'
 import { CURPAGE } from '../state/view'
+import { UNIT } from '../engine/unitview'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -71,6 +72,7 @@ describe('the edit week and palette warm once, in idle time, for an admin', () =
     await idle()
     expect(CURPAGE, 'still on the view page').toBe('viewsched')
     expect(host.querySelectorAll('#eWeek > .day[data-day]').length, 'the whole week stands').toBe(DAYS.length)
+    expect(host.querySelector<HTMLElement>('#eWeek')!.dataset.unit, 'and says whose it is, for a move before the first click (ui/pagemove.ts)').toBe(UNIT)
     expect(host.querySelector('#eRoster .rpuck[data-person]'), 'the crew palette stands').toBeTruthy()
     expect(host.querySelector('#page-editsched.on'), 'and the edit page is still hidden').toBeNull()
   })

@@ -6224,7 +6224,10 @@ test('the pass sets a 14-letter callsign on one line, at a phone\'s width and a 
    [QUALS-PINNED-HEAD-NO-DRAG] — in Edit quals, with the page scrolled down, a heading in the pinned row under the top
    bar starts the same column drag as the table's own heading: the same frame down the column, the same landing mark,
    the same new order, the same Undo. The press was listened for on the table alone. jsdom lays nothing out, so the
-   pinned row never shows there. */
+   pinned row never shows there.
+
+   [QUALS-PINNED-X-DEAD] (23 Dec 26) — and the ✕ on a pinned heading does what the table's own does: it was drawn there
+   and a press on it did nothing. */
 test.describe('Quals: the outline\'s one trip, and a column dragged by a pinned heading', () => {
   /* the phone is his iPhone's width with the browser's own bars taking their share of its height: the men who hold a
      sign-in stand mid-list, and on the full 874 one of them cannot be put wholly off the screen at either end of the page */
@@ -6381,17 +6384,23 @@ test.describe('Quals: the outline\'s one trip, and a column dragged by a pinned 
     await page.click('#qEdit'); await page.click('#qEditQuals')
     await page.waitForSelector('#qtbl thead th[data-col]')
     const before = await colsOf(page)
-    /* two headings a mouse can reach in either row: clear of the name column and of the right edge */
+    /* NVG slid to the middle, and another heading a mouse can reach in either row: clear of the name column and of the
+       right edge */
+    await page.evaluate(() => {
+      (document.querySelector('#page-quals .qwrap') as HTMLElement).scrollLeft +=
+        document.querySelector('#qtbl thead th[data-col="nvg"]')!.getBoundingClientRect().left - window.innerWidth / 2
+    }); await sleep(300)
     const pick = await page.evaluate(() => {
       const wr = (document.querySelector('#page-quals .qwrap') as HTMLElement).getBoundingClientRect()
       const nameR = document.querySelector('#qtbl thead th[data-sort="cs"]')!.getBoundingClientRect().right
       const ok = [...document.querySelectorAll<HTMLElement>('#qtbl thead th[data-col]')].filter(t => {
         const r = t.getBoundingClientRect()
-        return r.left > nameR + 4 && r.right < Math.min(wr.right, window.innerWidth) - 40
+        return r.left > nameR + 60 && r.right < Math.min(wr.right, window.innerWidth) - 40
       })
-      return { n: ok.length, from: ok[0]?.dataset.col, to: ok[Math.min(3, ok.length - 1)]?.dataset.col }
+      return { n: ok.length, from: ok.find(t => t.dataset.col === 'nvg')?.dataset.col, to: ok.find(t => t.dataset.col !== 'nvg')?.dataset.col }
     })
     expect(pick.n, 'headings in reach').toBeGreaterThan(2)
+    expect(pick.from, 'NVG among them: no rule reads it, so one press on its ✕ removes it').toBe('nvg')
     const from = pick.from!, to = pick.to!
     const centre = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 } }
     const drag = async (row: string) => {
@@ -6456,8 +6465,11 @@ test.describe('Quals: the outline\'s one trip, and a column dragged by a pinned 
     const x = await centre(`${PIN} th[data-col="${from}"] [data-del]`)
     await page.mouse.move(x.x, x.y); await page.mouse.down()
     expect(await page.locator('.lift-frame.lift').count(), 'a press on the ✕ lifts nothing').toBe(0)
-    await page.mouse.up(); await sleep(200)
-    expect(await colsOf(page)).toEqual(before)
+    await page.mouse.up(); await sleep(300)
+    /* until [QUALS-PINNED-X-DEAD] (23 Dec 26) this read "the columns stand as they stood": the ✕ here was dead */
+    expect(await colsOf(page), 'and does what the table\'s own ✕ does: the column goes, no other moves').toEqual(before.filter(k => k !== from))
+    await page.click('#undoBtn'); await sleep(300)
+    expect(await colsOf(page), 'one Undo puts it back').toEqual(before)
     expect(errs).toEqual([])
     await context.close()
   })
@@ -6901,6 +6913,216 @@ test.describe('Quals: the outline\'s one trip, and a column dragged by a pinned 
     expect(errs).toEqual([])
     await context.close()
   })
+
+  /* THE ✕ ON A PINNED HEADING ([QUALS-PINNED-X-DEAD], 23 Dec 26), by mouse and by finger: a column no rule reads goes at
+     the first press; one the rules read asks first and goes at the second, also after the page has moved between the two;
+     Undo and Redo as from the table; and each time a column goes or comes back, every pinned heading stands over its
+     own column again (D993, D1870) — the last column too, where the table's sideways range shrinks under the row. */
+  for (const [label, vp, phone] of SIZES) {
+    test(`[QUALS-PINNED-X-DEAD] ${label}: the ✕ on a pinned heading removes its column as the table's own does, and the row stays over its columns`, async ({ browser, baseURL }) => {
+      const { context, page, errs, press } = await open(browser, baseURL, vp, phone)
+      await go(page, 'quals'); await page.waitForSelector('#qtbl td.qname')
+      await press(page.locator('#qEdit')); await press(page.locator('#qEditQuals')); await sleep(300)
+      await page.evaluate(() => window.scrollTo(0, 320)); await sleep(400)
+      await expectPinned(page, 'qsticky-head', true, 'scrolled down, the pinned heading row shows')
+      const before = await colsOf(page)
+      const without = (k: string) => before.filter(c => c !== k)
+      expect(before).toEqual(expect.arrayContaining(['nvg', 'scDay', 'mgmt', 'tf']))
+
+      /* the table slid until the column stands in reach, then the middle of its pinned ✕ pressed — which must be what a
+         press there lands on */
+      const pressX = async (col: string) => {
+        await page.evaluate(k => {
+          const w = document.querySelector('#page-quals .qwrap') as HTMLElement
+          const name = document.querySelector('#qtbl thead th[data-sort="cs"]')!.getBoundingClientRect()
+          const r = document.querySelector(`#qtbl thead th[data-col="${k}"]`)!.getBoundingClientRect()
+          if (r.left < name.right + 4 || r.right > window.innerWidth - 8) w.scrollLeft += r.left - name.right - 8
+        }, col); await sleep(300)
+        const at = await page.evaluate(([sel, k]) => {
+          const x = document.querySelector(`${sel} th[data-col="${k}"] [data-del]`)!, r = x.getBoundingClientRect()
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+          return { cx, cy, hit: document.elementFromPoint(cx, cy) === x }
+        }, [PINNED, col])
+        expect(at.hit, `the press lands on ${col}'s own pinned ✕`).toBe(true)
+        if (phone) await page.touchscreen.tap(at.cx, at.cy)
+        else {
+          await page.mouse.move(at.cx, at.cy); await page.mouse.down()
+          expect((await marks(page)).frames, 'a press on the ✕ lifts no column').toBe(0)
+          await page.mouse.up()
+        }
+        await sleep(400)
+        const m = await marks(page)
+        expect([m.frames, m.marks], 'and leaves no drag behind').toEqual([0, 0])
+      }
+      /* the pinned headings are the table's, in its order, each over its own column */
+      const inStep = async (when: string) => {
+        const d = await page.evaluate(sel => {
+          const own = [...document.querySelectorAll<HTMLElement>('#qtbl thead th[data-col]')]
+          const pin = [...document.querySelectorAll<HTMLElement>(`${sel} th[data-col]`)]
+          return {
+            same: own.map(t => t.dataset.col).join() === pin.map(t => t.dataset.col).join(),
+            apart: Math.max(...pin.map((p, i) => {
+              const a = p.getBoundingClientRect(), b = own[i]?.getBoundingClientRect()
+              return b ? Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right)) : 999
+            })),
+          }
+        }, PINNED)
+        expect(d.same, `${when}: the pinned row carries the table's columns`).toBe(true)
+        expect(d.apart, `${when}: each pinned heading stands over its column`).toBeLessThan(1.01)
+      }
+      const undo = async () => { await press(page.locator('#undoBtn')); await sleep(400) }
+      const redo = async () => { await press(page.locator('#redoBtn')); await sleep(400) }
+      const rows = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#qtbl td.qname')].map(t => t.dataset.person))
+      await inStep('at the start')
+      const men = await rows()
+
+      /* no rule reads NVG: one press */
+      await pressX('nvg')
+      expect(await colsOf(page), 'one press removes a column no rule reads').toEqual(without('nvg'))
+      await inStep('NVG gone')
+      await undo()
+      expect(await colsOf(page), 'one Undo brings it back').toEqual(before)
+      await inStep('NVG back')
+      await redo()
+      expect(await colsOf(page), 'Redo takes it off again').toEqual(without('nvg'))
+      await undo()
+      expect(await colsOf(page)).toEqual(before)
+
+      /* the SC rules read SC DAY: it asks first */
+      await pressX('scDay')
+      expect(await colsOf(page), 'the first press only asks').toEqual(before)
+      await expect(page.locator(`${PINNED} th[data-col="scDay"] [data-del]`), 'the pinned ✕ reads remove?').toHaveText('remove?')
+      await expect(page.locator('#toastEl'), 'with the table\'s own message').toContainText('Press REMOVE? to take it off the LoX')
+      await inStep('SC DAY asking')
+      /* the page moved between the two presses, down and sideways */
+      await page.evaluate(() => { window.scrollBy(0, 60); (document.querySelector('#page-quals .qwrap') as HTMLElement).scrollLeft += 40 }); await sleep(400)
+      await pressX('scDay')
+      expect(await colsOf(page), 'the second press removes it').toEqual(without('scDay'))
+      await inStep('SC DAY gone')
+      await undo()
+      expect(await colsOf(page), 'one Undo brings it back').toEqual(before)
+      await inStep('SC DAY back')
+
+      /* the last column, with the table slid to its right-hand end */
+      expect(before[before.length - 1], 'TF is the last column').toBe('tf')
+      await page.evaluate(() => { const w = document.querySelector('#page-quals .qwrap') as HTMLElement; w.scrollLeft = w.scrollWidth }); await sleep(400)
+      await pressX('tf')
+      expect(await colsOf(page), 'the last column goes').toEqual(without('tf'))
+      await inStep('the last column gone')
+      await undo()
+      expect(await colsOf(page)).toEqual(before)
+      await inStep('the last column back')
+
+      expect(await page.locator(`${PINNED} th[data-col="mgmt"]`).count()).toBe(1)
+      expect(await page.locator(`${PINNED} th[data-col="mgmt"] [data-del]`).count(), 'Management has no ✕ (D1502)').toBe(0)
+      expect(await rows(), 'no press on a ✕ re-sorted the table').toEqual(men)
+      expect(errs).toEqual([])
+      await context.close()
+    })
+  }
+
+  /* the table slid until the column stands clear of the name column, and the middle of its ✕ in the row named */
+  const reachX = async (page: Page, row: string, col: string) => {
+    await page.evaluate(k => {
+      const w = document.querySelector('#page-quals .qwrap') as HTMLElement
+      const name = document.querySelector('#qtbl thead th[data-sort="cs"]')!.getBoundingClientRect()
+      w.scrollLeft += document.querySelector(`#qtbl thead th[data-col="${k}"]`)!.getBoundingClientRect().left - name.right - 8
+    }, col); await sleep(300)
+    const at = await page.evaluate(([sel, k]) => {
+      const x = document.querySelector(`${sel} th[data-col="${k}"] [data-del]`)!, r = x.getBoundingClientRect()
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+      return { x: cx, y: cy, hit: document.elementFromPoint(cx, cy) === x }
+    }, [row, col])
+    expect(at.hit, `the press lands on ${col}'s own ✕`).toBe(true)
+    return at
+  }
+
+  /* A MOUSE'S PRESS ON A ✕ WHILE A FINGER HOLDS A HEADING: the sibling of "a mouse pressed on another pinned heading…"
+     above. The competing press ends the finger's drag and writes nothing, so its click removes nothing either; the
+     mouse's next press, by itself, does. */
+  for (const [where, row, y] of [['pinned', PINNED, 320], ['the table\'s own', OWN, 0]] as const) {
+    test(`[QUALS-PINNED-X-DEAD] phone: a mouse pressed on a ✕ (${where}) while a finger holds a heading removes nothing`, async ({ browser, baseURL }) => {
+      const { context, page, errs, cdp } = await phoneEditQuals(browser, baseURL, y)
+      const x = await reachX(page, row, 'nvg')
+      const before = await colsOf(page), was = await marks(page)
+      const held = (await page.locator(`${row} th[data-col="imc"] .qlbl`).boundingBox())!
+      await touch(cdp, 'touchStart', [[held.x + held.width / 2, held.y + held.height / 2]]); await sleep(80)
+      expect((await marks(page)).frames, 'the finger picks its column up').toBe(1)
+      await page.mouse.move(x.x, x.y); await page.mouse.down(); await sleep(60); await page.mouse.up(); await sleep(300)
+      expect(await colsOf(page), 'the mouse\'s click: nothing removed').toEqual(before)
+      await touch(cdp, 'touchEnd', []); await sleep(450)
+      expect(await colsOf(page), 'the finger lifted: nothing written').toEqual(before)
+      expect(await marks(page), 'and nothing left on the page').toEqual({ frames: 0, marks: 0, undo: was.undo })
+      await page.mouse.down(); await page.mouse.up(); await sleep(300)
+      expect(await colsOf(page), 'a press by itself removes it').toEqual(before.filter(k => k !== 'nvg'))
+      expect(errs).toEqual([])
+      await context.close()
+    })
+  }
+
+  /* A QUICK DOUBLE TAP ON A ✕ (walked, 23 Dec 26): the next heading slides under the finger, so the second tap took a
+     second column off, or said yes to SC DAY's question before it could be read. In either heading row a ✕ pressed within
+     half a second of the last one that did something does nothing. The two presses are sent without waiting for the page
+     in between, as a finger does, and the page's own record of them says how far apart they were. */
+  for (const [label, vp, phone] of SIZES) for (const [where, row, y] of [['the pinned row', PINNED, 320], ['the table\'s own heading', OWN, 0]] as const) {
+    test(`[QUALS-PINNED-X-DEAD] ${label}: a quick second press on a ✕ in ${where} does nothing, a later one works`, async ({ browser, baseURL }) => {
+      test.setTimeout(60_000)
+      const { context, page, errs, press, cdp } = await open(browser, baseURL, vp, phone)
+      await go(page, 'quals'); await page.waitForSelector('#qtbl td.qname')
+      await press(page.locator('#qEdit')); await press(page.locator('#qEditQuals')); await sleep(300)
+      await page.evaluate(top => {
+        window.scrollTo(0, top)
+        window.addEventListener('click', e => (window as any).xPresses?.push({ at: e.timeStamp, on: (e.target as Element).closest<HTMLElement>('[data-del]')?.dataset.del }), true)
+      }, y); await sleep(400)
+      await expectPinned(page, 'qsticky-head', !!y, 'the heading row in reach is the one named')
+      const before = await colsOf(page)
+      const men = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#qtbl td.qname')].map(t => t.dataset.person))
+      const order = await men()
+      const send = (at: { x: number; y: number }, n: number): Promise<unknown>[] => phone
+        ? [touch(cdp, 'touchStart', [[at.x, at.y]]), touch(cdp, 'touchEnd', [])]
+        : ['mousePressed', 'mouseReleased'].map(type => cdp.send('Input.dispatchMouseEvent', { type: type as any, x: at.x, y: at.y, button: 'left', clickCount: n }))
+      for (const col of ['nvg', 'scDay']) for (const gap of [80, 200, 700]) {
+        const quick = gap < 500
+        const at = await reachX(page, row, col)
+        if (!phone) await page.mouse.move(at.x, at.y)
+        await page.evaluate(() => { (window as any).xPresses = [] })
+        const first = send(at, 1); await sleep(gap)
+        await Promise.all([...first, ...send(at, 2)]); await sleep(300)
+        const got: { at: number; on?: string }[] = await page.evaluate(() => (window as any).xPresses)
+        const now = await colsOf(page), note = await page.locator('#toastEl').textContent()
+        const apart = got.length === 2 ? got[1].at - got[0].at : -1
+        console.log('[DOUBLE] ' + JSON.stringify({ label, where, col, gap, apart: Math.round(apart), on: got.map(g => g.on), gone: before.filter(k => !now.includes(k)) }))
+        /* on the phone IMC slides under the finger from the right; the desktop's table is at its right-hand end, so NAAR
+           comes from the left, and that one asks first */
+        const next = phone ? 'imc' : 'naar'
+        expect(got.map(g => g.on), 'both presses land on a ✕').toEqual([col, col === 'nvg' ? next : col])
+        if (quick) expect(apart, 'the two came as a quick double press').toBeLessThan(500)
+        else expect(apart, 'the two came well apart').toBeGreaterThanOrEqual(500)
+        if (col === 'nvg') {
+          expect(now, `${gap} ms on NVG`).toEqual(before.filter(k => k !== 'nvg' && (quick || !phone || k !== next)))
+          expect(note, 'the message is of the last press that did something').toContain(quick ? 'NVG removed' : phone ? 'IMC removed' : 'NAAR is read by')
+          expect(await page.locator(`${row} th[data-col].arm`).count(), 'a quick press asks nothing').toBe(quick || phone ? 0 : 1)
+          await press(page.locator('#undoBtn')); await sleep(400)
+          if (!quick && phone) { await press(page.locator('#undoBtn')); await sleep(400) }
+        } else if (quick) {
+          expect(now, `${gap} ms on SC DAY: it still asks`).toEqual(before)
+          await expect(page.locator(`${row} th[data-col="scDay"] [data-del]`)).toHaveText('remove?')
+          expect(note).toContain('Press REMOVE? to take it off the LoX')
+          /* Edit quals off and on again takes the question back */
+          await press(page.locator('#qEditQuals')); await press(page.locator('#qEditQuals')); await sleep(400)
+          await page.evaluate(top => window.scrollTo(0, top), y); await sleep(300)
+        } else {
+          expect(now, `${gap} ms on SC DAY: the second press says yes`).toEqual(before.filter(k => k !== 'scDay'))
+          await press(page.locator('#undoBtn')); await sleep(400)
+        }
+        expect(await colsOf(page), 'put back').toEqual(before)
+        expect(await men(), 'no press re-sorted the table').toEqual(order)
+        expect((await marks(page)).frames, 'and none lifted a column').toBe(0)
+      }
+      expect(errs).toEqual([])
+      await context.close()
+    })
+  }
 
   /* THE DOORS THAT STAY SHUT (the fresh Opus read, Q7 c): only an admin in Edit quals moves a column. A member editing
      his own row, an admin editing outside Edit quals and an admin not editing at all press a pinned heading and move

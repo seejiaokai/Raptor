@@ -1,7 +1,15 @@
 /* first, before any module that reads the browser's store: a preview link's own saved data (his D3356) */
 import './storage/dataspace-boot'
+import './ui/escape'  // before any other keyboard listener (chat 481, 20 Dec 26)
+/* the ?timing freeze counter starts next, before the rest of the app, and asks for any earlier freezes
+   the browser kept (D2481). Without the switch it stays off. */
+import { SIDEWAYS_PHONE } from './ui/navfold'
+import { FREEZES, stopTiming, timingRecords, timingMark, timingOn, timingSink, now as timingNow } from './ui/timing'
+import * as React from 'react'
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
+import { FloatWin } from './ui/FloatWindow'
+import { phoneLayout } from './ui/floatwin'
 import './ui/scheduler.css'
 import { setToast } from './state/store'
 import { HOOKS } from './engine/hooks'
@@ -24,7 +32,11 @@ import { installRefusalCount } from './powerapps/refusals'
 /* the loading claw (index.html, D1605) goes once the app's first screen has painted under it — an effect runs after
    that paint — never waiting for its round to finish */
 function BootClawGone(): null {
-  useEffect(dismissBootClaw, [])
+  useEffect(() => {
+    /* the ?timing readout's mark (D2481): the first screen is drawn — the sign-in card, or the week if none was asked */
+    if (timingOn()) timingMark({ kind: 'first', t: timingNow(), screen: document.getElementById('luser') ? 'signin' : 'week' })
+    dismissBootClaw()
+  }, [])
   return null
 }
 
@@ -33,10 +45,12 @@ function BootClawGone(): null {
    ever reaches, with its first admin), from the build's own settings. Everything the boot does with them is
    src/boot.ts, in the order it always ran; then the page's own wiring, the probe bridge and the render. */
 async function boot(): Promise<void> {
+  /* mark the moment the app's code has loaded and starts, before any start-up work or download (D2481) */
+  if (timingOn()) timingMark({ kind: 'boot', t: timingNow() })
   /* THE POWER APPS BUILD ([M365-HOSTING-TRIAL]) counts whatever the player's content rules refuse, by kind, for the
-     trial walk (powerapps/refusals.ts) — before anything else is fetched, so a refusal of the sign-in's own file, or of
-     Microsoft's library, is counted too (T2's code read, 7 Dec 26: Fable F5); in every other build these lines are
-     dropped whole */
+     trial walk (powerapps/refusals.ts) — before any fetch here, so a refusal of the sign-in's own file, Microsoft's
+     library or the ?timing readout's own file is counted too (T2's code read, 7 Dec 26: Fable F5); in every other build
+     these lines are dropped whole */
   if (import.meta.env.MODE === 'powerapps') installRefusalCount()
   /* (T2: and asks the player at once who is signed in, so the answer is on its way while storage boots —
      powerapps/signin.ts, reached through paboot.ts by a dynamic import, so no other build carries it. That one ask
@@ -49,6 +63,11 @@ async function boot(): Promise<void> {
     ? import('./powerapps/paboot').then(m => { m.primePaAnswer(); return m })
     : null
   paBoot?.catch(() => {})
+  /* give sign-in the first request. Only ?timing fetches the readout (D2481), and the app never waits for it.
+     Hand it the app's own parts — importing them split the app's first download (the walk of 24 Nov 26, W1). */
+  if (timingOn()) void import('./ui/timingwindow').then(m => m.startTimingReadout({
+    React, FloatWin, createRoot, phoneLayout, SIDEWAYS_PHONE, FREEZES, timingSink, timingRecords,
+  })).catch(stopTiming)
   setToast(toast)
   HOOKS.toastBatch = toastBatch   // one press, one message — where one press says two true notes ([AMEND-SMALL-SEEN] 1; engine/hooks.ts lists them)
   const { postman } = await bootApp(chooseBackend(), bootPolicyFrom(import.meta.env as any))

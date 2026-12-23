@@ -1,0 +1,24 @@
+import {runCase} from './case.mjs'
+import {bareStop} from './interrupt.mjs'
+await runCase('K12','bare',{watchdogSec:420,post10:true},async k=>{
+  const hold=k.heavy('B','hold',40)
+  await k.event('hold START',20)
+  const con=await k.console('A','bare','cmd.exe',['/d','/c','npx.cmd vitest run'])
+  await k.match('bare',/gatelock: waiting . held by pcB . hold/,60)
+  await k.settle(hold,60000)
+  await k.gate('bare owner',()=>{
+    const s=k.lastStatus()
+    return s?.held && /unit suite$/.test(s.owner) && s.owner
+  },60000)
+  k.mark('bare admitted')
+  k.shot('admitted')
+  await k.pause(60000)
+  k.mark('before press')
+  await bareStop(k,con,30)
+  const exit=Date.now()
+  k.mark('exit')
+  await k.status('exit')
+  await k.at(exit,10)
+  k.mark('+10')
+  await k.status('exit-plus-10')
+})

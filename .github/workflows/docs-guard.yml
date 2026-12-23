@@ -1,19 +1,18 @@
-# THE DOCUMENT GATE IN CI — [DOCS-GUARD] F1 (Fable's attack on D29, 22 Sep 26; owner D30).
-#
-# deploy.yml skips every change made only of `**.md` and `.claude/**` (nothing there reaches the
-# built app), which meant a docs-only pull request ran ZERO checks: one that deleted half the
-# backlog would have merged unexamined. This job is that missing check, and it is deliberately
-# small — no install, no build, just Node and git — because the repo is PRIVATE since 23 Sep 26
-# (D59) and every run bills Actions minutes (about three per run since 28 Sep 26).
-#
-# It runs the gate's own self-test first (proof it still catches a destroyed record), then the gate
-# against the change's base: the PR's base commit, or the previous tip of main on a push.
+# THE DOCUMENT GATE IN CI — [DOCS-GUARD]. Only the test guard needs an install.
+# deploy.yml skips notes-only changes. Without this job a notes-only pull request that deleted
+# half the backlog would merge unexamined.
+# Run the gate's own self-test first to prove it still catches a destroyed record.
+# Keep every commit and tree. Skip PNG, JPG and ZIP files under docs, keeping the evidence
+# sheets beside pictures. Fetch old documents together just before the gate.
+# Check Git's own record afterwards, including any extra reads the download list missed.
+# A manual run on main checks the selected commit against its first parent.
+# Keep it separate so it can never cancel a push comparing the whole pushed range.
 name: Docs guard
 
 on:
   # NO path filter (Astra, 23 Sep 26): the gate reads more than docs — rulecheck.mjs's rule map, and
   # any file a ruling names as its home, which can be a source file a code-only PR deletes. So it
-  # runs on every PR and every push to main. It is two to three billed minutes against the full gates' ~37.
+  # runs on every PR and every push to main.
   pull_request:
     branches: [main]
   push:
@@ -24,24 +23,28 @@ permissions:
   contents: read
 
 concurrency:
-  group: docs-guard-${{ github.event.pull_request.number || github.ref }}
+  group: docs-guard-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   docs-guard:
     runs-on: ubuntu-latest
-    # 5 -> 10, 28 Sep 26 (owner, in the same request as D391's guide step): the self-test grew to ~180 cases with real `git merge` fixtures in
-    # the rulings slim-down (D390) and now takes two to three minutes here, so five left no room for a slow runner.
-    # 10 -> 15, 10 Dec 26 (owner D3487, a one-off): the checkout below downloads the whole history, walk pictures and
-    # all (about 10 GB until [GITHUB-SHRINK]) - about 4 minutes, but 9 on a slow day; 4 of about 200 runs in the week
-    # to 10 Dec 26 were cut off at 10 minutes while still passing (gates-and-deploy.md, "The Docs guard's time limit").
-    timeout-minutes: 15
+    # On 19 and 20 Dec 26 the whole job took 170 to 248 seconds in one process and 105 to 143 in four parts.
+    # Eight minutes leaves room for a slow run. A timeout fails the check (D4259).
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # the gate reads the base versions of the backlog with `git show`
+          filter: blob:none
+          fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/**/*.png
+            !/raptor-port/docs/**/*.jpg
+            !/raptor-port/docs/**/*.zip
       - name: Self-test — the gate still catches a destroyed record
-        run: node raptor-port/scripts/docsize-selftest.mjs
+        run: node raptor-port/scripts/docsize-selftest.mjs --parts 4
       # The "checks passed" script's own tests (chat 27, 8 Nov 26 — the Opus read): among them, its notes-only list
       # held equal to deploy.yml's push list. Here because this job runs on every pull request, notes-only ones too.
       - name: The "checks passed" script's tests
@@ -65,6 +68,10 @@ jobs:
       # silently kept the pictures, or one that lost a file, would show nowhere else.
       - name: The lean working copies' tests
         run: node --test raptor-port/scripts/lean-copy.test.mjs
+      # The page of where to click, level with its routes (23 Dec 26 — his D4372, [FIND-YOUR-WAY]): here because a
+      # notes-only pull request skips the browser tests, so a hand edit of the page would otherwise go live unseen.
+      - name: The Find your way page is what its routes say
+        run: node raptor-port/scripts/find-your-way/page.mjs --check
       # The readings check's own tests (chat 173, 24 Nov 26 — his D2567, D2610, [READINGS-LAPSE-FIX]): the gate below runs
       # the check; these prove it still fails the 22 Nov 26 comment that left a reading unasked (a few seconds).
       - name: The readings check's tests
@@ -88,19 +95,83 @@ jobs:
       # section, and that the page's pointers and the guide's sections still meet (a second or less).
       - name: The when-needed sort's tests
         run: node --test raptor-port/scripts/docsize-sections.test.mjs
+      - name: Finished jobs on loaded pages and in the handoff
+        run: node --test raptor-port/scripts/docsize-stale.test.mjs
       # The rules loader's own tests (chat 373, 12 Dec 26 — his D3942, [ASTRA-RULES-LOADER]): they read the live rules
       # files, so a page whose paths stop covering its own area, or a pattern the loader cannot read, fails here — not
       # silently in Astra's next work order; the rest build small throwaway repos (about 20 seconds).
       - name: The rules loader's tests
         run: node --test raptor-port/scripts/astra-rules.test.mjs
-      - name: Inventory and ceilings against the base
+      - name: The history download and proof tests
+        run: node --test raptor-port/scripts/docsize-history.test.mjs
+      - name: Download the old document versions together
         env:
           DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: node raptor-port/scripts/docsize.mjs
-      # LAST, so Node 22 is set for this step alone and every step above keeps the runner's own Node. The Power Apps build
+        # Background maintenance could still be writing a trace when the proof reads it.
+        run: |
+          git config maintenance.auto false
+          node raptor-port/scripts/docsize-history.mjs fetch
+      - name: Inventory and ceilings against the base
+        id: gate
+        env:
+          DOCSGUARD_STRICT: '1'
+          DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GIT_TRACE2_EVENT: ${{ runner.temp }}/docs-guard-trace
+        run: |
+          mkdir "$GIT_TRACE2_EVENT"
+          node raptor-port/scripts/docsize.mjs
+      - name: Check every history read
+        if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}
+        run: node raptor-port/scripts/docsize-history.mjs prove "$RUNNER_TEMP/docs-guard-trace"
+      # Leave every step above on the runner's own Node. The Power Apps build
       # check's tests (chat 329, 9 Dec 26) need Node 22.15 or later for their stand-in for Vite; no install.
       - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
         with:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
+      # D4303. Keep reporting even if another check has failed. Remove these three
+      # continue-on-error lines only on his separate "merge live" to start blocking.
+      # The time limits keep a hung step from using up the job's own limit and failing it.
+      - name: Install the locked parser without running package scripts
+        continue-on-error: true
+        timeout-minutes: 1
+        if: ${{ !cancelled() }}
+        working-directory: raptor-port
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test the test guard
+        continue-on-error: true
+        timeout-minutes: 1
+        if: ${{ !cancelled() }}
+        run: |
+          node --test raptor-port/scripts/test-guard.test.mjs || {
+            echo "::warning::The test guard's own tests failed. Do not rely on its report."
+            echo "The test guard's own tests failed. Do not rely on its report." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - name: Report test changes
+        continue-on-error: true
+        timeout-minutes: 1
+        if: ${{ !cancelled() }}
+        env:
+          TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' && 'HEAD^1' || 'origin/main') || github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          out=$(node raptor-port/scripts/test-guard.mjs 2>&1) && code=0 || code=$?
+          printf '%s\n' "$out"
+          # A startup message or a partial inventory is not a comparison.
+          if ! awk -v code="$code" '
+            /^Test guard could not check\. .+/ && code == 2 { failed = 1 }
+            /^Test guard — [0-9]+ flags? in [0-9]+ files?\.( A reason is needed\.| Reasons supplied for review\.)?$/ {
+              count = NR
+            }
+            /^Base: [0-9]+ files?, [0-9]+ statements? \([0-9a-f]+\)$/ && count && NR == count + 1 { base = NR }
+            /^Head: [0-9]+ files?, [0-9]+ statements? \([0-9a-f]+\)$/ && base && NR == base + 1 { whole = 1 }
+            END { exit !(failed || (whole && (code == 0 || code == 1))) }
+          ' <<< "$out"; then
+            message="Test guard could not start or its report was incomplete. Do not rely on it."
+            echo "::warning::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            [ "$code" -ne 0 ] || code=2
+          fi
+          exit "$code"

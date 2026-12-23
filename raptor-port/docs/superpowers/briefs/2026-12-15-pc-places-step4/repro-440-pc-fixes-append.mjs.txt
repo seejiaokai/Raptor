@@ -1,0 +1,285 @@
+
+// ===== Chat 440: the two blind reads' own tests, verbatim, appended to a scratch copy of pc-fixes.test.mjs =====
+test('Blind 1 a stale remover never hides a live replacement', async t => {
+  const { lock } = fixture(t)
+  const { breakLock } = await import('./gatelock.mjs')
+  assert.ok(tryTake('dead', lock, 999999999))
+  const judged = status(lock)
+
+  let entered = false, hidden = false, replaced = false
+  patch(t, fs, 'renameSync', rename => (from, to) => {
+    if (from === lock && !entered) {
+      entered = true
+      if (breakLock(lock, judged) &&
+          tryTake('live', lock, process.pid)) {
+        replaced = true
+        const result = rename(from, to)
+        hidden = status(lock) === null
+        return result
+      }
+    }
+    return rename(from, to)
+  })
+
+  breakLock(lock, judged)
+  assert.equal(hidden, false, 'the live lock disappeared')
+  if (replaced) assert.match(status(lock).owner, /^live/)
+})
+
+test('Blind 5 shutdown starts at confirmation plus 14 minutes', async t => {
+  const { pc, advance } = fixture(t)
+  const grant = await pc.request(walk)
+  pc.book = async () => grant
+  pc.touch = () => undefined
+  advance(59999)
+
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
+  let stopped = 0
+  const h = await startJob(walk, pc, () => { stopped++ })
+  try {
+    for (let i = 0; i < 13; i++) {
+      advance(60000)
+      t.mock.timers.tick(60000)
+    }
+    assert.equal(stopped, 0)
+    advance(1)
+    t.mock.timers.tick(1)
+    assert.equal(pc.now() - grant.last, 14 * 60000)
+    assert.equal(stopped, 1)
+    assert.equal(h.valid(), false)
+  } finally {
+    t.mock.timers.reset()
+    await h.finish(false)
+  }
+})
+
+test('Blind 5b a late timer cannot revive an overdue grant', async t => {
+  const { pc, advance } = fixture(t)
+  let tick, stopped = 0
+  patch(t, globalThis, 'setInterval', () => fn => {
+    tick = fn
+    return { unref() {} }
+  })
+  const h = await startJob(walk, pc, () => { stopped++ })
+  try {
+    advance(14 * 60000)
+    await tick()
+    assert.equal(stopped, 1)
+    assert.equal(h.valid(), false)
+  } finally {
+    await h.finish(false)
+  }
+})
+
+for (const phase of [1, 2]) {
+  test('Blind 6 register heavy browser build phase ' + phase, async t => {
+    const { pc, lock } = fixture(t)
+    let calls = 0, before, after
+    patch(t, cp, 'spawn', () => () => {
+      const current = ++calls
+      const p = Object.assign(new EventEmitter(), {
+        pid: 999999998,
+        exitCode: null,
+        signalCode: null
+      })
+      if (current === phase) before = status(lock).owner
+      setImmediate(() => {
+        if (current === phase) after = status(lock).owner
+        p.exitCode = current === phase ? 1 : 0
+        p.emit('close', p.exitCode)
+      })
+      return p
+    })
+
+    await assert.rejects(
+      setupBrowser({ workers: 2, projects: [] }, { pc, args: [] }),
+      /Browser build failed/
+    )
+    assert.equal(calls, phase)
+    assert.match(before, /child-pid: starting$/)
+    assert.match(after, /child-pid: 999999998$/)
+  })
+}
+
+test('Blind 8 heavy drain waits for a live install after missed refreshes',
+  async t => {
+    const { pc, root, advance } = fixture(t)
+    let tick
+    patch(t, globalThis, 'setInterval', () => fn => {
+      tick = fn
+      return { unref() {} }
+    })
+
+    const finish = await startLightJob('install', pc)
+    assert.equal(pc.snapshot().light.length, 1)
+    const unlock = tryWriter(root, 'writer')
+    assert.ok(unlock)
+    try {
+      for (let i = 0; i < 15; i++) {
+        advance(60000)
+        await tick()
+      }
+    } finally {
+      unlock()
+    }
+
+    let waited = false
+    try {
+      await pc.drain(async () => {
+        assert.equal(waited, false, 'install did not release')
+        waited = true
+        await finish(false)
+      })
+      assert.equal(waited, true, 'heavy work started beside the install')
+    } finally {
+      await finish(false)
+    }
+  })
+
+function blindLauncher(dir, mode) {
+  const source = `
+    import cp from 'node:child_process'
+    import fs from 'node:fs'
+    import { PassThrough } from 'node:stream'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { resolve } from 'node:path'
+
+    const mode = ${JSON.stringify(mode)}
+    const gl = resolve('scripts/gatelock.mjs')
+    const original = cp.spawnSync
+    const kill = process.kill
+    cp.spawnSync = (cmd, ...args) =>
+      cmd === 'taskkill' ? { status: 0 } : original(cmd, ...args)
+    process.kill = (pid, sig) =>
+      pid < 0 ? true : kill(pid, sig)
+
+    let starts = 0
+    cp.spawn = () => {
+      fs.writeSync(1, 'START\\\\n'.replace('\\\\n', '\\n'))
+      const p = Object.assign(new PassThrough(), {
+        stdout: new PassThrough(),
+        stderr: new PassThrough(),
+        pid: mode === 'release' ? process.ppid : 999999998,
+        exitCode: null,
+        signalCode: null
+      })
+      if (++starts === 1) setImmediate(() => {
+        if (mode === 'interrupt') process.emit('SIGINT')
+        p.exitCode = mode === 'interrupt' ? 1 : 0
+        p.stdout.end()
+        p.stderr.end()
+        p.emit('close', p.exitCode)
+      })
+      return p
+    }
+
+    delete process.env.E2E_PORT
+    delete process.env.SMOKE_PORT
+    process.env.GATELOCK_WHO = 'blind'
+    syncBuiltinESMExports()
+    process.argv = mode === 'interrupt'
+      ? [process.execPath, gl, 'run', '--logs',
+         ${JSON.stringify(join(dir, 'logs'))}]
+      : [process.execPath, gl, 'exec', 'blind - test', '--', 'demo']
+    await import('./scripts/gatelock.mjs')
+  `
+  return cp.spawnSync(process.execPath,
+    ['--input-type=module', '-e', source],
+    { encoding: 'utf8', timeout: 15000, windowsHide: true })
+}
+
+test('Blind 2 interrupt must not start another gate', t => {
+  const { dir } = fixture(t)
+  const r = blindLauncher(dir, 'interrupt')
+  assert.equal(r.status, 130, r.stdout + r.stderr)
+  assert.equal((r.stdout.match(/^START$/gm) || []).length, 1,
+    r.stdout + r.stderr)
+})
+
+test('Blind 9 never announce an unconfirmed release', t => {
+  const { lock, dir } = fixture(t)
+  const r = blindLauncher(dir, 'release')
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.ok(status(lock))
+  assert.doesNotMatch(r.stdout, /gatelock: released/)
+  assert.match(r.stdout + r.stderr, /retained|not released|cannot confirm/i)
+})
+
+test('Blind 4 crash during finishWalk zero prevents a pass', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const { finishWalk } =
+      await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(() => { throw Error('crash during normal finish') }, 10)
+    await finishWalk(0)
+  `, { preload: true })
+
+  assert.match(r.stderr, /crash during normal finish/)
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+
+test('Blind 7 a direct launch joins a reserved-preview group', async t => {
+  const { pc, root } = fixture(t)
+  const { bookWalk } = await import('./pc-places.mjs')
+  reserve(root, 4600, { session: 'one' })
+  process.env.WALK_BROWSERS = '2'
+
+  const first = await launchWalk('http://localhost:4600', engine, {}, pc)
+  try {
+    const direct = await bookWalk(pc)
+    const second = makeBrowser()
+    await direct.track(second, 'disconnected')
+    assert.equal(pc.snapshot().free, 10)
+    assert.equal(pc.snapshot().held.length, 1)
+    await second.close()
+  } finally {
+    await first.close()
+  }
+})
+
+test('READ 1 a walk waits on a busy writer; it is not sent off uncounted', async t => {
+  const { pc, root, messages } = fixture(t)
+  const release = tryWriter(root, 'writer')            // another job is mid-write and stays there
+  const booking = pc.book(walk)
+  const first = await Promise.race([booking, sleep(6000).then(() => null)])
+  release()
+  const ticket = first ?? await booking
+  try {
+    assert.equal(first, null, 'the walk went ahead while the record was busy: ' + JSON.stringify(first) + '\n' + messages.join('\n'))
+    assert.ok(ticket.id, 'the walk was not counted once the writer was free')
+  } finally { if (ticket.id) await pc.close(ticket.id, false) }
+})
+
+test('READ 2 an interrupt whose tree kill takes over half a second still releases', { skip: process.platform !== 'win32' }, async t => {
+  const { lock, dir } = fixture(t)
+  const script = join(dir, 'cmd.cjs'), inj = join(dir, 'slow-kill.cjs')
+  fs.writeFileSync(script, P6_CMD)
+  fs.writeFileSync(inj, `const fs=require('node:fs'),cp=require('node:child_process'),{syncBuiltinESMExports}=require('node:module')
+const ss=cp.spawnSync
+cp.spawnSync=(c,...a)=>{const r=ss(c,...a);if(c==='taskkill')Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,600);return r}
+const sp=cp.spawn
+cp.spawn=(...a)=>{const p=sp(...a);if(String(a[0]).includes(process.env.P6_TAG))setTimeout(()=>fs.stat('.',()=>process.emit('SIGINT')),800);return p}
+syncBuiltinESMExports()`)
+  let text = ''
+  const child = cp.spawn(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs', 'scripts/gatelock.mjs', 'exec', 'test — heavy',
+    '--', process.execPath, script, dir, '5000'], { windowsHide: true, env: { ...process.env, P6_TAG: dir } })
+  child.stdout.on('data', d => text += d); child.stderr.on('data', d => text += d)
+  t.after(() => { child.kill(); p6Kill(dir) })
+  const [code] = await p6Within(once(child, 'exit'), 15000)
+  assert.equal(code, 130, text)
+  const pid = Number(fs.readFileSync(join(dir, 'pid'), 'utf8'))
+  for (let i = 0; i < 20 && p6Alive(pid); i++) await sleep(50)
+  assert.equal(p6Alive(pid), false, 'the command outlived the interrupt')
+  assert.doesNotMatch(text, /did not stop/, 'exec said the command did not stop, but it had: ' + text)
+  assert.equal(status(lock), null, 'exec left the lock behind a command it had stopped')
+})
+
+test('READ 3 a unit file refused for a late booking leaves no ticket behind', async t => {
+  const { pc, file, advance } = fixture(t)
+  delayedRecord(t, file, advance, { first: 61000, later: DELAY })
+  await assert.rejects(pc.request({ type: 'light', kind: 'unit file' }), /delayed booking/i)
+  assert.deepEqual(pc.snapshot().light, [], 'the refused job still counts as a light job')
+})

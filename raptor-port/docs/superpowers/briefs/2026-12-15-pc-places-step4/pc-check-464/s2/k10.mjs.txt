@@ -1,0 +1,27 @@
+import {runCase,variant,label} from './case.mjs'
+import {execArgs,numeric,queued} from './interrupt.mjs'
+const v=variant('unit','pair'), pair=v==='pair', id=pair?'K11':'K10'
+await runCase(id,v,{watchdogSec:pair?480:240,post10:true},async k=>{
+  const cmd=pair?'npm.cmd run test:e2e -- e2e/geometry.spec.ts e2e/medical.spec.ts --workers=4 --output '+k.dir+'/pw-results':'npm.cmd test'
+  const con=await k.console('A','suite',process.execPath,execArgs(label('A',id),cmd))
+  if (pair) await k.match('suite',/Running \d+ tests? using \d+ workers?/,300)
+  else {
+    await k.match('suite',/\bRUN\s+v\d+\./,60)
+    await k.pause(1000)
+    numeric(k)
+  }
+  const at=Date.now(), delay=pair?10:60
+  await k.at(at,delay-5)
+  await queued(k)
+  await k.at(at,delay)
+  k.mark('before press')
+  await k.press(con)
+  await k.exit(con,60)
+  const exit=Date.now()
+  k.mark('exit')
+  await k.aftermath()
+  await k.at(exit,10)
+  k.mark('+10')
+  k.shot('exit-plus-10')
+  await k.settle(k.handles,60000)
+})

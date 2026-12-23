@@ -47,9 +47,10 @@ is the agent's job, answered out of §5.
 2. **Answer the eight questions in §5** against the actual change and **state the TIER out loud**:
    NONE / LOOK / WALK / FULL. If a question cannot be answered NO with a reason that could be
    written down, the answer is YES.
-3. **Tell him in one short block what that tier means you are about to do** — the checks, the size
-   of the walk and why (§7.0), and roughly how long. He reads it; he does not choose it. If he wants less, he will say so, and that
-   is his call to make, not the agent's to assume. Name no check beyond the tier's own list unless its route is traced —
+3. **Tell him at once in one short block which checks apply.** For a walk, give a first estimate of size and time.
+   Once all affected places are listed and before the walk, tell him the firm size, why and how long it should take
+   (§7.0, D4059). He reads it. He does not choose it. If he wants less, he will say so, and that is his call to make,
+   not the agent's to assume. Name no check beyond the tier's own list unless its route is traced —
    which control, in which state, proves it — and quote a duration from the last recorded run (`HANDOFF.md` §Gate baseline,
    the walk ledger), or say it is not measured: a check withdrawn later, or an hour that turns out to be fourteen
    minutes, costs trust. A FULL check also names its chats when where its chat starts, plus what will load by itself as
@@ -172,6 +173,9 @@ this section is irrelevant to it. **"Pre-existing" alone is NOT this rule** —
 feature has just made reachable. The test is about the DATA's future, never about
 the defect's age.
 
+For saved comparisons, recompute a new snapshot after a date, posting or setting changes without an edit.
+If this alone causes false divergence, new data is affected.
+
 **What it cost to learn.** One session spent about 25 minutes building a sentence
 that can never fire again once the data is cleared (`OIL_OLD_BLOCK`: a day
 published by an older build explaining why it reads "1 pending"). A reviewer
@@ -201,15 +205,30 @@ the walk. **"Clean" from a reviewer means "this reviewer found nothing" — neve
 
 ## 4. WHERE TO SPEND FABLE AND CODEX
 
+**Who reads the finished code now (D4341).** This applies in §4a and §5 too. Older staffing examples below are history where they differ.
+Follow How we work §Models and readers for roles, fix rounds, stops and owed reads (D4340, D4341, D2232).
+If his answers change an important plan after both blind reads, one fresh reader checks only the rewrite
+against his answers and the rest of the plan before building. Guide changes keep one round (D4171).
+Two scenario designers stay (D4056), Astra and a fresh Opus (D4345). Sonnet walks and signs off, a fresh Opus also
+walks medium and high risk (D4342). Until he says to go back to Sonnet, a fresh Opus does Sonnet's walks and alone signs off (D4365). At low risk one Astra reads and covers both jobs. At medium risk one Astra and
+one Opus read, at high risk two Astras and one Opus, all blind. Opus covers security. Opus builds and fixes. When a
+fix fails once or a reader says the design is wrong, a fresh Fable finds the cause and redesigns (D4340). Keep the
+multi-squadron and database limits exceptions. Record stopped multi-squadron fix reads as partial without replacing Astra (D2232).
+Open the Delegate and Review rows of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 at dispatch
+and on return. Apply the project's checks and reader rules throughout.
+
 Their reasoning is stronger than the builder's on some jobs and useless on others. Spend them
 deliberately. Ranked by value for the cost:
 
 | Rank | Job | How many | Why it beats the builder alone |
 |---|---|---|---|
-| 1 | **Designing the test scenarios** (D6) — hunting for what is MISSING, not reviewing what is there | Astra and a fresh, blind Fable designer, each blind to the other, on every walk whatever the risk (D2443; D2257, D2258, D2440) | It works from what was PROMISED, not from what the builder happened to build. On the OIL build, Fable's two top-ranked predictions were both real defects. |
+| 1 | **Designing the test scenarios** (D6) — hunting for what is MISSING, not reviewing what is there | Astra and a fresh Opus designer, each blind to the other, on every walk whatever the risk (D2443, D4345) | It works from what was PROMISED, not from what the builder happened to build. On the OIL build, Fable's two top-ranked predictions were both real defects. |
 | 2 | **Reading the code, on high-consequence work** — money, earned entitlement, deletion, permissions, published or frozen records, persistence, live-versus-issued reads | **Both, independently, blind to each other** | Fresh reasoning catches silently wrong existing code. It found five money defects here that driving the app would probably never have surfaced. |
 | 3 | **Red-teaming the RULES before building** | One; both if conflicting rulings touch money or authority | Catches a rule that is obsolete, incomplete or self-contradictory before code hardens around it. |
 | 4 | **Attacking the method itself, after a defect escapes** | One drafts, the other attacks | Outsiders change the checking system; the builder defends the process that missed it. After escapes, not routinely. |
+
+*From here to the end of "WHO THE TWO ARE NOW" the staffing is history where it differs from the lines above (D4340 to
+D4345): a fresh Opus has Fable's seat in scenario design and in the review of the app's words.*
 
 **How many, and which (owner, D353, 28 Sep 26):** scenario design (rank 1) and any side question — ONE reviewer, Astra
 first, because it runs on his ChatGPT/Codex account and not his Claude allowance (a fresh Opus reader if Astra cannot
@@ -245,7 +264,9 @@ beside it, with no end date; by D2443 a fresh, blind Fable also designs every wa
 (above, D2257); by D2441 a fresh Fable helper also reviews and adjusts the app's words; "Fable is on call only" above
 holds for the rest.*
 
-**Who reads the finished code now (D790, D903, D1734, D1770):** Astra is the standing reviewer (D1770, 8 Nov 26 — "Yes Astra is the standing reviewer"). Sol 6.1 is called only when he calls for him (D1734; D1743's window, when Sol was called wherever a second reader fitted, closed Mon 9 Nov 26 19:00). Beside Astra's read:
+**Earlier readers, before D4341.** The staffing account below is historical. The current rule opens §4.
+
+**Earlier arrangement (D790, D903, D1734, D1770):** Astra is the standing reviewer (D1770, 8 Nov 26 — "Yes Astra is the standing reviewer"). Sol 6.1 is called only when he calls for him (D1734; D1743's window, when Sol was called wherever a second reader fitted, closed Mon 9 Nov 26 19:00). Beside Astra's read:
 **every job that needs a code read gets a FRESH Opus read of its finished code — a reader that did not write it and has seen
 neither the walk's report nor another reader's, given the same brief** — on the riskiest changes too (rank 2's list above): **Fable
 reads nothing unless he calls for it (D903, 15 Oct 26 — "don't include fable in anything anymore unless I call for it";
@@ -297,18 +318,24 @@ Also: demand **exact, step-by-step fix instructions per finding**, not a directi
 **explicit negatives** ("I checked X and found nothing") — a confident all-clear from one model on
 an area the other found a defect in is the cheapest possible pointer to a real bug.
 
-**Never show either model the other's conclusions before both reports exist** — nor any copy or summary of them
-anywhere a reader can open, the handoff note included: until every reader has reported, they stay in a scratch folder
-outside the checkout (8 Nov 26). A blind reader's brief also says that a handoff block pasted into it after its own
+**Keep reports and summaries outside the checkout and out of every blind reader's reach.** Every code
+reader reads blind (D4341). A blind reader's brief also says that a handoff block pasted into it after its own
 compaction is not read, and is named in its report — the start hook pastes the branch's block into any chat that
 compacts (`[READER-COMPACT-HANDOFF]`); the host sizes a read to finish before the reader would compact. Blindness is
-what a reader can reach, not what its brief tells it not to open: when the version under review is not the branch head,
-or the branch already holds another reader's report or a revision built from it, the reader runs in an exported copy of
-that commit, from which the branch's handoff block and the round's builder briefs, reports and evidence sheet are taken
-out (the recipe's step 2; the recipe: `docs/codex-guide.md`, "Reading a commit that is not the branch head"), and the saved report's
-head says so (7 Nov 26; the ready script is `[CHECK-TOOLS-HARDEN]` (g)).
+what a reader can reach, not what its brief tells it not to open: give each blind reader a separate exported copy.
+Remove and verify exclusions from this and earlier rounds, including summaries, before startup. Follow
+`docs/codex-guide.md`, "Reading a commit that is not the branch head", including the report opening
+and host check (automation filed as `[CHECK-TOOLS-HARDEN]` (g)).
 
 **Before a brief leaves** — a brief is the one place a wrong sentence is multiplied by every reader of it:
+- Read back the saved brief before launching in a separate step. Ask for a whole final reply. Name a job-specific
+  file only for a writable role. The host saves and verifies every report outside other readers' reach.
+  Proof scripts take their checkout and tool paths as inputs and identify the copy tested.
+- Ask for the exact approved page version or picture behind each design claim. Check the original yourself.
+  Use fictional people, addresses and ids. Check reports for real names and handles before publication.
+  For public runs inspect displayed inputs for identifying paths and location, sending only what is needed.
+- Give a saved-comparison reader §2b's no-edit case. Before RECORD, test settled rules and the implementation's
+  stated promise separately. Report a breach even beside an open choice. A plan cannot override a ruling.
 
 - Every sentence of its promise that states a behaviour touching OIL, the published record, roles or saved data is
   copied from the ruling's FULL row and cites it. A sentence with no row behind it is marked "the host's reading", so
@@ -345,7 +372,7 @@ head says so (7 Nov 26; the ready script is `[CHECK-TOOLS-HARDEN]` (g)).
   promise cover, so a reading nobody listed is found — and every file the plan treats by its shape (add-only, one owner, never edited) as a claim the
   red team breaks with a named commit from that file's own history (8 Nov 26: four "add-only" record files were
   disproved in minutes). Where the plan under review IS a test plan (a re-test, a walk), its red team and the scenario
-  design are one round, with one brief — sent to Astra and a fresh, blind Fable, each blind to the other, as every
+  design are one round, with one brief — sent to Astra and one fresh, blind Opus (D4345; the same Opus does both, the agent's reading), each blind to the other, as every
   walk's scenario design is (D2443), and, for an important plan, to the red team's second reader as well (Sol 6.1 on
   his call, otherwise a fresh, blind Opus reader — D353, D1760, D1770); never a second scenarios-only run.
 - Offer a reader only the checks its sandbox can perform. One that cannot run anything is told so, and asked to name
@@ -386,10 +413,12 @@ A saved report's head — who read, blind to what, which commit, how long, why a
 the brief, the run command and the run log, opened at that moment; a claim not found there is left out (7 Nov 26: two
 heads written from memory were wrong on exactly the facts the reads were later compared by).
 
-**Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). A short walk may be run by the host or
-by one helper; if the chosen pass is long, D16 requires parallel helpers, as below.**
+**Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). The host may take a short look. Sonnet 5.6
+walks and alone signs off, a fresh Opus that did not build the change walking too at medium and high risk, re-walks
+included (D4342). Until he says to go back to Sonnet, a fresh Opus walks, and alone signs off, wherever this order names Sonnet as the walker (D4365).
+If the chosen pass is long, D16 requires parallel helpers, as below.**
 **A long walk is FANNED OUT across parallel helpers, not walked serially (owner, D16, 21 Sep 26).** The
-helpers are Sonnet 5.5 walkers, Opus only on his word (D588, D3362 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
+helpers are Sonnet 5.6 walkers, with a fresh Opus walker too on medium and high risk (D588, D4342 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
 copy of the demo data — so no two share a fixture; each is handed the fixture recipe rather than left to
 rediscover it. (Where the harness's limit of five preview servers a folder — its preview tool counts every chat's —
 leaves none free, walkers share ONE server of the frozen build, each in its own fresh browser context: what keeps two worlds
@@ -450,11 +479,12 @@ also checks what a check run or a document chore hands back before accepting it 
 smaller comparison to make a decision from there yourself"): a trial of a cheaper model is kept SMALL — a handful of scenarios, never a
 full share walked twice — and the AGENT decides from the comparison what that model takes, writes the decision and its reasons in the
 evidence sheet and here, and tells him; he can overrule.** His answer to each
-report was to be a new ruling (D588); until then no other build or fix leaves Opus (since D2258, D2269 and D2440, high-risk work and tough screen-design
-builds go to Fable; every other build or fix stays on Opus), and haiku stays closed.
-**As it stands (owner, D3362, 5 Dec 26, restating D787 of 13 Oct 26 — "Ok sonnet walk. It’s not sustainable for token usage to have opus to walk anyway."):** the
-walk’s helpers are Sonnet 5.5; an Opus walker walks only on his word for that walk, and no Sonnet-against-Opus walker
-trial is run or offered. The host still opens the pictures, reproduces every finding and may run a short look itself (§7.0).
+  report was to be a new ruling (D588). For current build and fix roles use How we work §Models and readers
+  (D4340, D4341). Haiku stays closed.
+**As it stands (owner, D4342, 22 Dec 26 — "Walk I'll go with sonnet plus opus"):** the walk’s helpers are Sonnet 5.6, and
+Sonnet’s walk alone signs off. On a walk of medium or high risk a fresh Opus, never the chat that built the change, walks
+too: it makes bad data appear, presses the last button after a switch and checks what was saved, not only the screen; its
+finds count once the host reproduces them. A low-risk walk is Sonnet’s alone. **For now (D4365, 22 Dec 26), until he says to go back to Sonnet:** a fresh Opus does Sonnet’s walks, with Sonnet’s brief, and alone signs off; on medium and high risk the second walker above is a second fresh Opus. No Sonnet-against-Opus walker trial is run or offered. The host still opens the pictures, reproduces every finding and may run a short look itself (§7.0).
 
 **The owner's trigger rule, in one line:**
 
@@ -465,7 +495,7 @@ trial is run or offered. The host still opens the pictures, reproduces every fin
 > **If what is missing is seeing, clicking, layering or reachability in the running app, go and
 > drive the app instead.**
 
-*Since D2443 (24 Nov 26): a walk's test scenarios are designed by two — Astra and a fresh, blind Fable, each blind to
+*Since D2443 (24 Nov 26): a walk's test scenarios are designed by two, since 22 Dec 26 Astra and a fresh Opus (D4345), each blind to
 the other, whatever the risk (above).*
 
 ---
@@ -474,31 +504,24 @@ the other, whatever the risk (above).*
 
 They do not compete. **Claudex covers the plan and the code; this order covers the running app** (D11).
 Claudex's independent reviewer is never bypassed (`.claude/rules/raptor-executor.md`). The chat that wrote the code
-never reviews it; the fresh, blind Opus read required by D790 remains beside Astra's, including when Opus wrote the
-code (D1770).
+never reviews it. Use §4's current reader assignments, including a separate fresh session for any Astra build (D4341).
 This order adds checks; it never removes one of Claudex's.
 
 | Claudex stage | What it is | What this order says about it |
 |---|---|---|
-| **Plan review** — the host plans, the other provider attacks the plan before any code | The pre-build red team | This IS §4 rank 3, and Claudex is the machinery for it. The owner's cap of about three rounds still applies; after that, findings fold into the build. |
-| **Build** — one provider implements | — | Unchanged. The implementation stays in the main session (the executor rule) — one exception: D588's one Sonnet trial fix, its diff and tests read by Opus. |
-| **Final inspection** — a fresh session of the provider that did NOT build reads the finished code | The post-build code read | This is §4 rank 2 — but with two changes, below. |
+| **Plan review** — challenge before code | The pre-build red team | §4 rank 3. For important plans keep both blind readers and their one round, then §4's narrow check if his answers change the plan (D4341, D4171). The design loop's separate cap stays. |
+| **Build** — assigned implementer | — | Keep the approved implementation in the assigned session. Use How we work §Models and readers for permitted roles (D4340). |
+| **Final inspection** — fresh readers | The post-build code read | §4 rank 2, with the steps below. |
 | *(nothing)* | — | **Claudex has no step that runs the app.** That is the gap this order fills, and it is where every defect the owner found tonight lived. |
 
 **Three things this order changes about how Claudex is used:**
 
 1. **The WALK goes BEFORE the final inspection, not after.** Walk first and fix what it finds, then
-   give the readers the finished code and the same brief. The fresh Opus reader sees neither the walk's
-   report nor another reader's report (D790); any evidence handed to a reader follows §4's blindness
-   rules. Reading for absence
+   give the readers the finished code and the same brief. Keep every other report out (D4341). Reading for absence
    works when there is a roll-call in hand; reading cold does not. On the OIL build the inspection
    ran first, passed, and three unwired surfaces went out behind it.
-2. **On FULL-tier work, one inspector is not enough.** Claudex's default is a single fresh session
-   of the other provider. Where money, entitlement, published records, permissions or persistence
-   are touched, run **two** readers independently and blind to each other (§4 rank 2 — for work Opus wrote
-   they are Astra and, second, Sol 6.1 on his call or otherwise a fresh, blind Opus reader, D590, D1734, D1770; what
-   Codex built, Opus reads beside Codex's own inspector). That is
-   what found five money defects here that driving the app would not have.
+2. **Use the reader seats for the actual risk (§4, D4341).** Keep the separate jobs and independence
+   required at that risk. The earlier independent reads caught five defects the walk likely missed.
 3. **The inspection brief gets the finder wording from §4.** Claudex's inspector is asked whether
    the code is wrong. Add the sentence that asks what is MISSING, or it will answer only the first
    question.
@@ -508,8 +531,7 @@ bug check never re-opens an approved plan. If the walk finds behaviour the plan 
 that is a question for the owner (§11), not a change made under cover of a fix.
 
 **In one line:** run Claudex to harden the plan, build, then **walk the app**, then run Claudex's
-inspection — two independent readers if the change touches money (§4, D590) — and only then report, with the `Walk:`
-line.
+inspection under §4 and only then report with the `Walk:` line.
 
 ---
 
@@ -518,14 +540,9 @@ line.
 They do not compete (D11): Claudex covers the PLAN and the CODE, this order covers the RUNNING APP, and
 Claudex has no step that runs it. Order of operations: harden the plan with Claudex → build →
 **WALK THE APP** → then Claudex's final inspection → report. Walk first and fix what it finds, then
-give the readers the finished code and the same brief. The fresh Opus reader sees neither the walk's
-report nor another reader's report (D790); any evidence handed to a reader follows §4's blindness
-rules. The walk goes BEFORE the inspection, not after; on the OIL build the inspection ran
-first, passed, and three unwired surfaces went out behind it. On money, published records,
-permissions or persistence, one inspector is not enough — run two, independently (for work Opus wrote: Astra and, second,
-Sol 6.1 on his call or otherwise a fresh, blind Opus reader — D590, D1734, D1770).
-Claudex's independent reviewer is never bypassed. The chat that wrote the code never reviews it; the fresh, blind
-Opus read required by D790 remains beside Astra's, including when Opus wrote the code (D1770). Full detail: §4a of the order.
+give the readers the finished code and the same brief under §4's current blindness and staffing rules (D4341).
+On the OIL build inspection came first, passed and missed three unwired surfaces. Never bypass independent
+review or let a session review its own work. See §4a.
 
 ## 5. Which checks for which change
 
@@ -554,20 +571,19 @@ database's security is built from) says the same; `perms-scan.test.ts` fails if 
 bug check no longer asks it by hand: it checks those two tests ran green, and the evidence sheet names any §11 row the
 change touched.
 
-**A security read on sign-in and permissions (his D1411, 27 Oct 26 — to build, [REVIEW-LAYERS]):** a change that touches
-sign-in, who may do or see what, or what one person can see of another gets one more fresh reader looking only for
-holes, whatever its tier; one full security review of the whole app is held before the database step. Most changes need
-neither.
+**Security (D1411, D4341).** Changes to sign-in, permissions or what one person sees of another require
+a security read whatever the tier. At medium and high risk the Opus reader covers it without an extra seat. The whole app still gets
+a full security review before the database step.
 
 Note what this does to "display only": the green edge was display only, and three of its defects
 lived in a shared drawer and a new mode. **A cosmetic change to a shared drawer is never LOOK.**
 
 | Tier | What is done | Cost on top of the build |
 |---|---|---|
-| **NONE** | Nothing. | 0 |
+| **NONE** | Nothing, but the `Guide:` line where words people see changed (§9, D4372). | 0 |
 | **LOOK** | The gates; one before/after picture at phone and desktop; a two-line evidence sheet. | 15–20 min |
-| **WALK** | The gates; the scenarios designed by Astra and a fresh, blind Fable (§4, D2443); the roll-call (if a shared drawer); the door check (if a gesture); a walk of the touched surfaces at both widths, sized by the sizing step (§7.0); the new gesture in both orders; a break test per surface; the sheet. | 1–1½ h, plus the two designers' runs (not yet measured, D2443) |
-| **FULL** | Everything: the rules sweep; Astra and a fresh, blind Fable design the scenarios (§4, D2443); the roll-call; the door check; a walk sized by the sizing step (§7.0); break tests; the case seeded into the demo data; **both** models read the finished code and the same brief under §4's blindness rules, and are asked for absences; re-walk what the fixes touched; the sheet with its pictures; then the owner's look. | 3–5 h of agent time, plus Fable's design run (not yet measured, D2443) |
+| **WALK** | The gates; the scenarios designed by Astra and a fresh Opus (§4, D2443, D4345); the roll-call (if a shared drawer); the door check (if a gesture); a walk of the touched surfaces at both widths, sized by the sizing step (§7.0); the new gesture in both orders; a break test per surface; the sheet. | 1–1½ h, plus the two designers' runs (not yet measured, D2443) |
+| **FULL** | Everything: the rules sweep; Astra and a fresh Opus design the scenarios (§4, D2443, D4345); the roll-call; the door check; a walk sized by the sizing step (§7.0); break tests; the case seeded into the demo data; the readers §4 names for the risk read the finished code and the same brief under §4's blindness rules, and are asked for absences; re-walk what the fixes touched; the sheet with its pictures; then the owner's look. | 3–5 h of agent time, plus the designers' runs (not yet measured, D2443) |
 
 The walk is the dearest part and the part whose cost varies most: what past walks of each type of change cost
 and found is in `docs/walk-ledger.md` §The figures (D607).
@@ -594,7 +610,7 @@ and the walk's build. Once the repo is private again, the gates run on his PC (`
 
 **Order of steps in FULL:** build → open the pull request into `main` (GitHub's run is the gates; it goes during the walk)
 → roll-call and door check → **the sizing step (§7.0)** → walk, and fix what it finds (the touched tests on his PC; the
-fixes pushed once the run in progress has finished, D151) → the two reads, given the finished code and the same brief under §4's blindness rules → fix
+fixes pushed once the run in progress has finished, D151) → required reads of finished code with the same brief under §4 → fix
 → re-walk only what the fixes touched → GitHub's run green on the last pushed commit → finish the sheet → the owner's look
 → his "merge live". Once the repo is private again, each "gates" step is the full set on his PC (D1086).
 
@@ -608,17 +624,21 @@ when a fix removes or gates a door, search every sentence on screen that names i
 before each push: the unit runner does not type-check (29 Oct 26: a fix's new test
 passed its runner and turned GitHub's whole run red three pushes in a row, unseen until the next chat).
 
+Find every affected walk by previous words and routes, including scripts omitted from the handoff.
+Compare its revision to today's rules and code. Update stale expectations with the change and replay affected steps.
+
 **The re-walk** (23 Sep 26). Write walk scripts as assertions of the RIGHT behaviour (a PASS means correct), so
 re-running them on the fixed build IS the re-walk. Send it to a separate output folder — the first walk's
 pictures are the defect's evidence. Read every re-walk FAIL against the NEW flow before calling it a
 regression: a step whose premise the fix itself consumed (nothing unsaved is left to test; a refusal now drawn
 on top of the window it used to hide behind) is walked again with a fresh premise, not reported.
 
-**A fix is new code** (28 Sep 26). When a read's fix rewrites logic — more than a one-line guard — the fix commit gets
-its own narrow read ("is each fix right and complete, and what did it break beside it") by a fresh Opus reader that did
-not write the fix and is handed only the fix commit and the findings it answers (D790 — never the chat that wrote it; a
-further Fable read of a fix round is the agent's pick on high-risk work, D2258, D2440, otherwise on his word), repeated on each round's fixes for at most about three rounds (the
-agent's cap, borrowed from the plan-review one, §4a); the sheet says which round was last and what carries the rest. "All
+**A fix is new code.** Give fresh readers just the fix and the findings it answers, at the seats and rounds
+in How we work §Models and readers (D4341). Ask "is each fix right and complete, and what did it break beside it?"
+Repeat on each round's fixes for at most about three rounds (the agent's cap). The sheet says which round
+was last and what carries the rest. At that point record what must be fixed, what can be filed and what
+must stay unchanged until proved. Keep every required final read. A fault still there after its fix, one that comes back, or any
+reader's design objection stops patching immediately for a fresh Fable rethink (D4340). "All
 findings fixed" is a claim about the findings, not about the fixes. **A fix that turns a refusal into a skip, a block
 or a lasting state** lists every twin path (undo AND redo, add AND remove) and every step that can sit behind the blocked
 one and still pick it, each with a test, before it is called complete (22 Oct 26: the read's fix unjammed Undo; the
@@ -662,6 +682,9 @@ inside the puck, over exactly the strip the mark occupies (column 3).
   `hit === surface || surface.contains(hit)`). Layering is a missing
   line only a real browser can see: a window shipped stacked below the full-screen board it had to float
   over, and opened invisibly there, while every test passed.
+- For competing paint states, activate both through real controls. List each mark sharing the property.
+  Prove which rule wins by computed style and visible pixels, including hover. For words also search by verbs,
+  new phrasing and other ways the app answers the same question.
 - **A wording ruling, or a fix to one writer of a record, gets its own small roll-call in the same commit** —
   every place that draws that text or writes that record. The fix is STRUCTURAL (one shared constant or one
   shared body), with a test that renders or drives each place. The "grep for the old wording" rule already
@@ -707,6 +730,11 @@ inside the puck, over exactly the strip the mark occupies (column 3).
   with a test for each.
 - **A component that gains a second home on a page** (a hidden form kept mounted counts) has its tests' queries
   scoped to their container in the same change.
+- For any change to what is saved, before building, list and test writes inside the command, records adopted
+  from before it, writes during delivery and later flushes. Await the final write. For a replaced or split
+  record, also save twice through every holder of its old address.
+- Before changing a wait or reload, map states × actors × event orders against the rulings. Test each cell's
+  action and visible result. Ask readers which cells are missing.
 - **A storage change adds a column per writer:** on its FIRST write, and when it re-places a list, does it write ONLY
   what its own action changed? Any answer but a plain yes gets a two-tab step, the second tab opened before the first
   write.
@@ -755,9 +783,13 @@ part of a bug check and the only part that finds a screen nobody wired up, so it
 never by habit, in either direction. After the roll-call and before any walker starts, Opus (the host when the host
 is Opus, an Opus helper otherwise) writes the five sizing lines of `docs/walk-ledger.md` into the evidence sheet —
 the type of change, what only a walk could find here, what the ledger says about walks of that type, the walk
-chosen, and its row added afterwards — and the choice is told to him in the tier block (§0a, step 3).
+chosen, and its row added afterwards. Once all affected places are listed and before walking, tell him the firm size,
+why and how long it should take. The tier block gives a first estimate (§0a, step 3, D4059).
+Check later rulings against earlier fixtures and expected results. Strike invalid coverage and give walkers
+the changed cases, including any setup helper whose name no longer describes its result.
 
-- **What can be chosen:** who walks — the host, one helper, or several (a long pass is fanned out, §4, D16); how
+- **What can be chosen:** how many walkers (a long pass is fanned out, §4, D16; who walks is D4342's: Sonnet always, a
+  fresh Opus too at medium and high risk; until he says to go back to Sonnet, a fresh Opus in Sonnet's place, D4365; the host may take a short look); how
   many scenarios; which sizes are useful BEYOND the required ones (phone and desktop width always, §7.2's short screen
   where it applies, and — for a layout change to a page that fits the screen or scrolls inside itself — the narrowest
   desktop width just above the phone split and a mid width, its sideways scroll walked at the narrow one: 13 Nov 26,
@@ -977,11 +1009,14 @@ his iPhone in one day had passed every walk, each a state no step looked at. So,
 
 ---
 
-**7.11 The faults he found that a walk missed — and what each teaches (owner D1297, 24 Oct 26).** Whenever he finds a
-fault a bug check's walk let through, the same day and without asking him: the fault is fixed red-first, and WHY the walk
-missed it is written here as a lesson about the KIND of gap, numbered in the order written (lessons 25–30 are older finds, swept in on 10 Nov 26). **Every sizing step (§7.0) and every walker's
-brief reads this list and says, for each lesson, which scenario or named test covers it for the change in hand** — or why
-it cannot apply. One fresh reader checks each lesson; the closing report names the lessons added; he may strike any.
+**7.11 The faults he found that a walk missed — and what each teaches (owner D4057, 15 Dec 26).** The day he finds
+a fault a walk missed, without asking him, show it in a failing test, fix it and write here why the walk missed it.
+Name the kind of gap, never just the screen. Number lessons in the order written. The list starts with his finds of
+24 Oct 26 and earlier misses in the evidence sheets (lessons 25–30 swept in on 10 Nov 26). One fresh reader checks
+each lesson says what was missed. Every closing report names the lessons added, and he may strike any.
+**When sizing each later walk (§7.0), check the scenarios against the whole list once.** For each lesson, name the
+scenario or test that covers it, or say why it cannot apply. Give each walker only the lessons for its part. Check
+the combined results cover every lesson. A lesson that cannot apply counts as covered once the sizing step says why.
 **And each lesson's fault is a case in the code reader's test set (his D1410, 27 Oct 26 — to build, [REVIEW-LAYERS]):** when
 the reader's instructions or model change, it is run on every case and a change that catches fewer is not kept.
 1. **A reading checked in one state only (D1296, the Leave War M3, 24 Oct 26).** The bid window's day line was read before a
@@ -1252,6 +1287,23 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
 
 ## 8. Making the checks FIND rather than CONFIRM
 
+Open the Test row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 before writing tests.
+Verify inclusion in the pipeline type check. Name any file it skips.
+
+- Isolate a slow new case first. Assert each setup response and resulting state. After replacement fetch by id
+  again. For first entry into blank fields verify every saved companion value through every writer.
+  For a visual claim drive the real parent through its event and redraw.
+- Replay a helper's proof in a separate clean copy, holding tests fixed and varying only the repair.
+  Verify each intended assertion fails then passes. Missing code and setup errors prove nothing.
+- Before relaxing a check list all its refusals. Test each surviving one beside the new allowance and
+  name the nearest misuse in the fix brief. Trace shared guards through callers and seed readers.
+  Distinguish changed expectations from incidental fixtures. Never edit files under a running check.
+- For ordering claims exhaust small permutations and their reversals. For generated cases assert input
+  diversity, bounds and path visits. Compare old and new against independent
+  expectations, counting fixes and new failures separately. Try a large input too.
+- When tests are the deliverable, size the plan for at least two read-and-fix rounds and state before the
+  first read what is fixed, what is filed and what falls back to the safe state. Have readers run the breaks (§4).
+
 1. **Tests loop over the roll-call, never over one fixture.** A test of a mark walks every KIND of
    seat and asserts each by name. Where an invariant must hold for every output of one central function, attach
    it to the function instead of to new fixtures: a checker the global test set-up installs on a hook that does
@@ -1268,7 +1320,7 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    test go red. If nothing goes red, **that surface has no test, by proof** — write one before
    continuing. Two or three minutes per surface. The runners are `scripts/handpass/breaks.mjs` (unit tests) and
    `scripts/handpass/breaks-browser.mjs` (what only a browser can see): a job writes a LIST for them, never
-   another copy of the loop; a unit list may run on GitHub's machines instead, split across several
+   another copy of the loop; a unit list naming several test files runs on GitHub's machines (D4430), split across several
    (`breaks.yml` — how to start and read it: `docs/walk-scripts.md` §Break tests). And before writing the missing test, rule out the other readings of a break that
    stayed green — it never met a test able to see it, the wire is invisible to that test world, or the line
    decides nothing (`docs/walk-scripts.md` §Break tests). **A test builds its own precondition and asserts it:** a skip
@@ -1276,7 +1328,7 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    turns the test red at the assertion that matters, not at the set-up (9 Nov 26: a test that "hoped" its box landed
    low on the screen skipped whenever the demo data moved it; 17 Nov 26: two browser tests kept their check inside
    "if the row is found", no row was ever found, and they stayed green on every machine).
-5. **The other model designs the scenarios.** The builder's tests encode the builder's picture of
+5. **Astra and a fresh Opus design the scenarios, neither the builder (D4345).** The builder's tests encode the builder's picture of
    the feature and share its blind spots.
 6. **Reviewers are handed the roll-call and asked for absences**, not only for errors — and, of the tests, for every
    condition or early return around an assertion (point 4).
@@ -1323,13 +1375,24 @@ orders walked, with what the screen said and what the money said · **the cases 
 with its test and what that test proves** · the pictures · the break tests · errors seen · **what was NOT
 walked and why** · the gate counts · what the walk found and each disposition.
 
-**The closing report gains one mandatory line:**
+Before signing off, tally passes, failures and notes from raw results. Account for every failed line and
+match row ids to what showed, worked and was painted, with scenarios and pictures. Use the Finish row of
+`.claude/skills/SUPERPOWERS-VENDORED.md` change 10.
+
+**The closing report must carry both lines. D4301 requires the `Not checked:` line.**
 
 `Walk: docs/handpass/<file> · <n> pictures · <k> surfaces · <m> orders · MISSING: <fixed/ruled/filed>`
 
 or, in those words, `Walk: NOT DONE — <reason>`. A WALK or FULL change with no Walk line **cannot**
 be reported as ready for "merge live". Silence is not an option the format allows. The `Walk:` line
 counts only the surfaces and orders actually walked; results carried by a test are listed apart (§7.0).
+
+`Not checked:` Say plainly what a person could meet that was not tested or looked at, and why.
+If nothing is left, say so and name what was covered. Keep every claim in the report within
+what was checked (the agent's reading, D4301).
+
+`Guide:` On a change people see, at any size of check, name the routes added to or corrected in
+`docs/find-your-way.md`, or say why none was needed (D4372).
 
 **And two lines about the documents, copied from the output of `npm run docsize`, never retyped**
 ([DOCS-GUARD], Fable F3/F8, 23 Sep 26). The first says whether every filed record survived the

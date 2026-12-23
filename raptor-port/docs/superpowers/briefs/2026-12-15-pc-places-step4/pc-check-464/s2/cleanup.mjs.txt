@@ -1,0 +1,31 @@
+import {writeFileSync} from 'node:fs'
+import {R} from '../s/trial.mjs'
+import {setTimeout as wait} from 'node:timers/promises'
+import {active,identity,names,read,registrations,release,snapshot,stopRoots,survivors} from './support.mjs'
+const c=process.argv[2]
+if (!/^[\w-]+-\d{6}$/.test(c) || read(active+'/case')!==c) throw Error('Expected the ACTIVE attempt name')
+const dir=R+'/'+c, {pid,started}=JSON.parse(read(dir+'/rec/case.json'))
+const live=await snapshot(0)
+if (live.rows.some(p=>p.pid===pid && p.createdMs<=started)) throw Error('Case still running')
+const registry=registrations(dir)
+const rec=dir+'/rec/'
+const latest=Math.max(0,...names(rec).map(n=>Number(n.match(/^survivors-(\d+)\.json$/)?.[1]||0)))
+const saved=JSON.parse(read(rec+(latest?'survivors-'+latest+'.json':'survivors.json'))||'{}')
+const current=()=>snapshot(started).then(s=>survivors(dir,s))
+const first=await current()
+console.log('Registry',registry,'Suspects',first.suspects,'Listeners',first.ports)
+writeFileSync(dir+'/rec/STOP','stop')
+await stopRoots(dir,console.log)
+for (const r of registry.filter(r=>r.kind==='recorder' && r.created))
+  console.log('recorder',await identity(r,'tree'))
+if (process.argv.includes('--suspects') && saved.suspects) {
+  for (const p of saved.suspects)
+    console.log(p.pid,await identity(p,'single'))
+}
+await wait(3000)
+const left=await current()
+writeFileSync(rec+'survivors-'+(latest+1)+'.json',JSON.stringify(left),{flag:'wx'})
+if (!left.suspects.length && !left.ports.length) release(c)
+else {
+  console.log('DIRTY',left);process.exitCode=2
+}

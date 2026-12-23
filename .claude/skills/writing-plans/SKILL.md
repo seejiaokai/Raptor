@@ -11,11 +11,9 @@ Write comprehensive implementation plans assuming the engineer has zero context 
 
 Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
 
-**Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
-
 **Context:** If working in an isolated worktree, it should have been created via the `using-git-worktrees` skill at execution time.
 
-**Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
+**Save plans to:** `raptor-port/docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
 - Before committing the file, check it actually holds the plan — a shell
   pipeline ending in `> file` creates the file even when an earlier stage
@@ -39,12 +37,17 @@ This structure informs the task decomposition. Each task should produce self-con
 
 ## Task Right-Sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a
-fresh reviewer's gate. When drawing task boundaries: fold setup,
+A task is the smallest unit that carries its own test cycle. Fold setup,
 configuration, scaffolding, and documentation steps into the task whose
-deliverable needs them; split only where a reviewer could meaningfully
+deliverable needs them. Split only where a reviewer could meaningfully
 reject one task while approving its neighbor. Each task ends with an
 independently testable deliverable.
+
+Decide during planning which tasks get a review during the build.
+Give each task a yes or no and a short reason. Mark yes if the task
+would be hard to undo or later tasks build on it. Otherwise mark no.
+The implementer tests every task. The final review stays unchanged
+(D4054, D4082).
 
 A task whose change shows on screen ends with the browser check that can SEE
 it (the affected browser project or spec), not only its unit tests. The last
@@ -84,7 +87,7 @@ Work is split where it is planned, never where a session happens to fill up.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development (recommended) or executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use [subagent-driven-development | executing-plans: write the one chosen, see Execution Handoff] to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -119,6 +122,8 @@ chore, and never "the N files known to carry X".
 ### Task N: [Component Name]
 
 **Model:** [model · thinking level · why, one line — the task's completion report repeats it]
+
+**Review during build:** [Yes — what would be hard to undo or which later tasks depend on it. No — neither applies.] (D4054, D4082)
 
 **Files:**
 - Create: `exact/path/to/file.py`
@@ -282,20 +287,9 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 ## Execution Handoff
 
-After saving the plan, offer execution choice:
+After saving the plan, choose how it is built, and tell him in a sentence which way and why. He is not asked: it is a technical choice (D4390).
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Two execution options:**
+- **Fresh helpers** (subagent-driven-development): the plan has several large tasks that do not depend on each other. A fresh helper builds and tests each one.
+- **In this chat** (executing-plans): the tasks are few, small or closely tied together.
 
-**1. Subagent-Driven (recommended)** - I dispatch a fresh subagent per task, review between tasks, fast iteration
-
-**2. Inline Execution** - Execute tasks in this session using executing-plans, batch execution with checkpoints
-
-**Which approach?"**
-
-**If Subagent-Driven chosen:**
-- **REQUIRED SUB-SKILL:** Use subagent-driven-development
-- Fresh subagent per task + two-stage review
-
-**If Inline Execution chosen:**
-- **REQUIRED SUB-SKILL:** Use executing-plans
-- Batch execution with checkpoints for review
+Either way the reviews the plan marks and the final whole-branch review happen (D4054, D4082), and who builds and who reads do not change (D4340, D4341). A plan that needs a read or his approval first waits for it.

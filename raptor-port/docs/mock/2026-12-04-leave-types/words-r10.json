@@ -1,0 +1,6 @@
+{
+  "_": "A fresh Fable's adjustment (chat 311, 7 Dec 26, D2441): fable-r10-words.md beside this file. 'line' is its recommendation, 'ruled' the words of D3412 as he ruled them; 'typed' the typed figure's line today and Fable's rename",
+  "line": { "lbl": "Official bal", "from": "24", "to": "27", "tail": " (+3 with grade)" },
+  "ruled": { "lbl": "Official bal", "from": "", "to": "+3", "tail": "" },
+  "typed": { "today": "LVE balance", "new": "Official bal" }
+}

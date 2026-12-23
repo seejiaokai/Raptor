@@ -9,15 +9,8 @@ description: Use when about to claim work is complete, fixed, or passing, before
 
 **Core principle:** Evidence before claims, always.
 
-**Violating the letter of this rule is violating the spirit of this rule.**
-
-## The Iron Law
-
-```
-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
-```
-
-If you haven't run the verification command in this message, you cannot claim it passes.
+Claim a result only from output you have read for the code as it stands now. If the check has not been run since the
+last change, say so. A run on GitHub counts once you have read its result for the last pushed commit.
 
 ## The Gate Function
 
@@ -32,7 +25,7 @@ BEFORE claiming any status or expressing satisfaction:
    - If YES: State claim WITH evidence
 5. ONLY THEN: Make the claim
 
-Skip any step = lying, not verifying
+A claim made without these steps is a guess: say it is unchecked.
 ```
 
 ## Common Failures
@@ -134,16 +127,5 @@ running it again.
 
 ## When To Apply
 
-**ALWAYS before:**
-- ANY variation of success/completion claims
-- ANY expression of satisfaction
-- ANY positive statement about work state
-- Committing, PR creation, task completion
-- Moving to next task
-- Delegating to agents
-
-**Rule applies to:**
-- Exact phrases
-- Paraphrases and synonyms
-- Implications of success
-- ANY communication suggesting completion/correctness
+Before saying that work is done, fixed or passing, in any words, and before a commit, a pull request or the next task
+that depends on it.

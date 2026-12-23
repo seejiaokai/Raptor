@@ -28,6 +28,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import * as RL from './docsize-rulings.mjs'
 import { heldUnder } from './held-by-tests.mjs'
+import { readGit } from './readings.mjs'
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const LIVE = 'OUTSTANDING.md', ARCHIVE = 'OUTSTANDING-ARCHIVE.md'
@@ -587,13 +588,15 @@ if (args.includes('--rulings')) {
   /* 5. THE PAGES (D1735): what each converted page still owes, read as the gate reads it (docsize-rulings.mjs pageDebts),
      from the files as this run would leave them — printed as the edits to make (DECISIONS.md, the steps for a
      converted area); while any is owed nothing is written, since the gate would fail the turn on each */
-  const pageSrc = allFiles().filter(isPageFile).map(f => ({ f, text: textOf(f), homes: new Set([RL.stem(f)]), area: RL.stem(f) }))
+  const pageSrc = allFiles().filter(isPageFile).map(f => ({ f, text: textOf(f) }))
   const owed = []
   if (pageSrc.length) {
     const live = new Map(), archived = new Map(rowsIn(ARCHR).map(r => [r.d, RL.cellsOf(r.line)]))
     for (const f of allFiles().filter(f => f.startsWith(FULL_DIR + '/'))) for (const r of rowsIn(f)) if (r.kind !== 'short') live.set(r.d, { line: r.line, area: RL.stem(f) })
-    const general = pageSrc.filter(p => !RL.isScoped(p.text)).map(p => p.area)
-    const rules = listed('.claude/rules').filter(f => /^\.claude\/rules\/[^/]+\.md$/.test(f) && !RL.isScoped(disk(f))).map(f => ({ f, text: disk(f), homes: new Set(general) }))
+    const rules = listed('.claude/rules').filter(f => /^\.claude\/rules\/[^/]+\.md$/.test(f) && !RL.isScoped(disk(f))).map(f => ({ f, text: disk(f) }))
+    /* the guide opened when needed states general rulings too (his D4500), its older debts let be — the gate's own sources */
+    const ask = (...a) => readGit(REPO, a, 64 << 20)
+    const sources = RL.debtSources({ pages: pageSrc, rules, guide: disk(RL.WHEN_NEEDED) || '', bases: RL.guideBases(ask, [RL.findBase(ask, process.env.DOCSGUARD_BASE), RL.mergeOfMain(ask)]) })
     const textAt = f => pageSrc.find(p => p.f === f)?.text ?? disk(f) ?? ''
     const at = x => `${x.f} line ${x.line} (${RL.sectionAt(textAt(x.f), x.line)})`
     const backlogItems = RL.itemTexts(disk(LIVE) || '') // a look-only choice is homed in its job's item (D3241, D3243)
@@ -601,7 +604,7 @@ if (args.includes('--rulings')) {
     const held = heldUnder({ registerPath: join(REPO, 'raptor-port', 'docs', 'held-by-tests.md'), root: join(REPO, 'raptor-port') }), heldMarks = held.marks
     /* a mark the gate cannot read is named here too, not only the page line it then owes (fixes round 1) */
     for (const f of held.fails) owed.push(`the register's mark cannot be read: ${f} (D3380, D3393)`)
-    const debts = RL.pageDebts([...pageSrc, ...rules], live, archived, RL.testNamer(join(REPO, 'raptor-port')), id => backlogItems.get(id), id => heldMarks.get(id)) // D1941's trial: the one test finder
+    const debts = RL.pageDebts(sources, live, archived, RL.testNamer(join(REPO, 'raptor-port')), id => backlogItems.get(id), id => heldMarks.get(id)) // D1941's trial: the one test finder
     for (const x of debts) {
       if (x.kind === 'held') owed.push(`${x.d} is marked "Held under D3380" (${x.at}), but ${x.problems.join('; ')} — each test its entry cites must carry ${x.d} and "ask him before changing" in its title or a comment inside it or just above it; or state the rule on ${DIR}/${x.area} again and take the mark off (D3380, D3393)`)
       else if (x.kind === 'look') owed.push(x.why === 'item'
@@ -611,9 +614,9 @@ if (args.includes('--rulings')) {
       else if (x.kind === 'mark') owed.push(`${at(x)} states ${x.d}: cite ${x.missing.join(', ')} on it too — ${x.missing.length > 1 ? 'they change' : 'it changes'} ${x.d} (the mark in ${x.d}'s full row) — and write the line as the rule stands since then`)
       else if (x.kind === 'stale') owed.push(`${at(x)} cites ${x.d}, which ${x.by} replaced: rewrite the line as the rule stands now, citing the ruling that holds it (D201)`)
       else if (x.kind === 'none') owed.push(`${at(x)} cites ${x.d}, which is no ruling — a renumbered clash (D78) or a typo: cite the number it has now`)
-      else if (!debts.some(y => y.kind === 'mark' && y.missing.includes(x.d) && y.f === `${DIR}/${x.area}`)) {
-        const page = `${DIR}/${x.area}`, h = RL.headingOf(RL.cellsOf(live.get(x.d).line))
-        owed.push(`${x.d}${h ? ` ("${cut(h)}")` : ''}: no line of ${page} states it — rewrite the line it changes, citing it beside the ruling it changes, or add a bullet under the section it belongs to (${RL.sectionsOf(textAt(page)).map(s => s.text.replace(/^##\s+/, '')).join(' · ') || 'none yet'})${x.at ? `; it is only ${x.why === 'elsewhere' ? 'pointed to' : 'listed'} at ${x.at}` : ''}`)
+      else if (!debts.some(y => y.kind === 'mark' && y.missing.includes(x.d) && (y.f === `${DIR}/${x.area}` || (y.f === RL.WHEN_NEEDED && `${DIR}/${x.area}` === RL.GENERAL_PAGE)))) {
+        const page = `${DIR}/${x.area}`, guided = page === RL.GENERAL_PAGE && !!disk(RL.WHEN_NEEDED), h = RL.headingOf(RL.cellsOf(live.get(x.d).line))
+        owed.push(`${x.d}${h ? ` ("${cut(h)}")` : ''}: no line of ${page} states it — rewrite the line it changes, citing it beside the ruling it changes, or add a bullet under the section it belongs to (${RL.sectionsOf(textAt(page)).map(s => s.text.replace(/^##\s+/, '')).join(' · ') || 'none yet'})${guided ? `; or, where it matters only at one moment, state it in the section of ${RL.WHEN_NEEDED} opened then, a line of the page's list saying when (D4500)` : ''}${x.at ? `; it is only ${x.why === 'elsewhere' ? 'pointed to' : x.why === 'unopened' ? 'stated where no line of the page\'s list sends a chat,' : 'listed'} at ${x.at}` : ''}`)
       }
     }
     if (owed.length) console.log(`\nSTATE ON THE PAGES — ${owed.length} edit(s) the gate requires (${DEC}, the steps for a converted area):\n  - ${owed.join('\n  - ')}`)

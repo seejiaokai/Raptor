@@ -5,8 +5,8 @@ Use this template when dispatching an implementer subagent.
 ```
 Subagent (general-purpose):
   description: "Implement Task N: [task name]"
-  model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
-         model silently inherits the session's most expensive one]
+  model: [MODEL — REQUIRED: choose per SKILL.md Model Selection, and set
+         the thinking level too; left out, both fall to defaults]
   prompt: |
     You are implementing Task N: [task name]
 
@@ -44,8 +44,9 @@ Subagent (general-purpose):
     **While you work:** If you encounter something unexpected or unclear, **ask questions**.
     It's always OK to pause and clarify. Don't guess or make assumptions.
 
-    While iterating, run the focused test for what you're changing; run the
-    full suite once before committing, not after every edit.
+    While iterating, run the focused test for what you're changing; before
+    committing run the test files you touched, one at a time. The full suite is GitHub's
+    run of the pull request (D4430).
 
     The brief is the requirement, but check it against the code it touches:
     - A number the brief expects that disagrees with what you measure: report
@@ -84,7 +85,7 @@ Subagent (general-purpose):
 
     **How to escalate:** Report back with status BLOCKED or NEEDS_CONTEXT. Describe
     specifically what you're stuck on, what you've tried, and what kind of help you need.
-    The controller can provide more context, re-dispatch with a more capable model,
+    The controller can provide more context, re-dispatch a fresh implementer,
     or break the task into smaller pieces.
 
     ## Before Reporting Back: Self-Review
@@ -122,6 +123,10 @@ Subagent (general-purpose):
     ran, the command, and the output. Reviewers will not re-run tests for
     you — your report is the test evidence. Then reply with the same short
     status contract as your first report.
+
+    If a fault you were sent to fix is still there after your fix (its test
+    still shows it), stop. Do not try a second fix. Report BLOCKED with what
+    you tried and what the evidence shows (D4340).
 
     ## Report Format
 

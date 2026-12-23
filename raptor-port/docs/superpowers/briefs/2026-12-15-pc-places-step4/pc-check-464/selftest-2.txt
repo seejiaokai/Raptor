@@ -1,0 +1,133 @@
+2026-12-17T11:18:18.240Z [+   1.2s] BG recorder pid 43684
+2026-12-17T11:18:18.245Z [+   1.2s] START recorder recorder pid=43684
+2026-12-17T11:18:19.678Z [+   2.6s] READY S1-self-111817
+2026-12-17T11:18:19.680Z [+   2.6s] SHOT> 01-end.png
+2026-12-17T11:18:20.599Z [+   3.6s] SHOT 01-end.png
+CASE-END S1-self-111817 clean
+S1 exit 0 READY true END true ACTIVE false TIMELINE true
+2026-12-17T11:18:25.674Z [+   8.6s] BG recorder pid 43064
+2026-12-17T11:18:25.678Z [+   8.6s] START recorder recorder pid=43064
+2026-12-17T11:18:27.105Z [+  10.1s] READY S2-self-111824
+2026-12-17T11:18:27.133Z [+  10.1s] START timer root pid=42480
+  [timer] 2026-12-17T11:18:27.238Z timer START pid=42480 parent=14840
+2026-12-17T11:18:27.286Z [+  10.3s] GATE ok timer START | 2026-12-17T11:18:27.238Z timer START pid=42480 parent=14840
+2026-12-17T11:18:28.791Z [+  11.8s] INVALID Error: gate impossible
+2026-12-17T11:18:28.793Z [+  11.8s] SHOT> 01-end.png
+  [timer] EXIT 1
+2026-12-17T11:18:29.517Z [+  12.5s] STOP timer SUCCESS: The process with PID 23660 (child process of PID 42480) has been terminated. | SUCCESS: The process with PID 42480 (child process of PID 14840) has been terminated.
+2026-12-17T11:18:29.589Z [+  12.6s] SHOT 01-end.png
+CASE-END S2-self-111824 INVALID: gate impossible
+S2 exit 3 READY true END true ACTIVE false TIMELINE true
+S2 survivors {"all":[{"createdMs":1797506311483,"cmd":"\"C:\\Program Files\\Git\\bin\\bash.exe\" -c \"(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404 )) && \\builtin printf . >> \\\"$__CLAUDE_MARK_PATH\\\" && IFS= \\builtin read -r -d '' __claude_bytes && [[ $__claude_bytes == [0-9][0-9][0-9][0-9][0-9] ]] && LC_ALL=C IFS= \\builtin read -r -N \\\"$__claude_bytes\\\" __claude_line && \\builtin printf . >> \\\"$__CLAUDE_MARK_PATH\\\" || { \\builtin echo 'This command did not run. The shell stopped waiting. Run it again.'; \\builtin exit 126; }; SECONDS=0; eval \\\"\\builtin unset -v __CLAUDE_MARK_PATH __claude_bytes __claude_line; $__claude_line\\\"\"","pid":41100,"ppid":36644,"name":"bash.exe"},{"createdMs":1797506311503,"cmd":"\"C:\\Program Files\\Git\\bin\\..\\usr\\bin\\bash.exe\" -c \"(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404 )) && \\builtin printf . >> \\\"$__CLAUDE_MARK_PATH\\\" && IFS= \\builtin read -r -d '' __claude_bytes && [[ $__claude_bytes == [0-9][0-9][0-9][0-9][0-9] ]] && LC_ALL=C IFS= \\builtin read -r -N \\\"$__claude_bytes\\\" __claude_line && \\builtin printf . >> \\\"$__CLAUDE_MARK_PATH\\\" || { \\builtin echo 'This command did not run. The shell stopped waiting. Run it again.'; \\builtin exit 126; }; SECONDS=0; eval \\\"\\builtin unset -v __CLAUDE_MARK_PATH __claude_bytes __claude_line; $__claude_line\\\"\"","pid":65992,"ppid":41100,"name":"bash.exe"},{"createdMs":1797506311511,"cmd":"\\??\\C:\\WINDOWS\\system32\\conhost.exe 0x4","pid":50320,"ppid":65992,"name":"conhost.exe"},{"createdMs":1797506312705,"cmd":"\\??\\C:\\WINDOWS\\system32\\conhost.exe 0x4","pid":58256,"ppid":18512,"name":"conhost.exe"}],"suspects":[],"ports":[]}
+2026-12-17T11:18:35.622Z [+  18.6s] BG recorder pid 41236
+2026-12-17T11:18:35.627Z [+  18.6s] START recorder recorder pid=41236
+2026-12-17T11:18:37.844Z [+  20.8s] READY S3-self-111834
+2026-12-17T11:18:38.816Z [+  21.8s] CONSOLE argv: conhost 18788, wrapper 53964, command 64492
+2026-12-17T11:18:38.822Z [+  21.8s] START argv console pid=18788
+2026-12-17T11:18:38.828Z [+  21.8s] START argv wrapper pid=53964
+2026-12-17T11:18:38.833Z [+  21.8s] START argv child pid=64492
+2026-12-17T11:18:38.835Z [+  21.8s] GATE ok exit argv | 2026-12-17T11:18:38.798Z EXIT 0
+2026-12-17T11:18:38.837Z [+  21.8s] S3 argv 2026-12-17T11:18:38.724Z START wrapper=53964 C:\Program Files\nodejs\node.exe -e console.log(JSON.stringify(process.argv.slice(1))) trial-A — spaced name -- npm.cmd test | 2026-12-17T11:18:38.747Z CHILD 64492 | ["trial-A — spaced name","--","npm.cmd test"] | 2026-12-17T11:18:38.798Z EXIT 0  | 
+2026-12-17T11:18:39.729Z [+  22.7s] CONSOLE plain: conhost 64920, wrapper 37108, command 26652
+2026-12-17T11:18:39.734Z [+  22.7s] START plain console pid=64920
+2026-12-17T11:18:39.739Z [+  22.7s] START plain wrapper pid=37108
+2026-12-17T11:18:39.744Z [+  22.7s] START plain child pid=26652
+2026-12-17T11:18:39.748Z [+  22.7s] GATE ok plain START | 2026-12-17T11:18:39.736Z plain START pid=26652 parent=37108
+2026-12-17T11:18:39.905Z [+  22.9s] GATE ok plain-child0 START | 2026-12-17T11:18:39.804Z plain-child0 START pid=28020 parent=26652
+2026-12-17T11:18:39.907Z [+  22.9s] GATE ok plain-child1 START | 2026-12-17T11:18:39.812Z plain-child1 START pid=14372 parent=26652
+2026-12-17T11:18:40.532Z [+  23.5s] GATE ok ten ticks each | true
+2026-12-17T11:18:40.534Z [+  23.5s] GATE ok registered 26652 | {"t":1797506319741,"created":1797506319687,"pid":26652,"tag":"plain","kind":"child"}
+2026-12-17T11:18:41.734Z [+  24.7s] ACT> press c 26652
+2026-12-17T11:18:42.406Z [+  25.4s] ACT< press c 26652 sent c to console of 26652 ok=True
+2026-12-17T11:18:42.408Z [+  25.4s] SHOT> 01-press-c.png
+2026-12-17T11:18:42.422Z [+  25.4s] GATE ok exit plain | 2026-12-17T11:18:42.085Z EXIT 3221225786
+2026-12-17T11:18:43.100Z [+  26.1s] SHOT 01-press-c.png
+2026-12-17T11:18:45.087Z [+  28.1s] GATE ok no new ticks for 3s | 1797506322068 1797506322069 1797506322027
+2026-12-17T11:18:45.089Z [+  28.1s] S3 2026-12-17T11:18:39.680Z START wrapper=37108 C:\Program Files\nodejs\node.exe D:/raptor-work/460/pc/run/s/tick.mjs plain 60 0 --tree 2 | 2026-12-17T11:18:39.692Z CHILD 26652 | 2026-12-17T11:18:39.736Z plain START pid=26652 parent=37108 | 2026-12-17T11:18:39.751Z plain CHILD 28020 pid=26652 parent=37108 | 2026-12-17T11:18:39.762Z plain CHILD 14372 pid=26652 parent=37108 | 2026-12-17T11:18:39.804Z plain-child0 START pid=28020 parent=26652 | 2026-12-17T11:18:39.812Z plain-child1 START pid=14372 parent=26652 | 2026-12-17T11:18:42.079Z WRAPPER saw Ctrl-C | 2026-12-17T11:18:42.085Z EXIT 3221225786  | 
+2026-12-17T11:18:45.091Z [+  28.1s] SHOT> 02-end.png
+2026-12-17T11:18:45.916Z [+  28.9s] SHOT 02-end.png
+CASE-END S3-self-111834 clean
+S3 exit 0 READY true END true ACTIVE false TIMELINE true
+2026-12-17T11:18:50.732Z [+  33.7s] BG recorder pid 38484
+2026-12-17T11:18:50.737Z [+  33.7s] START recorder recorder pid=38484
+2026-12-17T11:18:52.777Z [+  35.7s] READY S4-self-111849
+2026-12-17T11:18:53.747Z [+  36.7s] CONSOLE double: conhost 15140, wrapper 45780, command 63212
+2026-12-17T11:18:53.752Z [+  36.7s] START double console pid=15140
+2026-12-17T11:18:53.757Z [+  36.7s] START double wrapper pid=45780
+2026-12-17T11:18:53.762Z [+  36.7s] START double child pid=63212
+2026-12-17T11:18:53.765Z [+  36.7s] GATE ok double START | 2026-12-17T11:18:53.756Z double START pid=63212 parent=45780
+2026-12-17T11:18:53.915Z [+  36.9s] GATE ok double-child0 START | 2026-12-17T11:18:53.822Z double-child0 START pid=45748 parent=63212
+2026-12-17T11:18:53.917Z [+  36.9s] GATE ok double-child1 START | 2026-12-17T11:18:53.830Z double-child1 START pid=67188 parent=63212
+2026-12-17T11:18:54.546Z [+  37.5s] GATE ok ten ticks each | true
+2026-12-17T11:18:54.548Z [+  37.5s] GATE ok registered 63212 | {"t":1797506333759,"created":1797506333700,"pid":63212,"tag":"double","kind":"child"}
+2026-12-17T11:18:55.766Z [+  38.7s] ACT> press cc 63212
+2026-12-17T11:18:56.680Z [+  39.6s] ACT< press cc 63212 second event ok=True | sent c to console of 63212 ok=True
+2026-12-17T11:18:56.682Z [+  39.6s] SHOT> 01-press-cc.png
+2026-12-17T11:18:56.696Z [+  39.7s] GATE ok two wrapper events | true
+2026-12-17T11:18:56.698Z [+  39.7s] S4 2026-12-17T11:18:53.685Z START wrapper=45780 C:\Program Files\nodejs\node.exe D:/raptor-work/460/pc/run/s/tick.mjs double 60 0 --tree 2 --stubborn | 2026-12-17T11:18:53.707Z CHILD 63212 | 2026-12-17T11:18:53.756Z double START pid=63212 parent=45780 | 2026-12-17T11:18:53.770Z double CHILD 45748 pid=63212 parent=45780 | 2026-12-17T11:18:53.779Z double CHILD 67188 pid=63212 parent=45780 | 2026-12-17T11:18:53.822Z double-child0 START pid=45748 parent=63212 | 2026-12-17T11:18:53.830Z double-child1 START pid=67188 parent=63212 | 2026-12-17T11:18:56.151Z WRAPPER saw Ctrl-C | 2026-12-17T11:18:56.151Z double-child0 SIGINT ignored pid=45748 parent=63212 | 2026-12-17T11:18:56.149Z double-child1 SIGINT ignored pid=67188 parent=63212 | 2026-12-17T11:18:56.151Z double SIGINT ignored pid=63212 parent=45780 | 2026-12-17T11:18:56.350Z WRAPPER saw Ctrl-C | 2026-12-17T11:18:56.350Z double-child0 SIGINT ignored pid=45748 parent=63212 | 2026-12-17T11:18:56.348Z double-child1 SIGINT ignored pid=67188 parent=63212 | 2026-12-17T11:18:56.351Z double SIGINT ignored pid=63212 parent=45780 | 
+2026-12-17T11:18:56.700Z [+  39.7s] GATE ok registered 45780 | {"t":1797506333754,"created":1797506333552,"pid":45780,"tag":"double","kind":"wrapper"}
+2026-12-17T11:18:57.532Z [+  40.5s] SHOT 01-press-cc.png
+2026-12-17T11:18:57.952Z [+  40.9s] ACT> press close 45780
+2026-12-17T11:18:58.612Z [+  41.6s] ACT< press close 45780 closed window owned by 21544
+2026-12-17T11:18:58.615Z [+  41.6s] SHOT> 02-press-close.png
+2026-12-17T11:18:58.631Z [+  41.6s] GATE ok window gone double | true
+2026-12-17T11:18:59.290Z [+  42.3s] SHOT 02-press-close.png
+2026-12-17T11:19:01.637Z [+  44.6s] GATE ok no new ticks for 3s | 1797506338600 1797506338549 1797506338547
+2026-12-17T11:19:01.639Z [+  44.6s] SHOT> 03-end.png
+2026-12-17T11:19:02.495Z [+  45.5s] SHOT 03-end.png
+CASE-END S4-self-111849 clean
+S4 exit 0 READY true END true ACTIVE false TIMELINE true
+2026-12-17T11:19:07.777Z [+  50.7s] BG recorder pid 59356
+2026-12-17T11:19:07.781Z [+  50.7s] START recorder recorder pid=59356
+2026-12-17T11:19:09.047Z [+  52.0s] READY S5-self-111905
+2026-12-17T11:19:09.063Z [+  52.0s] START bash root pid=33000
+  [bash] ["trial-A — spaced name","--","node D:/raptor-work/460/pc/run/s/tick.mjs a 30 0 && node D:/raptor-work/460/pc/run/s/tick.mjs b 30 0"]
+  [bash] EXIT 0
+2026-12-17T11:19:09.189Z [+  52.2s] S5 bash argv ["trial-A — spaced name","--","node D:/raptor-work/460/pc/run/s/tick.mjs a 30 0 && node D:/raptor-work/460/pc/run/s/tick.mjs b 30 0"]
+2026-12-17T11:19:09.210Z [+  52.2s] START ps root pid=41200
+  [ps] ["trial-A — spaced name","--","node D:/raptor-work/460/pc/run/s/tick.mjs a 30 0 && node D:/raptor-work/460/pc/run/s/tick.mjs b 30 0"]
+  [ps] EXIT 0
+2026-12-17T11:19:09.463Z [+  52.4s] S5 ps argv ["trial-A — spaced name","--","node D:/raptor-work/460/pc/run/s/tick.mjs a 30 0 && node D:/raptor-work/460/pc/run/s/tick.mjs b 30 0"]
+2026-12-17T11:19:09.465Z [+  52.4s] SHOT> 01-end.png
+2026-12-17T11:19:10.238Z [+  53.2s] SHOT 01-end.png
+CASE-END S5-self-111905 clean
+S5 exit 0 READY true END true ACTIVE false TIMELINE true
+2026-12-17T11:19:15.237Z [+  58.2s] BG recorder pid 69200
+2026-12-17T11:19:15.242Z [+  58.2s] START recorder recorder pid=69200
+2026-12-17T11:19:16.514Z [+  59.5s] READY S6-self-111914
+2026-12-17T11:19:17.522Z [+  60.5s] S6 {"t":1797506356519,"type":"rename","name":"x.released-1-2"}
+2026-12-17T11:19:17.525Z [+  60.5s] SHOT> 01-end.png
+2026-12-17T11:19:18.343Z [+  61.3s] SHOT 01-end.png
+CASE-END S6-self-111914 clean
+S6 exit 0 READY true END true ACTIVE false TIMELINE true
+2026-12-17T11:19:23.118Z [+  66.1s] BG recorder pid 66732
+2026-12-17T11:19:23.132Z [+  66.1s] START recorder recorder pid=66732
+2026-12-17T11:19:24.551Z [+  67.5s] READY S7-self-111921
+2026-12-17T11:19:24.553Z [+  67.5s] SHOT> 01-desktop.png
+2026-12-17T11:19:25.351Z [+  68.3s] SHOT 01-desktop.png
+2026-12-17T11:19:25.353Z [+  68.3s] S7 D:/raptor-work/460/pc/run/S7-self-111921/shots/01-desktop.png
+CASE-END S7-self-111921 clean
+S7 exit 0 READY true END true ACTIVE false TIMELINE true
+2026-12-17T11:19:31.022Z [+  74.0s] BG recorder pid 3948
+2026-12-17T11:19:31.026Z [+  74.0s] START recorder recorder pid=3948
+2026-12-17T11:19:32.440Z [+  75.4s] READY S8-self-111929
+2026-12-17T11:19:33.397Z [+  76.4s] CONSOLE break: conhost 15172, wrapper 13676, command 67856
+2026-12-17T11:19:33.402Z [+  76.4s] START break console pid=15172
+2026-12-17T11:19:33.408Z [+  76.4s] START break wrapper pid=13676
+2026-12-17T11:19:33.413Z [+  76.4s] START break child pid=67856
+2026-12-17T11:19:33.415Z [+  76.4s] GATE ok break START | 2026-12-17T11:19:33.405Z break START pid=67856 parent=13676
+2026-12-17T11:19:33.577Z [+  76.5s] GATE ok break-child0 START | 2026-12-17T11:19:33.469Z break-child0 START pid=11740 parent=67856
+2026-12-17T11:19:33.580Z [+  76.5s] GATE ok break-child1 START | 2026-12-17T11:19:33.479Z break-child1 START pid=31604 parent=67856
+2026-12-17T11:19:34.053Z [+  77.0s] GATE ok ten ticks each | true
+2026-12-17T11:19:34.055Z [+  77.0s] GATE ok registered 67856 | {"t":1797506373409,"created":1797506373354,"pid":67856,"tag":"break","kind":"child"}
+2026-12-17T11:19:35.371Z [+  78.3s] ACT> press break 67856
+2026-12-17T11:19:36.063Z [+  79.0s] ACT< press break 67856 sent break to console of 67856 ok=True
+2026-12-17T11:19:36.065Z [+  79.0s] SHOT> 01-press-break.png
+2026-12-17T11:19:36.081Z [+  79.0s] S8 sent break to console of 67856 ok=True
+2026-12-17T11:19:36.083Z [+  79.0s] GATE ok exit break | 2026-12-17T11:19:35.736Z EXIT 3221225786
+2026-12-17T11:19:36.744Z [+  79.7s] SHOT 01-press-break.png
+2026-12-17T11:19:38.773Z [+  81.7s] GATE ok no new ticks for 3s | 1797506375707 1797506375719 1797506375708
+2026-12-17T11:19:38.776Z [+  81.7s] SHOT> 02-end.png
+2026-12-17T11:19:39.583Z [+  82.5s] SHOT 02-end.png
+CASE-END S8-self-111929 clean
+S8 exit 0 READY true END true ACTIVE false TIMELINE true

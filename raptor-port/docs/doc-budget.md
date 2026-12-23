@@ -61,6 +61,15 @@ This is D14's substance, and it applies to every doc, every commit message and e
   every rule corrected brings with it the lines that RELY on it — the steps that carry it out, the checklist that checks
   it, the brief that hands it on — found by what they do, not by its words; and a saving quoted to him is measured, the
   listed passages summed by a script and called a ceiling, any rewording's share labelled a guess.
+- Check short and full forms both ways: separate verbs, joint duties, complete lists or clearly named examples,
+  pointers by the first step needing them. Date activation by the actual event and cite the decision.
+  Tell readers the citation checks, including narrowing rulings. Try proposed fixes against the document
+  check in a permitted rehearsal before accepting them.
+- Measure one real sample before scheduling a reduction. Classify the entire set by what must stay before
+  quoting a saving. For test coverage, classify each full-row sentence as claim, limit, history or another
+  subject. Match each claim to a specific test case, expanding generated titles.
+- Scope scripted edits to one named block. Require one old match and no prior replacement there.
+  Read back the changed lines, including adjacent numbers and dates.
 - **The whole repo reads by relevance and keeps itself tidy** (owner, D140, 24 Sep 26 — *"read only what’s applicable for the job automatically and knows how to navigate … new info going into the repo will follow this structure automatically"*). A small general layer is read every session; each area’s context loads by itself; everything else is found through the map in `raptor-port/CLAUDE.md` §Where things live. Where each new fact goes, and when it leaves: `.claude/rules/doc-structure.md` (always loaded). It is woven into his workflow — the handoff between chats, parallel worktrees, the Claudex loop (D140 point 5).
 - **No line targets — is it needed HERE, organised and clear?** (owner, D141, 24 Sep 26 — *"no hard line, more of like is this info needed etc and optimised"*). A block that the sessions reading this file do not need moves, whole, to where it is read less often (D138); a file is also judged on whether a reader can find things in it. The old fixed targets (500 / 400 / 600) are withdrawn.
 - **Chat context saved into the repo is SUMMARISED, never dumped** (owner, D69, 23 Sep 26). When a
@@ -108,8 +117,8 @@ editing in an area, open its file yourself; D68). Three lines of the ripple map 
   line is ADDED to it, never edited — and declares the dropped heading this way.
 - **The ceilings — TRIPWIRES, not targets** (D141, 24 Sep 26). Each always-read file has a line ceiling; **each loaded
   rulings file a tripwire in UTF-8 bytes of the whole file** (D390, 28 Sep 26 — each ruling is one line, so a line count
-  cannot see it grow; every area file must have one, and crossing it means split the area or raise it with its reason). Crossing it means "look at what in this file does not belong here and move it to its home" (`.claude/rules/doc-structure.md`) — never "cut to a number"; when what crossed it genuinely belongs, the ceiling RISES with its reason. **Over a ceiling inside a code change
-  is reported and deferred, never failed** — a code change is never where docs get trimmed (D29
+  cannot see it grow; every area file must have one, and crossing it means split the area or raise it with its reason; How we work's is raised, unasked, only if making room first was not enough, D4502). Crossing it means "look at what in this file does not belong here and move it to its home" (`.claude/rules/doc-structure.md`) — never "cut to a number"; when what crossed it genuinely belongs, the ceiling RISES with its reason. **Over a ceiling inside a code change
+  is reported and deferred, never failed** (How we work and its guide aside: D4502) — a code change is never where docs get trimmed (D29
   rule 3). Over a ceiling on a docs-only change fails, because that change is the trim pass.
 - **The rulings.** No D-number may be lost or newly doubled across the rulings files (`DECISIONS.md`,
   `.claude/rules/decisions/`, `DECISIONS-ARCHIVE.md`; numbers may skip — parallel branches hold ranges,
@@ -180,7 +189,8 @@ read, once we venture into things concerning other areas then that should be aut
 to bloat the ai to context that doesn't matter."* So the rulings are **split by area**, one file each under
 `.claude/rules/decisions/` — Tracker, Leave War, Scheduler & amendments, OIL, How we work (and, since 28 Sep 26, People &
 accounts — D390; since 2 Oct 26, the IT flow guide; since 13 Oct 26, the Inputs pages — D802; since 1 Nov 26, Screen design — D1554) — every row keeping its date:
-- **How we work loads in every session** (no `paths:`); **each other area loads by itself** when a session READS a
+- **How we work loads in every session** (no `paths:`), its rules needed only at one moment aside, which stand in
+  `raptor-port/docs/how-we-work-when-needed.md` and are opened by section (D4500); **each other area loads by itself** when a session READS a
   file matching its `paths:` — so work that strays into a second area picks that area up too. Choose paths
   generously: a ruling missed costs more than one loaded (D68). **Narrowing** a file's `paths:` is checked first, by
   its lines rather than its section names: list the jobs that lose it, find every line naming their areas or claiming
@@ -201,7 +211,7 @@ full row before acting on its detail or putting a question to him about it** (`g
 .claude/decisions-full/*.md`, or Read that line). A mark on an older ruling (DECISIONS.md step 2) goes in its FULL row,
 and its short line is rewritten to state the rule as it now stands. In a full row's home cell, "this file" or "this
 row" means its area's rulings. A tripwire in bytes guards each area file: crossing it means split the area (`--move-rows`)
-or raise it with its reason — never trim a ruling. The design, its red teams and the merge story:
+or raise it with its reason (How we work: make room first, D4502) — never trim a ruling. The design, its red teams and the merge story:
 `raptor-port/docs/superpowers/plans/2026-09-28-rulings-slim-down-plan.md`.
 
 **Or as a page, once an area converts (D1735, 7 Nov 26 — the rules diet).** The area file is marked

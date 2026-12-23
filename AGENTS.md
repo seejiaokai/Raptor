@@ -1,6 +1,6 @@
 # AGENTS.md — for Codex working in this repo
 
-**Who does what now (D67, D590, D601).** Opus 5.5, in Claude Code, plans and builds (Fable the high-risk work; it designs every walk's scenarios beside Astra and adjusts the app's words: D2440, D2441, D2443); Codex is called as the REVIEWER (Astra the standing reviewer, first of two where two are required, D1770; a fresh, blind Opus read of finished code always beside his, D790; where two are required, Sol 6.1 second only on his call, otherwise the fresh, blind Opus reader — a plan's red team and a changed working guide too, D1760, D1761) and BUILDS only on his word, each time. The full arrangement, and how Codex reviews and builds: `raptor-port/docs/codex-guide.md` — read it before any review or build.
+**Who does what now (D67, D590, D601).** Opus 5.6, in Claude Code, plans, builds and fixes at every risk (Model C, D4340); Codex is called as the REVIEWER (Astra the standing reviewer, D1770: code by risk, D4341; every walk's scenarios beside a fresh Opus, D4345; a plan's red team and a changed working guide, first of two, a fresh, blind Opus second and Sol 6.1 only on his call, D1760, D1761) and BUILDS only on his word, each time. The full arrangement, and how Codex reviews and builds: `raptor-port/docs/codex-guide.md` — read it before any review or build.
 
 This file is a bridge: it holds no rules of its own beyond the short list below — it tells you which files carry them.
 **Nothing in this repo loads by itself for you. Open what is named here, with your own reads, before you plan, review
@@ -30,7 +30,7 @@ or change anything.**
 
 - **Record his rulings the moment he makes them, BEFORE the work they imply** — the three steps at the head of
   `DECISIONS.md` (for a file converted to a page, the steps for a converted area just below them), then `node raptor-port/scripts/backlog-archive.mjs --rulings`. Ask yourself on EVERY message of his:
-  is this a decision, a preference, a correction, a "leave it", a no? Every closing report carries a `Rulings:` line.
+  is this a decision, a preference, a correction, a "leave it", a no? Every closing report carries a `Rulings:` line and a `Not checked:` line (D4301).
   **Take the next free number after checking the live rulings, the archived numbers and the ranges held by parallel
   branches.** A number named in `HANDOFF.md` is a hint to verify, never permission to reuse one.
 - **Run the document check before you end any turn that changed a document:** `cd raptor-port && npm run docsize`.
@@ -45,17 +45,34 @@ or change anything.**
 ## Hard limits
 
 - **Never push to `main`, never merge a pull request, never open one for merging.** "Merge live" is his word alone,
-  and it cannot be given for anything you built until Claude has read it (D67). Push BRANCHES freely — each gives him
-  a Vercel link to look at (`shipping.md`).
+  and it cannot be given for anything you built until Claude has read it (D67). Push BRANCHES freely. The GitHub preview
+  link he looks at comes with the pull request, which Claude opens (`shipping.md`).
 - **Branches:** each build job gets its own branch, `codex/<short-name>`, cut from `main` unless he names another
   base.
-- **One full check at a time on his PC:** take the lock before the full unit suite, a multi-file browser run, the
-  Tracker smoke or a fanned-out walk — `node raptor-port/scripts/gatelock.mjs take "<branch> — <what>"`; release it
-  the moment the run ends (`shipping.md` §The checks).
+- **Heavy checks go to GitHub first, and his PC refuses the ones GitHub can run** (the full unit suite, several
+  unit test files together, all browser tests, the gate set, Tracker smoke, speed check, the adapted probes, the document
+  self-test), printing how to send them. If you cannot push from your
+  sandbox, run the test files one at a time, or name the check in your report for the host. Any other heavy check
+  (several chosen browser files, one probe, several `node --test` files) runs from this checkout's `raptor-port/` through `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>`, several as one
+  command. Never take the checks lock by hand. Every wait for the PC ends at 5 minutes: `PC BUSY — NOT RUN` means nothing
+  ran, so do other work and ask again, never in a loop. A fanned-out walk books browser places and takes no lock
+  (`raptor-port/docs/shipping-steps.md` §The checks, D3994, D4030, D4032, D4430).
 - Never edit `.claude/hooks/`, `.claude/settings*.json`, `.claude/skills/`, a reviewer's brief after its run, or
-  this file's limits to get a result accepted. Never weaken a test to pass. Never delete data or history.
+  this file's limits to get a result accepted. Never weaken a test to pass. Giving a reason never excuses it. Restore any accidental loss.
+  For a justified change that GitHub's test guard flags, give one
+  `Test-change: <file> — <reason>` line per flagged test file in a commit. Readers judge each reason
+  and compare the guard's list with the closing report. During the trial the guard only reports.
+  Make no fixes to the guard. The trial ends once 10 changes touching existing tests have gone
+  through or on 27 Dec 26, whichever comes first. The first chat that finds it over starts both
+  fresh readers at once, without waiting for him (the agent's reading). Follow [TEST-WEAKEN-GUARD].
+  Every closing report must answer every flag and give the trial count before anyone asks for
+  "merge live". Both duties continue until the guard blocks or he drops it. Neither extends
+  the trial (the agent's reading).
+  Whatever happens to the guard, if a test now expects the opposite of before, say plainly in the
+  closing report what it used to expect and what it expects now. Name his decision that allowed
+  the change. If there is none, ask him before the change goes live (D4303). Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.
-- A change inside `raptor-port/src` never trims a document (D29).
+- A change inside `raptor-port/src` never trims a document (D29; How we work and its guide aside, D4502).
 
 ## When you stop
 

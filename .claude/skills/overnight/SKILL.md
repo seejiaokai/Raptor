@@ -52,15 +52,15 @@ minutes without one (D3008).
      words a person sees; its design is settled. A new sentence his ruling leaves to the build is written to the
      writing guide (`raptor-port/docs/design-practices.md` §1b) and shown to him in the morning as built, his to change.
      Also here, marked "nothing in the app changes": filing; drafting guide wording for his later approval; drawing
-     the pictures a held job waits on; steadying a test (a test change still takes the lock and the gates).
+     the pictures a held job waits on; steadying a test (a test change still needs GitHub's full run).
    - **Not tonight:** an item that says "his to place" or "his answers first" (unless a question below settles it); a
      visual change he has not seen in a picture (D541, D853); waiting on a merge or another branch; held by his word
      (as D774 holds the progress graph); waiting on the IT side (D466); a change to how Claude itself runs here — a
      hook, a setting, a working guide — even one he has approved, because it is done while he is awake.
 5. **Size each job, and the night.** For each job (or batch of related jobs on one branch — checked once at the
    riskiest tier, D485): its branch (below); its bug-check tier and walk size (`raptor-port/docs/bug-check-order.md` §5
-   and §7.0 — read it, not from memory); its model reads (Astra's, the standing reviewer, and beside it a fresh, blind Opus
-   read of the finished code — D1770, D790, D903; Fable only on his word); and a rough time, from `raptor-port/docs/walk-ledger.md`
+   and §7.0 — read it, not from memory), its required builders, walkers and readers by risk (How we work,
+   Models and readers, D4340 to D4342), and a rough time from `raptor-port/docs/walk-ledger.md`
    or marked a guess. Add the times in the recommended order and mark where his hours run out — keeping the last hour
    for the report — so the list shows how many jobs fit (D867). The allowance can shorten it too. Order them so the
    most valuable finished job does not depend on the last one finishing.
@@ -128,8 +128,8 @@ minutes without one (D3008).
    its finish time unless he changes it (the agent's reading); if anything changed, say so in one line and go on. A
    new decision in his reply (a "yes, build it", a "Opus alone reads it", a correction) is recorded as a ruling by the
    three steps at the head of `DECISIONS.md`; his selection itself is not — the command's ruling is its standing
-   permission. A selected job that will go without Astra's read, or without Sol 6.1's where two are required, is
-   written onto `OUTSTANDING.md` `[NO-ASTRA-LIST]` in the same change (D761, D1770).
+   permission. List missed reads under How we work, Models and readers, in `[NO-ASTRA-LIST]` in the same change,
+   respecting stand-ins and exceptions (D761, D1770, D3464, D3468, D4341).
 8. **Write the night into the repo BEFORE the first job, and push it:** this chat's block in `HANDOFF.md` opens with
    "THE NIGHT OF <date>", and its first line reads: "After a compaction: re-read this block, the overnight guide and the
    files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`)." Then: his selection in order (or the recommended jobs, started with no reply — step 6a), each job's branch, check, reads and rough time, his answers (or each recommendation taken, marked as step 6a says), Low or Medium, and
@@ -148,18 +148,21 @@ and checked, so a short night leaves that pull request as its checked jobs.
 
 ## Part 2 — through the night
 
-- **Each selected job, or batch, runs the bug-check order in full** — roll-call, sized walk with pictures (the walkers
-  Sonnet 5.5, D3362), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
+- Low and Medium keep both blind scenario designers on every walk (D4056), every required walker (D4342)
+  and the same reviews. Choose scheduling and extra help only. At sizing record lock or booking needs under
+  shipping. Under the lock a single script on a served build needs none (D228, D3994).
+- **Each selected job, or batch, runs the bug-check order in full** — roll-call, sized walk with pictures (the walker a
+  fresh Opus until he says to go back to Sonnet, D4365, and a second fresh Opus too on medium and high risk, D4342), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
   reason for a smaller check; if the night runs short, the LAST job is left, not a check.
 - **Each job is handed to one fresh helper** (the Agent tool, in the background), one job at a time — never two builders
-  in this one checkout; Medium means more walkers or a scenario designer inside a job, not two jobs at once — with a
-  complete brief: its branch, its items, its check (the touched tests, and the two that scan source text whenever a
-  source file is added or edited — `raptor-port/docs/gates-and-deploy.md`), the helper limit Low or Medium sets, push
-  by explicit refspec, raw captures and dumps kept outside the checkout (the commit holds a short summary and, of a walk's
-  pictures, only the few that decided something, copied to `raptor-port/docs/handpass/kept/<date>-<job>/` — the rest
-  stay in the chat's folder on D, his D3374 — its `git show --stat` read before the first push — a pushed blob cannot be taken back), a
-  stop once the job is built so its pull request can open, no edits to `HANDOFF.md`, its own Sonnet walker and fresh, blind Opus reader beside Astra's read (D1770); under Low the read's fixes and the re-walk go back to
-  the same helper while its copy is warm (D1104). The helper stops once the job is built, before its walk; the
+  in this one checkout. Medium allows parallel help within the job. Give the helper the job's actual role under
+  Models and readers and a complete brief: branch, items, touched tests, all affected source scans and browser
+  test discovery checks (`gates-and-deploy.md`, source scans), the helper limit Low or Medium sets, push
+  by explicit refspec within the helper's authority, raw captures and dumps outside the checkout, a short summary
+  and the deciding pictures plus one everything-day picture per walk in `raptor-port/docs/handpass/kept/<date>-<job>/`,
+  all other pictures on D (D3391). Read `git show --stat` before the first push. Stop for the pull request once built.
+  No helper edits `HANDOFF.md`. Keep independent walkers and readers. Return work to the warm helper under Low
+  only within its assigned role (D1104, D4340, D4341). The
   coordinator then commits and pushes the block, opens the pull request (D1086), and sends the same helper on to the
   walk, the reads and the fixes. The night's chat only coordinates: while a helper runs it writes nothing
   into the tree (records are drafted in the scratch folder and committed between jobs); it switches Auto-fix off itself
@@ -171,11 +174,11 @@ and checked, so a short night leaves that pull request as its checked jobs.
   cache goes cold. A session per
   job is used only when he types the night's message in the desktop app, all of them started together, each brief
   naming the branch that carries the night's block — a block not yet on `main` is not on a branch cut from it (D1416).
+- Verify claimed pre-fix failures against the original assertions in isolation (bug-check order §8).
 - **A helper's report** (reader, walker, scenario designer) is its final reply — the tool refuses a background
   helper's write of a file it calls a report — and is saved into the repo, its brief's folder or the evidence sheet,
   the moment it arrives, before anything is done about it — except that each reader's report and every copy or summary
-  stay in a scratch folder outside the checkout until all required blind readers of that job have reported, including
-  readers not yet started (the bug-check order §4). A report recovered from the transcript is taken from the named
+  stay in the job's scratch folder away from blind readers, including those yet to start. Every code reader reads blind (D4341). A report recovered from the transcript is taken from the named
   helper's final reply, never from a request or a tool message — a token the brief asked it to open with is checked
   inside that reply, for a token alone is found in the brief first — and the saved file's size is read before it is
   cited. Before it is accepted, each reader the
@@ -220,8 +223,11 @@ and checked, so a short night leaves that pull request as its checked jobs.
   A job cut from another unmerged branch gets none at night: the morning report
   offers him one pull request carrying the related work (D822).
 - **Stop starting new jobs** when the time he gave is nearly up (keep the last hour for the report), or when his
-  selection is done. **The weekly figure stops nothing (D1415, D1033):** past 90%, jobs go on being
-  started until the limit, whenever the reset falls — and every step is saved, so the limit strands nothing. **When the 5-hour figure passes 85%:** commit, push and write the
+  selection is done. Past 90% keep saving and working. Past about 93% check before each step that it fits before
+  about 99%. At about 99%, with no room for the next step, or at the scheduled account change (Monday and
+  Thursday at 19:00 his time), stop at the last finished step, save, push and hand over. Never postpone
+  the scheduled change to use the remaining allowance (D1415, D3191, D3451, D4017).
+  **When the 5-hour figure passes 85%:** commit, push and write the
   block before it runs out, and carry on after it resets. A job half built at a stop is committed, pushed and written
   into the block as unfinished — never left in a state its tests do not describe.
 - **Never** what the head says the command is not, nor a job step 4 holds that his reply did not settle, nor a second
@@ -244,8 +250,12 @@ and checked, so a short night leaves that pull request as its checked jobs.
   2. what of his selection was not done, and why — and any stale record found on the way;
   3. the questions waiting for him — each with its recommended answer, its picture where it is a design; and, when the
      night started with no reply, each answer taken at its recommendation, his to change (D3008);
-  4. the allowance used (the weekly figure at the start and now), how full this chat is, and whether it compacted;
-  5. the lines `Walk:` (per job, from its evidence sheet) and `Rulings:`;
+     Check recommendations against full rulings and lead with cases reachable today. For others name what must
+     exist first, verified against the walk setup.
+  4. the allowance used (the weekly figure at the start and now), how full this chat is, and whether it compacted; and
+     the PC since the last morning report (its first line says from when), in a few plain lines — who used it, who waited, what should have gone elsewhere — from
+     `node raptor-port/scripts/gatelock.mjs report --morning --chat <n>` (D4430). If it says another chat was given it, say so;
+  5. `Walk:` (per job, from its evidence sheet), `Not checked:` (per job, what went unchecked and why, D4301) and `Rulings:`;
   6. **"What you do now"**, numbered: his look on his iPhone at what needs it, his answers, "merge live" when he is
      happy, and whether the next job wants a fresh chat (with its ready-to-paste opening line, which itself switches the
      new chat to the branch — he picks nothing, D975).
@@ -273,7 +283,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
 
 - [ ] Every pull request's checks read, both runs; none described as green that was not seen green.
 - [ ] Every job has its evidence sheet with a `Walk:` line, or is reported as not checked.
-- [ ] Every job read without Astra, or without Sol 6.1 where two are required, is on `[NO-ASTRA-LIST]` (D761, D1770).
+- [ ] All owed reads listed by the Part 1 rule, including missing required code seats (D4341).
 - [ ] Every new ruling is recorded; the `Rulings:` line is filled.
 - [ ] One notification sent, no more. Nothing merged, unless he gave "auto merge live" for the night (D1093, D1980);
       nothing pushed to `main`.

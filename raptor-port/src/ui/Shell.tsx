@@ -34,7 +34,7 @@ import { useVersion, useUndoVersion } from './useStore'
 import { ViewWeek } from './ViewWeek'
 import { legendHTML, timeLegendHTML } from './html'
 import { routeClick, routeOpenKey, routeMenuKey } from './interactions'
-import { routeFocusOut, routeFocusIn, routeKeyDown, routeReportingInput, enteredOnAnother } from './textedit'
+import { routeFocusOut, routeFocusIn, routeKeyDown, routeReportingInput, routePaste, enteredOnAnother } from './textedit'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { DayPop, InsightsModal, AirPop } from './Modals'
 import { WeekCal } from './WeekCal'
@@ -277,6 +277,7 @@ export function Shell() {
     document.addEventListener('focusout', routeFocusOut)
     document.addEventListener('focusin', routeFocusIn)
     document.addEventListener('input', routeReportingInput)
+    document.addEventListener('paste', routePaste)
     document.addEventListener('keydown', routeKeyDown)
     document.addEventListener('keydown', routeOpenKey)
     document.addEventListener('keydown', routeMenuKey)
@@ -291,6 +292,7 @@ export function Shell() {
       document.removeEventListener('contextmenu', onCtx)
       document.removeEventListener('focusout', routeFocusOut)
       document.removeEventListener('input', routeReportingInput)
+      document.removeEventListener('paste', routePaste)
       document.removeEventListener('keydown', routeKeyDown)
       document.removeEventListener('keydown', routeOpenKey)
       document.removeEventListener('keydown', routeMenuKey)
@@ -723,7 +725,7 @@ export function Shell() {
       <section className={'page' + (page === 'tracker' ? ' on' : trEver ? ' doze' : '')} id="page-tracker">
         {/* the same claw while the Tracker's download arrives and its chart is first drawn — its engine draws the chart
             just after the page appears, so the claw waits for the chart, or the page's "no course yet" (D1611, ui/pageclaw.ts) */}
-        {(page === 'tracker' || trEver) && <DownloadedPage page="tracker" name="the Tracker" download={TrackerPage} active={page === 'tracker'} until="#page-tracker #board *, #trk-nocourse" />}
+        {(page === 'tracker' || trEver) && <DownloadedPage page="tracker" name="the Tracker" download={TrackerPage} active={page === 'tracker'} until='#page-tracker #board *, #page-tracker [data-testid="trk-nocourse"]' />}
       </section>
       <section className={'page' + (page === 'help' ? ' on' : '')} id="page-help">
         {page === 'help' && <HelpPage />}

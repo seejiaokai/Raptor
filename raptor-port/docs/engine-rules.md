@@ -205,6 +205,25 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   stricter `<CS> IN TIME` grammar reads every SEED line identically, which
   is what keeps parity untouched where data exercises it; the wider grammar
   is a deliberate port divergence. Pinned in `intimes.test.ts`.
+  **Since D4317 and D4319 (22 Dec 26)** a time straight after or straight before the whole words IN TIME / IN-TIME /
+  INTIME is read too (`VL IN TIME0900`, `09:00IN TIME`); figures against any other word are still part of it
+  (`FL240`, `SHOWTIME0900`), a clock before one (`0900RALLY`, `09:00VL`) told as unreadable. **Two lines typed in one
+  box (D4318)** become two in-time lines where each has a time of its own, whatever its words (D4353); which joins which: `reportingLinesTyped`.
+  **One scan finds every clock of a line (23 Dec 26, `reporting.ts lineClocks`)**, for the reader, the colon, the joining and the bold (D4423) alike. The colon is
+  written time by time, only where the line then still reads the same times. **Straight after a label's number and colon a time of four
+  figures takes a space with it (D4407, 23 Dec 26)**: `WAVE 1:0900` is saved `WAVE 1: 09:00`, in at 09:00, and so are `1:0900` and
+  `RU IN TIME 10:0900`; a time the app reads is no label (`0900:0930`). A time with a colon of its own is read there too, only after
+  WAVE or W, whole, and a number that does not start with 0: `WAVE 1:09:00`, `W1:09:00` and `W 1:9:00` are in at 09:00, saved with the space;
+  `VL 09:00:00`, `WAVE 09:00:00` and `NEW1:09:00` as before. Known limit: `WAVE 10:00:00` is wave 10 at 00:00. **A slip there
+  (23 Dec 26)** — `WAVE 1:09:0`, `WAVE 1:24:00`, `W1:09:00VL`: one or two figures and a colon straight after the label's colon, and no time — is
+  never read from the wave's own number (it was in at 01:09, untold): the whole run of figures is no clock but an attempt at one, saved as typed,
+  told as `WAVE 1:900` is where the line has no other time. Only after a one-figure number: 10 to 23 may be the hour itself, so `WAVE 12:00: VL IN TIME` is 12:00 and `WAVE 12:30:00` 12:30, as before (known limit: `WAVE 9:00: VL IN TIME`, an hour of one figure, gets the note, `09:00:` reads; `W12:09:0` and `W12:00: VL`, the W against two figures, have no time and no note, as before); `WAVE 1:09`, nothing after it, is 01:09 still. **A half-typed time
+  (D4405)** — `10:0`, `09:` — in a line that says IN TIME and has no time the reader takes is told as unreadable, and stands alone;
+  `09:` with nothing after it only where it opens the line, stands straight after IN TIME or ends the line, for elsewhere it
+  is a label (`WAVE 2:`). **A bare hour is such a try too (D4409, 23 Dec 26)**: one or two figures, an H or L after them or not, that stand
+  straight after IN TIME and end the line, marks aside (`RU IN TIME 10`, `10,`, `10 -`), or stand on the row right under those words; `VL IN TIME 2 SHIPS` is
+  none. Known limit: `RU IN TIME 10 WX`, or `10-12`, under VL's line joins it, untold. So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
+  `IN TIME RU 09:` stands alone. Figures, a colon and exactly three more (`09:000`, `WAVE 1:900`) are no clock but an attempt at one, told as `8h00` is, where the line has no other time.
   **D500 reaffirmed (2 Oct 26):** preserve the existing formation-name recognition and free-text input when designing In-time / Rally. A named line applies to that formation; an unnamed line supplies the wave-wide fallback. Existing specific-over-wide precedence is not changed by the clarification.
 
 - **In-time / Rally (D497–D507, 2 Oct 26).** `resolveReporting` is the shared
@@ -229,6 +248,15 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `rallybox.test.ts`, `oilworkstart.test.ts`. The lines above about RALLY lines describe the reading before D1995.
   A wave's header time (`waveInTime`) reads a formation with no take-off yet as the day's
   checks do — the typed clock on its own day (W5, 5 Oct 26).
+- **A standby wave (SC, AVALON, BB) reads none of its typed lines, for anything** (23 Dec 26, `[SC-OLD-INTIME-LINE]`; D2064),
+  **and no page draws them (D4425):** they stay on the wave (`intimes`) and come back with a flying title; no sort moves them meanwhile.
+  A flying wave given such a title on the Scheduler Board keeps the lines typed above it, and with the row's R and B
+  empty crew rest was measured to them. `resolveReporting` now takes a standalone wave's lines as none, whoever hands
+  them in, and `waveInTime` no longer falls back on them where no formation is left: crew rest, the long day, Insights'
+  hours, the "Busy before" note, the SANS window (`avail.ts sansStart`, `events.ts seatIntime`) and the bands of the day
+  (`waveWindows`) read the row's typed B or R (`scReport`), else START — the bands START alone, as before. OIL and the red
+  note never read them. The lines are kept but not drawn, no sort orders them (`sortInTimes` stops at a standby wave), and an
+  ordinary title makes them show and count again (D4425). Pinned: `engine/standby-old-lines.test.ts`, `ui/intimes-hidden-standby.test.tsx`.
 - **Each formation's own rally box (owner D1026, D1032, D1034, 19 Oct 26 — `[RALLY-PER-FORMATION]`).** `f.rl` is the
   formation's rally, typed in its R box (the week's R over B, the board's R before B). `resolveReporting` reads it as one
   more FORMATION-SPECIFIC rally — since D1995 the ONLY rally, no typed line making one (above) — with the same
@@ -757,7 +785,15 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `slotBar` (reason: "flying with another squadron") and the palette's
   `offReason`. Whole-day, either destination. An actioned `Attach` is local, so
   since 10 Aug 26 it does NOT bar a standalone spare — `canSpare` decides
-  that now, not leave-ness.
+  that now, not leave-ness. The new leave kinds, when built ([LW-LEAVE-KINDS]):
+  MAT, NPM and ADL `local:false` (out of reach, as OL), MRL and SPL `local:true`
+  (may stand an SC SPARE, AVALON or BB, as LL and PL) — his D3208, 4 Dec 26;
+  Other leave (OTL) `local:true` [D3210, D3227, D3229]. The "?" card is a
+  chart with one sentence on top: "Anyone on a type below gets a red warning on the schedule if planned to fly, on a sim, on a ground or duty row, or on SC MAIN, unless the line under the type says otherwise." The app places and warns, never refusing a leave. One Stand by column (SC SPARE, AVALON, BB) uses ticks and crosses, with a short line only where a row differs (ATT B, Meeting, Upchit, SANS Availability). Leave keeps
+  its two blocks without their sentences, those that may stand by first, then
+  OL, MAT, NPM and ADL. OL's "out of reach" goes [D3209, D3418]. The Logic
+  page no longer reads the card's sentence. It has its own "Standing by" row
+  [D3418, D3419].
 - **`INPUT_META` is the single source for every input type** (owner,
   10 Aug 26). It holds the twenty-three types the squadron actually books (`CL`,
   compassionate leave, joined 3 Sep 26 — an LL twin for every rule here; its
@@ -1711,6 +1747,18 @@ flagged correctly and still swept the man out of the crew palette.
   whose only commitment is a timed absence would read free in every wave), and
   its inverse on a **non-flying day**, where with no bands to bucket into he
   must stay in `anyWave` or vanish from the strip.
+- **A man only standing by is free in the day's figures (owner D2858, 26 Nov 26).** That "the day's figures" takes in
+  "Free all day" and the free-crew strip, as well as "Aircrew tasked", is the agent's reading. All three read `dayTasked`,
+  whose `standbyFree` is on by default: an AVALON or BB row that does not fly tasks nobody (an SC SPARE never did), nor does
+  that standby's desk while no row of its kind flies that day. A row that flies, and its desk, are tasks as before (D1120,
+  D1997). A man not free all day and not away all day is judged wave by wave: `availByWave` asks `personBusy(d, id, true)`,
+  so standby hours close no wave (D2065) and a man standing by with half a day's leave is offered in the waves clear of it,
+  as anyone with that leave is. That a man with a sim as well, so tasked, is offered in the waves clear of the sim is the
+  agent's reading too. (The strip draws no SANS man, whatever `availByWave` answers.) **Not asked for `standbyFree`,
+  `dayEngaged` holds a man on such an AVALON or BB row or desk, but never an SC SPARE whose row does not fly;
+  `personBusy` gives the standby hours of all of them, that SPARE's too.** The ALL AVAIL crowd (`leavewar/sync.ts
+  availableFor`) reads both that way until [ALL-AVAIL-STANDBY] is built (D2614). Pins:
+  `engine/figures-standby-free.test.ts`, `engine/rulesfirst-2-standby.test.ts` W21, `ui/figures-standby-drawn.test.ts`.
 - `palette-html.ts`'s `offReason` takes the same `awayAllDay` filter, or a man
   carrying both an all-day and a half-day absence can have the half-day named
   as the reason his whole day is gone.
@@ -1983,7 +2031,7 @@ per day from two check lists: `day.fly` (domain `'fly'`, window
 till land plus 30 minutes for availability". The front edge is
 `min(e.report,e.step)`: the wave's published in-time, or a typed SC B,
 opens the window when it shows the crew earlier than the step / shift
-start; no in-time published leaves the plain `e.step→e.dekit` pad, and a
+start (a standby wave's typed lines never do, 23 Dec 26); no in-time published leaves the plain `e.step→e.dekit` pad, and a
 LATER in-time can never shrink the occupied window — the same `min()`
 guard `insOf`/`workSpan` put on crew rest. `slotBar` judges the identical
 front edge: `slotRules` carries it as `sansStart`, computed off the one
@@ -2941,7 +2989,8 @@ a half at a time (`date`, `am | pm | day`), never a total. Typing again only cor
 afresh (a save of either LVE box writes the whole row afresh).
 
 **How a leave's days are counted.** By the war's one charging rule (`engine/charge.ts chargedDays`: a weekend or holiday
-charges nothing, except a pilot's run of 15 or more days of LL / OL, 19 Sep 26), run on three stated sets of leave: the
+charges nothing, except a pilot's run of 15 or more days of LL / OL, 19 Sep 26 — and, once [LW-LEAVE-KINDS] is built,
+EL, MAT, NPM, ADL and Other leave (OTL), which charge every day they are on, D3207, D3230), run on three stated sets of leave: the
 approved leave now, the approved leave of the snapshot, and the approved leave with the pending added (so a pending bid
 that lengthens a pilot's run past 15 days changes only War bal and Pending, never App bal). **A date no period covers is
 charged by the plain rule** — a weekday 1, a half .5, Saturday and Sunday 0, no holidays known (reading 17; before M5a
@@ -2981,11 +3030,15 @@ leave moves the figure now). Grants dated on or after the day typed still count 
   App bal = *CF + AN − Σ net(y) for y after this year*; this year's "incl. N carried fwd" is untouched, since those days
   use next year's carried forward (D1218, D1473). A later-year day already approved when he typed is in the snapshot, so
   it is inside the typed figure and never comes off again.
-- **Never typed** reads as typed 0 (cf 0) on **1 Jan of the year of the war's earliest period** *(built 27 Nov 26 — D2746: `KindFigures.notTyped` says so — no typed row, no old opening — and the Balances page and the person window read "Not typed", the below-zero question waiting for a figure; the count underneath is unchanged; a leave before his post-in date is never deducted — D2747, above)* (reading 4; this year when
+- **Never typed** reads as typed 0 (cf 0) on **1 Jan of the year of the war's earliest period** *(built 27 Nov 26 — D2746: `KindFigures.notTyped` says so — no typed row, no old opening — and the Balances page and the person window read "Not typed" — for LVE alone once D3205 is built, the other kinds then on trust ([LW-LEAVE-KINDS]) — the below-zero question waiting for a figure; the count underneath is unchanged; a leave before his post-in date is never deducted — D2747, above)* (reading 4; this year when
   no period exists) with an empty snapshot — it moves if an earlier period is created later; each 1 Jan since adds his
   grade's days and his approved leave since comes off. An old `opening:` row of these kinds (demo data, D56) is read the
   same way, its number as the figure — never skipped, and never a loop from the year 1970 (the years run from the start year
-  to this year plus the last year holding any of his leave).
+  to this year plus the last year holding any of his leave). Once [LW-LEAVE-KINDS] is built, an old `opening:` row of CCL,
+  FCL, PL, EL or CL no longer counts as typed: that kind is on trust until a figure is typed in TALON, so emptying the box
+  always puts it back on trust; LVE's old opening still counts as typed (his D3258).
+- **"All leave taken"** (the figure `lvetot`, LL + OL + OIL + CCL + FCL + CL + PL, shown on no page since M5a) keeps the new
+  kinds out, Other leave too, as it keeps EL out (his D3256); their days show in their own Days taken columns.
 - **The year turns on the app's today** (`memberToday`), so the roll-over, "this year" and the typing day all agree with the
   clock the rest of the app uses.
 
@@ -2996,7 +3049,7 @@ pending figure though the request still waits (reading 19, spec row 8). **"Taken
 approved LVE days charged on dates from 1 Jan of this year up to today (a leave ahead is not taken). **MED** = medical
 days (ATT C, HL, OML) this year up to today, calendar days, a half .5. **Days taken** (the Balances page, D1484) = for each
 column (LL, OL, OIL, CCL, FCL, PL, EL, CL, MED, CSE, OD), its days on dates inside the View period up to today, approved
-only — the leave kinds as charged (weekends free), **MED, CSE and OD as calendar days**, since none of them is charged
+only — the leave kinds as charged (weekends free; EL, MAT, NPM, ADL and Other leave every day once D3207 and D3230 are built), **MED, CSE and OD as calendar days**, since none of them is charged
 against a balance (a two-week course reads 14 — reading 20). The grid's second line beside a name is his LL and OL days in
 the View period, approved and pending, as charged (`annualUsedIn`).
 
@@ -4398,9 +4451,11 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
 - **"The man himself" is an input's ONE person, with nobody and nothing beside him** (`inputs.ts onlyNamed`): the only
   named person beside ALL AVAIL does not change the input for everyone — he reads it and may take himself out
   (reading R19).
-- **The filer** changes it for everyone while every entry of its list was put in by him (`filedWhole`); once a
-  scheduler has put someone in, changing it for everyone is the scheduler's (D755 (3)) and the window says so
-  (`ui/inputedit.tsx sharedRefusal`). `byAfterLeaving` is the one body for who filed it after its filer takes himself
+- **The filer** changes it for everyone while every entry of its list was put in by him (`filedWhole`); he is to keep
+  changing and deleting it after a scheduler has put someone in, a member's delete first warning him who it removes,
+  with a "take only me out" choice, a scheduler's delete naming them too, and every scheduler in the squadron told once a member has deleted it (D4239, D4347, to build — until then the app keeps the old rule:
+  from then on changing it for everyone is the scheduler's, D755 (3), and the window says so,
+  `ui/inputedit.tsx sharedRefusal`). `byAfterLeaving` is the one body for who filed it after its filer takes himself
   out — it passes to whoever put in the newest entry that is not the filer's own. The only person of an input someone
   else filed may add people to it, and is its filer from then on (`takesOn`); a hand-over to another person by a
   member is refused.
@@ -4840,7 +4895,8 @@ ones.** What changes in the bullets below, each left as written:
   every rule**: OIL, clashes, crew rest, what lands on the Ground Programme, who may file it. Nothing reads a rule out
   of a title's words.
 - **Which kinds (D716 (1)).** `titledKind` — the "Duty & other commitments" ones: Training, CSE, Meeting, Attach,
-  Personal, Appointment, Duty, Event, OD, Other. Never leave, medical, an upchit or SANS availability.
+  Personal, Appointment, Duty, Event, OD, Other. Never leave, medical, an upchit or SANS availability — save "Other
+  leave", once built ([LW-LEAVE-KINDS]): the one leave kind whose typed name is its title, and required (his D3227).
 - **What is stored.** `titleOf(type, typed)` — trimmed, inner white space collapsed, at most `TITLE_MAX` (40) characters,
   and NOTHING when it is empty, is the kind's own name in any case, or the kind takes no title. An input whose Title
   box nobody touched is the record it always was; a title on a record whose kind takes none is ignored on read and

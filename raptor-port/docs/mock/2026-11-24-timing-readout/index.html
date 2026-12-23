@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TALON Timing Readout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; the two questions on top, then each picture beside its caption, tap to open full size. */
+:root{--bg:#F4F6F8;--panel:#FFFFFF;--ink:#14181D;--ink-2:#4A5562;--edge:#D9DFE6;--accent:#0E8FB0;--mark:#FFF4D6;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B0D10;--panel:#14181D;--ink:#F1F4F7;--ink-2:#B6C0CB;--edge:#2A313A;--accent:#3BC6E8;--mark:#2A2410;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0D10;--panel:#14181D;--ink:#F1F4F7;--ink-2:#B6C0CB;--edge:#2A313A;--accent:#3BC6E8;--mark:#2A2410;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--ink-2);margin:0 0 20px}
+.now{background:var(--mark);border:1px solid var(--edge);border-radius:10px;padding:14px 16px;margin-bottom:28px}
+.now h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--ink-2)}
+.now ol{margin:0;padding-left:22px;display:grid;gap:10px}
+.now b{color:var(--ink)}
+.rec{color:var(--accent);font-weight:600}
+section{margin-bottom:32px}
+section h3{font-size:18px;margin:0 0 6px}
+section p{margin:0 0 10px;color:var(--ink-2)}
+a.pic{display:block;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--panel)}
+a.pic img{display:block;width:100%;height:auto}
+.phone{max-width:340px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+pre{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.45;margin:0}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<div class="wrap">
+<h1>The timing readout</h1>
+<p class="sub">A mock-up drawn on the real app. Nothing is built yet. Tap any picture to see it full size.</p>
+
+<div class="now">
+<h2>To look at now</h2>
+<ol>
+<li><b>Does the window look and read right?</b> It only appears when <b>?timing</b> is added to the end of the app's address. <span class="rec">Recommended: as drawn.</span> <a href="#open">See the pictures</a></li>
+<li><b>When the app starts with ?timing, should the window be open or folded?</b> <span class="rec">Recommended: open on a computer, where you are there to measure; folded on a phone, because open it covers half the screen.</span> <a href="#folded">See folded</a></li>
+</ol>
+</div>
+
+<section id="open">
+<h3>Open, on a desktop</h3>
+<p>One of the app's own movable windows, in the bottom-right corner. It can be dragged anywhere. The ✕ folds it to a small button; it does not close it. The figures are examples.</p>
+<a class="pic" href="img/desktop-open.png" target="_blank" rel="noopener"><img src="img/desktop-open.png" alt="The week on a desktop with the Timing window open in the bottom-right corner"></a>
+</section>
+
+<section>
+<h3>Open, on a phone</h3>
+<p>Full width, along the bottom of the screen. Drag it up or down, or fold it.</p>
+<a class="pic phone" href="img/phone-open.png" target="_blank" rel="noopener"><img src="img/phone-open.png" alt="The week on a phone with the Timing window open along the bottom"></a>
+</section>
+
+<section>
+<h3>After pressing Copy all</h3>
+<p>The button reads <b>Copied</b> for about two seconds, then goes back to <b>Copy all</b>. You paste the result to me in a chat.</p>
+<a class="pic" href="img/desktop-copied.png" target="_blank" rel="noopener"><img src="img/desktop-copied.png" alt="The Timing window with its button reading Copied"></a>
+</section>
+
+<section id="folded">
+<h3>Folded</h3>
+<p>A small button at the bottom-left showing the newest page's time. Press it to open the window again. Before any page has been opened it reads just <b>Timing</b>.</p>
+<div class="two">
+<a class="pic" href="img/desktop-folded.png" target="_blank" rel="noopener"><img src="img/desktop-folded.png" alt="Desktop with the folded Timing button at the bottom-left"></a>
+<a class="pic phone" href="img/phone-folded.png" target="_blank" rel="noopener"><img src="img/phone-folded.png" alt="Phone with the folded Timing button at the bottom-left"></a>
+</div>
+</section>
+
+<section>
+<h3>What Copy all gives you to paste</h3>
+<p>Every row written out in the same words, so it reads on its own in a chat.</p>
+<pre>TALON timing, 24 Nov 26 14:05, this computer's clock
+This computer's speed only. Nothing about any person, nothing saved.
+
+Start-up, from opening the address
+  Site answered: at 0.3 s
+  App loaded: at 0.8 s
+  Sign-in shown: at 0.8 s
+  Sign in pressed → week shown: took 1.7 s
+
+Pages opened, newest first
+  View-only Sched, opened before: 0.9 s
+  Leave War, first time, downloaded 137 KB: 1.1 s
+  Edit Schedule, first time: 0.8 s
+
+This computer
+  Brief freezes: 14, 3.2 s in all
+  Longest freeze: 0.6 s
+  App files used: 14, 812 KB
+  Kept from an earlier visit: 0 of 14
+  Processor, memory: 4 cores, 8 GB or more
+  Screen, browser: 1366×768, Edge 131</pre>
+</section>
+
+<section>
+<h3>Where a browser gives no figure</h3>
+<p>An iPhone's Safari does not report freezes or memory. Those rows then say <b>not given by Safari</b>, never a blank or a 0, so they cannot be read as "no freezes".</p>
+</section>
+</div>
+
+</body></html>

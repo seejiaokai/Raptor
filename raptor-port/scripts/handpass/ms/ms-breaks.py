@@ -5,6 +5,8 @@ the branch, never the working one:
     PYTHONIOENCODING=utf-8 python ms-breaks.py <scratch>/raptor-port [B1 B2 ...]
 Results: the evidence sheet docs/handpass/2026-09-27-lw-move-standard.md (the break tests)."""
 import os, subprocess, re, json, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from not_run import must_run
 W = sys.argv[1]
 os.chdir(W)
 
@@ -84,7 +86,7 @@ for name, path, old, new, tests in BREAKS:
     if only and not any(name.startswith(o + ' ') for o in only): continue
     edit(path, old, new)
     try:
-        r = subprocess.run('npx vitest run ' + ' '.join(tests) + ' --reporter=verbose', shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=900)
+        r = must_run(subprocess.run('npx vitest run ' + ' '.join(tests) + ' --reporter=verbose', shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=900))
         txt = r.stdout + r.stderr
         red = sorted(set(m.strip() for m in re.findall(r'^\s*[×✗]\s+(.+?)(?:\s+\d+ms)?$', txt, re.M)))
         summ = [l.strip() for l in txt.splitlines() if re.search(r'^\s*Tests\s+', l)]

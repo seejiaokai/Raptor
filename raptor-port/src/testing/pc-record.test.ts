@@ -14,6 +14,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'pc-record-'))
   root = join(dir, 'record')
   env = { ...process.env, RAPTOR_GATE_LOCK: join(dir, 'lock'), RAPTOR_PC_RECORD: root,
+    NODE_OPTIONS: '--import=' + new URL('../../scripts/pc-test-cpu.mjs', import.meta.url).href,
     CLAUDE_CODE_HOST_SESSION_ID: 'one', HP_SHOTS: dir }
   for (const key of ['CI', 'WALK_PORT', 'HP_URL', 'WALK_LATE_MS', 'RAPTOR_GATE_HOLDER', 'RAPTOR_GATE_HISTORY']) delete env[key]
 })
@@ -39,10 +40,11 @@ it('includes just the four walk imports after the unit checkout exclusion', () =
 })
 
 it('counts overlapping work under the lock as it was at the start, once only', () => {
-  expect(run([gate, 'status'])).toBe('free')
+  expect(run([gate, 'status'])).toMatch(/^free\r?\nplaces: 0 held, 12 free, 2 held back/)
   expect(status()).toMatchObject({ held: false, light: [], ports: [] })
   const first = run(begin)
-  run([gate, 'take', 'test', '--kind', 'walk'])
+  // Only an older branch can still take a lock over light work.
+  run(js("import {tryTake} from './scripts/gatelock.mjs'; tryTake('test',undefined,null,'walk')"))
   const second = run(begin)
   expect(status()).toMatchObject({ held: true, kind: 'walk', light: [
     { kind: 'build', session: 'one', pid: process.pid }, { kind: 'build' },
@@ -51,7 +53,7 @@ it('counts overlapping work under the lock as it was at the start, once only', (
   run([gate, 'release'])
   run(end(second))
   run(end(second))
-  run([gate, 'take', 'other', '--kind', 'heavy'])
+  run(js("import {tryTake} from './scripts/gatelock.mjs'; tryTake('other',undefined,null,'heavy')"))
   run(end(first))
   run([gate, 'release'])
   expect(history()).toMatchObject([
@@ -60,7 +62,7 @@ it('counts overlapping work under the lock as it was at the start, once only', (
     { alsoLight: 0, lockHeld: false, lockKind: null, lockOwn: false,
       lockHeldEnd: true, lockKindEnd: 'heavy', alsoLightEnd: 0 },
   ])
-  expect(run([gate, 'status'])).toBe('free')
+  expect(run([gate, 'status'])).toMatch(/^free\r?\nplaces: 0 held, 12 free, 2 held back/)
 })
 
 it('does not count installs from npm hooks that run after installation', () => {
@@ -84,7 +86,7 @@ it('keeps working on CI, with broken storage and with the default record', () =>
   expect(status().light).toEqual([])
 })
 
-it('prunes dead jobs and both ages without losing valid neighbours to bad JSON', () => {
+it('prunes old jobs by age alone without losing valid neighbours to bad JSON', () => {
   run(begin)
   const light = join(root, 'light')
   const ticket = status().light[0]
@@ -98,14 +100,19 @@ it('prunes dead jobs and both ages without losing valid neighbours to bad JSON',
   seed('slow', process.pid, 31)
   seed('no-pid', null, 14)
   seed('current', process.pid, 16)
-  expect(status().light.map((x: {id: string}) => x.id).sort()).toEqual(['current', 'slow', 'no-pid', ticket.id].sort())
-  expect(existsSync(join(light, 'slow.json'))).toBe(true)
-  for (const id of ['dead', 'lost', 'old']) expect(existsSync(join(light, id + '.json'))).toBe(false)
+  expect(status().light.map((x: {id: string}) => x.id).sort()).toEqual(['dead', 'no-pid', ticket.id].sort())
+  expect(existsSync(join(light, 'dead.json'))).toBe(true)
+  for (const id of ['current', 'slow', 'lost', 'old']) expect(existsSync(join(light, id + '.json'))).toBe(false)
 })
 
 it('registers one unit job at the root across both projects, using actual filename filters', () => {
-  run(js(`
-    import setup, {liveLight} from './scripts/pc-record.mjs'
+  const kinds = run(js(`
+    import setup from './scripts/pc-record.mjs'
+    import {createPC} from './scripts/pc-places.mjs'
+    import {WAIT} from './scripts/pc-door.mjs'
+    // Its checks follow each other in one program: the three seconds left to small jobs between two are not its subject.
+    WAIT.settle = 0
+    const pc = createPC({sample:async()=>0, door:()=>({run:true, why:'windows'})})
     import assert from 'node:assert/strict'
     for (const [filenamePattern, hits] of [[undefined], [['one.test.ts']], [['folder']], [['a','b']],
       [['one'], 1], [['shared.test.ts'], 2], [['folder'], 3], [['none'], 0]]) {
@@ -115,14 +122,24 @@ it('registers one unit job at the root across both projects, using actual filena
         return Array.from({length:hits}, (_, i) => ({moduleId: 'test' + i}))
       }
       const project = { isRootProject: () => true, vitest }
-      const close = await setup(project)
+      const close = await setup(project, pc)
       await setup({...project, isRootProject: () => false})
-      assert.deepEqual(liveLight().map(t => t.pid), [process.pid])
+      const held = pc.snapshot().held
+      const state = (await import('./scripts/gatelock.mjs')).status()
+      if (state) {
+        assert.match(state.owner, new RegExp('holder-pid: ' + process.pid))
+        assert.deepEqual(held, [])
+        console.log((await import('./scripts/gatelock.mjs')).kindOf(state))
+      } else {
+        assert.deepEqual(held.map(t => t.pid), [process.pid])
+        assert.equal(held[0].type, 'light')
+        console.log(held[0].kind)
+      }
       close()
       close()
     }
-  `))
-  expect(history().map(t => t.kind)).toEqual(['unit suite', 'unit file', 'unit files', 'unit files',
+  `)).split(/\r?\n/)
+  expect(kinds).toEqual(['unit suite', 'unit file', 'unit files', 'unit files',
     'unit file', 'unit files', 'unit files', 'unit files'])
   expect(status().light).toEqual([])
 })
@@ -131,7 +148,9 @@ it('wires global setup and closes a build on error, normal completion or exit, o
   run(js(`
     import {loadConfigFromFile} from 'vite'
     import assert from 'node:assert/strict'
-    import {liveLight} from './scripts/pc-record.mjs'
+    import {createPC} from './scripts/pc-places.mjs'
+    const pc = createPC()
+    const liveLight = () => pc.snapshot().light
     delete process.env.VITEST
     const {config} = await loadConfigFromFile({command:'build', mode:'production'}, undefined, undefined, 'silent', undefined, 'runner')
     assert.equal(config.test.globalSetup, './scripts/pc-record.mjs')
@@ -160,7 +179,7 @@ it('wires global setup and closes a build on error, normal completion or exit, o
 it('records the holder for exec and distinguishes an unrelated job', () => {
   run([gate, 'exec', 'test', '--kind', 'gate', '--',
     `node -e "import('./scripts/pc-record.mjs').then(m=>m.endLight(m.startLight('build')))"`])
-  run([gate, 'take', 'other'])
+  mkdirSync(join(dir, 'lock')) // no hand take of the checks lock (piece 7, D4032); the owner file follows
   writeFileSync(join(dir, 'lock/owner.txt'), 'other\nholder-pid: 123\n')
   run(js("import {startLight,endLight} from './scripts/pc-record.mjs'; endLight(startLight('build'))"),
     { RAPTOR_GATE_HOLDER: '12' })
@@ -185,7 +204,7 @@ it('passes the holder to every run child without starting any real gates', () =>
       return child
     }
     syncBuiltinESMExports()
-    process.argv = ['node', resolve('scripts/gatelock.mjs'), 'run', '--logs', process.env.HP_SHOTS]
+    process.argv = ['node', resolve('scripts/gatelock.mjs'), 'run', '--why', 'windows', '--logs', process.env.HP_SHOTS]
     await import('./scripts/gatelock.mjs')
   `))
   expect(output).toContain('own=true')
@@ -225,7 +244,17 @@ it('publishes every complete ticket under concurrent writers and scanners', asyn
       if (file.endsWith('.json')) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30)
     }
     syncBuiltinESMExports()
-    for (let i = 0; i < 10; ++i) console.log(startLight('build', ` + process.pid + `))
+    // Each booking is a command of its own in life: without a gap one writer in a loop keeps the others out past their 100 ms.
+    // Asking git for the branch used to leave one by accident; the branch is now read from its files.
+    // On a busy PC one can still be kept out that long, and is then not counted (startLight gives nothing back): it asks again, twenty
+    // times at most, so a booking that never works still fails here.
+    const rest = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+    for (let i = 0; i < 10; ++i) {
+      let id
+      for (let n = 0; n < 20 && !(id = startLight('build', ` + process.pid + `)); n++) rest(50)
+      console.log(id)
+      rest(60)
+    }
   `
   const scanner = `
     import fs from 'node:fs'
@@ -253,6 +282,8 @@ it('publishes every complete ticket under concurrent writers and scanners', asyn
   const ids = jobs.flatMap(j => j.stdout.trim().split(/\s+/))
   expect(new Set(ids).size).toBe(30)
   expect(status().light.map((t: {id: string}) => t.id).sort()).toEqual(ids.sort())
+  expect(status().light.map((t: {alsoLight: number}) => t.alsoLight).sort((a: number, b: number) => a-b))
+    .toEqual(Array.from({ length: 30 }, (_, i) => i))
 })
 
 it('tries the next port after an error on a single candidate', () => {
@@ -358,7 +389,7 @@ it.each(['lib', 'trk-lib', 'tf-walk-c-lib'])('%s refuses a conflicting preview b
   `))
 })
 
-it('routes all three drivers to this build and keeps the two shared defaults', () => {
+it('routes all three drivers to this build and removes the two shared defaults', () => {
   // Re-evaluate the address choices but only load Playwright once.
   run(js(`
     import assert from 'node:assert/strict'
@@ -369,7 +400,7 @@ it('routes all three drivers to this build and keeps the two shared defaults', (
       assert.equal((await load('lib')).BASE, 'http://localhost:' + a)
       assert.equal((await load('trk-lib')).BASE, 'http://localhost:' + b)
     }
-    await shared(4173, 4180)
+    for (const name of ['lib','trk-lib']) await assert.rejects(load(name), /gatelock.mjs port/)
     for (const port of [undefined, '1023', '65536', '4600x']) {
       if (port) process.env.WALK_PORT = port
       await assert.rejects(load(), /gatelock.mjs port/)
@@ -551,7 +582,7 @@ it('measures a shared driver’s locator pictures and preserves screenshot error
     assert.equal(await new Locator({}).screenshot(options), 1)
     await assert.rejects(shot(page, 'whole'), /picture failed/)
     ctx.emit('close')
-  `))
+  `), { WALK_PORT: '4600' })
   expect(lines(join(dir, 'walk-lateness.jsonl'))).toMatchObject([
     { picture: 'area.png', pageMs: 42, limitMs: 250 },
     { picture: 'direct.png', pageMs: 42, pageRecentMs: 2 },

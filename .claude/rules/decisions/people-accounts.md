@@ -1,8 +1,25 @@
 ---
 paths:
-  - raptor-port/src/state/auth.ts
-  - raptor-port/src/state/person-delete.ts
-  - raptor-port/src/state/quals-write.ts
+  - raptor-port/src/**/*auth*
+  - raptor-port/src/command/permissions.ts
+  - raptor-port/src/state/*last*admin*.ts
+  - raptor-port/src/state/person-delete*.ts
+  - raptor-port/src/state/quals-write*.ts
+  - raptor-port/src/state/people-settings-commit.ts
+  - raptor-port/src/state/notices.ts
+  - raptor-port/src/state/units*.ts
+  - raptor-port/src/state/sign-more.ts
+  - raptor-port/src/**/*signin*
+  - raptor-port/src/ui/logout*.ts*
+  - raptor-port/src/ui/welcomeback.test.tsx
+  - raptor-port/src/leavewar/*archive*
+  - raptor-port/src/ui/quals*.tsx
+  - raptor-port/src/ui/scheduler/*quals*.css
+  - raptor-port/src/ui/adminopen.ts
+  - raptor-port/src/ui/inputedit.tsx
+  - raptor-port/src/ui/InputWindow.tsx
+  - raptor-port/src/ui/MoveBand.tsx
+  - raptor-port/src/tracker/peoplewire.ts
   - raptor-port/src/state/view.ts
   - raptor-port/src/state/store.ts
   - raptor-port/src/ui/UsersPanel.tsx
@@ -20,6 +37,7 @@ paths:
   - raptor-port/src/**/*posting*
   - raptor-port/src/**/*postout*
   - raptor-port/src/engine/people.ts
+  - raptor-port/src/engine/publish.ts
   - raptor-port/src/engine/qualcols.ts
   - raptor-port/src/engine/slots.ts
   - raptor-port/src/engine/schema.ts
@@ -29,8 +47,15 @@ paths:
   - raptor-port/src/leavewar/state/**
   - raptor-port/src/leavewar/ui/BidPicker.tsx
   - raptor-port/src/leavewar/ui/OutcomeChips.tsx
-  - raptor-port/e2e/*accounts*
-  - raptor-port/e2e/*users*
+  - raptor-port/src/leavewar/ui/SelectSheet.tsx
+  - raptor-port/src/leavewar/ui/outcomewords.ts
+  - raptor-port/e2e/boardside.spec.ts
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/*posting*
+  - raptor-port/e2e/onedoor.spec.ts
+  - raptor-port/e2e/pinchzoom.spec.ts
+  - raptor-port/scripts/drawcheck/specs/postout-bell.mjs
+  - raptor-port/scripts/drawcheck/specs/taken-back-sans.mjs
   - raptor-port/docs/engine-rules.md
   - raptor-port/docs/ui-contracts.md
   - raptor-port/docs/data-model.md
@@ -68,7 +93,7 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 
 ## Roles and permissions
 - An admin switches to the member view and back by tapping his name badge [D292, D166].
-- One place in the app answers "may this person do this?", mirroring the data model's permissions table (§11), which matches every ruling, a test failing when the two disagree; built with `[ACCOUNTS]`, a test per column [D200, D149, D218, D1510, D1651, D1589].
+- One place in the app answers "may this person do this?", mirroring the data model's permissions table (§11), which matches every ruling. A test fails if app and table differ. On Quals test each column - a member edits only his own row [D200, D149, D218, D1510, D1651, D1589].
 - The database's security roles are the agent's to design at the database step, not before — each table's permissions per role, row ownership set by the app, the protected columns, what stands in for a rule a role cannot hold; IT enters them, a member-only account tests them; IT's 8 Nov 26 answers (database rights theirs, who may do what the app's roles) are put to him, `[DB-SECURITY-ROLES]` [D1653].
 - Three levels: a few master admins (developers, into the database directly), admins, members; both admin levels create accounts and set rights, not IT [D1971].
 - A master admin is never made a member while he holds the mark: refused, "Saber is a master admin — take that off first" [D2260].
@@ -89,6 +114,7 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - The rename stays on Quals, an admin's alone, and stays a label: every puck and his account follow it; the change history and every record of who did something keep the name as it was then, the person underneath (the scheduler's D1589) [D218, D1510, D1651, D1589, D166, D292].
 - The buttons are one row at 36, as drawn — the idle date box removed, "Export to Excel" reading "Export" on a phone — and the paragraph under it ("similar to a LoX…", with its links) deleted whole [D935].
 - The edit buttons read as Logic's: "✎ Edit" plain grey to start, "Done" bright blue while editing, on every width — for "Enable editing" and "Save changes" ("Save" on a phone), what each does unchanged: changes kept as made, "Done" only ends editing [D1128, D937]. While editing "Edit quals" is plain grey until pressed, as "✎ Edit" is, so "Done" is the one bright-blue button, the way out; pressed it reads "✕ Edit quals", plain, unchanged in what it does — this one button apart from his 5 Aug 26 rule that the thing to press is blue [D1129, D1128].
+- The ✕ on SC DAY, SC NIGHT, SXO, Scheduler, DAAR and NAAR asks "REMOVE?" first and says what reads the column; the ✕ on SANS is to ask too, not built yet, its line shown to him first [D4421].
 - Quals opens at its top — its buttons in sight — wherever opened from, as the Inputs page does [D937, D1128].
 - Its pinned header row follows the table sideways, as the Leave War's pinned date row does, so it keeps up on his iPhone — that row alone, the Leave War's left as it was; both since take the row's place in the frame it reaches the top bar (the Leave War's D1789, D1870) [D993].
 - On a phone a pinch zooms the table only — the top bar, "✎ Edit" (then "Enable editing"), Export, the filter and the Pilots · WSOs · Personnel · All switch stay; the heading row and name column stay pinned and lined up; out until the whole width fits, in to twice normal, the zoom kept while he stays on Quals [D1108, D1110, D1128].
@@ -109,6 +135,7 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - Moving a Delete posting's date to today or earlier asks the Delete button's tap-twice question first, the date not saved until the second tap [D1102].
 - A posting that would archive, suspend or delete the last admin able to sign in waits, whole, until another admin can — never half done; said before the confirm and on his account row, it runs by itself once the reason goes [D306].
 - A posting out is no step of the Undo button — the sheet's "Undo post out" takes it back; a SANS posting moves his whole Leave War row, earlier months included, where it moves at all (below); an admin may still add leave or OIL on a deleted man's past days [D321, D327, D283, D1692, D1697, D1698].
+- Someone whose posting out has already taken effect, and who is posted out again, keeps both postings: the first holds until the second one's date, then the second takes over; a change made in a posting's own window, or to one still waiting, is not a second posting (the agent's readings). Not built: today the second replaces the first at once; it waits for the multi-squadron batch to go live [D4420, D2328].
 - Posted out as SANS he becomes SANS on the date: with SANS off the Leave War — no "+ SANS" group — the war still shows him in his old place, his name wearing the purple SANS line, his leave untracked; "+ SANS" on, he moves into the SANS group that day, his leave tracked there [D283, D1692, D1697, D1698, D1221].
 - A SANS tick taken off on Quals and later put back counts from the day it is put back — the days between an ordinary man's, the posting's earlier SANS days kept; "Undo post out" wipes the posting's SANS days, an untick or an archive keeps them; the SANS highlight chip goes by who is SANS today, SANS availability by the day filed, so a man posted out as SANS ahead is filed for once it is saved [D2327, D2313, D2340].
 - A man counts as SANS only from his SANS date, on every screen, the crew list too: a SANS tick put on or taken off on Quals counts from the day it is made, and a man named on an earlier published day leaves it unchanged [D2313, D2327, D2340]. A hidden SANS man, once archived, shows on the war with his months here, whatever the SANS setting, as a deleted man does, as built [D325, D1221].
@@ -173,6 +200,6 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - The Leave War's (a posting and his leave, the Management tick, SANS on the war, Quals as its one source, its row and bid controls, a member's filing): D1555, D1545, D1541, D1521, D1447, D1460, D1502, D1200, D1149, D1223, D1215, D1221, D461, D460, D1692, D1697, D1698, D1711, D1446, D1728, D1729, D1730, D1720, D1326, D1173, D1542, D1789, D1388, D1398.
 - The scheduler's (the published day, the delete's lines, sign-offs, the history, bell lines, the date calendar, one seat, a shared input): D44, D45, D103, D337, D710, D186, D212, D169, D338, D1693, D1699, D1710, D1589, D796, D797, D1099, D762, D660.
 - The Tracker's: D981, D376.
-- The Inputs pages' (Quals' drag, filing): D893, D655, D658, D763.
+- The Inputs pages' (Quals' drag, filing): D893, D655, D658, D763, D4239, D4347.
 - The design file's (the waiting screen, the failed-save band, TALON, no glow, the delete card, the pinch, the pencil, the search box, undo): D1650, D1654, D1656, D1657, D1664, D1590, D1606, D1608, D1614, D1628, D1567, D1134, D1127, D672.
 - How we work's (a scheduler always an admin, the one undo, "Clear edit history…", the security read, the type setting, the hosting trial, the one table): D785, D350, D148, D1752, D1411, D1536, D1537, D1532, D3076, D1662, D1749, D1571, D473, D1587.
