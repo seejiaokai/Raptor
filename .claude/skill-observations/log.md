@@ -648,3 +648,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Three fix rounds on one small list each brought in a new fault, the last one serious: closing the list from a window-level `input` listener redrew the whole app between two listeners of the same event, so words put in by a menu paste or dictation were written back to the old value. Unit tests with a synthetic event missed it (the framework's scheduled redraw never ran in between); the host's walk missed it too, because every step typed with keys. One of two blind readers found it, and the browser's own text insert proved it.
 **Suggested improvement:** In the walk's list of orders add: open by the keyboard, then use something else; and enter words with no key and no press (a browser's text insert), a tick by a bare click, a pick by value. In a design that closes something on another control's event, state what it redraws, and redraw only that thing.
 **Principle:** A listener that runs before the control has read its own event must not cause a redraw of that control.
+
+### Observation 1607: A list of what is allowed was found short three times; a plain copy to compare with was right the first time
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** chat 537, the test that holds the switches of the two required checks (pull request 1042); numbered past 1606 on another open branch
+**Skill:** systematic-debugging; the bug-check order §4 (a fix found short goes to a fresh designer)
+**Type:** open-source
+**Phase/Area:** designing a check that a file still says what it must
+
+**Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
+**Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
+**Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.
