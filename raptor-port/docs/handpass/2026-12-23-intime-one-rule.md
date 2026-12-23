@@ -98,6 +98,28 @@ One reader gives every place a line's time and formations (its rule is being red
 
 ## The rulings, each against the running build
 
+On the build walked (452369b1aa; the reading is to be changed by the redesign, so the rows marked * are checked again then).
+
+| Ruling | On the running build | Where |
+|---|---|---|
+| D4444* a row for two formations, each with its own in-time, becomes two lines | pass on every ordinary wording; FAILS where a plain time follows (`IN TIME 0900 VL SIM 1020`, cut with VL at 10:20) | C5 R25, C6 R10; the blind read |
+| D4445* which of several times counts | pass; the same exception | C4 R2, R3 |
+| D4458* a line only about a brief, a step or a take-off is nobody's | pass; FAILS on `VL IN TIME 1 HR BEFORE 1020 BRIEF` (VL 10:20) | C4 R3; the blind read |
+| D500*, D505 the whole wave, and a formation with its own | pass; FAILS on `VL IN TIME 0830, ALL IN TIME 0900` (RU left out) | C4 R8; the blind read |
+| D504 a callsign counts in remarks too | pass, as it stands; asked of him (the page, 1) | C6 P45 |
+| D4456 more than 8 hours before take-off | pass: 05:30 for 13:40 told, 05:40 not; the wave's first take-off | C4 R7; C5 P20 |
+| D4457, D4405, D4409 no in-time found; half a time; a bare hour | pass; not told where a time is nobody's and a formation has none (`VL 0900, R 1000`): the page, 2 | C4 P2; C5 P18, R28 |
+| D4462 when the notes show | pass, both pages, both sizes | C5 P17, P18, R28 |
+| D4460, D4423, D4463 the bold and the words, as drawn | pass: 13 of the 15 approved pictures the same dot for dot on the build; one mended (typed over a bold name), one put to him (the BB label on a phone) | the drawing check, 24 Dec, 04:18 |
+| D4459, D4461, D4425 a typed title turns the wave, its lines hidden and back | pass, after two mends | C1, C2, C3 |
+| D4464 `0900 WX NOTAMS` counts | pass | C6 R41 |
+| D4317, D4319, D4407 no space, a label's colon | pass | C5 R28; the lists |
+| D4318, D4353, D4404 two rows in one box; the ✕ takes the first | pass | C5 R27, R32, P15 |
+| D4406 one line in "All changes" for a cut | pass | C6 R10, P45 |
+| D4408 a button slid off does nothing | pass | C5 R25, R32 |
+| D503, D501, D506 the evening before; the earliest of several lines | pass | C4 R5, R20; C6 R10 |
+| D45 nothing on a published day moves without its amendment | pass: line, warnings, crew rest, OIL | C6 R10, R16 |
+
 ## The tests and the breaks
 
 Tests that now expect the opposite (D4303), old and new, each with his ruling:
