@@ -2,7 +2,7 @@
    Publishing and warnings read this same pure judgment; no validate/publish cycle. */
 import { VCONF } from './rules'
 import { hm24, parseHM } from './time'
-import { TRIED, callsignsOf, endsInTime, halfTyped, hourRow, intimeFold, lineClocks, pieces, readLine, readRow, type Activity, type ReportingLine } from './intimeread'
+import { TRIED, callsignsOf, endsInTime, halfTyped, doubts, hourRow, intimeFold, lineClocks, pieces, readLine, readRow, type Activity, type ReportingLine } from './intimeread'
 /* one line is read there, a wave's lines together here; the callers find both here */
 export { callsignsOf, intimeFold, lineClocks, readLine }
 export type { LineClock, ReportingLine } from './intimeread'
@@ -38,7 +38,7 @@ export const REPORT_WORD='In-time / Rally';
 /* `fails`: which of the wave's formations the note is about (their places); a line naming nobody gives ONE note for all of
    them. `waits`: told only once the box is left (D4462), so the box being typed in can leave it out. */
 export interface ReportingIssue {
-  gi:number; li:number; lines:number[]; code:'REPORT_ORDER'|'REPORT_UNRESOLVED'|'REPORT_EARLY';
+  gi:number; li:number; lines:number[]; code:'REPORT_ORDER'|'REPORT_UNRESOLVED'|'REPORT_EARLY'|'REPORT_UNSURE';
   msg:string; blocking:boolean; fails?:number[]; waits?:boolean;
   /* the fault is the formation's own R box (D1026): its warning points at the box, and the box explains it */
   box?:boolean;
@@ -153,6 +153,16 @@ export const stated=(t:number,short=false)=>hm24(t)+(t<0?short?' (prev day)':' (
 /* AN IN-TIME THIS LONG BEFORE TAKE-OFF IS PROBABLY A SLIP (D4456): 8 hours, in minutes. Not a Logic setting: he was told it
    is the agent's guess, and it changes on his word. */
 export const EARLY_INTIME=480;
+/* THE NOTE FOR "NOT SURE" IS OFF UNTIL HE ANSWERS ([INTIME-ONE-RULE], the plan's section 16): it says where a line has an earlier time than
+   the one the app uses, or a time that may be the in-time of a formation left with none. On, the Logic page needs its line too. */
+export const TELL_UNSURE:boolean=false;
+/* its words, each after the formation's name and a colon (docs/mock/2026-12-24-intime-two-questions/words.mjs) */
+export const UNSURE={
+  unused:(line:number,used:string,passed:string,many:boolean)=>`In-time line ${line} has ${many?'more than one time':'two times'}. The app uses ${used}, not ${passed}. Check the in-time.`,
+  whose:(line:number,time:string)=>`no in-time. The app can’t tell who the ${time} on In-time line ${line} is for. Check the line.`,
+  /* the line names the formation, so whose it is is no question */
+  whether:(line:number,time:string)=>`no in-time. The app can’t tell if the ${time} on In-time line ${line} is an in-time. Check the line.`,
+};
 /* THE NOTES ON THE LINES THEMSELVES (D4456, D4457, D4462; the words D4463). A line naming nobody gives ONE note, headed by
    the wave's name, whichever formations it fails; one naming several gives one each. None ever blocks publishing.
    1. No in-time found. A time tried and not read is told at once, before a take-off too, whatever else is typed (W19, RF5).
@@ -161,7 +171,7 @@ export const EARLY_INTIME=480;
       names nobody. Never a "rally after in-time" line (D2022), nor one only about a brief, a step or a take-off (D4458).
    2. More than 8 hours early: before BOTH the first take-off of those the line speaks for and the take-off of a formation it
       puts in, each read by D503 — else 13:00 for RU's 13:40 would read as the evening before VL's 12:40. */
-function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
+function lineNotes(w:any,gi:number,parsed:ReportingLine[],unsure:boolean):ReportingIssue[]{
   const all:{f:any,li:number,to:number|null}[]=(w.formations||[]).map((f:any,li:number)=>({f,li,to:parseHM(f.to)})), out:ReportingIssue[]=[];
   const flying=all.filter(x=>!x.f.cx), wave=String(w.label||'Wave'), low=(x:any)=>String(x.f.cs??'').trim().toLowerCase();
   const timed=flying.filter((x):x is {f:any,li:number,to:number}=>x.to!=null&&Number.isFinite(x.to));
@@ -174,6 +184,29 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
   const add=(p:ReportingLine,fails:number[],head:string,issue:Pick<ReportingIssue,'code'|'msg'|'waits'>)=>{
     const msg=`${head}: ${issue.msg}`; if(!out.some(i=>i.msg===msg&&i.li===(fails[0]??0)))out.push({gi,li:fails[0]??0,lines:[p.index],blocking:false,...issue,msg,fails});
   };
+  /* 3. Not sure: one note a formation, or one for the wave where it is the same for all; a formation that has it gets no "no in-time found" */
+  const asked=new Set<string>();
+  if(unsure)((w.intimes||[]) as any[]).forEach((value,index)=>{
+    const ps=parsed.filter(p=>p.index===index), ds=doubts(value,callsignsOf(w)), many=lineClocks(value).filter(c=>c.min!=null).length>2, said:{x:typeof timed[number],msg:string}[]=[];
+    for(const x of timed){
+      const {inTime:used,inTimeLines}=day.get(x.li)!, named=ps.some(p=>names(p,x)), day0=(t:number)=>t>x.to?t-1440:t, found:number[]=[];
+      // eslint-disable-next-line react-doctor/js-set-map-lookups -- the lines that give one formation its in-time, one or two
+      if(used!=null&&!inTimeLines.includes(index))continue;   // another line gives it
+      const other=ds[0]?.alt[low(x)]; if(other!=null)found.push(day0(other));
+      ps.forEach((p,i)=>{
+        if(p.clock==null)return; const d=ds[i]!;
+        /* a time this formation's own reading passes over, earlier by the clock */
+        if(used!=null&&day0(p.clock)===used&&(!p.targets.length||names(p,x)))for(const t of d.spare){const by=((p.clock-t)%1440+1440)%1440;if(by>0&&by<720)found.push(used-by);}
+        /* one nobody has, where the line gives another formation its time, before this one would be in without a line */
+        if(used==null&&p.targets.length)found.push(...d.loose.filter(t=>t<x.to-VCONF.reportLead));
+      });
+      const first=Math.min(...found.filter(t=>used==null||t<used)); if(!Number.isFinite(first))continue;
+      if(used==null)asked.add(index+'|'+x.li);
+      said.push({x,msg:used!=null?UNSURE.unused(index+1,stated(used),stated(first),many):(named?UNSURE.whether:UNSURE.whose)(index+1,stated(first))});
+    }
+    const all=said.length>1&&said.length===timed.length&&ps.every(p=>!p.targets.length)&&said.every(y=>y.msg===said[0]!.msg);
+    if(all)add(ps[0]!,said.map(y=>y.x.li),wave,{code:'REPORT_UNSURE',msg:said[0]!.msg,waits:true}); else said.forEach(y=>add(ps[0]!,[y.x.li],String(y.x.f.cs),{code:'REPORT_UNSURE',msg:y.msg,waits:true}));
+  });
   for(const p of parsed){
     const speaks=p.targets.length?flying.filter(x=>names(p,x)):flying, due=timed.filter(x=>speaks.some(y=>y.li===x.li));
     /* one note a formation named, or one for the wave */
@@ -188,6 +221,7 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
     }else if(p.clock==null){
       if(p.rallyAfter||p.event)continue;
       tell(due.filter(x=>{
+        if(asked.has(p.index+'|'+x.li))return false;
         const inTime=day.get(x.li)!.inTime;
         if(!p.targets.length)return inTime==null&&p.says;
         if(inTime==null)return p.says||parseHM(x.f.rl)==null;
@@ -203,7 +237,7 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
   }
   return out;
 }
-export function reportingIssuesForWave(w:any,gi=0):ReportingIssue[]{
+export function reportingIssuesForWave(w:any,gi=0,unsure=TELL_UNSURE):ReportingIssue[]{
   if(w.standalone)return [];
   const parsed=parseReportingLines(w), issues:ReportingIssue[]=[];
   (w.formations||[]).forEach((f:any,li:number)=>{
@@ -229,7 +263,7 @@ export function reportingIssuesForWave(w:any,gi=0):ReportingIssue[]{
         msg:`${name}: ${before.name} ${stated(before.time)} is later than ${after.name} ${stated(after.time)}.`});
     }
   });
-  return [...issues,...lineNotes(w,gi,parsed)];
+  return [...issues,...lineNotes(w,gi,parsed,unsure)];
 }
 export function reportingIssuesForDay(d:any):ReportingIssue[]{
   return (d?.waves||[]).flatMap((w:any,gi:number)=>reportingIssuesForWave(w,gi));

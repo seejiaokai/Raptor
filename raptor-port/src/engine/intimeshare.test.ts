@@ -3,7 +3,7 @@
    on them (docs/superpowers/briefs/2026-12-24-intime-design-opus.md). A formation put in LATER than typed, with no red note, is the
    worst fault there is: crew rest and OIL are worked out from it. The plan's own rows are intimerule.test.ts. */
 import { describe, expect, it } from 'vitest'
-import { callsignsOf, intimeFold, readLine, reportingIssuesForWave, reportingLinesTyped, resolveReporting } from './reporting'
+import { callsignsOf, intimeFold, readLine, reportingIssuesForWave, reportingLinesTyped, resolveReporting, TELL_UNSURE } from './reporting'
 
 type F = { cs: string, to: string }
 const TWO: F[] = [{ cs: 'VL', to: '12:40' }, { cs: 'RU', to: '13:40' }], THREE: F[] = [...TWO, { cs: 'TG', to: '14:40' }]
@@ -94,6 +94,37 @@ describe('the table of faults, and the rules', () => {
     expect(a.map(r => [r.targets, r.names, r.clock])).toEqual([[['VL'], [], 540]])
     b()[0]!.targets.push('RU'); b()[0]!.names.length = 0; b()[0]!.time!.at = 0
     expect(b().map(r => [r.targets, r.names.length, r.time!.at])).toEqual([[['VL'], 1, 11]])
+  })
+})
+
+/* THE NOTE FOR "NOT SURE", built and off until he answers (the plan's section 16). The two words of 24 Dec 26, 04:45: a line that names
+   the formation is not asked whose the time is, and three times are not "two" */
+describe('the note for "not sure"', () => {
+  const notes = (typed: string, on?: boolean, fs: F[] = TWO) => { const l = saved([typed], fs); return reportingIssuesForWave(wave(l, fs), 0, on).filter(i => i.code !== 'REPORT_ORDER') }
+  const says = (typed: string) => notes(typed, true).map(i => i.msg)
+  it.each([
+    ['an earlier time passed over', '0900 BRIEF 1020 VL', ['VL: In-time line 1 has two times. The app uses 10:20, not 09:00. Check the in-time.']],
+    ['the same for the whole wave is one note', 'DOORS 0845 IN TIME 0900', ['WAVE 1: In-time line 1 has two times. The app uses 09:00, not 08:45. Check the in-time.']],
+    ['more than two times', 'VL 0900 BRIEF AUDITORIUM 0850 WX 0800', ['VL: In-time line 1 has more than one time. The app uses 09:00, not 08:00. Check the in-time.', 'RU: no in-time. The app can’t tell who the 08:00 on In-time line 1 is for. Check the line.']],
+    ['a time nobody has, a formation the line does not name', 'VL IN TIME 0900 UR 1000', ['RU: no in-time. The app can’t tell who the 10:00 on In-time line 1 is for. Check the line.']],
+    ['a brief only talked of, the formation named', '0900 VL BRIEF CANX', ['VL: no in-time. The app can’t tell if the 09:00 on In-time line 1 is an in-time. Check the line.']],
+    ['the order of a day', 'VL 0900 - 1240 T/O', ['VL: no in-time. The app can’t tell if the 09:00 on In-time line 1 is an in-time. Check the line.']],
+    ['plain lines', '0900 VL, RU 1000', []], ['', 'VL IN TIME 0900', []], ['', 'IN TIME 0900 BRIEF 1020', []], ['', 'VL IN TIME 1000 NOT 0900', []],
+    ['only about a take-off (D4458)', '1240 T/O 1400 LAND', []],
+    ['no time at all keeps its own note', 'VL IN TIME TBC', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
+  ])('%s: %s', (_, line, want) => { expect(says(line)).toEqual(want) })
+  it('waits for the box to be left and for the take-off, and never blocks (D4462)', () => {
+    const [n] = notes('0900 BRIEF 1020 VL', true); expect([n!.code, n!.waits, n!.blocking, n!.lines]).toEqual(['REPORT_UNSURE', true, false, [0]])
+    expect(notes('0900 BRIEF 1020 VL', true, [{ cs: 'VL', to: '' }])).toEqual([])
+  })
+  it('is off: no line is told of it, and none reads otherwise with it on', () => {
+    expect(TELL_UNSURE).toBe(false)
+    for (const s of ['0900 BRIEF 1020 VL', 'VL IN TIME 0900 UR 1000', '0900 VL BRIEF CANX']) expect(notes(s), s).toEqual([])
+    const l = saved(['VL IN TIME 0900 UR 1000'], TWO), was = JSON.stringify(readLine(l[0]!, ['VL', 'RU'])); notes('VL IN TIME 0900 UR 1000', true); expect(JSON.stringify(readLine(l[0]!, ['VL', 'RU']))).toBe(was)
+  })
+  it('falls on few of the lines people type, and leaves few later or lost ones untold', () => {
+    const tally = (list: string) => { let fs = TWO, n = 0, told = 0; for (const l of list.trim().split('\n')) { if (l.startsWith('@')) { fs = l.slice(1).split(',').map(x => { const [cs, to] = x.trim().split('='); return { cs: cs!, to: to! } }); continue } n++; const w = wave(saved(l.split(' => ')[0]!.split('\\n'), fs), fs); if (reportingIssuesForWave(w, 0, true).some(i => i.code === 'REPORT_UNSURE')) told++ } return told / n }
+    expect(tally(READER + MINE)).toBeLessThan(0.04); expect(tally(STILL)).toBeGreaterThan(0.4)
   })
 })
 

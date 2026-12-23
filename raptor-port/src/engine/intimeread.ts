@@ -672,9 +672,9 @@ const timesOf=(rs:Reading[],css:readonly string[])=>css.map(c=>{const own=rs.fil
 function choose(s:string,css:readonly string[]):Reading[]{
   const row=words(s,css), won=share(s,row,css); if(row.filter(t=>t.k==='time').length<2)return gather(s,css,row,won).rs;
   const rs=remark(s,css,row,won,waved(s,css,row,won));
-  /* one formation takes the wave's time, and the row is not cut */
+  /* one formation takes the wave's time; several keep theirs, for the note to tell. Neither row is cut: apart, its halves would not show it */
   const waves=rs.filter(w=>w.clock!=null&&!w.targets.length).sort((a,b)=>a.clock!-b.clock!);
-  return rs.map(r=>{ if(r.clock==null||r.targets.length!==1||r.named)return r; const w=waves.find(x=>later(r.clock,x.clock)&&x.clock!<r.clock!); return w?{...r,clock:w.clock,time:w.time,named:true,held:true}:r; });
+  return rs.map(r=>{ if(r.clock==null||!r.targets.length||r.named)return r; const w=waves.find(x=>later(r.clock,x.clock)&&x.clock!<r.clock!); return !w?r:r.targets.length>1?{...r,held:true}:{...r,clock:w.clock,time:w.time,named:true,held:true}; });
 }
 /* one way read, the whole wave's in-time the wave's */
 function waved(s:string,css:readonly string[],row:Tok[],way:Shared):Reading[]{
@@ -709,6 +709,54 @@ function readings(s:string,css:readonly string[]):Reading[]{
   const key=JSON.stringify([css,s]); let r=kept.get(key);
   if(!r){ if(kept.size>=KEPT)kept.clear(); r=choose(s,css); kept.set(key,r); }
   return r;
+}
+/* ---- NOT SURE ---- what the note asks of a line, one answer a reading, in readLine's order; asked for only where the note is on
+   (reporting.ts, TELL_UNSURE). It changes no reading.
+     alt    an earlier in-time a formation has in a way close to the lightest, or any at all where the line leaves it out
+     spare  the times of the reading that it does not use
+     loose  those of them with no BRIEF, STEP or T/O of their own beside them */
+export interface Doubt { alt:Record<string,number>; spare:number[]; loose:number[] }
+export function doubts(value:any,css:readonly string[]):Doubt[]{
+  const s=String(value??''), rs=readings(s,css), row=words(s,css), alt:Record<string,number>={}, at=(c:string,t:number)=>{const k=c.toLowerCase();if(alt[k]==null||t<alt[k]!)alt[k]=t;};
+  if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(()=>({alt,spare:[],loose:[]}));
+  /* a time beside BRIEF, STEP or T/O is nobody's in-time (D4458); of a formation the line names it may be ("0900 VL BRIEF CANX") */
+  const clocks=lineClocks(s).filter(c=>c.min!=null&&!isNumber(s,c)), free=new Set(clocks.filter(c=>!besideEvent(s,css,c))), freeMins=new Set([...free].map(c=>c.min)), named=new Set(rs.flatMap(r=>r.targets));
+  const won=share(s,row,css), first=gather(s,css,row,won), now=timesOf(rs,css), base=timesOf(first.rs,css), like=(a:(number|null)[],b:(number|null)[])=>a.every((t,i)=>t===b[i]);
+  const ways=closeWays(s,row,css,won).map(w=>waved(s,css,row,w)); if(first.could.size)ways.push(gather(s,css,row,won,'bare').rs);
+  const mute=onlyTalked(row); if(mute)ways.push(waved(s,css,mute,share(s,mute,css)));
+  /* where the safe side was taken, the way it was taken from is no doubt */
+  /* nor is one where the formation has a plain time of its own and the earlier is another's by name ("0900 VL, RU 1000") */
+  const sure=(c:string,has:number|null,t:number)=>rs.some(r=>r.clock===has&&r.named&&!r.soft&&r.targets.includes(c))&&rs.some(r=>r.clock===t&&r.named&&r.targets.length>0&&!r.targets.includes(c));
+  for(const t of ways.map(w=>timesOf(w,css)))if(like(now,base)||!like(t,base))css.forEach((c,i)=>{if(t[i]!=null&&(now[i]==null||t[i]!<now[i]!)&&!sure(c,now[i]!,t[i]!)&&(named.has(c)||freeMins.has(t[i]!)))at(c,t[i]!);});
+  const used=new Set(rs.map(r=>r.time?.at)), wave=rs.filter(r=>r.clock!=null&&!r.targets.length);
+  const out=rs.map(r=>{
+    const mine=clocks.filter(c=>c.at>=r.at&&c.end<=r.at+r.text.length), its=mine.filter(c=>!free.has(c)).map(c=>c.min!);
+    /* the order of a day, for one the line names and leaves out: a time earlier than every brief's, step's and take-off's of the
+       line is likely its in-time ("VL 0900 - 1240 T/O") */
+    if(r.clock==null&&!r.malformed&&its.length)for(const c of mine)if(free.has(c)&&c.min!<Math.min(...its)&&later(Math.min(...its),c.min))r.targets.forEach(x=>at(x,c.min!));
+    /* several formations with an unnamed in-time later than the wave's are told of it; one takes it (`choose`) */
+    if(r.clock!=null&&r.targets.length>1&&!r.named)for(const w of wave)if(later(r.clock,w.clock)&&w.clock!<r.clock)r.targets.forEach(x=>at(x,w.clock!));
+    const spare=mine.filter(c=>!used.has(c.at)&&!row.some(t=>t.old&&t.at<=c.at&&t.end>=c.end));
+    return {spare:spare.map(c=>c.min!),loose:spare.filter(c=>free.has(c)).map(c=>c.min!)};
+  });
+  return out.map(x=>({alt,...x}));
+}
+/* a brief, a step or a take-off that may be only talked of, in words on no list ("0900 VL BRIEF CANX"): it has a word beside it and no
+   time, one stands before it and none after. Read so for the note alone; null where there is none */
+function onlyTalked(row:Tok[]):Tok[]|null{
+  const next=(i:number,d:number)=>{let j=i+d;while(row[j]&&(row[j]!.k==='small'||row[j]!.k==='plus'))j+=d;return row[j]?.k;}; let any=false;
+  const out=row.map((t,i)=>{
+    const near=[next(i,1),next(i,-1)];
+    if(t.k!=='event'||t.idle===true||near.includes('time')||!near.includes('word')||!row.slice(0,i).some(x=>x.k==='time'&&x.min!=null)||row.slice(i+1).some(x=>x.k==='time'))return t;
+    any=true; return {...t,idle:true as const};
+  });
+  return any?out:null;
+}
+/* a time straight beside BRIEF, STEP or T/O, but for marks, AT, IS and the formations' names (D4458) */
+const EVENTS='(?:(?:MASS|MET|JOINT)\\s+)?(?:BRIEF(?:S|ING)?|STEP|T\\/O|TAKE[\\s-]?OFF)', EVENT_BEFORE=new RegExp('(?:^|[^A-Za-z0-9])'+EVENTS+'(?:\\s+(?:AT|IS))?[^A-Za-z0-9]*$','i'), EVENT_AFTER=new RegExp('^[^A-Za-z0-9]*'+EVENTS+'(?![A-Za-z0-9])','i');
+function besideEvent(s:string,css:readonly string[],c:LineClock){
+  const bare=(a:number,b:number)=>namesIn(s,css,[]).filter(n=>n.at>=a&&n.end<=b).reduceRight((x,n)=>x.slice(0,n.at-a)+x.slice(n.end-a),s.slice(a,b));
+  return EVENT_BEFORE.test(bare(0,c.at))||EVENT_AFTER.test(bare(c.end,s.length));
 }
 /* ONE ROW, SEVERAL READINGS: cut where the next begins, marks and AND left hanging taken off; only where each part, read by
    itself, still says the same, so a row reads alike cut or whole and is never cut again */
