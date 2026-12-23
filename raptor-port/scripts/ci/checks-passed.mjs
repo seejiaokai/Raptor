@@ -10,11 +10,12 @@
 // `changes` mode, and the gate jobs run only when it says code changed. A push to main is filtered by the trigger itself: a
 // `paths:` list since 7 Dec 26 — everything, `!` the notes, the register of rules held by tests put back last (EXCEPT).
 //
-//   node checks-passed.mjs changes   < file list   → writes code=true|false to $GITHUB_OUTPUT
+//   node checks-passed.mjs changes   < file list   → writes code=true|false to $GITHUB_OUTPUT; exit 1 when docs-guard.yml
+//                                                     no longer says what its held copy says
 //   node checks-passed.mjs verdict                 → reads NEEDS (the run's `needs` as JSON) and EVENT; exit 0 or 1
 // Tests: node --test raptor-port/scripts/ci/checks-passed.test.mjs (the Docs guard runs them on every pull request)
-import { appendFileSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The files a change of only notes may touch — the SAME list as deploy.yml's push `paths:` `!` lines (a test compares them; EXCEPT below follows them). */
@@ -66,10 +67,55 @@ export function verdict(needs, event) {
   return { ok: true, why: 'every gate passed' };
 }
 
+/* WHAT THE TWO REQUIRED CHECKS REST ON (D4270, [DOCS-GUARD-LEFTOVERS] 4). GitHub lets nothing into main until "docs-guard"
+   and "checks passed" pass. It counts a skipped check as passed, and a check emptied by one small edit passes too. No list
+   of bad edits, or of good ones, is kept here: twice a list missed what a step does. The lines that do something are held
+   as plain copies beside this script, and any difference is refused, so a change is made twice, on purpose, or not at all.
+   Each check holds the other's switch, since a skipped check runs nothing: the first job of "checks passed" compares
+   docs-guard.yml (`changes`, below), and docs-guard runs checks-passed.test.mjs, which compares deploy.yml and
+   docs-guard.yml both. One pull request that switches off both workflows is not caught. */
+export const GUARD = '.github/workflows/docs-guard.yml';
+export const DEPLOY = '.github/workflows/deploy.yml';
+const HELD_JOBS = ['  changes:', '  checks-passed:'];
+export const copyOf = (file) => fileURLToPath(new URL(`./${basename(file, '.yml')}.held.yml`, import.meta.url));
+/* a line ends wherever YAML ends one, so nothing can stand unseen behind a comment */
+const LINE_END = /\r\n|[\r\n\u0085\u2028\u2029]/;
+/** The lines of a workflow that do something, each with its number in the file: no comment lines and no blank ones; and of
+ *  deploy.yml no job but the first and "checks passed" — the others are the gates, which change with the tests. */
+export function heldLines(file, text) {
+  let jobs = false, keep = true;
+  return text.split(LINE_END).map((l, i) => [l, i + 1]).filter(([l]) => {
+    if (/^[ \t]*(#|$)/.test(l)) return false; // spaces and tabs only, as YAML has it: a no-break space is text
+    if (/^\S/.test(l)) { jobs = file === DEPLOY && l === 'jobs:'; keep = true; }
+    else if (jobs && /^ {2}\S/.test(l)) keep = HELD_JOBS.includes(l);
+    return keep;
+  });
+}
+/* the job name GitHub requires, in any spelling of the line; the gates are not held, so one of them could take it */
+const NAMED = /^\s*["']?name["']?\s*:\s*["']?checks passed["']?\s*(#.*)?$/;
+/** '' when the workflow's text says what its copy says; else the first line that differs, and what to do about it. */
+export function differs(file, text, copy) {
+  const named = text.split(LINE_END).filter((l) => NAMED.test(l)).length;
+  if (file === DEPLOY && named !== 1) return `${file} names ${named} jobs "checks passed", the name GitHub requires (D4270). Give that name to the job "checks-passed" and to no other job`;
+  const now = heldLines(file, text), was = heldLines(file, copy);
+  const at = Array.from({ length: Math.max(now.length, was.length) }, (_, i) => i).find((i) => now[i]?.[0] !== was[i]?.[0]);
+  if (at === undefined) return '';
+  const show = (x) => (x ? `line ${x[1]}, ${JSON.stringify(x[0])}` : 'its end');
+  return `${file} is what a check GitHub requires rests on (D4270), and it no longer says what its held copy says. The workflow has ${show(now[at])} where ${basename(copyOf(file))} has ${show(was[at])}. If this change is meant, make the same change in raptor-port/scripts/ci/${basename(copyOf(file))}, in this pull request; if it is not, put the workflow back as it was`;
+}
+/** The same for the file as it stands under `root`. A workflow that is not there is never taken as right. */
+export function held(file, root = '.') {
+  const at = join(root, file);
+  if (!existsSync(at)) return `${file} is not here, and a check GitHub requires rests on it (D4270). Put the file back, or its line in the download list of the first job of deploy.yml`;
+  return differs(file, readFileSync(at, 'utf8'), readFileSync(copyOf(file), 'utf8'));
+}
+
 if (process.argv[1] && basename(process.argv[1]) === basename(fileURLToPath(import.meta.url))) {
   const mode = process.argv[2];
   if (mode === 'changes') {
     const files = readFileSync(0, 'utf8').split('\n');
+    const wrong = held(GUARD);
+    if (wrong) { console.error(wrong); process.exit(1); }
     const code = !notesOnly(files);
     console.log(code ? `code changed: the gates run (${files.filter(Boolean).length} files)` : 'notes only: the gates skip this change');
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `code=${code}\n`);
