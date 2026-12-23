@@ -20,6 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/intelligent-snyder-3db234 -->
+### THE INSTRUCTION AUDIT — all 15 fixes to the agents' own instructions built and read; live on his "merge live" — written 23 Dec 26, chat 537 — verify before use
+- **What changed:** the working guides, the project guide, `AGENTS.md`, the bug-check order's lines on who walks, two architecture notes. The list, the reads and the readings: `raptor-port/docs/superpowers/plans/2026-12-23-prompt-audit-fixes.md` §Built.
+- **For every chat:** a fault still there after one fix goes to a fresh Fable (the debugging and subagent guides now say so); his approval of a design comes first only for a big or unclear job; the agent chooses how a plan is built and tells him why; walks are a fresh Opus's until he says Sonnet.
+- **On his PC, outside the project:** his personal instructions (who walks; the notes-only merge) and one memory note. Nothing to pull.
+- **Overlap:** the chat "Agent navigation guide" (`claude/ecstatic-bell-f9f3a0`) also changes the general rulings page, `raptor-port/CLAUDE.md`, `docsize.mjs` and `OUTSTANDING.md`: whoever merges second keeps both sides and sets the general page's size limit to fit.
+- **Rulings:** D4390, D4391 (chat before); D4392 to D4399 free again · **Walk:** none, no app change · **Not checked:** how the guides behave in real work · **Reads owed:** none · **Next chat number:** 538 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/ecstatic-bell-f9f3a0 -->
 ### THE NIGHT OF 23 DEC 26 — chat 536: "Find your way" done; the Leave War month line and SANS choice fixed after two walks, to be read and walked again; the Quals ✕ built, one fix to make — written 23 Dec 26, about 9:37 am — verify before use
 - **After a compaction: re-read this block, `D:/raptor-work/find-your-way/night-state.md` (the running log, newest last), the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).** One came between 5:17 and 5:32.
