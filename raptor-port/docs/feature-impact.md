@@ -973,6 +973,12 @@ list (`avail.ts`), OIL (`oil.ts`), the day's badge (`dayCount`), Insights, the F
 peek). A new reader that tests `a.spare`, `w.noconf` or `w.kind==='sc'` on its own, without asking `saFlies`, splits the
 truth: a flying spare would be standing by on one screen and flying on another. "A jet" also needs `saSeated` (D1062).
 
+#### Turning a wave into SC, AVALON or BB, and back (D4459, 23 Dec 26)
+Two doors, the Scheduler Board's title list and Edit Schedule's title box, one body: `ui/turnwave.ts turnWave`. It moves the
+day's flying count, which checks the crew get, crew rest (START or a typed B or R, never the In-time lines), OIL, the crew
+list, and whether the In-time lines, "+ In-time" and Traffic are drawn. A third door calls it, never sets the fields itself.
+A new control that acts on a flying wave alone refuses a standby one: it can be pressed on a wave just turned and not yet redrawn.
+
 #### A seat with hours and the same seat without (D605, 6 Oct 26)
 
 - **Every kind of seat is collected twice in `events.ts buildDay`: with a window, as an event (or a `sacrew` entry); with

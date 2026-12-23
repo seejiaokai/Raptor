@@ -355,7 +355,8 @@ seed-walking check never sees them; each with its writer:
 
 | Where | Field | Writer |
 |---|---|---|
-| wave | `standalone`, `kind` (`sc \| avalon \| bb`), `noconf` | `makeStandalone` (`src/engine/waves.ts`), the + Wave picker (`src/ui/board.ts`), a placed template (`src/engine/wavetpl.ts`) |
+| wave | `standalone`, `kind` (`sc \| avalon \| bb`), `noconf` | `makeStandalone` (`src/engine/waves.ts`), the + Wave picker (`src/ui/board.ts`), a placed template (`src/engine/wavetpl.ts`), a title picked on the board or typed on Edit Schedule (`src/ui/turnwave.ts`) |
+| wave | `wasNight` (`true` or absent — a night wave turned into SC, AVALON or BB by a title typed on Edit Schedule, so the title typed back makes it a night wave again; D4459, 23 Dec 26) | `src/ui/turnwave.ts turnWave`; gone once turned back, or once the board's title list is used. No page shows it, so it is left out of the day's compared content (`src/engine/restore.ts dayKeys`, `canonical.ts`): by itself it is no change waiting |
 | formation | `shift` | `makeStandalone` (`src/engine/waves.ts:51`), a standby template (`src/engine/wavetpl.ts:225`) |
 | formation | `rl` (the formation's own rally, 'HH:MM' or absent — D1026, 19 Oct 26; every line's — a standby wave's too since D1036, 19 Oct 26) | the R box on Edit Schedule's week (`src/ui/html.ts`) and the board (`src/ui/board.ts`) through the `ff:…rl` text key (`src/engine/slots.ts`, a time box like `br`); read by `src/engine/reporting.ts resolveReporting` as a formation-specific rally, and on an SC line by `scReport` beside its in-time box (D1041); on any standby line a typed `rl` or `br` flies the whole shift ([STANDBY-FLIES], D1044, D1045 — `src/engine/waves.ts saFlies`) |
 | formation | `br` (typed SC in-time) | the board's B box (`src/ui/board.ts`) through the `ff:…br` text key (`src/engine/slots.ts`) |

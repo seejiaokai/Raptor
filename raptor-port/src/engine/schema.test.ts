@@ -19,7 +19,8 @@ import { INPUT_TYPES, QLEVELS, SEATS, SECTION_KEYS, SHIFT_KINDS, VCONF_KEYS } fr
 import type { Day, Input, Person } from './schema'
 import { makeStandalone } from './waves'
 import { WAVETPL_CFG, addWaveTpl, addWaveTplLine, setWaveTplLine, waveFromTpl, waveTplReset } from './wavetpl'
-import { DUTYTPL_CFG, addTpl, setTplWave, blockFromTpl, dutyTplReset } from './dutytpl'
+import { turnWave } from '../ui/turnwave'
+import { DUTYTPL_CFG, addTpl,setTplWave, blockFromTpl, dutyTplReset } from './dutytpl'
 import { inpId } from './inputs'
 import { alIssue, markEdit } from './publish'
 
@@ -117,7 +118,7 @@ const GROUND: Spec = { ...(ALLHANDS as object), rmks: 'string?', src: 'string?',
 const SAKIND: Spec = { $lit: ['sc', 'avalon', 'bb'] }
 const SEAT: Spec = { ...FLAGS, p: 'string', w: 'string', area: 'string', rmks: 'string', opts: { $map: { $or: ['boolean', 'string'] } }, spare: 'boolean?', role: { $opt: { $lit: ['MAIN', 'SPARE'] } }, rid: 'string?' }
 const FORMATION: Spec = { cs: 'string', msn: 'string', shift: 'string?', to: 'string', ld: 'string', br: 'string?', rl: 'string?', area: 'string?', atime: 'string?', aircraft: [SEAT], cx: 'boolean?', cxr: 'string?', rid: 'string?' }
-const WAVE: Spec = { label: 'string', night: 'boolean', intimes: ['string'], traffic: ['string'], formations: [FORMATION], standalone: 'boolean?', kind: { $opt: SAKIND }, noconf: 'boolean?', rid: 'string?' }
+const WAVE: Spec = { label: 'string', night: 'boolean', intimes: ['string'], traffic: ['string'], formations: [FORMATION], standalone: 'boolean?', kind: { $opt: SAKIND }, noconf: 'boolean?', wasNight: { $opt: { $lit: [true] } }, rid: 'string?' }
 const SIM: Spec = { ...FLAGS, label: 'string', str: 'string', end: 'string', rmks: 'string?', p: 'string?', w: 'string?', pax: { $opt: ['string'] }, who: 'string?', more: { $opt: ['string'] }, rid: 'string?' }
 const DUTYROW: Spec = { ...FLAGS, role: 'string', id: 'string', str: 'string', end: 'string', more: { $opt: ['string'] }, rid: 'string?' }
 const DUTYBLOCK: Spec = { label: 'string', rows: [DUTYROW], sa: { $opt: SAKIND }, noconf: 'boolean?', rid: 'string?' }
@@ -328,6 +329,11 @@ describe('after edits — fields the seeds never carry', () => {
 
   it('a minted standalone wave, per kind', () => {
     for (const k of ['sc', 'avalon', 'bb'] as const) conform(makeStandalone(k), WAVE, `makeStandalone(${k})`)
+  })
+  it('a night wave turned into a standby kind by a typed title, and turned back (ui/turnwave.ts, D4459)', () => {
+    const w = clone(DAYS0[0]).waves.find((x: any) => x.night)
+    turnWave(w, 'avalon', true); expect(w.wasNight).toBe(true); conform(w, WAVE, 'wave turned')
+    turnWave(w, 'WAVE 2', true); expect('wasNight' in w).toBe(false); conform(w, WAVE, 'wave turned back')
   })
   it('a wave minted from a template, per kind, and a standby template with a spare line', () => {
     for (const k of ['fly', 'sc', 'avalon', 'bb'] as const) {

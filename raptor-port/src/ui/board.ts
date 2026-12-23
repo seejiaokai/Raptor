@@ -56,7 +56,8 @@ import { shiftWeek } from './weeknav'
 import { oilModeOn, dayBarHTML, toggleOilMode, toggleOilItem, toggleOilPerson, setOilBlanket, oilBlanketOn, oilItemMasked, oilItemCellHTML, oilItemHistName, oilPersonSays, DAY_EARNS_NOTHING, inertSays, placeholderWhy } from './oilmode'
 import { rowItemKey } from '../engine/oil'
 import { oilReadPass } from '../engine/oilev'
-import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp, alHemp } from './board-html'
+import { turnWave } from './turnwave'
+import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp, alHemp } from './board-html'
 import { followVisible } from './vvfollow'
 import { screenBox } from './kbscroll'
 
@@ -208,7 +209,7 @@ function boardHTMLBody(di: number, pv?: boolean) {
        before; this makes the published lines themselves editable here too
        (owner, 14 Aug 26 — the board should edit everything the week can). */
     /* the mark on the changed line's words alone, never the block (the walk's fault 3: html.ts itMarks) */
-    /* not on a wave turned into SC or AVALON: kept, not drawn (his D4425), as on the week */
+    /* not on a wave turned into SC, AVALON or BB: kept, not drawn (his D4425, D4461), as on the week */
     if (!sa && w.intimes && w.intimes.length) {
       const im = itMarks(di, gi, w)
       fly += `<div class="intimes${mvRO ? '' : ' iedit itdrag'}" data-warnkey="it:${di}.${gi}"${im.block} ${mvRO ? '' : `data-intimes="${di}|${gi}"`}>${intimesInner(w, mvRO ? null : `${di}|${gi}`, !mvRO, im.lines)}</div>`
@@ -1368,16 +1369,8 @@ export function boardChange(e: Event) {
        planted, and this control sits one mis-click away from a full wave.
        So: the kind, the exemption flags and the name change; the formations
        are left exactly as they are. Its duty block comes from + Block.
-       Going BACK to an ordinary wave clears the standalone flags, or the
-       wave would keep sitting outside the day's flying count for ever. */
-    const kind = titleToKind(s.value)
-    if (kind) {
-      const S = SAWAVE[kind]
-      w.standalone = true; w.kind = kind; w.noconf = !!S.all; w.night = kind !== 'sc'; w.label = S.label
-    } else {
-      if (w.standalone) { delete w.standalone; delete w.kind; delete w.noconf }
-      w.night = /night/i.test(s.value); w.label = titleToLabel(s.value)
-    }
+       The one body, with Edit Schedule's title box (D4459): ui/turnwave.ts. */
+    turnWave(w, s.value)
     markEdit(`wl:${di}.${gi}`, wasTitle, labelToTitle(w))
     afterSchedMutate(); notify(); return
   }
