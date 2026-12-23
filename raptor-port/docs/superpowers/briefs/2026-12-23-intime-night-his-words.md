@@ -52,4 +52,8 @@ His words: *"Fable did we miss anything out for examples and what do u recommend
 The choice D as put to him before: "(1) If an IN TIME line starts with a number and the app can't read a time in it, it gets the red note. (2) An IN TIME line with a number anywhere never joins the line above."
 A fresh Fable's advice: `2026-12-23-n1-fable-advice.md`, beside this file; the host ran its examples and they hold. Put to him as the choice E, recommended by both: (1) rows typed in one box never join if that would put two IN TIMEs or two different formations in one line; (2) any line that says IN TIME and has no time the app can read gets the red note, but not "RALLY AFTER IN TIME" (D2022). Its one catch, found by the host: "+ In-time" on a wave with no take-off yet adds its line with no time, so the note would show at once. N1 is NOT answered yet.
 
+## Two formations on one row (23 Dec 26, about 16:08, to chat 538)
+His words: *"VL IN TIME 0900 RU IN TIME 1000 so will the app recognise VL 0900 and RU 1000?"*, then *"U mentioned what scenario the app will split the inputs into 2 rows automatically"*
+Tried on the time reader as merged: on ONE row it stays one line, VL and RU both in at 09:00, only 09:00 bold, no note; on TWO rows of one box it becomes two lines, VL 09:00 and RU 10:00. Put to him as N3: A (recommended), one row that says IN TIME twice, for two different formations, each with a time of its own, becomes two lines once the box is left; B, as built. `VL IN TIME 0900 / RU 1000` says IN TIME once and stays one line under A. Not answered yet; N1 not either.
+
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
