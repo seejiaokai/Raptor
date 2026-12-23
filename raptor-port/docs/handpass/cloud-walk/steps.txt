@@ -475,3 +475,489 @@ redo false
 the week page ["puck","VL IN TIME 10:00"]
 PASS x3 page errors: []
 TOTAL 28 PASS, 0 FAIL
+===== x4
+--- x4a
+SANS people ["yeti:Bolt","ipman:Jester","krait:Kraken","cards:Marlin","wrangler:Otter","badger:Pixel","romeo:Rebel","waldo:Scribe","nick:Tally","vinci:Zenith","bullet:Zulu"]
+form ["inpEditPerson:select-one:ipman:undefined","pp-several:button:Several people:undefined",":checkbox:on:true",":checkbox:on:false",":checkbox:on:false",":button:All day:undefined",":button:AM:undefined",":button:PM:undefined",":button:Custom:undefined",":button:Document:undefined","inpEditRmk:text::false","inpEdCal-title:button:July 2026›:undefined","inpEdCal-today:button:13:undefined","inpEdCal-prev:button:‹:undefined","inpEdCal-next:button:›:undefined","inpEdCal-day-2026-07-01:button:1:undefined","inpEdCal-day-2026-07-02:button:2:undefined","inpEdCal-day-2026-07-03:button:3:undefined","inpEdCal-day-2026-07-04:button:4:undefined","inpEdCal-day-2026-07-05:button:5:undefined","inpEdCal-day-2026-07-06:button:6:undefined","inpEdCal-day-2026-07-07:button:7:undefined","inpEdCal-day-2026-07-08:button:8:undefined","inpEdCal-day-2026-07-09:button:9:undefined","inpEdCal-day-2026-07-10:b
+after Add ["Input added"] false
+seat emptied 
+front seat of VL pump
+flying {
+ "puck": "red R",
+ "board": [
+  "Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h.",
+  "Piston — Long day: 15h30 (limit 12h), 10:00 → 01:30 (last landing 23:30 + 2h debrief assumed)"
+ ],
+ "insights": "27h35",
+ "list": [
+  "nick rpuck no haswhy | TallyOWSO — cannot fly front seat | Tally — WSO — cannot fly front seat",
+  "bullet rpuck no haswhy | ZuluOWSO — cannot fly front seatF/O/A | Zulu — WSO — cannot fly front seat",
+  "ipman rpuck no haswhy | JesterBSANS — available 13:00–23:30 only | Jester — SANS — available 13:00–23:30 only",
+  "dirty rpuck no | WSOs · 0 freeWSO — cannot fly front seat | Relay — WSO — cannot fly front seat",
+  "pump rpuck no haswhy | Pilots · 18 freeAceAAnvilIPBladeIPCinchI | Piston — already on VL SAT 13:40–00:00",
+  "cards rpuck no haswhy | AMarlinAWSO — cannot fly front seat | Marlin — WSO — cannot fly front seat",
+  "romeo rpuck no haswhy | RebelBalready on RU ACM 13:40–16:35F | Rebel — already on RU ACM 13:40–16:35"
+ ],
+ "week": [
+  "Crew rest (<12h)Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h.",
+  "Long dayPiston — Long day: 15h30 (limit 12h), 10:00 → 01:30 (last landing 23:30 + 2h debrief assumed)"
+ ],
+ "monPuck": "puck warn hard boxred boxdot CPistonIP",
+ "bands": "⠿Available crew⌃1st wave AM–10:00 · 30 can flyCometIPRPistonIPSaintBRidgeCVaporDScopeIWCinderBLRuneB2nd wave 10:00–end · 23 can flyReaperIRAvailable all day · 22AnvilIPBladeIPCobraIPForgeIPHunterIPRangerIPSaberIPSidewinderIPTridentIPVandalIPAceANomadCTorchCDie"
+}
+SC {
+ "puck": "L",
+ "board": [
+  "▸⚠ 3 issues · 1 warningOutlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h.Piston — Long day: 12h30 (limit 12h), 11:00 → 23:30✕Static — Long day: 18h30 (limit 12h), 05:00 → 23:30✕",
+  "Piston — Long day: 12h30 (limit 12h), 11:00 → 23:30"
+ ],
+ "insights": "24h35",
+ "list": [
+  "nick -",
+  "bullet -",
+  "ipman rpuck  | JesterBF13:00–23:30 | Jester",
+  "dirty rpuck no | WSOs · 0 freeWSO — cannot fly front seat | Relay — WSO — cannot fly front seat",
+  "pump rpuck no haswhy | Pilots · 15 freeAceAAnvilIPBladeIPCinchI | Piston — already on SC SAT MAIN 14:40–23:30",
+  "cards rpuck no haswhy | MarlinAWSO — cannot fly front seat | Marlin — WSO — cannot fly front seat",
+  "romeo rpuck no haswhy | RebelBalready on SC ACM MAIN 14:40–16:05 | Rebel — already on SC ACM MAIN 14:40–16:05"
+ ],
+ "week": [
+  "Crew rest (<12h)Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h.Long dayPiston — Long day: 12h30 (limit 12h), 11:00 → 23:30✕Long dayStatic — Long day: 18h30 (limit 12h), 05:00 → 23:30✕",
+  "Long dayPiston — Long day: 12h30 (limit 12h), 11:00 → 23:30"
+ ],
+ "monPuck": "puck warn hard boxred CPistonIP",
+ "bands": "⠿Available crew⌃1st wave AM–14:40 · 25 can flyVaporDCinderBRuneB2nd wave 14:40–end · 35 can flyReaperIRCinchIPHavocIPWardenIPDrifterAGambitCROutlawCTalismanOBasherIWEchoIWDashCHexCVectorCAvailable all day · 22AnvilIPBladeIPCobraIPForgeIPHunterIPRangerIPSaberIP"
+}
+SC-B1000 {
+ "puck": "red R",
+ "board": [
+  "Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. VL SAT in-time 10:00: 11h15 rest, needs 12h.",
+  "Piston — Busy before VL SAT: MEETING 11:00–12:00 is between his 10:00 in-time and the 14:40 start",
+  "Piston — Long day: 13h30 (limit 12h), 10:00 → 23:30"
+ ],
+ "insights": "25h35",
+ "list": [
+  "nick -",
+  "bullet -",
+  "ipman rpuck  | JesterBF13:00–23:30 | Jester",
+  "dirty rpuck no | WSOs · 0 freeWSO — cannot fly front seat | Relay — WSO — cannot fly front seat",
+  "pump rpuck no haswhy | Pilots · 14 freeAceAAnvilIPBladeIPCinchI | Piston — already on SC SAT MAIN 14:40–23:30",
+  "cards rpuck no haswhy | MarlinAWSO — cannot fly front seat | Marlin — WSO — cannot fly front seat",
+  "romeo rpuck no haswhy | RebelBalready on SC ACM MAIN 14:40–16:05 | Rebel — already on SC ACM MAIN 14:40–16:05"
+ ],
+ "week": [
+  "Crew rest (<12h)Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. VL SAT in-time 10:00: 11h15 rest, needs 12h.",
+  "Busy before a standby shiftPiston — Busy before VL SAT: MEETING 11:00–12:00 is between his 10:00 in-time and the 14:40 start",
+  "Long dayPiston — Long day: 13h30 (limit 12h), 10:00 → 23:30"
+ ],
+ "monPuck": "puck warn hard boxred boxdot CPistonIP",
+ "bands": "⠿Available crew⌃1st wave AM–14:40 · 25 can flyVaporDCinderBLRuneB2nd wave 14:40–end · 35 can flyReaperIRCinchIPHavocIPWardenIPDrifterAGambitCROutlawCTalismanOBasherIWEchoIWDashCHexCVectorCAvailable all day · 22AnvilIPBladeIPCobraIPForgeIPHunterIPRangerIPSaberI"
+}
+flying-again {
+ "puck": "red R",
+ "board": [
+  "Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h.",
+  "Piston — Long day: 15h30 (limit 12h), 10:00 → 01:30 (last landing 23:30 + 2h debrief assumed)"
+ ],
+ "insights": "27h35",
+ "list": [
+  "nick rpuck no haswhy | TallyOWSO — cannot fly front seat | Tally — WSO — cannot fly front seat",
+  "bullet rpuck no haswhy | ZuluOWSO — cannot fly front seatF/O/A | Zulu — WSO — cannot fly front seat",
+  "ipman rpuck no haswhy | JesterBSANS — available 13:00–23:30 only | Jester — SANS — available 13:00–23:30 only",
+  "dirty rpuck no | WSOs · 0 freeWSO — cannot fly front seat | Relay — WSO — cannot fly front seat",
+  "pump rpuck no haswhy | Pilots · 18 freeAceAAnvilIPBladeIPCinchI | Piston — already on VL SAT 13:40–00:00",
+  "cards rpuck no haswhy | AMarlinAWSO — cannot fly front seat | Marlin — WSO — cannot fly front seat",
+  "romeo rpuck no haswhy | RebelBalready on RU ACM 13:40–16:35F | Rebel — already on RU ACM 13:40–16:35"
+ ],
+ "week": [
+  "Crew rest (<12h)Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h.",
+  "Long dayPiston — Long day: 15h30 (limit 12h), 10:00 → 01:30 (last landing 23:30 + 2h debrief assumed)"
+ ],
+ "monPuck": "puck warn hard boxred boxdot CPistonIP",
+ "bands": "⠿Available crew⌃1st wave AM–10:00 · 30 can flyCometIPRPistonIPSaintBRidgeCVaporDScopeIWCinderBLRuneB2nd wave 10:00–end · 23 can flyReaperIRAvailable all day · 22AnvilIPBladeIPCobraIPForgeIPHunterIPRangerIPSaberIPSidewinderIPTridentIPVandalIPAceANomadCTorchCDie"
+}
+PASS page errors: []
+TOTAL 1 PASS, 0 FAIL
+===== x4b
+--- x4c-oil
+--- x4b-question
+seat emptied 
+front seat of VL pump
+flying wave ["WAVE 1",["10:00 IN TIME"]] ["sb-panel daybar oilon | OIL EARNNo OIL earned✓ OIL doneTap a puck to take a man off that event · tap an item to stop the whole item earning | ","lin oilitem on | VL | Earns OIL — tap to stop this item earning","seat oilpk on | RangerFO | Ranger earns a full day — tap to take him off this event","puck sm oilglow | RangerFO | Ranger · IP · instructor pilot · SXO","role oilamt | FO | A full day of OIL","ain oilitem on | SDO | Earns OIL — tap to stop this item earning","seat oilpk on | DashFO | Dash earns a full day — tap to take him off this event","puck r sm oilglow | DashFO | Dash · C · ops wingman"]
+flying dragged Relay onto the seat; held words ["RelayIWcrew rest — not clear until 10:45"] question [] notes ["Relay — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."] in the seat dirty
+  after Escape dirty []
+SC wave ["SC",["10:00 IN TIME"]] ["sb-panel daybar oilon | OIL EARNNo OIL earned✓ OIL doneTap a puck to take a man off that event · tap an item to stop the whole item earning | ","lin oilitem on | VL | Earns OIL — tap to stop this item earning","seat oilpk on | RangerHO | Ranger earns half a day — tap to take him off this event","puck sm oilglow half | RangerHO | Ranger · IP · instructor pilot · SXO","role oilamt half | HO | Half a day of OIL","ain oilitem on | SDO | Earns OIL — tap to stop this item earning","seat oilpk on | DashFO | Dash earns a full day — tap to take him off this event","puck r sm oilglow | DashFO | Dash · C · ops wingman"]
+PASS page errors: []
+TOTAL 1 PASS, 0 FAIL
+BROKE x4b-question: locator.focus: Timeout 6000ms exceeded. Call log: [2m  - waiting for locator('#sbBoard [data-wsel="1.1"]:visible')[22m @ w/x3.mjs:3,w/x4b.mjs:24,w/l.mjs:96
+TOTAL 0 PASS, 1 FAIL
+--- x4b-question
+--- x4d-sunday
+seat emptied 
+front seat of VL pump
+week ["Jul 20 2","Jul 21 2","Jul 22 2","Jul 23 1","Jul 24 0","Jul 25 0","Jul 26 0"]
+flying dragged Relay onto the seat; held words ["RelayIWcrew rest — not clear until 10:45"] question [] notes ["Relay — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."] in the seat dirty
+SC dragged Relay onto the seat; held words ["RelayIW"] question [] notes [] in the seat dirty
+flying Monday 20 Jul board list ["Widget — Illegal seat: ground crew in the front seat of VL  (T/O 14:40)"]
+before Sort all ["SC",["11:00 IN TIME","WX/NOTAMS","09:00 IN TIME"]]
+flying Sunday 19 Jul puck puck pers sm warn hard boxred oilbar oilbar-fo QWidget Widget · Personnel · ground crew · Qual / illegal seat · earns a full day of OIL ["▸⚠ 2 issues · 1 warningWidget — Illegal seat: ground crew in the front seat of VL  (T/O 19:00)Not published yet, so nobody earns OIL for this day. Publish it before the day is out.✕","Widget — Illegal seat: ground crew in the front seat of VL  (T/O 19:00)"]
+PASS x4 Sort all orders the lines of the SC wave: ["09:00 IN TIME","11:00 IN TIME","WX/NOTAMS"]
+PASS page errors: []
+TOTAL 2 PASS, 0 FAIL
+SC Monday 20 Jul board list ["Widget — Illegal seat: ground crew in the front seat of VL  14:40–16:05","Widget — Not SC DAY current: VL  14:40–16:05"]
+SC Sunday 19 Jul puck puck pers sm warn hard boxred oilbar oilbar-fo QWidget Widget · Personnel · ground crew · Qual / illegal seat · earns a full day of OIL ["▸⚠ 2 issues · 1 warningWidget — Illegal seat: ground crew in the front seat of VL  (T/O 19:00)Not published yet, so nobody earns OIL for this day. Publish it before the day is out.✕","Widget — Illegal seat: ground crew in the front seat of VL  (T/O 19:00)"]
+flying-again Monday 20 Jul board list ["Widget — Illegal seat: ground crew in the front seat of VL  (T/O 14:40)"]
+flying-again Sunday 19 Jul puck puck pers sm warn hard boxred oilbar oilbar-fo QWidget Widget · Personnel · ground crew · Qual / illegal seat · earns a full day of OIL ["▸⚠ 2 issues · 1 warningWidget — Illegal seat: ground crew in the front seat of VL  (T/O 19:00)Not published yet, so nobody earns OIL for this day. Publish it before the day is out.✕","Widget — Illegal seat: ground crew in the front seat of VL  (T/O 19:00)"]
+PASS page errors: []
+TOTAL 1 PASS, 0 FAIL
+--- x4d-sunday
+week ["Jul 20 2","Jul 21 2","Jul 22 2","Jul 23 1","Jul 24 0","Jul 25 0","Jul 26 0"]
+flying Monday 20 Jul board list ["Anvil — Crew rest: Sunday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."]
+flying Sunday 19 Jul puck puck sm boxdot oilbar oilbar-fo RAnvilIP Anvil · IP · instructor pilot · SXO · Crew rest — Monday is broken by this day: he had to leave by 22:00 · earns a full day of OIL []
+SC Monday 20 Jul board list []
+SC Sunday 19 Jul puck puck sm oilbar oilbar-fo AnvilIP Anvil · IP · instructor pilot · SXO · earns a full day of OIL []
+flying-again Monday 20 Jul board list ["Anvil — Crew rest: Sunday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."]
+flying-again Sunday 19 Jul puck puck sm boxdot oilbar oilbar-fo RAnvilIP Anvil · IP · instructor pilot · SXO · Crew rest — Monday is broken by this day: he had to leave by 22:00 · earns a full day of OIL []
+PASS page errors: []
+TOTAL 1 PASS, 0 FAIL
+===== x5
+--- x5
+seat emptied 
+front seat of VL pump
+1-issued admin {"lines":["VL IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"9 changes","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":""} true ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."]
+PASS x5 1-issued: no line marked, count, red: [[false],"none",true]
+1-issued member {"pucks":["puck warn hard boxred RPistonIP"],"lines":["<span><b>06:00H</b>: FIRST WAVE VL IN TIME + WX/NOTAMS</span><span><b>07:00H</b>: FIRST WAVE RU IN TIME + WX/NOTAMS</span>","<span>VL IN TIME <b>10:00</b></span>"],"titles":["WAVE 1 Traffic","WAVE 2 Traffic"],"chip":["ORIG","ORIG"],"marked":[],"alc":[]} his warning list names Piston: null
+PASS x5 1-issued: the member sees: [true,false,[]]
+2-SC-waiting admin {"lines":["VL IN TIME 10:00 · bold - · rgb(242, 214, 153)"],"waiting":[],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"} false []
+PASS x5 2-SC-waiting: no line marked, count, red: [[false],"1 pending",false]
+2-SC-waiting member {"pucks":["puck warn hard boxred RPistonIP"],"lines":["<span><b>06:00H</b>: FIRST WAVE VL IN TIME + WX/NOTAMS</span><span><b>07:00H</b>: FIRST WAVE RU IN TIME + WX/NOTAMS</span>","<span>VL IN TIME <b>10:00</b></span>"],"titles":["WAVE 1 Traffic","WAVE 2 Traffic"],"chip":["ORIG","ORIG"],"marked":[],"alc":[]} his warning list names Piston: null
+PASS x5 2-SC-waiting: the member sees: [true,false,[]]
+3-AL1 admin {"lines":["VL IN TIME 10:00 · bold - · rgb(242, 214, 153)"],"waiting":[],"count":"15 changes","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":""} false []
+PASS x5 3-AL1: no line marked, count, red: [[false],"none",false]
+3-AL1 member {"pucks":["puck PistonIP"],"lines":["<span><b>06:00H</b>: FIRST WAVE VL IN TIME + WX/NOTAMS</span><span><b>07:00H</b>: FIRST WAVE RU IN TIME + WX/NOTAMS</span>","<span>VL IN TIME 10:00</span>"],"titles":["WAVE 1 Traffic","SCstandalone"],"chip":["AL1","AL1"],"marked":[],"alc":["1 SC"]} his warning list names Piston: null
+PASS x5 3-AL1: the member sees: [false,true,[]]
+4-AL1-reloaded admin {"lines":["VL IN TIME 10:00 · bold - · rgb(242, 214, 153)"],"waiting":[],"count":"15 changes","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":""} false []
+PASS x5 4-AL1-reloaded: no line marked, count, red: [[false],"none",false]
+5-flying-waiting admin {"lines":["VL IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"} true ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."]
+PASS x5 5-flying-waiting: no line marked, count, red: [[false],"1 pending",true]
+5-flying-waiting member {"pucks":["puck PistonIP"],"lines":["<span><b>06:00H</b>: FIRST WAVE VL IN TIME + WX/NOTAMS</span><span><b>07:00H</b>: FIRST WAVE RU IN TIME + WX/NOTAMS</span>","<span>VL IN TIME 10:00</span>"],"titles":["WAVE 1 Traffic","SCstandalone"],"chip":["AL1","AL1"],"marked":[],"alc":["1 SC"]} his warning list names Piston: null
+PASS x5 5-flying-waiting: the member sees: [false,true,[]]
+6-AL2 admin {"lines":["VL IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"21 changes","chip":"AL2,AL2","names":"— name —, — name —, — name —, — name —","pub":""} true ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 10:00: 11h15 rest, needs 12h."]
+PASS x5 6-AL2: no line marked, count, red: [[false],"none",true]
+6-AL2 member {"pucks":["puck warn hard boxred RPistonIP"],"lines":["<span><b>06:00H</b>: FIRST WAVE VL IN TIME + WX/NOTAMS</span><span><b>07:00H</b>: FIRST WAVE RU IN TIME + WX/NOTAMS</span>","<span>VL IN TIME <b>10:00</b></span>"],"titles":["WAVE 1 Traffic","WAVE 2 Traffic"],"chip":["AL2","AL2"],"marked":[],"alc":["2 WAVE 2"]} his warning list names Piston: null
+PASS x5 6-AL2: the member sees: [true,false,[]]
+PASS x5 page errors: []
+TOTAL 12 PASS, 0 FAIL
+===== x6
+--- x6-week-desk
+--- x6-week-phone
+--- x6-board-desk
+P {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+P as published {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-phone P as published: {"waits":"00","other":0,"count":"none","signed":4}
+P {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+P as published {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-desk P as published: {"waits":"00","other":0,"count":"none","signed":4}
+P {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+P as published {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-desk P as published: {"waits":"00","other":0,"count":"none","signed":4}
+VL 0830 {"lines":["VL IN TIME 08:30 · bold 08:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-week-phone VL 0830: {"waits":"10","other":0,"count":"1 pending","signed":0}
+VL 0830 {"lines":["VL IN TIME 08:30 · bold 08:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-week-desk VL 0830: {"waits":"10","other":0,"count":"1 pending","signed":0}
+VL 0830 {"lines":["VL IN TIME 08:30 · bold 08:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-board-desk VL 0830: {"waits":"10","other":0,"count":"1 pending","signed":0}
+RU 1030 too {"lines":["VL IN TIME 08:30 · bold 08:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|0:VL IN TIME 08:30","0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-week-phone RU 1030 too: {"waits":"11","other":0,"count":"1 pending","signed":0}
+RU 1030 too {"lines":["VL IN TIME 08:30 · bold 08:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|0:VL IN TIME 08:30","0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-week-desk RU 1030 too: {"waits":"11","other":0,"count":"1 pending","signed":0}
+RU 1030 too {"lines":["VL IN TIME 08:30 · bold 08:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|0:VL IN TIME 08:30","0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-board-desk RU 1030 too: {"waits":"11","other":0,"count":"1 pending","signed":0}
+VL back {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-week-phone VL back: {"waits":"01","other":0,"count":"1 pending","signed":0}
+RU back {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-phone RU back: {"waits":"00","other":0,"count":"none","signed":4}
+VL back {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-week-desk VL back: {"waits":"01","other":0,"count":"1 pending","signed":0}
+VL back {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-board-desk VL back: {"waits":"01","other":0,"count":"1 pending","signed":0}
+Undo {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-week-phone Undo: {"waits":"01","other":0,"count":"1 pending","signed":0}
+Redo {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-phone Redo: {"waits":"00","other":0,"count":"none","signed":4}
+RU back {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-desk RU back: {"waits":"00","other":0,"count":"none","signed":4}
+RU back {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-desk RU back: {"waits":"00","other":0,"count":"none","signed":4}
+Undo {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-board-desk Undo: {"waits":"01","other":0,"count":"1 pending","signed":0}
+Undo {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-week-desk Undo: {"waits":"01","other":0,"count":"1 pending","signed":0}
+Redo {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-desk Redo: {"waits":"00","other":0,"count":"none","signed":4}
+Redo {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-desk Redo: {"waits":"00","other":0,"count":"none","signed":4}
+reloaded {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-phone reloaded: {"waits":"00","other":0,"count":"none","signed":4}
+reloaded {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-desk reloaded: {"waits":"00","other":0,"count":"none","signed":4}
+reloaded {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-desk reloaded: {"waits":"00","other":0,"count":"none","signed":4}
+0830 out as AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-phone 0830 out as AL1: {"waits":"00","other":0,"count":"none","signed":4}
+chip AL1,AL1
+0815 after AL1 {"lines":["VL IN TIME 08:15 · bold 08:15 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:15"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-week-phone 0815 after AL1: {"waits":"10","other":0,"count":"1 pending","signed":0}
+0830 out as AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-desk 0830 out as AL1: {"waits":"00","other":0,"count":"none","signed":4}
+chip AL1,AL1
+0830 back {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-phone 0830 back: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-week-phone AL1's own colour returns: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+0830 out as AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-desk 0830 out as AL1: {"waits":"00","other":0,"count":"none","signed":4}
+chip AL1,AL1
+Undo after AL1 {"lines":["VL IN TIME 08:15 · bold 08:15 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:15"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-week-phone Undo after AL1: {"waits":"10","other":0,"count":"1 pending","signed":0}
+0815 after AL1 {"lines":["VL IN TIME 08:15 · bold 08:15 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:15"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-week-desk 0815 after AL1: {"waits":"10","other":0,"count":"1 pending","signed":0}
+Redo after AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-phone Redo after AL1: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-week-phone ... and after Redo: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+0815 after AL1 {"lines":["VL IN TIME 08:15 · bold 08:15 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:15"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-board-desk 0815 after AL1: {"waits":"10","other":0,"count":"1 pending","signed":0}
+0830 back {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-desk 0830 back: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-week-desk AL1's own colour returns: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+0830 back {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-desk 0830 back: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-board-desk AL1's own colour returns: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+Undo after AL1 {"lines":["VL IN TIME 08:15 · bold 08:15 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:15"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-week-desk Undo after AL1: {"waits":"10","other":0,"count":"1 pending","signed":0}
+Undo after AL1 {"lines":["VL IN TIME 08:15 · bold 08:15 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:15"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-board-desk Undo after AL1: {"waits":"10","other":0,"count":"1 pending","signed":0}
+Redo after AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-desk Redo after AL1: {"waits":"00","other":0,"count":"none","signed":4}
+reloaded after AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-phone reloaded after AL1: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-week-desk ... and after Redo: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+PASS x6-week-phone ... and after a reload: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+Redo after AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-desk Redo after AL1: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-board-desk ... and after Redo: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+0900 the Originals time {"lines":["VL IN TIME 09:00 · bold 09:00 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 09:00"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-week-phone 0900 the Originals time: {"waits":"10","other":0,"count":"1 pending","signed":0}
+To go out ⠿ Changes · Monday 13/7 Published · 1 change waiting to go out as AL2 Hide ▾ ✕ History on: Tap a gold dot on the schedule New to you 0 All changes 34 To go out · AL2 1 Week Mon Tue Wed Thu Fri Sat Sun Waiting to go out as AL2 · 1 change WAVE 1 · In-time Saber 23/12 13:05 VL IN TIME 08:30 → VL IN TIME 09:00 Tap a change to go to it.
+reloaded after AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-week-desk reloaded after AL1: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-week-desk ... and after a reload: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+reloaded after AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-desk reloaded after AL1: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-board-desk ... and after a reload: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+0900 the Originals time {"lines":["VL IN TIME 09:00 · bold 09:00 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 09:00"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-week-desk 0900 the Originals time: {"waits":"10","other":0,"count":"1 pending","signed":0}
+To go out ⠿ Changes · Monday 13/7 Published · 1 change waiting to go out as AL2 ✕ New to you 0 All changes 34 To go out · AL2 1 Week Mon Tue Wed Thu Fri Sat Sun Waiting to go out as AL2 · 1 change WAVE 1 · In-time Saber 23/12 13:05 VL IN TIME 08:30 → VL IN TIME 09:00 Tap a change to go to it.
+0900 waiting, reloaded {"lines":["VL IN TIME 09:00 · bold 09:00 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 09:00"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-week-phone 0900 waiting, reloaded: {"waits":"10","other":0,"count":"1 pending","signed":0}
+0900 the Originals time {"lines":["VL IN TIME 09:00 · bold 09:00 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 09:00"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-board-desk 0900 the Originals time: {"waits":"10","other":0,"count":"1 pending","signed":0}
+To go out ⠿ Changes · Monday 13/7 Published · 1 change waiting to go out as AL2 ✕ New to you 0 All changes 34 To go out · AL2 1 Week Mon Tue Wed Thu Fri Sat Sun Waiting to go out as AL2 · 1 change WAVE 1 · In-time Saber 23/12 13:05 VL IN TIME 08:30 → VL IN TIME 09:00 Tap a change to go to it.
+AL2 out {"lines":["VL IN TIME 09:00 · bold 09:00 · AL-colour 2 · underline solid rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"35 changes","chip":"AL2,AL2","names":"— name —, — name —, — name —, — name —","pub":""}
+PASS x6-week-phone AL2: nothing waits: [[],true]
+0900 waiting, reloaded {"lines":["VL IN TIME 09:00 · bold 09:00 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 09:00"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-week-desk 0900 waiting, reloaded: {"waits":"10","other":0,"count":"1 pending","signed":0}
+AL2 lists Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL2 AL VERSIONS COVERING MONDAY AL1 1 item AL2 1 item WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6 Ground items 9 Squadron-wide 10 Aircrew tasked 41 Leave / downchit 3 Free all day 17 ISSUES ON THIS DAY 6 WARNING 7 ADVISORY 4 NOTE Warning · Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T/O 19:45) Warning · Conflict Ranger — Conflict: VL BFM (step 11:40, T/O 12:40) & Sim EP-4 12:00–13:30 Warning · Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & STANDARDISATION MEETING 13:30–14:30 Warning · Downchit + planned Vector — Downchit + planned: RU BFM (T/O 13:40). Reason: Medical leave 13 Jul Warning · Conflict with a request Gambit — Conflict: Sim BOX 11:30–12:30 & Attach (all day). Reason: Keen for any wave 
+PASS x6-week-phone page errors: []
+TOTAL 21 PASS, 0 FAIL
+--- x6-board-phone
+AL2 out {"lines":["VL IN TIME 09:00 · bold 09:00 · AL-colour 2 · underline solid rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"35 changes","chip":"AL2,AL2","names":"— name —, — name —, — name —, — name —","pub":""}
+0900 waiting, reloaded {"lines":["VL IN TIME 09:00 · bold 09:00 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 09:00"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-board-desk 0900 waiting, reloaded: {"waits":"10","other":0,"count":"1 pending","signed":0}
+PASS x6-week-desk AL2: nothing waits: [[],true]
+AL2 lists Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL2 AL VERSIONS COVERING MONDAY AL1 1 item AL2 1 item WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6 Ground items 9 Squadron-wide 10 Aircrew tasked 41 Leave / downchit 3 Free all day 17 ISSUES ON THIS DAY 6 WARNING 7 ADVISORY 4 NOTE Warning · Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T/O 19:45) Warning · Conflict Ranger — Conflict: VL BFM (step 11:40, T/O 12:40) & Sim EP-4 12:00–13:30 Warning · Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & STANDARDISATION MEETING 13:30–14:30 Warning · Downchit + planned Vector — Downchit + planned: RU BFM (T/O 13:40). Reason: Medical leave 13 Jul Warning · Conflict with a request Gambit — Conflict: Sim BOX 11:30–12:30 & Attach (all day). Reason: Keen for any wave 
+PASS x6-week-desk page errors: []
+TOTAL 21 PASS, 0 FAIL
+AL2 out {"lines":["VL IN TIME 09:00 · bold 09:00 · AL-colour 2 · underline solid rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"35 changes","chip":"AL2,AL2","names":"— name —, — name —, — name —, — name —","pub":""}
+PASS x6-board-desk AL2: nothing waits: [[],true]
+AL2 lists Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL2 AL VERSIONS COVERING MONDAY AL1 1 item AL2 1 item WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6 Ground items 9 Squadron-wide 10 Aircrew tasked 41 Leave / downchit 3 Free all day 17 ISSUES ON THIS DAY 6 WARNING 7 ADVISORY 4 NOTE Warning · Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T/O 19:45) Warning · Conflict Ranger — Conflict: VL BFM (step 11:40, T/O 12:40) & Sim EP-4 12:00–13:30 Warning · Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & STANDARDISATION MEETING 13:30–14:30 Warning · Downchit + planned Vector — Downchit + planned: RU BFM (T/O 13:40). Reason: Medical leave 13 Jul Warning · Conflict with a request Gambit — Conflict: Sim BOX 11:30–12:30 & Attach (all day). Reason: Keen for any wave 
+PASS x6-board-desk page errors: []
+TOTAL 21 PASS, 0 FAIL
+P {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+P as published {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-phone P as published: {"waits":"00","other":0,"count":"none","signed":4}
+VL 0830 {"lines":["VL IN TIME 08:30 · bold 08:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-board-phone VL 0830: {"waits":"10","other":0,"count":"1 pending","signed":0}
+RU 1030 too {"lines":["VL IN TIME 08:30 · bold 08:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|0:VL IN TIME 08:30","0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-board-phone RU 1030 too: {"waits":"11","other":0,"count":"1 pending","signed":0}
+VL back {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-board-phone VL back: {"waits":"01","other":0,"count":"1 pending","signed":0}
+RU back {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-phone RU back: {"waits":"00","other":0,"count":"none","signed":4}
+Undo {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x6-board-phone Undo: {"waits":"01","other":0,"count":"1 pending","signed":0}
+Redo {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-phone Redo: {"waits":"00","other":0,"count":"none","signed":4}
+reloaded {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"13 changes","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-phone reloaded: {"waits":"00","other":0,"count":"none","signed":4}
+0830 out as AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-phone 0830 out as AL1: {"waits":"00","other":0,"count":"none","signed":4}
+chip AL1,AL1
+0815 after AL1 {"lines":["VL IN TIME 08:15 · bold 08:15 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:15"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-board-phone 0815 after AL1: {"waits":"10","other":0,"count":"1 pending","signed":0}
+0830 back {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-phone 0830 back: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-board-phone AL1's own colour returns: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+Undo after AL1 {"lines":["VL IN TIME 08:15 · bold 08:15 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 08:15"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-board-phone Undo after AL1: {"waits":"10","other":0,"count":"1 pending","signed":0}
+Redo after AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-phone Redo after AL1: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-board-phone ... and after Redo: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+reloaded after AL1 {"lines":["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"27 changes","chip":"AL1,AL1","names":"Torch, Ranger, Saber, Piston","pub":""}
+PASS x6-board-phone reloaded after AL1: {"waits":"00","other":0,"count":"none","signed":4}
+PASS x6-board-phone ... and after a reload: ["VL IN TIME 08:30 · bold 08:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"]
+0900 the Originals time {"lines":["VL IN TIME 09:00 · bold 09:00 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 09:00"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-board-phone 0900 the Originals time: {"waits":"10","other":0,"count":"1 pending","signed":0}
+To go out ⠿ Changes · Monday 13/7 Published · 1 change waiting to go out as AL2 Hide ▾ ✕ History on: Tap a gold dot on the schedule New to you 0 All changes 34 To go out · AL2 1 Week Mon Tue Wed Thu Fri Sat Sun Waiting to go out as AL2 · 1 change WAVE 1 · In-time Saber 23/12 13:06 VL IN TIME 08:30 → VL IN TIME 09:00 Tap a change to go to it.
+0900 waiting, reloaded {"lines":["VL IN TIME 09:00 · bold 09:00 · WAITING · underline dotted rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":["0|0|0:VL IN TIME 09:00"],"count":"1 pending","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":"Publish AL2 (locked)"}
+PASS x6-board-phone 0900 waiting, reloaded: {"waits":"10","other":0,"count":"1 pending","signed":0}
+AL2 out {"lines":["VL IN TIME 09:00 · bold 09:00 · AL-colour 2 · underline solid rgb(255, 149, 72) · rgb(255, 149, 72) · b rgb(255, 149, 72)","RU IN TIME 10:00 · bold 10:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)"],"waiting":[],"count":"35 changes","chip":"AL2,AL2","names":"— name —, — name —, — name —, — name —","pub":""}
+PASS x6-board-phone AL2: nothing waits: [[],true]
+AL2 lists Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL2 AL VERSIONS COVERING MONDAY AL1 1 item AL2 1 item WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6 Ground items 9 Squadron-wide 10 Aircrew tasked 41 Leave / downchit 3 Free all day 17 ISSUES ON THIS DAY 6 WARNING 7 ADVISORY 4 NOTE Warning · Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T/O 19:45) Warning · Conflict Ranger — Conflict: VL BFM (step 11:40, T/O 12:40) & Sim EP-4 12:00–13:30 Warning · Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & STANDARDISATION MEETING 13:30–14:30 Warning · Downchit + planned Vector — Downchit + planned: RU BFM (T/O 13:40). Reason: Medical leave 13 Jul Warning · Conflict with a request Gambit — Conflict: Sim BOX 11:30–12:30 & Attach (all day). Reason: Keen for any wave 
+PASS x6-board-phone page errors: []
+TOTAL 21 PASS, 0 FAIL
+===== x7
+--- x7-week-phone80
+--- x7-board-desk
+--- x7-week-desk
+P {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 P: ["none",4,false]
+P {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-desk P: ["none",4,false]
+P {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-board-desk P: ["none",4,false]
+TPOD off by a press {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-week-phone80 TPOD off by a press: ["1 pending",0,true]
+TPOD off by a press {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-week-desk TPOD off by a press: ["1 pending",0,true]
+PASS x7-week-phone80 the press took it off once: 1
+PASS x7-week-desk the press took it off once: 1
+TPOD off by a press {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["sb-rcell data-alp=1","sb-rcell data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["sb-rcell:\n          \n          1B"] names — name —, — name —, — name —, — name —
+PASS x7-board-desk TPOD off by a press: ["1 pending",0,true]
+PASS x7-board-desk the press took it off once: 1
+on by the list {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 on by the list: ["none",4,false]
+PASS x7-week-phone80 on by the list: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+on by the list {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-desk on by the list: ["none",4,false]
+PASS x7-week-desk on by the list: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+on by the list {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-board-desk on by the list: ["none",4,false]
+PASS x7-board-desk on by the list: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+off by the list {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-week-phone80 off by the list: ["1 pending",0,true]
+off by the list {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-week-desk off by the list: ["1 pending",0,true]
+off by the list {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["sb-rcell data-alp=1","sb-rcell data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["sb-rcell:\n          \n          1B"] names — name —, — name —, — name —, — name —
+PASS x7-board-desk off by the list: ["1 pending",0,true]
+on by Undo {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 on by Undo: ["none",4,false]
+on by Undo {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-desk on by Undo: ["none",4,false]
+PASS x7-week-phone80 on by Undo: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+PASS x7-week-desk on by Undo: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+on by Undo {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-board-desk on by Undo: ["none",4,false]
+PASS x7-board-desk on by Undo: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+Redo {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-week-phone80 Redo: ["1 pending",0,true]
+Redo {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-week-desk Redo: ["1 pending",0,true]
+Redo {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["sb-rcell data-alp=1","sb-rcell data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["sb-rcell:\n          \n          1B"] names — name —, — name —, — name —, — name —
+PASS x7-board-desk Redo: ["1 pending",0,true]
+both off {"on":[],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1","stgone data-alp=1","stgone data-aln=1"],"saved":"{\"tk2\":false,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-6C","stgone:"] names — name —, — name —, — name —, — name —
+PASS x7-week-phone80 both off: ["1 pending",0,true]
+PASS x7-week-phone80 both off: []
+both off {"on":[],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1","stgone data-alp=1","stgone data-aln=1"],"saved":"{\"tk2\":false,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-6C","stgone:"] names — name —, — name —, — name —, — name —
+PASS x7-week-desk both off: ["1 pending",0,true]
+PASS x7-week-desk both off: []
+both off {"on":[],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["sb-rcell data-alp=1","sb-rcell data-aln=1","stgone data-alp=1","stgone data-aln=1"],"saved":"{\"tk2\":false,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["sb-rcell:\n          \n          1B","stgone:"] names — name —, — name —, — name —, — name —
+PASS x7-board-desk both off: ["1 pending",0,true]
+PASS x7-board-desk both off: []
+one back {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-week-phone80 one back: ["1 pending",0,true]
+one back {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-week-desk one back: ["1 pending",0,true]
+one back {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["sb-rcell data-alp=1","sb-rcell data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["sb-rcell:\n          \n          1B"] names — name —, — name —, — name —, — name —
+PASS x7-board-desk one back: ["1 pending",0,true]
+both back {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 both back: ["none",4,false]
+PASS x7-week-phone80 both back: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+both back {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-desk both back: ["none",4,false]
+PASS x7-week-desk both back: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+both back {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-board-desk both back: ["none",4,false]
+PASS x7-board-desk both back: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+after a reload {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 after a reload: ["none",4,false]
+after a reload {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-desk after a reload: ["none",4,false]
+PASS x7-week-phone80 after a reload: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+PASS x7-week-desk after a reload: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+after a reload {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-board-desk after a reload: ["none",4,false]
+PASS x7-board-desk after a reload: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+off seen from the other page {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["sb-rcell data-alp=1","sb-rcell data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["sb-rcell:\n          \n          1B"] names — name —, — name —, — name —, — name —
+PASS x7-week-phone80 off seen from the other page: ["1 pending",0,true]
+off seen from the other page {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["sb-rcell data-alp=1","sb-rcell data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["sb-rcell:\n          \n          1B"] names — name —, — name —, — name —, — name —
+PASS x7-week-desk off seen from the other page: ["1 pending",0,true]
+off seen from the other page {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/dotted"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-62 TKSC"] names — name —, — name —, — name —, — name —
+PASS x7-board-desk off seen from the other page: ["1 pending",0,true]
+on from the other page {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 on from the other page: ["none",4,false]
+on from the other page {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-desk on from the other page: ["none",4,false]
+back on the first page {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 back on the first page: ["none",4,false]
+on from the other page {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-board-desk on from the other page: ["none",4,false]
+PASS x7-week-phone80 back on the first page: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+back on the first page {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-desk back on the first page: ["none",4,false]
+PASS x7-week-desk back on the first page: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+back on the first page {"on":["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"C":"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed","attrs":[],"saved":"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"} count 13 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-board-desk back on the first page: ["none",4,false]
+PASS x7-board-desk back on the first page: stores and C as published: [["TPOD rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid","2 TKS rgb(59, 198, 232)/rgba(59, 198, 232, 0.5)/solid"],"rgb(138, 150, 163)/rgb(57, 66, 77)/dashed",[],"{\"tk2\":true,\"tpod\":true,\"nav\":false,\"bombs\":\"\"}"]
+TPOD off out as AL1 {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/solid"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dashed","attrs":["rmkcell r1 data-alc=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 31 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 TPOD off out as AL1: ["none",4,false]
+TPOD off out as AL1 {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/solid"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dashed","attrs":["rmkcell r1 data-alc=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 31 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-desk TPOD off out as AL1: ["none",4,false]
+after AL1 2 TKS off {"on":[],"C":"rgb(255, 149, 72)/rgb(255, 149, 72)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=2","stgone data-alp=1","stgone data-aln=2"],"saved":"{\"tk2\":false,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-6C","stgone:"] names — name —, — name —, — name —, — name —
+PASS x7-week-phone80 after AL1 2 TKS off: ["1 pending",0,true]
+TPOD off out as AL1 {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/solid"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dashed","attrs":["sb-rcell data-alc=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 31 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-board-desk TPOD off out as AL1: ["none",4,false]
+after AL1 2 TKS off {"on":[],"C":"rgb(255, 149, 72)/rgb(255, 149, 72)/dotted","attrs":["rmkcell r1 data-alp=1","rmkcell r1 data-aln=2","stgone data-alp=1","stgone data-aln=2"],"saved":"{\"tk2\":false,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["rmkcell r1:1B: BFM-6C","stgone:"] names — name —, — name —, — name —, — name —
+PASS x7-week-desk after AL1 2 TKS off: ["1 pending",0,true]
+after AL1 2 TKS off {"on":[],"C":"rgb(255, 149, 72)/rgb(255, 149, 72)/dotted","attrs":["sb-rcell data-alp=1","sb-rcell data-aln=2","stgone data-alp=1","stgone data-aln=2"],"saved":"{\"tk2\":false,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 1 pending waiting ["sb-rcell:\n          \n          1B","stgone:"] names — name —, — name —, — name —, — name —
+PASS x7-board-desk after AL1 2 TKS off: ["1 pending",0,true]
+after AL1 2 TKS back {"on":["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/solid"],"C":"rgb(248, 243, 55)/rgb(248, 243, 55)/dashed","attrs":["rmkcell r1 data-alc=1"],"saved":"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"} count 31 changes waiting [] names Torch, Ranger, Saber, Piston
+PASS x7-week-phone80 after AL1 2 TKS back: ["none",4,false]
+PASS x7-week-phone80 after AL1 2 TKS back: stores and C as published: [["2 TKS rgb(248, 243, 55)/rgb(248, 243, 55)/solid"],"rgb(248, 243, 55)/rgb(248, 243, 55)/dashed",["rmkcell r1 data-alc=1"],"{\"tk2\":true,\"tpod\":false,\"nav\":false,\"bombs\":\"\"}"]
+===== x9
+--- x9-week-desk
+before {"lines":["VL IN TIME 09:00 · bold 09:00 · rgb(242, 214, 153) · b rgb(255, 223, 158)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"Torch, Ranger, Saber, Piston","pub":"Publish AL1"}
+caret in 0|0|0 box reads WAVE 1:0930 saved ["VL IN TIME 09:00","RU IN TIME 10:30"]
+pressed BUTTON.dbeak dalpub notes ["Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing AL1"] clicks heard 1 {"lines":["WAVE 1: 09:30 · bold 09:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|0:WAVE 1: 09:30","0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+PASS x9-week-desk the words are saved: ["WAVE 1: 09:30","RU IN TIME 10:30"]
+RECORD x9-week-desk NOTHING WENT OUT, names — name —, — name —, — name —, — name —
+PASS x9-week-desk the member's page, after-the-press: [["VL IN TIME <b>09:00</b>","RU IN TIME <b>10:00</b>"],"ORIG"]
+back in {"lines":["WAVE 1: 09:30 · bold 09:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:30 · bold 10:30 · WAITING · underline dotted rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":["0|0|0:WAVE 1: 09:30","0|0|1:RU IN TIME 10:30"],"count":"1 pending","chip":"ORIG,ORIG","names":"— name —, — name —, — name —, — name —","pub":"Publish AL1 (locked)"}
+signed and published again {"lines":["WAVE 1: 09:30 · bold 09:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)","RU IN TIME 10:30 · bold 10:30 · AL-colour 1 · underline solid rgb(248, 243, 55) · rgb(248, 243, 55) · b rgb(248, 243, 55)"],"waiting":[],"count":"24 changes","chip":"AL1,AL1","names":"— name —, — name —, — name —, — name —","pub":""}
+PASS x9-week-desk the member's page, after-signing-again: [["WAVE 1: <b>09:30</b>","RU IN TIME <b>10:30</b>"],"AL1"]
+plans list ["Live working copy ●live now — differences from AL1 go out as AL2","Originalread-only — look, don't change","AL1read-only — look, don't change","+ Alt Plan"]
+look back at Original ["VL IN TIME 09:00","RU IN TIME 10:00"]
+PASS x9-week-desk look back Original: ["VL IN TIME 09:00","RU IN TIME 10:00"]
+look back at AL1 ["WAVE 1: 09:30","RU IN TIME 10:30"]
+PASS x9-week-desk look back AL1: ["WAVE 1: 09:30","RU IN TIME 10:30"]
+PASS x9-week-desk page errors: []
+TOTAL 6 PASS, 0 FAIL
