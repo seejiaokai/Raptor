@@ -24,6 +24,7 @@ import { me } from '../state/perms'
 import { initStore as lwInitStore, setRole as lwSetRole } from '../leavewar/state/store'
 import { memoryBackend } from '../leavewar/state/storage'
 import { _resetFloatWins } from './winorder'
+import { escCloses } from './sheetfocus'
 import { INPEDIT, setInpEdit } from './pops'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -307,16 +308,21 @@ describe('Escape: one window at a time, wherever the keys are (F2, F6, F7)', () 
    is the window shell's own name for the front window (ui/floatwin.ts raiseWin) — the settings or the Calendar window
    brought forward, as a press on its bar or its door does. */
 describe('Escape answers the newest layer only (the bug check of 3 Nov 26)', () => {
+  /* the window in front, really standing: a name nothing draws is no window (22 Dec 26) */
+  const stand = (id: string, close: () => void) => { const el = document.createElement('div'); document.body.append(el); const off = escCloses(() => el, close, null, { id, win: true }); return () => { off(); el.remove() } }
   const typeIn = async (el: HTMLInputElement, v: string) => act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })) })
   it('S01: the keys on a date and another window in front of the day — the day stays; Escape is that window\'s', async () => {
     const { raiseWin } = await import('./floatwin')
     await key(day('2026-10-13'), 'Enter')
     expect(tid('win-inputsday')).toBeTruthy()
-    raiseWin('inputsset')
+    let shut = 0
+    const off = stand('inputsset', () => { shut++ })
     day('2026-10-13').focus()
     await key(day('2026-10-13'), 'Escape')
     expect(tid('win-inputsday'), 'the day behind stays open').toBeTruthy()
+    expect(shut, 'the window in front closed').toBe(1)
     raiseWin('inputsday')
+    off()
     await key(day('2026-10-13'), 'Escape')
     expect(tid('win-inputsday'), 'in front again: the date closes its day').toBeNull()
   })
@@ -330,9 +336,10 @@ describe('Escape answers the newest layer only (the bug check of 3 Nov 26)', () 
     await typeIn(rmk, 'typed')
     await key(rmk, 'Escape')
     expect(tid('inped-escask'), 'premise: it asks').toBeTruthy()
-    raiseWin('inputsset')
+    const off = stand('inputsset', () => {})
     await key(document.body, 'Escape')
     expect(tid('inped-escask'), 'the question is not answered by an Escape meant for the window in front').toBeTruthy()
+    off()
   })
   it('S07: Escape on the swap question ("…open the other input and lose them?") is Keep editing', async () => {
     const r1 = await file({ type: 'Meeting', allday: false, s: 540, e: 600 })

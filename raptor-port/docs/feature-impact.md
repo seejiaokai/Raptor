@@ -1655,9 +1655,9 @@ year's holidays anywhere (a settings key, a cache in the window) would be a thir
 form sends "On grid" only when he touched the box — sending what the box merely SHOWS would freeze a short form made
 from the name in as the holiday's own, and a rename would keep printing the old one. **And the ask for the war's
 New-period sheet** (`leavewar/ui/warask.ts`): the one place a scheduler-side window makes a Leave War sheet open. **Two
-drift seams:** (3) LAYERS — a Leave War sheet opened from a scheduler window must be `raised`, or it opens under the
-window that asked (410 against 80), unseen on a phone; and the raising rule must stay inside the war stylesheet's
-`#page-leavewar` wrapper or it silently loses; (4) the holiday that waits is saved by "a period now holds its first
+drift seams:** (3) LAYERS — a Leave War sheet opened from a scheduler window stands over it because both are in the app's one
+list, which draws what opened last in front (`ui/layers.ts`; `docs/ui-contracts.md` §One Escape, one list): a new window that is not in the
+list opens under what asked for it, unseen on a phone; (4) the holiday that waits is saved by "a period now holds its first
 day", read at each paint — it must stay keyed on the DATE, never on "the year is covered" or "the sheet closed", or a
 period made for other dates would save or strand it.
 **Several picked at once, and the two panels that do not block the grid (8 Oct 26 — plan §3.3; D636, D637, D641, D642).**

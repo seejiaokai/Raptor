@@ -15,7 +15,7 @@
         `@font-feature-values`, `@font-palette-values`, `@page`, `@view-transition`, `@position-try`: their names are the
         whole document's, not a page's; or
      3. on purpose outside the page — every selector starts at a STATE of `body` or `html` (`body.lw-bal-on`,
-        `body:has(.bidsheet.raised) .airpop`, a pop-up the app draws on <body>); a bare `body .a` is the mistake again, one
+        `body:has(.bidsheet) .airpop`, a pop-up the app draws on <body>); a bare `body .a` is the mistake again, one
         more step weaker than the wrapped rule (the code read of 6 Nov 26, F2). A state passes by this convention — a rule
         that reaches beyond the page is written so on purpose — not because it outweighs the wrapped rules; or
      4. an `@media` / `@supports` / `@container` / `@layer` block whose own rules each pass 1–3; or
@@ -33,13 +33,39 @@
    Rules BEFORE a file's first wrapper are its own head, written there on purpose (tracker.css's page state and pop-up), and
    are not judged.
    A new rule after a close fails here with its file, line and selector; move it inside the wrapper (the file's head asks
-   that), or name it with the page. Comments out; strings kept whole (a brace in a string is not a block). */
+   that), or name it with the page. Comments out; strings kept whole (a brace in a string is not a block).
+
+   THE OTHER WAY ROUND — A RULE BEGUN AT `body` INSIDE THE WRAPPER ([CSS-SCOPE-GUARD], filed 20 Nov 26). Inside
+   `#page-<name> { … }` a selector with no `&` is read as `#page-<name> <selector>`, so `body.x .y`, `html .y` or `:root`
+   becomes "a body inside the page": it matches nothing, and no error is raised. Met twice: 27 Oct 26 (a
+   `body:has(…) .bidsheet` fix, two builds lost) and 17 Nov 26 (matrix.css's hover ring never drew, 9202f00f4).
+     6. In every wrapper block of every stylesheet (a later one too, and one inside an at-rule), at any depth — nested rules,
+        `@media`, `@supports` and the like — each selector of a list is judged on its own, and fails when its FIRST COMPOUND
+        is `html`, `body` or `:root`, with or without a state.
+        Counted as the same mistake, because each is read the same way: `& body .y` and `> body` (what the browser makes of
+        `body .y`, written out); `:root` anywhere in the first compound (`.on:root .y`); and a first compound `:is(…)` /
+        `:where(…)` with such an arm (`:is(body, .x) .y` — the `body` arm is lost, as in a list). An arm is judged by its
+        last compound, the element it stands for: `:is(body.on .x) .y` begins at an `.x`, so it passes.
+        So is a selector begun from the page that also holds a later `&` (`> body:has(&) .y`, `& body:has(&) .y`): a
+        leading combinator keeps it relative to the page, whatever stands after.
+        Passes: a selector with no combinator or `&` in front that holds a `&` later (`body.on &`, `body:has(&) .y`) — the
+        browser then puts no page in front, so it is not this mistake; that it matches is not proved (`body& .y` does not); a
+        class, id or longer name (`.body`, `bodyguard`, `html-x`); the word in a string or a comment.
+        ONLY HOW A SELECTOR BEGINS IS JUDGED. `.x body`, `&:has(body)` and `&.on body .y` match nothing either, and are left
+        outside the check on purpose. Names written with CSS escapes are not decoded (`b\6f dy`, `.x\;body`).
+        Not looked into: `@scope`, whose rules are not read from the page. Refused although it would match: a `body` rule
+        nested in a rule that itself reaches out of the page (`html:has(&) { body .y { … } }`, `:is(head, &) { + body:not(&)
+        { … } }`), and a tag whose name goes on from `body` or `html` in a letter outside plain English (`bodyé-card`) — none
+        exists, and each fails here in plain sight; write the first two flat (Astra's second read, 23 Dec 26).
+   The two ways that work: written from the page (`&:has(…) .y` — approvals.css's slim bar), or placed after the wrapper's
+   close as a state of `body` (rule 3). */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-type Block = { line: number; prelude: string; body: string }
+/** `raw`: the prelude as written, from its first character (which stands on `line`); `bodyLine`: the line of its `{` */
+type Block = { line: number; prelude: string; body: string; raw: string; bodyLine: number }
 
 /** comments blanked (their line breaks kept), never inside a string — `content: "/*"` opens no comment (the code read, F7) */
 function blankComments(css: string): string {
@@ -77,7 +103,7 @@ function topBlocks(cssIn: string, firstLine = 1): Block[] {
       if (depth === 0) {
         const pre = css.slice(start, openAt)
         const lead = (pre.match(/^\s*/)?.[0].match(/\n/g) ?? []).length
-        out.push({ line: openLine - ((pre.trimEnd().match(/\n/g) ?? []).length - lead), prelude: pre.trim().replace(/\s+/g, ' '), body: css.slice(openAt + 1, i) })
+        out.push({ line: openLine - ((pre.trimEnd().match(/\n/g) ?? []).length - lead), prelude: pre.trim().replace(/\s+/g, ' '), body: css.slice(openAt + 1, i), raw: pre.trim(), bodyLine: openLine })
         start = i + 1
       }
     } else if (c === ';' && depth === 0) start = i + 1
@@ -125,6 +151,65 @@ function strays(css: string): Array<{ key: string; line: number }> {
   return out
 }
 
+/** a prelude with its strings and escapes covered, letter for letter: a `&`, a comma, a bracket or `body` in one is no syntax */
+const cover = (sel: string): string => sel.replace(/"(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*'|\\[^]/g, m => '_'.repeat(m.length))
+
+/** cuts at the characters `at` names, outside brackets; each piece with its place */
+function cut(sel: string, at: RegExp): Array<{ text: string; from: number }> {
+  const out: Array<{ text: string; from: number }> = []
+  let depth = 0, from = 0
+  for (let i = 0; i <= sel.length; i++) {
+    const c = sel[i]
+    if (c === '(' || c === '[') depth++
+    else if (c === ')' || c === ']') depth--
+    if (c === undefined || (depth === 0 && at.test(c))) { out.push({ text: sel.slice(from, i), from }); from = i + 1 }
+  }
+  return out.filter(p => p.text.trim())
+}
+const compounds = (sel: string): string[] => cut(sel, /[\s>+~]/).map(p => p.text)
+
+/** the compound stands for the document's own html or body: named so, or by an arm of its `:is()` / `:where()` */
+function isRoot(compound: string): boolean {
+  let own = '', depth = 0, open = 0
+  const arms: string[] = []
+  for (let i = 0; i < compound.length; i++) {
+    const c = compound[i]!
+    if (c === '(' || c === '[') { if (depth++ === 0) open = i + 1 }
+    else if (c === ')' || c === ']') {
+      if (--depth === 0) { if (/:(is|where)$/i.test(own)) arms.push(...cut(compound.slice(open, i), /,/).map(p => p.text)); own += '()' }
+    } else if (depth === 0) own += c
+  }
+  return /^(html|body)(?![\w-])/i.test(own) || /(^|[^:]):root(?![\w-])/i.test(own) || arms.some(a => isRoot(compounds(a).at(-1) ?? ''))
+}
+
+/** rule 6: the selectors begun at html, body or :root inside a page's wrapper, each with its page and its own line */
+function lostRoots(css: string): Array<{ page: string; sel: string; line: number }> {
+  const out: Array<{ page: string; sel: string; line: number }> = []
+  const judge = (b: Block, page: string) => {
+    if (/^@scope\b/i.test(b.prelude)) return
+    if (!b.prelude.startsWith('@')) {
+      for (const p of cut(cover(b.raw), /,/)) {
+        const begun = p.text.trim(), fromPage = /^(&[\s>+~]|[>+~])/.test(begun), sel = begun.replace(/^&(?=[\s>+~])/, '')
+        if ((!fromPage && sel.includes('&')) || !isRoot(compounds(sel)[0] ?? '')) continue
+        const at = p.from + p.text.search(/\S/)
+        out.push({ page, sel: b.raw.slice(at, p.from + p.text.trimEnd().length).replace(/\s+/g, ' '), line: b.line + b.raw.slice(0, at).split('\n').length - 1 })
+      }
+    }
+    for (const inner of topBlocks(b.body, b.bodyLine)) judge(inner, page)
+  }
+  const find = (blocks: Block[]) => {
+    for (const b of blocks) {
+      const page = wrapperPage(b)
+      if (page) for (const inner of topBlocks(b.body, b.bodyLine)) judge(inner, page)
+      else if (b.prelude.startsWith('@')) find(topBlocks(b.body, b.bodyLine))
+    }
+  }
+  find(topBlocks(css))
+  return out
+}
+const lostSays = (name: string, css: string): string[] => lostRoots(css).map(s =>
+  `${name}:${s.line} ${s.sel} — begun at body, html or :root inside the ${s.page} wrapper, so it is looked for inside the page and matches nothing: write it from the page (&…, as &:has(…) .y), or place it after the wrapper's close as a state of body (rule 3)`)
+
 const SRC = fileURLToPath(new URL('..', import.meta.url))
 /* rule 5's list, read off disk (the project reads no JSON as a module) */
 const OUTSIDE: Record<string, string[]> = JSON.parse(readFileSync(join(SRC, 'ui', 'css-wrapper-outside.json'), 'utf8'))
@@ -169,6 +254,67 @@ describe('the checker itself (a broken example first — the order\'s §8.1)', (
       .toEqual(['body .bidsheet-row', 'html .mx td .c', '.a:not(#page-x)'])
     expect(strays(sheet('.q { content: "/*"; }\n.stray { x: 1 }\n/* a comment */')).map(s => s.key)).toEqual(['.q', '.stray'])
     expect(strays(sheet('@layer base { .a { x: 1 } #page-x .b { x: 2 } }')).map(s => s.key)).toEqual(['@layer base » .a'])
+  })
+})
+
+describe('the checker of rule 6 itself (broken examples first)', () => {
+  const lost = (inside: string) => lostRoots(`#page-x {\n${inside}\n}\n`).map(s => s.sel)
+  it('the hover ring as it was first built (17 Nov 26), put back in a copy of matrix.css: caught, with file, line and both ways out', () => {
+    const { name, css } = FILES.find(f => f.name === 'leavewar/ui/matrix.css')!
+    const broken = css.split('  .mx-wrap:not(.selecting) .mx tbody tr').join('  body:not(.tdrag) .mx tbody tr')
+    const tail = ':not(.dragover) td[data-testid^="cell-"]:not(.selcell):not(.mvland):not(.lw-ring):hover'
+    const says = (sel: string) => `${name}:${broken.slice(0, broken.indexOf(sel)).split('\n').length} ${sel} — begun at body, html or :root inside the #page-leavewar wrapper, so it is looked for inside the page and matches nothing: write it from the page (&…, as &:has(…) .y), or place it after the wrapper's close as a state of body (rule 3)`
+    expect(lostSays(name, broken)).toEqual([says(`body:not(.tdrag) .mx tbody tr${tail}`), says(`body:not(.tdrag) .mx tbody tr.me${tail}`)])
+  })
+  it('caught: each root, bare or in a state, whatever its case', () => {
+    for (const s of ['body', 'body .a', 'body.on .a', 'body:has(.b.c) .a', 'body>.a', 'body#b .a', 'body[data-x] .a', 'html .a', 'html.on body .a', ':root', ':root.on .a', '.on:root .a', 'BODY .a'])
+      expect(lost(`${s} { x: 1 }`), s).toEqual([s])
+  })
+  it('caught: the same written out from the page, and an arm of a leading :is() / :where()', () => {
+    for (const s of ['& body .a', '& > body .a', '> body .a', ':is(body, .b) .a', ':where(:root) .a', ':is(.b, html.on body) .a', ':where(:is(body)) .a', '.b:is(body) .a'])
+      expect(lost(`${s} { x: 1 }`), s).toEqual([s])
+  })
+  it('caught: begun from the page by a combinator or a written &, though a later & stands in it', () => {
+    for (const s of ['> body:has(&) .a', '+ body:has(&)', '~ :root:has(&)', '& body:has(&) .a', '& > body:has(&)'])
+      expect(lost(`${s} { x: 1 }`), s).toEqual([s])
+    expect(lost('body:has(&) .a { x: 1 }'), 'no leading combinator').toEqual([])
+  })
+  it('caught: only the wrong selector of a list, on its own line', () => {
+    expect(lostRoots('#page-x {\n.a { x: 1 }\n.b,\n.c:is(.d, .e),\nbody.on .f,\n.g { x: 2 }\n}')).toEqual([{ page: '#page-x', sel: 'body.on .f', line: 5 }])
+  })
+  it('caught: at any depth, in a later wrapper and in a wrapper inside an at-rule, with its line', () => {
+    expect(lostRoots([
+      '#page-x {', '.a,', '.b {', '  color: red;', '  body.on .c { x: 1 }', '}',
+      '@media (hover: hover) {', '  @supports (gap: 1px) {', '    .d { :root .e { x: 1 } }', '  }', '}', '}',
+      '#page-x {', 'html .f { x: 1 }', '}',
+      '@media print {', '#page-y {', 'body .g { x: 1 }', '}', '}',
+    ].join('\n'))).toEqual([
+      { page: '#page-x', sel: 'body.on .c', line: 5 }, { page: '#page-x', sel: ':root .e', line: 9 },
+      { page: '#page-x', sel: 'html .f', line: 14 }, { page: '#page-y', sel: 'body .g', line: 18 },
+    ])
+  })
+  it('passes: begun at a root and holding a later & — the browser puts no page in front', () => {
+    for (const s of ['body &', 'body.on & .a', 'html:has(&) .a', ':root &', ':is(body, .b) & .a', ':is(body, &) .a'])
+      expect(lost(`${s} { x: 1 }`), s).toEqual([])
+  })
+  it('passes: written from the page, body later in the selector, an arm that begins at something else', () => {
+    for (const s of ['&', '& .a', '&.on .a', '&:has(.b) .a', '&:has(body)', '.b body', '.b:not(body) .a', ':not(:root) .a', ':is(body.on .b) .a', '.b:not(:is(body)) .a'])
+      expect(lost(`${s} { x: 1 }`), s).toEqual([])
+  })
+  it('passes: a class, an id or a longer name, and the word in a string, an escape or a comment', () => {
+    for (const s of ['.body .a', '#body .a', '.html', 'bodyguard .a', 'body-x .a', 'html-x .a', ':root-x .a', '::root', '[title="a, body .b"] .a', '.a\\,body', '.a\\:root'])
+      expect(lost(`${s} { x: 1 }`), s).toEqual([])
+    expect(lost('/* body .a { x: 1 } */ .a { content: "} body .b {"; } /* html */')).toEqual([])
+    expect(lost('body[title="&"] .a { x: 1 }'), 'an & in a string is no &').toEqual(['body[title="&"] .a'])
+  })
+  it('passes: outside any wrapper (rules 1 to 5 judge what stands after a close), and inside @scope', () => {
+    expect(lostRoots('body .a { x: 1 }\n#page-x {\n.a { x: 1 }\n@scope (.b) { body.on .c { x: 1 } }\n}\nbody.on .d { x: 1 }')).toEqual([])
+  })
+})
+
+describe('no rule begun at body, html or :root inside a page\'s wrapper ([CSS-SCOPE-GUARD])', () => {
+  it('every selector inside every wrapper passes rule 6', () => {
+    expect(FILES.flatMap(f => lostSays(f.name, f.css))).toEqual([])
   })
 })
 

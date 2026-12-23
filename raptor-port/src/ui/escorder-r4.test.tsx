@@ -87,7 +87,7 @@ describe.each(POPS)('$name and the Calendar', p => {
 
 /* ROW 14 for what is drawn on the page itself: its own layer (61 or 70) is under every window of the app's */
 describe.each(POPS.filter(p => p.page))('$name is drawn where Escape finds it', p => {
-  const layer = (el: HTMLElement) => Number(el.style.zIndex) || (el.matches('.floatwin') ? (el.classList.contains('front') ? 411 : 410) : el.matches('.bidsheet') ? 80 : 70)
+  const layer = (el: HTMLElement) => Number(el.style.zIndex) || (el.matches('.floatwin') ? 411 : el.matches('.bidsheet') ? 80 : 70)
   it('opened over the Calendar, over it; the Calendar opened over it, under it; alone, on its own layer', async () => {
     await start(p); await calendar(); await p.open()
     expect(layer(p.box()!)).toBeGreaterThan(layer(tid('win-days')!))

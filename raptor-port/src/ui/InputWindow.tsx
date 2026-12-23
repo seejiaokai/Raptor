@@ -6,7 +6,7 @@
 import { cxOf, cxWhy, cxSays } from './inputcard-model'
 import { FloatWin } from './FloatWindow'
 import { bringForward } from './winorder'
-import { frontWin, holdPageScroll } from './floatwin'
+import { holdPageScroll } from './floatwin'
 import { placedLineOf } from './placedline'
 import { PeoplePick, PlaceholderGroup } from './PeoplePick'
 import { pickProblem, sansFor } from './peoplepick-model'
@@ -39,8 +39,8 @@ import { RangeCal } from './RangeCal'
 import { DateBox } from './DateBox'
 import { TypeLegend } from './TypeLegend'
 import { clickedOutside } from './outside'
-import { useSheetFocus, topSheet, escListTop } from './sheetfocus'
-import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
+import { useSheet } from './sheetfocus'
+import { AskCard, useQuestion } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
@@ -258,7 +258,8 @@ export function InputEditor() {
   /* OPENED FROM THE SCHEDULE IT TAKES AND KEEPS THE KEYBOARD ([WINDOWS-KEEP-KEYS], reader D2's second pass, 6 Oct 26): Tab
      used to walk on into the schedule behind the dialog, where a box saved on leaving. On the Inputs page it is a window
      the page behind still works with (D641), so it holds nothing there. Its question sheets stack on top (ui/sheetfocus.ts). */
-  useSheetFocus(box, open && !win)
+  /* (Escape there is its ✕, as the movable window's is: askClose, below) */
+  useSheet(box, open && !win, () => askClose())
   /* THE BLOCKING DIALOG HOLDS A FINGER TOO ([SCHED-INPUT-WINDOW-PHONE], 18 Oct 26 — owner D686: a finger on a window never
      scrolls the page behind it). Opened from the board or the week, a swipe on it used to scroll the schedule behind; the
      same guard as the window on the Inputs page (floatwin.ts holdPageScroll), on the whole dialog, its dimmed edge
@@ -280,12 +281,10 @@ export function InputEditor() {
   const [swap, setSwap] = useState<any>(null)
   /* Escape over unsaved work asks first (F2 of the 3 Nov 26 re-check) */
   const [escAsk, setEscAsk] = useState(false)
-  /* …and, a card hanging from the ✕, a press off it is its "Keep editing" (his D3225 — ui/AskCard.tsx useOffCard) */
+  /* …and it is a question card like every other (ui/AskCard.tsx useQuestion): a press off it (his D3225) and Escape are its
+     "Keep editing", Tab stays on its two answers, and the text-undo keys are held behind it (G1-fix3 item 6) */
   const escCard = useRef<HTMLDivElement>(null)
-  useOffCard(escCard, escAsk && !swap ? () => setEscAsk(false) : null)
-  /* …and the text-undo keys held while it stands, as every question card holds them (G1-fix3 item 6 — the third reads'
-     Opus L1, reproduced: Ctrl+Z behind it put the Remarks back to what they were, the question still up) */
-  useNoTextUndoBehind(escAsk && !swap)
+  useQuestion(escCard, () => setEscAsk(false), escAsk && !swap)
   const swapOk = useRef(false)
   /* THE QUESTION IS ABOUT AN INPUT OF THE SQUADRON IT WAS ASKED ON, AND GOES WITH A PICK (the night of 24 Nov 26, the
      re-walk's C1; his D2323 — ui/msq-pick-swap-question.test.tsx). Left up across a pick, its "Discard and open" took up
@@ -502,74 +501,6 @@ export function InputEditor() {
     HOOKS.toast('Choose which to keep first — your change, or the one made while this window was open', 'warn')
     return true
   }
-  useEffect(() => {
-    if (!open) return
-    /* Escape peels one layer: whichever sheet is up first, then the dialog —
-       all are deps so the handler never closes the dialog under a sheet */
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return
-      /* A SHEET OF ANOTHER'S OVER IT ANSWERS FIRST (the walk of 24 Oct 26, D12): with the document viewer opened from this
-         window, one Escape closed the viewer AND this window behind it — this handler runs before the viewer's, on the
-         same document. With none of its own questions up, it leaves Escape alone while the topmost keyboard-holding sheet
-         is not this window (ui/sheetfocus.ts topSheet); the next Escape is its own. */
-      /* the swap's question hangs from the card pressed, drawn in THAT window and in front with it (D1627): Escape is its
-         answer, whichever window holds the front (the walk of 4 Nov 26, S3 on a phone: it closed the opened day instead) */
-      if (!docConf && !upConf && !medConf && !oilConf && !escAsk && !swap) {
-        const top = topSheet()
-        const own = box.current && (box.current.closest('.floatwin') || box.current)
-        if (top && own && !own.contains(top)) return
-      }
-      /* as a window it does not own the page: Escape typed in a box on the page BEHIND it is that box's own (a cell
-         being edited puts its text back on Escape) — the shell's own rule, ui/FloatWindow.tsx */
-      if (win) {
-        /* A MENU OPENED OVER IT ANSWERS FIRST (the night of 24 Nov 26, the re-walk's C2 — ui/msq-sqnlist-escape-over-input
-           .test.tsx; the design guide §2: Escape closes what opened last). With the top bar's squadron list open over this
-           window, Escape closed the WINDOW and left the list up — or, over typed words, asked "Close it and lose them?"
-           for a press meant for the list. This listener stands beside the one Escape list (ui/sheetfocus.ts), which the
-           list's menus join, and whichever was added to the page first took the key. Where that list has something up
-           that is not inside this window, the key is left to it; the next Escape is this window's. Not under one of
-           this window's own sheets (the OIL, upchit, medical or document question): those block the page, top bar
-           included, and answer first as they always did. */
-        const over = docConf || upConf || medConf || oilConf ? null : escListTop()
-        if (over && !box.current?.closest('.floatwin')?.contains(over)) return
-        const a = document.activeElement as HTMLElement | null
-        const mine = !!a && !!box.current && !!box.current.closest('.floatwin')?.contains(a)
-        if (!mine && a && a !== document.body && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return
-        /* AND IT IS THE FRONT WINDOW'S (D641; the calendar job's bug check, 8 Oct 26 - Astra's M1, seen in the running
-           build): with the settings window opened over this one, Escape closed THIS editor - the one behind - and
-           lost what he had typed, because this handler runs first and never asked which window was in front. With
-           none of its own questions up, the editor takes Escape only when it is the front window; otherwise the
-           key is left for the shell, which closes the front one (ui/FloatWindow.tsx). A question of its own (the
-           OIL, upchit, medical or document sheet) blocks the page, so it still answers first. */
-        /* The unsaved-work question is NOT one of those: it sits in this window and blocks nothing behind it, so with
-           another window brought in front of it, that one is Escape's (the bug check of 3 Nov 26, walker W1 S08 — the
-           question answered "Keep editing" and the settings window in front stayed up). */
-        if (!docConf && !upConf && !medConf && !oilConf && !swap && frontWin() !== 'inputedit') return
-      }
-      e.preventDefault()
-      e.stopPropagation()
-      if (docConf) setDocConf(null)
-      else if (upConf) setUpConf(null)
-      else if (medConf) setMedConf(null)
-      else if (oilConf) setOilConf(null)
-      /* its own question up: Escape is "Keep editing" — the swap's too (another input asked for over unsaved work: the bug
-         check of 3 Nov 26, walker W1 S07 — Escape did nothing there) */
-      else if (swap) setSwap(null)
-      else if (escAsk) setEscAsk(false)
-      /* the foot's questions hang from their buttons now (D1627): Escape is their safe answer, Keep or Stay in */
-      else if (delAll) setDelAll(false)
-      else if (takeOut) setTakeOut(false)
-      /* A WINDOW HOLDING TYPED WORDS ASKS FIRST (F2 of the 3 Nov 26 re-check): one Escape threw away what was typed, with
-         no word. With anything of his not saved — a field, or who it is for — it asks; nothing typed, it closes. */
-      /* …IN BOTH SHAPES (his D3442 reading 14; card 154 part 1 — G1-6c): the schedule's own pop-up asks its own question
-         too, after one change (D3413 141 A), as its ✕ and its grey surround do (askClose) */
-      else askClose()
-    }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- unsavedNow reads the draft and the people, which re-render this effect's owner; the listed deps re-arm it on every question that changes what Escape peels
-  }, [open, win, upConf, medConf, oilConf, docConf, escAsk, swap, delAll, takeOut, draft, ppl])
-
   const close = () => { setEscAsk(false); setInpEdit(null); notify() }
   /* anything of his not saved: a field of the window, or who it is for (the swap's own test, above) */
   const unsavedNow = () => {
@@ -599,8 +530,6 @@ export function InputEditor() {
     if (unsavedNow()) { setSwap(null); setEscAsk(true); if (win) bringForward('inputedit') }
     else close()
   }
-  /* the "?" card beside Type takes Escape only while this window is the one in front (ui/TypeLegend.tsx) */
-  const legendFront = useRef(() => frontWin() === 'inputedit').current
   /* A REFUSED SAVE KEEPS THE WINDOW, ON THE RECORD, WITH WHAT HE TYPED ([INPUT-SAVE-SAYS-OK-WHEN-REFUSED]; the plan
      §3.13: "his Save is refused with the sentence, the window stays"). A refused command puts the list back as new
      objects, so the record this window holds is no longer the one in the list: find it again by its id and hold
@@ -1111,7 +1040,7 @@ export function InputEditor() {
                away under "+ Input". */
             : <div className="inped-f">
               {win && !readOnly
-                ? <span className="inped-kh"><label className="inped-k" htmlFor="inpEditType">Type</label><TypeLegend shut={!!(docConf || upConf || medConf || oilConf)} front={legendFront} /></span>
+                ? <span className="inped-kh"><label className="inped-k" htmlFor="inpEditType">Type</label><TypeLegend shut={!!(docConf || upConf || medConf || oilConf)} /></span>
                 : <label className="inped-k" htmlFor="inpEditType">Type</label>}
               <select id="inpEditType" aria-label="Type" value={draft.type}
                 onChange={e => {

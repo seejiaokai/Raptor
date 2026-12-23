@@ -8,6 +8,7 @@ import Pop from './components/Pop.jsx';
 import ShowAllPanel from './components/ShowAllPanel.jsx';
 import { EditModal, InfoModal, SylModal, OrdModal, CopyModal, DlgModal } from './components/Modals.jsx';
 import { SideZoomCtl, FlowZoomCtl } from './components/ZoomControls.jsx';
+import { useTrkWindow } from './components/useTrkWindow.js';
 
 /* The Tracker's own page section — the element the standalone app called
    #root. Inside Raptor it is `#page-tracker`, which the Shell mounts this
@@ -21,6 +22,7 @@ const pageEl = () => document.getElementById(PAGE_ID);
 function Board() {
   /* The flow chart is rendered imperatively into this container by the core
      engine (renderBoard), exactly as in the original app. */
+  useTrkWindow('board');   // a thing half made on it: Escape's, in its turn
   return (
     // eslint-disable-next-line react-doctor/no-noninteractive-tabindex -- the chart is the one Tab stop the arrow keys drive (owner D980); the engine listens for its keys on this box
     <div className="board" id="board" tabIndex={0} />
@@ -118,7 +120,6 @@ export default function App({ active = true, locked = false }) {
     if (!active || !core.ready || core.bootError) return;
     /* The readout's keys must never edit the chart behind it (chat 481, 20 Dec 26). */
     const shortcut = e => {
-      core.handleEscapeKey(e);   // the open readout takes its own Escape first; from its folded button the key is the Tracker's
       if (e.target.closest?.('#timingRoot')) return;
       core.handleDeleteKey(e);
       core.handleUndoKey(e);

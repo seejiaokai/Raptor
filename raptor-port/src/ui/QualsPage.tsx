@@ -30,6 +30,7 @@ import { useGuardCloses, useGuardOpen } from './guard'
    cell per person), so it takes the overlay frame rather than a class. */
 import { boxOf, frameLift, frameLand } from './lift'
 import { edgeAutoScroll } from './edgescroll'
+import { escHeld } from './sheetfocus'
 /* this page used to carry its own copy of exportCSV — which is how it missed
    the UTF-8 BOM the shared one now writes. One exporter, one encoding. */
 import { exportCSV, loxCsvName } from './export'
@@ -714,7 +715,10 @@ export function QualsPage() {
        (`pointercancel`) cancels it rather than dropping it. */
     let pid: number | undefined
     const stranger = (e: any) => typeof pid === 'number' && typeof e?.pointerId === 'number' && e.pointerId !== pid
+    /* (carried, it is the newest thing there is: Escape puts the heading back and letting go moves nothing: ui/sheetfocus.ts escHeld) */
+    let letGo = () => {}
     const cancel = () => {
+      letGo(); letGo = () => {}
       if (!from) return
       auto?.stop(); auto = null
       frameLift(qLiftRef.current, null)
@@ -748,6 +752,7 @@ export function QualsPage() {
       const th = (e.target as HTMLElement).closest('th[data-col]') as HTMLElement | null
       if (!th || (e.target as HTMLElement).closest('[data-del]')) return
       from = th.dataset.col!
+      letGo = escHeld(cancel)
       pid = e.pointerId
       fromPinned = !th.closest('#qtbl')
       /* A FINGER'S HOLD IS ON THE ELEMENT IT LANDED ON ([QUALS-HEAD-FINGER-CAPTURE], the night of 6 Nov 26 — found 21 Oct
@@ -804,6 +809,7 @@ export function QualsPage() {
          is mounted for the life of the page, not just for the drag — from
          cutting a flash short. */
       auto?.stop(); auto = null
+      letGo(); letGo = () => {}
       if (from && over && live.current.moveQual(from, over.dataset.col!)) qLandRef.current = from
       else if (from) frameLift(qLiftRef.current, null)
       undrag()

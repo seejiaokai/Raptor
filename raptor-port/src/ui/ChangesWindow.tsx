@@ -20,9 +20,9 @@
    — one group per item, the latest-changed on top, every line item-first; every group open until folded. On a phone
    "Hide ▾" beside ✕ sends the panel to the slim bar ("History on · N changes" · "Show ▴"), and where History draws its
    dots the panel says so in his words: "History on: Tap a gold dot on the schedule". */
-import { useFloatWin, phoneLayout, frontWin, openKey, BOARD_BAR } from './floatwin'
-import { useEscWindow } from './sheetfocus'
-import { forward, gone } from './winorder'
+import { useFloatWin, phoneLayout, useIsFront, openKey, BOARD_BAR } from './floatwin'
+import { escRedraw, useEscWindow } from './sheetfocus'
+import { pressForward } from './winorder'
 import { closeChanges } from './changesopen'
 import { chgDrawn } from './windrawn'
 import { useVersion } from './useStore'
@@ -41,7 +41,7 @@ import { jumpToChange } from './interactions'
 import { jumpOf } from './changesjump'
 import { histJumpable, weekJumpable } from './histbubble'
 import { SBDAY, CURPAGE, DPREV } from '../state/view'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { placeToast } from './toast'
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -129,11 +129,14 @@ export function ChangesWindow() {
   })
   /* ESCAPE CLOSES IT WHEN IT WAS THE LAST THING OPENED OR PRESSED (his D2112, 17 Nov 26, [CHGWIN-ESCAPE]): as the ALL AVAIL
      window does (AvailWindow.tsx) — the phone's slim bar too, which is the same window hidden; History goes with it, as by
-     its ✕. Over the board the board waits for it (boardescape.ts overBoard). */
+     its ✕. Over the board it is the newer, so the board stays (boardescape.ts overBoard). */
   const chgUp = chgDrawn()   // !!CHGWIN && isMember() — the one predicate the guard reads too (ui/windrawn.ts)
   useEscWindow(el, chgUp ? openKey('chg') : false, closeChanges, { id: 'chg' })
-  /* every way out hands "in front" back (the code reads of 17 Nov 26, C and E — AvailWindow.tsx) */
-  useEffect(() => { if (!chgUp) return; return () => { if (gone('chg')) notify() } }, [chgUp])
+  const front = useIsFront('chg')
+  /* the same window as a panel and as the phone's slim bar: the panel is numbered among the windows, the bar keeps its own place above them,
+     so the list draws again as one becomes the other */
+  const asBar = !!w?.bar && phoneLayout()
+  useLayoutEffect(escRedraw, [asBar, chgUp])
   if (!chgUp || !w) return <div className="chgwin" hidden />
 
   const days = weekDates(CURWEEK)
@@ -182,12 +185,12 @@ export function ChangesWindow() {
      the bottom, "History on · N changes" where History draws its dots ("Changes · N changes" where it draws none — View-only
      Sched), and "Show ▴" — the whole of it one button that brings the panel back; ✕ closes the window, History with it.
      A press on it raises it over the ALL AVAIL window (Astra 07). */
-  if (w.bar && phone) {
+  if (asBar) {
     const n = lines.length
     return (
       // eslint-disable-next-line react-doctor/prefer-html-dialog -- the slim bar of the window below: a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose
-      <div className={'chgwin bar' + (frontWin() === 'chg' ? ' front' : '')} ref={el} role="dialog" aria-label="Changes"
-        onPointerDownCapture={() => { if (forward('chg')) notify() }}>
+      <div className={'chgwin bar' + (front ? ' front' : '')} ref={el} role="dialog" aria-label="Changes"
+        onPointerDownCapture={() => pressForward('chg')}>
         <button className="cw-barbtn" onClick={() => set({ bar: false })} aria-label={`Show the changes — ${n} change${n === 1 ? '' : 's'}`}>
           <span className="cw-barl">{histHere ? 'History on' : 'Changes'}</span><span className="cw-barn">{' · '}{n} change{n === 1 ? '' : 's'}</span>
           <span className="cw-show">Show ▴</span>
@@ -223,12 +226,12 @@ export function ChangesWindow() {
 
   return (
     <div
-      className={'chgwin' + (frontWin() === 'chg' ? ' front' : '')}
+      className={'chgwin' + (front ? ' front' : '')}
       ref={el}
       /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose */
       role="dialog"
       aria-label={title}
-      onPointerDownCapture={() => { if (forward('chg')) notify() }}
+      onPointerDownCapture={() => pressForward('chg')}
     >
       <div className="win-bar" onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={onBarUp}>
         {/* D40 — the app's own six-dot grip, "drag me" */}

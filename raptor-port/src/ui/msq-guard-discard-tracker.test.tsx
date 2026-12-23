@@ -443,3 +443,61 @@ describe('G1-fix item 5 — the Tracker\'s Export window at a door (his D3349, D
     expect([UNIT, C.copyOpen]).toEqual(['u149', false])
   })
 })
+
+/* EVERY WAY OUT OF A FORM BUT ITS OWN CANCEL AND SAVE ASKS (his D3349, D3613, D3413 140 A; the read of 23 Dec 26, F1 and F2): Export's Escape
+   and shade closed it unasked, and the row edited in Show All, which no question knew of, was thrown away by every way out */
+describe('the ways out of Export and of a row edited in Show All', () => {
+  const exportTwo = async () => {
+    await app('hunter'); await goTracker(); await TRK_OPENERS.copyOpen!()
+    await press($('#copyStudents')); await press($('#copyCharts'))
+    expect(['#copyCharts', '#copyStudents'].map(s => ($(s) as HTMLInputElement).checked), 'the premise').toEqual([false, true])
+  }
+  const boxes = () => [...document.querySelectorAll<HTMLInputElement>('.saedit input')]
+  const rowTwo = async () => {
+    await app('hunter'); await goTracker(); await TRK_OPENERS.showAllOpen!()
+    await press($('.sarow .sedit'), 'Edit')
+    for (const i of [0, 1]) await act(async () => { boxes()[i]!.focus(); fireEvent.input(boxes()[i]!, { target: { value: T.hrs + i } }) })
+    await settle()
+  }
+  const typed = () => boxes().slice(0, 2).map(b => b.value)
+  const answer = (t: string) => press([...card()!.querySelectorAll('button')].find(b => b.textContent === t)!, t)
+  it.each([['Escape', escape], ['its shade', () => press($('#copyOverlay'))]] as const)('Export, two boxes changed, %s: asked; Keep editing keeps them, Discard closes it', async (_n, out) => {
+    await exportTwo(); await out()
+    expect([!!card(), cardSub()?.includes('Export'), !!$('#copyModal')]).toEqual([true, true, true])
+    await answer('Keep editing')
+    expect([!!card(), ($('#copyStudents') as HTMLInputElement).checked]).toEqual([false, true])
+    await out(); await answer('Discard')
+    expect([!!card(), !!$('#copyModal'), standIns()]).toEqual([false, false, 0])
+  })
+  it.each([['one of the two put back, Escape', async () => { await press($('#copyCharts')); await escape() }], ['its own Cancel', () => press($('#copyCancel'))]] as const)('Export, %s: closed unasked', async (_n, out) => {
+    await exportTwo(); await out()
+    expect([!!card(), !!$('#copyModal')]).toEqual([false, false])
+  })
+  const another = () => press([...document.querySelectorAll('.sarow .sedit')][1]!, 'another row\'s Edit')
+  /* [the way out, what it leaves once he says Discard: the list, a row being edited] */
+  it.each<[string, () => Promise<unknown>, boolean, boolean]>([
+    ['Escape', escape, true, false], ['Close', () => press($('#saClose')), false, false],
+    ['the shade', () => press($('#saOverlay')), false, false], ['another row\'s Edit', another, true, true],
+  ])('a row edited in Show All, two boxes changed, %s: asked, the event named; Keep editing keeps the words, Discard goes on', async (_n, out, list, row) => {
+    await rowTwo(); await out()
+    expect([!!card(), / details/.test(cardSub() ?? ''), typed()]).toEqual([true, true, [T.hrs + 0, T.hrs + 1]])
+    await answer('Keep editing')
+    expect([!!card(), typed()]).toEqual([false, [T.hrs + 0, T.hrs + 1]])
+    await out(); await answer('Discard')
+    expect([!!card(), !!$('#showAllPanel'), !!boxes().length, typed().includes(T.hrs + 0)]).toEqual([false, list, row, false])
+  })
+  it('its own Cancel never asks, nor does Save; one box changed closes unasked; closed with a row open, the list opens with none', async () => {
+    const act1 = (t: string) => press([...document.querySelectorAll('.saedit-btns button')].find(b => b.textContent === t)!, t)
+    await rowTwo(); await act1('Cancel')
+    expect([!!card(), boxes().length]).toEqual([false, 0])
+    await press($('.sarow .sedit'), 'Edit'); await act(async () => { fireEvent.input(boxes()[0]!, { target: { value: T.text } }) }); await settle()
+    await press($('#saClose'))
+    expect([!!card(), !!$('#showAllPanel')]).toEqual([false, false])
+    await TRK_OPENERS.showAllOpen!()
+    expect(boxes().length).toBe(0)
+  })
+  it('a squadron picked with the row half edited: asked, as for every form', async () => {
+    await rowTwo(); await topPickByKeys('u149')
+    expect([!!card(), / details/.test(cardSub() ?? ''), UNIT]).toEqual([true, true, 'u142'])
+  })
+})

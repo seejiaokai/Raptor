@@ -1,4 +1,5 @@
-import { lwPopCloses } from './lwescape'
+import { lwEscCloses } from './lwescape'
+import { escHeld } from '../../ui/sheetfocus'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefCallback, type TouchEvent } from 'react'
 import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
@@ -526,8 +527,11 @@ export function Matrix() {
     // grid unmounting mid-drag): tear down without moving anything. Without a
     // pointercancel path the pointerup never comes and the listeners — and the
     // stuck highlight — leak, most likely on the phone drag this was built for.
+    /* (carried, it is the newest thing there is: Escape puts the row back and letting go moves nothing: ui/sheetfocus.ts escHeld) */
+    const letGo = escHeld(() => end(false))
     const end = (commit: boolean) => {
       auto.stop()
+      letGo()
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', cancel)
@@ -2003,7 +2007,7 @@ export function Matrix() {
       if (t.closest(`[data-testid="${evPeek.tid}"]`)) return   // its own cell: the click that follows toggles it
       setEvPeek(null)
     }
-    const offEsc = lwPopCloses(() => document.querySelector<HTMLElement>('.evpeek'), dropEvPeek)
+    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.evpeek'), dropEvPeek)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     document.addEventListener('pointerdown', onDown, true)
@@ -2031,7 +2035,7 @@ export function Matrix() {
       const t = e.target as HTMLElement | null
       if (t && !t.closest('.qualpop') && !t.closest('.lw-chip')) setQualPop(null)
     }
-    const offEsc = lwPopCloses(() => document.querySelector<HTMLElement>('.qualpop'), close)
+    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.qualpop'), close)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     document.addEventListener('pointerdown', onDown, true)

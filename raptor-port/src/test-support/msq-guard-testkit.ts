@@ -224,9 +224,13 @@ export async function medicalClash() {
 export const saver = { status: 'idle' as string }
 
 /* ---- K1b's openers: a box typed in, Admin's sections, the Inputs list's OIL question, a holiday sheet read in ---- */
+/* TYPING SENDS `input`, AND ONLY `input`, AS A BROWSER DOES (the Escape list's reader, 23 Dec 26): it sent `change`, which a browser sends when
+   what was typed is settled, so "typed and not saved" never ran in a test that typed by this kit, and words lost there turned nothing red. A
+   list to pick from has no typing: its pick is a `change` */
 export async function typeIn(sel: string, value: string) {
-  expect($(sel), `${sel} is drawn`).not.toBeNull()
-  await act(async () => { fireEvent.change($(sel)!, { target: { value } }) })
+  const box = $(sel)
+  expect(box, `${sel} is drawn`).not.toBeNull()
+  await act(async () => { (box!.tagName === 'SELECT' ? fireEvent.change : fireEvent.input)(box!, { target: { value } }) })
   await settle()
 }
 /* a man of the page's squadron with a sign-in, never the one signed in (his own row does not open) */
@@ -250,7 +254,7 @@ export async function openUserRow() {
 }
 export async function openArchRow() {
   /* (the first roster man the archive takes: on 149 the first may be its last admin, whom it refuses) */
-  signInAs('hunter')
+  if (me() !== PID.hunter) signInAs('hunter')
   const pid = Object.keys(PEOPLE).find(id => { const p = (PEOPLE as any)[id]; return !p.special && !p.archived && homeOn(id, todayIso()) === pageUnit('own') && archivePerson(id).bad === null })
   expect(pid, 'a roster man archived').toBeTruthy()
   await goAdmin()
@@ -270,7 +274,8 @@ export async function openAddForm() {
   expect($('#accAddBlock'), 'the premise: the form is open').not.toBeNull()
 }
 export async function openAddPerson() { await openAddForm(); await typeIn('#accAddCs', 'Nova') }
-export async function asSaber() { signInAs('saber'); await doing(() => {}) }
+/* (not again where he is signed in already: a sign-in closes everything, what the test opened first with it) */
+export async function asSaber() { if (me() !== PID.saber) signInAs('saber'); await doing(() => {}) }
 /* the desktop List's "OIL" chip on an answered weekend Duty — the page's own question, no Input window under it */
 export async function openOilRevise() {
   const x: any = { remarks: '', mod: '2026-07-01', yr: 2026, allday: true, s: 0, e: 1439, person: rosterMan(), type: 'Duty', date: 'Jul 18', oil: { '2026-07-18': 1 } }

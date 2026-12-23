@@ -1,17 +1,26 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { SrchGlyph } from './Glyphs.jsx';
 import * as core from '../app/core.js';
+import { useTrkWindow } from './useTrkWindow.js';
 import { groupByCategory, filterEvents } from '../app/eventOrder.js';
 import { isComposing } from './keys.js';
+import { useStands } from '../../ui/sheetfocus';
+import { useTrkFormCount } from './formcount.js';
 
 /* Compact in-place editor for one row of the Show All list — same five fields as the
-   pop-up editor, so there is no need to open a modal on top of this panel. */
+   pop-up editor, so there is no need to open a modal on top of this panel.
+   A FORM OF FIVE BOXES, as the pop-up's (his D3349, D3613: "every window or row he fills in"; the read of 23 Dec 26, F1): with two of them
+   changed, every way out but its own Cancel and Save asks "Discard what you typed?" first: Escape, the list's Close and its shade, another
+   row's Edit, and the app's own doors. Until then each threw the row's words away unasked. */
 function SaEdit({ id, onDone }) {
   const init = core.infoFor(id);
   const [v, setV] = useState({
     name: init.name || '', fmt: init.fmt || '', hrs: init.hrs || '',
     crew: init.crew || '', pre: init.pre || '',
   });
+  const now = [v.name, v.fmt, v.hrs, v.crew, v.pre];
+  const [opened] = useState(now);
+  useTrkFormCount('showAllOpen', now, opened);
   const set = k => e => setV(s => ({ ...s, [k]: e.target.value }));
   const save = async () => { await core.saveInfoFor(id, v); onDone(); };
   /* the doc's wording back in the boxes, nothing saved until Save; no button
@@ -25,13 +34,15 @@ function SaEdit({ id, onDone }) {
   /* Prerequisites is a free-text override; left blank the row falls back to the chart
      links, so show those as the placeholder rather than a generic example. */
   const chartPre = ((core.byid[id] || {}).prereqs || []).join(', ');
-  /* Esc backs out without saving; Ctrl/Cmd+Enter saves from any field */
+  /* Esc backs out without saving, the row brought into view first where a question will hang on it; Ctrl/Cmd+Enter saves from any field */
+  const box = useRef(null);
+  useStands(box, true, () => { box.current?.scrollIntoView?.({ block: 'nearest' }); core.closeAsking('showAllOpen', null, onDone); }, { inPlace: true });
   const onKey = e => {
-    if (e.key === 'Escape') { e.stopPropagation(); onDone(); }
-    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !isComposing(e)) { e.preventDefault(); save(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !isComposing(e)) { e.preventDefault(); save(); }
   };
   return (
-    <div className="saedit" onKeyDown={onKey}>
+    /* (its label is the name the question calls it by, as the pop-up's heading is: ui/guard.ts discardName) */
+    <div className="saedit" ref={box} aria-label={id + ' — details'} onKeyDown={onKey}>
       {/* eslint-disable-next-line react-doctor/no-autofocus -- not on a page load: the editor opens because Edit was pressed, and the keyboard goes into it (design guide §2) */}
       <label>Name<input value={v.name} onChange={set('name')} autoFocus /></label>
       <label>Type / format<input value={v.fmt} onChange={set('fmt')} placeholder={core.FMT_HINT} /></label>
@@ -48,9 +59,12 @@ function SaEdit({ id, onDone }) {
 }
 
 export default function ShowAllPanel() {
+  useTrkWindow('showAllPanel');
   const [q, setQ] = useState('');
   const [editId, setEditId] = useState(null);
-  if (!core.showAllOpen) return null;
+  /* closed with a row open: opened again, the list shows its rows, none being edited */
+  if (!core.showAllOpen) { if (editId) setEditId(null); return null; }
+  const leave = () => core.leaveForm('showAllOpen', document.getElementById('saClose'));
   /* Grouped by event code and numbered in order, so the list reads ST-01,
      ST-02 … and a search for "ST" returns that family on its own. */
   /* The label is in here because seven balls print something other than their
@@ -91,7 +105,7 @@ export default function ShowAllPanel() {
                     style={label ? { background: core.GRADE_FILL[g], color: g === 'dco' ? '#fff' : 'var(--bg)' } : undefined}
                     title={`${core.nameOf(core.active)}: ${label || 'not done'}`}>{label || 'not done'}</span>;
                 })() : null}
-                {editing ? <SaEdit key={e.id} id={e.id} onDone={() => setEditId(null)} /> : (
+                {editing ? <SaEdit key={e.id} id={e.id} onDone={() => setEditId(was => (was === e.id ? null : was))} /> : (
                   <div className="smeta">
                     {(d.fmt || d.hrs) ? <><b>Type:</b> {d.fmt || '—'}{d.hrs ? ' · ' + d.hrs : ''}<br /></> : null}
                     <b>Crew:</b> {d.crew ? d.crew : '—'}<br />
@@ -99,7 +113,7 @@ export default function ShowAllPanel() {
                   </div>
                 )}
               </div>
-              {editing ? null : <button className="sm sedit" onClick={() => setEditId(e.id)}>Edit</button>}
+              {editing ? null : <button className="sm sedit" onClick={ev => core.closeAsking('showAllOpen', ev.currentTarget, () => setEditId(e.id))}>Edit</button>}
             </div>
           );
         })}
@@ -109,7 +123,7 @@ export default function ShowAllPanel() {
   return (
     <>
       {/* role="presentation": the shade, not a control — a tap on it closes the list, as Escape does */}
-      <div className="overlay" id="saOverlay" style={{ zIndex: 80, display: 'block' }} role="presentation" onClick={core.closeShowAll}></div>
+      <div className="overlay" id="saOverlay" style={{ zIndex: 80, display: 'block' }} role="presentation" onClick={leave}></div>
       <div id="showAllPanel" className="on">
         <div className="sahd">
           {/* The tail is dropped on a phone, where it wrapped onto three lines
@@ -117,7 +131,7 @@ export default function ShowAllPanel() {
           <h2>All events<span className="satl"> — name, crew &amp; prerequisites</span></h2>
           {/* one search box (owner D1127): the app's line magnifier inside it */}
           <span className="findbox"><SrchGlyph /><input id="saSearch" placeholder="filter…" aria-label="Filter the events" style={{ width: 150 }} value={q} onChange={e => setQ(e.target.value)} /></span>
-          <button id="saClose" onClick={core.closeShowAll}>Close</button>
+          <button id="saClose" onClick={leave}>Close</button>
         </div>
         <div id="saBody">{blocks.length ? blocks : <div className="mini">No matches.</div>}</div>
       </div>

@@ -125,7 +125,7 @@ describe('his D3316 / D3318 — Logic (C): the search empties and the Filter goe
     const $ = (s: string) => v.container.querySelector(s)
     await change($('#lgSearch'), 'rest')
     await press($('#lgFilterBtn'))
-    await press($('[data-lgf="warn"]') ?? $('#lgFilters [data-lgf]:nth-child(2)'))
+    await press(document.querySelector('#lgFilters [data-lgf="warn"]') ?? document.querySelector('#lgFilters [data-lgf]:nth-child(2)'))   // drawn on the page (ui/hang.ts)
     expect($('#lgFilterBtn')!.textContent, 'setup: a filter on').not.toBe('Filter')
     return { v, $ }
   }

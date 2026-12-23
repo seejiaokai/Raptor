@@ -333,24 +333,26 @@ describe('A6, D731 (3) — the List’s dates calendar: Escape and a press outsi
     expect($('#inRangePop')).toBeNull()
     expect(e.defaultPrevented).toBe(true)
   })
-  it('A6: with an input’s window up as well, Escape closes the calendar ONLY — the window, and what was typed, stay', async () => {
+  /* (the calendar went first until 22 Dec 26, whichever had opened first: the reader's own choice of 10 Oct 26. D2112, 17 Nov 26: Escape
+     closes what was opened last, and the window was) */
+  it('A6: with an input’s window opened over it, Escape is the window’s first — it asks, what was typed kept — and the calendar’s after it', async () => {
     const r = await single({})
     await openPop(); await openOn(r)
     await type('#inpEditRmk', 'typed')
-    await key($('#inpEditRmk')!, 'Escape')
-    expect($('#inRangePop'), 'the calendar went').toBeNull()
-    expect(tid('win-inputedit'), 'the window stayed').toBeTruthy()
-    expect(($('#inpEditRmk') as HTMLInputElement).value).toBe('typed')
-    /* a second Escape is the window's — and, with what was typed not saved, it asks first (F2 of the 3 Nov 26 re-check) */
+    /* with what was typed not saved, it asks first (F2 of the 3 Nov 26 re-check) */
     await key($('#inpEditRmk')!, 'Escape')
     expect(tid('win-inputedit'), 'the window stays while it asks').toBeTruthy()
-    expect(tid('inped-escask'), 'a second Escape is the window’s: it asks before losing what was typed').toBeTruthy()
+    expect(tid('inped-escask'), 'Escape is the window’s: it asks before losing what was typed').toBeTruthy()
+    expect($('#inRangePop'), 'the calendar, opened before it, stays').toBeTruthy()
     await key(document.body, 'Escape')
     expect(tid('inped-escask'), 'Escape on the question is Keep editing').toBeNull()
     expect(($('#inpEditRmk') as HTMLInputElement).value, 'with what was typed').toBe('typed')
     await key(document.body, 'Escape')
     await click(tid('inped-escask-go'))
     expect(tid('win-inputedit'), 'Discard and close closes it').toBeNull()
+    expect($('#inRangePop'), 'the calendar still there').toBeTruthy()
+    await key(document.body, 'Escape')
+    expect($('#inRangePop'), 'and the next Escape is the calendar’s').toBeNull()
   })
   /* Astra's read of the code (10 Oct 26 — finding 3): the row's chips are buttons now, so the keyboard can open the
      document viewer or the OIL question OVER a calendar no press outside ever closed — and the calendar, taking Escape

@@ -3,7 +3,7 @@
 // yet (My leave, Ledger, Rules, Roster) and no "closes in N days", which
 // the engine does not model. See CLAUDE-facing restyle brief for why.
 
-import { lwPopCloses } from './lwescape'
+import { useLwStands } from './lwescape'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { boxText, evaluatePeriod, kindOf, memberToday, openFrom, stretchLabel } from '../engine'
 import { CODE_GLOSSARY } from '../engine/codes'
@@ -278,7 +278,7 @@ export function Topbar() {
     {/* OUTSIDE `.topbar`, and that is load-bearing rather than tidiness: `.topbar` carries `backdrop-filter`, which makes
         it the containing block for any `position: fixed` descendant — the sheet would render clipped at the top of the
         page instead of at the bottom of the viewport. */}
-    {making && <WarSheet key={asked ? `${asked.from}|${asked.to}` : 'new'} initial={asked} raised={!!asked} onClose={closeSheet} />}
+    {making && <WarSheet key={asked ? `${asked.from}|${asked.to}` : 'new'} initial={asked} onClose={closeSheet} />}
     </>
   )
 }
@@ -446,8 +446,8 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
      Each stands in the app's one Escape list (lwescape.ts), and is drawn over what he had up when it opened. */
   const legBox = useRef<HTMLDivElement>(null)
   const listBox = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => (legOpen ? lwPopCloses(() => legBox.current, () => setLegOpen(false), legRef.current) : undefined), [legOpen])
-  useLayoutEffect(() => (showList ? lwPopCloses(() => listBox.current, () => setListOpen(false), chipRef.current) : undefined), [showList])
+  useLwStands(legBox, legOpen, () => setLegOpen(false))
+  useLwStands(listBox, showList, () => setListOpen(false))
   useLayoutEffect(() => {
     if (!legOpen) { setLegAt(null); return }
     const r = legRef.current?.getBoundingClientRect()

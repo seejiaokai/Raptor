@@ -23,13 +23,13 @@
      the ✕ pressed (his D1626), and at Escape and a tap on the scrim, which press no control, that same ✕ (not in his
      words: READING D1628 — the fix round's item 7, Fable's F5).
    The stand-in shows nothing and takes no press; it is taken away as the question is answered. */
-import { formsAtRisk, discardName } from './guard'
+import { formsAtRisk, discardName, TRK_FORM_EL } from './guard'
 import { askDiscard, discardStanding } from './discard'
 import { setTrackerDiscardAsk, setTrackerCardStanding, trackerFormWindow } from '../tracker/role.js'
 
-/* each form's own window on the page — the one its count came from */
-const WIN_EL: Readonly<Record<string, string>> = { infoId: '#infoModal', editId: '#editModal', flexWinOpen: '#trkFlexWin' }
-const winOf = (win: string): HTMLElement | null => (WIN_EL[win] ? document.querySelector<HTMLElement>(WIN_EL[win]!) : null)
+/* each form's own window on the page, or its row in Show All: the one its count came from (ui/guard.ts's one table; until 23 Dec 26 this file
+   kept a second, and Export was missing from it) */
+const winOf = (win: string): HTMLElement | null => (TRK_FORM_EL[win] ? document.querySelector<HTMLElement>(TRK_FORM_EL[win]!) : null)
 
 /** the stand-in on the body: over `over` where given, else at the window's corner (F1); null with neither on the page */
 function standIn(win: string, over: Element | null): HTMLElement | null {

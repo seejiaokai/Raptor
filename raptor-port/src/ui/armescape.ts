@@ -7,7 +7,7 @@ import { notify, subscribe } from '../state/store'
 import { escCloses } from './sheetfocus'
 
 let held: unknown = null, off: (() => void) | null = null
-/* the armed place itself; where it is not drawn (a folded section), its page */
+/* the armed place itself; where it is not drawn (a folded section), the page */
 const place = (): HTMLElement | null => {
   if (!ARM || CURPAGE !== 'editsched') return null
   return [...document.querySelectorAll<HTMLElement>('.armed')].find(n => !n.closest('[hidden], .page:not(.on)')) ?? document.body
@@ -16,7 +16,6 @@ function armEscape(): void {
   if (held === ARM) return
   held = ARM
   off?.(); off = null
-  /* no keys are its own: a box he has typed in is asked first, wherever it is */
-  if (ARM) off = escCloses(place, () => { disarmSlot(); notify() }, null, { keysIn: () => false })
+  if (ARM) off = escCloses(place, () => { disarmSlot(); notify() }, null, { inPlace: true })
 }
 subscribe(armEscape)

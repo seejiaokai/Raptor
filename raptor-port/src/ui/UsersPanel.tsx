@@ -2609,7 +2609,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     if (!adding || !p.shown) return
     /* (over two or more boxes changed it asks first, the card at the form's top right corner — G1-5 part (g), his D3492,
        card 159 A: escAdd, read from the latest draw) */
-    const off = escCloses(() => addRef.current, () => { latest.current?.escAdd() }, null, { id: 'accAddBlock' })
+    const off = escCloses(() => addRef.current, () => { latest.current?.escAdd() }, null, { id: 'accAddBlock', inPlace: true })
     escToTop(FILTER_ESC)
     return off
   // eslint-disable-next-line react-hooks/exhaustive-deps -- on the form's opening and closing only: what Escape runs is read from the latest draw

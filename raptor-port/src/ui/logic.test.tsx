@@ -23,7 +23,8 @@ import { store, storeBackend } from '../engine/hooks'
 
 let host: HTMLDivElement
 let root: Root
-const $ = (sel: string) => host.querySelector(sel) as HTMLElement
+/* (the Filter's menu is drawn on the page, not in the bar: ui/hang.ts) */
+const $ = (sel: string) => (sel.startsWith('#lgFilters') ? document : host).querySelector(sel) as HTMLElement
 const $$ = (sel: string) => [...host.querySelectorAll(sel)] as HTMLElement[]
 const click = async (el: Element | null) => {
   expect(el, 'click target exists').toBeTruthy()

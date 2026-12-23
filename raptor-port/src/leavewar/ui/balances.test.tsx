@@ -52,6 +52,16 @@ const box = (id: string) => screen.getByTestId(id) as HTMLInputElement
 /* type into a box the way a person does: a change, then leaving it (or Enter) */
 const typeIn = (id: string, v: string) => { const b = box(id); fireEvent.focus(b); fireEvent.change(b, { target: { value: v } }); return b }
 
+/* TAB, AS A BROWSER TAKES THE STEP: the key goes down; nobody kept it, so the next stop is found and the keys move to it, the box left behind
+   saving on the way (its blur) */
+const tabFrom = (b: HTMLElement): HTMLElement => {
+  expect(fireEvent.keyDown(b, { key: 'Tab' }), 'the page leaves Tab to the browser').toBe(true)
+  const stops = [...document.querySelectorAll<HTMLElement>('button, input')].filter(n => !(n as HTMLButtonElement).disabled && n.tabIndex >= 0)
+  const next = stops[stops.indexOf(b) + 1]!
+  act(() => { next.focus() })
+  return next
+}
+
 beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); PEOPLE0 = JSON.stringify(PEOPLE) })
 afterAll(() => { vi.useRealTimers(); storeBackend.impl = null })
 beforeEach(() => {
@@ -155,6 +165,23 @@ describe('the page for an admin (D1482)', () => {
     expect(box('bal-LVE-bane').value).toBe(figWords(was))
     fireEvent.blur(box('bal-LVE-bane'))
     expect(lve('bane').app).toBe(was)
+  })
+  /* [LW-BAL-TAB-NEXT] (the re-walk of 17 Nov 26 read the keys on the Balances tab button after a figure and Tab): the save draws the row
+     again, and the box the keys go to is still the same box */
+  it('a figure typed, then Tab: it saves, and the keys are in the next box, ready to type in; and so along the row', () => {
+    render(<BalancesPage />)
+    for (const [from, to, n] of [['LVE', 'cf', '20'], ['CCL', 'FCL', '7'], ['FCL', 'PL', '3'], ['PL', 'EL', '2']]) {
+      const b = box(`bal-${from}-bane`)
+      act(() => { b.focus() })
+      fireEvent.change(b, { target: { value: n } })
+      const next = tabFrom(b)
+      expect(next.dataset.testid, 'the next stop').toBe(`bal-${to}-bane`)
+      expect([document.activeElement === next, next.isConnected, box(`bal-${to}-bane`) === next], 'the keys are in it, and it is the box on the page').toEqual([true, true, true])
+      expect(box(`bal-${from}-bane`).value, 'the figure is saved').toBe(n)
+      fireEvent.change(next, { target: { value: '1' } })
+      expect(box(`bal-${to}-bane`).value, 'and it takes what he types').toBe('1')
+      fireEvent.keyDown(next, { key: 'Escape' })
+    }
   })
   it('a correction of only "incl. carried fwd" writes the whole row afresh, App bal as it shows (narrow read 2)', () => {
     render(<BalancesPage />)
@@ -830,7 +857,7 @@ describe('the fresh read of the M5a fixes', () => {
       return R(0, 0, 0, 0)
     })
     try {
-      render(<div className="bidsheet"><FigBox value={3} label="CCL" testid="w-box" save={() => 'Type a whole number or a half, like 17 or 17.5'} /></div>)
+      render(<div className="bidsheet" data-stand-in=""><FigBox value={3} label="CCL" testid="w-box" save={() => 'Type a whole number or a half, like 17 or 17.5'} /></div>)
       fireEvent.keyDown(typeIn('w-box', '17.3'), { key: 'Enter' })
       expect(screen.getByTestId('w-box-err').style.transform).toBe('translateX(-64px)')   // its right 4 inside the window's 860
     } finally { spy.mockRestore() }

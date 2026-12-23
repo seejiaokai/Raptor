@@ -19,6 +19,8 @@ import { findEvents } from './eventOrder.js';
 import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount, onTrackerFormWindow, trackerDiscardAsk, trackerCardStanding } from '../role.js';
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
+/* the app's one Escape list: what of this page is hidden, and an event's details he opened */
+import { escCloses, hidesPart } from '../../ui/sheetfocus';
 import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
 import { setTrackerUndo, pingTrackerUndo } from '../undo-bridge.js';
 /* the Tracker one piece per thing ([DB-READINESS] group A, phase 5b — D462): the student lists, the course list and the
@@ -195,13 +197,20 @@ export function setTabShown(t) { tabShown = t === 'info' ? 'info' : 'flow'; }
 function phoneLayout() {
   try { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width:1050px)').matches; } catch (_) { return false; }
 }
+/* WHAT OF THIS PAGE IS DRAWN AND NOT SEEN, SAID ONCE: the half the phone layout does not show, everything under the member-view cover
+   (TrackerPage.tsx), everything while the next person's course loads, and all but the question when that is asked over another page. The
+   app's Escape list asks it for each window (ui/sheetfocus.ts inSight), and the guard rail's table below by the same `halfHidden` */
+const halfHidden = half => (tabShown === 'info' ? 'info' : 'flow') !== half && phoneLayout();
+hidesPart(b => !!b.closest('.tr-root') && (!!b.closest('.trk-host[inert], .tr-root.resuming')
+  || (!!b.closest('.trk-askonly') && !b.closest('#dlgModal'))
+  || (!!b.closest('.sidecol') && halfHidden('info')) || (!!b.closest('.boardcol') && halfHidden('flow'))));
 /* NONE UNLESS THE TRACKER IS DRAWN — App.jsx's three gates: the boot error card and "Loading…" draw no window, and with no
    course only the question box (DlgModal) is drawn. A panel window sits behind the Info tab while the phone layout shows the
    Flow chart: drawn, and hidden by the style rule. */
 onTrackerWindows(() => {
   if (!ready || bootError) return [];
   const noCourse = !COURSES.length;
-  const behind = tabShown === 'flow' && phoneLayout() ? 'info' : null;
+  const behind = halfHidden('info') ? 'info' : null;
   return TRK_WINDOWS
     .filter(w => w.counts !== 'no' && (!noCourse || w.id === 'dlg') && w.open())
     .map(w => ({ id: w.id, counts: w.counts, behind: w.panel === 'info' ? behind : null }));
@@ -238,6 +247,12 @@ export function closeAsking(win, at, close) {
   const done = () => { discardAsking--; };
   p.then(go => { done(); if (go) close(); }, done);
 }
+/* EACH FORM'S ONE WAY OUT THAT ASKS (his D3349, D3413 140 A, D3613 121 A; the read of 23 Dec 26, F1 and F2): Escape
+   (components/useTrkWindow.js), its shade and its Close all come here. Its own Cancel and its Save close it by the plain close, and
+   nothing else does. (The flex settings hold theirs, `leave` in FlexSettings.jsx, with the gear they give the keys back to; another row
+   opened in Show All asks closeAsking itself, since that closes the row and not the list.) */
+const FORM_CLOSE = { infoId: () => closeInfo(), editId: () => closeEdit(), copyOpen: () => closeCopy(), showAllOpen: () => closeShowAll() };
+export function leaveForm(win, at = null) { closeAsking(win, at, FORM_CLOSE[win]); }
 /* THE ONE CLOSER of the windows that only show things — each by its own way of closing, as a press outside or ✕ closes it;
    `id` one of them, or none for all. A door calls it only once its change is going through (ui/guard.ts closeShown). */
 onTrackerCloseShown(id => {
@@ -3857,7 +3872,7 @@ function wireBoard() {
       g.addEventListener('click', e => { if (tool === 'connect') { e.stopPropagation(); connectClick(g.dataset.id); } else if (tool === 'text') { e.stopPropagation(); openEdit(g.dataset.id); } else if (tool === 'delball') { e.stopPropagation(); deleteEventById(g.dataset.id); } });
       g.addEventListener('dblclick', () => openEdit(g.dataset.id));
     } else if (showDetails) {
-      g.addEventListener('click', ev => { ev.stopPropagation(); showDetailBubble(g.dataset.id, g); });
+      g.addEventListener('click', ev => { ev.stopPropagation(); showDetailBubble(g.dataset.id, g, null, ev.pointerType !== 'mouse'); });
       g.addEventListener('pointerenter', () => showDetailBubble(g.dataset.id, g));
       g.addEventListener('pointerleave', hideDetailBubble);
     } else { g.addEventListener('click', ev => ballTap(g.dataset.id, ev)); }
@@ -4569,7 +4584,7 @@ function chartKey(e) {
   const r = g.getBoundingClientRect(), at = { clientX: r.left + r.width / 2, clientY: r.bottom - 6, target: null, byKey: true };
   /* in Details mode a press on an event shows its brief, as a click does; otherwise it is the same press on the ball
      (ballTap — it says so when nobody is on the chart to mark) */
-  if (showDetails) showDetailBubble(kbdId, g); else ballTap(kbdId, at);
+  if (showDetails) showDetailBubble(kbdId, g, null, true); else ballTap(kbdId, at);
   return true;
 }
 /* any Tracker window, question or list that sits over the chart */
@@ -4705,7 +4720,7 @@ const BALL_HALF = 29;
 function onChart(pt) { return { x: Math.max(0, pt.x), y: Math.max(0, pt.y) }; }
 function svgPtOnChart(ev) { return onChart(svgPt(ev)); }
 function connectClick(id) {
-  if (!connectSrc) { connectSrc = id; renderBoard(); return; }
+  if (!connectSrc) { connectSrc = id; renderBoard(); notify(); return; }
   if (connectSrc === id) { connectSrc = null; renderBoard(); return; }
   const src = connectSrc, dst = id; connectSrc = null;
   const ev = byid[dst];
@@ -5714,10 +5729,18 @@ function settleLastFlown(s) {
    and (behind the sign-in card) over the next person's first page. App.jsx
    hides it when the phone switches half and when the Tracker tab goes off
    screen; the session end hides it at a logout ([HUMAN-RETEST] w3-F1). */
-export function hideDetailBubble() { const b = document.getElementById('detailBubble'); if (b) b.style.display = 'none'; }
+/* DETAILS HE OPENED, BY ENTER OR A TAP, STAND IN THE APP'S ESCAPE LIST (`kept`): nothing takes them away when a pointer moves on, and
+   an Escape meant for them closed the window behind instead (his D2112; the read of 23 Dec 26, F5). The ones that follow the pointer do not:
+   they go with it. */
+let bubbleKept = null;
+export function hideDetailBubble() {
+  if (bubbleKept) { bubbleKept(); bubbleKept = null; }
+  const b = document.getElementById('detailBubble'); if (b) { b.style.display = 'none'; b.classList.remove('kept'); }
+}
 /* the bubble is up — its one element on the page body, shown by showDetailBubble (the guard's `bubble`, TRK_WINDOWS) */
 function detailBubbleShown() { if (typeof document === 'undefined') return false; const b = document.getElementById('detailBubble'); return !!b && b.style.display === 'block'; }
-function showDetailBubble(id, anchorEl, html) {
+function showDetailBubble(id, anchorEl, html, kept) {
+  hideDetailBubble();
   let b = document.getElementById('detailBubble');
   if (!b) { b = document.createElement('div'); b.id = 'detailBubble'; document.body.appendChild(b); }
   /* The event's details, then the selected student's own record on it (grade,
@@ -5734,16 +5757,17 @@ function showDetailBubble(id, anchorEl, html) {
   if (sided) { top = Math.min(Math.max(6, r.top + r.height / 2 - bh / 2), vh - bh - 6); }
   else { top = (r.bottom + gap + bh <= vh - 6) ? r.bottom + gap : Math.max(6, r.top - gap - bh); }
   b.style.left = left + 'px'; b.style.top = top + 'px';
+  if (kept) { b.classList.add('kept'); bubbleKept = escCloses(() => b, hideDetailBubble); }
 }
 /* The side panel's event chips (Next event, Plannable now) open the same bubble
    the Details mode draws, anchored on the chip. */
-export function showEventBubble(id, el) { if (byid[id] && el) showDetailBubble(id, el); }
+export function showEventBubble(id, el, kept) { if (byid[id] && el) showDetailBubble(id, el, null, kept); }
 export function hideEventBubble() { hideDetailBubble(); }
 /* One failure's day, over its chip on the Failures card (owner, 9 Sep 26: the
    panel "reflects the dates in which they fail when the mouse hovers over it
    or on the mobile when the user clicks on it"). Same bubble, anchored on the
    chip. */
-export function showFailBubble(s, id, i, el) {
+export function showFailBubble(s, id, i, el, kept) {
   if (!el) return;
   const fd = failDates(s, id); if (i < 0 || i >= fd.length) return;
   const nm = infoFor(id).name;
@@ -5751,7 +5775,7 @@ export function showFailBubble(s, id, i, el) {
     (nm ? `<div style="font-weight:600;margin-bottom:3px">${escapeId(nm)}</div>` : '') +
     `<b>${escapeId(nameOf(s))}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
     `<b>Failed on:</b> ${fd[i] ? fmt(parseD(fd[i])) : 'date not recorded'}`;
-  showDetailBubble(id, el, html);
+  showDetailBubble(id, el, html, kept);
 }
 /* Tapping a chip snaps the chart to that ball, whichever tab a phone is on, and
    rings it the way a search does — the box shows the code, so ✕ takes the ring
@@ -6893,39 +6917,18 @@ export function toggleArrange() {
   followIfHeld();   /* the editor closed with nothing left unsaved: the door held for it moves on (D2395, D2243) */
 }
 export function fitViewClick() { if (arrangeMode) fitView(); }
-/* Escape finishes an in-progress line */
-export function handleEscapeKey(e) {
-  if (e.key !== 'Escape') return;
-  /* A question on top of everything else goes first, and answers "no": the
-     confirm behind Delete and Remove used to ignore the key entirely. Only this
-     one closes here — the thing that asked the question stays open underneath,
-     so one press can never fall through and shut two layers at once. */
-  if (dlg) { e.preventDefault(); dlgClose(dlg.input ? null : false); return; }
-  /* the folded tools' open set (D373) sits over the chart: it goes first */
-  if (toolsOpen) { e.preventDefault(); toolsOpen = false; notify(); return; }
-  /* Escape abandons a half-picked lull period rather than saving one end of it. */
-  if (lullCopy) { e.preventDefault(); closeLullCopy(); return; }
-  if (lullPick) { e.preventDefault(); closeLullPicker(); return; }
-  /* Escape used to close the lull calendar and nothing else, so the grading
-     pop-up, Show All and Save a copy each needed their own dismiss found by
-     eye — four different contracts for one gesture. Innermost first, matching
-     what sits on top: Save a copy, then the grading pop-up, then Show All.
-     Show All's own handler only fires while focus is inside the panel, which
-     it usually is not. */
-  if (copyOpen) { e.preventDefault(); closeCopy(); return; }
-  /* The three editors (event details, the reorder list, the poke-ball editor)
-     and the raw event list were the last dialogs Escape did nothing for. */
-  /* ("Edit details" and "Edit poke-ball" ask "Discard what you typed?" first, at two boxes changed — G1-6b, closeAsking) */
-  if (infoId != null) { e.preventDefault(); closeAsking('infoId', null, closeInfo); return; }
-  if (failLog) { e.preventDefault(); closeFailLog(); return; }
-  if (downLog) { e.preventDefault(); closeDownLog(); return; }
-  if (pop) { e.preventDefault(); closePop(); return; }
-  if (showAllOpen) { e.preventDefault(); closeShowAll(); return; }
-  if (ordMode) { e.preventDefault(); closeOrd(); return; }
-  if (editId != null) { e.preventDefault(); closeAsking('editId', null, closeEdit); return; }
-  if (sylModalOpen) { e.preventDefault(); closeModal(); return; }
-  if (!arrangeMode || tool !== 'line' || !drawing) return;
-  e.preventDefault(); finishLine(drawing.pts.length >= 2);
+/* A THING HALF MADE ON THE CHART: a line begun, the first event of a Connect, the first line of a Merge or Unmerge. The next press would finish
+   it, so Escape lets it go: a line ends where it is, a first pick is dropped (walk W4's E-28, 23 Dec 26: the ring stayed, and the next press
+   made a join he had tried to give up). It stands in the app's one Escape list (components/useTrkWindow.js), as every window and question of
+   the Tracker does: the engine hears no Escape of its own */
+export const lineDrawing = () => (arrangeMode && tool === 'line' ? drawing : null);
+export const halfMade = () => lineDrawing() || (arrangeMode && (connectSrc || mergeFirst)) || null;
+export function endHalfMade() {
+  if (lineDrawing()) { finishLine(drawing.pts.length >= 2); return; }
+  if (!halfMade()) return;
+  if (mergeFirst) { selEdge = null; selLine = null; }
+  connectSrc = null; mergeFirst = null;
+  renderBoard(); notify();
 }
 /* Delete / Backspace removes the current selection while arranging */
 export async function handleDeleteKey(e) {

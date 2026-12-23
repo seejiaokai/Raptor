@@ -758,8 +758,7 @@ describe('[TRK-EDIT-SIDEWAYS] D373 — the folded tool row and its Tools ▾', (
       expect(fold.querySelector('#foldTool')!.textContent).toMatch(/Connect/)
       /* Escape closes it before anything else */
       await act(async () => { open.click() })
-      C.handleEscapeKey({ key: 'Escape', preventDefault() {} })
-      await act(async () => { await tick() })
+      await act(async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); await tick() })
       expect(host.querySelector('#arrTools')!.classList.contains('open'), 'Escape').toBe(false)
       expect(C.arrangeMode, 'and nothing else').toBe(true)
       /* a press outside closes it */

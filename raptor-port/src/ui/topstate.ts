@@ -9,7 +9,6 @@ import { bellLit, clearBell, INPVIEW, setInpView, setInpMode, setCalMonth, askSa
 import { HOOKS } from '../engine/hooks'
 import { globalUndo, globalRedo, undoState } from '../undo'
 import { editingText } from './textedit'
-import { sheetVersion } from './sheetfocus'
 import { oilUndoBoundary } from './oilmode'
 import { bellAccessAlert, openBellRequest, enterForLine, tapLoses, type LineEntry } from '../state/belltap'
 import { homeOn, todayIso } from '../state/units'
@@ -140,7 +139,6 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
   if (oilHit && inpById(oilHit.iid)) { oilTap(oilHit.iid, mine, carried, true); return }
   /* the view's own alert, as before */
   if (bellLit()) { clearBell(); HOOKS.toast('Notifications cleared'); notify(); return }
-  if (!BELLLIST) sheetsAtBellOpen = sheetVersion()
   updateBellList(!BELLLIST, from?.id)
 }
 /* THE BELL'S OIL TAP, BOUND TO THE QUESTION PRESSED (G1-fix8 item 2 — his D2233; Astra's read of fix round 7, finding 3, "the

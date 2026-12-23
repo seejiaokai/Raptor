@@ -32,10 +32,11 @@
    (ui/guard.ts 'dispslide', agreed with the guard rail chat, 5 Dec 26): the open squadron's close is handed over below,
    and every door's closing closes it; an Undo or Redo that keeps the squadron in view, and a bell line of the squadron in
    view, close it once through (ui/topstate.ts dropSlide). */
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties } from 'react'
 import { me } from '../state/perms'
 import { notify } from '../state/store'
 import { useVersion } from './useStore'
+import { useStands } from './sheetfocus'
 import { colourOf, savedColours, cssRgb, hslOfHex, hexOfHsl, lightRange, type HslColour } from '../state/sqncolour'
 import { displaySquadrons, saveSquadronColour, resetSquadronColour } from '../state/displaycolours'
 import { BellPreview } from './topbits'
@@ -113,13 +114,11 @@ export function DisplayPanel() {
   }
   /* Escape closes the open squadron and puts the keys back on its row (the keyboard rule — Escape closes what opened
      last; the keys return to the button that opened it) */
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || !openUnit) return
-    e.stopPropagation()
-    const u = openUnit.unit
+  const upUnit = openUnit?.unit
+  useStands(() => rowBtn.current[upUnit!]?.closest<HTMLElement>('.dsp-row') ?? null, upUnit, () => {
     setOpen(null)
-    rowBtn.current[u]?.focus()
-  }
+    rowBtn.current[upUnit!]?.focus()
+  }, { inPlace: true })
   if (!sqns.length) return null
   return (
     <div className="dsp-page" data-testid="display-page">
@@ -135,7 +134,7 @@ export function DisplayPanel() {
               const hsl = isOpen ? openUnit!.hsl : null
               const bright = hsl ? `linear-gradient(90deg,${hexOfHsl({ ...hsl, l: lo })},${hexOfHsl({ ...hsl, l: Math.round((lo + hi) / 2) })},${hexOfHsl({ ...hsl, l: hi })})` : ''
               return (
-                <div key={s.id} className={'dsp-row' + (isOpen ? ' open' : '')} data-unit={s.id} data-testid={`display-row-${s.num}`} onKeyDown={isOpen ? onKey : undefined}>
+                <div key={s.id} className={'dsp-row' + (isOpen ? ' open' : '')} data-unit={s.id} data-testid={`display-row-${s.num}`}>
                   <button type="button" className="dsp-rowbtn" aria-expanded={isOpen} ref={el => { rowBtn.current[s.id] = el }}
                     onClick={() => press(s.id)}>
                     <span className={'bl-sqn' + (hex ? ' sqc' : '')} style={hex ? sqc(hex) : undefined}>{s.num}</span>

@@ -35,6 +35,7 @@ import { HOOKS } from '../engine/hooks'
 import { landOn, liftOn, markLand } from './lift'
 import { dayAtPoint, dayEl, heldOn, once, strayCancel } from './caldays'
 import { edgeTurn, TURN_SETTLE } from './edgescroll'
+import { escHeld } from './sheetfocus'
 
 /* drag.ts's own numbers, cited rather than re-derived (its tdArm/onPointerDown/
    onPointerMove, drag.ts ~240-338): 180ms of hold turns a touch into a
@@ -249,6 +250,7 @@ export function initCalDrag(root: HTMLElement, opts: {
   function arm() {
     if (!st || st.armed || st.fixed) return
     st.armed = true
+    letGo = escHeld(putBack)
     const r = st.entry.el.getBoundingClientRect()
     const g = st.entry.el.cloneNode(true) as HTMLElement
     /* the app's ONE picked-up look (owner, 6 Sep 26 — src/ui/lift.ts,
@@ -283,7 +285,9 @@ export function initCalDrag(root: HTMLElement, opts: {
     }
   }
 
+  let letGo = () => {}
   function clearGesture() {
+    letGo(); letGo = () => {}
     if (!st) return
     clearTimeout(st.timer)
     clearTimeout(st.settle)
@@ -411,11 +415,9 @@ export function initCalDrag(root: HTMLElement, opts: {
 
   /* ESCAPE WHILE A BAR IS CARRIED PUTS IT BACK (owner D1581, 3 Nov 26): Escape cancelled nothing — the copy followed the
      pointer on, and letting go moved the input (Grit's ATT C, 13–17 Jul became 14–18 Jul). Now it ends the carry where it
-     is: the copy goes, nothing moves, whatever is done after — the release that follows finds no gesture. Heard first (the
-     window, capture) and kept, so the window the month sits in is not closed by the same key. */
-  function onKey(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || !st || !st.armed) return
-    e.preventDefault(); e.stopImmediatePropagation()
+     is: the copy goes, nothing moves, whatever is done after — the release that follows finds no gesture. Carried, it is the
+     newest thing there is (ui/sheetfocus.ts escHeld), so the window the month sits in is not closed by the same key. */
+  const putBack = () => {
     clearGesture()
     installClickEater()   // the release still to come must not open the bar it was carrying
   }
@@ -479,9 +481,7 @@ export function initCalDrag(root: HTMLElement, opts: {
      anywhere off it reached nothing here — the chip stayed lifted under a free mouse, and the side turned the month by
      itself. The window hears the release too; `once` takes it one time. Off the month it moves nothing. */
   window.addEventListener('pointerup', onPointerUp, { passive: true })
-  window.addEventListener('keydown', onKey, true)
   return () => {
-    window.removeEventListener('keydown', onKey, true)
     clearGesture()
     root.removeEventListener('pointerdown', onPointerDown)
     root.removeEventListener('pointermove', onPointerMove)

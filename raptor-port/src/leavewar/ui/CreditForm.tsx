@@ -61,7 +61,7 @@ export function DayChip({ testid, value, today, onPick }: {
  * the bar credits exactly the men it names; the draft starts afresh only when
  * the bar folds (no man left) and is drawn again.
  */
-export function CreditForm({ counter, ids, who, today, initialAmount = '1', autoFocus = false, onDone, onCancel, onCount }: {
+export function CreditForm({ counter, ids, who, today, initialAmount = '1', autoFocus = false, onDone, onCount }: {
   counter: CounterName
   ids: string[]
   who: ReactNode
@@ -71,9 +71,6 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
   initialAmount?: string
   autoFocus?: boolean
   onDone: () => void
-  /** Present on the grid's bar (its ✕ and Escape); the tracker clears its
-   *  selection by an outside tap instead. */
-  onCancel?: () => void
   /** G1-1 (his D3349, D3613 Q-A, Q-B; the survey docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md
    *  row 11): its boxes changed since it opened — the amount, + / −, the date, the reason, the given-by and an HO's half —
    *  handed to the sheet it is drawn in (the OIL tracker), which counts them in its own; none once the bar is gone */
@@ -82,6 +79,7 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
   const full = reasonRequired(counter)
   const [amt, setAmt] = useState(initialAmount)
   const [sign, setSign] = useState<1 | -1>(1)
+  // eslint-disable-next-line react-doctor/no-derived-useState -- today is only the day the box opens at; from there it is his own answer, and midnight passing must not change it under him
   const [date, setDate] = useState(today)
   const [reason, setReason] = useState('')
   const [given, setGiven] = useState('')
@@ -107,7 +105,6 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
   }
   const keys = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Enter') save()
-    if (e.key === 'Escape' && onCancel) { e.stopPropagation(); onCancel() }
   }
   // No `plain` modifier on the short form (review, 6 Sep 26): no rule ever read
   // it, and a class that styles nothing reads as a hook something depends on.
@@ -149,7 +146,6 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
         <input className="oil-text given" data-testid="oil-given" maxLength={MAX_GIVEN_BY} value={given} placeholder="given by (optional)" aria-label="Given by" onChange={e => setGiven(e.target.value)} onKeyDown={keys} />
       )}
       <button className="dchip approve" data-testid="oil-credit-save" onClick={save}>Save</button>
-      {onCancel && <button className="dchip cancel" data-testid="oil-credit-cancel" aria-label="Cancel" onClick={onCancel}>✕</button>}
       {err && <span className="note warn" data-testid="oil-credit-err">{err}</span>}
     </div>
   )

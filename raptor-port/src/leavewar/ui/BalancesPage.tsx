@@ -20,7 +20,7 @@
 
    SPEED (docs/performance.md Part 1, §E): a row is memoised on its own figures (a signature string), so typing in one box
    repaints one box, and a save repaints the rows whose figures moved. The grid stays mounted and untouched behind it. */
-import { lwPopCloses } from './lwescape'
+import { lwEscCloses } from './lwescape'
 import { memo, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { HOOKS } from '../../engine/hooks'
@@ -227,8 +227,9 @@ export function FigBox({ value, sm, label, testid, save, plus, cls, fit, blank }
     if (why) HOOKS.toast(why === BLOCKED ? `${BLOCKED}: ${labelNow.current}.` : `${BLOCKED}: ${labelNow.current}. ${why.endsWith('.') ? why : `${why}.`}`, 'blocked')
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, as the box leaves the screen: what it saves comes from the refs set as he types (held, typed), never from this render's figures
   }, [])
-  /* Escape inside a window (the Grades window — a Sheet, whose Escape closes it) puts the old figure back FIRST: the window
-     asks for it with `lw-revert` before it closes (Sheet.tsx `onEscape`), so Escape closes what opened last */
+  /* ESCAPE PUTS THE OLD FIGURE BACK: the app's one list tells the box to with `lw-revert`, wherever it stands, and only while what is in
+     it differs from the figure that stands (`data-stands`, below) or was refused. Saved with Enter, or the old figure typed back by hand, the
+     press goes on to what is in front (ui/sheetfocus.ts) */
   const boxRef = useRef<HTMLInputElement | null>(null)
   useEffect(() => {
     const el = boxRef.current
@@ -251,14 +252,6 @@ export function FigBox({ value, sm, label, testid, save, plus, cls, fit, blank }
   const key = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     /* saved and still his: the next figure typed here is read against the figure this save leaves */
     if (e.key === 'Enter') { e.preventDefault(); commit(); held.current = null }
-    else if (e.key === 'Escape') {
-      /* the old figure back, nothing saved; the box keeps the keyboard */
-      e.preventDefault(); e.stopPropagation()
-      skip.current = true
-      typed.current = null
-      swapped.current = false
-      setText(null); setErr(null)
-    }
   }
   /* a TEXT keypad, as the war's Required and Available point boxes have (CounterForm.tsx — the ★20 scenario): an iPhone's
      decimal keypad has no minus key, and a figure below zero may be typed (reading 10) */
@@ -269,7 +262,7 @@ export function FigBox({ value, sm, label, testid, save, plus, cls, fit, blank }
         style={fitW ? { width: fitW } : undefined}
         data-testid={testid}
         ref={boxRef}
-        data-dirty={text !== null ? '1' : undefined}
+        data-stands={shown}
         type="text"
         inputMode="text"
         autoComplete="off"
@@ -450,7 +443,7 @@ function GradePick({ pid, anchor, phone, onClose }: { pid: string; anchor: HTMLE
   /* a press outside closes the list — read through an Effect Event, so the listener is not set up again for a new onClose */
   const closeOutside = useEffectEvent(() => onClose(false))
   const escape = useEffectEvent(() => onClose(true))
-  useLayoutEffect(() => lwPopCloses(() => ref.current, () => escape(), anchor), [anchor])
+  useLayoutEffect(() => lwEscCloses(() => ref.current, () => escape(), anchor), [anchor])
   useEffect(() => {
     const items = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
     ;(items().find(b => b.getAttribute('aria-checked') === 'true') ?? items()[0])?.focus()

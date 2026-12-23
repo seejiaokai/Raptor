@@ -17,34 +17,43 @@
      one the stylesheet decided (the first frame, the phone panel, a browser resized; the e2e caught that on 23 Sep 26).
    · THE PHONE LAYOUT is the stylesheet's own breakpoint for these windows (≤620px, scheduler.css), asked of the browser,
      so the two can never disagree about which layout a box belongs to (Astra 3). */
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { putBack, refit } from './kbscroll'
-import { escToTop, winInSight } from './sheetfocus'
+import { escToTop, subscribeEscOrder, windowsUp } from './sheetfocus'
+import { KEEP_CLEAR } from './layers'
+
+/** THE ROOM A MOVABLE WINDOW'S TOP EDGE MAY BE LET GO IN: from under what must be read at the screen's head ("Not saved") to 42 above what
+ *  stands over the windows at its foot (the phone's slim Changes bar), or above the screen's own foot. A window let go lower cannot be taken
+ *  hold of again, its cross out of reach; let go higher, it hides that his work is not saved (walk W1's E-04 and E-24, 23 Dec 26). Asked as he
+ *  drags, so it stops there as it stops at the screen's edge. One rule for every movable window, the Leave War's own among them. */
+export function titleRoom(): { top: number; foot: number } {
+  let top = 0, foot = window.innerHeight
+  for (const [sel, how] of KEEP_CLEAR) for (const n of document.querySelectorAll<HTMLElement>(sel)) {
+    const r = n.getBoundingClientRect()
+    if (!(r.width > 0 && r.height > 0)) continue   // not drawn now
+    if (how === 'read') top = Math.max(top, Math.round(r.bottom))
+    else foot = Math.min(foot, Math.round(r.top))
+  }
+  return { top, foot: Math.max(top, foot - 42) }
+}
 
 /* `moved` — he dragged the window by its bar, so where it stands is his. A box without it has only a SIZE of his (resized by
    its corner, never moved): its place stays the app's (his D1523 — below the top bar and a failed save's band) */
 export type FloatBox = { x: number, y: number, w: number, h: number, phone?: boolean, moved?: boolean }
 
-/* WHICH FLOATING WINDOW IS IN FRONT (Astra DP-10): two windows may overlap (the ALL AVAIL window and the changes
-   window); the one pressed last comes forward. Two bounded layers — 411 in front, 410 behind — so neither ever climbs
-   over the bubble (430), a drawer (440), the input calendar (420) or a modal (470). */
-let FRONT = ''
-/** The windows that are up, in the order they were last brought forward (ui/winorder.ts keeps it) */
-export const UP: string[] = []
-/** The front window HE CAN SEE: one left up on a page behind another tab is passed over, and is in front again when he comes back
- *  to it. The Calendar with the war's day window hidden behind the Help page was deaf to Escape (round 15's plan read, H3). */
-export function frontWin(): string {
-  if (!FRONT || winInSight(FRONT)) return FRONT
-  for (let i = UP.length - 1; i >= 0; i--) if (UP[i] !== FRONT && winInSight(UP[i]!)) return UP[i]!
-  return ''
+/** WHICH FLOATING WINDOW WEARS THE FRONT MARK (Astra DP-10): the newest he can see in the app's one list (ui/sheetfocus.ts), by its
+ *  name; '' with none. There is no second order and no remembered name: a window left up behind another tab is passed over and is in
+ *  front again when he comes back to it, and one nothing draws is never in front. */
+export const frontWin = (): string => windowsUp(true).at(-1) ?? ''
+/** …and the same for a window as it is drawn: drawn again whenever another opens, closes or is pressed */
+export const useIsFront = (id: string): boolean => useSyncExternalStore(subscribeEscOrder, () => frontWin() === id)
+/** brought forward by a press or its door; true where that changed which window wears the mark (the caller repaints). A name nothing
+ *  draws changes nothing */
+export function raiseWin(id: string): boolean {
+  const was = frontWin()
+  escToTop(id)
+  return frontWin() !== was
 }
-/* true when this press changed which window is in front (the caller repaints). Opened or pressed, it also answers the
-   next Escape first, as it stands in front ([ALLAVAIL-ESCAPE], D2112 — ui/sheetfocus.ts escToTop) */
-export function raiseWin(id: string): boolean { escToTop(id); return setFrontWin(id) }
-/* in front because the one before it went: nothing is brought forward, so its place in the Escape order stays (a Leave War window
-   opened after it is still over it) */
-export const isFrontWin = (id: string): boolean => FRONT === id   // the name itself, in sight or not
-export function setFrontWin(id: string): boolean { if (FRONT === id) return false; FRONT = id; return true }
 
 /* EACH EXPLICIT OPENING OF THE ALL AVAIL OR CHANGES WINDOW IS COUNTED (the code reads of 17 Nov 26, D): opened again from
    another count while up, the window is the same window, so nothing re-ran its Escape entry and Escape gave the keys back
@@ -191,8 +200,8 @@ export function useFloatWin(opts: {
     const fit = opts.size === 'content' || (opts.size === 'rests' && !phone)
     const gap = phone ? 6 : 8
     /* He can park just the title on screen. Only lift the window if even that no longer fits. */
-    const lastTitleTop = window.innerHeight - 42
-    const fallbackTop = fit ? window.innerHeight - 160 - gap : lastTitleTop
+    const lastTitleTop = titleRoom().foot
+    const fallbackTop = fit ? Math.min(window.innerHeight - 160 - gap, lastTitleTop) : lastTitleTop
     const movedTop = Math.max(0, b.y <= lastTitleTop ? b.y : fallbackTop)
     const setTop = (top: number) => {
       n.style.top = top + 'px'
@@ -356,8 +365,7 @@ export function useFloatWin(opts: {
       if (!phoneLayout()) n.setAttribute('data-placed', '')
     }
     const x = Math.min(Math.max(0, e.clientX - d.dx), Math.max(0, window.innerWidth - d.w))
-    /* never let the bar itself go off the bottom: a window dragged past the edge could not be grabbed again */
-    const y = Math.min(Math.max(0, e.clientY - d.dy), Math.max(0, window.innerHeight - 42))
+    const room = titleRoom(), y = Math.min(Math.max(room.top, e.clientY - d.dy), room.foot)
     n.style.left = x + 'px'; n.style.top = y + 'px'
   }
   const onBarUp = () => {

@@ -2,7 +2,7 @@
 /* Drag & drop — tfin's "generic drag & drop across the whole edit board"
    group and the B23/B49 applyDrop contracts, driven through the React edit
    page with the same synthesized drag events the reference suite uses. */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
@@ -563,6 +563,24 @@ describe('the mouse drags through the pointer machine, never the native drag', (
     expect(document.body.classList.contains('dnd')).toBe(false)
     expect(document.body.classList.contains('mdrag')).toBe(false)
     under = null
+  })
+
+  it.each(['mouse', 'touch'])('Escape while he is carried (%s) puts him back, and letting go writes nothing (his D1581)', async kind => {
+    vi.useFakeTimers()
+    try {
+      const who = src().dataset.person!, cell = $$('#eWeek [data-fill^="g:"]').find(c => !crewOf(c.dataset.fill!).includes(who))!
+      const was = crewOf(cell.dataset.fill!).join()
+      src().dispatchEvent(ptr('pointerdown', 10, 10, { kind }))
+      if (kind === 'touch') vi.advanceTimersByTime(400); else src().dispatchEvent(ptr('pointermove', 20, 20, { kind }))
+      expect(DRAG, 'the premise: he is in the hand').toEqual({ kind: 'roster', id: who })
+      const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      await act(async () => { document.body.dispatchEvent(e) })
+      expect([e.defaultPrevented, DRAG, document.querySelectorAll('.dragimg, .tdghost').length, document.body.classList.contains('tdrag')]).toEqual([true, null, 0, false])
+      under = cell
+      await act(async () => { cell.dispatchEvent(ptr('pointerup', 60, 80, { kind })) })
+      expect(crewOf(cell.dataset.fill!).join()).toBe(was)
+      under = null
+    } finally { vi.useRealTimers() }
   })
 
   it('a press and release without moving is a click — nothing armed, nothing dropped', () => {

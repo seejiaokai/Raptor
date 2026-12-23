@@ -181,13 +181,6 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
     }
   }, [])
 
-  const putBack = () => {
-    const a = document.activeElement
-    if (!(a instanceof HTMLInputElement) || !PANEL()?.contains(a) || !a.dataset.dirty) return false
-    a.dispatchEvent(new Event('lw-revert'))
-    return true
-  }
-
   const save = (kind: BalKind, part?: 'cf') => (n: number) => saveTypedFigure(pid, kind, n, part)
   const name = person.callsign
   const L = f.kinds.LVE
@@ -237,7 +230,7 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
   const yearWords = (p: YearPick) => (p.ahead ? `${p.year} and ahead` : String(p.year))
 
   return (
-    <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false} onEscape={putBack}>
+    <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false}>
       <div className="bidsheet-hd">
         <span className="who" data-testid="pw-name">{name}</span>
         <SheetX testid="pw-close" label="Close" />

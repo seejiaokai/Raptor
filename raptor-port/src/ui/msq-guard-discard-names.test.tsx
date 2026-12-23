@@ -100,7 +100,7 @@ function nameOfPlanted(html: string): string {
   try { return discardName({ row: guardRow('lwsheet')!, count }) } finally { setWarSheetsProbe(was); host.remove() }
 }
 const sheet = (testid: string, label: string, head: string) =>
-  `<div class="bidsheet" data-testid="${testid}" role="dialog" aria-label="${label}"><div class="bidsheet-hd">${head}<button class="x" aria-label="Close">✕</button></div></div>`
+  `<div class="bidsheet" data-stand-in data-testid="${testid}" role="dialog" aria-label="${label}"><div class="bidsheet-hd">${head}<button class="x" aria-label="Close">✕</button></div></div>`
 /** the newest of the war's open sheets, named through the guard */
 const lastSheetName = (): string => {
   const c = warSheetCounts()

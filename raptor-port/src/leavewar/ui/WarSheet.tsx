@@ -37,13 +37,11 @@ function nextFreeDay(): string {
   return ends.length ? addDays(ends.reduce((a, b) => (a > b ? a : b)), 1) : localToday().slice(0, 8) + '01'
 }
 
-export function WarSheet({ onClose, initial = null, raised = false }: {
+export function WarSheet({ onClose, initial = null }: {
   onClose: () => void
   /** dates already picked when it opens — the run no leave period covers, when the Holidays list in Days asked for the
    *  sheet (ui/warask.ts); he may still change them. "+ New" opens it with none. */
   initial?: Range | null
-  /** drawn above the scheduler's movable windows — set with `initial`, for the same ask (Sheet.tsx) */
-  raised?: boolean
 }) {
   /* THE NAME FOLLOWS THE DATES (his D2158 — warname.ts): until he types one, the box holds the name the dates give, and
      changes whenever they do. A name he types is his and is kept when the dates change afterwards; a box he empties stays
@@ -119,7 +117,7 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
 
   return (
     /* (G1-1: its name once he types it — the name the dates give is the app's, D2158 — and its dates) */
-    <Sheet testid="war-sheet" label="New leave war" onClose={onClose} raised={raised}
+    <Sheet testid="war-sheet" label="New leave war" onClose={onClose}
       count={{ boxes: changedBoxes([typed, range], [null, initial]) }}>
       <div className="bidsheet-hd">
         <span className="who">NEW LEAVE WAR</span>

@@ -42,6 +42,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { addDays, monthDates, validIso, weekdayOf } from '../state/flyplan-model'
 import { MONTHS, isoToday, sayDateY } from './daysfmt'
 import { initSideSwipe, slideIn } from './sideswipe'
+import { useStands } from './sheetfocus'
 
 const DOW = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 /** a row of a month-and-year list is a finger tall */
@@ -385,23 +386,11 @@ export function DateCal(p: {
      the keyboard back on the title; the next Escape is the form's again. The floating calendar over a date box does the
      same since D1020 (18 Oct 26): its layer (ui/DateBox.tsx) takes the key from everything behind it, leaves the lists'
      Escape to this listener, and closes itself only on the next press (datebox.test.tsx). */
-  useEffect(() => {
-    /* a month only: the lists never shut — Escape is its layer's, and closes the card (ui/MonthJump.tsx) */
-    if (!lists || month) return
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      /* only while the keyboard is in this calendar (or nowhere): an Escape typed in a box on the page behind is that
-         box's own (the fresh read of the night, 4) */
-      const ae = document.activeElement
-      /* …or on the form holding it (a card or a window that took the keyboard on a click — the fix read's finding) */
-      if (ae && ae !== document.body && !(root.current && (root.current.contains(ae) || ae.contains(root.current)))) return
-      e.preventDefault(); e.stopPropagation()
-      setLists(false)
-      ;(root.current?.querySelector('.dcal-title') as HTMLElement | null)?.focus({ preventScroll: true })
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [lists, month])
+  /* a month only: the lists never shut — Escape is its layer's, and closes the card (ui/MonthJump.tsx) */
+  useStands(() => root.current?.querySelector<HTMLElement>('.dcal-lists') ?? null, lists && !month, () => {
+    setLists(false)
+    ;(root.current?.querySelector('.dcal-title') as HTMLElement | null)?.focus({ preventScroll: true })
+  }, { inPlace: true })
 
   const tap = (iso: string) => {
     if (!may(iso)) return
