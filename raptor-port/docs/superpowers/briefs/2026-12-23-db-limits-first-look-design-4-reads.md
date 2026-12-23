@@ -1,6 +1,6 @@
 # The blind reads of the first look's fourth design — [DB-LIMITS-TEST] (chat 541, 23 Dec 26)
 
-One round (D4383): a fresh security Opus and a fresh Fable that did not design it, then two separate Astra sessions on 27 Dec, before he signs in, no stand-ins. No reader designed or built it, none sees another's report. High thinking for each. Every reader gets this page, its own seat below, and its own exported copy.
+One round (D4383): a fresh security Opus and a fresh Fable that did not design it, and no Astra before he signs in (his D4384). No reader designed or built it, none sees another's report. High thinking for each. Every reader gets this page, its own seat below, and its own exported copy.
 
 **What to read:** the change to the safety stop under `raptor-port/scripts/limits/` (`round/fix.diff` in your copy), and the files it touches, whole. The design: `raptor-port/docs/superpowers/plans/2026-12-23-db-limits-first-look-design-4.md`: the host's decisions at its head (C4 is not built), the designer's text, and "As built" at its end. What it stands on, beside it: `2026-12-23-db-limits-first-look-design-3.md`, section 3, and `2026-12-23-db-limits-first-look-redesign.md`, sections 2, 4 and 9 (the five rules, the alarms, the table of endings) and section 12's alarm.
 
@@ -61,3 +61,21 @@ Then judge each row of the design's table of alarms: is the direction it states 
 - A second first look or `abandon-local` beside a RUNNING one: he types one command at a time.
 - The tests marked "to do" with a fault's number are these same faults. If one of them is worse than said here, that IS a finding.
 - The five parked commands stop with `AWAITS_DESIGN`. A late answer can still change a cookie; the folder is cleared after every try. Another command whose window fails to close can print that twice. What waits for part two: `2026-12-20-db-limits-fix5-reads.md`. The marks on his PC are written after these reads.
+
+---
+
+# The results (never give this part to a blind reader)
+
+Read on `56594ae94f` by a fresh security Opus and a fresh Fable; Astra skipped (D4384). The host ran both proofs. Reports: `D:/raptor-work/541/reads4/out/`; the host's runs: `D:/raptor-work/541/host/`.
+
+**No way to a wrong account, environment or address, and nothing left the window in any run, with its lock on or off.** Fault 2 is fixed as a kind (both). Fault 4's kind is back a third time, at one door.
+
+| | Finding | Who | Rated |
+|---|---|---|---|
+| S1 | **"One tab" does not hold for a tab whose first page never comes** (`window.open` of a `data:` address). The browser library announces such a tab to nobody; the run ends `DONE` with two tabs. Fix offered, stricter only: one condition in `attach` on the stop's own line (`Target.targetCreated`), tried by the reader: its proof 6 of 6, the kinds in a real browser 24 of 24 | security | serious |
+| S2 | A tab opened in the moment the window comes up is counted as nothing: `DONE`. The same condition covers it | security | smaller |
+| F1 | A request the page answers from its own memory (`blob:`) is announced on the stop's line, never brought to the stop, and rings nothing: `DONE`. Nothing leaves. The host's choice: said here and in the design, not built, because hearing it could end a good sign-in | Fable | smaller |
+
+**Words of the design that are not exact, and stand corrected here:** section 4's promise "no `DONE` with anything in the window but the one tab" (S1, S2) and "none after a report the table does not allow" (F1); section 6's row on the note (C4 is not built) and "that instant only" for the lock (it is the whole start of the browser). The list's row 29 calls the stop's listener by hand, so it could not find S1.
+
+**The score** (D4122): S1 and S2 security alone, F1 Fable alone. Tokens: security 369k, Fable 363k.
