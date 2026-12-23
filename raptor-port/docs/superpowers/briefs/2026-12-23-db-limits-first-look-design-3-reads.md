@@ -57,3 +57,32 @@ Then judge each row of the design's table of alarms: is the direction it states 
 - An alarm heard while the window is still opening prints `STOPPED INTERNAL` with no note. The stop's own closing that fails late goes unprinted.
 - The tests marked "to do" with a fault's number are these same faults. If one of them is worse than said here, that IS a finding.
 - The five parked commands stop with `AWAITS_DESIGN`. A late answer can still change a cookie; the folder is cleared after every try. Another command whose window fails to close can print that twice. What waits for part two: `2026-12-20-db-limits-fix5-reads.md`. The marks on his PC are written after these reads.
+
+---
+
+# The results (never give this part to a blind reader)
+
+Read on `6f6c3ebf96` by three fresh Opus (security, Astra 1's row, Astra 2's row) and one fresh Fable (D3464). Astra has not read it. The host ran every proof itself. Reports and proofs: `D:/raptor-work/541/reads3/`; the host's runs: `D:/raptor-work/541/host/`.
+
+**The safety stop is not ready for his sitting.** No reader found a way to a wrong account, environment or address. Nothing left the closed window in any try. All four call one deciding moment right.
+
+| | Finding | Who | Rated |
+|---|---|---|---|
+| 1 | **Old fault 2 by further doors: `DONE`.** The stop asks "was this request ever approved", not "did the stop hand this answer over". So a request whose answer it fetched and then withheld (a try he replaced), a redirect it let go, or one it sent that has no answer yet, reported as finished, trips nothing. Nor does a refused request the browser reports as answered and never as finished | security, Fable, Astra 2's row; the "answered" half Fable alone | serious (Fable); smaller (two Opus) |
+| 2 | **Old fault 4 by another door: a sandboxed frame** has a line of its own, without the hold and the alarm, and usually still has `fetchLater`. With the window's lock taken away its messages reach a server and the run says `DONE`. In the closed window nothing leaves, but a good sign-in ends `FAILED UNROUTED` | security, Astra 2's row | serious (Astra 2's row); smaller (security) |
+| 3 | `abandon-local` typed in the tenth of a second while a first look opens its window strands the folder: every later first look and `abandon-local` ends `NOT_MADE_HERE`. Older than this change | Astra 1's row | serious by D4310's words, very unlikely |
+| 4 | Reports a server asks the browser for (`Reporting-Endpoints`) are sent by the browser itself. With the lock away the opening request went out: `DONE`. Closed window: nothing | security | smaller |
+| 5 | Five values of his private file can change after the last question: `DONE` | Astra 1's row | smaller |
+| 6 | A run that stops for a reason loses a trip after its last look. A trip just as the note is written prints `FAILED UNROUTED`, the note says `OK`. No real way to either is known | Astra 1's row | smaller |
+| 7 | `fetchLater` stays as a name with no value, so a page that asks `in` is told yes and its call throws | Fable | smaller |
+| 8 | Not a finding, a count: the hold makes the accepted "frame dropped at once" stop likelier (24 of 32 against 14 of 32) | Astra 2's row | for the design |
+
+**The older table is wrong in one row:** a second command beside a running first look is not `STOPPED LOCKED`. A second first look fails to open its window; nothing that can be typed was found to change what the running one prints, saves or lets through.
+
+**The build's list of 32 events is not whole** (three readers): a request refused after sending; an unannounced request of a frame; the five other private values; a run that ends other than `DONE`; the note's word.
+
+**The real page, seen on 21 Dec, held no frame, no second tab and no background script.**
+
+**By D4310 and D4382 he is asked first:** two old faults are back by other doors.
+
+**The score** (D4122). Finding 1: security, Fable, Astra 2's row. Finding 2: security, Astra 2's row. Alone: Astra 1's row (3, 5, 6), Fable (7 and half of 1), security (4), Astra 2's row (8). Tokens: security 372k, Fable 329k, Astra 1's row 329k, Astra 2's row 394k.
