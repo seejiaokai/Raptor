@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { moveMan, pastMidnight, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { activeEnvelope, setConflictChecker } from '../command'
-import { elogClear, elogFlush, logAction, rowTouches, type LineAt } from '../engine/editlog'
+import { ELOG, elogClear, elogFlush, elogLoad, logAction, rowTouches, type LineAt } from '../engine/editlog'
 import { HOOKS, store } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
 import { leaveInputsAt } from '../leavewar/sync'
@@ -15,7 +15,7 @@ import { openDates, placeApproved, recordsAt, setCell, setRequestWords } from '.
 import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
 import { elogWriteProblem } from './perms'
-import { writeInputs } from './store'
+import { enterSquadron, writeInputs } from './store'
 
 useMsqWorld()
 const P = 'bane'
@@ -94,6 +94,47 @@ describe('what goes where it always went', () => {
     pastMidnight()
     expect(setLeaveRemarks(leave(), 'Private', P)).toBe(true)
     expect(units(/ · remarks$/)).toEqual([['u149', [15, 16, 17]]])
+  })
+})
+
+/* (found by the security read of 23 Dec 26: a line let into a list that is full pushed its oldest out, which its giver may not
+   do, and the refusal came out of the press itself: an Undo made and never marked as made) */
+describe('the other squadron’s list full, and on their screen: the line is kept, nothing of that squadron’s is deleted, and nothing is refused', () => {
+  /* five old lines of that squadron's, and the limit set to what its list holds */
+  const full = (unit: string, press: () => void) => {
+    for (let i = 1; i <= 5; i++) store.set(`elog:old.${i}`, { t: i, who: 'Old', u: unit, sect: 'day', date: D(13), key: '', lbl: `old ${i}`, from: '', to: '' })
+    enterSquadron(unit)
+    expect(ELOG.rows.length).toBeGreaterThanOrEqual(5)
+    const cap = ELOG.cap
+    ELOG.cap = ELOG.rows.length
+    try { press(); elogFlush() } finally { ELOG.cap = cap }
+  }
+  const old = () => kept(/^old/).length
+  it('his own change on an ordinary save', () => {
+    three()
+    full('u149', () => expect(setLeaveRemarks(leave(), 'Private', P)).toBe(true))
+    expect([units(/ · remarks$/), old()]).toEqual([[['u142', [15]], ['u149', [16, 17]]], 5])
+  })
+  it('his Undo and his Redo after he has moved, his old squadron’s page open', () => {
+    three()
+    expect(setLeaveRemarks(leave(), 'Private', P)).toBe(true)
+    pastMidnight()
+    full('u142', () => {
+      expect(globalUndo()).toMatchObject({ ok: true }); expect(leave().remarks).toBe('Trip')
+      expect(globalRedo()).toMatchObject({ ok: true }); expect(leave().remarks).toBe('Private')
+    })
+    expect([units(/^Undo/), units(/^Redo/)]).toEqual([[['u142', [15]], ['u149', [16, 17]]], [['u142', [15]], ['u149', [16, 17]]]])
+    expect(old()).toBe(5)
+  })
+  it('the next line kept by one who may brings the list back to its limit, after a reload too', () => {
+    three()
+    full('u149', () => expect(setLeaveRemarks(leave(), 'Private', P)).toBe(true))
+    signInAs('kestrel')
+    const cap = ELOG.cap
+    ELOG.cap = 5
+    try { elogLoad(); logAction(null, 'by 149’s admin', { sect: 'day', date: D(15) }); elogFlush() } finally { ELOG.cap = cap }
+    expect(store.keys('elog:').map(k => (store.get(k, null) as any)).filter(r => r?.u === 'u149')).toHaveLength(5)
+    expect(kept(/^by 149/)).toHaveLength(1)
   })
 })
 

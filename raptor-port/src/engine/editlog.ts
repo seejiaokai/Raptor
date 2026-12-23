@@ -104,7 +104,7 @@ export const ELOG: { rows: ELogRow[]; cap: number; next: number } = { rows: [], 
 
 /* test and admin-sweep helper: the in-memory list emptied (the saved record follows on the next save). A sign-out
    no longer calls it (D336 (b)). */
-export function elogClear() { ELOG.rows.length = 0; ELOG.next = 1 }
+export function elogClear() { ELOG.rows.length = 0; ELOG.next = 1; OVER = [] }
 
 /* the calendar day of a day index of the week loaded NOW — taken at write time, so a week switch never moves it */
 export function dateOfDi(di: number | null | undefined): string | null {
@@ -247,6 +247,9 @@ const isoOk = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
    defensively and never written back: a row that will not read, or lacks its time, is left as it is and not read (only
    an explicit delete removes a row — plan §2.2); its id is its key's. The old whole-history record (`settings/elog`)
    is never read: the fold turns it into rows (elogConverter, state/settingsrows.ts). */
+/* the saved lines of the squadron in view past its limit, left by one who might not delete them (push): not read, and deleted
+   with the next line kept by one who may */
+let OVER: ELogRow[] = []
 export function elogLoad(): void {
   const rows: ELogRow[] = []
   for (const k of store.keys(ROW_PFX)) {
@@ -288,6 +291,7 @@ export function elogLoad(): void {
   }
   rows.sort(lineCmp)
   ELOG.rows.length = 0
+  OVER = rows.slice(0, -ELOG.cap)
   rows.slice(-ELOG.cap).forEach((r, i) => { r.seq = i + 1; ELOG.rows.push(r) })
   ELOG.next = ELOG.rows.length + 1
 }
@@ -571,6 +575,10 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     /* (noted once the save has taken it: a line the gate refuses was told nowhere, and an Undo must not follow it there) */
     if (r.step) noteStepUnit(r.step, u, r)
     HOOKS.elogKept(r)
+    /* (the list is trimmed only by one who may delete its lines: a line may be let into a squadron its giver holds no rights
+       in — D3461, D4418 — and the delete it then caused was refused, out of a press that had gone through) */
+    if (!HOOKS.elogUnitOk(UNIT)) return
+    for (const r of OVER.splice(0)) dropRow(r)
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)
   }
   if (DEFER && DEFER(keep)) return
