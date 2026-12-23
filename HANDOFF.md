@@ -20,6 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/confident-sanderson-020be3 -->
+### ALL WORK ON HIGH THINKING (D4486) — records and guides, waiting for his "merge live" — written 24 Dec 26 — verify before use
+- **What:** he asked what thinking level each job should use, then ruled: everything on high, extra only in a few listed cases, never max. D4486 replaces D4227 (low and medium by the job). Brought level: the general rulings page, the helper and debugging guides, the Codex guide, the cloud walks how-to's citation.
+- **Reads:** a fresh Opus (the rule, the replaced pair, the guides) and a fresh Fable in Astra's place (the guides), both on high; every find mended. Nothing owed (D3468: Astra reads the guide change once its allowance is back, 27 Dec, 5:58 am).
+- **Pick up here:** his "merge live" (working guides changed, so not a notes-only merge; no app code). After it: one line to every running chat (D4401). His personal instructions file still states the old rule: his to change (D2254).
+- **Open:** [CLOUD-WALK-THINKING], high as the project's default setting, for the chats he opens and perhaps cloud walks.
+- **Rulings:** D4486; next free D4487 (check every branch) · **Walk:** none, no app change · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/great-vaughan-580ecd -->
 ### CHAT 518 — the three look-back fix jobs (OIL, the published record, accounts) held, none started; both prompts for the work corrected — written 23 Dec 26, about 22:55 — verify before use
 - **The pages, the only ones to use:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (what each job waits for, the faults, which are still there, the opening lines) and `2026-12-23-look-back-walks-prompt.md` beside it (the seven later walks). They replace `D:/raptor-work/425/pending-chats-444-446.md`, `prompt-447-walks.md` there and chat 415's prompts 426 to 428, which the blocks of chats 480, 449 and 425 below may still name.
