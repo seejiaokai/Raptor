@@ -165,6 +165,19 @@ test('workflow traces the strict gate and proves the same trace after success or
   ])
 })
 
+test('on GitHub a part is ended well before the job is, so the log can say which one hung', () => {
+  const limit = /^const PART_LIMIT = process\.env\.GITHUB_ACTIONS \? (\d+) : /m.exec(readFileSync(new URL('./docsize-selftest.mjs', import.meta.url), 'utf8'))
+  assert.ok(limit, 'no limit for a part')
+  const minutes = job.map(line => /^ {4}timeout-minutes: (\d+)$/.exec(line)?.[1]).find(Boolean)
+  assert.ok(+limit[1] <= minutes * 60 / 2, `${limit[1]} seconds a part in a job of ${minutes} minutes`)
+})
+
+function copyTools() {
+  for (const name of ['docsize-reads.mjs', 'docsize-rulings.mjs', 'docsize.mjs', 'docsize-stale.mjs',
+    'readings.mjs', 'held-by-tests.mjs', 'backlog-archive.mjs'])
+    copyFileSync(new URL('./' + name, import.meta.url), join(root, name))
+}
+
 // Keep the real launcher, reads cases and closing code. Never run the full self-test here.
 function mini(args, fault = '') {
   const source = readFileSync(new URL('./docsize-selftest.mjs', import.meta.url), 'utf8')
@@ -173,15 +186,18 @@ function mini(args, fault = '') {
   const last = source.lastIndexOf('\nif (worker) {')
   assert.ok(start > 0 && reads > start && end > reads && last > end)
   const script = join(root, 'mini.mjs')
-  for (const name of ['docsize-reads.mjs', 'docsize-rulings.mjs', 'docsize.mjs', 'docsize-stale.mjs',
-    'readings.mjs', 'held-by-tests.mjs', 'backlog-archive.mjs'])
-    copyFileSync(new URL('./' + name, import.meta.url), join(root, name))
+  copyTools()
   writeFileSync(script, source.slice(0, start) + source.slice(reads, end) + `
+    // A hung case waits for a program it started. That program leaves its number, and stops by itself after a minute.
+    const hang = () => runCase(process.execPath, ['-e',
+      "require('node:fs').writeFileSync(process.argv[1], String(process.pid)); setTimeout(() => {}, 60000)", join(HERE, 'hung-' + process.argv[3])])
+    if (process.env.FAULT === 'hang' && process.argv[3] === '2') hang()
     console.log('outside the helpers')
     if (process.env.FAULT === 'launch')
       scenario('expected refusal', true, c => { process.execPath = join(c.dir, 'missing-node') })
     for (let i = 1; i <= 4; i++) reads('case ' + i, () => '')
     if (take()) {
+      if (process.env.FAULT === 'hang') hang()
       const answer = () => {
         if (process.env.FAULT === 'miss') {
           failed++
@@ -220,6 +236,7 @@ test('self-test parts keep every line once, run unshared code and close like the
   assert.deepEqual(single, ['outside the helpers', 'PASS  reads: case 1', 'PASS  reads: case 2',
     'PASS  reads: case 3', 'PASS  reads: case 4', 'PASS  fifth', '', 'selftest OK — every scenario behaved as designed.'])
   const words = ok(mini(parts)).trim().split('\n')
+  assert.deepEqual(words.splice(-3, 1), ['5 cases in 4 parts'], 'the count, just before the closing line')
   assert.equal(words.filter(l => l === 'outside the helpers').length, 4)
   assert.equal(words.at(-1), single.at(-1))
   assert.deepEqual(words.filter(l => l !== 'outside the helpers').sort(), single.slice(1).sort())
@@ -255,6 +272,86 @@ for (const [fault, reason] of [
 ]) test('self-test parts refuse ' + fault, () => red(mini(parts, fault), reason))
 
 test('self-test parts refuse an empty share', () => red(mini(['--parts', '6']), /Part 6: empty share/))
+
+test('a part that hangs is ended with all it started, its lines so far printed, and named', async () => {
+  const r = mini([...parts, '--limit', '10'], 'hang')
+  red(r, /^PASS  reads: case 1$/m)
+  assert.match(r.out, /^Part 1: not finished after 10 seconds, so it was asked to end, with all it had started\. It was in the case after its last line: PASS  reads: case 1$/m)
+  assert.match(r.out, /^Part 2: not finished after 10 seconds.*It had printed nothing\.$/m)
+  assert.match(r.out, /^PASS  reads: case 3$/m)
+  assert.match(r.out, /^PASS  reads: case 4$/m)
+  assert.match(r.out, /^2 cases in 2 parts\n\nSELFTEST FAILED/m)
+  for (const part of [1, 2]) {
+    const pid = +readFileSync(join(root, 'hung-' + part), 'utf8')
+    const alive = () => { try { return process.kill(pid, 0) } catch (e) { return e.code !== 'ESRCH' } }
+    for (let i = 0; alive() && i < 50; i++) await new Promise(done => setTimeout(done, 100))
+    assert.equal(alive(), false, 'the program part ' + part + ' waited for is still running')
+  }
+})
+
+// 2,147,484 seconds is past what the timer holds: it would go off at once and end a healthy run.
+test('a limit that is not whole seconds, or is longer than the timer can hold, is refused', () => {
+  for (const args of [['--limit'], ['--limit', '0'], ['--limit', 'x'], ['--limit', '2147484'], ['--slow', '3'], ['3']])
+    red(mini([...parts, ...args]), /Use --parts followed by/)
+})
+
+/* The ruling-merge cases that run the ruling mover to set themselves up. Each is the real case, run alone, with one
+   set-up run going wrong: it does its work and still fails, or it says it succeeded and did nothing. After a run that did
+   nothing, seven find nothing to commit (or no file to read) and stop. The rest passed as if it had run. */
+const setUps = [
+  ['a ruling moved to different areas on the two sides stops', 2],
+  ['an old row this side moved and the other side marked keeps BOTH changes', 2],
+  ['the other side alone moves a ruling between areas: it moves here too', 1],
+  ['retired there, its row changed here: stops', 1],
+  ['retired here, its short line rewritten there: the retirement stands, no false stop', 1],
+  ['a refused heading mid-merge names --short-text, and writes nothing', 1],
+  ['a merge whose result still owes hand work keeps it WRITTEN and names the work (the first real trial, 28 Sep 26)', 1],
+  ['a D-number filed on both sides with different text stops', 2],
+  ['the same ruling filed on both sides (a cherry-pick) stays one ruling', 2],
+].flatMap(([name, runs]) => Array.from({ length: runs }, (_, i) => ({ name, nth: i + 1 })))
+const passedAnyway = setUps.filter(c => /^(an old row this side moved|retired here|a D-number filed|the same ruling filed)/.test(c.name) && !(c.name.startsWith('an old row') && c.nth === 2))
+function planted(chosen, outcome) {
+  let source = readFileSync(new URL('./docsize-selftest.mjs', import.meta.url), 'utf8')
+  source = source.slice(0, source.lastIndexOf('\nif (worker) {'))
+  const change = (from, to) => {
+    const at = source.indexOf(from)
+    assert.ok(at > 0, from)
+    source = source.slice(0, at) + to + source.slice(at + from.length)
+    return at
+  }
+  change('\nfunction take() {\n', '\nfunction take() {\n  return false\n')
+  const at = change('function gitRulings(name, expectOk, build, check) {\n  if (!take()) return\n', `
+    const cases = new Map(), nothing = { status: 0, stdout: '', stderr: '' }
+    let nth, calls
+    function gitRulings(name, ...rest) { cases.set(name, rest) }
+    function alone(name, expectOk, build, check) {
+      const run = (...a) => ++calls === nth ? ${outcome} : real(...a)
+  `)
+  const mover = '  const run = (...a) => runCase(', here = source.indexOf(mover, at)
+  assert.ok(here > 0, mover)
+  const script = join(root, 'planted.mjs')
+  copyTools()
+  writeFileSync(script, source.slice(0, here) + mover.replace('run', 'real') + source.slice(here + mover.length) + `
+    for (const one of ${JSON.stringify(chosen)}) {
+      nth = one.nth
+      calls = 0
+      console.log('CASE')
+      try { alone(one.name, ...cases.get(one.name)) } catch (e) { console.log('STOPPED ' + e.message) }
+    }`)
+  const outs = ok(run(root, process.execPath, [script])).split(/^CASE\n/m).slice(1)
+  assert.equal(outs.length, chosen.length)
+  return outs.map((out, i) => ({ name: `${chosen[i].name}, set-up run ${chosen[i].nth}`, said: out.split('\n')[0] }))
+}
+
+test('each merge case whose set-up run failed stops there, before its result is committed', () => {
+  assert.equal(setUps.length, 13)
+  assert.deepEqual(planted(setUps, '{ ...real(...a), status: 1 }').filter(c => !/^STOPPED the set-up run .* failed/.test(c.said)), [])
+})
+
+test('a merge case that would pass without its set-up run says when that run did nothing', () => {
+  assert.equal(passedAnyway.length, 6)
+  assert.deepEqual(planted(passedAnyway, 'nothing').filter(c => !/^STOPPED the set-up run --rulings did nothing/.test(c.said)), [])
+})
 
 function startsIn(dir) {
   return readdirSync(dir).flatMap(file => readFileSync(join(dir, file), 'utf8').trim().split('\n')

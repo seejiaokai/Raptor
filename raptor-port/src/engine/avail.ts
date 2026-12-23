@@ -12,8 +12,10 @@ import { waveWindows, inpShow, shiftEvHard, seatIntime, scSeatHit, avSeatHit } f
 import { whoArr, rowRef, rowPlaces, XKEY, sentinelSeatOK, SENTINEL_JET_BAR } from './slots'
 import { keyDay, seatRow } from './keys'
 import { isoDayWords } from './weekstash'   // a function, called only at run time, so the import loop is safe
-/* busy windows [s,e] for one person on a day (fly/duty/sim/ground) */
-export function personBusy(d:any,id:any){
+/* busy windows [s,e] for one person on a day (fly/duty/sim/ground). `standbyFree` leaves out the hours he only stands by
+   (standbyRow below, and that standby's desk): he "can be planned for other thing" (owner D2065), so they close no wave to
+   him. Asked by the free-crew strip (availByWave); the Leave War does not ask, and reads them as busy (D2858). */
+export function personBusy(d:any,id:any,standbyFree?:any){
   const out:any[]=[];
   if(isSpecial(id))return out;                                  // sentinel never occupies anyone's time
   /* one push, so midnight-crossing and open-ended rows are handled the same way
@@ -21,7 +23,7 @@ export function personBusy(d:any,id:any){
   const add=(st:any,en:any,dflt?:any)=>{const w2=win(st,en,dflt); if(w2)out.push(w2);};
   const has=(r:any,who?:any)=>who===id||((r&&r.more)||[]).includes(id);
   (d.waves||[]).forEach((w:any)=>{const shift=isStandalone(w); w.formations.forEach((f:any)=>{ if(f.cx)return; f.aircraft.forEach((a:any)=>{
-    if(a.cx)return;
+    if(a.cx||(standbyFree&&standbyRow(w,f,a)))return;
     if(a.p===id||a.w===id){const to=parseHM(f.to); let ld=parseHM(f.ld);
       /* the step and dekit pads are VCONF's, not literals: both are editable on
          the Logic tab (0–240), and slotRules/events.ts/validate.ts all read them
@@ -44,7 +46,7 @@ export function personBusy(d:any,id:any){
   const sm=d.sims||{}; ['amt','oft'].forEach((k:any)=>(sm[k]||[]).forEach((o:any)=>{ if(o.cx)return;
     if(o.p===id||o.w===id||(o.pax||[]).includes(id)||has(o))
       add(parseHM(o.str),parseHM(o.end),VCONF.simLen); }));
-  (d.dutywaves||[]).forEach((dw:any)=>dw.rows.forEach((r:any)=>{ if(r.cx)return; if(has(r,r.id))add(parseHM(r.str),parseHM(r.end)); }));
+  (d.dutywaves||[]).forEach((dw:any)=>{ if(standbyFree&&dw.noconf&&!saDeskFlies(d,dw))return; dw.rows.forEach((r:any)=>{ if(r.cx)return; if(has(r,r.id))add(parseHM(r.str),parseHM(r.end)); }); });
   /* an ⓘ info-only row never occupies anyone's time — same reasoning as its
      skip in events.ts: shown, never checked (owner, 1 Sep 26) */
   (d.ground||[]).forEach((g:any)=>{ if(g.cx)return; if(g.info)return; if(has(g,whoId(g.who)))add(parseHM(g.str),parseHM(g.end)); });
@@ -53,13 +55,14 @@ export function personBusy(d:any,id:any){
   return out;
 }
 /* engaged = tasked anywhere that day; off = leave/DNIF that day */
-/* STANDING BY IS NOT A TASK, IN THE CREW LIST (owner D1120, 21 Oct 26 — "If the person is planned to be on standby which
-   is SC spare, BB, avalon, they should not be faded as they are available to be planned"). A row that only stands by:
+/* STANDING BY IS NOT A TASK, IN THE CREW LIST AND THE DAY'S FIGURES (owner D1120, 21 Oct 26 — "If the person is planned to be
+   on standby which is SC spare, BB, avalon, they should not be faded as they are available to be planned"). A row that only stands by:
    an SC SPARE (scSpare), or any row of an AVALON / BB wave (standalone + noconf) — never one that flies (its B or R typed,
    or its Flies tick: saFlies), which is a flight and so a task. An AVALON / BB desk (a duty block minted from that wave's
    template carries its noconf, waves.ts) is that standby's desk and stands by too. dayStandby maps each such man to the
-   kind he stands by for (the list's hover words); dayEngaged leaves those rows out only when asked (`standbyFree`, the
-   crew list's call) — the day's figures and the Leave War read the full "tasked" list, as before. */
+   kind he stands by for (the list's hover words); dayEngaged leaves those rows out only when asked (`standbyFree`) —
+   dayTasked asks, for the crew list and, since D2858 (26 Nov 26), for the day's figures; the Leave War does not, and reads
+   the full "tasked" list, as before. */
 export function standbyRow(w:any,f:any,a:any){return scSpare(w,f,a)||!!(w&&w.standalone&&w.noconf&&!(f&&f.cx)&&!(a&&a.cx)&&!saFlies(w,f,a));}
 export function dayStandby(d:any){const s=new Map();
   (d.waves||[]).forEach((w:any)=>(w.formations||[]).forEach((f:any)=>{if(f.cx)return;
@@ -128,9 +131,10 @@ export function dayOff(d:any){return dayAway(d).all;}
    Inputs page opens 06:00–18:00 and lands there by itself (D1372), one a scheduler moves → Unavail (D1357). On the Ground
    Programme its row made him tasked; under Unavailable it has none, and an all-day one is `off` instead. One body for the
    crew list's fade (palette-html.ts), the day panel's "Aircrew tasked" (html.ts) and the free-crew strip (availByWave),
-   so the three agree. NOT the ALL AVAIL crowd's `engaged` (leavewar/sync.ts — SANS on our programme), which keeps
+   so the three agree — a man only standing by is tasked in none of them (owner D2858: `standbyFree` is on unless a caller
+   turns it off). NOT the ALL AVAIL crowd's `engaged` (leavewar/sync.ts — SANS on our programme), which keeps
    dayEngaged: that crowd keeps every commitment out by itself. */
-export function dayTasked(d:any,standbyFree?:any){const s:any=dayEngaged(d,standbyFree);
+export function dayTasked(d:any,standbyFree:any=true){const s:any=dayEngaged(d,standbyFree);
   inputLinesOn(d.dt).forEach((i:any)=>{if(isAway(i)&&isPersonal(i.type)&&!awayAllDay(i)&&PEOPLE[i.person]&&!PEOPLE[i.person].special)s.add(i.person);});
   return s;}
 /* the date of a loaded day, from its label: its place in the loaded week (the Monday's own arithmetic — engine/verid.ts
@@ -162,7 +166,7 @@ export function availByWave(d:any){
        which is the same bug in a different corner. */
     const away=aw.tw[id]||[];
     if(!eng.has(id)&&(!away.length||!wins.length)){anyWave.push(id);return;}
-    const busy=personBusy(d,id).concat(away);
+    const busy=personBusy(d,id,true).concat(away);
     wins.forEach((w:any,i:any)=>{ if(!w.priorEmpty&&!busy.some(([bs,be]:any)=>bs<w.e&&be>w.s))byWave[i].push(id); });
   });
   byWave.forEach((a:any)=>a.sort(bySort)); anyWave.sort(bySort);
