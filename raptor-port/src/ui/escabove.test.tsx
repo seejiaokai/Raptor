@@ -276,6 +276,20 @@ describe('the layers the eye reads', () => {
     el.classList.remove('bar'); escRedraw()
     expect(el.style.zIndex, 'the panel again').toBe('413')
   })
+  /* (what leavewar/ui/raisedpop-css.test.ts held of the stylesheet's own rules, gone with them: his find of 2 Nov 26, the document viewer half
+     hidden behind a bid window, a press on its Close closing the bid window) */
+  it.each([['the document viewer', 'airpop'], ['the OIL question and its kin', 'airpop upconf-pop'], ['"No document"', 'airpop docconf-pop']])('%s, opened over a Leave War window that has risen over others, stands over it, and closes first', (_n, cls) => {
+    for (const up of [1, 70]) {
+      for (let i = 0; i < up; i++) win('w' + i)
+      const bid = put('<div class="bidsheet"></div>'); offs.push(escCloses(() => bid, () => { shut.push('bid'); bid.remove() }))
+      const pop = put(`<div class="${cls}"></div>`); offs.push(escCloses(() => pop, () => { shut.push('pop'); pop.remove() }))
+      const own = cls === 'airpop' ? 460 : cls.endsWith('upconf-pop') ? 470 : 472, z = (n: HTMLElement) => Number(n.style.zIndex)
+      expect(z(bid), 'the premise: it has risen').toBeGreaterThan(up > 1 ? 472 : 411)
+      expect(z(pop) || own).toBeGreaterThan(z(bid))
+      press(); expect(shut).toEqual(['pop']); press(); expect(shut).toEqual(['pop', 'bid'])
+      offs.splice(0).forEach(f => f()); document.body.innerHTML = ''; shut = []; _resetFloatWins()
+    }
+  })
   it('…also where a Leave War window was opened after the bar, and a movable window over that: the bar is still over the window', () => {
     const el = put('<div class="chgwin bar"></div>')
     offs.push(escCloses(() => el, () => {}, null, { id: 'chg', win: true }))
