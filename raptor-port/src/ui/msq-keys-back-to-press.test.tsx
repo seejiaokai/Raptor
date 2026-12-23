@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+/* A WINDOW OPENED WITH THE CARET IN A SCHEDULE BOX GIVES THE KEYS BACK TO THE BUTTON THAT OPENED IT (the blind read of 23 Dec 26). The press leaves the
+   box first and then acts (ui/textedit.ts boxToLeave), so as the window opened nothing had the keys, and it remembered nobody: closed, the keys
+   were nowhere and the next Tab began at the board's first stop. */
+import '../ui/escape'
+import { afterEach, describe, expect, it } from 'vitest'
+import { act } from '@testing-library/react'
+import { withThird } from '../test-support/msq-world'
+import { $, app, escape, guardTeardown, openBoard, settle } from '../test-support/msq-guard-testkit'
+import { notify } from '../state/store'
+import { AIRKEY, DAYPOP, INSIGHTS, setDayPop } from './pops'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+withThird()
+afterEach(guardTeardown)
+/* a mouse's press as a browser makes it: mousedown moves the keys to a button unless refused, then the click */
+const mouse = async (el: HTMLElement) => {
+  await act(async () => {
+    const o = { bubbles: true, cancelable: true, button: 0, detail: 1 }
+    el.dispatchEvent(new PointerEvent('pointerdown', { ...o, pointerId: 1, pointerType: 'mouse', isPrimary: true }))
+    if (el.dispatchEvent(new MouseEvent('mousedown', o))) el.focus()
+    el.dispatchEvent(new PointerEvent('pointerup', { ...o, pointerId: 1, pointerType: 'mouse', isPrimary: true }))
+    el.dispatchEvent(new MouseEvent('mouseup', o)); el.dispatchEvent(new MouseEvent('click', o))
+  })
+  await settle()
+}
+const box = () => $('#schedBoard')!.querySelector<HTMLInputElement>('input[data-bfld]')!
+const WINDOWS = [
+  ['Traffic', '[data-air]', () => AIRKEY],
+  ['the day details', '[data-dayinfo], .dinfobtn', () => DAYPOP],
+  ['Insights', '#sbInsights', () => INSIGHTS || null],
+] as const
+describe.each([['the keys nowhere', 'none'], ['the caret in a box, nothing typed', 'held'], ['a time typed and not saved', 'typed']] as const)('%s', (_n, how) => {
+  it.each(WINDOWS)('%s, opened by a mouse and closed by Escape', async (_w, sel, up) => {
+    await app(); await openBoard()
+    const btn = () => $('#schedBoard')!.querySelector<HTMLElement>(sel)!
+    expect(!!btn(), 'the premise: its button').toBe(true)
+    if (how !== 'none') await act(async () => box().focus())
+    if (how === 'typed') await act(async () => { box().value = '0333'; box().dispatchEvent(new Event('input', { bubbles: true })) })
+    await mouse(btn())
+    expect(up() != null, 'the premise: open').toBe(true)
+    await escape()
+    expect(up() ?? null).toBe(null)
+    const a = document.activeElement as HTMLElement
+    expect(a.matches(sel), 'the keys on ' + a.outerHTML.slice(0, 90)).toBe(true)
+  })
+})
+it('a later window opened with the keys nowhere is not given the button of an earlier press', async () => {
+  await app(); await openBoard()
+  await act(async () => box().focus())
+  await mouse($('#schedBoard')!.querySelector<HTMLElement>('[data-air]')!)
+  await escape()
+  await act(async () => { (document.activeElement as HTMLElement).blur() })
+  await act(async () => { setDayPop(0); notify() }); await settle()
+  expect(DAYPOP, 'the premise: open').toBe(0)
+  await escape()
+  expect(document.activeElement).toBe(document.body)
+})

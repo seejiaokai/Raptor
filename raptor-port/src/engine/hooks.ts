@@ -181,6 +181,9 @@ export const HOOKS = {
      mount, the same way store.ts's wireStore() wires editMode/render*.
      `moved`: closed by a change of squadron, so a reason half typed is lost, and he is told. */
   closeBoardDialogs: (_moved?: boolean): void => {},
+  /* THE SQUADRON IN VIEW IS ABOUT TO BE LEFT (state/store.ts switchUnit), its week still loaded: a Traffic line half typed, which stands in the
+     day already, is put back and he is told. The Traffic window wires it (ui/Modals.tsx AirPop). */
+  putTrafficBack: (): void => {},
   /* VIEW STATE THAT ADDRESSES ROWS BY KEY has to ride the same renumbering
      the amendment book and the edit log do (keys.ts). This was RMKOPEN — the
      single empty remarks box a phone user asked back — until the owner made

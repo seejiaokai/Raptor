@@ -194,3 +194,13 @@ it('D4338 the controls: Delete still takes such a leave, and Refuse with a bid w
   expect(del(at(M)).went).toBe(true)
   expect(war()).toEqual([])
 })
+it('D4410 a refused afternoon beside a morning filed on the Inputs page: Approve takes it, so it is offered; a day of filed leave alone offers nothing', () => {
+  signInAs('saber')
+  expect(setCell(P, M, 'LL*', { remarks: 'Trip' })).toBe(true)
+  expect(setBidStates(at(M), 'refused').decided).toBe(1)
+  file({ type: 'OL', half: 'am', allday: false, s: 0, e: 720 })
+  file({ type: 'OL', date: 'Jul 21', allday: true, s: 0, e: 1439 })
+  expect([decidableIn(at(M)), decidableIn(at(T))]).toEqual([1, 0])
+  expect(setBidStates(at(M), 'approved')).toMatchObject({ decided: 1, skipped: 0 })
+  expect(war()).toEqual(['LL Trip'])
+})

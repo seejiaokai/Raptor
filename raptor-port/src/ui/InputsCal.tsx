@@ -61,7 +61,7 @@ import { AskCard } from './AskCard'
 import { cardOf, cardWhen, cxSays, lateNoteOf } from './inputcard-model'
 import { cutParts, dayWord, lateWord } from './sanscal-model'
 import { FloatWin } from './FloatWindow'
-import { bringForward } from './winorder'
+import { bringForward, openInputWindow } from './winorder'
 import { WD } from './daysfmt'
 import { landOn, markLand, paintLand } from './lift'
 import { edgeAutoScroll, findScroller } from './edgescroll'
@@ -470,7 +470,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
   const tapEntry = (entry: any) => {
     if (entry.kind === 'input') {
       const r = INPUTS.find((x: any) => x.iid === entry.iid)
-      if (r) { setInpEdit(r); notify() } // object resolve — never index
+      if (r) openInputWindow(r) // object resolve — never index
       return
     }
     showDay(entry.fromIso)
@@ -902,7 +902,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
     const kindWord = !kind ? undefined
       : kind.kind === 'nf' ? 'No fly'
         : (kind.kind === 'ph' ? 'Public holiday' : 'Off day') + (name && !/^(ph|off day|off)$/i.test(name.trim()) ? ' · ' + name : '')
-    const openInput = (r: any) => { setInpEdit(r); notify() }
+    const openInput = openInputWindow
     /* DELETE on a line removes that input — ASKING FIRST (D621): a key pressed by a slip must not take a man's leave
        away. Only where its reader may delete it (the write path's own rule, perms.ts — the screen mirrors it and says
        who can); the question is put under the line, and Escape puts it away without closing the day. */

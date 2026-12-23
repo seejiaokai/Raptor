@@ -4840,6 +4840,7 @@ export function Matrix() {
       {who && whoPerson && createPortal(
         <PersonWindow
           key={`${who.id}|${who.since ?? ''}`}
+          asked={who}
           person={whoPerson}
           since={who.since}
           hasRow={people.some(p => p.id === who.id)}

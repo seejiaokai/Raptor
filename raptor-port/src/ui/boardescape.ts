@@ -6,7 +6,8 @@
    closes it. A box he has typed nothing in takes the press too, and is only left (as it always was; D4258's own test holds
    it). One he typed in and saved with Enter, or put back by hand, is done with: the board closes at once (walk W1's E-02,
    23 Dec 26 — a time saved with Enter took the next Escape for itself). The board's search box has nothing to put back, so Escape there only leaves it (its words, and the
-   highlight they make, stay).
+   highlight they make, stay). A drop-down (a wave's name, a sign-off) the same; a switch or a tick box is a button, and the board closes:
+   taken for boxes he types in, neither answered Escape at all (the read of 23 Dec 26).
    AND ONLY WITH NOTHING OVER THE BOARD. Every window, sheet and menu that can lie over it answers its own Escape, or
    ignores it, first: a window that closes on Escape (ui/sheetfocus.ts), a question sheet, the ⋯ menu, a
    date box's calendar, and since 3 Nov 26 the Traffic and day-details windows and the small menus of + Block, Templates,
@@ -23,7 +24,7 @@
    where it was when the board opened, if that is still on the page (SchedBoard.tsx). */
 import { SBDAY, CURPAGE } from '../state/view'
 import { windowOverSchedule } from './pops'
-import { STOPS, doneWith, escUp, inNewer, topSheet } from './sheetfocus'
+import { STOPS, doneWith, escUp, inNewer, topSheet, typingBox } from './sheetfocus'
 import { closeScheduler } from './board'
 
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
@@ -42,7 +43,8 @@ export function boardEscapeWants(target: EventTarget | null): Want {
     if (t.closest('.floatwin')) return ''        // the keys inside a movable window: its Escape (the code read of chat 165)
     if (t.id === 'searchB' && t.closest('#schedBoard')) return 'leave'
     const box = t.closest<HTMLElement>(TYPING) ?? (t.isContentEditable ? t : null)
-    if (box) return doneWith(box) ? 'close' : ''
+    if (box?.matches('select')) return 'leave'
+    if (box) return !typingBox(box) || doneWith(box) ? 'close' : ''
   }
   return 'close'
 }

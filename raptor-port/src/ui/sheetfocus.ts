@@ -28,6 +28,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { blocks, drawnAt, drawOrder, frameOf } from './layers'
 
+/* WHO HAS THE KEYS AS A THING OPENS, to be given them back as it closes. A control pressed with the caret in a schedule box leaves the box first, then
+   acts (ui/textedit.ts boxToLeave), so by then nothing has them: it is the control pressed, named by that press for as long as it acts. Its redraw
+   may have replaced it, so it is found again by its marks (`locate`). Never focused: only what opens asks (the read of 23 Dec 26) */
+let pressed: (() => HTMLElement | null) | null = null
+export function pressActs(control: HTMLElement | null, act: () => void): void {
+  const mine = pressed = control ? locate(control) : null
+  try { act() } finally { setTimeout(() => { if (pressed === mine) pressed = null }, 0) }
+}
+export function keysNow(): HTMLElement | null {
+  const n = typeof document === 'undefined' ? null : document.activeElement
+  return n instanceof HTMLElement && n !== document.body ? n : pressed?.() ?? null
+}
+
 let lastJoined = 0
 /** ONE COUNT for everything Escape can close (the one list, below) */
 export const nextTurn = (): number => ++lastJoined
@@ -37,8 +50,7 @@ export const nextTurn = (): number => ++lastJoined
    to it: a button of a menu or a window that goes as this one opens leads on to where that one would have given them */
 interface Turn { at: number; keys: HTMLElement | null; back: (() => HTMLElement | null) | null }
 const turnOf = (open: unknown): Turn & { open: unknown } => {
-  const n = typeof document === 'undefined' ? null : document.activeElement
-  const keys = n instanceof HTMLElement && n !== document.body ? n : null
+  const keys = keysNow()
   if (!keys) return { open, at: nextTurn(), keys, back: null }
   const its = locate(keys), round = [...escs].reverse().find(x => x.box()?.contains(keys))
   const on = round ? round.back ?? (round.from ? locate(round.from) : null) : null
@@ -131,7 +143,7 @@ export function useSheetFocus(box: RefObject<HTMLElement | null>, open = true, f
   useEffect(() => {
     const el = box.current
     if (!open || !el) return
-    const before = document.activeElement as HTMLElement | null
+    const before = keysNow()
     /* where the keys were, found again by its marks once a string redraw has replaced it ([WINDOWS-KEEP-KEYS]'s leftover,
        5 Nov 26): the answer to a question redraws the schedule behind it — the box or button the keys were on is a new
        one by the time the sheet closes, and they were given back to nothing */
@@ -293,7 +305,7 @@ function front(): { entry: EscEntry; box: HTMLElement } | null {
    (`change`, the browser's own word that what is in a box is settled: Enter in a one-line box, or leaving it, which is when the Scheduler
    Board saves). A box that saves by a way of its own says what stands instead (`data-stands`: the Leave War's figures and grade names) */
 const TICKS = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/
-const typingBox = (n: HTMLElement): boolean => n.tagName === 'TEXTAREA' || n.isContentEditable || n.matches('[contenteditable=""],[contenteditable="true"]')
+export const typingBox = (n: HTMLElement): boolean => n.tagName === 'TEXTAREA' || n.isContentEditable || n.matches('[contenteditable=""],[contenteditable="true"]')
   || (n.tagName === 'INPUT' && !TICKS.test((n as HTMLInputElement).type))
 const isSearch = (n: HTMLElement): n is HTMLInputElement => n.tagName === 'INPUT' && (n as HTMLInputElement).type === 'search'
 const wordsOf = (n: HTMLElement): string => (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' ? (n as HTMLInputElement).value : n.textContent ?? '')
@@ -479,7 +491,7 @@ export function useEscWindow(box: RefObject<HTMLElement | null>, open: boolean |
   useEffect(() => {
     if (!open) return
     const el = box.current
-    const was = document.activeElement as HTMLElement | null
+    const was = keysNow()
     const back = was && was !== document.body && was.isConnected && !(el && el.contains(was)) ? locate(was) : null
     const off = escCloses(() => el, () => {
       const a = document.activeElement as HTMLElement | null

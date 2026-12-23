@@ -1356,6 +1356,7 @@ function enterWeek(v: any): void {
 export function switchUnit(unit: string): void {
   if (!isUnitId(unit)) throw new Error(`switchUnit: not a unit id: ${unit}`)
   if (unit === UNIT) return
+  HOOKS.putTrafficBack()
   leaveWeek()
   // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the unit left keeps its planning calendar as saving stores it (keys set to undefined dropped), the same image a reload of that unit reads; structuredClone would keep them
   const keptPucks = JSON.parse(JSON.stringify(PLANPUCKS))

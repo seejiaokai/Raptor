@@ -1961,7 +1961,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   the Input window's own). `useStands` — anything else a component draws. `escCloses` — what is drawn from strings. On the Leave War
   `lwEscCloses` (`lwescape.ts`), on the Tracker `useTrkWindow`. A thing drawn in the page's own flow says `inPlace` and has no layer.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
-  too), or come to show something else (another date, another input), last. What hangs inside a thing goes before it. Out of sight it is passed
+  too), come to show something else (another date, another input, another new input), or asked for again while it was up, last: a door to an
+  input's window is `winorder.ts openInputWindow`, a Leave War window that leaves the grid working says what it was asked for (`Sheet` `asked`).
+  What hangs inside a thing goes before it. Out of sight it is passed
   over, not forgotten, so it holds no press back. **One answer to "can this be seen now?"** (`inSight`), asked by the list, by what holds Tab and
   by the tests' checker; a page that hides a part of itself by its stylesheet says so there (`hidesPart`: the Tracker's Info panel behind its
   Flow chart on a narrow screen).
@@ -1972,7 +1974,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   by hand, owns nothing. A box that keeps its own unsaved words says what stands (`data-stands`) and is told `lw-revert`; any other is offered the
   press, and if it does nothing with it what is in front closes. A search box with words in it is emptied first.
 - **Tab is kept by what takes the page away:** whatever draws a shade (`layers.ts blocks`), said nowhere else, and a movable window opened over such a
-  thing. A movable window over the working page keeps none (D641). As such a thing closes the keys go back to what had them as it opened.
+  thing. A movable window over the working page keeps none (D641). As such a thing closes the keys go back to what had them as it opened:
+  `keysNow`, which is the button pressed where the press had to leave a schedule box first (`textedit.ts`, `pressActs`).
 - **What is carried in the hand** (`escHeld`: a puck, a row, a section, a bar, a note, a man on a note, a heading of Quals, a row of the Leave War, a
   grade; a run of dates, a block of days, months being swept, anything pressed on the Tracker's chart; every file that follows a pointer says so in
   `escape-rollcall.test.ts`) answers Escape before everything: it goes back, and letting go then writes and presses nothing (D1581). To put a carry back from anywhere

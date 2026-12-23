@@ -66,7 +66,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { frontWin, holdPageScroll, phoneLayout, titleRoom, useFloatWin, useIsFront } from './floatwin'
 import { forward, pressForward, winBox, setWinBox, takeBeside } from './winorder'
-import { escCloses, nextTurn } from './sheetfocus'
+import { escCloses, keysNow, nextTurn } from './sheetfocus'
 import { putBack, refit } from './kbscroll'
 import { useVersion } from './useStore'
 import { notify } from '../state/store'
@@ -225,7 +225,7 @@ export function FloatWin({ id, title, shows, sub, onClose, testid, className, re
     void askDiscard({ forms, at }).then(go => { if (go) closeRef.current() })
   }
   useLayoutEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
+    const opener = keysNow()
     const n = el.current
     /* a bystander never joins the windows' order (it stands behind the app's own windows — the re-walk of chat 165,
        W19 (c2): in front of the order yet answering Escape only with the keys in it, it left ALL AVAIL deaf); opened by
@@ -259,7 +259,7 @@ export function FloatWin({ id, title, shows, sub, onClose, testid, className, re
      another date pressed on a calendar, another input in a list, changes what the window already up shows. He asked for it, so it comes
      forward and the next Escape is its own; it stayed behind the window he had opened since, and that one closed. What a window shows is what
      its title says, or `shows`. Read once the page has settled: the input window puts its first record back in the same go where a question must be
-     answered before it is replaced (InputWindow.tsx). The same date pressed again changes no title: its door brings it forward (winorder.ts) */
+     answered before it is replaced (InputWindow.tsx). The same date, or the same input, pressed again changes nothing here: its door brings it forward (winorder.ts) */
   const what = shows ?? title, shown = useRef({ was: what, now: what })
   useLayoutEffect(() => {
     const s = shown.current

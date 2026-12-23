@@ -4,6 +4,7 @@
    the model value, and contenteditable drift is healed in place from the
    model rather than by a rebuild. */
 import './armescape'
+import { pressActs } from './sheetfocus'
 import { DAYS } from '../engine/data'
 import { txtGet, txtSet, TIME_TXT } from '../engine/slots'
 import { inpById, inpTimeText, remarksTyped } from '../engine/inputs'
@@ -222,7 +223,10 @@ if (typeof document !== 'undefined') {
     if (!a) return
     e.stopImmediatePropagation(); e.preventDefault()
     again = true
-    try { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) } finally { again = false }
+    /* (what it opens gives the keys back to it: nothing has them by then, sheetfocus.ts keysNow) */
+    try {
+      pressActs((e.target as HTMLElement).closest<HTMLElement>(CONTROL), () => { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) })
+    } finally { again = false }
   }, true)
 }
 

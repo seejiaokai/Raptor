@@ -119,7 +119,7 @@ export function ReqPanel({ pick, include, onInclude, onClose }: {
 
   const fig = num === '' ? 'One figure' : both ? `${+num} and ${+num}` : String(+num)
   return (
-    <Sheet testid="req-panel" label="Required figures for the picked days" onClose={onClose} modal={false}
+    <Sheet testid="req-panel" label="Required figures for the picked days" onClose={onClose} modal={false} asked={pick}
       count={{ boxes: changedBoxes([num, mode], ['', 'days']) }}>
       <div className="bidsheet-hd">
         <span className="who" data-testid="req-panel-title" data-card-name={cardTitle}>{title}</span>

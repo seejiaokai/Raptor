@@ -455,8 +455,8 @@ export function BidPicker({
     const asked = cellsOf(null)
     const { out: res, blocked } = tried(asked.map(c => c.date), () => setBidStates(asked, bid))
     if (blocked) return setMoveErr(blocked)
-    const { decided, skipped, why } = res
-    if (decided > 0 && !skipped) return onClose()
+    const { decided, skipped, already, why } = res
+    if (decided > 0 && !skipped && !already) return onClose()
     /* …SOME OF IT DONE AND SOME LEFT: the window stays and says so in the drag window's own words (a range acts as a drag,
        D335, D4273; the walk of 23 Dec 26, N-05). It closed without a word, and he believed every day was refused */
     if (decided > 0) return setMoveErr(decidedWords(res, bid, bid !== 'approved' && why.some(isWeekWhy) ? keptByWeek(asked) : null, w => w.join('. ')))

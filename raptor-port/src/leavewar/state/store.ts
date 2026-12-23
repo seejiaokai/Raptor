@@ -6702,14 +6702,14 @@ export function moveCells(cells: { personId: string; date: string }[], dayDelta:
 /** WHAT A DECIDE OF THESE DAYS WOULD ANSWER — the number of days on which `setBidStates` would find something to
  *  decide, asked without writing (the final reads, Fable 4 / Astra 2, both blind, 27 Sep 26: with a range picked from a
  *  day holding no bid, the one-day sheet drew no Decide, though D335 widens Decide to the range). The same eligibility
- *  `setBidStates` applies: the admin, at any time; a bid (live, or the day's shown one), or a leave the war approved
- *  that may be sent back. */
+ *  `setBidStates` applies: the admin, at any time; a bid (a refused half too, whatever holds the other: Approve takes it,
+ *  D4410), or a leave the war approved that may be sent back. */
 export function decidableIn(cells: readonly { personId: string; date: string }[]): number {
   if (!canDecide(state.role)) return 0
   let n = 0
   for (const { personId, date } of cells) {
     if (!warHolding(state.wars, date)) continue
-    if (liveRequestsOn(listAt(personId, date), 'full').length || mainAt(personId, date)?.kind === 'request' || warLeavesAt(personId, date).length) n++
+    if (listAt(personId, date).some(r => r.kind === 'request') || warLeavesAt(personId, date).length) n++
   }
   return n
 }

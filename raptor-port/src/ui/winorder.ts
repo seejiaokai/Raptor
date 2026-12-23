@@ -6,6 +6,7 @@
 import { notify } from '../state/store'
 import { frontWin, raiseWin, type FloatBox } from './floatwin'
 import { escGone, windowsUp } from './sheetfocus'
+import { INPEDIT, setInpEdit } from './pops'
 
 /* where he left each window, by its id — module state, never component state: the page behind re-renders on every
    keystroke, and component state would throw a window back to its corner mid-drag (floatwin.ts) */
@@ -29,6 +30,22 @@ export const pressForward = (id: string): void => { forward(id) }
  *  is never named in front. */
 export function bringForward(id: string): void {
   if (forward(id)) notify()
+}
+/** THE ONE DOOR TO AN INPUT'S OWN WINDOW, from a card, a row or a bar. Another input shown brings the window forward by itself (FloatWindow.tsx
+ *  `shows`); the one it shows already changes nothing in it, so it is brought forward here: pressed again on its day, it stayed behind that
+ *  day and the press looked dead (the read of 23 Dec 26). Another input waits for "lose them?" where he typed, and the window behind it stays */
+export function openInputWindow(r: any): void {
+  const again = !!r && !!INPEDIT && (r === INPEDIT || (r.iid != null && r.iid === INPEDIT.iid))
+  setInpEdit(r); notify()
+  if (again) bringForward('inputedit')
+}
+/** WHICH NEW INPUT the window shows (`shows`): each "+ Input" makes a record of its own, with no id yet. Never its date, which he changes in it */
+const NEWS = new WeakMap<object, string>()
+let news = 0
+export function newNo(seed: object): string {
+  let n = NEWS.get(seed)
+  if (!n) NEWS.set(seed, n = `new${++news}`)
+  return n
 }
 /** IS THIS MOVABLE WINDOW UP? — read only (the guard rail's table, ui/guard.ts — plan §3.2 (a)). A FloatWin joins the
  *  order in its own layout effect and leaves it as it unmounts, so for this frame "up" is "drawn"; a bystander window

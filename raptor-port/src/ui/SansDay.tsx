@@ -31,9 +31,9 @@ import { sansCommittedOn } from '../state/flyplan'
 import { flyAnswer, ownDayFacts, useWarFacts } from '../leavewar/sync'
 import { todayIso } from '../engine/editlog'
 import { FloatWin } from './FloatWindow'
-import { bringForward, openBeside } from './winorder'
+import { bringForward, openBeside, openInputWindow } from './winorder'
 import { puck } from './html'
-import { setDaysWin, setInpEdit } from './pops'
+import { setDaysWin } from './pops'
 import { maySansAdd, openSansAdd, noSansAircrew } from './sansadd'
 import { sansNextDay } from './inputedit'
 import { isoDayWords } from '../engine/weekstash'
@@ -85,7 +85,7 @@ export function SansDay({ iso, hi, onClose }: {
 
   const reqText = (s: 'p' | 'w') => a.reqFrom[s] === 'nf' ? 'NF' : a.req[s] === null ? '–' : String(a.req[s])
   const dash = (v: number | null) => v === null ? '–' : String(v)
-  const open = (r: any) => { setInpEdit(r); notify() }
+  const open = openInputWindow
 
   const line = (e: SansEntry & { why?: string }) => {
     const iid = String(e.r.iid)

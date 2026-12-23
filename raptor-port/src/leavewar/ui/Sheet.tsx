@@ -560,6 +560,7 @@ export function Sheet({
   narrow,
   full,
   modal = true,
+  asked,
   page = false,
   showOnly = false,
   count = null,
@@ -601,6 +602,9 @@ export function Sheet({
    *  window refuses the press (ui/guard.ts, the `lwshow` row). Two sheets carry it — a leave filed on the Inputs page and
    *  an OIL award (BidPicker.tsx); a sheet added later carries it only on his ruling (the roll-call's R3 and R8). */
   showOnly?: boolean
+  /** WHAT IT WAS ASKED FOR, a new value at each asking (the days dragged, the name pressed) and the same one at a redraw: a window that leaves the grid
+   *  working and is asked for again, up already, comes to the front (his D2112, D4258; the app's own windows, ui/FloatWindow.tsx) */
+  asked?: unknown
   /** WHAT A DOOR WOULD LOSE OF IT (G1-1 — his D3349, D3613 Q-A: "a Leave War sheet that loses its words" is a form): its
    *  boxes filled or changed since it opened, from the sheet's own state, given on every draw; none (the default) for a
    *  sheet that holds nothing a close drops — it only shows, or saves as it changes or as it closes (Q-G). */
@@ -728,6 +732,12 @@ export function Sheet({
   /* A WINDOW THAT LEAVES THE GRID WORKING COMES FORWARD WHEN IT IS PRESSED, as the app's movable windows do (ui/FloatWindow.tsx; his D641,
      D2112): Selected days, Required, a man's window and Grades, opened before the Calendar, stayed behind it however often they were pressed.
      One that blocks has nothing newer beside it but what opened over it, and keeps its place. */
+  const askedFor = useRef(asked)
+  useLayoutEffect(() => {
+    if (askedFor.current === asked) return
+    askedFor.current = asked
+    if (!modal) escToTop(`lw-${turn}`)
+  }, [asked, modal, turn])
   const pressed = modal ? undefined : (e: React.PointerEvent) => { if (e.currentTarget.contains(e.target as Node)) escToTop(`lw-${turn}`) }
   /* TAB STAYS IN THE SHEET (the absence-record re-test, W5-F3, 26 Sep 26 — found by the orders walker). The scrim
      keeps a MOUSE off the war behind an open sheet; the keyboard was never held — Tab walked out to the Period picker,

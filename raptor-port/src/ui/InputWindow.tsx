@@ -5,7 +5,7 @@
    ui/inputedit.tsx, imported from there. Nothing in them was reworded. */
 import { cxOf, cxWhy, cxSays } from './inputcard-model'
 import { FloatWin } from './FloatWindow'
-import { bringForward } from './winorder'
+import { bringForward, newNo } from './winorder'
 import { holdPageScroll } from './floatwin'
 import { placedLineOf } from './placedline'
 import { PeoplePick, PlaceholderGroup } from './PeoplePick'
@@ -1672,7 +1672,7 @@ export function InputEditor() {
     </div>
   )
   if (win) return (<>
-    <FloatWin id="inputedit" title={(isNew ? 'New input' : who) + (when ? ' · ' + when : '')} shows={isNew ? 'new' : String(r?.iid)} testid="win-inputedit" className="inpedwin" onClose={askClose}
+    <FloatWin id="inputedit" title={(isNew ? 'New input' : who) + (when ? ' · ' + when : '')} shows={isNew ? newNo(r) : String(r?.iid)} testid="win-inputedit" className="inpedwin" onClose={askClose}
       mark={cxMark || undefined}>
       <div id="inpEditPop" className="inpedbox inped-win" ref={box}>
         {moveBand}

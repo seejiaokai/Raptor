@@ -117,10 +117,12 @@ function dock(p: HTMLElement): void {
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one man's figures and his leave, drawn to its drawings for an admin, his own or another man's; the branches are who is reading — split, the three could drift from the drawings of record
-export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
+export function PersonWindow({ person, since, asked, hasRow, onClose, onOil, onGo }: {
   person: Person
   /** the moment he last opened his own window before this visit (0 — never); null where nothing is new: another man's */
   since: number | null
+  /** the press that asked for it (Sheet.tsx `asked`) */
+  asked?: unknown
   /** he has a row on the grid — where a leave line can take the grid (a SANS man while SANS is off has none: B12) */
   hasRow: boolean
   onClose: () => void
@@ -232,7 +234,7 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
   const yearWords = (p: YearPick) => (p.ahead ? `${p.year} and ahead` : String(p.year))
 
   return (
-    <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false}>
+    <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false} asked={asked}>
       <div className="bidsheet-hd">
         <span className="who" data-testid="pw-name">{name}</span>
         <SheetX testid="pw-close" label="Close" />

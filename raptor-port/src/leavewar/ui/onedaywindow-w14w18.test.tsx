@@ -137,6 +137,24 @@ describe('Approve and Refuse over a picked range say which days they left (D335,
     click('decide-refuse')
     expect(el('shift-problem').textContent).toBe(drag)
   })
+  it('a day of the range already approved: said, as the drag window says it, and the window stays', () => {
+    world()
+    approved(FRI, 'LL'); expect(setCell(man(), THU, 'OL')).toBe(true)
+    render(<Matrix />)
+    dragOver(THU, FRI)
+    click('sel-approve')
+    const drag = el('sel-note').textContent!
+    expect(drag).toBe('1 decided. 1 already approved.')
+    cleanup()
+    expect(setBidStates([{ personId: man(), date: THU }], 'pending').decided).toBe(1)
+    render(<Matrix />)
+    fireEvent.click(cell(THU))
+    pick(FRI)
+    click('decide-approve')
+    expect(leaveInputsAt(man(), THU).filter(r => r.lw)).toHaveLength(1)
+    expect(has('bid-picker'), 'the window stays to say so').toBe(true)
+    expect(el('shift-problem').textContent).toBe(drag)
+  })
   it('every day of the range decided: nothing to say, and the window closes', () => {
     world()
     /* two kinds, or the two days are one leave and there is no range to pick */

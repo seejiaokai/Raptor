@@ -10,6 +10,8 @@ import { validate, withOfficialWarn, versionFaceWarn } from '../engine/validate'
 import { isDraftVer } from '../engine/drafts'
 import { markEdit } from '../engine/publish'
 import { esc, afterSchedMutate, dayDisplaysOfficial, CURPAGE, DPREV } from '../state/view'
+import { HOOKS } from '../engine/hooks'
+import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { canEditSched } from '../state/auth'   // the schedule in view (step A — D2317: its templates follow it)
 import { notify } from '../state/store'
 import { dayInfoHTML, issuedFaceVer, withChipWorld, airFaceVer } from './html'
@@ -128,7 +130,7 @@ function airEdit() {
      step that took nothing back */
   const list = (g.traffic || []) as any[]
   if (list.length !== TRWAS.length || list.some((a, i) => a !== TRWAS[i])) markEdit(`tr:${+di!}.${+gi!}`, TRWAS.join(' · '), trText(g))
-  TRWAS =((g.traffic || []) as any[]).slice()
+  TRWAS = ((g.traffic || []) as any[]).slice()
   afterSchedMutate(); notify()
 }
 /* EACH CHANGED LINE WEARS ITS AMENDMENT'S MARK (his D3279, 4 Dec 26 — restating his D3278 of the same day, "Go" on the
@@ -190,7 +192,16 @@ function trPaintInPlace(body: HTMLElement, rows: TrRow[] | null, lines: any[]) {
 function trStands(body: HTMLElement) {
   body.querySelectorAll<HTMLInputElement>('[data-airi]').forEach((b, i) => { b.dataset.stands = String(TRWAS[i] ?? '') })
 }
+/* A LINE HALF TYPED AS THE SCHEDULE IN VIEW CHANGES SQUADRON, at midnight of his own move (his D2243 Q7; the read of 23 Dec 26). Each key goes straight into the
+   day, so the words went away with the old squadron's week as if saved: put back, and said. Not asked who may edit: by then he may not. */
+function putTrafficBack() {
+  const list = AIRKEY != null && AIRVER == null ? airGo()?.traffic as any[] | undefined : undefined
+  if (!list || list.length !== TRWAS.length || list.every((a, i) => a === TRWAS[i])) return
+  list.splice(0, list.length, ...TRWAS)
+  HOOKS.toast(SCHED_MOVE_WORDS, 'warn')
+}
 export function AirPop() {
+  useEffect(() => { HOOKS.putTrafficBack = putTrafficBack; return () => { HOOKS.putTrafficBack = () => {} } }, [])
   useVersion()
   const bodyRef = useRef<HTMLDivElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
