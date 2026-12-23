@@ -385,3 +385,25 @@ RU IN TIME 10.00 1000 ; - -!
 VL IN TIME BRIEF 1020 0900 ; -! -
 ```
 Tested apart, the lists having no room for them: `0900 VL 1000 RU 1100 TG`, three formations, each at its own time; RU with a rally in its R box; VL off 23:30 and RU 00:30 with `IN TIME 1600` (no note: 7½ hours); RU off 14:30 with `VL IN TIME 0900` and `IN TIME 0600` (no note).
+
+**After the first build (23 Dec 26, chat 560): what builder A met and the host settled.** Its report: `D:/raptor-work/560/a/report.md`.
+21. In a line that says IN TIME too, BRIEF, STEP or T/O with no time straight after it takes the nearest time before it, whatever words stand between (`1020H: MASS BRIEF`, his own example in D4458), unless IN TIME, a formation's name, a `+` or a comma stands between. Never the one straight after IN TIME.
+22. In a line that does not say IN TIME, a formation named straight before the word makes a list of that word's times, as one straight after it does: `VL T/O 1240 RU 1340`, `VL BRIEF 1020 RU 1100` put nobody in.
+23. A time straight after the word is the word's own. With none there, one straight before it is: `VL 1240 T/O RU 1000` has RU in at 10:00, VL at nothing. A formation that so starts its own words is cut off from the words before it.
+24. A count of ships between a name and its time counts as beside it: `VL 2-SHIP 0900, RU 4-SHIP 1000`.
+
+Agent's readings too, for the full rows and to tell him: 21 to 24. **Silent still, to tell him:** `VL IN TIME 0900 1000 RU` (both 09:00), `0900 IN TIME VL RU 1000` (both 10:00), `0900H: WX/NOTAMS + MASS BRIEF` (nobody), `VL IN TIME 0900, BRIEF 1020, RU 1120` (RU 11:20).
+
+```
+# points 21 to 24, same key
+1020H: MASS BRIEF, VL IN TIME 0900 ; 0900 -
+0900H: VL IN TIME, 1000H: RU IN TIME, 1020H: MASS BRIEF ; 0900 1000
+VL IN TIME, 1020H: MASS BRIEF ; -! -
+0900H: WX/NOTAMS + MASS BRIEF, VL IN TIME ; 0900 -
+0900H: VL IN TIME + WX/NOTAMS + MASS BRIEF ; 0900 -
+VL IN TIME 0900 MASS BRIEF ; 0900 -
+VL BRIEF 1020 RU 1100 ; - -
+VL T/O 1240 RU 1340 ; - -
+VL 1240 T/O RU 1000 ; - 1000
+VL 2-SHIP 0900, RU 4-SHIP 1000 ; 0900 1000
+```
