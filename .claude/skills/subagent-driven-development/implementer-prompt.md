@@ -44,8 +44,9 @@ Subagent (general-purpose):
     **While you work:** If you encounter something unexpected or unclear, **ask questions**.
     It's always OK to pause and clarify. Don't guess or make assumptions.
 
-    While iterating, run the focused test for what you're changing; run the
-    full suite once before committing, not after every edit.
+    While iterating, run the focused test for what you're changing; before
+    committing run the test files you touched, one at a time. The full suite is GitHub's
+    run of the pull request (D4430).
 
     The brief is the requirement, but check it against the code it touches:
     - A number the brief expects that disagrees with what you measure: report

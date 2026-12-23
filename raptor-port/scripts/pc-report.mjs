@@ -98,7 +98,7 @@ export function inWords(s) {
   const one = x => `  ${long(x.min)} — ${x.who}: ${String(x.what ?? '').slice(0, 110)}`
   if (!s.had.by.length) say('', 'Nobody had the whole PC to themselves.')
   else {
-    say('', `Had the whole PC: ${long(s.had.min)} of ${long(min(s.now - s.since))}`, ...s.had.by.map(x => `  ${x.who} — ${x.min} min`))
+    say('', `Had the whole PC: ${long(s.had.min)} of ${long(min(s.now - s.since))}`, ...s.had.by.map(x => `  ${x.who} — ${long(x.min)}`))
     say('Why:', ...Object.entries(s.had.reasons).map(([why, n]) => `  ${long(n)} — ${WHY[why] ?? why}`))
     say('The longest:', ...s.had.longest.map(one))
     if (s.had.typed.length) say('With a reason the chat gave:', ...s.had.typed.map(x => one(x) + ` (${WHY[x.why]})`))
@@ -112,7 +112,7 @@ export function inWords(s) {
   if (sent.length) say('', 'Refused here and pointed to GitHub:', ...sent.map(([kind, n]) => `  ${kind} — ${times(n)}`))
   if (s.noRoute.length || s.onlySmall.length || s.olderCode.holds) {
     say('', 'Should have gone elsewhere, or could:')
-    say(...s.noRoute.map(x => `  ${long(x.min)} — ${x.kind}: a way to run these on GitHub would free this`))
+    say(...s.noRoute.map(x => `  ${long(x.min)} — ${x.kind === 'other' ? "a chat's own scripts and commands" : x.kind}: a way to run these on GitHub would free this`))
     say(...s.onlySmall.map(x => `  ${long(x.min)} — ${x.who}: only small jobs were seen in it, which need no lock: ${String(x.what).slice(0, 90)}`))
     if (s.olderCode.holds) say(`  ${long(s.olderCode.min)} — ${s.olderCode.holds} check${s.olderCode.holds === 1 ? '' : 's'} by chats on older code: ask them to bring main in`)
   }

@@ -4,7 +4,8 @@
  * Several chats work in parallel worktrees on his one PC, and two full check runs at once give false failures
  * (D86 — measured: one run held the processor at 86–97%). So every chat takes ONE lock before a heavy run: the
  * full unit suite, a browser-test run of more than one file, the Tracker smoke or a speed check. What GitHub can run is
- * refused here first (pc-door.mjs, his D4430): only a typed --why private | windows | timing lets it through. The lock is a
+ * refused here first (pc-door.mjs, his D4430): only a typed --why private | windows | timing lets it through, or the door's
+ * own finding that GitHub cannot take this folder or that this is a cloud machine. The lock is a
  * FOLDER outside every checkout (so every worktree shares it): making it fails if it exists, which is the atomic
  * "is anyone running?" test on every file system. Inside, owner.txt says who and since when.
  *
@@ -16,7 +17,7 @@
  *        wait until free, then take it. The checks lock is never taken by hand (his D4032): heavy work
  *        runs through `exec` or `run`, several steps as one command.
  *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold (the merge lock, or an older branch's) or a holder past three missed beats, never a live child
- *   node raptor-port/scripts/gatelock.mjs run --why <reason> [--from raptor-port] [--logs <dir>]
+ *   node raptor-port/scripts/gatelock.mjs run --why <reason> [--chat <n>] [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, release once the command
  *        has ended. On interrupt, wait for the command to exit and the chosen browser ports to go quiet.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port

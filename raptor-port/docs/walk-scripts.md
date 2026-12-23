@@ -45,7 +45,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   neither. There is no default port.
 - **Multiple browsers and live walks** (D4020) — set `WALK_BROWSERS` to the peak simultaneous count before
   the first open, even if the second opens later. One script takes the whole group together. Live walks refresh
-  like scripted ones. A stopped driver's booking expires after 15 minutes. For a finished desktop walk use the
+  like scripted ones. A stopped driver's places come back after about a minute, or 15 if the walk started helper programs (D4430). For a finished desktop walk use the
   send command first (shipping steps, §The checks). Exit 5 means launch locally, with the same import as above.
 - **A picture taken while the PC ran late is re-taken** ([PC-PLACES] step 2): a picture saved through a shared driver's
   own page — its `shot()`, a page screenshot or a locator's — gets one line in `walk-lateness.jsonl` in its folder,
@@ -485,7 +485,8 @@ list.
   re-target the `find`) and run that break again; only NOT CAUGHT — its tests stayed green — is a rule with no test,
   read by the four readings below. Any break not CAUGHT ends the run red (exit 1), on his PC as on GitHub
   ([CHECKS-ON-GITHUB], D3500).
-- **A unit list can run on GitHub's machines instead, split across up to eight** — the branch pushed with the list and
+- **A unit list whose chosen breaks name more than one test file runs on GitHub's machines, split across up to eight:** his PC
+  refuses it and prints this line (D4430). One whose breaks all name the same file may run on either — the branch pushed with the list and
   the code it breaks: `gh workflow run breaks.yml --ref <branch> -f list=scripts/handpass/breaks/<list>.json
   [-f only=1,4,7] [-f machines=4]`. Read the run's summary — on the run's page, or printed in its `report` job's log
   (`gh run view <id> --log`): one table of the results that came back, by break and machine, red unless every break is

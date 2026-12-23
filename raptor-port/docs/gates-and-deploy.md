@@ -224,10 +224,11 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   .claude/hooks/push-guard.test.mjs`). It refuses a `git push` that would land on `main` — named, or a bare push that
   git's `upstream` push setting sends to a tracked `main` (the D974 slip) — and a push while a run of the branch's last
   pushed commit is queued or running (D151); when GitHub cannot be asked it lets the push through with a note. It refuses
-  heavy checks without the lock, and light jobs in the foreground during another chat's heavy run: in the background, or
+  heavy checks without the lock, and light jobs and single browser test files in the foreground during another chat's heavy run: in the background, or
   with a limit of 6 minutes or more, they pass and wait their turn (D4430). A walk alone
-  stops neither. Use GitHub first: the PC refuses what GitHub can run. For a check that must run here use
-  `gatelock.mjs exec "<branch> — <what>" -- <command>`. It waits up to 5 minutes for the PC, then runs, releases the
+  stops neither. Use GitHub first: the PC refuses what GitHub can run. For a check GitHub cannot run, or one that must run here all
+  the same, use `gatelock.mjs exec "<branch> — <what>" -- <command>`, with `--why <reason>` before the `--` when GitHub could
+  run it. It waits up to 5 minutes for the PC, then runs, releases the
   hold and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
   not bash: `"cmd1 > f1; cmd2 > f2"` ran something else and reported a clean exit, 31 Oct 26 — for more than one
   command, write them to a script and pass `-- bash <script>`). An interrupt starts no further check, records no pass
@@ -245,9 +246,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   quoted stays a redirect). Its suggested command is written in single quotes, so a `$` in it never expands. A lock
   is broken only when its owner line still says what was judged — it is never set aside first and put back.
 - **Four traps met running the checks by hand (30 Sep – 1 Oct 26, `[DB-READINESS]` phases 0–6; carried here from their
-  handoff blocks when those were removed):** `gatelock.mjs run`'s gate list has NO perf — run `PORT_URL=<the build's
-  address> npm run perf` through `gatelock.mjs exec` with `--why timing`, only when GitHub's own run of it will not do
-  (D4032, D4430). `tsc -p tsconfig.json` checks nothing here (the root config lists no
+  handoff blocks when those were removed):** `gatelock.mjs run`'s gate list has NO perf — only when GitHub's
+  own run of it will not do, run `PORT_URL=<the build's address> node scripts/gatelock.mjs exec "<branch> — speed check" --why
+  timing -- npm run perf` (the setting in front of `node`: Windows' own shell, which gets the command, reads none) (D4032, D4430). `tsc -p tsconfig.json` checks nothing here (the root config lists no
   files) — the typecheck is `npx tsc --noEmit -p tsconfig.app.json` — in a checkout with no `node_modules` (a fresh worktree)
   `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm run pc -- ci` first and read no `npx` failure as the
   project's until the tool is its own (8 Nov 26); `git worktree add` of an OLD commit fails on this repo
@@ -287,7 +288,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   **(2) An interrupted `exec` whose command did not stop keeps the lock.** It says "the command did not stop; keeping
   the lock" and exits 130; the lock protects the survivor until it ends.
   **(3) A launcher killed between its "starting" line and its command's number leaves the PC held for up to two
-  hours.** Builds wait, each minute naming the hold; `release --force` clears it once three beats are missed and its
+  hours.** Builds and other light jobs wait up to 5 minutes, then stop with `PC BUSY — NOT RUN` (D4430); `release --force` clears it once three beats are missed and its
   work has ended.
 - **Bringing `main` into an OLD worktree after the working guides changed needs two things set on his PC — both were
   set on 13 Oct 26** (met after the skills review, pull request #494, changed files under `.claude/skills/`). The app's
@@ -656,7 +657,8 @@ None of these gate a tracker- or storage-only change.
   it. Since then it exits 1 when a check fails or fewer than its four ran (proved by a planted ceiling breach and a
   planted behaviour break, each alone: the old file exited 0 on both, the fixed one 1). A tally read from before that
   date is the only record of how it went.
-- **`probes:adapted` and `perf` do NOT serve themselves** — start
+- **`probes:adapted` and `perf` do NOT serve themselves.** The PC refuses both, and `probes-gate.mjs`, because the pull
+  request's run does them (D4430). With a true reason, through `gatelock.mjs exec` with `--why`: start
   `npx vite preview --port 4173` first or both fail with
   `ERR_CONNECTION_REFUSED`, which reads like a code fault and is not. **Or run both through the gate that serves the
   build itself** (12 Dec 26, [CHECKS-ON-GITHUB] stage 2): `npm run build`, then
