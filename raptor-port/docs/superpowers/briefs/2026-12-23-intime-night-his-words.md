@@ -38,4 +38,9 @@ His words then: *"S1A"*, to: "A wave turned into SC: hide its old in-time lines?
 His words: *"seems like if i type 10 RU in time it doesnt recognise the problem too. A few combinations also doesnt show like RU 10 in time etc. Actually do we have to build more red lines for all types of scenarios? Seems like its clear to me that if its not bold, the app doesnt recognise the timing. But sometimes some numbers written in the in time, im not sure if its deliberate or it just wrong for timing"*
 Not a ruling yet: put back to him as N1, the choice below. Tried on the build: in a box of its own `10 RU IN TIME` is plain, no note, and RU has no in-time; typed under VL's 09:00 line in the same box it joins it, and RU is in at 09:00.
 
+## From his look, the wave's title typed on Edit Schedule (23 Dec 26, after N1 was put to him, to chat 538)
+His words: *"seems like on the edit page when i just rename and type and replace the 1st wave to SC, it doesnt remove the in time"*
+Not a ruling yet: put to him as N2. By the code, a title typed there changes only the name; only the Scheduler Board's list turns the wave (the live app the same).
+Then he asked: *"what other scenarios will we get a red note currently"* (answered with the list).
+
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
