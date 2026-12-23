@@ -4327,7 +4327,8 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
            a decision that never happened (probe, 20 Sep 26). The tap list
            already acts per record; this is the drag / bulk path. */
         const live = liveRequestsOn(listAt(personId, date), 'full')
-        if (live.length || m?.kind === 'request') {
+        /* (a refused half beside an approved one is on the day too, though the approved is what the day shows: Approve takes it, D4410) */
+        if (live.length || m?.kind === 'request' || (bid === 'approved' && listAt(personId, date).some(r => r.kind === 'request'))) {
           /* NO BID WAITS, SO THE REFUSED ONES ARE WHAT IS DECIDED: every half of the day, not only the one on top (a morning
              and an afternoon refused together were approved one of two, and the other was left without a word). Two on the
              same hours cannot both stand: the top one is taken. */

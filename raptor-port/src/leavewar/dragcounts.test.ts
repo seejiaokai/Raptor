@@ -47,6 +47,17 @@ it('row 17: Approve over a day of two refused halves approves both', () => {
   expect([war(M), bids(M)]).toEqual([['LL', 'OL'], []])
 })
 
+/* the approved half is what the day shows, so the refused one was passed over without a word (the read of 23 Dec 26) */
+it('Approve over a day of an approved half and a refused half approves the refused one (D4410)', () => {
+  signInAs('saber')
+  expect(setCell(P, M, '*LL')).toBe(true); setBidStates(at(M), 'refused')
+  expect(setCell(P, M, 'OL*')).toBe(true); expect(setBidStates(at(M), 'approved')).toMatchObject({ decided: 1 })
+  expect([war(M), bids(M)], 'the premise').toEqual([['OL'], ['*LL refused']])
+  expect(setBidStates(at(M), 'approved')).toMatchObject({ decided: 1, skipped: 0, already: 0 })
+  expect([war(M), bids(M)]).toEqual([['LL', 'OL'], []])
+  expect(setBidStates(at(M), 'approved'), 'nothing refused is left: already approved').toMatchObject({ decided: 0, already: 1 })
+})
+
 it('…and sent back to waiting, both wait', () => {
   signInAs('saber')
   halves(M)
