@@ -15,6 +15,10 @@ function caretOf(el: HTMLElement): { start: number | null; end: number | null } 
 function note(e: Event) {
   const t = e.target as HTMLElement | null
   if (!t || typeof t.matches !== 'function' || !t.matches(TYPED)) return
+  /* A BOX THAT IS NOT DRAWN IS NEVER KEPT: a file picked by a Document button lands in the app's own hidden file box
+     (InputWindow.tsx DocField), which has no size and takes no keys. Kept, "Keep editing" took it for a box out of view:
+     the page jumped about 520 pixels and the keys went to nobody (walk W21, 24 Dec 26). The last box he could see stands */
+  if (t.closest('[hidden]')) return
   last = { box: t, ...caretOf(t) }
 }
 function left(e: Event) {
