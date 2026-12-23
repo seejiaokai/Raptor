@@ -35,7 +35,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   Overlapping opens in one script share the preview until the last closes. In auto mode read `BASE` after opening.
   A direct Playwright launch needs that same preload to book each browser or an exclusive run. It still needs
   its own build address (or §8's in-browser serving). Close every browser. Never choose a fixed port.
-- **End every walk script with `await finishWalk(code)`.** Exiting with a browser still open keeps the places booked for up to 15 minutes (D4030). Any uncaught error up to the exit fails the walk, including one from a step still waiting when the browsers close — await or catch every step (or `await page.unrouteAll({ behavior: 'ignoreErrors' })`) before `finishWalk`.
+- **End every walk script with `await finishWalk(code)`.** Exiting with a browser still open keeps the places booked for about a minute, or up to 15 if the walk started helper programs. A walk still holding its places after 45 minutes is ended as failed: split it (D4030, D4430). Any uncaught error up to the exit fails the walk, including one from a step still waiting when the browsers close — await or catch every step (or `await page.unrouteAll({ behavior: 'ignoreErrors' })`) before `finishWalk`.
 - **Saved world or address needed before opening** — reserve with `node scripts/gatelock.mjs port --who "<branch> — <walk>"`,
   serve with `npx vite preview --port <p> --strictPort` and set `WALK_PORT=<p>`. Keep the same port for saving and
   loading. An explicit `HP_URL` must agree. Afterwards stop the server and run `node scripts/gatelock.mjs port --release <p>`.

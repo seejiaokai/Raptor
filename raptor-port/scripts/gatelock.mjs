@@ -3,7 +3,8 @@
  *
  * Several chats work in parallel worktrees on his one PC, and two full check runs at once give false failures
  * (D86 — measured: one run held the processor at 86–97%). So every chat takes ONE lock before a heavy run: the
- * full unit suite, a browser-test run of more than one file, the Tracker smoke or a speed check. The lock is a
+ * full unit suite, a browser-test run of more than one file, the Tracker smoke or a speed check. What GitHub can run is
+ * refused here first (pc-door.mjs, his D4430): only a typed --why private | windows | timing lets it through. The lock is a
  * FOLDER outside every checkout (so every worktree shares it): making it fails if it exists, which is the atomic
  * "is anyone running?" test on every file system. Inside, owner.txt says who and since when.
  *
@@ -12,18 +13,20 @@
  *        gone elsewhere, in plain words; the last 12 hours, or since the last morning report (pc-report.mjs)
  *   node raptor-port/scripts/gatelock.mjs port [--who "<branch — what>"] | port --release <port> [--force]
  *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  the merge lock only (RAPTOR_GATE_LOCK naming .raptor-merge-lock):
- *        wait until free (checks every 30 s), then take it. The checks lock is never taken by hand (his D4032): heavy work
+ *        wait until free, then take it. The checks lock is never taken by hand (his D4032): heavy work
  *        runs through `exec` or `run`, several steps as one command.
  *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold (the merge lock, or an older branch's) or a holder past three missed beats, never a live child
- *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
+ *   node raptor-port/scripts/gatelock.mjs run --why <reason> [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, release once the command
  *        has ended. On interrupt, wait for the command to exit and the chosen browser ports to go quiet.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
  *        found free at that moment is used and printed, and a set one that is already answering is refused
  *        ([GATELOCK-STALE-PORT]) — the Tracker smoke's SMOKE_PORT the same.
- *   node raptor-port/scripts/gatelock.mjs exec "<who — what>" -- <command …>
- *        take it (waiting while another chat holds it), run that one command in this folder with its output shown,
+ *   node raptor-port/scripts/gatelock.mjs exec "<who — what>" [--why <reason>] [--in <folder>] [--chat <n>] -- <command …>
+ *        wait in line for it, five minutes at most (exit 75, "PC BUSY — NOT RUN", its place kept for 15), take it, run that
+ *        one command in this folder with its output shown,
  *        release once the command has ended, and exit with the command's code. On interrupt, wait as for run.
+ *        A command that books for itself (one test file, a build, an install) runs with no lock.
  *        The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
  *        here when it refuses a full check run made without the lock.
  *   node raptor-port/scripts/gatelock.mjs beat                 refresh a lock taken by hand (the merge lock, or an older branch's) while its work goes on
