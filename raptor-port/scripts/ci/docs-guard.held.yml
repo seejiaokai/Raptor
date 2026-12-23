@@ -1,0 +1,126 @@
+# WHAT A REQUIRED CHECK RESTS ON, HELD AS A COPY (D4270) — not a workflow; GitHub never reads this file.
+# Every line of docs-guard.yml that does something.
+# GitHub lets nothing into main until "docs-guard" and "checks passed" pass, and it counts a skipped check as passed.
+# So checks-passed.mjs refuses any difference between this copy and .github/workflows/docs-guard.yml, comments and blank lines aside.
+# A change that is meant is made in both, in one pull request. Nothing else may change this file.
+name: Docs guard
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: docs-guard-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  docs-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/**/*.png
+            !/raptor-port/docs/**/*.jpg
+            !/raptor-port/docs/**/*.zip
+      - name: Self-test — the gate still catches a destroyed record
+        run: node raptor-port/scripts/docsize-selftest.mjs --parts 4
+      - name: The "checks passed" script's tests
+        run: node --test raptor-port/scripts/ci/checks-passed.test.mjs
+      - name: The records' settle step's tests
+        run: node --test raptor-port/scripts/records-merge.test.mjs
+      - name: Vercel's skip-the-build check's tests
+        run: node --test raptor-port/scripts/vercel-ignore.test.mjs
+      - name: The GitHub link's publish step's tests
+        run: node --test raptor-port/scripts/pages-publish.test.mjs
+      - name: The lean working copies' tests
+        run: node --test raptor-port/scripts/lean-copy.test.mjs
+      - name: The Find your way page is what its routes say
+        run: node raptor-port/scripts/find-your-way/page.mjs --check
+      - name: The readings check's tests
+        run: node --test raptor-port/scripts/readings.test.mjs
+      - name: The held-rules check's tests
+        run: node --test raptor-port/scripts/held-by-tests.test.mjs
+      - name: The runner guard's tests
+        run: node --test raptor-port/scripts/held-by-runners.test.mjs
+      - name: The publishing script's tests
+        run: node --test raptor-port/scripts/pa-publish.test.mjs
+      - name: The when-needed sort's tests
+        run: node --test raptor-port/scripts/docsize-sections.test.mjs
+      - name: Finished jobs on loaded pages and in the handoff
+        run: node --test raptor-port/scripts/docsize-stale.test.mjs
+      - name: The rules loader's tests
+        run: node --test raptor-port/scripts/astra-rules.test.mjs
+      - name: The history download and proof tests
+        run: node --test raptor-port/scripts/docsize-history.test.mjs
+      - name: Download the old document versions together
+        env:
+          DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git config maintenance.auto false
+          node raptor-port/scripts/docsize-history.mjs fetch
+      - name: Inventory and ceilings against the base
+        id: gate
+        env:
+          DOCSGUARD_STRICT: '1'
+          DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GIT_TRACE2_EVENT: ${{ runner.temp }}/docs-guard-trace
+        run: |
+          mkdir "$GIT_TRACE2_EVENT"
+          node raptor-port/scripts/docsize.mjs
+      - name: Check every history read
+        if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}
+        run: node raptor-port/scripts/docsize-history.mjs prove "$RUNNER_TEMP/docs-guard-trace"
+      - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
+        with:
+          node-version: 22
+      - name: The Power Apps build check's tests
+        run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
+      - name: Install the locked parser without running package scripts
+        continue-on-error: true
+        timeout-minutes: 1
+        if: ${{ !cancelled() }}
+        working-directory: raptor-port
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test the test guard
+        continue-on-error: true
+        timeout-minutes: 1
+        if: ${{ !cancelled() }}
+        run: |
+          node --test raptor-port/scripts/test-guard.test.mjs || {
+            echo "::warning::The test guard's own tests failed. Do not rely on its report."
+            echo "The test guard's own tests failed. Do not rely on its report." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - name: Report test changes
+        continue-on-error: true
+        timeout-minutes: 1
+        if: ${{ !cancelled() }}
+        env:
+          TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' && 'HEAD^1' || 'origin/main') || github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          out=$(node raptor-port/scripts/test-guard.mjs 2>&1) && code=0 || code=$?
+          printf '%s\n' "$out"
+          if ! awk -v code="$code" '
+            /^Test guard could not check\. .+/ && code == 2 { failed = 1 }
+            /^Test guard — [0-9]+ flags? in [0-9]+ files?\.( A reason is needed\.| Reasons supplied for review\.)?$/ {
+              count = NR
+            }
+            /^Base: [0-9]+ files?, [0-9]+ statements? \([0-9a-f]+\)$/ && count && NR == count + 1 { base = NR }
+            /^Head: [0-9]+ files?, [0-9]+ statements? \([0-9a-f]+\)$/ && base && NR == base + 1 { whole = 1 }
+            END { exit !(failed || (whole && (code == 0 || code == 1))) }
+          ' <<< "$out"; then
+            message="Test guard could not start or its report was incomplete. Do not rely on it."
+            echo "::warning::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            [ "$code" -ne 0 ] || code=2
+          fi
+          exit "$code"
