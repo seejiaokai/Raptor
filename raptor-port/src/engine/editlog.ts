@@ -73,6 +73,8 @@ export type ELogRow = {
   wruns?: DayRun[]    //   and before
   days?: string[]     // …or listed one by one: the war's own decision lines, whose days are the cells dragged, and lines kept
   wdays?: string[]    //   before the runs (23 Dec 26). Read by lineRuns and rowTouches alone, below
+  all?: 1             // the line is about the input as a WHOLE (several people, or ALL AVAIL): it belongs to the input, whoever
+                      //   is in it now, and `sub` is only the name this squadron's copy is kept under (engine/lineinput.ts)
   sub?: string        // the PERSON a Quals, Leave War or absence line is about, by his id (a rename never loses it — Astra 03)
   fld?: string        //   and which of his details (q, seat, pers, san, sxo, archived, deleted, cs, a qualification's key;
                       //   'roster' — added to the roster; 'posting' — a posting out or in, [CHG-BY-ITEM]; 'whose' — an input of one
@@ -275,6 +277,7 @@ export function elogLoad(): void {
        saved and never read back, so a reload undid what the mark is for (Fable's second read, finding 1 — 12 Oct 26;
        pinned across a save and a load in ui/reqdoor.test.tsx) */
     if (r.sub && (x.one === 1 || x.one === true)) (r as any).one = 1
+    if (r.iid && (x.all === 1 || x.all === true)) r.all = 1
     const strs = (v: any, ok: (s: string) => boolean) => Array.isArray(v) ? v.filter((s: any) => typeof s === 'string' && ok(s)) : []
     const ids = strs(x.iids, s => !!s), ds = strs(x.days, isoOk), ws = strs(x.wdays, isoOk)
     if (ids.length > 1) r.iids = ids
@@ -621,6 +624,7 @@ export type LineAt = {
   iids?: string[]; days?: string[]; wdays?: string[]
   runs?: DayRun[]; wruns?: DayRun[]
   one?: 1 | boolean
+  all?: 1             // about the INPUT AS A WHOLE, not about one man's days (below, logAction)
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
   rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
 }
@@ -649,6 +653,11 @@ export function logAction(di: any, text: string, at?: LineAt) {
      the changes window keeps his name on it and History tells it on his row alone by this mark - which was handed in
      here and never stored (the one-rule job's walk, shares C and J, 12 Oct 26; pinned in ui/reqdoor.test.tsx) */
   if (at && at.one && at.sub) (row as any).one = 1
+  /* …and a line about the INPUT AS A WHOLE, one that holds several people or ALL AVAIL, says that on the row: `sub` is then only
+     the man its squadron's copy is kept under, and no reader may take him for whom the line is about (the four blind reads of
+     23 Dec 26: once he was taken out, the line went dead under his name, though the leave it was about stood). Never beside
+     `one`, nor on a hand-over, which is about the two men of it */
+  if (at && at.all && at.iid && !at.one && at.fld !== 'whose') row.all = 1
   if (at && at.iids && at.iids.length > 1) row.iids = at.iids.slice()
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()

@@ -270,6 +270,19 @@ describe('no reader works a line’s input or its days out for itself', () => {
   })
 })
 
+/* the row says it, so nobody works it out from the man it is filed under */
+it('the mark of a line about an input as a whole: saved, read back after a reload, and never on a man’s own line', () => {
+  signInAs('saber')
+  elogClear()
+  const at = { date: D(17), sect: 'abs', sub: P, iid: 'own' }
+  logAction(null, 'whole', { ...at, all: 1 }); logAction(null, 'his', at); logAction(null, 'put in', { ...at, all: 1, one: 1 }); logAction(null, 'handed over', { ...at, all: 1, fld: 'whose' })
+  const marks = () => ELOG.rows.map(r => [r.lbl, r.all ?? 0]).sort()
+  const want = [['handed over', 0], ['his', 0], ['put in', 0], ['whole', 1]]
+  expect(marks()).toEqual(want)
+  elogFlush(); elogLoad()
+  expect(marks()).toEqual(want)
+})
+
 describe('the runs of days a line keeps', () => {
   const row = (more: object) => ({ t: 1, who: 'Saber', di: null, key: '', lbl: 'x', from: '', to: '', ...more }) as unknown as ELogRow
   it('are the days it is on, and nothing between them', () => {
