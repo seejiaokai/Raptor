@@ -52,13 +52,16 @@ the later merge keeps both (D78).
 - **Opening line:** given to him in the chat; it switches to this branch and points here.
 - **Rulings:** D4356 to D4360 (Inputs, OIL) · **Walk:** none yet on these fixes · **Reads owed:** the last fixes' read, item 2 · **Next chat number:** 535 (534 is live), check · **Model:** Opus 5.6, high.
 <!-- /now -->
-<!-- now:claude/intelligent-snyder-3db234 -->
-### THE INSTRUCTION AUDIT — all 15 fixes to the agents' own instructions built and read; live on his "merge live" — written 23 Dec 26, chat 537 — verify before use
-- **What changed:** the working guides, the project guide, `AGENTS.md`, the bug-check order's lines on who walks, two architecture notes. The list, the reads and the readings: `raptor-port/docs/superpowers/plans/2026-12-23-prompt-audit-fixes.md` §Built.
-- **For every chat:** a fault still there after one fix goes to a fresh Fable (the debugging and subagent guides now say so); his approval of a design comes first only for a big or unclear job; the agent chooses how a plan is built and tells him why; walks are a fresh Opus's until he says Sonnet.
-- **On his PC, outside the project:** his personal instructions (who walks; the notes-only merge) and one memory note. Nothing to pull.
-- **Overlap:** the chat "Agent navigation guide" (`claude/ecstatic-bell-f9f3a0`) also changes the general rulings page, `raptor-port/CLAUDE.md`, `docsize.mjs` and `OUTSTANDING.md`: whoever merges second keeps both sides and sets the general page's size limit to fit.
-- **Rulings:** D4390, D4391 (chat before); D4392 to D4399 free again · **Walk:** none, no app change · **Not checked:** how the guides behave in real work · **Reads owed:** none · **Next chat number:** 538 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- now:claude/aircrew-tasked-537 -->
+### CHAT 537 — LIVE on his "merge live for all three", 23 Dec 26: the instruction audit (1039), the document check (1042), the day's figures (1040, this branch) — written 23 Dec 26 — verify before use
+- **State:** if this block is on `main`, all three are merged; nothing is left to build. The next handoff removes it: what is open is in the backlog.
+- **What changed in the app (1040):** a man only standing by counts as free in the day's figures (D2858). Sheet: `raptor-port/docs/handpass/2026-12-23-figures-standby-free.md`. No route changed (`Guide:` none, D4372).
+- **For every chat (1042):** `docs-guard.yml`, and the first and last jobs of `deploy.yml`, are held as copies in `raptor-port/scripts/ci/` (`docs-guard.held.yml`, `deploy.held.yml`): a change to one is made in both, in the same pull request, or "checks passed" goes red and says so.
+- **His ruling:** D4392, one copy of a note two branches both added to the agents' log. What the tool does not yet do: [RECORDS-MERGE-READS-443] (7).
+- **Filed, open:** [STANDBY-FLIES-STRIP-START], [CREW-STRIP-HALF-DAY], [CREW-STRIP-WAVES], [LOOK-BACK-CREW-INFO], [BOARD-COUNT-HELD], (7) of [SANS-STANDBY-WALK-LEADS], a note in [ALL-AVAIL-STANDBY], a lead in [LW-TESTS-SETTLE-SWEEP], and what [DOCS-GUARD-LEFTOVERS] and [RECORDS-MERGE-READS-443] leave open. Chat 530 fixes [DATECAL-GLIDE-TEST-FLAKE] after its Escape build.
+- **Stale lines found, not touched:** [ASTRA-RULES-LOADER] still says it waits, though its script is on `main`; the blocks of chats 520, 511 and 494, and `claude/docs-guard-leftovers-482`, whose work is on `main`.
+- **Astra's allowance ran out at 7:43 am, 23 Dec; back 27 Dec, 5:58 am.** Until then a fresh, blind Opus or Fable sits in, nothing owed (D3464, D3468).
+- **Rulings:** D4392; D4393 to D4399 unused · **Walk:** 25 scenarios, two fresh Opus walkers in Claude's cloud, 780 pictures, no fault of the change · **Reads owed:** none · **Next chat number:** 539 (check the live titles) · **Model:** Opus 5.6.
 <!-- /now -->
 <!-- now:claude/ecstatic-bell-f9f3a0 -->
 ### THE NIGHT OF 23 DEC 26 — chat 536: "Find your way" done; the Leave War month line and SANS choice fixed after two walks, to be read and walked again; the Quals ✕ built, one fix to make — written 23 Dec 26, about 9:37 am — verify before use
