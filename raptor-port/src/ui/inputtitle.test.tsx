@@ -564,7 +564,8 @@ describe('the kind and the title changed in ONE save (Astra 1)', () => {
     const now = live(r.iid) || INPUTS.find((x: any) => x.person === admin && x.type === 'LL' && x.date === 'Oct 13')
     const lines = ELOG.rows.slice(log).filter(l => / · title$/.test(l.lbl)) as any[]
     expect('title' in now).toBe(false)
-    expect(lines.map(l => [l.from, l.to])).toEqual([['Sports day', 'LL']])
+    /* the leave keeps the Event's hours, and every line about leave with set hours gives them (his D4434) */
+    expect(lines.map(l => [l.from, l.to])).toEqual([['Sports day', 'LL (10:00–11:00)']])
   })
 })
 

@@ -332,3 +332,60 @@ for (const size of SIZES) {
     })
   })
 }
+
+/* THE NAMES PANEL STARTS BELOW THE BAR THAT WAITS ON AN ANSWER (his D4443, 23 Dec 26; the round's walk, W3). On a phone an
+   empty seat tapped on Edit Schedule pulls the names panel out. It opened from the screen's top, over "Answer OIL" and the
+   top bar's own buttons, and took the tap meant for them. Only a real screen has the boxes to compare. */
+test.describe('phone — the names panel under the bar that waits (D4443)', () => {
+  test.use(SIZES[1].use as any)
+  test('a swap left unanswered, an empty seat tapped: the panel starts just below the bar, whose two buttons and the top bar\'s can be pressed', async ({ page }) => {
+    const errs = noErrors(page)
+    await login(page)
+    await fileIt(page, true, SAT, { type: 'Training', people: ['bane'], from: '09:00', to: '12:00', title: 'Range brief' })
+    await go(page, 'editsched')
+    /* a seat emptied and a second row beside the input's, set up through the developer's bridge — not what is tested */
+    const SEAT = '#eWeek [data-slot="0.0.0.0.p"]'
+    await page.evaluate(di => { const w = window as any; w.setSlotVal('0.0.0.0.p', ''); w.DAYS[di].ground.push({ prog: 'Hangar open day', str: '13:00', end: '15:00', who: '', rmks: '' }); w.afterSchedMutate(); w.fillSlot(`g:${di}.${w.DAYS[di].ground.length - 1}.+`, 'nick'); w.afterSchedMutate() }, SAT_DI)
+    const openPanel = async () => {
+      await page.locator(SEAT).first().evaluate((e: HTMLElement) => e.scrollIntoView({ block: 'center', inline: 'center' }))
+      await page.locator(SEAT).first().tap()
+      await page.waitForFunction(() => { const e = document.querySelector('.edit-board .eroster'); return !!e && document.body.classList.contains('ros-open') && e.getBoundingClientRect().right <= innerWidth + 1 && !e.getAnimations().some(a => a.playState === 'running') })
+    }
+    const tops = () => page.evaluate(() => ({
+      panel: Math.round(document.querySelector('.edit-board .eroster')!.getBoundingClientRect().top),
+      barFoot: Math.round(document.querySelector('.topbar')!.getBoundingClientRect().bottom),
+    }))
+    /* the premise: with no bar waiting the panel opens over the top bar, as it always did */
+    await openPanel()
+    const free = await tops()
+    expect(free.panel, 'the premise: no bar, the panel starts at the screen\'s top').toBeLessThan(free.barFoot)
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => document.body.classList.remove('ros-open'))
+    /* the swap, dragged on the Scheduler Board and left unanswered; then back to Edit Schedule */
+    await page.locator(`#eWeek [data-sbday="${SAT_DI}"]`).first().evaluate((e: HTMLElement) => { e.scrollIntoView({ block: 'center', inline: 'center' }); e.click() })
+    await expect(page.locator('#sbBoard .sb-sec').first()).toBeAttached()
+    const from = `#sbBoard [data-slot="g:${SAT_DI}.1"] .puck`, to = `#sbBoard [data-slot="g:${SAT_DI}.0"] .puck`
+    await page.locator(to).evaluate((e: HTMLElement) => e.scrollIntoView({ block: 'center' }))
+    const fb = (await page.locator(from).boundingBox())!, tb = (await page.locator(to).boundingBox())!
+    await page.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2); await page.mouse.down()
+    await page.mouse.move(fb.x + fb.width / 2 + 6, fb.y + fb.height / 2 + 6, { steps: 3 })
+    await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2, { steps: 14 })
+    await page.mouse.up()
+    await page.locator('[data-testid="oilconf-cancel"]').tap()
+    await page.locator('#sbDone:visible, #sbClose:visible').first().tap()
+    await expect(page.locator('#schedBoard')).toBeHidden()
+    await expect(page.locator('.topbar [data-testid="oilbar-text"], [data-testid="oilbar"].is-top [data-testid="oilbar-text"]').first()).toHaveText('Not swapped — OIL not answered')
+    /* the seat tapped: the panel starts at the bar's foot, and nothing of the bar is under it */
+    await openPanel()
+    const waits = await tops()
+    expect(Math.abs(waits.panel - waits.barFoot), 'the panel starts just below the bar').toBeLessThanOrEqual(1)
+    for (const b of ['oilbar-answer', 'oilbar-ok']) expect(await onTopAndInside(page, `[data-testid="${b}"]`), b).toEqual({ there: true, top: true, inside: true })
+    const under = await page.evaluate(() => [...document.querySelectorAll('.topbar button')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.right <= innerWidth && getComputedStyle(b).visibility !== 'hidden' })
+      .filter(b => { const r = b.getBoundingClientRect(); return !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.eroster') }).map(b => b.id || b.textContent))
+    expect(under, 'no button of the top bar lies under the panel').toEqual([])
+    /* …and the tap meant for "Answer OIL" reaches it */
+    await page.locator('[data-testid="oilbar-answer"]').tap()
+    await expect(page.locator('[data-testid="oilconf-save"]')).toHaveText('Swap')
+    expect(errs).toEqual([])
+  })
+})
