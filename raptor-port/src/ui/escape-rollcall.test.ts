@@ -34,6 +34,7 @@ const NAMES: Table = {
   'tracker/app/core.js': [1, 'a sliding list leaves the key alone'],
   'tracker/components/Header.jsx': [1, 'a box: the Tracker\'s search, cleared'],
   'ui/InputsCal.tsx': [1, 'a box: the day\'s title, put back'],
+  'ui/SchedBoard.tsx': [1, 'a box: a quick cancel reason\'s name, put back'],
   'ui/boardescape.ts': [2, 'THE GROUND: the Scheduler Board, once nothing is up'],
   'ui/escape.ts': [1, 'a held key is no second press'],
   'ui/interactions.ts': [1, 'a box: the ring round a taken time goes'],
@@ -42,13 +43,38 @@ const NAMES: Table = {
   'ui/timing.ts': [1, 'the Timing readout, the keys in it: no window of his work'],
   'ui/topbits.tsx': [1, 'the keys that are not typing (D4258)'],
 }
+/* EVERY FILE THAT FOLLOWS A POINTER: 'joins', or why nothing of it is in the hand */
+const CARRIES: Record<string, string> = {
+  'leavewar/ui/GradesSheet.tsx': 'joins',
+  'leavewar/ui/Matrix.tsx': 'joins',
+  'leavewar/ui/OpenDatesSheet.tsx': 'joins',
+  'leavewar/ui/Sheet.tsx': 'a window moved by its bar: it stays where it is let go, as any window',
+  'leavewar/ui/select.ts': 'joins',
+  'state/idle.ts': 'any sign that he is there',
+  'tracker/App.jsx': 'the bar between the chart and the panel',
+  'tracker/app/core.js': 'joins',
+  'tracker/components/Modals.jsx': 'joins',
+  'tracker/components/SidePanel.jsx': 'a held chip, let go as the finger moves',
+  'ui/AvailWindow.tsx': 'a window moved by its bar',
+  'ui/ChangesWindow.tsx': 'a window moved by its bar',
+  'ui/DateCal.tsx': 'a list of months or years, scrolled',
+  'ui/InputsCal.tsx': 'joins',
+  'ui/PeoplePick.tsx': 'faces picked as they are passed over: nothing waits for the let-go',
+  'ui/QualsPage.tsx': 'joins',
+  'ui/board.ts': 'the crew panel\'s grip, and a day slid sideways',
+  'ui/caldays.ts': 'the ears a date keeps for whoever follows it',
+  'ui/caldrag.ts': 'joins',
+  'ui/calpick.ts': 'joins',
+  'ui/drag.ts': 'joins',
+  'ui/pan.ts': 'the page slid sideways',
+  'ui/rowdrag.ts': 'joins',
+}
 /* EVERY LISTENER FOR KEYS: one that reads Escape is in the table above; the rest say what they hear */
 const HEARS: Table = {
   'leavewar/ui/Matrix.tsx': [2, 'the grid\'s own keys: a picked block, a range'],
   'leavewar/ui/SelectSheet.tsx': [1, 'a held key is no second press'],
   'leavewar/ui/Sheet.tsx': [1, 'Tab stays in a window that blocks'],
   'leavewar/ui/apprmotion.ts': [1, 'any key: the moved line may be pressed again'],
-  'leavewar/ui/gridguard.ts': [1, 'any key: counted'],
   'state/doorwait.ts': [1, 'any key: he is not waiting'],
   'tracker/App.jsx': [1, 'the Tracker\'s own shortcuts'],
   'tracker/app/core.js': [2, 'the Tracker\'s chart'],
@@ -79,6 +105,11 @@ describe('Escape is decided in one place', () => {
   })
   it('the keys cannot be held without joining the list: useSheetFocus is useSheet\'s own half, called by nothing else', () => {
     expect(Object.keys(FILES).filter(f => f !== 'ui/sheetfocus.ts' && /\buseSheetFocus\(/.test(FILES[f]!))).toEqual([])
+  })
+  it('every file that follows a pointer says whether what it carries answers Escape first (sheetfocus.ts escHeld; his D1581)', () => {
+    const follows = Object.keys(FILES).filter(f => /['"`]pointermove['"`]|onPointerMove=/.test(FILES[f]!)).sort()
+    expect(follows).toEqual(Object.keys(CARRIES).sort())
+    expect(follows.filter(f => /\bescHeld\(/.test(FILES[f]!)), 'those that join').toEqual(follows.filter(f => CARRIES[f] === 'joins'))
   })
   it('nothing writes a box\'s layer by hand but the list\'s own file, and what is named here (ui/layers.ts)', () => {
     expect(count(FILES, /\bzIndex\b/g)).toEqual({ 'ui/layers.ts': 7,

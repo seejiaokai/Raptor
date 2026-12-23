@@ -26,6 +26,7 @@ import {
 } from '../engine'
 import { closeDates, getState, openDates, setStretch, type OpenResult } from '../state/store'
 import { CalIcon } from '../../ui/icons'
+import { escHeld } from '../../ui/sheetfocus'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
@@ -84,12 +85,20 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     const el = document.elementFromPoint(x, y)?.closest('[data-month-ix]') as HTMLElement | null
     return el && stripRef.current?.contains(el) ? Number(el.dataset.monthIx) : null
   }
+  /* MONTHS BEING SWEPT ARE IN THE HAND (D1581, D2112): Escape lets them go before the window closes, and letting go then opens or closes none */
+  const letGo = useRef<(() => void) | null>(null)
   const endDrag = () => {
     const d = drag.current
     if (d?.timer) window.clearTimeout(d.timer)
     drag.current = null
+    letGo.current?.(); letGo.current = null
     setSpan(null)
   }
+  const sweep = (d: NonNullable<typeof drag.current>, ix: number) => {
+    letGo.current ??= escHeld(endDrag)
+    setSpan({ lo: Math.min(d.start, ix), hi: Math.max(d.start, ix), closing: d.closing })
+  }
+  useEffect(() => () => letGo.current?.(), [])
   /* an armed drag owns the finger: the page must not scroll under it (a listener that can cancel, so not React's) */
   useEffect(() => {
     const el = stripRef.current
@@ -107,7 +116,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     const closing = monthState(shown, live(months[ix]!)) === 'open'
     const touch = e.pointerType === 'touch'
     const d = { start: ix, cur: ix, closing, armed: !touch, moved: false, x: e.clientX, y: e.clientY, timer: null as number | null }
-    if (touch) d.timer = window.setTimeout(() => { if (drag.current === d && !d.moved) { d.armed = true; setSpan({ lo: ix, hi: ix, closing }) } }, HOLD_MS)
+    if (touch) d.timer = window.setTimeout(() => { if (drag.current === d && !d.moved) { d.armed = true; sweep(d, ix) } }, HOLD_MS)
     drag.current = d
     /* NO POINTER CAPTURE: captured, a mouse's click went to the strip and never reached the month pressed (the test
        helper's read, 22 Oct 26). The moves bubble to the strip; a release anywhere ends the drag. */
@@ -126,13 +135,13 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
       if (dy >= dx) { endDrag(); return }
       if (d.timer) window.clearTimeout(d.timer)
       d.armed = true
-      setSpan({ lo: d.start, hi: d.start, closing: d.closing })
+      sweep(d, d.start)
     }
     const ix = idxAt(e.clientX, e.clientY)
     if (ix === null || ix === d.cur) return
     d.cur = ix
     d.moved = d.moved || ix !== d.start
-    setSpan({ lo: Math.min(d.start, ix), hi: Math.max(d.start, ix), closing: d.closing })
+    sweep(d, ix)
   }
   const onUp = () => {
     const d = drag.current
@@ -170,7 +179,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   /* ESCAPE PEELS ONE LAYER (M1's walk, A-F2): with the calendar for exact days open, Escape closes the calendar only,
      and the window stays: it stands in the app's one Escape list by itself, so opened again it is the newest. The calendar's own month-and-year lists shut first (D1012, ui/DateCal.tsx). */
   const putAway = useEffectEvent(() => startEdit(null))
-  useLayoutEffect(() => (editing ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="open-dates"] .od-apply'), () => putAway()) : undefined), [editing])
+  useLayoutEffect(() => (editing ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="open-dates"] .od-apply'), () => putAway(), null, { inPlace: true }) : undefined), [editing])
   const closeExact = () => { if (editing && editing !== 'new' && say(closeDates(editing.from, editing.to))) startEdit(null) }
   const exactFoot = (forNew: boolean) => (
     <div className="od-apply">

@@ -232,6 +232,35 @@ test('D4276 Escape keeps refused words until a second press', async ({ page, isM
   await expect(control(page, 'remarks')).toHaveValue('Trip')
 })
 
+/* THE ⋯ MENU STANDS IN FRONT OF THE NOTE (walk W17's G1-57, 23 Dec 26; D2112): opened after a refusal it is the newer, and "Other" lay under the note, a
+   press on it landing there. Measured in both windows: the middle of every item is that item, and pressed it does what it says */
+for (const where of ['the drag window', 'the one-day window'] as const) test('the ⋯ menu stands in front of the refusal\'s note, ' + where, async ({ page, isMobile }) => {
+  await start(page, isMobile ? 'phone' : 'desktop')
+  const drag = where === 'the drag window', id = (s: string) => page.getByTestId((drag ? 'sel-' : 'bid-') + s)
+  /* the drag window: a course refused; the one-day window: a waiting bid's Refuse */
+  if (drag) await pick(page, 'rocky')
+  else {
+    await page.evaluate(d => { (window as any).lwSetCell('rocky', d, 'LL') }, days[0]!)
+    await cell(page, 'rocky').click()
+  }
+  await page.evaluate(type => (window as unknown as Bridge).lwRefuseNext(type), drag ? 'lw.file' : 'lw.decide')
+  await (drag ? id('file-CSE') : page.getByTestId('decide-refuse')).click()
+  const note = page.getByText('Blocked:', { exact: true })
+  await expect(note).toBeVisible()
+  await id('more').click()
+  await page.screenshot({ path: test.info().outputPath('menu-over-note.png') })
+  const items = page.locator('.bp-menu .bp-menu-item')
+  expect(await items.count()).toBeGreaterThan(1)
+  for (const item of await items.all()) expect(await item.evaluate(e => {
+    const r = e.getBoundingClientRect(), at = [0.1, 0.5, 0.9].map(x => document.elementFromPoint(r.x + r.width * x, r.y + r.height / 2))
+    return at.every(n => !!n && e.contains(n)) ? 'in front' : 'covered: ' + e.textContent
+  })).toBe('in front')
+  const undo = page.locator('#undoBtn'), was = await undo.getAttribute('title')
+  await id('file-OTH').click()
+  await expect(page.locator('.bp-menu')).toBeHidden()
+  await expect.poll(() => undo.getAttribute('title'), 'the press did what it says: one more thing to undo').not.toBe(was)
+})
+
 test('last picked row gains only the missing scroll room and releases it on close', async ({ page, isMobile }) => {
   await start(page, isMobile ? 'phone' : 'desktop')
   const last = page.locator('.mx-wrap [data-testid^="cell-"][data-testid$="-2026-02-10"]:visible').last()

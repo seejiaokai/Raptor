@@ -20,7 +20,7 @@ import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trac
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 /* the app's one Escape list: what of this page is hidden, and an event's details he opened */
-import { escCloses, hidesPart } from '../../ui/sheetfocus';
+import { escCloses, escHeld, hidesPart } from '../../ui/sheetfocus';
 import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
 import { setTrackerUndo, pingTrackerUndo } from '../undo-bridge.js';
 /* the Tracker one piece per thing ([DB-READINESS] group A, phase 5b — D462): the student lists, the course list and the
@@ -4175,11 +4175,17 @@ let firstFinger = null, fingerStop = null;
    undone step in them. So:
    - Undo and Redo end every press first, as a pick does (doUndo, doRedo): it never happened, and its note is gone;
    - a redraw ends a press whose element it removes (renderBoard — each such press names its element here): what it had
-     done stands, as at a lift, and once no press is left the note goes with it. */
+     done stands, as at a lift, and once no press is left the note goes with it.
+   AND ESCAPE GIVES IT UP (his D1581, D2112): while any press is held it is what is in the hand in the app's one Escape list, so it goes
+   back before any window closes, and letting go does nothing. */
 const liveGestures = new Map();
-let pressSnap = null;
-function gestureBegan(stop, el = null) { liveGestures.set(stop, el); }
-function gestureEnded(stop) { liveGestures.delete(stop); }
+let pressSnap = null, inHand = null;
+function gestureBegan(stop, el = null) {
+  if (!liveGestures.size) { inHand?.(); inHand = escHeld(() => { if (cancelGestures()) { renderBoard(); notify(); } }); }
+  liveGestures.set(stop, el);
+}
+const handEmpty = () => { if (!liveGestures.size && inHand) { const off = inHand; inHand = null; off(); } };
+function gestureEnded(stop) { liveGestures.delete(stop); handEmpty(); }
 function notePress() {
   if (liveGestures.size) return;
   pressSnap = { syl: JSON.stringify(SYL), lay: JSON.stringify(layout), course, sylId: curSylId(),
@@ -4188,7 +4194,7 @@ function notePress() {
 /* (true where a press was under way and has been ended — the caller redraws) */
 function cancelGestures() {
   const live = [...liveGestures.keys()], s = pressSnap;
-  liveGestures.clear(); pressSnap = null;
+  liveGestures.clear(); pressSnap = null; handEmpty();
   firstFinger = null; fingerStop = null; pan = null;
   if (!live.length) return false;
   for (const stop of live) { try { stop(); } catch (_) { /* the next one still stops */ } }
@@ -4204,6 +4210,7 @@ function endPressesOnRedraw() {
   if (!liveGestures.size) return;
   for (const [stop, el] of [...liveGestures]) if (el) { try { stop(); } catch (_) { /* the next one still stops */ } liveGestures.delete(stop); }
   if (!liveGestures.size) pressSnap = null;
+  handEmpty();
 }
 function holdFirstFinger() {
   firstFinger = { syl: JSON.stringify(SYL), lay: JSON.stringify(layout), course, sylId: curSylId(),

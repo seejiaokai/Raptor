@@ -7536,6 +7536,9 @@ test('every admin control is reachable within the viewport', async ({ page }) =>
   for (const id of ['event-add', 'gadd-SANS', 'counter-add', 'settings-rearrange', 'settings-events']) await within(id)
   await expect(page.locator('[data-testid="counter-reset-all"]')).toHaveCount(0)   // "Reset counters" left with the built-in counters (D669)
   await page.locator('[data-testid="settings-close"]').click()
+  /* on a phone the ✕ stands where the ⚙ is: pressed again at once, that is the second half of a double tap on the ✕, and it presses nothing (his
+     design lesson 51). A press of its own comes after it */
+  await page.waitForTimeout(600)
   // rearranging adds one control of its own — "⇅ Done" on the grid's bar, the way out
   await rearrangeOn(page)
   await within('roster-arrange')

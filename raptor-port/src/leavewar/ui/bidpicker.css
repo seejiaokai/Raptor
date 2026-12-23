@@ -189,9 +189,11 @@
   color: var(--ink-2);
 }
 
-/* D4271. The figure box's grey note, in the row flow. Already inside #page-leavewar. */
+/* D4271. The figure box's grey note, in the row flow. Already inside #page-leavewar. It hangs over nothing here, so it has no layer: with the figure
+   box's own (6, balances.css) it covered the ⋯ menu opened after it (e2e/leavewar-blocked.spec.ts) */
 .bidsheet .bp-err.bp-blocked.in-sheet {
   position: static;
+  z-index: auto;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;

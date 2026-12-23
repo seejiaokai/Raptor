@@ -15,17 +15,11 @@ import { useEffect, useRef } from 'react'
    (`.appr-slim`) and the scheduler's Calendar window, opened from ⚙ (`.dayswin`) — the two blind reads of 15 Nov 26. */
 export const WINDOW_PRESS = '.bidsheet, .evpeek, .lwday, .flypad, .umlist, .mv-banner, .appr-slim, .dayswin'
 
-/* THE LAST KEY PRESSED, heard on the WINDOW's capture from the moment this file loads (Astra's F1, 15 Nov 26). A window
-   closed by a key leaves no press to guard (the built guard's N2), and `Matrix` forgot the press on a key — but its
-   listener was on the document, and the number pad's Escape (FlyEdit.tsx, the window's capture) stops the key before the
-   document hears it: the pad's going then armed the guard at the digit a finger had pressed, and a deliberate tap there
-   was eaten. Every Leave War window's own key listener is added later than this one (when it opens), so none can stop it
-   first. A count, not a time: a press keeps the count it saw, and any key since moves it on. */
-let keys = 0
-if (typeof window !== 'undefined') window.addEventListener('keydown', () => { keys++ }, true)
-/** how many keys have gone down since the file loaded — `Matrix` keeps it with each press, and a press whose count has
- *  moved on closed nothing since */
-export function keyCount(): number { return keys }
+/* HAS A KEY GONE DOWN SINCE THAT PRESS (Astra's F1, 15 Nov 26)? A window closed by a key leaves no press to guard (the built guard's N2). `Matrix`
+   keeps the count with each press, and a press whose count has moved on closed nothing since. A count, not a time. It is the app's one Escape
+   list that counts, before it answers (ui/sheetfocus.ts keysDown): a listener of this file's own was heard after it, when the number pad
+   had already gone and the guard had asked, so a day he meant to open was eaten (23 Dec 26). */
+export { keysDown as keyCount } from '../../ui/sheetfocus'
 
 let arm: (() => void) | null = null
 /** `Matrix` only: the guard to arm, or null once the grid is gone (nothing then to guard) */

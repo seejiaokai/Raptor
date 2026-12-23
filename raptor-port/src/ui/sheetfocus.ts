@@ -53,8 +53,11 @@ const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1
 /* WHO KEEPS TAB: WHAT TAKES THE PAGE AWAY. A thing that says so (`holds`), or that draws a shade (ui/layers.ts blocks): then nobody has to
    remember to say it, and the day's details, Traffic, the jump to a week and the Tracker's Show All, which had not, let Tab walk out onto
    buttons under their shade (walks W1 E-03 and W3, 23 Dec 26). A movable window opened over such a thing has no page behind it to give the keys
-   to, so it keeps them the same (the OIL list over the Events list: W2 E-10); over the plain page it does not (his D641) */
-const holding = (x: EscEntry, b: HTMLElement): EscMore['holds'] => x.holds ?? (!x.inPlace && blocks(b) ? true : undefined)
+   to, so it keeps them the same (the OIL list over the Events list: W2 E-10); over the plain page it does not (his D641).
+   THE SHADE IS THE WINDOW'S, not what opened inside it: the calendar for exact days, joined by the buttons under it, took the shade of its window for
+   its own, and Tab never came to a day (the read of 23 Dec 26) */
+const inside = (x: EscEntry, b: HTMLElement): boolean => escs.some(y => { const o = y === x ? null : y.box(); return !!o && within(o, b) && frameOf(o) === frameOf(b) })
+const holding = (x: EscEntry, b: HTMLElement): EscMore['holds'] => x.holds ?? (!x.inPlace && blocks(b) && !inside(x, b) ? true : undefined)
 function keepKeys(e: KeyboardEvent): void {
   if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return
   const under = newest((x, b) => !!holding(x, b))
@@ -290,13 +293,15 @@ const typingBox = (n: HTMLElement): boolean => n.tagName === 'TEXTAREA' || n.isC
   || (n.tagName === 'INPUT' && !TICKS.test((n as HTMLInputElement).type))
 const isSearch = (n: HTMLElement): n is HTMLInputElement => n.tagName === 'INPUT' && (n as HTMLInputElement).type === 'search'
 const wordsOf = (n: HTMLElement): string => (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' ? (n as HTMLInputElement).value : n.textContent ?? '')
-let came: { box: HTMLElement; words: string | null; since: number } | null = null
+let came: { box: HTMLElement; words: string | null; since: number; typed?: boolean } | null = null
 /* null, not seen arriving: taken as typed in, just now, since the press is only offered to it */
 const standsAs = (n: HTMLElement): string | null => n.dataset.stands ?? (came?.box === n ? came.words : null)
 /** HAS HE TYPED IN IT, AND NOT SAVED? The one rule, for every box. (A figure refused, its words still beside the box, is not done with; an
     empty search box holds nothing to put back.) Asked by the Scheduler Board too, the ground under everything (ui/boardescape.ts) */
 export const typedIn = (n: HTMLElement): boolean => typingBox(n) && !(isSearch(n) && !n.value)
   && (standsAs(n) !== wordsOf(n) || (n.dataset.stands !== undefined && n.getAttribute('aria-invalid') === 'true'))
+/** he typed in it since the keys came, and has saved it or put it back by hand: it is done with. (One he has typed nothing in is not: ui/boardescape.ts) */
+export const doneWith = (n: HTMLElement): boolean => came?.box === n && !!came.typed && !typedIn(n)
 const typedAt = (n: HTMLElement): number => (came?.box === n && came.since ? came.since : Infinity)
 /* a search box is emptied by Escape, as the browser does it by itself where nothing is up: here, since the press goes no further */
 function emptied(n: HTMLElement): boolean {
@@ -313,7 +318,12 @@ const pressedIn = (e: KeyboardEvent): HTMLElement | null => [e.target, document.
    further, so no box and no page listener hears it. What listens on the window itself still does, marked as answered: what counts
    presses there must know a key went down (gridguard.ts, a double tap's two halves; AskCard.tsx, the press that raised a card) */
 const take = (e: KeyboardEvent): void => { e.stopPropagation(); e.preventDefault() }
+/** how many keys have gone down. Counted before the list answers: in a browser what a key closes is redrawn before the next listener hears that key,
+    so whoever asks as it goes (the Leave War's double-tap guard, leavewar/ui/gridguard.ts) must find it counted already */
+export const keysDown = (): number => keyed
+let keyed = 0
 function escTop(e: KeyboardEvent): void {
+  keyed++
   offered = null; pressedOn = new Set()                       // (a key's answer has no second half: below)
   if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || e.isComposing) return
   /* a menu taken off the page by any other way (a click outside, a pick, another menu) leaves the list here; one whose box is only
@@ -350,12 +360,13 @@ if (typeof document !== 'undefined') {
     const n = e.target
     if (!(n instanceof HTMLElement) || !typingBox(n)) return
     if (came?.box !== n) came = { box: n, words: null, since: 0 }
+    came.typed = true
     if (standsAs(n) === wordsOf(n)) came.since = 0
     else if (!came.since) came.since = nextTurn()
   }, true)
   /* heard last, once whoever saves it has: what it left in the box is what stands */
   window.addEventListener('change', e => {
-    if (came?.since && came.box === e.target) came = { box: came.box, words: wordsOf(came.box), since: 0 }
+    if (came?.since && came.box === e.target) came = { box: came.box, words: wordsOf(came.box), since: 0, typed: true }
   })
   window.addEventListener('keydown', escTop, true)
   document.addEventListener('keydown', keepKeys, true)
@@ -427,7 +438,7 @@ export const inNewer = (at: number, n: Node | null): boolean => !!n && escs.some
 export const tabHeldOver = (at: number, own: HTMLElement, mine: (keys: Element) => boolean = () => false): boolean => escs.some(x => {
   const s = x.at > at ? standsIn(x) : null
   const keys = document.activeElement
-  return !!s && (!!holding(x, s) || (!s.contains(own) && s.contains(keys) && !(keys && mine(keys))))
+  return !!s && (!!holding(x, seen(x)!) || (!s.contains(own) && s.contains(keys) && !(keys && mine(keys))))
 })
 /** the layer the list gave a thing, by its name or its place; null, its stylesheet's own (ui/layers.ts): for the tests */
 export function _layerOf(who: string | number): number | null {
@@ -438,9 +449,9 @@ export function _layerOf(who: string | number): number | null {
     slim bar (ui/ChangesWindow.tsx) */
 export const escRedraw = (): void => drawOrder(escs)
 /** what stands in the list and is in sight, the newest last: for the tests' checker (testing/escape-checker.ts) */
-export const _escSeen = (): { box: HTMLElement; inPlace: boolean; at: number }[] => escs.flatMap(x => { const box = seen(x); return box ? [{ box, inPlace: !!x.inPlace, at: x.at }] : [] })
-/** every box that has joined, in sight or not */
-export const _escBoxes = (): HTMLElement[] => escs.flatMap(x => x.box() ?? [])
+export const _escSeen = (): { box: HTMLElement; inPlace: boolean; holds: boolean; at: number }[] => escs.flatMap(x => { const box = seen(x); return box ? [{ box, inPlace: !!x.inPlace, holds: !!x.holds, at: x.at }] : [] })
+/** every box that has joined by itself, in sight or not. (A row in a window is not the window) */
+export const _escBoxes = (): HTMLElement[] => escs.flatMap(x => (x.inPlace ? [] : x.box() ?? []))
 export const _escFront = (): HTMLElement | null => front()?.box ?? null
 /** The keys back on `to`, if they are nowhere or inside what just closed — never taken from where they went meanwhile. */
 export function keysBack(to: (() => HTMLElement | null) | null, from?: HTMLElement | null): void {

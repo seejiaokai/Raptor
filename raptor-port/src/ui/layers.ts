@@ -136,8 +136,9 @@ export function drawOrder(list: readonly Standing[]): void {
     let top = -1
     const kids = [...nodes.values()].filter(n => n.up === parent), bar = kids.find(n => n.still && n.el.matches(BAR))
     for (const n of kids.filter(n => !n.still).sort((a, b) => a.place - b.place)) {
-      /* a question or a list opened since the phone's bar is no window it was hidden to stay clear of: it stands over the bar */
-      const floor = bar && n.place > bar.place && !n.el.matches(WINDOWS) ? Math.max(top, bar.own) : top
+      /* a question or a list opened since the phone's bar is no window it was hidden to stay clear of: it stands over the bar. (Not one that a
+         movable window was opened over since: that window would be lifted over the bar with it) */
+      const floor = bar && n.place > bar.place && !n.el.matches(WINDOWS) && !kids.some(k => k.el.matches(WINDOWS) && k.place > n.place) ? Math.max(top, bar.own) : top
       const next = n.own > floor ? n.own : floor + 1, z = next >= BAR_AT && next <= KEPT_TO ? KEPT_TO + 1 : next
       top = z
       if (z === n.own) continue

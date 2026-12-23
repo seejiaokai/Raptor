@@ -34,6 +34,7 @@ const SLOWARM = 140     // ms down after which a slide past GIVEUP arms a
                         // SELECT instead of ceding — a slow, deliberate drag,
                         // never a quick scroll flick (owner, 27 Aug 26)
 import { lwEscCloses } from './lwescape'
+import { escHeld } from '../../ui/sheetfocus'
 import { EDGE, EDGE_STEP, TOUCH_EDGE, TOUCH_STEP_MAX } from '../../ui/edgescroll'
 
 const GIVEUP = 26       // a pre-arm slide past this is a scroll, not a select
@@ -422,8 +423,11 @@ function wireGesture<A, P>(wrap: HTMLElement, spec: GestureSpec<A, P>): () => vo
     if (armed) raf = requestAnimationFrame(edgeScroll)
   }
 
+  /* A BLOCK BEING DRAWN IS IN THE HAND (D1581, D2112): Escape lets it go before anything behind closes, and letting go then opens nothing */
+  let letGo: (() => void) | null = null
   const arm = () => {
     armed = true
+    letGo ??= escHeld(() => { teardown(); clearPaint() })
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null }
     if (slowTimer) { clearTimeout(slowTimer); slowTimer = null }
     // Capture the pointer only now that a DRAG is real. Taking it on
@@ -553,6 +557,7 @@ function wireGesture<A, P>(wrap: HTMLElement, spec: GestureSpec<A, P>): () => vo
   const onCtxMenu = (e: Event) => { if (armed) e.preventDefault() }
 
   function teardown() {
+    letGo?.(); letGo = null
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null }
     if (slowTimer) { clearTimeout(slowTimer); slowTimer = null }
     slowReady = false

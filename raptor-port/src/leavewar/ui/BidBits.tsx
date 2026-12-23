@@ -57,7 +57,7 @@ export function MoreButton({ items, testid, place = 'col4' }: { items: MoreItem[
   useEffect(() => {
     if (!open) return
     /* Escape takes the menu first, then (a second press) the window */
-    const offEsc = lwEscCloses(() => menu.current, () => close(true), btn.current)
+    const offEsc = lwEscCloses(() => menu.current, () => close(true), btn.current, { inPlace: true })
     /* a press outside the menu and the ⋯ closes it (owner, 4 Sep 26 — the popup rule) — and ONLY closes it: the click that
        follows that press is caught here and goes no further, as a tap behind a window only closes the window (its scrim).
        Round 3's FULL check: with the menu open, a tap on LL beside it closed the menu AND placed a leave. Caught once, and

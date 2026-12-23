@@ -276,4 +276,13 @@ describe('the layers the eye reads', () => {
     el.classList.remove('bar'); escRedraw()
     expect(el.style.zIndex, 'the panel again').toBe('413')
   })
+  it('…also where a Leave War window was opened after the bar, and a movable window over that: the bar is still over the window', () => {
+    const el = put('<div class="chgwin bar"></div>')
+    offs.push(escCloses(() => el, () => {}, null, { id: 'chg', win: true }))
+    const sheet = put('<div class="bidsheet nonmodal"></div>')
+    offs.push(escCloses(() => sheet, () => {}, null, {}))
+    win('days')
+    expect([el.style.zIndex, _layerOf('days') ?? 411]).toEqual(['', 411])
+    expect(Number(sheet.style.zIndex) || 80, 'and the Leave War\'s is under it').toBeLessThan(411)
+  })
 })
