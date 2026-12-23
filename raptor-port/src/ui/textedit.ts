@@ -10,9 +10,10 @@ import { inpById, inpTimeText, remarksTyped } from '../engine/inputs'
 import { iuParts } from '../engine/keys'
 import { setInpField, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
-import { markEdit } from '../engine/publish'
+import { markEdit, markInTimes } from '../engine/publish'
 import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
+import { reportingLinesTyped } from '../engine/reporting'
 import { storesText } from '../engine/stores'
 import { validate } from '../engine/validate'
 import { afterSchedMutate } from '../state/view'
@@ -23,7 +24,7 @@ import { canEditSched } from '../state/auth'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
-import { fmtTxt, intimeLineHTML, areaText, atimeText, boxText, reportNote } from './html'
+import { fmtTxt, intimeLineHTML, intimeBoxHTML, areaText, atimeText, boxText, reportNote } from './html'
 import { fmtHM } from '../engine/time'
 import { routeScheduleTab } from './schedule-tab'
 
@@ -52,6 +53,80 @@ function txtCommit() {
 
 const heal = (el: any, want: any) => { if (el.children.length || el.textContent !== want) el.textContent = want }
 
+/* THE LINES TYPED IN ONE IN-TIME BOX. Shift+Enter puts a break there, which textContent drops: "VL IN TIME 0900" over
+   "RU IN TIME 1000" became "0900RU" and VL was in at 10:00 (D4317, 22 Dec 26). They are two in-time lines (D4318;
+   engine/reporting.ts reportingLinesTyped says which join). A break or a block ends a line, a cell stands a space from the
+   next, and everything else is only styling, as it is drawn (04-pucks-sections.css: a span in the box stands in line). It
+   knows nothing of times or of where markup was copied from: a paste brings only plain words (pastedLines, below), so
+   blocks come from the browser's own typing and from the odd paste that had no plain words to give. */
+const BLOCK = /^(ADDRESS|ARTICLE|BLOCKQUOTE|CAPTION|DD|DIV|DL|DT|FOOTER|H[1-6]|HEADER|LI|MAIN|OL|P|PRE|SECTION|TABLE|TR|UL)$/
+function boxLines(box: Node): string[] {
+  let s = ''
+  const walk = (el: Node) => el.childNodes.forEach(n => {
+    const tag = n.nodeName
+    if (n.nodeType === 3) s += (n.nodeValue || '').replace(/[\r\n]+/g, ' ')   // a line end in the text is a space, as on screen
+    else if (tag === 'BR') s += '\n'
+    else if (BLOCK.test(tag)) { s += '\n'; walk(n); s += '\n' }
+    else { if ((tag === 'TD' || tag === 'TH') && s && !/\s/.test(s[s.length - 1]!)) s += ' '; walk(n) }
+  })
+  walk(box)
+  return s.split('\n').map(x => x.trim()).filter(Boolean)
+}
+const itLines = (box: Node, w: any) => reportingLinesTyped(boxLines(box), w)
+
+/* A PASTE INTO AN IN-TIME LINE BRINGS ITS PLAIN WORDS AND NOTHING ELSE (D4318; the redesign of 23 Dec 26). The box took
+   whatever markup came and guessed its lines from it: a time with one figure in colour was cut in two, two lines copied off
+   a read-only page became one, a copied line brought its ✕ along. The source's own plain words already say where its lines
+   end. A sheet gives them a row a line with a tab between cells, and wraps a cell that holds a line end in quote marks: one
+   row is one in-time line, its cells a space apart (told to him under D4318), so such a line end is a space, but a cell
+   alone in its row keeps its own lines. Quote marks somebody typed are left alone. */
+function pastedLines(text: string): string[] {
+  const words = text.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' '), out: string[] = []
+  const cell = /(?:"((?:[^"]|"")*)"(?=[\t\n]|$)|([^\t\n]*))(\t|\n|$)/y
+  let row: string[] = []
+  for (;;) {
+    const m = cell.exec(words)!, q = m[1]
+    row.push(q == null ? m[2]! : /[\t\n]|""/.test(q) ? q.replace(/""/g, '"').replace(/\t/g, ' ') : `"${q}"`)
+    if (m[3] === '\t') continue
+    if (row.length === 1) out.push(...row[0]!.split('\n'))
+    else out.push(row.map(c => c.replace(/\n/g, ' ').trim()).filter(Boolean).join(' '))
+    row = []
+    if (!m[3]) break
+  }
+  while (out.length > 1 && !out[0]!.trim()) out.shift()
+  while (out.length > 1 && !out[out.length - 1]!.trim()) out.pop()
+  return out
+}
+/* Put in through the browser's own editing command, so its Undo of typing takes the paste back; where there is none, by
+   hand. No plain words on the clipboard: the browser pastes as it always did, and boxLines reads what it left. */
+export function routePaste(e: ClipboardEvent) {
+  const box = (e.target as HTMLElement | null)?.closest?.('[data-itline]') as HTMLElement | null
+  const text = box && e.clipboardData?.getData('text/plain')
+  if (!box || !text) return
+  e.preventDefault()
+  const html = pastedLines(text).map(x => view.esc(x)).join('<br>')
+  if (typeof document.execCommand === 'function' && document.execCommand('insertHTML', false, html)) return
+  const sel = window.getSelection()
+  let at = sel && sel.rangeCount ? sel.getRangeAt(0) : null
+  if (!at || !box.contains(at.commonAncestorContainer)) { at = document.createRange(); at.selectNodeContents(box); at.collapse(false) }
+  at.deleteContents()
+  at.insertNode(at.createContextualFragment(html)); at.collapse(false)
+  sel?.removeAllRanges(); sel?.addRange(at)
+  box.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+/* AN IN-TIME LINE'S GRIP PRESSED WHILE THE CARET IS IN A LINE OF THE SAME WAVE (D4318; chat 534, 22 Dec 26). The grip leaves
+   the box and redraws at the press (ui/rowdrag.ts), and leaving it adds lines (two typed in it) or takes its own away (its
+   words cleared), so the line pressed may have moved and another was carried. Asked at the press, answered after the box
+   is left, from the lines the wave then has: whichever page's copy of the line holds the caret, and whatever was redrawn
+   between. null: the line pressed was the one cleared, and leaving it has already taken it away. */
+export function intimePressed(di: number, gi: number, ix: number, typing: Element | null): () => number | null {
+  const at = (typing?.closest('[data-itline]') as HTMLElement | null)?.dataset.itline?.split('|').map(Number)
+  const count = () => (DAYS[di]?.waves?.[gi]?.intimes || []).length, was = count()
+  if (!at || at[0] !== di || at[1] !== gi || ix < at[2]!) return () => ix
+  return () => ix === at[2] ? (count() < was ? null : ix) : ix + count() - was
+}
+
 /* D502: preview the active text without writing a keystroke to history or
    repainting the editable span. The ordinary blur/Enter path still commits. */
 export function routeReportingInput(e:Event){
@@ -62,20 +137,24 @@ export function routeReportingInput(e:Event){
   const [di,gi,ix]=line.dataset.itline!.split('|').map(Number);
   const w=DAYS[di]?.waves?.[gi], feedback=line.closest('.intimes')?.querySelector('[data-reporting-feedback]');
   if(!w||!feedback)return;
-  const intimes=[...(w.intimes||[])];intimes[ix]=line.textContent||'';
+  const intimes=[...(w.intimes||[])];intimes.splice(ix,1,...itLines(line,w));
   feedback.textContent=reportNote({...w,intimes},gi);
 }
 
 /* [ARCH-STACK] f/u#1 (F-05): a text mutation records SYNCHRONOUSLY through a
-   sched.text command, reconciling issued marks INSIDE the command (as
-   afterSchedMutate does, drafts.ts) BEFORE markEdit — so an edit that restores a
-   published day's issued value drops its stale "changed" mark in the SAME
-   envelope, and the deferred txtCommit backstop is then the true no-op the plan
-   claims (it would otherwise emit a second envelope just to drop the mark). The
+   sched.text command, reconciling issued marks INSIDE the command — so an edit
+   that restores a published day's issued value drops its stale "changed" mark in
+   the SAME envelope, and the deferred txtCommit backstop is then the true no-op
+   the plan claims (it would otherwise emit a second envelope just to drop the
+   mark). THE MARK GOES ON FIRST, then the stale ones come off (23 Dec 26): the
+   boxes that mark themselves here (in-time, stores, area, area time) had theirs
+   put back on after the sweep, and the backstop, finding no day changed since,
+   swept none — "0 pending" with the line still underlined. Nothing reads the
+   state between the two: markEdit's history push is held to the command's end. The
    preceding model mutation is captured by the lagging baseline. The caret-safe
    repaint stays deferred in txtCommit. */
 /* `key` — the box it wrote, carried as a fact for Undo's words (the change-recording plan B8) */
-const commitText = (key: string, mark: () => void) => schedWrite(SCHED_TYPES.text, () => { reconcileIssuedMarks(); mark() }, { key })
+const commitText = (key: string, mark: () => void) => schedWrite(SCHED_TYPES.text, () => { mark(); reconcileIssuedMarks() }, { key })
 
 /* THE BOX A CLICK IS TAKING THE CARET TO ([EDIT-SECOND-CLICK], the Codex stack check, 5 Oct 26). A changed box left by a
    click commits here, and the day redraws before the focus has arrived anywhere — between the two the page itself has it.
@@ -113,52 +192,37 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
 }
 
-/* A BUTTON PRESSED STRAIGHT AFTER A CHANGED BOX STILL DOES ITS JOB ([EDIT-BUTTON-AFTER-CHANGE], found 19 Oct 26 — the week's
-   "+ In-time", the board's "+ Line"). The press takes the focus from the box, the box saves, and the redraw REPLACES the
-   button under the press; the browser then sends the click to nothing (the element it pressed is gone), so the first
-   press did nothing and a second worked. Not held the way a text box's arrival is (a held block also holds the save's
-   repaint): the press is noted when it lands on a button while a text box has the caret; once the browser has had its
-   chance to click — at once after a mouse, a little later after a finger, whose focus moves only after the lift — a
-   press whose button was replaced and whose click reached no copy of it gives the click to the replacement under the
-   lift: the same button, drawn again. A press the browser clicked, or a button never replaced, is left alone. */
-type Press = { el: HTMLElement, html: string, done: boolean, at: DOMRect | null }
-let PRESSED: Press | null = null
-const buttonOf = (t: any): HTMLElement | null => (t && t.closest ? t.closest('button') as HTMLElement | null : null)
-/* Edit Schedule's count line ([END-TIME-GUARD], the re-walk's N3) is the one such button whose words the save itself
-   changes ("2 items missing a time" → "1 item…"): drawn again for the same day, it is the same button. */
-const sameButton = (b: HTMLElement, p: { el: HTMLElement, html: string }) => b === p.el || b.outerHTML === p.html
-  || (p.el.hasAttribute('data-tgnext') && b.getAttribute('data-tgnext') === p.el.getAttribute('data-tgnext'))
-/* ...and, its words right-aligned on the desktop, the shorter line's left end moves right (about 4px for "2 items" →
-   "1 item"; the second re-walk's N4), so a press at that end lifts over no button. The line is then found by its day
-   instead of by the point — only when the lift is still inside the place pressed (the line's box as the press began; a
-   press dragged off goes nowhere) and the new line stands on that place (not a copy drawn elsewhere on the page). */
-const inBox = (r: DOMRect, x: number, y: number) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
-const overlap = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-const lineAgain = (p: Press, x: number, y: number): HTMLElement | null => {
-  const at = p.at; if (!at || !inBox(at, x, y)) return null
-  const day = p.el.getAttribute('data-tgnext')
-  return [...document.querySelectorAll<HTMLElement>('button[data-tgnext]')]
-    .find(b => b.getAttribute('data-tgnext') === day && overlap(b.getBoundingClientRect(), at)) || null
+/* A CONTROL PRESSED WITH THE CARET IN A SCHEDULE BOX: THE BOX IS LEFT AT THE CLICK, THEN THE CONTROL ACTS, ALL IN ONE TURN
+   ([EDIT-BUTTON-AFTER-CHANGE], 19 Oct 26; the redesign of [INTIME-GLUED-TIME], 23 Dec 26). A mouse's press took the caret
+   out of the box, the box saved and the redraw replaced the button before the lift, so the browser clicked nothing; the
+   app then guessed which button was meant and pressed it, and could press one nobody did: a wave gone though the board had
+   been closed meanwhile, a second line deleted. An iPhone's tap left the caret in the box, so the button acted on words
+   not saved yet, and they were saved later by an address that had moved: over the next wave's lines, or into the plan
+   just copied. So the press leaves the caret where it is, and the click leaves the box, on every device alike: nothing is
+   saved or redrawn between press and lift, and a press slid off is no press.
+   ONE TURN: a real browser runs React's redraw between two listeners, but never while a script is running. The click is
+   therefore stopped here, the box left, and the same click sent again to the same place from inside this listener, so the
+   control acts on the page as it was pressed, before anything is redrawn. On the window, or a listener ahead of this one
+   would hear the click twice; a copy of the event, never `.click()`, whose `detail` of 0 reads as a press of the keys.
+   Left alone: Undo and Redo, which leave the box their own way (`data-own-leave`, topstate.ts offCaret); the bell,
+   whose list opens over the typing and touches none of it (the same mark; D4258); the Blue or Red question, which keeps
+   the caret (`data-role-ui`, mission-role-offer.ts).
+   A handler may count on the box being saved. It must name what it acts on by something a save cannot move. */
+const CONTROL = 'button,[role="button"],[role="menuitem"]'
+const boxToLeave = (t: any): HTMLElement | null => {
+  const a = document.activeElement as HTMLElement | null, box = textBoxOf(a), c = t?.closest?.(CONTROL)
+  return a && box && c && !box.contains(c) && box.closest('#eWeek,#schedBoard') && !c.closest('[data-role-ui],[data-own-leave]') ? a : null
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', e => {
-    const b = buttonOf(e.target)
-    PRESSED = b && textBoxOf(document.activeElement)
-      ? { el: b, html: b.outerHTML, done: false, at: b.hasAttribute('data-tgnext') ? b.getBoundingClientRect() : null } : null
-  }, true)
-  document.addEventListener('pointercancel', () => { PRESSED = null }, true)
-  document.addEventListener('click', e => { const b = buttonOf(e.target); if (PRESSED && b && sameButton(b, PRESSED)) PRESSED.done = true }, true)
-  document.addEventListener('pointerup', (e: PointerEvent) => {
-    const p = PRESSED; if (!p) return
-    const x = e.clientX, y = e.clientY
-    setTimeout(() => {
-      if (PRESSED !== p) return
-      PRESSED = null
-      if (p.done || p.el.isConnected) return
-      const now = buttonOf(document.elementFromPoint(x, y))
-      const to = now ? (sameButton(now, p) ? now : null) : lineAgain(p, x, y)
-      if (to) to.click()
-    }, e.pointerType === 'mouse' ? 0 : 400)
+  /* never pointerdown: the listeners that close a list on a press outside it are told of the press by that one */
+  document.addEventListener('mousedown', e => { if (e.button === 0 && boxToLeave(e.target)) e.preventDefault() }, true)
+  let again = false
+  window.addEventListener('click', e => {
+    const a = again ? null : boxToLeave(e.target)
+    if (!a) return
+    e.stopImmediatePropagation(); e.preventDefault()
+    again = true
+    try { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) } finally { again = false }
   }, true)
 }
 
@@ -176,7 +240,18 @@ export function enteredOnAnother(el: Element | null): { typed: boolean } | null 
   return { typed: String(el.textContent ?? '') !== en.text }
 }
 
+/* THE WINDOW LEFT WITH THE CARET IN AN IN-TIME LINE (Opus's find, 23 Dec 26: RU's time looked up in another window half way
+   through the second line, and the two lines came back as one). The browser says the box is left, but it keeps the caret
+   and gets the focus back with the window, so nothing of it may be redrawn or read again from the saved line: remembered
+   here until it is really left. `saved`: whether what stood in it was saved on the way out. */
+let AWAY: { el: Element; saved: boolean } | null = null
+
 export function routeFocusOut(e: FocusEvent) {
+  boxLeft(e)
+  /* the window left, not the box, and its words saved: they are no longer words a move at midnight would lose */
+  if (ENTERED && (!AWAY || AWAY.saved)) ENTERED.text = String(ENTERED.el.textContent ?? '')
+}
+function boxLeft(e: FocusEvent) {
   const rt = e.relatedTarget as HTMLElement | null
   ARRIVING = textBoxOf(rt) ? rt : (ARRIVING && rt == null && PRESSING ? ARRIVING : null)
   {
@@ -289,7 +364,7 @@ export function routeFocusOut(e: FocusEvent) {
      reliably tappable, and typing after a deletion let WebKit clone a span so
      the scrape read the same text twice. Each line is its own contenteditable
      span now — whatever WebKit does INSIDE it, the commit reads that one
-     span's textContent and nothing else.
+     span's words (itLines, above) and nothing else.
      READ BEFORE THE ASSIGNMENT — this and the three below are the fields that
      live outside the txt-key grammar, so they write the model themselves and
      call markEdit by hand instead of going through txtSet. That is why they
@@ -305,33 +380,37 @@ export function routeFocusOut(e: FocusEvent) {
     /* the fold gives every typed time the colon (0900H → 09:00H) while leaving
        the rest of the prose as typed — intimeFold shares intimeTime's grammar,
        so it can only reformat a token the reader already understood */
-    const nv = intimeFold((il.textContent || '').trim())
-    const itWas = lines.join(', ')
+    const typed = itLines(il, w).map(x => intimeFold(x)), nv = typed[0] || ''
+    /* the window was left, not the box (AWAY, above): one row of words is saved as ever; more, or none in a box cleared to
+       be typed again, are still being typed (RU's time to come), and wait for the box to be left */
+    const away = document.activeElement === il, one = boxLines(il).length === 1
+    AWAY = away ? { el: il, saved: one } : null
+    if (away && !one) return
+    /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
+    const block = il.closest('.intimes')
+    const readdress = () => block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
+      line.dataset.itline = `${di}|${gi}|${index}`
+      const del = line.nextElementSibling as HTMLElement | null
+      if (del?.matches('[data-itdel]')) del.dataset.itdel = `${di}|${gi}|${index}`
+      const r = line.parentElement
+      if (r?.classList.contains('itrow')) r.dataset.move = `mv:it.${di}.${gi}.${index}`
+    })
+    /* on the Scheduler Board each line sits in a row of its own with its grip (D593, html.ts intimesInner) */
+    const row = il.parentElement?.classList.contains('itrow') ? il.parentElement : null
     if (!nv) {
       /* clearing a line's text still deletes it, as the old block did — and
          its DOM pair goes NOW, so the ✕ buttons beside it keep their true
          positions until the deferred repaint lands (interactions.ts resolves
          a ✕ by position, exactly for this window) */
       w.intimes = lines.filter((_: any, i: number) => i !== ix)
-      commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
+      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       const btn = il.nextElementSibling
-      const block = il.closest('.intimes')
-      /* on the Scheduler Board each line sits in a row of its own with its grip (D593, html.ts intimesInner) —
-         the row goes with it, and the rows left are re-addressed with their lines */
-      const row = il.parentElement?.classList.contains('itrow') ? il.parentElement : null
-      if (row) row.remove()
+      if (row) row.remove()   // the row goes with it, and the rows left are re-addressed with their lines
       else {
         if (btn && (btn as HTMLElement).matches && (btn as HTMLElement).matches('[data-itdel]')) btn.remove()
         il.remove()
       }
-      // The surviving live lines can be edited before the deferred repaint.
-      block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
-        line.dataset.itline = `${di}|${gi}|${index}`
-        const del = line.nextElementSibling as HTMLElement | null
-        if (del?.matches('[data-itdel]')) del.dataset.itdel = `${di}|${gi}|${index}`
-        const r = line.parentElement
-        if (r?.classList.contains('itrow')) r.dataset.move = `mv:it.${di}.${gi}.${index}`
-      })
+      readdress()
       if(feedback)feedback.textContent=reportNote(w,+gi!)
       txtCommit()
       return
@@ -342,12 +421,18 @@ export function routeFocusOut(e: FocusEvent) {
        string, same meaning. Writing it would mint an amendment on a published
        day for a tab-through. Only a difference that survives folding BOTH
        sides is a real edit. */
-    if (nv !== lines[ix] && nv !== intimeFold(lines[ix])) {
-      w.intimes = lines.map((v: any, i: number) => i === ix ? nv : v)
-      commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
+    if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix]))) {
+      w.intimes = lines.flatMap((v: any, i: number) => i === ix ? typed : [v])
+      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       txtCommit()
     }
-    const want = intimeLineHTML(nv); if (!sameInner(il, want)) il.innerHTML = want
+    const want = intimeLineHTML(nv); if (!away && !sameInner(il, want)) il.innerHTML = want
+    /* D4318: the lines split off go in under it NOW — the repaint waits while the caret is in another box */
+    if (typed.length > 1) {
+      const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)
+      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(x, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
+      readdress()
+    }
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
     if(feedback)feedback.textContent=reportNote(w,+gi!)
     return
@@ -445,7 +530,8 @@ function refreshTextDestination(el: HTMLElement) {
     value = field === 'rmks' ? remarksTyped(inp.remarks, inp) : inpTimeText(inp, field)
   } else if (d.itline) {
     const [di, gi, ix] = d.itline.split('|').map(Number)
-    value = DAYS[di]?.waves?.[gi]?.intimes?.[ix]
+    const w = DAYS[di]?.waves?.[gi]
+    value = w?.intimes?.[ix]
     /* only when it differs: a rewrite moves the caret, and a click's own caret must stay where he put it */
     const want = intimeLineHTML(value == null ? '' : value)
     if (!sameInner(el, want)) el.innerHTML = want
@@ -474,9 +560,15 @@ export function routeFocusIn(e: FocusEvent) {
   ARRIVING = null
   const t = e.target as HTMLElement
   const el = t && t.closest ? t.closest(ARRIVALS) as HTMLElement | null : null
+  /* back from another window, still in the box he was typing in: his words and his caret stay as they are. Words not saved
+     yet keep the squadron they were typed on, too, so that a man moved at midnight meanwhile is refused as ever */
+  const back = AWAY && el === AWAY.el ? AWAY : null
+  AWAY = null
+  if (back && !back.saved) return
+  const same = !!back && ENTERED?.unit === UNIT
   /* the squadron whose schedule is in view as the box (or a sign-off list) takes the caret — enteredOnAnother, above */
   ENTERED = t ? { el: el ?? t, unit: UNIT, text: '' } : null
-  if (canEditSched() && view.CURPAGE === 'editsched' && el && !el.closest('[data-role-ui],.pv-frozen')) refreshTextDestination(el)
+  if (!same && canEditSched() && view.CURPAGE === 'editsched' && el && !el.closest('[data-role-ui],.pv-frozen')) refreshTextDestination(el)
   if (ENTERED) ENTERED.text = String(ENTERED.el.textContent ?? '')
 }
 
@@ -554,7 +646,7 @@ export function routeKeyDown(e: KeyboardEvent) {
     else if (e.key === 'Escape') {
       e.preventDefault()
       const [di, gi, ix] = il.dataset.itline!.split('|')
-      const v = (DAYS[+di!].waves[+gi!].intimes || [])[+ix!]
+      const w = DAYS[+di!].waves[+gi!], v = (w.intimes || [])[+ix!]
       il.innerHTML = intimeLineHTML(v == null ? '' : v)
       il.blur()
     }

@@ -85,7 +85,8 @@
    source for the cursor on EITHER surface — not a page/section class, which
    the week used to key off instead (see the note by .stchip's own rules)
    and which cannot see role or the board's stoRO gate at all. */
-:is(#eWeek,#schedBoard) .stchip[data-store]{cursor:pointer}
+/* a button, so an iPhone's tap lands on it (ui/html.ts), drawn as the words it was */
+:is(#eWeek,#schedBoard) .stchip[data-store]{cursor:pointer;appearance:none;margin:0;font-family:inherit;line-height:inherit;text-align:inherit}
 :is(#eWeek,#schedBoard) .stchip[data-store]:hover{border-color:var(--accent)}
 .mbtn{font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:9.5px;font-weight:800;
   letter-spacing:.05em;cursor:pointer;color:var(--ink-2);background:var(--raised);

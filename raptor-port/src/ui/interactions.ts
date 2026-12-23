@@ -10,8 +10,8 @@ import { standsOn } from '../engine/overlay'
 import { isOD, INPUTS, DATES, inpId, inpLabel, defaultAllday, isLateInput, idsOf, leadOf, inputCoversDate, listedPersonal, facesOf } from '../engine/inputs'
 import { DAYS } from '../engine/data'
 import { PEOPLE, isSpecial, whoId, sansOn } from '../engine/people'
-import { hideDetail, hideNote } from '../engine/warnhide'
-import { dayApproved, dayDelta, signClear, markEdit, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, rowsLeftOut, unpublishBackTo } from '../engine/publish'
+import { hideDetail, hideKey, hideNote } from '../engine/warnhide'
+import { dayApproved, dayDelta, signClear, markEdit, markInTimes, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, rowsLeftOut, unpublishBackTo } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { posKey } from '../engine/rowids'
 import { closePendList } from './pendlist'
@@ -48,7 +48,7 @@ import { dayIso } from '../engine/verid'
 import { UNIT } from '../engine/unitview'
 import { WARN } from '../engine/validate'
 import { hm24,parseHM } from '../engine/time'
-import { parseReportingLines,resolveReporting,REPORTING_LABEL } from '../engine/reporting'
+import { parseReportingLines,resolveReporting,intimeFold,REPORTING_LABEL } from '../engine/reporting'
 import { VCONF } from '../engine/rules'
 import { shiftWeek } from './weeknav'
 import { penSvg } from './pen'
@@ -453,6 +453,9 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
      after a toggle/rename/pen action) to it, so the board and the week can
      never cross-anchor even though they share the same data-stcfg value. */
   const root: ParentNode = anchor.closest('#schedBoard') || document
+  /* The list is the squadron's it was opened for. At midnight of his own move it is taken away (ui/pagemove.ts, which says so
+     where a name was half typed), and a browser may say `change` as its box goes: nothing of it reaches the next squadron */
+  const unit = UNIT
   let pen = false
   /* set by the rename handler on success — see its comment — and drained
      at the top of the click handler below, never anywhere else. */
@@ -519,8 +522,10 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
   paint()
   document.body.appendChild(box)
   place()
+  setTimeout(place, 0)   // …and once more after the redraw a box saved on the way here brings: it can move the C a little
   box.addEventListener('click', (ev: any) => {
     ev.stopPropagation()
+    if (UNIT !== unit) return
     /* this click began AND ended inside the box, and stopPropagation keeps
        it from ever reaching `off` (below) — reset the press-origin note here
        or it would swallow the NEXT outside click for nothing */
@@ -589,6 +594,7 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
       const stWas = storesText(a.opts)
       a.opts[key2] = !a.opts[key2]
       markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
+      reconcileIssuedMarks()   // a chip put back as it went out keeps no waiting mark (D98; no epilogue follows to do it)
     })
     paint()
     keepOn(`[data-cfg="${key2}"]`)
@@ -659,7 +665,7 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
      sideways but can never end up hanging off-screen for it. */
   box.addEventListener('change', (ev: any) => {
     const inp = (ev.target as HTMLElement).closest('.st-lab') as HTMLInputElement | null
-    if (!inp) return
+    if (!inp || UNIT !== unit) return
     const row = inp.closest('.st-erow') as HTMLElement
     const k = row.dataset.k!
     const why = renameStore(k, inp.value)
@@ -672,7 +678,7 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
     }
     storesSave()
     const lab = STORE_CFG.find(([x]) => x === k)?.[1] || inp.value
-    inp.value = lab
+    inp.value = inp.defaultValue = lab   // the name as saved: only one that differs from it is half typed (pagemove.ts)
     inp.setAttribute('aria-label', `Name for ${lab}`)
     const del = row.querySelector('.st-del') as HTMLElement | null
     if (del) del.setAttribute('title', `Remove ${lab} from the list`)
@@ -1386,7 +1392,7 @@ export function routeClick(e: MouseEvent) {
     if (!canEditSched() || !HOOKS.editMode()) { HOOKS.toast(`Only a scheduler can edit ${REPORTING_LABEL}`, 'warn'); return }
     const [dis, gis] = ita.dataset.itadd!.split('|'); const di = +dis, gi = +gis
     const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || isStandalone(w)) return
-    const was = (w.intimes || []).join(', ')
+    const was = w.intimes || []
     const parsed = parseReportingLines(w)
     const flights = (w.formations || []).filter((f:any) => !f.cx && parseHM(f.to) != null)
     /* the typed lines alone decide the fill (D510, D600): a formation's own rally box is not an in-time, and
@@ -1394,10 +1400,11 @@ export function routeClick(e: MouseEvent) {
     const reports = flights.map((f:any) => resolveReporting(w,{ ...f, rl: '' },parseHM(f.to)!,parsed).report).filter((t:any) => t != null)
     const t0 = reports.length ? Math.min(...reports) : flights.length ? Math.min(...flights.map((f:any) => parseHM(f.to)!)) - VCONF.reportLead : null
     /* hh:mm since 30 Aug 26 — the minted line states its time in the app's one
-       colon form, exactly as an edited line commits (intimeFold) */
-    const line = (t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText
-    w.intimes = [...(w.intimes || []), line]
-    markEdit(`it:${di}.${gi}`, was, w.intimes.join(', '))
+       colon form, exactly as an edited line commits (intimeFold), Logic's own words too: "DOORS 0800" saved raw read as
+       a change once typed over and back on a published day (23 Dec 26) */
+    const line = intimeFold((t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText)
+    w.intimes = [...was, line]
+    markInTimes(di, gi, was)
     view.afterSchedMutate(); notify()
     /* the repaint lands after React commits (LogicPage's own idiom) — then put
        the caret at the end of the new line so typing can start at once. Scoped
@@ -1428,14 +1435,16 @@ export function routeClick(e: MouseEvent) {
        then point one row off. textedit.ts removes the emptied pair from the
        DOM in the same breath, so position stays true through the window
        before the deferred repaint. The attribute is the fallback for a
-       button with no block around it (a stale or hand-made element). */
+       button with no block around it (a stale or hand-made element). The ✕
+       of the very line cleared never comes here: leaving that box took the
+       line and its ✕ off the page, so the click reaches nobody. */
     const wrap = itd.closest('.intimes')
     const ix = wrap ? [...wrap.querySelectorAll('[data-itdel]')].indexOf(itd) : +ixs
     const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || (w.intimes || [])[ix] == null) return
-    const was = w.intimes.join(', ')
+    const was = w.intimes
     const gone = String(w.intimes[ix])
     w.intimes = w.intimes.filter((_: any, i: number) => i !== ix)
-    markEdit(`it:${di}.${gi}`, was, w.intimes.join(', '))
+    markInTimes(di, gi, was)
     view.afterSchedMutate(); notify()
     HOOKS.toast(`${REPORTING_LABEL} line removed — ${gone.length > 40 ? gone.slice(0, 40) + '…' : gone}`, 'ok')
     return
@@ -2048,9 +2057,14 @@ export function routeClick(e: MouseEvent) {
   if (wo) {
     e.stopPropagation()
     if (!canEditSched()) { HOOKS.toast('Only a scheduler can hide a warning', 'warn'); return }
-    const [di, ix] = (wo.dataset.woff || '').split('.').map(Number)
-    const g = view.displayedByDay(di), w = g && g.warns && g.warns[ix]
-    if (w) {
+    /* THE WARNING BY ITS KEY, NEVER BY ITS PLACE IN THE LIST (Opus's find on [INTIME-GLUED-TIME], 23 Dec 26): a box left on
+       the way to this ✕ saves, the day is checked again and the list behind the button has moved — the ✕ pressed then hid
+       another warning, for everyone (D469). Drawn and found with hideKey alone: warnMuteKey, below, may name an item by an
+       id it has just made, which the drawn key never had. */
+    const di = +(wo.dataset.woff || '').split('.')[0]!
+    const g = view.displayedByDay(di), w = ((g && g.warns) || []).find((x: any) => hideKey(x) === wo.dataset.wkey)
+    if (!w) HOOKS.toast('That warning is no longer raised on this day', 'warn')
+    else {
       /* [ARCH-STACK] follow-up #1 (row E): the toggle is a sched.warnMute command. schedWriteValue carries back the
          `shown` bool the toast reads (R2-11). WARNOFF rides the baseline, so the command captures the hide as a
          sched.mutes change. histPush kept below, in its old spot.
@@ -2293,6 +2307,7 @@ export function routeClick(e: MouseEvent) {
       a.opts = a.opts || {}
       const stWas = storesText(a.opts)                  // before the toggle — see the popup's own branch
       a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
+      reconcileIssuedMarks()   // as the popup's own branch
     })
     notify()
   }
@@ -2335,7 +2350,8 @@ export function routeClick(e: MouseEvent) {
      action strip with no real empty expanse, and its search box and day chips carry
      their own tap semantics. The board still draws no `.day-head`/`.schedbanner`. */
   const pg = t.closest('#shell,#schedBoard')
-  if (pg && !t.closest('a,button,input,select,textarea,[contenteditable="true"],'
+  /* a lit store is a button for an iPhone's sake (ui/html.ts), and its press lets a lit name go as it always has */
+  if (pg && !t.closest('a,button:not([data-store]),input,select,textarea,[contenteditable="true"],'
     + '.fchip,.puck,.seat,.rpuck,.ros-tab,.ros-arm,.sb-slot,[data-fill],[data-slot],'
     + '.dwbox,.pillbtn,.sb-open,.dinfobtn,.airpop,.alpanel,'
     + '.sb-top,.hscroll,.week-nav,.modal,.drawer,'

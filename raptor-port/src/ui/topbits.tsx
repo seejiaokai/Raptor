@@ -312,7 +312,7 @@ export function BellButton({ id }: { id: string }) {
   useVersion()
   useBellVersion()
   return (
-    <button className={'bellbtn' + (bellOn() ? ' on' : '')} id={id} aria-label="Notifications" title="Notifications" aria-haspopup="menu"
+    <button className={'bellbtn' + (bellOn() ? ' on' : '')} id={id} data-own-leave aria-label="Notifications" title="Notifications" aria-haspopup="menu"
       onKeyDown={e => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }}
       aria-expanded={BELLLIST && (!BELLAT || BELLAT === id)} onClick={e => bellTap(e.currentTarget)}>
       <svg className="bellglyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 3.5-1.2 5.4-2.2 6.5-.5.6-.1 1.5.7 1.5h15c.8 0 1.2-.9.7-1.5C19.2 13.4 18 11.5 18 8a6 6 0 0 0-6-6Zm0 20a2.6 2.6 0 0 0 2.5-2h-5a2.6 2.6 0 0 0 2.5 2Z" fill="currentColor" /></svg>
@@ -324,12 +324,14 @@ export function BellButton({ id }: { id: string }) {
 /* ---- the Undo / Redo pair (its two engines, the one undo's and the Tracker's: ui/topstate.ts) ---- */
 /* aria-label (round 2's blind read, 21 Oct 26): from 821 to 1599 the word is hidden (D1126, D1130) and the button's
    name would be the arrow alone — "Undo" / "Redo" is said whatever the width; the title stays the hover's detail */
+/* data-own-leave: the press leaves the box being typed in by offCaret (ui/topstate.ts), never by textedit.ts's click rule.
+   The bell above wears it too: a tap on it leaves the caret and the words typed where they are (D4258) */
 export function UndoPair({ eng, ids }: { eng: UndoEngine; ids: [string, string] }) {
   return (
     <>
-      <button className="abtn hbtn" id={ids[0]} aria-label="Undo" title={eng.undoTitle} disabled={!eng.canUndo} onClick={() => eng.undo()}>
+      <button className="abtn hbtn" id={ids[0]} data-own-leave aria-label="Undo" title={eng.undoTitle} disabled={!eng.canUndo} onClick={() => eng.undo()}>
         <span className="bi">↶</span><span className="bl"> Undo</span></button>
-      <button className="abtn hbtn" id={ids[1]} aria-label="Redo" title={eng.redoTitle} disabled={!eng.canRedo} onClick={() => eng.redo()}>
+      <button className="abtn hbtn" id={ids[1]} data-own-leave aria-label="Redo" title={eng.redoTitle} disabled={!eng.canRedo} onClick={() => eng.redo()}>
         <span className="bi">↷</span><span className="bl"> Redo</span></button>
     </>
   )

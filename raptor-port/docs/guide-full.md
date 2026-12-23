@@ -508,7 +508,7 @@ of the log and of the OPEN notes stands.
 
 **What now runs away from his PC** (this narrows the 17 Sep text below, where they differ):
 - A live walk expected over about 15 minutes runs in Claude's cloud, and so does a shorter one whose wait for his PC is known
-  to be over 5 minutes or reaches 5 (D4370). Fit, wrapping, exact looks and failed starts stay on his PC.
+  to be over 5 minutes or reaches 5 (D4424). Fit, wrapping, exact looks and failed starts stay on his PC.
 - A finished desktop walk script goes to GitHub's Windows machines when his PC will not be free within about 2½ minutes or
   the wait cannot be known (D3993).
 - Heavy test runs go to GitHub first (`../.claude/rules/shipping.md` §The checks).

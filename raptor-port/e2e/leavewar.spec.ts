@@ -2929,7 +2929,7 @@ test('the box whose number changed flashes, once', async ({ page }) => {
   // and disagree. jsdom can see the class and nothing about the keyframes.
   await expect.poll(
     () => box.evaluate(el => el.classList.contains('flash') && getComputedStyle(el).animationName),
-    { timeout: 4000 },
+    { timeout: 4000, intervals: [100] },   // left out, the looks grow to a second apart and miss the flash
   ).toBe('lw-figflash')
 })
 

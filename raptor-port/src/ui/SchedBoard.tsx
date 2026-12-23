@@ -8,6 +8,8 @@ import { hang, tabEnds } from './hang'
 import { DAYS } from '../engine/data'
 import { shortYear } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
+import { UNIT } from '../engine/unitview'
+import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { SBDAY, CURPAGE, DPREV, HISTMODE, esc, restArmed, HLSET, SEARCH, HLOPEN, toggleHlOpen, setSearch, ARM, navGen } from '../state/view'
 import { toggleChanges } from './changesopen'
 import { weekDates } from '../engine/editlog'
@@ -293,7 +295,15 @@ export function SchedBoard() {
     /* the changes list and any bubble go with them: both are opened from the
        board's own bar, so a page change that closes the board must not leave
        either painting over whatever the user navigated to */
-    HOOKS.closeBoardDialogs = () => { setCxt(null); setSortAll(null); hideHistBub() }
+    HOOKS.closeBoardDialogs = moved => {
+      if (moved) {
+        if (cxHalfTyped()) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')
+        /* its box left before it goes, or an iPhone keeps its keys up (the button that opened it is gone with the board) */
+        const a = document.activeElement as HTMLElement | null
+        if (a?.closest('#cxPop,#sortAllPop')) a.blur()
+      }
+      setCxt(null); setSortAll(null); hideHistBub()
+    }
     return () => { HOOKS.closeBoardDialogs = () => {} }
   }, [])
 
@@ -440,6 +450,7 @@ export function SchedBoard() {
       if (!caret || DPREV.has(SBDAY) || !boardRef.current || !boardRef.current.contains(caret)) return
     } else pendingPaint.current = null
     const di = SBDAY
+    boardRef.current!.dataset.unit = UNIT   // whose day is drawn here (board.ts boardChange)
     const put = (el: HTMLElement, key: string, html: string) => {
       if (panelPrev.current[key] === html) return
       /* the caret's own panel: owed, written whole when the caret leaves — and remembered as owed, not as what it last
@@ -890,6 +901,8 @@ export function SchedBoard() {
   )
 }
 
+/* does the cancel dialog hold words not saved yet: the reason, or a quick reason's name? */
+const cxHalfTyped = () => CXT != null && [...document.querySelectorAll<HTMLInputElement>('#cxPop input')].some(i => i.value !== (i.id === 'cxReason' ? CXT.o.cxr || '' : i.defaultValue))
 /* the CX-with-a-reason dialog, plus an inline admin editor for the reason
    TEMPLATES (owner, Aug 26 — "edit and create new cancel reasons template …
    add or delete or rename"). The chips read the persisted CXR_CFG; a scheduler
@@ -898,6 +911,7 @@ export function SchedBoard() {
    ends up in the box, so managing the templates never blocks a one-off reason. */
 export function CxDialog() {
   useVersion()
+  const unit = useRef(UNIT)   // the squadron it was opened for: a name left as it closes at midnight is not the next one's
   const inRef = useRef<HTMLInputElement>(null)
   const addRef = useRef<HTMLInputElement>(null)
   const [editing, setEditing] = useState(false)
@@ -912,6 +926,7 @@ export function CxDialog() {
      left them on the page when the dialog went) */
   const cxBox = useRef<HTMLDivElement>(null)
   useSheet(cxBox, open, () => { setCxt(null); notify() }, () => inRef.current)
+  useEffect(() => { if (open) unit.current = UNIT }, [open])
   useEffect(() => { if (open && inRef.current) { inRef.current.value = (CXT.o.cxr || ''); inRef.current.focus() } }, [open])
   /* dropping edit mode when the dialog closes so it never reopens mid-edit */
   useEffect(() => { if (!open) { setEditing(false); setArmReset(false) } }, [open])
@@ -958,6 +973,7 @@ export function CxDialog() {
                           else if (e.key === 'Escape') b.value = q   // the old name back first (D550, D1011); closing the window would leave the box, and leaving it saves
                         }}
                         onBlur={e => {
+                          if (unit.current !== UNIT) return
                           const v = e.target.value.trim()
                           if (!v) { e.target.value = q; return }
                           if (v === q) return

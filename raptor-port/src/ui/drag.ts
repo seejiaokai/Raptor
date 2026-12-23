@@ -714,7 +714,7 @@ export function touchDragBusy() { return !!TD }
 export function touchDragArmed() { return !!(TD && TD.armed) }
 export function cancelTouchHold() { if (TD && !TD.armed) tdClear() }
 /* PUT THE CARRIED PUCK BACK, AND WRITE NOTHING: he goes back where he was picked up, and the let-go that follows drops nobody. Escape's, and
-   anybody's who takes the ground from under a carry (ui/rowdrag.ts cancelRowDrags is the same for a row or a section) */
+   anybody's who takes the ground from under a carry (ui/pagemove.ts; ui/rowdrag.ts cancelRowDrags is the same for a row or a section) */
 export function dropDragInHand() { DBG.can(); tdClear(); DRAG = null; dndOff() }
 function tdScrollerFor(el: any) {
   let n = el

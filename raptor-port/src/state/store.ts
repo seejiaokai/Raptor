@@ -1380,6 +1380,9 @@ export function switchUnit(unit: string): void {
   }
   /* the squadron entered is the loaded calendar now: its stored half holds nothing of it (state/plan-foreign.ts) */
   dropStoredPlan(unit)
+  /* the board's own questions name a line or a day of the week left (enterWeek closes the board, not these): answered after
+     midnight of his move, "Cancel line" cancelled the new squadron's input and "Sort all" sorted its day (23 Dec 26) */
+  HOOKS.closeBoardDialogs(true)
   enterWeek(CURWEEK)
 }
 /* the unit a session starts in: the signed-in person's home today (state/units.ts homeOn — D2094), else the boot unit
