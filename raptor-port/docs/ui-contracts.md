@@ -7154,10 +7154,18 @@ and the drag window; chat 197, the three code reads' finds, pinned by `leavewar/
 by `leavewar/ui/msq-s4-posting.test.tsx` and `e2e/msq-s4-posting-leavewar.spec.ts`. Where the older text below says
 otherwise about the look or order, this paragraph wins; what each posting DOES is unchanged.
 
+**A window about a man stands only while he is on the war (his D4422, 23 Dec 26):** ticked SANS on Quals with "+ SANS" off
+he has no row, so his day window, his Post out or Post in window, a drag window holding him and a move of his records close
+at once and say nothing; nothing is posted, words typed on leave already there are kept on it (D1339), words for leave not
+yet placed go with the window, and nothing reopens when he comes back (`Matrix.tsx` `stands`).
+It stays for a man who keeps his row (posted out, archived, deleted, or "+ SANS" on) and under the midnight band (D2243);
+the person window needs no row (D1542). Pinned by `leavewar/ui/posting-already-sans.test.tsx` and
+`leavewar/msq-warfix-held-window-words.test.tsx`.
+
 The approved mock-up `docs/mock/post-out.html` §1 is the design of record (D299). On EVERY posting door — the bid sheet's
 PO (`po-*`), an existing posting's Post out sheet (`postout-*`), the drag selection's PO (`sel-po-*`) — the same row:
 the date once, in its own box ("PO from"); the short chips `leavewar/ui/OutcomeChips.tsx` — "Overseas Sqn" (the
-default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too); "Transfer to Sqn" was drawn greyed ("Comes with the
+default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too — nor for a man who is SANS already on the posting's day, his D2163: `outcomewords.ts noSansFrom` asks `engine/people.ts sansOn` of that day on all three doors — SANS by a tick or by a posting that has run, never by one still waiting, which the new posting replaces (`sansAheadFrom`) — and a posting stored as SANS keeps its chip lit; a SANS picked and then not offered, the date moved or he ticked SANS on Quals with the window open, counts as no choice in the chips, the line, the warnings and what is saved, and is lit again when it is offered again (`outcomeOffered`, worked out each time the window is drawn); pinned by `leavewar/ui/posting-already-sans.test.tsx`); "Transfer to Sqn" was drawn greyed ("Comes with the
 shared database", D281) and is LEFT OUT altogether until the Transfer step (his D2659, 26 Nov 26), so three chips for an aircrew man, two for ground crew; ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
 suspended." — the account named only when he has one; "archived on Quals" until Quals lost its archive, D310); the button just "Post out" (D300; "Post in" likewise). Tapping
 the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **A Delete
@@ -9663,6 +9671,37 @@ no label. It marks which columns the squadron may bid on. The contract:
 
 Pinned in `e2e/leavewar.spec.ts` (real-browser: the box frames 1 Jan – 31 Mar
 with its left edge on the Jan 1 column, and clears when bidding closes).
+
+## The line where each month starts on the Leave War grid (D3022, D3024 — [LW-MONTH-EDGES], 23 Dec 26)
+
+Drawing of record: `docs/mock/2026-12-01-month-edges/` (`m-E-*`, `i-E-*`). A line 2px wide, the Leave War's cyan at 60%,
+stands at the left edge of each month's first day, from the date row's top to the grid's foot, on a phone and a desktop.
+No tint, no box, and still no month band over the dates (D1257).
+
+- **It is never part of a day box.** One overlay, `.lw-monthlines`, beside the open-bidding outline in `.mx-wrap`; no border,
+  margin or padding, so no box's width or height moves. An unseen box at the grid's left edge holds one plain 2px box a
+  line, made and placed by `Matrix.tsx placeMonthLines`, never through React, so a month drawn mid-scroll does not
+  re-render the grid. Never one element's shadows: they paint as one area as wide as the year (`performance.md` §E). It
+  runs wherever `measureBidBox` does: a change that moves a day column, or anything above the date row (`stripH`, the month
+  buttons' height, set a moment after a zoom), without one of that effect's signals must call it, for the outline and the
+  lines alike.
+- **Which months.** The dates marked `th.mstart` (a 1st, save the period's first day) and the left edge of the right-hand
+  placeholder, where the next undrawn month will start: its line is there before the month is, and does not move when it
+  lands. Inside a placeholder there is none — the widths there are estimates.
+- **The pinned date row** covers the overlay, so its copy draws the same 2px on `th.mstart` (`::before`, divided by `--lwz`).
+  A closed date's dimming (.45) dims its line in
+  the pinned row a little; it is drawn full there to make up for it.
+- **Layering.** `z-index: 1`: over the days, their boxes, the outline (a month opening for bidding shares the edge), the
+  hover ring and a picked block, as drawn; under every pinned column and group heading. A line wholly under the pinned names is not drawn at all
+  (`showMonthLines`, on the grid's own scroll: sums only, a write only to the line passing their edge), since rows of a
+  part-pixel height leave hairline gaps between the pinned cells and it would show through them (D1518). While a pinch or
+  Ctrl+scroll stretches the grid the names lie in the grid's layer, under the lines, so `stretchMonthLines` cuts the line
+  at the names' edge until the lift, worked out from the stretch the pinch hands it (`pinchzoom.ts onStretch`), nothing
+  measured (D991).
+- **Nothing is placed while the fingers are down**, the lines or the outline: a month drawn, a change or a resize then would
+  measure stretched dates. They stretch with the grid and are placed once at the lift or a cancel, at rest, whatever the zoom.
+
+Pinned in `e2e/monthline-leavewar.spec.ts`, read off the picture.
 
 ## The Leave War grid draws a window of months (3 Sep 26)
 

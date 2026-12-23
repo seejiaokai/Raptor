@@ -57,20 +57,16 @@ the later merge keeps both (D78).
 - **Astra's allowance ran out at 7:43 am, 23 Dec; back 27 Dec, 5:58 am.** Until then a fresh, blind Opus or Fable sits in, nothing owed (D3464, D3468).
 - **Rulings:** D4392; D4393 to D4399 unused · **Walk:** 25 scenarios, two fresh Opus walkers in Claude's cloud, 780 pictures, no fault of the change · **Reads owed:** none · **Next chat number:** 539 (check the live titles) · **Model:** Opus 5.6.
 <!-- /now -->
-<!-- now:claude/quals-pinned-x-fyw -->
-### THE NIGHT OF 23 DEC 26 — chat 536: "Find your way" live; the Quals ✕ live on his "merge live"; the Leave War month line built and recorded, waiting for his look — written 23 Dec 26, about 12:15 pm — verify before use
-- **After a compaction: re-read this block, `D:/raptor-work/find-your-way/night-state.md` (the running log, newest last) and the files of the step in hand before the next change; note the compaction here with its time, read from the clock.** Three came: between 5:17 and 5:32, at 10:17, and before 12:10.
-- **He is awake since 10:17 and answering here.** Nothing merges without his "merge live" for that job.
-- **Job 1, pull request 1037 ([FIND-YOUR-WAY], D4372 to D4374): LIVE** (his "Merge live", 10:19; main green, both links). Every running chat was told.
-- **Job 3, `claude/quals-pinned-x-fyw`, pull request 1043 ([QUALS-PINNED-X-DEAD]):** built, read, walked twice (21 scenarios), records in: `raptor-port/docs/handpass/2026-12-23-quals-pinned-x.md`. It goes live on his look (a double tap on a ✕, on his iPhone) and his "merge live"; if this block is on `main`, it has. One browser test now expects the opposite of before, named in the sheet (D4303).
-- **Job 2, `claude/lw-month-line-sans-fyw`, pull request 1041 (D3024, D2163, D4422):** built, walked three times, looked at on his PC, every read in and passed, measured against the approved drawing, records in (`raptor-port/docs/handpass/2026-12-23-lw-month-line.md` on that branch). Left: GitHub green on its last push, his iPhone look (a real two-finger pinch, the lines still at the top of the dates), his "merge live"; `main` in first if it is behind.
-- **His answers, 23 Dec:** 1A (D4420), 2A (D4421), 3A (D4422), "yes add the tool" ([E2E-SEND]): `raptor-port/docs/superpowers/briefs/2026-12-23-night-answers-his-words.md`, the same file on both branches.
-- **Other chats:** 530 and the other 536 (multi-squadron) change the same Leave War files: a trial merge before each push. At their join, a SANS choice withdrawn with nothing lit must meet D3164's refusal, never fall to Overseas Sqn (530 has noted it). The chat on `claude/jovial-bardeen-ddedea` changes how the PC is shared: do not touch gatelock, pc-places, pc-browser, pc-record, push-guard or shipping-steps' PC part without telling it; it may take [WALK-CLOSE-LIMIT].
+<!-- now:claude/lw-month-line-sans-fyw -->
+### THE NIGHT OF 23 DEC 26 — chat 536: "Find your way", the Quals ✕ and the Leave War month line, all three live on his "merge live" — written 23 Dec 26, about 1:25 pm — verify before use
+- **Live:** pull request 1037 ([FIND-YOUR-WAY], D4372 to D4374); 1043 (the ✕ on Quals' pinned headings); 1041 (the month line D3024, no SANS choice for someone already SANS D2163, a window closing when its person leaves the grid D4422). His words for the last two: "Merge live both", 23 Dec. If this block is on `main`, 1041 is in.
+- **Evidence:** `raptor-port/docs/handpass/2026-12-23-quals-pinned-x.md` and `2026-12-23-lw-month-line.md`. The running log: `D:/raptor-work/find-your-way/night-state.md`.
+- **Open, each in the backlog:** [QUALS-SANS-ASK] (his D4421), to be built with chat 530's amber job [ASK-TWICE-AMBER], place 8, its line shown to him first; [PO-SECOND-POSTING] (his D4420), after the multi-squadron batch is live; [E2E-SEND] (his yes), after `claude/jovial-bardeen-ddedea` is live; [WALK-CLOSE-LIMIT], which that chat may take; [LW-NIGHT1223-OLDER], [PINCH-PAGE-LEFT], [QUALS-HEAD-SEE-THROUGH], [QUALS-EDIT-SMALL-FINDS], the older finds. The design guide's colour table is still to gain the cyan line, a working-guide change.
+- **For the multi-squadron join:** a SANS choice withdrawn with nothing lit must meet D3164's refusal, never fall to Overseas Sqn (chat 530 has noted it).
+- **Not checked on a real iPhone by the agents:** the two-finger pinch and the double tap on a ✕.
 - **Astra is out of allowance until 27 Dec 26, 5:58 am:** a fresh, blind Fable (or Opus) sits in, nothing owed (D3464, D4341).
-- **To tell him:** limits raised: People & accounts 29,900 to 30,500 bytes, the backlog 3,970 to 4,005 lines (D3601). The month line is a little darker in the pinned dates over a closed 1st (left). Next free chat number about 539.
-- **Clean up at the close:** the readers' copies `D:/raptor-work/fyw-*` (no links inside); walks' pictures stay on D two weeks past merge live.
-- **Questions waiting for him:** none.
-- **Rulings:** D4372 to D4374, D4420 to D4422 · **Reads owed:** none · **Weekly allowance:** 50% at 10:17 · **Model:** Opus 5.6.
+- **Clean up:** the readers' copies `D:/raptor-work/fyw-*`; the walks' pictures stay on D two weeks past merge live.
+- **Questions waiting for him:** none · **Rulings:** D4372 to D4374, D4420 to D4422 · **Reads owed:** none.
 <!-- /now -->
 <!-- now:claude/cloud-walks-notes-2026-12-23 -->
 ### CLOUD WALKS AND HEAVY CHECKS — sending test sets to GitHub is LIVE; the walk split by length (D4370) is LIVE — written 23 Dec 26, about 0:45 am — verify before use

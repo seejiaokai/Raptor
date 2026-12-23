@@ -107,6 +107,39 @@ touch-action: pan-x pan-y;
 .mx-wrap .lw-bidbox.cut-r { clip-path: inset(-12px 3px -12px -12px); border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .mx-wrap .lw-bidbox.cut-l.cut-r { clip-path: inset(-12px 3px -12px 3px); }
 
+/* THE MONTH LINE (his D3022, D3024 — drawing E, docs/mock/2026-12-01-month-edges/): 2px of the Leave War's cyan at 60% where
+   each month starts, over the days and the outline above, under every pinned column (z 2 and up). One unseen box at the
+   grid's left edge holding a plain box for each line, made and placed by Matrix.tsx `placeMonthLines` — never one box's
+   shadows, whose painted area is the whole grid. No tint, no box, no band over the dates (D1257). */
+.mx-wrap > .lw-monthlines {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  width: 2px;
+  pointer-events: none;
+}
+/* (each moved to its place by a transform, not `left`: a box's own edges are rounded to whole pixels of the screen, which
+   at a screen scaled to 125%, or in a pinch, drew it a shade off the approved look) */
+.lw-monthlines > i { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgba(59, 198, 232, .6); }
+/* …and in the copy of the date row pinned under the top bar, which covers that element: the same line on the month's first
+   date, over its 1px edges. Divided by the grid's zoom (`--lwz`), so it is 2px on the screen at every zoom, as the line
+   below it is. (`.day` / `.lwph` are there to outrank the day headings' `static` further down.) */
+.mxfixed .mxhead th.day.mstart,
+.mxfixed .mxhead th.lwph.lwph-r { position: relative; }
+.mxfixed .mxhead th.day.mstart::before,
+.mxfixed .mxhead th.lwph.lwph-r::before {
+  content: '';
+  position: absolute;
+  left: calc(-1px / var(--lwz, 1));
+  top: calc(-1px / var(--lwz, 1));
+  bottom: calc(-1px / var(--lwz, 1));
+  width: calc(2px / var(--lwz, 1));
+  background: rgba(59, 198, 232, .6);
+  pointer-events: none;
+}
+/* a closed date is dimmed whole (`.locked`, .45): its line is drawn full, so the dimming leaves it near the rest */
+.mxfixed .mxhead th.day.mstart.locked::before { background: rgb(59, 198, 232); }
+
 .mx {
   border-collapse: separate;
   border-spacing: 0;
