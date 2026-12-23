@@ -191,6 +191,9 @@ export const say = {
     if (on.since && Date.now() - on.since > 30 * MINUTE) lines.push('It may be stuck: tell its chat.')
     return lines.join('\n') + '\nDo not loop or poll: every ask waits by itself.'
   },
+  oneTry: on => `PC BUSY — NOT RUN: ${say.on(on)}. A test cannot wait for the PC inside itself: its own limit would end it first, and the ` +
+    'browser would open after it. Set WALK_BROWSERS=1 (or as many browsers as it opens at once) and run the file again: its places are then booked before its first test.',
+  tooMany: (booked, wanted) => `This test file opens ${wanted} browsers at once and booked ${booked}. Set WALK_BROWSERS=${wanted} and run the file again.`,
   // By its full address, so the same line works in either shell and from any folder.
   send: (port, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${names.join(' ')}"`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +

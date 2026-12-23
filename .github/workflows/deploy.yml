@@ -362,7 +362,7 @@ jobs:
         run: node --test scripts/ci/tests-send.test.mjs
       - name: PC bookings and push guard
         working-directory: raptor-port
-        run: node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs scripts/pc-door.test.mjs scripts/pc-line.test.mjs
+        run: node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs scripts/pc-door.test.mjs scripts/pc-line.test.mjs scripts/pc-dead.test.mjs
       # a PR run exists to gate, not to publish — no artifact, no deploy
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

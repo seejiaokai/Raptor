@@ -19,6 +19,15 @@ import { asTyped, door as theDoor, DoorRefused, firstWaiting, insideDoor, Invali
 const PLACES = 12, RESERVE = 2, LIGHT = 4, TEST = 8
 const MINUTE = 60_000
 const EXPIRY = 15 * MINUTE
+// Nothing holds a place longer than this: twice the longest passed walk of a week ([PC-DOOR] D5).
+const LONGEST = 45 * MINUTE
+/* A booking whose program has ended gives its place back this long after it was first seen gone ([PC-DOOR] D1): a walk's
+   browsers hang on its pipe, a test runner's workers on the runner. Undefined keeps the 15 minutes: a build and an install
+   start programs that outlive the one that booked, and so may a walk's helper programs; older code (no `v`) marks nothing. */
+const deadFor = t => t.v !== 2 || t.children ? undefined
+  : t.type === 'walk' ? MINUTE : t.type === 'browser' || t.kind === 'unit file' ? 2 * MINUTE : undefined
+const due = (t, time) => t.deadAt != null && time - t.deadAt >= deadFor(t)
+const current = (t, time) => time - t.last < EXPIRY && !due(t, time)
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
 const read = file => {
@@ -164,7 +173,7 @@ async function admissionCPU() {
 export function createPC(options = {}) {
   const { lock = process.env.RAPTOR_GATE_LOCK || LOCK, root = process.env.RAPTOR_PC_RECORD || lock + '.record',
     now = Date.now, sample = admissionCPU, busy = portBusy, log = console.error,
-    session = mySession(), branch = branchName(process.cwd(), 'unknown', 80), door = theDoor, waitMs } = options
+    session = mySession(), branch = branchName(process.cwd(), 'unknown', 80), door = theDoor, waitMs, closeMs = MINUTE } = options
   const file = join(root, 'places.json')
   const history = join(root, 'history.jsonl')
 
@@ -176,7 +185,7 @@ export function createPC(options = {}) {
         !Number.isFinite(t.last) || !Array.isArray(t.numbers) || t.numbers.length !== t.places))
         throw Error('Invalid place record')
       const time = now()
-      const held = data.tickets.filter(t => time - t.last < EXPIRY)
+      const held = data.tickets.filter(t => current(t, time))
       // A stop can separate the port write from the booking write. Only
       // reclaim our automatic ports, while no other writer can be between them.
       if (!quick) {
@@ -186,6 +195,8 @@ export function createPC(options = {}) {
         }
       }
       const before = JSON.stringify(held)
+      // Written once and for good, after `before` or it would not be saved: a number used again never undoes it.
+      for (const t of held) if (t.deadAt == null && deadFor(t) && programGone(t.pid)) t.deadAt = time
       const result = change(held, time)
       if (held.length !== data.tickets.length || JSON.stringify(held) !== before) {
         try { write(file, { tickets: held }) }
@@ -293,7 +304,7 @@ export function createPC(options = {}) {
         if (light) wait.who = lightHolders(state.light,time)
         return wait
       }
-      const ticket = { id: randomUUID(), branch, session, kind, type, grid, places,
+      const ticket = { v: 2, id: randomUUID(), branch, session, kind, type, grid, places,
         numbers: state.available.slice(0, places), started: time, last: time,
         alsoLight: state.light.length, pid: process.pid }
       if (!light) {
@@ -351,7 +362,7 @@ export function createPC(options = {}) {
     // An unavailable writer or port need not hide a full lane. Retry a
     // missed capacity read here too, then check the heavy lock last.
     const recent = path => retryIO(()=>(read(path)?.tickets ?? [])
-      .filter(t=>t.started != null && now()-t.last < EXPIRY),500).catch(()=>[])
+      .filter(t=>t.started != null && current(t,now())),500).catch(()=>[])
     const held = await recent(file)
     const blocked = admission(job)
     if (blocked) return blocked
@@ -395,6 +406,8 @@ export function createPC(options = {}) {
       }
       failures = ticket.problem && !waitingForRecord ? failures+1 : 0
       if (failures >= 4) throw new InvalidBooking('Cannot verify '+ticket.problem+'. Check the heavy owner and retry.')
+      // Inside a test there is no waiting: its own limit would end it first, and the browser would open after it ([PC-DOOR] D3).
+      if (job.once) throw new PcBusy(say.oneTry(ticket.on ?? { who: ticket.who || ticket.problem || 'other browsers, or a busy processor', freeIn: null }))
       if (counted && now() >= hard) throw new InvalidBooking('PC still occupied. Retry the command.')
       const on = ticket.on ?? { who: ticket.who || ticket.problem || 'a free place', freeIn: null }
       // A check's usual finish past the limit: no use waiting for it.
@@ -415,6 +428,14 @@ export function createPC(options = {}) {
       if (t) t.last = time
       return !!t
     }, true)
+  }
+  // A fact about a booking, written on it. False: it is no longer there.
+  function mark(id, facts) {
+    return update(held => {
+      const t = held.find(t => t.id === id)
+      if (t) Object.assign(t, facts)
+      return !!t
+    }, false, 0)
   }
   async function close(id, passed = true, owner = false) {
     const remove = held => {
@@ -465,21 +486,28 @@ export function createPC(options = {}) {
     appendFileSync(path, JSON.stringify(entry) + '\n')
   }
 
-  /* What a heavy ask waits for before it takes the lock: the walk or browser test that ends last, a small job whose
-     program has ended (nobody gives its place back), and the small jobs that will end by themselves. The first look goes
+  /* What a heavy ask waits for before it takes the lock: the walk or browser test that ends last, a booking whose
+     program has ended (its place comes back by itself, D1), and the small jobs that will end by themselves. The first look goes
      through the writer: a record that is busy then fails the ask at once (W8). The looks after it do not: every write is
      one rename, so a look every two seconds neither keeps the record busy nor ends a good wait on a moment's contention. */
   async function peek(first = false) {
     if (first) update(() => {})
-    const held = await retryIO(()=>(read(file)?.tickets ?? []).filter(t=>now()-t.last < EXPIRY),500)
+    const look = () => retryIO(()=>read(file)?.tickets ?? [],500)
+    let all = await look()
+    // Nobody else may be looking: the end of a program is written, and its place given back, by this look too.
+    if (all.some(t=>due(t,now()) || t.deadAt == null && deadFor(t) && programGone(t.pid))) {
+      try { update(()=>{}); all = await look() } catch {}
+    }
     const time = now(), samples = readHistory(history)
-    const walks = held.filter(t=>t.type !== 'light').map(t=>{
+    const held = all.filter(t=>current(t,time)), over = t => t.deadAt != null || t.pid && programGone(t.pid)
+    const walks = held.filter(t=>t.type !== 'light' && !over(t)).map(t=>{
       const usual = typicalMs(t.kind,samples), left = usual == null ? null : t.started+usual-time
       return { who:t.branch, what:t.kind, since:t.started, freeIn:left > 0 ? left : null, stuck:usual == null && time-t.started > WAIT.most }
     })
     const light = [...liveLight(root), ...held.filter(t=>t.type === 'light')]
-    const ended = light.filter(t=>t.pid && programGone(t.pid)).map(t=>
-      ({ who:t.branch, what:t.kind, since:t.started, ended:true, freeIn:(t.last ?? t.started)+EXPIRY-time }))
+    const ended = [...light, ...held.filter(t=>t.type !== 'light')].filter(over).map(t=>
+      ({ who:t.branch, what:t.kind, since:t.started, ended:true,
+        freeIn:Math.min((t.last ?? t.started)+EXPIRY, t.deadAt == null ? Infinity : t.deadAt+deadFor(t))-time }))
     const weight = on => on.stuck ? Infinity : on.freeIn ?? 0
     const last = list => list.sort((a,b)=>weight(b)-weight(a))[0]
     return { walk:last(walks), ended:last(ended), small:light.length ? { who:lightHolders(light,time), freeIn:null } : undefined }
@@ -517,7 +545,7 @@ export function createPC(options = {}) {
     }
     return null
   }
-  return { request, book, snapshot, peek, drain, root, touch, close, closeNow, estimate, log, lock, branch, record, now, sample, door,
+  return { request, book, snapshot, peek, drain, root, touch, mark, closeMs, close, closeNow, estimate, log, lock, branch, record, now, sample, door,
     ownsPort(port) {
       try { return !!ownedPort(root, port, { session, branch }) }
       catch { return false }
@@ -580,15 +608,18 @@ export async function startJob(job, pc = createPC(), lost) {
   }
   if (!ticket.id) return { ...ticket, finish(){} }
   let confirmed = ticket.last, interrupted = false
-  function expire() {
+  function expire(why = 'Browser booking expired. Retry the whole group.') {
     interrupted = true
     clearInterval(timer)
-    pc.log('Browser booking expired. Retry the whole group.')
+    pc.log(why)
     return lost()
   }
+  // The backstop ([PC-DOOR] D5): ended from inside, by the route a lost booking takes. A cloud machine has its PC to itself.
+  const most = lost && !process.env.CLAUDE_CODE_REMOTE ? LONGEST : Infinity
   const timer = setInterval(() => {
     if (!ticket || interrupted) return
     const time = pc.now()
+    if (time-ticket.started >= most) return expire('This has had its places for 45 minutes, the most a walk or a browser test may (D4430). It is ended, not a pass. Split it.')
     // A late timer must not renew a booking already in its shutdown minute.
     if (lost && time-confirmed >= EXPIRY-MINUTE) return expire()
     let renewed
@@ -746,19 +777,31 @@ async function bounded(work, ms = 3000) {
   } finally { clearTimeout(timer) }
 }
 
-function monitor(browser,event,done) {
+/* A close that has not returned in a minute never will ([PC-DOOR] D4): it is failed, and `stuck` ends the walk there and
+   then, so a script kept alive by that browser stops refreshing its booking. The timer keeps nothing alive by itself. */
+function monitor(browser,event,done,stuck,ms = MINUTE) {
   let closing = false, pending
   const close = browser.close?.bind(browser)
-  if (close) browser.close = (...args) => {
+  const shut = (...args) => {
     closing = true
-    return pending ??= close(...args)
+    if (pending) return pending
+    let timer
+    pending = Promise.race([Promise.resolve(close(...args)),new Promise((_,reject)=>{
+      timer = deadline(()=>{
+        reject(new InvalidBooking('The browser did not close within '+Math.round(ms/1000)+' seconds. The walk is ended and is not a pass.'))
+        stuck?.()
+      },ms).unref()
+    })]).finally(()=>clearTimeout(timer))
+    pending.catch(()=>{})
+    return pending
   }
+  if (close) browser.close = shut
   browser.once(event,()=>done(closing))
   // The owner's own close at the end of a walk is a normal close, not a failure.
-  return close && (()=>{ closing = true; return pending ??= close() })
+  return close && (()=>shut())
 }
 
-async function childBrowser(key, port) {
+async function childBrowser(key, port, closeMs) {
   const retry = new InvalidBooking('Retry with WALK_BROWSERS set to the combined peak and one preview.')
   const socket = connect(key)
   const lines = createInterface({input:socket})
@@ -814,7 +857,8 @@ async function childBrowser(key, port) {
         return {httpServer:{address:()=>({port:address})}}
       },
       async track(browser,event) {
-        close = monitor(browser,event,finish)
+        // The owner hears the lost pipe and ends the whole walk.
+        close = monitor(browser,event,finish,()=>socket.destroy(),closeMs)
         groupStarted(member)
         try { await ask('check') }
         catch {
@@ -840,11 +884,16 @@ function validate(group) {
 async function enter(group) {
   const {open} = group
   if (group.started) {
-    for (let i=0; !group.stopped && open.size>=group.size && i<50; i++) await sleep(20)
+    // All that ask in this turn are counted before the first is refused: the number to set is exact.
+    group.waiting = (group.waiting ?? 0)+1
+    group.wanted = Math.max(group.wanted ?? 0,open.size+group.waiting)
+    try { for (let i=0; !group.stopped && open.size>=group.size && i<50; i++) await sleep(20) }
+    finally { group.waiting-- }
     validate(group)
     if (open.size>=group.size) {
       group.failed = true
-      throw new InvalidBooking('Retry the whole walk with a higher WALK_BROWSERS or split the group.')
+      throw new InvalidBooking(group.early ? say.tooMany(group.size,group.wanted)
+        : 'Retry the whole walk with a higher WALK_BROWSERS or split the group.')
     }
   }
   const {promise,resolve} = Promise.withResolvers()
@@ -874,10 +923,24 @@ async function servePreview(group,serve) {
   return preview
 }
 
-async function acceptChild(group,socket) {
+/* A walk with a helper program says so on its booking, before the first helper is answered ([PC-DOOR] D2): that helper's
+   browser can outlive the walk, so its place must not come back a minute after the walk's own end. Tried until two seconds
+   after the helper connected, inside its own three; never written, the helper is refused. */
+function markChildren(group,pc,end) {
+  if (!group.ticket.id) return true
+  return group.children ??= retryIO(()=>pc.mark(group.ticket.id,{children:true}),end-performance.now()).catch(()=>false)
+}
+async function acceptChild(group,socket,pc) {
+  const end = performance.now()+2000
   socket.on('error',()=>socket.destroy())
   let slot
   try { slot = await enter(group) } catch { return socket.end('-1\n') }
+  if (!await markChildren(group,pc,end)) {
+    console.error('Refused a child browser: the PC record could not be written. Retry the whole group.')
+    group.failed = true
+    slot.finish()
+    return socket.end('-1\n')
+  }
   if (socket.destroyed) return slot.finish()
   slot.close = () => socket.write('stop\n')
   slot.destroy = () => socket.destroy()
@@ -920,23 +983,47 @@ async function acceptChild(group,socket) {
 // remembered: a process with no group asks the lock afresh every launch.
 export const hasWalk = (pc = local) => !!(pc && groups.get(pc)) || !!process.env.RAPTOR_WALK_GROUP
 
+/* A test file books before it starts ([PC-DOOR] D3), as its first launch would, with no browser yet: the wait is over before
+   any test's own limit begins. `single`: a test file whose launch was not seen makes one try instead, at that launch. Only for
+   this process's own bookings, never those of a stand-in a test made. */
+let single = false
+export const tryOnce = () => { single = true }
+export async function prebookWalk(port) {
+  const group = openGroup(local ??= createPC(),port)
+  group.early = true
+  await group.ready
+}
+
 export async function bookWalk(pc = (local ??= createPC()), port) {
   let group = groups.get(pc)
-  if (!group && process.env.RAPTOR_WALK_GROUP) return childBrowser(process.env.RAPTOR_WALK_GROUP,port)
-  if (!group) {
+  if (!group && process.env.RAPTOR_WALK_GROUP) return childBrowser(process.env.RAPTOR_WALK_GROUP,port,pc.closeMs)
+  if (!group) group = openGroup(pc,port)
+  else if (port) {
+    // A direct launch can come first. Keep the later reservation separate
+    // so children still get the automatic preview from the original booking.
+    const reserved = group.port || group.adoption?.port
+    if (reserved && reserved !== port) {
+      group.failed = true
+      throw new InvalidBooking('Use one reserved preview port for the group.')
+    }
+  }
+  return takeSlot(group,pc,port)
+}
+
+function openGroup(pc,port) {
     const script = (process.argv[1] || '').replaceAll('\\','/')
     const peak = Number(process.env.WALK_BROWSERS ?? Math.max(walkPeak(script),globalThis[Symbol.for('raptor.walkPeak')] || 1))
     if (!Number.isInteger(peak) || peak < 1 || peak > PLACES) throw new InvalidBooking('WALK_BROWSERS must be 1–12')
-    group = { port, size:peak, open:new Set() }
+    const group = { port, size:peak, open:new Set() }
     groups.set(pc,group)
     group.ready = Promise.resolve().then(async () => {
       group.started = true
       group.size = Math.max(peak,group.open.size)
-      const ticket = await startJob({ type:'walk', places:group.size, port,
+      const ticket = await startJob({ type:'walk', places:group.size, port, once:single && pc === local,
         kind:'walk '+basename(script || 'interactive') }, pc, end)
       const key = (process.platform === 'win32' ? '\\\\.\\pipe\\' : tmpdir()+'/')+'walk-'+randomUUID()
       group.ticket = ticket
-      const pipe = createServer(socket=>acceptChild(group,socket))
+      const pipe = createServer(socket=>acceptChild(group,socket,pc))
       function end(code) { return group.ending ??= shutdown(code) }
       async function shutdown(code) {
         const exitCode = (typeof code === 'number' ? code : process.exitCode) ?? 0
@@ -981,17 +1068,12 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
     }).catch(async e=>{
       await group.end?.()
       groups.delete(pc)
-      throw new InvalidBooking(e.message)
+      throw e instanceof InvalidBooking ? e : new InvalidBooking(e.message)
     })
-  } else if (port) {
-    // A direct launch can come first. Keep the later reservation separate
-    // so children still get the automatic preview from the original booking.
-    const reserved = group.port || group.adoption?.port
-    if (reserved && reserved !== port) {
-      group.failed = true
-      throw new InvalidBooking('Use one reserved preview port for the group.')
-    }
-  }
+    return group
+}
+
+async function takeSlot(group,pc,port) {
   const slot = await enter(group)
   const ticket = await group.ready
   try {
@@ -1014,7 +1096,7 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
     }
   } catch (e) { slot.finish(); throw e }
   async function track(opened,event) {
-    slot.close = monitor(opened,event,slot.finish)
+    slot.close = monitor(opened,event,slot.finish,()=>{ group.failed = true; void group.end() },pc.closeMs)
     try { validate(group) }
     catch (e) {
       try { await bounded(Promise.resolve(slot.close?.())) } catch {}
