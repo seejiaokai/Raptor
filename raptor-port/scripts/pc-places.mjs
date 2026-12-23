@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync,
   rmdirSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs'
 import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive,
-  take, keepBeating, releaseIfMine, typicalMs, readHistory } from './gatelock.mjs'
+  take, keepBeating, releaseIfMine, typicalMs, readHistory, heldBy } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, ownedPort, returnPort } from './pc-record.mjs'
-import { asTyped, door as theDoor, DoorRefused, insideDoor, say } from './pc-door.mjs'
+import { asTyped, door as theDoor, DoorRefused, firstWaiting, insideDoor, InvalidBooking, PcBusy, programGone, say, WAIT, waitLimit } from './pc-door.mjs'
 
 const PLACES = 12, RESERVE = 2, LIGHT = 4, TEST = 8
 const MINUTE = 60_000
@@ -127,10 +127,6 @@ export function atomic(root, change, quick = false, end = performance.now() + 10
   }
 }
 
-class InvalidBooking extends Error {
-  code = 'INVALID_BOOKING'
-}
-
 // Yield between attempts. In particular a slow CPU sample must not spend
 // the retry allowance for a subsequent port read or record publication.
 async function retryIO(operation, ms = 165) {
@@ -168,7 +164,7 @@ async function admissionCPU() {
 export function createPC(options = {}) {
   const { lock = process.env.RAPTOR_GATE_LOCK || LOCK, root = process.env.RAPTOR_PC_RECORD || lock + '.record',
     now = Date.now, sample = admissionCPU, busy = portBusy, log = console.error,
-    session = mySession(), branch = branchName(process.cwd(), 'unknown', 80), door = theDoor } = options
+    session = mySession(), branch = branchName(process.cwd(), 'unknown', 80), door = theDoor, waitMs } = options
   const file = join(root, 'places.json')
   const history = join(root, 'history.jsonl')
 
@@ -234,17 +230,23 @@ export function createPC(options = {}) {
       if (performance.now() < retryUntil) throw Error('Retrying the heavy owner read.')
       return
     }
-    if (!live) return
-    const who = live.owner.split('\n')[0]
+    if (!live) {
+      // The lock is free, but a check may be first in line for it ([PC-DOOR] §2.3): new browsers wait for it, and new small
+      // jobs too while it waits for a walk (D4186). One whose chat is away holds nobody back.
+      const first = firstWaiting(root)
+      if (!first || job.type === 'light' && !first.walk) return
+      return {answer:'WAIT', on:{who:first.branch, what:'waiting for the PC first: '+first.what.slice(0,120), since:first.first, freeIn:null}}
+    }
+    const who = live.owner.split('\n')[0], on = heldBy(live,lock)
     const holder = /^holder-pid: ([1-9]\d*)$/m.exec(live.owner)?.[1]
     if (!holder && !childAlive(live.owner)) {
       // An old-format idle lock (a hand hold, FULL's shared lock): wait,
       // named, never aborting; a build goes on, counted, as before.
-      if (job.kind !== 'build') return {answer:'WAIT', who}
+      if (job.kind !== 'build') return {answer:'WAIT', who, on}
       log('Cannot confirm a heavy run by ' + who + '. Continuing the build.')
       return
     }
-    return {answer:'WAIT', who:who+' (live heavy process, last beat '+Math.round(live.ageMs/MINUTE)+' min ago)'}
+    return {answer:'WAIT', on, who:who+' (live heavy process, last beat '+Math.round(live.ageMs/MINUTE)+' min ago)'}
   }
 
   function capacity(job,state) {
@@ -364,8 +366,11 @@ export function createPC(options = {}) {
     const counted = job.type !== 'light'
     const temporary = e => e.code === 'EBUSY' || e.code === 'EPERM'
     let report = 0, failures = 0, refusedSince
-    const end = now() + STALE_MS
+    // Five minutes for the PC (D4430); time on a busy record is not counted and keeps its two hours (D4188).
+    const began = now(), hard = began + STALE_MS
+    let end = began + (waitMs ?? waitLimit())
     for (;;) {
+      const from = now()
       let ticket, waitingForRecord = false
       try {
         const retryUntil = performance.now()+450
@@ -390,12 +395,17 @@ export function createPC(options = {}) {
       }
       failures = ticket.problem && !waitingForRecord ? failures+1 : 0
       if (failures >= 4) throw new InvalidBooking('Cannot verify '+ticket.problem+'. Check the heavy owner and retry.')
-      if (counted && now() >= end) throw new InvalidBooking('PC still occupied. Retry the command.')
+      if (counted && now() >= hard) throw new InvalidBooking('PC still occupied. Retry the command.')
+      const on = ticket.on ?? { who: ticket.who || ticket.problem || 'a free place', freeIn: null }
+      // A check's usual finish past the limit: no use waiting for it.
+      if (!waitingForRecord && (now() >= end || on.freeIn > end-now()))
+        throw new PcBusy(say.gaveUp({ job: job.type, on, waited: now()-began, files: job.files, early: now() < end }))
       if (now() >= report || failures === 1) {
-        log('WAIT — '+(job.kind || job.type)+' waiting for '+(ticket.who || ticket.problem || 'a free place'))
+        log(waitingForRecord ? 'WAIT — '+(job.kind || job.type)+' waiting for '+ticket.problem : say.waiting(job.kind || job.type,on))
         report = now()+MINUTE
       }
       await sleep(1000)
+      if (waitingForRecord) end += now()-from
     }
   }
 
@@ -455,11 +465,29 @@ export function createPC(options = {}) {
     appendFileSync(path, JSON.stringify(entry) + '\n')
   }
 
-  async function drain(wait = sleep) {
+  /* What a heavy ask waits for before it takes the lock: the walk or browser test that ends last, a small job whose
+     program has ended (nobody gives its place back), and the small jobs that will end by themselves. Read without the
+     writer: every write is one rename, so a look every two seconds never keeps the record busy. */
+  async function peek() {
+    const held = await retryIO(()=>(read(file)?.tickets ?? []).filter(t=>now()-t.last < EXPIRY),500)
+    const time = now(), samples = readHistory(history)
+    const walks = held.filter(t=>t.type !== 'light').map(t=>{
+      const usual = typicalMs(t.kind,samples), left = usual == null ? null : t.started+usual-time
+      return { who:t.branch, what:t.kind, since:t.started, freeIn:left > 0 ? left : null, stuck:usual == null && time-t.started > WAIT.most }
+    })
+    const light = [...liveLight(root), ...held.filter(t=>t.type === 'light')]
+    const ended = light.filter(t=>t.pid && programGone(t.pid)).map(t=>
+      ({ who:t.branch, what:t.kind, since:t.started, ended:true, freeIn:(t.last ?? t.started)+EXPIRY-time }))
+    const weight = on => on.stuck ? Infinity : on.freeIn ?? 0
+    const last = list => list.sort((a,b)=>weight(b)-weight(a))[0]
+    return { walk:last(walks), ended:last(ended), small:light.length ? { who:lightHolders(light,time), freeIn:null } : undefined }
+  }
+
+  async function drain(wait = sleep, most = STALE_MS) {
     let said = false
-    const end = now() + STALE_MS
+    const end = now() + most
     while (update(held => held.length || liveLight(root,true).length)) {
-      if (now() >= end) throw Error('PC still occupied. Retry the heavy command.')
+      if (now() >= end) throw new PcBusy('PC still occupied. Retry the heavy command.')
       if (!said) log('Waiting for browsers and light jobs to finish.')
       said = true
       await wait(1000)
@@ -487,7 +515,7 @@ export function createPC(options = {}) {
     }
     return null
   }
-  return { request, book, snapshot, drain, touch, close, closeNow, estimate, log, lock, branch, record, now, sample, door,
+  return { request, book, snapshot, peek, drain, root, touch, close, closeNow, estimate, log, lock, branch, record, now, sample, door,
     ownsPort(port) {
       try { return !!ownedPort(root, port, { session, branch }) }
       catch { return false }
@@ -517,11 +545,11 @@ export function askHere(kind, more) {
   return { inside, facts, asked: inside ? insideDoor(kind, facts, live?.owner) : theDoor(kind, facts) }
 }
 /* vitest and Playwright put an error from their setup under lines of their own ("No test files found") and above a stack,
-   and end with 1, a failed test's code. So a refusal is said here and the runner ended: nothing has been taken yet. */
+   and end with 1, a failed test's code. So a refusal, or a wait given up, is said here and the runner ended: nothing is held. */
 export function endRefused(e) {
-  if (!(e instanceof DoorRefused)) throw e
+  if (!(e instanceof DoorRefused || e.busy)) throw e
   writeSync(2, e.message + '\n')
-  process.exit(2)
+  process.exit(e.busy ? 75 : 2)
 }
 
 // A script that needs the PC to itself (the smoke, the probes, the speed check) names its kind. It takes no lock, so
@@ -543,7 +571,8 @@ export async function startJob(job, pc = createPC(), lost) {
   let ticket
   try { ticket = await pc.book(job) }
   catch (e) {
-    if (e instanceof InvalidBooking && job.kind!=='build') throw e
+    // A delayed grant still lets a build run uncounted; a wait given up never does.
+    if (e.busy || e instanceof InvalidBooking && job.kind!=='build') throw e
     pc.log('Running '+job.kind+' uncounted: '+e.message)
     return {finish(){}}
   }
@@ -603,7 +632,7 @@ export async function startJob(job, pc = createPC(), lost) {
   return { ...ticket, finish, finishNow, completed, valid:()=>!interrupted && pc.now()-confirmed < EXPIRY-MINUTE }
 }
 
-export async function startLightJob(kind, pc, children) {
+export async function startLightJob(kind, pc, children, files) {
   if (process.env.CI !== undefined) return
   const inherited = process.env.RAPTOR_LIGHT_TICKET
   if (inherited) {
@@ -615,7 +644,7 @@ export async function startLightJob(kind, pc, children) {
       return
     }
   }
-  const hold = await startJob({ type: 'light', kind }, pc)
+  const hold = await startJob({ type: 'light', kind, files }, pc)
   if (children && hold.id) children.RAPTOR_LIGHT_TICKET = hold.id
   return hold.finish
 }
@@ -1049,7 +1078,7 @@ export async function startHeavy(kind, pc = createPC(), facts = {}) {
   const { lock, branch } = pc
   const asked = (pc.door ?? theDoor)(kind, { branch, dir: process.cwd(), ...facts })
   if (!asked.run) throw new DoorRefused(asked.text)
-  await take(branch + ' — ' + kind, { lock, holderPid: process.pid, kind, pc, why: asked.why })
+  await take(branch + ' — ' + kind, { lock, holderPid: process.pid, kind, pc, what: facts.command ?? kind, why: asked.why })
   const stop = keepBeating(lock)
   const old = process.env.RAPTOR_GATE_HOLDER
   process.env.RAPTOR_GATE_HOLDER = String(process.pid)
@@ -1129,7 +1158,11 @@ export default async function setupBrowser(config, deps = {}) {
     checkBooking()
     for (const project of config.projects) project.use.baseURL = 'http://localhost:' + port + '/'
     return async () => { await cleanup(); checkBooking(); completed?.() }
-  } catch (e) { await cleanup(); throw e }
+  } catch (e) {
+    await cleanup()
+    if (e.busy && !deps.pc) endRefused(e)
+    throw e
+  }
 }
 
 async function main([verb, ...args]) {
@@ -1150,5 +1183,5 @@ async function main([verb, ...args]) {
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2)).then(code => { process.exitCode = code },
-    e => { console.error(e.message); process.exitCode = 1 })
+    e => { console.error(e.message); process.exitCode = e.busy ? 75 : 1 })
 }

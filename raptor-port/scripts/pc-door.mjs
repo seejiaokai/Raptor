@@ -7,7 +7,8 @@
 // decide what the command is: each runner knows what it is about to run, and git knows whether GitHub can take this folder.
 // On GitHub (CI set) nothing asks it: that check stays the first line of every runner's setup.
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MAX_SENDS, minutesFor, readTimes, TEST_FILE, TOO_WIDE } from './ci/tests-form.mjs'
@@ -35,6 +36,75 @@ export const REASONS = {
   timing: 'measures speed',
 }
 export class DoorRefused extends Error {}
+/* A booking that cannot stand: never "run it uncounted". PcBusy is the one that waited its time out (or could not have
+   got the PC within it): the caller stops, with the words of say.gaveUp. */
+export class InvalidBooking extends Error { code = 'INVALID_BOOKING' }
+export class PcBusy extends InvalidBooking {
+  busy = true
+  // Its words are the whole of it: a stack under them pushes them out of the last lines a chat reads.
+  constructor(words) { super(words); this.stack = words }
+}
+
+// ---- waiting: five minutes at most, and a line ---------------------------------------------------------------------------
+const MINUTE = 60_000
+export const WAIT = {
+  most: 5 * MINUTE,        // every wait for the PC (D4430)
+  look: 2000,              // a waiting check's look
+  now: 10_000,             // "waiting right now": touched within five looks
+  kept: 15 * MINUTE,       // a place kept for a chat that is away
+  settle: 3000,            // the lock seen free this long, by an ask that found it held: small jobs get in between two checks
+  worth: 30_000,           // the least time left worth closing the PC to small jobs for
+}
+/* PC_WAIT_MS shortens the wait for tests, only beside a disposable lock */
+export const waitLimit = () => (process.env.RAPTOR_GATE_LOCK && Number(process.env.PC_WAIT_MS)) || WAIT.most
+export const programGone = pid => { try { process.kill(pid, 0) } catch (e) { return e.code === 'ESRCH' } return false }
+
+/* THE LINE: one file per heavy ask, `line/<id>.json` in the record folder, written only by its owner, so it needs no shared
+   writer. It holds nothing: it says who asked first. A line nobody can read or write counts as nobody waiting, and the
+   lock still decides. */
+const placeFile = (root, id) => join(root, 'line', id + '.json')
+function savePlace(root, e) {
+  const file = placeFile(root, e.id), stage = file + '.' + process.pid
+  try { writeFileSync(stage, JSON.stringify(e)); renameSync(stage, file) } catch { try { unlinkSync(stage) } catch {} }
+}
+/** Everyone in line, the first to ask first. A place left 15 minutes ago is cleared on the way. */
+export function readLine(root, now = Date.now()) {
+  let names = []
+  try { names = readdirSync(join(root, 'line')) } catch {}
+  const out = []
+  for (const name of names) try {
+    if (!/^[\da-f-]{36}\.json$/.test(name)) continue
+    const e = JSON.parse(readFileSync(join(root, 'line', name), 'utf8'))
+    if (!Number.isFinite(e.first) || !Number.isFinite(e.touched)) continue
+    if (now - e.touched >= WAIT.kept) unlinkSync(join(root, 'line', name))
+    else out.push({ ...e, id: name.slice(0, -5) })
+  } catch {}
+  return out.sort((a, b) => a.first - b.first || (a.id < b.id ? -1 : 1))
+}
+export const isWaiting = (e, now = Date.now()) => !e.away && now - e.touched < WAIT.now && !programGone(e.pid)
+/** Join it: { branch, session, what }. The same chat asking the same command again takes up the place it left, by one
+ *  rename, so two helpers of one chat never share one: the second joins as new. */
+export function joinLine(root, ask, now = Date.now()) {
+  const me = { ...ask, id: randomUUID(), first: now, touched: now, pid: process.pid, asks: 1, walk: false, away: false }
+  const known = s => s && s !== 'unknown'
+  const mine = e => e.what === me.what && (known(e.session) && known(me.session) ? e.session === me.session : e.branch === me.branch)
+  try { mkdirSync(join(root, 'line'), { recursive: true }) } catch {}
+  for (const e of readLine(root, now)) if (mine(e) && !isWaiting(e, now)) {
+    try { renameSync(placeFile(root, e.id), placeFile(root, me.id)) } catch { continue }
+    Object.assign(me, { first: e.first, asks: (e.asks ?? 1) + 1 })
+    break
+  }
+  savePlace(root, me)
+  return me
+}
+export const touchLine = (root, e) => savePlace(root, Object.assign(e, { touched: Date.now() }))
+/** Out of the line: for good, or away with the place kept. */
+export function leaveLine(root, e, keep) {
+  if (keep) return savePlace(root, Object.assign(e, { touched: Date.now(), away: true }))
+  try { unlinkSync(placeFile(root, e.id)) } catch {}
+}
+/** The first waiting now, or the first waiting ahead of `me`. */
+export const firstWaiting = (root, me) => readLine(root).find(e => isWaiting(e) && (!me || e.id !== me.id && (e.first < me.first || e.first === me.first && e.id < me.id)))
 
 /* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself. Its raptor-port, or null. Two
    git calls, made only when the door is about to refuse. */
@@ -97,6 +167,32 @@ export const say = {
     `${go}node "${launcher}" exec "${branch} — <what>" ${why && `--why ${why} `}${dir && `--in "${slash(dir)}" `}-- ${command}`,
   /* who has the PC: first line of its owner, when it began (ms, or null), its age in ms */
   holder: ({ who, since, ageMs }) => who + (since ? ', since ' + clock(since) : '') + `, ${Math.max(0, Math.round((since ? Date.now() - since : ageMs) / 60_000))} min`,
+  /* what a wait is for: { who, what, since, freeIn (ms, or null: unknown), ended, older } */
+  waiting: (job, on) => `WAIT — ${job} waits for ${say.on(on)}, up to 5 minutes. In the foreground? Stop it and start it in the background.`,
+  on(on) {
+    const min = ms => Math.max(1, Math.ceil(ms / MINUTE))
+    const facts = [on.what, on.since && `since ${clock(on.since)}`, on.ended && 'its program has ended',
+      on.freeIn > 0 ? `free in about ${min(on.freeIn)} min` : 'finish time unknown'].filter(Boolean)
+    return `${on.who} (${facts.join(', ')})`
+  },
+  /** The wait is over with no PC. job: 'heavy', 'walk', 'browser' or 'light'; asks: how often this check has asked;
+   *  early: it left before its time, because what it waits for cannot end within it. */
+  gaveUp({ job, on, waited, asks = 1, files, early }) {
+    const n = on.freeIn > 0 ? Math.ceil(on.freeIn / MINUTE) : 5, lines = []
+    lines.push('PC BUSY — NOT RUN: ' + (early ? 'the PC will not be free within 5 minutes, held by ' : `waited ${waited < MINUTE ? Math.round(waited / 1000) + ' s' : Math.round(waited / MINUTE) + ' min'} for `) + say.on(on) + '.')
+    if (job === 'heavy') lines.push(`Your place in line is kept for 15 minutes. Do other work; ask again with the same command in about ${n} min, in the background.` +
+      (asks >= 3 ? ' This was ask ' + asks + ': if it cannot wait, stop here. Name it under Not checked in your closing report.' : ''))
+    else if (job === 'walk') lines.push('A live walk goes to Claude\'s cloud now (D4370): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.',
+      `A finished desktop walk script goes to GitHub: raptor-port/scripts/ci/walk-send.mjs. Fit, wrapping and exact looks stay here: ask again in about ${n} min, in the background.`)
+    else lines.push(`Ask again in about ${n} min, in the background.`)
+    const port = files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendFrom(process.cwd())
+    if (port) lines.push('One unit test file can also go to GitHub: ' + say.send(port, files.map(sendName)))
+    if (on.older) lines.push('It runs older code: ask its chat to bring main in.')
+    if (on.since && Date.now() - on.since > 30 * MINUTE) lines.push('It may be stuck: tell its chat.')
+    return lines.join('\n') + '\nDo not loop or poll: every ask waits by itself.'
+  },
+  // By its full address, so the same line works in either shell and from any folder.
+  send: (port, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${names.join(' ')}"`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
   refused(kind, route, facts) {
@@ -106,9 +202,7 @@ export const say = {
       lines.push(`PC DOOR — NOT RUN HERE (D4430): GitHub can run these ${files.length} unit test files.`)
       let times = {}
       try { times = readTimes() } catch {}
-      // By its full address, so the same line works in either shell and from any folder.
-      for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` +
-        `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${group.join(' ')}"`)
+      for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` + say.send(port, group))
       if (filtered) lines.push('A test-name filter is not sent: the whole files run.')
       lines.push('Cannot push from here? Run the files one at a time (each is a small job), or list them in your report for the host.')
     } else if (route === 'breaks') {

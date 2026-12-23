@@ -99,7 +99,7 @@ export default async function setup(project, pc) {
   let finish
   try {
     if (ownExclusive()) return kind === 'unit file' ? undefined : enterHold(kind, pc, facts)
-    finish = kind === 'unit file' ? await startLightJob(kind, pc) : await startHeavy(kind, pc, facts)
+    finish = kind === 'unit file' ? await startLightJob(kind, pc, undefined, files) : await startHeavy(kind, pc, facts)
   } catch (e) { if (pc) throw e; endRefused(e) }
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
 }

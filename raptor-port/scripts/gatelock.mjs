@@ -41,7 +41,7 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
-import { booksItself, door, wholeCheck } from './pc-door.mjs'
+import { booksItself, door, firstWaiting, joinLine, leaveLine, PcBusy, say, touchLine, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -157,7 +157,7 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
   } catch (e) {
     if (existsSync(lock)) return false
     if (['EPERM','EACCES'].includes(e.code)) {
-      throw Error('Cannot take the PC lock here. Use GitHub or have the host run this command.')
+      throw Error('Cannot take the PC lock from this sandbox. Run its test files one at a time (each is a small job), or list the command in your report for the host.')
     }
     throw e
   } finally {
@@ -365,40 +365,101 @@ function handOver(lock, owner) {
   } finally { rmSync(staged, {force:true}) }
 }
 
-export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null, pc, why = null } = {}) {
+/* a dead or stale lock set aside, and said. A lock that cannot be broken (a folder still in use) is waited on like any
+   other — never retried without a pause */
+function brokeDead(lock, s, log) {
+  const broken = breakReason(s)
+  if (!broken || !breakLock(lock, s)) return false
+  const who = s.owner.split('\n')[0]
+  log(broken === 'gone' ? `gatelock: broke a lock whose run ended without releasing it — ${who}`
+    : `gatelock: broke a stale lock (no sign of life for ${Math.round(s.ageMs / 60000)} min) — ${who}`)
+  return true
+}
+/** Who holds the lock and when it will be free, for the words of a wait (say.on). */
+export function heldBy(s, lock = LOCK) {
+  const left = expectedLeftMs(s, readHistory(historyFile(lock)))
+  return { who: s.owner.split('\n')[0], since: startedOf(s), freeIn: left > 0 ? left : null, older: !/^why: /m.test(s.owner) }
+}
+/* THE PC, FOR A HEAVY CHECK ([PC-DOOR] §2.3, his D4430). It waits in a line and holds nothing: the lock is taken only
+   when it can be used, so nobody is shut out for a wait that ends in nothing. Then the small jobs already running are
+   waited for, as before. Five minutes in all; the place in line is kept for fifteen. */
+async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc, why, what, session = mySession(), waitMs = waitLimit() }) {
+  const { createPC } = await import('./pc-places.mjs')
+  const box = pc ?? createPC({ lock, log })
+  const root = box.root ?? (process.env.RAPTOR_PC_RECORD || lock + '.record')
+  const began = Date.now(), end = began + waitMs
+  const me = joinLine(root, { branch: ownerBranch(who), session, what: String(what ?? kind ?? who).slice(0, 2000) })
+  const touch = setInterval(() => touchLine(root, me), WAIT.look)
+  let said = false, held = false, freeSince = null, kept = true
+  const busy = on => new PcBusy(say.gaveUp({ job: 'heavy', on, waited: Date.now() - began, asks: me.asks, early: Date.now() < end }))
+  try {
+    for (;;) {
+      const s = status(lock)
+      if (s && brokeDead(lock, s, log)) continue
+      let on = null, pause = everyMs, settling = false
+      if (s) { held = true; freeSince = null; on = heldBy(s, lock) }
+      else {
+        freeSince ??= Date.now()
+        const settle = held ? WAIT.settle - (Date.now() - freeSince) : 0
+        const { walk, ended, small } = await box.peek?.() ?? {}
+        const first = firstWaiting(root, me)
+        // Said in the line at once: while the first ask waits for a walk, new small jobs wait too (D4186).
+        if (me.walk !== !!walk) { me.walk = !!walk; touchLine(root, me) }
+        if (walk || ended) on = walk ?? ended
+        else if (first) on = { who: first.branch, what: 'asked first: ' + first.what.slice(0, 120), since: first.first, freeIn: null }
+        else if (settle > 0) { settling = true; pause = Math.min(everyMs, settle) }
+        // With nothing left to wait for, the last seconds are as good as the first.
+        else if (small && end - Date.now() < Math.min(WAIT.worth, waitMs / 10)) on = small
+        else if (tryTake(who, lock, holderPid, kind, session, true, why)) {
+          await closePC(lock, holderPid, box, end, busy)
+          kept = false
+          return true
+        }
+      }
+      // It leaves at once when what it waits for cannot end in time.
+      if (on && (on.freeIn > end - Date.now() || on.stuck)) throw busy(on)
+      if (Date.now() >= end) throw busy(on ?? { who: 'the PC', what: 'taken by another check', freeIn: null })
+      if (on && !said) { said = true; log(say.waiting(who, on)) }
+      if (!settling) pause = Math.min(pause, Math.max(1, end - Date.now()))
+      await sleep(pause)
+    }
+  } finally {
+    clearInterval(touch)
+    leaveLine(root, me, kept)
+  }
+}
+/* The lock is ours: wait for the small jobs already running, then hand it over to the run. */
+async function closePC(lock, holderPid, box, end, busy) {
+  let owner, stop
+  try {
+    owner = currentOwner(lock)
+    stop = keepBeating(lock)
+    await box.drain(undefined, Math.max(0, end - Date.now()))
+    const active = retryOwner(()=>status(lock,true))
+    if (!owner || active?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
+    if (active.ageMs > STALE_MS) throw Error('Waiting lock expired. Retry the command.')
+    handOver(lock,owner)
+  } catch (e) {
+    // If the count is unknown a heavy run cannot safely start.
+    if (!owner || status(lock)?.owner === owner) release(lock, false, holderPid)
+    if (!e.busy) throw e
+    const { walk, ended, small } = await box.peek?.() ?? {}
+    throw busy(walk ?? ended ?? small ?? { who: 'the PC', what: 'small jobs', freeIn: null })
+  } finally { stop?.() }
+}
+
+export async function take(who, { lock = LOCK, everyMs, log = console.log, holderPid = null, kind = null, ...more } = {}) {
   let said = false, warned = false
   const merge = basename(lock) === '.raptor-merge-lock'
   // Heavy work runs only through its owning launcher (ownership plan piece 7, his D4032).
   if (!merge && !holderPid) throw Error('The checks lock is no longer taken by hand (D4032). Run the heavy command through: '
     + 'node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>')
-  const waitingPid = holderPid
-  const deadline = Date.now() + STALE_MS
+  if (!merge) return takePC(who, { lock, everyMs, log, holderPid, kind, ...more })
+  // The merge lock: held by hand, waited for as long as it takes.
   for (;;) {
-    if (tryTake(who, lock, waitingPid, kind, mySession(), !merge, why)) {
-      if (merge) return true
-      let owner, stop
-      try {
-        owner = currentOwner(lock)
-        stop = keepBeating(lock)
-        const { createPC } = await import('./pc-places.mjs')
-        await (pc ?? createPC({ lock, log })).drain()
-        const active = retryOwner(()=>status(lock,true))
-        if (!owner || active?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
-        if (active.ageMs > STALE_MS) throw Error('Waiting lock expired. Retry the command.')
-        handOver(lock,owner)
-        return true
-      } catch (e) {
-        // If the count is unknown a heavy run cannot safely start.
-        if (!owner || status(lock)?.owner === owner) release(lock, false, waitingPid)
-        throw e
-      } finally { stop?.() }
-    }
+    if (tryTake(who, lock, holderPid, kind)) return true
     const s = status(lock)
-    // a lock that cannot be broken (a folder still in use) is waited on like any other — never retried without a pause
-    const broken = breakReason(s)
-    if (broken === 'gone' && breakLock(lock, s)) { log(`gatelock: broke a lock whose run ended without releasing it — ${s.owner.split('\n')[0]}`); continue }
-    if (broken === 'stale' && breakLock(lock, s)) { log(`gatelock: broke a stale lock (no sign of life for ${Math.round(s.ageMs / 60000)} min) — ${s.owner.split('\n')[0]}`); continue }
-    if (!merge && Date.now() >= deadline) throw Error('PC lock still held. Retry the command.')
+    if (brokeDead(lock, s, log)) continue
     if (!said && s) {
       log(`gatelock: waiting — held by ${s.owner.split('\n')[0]} (last sign of life ${Math.round(s.ageMs / 60000)} min ago)`)
       said = true
@@ -408,7 +469,7 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
       log('gatelock: it was taken by hand and is broken after 2 h with no beat — ask its holder before then (D302)')
       warned = true
     }
-    await sleep(everyMs)
+    await sleep(everyMs ?? 30_000)
   }
 }
 
@@ -508,7 +569,7 @@ function runOne(cmd, args, cwd, file, env = process.env) {
 async function runAll(from, logs, why) {
   mkdirSync(logs, { recursive: true })
   const who = `${process.env.GATELOCK_WHO || branchName(from)} — the full gate set`
-  await take(who, { holderPid: process.pid, kind: 'the full gate set', why })
+  await take(who, { holderPid: process.pid, kind: 'the full gate set', what: 'the full gate set', why })
   releaseOnSignal()
   stopBeat = keepBeating()
   let bad = 0, passed = false
@@ -626,7 +687,7 @@ export function branchName(from, fallback = 'a chat', timeout = 0) {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
 // Load record helpers after this module has exported the old lock functions.
-if (isMain) main().catch(e => { console.error(e.message); process.exitCode = 1 })
+if (isMain) main().catch(e => { console.error(e.message); process.exitCode = e.busy ? 75 : 1 })
 async function main() {
   const [verb, ...rest] = process.argv.slice(2)
   // an option is read only before a "--": what follows it is exec's command, whose own words are never ours
@@ -704,7 +765,7 @@ async function main() {
     const asked = door('the full gate set', { why: typed, cwd: from, branch: branchName(from), command: 'npm test' })
     if (!asked.run) { console.error(asked.text.replace(/ exec ".*$/m, ' run --why <private|windows|timing>')); process.exitCode = asked.code; return }
     let code = 1
-    try { code = (await runAll(from, logs, asked.why)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)) }
+    try { code = (await runAll(from, logs, asked.why)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); if (e?.busy) code = 75 }
     process.exitCode = stopping ? 130 : code
   } else if (verb === 'exec' && who && dash > 0 && rest.length > dash + 1) {
     // one word after "--" is a whole command line, run as written; several are words, each kept whole
@@ -727,7 +788,7 @@ async function main() {
     // On stderr: a caller may be reading the command's own output.
     if (asked.why === 'no-route') console.error('gatelock: this command is not read: anything inside it that GitHub can run will be refused (D4430)')
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
-    await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd, why: asked.why })
+    await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd, what: cmd, why: asked.why })
     releaseOnSignal()
     stopBeat = keepBeating()
     let code = 1
