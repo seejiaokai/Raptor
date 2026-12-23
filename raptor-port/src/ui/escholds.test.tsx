@@ -48,10 +48,11 @@ describe('Tab', () => {
     expect([tab(page), tab(w.lastElementChild as HTMLElement)]).toEqual([true, true])
   })
   it('a movable window opened over one with a shade keeps it too: the keys go round in it, never onto the page behind the shade', () => {
-    pop()
+    const under = pop()
     const w = join(put(`<div class="floatwin">${two}</div>`), { win: true }), [a, b] = [...w.querySelectorAll('button')] as unknown as [HTMLElement, HTMLElement]
-    expect(tab(page)).toBe(false); expect(document.activeElement).toBe(a)
     expect(tab(b)).toBe(false); expect(document.activeElement).toBe(a)
+    expect(tab(a, true)).toBe(false); expect(document.activeElement).toBe(b)
+    expect(tab(page), 'the keys on the page: into the one whose shade it is').toBe(false); expect(under.contains(document.activeElement)).toBe(true)
   })
   it('…and with the keys back in the older one, they go round in that', () => {
     const under = pop(); join(put(`<div class="floatwin">${two}</div>`), { win: true })

@@ -60,7 +60,7 @@ function keepKeys(e: KeyboardEvent): void {
   const under = newest((x, b) => !!holding(x, b))
   if (!under) return
   const keys = document.activeElement, over = (x: EscEntry) => !!x.win && x.at > under.entry.at
-  const holder = under.box.contains(keys) ? under : newest((x, b) => over(x) && b.contains(keys)) ?? newest(over) ?? under
+  const holder = under.box.contains(keys) ? under : newest((x, b) => over(x) && b.contains(keys)) ?? under   // (the keys on nothing at all come into the one whose shade it is)
   const each = holding(holder.entry, holder.box)
   /* (a Leave War window keeps its own; and the keys in something opened over the holder since are that thing's) */
   if (each === 'itself' || tabHeldOver(holder.entry.at, holder.box)) return
