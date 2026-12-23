@@ -133,6 +133,6 @@ A missed column can therefore be added. A wrong kind means a new column under a 
 - Whether Microsoft marks the row id and the link's name column as custom.
 - The real list name and table address.
 - Whether the environment's auditing switch is on.
-- Whether N1 seeds history rows.
+- Whether N1 seeds history rows: *settled the same night, it does not* (note 6 at the head of its design), so the totals above stand.
 
 **Microsoft pages opened:** autonumber columns (two), column editing, column and table definitions, creating columns, date behaviour, change tracking, auditing, navigation properties, relationships, long-text maximum, the flow trigger.

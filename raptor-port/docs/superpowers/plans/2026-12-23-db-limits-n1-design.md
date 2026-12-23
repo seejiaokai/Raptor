@@ -8,6 +8,7 @@
 3. The practice tables are made once: the table file must be checked against all 14 tries of round 1 first, and whether the kit can make an auto number is found out before the table step.
 4. Question 3: answered by D4520.
 5. Hours are guesses of running time only.
+6. **The seeded saves carry no history row (settled by the host, 24 Dec 26; its next reader checks it).** So the trial is about 20,800 rows for the full set and 10,700 for the least, and he is told that before it is built (D4520). *Why it is enough:* the seed goes in one ordered group at a time, and each seeded save has exactly one numbered row, its version, so that row's number is the save's position and a bookmark can point at it. The rule of section 4 then reads: a save's position is the number of the row it writes last, for a timed save its history row, for a seeded save its version. *What it costs, to be said in the report:* with both shapes in, the event table holds 17,000 rows, as many as one shape with its history would; in the least set it holds 8,500, half of that, so the least set's growth figure is for a table half as long as the real one. If that figure is near a mark, the 8,500 history rows are added and it is measured again; he is told first, as the count then grows.
 
 ---
 

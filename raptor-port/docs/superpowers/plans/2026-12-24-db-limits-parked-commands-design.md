@@ -29,6 +29,7 @@
     *Looked at on 24 Dec: the ledger lists only the sign-in folder, so nothing counts as "made".*
 18. **The base values during a look** (the gap in decision 4, found by the build order's writer, confirmed by the host): `firstSettings` is asked at every step and refuses while the old pin stands, so a corrected admin name could never open a window. A look therefore fixes the base fingerprint of his file once, as it opens, for that store and that run only; while it is fixed, `firstSettings` compares his file with it and writes nothing; `proofHosts` holds the real pin in its answer, so a pin changed during the run still stops it; it is cleared at the run's end. **This loosens a shared check for the length of a look: it is named in every reader's brief.** It is within what section 11 tells him ("A mistake can be put right").
 19. **`saved` in the note means "about to save":** the note is written before the save. The agent trusts `saved` or `compared` only beside a `DONE`.
+20. **After the build order's two reads:** his file is read once for rules 4 and 5 and the hold; the last stretch also decides rule 5 again, so a file changed in between, or an `again` taken back, saves nothing; his mark is written only after all four readers have read parts 0 to 4. Where the build order and a point above differ, the build order wins.
 
 **The build order:** `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-parked-commands-build.md`. **His steps for the third account:** `raptor-port/docs/superpowers/briefs/2026-12-24-db-limits-third-account-steps.md`.
 
@@ -254,7 +255,7 @@ Each time, the test asks the database who is signed in. In the admin's window it
 - **The extra Microsoft server you approved** now also passes on the member's and the third account's sign-in.
 - **The test keeps some details,** in its private folder on your PC and never in the project: the ids of the three accounts, the environment, the database and your test Microsoft account; the database's address; the three sign-in names; the third account's email; and a count and a coded fingerprint of the users in the list.
 - **The program alone decides that the accounts are right,** by comparing the database's answers with your private file. No second chat approves it, and the Session details box is not used.
-- **A mistake can be put right.** If you typed a value wrongly, or the list changed and you say that is fine, the accounts can be recorded again, as long as the test has made nothing at Microsoft.
+- **A mistake can be put right.** If you typed a value wrongly, or the list changed and you say that is fine, the accounts can be recorded again, as long as the test has made nothing at Microsoft. Only the third account's email is brought up to date without asking you.
 - **Blank names are let through** for everyone except your three accounts. The program cannot tell whether such a user is Microsoft's own or a person.
 - **You add the third account to the environment yourself,** with Microsoft's standard "Basic User" role.
 
