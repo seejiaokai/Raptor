@@ -4,6 +4,7 @@ three test files are run; a wire with no test that goes red has, by proof, no te
 it was (byte for byte) whether the run passes, fails or throws. Run from raptor-port/:  python scripts/handpass/ows-break.py
 Writes docs/handpass/parts/ows-break.json."""
 import io, json, os, subprocess, sys
+from not_run import must_run
 
 TESTS = ['src/engine/oilworkstart.test.ts', 'src/leavewar/oilworkstart-published.test.ts', 'src/ui/oilworkstart.test.tsx',
          'src/engine/oilscintime.test.ts', 'src/engine/scintime.test.ts']   # the last two: D606 (7 Oct 26), cuts B24–B30
@@ -76,7 +77,7 @@ CUTS = [
 ]
 
 def run():
-    r = subprocess.run('npx vitest run ' + ' '.join(TESTS), shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    r = must_run(subprocess.run('npx vitest run ' + ' '.join(TESTS), shell=True, capture_output=True, text=True, encoding='utf-8', errors='replace'))
     out = (r.stdout or '') + (r.stderr or '')
     red = [l.strip()[2:].strip() for l in out.splitlines() if l.strip().startswith('×')]
     return r.returncode, red

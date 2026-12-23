@@ -22,13 +22,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { TEST_FILE, judge, messageOf, minutesFor, readTimes } from './tests-form.mjs'
+import { MAX_SENDS, TEST_FILE, TOO_WIDE, judge, messageOf, minutesFor, readTimes } from './tests-form.mjs'
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const JOB = '.github/workflows/tests-send.yml'
 const MINUTE = 60_000
-const MAX_SENDS = 3                         // GitHub's machines also run the checks that gate merges
-const TOO_WIDE = 10                         // minutes on one machine
 const PICKUP_MS = 15 * MINUTE               // of 1,304 jobs measured, none waited longer
 const WHOLE_MS = 22 * MINUTE                // the job's own limit is 20
 const DEAD_MS = 60 * MINUTE
@@ -185,7 +183,7 @@ export async function main(argv, deps = {}) {
   if (own) rmSync(join(own, 'index'), { force: true })   // about 19 MB
   if (own && v.word === 'FAILED') d.log('The report is kept in ' + own)
   else if (own) try { rmSync(own, { recursive: true, force: true }) } catch { /* a temporary folder */ }
-  if (v.word === 'NO RESULT') d.log('Neither a pass nor a failed test: send again, or run them on the PC through gatelock.mjs exec.')
+  if (v.word === 'NO RESULT') d.log('Neither a pass nor a failed test: send again, or run the files one at a time on the PC.')
   d.log(`${v.word}: ${v.tally}`)
   return CODES[v.word]
 }

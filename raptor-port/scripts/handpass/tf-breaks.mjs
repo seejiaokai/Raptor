@@ -3,6 +3,7 @@
 // may edit, build or run a browser test while it runs (docs/walk-scripts.md §9). Prints DONE at the end.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
+import { stopIfNotRun } from '../pc-door.mjs'
 
 const BREAKS = [
   ['B1 html.ts — the button drops its version', 'src/ui/html.ts',
@@ -24,11 +25,12 @@ for (const [name, file, from, to] of BREAKS) {
   const orig = readFileSync(file, 'utf8')
   if (!orig.includes(from)) { results.push(`${name}: ANCHOR NOT FOUND — not run`); continue }
   writeFileSync(file, orig.replace(from, () => to))
-  let out = ''
+  let out = '', threw
   try {
     out = execSync('npx vitest run src/ui/frozen-traffic.test.tsx', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
-  } catch (e) { out = (e.stdout || '') + (e.stderr || '') }
+  } catch (e) { threw = e; out = (e.stdout || '') + (e.stderr || '') }
   finally { writeFileSync(file, orig) }
+  stopIfNotRun(threw)
   const failed = [...out.matchAll(/(?:×|✗|FAIL)\s+.*?(T\d)\b/g)].map(m => m[1])
   const summary = (out.match(/Tests\s+[^\n]*/) || ['?'])[0].replace(/\x1b\[[0-9;]*m/g, '')
   results.push(`${name}: ${summary} — red: ${[...new Set(failed)].join(', ') || 'none'}`)

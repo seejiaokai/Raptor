@@ -14,6 +14,7 @@ import setupBrowser, { bookWalk, createPC, browserRequest, startJob, startLightJ
 import { tryTake, status, take } from './gatelock.mjs'
 import { launchWalk, walkAddress } from './handpass/walk-late.mjs'
 import { givePort, releasePort } from './pc-record.mjs'
+import { readLine } from './pc-door.mjs'
 
 test('R2 M7 PR build runs both suites with the walk driver', () => {
   const workflow = fs.readFileSync('../.github/workflows/deploy.yml', 'utf8')
@@ -30,7 +31,9 @@ function fixture(t) {
   let now = Date.now()
   const messages = []
   const opts = { lock, root, now: () => now, branch: 'test', session: 'one',
-    log: line => messages.push(line), sample: async () => 0, busy: async () => false }
+    log: line => messages.push(line), sample: async () => 0, busy: async () => false,
+    // The door's answer hangs on this machine's git: a stand-in that lets everything in. pc-door.test.mjs asks the real one.
+    door: () => ({ run: true, why: 'windows' }) }
   const pc = createPC(opts)
   const env = { RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD: root, RAPTOR_GATE_HISTORY: join(dir, 'history') }
   const old = process.env
@@ -191,7 +194,7 @@ test('D4424 the PC status says where the work goes only while another chat holds
   const quiet = (owner, why) => {
     fs.writeFileSync(join(lock,'owner.txt'),owner)
     const out = say()
-    assert.match(out,/^held by/,why)
+    assert.match(out,why==='dead'?/^free: left over from claude\/other/:/^held by/,why)
     assert.doesNotMatch(out,/cloud-walks-how-to/,why)
   }
   process.env.CLAUDE_CODE_HOST_SESSION_ID = 'mine'
@@ -206,7 +209,9 @@ test('D4424 the PC status says where the work goes only while another chat holds
   assert.doesNotMatch(say(),/cloud-walks-how-to/)
 })
 
-test('D4020 old lock closes admission first, exec starts only after walk AND light job finish', async t => {
+// D4430 (its plan, W3 and W4): while a walk is booked the heavy ask waits in line with the lock left free, and it is the
+// line that holds new walks and small jobs back. Before, the lock itself was taken first.
+test('D4020 a waiting heavy ask closes admission first, exec starts only after walk AND light job finish', async t => {
   const { pc, lock, dir } = fixture(t)
   const a = await pc.request(walk), b = await pc.request(light)
   const marker = join(dir,'ran')
@@ -221,13 +226,14 @@ test('D4020 old lock closes admission first, exec starts only after walk AND lig
   child.stdout?.on('data', d => childErr += d)
   const end = once(child,'close')
   t.after(()=>child.kill())
-  for(let i=0;i<100&&!status(lock);i++) await sleep(40)
-  assert.ok(status(lock))
+  for(let i=0;i<100&&!readLine(pc.root)[0]?.walk;i++) await sleep(40)
   assert.equal((await pc.request(walk)).answer,'WAIT')
   assert.equal((await pc.request(light)).answer,'WAIT')
+  assert.equal(status(lock),null,'the PC was closed for a wait')
   pc.close(b.id)
   await sleep(1300)
   assert.equal(fs.existsSync(marker),false)
+  assert.equal(status(lock),null)
   pc.close(a.id)
   assert.equal((await end)[0],0,'exec child output:\n'+childErr)
   assert.ok(fs.existsSync(marker))
@@ -344,14 +350,14 @@ test('F L4 release resolves branch before mutex', async t => {
   const { dir, lock } = fixture(t)
   const preload = join(dir,'git.cjs')
   fs.writeFileSync(preload,`
-    const cp=require('node:child_process'),orig=cp.spawnSync
-    cp.spawnSync=(cmd,...args)=>{
-      if(cmd==='git'){
-        if(require('node:fs').existsSync(process.env.RAPTOR_PC_RECORD+'/writer.lock')) console.error('git inside mutex')
-        console.error('checked git')
-      }
-      return orig(cmd,...args)
+    // On a branch its name is read from the HEAD file; with none (a detached copy, GitHub) git is asked. Either way, before the mutex.
+    const cp=require('node:child_process'),fs=require('node:fs'),orig=cp.spawnSync,read=fs.readFileSync
+    const look=()=>{
+      if(fs.existsSync(process.env.RAPTOR_PC_RECORD+'/writer.lock')) console.error('git inside mutex')
+      console.error('checked git')
     }
+    cp.spawnSync=(cmd,...args)=>{ if(cmd==='git') look(); return orig(cmd,...args) }
+    fs.readFileSync=(file,...args)=>{ if(String(file).endsWith('HEAD')) look(); return read(file,...args) }
     require('module').syncBuiltinESMExports()
   `)
   tryTake('test — release',lock,null,null,'unknown')
@@ -470,7 +476,7 @@ test('direct Chromium launches share the declared group, return it and fail open
   const fake=join(dir,'stand-in.cjs')
   fs.writeFileSync(fake, "require("+JSON.stringify(createRequire(import.meta.url).resolve('playwright-core'))+
     ").chromium.launch=async()=>new (require('node:events').EventEmitter)()")
-  const args=['-r',fake,'--input-type=module','-e',[
+  const args=['-r',fake,'--import','./scripts/pc-test-cpu.mjs','--input-type=module','-e',[
     "import { chromium } from 'playwright'",
     "import { createPC } from './scripts/pc-places.mjs'",
     "const pc = createPC()",
@@ -668,7 +674,8 @@ function npmProbe(t) {
   fs.mkdirSync(join(cwd,'scripts'),{recursive:true})
   fs.mkdirSync(bin,{recursive:true})
   fs.writeFileSync(join(cwd,'package.json'),'{"type":"module"}')
-  for (const name of ['pc-browser','pc-places','gatelock','pc-record','pc-install']) {
+  fs.mkdirSync(join(cwd,'scripts/ci'))
+  for (const name of ['pc-browser','pc-places','gatelock','pc-record','pc-install','pc-door','start-words','ci/tests-form']) {
     fs.copyFileSync('scripts/'+name+'.mjs',join(cwd,'scripts',name+'.mjs'))
   }
   const cli = join(bin,'npm-cli.js')
@@ -833,7 +840,8 @@ test('S6 mixed preview group refuses the second address',async t=>{
 test('S12 a killed waiting launcher is immediately recoverable',async t=>{
   const {pc,lock}=fixture(t)
   const {breakReason}=await import('./gatelock.mjs')
-  const a=await pc.request(walk)
+  // A small job, not a walk: beside a walk the lock is no longer taken (D4430).
+  const a=await pc.request(light)
   const child=cp.spawn(process.execPath,['scripts/gatelock.mjs','exec','test — heavy','--',process.execPath,'-e','0'],{windowsHide:true,timeout:10000})
   const end=once(child,'close')
   try {
@@ -1114,7 +1122,8 @@ for (const fault of ['stat','owner','full','deadline','handover']) test((fault==
     "Date.now=()=>time",
     "globalThis.setTimeout=(fn,ms)=>{",
     "  if(++waits>2) throw Error('waiting on booking')",
-    "  time+=FAULT==='deadline'?7200000:1000",
+    // two waits of two minutes: inside the five a wait may last (D4430; it was two hours). The give-up: pc-line.test.mjs.
+    "  time+=FAULT==='deadline'?120000:1000",
     "  if(FAULT==='deadline' && waits===2)fs.rmSync(lock,{recursive:true})",
     "  if(FAULT==='full'){",
     "    const file=process.env.RAPTOR_PC_RECORD+'/places.json'",
@@ -1144,7 +1153,7 @@ for (const fault of ['stat','owner','full','deadline','handover']) test((fault==
   assert.deepEqual(r.stdout.trim().split(/\s+/),['typescript/bin/tsc','vite/bin/vite.js'])
   assert.match(r.stderr,fault==='deadline'?/waits=2/:['full','handover'].includes(fault)?/waits=1/:/waits=0/)
   if(fault==='stat'||fault==='owner') assert.match(r.stderr,/failed=true/)
-  if(fault==='deadline') assert.equal(r.stderr.match(/waiting for checks/g)?.length,2)
+  if(fault==='deadline') assert.equal(r.stderr.match(/waits for checks/g)?.length,2)
   assert.doesNotMatch(r.stderr,/uncounted/i)
 })
 
@@ -1230,7 +1239,8 @@ test('Fix4 4 only the owner renews even when a child opens near expiry',async t=
   // Ownership plan piece 2: use needs a confirmation under 14 minutes old (was 15).
   advance(14*60000-1)
   const child=await launchWalk(null,engine,{},createPC(opts),preview)
-  assert.deepEqual(pc.snapshot().held,[original])
+  // The one change a helper makes to its owner's booking ([PC-DOOR] D2).
+  assert.deepEqual(pc.snapshot().held,[{...original,children:true}])
   await tick()
   advance(1)
   assert.equal(pc.snapshot().held[0].last,pc.now()-1)
@@ -1675,7 +1685,7 @@ test('Child waits for a local place and reuses it without changing the group',as
   setTimeout(()=>parent.close(),60)
   const child=await launchWalk(null,engine,{},createPC(opts),preview)
   assert.equal(walkAddress(child),walkAddress(parent))
-  assert.deepEqual(pc.snapshot().held,before)
+  assert.deepEqual(pc.snapshot().held,before.map(b=>({...b,children:true})))
   await child.close()
 })
 
@@ -2767,7 +2777,7 @@ const FILE=${JSON.stringify(join(theirs, 'index.js'))},HREF=${JSON.stringify(new
 ${body}
 const held=()=>JSON.parse(readFileSync(process.env.RAPTOR_PC_RECORD+'/places.json','utf8')).tickets.filter(t=>t.type!=='light').reduce((n,t)=>n+t.places,0)
 const b=await chromium['launch']();console.log('HELD '+held());await b.close()`)
-  const r = cp.spawnSync(process.execPath, ['--import', preload, ...flags, script], { cwd: join(dir, 'elsewhere'), encoding: 'utf8', timeout: 30000, windowsHide: true,
+  const r = cp.spawnSync(process.execPath, ['--import', new URL('./pc-test-cpu.mjs', import.meta.url).href, '--import', preload, ...flags, script], { cwd: join(dir, 'elsewhere'), encoding: 'utf8', timeout: 30000, windowsHide: true,
     env: { ...process.env, CI: undefined, NODE_OPTIONS: '', NODE_TEST_CONTEXT: undefined } })
   assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /HELD 1/, r.stderr)
   assert.equal(pc.snapshot().free, 12)
@@ -3379,7 +3389,7 @@ if(opts.noKill){
 }
 if(opts.sigintAfter!=null){
   const sp=cp.spawn
-  cp.spawn=(...a)=>{const p=sp(...a);if(String(a[0]).includes(opts.tag))setTimeout(()=>process.emit('SIGINT'),opts.sigintAfter);return p}
+  cp.spawn=(...a)=>{const p=sp(...a);if([a[0]].concat(a[1]).join(' ').includes(opts.tag))setTimeout(()=>process.emit('SIGINT'),opts.sigintAfter);return p}
 }
 syncBuiltinESMExports()`
 const p6Within = (p, ms) => Promise.race([p, sleep(ms, undefined, { ref: false }).then(() => { throw Error('timed out after ' + ms + ' ms') })])
@@ -3562,7 +3572,7 @@ async function interruptPreview(t, mode) {
       const spawn = cp.spawn
       cp.spawn = (...args) => {
         const p = spawn(...args)
-        if (String(args[0]).includes(opts.tag)) p.once('close', interrupt)
+        if ([args[0]].concat(args[1]).join(' ').includes(opts.tag)) p.once('close', interrupt)
         return p
       }
       syncBuiltinESMExports()
@@ -3801,7 +3811,7 @@ cp.spawn = (cmd, args, options) => {
   return fake
 }
 syncBuiltinESMExports()
-process.argv = [process.argv[0], gl, 'run', '--logs', ${JSON.stringify(join(dir, 'logs'))}]
+process.argv = [process.argv[0], gl, 'run', '--why', 'windows', '--logs', ${JSON.stringify(join(dir, 'logs'))}]
 await import(pathToFileURL(gl).href)
 `)
   const r = cp.spawnSync(process.execPath, ['--import', './scripts/pc-test-cpu.mjs', script], { encoding: 'utf8', timeout: 25000 })
@@ -4009,9 +4019,9 @@ function blindLauncher(dir, mode) {
     process.env.GATELOCK_WHO = 'blind'
     syncBuiltinESMExports()
     process.argv = mode === 'interrupt'
-      ? [process.execPath, gl, 'run', '--logs',
+      ? [process.execPath, gl, 'run', '--why', 'windows', '--logs',
          ${JSON.stringify(join(dir, 'logs'))}]
-      : [process.execPath, gl, 'exec', 'blind - test', '--', 'demo']
+      : [process.execPath, gl, 'exec', 'blind - test', '--', process.execPath]
     await import('./scripts/gatelock.mjs')
   `
   return cp.spawnSync(process.execPath,
@@ -4044,7 +4054,7 @@ test('READ 2 an interrupt whose tree kill takes over half a second still release
 const ss=cp.spawnSync
 cp.spawnSync=(c,...a)=>{const r=ss(c,...a);if(c==='taskkill')Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,600);return r}
 const sp=cp.spawn
-cp.spawn=(...a)=>{const p=sp(...a);if(String(a[0]).includes(process.env.P6_TAG))setTimeout(()=>fs.stat('.',()=>process.emit('SIGINT')),800);return p}
+cp.spawn=(...a)=>{const p=sp(...a);if([a[0]].concat(a[1]).join(' ').includes(process.env.P6_TAG))setTimeout(()=>fs.stat('.',()=>process.emit('SIGINT')),800);return p}
 syncBuiltinESMExports()`)
   let text = ''
   const child = cp.spawn(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs', 'scripts/gatelock.mjs', 'exec', 'test — heavy',

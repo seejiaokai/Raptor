@@ -1,0 +1,919 @@
+// The PC's one door ([PC-DOOR], his D4430). Every test uses a disposable lock and record; none opens a browser.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import cp from 'node:child_process'
+import { join, resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import * as doorway from './pc-door.mjs'
+import { createPC, requireExclusive, startHeavy, tryWriter } from './pc-places.mjs'
+import setupBrowser from './pc-places.mjs'
+import setupUnits from './pc-record.mjs'
+import { status, tryTake } from './gatelock.mjs'
+
+const { booksItself, door, insideDoor, launches, opensBrowser, parse, REASONS, ROUTES, say, splitSends, wholeCheck } = doorway
+const PORT = resolve(fileURLToPath(new URL('../', import.meta.url)))
+const here = name => pathToFileURL(join(PORT, 'scripts', name)).href
+
+function folder(t) {
+  const dir = fs.mkdtempSync(join(tmpdir(), 'pc-door-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }))
+  return dir
+}
+const git = (cwd, ...args) => {
+  const r = cp.spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8', windowsHide: true })
+  assert.equal(r.status, 0, args.join(' ') + ': ' + r.stderr)
+}
+/* a checkout GitHub can take: git, a commit shared with origin/main, the sender's script. `without` leaves one out. */
+function checkout(t, without) {
+  const dir = folder(t)
+  if (without !== 'sender') {
+    fs.mkdirSync(join(dir, 'raptor-port/scripts/ci'), { recursive: true })
+    fs.writeFileSync(join(dir, 'raptor-port/scripts/ci/tests-send.mjs'), '')
+  } else fs.mkdirSync(join(dir, 'raptor-port'), { recursive: true })
+  fs.writeFileSync(join(dir, 'a.txt'), 'a')
+  if (without === 'git') return join(dir, 'raptor-port')
+  git(dir, 'init', '-q')
+  git(dir, 'add', '-A')
+  git(dir, 'commit', '-q', '-m', 'first')
+  if (without !== 'origin/main') git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+  return join(dir, 'raptor-port')
+}
+/* this process as a chat's own program on his PC, with a disposable lock */
+function pcWorld(t, extra = {}) {
+  const dir = folder(t), old = process.env
+  const env = { RAPTOR_GATE_LOCK: join(dir, 'lock'), RAPTOR_PC_RECORD: join(dir, 'record'), RAPTOR_GATE_HISTORY: join(dir, 'history') }
+  process.env = { ...old, ...env, ...extra }
+  for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'RAPTOR_LIGHT_TICKET', 'RAPTOR_WALK_GROUP', 'WALK_BROWSERS'])
+    if (!(k in extra)) delete process.env[k]
+  t.after(() => { process.env = old })
+  return { dir, lock: env.RAPTOR_GATE_LOCK, root: env.RAPTOR_PC_RECORD }
+}
+const quiet = { sample: async () => 0, busy: async () => false, log() {}, branch: 'claude/job', session: 'one' }
+const at = cwd => (kind, facts) => door(kind, { ...facts, cwd })
+const units = (files, extra = {}) => ({ isRootProject: () => true, vitest: { filenamePattern: ['src/ui'], config: {},
+  globTestSpecifications: async () => files.map(f => ({ moduleId: join(PORT, f).replaceAll('\\', '/') })), ...extra } })
+const three = ['src/ui/a.test.tsx', 'src/ui/b.test.tsx', 'src/c.test.ts']
+
+test('the door: what GitHub can run is refused, the rest runs with its reason found', t => {
+  const cwd = checkout(t)
+  for (const kind of ['unit files', 'unit suite', 'browser suite', 'the full gate set', 'Tracker smoke', 'speed check', 'adapted probes', 'document self-test']) {
+    const a = door(kind, { cwd, files: three })
+    assert.equal(a.run, false, kind)
+    assert.match(a.text, /^PC DOOR — NOT RUN HERE \(D4430\)/, kind)
+    assert.match(a.text, /--why <private\|windows\|timing>/, kind)
+  }
+  for (const kind of ['chosen browser files', 'one probe', 'node tests', 'other', 'something new'])
+    assert.deepEqual(door(kind, { cwd }), { run: true, why: 'no-route' }, kind)
+  assert.match(door('unit suite', { cwd }).text, /pull request's own run/)
+})
+test('the door: a typed reason runs any kind; any other word is refused with the list, no lock', t => {
+  const cwd = checkout(t)
+  assert.deepEqual(Object.keys(REASONS), ['private', 'windows', 'timing'])
+  for (const why of Object.keys(REASONS)) for (const kind of ['unit files', 'unit suite', 'other'])
+    assert.deepEqual(door(kind, { cwd, why, files: three }), { run: true, why })
+  for (const why of ['banana', 'no-route', 'copy', 'github-failed', '']) {
+    const a = door('other', { cwd, why })
+    assert.equal(a.run, false, why)
+    assert.equal(a.code, 2)
+    for (const r of Object.keys(REASONS)) assert.match(a.text, new RegExp(r))
+  }
+})
+for (const missing of ['git', 'origin/main', 'sender']) test('the door: a folder GitHub cannot take runs as a copy: no ' + missing, t => {
+  const cwd = checkout(t, missing)
+  assert.deepEqual(door('unit files', { cwd, files: three }), { run: true, why: 'copy' })
+  assert.deepEqual(door('unit suite', { cwd }), { run: true, why: 'copy' })
+})
+test('the door: the send line names the files as GitHub takes them, split at ten minutes, three at most', t => {
+  const cwd = checkout(t)
+  const text = (files, facts = {}) => door('unit files', { cwd, files, ...facts }).text
+  assert.match(text(['.\\src\\ui\\a.test.tsx', join(cwd, 'src/c.test.ts')]), /--files "src\/ui\/a\.test\.tsx src\/c\.test\.ts"/)
+  assert.match(text(three), /in the background \(about \d+ min\): node "[^"]*raptor-port\/scripts\/ci\/tests-send\.mjs" --chat <your chat's number>/)
+  assert.doesNotMatch(text(three), /test-name filter/)
+  assert.match(text(three, { filtered: true }), /test-name filter is not sent/)
+  assert.match(text(three), /one at a time/)
+  const times = Object.fromEntries(['a', 'b', 'c', 'd'].map(n => [`src/${n}.test.ts`, 8 * 60_000]))
+  assert.equal(splitSends(Object.keys(times).slice(0, 3), times).length, 1, 'three machines-worth side by side')
+  const many = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`src/m${i}.test.ts`, 5 * 60_000]))
+  const groups = splitSends(Object.keys(many), many)
+  assert.ok(groups.length > 1 && groups.length <= 3)
+  assert.deepEqual(groups.flat(), Object.keys(many))
+  const tooMany = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`src/m${i}.test.ts`, 5 * 60_000]))
+  assert.equal(splitSends(Object.keys(tooMany), tooMany), null)
+  // a unit file the sender would not take has no way to GitHub
+  assert.deepEqual(door('unit files', { cwd, files: ['src/a.test.ts', 'tools/b.test.ts'] }), { run: true, why: 'no-route' })
+})
+test('inside a hold: only one given to a command nobody could read asks again', t => {
+  const cwd = checkout(t), facts = { cwd, files: three }
+  assert.equal(insideDoor('unit files', facts, 'x\nwhy: no-route').run, false)
+  assert.equal(insideDoor('one probe', facts, 'x\nwhy: no-route').run, true)
+  for (const why of ['private', 'windows', 'timing', 'copy']) assert.equal(insideDoor('unit suite', facts, 'x\nwhy: ' + why).run, true)
+  assert.equal(insideDoor('unit suite', facts, 'x\nholder-pid: 5').run, true, 'an older launcher')
+  assert.equal(insideDoor('unit suite', facts, undefined).run, true, 'an owner that cannot be read')
+})
+
+test('books for itself: each tool that books its own place, and each thing that stops it', () => {
+  const one = args => args.length === 1 && /\.spec\.ts$/.test(args[0])
+  const books = (parts, more = {}) => booksItself([].concat(parts), { cwd: PORT, env: {}, oneBrowserFile: one, ...more })
+  for (const c of ['npx vitest run src/a.test.ts', 'npx vitest run src/a.test.ts src/b.test.ts', 'vitest run src/ui', 'npx vitest run src/a.test.ts > out.log',
+    'npx vitest run src/a.test.ts 2>&1', 'npx vitest run src/a.test.ts > out.log 2>&1', 'npm test -- src/a.test.ts', 'npm test', 'npm run build', 'npm run build:powerapps',
+    'npm run pc -- ci', 'npm run test -- src/a.test.ts', 'npx playwright test e2e/a.spec.ts', 'npm run test:e2e -- e2e/a.spec.ts', 'npm run e2e:leave']) {
+    assert.equal(books(c), true, c)
+    if (!/>/.test(c)) assert.equal(books(c.split(' ')), true, 'words: ' + c)
+  }
+  for (const c of ['npx vitest run a.test.ts --config other.ts', 'npx vitest run a.test.ts --config=other.ts', 'npx vitest run a.test.ts -c o.ts', 'npx vitest run --root ..',
+    'npx vitest run --dir src', 'npm --prefix x run build', 'npm run build -C x', 'npm run build --workspace x', 'npm run build -w x', 'npx vitest run "a b"',
+    "npx vitest run 'a'", 'npx vitest run a | tail -3', 'npx vitest run a && npx vitest run b', 'npx vitest run %A%', 'npx vitest run $A', 'npx vitest run src\\a.test.ts',
+    'CI=1 npx vitest run a b', 'env CI=1 npx vitest run a', 'node --test a.mjs', 'node -e 0', 'bash x.sh', 'npx vitest bench', 'npx vitest list a', 'npx playwright test',
+    'npx playwright test a.spec.ts b.spec.ts', 'npx playwright show-report', 'npm run test:e2e', 'npm run e2e:quick', 'npm run e2e:board', 'npm run perf', 'npm ci', 'npx tsc -b', '', 'npx']) {
+    assert.equal(books(c), false, c)
+  }
+  assert.equal(books('npx vitest run a.test.ts', { cwd: join(PORT, '..') }), false, 'another folder')
+  assert.equal(books('npx vitest run a.test.ts', { env: { CI: '1' } }), false, 'a runner that sees CI books nothing')
+  assert.equal(books(['npx', 'vitest', 'run', '$(x)']), false)
+})
+test('a whole check named by its own command meets the door before the PC is closed', () => {
+  for (const [c, kind] of [['node scripts/docsize-selftest.mjs --parts 4', 'document self-test'], ['npm run smoke:tracker', 'Tracker smoke'], ['npm run perf', 'speed check'],
+    ['npm run probes:adapted', 'adapted probes'], ['npm run test:e2e', 'browser suite'], ['npx playwright test', 'browser suite'], 
+    ['node -e 0', 'other'], ['npx playwright test a.spec.ts b.spec.ts', 'other'], ['npm run perf && node x.mjs', 'other']]) {
+    assert.equal(wholeCheck([c]), kind, c)
+    assert.equal(wholeCheck(c.split(' ')), kind, 'words: ' + c)
+  }
+})
+
+test('several unit files outside a hold: refused, nothing runs, the send line holds vitest\'s own files', async t => {
+  const { lock } = pcWorld(t), cwd = checkout(t)
+  const pc = createPC({ ...quiet, door: at(cwd) })
+  await assert.rejects(setupUnits(units(three), pc), e => {
+    assert.match(e.message, /^PC DOOR — NOT RUN HERE/)
+    assert.match(e.message, /these 3 unit test files/)
+    assert.match(e.message, /--files "src\/ui\/a\.test\.tsx src\/ui\/b\.test\.tsx src\/c\.test\.ts"/)
+    return true
+  })
+  await assert.rejects(setupUnits({ isRootProject: () => true, vitest: {} }, pc), /pull request's own run/)
+  assert.equal(fs.existsSync(lock), false)
+  assert.equal(pc.snapshot().held.length, 0)
+})
+test('one unit file still books its small place; a name that matches no file is told so', async t => {
+  pcWorld(t)
+  await assert.rejects(setupUnits(units([]), createPC(quiet)), /no unit test file matches that name/)
+  const pc = createPC({ ...quiet, door: () => assert.fail('the door is not for small jobs') })
+  const done = await setupUnits(units(three.slice(0, 1)), pc)
+  assert.equal(pc.snapshot().light.length, 1)
+  await done()
+  assert.equal(pc.snapshot().light.length, 0)
+  assert.equal(status(process.env.RAPTOR_GATE_LOCK), null)
+})
+test('all browser tests refused; chosen browser files hold the PC, reason found', async t => {
+  const { lock } = pcWorld(t), cwd = checkout(t)
+  const pc = createPC({ ...quiet, door: at(cwd) })
+  const never = { build: () => assert.fail('built'), preview: () => assert.fail('served') }
+  await assert.rejects(setupBrowser({ workers: 1, projects: [] }, { pc, args: [], ...never }), /^Error: PC DOOR — NOT RUN HERE/)
+  assert.equal(fs.existsSync(lock), false)
+  let owner
+  const done = await setupBrowser({ workers: 1, projects: [] }, { pc, args: ['a.spec.ts', 'b.spec.ts'],
+    build: async () => { owner = status(lock).owner; return 0 }, preview: async () => ({ close: async () => {} }) })
+  assert.match(owner, /^why: no-route$/m)
+  await done()
+})
+for (const why of ['no-route', 'windows']) test('inside a hold given for ' + why, async t => {
+  const { lock } = pcWorld(t), cwd = checkout(t)
+  assert.ok(tryTake('claude/job — x', lock, process.pid, 'x', 'one', false, why))
+  process.env.RAPTOR_GATE_HOLDER = String(process.pid)
+  const pc = createPC({ ...quiet, door: at(cwd) })
+  const units3 = setupUnits(units(three), pc)
+  if (why === 'windows') await units3
+  else await assert.rejects(units3, /PC DOOR — NOT RUN HERE/)
+  assert.equal(status(lock).owner.includes('claude/job — x'), true, 'the hold is left as it was')
+})
+test('a hold says why, above the waiting line the handover needs last', t => {
+  const { lock } = pcWorld(t)
+  assert.ok(tryTake('a — b', lock, process.pid, 'k', 'one', true, 'timing'))
+  assert.match(status(lock).owner, /\nwhy: timing\nwaiting: drain$/)
+})
+test('a refused heavy start leaves no lock; an allowed one names its reason', async t => {
+  const { lock } = pcWorld(t), cwd = checkout(t)
+  await assert.rejects(startHeavy('unit suite', createPC({ ...quiet, door: at(cwd) })), /PC DOOR/)
+  assert.equal(fs.existsSync(lock), false)
+  const stop = await startHeavy('unit suite', createPC({ ...quiet, door: () => ({ run: true, why: 'copy' }) }))
+  assert.match(status(lock).owner, /^why: copy$/m)
+  stop(true)
+})
+/* requireExclusive ends the process, so it is asked in one of its own */
+function required(t, kind, env, cwd = PORT) {
+  const { dir } = pcWorld(t)
+  const file = join(dir, 'ask.mjs')
+  fs.writeFileSync(file, `import { requireExclusive } from ${JSON.stringify(here('pc-places.mjs'))}\nrequireExclusive('node x.cjs', ${JSON.stringify(kind)})\nconsole.log('it runs')\n`)
+  return cp.spawnSync(process.execPath, [file], { cwd, encoding: 'utf8', env: { ...process.env, ...env }, windowsHide: true })
+}
+test('a script that needs the PC to itself never runs outside a hold, whatever the door says', t => {
+  const can = checkout(t), copy = checkout(t, 'git')
+  for (const [kind, cwd, says] of [['adapted probes', can, /PC DOOR — NOT RUN HERE/], ['one probe', can, /gatelock\.mjs" exec .* --$/m], ['adapted probes', copy, /gatelock\.mjs" exec .* --$/m]]) {
+    const r = required(t, kind, {}, cwd)
+    assert.equal(r.status, 1, kind)
+    assert.match(r.stderr, says)
+    assert.doesNotMatch(r.stdout, /it runs/)
+  }
+})
+test('on GitHub nothing is asked, booked or refused', async t => {
+  const { lock, root } = pcWorld(t, { CI: 'true' })
+  const pc = createPC({ ...quiet, door: () => assert.fail('asked') })
+  assert.equal(await setupUnits(units(three), pc), undefined)
+  assert.equal(await setupBrowser({ workers: 1, projects: [] }, { pc, args: [] }), undefined)
+  requireExclusive('x', 'adapted probes')
+  const r = required(t, 'adapted probes', { CI: 'true' })
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /it runs/)
+  assert.equal(fs.existsSync(lock) || fs.existsSync(join(root, 'places.json')), false)
+})
+
+/* exec as chats call it. A lock whose folder's parent is missing can never be taken: a command that ends well took none. */
+function exec(t, args, { env = {}, lockable = false, cwd = PORT } = {}) {
+  const { dir, root } = pcWorld(t)
+  if (!lockable) process.env.RAPTOR_GATE_LOCK = join(dir, 'missing', 'lock')
+  const r = cp.spawnSync(process.execPath, ['--import', here('pc-test-cpu.mjs'), join(PORT, 'scripts/gatelock.mjs'), 'exec', ...args],
+    { cwd, encoding: 'utf8', env: { ...process.env, ...env }, windowsHide: true, timeout: 60_000 })
+  return { ...r, all: r.stdout + r.stderr, root }
+}
+const ONE = 'src/engine/elogwho.test.ts'
+test('exec with one unit file takes no lock: vitest books its own small place', t => {
+  const r = exec(t, ['t — one', '--', 'npx', 'vitest', 'run', ONE])
+  assert.equal(r.status, 0, r.all)
+  assert.match(fs.readFileSync(join(r.root, 'light-history.jsonl'), 'utf8'), /"kind":"unit file"/)
+})
+test('exec with CI set still takes the lock: a runner that sees CI books nothing', t => {
+  const r = exec(t, ['t — ci', '--', 'npx', 'vitest', 'run', ONE], { env: { CI: '1' } })
+  assert.notEqual(r.status, 0)
+  assert.match(r.all, /Cannot take the PC lock|ENOENT/)
+  // typed in the command itself it is refused before any lock is asked for (read 3.3)
+  const typed = exec(t, ['t — ci', '--', 'CI=1 npx vitest run a.test.ts b.test.ts'], {})
+  assert.equal(typed.status, 2)
+  assert.match(typed.all, /CI is set in this command/)
+})
+test('exec inside its own hold runs at once, its own key left as it is', t => {
+  const inner = join(folder(t), 'inner.mjs')
+  fs.writeFileSync(inner, 'console.log("key " + process.env.RAPTOR_GATE_HOLDER)')
+  const gl = join(PORT, 'scripts/gatelock.mjs')
+  const r = exec(t, ['t — outer', '--', process.execPath, gl, 'exec', 't — inner', '--', process.execPath, inner], { lockable: true })
+  assert.equal(r.status, 0, r.all)
+  assert.match(r.stdout, /key \d+/)
+  assert.equal((r.all.match(/released/g) ?? []).length, 1, 'one hold, one release')
+})
+test('exec with an unknown reason stops at once with the list, and its value is never the name', t => {
+  const r = exec(t, ['--why', 'banana', 't — x', '--', process.execPath, '-e', '0'])
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.all, /private.*windows.*timing/s)
+  const file = join(folder(t), 'owner.mjs')
+  fs.writeFileSync(file, `import fs from 'node:fs'\nconsole.log(fs.readFileSync(process.env.RAPTOR_GATE_LOCK + '/owner.txt', 'utf8'))`)
+  const ok = exec(t, ['--why', 'windows', '--chat', '540', 't — x', '--', process.execPath, file], { lockable: true })
+  assert.equal(ok.status, 0, ok.all)
+  assert.match(ok.stdout, /^t — x$/m)
+  assert.match(ok.stdout, /^why: windows$/m)
+})
+test('exec of a whole check is refused before the PC is closed; anything unread says so and runs', t => {
+  const cwd = checkout(t)
+  const no = exec(t, ['t — self-test', '--', 'node', 'scripts/docsize-selftest.mjs'], { cwd })
+  assert.equal(no.status, 2, no.all)
+  assert.match(no.all, /PC DOOR — NOT RUN HERE/)
+  const yes = exec(t, ['t — x', '--', process.execPath, '-e', '0'], { cwd, lockable: true })
+  assert.equal(yes.status, 0, yes.all)
+  assert.match(yes.all, /not read: anything inside it that GitHub can run will be refused/)
+})
+test('run meets the door too', t => {
+  const cwd = checkout(t), { lock } = pcWorld(t)
+  const r = cp.spawnSync(process.execPath, [join(PORT, 'scripts/gatelock.mjs'), 'run', '--from', cwd], { cwd, encoding: 'utf8', env: process.env, windowsHide: true, timeout: 30_000 })
+  assert.equal(r.status, 2, r.stdout + r.stderr)
+  assert.match(r.stdout + r.stderr, /PC DOOR — NOT RUN HERE/)
+  assert.equal(fs.existsSync(lock), false)
+})
+test('the booking code itself never reads as a script that opens a browser', () => {
+  for (const f of ['pc-door.mjs', 'pc-places.mjs', 'pc-record.mjs', 'gatelock.mjs']) assert.equal(opensBrowser(join(PORT, 'scripts', f)), false, f)
+  for (const c of ['chromium.launch()', 'a.launchServer ({})', 'b.launchPersistentContext(x)']) assert.equal(launches(c), true, c)
+  assert.equal(launches('"chromium.launch()"'), false, 'a quoted example')
+})
+test('every kind a runner names has its row', () => {
+  for (const kind of ['unit files', 'unit suite', 'browser suite', 'chosen browser files', 'the full gate set', 'Tracker smoke', 'speed check', 'adapted probes', 'one probe', 'document self-test', 'break tests', 'other'])
+    assert.ok(kind in ROUTES, kind)
+})
+
+// ---- the read of step 1 (chat 542, 23 Dec 26): each finding with its own input ------------------------------------------
+const node = (args, opts = {}) => {
+  const r = cp.spawnSync(process.execPath, args, { cwd: PORT, encoding: 'utf8', env: process.env, windowsHide: true, timeout: 60_000, ...opts })
+  return { ...r, all: r.stdout + r.stderr }
+}
+const TWO = [ONE, 'src/engine/keys.test.ts']
+test('read 1: the real vitest, refused, says only the door\'s words and ends with 2, never a failed test\'s 1', t => {
+  const cwd = checkout(t)
+  pcWorld(t)
+  const r = node([join(PORT, 'node_modules/vitest/vitest.mjs'), 'run', '--root', PORT, ...TWO], { cwd })
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.stderr, /PC DOOR — NOT RUN HERE \(D4430\): GitHub can run these 2 unit test files\./)
+  assert.doesNotMatch(r.all, /No test files found|Unhandled Error|\n\s+at /)
+  assert.match(r.all.trimEnd().split('\n').slice(-7).join('\n'), /PC DOOR/, 'whole within the last lines a chat reads')
+})
+test('read 1: a refused browser suite says only the door\'s words and ends with 2', t => {
+  const cwd = checkout(t), { dir } = pcWorld(t), file = join(dir, 'setup.mjs')
+  fs.writeFileSync(file, `import setup from ${JSON.stringify(here('pc-places.mjs'))}\nawait setup({ workers: 1, projects: [], configFile: 'x' })\nconsole.log('it runs')\n`)
+  const r = node([file], { cwd })
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.stderr, /^PC DOOR — NOT RUN HERE/)
+  assert.doesNotMatch(r.all, /it runs|\n\s+at /)
+})
+test('read 2: refused inside a hold, the way out is a reason on the command that was given the PC', t => {
+  const facts = { cwd: checkout(t), files: three, command: 'npx vitest run x' }
+  for (const kind of ['unit files', 'browser suite']) {
+    const { text } = insideDoor(kind, facts, 'x\nwhy: no-route')
+    assert.match(text, /start that command again with --why <private\|windows\|timing>/)
+    assert.doesNotMatch(text, /exec "/, 'a second exec inside the hold would be refused again')
+  }
+})
+test('read 2: an unknown reason is refused inside a hold too', t => {
+  const gl = join(PORT, 'scripts/gatelock.mjs')
+  const r = exec(t, ['t — outer', '--', process.execPath, gl, 'exec', 't — inner', '--why', 'banana', '--', process.execPath, '-e', '0'], { lockable: true })
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.all, /--why takes one of private/)
+})
+test('read 3: a break list with several test files is sent to GitHub\'s break job, and nothing is broken', t => {
+  const cwd = checkout(t), { dir } = pcWorld(t), list = join(dir, 'list.json')
+  const one = { n: 1, name: 'a', file: '../a.txt', find: 'a', put: 'b', tests: ['src/a.test.ts'] }
+  const ask = (breaks, ...more) => {
+    fs.writeFileSync(list, JSON.stringify(breaks))
+    return node([join(PORT, 'scripts/handpass/breaks.mjs'), list, ...more], { cwd })
+  }
+  const both = [one, { ...one, n: 2, tests: ['src/b.test.ts'] }]
+  const r = ask(both)
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.all, /PC DOOR — NOT RUN HERE.*GitHub's break job.*gh workflow run breaks\.yml --ref \S+ -f list=/s)
+  assert.doesNotMatch(r.all, /unbroken|ERROR|DONE/i)
+  assert.match(ask(both, '1').all, /unbroken first/, 'one test file at a time is a small job')
+})
+test('read 4: a whole browser check is known however it is typed, and so is the self-test', () => {
+  for (const [c, kind] of [['npx playwright test --reporter=line', 'browser suite'], ['npm run test:e2e -- --workers=6', 'browser suite'], ['npm run e2e:quick', 'browser suite'],
+    ['npm.cmd run perf', 'speed check'], ['npx.cmd playwright test', 'browser suite'], ['node scripts\\docsize-selftest.mjs', 'document self-test'],
+    ['node "scripts/docsize-selftest.mjs" > a.txt 2>&1', 'document self-test'], ['git diff scripts/docsize-selftest.mjs', 'other'], ['node x.mjs scripts/docsize-selftest.mjs', 'other'],
+    ['node scripts/docsize-selftest.mjs && node x.mjs', 'document self-test'], ['npx playwright test -c other.ts', 'other'], ['npm run e2e:quick -- e2e/a.spec.ts', 'other']])
+    assert.equal(wholeCheck([c]), kind, c)
+  assert.equal(booksItself(['npm.cmd run build'], { cwd: PORT, env: {}, oneBrowserFile: () => false }), true)
+})
+test('read 5: a folder given by vitest\'s short -r, or no config, never runs without the lock', () => {
+  for (const c of ['npx vitest run -r other --globals', 'npx vitest run -r=other', 'npx vitest run src/a.test.ts --no-config'])
+    assert.equal(booksItself([c], { cwd: PORT, env: {}, oneBrowserFile: () => false }), false, c)
+})
+test('read 6: a runner gives the words to put in front, never the command; --in names a folder', t => {
+  const cwd = checkout(t), r = required(t, 'one probe', {}, cwd)
+  assert.match(r.stderr, /type your command again with this in front of the step that started this run\. Fill in <what>:\nnode "[^"]+gatelock\.mjs" exec "[^"]+" --\s*$/)
+  assert.doesNotMatch(r.stderr, /&&|x\.cjs/)
+  const show = join(folder(t), 'show.mjs')
+  fs.writeFileSync(show, 'console.log("in " + process.cwd())')
+  const ran = exec(t, ['t — in', '--in', cwd, '--', process.execPath, show], { lockable: true })
+  assert.equal(ran.status, 0, ran.all)
+  assert.ok(ran.stdout.includes('in ' + fs.realpathSync(cwd)), ran.stdout)
+})
+test('read 7: a cloud machine has its PC to itself: the door runs what it is asked, reason found', t => {
+  const cwd = checkout(t)
+  pcWorld(t, { CLAUDE_CODE_REMOTE: 'true' })
+  assert.deepEqual(door('unit suite', { cwd }), { run: true, why: 'cloud' })
+})
+test('read 8: an interrupted small job is given time to hand its place back', { timeout: 60_000 }, t => {
+  const { dir, root } = pcWorld(t), job = join(dir, 'job.mjs'), stop = join(dir, 'stop.mjs'), done = join(dir, 'done')
+  // a small job that takes a moment to clean up once interrupted, and one that never ends
+  fs.writeFileSync(job, `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(join(dir, 'up'))}, '')\nif (process.argv[2] === 'ends') setTimeout(() => { fs.writeFileSync(${JSON.stringify(done)}, ''); process.exit(0) }, 1200)\nelse setInterval(() => {}, 1000)\n`)
+  fs.writeFileSync(stop, `import fs from 'node:fs'\nconst t = setInterval(() => { if (fs.existsSync(${JSON.stringify(join(dir, 'up'))})) { clearInterval(t); process.emit('SIGINT') } }, 20)\nt.unref()\n`)
+  assert.ok(root)
+  // inside its own hold exec runs the command plainly: the same path as a small job's
+  fs.mkdirSync(process.env.RAPTOR_GATE_LOCK)
+  fs.writeFileSync(join(process.env.RAPTOR_GATE_LOCK, 'owner.txt'), `t — outer\nstarted: ${new Date().toISOString()}\nholder-pid: ${process.pid}\n`)
+  const env = { ...process.env, RAPTOR_GATE_HOLDER: String(process.pid) }
+  for (const how of ['ends', 'hangs']) {
+    fs.rmSync(join(dir, 'up'), { force: true })
+    const at = Date.now(), r = node(['--import', pathToFileURL(stop).href, join(PORT, 'scripts/gatelock.mjs'), 'exec', 't — i', '--', process.execPath, job, how], { env })
+    assert.equal(r.status, 130, r.all)
+    if (process.platform === 'win32') assert.equal(fs.existsSync(done), true, 'its clean-up ran')
+    assert.ok(Date.now() - at < 20_000, 'one that never ends is stopped')
+  }
+})
+test('read 9: a checkout under another folder named raptor-port is read by its own', t => {
+  const cwd = checkout(t)
+  assert.equal(door('unit files', { cwd, files: ['D:/raptor-port/x/raptor-port/src/a.test.ts', 'D:/raptor-port/x/raptor-port/src/b.test.ts'] }).run, false)
+})
+test('read 10: with CI set the preload books nothing; inside a hold with no reason the scripts and browser runs ask again', async t => {
+  const cwd = checkout(t), { root, lock } = pcWorld(t, { CI: 'true' }), cli = join(folder(t), 'npm/bin/npm-cli.js')
+  fs.mkdirSync(join(cli, '..'), { recursive: true })
+  fs.writeFileSync(cli, 'console.log("npm ran")')
+  const r = node(['--import', here('pc-browser.mjs'), cli, 'run', 'build'])
+  assert.match(r.stdout, /npm ran/, r.all)
+  assert.equal(fs.existsSync(root), false, 'no record was made')
+  delete process.env.CI
+  fs.mkdirSync(lock)
+  fs.writeFileSync(join(lock, 'owner.txt'), `t — x\nstarted: ${new Date().toISOString()}\nholder-pid: ${process.pid}\nwhy: no-route\n`)
+  process.env.RAPTOR_GATE_HOLDER = String(process.pid)
+  const pc = createPC({ ...quiet, door: at(cwd) })
+  await assert.rejects(setupBrowser({ workers: 1, projects: [], configFile: 'x' }, { pc, args: [] }), /PC DOOR/)
+  const file = join(folder(t), 'ask.mjs')
+  fs.writeFileSync(file, `import { requireExclusive } from ${JSON.stringify(here('pc-places.mjs'))}\nrequireExclusive('node x.cjs', process.argv[2])\nconsole.log('it runs')\n`)
+  assert.match(node([file, 'speed check'], { cwd }).stderr, /PC DOOR/)
+  assert.match(node([file, 'one probe'], { cwd }).stdout, /it runs/)
+})
+
+test('the door says a send is public, and what to do with work that must stay private', () => {
+  const text = say.refused('unit files', 'send', { files: ['src/a.test.ts', 'src/b.test.ts'], port: PORT })
+  assert.match(text, /unsaved work too, on a public branch[^]*must stay private, run the files one at a time here/)
+})
+
+// ---- the last reads (chat 549): read 2's findings, each first shown failing -------------------------------------------------
+/* a lock held by this live program for another chat's check */
+function heldByOther(lock, why = 'no-route', kind = 'node tests x') {
+  fs.mkdirSync(lock)
+  fs.writeFileSync(join(lock, 'owner.txt'), `claude/other — node tests\nstarted: ${new Date().toISOString()}\nsession: other\nkind: ${kind}\nholder-pid: ${process.pid}\nwhy: ${why}\n`)
+}
+const later = (args, opts = {}) => new Promise(res => {
+  let all = ''
+  const p = cp.spawn(process.execPath, args, { cwd: PORT, env: process.env, windowsHide: true, ...opts })
+  p.stdout.on('data', d => { all += d }); p.stderr.on('data', d => { all += d }); p.on('close', status => res({ status, all }))
+})
+const VITEST = join(PORT, 'node_modules/vitest/vitest.mjs'), GATELOCK = join(PORT, 'scripts/gatelock.mjs')
+
+test('final 2.1: a check that did not run is never counted as a break caught by the older break scripts', t => {
+  const dir = join(PORT, 'scripts/handpass')
+  const runs = fs.readdirSync(dir).filter(f => f.endsWith('.mjs') && f !== 'breaks.mjs' && /vitest(?:\.mjs)?['")]*[, ]+'?run\b/.test(fs.readFileSync(join(dir, f), 'utf8')))
+  assert.ok(runs.length >= 10, runs.join())
+  for (const f of runs) assert.match(fs.readFileSync(join(dir, f), 'utf8'), /stopIfNotRun\(/, f)
+  // the real one, in a stand-in project: its vitest is one that the door refused
+  const { dir: box } = pcWorld(t), page = join(box, 'src/ui/LogicPage.tsx'), bin = join(box, 'node_modules/.bin')
+  for (const d of [join(box, 'src/ui'), join(box, 'node_modules/vitest'), bin]) fs.mkdirSync(d, { recursive: true })
+  const text = 'onMouseDown={e => e.preventDefault()}'
+  for (const [code, words] of [[75, 'PC BUSY — NOT RUN: waited'], [2, 'PC DOOR — NOT RUN HERE (D4430)']]) {
+    fs.writeFileSync(page, text)
+    const fake = join(box, 'node_modules/vitest/vitest.mjs')
+    fs.writeFileSync(fake, `console.error(${JSON.stringify(words)}); process.exit(${code})`)
+    fs.writeFileSync(join(bin, 'vitest.cmd'), `@node "${fake}" %*\r\n`)
+    fs.writeFileSync(join(bin, 'vitest'), `#!/bin/sh\nexec node "${fake.replaceAll('\\', '/')}" "$@"\n`, { mode: 0o755 })
+    const r = cp.spawnSync(process.execPath, [join(dir, 'breaks-logic-fixes.mjs')], { cwd: box, encoding: 'utf8', env: process.env, windowsHide: true, timeout: 60_000 })
+    assert.equal(r.status, code, r.stdout + r.stderr)
+    assert.ok((r.stdout + r.stderr).includes(words))
+    assert.doesNotMatch(r.stdout, /RED/)
+    assert.equal(fs.readFileSync(page, 'utf8'), text, 'the file put back')
+  }
+})
+test('final 2.2: a busy record is said in the door\'s words by exec and by the runners, with the give-up\'s code', async t => {
+  const { root, dir } = pcWorld(t, { PC_WAIT_MS: '3000' }), copy = checkout(t, 'git')
+  fs.mkdirSync(root)
+  const { tryWriter } = await import('./pc-places.mjs')
+  const release = tryWriter(root, 'writer')
+  const setup = join(dir, 'setup.mjs')
+  fs.writeFileSync(setup, `import setup from ${JSON.stringify(here('pc-places.mjs'))}\nprocess.argv = [process.argv[0], 'x', 'test', 'a.spec.ts', 'b.spec.ts']\nawait setup({ workers: 1, projects: [], configFile: 'x' })\nconsole.log('it runs')\n`)
+  try {
+    const [exec, unit, browser] = await Promise.all([later([GATELOCK, 'exec', 'claude/x — y', '--', 'node --version']),
+      later([VITEST, 'run', '--root', PORT, ...TWO], { cwd: copy }), later([setup], { cwd: copy })])
+    for (const [name, r] of Object.entries({ exec, unit, browser })) {
+      assert.equal(r.status, 75, name + ': ' + r.all)
+      assert.match(r.all, /^PC BUSY — NOT RUN: the PC's record is being written[^]*ask again/m, name)
+      assert.doesNotMatch(r.all, /No test files found|Unhandled|it runs|\n\s+at /, name)
+    }
+  } finally { release() }
+})
+test('final 2.2: no access to the lock is said in the door\'s words by exec and by the runners', async t => {
+  const { dir } = pcWorld(t), copy = checkout(t, 'git')
+  process.env.RAPTOR_GATE_LOCK = join(dir, 'file', 'lock')
+  fs.writeFileSync(join(dir, 'file'), 'not a folder')
+  const deny = join(dir, 'deny.mjs')
+  // a sandbox: nothing may be made beside the lock
+  fs.writeFileSync(deny, `import fs from 'node:fs'\nimport { syncBuiltinESMExports } from 'node:module'\nconst real = fs.mkdirSync\nfs.mkdirSync = (p, ...a) => { if (String(p).includes('.taking-')) throw Object.assign(Error('EPERM: operation not permitted'), { code: 'EPERM' }); return real(p, ...a) }\nsyncBuiltinESMExports()\n`)
+  process.env.RAPTOR_GATE_LOCK = join(dir, 'lock')
+  const pre = ['--import', pathToFileURL(deny).href]
+  const [exec, unit] = await Promise.all([later([...pre, GATELOCK, 'exec', 'claude/x — y', '--', 'node --version']), later([...pre, VITEST, 'run', '--root', PORT, ...TWO], { cwd: copy })])
+  for (const [name, r] of Object.entries({ exec, unit })) {
+    assert.equal(r.status, 2, name + ': ' + r.all)
+    assert.match(r.all, /^PC DOOR — NOT RUN: Cannot take the PC lock from this sandbox/m, name)
+    assert.doesNotMatch(r.all, /No test files found|Unhandled|\n\s+at /, name)
+  }
+})
+test('final 2.3: a break list whose tests gave up says so, with their code, and calls nothing unbroken', t => {
+  const { dir, lock } = pcWorld(t, { PC_WAIT_MS: '800' }), list = join(dir, 'list.json')
+  heldByOther(lock)
+  fs.writeFileSync(join(dir, 'a.txt'), 'a')
+  fs.writeFileSync(list, JSON.stringify([{ n: 1, name: 'a', file: join(dir, 'a.txt'), find: 'a', put: 'b', tests: [ONE] }]))
+  const r = node([join(PORT, 'scripts/handpass/breaks.mjs'), list])
+  assert.equal(r.status, 75, r.all)
+  assert.match(r.all, /^PC BUSY — NOT RUN/m)
+  assert.doesNotMatch(r.all, /FAIL UNBROKEN|DONE|CAUGHT/)
+  assert.equal(fs.readFileSync(join(dir, 'a.txt'), 'utf8'), 'a')
+  // vitest's own five minutes of waiting are not taken from a break's four
+  assert.match(fs.readFileSync(join(PORT, 'scripts/handpass/breaks.mjs'), 'utf8'), /timeout: limitMs \+ /)
+})
+test('final 2.6: behind a long check the chat is told to ask again while its place is still kept', () => {
+  const words = n => say.gaveUp({ job: 'heavy', waited: 100, early: true, on: { who: 'claude/x', what: 'e2e', since: Date.now(), freeIn: n * 60_000 } })
+  assert.match(words(40), /free in about 40 min[^]*ask again with the same command in about 14 min/)
+  assert.match(words(12), /ask again with the same command in about 12 min/)
+})
+test('final 2.7: a browser test waits five minutes in all, for its build, its browsers or the processor', async t => {
+  const { lock } = pcWorld(t, { PC_WAIT_MS: '2000' }), pc = createPC(quiet)
+  heldByOther(lock)
+  setTimeout(() => fs.rmSync(lock, { recursive: true }), 1300)
+  const began = Date.now()
+  let built
+  const e = await setupBrowser({ configFile: 'x', workers: 1, projects: [] }, { args: ['e2e/geometry.spec.ts'], pc,
+    build: async () => { built = Date.now(); heldByOther(lock); return 0 }, preview: async () => ({ close() {} }) }).then(() => assert.fail('it ran'), e => e)
+  assert.ok(built, String(e))
+  assert.equal(e.busy, true, String(e))
+  assert.ok(Date.now() - began < 3300, 'it waited ' + (Date.now() - began) + ' ms of 2000')
+  assert.match(e.message, /waited 2 s for/, 'the whole wait is said')
+  fs.rmSync(lock, { recursive: true })
+  // a run that holds the whole PC: what is left for the processor is what the line did not take
+  const figures = { ...doorway.WAIT }
+  Object.assign(doorway.WAIT, { settle: 100, look: 100 })
+  t.after(() => Object.assign(doorway.WAIT, figures))
+  heldByOther(lock)
+  setTimeout(() => fs.rmSync(lock, { recursive: true }), 1000)
+  const from = Date.now(), loaded = createPC({ ...quiet, sample: async () => 99, door: () => ({ run: true, why: 'windows' }) })
+  const slow = await setupBrowser({ configFile: 'x', workers: 1, projects: [] }, { args: [], pc: loaded, build: async () => 0 }).then(() => assert.fail('it ran'), e => e)
+  assert.match(slow.message, /processor/)
+  assert.ok(Date.now() - from < 3900, 'it waited ' + (Date.now() - from) + ' ms of 2000')
+})
+test('final 2.9: a break list outside the checkout is told to go where GitHub can read it', t => {
+  const cwd = checkout(t), { dir } = pcWorld(t), one = { n: 1, name: 'a', file: '../a.txt', find: 'a', put: 'b', tests: ['src/a.test.ts'] }
+  const both = JSON.stringify([one, { ...one, n: 2, tests: ['src/b.test.ts'] }]), out = join(dir, 'my-list.json')
+  fs.writeFileSync(out, both)
+  const ask = list => node([join(PORT, 'scripts/handpass/breaks.mjs'), list], { cwd }).all
+  assert.match(ask(out), /First copy the list to scripts\/handpass\/breaks\/my-list\.json and commit it[^]*-f list=scripts\/handpass\/breaks\/my-list\.json/)
+  fs.mkdirSync(join(cwd, 'scripts/handpass/breaks'), { recursive: true })
+  fs.writeFileSync(join(cwd, 'scripts/handpass/breaks/in.json'), both)
+  const inside = ask('scripts/handpass/breaks/in.json')
+  assert.match(inside, /-f list=scripts\/handpass\/breaks\/in\.json/)
+  assert.doesNotMatch(inside, /First copy/)
+})
+test('final 2.10: vitest list and related are known for what they run, and the refusal gives the words to put in front', { timeout: 90_000 }, async t => {
+  const cwd = checkout(t), { root } = pcWorld(t)
+  const [list, all, named] = await Promise.all([later([VITEST, 'list', ONE]), later([VITEST, 'list', '--root', PORT], { cwd }),
+    later([VITEST, 'run', '--root', PORT, ...TWO, '-t', 'a b', '--project', 'raptor'], { cwd })])
+  assert.equal(list.status, 0, list.all)
+  assert.match(fs.readFileSync(join(root, 'light-history.jsonl'), 'utf8'), /"kind":"unit file"/, 'a small job, counted')
+  assert.equal(all.status, 2, all.all)
+  assert.match(all.all, /NOT RUN[^]*--filesOnly/)
+  assert.equal(named.status, 2, named.all)
+  assert.match(named.all, /with this in front of the step that started this run\.[^\n]*\r?\nnode "[^"]+gatelock\.mjs" exec "[^"]+" --why <private\|windows\|timing> --\r?$/m)
+  // `related` and --changed choose the files: vitest's own list is taken, never "the whole suite" (the real `related` takes
+  // vitest half a minute before its setup; tried by hand)
+  for (const config of [{ changed: true }, { related: ['src/c.ts'] }]) {
+    const chose = files => ({ isRootProject: () => true, vitest: { config, state: { getPaths: () => files.map(f => join(PORT, f).replaceAll('\\', '/')) } } })
+    const pc = createPC({ ...quiet, door: at(cwd) })
+    await assert.rejects(setupUnits(chose(three), pc), /these 3 unit test files/)
+    const done = await setupUnits(chose(three.slice(0, 1)), pc)
+    assert.equal(pc.snapshot().light.length, 1, 'one file is a small job')
+    await done()
+  }
+})
+test('final 2.11: the document self-test is known wherever it stands in a command or a script', t => {
+  const dir = folder(t)
+  fs.writeFileSync(join(dir, 'check.sh'), 'npm run build\nnode scripts/docsize-selftest.mjs\n')
+  fs.writeFileSync(join(dir, 'other.sh'), 'npm run build\nnode --test a.test.mjs b.test.mjs\necho "node scripts/docsize-selftest.mjs"\n')
+  for (const [c, kind] of [['cd raptor-port && node scripts/docsize-selftest.mjs', 'document self-test'], ['node x.mjs && node scripts/docsize-selftest.mjs --parts 4 > a.txt', 'document self-test'],
+    ['node --max-old-space-size=4096 scripts/docsize-selftest.mjs', 'document self-test'], ['bash check.sh', 'document self-test'], ['bash other.sh', 'other'], ['cat check.sh', 'other'],
+    ['cd raptor-port && npm run perf', 'speed check'], ['npm run perf && node x.mjs', 'other'], ['git diff scripts/docsize-selftest.mjs', 'other']])
+    assert.equal(wholeCheck([c], undefined, dir), kind, c)
+  assert.equal(wholeCheck(['bash', 'check.sh'], undefined, dir), 'document self-test')
+  assert.equal(doorway.scriptNeedsLock('node scripts/docsize-selftest.mjs'), 'document self-test')
+  assert.equal(doorway.scriptNeedsLock('node --test a.test.mjs b.test.mjs'), 'node tests')
+  assert.equal(doorway.scriptNeedsLock('npm run build'), null)
+})
+test('final 2.12: run inside its own hold is refused at once; its refusal says where the reason goes; a set port in use runs nothing', async t => {
+  const cwd = checkout(t), { lock, root, dir } = pcWorld(t, { PC_WAIT_MS: '4000' })
+  heldByOther(lock, 'windows')
+  const began = Date.now(), nested = node([GATELOCK, 'run', '--why', 'windows', '--logs', join(dir, 'logs')], { env: { ...process.env, RAPTOR_GATE_HOLDER: String(process.pid) } })
+  assert.equal(nested.status, 2, nested.all)
+  assert.match(nested.all, /^PC DOOR — NOT RUN.*already has the PC/m)
+  assert.ok(Date.now() - began < 3500, 'it waited for itself')
+  fs.rmSync(lock, { recursive: true })
+  const no = node([GATELOCK, 'run', '--from', cwd, '--logs', join(dir, 'my logs'), '--chat', '9'])
+  assert.equal(no.status, 2)
+  assert.match(no.all, /start it again with --why <private\|windows\|timing> after "run"\.\s*$/)
+  const server = (await import('node:net')).createServer().listen(0, '127.0.0.1')
+  await new Promise(r => server.once('listening', r))
+  const port = await later([GATELOCK, 'exec', 't — x', '--why', 'windows', '--', 'npx playwright test a.spec.ts b.spec.ts'], { env: { ...process.env, E2E_PORT: String(server.address().port) } })
+  server.close()
+  assert.notEqual(port.status, 0)
+  assert.match(port.all, /released \(nothing ran\)/)
+  assert.doesNotMatch(port.all, /the command exited/)
+  const end = fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).filter(x => x.event === 'end').at(-1)
+  assert.equal(end.outcome, 'failed')
+})
+
+// ---- the read of the fixes (chat 551), each first shown failing ---------------------------------------------------------
+test('last 3.2: every break script stops on a check that did not run, whatever it runs and whatever it is written in', t => {
+  const dir = join(PORT, 'scripts/handpass'), own = f => fs.readFileSync(join(dir, f), 'utf8')
+  const all = fs.readdirSync(dir, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => /break[^/]*\.(?:mjs|py)$/.test(f))
+  const judges = all.filter(f => /spawnSync|execSync|subprocess/.test(own(f)))
+  assert.ok(judges.length >= 23, judges.join())
+  for (const f of judges) assert.match(own(f), /\b(?:stopIfNotRun|mustRun|must_run)\(/, f)
+  // the real ones, in a stand-in project whose vitest and Playwright are ones the door refused or that gave up
+  const { dir: box } = pcWorld(t), bin = join(box, 'node_modules/.bin'), env = { ...process.env }
+  for (const d of ['src/ui', 'src/engine', 'node_modules/.bin'].map(d => join(box, d))) fs.mkdirSync(d, { recursive: true })
+  const fake = join(box, 'fake.mjs')
+  for (const tool of ['vitest', 'playwright']) {
+    fs.writeFileSync(join(bin, tool + '.cmd'), `@node "${fake}" %*\r\n`)
+    fs.writeFileSync(join(bin, tool), `#!/bin/sh\nexec node "${fake.replaceAll('\\', '/')}" "$@"\n`, { mode: 0o755 })
+  }
+  const page = join(box, 'src/ui/LogicPage.tsx'), oil = join(box, 'src/engine/oil.ts')
+  const cases = [['breaks-logic-fixes-browser.mjs', page, "        if (rebuilding.current) return   // taken off the page", []],
+    ['ows-break.py', oil, 'scIntime(f.br,scWin[0],lead)', ['B28']]]
+  for (const [code, words] of [[75, 'PC BUSY — NOT RUN: waited'], [2, 'PC DOOR — NOT RUN HERE (D4430)']]) for (const [script, file, text, args] of cases) {
+    fs.writeFileSync(file, text)
+    fs.writeFileSync(fake, `console.error(${JSON.stringify(words)}); process.exit(${code})`)
+    const r = cp.spawnSync(script.endsWith('.py') ? 'python' : process.execPath, [join(dir, script), ...args], { cwd: box, encoding: 'utf8', env, windowsHide: true, timeout: 60_000 })
+    if (r.error?.code === 'ENOENT') continue                                     // a machine with no python
+    assert.notEqual(r.status, 0, script)
+    assert.ok((r.stdout + r.stderr).includes(words), script + ': ' + r.stdout + r.stderr)
+    assert.doesNotMatch(r.stdout, /RED|GREEN|CAUGHT/, script)
+    assert.equal(fs.readFileSync(file, 'utf8'), text, script + ': the file put back')
+  }
+})
+test('last 3.3: a break script never cuts its tests short while they wait for the PC', () => {
+  const dir = join(PORT, 'scripts/handpass')
+  for (const f of fs.readdirSync(dir).filter(f => /break.*\.mjs$/.test(f))) {
+    const text = fs.readFileSync(join(dir, f), 'utf8')
+    for (const [line] of text.matchAll(/^.*vitest.*\btimeout: .*$/gm)) assert.match(line, /timeout: \w+ \+ .*waitLimit\(\)/, f)
+  }
+})
+test('last 3.4: vitest list is known for the files it loads, whatever was typed', async t => {
+  const { root } = pcWorld(t), argv = process.argv
+  t.after(() => { process.argv = argv })
+  const lists = (files, ...typed) => {
+    process.argv = [argv[0], VITEST, 'list', ...typed]
+    return { isRootProject: () => true, vitest: { config: {}, state: { getPaths: () => files.map(f => join(PORT, f).replaceAll('\\', '/')) } } }
+  }
+  for (const typed of [['src/ui'], ['t'], ['--json', 'out.json'], []])
+    await assert.rejects(setupUnits(lists(three, ...typed), createPC(quiet)), /NOT RUN[^]*3 test files[^]*--filesOnly/, typed.join(' '))
+  const pc = createPC(quiet), done = await setupUnits(lists(three.slice(0, 1), 'src/ui/a'), pc)
+  assert.deepEqual(pc.snapshot().light.map(x => x.kind), ['unit file'])
+  await done()
+  assert.ok(root)
+})
+
+// ---- the read of the fixes, its second seat (chat 555), each first shown failing ------------------------------------------
+test('last 2.8: the document self-test never gets the PC through exec, whatever starts it, nor a check of a folder moved to', t => {
+  const dir = folder(t), S = 'node scripts/docsize-selftest.mjs'
+  fs.writeFileSync(join(dir, 'check.cmd'), '@echo off\r\n' + S + '\r\n')
+  fs.writeFileSync(join(dir, 'check.sh'), S + '\n')
+  for (const c of [`cmd /c "${S}"`, `cmd /d /s /c "${S}"`, `powershell -NoProfile -Command "${S}"`, 'call ' + S, 'start /b ' + S, 'start /wait /b ' + S, 'npx node scripts/docsize-selftest.mjs', 'cmd /c check.cmd', 'call check.cmd', 'bash < check.sh',
+    'node --import x scripts/docsize-selftest.mjs', 'node -r ./x.cjs scripts/docsize-selftest.mjs'])
+    assert.equal(wholeCheck([c], undefined, dir), 'document self-test', c)
+  for (const c of ['cmd /c "node x.mjs scripts/docsize-selftest.mjs"', 'call x.cmd', 'start scripts/docsize-selftest.mjs', 'npx prettier scripts/docsize-selftest.mjs']) assert.equal(wholeCheck([c], undefined, dir), 'other', c)
+  // from a folder in no checkout, a command that first moves into one is that checkout's
+  const cwd = checkout(t).replaceAll('\\', '/'), away = folder(t)
+  pcWorld(t)
+  for (const c of [`cd ${cwd} && npm run perf`, `cd "${cwd}" && ${S}`]) {
+    const r = node([GATELOCK, 'exec', 't — m', '--in', away, '--', c])
+    assert.equal(r.status, 2, r.all)
+    assert.match(r.all, /^PC DOOR — NOT RUN HERE/m)
+  }
+})
+test('last 2.12: a build that waits only for a busy record is not told it waits for the PC', async t => {
+  const { root } = pcWorld(t), said = []
+  let release
+  const pc = createPC({ ...quiet, log: line => { said.push(line); release?.() } })
+  fs.mkdirSync(root, { recursive: true })
+  release = tryWriter(root, 'writer')
+  const ticket = await pc.book({ type: 'light', kind: 'build' })
+  if (ticket.id) await pc.close?.(ticket.id, true)
+  assert.equal(said[0], 'WAIT — build waiting for PC record busy')
+})
+
+// ---- the line given back (chat 555; the design: docs/superpowers/plans/2026-12-23-pc-door-line.md) ------------------------
+test('line 5: the shell reader keeps every word\'s place in the typed text', () => {
+  for (const [tool, cmd] of [['Bash', "cat > n.txt <<'EOF'\nnode --test it's\nEOF\nnode --test \\\n  a.mjs \"b c\" \\\r\n d"], ['PowerShell', "$n = @'\r\nnode it''s \"\r\n'@\r\nnode --test `\n  a.mjs 'b c'"],
+    ['Bash', 'A=1 for f in a b; do { x "$f"; }; done # end\nlast'], ['Bash', "x $'it\\'s' $(y z) `w` >out 2>&1; q"]]) {
+    const steps = parse(cmd, tool)
+    assert.ok(steps.length)
+    for (const { w, q, starts, ends } of steps) {
+      assert.equal(starts.length, w.length)
+      w.forEach((word, i) => { if (!q[i] && !/[\\`]/.test(cmd.slice(starts[i], ends[i]))) assert.equal(cmd.slice(starts[i], ends[i]).replace(/["']/g, ''), word.replace(/["']/g, ''), cmd) })
+    }
+    const last = steps.at(-1)
+    assert.ok(cmd.startsWith(cmd.includes('last') ? 'last' : cmd.endsWith('q') ? 'q' : 'node --test', last.starts[0]), JSON.stringify(last))
+  }
+})
+test('cause A: a quoted command line is taken only where every shell reads it alike, and all else is refused before anything runs', async t => {
+  const { howToStart, unlike } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
+  // what every shell reads alike: plain words, "…" words, && between checks, output to a file
+  for (const c of [T + ' && ' + T, 'npm run build && npx vitest run src/a.test.ts -t "bad one"', 'node --test --test-name-pattern "it\'s (a|b) ^x; y & z <w> *?" a.test.mjs', 'node D:\\x\\a.mjs > D:/logs/a.log 2>&1 && ' + T,
+    'node "D:\\a b\\c.mjs" --flag=1,2 @scope/x', T + ' >> a.log 2>&1', T + ' 1>&2', 'cd raptor-port && npm run test:e2e -- e2e/a.spec.ts e2e/b.spec.ts']) { assert.equal(unlike(c), null, c); assert.equal(howToStart([c]).opts?.shell, true, c) }
+  // THE FAMILY: the ways the two shells differ, a row each: what is typed, and the sign the refusal names
+  for (const [c, sign] of [[T + " -t 'bad one'", "'"], [T + '\n&& ' + T, '\n'], [T + '\r\n' + T, '\r'], [T + ' 2>&1 | tail -4 && ' + T, '|'], [T + '; ' + T, ';'], [T + ' & ' + T, '&'], [T + ' || ' + T, '|'],
+    ['node $FILE x', '$'], ['node "$FILE" x', '$'], ['node $(ls) x', '$'], ['node `ls` x', '`'], ['node "%NAME%" x', '%'], ['node %NAME% x', '%'], ['node a^b x', '^'], ['node --test *.test.mjs', '*'], ['node a?.mjs x', '?'], ['node ~/a.mjs x', '~'],
+    [T + ' # note', '#'], ['(' + T + ')', '('], ['node {a,b}.mjs x', '{'], ['node x < in.txt', '<'], ['node !x y', '!'], ['node "a\\"b" x', '\\'], ['node a\\"b x', '\\'], [T + ' &> a.log', '&'], [T + ' >& a.log', '&'], ['node [ab].mjs x', '['], ['node "a b', '"'],
+    ['node \u2014x y', '\u2014']]) {
+    assert.equal(unlike(c)?.sign, sign, JSON.stringify(c))
+    assert.match(howToStart([c]).refused, /^gatelock: a quoted command line is run by the system's own shell[^]*and this one holds [^]* Put the command in a script file[^]*Nothing ran\.$/, c)
+  }
+  // Windows PowerShell takes the double quotes out of a quoted command: it arrives as several words, and the answer says so
+  assert.match(howToStart(['node --test --test-name-pattern bad', 'one a.test.mjs && node --test b.test.mjs']).refused, /^gatelock: the command after "--" arrived as 2 words, and the first \("node --test --test-name-pattern bad"\) holds a space and is no program here[^]*Windows PowerShell[^]*script file[^]*Nothing ran\.$/)
+  // a program whose own path holds a space is a program still
+  assert.equal(howToStart([process.execPath, '--version']).refused, undefined)
+  // …and typed without its ending too, as Git Bash gives /usr/bin/bash on: the same finder that starts it is asked
+  if (process.platform === 'win32') assert.equal(howToStart([process.execPath.replace(/\.exe$/i, ''), '--version']).refused, undefined)
+  // …and a script of the folder the chat stands in, its name holding a space
+  const dir = folder(t), was = process.cwd(); fs.writeFileSync(join(dir, 'my check.sh'), 'exit 0\n')
+  try { process.chdir(dir); for (const words of [['my check.sh'], ['my check.sh', 'one']]) assert.doesNotMatch(howToStart(words).refused ?? '', /holds a space/, words.join('|')) } finally { process.chdir(was) }
+  // both ways out say how a failing check ends the file, in either shell
+  for (const words of [[T + " -t 'x y'"], ['node --test --test-name-pattern bad', 'one a.test.mjs']]) assert.match(howToStart(words).refused, /&& in Bash, and in a \.ps1 the line if \(\$LASTEXITCODE\) \{ exit \$LASTEXITCODE \} after each/)
+})
+test('cause A 3: a file Windows would open instead of run, named as a program inside a quoted command line, is refused', async () => {
+  const { howToStart } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
+  for (const c of ['./check.sh && ' + T, T + ' && D:/x/check.sh', '.\\check.ps1 && ' + T, '"D:/a b/check.ps1" && ' + T, T + ' && run.mjs x', 'check.sh one', './check.sh>out && ' + T, './check.sh> a.log && ' + T, '>a.log ./check.sh && ' + T, '> a.log 2>b.log ./check.sh']) assert.match(howToStart([c]).refused ?? 'taken', /^gatelock: [^]*Windows' shell does not run [^]*calls that a success[^]*Typed in the Bash tool, put bash in front of a Bash script; [^]*give a \.ps1 to the launcher by itself[^]*Nothing ran\.$/, c)
+  for (const c of ['bash ./check.sh && ' + T, 'npm.cmd run a && ' + T, '"C:/Program Files/nodejs/node.exe" a.mjs && ' + T, 'node_modules/.bin/vitest run a && ' + T, 'node a.mjs "x && y.sh" && ' + T, 'cd ../x.y && ' + T, 'vitest>out.log && ' + T, 'node a.mjs OUT=1 && ' + T, '> a.log ' + T, '>a.log 2> b.log ' + T]) assert.equal(howToStart([c]).refused, undefined, c)
+})
+test('cause A 4: a setting typed in front of a program inside a quoted command line, which Windows never sets, is refused', async () => {
+  const { howToStart } = await import('./start-words.mjs'), T = 'node --test a.test.mjs'
+  for (const c of ['A=1 ' + T, T + ' && OUT=D:/x/out.txt ' + T, 'PATH=./node_modules/.bin vitest run', '>a.log A=1 ' + T]) assert.match(howToStart([c]).refused ?? 'taken', /^gatelock: [^]*sets nothing by [^]*script file, where a check that fails must still end it[^]*Nothing ran\.$/, c)
+  // CI has an answer of its own, further on ('exec with CI set…', 'read 3.3')
+  assert.equal(howToStart(['CI=1 ' + T]).refused, undefined)
+})
+test('cause A 2: a cd to another drive inside a quoted command line, which Windows leaves undone without a word, is refused', async () => {
+  const { strayCd, howToStart } = await import('./start-words.mjs'), D = 'D:\\work\\copy', T = 'node --test a.test.mjs'
+  for (const c of ['cd C:/x && ' + T, 'cd C:\\x && ' + T, 'cd "c:/a b" && ' + T, T + ' && cd  C:/x && ' + T, 'chdir C:/x && ' + T, 'cd D:/x && cd C:/y && ' + T]) assert.equal(strayCd(c, D)?.toLowerCase(), 'c:', c)
+  // cd /d does change the drive: from then on that one is where the line stands
+  assert.equal(strayCd('cd /d C:/x && ' + T, D), null); assert.equal(strayCd('cd /d C:/x && ' + T + ' && cd D:/y && ' + T, D)?.toLowerCase(), 'd:')
+  for (const c of ['cd D:/x && ' + T, 'cd d:\\x && ' + T, 'cd raptor-port && ' + T, 'cd .. && ' + T, 'node C:/x/a.mjs && ' + T, 'node a.mjs "cd C:/x"', T]) assert.equal(strayCd(c, D), null, c)
+  // a folder with no drive (Linux) has none to leave
+  assert.equal(strayCd('cd C:/x && ' + T, '/home/x'), null)
+  if (process.platform !== 'win32') return
+  const there = /^c:/i.test(process.cwd()) ? 'D:' : 'C:'
+  assert.match(howToStart(['cd ' + there + '/x && ' + T]).refused, /^gatelock: [^]*a folder for each drive[^]*--in "<the folder>"[^]*Nothing ran\.$/)
+})
+test('line 6: exec hands every word over whole, or says aloud that it cannot, before anything is waited for', { timeout: 60_000 }, async t => {
+  const { howToStart, startWords } = await import('./start-words.mjs'), dir = folder(t), win = process.platform === 'win32'
+  fs.writeFileSync(join(dir, 'argv.mjs'), 'console.log(JSON.stringify(process.argv.slice(2)))')
+  fs.writeFileSync(join(dir, 'argv.sh'), 'node "$(dirname "$0")/argv.mjs" "$@"\n')
+  fs.writeFileSync(join(dir, 'shim.cmd'), '@ECHO off\r\nnode "%~dp0argv.mjs" %*\r\n')
+  fs.writeFileSync(join(dir, 'argv.ps1'), 'param([string]$Name, [Parameter(ValueFromRemainingArguments)]$Rest)\nnode "$PSScriptRoot/argv.mjs" $Name @Rest\nnode -e "process.exit(3)"\n')
+  const said = words => new Promise((res, rej) => {
+    const how = howToStart(words)
+    if (how.refused) return res(how.refused)
+    const p = startWords(how, { stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true })
+    let out = ''
+    p.stdout.on('data', d => { out += d }); p.on('error', rej); p.on('close', code => res(code ? { code, out: JSON.parse(out) } : JSON.parse(out)))
+  })
+  const sets = [['a.test.mjs', 'b.test.mjs'], ['b c', '--test-name-pattern', '50% ^x'], ['--grep', 'a b|c'], ['drag & drop'], ['%PATH%'], ['^caret', 'a^b'], ['say "hi"'], ["it's"], ['*.mjs'], ['@argv.mjs'], ['{a,b}'], ['C:\\dir with space\\'],
+    ['(x)', '<y>', 'a;b', 'a,b', 'a=b', '!x!'], [''], ['$f', '`x`', '~'], ['line1\nline2']]
+  await Promise.all(sets.map(async words => {
+    assert.deepEqual(await said(['node', join(dir, 'argv.mjs'), ...words]), words, 'node')
+    if (!win) return
+    const hard = words.some(w => /[%"\n]/.test(w)), cmd = await said([join(dir, 'shim.cmd'), ...words])
+    if (hard) assert.match(cmd, /is a \.cmd file[^]*Nothing ran\.$/)
+    else assert.deepEqual(cmd, words, '.cmd')
+    if (!howToStart(['bash', '-c', 'x']).refused) assert.deepEqual(await said([join(dir, 'argv.sh'), ...words]), words, '.sh')
+  }))
+  if (win) assert.deepEqual(await said([join(dir, 'argv.ps1'), '-Name', 'a,b', "it's", '%x%']), { code: 3, out: ['a,b', "it's", '%x%'] }, 'a script\'s failure is kept')
+  assert.equal(howToStart(['node --version']).opts.shell, true, 'one word with a space is a command line')
+  if (!win) return
+  const { root } = pcWorld(t)
+  for (const words of [['source', 'x.sh'], ['for', 'f'], [join(dir, 'shim.cmd'), '100%']]) {
+    const r = node([GATELOCK, 'exec', 't — w', '--', ...words])
+    assert.equal(r.status, 2, r.all)
+    assert.match(r.all, /Nothing ran\.[^]*NOT RUN — the command after "--" did not start\.\s*$/)
+  }
+  assert.equal(fs.existsSync(join(root, 'door.jsonl')), false, 'nothing was asked for')
+})
+test('line 7: nobody writes a command back: every refusal ends with where the reason or the launcher goes', t => {
+  const cwd = checkout(t)
+  pcWorld(t)
+  for (const words of [['npm', 'run', 'perf'], ['npm run perf'], ['cd . && node scripts/docsize-selftest.mjs']]) {
+    const r = node([GATELOCK, 'exec', 't — r', '--in', cwd, '--', ...words])
+    assert.equal(r.status, 2, r.all)
+    assert.match(r.all, /start the same command again with --why <private\|windows\|timing> before its "--"\.\r?\ngatelock: NOT RUN — the command after "--" did not start\.\s*$/)
+    assert.doesNotMatch(r.all, /-- (?:npm|cd)/)
+  }
+  const { stderr } = required(t, 'speed check', {}, cwd)
+  assert.match(stderr, /in front of the step that started this run\. Put the reason in place of <private\|windows\|timing>, fill in <what>:\nnode "[^"]+" exec "[^"]+ — <what>" --why <private\|windows\|timing> --\s*$/)
+})
+test('line 8: a give-up is the last thing said, so a filter typed after the command still shows it; a command that ran adds nothing', async t => {
+  const { lock } = pcWorld(t, { PC_WAIT_MS: '1500' })
+  const ran = node([GATELOCK, 'exec', 't — a', '--', 'node', '-e', 'process.exit(4)'])
+  assert.equal(ran.status, 4, ran.all)
+  assert.doesNotMatch(ran.all, /NOT RUN/)
+  heldByOther(lock, 'windows')
+  const r = node([GATELOCK, 'exec', 't — b', '--', 'node', '-e', '0'])
+  assert.equal(r.status, 75, r.all)
+  assert.match(r.stderr, /PC BUSY — NOT RUN[^]*\ngatelock: NOT RUN — the command after "--" did not start\.\s*$/)
+})
+
+// ---- the read of the redesigned line (chat 558): "read <seat>.<finding>", each first shown failing --------------------------
+test('read 3.3: CI is not passed on to a command given the PC with no reason, nor taken in its words', t => {
+  const { root } = pcWorld(t), see = ['node', '-e', 'console.log("ci " + process.env.CI)'], env = { ...process.env, CI: '1' }
+  const none = node([GATELOCK, 'exec', 't — a', '--', ...see], { env })
+  assert.match(none.stderr, /CI is not passed on to it/)
+  assert.match(none.stdout, /ci undefined/)
+  assert.match(node([GATELOCK, 'exec', 't — a', '--why', 'windows', '--', ...see], { env }).all, /ci 1/)
+  for (const words of [['env', 'CI=1', 'npx', 'vitest', 'run'], ['set CI=1&& npx vitest run'], ['CI=1 npx playwright test']]) {
+    const r = node([GATELOCK, 'exec', 't — b', '--', ...words])
+    assert.equal(r.status, 2, r.all)
+    assert.match(r.all, /CI is set in this command[^]*NOT RUN — the command after "--" did not start/)
+  }
+  assert.equal(doorway.hidesByCI(['node', '--test', 'a', 'CI=1']), false)
+  assert.equal(doorway.hidesByCI(['npx', 'vitest', 'run', '-t', 'CI=1 x']), false)
+  assert.equal(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').split('"event":"got"').length - 1, 2)
+})
+test('read 3.7: one word that is a file\'s name is started as that file, its space kept', t => {
+  const { dir } = pcWorld(t), win = process.platform === 'win32'
+  fs.writeFileSync(join(dir, win ? 'my run.cmd' : 'my run.sh'), win ? '@echo off\r\necho ran-it\r\nexit /b 3\r\n' : '#!/bin/sh\necho ran-it\nexit 3\n', { mode: 0o755 })
+  const r = node([GATELOCK, 'exec', 't — s', '--', win ? './my run.cmd' : './my run.sh'], { cwd: dir })
+  assert.match(r.all, /ran-it/)
+  assert.equal(r.status, 3, r.all)
+})
+test('read 2.4: a program that cannot start says so, on any system, and is never called run', { timeout: 60_000 }, async t => {
+  const { dir, lock, root } = pcWorld(t, { PC_WAIT_MS: '20000' }), win = process.platform === 'win32'
+  for (const words of [['nosuchprogram', 'a'], ['source', 'x.sh']]) {
+    const r = node([GATELOCK, 'exec', 't — n', '--', ...words])
+    assert.equal(r.status, 2, r.all)
+    assert.match(r.all, /Nothing ran\.[^]*NOT RUN — the command after "--" did not start\.\s*$/)
+  }
+  // gone while it waited: there when asked, deleted before the PC is given
+  const file = join(dir, win ? 'gone.exe' : 'gone')
+  fs.copyFileSync(win ? join(process.env.SystemRoot ?? process.env.SYSTEMROOT, 'System32/where.exe') : '/bin/true', file)
+  heldByOther(lock, 'windows')
+  const turn = later([GATELOCK, 'exec', 't — g', '--', file, 'x'])
+  for (const end = Date.now() + 15_000; !doorway.readLine(root).length;) { assert.ok(Date.now() < end, 'never in line'); await new Promise(r => setTimeout(r, 50)) }
+  fs.rmSync(file)
+  fs.rmSync(lock, { recursive: true })
+  const r = await turn
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.all, /could not be started \(ENOENT\)\. Nothing ran\.[^]*NOT RUN — the command after "--" did not start\.\s*$/)
+  assert.doesNotMatch(r.all, /the command exited/)
+  assert.equal(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).at(-1).outcome, 'failed')
+})
+test('steady: a port asked for while the record is busy for a moment is still given, the lowest free one', async t => {
+  const { root } = pcWorld(t), { givePort } = await import('./pc-record.mjs')
+  fs.mkdirSync(root, { recursive: true })
+  let release = tryWriter(root, 'writer')
+  setTimeout(() => release(), 500)
+  assert.equal((await givePort('a', async p => p === 4600))?.port, 4601)
+  // busy again between the look and the claim
+  const claimed = await givePort('b', async p => {
+    if (p === 4602) { release = tryWriter(root, 'writer'); setTimeout(() => release(), 500) }
+    return p === 4600
+  })
+  assert.equal(claimed?.port, 4602)
+})
+test('third 2.1: a PowerShell file that never ran does not end with 0, and one saved with no mark is read as it was written', { skip: process.platform !== 'win32' && 'Windows only', timeout: 60_000 }, async t => {
+  const { howToStart, startWords } = await import('./start-words.mjs'), dir = folder(t)
+  const run = async (name, text, ...args) => {
+    fs.writeFileSync(join(dir, name), text)
+    const child = startWords(howToStart([join(dir, name), ...args]), { stdio: 'pipe' })
+    let out = ''
+    child.stdout.on('data', d => { out += d })
+    return { code: await new Promise(r => child.on('close', r)), out: out.trim() }
+  }
+  const [dash, none, broken, plain, quiet, root, args] = await Promise.all([run('dash.ps1', 'Write-Output "tests \u2014 ran"; node -e "process.exit(3)"\n'), run('none.ps1', 'nosuchprogram-xyz a\n'), run('broken.ps1', 'if (\n'),
+    run('plain.ps1', 'Write-Output fine\n'), run('quiet.ps1', 'Remove-Item nothere.txt -ErrorAction SilentlyContinue\nWrite-Output fine\n'),
+    run('root.ps1', '# a note \u2014 here\nWrite-Output "root: $PSScriptRoot"; node -e "process.exit(0)"\n'), run('args.ps1', 'param($a, [switch]$Fast)\nWrite-Output "\u2014 $a $Fast"\n', 'x y', '-Fast')])
+  assert.equal(dash.code, 3); assert.match(dash.out, /^tests .* ran$/)
+  assert.equal(none.code, 1); assert.equal(broken.code, 1)
+  // nothing wrong with these: no program to end, a file quietly not there, a file that asks where it stands
+  assert.deepEqual([plain, quiet], [{ code: 0, out: 'fine' }, { code: 0, out: 'fine' }])
+  assert.equal(root.code, 0); assert.ok(root.out.includes(dir), root.out)
+  assert.equal(args.code, 0); assert.match(args.out, /x y True$/)
+})
+test('fourth 4: a PowerShell file with a slip in it never ends with 0, dash or not, and one that asks where it stands is told', { skip: process.platform !== 'win32' && 'Windows only', timeout: 60_000 }, async t => {
+  const { howToStart, startWords } = await import('./start-words.mjs'), dir = folder(t), D = '# a \u2014 b\n'
+  const run = async (name, text, ...args) => {
+    fs.writeFileSync(join(dir, name), text)
+    const child = startWords(howToStart([join(dir, name), ...args]), { stdio: 'pipe' })
+    let out = ''
+    child.stdout.on('data', d => { out += d })
+    return { code: await new Promise(r => child.on('close', r)), out: out.trim() }
+  }
+  const [slip, open, param, dashed, wide, quiet, braces, script, plain] = await Promise.all([run('slip.ps1', 'Write-Output "x \u2014 y"; $r = $(node -e "0" && node -e "0"); $r\n'), run('open.ps1', D + 'if ($true) {\n'),
+    run('param.ps1', '[CmdletBinding()]param([int]$Count)\nWrite-Output ran\n', '-Cuont', '2'), run('dashed.ps1', D + '[CmdletBinding()]param([int]$Count)\nWrite-Output ran\n', '-Count', 'two'),
+    run('wide.ps1', Buffer.from('\ufeffWrite-Output "root: $PSScriptRoot"; node -e "process.exit(3)"\n', 'utf16le')), run('quiet.ps1', D + 'Remove-Item nothere.txt -ErrorAction SilentlyContinue\n'),
+    run('braces.ps1', D + 'Write-Output "root: ${PSScriptRoot}"\n'), run('script.ps1', D + 'Write-Output "root: $(Split-Path $script:MyInvocation.MyCommand.Path)"\n'), run('plain.ps1', D + 'Write-Output fine\n')])
+  for (const [name, got] of Object.entries({ slip, open, param, dashed })) assert.equal(got.code, 1, name)
+  assert.equal(wide.code, 3)
+  for (const got of [wide, braces, script]) assert.ok(got.out.includes(dir), got.out)
+  for (const got of [quiet, braces, script, plain]) assert.equal(got.code, 0, got.out)
+})
+test('fifth 6: a PowerShell file that names a program that is not there never ends with 0, whatever else in it passed', { skip: process.platform !== 'win32' && 'Windows only', timeout: 60_000 }, async t => {
+  const { howToStart, startWords } = await import('./start-words.mjs'), dir = folder(t), ok = 'node -e "process.exit(0)"\n', gone = 'playwrightx test e2e/a.spec.ts\n'
+  const run = async (name, text) => {
+    fs.writeFileSync(join(dir, name), text)
+    const child = startWords(howToStart([join(dir, name)]), { stdio: 'pipe' })
+    child.stdout.resume(); child.stderr.resume()
+    return new Promise(r => child.on('close', r))
+  }
+  const codes = await Promise.all([run('last.ps1', ok + gone), run('first.ps1', gone + ok), run('between.ps1', ok + gone + ok), run('failed.ps1', 'node -e "process.exit(3)"\n' + gone),
+    // nothing wrong with these: a program asked after and not started, a file quietly not there after a check that passed, a program's own 0
+    run('asked.ps1', 'if (Get-Command nodeex -ErrorAction SilentlyContinue) { nodeex }\n' + ok), run('quiet.ps1', ok + 'Get-Item nothing-there -ErrorAction SilentlyContinue\n'), run('pass.ps1', ok)])
+  assert.deepEqual(codes, [1, 1, 1, 3, 0, 0, 0])
+})
+test('again 1.5: a port asked for while the record stays busy is given up once, in seconds, not port by port', { timeout: 30_000 }, async t => {
+  const { root } = pcWorld(t), { givePort } = await import('./pc-record.mjs')
+  fs.mkdirSync(root, { recursive: true })
+  // busy for the first look too, four seconds of it: the look and the claim share the five
+  let release = tryWriter(root, 'writer'), asked = 0
+  t.after(() => release?.())
+  setTimeout(() => { release(); release = null }, 4000)
+  const began = Date.now()
+  assert.equal(await givePort('a', async () => { asked++; release ??= tryWriter(root, 'writer'); return false }), null)
+  assert.ok(Date.now() - began < 7500, `${Date.now() - began} ms`)
+  assert.equal(asked, 1)
+})

@@ -10,6 +10,9 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+/* The sender's limits, which the PC's door reads too (scripts/pc-door.mjs): sends out at once, minutes on one machine. */
+export const MAX_SENDS = 3                  // GitHub's machines also run the checks that gate merges
+export const TOO_WIDE = 10
 export const TEST_FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
 
 export const messageOf = (id, files) => `Chosen tests ${id}\n\n${files.join('\n')}\n`
