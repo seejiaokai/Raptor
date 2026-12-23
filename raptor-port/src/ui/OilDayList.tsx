@@ -149,9 +149,9 @@ function footSaid(held: { cs: string; last: boolean } | null, rows: number, done
   return held.last ? 'Save: the rest stays unanswered for now' : 'Save: the next sign-off asks the rest'
 }
 
-/* EVERY PICK CUT TO ITS DAYS STILL OPEN, and dropped with none left, with other people on the input, or with another amount or
-   another kind to it (ui/oilday.ts pickOn). Where nothing drops the SAME object comes back: this is
-   asked after every draw, and a new one each time would draw the list again without end */
+/* EVERY PICK CUT TO ITS DAYS STILL OPEN, and dropped with none left, with a day open that it was not made for, with other people on
+   the input, or with another amount or another kind to it (ui/oilday.ts pickOn). Where nothing drops the SAME object comes back:
+   this is asked after every draw, and a new one each time would draw the list again without end */
 type Picks = Record<string, Exclude<OilPicked, string> | undefined>
 function cutPicks(picks: Picks, open: readonly OilOpen[]): Picks {
   const now = new Map(open.map(o => [o.iid, o])), kept: Picks = {}
@@ -177,13 +177,12 @@ function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: s
   const found = open.map(o => ({ o, r: INPUTS.find((x: any) => String(x.iid) === o.iid) as any })).filter(x => x.r)
   const order = monthItems(found.map(x => x.r), { fPerson: 'all', fType: 'all', fSearch: '' } as any).map(it => it.rows[0])
   const rows = found.slice().sort((x, y) => order.indexOf(x.r) - order.indexOf(y.r))
-  /* A ROW IS ANSWERED ONCE ITS PICK COVERS EVERY DAY OPEN ON IT NOW (correction 9 — ui/oilday.ts OilPicked): a day opened
-     again behind the list leaves the button lit for the days it was pressed for, and the row still to answer. Save is there
-     while any pick has a day to write. */
+  /* A ROW IS ANSWERED WHILE A PICK STANDS ON IT, and a pick stands only while it covers every day open on the row now (ui/oilday.ts
+     pickOn): the lit button, the heading's count and what Save writes are one thing. A day opened again behind the list puts out
+     a pick that was not made for it. */
   const pickOf = (o: OilOpen) => pickOn(picks[o.iid], o)
-  const whole = (o: OilOpen) => pickOf(o)?.days.length === o.days.length
-  const done = rows.filter(x => whole(x.o)).length
-  const some = rows.some(x => pickOf(x.o))
+  const done = rows.filter(x => pickOf(x.o)).length
+  const some = done > 0
   /* A PICK FOR A DAY NO LONGER ASKED IS GONE FOR GOOD (row 26, then the four readers of its first fix, 22 Dec 26): after every
      draw each pick is cut to its days still open. Only narrowed as it was read, it lit again when its day came back — the
      holiday shortened and put back, or another holiday entered on the freed day, whose question he was never asked. What is
@@ -209,11 +208,11 @@ function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: s
     setOilList(null)
     notify()
   }
-  /* (the lit button pressed again lets go — or, where a day has opened since, takes that day in first) */
+  /* (the lit button pressed again lets go) */
   const pick = (o: OilOpen, v: OilPick) =>
     setPicks(p => {
       const was = pickOn(p[o.iid], o)
-      return { ...p, [o.iid]: was?.v === v && was.days.length === o.days.length ? undefined : { v, days: o.days, who: o.who, amt: o.amt, type: o.type } }
+      return { ...p, [o.iid]: was?.v === v ? undefined : { v, days: o.days, who: o.who, amt: o.amt, type: o.type } }
     })
   /* "YES TO ALL" AND "NO TO ALL" PICK ONLY WHAT HE MAY ANSWER (D2262, D2310): the gate refuses a whole Save for one row that is
      not his — a duty naming a man of another squadron — so that row is left to whoever can answer it, and the rest save */

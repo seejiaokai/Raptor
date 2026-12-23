@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-/* A PICK ON THE ONE OIL LIST KEEPS THE DAYS IT WAS MADE FOR, AND A SIGNED ANSWER IS YES OR NO (the fix design of 22 Dec 26,
+/* A PICK ON THE ONE OIL LIST IS FOR THE DAYS IT WAS MADE FOR, AND A SIGNED ANSWER IS YES OR NO (the fix design of 22 Dec 26,
    corrections 9 and 10; Astra's two leads, run by the host). The list is read live while it is up (D641), so an Undo behind
-   it can open a day again that its Yes was never pressed for; and a name signed over a Yes fell when the same Yes was given
+   it can open a day again that its Yes was never pressed for — which puts the pick out since 23 Dec 26 (two walkers: it stood lit,
+   and Save wrote its own day and left the other unanswered with no word); and a name signed over a Yes fell when the same Yes was given
    again at another stored amount, though the answer the signer saw had not changed (D2869). */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { act, createElement } from 'react'
@@ -18,7 +19,7 @@ import { notify } from '../state/store'
 import { globalUndo } from '../undo'
 import { commitInput, draftOf, saveBatchX } from './inputedit'
 import { OilDayList } from './OilDayList'
-import { saveOilDay } from './oilday'
+import { pickOn, saveOilDay } from './oilday'
 import { writeSign } from './oilsign'
 import { OILLIST, setOilList } from './pops'
 
@@ -56,15 +57,16 @@ describe('a pick keeps the days it was made for', () => {
       await press(`odl-yes-${iid}`)
       expect(tid('odl-count').textContent).toBe('1 of 1 answered')
       await undoSaturday()
-      expect.soft(tid(`odl-yes-${iid}`).getAttribute('aria-pressed'), 'his pick is still his').toBe('true')
-      expect.soft(tid('odl-count').textContent, 'the row still has a day to answer').toBe('1 to answer')
+      expect.soft(tid(`odl-yes-${iid}`).getAttribute('aria-pressed'), 'the pick is out: it was not made for Saturday').toBe('false')
+      expect.soft(tid('odl-count').textContent, 'the row is to answer').toBe('1 to answer')
+      expect.soft(tid('odl-save').disabled, 'nothing picked, nothing to save').toBe(true)
       await press('odl-save')
     })
-    expect(row().oil, 'Sunday alone').toEqual({ [SUN]: 1 })
-    expect(OILLIST).toBeNull()
+    expect(row().oil ?? null, 'neither day').toBeNull()
+    expect(OILLIST, 'the list is still up').not.toBeNull()
   })
 
-  it('…and the same button pressed again takes the new day in; pressed once more it lets go', async () => {
+  it('…and the same button pressed again answers both days; pressed once more it lets go', async () => {
     await sundayOpen(async iid => {
       await press(`odl-yes-${iid}`)
       await undoSaturday()
@@ -86,6 +88,21 @@ describe('a pick keeps the days it was made for', () => {
       expect(tid('odl-save').disabled).toBe(true)
     })
     expect(row().oil).toEqual({ [SUN]: 0 })
+  })
+})
+
+describe('a pick stands only while it covers every day its row still asks about (pickOn)', () => {
+  const o = (days: string[]) => ({ days, who: ['rocky'], amt: 1 as const, type: 'Duty' })
+  const yes = { v: 'y' as const, ...o([SAT, SUN]) }
+  it('as many days, or fewer: it stands, for the days left; one it was not made for, or none left: it is out', () => {
+    expect(pickOn(yes, o([SAT, SUN]))?.days).toEqual([SAT, SUN])
+    expect(pickOn(yes, o([SUN]))?.days).toEqual([SUN])
+    expect(pickOn(yes, o([SAT, SUN, '2026-07-20']))).toBeNull()
+    expect(pickOn({ ...yes, days: [SAT] }, o([SAT, SUN]))).toBeNull()
+    expect(pickOn(yes, o([]))).toBeNull()
+  })
+  it('a bare answer, given with no list up, is for every day open', () => {
+    expect(pickOn('n', o([SAT, SUN]))).toMatchObject({ v: 'n', days: [SAT, SUN] })
   })
 })
 
