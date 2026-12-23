@@ -478,7 +478,10 @@ export function opensBrowser(file, seen = new Set()) {
 /** Drop text that is never run — heredoc bodies (bash) and here-strings (PowerShell) — then join continued lines: a
  *  `\` line end in bash, a backtick line end in PowerShell. Bodies go first, so a line inside one is never joined. What is dropped
  *  becomes spaces, so a place in the text read is the same place in the text typed. */
-const JOINS = /^(?:if|elif|elseif|then|else|do|while|until|!)$/i
+/* Words that only join a step to what is around it, and the ones that open and close a group in Bash. A step carries how many groups are
+   open where it ends (d), so what a & closes is counted, never guessed. In PowerShell a block's braces part steps instead. */
+const JOINS = /^(?:if|elif|elseif|then|else|do|while|until|!|\{|\})$/i
+const OPENS = /^(?:\{|if|while|until|for|select|case)$/, CLOSES = /^(?:\}|fi|done|esac)$/
 function prepare(cmd, ps) {
   let s = String(cmd).replace(/<<-?\s*(['"]?)([^\s'"<>|&;()]+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\r?\n|$)/g, (m) => m.slice(0, m.indexOf('\n')) + m.slice(m.indexOf('\n')).replace(/[^\r\n]/g, ' '));
   if (ps) s = s.replace(/@(['"])[ \t]*\r?\n(?:[\s\S]*?\r?\n)?\1@/g, (m) => "''" + ' '.repeat(m.length - 2)).replace(/`\r?\n/g, (m) => ' '.repeat(m.length));
@@ -497,24 +500,28 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  let closed = false; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
+  const groups = []; const braces = []; let head = true; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
   const endWord = (end) => {
     if (word || has) {
+      if (!ps && head && !lead) { if (OPENS.test(word)) groups.push(word); else if (CLOSES.test(word)) groups.pop(); }
+      head &&= !lead && JOINS.test(word);
       ends.push(end); starts.push(at);
       words.push(word); qs.push(lead);
     }
     word = ''; has = false; lead = false;
   };
   const endStep = (end, piped, left, joined) => {
-    endWord(end); const group = closed || /^(?:\}|done|fi|esac)$/.test(words[0] ?? ''); closed = false;
+    endWord(end); head = true; const d = groups.length;
     let lead = 0; while (lead < words.length && !qs[lead] && JOINS.test(words[lead])) lead++;
-    const joins = words.slice(0, lead); const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
+    const joins = words.slice(0, lead).filter((x) => x !== '{' && x !== '}'); const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, joins, joined: !!joined, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, joins, joined: !!joined, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
     // `{ …; } &` ends in an empty step: the & is the last one's
-    if (left && steps.length) steps.at(-1).left = group ? 'group' : true;
+    // a } alone closes the step before it: that one ends here, at this depth, joined or not
+    else if (steps.length && d < steps.at(-1).d) Object.assign(steps.at(-1), { d, joined: !!joined });
+    if (left && steps.length) Object.assign(steps.at(-1), { left: true, leftAt: d });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
     words = []; qs = []; subs = []; ends = []; starts = [];
@@ -585,7 +592,9 @@ export function parse(cmd, tool) {
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
     if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
-    if (c === '(' || c === ')') { endWord(i); if (c === ')') closed = true; continue; }
+    if (ps && c === '{') { const block = word === '' && !has; braces.push(block); if (block) { endStep(i, false); newStep(i + 1); continue; } }
+    else if (ps && c === '}' && braces.pop()) { endStep(i, false); newStep(i + 1); continue; }
+    if (c === '(' || c === ')') { endWord(i); if (!ps) { if (c === '(') groups.push(c); else if (groups.at(-1) === '(') groups.pop(); } continue; }
     if (/\s/.test(c)) { endWord(i); continue; }
     word += c;
   }
@@ -597,10 +606,10 @@ export function parse(cmd, tool) {
  *  `&` further on counts for them all: which group it closes is not read.) In cmd a single & only joins two steps. */
 export function leftRunning(steps, tool = '') {
   const out = new Set()
-  if (!/^cmd$/i.test(tool)) for (let i = steps.length - 1; i >= 0 && steps[i].w[0] !== 'wait'; i--) {
-    if (!steps[i].left) continue
+  if (!/^cmd$/i.test(tool)) for (let i = steps.length - 1; i >= 0; i--) {
+    if (!steps[i].left) { if (steps[i].w[0] === 'wait' && !out.has(i)) break; continue }
     out.add(i)
-    for (let j = i - 1; j >= 0 && steps[j].w[0] !== 'wait' && (steps[i].left === 'group' || steps[j].joined); j--) out.add(j)
+    for (let j = i - 1, D = steps[i].leftAt; j >= 0 && (steps[j].d > D || steps[j].d === D && steps[j].joined); j--) out.add(j)
   }
   return out
 }
@@ -748,8 +757,8 @@ export const scriptNeedsLock = (source, file = '') => needsLock(String(source), 
 /** Does it leave such a run going when it ends? */
 export function scriptLeaves(source, file = '') {
   if (/\.(?:cmd|bat)$/i.test(file)) return false
-  const all = parse(String(source), /\.ps1$/i.test(file) ? 'PowerShell' : 'Bash'), left = leftRunning(all)
-  return all.some(({ w }, i) => left.has(i) && (nodeTests(w, commandIndex(w)) > 1 || runsSelfTest(w, commandIndex(w))))
+  const text = String(source), tool = /\.ps1$/i.test(file) ? 'PowerShell' : 'Bash', all = parse(text, tool), left = leftRunning(all)
+  return all.some(({ w, starts, ends }, i) => left.has(i) && w.length > 0 && !!needsLock(text.slice(starts[0], ends.at(-1)), tool))
 }
 /** Does `start` or Start-Process, at `p`, come back before its program ends? */
 export const startsAndLeaves = (w, p) => /^(?:start-process|saps|start)$/.test(programAt(w, p)) && !w.some(x => /^[-/]w(?:ait)?$/i.test(x))

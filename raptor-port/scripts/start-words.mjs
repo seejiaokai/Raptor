@@ -10,12 +10,12 @@ import { delimiter, resolve } from 'node:path'
    text it is, unless it asks where it stands, which only a file can answer. */
 function asScript(file, quoted) {
   const bytes = readFileSync(file)
-  return !bytes.some(b => b > 127) || bytes.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf])) || /\$(?:PSScriptRoot|PSCommandPath|MyInvocation)\b/i.test(bytes)
+  return !bytes.some(b => b > 127) || /^(?:efbbbf|fffe|feff)/.test(bytes.toString('hex', 0, 3)) || /PSScriptRoot|PSCommandPath|MyInvocation/i.test(bytes)
     ? '& ' + quoted : `& ([scriptblock]::Create([IO.File]::ReadAllText(${quoted}, [Text.Encoding]::UTF8)))`
 }
 /* No program ended: that is 1 where one was not found or the file could not be read as a script, which said 0 before. An error the script
    itself let pass is its own business. */
-const PS_CODE = "if ($null -ne $LASTEXITCODE) { exit $LASTEXITCODE }; exit [int][bool]($Error | Where-Object { $_.FullyQualifiedErrorId -eq 'CommandNotFoundException' -or $_.CategoryInfo.Category -eq 'ParserError' })"
+const PS_CODE = "$ok = $?; if ($null -ne $LASTEXITCODE) { exit $LASTEXITCODE }; exit [int](!$ok -or [bool]($Error | Where-Object { $_.FullyQualifiedErrorId -eq 'CommandNotFoundException' -or $_.CategoryInfo.Category -eq 'ParserError' }))"
 const isFile = file => { try { return statSync(file).isFile() } catch { return false } }
 /* The file a shell would start for this name, in the PATH's folders unless the name holds a folder: as written, and on Windows
    by PATHEXT where it has no ending. */

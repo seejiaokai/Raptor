@@ -1174,9 +1174,26 @@ test('third 4: only what is really left running is called so: a check may start 
   }
   for (const c of [TWO_FILES + ' & sleep 5', 'cd x && ' + TWO_FILES + ' & sleep 5', '(cd x; ' + TWO_FILES + ') & sleep 5', '(' + TWO_FILES + '; echo ok) & sleep 5', '{ ' + TWO_FILES + '; echo ok; } > log 2>&1 &', 'for f in a b; do ' + TWO_FILES + '; done > all.txt 2>&1 &', TWO_FILES + ' | tee log &'])
     assert.match(at(BY("bash -c '" + c + "'")), /part of it goes on in the background/, c)
-  // the way out it names keeps a failing check's result ("; wait" ended with 0)
-  assert.match(at(BY("bash -c '" + TWO_FILES + " &'")), /p=\$! straight after it, and wait \$p before the end/)
+  // the way out it names keeps every failing check's result, in a loop too ("; wait", and one number for them all, ended with 0)
+  assert.match(at(BY("bash -c '" + TWO_FILES + " &'")), /Leave the & out: [^]*start the program by its own name\. [^]*P="\$P \$!" after each &, then at the end: for p in \$P; do wait \$p \|\| R=1; done; exit \$R/)
   assert.doesNotMatch(at(BY("bash -c '" + TWO_FILES + " &'")), /end with: wait/)
+})
+test('fourth 1: a & leaves all it closes running, piped or joined, however deep, and nothing else', async () => {
+  const { parse, leftRunning, scriptLeaves } = await import('../../raptor-port/scripts/pc-door.mjs'), at = c => told(c, 'Bash', world(), PORT)
+  for (const c of ['(' + TWO_FILES + '; echo ok) 2>&1 | tee log &', '{ ' + TWO_FILES + '; echo ok; } | tee log &', 'for f in a b; do ' + TWO_FILES + '; done | tee log &', '(' + TWO_FILES + '; echo ok) && echo done &', '(' + TWO_FILES + '; wait) &', 'if true; then ' + TWO_FILES + '; fi | tee log &'])
+    assert.match(at(BY("bash -c '" + c + "'")), /part of it goes on in the background/, c)
+  for (const c of ['for f in a b; do ' + TWO_FILES + '; done 2>&1 | tee all.txt &', 'for f in a b; do bash -c "' + TWO_FILES + '" & done', 'x=$(' + TWO_FILES + ') &', 'eval "' + TWO_FILES + '" &']) assert.match(at(c), /part of it goes on in the background/, c)
+  for (const s of ['for f in a b; do bash -c "' + TWO_FILES + '" & done\n', 'x=$(' + TWO_FILES + ') &\n', '(' + TWO_FILES + '; echo) | tee log &\n']) assert.equal(scriptLeaves(s, 'x.sh'), true, s)
+  for (const s of [TWO_FILES + ' &\nwait\n', 'node server.mjs &\n' + TWO_FILES + '\n']) assert.equal(scriptLeaves(s, 'x.sh'), false, s)
+  const left = c => { const s = parse(c, 'Bash'), l = leftRunning(s); return s.filter((_, i) => l.has(i)).map(x => x.w[0]).join() }
+  for (const [c, want] of [['T; { echo; } &', 'echo'], ['T && (echo &)', 'echo'], ['X; if A; then T; fi &', 'A,T,fi'], ['X && { T; }; B &', 'B'], ['X; { T; } && B &', 'T,B'], ['(T; wait) &', 'T,wait'], ['(A; B) | (C; D) &', 'A,B,C,D'], ['X && Y & Z', 'X,Y'], ['T & p=$!; wait $p', '']]) assert.equal(left(c), want, c)
+})
+test('fourth 2: a step right after a brace is read, whatever joins it, in both shells', () => {
+  for (const c of ['run() { if ' + TWO_FILES + '; then echo x; fi; }; run', '{ ! ' + TWO_FILES + '; }', 'f() { while ! ' + TWO_FILES + '; do sleep 1; done; }']) assert.notEqual(told(c), 'let through', c)
+  for (const c of ['if ($?) { echo a } else { ' + TWO_FILES + ' }', 'if ($?) { echo a; } else { ' + TWO_FILES + ' }', 'try { ' + TWO_FILES + ' } catch { }', '1..3 | % { ' + TWO_FILES + ' }', 'foreach ($f in 1,2) { ' + TWO_FILES + ' }']) assert.notEqual(told(c, 'PowerShell'), 'let through', c)
+  // braces that are no block stay part of their word
+  assert.match(told('$B = "main"; git push origin "HEAD:${B}"', 'PowerShell'), /land on main/)
+  for (const c of ['$h = @{a=1}; git stash apply "stash@{0}"', 'Get-ChildItem | ForEach-Object { $_.Name }', 'if ($?) { node --test a.test.mjs } else { echo no }']) assert.equal(told(c, 'PowerShell'), 'let through', c)
 })
 test('read 2.3: in a folder with no branch the chat is told to fill that in too', () => {
   assert.match(told(TWO_FILES, 'Bash', { ...world(), branch: () => null }), /Fill in <branch> \([^)]+\) and <what>; change nothing else:\n[^]*exec "<branch> — <what>"/)

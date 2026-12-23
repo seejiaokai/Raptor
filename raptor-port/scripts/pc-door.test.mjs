@@ -826,6 +826,24 @@ test('third 2.1: a PowerShell file that never ran does not end with 0, and one s
   assert.equal(root.code, 0); assert.ok(root.out.includes(dir), root.out)
   assert.equal(args.code, 0); assert.match(args.out, /x y True$/)
 })
+test('fourth 4: a PowerShell file with a slip in it never ends with 0, dash or not, and one that asks where it stands is told', { skip: process.platform !== 'win32' && 'Windows only', timeout: 60_000 }, async t => {
+  const { howToStart, startWords } = await import('./start-words.mjs'), dir = folder(t), D = '# a \u2014 b\n'
+  const run = async (name, text, ...args) => {
+    fs.writeFileSync(join(dir, name), text)
+    const child = startWords(howToStart([join(dir, name), ...args]), { stdio: 'pipe' })
+    let out = ''
+    child.stdout.on('data', d => { out += d })
+    return { code: await new Promise(r => child.on('close', r)), out: out.trim() }
+  }
+  const [slip, open, param, dashed, wide, quiet, braces, script, plain] = await Promise.all([run('slip.ps1', 'Write-Output "x \u2014 y"; $r = $(node -e "0" && node -e "0"); $r\n'), run('open.ps1', D + 'if ($true) {\n'),
+    run('param.ps1', '[CmdletBinding()]param([int]$Count)\nWrite-Output ran\n', '-Cuont', '2'), run('dashed.ps1', D + '[CmdletBinding()]param([int]$Count)\nWrite-Output ran\n', '-Count', 'two'),
+    run('wide.ps1', Buffer.from('\ufeffWrite-Output "root: $PSScriptRoot"; node -e "process.exit(3)"\n', 'utf16le')), run('quiet.ps1', D + 'Remove-Item nothere.txt -ErrorAction SilentlyContinue\n'),
+    run('braces.ps1', D + 'Write-Output "root: ${PSScriptRoot}"\n'), run('script.ps1', D + 'Write-Output "root: $(Split-Path $script:MyInvocation.MyCommand.Path)"\n'), run('plain.ps1', D + 'Write-Output fine\n')])
+  for (const [name, got] of Object.entries({ slip, open, param, dashed })) assert.equal(got.code, 1, name)
+  assert.equal(wide.code, 3)
+  for (const got of [wide, braces, script]) assert.ok(got.out.includes(dir), got.out)
+  for (const got of [quiet, braces, script, plain]) assert.equal(got.code, 0, got.out)
+})
 test('again 1.5: a port asked for while the record stays busy is given up once, in seconds, not port by port', { timeout: 30_000 }, async t => {
   const { root } = pcWorld(t), { givePort } = await import('./pc-record.mjs')
   fs.mkdirSync(root, { recursive: true })

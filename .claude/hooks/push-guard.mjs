@@ -87,13 +87,13 @@ function launcherAt(w, here) {
  *    `given` (a shell, or the launcher, was handed this text) says when that is asked. `typedKey`: the PC's key is typed for it.
  *  - `place`: where in the typed text the launcher would go: { at, lead } (in front of the outer shell, for what one is given to
  *    run), or { no: why there is none }; `own`: a lock or record set in front of that; `loop`: it stands in one. */
-function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, given = false } = {}) {
+function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false } = {}) {
   const out = [], ps = /powershell/i.test(tool || ''), all = parse(cmd, tool), amp = leftRunning(all, tool)
   const known = { ...vars }
   let here = cwd, loops = 0
   /* One step's words. `more`: what the launcher in front of them adds. */
   function read({ w, q, sub = [], pipeIn, ends, starts }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, whole = true }) {
-    const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, cwd, tool, { depth: depth + 1, place: outside, launcher, left, given, ...more })); return depth < 3 }
+    const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, ...more })); return depth < 3 }
     for (const t of sub) inner(t, tool, { vars: known, place: outside ?? { no: 'the step stands inside $( … )' } })
     if (!w.length) return
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
@@ -124,7 +124,7 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
     if (L) {
       const own = w.slice(L.p, L.dash), folder = own[own.indexOf('--in') + 1], rest = w.slice(L.dash + 1)
       // Sent to the background by its own shell, a launcher stays, unless that shell stands in another's hold.
-      const more = { place, launcher: launcher ?? { reason: own.some((x) => /^--why(?:=|$)/.test(x)), own: ownNames(set) }, left: launcher ? step.left : false,
+      const more = { place, launcher: launcher ?? { reason: own.some((x) => /^--why(?:=|$)/.test(x)), own: ownNames(set) }, left: launcher ? step.left : false, leaves: launcher ? step.leaves : false,
         cwd: own.includes('--in') && folder ? resolve(cwd ?? '.', nativePath(folder)) : cwd }
       // One word holding a space is a whole command line.
       if (rest.length === 1 && /\s/.test(rest[0])) { if (inner(rest[0], process.platform === 'win32' ? 'cmd' : 'Bash', { ...more, vars: set, given: true })) return }
@@ -139,7 +139,7 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
   for (const [n, one] of all.entries()) {
     if (!ps && one.w[0] === 'done') loops--;
     if (!ps && (one.joins.some((x) => LOOP.test(x)) || LOOP.test(one.w.find((x) => x !== 'time')))) loops++;
-    read(one, { place: outer, launcher, left: left || given && amp.has(n), leaves: amp.has(n) })
+    read(one, { place: outer, launcher, left: left || given && amp.has(n), leaves: leaves || amp.has(n) })
   }
   return out;
 }
@@ -349,7 +349,7 @@ function needAt(w, p, cwd, warn, seen) {
 
 /* The first words of a step that no launcher can start: the shell's own. */
 const SHELL_WORD = /^(?:source|\.|eval|exec|builtin|start-process|saps|start|iex|invoke-expression)$/i
-const LEFT = 'part of it goes on in the background after its shell has ended (a single &, or a start that does not wait), and the PC would be given back while it runs. Take that out (Start-Process: add -Wait). Or keep it and wait for it by its number, which keeps its result too: p=$! straight after it, and wait $p before the end'
+const LEFT = 'part of it goes on in the background after its shell has ended (a single &, or a start that does not wait), and the PC would be given back while it runs. Leave the & out: the tool itself can put the whole command in the background. For Start-Process, start the program by its own name. To run several at once and keep every result: P="$P $!" after each &, then at the end: for p in $P; do wait $p || R=1; done; exit $R'
 const CI_SET = 'CI is set in it, and with CI set a run hides itself from the count. Take CI out'
 const areSet = names => names.join(' and ') + (names.length > 1 ? ' are' : ' is') + ' set in front of '
 /** What a chat is given to run here all the same, one of three, and never a command put together from pieces:
