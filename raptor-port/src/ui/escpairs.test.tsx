@@ -313,7 +313,8 @@ describe('a man carried off his note, a newer window up', () => {
   it('the first carry begins, and Escape puts him back: both windows stay', async () => {
     await app(); await goInputsCal('member')
     const [a, b] = Object.keys(PEOPLE) as [string, string]
-    const was = [...PLANPUCKS]
+    const was = [...PLANPUCKS], under = document.elementFromPoint
+    document.elementFromPoint = () => null   // (the tests' page has none; a carry asks it what it is over)
     try {
       await doing(() => { addPlanPuck('2026-07-15', 'Carry', [a, b]) })
       await tap($('[data-icday="2026-07-15"]'), 'the 15th')
@@ -328,7 +329,7 @@ describe('a man carried off his note, a newer window up', () => {
       expect(document.body.classList.contains('ic-dragging')).toBe(false)
       await act(async () => { window.dispatchEvent(at('pointerup', 40)) }); await settle()
       expect([!!tid('win-inputsday'), !!tid('win-inputedit'), PLANPUCKS.find(p => p.text === 'Carry')?.ids?.[0]]).toEqual([true, true, a])
-    } finally { PLANPUCKS.splice(0, PLANPUCKS.length, ...was) }
+    } finally { PLANPUCKS.splice(0, PLANPUCKS.length, ...was); document.elementFromPoint = under }
   })
 })
 
