@@ -83,6 +83,10 @@ One reader gives every place a line's time and formations (its rule is being red
 **Written down, not passed:** `W1`, `2nd go`, `SC AM` typed over SC change the name only; after AL2 only the title is marked, not the lines that came back (told to him); the bell says nothing when a published OIL day goes, halves or returns; the known swipe fault [INTIME-WEEK-STEP-CARET] is still there. The older small things: [WAVE-TURN-SMALL-FINDS].
 **Left for the PC:** fit, wrapping and exact looks; print for BB; the two faults once mended. **Not set up by C1:** a flying SC desk made from a template (P38), and `sc` over a flying wave only named SC (typing SC always turns it).
 
+**C3, the re-walk of the two mends and the host's third** (24 Dec 26, 02:20 to 02:55, Claude's cloud, a fresh Opus 5.6, thinking=high; commit 14bad6b054): 8 of 8 scenarios, desktop, WebKit phone and a finger in Chrome, 644 pictures, `...-title-3/`. **Faults 1 and 2 gone, and the press on a store, C or MAIN changes nothing unseen.** Every box pressed straight from the title keeps the caret and what is typed; the night comes back through both doors, six changes of kind, Undo, Redo and a reload.
+3. **A new fault of the first mend:** with the page at its very top there is no room left to scroll, so the pressed box moves up as the lines above it go (22 to 75 px), and a second press at the same spot lands on the box below: a START meant, an END typed (`p-s4b-double-ff200to-0`, seen by the host). 300 px down, right. To mend.
+**Written down, not passed:** a first press on a seat straight from the title only turns the wave, the second arms the seat; Undo pressed straight from the title takes the turn back at once; a day wave typed SC, NIGHT WAVE, then WAVE 1 stays a night wave, as WAVE 1 over a flying wave is a name only.
+
 ## The rulings, each against the running build
 
 ## The tests and the breaks
