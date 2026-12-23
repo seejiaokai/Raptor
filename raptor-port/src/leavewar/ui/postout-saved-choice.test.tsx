@@ -2,7 +2,7 @@
 /* "POST OUT" OPENED AGAIN OVER A POSTING ALREADY SAVED (walk W13 of 23 Dec 26, P-05). The form is to stand on the choice that
    was saved, while that posting has not run: both windows always opened on Overseas Sqn, so a man saved as Delete or SANS read
    "archived, account suspended", and one press archived him with nothing asked. With no posting waiting they open on Overseas
-   Sqn (D3164), the day stays the day picked, and D4414's dim and lit rule stands. Driven on the app's own grid. */
+   Sqn (D3164), the day stays the day picked, and D4433's dim and lit rule stands. Driven on the app's own grid. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PEOPLE } from '../../engine/people'
@@ -71,7 +71,7 @@ describe.each(WINDOWS)('"Post out" over a saved posting opens on what was saved:
     expect(picked(w)).toEqual([o])
     expect(el(`${pre(w)}po-line`).textContent).toMatch(SAYS[o]!)
     expect(boxValue(el(`${pre(w)}po-date`)), 'the day picked').toBe(THU)
-    if (w === 'the drag window') expect(confirm(w).disabled, 'exactly what is saved (D4414)').toBe(true)
+    expect(confirm(w).disabled, 'exactly what is saved (D4433)').toBe(true)
   })
   it.each(['delete', 'sans'] as const)('%s, opened from an earlier day: the saved choice, on the day picked', o => {
     start(o)
