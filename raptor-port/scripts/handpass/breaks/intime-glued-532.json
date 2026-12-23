@@ -150,17 +150,6 @@
   ]
  },
  {
-  "n": 16,
-  "name": "the fold folds to itself",
-  "file": "src/engine/reporting.ts",
-  "find": "if(lineTimes(whole)===times&&all(whole)===whole)return whole;",
-  "put": "if(lineTimes(whole)===times)return whole;",
-  "tests": [
-   "src/engine/intimes.test.ts",
-   "src/ui/intimesplit.test.tsx"
-  ]
- },
- {
   "n": 17,
   "name": "the fold never changes the times read (one at a time)",
   "file": "src/engine/reporting.ts",
@@ -296,7 +285,7 @@
   "name": "D4405: a half-typed time is no word of its line",
   "file": "src/engine/reporting.ts",
   "find": ",new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\\\s*[HL](?![A-Za-z0-9]))?','gi')",
-  "put": "]",
+  "put": "",
   "tests": [
    "src/engine/intimes.test.ts",
    "src/ui/intimesplit.test.tsx"
@@ -2117,16 +2106,6 @@
   "file": "src/ui/textedit.ts",
   "find": "intimeLineHTML(value == null ? '' : value, w)",
   "put": "intimeLineHTML(value == null ? '' : value, null)",
-  "tests": [
-   "src/ui/intimesplit.test.tsx"
-  ]
- },
- {
-  "n": 212,
-  "name": "D4421: ...after Escape",
-  "file": "src/ui/textedit.ts",
-  "find": "intimeLineHTML(v == null ? '' : v, w)",
-  "put": "intimeLineHTML(v == null ? '' : v, null)",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]

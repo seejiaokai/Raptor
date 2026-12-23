@@ -253,7 +253,7 @@ describe('the colon the box adds never makes another time', () => {
   it.each([
     /* his M3, 23 Dec 26: a time straight after a label's number and colon takes a space, and its colon with it (D4407) */
     ['WAVE 1:0900', '09:00', 'WAVE 1: 09:00'], ['VL IN TIME1:0900', '09:00', 'VL IN TIME1: 09:00'], ['WAVE 1:0900IN TIME VL', '09:00', 'WAVE 1: 09:00IN TIME VL'],
-    ['WAVE 1:0900 BRIEF 1020', '09:00', 'WAVE 1: 09:00 BRIEF 10:20'], ['0900 VL 1:1000H', '09:00', '09:00 VL 1: 10:00H'], ['1:0900', '09:00', '1: 09:00'],
+    ['WAVE 1:0900 BRIEF 1020', '09:00', 'WAVE 1: 09:00 BRIEF 10:20'], ['VL IN TIME 1:9:00 BRIEF 1020', '09:00', 'VL IN TIME 1:9:00 BRIEF 10:20'], ['0900 VL 1:1000H', '09:00', '09:00 VL 1: 10:00H'], ['1:0900', '09:00', '1: 09:00'],
     ['RU IN TIME 10:0900', '09:00', 'RU IN TIME 10: 09:00'], ['VL1:0900 L', '09:00', 'VL1: 09:00 L'], ['FL240:0900 VL', '09:00', 'FL240: 09:00 VL'], ['2590:0900', '09:00', '2590: 09:00'],
     ['WAVE 1: 0900', '09:00', 'WAVE 1: 09:00'],
     /* no label's number before it: as before */
