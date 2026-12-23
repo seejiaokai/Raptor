@@ -41,7 +41,7 @@ const MAIN = /^(main|master)$/;
 const nativePath = (p) => (process.platform === 'win32' ? String(p).replace(/^\/([a-zA-Z])(\/|$)/, '$1:/') : String(p));
 
 // ---- reading the command line --------------------------------------------------------------------------------------
-const MOVE = /^(cd|pushd|push-location|chdir|set-location|sl)$/i;
+const MOVE = /^(cd|pushd|push-location|chdir|set-location|sl)$/i, KEEPS = /^push/i, BACK = /^(popd|pop-location)$/i;
 const SHELL = /^(bash|sh|zsh|pwsh|powershell|cmd)(\.exe)?$/i;
 const isGit = (w) => /^git(\.exe)?$/i.test(basename(w || ''));
 /** What a step that only sets variables sets: `B=main`, `export CI=1 B=main`, `declare -x B=main`, PowerShell's `$B = 'main'` —
@@ -60,7 +60,6 @@ function assignments(w) {
 const programSetting = (w) => (/^\$\{?env:(\w+)\}?\s*=/i.exec(w.join(' ')) ?? /^(?:set-item|si)\s(?:-path\s)?env:[\\/]?(\w+)/i.exec(w.join(' ')))?.[1] ?? null;
 /* A lock or a record of its own, typed where the launcher put in front would take it too. */
 const OWN_LOCK = /^(?:RAPTOR_GATE_LOCK|RAPTOR_PC_RECORD)$/;
-const LOOP = /^(?:for|while|until|select)$/;
 
 /** Which of a lock and a record of its own these settings hold. */
 const ownNames = set => [...new Set(Object.keys(set).map(k => (/^env:/.test(k) ? k.slice(4).toUpperCase() : k)).filter(k => OWN_LOCK.test(k)))].sort()
@@ -76,10 +75,13 @@ function launcherAt(w, here) {
    What it cannot give back whole (a loop, `$( … )`, a shell's own word, a lock of its own, a long line) it never rebuilds: it says "script
    file", and only after every step it can read was asked about a push, the key, CI and what it leaves running. A new shape it cannot
    read gets that answer, not a rule of its own.
-   No fault: what a script file does beyond those two; a name or value made while running; a fourth level; an alias, a function, a
-   sourced file; one more round that ends in a true answer. */
+   What a step stands in (a group, a loop, a ( … )) is read by `parse`, once, for both shells: this guard keeps no list of its own for it.
+   What it says to change is words, never code to paste: a wait a chat writes for its own & is the chat's.
+   No fault: what a script file does beyond those two; a name or value made while running, the number a `wait` is given among them; a
+   fourth level; an alias, a function, a sourced file; one more round that ends in a true answer. */
 /** Every step with the folder it runs in, and all that stands around it. A `cd` (or Set-Location) moves the folder for the steps after
- *  it. What a step gives another program to run is read as a step of its own: a shell's command (`bash -c "…"`, `powershell -Command
+ *  it, until the shell takes it back: where its ( … ) ends, at `popd` (or Pop-Location), at `cd -`.
+ *  What a step gives another program to run is read as a step of its own: a shell's command (`bash -c "…"`, `powershell -Command
  *  "…"`), the words after the launcher's `--`, the text inside `$( … )`. Around it (every rule reads these, and nothing else):
  *  - `vars`: what `$NAME` holds in its text; `set`: the settings it is started with, those typed in front of it at any level too.
  *  - `launcher`: the one it stands behind, or null. { reason: one was typed, own: the lock or record set in front of it }.
@@ -90,9 +92,11 @@ function launcherAt(w, here) {
 function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false } = {}) {
   const out = [], ps = /powershell/i.test(tool || ''), all = parse(cmd, tool), amp = leftRunning(all, tool)
   const known = { ...vars }
-  let here = cwd, loops = 0
+  // The folder: `before` is where `cd -` goes back to, `kept` what popd does, `shells` the folder each open ( … ) began in.
+  let here = cwd, before = cwd
+  const kept = [], shells = []
   /* One step's words. `more`: what the launcher in front of them adds. */
-  function read({ w, q, sub = [], pipeIn, ends, starts }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, whole = true }) {
+  function read({ w, q, sub = [], pipeIn, ends, starts, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, whole = true }) {
     const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, ...more })); return depth < 3 }
     for (const t of sub) inner(t, tool, { vars: known, place: outside ?? { no: 'the step stands inside $( … )' } })
     if (!w.length) return
@@ -108,15 +112,17 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
     const typedKey = assigned ? assigned.some(([name]) => name === 'RAPTOR_GATE_HOLDER') : /^RAPTOR_GATE_HOLDER$/i.test(program ?? '') || !ps && 'RAPTOR_GATE_HOLDER' in set
     if (assigned && !typedKey) return
     const at = launchAt(w)
-    const place = outside ?? { at: starts[at], lead: w[at] ?? '', end: ends.at(-1), loop: loops > 0,
+    const place = outside ?? { at: starts[at], lead: w[at] ?? '', end: ends.at(-1), loop: stands.some((g) => g.loop),
       own: ownNames({ ...known, ...Object.fromEntries(w.slice(0, at).map((x) => [/^(\w*)=/.exec(x)?.[1] ?? '', 1])) }) }
     const step = { w, q, place, launcher, set, vars: { ...known }, seg: w.join(' '), cwd, ps, typedKey, pipeIn: pipeIn || '', member: process.env.RAPTOR_GATE_HOLDER,
       left: left || (given || !!launcher) && startsAndLeaves(w, commandIndex(w)), leaves: leaves || left, original: depth === 0 && whole ? { cmd, ends } : null }
     if (typedKey) return out.push(step)
+    if (whole && BACK.test(w[0])) { here = kept.pop() ?? here; return }
     if (whole && MOVE.test(w[0])) {
-      const target = w.slice(1).find((x) => !/^-/.test(x));
-      if (target && here) here = isAbsolute(nativePath(target)) ? nativePath(target) : resolve(here, target);
-      else if (target) here = nativePath(target);
+      const target = w.slice(1).find((x) => !/^-./.test(x));
+      if (KEEPS.test(w[0])) kept.push(here)
+      if (target === '-') [here, before] = [before, here]
+      else if (target) [here, before] = [!here || isAbsolute(nativePath(target)) ? nativePath(target) : resolve(here, target), here]
       return
     }
     if (w[0] === 'eval' && w.length > 1 && inner(w.slice(1).join(' '), tool, { vars: known, place: outside ?? { no: 'the step stands inside eval' } })) return
@@ -137,8 +143,9 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
     out.push(step)
   }
   for (const [n, one] of all.entries()) {
-    if (!ps && one.w[0] === 'done') loops--;
-    if (!ps && (one.joins.some((x) => LOOP.test(x)) || LOOP.test(one.w.find((x) => x !== 'time')))) loops++;
+    // a ( … ) that has ended takes its folder steps with it
+    while (shells.length && !one.in.includes(shells.at(-1)[0])) here = shells.pop()[1]
+    for (const g of one.in) if (g.k === '(' && !shells.some(([x]) => x === g)) shells.push([g, here])
     read(one, { place: outer, launcher, left: left || given && amp.has(n), leaves: leaves || amp.has(n) })
   }
   return out;
@@ -349,7 +356,8 @@ function needAt(w, p, cwd, warn, seen) {
 
 /* The first words of a step that no launcher can start: the shell's own. */
 const SHELL_WORD = /^(?:source|\.|eval|exec|builtin|start-process|saps|start|iex|invoke-expression)$/i
-const LEFT = 'part of it goes on in the background after its shell has ended (a single &, or a start that does not wait), and the PC would be given back while it runs. Leave the & out: the tool itself can put the whole command in the background. For Start-Process, start the program by its own name. To run several at once and keep every result: P="$P $!" after each &, then at the end: for p in $P; do wait $p || R=1; done; exit $R'
+/* What to change, never code to change it with: three wordings of a wait each lost a result or a check in one shell, one kind of quotes or one script. */
+const LEFT = 'part of it goes on in the background after its shell has ended (a single &, or a start that does not wait), and the PC would be given back while it runs. Keep each check in the foreground, started by its own name: the tool itself can put the whole command in the background. Several checks go one after another, each behind a launcher of its own, which says how each ended; several test files go to one node --test, which runs them side by side. A server may keep its &, where ; and not && stands between a check and it'
 const CI_SET = 'CI is set in it, and with CI set a run hides itself from the count. Take CI out'
 const areSet = names => names.join(' and ') + (names.length > 1 ? ' are' : ' is') + ' set in front of '
 /** What a chat is given to run here all the same, one of three, and never a command put together from pieces:

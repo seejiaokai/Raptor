@@ -844,6 +844,19 @@ test('fourth 4: a PowerShell file with a slip in it never ends with 0, dash or n
   for (const got of [wide, braces, script]) assert.ok(got.out.includes(dir), got.out)
   for (const got of [quiet, braces, script, plain]) assert.equal(got.code, 0, got.out)
 })
+test('fifth 6: a PowerShell file that names a program that is not there never ends with 0, whatever else in it passed', { skip: process.platform !== 'win32' && 'Windows only', timeout: 60_000 }, async t => {
+  const { howToStart, startWords } = await import('./start-words.mjs'), dir = folder(t), ok = 'node -e "process.exit(0)"\n', gone = 'playwrightx test e2e/a.spec.ts\n'
+  const run = async (name, text) => {
+    fs.writeFileSync(join(dir, name), text)
+    const child = startWords(howToStart([join(dir, name)]), { stdio: 'pipe' })
+    child.stdout.resume(); child.stderr.resume()
+    return new Promise(r => child.on('close', r))
+  }
+  const codes = await Promise.all([run('last.ps1', ok + gone), run('first.ps1', gone + ok), run('between.ps1', ok + gone + ok), run('failed.ps1', 'node -e "process.exit(3)"\n' + gone),
+    // nothing wrong with these: a program asked after and not started, a file quietly not there after a check that passed, a program's own 0
+    run('asked.ps1', 'if (Get-Command nodeex -ErrorAction SilentlyContinue) { nodeex }\n' + ok), run('quiet.ps1', ok + 'Get-Item nothing-there -ErrorAction SilentlyContinue\n'), run('pass.ps1', ok)])
+  assert.deepEqual(codes, [1, 1, 1, 3, 0, 0, 0])
+})
 test('again 1.5: a port asked for while the record stays busy is given up once, in seconds, not port by port', { timeout: 30_000 }, async t => {
   const { root } = pcWorld(t), { givePort } = await import('./pc-record.mjs')
   fs.mkdirSync(root, { recursive: true })

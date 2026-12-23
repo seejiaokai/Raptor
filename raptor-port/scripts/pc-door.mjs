@@ -478,10 +478,14 @@ export function opensBrowser(file, seen = new Set()) {
 /** Drop text that is never run — heredoc bodies (bash) and here-strings (PowerShell) — then join continued lines: a
  *  `\` line end in bash, a backtick line end in PowerShell. Bodies go first, so a line inside one is never joined. What is dropped
  *  becomes spaces, so a place in the text read is the same place in the text typed. */
-/* Words that only join a step to what is around it, and the ones that open and close a group in Bash. A step carries how many groups are
-   open where it ends (d), so what a & closes is counted, never guessed. In PowerShell a block's braces part steps instead. */
-const JOINS = /^(?:if|elif|elseif|then|else|do|while|until|!|\{|\})$/i
+/* Words that only join a step to what is around it, and the ones that open and close a group in Bash. `parse` is the one place that sees
+   what a step stands in, and says it whole, for both shells: every step carries the groups open around it (`in`: each { k: what opened
+   it, loop }, one object for all the steps of one group) and how many are open where it ends (`d`). What a & closes, whether a step
+   stands in a loop and where a ( … ) ends are read from that, never worked out again from words. */
+const JOINS = /^(?:if|elif|elseif|then|else|do|while|until|!|time|\{|\})$/i
 const OPENS = /^(?:\{|if|while|until|for|select|case)$/, CLOSES = /^(?:\}|fi|done|esac)$/
+/* A group is a loop by the word that opened it; a PowerShell block, by a word of the step it follows. */
+const LOOPS = /^(?:for|while|until|select)$/, PS_LOOPS = /^(?:for|foreach|foreach-object|%|while|do)$|\.foreach$/i
 function prepare(cmd, ps) {
   let s = String(cmd).replace(/<<-?\s*(['"]?)([^\s'"<>|&;()]+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\r?\n|$)/g, (m) => m.slice(0, m.indexOf('\n')) + m.slice(m.indexOf('\n')).replace(/[^\r\n]/g, ' '));
   if (ps) s = s.replace(/@(['"])[ \t]*\r?\n(?:[\s\S]*?\r?\n)?\1@/g, (m) => "''" + ' '.repeat(m.length - 2)).replace(/`\r?\n/g, (m) => ' '.repeat(m.length));
@@ -500,11 +504,13 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  const groups = []; const braces = []; let head = true; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
+  const groups = []; const braces = []; let seen = []; let round = 0; let ahead = ''; let head = true; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
+  const enter = (g) => { groups.push(g); seen.push(g); };
   const endWord = (end) => {
     if (word || has) {
-      if (!ps && head && !lead) { if (OPENS.test(word)) groups.push(word); else if (CLOSES.test(word)) groups.pop(); }
+      if (ps) { if (!round && !words.length) ahead = word; }
+      else if (head && !lead) { if (OPENS.test(word)) enter({ k: word, loop: LOOPS.test(word) }); else if (CLOSES.test(word)) groups.pop(); }
       head &&= !lead && JOINS.test(word);
       ends.push(end); starts.push(at);
       words.push(word); qs.push(lead);
@@ -514,10 +520,10 @@ export function parse(cmd, tool) {
   const endStep = (end, piped, left, joined) => {
     endWord(end); head = true; const d = groups.length;
     let lead = 0; while (lead < words.length && !qs[lead] && JOINS.test(words[lead])) lead++;
-    const joins = words.slice(0, lead).filter((x) => x !== '{' && x !== '}'); const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
+    const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, joins, joined: !!joined, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
     // `{ …; } &` ends in an empty step: the & is the last one's
     // a } alone closes the step before it: that one ends here, at this depth, joined or not
     else if (steps.length && d < steps.at(-1).d) Object.assign(steps.at(-1), { d, joined: !!joined });
@@ -526,7 +532,7 @@ export function parse(cmd, tool) {
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
     words = []; qs = []; subs = []; ends = []; starts = [];
   };
-  const newStep = (at) => { stepStart = at; pipeIn = nextPipe; };
+  const newStep = (at) => { stepStart = at; pipeIn = nextPipe; seen = [...groups]; };
   const recorded = () => st.some((e) => e.start >= 0);
   const open = (k, start) => st.push({ k, start: recorded() ? -1 : start });   // only the outermost is read on its own
   const close = (i) => { const e = st.pop(); if (e.start >= 0) subs.push(s.slice(e.start, i)); };
@@ -592,9 +598,11 @@ export function parse(cmd, tool) {
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
     if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
-    if (ps && c === '{') { const block = word === '' && !has; braces.push(block); if (block) { endStep(i, false); newStep(i + 1); continue; } }
-    else if (ps && c === '}' && braces.pop()) { endStep(i, false); newStep(i + 1); continue; }
-    if (c === '(' || c === ')') { endWord(i); if (!ps) { if (c === '(') groups.push(c); else if (groups.at(-1) === '(') groups.pop(); } continue; }
+    // PowerShell's own rule: a { opens a block wherever it stands, but for @{ (a table) and ${ (a name). `ahead` is the first word of the
+    // statement the block belongs to, kept over the ( … ) and the line end between them: `for ($i = 0; …) {`, and a { on a line of its own.
+    if (ps && c === '{') { const block = !/[@$]$/.test(word) && { k: c, loop: [ahead, word, ...words].some((x) => PS_LOOPS.test(x)) }; braces.push(block); if (block) { endStep(i, false); enter(block); newStep(i + 1); continue; } }
+    else if (ps && c === '}' && braces.pop()) { endStep(i, false); groups.pop(); newStep(i + 1); continue; }
+    if (c === '(' || c === ')') { endWord(i); if (ps) round = Math.max(0, round + (c === '(' ? 1 : -1)); else if (c === '(') enter({ k: c, loop: false }); else if (groups.at(-1)?.k === '(') groups.pop(); continue; }
     if (/\s/.test(c)) { endWord(i); continue; }
     word += c;
   }
@@ -602,8 +610,8 @@ export function parse(cmd, tool) {
   return steps;
 }
 
-/** The steps that may still run when the shell that was given them ends: those before a single `&` with no `wait` after it. (A
- *  `&` further on counts for them all: which group it closes is not read.) In cmd a single & only joins two steps. */
+/** The steps that may still run when the shell that was given them ends: the one a single `&` follows, what is joined to it and the
+ *  group it closes (counted in `d`), where no `wait` comes after it. In cmd a single & only joins two steps. */
 export function leftRunning(steps, tool = '') {
   const out = new Set()
   if (!/^cmd$/i.test(tool)) for (let i = steps.length - 1; i >= 0; i--) {

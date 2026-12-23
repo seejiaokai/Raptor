@@ -927,7 +927,7 @@ for (const name of ['50% ^x', 'other']) test(name, () => appendFileSync(process.
     ['Bash', 'ls a.test.mjs b.test.mjs | xargs node --test'], ['Bash', "cd sub && node --test ../a.test.mjs '../b c.test.mjs' --test-name-pattern '50% \\^x' > out.txt; echo done"], ['Bash', 'cat two.sh | bash -s fed'],
     ...win ? [['Bash', './two.cmd label'], ['PowerShell', "$env:SHOTS='pics'; " + T], ['PowerShell', '.\\two.ps1 label'], ['PowerShell', 'Write-Output before; if ($?) { ' + T + ' }; Write-Output after'],
       ['PowerShell', "node --test a.test.mjs 'b c.test.mjs' --test-name-pattern \"50% \\^x\""], ['PowerShell', 'node --test `\n  a.test.mjs `\n  b.test.mjs'], ['PowerShell', '$r = ' + T + '; Write-Output "done $($r.Count -gt 3)"; exit $LASTEXITCODE'],
-      ['PowerShell', '$env:RAPTOR_GATE_LOCK="$env:OTHER/lock"; $env:RAPTOR_PC_RECORD="$env:OTHER/record"; ' + T, 'file']] : [],
+      ['PowerShell', '$env:RAPTOR_GATE_LOCK="$env:OTHER/lock"; $env:RAPTOR_PC_RECORD="$env:OTHER/record"; ' + T, 'file'], ['PowerShell', 'foreach ($f in "a", "b") { node --test "$f.test.mjs" c.test.mjs }', 'file']] : [],
     ['Bash', 'S="$PWD"; for f in a b; do node --test "$S/$f.test.mjs"; done; echo done', 'file'], ['Bash', 'cd sub && for f in a "b c"; do node --test "../$f.test.mjs"; done', 'file'],
     ['Bash', 'bash -c \'node --test c.test.mjs; node -e "setTimeout(() => {}, 20000)" & ' + T + '; R=$?; kill %1; exit $R\''],
     ['Bash', 'export RAPTOR_GATE_LOCK="$OTHER/lock" RAPTOR_PC_RECORD="$OTHER/record"; ' + T, 'file'], ['Bash', 'X=$(' + T + '); echo "done ${#X}" | cut -c1-4', 'file'],
@@ -1174,9 +1174,10 @@ test('third 4: only what is really left running is called so: a check may start 
   }
   for (const c of [TWO_FILES + ' & sleep 5', 'cd x && ' + TWO_FILES + ' & sleep 5', '(cd x; ' + TWO_FILES + ') & sleep 5', '(' + TWO_FILES + '; echo ok) & sleep 5', '{ ' + TWO_FILES + '; echo ok; } > log 2>&1 &', 'for f in a b; do ' + TWO_FILES + '; done > all.txt 2>&1 &', TWO_FILES + ' | tee log &'])
     assert.match(at(BY("bash -c '" + c + "'")), /part of it goes on in the background/, c)
-  // the way out it names keeps every failing check's result, in a loop too ("; wait", and one number for them all, ended with 0)
-  assert.match(at(BY("bash -c '" + TWO_FILES + " &'")), /Leave the & out: [^]*start the program by its own name\. [^]*P="\$P \$!" after each &, then at the end: for p in \$P; do wait \$p \|\| R=1; done; exit \$R/)
-  assert.doesNotMatch(at(BY("bash -c '" + TWO_FILES + " &'")), /end with: wait/)
+  // the way out it names is words, never code to paste: each wording of a wait lost a result or a check somewhere ('fifth 5' follows them for real)
+  const advice = at(BY("bash -c '" + TWO_FILES + " &'")).split('given back while it runs. ')[1]
+  assert.match(advice, /^Keep each check in the foreground, started by its own name: [^]*each behind a launcher of its own, which says how each ended; several test files go to one node --test[^]*A server may keep its &, where ; and not && stands between a check and it\.$/)
+  assert.doesNotMatch(advice, /[$"'`]|wait|exit/)
 })
 test('fourth 1: a & leaves all it closes running, piped or joined, however deep, and nothing else', async () => {
   const { parse, leftRunning, scriptLeaves } = await import('../../raptor-port/scripts/pc-door.mjs'), at = c => told(c, 'Bash', world(), PORT)
@@ -1186,14 +1187,83 @@ test('fourth 1: a & leaves all it closes running, piped or joined, however deep,
   for (const s of ['for f in a b; do bash -c "' + TWO_FILES + '" & done\n', 'x=$(' + TWO_FILES + ') &\n', '(' + TWO_FILES + '; echo) | tee log &\n']) assert.equal(scriptLeaves(s, 'x.sh'), true, s)
   for (const s of [TWO_FILES + ' &\nwait\n', 'node server.mjs &\n' + TWO_FILES + '\n']) assert.equal(scriptLeaves(s, 'x.sh'), false, s)
   const left = c => { const s = parse(c, 'Bash'), l = leftRunning(s); return s.filter((_, i) => l.has(i)).map(x => x.w[0]).join() }
-  for (const [c, want] of [['T; { echo; } &', 'echo'], ['T && (echo &)', 'echo'], ['X; if A; then T; fi &', 'A,T,fi'], ['X && { T; }; B &', 'B'], ['X; { T; } && B &', 'T,B'], ['(T; wait) &', 'T,wait'], ['(A; B) | (C; D) &', 'A,B,C,D'], ['X && Y & Z', 'X,Y'], ['U & (T; wait; V) &', 'U,T,wait,V'], ['if A; then echo fi; T; fi &', 'A,echo,T,fi'], ['T & p=$!; wait $p', '']]) assert.equal(left(c), want, c)
+  for (const [c, want] of [['T; { echo; } &', 'echo'], ['T && (echo &)', 'echo'], ['X; if A; then T; fi &', 'A,T,fi'], ['X && { T; }; B &', 'B'], ['X; { T; } && B &', 'T,B'], ['(T; wait) &', 'T,wait'], ['(A; B) | (C; D) &', 'A,B,C,D'], ['X && Y & Z', 'X,Y'], ['U & (T; wait; V) &', 'U,T,wait,V'], ['if A; then echo fi; T; fi &', 'A,echo,T,fi'], ['T & p=$!; wait $p', ''],
+    // behind `time` a group is a group still, and a quoted word closes nothing (chat 568)
+    ['time for f in a; do T; done &', 'for,T,done'], ['time { T; echo ok; } &', 'T,echo'], ['time if A; then T; fi &', 'A,T,fi'], ['for f in a b; do "done"; T; done &', 'for,done,T,done'], ['if A; then "fi"; T; fi &', 'A,fi,T,fi']]) assert.equal(left(c), want, c)
+  for (const c of ['time for f in a b; do ' + TWO_FILES + '; done &', 'time { ' + TWO_FILES + '; echo ok; } &', 'time if ' + TWO_FILES + '; then echo ok; fi &']) assert.match(at(BY("bash -c '" + c + "'")), /part of it goes on in the background/, c)
+  assert.equal(scriptLeaves('time for i in 1 2; do ' + TWO_FILES + '; done &\n', 'x.sh'), true)
+  // typed, it is told to change that first, never to put it in a script file that would leave it running
+  assert.match(at('time for i in 1 2 3; do ' + TWO_FILES + '; done > log 2>&1 &'), /First change the command: in "node --test [^"]*": part of it goes on in the background/)
 })
 test('fourth 2: a step right after a brace is read, whatever joins it, in both shells', () => {
-  for (const c of ['run() { if ' + TWO_FILES + '; then echo x; fi; }; run', '{ ! ' + TWO_FILES + '; }', 'f() { while ! ' + TWO_FILES + '; do sleep 1; done; }']) assert.notEqual(told(c), 'let through', c)
-  for (const c of ['if ($?) { echo a } else { ' + TWO_FILES + ' }', 'if ($?) { echo a; } else { ' + TWO_FILES + ' }', 'try { ' + TWO_FILES + ' } catch { }', '1..3 | % { ' + TWO_FILES + ' }', 'foreach ($f in 1,2) { ' + TWO_FILES + ' }']) assert.notEqual(told(c, 'PowerShell'), 'let through', c)
+  // each gets the answer its place calls for: the launcher in front of the step, or for a loop the script file ("not let through" passed on the wrong one)
+  const INSIDE = /change nothing else:\n[^\n]*(?:if|!|\{) node "[^"]+" exec "claude\/job — <what>" -- node --test a\.test\.mjs b\.test\.mjs/
+  const LOOPED = /it stands in a loop[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- (?:bash "<the file>"|"<the file>\.ps1")$/
+  for (const [c, want] of [['run() { if ' + TWO_FILES + '; then echo x; fi; }; run', INSIDE], ['{ ! ' + TWO_FILES + '; }', INSIDE], ['f() { while ! ' + TWO_FILES + '; do sleep 1; done; }', LOOPED]]) assert.match(told(c), want, c)
+  for (const c of ['if ($?) { echo a } else { ' + TWO_FILES + ' }', 'if ($?) { echo a; } else { ' + TWO_FILES + ' }', 'try { ' + TWO_FILES + ' } catch { }']) assert.match(told(c, 'PowerShell'), INSIDE, c)
+  for (const c of ['1..3 | % { ' + TWO_FILES + ' }', 'foreach ($f in 1,2) { ' + TWO_FILES + ' }']) assert.match(told(c, 'PowerShell'), LOOPED, c)
   // braces that are no block stay part of their word
   assert.match(told('$B = "main"; git push origin "HEAD:${B}"', 'PowerShell'), /land on main/)
   for (const c of ['$h = @{a=1}; git stash apply "stash@{0}"', 'Get-ChildItem | ForEach-Object { $_.Name }', 'if ($?) { node --test a.test.mjs } else { echo no }']) assert.equal(told(c, 'PowerShell'), 'let through', c)
+})
+// ---- the fifth design (chat 568, D4340): "fifth <what>", each first shown failing. What a step stands in is said once, by `parse`, for both
+// shells; the folder goes back as the shell takes it back; the advice is words, never code ----
+test('fifth 1: a folder step is taken back where the shell takes it back, so a push after it is judged where it runs', () => {
+  // the typed folder's branch tracks main (the 17 Oct slip); the other worktree's does not. The stand-in must ask which folder: one that does not sees nothing.
+  const there = cwd => /other|deeper/.test(cwd ?? ''), w = { ...TRACKS_MAIN, branch: cwd => there(cwd) ? 'claude/other' : 'claude/job', config: (cwd, k) => there(cwd) ? null : TRACKS_MAIN.config(cwd, k) }
+  for (const [c, tool] of [['(cd ../other && git log -1); git push'], ['pushd ../other; git log -1; popd; git push'], ['cd ../other && git log -1; cd -; git push'], ['(cd ../other; (cd deeper; ls)); git push'],
+    ['try { Push-Location ../other; git log -1 } finally { Pop-Location }; git push', 'PowerShell'], ['if (Test-Path ../other) { Push-Location ../other; git log -1; Pop-Location }; git push', 'PowerShell']])
+    assert.match(told(c, tool, w, '/repo/one'), /would land on main/, c)
+  // a push that really runs in the other folder still goes
+  for (const [c, tool] of [['cd ../other && git push'], ['(cd ../other && git push)'], ['pushd ../other; git push; popd'], ['{ cd ../other; }; git push'], ['cd ../other; cd -; cd -; git push'], ['(cd ../other; (cd deeper; ls); git push)'],
+    ['Push-Location ../other; git push', 'PowerShell'], ['if ($x) { Set-Location ../other }; git push', 'PowerShell']]) assert.equal(told(c, tool, w, '/repo/one'), 'let through', c)
+})
+test('fifth 2: a loop is a loop in PowerShell too, however it is written: the whole of it goes in a script file', () => {
+  const LOOPED = /it stands in a loop[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- "<the file>\.ps1"$/
+  for (const c of ['foreach ($i in 1..4) { ' + TWO_FILES + ' }', '1..4 | ForEach-Object { ' + TWO_FILES + ' }', 'for ($i=0; $i -lt 3; $i++) { ' + TWO_FILES + ' }', 'while ($true) { ' + TWO_FILES + '; if ($LASTEXITCODE) { break } }', 'do { ' + TWO_FILES + ' } while ($LASTEXITCODE)',
+    'foreach ($i in 1..4)\n{\n  ' + TWO_FILES + '\n}', '$files.ForEach({ ' + TWO_FILES + ' })', '$r = foreach ($i in 1..4) { ' + TWO_FILES + ' }', "foreach ($f in 'a.test.mjs','b.test.mjs') { node --test $f }", 'Get-ChildItem *.test.mjs | ForEach-Object { node --test $_.FullName }'])
+    assert.match(told(c, 'PowerShell'), LOOPED, c)
+  // what only follows a loop, or stands in another block, gets its line
+  for (const c of ['foreach ($i in 1..2) { echo $i }; ' + TWO_FILES, '1..3 | % { echo $_ }; & { ' + TWO_FILES + ' }', 'Measure-Command { ' + TWO_FILES + ' }', 'switch ($a) { 1 { ' + TWO_FILES + ' } }']) assert.match(told(c, 'PowerShell'), WHOLE, c)
+})
+test('fifth 3: a PowerShell brace joined to its word opens a block all the same, and @{ and ${ stay part of theirs', () => {
+  const LOOPED = /it stands in a loop[^]*Put the command in a script file/
+  for (const [c, want] of [['1..3 | %{ ' + TWO_FILES + ' }', LOOPED], ['1..3|%{ ' + TWO_FILES + ' }', LOOPED], ['ForEach-Object{ ' + TWO_FILES + ' }', LOOPED], ['do{ ' + TWO_FILES + ' } while ($x)', LOOPED], ['try{ ' + TWO_FILES + ' }catch{ }', WHOLE],
+    ['if ($?) { echo a }else{ ' + TWO_FILES + ' }', WHOLE], ['switch($a){1{' + TWO_FILES + '}}', WHOLE], ['if ($?) { echo a } else{git push origin main}', /would land on main/], ['try{git push origin main}catch{}', /would land on main/],
+    ['try{ git push origin main}catch{}', /would land on main/], ['%{git push origin main}', /would land on main/], ["try{ $env:RAPTOR_GATE_HOLDER='x' }catch{}; npx vitest run src/ui", /never typed/]]) assert.match(told(c, 'PowerShell'), want, c)
+  assert.match(told('if ($?) { echo x }else{git push}', 'PowerShell', TRACKS_MAIN), /would land on main/)
+  for (const c of ['$B = "main"; git push origin HEAD:${B}', 'git push origin HEAD@{1}:main']) assert.match(told(c, 'PowerShell'), /would land on main/, c)
+  for (const c of ['git stash apply stash@{0}', 'git diff HEAD@{1} -- x', '${env:CI} = 1; npm run build', "Get-CimInstance Win32_Process | Select-Object ProcessId, @{n='cmd';e={$_.CommandLine.Substring(0,80)}} | Format-Table"]) assert.equal(told(c, 'PowerShell'), 'let through', c)
+})
+test('fifth 4: a launcher sent to the background stays, in a script file too, unless its shell stands in another hold', () => {
+  const LOOPED = 'for f in a b; do node --test "$f.test.mjs" "$f.2.test.mjs"; done'
+  // the other step's launcher holds the PC for as long as its check runs: no reason to refuse the script file
+  assert.match(told(LOOPED + '; ' + BY(TWO_FILES) + ' &'), /Put the command in a script file/)
+  // inside another launcher's hold the same & gives the PC back while the check runs (it is `left` that carries this: a step left running
+  // counts as one a script file would leave, so no break of `leaves` alone shows here)
+  assert.match(told(LOOPED + '; ' + BY("bash -c '" + BARE + TWO_FILES + " &'")), /First change the command: in "node --test [^"]*": part of it goes on in the background/)
+})
+test('fifth 5: what the advice names, followed for real in both shells, loses no failing check and lets none outlive its hold', { timeout: 120_000 }, async t => {
+  const { spawn } = require_('node:child_process'), fs = require_('node:fs'), G = join(PORT, 'scripts/gatelock.mjs').replace(/\\/g, '/')
+  const L = 'node "' + G + '" exec "claude/job — y" --why windows -- ', B = 'node --test bad.test.mjs ok.test.mjs', S = 'node --test slow.test.mjs ok.test.mjs'
+  async function one([shell, line, code, ended]) {
+    const dir = scripts(t, { 'bad.test.mjs': "import { test } from 'node:test'\ntest('bad', () => { throw Error('fails') })\n", 'ok.test.mjs': "import { test } from 'node:test'\ntest('ok', () => {})\n",
+      'slow.test.mjs': "import { test } from 'node:test'\nimport fs from 'node:fs'\ntest('slow', async () => { await new Promise(r => setTimeout(r, 3000)); fs.writeFileSync(process.env.MARK, '') })\n" }), box = scripts(t, {})
+    const env = { ...process.env, MARK: join(box, 'mark'), PC_WAIT_MS: '30000', RAPTOR_GATE_LOCK: join(box, 'lock'), RAPTOR_PC_RECORD: join(box, 'record'), RAPTOR_GATE_HISTORY: join(box, 'history') }
+    for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'RAPTOR_LIGHT_TICKET']) delete env[k]
+    assert.equal(told(line, shell, world(), dir), 'let through', line)
+    const p = shell === 'Bash' ? spawn('bash', ['-c', line], { cwd: dir, env, windowsHide: true }) : spawn('powershell', ['-NoProfile', '-Command', line + '; exit $LASTEXITCODE'], { cwd: dir, env, windowsHide: true })
+    let out = ''
+    for (const s of [p.stdout, p.stderr]) s.on('data', d => { out += d })
+    const got = await new Promise(res => p.on('close', res))
+    // the slow check had ended when the command came back, and each launcher said how its own check ended
+    assert.ok(fs.existsSync(env.MARK), shell + ': ' + line + '\n' + out)
+    assert.deepEqual([got, [...out.matchAll(/gatelock: released \(the command exited (\d+)\)/g)].map(m => +m[1])], [code, ended], shell + ': ' + line + '\n' + out)
+  }
+  // several files to one node --test; several checks, each behind a launcher of its own: one failing first, one failing last
+  const lines = [[L + 'node --test bad.test.mjs slow.test.mjs ok.test.mjs', 1, [1]], [L + 'node --test slow.test.mjs ok.test.mjs bad.test.mjs', 1, [1]], [L + B + '; ' + L + S, 0, [1, 0]], [L + S + '; ' + L + B, 1, [0, 1]]]
+  const left = (process.platform === 'win32' ? ['Bash', 'PowerShell'] : ['Bash']).flatMap(shell => lines.map(l => [shell, ...l]))
+  await Promise.all(Array.from({ length: 4 }, async () => { while (left.length) await one(left.shift()) }))
 })
 test('read 2.3: in a folder with no branch the chat is told to fill that in too', () => {
   assert.match(told(TWO_FILES, 'Bash', { ...world(), branch: () => null }), /Fill in <branch> \([^)]+\) and <what>; change nothing else:\n[^]*exec "<branch> — <what>"/)
