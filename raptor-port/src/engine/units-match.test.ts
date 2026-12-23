@@ -1450,8 +1450,8 @@ it.each([
   ['1. 0900 TANKER', '1. TANKER'],
   ['1.09:00 TANKER', '1. TANKER'],
   // CHANGED 23 Dec 26. It used to expect '1.0900 TANKER': any figure and a point before a number made it a decimal, so a
-  // numbered line typed without its H kept its time among its words. It now expects the 0900 to be a time. NO RULING allows
-  // this yet: he is asked before it goes live (D4303).
+  // numbered line typed without its H kept its time among its words. It now expects the 0900 to be a time, as he
+  // ruled (D4471, 23 Dec 26): a number that opens the line numbers it.
   ['1.0900 TANKER', '1. TANKER'],
   ['T/O.0900', 'T/O.'],
   ['HELO 0900 .5 HRS', 'HELO .5 HRS'],
