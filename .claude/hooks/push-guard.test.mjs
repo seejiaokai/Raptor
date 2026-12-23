@@ -1162,6 +1162,9 @@ test('third 3: what is left running is seen where the launcher stands in $( … 
   assert.match(told(BY("bash -c 'x=$(" + TWO_FILES + " > o.txt 2>&1 &)'")), left)
   assert.equal(told('out=$(' + BY(TWO_FILES) + ')'), 'let through')
 })
+// The guard's advice, word for word. 'third 4' holds the guard to it; 'fifth 5' follows each sentence for real, in both shells, and names
+// the sentence beside the lines that follow it: new words here mean new lines there.
+const ADVICE = 'Keep each check in the foreground, started by its own name: the tool itself can put the whole command in the background. Several checks go behind one launcher as one quoted command, joined with &&, so that the first to fail ends it with its code; several test files written for node --test go to one node --test, which runs them side by side. A server a check needs is started in a call of its own, which the tool puts in the background, and stopped when the check has ended.'
 test('third 4: only what is really left running is called so: a check may start its own server, and wait for its own parts', () => {
   const at = c => told(c, 'Bash', world(), PORT)
   for (const c of ['npm run build; npx vite preview --port 4173 & npm run smoke:tracker; kill %1', 'npm run build\nnpx vite preview --port 4173 &\nsleep 5\nnpm run perf\nkill %1', 'npx vitest run src/a.test.ts; node server.mjs & sleep 1; kill %1', TWO_FILES + '; node server.mjs & sleep 1; kill %1',
@@ -1176,7 +1179,7 @@ test('third 4: only what is really left running is called so: a check may start 
     assert.match(at(BY("bash -c '" + c + "'")), /part of it goes on in the background/, c)
   // the way out it names is words, never code to paste: each wording of a wait lost a result or a check somewhere ('fifth 5' follows them for real)
   const advice = at(BY("bash -c '" + TWO_FILES + " &'")).split('given back while it runs. ')[1]
-  assert.match(advice, /^Keep each check in the foreground, started by its own name: [^]*each behind a launcher of its own, which says how each ended; several test files go to one node --test[^]*A server may keep its &, where ; and not && stands between a check and it\.$/)
+  assert.equal(advice, ADVICE)
   assert.doesNotMatch(advice, /[$"'`]|wait|exit/)
 })
 test('fourth 1: a & leaves all it closes running, piped or joined, however deep, and nothing else', async () => {
@@ -1209,14 +1212,46 @@ test('fourth 2: a step right after a brace is read, whatever joins it, in both s
 // ---- the fifth design (chat 568, D4340): "fifth <what>", each first shown failing. What a step stands in is said once, by `parse`, for both
 // shells; the folder goes back as the shell takes it back; the advice is words, never code ----
 test('fifth 1: a folder step is taken back where the shell takes it back, so a push after it is judged where it runs', () => {
-  // the typed folder's branch tracks main (the 17 Oct slip); the other worktree's does not. The stand-in must ask which folder: one that does not sees nothing.
-  const there = cwd => /other|deeper/.test(cwd ?? ''), w = { ...TRACKS_MAIN, branch: cwd => there(cwd) ? 'claude/other' : 'claude/job', config: (cwd, k) => there(cwd) ? null : TRACKS_MAIN.config(cwd, k) }
+  // the typed folder's branch tracks main (the 17 Oct slip); the other worktrees' do not. The stand-in must ask which folder: one that does not sees nothing.
+  const safe = cwd => /other|third/.test(cwd ?? ''), w = { ...TRACKS_MAIN, branch: cwd => safe(cwd) ? 'claude/other' : 'claude/job', config: (cwd, k) => safe(cwd) ? null : TRACKS_MAIN.config(cwd, k) }
   for (const [c, tool] of [['(cd ../other && git log -1); git push'], ['pushd ../other; git log -1; popd; git push'], ['cd ../other && git log -1; cd -; git push'], ['(cd ../other; (cd deeper; ls)); git push'],
+    // two hops, two folders kept, a ( … ) in a ( … )
+    ['cd ../other; cd ../one; cd ../third; cd -; git push'], ['pushd ../other; pushd ../third; popd; popd; git push'], ['(cd ../other; (cd ../third; ls)); git push'],
+    // what a ( … ) did to the folder before it and to the kept ones ends with it (chat 568's last edges)
+    ['cd ../other && (cd raptor-port && ls) && cd - && git push'], ['pushd ../other; (pushd ../third; ls); popd; git push'], ['pushd ../other; (popd; ls); popd; git push'],
     ['try { Push-Location ../other; git log -1 } finally { Pop-Location }; git push', 'PowerShell'], ['if (Test-Path ../other) { Push-Location ../other; git log -1; Pop-Location }; git push', 'PowerShell']])
     assert.match(told(c, tool, w, '/repo/one'), /would land on main/, c)
   // a push that really runs in the other folder still goes
   for (const [c, tool] of [['cd ../other && git push'], ['(cd ../other && git push)'], ['pushd ../other; git push; popd'], ['{ cd ../other; }; git push'], ['cd ../other; cd -; cd -; git push'], ['(cd ../other; (cd deeper; ls); git push)'],
+    // the folder before the last hop, the newest folder kept, the inner ( … ) giving back the outer one's folder
+    ['cd ../other; cd ../third; cd ../one; cd -; git push'], ['pushd ../other; pushd ../one; popd; git push'], ['(cd ../other; (cd ../one; ls); git push)'],
+    // popd is a move in Bash: `cd -` comes back from it
+    ['pushd ../other; popd; cd -; git push'],
     ['Push-Location ../other; git push', 'PowerShell'], ['if ($x) { Set-Location ../other }; git push', 'PowerShell']]) assert.equal(told(c, tool, w, '/repo/one'), 'let through', c)
+  // Windows PowerShell has no `cd -`: it says so and stays, so the push runs where the step before left it
+  assert.match(told('cd ../one; git log -1; cd -; git push', 'PowerShell', w, '/repo/other'), /would land on main/)
+  assert.equal(told('cd ../third; git log -1; cd -; git push', 'PowerShell', w, '/repo/one'), 'let through')
+})
+test('sixth 1: a folder held in a name is read for what the name holds, and one nobody can know is said to be so', () => {
+  const safe = cwd => /other/.test(cwd ?? ''), w = { ...TRACKS_MAIN, branch: cwd => safe(cwd) ? 'claude/other' : 'claude/job', config: (cwd, k) => safe(cwd) ? null : TRACKS_MAIN.config(cwd, k) }
+  // typed in the safe folder, run in the one that tracks main
+  for (const [c, tool] of [['W=/repo/one; cd "$W" && git push'], ['W=/repo/one; git -C "$W" push'], ['W=/repo/one; cd ${W} && git push'], ['ROOT=/repo; W="$ROOT/one"; cd "$W" && git push'], ['export W=/repo/one; pushd "$W"; git push'],
+    ["$w = '/repo/one'; git -C $w push", 'PowerShell'], ["$W = '/repo/one'; Set-Location $w; git push", 'PowerShell'], ['Set-Location -ErrorAction Stop /repo/one; git push', 'PowerShell'], ["$w = '/repo/one'; Push-Location -ea Stop -Path $w; git push", 'PowerShell']])
+    assert.match(told(c, tool, w, '/repo/other'), /would land on main/, c)
+  // and the other way round: typed in the folder that tracks main, run in the safe one
+  for (const [c, tool] of [['W=/repo/other; cd "$W" && git push'], ['W=/repo/other; git -C "$W" push'], ["$w = '/repo/other'; git -C $w push", 'PowerShell'], ['Set-Location -ErrorAction Stop /repo/other; git push', 'PowerShell']])
+    assert.equal(told(c, tool, w, '/repo/one'), 'let through', c)
+  // a folder nobody can know before the command runs: a push whose landing depends on it is refused in true words, with the way out
+  const LOST = /refused — where this push lands cannot be read\.\nWhy: it runs in a folder this guard cannot know before the command runs \("[^"]*"\), and [^\n]+\.\nName the branch, which is right in any folder:\n {2}git push origin HEAD:refs\/heads\/<this branch>$/
+  for (const [c, tool] of [['cd "$(git rev-parse --show-toplevel)" && git push'], ['cd "$WT" && git push'], ['git -C "$WT" push -u origin HEAD'], ['for d in a b; do cd "$d" && git push; done'], ['Set-Location $wt; git push', 'PowerShell'], ['git -C $env:WT push', 'PowerShell']])
+    for (const from of ['/repo/one', '/repo/other']) assert.match(told(c, tool, w, from), LOST, c)
+  // one that names its branch is right in any folder; a folder known again is read again; a push that sends nothing is not asked
+  for (const c of ['cd "$WT" && git push origin HEAD:refs/heads/claude/x', 'git -C "$WT" push origin claude/x', 'cd "$WT"; cd /repo/other; git push', 'cd "$WT" && git push --dry-run']) assert.equal(told(c, 'Bash', w, '/repo/one'), 'let through', c)
+  // a folder that is not there when the hook asks is no better known (the real reader looks; a stand-in that cannot look is believed)
+  const gone = { ...w, there: cwd => !/gone/.test(cwd) }
+  assert.match(told('cd ../gone; git push', 'Bash', gone, '/repo/other'), LOST)
+  assert.equal(told('cd ../gone && git push origin claude/x', 'Bash', gone, '/repo/other'), 'let through')
+  assert.equal(told('cd ../other && git push', 'Bash', gone, '/repo/one'), 'let through')
 })
 test('fifth 2: a loop is a loop in PowerShell too, however it is written: the whole of it goes in a script file', () => {
   const LOOPED = /it stands in a loop[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- "<the file>\.ps1"$/
@@ -1224,7 +1259,18 @@ test('fifth 2: a loop is a loop in PowerShell too, however it is written: the wh
     'foreach ($i in 1..4)\n{\n  ' + TWO_FILES + '\n}', '$files.ForEach({ ' + TWO_FILES + ' })', '$r = foreach ($i in 1..4) { ' + TWO_FILES + ' }', "foreach ($f in 'a.test.mjs','b.test.mjs') { node --test $f }", 'Get-ChildItem *.test.mjs | ForEach-Object { node --test $_.FullName }'])
     assert.match(told(c, 'PowerShell'), LOOPED, c)
   // what only follows a loop, or stands in another block, gets its line
-  for (const c of ['foreach ($i in 1..2) { echo $i }; ' + TWO_FILES, '1..3 | % { echo $_ }; & { ' + TWO_FILES + ' }', 'Measure-Command { ' + TWO_FILES + ' }', 'switch ($a) { 1 { ' + TWO_FILES + ' } }']) assert.match(told(c, 'PowerShell'), WHOLE, c)
+  for (const c of ['foreach ($i in 1..2) { echo $i }; ' + TWO_FILES, '1..3 | % { echo $_ }; & { ' + TWO_FILES + ' }', 'Measure-Command { ' + TWO_FILES + ' }', 'switch ($a) { 1 { ' + TWO_FILES + ' } }',
+    // a word that only looks like a loop's: the remainder sign, a quoted word, a word inside ( … ), the statement before (chat 568's last edges)
+    '$n = 5; if ($n % 2) { ' + TWO_FILES + ' }', 'if ($n % 7 -eq 0) { ' + TWO_FILES + ' }', "if ($name -eq 'do') { " + TWO_FILES + ' }', "if ($mode -match 'for') { " + TWO_FILES + ' }', 'if (Get-Alias foreach) { ' + TWO_FILES + ' }', "switch -Regex ($x) { 'for' { " + TWO_FILES + ' } }',
+    'do { echo x } while ($false); try{ ' + TWO_FILES + ' } finally { echo y }', 'do { echo x } while ($false); & { ' + TWO_FILES + ' }', '1..3 | % { }; & { ' + TWO_FILES + ' }']) assert.match(told(c, 'PowerShell'), WHOLE, c)
+  // and a loop stays one behind a name, a label, a ( … ) holding a block of its own, and a line end
+  for (const c of ['$r = 1..3 | % { ' + TWO_FILES + ' }', ':outer foreach ($i in 1..2) { ' + TWO_FILES + ' }', 'foreach ($x in (Get-ChildItem | Where-Object { $_.Name })) { ' + TWO_FILES + ' }', 'do\n{\n  ' + TWO_FILES + '\n}\nwhile ($x)', 'while ($x) { echo a }\nwhile ($y) { ' + TWO_FILES + ' }'])
+    assert.match(told(c, 'PowerShell'), LOOPED, c)
+  // Bash's other two loops
+  for (const c of ['until ' + TWO_FILES + '; do sleep 5; done', 'select f in a b; do ' + TWO_FILES + '; done']) assert.match(told(c), /it stands in a loop[^]*Put the command in a script file: [^]*-- bash "<the file>"$/, c)
+  // the script file ends as its last turn did, and the answer says so ('fifth 5' shows it for real)
+  for (const [c, tool] of [['for f in a b; do ' + TWO_FILES + '; done'], ['foreach ($i in 1..4) { ' + TWO_FILES + ' }', 'PowerShell']])
+    assert.match(told(c, tool), /lost among the others\. A loop ends as its last turn did: in the file, keep the result of each turn too, and end as failed where any failed\. Put the command in a script file/, c)
 })
 test('fifth 3: a PowerShell brace joined to its word opens a block all the same, and @{ and ${ stay part of theirs', () => {
   const LOOPED = /it stands in a loop[^]*Put the command in a script file/
@@ -1243,26 +1289,49 @@ test('fifth 4: a launcher sent to the background stays, in a script file too, un
   // counts as one a script file would leave, so no break of `leaves` alone shows here)
   assert.match(told(LOOPED + '; ' + BY("bash -c '" + BARE + TWO_FILES + " &'")), /First change the command: in "node --test [^"]*": part of it goes on in the background/)
 })
-test('fifth 5: what the advice names, followed for real in both shells, loses no failing check and lets none outlive its hold', { timeout: 120_000 }, async t => {
+test('fifth 5: each sentence of the advice, followed for real in both shells, ends as failed where a check failed, first or last, and leaves nothing running', { timeout: 140_000 }, async t => {
   const { spawn } = require_('node:child_process'), fs = require_('node:fs'), G = join(PORT, 'scripts/gatelock.mjs').replace(/\\/g, '/')
   const L = 'node "' + G + '" exec "claude/job — y" --why windows -- ', B = 'node --test bad.test.mjs ok.test.mjs', S = 'node --test slow.test.mjs ok.test.mjs'
-  async function one([shell, line, code, ended]) {
+  // The sentences the lines below follow. Where the guard's words change, 'third 4' fails first and this fails here: its lines are then
+  // written again from the new words, never left as they were.
+  const JOINED = 'Several checks go behind one launcher as one quoted command, joined with &&, so that the first to fail ends it with its code', ONE = 'several test files written for node --test go to one node --test, which runs them side by side',
+    SERVER = 'A server a check needs is started in a call of its own, which the tool puts in the background, and stopped when the check has ended', LOOP = 'A loop ends as its last turn did: in the file, keep the result of each turn too, and end as failed where any failed'
+  for (const said of [JOINED, ONE, SERVER]) assert.ok(ADVICE.includes(said), said)
+  for (const [c, tool] of [['for f in a b; do ' + B + '; done', 'Bash'], ['foreach ($f in 1, 2) { ' + B + ' }', 'PowerShell']]) assert.ok(told(c, tool).includes(LOOP), c)
+  /* One call as the tool makes it, in a shell of its own. `code`: how it must end; `mark`: whether the slow check ran to its end before the call came back
+     (true), or never started (false); `server`: one started first in a call of its own, still up when the check's call ends, then stopped. */
+  async function one([shell, line, code, mark, server]) {
     const dir = scripts(t, { 'bad.test.mjs': "import { test } from 'node:test'\ntest('bad', () => { throw Error('fails') })\n", 'ok.test.mjs': "import { test } from 'node:test'\ntest('ok', () => {})\n",
-      'slow.test.mjs': "import { test } from 'node:test'\nimport fs from 'node:fs'\ntest('slow', async () => { await new Promise(r => setTimeout(r, 3000)); fs.writeFileSync(process.env.MARK, '') })\n" }), box = scripts(t, {})
+      'slow.test.mjs': "import { test } from 'node:test'\nimport fs from 'node:fs'\ntest('slow', async () => { await new Promise(r => setTimeout(r, 3000)); fs.writeFileSync(process.env.MARK, '') })\n", 'server.mjs': 'setInterval(() => {}, 1000)\n',
+      // a loop as it is typed, and the same with each turn's result kept
+      'loop.sh': 'for f in bad slow; do node --test $f.test.mjs ok.test.mjs; done\n', 'kept.sh': 'R=0; for f in bad slow; do node --test $f.test.mjs ok.test.mjs || R=1; done; exit $R\n',
+      'loop.ps1': "foreach ($f in 'bad', 'slow') { node --test \"$f.test.mjs\" ok.test.mjs }\n", 'kept.ps1': "$r = 0; foreach ($f in 'bad', 'slow') { node --test \"$f.test.mjs\" ok.test.mjs; if ($LASTEXITCODE) { $r = 1 } }; exit $r\n" }), box = scripts(t, {})
     const env = { ...process.env, MARK: join(box, 'mark'), PC_WAIT_MS: '30000', RAPTOR_GATE_LOCK: join(box, 'lock'), RAPTOR_PC_RECORD: join(box, 'record'), RAPTOR_GATE_HISTORY: join(box, 'history') }
     for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'RAPTOR_LIGHT_TICKET']) delete env[k]
     assert.equal(told(line, shell, world(), dir), 'let through', line)
+    if (server) assert.equal(told('node server.mjs', shell, world(), dir), 'let through')
+    const up = server && spawn(process.execPath, ['server.mjs'], { cwd: dir, env, windowsHide: true, stdio: 'ignore' })
     const p = shell === 'Bash' ? spawn('bash', ['-c', line], { cwd: dir, env, windowsHide: true }) : spawn('powershell', ['-NoProfile', '-Command', line + '; exit $LASTEXITCODE'], { cwd: dir, env, windowsHide: true })
     let out = ''
     for (const s of [p.stdout, p.stderr]) s.on('data', d => { out += d })
-    const got = await new Promise(res => p.on('close', res))
-    // the slow check had ended when the command came back, and each launcher said how its own check ended
-    assert.ok(fs.existsSync(env.MARK), shell + ': ' + line + '\n' + out)
-    assert.deepEqual([got, [...out.matchAll(/gatelock: released \(the command exited (\d+)\)/g)].map(m => +m[1])], [code, ended], shell + ': ' + line + '\n' + out)
+    const got = await new Promise(res => p.on('close', res)), alive = up && up.exitCode === null && up.signalCode === null
+    if (up) { const ended = new Promise(res => up.on('close', res)); up.kill(); await ended }
+    assert.deepEqual([got, fs.existsSync(env.MARK), !!alive], [code, mark, !!server], shell + ': ' + line + '\n' + out)
   }
-  // several files to one node --test; several checks, each behind a launcher of its own: one failing first, one failing last
-  const lines = [[L + 'node --test bad.test.mjs slow.test.mjs ok.test.mjs', 1, [1]], [L + 'node --test slow.test.mjs ok.test.mjs bad.test.mjs', 1, [1]], [L + B + '; ' + L + S, 0, [1, 0]], [L + S + '; ' + L + B, 1, [0, 1]]]
-  const left = (process.platform === 'win32' ? ['Bash', 'PowerShell'] : ['Bash']).flatMap(shell => lines.map(l => [shell, ...l]))
+  const Q = (a, b) => L + '"' + a + ' && ' + b + '"'
+  const both = [
+    // ONE: several files to one node --test, the failing one first and last
+    [L + 'node --test bad.test.mjs slow.test.mjs ok.test.mjs', 1, true], [L + 'node --test slow.test.mjs ok.test.mjs bad.test.mjs', 1, true],
+    // JOINED: one launcher, one quoted command, the same words in both shells (the system's own shell reads the &&, so Windows PowerShell, which has none, need not)
+    [Q(B, S), 1, false], [Q(S, B), 1, true], [Q(S, 'node --test ok.test.mjs'), 0, true],
+    // SERVER: the check's call ends as the check did while the server is still up, and nothing holds the call open
+    [L + B, 1, false, true], [L + S, 0, true, true]]
+  // JOINED, as Bash also writes it: a launcher each, and each one's output in a file of its own (the habit that hid the launcher's own line)
+  const bash = [[L + B + ' > a.log 2>&1 && ' + L + S + ' > b.log 2>&1', 1, false], [L + S + ' > a.log 2>&1 && ' + L + B + ' > b.log 2>&1', 1, true],
+    // LOOP: as typed the file ends as its last turn did, though its first turn failed; with each turn's result kept it ends as failed
+    [L + 'bash loop.sh', 0, true], [L + 'bash kept.sh', 1, true]]
+  const ps = [[L + './loop.ps1', 0, true], [L + './kept.ps1', 1, true]]
+  const left = [...both.map(l => ['Bash', ...l]), ...bash.map(l => ['Bash', ...l]), ...(process.platform === 'win32' ? [...both, ...ps].map(l => ['PowerShell', ...l]) : [])]
   await Promise.all(Array.from({ length: 4 }, async () => { while (left.length) await one(left.shift()) }))
 })
 test('read 2.3: in a folder with no branch the chat is told to fill that in too', () => {

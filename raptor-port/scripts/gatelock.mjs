@@ -299,9 +299,10 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
    back to back by one chat would shut them out for as long as they last. */
 const freedFile = lock => join(process.env.RAPTOR_PC_RECORD || lock + '.record', 'freed')
 function freedAt(lock) {
-  // A file's time holds parts of a millisecond, the clock does not: unrounded, a mark made just now reads as still to come.
-  const at = Math.floor(statSync(freedFile(lock), { throwIfNoEntry: false })?.mtimeMs ?? NaN)
-  return at <= Date.now() && Date.now() - at < WAIT.settle ? at : null
+  // A file's time holds parts of a millisecond, the clock does not, and the two are read apart: a mark made just now can read as a
+  // millisecond or two still to come. Up to 20 ms ahead it counts as made now; further ahead it is no mark, as before.
+  const now = Date.now(), read = Math.floor(statSync(freedFile(lock), { throwIfNoEntry: false })?.mtimeMs ?? NaN), at = read > now && read - now <= 20 ? now : read
+  return at <= now && now - at < WAIT.settle ? at : null
 }
 export function releaseIfMine(lock = LOCK, pid = process.pid, record = true) {
   return release(lock, record, pid)

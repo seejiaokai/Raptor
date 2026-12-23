@@ -504,12 +504,16 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  const groups = []; const braces = []; let seen = []; let round = 0; let ahead = ''; let head = true; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
+  const groups = []; const braces = []; let seen = []; let round = 0; let ahead = ''; let deep = []; let head = true; let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
   const enter = (g) => { groups.push(g); seen.push(g); };
+  // Is the PowerShell block that opens here a loop's? By the first word of its statement (the word joined to the brace, where that is the
+  // first), or by a word of its own step. A quoted word and a word inside ( … ) name nothing (`if ($mode -eq 'for') {`), and % is the
+  // remainder sign anywhere but first (`if ($i % 2) {`). `deep`: how many ( were open where each word of the step ended.
+  const psLoop = () => PS_LOOPS.test(word && !lead && !round && !words.length ? word : ahead) || [...words, word].some((x, j) => x !== '%' && !(qs[j] ?? lead) && !(deep[j] ?? round) && PS_LOOPS.test(x));
   const endWord = (end) => {
     if (word || has) {
-      if (ps) { if (!round && !words.length) ahead = word; }
+      if (ps) { if (!round && !words.length) ahead = lead ? '' : word; deep.push(round); }
       else if (head && !lead) { if (OPENS.test(word)) enter({ k: word, loop: LOOPS.test(word) }); else if (CLOSES.test(word)) groups.pop(); }
       head &&= !lead && JOINS.test(word);
       ends.push(end); starts.push(at);
@@ -530,7 +534,7 @@ export function parse(cmd, tool) {
     if (left && steps.length) Object.assign(steps.at(-1), { left: true, leftAt: d });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
-    words = []; qs = []; subs = []; ends = []; starts = [];
+    words = []; qs = []; subs = []; ends = []; starts = []; deep = [];
   };
   const newStep = (at) => { stepStart = at; pipeIn = nextPipe; seen = [...groups]; };
   const recorded = () => st.some((e) => e.start >= 0);
@@ -594,13 +598,15 @@ export function parse(cmd, tool) {
       const piped = c === '|' && s[i + 1] !== '|';                         // a single | hands this step on to the next
       const left = !ps && c === '&' && s[i + 1] !== '&';                   // a single & sends it to the background
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
-      endStep(at, piped, left, !left); newStep(i + 1); continue;
+      // The call sign & outside ( … ) starts a statement with no word of its own: the block behind it (`& { … }`) is nobody's loop.
+      // Every other statement puts its own first word in `ahead`'s place.
+      endStep(at, piped, left, !left); newStep(i + 1); if (!round) ahead = ''; continue;
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
     if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
     // PowerShell's own rule: a { opens a block wherever it stands, but for @{ (a table) and ${ (a name). `ahead` is the first word of the
     // statement the block belongs to, kept over the ( … ) and the line end between them: `for ($i = 0; …) {`, and a { on a line of its own.
-    if (ps && c === '{') { const block = !/[@$]$/.test(word) && { k: c, loop: [ahead, word, ...words].some((x) => PS_LOOPS.test(x)) }; braces.push(block); if (block) { endStep(i, false); enter(block); newStep(i + 1); continue; } }
+    if (ps && c === '{') { const block = !/[@$]$/.test(word) && { k: c, loop: psLoop() }; braces.push(block); if (block) { endStep(i, false); enter(block); newStep(i + 1); continue; } }
     else if (ps && c === '}' && braces.pop()) { endStep(i, false); groups.pop(); newStep(i + 1); continue; }
     if (c === '(' || c === ')') { endWord(i); if (ps) round = Math.max(0, round + (c === '(' ? 1 : -1)); else if (c === '(') enter({ k: c, loop: false }); else if (groups.at(-1)?.k === '(') groups.pop(); continue; }
     if (/\s/.test(c)) { endWord(i); continue; }

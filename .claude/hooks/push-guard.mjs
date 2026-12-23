@@ -26,6 +26,7 @@ import { basename, resolve, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
@@ -44,6 +45,15 @@ const nativePath = (p) => (process.platform === 'win32' ? String(p).replace(/^\/
 const MOVE = /^(cd|pushd|push-location|chdir|set-location|sl)$/i, KEEPS = /^push/i, BACK = /^(popd|pop-location)$/i;
 const SHELL = /^(bash|sh|zsh|pwsh|powershell|cmd)(\.exe)?$/i;
 const isGit = (w) => /^git(\.exe)?$/i.test(basename(w || ''));
+/** A word read for what its names hold: `$NAME` and `${NAME}` an earlier step of the same command set are filled in; one it did not set
+ *  stays as written (PowerShell's names ignore case, and are kept in small letters). */
+const filler = (vars, ps) => (x) => String(x).replace(/\$\{?([A-Za-z_]\w*)\}?/g, (m, n) => (Object.hasOwn(vars, n = ps ? n.toLowerCase() : n) ? vars[n] : m));
+/** The folder a typed word names, from the folder it is typed in. `~` is the home folder, to both shells. */
+const folderFrom = (here, word) => { const to = nativePath(/^~(?=[\\/]|$)/.test(word) ? homedir().replace(/\\/g, '/') + word.slice(1) : word); return !here || isAbsolute(to) ? to : resolve(here, to); };
+/* A folder's name that still holds a value made while the command runs: nobody can know that folder before it does. */
+const UNREAD = /[$`]/;
+/* PowerShell's options that take a word of their own: what follows one is its value, no folder (`Set-Location -ErrorAction Stop <path>`). */
+const PS_VALUED = /^-(?:ErrorAction|ea|ErrorVariable|ev|WarningAction|wa|WarningVariable|wv|InformationAction|infa|InformationVariable|iv|OutVariable|ov|OutBuffer|ob|PipelineVariable|pv|StackName)$/i;
 /** What a step that only sets variables sets: `B=main`, `export CI=1 B=main`, `declare -x B=main`, PowerShell's `$B = 'main'` —
  *  [name, value] of each, or null. */
 function assignments(w) {
@@ -80,7 +90,9 @@ function launcherAt(w, here) {
    No fault: what a script file does beyond those two; a name or value made while running, the number a `wait` is given among them; a
    fourth level; an alias, a function, a sourced file; one more round that ends in a true answer. */
 /** Every step with the folder it runs in, and all that stands around it. A `cd` (or Set-Location) moves the folder for the steps after
- *  it, until the shell takes it back: where its ( … ) ends, at `popd` (or Pop-Location), at `cd -`.
+ *  it, until the shell takes it back: where its ( … ) ends, at `popd` (or Pop-Location), at Bash's `cd -` (Windows PowerShell has none).
+ *  The folder a step names is read for what its names hold (`W=…; cd "$W"`); one nobody can know before the command runs is said to be
+ *  so, where a push's landing depends on it (`destinations`), never taken for the hook's own.
  *  What a step gives another program to run is read as a step of its own: a shell's command (`bash -c "…"`, `powershell -Command
  *  "…"`), the words after the launcher's `--`, the text inside `$( … )`. Around it (every rule reads these, and nothing else):
  *  - `vars`: what `$NAME` holds in its text; `set`: the settings it is started with, those typed in front of it at any level too.
@@ -92,9 +104,10 @@ function launcherAt(w, here) {
 function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false } = {}) {
   const out = [], ps = /powershell/i.test(tool || ''), all = parse(cmd, tool), amp = leftRunning(all, tool)
   const known = { ...vars }
-  // The folder: `before` is where `cd -` goes back to, `kept` what popd does, `shells` the folder each open ( … ) began in.
-  let here = cwd, before = cwd
-  const kept = [], shells = []
+  // The folder: `before` is where Bash's `cd -` goes back to, `kept` what popd does. The three are one thing: `shells` holds them as
+  // each open ( … ) found them, and its end puts them back whole.
+  let here = cwd, before = cwd, kept = []
+  const shells = [], fill = filler(known, ps)
   /* One step's words. `more`: what the launcher in front of them adds. */
   function read({ w, q, sub = [], pipeIn, ends, starts, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, whole = true }) {
     const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, ...more })); return depth < 3 }
@@ -103,7 +116,7 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
     const assigned = whole ? assignments(w) : null, program = whole && ps ? programSetting(w) : null
-    for (const [name, value] of assigned ?? []) known[ps ? name.toLowerCase() : name] = value
+    for (const [name, value] of assigned ?? []) known[ps ? name.toLowerCase() : name] = fill(value)
     if (program) known['env:' + program.toLowerCase()] = '1'
     const set = { ...known, ...front }
     if (!assigned) for (const m of w.slice(0, commandIndex(w)).map((x) => /^([A-Za-z_]\w*)=([^]*)$/.exec(x))) if (m) set[/^ci$/i.test(m[1]) ? 'CI' : m[1]] = m[2]
@@ -117,12 +130,15 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
     const step = { w, q, place, launcher, set, vars: { ...known }, seg: w.join(' '), cwd, ps, typedKey, pipeIn: pipeIn || '', member: process.env.RAPTOR_GATE_HOLDER,
       left: left || (given || !!launcher) && startsAndLeaves(w, commandIndex(w)), leaves: leaves || left, original: depth === 0 && whole ? { cmd, ends } : null }
     if (typedKey) return out.push(step)
-    if (whole && BACK.test(w[0])) { here = kept.pop() ?? here; return }
+    // popd goes to the newest folder kept, and in Bash that is a move like any other: `cd -` then comes back from it
+    if (whole && BACK.test(w[0])) { if (kept.length) [here, before] = [kept.pop(), here]; return }
     if (whole && MOVE.test(w[0])) {
-      const target = w.slice(1).find((x) => !/^-./.test(x));
+      // the folder it names: the first word that is no option and no option's value, read for what its names hold
+      const named = w.slice(1).find((x, j, a) => !/^-./.test(x) && !(ps && PS_VALUED.test(a[j - 1] ?? ''))), target = named && fill(named)
       if (KEEPS.test(w[0])) kept.push(here)
-      if (target === '-') [here, before] = [before, here]
-      else if (target) [here, before] = [!here || isAbsolute(nativePath(target)) ? nativePath(target) : resolve(here, target), here]
+      // Windows PowerShell has no `cd -`: it says so and stays where it is
+      if (target === '-') { if (!ps) [here, before] = [before, here] }
+      else if (target) [here, before] = [folderFrom(here, target), here]
       return
     }
     if (w[0] === 'eval' && w.length > 1 && inner(w.slice(1).join(' '), tool, { vars: known, place: outside ?? { no: 'the step stands inside eval' } })) return
@@ -143,9 +159,9 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
     out.push(step)
   }
   for (const [n, one] of all.entries()) {
-    // a ( … ) that has ended takes its folder steps with it
-    while (shells.length && !one.in.includes(shells.at(-1)[0])) here = shells.pop()[1]
-    for (const g of one.in) if (g.k === '(' && !shells.some(([x]) => x === g)) shells.push([g, here])
+    // a ( … ) that has ended takes its folder steps with it: the folder, the one before it and the kept ones, whole
+    while (shells.length && !one.in.includes(shells.at(-1)[0])) [, here, before, kept] = shells.pop()
+    for (const g of one.in) if (g.k === '(' && !shells.some(([x]) => x === g)) shells.push([g, here, before, [...kept]])
     read(one, { place: outer, launcher, left: left || given && amp.has(n), leaves: leaves || amp.has(n) })
   }
   return out;
@@ -156,18 +172,18 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
 function pushOf(step) {
   const w = step.w; const gi = w.findIndex(isGit);
   if (gi < 0) return null;
+  // a variable an earlier step set is read for what it holds ($B, ${B}), in the push's own words and in the folder -C names; one it
+  // did not set stays as written
+  const fill = filler(step.vars || {}, step.ps);
   let i = gi + 1; let cwd = step.cwd; const cfg = {};
   while (i < w.length && w[i].startsWith('-')) {
-    if (w[i] === '-C') { cwd = cwd ? resolve(cwd, nativePath(w[i + 1] || '')) : nativePath(w[i + 1] || ''); i += 2; }
+    if (w[i] === '-C') { cwd = folderFrom(cwd, fill(w[i + 1] || '')); i += 2; }
     else if (/^--(git-dir|work-tree|namespace|exec-path|super-prefix)$/.test(w[i])) i += 2;   // options whose value is a word of its own
     else if (w[i] === '-c') { const kv = w[i + 1] || ''; const e = kv.indexOf('='); if (e > 0) cfg[kv.slice(0, e).toLowerCase()] = kv.slice(e + 1); i += 2; }
     else i += 1;
   }
   if (w[i] !== 'push') return null;
-  const flags = []; const pos = []; const q = step.q || []; const vars = step.vars || {};
-  // a variable an earlier step set is read for what it holds ($B, ${B}); one it did not set stays as written
-  const key = (n) => (step.ps ? n.toLowerCase() : n);
-  const fill = (x) => x.replace(/\$\{?([A-Za-z_]\w*)\}?/g, (m, n) => (key(n) in vars ? vars[key(n)] : m));
+  const flags = []; const pos = []; const q = step.q || [];
   for (let j = i + 1; j < w.length; j++) {
     const a = fill(w[j]);
     if (!q[j] && REDIRECT.test(a)) break;                                   // a redirect ends the push's words
@@ -191,6 +207,10 @@ function destinations(p, deps) {
   if (/:(refs\/)?(heads\/)?(main|master)(?=["'\s)`]|$)/.test(p.seg)) return { refuse: 'the push names main as its target' };
   const cur = deps.branch(p.cwd);
   const config = (k) => (k.toLowerCase() in p.cfg ? p.cfg[k.toLowerCase()] : deps.config(p.cwd, k));
+  // Where a plain push lands is read from its folder's branch. A folder nobody can know before the command runs (its name still holds
+  // a value made while running, or it is not there yet) says nothing: asked all the same, git answered for the hook's own folder, without
+  // a word, and main was pushed. A push that names its branch is right in any folder.
+  const lost = !!p.cwd && (UNREAD.test(p.cwd) || !!deps.there && !deps.there(p.cwd));
   const dsts = [];
   if (p.refspecs.length) {
     // a target another command computes ($(git branch --show-current), $B) cannot be read here: from main, it is main
@@ -199,6 +219,7 @@ function destinations(p, deps) {
       r = r.replace(/^\+/, '');
       if (r === ':' || r.includes('*')) return { refuse: `the push "${r}" sends every matching branch, main among them` };
       let dst = r.includes(':') ? r.slice(r.indexOf(':') + 1) : r;
+      if ((dst === 'HEAD' || dst === '@') && lost) return { lost: `"${dst}" is that folder's branch` };
       if (dst === 'HEAD' || dst === '@') dst = cur || '';
       dst = dst.replace(/^(refs\/)?heads\//, '');
       if (!dst) continue;
@@ -208,6 +229,7 @@ function destinations(p, deps) {
     return { dsts };
   }
   // a bare push (or one naming only the remote): where git itself would send it
+  if (lost) return { lost: 'a plain push goes where that folder\'s branch points' };
   if (!cur) return { dsts: [] };                                            // not on a branch: git refuses by itself
   if (MAIN.test(cur)) return { refuse: `this checkout is on ${cur}, so a plain push lands on it` };
   const mode = (config('push.default') || 'simple').toLowerCase();
@@ -224,6 +246,12 @@ function destinations(p, deps) {
 function pushVerdict(p, deps) {
   if (p.flags.some((f) => f === '--dry-run' || f === '-n')) return null;
   const d = destinations(p, deps);
+  if (d.lost) return { refuse: [
+    'PUSH GUARD ([PUSH-LOCK-GUARD], D976): refused — where this push lands cannot be read.',
+    `Why: it runs in a folder this guard cannot know before the command runs ("${String(p.cwd).replace(/\\/g, '/')}"), and ${d.lost}.`,
+    'Name the branch, which is right in any folder:',
+    '  git push origin HEAD:refs/heads/<this branch>',
+  ].join('\n') };
   if (d.refuse) return { refuse: [
     'PUSH GUARD ([PUSH-LOCK-GUARD], D976): refused — this push would land on main.',
     `Why: ${d.refuse}.`,
@@ -357,7 +385,7 @@ function needAt(w, p, cwd, warn, seen) {
 /* The first words of a step that no launcher can start: the shell's own. */
 const SHELL_WORD = /^(?:source|\.|eval|exec|builtin|start-process|saps|start|iex|invoke-expression)$/i
 /* What to change, never code to change it with: three wordings of a wait each lost a result or a check in one shell, one kind of quotes or one script. */
-const LEFT = 'part of it goes on in the background after its shell has ended (a single &, or a start that does not wait), and the PC would be given back while it runs. Keep each check in the foreground, started by its own name: the tool itself can put the whole command in the background. Several checks go one after another, each behind a launcher of its own, which says how each ended; several test files go to one node --test, which runs them side by side. A server may keep its &, where ; and not && stands between a check and it'
+const LEFT = 'part of it goes on in the background after its shell has ended (a single &, or a start that does not wait), and the PC would be given back while it runs. Keep each check in the foreground, started by its own name: the tool itself can put the whole command in the background. Several checks go behind one launcher as one quoted command, joined with &&, so that the first to fail ends it with its code; several test files written for node --test go to one node --test, which runs them side by side. A server a check needs is started in a call of its own, which the tool puts in the background, and stopped when the check has ended'
 const CI_SET = 'CI is set in it, and with CI set a run hides itself from the count. Take CI out'
 const areSet = names => names.join(' and ') + (names.length > 1 ? ' are' : ' is') + ' set in front of '
 /** What a chat is given to run here all the same, one of three, and never a command put together from pieces:
@@ -385,7 +413,7 @@ function ownLine({ cmd, cwd, tool, all = [] }, step, facts, why) {
   if (no) return file(no)
   // Two things the launcher in front would not cover: a lock that is not the PC's, one hold a turn.
   if (own.length) return file(areSet(own) + 'it, and the launcher put there would take what is set too. In the file it stands behind the launcher, where only your check reads it')
-  if (loop) return file('it stands in a loop, so each turn would ask for the PC by itself, and a turn that gives up is lost among the others')
+  if (loop) return file('it stands in a loop, so each turn would ask for the PC by itself, and a turn that gives up is lost among the others. A loop ends as its last turn did: in the file, keep the result of each turn too, and end as failed where any failed')
   if (SHELL_WORD.test(lead)) return file(`"${lead}" is the shell's own word, and the launcher starts programs`)
   if (!named || !safe(facts.launcher)) return file('the folder\'s name holds a character a shell reads')
   const text = go + '; ' + cmd.slice(0, at) + say.front({ ...facts, why }) + ' ' + cmd.slice(at)
@@ -530,6 +558,7 @@ export const realDeps = {
   hasPC: port => {
     try { return !!JSON.parse(readFileSync(join(port,'package.json'),'utf8')).scripts?.pc } catch { return false }
   },
+  there: (cwd) => existsSync(cwd),
   branch: (cwd) => sh(cwd, 'git', ['symbolic-ref', '--short', '-q', 'HEAD']),
   top: (cwd) => sh(cwd, 'git', ['rev-parse', '--show-toplevel']),
   config: (cwd, key) => sh(cwd, 'git', ['config', '--get', key]),
