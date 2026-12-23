@@ -224,7 +224,10 @@ lands on the short form, which names the section here. The rulings behind each l
   let the light jobs finish, then start. Three seconds are left after each heavy check so that waiting light jobs get in. They keep
   the lock while their child is still running. Builds and browsers inside that command are part of its hold.
   Never take the checks lock by hand. To keep the PC from the first heavy check to the last, give `exec`
-  one quoted command after `--`, joining the checks with `&&`. If the next check depends on the result,
+  one quoted command of plain words after `--`, joining the checks with `&&`. The launcher refuses, before anything
+  runs, a quoted command that Windows' own shell would read otherwise than you typed it (a `'`, a pipe, a `;`, a line end, a `$NAME`,
+  a `cd` to another drive): put that one in a script file and give `exec` the file, or give the folder with `--in` (D4430).
+  If the next check depends on the result,
   give the PC back between checks. The next waits its turn or goes to GitHub (D4032). Checks in it that GitHub can
   run need a reason, as above: give `exec` the reason of its heaviest check.
   Before starting, the launcher records "starting", then records the command's process number (D4030).

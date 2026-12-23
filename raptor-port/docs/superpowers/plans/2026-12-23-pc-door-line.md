@@ -188,6 +188,36 @@ Words through the new start (`t-words.mjs`): 0 quiet differences; 4 refused alou
 - anything on GitHub or Linux;
 - the caret-escaping that would let a `.cmd` file take `%`.
 
+## After the read of those edges (chat 568): only what every shell reads alike, only a folder written out (D4340)
+
+Three seats read 5bb5e137d3, blind (`D:/raptor-work/568/edge-1.md` to `edge-3.md`), and found it short in the same two places again. A fresh
+Fable was asked for the cause, not the list (`568/fable3/design.md`), and Opus built it. **Where this differs from the sections after it, this
+one stands.**
+
+- **Cause A: the quoted command is read by a third language.** `exec … -- "A && B"` goes to the system's own shell. On Windows a `'` is a letter
+  there and a line end stops it: a failing test, or a second check that never ran, ended as 0, and the guard's own advice taught the form.
+  A list of the differences has no end. **The rule:** the launcher takes a quoted command only when it holds nothing but what every
+  shell reads alike (plain words, `"…"` words, `&&`, output to a file); all else is refused before anything waits or runs, the sign named,
+  with the way out (a script file). The same on Linux. Where PowerShell took the inner double quotes out, the answer says so.
+- **Found by the builder:** a `cd` to another drive in a quoted command. Windows' shell keeps a folder for each drive, so `cd C:/x && …` typed on D:
+  goes nowhere, says nothing, and the check runs in the wrong folder. Refused, naming `--in`.
+- **Cause B: the guard kept a belief where its reading ended:** a name's old value, a move that failed, `$(…)/..` folded away. **The rule:** a folder is
+  followed for a push only where it is written out in plain letters. From any other folder step on, a push that does not name its branch is
+  told to name it. A folder that is not there moves nothing, except before `&&`. A guess from names still decides only which script the
+  lock side reads.
+- **What stands behind the guard:** GitHub's own rule on `main` (nobody can bypass it) refuses a push of any commit whose checks are not green, a
+  forced push and a deletion. A stray push can only publish work that is already green, without his word.
+- **Cause C:** a PowerShell block is a loop's by the words at its own bracket depth, so a loop inside `( … )` is one. The loop's answer no longer
+  says two opposite things.
+- **Measured** (the designer's runs): 19,619 typed commands, no answer moved; the launcher typed 521 times, twice with a quoted command, neither
+  refused; of 121 plain pushes 112 follow a folder written out, none a name.
+- **Tests, over the families:** 'cause A', 'cause A 2', 'sixth 1' (504 lines: every way a name comes to hold a folder by every way a push leans on it),
+  'sixth 2' in two files, 'fifth 2', 'third 4', 'fifth 5' (real runs in both shells). Seven failed on the code before. 23 parts taken out one at a time, 22
+  noticed; the last (`cd -` forgetting what was lost) changes no answer. **Expected answers that changed (D4303), under D4430:** 'sixth 1'
+  (new with 5bb5e137d3, never live) followed `W=…; cd "$W" && git push` and now has it refused once; `cd <a folder not there>; git push` was refused
+  and is judged where it stands.
+- **Left:** [PC-DOOR-GUARD-GAPS].
+
 ## After the read of that build (chat 568): a folder in a name is followed, and the exit code is the truth (D4340)
 
 Three seats read the build of the section after this one, blind (`D:/raptor-work/568/build-1.md` to `build-3.md`). The redesign held. Its edges

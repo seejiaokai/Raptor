@@ -230,8 +230,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   the same, use `gatelock.mjs exec "<branch> — <what>" -- <command>`, with `--why <reason>` before the `--` when GitHub could
   run it. It waits up to 5 minutes for the PC, then runs, releases the
   hold and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
-  not bash: `"cmd1 > f1; cmd2 > f2"` ran something else and reported a clean exit, 31 Oct 26 — for more than one
-  command, write them to a script and pass `-- bash <script>`). An interrupt starts no further check, records no pass
+  not bash: `"cmd1 > f1; cmd2 > f2"` ran something else and reported a clean exit, 31 Oct 26. Since 24 Dec 26 the
+  launcher takes such a string only where every shell reads it alike, plain words joined with `&&`, and refuses the rest
+  before it runs (D4430): write those to a script and pass `-- bash <script>`). An interrupt starts no further check, records no pass
   and exits 130; it releases the hold only once the command is confirmed stopped — otherwise it keeps it (trap (2) of
   "Three holds that outlast their command", below) — and a release it cannot confirm is said so, never announced as
   done ([PC-PLACES] step 4, piece 1). A run killed outright (a tool timeout, a stop) leaves a `holder-pid:` line the
