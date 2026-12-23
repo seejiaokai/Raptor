@@ -67,7 +67,11 @@ Tests that now expect the opposite (D4303), old and new, each with his ruling:
 
 ## The reads
 
+- **The hidden lines, half A, on the FIRST build** (chat 567, 23 Dec 26, before the redesign was run): everyday 96 of 100 at the right time, 3 silently early, 1 noted, none later; awkward 39 of 46 (4 more marked `?`), 4 silently given no in-time where the app's default is later than meant, 2 early, 1 given to a formation not meant. The files' fingerprints and the scorer, written before the run, are kept with them.
+
 ## Errors seen
+
+- `putback-marks.test.tsx`: 39 of 57 failed in a run of 129 files after the typed title came in (its first test ran out of its 20 seconds, the rest fell after it; the other 128 files passed, 3,524 tests). Alone, on the same code: 57 of 57. The crowded PC, not the code.
 
 ## What was not walked, and why
 
