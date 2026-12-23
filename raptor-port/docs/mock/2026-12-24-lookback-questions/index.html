@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seven questions from the night of 24 December</title>
+<meta name="claude:search" content="A page of seven questions about a flying-schedule app, each with pictures of the screen, two choices and a recommended one, answered by number and letter. Covers sign-offs that stay when a day changes, time off banked for a group, and shared inputs. Dark page with a phone and desktop switch for the pictures.">
+<style>
+:root{--bg:#0c0f13;--card:#14181e;--line:#2a313a;--ink:#eef2f6;--dim:#a9b4c0;--go:#4fc98a;--look:#ffd400;--blue:#5cc9ea}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:16px 16px 64px}
+h1{font-size:22px;line-height:1.25;margin:26px 0 10px}
+h2{font-size:19px;line-height:1.3;margin:0 0 8px}
+h3{font-size:17px;line-height:1.3;margin:28px 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+a{color:var(--blue)}
+.open{border:1px solid var(--go);border-radius:12px;padding:12px 14px;background:#12201a}
+.open p{margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:10px;align-items:center;padding:10px 0;margin-top:8px;border-bottom:1px solid var(--line)}
+.bar span{color:var(--dim)}
+.bar button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:0 16px;cursor:pointer}
+.bar button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:700}
+.q{scroll-margin-top:76px}
+.num{display:inline-block;background:var(--ink);color:#0c0f13;border-radius:7px;padding:1px 9px;font-weight:700;margin-right:8px}
+.choice{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px;margin:18px 0}
+.choice.rec{border:2px solid var(--go)}
+.tag{display:inline-block;color:var(--go);font-weight:700;margin-bottom:4px}
+.letter{font-weight:800;font-size:22px;margin-right:8px}
+.fact{border-left:0;margin:14px 0}
+.top{list-style:none;margin:10px 0 0;padding:0}
+.top li{padding:9px 0;border-top:1px solid #29483a}
+.top li a{display:block}
+figure+p,.pair+p{margin-top:16px}
+.hint{margin:12px 0 0;color:var(--dim)}
+.note{color:var(--dim);font-size:14px}
+.q+.q{border-top:1px solid var(--line);margin-top:44px;padding-top:6px}
+figure{margin:12px 0 0;min-width:0}
+figcaption{margin:0 0 6px;max-width:68ch}
+figcaption small{display:block;color:var(--dim);font-size:14px}
+.pic{display:block;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;cursor:zoom-in;max-width:100%}
+.pic img{display:block;width:100%;height:auto}
+.phone .d,.desk .m{display:none}
+.phone .pic{width:402px}
+.half{width:576px}
+.close{display:block;width:255px;max-width:100%;height:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:8px}
+.foot{color:var(--dim);font-size:14px;margin-top:32px}
+.pair{display:grid;gap:14px}
+@media(min-width:820px){.phone .pair{grid-template-columns:repeat(2,minmax(0,402px));gap:28px}.desk .choice .pair,.desk .pair:not(.wide):has(.d[style]){grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+.key{list-style:none;margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}
+.key li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.key b.s{justify-self:start}
+.s{display:inline-block;height:22px;min-width:44px;border-radius:5px;text-align:center;font-size:13px;line-height:22px;font-weight:800}
+.s.look{border:2px solid var(--look)}
+.s.fo{background:#1f5a38;border:1px solid #3fae6b;line-height:20px;color:#fff}
+.s.ho{background:#7cc796;color:#06210f}
+.s.no{background:#565e69;color:#12161b}
+.s.po{background:repeating-linear-gradient(45deg,#14181e 0 5px,#2b323b 5px 8px);color:#9aa5b1}
+.s.mk{background:linear-gradient(#7cc796,#7cc796) left bottom/8px 11px no-repeat #6f6b2c}
+.s.cl{background:#f0555f;color:#fff;min-width:24px}
+.shows{color:var(--dim)}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0 0}
+#big{position:fixed;inset:0;z-index:50;background:#06080b;overflow:auto;padding:64px 10px 24px}
+#big[hidden]{display:none}
+#big img{display:block;margin:0 auto;max-width:none}
+#big button{position:fixed;top:10px;right:10px;font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #fff;background:#14181e;color:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body class="phone">
+<main>
+<div class="open"><p><b>7 questions open.</b> Answer by number and letter, for example “1A”.</p>
+<ul class="top">
+<li><a href="#q1"><b>1.</b> Four signatures stay when they should clear: fix this first?</a> <span>Recommended: <b>A, yes, now, on its own.</b></span></li>
+<li><a href="#q2"><b>2.</b> You give OIL to eight people, and one was already deleted: what happens?</a> <span>Recommended: <b>A, the others still get theirs.</b></span></li>
+<li><a href="#q3"><b>3.</b> Someone files an input for several people, then takes themselves out: may they still change it?</a> <span>Recommended: <b>A, yes.</b></span></li>
+<li><a href="#q4"><b>4.</b> A scheduler adds someone, and whoever filed the input takes them off: is the scheduler told?</a> <span>Recommended: <b>A, yes, that scheduler alone.</b></span></li>
+<li><a href="#q5"><b>5.</b> After the cut-off, someone is taken off: is that a late change?</a> <span>Recommended: <b>A, no.</b></span></li>
+<li><a href="#q6"><b>6.</b> An input for ALL AVAIL alone is deleted: are the schedulers told?</a> <span>Recommended: <b>A, yes.</b></span></li>
+<li><a href="#q7"><b>7.</b> A day is signed but not published yet, and someone’s leave changes: do the names clear?</a> <span>Recommended: <b>A, yes, as on a published day.</b></span></li>
+</ul></div>
+
+<div class="bar" role="group" aria-label="Which pictures"><span>Pictures:</span><button type="button" data-size="phone" aria-pressed="true">Phone</button><button type="button" data-size="desk" aria-pressed="false">Desktop</button></div>
+<p class="hint"><b class="s look"></b> Yellow outline in a picture: look here. It is not part of the app. Tap a picture to enlarge it.</p>
+
+<section class="q" id="q1">
+<h1><span class="num">Question 1</span>Four signatures stay when they should clear: fix this first?</h1>
+<p><b>When it happens.</b> Friday is published. Hex is away on an overseas duty (OD), on one input with three others. You change the remark for Hex alone, so Hex now has a separate input. All four sign-off boxes are signed for the amendment. Then someone deletes Hex’s duty.</p>
+<p><b>How often.</b> Rarely, I expect: it takes those steps in that order.</p>
+<p><b>Today:</b> the four names stay, though a change like this should clear them. If you publish, the amendment goes out under those names, with Hex no longer away. Nobody signed for that. The same happens if Hex’s input is changed again instead of deleted.</p>
+<div class="pair wide">
+<figure>
+<figcaption><b>1. Signed:</b> four names, and Hex is away. <small>Real app.<span class="m"> The dashed line joins two places on the same page.</span></small></figcaption>
+<button class="pic m" style="width:372px" type="button"><img src="img/sig-before-phone.png" alt="Phone: the four sign-off names are filled in, and Hex is away"></button>
+<button class="pic d" style="width:1280px" type="button"><img src="img/sig-before-desk.png" alt="Desktop: the four sign-off names are filled in, and Hex is away"></button>
+</figure>
+<figure>
+<figcaption><b>2. Hex’s duty is deleted:</b> the four names are still there, and Hex is free. <small>Real app.</small></figcaption>
+<button class="pic m" style="width:372px" type="button"><img src="img/sig-after-phone.png" alt="Phone: the same four sign-off names are still filled in, and Hex is among the free crew"></button>
+<button class="pic d" style="width:1280px" type="button"><img src="img/sig-after-desk.png" alt="Desktop: the same four sign-off names are still filled in, and Hex is among the free crew"></button>
+</figure>
+</div>
+<div class="choice rec">
+<span class="tag">Recommended</span>
+<h2><span class="letter">A</span>Yes, fix it now, on its own</h2>
+<p>It is a small job, and it waits on nothing. After it, the names clear, and the four boxes are signed again.</p>
+<p><b>The cost:</b> one small round of checks of its own. For a while, the list behind “1 pending” will not say exactly why the names cleared. Those words come to you later, as a picture.</p>
+</div>
+<div class="choice">
+<h2><span class="letter">B</span>No, fix it with the other faults</h2>
+<p><b>The cost:</b> the other faults found on published days wait on two unfinished jobs. Until those are done, an amendment can go out with a change the four never signed for.</p>
+</div>
+</section>
+<section class="q" id="q2">
+<h1><span class="num">Question 2</span>You give OIL to eight people, and one was already deleted: what happens?</h1>
+<p><b>When it happens.</b> It is Monday. You give OIL for a busy weekend, Friday to Sunday, 17 to 19 July. You drag over eight people on the Leave War, tap “Grant OIL” and then “Give FO”. Ranger, one of the eight, was deleted on Saturday the 18th.</p>
+<p><b>How often.</b> Rarely, I expect: only when someone was deleted during the days you drag over.</p>
+
+<figure>
+<figcaption><b>Today:</b> Ranger gets OIL on the 18th and 19th too, after being deleted. That is wrong, and both choices stop it. <small>Real app.</small></figcaption>
+<button class="pic m" type="button"><img src="img/q1-today-phone.png" alt="Phone: Ranger's row shows FO on 17, 18 and 19 July"></button>
+<button class="pic d" type="button"><img src="img/q1-today-desk.png" alt="Desktop: Ranger's row shows FO on 17, 18 and 19 July"></button>
+</figure>
+
+<ul class="key" aria-label="What the colours mean">
+<li><b class="s fo">FO</b><span>A full day of OIL</span></li>
+<li><b class="s po">PO</b><span>Ranger is no longer in the squadron</span></li>
+</ul>
+
+<div class="choice rec">
+<span class="tag">Recommended</span>
+<h2><span class="letter">A</span>Everyone else gets the OIL, and Ranger gets Friday only</h2>
+<p>The window closes. A short note says who was left out. Its “Undo” takes back all the OIL just given.</p>
+<p><b>Why:</b> one press does all it can, and the note hides nothing.</p>
+<figure>
+<figcaption>After “Give FO”. <small>The grid is the real app with a trial fix. The note is drawn in, in the look of the one on Approvals.</small></figcaption>
+<button class="pic m" type="button"><img src="img/q1-a-phone.png" alt="Phone: seven people have FO on all three days, Ranger on Friday only, and a note with Undo says so"></button>
+<button class="pic d" type="button"><img src="img/q1-a-desk.png" alt="Desktop: seven people have FO on all three days, Ranger on Friday only, and a note with Undo says so"></button>
+</figure>
+</div>
+
+<div class="choice">
+<h2><span class="letter">B</span>Nobody gets anything until you leave Ranger’s two days out</h2>
+<p>The window stays open and says why.</p>
+<p><b>The cost:</b> seven people wait because of one who has left. Here you would need three more drags: the people above Ranger, the people below, and Ranger’s Friday.</p>
+<figure>
+<figcaption>After “Give FO”. <small>The window is the real app. The “Blocked:” note is the app’s own, with new words.</small></figcaption>
+<button class="pic m" type="button"><img src="img/q1-b-phone.png" alt="Phone: no OIL on the grid, the window open with a grey Blocked note naming Ranger"></button>
+<button class="pic d" type="button"><img src="img/q1-b-desk.png" alt="Desktop: no OIL on the grid, the window open with a grey Blocked note naming Ranger"></button>
+</figure>
+</div>
+
+<h3>The same with A or B: only Ranger’s two days are picked</h3>
+<p>There is nothing left to give, so the window stays open and says so.</p>
+<figure>
+<figcaption><small>The window is the real app. The note has new words.</small></figcaption>
+<button class="pic m" type="button"><img src="img/q1-none-phone.png" alt="Phone: Ranger, 18 to 19 July, with a grey Blocked note"></button>
+<button class="pic d half" type="button"><img src="img/q1-none-desk.png" alt="Desktop: Ranger, 18 to 19 July, with a grey Blocked note"></button>
+</figure>
+</section>
+<section class="q" id="q3">
+<h1><span class="num">Question 3</span>Someone files an input for several people, then takes themselves out: may they still change it?</h1>
+<p><b>When it happens.</b> Now and then. Ranger (a member) files Thursday’s brief for four people, Ranger included. Saber (a scheduler) adds Outlaw. Then Ranger can’t go, and presses “Take me out”.</p>
+<figure>
+<figcaption><b>Today:</b> once Saber adds someone, Ranger can no longer change or delete the brief for everyone. There is no Delete, and the window says why. <small>Real app, as Ranger sees it before pressing “Take me out”.</small></figcaption>
+<button class="pic m" style="width:390px" type="button"><img src="img/q3-today-phone.png" alt="Phone: Ranger’s window on the brief: Outlaw is picked, there is no Delete, and a line says a scheduler has changed who is in this"></button>
+<button class="pic d" style="width:442px" type="button"><img src="img/q3-today-desk.png" alt="Desktop: Ranger’s window on the brief: Outlaw is picked, there is no Delete, and a line says a scheduler has changed who is in this"></button>
+</figure>
+<p>You have already decided that this lock goes, so Ranger will be able to change or delete the brief again. This question is only about after Ranger is out of it.</p>
+<div class="choice rec">
+<span class="tag">Recommended</span>
+<h2><span class="letter">A</span>Yes, Ranger may still change or delete it</h2>
+<p><b>Why:</b> Ranger arranged it. Today Ranger keeps this right too, unless a scheduler had added someone.</p>
+<p><b>The cost:</b> if a brief like this is on a weekend or holiday, Ranger still answers its OIL question, without going. If only one person is left, that person answers.</p>
+</div>
+<div class="choice">
+<h2><span class="letter">B</span>No, it passes to Saber</h2>
+<p>This is what happens today, because Saber added someone. Saber gets the OIL question too.</p>
+<p><b>The cost:</b> Ranger may not notice. The “Take only me out” button you approved for the delete warning would quietly take this right away.</p>
+</div>
+</section>
+<section class="q" id="q4">
+<h1><span class="num">Question 4</span>A scheduler adds someone, and whoever filed the input takes them off: is the scheduler told?</h1>
+<p><b>When it happens.</b> Now and then. Ranger (a member) files a brief. Saber (a scheduler) adds Outlaw, because Outlaw is needed there. Ranger takes Outlaw off.</p>
+<p><b>Today:</b> the app stops Ranger from doing this. You have already decided that this lock goes. After that, Outlaw would be told, and Saber would not.</p>
+<div class="pair">
+<figure>
+<figcaption><b>Outlaw’s bell</b> says so. <small>Real app. Here Ranger had added Outlaw, because the lock still stops the other case.</small></figcaption>
+<button class="pic m" style="width:394px" type="button"><img src="img/q4-outlaw-phone.png" alt="Phone: Outlaw’s bell reads Range safety brief, You were taken off, Ranger"></button>
+<button class="pic d" style="width:356px" type="button"><img src="img/q4-outlaw-desk.png" alt="Desktop: Outlaw’s bell reads Range safety brief, You were taken off, Ranger"></button>
+</figure>
+<figure>
+<figcaption><b>Saber’s bell</b> says nothing. <small>Real app, at the same moment.</small></figcaption>
+<button class="pic m" style="width:394px" type="button"><img src="img/q4-saber-phone.png" alt="Phone: Saber’s bell reads Nothing new"></button>
+<button class="pic d" style="width:356px" type="button"><img src="img/q4-saber-desk.png" alt="Desktop: Saber’s bell reads Nothing new"></button>
+</figure>
+</div>
+<div class="choice rec">
+<span class="tag">Recommended</span>
+<h2><span class="letter">A</span>Yes, Saber alone gets one bell line</h2>
+<p><b>Why:</b> being told takes the place of the lock. Saber is also told if Ranger takes everyone off first and then deletes the brief.</p>
+<p><b>The cost:</b> one more bell line.</p>
+<figure>
+<figcaption>Saber’s bell with A. <small>A sketch: one line drawn on the real app. If you pick A, it is drawn properly for you before it is built.</small></figcaption>
+<button class="pic m" style="width:394px" type="button"><img src="img/q4-a-phone.png" alt="Phone: Saber’s bell with one new line: Range safety brief, Outlaw taken off, Ranger"></button>
+<button class="pic d" style="width:356px" type="button"><img src="img/q4-a-desk.png" alt="Desktop: Saber’s bell with one new line: Range safety brief, Outlaw taken off, Ranger"></button>
+</figure>
+</div>
+<div class="choice">
+<h2><span class="letter">B</span>No, Saber is not told</h2>
+<p><b>The cost:</b> Saber finds out only on the next look at that day. That may be too late.</p>
+</div>
+</section>
+<section class="q" id="q5">
+<h1><span class="num">Question 5</span>After the cut-off, someone is taken off: is that a late change?</h1>
+<p><b>When it happens.</b> Now and then. The late cut-off for inputs has passed. Ranger filed Wednesday’s brief, and now takes Hex off it.</p>
+<p>You have already decided that when a member changes an input late, a LATE mark that a scheduler hid comes back. This asks if taking someone off counts as such a change.</p>
+<div class="choice rec">
+<span class="tag">Recommended</span>
+<h2><span class="letter">A</span>No, taking someone off never touches LATE</h2>
+<p>This is how it works today, so there is nothing to build.</p>
+<p><b>Why:</b> nobody left in the brief did anything late.</p>
+<div class="pair">
+<figure>
+<figcaption><b>Filed late, and Saber hid the mark:</b> it stays hidden. <small>Real app, after Hex is taken off. Only the scheduler’s board shows this dim LATE. The week shows none.</small></figcaption>
+<button class="pic m" style="width:372px" type="button"><img src="img/q5-hidden-phone.png" alt="Phone: the brief on the board with a dim, hidden LATE mark"></button>
+<button class="pic d" style="width:660px" type="button"><img src="img/q5-hidden-desk.png" alt="Desktop: the brief on the board with a dim, hidden LATE mark"></button>
+</figure>
+<figure>
+<figcaption><b>Filed on time:</b> it stays on time. <small>Real app, after Hex is taken off.</small></figcaption>
+<button class="pic m" style="width:372px" type="button"><img src="img/q5-ontime-phone.png" alt="Phone: the brief on the board with no LATE mark"></button>
+<button class="pic d" style="width:660px" type="button"><img src="img/q5-ontime-desk.png" alt="Desktop: the brief on the board with no LATE mark"></button>
+</figure>
+</div>
+<p><b>The cost:</b> no LATE mark tells Saber that someone was taken off late.</p>
+</div>
+<div class="choice">
+<h2><span class="letter">B</span>Yes, it counts as late</h2>
+<p>A mark Saber hid comes back. A brief filed on time turns LATE for everyone left in it.</p>
+<figure>
+<figcaption>Both briefs would look like this. <small>Real app, with the LATE mark switched on to show it.</small></figcaption>
+<button class="pic m" style="width:372px" type="button"><img src="img/q5-showing-phone.png" alt="Phone: the brief on the board with an amber LATE mark"></button>
+<button class="pic d" style="width:660px" type="button"><img src="img/q5-showing-desk.png" alt="Desktop: the brief on the board with an amber LATE mark"></button>
+</figure>
+<p><b>The cost:</b> people who changed nothing read LATE, and Saber has to hide it again each time.</p>
+</div>
+<p><small class="note">These pictures show the schedule. The List on the Inputs page shows LATE on a brief filed late, even when Saber has hidden the mark on the schedule.</small></p>
+</section>
+<section class="q" id="q6">
+<h1><span class="num">Question 6</span>An input for ALL AVAIL alone is deleted: are the schedulers told?</h1>
+<p><b>When it happens.</b> Now and then. Ranger (a member) files Friday’s sports for ALL AVAIL, with nobody named, then deletes it.</p>
+<p><b>Today:</b> nobody is told. You have already decided that the schedulers are told when an input for several people is deleted. This asks if ALL AVAIL alone counts too.</p>
+<div class="choice rec">
+<span class="tag">Recommended</span>
+<h2><span class="letter">A</span>Yes, they get a bell line too</h2>
+<p><b>Why:</b> sports for the whole squadron are no longer on that day.</p>
+<p><b>The cost:</b> when Saber deletes one in ordinary work, every other scheduler’s bell rings too.</p>
+<figure>
+<figcaption>Saber’s bell with A. <small>A sketch: one line drawn on the real app. If you pick A, it is drawn properly for you before it is built.</small></figcaption>
+<button class="pic m" style="width:394px" type="button"><img src="img/q6-a-phone.png" alt="Phone: Saber’s bell with one new line: Squadron sports, Deleted for ALL AVAIL, Ranger"></button>
+<button class="pic d" style="width:356px" type="button"><img src="img/q6-a-desk.png" alt="Desktop: Saber’s bell with one new line: Squadron sports, Deleted for ALL AVAIL, Ranger"></button>
+</figure>
+</div>
+<div class="choice">
+<h2><span class="letter">B</span>No, as today</h2>
+<p><b>The cost:</b> no scheduler hears that the sports are off.</p>
+</div>
+</section>
+<section class="q" id="q7">
+<h1><span class="num">Question 7</span>A day is signed but not published yet, and someone’s leave changes: do the names clear?</h1>
+<p><b>When it happens.</b> On Thursday, all four sign-off boxes for Friday are signed. Friday is not published yet. That evening Hex’s leave is deleted. Then Saber (a scheduler) publishes Friday.</p>
+<p><b>How often.</b> Now and then, I expect: only when an input changes between signing and publishing.</p>
+<p><b>Today:</b> the four names stay, and Friday goes out under them. The same happens if someone’s leave or overseas duty is changed, or if a member files new leave. A change to the schedule itself, such as moving a meeting, does clear the names.</p>
+<p><b>How this differs from question 1.</b> That one is about a day already published. This one is about a day not published yet.</p>
+<p><b>What you decided before.</b> In September you first said that a change in who is available should never clear the names. You then changed that for published days. A yes here would do the same for inputs on days not published yet.</p>
+<div class="pair wide">
+<figure>
+<figcaption><b>1. Signed, not published:</b> four names, and Hex is on leave. <small>Real app.<span class="m"> The dashed line joins two places on the same page.</span></small></figcaption>
+<button class="pic m" style="width:372px" type="button"><img src="img/q7-before-phone.png" alt="Phone: the four sign-off names are filled in on a day not published yet, and Hex is on leave"></button>
+<button class="pic d" style="width:1280px" type="button"><img src="img/q7-before-desk.png" alt="Desktop: the four sign-off names are filled in on a day not published yet, and Hex is on leave"></button>
+</figure>
+<figure>
+<figcaption><b>2. Hex’s leave is deleted:</b> the four names are still there, and Hex is free. <small>Real app.</small></figcaption>
+<button class="pic m" style="width:372px" type="button"><img src="img/q7-after-phone.png" alt="Phone: the same four sign-off names are still filled in, and Hex is among the free crew"></button>
+<button class="pic d" style="width:1280px" type="button"><img src="img/q7-after-desk.png" alt="Desktop: the same four sign-off names are still filled in, and Hex is among the free crew"></button>
+</figure>
+</div>
+<div class="choice rec">
+<span class="tag">Recommended</span>
+<h2><span class="letter">A</span>Yes, clear them, as on a published day</h2>
+<p><b>Why:</b> the four sign for the day as it goes out. If an input shown on the day is added, changed or deleted, the four sign again. If that is put back, the names return. Answering an OIL question that was still open when they signed leaves the names, as you decided.</p>
+<p><b>Inputs only.</b> On a day not published yet, a CAT change, a posting or hiding a warning would still leave the names.</p>
+<p><b>The cost:</b> more signing again. A day signed early may need its four names again each time someone files or changes an input on it, even if a leave is only made longer. No list shows only what changed since the four signed. The list behind “6 changes” shows all the day’s changes.</p>
+</div>
+<div class="choice">
+<h2><span class="letter">B</span>No, as today</h2>
+<p><b>The cost:</b> a day can go out with a change the four never signed for.</p>
+</div>
+</section>
+
+<hr>
+<section>
+<h1>Nothing to choose: what will look different</h1>
+<p>This is how the screen will look once these faults are fixed. Tell me only if something looks wrong to you.</p>
+<p>The example: Vandal is on MAIN and on SPARE of the same Saturday morning SC shift. The day is published. Vandal earns half a day of OIL, for MAIN.</p>
+<ul class="key" aria-label="What the colours mean">
+<li><b class="s mk"></b><span>Small green mark at the left end of a name: earns OIL. Half as tall as the name: half a day.</span></li>
+<li><b class="s ho">HO</b><span>In OIL Earn: earns half a day</span></li>
+<li><b class="s no">—</b><span>In OIL Earn: earns nothing</span></li>
+<li><b class="s cl">c</b><span>Red: the person is in two places at once</span></li>
+</ul>
+
+<h3>1. The SPARE row is cancelled: its green mark goes</h3>
+<div class="pair">
+<figure>
+<figcaption><b>Today:</b> the cancelled SPARE still wears the green mark. <small>Real app. Close up first, then the board.</small></figcaption>
+<img class="close" src="img/close-cx-before.png" alt="Close up, today: a green mark at the left end of the cancelled Vandal puck">
+<button class="pic m" type="button"><img src="img/edge-cx-before-phone.png" alt="Phone, today: the cancelled SPARE puck has a green mark"></button>
+<button class="pic d" type="button"><img src="img/edge-cx-before-desk.png" alt="Desktop, today: the cancelled SPARE puck has a green mark"></button>
+</figure>
+<figure>
+<figcaption><b>After:</b> only MAIN wears it. <small>Real app with the trial fix. Close up first, then the board.</small></figcaption>
+<img class="close" src="img/close-cx-after.png" alt="Close up, after: no green mark on the cancelled Vandal puck">
+<button class="pic m" type="button"><img src="img/edge-cx-after-phone.png" alt="Phone, after: the cancelled SPARE puck has no green mark"></button>
+<button class="pic d" type="button"><img src="img/edge-cx-after-desk.png" alt="Desktop, after: the cancelled SPARE puck has no green mark"></button>
+</figure>
+</div>
+
+<h3>2. In OIL Earn, a tap on that cancelled SPARE does no harm</h3>
+<div class="pair">
+<figure>
+<figcaption><b>Today:</b> the tap takes away the half day Vandal earned on MAIN. <small>Real app, after the tap.</small></figcaption>
+<button class="pic m" type="button"><img src="img/tap-cx-before-phone.png" alt="Phone, today: both Vandal pucks show a dash, and a note reads Vandal earns nothing from SC"></button>
+<button class="pic d" type="button"><img src="img/tap-cx-before-desk.png" alt="Desktop, today: both Vandal pucks show a dash, and a note reads Vandal earns nothing from SC"></button>
+</figure>
+<figure>
+<figcaption><b>After:</b> Vandal keeps the half day, and the note says why nothing changed. <small>Real app with the trial fix, after the tap.</small></figcaption>
+<button class="pic m" type="button"><img src="img/tap-cx-after-phone.png" alt="Phone, after: MAIN still shows HO, and a note says nothing changed for Vandal"></button>
+<button class="pic d" type="button"><img src="img/tap-cx-after-desk.png" alt="Desktop, after: MAIN still shows HO, and a note says nothing changed for Vandal"></button>
+</figure>
+</div>
+
+<h3>3. The SPARE is standing by, not cancelled: OIL Earn tells the truth</h3>
+<div class="pair">
+<figure>
+<figcaption><b>Today:</b> both read as earning nothing, though Vandal does earn half a day. <small>Real app, before any tap.</small></figcaption>
+<button class="pic m" type="button"><img src="img/earn-stand-before-phone.png" alt="Phone, today: both Vandal pucks show a dash"></button>
+<button class="pic d" type="button"><img src="img/earn-stand-before-desk.png" alt="Desktop, today: both Vandal pucks show a dash"></button>
+</figure>
+<figure>
+<figcaption><b>After:</b> both read HO. A tap on either switches the whole shift off or on, as now. <small>Real app with the trial fix, before any tap.</small></figcaption>
+<button class="pic m" type="button"><img src="img/earn-stand-after-phone.png" alt="Phone, after: both Vandal pucks show HO"></button>
+<button class="pic d" type="button"><img src="img/earn-stand-after-desk.png" alt="Desktop, after: both Vandal pucks show HO"></button>
+</figure>
+</div>
+
+<h3>4. What stays: a SPARE standing by keeps its green mark</h3>
+<p>Vandal earns on MAIN, and both rows are the same shift, so both keep the mark. Only a cancelled row loses it.</p>
+<figure>
+<figcaption><b>Today and after are the same.</b> <small>Real app with the trial fix.</small></figcaption>
+<button class="pic m" type="button"><img src="img/edge-stand-after-phone.png" alt="Phone: both Vandal pucks keep the green mark"></button>
+<button class="pic d" type="button"><img src="img/edge-stand-after-desk.png" alt="Desktop: both Vandal pucks keep the green mark"></button>
+</figure>
+</section>
+<p class="foot">The phone pictures were made on a PC at your iPhone’s size, so the letters may look slightly different on yours.</p>
+</main>
+
+<div id="big" role="dialog" aria-modal="true" aria-label="Larger picture" hidden><button type="button">Close</button><img alt=""></div>
+
+<script>
+(function () {
+  var body = document.body, big = document.getElementById('big'), pic = big.querySelector('img'), shut = big.querySelector('button'), from = null, y = 0
+  function size(s) {
+    body.className = s
+    document.querySelectorAll('.bar button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === s)) })
+  }
+  document.querySelectorAll('.bar button').forEach(function (b) { b.addEventListener('click', function () { size(b.dataset.size) }) })
+  if (window.innerWidth >= 820) size('desk')
+  function close() { big.hidden = true; body.style.overflow = ''; window.scrollTo(0, y); if (from) from.focus({ preventScroll: true }) }
+  document.querySelectorAll('.pic').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.querySelector('img'); from = b; y = window.scrollY
+      pic.src = i.src; pic.alt = i.alt
+      /* a phone picture fills the screen's width or more; a desktop one shows at its own size and scrolls */
+      var w = b.classList.contains('m') ? Math.max(window.innerWidth * 1.6, 402 * 1.4) : Math.max(window.innerWidth - 20, 940)
+      pic.style.width = Math.min(w, i.naturalWidth) + 'px'
+      big.hidden = false; big.scrollTop = 0; big.scrollLeft = 0; body.style.overflow = 'hidden'; shut.focus()
+    })
+  })
+  shut.addEventListener('click', close)
+  big.addEventListener('click', function (e) { if (e.target === big) close() })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !big.hidden) close() })
+})()
+</script>
+</body>
+</html>
