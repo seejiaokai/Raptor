@@ -1038,6 +1038,11 @@ test('read 2.1: one test file by its whole name is a small job wherever it stand
   const lock = { owner: 'claude/other — e2e\nstarted: ' + new Date().toISOString() + '\nholder-pid: ' + process.ppid, ageMs: 1000 }
   assert.match(at('npx vitest run --config D:/x/v.ts D:/x/a.test.ts', world({ lock })), /would not be counted beside it[^]*-- npx vitest run/, 'beside another check it still waits')
 })
+test('again 3.5: a test file named without its folder is part of a name to vitest, and may be many files', () => {
+  for (const c of ['CI=1 npx vitest run store.test.ts', 'npx vitest run --config D:/x/v.ts store.test.ts', 'npx vitest run --config D:/x/v.ts .test.ts'])
+    assert.match(told(c, 'Bash', world(), PORT), /would not be counted/, c)
+  for (const c of ['npx vitest run store.test.ts', 'CI=1 npx vitest run ./store.test.ts', 'CI=1 npx vitest run src/state/store.test.ts', 'for f in a b; do CI=1 npx vitest run "src/state/${f}.test.ts"; done']) assert.equal(told(c, 'Bash', world(), PORT), 'let through', c)
+})
 test('read 2.3: in a folder with no branch the chat is told to fill that in too', () => {
   assert.match(told(TWO_FILES, 'Bash', { ...world(), branch: () => null }), /Fill in <branch> \([^)]+\) and <what>; change nothing else:\n[^]*exec "<branch> — <what>"/)
   assert.match(told(TWO_FILES), /\. Fill in <what>; change nothing else/)

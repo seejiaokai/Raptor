@@ -235,7 +235,8 @@ function needAt(w, p, cwd, warn, seen) {
     // A folder, part of a name or --changed is counted by vitest, whose own setup then asks the door with the real list.
     const whole = names.length > 0 && names.every(f => TEST_FILE.test(sendName(f)))
     // One file by its whole name is one small job wherever it stands: a reader's own test, with its own settings, outside src/.
-    const one = names.length === 1 && /\.test\.[cm]?[jt]sx?$/.test(names[0]) && !/[*?[\]{}]/.test(names[0].replace(/\$\{\w+\}/g, ''))
+    // With no folder in it the name is only part of one to vitest: store.test.ts is fourteen files.
+    const one = names.length === 1 && /[\\/][^\\/]*[\w}]\.test\.[cm]?[jt]sx?$/.test(names[0]) && !/[*?[\]{}]/.test(names[0].replace(/\$\{\w+\}/g, ''))
     seen.byVitest = !whole && !one
     if (!whole || names.length === 1) return 'free'
     return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
