@@ -133,7 +133,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Undo and Redo name what they take back by person and kind — "Undid: Drifter's ISR brief", "Undo — Ranger's OL" — and several at once by count, "Undid: 3 inputs", never "a personal input" [D1582, D4359, D4452, D4451, D4360]; a late cut-off's by its window's heading, "Undid: the late cut-off for inputs" (or "…for SANS commitments") [D2267].
 - He changes a saved input himself on this screen while its window is open: the window follows and asks nothing; what he had typed or picked in the part that changed is replaced, the note saying so, and the rest stays, unless who it is for changes (next line). Built for Undo and Redo; after any other change of his own, such as a drag on the calendar, the box still asks where he had changed the same part — [INPUT-SEVEN-ANSWERS] [D4451, D4359, D4452, D4360].
 - Where his Undo, Redo or other saved change behind the window changes who the input is for, everything not saved in the window goes, for one person or several, and it shows the input as saved: nothing asked first, Redo does not bring it back, the note says what was discarded. Built so far: what he typed stays, and so do people he picked, save one picked in place of an input's only person — [INPUT-SEVEN-ANSWERS] [D4452, D4359, D4451, D4360].
-- An Undo or Redo that takes the input away still asks "Discard what you typed?" first where anything is typed [D3413, D4005, D4359, D4452, D4451, D4360].
+- An Undo or Redo that takes the input away still asks "Discard what you typed?" first where anything is typed [D3413, D4005, D4480, D4359, D4452, D4451, D4360].
 - When somebody else changed the same part, or he did from another device, the box asking which to keep shows; today's box stands until its new design at the database step ([INPUT-CHOICE-POPUP]) [D4451, D4359, D4452, D4360].
 - A saved input's window titles itself with the date he picks as soon as he picks it, before Save, as a new input's does. Not built: [INPUT-SEVEN-ANSWERS] [D4453].
 
@@ -222,7 +222,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Built, held by tests (each named by a test that holds it whole; the detail is in the app and its full row): D572, D675, D685, D732, D768, D773, D879, D999, D1022, D1023, D1581.
 
 ## From other areas (each stated on its own area's file)
-- People and accounts' rules let a pick close an Input window and go through unless “Not saved” shows. Without his press, a squadron change or loss of a right brings the Refresh card even with no window open. The greyed window goes. A right given never raises the card [D2403, D2596, D2597, D2594, D2405, D2323, D2825, D3349, D3613, D3413, D4005, D4249, D4250].
+- People and accounts' rules let a pick close an Input window and go through unless “Not saved” shows. Without his press, a squadron change or loss of a right brings the Refresh card even with no window open. The greyed window goes. A right given never raises the card [D2403, D2596, D2597, D2594, D2405, D2323, D2825, D3349, D3613, D3413, D4005, D4480, D4249, D4250].
 - The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D2954, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
 - The scheduler's one rule of a row that came from an input, and its people: D755, D4239, D4347, D756, D757, D776, D2772, D2773.
 - The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D736, D2777, D739, D740, D742, D743, D748, D776.
@@ -230,7 +230,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D736.
 - What an input is filed for — ALL, ALL AVAIL, Event, Personal, its title: D702, D711, D713, D714, D716, D717, D778.
 - A cancelled input's look on its card, the list and the month's bar: D767.
-- The small choices of these pages, answered "yes to all", the document viewer's foot since losing Close and keeping one height once the one file window is built: D731, D4455, D762, D2627, D2825, D3349, D3613, D3413, D4005, D4249, D3156, D3252, D3218, D3240, D3242.
+- The small choices of these pages, answered "yes to all", the document viewer's foot since losing Close and keeping one height once the one file window is built: D731, D4455, D762, D2627, D2825, D3349, D3613, D3413, D4005, D4480, D4249, D3156, D3252, D3218, D3240, D3242.
 - The scheduler's other rulings that reach these pages: D189, D660, D682, D753, D762.
 - The late mark: the scheduler's Settled section, the cut-off itself on this page.
 - OIL asked and answered on these pages: D781, D782, D783, D793, D470.
@@ -241,4 +241,4 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - The SANS calendar reads the Leave War's rows of these: D634, D636, D637, D640, D642, D644, D645, D665, D668.
 - Settled before, for inputs and admin: the scheduler's Settled section, Inputs & Admin.
 - From the Leave War's own work, rulings that govern these pages too — placing leave, the Other, the colours (each on the Leave War's file, or this page's where it is this area's): D1724, D1722, D1565, D1553, D1552, D1548, D1542, D1501, D1401, D1400, D1399, D1398, D1395, D1397, D1393, D1390, D1389, D1388, D1381, D1380, D1379, D1378, D1371, D1525, D1370, D1365, D1357, D1374, D1372.
-- And more from the Leave War's work that these pages follow — the calendars, the people, the windows and the marks: D1354, D1353, D1352, D1350, D1328, D1327, D1323, D1322, D1321, D1318, D1316, D1307, D1226, D1212, D1211, D1176, D1225, D1175, D1291, D1166, D1177, D1159, D1155, D1500, D1154, D1150, D998, D418.
+- And more from the Leave War's work that these pages follow — the calendars, the people, the windows and the marks: D1354, D4480, D1353, D1352, D1350, D1328, D1327, D1323, D1322, D1321, D1318, D1316, D1307, D1226, D1212, D1211, D1176, D1225, D1175, D1291, D1166, D1177, D1159, D1155, D1500, D1154, D1150, D998, D418.
