@@ -5,18 +5,18 @@ import * as L from './m-more.mjs'
 import { finishWalk } from '../../walk-late.mjs'
 const { say, J, shot, sleep, hit, vis, go } = L
 const MON = Date.parse('2026-07-13T09:00:00+08:00')
-const SIZES = (process.env.SIZES || 'd,p').split(',')
+const SIZES = (process.env.SIZES || 'd,p').split(','), WANT = (process.env.LANES || 'label,note').split(',')
 let bad = 0
 const person = async (s, label) => {
   const v = await s.page.evaluate(l => [...document.querySelectorAll('#inpEditPerson option')].find(o => o.textContent.trim().startsWith(l))?.value, label)
   await s.page.selectOption('#inpEditPerson', v); await sleep(250)
 }
 /* the ✕ that is on top each time: the windows stack, and the last in the page is not always the one in front */
-const shut = async s => {
+const shut = async (s, xs = '.floatwin .win-x') => {
   for (let i = 0; i < 8; i++) {
-    const n = await s.page.evaluate(() => [...document.querySelectorAll('.floatwin .win-x')].findIndex(e => { const r = e.getBoundingClientRect(); return r.width > 1 && e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) }))
+    const n = await s.page.evaluate(q => [...document.querySelectorAll(q)].findIndex(e => { const r = e.getBoundingClientRect(); return r.width > 1 && e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) }), xs)
     if (n < 0) return
-    await hit(s, s.page.locator('.floatwin .win-x').nth(n), 500)
+    await hit(s, s.page.locator(xs).nth(n), 500)
   }
 }
 async function file(s, { who, day, remark, answer }) {
@@ -33,11 +33,12 @@ const relabel = (s, w) => s.page.evaluate(w => {
     const row = b.closest('tr, [data-iid]'), no = /range recce/.test(row?.textContent || '')
     const ask = b.classList.contains('ask') || b.classList.contains('oiltag')
     b.textContent = ask ? w.ask : no ? w.no : w.yes
-    b.style.color = !ask && no ? 'var(--ink-3)' : ''; b.style.borderColor = !ask && no ? 'currentColor' : ''
+    b.style.color = !ask && no ? 'var(--ink-2)' : ''
+    if (b.classList.contains('roil')) { b.style.minWidth = w.min; b.style.textAlign = 'center' }
   }
 }, w)
-const LOOKS = { today: null, A: { ask: '+OIL?', yes: '+OIL', no: 'No OIL' }, B: { ask: 'Earns OIL?', yes: 'Earns OIL', no: 'No OIL' } }
-for (const z of SIZES) {
+const LOOKS = { today: null, A: { ask: '+OIL?', yes: '+OIL', no: 'No OIL', min: '58px' }, B: { ask: 'Earns OIL?', yes: 'Earns OIL', no: 'No OIL', min: '78px' } }
+if (WANT.includes('label')) for (const z of SIZES) {
   const phone = z === 'p'
   const s = await L.open({ phone, clock: MON }); s.phone = phone
   try {
@@ -61,5 +62,32 @@ for (const z of SIZES) {
     }
   } catch (e) { bad++; say('ERROR', z, e.message.split('\n')[0]); await shot(s, z + '-oil-error').catch(() => {}) }
   say(z, 'errs', J(s.errs)); await L.done(s)
+}
+/* where a note stands on a phone while a window is open: today, and drawn (the box moved in the page, nothing else) */
+if (WANT.includes('note')) {
+  const s = await L.open({ phone: true, clock: MON }); s.phone = true
+  const undo = async () => { for (const u of ['#undoBtn', '[data-act="undo"]']) if (await vis(s, u).count()) { await hit(s, u, 50); return } }
+  const move = under => s.page.evaluate(q => {
+    const t = document.getElementById('toastEl'), e = [...document.querySelectorAll(q)].filter(x => x.getBoundingClientRect().width > 1).pop(), r = e.getBoundingClientRect()
+    t.style.top = Math.round(r.bottom + 8) + 'px'; return [q, Math.round(r.top), Math.round(r.bottom), t.textContent]
+  }, under)
+  try {
+    await L.signIn(s, 'saber')
+    await file(s, { who: 'Hex', day: L.ISO.wed, remark: 'gate watch' }); await shut(s)
+    if (await vis(s, '#inListBtn').count()) await hit(s, '#inListBtn', 900)
+    const open = async () => { const r = vis(s, '.icard').filter({ hasText: 'gate watch' }).first(); await r.scrollIntoViewIfNeeded(); await hit(s, r.locator('[data-testid="inl-open"], .icard-open').first(), 900) }
+    await open(); await hit(s, vis(s, '[data-testid="inpEdCal-day-2026-07-16"]').first(), 400); await hit(s, '#inpEditSave', 1000)
+    await open(); await hit(s, vis(s, '[data-testid="inpEdCal-day-2026-07-22"]').first(), 400)
+    const b = await vis(s, '.floatwin.inpedwin .win-ttl').first().boundingBox(), x = b.x + 40, y = b.y + b.height / 2
+    await s.page.mouse.move(x, y); await s.page.mouse.down(); for (let i = 1; i <= 10; i++) await s.page.mouse.move(x, y + i * 24); await s.page.mouse.up(); await sleep(400)
+    await undo(); say('note', await L.waitNote(s)); await sleep(250); await shot(s, 'p-note-input-today')
+    say('moved', J(await move('.topbar, #topbar, header'))); await shot(s, 'p-note-input-drawn')
+    await sleep(5000); await shut(s)
+    await L.holiday(s, '2026-07-29', 'Unit holiday')
+    await shut(s, '.floatwin:not(.dayswin) .win-x')
+    await undo(); say('note', await L.waitNote(s)); await sleep(250); await shot(s, 'p-note-cal-today')
+    say('moved', J(await move('.dayswin .win-bar, .dayswin .win-hd, .dayswin .win-head'))); await shot(s, 'p-note-cal-drawn')
+  } catch (e) { bad++; say('ERROR note', e.message.split('\n')[0]); await shot(s, 'p-note-error').catch(() => {}) }
+  say('note errs', J(s.errs)); await L.done(s)
 }
 await L.closeAll(); await finishWalk(bad ? 1 : 0)
