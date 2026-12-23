@@ -87,7 +87,8 @@ describe('his Undo gives the kind back, and every part that comes with it is the
     await start({ type: 'LL' }, { type: 'OL', ...AM })
     await kind('Duty')
     await undo()
-    expect(note()).toBe('Undid: Ace’s OL. Your change to Type was replaced.')
+    /* a morning's leave: the note says its half, as the change's own line does (his D4419) */
+    expect(note()).toBe('Undid: Ace’s OL (AM). Your change to Type was replaced.')
   })
   it('a morning leave is shown as AM again, not as Custom', async () => {
     await start({ type: 'LL', ...AM }, { type: 'OL' })

@@ -141,7 +141,7 @@ describe('who is in it, and its dates (a scheduler)', () => {
     }))
     judged(t, 60)
     expect(WHO.map(w => w[0]).filter(w => !seen.has(w)), 'a change of people no save here made').toEqual([])
-  })
+  }, 60_000)   // 14 to 23 s on GitHub's machines (23 Dec 26)
   it('handed over in the one-person window, to a man and to ALL AVAIL', () => {
     signInAs('saber')
     const t = tally()
