@@ -192,8 +192,35 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   navigating back to it. Nothing is invented and nothing is silently wrong.
 - **The in-time line's grammar** (owner, 21 Aug 26 — "accept any form of
   combination", "U make the call on what u detect").
-  **Superseded by In-time / Rally below (D497–D507); retained historical grammar.** `reporting.ts:intimeTime`
-  reads the FIRST valid clock time in a line — `0900`, `09:00`, `0900H`,
+  **ONE RULE READS EVERY LINE ([INTIME-ONE-RULE], 23 Dec 26; D4444, D4445, D4456–D4464), and it wins over the older text of
+  this bullet.** `reporting.ts readLine(line, callsigns)` is the one door for crew rest, OIL, the sort, the header, the notes
+  and the bold; the callsigns are required, for a brief's time may stand beyond one (`BRIEF RU 1020`). In order:
+  - **A brief's, a step's and a take-off's time is nobody's in-time (D4458),** found first (`eventTimes`). BRIEF, BRIEFS,
+    BRIEFING, STEP, T/O, TAKE-OFF, TAKEOFF, TAKE OFF, whole words. In a line that says IN TIME each takes one time, or one
+    stretch (`1020-1050`): the one after it, else the one before, with only marks, AT, IS or names between. In any other line
+    it takes every time up to the next such word, or to a formation first named after its own time; with none after it, the
+    nearest before, whatever words stand between (`1020H: MASS BRIEF`), but not one against a formation's name with a comma
+    or a `+` between (`VL 0900 + MASS BRIEF`). Joined to IN TIME or RALLY by `/`, `&` or AND it shares the time.
+  - **Which time (D4445),** of what is left: the one that opens the line (a wave's label before it allowed), else the one
+    beside IN TIME (the one after it, or if none the one before it), else the first. Where one of those places holds something tried and not read
+    (`10.00`, `10 00`, `10AM`, `O900`, `1040Z`, `2590`) the line has no in-time and takes no other, but a try that opens the line gives
+    way to a time beside IN TIME (`23.12 VL IN TIME 0900`). HR and HRS are read as H is. TBC, TBD and TBA are no time: one
+    straight after them counts. In a line that says IN TIME a time after BRIEF, STEP or T/O is never "the first".
+  - **One row, two formations, each with its own in-time, is two lines (D4444, `cutAt`),** cut where a line is READ, so a row
+    stored before its callsigns were typed reads right too; its two readings share the line's number, and Auto sort goes by the
+    earlier. The box shows it as two once it is changed and left; a visit writes nothing.
+  - **Which rows of a box join (`reportingLinesTyped`):** never one that says IN TIME again, names another formation, or is a
+    brief's beside an in-time; nor where an in-time or its note would be lost. A time alone under a row ending in BRIEF, STEP or
+    T/O is that word's.
+  - **Two notes, neither blocking (D4456, D4457, D4462, D4463; `lineNotes`).** `REPORT_UNRESOLVED`, no in-time found: at once for
+    a time tried and not read that was told before this rule; every other line waits for the take-off and for the box to be
+    left (`waits`). A line naming a formation the app has no in-time for gets it; with a rally in its R box, or the whole
+    wave's in-time, only if it says IN TIME; one naming nobody only if it says IN TIME, one note for the wave (`fails` lists the
+    formations); `RALLY AFTER IN TIME` and a line only about a brief, a step or a take-off never. `REPORT_EARLY`: more than 8 hours
+    (`EARLY_INTIME`) before both the first take-off of those the line speaks for and the take-off of one it puts in.
+  Pinned: `engine/intimerule.test.ts`. The plan: `superpowers/plans/2026-12-23-intime-one-rule-plan.md`.
+  **Superseded by In-time / Rally below (D497–D507) and by the rule above; retained historical grammar.** The reader
+  read the FIRST valid clock time in a line — `0900`, `09:00`, `0900H`,
   `09:00H`, `0900L`, `09:00L`, any case — and never misreads glued tokens
   (`FL240`) or impossible clocks (`2590`). `parseReportingLines` scopes each line by
   the wave's own formation callsigns: a line naming a formation's callsign
@@ -222,7 +249,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `09:` with nothing after it only where it opens the line, stands straight after IN TIME or ends the line, for elsewhere it
   is a label (`WAVE 2:`). **A bare hour is such a try too (D4409, 23 Dec 26)**: one or two figures, an H or L after them or not, that stand
   straight after IN TIME and end the line, marks aside (`RU IN TIME 10`, `10,`, `10 -`), or stand on the row right under those words; `VL IN TIME 2 SHIPS` is
-  none. Known limit: `RU IN TIME 10 WX`, or `10-12`, under VL's line joins it, untold. So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
+  none. So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
   `IN TIME RU 09:` stands alone. Figures, a colon and exactly three more (`09:000`, `WAVE 1:900`) are no clock but an attempt at one, told as `8h00` is, where the line has no other time.
   **D500 reaffirmed (2 Oct 26):** preserve the existing formation-name recognition and free-text input when designing In-time / Rally. A named line applies to that formation; an unnamed line supplies the wave-wide fallback. Existing specific-over-wide precedence is not changed by the clarification.
 
@@ -241,7 +268,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   (D505, D1034's kept part) — so `06:00 IN TIME` with `VL RALLY 07:00` now reports VL at 07:00 (the agent's reading, put
   to him). A line with no clock is no instruction: a clockless `RALLY AFTER IN TIME` makes no rally and raises no "rally
   after in-time has no applicable in-time clock" line any more — and since the words job ([RULES-CHECK-FIXES] job 3) nor
-  does one whose clock cannot be read: it is told "reporting line N has no recognised clock. Check the time." as any other
+  does one whose clock cannot be read: it is told "no in-time found on In-time line N. Type a time like 09:00." as any other
   line is (`reportingIssuesForWave`). The order check between two typed lines is gone with it (two
   in-times, the earlier counting); an in-time later than the brief, or than the box's rally, is still the red wrong pair.
   `reporting.ts parseReportingLines`; pinned in `engine/rulesfirst-1-report-times.test.ts` (W1, W9), `rally-workspan.test.ts`,

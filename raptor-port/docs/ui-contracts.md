@@ -807,8 +807,8 @@ a real edit still commits, and an emptied cell still stores the blank.
 ## In-time lines: added and removed per wave (owner, 21 Aug 26)
 
 **The time the app uses is bold, wherever it stands (D4423, 23 Dec 26; the drawings: `docs/mock/2026-12-23-intime-bold/`).** `ui/html.ts intimeLineHTML`
-asks the one reader (`engine/reporting.ts intimeClock`), never a pattern of its own: of two times the one used, its H or L with
-it; a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
+asks the one reader (`engine/reporting.ts readLine`), never a pattern of its own: of two times the one used, its H or L with
+it, and both in a row read as two lines (D4444); a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
 amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
 draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words shown,
 never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
@@ -1086,7 +1086,7 @@ The add button preserves an existing resolved report; otherwise earliest
 uncancelled valid take-off minus reportLead supplies its clock. Its words are
 reportText, beside the nominal time in Logic, max60 characters, escaped as
 literal text. CR/LF becomes spaces, trim/cap applies, blank restores the standard.
-The first clock wins if words include another clock. Only admins edit this
+The time that opens the line wins if words include another clock (D4445). Only admins edit this
 setting; existing settings reset, persistence, snapshot/export and Undo apply.
 Existing reporting strings never change when either default changes.
 
