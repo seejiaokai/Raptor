@@ -80,7 +80,7 @@ export function howToStart(words) {
   }
   const [first, ...args] = words, name = /\s/.test(first) && isFile(resolve(first)) ? resolve(first) : first
   // Several words, the first a command line: Windows PowerShell has taken the double quotes out of a quoted command on its way here.
-  if (/\s/.test(first) && !programFile(first)) return no(`the command after "--" arrived as ${words.length} words, and the first is a command line of its own (${JSON.stringify(first)}). A quoted command with double quotes inside it is broken up like this by Windows PowerShell on its way to a program. Put the command in a script file, ${ENDS}, and give the launcher the file.`)
+  if (/\s/.test(first) && !programFile(first)) return no(`the command after "--" arrived as ${words.length} words, and the first (${JSON.stringify(first)}) holds a space and is no program here. Where that is a file's name, look at how it is spelt. Where it is a command, Windows PowerShell broke a quoted one up on its way here, as it does with double quotes inside: put the command in a script file, ${ENDS}, and give the launcher the file.`)
   const file = programFile(name), verbatim = { windowsVerbatimArguments: true }
   if (file && process.platform !== 'win32') return { file: name, args, opts: {} }
   const direct = (exe, list) => ({ file: exe, args: list.map(quote), opts: { ...verbatim, argv0: '"' + exe + '"' } })

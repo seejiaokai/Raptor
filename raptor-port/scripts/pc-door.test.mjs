@@ -707,7 +707,7 @@ test('cause A: a quoted command line is taken only where every shell reads it al
     assert.match(howToStart([c]).refused, /^gatelock: a quoted command line is run by the system's own shell[^]*and this one holds [^]* Put the command in a script file[^]*Nothing ran\.$/, c)
   }
   // Windows PowerShell takes the double quotes out of a quoted command: it arrives as several words, and the answer says so
-  assert.match(howToStart(['node --test --test-name-pattern bad', 'one a.test.mjs && node --test b.test.mjs']).refused, /^gatelock: the command after "--" arrived as 2 words, and the first is a command line of its own \("node --test --test-name-pattern bad"\)[^]*Windows PowerShell[^]*script file[^]*Nothing ran\.$/)
+  assert.match(howToStart(['node --test --test-name-pattern bad', 'one a.test.mjs && node --test b.test.mjs']).refused, /^gatelock: the command after "--" arrived as 2 words, and the first \("node --test --test-name-pattern bad"\) holds a space and is no program here[^]*Windows PowerShell[^]*script file[^]*Nothing ran\.$/)
   // a program whose own path holds a space is a program still
   assert.equal(howToStart([process.execPath, '--version']).refused, undefined)
   // …and typed without its ending too, as Git Bash gives /usr/bin/bash on: the same finder that starts it is asked

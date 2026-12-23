@@ -1291,6 +1291,12 @@ test('sixth 2: the real folder reader is what tells a folder that is there from 
   for (const c of ['cd none; git push', 'cd none && git push', 'bash -c "cd none; git push"']) for (const from of [dir, join(dir, 'in')])
     assert.match(told(c, 'Bash', w, from), /where this push lands cannot be read\.\nWhy: this guard cannot tell which folder it runs in \("cd none": no such folder can be seen from here now\)/, c)
 })
+test('sixth 3: an install in a folder the same command has just made is that folder\'s, never sent to the app\'s own packages', () => {
+  const w = { ...world(), top: () => '/repo', hasPC: () => true, there: cwd => !/scratch/.test(cwd) }, from = '/repo/raptor-port'
+  for (const [c, tool] of [['mkdir -p ../../scratch\ncd ../../scratch\nnpm init -y\nnpm install jsdom'], ['mkdir /scratch; cd /scratch; npm install jsdom'], ['git clone x /scratch; cd /scratch; npm ci'], ['mkdir /scratch && cd /scratch && npm install jsdom'],
+    ['mkdir /scratch; Set-Location /scratch; npm install jsdom', 'PowerShell']]) assert.equal(told(c, tool, w, from), 'let through', c)
+  for (const c of ['npm ci', 'cd /scratch; cd /repo/raptor-port; npm ci']) assert.match(told(c, 'Bash', w, from), /INSTALL GUARD/, c)
+})
 test('fifth 2: a loop is a loop in PowerShell too, however it is written: the whole of it goes in a script file', () => {
   const LOOPED = /it stands in a loop[^]*Put the command in a script file: [^]*exec "claude\/job — <what>" -- "<the file>\.ps1"$/
   for (const c of ['foreach ($i in 1..4) { ' + TWO_FILES + ' }', '1..4 | ForEach-Object { ' + TWO_FILES + ' }', 'for ($i=0; $i -lt 3; $i++) { ' + TWO_FILES + ' }', 'while ($true) { ' + TWO_FILES + '; if ($LASTEXITCODE) { break } }', 'do { ' + TWO_FILES + ' } while ($LASTEXITCODE)',
@@ -1373,7 +1379,7 @@ test('fifth 5: each sentence of the advice, followed for real in both shells, en
   const Q = (a, b) => L + '"' + a + ' && ' + b + '"'
   // a check that names a test of two words, in the quotes `q`; what the launcher says to a quoted command it will not run, and to one that arrived in pieces
   const NAMED = q => 'node --test --test-name-pattern ' + q + 'bad one' + q + ' named.test.mjs ok.test.mjs', REFUSED = /gatelock: a quoted command line is run by the system's own shell[^]*Put the command in a script file[^]*Nothing ran\.\r?\ngatelock: NOT RUN/
-  const PIECES = /gatelock: the command after "--" arrived as \d+ words, and the first is a command line of its own[^]*Windows PowerShell[^]*Nothing ran\./
+  const PIECES = /gatelock: the command after "--" arrived as \d+ words, and the first [^]* holds a space and is no program here[^]*Windows PowerShell[^]*Nothing ran\./
   const both = [
     // ONE: several files to one node --test, the failing one first and last
     [L + 'node --test bad.test.mjs slow.test.mjs ok.test.mjs', 1, true], [L + 'node --test slow.test.mjs ok.test.mjs bad.test.mjs', 1, true],
