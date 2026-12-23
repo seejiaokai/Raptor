@@ -25,7 +25,8 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   .claude/decisions-full/*.md`), which are on no page — Codex loads none of this by itself (D140, D141, D390, D1735,
   D3241, D3243).
 - **A ruling loads as one line — in an area converted to a page, as a statement of its page; its full row does not
-  (D390, D1735).** Before acting on a ruling's detail or asking him about it, open its full row in
+  (D390, D1735).** A general ruling needed only at one moment does not load: it stands in a section of
+  `raptor-port/docs/how-we-work-when-needed.md`, and the list at the top of How we work says when to open it (D4500). Before acting on a ruling's detail or asking him about it, open its full row in
   `.claude/decisions-full/` — `grep -h '^| D149 |' .claude/decisions-full/*.md` (the shell; the Grep tool hides a long
   row).
 - **Before changing or checking a screen**, open its job item and plan and search the full rows for that screen.
@@ -38,7 +39,7 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
 ## Where a new fact goes — one home each
 | It is… | Its home |
 |---|---|
-| a ruling — a decision, preference, correction, "leave it", "no" | one full row at the top of its area's rulings table, the moment he says it; `backlog-archive.mjs --rulings` moves the row to `.claude/decisions-full/` and leaves its short line — in an area converted to a page, the page's line is rewritten or added instead (`record-decisions.md`, D390, D1735); for a look-only design choice see `record-decisions.md` §The rule (D3241, D3243, D4065, `DECISIONS.md`); a new ruling that only settles how one built thing behaves is stated on its page until a test holds it whole, then its line moves whole to `raptor-port/docs/held-by-tests.md`, its entry marked `Held under D3380: D<n>` (D3380, D3393) — how one screen looks → the job's notes; how one built thing behaves → the register, once held; how every screen behaves → the page |
+| a ruling — a decision, preference, correction, "leave it", "no" | one full row at the top of its area's rulings table, the moment he says it; `backlog-archive.mjs --rulings` moves the row to `.claude/decisions-full/` and leaves its short line — in an area converted to a page, the page's line is rewritten or added instead (`record-decisions.md`, D390, D1735), or, for a general ruling needed only at one moment, its section of `raptor-port/docs/how-we-work-when-needed.md` (D4500); for a look-only design choice see `record-decisions.md` §The rule (D3241, D3243, D4065, `DECISIONS.md`); a new ruling that only settles how one built thing behaves is stated on its page until a test holds it whole, then its line moves whole to `raptor-port/docs/held-by-tests.md`, its entry marked `Held under D3380: D<n>` (D3380, D3393) — how one screen looks → the job's notes; how one built thing behaves → the register, once held; how every screen behaves → the page |
 | an open job, a found-not-fixed, a deferral, a question to put to him later | an `OUTSTANDING.md` item — the one backlog — and a line in its priority list |
 | how a rule or a surface behaves (a contract) | `engine-rules.md`, `ui-contracts.md`, `feature-impact.md`, `performance.md`, `data-schema.md` (in `raptor-port/docs/`) |
 | a rule every task needs, whatever the area | an unscoped file under `.claude/rules/` (a general ruling: `decisions/how-we-work.md`) — `raptor-port/CLAUDE.md` loads only once a `raptor-port/` file is opened, so it carries the project-side copy or pointer, never the only one |
@@ -59,7 +60,7 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   look-only choice it carries, naming its ruling (D3241, D3243).
 - A **replaced ruling, one a later ruling restates in full — the usual way a new ruling changes an old one (D971,
   D3244, a fresh reader checking each) — or a spent one-off
-  permission** → `DECISIONS-ARCHIVE.md`, by `… backlog-archive.mjs --rulings` (D136, D3241, D3243, D137, D1735) — its mark
+  permission** → `DECISIONS-ARCHIVE.md`, by `… backlog-archive.mjs --rulings` (D136, D4500, D3241, D3243, D137, D1735) — its mark
   written in its full row in `.claude/decisions-full/`; the command drops its short line, and on a page every line
   citing it is rewritten first (D390, D1735).
 - A `## Now` **block whose work has merged** → removed at the next handoff, once its open residue is filed.
@@ -98,6 +99,6 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   registered, two `## Now` blocks for one branch, a new reference doc no map names), and `HANDOFF.md` losing its shape
   — a block's `<!-- /now -->`, or one of `## Now`, `## Next, in order`, `## Gate baseline` (each once, in that order).
 - Each always-read file also has a size tripwire: crossing it means "move what does not belong here to its home", never
-  "cut to a number" (D141, D390, D1735). A change that touches `raptor-port/src` never trims a document (D29, D137).
+  "cut to a number" (D141, D390, D1735). How we work's limit is never raised without his yes, each time (D4501). A change that touches `raptor-port/src` never trims a document (D29, D137).
 
 ## The old wording of this file, its stories and worked examples with it — moved whole to `raptor-port/docs/archive/rule-files-2026-11-08.md` (D138, D1735)

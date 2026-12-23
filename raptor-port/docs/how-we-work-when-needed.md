@@ -1,22 +1,30 @@
 # How we work — the rulings read when needed (searched and read by section, never loaded)
 
-Moved whole from `.claude/rules/decisions/how-we-work.md`, the general rulings page every chat loads — on 24 Nov 26
-(D2460) and, for §Order of work, §Secrets and the repo, §Multi-squadron reads and one-offs, §Design jobs and the React
-Doctor lines, in the removal round of 10 Dec 26 (D3475): the general rules whose detail matters at one moment — a
-change to how the rules are kept, work on the database step or the code check, an unattended run, a compaction,
-picking or ordering a job, taking up or updating an outside skill, guide or tool, a change to the repo's secrets,
-visibility, hosting or links, a read or fix of the multi-squadron build, one of the design jobs. Each keeps a short statement on the page, its rulings cited after it,
-naming its section here: **open the section before acting at that moment, never from memory.** A new ruling of one of
-these sections is stated here in full, its number beside it, and cited on the page's line for the section — that line
-reworded to state the rule itself where it binds work done outside the section's moment (`DECISIONS.md`, the steps for
-a converted area). His words and the readings he was told are in the full rows,
-`.claude/decisions-full/how-we-work.md`.
+The general rules needed only at one moment. They left `.claude/rules/decisions/how-we-work.md`, the general rulings page
+every chat loads, word for word, on 24 Nov 26 (D2460), 10 Dec 26 (D3475) and 23 Dec 26 (D4500). They are in force like the
+rules on that page. The list at the top of the page names each section here and when to open it: **open the section before
+acting at that moment, never from memory.** A new general rule needed only at one of these moments is stated here in full,
+its number beside it, and needs no line on the page (`DECISIONS.md`, the steps for a converted area). His words and the
+readings he was told are in the full rows, `.claude/decisions-full/how-we-work.md`.
+
+**The sections, and when to open each:**
+- The rules diet: recording, changing, moving or shortening a rule; raising a rulings page's size limit; joining two branches' notes; replacing a by-hand step with a check; merging live a change to how chats work.
+- The platform and the database: the database step, his M365, Power Apps, Dataverse or the IT side, even only to answer about them; designing a feature not yet built; React Doctor; strict checking of the code.
+- Overnight runs: an `/overnight` run, or any run he leaves unattended.
+- Compaction: a compaction or a change to its set-up; his weekly allowance past about 90%; his two accounts changing over; the guide check he runs.
+- Design jobs: drawing or changing any screen; a design correction from him; the wording pass, the consistency look or the writing guide.
+- Mock-ups and question pages: making or changing a mock-up or a questions page; putting a question to him, in the chat too; a list he will pass on; setup steps for him.
+- Readers and checks: ranking a job's risk; arranging, briefing or running a read of code, a plan or a working guide; a reader that cannot run; choosing which model does a job; closing a job, for its counts.
+- Walks and his PC: sizing, starting or sending away a walk; building a screen that has an approved drawing; a browser test that fails on a slow machine; the scorecard every two weeks.
+- Secrets and the repo: the repo's visibility, secrets, runner, hosting, links or required checks.
+- Multi-squadron reads and one-offs: any read, fix or review of the multi-squadron build, or bringing `main` into its batch.
+- Order of work: picking, starting or ordering a job; planning a heavy build; tidying away old branches or records; an outside skill, guide or tool.
 
 ## The rules diet — how the rules are kept, loaded and shortened
 
-- **His D3241 (4 Dec 26) — the check and the recording steps done by chat 258, the page lines still to move:** a design choice for one piece of work — what one screen shows, a size, a word on a button — stays off the pages a chat loads. It is kept in that work's backlog item, its plan and the searched rows, and is read only by a chat building, using, planning or reviewing that work; once built, the app and its tests hold it (D1941). The loaded pages keep the standing rules and what a fresh model would get wrong untold; one in doubt stays on the page. It narrows D136. How to record one: `DECISIONS.md`, "A look-only design choice" — its row's last cell opens `Look only: [ITEM-ID]`; the lines already on the pages for unbuilt work stay until [RULES-PAGES-TIGHTEN]'s second part moves them — that move dropped by D3434: they stay. **Tightened by his D3243 (4 Dec 26):** what stays off the pages is how one screen looks — a size, a place, a word on a button, a count; who may do what, what is saved or recorded and how every screen behaves stay on them. A build is finished only when each such choice is held by a test that names its ruling. "Using it" means: any chat that changes or checks that screen opens its job notes and searches the records for that screen first. The document check moves, it does not go: it still fails a decision written nowhere a builder will read, and accepts the job's item and plan as that place. **His D3244 (4 Dec 26):** a new ruling that changes an old one states the whole rule as it now stands, so the old one leaves for the archive and the pages cite only the newest; a fresh reader checks each pair, that nothing the old one still required is lost; nothing is deleted.
+- **His D3241 (4 Dec 26) — the check and the recording steps done by chat 258, the page lines still to move:** a design choice for one piece of work — what one screen shows, a size, a word on a button — stays off the pages a chat loads. It is kept in that work's backlog item, its plan and the searched rows, and is read only by a chat building, using, planning or reviewing that work; once built, the app and its tests hold it (D1941). The loaded pages keep the standing rules and what a fresh model would get wrong untold (a general rule needed only at one moment may stand in this guide instead — D4500); one in doubt stays on the page. It narrows D136. How to record one: `DECISIONS.md`, "A look-only design choice" — its row's last cell opens `Look only: [ITEM-ID]`; the lines already on the pages for unbuilt work stay until [RULES-PAGES-TIGHTEN]'s second part moves them — that move dropped by D3434: they stay. **Tightened by his D3243 (4 Dec 26):** what stays off the pages is how one screen looks — a size, a place, a word on a button, a count; who may do what, what is saved or recorded and how every screen behaves stay on them. A build is finished only when each such choice is held by a test that names its ruling. "Using it" means: any chat that changes or checks that screen opens its job notes and searches the records for that screen first. The document check moves, it does not go: it still fails a decision written nowhere a builder will read, and accepts the job's item and plan as that place. **His D3244 (4 Dec 26):** a new ruling that changes an old one states the whole rule as it now stands, so the old one leaves for the archive and the pages cite only the newest; a fresh reader checks each pair, that nothing the old one still required is lost; nothing is deleted.
 - The scheduler's rulings stay one file, not split by screen — past D611's mark he chose one page in the trials' shape; the Inputs pages' rulings in a file of their own [D611, D802, D976, D1944].
-- The rules diet: each area's rulings become a page of how it works now — each rule stated once, the rulings behind it cited after it, every live ruling cited on a statement of a file that loads (a look-only design choice aside, held by its job's item and then a test — D3241, D3243, the bullet above) — with the full rows kept whole and searched; the working rules and the bug-check order become one-page checklists; until an area converts, it works as today [D1732, D1735].
+- The rules diet: each area's rulings become a page of how it works now — each rule stated once, the rulings behind it cited after it, every live ruling cited on a statement of a file that loads (a general ruling needed only at one moment aside, stated in this guide — D4500; a look-only design choice aside, held by its job's item and then a test — D3241, D3243, the bullet above) — with the full rows kept whole and searched; the working rules and the bug-check order become one-page checklists; until an area converts, it works as today [D1732, D1735].
 - For every rules-diet step, follow `.claude/rules/shipping.md` §"Push" and "merge live". Adding a rule or changing its meaning is outside the rulings-only exception. Tell him in the report what the step rewrote or shortened and any limit raised [D3603, D4063].
 - Every step of the rules diet that rewrites, shortens or summarises a rule — a new short text, a checklist, a page, the Inputs, scheduler and Leave War pages among them — is read by one fresh Opus reader that did not write it, for whether any meaning changed; Astra no longer reads rules and Sol 6.1 is not called; the step never goes on without that read [D4349, D1738, D1739, D1763].
 - What rewords nothing in the diet — text moved whole, the checks and scripts — keeps the one fresh Opus reader; he may widen it; text moved whole out of a working guide is a guide change, so Astra reads it too — the later D1761 over D1739 there, the agent's reading [D1739, D1761].
@@ -26,12 +34,44 @@ a converted area). His words and the readings he was told are in the full rows,
 - Which pages stop loading there is the agent's choice: the scheduler's no longer with the Leave War's own browser tests, People & accounts' no longer with the war's two grid files, OIL's stays; a job opens either by hand before changing what it governs [D1973].
 - The skills written here and the design guide are tightened, the same rules in fewer words, none dropped, and what no longer applies is moved whole to an archive; a job of its own, the design guide first: each design lesson back to one line, a lesson only about one built screen, already ruled on its page, to the archive; then the session-handoff and overnight skills, as their lists recommend, corrections included; outside skills stay as brought in [D1975, D1976, D1978, D1979, D1982].
 - No whole-page rewording. Existing lines for unbuilt work stay on their pages. An old built line leaves when a job working on its screen writes a test that holds it whole. A new ruling that only settles how one built thing behaves stays on its page until a test holds it whole. In either case the test covers every claim, names the ruling, says "his ruling — ask him before changing", was seen failing with the app broken on purpose and ran and passed in GitHub's run. A fresh Opus checks the claim of full coverage blind. The line moves whole to the register of rules held by tests, searched and never loaded. The ruling stays live and its full row stays whole. In doubt, keep the line on its page [D3306, D3380, D3393, D3394, D3397, D3434, D3441, D4349].
-- No nightly sorting, no further ticked lists and no new removal round unless he rules. A model never chooses live rulings to archive. Only lines he ticks may go, an exception to D136. Opus moves them word for word. A fresh Opus reads the move blind. His tastes and standing preferences, how we work, who may do what, what is saved, OIL and the published record stay on the pages. Removal lists also leave alone what the warnings and crew rest decide, every "do not bring this back" line and every "this is not a fault" line [D136, D3380, D3393, D3394, D3397, D3399, D3434, D3441, D4349].
+- No nightly sorting, no further ticked lists and no new removal round unless he rules. A model never chooses live rulings to archive. Only lines he ticks may go, an exception to D136. Opus moves them word for word. A fresh Opus reads the move blind. His tastes and standing preferences, how we work (on the general page or in this guide, D4500), who may do what, what is saved, OIL and the published record stay on the pages. Removal lists also leave alone what the warnings and crew rest decide, every "do not bring this back" line and every "this is not a fault" line [D136, D3380, D3393, D3394, D3397, D3399, D3434, D3441, D4349].
 - **His D3475 (10 Dec 26):** his word for one removal round on the general rulings page: blocks most tasks do not need move whole, not reworded, to this guide or an area page, each leaving one short line that states the rule, cites its rulings and names the section; each block and line shown to him before any edit; a job of its own, live only on his "merge live". Each pointer line is a rule line, written by Opus and checked by a fresh Opus, which also reads the move blind (D4349, D1738). It is his word under D3441, for that page only; D3306's stop to whole-page rewording stands — [HOW-WE-WORK-SHORTEN].
 - **His D3477 (10 Dec 26):** the guide written for Codex, `AGENTS.md`, loaded into every Claude chat that day, about 6,000 characters each time (his figure), though Claude does not need it. It is to stop loading for Claude, while Codex still reads it as now. First find out how it gets loaded; then put the plan to him, before anything is changed. The change goes through the usual reads and waits for his "merge live". His "plan ok fresh" the same day approved the plan put to him, to run in a fresh chat; the plan is in the backlog item, [AGENTS-NOT-FOR-CLAUDE]. Built by chat 337 the same day: the project's shared settings keep every file named `AGENTS.md` out of what a Claude chat loads at its start — a helper too, by the app's documentation, not tested apart (`claudeMdExcludes` in `.claude/settings.json`); a fresh chat showed it no longer loading, Codex still reading it; read blind by Astra and a fresh Opus; in force only once merged on his "merge live".
 - **His D4232 (18 Dec 26) — one removal round, this one only:** cover both searches' findings on spent permissions, expired trials, "until" conditions met, false "not built" or "waiting for approval" lines, finished jobs' history and citations of rulings archived as spent. Archive spent rulings as usual. Keep every live rule. Check every file loads the right area pages. Move the Tracker scroll-bar test from the scheduler list to the Tracker list and adjust the document check to match [D3441, D4232].
 - Both 18 Dec lists only, wrong app descriptions first. Tell open chats first. They go on. Skip lines they edit till their branches merge. General page, shipping and project guide before area pages, each rule step on his "merge live". Opus rewrites. The fresh Fable he chose in the fresh Opus seat reads blind for meaning, with no Astra read (the agent's reading, D4349). Opus hosts, checks each line against records and files it. Fix area file lists and the check. A parallel chat trims the handoff under usual notes rules. Keep active blocks. Log leftovers in the backlog, then archive merged blocks whole [D4230, D4232].
 - For a mistake in how agents work, first try to make it impossible. If you can't, automate only plain yes-or-no checks on steps agents have already skipped or done wrong. Never delay recording a ruling or lesson for a check. His rulings stay written and live on their pages, never replaced by checks. Keep steps needing judgement in writing. File any check too big or complicated for the job and keep its written step. To replace a by-hand step, the check must cover it in full, including exceptions, and run by itself for both Claude and Codex wherever the step was done. See it fail on the real past mistake and pass on correct work. Once the change's blind reads find no judgement lost, get his yes for each replacement. If his ruling names the step, record his yes to the replacement as a new ruling restating the whole rule as it now stands [D3244]. Restore the written step in any change that weakens or stops the check. If the check stops for any other reason, restore the step at once. No check replaces a walk of the running app, a required read or his "merge live" [D4235]. A check gives no new permission to remove a ruling. Move a line to the register of rules held by tests only for a ruling solely about how one built thing behaves, under the register's conditions and exceptions in the two bullets beginning "No whole-page rewording" and "No nightly sorting" [D3380, D3393, D3394, D3441].
+
+### Recording or changing a ruling
+
+- The general rulings page, loaded in every chat, keeps only the rules most jobs need. A general rule needed only at one moment may stand in this guide alone, still in force, if the list at the top of the page names its section and when to open it. Rules move here word for word. A new rule goes on the page only if most jobs need it, or if a chat that sees only the page would do harm without it. Beside each section the page's list carries the one rule that does most harm if missed (both the agent's readings). It gives no word for a further removal round [D4500, D3441].
+- Where two of his rulings conflict, the later one wins: every clash is named — the ruling followed and the one set aside, both dates; a rule with no date loses to a dated one; what the old one left behind is fixed in the same change — the documents, the app (the build filed), the lists; where the newer one does not clearly cover the case, it goes to him as a question [D90, D201].
+- A ruling's rule is written in ordinary letters — capitals only where a name or a short form such as OIL has them — and no word is changed for it [D970].
+- Opus also writes his words, the background and where it lives, and runs the recording steps. A fresh reader still checks each replaced pair, and the fresh Opus's check may be that read (the agent's reading). That check replaces no other read [D4349].
+- A new ruling that changes an old one states the whole rule as it now stands. The old one goes to the archive and the pages cite only the newest. A fresh reader checks each pair to make sure nothing the old one still required is lost. Nothing is deleted [D3244]. The old chains already on the pages are [RULES-CHAINS-RESTATE]'s. No job restates any page's old chains without his go for that page. A line a new ruling changes is still restated [D3448, D4349].
+
+### What stands on a page, and what may leave it
+
+- The rules are kept short: each area a page of how it works now, each rule stated once with its rulings cited after it; the every-chat rules state what this page and a checklist both said once, with the detail of one moment read when needed and no rule dropped [D1732, D1735, D2460, D3477]. Before changing how the rules are kept, loaded, split or shortened, open `raptor-port/docs/how-we-work-when-needed.md` §The rules diet.
+- No size targets: the test is whether each piece is needed where it sits, organised and written clearly; a size ceiling is a tripwire — move what does not belong, or raise it with its reason (How we work's only on his yes, D4501); for a loaded rulings file it counts bytes; the rules diet does not set this aside [D141, D390, D1735].
+- The rulings are read by relevance, not all at once, and the structure keeps itself [D137]. The list is never shrunk by moving a live ruling out: each stays stated in a file that loads, a general ruling needed only at one moment aside, which may stand in this guide [D4500] — a short line while its area is in that shape, a statement on its page once the area converts, the gate checking it; only replaced rulings, rulings a later one restates in full (a fresh reader checking each; one it only narrows stays) and spent permissions leave, for `DECISIONS-ARCHIVE.md` [D136, D3241, D3243, D137, D390, D971, D1735].
+- Also off a page: a ruling a test holds whole, live, to the register [D3380, D3393]; lines he ticks, to the archive [D3399, D4349, D3441].
+- No whole-page rewording, nightly sorting or further ticked lists. No removal round unless he rules. Existing unbuilt lines stay. An old built line leaves when a job on its screen writes a test holding it whole. A new ruling only about how one built thing behaves stays on its page until a test holds it whole. Both move whole to the register, still live, with a fresh Opus checking the move blind. His tastes, standing preferences, how we work, permissions, saved data, OIL and published records stay [D3306, D3380, D3393, D3394, D3397, D3399, D3434, D3441, D4349].
+
+### Raising a rulings page's size limit
+
+- The size limit of the general rulings page is never raised without his yes, asked each time. When a line does not fit, state it in its section here if it is needed only at one moment, tighten the page's wording without dropping a rule, or ask him. Lines joined from `main` need his yes too (the agent's reading). The other rulings pages keep D3601: the agent raises their limits without asking him, whenever a line needs the room, never ahead, and names each raise in the report [D4501, D3601, D3603, D1932, D1941, D4500].
+- An otherwise notes-only pull request can merge without his "merge live" under the usual notes-only rules if the only change to `raptor-port/scripts/docsize.mjs` is to raise the size limit of a rulings page under `.claude/rules/decisions/` when a line needs the room, never ahead [D4072]. How we work's limit is raised only once he has said yes to that raise [D4501].
+
+### Joining branches' notes, the handoff file and the document check
+
+- When two branches have both added the same note to the agents' own log, word for word but for its day, one copy is kept, with the day `main` already has. This covers that log only. The tool does it only where both day headings stood in the log before the two branches parted. Where the notes' own `**Date:**` lines differ it keeps both and says nothing, so the chat looks for them; the rest it leaves marked. The chat joins them the same way [D4392].
+- The handoff file keeps only the newest gate count; each older one moves whole to its archive file [D1733].
+- At each turn's end the document check lists loaded rule lines about finished jobs that still say "trial", "until", "not built" or "one-off", and `HANDOFF.md` `## Now` blocks whose work is live. It deletes nothing. It blocks a chat only for leftovers from its own just-finished job. All others are warnings [D4233].
+
+### Rewording the rule files, and telling the other chats
+
+- Point to the shipping rules for when his "merge live" is needed and the recording rules for where to keep decisions about one screen's look. Match bug-check reminders to the chosen size. Use ordinary letters and watch for technical words creeping back into long replies [D4063, D4064, D4065, D4066].
+- A chat that merges live a change to how chats work (a rule, a guard, where checks run) then sends every running chat one line: what changed and what to do differently. An ordinary app change needs no message [D4401].
 
 ## The platform and the database
 - Work needing IT's confirmation waits for it, and he is told; the day and request tables' hand-over waits for IT's written answer, and if IT's reports cannot reproduce the worked-out picture, a reportable piece is added then — nothing built is undone [D466, D465]. After the connection, group B is tuned against the real database, the lock's screens last [D453, D473].
@@ -53,13 +93,20 @@ a converted area). His words and the readings he was told are in the full rows,
 - React Doctor — the free code check the SWiFT kit runs — comes from the same public package store as the app's other building tools and changes nothing in the app; it runs the kit's way, its usage tracking off, sending its findings to the tool's maker for its score, and the run with every outside connection off is no longer required [D1531, D1533].
 - React Doctor's findings are fixed with each area's batch, new and changed code following its rules [D1534]. It runs on every pull request, where a new finding fails GitHub's check. At a turn's end it runs in the background so it never delays a reply, reports only the count and blocks nothing [D1539, D4055]. Mock-up pages, the original app and the walk scripts are not counted, and the tests' and other scripts' notes of copying data the old way are left as they are [D1716, D2752].
 
+### Strict checking of the code
+
+- Strict checking of every value's kind — new code strict from the start, the screens, saved data and the Leave War fixed area by area as each is next worked on — but the rules engine stays word for word, its strict checks switched off, protected by the original app's 728 tests [D1537].
+
 ## Overnight runs
 - `/overnight` sizes the night to his hours and recommends the jobs that fit, he selects, its questions come first, then it runs unattended in one chat; its approval is its standing permission each night — his selection of the night's jobs is not recorded as a ruling, only a new decision of his is [D867, D869].
-- His "go" for all jobs covered the night of 12 Nov 26 only [D2023].
 - When his overnight message names the work, the agent still lists the night's jobs before it starts — numbered, in order, each with what he will have in the morning, its check and its rough time, how many fit in his hours, and what waits for him — then starts without waiting for a reply [D1443].
 - An overnight run asks "Low or Medium?" first: Low, with plenty of time, runs the fewest helpers the checks need, one after another, caches kept warm; Medium, with less time, uses helpers as needed, several at once; efficiency is judged by the weekly usage figure, not a token count [D1104].
 - Each overnight job goes to one fresh helper inside the night's chat, with its own walker and reader; the night's chat only coordinates, checks each result and keeps the records; a separate session per job is used only when he types the night's message in the desktop app, all started together [D1416]. It goes on past 90% of the weekly allowance, saving at every step [D1415].
 - When a night starts by itself because he did not reply within 30 minutes, a design question he never answered is not taken at its recommendation: the piece it governs waits, as a skipped question does, named in the morning report; the rest goes on [D3080].
+
+### Any run he leaves unattended
+
+- Unattended: a question never stops the run — search the rulings, decide technical points, park his choices in one list; one notification at the end; no merge, no `main`, notes included, unless he gave "auto merge live" [D596, D1980]; at a full chat, write the state and carry on [D667]. Before a compaction the state is in the repo and the compaction is told exactly what to keep — the step in hand, the files it touches, the open faults, the parked questions — and what to drop [D766].
 
 ## Compaction
 - His two Claude accounts take turns each week, his time: the account whose ultra plan he continued on 9 Dec 26 from Monday 19:00 to Thursday 19:00, the other from Thursday 19:00 to Monday 19:00. At each change the chat stops at its last finished step, pushed, writes the state in `HANDOFF.md` and gives him the opening line for a chat on the other account. The agent's reading: the hand-off at about 99% weekly still applies inside a turn; the allowance is used up within each turn, but no switch is put off to spend what is left. Astra stays signed in to his new ChatGPT account either way [D3451, D4017].
@@ -68,11 +115,113 @@ a converted area). His words and the readings he was told are in the full rows,
 - The app's idle compaction stays on at its default — a chat of 200,000 tokens or more left alone about an hour is compacted by the app — and the guard lets it through; nothing in his settings is changed [D884].
 - The setting that gives helpers a one-hour prompt memory, `subagentPromptCacheTtl`, stays unset, on his "leave it" — measured on the project's helpers of 11 Sep–10 Dec 26, they pause past five minutes on 0.3% of steps, and the one-hour memory would cost about 11–26% more; it is not proposed again unless the way helpers run changes, and then only after measuring again (the agent's reading); main chats' one-hour memory is not this ruling's [D3478].
 
+### Using up his weekly allowance
+
+- Using up his weekly allowance before it resets is his aim: work is not held back, cut down or stopped early to save it; the agent still reads and reports the figure and saves the state before the limit can stop it; past about 93% weekly it goes on in steps that can each finish before about 99%, reading the figure before each, and at about 99%, with no room for the next step, or at the coordinator's STOP it stops at the last finished step, pushed, and hands off to his next account on the same PC [D1033, D1415, D2866, D3001, D3002, D3191, D4017]; account rota: §Compaction [D3451, D3478].
+
+### After a compaction, the guide check and a handoff
+
+- The note handed back after compaction tells the agent to ask him to type `/reload-skills` if a working guide seems missing [D885, D886, D4231].
+- He runs the guide check; its list comes back as findings put to him, no guide changing for it without his word and its read [D886]. A chat started from a handoff has Remote Control on [D1195].
+
 ## Design jobs
 
 - The wording pass, a job of its own, runs now, the passing notes first, Fable writing in his words, each change put to him first — a note that only says what the screen shows may go, help still wanted under one short "How it works" fold, no warning or instruction a person needs dropped [D808, D2520]; later, a job of its own: the minimal-interface design, the Raptor look kept and never at a cost of speed [D765].
 - The consistency look goes on in rounds (1–4 live): the whole app, on a desktop and on a phone, looked over for the same thing drawn differently, icons included, each mismatch put to him with pictures, the place marked and a recommended way to match, before it changes [D1124, D1508].
 - Adopting the approved writing guide for how the agent writes to him, and for what it writes for him to read, is a step of its own, not yet taken: the part that fits prose drafted into the plain-language rule, read, and its wording put to him first; until then the plain-language rule governs every message to him [D835].
+
+### Drawing or changing a screen
+
+- The screen-design rulings — how a screen looks and behaves: the one gear, the one pencil, the top bar and its Undo / Redo, search boxes, arrows that keep their place, nothing pinned leaks, the failed-save band, one mark one look, no glow, the drag rules, a page's controls one row, screens not wordy — are an area of their own, `.claude/rules/decisions/design.md`, loaded with any screen work; how the agent works on design stays here [D1554, D1735].
+- Every calendar icon in the app is Edit Schedule's line calendar, drawn by the app — never the 📅 symbol [D1508].
+- Text that only says what the screen already makes plain is named in every look and recommended for deletion, by the guide's three tests; what the guide's "never a delete candidate" list names stays — an instruction for a gesture nothing on screen suggests among them, with no exception for how a row is edited; a look lists its candidates and puts each to him, deleting nothing itself; the editing hint once on Edit Schedule's panels stays deleted [D846, D847, D938, D941, D942, D1417].
+
+### When he corrects a design ("the guide" here is the design guide, `raptor-port/docs/design-practices.md`)
+
+- His design corrections become lessons in the guide the same day, as a line in its list of his design lessons, read by one fresh reader and named in the closing report; he may strike any [D852, D941, D1417]; his first lesson stays struck [D942].
+- A lesson line keeps to his words — it covers no case he did not correct, gives no reason he did not give, and marks anything of the agent's own as its reading; a branch that will add lessons takes a range of lesson numbers first, any renumber told to him old and new [D1417]. A lesson that narrows a rule already in the guide says so, and that rule gets a pointer to it [D941, D1417].
+- On a design correction the agent also notes what it says about the app he intends — clean, intuitive — and names other places in the app the same improvement would apply, each suggested with what would change and its picture, never changed unasked [D852, D941, D1417].
+
+## Mock-ups and question pages
+
+### A mock-up, new or redrawn
+
+- A mock-up put to him says what the agent recommends building, one choice or a combination of items, and highlights the pictures of what it would build [D3263].
+- When he asks for a change to a drawing or mock-up he has seen, the order for the redraw says: change what he asked for and anything that has to change because of it, list each of those, leave everything else as it was, and say where pictures disagree. What a later ruling requires still goes in. Tell him each extra change. Redraw every picture of the changed part of that screen (the agent's reading). The same part on another screen of the app is named and put to him, not changed. Any other improvement is a suggestion at most [D4374, D1478, D3271].
+
+### A questions page, or a question in the chat
+
+- Every mock-up or questions page put to him has what he should look at now at the very top — each open question in one line with its recommendation and a link to its pictures, newest first; answered and replaced ones leave the page and are kept in the project [D1237, D1363]; product questions come in small rounds, each with a recommendation and a picture [D541, D853]; every question first says when it happens in real life — who is doing what, at what point in their work, how often [D2439].
+- Every question put to him shows its number or letter on the question itself, in sight, on a page and in the chat, and the chat names it by that same number or letter [D2920]; each choice a box of its own, its letter and one line heading it, its own pictures inside, a picture of today's fact above the boxes [D3121].
+- In each new round of a mock-up or questions page, earlier rounds' changes take the normal colour and only what is new since the last round is highlighted [D2159]; every such page is in plain words — what a person sees and what happens, an example each, no review codes, ruling numbers or record words in its text [D2164]; an action is never written as if a person ("Close would wipe…" read as a callsign) [D2185].
+
+### A list he will pass on, and setup steps he does himself
+
+- A list he will pass to someone else is a plain-text file the first time: each item its question and its context — why it is asked, what waits on it — urgent first, what is agreed at the foot, worded for its reader, no person named unless he names one; in chat he gets a short summary and which items are urgent. Setup steps he does himself put every copy step before any button that could close or finish the screen; each says what the screen shows next, the likely mistake's fix is given up front, and afterwards the agent checks, changing nothing, and tells him where things ended up [D3485].
+
+## Readers and checks
+
+### Who reads, and what Astra is given
+
+- Astra — GPT-6.3 Astra named in each call, never 6 or 6.2, his Codex settings kept [D3907] — is the standing reviewer, with no end date. Call Astra without asking him each time for each job's code read and wherever a read below names him. Where a plan or a guide needs two readers, Astra reads first and Sol 6.1 second only on his call, otherwise a fresh, blind Opus reads second (the agent's reading) [D1770, D3471, D1734, D1738, D1739, D1761, D2042, D3464, D3468, D4349, D4341].
+- The rules loader puts the general how-we-work page, the rules pages for every part of the app the job touches and, for screen work, the design rules into every work order for Astra [D3942].
+- A Fable helper is always a fresh, blind one, never the chat that wrote the piece [D2255, D2258, D2440, D4340, D2257].
+
+### Arranging a code read, by risk
+
+- High risk covers sign-in, permissions, what one person sees of another, saved data, the published record, OIL, the rules engine and safety guards. Astra 1 checks the saved record, including after Undo, Redo and reload. Astra 2 traces each action from button to saved record by every route, lists every refusal and shows each still works. With one Astra, it does both jobs. Each Astra runs every test in the affected areas and names the file and function [D4341].
+- Opus checks who may act, whether anyone can reach another person's or squadron's data, whether the change follows his rulings and whether any test was weakened. This is the security read. No extra reader joins. It also checks safety and lost work, and may say the design itself is wrong (the agent's reading). At high risk give every affected area to two different fresh readers of that round (the agent's reading) [D4341, D1411].
+- At every level each reader has a main job and checks the host's list of past misses after its own open read. Mark each fix "fixed", "still broken" or "fixed but broke something else". Score each seat's own finds. The reads of important plans and working-guide changes stay as before [D4341, D4122, D4125, D4340, D1734, D1738, D1739, D1761, D1770, D2042, D3471, D3464, D3468, D4349].
+- The code read of an ordinary change the agent ranks low risk is Astra's alone, covering both Astra jobs. It touches none of the high-risk subjects above. Once Astra's allowance is used up the agent picks Fable or a fresh, blind Opus to stand in, nothing then owed. A large build is ranked at least medium risk. Every other change keeps its required readers [D3471, D4341].
+- A reviewer's open findings outrank the planned job list [D23]; a reviewer's claim is a finding only with a concrete failure, its cause and its fix; the final code read carries a tidiness note — three questions of the changed lines, no size number, never the rules engine, filed not fixed [D489].
+- A review of a day's merged work starts with a handful of checks; Fable reads wider only on his word [D1934].
+
+### Arranging a plan's or a working guide's readers
+
+- The read of a working-guide change has a narrow brief — does each change say what its note meant, does it contradict a guide or a ruling, does it drop a safeguard or add bulk; it is a read of documents and never replaces walking the app for code changes [D70, D590, D601, D790, D3471, D903, D811, D941, D1417, D1761, D4341].
+- His named exception: a line of his design lessons is read by one fresh reader and not put to him first [D941, D1417]; design red-team loops keep their cap of about three rounds [D70, D590, D601, D790, D3471, D903, D811, D941, D1761, D4341].
+- Each working guide points a chat to just the lessons for its step, nothing extra loading at a chat's start [D4173].
+
+### When a reader cannot run, and the reads-owed list
+
+- Astra out of allowance: a fresh, blind Opus or Fable sits in, by the job, nothing owed; any other stop: read owed [D3464]. Out of allowance on a working-guide change: a fresh, blind Fable sits in, the work goes on, Astra reads it once its allowance returns — only its finds go to him, counted so he can drop that read if it finds nothing [D3468, D4349].
+- Put any job that went without Astra's required read on the reads-owed list, `[NO-ASTRA-LIST]`. For an important plan or working-guide change requiring two readers, also list a missed Sol 6.1 read. For code, list any read that went without a required code seat (the agent's reading). A stand-in for Astra when its allowance runs out fills its code seat, so nothing is owed for that seat [D761, D1770, D3471, D4341, D1734, D1738, D1739, D1761, D3464, D3468, D4349].
+- An important plan or working-guide change that requires two readers goes on the reads-owed list if it went without Astra's read or Sol 6.1's. He has already called for Astra to read every working-guide change. If anything other than its allowance stops Astra, tell him first and hold the change until Astra reads it (the agent's reading) [D761, D1734, D1738, D1739, D1761, D1770, D3471, D4341, D3464, D3468, D4349].
+- The reads-owed list names each job, who did read it and which read it went without; the reads owed are put to him to call or drop, never called by the agent on its own [D761, D1734, D1738, D1739, D1761, D1770, D3471, D4341, D3464, D3468, D4349].
+
+### Closing a job: the counts
+
+- As each job closes, the host records separately for each reader and the walk which of its finds the host reproduced, how many of those it alone found and its cost in tokens where known – the count started on 15 Dec 26, has no end date and changes no reader or read [D4122].
+- For each job the host names the plan writer and helpers, records each helper's role and what it alone added, and traces each later fault to the build or to the part of the plan that caused it - the count has no end date, compares only jobs at the same risk level and changes no planner, helper, reader or read [D4123].
+- Every fault he found that a check missed becomes a case in the code reader's test set; a changed reader is scored on it and kept only if it catches as many [D1410].
+
+### Choosing and comparing models
+
+- A piece already handed to Astra or Fable when a chat learns of Model C finishes as ordered. The next piece starts on Model C, and an order written but not started goes to Opus (the agent's readings). Look at the Claude cost again when the doubled usage ends, 4 Jan 27, about 8 am his time [D4340].
+- Keep a running score of the best model mix for each kind of job, from history. Adjust the mix to it, and test again when new models come out [D4125, D4340].
+- The next suitable new medium-risk job is built twice, by Opus 5.6 and by Astra, from one work order, apart and blind, with the same readers and walk for both. Only the better build ships, and later faults count against it [D4124, D4340].
+
+## Walks and his PC
+
+### Sizing and running a walk
+
+- Name the checks and estimate walk size and time at once. Confirm both after listing affected places and before walking [D4059].
+- Every walk of a screen has a plain-user round: the area's everyday tasks end to end, every control that opens or closes pressed, every other place that should show the result looked at, with pictures — on top of the change's own scenarios, never instead of them [D1557]. On a phone, a picture right after each tap as well as the settled one; a standing test that a dense screen's controls never turn a pinned cell see-through [D1281].
+- A long hand pass is fanned out across Sonnet walkers (Opus until he says to go back, D4365), each in its own world, driving a scripted real browser; the host opens their pictures and reproduces every finding before it enters the evidence sheet [D16, D17, D588, D3472, D595, D4365].
+- Saving tokens never costs the quality of finding a fault or of checking one: the host opens every picture that decides something — a fault's cause, a fix's check, a finding — cropped to the area that matters; walkers look at the bulk [D1271, D1273].
+
+### Sending a walk script to GitHub, and a browser test that fails
+
+- A finished desktop walk script goes to GitHub's Windows machines by itself when his PC will not be free within about 2½ minutes or the wait cannot be known (the cut-off the agents' call). A script still being written or fixed and a phone script stay on his PC. No live walk goes to GitHub, and its Linux machines never run a walk judging words [D3993, D4008, D4009, D4424, D4368].
+- A slow-machine browser failure is fixed by waiting on what the test needs, never a fixed time [D87]; a Leave War desktop timeout on GitHub gets one re-run of the failed group [D84].
+
+### Building a screen that has an approved drawing
+
+- The drawing check — a script measuring each part's place, size, colour and text alignment against the approved drawing at his iPhone's and a desktop's size, listing every difference over about 2px with marked pictures side by side — is a standing step of every build with a drawing: run as the screen is built and after every fix, red until each difference is fixed or he rules to keep it, beside the look by eye and the walk, never instead of them [D1494, D1495].
+
+### Every two weeks
+
+- Every two weeks a one-page scorecard: faults he found after a change went live, changes undone or redone within two weeks, merges — each beside the two weeks before; speed counts only while the first two hold [D1409].
 
 ## Secrets and the repo
 
@@ -83,6 +232,10 @@ a converted area). His words and the readings he was told are in the full rows,
 - Every link for his look is GitHub's: each built job's own preview, its saved data kept till another preview opens and clears all previews' but its own (never the main link's, asking GitHub nothing); on his "merge live" the GitHub link, showing `main`, rebuilt by every merge; Vercel's only when he asks [D2906, D3353, D3356, D3367].
 - Vercel is on the free plan, nothing spent beyond it (the agent's reading); it builds `main` only, its live build awaited till READY; one its daily limit refuses the chat brings up to date once it allows, per [VERCEL-CATCH-UP], never pushing `main`, done meanwhile once the GitHub link shows the merge (the agent's reading); a notes-only push is to skip its build — [PAGES-FOLLOWS-MAIN], [VERCEL-NOT-CHASED], [VERCEL-SKIP-NOTES] [D1794, D2032, D2906, D2907, D143, D3353, D3355, D3356, D3367].
 - His PC's runner (JK) stays registered and stopped while the repo is public, and the second account with write access belongs to his IT side. His “leave it” sets aside the workflow note's instruction to remove the runner before adding any collaborator for that account alone (the agent's reading) [D4140].
+
+### What GitHub requires before a merge
+
+- GitHub requires both "checks passed" and "docs-guard" to pass before a merge into main. This setting stays until he says otherwise [D4270].
 
 ## Multi-squadron reads and one-offs
 
@@ -98,6 +251,10 @@ a converted area). His words and the readings he was told are in the full rows,
 
 - The batch's bring-in of `main` on 30 Nov: the full tests, GitHub's run and one fresh, blind Opus reader of the eight screen files both sides changed and the renumbered rulings; no Fable [D2999].
 - One-off, for [INTIME-GLUED-TIME] only: a fresh Fable reads the design in Astra's place, then one Astra and one Fable, instead of two Astras and one Opus, check the code [D4403].
+
+### Bringing `main` into the batch
+
+- While the multi-squadron work runs, `main` comes into the batch every day or two; a section chat brings the batch in, never `main` directly, before its next step — the guard rail first [D3003].
 
 ## Order of work
 
@@ -133,3 +290,10 @@ a converted area). His words and the readings he was told are in the full rows,
 - Guides and the tools that run by themselves stay readable by any model: what runs by itself here is text in the repo, a version that is not is never taken without his word, and an update never runs the tool's own updater [D623, D625]. Impeccable stays on v4.1.1 until it moves to v4.1.3 by its vendoring note's steps, on its own branch, read as a guide change is — by Astra and a second reader — and merged on his "merge live" [D625, D1734, D1738, D1739, D1761, D1770, D3471, D3464].
 - Heavy builds keep the plan, tests and independent final reviews. During the build, review only after a step that would be hard to undo or that the rest depends on [D4054]; the project guide's line on matching the process to the risk was brought level by [UNHOBBLE-GUIDE-LEVEL], now archived.
 - When writing the plan, mark each task for review during the build if it would be hard to undo or later tasks build on it. Give a short reason for each yes or no. The builder tests every task. Record tasks marked "no" as done once their tests pass. The independent final reviews stay [D4082].
+
+### Jobs with rules of their own
+
+- For [GITHUB-SHRINK], Opus writes the rule lines and a fresh Opus checks them. Fresh Fable helpers revise the plan and scripts and check each high-risk step before it runs, including every irreversible step on switch day [D2269, D3421, D4349].
+- [MODEL-RULES-RIPPLE] also covers Model C and D4349. Only the wording changes, with two readers before it goes live [D4053, D4349].
+- The [READINGS-LAPSE-FIX] audit covers the app's existing notes, words and bell lines. If it finds an unsettled reading of his words that affects what a person sees or gets, put it to him as in `DECISIONS.md`, "A reading" [D2610, D2611].
+- No guide for bringing a third app in as a tab until one comes [D73]. For the SANS availability calendar's new layout, no tidy-up deletes its branch, records, pictures, backlog items or rulings [D610].

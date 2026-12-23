@@ -21,14 +21,12 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/eager-jones-dea421 -->
-### THE NIGHT OF 23 DEC 26 — the How we work page halved and capped (chat "How we work.md length concerns") — written 23 Dec 26, 23:55 — verify before use
+### THE NIGHT OF 23 DEC 26 — the How we work page cut by a third and capped (chat "How we work.md length concerns"): D4500, D4501 — written 24 Dec 26, 00:58 — verify before use
 - After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
-- **The night:** his `/overnight 6` reached this chat through another chat ("/overnight 6 notice to chats"), 23:51 to about 05:50; no "auto merge live". Only the job already in hand; nothing merges. He ordered it awake ("u can go with both"), so it goes on although it changes how agents work.
-- **The job, his words and what he was told:** `raptor-port/docs/superpowers/briefs/2026-12-23-how-we-work-move-his-words.md`. Rules needed only at one moment move word for word to `raptor-port/docs/how-we-work-when-needed.md`; the page is organised with an index on top; its size limit then rises only on his yes; finished one-offs archived.
-- **Working folder:** `D:/raptor-work/how-we-work-move/` (`lines.txt`: which lines move now, which wait because another chat edits them; `page-before.md`, `guide-before.md`; `draft/`).
-- **Step in hand, 23:55:** three Opus helpers (high): the writer (drafts only), the builder of the document check's change (`docsize*.mjs`, `backlog-archive.mjs`), the finder of finished one-offs (reads only). **Then:** put together, record D4500 (what loads, what is opened when needed) and D4501 (the limit), run the document check, fresh Opus readers (the moved lines; the new lines and rulings; the script), fix, push, open the pull request, his "merge live".
-- **Waiting for other branches:** 23 lines (`lines.txt`, MOVE LATER), mostly the multi-squadron batch's; the OIL line at 206 goes to the OIL page.
-- **Questions waiting for him:** none yet. **Rulings held:** D4500 to D4509.
+- **The night:** `/overnight 6`, 23:51 to about 05:50; no "auto merge live"; this job only. His words, his call for a Fable review and what he was told: `raptor-port/docs/superpowers/briefs/2026-12-23-how-we-work-move-his-words.md`.
+- **Done:** the page 59,800 to about 38,000 bytes, a list on top naming each section of `raptor-port/docs/how-we-work-when-needed.md` and when to open it; the document check counts a rule stated there and refuses a raise of the page's limit without a new ruling; 16 finished one-offs archived. Drafts, scripts and reports: `D:/raptor-work/how-we-work-move/`.
+- **Step in hand:** the blind reads of the committed work — fresh Opus on the moved lines, fresh Opus on the script, fresh Fable on the whole (in Astra's seat for the guide edits too: its allowance is out till 27 Dec, D3468). **Then:** fixes, the checks, push, the pull request, his "merge live".
+- **Left:** [HOW-WE-WORK-MOVE-REST], the 23 lines other branches are changing. **Questions waiting for him:** none yet. **Rulings:** D4500, D4501; D4502 to D4509 held.
 <!-- /now -->
 
 <!-- now:claude/high-thinking-default -->
@@ -100,16 +98,6 @@ the later merge keeps both (D78).
 - **Live too, 23 Dec (pull request 1035), the open chats told:** D4370, his *"yes"* in chat 534: a live walk expected over about 15 minutes goes to Claude's cloud at once, a shorter one only when his PC is busy; in D4367's place. Read by a fresh Opus (the pair whole, the rule, the how-to) and by Astra (the how-to, its first read as a guide); all fixed but Astra's two repeats of rules a walker's brief already carries.
 - **Pull request 1036, his *"Start on them"* (23 Dec): one `node --test` file no longer has to hold his whole PC.** The cause: the PC's browser count saw only its own folder's Playwright, so the guard sent every test file of an older checkout that could open a browser through the whole-PC route (chat 528's job, 152 of 156 runs on 22 Dec). Now any folder's is counted (`raptor-port/scripts/pc-browser.mjs`; how to use it: `raptor-port/docs/shipping-steps.md`, "One `node --test` file"). Medium risk; Astra and a fresh Opus read it twice. **Next, in order:** (1) once it is live, tell chat 528 the address of a copy level with `main` (never the main folder's, 194 behind on 23 Dec); its timing files keep the whole PC; (2) score the first five cloud walks (`D:/raptor-work/cloud-walks-2/score.md`; one done, chat 534's; one must be a phone walk with swipes and drags; cost measured after 24 Dec, 5 pm, on a quiet PC) and put them to him with the 15 minutes; (3) the WAIT line's hint.
 - **Rulings:** D4369 (a one-off, spent), D4370 · **Walk:** none, no app change · **Not checked:** a test send on a busy day to its end; a send killed midway; what a cloud walk costs · **Remind him** about 4 Jan 27 that the doubled usage ends (D4365) · **Model:** Opus 5.6.
-<!-- /now -->
-<!-- now:claude/silly-driscoll-8366f4 -->
-### CHAT 508 — MODEL C, the new model mix (D4340 to D4345): LIVE since 22 Dec 26, pull request 1023; nothing left to build — written 22 Dec 26 — verify before use
-- **Where it started:** Opus 5.6 and Sonnet 5.6 came out and he asked what the mix should be. His words, the table he approved and the readings: `raptor-port/docs/superpowers/plans/2026-12-22-model-c.md`. His "Merge live and inform all chats" is his yes to the table and his "merge live" for this change.
-- **Done:** a blind rule-writing test, Opus 5.6 against Astra, a near tie (`raptor-port/docs/superpowers/briefs/2026-12-22-rule-writing-test.md`); six rulings; eleven replaced ones archived; the general page, the bug-check order and its checklist, the Codex, design, overnight, handoff and mock-up guides, `AGENTS.md` and the project guide brought level; his personal instructions file on his PC too (the old copy: `D:/raptor-work/506-writing-test/personal-claude-before.md`). Read blind by Astra and a fresh Opus, their findings fixed. Notes, rules and guides only, no app file.
-- **Told:** chats 488, 502, 504 and 505, before the merge; 502, 504, 505 and 507 that it is live.
-- **Left:** the twin build on the next suitable new medium-risk job (D4124); the Claude cost after 4 Jan 27; [ASTRA-BLIND-TEST] and [HIGH-RISK-ASTRA-GUIDES] to archive; the old staffing history in the order's §4 and the guide's full text to an archive ([MODEL-RULES-RIPPLE]). The Model B trial's end totals were not drawn up.
-- **For the open branches:** each brings `main` in to get Model C. Where a branch's own text still names the old mix, D4340 to D4345 win (D90).
-- **Opening line:** none — nothing to continue.
-- **Rulings:** D4340 to D4345 (How we work); D4346 to D4349 free · **Walk:** none — no app change · **Not checked:** Opus 5.6 as a builder here; whether each open chat acts on the message · **Reads owed:** none · **Next chat number:** 509 (506 is promised to chat 502's opening line) · **Model:** Opus 5.6 hosting
 <!-- /now -->
 <!-- now:claude/lucid-hertz-043843 -->
 ### CHAT 494 — the test guard on GitHub, kept for a trial, reporting only (D4303, restating D4302), and the "Not checked:" report line (D4301): pull request 1020 open, not live — written 20 Dec 26, late evening — verify before use

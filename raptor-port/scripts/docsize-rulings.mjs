@@ -785,7 +785,7 @@ export function sortMessage(p) {
   const firm = named.filter(s => !s.likely), shown = firm.length ? firm : named
   const where = firm.length || !p.strong ? `${shown.map(s => '§' + s.name).join(' or ')} of ${WHEN_NEEDED}` : `a section of ${WHEN_NEEDED}, likely ${shown.map(s => '§' + s.name).join(' or ')} — pick it by the rule's subject`
   const why = shown.map(s => s.why).join('; ')
-  const fix = `state it in full there, its number beside it, and cite it on the page's line for that section, rewording that line only where the rule binds work done outside the section's moment (DECISIONS.md, the steps for a converted area — D2460, D3475)`
+  const fix = `state it in full there, its number beside it, and take it off the page, unless a chat that sees only the page would do harm without it (DECISIONS.md, the steps for a converted area — D2460, D3475, D4500)`
   if (!p.strong) return `${p.d} is new on the general rulings page (line ${p.line}) and may belong to ${where} — ${why}; if it does, ${fix}`
   return `${p.d} is new on the general rulings page (line ${p.line}) and stated nowhere in ${WHEN_NEEDED}, but it belongs to ${where} (${why}): ${fix}. If it truly binds every chat and belongs on the page alone, say so in the commit: Docs-guard-allow: every-chat:${p.d} (a ruling renumbered later needs its new number declared)`
 }
