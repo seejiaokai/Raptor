@@ -14,7 +14,7 @@ import { setDaysWin } from '../ui/pops'
 import { bringForward } from '../ui/winorder'
 import { CURPAGE, setPage } from '../state/view'
 import { _escFront, _escSeen } from '../ui/sheetfocus'
-import { blocks, frameOf, standsAt } from '../ui/layers'
+import { blocks, frameOf, partAt, standsAt } from '../ui/layers'
 
 /** `who`: signed in from the start, where its opener would sign him in, which closes everything. `goes`: drawn with the Calendar window, whose
  *  close closes it too — what it is */
@@ -25,10 +25,10 @@ const inList = (b: HTMLElement | null) => !!b && _escSeen().some(x => x.box === 
 /** what he sees: the newer drawn over the older. A row of a page has no layer of its own, and what is inside another thing goes with it */
 function eye(older: HTMLElement, newer: HTMLElement) {
   if (_escSeen().some(x => x.inPlace && (x.box === older || x.box === newer))) return
-  const o = frameOf(older), n = frameOf(newer)
-  expect([!!o, !!n], 'the list knows the layer of both').toEqual([true, true])
-  if (o === n || frameOf(o!.parentElement) !== frameOf(n!.parentElement)) return
-  expect(standsAt(n!)!, 'the newer is drawn over the older').toBeGreaterThan(standsAt(o!)!)
+  expect([!!frameOf(older), !!frameOf(newer)], 'the list knows the layer of both').toEqual([true, true])
+  /* …compared as a browser compares, at the outermost place where the boxes round the two part */
+  const at = partAt(newer, older)
+  if (at) expect(standsAt(at[0])!, 'the newer is drawn over the older').toBeGreaterThan(standsAt(at[1])!)
 }
 
 /** `none`: opens, and is nothing Escape closes. `stay`: some of those that must still be up after a visit to another page, so that half is

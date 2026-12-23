@@ -31,7 +31,6 @@ const ALIAS = /['"`]Esc['"`]|(?:keyCode|which)\s*===?\s*27|=\s*['"`]Escape['"`]\
 /* EVERY PLACE THAT NAMES THE KEY */
 const NAMES: Table = {
   'leavewar/ui/BalancesPage.tsx': [1, 'a box: the phone\'s search, cleared and put away'],
-  'leavewar/ui/CreditForm.tsx': [1, 'a box: the credit\'s figure'],
   'tracker/app/core.js': [1, 'a sliding list leaves the key alone'],
   'tracker/components/Header.jsx': [1, 'a box: the Tracker\'s search, cleared'],
   'ui/InputsCal.tsx': [1, 'a box: the day\'s title, put back'],
@@ -55,7 +54,6 @@ const HEARS: Table = {
   'tracker/app/core.js': [2, 'the Tracker\'s chart'],
   'ui/AskCard.tsx': [4, 'any key: the press that raised a card is over; the text-undo keys'],
   'ui/DateBox.tsx': [1, 'Tab kept in the calendar'],
-  'ui/InputsCal.tsx': [1, 'Tab in the opened day'],
   'ui/LogicPage.tsx': [1, 'a setting\'s box'],
   'ui/Shell.tsx': [4, 'the schedule\'s boxes and menus (textedit.ts, interactions.ts)'],
   'ui/UsersJumps.tsx': [1, 'the page\'s own scrolling keys'],
@@ -65,7 +63,7 @@ const HEARS: Table = {
   'ui/escape.ts': [1, 'above'],
   'ui/interactions.ts': [6, 'above, Enter in a box, and the last press'],
   'ui/lastpress.ts': [1, 'any key: the last press'],
-  'ui/sheetfocus.ts': [5, 'the list, Tab in a question sheet, a menu\'s arrows'],
+  'ui/sheetfocus.ts': [5, 'the list, Tab in what draws a shade, a menu\'s arrows; any key: the last press is over'],
   'ui/timing.ts': [2, 'above'],
   'ui/topbits.tsx': [2, 'typing elsewhere closes the bell\'s list (D4258)'],
 }
@@ -77,10 +75,17 @@ describe('Escape is decided in one place', () => {
     expect(Object.keys(FILES).filter(f => ALIAS.test(FILES[f]!))).toEqual([])
   })
   it('the Leave War joins the list by its own door, so a hidden page is never forgotten', () => {
-    expect(Object.keys(FILES).filter(f => f.startsWith('leavewar/') && f !== 'leavewar/ui/lwescape.ts' && /[^\w]escCloses\(/.test(FILES[f]!))).toEqual([])
+    expect(Object.keys(FILES).filter(f => f.startsWith('leavewar/') && f !== 'leavewar/ui/lwescape.ts' && /[^\w](escCloses|useStands)\(/.test(FILES[f]!))).toEqual([])
   })
   it('the keys cannot be held without joining the list: useSheetFocus is useSheet\'s own half, called by nothing else', () => {
     expect(Object.keys(FILES).filter(f => f !== 'ui/sheetfocus.ts' && /\buseSheetFocus\(/.test(FILES[f]!))).toEqual([])
+  })
+  it('nothing writes a box\'s layer by hand but the list\'s own file, and what is named here (ui/layers.ts)', () => {
+    expect(count(FILES, /\bzIndex\b/g)).toEqual({ 'ui/layers.ts': 7,
+      /* the Tracker's windows say their own layer, and the list believes it */
+      'tracker/components/Modals.jsx': 8, 'tracker/components/ShowAllPanel.jsx': 1,
+      /* what a drag carries, and the two readouts for the developer */
+      'leavewar/ui/select.ts': 1, 'ui/kbscroll.ts': 1, 'ui/swdebug.ts': 1 })
   })
   it('nothing in the app calls itself a test\'s stand-in, which the checker passes over (testing/escape-checker.ts)', () => {
     expect(Object.keys(FILES).filter(f => !f.startsWith('testing/') && /data-stand-in|dataset\.standIn/.test(FILES[f]!))).toEqual([])

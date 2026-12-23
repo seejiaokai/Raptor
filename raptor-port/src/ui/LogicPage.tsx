@@ -7,6 +7,8 @@
    Reset while editing (the mock-up's per-setting Reset). The RULES MODIFIED stamp on the schedule pages went in D1098 (21 Oct 26); the strip here is the only mark. */
 import { PenIcon, SrchIcon } from './icons'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { hang, tabEnds, underRight } from './hang'
 import { VCONF, SHIFT_HARD, RULE_SPEC, RULE_STD, KIND_LABEL, ruleFmt, ruleParse, ruleOff, kindOff, rulesOffCount, rulesCheckedOffCount, rulesSave, rulesReset } from '../engine/rules'
 import { WARN, validate, lgFired } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
@@ -193,6 +195,10 @@ export function LogicPage() {
   const barRef = useRef<HTMLDivElement>(null)
   const fBtnRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  /* THE MENU IS DRAWN ON THE PAGE, NOT IN THE BAR (chat 530, 23 Dec 26; ui/hang.ts): the bar is pinned and frosted, so it has a layer of its
+     own, and a menu inside it opened behind a window that was up already: the press seemed to do nothing */
+  const filtRef = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => (menu && menuRef.current && filtRef.current ? hang(menuRef.current, filtRef.current, underRight()) : undefined), [menu])
 
   /* D561: the page scrolls under Shell's sticky bar. Measure only its size,
      on mount/resize, without repainting the rules or following each scroll. */
@@ -239,9 +245,10 @@ export function LogicPage() {
   }, [menu])
   useStands(menuRef, menu, () => { setMenu(false); fBtnRef.current?.focus() })
   const menuKeys = (e: React.KeyboardEvent) => {
+    const items = [...(menuRef.current?.querySelectorAll('[role="menuitemradio"]') || [])] as HTMLElement[]
+    if (tabEnds(e, items, () => { setMenu(false); fBtnRef.current?.focus() })) return
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
-    const items = [...(menuRef.current?.querySelectorAll('[role="menuitemradio"]') || [])] as HTMLElement[]
     const i = items.indexOf(document.activeElement as HTMLElement)
     items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus()
   }
@@ -437,16 +444,16 @@ export function LogicPage() {
         <h1 className="lgttl">Logic</h1>
         <div className="searchbox"><SrchIcon /><input id="lgSearch" placeholder="Search" aria-label="Search the rules"
           value={LGQ} onChange={e => setLGQ(e.target.value)} /></div>
-        <span className="lgfilt">
+        <span className="lgfilt" ref={filtRef}>
           <button type="button" ref={fBtnRef} className={'abtn' + (LGF !== 'all' ? ' on' : '')} id="lgFilterBtn"
             aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>{LGF === 'all' ? 'Filter' : FILTER_WORD[LGF]}</button>
-          {menu && <div className="lgmenu" id="lgFilters" role="menu" aria-label="Show" ref={menuRef} onKeyDown={menuKeys}>
+          {menu && createPortal(<div className="lgmenu onpage" id="lgFilters" role="menu" aria-label="Show" ref={menuRef} onKeyDown={menuKeys}>
             {FILTERS.map(f =>
               <button key={f} type="button" role="menuitemradio" aria-checked={LGF === f} className={'lgmi' + (LGF === f ? ' on' : '')} data-lgf={f}
                 onClick={() => { setLGF(f); setMenu(false); fBtnRef.current?.focus() }}>
                 {FILTER_WORD[f]}{f === 'fired' ? ` (${b.firedN})` : ''}
               </button>)}
-          </div>}
+          </div>, document.body)}
         </span>
         <button type="button" className="abtn" id="lgEdit" hidden={!admin || editing}
           onClick={() => { setLgEdit(true); notify(); HOOKS.toast('Editing rules — the schedule rechecks as you type') }}><PenIcon />Edit</button>

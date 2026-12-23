@@ -12,6 +12,7 @@ import { keyPress } from '../test-support/msq-guard-drops-kit'
 import { DAYSWIN, INPEDIT, setDaysWin, setInpEdit } from './pops'
 import { INPUTS } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
+import { PLANPUCKS, addPlanPuck } from '../state/plan'
 import { notify } from '../state/store'
 import { standsAt } from './layers'
 import { openChanges } from './changesopen'
@@ -286,6 +287,31 @@ describe('a window already up, asked to show something else with the Calendar op
   })
 })
 
+/* walk W3's E-17: with an input's window in front, the first carry of a man off his note never began, and Escape closed the day. The press brings the
+   day's window forward, and the page was drawn again before the name under the finger heard it */
+describe('a man carried off his note, a newer window up', () => {
+  it('the first carry begins, and Escape puts him back: both windows stay', async () => {
+    await app(); await goInputsCal('member')
+    const [a, b] = Object.keys(PEOPLE) as [string, string]
+    const was = [...PLANPUCKS]
+    try {
+      await doing(() => { addPlanPuck('2026-07-15', 'Carry', [a, b]) })
+      await tap($('[data-icday="2026-07-15"]'), 'the 15th')
+      await press([...tid('win-inputsday')!.querySelectorAll('button')].find(n => /Input/.test(n.textContent!))!, '+ Input')
+      expect(!!tid('win-inputedit'), 'the premise: the newer window is up').toBe(true)
+      const at = (type: string, x: number) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: x, clientY: 5 })
+      const name = $('[data-testid="win-inputsday"] .ic-secpk[data-pkidx="0"] .puck')!
+      await act(async () => { name.dispatchEvent(at('pointerdown', 5)) })
+      await act(async () => { window.dispatchEvent(at('pointermove', 40)) })
+      expect(document.body.classList.contains('ic-dragging'), 'he is in the hand').toBe(true)
+      await escape()
+      expect(document.body.classList.contains('ic-dragging')).toBe(false)
+      await act(async () => { window.dispatchEvent(at('pointerup', 40)) }); await settle()
+      expect([!!tid('win-inputsday'), !!tid('win-inputedit'), PLANPUCKS.find(p => p.text === 'Carry')?.ids?.[0]]).toEqual([true, true, a])
+    } finally { PLANPUCKS.splice(0, PLANPUCKS.length, ...was) }
+  })
+})
+
 describe('the OIL bar, the keys on it', () => {
   const bar = async () => {
     await doing(() => view.setOilBar({ text: 'Not added — OIL not answered', wait: null } as any))
@@ -474,6 +500,36 @@ describe('a small list opened by the keys beside a window', () => {
     await press($('#lgFilterBtn'), 'the filter')
     await escape()
     expect([!!$('#lgFilters'), !!DAYSWIN]).toEqual([false, true])
+  })
+  /* it opened behind it: the bar it hung in is pinned and frosted, and a number inside such a box counts only there (the read of 23 Dec 26) */
+  it('the Logic filter: drawn on the page, over the Calendar; Tab out of either end closes it, the keys on its button', async () => {
+    await app(); await calendar(); await doing(() => view.setPage('logic'))
+    for (const back of [false, true]) {
+      await press($('#lgFilterBtn'), 'Filter')
+      const menu = $('#lgFilters')!, picks = [...menu.querySelectorAll<HTMLElement>('[data-lgf]')]
+      expect(menu.parentElement).toBe(document.body)
+      expect(standsAt(menu)!).toBeGreaterThan(standsAt(tid('win-days')!)!)
+      await act(async () => { picks.at(back ? 0 : -1)!.focus(); fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: back }) })
+      expect([!!$('#lgFilters'), document.activeElement?.id]).toEqual([false, 'lgFilterBtn'])
+    }
+  })
+})
+
+describe('the Scheduler Board\'s ⋯ with the Changes window up', () => {
+  it('the menu is drawn on the page, over the window, and goes first; the board and the window stay', async () => {
+    await app(); await openBoard(); await doing(() => openChanges('week', 'all'))
+    await press($('#sbMore'), 'the board\'s ⋯')
+    const menu = $('#sbMoreMenu')!
+    expect(menu.closest('#schedBoard'), 'in the board it would be drawn at the board\'s own layer').toBeNull()
+    expect(standsAt(menu)!).toBeGreaterThan(standsAt($('.chgwin')!)!)
+    await escape()
+    expect([!!$('#sbMoreMenu'), !!view.CHGWIN, view.SBDAY]).toEqual([false, true, 0])
+  })
+  it('Tab past its last item leaves it as Escape does, the keys back on ⋯', async () => {
+    await app(); await openBoard(); await keyPress($('#sbMore'), 'the board\'s ⋯')
+    const items = [...document.querySelectorAll<HTMLElement>('#sbMoreMenu button')]
+    await act(async () => { items.at(-1)!.focus(); fireEvent.keyDown(items.at(-1)!, { key: 'Tab' }) }); await settle()
+    expect([!!$('#sbMoreMenu'), document.activeElement?.id]).toEqual([false, 'sbMore'])
   })
 })
 

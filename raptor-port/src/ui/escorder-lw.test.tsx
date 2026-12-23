@@ -177,7 +177,7 @@ describe('row 14: the eye reads the same order as the keys', () => {
     const own = Number(el.style.zIndex)
     if (own) return own
     if (el.matches('.bidsheet')) return el.classList.contains('raised') ? 481 : 80
-    return el.classList.contains('front') ? 411 : 410
+    return 411
   }
   const events = async () => {
     await press(tid('settings-open'), 'the gear')

@@ -1139,7 +1139,7 @@ describe('R6 — the checker fires', () => {
   it('it is installed under every test: both suites\' set-ups load it, and the store and perms call it', () => {
     const cfg = readFileSync(join(SRC, '..', 'vite.config.ts'), 'utf8')
     expect(cfg).toMatch(/setupFiles: \['src\/testing\/marks-guard\.ts', 'src\/testing\/entry-checker\.ts', 'src\/testing\/escape-checker\.ts'\]/)
-    expect(read('leavewar/test-setup.ts')).toMatch(/^import '\.\.\/testing\/entry-checker'/m)
+    for (const c of ['entry', 'escape']) expect(read('leavewar/test-setup.ts')).toMatch(new RegExp(`^import '\\.\\./testing/${c}-checker'`, 'm'))
     expect(uncomment(read('state/store.ts'))).toMatch(/if \(byPick\) checkEntry\('enter', scheduleUnit\)/)
     expect(uncomment(read('state/perms.ts'))).toMatch(/checkEntry\('switch', next\)\s*\n\s*setEffectiveRole\(next\)/)
   })

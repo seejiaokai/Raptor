@@ -150,7 +150,7 @@ it('wires global setup and closes a build on error, normal completion or exit, o
     const liveLight = () => pc.snapshot().light
     delete process.env.VITEST
     const {config} = await loadConfigFromFile({command:'build', mode:'production'}, undefined, undefined, 'silent', undefined, 'runner')
-    assert.equal(config.test.globalSetup, './scripts/pc-record.mjs')
+    assert.equal(config.test.globalSetup[0], './scripts/pc-record.mjs')
     const p = config.plugins.flat().find(p => p.name === 'pc-record')
     assert.equal(p.apply, 'build')
     process.env.VITEST = 'true'

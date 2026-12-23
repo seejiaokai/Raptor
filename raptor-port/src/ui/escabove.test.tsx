@@ -5,7 +5,7 @@
    The third redesign (22 Dec 26): nothing waits for anything outside the list, since nothing is outside it, and the layer is the list's own
    order for every kind of thing. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { escCloses, escHeld, escRedraw, escToTop, layerOf, nextTurn } from './sheetfocus'
+import { escCloses, escHeld, escRedraw, escToTop, _layerOf, nextTurn } from './sheetfocus'
 import { frontWin } from './floatwin'
 import { _resetFloatWins, forward } from './winorder'
 
@@ -220,11 +220,11 @@ describe('the keys in a box', () => {
 describe('the layers the eye reads', () => {
   it('each stands over what it opened over, whatever its kind, and keeps its stylesheet\'s own layer where nothing older reaches it', () => {
     const at = nextTurn(); sheet('sheet', at); win('days')
-    expect([layerOf(at), layerOf('days')], 'the sheet 80, the window 411: their own').toEqual([null, null])
+    expect([_layerOf(at), _layerOf('days')], 'the sheet 80, the window 411: their own').toEqual([null, null])
     const late = nextTurn(); sheet('over', late); win('oilday')
-    expect([layerOf(at), layerOf('days'), layerOf(late), layerOf('oilday')]).toEqual([null, null, 412, 413])
-    press(); expect(layerOf(late), 'closed, the rest stay').toBe(412)
-    forward('days'); expect([layerOf(late), layerOf('days')], 'brought forward: over the sheet, which stands one over the older sheet').toEqual([81, null])
+    expect([_layerOf(at), _layerOf('days'), _layerOf(late), _layerOf('oilday')]).toEqual([null, null, 412, 413])
+    press(); expect(_layerOf(late), 'closed, the rest stay').toBe(412)
+    forward('days'); expect([_layerOf(late), _layerOf('days')], 'brought forward: over the sheet, which stands one over the older sheet').toEqual([81, null])
   })
   it('a shade and a strip go where their box goes', () => {
     win('cal'); put('<div class="sheetscrim"></div>'); const s = put('<div class="bidsheet"></div>'), f = put('<input class="flyedit">'), strip = put('<div class="flyedit-strip desk"></div>')
@@ -233,7 +233,7 @@ describe('the layers the eye reads', () => {
   })
   it('however many are up, no two share a layer, and the newest is the highest', () => {
     for (let i = 0; i < 12; i++) win('w' + i)
-    expect([10, 11].map(i => layerOf('w' + i))).toEqual([421, 422])
+    expect([10, 11].map(i => _layerOf('w' + i))).toEqual([421, 422])
   })
   /* a question card over the page has a layer of its own, 415: the fifth window up at once reaches it */
   const card = () => { const el = put('<div class="askcard ac-over"></div>'); offs.push(escCloses(() => el, () => { shut.push('card'); el.remove() })); return el }
@@ -241,8 +241,25 @@ describe('the layers the eye reads', () => {
     for (let i = 0; i < n; i++) win('w' + i)
     const c = card()
     expect(c.style.zIndex, 'its own 415 where no window reaches it, else one over the newest').toBe(z)
-    expect(layerOf('w' + (n - 1)) ?? 411).toBeLessThan(Number(z) || 415)
+    expect(_layerOf('w' + (n - 1)) ?? 411).toBeLessThan(Number(z) || 415)
     press(); expect(shut).toEqual(['card'])
+  })
+  it('however many windows are up, none is given a number of the slim bar\'s, a note\'s or the history bubble\'s (437 to 439)', () => {
+    for (let i = 0; i < 30; i++) win('w' + i)
+    const at = [...Array(30).keys()].map(i => _layerOf('w' + i) ?? 411)
+    expect(at.filter(z => z > 436 && z < 440)).toEqual([])
+    expect(at, 'each over the one before').toEqual([...new Set(at)].sort((a, b) => a - b))
+  })
+  it('a menu in a strip that rises inside another: both carry the number, and both let it go', () => {
+    win('days')
+    const outer = put('<div class="topbar"><div class="topbar"><div class="lgmenu"></div></div></div>'), inner = outer.firstElementChild as HTMLElement
+    const off = escCloses(() => inner.firstElementChild as HTMLElement, () => {})
+    expect([outer.style.zIndex, inner.style.zIndex]).toEqual(['412', '412'])
+    win('lwday')
+    expect(_layerOf('lwday'), 'a window opened since stands over the strip').toBe(413)
+    off()
+    expect([outer.style.zIndex, inner.style.zIndex]).toEqual(['', ''])
+    outer.remove()
   })
   it('the phone\'s slim Changes bar keeps its own place over every window, older or newer, and a question asked since stands over it', () => {
     win('days')
@@ -252,9 +269,9 @@ describe('the layers the eye reads', () => {
     win('oilday'); forward('chg')
     expect(el.style.zIndex, 'pressed').toBe('413')
     el.classList.add('bar'); escRedraw()
-    expect([el.style.zIndex, layerOf('oilday')], 'folded to the bar: its stylesheet\'s 437, and the windows are numbered without it').toEqual(['', 412])
+    expect([el.style.zIndex, _layerOf('oilday')], 'folded to the bar: its stylesheet\'s 437, and the windows are numbered without it').toEqual(['', 412])
     const c = card()
-    expect(c.style.zIndex).toBe('438')
+    expect(c.style.zIndex, 'over the bar, and over a note with a button and the history bubble: 437 to 439 are theirs alone').toBe('440')
     press(); expect(shut).toEqual(['card'])
     el.classList.remove('bar'); escRedraw()
     expect(el.style.zIndex, 'the panel again').toBe('413')

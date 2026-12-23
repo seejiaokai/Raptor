@@ -7,7 +7,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { frameOf, PAGE_PARTS, STANDS } from './layers'
+import { frameOf, GROUND, KEEP_CLEAR, RISES, STANDS } from './layers'
+import { blocks, layeredRules, layerFrom, strength } from '../testing/layered'
 
 /** NOTHING HE OPENS AND ESCAPE CLOSES: a page or a bar of one, a note, a shade behind a window, what a drag carries */
 const NOT_OPENED: Record<string, string> = {
@@ -25,17 +26,16 @@ const NOT_OPENED: Record<string, string> = {
 }
 /** always on the page, and up only with this class: the table names it so */
 const UP: Record<string, string> = { '.menupanel': 'on', '.drawer': 'open', '.findpanel': 'on', '.findlist': 'on', '#detailBubble': 'kept' }
-/** where a window has two numbers of its own, by its mark or its state: the table holds the higher */
-const LOWER: Record<string, number> = { '.floatwin': 410, '.availwin': 410, '.chgwin': 410 }
 
 const SRC = join(process.cwd(), 'src')
 const sheets = (d: string): string[] => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? sheets(p) : n.endsWith('.css') ? [p] : [] })
-type Rule = { sel: string; z: number; file: string }
-const rulesOf = (css: string, file: string): Rule[] => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => {
+type Rule = { sel: string; z: number; file: string; body?: string }
+const rulesOf = (css: string, file: string, from = 30): Rule[] => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(m => {
   const z = /(?:^|;)\s*z-index\s*:\s*(\d+)/.exec(m[2]!)
-  return z && Number(z[1]) >= 30 ? m[1]!.split(',').map(s => ({ sel: s.trim().replace(/\s+/g, ' '), z: Number(z[1]), file })) : []
+  return z && Number(z[1]) >= from ? m[1]!.split(',').map(s => ({ sel: s.trim().replace(/\s+/g, ' '), z: Number(z[1]), file, body: m[2]! })) : []
 })
-const RULES = sheets(SRC).flatMap(f => rulesOf(readFileSync(f, 'utf8'), f.slice(SRC.length + 1).replace(/\\/g, '/')))
+const read = (from?: number) => sheets(SRC).flatMap(f => rulesOf(readFileSync(f, 'utf8'), f.slice(SRC.length + 1).replace(/\\/g, '/'), from))
+const RULES = read()
 
 /** the box a selector draws, made with everything it stands in; the Tracker's stylesheet is all inside its page */
 const made = (r: Rule): HTMLElement => {
@@ -51,13 +51,14 @@ const made = (r: Rule): HTMLElement => {
   if (UP[r.sel]) at.classList.add(UP[r.sel]!)
   return at
 }
-const said = (el: HTMLElement): number | null => [...STANDS, ...PAGE_PARTS].find(r => el.matches(r[0]))?.[1] ?? null
+const BAR: [string, number] = ['.chgwin.bar', 437]   // the phone's slim Changes bar, which never rises
+const said = (el: HTMLElement): number | null => [...STANDS, BAR, ...RISES, ...GROUND].find(r => el.matches(r[0]))?.[1] ?? null
 /** what is wrong with a rule; '' for nothing */
 const wrong = (r: Rule): string => {
   if (r.sel in NOT_OPENED || r.sel === '.topbar:has(#sqnMenu)') return ''
   const el = made(r), n = said(el)
   if (n == null) return `${r.file}: ${r.sel} (${r.z}) stands over the page and ui/layers.ts does not know it`
-  return n === r.z || LOWER[r.sel] === r.z ? '' : `${r.file}: ${r.sel} is ${r.z}, and ui/layers.ts says ${n}`
+  return n === r.z ? '' : `${r.file}: ${r.sel} is ${r.z}, and ui/layers.ts says ${n}`
 }
 
 it('every box a stylesheet draws over a page is in the table with its own layer, or named here as nothing he opens', () => {
@@ -69,12 +70,52 @@ it('every box a stylesheet draws over a page is in the table with its own layer,
 it('the bar, the note with a button and the bubble stand clear of the windows, in that order, under the phone\'s menu', () => {
   const z = (sel: string) => Math.max(...RULES.filter(r => r.sel === sel).map(r => r.z))
   const bar = z('.chgwin.bar'), note = z('.secdef-snack'), bubble = z('.histbub')
-  expect(bar - z('.floatwin.front'), 'room for 25 more windows').toBeGreaterThan(25)
+  expect(bar - z('.floatwin'), 'room for 25 more windows').toBeGreaterThan(25)
   expect([bar < note, note < bubble, bubble < z('.drawer')]).toEqual([true, true, true])
+})
+/* …and the passing note (an Undo's), whose number is in its own code: over the bell's list, under the date calendar */
+it('the passing note stands over the bell\'s list and under the date calendar', () => {
+  const note = Number(/z-index:\s*(\d+)/.exec(readFileSync(join(SRC, 'ui/toast.ts'), 'utf8'))?.[1])
+  const z = (sel: string) => STANDS.find(r => r[0].startsWith(sel))![1]
+  expect([note > z('.bell-list'), note < z('.dcal-layer')]).toEqual([true, true])
+})
+/* THE BOXES THINGS HANG IN: the strips that rise and the grounds, whatever their number (Logic's bar is 20, and until 23 Dec 26 only 30 and
+   up was read, so no table knew of it) */
+const holder = ([sel, z]: readonly [string, number], strip: boolean): string => {
+  const mine = read(1).filter(r => { try { return made(r).matches(sel) } catch { return false } })
+  if (!mine.length) return `${sel}: no stylesheet gives it a layer`
+  if (!mine.some(r => r.z === z)) return `${sel}: the stylesheets say ${mine.map(r => r.z).join(', ')}, and ui/layers.ts says ${z}`
+  return strip && mine.some(r => /(?:^|;)\s*inset\s*:\s*0/.test(r.body!)) ? `${sel}: it covers the screen: a ground cannot rise` : ''
+}
+/* (the Tracker's page, shown for its question alone over another page: the question's own frame, raised with it) */
+const ASKONLY = '#page-tracker.trk-askonly'
+it('every strip that rises and every ground is drawn by a stylesheet, with the number said here; and no strip covers the screen', () => {
+  expect([...RISES.filter(r => r[0] !== ASKONLY).map(r => holder(r, true)), ...RISES.filter(r => r[0] === ASKONLY).map(r => holder(r, false)), ...GROUND.map(r => holder(r, false))].filter(Boolean)).toEqual([])
+  expect(holder(['.lgbar', 19], true)).toContain('say 20')
+  expect(holder(['.nobar', 19], true)).toContain('no stylesheet')
+  expect(holder(['.schedboard', 400], true)).toContain('a ground cannot rise')
+})
+it('what a movable window is kept clear of is drawn by a stylesheet', () => {
+  const css = sheets(SRC).map(f => readFileSync(f, 'utf8')).join('\n')
+  for (const [sel] of KEEP_CLEAR) for (const s of sel.split(',')) expect(css, s).toContain(s.trim().replace(/:not\([^)]*\)/g, '').split(' ').at(-1)!)
+})
+it('the stylesheets are read for every kind of layer, not only a number (the checker\'s question 3)', () => {
+  const all = layeredRules(), of = (...sels: string[]) => layerFrom(all.filter(r => sels.includes(r.sel)))
+  expect(of('.lgbar')!.says).toMatchObject({ position: 'position sticky', 'z-index': 'z-index 20' })
+  expect(all.filter(r => !r.says.position && !r.says['z-index'] && Object.values(r.says).some(Boolean)).length, 'boxes with no number that make one all the same').toBeGreaterThan(20)
+  /* taken away again by a stronger rule: the Inputs calendar put back in its page's flow */
+  expect(of('.inpcal')!.sel).toBe('.inpcal')
+  expect(of('.inpcal', '.inpcal.ib')).toBeUndefined()
+})
+it('…rule by rule as a browser reads them: a comma in brackets, a rule in a rule, a width\'s block, quotes', () => {
+  const got: [string[], string[], boolean][] = []
+  blocks('.a{top:0;.b &{left:0} z-index:3} @media (max-width:9px){:is(i,b).c,.d{background:url("x;{y}")}}', b => got.push([b.sels, b.lines.map(l => l.trim()).filter(Boolean), b.always]))
+  expect(got).toEqual([[['.b .a'], ['left:0'], true], [['.a'], ['top:0', 'z-index:3'], true], [[':is(i,b).c', '.d'], ['background:url("x;{y}")'], false], [[], [], false]])
+  expect([strength('#a .b:hover i'), strength(':is(span,.x)[data-y]:not(#z)'), strength(':where(.a) b::before')]).toEqual([[1, 2, 1], [1, 2, 0], [0, 0, 1]])
 })
 it('nothing is named here that no stylesheet draws', () => {
   const drawn = new Set(RULES.map(r => r.sel))
-  expect([...Object.keys(NOT_OPENED), ...Object.keys(LOWER), ...Object.keys(UP)].filter(s => !drawn.has(s))).toEqual([])
+  expect([...Object.keys(NOT_OPENED), ...Object.keys(UP)].filter(s => !drawn.has(s))).toEqual([])
 })
 it('a planted window is caught, and one whose number was changed in the stylesheet alone', () => {
   expect(wrong({ sel: '.newwin', z: 460, file: 'ui/x.css' })).toContain('does not know it')

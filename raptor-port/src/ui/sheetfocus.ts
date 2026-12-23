@@ -429,7 +429,7 @@ export const tabHeldOver = (at: number, own: HTMLElement, mine: (keys: Element) 
   return !!s && (!!holding(x, s) || (!s.contains(own) && (s.contains(keys) ? !(keys && mine(keys)) : !!x.win && !own.contains(keys))))
 })
 /** the layer the list gave a thing, by its name or its place; null, its stylesheet's own (ui/layers.ts): for the tests */
-export function layerOf(who: string | number): number | null {
+export function _layerOf(who: string | number): number | null {
   const b = escs.find(x => (typeof who === 'string' ? x.id === who : x.at === who))?.box()
   return b ? drawnAt(frameOf(b) ?? b) : null
 }

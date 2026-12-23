@@ -42,7 +42,8 @@ export default defineConfig(({ mode }) => ({
      (src/leavewar/LeaveWarPage.tsx, src/tracker/TrackerPage.tsx — ui/Shell.tsx names them; pagedownload.ts reads it). */
   build: { manifest: 'page-files.json' },
   test: {
-    globalSetup: './scripts/pc-record.mjs',
+    /* (the second reads the stylesheets once a run for the Escape checker: src/testing/layered.ts) */
+    globalSetup: ['./scripts/pc-record.mjs', './src/testing/layered.ts'],
     /* GitHub's unit legs (`--shard=k/n`, .github/workflows/deploy.yml) split the files by their measured time, not
        vitest's equal-count hash split, which put the heavy files on one machine ([CI-UNIT-SHARE-2-6], 21 Oct 26);
        without --shard (his PC, `npm test`) it is vitest's own order. src/testing/timed-sequencer.ts. */

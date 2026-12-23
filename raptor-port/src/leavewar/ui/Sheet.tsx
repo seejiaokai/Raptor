@@ -20,7 +20,7 @@ import { setWarSheetsProbe, whileLeavingBy, type FormCount, type WarSheet } from
 import { MoveBandView } from '../../ui/MoveBand'
 import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
-import { holdPageScroll } from '../../ui/floatwin'
+import { holdPageScroll, titleRoom } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
 import { escToTop, inNewer, tabHeldOver, useGivesBack, useTurn } from '../../ui/sheetfocus'
 import { lwEscCloses } from './lwescape'
@@ -333,7 +333,8 @@ function useSheetDrag(enabled = true) {
       const vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight
       const left0 = rect0.left, top0 = rect0.top
       const minLeft = vLeft + KEEP - rect0.width, maxLeft = vLeft + vw - KEEP
-      const minTop = Math.max(topbar, vTop), maxTop = vTop + vh - KEEP
+      /* (…nor let go over "Not saved", nor with its title behind the phone's slim Changes bar: ui/floatwin.ts titleRoom, every movable window's) */
+      const room = titleRoom(), minTop = Math.max(topbar, vTop, room.top), maxTop = Math.max(minTop, Math.min(vTop + vh - KEEP, room.foot))
       const clampedLeft = Math.min(Math.max(left0 + (rawDx - dx0), minLeft), maxLeft)
       const clampedTop = Math.min(Math.max(top0 + (rawDy - dy0), minTop), maxTop)
       dx = dx0 + (clampedLeft - left0)

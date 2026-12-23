@@ -20,6 +20,22 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { putBack, refit } from './kbscroll'
 import { escToTop, subscribeEscOrder, windowsUp } from './sheetfocus'
+import { KEEP_CLEAR } from './layers'
+
+/** THE ROOM A MOVABLE WINDOW'S TOP EDGE MAY BE LET GO IN: from under what must be read at the screen's head ("Not saved") to 42 above what
+ *  stands over the windows at its foot (the phone's slim Changes bar), or above the screen's own foot. A window let go lower cannot be taken
+ *  hold of again, its cross out of reach; let go higher, it hides that his work is not saved (walk W1's E-04 and E-24, 23 Dec 26). Asked as he
+ *  drags, so it stops there as it stops at the screen's edge. One rule for every movable window, the Leave War's own among them. */
+export function titleRoom(): { top: number; foot: number } {
+  let top = 0, foot = window.innerHeight
+  for (const [sel, how] of KEEP_CLEAR) for (const n of document.querySelectorAll<HTMLElement>(sel)) {
+    const r = n.getBoundingClientRect()
+    if (!(r.width > 0 && r.height > 0)) continue   // not drawn now
+    if (how === 'read') top = Math.max(top, Math.round(r.bottom))
+    else foot = Math.min(foot, Math.round(r.top))
+  }
+  return { top, foot: Math.max(top, foot - 42) }
+}
 
 /* `moved` — he dragged the window by its bar, so where it stands is his. A box without it has only a SIZE of his (resized by
    its corner, never moved): its place stays the app's (his D1523 — below the top bar and a failed save's band) */
@@ -184,8 +200,8 @@ export function useFloatWin(opts: {
     const fit = opts.size === 'content' || (opts.size === 'rests' && !phone)
     const gap = phone ? 6 : 8
     /* He can park just the title on screen. Only lift the window if even that no longer fits. */
-    const lastTitleTop = window.innerHeight - 42
-    const fallbackTop = fit ? window.innerHeight - 160 - gap : lastTitleTop
+    const lastTitleTop = titleRoom().foot
+    const fallbackTop = fit ? Math.min(window.innerHeight - 160 - gap, lastTitleTop) : lastTitleTop
     const movedTop = Math.max(0, b.y <= lastTitleTop ? b.y : fallbackTop)
     const setTop = (top: number) => {
       n.style.top = top + 'px'
@@ -349,8 +365,7 @@ export function useFloatWin(opts: {
       if (!phoneLayout()) n.setAttribute('data-placed', '')
     }
     const x = Math.min(Math.max(0, e.clientX - d.dx), Math.max(0, window.innerWidth - d.w))
-    /* never let the bar itself go off the bottom: a window dragged past the edge could not be grabbed again */
-    const y = Math.min(Math.max(0, e.clientY - d.dy), Math.max(0, window.innerHeight - 42))
+    const room = titleRoom(), y = Math.min(Math.max(room.top, e.clientY - d.dy), room.foot)
     n.style.left = x + 'px'; n.style.top = y + 'px'
   }
   const onBarUp = () => {

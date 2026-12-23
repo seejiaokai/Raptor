@@ -3,6 +3,8 @@
    builders in an effect and re-hung on every store change, and the board's
    own delegated handlers are attached to #sbBoard. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { hang, tabEnds } from './hang'
 import { DAYS } from '../engine/data'
 import { shortYear } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
@@ -90,6 +92,9 @@ export function SchedBoard() {
      then does not also close the board. Closed with the board. */
   const [moreOpen, setMoreOpen] = useState(false)
   const moreRef = useRef<HTMLSpanElement | null>(null)
+  /* THE MENU IS DRAWN ON THE PAGE, NOT IN THE BOARD (chat 530, 23 Dec 26; ui/hang.ts): the board is the ground and never rises, so a menu
+     inside it was covered by a window opened before it (Changes, ALL AVAIL), and pressing ⋯ seemed to do nothing */
+  const moreMenu = useRef<HTMLDivElement | null>(null)
   /* THE ⋯ MENU BY THE KEYS (owner D1646, 5 Nov 26 — the board's small menus by the keyboard; [BOARD-KEYS-LEFT]'s roll-call of
      7 Nov 26 found this one, drawn only at a phone's width — a narrow window at a desk, a tablet with a keyboard — not yet
      reached): opened by Enter, Space or ↓ on ⋯ the keys go onto its first item and ↑ ↓ move round it, as in the board's other
@@ -98,7 +103,7 @@ export function SchedBoard() {
      week's ⋯ does (ScheduleInsightsMenu.tsx). Opened or picked by the mouse or a finger, nothing of this happens. */
   const moreKeys = useRef(false)
   /* the one list-maker the board's other menus use (sheetfocus.ts menuItems — the tidy-up filed with [BOARD-KEYS-LOOKS]) */
-  const moreItems = () => { const m = moreRef.current?.querySelector<HTMLElement>('.sb-moremenu'); return m ? menuItems(m) : [] }
+  const moreItems = () => (moreMenu.current ? menuItems(moreMenu.current) : [])
   const moreBack = () => moreRef.current?.querySelector<HTMLElement>('#sbMore')?.focus({ preventScroll: true })
   useLayoutEffect(() => {
     if (!moreOpen || !moreKeys.current) return
@@ -110,11 +115,11 @@ export function SchedBoard() {
   useEffect(() => { if (!open) setMoreOpen(false) }, [open])
   useEffect(() => {
     if (!moreOpen) return
-    const down = (e: Event) => { if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false) }
+    const down = (e: Event) => { if (moreRef.current && !moreRef.current.contains(e.target as Node) && !moreMenu.current?.contains(e.target as Node)) setMoreOpen(false) }
     /* Escape in the one list, so it closes this menu alone, never the ALL AVAIL or changes window under it too (the code
        reads of 17 Nov 26, A — Drawer.tsx) */
-    const off = escCloses(() => moreRef.current?.querySelector<HTMLElement>('.sb-moremenu') ?? null, () => {
-      const inMenu = !!moreRef.current?.querySelector('.sb-moremenu')?.contains(document.activeElement)
+    const off = escCloses(() => moreMenu.current, () => {
+      const inMenu = !!moreMenu.current?.contains(document.activeElement)
       setMoreOpen(false)
       if (inMenu) moreBack()
     }, moreRef.current?.querySelector<HTMLElement>('#sbMore') ?? null)
@@ -132,20 +137,9 @@ export function SchedBoard() {
     else mq.addListener?.(wide)
     return () => { if (mq.removeEventListener) mq.removeEventListener('change', wide); else mq.removeListener?.(wide) }
   }, [moreOpen])
-  /* THE MENU OPENS WHOLE ON SCREEN (W18, 5 Oct 26). It hangs from the button's left edge; in the phone's Desktop layout
-     the board pans, and with the button near the right edge of the screen the menu ran off it. Measured as it opens,
-     before the first paint: if its right edge would pass the screen's, hang it from the button's right edge instead
-     (and back, should that side not fit either). The class lives on the menu's own node, which goes when it closes. */
-  useLayoutEffect(() => {
-    if (!moreOpen) return
-    const menu = moreRef.current?.querySelector<HTMLElement>('.sb-moremenu')
-    if (!menu) return
-    menu.classList.remove('end')
-    if (menu.getBoundingClientRect().right > window.innerWidth - 4) {
-      menu.classList.add('end')
-      if (menu.getBoundingClientRect().left < 4) menu.classList.remove('end')
-    }
-  }, [moreOpen])
+  /* THE MENU OPENS WHOLE ON SCREEN (W18, 5 Oct 26): from the button's left edge, or its right edge at the screen's side; and it follows the
+     button while the board scrolls or pans */
+  useLayoutEffect(() => (moreOpen && moreMenu.current && moreRef.current ? hang(moreMenu.current, moreRef.current) : undefined), [moreOpen])
 
   /* ESCAPE CLOSES THE BOARD AS ✓ DONE DOES, with the keyboard nowhere or on a button and nothing over the board
      ([BOARD-ESCAPE-CLOSE], 30 Oct 26 — the rules and why: ui/boardescape.ts). Listening only while the board is open.
@@ -649,9 +643,9 @@ export function SchedBoard() {
           <button className={'abtn sb-hltog' + ((HLSET.size || SEARCH) && !HLOPEN ? ' on' : '')} id="sbHl"
             aria-expanded={HLOPEN} aria-label="Highlight filters" title="Highlight by category / quals"
             onClick={() => { toggleHlOpen(); notify() }}><HlIcon /></button>
-          {/* the keys leaving the menu (a Tab out of its end, onto the search) close it, as the week's ⋯ does */}
+          {/* the keys leaving the button or the menu close it, as the week's ⋯ does */}
           <span className="sb-morewrap" ref={moreRef}
-            onBlur={e => { if (moreOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setMoreOpen(false) }}>
+            onBlur={e => { if (moreOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node) && !moreMenu.current?.contains(e.relatedTarget as Node)) setMoreOpen(false) }}>
             <button className={'abtn sb-more' + (moreOpen ? ' on' : '')} id="sbMore" aria-haspopup="menu" aria-expanded={moreOpen}
               aria-label="More — Sort all and the layout" title="Sort all · Phone / Desktop layout"
               onKeyDown={e => {
@@ -665,13 +659,14 @@ export function SchedBoard() {
               }}
               onClick={e => { const keys = pressedByKeys(e.currentTarget); if (!moreOpen) moreKeys.current = keys; setMoreOpen(!moreOpen) }}>⋯</button>
             {/* eslint-disable-next-line react-doctor/no-static-element-interactions -- the menu's own ↑ ↓, moving the keys between its items, which are the controls (each a button with role="menuitem") */}
-            {moreOpen && <div className="sb-moremenu" id="sbMoreMenu" role="menu"
+            {moreOpen && createPortal(<div className="sb-moremenu onpage" id="sbMoreMenu" role="menu" ref={moreMenu}
               onKeyDown={e => {
                 /* a held Enter opens the menu and picks nothing: its repeat lands on the first item the keys were put on
                    (the Opus read's question 2, 8 Nov 26 — as in the board's other menus, sheetfocus.ts menuKeys) */
                 if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return }
-                if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey) return
                 const list = moreItems(), i = list.indexOf(document.activeElement as HTMLButtonElement)
+                if (tabEnds(e, list, () => { setMoreOpen(false); moreBack() })) return
+                if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey) return
                 if (i < 0) return
                 e.preventDefault()
                 list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]!.focus({ preventScroll: true })
@@ -683,7 +678,7 @@ export function SchedBoard() {
               <button className="sb-moreitem" id="sbMoreWide" role="menuitem"
                 onClick={e => { morePick(e); toggleWide(); notify() }}>{/* the layout switch drawn, a phone or a screen — an iPhone drew 📱 / 🖥 in colour (owner D1703, 5 Nov 26) */}
                 <span className="bi">{SBWIDE ? <PhoneIcon /> : <DesktopIcon />}</span> {SBWIDE ? 'Phone layout' : 'Desktop layout'}</button>
-            </div>}
+            </div>, document.body)}
           </span>
           <div className="searchbox sb-search"><SrchIcon /><input id="searchB" placeholder="name / callsign" aria-label="Search by name or callsign"
             onInput={e => { setSearch((e.target as HTMLInputElement).value); notify() }} /></div>

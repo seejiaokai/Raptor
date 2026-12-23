@@ -1,7 +1,8 @@
 /* WHAT IS DRAWN IN FRONT IS WHAT ESCAPE CLOSES (his D2112, D4258; round 15, the third redesign, 22 Dec 26).
    The app's one list (ui/sheetfocus.ts) says what is open and in what order. This file draws that order, and nothing else does: each
    thing keeps its own layer from the table below until something older stands at or above it, and then stands one higher. So nothing
-   can be in the list and drawn behind what it opened over: there is no kind to name, no flag to forget.
+   can be in the list and drawn behind what it opened over: there is no kind to name, no flag to forget. (On the page, that is: a number inside
+   a box with a layer of its own counts only there. RISES and GROUND below say what is done about it.)
    - WORKED OUT FROM THE LIST ALONE, never from what is in sight: a layer that depended on it went wrong whenever a page was left and
      come back to, since nothing told it. A window behind another tab has its number and nobody sees it.
    - WHAT HANGS INSIDE A WINDOW is numbered inside it, and lifts the window with it: a window stands at the newest thing in it.
@@ -15,7 +16,7 @@
 
 /** [what it is, its own layer in the stylesheets]. The first line that fits is the one; a longer name before a shorter. */
 export const STANDS: readonly (readonly [selector: string, layer: number])[] = [
-  /* the movable windows: 410, and 411 with the front mark */
+  /* the movable windows */
   ['.floatwin:not([data-bystander])', 411], ['.availwin', 411], ['.chgwin:not(.bar)', 411],
   /* the Leave War's windows, and what is drawn on its page */
   ['.bidsheet', 80], ['.umlist', 70], ['.leglist', 70], ['.bp-gm', 70], ['.flywork', 61], ['.evpeek', 61], ['.qualpop', 61],
@@ -29,21 +30,29 @@ export const STANDS: readonly (readonly [selector: string, layer: number])[] = [
   ['.modal', 470],
   /* the menus, the lists and the cards */
   ['.askcard.ac-over', 415], ['.askcard', 30], ['.bell-list:not(.bl-preview)', 500], ['.sb-moremenu.drawer-sqlist', 0], ['.sb-moremenu.sqm-panel', 490],
+  ['.sb-moremenu.onpage', 480],
   ['.sb-moremenu', 30], ['.schedule-moremenu', 30], ['.drawer.open', 440], ['.wavemenu', 480], ['.dcal-layer:not(.dcal-patch)', 600], ['.sc-hl-menu', 420],
   ['.ic-pickwrap', 450], ['.med-cal', 62], ['.inrange-pop', 60], ['.tylegend-pop', 70], ['.lgmenu', 30], ['.od-fpanel', 50],
   ['.sheet-part', 420],
 ]
-/** A part of the page with a layer of its own that everything inside shares. `lifts`: it rises with what opened in it (the top bar,
-    whose squadron list hangs in it). The others are the page itself: what opens in one is numbered inside it, and it never rises. */
-export const PAGE_PARTS: readonly (readonly [selector: string, layer: number, lifts: boolean])[] = [
-  ['.topbar:not(.lw-top)', 60, true],   // 490 with its squadron list open (02-shell.css)
-  ['#page-tracker.trk-askonly', 700, true],
-  ['.schedboard', 400, false], ['#page-admin #accTop', 40, false],
-  /* the phone's slim Changes bar keeps its place above every movable window, an older or a newer one ([HIST-PHONE-HIDE]); a question asked
-     since stands over it (`drawOrder`) */
-  ['.chgwin.bar', 437, false],
+/* A BROWSER DECIDES WHO IS IN FRONT AT THE OUTERMOST BOX ROUND EACH THING THAT HAS A LAYER OF ITS OWN (pinned, numbered, frosted, turned); a
+   number written inside such a box only puts in order what is inside it (chat 530, 23 Dec 26). So what opens hangs in no such box but one of
+   these, or it is drawn on the page (ui/hang.ts); testing/escape-checker.ts fails any other, by its name. */
+/** A STRIP THAT RISES with what hangs from it: the list writes the thing's turn on the strip too, so the strip stands over an older window while
+    the thing is open. Only ever a strip; adding one is a decision. */
+export const RISES: readonly (readonly [selector: string, layer: number])[] = [
+  ['.topbar:not(.lw-top)', 60],   // 490 with its squadron list open (02-shell.css)
+  ['#page-tracker.trk-askonly', 700],
 ]
-const BAR = '.chgwin.bar', WINDOWS = '.floatwin, .availwin, .chgwin'
+/** A GROUND: a page over the page. It would cover every window, so it never rises, and what opens over it is drawn on the page. */
+export const GROUND: readonly (readonly [selector: string, layer: number])[] = [
+  ['.schedboard', 400], ['.inpcal:not(.ib):not(.in-page)', 350], ['#page-admin #accTop', 40],
+]
+/* the phone's slim Changes bar keeps its place above every movable window, an older or a newer one ([HIST-PHONE-HIDE]); a question asked
+   since stands over it (`drawOrder`) */
+const BAR = '.chgwin.bar', BAR_AT = 437, WINDOWS = '.floatwin, .availwin, .chgwin'
+/** …and its number and the two after it, a note with a button and the history bubble, are theirs alone: the list steps over them */
+const KEPT_TO = 439
 /** What is drawn just before a box (its shade) or just after it (its strip) and is part of it: it goes where its box goes. */
 const SHADES = '.sheetscrim, .umscrim, .med-cal-scrim, .tlegscrim, .tflexscrim, .lullback, .overlay', STRIPS = '.flyedit-strip.desk'
 
@@ -51,7 +60,8 @@ const SHADES = '.sheetscrim, .umscrim, .med-cal-scrim, .tlegscrim, .tflexscrim, 
 const OWN_SHADE = '.airpop, .modal, .drawer.open, .ic-pickwrap'
 
 const OVER_PAGE = STANDS.map(r => r[0]).join(',')
-const ALL = [OVER_PAGE, ...PAGE_PARTS.map(r => r[0])].join(',')
+const RISING = RISES.map(r => r[0]).join(',')
+const ALL = [OVER_PAGE, BAR, RISING, ...GROUND.map(r => r[0])].join(',')
 /** the box a thing stands in: itself or the nearest one round it; null, a thing in the page's own flow (a row, a picked seat) */
 export const frameOf = (n: Element | null): HTMLElement | null => (n ? n.closest<HTMLElement>(ALL) : null)
 
@@ -83,8 +93,11 @@ const ownLayer = (el: HTMLElement): { own: number; still: boolean } => {
   if (said) return { own: said, still: false }
   const s = STANDS.find(r => el.matches(r[0]))
   if (s) return { own: s[1], still: false }
-  const p = PAGE_PARTS.find(r => el.matches(r[0]))
-  if (p) return { own: el.classList.contains('topbar') && el.querySelector('#sqnMenu') ? 490 : p[1], still: !p[2] }
+  if (el.matches(BAR)) return { own: BAR_AT, still: true }
+  const up = RISES.find(r => el.matches(r[0]))
+  if (up) return { own: el.classList.contains('topbar') && el.querySelector('#sqnMenu') ? 490 : up[1], still: false }
+  const g = GROUND.find(r => el.matches(r[0]))
+  if (g) return { own: g[1], still: true }
   /* not in the table (the test says so): the stylesheet's own number, read off the box before this file first writes on it */
   if (!unlisted.has(el)) unlisted.set(el, Number(getComputedStyle(el).zIndex) || 0)
   return { own: unlisted.get(el)!, still: false }
@@ -115,7 +128,7 @@ export function drawOrder(list: readonly Standing[]): void {
     for (const n of kids.filter(n => !n.still).sort((a, b) => a.place - b.place)) {
       /* a question or a list opened since the phone's bar is no window it was hidden to stay clear of: it stands over the bar */
       const floor = bar && n.place > bar.place && !n.el.matches(WINDOWS) ? Math.max(top, bar.own) : top
-      const z = n.own > floor ? n.own : floor + 1
+      const next = n.own > floor ? n.own : floor + 1, z = next >= BAR_AT && next <= KEPT_TO ? KEPT_TO + 1 : next
       top = z
       if (z === n.own) continue
       drawn.set(n.el, z)
@@ -124,11 +137,37 @@ export function drawOrder(list: readonly Standing[]): void {
       if (strip instanceof HTMLElement && strip.matches(STRIPS)) drawn.set(strip, z)
     }
   }
+  /* a strip in a strip carries the same number: which of the two makes the layer can depend on the screen's width (Admin → Users' top), and a
+     number on a box that makes none does nothing */
+  const top = (n: Node): Node => (n.up?.el.matches(RISING) ? top(n.up) : n)
+  for (const n of nodes.values()) if (n.el.matches(RISING) && top(n) !== n) { const z = drawn.get(top(n).el); if (z != null) drawn.set(n.el, z) }
   for (const el of [...wrote.keys()]) if (!drawn.has(el)) lay(el, null)
   for (const [el, z] of drawn) lay(el, z)
 }
 /** the layer this file gave a box; null, its stylesheet's own */
 export const drawnAt = (el: HTMLElement | null): number | null => (el && wrote.has(el) ? Number(el.style.zIndex) : null)
+/** WHAT A BROWSER COMPARES: the table's boxes round `el`, from the page inward, its own last. Two things are compared at the first place their
+    chains part (the tests' checker, and test-support/escmembers.ts) */
+export function chainOf(el: Element | null): HTMLElement[] {
+  const out: HTMLElement[] = []
+  for (let f = frameOf(el); f; f = frameOf(f.parentElement)) out.unshift(f)
+  return out
+}
+/** where the two part, `a`'s box and `b`'s: null where one is inside the other */
+export function partAt(a: Element, b: Element): [HTMLElement, HTMLElement] | null {
+  const p = chainOf(a), q = chainOf(b)
+  let i = 0
+  while (p[i] && p[i] === q[i]) i++
+  return p[i] && q[i] ? [p[i]!, q[i]!] : null
+}
+/** does the list write this box's layer: a thing of the table, or a strip that rises? */
+export const rises = (el: HTMLElement): boolean => frameOf(el) === el && !ownLayer(el).still
+
+/** WHAT A MOVABLE WINDOW MAY NOT BE LET GO OVER (`read`: words that must be read, part of a bar, so no number can bring them in front), or let
+    go with its title behind (`over`: it stands over every window). The one rule of the drag: ui/floatwin.ts titleRoom. */
+export const KEEP_CLEAR: readonly (readonly [selector: string, how: 'read' | 'over'])[] = [
+  ['.topbar > .savestat.failed, .topbar > .savestat.nokeep, .saveband:not(.moveband)', 'read'], [BAR, 'over'],
+]
 /** the layer a box stands on, given or its own, and null for a part of the page that never rises: for the tests and their checker
     (testing/escape-checker.ts) */
 export const standsAt = (el: HTMLElement): number | null => { const o = ownLayer(el); return o.still ? null : drawnAt(el) ?? o.own }
