@@ -1367,7 +1367,11 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
    over the window or over the page (findings 25, 34, 44). **Lesson:** every question card or sheet a person answers is
    walked in a real browser with a fast double tap on each answer — a picture after, and the walk asks what the second
    tap pressed — and with Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z while it stands, the boxes behind it read before and after.
-   *(Met again 23 Dec 26, the input window's second walk, S40: this lesson sent two walkers to tap twice on the window's own cards, the OIL question and the holiday's OIL list, and "Keep editing" lit an OIL answer on another man's row. In December one card alone had been cured. A cure found for one card is tried on every other the same day.)*
+   *(Met again 23 Dec 26, the input window's second walk, S40 and O-A2: two walkers sent by this lesson double-tapped the
+   window's cards, the OIL question and the holiday's OIL list. "Keep editing" lit an OIL answer on another man's row. Only
+   "Discard what you typed?" had been cured. The new cure then missed the list's ✕ and the grey around the question (the
+   sixth read). **Added:** a cure for one card is tried the same day on every other, on each answer, the ✕ and the grey
+   around it.)*
 56. **A door reached by the keys while a pop-up covers the bar (G1's FULL check, 9 Dec 26 — finding 18; caught by the
    walkers).** With the schedule's Input pop-up open, a squadron picked by the keys, and Logout by the keys, brought the
    question card up behind the pop-up's backdrop, which covered its buttons. Only the keys reach those doors there, so
@@ -1424,10 +1428,12 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
    had that box. **Lesson:** a change behind an open window is tried twice: with the kind as saved, and with the kind
    changed in the window, before it or after it, to one that has a box the saved kind has not.
 65. **A test that held a lit answer covering part of its row (the holiday's OIL list; the second walk's S24, 23 Dec 26).** A holiday
-   was shortened and put back under a lit Yes. Two tests expected just what the app did: the button lit, one day of the
-   two saved. Neither read the heading, which counted the row as still to answer, and no word told him the second day was
-   left. **Lesson:** where a pick stands on something that can shrink and grow, take it away and give it back while the pick
-   stands, and read three things together: what is lit, what the heading counts, what Save writes. They are one answer.
+   was shortened and put back under a lit Yes.
+   The Yes stayed lit, the heading counted the row as still to answer, and Save wrote one day of the two, with no word.
+   Two older tests held this as right. One read all three and accepted that they disagreed; the other read only what was
+   saved. **Lesson:** where a pick stands on something that can shrink and grow, take part away and give it back while the
+   pick stands. What is lit, what the heading counts and what Save writes must agree; a test that expects them to differ is
+   itself the fault.
 
 ## 8. Making the checks FIND rather than CONFIRM
 
