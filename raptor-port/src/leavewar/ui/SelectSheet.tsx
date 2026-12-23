@@ -187,8 +187,12 @@ export function SelectSheet({
   const [poDate, setPoDate] = useState(sel.from)
   /* [POST-OUT-OUTCOMES]: which posting it is (D229) — Overseas Sqn by default; a Delete asks twice (D287 (3)) */
   const [poPicked, setPoOutcome] = useState<PostOutcome>('overseas')
-  /* the day decides whether SANS is offered, and what is still on offer is what counts, as on the one-day sheet (BidPicker, D2163) */
-  const poNoSans = noSansFrom(getState().people.find(x => x.id === sel.people[0]), poDate)
+  /* the posting this window last saved, for a window kept open because its words were refused (finishPosting) */
+  const [savedPosting, setSavedPosting] = useState<{ poDate: string; piDate: string; poOutcome: PostOutcome }>(() => ({ poDate: sel.from, piDate: sel.from, poOutcome: 'overseas' }))
+  /* the day decides whether SANS is offered, and what is still on offer is what counts, as on the one-day sheet (BidPicker, D2163).
+     A SANS posting saved here and run at once keeps its choice, as an existing posting's own window does: else Overseas Sqn
+     would light in its place, and a second press would archive him */
+  const poNoSans = noSansFrom(getState().people.find(x => x.id === sel.people[0]), poDate, savedPosting.poOutcome)
   const poOutcome = outcomeOffered(poPicked, poNoSans)
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
@@ -331,7 +335,6 @@ export function SelectSheet({
   /* D3613, D1341 — typing back the opening words changes nothing until this window has saved other
      words. After that, typing the opening words again is itself an edit. */
   const [opened] = useState(() => ({ words }))
-  const [savedPosting, setSavedPosting] = useState(() => ({ poDate, piDate, poOutcome }))
   const wroteOwn = useRef(false)
   const wroteTill = useRef(false)
   const kept = useRef<{ t: string; till: boolean | undefined; docs: ReadonlySet<string> }>({ t: '', till: undefined, docs: new Set() })
