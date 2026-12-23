@@ -15,15 +15,18 @@ import { INPUTS } from '../engine/inputs'
 import { SCHED, signOf } from '../engine/publish'
 import { slotVal } from '../engine/slots'
 import { STORE_CFG } from '../engine/stores'
+import { CXR_CFG } from '../engine/cxreasons'
+import { ELOG } from '../engine/editlog'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
 import { setMissionTracking } from '../engine/insights-config'
 import { unitsLoad } from '../state/units'
-import { notify, setEntryTrigger, switchUnit } from '../state/store'
+import { loadWeek, notify, setEntryTrigger, switchUnit } from '../state/store'
 import { SBDAY, setPage } from '../state/view'
 import { INPEDIT, setInpEdit } from './pops'
 import { newInputSeed, commitInput, draftOf } from './inputedit'
-import { openScheduler } from './board'
+import { openScheduler, askSortAll, cancelSortAll, setCxt, CXT, SORTALL } from './board'
+import { onInputRow } from './reqdoor'
 import { applyDrop, setDrag, DRAG } from './drag'
 import { dayHTML } from './html'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -266,6 +269,52 @@ it('the Scheduler Board closes at midnight, its line half typed, and the week be
   expect(SBDAY).toBeNull(); expect($('#schedBoard').hidden).toBe(true)
   expect($('#eWeek').dataset.unit, 'not held for a caret the closed board still has').toBe('u149')
   await act(async () => { (document.activeElement as HTMLElement | null)?.blur() }); await stands([REFUSED]); await untouched142()
+})
+
+/* THE BOARD'S TWO QUESTIONS, "Cancel line" and "Sort all". The board closed at midnight and they stayed up, over 149's week */
+const HELD = () => JSON.stringify([INPUTS, ELOG, CXR_CFG])
+const cxOpen = async (btn: string, reason: string | null) => {
+  await act(async () => { openScheduler(+btn[0]!); notify() }); await wait()
+  await act(async () => { $(`#sbBoard [data-${btn.includes('.0.') ? 'lcx' : 'grcx'}="${btn}"]`).click() }); await wait()
+  expect($('#cxPop').hidden).toBe(false); expect(document.activeElement).toBe($('#cxReason'))
+  if (reason != null) await act(async () => { ($('#cxReason') as HTMLInputElement).value = reason })
+}
+/* midnight, then the button that says yes: nothing is done to either squadron, and the window is gone */
+const yesAfterMidnight = async (yes: string, pop: string, notes: string[]) => {
+  const inputs = JSON.stringify(INPUTS); await act(async () => { pastMidnight() }); await wait(); const held = HELD()
+  await act(async () => { $(yes).click() }); await wait()
+  expect([now() === of149, HELD() === held, JSON.stringify(INPUTS) === inputs], '149\'s week, its history and the inputs are as they were').toEqual([true, true, true])
+  expect($(pop).hidden).toBe(true); await stands(notes); await untouched142()
+}
+it.each([['a reason typed', 'WX', [REFUSED]], ['its box empty', null, []]] as [string, string | null, string[]][])('a flying line\'s cancel, %s, answered after midnight', async (_n, reason, notes) => {
+  await cxOpen('0.0.0.0', reason); await yesAfterMidnight('#cxSave', '#cxPop', notes)
+})
+it('...a ground row that came from an input: 149\'s own input at that place is not cancelled', async () => {
+  const rows = () => DAYS[1].ground.map((_r: any, i: number) => i).filter((i: number) => onInputRow(`g:1.${i}`))
+  const meeting = (pid: string, title: string) => commitInput(null, { ...draftOf({ person: pid, type: 'Meeting', title, date: 'Jul 14', yr: 2026, allday: false, s: 840, e: 900, remarks: '' }) }, [pid])
+  await act(async () => { expect(meeting(PID.ranger, 'OURS')).toBe(true) }); setEntryTrigger(false)
+  await act(async () => { switchUnit('u149'); for (let i = 0; i < 8; i++) expect(meeting(PID.osprey, 'THEIRS ' + i)).toBe(true) })
+  const theirs = rows(); await act(async () => { switchUnit('u142') }); await act(async () => { switchUnit('u149') }); of149 = now(); await act(async () => { switchUnit('u142') }); setEntryTrigger(true); await wait()
+  const ri = rows().find((i: number) => theirs.includes(i)); expect(ri, 'a row of an input in both').toBeDefined(); of142 = now()
+  await cxOpen(`1.${ri}`, 'WX'); await yesAfterMidnight('#cxSave', '#cxPop', [REFUSED])
+})
+it('...a line already cancelled, its reason only looked at: no note', async () => {
+  await act(async () => { Object.assign((DAYS[0].waves[0] as any).formations[0].aircraft[0], { cx: true, cxr: 'WX' }); notify() }); await wait(); of142 = now()
+  await cxOpen('0.0.0.0', null); await yesAfterMidnight('#cxSave', '#cxPop', [])
+})
+it('...a quick reason\'s own name half typed: neither squadron\'s list has it, and the note once', async () => {
+  await cxOpen('0.0.0.0', null); await act(async () => { $('#cxPop [data-cxedit]').click() })
+  const name = $('#cxEdit .cxedit-name') as HTMLInputElement; await act(async () => { name.focus(); name.value = 'ZULU' })
+  await yesAfterMidnight('#cxSave', '#cxPop', [REFUSED]); expect(CXR_CFG).not.toContain('ZULU')
+})
+it('"Sort all" confirmed after midnight sorts nothing, and closes without a word', async () => {
+  await act(async () => { openScheduler(0); askSortAll(0) }); await wait(); expect($('#sortAllPop').hidden).toBe(false)
+  await yesAfterMidnight('#sortAllConfirm', '#sortAllPop', [])
+})
+it('...another week of his own squadron leaves both up, as before', async () => {
+  await cxOpen('0.0.0.0', 'WX'); await act(async () => { askSortAll(0) })
+  await act(async () => { loadWeek('20/07/2026') }); await wait(); expect([!!CXT, SORTALL, said()]).toEqual([true, 0, []])
+  await act(async () => { setCxt(null); cancelSortAll(); loadWeek('13/07/2026') }); await wait()
 })
 
 /* THE BOARD'S OWN BOXES AND LISTS, saved by the browser's `change`. The board closes at midnight and only then is the box left, so

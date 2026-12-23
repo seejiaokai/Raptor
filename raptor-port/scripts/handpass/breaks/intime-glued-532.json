@@ -1590,5 +1590,85 @@
   "tests": [
    "src/ui/msq-move-putdown.test.tsx"
   ]
+ },
+ {
+  "n": 159,
+  "name": "the board's questions close at a change of squadron",
+  "file": "src/state/store.ts",
+  "find": "  HOOKS.closeBoardDialogs(true)\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 160,
+  "name": "...\"Cancel line\" with them",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "setCxt(null); setSortAll(null); hideHistBub()",
+  "put": "setSortAll(null); hideHistBub()",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 161,
+  "name": "...\"Sort all\" with them",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "setCxt(null); setSortAll(null); hideHistBub()",
+  "put": "setCxt(null); hideHistBub()",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 162,
+  "name": "...a reason typed is told",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "        if (cxHalfTyped()) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 163,
+  "name": "...only one he typed",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "i.id === 'cxReason' ? CXT.o.cxr || '' : i.defaultValue",
+  "put": "i.defaultValue",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 164,
+  "name": "...only at a change of squadron",
+  "file": "src/state/store.ts",
+  "find": "  enterWeek(v)\n}",
+  "put": "  HOOKS.closeBoardDialogs(true); enterWeek(v)\n}",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 165,
+  "name": "...a quick reason's name is not the next squadron's",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "                          if (unit.current !== UNIT) return\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 166,
+  "name": "...the box left before its question goes",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "if (a?.closest('#cxPop,#sortAllPop')) a.blur()",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
  }
 ]

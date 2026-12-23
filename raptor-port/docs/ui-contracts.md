@@ -1043,6 +1043,9 @@ down whatever he holds (`ui/pagemove.ts putDownForMove`), then the whole week is
 - The Scheduler Board closes at midnight, and only then is its box left. `#sbBoard` carries the squadron it was drawn for
   (`data-unit`, `SchedBoard.tsx`), and `board.ts boardChange`, the one way its typed boxes, a wave's title list and an
   input's own boxes are saved, writes nothing from another squadron's board and says the same note, once.
+- The board's two questions, "Cancel line" and "Sort all", close with it (`HOOKS.closeBoardDialogs(true)`, `store.ts
+  switchUnit`), nothing done; the same note where a reason or a quick reason's name was half typed. A change of day or
+  week leaves them as before.
 - Not covered, each for `[MSQ-MIDNIGHT-CLOCK]`: a press whose button went down before midnight and came up after it; a
   gesture whose own redraw is the first to see the new day; the note said while another window is in front; windows held in state (the
   plans and template editors, the OIL question).
