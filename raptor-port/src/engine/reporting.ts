@@ -210,7 +210,9 @@ const tryBefore=({s,times}:Scan,from:number,to:number,bare:boolean,reaches:(end:
 };
 /* THE TIMES OF A BRIEF, A STEP AND A TAKE-OFF (D4458), which are nobody's in-time: found first, and not looked at again.
    A time straight after the word is its own; with none there, the nearest before it, whatever words stand between
-   ("1020H: MASS BRIEF"), so in "VL 1240 T/O RU 1000" the 1000 is RU's.
+   ("1020H: MASS BRIEF"), so in "VL 1240 T/O RU 1000" the 1000 is RU's; but a formation's own time before BRIEF stays its own
+   ("VL 0900 BRIEF RU 1020"). A comma straight after the word parts it from the next time where one stands before it
+   ("1020H: MASS BRIEF, 0900 VL").
    In a line that says IN TIME each word takes one, and one before it only where no IN TIME, name, + or comma stands in those
    words, and never one straight after IN TIME; a comma parts them ("VL IN TIME, 1020H: MASS BRIEF"). In any other line it
    takes every time up to the next such word, or to a formation first named after the word's own time ("BRIEF 1020 VL 0900");
@@ -221,9 +223,10 @@ function eventTimes(z:Scan):Span[]{
   const {s,times,names,says,after}=z, own=z.events.filter(e=>!e.shared), out:Span[]=[];
   if(!own.length)return out;
   const free=(t:Span)=>!out.some(o=>t.at>=o.at&&t.at<o.end), only=(a:number,b:number)=>a<=b&&!/[A-Za-z0-9]/.test(s.slice(a,b));
+  /* in a line that says IN TIME: may this word take that time before it */
+  const reaches=(t:Span,e:Span)=>after(t.end)>=e.at||!(/[,;+]/.test(s.slice(t.end,e.at))||[...names,...says].some(n=>n.at>=t.end&&n.at<e.at));
   /* a line that opens with its in-time writes the time first, so a time standing after a name there is not that name's */
-  const reaches=(t:Span,e:Span)=>t.end<=e.at&&(!says.length||after(t.end)>=e.at||!(/[,;+]/.test(s.slice(t.end,e.at))||[...names,...says].some(n=>n.at>=t.end&&n.at<e.at)));
-  const leads=!!z.opener&&!own.some(e=>only(z.opener!.end,e.at)||(says.length>0&&reaches(z.opener!,e)));
+  const leads=!!z.opener&&!own.some(e=>says.length?reaches(z.opener!,e):only(z.opener!.end,e.at));
   const past=(i:number)=>{const tb=upTo(TB,s,i);return tb>0?after(tb,AT_IS,false):i;};   // over TBC, as the reading goes
   const afterSays=new Set(says.map(i=>({i,at:past(after(i.end,AT_IS_FOR))})).filter(({i,at})=>!/[,;+]/.test(s.slice(i.end,at))).map(x=>x.at)), kept=(t:Span)=>!leads&&afterSays.has(t.at);
   const beside=(a:number,b:number)=>a<=b&&/^(?:[^A-Za-z0-9,;+]|\b(?:AT|IS|IN|\d{1,2}\s*-?SHIPS?)\b)*$/i.test(s.slice(a,b));
@@ -233,7 +236,7 @@ function eventTimes(z:Scan):Span[]{
     const e=own[k]!, p=times.filter(t=>t.end<=e.at).at(-1);
     if(!p||!free(p)||(says.length&&(kept(p)||!reaches(p,e))))return null;
     if(named(p,!leads)&&/[,;+]/.test(s.slice(p.end,e.at)))return null;   // "VL 0900 + MASS BRIEF" is VL's
-    return k&&own[k-1]!.end<=p.at&&after(own[k-1]!.end,AT_IS)===p.at&&!before(k-1)?null:p;   // the word before has it
+    return k&&after(own[k-1]!.end,AT_IS)===p.at&&!before(k-1)?null:p;   // the word before has it
   };
   /* with the other end of its stretch ("1020-1050"), and before the words "BRIEF/STEP" both of "1020/1155" */
   const take=(t:LineClock,k=0)=>{
@@ -244,26 +247,27 @@ function eventTimes(z:Scan):Span[]{
   };
   for(let k=own.length-1;k>=0;k--){
     const e=own[k]!, i=after(e.end,AT_IS), end=own[k+1]?.at??s.length;
-    const seg=says.length?times.filter(t=>t.at===i):times.filter(t=>t.at>=e.end&&t.at<end), a=seg.find(free), p=before(k);
-    if(a&&says.length){ take(p&&says.some(n=>n.at>=a.end&&after(a.end,AT_IS_FOR)===n.at)?p:a); continue; }   // "0800H BRIEF, 0540H IN TIME"
+    const p=before(k), its=!!p&&named(p,!leads), parted=!!p&&!its&&/^[^A-Za-z0-9]*[,;]/.test(s.slice(e.end))&&!/[,;+]/.test(s.slice(p.end,e.at));   // `its`: a formation's own
+    const seg=parted?[]:times.filter(t=>says.length?t.at===i:t.at>=e.end&&t.at<end), a=seg.find(free);
+    if(a&&says.length){ take(p&&says.some(n=>after(a.end,AT_IS_FOR)===n.at)?p:a); continue; }   // "0800H BRIEF, 0540H IN TIME"
     if(a){
-      const first=names.find(n=>n.at>=e.end), starts=!!first&&first.at<a.at&&only(e.end,first.at);   // a name stands straight after the word
+      const first=names.find(n=>n.at>=e.end), starts=!!first&&only(e.end,first.at);   // a name stands straight after the word
       /* the time before is the word's: "1020 BRIEF 0900 VL", and "VL 1240 T/O RU 1000", where RU starts words of its own */
-      const flip=!!p&&p.min!=null&&!names.some(n=>n.at>=p.end&&n.at<e.at)&&(only(p.end,e.at)?starts||(named(a,true)&&!named(p,!leads)):starts&&!named(p,!leads)), t0=flip?p!:a;
+      const by=!!p&&only(p.end,e.at), flip=!!p&&p.min!=null&&!names.some(n=>n.at>=p.end&&n.at<e.at)&&(its?by&&starts&&!/^BRIEF/i.test(s.slice(e.at)):starts||(by&&named(a,true))), t0=flip?p!:a;
       /* a list, but not after a formation that has given its own time: "0900 VL BRIEF 1020 RU 1000" */
-      const list=!flip&&(starts||names.some(n=>n.end<=e.at&&beside(n.end,e.at)&&!(leads&&times.some(t=>beside(t.end,n.at)))));
-      const stop=list?undefined:names.find(n=>n.at>=(flip?e.end:t0.end)), then=own[k+1];
+      const list=!flip&&(starts||names.some(n=>beside(n.end,e.at)&&!(leads&&times.some(t=>beside(t.end,n.at)))));
+      const stop=list?undefined:names.find(n=>n.at>=t0.end), then=own[k+1];
       take(t0);
       /* nor one the next word left to the formation it stands against: "VL BRIEF 1020 RU 1000 BRIEF 1120" */
       seg.forEach(t=>{if(free(t)&&!(stop&&(t.at>=stop.at||only(t.end,stop.at)))&&!(then&&only(t.end,then.at)&&named(t,true)))out.push(t);});
       continue;
     }
-    const t=seg.length?-1:tryAt(s,i,false);
+    const t=seg.length||parted?-1:tryAt(s,i,false);
     if(t>0){out.push({at:i,end:t});continue;}
     /* its own time is a later word's ("VL 0900 BRIEF 1020 STEP") or not known yet ("BRIEF TBC"): a formation's time before it
        stays the formation's. Not where the later word's is a formation's too: "VL 1240 T/O RU 1340 T/O" are two take-offs */
-    if(p){ if(!((seg.length?!named(seg[0]!,true):tryAt(s,i,true)>0)&&named(p,!leads)))take(p,k); continue; }
-    const b=tryBefore(z,0,e.at,false,x=>only(x,e.at)); if(b&&free(b))out.push(b);
+    if(p){ if(!(its&&(seg.length?!named(seg[0]!,true):tryAt(s,i,true)>0)))take(p,k); continue; }
+    const b=tryBefore(z,0,e.at,false,x=>only(x,e.at)); if(b)out.push(b);
   }
   return out;
 }
@@ -328,7 +332,7 @@ function cutAt(s:string,css:readonly string[]):number|null{
   };
   const own=(g:Group)=>stands(after(g.end,OWN,false),g), saysNext=(g:Group)=>says.some(n=>n.at===after(g.end,null,false));
   const before=(g:Group):Span|null=>{
-    const p=G.filter(x=>x.at<g.at).at(-1), t=T.filter(x=>x.end<=g.at).at(-1);
+    const p=G.filter(x=>x.at<g.at).at(-1), t=T.filter(x=>x.end<=g.at).at(-1);   // past the name before: "VL 2 10 RU"
     if(t&&after(t.end,TO_NAME,false)>=g.at)return t;
     const b=tryBefore(z,p?p.end:0,g.at,true,e=>after(e,TO_NAME,false)>=g.at); return b&&free(b.at)?b:null;
   };
@@ -354,9 +358,9 @@ function cutAt(s:string,css:readonly string[]):number|null{
   for(const g of G.slice(1)){
     if(!g.cs.every(c=>have.has(c))){
       const to=next(g)?.at??s.length, mineAfter=own(g)||says.some(n=>n.at>=g.end&&n.at<to&&stands(after(n.end,AT_IS,false),g));
-      const b=leads&&!mineAfter?before(g):null, mine=b&&b.at>=g0.end?b:null, p=mine?mine.at:g.at, v=via(g), same=!!v&&seen.some(x=>via(x)===v);
+      const mine=leads&&!mineAfter?before(g):null, p=mine?mine.at:g.at, v=via(g), same=!!v&&seen.some(x=>via(x)===v);
       const both=says.some(n=>n.at<g.at)&&says.some(n=>n.at>=g.end&&n.at<to), leftOwn=same||seen.some(x=>own(x)||(leads&&before(x)));
-      const e=z.events.filter(x=>x.end<=p).at(-1), eventOnly=!!e&&!T.some(t=>t.end<=p)&&spent.some(x=>x.end<=p)&&seen.some(x=>x.end<=e.at)&&!seen.some(x=>x.at>=e.end);
+      const e=z.events.filter(x=>x.end<=p).at(-1), eventOnly=!!e&&!T.some(t=>t.end<=p)&&spent.some(x=>x.end<=p)&&!seen.some(x=>x.at>=e.end);
       if(both||(leftOwn&&(own(g)||mine||same)&&clear(p,g))||(eventOnly&&mineAfter&&clear(p,g,true)))return cut(p);
     }
     g.cs.forEach(c=>have.add(c)); seen.push(g);

@@ -198,7 +198,9 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   - **A brief's, a step's and a take-off's time is nobody's in-time (D4458),** found first (`eventTimes`). BRIEF, BRIEFS,
     BRIEFING, STEP, T/O, TAKE-OFF, TAKEOFF, TAKE OFF, whole words. A time straight after the word is its own;
     with none there, the nearest before it, whatever words stand between (`1020H: MASS BRIEF`), so `VL 1240 T/O RU 1000` has
-    RU in at 10:00 and VL at nothing. In a line that says IN TIME each takes one time, or one stretch (`1020-1050`); one before
+    RU in at 10:00 and VL at nothing; but a formation's own time before BRIEF stays its own (`VL 0900 BRIEF RU 1020`). Where a time
+    stands before the word, a comma straight after the word parts it from the next time (`1020H: MASS BRIEF, 0900 VL, 1000 RU`).
+    In a line that says IN TIME each takes one time, or one stretch (`1020-1050`); one before
     it only where those words hold no IN TIME, formation's name, comma or `+`, and never one straight after IN TIME. In any
     other line it takes every time up to the next such word, or to a formation first named after its own time; a formation
     named straight before the word, or between it and its time, makes a list of its times (`VL T/O 1240 RU 1340`); one before

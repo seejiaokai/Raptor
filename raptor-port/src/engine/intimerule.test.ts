@@ -263,13 +263,19 @@ VL BRIEF 1020 RU 1100 ; - -
 VL T/O 1240 RU 1340 ; - -
 VL 1240 T/O RU 1000 ; - 1000
 VL 2-SHIP 0900, RU 4-SHIP 1000 ; 0900 1000`
+const LAST = `
+VL 0900 BRIEF RU 1020 ; 0900 0900
+1020H: MASS BRIEF, 0900 VL, 1000 RU ; 0900 1000
+1020H: MASS BRIEF, 0900 VL ; 0900 -
+VL 0900 BRIEF 1020 RU 1000 ; 0900 0900
+VL BRIEF 1020, 1000 RU ; - -`
 /* read so on purpose and told to him, with no note: a row here changes only with his answer */
 const SILENT = `
 VL IN TIME 0900 1000 RU ; 0900 0900
 0900 IN TIME VL RU 1000 ; 1000 1000
 0900H: WX/NOTAMS + MASS BRIEF ; - -
 VL IN TIME 0900, BRIEF 1020, RU 1120 ; 0900 1120`
-for (const [name, text] of [['section 6, his words and the lines of D4317 to D4409', SIX], ['section 11, the two reads\' lines', ELEVEN], ['section 12, the reader\'s lines', TWELVE], ['section 12, points 21 to 24', BUILT], ['silent still', SILENT]] as const)
+for (const [name, text] of [['section 6, his words and the lines of D4317 to D4409', SIX], ['section 11, the two reads\' lines', ELEVEN], ['section 12, the reader\'s lines', TWELVE], ['section 12, points 21 to 24', BUILT], ['section 12, points 25 and 26', LAST], ['silent still', SILENT]] as const)
   describe(`the plan's ${name}`, () => {
     it.each(cases(text))('%s : %s', (line, want) => {
       const late = line.startsWith('late: '), typed = late ? line.slice(6) : line, lines = stored(typed, TWO, late), w = waveOf(lines)
@@ -298,6 +304,7 @@ describe('three formations, callsigns with figures, the rally box, midnight', ()
     expect(at('VL IN TIME 0900 VL 2 IN TIME 1000 MG 101 IN TIME 1100', FIG)).toBe('0900 1000 1100')
     expect(at('MG 101 IN TIME 1100', FIG)).toBe('- - 1100')
     expect(at('MG 101 IN TIME', FIG)).toBe('- - -!')
+    expect(at('0900 VL, 1000 VL 2 10 MG 101', FIG), 'the 2 of VL 2 is no part of the bare 10 before MG 101').toBe('0900 1000 -!')
     expect(intimeFold('MG 101 IN TIME 1100', ['MG 101'])).toBe('MG 101 IN TIME 11:00')
   })
   it('a rally in RU\'s R box: only a line that says IN TIME gets the note (D4457)', () => {
@@ -459,6 +466,8 @@ describe('over many made-up lines', () => {
         const at = m.index! + m[0].length, t = lineClocks(s).find(c => c.at === at && c.min != null); if (!t) continue
         /* but of "1020 BRIEF 0900 VL" the one before is the brief's, and the one after VL's (plan section 12, 2) */
         if (lineClocks(s).some(c => c.min != null && c.end <= m.index! && /^[^A-Za-z0-9]*$/.test(s.slice(c.end, m.index!))) && /^[^A-Za-z0-9]*(VL|RU)\b/.test(s.slice(t.end))) continue
+        /* and a comma parts the word from it where another time stands before (26) */
+        if (/[,;]/.test(m[0]) && lineClocks(s).some(c => c.end <= m.index!)) continue
         seen++; if (its.includes(at)) expect.fail(JSON.stringify([s, its]))
       }
     }
