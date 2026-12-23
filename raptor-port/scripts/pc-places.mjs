@@ -466,9 +466,11 @@ export function createPC(options = {}) {
   }
 
   /* What a heavy ask waits for before it takes the lock: the walk or browser test that ends last, a small job whose
-     program has ended (nobody gives its place back), and the small jobs that will end by themselves. Read without the
-     writer: every write is one rename, so a look every two seconds never keeps the record busy. */
-  async function peek() {
+     program has ended (nobody gives its place back), and the small jobs that will end by themselves. The first look goes
+     through the writer: a record that is busy then fails the ask at once (W8). The looks after it do not: every write is
+     one rename, so a look every two seconds neither keeps the record busy nor ends a good wait on a moment's contention. */
+  async function peek(first = false) {
+    if (first) update(() => {})
     const held = await retryIO(()=>(read(file)?.tickets ?? []).filter(t=>now()-t.last < EXPIRY),500)
     const time = now(), samples = readHistory(history)
     const walks = held.filter(t=>t.type !== 'light').map(t=>{

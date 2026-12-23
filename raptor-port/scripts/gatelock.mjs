@@ -390,7 +390,7 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
   const began = Date.now(), end = began + waitMs
   const me = joinLine(root, { branch: ownerBranch(who), session, what: String(what ?? kind ?? who).slice(0, 2000) })
   const touch = setInterval(() => touchLine(root, me), WAIT.look)
-  let said = false, held = false, freeSince = null, kept = true
+  let said = false, held = false, freeSince = null, kept = true, looked = false
   const busy = on => new PcBusy(say.gaveUp({ job: 'heavy', on, waited: Date.now() - began, asks: me.asks, early: Date.now() < end }))
   try {
     for (;;) {
@@ -401,7 +401,8 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
       else {
         freeSince ??= Date.now()
         const settle = held ? WAIT.settle - (Date.now() - freeSince) : 0
-        const { walk, ended, small } = await box.peek?.() ?? {}
+        const { walk, ended, small } = await box.peek?.(!looked) ?? {}
+        looked = true
         const first = firstWaiting(root, me)
         // Said in the line at once: while the first ask waits for a walk, new small jobs wait too (D4186).
         if (me.walk !== !!walk) { me.walk = !!walk; touchLine(root, me) }

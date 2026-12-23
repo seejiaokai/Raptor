@@ -14,6 +14,7 @@ import setupBrowser, { bookWalk, createPC, browserRequest, startJob, startLightJ
 import { tryTake, status, take } from './gatelock.mjs'
 import { launchWalk, walkAddress } from './handpass/walk-late.mjs'
 import { givePort, releasePort } from './pc-record.mjs'
+import { readLine } from './pc-door.mjs'
 
 test('R2 M7 PR build runs both suites with the walk driver', () => {
   const workflow = fs.readFileSync('../.github/workflows/deploy.yml', 'utf8')
@@ -208,7 +209,9 @@ test('D4370 the PC status says where the work goes only while another chat holds
   assert.doesNotMatch(say(),/cloud-walks-how-to/)
 })
 
-test('D4020 old lock closes admission first, exec starts only after walk AND light job finish', async t => {
+// D4430 (its plan, W3 and W4): while a walk is booked the heavy ask waits in line with the lock left free, and it is the
+// line that holds new walks and small jobs back. Before, the lock itself was taken first.
+test('D4020 a waiting heavy ask closes admission first, exec starts only after walk AND light job finish', async t => {
   const { pc, lock, dir } = fixture(t)
   const a = await pc.request(walk), b = await pc.request(light)
   const marker = join(dir,'ran')
@@ -223,13 +226,14 @@ test('D4020 old lock closes admission first, exec starts only after walk AND lig
   child.stdout?.on('data', d => childErr += d)
   const end = once(child,'close')
   t.after(()=>child.kill())
-  for(let i=0;i<100&&!status(lock);i++) await sleep(40)
-  assert.ok(status(lock))
+  for(let i=0;i<100&&!readLine(pc.root)[0]?.walk;i++) await sleep(40)
   assert.equal((await pc.request(walk)).answer,'WAIT')
   assert.equal((await pc.request(light)).answer,'WAIT')
+  assert.equal(status(lock),null,'the PC was closed for a wait')
   pc.close(b.id)
   await sleep(1300)
   assert.equal(fs.existsSync(marker),false)
+  assert.equal(status(lock),null)
   pc.close(a.id)
   assert.equal((await end)[0],0,'exec child output:\n'+childErr)
   assert.ok(fs.existsSync(marker))
@@ -836,7 +840,8 @@ test('S6 mixed preview group refuses the second address',async t=>{
 test('S12 a killed waiting launcher is immediately recoverable',async t=>{
   const {pc,lock}=fixture(t)
   const {breakReason}=await import('./gatelock.mjs')
-  const a=await pc.request(walk)
+  // A small job, not a walk: beside a walk the lock is no longer taken (D4430).
+  const a=await pc.request(light)
   const child=cp.spawn(process.execPath,['scripts/gatelock.mjs','exec','test — heavy','--',process.execPath,'-e','0'],{windowsHide:true,timeout:10000})
   const end=once(child,'close')
   try {
@@ -1117,7 +1122,8 @@ for (const fault of ['stat','owner','full','deadline','handover']) test((fault==
     "Date.now=()=>time",
     "globalThis.setTimeout=(fn,ms)=>{",
     "  if(++waits>2) throw Error('waiting on booking')",
-    "  time+=FAULT==='deadline'?7200000:1000",
+    // two waits of two minutes: inside the five a wait may last (D4430; it was two hours). The give-up: pc-line.test.mjs.
+    "  time+=FAULT==='deadline'?120000:1000",
     "  if(FAULT==='deadline' && waits===2)fs.rmSync(lock,{recursive:true})",
     "  if(FAULT==='full'){",
     "    const file=process.env.RAPTOR_PC_RECORD+'/places.json'",
@@ -1147,7 +1153,7 @@ for (const fault of ['stat','owner','full','deadline','handover']) test((fault==
   assert.deepEqual(r.stdout.trim().split(/\s+/),['typescript/bin/tsc','vite/bin/vite.js'])
   assert.match(r.stderr,fault==='deadline'?/waits=2/:['full','handover'].includes(fault)?/waits=1/:/waits=0/)
   if(fault==='stat'||fault==='owner') assert.match(r.stderr,/failed=true/)
-  if(fault==='deadline') assert.equal(r.stderr.match(/waiting for checks/g)?.length,2)
+  if(fault==='deadline') assert.equal(r.stderr.match(/waits for checks/g)?.length,2)
   assert.doesNotMatch(r.stderr,/uncounted/i)
 })
 
