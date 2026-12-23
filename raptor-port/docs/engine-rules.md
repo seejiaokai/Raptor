@@ -4657,16 +4657,23 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   - **Days they may not tell go to one stand-in, or nowhere** (`engine/editlog.ts elogStandIn`; D2194, 24 Dec 26). A line about a
     Leave War's own record (a bid, a posting, an award, a typed balance, a grade): that war's squadron, handed on by its writer as
     `war`, which is not saved. Any other line about a man: the squadron that is his today. Never the giver's own squadron as
-    such, nor the one on screen.
+    such, nor the one on screen. Such a copy says so itself (`stand: 1`, written once, by the teller, where it is known; 24 Dec 26):
+    it leads to its input though that squadron has no day of it. No reader works it out again from the roster, which a move saved, put
+    off or taken back since would answer otherwise.
+  - **A person's own leave refused whole is asked again, cut to its days still to come that are, or were, leave** (D4418, D4432;
+    24 Dec 26), so leave made a medical a day longer is still told in the next squadron on its leave days. The right is no wider:
+    `elogOwnLeaveOk` answers for the shorter copy as for any. The price: the added day, which never was leave, shows no line there.
   - **A squadron the input has left altogether hears that it left, and no more** (D4432, 24 Dec 26). The callers hand the teller
     facts (`Telling`), and each squadron's copy is worded of the input as THAT squadron last had it: its kind, title and part, in
     the words, on the row and in the words of its Undo (`undo/describe.ts describeFor`). What else the same save changed is told
     only where it still has a day, and never handed back to the squadron it left as a stand-in.
   - **A line about leave or a bid keeps the part of its day it is about** (`part`: `am`, `pm` or its set hours; D4419, D4434): the
-    line's own record says it, and no reader works it out again from the day or from the input as it is now.
+    line's own record says it, and no reader works it out again from the day or from the input as it is now. Only leave and bids have one:
+    a morning's leave made a meeting of 14:00 is told as the meeting it is.
   - **A line about an input of several, or with ALL AVAIL in it, is about the input as a whole** (`aboutOf`; 23 Dec 26). Its row
     says so (`all: 1`), and `sub` is then only the name that squadron's copy is kept under. It is told to the squadrons of the
-    people in the input both before and after the press; where nobody stays, of those it holds after, or held when deleted. ALL
+    people in the input both before and after the press; where nobody stays, the days it reached are told to those it holds now and the
+    days it left to those who had them (a meeting handed over and moved in one save). ALL
     AVAIL stands for the input's own squadron, whatever its place in the list. Somebody put in or taken out by the same press
     reads that alone, on their own days: not the new hours of a meeting they have left, or were not yet in. One person put in or
     out (`one`), the hand-over of an input of one (`whose`), one person's own part and every leave decided on the war stay lines
@@ -4681,7 +4688,7 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any
     test it works out from the saved records what the history should say and to whom, and fails on a false, missing, doubled or
     misplaced line, on one told to a squadron with nobody of it, on an older line that no longer leads to its input, on a squadron
-    told more than that the input left it (rule 13), on a line of the wrong part of the day (14) and on a bid gone with no line
+    told more than that the input left it (rule 13; who had a day of it is noted as each line is kept, and asked day by day), on a line of the wrong part of the day (14) and on a bid gone with no line
     marked so (15). A new saved collection does not compile until it answers there.
   - Not built: the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
     `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`.

@@ -1383,9 +1383,11 @@ history).
   The gold dots, the bubble, "To go out"'s who and when, the phone's hint and the Leave War's person window ask the same.
   A day between two of a line's runs shows nothing of it. A line about an input as a WHOLE (a shared meeting's hours, a duty with
   ALL AVAIL in it) belongs to the input: it stays under the input's heading as that reads now and still opens it after one of
-  its people leaves or joins. In a squadron the input has left altogether (it had a day there and has none now), its older lines
+  its people leaves or joins. In a squadron the input has left (it had a day there and has none now), its older lines
   keep the title and kind they were written with and lead nowhere: what it became since is not that squadron's to read (D2243,
-  D4432). The Leave War's person window tells a morning from an afternoon, and two leaves of set hours, by the line's own `part`,
+  D4432). The same on one day of it: leave of two men over three days, one taken out and the other gone to another squadron after the
+  first, still opens there on the first day and not on the others. A line that only stands in for another squadron says so itself
+  (`stand`) and leads to its input as ever. The Leave War's person window tells a morning from an afternoon, and two leaves of set hours, by the line's own `part`,
   and a mark that names an input marks that one alone. On "Week", with no day picked, a line opens from the first day of the week its input stands on
   (`lineInputIn`), not only from the first day it names. Pins: `state/history-readers.test.ts` (a reader that takes a
   line's first input, or its outer edges, by hand fails there).
@@ -1965,7 +1967,14 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   `lwEscCloses` (`lwescape.ts`), on the Tracker `useTrkWindow`. A thing drawn in the page's own flow says `inPlace` and has no layer.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
   too), come to show something else (another date, another input, another new input), or asked for again while it was up, last: a door to an
-  input's window is `winorder.ts showInputWin`, a Leave War window that leaves the grid working says what it was asked for (`Sheet` `asked`).
+  input's window is `winorder.ts showInputWin` (the bell's line about an input and "Edit input" under its papers too), a Leave War window
+  that leaves the grid working says what it was asked for (`Sheet` `asked`), the OIL list takes a new number each time it is put up, by
+  whichever door (`newNo` in `shows`), and the Calendar asked for from the war's ⚙ Settings is brought forward (`leavewar/sync.ts openDays`).
+  A window whose keys go back to its opener asks `keysNow()` which control that was, never `document.activeElement`: with the caret in a
+  schedule box, that is the box and not the button pressed. `timingwindow.tsx` alone asks the page: it imports nothing of the app.
+- **"Keep editing" scrolls only what can bring the form into view** (`DiscardCard.tsx`; D3413, 24 Dec 26): the nearest box round it that
+  scrolls, else the page, and nothing for a window fixed to the screen. What reaches the foot of the screen, a window's own shade
+  among them, is never counted as pinned at the top.
   What hangs inside a thing goes before it. Out of sight it is passed
   over, not forgotten, so it holds no press back. **One answer to "can this be seen now?"** (`inSight`), asked by the list, by what holds Tab and
   by the tests' checker; a page that hides a part of itself by its stylesheet says so there (`hidesPart`: the Tracker's Info panel behind its

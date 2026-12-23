@@ -328,6 +328,9 @@ the step whose repaint woke it. A stateless revision check refuses a stale recor
 barrier from its undo's restore (`undoneSeq`). A step blocked by such a sticky barrier refuses ONCE, naming the step the
 next press takes, then is passed over — still guarding older steps (the plan's §11.5; on his look card). In one browser
 another person's change never reaches the list (it empties at every sign-in); the unit models are `timeline-cr.test.ts`.
+A refused bid is never put back under leave filed on its hours since (D4093, `state/undo-wire.ts leaveConflict`). Two things must
+both hold for that refusal: the leave stands now, and the command stream has somebody writing it since the step. Leave the step itself
+brings back, and leave that stood all along, are neither (24 Dec 26: two leaves of one morning refused in turn).
 
 **And of the unit in view (multi-squadron batch 1, step 2, 18 Nov 26).** There is still ONE change stream and one
 timeline — never a stack per unit. The next step is chosen among his own entries that touched the unit in view
