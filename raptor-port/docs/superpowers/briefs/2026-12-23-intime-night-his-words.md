@@ -75,8 +75,26 @@ As put to him, T1: "1. Each formation's row is its own line. 2. Two formations o
 **N2b:** "you type some other title over an SC wave, such as `SC 1` or `BFM 4-SHIP`. A (recommended): only the name changes, and it stays an SC wave. Only a clear flying title, such as WAVE 1 or NIGHT WAVE, turns it back. B: anything that isn't SC, AVALON or BB makes it a flying wave." **His answer, about 16:50: *"N2b A"*, in D4448.**
 **T3** (found by the wording check: T1's "a brief time is never taken as an in-time" against his D4353 of 22 Dec): `BRIEF 1020` on a row of its own under VL's line, RU with no line. A (recommended): a time beside the word BRIEF never counts as an in-time, so RU has none; `VL BRIEF 0800` alone gives VL the red note. B: as today, RU in at 10:20. **His answer, about 17:15: *"T3 A, just ignore the brief? no need for a red note?"* Told: right, ignored, and no red note; and, in a table, that `1020 BRIEF VL IN TIME 0900` has VL in at 09:00 and `VL IN TIME BRIEF 1020` gets the red note, as it says IN TIME but gives no in-time. D4449.**
 
-## Should the formation be bold too (23 Dec 26, evening, to chat 553) — OPEN
+## Should the formation be bold too (23 Dec 26, evening, to chat 553) — ANSWERED, below
 His words, while the plan was being mended: *"Should the formation that is registered by the app also be bold?"* A question, not a ruling: answered with a recommendation (yes: the name goes bold with
 the time it gives); drawn for him before it is built. It would widen D4423.
+
+## Seven questions, six answered (23 Dec 26, evening, to chat 553)
+He asked *"What questions"* and was given these, a wave with VL off 12:40 and RU off 13:40, each with its recommendation and "To answer now: reply '2 to 7 as recommended', or give the
+numbers you'd change". **His answer, word for word:** *"Ohh yes agree"*, read as 2 to 7 as recommended (told to him at once). **1 waits for its drawing.**
+- **1 (OPEN).** The new red notes: the wording of the two; waiting until the formation has a take-off typed; staying quiet while he types, apart from a time the app can't read, such as `10:0`.
+- **2.** "You type `IN TIME 0600` for the whole wave, but RU takes off at 14:30. That's 8½ hours for RU. Should RU get the 'more than 8 hours' note? Recommended: no. Measure from the wave's first
+  take-off, since everyone is reporting together on purpose."
+- **3.** "RU has a rally time in its R box and no in-time, and you type `RU BRING NVG`. Should that line get the red note? Recommended: no. RU already has a time to report. A line saying
+  `RU IN TIME` with no time would still get it."
+- **4.** "You type a line that's only about a brief, such as `1020H: MASS BRIEF` or `BRIEF 1020 STEP 1200`. Should any time in it count as an in-time? You've already said `BRIEF 1020` is ignored;
+  this covers the longer versions. Recommended: no, ignore them all, with no note."
+- **5.** "You type `STEP 1155` or `T/O 1240` on a row of its own under VL's line. Today that puts RU in at 11:55 or 12:40 if RU has no line of its own. Should it be ignored, like a brief?
+  Recommended: yes, ignore it, with no note."
+- **6.** "You type `BB` over a wave's title on Edit Schedule. Should it turn the wave into a BB wave, as SC and AVALON will? Recommended: yes. You'd only been asked about SC and AVALON. I need to
+  check because the notes said the board's title list has BB, and it doesn't. BB is only under '+ Wave'."
+- **7.** "The formation goes bold together with its time. Recommended: yes. You'd still see it drawn before it's built." The rule he was shown: "the time and the formations it applies to go bold
+  together, once you leave the box", with a table: `VL IN TIME 0900` VL and 09:00; `VL/RU IN TIME 0900` all three; `IN TIME 0900` the time only, the whole wave's; `UR IN TIME 1000`, a slip for RU, the
+  time only; `VL IN TIME 0900 JOIN RU FOR LUNCH` VL, RU and 09:00, as the app puts RU in at 09:00 too; `RU IN TIME TBC` nothing, the red note names RU.
 
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
