@@ -593,6 +593,7 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
       const stWas = storesText(a.opts)
       a.opts[key2] = !a.opts[key2]
       markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
+      reconcileIssuedMarks()   // a chip put back as it went out keeps no waiting mark (D98; no epilogue follows to do it)
     })
     paint()
     keepOn(`[data-cfg="${key2}"]`)
@@ -2280,6 +2281,7 @@ export function routeClick(e: MouseEvent) {
       a.opts = a.opts || {}
       const stWas = storesText(a.opts)                  // before the toggle — see the popup's own branch
       a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
+      reconcileIssuedMarks()   // as the popup's own branch
     })
     notify()
   }
@@ -2322,7 +2324,8 @@ export function routeClick(e: MouseEvent) {
      action strip with no real empty expanse, and its search box and day chips carry
      their own tap semantics. The board still draws no `.day-head`/`.schedbanner`. */
   const pg = t.closest('#shell,#schedBoard')
-  if (pg && !t.closest('a,button,input,select,textarea,[contenteditable="true"],'
+  /* a lit store is a button for an iPhone's sake (ui/html.ts), and its press lets a lit name go as it always has */
+  if (pg && !t.closest('a,button:not([data-store]),input,select,textarea,[contenteditable="true"],'
     + '.fchip,.puck,.seat,.rpuck,.ros-tab,.ros-arm,.sb-slot,[data-fill],[data-slot],'
     + '.dwbox,.pillbtn,.sb-open,.dinfobtn,.airpop,.alpanel,'
     + '.sb-top,.hscroll,.week-nav,.modal,.drawer,'

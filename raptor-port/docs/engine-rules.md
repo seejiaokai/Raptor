@@ -239,6 +239,14 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `rallybox.test.ts`, `oilworkstart.test.ts`. The lines above about RALLY lines describe the reading before D1995.
   A wave's header time (`waveInTime`) reads a formation with no take-off yet as the day's
   checks do — the typed clock on its own day (W5, 5 Oct 26).
+- **A standby wave (SC, AVALON, BB) reads none of its typed lines, for anything** (23 Dec 26, `[SC-OLD-INTIME-LINE]`; D2064).
+  A flying wave given such a title on the Scheduler Board keeps the lines typed above it, and with the row's R and B
+  empty crew rest was measured to them. `resolveReporting` now takes a standalone wave's lines as none, whoever hands
+  them in, and `waveInTime` no longer falls back on them where no formation is left: crew rest, the long day, Insights'
+  hours, the "Busy before" note, the SANS window (`avail.ts sansStart`, `events.ts seatIntime`) and the bands of the day
+  (`waveWindows`) read the row's typed B or R (`scReport`), else START — the bands START alone, as before. OIL and the red
+  note never read them. The lines are kept and drawn, Sort all still orders them (`reportingSortKeys`), and an ordinary
+  title makes them count again. Pinned: `engine/standby-old-lines.test.ts`.
 - **Each formation's own rally box (owner D1026, D1032, D1034, 19 Oct 26 — `[RALLY-PER-FORMATION]`).** `f.rl` is the
   formation's rally, typed in its R box (the week's R over B, the board's R before B). `resolveReporting` reads it as one
   more FORMATION-SPECIFIC rally — since D1995 the ONLY rally, no typed line making one (above) — with the same
@@ -2001,7 +2009,7 @@ per day from two check lists: `day.fly` (domain `'fly'`, window
 till land plus 30 minutes for availability". The front edge is
 `min(e.report,e.step)`: the wave's published in-time, or a typed SC B,
 opens the window when it shows the crew earlier than the step / shift
-start; no in-time published leaves the plain `e.step→e.dekit` pad, and a
+start (a standby wave's typed lines never do, 23 Dec 26); no in-time published leaves the plain `e.step→e.dekit` pad, and a
 LATER in-time can never shrink the occupied window — the same `min()`
 guard `insOf`/`workSpan` put on crew rest. `slotBar` judges the identical
 front edge: `slotRules` carries it as `sansStart`, computed off the one

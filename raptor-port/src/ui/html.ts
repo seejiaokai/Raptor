@@ -2286,13 +2286,16 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
           <div class="fcell ld${badCls}"${badAtt} style="${spans}">${ted(fp+'.to',f.to,ed,'tox','span')}${ted(fp+'.ld',f.ld,ed,'ntx')}</div>`;
         f.aircraft.forEach((a:any,ai:any)=>{
           const key=`${di}.${gi}.${li}.${ai}`, o=a.opts||{};
+          /* A store a press takes off is a real button: an iPhone gives a finger's tap to the nearest thing it knows as
+             pressable, and a span the page listens for from above is not one, so the tap went to the remark beside it (his
+             iPhone, 23 Dec 26). Tab passes it by, as it always did: C beside it is the way by keyboard. */
           /* edit mode shows the on-chips (click one to remove it) plus C, which
              opens a box listing EVERY store, lit where the jet carries it. The
              box lists everything rather than just the leftovers because it is
              not always rendered next to on-chips it could lean on to tell the
              rest of the story. View mode shows the on-chips only. */
           const stores=ed
-            ? `<span class="stores">`+STORE_CFG.filter(([k]:any)=>o[k]).map(([k,lab]:any)=>`<span class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</span>`).join('')
+            ? `<span class="stores">`+STORE_CFG.filter(([k]:any)=>o[k]).map(([k,lab]:any)=>`<button type="button" tabindex="-1" class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</button>`).join('')
               +storesGone(key,o)   // all taken off: the short mark where they were (D3015)
               +`<button class="stcfg" data-stcfg="${key}" title="Stores configuration">C</button>`
               +`<span class="bombs${stSavedOn(key)?' stsaved':''}" contenteditable="true" data-bombs="${key}">${esc(o.bombs||'')}</span></span>`
