@@ -122,9 +122,9 @@ const form=(x,detail)=>{
   if(!x) throw Object.assign(new Refusal('FORM'),detail&&{detail})
 }
 // D4386. Every part of an answer that has not its form, as fixed words. Nothing out of the answer itself.
-const fit=parts=>{
-  const wrong=Object.keys(parts).filter(word=>!parts[word])
-  form(!wrong.length,wrong.join(' '))
+const fit=(...parts)=>{
+  const wrong=parts.filter(([,right])=>!right).map(([word])=>word).join(' ')
+  form(!wrong,wrong)
 }
 const matches=(x,letter)=>need(x,'BINDING_MISMATCH',letter)
 const guid=x=>typeof x==='string'&&GUID.test(x)
@@ -149,8 +149,8 @@ export function practiceId(row,table) {
 }
 function checked(name,result,s) {
   form(result&&typeof result==='object'&&!array(result)&&!result.error,'answer')
-  if(name==='WhoAmI') fit({user:guid(result.UserId),organisation:guid(result.OrganizationId),
-    unit:guid(result.BusinessUnitId),list:!array(result.value)})
+  if(name==='WhoAmI') fit(['user',guid(result.UserId)],['organisation',guid(result.OrganizationId)],
+    ['unit',guid(result.BusinessUnitId)],['list',!array(result.value)])
   else if(name==='roleOrigin') form(result.roleid===s.role&&string(result.name)&&guid(result._createdby_value)&&
     string(result.createdon)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(result.createdon)&&
     Number.isFinite(Date.parse(result.createdon))&&!array(result.value))
@@ -158,17 +158,17 @@ function checked(name,result,s) {
     result.RolePrivileges.every(x=>guid(x?.PrivilegeId)&&depths.includes(x.Depth)))
   else if(name==='RetrieveCurrentOrganization') {
     const d=result.Detail
-    fit({organisation:guid(d?.OrganizationId),environment:guid(d?.EnvironmentId),tenant:guid(d?.TenantId),
-      list:!array(result.value)})
+    fit(['organisation',guid(d?.OrganizationId)],['environment',guid(d?.EnvironmentId)],['tenant',guid(d?.TenantId)],
+      ['list',!array(result.value)])
   } else if(name==='systemusers') {
     form(array(result.value),'list')
     // D4386. A name or an email may be blank, as on Microsoft's own accounts. No check of a first look reads them,
     // and databaseUsers still asks both of the three test accounts.
     const every=ok=>result.value.every(user=>ok(user??{})),text=x=>x===null||typeof x==='string'
-    fit({user:every(x=>guid(x.systemuserid)),
-      directory:every(x=>guid(x.azureactivedirectoryobjectid)||x.azureactivedirectoryobjectid===null),
-      enabled:every(x=>typeof x.isdisabled==='boolean'),name:every(x=>text(x.domainname)),
-      email:every(x=>text(x.internalemailaddress))})
+    fit(['user',every(x=>guid(x.systemuserid))],
+      ['directory',every(x=>guid(x.azureactivedirectoryobjectid)||x.azureactivedirectoryobjectid===null)],
+      ['enabled',every(x=>typeof x.isdisabled==='boolean')],['name',every(x=>text(x.domainname))],
+      ['email',every(x=>text(x.internalemailaddress))])
   } else if(Object.hasOwn(rightsColumns,name)) {
     const [id,label]=rightsColumns[name]
     form(array(result.value)&&result.value.every(entity=>guid(entity?.[id])&&(!label||string(entity[label]))&&
