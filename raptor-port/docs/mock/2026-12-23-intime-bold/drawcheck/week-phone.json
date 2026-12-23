@@ -1,0 +1,319 @@
+{
+ "state": "week-phone",
+ "drawing": {
+  "script": "docs/mock/2026-12-23-intime-bold/d123.mjs",
+  "shot": "2-proposed-phone"
+ },
+ "recorded": "2026-12-23T03:52:28.711Z",
+ "drawnOn": "8088690588",
+ "checkout": "82c9815189",
+ "viewport": {
+  "w": 402,
+  "h": 874
+ },
+ "dpr": 3,
+ "scroll": {
+  "x": 0,
+  "y": 758
+ },
+ "parts": {
+  "lines": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 14,
+    "y": 406.7,
+    "w": 352,
+    "h": 60
+   },
+   "ink": {
+    "x": 25,
+    "y": 413.2,
+    "w": 324,
+    "h": 46
+   },
+   "text": "VL IN TIME 09:00 ✕ RU IN TIME 10:00 ✕ 10:40H : FIRST WAVE RU IN TIME + WX/NOTAMS ✕",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(229, 201, 74, 0.05)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.intimes.iedit"
+  },
+  "line1": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 23,
+    "y": 411.5,
+    "w": 307,
+    "h": 15.3
+   },
+   "ink": {
+    "x": 25,
+    "y": 413.6,
+    "w": 90.2,
+    "h": 11
+   },
+   "text": "VL IN TIME 09:00",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(242, 214, 153)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 9.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.itline"
+  },
+  "line2": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 23,
+    "y": 428.5,
+    "w": 307,
+    "h": 15.3
+   },
+   "ink": {
+    "x": 25,
+    "y": 430.6,
+    "w": 90.2,
+    "h": 11
+   },
+   "text": "RU IN TIME 10:00",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(242, 214, 153)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 9.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.itline"
+  },
+  "line3": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 23,
+    "y": 445.5,
+    "w": 307,
+    "h": 15.3
+   },
+   "ink": {
+    "x": 25,
+    "y": 447.6,
+    "w": 231.1,
+    "h": 11
+   },
+   "text": "10:40H : FIRST WAVE RU IN TIME + WX/NOTAMS",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)",
+     "0px none rgb(242, 214, 153)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(242, 214, 153)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 9.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.itline"
+  },
+  "bold1": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 87,
+    "y": 413.6,
+    "w": 28.2,
+    "h": 11
+   },
+   "ink": {
+    "x": 87,
+    "y": 413.6,
+    "w": 28.2,
+    "h": 11
+   },
+   "text": "09:00",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(255, 223, 158)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 9.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "bold2": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 87,
+    "y": 430.6,
+    "w": 28.2,
+    "h": 11
+   },
+   "ink": {
+    "x": 87,
+    "y": 430.6,
+    "w": 28.2,
+    "h": 11
+   },
+   "text": "10:00",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(255, 223, 158)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 9.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "bold3": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 25,
+    "y": 447.6,
+    "w": 33.8,
+    "h": 11
+   },
+   "ink": {
+    "x": 25,
+    "y": 447.6,
+    "w": 33.8,
+    "h": 11
+   },
+   "text": "10:40H",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)",
+     "0px none rgb(255, 223, 158)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(255, 223, 158)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 9.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  }
+ },
+ "approved": {
+  "picture": "2-proposed-phone.png",
+  "identical": true
+ }
+}
