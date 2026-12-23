@@ -18,7 +18,7 @@ the Scheduler Board included; from Fable: every thing that opens is opened besid
 - Typed in means "differs from what stands", for every box. Tab is kept by what draws a shade, read from the shade, and the keys come back.
 - Whatever is carried in the hand is in the list. The second half of a double tap on what took the page away presses nothing.
 - **What section 5 got wrong: "joining gives it its layer" is true only of what stands on the page.** A browser compares two things at the outermost box
-  round each with a layer of its own. A fresh Fable's design (D4340) puts it right: strips that rise, grounds that never do and what opens over them
+  round each with a layer of its own. A fresh design (D4340) puts it right: strips that rise, grounds that never do and what opens over them
   drawn on the page, and a checker that reads the stylesheets and fails a thing trapped in such a box. `ui-contracts.md` §One Escape, one list holds it.
 
 
