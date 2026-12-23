@@ -10,7 +10,7 @@ import { _found } from './escape-checker'
 
 const offs: (() => void)[] = []
 const put = (html: string, into: Element = document.body) => { into.insertAdjacentHTML('beforeend', html); return into.lastElementChild as HTMLElement }
-const join = (el: HTMLElement) => { offs.push(escCloses(() => el, () => {})); return el }
+const join = (el: HTMLElement, more: Parameters<typeof escCloses>[3] = {}) => { offs.push(escCloses(() => el, () => {}, null, more)); return el }
 /* (what was planted is taken away at once: the checker looks again as the test's own steps end) */
 const clear = () => { offs.splice(0).forEach(f => f()); document.body.innerHTML = '' }
 const said = () => { fireEvent.keyDown(document.body, { key: 'a' }); const f = _found(); clear(); return f }
@@ -20,6 +20,14 @@ it('all well: nothing', () => { join(put('<div class="floatwin"></div>')); join(
 it('a window that stands over the page and has not joined the list', () => {
   put('<div class="floatwin"></div>')
   expect(said()).toEqual([expect.stringMatching(/^\[escape-checker\] div\.floatwin stands over the page and is not in the app's one Escape list/)])
+})
+it('…with an opened row of its own in the list: still named', () => {
+  const win = put('<div class="floatwin"></div>'); join(put('<div class="acc-row"></div>', win), { inPlace: true })
+  expect(said()).toEqual([expect.stringMatching(/div\.floatwin stands over the page and is not in the app's one Escape list/)])
+})
+it('something open inside a window with a shade that says neither that it is a part of it nor that it keeps Tab', () => {
+  const win = join(put('<div class="airpop"></div>')); join(put('<div class="little"></div>', win))
+  expect(said()).toEqual([expect.stringMatching(/div\.little is in the app's one Escape list and stands inside div\.airpop, which draws a shade/)])
 })
 it('…one that a test\'s own stand-in holds is asked about too; the stand-in itself is not', () => {
   put('<div class="askcard"></div>', put('<div class="bidsheet" data-stand-in></div>'))

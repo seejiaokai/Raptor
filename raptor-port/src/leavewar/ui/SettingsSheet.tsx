@@ -177,7 +177,7 @@ export function SettingsSheet({
     const onUp = () => { if (pending) { if (timer) clearTimeout(timer); timer = setTimeout(finish, 450) } }
     const onCancel = () => finish()
     /* Escape peels the palette first, not the whole sheet; one an outside press has hidden is closed already to him */
-    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.set-palette:not(.closing)'), () => { pending = false; setClosingFor(null); setColorFor(null) })
+    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.set-palette:not(.closing)'), () => { pending = false; setClosingFor(null); setColorFor(null) }, null, { inPlace: true })
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('click', onClick, true)
     document.addEventListener('pointerup', onUp, true)

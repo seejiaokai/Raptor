@@ -179,7 +179,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   /* ESCAPE PEELS ONE LAYER (M1's walk, A-F2): with the calendar for exact days open, Escape closes the calendar only,
      and the window stays: it stands in the app's one Escape list by itself, so opened again it is the newest. The calendar's own month-and-year lists shut first (D1012, ui/DateCal.tsx). */
   const putAway = useEffectEvent(() => startEdit(null))
-  useLayoutEffect(() => (editing ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="open-dates"] .od-apply'), () => putAway()) : undefined), [editing])
+  useLayoutEffect(() => (editing ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="open-dates"] .od-apply'), () => putAway(), null, { inPlace: true }) : undefined), [editing])
   const closeExact = () => { if (editing && editing !== 'new' && say(closeDates(editing.from, editing.to))) startEdit(null) }
   const exactFoot = (forNew: boolean) => (
     <div className="od-apply">

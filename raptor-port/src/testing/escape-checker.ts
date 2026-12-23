@@ -45,7 +45,7 @@ beforeAll(async () => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
   /* after the test file's own mocks, as the entry checker's import */
   const { _escBoxes, _escSeen, _escFront, inSight } = await import('../ui/sheetfocus')
-  const { STANDS, frameOf, partAt, rises, standsAt } = await import('../ui/layers')
+  const { STANDS, blocks, frameOf, partAt, rises, standsAt } = await import('../ui/layers')
   const all = STANDS.map(r => r[0]).join(',')
   /* WHAT OF THE TABLE IS ON THE PAGE: gone through once, by the class or the id each row ends in, and only those asked the whole selector. Asked of
      the tests' page all at once the fifty took a tenth of a second at every key and click, a third to a half of a big page's test file */
@@ -89,6 +89,8 @@ beforeAll(async () => {
     const claimed = new Set(_escBoxes().map(b => frameOf(b)))
     /* (a box with no name at all is a test's own stand-in: no stylesheet can give it a layer) */
     for (const x of seen) if (!x.inPlace && (x.box.className || x.box.id) && !frameOf(x.box)) failures.push(`[escape-checker] ${name(x.box)} is in the app's one Escape list and ui/layers.ts does not know its layer — name it in STANDS, or say it is drawn in the page's own flow (\`inPlace\`)`)
+    /* what opens inside a window with a shade says that it is a part of it, or that it keeps Tab itself: the shade is the window's */
+    for (const x of seen) if (!x.inPlace && !x.holds && frameOf(x.box) !== x.box && blocks(x.box)) failures.push(`[escape-checker] ${name(x.box)} is in the app's one Escape list and stands inside ${name(frameOf(x.box) ?? x.box)}, which draws a shade — say \`inPlace\` where it joins, or \`holds\` if it keeps Tab (ui/sheetfocus.ts)`)
     for (const n of standing()) {
       if (!inSight(n) || n.closest(OUTSIDE) || n.matches('[data-stand-in]') || claimed.has(n)) continue
       failures.push(`[escape-checker] ${name(n)} stands over the page and is not in the app's one Escape list — join it (ui/sheetfocus.ts useSheet, useStands or escCloses)`)

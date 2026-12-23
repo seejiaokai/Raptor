@@ -53,8 +53,11 @@ const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1
 /* WHO KEEPS TAB: WHAT TAKES THE PAGE AWAY. A thing that says so (`holds`), or that draws a shade (ui/layers.ts blocks): then nobody has to
    remember to say it, and the day's details, Traffic, the jump to a week and the Tracker's Show All, which had not, let Tab walk out onto
    buttons under their shade (walks W1 E-03 and W3, 23 Dec 26). A movable window opened over such a thing has no page behind it to give the keys
-   to, so it keeps them the same (the OIL list over the Events list: W2 E-10); over the plain page it does not (his D641) */
-const holding = (x: EscEntry, b: HTMLElement): EscMore['holds'] => x.holds ?? (!x.inPlace && blocks(b) ? true : undefined)
+   to, so it keeps them the same (the OIL list over the Events list: W2 E-10); over the plain page it does not (his D641).
+   THE SHADE IS THE WINDOW'S, not what opened inside it: the calendar for exact days, joined by the buttons under it, took the shade of its window for
+   its own, and Tab never came to a day (the read of 23 Dec 26) */
+const inside = (x: EscEntry, b: HTMLElement): boolean => escs.some(y => { const o = y === x ? null : y.box(); return !!o && within(o, b) && frameOf(o) === frameOf(b) })
+const holding = (x: EscEntry, b: HTMLElement): EscMore['holds'] => x.holds ?? (!x.inPlace && blocks(b) && !inside(x, b) ? true : undefined)
 function keepKeys(e: KeyboardEvent): void {
   if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return
   const under = newest((x, b) => !!holding(x, b))
@@ -430,7 +433,7 @@ export const inNewer = (at: number, n: Node | null): boolean => !!n && escs.some
 export const tabHeldOver = (at: number, own: HTMLElement, mine: (keys: Element) => boolean = () => false): boolean => escs.some(x => {
   const s = x.at > at ? standsIn(x) : null
   const keys = document.activeElement
-  return !!s && (!!holding(x, s) || (!s.contains(own) && s.contains(keys) && !(keys && mine(keys))))
+  return !!s && (!!holding(x, seen(x)!) || (!s.contains(own) && s.contains(keys) && !(keys && mine(keys))))
 })
 /** the layer the list gave a thing, by its name or its place; null, its stylesheet's own (ui/layers.ts): for the tests */
 export function _layerOf(who: string | number): number | null {
@@ -441,9 +444,9 @@ export function _layerOf(who: string | number): number | null {
     slim bar (ui/ChangesWindow.tsx) */
 export const escRedraw = (): void => drawOrder(escs)
 /** what stands in the list and is in sight, the newest last: for the tests' checker (testing/escape-checker.ts) */
-export const _escSeen = (): { box: HTMLElement; inPlace: boolean; at: number }[] => escs.flatMap(x => { const box = seen(x); return box ? [{ box, inPlace: !!x.inPlace, at: x.at }] : [] })
-/** every box that has joined, in sight or not */
-export const _escBoxes = (): HTMLElement[] => escs.flatMap(x => x.box() ?? [])
+export const _escSeen = (): { box: HTMLElement; inPlace: boolean; holds: boolean; at: number }[] => escs.flatMap(x => { const box = seen(x); return box ? [{ box, inPlace: !!x.inPlace, holds: !!x.holds, at: x.at }] : [] })
+/** every box that has joined by itself, in sight or not. (A row in a window is not the window) */
+export const _escBoxes = (): HTMLElement[] => escs.flatMap(x => (x.inPlace ? [] : x.box() ?? []))
 export const _escFront = (): HTMLElement | null => front()?.box ?? null
 /** The keys back on `to`, if they are nowhere or inside what just closed — never taken from where they went meanwhile. */
 export function keysBack(to: (() => HTMLElement | null) | null, from?: HTMLElement | null): void {
