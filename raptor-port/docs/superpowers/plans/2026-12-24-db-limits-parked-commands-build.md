@@ -24,11 +24,11 @@
 - Any other entry changing means stop, `structure` above all.
 
 ### Shapes used throughout
-- **His mark**, `lists.looks`: `{by:'owner',date,until,words:{bind:['A'],signin:['B','C']},firstLook,relay,again?}`. The last two digests are those of the approvals on file. Any other key refuses. `until` is at most 7 Jan 27, 23:59:59.999 Singapore time. An `again` later than now refuses.
+- **His mark**, `lists.looks`: `{by:'owner',date,until,words:{bind:['A'],signin:['B','C']},firstLook,relay,again?}`. The last two digests are those of the approvals on file. Any other key refuses. `until` is at most 6 Feb 27, 23:59:59.999 Singapore time (D4522). An `again` later than now refuses.
 - **`again` counts** when the mark carries one and no binding is on file, or the binding's `saved` is earlier.
 - **`look`** is one record, `{word,letter,cell,again,saved}`, made by `command` and handed on whole. `cell` is `none`, `fits` or `other`; `again` is whether it counts; `saved` is the binding's moment.
 - **The binding** is today's form plus `saved` and `people` (rows, switched on, fingerprint). User ids and organisation are in lower case, the rest in his file's spelling. `C.email` is null unless it is his file's.
-- **Time:** `Date.now()`, and `new Date(Date.now())` for a moment, never `io.now` or a bare `new Date()`. New tests fix the clock before 7 Jan 27; on the real clock they go red after that day.
+- **Time:** `Date.now()`, and `new Date(Date.now())` for a moment, never `io.now` or a bare `new Date()`. New tests fix the clock before 6 Feb 27; on the real clock they go red after that day.
 
 ### Part 1: name the right question
 - **Touches:** `readPolicy.database`: name the question before its limit is tested, with `late` or `pages`.

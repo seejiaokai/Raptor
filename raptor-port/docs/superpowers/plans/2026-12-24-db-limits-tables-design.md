@@ -1,6 +1,6 @@
 # Making and removing the three practice tables by instruction: the design — [DB-LIMITS-TEST] (chat 565, 24 Dec 26)
 
-**Version 2, on paper, checked by a fresh Opus and mended by its points (`D:/raptor-work/565/reads/out/tables-check2.md`); section 6 is in its words. Built only if he chooses A of question 2 (`raptor-port/docs/superpowers/briefs/2026-12-24-db-limits-two-questions.md`) and then says yes to section 6 (D4310).** By a fresh Fable; version 1 was read by a fresh Opus and a fresh Fable, both blind (the Fable in Astra's seat, D3464): the core safe, every instruction confirmed on Microsoft's own pages, serious gaps in how a run stops, resumes and is judged. The host's 17 decisions (H1 to H17): `D:/raptor-work/565/tables-decisions.md`; the reports: `D:/raptor-work/565/reads/out/tables-opus.md`, `tables-fable.md`. The build order: `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-tables-build.md`.
+**Version 2, on paper, checked by a fresh Opus and mended by its points (`D:/raptor-work/565/reads/out/tables-check2.md`); section 6 is in its words. HE CHOSE this way on 24 Dec 26 (D4523; `raptor-port/docs/superpowers/briefs/2026-12-24-db-limits-two-questions.md`). Built only after his own yes to section 6 (D4310).** **Owed before section 6 is put to him:** a second list that makes the columns one by one, read in the same round as the first, because nobody knows whether Microsoft takes a table with all its columns in one instruction (section 9; D4523). What it adds to section 6 is said there. Section 6's point 5 carries on if Microsoft refuses the self-numbering column, but D4523 says stop and ask him: section 6 must settle that with his yes. **Its last day moves to 6 Feb 27,** put to him with section 6. By a fresh Fable; version 1 was read by a fresh Opus and a fresh Fable, both blind (the Fable in Astra's seat, D3464): the core safe, every instruction confirmed on Microsoft's own pages, serious gaps in how a run stops, resumes and is judged. The host's 17 decisions (H1 to H17): `D:/raptor-work/565/tables-decisions.md`; the reports: `D:/raptor-work/565/reads/out/tables-opus.md`, `tables-fable.md`. The build order: `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-tables-build.md`.
 
 ---
 
@@ -120,7 +120,7 @@ Built, tested and read before the first `tables make`.
    I tell you if any of them happens.
 6. **What it will not notice.** A new role, flow or app. It does not look at the Raptor app on the test account, and nothing on the list can touch an app.
 7. **More sign-ins.** The window may open again while things of the test exist, for these two commands only. Each time, your sign-in passes through the extra Microsoft server you approved.
-8. **When it ends.** Making ends at the end of 7 Jan 27. Removing has no end date, so you can always clear up.
+8. **When it ends.** Making ends at the end of 6 Feb 27. Removing has no end date, so you can always clear up.
 
 *The worst case.* If Microsoft keeps refusing the deletes, up to five things stay on your test account until you clear them by hand on Microsoft's page. I give you the steps.
 

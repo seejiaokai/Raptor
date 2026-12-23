@@ -22,7 +22,7 @@ Any other entry changing means stop: above all `structure`, `hostKind`, `approve
 - **`tableSteps(publisherId)`:** eight records `{n,method,path,headers,body}`, each body serialised once.
 - **`tableReads`:** the ten new forms, each `{path,slots,strong}`.
 - **The journal,** record `tables`: `{list,destination,admin,opened,stages,closed}`. A stage is `{n,state,absentAt,sentAt,ids,answer}`. States: `not sent`, `sent`, `made`, `refused`. Forward only, but for `sent` back to `not sent` on "absent, 10 minutes on" (`sentAt` is kept), and `refused` to `made` when the name is found after all.
-- **His mark,** `lists.tables`: `{by:'owner',date,until,list,firstLook,relay}`; any other key refuses. `until` governs `make` only, and is at most 7 Jan 27, 23:59:59.999 Singapore time.
+- **His mark,** `lists.tables`: `{by:'owner',date,until,list,firstLook,relay}`; any other key refuses. `until` governs `make` only, and is at most 6 Feb 27, 23:59:59.999 Singapore time.
 - **`look`:** `{word:'tables',part,letter:'A'}`, `part` being `make` or `remove`.
 - **Time:** `Date.now()`, as in the accounts' build; tests fix the clock.
 

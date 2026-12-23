@@ -170,7 +170,7 @@ Tracker's work the app is first put on his own M365 with no database — a hosti
 3. When your schema is shared: the adapter behind the storage doorway, written
    to your tables, passing the doorway's existing contract tests; then sign-in.
    **CHANGED 7 Nov 26 (his D1749, and your answer that you take no solution files):** at the database step your own
-   table-building kit builds the tables first in his test account, where the app is tested; then you get the tested
+   table-building kit builds the tables first in a trial account of his (a new one, his D4525, 24 Dec 26), where the app is tested; then you get the tested
    table list in the kit's format and build the same tables with the same kit. The 2 Nov 26 recommendation below is kept
    as it was. **Confirmed 8 Nov 26 (your answers 1 and 4):** a `tables.json` in your kit's format, which you build with
    the kit in your one production environment, with your short code; ours, in his account, are for testing only.

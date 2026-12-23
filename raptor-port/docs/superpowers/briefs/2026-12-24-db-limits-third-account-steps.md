@@ -1,6 +1,6 @@
 # His steps for the third test account — [DB-LIMITS-TEST] (chat 565, 24 Dec 26)
 
-By a fresh Opus from Microsoft's own pages. **Steps 1 to 11 he may do now (D4326: made and renamed, then a stop). Steps 12 to 14, its first sign-in, wait for his yes to the design's question,** because D4326 does not name them. Not confirmed on Microsoft's pages, so step 11 checks it: that a rename in Entra leaves the mailbox address alone. Also not confirmed: the "Mail" tab's words, how long the mailbox takes, the "Email" label, Authenticator's iPhone buttons.
+By a fresh Opus from Microsoft's own pages. **He may do all fourteen steps now: his yes of 24 Dec 26 (D4522).** Not confirmed on Microsoft's pages, so step 11 checks it: that a rename in Entra leaves the mailbox address alone. Also not confirmed: the "Mail" tab's words, how long the mailbox takes, the "Email" label, Authenticator's iPhone buttons.
 
 ## Part A: his steps, the third test account
 
@@ -20,6 +20,8 @@ By a fresh Opus from Microsoft's own pages. **Steps 1 to 11 he may do now (D4326
 12. Close **every** private window, so the admin is signed out. Open a new one and go to `mysignins.microsoft.com/security-info`. Sign in with the **new sign-in name**. *Not recognised? Wait ten minutes and try again.*
 13. "Keep your account secure" (or a page like it) shows. Press **Next** until a square code shows. On the iPhone, in Authenticator: **+**, **Work or school account**, scan it. Approve the test and finish what the page asks. *No such page? Press **Add sign-in method**, then **Microsoft Authenticator**.*
 14. "Security info" now lists Authenticator. If asked "Stay signed in?", choose **No**. Sign out and close every private window. **Stop here.**
+
+**Then the member account, about 5 minutes:** do steps 12 to 14 once more, signed in as the **member**. *Authenticator already listed there? Then nothing is needed.*
 
 **Tell the agent only "done", or what the screen says.** Never send a password, code, name, address or id.
 

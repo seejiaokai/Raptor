@@ -273,7 +273,7 @@ If 1 fails in both ways, N1 goes straight to its removal. He is told, and the ot
 - At 6,000 a day, seeding boxes alone takes two days, whole two more, and step 1 is split over two days. If L needs far more than 200 changes to last 5 s, count again before the run.
 - Three more limits hold for each account in any five minutes: 6,000 requests, 20 minutes of the server's working time, and 52 requests at once. A "slow down" reply for any of them stops the step and is recorded. It is never timed as a save.
 
-**The end date.** The environment ends about 7 Jan 27. Day one: steps 0 to 7. Then a day's wait for the room figure. Day two: step 8. Day three: spare.
+**The end date.** The environment ends about 7 Jan 27, or about 6 Feb 27 once he has extended it. Day one: steps 0 to 7. Then a day's wait for the room figure. Day two: step 8. Day three: spare.
 - So the last useful start for N1 is about **3 Jan**, at 40,000 a day. That leaves no time for the other 13 tries, so N1 must start well before it, or he extends the trial. He can do that once, in its last seven days, if it is the standard kind.
 ## 9. Stops it relies on that are not built yet
 **Commands switched off until designed** (`AWAITS_DESIGN`): `signin`, `signin-data`, `before-record`, `bind`, `observe`.

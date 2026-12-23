@@ -1,6 +1,6 @@
 # The parked commands: the design — [DB-LIMITS-TEST] (chat 565, 24 Dec 26)
 
-**Version 2, on paper. Nothing is built, and nothing is built before his yes to section 11 (D4310).** Written by a fresh Fable; version 1 was read by a fresh Opus and a fresh Fable (in Astra's seat, whose allowance is used up until 27 Dec: D3464), both blind: the right shape, not ready as worded. Their reports: `D:/raptor-work/565/reads/out/`; the host's decisions on them: `D:/raptor-work/565/designer-brief-2.md`. The rewrite's own read: note 3.
+**Version 2, on paper. HIS YES to section 11: 24 Dec 26 (D4522), with 6 Feb 27 as its last day, not 7 Jan. It may be built.** Written by a fresh Fable; version 1 was read by a fresh Opus and a fresh Fable (in Astra's seat, whose allowance is used up until 27 Dec: D3464), both blind: the right shape, not ready as worded. Their reports: `D:/raptor-work/565/reads/out/`; the host's decisions on them: `D:/raptor-work/565/designer-brief-2.md`. The rewrite's own read: note 3.
 
 **The host's notes**
 1. Part 0, the second-tab fix, is in the project since 24 Dec with its proofs (D4385).
@@ -24,7 +24,7 @@
 13. **`base`:** a test counts its writers, as V6 does for the binding.
 14. **For a later design, added:** `beforeRequired`, which no word will ever satisfy again; every acting window of B or C still asks for it.
 15. **`abandon-local` stays open,** unchanged. The host's approval script gains the new mark, and its `renew` keeps it.
-16. **The mark ends** when `signin B` and `signin C` have both said `DONE` on the binding on file, or at the end of 7 Jan 27, his time. The host takes it back by hand at the first of the two.
+16. **The mark ends** when `signin B` and `signin C` have both said `DONE` on the binding on file, or at the end of 6 Feb 27, his time (D4522). The host takes it back by hand at the first of the two.
 17. **Before the sitting** the host looks, by file names only, whether his private folder already holds a record that counts as "made": it would close every new word.
     *Looked at on 24 Dec: the ledger lists only the sign-in folder, so nothing counts as "made".*
 18. **The base values during a look** (the gap in decision 4, found by the build order's writer, confirmed by the host): `firstSettings` is asked at every step and refuses while the old pin stands, so a corrected admin name could never open a window. A look therefore fixes the base fingerprint of his file once, as it opens, for that store and that run only; while it is fixed, `firstSettings` compares his file with it and writes nothing; `proofHosts` holds the real pin in its answer, so a pin changed during the run still stops it; it is cleared at the run's end. **This loosens a shared check for the length of a look: it is named in every reader's brief.** It is within what section 11 tells him ("A mistake can be put right").
@@ -107,7 +107,7 @@ Needs a binding that fits his file. That letter's sealed window; its line names 
 **Unchanged for every letter:** the sealed launch (`openProfile`); `signPage`; the proving half of `readPolicy`; `createGuard` but for `leave` and the tab fix. No new server, no Power Apps page; nothing made, changed or deleted.
 
 **What differs, for the builder.**
-1. **His mark**, `lists.looks`, written by the host on his yes as the extra server's was: by him, with its moment; `until`, not after 7 Jan 27; the words and letters (`bind` A; `signin` B, C); the approved first-look list and the extra server, each by its approval's digest; `again`, a moment, only when he asks. `proofHosts(io, look, letter)` checks it after today's checks (`NOT_APPROVED`); called as today on the real store it refuses. Its answer, compared before every send and before the save, also holds the mark, the binding on file and whether anything is made.
+1. **His mark**, `lists.looks`, written by the host on his yes as the extra server's was: by him, with its moment; `until`, not after 6 Feb 27 (D4522); the words and letters (`bind` A; `signin` B, C); the approved first-look list and the extra server, each by its approval's digest; `again`, a moment, only when he asks. `proofHosts(io, look, letter)` checks it after today's checks (`NOT_APPROVED`); called as today on the real store it refuses. Its answer, compared before every send and before the save, also holds the mark, the binding on file and whether anything is made.
    - *`again` counts* when no binding is on file, or it was saved before that moment.
    - *Nothing made:* `abandon-local`'s own list of what is owed is empty, its line about the binding aside (one shared function; a `profile` row is not "made").
 2. **`mayLook`**, a frozen table beside `browserMay`, asked once before any window (section 7). The mark also picks the step: with it the typed word runs the new step on any store; without it the real store refuses and memory runs the old code.
@@ -159,7 +159,7 @@ Each leaves on file that run's note and nothing else; none ends in a new account
 | | Rule | Code |
 |---|---|---|
 | 1 | The word's form (section 2) | `ARGUMENTS` |
-| 2 | His mark is missing, not his, past its end, ends after 7 Jan 27, or does not name this word, letter, approved list and extra server as they stand | `NOT_APPROVED` |
+| 2 | His mark is missing, not his, past its end, ends after 6 Feb 27, or does not name this word, letter, approved list and extra server as they stand | `NOT_APPROVED` |
 | 3 | Something is made | `NOT_APPROVED` |
 | 4 | A value of his file is missing, malformed or doubled | `PRIVATE_INCOMPLETE` |
 | 5 | The base values are not the pinned ones. If `again` counts, the pin is replaced and the rules go on | `BASE_CHANGED` |
@@ -228,7 +228,7 @@ All four readers read parts 0 to 4 as one change (D4310); no sign-in is made bef
 4. `bind`: `DONE`. 5. `signin B`: `DONE`. 6. `signin C`: `DONE`.
 7. `bind` once more: `DONE`, nobody added or switched on. The host takes his mark back.
 
-After every run the agent clears the sign-in with `abandon-local`. It prints "Local profiles removed. Nothing made yet." before the binding; after it "Local profiles removed. Clean-up owed for check the bound inventory.", meaning only that a binding is on file. The environment and C's mailbox licence end about 7 Jan.
+After every run the agent clears the sign-in with `abandon-local`. It prints "Local profiles removed. Nothing made yet." before the binding; after it "Local profiles removed. Clean-up owed for check the bound inventory.", meaning only that a binding is on file. The environment ends about 7 Jan, or about 6 Feb once he has extended it (from about 31 Dec, his own click); C's mailbox licence ends 8 Feb.
 
 ## 10. Tried, and what rests on a page or a guess
 
@@ -266,7 +266,7 @@ Outside this window you also set up two-step sign-in for the third account and t
 
 *One thing to watch.* Signing in can itself add that account to the environment, or switch it back on. The safety stop cannot prevent this. So in each window, sign in only as the account it names.
 
-*It ends* when the last of these sign-ins is done, or at the end of 7 Jan 27, whichever comes first.
+*It ends* when the last of these sign-ins is done, or at the end of 6 Feb 27, whichever comes first.
 
 *Still not allowed:* any other server or question; any Power Apps page; making, changing or deleting anything at Microsoft through the test; your work account; the hosting trial's app; every later step, until you have seen its design and said yes.
 
