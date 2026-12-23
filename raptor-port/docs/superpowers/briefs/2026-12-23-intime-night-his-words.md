@@ -1,0 +1,37 @@
+# The night of 23 Dec 26 — his words (to chat 538)
+
+**Put to him at 02:16:** jobs 1 (finish [INTIME-GLUED-TIME]; reads named: Astra and a fresh Opus on the design, two Astras and an Opus on the code), 2 (draw the bold time, D4400), 3 (four older faults in the same lines); Q1 "merge live" for pull request 1038 once its last check passes; Q2 Low or Medium. "Reply with the job numbers you want and your answers".
+
+**His answer, word for word** (its readers: D4403)**:** *"1 instead of Astra read the design, ask fable. Then 1 Astra and 1 fable check the code. Q1 merge live when ready Q2 medium"*
+
+**Then, told "1" had been read as job 1 only (23 Dec 26, about 02:37):** *"Also 2 and 3. What do u mean m2 no note"*. So the night is jobs 1, 2 and 3; M2 is explained to him again, not yet answered.
+
+**The two questions of the redesign, as put to him about 02:35:** "M1. Two lines typed in one box, then that box's own ✕: should only the first line go (recommended), or both?" "M2. A slip like `RU IN TIME 09:0` typed under VL's line: should it join VL's line with no note (recommended), or stand alone with the red note?" He asked what "no note" meant and was sent a picture of the red note.
+
+**His answer, word for word (about 02:39):** *"M1 and m2 as recommended"*. So M1: only the first goes (D4404); M2: it joins, with no note (set aside minutes later, below: D4405). The host had come to lean the other way on M2 meanwhile (`RU IN TIME 10:0` puts RU in at VL's 09:00 without a word), which he had not been shown; told to him after, his to change.
+
+**Told at once why the other way is safer** (`VL IN TIME 0900`, then `RU IN TIME 10:0` under it, meaning 10:00: as agreed RU is in at 09:00 with VL and nothing warns him; the other way RU's line stands on its own with the red note; it could also put a red note on a remark that only looks like a half-typed time, so it would be limited to lines that say IN TIME; "reply 'M2 red note' if you want the slip to show"). **His answer, word for word (about 02:43):** *"Ok M2 B"*, then *"M2 with red note"*. So M2 is the red note: D4405.
+
+## The six questions answered (23 Dec 26, about 10:55, to chat 538)
+His words: *"All as recommended"*, to the list in the chat of 10:25, each with its recommendation (the first five with pictures on his private page https://claude.ai/artifact/Hx16F53CDuigWjPgtP8Tjj):
+- **B1.** "You leave an In-time box: should the time the app uses turn bold, as drawn? Yes."
+- **H1.** "You turn a comma into a new line, making two In-time lines. 'All changes' doesn't list that today. Add it? A, add it."
+- **M3.** "You type `WAVE 1:0900`. Save it as `WAVE 1: 09:00`, with a space? B, yes. `WAVE 1:900` would get the red note."
+- **M4.** "You press a button, then slide off before letting go. Should you stay in the box with nothing saved? A, yes. The live app saves at that point, and one test now expects the new way, so I need your yes before it goes live."
+- **M5.** "You type `RU IN TIME 10`, with no colon. Show the red note? A, yes."
+- **C1.** "Five cloud walks are now scored. All five finished with every picture back, and they found one real fault in the changes they walked. Keep them, for walks over about 15 minutes? Keep."
+
+## The last question of M3 (23 Dec 26, about 11:07, to chat 538)
+His words: *"yes 09:00"*, to: "One small question left over from M3: you type `WAVE 1:09:00`, with both colons. Today the app reads that as 01:09. Should it read 09:00 and save `WAVE 1: 09:00`? I recommend yes, but only after the word WAVE and a number. Until you answer, it stays as it is today."
+
+## How they write the wave's label (23 Dec 26, about 11:14, to chat 538, unasked, after the answer above)
+His words: *"Sometimes we also type W1:0900 or W1: 0900 or W1:09:00 etc"*
+
+## The store chip on his iPhone (23 Dec 26, to chat 538)
+His words: *"the TPOD landed in remarks. seems like a problem"*, on his iPhone, on the live app, to the question: does a tap on a lit TPOD take it off, or does the caret land in the remark? A confirmed fault, being fixed in this chat: [STORE-CHIP-FINGER].
+
+## S1, a wave turned into SC (23 Dec 26, about 14:29, to chat 538)
+First he asked: *"just to confirm SC waves have no in time option?"* Answered: yes, no "+ In-time" button on either page, nor on AVALON; the R and B boxes give an SC crew's in-time, else START.
+His words then: *"S1A"*, to: "A wave turned into SC: hide its old in-time lines? A (recommended): hide them while the wave is SC. They are kept, not deleted: turn the wave back into a flying wave and they show and count again. The same for a wave turned into AVALON, and on every page that shows the wave. B: leave them showing, counting for nothing."
+
+**Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).

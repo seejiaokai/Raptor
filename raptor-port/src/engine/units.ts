@@ -91,6 +91,7 @@ function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: strin
   const there = new Set((other.formations || []).map(f => f.rid).filter(Boolean))
   const rows = (wave.formations || []).map(f => ({ cs: callsign(f.cs),
     name: f.rid && there.has(f.rid) ? 'row ' + f.rid : 'callsign ' + callsign(f.cs) }))
+  if (!rows.length) return () => null
   const named = new Map(parseReportingLines({ ...wave, intimes: lines }).map(({ text, targets }) => {
     const said = new Set(targets.map(callsign))
     const names = rows.filter(r => said.has(r.cs)).map(r => r.name)

@@ -10,7 +10,7 @@ import { PEOPLE, whoId, isSpecial } from '../engine/people'
 import { isStandalone, makeStandalone, DUTY_PICK, SAWAVE } from '../engine/waves'
 import { REPORTING_LABEL, reportingIssuesForWave } from '../engine/reporting'
 import { WARN, validate, WCODE, wlbl, fltNoLenMsg } from '../engine/validate'
-import { shownWarns, hideTitle } from '../engine/warnhide'
+import { shownWarns, hideTitle, hideKey } from '../engine/warnhide'
 import { hhmm, hm24, fmtHM, minus, parseHM } from '../engine/time'
 import { VCONF } from '../engine/rules'
 import { slotVal, txtGet, txtSet, acRef, rollCx, whoArr, unacceptInput, TIME_TXT } from '../engine/slots'
@@ -44,6 +44,8 @@ import { noteOpener, menuEscape, menuKeys, locate, keysBack } from './sheetfocus
 import { openAvailWinFrom } from './availopen'
 import { shownBuiltins, shownTemplates, waveFromTpl, kindLabel, WAVE_BUILTIN, WAVETPL_CFG } from '../engine/wavetpl'
 import { HOOKS } from '../engine/hooks'
+import { UNIT } from '../engine/unitview'
+import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { penSvg } from './pen'
 import { glyphSvg, GEAR_INNER, TEMPLATES_INNER, RESET_INNER } from './glyphs'
 import { canEditSched } from '../state/auth'
@@ -208,7 +210,8 @@ function boardHTMLBody(di: number, pv?: boolean) {
        before; this makes the published lines themselves editable here too
        (owner, 14 Aug 26 — the board should edit everything the week can). */
     /* the mark on the changed line's words alone, never the block (the walk's fault 3: html.ts itMarks) */
-    if (w.intimes && w.intimes.length) {
+    /* not on a wave turned into SC or AVALON: kept, not drawn (his D4425), as on the week */
+    if (!sa && w.intimes && w.intimes.length) {
       const im = itMarks(di, gi, w)
       fly += `<div class="intimes${mvRO ? '' : ' iedit itdrag'}" data-warnkey="it:${di}.${gi}"${im.block} ${mvRO ? '' : `data-intimes="${di}|${gi}"`}>${intimesInner(w, mvRO ? null : `${di}|${gi}`, !mvRO, im.lines)}</div>`
     }
@@ -363,7 +366,7 @@ function boardHTMLBody(di: number, pv?: boolean) {
                  or a renamed store types markup on the board same as the week
                  used to before that fix. */
               + STORE_CFG.filter(([k]: any) => (a.opts || {})[k]).map(([k, lab]: any) =>
-                  `<span class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</span>`).join('')
+                  `<button type="button" tabindex="-1" class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</button>`).join('')
               + storesGone(key, a.opts)
               + `<button class="stcfg" data-stcfg="${key}" title="Stores configuration">C</button>`
               + `<span class="bombs${view.stSavedOn(key) ? ' stsaved' : ''}" contenteditable="true" data-bombs="${key}">${esc((a.opts || {}).bombs || '')}</span></span>`)}
@@ -573,7 +576,7 @@ export function boardWarnHTML(di: number, look = false) {
         + `<span class="wln-t">${wtext(w)}</span>`
         /* a hidden line's flag-again is the app's drawn Reset arrow, as on Edit Schedule's list (owner D1792 (d), 8 Nov 26);
            the ✕ stays typed */
-        + (canMute ? `<button class="wln-mute" data-woff="${di}.${ix}" title="${hid ? 'Flag this again' : esc(hideTitle(w))}">${hid ? glyphSvg(RESET_INNER, 'wmuteico') : '✕'}</button>` : '')
+        + (canMute ? `<button class="wln-mute" data-wkey="${esc(hideKey(w))}" data-woff="${di}.${ix}" title="${hid ? 'Flag this again' : esc(hideTitle(w))}">${hid ? glyphSvg(RESET_INNER, 'wmuteico') : '✕'}</button>` : '')
         /* THE WAY OUT, BESIDE THE REASON, HERE TOO (owner's ruling D19; walk
            find, 22 Sep 26). The week's list already carried this and the
            board's did not, so the surface that tells a scheduler the credit can
@@ -1348,6 +1351,12 @@ export function boardMbtn(e: MouseEvent) {
 /* the board field-change handler (through the text funnel) */
 export function boardChange(e: Event) {
   if (view.DPREV.has(view.SBDAY as any)) return   // same stale-markup guard as boardMbtn
+  /* THE BOARD DRAWN FOR THE SQUADRON HE HAS LEFT (23 Dec 26; D2243 Q7). At midnight of his own move the board closes, and only
+     then is the box he was typing in left: a box names a day and a place, so 142's take-off was written to 149's day. The
+     board carries the squadron it was drawn for, as the week does (pagemove.ts). Nothing is put back in the box: the board
+     is written afresh when it is opened again. */
+  const drawnFor = ((e.target as HTMLElement).closest('#sbBoard') as HTMLElement | null)?.dataset.unit
+  if (drawnFor != null && drawnFor !== UNIT) { HOOKS.toast(SCHED_MOVE_WORDS, 'warn'); return }
   /* boardChange carried NO check of any kind, role or mode — unlike
      boardMbtn and boardArmClick, which at least checked the role. This is
      the write path behind the flying line's callsign, mission, brief,
@@ -1734,10 +1743,13 @@ function popMenu(anchor: HTMLElement, html: string, onPick: (e: any, close: () =
      pick-list stayed where it opened, under the keys, while the board scrolled the role box up above them): placed by
      the box on every scroll and, frame by frame, while the keys move (vvfollow.ts); below the box where it fits above
      the visible screen's foot, else above the box. Pinch-zoomed, the layout's own edges, as before. Its listeners go
-     with it the first time it is found gone. */
+     with it the first time it is found gone. The button is looked for again each time: a box saved on the way to it redraws
+     the board just after the menu opens, and the menu stands by the button drawn in its place (23 Dec 26). */
+  const back = locate(anchor)
   const place = () => {
-    if (!box.isConnected || !anchor.isConnected) { stop(); document.removeEventListener('scroll', place, true); return }
-    const r = anchor.getBoundingClientRect(), vv = window.visualViewport
+    const at = box.isConnected ? back() : null
+    if (!at) { stop(); document.removeEventListener('scroll', place, true); return }
+    const r = at.getBoundingClientRect(), vv = window.visualViewport
     const zoomed = !vv || vv.scale > 1.01
     /* the visible screen in the measure the box's own place is given in, and the layout's top in it (kbscroll.ts
        screenBox — his iPhone, the keys up and the screen panned, gives every box from the visible top); the list's `top`
@@ -1753,18 +1765,23 @@ function popMenu(anchor: HTMLElement, html: string, onPick: (e: any, close: () =
   }
   const stop = followVisible(place)
   document.addEventListener('scroll', place, true)
+  setTimeout(place, 0)
   /* A PICK MADE BY THE KEYS GIVES THEM BACK TO THE MENU'S BUTTON (owner D1646 — the menu takes the keys when opened by
      them, sheetfocus.ts menuKeys): the item they were on goes with the menu, and what the pick changes redraws the board
      from strings a moment later, so the button is found again then (locate) — unless what the pick opened (a window) has
      taken them meanwhile (keysBack leaves them there). A press of the mouse in Chromium gives the item the keys too, so a
      mouse pick there comes back to the button as well; on a phone, and in Safari, a tap gives an item no keys and nothing moves.
+     With the caret in the duty role's own box the item never gets the keys: the press leaves them in the box and the click
+     leaves it before the item acts (textedit.ts, 23 Dec 26). So it is asked at a mouse's press whether the box held them. A
+     finger's pick leaves them down: given back, a phone's keys would drop and rise again.
      ONLY ONCE THE REDRAW HAS RUN (the fresh read's F1, 5 Nov 26): put back at once, the keys landed in the OLD button — for the
      duty role's list that is its text box, and with the caret in it the board withholds that panel's redraw, so the box went on
      showing the words it had before the pick; typed over, those words were saved over the pick. A moment later the panel has
      been drawn with the pick and the keys go to the new box. */
-  const back = locate(anchor)
+  let held = false
+  box.addEventListener('pointerdown', (e: PointerEvent) => { held = e.pointerType === 'mouse' && back() === document.activeElement })
   box.addEventListener('click', (e: any) => onPick(e, () => {
-    const had = box.contains(document.activeElement)
+    const had = held || box.contains(document.activeElement)
     box.remove()
     if (had) setTimeout(() => keysBack(back), 0)
   }))

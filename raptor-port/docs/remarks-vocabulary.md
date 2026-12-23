@@ -91,6 +91,7 @@ read those words until then; each now reads as an in-time at its clock, for the 
 | `RALLY AFTER IN TIME` or `RALLY AFTER IN`, with no clock | nothing — no clock, no instruction, nothing to check (D1995); before D1995: immediate rally at its applicable in-time |
 | `0830H: VL RALLY AFTER IN TIME` — the same words WITH a clock | VL's own in-time at 08:30, replacing the whole-wave in-time for VL (D1995 with D505's scope — the agent's reading, put to him); before D1995: VL's rally at 08:30 and nothing else (the Codex stack check's W3, 5 Oct 26) |
 | `0900` `09:00` `0900H` `09:00H` `0900L` `09:00L` without a recognised activity | the legacy unlabelled in-time |
+| `WAVE 1:0900`, `W1:0900`, `W1: 0900`, `W1 0900`, `WAVE 1:09:00`, `W1:09:00` | in-time at 09:00; W and a number is a wave as the word WAVE is; saved with a space after the label's colon (`W1: 09:00`, D4407). `WAVE 1:900`, three figures, gets the "no recognised clock" line, and so does a slip with a colon (`WAVE 1:09:0`, `WAVE 1:24:00`): the wave's number is never the hour |
 | `0900 RALLYING` | also legacy unlabelled in-time: RALLYING is not the bounded word RALLY |
 | `0900H: RU RALLY`, or a formation name in remarks | that activity applies to this wave's named formation; only its own formation callsigns are recognised |
 | no recognised formation name (`0900H: IN TIME + WX/NOTAMS`) | wave-wide fallback for that activity |
@@ -124,9 +125,10 @@ and all-day inputs do not become earlier rest commitments through these words.
 a red warning; a blank B is checked and named as the **suggested brief**.
 `REPORT_UNRESOLVED` is an advisory for a completed malformed clock or immediate
 rally lacking an applicable in-time. A clock attempted in a spelling the reader does not
-take — `8h00`, `8.00`, `08.00`, or digits glued to the words (`0800IN TIME`) — is a malformed
-clock too and gets the same line (W19, 5 Oct 26); digits that are plainly not a clock
-(`FL240`, `2 SHIPS`, `2.5 HRS`) do not. Other clockless notes remain inert.
+take — `8h00`, `8.00`, `08.00`, `09:000`, or digits glued to a word other than IN TIME (`0800RALLY`) — is a malformed
+clock too and gets the same line (W19, 5 Oct 26; against the words IN TIME, before or after, it is a time: D4317, D4319); digits that are plainly not a clock
+(`FL240`, `2 SHIPS`, `2.5 HRS`) do not. A time only half typed (`10:0`, `9:3`, `09:`) gets the line too, but only in a
+line that says IN TIME and has no other time (D4405); `09:` with nothing after it counts only where it opens the line, stands straight after IN TIME or ends the line; elsewhere it is a label (`WAVE 2:`), not a time. So does a line that ends in IN TIME and a bare hour (`RU IN TIME 10`, D4409); `VL IN TIME 2 SHIPS` does not. Other clockless notes remain inert.
 Drafts save and first publication, amendments and correcting reissues all remain
 allowed with a timing warning (D509); issued copies keep the warning normally.
 The add button's nominal lead and words are both set in Logic (D510/D511).

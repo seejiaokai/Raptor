@@ -1435,6 +1435,15 @@ it.each([
   ['HELO 0900H - 500 FT', 'HELO - 500 FT'],
   ['HELO 930H-1500 FT', 'HELO -1500 FT'],
   ['HELO 09:00 - 1500 FT', 'HELO - 1500 FT'],
+  // A time against the words IN TIME (D4317, D4319), or after a wave's label (D4407), is one, and the label's number is not.
+  ['VL IN TIME0900 WX', 'VL IN TIME WX'],
+  ['09:00IN TIME VL', 'IN TIME VL'],
+  ['WAVE 1:0900 VL', 'WAVE 1: VL'],
+  ['WAVE 1: 09:00 VL', 'WAVE 1: VL'],
+  ['W1:09:00 VL', 'W1: VL'],
+  // An H typed on a pair of times leaves the same words.
+  ['HELO 0900-1000 WX', 'HELO - WX'],
+  ['HELO 0900H-1000H WX', 'HELO - WX'],
   // A numbered line, and a point that ends a word. Joined to a digit on both sides, a point makes a decimal.
   ['1.0900H TANKER', '1. TANKER'],
   ['2.1000H HELO', '2. HELO'],

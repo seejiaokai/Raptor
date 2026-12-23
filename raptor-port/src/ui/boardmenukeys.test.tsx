@@ -258,6 +258,36 @@ describe('the read\'s F1 — a role picked from its list: the role box shows the
     const shown = [...document.querySelectorAll<HTMLInputElement>(`#sbBoard [data-rolepick="${box.dataset.rolepick}"]`)][0]!
     expect(shown.value, 'the role box shows the pick').toBe(role)
   })
+  /* the click rule (ui/textedit.ts, 23 Dec 26): the press leaves the caret in the box he is typing in, so the item never holds
+     the keys, and the box is left as its click runs */
+  const press = async (el: HTMLElement, pointerType: string) => {
+    let kept = false
+    await act(async () => {
+      el.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }), { pointerType }))
+      kept = !el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); if (!kept) el.focus()
+    })
+    await click(el); await act(async () => { await new Promise(r => setTimeout(r, 20)) })
+    return kept
+  }
+  const roleBox = async () => {
+    await click(date(4))
+    if (!$('#sbBoard [data-rolepick]')) { await click($('#sbBoard [data-dwadd]')); await click($('.wavemenu [data-blktpl=""]')) }
+    return $('#sbBoard [data-rolepick]') as HTMLInputElement
+  }
+  it('a pick by the mouse with the caret in the role box: the caret goes back to it, and it reads the role picked', async () => {
+    const box = await roleBox(), addr = box.dataset.rolepick!; box.focus(); await click(box)
+    const item = [...menu().querySelectorAll<HTMLElement>('[data-rolev]')].reverse()[1]!, role = item.dataset.rolev!
+    expect(await press(item, 'mouse'), 'the press left the caret where it was').toBe(true)
+    expect([(at() as HTMLInputElement).dataset.rolepick, (at() as HTMLInputElement).value]).toEqual([addr, role])
+  })
+  it('...a finger\'s pick leaves the box, so a phone\'s keys go down and stay down', async () => {
+    const box = await roleBox(); box.focus(); await click(box)
+    await press(menu().querySelector<HTMLElement>('[data-rolev]')!, 'touch'); expect(at()).toBe(document.body)
+  })
+  it('...and a caret that was in another box is not taken to this one', async () => {
+    const box = await roleBox(); await click(box); const other = $$('#sbBoard [data-bfld]').find(b => b.dataset.rolepick == null)!; other.focus(); expect(at()).toBe(other)
+    await press(menu().querySelector<HTMLElement>('[data-rolev]')!, 'mouse'); expect(at().dataset.rolepick).toBeUndefined()
+  })
 })
 
 describe('the read\'s F2 — a chip pressed by the keys closes what stands over the board first', () => {

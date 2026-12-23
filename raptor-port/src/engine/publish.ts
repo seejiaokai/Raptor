@@ -1352,6 +1352,16 @@ export function markEdit(key?:any,was?:any,now?:any,field?:EditField){
   renderStatus();
   histPush();
 }
+/* A WAVE'S IN-TIME LINES CHANGED: the one body for every writer of their key (a line typed, added, taken off, dragged; the
+   sorts, which hand over no `was` and so log nothing). The history joins the lines with " / ", as "To go out" does (owner
+   D4406, 23 Dec 26): joined with a comma, a line split at its comma read the same before and after, and RU's in-time moved
+   by an hour on a published day with no line to say so. Lines that hold " / " themselves can hide a split the same way;
+   there the comma tells it, and only there. */
+export function markInTimes(di:any,gi:any,was?:string[]){
+  const key=`it:${di}.${gi}`; if(!was){markEdit(key);return;}
+  const now:string[]=DAYS[di].waves[gi].intimes, sep=was.join(' / ')===now.join(' / ')?', ':' / ';
+  markEdit(key,was.join(sep),now.join(sep));
+}
 /* THE VERSION ON SCREEN, for "which published marks are older" ([AL-LOOK] step 2 — his D2618, D2970, D2971; the rule
    table: docs/superpowers/briefs/2026-12-01-al-look-step2-table-fable.md). A day's newest amendment is the sequence of
    the version DRAWN for it, never worked out from the marks present (D2971 — an AL that marks nothing leaves every
