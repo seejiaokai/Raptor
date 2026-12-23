@@ -14,6 +14,7 @@ import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
 import { SCHED, signOf } from '../engine/publish'
 import { slotVal } from '../engine/slots'
+import { STORE_CFG } from '../engine/stores'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
 import { setMissionTracking } from '../engine/insights-config'
@@ -164,6 +165,41 @@ const listGoes = async (sel: string) => {
 it.each([['the plans', '#eWeek [data-planmenu="0"]'], ['Templates', '#eWeek [data-daytplopen]'], ['a jet\'s stores', '#eWeek [data-stcfg]']])('%s list open over the week at midnight closes', async (_n, sel) => { await listGoes(sel) })
 it.each([['+ Wave', '#sbBoard [data-wvadd]'], ['+ Block', '#sbBoard [data-dwadd]'], ['a duty\'s role', '#sbBoard [data-rolepick]']])('%s list open over the Scheduler Board closes with it', async (_n, sel) => {
   await act(async () => { openScheduler(0); notify() }); await wait(); await listGoes(sel); expect(SBDAY).toBeNull()
+})
+
+/* THE STORES LIST HOLDS BOXES OF ITS OWN while its pen is open: the names, and "e.g. LGB". The list is the squadron's */
+const penOpen = async () => {
+  await act(async () => { $('#eWeek [data-stcfg]').click() }); await act(async () => { $('.stmenu .st-pen').click() })
+  return { list: $('.stmenu'), name: $('.stmenu .st-lab') as HTMLInputElement }
+}
+/* what each browser may do with a box changed by hand, as its list is taken away */
+const GOES: [string, (box: HTMLInputElement, list: HTMLElement) => void][] = [
+  ['no change is said', () => {}],
+  ['its change is said as it is left', box => asABrowser(box)],
+  ['its change is said as it is taken away', (box, list) => { const away = list.remove.bind(list); list.remove = () => { change(box); away() } }],
+]
+it.each(GOES)('a store\'s name half typed at midnight, %s: neither squadron\'s list has it, and the note once', async (_n, goes) => {
+  const of = JSON.stringify(STORE_CFG), { list, name } = await penOpen(); goes(name, list)
+  await act(async () => { name.focus(); name.value = 'ZULU' }); await midnight([REFUSED])
+  expect(list.isConnected).toBe(false); expect(JSON.stringify(STORE_CFG)).toBe(of)
+  await untouched142(); expect(JSON.stringify(STORE_CFG)).toBe(of)
+})
+it('...a new store half typed is told too', async () => {
+  await penOpen(); await act(async () => { const add = $('.stmenu .st-new') as HTMLInputElement; add.focus(); add.value = 'LGB' }); await midnight([REFUSED])
+})
+it('...a name only held: no note, and the box is left before it is taken away', async () => {
+  const { name } = await penOpen(), left: boolean[] = []; name.addEventListener('blur', () => left.push(name.isConnected))
+  await act(async () => { name.focus() }); await midnight(); expect(left).toEqual([true])
+})
+it('...a rename finished before midnight is on 142\'s list as ever, with no note, and 149\'s has it not', async () => {
+  const of = JSON.stringify(STORE_CFG), { name } = await penOpen()
+  await act(async () => { name.focus(); name.value = 'zulu'; change(name) }); expect([STORE_CFG[0]![1], name.value]).toEqual(['ZULU', 'ZULU'])
+  await midnight(); expect(JSON.stringify(STORE_CFG)).toBe(of)
+  setEntryTrigger(false); await act(async () => { switchUnit('u142') }); expect(STORE_CFG[0]![1]).toBe('ZULU')
+})
+it('...a button of the old list pressed after midnight does nothing to 149\'s', async () => {
+  const of = JSON.stringify(STORE_CFG), { list } = await penOpen(); await midnight()
+  await act(async () => { list.querySelector<HTMLElement>('.st-del')!.click() }); expect(JSON.stringify(STORE_CFG)).toBe(of); await stands()
 })
 
 it('Escape after midnight, his caret in a wave 149\'s Monday has not: nothing is thrown', async () => {

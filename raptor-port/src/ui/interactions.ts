@@ -452,6 +452,9 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
      after a toggle/rename/pen action) to it, so the board and the week can
      never cross-anchor even though they share the same data-stcfg value. */
   const root: ParentNode = anchor.closest('#schedBoard') || document
+  /* The list is the squadron's it was opened for. At midnight of his own move it is taken away (ui/pagemove.ts, which says so
+     where a name was half typed), and a browser may say `change` as its box goes: nothing of it reaches the next squadron */
+  const unit = UNIT
   let pen = false
   /* set by the rename handler on success — see its comment — and drained
      at the top of the click handler below, never anywhere else. */
@@ -521,6 +524,7 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
   setTimeout(place, 0)   // …and once more after the redraw a box saved on the way here brings: it can move the C a little
   box.addEventListener('click', (ev: any) => {
     ev.stopPropagation()
+    if (UNIT !== unit) return
     /* this click began AND ended inside the box, and stopPropagation keeps
        it from ever reaching `off` (below) — reset the press-origin note here
        or it would swallow the NEXT outside click for nothing */
@@ -659,7 +663,7 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
      sideways but can never end up hanging off-screen for it. */
   box.addEventListener('change', (ev: any) => {
     const inp = (ev.target as HTMLElement).closest('.st-lab') as HTMLInputElement | null
-    if (!inp) return
+    if (!inp || UNIT !== unit) return
     const row = inp.closest('.st-erow') as HTMLElement
     const k = row.dataset.k!
     const why = renameStore(k, inp.value)
@@ -672,7 +676,7 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
     }
     storesSave()
     const lab = STORE_CFG.find(([x]) => x === k)?.[1] || inp.value
-    inp.value = lab
+    inp.value = inp.defaultValue = lab   // the name as saved: only one that differs from it is half typed (pagemove.ts)
     inp.setAttribute('aria-label', `Name for ${lab}`)
     const del = row.querySelector('.st-del') as HTMLElement | null
     if (del) del.setAttribute('title', `Remove ${lab} from the list`)

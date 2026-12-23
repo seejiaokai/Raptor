@@ -1540,5 +1540,55 @@
   "tests": [
    "src/ui/msq-move-putdown.test.tsx"
   ]
+ },
+ {
+  "n": 154,
+  "name": "a store's name half typed at midnight is not the next squadron's",
+  "file": "src/ui/interactions.ts",
+  "find": "if (!inp || UNIT !== unit) return",
+  "put": "if (!inp) return",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 155,
+  "name": "...nor is a press on the old list",
+  "file": "src/ui/interactions.ts",
+  "find": "    if (UNIT !== unit) return\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 156,
+  "name": "...and he is told",
+  "file": "src/ui/pagemove.ts",
+  "find": "    if ([...x.querySelectorAll('input')].some(i => i.value !== i.defaultValue)) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 157,
+  "name": "...not of a name already saved",
+  "file": "src/ui/interactions.ts",
+  "find": "inp.value = inp.defaultValue = lab",
+  "put": "inp.value = lab",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 158,
+  "name": "...the box left before its list goes",
+  "file": "src/ui/pagemove.ts",
+  "find": "    if (x.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
  }
 ]

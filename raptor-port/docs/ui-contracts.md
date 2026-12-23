@@ -1035,7 +1035,9 @@ down whatever he holds (`ui/pagemove.ts putDownForMove`), then the whole week is
 - Put down: the box with his caret, its words saved in neither squadron and "This change could not be saved." said where
   something typed was not saved; a puck in the hand (`drag.ts dropDragInHand`); a section, wave or row carried by its
   grip (`rowdrag.ts cancelRowDrags`); every list hung over the page (plans, Templates, + Wave, + Block, a jet's stores, a
-  duty's role), its listener for a press outside it too.
+  duty's role), its listener for a press outside it too. A store's name half typed in the stores list is written to
+  neither squadron's list, and the same note is said: the list keeps the squadron it was opened for
+  (`interactions.ts openStoresMenu`).
 - So no button, grip, puck or list needs a check of its own, and none may be added: that was tried first and always
   missed one.
 - The Scheduler Board closes at midnight, and only then is its box left. `#sbBoard` carries the squadron it was drawn for

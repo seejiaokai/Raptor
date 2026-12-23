@@ -19,8 +19,11 @@ export function putDownForMove(week: HTMLElement) {
   }
   dropDragInHand()
   cancelRowDrags()
-  /* the lists hung over the page, as a change of page closes them (state/view.ts setPage) */
+  /* the lists hung over the page, as a change of page closes them (state/view.ts setPage). The stores list may hold a name half
+     typed: told here, for not every browser says `change` as a box is taken away (interactions.ts writes none that comes) */
   document.querySelectorAll('.stmenu, .wavemenu').forEach(x => {
+    if ([...x.querySelectorAll('input')].some(i => i.value !== i.defaultValue)) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')
+    if (x.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()
     const off = (x as any)._offClick
     if (off) document.removeEventListener('click', off)
     x.remove()
