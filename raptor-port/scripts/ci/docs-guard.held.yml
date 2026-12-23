@@ -42,6 +42,8 @@ jobs:
         run: node --test raptor-port/scripts/pages-publish.test.mjs
       - name: The lean working copies' tests
         run: node --test raptor-port/scripts/lean-copy.test.mjs
+      - name: The Find your way page is what its routes say
+        run: node raptor-port/scripts/find-your-way/page.mjs --check
       - name: The readings check's tests
         run: node --test raptor-port/scripts/readings.test.mjs
       - name: The held-rules check's tests
