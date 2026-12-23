@@ -408,7 +408,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ## Items
 
 ### [INTIME-ONE-RULE] One rule for the in-times, and a typed title that turns the wave (his D4444 to D4449, 23 Dec 26, chat 538) — OPEN, next
-**High risk** (crew rest, the flying count, OIL, what is published): design and plan by Opus, both read as an important plan, then a FULL check with its roll-call.
+**High risk** (crew rest, the flying count, OIL, what is published): design and plan by Opus, both read as an important plan, then a FULL check with its roll-call. **The design and plan:** `raptor-port/docs/superpowers/plans/2026-12-23-intime-one-rule-plan.md` (chat 553, a draft until read).
 **Job 1, the in-times** (D4444 to D4447, D4449): `src/engine/reporting.ts` (`reportingLinesTyped`, `lineClocks`, `intimeTime`, `reportingIssuesForWave`), the split on leaving the box (`ui/textedit.ts`, `ui/board.ts`), the bold (D4423), the box's ✕ (D4404), "All changes" (D4406). A split row needs both.
 **Job 2, the typed title** (D4448): `wl:` on Edit Schedule sets the label only; the board's list (`ui/board.ts` `boardChange`, the `data-wsel` part) sets `standalone`, `kind`, `noconf`, `night`. One body for both; Undo, a published day, an amendment, a protected day.
 **Start from:** the two answers, `docs/superpowers/briefs/2026-12-23-timing-rules-fable.md` and `-opus.md`; the words file beside them, from "From his look" on; the rough models on his PC, `D:/raptor-work/538/opus-n1/` (`model.mjs`, `run.mjs`, `cross.mjs`, `front.mjs`) and `fable-n1/` (`t3.mjs`, `t4.mjs`): test lines to keep, not code to copy. Both models put RU in at 10:20 on `VL IN TIME 0900 BRIEF RU 1020`: the build must not. Opus's notes "RALLY AFTER IN TIME": it must not (D2022).

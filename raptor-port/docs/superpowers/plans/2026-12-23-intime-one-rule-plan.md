@@ -1,0 +1,252 @@
+# [INTIME-ONE-RULE] — the design and the plan (chat 553, Opus, 23 Dec 26)
+
+**Status:** DRAFT, not read, not approved. High risk (crew rest, the flying count, OIL, what is published): FULL check.
+**Rulings built:** D4444 to D4449 (scheduler). **Bound by:** D4317, D4318, D4319, D4353, D4404, D4405, D4406, D4407, D4409,
+D4423, D4425, D500, D501, D503, D505, D509, D1648, D1995, D2022, D2064. His words and each question as put:
+`../briefs/2026-12-23-intime-night-his-words.md`. The two advices: `../briefs/2026-12-23-timing-rules-fable.md`, `-opus.md`.
+
+## 1. What changes for him
+1. One time to a line, read by one rule; a brief's time is never an in-time.
+2. One row naming two formations, each with its own in-time, becomes two lines when the box is left.
+3. One red note wherever he wrote a line for a formation and the app has no in-time for it; one more when the in-time is more
+   than 8 hours before take-off. Neither stops publishing.
+4. SC, AVALON or BB typed over a wave's title on Edit Schedule turns the wave, as the board's list does; a flying title turns it back.
+
+## 2. Job 1: one reading of a line (`src/engine/reporting.ts`)
+Everything that asks a line for its time (crew rest, OIL, the bold, the sort, the header, the note, the join, the split) asks ONE
+function. Today `intimeClock` takes the first clock. It becomes `readLine(text, callsigns)`; the callsigns are a REQUIRED argument,
+since a brief's time may stand beyond a formation's name (`BRIEF RU 1020`), so a caller that forgets them does not compile.
+
+**2.1 The marks of a line,** found by one scan, in order:
+- **time**: today's clock (`lineClocks`), with `HR` or `HRS` allowed where `H` or `L` is. It may have no minutes (`2590`).
+- **try**: something standing where a time would, that is no time. Only looked for in two places: opening the line, and straight
+  after IN TIME. Shapes: today's half-typed and unread ones; one or two figures, then `.` `;` `,` `-` `:` or a space, then two
+  figures (`10.00`, `10 00`); three or more figures with letters against them (`1040Z`, `0900VL`); figures with the letter O
+  (`O900`); `10AM`; `10H`. After IN TIME, or straight after a formation's name where a row is being split, also `TBC`, `TBD`,
+  `TBA`, and one or two figures ending the line or followed by a mark. Never: `2 SHIPS`, `1.`, `1)`, `24 DEC`, `23/12`, or the
+  slip after a wave's label (`WAVE 1:900`). Only in a line that says IN TIME: elsewhere today's tests alone tell. `10 10:00` is no try: the
+  second 10 is an hour. A bare figure BEFORE IN TIME is none either (`VL 0900 WAVE 2 IN TIME`); the note still catches `RU 10 IN TIME`.
+- **IN TIME**: the words as today; not the ones inside `RALLY AFTER IN TIME` (D2022).
+- **BRIEF**, `BRIEFS`, `BRIEFING`, whole words.
+- **a formation's name**: this wave's callsigns; where two could match at one place, the longer.
+
+**2.2 The brief first (D4449).** Each BRIEF takes one time or try: the one after it, else the one before it, with nothing between
+but spaces, marks, formation names or `AT`, `IS` (section 8, question 4). Never the one straight after IN TIME. What it takes is not looked at again.
+
+**2.3 Then which time (D4445),** among what is left: (a) the time or try that opens the line, a wave's label before it allowed;
+(b) else the one beside IN TIME: after it, else before it, with nothing between but spaces, marks, `AT`, `IS`, `FOR` or formation
+names; (c) else the first time. If (a) or (b) lands on a try, or on a time with no minutes, the line has NO in-time and is
+**unread**: no other time is taken.
+
+**2.4 What a line knows:** `clock`, its place (the bold), `unread`, `saysInTime`, `briefOnly` (a brief took a time and none is left),
+`targets`. What a brief took is blanked before today's tests are asked, so `BRIEF 10.20` tells nothing. `malformed` stays for what is told at once, before a take-off: `unread` (but `TBC` waits, being no slip), or today's tests where the line has no clock.
+
+**2.5 The fold** (`intimeFold`) keeps its promise and gains one: the line folded reads the SAME in-time as the line typed.
+
+## 3. Rows in one box, and one row cut in two (`reportingLinesTyped`)
+**3.1 Cut first (D4444).** Only a row naming two or more formations. Names side by side, with only spaces, marks, `AND`, `&`, `+` or
+`/` between, are one group (`VL/RU`). Walking left to right, the row is cut before a group that names a formation the piece so far does
+not, where EITHER both sides say IN TIME, OR each side has a time or try of its own standing against its name (only spaces, marks,
+`IN`, `AT`, `IS` or IN TIME between). A time a brief took is nobody's own. Where the row opens with a time before the first name, and a
+time stands straight before the next group, the cut is before that time (`0900 VL IN TIME 1000 RU IN TIME`). Joining marks and `AND`
+left hanging at a cut go; every other word stays.
+**3.2 Then join.** Today's walk down the rows, with three hard stops. A row opens a line of its own when: it says IN TIME and the line
+above does; it names a formation the line above does not, and that line names one already or is a whole wave's finished in-time (says IN
+TIME and has a time); it, or the line above, is a brief's row and the other has its own in-time. The look-ahead for "the next time" stops
+at a hard stop.
+**3.3 The guard, wider:** no two rows join if either one's in-time would then be lost, changed, or neither read nor told. A row that is only
+a time under the bare word BRIEF still joins it.
+**3.4 A visit writes nothing.** A box left as it was stored is never cut, though the new rule would cut it: a row saved before is
+cut only when its box is next changed (the reading under D4444). The live note under the box follows the same test.
+
+## 4. The red note (`reportingIssuesForWave`)
+For each formation not cancelled, with a take-off, `t` its in-time from the typed lines (own line, else the whole wave's):
+| the line, which gives no in-time | the note |
+|---|---|
+| names the formation, `t` is none | yes |
+| names it, `t` comes from the whole wave's line | only if it says IN TIME |
+| names it, `t` comes from another line of its own | only if unread, as today |
+| names nobody, `t` is none | only if it says IN TIME, or is unread |
+| `RALLY AFTER IN TIME` with no time | never (D2022) |
+| `briefOnly`, or a brief time not read, and does not say IN TIME | never (D4449) |
+
+No take-off yet: only `malformed`, at once, as today. No formation left: as today.
+**The 8 hours (D4447):** `t` more than 480 minutes before the take-off, after the evening-before reading (D503): a note of its own,
+`REPORT_EARLY`, never blocking, pointing at the lines that gave `t`. A constant beside the code, not a Logic setting: he was told it
+changes on his word.
+**Also:** `validate.ts` gives the new code its short name; the Logic page's line for `REPORT_UNRESOLVED` no longer tells the whole truth
+("cannot read the clock") and gets new words, with one line for the 8 hours.
+
+## 5. Job 2: a typed title turns the wave
+**5.1 One body,** `turnWave(w, title)`, lifted out of the board's `data-wsel` branch and called by both pages: it sets `standalone`,
+`kind`, `noconf`, `night`, `label` exactly as the board does today. The crew, times and in-time lines stay (D4425).
+**5.2 On Edit Schedule** the `wl:` box asks first (`textedit.ts`, before `txtSet`):
+| typed | over a flying wave | over SC, AVALON, BB |
+|---|---|---|
+| exactly `SC`, `AVALON`, `BB`, any case | turns it | turns it to that kind |
+| a flying title: `WAVE 1`, `1ST WAVE`, `FIRST WAVE`, `NIGHT WAVE` | name only, as today | turns it back; night only for NIGHT WAVE |
+| anything else (`SC 1`, `BFM 4-SHIP`, nothing) | name only | name only |
+
+**5.3 One change:** one command, one Undo, one mark (`wl:`), one history line; a published day waits for its next amendment.
+**5.4 The page at once.** A turned wave loses or gains its in-time lines, "+ In-time" and Traffic. The repaint today waits while the caret
+is in another box, and Tab from the title goes INTO the first in-time line: he would type into a line that is no longer shown. So a turn
+repaints the day at once and puts the caret in the box he was going to if it still stands, else in the next box of the same wave.
+
+## 6. Every case, and what it must give
+VL take-off 12:40, RU 13:40. `|` = next row of one box, `||` = another box, `!` = the note. `*` = the 8-hour note, `<` = the evening before.
+The list is the test list, one row each. A throwaway model of sections 2 to 4 gives every row as written (123 of 123; a planted wrong row
+fails it), and over about 90,000 different made-up lines: the fold never moved the in-time, a cut row was never cut again, and no join lost a
+time but one typed under the word BRIEF, which is meant. The model, not code to copy: `D:/raptor-work/553/model.mjs`, `check.mjs all`
+(today beside the new rules), `props.mjs`.
+**Silent still, as today:** `VL IN TIME 0800 CHANGED TO 0900` (08:00), `1020 BRIEF 0900 VL IN TIME` (10:20), `VL IN TIME 0900 RU STEP 1200`
+(both 09:00), `IN TIME 0900` with `RU 10` in its own box (RU 09:00).
+
+```
+# line ; what VL and RU must give (- none, ! the note, * the 8-hour note, < the evening before). VL off 12:40, RU 13:40
+# | the next row of one box, || another box
+# his words and the rulings D4444 to D4449
+VL IN TIME 0900 RU IN TIME 1000 ; 0900 1000
+0900 VL in time 1000 ru in time ; 0900 1000
+VL/RU IN TIME 0900 ; 0900 0900
+VL IN TIME 0900 BRIEF 1020 ; 0900 -
+VL IN TIME 0800 CHANGED TO 0900 ; 0800 -
+0900 VL 1000 RU ; 0900 1000
+VL 0900 RU 1000 IN TIME ; 0900 1000
+0900 VL IN TIME 10 RU IN TIME ; 0900 -!
+VL IN TIME 0900 1000 RU IN TIME ; 0900 -!
+VL IN TIME 0900 RU IN TIME TBC ; 0900 -!
+VL IN TIME 0900 / RU 1000 ; 0900 1000
+VL IN TIME 0900 BRIEF RU 1020 ; 0900 0900
+VL IN TIME 0900 | RU IN TIME TBC ; 0900 -!
+RU IN TIME TBC | VL IN TIME 0900 ; 0900 -!
+VL IN TIME | 0900 ; 0900 -
+VL IN TIME 0900 | WX/NOTAMS ; 0900 -
+VL IN TIME | RU IN TIME | 0900 ; -! 0900
+VL IN TIME 0900 | BRIEF 1020 ; 0900 -
+VL BRIEF 0800 ; - -
+BRIEF 1020 VL IN TIME 0900 ; 0900 -
+1020 BRIEF VL IN TIME 0900 ; 0900 -
+VL 0900 BRIEF 1020 ; 0900 -
+BRIEF 1020 VL IN TIME TBC ; -! -
+VL IN TIME BRIEF 1020 ; -! -
+BRIEF 10.20 ; - -
+1020 BRIEF 0900 VL IN TIME ; 1020 -
+VL 500 FT IN TIME 0900 ; 0900 -
+09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS ; 0940 -
+VL IN TIME 0900HRS ; 0900 -
+VL IN TIME 0900HR ; 0900 -
+RU IN TIME 10.00 ; - -!
+RU IN TIME 10 00 ; - -!
+RU IN TIME 10AM ; - -!
+RU IN TIME O900 ; - -!
+RU IN TIME 1040Z ; - -!
+RU IN TIME 10.00 BRIEF 1120 ; - -!
+WAVE 1:900 VL IN TIME 1000 ; 1000 -
+10 RU IN TIME ; - -!
+RU 10 IN TIME ; - -!
+RU IN TIME 10 WX ; - -!
+VL IN TIME 0900 | 10 RU IN TIME ; 0900 -!
+VL IN TIME 0900 | SAME FOR RU ; 0900 -!
+VL IN TIME 0900 | WITH RU ; 0900 -!
+RU BRING NVG ; - -!
+IN TIME 0900 || RU BRING NVG ; 0900 0900
+IN TIME 0900 | RU BRING NVG ; 0900 0900
+IN TIME 0900 || RU IN TIME TBC ; 0900 0900!
+IN TIME 0900 || RU 10 ; 0900 0900
+WX/NOTAMS ; - -
+IN TIME + WX/NOTAMS ; -! -!
+VL RALLY AFTER IN TIME ; - -
+RALLY AFTER IN TIME ; - -
+RALLY AFTER IN TIME 0700 ; 0700 0700
+VL IN TIME 1900 ; <1900* -
+RU IN TIME 100 ; - 0100*
+IN TIME 0600 ; 0600 0600
+IN TIME 0400 ; 0400* 0400*
+RU IN TIME 0530 ; - 0530*
+RU IN TIME 0540 ; - 0540
+# D4317 to D4409, as they stand
+VL IN TIME0900 ; 0900 -
+VL IN TIME09:00 ; 0900 -
+09:00IN TIME VL ; 0900 -
+1000 VL IN TIME0900 ; 1000 -
+VL IN TIME 0900 | RU IN TIME 1000 ; 0900 1000
+VL IN TIME | 0900 | RU IN TIME | 1000 ; 0900 1000
+0900 | VL IN TIME | 1000 | RU IN TIME ; 0900 1000
+VL IN TIME 0900 | RU IN TIME 10:0 ; 0900 -!
+VL IN TIME 0900 | RU IN TIME 10 ; 0900 -!
+VL IN TIME 0900 | RU IN TIME | 10:0 ; 0900 -!
+VL IN TIME 0900 | RU IN TIME | 10 ; 0900 -!
+WAVE 1:0900 ; 0900 0900
+WAVE 1:09:00 VL IN TIME ; 0900 -
+WAVE 1:900 VL IN TIME ; -! -
+WAVE 2: VL IN TIME | 0900 ; 0900 -
+RU IN TIME 2590 ; - -!
+2590 RU IN TIME ; - -!
+VL IN TIME 2 SHIPS | 0900 ; 0900 -
+VL RALLY 0830 ; 0830 -
+DOORS 0900 ; 0900 0900
+# honest lines
+VL IN TIME AT 0900 ; 0900 -
+VL AND RU IN TIME 0900 ; 0900 0900
+VL & RU 0900 ; 0900 0900
+0900 VL + RU IN TIME ; 0900 0900
+VL IN TIME 0900 + 2 SHIPS ; 0900 -
+VL IN TIME 0900-0930 ; 0900 -
+2 SHIP VL IN TIME 0900 ; 0900 -
+1. VL IN TIME 0900 ; 0900 -
+1) VL 0900 | 2) RU 1000 ; 0900 1000
+1: VL IN TIME 0900 | 2: RU IN TIME 1000 ; 0900 1000
+1ST WAVE VL IN TIME 0900 ; 0900 -
+24 DEC VL IN TIME 0900 ; 0900 -
+23/12 VL IN TIME 0900 ; 0900 -
+QNH 1013 VL IN TIME 0900 ; 0900 -
+T/O 1240 VL IN TIME 0900 ; 0900 -
+VL STEP 1200 IN TIME 0900 ; 0900 -
+[23/12/26, 09:15] OPS: VL IN TIME 0940 ; 0940 -
+BRIEF RM 101 VL IN TIME 0900 ; 0900 -
+VL IN TIME 0900 JOIN RU FOR BRIEF 1020 ; 0900 0900
+VL IN TIME 0900 RU STEP 1200 ; 0900 0900
+VL IN TIME 0900 RU IN TIME 1000 BOTH BRIEF 1020 ; 0900 1000
+VL IN TIME 0900 + WX/NOTAMS RU IN TIME 1000 + WX/NOTAMS ; 0900 1000
+0900H: VL IN TIME + WX/NOTAMS | 1000H: RU IN TIME + WX/NOTAMS ; 0900 1000
+0900 VL IN TIME, 1000 BRIEF ; 0900 -
+0900H VL IN TIME, BRIEF 1040H, STEP 1155H ; 0900 -
+0900 VL IN TIME BRIEF 1020 1000 RU IN TIME ; 0900 1000
+0900 VL IN TIME RU IN TIME 1000 ; 0900 1000
+VL 0900 AND RU 1000 ; 0900 1000
+VL IN 0900 RU IN 1000 ; 0900 1000
+VL | IN TIME 0900 ; 0900 -
+FIRST WAVE | VL IN TIME | 0900 ; 0900 -
+MASS BRIEF AT BLDG 12 || VL IN TIME 0900 || RU IN TIME 1000 ; 0900 1000
+VL IN TIME 0900 | RU IN TIME 1000 | BRIEF AT BLDG 12 ; 0900 1000
+VL IN TIME 0900 || VL: BRING NVG ; 0900 -
+VL IN TIME 0900 | BRIEF | 1020 ; 0900 -
+VL IN TIME | BRIEF 1020 | 0900 ; 0900 -
+VL IN TIME 0900 | BRIEF RU 1020 ; 0900 -
+BRIEF AT 1020 ; - -
+VL IN TIME 0900 RU TBC ; 0900 -!
+VL 0900 | RU 10 ; 0900 -!
+VL IN TIME 0900 RU IN TIME 1000 VL IN TIME 0930 ; 0900 1000
+VL IN TIME + RU IN TIME 0900 ; -! 0900
+VL IN TIME 0900 RU SAME ; 0900 0900
+T/O 1240 VL IN TIME TBC ; -! -
+```
+
+## 7. Tests that will expect the new way (D4303: each named to him, old and new)
+Known: `VL IN TIME` over `RU IN TIME` over `0900`; `BRIEF 1020` as an in-time (D4353); "the FIRST valid time in the line wins"; the two
+"known limit" tests of D4409; any that pins the note's old words. The full list is made by running the suite on the build.
+
+## 8. Before building, to him (with the drawing, D1625)
+1. The note's words, and the wait for a take-off. 2. `IN TIME 0600` for the whole wave, RU off at 14:30: recommended, measured against the
+wave's FIRST take-off, so no note. 3. RU with a rally in its R box, no in-time, and `RU BRING NVG` typed: recommended, no note unless the
+line says IN TIME. 4. `BRIEF AT 1020`: recommended, `AT` counts as beside, so it is ignored too.
+**Told, no answer needed:** the costs in the backlog item.
+
+## 9. Order of the build
+1. `readLine` and its tests (section 2). 2. Cut and join (3). 3. The note and the 8 hours (4). 4. The callers: bold, box, "+ In-time",
+sort, header. 5. `turnWave`, both pages, the repaint (5). 6. `engine-rules.md`, `ui-contracts.md`, `feature-impact.md`, the Logic page,
+`find-your-way.md`, the walk scripts that type these lines. Each step red first; a read after step 3 (all the rest stands on it, D4054).
+
+## 10. Must not
+Put RU in at 10:20 on `VL IN TIME 0900 BRIEF RU 1020`; note `RALLY AFTER IN TIME`; write anything on a visit; stop publishing; change SC's
+own B and R boxes, D503's evening before, or the rally.
