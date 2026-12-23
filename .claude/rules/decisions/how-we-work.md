@@ -23,8 +23,8 @@ Many rules in force stand only in `raptor-port/docs/how-we-work-when-needed.md`.
 - Making or changing a mock-up or a questions page; putting a question to him, in the chat too; a list he will pass on, or setup steps for him → §Mock-ups and question pages. Every question to him shows its number or letter, a recommendation and, if it is about a design or a screen, a picture, and first says when it happens in real life [D2920, D3121, D541, D853, D2439]. A redraw changes only what he asked for, what must change because of it and what a later ruling requires, and he is told each extra change [D4374].
 - Drawing or changing any screen; a design correction from him; the wording pass, the consistency look or the writing guide → §Design jobs. His correction becomes a lesson in the design guide the same day [D852, D941, D1417].
 - Choosing the next job; planning a heavy build; tidying away old branches or records; an outside skill, guide or tool → §Order of work, its first part. Starting a job the backlog names in square brackets: search that section for its name. No tidy-up deletes anything of the SANS availability calendar's new layout [D610].
-- Recording or changing a rule → §The rules diet, only its part "Recording or changing a ruling". A new general rule needed only at one moment goes in its section. It goes on the page if most jobs need it, if a chat that sees only the page would do harm without it, or if in doubt (the agent's readings) [D4500].
-- Moving, shortening or archiving a rule; raising a rulings page's limit; joining two branches' notes; a mistake in how agents work; building a check or guard, or replacing a by-hand step with one; merging live a change to how chats work → §The rules diet, under the heading that fits. First try to make a mistake impossible [D4235]. This page's size limit is never raised without his yes, asked each time (the agent's reading) [D4501].
+- Recording or changing a rule, or two of his rulings that clash → §The rules diet, only its part "Recording or changing a ruling". A new general rule goes on this page if most jobs need it, if a chat that sees only this page would do harm without it, or if in doubt; otherwise in its section of the guide (the agent's readings) [D4500].
+- Moving, shortening or archiving a rule; raising a rulings page's limit; joining two branches' notes; a mistake in how agents work; building a check or guard, or replacing a by-hand step with one; merging live a change to how chats work → §The rules diet, under the heading that fits. For a mistake, first try to make it impossible [D4235]. This page's size limit is never raised without his yes, asked each time (the agent's reading) [D4501].
 - An `/overnight` run, or any run he leaves unattended → §Overnight runs. A question never stops the run, and nothing merges, notes included, unless he gave "auto merge live" [D596, D1980].
 - A compaction, or a change to its set-up; his weekly allowance past about 90%; his two accounts changing over, Monday and Thursday 19:00 his time; the guide check he runs → §Compaction. Read the allowance and give it in each report (this and the 90%: the agent's readings). Work is never held back to save it, but stops, saved and pushed, at about 99% and at each change of account [D1033, D1415, D3191, D3451, D4017].
 - The database step, his M365, Power Apps, Dataverse or the IT side, even in an answer; how React Doctor or strict checking works → §The platform and the database. Once the limits test ([DB-LIMITS-TEST]) has its report, every feature design not yet built, approved or not, is checked against it. One it marks as needing a workaround, or not possible, goes to him with that mark, the workaround named, before it is built [D3402, D4040, D4111, D4126].
@@ -33,7 +33,7 @@ Many rules in force stand only in `raptor-port/docs/how-we-work-when-needed.md`.
 
 ## Records
 
-More: §The rules diet.
+When-needed guide: §The rules diet.
 
 - Check all his messages for missed rulings before the first closing save, done report or handoff, then only new messages [D4058].
 - Records state the decision, not the transcript: his words only where the exact words matter, otherwise one line, the date and a pointer; a condensed record never changes what the original meant [D14, D138, D141, D390, D1735].
@@ -48,7 +48,7 @@ More: §The rules diet.
 
 ## Models and readers
 
-More: §Readers and checks.
+When-needed guide: §Readers and checks.
 
 ### Who does what
 - Model C, no end date: Opus 5.6 hosts each chat, plans, builds and fixes at every risk, tough screens included. It runs commands, checks every helper's result against the real files, judges whether a finding is real, keeps records and speaks to him. Sonnet may build the small fixes below. Opus reads Codex plans. No chat or session reads its own work. The agent ranks each job's risk. Code reads go by risk. The Model B trial is over [D4340, D67, D353, D590, D601, D790, D3471, D4341, D903, D1761, D2085, D2255, D2257, D2258, D2440, D3472].
@@ -85,7 +85,7 @@ More: §Readers and checks.
 
 ## Checking the running app (detail: `raptor-port/docs/bug-check-order.md`)
 
-More: §Walks and his PC.
+When-needed guide: §Walks and his PC.
 
 ### What a check is
 - Do everything the chosen size of check requires [D4064]. Driving the running app is the bug test. A code read and green tests cannot replace it [D5]. WALK and FULL both need a walk of the running app, with a roll-call table first for every FULL and for WALK with a shared drawer. Scale the code read, automated tests and hand pass to the change. Before a walk the agent says what type of change it is and Opus sizes the walk. Record the type of change, walk size, cost and findings for every walk to show which changes benefit [D7, D607, D608].
@@ -111,7 +111,7 @@ More: §Walks and his PC.
 
 ## Secrets and the repo
 
-More: §Secrets and the repo.
+When-needed guide: §Secrets and the repo.
 
 - Of that section: the SWiFT kit's red flags, its rule against Vercel and its rule that the project be private stay set aside — the last until the handover to his IT side [D3904] — none put back to him unasked, and the kit's own files stay out of the public project (the agent's reading) [D1530]; every link for his look is GitHub's, Vercel's only when he asks; Vercel stays on the free plan (the agent's reading) and builds `main` only, the steps in `shipping.md` [D343, D59, D106, D2906, D2907, D3353, D3355, D3356, D3367, D1794, D2032, D143].
 - What chats and helpers make goes in `D:\raptor-work\<chat>\`, never loose; once merged live a chat deletes its own copies and builds, never written results or another's; a weekly sweep deletes on his go; the main folder stays on C, chats' copies on D [D3373].
@@ -120,7 +120,7 @@ More: §Secrets and the repo.
 
 ## Showing him, asking him
 
-More: §Mock-ups and question pages.
+When-needed guide: §Mock-ups and question pages.
 
 ### Talking to him
 - When he asks a question while work runs, end the turn with the full, plain answer. Text between tool calls may never reach him. Anything he must copy or act on goes in a file or closes the turn. On an unattended run add “reply go before you sleep so the night keeps going”. Every link he must open goes in the turn’s final message, on its own line; a list of questions, the next line [D3484, D4172, D4349].
@@ -144,7 +144,7 @@ More: §Mock-ups and question pages.
 
 ## Design (the guide: `raptor-port/docs/design-practices.md`)
 
-More: §Design jobs.
+When-needed guide: §Design jobs.
 
 - Before designing, drawing or changing anything people see in the app, find, refer to and follow the app's design for it, both what is built and what he has agreed but is not yet built. The agent's readings: search main and every open branch for the thing by name, in the rulings' full rows, the backlog and the mock-ups; when suggesting a different design, show the agreed one beside it and say what would change [D4348].
 - What the app is: an all-in-one that makes information flow and cross-checks; schedulers mostly at a desk, only occasionally on a phone for minor changes, and wanting to be as efficient as possible; members mostly on phones [D820]. The look: the Raptor style made cleaner the way Apple's are, intuitive enough to need few instructions [D821]; smooth motion counts as part of quality, a new design judged by it as well as by how it looks [D991]; button sizes do not change without his word [D487].
@@ -152,7 +152,7 @@ More: §Design jobs.
 
 ## Order of work
 
-More: §Order of work.
+When-needed guide: §Order of work.
 
 - Features first, grouped by area; an area's small finds and tidy-up ride with its batch; related features share one branch and one bug check for the lot, sized by its riskiest change; one whole-app check at the end [D490, D485]; architecture before individual bugs [D144]. A fault that harms people now — a wrong published record, wrong OIL, lost data — is still fixed at once, not held for a batch (the agent's reading of D490).
 - GitHub's test guard asks all authors, even Astra, why tests or checks were removed, disabled or made conditional or expected answers changed. New tests pass freely. No reason excuses weakening a test. Readers judge reasons and compare flags with reports. Keep the guard unchanged, reporting only. The trial ends on 27 Dec 26 or after 10 live changes touching existing tests if sooner. Each closing report answers every flag and gives the trial count before asking for "merge live". Both continue until it blocks or is dropped (the agent's reading). At trial end follow [TEST-WEAKEN-GUARD] [D4303].
@@ -167,7 +167,7 @@ More: §Order of work.
 
 ## Long runs, compaction and handoff
 
-More: §Compaction and §Overnight runs.
+When-needed guide: §Compaction and §Overnight runs.
 
 - Write the state into the repo as you go; when the work closes, condense it in its own docs-only commit, never inside a fix — a saved context is a summary (decisions, state, next step), never the conversation [D69].
 - In the day the agent suggests a handoff to a fresh chat whenever the work is at a suitable point — clean, committed, little lost — mid-job included; the compaction set-up is for a big job that would fill the chat first [D874]. From about 80% full it picks that clean point itself — the work committed, the state written into the repo as a handoff would — so a big job compacts once; near a job's end while he is using the chat it offers a handoff instead [D868, D871, D874, D884].

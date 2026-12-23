@@ -55,7 +55,7 @@ fi
   sorting='stated nowhere in raptor-port/docs/how-we-work-when-needed.md'
   pointing='which is no section of raptor-port/docs/how-we-work-when-needed.md\|has no line on how-we-work.md pointing to it\|how-we-work-when-needed.md is missing or has no'
   if printf '%s\n' "$other" | grep -q "$sorting"; then
-    echo "A ruling on the general rulings page belongs in a section of raptor-port/docs/how-we-work-when-needed.md — the line above names the section. State it there, not on the page (D4500). It goes on the page if most jobs need it, if a chat that sees only the page would do harm without it, or if in doubt. Then declare it in the commit: Docs-guard-allow: every-chat:D<n>."
+    echo "A ruling on the general rulings page belongs in a section of raptor-port/docs/how-we-work-when-needed.md — the line above names the section. State it there, not on the page (D4500), unless most jobs need it, a chat that sees only the page would do harm without it, or it is in doubt. Then keep it on the page and declare it in the commit: Docs-guard-allow: every-chat:D<n>."
   fi
   if printf '%s\n' "$other" | grep -q "$pointing"; then
     echo "The general rulings page's pointer lines and the sections of raptor-port/docs/how-we-work-when-needed.md no longer meet — the line above says which; name each section on the page exactly as the guide's heading has it (no trailer clears this)."
