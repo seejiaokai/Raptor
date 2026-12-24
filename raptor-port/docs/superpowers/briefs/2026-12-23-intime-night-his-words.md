@@ -127,3 +127,11 @@ note never changes a time or stops publishing. Two questions put, with two pictu
 Told with 4 and 5: "I'd show you a picture of both before building."
 **His answer, word for word:** *"All as recommended"*. Read as 1 A, 1b A, 2 A, 3 A, 4 A, 5 A.
 **Recorded as:** 1 and 1b D4473, 2 D4474, 3 D4475, 4 D4476, 5 D4477. Still to ask him, with the pictures of 4 and 5: on a published day, does hiding one of these notes wait for the next amendment (D471)?
+
+## One question, with the pictures of 4 and 5 (24 Dec 26, chat 575) — ANSWERED
+On his private page https://claude.ai/artifact/Vr8CbPhNMPj2UVWDuGUiCZ, and in the chat:
+- **1.** "You hide one of these notes on a day that's already published. Should the day go pending?" A, "no, it's just hidden" (recommended): "members won't see these notes once 2 is built, so an AL1 would change nothing for them", and
+  "you ruled that hiding a warning on a published day waits for the next amendment. That stays for every other warning, such as crew rest. Only these three notes are let off"; B, "yes, as today": the day reads "1 pending" and
+  "Not yet signed", and Publish AL1 stays locked until four sign again.
+- **To look over, no answer asked for:** 2 and 3, the pictures of D4476 and D4477, two readings on them marked as the agent's; 4, two wordings of the "not sure" note he had not seen. He was told to reply, for example, "1 A, the rest fine".
+**His answer, word for word:** *"A"*. Read as 1 A. He said nothing of 2, 3 and 4: not taken as a yes to the two readings or the two wordings, which stay the agent's, shown to him and not struck.
