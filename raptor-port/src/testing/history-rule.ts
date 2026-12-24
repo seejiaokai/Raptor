@@ -89,6 +89,7 @@ type Mods = {
   R: typeof import('../engine/roster'); P: typeof import('../engine/people'); L: typeof import('../engine/lineinput')
   M: typeof import('../leavewar/state/moved'); W: typeof import('../state/changelines'); J: typeof import('../ui/changesjump')
   V: typeof import('../ui/changesmodel'); U: typeof import('../engine/unitview'); T: typeof import('../undo/timeline')
+  A: typeof import('../state/perms')
 }
 let X: Mods | null = null
 let KEPT = new WeakMap<object, ELogRow[]>()
@@ -271,7 +272,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   if (env.actor?.personId != null && (env.scope as any)?.module === 'lw') for (const h of B) if (h.known && h.bid?.state === 'pending') {
     const next = A.filter(a => a.bid?.state === 'pending' && NEXT.get(h)!.has(a.ref) && String(a.bid.code) !== String(h.bid.code))
     if (!next.length) continue
-    const line = mine.some(r => r.fld === 'kind' && !r.iid && r.sub === h.man && next.some(a => at(r, a.run[0]))), hisOwn = String(env.actor.personId) === h.man && env.actor.role !== 'admin'
+    const line = mine.some(r => r.fld === 'kind' && !r.iid && r.sub === h.man && next.some(a => at(r, a.run[0]))), hisOwn = String(env.actor.personId) === h.man && !m.A.actorIsAdmin(env.actor)
     if (line === hisOwn) say(5, `${name(h.man)}'s waiting ${h.bid.code} of ${h.run[0]} became ${next[0]!.bid.code}, ${hisOwn ? 'by himself, and it is told' : 'by another, or an admin, and no line says so'}`)
   }
   /* 12 (a leave with a day deleted out of it goes on as its other days, and is not asked) */
@@ -516,10 +517,10 @@ HOOKS.elogKept = r => { TOLD.push(r); const env = X?.C.activeEnvelope(); if (env
 
 beforeAll(async () => {
   if (X || !storeLoaded()) return
-  const [C, E, I, R, P, L, M, W, J, V, U, T] = await Promise.all([
+  const [C, E, I, R, P, L, M, W, J, V, U, T, PERMS] = await Promise.all([
     import('../command'), import('../engine/editlog'), import('../engine/inputs'), import('../engine/roster'), import('../engine/people'), import('../engine/lineinput'),
-    import('../leavewar/state/moved'), import('../state/changelines'), import('../ui/changesjump'), import('../ui/changesmodel'), import('../engine/unitview'), import('../undo/timeline')])
-  const m: Mods = X = { C, E, I, R, P, L, M, W, J, V, U, T }
+    import('../leavewar/state/moved'), import('../state/changelines'), import('../ui/changesjump'), import('../ui/changesmodel'), import('../engine/unitview'), import('../undo/timeline'), import('../state/perms')])
+  const m: Mods = X = { C, E, I, R, P, L, M, W, J, V, U, T, A: PERMS }
   C.onCommit(env => {
     if ((env.origin !== 'user' && env.origin !== 'restore') || !m.W.changeLinesOn()) return
     /* (its lines are kept among its last effects: asked after them) */
