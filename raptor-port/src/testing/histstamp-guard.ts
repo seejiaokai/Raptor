@@ -3,16 +3,19 @@
    under "Everything", by a stamp worked out from the line as it is kept (engine/histclass.ts). So every command any test
    runs is checked: the line it leaves must carry the stamp, and must be of a kind the table holds. A new kind of line
    nobody listed would otherwise file itself under "Affects schedule" in silence.
-   A line kept outside every command is a test's own made-up one (the app gives each a command of its own) and may say what it
-   likes; it still carries a stamp. The failure is given after the test, never thrown inside the command, which would roll
+   A test that writes a sentence of its own, one no command of the app writes, names it with madeUpLines, word for word; it
+   still carries a stamp. The failure is given after the test, never thrown inside the command, which would roll
    it back and fail the test for another reason. */
 import { afterEach } from 'vitest'
 import { HOOKS } from '../engine/hooks'
 
 const bad: string[] = []
+const madeUp = new Set<string>()
+/** the sentences this test file writes itself: no kind of the table is asked of them */
+export function madeUpLines(...said: string[]): void { for (const s of said) madeUp.add(s) }
 HOOKS.elogKept = (r: any, kind: string) => {
   if (!r.page || typeof r.affects !== 'boolean') bad.push(`no stamp: "${r.lbl}"`)
-  else if (kind === 'unknown' && r.step) bad.push(`a kind the table does not hold: "${r.lbl}" (${r.sect || 'no section'})`)
+  else if (kind === 'unknown' && r.step && !madeUp.has(r.lbl)) bad.push(`a kind the table does not hold: "${r.lbl}" (${r.sect || 'no section'})`)
 }
 afterEach(() => {
   const now = bad.splice(0)
