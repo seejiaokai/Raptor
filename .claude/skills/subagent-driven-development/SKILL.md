@@ -184,7 +184,8 @@ for the detail and the jobs that keep their own readers. In short:
   published record, saved data or the rules engine (D588, D3472). A line stating a ruling or a working rule is
   Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
 - **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
-  and redesigns, and a fresh Opus builds it (D4340).
+  and redesigns, and a fresh Opus builds it (D4340). If the same fault is still there or comes back after a Fable's
+  redesign, a fresh Opus on extra takes the Fable's place in this step (D4551).
 - **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
 - **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
   readers and who they are follow the job's risk (D4341).
