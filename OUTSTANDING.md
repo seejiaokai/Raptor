@@ -262,6 +262,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [SCHED-PRESS-ODDITIES] — nine small things a press on the schedule does today (a wrong take-off goes back without a word; a quick second ✕ takes the next line); older, low.
 - [INTIME-WEEK-STEP-CARET] — sliding to another week with the caret left in an In-time line may write that line over next week's (the buttons are mended; the dots' slide and the swipe are left; older; do it early).
 - [WAVE-TURN-SMALL-FINDS] — small things met while walking a wave turned into SC or BB: two waves with one name, the day's heading late after Tab, a red ring from the plan in use on a plan only looked at, the BB label cut on a phone — placed by the agent, low.
+- [INTIME-NOTE-LINES] — two red notes under one wave's In-time lines get a line each (his D4552); built, his look next; low risk.
 - [INTIME-WALK-SMALL-FINDS] — small things met while walking the In-time lines: the History bubble stays after Escape closes its window, a formation renamed leaves its time to the whole wave, a hidden note comes back when its line number changes — placed by the agent, low.
 - [PUTBACK-EMPTY-VALUES] — on a published day a box typed and cleared again where there was never anything still says "1 pending" (a Config box, a store chip, an area); older, a job and a check of its own.
 - [SC-PICKER-TYPED-B] — the crew list judges an SC seat's crew rest from START where an early B or R is typed, while the warning reads the B (by reading only, about 75% sure).
@@ -468,6 +469,9 @@ None is made by [INTIME-ONE-RULE]; whether each is on the live app too is to be 
 4. **The BB label is cut on a phone:** "STANDALONE · AVAILABILITY, CURRENCY AND SEAT CHECKS ONLY" runs past the wave's right edge (`ph-p11-bb-view-al1`). A change of look: drawn for him first.
 5. **Words:** the Undo button calls a turned wave "a name on the schedule", though it brings back lines and OIL too; "To go out" says "WAVE 1 → BB · night" for a day wave (BB and AVALON are marked as night inside). New words: drafted and shown to him.
 6. **A swipe back a week with the caret in an In-time line** left the app for the browser's previous page, three times of three in Chrome at a phone's size; not seen on a real iPhone (`ph-p42-caret1-2-swiped`). With [INTIME-WEEK-STEP-CARET], met again by the same walk: one row for two formations is written over the other week's line whole.
+
+### [INTIME-NOTE-LINES] Two red notes under a wave's In-time lines get a line each (his D4552, 25 Dec 26, chat 577) — OPEN, built, his look next
+**Low risk, LOOK.** Each note starts on a line of its own, not one paragraph: `onceEach` in `raptor-port/src/ui/html.ts` joins with a line break, the style keeps it (`.reporting-feedback`, `white-space:pre-line`). Tests: `raptor-port/src/ui/reportnote.test.tsx`, two failing first.
 
 ### [INTIME-WALK-SMALL-FINDS] Small things met by the three cloud walks of the In-time lines' reading (24 Dec 26, chat 567) — OPEN, placed by the agent, low
 Not made by [INTIME-ONE-RULE], by the walkers' reading; whether each is on the live app too is to be checked before it is built. Pictures on his PC: `D:/raptor-work/567/walks/2026-12-24-intime-part-1/` to `-3/`.
