@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {id,mail,pair,url} from './fixtures.mjs'
 import {userRows} from './limits-live-standin.mjs'
-import {guard} from './limits-guard.mjs'
+import {guard,mayLook} from './limits-guard.mjs'
 import * as guardLive from './limits-guard-live.mjs'
 import * as live from './limits-live.mjs'
 import {privateStore,tellOwner} from './limits-local.mjs'
@@ -259,4 +259,10 @@ test('Y15 on the disk the pin can be replaced, and the one before it is kept; wh
   assert.throws(()=>store.put('cBefore',{added:true}),{code:'C_BEFORE_RECORD'})
   store.put('publishPath',1)
   assert.throws(()=>store.put('publishPath',2),{code:'NOT_APPROVED'})
+})
+test('the table: two letters at once, or none, are no letter of any look',()=>{
+  const yes=()=>true,facts={mark:yes,made:yes,file:yes,base:yes,hosts:yes,cell:()=>'fits',again:()=>false}
+  assert.deepEqual([mayLook('bind','A',facts),mayLook('signin','B',facts),mayLook('signin','C',facts)],[true,true,true])
+  for(const [word,letter] of [['signin','BC'],['signin',''],['bind',''],['signin','A'],['bind','B'],['signin',undefined],['bind',['A']]])
+    assert.equal(mayLook(word,letter,facts),'ARGUMENTS',word+' '+letter)
 })

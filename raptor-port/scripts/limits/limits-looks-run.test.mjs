@@ -258,7 +258,8 @@ for(const [name,make,change] of [['his word to record again is taken back',corre
   ['a binding has come',start,w=>w.store.put('pins',saved(w.privateValues))],
   ['another binding has come, of the same settings',bound(),w=>w.store.put('pins',saved(w.privateValues,userRows,today-2000))],
   ['another binding has come, of the same moment',bound(),w=>w.store.put('pins',saved({...w.privateValues,LT_HOSTING_APP_ID:id(81)}))],
-  ['the pin has changed',start,w=>w.store.put('base',fingerprint('moved'))]])
+  ['the pin has changed',start,w=>w.store.put('base',fingerprint('moved'))],
+  ['something is made at Microsoft',start,w=>w.store.put('ledger',[{kind:'table',id:id(30),name:'Talon',operation:'made'}])]])
 test('Z13 after the table was asked and before the window, '+name+': stopped, nothing saved',async()=>{
   const w=make(),{get}=w.store
   let asked=0,left
@@ -272,6 +273,24 @@ test('Z13 after the table was asked and before the window, '+name+': stopped, no
   }
   const x=await on(w)
   assert.deepEqual([asked>0,x.said,kept(w)],[true,['STOPPED FIRST_LOOK_CHANGED A 0 results/'],left])
+})
+test('Z20 the same for signin: something made at Microsoft after the table was asked is no DONE',async()=>{
+  const w=start(his('B')),{get}=w.store
+  let asked=0
+  w.store.get=key=>{
+    if(key==='lookAddress'&&!asked++) w.store.put('ledger',[{kind:'table',id:id(30),name:'Talon',operation:'made'}])
+    return get(key)
+  }
+  assert.deepEqual([(await on(w,{words:['signin','B']})).said,asked>0],[['STOPPED FIRST_LOOK_CHANGED B 0 results/'],true])
+})
+for(const [name,moment] of [['a list',at=>[at]],['an object',at=>({at})],['a number',()=>5],['missing',()=>undefined]])
+test('Z21 a binding on file whose saving moment is '+name+' is of other settings: the next bind saves anew',async()=>{
+  const w=start(w=>{
+    const binding=saved(w.privateValues)
+    w.store.put('pins',JSON.parse(JSON.stringify({...binding,saved:moment(binding.saved)})))
+  })
+  ends(await on(w),['DONE OK A 0 results/'],['A','OK',good+' saved'])
+  assert.equal(typeof w.store.get('pins').saved,'string')
 })
 test('Z16 a look that stops for a reason, and a trip that nobody has told yet: the reason first, then the trip',async()=>{
   const none=()=>start(w=>{w.replies.more.value=[]})

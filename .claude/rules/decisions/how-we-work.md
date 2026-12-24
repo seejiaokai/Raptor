@@ -160,7 +160,7 @@ When-needed guide: §Order of work.
 
 ## The platform and the database
 - The database comes at the end, once the features are built. No more database-readiness work until then. Keep the table list up to date as each feature is added. He writes the table format and schema with his AI for the IT side [D473, D203, D453].
-- Before any work on, plan for or answer about the database step, his M365, Power Apps, Dataverse or the IT side, open `raptor-port/docs/how-we-work-when-needed.md` §The platform and the database. Briefly: no real tables, roles or day-lock flow are built or tried on his M365 before that step; the hosting trial the app without a database [D1571, D1662, D1749, D4042, D4043, D4044, D3402, D4040, D1532, D473, D3365, D3366, D4041, D4100, D3387, D4111, D4126, D4520, D4523, D4524, D4525].
+- Before any work on, plan for or answer about the database step, his M365, Power Apps, Dataverse or the IT side, open `raptor-port/docs/how-we-work-when-needed.md` §The platform and the database. Briefly: no real tables, roles or day-lock flow are built or tried on his M365 before that step; the hosting trial the app without a database [D1571, D1662, D1749, D4042, D4043, D4044, D3402, D4040, D1532, D473, D3365, D3366, D4041, D4100, D3387, D4111, D4126, D4520, D4526, D4524, D4525].
 - For the database step, work needing IT's confirmation waits for it, and he is told [D466, D465, D453, D473]; February 2027 is no deadline, no step rushed to a date [D1745].
 
 ## Long runs, compaction and handoff
