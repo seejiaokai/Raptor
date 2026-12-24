@@ -1,4 +1,4 @@
-/* [DRAFT-COUNT-HANDOVER] step 1: THE SAME EDITS COUNT THE SAME IN EVERY WORDING (D4530). The app writes a wave's in-times as
+/* [DRAFT-COUNT-HANDOVER] step 1: THE SAME EDITS COUNT THE SAME IN EVERY WORDING (D4531). The app writes a wave's in-times as
    "0600H: FIRST WAVE VL IN TIME + WX/NOTAMS", and an earlier version of the count took two such lines at one time for one
    line reworded, because the words IN TIME were "kept": VL and RU changing times was 2 there and 3 in the bare "VL 06:00".
    Every random day the count had been held against was written bare, so nothing saw it. Here a day is made as formations,
@@ -7,6 +7,7 @@
    units-match.test.ts. */
 import { expect, it } from 'vitest'
 import type { Day } from './schema'
+import { intimeFold } from './reporting'
 import { unitsOf } from './units'
 
 /* one line, before it is written in any wording. Every line has a time: one without has no "0600H:" in front in the app's
@@ -17,7 +18,7 @@ const hhmm = (t: number, colon = '') => String(Math.floor(t / 60)).padStart(2, '
 const said = (...parts: string[]) => parts.filter(Boolean).join(' ')
 
 /* a callsign with one figure is a word the line may say already ("1 X VIPER 1"); one with three reads as a clock time, but for
-   the wave's own callsigns (D4530) */
+   the wave's own callsigns (D4531) */
 const NUMBERED = ['VIPER 1', 'VIPER 2', 'VIPER 101'], CREWS = ['VL', 'RU', 'BM', 'BLACK KNIGHT', ...NUMBERED]
 const LISTS: Record<'intimes' | 'traffic', { names: string[], heights: string[], wordings: Record<string, Wording> }> = {
   intimes: {
@@ -27,6 +28,8 @@ const LISTS: Record<'intimes' | 'traffic', { names: string[], heights: string[],
       'bare, VL 06:00': x => said(x.name, hhmm(x.time, ':'), x.remark),
       'short, VL IN TIME 0600': x => said(x.name, 'IN TIME', hhmm(x.time), x.remark),
       'in full, 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS': x => said(hhmm(x.time) + 'H:', 'FIRST WAVE', x.name, 'IN TIME + WX/NOTAMS', x.remark),
+      /* D4531: the same as the In-time box saves it, a colon put into every three or four figures, so VIPER 101 is kept VIPER 01:01 */
+      'in full as the box saves it, 06:00H: FIRST WAVE VIPER 01:01 IN TIME + WX/NOTAMS': x => intimeFold(said(hhmm(x.time) + 'H:', 'FIRST WAVE', x.name, 'IN TIME + WX/NOTAMS', x.remark)),
     },
   },
   traffic: {
@@ -58,7 +61,7 @@ const dayWith = (field: string, lines: string[], crews: string[]): Day => ({ dow
 /* The floors: how many different days, how many of them with a new order, and how many where one line now stands at the old
    time of another. The last is what the fault needed, so days without it would prove little. */
 it.each([['intimes', 1900, 380, 800], ['traffic', 2000, 220, 800]] as const)(
-  'D4530 words that every line carries change neither the number nor the new order, both ways: %s', (field, days, orders, onAnOldTime) => {
+  'D4531 words that every line carries change neither the number nor the new order, both ways: %s', (field, days, orders, onAnOldTime) => {
     const { names, heights, wordings } = LISTS[field], { rnd, pick } = source(4470)
     /* WX is a word that every in-time carries already in the full wording */
     const time = () => 360 + 30 * rnd(6), remark = () => pick(['HOLD', 'STEP', 'LATE', 'WX'])

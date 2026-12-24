@@ -86,7 +86,7 @@ const textOf = (x: unknown): string => {
   try { return String(x ?? '') } catch { return JSON.stringify(x) }
 }
 
-// D4530. Which formations an in-time names on its own day, as crew rest reads
+// D4531. Which formations an in-time names on its own day, as crew rest reads
 // it: EVERY ROW whose callsign stands in the line, each by itself. Two formations
 // may share a callsign (VL and vl), and a line that names it names both. Each
 // goes by its own row where that row is on both days, and by its callsign where
@@ -94,22 +94,29 @@ const textOf = (x: unknown): string => {
 // left, and two namesakes that left are still two. A line naming none says nothing.
 // The reader may give a line more than one reading (a row naming two formations,
 // each with its own time), so a line names what all its readings name together.
+// A CALLSIGN IS KNOWN AS TYPED AND AS THE IN-TIME BOX SAVES IT (D4531): the box puts a colon into three or four figures,
+// so VIPER 101's own line is saved VIPER 01:01 and the reader, asked for the typed callsign alone, found no formation in
+// it. The reader is not changed: it is handed each such row a second time under its saved callsign, and either names the row.
 function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: string) => string | null {
   const callsign = (cs?: unknown) => textOf(cs).trim().toLowerCase()
+  const saved = (cs?: unknown) => intimeFold(textOf(cs).trim())
   const there = new Set((other.formations || []).map(f => f.rid).filter(Boolean))
-  const rows = (wave.formations || []).map(f => ({ cs: callsign(f.cs),
+  const rows = (wave.formations || []).map(f => ({ said: [callsign(f.cs), callsign(saved(f.cs))],
     name: f.rid && there.has(f.rid) ? 'row ' + f.rid : 'callsign ' + callsign(f.cs) }))
   if (!rows.length) return () => null
+  const asSaved = (wave.formations || []).filter(f => saved(f.cs) !== textOf(f.cs).trim()).map(f => ({ ...f, cs: saved(f.cs) }))
   const said = lines.map(() => new Set<string>())
-  for (const { index, targets } of parseReportingLines({ ...wave, intimes: lines })) for (const cs of targets) said[index].add(callsign(cs))
+  for (const { index, targets } of parseReportingLines({ ...wave, formations: [...(wave.formations || []), ...asSaved], intimes: lines })) {
+    for (const cs of targets) said[index].add(callsign(cs))
+  }
   const named = new Map(lines.map((line, i) => {
-    const names = rows.filter(r => said[i].has(r.cs)).map(r => r.name)
+    const names = rows.filter(r => r.said.some(cs => said[i].has(cs))).map(r => r.name)
     return [line, names.length ? JSON.stringify(names.sort()) : null]
   }))
   return line => named.get(line) ?? null
 }
 
-// D4530's build. The wave's own callsigns on either day, each as typed and as the In-time box saves it (the box puts a
+// D4531. The wave's own callsigns on either day, each as typed and as the In-time box saves it (the box puts a
 // colon into three or four figures: VIPER 101 is saved VIPER 01:01). A figure standing in one of them is part of the name
 // and no clock time, for this matching only (lineWords). Either day's, so that a line reads the same on both.
 const callsigns = (...waves: Wave[]) => unique(waves.flatMap(w => (w.formations || []).map(f => textOf(f.cs).trim()))
@@ -118,7 +125,7 @@ const callsigns = (...waves: Wave[]) => unique(waves.flatMap(w => (w.formations 
 // D4197, D4210, D4293, D4309. Each line changed, added or removed counts once,
 // and a new order once for the list. The lines pair as the traffic marks beside
 // them do (D3283, D3336). An absent line (null) differs from a blank one.
-// D4530. Before that a line is known again wherever it now sits: by its words
+// D4531. Before that a line is known again wherever it now sits: by its words
 // without their clock times, then, an in-time only, by the formations it names
 // (a traffic line has none to go by). An empty line has no words, so it is
 // never a line that lost its time: nobody moved it.

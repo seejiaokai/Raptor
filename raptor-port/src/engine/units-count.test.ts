@@ -1,7 +1,7 @@
 /* [DRAFT-COUNT-HANDOVER] step 1: random small days against a count written apart from the code. Everything down to
    `the run` works from the rulings alone and takes nothing from units.ts, listmatch.ts or lineup.ts: a count that
    copied the code's own rule is how the earlier wrong numbers passed. A wave's two lists are counted in count.ts, from the
-   rows of D4530 and the rulings beside it, and every line named is held against it. The seed and the number of days are fixed. */
+   rows of D4531 and the rulings beside it, and every line named is held against it. The seed and the number of days are fixed. */
 import { expect, it } from 'vitest'
 import { canonicalDiff } from './canonical'
 import type { Day } from './schema'
@@ -154,7 +154,7 @@ function minus(a: string[], b: string[]) {
   const rest = [...b]
   return a.filter(x => { const i = rest.indexOf(x); if (i < 0) return true; rest.splice(i, 1); return false })
 }
-/* The crew's cells and the day's notes are counted here, and of a wave's lines what the two tests alone say (D4530): how often
+/* The crew's cells and the day's notes are counted here, and of a wave's lines what the two tests alone say (D4531): how often
    the random days meet them is told from it. What a wave's lines must come to is count.ts's to say (ruled, below).
    HOW MANY lines are known again needs no place: of each reading as many stood as both days hold;
    of the rest, "identical wording ignoring all clock times", as many as both days still hold; then, where the formations of
@@ -180,7 +180,9 @@ type StandsFor = (words: string) => string[]
    rulings give, and in a list that kept its order every way of saying them, each with how alike its changed lines are */
 type Said = [from: string | null, to: string | null][]
 const keyOf = (pairs: Said) => pairs.map(p => JSON.stringify(p)).sort().join(' ')
-type ListCount = { lines: number, reordered: boolean, links: Link[], differing: boolean, why?: string, names?: (said: Said) => boolean, stories?: Story[] }
+/* `gave`: the second line is the first with words added at the same clock times, known from how the two were made */
+type Gave = (less: string, more: string) => boolean
+type ListCount = { lines: number, reordered: boolean, links: Link[], differing: boolean, why?: string, names?: (said: Said) => boolean, stories?: Story[], gave?: Gave }
 /* The clocks of a line, in minutes: its figures that are not among its words. The words are known from how the line was made. */
 const timesOf = (line: string, words: string) => {
   const rest = words.split(' ').flatMap(w => w.match(/\d+|\D+/g) ?? [])
@@ -208,7 +210,14 @@ function ruled(a: string[], b: string[], words: Told, tests: ListCount, named?: 
   /* in a list that kept its order the whole story; in a new order which look-alike line became which */
   const alike = ([x, y]: Said[number]) => x !== null && y !== null && words(x) !== none && words(x) === words(y)
   const names = (pairs: Said) => count.order ? count.known.includes(keyOf(pairs.filter(alike))) : count.stories.some(s => s.key === keyOf(pairs))
-  return { ...tests, lines: count.n, reordered: count.order, why: count.why, names, stories: count.stories }
+  const gave: Gave = (less, more) => {
+    const [x, y] = made([less, more]), spoken = (l: L) => (l.words ?? '').toUpperCase().split(' ').filter(w => /[A-Z0-9]/.test(w))
+    const old = spoken(x), now = spoken(y)
+    let k = 0
+    for (const w of now) if (w === old[k]) k++
+    return x.words !== null && y.words !== null && x.times.join() === y.times.join() && k === old.length && now.length > old.length
+  }
+  return { ...tests, lines: count.n, reordered: count.order, why: count.why, names, stories: count.stories, gave }
 }
 function listCount(a: string[], b: string[], words: (line: string) => string = () => none, formations?: [StandsFor, StandsFor]): ListCount {
   const links: Link[] = []
@@ -406,9 +415,27 @@ function cellAt(d: any, addr: string, inputs: Set<string>) {
     : cell === 'pax' ? 'passengers' : cell === 'p' ? 'front' : cell === 'w' ? 'rear' : 'seat'
   return { id, read, row: rows[i], place: name + ' ' + id }
 }
+const bag = (words: string[]) => JSON.stringify([...words].sort())
+/* The lines said of a list, x to y, add up to what the two days differ by.
+   CHANGED 24 Dec 26 (D4531, his 2A). It used to ask that the old lines said are exactly the lines the earlier day has more of,
+   and the new ones those the later day has more of, so no reading could be both. It still asks that wherever the two tests,
+   Q2 or a new order decided. Where Q1 decided (`gave` is handed in), a line given words may leave its old words to a line
+   typed below it: that reading is then said twice, and the two cancel. Nothing else may: for each time a reading stands on
+   both sides, a line must have been given words from that very reading and a line of it added; or, the days the other way
+   round, a line have lost its words to it and a line of it been removed. So a line that stood and is said as removed and
+   added, or as typed over while it is added below, still does not add up. */
+function addsUp(said: Said, x: string[], y: string[], gave?: Gave): boolean {
+  const from = said.flatMap(([w]) => w ?? []), to = said.flatMap(([, w]) => w ?? [])
+  if (!gave) return bag(from) === bag(minus(x, y)) && bag(to) === bag(minus(y, x))
+  if (bag(minus(from, to)) !== bag(minus(x, y)) || bag(minus(to, from)) !== bag(minus(y, x))) return false
+  const both = minus(from, minus(from, to)), turned = said.map(([p, q]): Said[number] => [q, p])
+  return both.every(w => [said, turned].some(way => {
+    const times = both.filter(v => v === w).length
+    return way.filter(([p, q]) => p === w && q !== null && gave(w, q)).length >= times && way.filter(([p, q]) => p === null && q === w).length >= times
+  }))
+}
 function faultIn(a: any, b: any, units: Unit[], lists: WaveLists): string | null {
   const inputs = inputsOf(a, b), was = placesOf(a, inputs), is = placesOf(b, inputs)
-  const bag = (words: (string | null)[]) => JSON.stringify([...words].sort())
   const moved = new Map<string, { left: string[], came: string[] }>()
   const at = (place: string) => moved.get(place) ?? moved.set(place, { left: [], came: [] }).get(place)!
   const seen = new Set<string>()
@@ -439,14 +466,11 @@ function faultIn(a: any, b: any, units: Unit[], lists: WaveLists): string | null
     const { left, came } = at(place), p = cells.filter(Boolean), q = live.filter(Boolean)
     if (bag(left) !== bag(minus(p, q)) || bag(came) !== bag(minus(q, p))) return place + ' does not add up'
   }
-  const adds = (prefix: string, x: string[], y: string[]) => {
-    const boxes = units.filter(u => u.aspect !== 'order').map(u => u.boxes[0]).filter(q => q.addr.startsWith(prefix))
-    return bag(boxes.map(q => q.from).filter(w => w !== null)) === bag(minus(x, y)) &&
-      bag(boxes.map(q => q.to).filter(w => w !== null)) === bag(minus(y, x))
-  }
+  const adds = (prefix: string, x: string[], y: string[], gave?: Gave) =>
+    addsUp(units.filter(u => u.aspect !== 'order').map(u => u.boxes[0]).filter(q => q.addr.startsWith(prefix)).map((q): Said[number] => [q.from, q.to]), x, y, gave)
   if (!adds('dn:', texts(a), texts(b))) return 'the notes do not add up'
-  for (const [prefix, was, is, { reordered, names }] of lists) {
-    if (!adds(prefix, was, is)) return prefix + ' does not add up'
+  for (const [prefix, was, is, { reordered, names, why, gave }] of lists) {
+    if (!adds(prefix, was, is, why === 'q1' ? gave : undefined)) return prefix + ' does not add up'
     const mine = units.filter(u => u.boxes[0].addr.startsWith(prefix))
     if (mine.some(u => u.aspect === 'order') !== reordered) return prefix + ' a new order said or missed'
     if (names && !names(mine.filter(u => u.aspect === 'line').map(({ boxes: [x] }) => [x.from, x.to]))) return prefix + ' names lines the rulings do not'
@@ -468,7 +492,7 @@ function renamed(days: string): [any, any] {
 const plain = (units: Unit[]) => units.filter(u => !u.boxes[0].addr.startsWith('mov:'))
   .map(({ aspect, kind, boxes, jump }) => JSON.stringify({ aspect, kind, boxes, jump }))
 
-/* Of the ways the rulings leave open, the most alike is the one named (D3283, D3336), in the lists that Q1 or Q2 decided (D4530).
+/* Of the ways the rulings leave open, the most alike is the one named (D3283, D3336), in the lists that Q1 or Q2 decided (D4531).
    It is asked of the timed lines and of the third set of days, where such lists have more than one way. What the two tests
    decided is held against mostAlike, below. `back`: the lines are those of the later day against the earlier. */
 function lessAlike(units: Unit[], lists: WaveLists, back: boolean): { asked: number, fault: string | null } {
@@ -864,7 +888,7 @@ it('D3283 D4313 D4314 D4317 random days of heights with signs, formations called
   let chosen = 0
   const listsOf = (a: any, b: any): WaveLists => {
     const [was, is] = [a.waves[0], b.waves[0]]
-    /* "exactly one" is asked of the lines that did not stand (D4530), so the lines of the other day are needed to know them */
+    /* "exactly one" is asked of the lines that did not stand (D4531), so the lines of the other day are needed to know them */
     const stands = (lines: string[], other: string[], name: Told): StandsFor =>
       w => [...new Set(minus(lines, other).filter(x => words(x) === w).map(name))]
     const by: [Told, Told] = [named(was.formations, is.formations), named(is.formations, was.formations)]
@@ -910,6 +934,24 @@ it('D3283 D4313 D4314 D4317 random days of heights with signs, formations called
     // (D4530) 'a new order' 1,044 became 1,060.
     'a numbered line known again': 484, 'a wording that names two formations': 0, 'a new formation': 456, 'known by formation': 394,
     'a callsign that is no text': 427, 'a new order': 1060 })
+})
+
+it('D4531 2A a line typed again is the one reading said twice: a line that stood and is counted as removed and added is still a fault', () => {
+  const day = (intimes: string[]): any => ({ dow: 'Wed', dt: 'Jul 15', wc: '', simnotes: '', notes: [], allhands: [], ground: [],
+    dutywaves: [], sims: { amt: [], oft: [] }, waves: [{ rid: 'w', label: 'W', night: false, intimes, traffic: [], formations: [] }] })
+  const a = day(['VL 06:00', 'RU 07:00']), b = day(['VL 06:00 WX', 'RU 07:00', 'VL 06:00'])
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const lists = waveLists(x, y), units = unitsOf(x, y, 2), one = units.find(u => u.aspect === 'line')!
+    const say = (from: string | null, to: string | null): Unit => ({ ...one, boxes: [{ ...one.boxes[0], from, to }] })
+    expect(faultIn(x, y, units, lists)).toBe(null)
+    // RU 07:00 stood, and is said as removed and added
+    expect(faultIn(x, y, [...units, say('RU 07:00', null), say(null, 'RU 07:00')], lists)).toBe('it: does not add up')
+    // VL 06:00 said as removed and added, beside the line given WX that is typed new
+    expect(faultIn(x, y, [say('VL 06:00', null), say(null, 'VL 06:00'), x === a ? say(null, 'VL 06:00 WX') : say('VL 06:00 WX', null)], lists)).toBe('it: does not add up')
+  }
+  // RU 07:00 said as typed over by the line typed again, and added below
+  const { gave } = waveLists(a, b)[0][3], said: Said = [['VL 06:00', 'VL 06:00 WX'], ['RU 07:00', 'VL 06:00'], [null, 'RU 07:00']]
+  expect(addsUp(said, a.waves[0].intimes, b.waves[0].intimes, gave)).toBe(false)
 })
 
 /* D4313 set the two apart on purpose. The count knows a retimed line again wherever it sits; the window's marks stay as

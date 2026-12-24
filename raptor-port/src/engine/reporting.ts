@@ -107,13 +107,15 @@ function heights(s:string):[number,number][]{
   }
   return out;
 }
-/* THE WORDS OF A LINE AND ITS CLOCK TIMES, APART (D4530) — how the count of changes knows a wave's line again once it is
+/* THE WORDS OF A LINE AND ITS CLOCK TIMES, APART (D4531) — how the count of changes knows a wave's line again once it is
    retimed, and by how much it was. A clock goes with its H or L, and the spaces it leaves behind say nothing, so a time
    typed at the other end of the line, or taken off it, leaves the same words. What the reader above takes for a clock is
    asked these questions, in this order, so that no answer hides another:
-     0. it stands inside one of the wave's own callsigns (`names`; D4530's build): part of the name and no time, whatever
-        it is typed with. VIPER 101 0600 is VIPER 101 at 0600, and VIPER 101 and VIPER 102 are two wordings. Only where the
+     0. it stands inside one of the wave's own callsigns (`names`; D4531): part of the name and no time, whatever it is
+        typed with. VIPER 101 0600 is VIPER 101 at 0600, and VIPER 101 and VIPER 102 are two wordings. Only where the
         callsign stands whole, as the in-time reader asks it (D500): in either letter case, no letter or figure against it.
+        A lone H or L typed after the callsign (VIPER 101 L, VIPER 101 H/O) is taken by the reader above for the clock's own
+        letter; it is no part of the name and does not make the figures a time: only the figures are asked for.
         FOR THIS MATCHING ONLY: lineClocks, the box's fold, crew rest and OIL read the line as before;
      1. it is typed with a colon: a time, wherever it stands. No level is typed with one, and a formation may be called
         FL (D4317): FL 06:10 is that formation in at 06:10;
@@ -131,7 +133,7 @@ export function lineWords(s:string,names:string[]=[]):{words:string; times:numbe
   for(const cs of names)if(/\d\d/.test(cs))for(const m of s.matchAll(new RegExp('(^|[^A-Za-z0-9])'+cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z0-9])','gi')))named.push([m.index+m[1].length,m.index+m[0].length]);
   const inside=(spans:[number,number][],at:number,end:number)=>spans.some(([from,to])=>from<=at&&end<=to);
   const isTime=({at,end,min,suf}:LineClock)=>{
-    if(min==null||inside(named,at,end))return false;
+    if(min==null||inside(named,at,end-suf.length))return false;   // its H or L aside: the letter after a callsign is no part of the name (D4531)
     const before=s.slice(0,at);
     if(s.slice(at,end).includes(':'))return true;
     if(/(^|[^A-Za-z0-9])FL\s*$/i.test(before))return false;

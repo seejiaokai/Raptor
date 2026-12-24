@@ -1,4 +1,4 @@
-/* [DRAFT-COUNT-HANDOVER] step 1: A WAVE'S LIST COUNTED FROM THE RULINGS' ROWS (D4530, D4471, D4314, D4309, D3283), for
+/* [DRAFT-COUNT-HANDOVER] step 1: A WAVE'S LIST COUNTED FROM THE RULINGS' ROWS (D4531, D4471, D4314, D4309, D3283), for
    units-count.test.ts to hold the app's own count against. No part of the app reads it. It was written apart from units.ts,
    listmatch.ts, lineup.ts and the readers and takes nothing from them: it tries every choice instead of finding the best one,
    so it is slow, and the two cannot be wrong in the same way by copying each other. A line comes with its words and its
@@ -7,12 +7,18 @@
        both days hold; then one line left on each day naming the same formations.
      - In a list that keeps its order: each of those that reads differently, and what is left between the same two matched
        lines, one for one. In a new order: one for it, and the rest paired across the list.
-     - Q1 (D4530, his narrow rule) is asked first, of the whole list: a list that only had words added to lines and lines
-       typed, or only words taken off and lines deleted. Every way of standing each line of the shorter day on a line of the
-       longer one, in order, is tried: a line stands where it reads the same, or where it reads the same clock times and
-       its words are all there, in their order, with words added. It holds where one such way has as many lines that read
-       the same as the two days have in common, so that no two of those are parted. Then the number is the longer day's
-       lines less those, there is no new order, and nothing below is asked. Where it does not hold it says nothing.
+     - Q1 (D4531: 1B, 2A, 3A) is asked first, of the whole list: a list that kept its order and only had words added to
+       lines, lines typed over where they stand with nothing like them on the other day, and lines typed; or the reverse,
+       words taken off, lines typed over and lines deleted. Every way of giving each line of the shorter day a line of the
+       longer one, in order, is tried. A line has its line where that reads the same; where it reads the same clock times
+       and has its words, all in their order, with words added; or, a line like nothing on the longer day, anywhere. A way
+       is thrown out where a line reads exactly like an old line and is not that line, unless the old line was given
+       words and stands above it (2A: "typed again exactly past another old line"), counted copy by copy from the foot;
+       where a line changed only by a mark has left its old words to a line below it; and where a line given words, or a
+       line typed over, has come to read exactly like an old line that may itself have been given words (the longer day
+       has a line that is it with words added, or a mark changed): such a line is the old line or one typed new.
+       Of the ways left, those where the most lines read the same: the number is the longer day's lines less those, there
+       is no new order, and nothing below is asked. Where no way is left it says nothing.
      - Q2: only look-alike lines passed each other, and the number is the same without a new order: there is none.
      - Q3: in a new order the times say which became which, then first with first among the lines that did not stand. */
 export type L = { text: string, words: string | null, times: number[] }
@@ -45,8 +51,22 @@ const perms = <T,>(xs: T[]): T[][] => xs.length < 2 ? [xs]
 const times = <T,>(xs: T[], x: T) => xs.filter(y => y === x).length
 const crosses = (p: P, q: P) => (p[0] - q[0]) * (p[1] - q[1]) < 0
 const straight = (m: P[]) => m.every((p, k) => m.slice(k + 1).every(q => !crosses(p, q)))
-/* a line's words, one after the other: a word typed twice is there twice */
-const worded = (s: string) => s.split(/[^A-Za-z0-9]+/).filter(w => w).map(w => w.toUpperCase())
+/* A line's words, one after the other: a word typed twice is there twice. A number with a comma or a point in it is one
+   word, and so is a range, two numbers with a dash, a tight slash or TO between them (D4531: 1,500 FT, FL240-260): read run by
+   run, a run of figures joining the word before it where that ends in a figure and only such a mark stands between. */
+function worded(s: string): string[] {
+  const runs = s.toUpperCase().split(/([A-Z0-9]+)/), words: string[] = []
+  const blank = (x?: string) => x !== undefined && x !== '' && !x.trim(), figure = (x?: string) => !!x && x >= '0' && x <= '9'
+  for (let k = 1; k < runs.length; k += 2) {
+    const between = runs[k - 1], word = runs[k], last = words.length - 1
+    const after = last >= 0 && figure(words[last].at(-1)), dash = between.trim().length === 1 && '-\u2010\u2011\u2013\u2014\u2212'.includes(between.trim())
+    if (after && figure(word[0]) && (between === ',' || between === '.')) words[last] += between + word
+    else if (after && figure(word[0]) && (between === '/' || dash)) words[last] += '-' + word
+    else if (after && word === 'TO' && blank(between) && blank(runs[k + 1]) && figure(runs[k + 2]?.[0])) { words[last] += '-' + runs[k + 2]; k += 2 }
+    else words.push(word)
+  }
+  return words
+}
 /* words only added: take words away from the longer line until the shorter one is left, each word in its place */
 const grew = (less: string[], more: string[]): boolean => !less.length ||
   (more.length >= less.length && ((less[0] === more[0] && grew(less.slice(1), more.slice(1))) || grew(less, more.slice(1))))
@@ -160,19 +180,43 @@ const less = (x: number[], y: number[]) => {
 
 export function countList(a: L[], b: L[], names?: [Name, Name]): Got {
   const ia = a.map((_, i) => i), ib = b.map((_, j) => j)
-  // Q1, before anything else. `alike`: the lines the two days have in common, copy by copy.
-  const copies = b.map(l => l.text), alike = a.filter(l => { const k = copies.indexOf(l.text); if (k >= 0) copies.splice(k, 1); return k >= 0 }).length
+  // Q1 (D4531), before anything else.
   for (const back of [false, true]) {
-    const [short, long] = back ? [b, a] : [a, b]
-    const may = (x: L, y: L) => x.text === y.text ||
-      (x.words !== null && y.words !== null && x.times.join() === y.times.join() && grew(worded(x.words), worded(y.words)))
-    // every way down the longer day: the next line of the shorter one stands on some later line of it
+    const [short, long] = back ? [b, a] : [a, b], name = names && (back ? [names[1], names[0]] : names)
+    if (short.length > long.length) continue
+    // that line given words (2); or with the same words, a mark or the way a clock is typed changed (1); or not that line (0)
+    const given = (x: L, y: L) => x.words === null || y.words === null || x.times.join() !== y.times.join() ||
+      !grew(worded(x.words), worded(y.words)) ? 0 : worded(y.words).length > worded(x.words).length ? 2 : 1
+    // 1B: "nothing like it anywhere else in that list": no line of the longer day reads the same, has its words apart from clock
+    // times, is it with words added or taken off, or (an in-time) names the formations it names
+    const like = (x: L, y: L) => x.text === y.text || (x.words !== null && x.words === y.words) || given(x, y) > 0 || given(y, x) > 0 ||
+      (!!name && name[0](x) !== null && name[0](x) === name[1](y))
+    const lone = short.map(x => !long.some(y => like(x, y)))
+    const may = (i: number, y: L) => short[i].text === y.text || lone[i] || given(short[i], y) > 0
+    // every way down the longer day: the next line of the shorter one has some later line of it
     const ways = (i: number, from: number): P[][] => i === short.length ? [[]]
-      : long.flatMap((y, j) => j >= from && may(short[i], y) ? ways(i + 1, j + 1).map(rest => [[i, j] as P, ...rest]) : [])
-    const whole = ways(0, 0).filter(way => way.filter(([i, j]) => short[i].text === long[j].text).length === alike)
-    if (!whole.length) continue
-    const seen = new Map(whole.flatMap(way => stories(a, b, back ? way.map(([j, i]): P => [i, j]) : way)).map(s => [s.key, s.alike]))
-    return { n: long.length - alike, order: false, why: 'q1', stories: [...seen].map(([key, alike]) => ({ key, alike })), known: [] }
+      : long.flatMap((y, j) => j >= from && may(i, y) ? ways(i + 1, j + 1).map(rest => [[i, j] as P, ...rest]) : [])
+    const reads = (ls: L[], text: string, from: number) => ls.filter((l, k) => k >= from && l.text === text).length
+    // 2A. Lines that read the same are the same line, but for a line given words whose old words were typed again below it.
+    // an old line that may itself have been given words: some other line of the longer day is it with words added or a mark changed
+    const mayGrow = (x: L) => long.some(y => y.text !== x.text && given(x, y) > 0)
+    const sound = (way: P[]) => way.every(([i, j]) => {
+      // only a mark changed: it leaves none of its old reading below it
+      const marked = short[i].text !== long[j].text && !lone[i] && given(short[i], long[j]) === 1
+      if (marked && reads(long, short[i].text, j + 1) > reads(short, short[i].text, i + 1)) return false
+      // given words, or typed over, it has not come to read exactly like an old line that may itself have been given words
+      return short[i].text === long[j].text || !short.some(x => x.text === long[j].text && mayGrow(x))
+    }) && long.every((y, j) => {
+      // a line that is no old line, though it reads like old lines placed below it: only where the longer day has more of
+      // that reading from here down than there are of those
+      if (way.some(([i, q]) => q === j && short[i].text === y.text)) return true
+      return reads(long, y.text, j) > way.filter(([i, q]) => q > j && short[i].text === y.text).length
+    })
+    const stood = (way: P[]) => way.filter(([i, j]) => short[i].text === long[j].text).length
+    const whole = ways(0, 0).filter(sound), most = Math.max(...whole.map(stood)), best = whole.filter(way => stood(way) === most)
+    if (!best.length) continue
+    const seen = new Map(best.flatMap(way => stories(a, b, back ? way.map(([j, i]): P => [i, j]) : way)).map(s => [s.key, s.alike]))
+    return { n: long.length - most, order: false, why: 'q1', stories: [...seen].map(([key, alike]) => ({ key, alike })), known: [] }
   }
   const base = tests(a, b, ia, ib, names), pairs = (m: M) => [...m.stood, ...m.words, ...m.formed]
   const stand = base[0].stood.length, newOrder = 1 + Math.max(a.length, b.length) - stand

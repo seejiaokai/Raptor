@@ -43,12 +43,13 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
   return { reordered, left: loose(to, gapA), came: loose(from, gapB) }
 }
 
-/* WHICH LINES OF A WAVE ARE THE SAME LINE ON BOTH DAYS (D4530), as places: where it stood, where it stands.
-   FIRST, AND AHEAD OF BOTH TESTS (Q1, his narrow rule): a list that only had words added to lines and lines typed, or
-   only words taken off and lines deleted, is read where it stands (wordsAdded, below). It is asked of the whole list, it
-   holds or it does not, and where it holds nothing else here is asked: so it meets no other rule.
+/* WHICH LINES OF A WAVE ARE THE SAME LINE ON BOTH DAYS (D4531), as places: where it stood, where it stands.
+   FIRST, AND AHEAD OF BOTH TESTS (Q1): a list that kept its order and only had words added to lines, lines typed over
+   where they stand that are like nothing on the other day (1B), and lines typed; or, the days the other way round, words
+   taken off, lines typed over and lines deleted. It is read where it stands (wordsAdded, below). It is asked of the whole
+   list, it holds or it does not, and where it holds nothing else here is asked: so it meets no other rule.
    OTHERWISE THE TWO TESTS say how many, before any place is looked at:
-     - lines that read the same stood, of each reading as many as the day with fewer copies has. Nothing ever parts them;
+     - lines that read the same stood, of each reading as many as the day with fewer copies has. The tests never part them;
      - of the rest, look-alikes (one wording, what `worded` leaves of them) were retimed, of each wording as many as the day
        with fewer of them left has;
      - of what is still left, and only where `formed` is given, two lines naming the same formations, where each day has
@@ -135,8 +136,14 @@ function moved(old: number[], live: number[]): { same: number, far: number } {
   return { same: old.length - gone.length, far }
 }
 /* Q1's words, in the order they stand: every run of letters and figures, in either letter case. A height, a number of
-   aircraft and a callsign's number are words; a mark is none. A word standing twice is two words. */
-const spoken = (words: string) => words.toUpperCase().match(/[\p{L}\d]+/gu) ?? []
+   aircraft and a callsign's number are words; a mark is none. A word standing twice is two words.
+   D4531: A NUMBER WITH A COMMA OR A POINT IN IT, OR A RANGE, IS ONE WORD (1,500 · 5.5 · FL240-260 · 500 - 1000), so a number
+   made another number is a word changed and never a word added: 500 FT made 1,500 FT, FL240 made FL240-260. Only between
+   two figures: a comma or a point; or what joins a range, as the reader of heights joins one (reporting.ts, heights): a
+   dash of any kind, a slash typed tight, or TO. A range reads the same however it is joined. */
+const RANGED = /(\d)(?:\s*[-\u2010\u2011\u2013\u2014\u2212]\s*|\/|\s+TO\s+)(?=\d)/g
+const WORD = /(?:[\p{L}\d]*\d[.,-](?=\d))*[\p{L}\d]+/gu
+const spoken = (words: string) => words.toUpperCase().replace(RANGED, '$1-').match(WORD) ?? []
 /* WORDS ONLY ADDED: strike words out of the longer line and the shorter line's words are left, each in its place. So a
    word changed is not this (HOLD made WX), nor a word typed a second time for another one (1 X VIPER 1 made 1 X VIPER 2),
    nor the same words in another order (1 X F16 / 2 X G550 made 2 X F16 / 1 X G550). */
@@ -145,32 +152,87 @@ const struckFrom = (many: string[], few: string[]) => {
   for (const word of many) if (k < few.length && word === few[k]) k++
   return k === few.length
 }
-/* Q1 (D4530). EVERY LINE OF THE SHORTER DAY STILL STANDS, IN ITS ORDER, ON THE LONGER ONE, each reading exactly the same or
-   with words only added (`grown`); and as many read exactly the same as the two days have in common (`shared`), so that no
-   line is parted from one that reads the same. Then nothing else happened to the list but lines typed (or, the days the
-   other way round, deleted): the lines that read the same stood, each line with words added is that line, and the number
-   is the longer day's lines less those that read the same, the least any count can say.
+/* Q1 (D4531). EVERY LINE OF THE SHORTER DAY HAS ITS OWN LINE ON THE LONGER ONE, GOING DOWN BOTH LISTS AND NEVER BACK UP. On it:
+     - it reads exactly the same: it stood;
+     - or it is that line with words only added (`grown`);
+     - or, 1B, it was typed over: only a line that is like nothing on the longer day (`over`), and then whatever stands there
+       is what came in its place.
+   Every other line of the longer day was typed new (or, the days the other way round, deleted). Then nothing was moved,
+   retimed or swapped, there is no new order, and the number is the longer day's lines less those that stood.
+   2A. A LINE GIVEN WORDS MAY LEAVE ITS OLD WORDS TO A LINE TYPED BELOW IT, AND TO NO OTHER (`bound`). Otherwise lines that
+   read the same are the same line, as in the tests: a line of the longer day that reads exactly like lines of the shorter
+   day still to come is one of them, unless the longer day has more of that reading from there down than the shorter has
+   left. So VL 06:00, RU 07:00 made VL 06:00 WX, RU 07:00, VL 06:00 is the line given WX and one typed; and BUS, TANKER made
+   TANKER, TANKER WX is not this at all (TANKER stood, a line went and one came: the tests' to say). No way that parts no
+   two equal lines is ever refused by it: such a way leaves no copy over.
+   THE OLD WORDS ARE LEFT TO A LINE TYPED NEW, AND TO NO OTHER (`tied`). A line of the longer day that reads exactly like an
+   old line which may itself have been given words (the longer day has a line that is it with words added, or a mark
+   changed) is that old line, or a line typed new below it: never a line given words, never what a line typed over
+   became. So TANKER 0900 WX, TANKER 0900 made TANKER 0900 WX HOLD, TANKER 0900 WX, BUS is not two lines each given a word,
+   the second taking the words the first left; and ST 0600, SQ 322 0930 made ST 0600 WX, ST 0600 is not ST given WX with SQ
+   typed over by its old words. In both the line that reads the same stood, and the tests say what happened. Where no line
+   of the longer day is the old line with words added, the old line can only have stood, and a line to spare that reads
+   like it may be anything: JET, TANKER 0650 made TANKER 0650, TANKER 0650 is JET typed over.
+   A line changed only by a mark leaves none of its old reading below it either (`given`): a mark is not a word.
+   SO WHEREVER THIS SAYS MORE THAN THE TWO TESTS WOULD, A LINE WAS GIVEN WORDS AND ITS OLD WORDS WERE TYPED AGAIN BELOW IT AS A
+   NEW LINE: his 2A, and nothing else. The tests never say fewer than the longer day's lines less the lines the two days
+   share, so this says more only where it parts a line from its copy; the copy is then a line typed new (`tied`), below
+   its old line (`bound`), which was given words (a line typed over is like nothing, so it has no copy).
+   Of the ways there are, the one where the most lines stood: the fewest changes. So a line given words and typed again
+   straight below, with no old line between, is the old line and a new one above it (TANKER 0900 made TANKER 0900 WX,
+   TANKER 0900 is 1). Then the way whose changed lines are the most alike (D3283), then the earlier place.
    It is one table, a cell for each line of the one day against each of the other: most[i][j] is the most lines that can
-   read the same while short[i..] stands in long[j..], or NONE. No memory beyond it and no limit.
-   Given back: where each line of the shorter day stands. Where one could stand in two places
-   (two lines at its time, each with all its words), the way whose lines are the most alike (D3283), then the earlier
-   place. Which of two equal copies stood is not settled by it: pairLines keeps only the places that read differently, the
-   lineup takes the copy the traffic marks take (D3336), and the number is the same whichever it is, since every line of
-   the shorter day stands either way. */
-function wordsAdded(short: string[], long: string[], grown: (i: number, j: number) => boolean, shared: number, like: Like): Place[] | null {
+   stand while short[i..] is placed in long[j..], or NONE. No memory beyond it and no limit.
+   Given back: where each line of the shorter day stands, a line typed over with what came in its place. Which of two equal
+   copies stood is not settled by it: pairLines keeps only the places that read differently, the lineup takes the copy the
+   traffic marks take (D3336), and the number is the same whichever it is, since every line of the shorter day is placed
+   either way. */
+function wordsAdded(short: string[], long: string[], grown: (i: number, j: number) => number, over: boolean[] | null, like: Like): Place[] | null {
   const n = short.length, m = long.length, NONE = -1
   if (n > m) return null
+  // 2A. `until[j]`: the last line of the shorter day that long[j] may still be one of. Counted from the foot: the last line
+  // of a reading on the longer day is the last of that reading on the shorter one, the last but one the last but one.
+  const copies = new Map<string, number[]>(), theirs = new Map<string, number[]>(), until = new Array<number>(m).fill(-1)
+  short.forEach((x, i) => copies.has(x) ? copies.get(x)!.push(i) : copies.set(x, [i]))
+  for (let j = m - 1; j >= 0; j--) {
+    const at = copies.get(long[j])
+    if (!at) continue
+    const below = theirs.get(long[j]) ?? []
+    theirs.set(long[j], [...below, j])
+    if (below.length < at.length) until[j] = at[at.length - 1 - below.length]
+  }
+  const bound = (i: number, j: number) => i <= until[j]
+  // `tied[j]`: long[j] reads exactly like an old line that may itself have been given words: some other line of the longer
+  // day is that old line with words added, or with a mark changed. Then long[j] is the old line or a line typed new, and
+  // no line given words or typed over stands on it. (Where it is not tied, `bound` only saves work: an old line that
+  // cannot have been given words can only stand, so a way that takes its line from it has no end.)
+  const grows = new Map<string, boolean>()
+  const tied = long.map(x => {
+    const at = copies.get(x)
+    if (!at) return false
+    if (!grows.has(x)) grows.set(x, long.some((y, q) => y !== x && grown(at[0], q) > 0))
+    return grows.get(x)!
+  })
+  // Words given (2), or the same words with only a mark, a letter's case or the spelling of a clock changed (1). Only words
+  // given leave a copy of the old reading below: a line that had no word added and reads like a line further down the
+  // longer day, more of them than the shorter day has below it, is that line, and the tests say what happened.
+  const given = (i: number, j: number) => {
+    const how = grown(i, j)
+    if (how !== 1) return how > 0
+    const mine = copies.get(short[i])!
+    return (theirs.get(short[i]) ?? []).filter(q => q > j).length <= mine.length - 1 - mine.indexOf(i)
+  }
   const most = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(NONE))
   most[n].fill(0)
-  const here = (i: number, j: number) => short[i] === long[j] ? 1 : grown(i, j) ? 0 : NONE
+  const here = (i: number, j: number) => short[i] === long[j] ? 1 : !tied[j] && !bound(i, j) && (over?.[i] || given(i, j)) ? 0 : NONE
   const stands = (i: number, j: number) => {
     const same = here(i, j), rest = most[i + 1][j + 1]
     return same === NONE || rest === NONE ? NONE : same + rest
   }
-  for (let i = n - 1; i >= 0; i--) for (let j = m - (n - i); j >= 0; j--) most[i][j] = Math.max(stands(i, j), most[i][j + 1])
-  if (most[0][0] !== shared) return null
-  // The ways that are as good, cell by cell: the line stands here, or this line of the longer day is one typed new.
-  const takes = (i: number, j: number) => stands(i, j) === most[i][j], passes = (i: number, j: number) => most[i][j + 1] === most[i][j]
+  for (let i = n - 1; i >= 0; i--) for (let j = m - (n - i); j >= 0; j--) most[i][j] = Math.max(stands(i, j), bound(i, j) ? NONE : most[i][j + 1])
+  if (most[0][0] === NONE) return null
+  // The ways that are as good, cell by cell: the line is placed here, or this line of the longer day is one typed new.
+  const takes = (i: number, j: number) => stands(i, j) === most[i][j], passes = (i: number, j: number) => !bound(i, j) && most[i][j + 1] === most[i][j]
   // How alike the lines of the best way on from a cell are. Worked out only where some cell has a choice, and only for
   // the cells a best way goes through, last cell first.
   const worth = new Map<number, number>(), key = (i: number, j: number) => i * (m + 1) + j
@@ -211,21 +273,34 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   // What did not stand: of each reading, the copies one day has more of.
   const looseA = without(a, b), looseB = without(b, a)
 
-  // Q1 (D4530), AHEAD OF BOTH TESTS. Words only added and lines typed; or, the days the other way round, words only taken
-  // off and lines deleted. The same clock times, and the words of the one line all in the other, in their order. A line
-  // without words (an empty one) is only ever itself.
+  // Q1 (D4531), AHEAD OF BOTH TESTS. Words only added, lines typed over where they stand and lines typed; or, the days the
+  // other way round, words only taken off, lines typed over and lines deleted. Words added: the same clock times, and the
+  // words of the one line all in the other, in their order. A line without words (an empty one) is never a line given words.
   const times = [a, b].map(list => list.map(x => clocks(x).join()))
   const said = [a.map(worded[0]), b.map(worded[1])].map(list => list.map(words => words === null ? null : spoken(words)))
-  const grown = (few: Side) => (i: number, j: number) => {
+  // 0: not that line. 2: that line with words added. 1: the same words, so only a mark, a letter's case or the way a clock is
+  // typed changed (wordsAdded tells the two apart).
+  const grown = (few: Side) => (i: number, j: number): 0 | 1 | 2 => {
     const [x, y] = few ? [j, i] : [i, j], less = said[few][i], more = said[1 - few][j]
     // D4531 (his 3A): a line that has no clock time is still that line when given words, so no time is asked for here.
-    return less !== null && more !== null && times[0][x] === times[1][y] && struckFrom(more, less)
+    if (less === null || more === null || times[0][x] !== times[1][y] || !struckFrom(more, less)) return 0
+    return more.length > less.length ? 2 : 1
   }
-  const shared = a.length - looseA.length
-  const typed = wordsAdded(a, b, grown(0), shared, like)
+  // 1B (D4531). A LINE TYPED OVER WHERE IT STANDS, WITH NOTHING LIKE IT ANYWHERE ON THE OTHER DAY: nothing there that the
+  // tests or the words-added rule could take it for. No line reads the same, none has its words apart from clock times, none
+  // is it with words added or taken off at the same clock times, and (an in-time) none names the formations it names. So a
+  // line only retimed, moved or swapped is never one, and the tests decide such a list. It is asked of the line typed over
+  // alone, on the day with fewer lines; what came in its place may be like anything. To take 1B out whole: hand wordsAdded
+  // null for `over`, twice.
+  const names = formed ? [a.map(formed[0]), b.map(formed[1])] : null
+  const kin = (i: number, j: number) => a[i] === b[j] || wordsA[i] === wordsB[j] ||
+    (names !== null && names[0][i] !== null && names[0][i] === names[1][j]) || grown(0)(i, j) || grown(1)(j, i)
+  const alone = (side: Side) => side ? b.map((_, j) => !a.some((_x, i) => kin(i, j))) : a.map((_, i) => !b.some((_y, j) => kin(i, j)))
+  const typed = a.length > b.length ? null : wordsAdded(a, b, grown(0), alone(0), like)
   if (typed) return { places: typed, whole: false }
-  const deleted = wordsAdded(b, a, grown(1), shared, (x, y) => like(y, x))
+  const deleted = b.length > a.length ? null : wordsAdded(b, a, grown(1), alone(1), (x, y) => like(y, x))
   if (deleted) return { places: deleted.map(([j, i]): Place => [i, j]), whole: false }
+  const shared = a.length - looseA.length
 
   // THE TESTS. Of what did not stand, what no look-alike is left for on the other day.
   const looseWords = [wordings(looseA, worded[0]), wordings(looseB, worded[1])]
@@ -385,7 +460,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
 /* The lines of a wave and the day's notes: what is left between the same two standing lines pairs one for one, as many
    pairs as there can be, each pair one changed line. In order, and where one side has more the most alike in that order, as
    the traffic marks pair them (D3283): "HELO removed, TANKER 0900 to 0910", never "HELO to TANKER 0910".
-   `same` is where a wave's known lines stand on the two days (sameLines, D4530). One that reads differently is one word to
+   `same` is where a wave's known lines stand on the two days (sameLines, D4531). One that reads differently is one word to
    the lineup, so it stands, a new order is asked of it as of any other line (D4309), and it is one changed line besides.
    One that reads the same keeps its typed word: which of its equal copies stood is then settled as in the marks, by the
    likeness of what is left (D3336), and the number is the same whichever it is. Not so where `whole` says the places are

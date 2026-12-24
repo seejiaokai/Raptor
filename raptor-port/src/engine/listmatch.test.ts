@@ -4,7 +4,7 @@ import * as lineup from './lineup'
 import { match, pairLines, pairOff, replaced, sameLines, type Entry } from './listmatch'
 import * as marks from './trafficmarks'
 
-/* the places alone. Whether they are every line that stood (after a slip, D4530) is asked where it matters, below. */
+/* the places alone. Whether they are every line that stood (after a slip, D4531) is asked where it matters, below. */
 const same = (...args: Parameters<typeof sameLines>) => sameLines(...args).places
 
 const list = (...words: string[]): Entry[] => words.map((word, at) => ({ word, at }))
@@ -63,12 +63,16 @@ it('D4313 the same line, though it reads differently: as many of a wording as th
   expect(words(['a3'], ['a1', 'a2'])).toEqual([[0, 0]])
   // A line without a wording is known only where it reads the same.
   const nothing = () => null
-  expect(same(['a1'], ['b1'], [nothing, nothing])).toEqual([])
+  // CHANGED 24 Dec 26 (D4531, his 1B). It used to expect no place ([]): the two lines were paired later, as what is left over.
+  // It now expects [[0, 0]]: a line typed over where it stands, with nothing like it on the other day, is known in its place.
+  expect(same(['a1'], ['b1'], [nothing, nothing])).toEqual([[0, 0]])
   expect(same(['a1', 'b1'], ['b1'], [nothing, nothing])).toEqual([[1, 0]])
 })
 
 it('D4313 by formation only what the wording leaves, and only where one such line is left on each day', () => {
-  expect(words(['a1', 'b1'], ['a2', 'c1'])).toEqual([[0, 0]])
+  // CHANGED 24 Dec 26 (D4531, his 1B). It used to expect [[0, 0]] alone. b1 is like nothing on the other day, so it is the line
+  // typed over where it stands, and its place is known as well.
+  expect(words(['a1', 'b1'], ['a2', 'c1'])).toEqual([[0, 0], [1, 1]])
   expect(formed(['a1', 'b1'], ['a2', 'c1'])).toEqual([[0, 0], [1, 1]])
   // Two left on either day: nothing says which.
   expect(formed(['a1', 'b1'], ['c1'])).toEqual([])
@@ -85,7 +89,9 @@ it('D4313 which copy is which: the list keeps its order if any choice does that,
   expect(words(['a1', 'b', 'a2'], ['b', 'a3'])).toEqual([[1, 0], [2, 1]])
   expect(words(['a1', 'b', 'a1'], ['a1', 'b', 'a2'])).toEqual([[0, 0], [1, 1], [2, 2]])
   expect(words(['a1', 'b', 'a1'], ['a2', 'b', 'a1'])).toEqual([[0, 0], [1, 1], [2, 2]])
-  expect(words(['x', 'a1'], ['a2', 'y', 'a3'])).toEqual([[1, 2]])
+  // CHANGED 24 Dec 26 (D4531, his 1B). It used to expect [[1, 2]] alone. x is like nothing on the other day, so it is a line typed
+  // over where it stands (by a2, the earlier of the two places), and its place is known as well.
+  expect(words(['x', 'a1'], ['a2', 'y', 'a3'])).toEqual([[0, 0], [1, 2]])
   // A line that reads the same is the same line, before any other of its wording, though the order is new by it.
   expect(words(['a1', 'a2'], ['a2', 'a1'])).toEqual([[0, 1], [1, 0]])
   // CHANGED 24 Dec 26. It used to expect [[1, 0], [0, 1]]: a1 became a3, past a2, in a new order. It now expects a1 gone and
@@ -159,7 +165,7 @@ it('D4166 D4308 the copies that wait are the ones that make the most replacement
   expect(replaced([at('a', 'all', false)], [at('a', 'bane')]).size).toBe(0)
 })
 
-it('D3283 D4313 D4530 in a new order look-alike lines go by the nearest time, and first with first where the times cannot tell', () => {
+it('D3283 D4313 D4531 in a new order look-alike lines go by the nearest time, and first with first where the times cannot tell', () => {
   const like = (a: string[], b: string[]) => same(a, b, [letter, letter], undefined, lineup.alike, clock)
   // The times cannot tell: 150 minutes either way. The most alike pair first (T 0610 with T 0710) would cross them.
   expect(like(['T 0600', 'T 0610', 'S'], ['S', 'T 0710', 'T 0730'])).toEqual([[2, 0], [0, 1], [1, 2]])
@@ -191,7 +197,7 @@ it('D3283 D4313 two retimed lines of one wording never cross, whatever else move
   for (let k = 0; k < 4000; k++) {
     const a = Array.from({ length: 2 + rnd(5) }, line), b = Array.from({ length: 2 + rnd(5) }, line)
     const places = same(a, b, [letter, letter], undefined, lineup.alike)
-    // No clock is handed in, so nothing but their order tells two look-alikes apart (D4530).
+    // No clock is handed in, so nothing but their order tells two look-alikes apart (D4531).
     if (places.some(([i, j]) => places.some(([p, q]) => i < p && j > q))) newOrder++
     const again = places.filter(([i, j]) => a[i] !== b[j])
     for (const [i, j] of again) for (const [p, q] of again) if (a[i][0] === a[p][0] && i < p) expect(j < q, JSON.stringify([a, b])).toBe(true)
@@ -207,7 +213,7 @@ it('D4313 a wording whose lines name different formations counts against "exactl
   expect(formed(['a2', 'b1'], ['c1'])).toEqual([[1, 0]])
 })
 
-it('D4530 after a slip the places are every line that stood, and no equal copy is chosen again', () => {
+it('D4531 after a slip the places are every line that stood, and no equal copy is chosen again', () => {
   const slip: [string[], string[]] = [['T 0900', 'H 1000', 'T 0900', 'T 1100', 'B 1200'], ['J 0900', 'H 1000', 'T 0900', 'H 1000', 'T 1100', 'T 1000']]
   const { places, whole } = sameLines(...slip, [letter, letter], undefined, lineup.alike, clock)
   // The first T 0900 stood, below an H, and the second is let go, as T 1100 alone passed it.
