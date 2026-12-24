@@ -72,3 +72,12 @@ Outside this window you also set up two-step sign-in for the third account and t
 *Either way:* the times are guesses. Your answer only picks the way. I will show you what becomes looser in the safety stop and ask for your yes before building. If Microsoft refuses a removal, you may have to clear up by hand.
 
 **Why A:** less of your time, and the safety stop sees every instruction.
+
+## Found out by ourselves, 24 Dec 26, afternoon (chat 579)
+
+**His words,** after the agent gave him four questions for his IT side and asked whether the practice Teams message on his test account may get buttons and a follow-up question: *"Let's find out all these ourselves?"* The agent's reading, told to him: he does not want his IT side asked what we can find out; and yes, the practice try gets the buttons and a second question, on his test account. **To be written as a ruling by the next chat** (Opus writes, a fresh Opus checks, D4349): it touches D4524 (his IT side is asked), D3402 (the practice Teams message) and D3364 (his work environment: looked at by his own clicks only).
+
+1. **Has the kit's table making been run for real? No,** by the kit's own guide in the copy on his PC (its README, "What has and has not been tested", and its AI guide): making tables, roles and the self-tests were not yet run against a live database; the code is copied from a working app of theirs and made general. A later version may say otherwise. So D4524's small run of the kit, around 25 Jan, is offered to him.
+2. **Can it make a column that numbers itself? No.** Its table maker knows yes/no, whole number, decimal, date, date and time, long text, choice, a link and plain text, and nothing in it names a self-numbering column.
+3. **Which Microsoft cloud? The normal one:** the address of his work Copilot Studio page is the commercial one on Microsoft's page of addresses (https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-gcc). So the Teams flow bot exists there.
+4. **Still open, by his own looks:** whether Teams offers him the Workflows app; whether his workplace's connector rules allow the Copilot Studio connector; whether it has Copilot Credits.
