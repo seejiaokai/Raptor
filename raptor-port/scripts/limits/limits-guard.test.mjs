@@ -1139,7 +1139,7 @@ test('6a9 walk both guard exports with a real Chromium profile, only data and cl
   }
   assert.deepEqual(seen.sort(),Object.keys(calls).sort())
   for(const [name,fn] of Object.entries(services)) {
-    assert.ok(['details','observe','observePlayer','skew','makerLists','confirm','ask'].includes(name),name)
+    assert.ok(['details','observe','observePlayer','skew','makerLists','confirm','ask','tableRead','tableStep'].includes(name),name)
     await probe(()=>fn(name==='makerLists'?true:'A'))
   }
   for(const name of methods) if(name!=='close') await probe(()=>handle[name]('signin'))
