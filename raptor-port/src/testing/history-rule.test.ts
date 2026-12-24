@@ -7,7 +7,7 @@ import { moveMan, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { elogFlush, type ELogRow } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
-import { gradesList, openDates, placeApproved, setBidStates, setCell, setDayAward, setPersonGrade } from '../leavewar/state/store'
+import { absenceDoor, gradesList, openDates, placeApproved, setAbsenceDoor, setBidStates, setCell, setDayAward, setPersonGrade } from '../leavewar/state/store'
 import { leaveInputsAt, postOut } from '../leavewar/sync'
 import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalUndo } from '../undo'
@@ -82,6 +82,30 @@ it('a morning’s leave re-worded, its half not said', () => {
   expect(rules(), 'the filing itself').toEqual([])
   spoil(r => [{ ...r, lbl: r.lbl.replace(' (AM)', '') }]); reword()
   expect(rules()).toEqual([11])
+})
+/* 17: a morning and an afternoon refused in one press. The door is spoiled: it gives one bid for the two, as the war once kept one refused
+   bid for two leaves of one morning (D4510); then none for either */
+describe('two approved leaves refused in one press', () => {
+  const day = [{ personId: P, date: D(15) }]
+  const both = () => {
+    signInAs('saber')
+    for (const [code, remarks] of [['*LL', 'Dentist'], ['LL*', 'Bank']] as const) expect(placeApproved(day, code, { remarks, docIds: [remarks] }).approved).toBe(1)
+    expect(rules(), 'the filing itself').toEqual([])
+  }
+  const door = absenceDoor()
+  afterEach(() => setAbsenceDoor(absenceDoor() === door ? door! : REAL!))
+  let REAL: ReturnType<typeof absenceDoor> = null
+  const refuse = () => expect(setBidStates(day, 'refused').decided).toBe(2)
+  it('a bid each: nothing found', () => { both(); REAL = absenceDoor(); refuse(); expect(rules()).toEqual([]) })
+  it.each([['one bid for the two', 1], ['no bid for either', 2]] as const)('%s', (_what, lost) => {
+    both(); const real = REAL = absenceDoor()!
+    setAbsenceDoor({ ...real, decideApproved: (items, to, dated) => {
+      const gone = real.removeApproved(items.slice(0, lost)), rest = real.decideApproved(items.slice(lost), to, dated)
+      return { ...rest, done: gone.done + rest.done }
+    } })
+    refuse()
+    expect(rules()).toContain(17)
+  })
 })
 /* (Hunter stays 142's; Ranger is 149's from the 16th) */
 describe('a meeting of Hunter and Ranger, and one of ALL AVAIL and Ranger', () => {

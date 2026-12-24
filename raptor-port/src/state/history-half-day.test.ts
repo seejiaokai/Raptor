@@ -9,7 +9,7 @@ import { ELOG, elogClear, elogFlush, rowTouches } from '../engine/editlog'
 import { store } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
 import { stashDrop } from '../engine/weekstash'
-import { changeAbsenceById, clearCells, movableRecords, moveRecords, placeApproved, recordsAt, setBidStates, setCell } from '../leavewar/state/store'
+import { changeAbsenceById, clearCells, clearRecordById, movableRecords, moveRecords, placeApproved, recordsAt, setBidStates, setCell } from '../leavewar/state/store'
 import { leaveInputsAt } from '../leavewar/sync'
 import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
@@ -161,12 +161,15 @@ describe('two leaves of set hours on one morning (D4434)', () => {
     expect(writeInputs(() => { for (const x of leaveInputsAt(P, D(20))) (x as any).remarks = 'Private' })).toBe(true)
     expect(said()).toEqual([['Ranger · LL (08:00–09:00) 20 Jul · remarks', 'Trip', 'Private', [20]], ['Ranger · LL (10:00–11:00) 20 Jul · remarks', 'Trip', 'Private', [20]]])
   })
-  it('both moved in one press, then both sent back: a line each, by its hours', () => {
+  /* (of one half, one goes back at a time: his D4510, until a bid keeps its hours) */
+  it('both moved in one press, then sent back one after the other: a line each, by its hours', () => {
     two()
     expect(moveRecords(movableRecords(at(20)), 1)).toBe('moved')
     expect(said().map(r => r[0])).toEqual(['Ranger · LL (08:00–09:00) moved on the Leave War · 20 Jul → 21 Jul', 'Ranger · LL (10:00–11:00) moved on the Leave War · 20 Jul → 21 Jul'])
     wipe()
-    expect(setBidStates(at(21), 'pending').decided).toBeGreaterThan(0)
+    expect(setBidStates(at(21), 'pending')).toMatchObject({ decided: 1 })
+    expect(clearRecordById(P, D(21), recordsAt(P, D(21)).find(r => r.kind === 'request')!.id)).toBe(true)
+    expect(setBidStates(at(21), 'pending')).toMatchObject({ decided: 1 })
     expect(said().map(r => r[0]).filter(t => /approval taken back/.test(String(t)))).toEqual(['Ranger · LL (08:00–09:00) approval taken back — back to a bid · 21 Jul', 'Ranger · LL (10:00–11:00) approval taken back — back to a bid · 21 Jul'])
   })
 })

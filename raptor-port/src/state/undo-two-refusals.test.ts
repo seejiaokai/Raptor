@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-/* TWO LEAVES OF ONE MORNING, REFUSED ONE AFTER THE OTHER, EACH UNDONE (the walk of 24 Dec 26, W6's H-05). The first Undo was refused, "Leave was
+/* TWO LEAVES OF ONE DAY, REFUSED ONE AFTER THE OTHER, EACH UNDONE (the walk of 24 Dec 26, W6's H-05). The first Undo was refused, "Leave was
    added for Mon 20 Jul after your action", though nobody had added any: the leave the Undo itself brings back was taken for leave added since,
    and every earlier step was out of reach behind it (D148: Undo reverses your own changes; refused only where someone has changed the same
-   thing since). D4093 stands: leave filed SINCE on the hours of the bid still refuses it, in its own words. What the one refused bid keeps of the
-   two remarks is a question of its own, and nothing here asks it. */
+   thing since). D4093 stands: leave filed SINCE on the hours of the bid still refuses it, in its own words.
+   Two leaves of one MORNING are no longer both refused: the second "Refuse" is stopped (D4510, until each keeps its own refused box), so
+   those cases go on with the one that is. */
 import { expect, it } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { deriveActor } from '../command'
@@ -24,27 +25,28 @@ const setHours = (iid: string, s: number, e: number) => expect(writeInputs(() =>
 })).toBe(true)
 
 let ranger: ReturnType<typeof deriveActor>
-/** Saber (admin) refuses Ranger's Dentist (8 to 9) and then his Bank (10 to 11); or a morning and an afternoon, which never met */
-function twoRefused(timed: boolean) {
+/** Saber (admin) refuses Ranger's Dentist (8 to 9), and his Bank (10 to 11) is then stopped; or a morning and an afternoon, both refused */
+function refusals(timed: boolean) {
   signInAs('ranger'); ranger = deriveActor()   /* (asked first: a sign-in empties the Undo list, D148) */
   signInAs('saber'); openDates('2026-07-13', '2026-07-31')
   const day = [{ personId: RANGER, date: MON }]
   placeApproved(day, '*LL', { remarks: 'Dentist' }); placeApproved(day, 'LL*', { remarks: 'Bank' })
   const [a, b] = leaveInputsAt(RANGER, MON).map(x => String(x.iid)) as [string, string]
   if (timed) { setHours(a, 480, 540); setHours(b, 600, 660) }
-  for (const id of [a, b]) expect(changeAbsenceById(RANGER, MON, id, 'refused')).toBeNull()
-  expect(leaves()).toEqual([])
+  expect(changeAbsenceById(RANGER, MON, a, 'refused')).toBeNull()
+  expect(changeAbsenceById(RANGER, MON, b, 'refused')).toBe(timed ? 'Delete the refused LL (AM) first. Then this LL can be refused' : null)
+  expect(leaves()).toEqual(timed ? ['Bank'] : [])
 }
 /** leave of his filed from another device, by Ranger himself, while Saber stays signed in */
 function rangerFiles(s: number, e: number) {
   expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply: () => {
     expect(writeInputs(() => { INPUTS.unshift({ iid: 'later', people: [{ p: RANGER }], type: 'OL', date: 'Jul 20', yr: 2026, s, e, remarks: 'Later' } as any) })).toBe(true)
   } }, { actor: ranger, origin: 'remote' })).toMatchObject({ ok: true })
-  expect(leaves()).toEqual(['Later'])
+  expect(leaves()).toContain('Later')
 }
 
-it.each([['two leaves with set hours, both in the morning', true], ['a morning and an afternoon', false]])('%s: two Undos bring both back, two Redos refuse both again, and Undo again', (_what, timed) => {
-  twoRefused(timed)
+it('a morning and an afternoon: two Undos bring both back, two Redos refuse both again, and Undo again', () => {
+  refusals(false)
   const undoBoth = () => {
     expect(globalUndo(), 'the first Undo').toMatchObject({ ok: true }); expect(leaves()).toHaveLength(1)
     expect(globalUndo(), 'the second Undo').toMatchObject({ ok: true }); expect(leaves()).toEqual(['Bank', 'Dentist'])
@@ -52,8 +54,15 @@ it.each([['two leaves with set hours, both in the morning', true], ['a morning a
   }
   undoBoth()
   for (const n of ['first', 'second']) { const r = globalRedo() as any; expect([n, r.ok, r.reason ?? '']).toEqual([n, true, '']) }
-  expect(leaves()).toEqual([]); expect(refusedBids()).toBeGreaterThan(0)
+  expect(leaves()).toEqual([]); expect(refusedBids()).toBe(2)
   undoBoth()
+})
+it('two leaves with set hours, both in the morning: the second stays approved, and Undo, Redo and Undo again move the first alone', () => {
+  refusals(true)
+  for (const [step, go, left, refused] of [['Undo', globalUndo, ['Bank', 'Dentist'], 0], ['Redo', globalRedo, ['Bank'], 1], ['Undo again', globalUndo, ['Bank', 'Dentist'], 0]] as const) {
+    const r = go() as any
+    expect([step, r.ok, r.reason ?? '', leaves(), refusedBids()]).toEqual([step, true, '', left, refused])
+  }
 })
 it('one of the two refused, undone and redone: the other leave stood all along, so the Redo goes through', () => {
   signInAs('saber'); openDates('2026-07-13', '2026-07-31')
@@ -66,16 +75,20 @@ it('one of the two refused, undone and redone: the other leave stood all along, 
   const r = globalRedo() as any
   expect([r.ok, r.reason ?? '']).toEqual([true, '']); expect(leaves()).toHaveLength(1)
 })
-it.each([['8 to 9, the first one’s hours', 480, 540], ['10 to 11, the hours of the one coming back', 600, 660], ['11 to 12, the morning’s but neither one’s', 660, 720]])('Ranger files leave since, %s: the Undo is refused and says who (D4093)', (_what, s, e) => {
-  twoRefused(true); rangerFiles(s, e)
+/* (the words say what stands in the way: his leave, on the hours of an older refused bid the Undo would leave standing; or, where his leave
+   replaced the very bid this step made, that the bid was changed) */
+const ADDED = 'added leave for Mon 20 Jul', CHANGED = 'changed this'
+it.each([['the morning and the afternoon refused, 8 to 9', false, 480, 540, ADDED], ['…10 to 11', false, 600, 660, ADDED], ['…11 to 12', false, 660, 720, ADDED], ['…2 to 3 in the afternoon, the hours of the one coming back', false, 840, 900, CHANGED],
+  ['the first of two mornings refused, 8 to 9, its own hours', true, 480, 540, CHANGED], ['…11 to 12, the morning’s but not its own', true, 660, 720, CHANGED],
+] as const)('Ranger files leave since, %s: the Undo is refused and says who (D4093)', (_what, timed, s, e, said) => {
+  refusals(timed); rangerFiles(s, e)
   const u = globalUndo()
   expect(u.ok).toBe(false)
-  expect((u as any).reason).toMatch(/^Ranger added leave for Mon 20 Jul after your action — it can’t be undone now\./)
-  expect(leaves(), 'his newer leave stays alone').toEqual(['Later'])
+  expect(String((u as any).reason)).toContain(`Ranger ${said} after your action`)
+  expect(leaves(), 'his newer leave stays, and nothing joins it').toEqual(timed ? ['Bank', 'Later'] : ['Later'])
 })
 it('Ranger files leave since on other hours of the day, 2 to 3 in the afternoon: the Undo goes through and his stays', () => {
-  twoRefused(true); rangerFiles(840, 900)
-  expect(globalUndo()).toMatchObject({ ok: true })
+  refusals(true); rangerFiles(840, 900)
   expect(leaves()).toHaveLength(2)
   expect(globalUndo()).toMatchObject({ ok: true })
   expect(leaves()).toEqual(['Bank', 'Dentist', 'Later'])

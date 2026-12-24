@@ -6,6 +6,10 @@ import type { setBidStates, WhyOf } from '../state/store'
 import { isWeekWhy, PART_CHANGED } from './blockedwords'
 import type { keptByWeek } from './wordskeeper'
 
+/** A RULES' REASON SHOWN BY ITSELF. They carry no last stop, for the sentences they are put into add one; one of two sentences ("Delete the
+ *  refused LL (AM) first. Then this LL can be refused", D4510) needs it. */
+export const aloneWhy = (why: string): string => (why.includes('. ') && !why.endsWith('.') ? `${why}.` : why)
+
 export type Reasons = (why: readonly string[], by: readonly WhyOf[]) => string
 
 export function decidedWords(res: ReturnType<typeof setBidStates>, bid: BidState, kept: ReturnType<typeof keptByWeek>, reasons: Reasons): string {

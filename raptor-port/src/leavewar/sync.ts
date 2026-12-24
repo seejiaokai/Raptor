@@ -348,7 +348,7 @@ function unstampedUnit(x: WarInput): string | null {
 
 /** Install the absence door (wireLeaveWarSync does; tests call it alone). */
 export function installAbsenceDoor(): void {
-  setAbsenceDoor({ approve: doorApprove, decideApproved: doorDecideApproved, removeApproved: doorRemoveApproved, moveApproved: doorMoveApproved, file: doorFile, approveWhy, decideApprovedWhy, approvedBy })
+  setAbsenceDoor({ approve: doorApprove, decideApproved: doorDecideApproved, removeApproved: doorRemoveApproved, moveApproved: doorMoveApproved, file: doorFile, approveWhy, putBackWhys, approvedBy })
   /* who a request's "placed by" / "decided by" names (M4 8.6): the person the running command acts for, as an Input's stamp */
   setActorLookup(stampWho)
   /* THE OPEN DAYS JOIN THE WAR'S PERMISSION (the red team's B8): the permissions module asks, of a member's war record
@@ -677,8 +677,21 @@ function postingOutWhy(personId: string, date: string): string | null {
   if (!from || date < from) return null
   return `He posted out on ${dayMon(from)}: refuse or delete it`
 }
-/* WHY `doorDecideApproved` WOULD SKIP ONE ITEM (the same one body, M4 8.3) */
-function decideApprovedWhy(it: { personId: string; date: string; iid: string }, prot: Set<string> = lockedDates()): string | null {
+/* WHY `doorDecideApproved` WOULD LEAVE EACH OF THESE AS IT IS, null where it goes (the same one body, M4 8.3). Asked once for a
+   whole press, in the press's own order: a leave that goes holds its half for the ones after it. `dated`: the press covers more
+   than one day or one leave, so the words name both. */
+function putBackWhys(items: readonly PutBack[], dated: boolean, prot: Set<string> = lockedDates()): (string | null)[] {
+  const went = new Map<string, RequestRec[]>()
+  return items.map(it => {
+    const day = `${it.personId}|${it.date}`, before = went.get(day) ?? []
+    const out = putBackWhy(it, before, dated, prot)
+    if (typeof out === 'string') return out
+    went.set(day, [...before, out])
+    return null
+  })
+}
+/* …one of them: its reason, or the bid it would become (`before`: the bids that leaves of the day before it in the press become) */
+function putBackWhy(it: PutBack, before: readonly RequestRec[], dated: boolean, prot: Set<string>): string | RequestRec {
   const row = warLeaveRow(it)
   if (!row) return 'No longer there'
   /* A DAY NOW ANOTHER SQUADRON'S (the fix read of the reshape — opus-3 F3; A7, his D2243 Q3): sending approved leave back
@@ -689,13 +702,22 @@ function decideApprovedWhy(it: { personId: string; date: string; iid: string }, 
   if (prot.has(it.date) || inputProtected(row)) return `${shortDate(it.date)} is on a locked week — not changed`
   const contrib = absencesAt(it.personId, it.date).find(c => c.id === it.iid)
   if (!contrib || !warHolding(rawState().wars, it.date)) return 'No longer there'
-  const list = recsAt(warHolding(rawState().wars, it.date)!.recs, it.personId, it.date)
-  /* AS4-002 protects a pending request (including an acknowledged one).
-     Seat A replaces an overlapping refusal when it puts the request back (D4069). */
+  const list = [...recsAt(warHolding(rawState().wars, it.date)!.recs, it.personId, it.date), ...before]
+  /* AS4-002 protects a pending request (including an acknowledged one). */
   const blocking = list.filter((r): r is RequestRec =>
     r.kind === 'request' && r.state !== 'refused' && overlaps(requestWin(r.code), contrib.win))
   if (blocking.length) return `${blocking[0]!.code} request on ${shortDate(it.date)} — decide or clear it before changing the ${contrib.code}`
-  return null
+  /* …AND A REFUSED ONE (his D4510, until the two refused boxes are built). A half keeps one refused bid, so a second leave of it put back
+     would throw the first away with its remark and its files: "Bank" refused after "Dentist" did. Asked by the very test that
+     clears a refused bid (settleRefused), of the half the leave would become, for a bid keeps no hours. New leave over a refused
+     bid never comes here: that one is replaced (D4061, D4069). */
+  const bid: RequestRec = { id: it.iid, kind: 'request', code: notationOf(contrib.code, contrib.win), state: it.to }
+  const held = wouldClear(list, [requestWin(bid.code)])
+  if (!held.length) return bid
+  const names = held.sort((a, b) => requestWin(a.code)[0] - requestWin(b.code)[0]).map(r => codeInWords(r.code)).join(' and ')
+  const then = it.to === 'refused' ? 'be refused' : 'go back to pending', hours = leaveHours(row)
+  return dated ? `Delete the refused ${names} of ${dayMon(it.date)} first. Then the ${hours ? `${contrib.code} ${hours}` : codeInWords(bid.code)} can ${then}`
+    : `Delete the refused ${names} first. Then this ${contrib.code} can ${then}`
 }
 /* who approved a war-approved leave — its Input's placer (D629), by callsign */
 function approvedBy(iid: string): string | null {
@@ -1002,20 +1024,20 @@ function carriedRemark(text: unknown): string {
  *  `lw.decideApproved`, §24): the Input shrinks / splits / goes on those dates,
  *  and a request carrying its remark and moved marks takes its place. Refused
  *  per date where a live request already sits on that time (§24.1). */
-function doorDecideApproved(items: Array<{ personId: string; date: string; iid: string }>, to: RequestState): { done: number; skipped: number; why: string[]; whyOf: Array<{ personId: string; why: string }> } {
+function doorDecideApproved(items: Array<{ personId: string; date: string; iid: string }>, to: RequestState, dated = items.length > 1): { done: number; skipped: number; why: string[]; whyOf: Array<{ personId: string; why: string }> } {
   const why: string[] = []
   /* …and whose each reason is, so a window over several men names each (the fixes' round 3, R3-4) */
   const whyOf: Array<{ personId: string; why: string }> = []
   let skipped = 0
   const cuts = new Map<string, Set<string>>()
   const adds: Array<{ personId: string; date: string; drop: string[]; add: WarRec[] }> = []
-  const sentBack: Array<{ personId: string; date: string; iid: string; rec: RequestRec }> = []
-  const prot = new Set(protectedDates().map(d => labelToISO(d)).filter(Boolean) as string[])
-  for (const it of items) {
+  const sentBack: Array<{ iid: string; rec: RequestRec }> = []
+  const whys = putBackWhys(items.map(it => ({ ...it, to })), dated)
+  for (const [i, it] of items.entries()) {
     const row = warLeaveRow(it)
     const contrib = row ? absencesAt(it.personId, it.date).find(c => c.id === it.iid) : undefined
     if (!row || !contrib || !warHolding(rawState().wars, it.date)) { skipped++; continue }
-    const bad = decideApprovedWhy(it, prot)
+    const bad = whys[i]
     if (bad) { skipped++; why.push(bad); whyOf.push({ personId: it.personId, why: bad }); continue }
     const code = notationOf(contrib.code, contrib.win)
     const rec: RequestRec = {
@@ -1032,7 +1054,7 @@ function doorDecideApproved(items: Array<{ personId: string; date: string; iid: 
       ...(to === 'refused' ? { ...(stampWho() ? { decidedBy: stampWho() } : {}), decidedAt: Date.now() } : {}),
     }
     adds.push({ personId: it.personId, date: it.date, drop: [], add: [rec] })
-    sentBack.push({ ...it, rec })
+    sentBack.push({ iid: it.iid, rec })
     const set = cuts.get(it.iid) ?? new Set<string>()
     set.add(it.date)
     cuts.set(it.iid, set)
@@ -1040,15 +1062,8 @@ function doorDecideApproved(items: Array<{ personId: string; date: string; iid: 
   if (!adds.length) return { done: 0, skipped, why, whyOf }
   if (!cutDates(cuts)) return { done: 0, skipped: skipped + adds.length, why, whyOf }
   lwEditLists(adds)
-  /* each leave's day is now the request that stands for it: its own, or, where two leaves of one half were sent back
-     together and the war kept one, that one (asked after the write, which decides it) */
-  for (const { personId, date, iid, rec } of sentBack) {
-    const war = warHolding(rawState().wars, date)
-    const there = war ? recsAt(war.recs, personId, date).filter((r): r is RequestRec => r.kind === 'request') : []
-    const part = portionOfCode(rec.code), meets = (p: string) => p === part || p === 'full' || part === 'full'
-    const now = there.find(r => r.id === rec.id) ?? there.find(r => meets(portionOfCode(r.code)))
-    if (now) noteBecame(inputRef(iid), bidRef(now.id))
-  }
+  /* each leave's day is now the request that stands for it, its own (a second of one half was stopped above) */
+  for (const { iid, rec } of sentBack) noteBecame(inputRef(iid), bidRef(rec.id))
   refreshAbsencesAndRepaint()
   return { done: adds.length, skipped, why, whyOf }
 }

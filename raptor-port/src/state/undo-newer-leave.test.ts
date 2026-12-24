@@ -39,16 +39,25 @@ const rangerDoes = (apply: () => void) => expect(commitAs({ type: 'inputs.batch'
 const filed = (iid: string, remarks: string, s: number, e: number, date = 'Jul 20') => { INPUTS.unshift({ iid, people: [{ p: RANGER }], type: 'OL', date, yr: 2026, s, e, remarks } as any) }
 const his = (remarks: string) => INPUTS.find(x => x.remarks === remarks) as any
 const THREE: [string, number, number][] = [['Dentist', 480, 540], ['Bank', 560, 600], ['School', 620, 660]]
+/* (one leave of a half keeps a refused bid; the next of it is stopped: D4510) */
+const TWO_HALVES: [string, number, number][] = [['Dentist', 480, 540], ['Shop', 840, 900]]
 
 describe('leave his own Undo brought back is not leave filed since (D148)', () => {
-  it('three leaves of one morning refused in turn: three Undos bring all back, and three Redos refuse them again', () => {
-    approved(...THREE); for (const [n] of THREE) refuse(n)
-    expect([leaves(), refused()]).toEqual([[], 1])
+  it('three leaves of one morning: the first is refused, the others stopped; its Undo brings it back and its Redo refuses it again', () => {
+    approved(...THREE); refuse('Dentist')
+    for (const n of ['Bank', 'School']) expect(changeAbsenceById(RANGER, MON, idOf(n), 'refused')).toMatch(/^Delete the refused LL \(AM\) first\. /)
+    expect([leaves(), refused()]).toEqual([['Bank', 'School'], 1])
+    expect(answer(globalUndo())).toEqual(GOES); expect(leaves()).toEqual(['Bank', 'Dentist', 'School'])
+    expect(answer(globalRedo())).toEqual(GOES); expect([leaves(), refused()]).toEqual([['Bank', 'School'], 1])
+  })
+  it('a morning and an afternoon of set hours refused in turn: two Undos bring both back, and two Redos refuse them again', () => {
+    approved(...TWO_HALVES); for (const [n] of TWO_HALVES) refuse(n)
+    expect([leaves(), refused()]).toEqual([[], 2])
     const said: unknown[] = []
-    for (let i = 0; i < 3; i++) said.push(['Undo', ...answer(globalUndo())])
-    expect(leaves()).toEqual(['Bank', 'Dentist', 'School'])
-    for (let i = 0; i < 3; i++) said.push(['Redo', ...answer(globalRedo())])
-    expect(said).toEqual([...Array(3).fill(['Undo', ...GOES]), ...Array(3).fill(['Redo', ...GOES])])
+    for (let i = 0; i < 2; i++) said.push(['Undo', ...answer(globalUndo())])
+    expect(leaves()).toEqual(['Dentist', 'Shop'])
+    for (let i = 0; i < 2; i++) said.push(['Redo', ...answer(globalRedo())])
+    expect(said).toEqual([...Array(2).fill(['Undo', ...GOES]), ...Array(2).fill(['Redo', ...GOES])])
     expect(leaves()).toEqual([])
   })
 })
@@ -73,15 +82,16 @@ describe('leave that stood all along and was only re-worded is not leave filed s
 
 describe('leave filed, moved or made longer onto the hours since still refuses it, by name (D4093)', () => {
   const BY_NAME = [false, expect.stringMatching(/^Ranger added leave for Mon 20 Jul after your action/)]
-  it('three refused in turn, the last undone; Ranger files 11 to 12 since: the second Undo is refused', () => {
-    approved(...THREE); for (const [n] of THREE) refuse(n)
-    expect(globalUndo()).toMatchObject({ ok: true }); expect(leaves()).toEqual(['School'])
+  it('two refused in turn, the last undone; Ranger files 11 to 12 since: the second Undo is refused', () => {
+    approved(...TWO_HALVES); for (const [n] of TWO_HALVES) refuse(n)
+    expect(globalUndo()).toMatchObject({ ok: true }); expect(leaves()).toEqual(['Shop'])
     rangerDoes(() => filed('later', 'Later', 660, 720))
-    expect(answer(globalUndo())).toEqual(BY_NAME)
-    expect(leaves()).toEqual(['Later', 'School'])
+    /* (his leave replaced the very bid this step made: the words say it was changed) */
+    expect(answer(globalUndo())).toEqual([false, expect.stringMatching(/^Ranger changed this after your action/)])
+    expect(leaves()).toEqual(['Later', 'Shop'])
   })
-  it('two refused; leave of his that stood on the Tuesday is moved onto that morning since: the Undo is refused', () => {
-    approved(['Dentist', 480, 540], ['Bank', 600, 660]); refuse('Dentist'); refuse('Bank')
+  it('a morning and an afternoon refused; leave of his that stood on the Tuesday is moved onto that morning since: the Undo is refused', () => {
+    approved(...TWO_HALVES); for (const [n] of TWO_HALVES) refuse(n)
     rangerDoes(() => filed('later', 'Later', 600, 660, 'Jul 21')); rangerDoes(() => { his('Later').date = 'Jul 20' })
     expect(answer(globalUndo())).toEqual(BY_NAME)
   })

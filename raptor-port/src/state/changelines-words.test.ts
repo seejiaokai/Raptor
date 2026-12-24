@@ -414,7 +414,7 @@ describe('an input handed over, and leave of set hours', () => {
     expect(ELOG.rows.filter(x => WORDY.test(x.lbl)).map(x => x.sub)).toEqual(['dusk'])
     expect(idsOf(INPUTS.find(x => x.iid === r.iid) as any)).toEqual(['dusk'])
   })
-  it.each([['with a file added', ['z']], ['with nothing typed', []]])('two leaves of set hours in one morning refused together, %s: the remark the one bid dropped is told, the one it kept is not', (_what, docs) => {
+  it.each([['with a file added', ['z']], ['with nothing typed', []]])('two leaves of set hours in one morning refused together, %s: the first is refused with its own remark, the second stays approved, and no remark is told (D4510)', (_what, docs) => {
     signInAs('saber')
     place([20], '*LL', { remarks: 'Dentist' })
     const id = leaveInputsAt(P, D(20))[0]!.iid
@@ -425,9 +425,10 @@ describe('an input handed over, and leave of set hours', () => {
     })).toBe(true)
     wipe()
     decide([20], 'refused', typed('', undefined, [...docs]))()
-    /* (it once said nothing, the pair being a guess; the refusal itself says which bid now stands for each — D263) */
-    expect(recordsAt(P, D(20)).filter(r => r.kind === 'request').map(r => (r as any).remarks)).toEqual(['Bank'])
-    expect(said().filter(x => x[0] === 'remarks')).toEqual([['remarks', 'Dentist', 'Bank']])
+    /* (one bid once stood for both, and "Dentist → Bank" was told of it) */
+    expect(recordsAt(P, D(20)).filter(r => r.kind === 'request').map(r => (r as any).remarks)).toEqual(['Dentist'])
+    expect(leaveInputsAt(P, D(20)).map(r => r.remarks)).toEqual(['Bank'])
+    expect(said().filter(x => x[0] === 'remarks')).toEqual([])
   })
   it('two meetings of one man with the same remark, changed in one save: a line each', () => {
     signInAs('saber')

@@ -24,6 +24,7 @@ import { LEAVE_WORDS_REFUSED, LeaveWords, ReqWordsRows, type FlushRef } from './
 import { draftOf, patchOf, runEnd, type ReqDraft } from './reqdraft'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { decideLook } from './bidhelpers'
+import { aloneWhy } from './decidedwords'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import { askSheet, sheetCountAsks } from './sheetask'
@@ -269,7 +270,7 @@ export function DayListSheet({
   const act = (fn: () => boolean | string | null | number, fail = "Couldn’t change that") => {
     const r = fn()
     if (r === false || r === 0) setMsg(fail)
-    else if (typeof r === 'string') setMsg(r)
+    else if (typeof r === 'string') setMsg(aloneWhy(r))
     else setMsg('')
   }
 

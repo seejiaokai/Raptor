@@ -62,12 +62,12 @@ describe.each(['Dentist', 'Bank'] as const)('two leaves of one day refused in on
     refuse(20, typed('Private'))
     expect(told('remarks').sort()).toEqual([['Bank', 'Private', P, [20]], ['Dentist', 'Private', P, [20]]])
   })
-  it('both in the morning: one bid stands, and the remark it dropped is told', () => {
+  it('both in the morning: the one that starts first is refused, the other stays approved, and nothing is told of either’s words (D4510)', () => {
     twoLeaves(first, MORNING, ['Dentist', 'Bank'])
     refuse(20)
-    expect(bids(20)).toHaveLength(1)
-    const kept = bids(20)[0].remarks as string, gone = kept === 'Bank' ? 'Dentist' : 'Bank'
-    expect(told('remarks')).toEqual([[gone, kept, P, [20]]])
+    expect(bids(20).map(r => [r.remarks, r.docIds])).toEqual([['Dentist', ['Dentist']]])
+    expect(leaveInputsAt(P, D(20)).map(r => r.remarks)).toEqual(['Bank'])
+    expect([told('remarks'), told('documents')]).toEqual([[], []])
   })
 })
 

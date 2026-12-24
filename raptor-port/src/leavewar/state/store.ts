@@ -3044,8 +3044,9 @@ export interface AbsenceDoor {
   /** Turn requests into Inputs (design §5.2 `lw.approve`). Carry this press's till choice
    *  even when the bid no longer stores it because it matches the default (D953). */
   approve(items: Array<{ personId: string; date: string; recId: string }>, chose?: { till?: boolean }): { done: number; skipped: number; why: string[]; whyOf?: WhyOf[] }
-  /** un-approve approved leave back into a request of `to` (`lw.decideApproved`) */
-  decideApproved(items: Array<{ personId: string; date: string; iid: string }>, to: RequestState): { done: number; skipped: number; why: string[]; whyOf?: WhyOf[] }
+  /** un-approve approved leave back into a request of `to` (`lw.decideApproved`); `dated` as `putBackWhys` has it, more than one item
+   *  otherwise */
+  decideApproved(items: Array<{ personId: string; date: string; iid: string }>, to: RequestState, dated?: boolean): { done: number; skipped: number; why: string[]; whyOf?: WhyOf[] }
   /** delete approved leave days (`lw.removeApproved`) */
   removeApproved(items: Array<{ personId: string; date: string; iid: string }>): { done: number; skipped: number; why: string[] }
   /** slide approved leave days by `delta` (`lw.moveApproved`); null = clear, else the refusal */
@@ -3056,11 +3057,14 @@ export interface AbsenceDoor {
   /** M4 (Approvals' one writer, B8): the reason `approve` would skip this one item — a locked week, leave or a medical
    *  already there — asked BEFORE anything is written, so no inner refusal ever sinks the whole command; null when it would go */
   approveWhy?(it: { personId: string; date: string; recId: string }): string | null
-  /** …and the reason `decideApproved` would skip it */
-  decideApprovedWhy?(it: { personId: string; date: string; iid: string }): string | null
+  /** …and the reason `decideApproved` would leave each of these as it is, null where it goes: asked for a whole press at once, in its
+   *  order, since one that goes may stop a later one. `dated`: the press covers more than one day or one leave */
+  putBackWhys?(items: readonly PutBack[], dated: boolean): (string | null)[]
   /** who approved a war-approved leave (the Input's placer, by callsign) — "Already approved by Hex" */
   approvedBy?(iid: string): string | null
 }
+/** one approved leave's day a press would make a request again */
+export interface PutBack { personId: string; date: string; iid: string; to: RequestState }
 /** one reason the door gave, and the man it is about (the fixes' round 3, R3-4: a window over several men names each) */
 export interface WhyOf { personId: string; why: string }
 /* the reasons by man, each once */
@@ -4161,7 +4165,8 @@ function warLeavesAt(personId: string, date: string): Contrib[] {
   return absencesAt(personId, date).filter(a => absenceMovable(personId, date, a.id))
 }
 
-/** …AND THOSE A REFUSE OF THE DAY SENDS BACK TO A REQUEST: none while the day shows a bid, since the decision is that bid's. */
+/** …AND THOSE A REFUSE OF THE DAY SENDS BACK TO A REQUEST, in the order they start (where one stops another, D4510, the earlier goes):
+ *  none while the day shows a bid, since the decision is that bid's. */
 function putBackAt(personId: string, date: string): Contrib[] {
   if (liveRequestsOn(listAt(personId, date), 'full').length || mainAt(personId, date)?.kind === 'request') return []
   return warLeavesAt(personId, date)
@@ -4169,8 +4174,9 @@ function putBackAt(personId: string, date: string): Contrib[] {
 /** WHAT A REFUSE OF THESE DAYS WOULD SEND BACK, asked before anything is written (D4338: a bid holds 20 files, so a leave
  *  holding more must be told first). Leaves the door itself would refuse are left out: its own reason is the one to say. */
 export function putBackOn(cells: readonly { personId: string; date: string }[]): Array<{ personId: string; date: string; iid: string }> {
-  return cells.flatMap(({ personId, date }) => putBackAt(personId, date).map(a => ({ personId, date, iid: a.id })))
-    .filter(it => !DOOR?.decideApprovedWhy?.(it))
+  const items = cells.flatMap(({ personId, date }) => putBackAt(personId, date).map(a => ({ personId, date, iid: a.id })))
+  const whys = DOOR?.putBackWhys?.(items.map(it => ({ ...it, to: 'refused' })), false)
+  return items.filter((_, i) => !whys?.[i])
 }
 
 /* A DAY'S APPROVED HALVES HANDED TO THE ABSENCE DOOR, asked again of the day once the door has run. IN DAYS, as a Delete has
@@ -4369,7 +4375,7 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
     part = [...doneDays].some(k => stillDays.has(k))
     refused = Math.min(why.length, still.size)
     if (toUnapprove.items.length) {
-      const r = DOOR ? DOOR.decideApproved(toUnapprove.items, bid as RequestState) : { done: 0, skipped: toUnapprove.items.length, why: [] }
+      const r = DOOR ? DOOR.decideApproved(toUnapprove.items, bid as RequestState, cells.length > 1 || toUnapprove.items.length > 1) : { done: 0, skipped: toUnapprove.items.length, why: [] }
       const d = toUnapprove.count()
       part ||= d.part
       decided += d.leavesGone; skipped += d.leavesLeft; refused += Math.min(r.why.length, d.leavesLeft)
@@ -4615,9 +4621,14 @@ export function clearRecords(recs: readonly MoveRec[]): RangeWrite & { why: stri
   return { written, skipped, why: [...new Set(why)] }
 }
 
-/** why the rules refuse this line's decision, or null when it would go through (asked before anything is written) */
-export function decideWhy(line: DecideLine): string | null {
+/* a line's parts that are approved leave it would send back to a request */
+const putBacksOf = ({ personId, parts, to }: DecideLine): PutBack[] => (to === 'approved' ? []
+  : parts.filter(p => p.state === 'approved').map(p => ({ personId, date: p.date, iid: p.iid!, to })))
+/** why the rules refuse this line's decision, or null when it would go through (asked before anything is written). `earlier`: what the
+ *  lines before it in the same press send back; `dated`: the press covers more than one day or one leave */
+export function decideWhy(line: DecideLine, earlier: readonly PutBack[] = [], dated = line.parts.length > 1): string | null {
   const { personId, to } = line
+  const whys = DOOR?.putBackWhys?.([...earlier, ...putBacksOf(line)], dated).slice(earlier.length) ?? []
   for (const p of line.parts) {
     if (p.state === to) continue
     if (to === 'approved') {
@@ -4631,7 +4642,7 @@ export function decideWhy(line: DecideLine): string | null {
        never as a locked week (the reshape walk's W2-F3). Delete is the way out, and is never refused. */
     if (notThisWarsDay(personId, p.date)) return NOT_SAVED
     if (p.state === 'approved') {
-      const why = DOOR?.decideApprovedWhy?.({ personId, date: p.date, iid: p.iid! })
+      const why = whys.shift()
       if (why) return why
       continue
     }
@@ -4652,10 +4663,13 @@ export function decideWhy(line: DecideLine): string | null {
  *  answering for itself (see above). Admin only, at any time (`canDecide`; D1177). */
 export function decideRequests(lines: readonly DecideLine[]): DecideOutcome[] {
   if (!canDecide(state.role)) return lines.map(() => ({ kind: 'refused', why: 'Only an admin decides leave' }))
+  const earlier: PutBack[] = []
   const out: DecideOutcome[] = lines.map(line => {
     for (const p of line.parts) { const s = staleWhy(line.personId, p); if (s) return { kind: 'stale', why: s } }
-    const why = decideWhy(line)
-    return why ? { kind: 'refused', why } : { kind: 'done', parts: line.parts }
+    const why = decideWhy(line, earlier, lines.length > 1 || line.parts.length > 1)
+    if (why) return { kind: 'refused', why }
+    earlier.push(...putBacksOf(line))
+    return { kind: 'done', parts: line.parts }
   })
   const go = lines.map((l, i) => ({ l, i })).filter(x => out[x.i]!.kind === 'done' && x.l.parts.some(p => p.state !== x.l.to))
   if (!go.length) return out

@@ -136,7 +136,7 @@ describe('Opus scenario — overnight leave and back-to-back leave', () => {
   })
 })
 
-describe('Codex AS4-002 — un-approving protects a live request and replaces a refusal (D4069)', () => {
+describe('Codex AS4-002 — un-approving never overwrites a stored request, waiting or refused (D4510)', () => {
   function prepare(state: 'pending' | 'refused') {
     setRole('admin'); setCell('ammo', '2026-02-10', 'LL'); closeBidding()
     setBidState('ammo', '2026-02-10', 'approved')
@@ -154,13 +154,12 @@ describe('Codex AS4-002 — un-approving protects a live request and replaces a 
       expect(lwRows('ammo')).toHaveLength(1)
     }
   })
-  it.each(['pending', 'refused'] as const)('putting approved leave back as %s replaces the refused request', to => {
+  /* (his D4510: until a refused bid keeps its hours, a second one of the same half is stopped, as in the live app) */
+  it.each([['pending', 'go back to pending'], ['refused', 'be refused']] as const)('a refused request on that time blocks "%s" too, and stands', (to, words) => {
     const iid = prepare('refused')
-    expect(changeAbsenceById('ammo', '2026-02-10', iid, to)).toBeNull()
-    expect(lwRows('ammo')).toHaveLength(0)
-    const left = recsAt('ammo', '2026-02-10')
-    expect(left).toMatchObject([{ kind: 'request', code: 'LL', state: to }])
-    expect(left[0]!.id).not.toBe('old-ref')
+    expect(changeAbsenceById('ammo', '2026-02-10', iid, to)).toBe(`Delete the refused OIL first. Then this LL can ${words}`)
+    expect(lwRows('ammo')).toHaveLength(1)
+    expect(recsAt('ammo', '2026-02-10')).toMatchObject([{ id: 'old-ref', state: 'refused' }])
   })
 })
 

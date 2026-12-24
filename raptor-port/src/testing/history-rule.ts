@@ -49,6 +49,11 @@
    14 which part      a line about leave names a part of the day that leave has, its hours where they were set (D4434); its row
                       keeps the part it says; its tap goes to the leave of that part; and a row about anything else keeps no part
    15 a bid gone      a waiting bid that went, and became nothing, is marked as gone, by its code (D1460, D1480)
+   17 one to one      in a decision of the Leave War each approved leave put back is a bid of its own, with its own remark, till tick and
+                      files, or what the same press changed them to and told; and a refused bid that stood stands after it, or became
+                      something. After ANY command, Undo or Redo no half of a day holds two bids. A refused bid that goes some other way
+                      is told of on its day, or its own man cleared it; in an Undo or a Redo, it is one the step itself brought or
+                      took. So no refusal is lost to another (D4510)
 
    Not here: how many times the writer looks at the list and at the days (state/history-cost.test.ts counts those). */
 import { afterEach, beforeAll, beforeEach } from 'vitest'
@@ -370,6 +375,24 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   /* 15 — a waiting bid that went, and became nothing, is marked as gone, by its code: his own window strikes it by that alone (D1460, D1480) */
   if (env.actor?.personId != null) for (const h of B) if (h.bid && h.known && h.bid.state === 'pending' && NEXT.get(h)!.size === 1 && !refs.has(h.ref)
     && !linesOf(h.man).some(r => at(r, h.run[0]) && r.itype === h.bid.code && (r.fld === 'deleted' || r.fld === 'withdrawn'))) say(15, `${name(h.man)}'s ${h.bid.code} of ${h.run[0]} is gone, and no line is marked so`)
+  /* 17 — asked of the saved records alone: the leave a day of his has no more, against the bids it did not have before. (With nobody signed
+     in it is a test working the war by itself: its world, put back between two tests outside any command, is met by the next one) */
+  if (/^lw\.decide/.test(env.type) && env.actor?.personId != null) for (const man of new Set(B.filter(h => h.says.lw).map(h => h.man))) for (const d of new Set([...B, ...A].filter(h => h.man === man).flatMap(h => h.run))) {
+    const fresh = A.filter(h => h.bid && h.man === man && on(h, d) && !B.some(b => b.ref === h.ref))
+    const back = B.filter(h => !h.bid && h.man === man && on(h, d) && h.says.lw && m.I.isLeave(h.kind) && !A.some(a => !a.bid && a.man === man && on(a, d) && (a.ref === h.ref || NEXT.get(h)!.has(a.ref))))
+    const same = (h: Hold, x: Hold) => m.W.docSet(h.says).slice(0, 20).every(f => m.W.docSet(x.says).includes(f)) && m.W.WORDS.filter(w => w.name !== 'documents')
+      .every(w => w.read(h.says) === w.read(x.says) || said.some(r => word(r) === w && r.sub === man && r.from === w.read(h.says) && r.to === w.read(x.says)))
+    for (const h of back) {
+      const i = fresh.findIndex(x => same(h, x))
+      if (i < 0) say(17, `${name(man)}'s ${h.looks} of ${d} was put back, and no bid of its own stands for it`)
+      else fresh.splice(i, 1)
+    }
+  }
+  bad.push(...twoOnAHalf(env))
+  for (const h of B) if (h.bid?.state === 'refused' && h.known && !refs.has(h.ref) && NEXT.get(h)!.size === 1) {
+    if (/^lw\.decide/.test(env.type)) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went in a decision, and became nothing`)
+    else if (env.actor?.personId != null && String(env.actor.personId) !== h.man && !mine.some(r => r.sect === 'abs' && at(r, h.run[0]) && names(r, h.man) && /replaced|deleted|removed|taken|kind changed|added|moved/.test(r.lbl))) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went, and no line says so`)
+  }
   /* 6 — of one man's line a command and one about the whole of an input, the squadron in view's own */
   const inView = (r: ELogRow) => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r)
   for (const one of [mine.find(r => !r.all && inView(r)), mine.find(r => r.all && inView(r))]) {
@@ -407,10 +430,25 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   return bad
 }
 
+/* 17 — the bids of a man's day, after a command and after its Undo: never two on one half */
+const bidsOf = (x: unknown): any[] => (Array.isArray(x) ? x : []).filter(r => r?.kind === 'request')
+const refusedIds = (x: unknown): string[] => bidsOf(x).filter(r => r.state === 'refused').map(r => String(r.id))
+function twoOnAHalf(env: CommitEnvelope): string[] {
+  const half = (r: any) => (String(r.code).startsWith('*') ? 'am' : String(r.code).endsWith('*') ? 'pm' : '')
+  return env.changes.filter(c => c.collection === 'lw.cell').flatMap(c => bidsOf(c.after).flatMap((r, i, all) => all.slice(i + 1).filter(q => !half(r) || !half(q) || half(r) === half(q))
+    .map(q => `rule 17: ${c.id} holds two bids of one half: ${r.code} ${r.state} and ${q.code} ${q.state}`)))
+}
+/* …the refused bids each command brought or took, by its step */
+const REFUSED = new Map<string, Set<string>>()
+
 /* 5 — his (D3461): a change and its Undo meet in one list */
 function checkRestore(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const rv = rows.filter(r => r.rv), steps = rv[0]?.steps ?? (env.causedBy == null ? [] : [m.E.elogStepId(env.causedBy)])
-  const told = m.E.elogStepUnits(steps), bad: string[] = []
+  const told = m.E.elogStepUnits(steps), bad: string[] = twoOnAHalf(env)
+  const its = [...steps, ...(env.causedBy == null ? [] : [m.E.elogStepId(env.causedBy)])].map(s => REFUSED.get(s))
+  if (its.some(Boolean)) for (const c of env.changes) if (c.collection === 'lw.cell') for (const id of refusedIds(c.before)) {
+    if (!bidsOf(c.after).some(r => String(r.id) === id) && !its.some(s => s?.has(id))) bad.push(`rule 17: a refused bid of ${c.id} went in an Undo or a Redo whose step never touched it`)
+  }
   /* (a cell with waiting bids more on one side, and all else as it stood) */
   const list = (x: unknown): any[] => (Array.isArray(x) ? x : [])
   const adds = (x: any[], y: any[]) => y.length > x.length && x.every(r => y.some(q => JSON.stringify(q) === JSON.stringify(r))) && y.every(q => x.some(r => r.id === q.id) || (q.kind === 'request' && q.state === 'pending'))
@@ -444,10 +482,11 @@ beforeAll(async () => {
     if ((env.origin !== 'user' && env.origin !== 'restore') || !m.W.changeLinesOn()) return
     /* (its lines are kept among its last effects: asked after them) */
     C.deferEffect(() => { C.deferEffect(() => {
+      if (env.origin === 'user') REFUSED.set(m.E.elogStepId(env.seq), new Set(env.changes.filter(c => c.collection === 'lw.cell').flatMap(c => [...refusedIds(c.before), ...refusedIds(c.after)])))
       const rows = KEPT.get(env) ?? [], bad = env.origin === 'user' ? checkCommand(m, env, rows) : checkRestore(m, env, rows)
       for (const b of bad) FAILS.push(`[history-rule] ${env.type} — ${b}`)
     }) })
   })
 }, 60_000)
-beforeEach(() => { FAILS.length = 0; TOLD.length = 0; MADE_UP = false; NOT_THE_APPS = null; KEPT = new WeakMap() })
+beforeEach(() => { FAILS.length = 0; TOLD.length = 0; REFUSED.clear(); MADE_UP = false; NOT_THE_APPS = null; KEPT = new WeakMap() })
 afterEach(() => { if (FAILS.length) { const all = FAILS.splice(0); throw new Error(`${all.slice(0, 8).join('\n')}${all.length > 8 ? `\n… and ${all.length - 8} more` : ''}`) } })

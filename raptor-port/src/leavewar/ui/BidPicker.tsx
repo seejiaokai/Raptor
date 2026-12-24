@@ -21,7 +21,7 @@ import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
 import { noSansFrom, outcomeLine, outcomeOffered } from './outcomewords'
 import { postingDim, usePostingChoice } from './usePostingChoice'
-import { decidedWords } from './decidedwords'
+import { aloneWhy, decidedWords } from './decidedwords'
 import '../../ui/postout.css'
 import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deletableRecords, fileStraight, FILED_STRAIGHT, leaveRunAt, placeApproved, decidableIn, defaultAwardHalf, deletableIn, getState, grantOilDays, heldRunAt, MAX_GIVEN_BY, MAX_REASON, movableRecords, setBidStates, setCell, setCellRange, setRequestWords, tooManyIfPlaced, type DecideTo, type LeaveRun, type MoveRec, type RangeWrite, type Stopped } from '../state/store'
 import { LeaveWords, ReqWordsRows } from './ReqWords'
@@ -462,7 +462,7 @@ export function BidPicker({
     if (decided > 0) return setMoveErr(decidedWords(res, bid, bid !== 'approved' && why.some(isWeekWhy) ? keptByWeek(asked) : null, w => w.join('. ')))
     /* the rules' own reason where they gave one — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it (the
        fixes' M5, D1436) */
-    setMoveErr(byWeek(asked, why) ?? why[0] ?? (span
+    setMoveErr(byWeek(asked, why) ?? (why[0] && aloneWhy(why[0])) ?? (span
       ? 'None of those days holds a bid this screen can decide.'
       : 'That could not be recorded — this day is not this screen’s to decide.'))
   }
