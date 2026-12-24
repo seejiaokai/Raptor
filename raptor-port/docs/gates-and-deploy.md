@@ -253,7 +253,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   files) — the typecheck is `npx tsc --noEmit -p tsconfig.app.json` — in a checkout with no `node_modules` (a fresh worktree)
   `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm run pc -- ci` first and read no `npx` failure as the
   project's until the tool is its own (8 Nov 26); `git worktree add` of an OLD commit fails on this repo
-  (long picture names) — to serve the build before a change, `git archive <commit> raptor-port/src …` into a short path
+  (long picture names) — to serve the build before a change, `git archive <commit> raptor-port/src …` into
+  `D:/raptor-work/<chat>/<short name>` (D3373; deleted once the job is live, `docs/codex-guide.md` step 6)
   and junction `node_modules` (PowerShell's `New-Item -ItemType Junction -Path <copy>\node_modules -Target <checkout>\node_modules`;
   `cmd //c mklink //J` was refused in helpers' shells, 31 Oct 26); `codex exec` started in the background waits on its input for ever — end the command with
   `< /dev/null` (the reader's whole recipe: `docs/codex-guide.md`, "Reading a commit that is not the branch head").

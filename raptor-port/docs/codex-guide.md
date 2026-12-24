@@ -28,8 +28,9 @@ script is built, in Git Bash:
 Prepare one folder per blind reader under the job's D folder. For comparisons take the patch between the
 named commits and check its paths against their changes. Never include working edits.
 
-1. **Export without the pictures**, from the repo root, into a new, empty folder at a short absolute path outside the
-   checkout — `<copy>` names it in every step below; stop if it already holds files: `mkdir -p <copy> && git archive
+1. **Export without the pictures**, from the repo root, into a new, empty folder at
+   `D:/raptor-work/<chat>/<short name>`, never loose at the top of D (D3373; 75 copies lay there by 25 Dec 26, and
+   `.claude/hooks/copy-place-guard.mjs` now refuses it) — `<copy>` names it in every step below; stop if it already holds files: `mkdir -p <copy> && git archive
    <commit> -- . ':(exclude,glob)**/*.png' ':(exclude,glob)**/*.jpg' ':(exclude,glob)**/*.gif'
    ':(exclude,glob)**/*.mp4' ':(exclude,glob)**/*.webm' | tar -x -C <copy>` — seconds; the whole tree ran past five
    minutes (19 Nov 26).
@@ -58,7 +59,11 @@ named commits and check its paths against their changes. Never include working e
    Have the reader quote identifying text from both the beginning and the end.
 5. The saved report's opening says it read an exported copy, naming the revision, preparation time, exclusions
    and any exposure. The host verifies those statements before accepting the read.
-   After live merge remove only this job's verified disposable copies, unlinking dependencies first. Preserve written results (D3373).
+6. **Delete the copies once the job is live** (D3373), only this job's own. First move what exists only in a copy (the
+   reader's tests, logs and reports) to `D:/raptor-work/<chat>/`. Then remove each `node_modules` link by itself,
+   `unlink <copy>/raptor-port/node_modules`: a delete that goes through the link empties another folder's packages.
+   Check that no link is left (`find <copy> -type l` prints nothing), then delete `<copy>`; a git worktree goes with
+   `git worktree remove`. The closing report says the copies are gone.
 
 ## When you build — only on his word
 

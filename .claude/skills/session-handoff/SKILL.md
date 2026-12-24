@@ -103,7 +103,9 @@ itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/
   included, and leave the chat open if it holds work or results found nowhere else), and after `git fetch origin`, `git -C <folder> branch -r --contains HEAD` names a
   branch on `origin`. If `node_modules` there is a link, remove only the link first. If a check fails, the app
   refuses or this account does not list the chat, leave it open and tell me why." Fill in the number and the folder. Before releasing the branch, move any walk
-  pictures or results still in this folder to the chat's D folder (D3373, D3391). Never tell him to archive this chat
+  pictures or results still in this folder to the chat's D folder (D3373, D3391). If the job is live, delete this chat's
+  own project copies by step 6 of `raptor-port/docs/codex-guide.md` §Reading a commit that is not the branch head; if
+  not, name them in the block for the next chat to delete (D3373). Never tell him to archive this chat
   himself. Leave the sentence out only when this chat stays open by design (below).
 - **Every opening line the agent writes — at a handoff or in any reply that opens a chat beside this one — carries this
   sentence whole, its condition and its write test with it, never the fallback alone as an order:** "First list the
