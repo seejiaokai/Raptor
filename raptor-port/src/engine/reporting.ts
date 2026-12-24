@@ -229,7 +229,10 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
         /* one nobody has, where the line gives another formation its time, before this one would be in without a line */
         if(used==null&&p.targets.length)found.push(...d.loose.map(day0).filter(t=>t<x.to-VCONF.reportLead&&x.to-t<=720));
       });
-      const first=Math.min(...found.filter(t=>used==null||t<used)); if(!Number.isFinite(first))continue;
+      let first=Math.min(...found.filter(t=>used==null||t<used));
+      /* in at the wave's time, with a later one beside his own name on this line, before his take-off (D4467) */
+      const past=used!=null&&!elsewhere?ds[0]?.past[low(x)]:null; if(past!=null&&!Number.isFinite(first)){const t=used!+((past-used!)%1440+1440)%1440;if(t<x.to)first=t;}
+      if(!Number.isFinite(first))continue;
       if(used==null)asked.add(index+'|'+x.li);
       said.push({x,msg:used!=null?elsewhere?UNSURE.elsewhere(index+1,stated(used),stated(first)):UNSURE.unused(index+1,stated(used),stated(first),many):(named?UNSURE.whether:UNSURE.whose)(index+1,stated(first))});
     }

@@ -734,6 +734,7 @@ function dayOrder(items:Item[]):Item[]{
 /* ---- 4. GATHER ---- */
 interface Reading { at:number; text:string; clock:number|null; time:Span|null; names:Span[]; targets:string[]; says:boolean; event:boolean; rallyAfter:boolean; timed:boolean; malformed:boolean; slip:boolean; spent:boolean;
   soft:boolean; firm:boolean; named:boolean; held:boolean; waves:boolean;   // its time: only a remark's; IN TIME's or REPORT's; has a name of its own; is another reading's (`choose`)
+  lent:boolean;                                                             // its time is the wave's after all, taken over a later one of its own (`takesWaves`)
   whose:string[]; spoke:string[]; unheld:boolean;                           // of its formations: those not plainly beside its time (`beside`); those it only speaks of, after WITH, BY or TO, or gives a job; none is held to it by name
   remark:boolean; takes:boolean; another:boolean; aside:boolean; unsure:boolean }   // its time is a remark's (`thing`); gives way to the wave's on its line, though named beside it (`first`); surely another event's; is its own, and its words may make it a thing's ("RU BFM 1000", "RU 1130 LUNCH"); is said as the wave's, and no name is tied to it (`tied`)
 /* what the line says of one formation or group: whom it is for (`own`), whom it only speaks of (`said`), whom it leaves out (`not`).
@@ -919,7 +920,7 @@ function readingsOf(line:Line,css:readonly string[],p:Piece,end:number,elsewhere
   const briefed=(c:string)=>p.items.some(x=>x.sort==='event'&&!!x.t&&x.names.some(n=>n.cs===c.toUpperCase())), plain=(c:string,strict=false)=>beside(line,owners,hit!,c.toUpperCase(),strict);
   const whose=timed?targets.filter(c=>owns(c)&&!plain(c)):[], spoke=timed?targets.filter(c=>!owns(c)&&!briefed(c)&&within.some(x=>x.cs===c.toUpperCase())):[];
   const unheld=timed&&targets.length>0&&targets.every(c=>!owns(c)||!plain(c,true));
-  const base={unsure,aside,whose,spoke,unheld,remark:!!hit?.thing,takes:!!hit&&(hit.another||hit.first),another:!!hit?.another,soft:!!hit&&!hit.comes&&(!hit.plain||hit.wordy||(own.length>0&&(hit.whole==='all'||own.every(n=>parted(row,n,hit.t!))))),firm:!!hit?.what&&hit.what.k!=='event',named:own.length>0,held:false,waves,at:p.at,text,names:spans(targets),targets,says:p.says,event:p.items.some(x=>x.hasEvent)&&!p.says&&!its.length,rallyAfter:RALLY_AFTER_ONE.test(text)&&!p.says,spent:p.items.some(x=>x.sort==='event'&&x.t)};
+  const base={unsure,aside,whose,spoke,unheld,remark:!!hit?.thing,takes:!!hit&&(hit.another||hit.first),another:!!hit?.another,soft:!!hit&&!hit.comes&&(!hit.plain||hit.wordy||(own.length>0&&(hit.whole==='all'||own.every(n=>parted(row,n,hit.t!))))),firm:!!hit?.what&&hit.what.k!=='event',named:own.length>0,held:false,lent:false,waves,at:p.at,text,names:spans(targets),targets,says:p.says,event:p.items.some(x=>x.hasEvent)&&!p.says&&!its.length,rallyAfter:RALLY_AFTER_ONE.test(text)&&!p.says,spent:p.items.some(x=>x.sort==='event'&&x.t)};
   if(!t||t.min==null){
     const malformed=tried(s,p.at,end,row,p.items);
     return [{...base,clock:null,time:null,malformed,slip:malformed||slipped(s,p.at,end,row,p.items),timed:malformed}];
@@ -974,7 +975,7 @@ function choose(s:string,css:readonly string[]):Reading[]{
   const waves=rs.filter(w=>w.clock!=null&&!w.targets.length).sort((a,b)=>later(a.clock,b.clock)?1:later(b.clock,a.clock)?-1:0);
   return rs.map(r=>{
     if(r.clock==null||!r.targets.length||(r.named&&!r.takes))return r; const w=waves.find(x=>later(r.clock,x.clock)&&!(r.named&&x.remark)); if(!w)return r;
-    return r.targets.length>1&&!r.named?{...r,held:true}:{...r,clock:w.clock,time:w.time,named:true,held:true};
+    return r.targets.length>1&&!r.named?{...r,held:true}:{...r,clock:w.clock,time:w.time,named:true,held:true,lent:true};
   });
 }
 /* each formation past the wave's in-time with a time beside its own name that has only a remark's words is in with the wave, however many they are:
@@ -988,7 +989,7 @@ function apartFrom(s:string,row:Tok[],rs:Reading[]):Reading[]{
   });
 }
 /* a reading whose formation is in at another reading's time after all */
-const takesWaves=(r:Reading,w:Reading,c:string):Reading=>({...r,clock:w.clock,time:w.time,soft:false,remark:false,takes:false,another:false,aside:false,whose:r.whose.filter(x=>x!==c),unheld:false});
+const takesWaves=(r:Reading,w:Reading,c:string):Reading=>({...r,clock:w.clock,time:w.time,soft:false,remark:false,takes:false,another:false,aside:false,lent:!w.targets.length,whose:r.whose.filter(x=>x!==c),unheld:false});
 /* one way read, the whole wave's in-time the wave's */
 function waved(s:string,css:readonly string[],row:Tok[],way:Shared):Reading[]{
   /* one left with no time stops it, but for a formation with only a job, which wants none */
@@ -1040,12 +1041,28 @@ function readings(s:string,css:readonly string[]):Reading[]{
      spare  the times of the reading that it does not use
      loose  those of them with no BRIEF, STEP or T/O of their own beside them; and the reading's own time, where no formation is held to it by name
      open   every time of the line that may be an in-time: what a formation is told of whose own time is not plainly its own (`beside`) */
-export interface Doubt { alt:Record<string,number>; spare:number[]; loose:number[]; open:number[] }
+/* and of a formation in at the wave's time:
+     past   a later time beside its own name, which the same words on a line of their own would put it in at (D4467: "IN TIME 0900, RU ACM 1000") */
+export interface Doubt { alt:Record<string,number>; spare:number[]; loose:number[]; open:number[]; past:Record<string,number> }
 const keptDoubts=new Map<string,Doubt[]>();
 export function doubts(value:any,css:readonly string[]):Doubt[]{
   const s=String(value??''), key=JSON.stringify([css,s]); let d=keptDoubts.get(key);
   if(!d){ if(keptDoubts.size>=KEPT)keptDoubts.clear(); d=doubtsOf(s,css); keptDoubts.set(key,d); }
-  return d.map(x=>({alt:{...x.alt},spare:[...x.spare],loose:[...x.loose],open:[...x.open]}));   // kept as the readings are, and handed out as copies
+  return d.map(x=>({alt:{...x.alt},spare:[...x.spare],loose:[...x.loose],open:[...x.open],past:{...x.past}}));   // kept as the readings are, and handed out as copies
+}
+/* the later time beside a formation's own name that gave way to the wave's: its part of the line, between the stops and the other times, read as a line of its
+   own, has the formation in then. So a mission, a job and an unknown word all count, and "RU SIM 1020" and a brief's time do not */
+function passedOver(s:string,css:readonly string[],row:readonly Tok[],rs:readonly Reading[]):Record<string,number>{
+  const out:Record<string,number>={}, ends=(x:Tok)=>x.k==='time'||(x.k==='stop'&&!bracket(s,x));
+  for(const c of css){
+    const key=c.toLowerCase(), own=rs.filter(r=>r.clock!=null&&r.targets.includes(c)), its=own.length?own:rs.filter(r=>r.clock!=null&&!r.targets.length); if(!its.length||!its.every(r=>r.lent||!r.targets.length))continue;
+    row.forEach((t,i)=>{
+      if(t.k!=='time'||t.min==null||t.old||(out[key]!=null&&!later(out[key]!,t.min))||!its.every(r=>later(t.min,r.clock)))return;   // the earliest, of several
+      const before=row.slice(0,i).reverse().find(x=>ends(x)||x.k==='in'||x.k==='report'), after=row.slice(i+1).find(ends), part=s.slice(before?.end??0,after?.at??s.length);
+      if(readings(part,css).some(r=>r.clock===t.min&&r.named&&!r.another&&r.targets.includes(c)&&!r.spoke.includes(c)))out[key]=t.min;
+    });
+  }
+  return out;
 }
 function doubtsOf(s:string,css:readonly string[]):Doubt[]{
   const rs=readings(s,css), row=words(s,css), alt:Record<string,number>={}, at=(c:string,t:number)=>{const k=c.toLowerCase();if(alt[k]==null||later(alt[k]!,t))alt[k]=t;};
@@ -1053,9 +1070,9 @@ function doubtsOf(s:string,css:readonly string[]):Doubt[]{
   const none=timesOf(rs,css); for(const r of rs)if(r.unsure&&r.clock!=null)css.forEach((c,i)=>{if(none[i]==null&&!r.targets.includes(c))at(c,r.clock!);});
   const over=(c:LineClock)=>row.some(t=>t.old&&t.at<=c.at&&t.end>=c.end), clocks=lineClocks(s).filter(c=>c.min!=null&&!isNumber(s,c)), open=clocks.filter(c=>!plainEvent(s,css,c)&&!over(c)).map(c=>c.min!);
   const unheld=(r:Reading)=>r.clock!=null&&r.unheld?[r.clock]:[];
-  if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(r=>({alt,spare:[],loose:unheld(r),open}));
+  if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(r=>({alt,spare:[],loose:unheld(r),open,past:{}}));
   /* a time beside BRIEF, STEP or T/O is nobody's in-time (D4458); of a formation the line names it may be ("0900 VL BRIEF CANX") */
-  const free=new Set(clocks.filter(c=>!besideEvent(s,css,c))), minsOf=(xs:Iterable<LineClock>)=>new Set([...xs].map(c=>c.min)), named=new Set(rs.flatMap(r=>r.targets));
+  const past=passedOver(s,css,row,rs), free=new Set(clocks.filter(c=>!besideEvent(s,css,c))), minsOf=(xs:Iterable<LineClock>)=>new Set([...xs].map(c=>c.min)), named=new Set(rs.flatMap(r=>r.targets));
   const freeMins=minsOf(free), plain=minsOf(clocks.filter(c=>plainEvent(s,css,c)));   // "BRIEF 1020, STEP 1155, VL IN TIME": neither is offered to VL
   const won=share(s,row,css), first=gather(s,css,row,won), now=timesOf(rs,css), base=timesOf(first.rs,css), like=(a:(number|null)[],b:(number|null)[])=>a.every((t,i)=>t===b[i]);
   const ways=row.filter(t=>t.k==='time').length>PAGE?[]:closeWays(s,row,css,won).map(w=>waved(s,css,row,w)); if(first.could.size)ways.push(gather(s,css,row,won,'bare').rs);
@@ -1076,7 +1093,7 @@ function doubtsOf(s:string,css:readonly string[]):Doubt[]{
     /* several formations with an unnamed in-time later than the wave's are told of it; one takes it (`choose`) */
     if(r.clock!=null&&r.targets.length>1&&!r.named)for(const w of wave)if(later(r.clock,w.clock))r.targets.forEach(x=>at(x,w.clock!));
     const spare=mine.filter(c=>!used.has(c.at)&&!over(c));
-    return {spare:spare.map(c=>c.min!),loose:[...spare.filter(c=>free.has(c)).map(c=>c.min!),...unheld(r)],open};
+    return {spare:spare.map(c=>c.min!),loose:[...spare.filter(c=>free.has(c)).map(c=>c.min!),...unheld(r)],open,past};
   });
   return out.map(x=>({alt,...x}));
 }
