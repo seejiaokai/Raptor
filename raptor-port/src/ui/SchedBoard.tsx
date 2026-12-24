@@ -21,7 +21,7 @@ import { daySnapOf, alColor, dayDiscardCount } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { versionFaceWarn } from '../engine/validate'
 import { isDraftVer, draftVerLabel } from '../engine/drafts'
-import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
+import { withDaySnap, withVersionFlags, refreshWaveReports, refreshPlaceholderCounts, planBannerUse, pvBannerText, pvNoBreak } from './html'
 import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, type PanelKids } from './dayswap'
 import { useSheetFocus, useEscClose, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
 import { wireBoardEscape } from './boardescape'
@@ -537,6 +537,9 @@ export function SchedBoard() {
        Thursday's board listed Monday's crew: a man on leave Thursday showed free. An armed slot still wins. */
     set(rosterRef.current!, 'roster', paletteHTML(ARM && ARM.di >= 0 ? ARM.di : di, { head: false }))
     if (caret) refreshWaveReports(boardRef.current)
+    /* …and so is the count beside an ALL AVAIL or ALL ([BOARD-COUNT-HELD]); a longer count ("6 of 9 earn") can wrap its
+       row, so the box he is typing in is held where it is on screen */
+    if (caret && caret.isConnected) holdingPlace(caret, () => refreshPlaceholderCounts(boardRef.current))
     refreshHighlights()
     /* the gold dots, as on the edit week ([HIST-PHONE-HIDE], D345) — over the board wrap, where the bubble is wired */
     refreshHistDots(wrapRef.current)

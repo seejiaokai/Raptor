@@ -21,6 +21,12 @@ import { openScheduler, closeScheduler } from './board'
 import { editingText } from './textedit'
 import { commitNewInput, draftOf, setInpField } from './inputedit'
 import type { PanelKids } from './dayswap'
+import { HOOKS } from '../engine/hooks'
+import { ensureRowIds } from '../engine/rowids'
+import { dayIso } from '../engine/verid'
+import { CURWEEK } from '../engine/waves'
+import { availableFor } from '../leavewar/sync'
+import { settleWorld } from '../test-support/world'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 let root: Root, host: HTMLDivElement, seed: any
@@ -143,6 +149,118 @@ describe('the Board, an input’s start changed in its own box: its Ground Progr
     await act(async () => { notify() }); await tick()   // the next paint, with nothing new saved
     expect(mine('str') !== held, 'the Personal Inputs section, left owed, is written again').toBe(true)
     expect(mine('str').value).toBe('09:00')
+  })
+})
+
+/* THE COUNT BESIDE AN ALL AVAIL OR ALL FOLLOWS ITS ITEM'S TIME, THE CARET STILL IN THE ITEM ([BOARD-COUNT-HELD], the
+   standby-free walk of 23 Dec 26): on a Saturday an item moved from 10:00 to 20:00 kept its 45, through Tab, until a press
+   elsewhere made it 46. The item's own section is the one held for the caret, its count with it; the count (and the
+   puck's green edge, the same answer) is corrected in place now — html.ts refreshPlaceholderCounts — and nothing else in
+   the section is. Who is free is the app's real answer here (leavewar/sync.ts availableFor), which this file does not
+   otherwise load. */
+describe('the Board, an ALL AVAIL item’s time changed: its count follows at once, the caret still in the item', () => {
+  const SAT = 5, was = { day: HOOKS.oilEarningDay, iso: HOOKS.oilDayISO, sent: HOOKS.oilSentinel }
+  beforeEach(() => {
+    HOOKS.oilDayISO = (di: number) => dayIso(String(CURWEEK), di)
+    HOOKS.oilSentinel = (iso: string, win: [number, number], day: any) => availableFor(iso, win, day)
+  })
+  afterEach(() => { HOOKS.oilEarningDay = was.day; HOOKS.oilDayISO = was.iso; HOOKS.oilSentinel = was.sent })
+  /* Saturday with the placeholder on a Common Programme item at 10:00, one man busy at that hour and free at 20:00 */
+  async function saturday(who: string) {
+    ;(DAYS[SAT] as any).dutywaves = []   // the demo's SDO (08:00 to 18:00) is a second man busy at 10:00 and free at 20:00: only the one below may change the count
+    ;(DAYS[SAT] as any).allhands = [{ prog: 'OPS BRIEF', str: '10:00', end: '11:00', who: [who] }]
+    ;(DAYS[SAT] as any).ground = [{ prog: 'RANGE', str: '10:00', end: '11:00', who: 'bane' }]
+    ensureRowIds(DAYS)
+    settleWorld()   // the day above was written outside every command: settled, or the first typed time is refused with it
+    await act(async () => { openScheduler(SAT); notify() }); await tick()
+  }
+  const box = (f: string) => host.querySelector(`#sbBoard [data-bfld="ap:${SAT}.0.${f}"]`) as HTMLInputElement
+  const chip = () => host.querySelector('#sbBoard .sb-panel.prog .oilcount') as HTMLElement
+  const edge = () => { const p = chip().parentElement!.querySelector('.puck.allavail') as HTMLElement; return `${[...p.classList].filter(c => c.startsWith('oilbar')).join(' ')} | ${p.title}` }
+  const shows = () => `${chip().className} | ${chip().textContent} | ${chip().title} | ${edge()}`
+  const leave = async () => { await act(async () => { (document.activeElement as HTMLElement).blur() }); await tick() }
+
+  for (const who of ['allavail', 'all']) it(`${who === 'all' ? 'ALL' : 'ALL AVAIL'}: 10:00 to 20:00 by Tab counts the man now free, in place`, async () => {
+    await saturday(who)
+    const n = Number(chip().textContent), count = chip(), end = box('end')
+    expect(n, 'a real crowd is counted (or this test proves nothing)').toBeGreaterThan(5)
+    await typeStart(box('str'), '2000')
+    expect(DAYS[SAT].allhands[0].str, 'saved').toBe('20:00')
+    expect(document.activeElement, 'the caret is in the End box of the same item, never redrawn').toBe(end)
+    expect(chip().textContent, 'the count is right while he is still in the item').toBe(String(n + 1))
+    expect(chip().title, 'its words with it').toContain(`${n + 1} with nothing else on`)
+    expect(chip(), 'corrected in place, not drawn again').toBe(count)
+    const at = shows()
+    await leave()
+    expect(chip(), 'the section is drawn whole once the caret has left').not.toBe(count)
+    expect(shows(), 'and says what it said a moment ago').toBe(at)
+  })
+
+  it('what he is part-way through typing, and where his caret stands in it, are left alone', async () => {
+    await saturday('allavail')
+    const n = Number(chip().textContent), rmks = box('rmks')
+    await focus(rmks)
+    rmks.value = 'bring the char'; rmks.setSelectionRange(5, 9)
+    /* another write reaches the day while he types: the man busy at 10:00 is taken off his item */
+    await act(async () => { DAYS[SAT].ground = []; notify() }); await tick()
+    expect(chip().textContent, 'the count follows').toBe(String(n + 1))
+    expect(document.activeElement).toBe(rmks)
+    expect(box('rmks'), 'the same box').toBe(rmks)
+    expect(rmks.value, 'his unsaved words stand').toBe('bring the char')
+    expect([rmks.selectionStart, rmks.selectionEnd], 'and his caret').toEqual([5, 9])
+    expect(DAYS[SAT].allhands[0].rmks || '', 'nothing was saved for him').toBe('')
+  })
+
+  it('a day that earns OIL: the count’s words and the puck’s green edge change together, never one without the other', async () => {
+    HOOKS.oilEarningDay = (di: number) => di === SAT
+    HOOKS.oilSentinel = () => ['bane', 'stiff']
+    await saturday('allavail')
+    ;(DAYS[SAT] as any).ground = []
+    await act(async () => { DAYS[SAT].allhands[0].str = '08:00'; DAYS[SAT].allhands[0].end = '18:00'; settleWorld(); notify() }); await tick()
+    expect(edge(), 'a full day').toContain('oilbar-fo')
+    const end = box('end')
+    await focus(end); end.value = '0900'
+    await act(async () => { end.dispatchEvent(new Event('change', { bubbles: true })) })
+    await tab(end); await tick()
+    expect(editingText(), 'the caret is still in the item').toBe(true)
+    expect(chip().title).toContain('half a day')
+    expect(edge()).toContain('oilbar-ho')
+    expect(edge()).not.toContain('oilbar-fo')
+    const at = shows()
+    await leave()
+    expect(shows()).toBe(at)
+  })
+
+  it('its START cleared: the count turns to "?" at once, and back to a number when a time is typed', async () => {
+    await saturday('allavail')
+    const n = chip().textContent
+    await typeStart(box('str'), '')
+    expect(DAYS[SAT].allhands[0].str || '', 'cleared').toBe('')
+    expect(editingText()).toBe(true)
+    expect(chip().textContent).toBe('?')
+    expect(chip().classList.contains('nostart')).toBe(true)
+    await typeStart(box('str'), '1000')
+    expect(chip().textContent).toBe(n)
+    expect(chip().classList.contains('nostart')).toBe(false)
+  })
+
+  it('the week stepped under the caret: the count of the week still drawn is not touched', async () => {
+    ;(DAYS[0] as any).allhands = [{ prog: 'OPS BRIEF', str: '10:00', end: '11:00', who: ['allavail'] }]
+    ensureRowIds(DAYS)
+    await act(async () => { openScheduler(0); notify() }); await tick()
+    const line = host.querySelector('#sbBoard [data-itline]') as HTMLElement
+    await focus(line)
+    const at = shows()
+    const { boardWeekStep } = await import('./board')
+    const week = String(CURWEEK)
+    await act(async () => { boardWeekStep(1) }); await tick()
+    const waves = await import('../engine/waves')
+    expect(String(waves.CURWEEK), 'the week moved').not.toBe(week)
+    expect(editingText(), 'the caret is still in the line').toBe(true)
+    expect(shows()).toBe(at)
+    await leave()
+    await act(async () => { boardWeekStep(-1) }); await tick()   // the week is the module's own: put back for the tests after this one
+    expect(String(waves.CURWEEK)).toBe(week)
   })
 })
 

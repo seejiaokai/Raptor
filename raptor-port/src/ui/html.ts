@@ -1481,6 +1481,34 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
     if(want){ const label=head.firstElementChild, node=document.createTextNode(want); if(label)label.after(node); else head.prepend(node); }
   });
 }
+/* THE COUNT BESIDE AN ALL AVAIL / ALL PUCK, REFRESHED IN PLACE ([BOARD-COUNT-HELD], 25 Dec 26), as the wave header's clock
+   is above and for the same reason: the count sits in the same section as its item's own time boxes, so while the caret is
+   in one of them the section is not redrawn, and an item moved from 10:00 to 20:00 went on saying how many were free at
+   10:00. Each count on screen is worked out again by the builder's own body (oilSeatDeco), so the two cannot drift, and
+   written onto the element already there — its words, its hover, its colour. The puck's green edge goes with it: the edge
+   and the count are one answer about the same men, and a fresh "All 46 earn half a day" beside an old full-day edge would
+   contradict it. Every other ring and mark in the section still waits for the caret to leave (ui-contracts.md).
+   No element is added, taken away or replaced, so the caret, the words being typed, their undo, and the keys going back
+   to the count when its window closes are untouched. Left as they stand: a count drawn from a version (that document's
+   own), and one whose item is no longer on the day (a row deleted, the week stepped under the caret) — the whole section
+   is written when the caret leaves. */
+export function refreshPlaceholderCounts(root:ParentNode|null|undefined):void{
+  if(!root)return;
+  const counts=root.querySelectorAll<HTMLElement>('.seat > .oilcount[data-oilsent]'); if(!counts.length)return;
+  const tpl=document.createElement('template');
+  oilReadPass(()=>counts.forEach(el=>{
+    const pk=el.parentElement!.querySelector<HTMLElement>(':scope > .puck.allavail[data-person]'), di=+(el.dataset.oilday||-1);
+    if(!pk||el.dataset.oilver||!DAYS[di])return;
+    const deco=withDrawDay(dayIso(String(CURWEEK),di),()=>oilSeatDeco(di,pk.dataset.person,'',el.dataset.oilsent));
+    if(!deco.chip)return;
+    tpl.innerHTML=deco.chip+puck(pk.dataset.person,null,true,null,false,null,deco.oil);
+    const now=tpl.content.children[0] as HTMLElement, edge=tpl.content.children[1] as HTMLElement;
+    if(el.textContent!==now.textContent)el.textContent=now.textContent;
+    ['class','title','data-oilofw'].forEach(a=>{const v=now.getAttribute(a); if(v==null)el.removeAttribute(a); else if(el.getAttribute(a)!==v)el.setAttribute(a,v);});
+    ['oilbar','oilbar-fo','oilbar-ho'].forEach(c=>pk.classList.toggle(c,edge.classList.contains(c)));   // its other classes (lit, dimmed, picked) are the page's
+    if(pk.title!==edge.title)pk.title=edge.title;
+  }));
+}
 export function intimeLineHTML(t:any){
   const s=intimeFold(t), c=intimeClock(s);
   return c?`${esc(s.slice(0,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>${esc(s.slice(c.end))}`:esc(s);}
