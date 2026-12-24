@@ -4,7 +4,7 @@
    Call once BEFORE their baseline clones; never call after the action under test.
    Production/reference seed and actual Rally/wrong-pair regression fixtures stay intact. */
 import { DAYS } from '../engine/data'
-import { flightBrief, intimeTime, parseReportingLines } from '../engine/reporting'
+import { flightBrief, lineClocks, parseReportingLines } from '../engine/reporting'
 import { hm24, parseHM } from '../engine/time'
 
 export function validReportingFixture(){
@@ -12,7 +12,7 @@ export function validReportingFixture(){
     if(w.standalone)return;
     const parsed=parseReportingLines(w);
     w.intimes=(w.intimes||[]).map((line:string,index:number)=>{
-      const p=parsed[index]; if(p.clock==null||p.activities.includes('rally'))return line;
+      const p=parsed.find(x=>x.index===index)!; if(p.clock==null||p.activities.includes('rally'))return line;
       const affected=(w.formations||[]).filter((f:any)=>!f.cx&&(!p.targets.length||p.targets.some(t=>t.toLowerCase()===String(f.cs||'').trim().toLowerCase())));
       const limits=affected.map((f:any)=>{
         const to=parseHM(f.to); if(to==null)return null;
@@ -26,7 +26,7 @@ export function validReportingFixture(){
       let changed=false;
       return line.replace(/(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(\s*[HLhl]?)(?![A-Za-z0-9])/g,
         (all,lead,ch,cm,d4,suf)=>{
-          if(changed||intimeTime(all)==null)return all;
+          if(changed||!lineClocks(all).some(c=>c.min!=null))return all;
           changed=true;const clock=hm24(brief);return lead+(ch!=null?clock:clock.replace(':',''))+suf;
         });
     });

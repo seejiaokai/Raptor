@@ -41,7 +41,7 @@ import { weekBundle } from '../engine/weeks-data'
 import { stashDays, stashGenOf } from '../engine/weekstash'
 import { shiftWeek } from './weeknav'
 import { esc } from '../state/view'
-import { fmtT, storesView, rowCls, cxTag, flagTag, fyiTag, plCols, areaText, atimeText, lCell, saRoleText, rowKindTag, onCommon, commonOrder, WEEK_TIME_HEAD, SA_TIME_HEAD } from './html'
+import { fmtT, storesView, rowCls, cxTag, flagTag, fyiTag, plCols, areaText, atimeText, lCell, saRoleText, rowKindTag, onCommon, commonOrder, WEEK_TIME_HEAD, SA_TIME_HEAD, SA_CHECKS } from './html'
 import { fltNoLen, fltNoLenMsg } from '../engine/validate'
 import { hideKey } from '../engine/warnhide'
 import { dayHidesIn, officialDaysOf } from '../engine/weekctx'
@@ -154,7 +154,7 @@ function peekWave(w: any): string {
   const edge = sa ? 'var(--san)' : `var(--${mColor(f0 ? f0.msn : '')})`
   let h = `<div class="go ${w.night ? 'night' : ''} ${sa ? 'sa sa-' + (w.kind || 'x') : ''}" style="border-left-color:${sa ? 'var(--san)' : (w.night ? 'var(--hard)' : edge)}">`
     + `<div class="go-tab"><span class="asd">${esc(w.label || '')}${!sa && w.night && !/night/i.test(w.label || '') ? ' · NIGHT' : ''}`
-    + `${sa ? `<span class="satag">standalone${w.noconf ? ((w.formations || []).some((f: any) => saAnyFlies(w, f)) ? ' · flies' : ' · availability, currency and seat checks only') : ''}</span>` : ''}</span></div>`
+    + `${sa ? `<span class="satag">standalone${w.noconf ? ((w.formations || []).some((f: any) => saAnyFlies(w, f)) ? ' · flies' : SA_CHECKS) : ''}</span>` : ''}</span></div>`
   h += sa
     ? `<div class="cols formcols"><span>${esc(w.label || '')}<br>SHIFT</span><span class="c-c">${SA_TIME_HEAD[0]}</span><span class="c-c sa-se">${SA_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`
     : `<div class="cols formcols"><span>CS<br>MSN</span><span class="c-c">${WEEK_TIME_HEAD[0]}</span><span class="c-c">${WEEK_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`
