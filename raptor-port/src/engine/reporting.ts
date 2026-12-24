@@ -58,17 +58,20 @@ export function parseReportingLines(w:any):ReportingLine[]{
    D4444), nor where an in-time, or its note, would then be lost or changed. The row's end parts as a comma does: "VL TO DO WX" over
    "IN TIME 0900" are two, for with a comma between them the time is the wave's, or not sure to be VL's (`waves`; D4473). But a time
    alone under a row that ends in BRIEF, STEP or T/O is that word's.
-   A list written downwards, a time and under it the formation it is for, twice or more ("IN TIME 0900", "VL", "IN TIME 1000", "RU"), pairs each time with the name
+   A list written downwards, a time and under it the formations it is for, twice or more ("IN TIME 0900", "VL", "IN TIME 1000", "RU"), gives each time the names
    under it (`downwards`). One such pair alone does not: "IN TIME 0900" over "VL" is the wave's time and a name.
    `was`: the line as stored. A box left as it was is never cut: a visit writes nothing. */
 const endsEvent=new RegExp('(?:^|[^A-Za-z0-9])(?:BRIEF(?:S|ING)?|STEP|T/O|TAKE[\\s-]?OFF)(?:\\s+AT)?[^A-Za-z0-9]*$','i');
 function downwards(typed:readonly string[],css:readonly string[]):string[]|null{
-  const all=typed.map(t=>t.trim()).filter(Boolean), head=all.length%2?all[0]!+' ':'', rows=head?all.slice(1):all; if(rows.length<4||(head&&!endsInTime.test(head)))return null;
-  const fits=rows.every((t,i)=>{
-    const r=readRow(t,css); if(i%2===0)return r.clock!=null&&!r.targets.length;
-    return r.targets.length>0&&!r.timed&&!/[A-Z0-9]/i.test(r.names.reduceRight((x,n)=>x.slice(0,n.at)+x.slice(n.end),t).replace(/(?<![A-Za-z])AND(?![A-Za-z])/gi,''));
-  });
-  return fits?rows.flatMap((t,i)=>i%2?[]:[(i?'':head)+t+' '+rows[i+1]!]):null;
+  const all=typed.map(t=>t.trim()).filter(Boolean), head=all.length>4&&endsInTime.test(all[0]!)?all.shift()!+' ':'', out:string[]=[]; if(all.length<4)return null;
+  let time=false;   // the row before is a time with no name yet
+  for(const t of all){
+    const r=readRow(t,css);
+    if(r.clock!=null&&!r.targets.length){if(time)return null;out.push((out.length?'':head)+t);time=true;}
+    else if(out.length&&r.targets.length>0&&!r.timed&&!/[A-Z0-9]/i.test(r.names.reduceRight((x,n)=>x.slice(0,n.at)+x.slice(n.end),t).replace(/(?<![A-Za-z])AND(?![A-Za-z])/gi,''))){out[out.length-1]+=' '+t;time=false;}
+    else return null;
+  }
+  return out.length>1&&!time?out:null;
 }
 export function reportingLinesTyped(typed:string[],w:any,was?:any):string[]{
   const css=callsignsOf(w);

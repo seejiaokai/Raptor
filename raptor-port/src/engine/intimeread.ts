@@ -390,7 +390,7 @@ function timeThenName({s,out}:Marking){
   if(wordy.every(x=>x===wordy[0]))for(const i of times)out[i+1]!.k='small';
 }
 /* …AND EACH WITH A WORD OR TWO OF ITS OWN, joined by AND, & or a slash: "VL LEAD AND RU LEAD 0830", "VL (LEAD) & RU (LEAD) 0830" are one list, as "VL AND RU 0830" is. Not where the
-   words are work to do ("VL TO DO WX AND RU TO SET UP BY 0830": the note asks, `wantsLater`), nor where the first has a time straight before it and another follows ("0900 VL BFM AND
+   words are work to do ("VL TO DO WX AND RU TO SET UP BY 0830": the note asks, `onwardOf`), nor where the first has a time straight before it and another follows ("0900 VL BFM AND
    RU ACM 1000"). The marks between them then part nothing */
 function linked(s:string,out:Tok[],a:Tok,b:Tok):boolean{
   const i=out.indexOf(a), j=out.indexOf(b), mid=out.slice(i+1,j), round=(x:Tok)=>bracket(s,x), z=mid.map(x=>x.k==='word'||round(x)).lastIndexOf(true); if(z<0||!isOwn(a)||!isOwn(b)||!PAIRED.test(s.slice(mid[z]!.end,b.at)))return false;
@@ -584,7 +584,6 @@ function partsWord(s:string,g:readonly Tok[],b:number):boolean{
 }
 /* …nor, with no stop between, with a time said as the wave's where they are an event the app knows: "IN TIME 0900 SIM RU 1000". Any other words there may be either's ("IN TIME 0900
    NVG FITTING RU 1000"), and the note says so (`beside`) */
-const KNOWN=new RegExp('^'+NOUN+'$','i');
 const partsNoun=(s:string,g:readonly Tok[],b:number):boolean=>b>0&&g[b]?.k!=='stop'&&g.slice(b).some(x=>x.k==='name')&&g.slice(0,b).every(x=>x.k==='word'||x.k==='small'||x.k==='in'||x.k==='report'||x.k==='plus')&&NOUN_BEFORE.test(s.slice(g[0]!.at,g[b-1]!.end));
 /* A TIME BESIDE ONE FORMATION'S OWN NAME IS NEVER ANOTHER'S: whose it is, where one formation opens the time's part of the line and stands there alone with
    it: "IN TIME 0900, VL ACM 1000, RU" has 10:00 beside VL. `g`: the words before the time */
@@ -592,12 +591,12 @@ function hisTime(s:string,g:readonly Tok[],first:boolean):Tok|null{
   const stop=g.map(x=>x.k==='stop'&&!bracket(s,x)).lastIndexOf(true); if(stop<0&&!first)return null;
   const part=g.slice(stop+1).filter(x=>x.k!=='small'), n=part[0]; return isOwn(n)&&part.every(x=>x.k==='word'||(x.k==='name'&&x.gid===n.gid))?n:null;
 }
-/* where the words between two times may be divided: at a stop, before a remark joined on by a + or WITH, before an event the app knows past the wave's time (`said`), before a name or a word that says
+/* where the words between two times may be divided: at a stop, before a remark joined on by a + or WITH, before a name or a word that says
    what a time is (its small words with it), or at either end */
-function places(s:string,g:Tok[],said:boolean):number[]{
+function places(s:string,g:Tok[]):number[]{
   const at=new Set([0,g.length]);
   g.forEach((t,i)=>{
-    if(t.k==='stop')at.add(i+1); else if(joinsOn(s,g,i)||(said&&t.k==='word'&&KNOWN.test(s.slice(t.at,t.end))))at.add(i);
+    if(t.k==='stop')at.add(i+1); else if(joinsOn(s,g,i))at.add(i);
     if(t.k!=='name'&&t.k!=='in'&&t.k!=='report'&&t.k!=='event')return;
     if(t.k==='name'&&g.slice(0,i).some(x=>x.k==='name'&&x.gid===t.gid)){ const p=g.slice(0,i).filter(x=>x.k==='name').at(-1)!; if(!TIGHT.test(s.slice(p.end,t.at)))at.add(i); return; }
     let j=i; while(j>0&&g[j-1]!.k==='small'&&t.k!=='event')j--; at.add(j);
@@ -612,7 +611,7 @@ function shareOne(s:string,row:Tok[],css:readonly string[],after:boolean,turn:bo
   /* a formation with only a job is not one the line puts in: "0900H: IN TIME, RU 1000, VL TO DO WX" does not name everyone */
   const seen=new Set(owners.filter(t=>!t.job).map(t=>t.cs)), everyone=css.length>1&&css.every(c=>seen.has(c.toUpperCase()));
   const saysIt=(t:Tok,g:readonly Tok[])=>saidWaves(s,t.at)||g[0]?.k==='in'||g[0]?.k==='report';
-  const spots=gaps.map((g,i)=>i===0?[0]:i===n?[g.length]:places(s,g,saysIt(T[i-1]!,g))), pres=new Map<string,Side>();
+  const spots=gaps.map((g,i)=>i===0?[0]:i===n?[g.length]:places(s,g)), pres=new Map<string,Side>();
   const preOf=(i:number,b:number)=>{const key=i+':'+b;let x=pres.get(key);if(!x){x=side(s,gaps[i]!.slice(b).reverse(),null,false,false);pres.set(key,x);}return x;};
   // eslint-disable-next-line react-doctor/js-set-map-lookups -- the callsigns of one wave, a handful
   const have=(x:string[],y:string[])=>x.length>0&&x.every(c=>y.includes(c));
