@@ -62,6 +62,10 @@ jobs:
       # wiped the main link or another job's preview would show nowhere else until it happened live.
       - name: The GitHub link's publish step's tests
         run: node --test raptor-port/scripts/pages-publish.test.mjs
+      # The live check's own tests (chat 569, 25 Dec 26 — his D4552): under a second, no network. Here so every pull request
+      # runs them — a check that said LIVE too early, or never ended, would show nowhere else.
+      - name: The live check's tests
+        run: node --test raptor-port/scripts/live-check.test.mjs
       # The lean working copies' own tests (chat 134, 22 Nov 26 — his D2290, [HELPER-COPIES-NO-PICTURES]): each builds a
       # throwaway repo and makes real linked copies (about 30 s). Here so every pull request runs them — a copy that
       # silently kept the pictures, or one that lost a file, would show nowhere else.

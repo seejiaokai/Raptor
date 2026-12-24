@@ -108,6 +108,12 @@ lands on the short form, which names the section here. The rulings behind each l
 - Every stop that waits on him — the work done and his next step due, a question, an answer, a look or any other
   input — gets one `PushNotification`, whether or not he seems to be watching: one line, plainly, never for progress,
   never twice for the same work; an unattended run keeps its one at the end (D1097, D596).
+- **Right after a merge, start the shared live check in the background — never a watch of your own (D4552):**
+  `node raptor-port/scripts/live-check.mjs <pull request>`. It reads every part the next bullet names, also for a merge
+  of notes alone and one that leaves the app the same, and it always ends: `LIVE`; `PROBLEM`, look at once at the part
+  it names; or `STILL GOING`, past half as long again as the last merges took: look why, tell him what is still going,
+  and start it again. Tell him at the merge the usual time it prints (`--once` answers at once). The next bullet says
+  what each part means, and is followed by hand where the check cannot run.
 - A green check is not done, and a merged pull request is not done. Once he has said "merge live" — never before —
   carry it the whole way without checking in: merge when the pull request's checks are green → `main`'s own run goes
   green (on GitHub's machines while the repo is public, on his PC once it is private) → the "GitHub link and previews"
