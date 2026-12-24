@@ -195,9 +195,13 @@ async function rehearsal(t,{form='whole',stepLimit}={}) {
     firstLook:marks.firstLook.digest,relay:marks.relay.digest}})
   // The list as it must leave: the solution names the publisher that stands there.
   s.steps=()=>tableSteps(db.named('publisher','talon_publisher')?.publisherid??id(1),form)
+  // How many windows still stood each time the lock was let go: the last one is the run's own.
+  const {lock}=store
+  store.lock=fn=>lock(async()=>{
+    try {return await fn()} finally {s.atRelease=browser.contexts().length}
+  })
   // One typed command, in a window of its own, opened as the program's own opening does: under the store's lock.
-  // `trips` is told only of a run whose stop trips: H8 says what is wrong there.
-  s.type=async (part,{trips=false}={})=>{
+  s.type=async part=>{
     s.window++
     trail=[]
     strays=[]
@@ -219,9 +223,8 @@ async function rehearsal(t,{form='whole',stepLimit}={}) {
     // However it ended: one window, for the admin; it is closed; the lock is free; and nothing arrived but the sign-in's own
     // requests, the listed reads and what the test finds among the changes.
     assert.deepEqual([opened,told],[['A'],[['A',{word:'tables',part,letter:'A'}]]])
-    const standing=browser.contexts()
-    if(trips) await Promise.all(standing.map(c=>c.waitForEvent('close',{timeout:5000})))
-    else assert.equal(standing.length,0,'the window is closed')
+    assert.equal(browser.contexts().length,0,'the window is closed')
+    assert.equal(s.atRelease,0,'and was before the lock was let go')
     assert.equal(await store.lock(()=>'free'),'free','the lock is free afterwards')
     assert.deepEqual(strays,[],'every read in its listed form')
     assert.deepEqual(s.arrivals.filter(y=>!y.includes(' /api/data/')),s.window===1?exchange:[exchange[0]],'nothing else arrived')
@@ -232,7 +235,7 @@ async function rehearsal(t,{form='whole',stepLimit}={}) {
     const [window,...more]=notes.filter(y=>y[0].stage!==part)
     assert.deepEqual([own.length<2,window?.length,more.length],[true,1,0],'one note of the window, and at most one of the run')
     assert.doesNotMatch(JSON.stringify(notes),/fa000000|https?:|contoso/,'a note names no id, no address and nobody')
-    return {lines:x.lines,exit:x.exit,trail,sent,note:own.flat(),window:window[0],standing:standing.length}
+    return {lines:x.lines,exit:x.exit,trail,sent,note:own.flat(),window:window[0]}
   }
   s.journal=()=>store.get('tables')
   s.ledger=()=>store.get('ledger')??[]
@@ -388,27 +391,37 @@ test('H6 a delete is answered busy: stopped, and the word again sends it once mo
   standsNothing(s)
 })
 // Only the tab of the reads goes while an instruction is out: the stop trips, and closes the window itself.
-async function tripped(t) {
+test('H7 the stop trips while step 4 is out: told as failed, once the window it closed is closed; and the word again finds the thing and goes on',limit,async t=>{
   const s=await rehearsal(t)
   s.meet=({n})=>n===4?{async first() {
     await s.context.pages().at(-1).close()
     await new Promise(done=>setTimeout(done,300))
   }}:undefined
-  const x=await s.type('make',{trips:true})
-  s.meet=()=>undefined
-  return {s,x}
-}
-test('H7 the stop trips while step 4 is out: told as failed, and the word again finds it and goes on',limit,async t=>{
-  const {s,x}=await tripped(t)
+  const x=await s.type('make')
   ends(x,failed('REQUEST_UNCERTAIN'))
   sentAre(s,x.sent,upTo(4))
+  s.meet=()=>undefined
   const kept=s.stage(4),on=await s.type('make')
   assert.equal(kept.state,'sent')
   ends(on,done)
   sentAre(s,on.sent,[5,6,7,8])
   standsWhole(s,'whole',{4:kept.answer})
 })
-test('H8 the stop trips and closes the window itself: the command waits until it is closed before it ends and lets the lock go',limit,async t=>{
-  const {x}=await tripped(t)
-  assert.equal(x.standing,0,'the window still stood when the command had ended and its lock was free')
+test('H8 the same tab gone, and the instruction never answered: the run ends only when the answer’s time is up, and the journal says sent',limit,async t=>{
+  // The whole time is five minutes on the real store. Here it is one that nothing else in a run takes.
+  const s=await rehearsal(t,{stepLimit:4000})
+  let gone
+  s.meet=({n})=>n===4?{silent:true,async first() {
+    await s.context.pages().at(-1).close()
+    gone=performance.now()
+  }}:undefined
+  const x=await s.type('make'),waited=performance.now()-gone
+  // Nothing tripped here: the next read finds its tab gone, and has no word of its own for that.
+  ends(x,stopped('INTERNAL'))
+  assert.ok(waited>3000,'waited '+waited)
+  assert.equal(s.stage(4).state,'sent')
+  s.meet=()=>undefined
+  const on=await s.type('make')
+  ends(on,done)
+  sentAre(s,on.sent,[5,6,7,8])
 })
