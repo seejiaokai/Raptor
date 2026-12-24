@@ -1969,7 +1969,8 @@ are kept for a period the squadron sets, then purged by a scheduled job;
    matched to a `Person` on first sign-in: by callsign, by an admin mapping
    step, or automatically by email? **ANSWERED by the owner, 25 Sep 26 (D165): an
    admin mapping step** — the admin creates the `Person` and records their defence
-   mail address; the first sign-in with it becomes that person; "View as" retires.
+   mail address; the first sign-in with it becomes that person; "View as" retires. **24 Dec 26 (D4534):** the address
+   joins an entry once, whether Microsoft gives it as the email or as the sign-in name; after that only the fixed ID counts.
 4. **EditLog retention** — the app keeps the newest 2,000 lines, per browser, durable across sign-outs since
    `[DRAFT-PENDING]` (28 Sep 26 — it capped 400 in memory before). Shared and durable, how long is it kept, and is it a
    compliance record or an operational convenience? (Who may read it is settled: admins and members, a medical change in
