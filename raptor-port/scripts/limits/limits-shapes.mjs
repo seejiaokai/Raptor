@@ -316,20 +316,38 @@ export function listMark(form) {
 
 const tableRead=(path,strong,...slots)=>({path,slots,strong})
 const columnsOf=(kind,select)=>tableRead("EntityDefinitions(LogicalName='{logical}')/Attributes"+(kind?'/'+crm+kind+'AttributeMetadata':'')+'?$select='+select,true,'logical')
-export const tableReads=frozen({
-  organisation:tableRead('organizations?$select=organizationid,languagecode,isauditenabled',false),
-  publisherList:tableRead('publishers?$select=publisherid,uniquename,customizationprefix',false),
-  solutionList:tableRead('solutions?$select=solutionid,uniquename',false),
-  tableList:tableRead('EntityDefinitions?$select=MetadataId,LogicalName,OwnershipType,EntitySetName,IsAuditEnabled,ChangeTrackingEnabled',true),
-  columnList:columnsOf('','MetadataId,LogicalName,AttributeType,IsCustomAttribute,IsAuditEnabled'),
-  textColumns:columnsOf('String','LogicalName,MaxLength,AutoNumberFormat'),
-  longColumns:columnsOf('Memo','LogicalName,MaxLength'),
-  wholeColumns:columnsOf('Integer','LogicalName,MinValue,MaxValue'),
-  dateColumns:columnsOf('DateTime','LogicalName,Format,DateTimeBehavior'),
-  linkList:tableRead('RelationshipDefinitions/'+crm+'OneToManyRelationshipMetadata?$select=MetadataId,SchemaName,ReferencedEntity,ReferencingEntity,'+
+const readForms=[
+  ['organisation',tableRead('organizations?$select=organizationid,languagecode,isauditenabled',false)],
+  ['publisherList',tableRead('publishers?$select=publisherid,uniquename,customizationprefix',false)],
+  ['solutionList',tableRead('solutions?$select=solutionid,uniquename',false)],
+  ['tableList',tableRead('EntityDefinitions?$select=MetadataId,LogicalName,OwnershipType,EntitySetName,IsAuditEnabled,ChangeTrackingEnabled',true)],
+  ['columnList',columnsOf('','MetadataId,LogicalName,AttributeType,IsCustomAttribute,IsAuditEnabled')],
+  ['textColumns',columnsOf('String','LogicalName,MaxLength,AutoNumberFormat')],
+  ['longColumns',columnsOf('Memo','LogicalName,MaxLength')],
+  ['wholeColumns',columnsOf('Integer','LogicalName,MinValue,MaxValue')],
+  ['dateColumns',columnsOf('DateTime','LogicalName,Format,DateTimeBehavior')],
+  ['linkList',tableRead('RelationshipDefinitions/'+crm+'OneToManyRelationshipMetadata?$select=MetadataId,SchemaName,ReferencedEntity,ReferencingEntity,'+
     'ReferencingAttribute,CascadeConfiguration,ReferencedEntityNavigationPropertyName,ReferencingEntityNavigationPropertyName'+
-    '&$filter=ReferencingEntity%20eq%20%27{logical}%27',true,'logical'),
-})
+    '&$filter=ReferencingEntity%20eq%20%27{logical}%27',true,'logical')],
+]
+export const tableReads=frozen(Object.fromEntries(readForms))
+const formOf=new Map(readForms)
+// A next page is the same read with Microsoft's own mark behind it, and nothing else.
+export function onward(first,next) {
+  const prefix=first+'&$skiptoken='
+  return typeof next==='string'&&next.startsWith(prefix)&&/^(?:[A-Za-z0-9._~+-]|%[a-f0-9]{2})+$/i.test(next.slice(prefix.length))
+}
+// One of these reads as it must leave, whole. Its only slot is the name of one of the three tables.
+export function tableRequest(name,slots,url,next) {
+  const form=formOf.get(name)
+  need(form,'NOT_ON_READ_LIST')
+  need(typeof url==='string'&&/^https:\/\/[a-z0-9.-]+$/i.test(url),'HOST')
+  const {logical,...others}=slots??{}
+  need(fingerprint(others)===fingerprint({})&&(form.slots.length?practiceTables.tables.some(t=>t.name===logical):logical===undefined),'TABLE')
+  const first=url+root+form.path.replace('{logical}',()=>logical)
+  need(next===undefined||onward(first,next),'NOT_ON_READ_LIST')
+  return {method:'GET',url:next??first,headers:form.strong?{consistency:'Strong'}:{},body:null}
+}
 
 // Microsoft's page of error codes: another change is running at this moment. The last one does not say that nothing was started.
 const busyCodes=new Set(['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412','0x80071154'])

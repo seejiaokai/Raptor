@@ -125,6 +125,29 @@ test('T2 the ten reads, each in its exact form; those of definitions ask for the
   ])
 })
 
+test('T2a a read as it leaves: its address, the one header, and nothing else; its slot is one of the three tables',()=>{
+  const at='https://made-up.example',ask=(...a)=>{try {return shapes.tableRequest(...a)} catch(e) {return e.code}}
+  assert.deepEqual(ask('publisherList',{},at),{method:'GET',url:at+'/api/data/v9.2/publishers?$select=publisherid,uniquename,customizationprefix',headers:{},body:null})
+  for(const name of ['talon_day','talon_item','talon_event']) assert.deepEqual(ask('longColumns',{logical:name},at),{method:'GET',
+    url:at+"/api/data/v9.2/EntityDefinitions(LogicalName='"+name+"')/Attributes/"+crm+'MemoAttributeMetadata?$select=LogicalName,MaxLength',headers:{consistency:'Strong'},body:null})
+  assert.ok(ask('linkList',{logical:'talon_item'},at).url.endsWith('&$filter=ReferencingEntity%20eq%20%27talon_item%27'))
+  for(const [name,{strong}] of Object.entries(shapes.tableReads)) assert.deepEqual(ask(name,/Columns|column|link/.test(name)?{logical:'talon_day'}:{},at).headers,strong?{consistency:'Strong'}:{},name)
+  for(const name of ['WhoAmI','constructor','',undefined]) assert.equal(ask(name,{},at),'NOT_ON_READ_LIST',String(name))
+  for(const x of [undefined,'','http://made-up.example',at+'/',at+'/x',at+':8080']) assert.equal(ask('publisherList',{},x),'HOST',String(x))
+  for(const [name,slots] of [['longColumns',{}],['longColumns',undefined],['longColumns',{logical:'account'}],['longColumns',{logical:['talon_day']}],['longColumns',{logical:'talon_day',more:1}],
+    ['publisherList',{logical:'talon_day'}]]) assert.equal(ask(name,slots,at),'TABLE',JSON.stringify([name,slots]))
+})
+test('T2b a next page: the same read with the mark behind it, and nothing after the mark',()=>{
+  const at='https://made-up.example',first=shapes.tableRequest('tableList',{},at),more=first.url+'&$skiptoken='
+  for(const mark of ['2','a.b_c~d+e-f','%3Ccookie%20page%3d%222%22']) {
+    assert.equal(shapes.onward(first.url,more+mark),true,mark)
+    assert.deepEqual(shapes.tableRequest('tableList',{},at,more+mark),{...first,url:more+mark})
+  }
+  for(const next of [null,'',7,first.url,more,more+'2&x=1',more+'2#x',more+'%2',more+'2 ',more.replace('MetadataId','metadataid')+'2',more.replace('made-up','other')+'2']) {
+    assert.equal(shapes.onward(first.url,next),false,String(next))
+    assert.throws(()=>shapes.tableRequest('tableList',{},at,next),{code:'NOT_ON_READ_LIST'},String(next))
+  }
+})
 test('T3 what an answer to a making means, in both lists',()=>{
   for(const n of [1,5,6,8,26]) {
     assert.equal(shapes.answerOf(n,204),'accepted')

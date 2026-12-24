@@ -5,7 +5,7 @@ import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
 import { after, withLater, translated, followedBy, current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
 import { canonical } from './limits-privacy.mjs'
-import { pageRows, firstReads, rows, shape, vocabulary, checkLook, readSession } from './limits-shapes.mjs'
+import { pageRows, firstReads, rows, shape, vocabulary, checkLook, readSession, onward, tableRequest } from './limits-shapes.mjs'
 import { lookMark, madeKinds, tablesMark } from './limits-local.mjs'
 
 const issued=new WeakMap()
@@ -292,7 +292,14 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
   const need=(ok,code)=>profileCheck(ok,code,letter)
   need(['observe','act'].includes(mode)&&(!first||mode==='observe')&&(!prove||first)&&(!look||prove),'OBSERVE_ONLY')
   // D4522. What a look may ask of the database: the admin's window the three questions, the other two only who is signed in.
-  const questions=look&&(look.word==='bind'?['WhoAmI','RetrieveCurrentOrganization','systemusers']:['WhoAmI'])
+  // D4526. A making of the practice tables asks the same three, a removal never the list of users. Beside them each has its
+  // own reads (tableRead), and 45 minutes for all it reads; every other look has none, and two minutes.
+  const tables=look?.word==='tables',making=tables&&look.part==='make'
+  const questions=look&&(look.word==='bind'||making?['WhoAmI','RetrieveCurrentOrganization','systemusers']:
+    tables?['WhoAmI','RetrieveCurrentOrganization']:['WhoAmI'])
+  const tableNames=making?['organisation','publisherList','solutionList','tableList','columnList','textColumns','longColumns','wholeColumns',
+    'dateColumns','linkList']:tables?['publisherList','solutionList','tableList']:[]
+  const readTime=tables?2700000:120000
   let pending,identityRequest,confirmed,silent=true,capture,dataPage,replySeen=false
   let click,makerPage,sentAt,skewMs,signinOK=false
   const pass=fingerprint([Date.now(),Math.random(),letter])
@@ -606,6 +613,29 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       throw later.length?withLater(e,later,letter):e
     }
   }
+  // D4526. One page of one read of the practice tables' run, built here and matched whole as it leaves (proveCheck). Any
+  // answer comes back with its number, for the caller to judge; a 401, a 403 or a redirect still ends the run.
+  async function tablePage(page,name,slots,next,ask) {
+    need(proving&&page===reading&&new URL(page.url()).origin===proving&&!pending,'DEST_NOT_CONFIRMED')
+    const request=tableRequest(name,slots,proving,next)
+    asking=name
+    got='late'
+    need(Date.now()<=readUntil,'FORM')
+    pending=structuredClone(request)
+    try {
+      const answer=await ask(request)
+      need(pending.seen,'FORM')
+      return answer
+    } catch(e) {
+      if(e instanceof Refusal||shut(page)) throw e
+      need(!pending.unanswered&&!(e?.name==='TimeoutError'&&pending.seen&&!pending.answered),'NO_REPLY')
+      throw e
+    } finally {
+      pending=undefined
+      if(stuck) throw stop(stuck)
+      need(!denied,'ACCOUNT')
+    }
+  }
   const policy=Object.freeze({
     first,mode,prove,look,check,record,observed:()=>structuredClone(records),
     lookStart,keepLook,lookNow,expire,
@@ -738,6 +768,13 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       confirmed=address
     },
     async database(page,request,name,slots) {
+      // D4526. The tables' own reads. The stop builds each itself: here `request` is only a next page's address, or nothing.
+      if(tableNames.includes(name)) return tablePage(page,name,slots,request,({url,headers})=>page.evaluate(async sent=>{
+        const result=await fetch(sent.url,{headers:sent.headers,redirect:'error',cache:'no-store',credentials:'same-origin'})
+        let body
+        try {body=await result.json()} catch { /* no JSON: told by the number alone */ }
+        return {status:result.status,body}
+      },{url,headers}))
       const list=approvedList(io,first)
       need(Object.hasOwn(rows,name)&&rows[name].method==='GET'&&rows[name].host==='data'&&
         list.reads.includes(name)&&(!first||firstReads.includes(name))&&(!questions||questions.includes(name)),'NOT_ON_READ_LIST')
@@ -746,8 +783,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       if(prove) {
         reading??=page
         need(page===reading,'DEST_NOT_CONFIRMED')
-        // The reads have their own end: two minutes in all, and twenty further pages of the user list.
-        readUntil??=Date.now()+(io.store.disk?120000:io.proveReadLimit??120000)
+        // The reads have their own end: two minutes in all (45 for the tables), and twenty further pages of the user list.
+        readUntil??=Date.now()+(io.store.disk?readTime:io.proveReadLimit??readTime)
         if(name==='systemusers') userPages++
         // Named before its limit is tested, so a refusal here is laid to this question, not to the one before it.
         asking=name
@@ -1053,6 +1090,23 @@ export function browserSource(io,profiles) {
       need(p.data.context()===p.maker.context(),'ACCOUNT',letter)
       // Drain the original request even on expiry, before closing its page.
       return followedBy(()=>p.policy.database(p.data,request,name,slots),()=>p.guard.readStates(),letter)
+    },
+    // D4526. One read of the tables' run, to its last page. Only a whole list comes back with its body: anything else is
+    // its number alone, which says neither that a thing is there nor that it is not (foundIn).
+    async tableRead(name,slots) {
+      const p=context('A'),all=[]
+      need(p.data,'DEST_NOT_CONFIRMED','A')
+      const {url:first}=tableRequest(name,slots,approvedList(io).hosts.find(x=>x.kind==='data').origin)
+      let next
+      for(let count=0;count<21;count++) {
+        const {status,body}=await followedBy(()=>p.policy.database(p.data,next,name,slots),()=>p.guard.readStates(),'A')
+        if(status!==200||!Array.isArray(body?.value)||Object.hasOwn(body,'error')) return {status}
+        all.push(...body.value)
+        if(!Object.hasOwn(body,'@odata.nextLink')) return {status,body:next?{value:all}:body}
+        next=body['@odata.nextLink']
+        if(!onward(first,next)) return {status}
+      }
+      return {status:200}
     },
   }
 }
