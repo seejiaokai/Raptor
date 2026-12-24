@@ -189,10 +189,16 @@ describe('every writer of the record keeps it', () => {
     expect(rec()).toBeNull()
   })
 
-  it('a name handed in with the record is never believed: the save works it out from the values', () => {
+  it('outside a running command a name handed in with the record is never believed: the save works it out from the values', () => {
     signInAs('hunter'); on(15, 9, 12)
     store.set('rules', { v: { oilFullMin: 240 }, s: {}, by: { oilFullMin: { t: 1, who: 'Ranger', pid: 'bane' }, briefLead: { t: 1, who: 'Ranger', pid: 'bane' } } })
     expect(by()).toEqual({ oilFullMin: mark('hunter', T(9, 12)) })
+  })
+
+  it('…also on a save that moves none of the five: the name handed in is dropped, and nothing is named', () => {
+    signInAs('hunter'); on(15, 9, 12)
+    store.set('rules', { v: { crewRest: 600 }, s: {}, by: { oilFullMin: { t: 1, who: 'Ranger', pid: 'bane' } } })
+    expect(rec()).toEqual({ v: { crewRest: 600 }, s: {} })
   })
 })
 
@@ -254,6 +260,17 @@ describe('what the record needs besides', () => {
     rulesLoad()
     save({ briefLead: 105 })
     expect(by()).toEqual({ briefLead: mark('hunter', T(9, 12)), fltLen: { t: 5, who: 'Ranger', pid: null } })
+  })
+
+  it('a stored value outside its range reads as the standard, so the next save, moving another rule, is not named for it', () => {
+    signInAs('hunter'); on(15, 9, 12)
+    save({ oilFullMin: 240 }); save({ oilFullMin: RULE_STD.v.oilFullMin })
+    mem['sqn142_' + unitSettingKey('u142', 'rules')] = JSON.stringify({ ...rec(), v: { oilFullMin: 99999, debrief: -1 } })
+    rulesLoad()
+    expect([VCONF.oilFullMin, VCONF.debrief], 'premise: the app reads the standard').toEqual([RULE_STD.v.oilFullMin, RULE_STD.v.debrief])
+    signInAs('saber'); on(15, 10, 30)
+    save({ crewRest: 600 })
+    expect(rec()).toEqual({ v: { crewRest: 600 }, s: {}, by: { oilFullMin: mark('hunter', T(9, 12)) } })
   })
 
   it('a rename moves nothing: the name as it was then, his id under it (D1589)', () => {

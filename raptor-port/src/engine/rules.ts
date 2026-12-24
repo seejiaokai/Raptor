@@ -229,8 +229,9 @@ export function ruleWhoIn(r:any):NonNullable<RuleOverrides['by']>{
 const ruleNumIn=(r:any,k:any)=>{const n=r&&r.v&&r.v[k],sp=RULE_SPEC[k];
   return typeof n==='number'&&isFinite(n)&&n>=sp.lo&&n<=sp.hi?n:RULE_STD.v[k];};
 /* THE RECORD A SAVE STORES: `now` as its writer gave it, with the names worked out here from the two records' values — a
-   value this save moves takes `me`, every other keeps the name it had. So no writer has to carry `by`, and a `by` handed in
-   is never believed. `me` null (nobody signed in): a moved value goes blank rather than keep a name that is no longer true.
+   value this save moves takes `me`, every other keeps the name it had. So no writer has to carry `by`, and outside a running
+   command a `by` handed in is never believed. (Inside one the record is written as it stands, for an Undo and a rollback: no
+   app code may save it there — state/rulewho-scan.test.ts.) `me` null (nobody signed in): a moved value goes blank rather than keep a name that is no longer true.
    Kept while it holds a name, though every value is back at the standard; with none, it is what was stored before this. */
 export function rulesStamped(was:any,now:any,me:RuleWho|null){
   const had:any=ruleWhoIn(was), by:any={};
