@@ -5,10 +5,13 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3 of `../briefs/2026-12-22-look-back-fix-bri
 
 | Item | Verdict |
 |---|---|
-| R7-1, the shared delete | **Build** D4239, D4346, D4347 and D4490 (a scheduler's delete tells the others too). Questions 1, 2 and 4 |
-| R7-2, LATE stays hidden | **Nothing is built before his answer:** question 3. On A it is closed with its reason |
+| R7-1, the shared delete | **Build** D4239, D4346, D4347 and D4490 (a scheduler's delete tells the others too). Questions 1, 2 and 4, each answered A |
+| R7-2, LATE stays hidden | **Closed with its reason:** he answered A, a take-off is never a late change (D4494). A line in the guide and a test, no code |
 | R7-3, the lost sign-in name; R7-4, three more demo passwords | **Accept** both (D4182) |
 | R7-5, the SXO words | **Fix**: Quals outlives the database move |
+
+**His answers, 24 Dec 26, "all as recommended":** question 1 is A (D4492), question 2 A (D4493), question 3 A (D4494), question 4 A (D4495). None is his go to
+build: this job still waits for the joined branch and his word. Two bell lines are still to be drawn for him first: Saber's when Outlaw is taken off, and the one for ALL AVAIL alone.
 
 **The question card's new look is ruled and drawn, not built, on the joined branch:** only "Discard what you typed?" has the dark card, with the old small buttons. So
 [QCARD-BIG-BUTTONS] is step 1 here: the warning is the first three-button card, and both write `AskCard.tsx`, its styles and `InputWindow.tsx`.
@@ -49,8 +52,8 @@ on where a scheduler moved it (`mayMovePlace`, D1388, D1398); the scheduler's ma
 - **Their order:** the squadron's sentence first, then the kind's, then "Filing for other people is switched off…": where two hold, only the first is true. The others in the input
   get the same sentences, not "Only Ranger — who filed it — or an admin can…".
 
-**If the filer takes himself out: question 1.** Today `commitInput` hands the filing to whoever added the newest man (`byAfterLeaving`). On A that hand-over goes for a member's own
-take-out, and the save check stops excusing it (`ownPart`, `inputBreach`, `newFilerUnits`). On B nothing changes.
+**If the filer takes himself out, he stays its filer (D4492).** Today `commitInput` hands the filing to whoever added the newest man (`byAfterLeaving`). That hand-over goes for a
+member's own take-out, and the save check stops excusing it (`ownPart`, `inputBreach`, `newFilerUnits`).
 
 ### 2b. The warning (D4347, drawn)
 **Fix.** One body gives the card its words and buttons, for the window (`InputWindow.tsx del`) and the Delete key (`InputsCal.tsx onLineKey`, `doDelete`).
@@ -73,8 +76,8 @@ and today's lines are not touched.
 - **One line a person.** Whoever is told today keeps today's line, "Deleted · Ranger": the people in it, and its filer (D4490's reading). So a scheduler who is in it, or who filed
   it, gets that one, and it lives by today's rules (shown in the member view too). Every other scheduler gets "Deleted for all 5 people · Ranger"; whoever pressed Delete gets none.
 - **Two squadrons' men in one input:** the schedulers of each (`inputUnitOf`, `inputSquadrons`) are told, once each, stamped with the reader's own squadron where it is one.
-- **Who owes it: one body for the writer and the save check,** as `moveTellingsOwed` is: an input that held more than one, a placeholder counted (on question 4's A, one for ALL
-  AVAIL alone too), is gone in a person's own command; its readers are `adminLineAudience` over the rows, accounts and people as saved before it. The pass writes the lines inside
+- **Who owes it: one body for the writer and the save check,** as `moveTellingsOwed` is: an input that held more than one, a placeholder counted (one for ALL
+  AVAIL alone too, D4495), is gone in a person's own command; its readers are `adminLineAudience` over the rows, accounts and people as saved before it. The pass writes the lines inside
   `tellPass`, so a command that ends twice tells once.
 - **The save check** judges the line whole, beside `planLineViolation`, for every actor; the member's and the admin's bell sections skip it. New only; signed by the presser; dated
   now; the input's own name, day and people; one a reader; a missing line refuses the delete.
@@ -87,14 +90,14 @@ and today's lines are not touched.
 - **Never told:** when the card opens; "Take only me out" beyond those told today; a person's deletion or a posting (the input goes on for the others).
 - **The Leave War cannot do it, read in the code:** its delete, un-approve and move find a leave by `warLeaveRow`, one named man's only; `shapeProblem` refuses an approved leave of
   several; sick leave first cuts the man's own part out (`ownInputOf`). The rule names no door, so one that ever could would tell them too.
-- **Beside it.** [SANS-SCHED-BELL] (D2751, not built) has the same readers: whoever builds second reuses this kind, one line a scheduler a delete. On question 2's A the kind gets a
-  second form, for one reader, the scheduler named on the entry that went; a tap opens the input; drawn first (D1625).
+- **Beside it.** [SANS-SCHED-BELL] (D2751, not built) has the same readers: whoever builds second reuses this kind, one line a scheduler a delete. **The kind has a
+  second form (D4493),** for one reader, the scheduler named on the entry that went; a tap opens the input; drawn first (D1625).
 
 ### Tests to write first for R7-1, in `leavewar/shareddelete-perms`, `ui/shareddelete` and `state/shareddelete-bell`
 1. **Who may:** filer, scheduler, a man in it, a man outside, each before and after Saber adds Outlaw; by the window, the Delete key, a drag and a hand-made write. The switch off;
   the filer not in it; an "Other" Saber moved: Ranger deletes it but cannot move it back.
 2. **The refused filer:** Osprey in it; a man in it who moves half way; the kind changed to LL. Read only and the true sentence at every door.
-3. After Saber's add, Ranger deletes, then Undo, Redo, reload: the record is back exactly. He takes only himself out: as question 1 is answered; Undo; whose bell holds the OIL
+3. After Saber's add, Ranger deletes, then Undo, Redo, reload: the record is back exactly. He takes only himself out: he may still change and delete it (D4492); Undo; whose bell holds the OIL
   question.
 4. **The card:** each drawn case, with ALL AVAIL, "you" with ALL AVAIL, everyone picked: names, order, buttons, first focus on Keep. "Take only me out" with typing left; after a
   right is lost or gained; with two in it.
@@ -105,7 +108,7 @@ and today's lines are not touched.
 8. The save check refuses a line to an outsider, a false count, name or squadron, a second line, a missing one, a removal outside an Undo.
 
 **Tests that will now expect the opposite (D4303: said in the report).** By D4239: `onerecord-perms.test.ts` OR22, both cases; `groupwrite.test.ts` OR22;
-`audit-e-commit-relink.test.tsx`, the member's edit after a scheduler's add; `inputslist.test.tsx` A8. By question 1's A: `onerecord-perms.test.ts` OR18, its first case. The
+`audit-e-commit-relink.test.tsx`, the member's edit after a scheduler's add; `inputslist.test.tsx` A8. By D4492: `onerecord-perms.test.ts` OR18, its first case. The
 look-back's `R7-1.test.ts` tests the old rule: it is replaced, not mended.
 
 ## 3. R7-2: LATE stays hidden after the filer takes someone off
@@ -115,9 +118,8 @@ clears the hidden mark when a field changes or someone is added, never for a rem
 **No ruling settles it.** D1620: a member's later change takes the hiding off, and "if that new change is itself late, LATE shows again". Is taking someone off such a change?
 D742's third reading says a change in the input's own window after the cut-off reads late. Against that, `groupwrite.test.ts` OR27 says "a man taken off after the cut-off marks
 nobody late", and `ui-contracts.md` names only a save and an added person.
-**So: question 3, one question, two whole answers.** On A, no code: `ui-contracts.md` says it in a line, a test holds it, `R7-2.test.ts` leaves with the reason. On B: a member's
-save from the window that takes someone off, himself alone excepted, clears `lateOff` and leaves `mod` as it was, so a brief filed on time stays on time; OR27 stands; tests for the same day, one off and one on, a scheduler's
-save, his row's drag, Undo and Redo.
+**He answered A (D4494): no.** No code: `ui-contracts.md` says it in a line, a test holds it and names D4494, `R7-2.test.ts` leaves with the reason. The test: a hidden mark stays hidden after a member
+takes someone off, and after he takes himself out; an input filed on time stays on time; one off and one on in the same save is a change, as an add is today; OR27 stands.
 
 ## 4. R7-3 and R7-4: accepted under D4182
 - **R7-3.** Someone signs out while only a document is saving; the next person's typed name does not survive the reload (`Login.tsx changeSettling`). The Microsoft build has
@@ -142,13 +144,13 @@ removes the column, Undo brings it back.
 |---|---|---|---|
 | 0 | Saved tests on the new base; read again | none | the joined branch checked, and his go |
 | 1 | The card | `AskCard`, `DiscardCard`, `InputWindow.tsx`, `27-ask-card`, `25-inputs-calendar`, `bidpicker.css` | after 0; posting picture seen |
-| 2 | The lock goes; the refused filer | `state/perms.ts`, `inputedit.tsx`, `InputWindow.tsx`, `docs/data-model.md` | after 1, question 1 and the batch's part A; words reviewed |
+| 2 | The lock goes; the refused filer | `state/perms.ts`, `inputedit.tsx`, `InputWindow.tsx`, `docs/data-model.md` | after 1 and the batch's part A; words reviewed (question 1: A, D4492) |
 | 3 | The warning | `InputWindow.tsx`, `InputsCal.tsx`, `inputedit.tsx` | after 2; words reviewed |
-| 4 | The bell | `state/notices.ts`, `sched-commit.ts`, `perms.ts`, `undo-wire.ts`, `ui/topstate.ts`, `docs/data-model.md`, `data-schema.md` | after 2, questions 2 and 4 |
-| 5 | R7-2, only on B | `inputedit.tsx` | after 3 and question 3 |
+| 4 | The bell | `state/notices.ts`, `sched-commit.ts`, `perms.ts`, `undo-wire.ts`, `ui/topstate.ts`, `docs/data-model.md`, `data-schema.md` | after 2, and once he has seen the two bell lines drawn (D4493, D4495) |
+| 5 | R7-2's line and test, no code (D4494) | `ui-contracts.md`, a test | any time |
 | 6 | R7-5 | `QualsPage.tsx` | words reviewed, picture seen |
 
-**Steps 2, 3 and 5 write `commitInput` and its neighbours: one hand, one after another.** Steps 2, 3 and 4 go live together: the right comes back with its warning and its bell
+**Steps 2 and 3 write `commitInput` and its neighbours: one hand, one after another.** Steps 2, 3 and 4 go live together: the right comes back with its warning and its bell
 line. One reader after step 4 (D4054, D4082); the rest "no". R7-3 and R7-4 are notes, any time.
 **Shared files, compared 24 Dec 26, about 01:15; compare again on the day, with step 4's four new ones:**
 - `claude/msq-guard-496`: only rule notes pushed since `758755568b`. Its part A, not pushed, writes `state/perms.ts`, perhaps the store and the Leave War's sync: **message its
@@ -166,23 +168,23 @@ line. One reader after step 4 (D4054, D4082); the rest "no". R7-3 and R7-4 are n
 - **Contracts:** `ui-contracts.md` (who may, shared inputs, the card, LATE), `engine-rules.md` (who may, the sign-in), `data-model.md` §11, `data-schema.md`,
   `notifications-register.md` B1a, `feature-impact.md`, `find-your-way.md`, [BELL-WORDS-CLEAR]'s item.
 
-## 8. Questions for him
-**Question 1, before step 2.** Now and then: Ranger files Saturday's brief for four. Saber adds Outlaw. Ranger can't go and takes himself out. May he still change or delete it?
+## 8. The questions put to him, each answered A on 24 Dec 26 (D4492, D4493, D4494, D4495, in this order)
+**Question 1.** Now and then: Ranger files Saturday's brief for four. Saber adds Outlaw. Ranger can't go and takes himself out. May he still change or delete it?
 - **A (recommended): yes.** He arranged it, and today he keeps it anyway unless a scheduler had added someone (his window then says "A scheduler has changed who is in this"). The cost: a man who is not going
   still answers its OIL question, unless one man is left, who answers for himself.
 - **B: no, as today:** it passes to Saber, the OIL question with it. The cost: "Take only me out" would quietly take his right away.
 
-**Question 2, before step 4.** Now and then: Saber puts Outlaw in Ranger's brief because he needs him there. Ranger takes Outlaw off. Outlaw's bell tells him. Is Saber told?
+**Question 2.** Now and then: Saber puts Outlaw in Ranger's brief because he needs him there. Ranger takes Outlaw off. Outlaw's bell tells him. Is Saber told?
 - **A (recommended): yes, Saber alone,** one line. Until now the app stopped Ranger; being told is what takes that lock's place. It also reaches Saber when Ranger empties the brief
   first and then deletes it. The cost: one more bell line, drawn for him first.
 - **B: no.** Saber finds out when he next looks at the day, perhaps too late.
 
-**Question 3, before R7-2 is closed or built.** Now and then, after the cut-off: Ranger takes Hex off Wednesday's brief. Does that count as a late change?
+**Question 3.** Now and then, after the cut-off: Ranger takes Hex off Wednesday's brief. Does that count as a late change?
 - **A (recommended): no.** Taking someone off never touches LATE: a mark Saber hid stays hidden, and a brief filed on time stays on time. LATE marks
   who came into a brief late, and taking someone off brings nobody in. The cost: no LATE mark tells Saber of a late take-off. Nothing to build.
 - **B: yes.** A hidden mark comes back, as when someone is added late today; a brief filed on time stays on time. The cost: Saber hides it again each time.
 
-**Question 4, before step 4.** Now and then: Ranger files Friday's sports for ALL AVAIL, naming nobody, then deletes it. Do the schedulers get the bell line?
+**Question 4.** Now and then: Ranger files Friday's sports for ALL AVAIL, naming nobody, then deletes it. Do the schedulers get the bell line?
 - **A (recommended): yes,** "Deleted for ALL AVAIL · Ranger". The whole squadron's sports are off the day. The cost: when Saber deletes one in his ordinary work, every other
   scheduler's bell rings too.
 - **B: no,** as today: nobody hears of it.
@@ -199,7 +201,7 @@ line. One reader after step 4 (D4054, D4082); the rest "no". R7-3 and R7-4 are n
 - The five saved tests still fail at `758755568b` (run 51366419760, before this plan). Nothing was built for it; its four questions' cases were pressed on today's app, their pictures on
   the question page (`raptor-port/docs/mock/2026-12-24-lookback-questions/`).
 - **Challenged once, 24 Dec 26,** by a fresh Opus and a fresh Fable, blind (Astra's allowance is out, D3464). Taken: the bell line's shape, Redo, two squadrons, the refused filer,
-  R7-2 held whole, questions 1 and 2, the SXO list. A fresh reader checks §2 and §3 against his answers before building.
+  R7-2 held whole, questions 1 and 2, the SXO list. §2 and §3 were read against his answers by one fresh reader, 24 Dec 26 (D4171).
 - **Not proved:** that the Tab fault is cured; that the window follows his own take-out with typing in it; that asking the squadrons' check in `mayChangeInput` costs nothing on a
   long Inputs list; that no other command removes a shared input whole (the ones found are named in 2c).
 - **Seen, not in this job:** a man made master admin after his Overseas posting was set may be archived on its date with no master admin's say. File it to be proved.

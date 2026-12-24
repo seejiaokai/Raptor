@@ -6,6 +6,8 @@ without his word.** High risk (the published record): FULL check. Read twice (§
 **Read against** `claude/msq-guard-496` at `758755568b` (the joined branch, not yet checked). Find functions by name.
 **In this job, in order:** R2-1 (High), R2-5 with R2-6, R2-3, R2-4. **R2-10 leaves it:** cured on the draft count's branch (§4).
 **Not in it:** R2-7, R2-8, R2-9 and R2-11, which wait on the draft count's finished work (pull request 965).
+**His answers, 24 Dec 26, "all as recommended":** §8's question 1, yes: step 1 goes now, on its own, off `main`. Question 2, yes (D4496): a job of its own, [SIGNED-DAY-NAMES]. The rest still
+waits for the joined branch, the count and his word.
 **Two redesigns run beside it, neither finished;** nothing here is built on what either may decide: the draft count
 (`claude/draft-count-handover-360`, "the count") and the change history and Undo on the joined branch (chat 564, "the history").
 
@@ -49,7 +51,7 @@ window, Delete, Reject, → Ground, → Unavail. All end in the same two functio
 each kind: every change above; each typed back or undone brings the names back; Redo drops them; two men cut out, one changed; the piece moved
 off the day; reload; the count still one; a Leave War remark and a sick leave as the maker; **a Leave War re-file with nothing else changed:
 the names stand.**
-**On its own? Yes, and first.** `main` has the same fault in the same functions. (a) waits for his word alone: a small branch off `main`,
+**On its own? Yes, and first: he said yes on 24 Dec 26.** `main` has the same fault in the same functions. (a) is a small branch off `main`,
 reaching the joined branch with its next merge of `main`. When the count lands, run these tests again: it splits `inpDetailKey` in two.
 ## 2. R2-5 and R2-6: "To go out" names the wrong person
 **What happens (all run).** Saber adds Vandal to a published meeting, Hunter adds Hex later: both lines say Hunter. Saber's programme note is
@@ -136,7 +138,7 @@ is built last, on the count's finished work. Hand the test over now.
 | Step | What | Files | May start | A reader mid-build (D4082)? |
 |---|---|---|---|---|
 | 0 | The saved tests on the base of the day | none | on his word | no: nothing built |
-| 1 | R2-1 (a) | `engine/inputs.ts`, `engine/publish.ts` | with 0, alone, off `main` | **yes**: what a signature covers |
+| 1 | R2-1 (a) | `engine/inputs.ts`, `engine/publish.ts` | **now**, alone, off `main`: his yes, 24 Dec 26 | **yes**: what a signature covers |
 | 2 | R2-5, R2-6 | `ui/pendwho.ts`, `ui/pendlist.ts`, `ui/changesmodel.ts`, `ui/board.ts`, `ui/interactions.ts`, `engine/editlog.ts` | count live, history in, joined branch checked | **yes**: a saved field that 3 to 5 stand on |
 | 3 | R2-1 (b): shape, picture, words, build | `ui/pendlist.ts` | after 2, its shape settled with the count, and his look | no: words alone, held by tests |
 | 4 | R2-3 | `ui/board.ts`, `ui/rowdrag.ts`, a writer | after 2 | no: adds lines, changes none |
@@ -158,11 +160,12 @@ is built last, on the count's finished work. Hand the test over now.
   allowance is out until 27 Dec 26; until then a fresh, blind Opus or Fable sits in, nothing owed (D3464).
 - **Contracts:** `docs/engine-rules.md` (what a signature covers), `docs/ui-contracts.md` ("To go out"), `docs/feature-impact.md` (the lookup,
   the new history doors), `docs/data-schema.md` and `docs/data-model.md` (the line's new field, D473).
-## 8. Questions for him
+## 8. The questions put to him, both answered yes on 24 Dec 26
 **1. Should the signature fix go live on its own, ahead of the rest?** Real life: Hex's overseas duty was cut out of a shared one, the four
 have signed the amendment, and someone then deletes it. Today the amendment still goes out under those four names, with Hex no longer away.
 **Recommended: yes**, a small job off `main` with a small check of its own. **Its cost, until the words follow:** the four names fall and "To
-go out" does not say why; if Hex's duty was rejected, the line still reads "his own now", which is untrue. **What waits on it:** step 1.
+go out" does not say why; if Hex's duty was rejected, the line still reads "his own now", which is untrue. **His answer: yes.** He was told the cost on the question page, and that the words follow later as a
+picture. No ruling number: it settles only the order of work (D4229).
 **2. A day the four have signed but nobody has published yet: should their names fall when an input on it changes?** Real life: on Thursday
 the four sign Friday. That evening Hex's leave is deleted, or Ranger files leave for Friday. Saber then presses Publish. Today **the names
 stay and Friday goes out under them** (run: a leave or overseas duty deleted, re-timed or re-worded; a course re-timed or re-worded; a
@@ -172,7 +175,7 @@ day not published yet he has ruled only on OIL answers (D2801, D2868, D2869, D28
 **Recommended: yes, the same changes that clear the names on a published day** (one rule before and after publishing, D754): an input the
 day shows added, changed or deleted, a CAT change, a posting, a warning hidden; put back, they return. OIL answers stay as built. **Its cost:** a day signed early may need its four names again each time a member files or changes something on it, a leave stretched
 past the day included, as on a published day (D189); and such a day has no "To go out" list to say what moved. **Widened from inputs only on 24 Dec 26**, after a fresh Fable's review of the question page: how the wider comparison is built is not
-designed yet, and its size is not known. **What waits on it:** a job of its own.
+designed yet, and its size is not known. **His answer: yes (D4496).** It is a job of its own, [SIGNED-DAY-NAMES], not part of step 1.
 **For its builder:** in `currentBindNow`, compare the details the day shows (`inpDetailKey`), without ids or filing marks, and skip rejected
 inputs and upchits, or the names fall for nothing (D174, D176).
 ## 9. Seen on the way, not in this job
@@ -192,4 +195,4 @@ inputs and upchits, or the names fall for nothing (D174, D176).
 - **Not run:** what the second read added to §2, but for the two ids; a real Leave War re-file (my probe could not move that leave; the same
   record under a new id kept the names); sick leave or a war remark as the maker; a plan switched; an EOD version; a man deleted; the bubble
   and gold dots by `rid`; §3's other marks and all its orders; anything on a screen; the whole suite. **By reading alone:** the lists of doors and fields.
-- **To read before building:** his answers to §8 against the plan, by one fresh reader (D4171).
+- **His answers to §8 were read against the plan by one fresh reader,** 24 Dec 26 (D4171).

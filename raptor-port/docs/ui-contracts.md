@@ -6181,6 +6181,7 @@ everyone, every scheduler and member, kept across a reload, a sign-out and a wee
 registry below goes. The chip, the tap to drop and to restore, and the admin-only write stay. BUILT 3 Nov 26: the drop is the input's own `lateOff`, written by its own command `inputs.lateOff` (one Undo step, a line in the change history "· LATE mark: shown → hidden"); it stamps no change time and is no field the published-day comparison reads, and every surface reads it from the live record by id (`state/view.ts lateShown`).]*
 
 *[NARROWED 3 Nov 26 by D1620: a member's own later change of his input — a save from its window, or a person he adds, the same day too — takes the drop off in the same change, so LATE shows again if that change is late; a scheduler's change, a medical that cuts his leave, an OIL answer alone and a document added keep it. The commit gate lets a member clear it only in a save that stamps his input anew (its change date or time, or a person's own date), never in one that takes him out of it, and never set it.]*
+*[D4494, 24 Dec 26: taking someone off is never a late change — a dropped mark stays dropped and an input filed on time stays on time, as built; a save that also adds someone or changes the input is judged by D1620 for that part (the agent's reading).]*
 *[D1621, 3 Nov 26: on a day already published the drop leaves the issued schedule at once — nothing reads pending, the four sign-offs stay; unlike a hidden warning it does not wait for the next amendment (D471).]*
 
 - **The chip rides the ITEM cell of a live board input row**, on BOTH the
@@ -9448,7 +9449,7 @@ above with these — it is left as written:*
   everyone else in it put in by him (`allPutBy`). Its filer is to keep changing and deleting it after a scheduler has
   put someone in beside others, a member's delete first warning him who it removes, with a "take only me out" choice,
   a scheduler's delete naming them too, and every scheduler in the squadron but the one who pressed Delete told once anyone has deleted it (D4239, D4347, D4490, to build — until then the app keeps the old rule: from then on changing it for
-  everyone is the scheduler's, D755 (3)). An input for several people, or for ALL AVAIL, is nobody's own.*
+  everyone is the scheduler's, D755 (3)). He is to stay its filer after taking himself out (D4492, to build). An input for several people, or for ALL AVAIL, is nobody's own.*
 - *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
   ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
@@ -10355,6 +10356,8 @@ a flex sibling and squeezed in beside the number it explains.
   `enteredAt`; D200 (2)). A negative OIL entry is a correction. The war stores no award; the schedule's own credit stays
   the war's record (`oil: 'auto'`). A stored war record in the old `manual` shape is demo data, DROPPED on read, never
   converted and never allowed to break a load (D401 — `warrecs.ts isRetiredAward`).
+- **To someone deleted from the app (D4491, 24 Dec 26, to build):** only on days before the delete. Given to several at once,
+  everyone else gets theirs, the window closes and a note names who was left out and for which days, with Undo for all of it.
 - **On the grid (D402).** Every award is drawn on its date as FO (a day or more) or HO (half a day) — the label follows
   the amount; the AMOUNT is the worth everywhere (`merge.ts` award index, `warrecs.ts awardContrib`). A tracker credit
   dated in no war shows on no cell; a correction is never drawn. Several awards may share a day (two tracker credits on
@@ -10975,7 +10978,9 @@ own rows are unchanged.
   last-end across the whole day including the gaps, so a man on four rows that all
   counted still shows one full day, four times. What changed is WHERE it is drawn. It
   is withheld on any row that gave him nothing — an ⓘ info-only row, an event switched
-  off, a man the scheduler denied, a row with no written times. Green now means "this
+  off, a man the scheduler denied, a row with no written times. (D4497, 24 Dec 26: for a man on both MAIN and SPARE of one
+  shift the two are one event, so his SPARE standing by wears the edge his MAIN earns; his cancelled SPARE row is to wear
+  none, not built.) Green now means "this
   row counted towards his day", which is what the mode already says when a puck is
   tapped off. The owner asked for this on being shown an ⓘ row wearing a bar: *"I
   thought the green should show for individual pucks on individual events?"* The
