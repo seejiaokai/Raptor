@@ -8,6 +8,9 @@ import { logEdit, type EditField } from './editlog'
 import { ridKey, posKey, ridWriteKey, ensureRowIds, RID_BOOK_VERSION } from './rowids'
 import { canonicalDiff, canonicalUnits, digest } from './canonical'
 import type { DeltaEntry, PendUnit } from './canonical'
+import { pendItemsOf, type InputChange } from './penditems'
+import type { Unit } from './units'
+import { unitsV2 } from './unitswitch'
 import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
 import { CURWEEK, isStandalone } from './waves'
 import { groundOrder } from './order'
@@ -239,8 +242,54 @@ export function dayShownPendCount(di:any){di=+di;return dayApproved(di)?dayPendi
 export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn'|'hide', inp?: DeltaEntry, val?: DeltaEntry, rows?: PendUnit[], oilFold?: boolean, was?: any, now?: any, people?: string[],
   /* `pp`: ONE PERSON put in (`on`) or taken out (`off`) of an input — its own item (the people step, below; D736);
      `pplApart`: an input's own item whose people are counted apart, beside it — its words then say nothing of them */
-  pp?: { p: string, role: 'on'|'off'|'move', from?: any }, pplApart?: boolean };
-export function dayPendingItemsIn(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
+  pp?: { p: string, role: 'on'|'off'|'move', from?: any }, pplApart?: boolean,
+  /* the unit the line is (units.ts), where the count is made of units: only with the switch on (unitswitch.ts) */
+  unit?: Unit };
+/* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). OFF, as every
+   build ships, both are the bodies of before, kept whole; ON, both count through units.ts (penditems.ts). Every reader of
+   a count comes through here and none asks which one answered. */
+type LoadEdits={di:number,after:any,put:any[],filOf:(p:any)=>any,relands:(id:any)=>boolean};
+const counting=()=>unitsV2()?{items:dayPendingItemsByUnit,load:loadEditsByUnit}:{items:dayPendingItemsBefore,load:loadEditsBefore};
+export function dayPendingItemsIn(sc:any,di:any,weekKey?:any):PendItem[]{return counting().items(sc,di,weekKey);}
+/* ON: the day's content and its changed inputs in the units of the owner's rulings (penditems.ts — D4165, D4166, D4308,
+   D114), then the OIL line, the Logic-values line, the warnings entry and each hidden warning, one each as before. */
+function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
+  if(!((sc&&sc.dayOK)||{})[di])return [];
+  const ver=dayCurVerIn(sc,di,weekKey), snap=ver!=null?daySnapIn(sc,di,ver,weekKey):null;
+  if(!snap||!snap.d)return [];
+  const ax=inputAxes(di,snap), idOf=(e:any)=>String(e.addr||'').split('.').slice(1).join('.');
+  const changes=new Map<string,InputChange>();
+  ax.val.forEach((val:any)=>{const id=idOf(val), x:any=ax.changed.find((c:any)=>c.id===id); changes.set(id,{id,val,was:x.was,now:x.now,cut:x.cut});});
+  ax.fil.forEach((fil:any)=>{const id=idOf(fil), c=changes.get(id); if(c){c.fil=fil;return;}
+    /* only its filing moved: the record says the same on both sides, each standing where the entry has it */
+    const r:any=(INPUTS as any[]).find((x:any)=>x&&String(x.iid||'')===id)||(snap.inp||{})[id]||{};
+    changes.set(id,{id,fil,was:{...r,acc:fil.from||''},now:{...r,acc:fil.to||''}});});
+  const items=pendItemsOf(snap.d,DAYS[di],di,[...changes.values()]);
+  const one=(kind:'oil'|'warn'|'hide',entry:DeltaEntry,jump:string[]=[]):PendItem=>({kind,addr:'',jump,keys:[],entry,axis:kind,
+    unit:{item:entry.addr,aspect:kind==='warn'?'print':kind,boxes:[],jump,keys:[]}});
+  /* the OIL line folds into the inputs that moved it, by the very test of before (dayPendingItemsBefore, "the OIL line
+     folds" — the reasons are there); a fold that finds no line to ride is no fold, or a change would read as none */
+  const oilAll=oilDelta(di,snap.d), oil=oilAll.filter((e:any)=>!String(e.addr).startsWith('oilrv:'));
+  if(oil.length){const w=(snap.d||{}).oilev, mem=!!(w&&(w.mem||w.earns));
+    const moved=oilMovedInputsOnly(oilEvidence(di),DAYS[di],w,snap.d,mem);
+    const who=new Set<string>(); ax.changed.forEach((x:any)=>{for(const r of [x.was,x.now])if(r)namedOf(r).forEach((e:any)=>who.add(String(e.p)));});
+    const wasSent:any=(w&&w.sent)||{}, nowSent:any=((oilEvidence(di)||{}) as any).sent||{};
+    let via='';
+    const crowdOK=!moved||!mem||[...new Set([...Object.keys(wasSent),...Object.keys(nowSent)])].every((k:string)=>{
+      const x=new Set<string>((wasSent[k]||[]).map(String)), y=new Set<string>((nowSent[k]||[]).map(String));
+      const ch=[...x].filter(p=>!y.has(p)).concat([...y].filter(p=>!x.has(p)));
+      if(!ch.length)return true;
+      if(k.indexOf('i:')===0&&(!y.size||!x.size)&&changes.has(k.slice(2))){via=via||k.slice(2);return true;}
+      return ch.every(p=>who.has(p));});
+    const fold=!!moved&&crowdOK&&moved.iids.every((id:string)=>{const c=changes.get(id); return !!(c&&(c.val||(via&&c.fil)));});
+    const first=fold?(via&&items.find((u:any)=>inputIdOf(u)===via))||items.find((u:any)=>!!u.val):null;
+    if(first)first.oilFold=true; else oil.forEach((e:any)=>items.push(one('oil',e)));}
+  oilAll.forEach((e:any)=>{if(String(e.addr).startsWith('oilrv:'))items.push(one('oil',e));});
+  if(sc===SCHED){warnDelta(di).forEach((e:any)=>items.push(one('warn',e)));
+    hidePending(di).forEach((x:any)=>items.push(one('hide',x.entry,[`warnline:${x.k}`])));}
+  return items;}
+/* OFF: today's body, whole and as it was. */
+function dayPendingItemsBefore(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
   if(!((sc&&sc.dayOK)||{})[di])return [];
   const ver=dayCurVerIn(sc,di,weekKey), snap=ver!=null?daySnapIn(sc,di,ver,weekKey):null;
   if(!snap||!snap.d)return [];
@@ -1030,17 +1079,12 @@ export function dayDiscardCount(di:any,toVer?:any):number{di=+di;
     if(!goesOnProg(left))offProg.add(id);
   });}
   const after=offProg.size&&after0&&Array.isArray(after0.ground)?{...after0,ground:after0.ground.filter((r:any)=>!(r&&!r.kept&&offProg.has(String(r.src))))}:after0;
-  const units:any[]=canonicalUnits(after,DAYS[di],di);
   const filOf=(p:any)=>({addr:`inp:${di}.${inpId(p.inp)}`,kind:'input',from:String(p.want||''),to:String(p.inp.acc||'')});
   /* [DISCARD-FILING-NOOP] (the one-rule walk, F1/F8, 12 Oct 26): a request filed since the version, put back "fresh",
      lands again in the working-out after the load (drafts.ts dayAsLoadLeaves — "a request filed since landed again"), so
      the load discards nothing of it: counting it read "Discard 1 edit & load" for a load that changed nothing */
   const relands=(id:any)=>['ground','allhands'].some((k:string)=>((after&&after[k])||[]).some((r:any)=>r&&r.src===id&&!r.kept));
-  const lone=plan0.put.filter((p:any)=>{
-    if(String(p.want||'')===''&&relands(inpId(p.inp))&&!isOD(p.inp.type))return false;   // an overseas duty the load takes off the programme does not land again (D1393 — the narrow read's N4)
-    const u=requestRowUnit(units,inpId(p.inp),String(p.want||''),String(p.inp.acc||''),after,DAYS[di]);
-    if(u){u.inp=filOf(p);return false;}
-    return true;});
+  const edits=counting().load({di,after,put:plan0.put,filOf,relands});
   /* …and each PENDING hide the load will undo: it puts the day's hides back to the LOADED version's (drafts.ts
      loadVersionToWorkingCopy, D98), so a hide or a flag-again not yet published is an edit it replaces — unless that
      version already has the warning the way the working copy has it ([WARN-HIDE-KEPT]). A saved plan carries no hides
@@ -1048,13 +1092,30 @@ export function dayDiscardCount(di:any,toVer?:any):number{di=+di;
   const tsnap:any=toVer==null||String(toVer)===String(ver)?snap:(String(toVer).slice(0,2)==='d:'?null:daySnapOf(di,toVer));
   const twas=tsnap&&tsnap.w?new Set<string>(((tsnap.w.wo||[]) as any[]).map(String)):null;
   const hides=twas?hidePending(di).filter((x:any)=>twas.has(x.k)!==x.hidden).length:0;
+  return edits+decDrop+hides;}
+/* a filing the load would "put back" and which lands again is nothing discarded ([DISCARD-FILING-NOOP], above) — an
+   overseas duty the load takes off the programme does not land again (D1393 — the narrow read's N4) */
+const staysAsIs=(p:any,relands:(id:any)=>boolean)=>String(p.want||'')===''&&relands(inpId(p.inp))&&!isOD(p.inp.type);
+/* OFF: the edits a load puts back, in the unit of before */
+function loadEditsBefore({di,after,put,filOf,relands}:LoadEdits):number{
+  const units:any[]=canonicalUnits(after,DAYS[di],di);
+  const lone=put.filter((p:any)=>{
+    if(staysAsIs(p,relands))return false;
+    const u=requestRowUnit(units,inpId(p.inp),String(p.want||''),String(p.inp.acc||''),after,DAYS[di]);
+    if(u){u.inp=filOf(p);return false;}
+    return true;});
   /* …AND IN THE SAME UNIT AS THE DAY HEAD FOR A SHARED INPUT (owner D736; the plan §4.8 — "Discard N edits shares the
      fold, not the number"): the same fold over what THIS load would really put back. A whole one row taken off since
      is ONE edit discarded; a re-time made on the schedule is none (the load re-makes the row from the live request)
      while it is one change waiting. */
   const its:any[]=units.map((u:any)=>({...u,axis:'content'})).concat(lone.map((p:any)=>({kind:'input',axis:'filing',addr:'',jump:[],keys:[],entry:filOf(p)})));
   /* (an input is one row now — the one-rule build, step 2 (e): there is nothing left to fold) */
-  return its.length+decDrop+hides;}
+  return its.length;}
+/* ON: the same edits through the day head's own body — an input's record is not the load's to change, so only where it
+   stands moves */
+function loadEditsByUnit({di,after,put,filOf,relands}:LoadEdits):number{
+  return pendItemsOf(after,DAYS[di],di,put.filter((p:any)=>!staysAsIs(p,relands))
+    .map((p:any)=>({id:String(inpId(p.inp)),fil:filOf(p),was:{...p.inp,acc:String(p.want||'')},now:p.inp}))).length;}
 /* WHAT A LOAD CAN PUT BACK OF A VERSION'S FILINGS (owner, D98, 25 Sep 26 — "if the change results in going back to the
    same as the published schedule … it shouldnt show as pending"). For every request covering this day: the state
    the version froze (`fil`, snapshot's filing fingerprint; absent = fresh), set only where it can be true without
@@ -1515,7 +1576,9 @@ export function alIssue(di:any){di=+di;
   const sign=signNames(di);
   /* freeze the day AFTER its marks are on — this is the document */
   const snap=daySnap(di);
-  SCHED.als.push({id,di,iso,seq,snap,diff,units,ukinds,sign:{[di]:sign},added});
+  /* `uv`: which unit `units` and `ukinds` were counted in — 2 for the units of units.ts, nothing at all for the one before.
+     An issued amendment keeps the number it went out with (D4163), so its record says what that number is of. */
+  SCHED.als.push({id,di,iso,seq,snap,diff,units,ukinds,sign:{[di]:sign},added,...(unitsV2()?{uv:2}:{})});
   SCHED.cur=SCHED.cur||{}; SCHED.cur[di]=id;   // issuing makes it current
   signClear(di);
   freezeWarn(snap,di);
@@ -1588,7 +1651,7 @@ export function unpublishBackTo(di:any):any{di=+di;
 export function retiredEntry(rec:any,id:any,n:number,di:number,meta:any):any{
   return {id,n,di,iso:parseVerId(id).iso,seq:verSeq(id),
     snap:rec?(rec.snap||{d:rec.d,c:rec.c,fil:rec.fil,inp:rec.inp,w:rec.w,pa:rec.pa,rv:rec.rv}):null,
-    diff:(rec&&rec.diff)||[],units:rec&&rec.units!=null?rec.units:undefined,ukinds:rec&&rec.ukinds?rec.ukinds:undefined,sign:(rec&&rec.sign)||{},
+    diff:(rec&&rec.diff)||[],units:rec&&rec.units!=null?rec.units:undefined,ukinds:rec&&rec.ukinds?rec.ukinds:undefined,...(rec&&rec.uv!=null?{uv:rec.uv}:{}),sign:(rec&&rec.sign)||{},
     at:meta.at,by:meta.by??null,restoreSeq:meta.restoreSeq,logged:!!meta.logged,rec:rec??null};
 }
 /* append the issued version `id` to the retired log as its own immutable snapshot

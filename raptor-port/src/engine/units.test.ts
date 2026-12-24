@@ -519,7 +519,9 @@ function directLineCount(a: string[], b: string[]) {
   return { reordered, count: reordered ? 1 + Math.max(a.length, b.length) - common : fewest }
 }
 
-it('D4309 both wave lists agree with a direct count both ways up to four lines over four words', () => {
+// In four parts, each taking every fourth first list: in one it ran past the
+// time limit on a busy machine. Together they are every pair, 116,281.
+it.each([0, 1, 2, 3])('D4309 both wave lists agree with a direct count both ways up to four lines over four words, part %i of 0 to 3', part => {
   const words = ['A', 'B', 'C', 'D']
   const lists: string[][] = [[]]
   for (const list of lists) {
@@ -531,7 +533,7 @@ it('D4309 both wave lists agree with a direct count both ways up to four lines o
   }))
   // The full product includes the reverse of each pair and equal lists.
   let pairs = 0
-  lists.forEach((a, i) => lists.forEach((b, j) => {
+  lists.forEach((a, i) => i % 4 === part && lists.forEach((b, j) => {
     const { count, reordered } = directLineCount(a, b)
     const units = unitsOf(days[i], days[j], 2)
     for (const addr of ['it:2.0', 'tr:2.0']) {
@@ -544,7 +546,8 @@ it('D4309 both wave lists agree with a direct count both ways up to four lines o
     }
     pairs++
   }))
-  expect(pairs).toBe(116281)
+  // 86, 85, 85 and 85 first lists, each with all 341
+  expect(pairs).toBe((part ? 85 : 86) * 341)
 })
 
 const lists: [string, (d: Day, who: string[]) => void][] = [

@@ -362,6 +362,23 @@ export function inpDetailKey(inp:any):string{
        says; it rides the row's content. */
     ...(inp.cx?{cx:String(inp.cxr||'')}:{}),...(inp.info?{info:true}:{}),
     sans:inp.sans||null});}
+/* THE SAME DETAILS IN TWO PARTS ([DRAFT-COUNT-HANDOVER] step 2; D4165: an input's changed times are one change waiting, its
+   changed words and marks another): its times, with the last day it prints, and everything else but its people. Two inputs
+   have the same detail key, their people aside, exactly when both parts are the same — so a field added to the key above is
+   added to one of these. The key itself is what is stored and what a signature binds to, and is never made from these.
+   The last day is taken off the remark AS PRINTED (remarksShown): a remark with its date typed into it reads as the same
+   remark with the date printed after it (D948). */
+export function remarkParts(inp:any):{words:string,till:string}{
+  const said=remarksShown(inp), m=/^(?:([\s\S]*) )?(till \d{1,2} \w{3}(?: \d\d)?)$/.exec(said);
+  return m?{words:m[1]||'',till:m[2]||''}:{words:said,till:''};}
+export function inpWhenKey(inp:any):string{
+  if(!inp)return '';
+  const all=!!inp.allday;
+  return stableJson({allday:all,half:inp.half||'',s:all?null:(inp.s??null),e:all?null:(inp.e??null),till:remarkParts(inp).till});}
+export function inpWhatKey(inp:any):string{
+  if(!inp)return '';
+  return stableJson({type:inp.type||'',title:titleOf(inp.type,inp.title)||'',to:isFly(inp.type)&&toOf(inp.to)||'',remarks:remarkParts(inp).words,
+    cx:inp.cx?String(inp.cxr||''):null,info:!!inp.info,sans:inp.sans||null});}
 /* THE INPUTS ON A DATE THAT DIFFER FROM A VERSION'S FROZEN COPY ([LEAVE-LATE-PUBLISHED], D178): one entry per input
    whose details moved, or which appeared or went away. An input absent on one side and TAKEN OFF ('r') on the other is
    no difference — neither face shows it (the same rule the filing axis keeps, D174 and D176). Reads the LIVE records

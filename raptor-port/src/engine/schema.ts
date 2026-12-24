@@ -664,6 +664,9 @@ export type AlRecord = {
   /** Its per-kind split in the same unit (D114, 25 Sep 26 — a request taken off is "1 removal", not a removal and a
    *  filing); absent on a record issued before, which falls back to the diff's split (diffCounts). */
   ukinds?: { total: number, add: number, del: number, chg: number, mov: number, inp: number, oil: number, warn?: number, hide?: number }   // hide: warnings hidden or flagged again (counted inside chg — D471)
+  /** Which unit `units` and `ukinds` were counted in: 2 for the units of engine/units.ts (D4163, D4165, D4166); absent
+   *  for the one before, and on every amendment issued while engine/unitswitch.ts is off. */
+  uv?: number
   /** Signatures at issue, by day index (callsigns) — Phase 3 binds them. */
   sign: Record<number, SignSet>
 }
@@ -708,7 +711,7 @@ export type Sched = {
     stored issuance row can always be told from it ([DB-READINESS] group A, phase 1); the rest is read from it. */
 export type RetiredEntry = {
   id: string; n: number; di: number; iso: string; seq: number
-  snap: any; diff: any[]; units?: number; ukinds?: any; sign: Record<number, SignSet>
+  snap: any; diff: any[]; units?: number; ukinds?: any; uv?: number; sign: Record<number, SignSet>
   at: string; by: string | null; restoreSeq?: number; logged: boolean
   rec: AlRecord | DaySnapshot | null
 }

@@ -41,6 +41,7 @@ import { blockFromTpl, dutyTplReset } from '../engine/dutytpl'
 import { sbDutyPanel } from './board-html'
 import { flightBrief, reportingIssuesForDay } from '../engine/reporting'
 import { hm24, parseHM } from '../engine/time'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
 
 
 /* the day's WAITING-TO-GO-OUT chip — since [DRAFT-PENDING] (28 Sep 26) the same `.dpend` class also carries the
@@ -134,6 +135,23 @@ describe('D177 / D178 — an input change after publishing waits for the admin',
     expect(dayPendingItems(WED).length).toBe(1)
     expect(listText(WED)).toMatch(/all day/)
     expect(listText(WED)).toMatch(/09:00/)
+  })
+
+  /* the twin of the case above with the new count on ([DRAFT-COUNT-HANDOVER] step 2; it ships off) */
+  it('with the new count ON: the remark is 1, the times beside it make 2, each a line of its own (D4165)', () => {
+    setUnitsV2ForTest(true)
+    try {
+      publishDay(WED)
+      const inp = taipanOL()
+      expect(commitInputEdit(inp, { ...draftOf(inp), remarks: 'EDITED AFTER PUBLISH' })).toBeTruthy()
+      validate()
+      expect(counts(WED)).toEqual({ engine: 1, week: 1, board: 1, info: 1, list: 1 })
+      expect(commitInputEdit(inp, { ...draftOf(inp), allday: false, sTime: '09:00', eTime: '12:00' })).toBeTruthy()
+      validate()
+      expect(counts(WED)).toEqual({ engine: 2, week: 2, board: 2, info: 2, list: 2 })
+      expect(listText(WED)).toMatch(/EDITED AFTER PUBLISH/)
+      expect(listText(WED)).toMatch(/all day.*09:00/)
+    } finally { setUnitsV2ForTest(null) }
   })
 
   it('a leave DELETED after publishing: 1 pending, "deleted", and the issued face still shows it', () => {
@@ -287,6 +305,20 @@ describe('the reviews\' cases (Astra and Fable on the plan, 26 Sep 26)', () => {
     validate()
     expect(dayPendingItems(MON).length, 'one act').toBe(1)
     expect(counts(MON)).toEqual({ engine: 1, week: 1, board: 1, info: 1, list: 1 })
+  })
+
+  /* the twin of the case above with the new count on ([DRAFT-COUNT-HANDOVER] step 2; it ships off) */
+  it('with the new count ON the same four ways are THREE: the times, the words and marks, the person replaced (D4165, D4166)', () => {
+    setUnitsV2ForTest(true)
+    try {
+      const inp: any = { person: 'bane', date: 'Jul 13', allday: false, s: 540, e: 600, type: 'Meeting', remarks: 'FOUR WAYS', mod: '2026-07-01' }
+      INPUTS.push(inp); inpId(inp)
+      acceptInput(MON, inp, 'g')
+      publishDay(MON)
+      expect(commitInputEdit(inp, { ...draftOf(inp), person: 'stiff', type: 'Appointment', sTime: '13:00', eTime: '14:30', remarks: 'FOUR WAYS EDITED' })).toBeTruthy()
+      validate()
+      expect(counts(MON)).toEqual({ engine: 3, week: 3, board: 3, info: 3, list: 3 })
+    } finally { setUnitsV2ForTest(null) }
   })
 
   it('Unpublish keeps the issued copies on the withdrawn version: its inputs and its warnings (Astra #5)', () => {

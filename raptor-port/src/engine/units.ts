@@ -8,6 +8,7 @@ import { onCommon } from './grouprows'
 import { match, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { groundOrder } from './order'
+import { whoId } from './people'
 import { intimeFold, lineRead, parseReportingLines } from './reporting'
 import { posKey, ridKey, rowsOf } from './rowids'
 import type { Day, GroundRow, Wave } from './schema'
@@ -284,6 +285,14 @@ function wholeRows(entries: DeltaEntry[], days: Day[], di: number): Unit[] {
 
 type Person = { token: string, key: string, place: string, item: string, kept: boolean }
 
+// D736, D4166. An input whose people may have changed since the day went out.
+// They are one place, under the input's id, on both days, whether or not its
+// row stands there: null on a day the input is not on. Its row's own cells are
+// then left out, so nobody is counted from both. cut: the record each person
+// given his own part now has, and that person.
+export interface InputPeople { id: string, was: string[] | null, now: string[] | null, cut?: [record: string, person: string][] }
+const INPUT = 'iu:'
+
 // The rows that are an input's on either day, each by its hidden id, or by its
 // number where it has none. Either day, so that the number is the same both ways.
 function inputRows(base: Day, now: Day): Set<string> {
@@ -295,9 +304,18 @@ function inputRows(base: Day, now: Day): Set<string> {
 // A person on a place is one box. A swap of two seats thus has two separate
 // lines, each carrying just that person's departure and arrival (D109).
 // spoken: the items that already have a line of their own.
-function people(before: Day[], after: Day[], di: number, spoken: Set<string>): Unit[] {
+// given: the inputs whose people are handed in, each one place like any other.
+function people(before: Day[], after: Day[], di: number, spoken: Set<string>, given: InputPeople[]): Unit[] {
   const inputs = inputRows(before[di], after[di])
-  const a = peopleOf(before[di], di, inputs), b = peopleOf(after[di], di, inputs)
+  const mine = new Set(given.flatMap(x => [x.id, ...(x.cut || []).map(([id]) => id)]))
+  // their rows on either day: one may stand on without its input, dead, on the other
+  const rows = new Set([before[di], after[di]].flatMap(d => (d.ground || []).flatMap((r, i) => r.src && !r.kept && mine.has(String(r.src)) ? [r.rid || String(i)] : [])))
+  const placed = (d: Day) => {
+    const places = peopleOf(d, di, inputs)
+    if (rows.size) for (const place of [...places.keys()]) if (place.startsWith('g:') && rows.has(place.split('.')[1])) places.delete(place)
+    return places
+  }
+  const a = placed(before[di]), b = placed(after[di])
   const result: Unit[] = []
   const off: Person[] = [], on: Person[] = []
   const keysOf = (pl: string) => unique([...(a.get(pl)?.keys() || []), ...(b.get(pl)?.keys() || [])])
@@ -330,6 +348,16 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>): U
   // Departures already follow the earlier day. Arrivals follow the later
   // day, including its new rows. Hidden ids never settle equal moves.
   const position = new Map([...b.keys()].map((place, i) => [place, i]))
+  // The inputs come last on both. Who is on one is compared, not the order they joined in.
+  for (const { id, was, now, cut = [] } of given) {
+    const at = (record: string, token: string, kept: boolean): Person =>
+      ({ token, key: INPUT + record + '~' + token, place: INPUT + record, item: INPUT + record, kept })
+    const stays = !!was && !!now
+    for (const record of [id, ...cut.map(x => x[0])]) position.set(INPUT + record, position.size)
+    off.push(...(was || []).filter(p => !now?.includes(p)).map(p => at(id, p, stays)))
+    on.push(...(now || []).filter(p => !was?.includes(p)).map(p => at(id, p, stays)), ...cut.map(([record, p]) => at(record, p, false)))
+  }
+  const jumpTo = (x: Person) => x.place.startsWith(INPUT) ? inputJump(x, after[di], di) : placeJump(x.place, after)
   on.sort((x, y) => position.get(x.place)! - position.get(y.place)!)
   const waiting = replaced(off, on)
   const move = (x: Person, y: Person) => x.token === y.token && !waiting.has(x) && !waiting.has(y)
@@ -346,24 +374,40 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>): U
     if (!left?.kept && !came?.kept) continue
     const target = came ?? left!
     const boxes: Box[] = []
-    if (left && left.key !== came?.key) {
+    if (left?.place.startsWith(INPUT)) boxes.push({ addr: left.key, from: left.token, to: '', was: true })
+    else if (left && left.key !== came?.key) {
       // Off a list, or off a cell the later day no longer has: named where it was.
       const addr = !isList(left.place) && b.get(left.place)?.has(left.key) && posKey(left.key, after)
       boxes.push(addr ? { addr, from: left.token, to: '' }
         : { addr: posKey(left.key, before)!, from: left.token, to: '', was: true })
     }
-    if (came) boxes.push({ addr: posKey(came.key, after)!, from: left?.key === came.key ? left.token : '', to: came.token })
+    if (came?.place.startsWith(INPUT)) boxes.push({ addr: came.key, from: '', to: came.token })
+    else if (came) boxes.push({ addr: posKey(came.key, after)!, from: left?.key === came.key ? left.token : '', to: came.token })
     result.push({ item: target.item, aspect: 'who',
       kind: !left ? 'in' : !came ? 'out' : left.token === came.token ? 'move' : 'replace',
-      boxes, jump: placeJump(target.place, after),
+      boxes, jump: jumpTo(target),
       keys: unique([...(left ? keysOf(left.place) : []), ...(came ? keysOf(came.place) : [])]) })
   }
   return result
 }
 
-export function unitsOf(base: Day, now: Day, di: number): Unit[] {
+// A person's cell on an input's row, or the row's name box and its head where he
+// has left it. None where its row does not stand on the day.
+function inputJump(x: Person, d: Day, di: number): string[] {
+  const id = x.place.slice(INPUT.length)
+  const i = (d.ground || []).findIndex(r => r.src && !r.kept && String(r.src) === id)
+  if (i < 0) return []
+  const r = d.ground[i], cell = `g:${di}.${i}`, is = (v: unknown) => (whoId(v) || v) === x.token
+  if (is(r.who)) return [cell]
+  const n = (r.more || []).findIndex(is)
+  return n < 0 ? [cell, `gr:${di}.${i}.prog`] : [cell + '.x' + n]
+}
+
+// given: the inputs whose people are compared by their records (InputPeople).
+// The day's content alone does not hold them.
+export function unitsOf(base: Day, now: Day, di: number, given: InputPeople[] = []): Unit[] {
   const diff = canonicalDiff(base, now, di)
-  if (!diff.length) return []
+  if (!diff.length && !given.length) return []
   const before: Day[] = [], after: Day[] = []
   before[di] = base
   after[di] = now
@@ -410,6 +454,6 @@ export function unitsOf(base: Day, now: Day, di: number): Unit[] {
   result.push(...wholeRows(added, after, di), ...wholeRows(removed, before, di))
   if (notes) result.push(...writtenNotes(base, now, di))
   if (moves.length) result.push(...listOrders(base, now, di, moves))
-  if (crew) result.push(...people(before, after, di, new Set(result.map(u => u.item))))
+  if (crew || given.length) result.push(...people(before, after, di, new Set(result.map(u => u.item)), given))
   return result
 }

@@ -28,6 +28,7 @@ import { installUndo, registerUndoStore, setCutoverModules, setUndoHooks } from 
 import { _resetTimeline } from '../undo/timeline'
 import { openScheduler, boardHTML } from './board'
 import { intimeLineHTML, viewDayHTML, withDaySnap } from './html'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -481,6 +482,18 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     await act(async () => { sign(); expect((commitPublishALDay(0) as any).ok).toBe(true); notify() }); await tick()
     expect(issued()).toEqual([...TWO, 'WX 06:30'])
     expect(dayShownPendCount(0)).toBe(0)
+  })
+
+  /* the twin of the case above with the new count on ([DRAFT-COUNT-HANDOVER] step 2; it ships off) */
+  it('with the new count ON it is TWO: the line typed over, and the line that is new (D4197, D4210)', async () => {
+    setUnitsV2ForTest(true)
+    try {
+      await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); commitSetDayApproved(0, true); notify() }); await tick()
+      await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 1000')
+      expect(dayShownPendCount(0)).toBe(2)
+      await press('#undoBtn')
+      expect(dayShownPendCount(0)).toBe(0)
+    } finally { setUnitsV2ForTest(null) }
   })
 
   /* Opus's find (23 Dec 26): another window looked at half way through. The browser sends the box a focus-out as the window

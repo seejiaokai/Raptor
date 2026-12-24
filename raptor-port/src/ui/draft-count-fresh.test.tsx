@@ -38,6 +38,7 @@ import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
 import { writeSign, signNow } from './oilsign'
 import { commitNewInput, commitInput, draftOf } from './inputedit'
 import { SCHED, dayApproved, dayShownPendCount, dayPendingItems } from '../engine/publish'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
 
 const WEEK0 = JSON.stringify(DAYS)
@@ -234,6 +235,20 @@ describe('D3956 — one changed input counts once, as "N pending" does', () => {
     expect(linesFor([fri()]).filter(l => l.fresh).length, 'the window still marks both lines new (D3958)').toBe(2)
     elogLoad()
     expect(fresh(), 'the same after a reload').toBe(1)
+  })
+  /* the twin of the next case with the new count on ([DRAFT-COUNT-HANDOVER] step 2; it ships off) */
+  it('with the new count ON, the same edit on a published day is "2 pending": the times one, the remark one (D4165)', async () => {
+    setUnitsV2ForTest(true)
+    try {
+      as('ranger', 'viewsched')
+      file(); await settle()
+      as('saber')
+      publish(); await settle()
+      as('ranger', 'viewsched')
+      retime(); await settle()
+      as('saber')
+      expect([dayPendingItems(FRI).length, dayShownPendCount(FRI)]).toEqual([2, 2])
+    } finally { setUnitsV2ForTest(null) }
   })
   it('the same edit on a published day: "1 pending", and what is new to Saber is 1 too — the two count alike', async () => {
     as('ranger', 'viewsched')

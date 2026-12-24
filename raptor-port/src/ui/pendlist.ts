@@ -23,13 +23,14 @@
 import { DAYS } from '../engine/data'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { PEOPLE, whoId, isSpecial } from '../engine/people'
-import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, idsOf, holds, placeholderOf, remarksShown, listedUnavail, listedPersonal } from '../engine/inputs'
+import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, idsOf, holds, placeholderOf, remarksShown, remarkParts, listedUnavail, listedPersonal } from '../engine/inputs'
 import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
 import { ELOG, elogWhen, elogWho, keyLabel, rowTouches, weekDates } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
+import { posKey, ridKey } from '../engine/rowids'
 import { oilEvidence, oilKeptVals, oilRuleShift } from '../engine/oilev'
 import { oilRuleValsNow } from '../engine/oil'
 import { RULE_SPEC, ruleFmt } from '../engine/rules'
@@ -136,7 +137,10 @@ export function reportingLineWords(addr: any, from: any, to: any): { from: strin
 const FIL: any = { '': 'not on the programme', g: 'on the programme', u: 'under Unavailable', r: 'taken off' }
 
 /* `lead`: where a tap that goes to the input's row goes first — a man split out to his own record (pendListHTML) */
-type Words = { where: string; from: string; to: string; who: string; when: string; jump: boolean; edited?: boolean; lead?: string[] }
+/* `lines` (only with the switch on — engine/unitswitch.ts): every changed box of the one unit, each old → new, or `said`,
+   words with no old and new to them. Drawn in place of `from` and `to`, which then hold all of them together. */
+type Line = { label?: string; from?: string; to?: string; said?: string }
+type Words = { where: string; from: string; to: string; who: string; when: string; jump: boolean; edited?: boolean; lead?: string[]; lines?: Line[] }
 /* a request's filing entry in words: whose request, what it is, where it stood → where it stands. A request DELETED on
    the Inputs page is no longer there to name — its row, when the change has one, still carries whose and what (the
    landing mints the row from the request: who, the type, the remarks), so the line names it from the row and says it was
@@ -401,7 +405,116 @@ function entryName(di: number, it: PendItem): string {
    build): on every row made since, ALL AVAIL is one of the input's own people — it rides no man's place, so nothing
    "comes off with him", and a line about such an input names it among its people like anyone else. */
 const wentWith =(row: any): string => { const p = ((row && row.more) || []).map((v: any) => whoId(v)).filter((x: any) => x && isSpecial(x)).map(cs); return p.length ? ` · ${p.join(', ')} came off with him` : '' }
+/* ONE LINE A UNIT ([DRAFT-COUNT-HANDOVER] step 2; the approved pictures `flight-out`, `replace`, `wave`, `order`, D4295):
+   the place, then every box of it that changed. Only an item the new count made carries a `unit` (engine/penditems.ts), so
+   with the switch off nothing here runs. Null: the words below say it as they always have — an input or a row whole, one
+   person in or out of an input, an order of rows, what the day earns, the warnings. */
+const TIME_BOX = /^ff:.*\.(?:to|ld|br|rl)$|^(?:ap|dr|gr|sr):.*\.(?:str|end)$|^(?:at|ft|au):/
+/* a report runs in this order (D497), whatever order the comparison met the boxes in */
+const IN_ORDER = ['rl', 'br', 'to', 'ld']
+const NAME_BOX = /\.(?:cs|prog|role|label)$|^(?:wl|dl|dn|pn|sn|gn|dtn):/
+/* the thing a changed box is of, as the pictures name it: "VL BFM", "Planning", "SOF" */
+function itemName(addr: string, days: any[]): string {
+  const a = addr.slice(addr.indexOf(':') + 1).split('.')
+  const f = /^(?:ff|ar|at|fa|ft|fr|st|aa|au):/.test(addr) && days[+a[0]!]?.waves?.[+a[1]!]?.formations?.[+a[2]!]
+  return f ? `${f.cs || 'Line'} ${f.msn || ''}`.trim() : placeName(addr, days)
+}
+/* the box's own name — "Take-off", "#2 remarks" — from the words the change history calls it by (editlog.ts keyLabel);
+   none for the box that names the thing itself: its two names say it */
+function boxLabel(addr: string, days: any[]): string {
+  const said = NAME_BOX.test(addr) ? '' : keyLabel(addr, days).split(' · ').pop() || '', s = said === 'land' ? 'landing' : said
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+const boxes = (lines: Line[]) => ({ lines, from: lines.map(l => l.from).filter(Boolean).join(' · '), to: lines.map(l => l.to || l.said).filter(Boolean).join(' · ') })
+/* the changed times and words of an input, each side in the words of inputWords, above */
+function inputLines(was: any, now: any, part: 'when' | 'what'): Line[] {
+  const out: Line[] = [], pair = (a: string, b: string, label = '') => { if (a !== b) out.push({ label, from: a, to: b }) }
+  const quoted = (s: string) => s ? `“${clip(s)}”` : '(no remarks)'
+  const x = remarkParts(was), y = remarkParts(now)
+  if (part === 'when') {
+    const timed = (r: any) => !r.allday && !r.half && r.s != null && r.e != null
+    if (timed(was) && timed(now)) { pair(hm(was.s), hm(now.s), 'Start'); pair(hm(was.e), hm(now.e), 'End') }
+    else pair(winWords(was), winWords(now))
+    /* the last day it prints, in the remark as it is printed; by itself where the words have a line of their own */
+    if (x.till !== y.till) { if (x.words === y.words) pair(quoted(remarksShown(was)), quoted(remarksShown(now))); else pair(x.till, y.till) }
+    return out
+  }
+  pair(String(was.type || ''), String(now.type || ''))
+  if (titleOf(was.type, was.title) !== titleOf(now.type, now.title) || (isFly(now.type) && toOf(was.to) !== toOf(now.to))) pair(inpLabel(was), inpLabel(now))
+  if (x.words !== y.words) { const [a, b] = x.till === y.till ? [remarksShown(was), remarksShown(now)] : [x.words, y.words]; pair(quoted(a), quoted(b), 'Remarks') }
+  const cx = (r: any) => r.cx ? `CX${String(r.cxr || '').trim() ? ` (${String(r.cxr).trim()})` : ''}` : 'not cancelled'
+  pair(cx(was), cx(now))
+  pair(flagged(was.flag), flagged(now.flag))
+  pair(was.info ? 'info only' : 'not info only', now.info ? 'info only' : 'not info only')
+  return out
+}
+const flagged = (on: any) => on ? 'flagged' : 'not flagged'
+/* an input's own line: named as its lines are everywhere — by its one person, or by itself with its people under it */
+function inputLine(rec: any, lines: Line[], more: Omit<Words, 'where' | 'from' | 'to'>): Words {
+  const ids = idsOf(rec), times = lines.length > 1 && lines.every(l => l.label === 'Start' || l.label === 'End') ? ' · Times' : ''
+  if (ids.length < 2) return { where: requestName(rec) + times, ...more, ...boxes(lines) }
+  const people = ids.map(cs).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+  return { where: `${inpLabel(rec)} · ${people.length} people${times}`, ...more, ...boxes(lines), names: people } as Words
+}
+function unitWords(di: number, it: PendItem): Words | null {
+  const u = it.unit
+  if (!u || it.kind === 'move' || it.kind === 'oil' || it.kind === 'warn' || it.kind === 'hide' || it.pp) return null
+  const { was, now } = it, issued = issuedDays(di) || DAYS, box = u.boxes[0]
+  const edit = editRowOf(di, it)
+  const by = { ...(edit || it.kind === 'input' ? whoWhen(edit) : { who: 'earlier', when: '' }), jump: it.jump.length > 0 }
+  const say = (where: string, lines: Line[]): Words => ({ where, ...by, ...boxes(lines) })
+  if (u.aspect === 'who') {
+    const left = u.boxes.find(b => b.from), came = u.boxes.find(b => b.to)
+    /* an input's end by its own name; a row gone since by the name the issued day has for it */
+    const place = (b: typeof box | undefined) => {
+      if (!b) return ''
+      const id = b.addr.startsWith('iu:') ? b.addr.slice(3, b.addr.lastIndexOf('~')) : ''
+      if (id) return inpLabel([now, was].find(r => r && inpId(r) === id) || INPUTS.find((r: any) => inpId(r) === id) || now || was)
+      const at = b.was ? posKey(ridKey(b.addr, issued), DAYS) : b.addr
+      return at ? placeName(at) : placeName(b.addr, issued) + ' (removed)'
+    }
+    if (u.kind === 'move') return say(cs(came!.to) || 'Someone', [{ from: place(left), to: place(came) }])
+    if (u.kind === 'replace') return say(place(came), [{ said: `${cs(came!.to)} replaces ${cs(left!.from)}` }])
+    return say(place(came ?? left), [came ? { to: cs(came.to) } : { from: cs(left!.from), to: 'taken off' }])
+  }
+  if (it.pplApart) {
+    /* an input's own line. Where its filing moved while it stays on the day, its changed times and words ride with it. */
+    const on = (r: any) => !!r && r.acc !== 'r', filing = it.inp || (String(it.entry?.addr || '').startsWith('inp:') ? it.entry : null)
+    if (!on(was) || !on(now)) return null
+    const lines = filing ? [requestWords(filing), ...inputLines(was, now, 'when'), ...inputLines(was, now, 'what')]
+      : u.aspect === 'when' || u.aspect === 'what' ? inputLines(was, now, u.aspect) : []
+    if (!lines.length && it.kind !== 'input') return null
+    const earns = it.oilFold ? [{ said: 'what the day earns changes with it' }] : []
+    return inputLine(now, [...(lines.length ? lines : [{ to: 'changed' }]).map(({ label, from, to }: Line) => ({ label, from, to })), ...earns], by)
+  }
+  if (!box) return null
+  const days = box.was ? issued : DAYS, name = keyLabel(box.addr, days), text = (t: string) => t.trim() ? t : '(blank)'
+  if (u.aspect === 'line') {
+    if (box.from == null) return say(name + ' added', [{ said: text(box.to!) }])
+    if (box.to == null) return say(name + ' removed', [{ said: text(box.from) }])
+    return say(name, [{ from: text(box.from), to: text(box.to) }])
+  }
+  if (u.aspect === 'order') {
+    if (!/^(?:it|tr|dn):/.test(box.addr)) return null
+    // eslint-disable-next-line react-doctor/no-unsafe-json-parse -- a list units.ts wrote a moment ago, never stored or typed
+    const list = (v: string | null) => (JSON.parse(v || '[]') as string[]).map(clip).join(', ')
+    return say(name + ' · order changed', [{ from: list(box.from), to: list(box.to) }])
+  }
+  if (u.aspect === 'add' || u.aspect === 'remove') return box.addr.startsWith('dn:') ? say(`${name} ${u.aspect === 'add' ? 'added' : 'removed'}`, [{ said: text(box.to ?? box.from ?? '') }]) : null
+  if (it.kind === 'input') {
+    /* an input's row whose red box alone moved: no part of what its record says (engine/penditems.ts) */
+    const row = DAYS[di].ground[+box.addr.split('.')[1]!], rec = row && INPUTS.find((r: any) => inpId(r) === String(row.src))
+    const [a, b] = [String(box.from).split(U), String(box.to).split(U)]
+    if (rec && a[0] === b[0] && a[2] !== b[2]) return inputLine(rec, [{ from: flagged(a[2] === '1'), to: flagged(b[2] === '1') }], by)
+  }
+  const rank = (b: typeof box) => IN_ORDER.indexOf(b.addr.split('.').pop()!)
+  const lines = [...u.boxes].sort((a, b) => rank(a) - rank(b)).map((b): Line => ({ label: boxLabel(b.addr, DAYS),
+    ...(notePubWords(b.addr, b.from, b.to) ?? { from: valueWords(b.addr, b.from), to: valueWords(b.addr, b.to) }) }))
+  return say(itemName(box.addr, DAYS) + (lines.length > 1 && u.boxes.every(b => TIME_BOX.test(b.addr)) ? ' · Times' : ''), lines)
+}
 export function pendItemWords(di: number, it: PendItem): Words {
+  const inUnits = unitWords(di, it)
+  if (inUnits) return inUnits
   /* an input of several: one line, led by the input and naming its people (D736) — never a person's own line (`pp`) */
   if (it.people && it.people.length > 1 && !it.pp) return foldedWords(di, it)
   const e: any = it.entry || {}
@@ -634,6 +747,9 @@ const RANK = (it: PendItem) => {
   if (p === 'g' || p === 'gr' || p === 'gn') return 5
   return 6
 }
+/* one changed box of a unit, in the list's own parts */
+const lineHTML = (l: Line) => `<span class="pl-chg">${l.said != null ? esc(l.said) : (l.label ? esc(l.label) + ' · ' : '')
+  + (l.from ? `<s>${esc(l.from)}</s>` : '') + (l.from && l.to ? ' → ' : '') + (l.to ? `<b>${esc(l.to)}</b>` : '')}</span>`
 export function pendListHTML(di: number): string {
   /* NEWEST FIRST (the owner's D119, 25 Sep 26 — "Shouldn't the latest change for pending be at the top? Just like
      history list"): by when each change was last made (the edit record's time); a change the record has no time for
@@ -656,7 +772,7 @@ export function pendListHTML(di: number): string {
     }
     /* a line that found its own place to go (the crowd behind a placeholder) carries it for the tap */
     if (w.jump && !(it.jump && it.jump.length) && (w as any).keys) items[i] = { ...it, jump: (w as any).keys }
-    const chg = w.from || w.to
+    const chg = w.lines ? w.lines.map(lineHTML).join('') : w.from || w.to
       ? `<span class="pl-chg">${w.from ? `<s>${esc(w.from)}</s>` : ''}${w.from && w.to ? ' → ' : ''}${w.to ? `<b>${esc(w.to)}</b>` : ''}</span>` : ''
     const who = w.who ? `<span class="pl-who">${esc(w.who)}${w.when ? `<br>${esc(w.when)}` : ''}</span>` : '<span class="pl-who"></span>'
     /* a shared input's line names its people under it, A to Z (D736; the changes window's `cw-names` is its twin) */

@@ -3496,7 +3496,25 @@ said (`undo/timeline.ts deadRefusal`).
 
 **The amendment batch (25 Sep 26, built overnight under D112) — five rules of this section changed; each is a register
 line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
-- **The pending count's unit (D109, AM23).** Every count of a published day's waiting changes reads ONE body,
+- **The pending count's unit (D109, AM23): TWO UNITS BEHIND ONE SWITCH, AND OFF IS LIVE** ([DRAFT-COUNT-HANDOVER] step 2,
+  24 Dec 26; D4207). `engine/unitswitch.ts unitsV2()` picks the body: OFF in every build that does not set
+  `VITE_UNITS_V2=1`, and no shipped build sets it. `publish.ts counting()` is the one place that asks, for the count
+  (`dayPendingItemsIn`) and for "Discard N edits" (`dayDiscardCount`); `alIssue` asks for the stamp. No reader asks. The
+  stored comparison (`dayDelta`), what a signature binds to and `canonicalUnits` are the same in both.
+  - **OFF, live:** the next paragraph, "The unit in force today".
+  - **ON, not live:** `penditems.ts pendItemsOf` counts through `units.ts unitsOf`. On an item kept, its changed times are
+    1, its words and marks 1, each person in, out, moved or replaced 1, each in-time or traffic line 1, each new order 1
+    (D4165, D4166, D4197, D4210, D4308, D4531). An input filed, taken off, arriving or leaving is 1 with its row (D114);
+    where it stays on the day and its filing moves, its times and words ride that 1. An input's people are ONE place under
+    its id, row or no row, in the same pairing as every other place, so a man replaced on it is 1 and one dragged to it
+    from a jet is 1. What its landing writes on its row is never a second change. The day's OIL line (with its fold), the
+    Logic-values line, the warnings entry and each hidden warning are 1 each, as today. The list is empty exactly when
+    `dayDelta` is. An input's times and words are told apart by `inputs.ts inpWhenKey` and `inpWhatKey`: two inputs have the
+    same `inpDetailKey`, their people aside, exactly when both parts are the same, so a field added to that key is added to
+    one of the parts. An amendment issued this way stores `uv: 2` beside `units` and `ukinds`, and is never recounted.
+  Tests: `engine/unitswitch.test.ts`, `ui/unitswitch-doors.test.tsx`. What OFF must go on giving is
+  `testing/pendbefore.ts`, written from the code before the switch and never written again.
+- **The unit in force today (the switch OFF; D109, AM23).** Every count of a published day's waiting changes reads ONE body,
   `publish.ts dayPendingItems`: the same comparison publication uses (`dayDeltaIn` — the canonical diff against the
   current issued version, the filing axis, the OIL axis), counted by `canonical.ts canonicalUnits` in the unit a
   person counts in — a man or placeholder taken off one PLACE and put on another of the same day is one item; a
