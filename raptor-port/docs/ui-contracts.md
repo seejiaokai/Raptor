@@ -13498,7 +13498,8 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   <n> days" (picked to start with) and the day tapped ("Tue 10"), each named in full for a screen reader; the window keeps
   its height. A single-day leave's window is unchanged.
 - **What acts on what is picked:** on "All", Approve and Refuse decide the leave as ONE line (`decideRequests` — one
-  command, one Undo; a refusal leaves every day and says "Nothing was decided." and why); the lit button again sends the
+  command, one Undo; a refusal leaves every day and says "Nothing was decided." and why, naming every day that stops it, as a
+  range picked over the same days does: D335, D4510); the lit button again sends the
   whole leave back to pending; Move carries only the leave's own records (`moveSel.only`); Delete takes only them, in one
   command (`clearRecords`) — an award or the other half's bid on its days stays; a leave button re-types every day of it.
   On the day, everything is as before. Each press reads the leave again after the words in the box are saved.

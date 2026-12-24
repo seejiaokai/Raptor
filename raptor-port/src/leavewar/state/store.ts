@@ -4626,29 +4626,23 @@ export function clearRecords(recs: readonly MoveRec[]): RangeWrite & { why: stri
 /* a line's parts that are approved leave it would send back to a request */
 const putBacksOf = ({ personId, parts, to }: DecideLine): PutBack[] => (to === 'approved' ? []
   : parts.filter(p => p.state === 'approved').map(p => ({ personId, date: p.date, iid: p.iid!, to })))
-/** why the rules refuse this line's decision, or null when it would go through (asked before anything is written). `earlier`: what the
- *  lines before it in the same press send back; `dated`: the press covers more than one day or one leave */
+/** why the rules refuse this line's decision, or null when it would go through (asked before anything is written). It goes whole or not at
+ *  all, so EVERY day that stops it is named, each reason once, as a range picked over the same days names them (D335, D4510): told of the
+ *  first alone, he put that right, pressed again, and only then heard of the next. `earlier`: what the lines before it in the same press
+ *  send back; `dated`: the press covers more than one day or one leave */
 export function decideWhy(line: DecideLine, earlier: readonly PutBack[] = [], dated = line.parts.length > 1): string | null {
   const { personId, to } = line
   /* (a reason for each part that is approved leave, in their order: putBacksOf) */
   const back = line.parts.filter(p => p.state === 'approved'), whys = DOOR?.putBackWhys?.([...earlier, ...putBacksOf(line)], dated).slice(earlier.length) ?? []
-  for (const p of line.parts) {
-    if (p.state === to) continue
-    if (to === 'approved') {
-      /* D4242. Every approval uses the same check for a completed Delete. */
-      const why = DOOR?.approveWhy?.({ personId, date: p.date, recId: p.recId! })
-      if (why) return why
-      continue
-    }
+  const stops = (p: DecidePart): string | null => {
+    if (p.state === to) return null
+    /* D4242. Every approval uses the same check for a completed Delete. */
+    if (to === 'approved') return DOOR?.approveWhy?.({ personId, date: p.date, recId: p.recId! }) ?? null
     /* A DAY NOW ANOTHER SQUADRON'S TAKES ONLY REMOVALS (A7 — `notThisWarsDay`; his D2243 Q3): a Refuse, or a decision sent
        back to waiting, changes the record and is refused there — said in the app's generic words (no ruling gives others),
        never as a locked week (the reshape walk's W2-F3). Delete is the way out, and is never refused. */
     if (notThisWarsDay(personId, p.date)) return NOT_SAVED
-    if (p.state === 'approved') {
-      const why = whys[back.indexOf(p)]
-      if (why) return why
-      continue
-    }
+    if (p.state === 'approved') return whys[back.indexOf(p)] ?? null
     if (to === 'pending') {
       /* a refusal reconsidered must not share its half with another undecided bid, nor land on a time taken since */
       const list = listAt(personId, p.date)
@@ -4658,8 +4652,11 @@ export function decideWhy(line: DecideLine, earlier: readonly PutBack[] = [], da
       if (occupiedFor({ id: r.id, kind: 'request', code: parseCell(r.code)!.type, win: requestWin(r.code), state: 'pending' }, personId, p.date, [r]))
         return `${shortDay(p.date)} is now taken at that time — clear it first`
     }
+    return null
   }
-  return null
+  const all = [...new Set(line.parts.flatMap(p => stops(p) ?? []))]
+  /* (joined, one that brings its own full stop leaves it to the join) */
+  return all.length > 1 ? all.map(w => w.replace(/\.$/, '')).join('. ') : all[0] ?? null
 }
 
 /** Decide every line given — Approve, Refuse, back to pending, or Approve all — as ONE command and one Undo, each line
