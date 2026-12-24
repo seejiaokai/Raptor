@@ -1,0 +1,40 @@
+# The order for a cloud walk of pull request 1056 (chat 569, 24 Dec 26)
+
+A live walk, not a bug check of its own: write no project records (no HANDOFF, backlog, rulings or evidence sheet). Never stop to ask. Send no notification. Use no connector, only the repository and the browser. Open nothing else on the branch this file came from.
+
+1. The commit to walk is `0b9b6ad567` in full: `0b9b6ad567f0b052f1eb61b1046022d990a251ef`. `git fetch origin 0b9b6ad567f0b052f1eb61b1046022d990a251ef`, check it out, print `git rev-parse HEAD` and `echo "thinking=${CLAUDE_EFFORT:-none}"`. From `raptor-port/`: `npm run pc -- ci`, `npm run build`; print the bundle's name from `dist/index.html`.
+2. The clock at UTC+08:00: `timezoneId: 'Etc/GMT-8'` (the minus sign is right), with the dates the set-up below names; print the date the app shows.
+3. Serve the build: `npx vite preview --port 4610 --strictPort`, in the background. Desktop browser: the installed one, `executablePath: '/usr/bin/google-chrome'`. Phone: `npx playwright install webkit` with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` unset, then `npx playwright install-deps webkit`; if WebKit will not run, touch in the installed Chrome at 402 wide, and say so. Start each browser script with `node --import=file://<raptor-port>/scripts/pc-browser.mjs`; close every browser from inside it, never `kill -9`. Scripts are written to files, never typed inline.
+4. Anything about fit, wrapping or exact looks: NOT DONE, left for the PC.
+5. Walk your part of the brief below, whole. If time runs short, finish and report what you have: a scenario not walked is NOT DONE, never guessed.
+6. Push to the branch your session was given or, if none, to `claude/cloud-walk-569-mark-r`, a new one, never the job's own: a folder `raptor-port/docs/handpass/cloud-walk/` with `report.md`, `steps.txt` (a `.log` file is left out by git) and EVERY picture. No pull request, never `main`. The repository is public: before the push look through the report, steps and pictures for personal details, tokens, environment values (the `thinking=` line is fine) or place names.
+7. The report also carries: commit, bundle, the app's date, browser version, the `thinking=` line, start and end times, the number of pictures, its branch. No model name.
+
+# The re-walk: the tap from "All changes", and blanks in a remark
+
+You are a fresh walker for RAPTOR, a squadron flying-schedule app (in `raptor-port/`). You did not build this. Drive the REAL app in a real browser through its own controls, look at your own pictures, and report. Read `raptor-port/docs/walk-scripts.md` §3 to §7 first. Open no evidence sheet, no other report, no HANDOFF file.
+
+**What you are testing.**
+1. *The tap.* The clock button opens the changes window. In "All changes" and "New to you", a line about a person who is no longer in a shared input ("Hex · OD 17 Jul · taken out", or their older "added" line) must go to THAT PERSON'S row of THAT input, on a day the line is about, the day looked at first; with no such row left it is plain text, not a button. Never someone else's Unavailable row, never another input, never a day the line does not cover (D4498).
+2. *Blanks.* Two spaces, or a non-breaking space (U+00A0), where one stands in a remark is no change: nothing pending, no dotted row, the four names stay, the person is not split off from the shared input; and what is saved holds one space (D98, D4498).
+3. *The marks still hold:* on a published day an Unavailable row is marked if, and only if, that person's own row is new or reads differently: dotted while it waits, solid once out in the newest amendment, colour alone once older.
+
+**Known, not findings:** "1 pending" with no row dotted when a person is taken out or their part reads the same that day; "OD added" and "taken out" as the words for a changed remark; the bell's "Hex taken off"; a swap by dropping on a puck counts 2; harm only in data already stored; days the demo itself published.
+
+**BASE:** the browser's clock at 13 July 2026, 09:00, UTC+08:00 (`page.clock.setFixedTime`); 22 June while filing, then 13 July. The plain address, never `?fresh=1`. Sign in `#luser`, `#lpass`, `#loginForm button[type=submit]` with the demo admin of `raptor-port/e2e/app.ts` (never print the password).
+1. Inputs → List → "+ Input" → "Several people" (take the signed-in admin off) → Drifter, Hex, Ranger, Tally → Type OD → Fri 17 Jul 2026, "All day" ticked → Remarks "Exercise X" → Add.
+2. Edit Schedule, press Friday's date: the board (`#schedBoard`). Boxes `[data-sign="cur"|"sked"|"plan"|"appr"]`: Ace, Anvil, Bolt, Cinch. "Publish day" (`[data-beak="4"]`). Save the browser's storage here; start scenarios from it in a fresh context, once "Saving…" has gone.
+3. Hex alone: the remarks box on Hex's Unavailable row (`textarea[data-ifld$="~rocky.rmks"]`; hidden ids: Hex `rocky`, Tally `nick`, Ranger `bane`, Drifter `slipway`). "OD" on a row opens the input's window.
+Before each tap put the view back to the top; scroll nothing by script after it. For each line write its words, whether it is a button, and the callsign, input and day of the row it lights. Watch console errors, page errors and 4xx.
+
+**Walk (desktop 1280 wide; R1, R2, R6 and R8 on a phone 402 wide with touch too):**
+R1. **The everyday cut.** Hex's remark to "Exercise X, back 23 Jul". Tap both lines about Hex in All changes, from the board, from the week, with Friday picked and with "Week" picked. Then after AL1. EXPECTED: Hex's row every time.
+R2. **Two duties filed in one go.** On the Leave War (JUL), pick Mon 13 and Thu 16 for Hex together and file OD (two inputs, one press). On the Inputs page add Blade to Monday's, save, then take Hex out of it. Tap "Hex · … · taken out" with Monday, Thursday and "Week" picked. EXPECTED: not a button; never Thursday's duty. If the war will not file the two in one press, say how you tried and file a leave Mon 13 to Thu 16 for Hex, cut it with ATT C on Tue 14, add Blade to Monday's part, take Hex out: the same.
+R3. **The own input shared again.** After R1's cut open Hex's own input, add Blade. Tap "Hex · taken out". EXPECTED: Hex's row, in the input Hex now shares.
+R4. **The shared input deleted.** After R1's cut delete the others' input. EXPECTED: Hex's line lands on Hex's row; Drifter's, Ranger's and Tally's are plain text.
+R5. **Sick in the middle.** LL for the four, Tue 14 to Thu 16. ATT C for Hex on Wed 15 ("+ Medical", "No document"). Tap Hex's "taken out" with Tuesday, Wednesday, Thursday and "Week" picked. EXPECTED: Hex's leave on that day; with Wednesday picked, a part of Hex's leave on another day of the line, never the ATT C.
+R6. **Orders.** Cut Hex; Undo; cut again; Undo; Redo; tap. Reload; tap. Another week and back; tap. Sign out and in; tap. Then take Hex out altogether in the window: plain text. EXPECTED as in 1.
+R7. **Blanks.** From BASE, signed: in Hex's box on the board, and again on the week, type "Exercise  X" (two spaces); paste "Exercise" + U+00A0 + "X"; the same two in the input's window. EXPECTED each time: 0 pending, nobody dotted, the names stay, Hex still in the shared input; the saved record holds one space. Then "Exercise  X,  back 23 Jul": Hex alone dotted, saved with single spaces. A remark of two lines keeps its line break; "-ve ART" keeps its minus. The same two spaces on a SANS availability's remark and on a leave's remark typed on the Leave War: RECORD what is saved.
+R8. **The marks again.** R1's cut, AL1, Ranger's remark, AL2, Tally's remark waiting. EXPECTED on the board, the week and View-only Sched: Hex colour 1, Ranger solid 2, Tally dotted 3, Drifter bare; as issued no dot; a look back at AL1: Hex solid 1 alone. Then a plain round as a reader: open the changes window, press what looks pressable, and say what misled you.
+
+**Report:** a table of scenarios with PASS, FAIL, RECORD or NOT DONE and picture names; each failure's exact steps, what you saw, what was expected, and what you tried further in to be sure it is not your script; anything odd beside the scenarios; what you did not check. Fit, wrapping and exact looks: NOT DONE, left for the PC.
