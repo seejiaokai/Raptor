@@ -172,6 +172,17 @@ test('refuses Python told to read its program from /dev/null — it opens its pr
   ok('node - < /dev/null');          // node ends at once (measured)
 });
 
+test('refuses Python given an EMPTY here-document — bash hands it /dev/null, and it loops (measured, 24 Dec 26)', () => {
+  // the command that held a processor core for 13 hours: nothing between the opener and its end word, errors hidden
+  no("cd raptor-port; sed -n 80,120p src/ui/x.ts | head -30; python - <<'E' 2>/dev/null || true\nE\ngrep -n x y.ts | head", /EMPTY/);
+  for (const c of ["python - <<'E'\nE", "python <<'E'\nE", 'python3 -u - <<E\nE', "py -3 - <<-'E'\n\tE", "timeout 8 python - <<'E'\nE",
+    "x=$(python - <<'E'\nE\n)", "python - <<'E'", "bash <<'B'\npython - <<'E'\nE\nB"]) no(c, /EMPTY/);
+  // each of these ended by itself when measured: one blank line or a comment is a script, and only Python loops
+  for (const c of ["python - <<'E'\n\nE", "python - <<'E'\n# nothing yet\nE", "python - <<E\n$NOPE\nE", 'python - <<< ""',
+    "cat <<'E' | python -\nE", "python -c 'print(1)' <<'E'\nE", "python script.py <<'E'\nE", "node - <<'E'\nE", "cat <<'E'\nE",
+    "python - <<'A' <<'B'\nA\nprint(1)\nB"]) ok(c);
+});
+
 test('refuses a here-document and a < redirect on one command — the later input replaces the script', () => {
   no("python - <<'PY' < /dev/null\nprint(1)\nPY", /replaces/);
   no("cat <<'EOF' < other.txt\nx\nEOF", /replaces/);

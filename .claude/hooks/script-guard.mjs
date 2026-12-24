@@ -22,6 +22,10 @@
 //   M4  A quoted here-document holding an apostrophe, even inside `$( … )` (a commit message), now works (bash 5.3): the
 //       apostrophe failures of the notes are not met today, so an apostrophe alone is never refused.
 //   M5  `sed -i` on a file with Windows line endings wrote every line back with plain ones (3 of 3).
+//   M6  (24 Dec 26, Python 3.14) A here-document with NOTHING between its opener and its end word reaches the command as
+//       `/dev/null` (`readlink /proc/self/fd/0`), so `python - <<'E'` + `E` loops as in M3 (4 of 4 forms; one held a
+//       processor core for 13 hours, its errors sent to /dev/null). One blank line, a comment, an unquoted body that expands to
+//       nothing, an empty here-string and an empty body piped through `cat` all ended by themselves; so did `node -`.
 //
 // THE REFUSALS (each the narrowest that still catches the logged cases; note 626 — a false refusal of everyday work costs
 // more than the gap it closes, so a commit or pull-request message from a here-document is always let through):
@@ -36,7 +40,7 @@
 //      scratchpad) is let through; files handed in by `xargs` cannot be checked, so that is refused.
 //   3. A command that reads its input when none is given (M2): `cat` / `tee` with no file to read and nothing piped,
 //      redirected or here-documented in; an interpreter reading its program from that input (`python -`, a bare
-//      `node`); Python given `/dev/null` for its program (M3); and a here-document beside a `<` redirect on one command,
+//      `node`); Python given `/dev/null` or an empty here-document for its program (M3, M6); and a here-document beside a `<` redirect on one command,
 //      where the later input replaces the script (M3's hang began so).
 //   Not refused (the item's last suggestion, "every script run from the shell gets `< /dev/null`"): it would refuse
 //   every `node script.mjs`, and M3 shows it is the wrong cure for Python.
@@ -64,7 +68,8 @@ const MARK_RE = /__HEREDOC_(\d+)__/g;
 const OPEN = /^<<(-?)[ \t]*(?:(['"])([A-Za-z_][\w.-]*)\2|(\\?)([A-Za-z_][\w.-]*))/;
 
 /** Cut every here-document body out of a bash command line. Returns { text, docs }: `text` is the line with each body
- *  removed and each opener replaced by a marker word; `docs[n]` = { body, quoted }. The reader follows single and
+ *  removed and each opener replaced by a marker word; `docs[n]` = { body, quoted, empty } — `empty`: no line at all
+ *  between the opener and its end word (M6). The reader follows single and
  *  double quotes, $'…', $( … ) (where a body may sit — a commit message), backticks, comments and escapes, so an
  *  apostrophe in a body never opens a quote, and `<<` inside quotes is text. */
 export function extractBodies(cmd) {
@@ -79,6 +84,7 @@ export function extractBodies(cmd) {
         lines.push(line);
       }
       d.body = lines.join('\n');
+      d.empty = !lines.length;                             // one blank line is a body too, though it joins to ''
     }
     pending.length = 0;
     return j;
@@ -112,7 +118,7 @@ export function extractBodies(cmd) {
     if (c === '<' && s[i + 1] === '<') {
       const m = OPEN.exec(s.slice(i));
       if (m) {
-        const d = { strip: m[1] === '-', delim: m[3] || m[5], quoted: !!m[2] || m[4] === '\\', body: '' };
+        const d = { strip: m[1] === '-', delim: m[3] || m[5], quoted: !!m[2] || m[4] === '\\', body: '', empty: true };
         out += ` <<${MARK(docs.length)} `; docs.push(d); pending.push(d); i += m[0].length - 1; continue;
       }
     }
@@ -333,6 +339,12 @@ function judge(st, docs, here, deps, depth, raw) {
   if (readsInput && PYTHON.test(name) && fromNull && !own.length) {
     return `${HEAD}\nPython reads its program from /dev/null here, which it takes for a keyboard (measured 8 Nov 26): it opens ` +
       'its interactive prompt and loops until stopped. Write the script to a file with the Write tool and run "python <file>".';
+  }
+  // M6: the last here-document is the one the command reads; a here-string beside it is left alone (which comes last is not kept)
+  if (readsInput && PYTHON.test(name) && own.length && own[own.length - 1].empty && !strings.length) {
+    return `${HEAD}\nPython is given an EMPTY here-document as its program. This shell hands it over as /dev/null, which Python takes ` +
+      'for a keyboard (measured 24 Dec 26): it opens its interactive prompt and loops until stopped, using a whole processor core. ' +
+      'Leave the Python step out, or write the script to a file with the Write tool and run "python <file>".';
   }
   if (readsInput && !fed) {
     const what = isInterp ? `${name} reads its program from its input` : `${name} reads its input`;
