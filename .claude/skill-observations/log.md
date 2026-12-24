@@ -2997,3 +2997,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The opening line's checks (nothing left only in the folder, its own packages no link) all passed. Twenty-one test copies of another job had their packages linked INTO that folder, so removing it would have broken them. Only a rule kept elsewhere, met by a reader of another change, made the chat look.
 **Suggested improvement:** Add to the opening line: look for links from other copies into the folder, and leave the chat open while there are any.
 **Principle:** Before removing a thing, ask what points at it as well as what it holds.
+
+### Observation 1632: A search that asks for the words around a match can run for ever on very long lines
+
+**Status:** OPEN
+**Date:** 24 Dec 26
+**Session context:** the How we work move (D4500, D4501), its last code reader
+**Skill:** New skill candidate: reader and helper briefs
+**Type:** open-source
+**Phase/Area:** searching a repo with very long lines
+
+**Issue:** a helper ran `git grep -o -E ".{0,160}(words).{0,120}"` to see each match with its surroundings. The leading `.{0,160}` makes the search try every start on every line, and some lines run to thousands of characters: 15 minutes at full load, over two hours of processor time, other chats' timed tests failing, until another chat noticed.
+**Suggested improvement:** every helper's brief says: search for plain words (`git grep -n -F -e "words" -- <files>`), cut long lines with `cut -c`, and give each search a time limit. A guard could refuse a pattern that opens with `.{0,N}` or `.*`.
+**Principle:** Find with a fixed string first, then cut the context from the few lines found; never ask the search itself for the context.
