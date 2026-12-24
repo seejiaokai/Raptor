@@ -205,14 +205,14 @@ type Telling = {
    squadron its giver holds no rights in must be one of these, word for word (state/perms.ts elogOwnOk, 5). Written here alone, and read
    through setAppsWords alone: nothing else can add to it */
 const APPS_WORDS = new WeakMap<object, Set<string>>()
-/* (…and WHOSE line it is: of whom, of which input, and whether of his part of it. The words alone let one about another man in under its
-   giver's name) */
-const wordsOf = (r: any): string => JSON.stringify(['lbl', 'from', 'to', 'itype', 'iname', 'part', 'grp', 'fld', 'sub', 'iid', 'one'].map(k => String(r[k] ?? '')))
-const worded = (lbl: string, at: TellAt): void => {
+/* (…and WHOSE line it is: of whom, of which input, whether of his part of it, and for which squadron, `u`. The words alone let one about
+   another man in under its giver's name, and one worded for 142 into 150, which the app tells less: D4432) */
+const wordsOf = (r: any): string => JSON.stringify(['lbl', 'from', 'to', 'itype', 'iname', 'part', 'grp', 'fld', 'sub', 'iid', 'one', 'u'].map(k => String(r[k] ?? '')))
+const worded = (u: string, lbl: string, at: TellAt): void => {
   const env = activeEnvelope()
   if (!env) return
-  const had = APPS_WORDS.get(env)
-  if (had) had.add(wordsOf({ ...at, lbl })); else APPS_WORDS.set(env, new Set([wordsOf({ ...at, lbl })]))
+  const had = APPS_WORDS.get(env), its = wordsOf({ ...at, lbl, u })
+  if (had) had.add(its); else APPS_WORDS.set(env, new Set([its]))
 }
 function tellDays(t: Telling): void {
   const { at, b = null, a = null } = t, days = lineRuns(at)
@@ -270,7 +270,7 @@ function tellDays(t: Telling): void {
   const pid = HOOKS.whoamiId(), who = HOOKS.whoami(), today = rosterToday(), by = new Map<string, { h: string | null; ps: Part[] }>()
   const mayTell = (h: string, ps: readonly Part[]): boolean => {
     const c = copyOf(h, ps), lbl = say(h, c.on), { war: _war, ...row } = c.at
-    if (!t.oil) worded(lbl, row)
+    if (!t.oil) worded(h, lbl, row)
     return elogMayFile(h, { ...row, lbl, who, pid })
   }
   let cut = false    // (a copy cut may have as many parts as the whole one, and is still not the line as it was given)

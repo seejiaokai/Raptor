@@ -559,6 +559,7 @@ export function applyMedPlan(plan: any[]) {
     if (p.tail && p.tail.startOrd != null && p.tail.endOrd != null) {
       const t: any = { ...pieceOf(r), date: ordLabel(p.tail.startOrd, r.yr), mod: nowStamp() }
       delete t.iid          // its own address, minted below — never a copy
+      delete t.ord          // …and its own place in the list: with the old one, another person's input was given a new place
       delete t.lw           // a plain Raptor row; the war re-lands it inbound
       delete t.firstEnd     // D999: a piece is not the row an upchit cut
       delete t.acc
@@ -642,6 +643,7 @@ export function mintMedSegments(base: any, segs: any[], keepTail?: any, entryEnd
   for (const g of segs) {
     const t: any = { ...pieceOf(base), date: ordLabel(g.startOrd, base.yr), mod: nowStamp() }
     delete t.iid          // its own address, minted below — never a copy
+    delete t.ord          // …and its own place in the list (as applyMedPlan's)
     delete t.lw           // a plain Raptor row; the war re-lands it inbound
     delete t.acc
     if (g.endOrd > g.startOrd) t.endDate = ordLabel(g.endOrd, base.yr)

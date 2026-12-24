@@ -2090,12 +2090,13 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
      3. that squadron is his on every day it names, all of them still to come (the change was made before the move);
      4. the command running, a person's own, has itself changed a bid of his or an input that is his ALONE on every one of those days
         (all he changed taken together: one line may tell of two of his leaves side by side), and any input it names is one;
-     5. it says what the app's own teller said in this very command, word for word: its label, old and new value, kind, title, part, group
-        and mark, of the same man, the same input and the same part in it (state/changelines.ts keeps the note, and lets nothing else add
-        to it).
+     5. it says what the app's own teller said to THAT squadron in this very command, word for word: its label, old and new value, kind,
+        title, part, group and mark, of the same man, the same input and the same part in it (state/changelines.ts keeps the note, and lets
+        nothing else add to it). What was worded for another squadron is no word for this one, which may be told less (D4432).
    ONE LINE MORE, about an input that is not his alone: that he is OUT of it (`one`; his D4514). For it 3 and 4 read instead:
      3. on every day it names, that squadron is his, the day still to come, or it is one the input stands in without him, today or to
-        come, by those who stay in it, and it still has a day of it;
+        come, by those who stay in it, and it still has a day of it (of those, 5 lets in the ones the app tells: where one who stays is his
+        own squadron's that day, the input's own alone);
      4. the command has itself changed the one input the line names, which stood before and stands after; he was in it before and is
         not after; the line's days lie within it as it was.
    It gives him no right there: he reads nothing, and a line of anything else he does goes where it always went. AGAINST FAULTS, NOT FORGERY:
@@ -2113,7 +2114,7 @@ export function elogOwnOk(env: CommitEnvelope | null | undefined, a: Actor | nul
   if (row.sect !== 'abs' || (row.fld && !OWN_MARKS.has(row.fld)) || !Object.keys(row).every(k => OWN_FIELDS.has(k) || row[k] == null || row[k] === '')) return false
   const me = String(a.personId), today = todayIso()
   if (String(row.sub ?? '') !== me || String(row.pid ?? '') !== me || String(row.who ?? '') !== String((PEOPLE as any)[me]?.cs ?? '')) return false
-  if (!APPS_WORDS || !APPS_WORDS(env, row)) return false
+  if (!APPS_WORDS || !APPS_WORDS(env, { ...row, u })) return false
   const runs = lineRuns(row), named = [...runs.now, ...runs.was]
   const inside = (rs: readonly DayRun[], f: string, t: string) => rs.some(r => r[0] <= f && t <= r[1])
   if (!named.length || !named.every(([f, t]) => ISO_DAY.test(f) && ISO_DAY.test(t))) return false

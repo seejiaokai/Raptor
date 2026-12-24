@@ -8,11 +8,12 @@ import { activeEnvelope, setConflictChecker } from '../command'
 import { elogFlush, logAction, type ELogRow, type LineAt } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
-import { absenceDoor, gradesList, openDates, placeApproved, setAbsenceDoor, setBidStates, setCell, setDayAward, setPersonGrade } from '../leavewar/state/store'
+import { absenceDoor, clearCells, gradesList, moveCells, openDates, placeApproved, setAbsenceDoor, setBidStates, setCell, setDayAward, setPersonGrade } from '../leavewar/state/store'
 import { leaveInputsAt, postOut } from '../leavewar/sync'
 import { commitInput, draftOf, setInpField, setLeaveRemarks } from '../ui/inputedit'
 import { globalUndo } from '../undo'
 import { stashDrop } from '../engine/weekstash'
+import { deletePerson } from '../state/person-delete'
 import { enterSquadron, loadWeek, writeInputs } from '../state/store'
 import { takeFinds } from './history-rule'
 
@@ -131,6 +132,31 @@ describe('leave filed on the Inputs page over a refused bid', () => {
     spoil(r => { if (REPLACED.test(r.lbl)) told++; return turn(r) })
     expect(writeInputs(() => { INPUTS.push({ iid: 'm', type: 'LL', people: [{ p: P }], date: 'Jul 20', yr: 2026, allday: true, remarks: 'Trip' } as any) })).toBe(true)
     expect(rules()).toEqual(want); expect(told, 'the app told it').toBe(1)
+  })
+})
+/* 17: …nor is it when that line says "moved", nor is a line of anything else that went from the day */
+describe('a refused bid of Mon 20 Jul that goes, its own line lost', () => {
+  const REPLACED = / replaced by new leave$/, AT20 = [{ personId: P, date: D(20) }]
+  const set = () => { signInAs('saber'); expect(setCell(P, D(20), 'LL')).toBe(true); expect(setBidStates(AT20, 'refused').decided).toBe(1) }
+  const lost = (of: RegExp) => { let told = 0; spoil(r => { if (!of.test(r.lbl)) return [r]; told++; return [] }); return () => told }
+  it.each([['told as it is', false, []], ['the refused bid’s own line lost', true, [17]]])('leave moved onto it from the 21st, %s', (_what, lose, want) => {
+    set(); expect(placeApproved([{ personId: P, date: D(21) }], 'LL', { remarks: 'Trip' }).approved).toBe(1); expect(rules()).toEqual([])
+    const told = lose ? lost(REPLACED) : null
+    expect(moveCells([{ personId: P, date: D(21) }], -1)).toBe('moved')
+    expect(leaveInputsAt(P, D(20)).map(r => String(r.remarks)), 'the premise: the leave stands on the 20th').toEqual(['Trip'])
+    expect(rules()).toEqual(want); if (told) expect(told(), 'the app told it').toBe(1)
+  })
+  it.each([['told as it is', false, []], ['the refused bid’s own line lost', true, [17]]])('Delete of the day, an OIL award on it too, %s', (_what, lose, want) => {
+    set(); expect(setDayAward(P, D(20), 1, { note: 'Duty' })).toBeNull(); expect(rules()).toEqual([])
+    const told = lose ? lost(/ · LL .*: deleted$/) : null
+    expect(clearCells(AT20).written).toBe(1)
+    expect(rules()).toEqual(want); if (told) expect(told(), 'the app told it').toBe(1)
+  })
+  it.each([['told as it is', false, []], ['the refused bid’s own line lost', true, [9, 17]]])('Ranger himself deleted, %s', (_what, lose, want) => {
+    set(); expect(rules()).toEqual([])
+    const told = lose ? lost(/ · LL .*: bid removed$/) : null
+    expect(deletePerson(P)).toBeNull()
+    expect(rules()).toEqual(want); if (told) expect(told(), 'the app told it').toBe(1)
   })
 })
 /* 5: a waiting bid's change of kind, and its Undo */
@@ -289,6 +315,14 @@ describe('a line about one man no longer in the input', () => {
   })
   it('past the day looked at, where his part stands', () => {
     shared(); JUMP.lands = (l, j) => (j && / · taken out$/.test(l.rows[0].lbl) ? { ...j, di: WED } : j); cut(); expect(rules()).toEqual([6])
+  })
+  it('of a meeting on the Ground Programme, to nowhere: found by the very press that takes him out, not two presses after', () => {
+    shared({ type: 'Meeting', title: 'Sync', date: 'Jul 17', endDate: undefined }); lands(() => null); out(both(), [HUNTER]); expect(rules()).toEqual([6])
+  })
+  it('of a meeting of 15 to 17 Jul, Hunter 149’s from the 16th: 142’s line opens nothing from the 16th, 149’s day of it, and nothing is found', () => {
+    shared({ type: 'Meeting', title: 'Sync' }); expect(moveMan(HUNTER, 'u149')).toMatchObject({ ok: true }); rules()
+    const none: unknown[] = []; lands(j => { if (!j) none.push(j); return j })
+    out(both(), [HUNTER]); expect(rules()).toEqual([]); expect(none.length, 'the check asked, and it was no button').toBeGreaterThan(0)
   })
   it('of a meeting on the Ground Programme, one row for everyone: to that row, nothing found; to nowhere, found', () => {
     const meet = () => { shared({ type: 'Meeting', title: 'Sync', date: 'Jul 17', endDate: undefined }) }

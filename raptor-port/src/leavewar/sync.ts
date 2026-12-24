@@ -684,14 +684,19 @@ function postingOutWhy(personId: string, date: string): string | null {
 function putBackWhys(items: readonly PutBack[], dated: boolean): (string | null)[] {
   const prot = lockedDates(), went = new Map<string, RequestRec[]>(), dayOf = (it: PutBack) => `${it.personId}|${it.date}`
   const ask = (it: PutBack) => putBackWhy(it, went.get(dayOf(it)) ?? [], dated, prot)
-  const goes = items.map(it => {
+  const first = items.map(it => {
     const out = ask(it)
-    if (typeof out !== 'string') went.set(dayOf(it), [...(went.get(dayOf(it)) ?? []), out])
-    return typeof out !== 'string'
+    if (typeof out === 'string') return out
+    went.set(dayOf(it), [...(went.get(dayOf(it)) ?? []), out])
+    return null
   })
-  /* …and the reason of one that stays is given once the whole press is known: a leave that starts after it may be refused beside it,
-     and it is in the way too */
-  return items.map((it, i) => { const out = goes[i] ? null : ask(it); return typeof out === 'string' ? out : null })
+  /* …and in a Refuse the reason of one that stays is given once the whole press is known: a leave that starts after it may be refused
+     beside it, and is in the way too. Never in a press back to pending: the bid that one's own press makes would be named for the refused
+     bid that stopped it */
+  return items.map((it, i) => {
+    const again = first[i] != null && it.to === 'refused' ? ask(it) : null
+    return typeof again === 'string' ? again : first[i] ?? null
+  })
 }
 /* …one of them: its reason, or the bid it would become (`before`: the bids that other leaves of its day become in the press) */
 function putBackWhy(it: PutBack, before: readonly RequestRec[], dated: boolean, prot: Set<string>): string | RequestRec {
@@ -980,7 +985,10 @@ export function sliceInput(row: WarInput, from: string, to: string, keepIid: boo
   /* (since D948, 16 Oct 26, the date is printed from the piece's own dates and never written in: a remark saved with
      one loses it here, its words kept) */
   if (row.remarks) out.remarks = remarksTyped(row.remarks, row)
-  if (!keepIid) { delete out.iid; inpId(out); noteBecame(inputRef(row.iid), inputRef(out.iid)) }
+  /* a part under an id of its own is a record of its own, and takes a place of its own in the list (command/ord.ts): with the one it was cut
+     from, it stood out of its turn or level with the first part, and other people's inputs were numbered afresh in the same press. Any of
+     them changed since then barred its Undo (25 Dec 26) */
+  if (!keepIid) { delete out.iid; delete out.ord; inpId(out); noteBecame(inputRef(row.iid), inputRef(out.iid)) }
   /* WHO CUT OR MOVED IT, AND WHEN (D629 — state/inputstamp.ts). Every caller of this body is a change to the leave — a
      day un-approved, deleted or moved on the war, a medical cutting it (inputgate.ts) — and each piece is a copy of the
      record, so it keeps who PLACED that (`by`, `at`) and takes the change here. `mod` is carried as it was. */

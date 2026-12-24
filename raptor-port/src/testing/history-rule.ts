@@ -37,7 +37,8 @@
                       HIS PART instead, worked out here from the records (`PARTS`): an input that holds him, made in the press that put
                       him in or took him out, of the kind and title the input then had, followed by its id. It lands on a day the line
                       is about, the day looked at first, on his own row; where no part of his stands on such a day, or two do, it is
-                      no button if the input is listed under Unavailable, and leads to the shared row if it is not
+                      no button if the input is listed under Unavailable, and leads to the shared row if it is not: to nowhere, though
+                      that row stands on the day looked at (none looked at: on a day of the line), is found in the press that writes it
    7 cost             a line keeps runs of days, never a list of them, and no two of its runs touch
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
    9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there; on a day his giver may not tell
@@ -64,8 +65,9 @@
    17 one to one      in a decision of the Leave War each approved leave put back is a bid of its own, with its own remark, till tick and
                       files, or what the same press changed them to and told; and a refused bid that stood stands after it, or became
                       something. After ANY command, Undo or Redo no half of a day holds two bids. A refused bid that goes some other way
-                      is told of on its day, or its own man cleared it; in an Undo or a Redo, it is one the step itself brought or
-                      took. So no refusal is lost to another (D4510)
+                      is told of on its day, in the words of a bid's own line: replaced, deleted or removed (never by the new leave's,
+                      whatever that says, nor by an OIL award's), or its own man cleared it; in an Undo or a Redo, it is one the
+                      step itself brought or took. So no refusal is lost to another (D4510)
 
    Not here: how many times the writer looks at the list and at the days (state/history-cost.test.ts counts those). */
 import { afterEach, beforeAll, beforeEach } from 'vitest'
@@ -217,7 +219,8 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const keptForOther = (q: ELogRow, x: any): boolean => !!q.u && m.E.lineRuns(q).now.some(([f, t]) => [f, t, ...namedIn(x).flatMap(p => m.R.homeChangesOf(p, f, t))].some(d => !theirDay(q.u!, x, d)))
   const say = (rule: number, text: string) => bad.push(`rule ${rule}: ${text}`)
   /* A LINE ABOUT ONE MAN WHO IS IN NONE OF THE INPUTS IT NAMES ANY MORE, in the squadron in view: its tap is held against his part. True, it
-     was judged here; false, no part of his is owed and it led to the shared row, or nowhere: judged by that input, as any line is */
+     was judged here; false, no part of his is owed and it led to the shared row, or that row stands on no day asked of: judged by that input,
+     as any line is */
   const goneFrom = (q: ELogRow): boolean => !!(q as any).one && !!q.sub && !!q.iid && q.u === m.U.UNIT && !m.L.lineIds(q).some(i => { const x = m.I.inpById(i); return !!x && m.I.holds(x, q.sub) })
   const partTap = (q: ELogRow, pick: string | null): boolean => {
     const man = String(q.sub), parts = m.L.lineIds(q).flatMap(i => partsOfHis(m, i, man)), from = pick ?? 'the week'
@@ -227,8 +230,10 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     const shared = m.L.lineIds(q).map(i => m.I.inpById(i) as any).filter(x => x && !m.I.listedUnavail(x))
     const j = m.J.jumpOf({ rows: [q], iid: q.iid } as any, week, pick)
     if (!j) {
+      const row = shared.find(x => (pick ? [pick] : about).some(d => hasDay(q.u!, x, d)))
       if (owed) say(6, `${show(q)} is no button from ${from}, though his own part of it, ${stand(owed)[0]!.rec.iid}, stands on ${owed}`)
-      return !!owed || !shared.length
+      else if (row) say(6, `${show(q)} is no button from ${from}, though ${row.iid}, one row for everyone, stands there`)
+      return !!owed || !!row || !shared.length
     }
     const to = week[j.di] ?? '', id = /^iu:([^~]+)/.exec(j.keys[j.keys.length - 1] ?? '')?.[1] ?? '', part = parts.find(p => String(p.rec.iid) === id)?.rec
     if (!part) {
@@ -500,9 +505,10 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     }
   }
   bad.push(...twoOnAHalf(env))
+  const ofItsGoing = (r: ELogRow) => r.sect === 'abs' && /: (refused bids? replaced|deleted$|bid removed$)/.test(r.lbl)
   for (const h of B) if (h.bid?.state === 'refused' && h.known && !refs.has(h.ref) && NEXT.get(h)!.size === 1) {
     if (/^lw\.decide/.test(env.type)) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went in a decision, and became nothing`)
-    else if (env.actor?.personId != null && String(env.actor.personId) !== h.man && !mine.some(r => r.sect === 'abs' && at(r, h.run[0]) && names(r, h.man) && /replaced|deleted|removed|taken|kind changed|moved/.test(r.lbl))) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went, and no line says so`)
+    else if (env.actor?.personId != null && String(env.actor.personId) !== h.man && !mine.some(r => ofItsGoing(r) && at(r, h.run[0]) && names(r, h.man))) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went, and no line says so`)
   }
   /* 6 — of one man's line a command and one about the whole of an input, the squadron in view's own */
   const inView = (r: ELogRow) => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r)
