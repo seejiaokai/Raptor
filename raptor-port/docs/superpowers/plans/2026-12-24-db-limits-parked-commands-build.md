@@ -190,3 +190,19 @@ The printer cannot tell a look from the old `bind` by its word, so put a flag in
 - another new code seems needed;
 - a fix fails once;
 - anything needs his private file, the test's own folder or a real sign-in.
+
+---
+
+## As built (chat 574, 24 Dec 26): parts 1 and 2, and what the builder settled
+
+For the four readers. Each is the builder's own decision where the order was silent.
+1. **An old build folder counts as "made".** Point 21 names what is only on his PC: the sign-in folders, the tools folder and the Windows sign-in entry. The practice app's build is not in that list, so it still shuts the looks. Stricter, and it cannot exist before the accounts are bound.
+2. **A malformed binding, or one with no saving moment, lets `again` count.** Otherwise a corrected admin name beside such a binding could never be put right.
+3. **The kept base values are replaced, not refused, if the same store is held twice.** Only the newest hold's own release ends it. One program types one command, so it is a test's case.
+4. **The outer `try … finally` stands round the whole rest of `command`,** whose lines keep their old indentation, so that the change shows only what changed. The checker ties `liveIO` and the kit's runner to the function named `command`, so its body could not move into a second function.
+5. **The names in his mark's `words`** may be fewer than the design's, never others: the host can take one back by itself.
+6. **Drafted for part 3, not yet built:** the formula of a binding's settings is exported beside `validate` and `base`, not written twice; and an id of his file that is the database's own id for something else (a mistyped hosting app) ends `BINDING_MISMATCH A`, the note's last word `user`, saving nothing. The design's table had no row for it: without one, the saved binding would never fit his file again.
+
+Approved entries renewed so far: `readPolicy`, `proofHosts`, the import of `limits-local.mjs` (new), `mayLook` (new). Tests that turned: those the order names. **Two more had their cut moved, not what they expect,** because they read the program's text by its shape: `astra1-fix6read-412` (the end of `command` now has the outer `finally`) and K2 of `limits-first-look-kinds` (its table now ends at `mayLook`, not at `createGuard`). The order had not named them; D4303 wants them told.
+
+**For part 3:** the first of those two runs the command's own closing piece by itself, with few names. The drafted `else if(look&&!refused) finish()` stands in that piece, so the test will need the name `look` (undefined) added to what it hands in.
