@@ -4,7 +4,7 @@
 
 ---
 
-**Rules.** After the accounts' parts 1 to 4. Tests first, in part order; each part goes green by itself. Paths are in `raptor-port/scripts/limits/`. Everything a first look, `bind` or `signin` does stays byte for byte: lines, notes, questions, clocks. Nothing is built before his yes (D4310). His mark is written only after all four readers have read parts 1 to 6 as one change.
+**Rules.** After the accounts' parts 1 to 4. Tests first, in part order; each part goes green by itself. Paths are in `raptor-port/scripts/limits/`. Everything a first look, `bind` or `signin` does stays byte for byte: lines, notes, questions, clocks. Nothing is built before his yes (D4310). His mark is written only after all four readers have read parts 1 to 6 as one change. **Where parts 1 to 6 differ from "Mended after the first two readers", "What is ours, by counting" or "Mended after the readers of the counting", the later part holds.**
 
 ### Approved entries
 
@@ -21,7 +21,7 @@ Any other entry changing means stop: above all `structure`, `hostKind`, `approve
 - **`practiceTables`:** deeply frozen, the design's section 1 word for word, each entry with its Microsoft page's title.
 - **`tableSteps(publisherId,form)`:** records `{n,method,path,headers,body}`, each body serialised once; eight for `whole`, 26 for `single` (the design's 1b), both from `practiceTables`. `listMark(form)`: the fingerprint of `tableSteps(<a fixed stand-in id>,form)`; his mark's and the journal's `list` hold it.
 - **`tableReads`:** the ten new forms, each `{path,slots,strong}`.
-- **The journal,** record `tables`: `{list,destination,admin,opened,stages,closed}`. A stage is `{n,state,absentAt,sentAt,open,ids,answer}`, and `byName` and `told` once something was taken by its name (D4542). States: `not sent`, `sent`, `made`, `refused`. Forward only, but for `sent` back to `not sent` on "absent, 10 minutes on" (`sentAt` is kept), and `refused` to `made` when the name is found after all.
+- **The journal,** record `tables`: `{list,destination,admin,opened,stages,closed}`. A stage is `{n,state,absentAt,sentAt,open,ids,answer}`, `moments` (the moment of every sending) once it was sent, and `byName` and `told` once something was taken by its name (D4542). States: `not sent`, `sent`, `made`, `refused`. Forward only, but for `sent` back to `not sent` on "absent, 10 minutes on" (`sentAt` is kept), and `refused` to `made` when the name is found after all, only while an earlier sending is still open (D4542).
 - **His mark,** `lists.tables`: `{by:'owner',date,until,list,firstLook,relay}`; any other key refuses. `until` governs `make` only, and is at most 6 Feb 27, 23:59:59.999 Singapore time.
 - **`look`:** `{word:'tables',part,letter:'A'}`, `part` being `make` or `remove`.
 - **Time:** `Date.now()`, as in the accounts' build; tests fix the clock.
@@ -198,12 +198,12 @@ Chat 580, 25 Dec 26, his yes. The findings: `D:/raptor-work/580/reads/tables-fix
 **What changed.** Files: `limits-shapes.mjs`, `limits-local.mjs`, `limits-live.mjs`. The safety stop is byte for byte as it was, and no approved entry changed.
 1. **Each sending is counted** (A, F-A): `open` in the journal, by `journalMove` alone, which also refuses to take more by a name than are open. `again` is gone. A journal without `open` is refused (`STATE_MISMATCH`); none is on file, as nothing has run on his account (the host makes sure of that before the first run).
 2. **The id in an answer is kept at once,** so the next run waits for that thing and never sends it again.
-3. **The removal stops before it deletes anything it knows by its name alone,** says "by its name alone" for each such step, and goes on when the word is typed again.
+3. **The removal stops before it deletes anything it knows by its name alone,** says "by its name alone" for each such step, and goes on when the word is typed again. When "he was told" is saved: "Mended after the readers of the counting", 1.
 4. **A refused delete is judged like a busy one** (B): its list is read once first.
 5. **Nothing leaves once his sign-in tab is closed** (Q1): the run asks `alive` before each instruction, not only while it waits.
 6. **"not done"** ends the run's own note if the run stops after the window's note said `OK` (F3, Q3).
 7. **Found on the way:** `tables make` after a removal had begun, with a column or link still "sent", stopped with `FORM` for ever. It now says "gone" (`FAILED TABLE_MISMATCH`).
-8. **No exception for a solution refused at its only sending that holds our publisher** (Q2): not ours, told, and cleared by the steps below.
+8. **No exception for a solution refused at its only sending that holds our publisher** (Q2): not ours, told, and cleared by the steps below (the agent's reading).
 
 **Tests.** New: `limits-tables-ours` (O1 to O13; the readers' proofs are in it: P1 and P1b in O1, P2 in O9, F-A in O3) and `limits-tables-histories` (500 made-up histories from fixed seeds, 0 wrong; and its judge seen red with three parts of the rule taken out).
 
@@ -227,9 +227,44 @@ Chat 580, 25 Dec 26, his yes. The findings: `D:/raptor-work/580/reads/tables-fix
 for i in 0 1 2 3 4 5; do node --import file:///D:/raptor-work/497/host/hook.mjs raptor-port/scripts/limits/limits-tables-histories.test.mjs $((<first seed>+i*1000)) 1000 & done; wait
 ```
 
-**By hand: the look, and the cases that end there.** On Microsoft's page make.powerapps.com, signed in as the test admin, in the test environment. The names: the tables `talon_day`, `talon_item`, `talon_event` under Tables; the folder `talon_practice` under Solutions; the name tag `talon_publisher` in the list of publishers there. (Where each stands on the page is from memory, not opened: the agent checks it before he is asked.)
-- **He was told "by its name alone" (`STOPPED SENT_UNCONFIRMED` of a removal).** The agent takes the step's moment from the journal and looks with him when the thing was made and by whom. Made at that moment by the test admin: ours, and he types `tables remove` again. Anything else: its maker takes it away first, and only then is the word typed; it then ends `DONE`.
-- **"There, and more than was sent" (`FAILED TARGET`).** The same look at each of them. The one that is not ours is cleared by its maker; if nobody can tell, he decides which goes. Then `tables remove` again.
+**By hand: the look, and the cases that end there.** On Microsoft's page make.powerapps.com, signed in as the test admin, in the test environment. The names: the tables `talon_day`, `talon_item`, `talon_event`; the folder `talon_practice`, shown as "Talon practice"; the name tag `talon_publisher`. Where each stands: "The steps", below.
+- **He was told "by its name alone" (`STOPPED SENT_UNCONFIRMED` of a removal).** No page of Microsoft's is known that shows who made a table. So the agent sets what can be seen (steps 3 and 4) beside the journal: `moments` holds the moment of every sending of that step, and any of them may be the one that made it. Made within minutes after one of them, and for the folder and the name tag by the test admin: ours, and he types `tables remove` again. Made at no such moment, or by somebody else: another's, and its maker takes it away first. If it stays unclear, the agent says so, the word is not typed, and he decides (the agent's reading).
+- **After a look that says "another's", no tables word is typed, for any reason, until that thing is gone (the agent's rule).** He counts as told, so the next `tables remove` deletes it, and a `tables make` builds on it. While it stays, the journal stays open and `bind` and `signin` stay shut. Once it is gone, `tables remove` ends `DONE`.
+- **"There, and more than was sent" (`FAILED TARGET`).** The same look at each of them. The one that is not ours is cleared by its maker; if nobody can tell, he decides which goes (the agent's reading). `tables remove` then stops once more, "by its name alone", for the one left, unless he was told of it before; the word again deletes it.
 - **"There, and not ours", with "delete refused" after it.** The other's thing holds ours. Its maker takes it away, or he does if it proves to be the test's own. Then `tables remove` again.
 - **`STOPPED EXISTS` after a removal that ended `DONE`.** Its last note says whether something might still come ("sent without a clear answer", "on record, and not there"). The same look; ours is deleted by hand, because its journal is closed. Then `tables make`.
-- **The order, if more than one goes by hand:** item, event, day, solution, publisher. Nobody makes anything under these names by hand while the journal is open.
+- **Microsoft keeps refusing a delete, or the program cannot run:** steps 1 to 8.
+- Nobody makes anything under these names by hand while the journal is open (the agent's reading, in D4542).
+
+**The steps.** He clicks, and the agent names each page (the agent's reading). Nothing of this was tried: it is what Microsoft's pages said on 25 Dec 26. They are on learn.microsoft.com, under `/en-us/power-apps/maker/data-platform/` unless given otherwise.
+1. Open make.powerapps.com in a private window (the agent's advice, so that his work account stays out of it) and sign in as the test admin. The environment named at the top must be the test one.
+2. **Find a table:** left menu, **Tables**, then the tab **Custom**; **Recommended** shows Microsoft's own tables only (`create-edit-entities-portal`). Or **Solutions**, open "Talon practice", **Objects** (`solutions-area`).
+3. **When a table was made:** the lists show only "Last modified" (`solutions-area`), and changes of a table's definition are not audited (`/en-us/power-platform/admin/manage-dataverse-auditing`). The definition itself holds `CreatedOn`, and nothing of who made it (`/en-us/power-apps/developer/data-platform/webapi/reference/entitymetadata`). An address typed in the browser can show it, and only reads (`/en-us/power-apps/developer/data-platform/webapi/web-api-service-documents`); the agent gives it. It is not the page he was told of: the host tells him first.
+4. **When the folder was made:** **Solutions**, open it, **Overview**: the day it was created and its publisher, not who (`solutions-area`). **The name tag:** no page found. The database keeps who made it and when for both (`/en-us/power-apps/developer/data-platform/reference/entities/solution` and `publisher`), to be read as in step 3.
+5. **Delete the tables first:** item, event, day. **Solutions**, open "Talon practice", select the table, **Remove**, **Delete from this environment**, **Delete**; never **Remove from this solution**, which leaves the table standing (`data-platform-delete-entity`). Or **Tables**, select it, **Delete** (`create-edit-entities-portal`). It cannot be undone. No page asks for item and event before day; keep that order all the same.
+6. **Then the folder:** **Solutions**, select it without opening it, **Delete** (`create-solution`). That does not delete its tables, so step 5 comes first.
+7. **The name tag last:** Microsoft refuses it while a solution uses it (the solution's page, step 4: `publisher_solution`, Delete `Restrict`). No page found that says where one is listed or deleted, only **New publisher** and a solution's **Settings** (`create-solution`), and the instruction `DELETE /publishers(<its id>)`. The agent finds the place with him.
+8. If the journal is still open, `tables remove` once more: it says "on record, and not there" and closes it (by the program, not by a page of Microsoft's).
+
+## Mended after the readers of the counting (chat 592, 25 Dec 26)
+
+The findings: `D:/raptor-work/580/reads/tables-ours/out/` (`security.md`, `fable.md`, `papers.md`). Both code readers call the rule right, and it is unchanged. Program: `limits-live.mjs`, `limits-local.mjs`, `limits-shapes.mjs`. The safety stop's files are byte for byte as they were, and no approved entry changed.
+1. **"He was told" counts only once the run has stopped with that line** (security F1, Fable F1). It was saved step by step before the window closed. A cut there, a failed save or a trip of the stop left it on file though no line had said it, and the next word could delete another's thing. Now the run hands one mark for all the steps to the command (`told`, in the security reader's form), which saves it as its last act: after the window has closed, under the lock, only if `SENT_UNCONFIRMED` leads the line. If that save fails he is told once more. Fable's form, the mark carried by the refusal itself, is as short, but it is lost when the refusal is rewritten because the window closed at that moment: he would then be stopped again for a line he had seen. **What stays possible:** a cut between that save and the line being printed, a moment later. The next `tables remove` then deletes though he saw no line. Nothing closes in between any more. So after a removal that ended with no line at all, the agent reads the journal before the word is typed: a step with `told` true that he did not see named gets its look first (the agent's rule).
+2. **A thing on record that no list ever showed is named by every removal until `DONE`, that one too** (security F2). Its ledger row says `unseen`. What was taken from a list by its name, or what a making went on from, had been seen, and is named once.
+3. **The journal keeps the moment of every sending** (security F3, Fable Q1): `moments`, by `journalMove` alone.
+4. **The last step, refused with an earlier sending of it open, is looked at once more at the comparison** (Fable Q2): the design's section 2b, "Steps 6 and on".
+5. **Five more codes count as "busy", none of which closes a sending** (security B): `0x80071151`, `0x8004F077`, `0x80090447`, `0x80048563`, `0x80048543`. Microsoft's page of error codes was read whole, 4,478 rows (`/en-us/power-apps/developer/data-platform/reference/web-service-error-codes`). `0x80071155` is left out: it speaks of an import job's number, and we send none. What the list cannot know: the design, section 2.
+6. **Not changed, for the host:** a link from another's table to our day (the design, section 2b, after note ¹).
+
+**Tests.** New in `limits-tables-ours`: O14 (S1), O15 (S1b, S1c, F1b, and every cut and every failed save of such a run), O16 (S2), O17 (S3), O18 (Fable Q2), O19 (the codes). Each is red on the program before this mend, for its own reason. The histories now also meet saves that fail, a window closed during a read, a removal whose power goes, and the second list (one in ten); U2 takes out five parts of the rule, not three. Both together take about 13 seconds.
+
+| Standing test | Said | Says now, and why |
+|---|---|---|
+| O5, last case | a second thing on record, cleared by hand, is named by the run that marks its row and not again | with nothing sent after that step, no list is known to have shown it: it is named again. With a later step sent: as before |
+| O7 | any word written by a killed run counted as "told" | only a run that ended with that line. At the very last point, the mark's own save, he counts as told though no line came: the one gap of point 1 |
+| J1, J7 | a sending keeps its last moment | also `moments` |
+| M1 | – | `moments` that are no list, hold something else, or do not end with the last sending are refused |
+| T3 | seven busy codes; `0x80071151` a refusal | twelve; `0x80071155` stands in its place as a refusal |
+| U1, U2 | a killed run's note counted as "told"; a word of any earlier run was enough at `DONE`; "gone" was untrue also where no answer had named the thing | only a run that ended with that line; a word of that very run; "gone" is untrue only of a thing that an answer named, as the judge's own words said (it had called one true "gone" untrue, seed 102906) |
+
+**How it was tried:** 6,000 fresh histories (seeds 200001 to 206000), 0 wrong; 51 parts of the rule, its words and this mend taken out one at a time, each seen red (`D:/raptor-work/592/tables-mend/cuts.mjs`). Nothing was tried on Microsoft's side.
