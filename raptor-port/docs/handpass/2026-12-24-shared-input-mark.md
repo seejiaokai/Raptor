@@ -94,7 +94,7 @@ Two fresh Opus 5.6 on high, in Claude's cloud, side by side, 24 Dec 26, 17:17 to
 - **B, every door and order: 11 of 12.** B4's second half could not be walked as written: the Leave War has no control that takes one day off a leave filed on the Inputs page. Walked from the Inputs page instead: as expected.
 - **No fault in the change.** Console errors, page errors, 4xx: none.
 - **The re-walk of the fixes** (`0b9b6ad567`, one fresh Opus in the cloud, 32 minutes, desktop, half on a phone too): 8 of 8; one older oddity (F1, filed). `D:/raptor-work/569/walks/mark-r/report.md`. Its blanks scenario tested the tidy since taken out.
-- **The last short walk** (`497437b733`, the final app code): LASTWALK
+- **The last short walk** (`497437b733`, the final app code): one fresh Opus in the cloud, 12 minutes: 4 of 4. A second space: counted, no row marked, waiting or out, desktop and phone; the everyday mark and 32 taps, all on Hex's row; Hex deleted out of two shared inputs with titles (as Event and as Other): each line to its own; out of two alike: plain text. `D:/raptor-work/569/walks/mark-l/report.md`.
 - Two of the brief's own expectations were wrong, not the app: a member can open "Working draft" and sees the dot there; a swap by dropping on a puck counts 2, not 1.
 
 ## The three code reads
@@ -116,12 +116,15 @@ None is made by this change. Filed in the backlog in this pull request:
 - "All changes" and the note on Hex's row say "OD added" and "taken out" and never name the remark: with the words half of [ASTRA-LOOK-BACK-FAULTS] R2-1 (b).
 - An input's row across a change of squadron: [SQN-MOVE-INPUT-SILENT]. A duty filed again word for word reads 0 pending; a Leave War approval re-stamps the moment of filing: [SIGN-OFF-SMALL-SEEN] (10), (11).
 
+- After a person's delete their kept days wear LATE where the others' do not (seen, the last walk): [SIGN-OFF-SMALL-SEEN] (14).
+
 ## What was not walked and why
+- **The two rare cases of the tap left in** ([CUT-OUT-TAP-LIMITS] 2, 3): tests only. The delete's taps on a phone.
 - **A real iPhone** and its keyboard; exact looks at his PC's 125%: his look. A row changed, marked and cancelled draws the strike and the mark in one colour (B8).
 - **Taking one day off a leave on the Leave War:** no such control.
 - **Another squadron's day:** people cannot be moved between squadrons on screen yet.
 - **An Attach and a meeting under Unavailable; export to Excel:** not on screen.
 - **Two admins at once.** Nothing here is saved, so nothing can clash.
 
-Walk: 24 Dec 26, two fresh Opus in the cloud, desktop 1280 and phone 402, 20 of 21 scenarios done as written, 963 pictures, no fault in the change; the fixes walked again, 8 of 8, then LASTLINE.
+Walk: 24 Dec 26, two fresh Opus in the cloud, desktop 1280 and phone 402, 20 of 21 scenarios done as written, 963 pictures, no fault in the change; the fixes walked again, 8 of 8, then 4 of 4 on the final app code.
 Guide: no new route; the app has no new thing to set out to do.
