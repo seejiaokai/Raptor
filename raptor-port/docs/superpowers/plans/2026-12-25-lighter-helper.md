@@ -67,7 +67,7 @@ From the docs, not tested: the thinking level given in the call beats the one in
    touches (D4550, D4486, D4341, D4365, D1735). Compare what each found and what each cost.
 3. **Pass:** every tool works, the same rules load, the start is under 55,000, and it finds what the usual one finds.
 
-## Draft rule (not recorded; number taken when it is, D4552 free on 25 Dec 26 on every branch)
+## First draft rule (set aside 25 Dec 26 by the test below; never recorded)
 
 > A helper whose job needs only the shell, files and web pages is started as `raptor-helper`. It loads every project rule
 > but not the lists of skills, connected apps and rarely used tools, so it starts at about half the size. The agent's
@@ -77,3 +77,38 @@ From the docs, not tested: the thinking level given in the call beats the one in
 
 Home: How we work, §Who does what. With it: a file-map row, a backlog item for the staged jobs and the pile-up, and one
 line to the running chats once live (D4401).
+
+## The test, and what it changed (25 Dec 26)
+
+His yes, in chat 588: *"Yes, for the test"*, to the file sitting in his personal Claude folder for the test only. Chat 589 ran it
+and took the file out; chat 587 checked that it is gone. Full report: `D:/raptor-work/587/helper-start/test-report-2.md`.
+
+- **Met:** every tool tried works (Write and Edit not tried); the same seven rule files and memory index load; the start is
+  52,951 and 52,821, against 96,295 for the usual type on the same brief.
+- **Met in part:** on the same check of the draft rule it found the eight main faults but missed two real ones that the
+  usual type found (D1410, and "finds as much" passing on a change with no fault). Input cost 26% less, time 4 min 52 s
+  against 2 min 29 s. One run each, so it may be chance.
+- **Opening one engine file with Read loaded about 75,000 to 80,000 tokens of area rules,** more than the 43,000 saved.
+
+**So checking a rule line stays on the usual type** (the host's call, against chat 589's "good enough"): it is a needed read (D4349),
+and the lighter type found less on just that job (D68).
+
+**Where the saving is** (`kinds.txt`: 819 helpers of 3 days, sorted roughly by the short description each was given; share of
+all their input cost, at most):
+
+| Kind of job | Helpers | Saved at most |
+|---|---|---|
+| Reads, reviews and checks | 553 | 7.0% |
+| Builds, fixes and redesigns | 146 | 4.9% |
+| Look-ups, records and chores | 27 | 0.4% |
+| Walks and their lists | 41 | 0.6% |
+| Not sorted | 52 | 0.8% |
+
+**What piles up is mostly needed** (`pileup.txt`, estimated from each step's growth): opening code and other files 52%, the
+helper's own words and commands 30%, rulings and documents by shell 8%, git 4%, test and build output 4%, the same long
+answer fetched twice near nothing. No cut is proposed there: it would trade needed reads for tokens (D68, D1735).
+
+**Recommended to him:** no release for chores alone, since a rule every chat loads is not worth 0.4%. One more trial, after his
+usage resets: one small real build, the same order to both types, both read by the same reader. If the lighter one is as
+good, builds move to it. Code, security, plan and rule reads stay on the usual type; to move a code reader, D1410's test
+set would first have to be built. If he would rather not, the type and this branch are dropped.

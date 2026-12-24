@@ -1,6 +1,6 @@
 ---
 name: raptor-helper
-description: The lighter helper for Raptor jobs that need only the shell, files and web pages. It loads every project rule, but not the lists of skills, connected apps and rarely used tools, so it starts at about half the size of general-purpose. For which jobs use it, see How we work. Use general-purpose for design, mock-up and wording jobs, for a browser pane or a connected app, and for a helper that must start helpers.
+description: The lighter helper for Raptor jobs that need only the shell, files and web pages. On trial, not yet for use - start it only for a trial he has agreed; every job stays on general-purpose. It loads the same every-chat rules as general-purpose, but not the lists of skills, connected apps and rarely used tools, so it starts at about 53,000 tokens, not 96,000. In either kind an area's own rules load only when a file of that area is opened with the Read tool.
 tools: Read, Write, Edit, Bash, PowerShell, Glob, Grep, TaskStop, Monitor, SendMessage, WebFetch, WebSearch
 model: inherit
 effort: high
