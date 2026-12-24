@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 /* CASES BESIDE THE EIGHT FAULTS (history-eight-faults.test.ts), kept from the reads of the redesign, 24 Dec 26. Each passes: they
    hold what a line keeps of its input, and what each squadron is told, where a later change could lose it again. */
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { moveMan, on, signInAs, withThird } from '../test-support/msq-world'
 import { ELOG, elogClear, elogFlush, elogLoad } from '../engine/editlog'
 import { store } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
-import { changeAbsenceById, openDates, placeApproved, setCell } from '../leavewar/state/store'
+import { changeAbsenceById, openDates, placeApproved, setBidStates, setCell } from '../leavewar/state/store'
 import { leaveInputsAt } from '../leavewar/sync'
 import { personLeave } from '../leavewar/ui/personleave'
 import { entriesOf, linesFor } from '../ui/changesmodel'
 import { commitInput, draftOf } from '../ui/inputedit'
-import { globalUndo } from '../undo'
+import { globalRedo, globalUndo } from '../undo'
 import { changeLinesFor } from './changelines'
 import { enterSquadron, writeInputs } from './store'
 
@@ -81,12 +81,41 @@ it.each(['OL', '*LL', 'OL*'])('a waiting bid re-typed by an admin as %s: told as
   expect(setCell(RANGER, D(20), code)).toBe(true)
   expect(all().map(r => r.fld)).toEqual(['kind'])
 })
-it('a member re-types his own waiting bid: not told; its Undo is, as built, and a bid only placed tells neither (D4435)', () => {
-  signInAs('saber'); openDates(D(20), D(24)); signInAs('ranger'); wipe()
-  expect(setCell(RANGER, D(20), 'LL')).toBe(true); expect(globalUndo().ok).toBe(true)
-  expect(all()).toEqual([])
-  expect(setCell(RANGER, D(20), 'LL')).toBe(true); expect(setCell(RANGER, D(20), 'OL')).toBe(true)
-  expect(all()).toEqual([])
-  expect(globalUndo().ok).toBe(true)
-  expect(all().map(r => r.lbl)).toEqual([expect.stringMatching(/^Undo/)])
+/* what a press told, then its Undo, then its Redo: the lines of each, by their words */
+const thrice = (press: () => void) => {
+  const words = () => { const l = all().map(r => r.lbl); wipe(); return l }
+  press(); const told = [words()]
+  for (const go of [globalUndo, globalRedo]) { expect(go().ok).toBe(true); told.push(words()) }
+  return told
+}
+describe('a member re-types his own waiting bid (D4511; a bid only placed: D4435)', () => {
+  /* Ranger, 142's member, with the bids of the 20th he placed himself */
+  const his = (...codes: string[]) => { signInAs('saber'); openDates(D(20), D(24)); signInAs('ranger'); for (const c of codes) expect(setCell(RANGER, D(20), c, { remarks: 'Trip' })).toBe(true); wipe() }
+  it('placed: neither it, nor its Undo, nor its Redo is told', () => { his(); expect(thrice(() => expect(setCell(RANGER, D(20), 'LL')).toBe(true))).toEqual([[], [], []]) })
+  it.each([['LL as OL', ['LL'], 'OL'], ['a whole day as a morning', ['LL'], '*LL'], ['two halves as one whole day', ['*LL', 'LL*'], 'LL'], ['one half of two', ['*LL', 'LL*'], 'OL*']] as const)('%s: nothing is told of it, of its Undo or of its Redo', (_what, before, code) => {
+    his(...before)
+    expect(thrice(() => expect(setCell(RANGER, D(20), code)).toBe(true))).toEqual([[], [], []])
+  })
+  it('with a new remark in the same press: the remark is told, and its Undo and its Redo', () => {
+    his('LL')
+    expect(thrice(() => expect(setCell(RANGER, D(20), 'OL', { remarks: 'Private' })).toBe(true)))
+      .toEqual([[expect.stringMatching(/ · remarks$/)], [expect.stringMatching(/^Undo/)], [expect.stringMatching(/^Redo/)]])
+  })
+  it('over a refused bid of that half: the refused one going is told, and its Undo and its Redo', () => {
+    signInAs('saber'); openDates(D(20), D(24)); expect(setCell(RANGER, D(20), '*LL')).toBe(true)
+    expect(setBidStates([{ personId: RANGER, date: D(20) }], 'refused').decided).toBe(1)
+    signInAs('ranger'); expect(setCell(RANGER, D(20), 'LL*')).toBe(true); wipe()
+    expect(thrice(() => expect(setCell(RANGER, D(20), 'OL')).toBe(true)))
+      .toEqual([[expect.stringMatching(/refused bid replaced by new leave$/)], [expect.stringMatching(/^Undo/)], [expect.stringMatching(/^Redo/)]])
+  })
+  it('withdrawn: told, and its Undo and its Redo', () => {
+    his('LL')
+    expect(thrice(() => expect(setCell(RANGER, D(20), '')).toBe(true)))
+      .toEqual([[expect.stringMatching(/bid withdrawn$/)], [expect.stringMatching(/^Undo/)], [expect.stringMatching(/^Redo/)]])
+  })
+  it.each([['a member’s bid', RANGER], ['his own', 'stiff']])('an admin re-types %s: told, and its Undo and its Redo', (_what, man) => {
+    signInAs('saber'); expect(setCell(man, D(20), 'LL')).toBe(true); wipe()
+    expect(thrice(() => expect(setCell(man, D(20), 'OL')).toBe(true)))
+      .toEqual([[expect.stringMatching(/kind changed$/)], [expect.stringMatching(/^Undo/)], [expect.stringMatching(/^Redo/)]])
+  })
 })

@@ -4,7 +4,8 @@
    as it is kept, and must say so; and the same press, its line left alone, must pass. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { moveMan, signInAs, useMsqWorld } from '../test-support/msq-world'
-import { elogFlush, type ELogRow } from '../engine/editlog'
+import { activeEnvelope, setConflictChecker } from '../command'
+import { elogFlush, logAction, type ELogRow, type LineAt } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
 import { absenceDoor, gradesList, openDates, placeApproved, setAbsenceDoor, setBidStates, setCell, setDayAward, setPersonGrade } from '../leavewar/state/store'
@@ -105,6 +106,28 @@ describe('two approved leaves refused in one press', () => {
     } })
     refuse()
     expect(rules()).toContain(17)
+  })
+})
+/* 5: a waiting bid's change of kind, and its Undo */
+describe('a waiting bid re-typed from LL to OL', () => {
+  const bid = (by: 'saber' | 'ranger') => {
+    signInAs('saber'); expect(openDates(D(20), D(24))).toBe('set'); expect(setCell(P, D(20), 'LL')).toBe(true); signInAs(by)
+    expect(rules(), 'the bid itself').toEqual([])
+  }
+  const retype = () => expect(setCell(P, D(20), 'OL')).toBe(true)
+  /* a line of somebody's making, given inside the next command */
+  const slip = (lbl: string, at: LineAt) => { let done = false; setConflictChecker(() => { if (!done && activeEnvelope()?.type.startsWith('elog') === false) { done = true; logAction(null, lbl, at) } return null }) }
+  afterEach(() => setConflictChecker(null))
+  it.each(['saber', 'ranger'] as const)('by %s, told as it is, its Undo too: nothing found', by => { bid(by); retype(); expect(globalUndo().ok).toBe(true); expect(rules()).toEqual([]) })
+  it('by an admin, and not told', () => { bid('saber'); spoil(() => []); retype(); expect(rules()).toContain(5) })
+  it('by its own member, and told', () => {
+    bid('ranger'); slip('Leave War · Ranger · OL 20 Jul: kind changed', { sect: 'abs', sub: P, date: D(20), fld: 'kind', itype: 'OL', from: 'LL', to: 'OL' })
+    retype(); expect(rules()).toContain(5)
+  })
+  it('by its own member, and its Undo told', () => {
+    bid('ranger'); retype(); expect(rules()).toEqual([])
+    slip('Undo — Ranger’s leave', { sect: 'day', date: D(20), rv: 'undo', steps: ['x.s1'] })
+    expect(globalUndo().ok).toBe(true); expect(rules()).toEqual([5])
   })
 })
 /* (Hunter stays 142's; Ranger is 149's from the 16th) */

@@ -24,7 +24,8 @@
                       about a record of a Leave War, in that war's squadron; any other, in one that is one of its own men's today;
                       never in the giver's, or the one on screen, as such (D2194)
    5 reversal         an Undo or a Redo is told on its step's own days, squadron by squadron, and on no other; a step that did
-                      nothing but place waiting bids has none (D4435)
+                      nothing but place waiting bids, or change them, and was told nowhere, has none (D4435, D4511). A waiting bid's
+                      change of kind is told where somebody else made it, or an admin his own, and never where its member did
    6 readers          a line whose man still has that day in an input it names, the day being its squadron's of that input, is headed
                       with him, and its tap lands on that day; one about an input as a whole is headed as the input reads now; with
                       no day picked its tap lands on one of the line's own days; and an OLDER line about an input this press changed
@@ -232,6 +233,13 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     const men = [...new Set(r.fld === 'whose' ? [...about.now, ...about.was] : about.now)].filter(p => !isCrowd(p) && (m.P.PEOPLE as any)[p])
     /* (a hand-over is under the one who has it now, ALL AVAIL too) */
     if (told.length && (isCrowd(r.sub) ? r.fld !== 'whose' : !there(r.sub)) && ![...runs.now, ...runs.was].some(x => x[0] !== x[1]) && men.some(there)) say(4, `${show(r)} is filed under one who is never that squadron's on its days`)
+  }
+  /* 5 — …a waiting bid's change of kind */
+  if (env.actor?.personId != null && (env.scope as any)?.module === 'lw') for (const h of B) if (h.known && h.bid?.state === 'pending') {
+    const next = A.filter(a => a.bid?.state === 'pending' && NEXT.get(h)!.has(a.ref) && String(a.bid.code) !== String(h.bid.code))
+    if (!next.length) continue
+    const line = mine.some(r => r.fld === 'kind' && !r.iid && r.sub === h.man && next.some(a => at(r, a.run[0]))), hisOwn = String(env.actor.personId) === h.man && env.actor.role !== 'admin'
+    if (line === hisOwn) say(5, `${name(h.man)}'s waiting ${h.bid.code} of ${h.run[0]} became ${next[0]!.bid.code}, ${hisOwn ? 'by himself, and it is told' : 'by another, or an admin, and no line says so'}`)
   }
   /* 12 (a leave with a day deleted out of it goes on as its other days, and is not asked) */
   for (const r of mine) if (r.fld === 'deleted' && !r.iid) for (const h of B) {
@@ -449,11 +457,12 @@ function checkRestore(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   if (its.some(Boolean)) for (const c of env.changes) if (c.collection === 'lw.cell') for (const id of refusedIds(c.before)) {
     if (!bidsOf(c.after).some(r => String(r.id) === id) && !its.some(s => s?.has(id))) bad.push(`rule 17: a refused bid of ${c.id} went in an Undo or a Redo whose step never touched it`)
   }
-  /* (a cell with waiting bids more on one side, and all else as it stood) */
-  const list = (x: unknown): any[] => (Array.isArray(x) ? x : [])
-  const adds = (x: any[], y: any[]) => y.length > x.length && x.every(r => y.some(q => JSON.stringify(q) === JSON.stringify(r))) && y.every(q => x.some(r => r.id === q.id) || (q.kind === 'request' && q.state === 'pending'))
-  const placed = (x: 'before' | 'after', y: 'before' | 'after') => env.changes.length > 0 && env.changes.every(c => c.collection === 'lw.cell' && adds(list(c[x]), list(c[y])))
-  if (!MADE_UP && m.T.reversalsAreTold() && env.actor?.personId != null && rv.length && !told.size && (placed('before', 'after') || placed('after', 'before'))) bad.push(`rule 5: "${rv[0]!.lbl}" takes back the placing of a bid, which nobody was told of`)
+  /* (cells whose waiting bids alone differ, one of them there after the step itself: the restore's own before and after, turned round for
+     an Undo) */
+  const texts = (x: unknown, waiting: boolean) => (Array.isArray(x) ? x : []).filter((r: any) => (r.kind === 'request' && r.state === 'pending') === waiting).map((r: any) => JSON.stringify(r)).sort()
+  const [was, now] = rv[0]?.rv === 'undo' ? ['after', 'before'] as const : ['before', 'after'] as const
+  const waitingOnly = env.changes.length > 0 && env.changes.every(c => c.collection === 'lw.cell' && texts(c[was], false).join() === texts(c[now], false).join() && texts(c[now], true).some(r => !texts(c[was], true).includes(r)))
+  if (!MADE_UP && m.T.reversalsAreTold() && env.actor?.personId != null && rv.length && !told.size && waitingOnly) bad.push(`rule 5: "${rv[0]!.lbl}" takes back waiting bids placed or changed, which nobody was told of`)
   const ins = env.changes.filter(c => c.collection === 'inputs' && c.id !== '__order'), x: any = ins[0]
   if (ins.length === 1 && x.before && x.after) for (const r of rv) for (const [there, gone] of [[x.before, x.after], [x.after, x.before]]) {
     /* (`gone`: the side with no day in that squadron) */

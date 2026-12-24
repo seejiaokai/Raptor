@@ -1107,8 +1107,9 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
   const told = elogStepUnits(rev.steps)
   const own = lineDays([...told.values()].flat())
   const sorted = own.length ? own : joinRuns(spans.filter(isDays))
-  /* a bid placed is not listed (D263, D4417), so neither is its Undo or its Redo (his D4435) */
-  if (!own.length && onlyPlacesBids(entry.forward || [])) return
+  /* a bid placed is not listed (D263, D4417), nor is a member's change of his own waiting bid to another kind, so neither is the Undo or the
+     Redo of either (his D4435, D4511). A step that did tell a line, an admin's change of it or one with a new remark, has told its days */
+  if (!own.length && onlyWaitingBids(entry.forward || [])) return
   /* (in each squadron, by what the step was about there: D4432) */
   const what = (h: string | undefined) => reversalWords(describeFor(entry, h), dir)
   /* WHOSE HISTORY (the fix read, 18 Nov 26 — Astra 4, Opus 3b): a change to men of the roster (their Quals, their name)
@@ -1146,12 +1147,13 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
   }
   for (const h of homes) for (const [date, end] of homes.length < 2 ? sorted : lineDays(told.get(h!) ?? [])) logAction(null, what(h), { date, end, sect: 'day', ...rev, unit: h })
 }
-/* a step that put waiting bids on the war and did nothing else: every record that was there stands as it stood */
-const onlyPlacesBids = (forward: readonly Change[]): boolean => forward.length > 0 && forward.every(c => {
+/* a step that put waiting bids on the war, or changed waiting ones, and did nothing else: on each day every other record stands as it stood,
+   and a waiting bid is there that was not, or was not so. (A bid only taken off is not one: its going is news) */
+const onlyWaitingBids = (forward: readonly Change[]): boolean => forward.length > 0 && forward.every(c => {
   if (c.collection !== 'lw.cell') return false
-  const list = (x: unknown): any[] => (Array.isArray(x) ? x : [])
-  const was = new Map(list(c.before).map(r => [r.id, r])), now = list(c.after), fresh = now.filter(r => !was.has(r.id))
-  return fresh.length > 0 && now.length - fresh.length === was.size && fresh.every(r => r.kind === 'request' && r.state === 'pending') && now.every(r => !was.has(r.id) || same(was.get(r.id), r))
+  const waiting = (r: any) => r.kind === 'request' && r.state === 'pending', list = (x: unknown): any[] => (Array.isArray(x) ? x : [])
+  const was = list(c.before), now = list(c.after), rest = (x: any[]) => x.filter(r => !waiting(r))
+  return same(rest(was), rest(now)) && now.some(r => waiting(r) && !was.some(q => same(q, r)))
 })
 const isDays = ([a, b]: Run): boolean => /^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b)
 
