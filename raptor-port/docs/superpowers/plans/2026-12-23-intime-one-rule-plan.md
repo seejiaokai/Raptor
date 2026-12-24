@@ -520,3 +520,14 @@ The third blind read (`../briefs/2026-12-24-intime-blind-read-third.md`) broke s
 - everyday lines: none later than typed or left out in silence; at most 1 in 100 earlier in silence; needless notes within 5 in 100 (he was told 3 to 5), and the lines that give each formation a mission counted apart;
 - odd lines: at most 1 in 100 later or left out in silence;
 - if the two cannot both be met, the choice goes to him as numbers.
+
+**The third redesign, and what the host decided** (`../briefs/2026-12-24-intime-redesign-third.md`). The cause: the test of plain asks its questions of the reader's own division, so a word given to the wrong time makes both halves look plain. Two ways were built as prototypes and scored:
+
+| | needless notes, third reader's 242 everyday lines | later or left out in silence, 23,760 plain lines | hidden set E, 150 everyday lines |
+|---|---|---|---|
+| as it was | 8 | 198 | 150 right |
+| five small mends to the reader | 8 | 72 | 150 right |
+| the mends and a second judge that may overrule | 8 | 0 | 149, a due note lost; two more lost on odd lines |
+| silent only where a second judge calls the whole line plain | 58 | 0 | not run |
+
+**Built: the mends** (letters R1 to R6), with the items the prototype left: two named men and one time after them, nobody left out in silence, the activity before the name, the two kinds the rule's check found, one note a man. **Not built: the second judge.** Its strict form notes one ordinary line in four; its loose one takes away notes that are due, and it would be a second reader to keep.
