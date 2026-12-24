@@ -220,7 +220,7 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
       if(ps.some(p=>p.malformed&&(!p.targets.length||names(p,x))))continue;   // a time tried and not read is told at once (D4462), and alone
       /* another line gives it: asked still where this one names the formation and gives nobody a time ("IN TIME 1000", then "0900 VL BRIEF CANX") */
       // eslint-disable-next-line react-doctor/js-set-map-lookups -- the lines that give one formation its in-time, one or two
-      const elsewhere=used!=null&&!inTimeLines.includes(index), asks=!elsewhere||(named&&ps.every(p=>p.clock==null));
+      const elsewhere=used!=null&&!inTimeLines.includes(index), weak=elsewhere&&!named&&parsed.every(p=>!inTimeLines.includes(p.index)||p.clock==null||(!p.targets.length&&p.aside)), asks=!elsewhere||weak||(named&&ps.every(p=>p.clock==null));   // `weak`: all he has is a remark's time that names nobody: "VL BFM, IN TIME 0900", then "LUNCH 1130"
       /* nor is it sure where his own time has words that may be what it is for ("RU BFM 1000", "RU 1130 LUNCH"), or his name does not stand plainly beside it (`whose`):
          he is told of the wave's time here, if that is the one that counts, its earliest; and in the second case of every earlier time of his own line */
       // eslint-disable-next-line react-doctor/js-set-map-lookups -- the lines that give one formation its in-time, one or two
@@ -241,11 +241,11 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
         /* a time this formation's own reading passes over, earlier by the clock */
         if(used!=null&&day0(p.clock)===used&&(!p.targets.length||names(p,x)))for(const t of d.spare){const by=((p.clock-t)%1440+1440)%1440;if(by>0&&by<720)found.push(used-by);}
         /* one nobody has, where the line gives another formation its time, before this one would be in without a line */
-        if(used==null&&p.targets.length)found.push(...d.loose.map(day0).filter(t=>t<x.to-VCONF.reportLead&&x.to-t<=720));
+        if((used==null||weak)&&p.targets.length)found.push(...d.loose.map(day0).filter(t=>t<x.to-VCONF.reportLead&&x.to-t<=720));
       });
       /* one further on that may be his too: an earlier one, or any where he has none */
       const onward=ds[0]?.onward[low(x)]??null; if(onward!=null&&(used==null||((used-onward)%1440+1440)%1440<720))found.push(day0(onward));
-      const waves=used==null&&!found.length?ds[0]?.waves[low(x)]:null; if(waves!=null)found.push(day0(waves));
+      const waves=(used==null||weak)&&!found.length?ds[0]?.waves[low(x)]:null; if(waves!=null)found.push(day0(waves));
       let first=Math.min(...found.filter(t=>used==null||t<used));
       /* in at the wave's time, with a later one beside his own name on this line, before his take-off (D4467) */
       const past=used!=null&&!elsewhere?ds[0]?.past[low(x)]:null; if(past!=null&&!Number.isFinite(first)){const t=used!+((past-used!)%1440+1440)%1440;if(t<x.to)first=t;}
