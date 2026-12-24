@@ -234,7 +234,8 @@ describe('over every line of the lists', () => {
   })
   it('a formation with only a job never takes another formation\'s time where the line gives the wave one, whatever the order (the plan\'s section 19)', () => {
     const WAVES = ['IN TIME 0900', 'ALL IN 0900', '0900H: IN TIME', '0900 IN TIME', 'REPORT 0900', 'IN TIME 0900 + WX/NOTAMS', 'EVERYONE IN BY 0900'], OWN = ['RU 1000', 'RU IN TIME 1000', '1000 RU', 'RU IN AT 1000', 'RU AT 1000', '1000H: RU']
-    /* a man not at his own time is told, whatever the shape, but for the twelve lines of `quiet`, where RU is in with the wave, early */
+    /* the first seven jobs are read right in every shape but one: VL's job, then "RU AT 1000", then the wave's time. Whatever the job, a man not at his own time is told, but for the
+       twelve lines of `quiet`, where RU is in with the wave, early */
     const JOBS = ['VL TO DO WX', 'VL WX/NOTAMS', 'VL TO SET UP BRIEFING ROOM', 'VL LINEUP CARDS', 'VL BRING NVG', 'VL ON OPS DESK', 'VL: NVG', 'WX BY VL', 'VL (WX)', 'VL - WX', 'WX - VL', 'VL BRIEF 1020', 'VL 1020 BRIEF', 'VL (BRIEF 1020)', 'BRIEF 1020 VL'], ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
     const out: string[] = [], silent: string[] = []
     const quiet = [' / ', ' - '].flatMap(sp => [...['0900H: IN TIME', '0900 IN TIME'].flatMap(w => [['WX BY VL', '1000 RU', w], ['WX BY VL', '1000H: RU', w]]), ...['IN TIME 0900', 'IN TIME 0900 + WX/NOTAMS'].map(w => [w, 'RU IN TIME 1000', 'BRIEF 1020 VL'])].map(x => x.join(sp)))
@@ -244,7 +245,7 @@ describe('over every line of the lists', () => {
       const line = order.map(k => [w, o, j][k]).join(sp), l = boxes(line, TWO), [vl, ru] = inTimes(l, TWO), is = reportingIssuesForWave(wave(l, TWO)).filter(i => i.code !== 'REPORT_ORDER'), told = (i: number) => is.some(x => x.fails!.includes(i))
       if (vl === 540 && ru === 600) continue
       if (vl === 540 && ru === 540 && !told(1)) silent.push(line)
-      else if ((vl !== 540 && !told(0)) || (vl === 600 && !handed(j)) || (ru !== 600 && !(ru === 540 && told(1)))) out.push(`[${line}] ${vl} ${ru}`)
+      else if ((JOBS.indexOf(j) < 7 && !(o === 'RU AT 1000' && order === ORDERS[5] && vl == null)) || (vl !== 540 && !told(0)) || (vl === 600 && !handed(j)) || (ru !== 600 && !(ru === 540 && told(1)))) out.push(`[${line}] ${vl} ${ru}`)
     }
     expect(out).toEqual([]); expect(silent.sort()).toEqual(quiet.sort())
   })
