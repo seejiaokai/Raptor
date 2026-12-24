@@ -1471,7 +1471,8 @@ export function sbPrevDay(w:any):boolean{if(!w||isStandalone(w))return false; co
    on the working copy alone, never on a published face. */
 const lineIssues=(w:any,gi:number,di:number)=>reportingIssuesForWave(w,gi).filter(i=>!(i.box&&!i.lines.length)
   &&!(WARNOFF.size&&WARNOFF.has(hideKey({di,code:i.code,who:[],msg:i.msg,...noteWave(w,i.code)}))));
-const onceEach=(xs:ReportingIssue[])=>[...new Set(xs.map(i=>i.msg))].join(' ');
+/* a line each, so a glance says who each is about (D4552): the break is kept by the style (.reporting-feedback, pre-line) */
+const onceEach=(xs:ReportingIssue[])=>[...new Set(xs.map(i=>i.msg))].join('\n');
 export function reportNote(w:any,gi:number,di:number):string{return onceEach(lineIssues(w,gi,di));}
 /* …AND WHILE A LINE IS BEING TYPED (owner D4462): that box is quiet but for what is told at once — a time tried and not read,
    and a wrong order (D509). Its other notes wait for the box to be left (engine/reporting.ts `waits`). Only that box: every

@@ -9410,3 +9410,9 @@ By his D4314 a height is never a time. "FL240", "A200" and "A22" are safe; the T
 **Where it stood, 24 Dec 26 (chat 567):** built on `claude/intime-n1-n2`, pull request 1052, not ready to go live. The reading was redesigned twice (the plan's sections 15 and 16). Three questions wait for him (the handoff block). What is left is listed there.
 **First build done, its reading rule redesigned (chat 560, 23 Dec 26):** a blind read found the design wrong (`raptor-port/docs/superpowers/briefs/2026-12-23-intime-blind-read.md`); a Fable's rough draft: `raptor-port/docs/superpowers/briefs/2026-12-23-intime-redesign-draft.md`. A question for him comes with it: a red note for a time on the line that is nobody's? **To file as it closes:** `sc` typed over a flying wave already named `SC` turns it with no history line; the Traffic window left open while Undo or Redo turns its wave; `23/12/2026` in a line reads as 20:26.
 
+
+*Moved here 2026-12-25 by backlog-archive.mjs ([INTIME-NOTE-LINES]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-NOTE-LINES] Two red notes under a wave's In-time lines get a line each (his D4552, 25 Dec 26, chat 577) — OPEN, built, his look next
+**Low risk, LOOK.** Each note starts on a line of its own, not one paragraph: `onceEach` in `raptor-port/src/ui/html.ts` joins with a line break, the style keeps it (`.reporting-feedback`, `white-space:pre-line`). Tests: `raptor-port/src/ui/reportnote.test.tsx`, two failing first; `intimequiet.test.tsx` (also while typing) and `intimehide.test.tsx` now expect the line break where they expected a space (D4552).
+

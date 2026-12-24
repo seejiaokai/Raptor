@@ -928,7 +928,7 @@ IN/RALLY scope precedence are documented in `engine-rules.md`.
 An editable block has one empty-when-clear `reporting-feedback` status span.
 **Each distinct sentence in it is said once (owner D1648, 5 Nov 26):** every writer — the builder (`html.ts intimesInner`),
 the refresh (`refreshWaveReports`) and the line typed and committed (`textedit.ts`) — reads one body, `html.ts
-reportNote`, which joins the wave's issues with each message once, in the order met; a wave of several unnamed lines and an
+reportNote`, which joins the wave's issues with each message once, in the order met, each on a line of its own (D4552; the style's `white-space:pre-line` keeps the break); a wave of several unnamed lines and an
 unreadable whole-wave clock no longer repeats it once a line. The day's issues list keeps one issue a line. Pinned by
 `ui/reportnote.test.tsx` (with the refresh's own test, [WINDOWS-KEEP-KEYS]'s "AB-F2").
 The document input listener previews the active line in a cloned wave only:

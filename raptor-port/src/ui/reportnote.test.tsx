@@ -10,6 +10,7 @@
      text only; the block the caret is typing in is left alone. A pin of behaviour already built — it is red if the
      refresh's note half is taken out (checked by hand, 5 Nov 26). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { DAYS } from '../engine/data'
 import { SCHED } from '../engine/publish'
 import { setSession } from '../state/auth'
@@ -65,14 +66,19 @@ describe('[D1648] an unreadable clock is said once under the wave\'s lines', () 
     refreshWaveReports(document)
     expect(note()).toBe(SAID)
   })
-  it('two different sentences are both said, each once, in the order met', () => {
+  it('two different notes are both said, each once, in the order met, a line each (D4552)', () => {
     /* a formation given a callsign no longer makes a second one of a line naming nobody (D4463): two lines do */
     DAYS[0].waves[0].formations[1].cs = 'VL'
     refreshWaveReports(document)
     expect(note()).toBe(SAID)
     w().intimes.push('VL IN TIME 2590')
     refreshWaveReports(document)
-    expect(note()).toBe(`${SAID} VL: the app can’t read the time on In-time line 2. Type a time like 09:00.`)
+    const both = `${SAID}\nVL: the app can’t read the time on In-time line 2. Type a time like 09:00.`
+    expect(note()).toBe(both)
+    draw(); expect(note(), 'drawn afresh').toBe(both)
+  })
+  it('the note keeps its line breaks on the screen (D4552)', () => {
+    expect(readFileSync('src/ui/scheduler/04-pucks-sections.css', 'utf8')).toMatch(/\.intimes \.reporting-feedback\{[^}]*white-space:pre-line/)
   })
 })
 
