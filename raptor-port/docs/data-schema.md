@@ -834,7 +834,7 @@ balLock: boolean            // M5a: "Lock for members"
 
 ### Records
 
-New leave or a bid, even one left pending, removes the whole refused request on each date where their hours overlap for that person, without a notice. A medical removes no refusal. A replacement takes none of the refused bid's remarks or files. Direct approval carries them onto the leave, and Undo of a replacement restores them with the bid (D4069, D4090, D4097).
+New leave or a bid, even one left pending, removes the whole refused request on each date where their hours overlap for that person, without a notice. A medical removes no refusal. A replacement takes none of the refused bid's remarks or files. Direct approval carries them onto the leave, and Undo of a replacement restores them with the bid (D4069, D4090, D4097). To change (D4510, not built, `[LW-REFUSED-KEEPS-HOURS]`): a pending or refused request keeps its leave's set hours, a field of its own to add, and two refusals at different hours of one half-day both stand.
 
 | Record | Fields |
 |---|---|

@@ -9,7 +9,7 @@ For [LW-UNDO-LANDING-GAPS]. The rules are written together when the round ends (
 - **Question 4** (two leaves in one morning, both refused; holds the going live). Told in the chat: B is no longer recommended; D, both refusals stay, each with its own hours, remark and file, built after this goes live, the second refusal stopped as in the app today (C) until then. **Answered at the end of the round, below.**
 - **Question 5** (a man taken out of a 142 meeting held after he joins 149). **Answered at the end of the round, below.**
 
-## His last answer, 24 Dec 26, about 09:45, in chat 570: the round is ended
+## His last answer, 24 Dec 26, about 09:50, in chat 570: the round is ended
 
 **"All as recommended"**, typed after he was told: *"Reply "all as recommended" for 4D 1A 2A 5A, or just 4D. With 4D or 4C, I'd put today's stop on the second refusal back before the walk, so the walk covers it."* The page then recommended (version 1798074491-7ba5):
 - **4D**: both leaves stay refused, each with its own hours, remark and file; nothing is replaced or joined, no extra tap; approved again, each gets its own hours back. A refused or pending leave must remember its hours, a bigger change to what the app saves, so it is built after this work goes live; until then **C**: the second "Refuse" is stopped, as in the app he has now, "Bank" staying approved until the admin deletes the first refused bid. Pressed for both at once, only one would be refused. The amber words, a draft: "Delete the refused LL (AM) first. Then this LL can be refused."

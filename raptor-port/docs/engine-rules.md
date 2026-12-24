@@ -4638,6 +4638,7 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     (D4417, D3247): "Leave War · Ranger · LL 20 Jul · remarks: Trip → Family", beside the decision where "Approve" or "Refuse"
     changed them too. Several days changed at once are one line for each different old remark. Placing a bid tells nothing, nor
     does a member re-typing a bid of their own as another kind; a refused bid that new leave replaces has its own line (D4098).
+    The Undo of that re-typing is still told, as built; it is not to be, nor its Redo (D4511, 24 Dec 26; not built).
     A date typed into a bid's remark ("Trip till 11 Feb") is told, for a bid keeps it; approving that bid cuts it out, as every
     leave's, and tells nothing. A bid somebody else re-types is told as changed, one line for each bid the new one came from,
     never as deleted (D1460).
@@ -4652,7 +4653,8 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     day a man changes squadron is two lines, and an input shared by men of two squadrons is told in both. The dates, times,
     kind, hand-over, put-in, taken-out and deleted lines and a bid's Move all go through this one teller. A person who may
     write in one squadron alone gives one line there; but their own leave, changed before they move squadron, is told in each
-    squadron on its own days (D4418; `state/perms.ts elogOwnLeaveOk`), and so is the line that they left leave they shared. The
+    squadron on its own days (D4512, first D4418; `state/perms.ts elogOwnLeaveOk`), and so is the line that they left leave they
+    shared. **To widen (D4512, 24 Dec 26; not built):** anything else of their own too, an appointment or a medical. The
     teller asks the roster alone whose day each day is, then asks once a squadron whether the person may tell it (`elogMayFile`).
   - **Days they may not tell go to one stand-in, or nowhere** (`engine/editlog.ts elogStandIn`; D2194, 24 Dec 26). A line about a
     Leave War's own record (a bid, a posting, an award, a typed balance, a grade): that war's squadron, handed on by its writer as
@@ -4660,13 +4662,14 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     such, nor the one on screen. Such a copy carries no mark of it: a reader asks only whose day it is now, by the people in the
     input and the roster, so it is read there and opens nothing, from the day, from the week or from a day it left
     (`engine/lineinput.ts lineInputAt`, `lineKeptForAnother`; `ui-contracts.md`, the changes window; 24 Dec 26).
-  - **A person's own leave refused whole is asked again, cut to its days still to come that are, or were, leave** (D4418, D4432;
+  - **A person's own leave refused whole is asked again, cut to its days still to come that are, or were, leave** (D4512, D4432;
     24 Dec 26), so leave made a medical a day longer is still told in the next squadron on its leave days. The right is no wider:
-    `elogOwnLeaveOk` answers for the shorter copy as for any. The price: the added day, which never was leave, shows no line there.
+    `elogOwnLeaveOk` answers for the shorter copy as for any. The price: the added day, which never was leave, shows no line there, until D4512 is built whole.
   - **A squadron the input has left altogether hears that it left, and no more** (D4432, 24 Dec 26). The callers hand the teller
     facts (`Telling`), and each squadron's copy is worded of the input as THAT squadron last had it: its kind, title and part, in
     the words, on the row and in the words of its Undo (`undo/describe.ts describeFor`). What else the same save changed is told
-    only where it still has a day, and never handed back to the squadron it left as a stand-in.
+    only where it still has a day, and never handed back to the squadron it left as a stand-in. This is the history alone: the
+    bell of the admin who filed the leave tells him all that save changed (D4513, 24 Dec 26; `state/notices.ts`, as built).
   - **A line about leave or a bid keeps the part of its day it is about** (`part`: `am`, `pm` or its set hours; D4419, D4434): the
     line's own record says it, and no reader works it out again from the day or from the input as it is now. Only leave and bids have one:
     a morning's leave made a meeting of 14:00 is told as the meeting it is.
@@ -4675,7 +4678,9 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     people in the input both before and after the press; where nobody stays, the days it reached are told to those it holds now and the
     days it left to those who had them (a meeting handed over and moved in one save). ALL
     AVAIL stands for the input's own squadron, whatever its place in the list. Somebody put in or taken out by the same press
-    reads that alone, on their own days: not the new hours of a meeting they have left, or were not yet in. One person put in or
+    reads that alone, on their own days: not the new hours of a meeting they have left, or were not yet in. **To change (D4514,
+    24 Dec 26; not built):** on a day that is another squadron's of them, the input's own squadron is told of it too.
+    One person put in or
     out (`one`), the hand-over of an input of one (`whose`), one person's own part and every leave decided on the war stay lines
     about that person.
   - **An Undo or a Redo is told where its step's lines were, squadron by squadron and day by day** (`elogStepUnits`), and on

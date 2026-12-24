@@ -1376,6 +1376,9 @@ counts), `ui/changesopen.ts` (the opener), `ui/floatwin.ts` (the chrome it share
 `state/changes.ts` (new to you), `state/changelines.ts` (the lines the cell funnels never see), `engine/editlog.ts` (the
 history).
 
+- **Ruled 24 Dec 26, not built (round 15):** neither a member's change of their own pending leave's kind nor its Undo is a line
+  (D4511; the Undo still is one today); anything of a member's own, not leave alone, is told on their next squadron's days
+  (D4512); a man put in or taken out of another squadron's meeting is told in both (D4514). How each is told: `engine-rules.md`.
 - **One line may name several inputs, and days with a gap between them** (two leaves re-worded in one press; 23 Dec 26, round
   15). So every reader asks one answer which input a line is about on the day looked at (`engine/lineinput.ts lineInputOn`):
   the line's own man's, standing on that day. The tap opens THAT day's leave; the line stands under that leave's item; with
