@@ -114,6 +114,30 @@ One reader gives every place a line's time and formations (its rule is being red
 - **The host's looks, 04:36 to 04:41,** closed three gaps: the page-top mend, the next-week preview, BB in print.
 - **They walked the reading as built then.** Whatever the redesign changes is walked again.
 
+**The second walk, 24 Dec 26, 18:48 to 19:41** (commit a31945e0bc, bundle `index-C37TbO9J.js`; six fresh Opus 5.6, blind, thinking=high; five in Claude's cloud at once, desktop, WebKit phone and a finger in Chrome; W6 on his PC). **117 planned, 116 done;** pictures 241, 275, 236, 336, 185 and 268, counts right, in `D:/raptor-work/577/walks/`. No console or page error in the runs of W1, W4 and W6; W2, W3 and W5 do not speak of it.
+
+| Walker | Its part | Done | Faults of the change | Beside it |
+|---|---|---|---|---|
+| W1 | who sees the notes, every count; a plain-user round | 20 of 20 | 2: a pressed note greys View-only Sched (M3); two notes for one man (M2) | a plan looked at: its ⓘ lists the other plan's issues (older) |
+| W2 | hiding, two waves, Undo, reload, other people | 28 of 28 | 0 | 3 small ones, all older |
+| W3 | the published day | 16 of 17 | 0 | the day's heading waits for the caret (older) |
+| W4 | the lines, the rest, the hours | 26 of 26 | 1: `RU IN TIME 1000` on its own line lost to the wave's 09:00 lent by `IN TIME 0900, RU ACM 1000` (M1) | a pull let go near the foot (older) |
+| W5 | the second walker: bad data, the last press after a switch, what was saved | 17 of 17 | 0 | two windows (older) |
+| W6 | exact looks beside the approved drawings, fit and wrapping, the longest notes, widths 360 to 1536 | 9 of 9 | 0 | three notes run on as one paragraph: for his look |
+
+- **The host's sorting,** each find reproduced or read in its picture: `../superpowers/briefs/2026-12-24-intime-walk-two-finds.md`. Ten small things were tried on the live app and this branch side by side by another fresh Opus: all ten OLDER (`D:/raptor-work/577/walks/older/`), filed as [INTIME-WALK-SMALL-FINDS] 9 or already on record.
+- **M1 to M3 MENDED** (4360185a76, 846f6959cf; `../superpowers/briefs/2026-12-24-intime-build-walk-mends.md`), 20 tests failing first. The re-walk: below.
+- **Not faults, by the host:** both names bold with their time (D4460; the scenario was wrong); one Undo gives back what stood before the box was entered; the Changes window stays; Chrome loses the tap after a very fast flick on a plain page too.
+
+| The three notes, NONE, EARLY and UNSURE alike | A scheduler on Edit Schedule or the board | Anyone on View-only Sched |
+|---|---|---|
+| Red text under the lines; the day's list, its count and colour; the ⓘ | shown and counted | not shown, on purpose (D4476) |
+| Hidden: red text, count, list | gone, not counted, struck; back by the arrow, Undo or a changed note | nothing changes |
+| A published day: pending, sign-offs, Publish AL | nothing, after hide, flag, Undo, Redo and a reload (D4478) | nothing |
+| Insights; a look back; the next-week preview | not shown, on purpose | not shown |
+
+**The re-walk of M1 to M3** (24 Dec 26, 20:19, commit a4f11ce6db, a fresh Opus in the cloud, 12 scenarios, `../superpowers/briefs/2026-12-24-intime-walk-orders-again.md`): RUNNING.
+
 ## The rulings, each against the running build
 
 On the build walked (452369b1aa; the reading is to be changed by the redesign, so the rows marked * are checked again then).
@@ -181,12 +205,14 @@ High risk (crew rest, OIL, the published record): FULL. Scenarios by two fresh O
 - **The hidden lines on it** (05:17): the three spent halves fall nowhere (A 100 and 45, B 98 and 44, C 100 and 47); **half D, opened once: everyday 97 of 100, awkward 46 of 47, none later than typed, none left out unseen** (the first build: 94 and 40, five left out unseen; the build before this change: the same 97 and 46). So on lines written to be typed, the change costs nothing; its gain is on lines written to break it (the builder's table: Fable's probes, 69 right of 190 before, 124 now). All the hidden lines are now spent.
 - **The four misses of half D, for the next builder:** `VL PLUS RU IN TIME 0910` and `VL (4) + RU (2) IN TIME 0830` are cut in two, VL with the note (both ordinary: PLUS is an AND, and so is a + after a count of jets); `VL FIRST 0900 FOLLOWED BY RU 1000` has RU at 09:00; `VL IN TIME 0900, RU ONE HOUR LATER` puts RU in at 09:00.
 - **Still read later with no note, known and listed in the tests** (`STILL`): `IN TIME 0900 BRIEF 1020 VL, IN TIME 1000 BRIEF 1120 RU` (VL 10:00; told once the note is on), `IN TIME 0900 SIM 1000 VL` (VL 10:00) and `IN TIME 0900, RU SIM 1000` (RU 10:00), not told even then.
-- **STILL TO COME, before this is ready:** a blind read of section 16's build; the final code reads at high risk (two fresh Opus in Astra's two seats, nothing owed; one Opus on security).
+- **Since then, chat 577, 24 Dec 26:** four more blind reads of the reader, each by a fresh Opus, three of them saying a redesign was due; three redesigns by a fresh Fable (D4340), built by Opus. The story and the counts: the plan's sections 18 to 20. **The bar was fixed before the last redesign and is met on two new hidden sets, E and F, 265 lines each, F opened once at the end:** everyday 150 of 150 and 148 of 150 fully right, nobody later than typed or left out in silence on either. After M1 to M3 both score the same, line for line.
+- **STILL TO COME:** the final code reads at high risk: two fresh Opus in Astra's two seats, one Opus on security.
 
 - **The hidden lines, half A, on the FIRST build** (chat 567, 23 Dec 26, before the redesign was run): everyday 96 of 100 at the right time, 3 silently early, 1 noted, none later; awkward 39 of 46 (4 more marked `?`), 4 silently given no in-time where the app's default is later than meant, 2 early, 1 given to a formation not meant. The files' fingerprints and the scorer, written before the run, are kept with them.
 
 ## Errors seen
 
+- **The walk's M1:** the host had told him that `RU IN TIME 1000` on its own line clears the note; on the build it did not. Told to him the same evening.
 - **One ✕ hid the note of two waves** (24 Dec 26, both scenario designers, by reading the code; shown by five tests, all failing first): `RU IN TIME TBC` as line 2 of both waves was one line in the day's list, and one typed later in the other wave arrived hidden. Mended: each of the three notes carries its wave's row id. 158 tests in 9 files passed on GitHub with it. To be walked: scenarios 17 (list one) and 16 (list two).
 - `putback-marks.test.tsx`: 39 of 57 failed in a run of 129 files after the typed title came in (its first test ran out of its 20 seconds, the rest fell after it; the other 128 files passed, 3,524 tests). Alone, on the same code: 57 of 57. The crowded PC, not the code.
 
