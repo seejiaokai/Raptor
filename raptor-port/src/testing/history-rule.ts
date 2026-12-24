@@ -423,9 +423,10 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   /* 15 — a waiting bid that went, and became nothing, is marked as gone, by its code: his own window strikes it by that alone (D1460, D1480) */
   if (env.actor?.personId != null) for (const h of B) if (h.bid && h.known && h.bid.state === 'pending' && NEXT.get(h)!.size === 1 && !refs.has(h.ref)
     && !linesOf(h.man).some(r => at(r, h.run[0]) && r.itype === h.bid.code && (r.fld === 'deleted' || r.fld === 'withdrawn'))) say(15, `${name(h.man)}'s ${h.bid.code} of ${h.run[0]} is gone, and no line is marked so`)
-  /* 17 — asked of the saved records alone: the leave a day of his has no more, against the bids it did not have before. (With nobody signed
+  /* 17 — asked of the saved records alone: the leave a day of his has no more, against the bids it did not have before; on each record's
+     first and last day and the day either side of it, so of a day cut out of the middle of a leave too. (With nobody signed
      in it is a test working the war by itself: its world, put back between two tests outside any command, is met by the next one) */
-  if (/^lw\.decide/.test(env.type) && env.actor?.personId != null) for (const man of new Set(B.filter(h => h.says.lw).map(h => h.man))) for (const d of new Set([...B, ...A].filter(h => h.man === man).flatMap(h => h.run))) {
+  if (/^lw\.decide/.test(env.type) && env.actor?.personId != null) for (const man of new Set(B.filter(h => h.says.lw).map(h => h.man))) for (const d of new Set([...B, ...A].filter(h => h.man === man).flatMap(h => [...h.run, shift(h.run[0], -1), shift(h.run[1], 1)]))) {
     const fresh = A.filter(h => h.bid && h.man === man && on(h, d) && !B.some(b => b.ref === h.ref))
     const back = B.filter(h => !h.bid && h.man === man && on(h, d) && h.says.lw && m.I.isLeave(h.kind) && !A.some(a => !a.bid && a.man === man && on(a, d) && (a.ref === h.ref || NEXT.get(h)!.has(a.ref))))
     const same = (h: Hold, x: Hold) => m.W.docSet(h.says).slice(0, 20).every(f => m.W.docSet(x.says).includes(f)) && m.W.WORDS.filter(w => w.name !== 'documents')
@@ -439,7 +440,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   bad.push(...twoOnAHalf(env))
   for (const h of B) if (h.bid?.state === 'refused' && h.known && !refs.has(h.ref) && NEXT.get(h)!.size === 1) {
     if (/^lw\.decide/.test(env.type)) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went in a decision, and became nothing`)
-    else if (env.actor?.personId != null && String(env.actor.personId) !== h.man && !mine.some(r => r.sect === 'abs' && at(r, h.run[0]) && names(r, h.man) && /replaced|deleted|removed|taken|kind changed|added|moved/.test(r.lbl))) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went, and no line says so`)
+    else if (env.actor?.personId != null && String(env.actor.personId) !== h.man && !mine.some(r => r.sect === 'abs' && at(r, h.run[0]) && names(r, h.man) && /replaced|deleted|removed|taken|kind changed|moved/.test(r.lbl))) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went, and no line says so`)
   }
   /* 6 — of one man's line a command and one about the whole of an input, the squadron in view's own */
   const inView = (r: ELogRow) => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r)
