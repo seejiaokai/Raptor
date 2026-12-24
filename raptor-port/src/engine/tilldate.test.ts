@@ -51,14 +51,6 @@ describe('a remark with no date in it is returned exactly as typed — the tidy 
     for (const r of ['-ve ART, cleared', '[ ] pack kit', 'Leave () placeholder', '—see the notice—', '--> Bangkok', 'Extra .5 day', 'Leave ( see note )', 'ok :)'])
       expect(remarksTyped(r, leave()), r).toBe(r)
   })
-  it('but for its blanks: a run of spaces, tabs and non-breaking spaces is one space, for every kind; a line end stays (D98)', () => {
-    const nb = String.fromCharCode(160)
-    for (const rec of [leave(), { type: 'SANS Availability' }, { type: 'Upchit' }, undefined]) {
-      expect(remarksTyped(`  a  b\tc${nb}d ${nb}\t e  `, rec)).toBe('a b c d e')
-      expect(remarksTyped('-ve ART\nback Mon', rec)).toBe('-ve ART\nback Mon')
-    }
-    expect(remarksShown({ type: 'SANS Availability', remarks: 'after  1500' }), 'printed as it is saved').toBe('after 1500')
-  })
   it('a date cut beside a bracket or a dash, or opening the remark before a stop: only its own place is tidied', () => {
     expect(remarksTyped('Bangkok (till 14 Aug, back Mon)', leave())).toBe('Bangkok (back Mon)')
     expect(remarksTyped('Bangkok—till 14 Aug—back Mon', leave())).toBe('Bangkok—back Mon')

@@ -366,8 +366,10 @@ export function inpDetailKey(inp:any):string{
    that one person's. Their list of one is written out: a face keeps the record's whole `people`, and a record cut out of a
    shared input keeps the shared one's old `person`, so neither says alone whose row it is. "Information only" is left out:
    only the Ground Programme's row draws it, so put on there and the input back under Unavailable, this row reads as before
-   (his D4498). It stays in the key above, which the day's count and the signatures read. */
-export const unavRowKey=(rec:any,person:any):string=>inpDetailKey({...rec,info:false,people:[{p:person}]});
+   (his D4498). And a run of blanks in the remark (spaces, tabs, non-breaking spaces) reads here as one space, as it does on
+   the schedule. Both stay in the key above, which the day's count and the signatures read. */
+export const unavRowKey=(rec:any,person:any):string=>
+  inpDetailKey({...rec,info:false,remarks:String(rec.remarks||'').replace(/[ \t\u00a0]+/g,' '),people:[{p:person}]});
 /* …and every row a set of records puts under Unavailable, each key with HOW MANY rows read so: two rows of one person may
    read alike. Being listed is the row's place, so the place is in no key. Never through facesOf, which mints an id on a
    record without one — these may be a version's stored copies. */
@@ -1482,18 +1484,15 @@ const LEAD_TOK=new RegExp(String.raw`^\s*till\s+\d{1,2}\s+${MONTHS_RE}\b\s*(?:[,
    whose remark it is: SANS availability's and an upchit's are their typed words whatever they say (B — they never carried
    the date). */
 export function remarksTyped(remark:any,rec?:any):string{
-  /* A RUN OF BLANKS READS AS ONE SPACE, for every kind of input (his D98, D4498; [CUT-INPUT-AL-MARK], 24 Dec 26): a second
-     space or a non-breaking one between two words cut a person out of a shared input and dotted a row that reads the same.
-     Spaces, tabs and non-breaking spaces alone: a line end and every other character are his, as below. */
-  const s=String(remark==null?'':remark).replace(/[ \t\u00a0]+/g,' ');
+  const s=String(remark==null?'':remark);
   if(rec&&(isSansAvail(rec.type)||isUpchit(rec.type)))return s.trim();
   /* a date that OPENS the remark goes with the separator that joined it to the words after it, where one stands by itself
      ("till 17 Jul — Bangkok", "till 17 Jul, then home"); a sign attached to the next word is that word's own ("till 17 Jul
      -5°C kit" keeps its minus) — the card's rules of D728, kept. Anywhere else a date goes with the separators BEFORE it
      ("kit, boots, till 17 Jul"), and a separator the words opened with is his ("— see the notice — till 17 Jul").
      ONLY WHERE A DATE WAS CUT is anything tidied (the fix's own read, 17 Oct 26: a tidy run on every remark changed words
-     with no date in them — "-ve ART" lost its minus on every save). A remark with no date is returned as typed, but for
-     its blanks (above). Where one was cut, its place is marked first and only that place is tidied (the code read's finding 3): no space before a
+     with no date in them — "-ve ART" lost its minus on every save). A remark with no date is returned as typed. Where one
+     was cut, its place is marked first and only that place is tidied (the code read's finding 3): no space before a
      closing mark ("Bangkok, back Mon"), brackets that held only the date go ("Leave"), a date just inside a bracket takes
      its joining separator ("Bangkok (back Mon)"), a dash after it is kept as typed ("Bangkok—back Mon"), and a separator
      left alone at the front by a date that opened the remark goes (",Bangkok", "till 14 Aug: Bangkok", "till 17 Jul."). */
@@ -1563,7 +1562,7 @@ export function tillOfISO(type:any,startISO:any,endISO:any):string{
    in, where that is not the loaded week's (a schedule row of another week — overlay.ts requestRowFields). */
 export function remarksShown(inp:any,base?:any):string{
   if(!inp)return '';
-  if(isSansAvail(inp.type)||isUpchit(inp.type))return remarksTyped(inp.remarks,inp);
+  if(isSansAvail(inp.type)||isUpchit(inp.type))return String(inp.remarks||'').trim();
   const t=remarksTyped(inp.remarks,inp), d=tillOf(inp,base);
   return t&&d?`${t} ${d}`:(t||d);}
 /* what the mark says when you hover it — plain enough for the squadron */

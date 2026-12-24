@@ -1456,7 +1456,7 @@ export function alAttr(key:any){
    COUNTED, AND NO ROW MARKED — the one list of these cases, waiting (D4498) and once out (D3012, D2971); the change stays in
    the list behind the day's count: a person taken out; one given an input of their own that reads the same that day; one
    moved between two inputs that read alike; an overseas duty rejected and put back; "information only" put on, which this
-   row never draws.
+   row never draws; a second space typed between two words of a remark.
    Nothing stored. A draft day, a plan, the Original: nothing. No title, as the waiting mark has none (the name is a button
    whose title says what a press does). */
 const namesInput=(diff:any):boolean=>(diff||[]).some((e:any)=>/^in[pv]:/.test(String((e&&e.addr)||'')));

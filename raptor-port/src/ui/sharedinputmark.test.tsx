@@ -271,22 +271,18 @@ describe('D4498 — while a change waits, only the row that changed is dotted', 
   })
 })
 
-/* D98: back to what was published is no change, and a remark that differs only by blanks reads the same on the schedule
-   (engine/inputs.ts remarksTyped; the first code read's finding 1, 24 Dec 26 — each cut Hex out, counted 1, dotted the row) */
-describe('a remark that differs only by blanks is not a change', () => {
+/* A remark that differs only by blanks reads the same on the schedule, so no row is marked (his D4498). What is saved and
+   counted is as it was: tidying it on save reached every door that compares a remark ([REMARK-BLANKS], the last read) */
+describe('a remark that differs only by blanks marks no row, though the day counts it', () => {
   it.each([['a second space', 'Exercise  X'], ['a non-breaking space', 'Exercise' + String.fromCharCode(160) + 'X']])('%s between two words, typed on one person\'s own row', (_n, words) => {
     file(); publishDay(WED)
     expect(setInpField(recOf(HEX), 'rmks', words, HEX)).toBe(true)
-    const his = INPUTS.filter((q: any) => idsOf(q).map(String).includes(HEX) && String(q.remarks || '').startsWith('Exercise'))
-    expect(his.map((q: any) => idsOf(q).length), 'Hex is still in the shared input').toEqual([4])
-    expect(dayShownPendCount(WED)).toBe(0)
-    onWork({ bane: '-', split: '-', rocky: '-', slipway: '-' })
-  })
-  it('every other character is saved as typed: a sign that opens it, a line end, one space', () => {
-    file()
-    for (const words of [X + '\nback Thursday', X + ' a b']) { say(HEX, words); expect(own(HEX).remarks).toBe(words) }
-    const his = own(HEX); expect(setInpField(his, 'rmks', '-ve ART', HEX)).toBe(true)
-    expect(INPUTS.find((q: any) => inpId(q) === inpId(his))!.remarks).toBe('-ve ART')
+    const rowMarks = (root: Element | null) => Array.from(root!.querySelectorAll('[data-inprow]')).map(markOf)
+    expect(week()!.textContent, 'the words are on the row').toContain(words)
+    for (const [n, face] of WORK) expect(rowMarks(face()), n).toEqual(rowMarks(face()).map(() => '-'))
+    expect(rowMarks(week()).length, 'all four rows and no fewer').toBeGreaterThanOrEqual(4)
+    publishAL(WED, 1)
+    for (const [n, face] of FACES) expect(rowMarks(face()), `${n}, AL1 out`).toEqual(rowMarks(face()).map(() => '-'))
   })
 })
 
