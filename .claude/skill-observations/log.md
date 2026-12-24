@@ -842,11 +842,24 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** When a handoff may cross accounts, the old chat says so in its block and archives itself as its last act, or tells the owner to; the new chat's step reads "archive it if this account can see it, else say in one line that it is left open".
 **Principle:** A step that hands a duty to a successor must be one the successor has the reach to do; otherwise the one leaving does it.
 
-### Observation 1642: A reader's break tests ran several at once past the PC's guard
+### Observation 1641: An empty script handed to Python loops for ever, and hidden errors keep it unseen
+
+**Status:** ACTIONED (2026-12-24) — .claude/hooks/script-guard.mjs, its measurement M6 and refusal 3
+**Date:** 2026-12-24
+**Session context:** the look at what slows the owner's PC; numbered past 1640 on every recent open branch
+**Skill:** New skill candidate: none (a hook)
+**Type:** open-source
+**Phase/Area:** scripts typed into the shell
+
+**Issue:** A long read-only command ended with `python -` and a here-document holding nothing, its errors sent to /dev/null and `|| true` after it. Bash gives an empty here-document as /dev/null, which Python on Windows takes for a keyboard: it looped for 13 hours on a whole processor core. The guard already refused `python - < /dev/null` for the same reason, but not the empty here-document, a second way to the same state.
+**Suggested improvement:** Refuse the empty form too (done). When a guard is built on a measured cause, list every way a command can reach that cause and measure each, not only the form that was met.
+**Principle:** A guard should cover the state that does the harm, not the one spelling of it that was seen first.
+
+### Observation 1643: A reader's break tests ran several at once past the PC's guard
 
 **Status:** OPEN
 **Date:** 2026-12-25
-**Session context:** chat 582's code reads of the test send; numbered past 1641 on another open branch
+**Session context:** chat 582's code reads of the test send; numbered past 1642, taken on main meanwhile
 **Skill:** requesting-code-review
 **Type:** internal
 **Phase/Area:** the reader's brief, what it may run
