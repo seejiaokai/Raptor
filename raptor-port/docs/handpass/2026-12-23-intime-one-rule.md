@@ -136,7 +136,11 @@ One reader gives every place a line's time and formations (its rule is being red
 | A published day: pending, sign-offs, Publish AL | nothing, after hide, flag, Undo, Redo and a reload (D4478) | nothing |
 | Insights; a look back; the next-week preview | not shown, on purpose | not shown |
 
-**The re-walk of M1 to M3** (24 Dec 26, 20:19, commit a4f11ce6db, a fresh Opus in the cloud, 12 scenarios, `../superpowers/briefs/2026-12-24-intime-walk-orders-again.md`): RUNNING.
+**The re-walk of M1 to M3** (24 Dec 26, 20:19, commit a4f11ce6db, a fresh Opus in the cloud, 12 scenarios, `../superpowers/briefs/2026-12-24-intime-walk-orders-again.md`; `thinking=high`, bundle `index-B_B-xWgR.js`, 190 pictures, count right, `D:/raptor-work/577/walks/2026-12-24-intime-again/`): **12 of 12 walked; M1, M2 and M3 hold,** desktop and phone, by mouse and finger, week and board, after Undo, Redo and a reload; on a published day one change waits and goes when the line is taken out. The eight everyday lines beside them read right, no note. The host opened the deciding pictures (`01-b`, `06-a`, `07f-1b`).
+- **Two parts marked FAIL are the order's own wrong expectation, both older:** a pressed note lights nobody and greys all, as these warnings carry no men on `main` either (`validate.ts` gives them an empty list); Escape never let a pressed warning go (no such key on `main`). Filed, [INTIME-WALK-SMALL-FINDS] 10.
+- **`07f-1b` shows View-only Sched greyed after a note was pressed:** Tuesday's list was open too, and an open list greys whom it does not name, as before. With Friday's list alone open: 0 of 234 greyed.
+- **Remarks, by the host:** the wave's 09:00 stays bold where another line has everyone in earlier: as ruled, the bold is the time taken from each line (D4423). VL bold beside its brief on RU's line: as ruled (D504, D4460).
+- **The change after this walk:** one test cut into seven (62f7245e11), no app code.
 
 ## The rulings, each against the running build
 
