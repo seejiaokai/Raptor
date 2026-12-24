@@ -15,28 +15,31 @@
    (commitInput, commitInputEdit), Delete (removeInput), the row's Reject / → Ground / → Unavail buttons (routeClick), the
    Leave War's remark on one man's cell (setLeaveRemarks), a sick leave filed (commitNewInput, cut by leavewar/inputgate.ts). */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { useMsqWorld, signInAs, moveMan } from '../test-support/msq-world'
+import { useMsqWorld, signInAs, moveMan, on } from '../test-support/msq-world'
 import { settleWorld } from '../test-support/world'
 import { DAYS } from './data'
 import { storeBackend } from './hooks'
 import { PEOPLE } from './people'
-import { INPUTS, idsOf, inpId, inputBelongs, tillShown, frozenInputMatch, placeOf } from './inputs'
+import { INPUTS, idsOf, inpId, facesOf, inputBelongs, tillShown, frozenInputMatch, placeOf } from './inputs'
 import { SCHED, dayApproved, dayPendingItems, dayShownPendCount, dayDelta, dayDeltaIn, daySigned, signShown, dayCurVer, daySnapOf, pendingInputIds } from './publish'
 import { stashClear } from './weekstash'
 import { CURWEEK } from './waves'
 import { commitSetDayApproved, commitPublishALDay } from '../state/sched-commit'
-import { initStore, loadWeek, switchUnit, weekStashSnap, weekDirty } from '../state/store'
+import { initStore, loadWeek, notify, switchUnit, weekStashSnap, weekDirty } from '../state/store'
 import { hydrate, wirePersist } from '../state/persist'
 import { setPage, setBoardDay } from '../state/view'
+import { rowDocIds } from '../state/docs'
+import { deletePerson } from '../state/person-delete'
 import { bootStorage } from '../storage/boot'
 import { settingsAdapter } from '../storage/adapters'
 import { MemoryBackend } from '../storage/memory'
 import { SCHEMA_VERSION } from '../storage/reset'
 import { globalUndo, globalRedo } from '../undo'
 import { moveRecords } from '../leavewar/state/store'
+import { postOut, runPoOutcomes } from '../leavewar/sync'
 import { writeSign } from '../ui/oilsign'
 import { commitInput, commitInputEdit, commitNewInput, draftOf, removeInput, setInpField, setLeaveRemarks } from '../ui/inputedit'
-import { accCtl } from '../ui/html'
+import { accCtl, lateChip } from '../ui/html'
 import { routeClick } from '../ui/interactions'
 import { rowMark } from '../ui/reqdoor'
 
@@ -83,18 +86,23 @@ function press(dest: 'x' | 'g' | 'u', id: string, di = WED) {
   try { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) } finally { box.remove() }
 }
 
-type Kind = { name: string; type: string; title: string; to: string }
+/* `goes`: filed under Unavailable by its window's own choice; `moved`: filed on the programme, then put there with → Unavail */
+type Kind = { name: string; type: string; title: string; to: string; goes?: 'u'; moved?: true }
 const KINDS: Kind[] = [
   { name: 'an overseas duty', type: 'OD', title: 'Range week', to: '' },
   { name: 'a leave', type: 'LL', title: '', to: '' },
   { name: 'a course', type: 'CSE', title: 'Range week', to: '' },
   { name: 'an Attach', type: 'Attach', title: 'Range week', to: '145 Sqn' },
+  { name: 'an Other that goes to Unavailable', type: 'Other', title: 'Range week', to: '', goes: 'u' },
+  { name: 'a meeting put under Unavailable with → Unavail', type: 'Meeting', title: 'Range week', to: '', moved: true },
 ]
 /* filed for four over Tue 14 – Thu 16 Jul, and Wednesday published with it */
 function publishShared(k: Kind) {
   signInAs('saber'); setPage('editsched'); setBoardDay(WED)
   const d = draftOf({ person: 'bane', type: k.type, date: 'Jul 14', endDate: 'Jul 16', yr: 2026, allday: true, remarks: mark, title: k.title, to: k.to })
-  expect(commitInput(null, d, FOUR)).toBe(true)
+  expect(commitInput(null, k.goes ? { ...d, goes: k.goes } : d, FOUR)).toBe(true)
+  if (k.moved) { const id = String(inpId(shared(k.type))); expect(placeOf(byId(id))).toBe('g'); press('x', id); press('u', id) }
+  expect(placeOf(shared(k.type)), 'it stands under Unavailable').toBe('u')
   sign(); commitSetDayApproved(WED, true)
   expect(dayApproved(WED)).toBe(true)
   expect(waiting(), 'nothing waits on the day as it went out').toBe(0)
@@ -172,15 +180,15 @@ const ACTS: Act[] = [
   { name: 'its remark', do: id => { expect(setInpField(byId(id), 'rmks', `${mark} back Friday`, HEX)).toBe(true) }, back: id => { expect(setInpField(byId(id), 'rmks', `${mark} back Thursday`, HEX)).toBe(true) } },
   { name: 'its start time', do: id => { expect(setInpField(byId(id), 'str', '10:00', HEX)).toBe(true) }, back: id => { expect(setInpField(byId(id), 'str', '', HEX)).toBe(true) } },
   { name: 'its "till" tick', do: id => edit(id, { till: !tillShown(byId(id)) }), back: id => edit(id, { till: !tillShown(byId(id)) }) },
-  { name: 'its title', kinds: ['OD', 'CSE', 'Attach'], do: id => edit(id, { title: 'Range month' }), back: id => edit(id, { title: 'Range week' }) },
+  { name: 'its title', kinds: ['OD', 'CSE', 'Attach', 'Other', 'Meeting'], do: id => edit(id, { title: 'Range month' }), back: id => edit(id, { title: 'Range week' }) },
   { name: 'where an Attach is to', kinds: ['Attach'], do: id => edit(id, { to: '149 Sqn' }), back: id => edit(id, { to: '145 Sqn' }) },
   { name: 'deleted', do: id => { expect(removeInput(byId(id))).toBeTruthy() } },
   { name: 'moved off the day', do: id => edit(id, { start: '2026-07-16', end: '' }), back: id => edit(id, { start: '2026-07-14', end: '2026-07-16' }) },
   /* (an overseas duty put back with → Unavail carries a filing mark it had not when signed, so it asks for the names
      again — as built, it errs safe: the plan §9. Its way back is Undo.) */
   { name: 'rejected', kinds: ['OD'], do: id => press('x', id) },
-  { name: 'rejected, then put back', kinds: ['CSE', 'Attach'], do: id => press('x', id), back: id => press('u', id) },
-  { name: 'put on the Ground Programme', kinds: ['OD', 'CSE', 'Attach'], do: id => { press('x', id); press('g', id) }, steps: 2, waits: 2 },
+  { name: 'rejected, then put back', kinds: ['CSE', 'Attach', 'Other', 'Meeting'], do: id => press('x', id), back: id => press('u', id) },
+  { name: 'put on the Ground Programme', kinds: ['OD', 'CSE', 'Attach', 'Other', 'Meeting'], do: id => { press('x', id); press('g', id) }, steps: 2, waits: 2 },
   { name: 'handed to another man', do: id => { const r = byId(id); expect(commitInput(r, draftOf(r), ['casper'])).toBe(true) }, back: id => { const r = byId(id); expect(commitInput(r, draftOf(r), [HEX])).toBe(true) }, waits: 2 },
   { name: 'its kind', kinds: ['OD'], do: id => edit(id, { type: 'LL' }), waits: 2 },
 ]
@@ -206,6 +214,36 @@ for (const k of KINDS) {
     }
   })
 }
+
+/* ---- his part REJECTED when they signed: it is off the day, as a deleted one is, so what then happens to it there changes nothing ---- */
+describe('Hex\'s own part already rejected when the four signed (D174, D176)', () => {
+  /* (a leave has no Reject — engine/inputs.ts placeOf) */
+  for (const k of KINDS.filter(x => x.type !== 'LL')) {
+    const rejected = (): string => { const id = signedWithHexCut(k); press('x', id); expect(placeOf(byId(id))).toBe('r'); expect(signShown(WED), 'the Reject itself is a change').toEqual(NONE); sign(); return id }
+    it(`${k.type}: deleted, the names stand; undone and done again, they stand`, () => {
+      const id = rejected(), names = signShown(WED)
+      expect(removeInput(byId(id))).toBeTruthy()
+      expect(signShown(WED), 'nothing on the day changed').toEqual(names)
+      expect(waiting()).toBe(1)
+      expect(globalUndo().ok).toBe(true); expect(signShown(WED)).toEqual(names)
+      expect(globalRedo().ok).toBe(true); expect(signShown(WED)).toEqual(names)
+    })
+    it(`${k.type}: its remark and its times changed under Personal Inputs, the names stand; put back on the day, they clear`, () => {
+      const id = rejected(), names = signShown(WED)
+      expect(setInpField(byId(id), 'rmks', `${mark} back Friday`)).toBe(true)
+      expect(signShown(WED), 're-worded').toEqual(names)
+      expect(setInpField(byId(id), 'str', '10:00')).toBe(true)
+      expect(signShown(WED), 're-timed').toEqual(names)
+      expect(waiting()).toBe(1)
+      press('u', id)
+      expect(signShown(WED), '→ Unavail: he is away again').toEqual(NONE)
+      expect(globalUndo().ok).toBe(true); expect(signShown(WED)).toEqual(names)
+      press('g', id)
+      expect(signShown(WED), '→ Ground').toEqual(NONE)
+      expect(globalUndo().ok).toBe(true); expect(signShown(WED)).toEqual(names)
+    })
+  }
+})
 
 describe('where his own part stands is what the four signed — asked of the place, never of the raw mark', () => {
   it('an overseas duty rejected when they signed: → Ground clears the names, Undo brings them back (D1393)', () => {
@@ -370,6 +408,147 @@ describe('what the fix leaves alone', () => {
   it('his own part, by id, is still what the pending list names — the row\'s waiting mark', () => {
     const id = signedWithHexCut(KINDS[0]!)
     expect(pendingInputIds(WED)).toEqual(new Set([id, String(inpId(shared('OD')))]))
+  })
+})
+
+/* ---- the one change that leaves names: the answer to an OIL question open when they signed ---- */
+describe('the OIL answer on a cut-out part, on a Saturday that earns', () => {
+  const SAT = 5, ISO = '2026-07-18'
+  const saturday = (ans?: number): string => {
+    signInAs('saber'); setPage('editsched'); setBoardDay(SAT)
+    expect(commitInput(null, draftOf({ person: 'bane', type: 'OD', date: 'Jul 18', yr: 2026, allday: true, remarks: mark }), FOUR, ans == null ? undefined : { oil: { [ISO]: ans } })).toBe(true)
+    sign(SAT); commitSetDayApproved(SAT, true); expect(dayApproved(SAT)).toBe(true); expect(waiting(SAT)).toBe(0)
+    expect(setInpField(shared('OD'), 'rmks', `${mark} back Sunday`, HEX)).toBe(true)
+    sign(SAT)
+    const id = String(inpId(ownOf('OD')))
+    expect((byId(id).oil || {})[ISO], 'his part carries the input\'s answer').toBe(ans)
+    return id
+  }
+  const answer = (id: string, a: number) => { const r = byId(id); expect(commitInputEdit(r, draftOf(r), undefined, undefined, { sched: true, oil: { [ISO]: a } })).toBeTruthy(); expect(byId(id).oil).toEqual({ [ISO]: a }) }
+  it('open when they signed: its first answer and a later change of it leave the names (D2868, D2895); his remark still clears them', () => {
+    const id = saturday(), names = signShown(SAT)
+    answer(id, 1); expect(signShown(SAT), 'answered Yes').toEqual(names)
+    answer(id, 0); expect(signShown(SAT), 'changed to No').toEqual(names)
+    expect(setInpField(byId(id), 'rmks', `${mark} back Monday`, HEX)).toBe(true)
+    expect(signShown(SAT)).toEqual(NONE)
+  })
+  it('answered when they signed: changed, the names clear; the answer put back, they return (D2869)', () => {
+    const id = saturday(1), names = signShown(SAT)
+    answer(id, 0); expect(signShown(SAT), 'the Yes they signed over is a No').toEqual(NONE)
+    answer(id, 1); expect(signShown(SAT)).toEqual(names)
+  })
+})
+
+describe('what is no part of what they signed, on his own part', () => {
+  it('its LATE mark dropped and brought back: the names stand (D1621, D2617)', () => {
+    const id = signedWithHexCut(KINDS[0]!), names = signShown(WED)
+    const tap = () => {
+      const box = document.createElement('div'); box.innerHTML = lateChip(facesOf(byId(id))[0])
+      const b = box.querySelector('[data-lateoff]'); expect(b, 'the row draws the LATE chip').toBeTruthy()
+      document.body.append(box)
+      try { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) } finally { box.remove() }
+    }
+    tap(); expect(byId(id).lateOff).toBe(true)
+    expect(signShown(WED), 'dropped').toEqual(names)
+    tap(); expect(byId(id).lateOff).toBeUndefined()
+    expect(signShown(WED), 'back').toEqual(names)
+  })
+  it('a document added to it and taken off: the names stand', () => {
+    const id = signedWithHexCut(KINDS[0]!), names = signShown(WED)
+    edit(id, { docIds: ['doc-1'] }); expect(rowDocIds(byId(id))).toEqual(['doc-1'])
+    expect(signShown(WED)).toEqual(names)
+    edit(id, { docIds: [] }); expect(rowDocIds(byId(id))).toEqual([])
+    expect(signShown(WED)).toEqual(names)
+  })
+})
+
+describe('a day whose last issue is an amendment', () => {
+  /* AN END-OF-DAY VERSION IS THE DAY'S NEXT AMENDMENT: the app has no door and no record of its own for one, so what this
+     holds is the day as any later issue leaves it — the comparison reads the newest version (publish.ts dayCurVer) */
+  it('AL1 out, then Hex cut out, signed and his part changed: the names clear and return; out as AL2, his own input is compared by itself', () => {
+    publishShared(KINDS[0]!)
+    edit(String(inpId(shared('OD'))), { remarks: `${mark} at last light` }); expect(waiting()).toBe(1)
+    sign(); commitPublishALDay(WED)
+    expect(dayCurVer(WED)).toBe('2026-07-15#1'); expect(waiting()).toBe(0)
+    expect(setInpField(shared('OD'), 'rmks', `${mark} back Thursday`, HEX)).toBe(true)
+    sign()
+    const id = String(inpId(ownOf('OD'))), names = signShown(WED)
+    expect(setInpField(byId(id), 'rmks', `${mark} back Friday`, HEX)).toBe(true)
+    expect(signShown(WED)).toEqual(NONE)
+    commitPublishALDay(WED); expect(dayCurVer(WED), 'not out unsigned').toBe('2026-07-15#1')
+    expect(setInpField(byId(id), 'rmks', `${mark} back Thursday`, HEX)).toBe(true)
+    expect(signShown(WED)).toEqual(names)
+    commitPublishALDay(WED); expect(dayCurVer(WED)).toBe('2026-07-15#2'); expect(waiting()).toBe(0)
+    sign()
+    expect(removeInput(byId(id))).toBeTruthy()
+    expect(signShown(WED), 'an input of his own on the issued day now').toEqual(NONE)
+    expect(waiting()).toBe(1)
+  })
+})
+
+describe('a person deleted is the maker of the part', () => {
+  /* on Thursday his part of an input over Tuesday – Thursday becomes an input of his own that ends on Wednesday
+     (state/person-delete.ts applyDelete) */
+  const after = () => {
+    const own = ownOf('OD'); expect(own.endDate).toBe('Jul 15')
+    expect(idsOf(shared('OD')).map(String)).toEqual(FOUR.filter(p => p !== HEX))
+    expect(waiting(), 'the published Wednesday reads one change').toBe(1)
+    expect(signShown(WED)).toEqual(NONE)
+    sign()
+    const id = String(inpId(own)), names = signShown(WED)
+    expect(setInpField(byId(id), 'rmks', `${mark} back Wednesday`, HEX)).toBe(true)
+    expect(signShown(WED), 're-worded').toEqual(NONE)
+    expect(setInpField(byId(id), 'rmks', mark, HEX)).toBe(true)
+    expect(signShown(WED)).toEqual(names)
+    expect(removeInput(byId(id))).toBeTruthy()
+    expect(signShown(WED), 'deleted').toEqual(NONE)
+    expect(globalUndo().ok).toBe(true)
+    expect(signShown(WED)).toEqual(names)
+  }
+  it('deleted on Admin → Users', () => {
+    publishShared(KINDS[0]!); sign(); on(16); notify()
+    expect(deletePerson(HEX)).toBeNull(); notify()
+    after()
+  })
+  it('posted out from that day, to be deleted', () => {
+    publishShared(KINDS[0]!); sign(); on(16); notify()
+    expect(postOut(HEX, '2026-07-16', 'delete')).toBe(true); runPoOutcomes(); notify()
+    expect((PEOPLE as any)[HEX].deleted).toBe(true)
+    after()
+  })
+})
+
+describe('one part over two published days (D189: its dates are no change on a day it still covers, but the "till <date>" it prints is)', () => {
+  const both = (till: boolean): string => {
+    publishShared(KINDS[0]!); sign(THU); commitSetDayApproved(THU, true)
+    expect(setInpField(shared('OD'), 'rmks', `${mark} back Thursday`, HEX)).toBe(true)
+    const id = String(inpId(ownOf('OD')))
+    if (tillShown(byId(id)) !== till) edit(id, { till })
+    expect([waiting(WED), waiting(THU)]).toEqual([1, 1])
+    sign(WED); sign(THU)
+    return id
+  }
+  const state = () => [signShown(WED), signShown(THU)]
+  it('taken off Thursday, its "till" shown: both days\' names clear — Thursday he is gone, Wednesday prints another date; put back, both return', () => {
+    const id = both(true), names = state()
+    edit(id, { end: '2026-07-15' })
+    expect(state()).toEqual([NONE, NONE])
+    edit(id, { end: '2026-07-16' })
+    expect(state()).toEqual(names)
+  })
+  it('taken off Thursday, no "till" shown: Thursday\'s names alone clear', () => {
+    const id = both(false), names = state()
+    edit(id, { end: '2026-07-15' })
+    expect(state()).toEqual([names[0], NONE])
+    edit(id, { end: '2026-07-16' })
+    expect(state()).toEqual(names)
+  })
+  it('taken off Wednesday by a later first day: Wednesday\'s names alone clear', () => {
+    const id = both(true), names = state()
+    edit(id, { start: '2026-07-16', end: '' })
+    /* (a part of one day prints no "till" unless its tick asks for it: the choice is kept as it was) */
+    if (!tillShown(byId(id))) edit(id, { till: true })
+    expect(state()).toEqual([NONE, names[1]])
   })
 })
 

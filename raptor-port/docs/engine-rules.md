@@ -3520,6 +3520,9 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   record is folded into the shared input's one change, so that change's "as it stands" side (`publish.ts inputAxes`,
   `nowKey`) also holds what his record says (`inpDetailKey`) and where it stands (`placeOf`), for each man cut out,
   sorted. So his part changed, deleted, moved off the day or rejected takes the four down, and put back restores them.
+  A part already rejected when they signed is left out: it is off the day, as a deleted one is, so changing or deleting it
+  there leaves the four (D174, D176 — a request filed since the issue and taken off again is no change), and → Unavail or
+  → Ground takes them down.
   Left out: his record's id (a leave filed again under a new one, saying the same, is no change) and the raw filing mark
   (a change of week can clear it). The record comes from the day's own live list (`frozenInputMatch`, `cut`), so one that
   is another squadron's by that day is not in it. The count stays one, and an input with nobody cut out of it keeps its

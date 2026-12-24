@@ -709,8 +709,10 @@ export function dayDeltaIn(sc:any,di:any,weekKey?:any):DeltaEntry[]{di=+di;
    D178). His own record is folded into the input's one change (`cut`), and the entry spoke of the input alone, so the four
    names stood while his part was changed, deleted or rejected. The live side adds, for each, what it says and where it
    stands, sorted. NOT its id (a leave re-filed under a new one, saying the same, is no change) and NOT the raw filing mark
-   (a change of week can clear it — `placeOf` answers). With nobody cut out the key is byte for byte what it was. */
-const nowKey=(x:any):string=>inpDetailKey(x.now)+(x.cut||[]).map((r:any)=>'␟'+placeOf(r)+inpDetailKey(r)).sort().join('');
+   (a change of week can clear it — `placeOf` answers). A part a scheduler REJECTED is left out: it is off the day, as
+   a deleted one is, so rejected and gone read alike (D174, D176 — a request filed since the issue and taken off again is no
+   change, whatever then happens to it) — the Reject itself, and a put-back, still move the key. With nobody cut out it is byte for byte what it was. */
+const nowKey=(x:any):string=>inpDetailKey(x.now)+(x.cut||[]).filter((r:any)=>placeOf(r)!=='r').map((r:any)=>'␟'+placeOf(r)+inpDetailKey(r)).sort().join('');
 /* THE TWO INPUT AXES, ONE BODY: the filing (by id — D174, D176) and the details (inputDelta), with the records a move
    or a cascade merely replaced by an identical one taken out of BOTH (inputs.ts frozenInputMatch) — so the count, the
    signature and eligibility read the same answer. A version issued before the freeze has no `inp` and keeps the plain
