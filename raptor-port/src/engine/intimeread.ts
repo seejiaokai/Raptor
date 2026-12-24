@@ -1111,14 +1111,18 @@ export function doubts(value:any,css:readonly string[]):Doubt[]{
 /* the later time beside a formation's own name that gave way to the wave's: its part of the line, between the stops and the other times, read as a line of its
    own, has the formation in then. So a mission, a job and an unknown word all count, and "RU SIM 1020" and a brief's time do not; nor does one that words are to
    be done BY, the end of a job and never an in-time ("VL TO DO WX BY 1000"), but for words that say where he is to be then ("RU HERE BY 1000", "RU TO BE IN SQN BY
-   1000"). One alone or with IN BY, REPORT and the like in the next part of the line may be his as well: "RU ACM, IN BY 1000", "RU TO DO WX. REPORT 1000" */
+   1000"). One alone or with IN BY, REPORT and the like in the next part of the line may be his as well: "RU ACM, IN BY 1000", "RU TO DO WX. REPORT 1000".
+   The wave's: it names nobody or is lent; or it stands in another part of the line than his name, which has a time straight after it and no other name past that
+   ("RU AT 1000, IN TIME 0900", not "0900 VL, RU 1000 TG") */
 const THERE=/^[^A-Za-z0-9]*(?:(?:TO|BE|WILL|IS|ARE|MUST|SHOULD)\s+)*(?:HERE|READY|PRESENT|BACK|(?:IN|AT)\s+(?:THE\s+)?[A-Z]+(?:\s+ROOM)?)[^A-Za-z0-9]*$/i;
 function passedOver(s:string,css:readonly string[],row:readonly Tok[],rs:readonly Reading[]):Record<string,number>{
   const out:Record<string,number>={}, ends=(x:Tok)=>x.k==='time'||(x.k==='stop'&&!bracket(s,x));
   for(const c of css){
-    const key=c.toLowerCase(), own=rs.filter(r=>r.clock!=null&&r.targets.includes(c)), its=own.length?own:rs.filter(r=>r.clock!=null&&!r.targets.length); if(!its.length||!its.every(r=>r.lent||!r.targets.length))continue;
+    const key=c.toLowerCase(), his=(x:Tok)=>x.cs===c.toUpperCase(), own=rs.filter(r=>r.clock!=null&&r.targets.includes(c)), its=own.length?own:rs.filter(r=>r.clock!=null&&!r.targets.length), far=its.filter(r=>!r.lent&&r.targets.length>0);
+    const away=(r:Reading)=>{const k=row.findIndex(x=>x.at===r.time?.at), to=row.findIndex((x,j)=>j>k&&ends(x));return k>=0&&!row.slice(row.slice(0,k).map(ends).lastIndexOf(true)+1,to<0?row.length:to).some(his);};
+    if(!its.length||!far.every(away)||(far.length&&row.some(x=>x.k==='event')))continue;
     row.forEach((t,i)=>{
-      if(t.k!=='time'||t.min==null||t.old||(out[key]!=null&&!later(out[key]!,t.min))||!its.every(r=>later(t.min,r.clock)))return;   // the earliest, of several
+      if(t.k!=='time'||t.min==null||t.old||(far.length&&(row.slice(i+1).find(x=>x.k!=='small')?.k==='name'||!row.some(x=>x.k==='name'&&his(x)&&x.end<=t.at&&/^[\s:@]*(?:AT[\s:]*)?$/i.test(s.slice(x.end,t.at)))))||(out[key]!=null&&!later(out[key]!,t.min))||!its.every(r=>later(t.min,r.clock)))return;   // the earliest, of several
       const a=row.slice(0,i).map(ends).lastIndexOf(true), was=row.slice(row.slice(0,Math.max(a,0)).map(ends).lastIndexOf(true)+1,Math.max(a,0)), z=row.findIndex((x,k)=>k>i&&ends(x));
       if(row[a]?.k==='stop'&&was.some(x=>x.k==='name'&&x.cs===c.toUpperCase())&&was.some(x=>x.k==='word')&&!was.some(x=>x.k==='event')&&row.slice(a+1,z<0?row.length:z).every(x=>x===t||x.k==='small'||x.k==='in'||x.k==='report')){out[key]=t.min;return;}
       const before=row.slice(0,i).reverse().find(x=>ends(x)||x.k==='in'||x.k==='report'), after=row.slice(i+1).find(ends), from=before?.end??0, part=s.slice(from,after?.at??s.length);

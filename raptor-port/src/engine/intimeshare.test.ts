@@ -158,7 +158,7 @@ describe('the note for "not sure"', () => {
     ['a brief\'s and a step\'s are plainly theirs', 'BRIEF 1020, STEP 1155, VL IN TIME', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
     ['a time after its words, each formation of the list told (D4474; the plan\'s section 19)', 'IN TIME 0900 VL AND RU 1000', ['VL: In-time line 1 has two times. The app uses 10:00, not 09:00. Check the in-time.', 'RU: In-time line 1 has two times. The app uses 10:00, not 09:00. Check the in-time.'], THREE],
     ['only the wave\'s time that counts, its earliest', 'IN TIME 0930 || IN TIME 0900 || RU ACM 1000', ['RU: the app uses 10:00, not the 09:00 on In-time line 2. Check the in-time.']],
-    ['a formation left with none beside another time than its own', 'RU AT 1000, IN TIME 0900', ['VL: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.']],
+    ['a formation left with none beside another time than its own', 'RU AT 1000, IN TIME 0900', ['VL: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.', 'RU: In-time line 1 has two times. The app uses 09:00, not 10:00. Check the in-time.']],
     ['the usual job after the time, and one that may be what the time is for', 'IN TIME 0900 || RU 1000 TO DO WX', []], ['', 'IN TIME 0900 || RU 1130 COLLECT NVG', ['RU: the app uses 11:30, not the 09:00 on In-time line 1. Check the in-time.']],
     ['such words in brackets', 'IN TIME 0900 || RU 1000 (ACM)', ['RU: the app uses 10:00, not the 09:00 on In-time line 1. Check the in-time.']],
     ['a name with only a job, no stop before it', 'IN TIME 0900 RU 1000 VL TO DO WX', ['VL: In-time line 1 has two times. The app uses 10:00, not 09:00. Check the in-time.']],
@@ -233,14 +233,19 @@ describe('over every line of the lists', () => {
   })
   it('a formation with only a job never takes another formation\'s time where the line gives the wave one, whatever the order (the plan\'s section 19)', () => {
     const WAVES = ['IN TIME 0900', 'ALL IN 0900', '0900H: IN TIME', '0900 IN TIME', 'REPORT 0900', 'IN TIME 0900 + WX/NOTAMS', 'EVERYONE IN BY 0900'], OWN = ['RU 1000', 'RU IN TIME 1000', '1000 RU', 'RU IN AT 1000', 'RU AT 1000', '1000H: RU']
-    /* "WX BY VL" has its name last, so a dash, a slash or a + after it can hand VL the next time: known, and always told */
+    /* the shapes known wrong, and nothing else: "WX BY VL", its name last, beside another time; and VL's job, then "RU AT 1000", then the wave's time. A man
+       not at his own time there is told, but for the twelve lines of `quiet`, where RU is in with the wave, early */
     const JOBS = ['VL TO DO WX', 'VL WX/NOTAMS', 'VL TO SET UP BRIEFING ROOM', 'VL LINEUP CARDS', 'VL BRING NVG', 'VL ON OPS DESK', 'VL: NVG', 'WX BY VL'], ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
-    const out: string[] = []; let n = 0, right = 0
+    const out: string[] = [], silent: string[] = []
+    const quiet = [' / ', ' - '].flatMap(sp => ['0900H: IN TIME', '0900 IN TIME'].flatMap(w => [['WX BY VL', '1000 RU', w], ['WX BY VL', '1000H: RU', w], ['RU IN AT 1000', 'WX BY VL', w]].map(x => x.join(sp))))
     for (const w of WAVES) for (const o of OWN) for (const j of JOBS) for (const sp of [', ', '. ', '; ', ' / ', ' - ', '\\n', ' || ']) for (const order of ORDERS) {
-      const line = order.map(k => [w, o, j][k]).join(sp), l = boxes(line, TWO), [vl, ru] = inTimes(l, TWO), is = reportingIssuesForWave(wave(l, TWO)).filter(i => i.code !== 'REPORT_ORDER'), told = (i: number) => is.some(x => x.fails!.includes(i)); n++
-      if (vl === 540 && ru === 600) right++; if ((vl !== 540 && !told(0)) || (ru !== 600 && ru !== 540) || (vl === 600 && j !== 'WX BY VL')) out.push(`[${line}] ${vl} ${ru}`)
+      const line = order.map(k => [w, o, j][k]).join(sp), l = boxes(line, TWO), [vl, ru] = inTimes(l, TWO), is = reportingIssuesForWave(wave(l, TWO)).filter(i => i.code !== 'REPORT_ORDER'), told = (i: number) => is.some(x => x.fails!.includes(i))
+      if (vl === 540 && ru === 600) continue
+      const known = j === 'WX BY VL' || (o === 'RU AT 1000' && order === ORDERS[5] && vl == null)
+      if (vl === 540 && ru === 540 && !told(1)) silent.push(line)
+      else if (!known || (vl !== 540 && !told(0)) || (ru !== 600 && !(ru === 540 && told(1)))) out.push(`[${line}] ${vl} ${ru}`)
     }
-    expect(out).toEqual([]); expect(right / n).toBeGreaterThan(0.95)
+    expect(out).toEqual([]); expect(silent.sort()).toEqual(quiet.sort())
   })
   it('a time beside one formation\'s own name is never another\'s: past the wave\'s time each keeps the wave\'s, whatever is told of it', () => {
     const out: string[] = []
@@ -2636,7 +2641,14 @@ IN TIME 0900\nVL\n1000\nRU\n1100\nTG => 0900 1000 1100
 @VL=01:30,RU=02:30
 IN TIME 2200\nVL\nIN TIME 2300\nRU => p2200 p2300
 @VL=12:40,RU=13:40
-IN TIME 0900. SIM - VL 1000 / RU 1100 => 1000 1100 ?`
+IN TIME 0900. SIM - VL 1000 / RU 1100 => 1000 1100 ?
+@VL=12:40,RU=13:40
+VL IN TIME 0900 LEAD WX, RU 1000 => 0900 1000
+WX BY VL, RU AT 1000, IN TIME 0900 => 0900 0900 ?
+IN TIME 0900. BRIEF VL 1020 RU 1120 => 0900 0900
+@VL=12:40,RU=13:40,TG=14:40
+0900 VL, RU 1000 TG => 0900 0900 1000
+0900 - VL, RU 1000 - TG => 0900 0900 1000`
 /* rows the cut parts though the row read whole has a note: each half is plain, and pinned so */
 const CUT_SILENT = String.raw`
 VL (1240 T/O) IN TIME 0900, RU (1340 T/O) IN TIME 1000
