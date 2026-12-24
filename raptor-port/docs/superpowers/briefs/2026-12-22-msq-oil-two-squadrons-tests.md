@@ -422,3 +422,309 @@ it('A7: a waiting question goes with the squadron; the list’s picks land only 
   expect([rec('One').oil, rec('Other').oil]).toEqual([{ [sat]: 1 }, undefined])
 })
 ```
+
+T12 to T15 were added on 24 Dec 26 by chat 570: written by two blind plan readers against `bb782c953e`, run there and red as `OUTSTANDING.md` says. The last file also holds cases of another job (its O2 is T15, its O3 the second half of T14).
+
+## T12: `oil-move.test.ts`
+
+```ts
+// @vitest-environment jsdom
+/* PLAN READ F (chat 570): OIL across a squadron move. Harness copied from state/units-roster.test.ts
+   ("OIL never reads the schedule in view"). Reads only; nothing of the app is changed. */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { INPUTS } from '../engine/inputs'
+import { PEOPLE, ID_BY_CS } from '../engine/people'
+import { CURWEEK } from '../engine/waves'
+import { storeBackend } from '../engine/hooks'
+import { stashClear } from '../engine/weekstash'
+import { UNIT, BOOT_UNIT } from '../engine/unitview'
+import { storesReset } from '../engine/stores'
+import { SCHED, signOf, setDayApproved } from '../engine/publish'
+import { PLANPUCKS, DAYRMK } from '../state/plan'
+import { initStore, weekStashSnap, weekDirty, loadWeek, resetSession, switchUnit, forgetUnitPlans, notify } from '../state/store'
+import { setSession } from '../state/auth'
+import { signIn, sessionFor } from '../state/accounts'
+import { hydrate, wirePersist } from '../state/persist'
+import { setHome, unitsLoad } from '../state/units'
+import { homeUnitOf } from '../engine/roster'
+import { _resetTimeline } from '../undo/timeline'
+import { installGlobalUndo } from '../state/undo-wire'
+import { bootStorage } from '../storage/boot'
+import { settingsAdapter } from '../storage/adapters'
+import { MemoryBackend } from '../storage/memory'
+import { SCHEMA_VERSION } from '../storage/reset'
+import { projectPeople } from '../leavewar/state/raptorRoster'
+import { getState, initStore as lwInitStore, setPeople as lwSetPeople, setRole as lwSetRole } from '../leavewar/state/store'
+import { memoryBackend } from '../leavewar/state/storage'
+import { runOilPass, installAbsenceDoor } from '../leavewar/sync'
+
+const ISNAP = JSON.stringify(INPUTS)
+const PSNAP = JSON.stringify(PEOPLE)
+const BOOT_WEEK = CURWEEK
+const FAR_WEEK = '12/10/2026'
+const SAT = 5
+const signInAs = (name: string, pass = 'x') => { const r = signIn(name, pass); resetSession(sessionFor(r)); notify(); return r }
+const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
+function resetWorld() {
+  if (UNIT !== BOOT_UNIT) switchUnit(BOOT_UNIT)
+  forgetUnitPlans()
+  INPUTS.length = 0; JSON.parse(ISNAP).forEach((r: any) => INPUTS.push(r))
+  for (const k of Object.keys(PEOPLE)) delete PEOPLE[k]
+  Object.assign(PEOPLE, JSON.parse(PSNAP))
+  for (const k of Object.keys(ID_BY_CS)) delete ID_BY_CS[k]
+  for (const id of Object.keys(PEOPLE)) ID_BY_CS[PEOPLE[id].cs.toLowerCase()] = id
+  PLANPUCKS.length = 0; for (const k of Object.keys(DAYRMK)) delete DAYRMK[k]
+  stashClear(); loadWeek(FAR_WEEK); stashClear(); loadWeek(BOOT_WEEK); stashClear()
+  storesReset()
+}
+async function boot(be: MemoryBackend) {
+  be.seed({ settings: { schema: JSON.stringify(SCHEMA_VERSION) } })
+  const p = bootStorage(be)
+  await vi.advanceTimersByTimeAsync(be.latency)
+  const { wb } = await p
+  storeBackend.impl = settingsAdapter(wb)
+  hydrate(wb)
+  initStore()
+  wirePersist(wb, { weekSnap: weekStashSnap, weekDirty })
+  return { wb }
+}
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 6, 15, 9, 0, 0)); resetWorld(); _resetTimeline(); installGlobalUndo() })
+afterEach(() => { vi.useRealTimers(); setSession(null); resetWorld(); _resetTimeline(); storeBackend.impl = null })
+
+describe('OIL (earned leave) of a man who moves squadron after 142 published his Saturday', () => {
+  it('142 landed his credit; the move; then 142 takes its publication of the day back', async () => {
+    const be = new MemoryBackend()
+    await boot(be)
+    signInAs('ad', 'a')
+    SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
+    SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.orig = {}; SCHED.cur = {}
+    lwInitStore(memoryBackend()); installAbsenceDoor(); lwSetPeople(projectPeople()); lwSetRole('admin')
+    sign(SAT); setDayApproved(SAT, true)                 // 142 publishes Sat 18 Jul, plasma on the SDO desk
+    runOilPass()
+    const cell = () => getState().wars[0].grid['plasma']?.['2026-07-18'] ?? null
+    const steps: Record<string, unknown> = { 'published, before the move': cell() }
+    /* his move to 149, saved on Wed 15 Jul, counts from Thu 16 Jul: the Saturday is 149's day of him now */
+    const mv = setHome('plasma', 'u149'); unitsLoad()
+    steps['the move saved'] = mv.ok
+    steps['whose he is on the Saturday'] = homeUnitOf('plasma', '2026-07-18')
+    runOilPass()
+    steps['after the move, 142\'s published Saturday still naming him'] = cell()
+    /* 142 takes its publication of the Saturday back: by D2 / D142 a day no longer published earns nobody anything */
+    setDayApproved(SAT, false)
+    runOilPass()
+    steps['142 unpublished the Saturday'] = cell()
+    console.log('OIL-MOVE ' + JSON.stringify(steps))
+    expect(steps).toEqual({
+      'published, before the move': 'FO',
+      'the move saved': true,
+      'whose he is on the Saturday': 'u149',
+      'after the move, 142\'s published Saturday still naming him': 'FO',
+      '142 unpublished the Saturday': null,      // what D2 / D142 ask: a day no longer issued earns nothing
+    })
+  })
+})
+```
+
+## T13 and T14: `oil-move2.test.ts`
+
+```ts
+// @vitest-environment jsdom
+/* PLAN READ F (chat 570): OIL across a squadron move, the two other orders. Harness copied from state/units-roster.test.ts
+   ("OIL never reads the schedule in view"). Nothing of the app is changed. The second case writes 149's Saturday desk by a
+   plain write where 149's own week does not already name him (said in the log). */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { INPUTS } from '../engine/inputs'
+import { PEOPLE, ID_BY_CS } from '../engine/people'
+import { DAYS } from '../engine/data'
+import { CURWEEK } from '../engine/waves'
+import { storeBackend } from '../engine/hooks'
+import { stashClear } from '../engine/weekstash'
+import { UNIT, BOOT_UNIT } from '../engine/unitview'
+import { storesReset } from '../engine/stores'
+import { SCHED, signOf, setDayApproved } from '../engine/publish'
+import { PLANPUCKS, DAYRMK } from '../state/plan'
+import { initStore, weekStashSnap, weekDirty, loadWeek, resetSession, switchUnit, forgetUnitPlans, notify } from '../state/store'
+import { setSession } from '../state/auth'
+import { signIn, sessionFor } from '../state/accounts'
+import { hydrate, wirePersist } from '../state/persist'
+import { setHome, unitsLoad } from '../state/units'
+import { homeUnitOf } from '../engine/roster'
+import { _resetTimeline } from '../undo/timeline'
+import { installGlobalUndo } from '../state/undo-wire'
+import { bootStorage } from '../storage/boot'
+import { settingsAdapter } from '../storage/adapters'
+import { MemoryBackend } from '../storage/memory'
+import { SCHEMA_VERSION } from '../storage/reset'
+import { projectPeople } from '../leavewar/state/raptorRoster'
+import { getState, initStore as lwInitStore, setPeople as lwSetPeople, setRole as lwSetRole, worldUnit } from '../leavewar/state/store'
+import { memoryBackend } from '../leavewar/state/storage'
+import { runOilPass, installAbsenceDoor } from '../leavewar/sync'
+
+const ISNAP = JSON.stringify(INPUTS)
+const PSNAP = JSON.stringify(PEOPLE)
+const BOOT_WEEK = CURWEEK
+const FAR_WEEK = '12/10/2026'
+const SAT = 5
+const signInAs = (name: string, pass = 'x') => { const r = signIn(name, pass); resetSession(sessionFor(r)); notify(); return r }
+const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
+function resetWorld() {
+  if (UNIT !== BOOT_UNIT) switchUnit(BOOT_UNIT)
+  forgetUnitPlans()
+  INPUTS.length = 0; JSON.parse(ISNAP).forEach((r: any) => INPUTS.push(r))
+  for (const k of Object.keys(PEOPLE)) delete PEOPLE[k]
+  Object.assign(PEOPLE, JSON.parse(PSNAP))
+  for (const k of Object.keys(ID_BY_CS)) delete ID_BY_CS[k]
+  for (const id of Object.keys(PEOPLE)) ID_BY_CS[PEOPLE[id].cs.toLowerCase()] = id
+  PLANPUCKS.length = 0; for (const k of Object.keys(DAYRMK)) delete DAYRMK[k]
+  stashClear(); loadWeek(FAR_WEEK); stashClear(); loadWeek(BOOT_WEEK); stashClear()
+  storesReset()
+}
+async function boot(be: MemoryBackend) {
+  be.seed({ settings: { schema: JSON.stringify(SCHEMA_VERSION) } })
+  const p = bootStorage(be)
+  await vi.advanceTimersByTimeAsync(be.latency)
+  const { wb } = await p
+  storeBackend.impl = settingsAdapter(wb)
+  hydrate(wb)
+  initStore()
+  wirePersist(wb, { weekSnap: weekStashSnap, weekDirty })
+  return { wb }
+}
+const freshBook = () => {
+  SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
+  SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.orig = {}; SCHED.cur = {}
+}
+const war = (unit?: string) => {
+  lwInitStore(memoryBackend(), unit ? { unit, demoRecords: false } : {})
+  installAbsenceDoor(); lwSetPeople(projectPeople()); lwSetRole('admin')
+}
+const cell = () => getState().wars.map(w => w.grid['plasma']?.['2026-07-18'] ?? null)
+const desk = () => JSON.stringify(((DAYS[SAT] as any) || {}).dutywaves || null)
+
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 6, 15, 9, 0, 0)); resetWorld(); _resetTimeline(); installGlobalUndo() })
+afterEach(() => { vi.useRealTimers(); setSession(null); resetWorld(); _resetTimeline(); storeBackend.impl = null })
+
+describe('OIL (earned leave) of a man who moves squadron: the other two orders', () => {
+  it('LOST: his move is saved first, then 142 publishes the Saturday that still names him on its desk', async () => {
+    await boot(new MemoryBackend()); signInAs('ad', 'a'); freshBook(); war()
+    const mv = setHome('plasma', 'u149'); unitsLoad()
+    const log: Record<string, unknown> = { 'the move saved': mv.ok, 'whose he is on the Saturday': homeUnitOf('plasma', '2026-07-18'), '142’s Saturday desk after the move': desk() }
+    sign(SAT); setDayApproved(SAT, true); runOilPass()
+    log['142 published the Saturday naming him: his credit in 142’s Leave War'] = cell()
+    console.log('OIL-LOST ' + JSON.stringify(log))
+    /* what a man who stood the desk that Saturday is owed by D15 (a duty desk earns): a credit somewhere */
+    expect(cell().some(Boolean), 'a credit for the Saturday he is named on').toBe(true)
+  })
+
+  it('TWICE: 142 published and credited him, he moves, then 149 publishes its own Saturday naming him', async () => {
+    await boot(new MemoryBackend()); signInAs('ad', 'a'); freshBook(); war()
+    sign(SAT); setDayApproved(SAT, true); runOilPass()
+    const log: Record<string, unknown> = { '142’s Leave War before the move': cell() }
+    const mv = setHome('plasma', 'u149'); unitsLoad(); runOilPass()
+    log['the move saved'] = mv.ok
+    log['142’s Leave War after the move'] = cell()
+    const in142 = cell()
+    /* 149's own week and its own Leave War */
+    switchUnit('u149')
+    log['149 in view'] = UNIT
+    log['149’s Saturday desk as its week has it'] = desk()
+    if (!desk().includes('plasma')) { (DAYS[SAT] as any).dutywaves = [{ label: 'Duty', rows: [{ role: 'SDO', id: 'plasma', str: '0800', end: '1800' }] }]; log['149’s desk written by a plain write'] = true }
+    war('u149')
+    log['the war loaded is'] = worldUnit()
+    freshBook()
+    sign(SAT); setDayApproved(SAT, true); runOilPass()
+    log['149’s Leave War after 149 published its Saturday'] = cell()
+    console.log('OIL-TWICE ' + JSON.stringify(log))
+    /* one Saturday, one man: he may hold one credit for it, in one squadron */
+    const in149 = cell()
+    expect([in142.some(Boolean), in149.some(Boolean)], 'credited in 142’s Leave War, and in 149’s').not.toEqual([true, true])
+  })
+})
+```
+
+## T14 and T15: `o.test.ts`
+
+```ts
+// @vitest-environment jsdom
+import { appendFileSync } from 'node:fs'
+import { expect, it, afterEach } from 'vitest'
+import { moveMan, signInAs, withThird, on } from '../test-support/msq-world'
+import { elogFlush, elogLoad } from '../engine/editlog'
+import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
+import { homeUnitOf } from '../engine/roster'
+import { UNIT } from '../engine/unitview'
+import { dayApproved, dayCurVer, daySnapOf, signOf } from '../engine/publish'
+import { stashClear } from '../engine/weekstash'
+import { recordsAt } from '../leavewar/state/store'
+import { runOilPass, warUnit } from '../leavewar/sync'
+import { pendListHTML } from '../ui/pendlist'
+import { removeInput } from '../ui/inputedit'
+import { commitPublishALDay, commitSchedVoid, commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
+import { enterSquadron, writeInputs } from '../state/store'
+
+const TAG = 'TODAY'
+withThird()
+afterEach(() => { stashClear() })
+const R = 'bane', H = 'prowler', SAT = 5, FRI = 4, ISO = '2026-07-18'
+const own = () => INPUTS.find(x => x.iid === 'own') as any
+const look = (who: any, unit: string) => { elogFlush(); signInAs(who); enterSquadron(unit); elogLoad(); runOilPass() }
+const sign = (di: number, a = 'stiff', b = 'ignite', c = 'pump') => { const g = signOf(di); g.cur = b; g.sked = a; g.plan = a; g.appr = c }
+const s149 = (di: number) => sign(di, 'kes9', 'kes9', 'kes9')
+const credit = (p: string) => recordsAt(p, ISO).filter((r: any) => r.kind === 'credit').map((r: any) => `${r.code}/${r.oil}`).join()
+const issued = (di: number) => { const s: any = daySnapOf(di, dayCurVer(di)); return ((s && s.d.ground) || []).filter((g: any) => g.src === 'own').map((g: any) => `${g.prog}/${[g.who, ...(g.more ?? [])]}`) }
+const live = (di: number) => ((DAYS[di] as any).ground || []).filter((g: any) => g.src === 'own').map((g: any) => `${g.prog}/${[g.who, ...(g.more ?? [])]}${g.kept ? '/kept' : ''}`)
+const lst = (di: number) => { const b = document.createElement('div'); b.innerHTML = pendListHTML(di); return [...b.querySelectorAll('.pl-item')].map(e => ['.pl-where', '.pl-names', '.pl-chg'].map(c => e.querySelector(c)?.textContent ?? '').join('; ')) }
+const only = (di: number) => commitSchedVoid('test.empty', () => { Object.assign(DAYS[di] as any, { waves: [], dutywaves: [], sims: {}, allhands: [], ground: ((DAYS[di] as any).ground || []).filter((g: any) => g.src === 'own') }) })
+const say = (...x: unknown[]) => appendFileSync('src/zz-scratch-plan-O/log.txt', TAG + ' ' + x.map(v => typeof v === 'string' ? v : JSON.stringify(v)).join(' | ') + '\n')
+const log = (k: string, di: number) => say(k, `view ${UNIT} war ${warUnit()}`, `credit Ranger ${credit(R) || '-'} Hunter ${credit(H) || '-'}`, 'issued', issued(di), 'working', live(di), 'list', lst(di), 'ver', String(dayCurVer(di)))
+const file = (x: object = {}) => { signInAs('saber'); enterSquadron('u142'); expect(writeInputs(() => { INPUTS.push({ yr: 2026, allday: false, s: 480, e: 1020, iid: 'own', type: 'Duty', title: 'Range duty', date: 'Jul 18', people: [{ p: R }], oil: { [ISO]: 1 }, remarks: '', ...x } as any) })).toBe(true) }
+const publish = (di: number) => { look('saber', 'u142'); only(di); sign(di); commitSetDayApproved(di, true); expect(dayApproved(di)).toBe(true); runOilPass() }
+const go = (u: string, ...men: string[]) => { signInAs('saber'); for (const m of men) expect(moveMan(m, u)).toMatchObject({ ok: true }) }
+
+it('O1 a worked Saturday: 142 publishes, he moves, 149 publishes, 142 amends, 142 withdraws', () => {
+  say('--- O1'); file(); publish(SAT); log('142 published', SAT)
+  go('u149', R); expect(homeUnitOf(R, ISO)).toBe('u149')
+  look('hunter', 'u142'); log('moved, 142 looks', SAT)
+  look('kestrel', 'u149'); log('149 before publishing', SAT)
+  only(SAT); s149(SAT); commitSetDayApproved(SAT, true); runOilPass(); log('149 published ' + dayApproved(SAT), SAT); const in149 = credit(R)
+  look('hunter', 'u142'); log('142 after 149 published', SAT); const both = credit(R)
+  sign(SAT); say('amend', commitPublishALDay(SAT)); runOilPass(); log('142 amended', SAT); const amended = credit(R)
+  commitUnpublish(SAT); commitUnpublish(SAT); runOilPass(); log('142 withdrew all; approved ' + dayApproved(SAT), SAT)
+  expect({ in149, both, amended }).toEqual({ in149: 'FO/auto', both: '', amended: '' })
+})
+it('O2 ALL AVAIL and Ranger, a 142 duty of the Saturday: Ranger alone moves', () => {
+  say('--- O2'); file({ u: 'u142', by: 'stiff', people: [{ p: 'allavail', by: 'stiff', at: 1 }, { p: R, by: 'stiff', at: 1 }] }); publish(SAT); log('142 published', SAT)
+  const was = { row: live(SAT).length, hunter: credit(H) }
+  go('u149', R); look('hunter', 'u142'); log('Ranger moved', SAT); const moved = { row: live(SAT).length, hunter: credit(H) }
+  sign(SAT); say('amend', commitPublishALDay(SAT)); runOilPass(); log('142 amended', SAT)
+  expect({ moved, amended: { row: live(SAT).length, hunter: credit(H) } }).toEqual({ moved: was, amended: was })
+})
+it('O3 a duty of two days, Friday his last with 142, Saturday 149’s: who credits the Saturday', () => {
+  say('--- O3'); file({ date: 'Jul 17', endDate: 'Jul 18' }); on(17); go('u149', R); expect([homeUnitOf(R, '2026-07-17'), homeUnitOf(R, ISO)]).toEqual(['u142', 'u149'])
+  look('saber', 'u142'); only(SAT); sign(SAT); commitSetDayApproved(SAT, true); runOilPass(); log('142 published Saturday', SAT); log('142 Friday', FRI); say('acc', own().acc ?? '')
+  look('kestrel', 'u149'); only(SAT); s149(SAT); commitSetDayApproved(SAT, true); runOilPass(); log('149 published ' + dayApproved(SAT), SAT); say('149 evidence', (daySnapOf(SAT, dayCurVer(SAT)) as any)?.d?.oilev?.inputs)
+  expect(credit(R)).toBe('FO/auto')
+})
+it('L1 Ranger and Hunter published; Hunter taken out by 142; Ranger moves; 149 retitles, deletes', () => {
+  say('--- L1'); file({ type: 'Meeting', title: 'Sync', date: 'Jul 17', oil: undefined, people: [{ p: R }, { p: H }] }); publish(FRI); log('published', FRI)
+  look('saber', 'u142'); writeInputs(() => { own().people = [{ p: R }] }); log('Hunter out', FRI)
+  go('u149', R); look('hunter', 'u142'); log('moved', FRI); const a = lst(FRI)
+  signInAs('kestrel'); enterSquadron('u149'); writeInputs(() => { own().title = 'Secret' }); look('hunter', 'u142'); log('149 retitled', FRI); const b = lst(FRI)
+  signInAs('kestrel'); enterSquadron('u149'); removeInput(own()); expect(own()).toBeUndefined(); look('hunter', 'u142'); log('149 deleted', FRI); const c = lst(FRI)
+  expect({ b, c }).toEqual({ b: a, c: a })
+})
+it('L2 142 itself deletes the meeting, then Ranger moves: the line', () => {
+  say('--- L2'); file({ type: 'Meeting', title: 'Sync', date: 'Jul 17', oil: undefined }); publish(FRI)
+  look('saber', 'u142'); removeInput(own()); look('hunter', 'u142'); log('142 deleted', FRI); const a = lst(FRI)
+  go('u149', R); look('hunter', 'u142'); log('then moved', FRI)
+  expect(lst(FRI)).toEqual(a)
+})
+it('L3 the move saved, 142 edits its Friday, the move taken back: the row', () => {
+  say('--- L3'); file({ type: 'Meeting', title: 'Sync', date: 'Jul 17', oil: undefined }); publish(FRI); const rows = live(FRI)
+  go('u149', R); look('saber', 'u142'); log('moved', FRI)
+  commitSchedVoid('test.edit', () => { (DAYS[FRI] as any).ground.push({ prog: 'BRIEF', str: '09:00', end: '10:00', who: H, more: [], rmks: '' }) }); log('142 edited its Friday', FRI)
+  go('u142', R); look('saber', 'u142'); log('taken back', FRI); say('acc', own().acc ?? '')
+  expect(live(FRI)).toEqual(rows)
+})
+```
