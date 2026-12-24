@@ -3,6 +3,8 @@
    leave has since been filed on the bid's hours (D4093), and nowhere else (D148). "Since" is one fact: the hours a record holds now that the
    SAME record did not hold at the step, everything done in between folded together (state/undo-wire.ts newerLeaveHours). So a leave his own
    Undo brought back is not newer, nor is one that stood all along and was only re-worded; leave filed, moved or made longer onto the hours is.
+   The other way round is asked the same: leave put back beside a bid refused SINCE the step is refused, beside one that stood refused before it
+   it goes back to where it was.
    state/undo-two-refusals.test.ts holds the plain case of two; leavewar/movestandard.test.ts the bid's own doors. */
 import { describe, expect, it } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
@@ -11,6 +13,9 @@ import { commitAs } from '../command/commit'
 import { INPUTS } from '../engine/inputs'
 import { changeAbsenceById, openDates, placeApproved, recordsAt, setCell } from '../leavewar/state/store'
 import { leaveInputsAt } from '../leavewar/sync'
+import { commitInput, draftOf } from '../ui/inputedit'
+import { me } from './perms'
+import { SESSION, setMe, setSession } from './auth'
 import { writeInputs } from './store'
 import { globalRedo, globalUndo } from '../undo'
 
@@ -118,5 +123,54 @@ describe('leave filed, moved or made longer onto the hours since still refuses i
     rangerDoes(() => filed('later', 'Later', 780, 840))
     expect(globalUndo().ok).toBe(false)
     expect(leaves()).toEqual(['Later'])
+  })
+})
+
+/* (24 Dec 26: every refused bid standing was taken for one refused since, so his own Undo, pressed at once, was refused, and every earlier
+   step was out of reach behind it. D4510 makes the pair common: "Dentist" refused beside "Bank", which stays approved) */
+describe('leave put back beside a bid that stood refused before the step goes back; beside one refused since, it does not (D148)', () => {
+  const PAIR: [string, number, number][] = [['Dentist', 480, 540], ['Bank', 600, 660]]
+  const bids = () => recordsAt(RANGER, MON).filter((r: any) => r.kind === 'request').map((r: any) => `${r.code} ${r.state} ${r.remarks}`).sort()
+  const at = () => leaveInputsAt(RANGER, MON).map((r: any) => `${r.remarks} ${r.s}`).sort()
+  /** Hunter, 142's other admin, at the same PC; Saber's Undo list is kept as it was (a sign-in through the page would empty it, D148) */
+  const hunterDoes = (f: () => void) => {
+    const was = SESSION, here = me()
+    setSession({ user: 'ad2', role: 'admin' } as any); setMe('prowler')
+    try { f() } finally { setSession(was); setMe(here) }
+  }
+  /** Saber himself, from another device (a decision that comes from there is not stamped in a test, so its words name nobody) */
+  const saberElsewhere = (f: () => void) => expect(commitAs({ type: 'lw.decide', scope: { module: 'lw' }, apply: f } as any, { actor: deriveActor(), origin: 'remote' })).toMatchObject({ ok: true })
+  const REFUSED = '*LL refused Dentist'
+  const drop = () => expect(changeAbsenceById(RANGER, MON, idOf('Bank'), 'removed')).toBeNull()
+  const later = () => { const r = his('Bank'); expect(commitInput(r, { ...draftOf(r), sTime: '13:00', eTime: '14:00' }, [RANGER])).toBe(true) }
+  it.each<[string, () => void, string[]]>([['deleted by mistake', drop, []], ['moved to 13:00 on the Inputs page', later, ['Bank 780']]])('Dentist refused, then Bank %s: Undo puts Bank back, Redo and Undo again go too', (_what, press, after) => {
+    approved(...PAIR); refuse('Dentist'); press(); expect([bids(), at()]).toEqual([[REFUSED], after])
+    expect(answer(globalUndo())).toEqual(GOES); expect([bids(), at()]).toEqual([[REFUSED], ['Bank 600']])
+    expect(answer(globalRedo())).toEqual(GOES); expect([bids(), at()]).toEqual([[REFUSED], after])
+    expect(answer(globalUndo())).toEqual(GOES); expect(answer(globalUndo()), 'and the refusal before it').toEqual(GOES); expect([bids(), at()]).toEqual([[], ['Bank 600', 'Dentist 480']])
+  })
+  it('an afternoon refused, then leave of 10:00 to 14:00: two Undos bring both back, two Redos refuse both again', () => {
+    approved(['Trip', 600, 660], ['School', 960, 1020]); expect(writeInputs(() => { his('Trip').e = 840 })).toBe(true); refuse('School'); refuse('Trip')
+    for (const left of [['Trip 600'], ['School 960', 'Trip 600']]) { expect(answer(globalUndo())).toEqual(GOES); expect(at()).toEqual(left) }
+    for (let i = 0; i < 2; i++) expect(answer(globalRedo())).toEqual(GOES)
+    expect([bids(), at()]).toEqual([['*LL refused Trip', 'LL* refused School'], []])
+    expect(answer(globalUndo())).toEqual(GOES); expect(at()).toEqual(['Trip 600'])
+  })
+  it('Hunter refuses Dentist BEFORE Bank is deleted: the Undo goes', () => {
+    approved(...PAIR); hunterDoes(() => refuse('Dentist')); drop()
+    expect(answer(globalUndo())).toEqual(GOES); expect([bids(), at()]).toEqual([[REFUSED], ['Bank 600']])
+  })
+  it('Hunter refuses Dentist AFTER Bank is deleted: the Undo is refused, and names him', () => {
+    approved(...PAIR); drop(); hunterDoes(() => refuse('Dentist'))
+    expect(answer(globalUndo())).toEqual([false, expect.stringMatching(/^Hunter refused a bid for Mon 20 Jul after your action — it can’t be undone now\./)])
+    expect([bids(), at()]).toEqual([[REFUSED], []])
+  })
+  it('Saber refuses Dentist from another device after Bank is deleted: refused too', () => {
+    approved(...PAIR); drop(); saberElsewhere(() => refuse('Dentist'))
+    expect(answer(globalUndo())).toEqual([false, expect.stringMatching(/^A bid was refused for Mon 20 Jul after your action/)])
+  })
+  it('Bank deleted, the Undo taken, and Hunter refuses Dentist before the Redo: nothing comes back beside it, so the Redo goes; the Undo of that is of his own step', () => {
+    approved(...PAIR); drop(); expect(globalUndo().ok).toBe(true); hunterDoes(() => refuse('Dentist'))
+    expect(answer(globalRedo())).toEqual(GOES); expect([bids(), at()]).toEqual([[REFUSED], []])
   })
 })

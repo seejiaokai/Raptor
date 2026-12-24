@@ -172,6 +172,21 @@ const foldChange = (net: Map<string, Change>, c: Change) => { const first = net.
 // Is it this day's own list, in the war in view? (The key alone does not say whose war it is.)
 const isDayList = (env: CommitEnvelope, c: Change, key: string) => c.collection === 'lw.cell' && c.id === key && (!env.stamp?.lw || env.stamp.lw === lwUnitNow())
 
+// Everything done since a step to this day's list and to the inputs, one net change a record.
+function doneSince(key: string, since: number): { inputs: Map<string, Change>; cell: Change | undefined } {
+  const stream = commandStream(), inputs = new Map<string, Change>(), cells = new Map<string, Change>()
+  let from = stream.length
+  while (from > 0 && stream[from - 1]!.seq > since) from--
+  for (let i = from; i < stream.length; i++) {
+    const env = stream[i]!
+    for (const c of env.changes) {
+      if (c.collection === 'inputs') foldChange(inputs, c)
+      else if (isDayList(env, c, key)) foldChange(cells, c)
+    }
+  }
+  return { inputs, cell: cells.get(key) }
+}
+
 // D4093's ONE FACT: the leave on these hours now that the SAME record did
 // not hold there at the step. Everything done since is folded to one net
 // change a record, as leaveConflict folds its own step. A refusal taken
@@ -179,19 +194,9 @@ const isDayList = (env: CommitEnvelope, c: Change, key: string) => c.collection 
 // moved or widened onto the hours does not. Leave no command wrote
 // (another tab) is not seen.
 function newerLeaveHours(key: string, hours: Win[], since: number): Win[] {
-  const stream = commandStream(), net = new Map<string, Change>(), cells = new Map<string, Change>()
-  let from = stream.length
-  while (from > 0 && stream[from - 1]!.seq > since) from--
-  for (let i = from; i < stream.length; i++) {
-    const env = stream[i]!
-    for (const c of env.changes) {
-      if (c.collection === 'inputs') foldChange(net, c)
-      else if (isDayList(env, c, key)) foldChange(cells, c)
-    }
-  }
-  const cell = cells.get(key)
+  const { inputs, cell } = doneSince(key, since)
   const newer: Win[] = []
-  for (const c of net.values()) {
+  for (const c of inputs.values()) {
     const day = leaveReplacements([c]).days.get(key)
     if (day) newer.push(...addedLeaveHours(day.after, day.before))
   }
@@ -280,7 +285,11 @@ function leaveConflict(changes: Change[], since: number, actor?: string): LeaveC
       const win = requestWin(bid.code)
       const clash = finalHours.filter(w => overlaps(w, win)).map(([a, b]): Win => [Math.max(a, win[0]), Math.min(b, win[1])])
       if (existing) {
-        if (addedLeaveHours(clash, standing).length) return leaveConflictWords(date, { action: 'refused', by: existing.decidedBy })
+        // …refused SINCE the step. One that stood refused on those hours before it stood beside this very leave (D4510:
+        // "Dentist" refused, "Bank" kept), and his own Undo puts "Bank" back where it was (D148).
+        const day = doneSince(key, since).cell
+        const stood = requests(day ? day.before : now).some(r => r.id === bid.id && r.state === 'refused' && !addedLeaveHours(clash, [requestWin(r.code)]).length)
+        if (!stood && addedLeaveHours(clash, standing).length) return leaveConflictWords(date, { action: 'refused', by: existing.decidedBy })
       } else {
         // Two leaves of one morning refused in turn: the step itself may bring
         // back leave on the bid's hours (its Undo), and the other leave may have
