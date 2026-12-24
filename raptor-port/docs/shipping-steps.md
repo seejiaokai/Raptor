@@ -184,7 +184,12 @@ lands on the short form, which names the section here. The rulings behind each l
   `cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
   Change nothing until it prints `SNAPSHOT TAKEN`. It sends this checkout as it is on disk, unsaved work too, on a spare
   public branch, and changes nothing in it. New code under `src/` and `scripts/` goes too. Any other new file goes only after
-  `git add`. Ignored files never go. It names the unsaved files it sends and the new ones it leaves out. What is sent
+  `git add`. Ignored files never go, nor do this branch's own files in `raptor-port/docs/img`,
+  `raptor-port/docs/handpass` and `raptor-port/docs/mock`, saved or not: GitHub's machine leaves those folders out, so no
+  test there can open them.
+  Run `src/powerapps/private-files.test.ts` on the PC: it lists git's files, and a send would show it the last commit shared
+  with `main` for those folders, not this branch.
+  It names the unsaved files it sends and the new ones it leaves out, those folders aside. What is sent
   stays public after the branch is deleted, so nothing private may be in a tracked file, a new code file or a test's
   output. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
   `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither

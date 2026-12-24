@@ -20,6 +20,12 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/tests-send-pictures-582 -->
+### CHAT 582: TEST SENDS STOP UPLOADING UNUSED SCREENSHOTS ([TESTS-SEND-PICTURES]): built, read, sent for real; waits for his "merge live" — written 25 Dec 26 — verify before use
+- **State:** nothing is half done. No app change, nothing on screen to look at. The measures, the reads and what was done with each find: `raptor-port/docs/superpowers/briefs/2026-12-24-tests-send-pictures-reads.md`.
+- **After "merge live":** the four merge steps; `main`'s own runs; one line to every running chat (D4401): a test send no longer uploads `docs/img`, `docs/handpass` or `docs/mock`; a chat gets this once it brings `main` in, chat 570 first (its sends were 1.15 GiB each); `private-files.test.ts` is run on the PC (`shipping-steps.md`). Then delete `D:/raptor-work/582` but for its written results, its worktree `trial` by `git worktree remove`.
+- **Rulings:** none new · **Limits raised (D3601):** the backlog 4120 to 4134 (where `main` stood), this file 285 to 291 · **Walk:** none, no app change · **Reads owed:** Astra's later read of the guide passage, [ASTRA-LATE-READS] · **Next chat number:** 583 · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/msq-faults-486 -->
 ### CHAT 552 (after 543, 539, 536 and 515) — the multi-squadron faults, crew lists, sign-off boxes and the input window's OIL questions: built, walked, read; `main` in; JOINED into the guard branch by chat 550, where the work goes on; this branch is finished but for merging with it — written 23 Dec 26, about 18:00 — verify before use
 - **Running notes, newest last:** `D:/raptor-work/552/state.md`, before it `D:/raptor-work/543/state.md`, before it `D:/raptor-work/539-msq/state.md`, `D:/raptor-work/536/state.md` and `D:/raptor-work/515/state.md`.
