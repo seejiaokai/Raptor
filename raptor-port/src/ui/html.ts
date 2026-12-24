@@ -26,7 +26,7 @@ import { UNIT } from '../engine/unitview'
 import { dayDrafts, curDraftId, isDraftVer, draftVerLabel } from '../engine/drafts'
 import { keyDay } from '../engine/keys'
 import { VCONF } from '../engine/rules'
-import { esc, escMsg, SBDAY, WFOCUS, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle, WARNOFF } from '../state/view'
+import { esc, escMsg, SBDAY, shownFocus, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle, WARNOFF } from '../state/view'
 import { shownWarns, hideTitle, hideKey } from '../engine/warnhide'
 import { canEditSched } from '../state/auth'
 import { mayReadMedicalOf, isMember } from '../state/perms'
@@ -1239,6 +1239,7 @@ function dayTraceHTML(di:any,pf:any){
        next day whose issued list the mark predates), the row is still drawn and simply does not jump */
     .filter((r:any)=>r.ix>=0||r.tdi==null||OFW);
   if(!rows.length)return '';
+  const wf=shownFocus();
   return `<div class="dwtrace">`+rows.map(({id,t,kind,tdi,ix}:any)=>{
     const cs=PEOPLE[id]?PEOPLE[id].cs:id;
     /* THE RUN ROW (owner, 5 Sep 26): the same box crew rest draws, saying
@@ -1247,7 +1248,7 @@ function dayTraceHTML(di:any,pf:any){
        breach on its own day, or is inert for next Monday. */
     if(kind==='RUN'){
       const r=t.run;
-      const onR=r.di!=null&&WFOCUS&&WFOCUS.di===r.di&&WFOCUS.ix===ix;
+      const onR=r.di!=null&&wf&&wf.di===r.di&&wf.ix===ix;
       const addrR=r.di!=null&&ix>=0?` data-wdi="${r.di}" data-wix="${ix}" data-wld="${di}" title="Jump to the day the run breaks"`
                             :r.di!=null?` title="As published — that day has changed since"`
                             :` title="Next week's Monday — load it to see the breach itself"`;
@@ -1268,7 +1269,7 @@ function dayTraceHTML(di:any,pf:any){
     const pan=t.fromKey?` data-wpd="${di}" data-wpk="${esc(t.fromKey)}"`:'';
     /* the active mark keys on the address the row CARRIES — the next day's
        warning — because that is what a click on it focuses */
-    const on=tdi!=null&&WFOCUS&&WFOCUS.di===tdi&&WFOCUS.ix===ix;
+    const on=tdi!=null&&wf&&wf.di===tdi&&wf.ix===ix;
     /* the forward (cross-week) trace carries no data-wdi: there is no
        warning on THIS week to focus — interactions.ts's `.witem[data-wdi]`
        branch simply never matches it, so a tap is inert rather than a
@@ -1313,7 +1314,7 @@ export function dayWarnHTML(di:any){
   /* When a puck is clicked the box narrows to that person's issues on this day
      — every other day they are flagged on opens the same way, so a cause that
      sits on the day before is right there next to the effect. */
-  const pf=PFOCUS&&PFOCUS.id;
+  const pf=PFOCUS&&PFOCUS.id, wf=shownFocus();
   /* THE "GOES AWAY / NEW ONCE SIGNED" DIFF (published-schedule flagging, §6/§14.5).
      On the WORKING view of a published day whose working copy diverges from the
      signed version, mark each warning the unpublished edit will ADD ("new once
@@ -1373,7 +1374,7 @@ export function dayWarnHTML(di:any){
     const ed=editMode()&&!PV;
     const row=({w,ix}:any)=>{
       const names=(w.who||[]).map((id:any)=>PEOPLE[id]?PEOPLE[id].cs:id).join(', ');
-      const on=WFOCUS&&WFOCUS.di===di&&WFOCUS.ix===ix, hid=!!w.off;
+      const on=wf&&wf.di===di&&wf.ix===ix, hid=!!w.off;
       return `<div class="witem ${w.sev}${on?' on':''}${hid?' hid':''}" data-wdi="${di}" data-wix="${ix}" title="${hid?'Hidden — it flags no puck and is not counted. ':''}Jump to the puck that caused this">`
         +`<span class="wbar"></span><span${ed?' class="wtx"':''}><span class="wcode">${esc(wlbl(WCODE[w.code]||w.code,di))}</span>`
         +`<b>${esc(names)}</b>${names?' — ':''}${escMsg(w.msg||'')}${hid?'':sigNew(w)}</span>`
@@ -1410,7 +1411,7 @@ export function dayWarnHTML(di:any){
      +goneW.map(goneRow).join('')
      +(pf&&PFOCUS.days.length>1
         ? `<div class="dwecho">${esc(cs)} is also flagged on ${esc(PFOCUS.days.filter((x:any)=>x!==di).map(dowShort).join(', '))}</div>`:'')
-     +(WFOCUS&&WFOCUS.di===di
+     +(wf&&wf.di===di
         ? `<div class="dwecho">The same aircrew are lit dashed on every other day they appear</div>`
           +`<button class="dwclear" data-dwclear="1">✕ ${pf?`Back to ${esc(cs)}’s issues`:'Clear focus'}</button>`:'')
      +`</div>`;
@@ -2949,12 +2950,13 @@ export function dayInfoHTML(di:any){
       +(nS('hard')?`<b class="hard">${nS('hard')} warning</b>`:'')
       +(nS('adv')?`<b class="adv">${nS('adv')} advisory</b>`:'')
       +(nS('note')?`<b class="note">${nS('note')} note</b>`:'')+`</div>`;
+    const wf=shownFocus();
     h+=`<div class="dwlist dip-list">`+dw.map(({w,ix}:any)=>{
       const names=(w.who||[]).map((id:any)=>PEOPLE[id]?PEOPLE[id].cs:id).join(', ');
       /* the active mark, same test as the week's rows — every surface that
          navigates says which row is lit (owner, 7 Aug 26; this panel and the
          cross-day row were the two that did not) */
-      const on=WFOCUS&&WFOCUS.di===di&&WFOCUS.ix===ix;
+      const on=wf&&wf.di===di&&wf.ix===ix;
       return `<div class="witem ${w.sev}${on?' on':''}${w.off?' hid':''}" data-adv="${di}.${ix}" title="${w.off?'Hidden — it flags no puck and is not counted. ':''}Jump to the puck that caused this">`
         +`<span class="wbar"></span><span><span class="wcode">${SEVWORD[w.sev]} · ${esc(wlbl(WCODE[w.code]||w.code,di))}</span>`
         +`<b>${esc(names)}</b>${names?' — ':''}${escMsg(w.msg||'')}</span></div>`;}).join('')+`</div>`;

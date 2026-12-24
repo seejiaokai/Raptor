@@ -11,9 +11,10 @@ import { loadVersionToWorkingCopy } from '../engine/drafts'
 import { computeInsights } from '../engine/insights'
 import { LINE_NOTES } from '../engine/reporting'
 import { validate, workingWarn } from '../engine/validate'
+import { accountsLoad, sessionFor, signIn } from '../state/accounts'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
-import { notify } from '../state/store'
-import { afterSchedMutate, DPREV, DWOPEN, setPage, VWORK, WARNOFF } from '../state/view'
+import { notify, resetSession } from '../state/store'
+import { afterSchedMutate, DPREV, DWOPEN, focusWarn, selDrop, setPage, VWORK, WARNOFF, WFOCUS } from '../state/view'
 import { boardWarnHTML } from './board'
 import { dayInfoHTML, dayPreviewHTML, viewDayHTML } from './html'
 import { $, BOARD, PAGES, W, WEEK, AL, board, caret, click, fill, key, leave, publish, schedPage, tick } from './schedpage-testkit'
@@ -171,5 +172,70 @@ describe('D4478 on a published day hiding one of the three makes nothing pending
     await store('VL IN TIME 09:00', 'RU IN TIME TBC'); await publish(); await press(WEEK, NONE)
     await act(async () => { DAYS[0].waves[0].formations[0].aircraft[0].rmks = 'NEW'; validate(); notify() }); await AL(); quiet()
     await press(WEEK, NONE); quiet(); expect(SCHED.als.length).toBe(1)
+  })
+})
+
+/* THE SECOND WALK'S FIND (24 Dec 26): a note pressed on Edit Schedule stayed the focus on View-only Sched, which does not show its line (D4476): every puck of the week greyed, and on a
+   day with no other issue nothing to say why and no "Clear focus". The pages are changed by their own tabs and the badge, as a person does */
+describe('D4476 a note pressed on Edit Schedule is no focus on a page that does not show its line', () => {
+  const VIEW = '#vWeek .day[data-day="0"]', tab = (p: string) => click($(`#topnav a[data-page="${p}"]`))
+  const line = (page: string, msg: string) => [...document.querySelectorAll<HTMLElement>(`${page} .witem`)].find(e => e.textContent!.includes(msg))
+  const start = async (...lines: string[]) => { await store(...lines); await act(async () => { selDrop(); notify() }); await openWeek() }
+  /* every puck of a week, and every box a warning may name (the wave's lines), with the light or the grey it wears; and the way out of a focus */
+  const look = (week: string) => [...document.querySelectorAll(`${week} .puck[data-person], ${week} [data-warnkey]`)].map(e => ['wfoc', 'echo', 'dim'].filter(c => e.classList.contains(c)).join('+')).join()
+  const dim = (week: string) => document.querySelectorAll(`${week} .puck.dim`).length, clear = (week: string) => document.querySelectorAll(`${week} [data-dwclear]`).length
+  const pressed = async (msg: string) => { await click(line(WEEK, msg)!); expect([line(WEEK, msg)!.classList.contains('on'), clear('#eWeek')], 'pressed on Edit Schedule').toEqual([true, 1]); expect(dim('#eWeek')).toBeGreaterThan(0) }
+  /* the same walk with the day's list open and nothing pressed: what View-only Sched is to look like */
+  const plain = async () => { await tab('viewsched'); const l = look('#vWeek'); expect(l.length).toBeGreaterThan(100); expect(clear('#vWeek')).toBe(0); await tab('editsched'); return l }
+
+  it.each(THREE)('%s: nothing lit or greyed for it on View-only Sched, a draft day and a published one, its Working draft too; back on Edit Schedule it is as it was', async (_n, msg, lines) => {
+    await start(...lines); const draft = await plain(); await pressed(msg); const edit = look('#eWeek')
+    await tab('viewsched'); expect([look('#vWeek'), clear('#vWeek')], 'a draft').toEqual([draft, 0])
+    await tab('editsched'); expect([look('#eWeek'), clear('#eWeek'), line(WEEK, msg)!.classList.contains('on')], 'back').toEqual([edit, 1, true])
+    await publish(); await start(...lines); const issued = await plain(); await pressed(msg)
+    await tab('viewsched'); expect([look('#vWeek'), clear('#vWeek')], 'published').toEqual([issued, 0])
+    await act(async () => { VWORK.add(0); notify() }); await tick()
+    try { expect(clear('#vWeek'), 'its Working draft').toBe(0); expect(document.querySelectorAll('#vWeek .puck.echo').length).toBe(0) } finally { VWORK.delete(0) }
+  })
+  it('a day whose only issues are notes: no puck of the week is greyed', async () => {
+    /* the day's lines without crew, and nothing else on it */
+    await act(async () => { const d = DAYS[0] as any; d.waves.length = 1; for (const f of d.waves[0].formations) for (const a of f.aircraft) { a.p = ''; a.w = '' }; for (const k of ['duties', 'ground', 'allday', 'sims']) if (Array.isArray(d[k])) d[k].length = 0; notify() })
+    await start('VL IN TIME 09:00', 'RU IN TIME TBC')
+    await click(line(WEEK, NONE)!); expect(dim('#eWeek')).toBeGreaterThan(0)
+    await tab('viewsched'); expect([dim('#vWeek'), document.querySelectorAll('#vWeek .puck.wfoc').length, clear('#vWeek')]).toEqual([0, 0, 0])
+  })
+  it('the admin\'s member view, by the badge: the same, and as it was once he is back', async () => {
+    await act(async () => { accountsLoad(); resetSession(sessionFor(signIn('ad', 'a'))); setPage('editsched'); notify() }); await tick()
+    await start('VL IN TIME 09:00', 'RU IN TIME TBC'); const want = await plain(); await pressed(NONE)
+    await click($('#roleBadge')); expect(document.querySelector('#page-viewsched')!.classList.contains('on')).toBe(true); expect([look('#vWeek'), clear('#vWeek')]).toEqual([want, 0])
+    await click($('#roleBadge')); await tab('editsched'); expect([clear('#eWeek'), line(WEEK, NONE)!.classList.contains('on')]).toEqual([1, true])
+  })
+  it('a man there picked and let go: his own light, then as with nothing pressed, and the note still pressed back on Edit Schedule', async () => {
+    await start('VL IN TIME 09:00', 'RU IN TIME TBC'); const want = await plain(); await pressed(NONE); await tab('viewsched')
+    const man = () => $('#vWeek .day[data-day="0"] .puck[data-person]'); await click(man()); expect(look('#vWeek')).not.toBe(want)
+    await click(man()); expect([look('#vWeek'), clear('#vWeek')], 'let go').toEqual([want, 0])
+    await tab('editsched'); expect([clear('#eWeek'), line(WEEK, NONE)!.classList.contains('on')]).toEqual([1, true])
+  })
+  /* never at fault, and held so: ✓ Done lets go of what was pressed on the board (setBoardDay), a note as any warning */
+  it.each(THREE)('%s: pressed on the board, then ✓ Done: let go, on Edit Schedule and on View-only Sched', async (_n, msg, lines) => {
+    await start(...lines); const want = await plain(); await board()
+    await click([...document.querySelectorAll<HTMLElement>('#schedBoard .wln')].find(e => e.textContent!.includes(msg))!); expect(LINE_NOTES.has(WFOCUS.code)).toBe(true)
+    await click($('#sbDone')); expect([WFOCUS, clear('#eWeek')]).toEqual([null, 0])
+    await tab('viewsched'); expect([look('#vWeek'), clear('#vWeek')]).toEqual([want, 0])
+  })
+  it('an ordinary warning pressed there is carried, as before', async () => {
+    await start('VL IN TIME 12:00', 'RU IN TIME TBC'); const want = await plain(); await pressed(ORDER)
+    await tab('viewsched'); expect([clear('#vWeek'), line(VIEW, ORDER)!.classList.contains('on')]).toEqual([1, true]); expect(look('#vWeek')).not.toBe(want)
+    await tab('editsched'); expect([clear('#eWeek'), line(WEEK, ORDER)!.classList.contains('on')]).toEqual([1, true])
+  })
+  it('no line there, nor in its day window, wears the note\'s mark by standing at the same place in the list, and one press on that line lights it', async () => {
+    await start('VL IN TIME 04:00', 'RU IN TIME TBC'); await tab('viewsched')
+    const first = document.querySelector<HTMLElement>(`${VIEW} .witem[data-wdi="0"]`)!, ix = +first.dataset.wix!, all = workingWarn().byDay[0].warns; await tab('editsched'); await pressed(NONE)
+    /* the note as the focus, its place in Edit Schedule's list that of another line on View-only Sched */
+    await act(async () => { Object.assign(WFOCUS, { ix }); notify() }); await tab('viewsched'); expect(all[ix].code).not.toBe('REPORT_UNRESOLVED')
+    const there = () => document.querySelector<HTMLElement>(`${VIEW} .witem[data-wdi="0"][data-wix="${ix}"]`)!
+    expect(document.querySelectorAll('#vWeek .witem.on').length).toBe(0); expect(rows(dayInfoHTML(0)).length).toBeGreaterThan(0); expect(el(dayInfoHTML(0)).querySelectorAll('.witem.on').length).toBe(0)
+    await click(there()); expect([there().classList.contains('on'), clear('#vWeek')]).toEqual([true, 1])
+    await act(async () => { focusWarn(0, ix); notify() }); expect(WFOCUS, 'the second press lets it go').toBeNull()
   })
 })

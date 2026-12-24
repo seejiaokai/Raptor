@@ -4553,6 +4553,14 @@ warning's own day keeps it lit, and **opening** the board (`SBDAY` null →
 `n`) never touches a week-set focus at all — that path is what lets a
 week-wide warning survive the board opening on some other day.
 
+**A focus is not carried to a page that does not show its line (24 Dec 26, D4476; `view.ts shownFocus`).** The three
+notes about how an In-time line is typed are on Edit Schedule and the board alone, so one pressed there is no focus on
+View-only Sched, for an admin, in his member view, on an issued day or its Working draft: nothing is lit or greyed for it,
+no line there wears its mark, and no `✕ Clear focus` is offered. An open day list still lights its own men, as it does
+with nothing pressed. `WFOCUS` is kept, so back on Edit Schedule the note is still pressed, as any warning is. Every
+reader that lights, greys, marks a line or offers the way out asks `shownFocus()`, never `WFOCUS`. Any other warning's
+focus is carried as before. Pinned: `ui/intimehide.test.tsx`.
+
 ## The B box, and the suggestion above it (owner, 6 Aug 26)
 
 The brief time is typed per formation (`f.br`, key `ff:di.gi.li.br`) on the
