@@ -508,6 +508,8 @@ function createGuard(io,letter,policy) {
   let context,checked,active,reason,message,personal=false,hops=0,epoch=0,closed=false
   // The code this guard closed its window with. Set once, with the close, never by a refusal.
   let failure
+  // The closing that this guard began when it tripped, for whoever closes the window after it (keepProfile).
+  let ending
   const routed=new WeakSet(),pending=new Set(),pages=new WeakSet()
   // D4352. In a first look the stop says once, at the moment it happens, that it is done with a request, and why:
   // 'refused' unsent with the refusal taken, 'signin' sent to a listed sign-in server, 'answered' with the answer
@@ -546,7 +548,7 @@ function createGuard(io,letter,policy) {
     interrupt()
     reason='UNROUTED'
     message='An unchecked request left the browser. Stop and tell the owner.'
-    void after(()=>context.close(),letter,io.closeFailures)
+    ending=after(()=>context.close(),letter,io.closeFailures)
   }
   function address(raw,full=false) {
     if(policy) {
@@ -1529,7 +1531,7 @@ function createGuard(io,letter,policy) {
   return {busy,attach,check,verifyPage:check,leave,finishPersonal,inventory:tracked(inventory),readings,
     act:tracked(act),operate:tracked(operate),readAction:tracked(readAction),capture:tracked(capture),
     approveConnection,hisClick,requestStates,readStates,compareInventory,
-    reason:()=>reason,message:()=>message,checkedHops:()=>hops,failed:()=>failure}
+    reason:()=>reason,message:()=>message,checkedHops:()=>hops,ending:()=>ending,failed:()=>failure}
 }
 
 // Delete by immutable identity, never by a prefix. Re-read before each step:

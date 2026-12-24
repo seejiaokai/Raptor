@@ -1072,6 +1072,16 @@ export function keepProfile(io,letter,context,guard) {
     // whether its first page is still there. Neither asks the browser anything.
     failed:guard.failed,open:()=>context.pages().includes(maker),
     async close(){
+      // D4526. The browser answers a second closing at once, while the first still runs. So the closing that a trip began is
+      // waited for first. After half a minute this goes on without it: the run's own words still come. Without a trip
+      // nothing is waited for.
+      const begun=guard.ending?.()
+      if(begun) {
+        const until=Date.now()+30000
+        let over=false
+        void begun.then(()=>{over=true})
+        while(!over&&Date.now()<until) await new Promise(resolve=>setTimeout(resolve,10))
+      }
       try {await context.close()}
       finally {if(table.get(letter)?.handle===handle) table.delete(letter)}
     }})
