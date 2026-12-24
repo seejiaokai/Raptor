@@ -108,7 +108,7 @@ lands on the short form, which names the section here. The rulings behind each l
 - Every stop that waits on him — the work done and his next step due, a question, an answer, a look or any other
   input — gets one `PushNotification`, whether or not he seems to be watching: one line, plainly, never for progress,
   never twice for the same work; an unattended run keeps its one at the end (D1097, D596).
-- **Right after a merge, start the shared live check in the background — never a watch of your own (D4552):**
+- **Right after a merge, start the shared live check in the background — never a watch of your own (D4555):**
   `node raptor-port/scripts/live-check.mjs <pull request>`. It reads every part the next bullet names, also for a merge
   of notes alone and one that leaves the app the same, and it always ends; wait for its finish notice, never poll it.
   `LIVE`: send the one notification below; if its Vercel part says BEHIND, report that and catch up as below.

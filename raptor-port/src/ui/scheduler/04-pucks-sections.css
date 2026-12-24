@@ -386,7 +386,7 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
 .intimes .itrow>.sb-grip{display:flex;font-family:inherit;font-size:13px;line-height:1;color:var(--ink-3);height:100%}
 .intimes .itrow>.sb-grip:hover{color:var(--accent)}
 .intimes .itrow.rowdrag>.sb-grip{color:var(--accent)}
-.intimes .reporting-feedback{grid-column:1 / -1;font-family:inherit;color:var(--hard);overflow-wrap:anywhere}
+.intimes .reporting-feedback{grid-column:1 / -1;font-family:inherit;color:var(--hard);overflow-wrap:anywhere;white-space:pre-line}
 .intimes .reporting-feedback:empty{display:none}
 .itx{background:none;border:0;color:var(--ink-3);cursor:pointer;font-size:11px;line-height:1;padding:2px 6px;border-radius:4px;user-select:none}
 .itx:hover{color:var(--hard);background:rgba(240,85,95,.12)}
