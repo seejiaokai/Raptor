@@ -133,7 +133,7 @@ and a fresh Astra session (D4003); results — the host reproduces every claimed
   If the player's call cannot be caught, C4 says "only 'never sent' could be tried".
 - **Each claimed limit is run again, fresh**, before it is written down.
 
-## 6. Round 1 — 14 tries (D4033; N1 first, D4305), in this order
+## 6. Round 1 — 14 tries (D4033; the small saving test, D4535, then N1, D4305), in this order
 
 **First milestone (Astra):** B and C signed in independently; one save verified; one refusal verified; one wrong
 destination refused by the stops. Then:

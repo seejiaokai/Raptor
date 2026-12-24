@@ -27,6 +27,8 @@
 | Way 2, the queue row with the database's own running number | Whether it is quicker than way 3. **It is built only if way 3 gives a wrong order, or its burst is "too slow" with the tables full** |
 
 ## 3. Before N1 can start
+**The small saving test comes first (his "a", 24 Dec 26, D4535).** N1's list is finished and put to him for his mark only once that test has shown which way of saving Raptor can use.
+
 - The accounts' check read by all four, and his sitting done. The tables' parts 4 to 6 built, read, and `tables make` ended `DONE` (a refused running number does not matter).
 - **The first milestone.** Step 0 shows a wrong destination refused, one save, one refusal, by the admin. D4305's reading (both ordinary accounts first) then holds only for the tries that use them: **the host rewrites it.**
 - The admin's daily allowance, 40,000 or 6,000 requests. The stop cannot read it: **the host, or he, looks up the licence.**

@@ -298,7 +298,7 @@ If 1 fails in both ways, N1 goes straight to its removal. He is told, and the ot
 2. A declared list for a whole block or burst. The guard matches every group against it: account, table, row id, exact version, order inside the group. Anything not on the list is refused unsent. A "slow down" reply stops the step.
 3. For the window way: a route for practice rows with the same proofs as the two save reviews it would replace, and his yes (question 1).
 
-**Before any row:** the first look done, the three tables made and their removal checked, the roles made, and the first milestone (both ordinary accounts, one save, one refusal, one wrong destination refused). Plan v2 wanted G1's measured rate before any seeding; N1 runs first, so step 0 measures it.
+**Before any row:** the small saving test done (D4535), the first look done, the three tables made and their removal checked, the roles made, and the first milestone (both ordinary accounts, one save, one refusal, one wrong destination refused). Plan v2 wanted G1's measured rate before any seeding; N1 runs first, so step 0 measures it.
 ## 10. Tests that must fail first, and what the readers attack
 **Failing tests, on a stand-in store, before any live run**
 1. A store that numbers saves at the start: the check says **fail**. One that numbers at landing: way 1 is reported as right, and ways 2 and 3 are still judged. The planted order uncaught: nothing in step 1 is shown.
