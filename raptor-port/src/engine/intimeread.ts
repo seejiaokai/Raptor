@@ -85,11 +85,12 @@ export type Activity='inTime'|'rally';
    says IN TIME (not the one inside RALLY AFTER IN TIME). `event`: only about a brief, a step or a take-off (D4458). `remark`: a
    formation's time that is surely another event's ("RU SIM 1020"). `aside`: its own time, with words that may be what the time is for
    ("RU BFM 1000", "RU 1130 LUNCH"; "RU 1000 DUE MEDICAL" looks the same): it counts, and the note tells of the wave's earlier one.
+   `whose`: those of its targets whose name does not stand plainly beside the time (`beside`). `spoke`: those it only speaks of ("LUNCH WITH RU 1130").
    `slip`: no time read, though one was typed (D4479): every `malformed` one, and those whose note waits ("RU IN TIME 7PM"). */
 export interface ReportingLine {
   index:number; text:string; clock:number|null; activities:Activity[];
   targets:string[]; immediate:boolean; malformed:boolean; slip:boolean;
-  time:Span|null; names:Span[]; says:boolean; event:boolean; rallyAfter:boolean; remark:boolean; aside:boolean;
+  time:Span|null; names:Span[]; says:boolean; event:boolean; rallyAfter:boolean; remark:boolean; aside:boolean; whose:string[]; spoke:string[];
 }
 /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take. "09:00VL IN TIME" too since D4319 (22 Dec 26), as
    "0900VL IN TIME" always was: it was lost with no note, and a line typed under it would have given VL its time (D4318) */
@@ -138,7 +139,10 @@ interface Tok extends Span {
   kinds:Kind[];                                         // IN TIME/BRIEF: the words that share one place
   half:boolean;                                         // a dash or a slash standing by itself: less of a stop than a comma
   idle:boolean|'maybe';                                 // a brief, a step or a take-off that is only talked of, and has no time
+  job:boolean;                                          // a formation's name with only a job, and that job's words (`jobs`)
 }
+/* a formation's own name: not OTHERS, nor one only spoken of or left out */
+const isOwn=(x?:Tok):x is Tok=>x?.k==='name'&&x.how==='own'&&!!x.cs;
 const SAYS=/(^|[^A-Za-z0-9]|\d(?:[HL]|\s?HRS?)?)IN[\s-]*TIME(?![A-Za-z])/gi,
   RALLY_AFTER=/(^|[^A-Za-z0-9])RALLY\s+AFTER\s+IN(?:[\s-]*TIME)?(?![A-Za-z])/gi, RALLY_AFTER_ONE=new RegExp(RALLY_AFTER.source,'i'),
   REPORT=/(^|[^A-Za-z0-9])(?:REPORT(?:S|ED|ING)?|SHOW(?:TIME)?|RALLY)(?![A-Za-z0-9])/gi, IN=/(^|[^A-Za-z0-9])IN(?![A-Za-z0-9])/gi, BY=/(?:[^A-Za-z0-9]|\b(?:AT|BY|NLT|NO LATER THAN)\b)*/iy,
@@ -171,7 +175,7 @@ const NOUN='(?:SIMS?|OFT|AMT|GYM|BREAKFAST|LUNCH|DINNER|SUPPER|MEDICAL|DENTAL|LE
   NOUN_AFTER=new RegExp('^(?:\\s*(?:HRS?|[HL])(?![A-Za-z]))?[^A-Za-z0-9]*'+NOUN+'(?![A-Za-z0-9])','i');
 /* …and words that say plainly that the in-time itself has changed, or how he comes, from the name to the time: his own time, and no note is needed
    ("RU DELAYED TO 1000", "RU ARRIVE 1000", "RU AFTER SIM 1000") */
-const COMES=new RegExp('^[^A-Za-z0-9]*(?:(?:IS|ARE|TO|WILL|NOW|BE|HAS|BEEN)\\s+)*(?:(?:'+MOVED+'|ARRIVES?|ARRIVING|COMES?|COMING)(?:\\s+(?:IN|BACK|NOW|TO|AT|BY|TILL|UNTIL))*|(?:BACK\\s+)?(?:FROM|AFTER)(?:\\s+(?!FOR(?![A-Za-z]))[A-Z0-9/-]+){0,2})[^A-Za-z0-9]*$','i');
+const COMES=new RegExp('^[^A-Za-z0-9]*(?:(?:IS|ARE|TO|WILL|NOW|BE|HAS|BEEN)\\s+)*(?:(?:'+MOVED+'|ARRIVES?|ARRIVING|COMES?|COMING)(?:\\s+(?:IN|NOW|TO|AT|BY|TILL|UNTIL))*|(?:BACK\\s+)?(?:FROM|AFTER)(?:\\s+(?!FOR(?![A-Za-z]))[A-Z0-9/-]+){0,2})[^A-Za-z0-9]*$','i');
 /* a formation given work to do, by the words straight after its name ("VL TO DO WX", "RU BRING NVG"): not one told to be in, or to report */
 const JOB=/^(?:[\s:()]|\b(?:WILL|PLS|PLEASE)\b)*(?:TO\s+(?!(?:BE|COME|ARRIVE|REPORT|SHOW|RALLY|IN|BRIEF|STEP)(?![A-Za-z]))[A-Z]|(?:DO(?:ES|ING)?|BRING|COLLECT|DRAW|CARRY|CHECK|PREP(?:ARE)?|SET[\s-]?UP|PRINT|GET|TAKE|HELP|COVER)(?![A-Za-z0-9]))/i;
 const TIGHT=/^\/$/, PAIRED=/^\s*(?:[/&]|AND|N)\s*$/i, PLUS=/^\s*(?:\+|PLUS)\s*$/i, RANGE=/^\s*(?:[-\u2013\u2014]|TO|OR|UNTIL|TILL)\s*$/i, SIDE=/^(?:[^A-Za-z0-9]|\b(?:AND|N|PLUS)\b)*$/i, SHIPS=/(?<![A-Za-z0-9])\d{1,2}\s*-?\s*SHIPS?(?![A-Za-z0-9])|\(\s*\d{1,2}\s*\)/gi, BLANK=/^\s+$/;
@@ -199,7 +203,7 @@ const tryAt=(s:string,i:number,late:boolean)=>{
 interface Marking { s:string; css:readonly string[]; names:Name[]; out:Tok[]; taken:Uint8Array }
 const free=({taken}:Marking,x:Span)=>{for(let i=x.at;i<x.end;i++)if(taken[i])return false;return x.end>x.at;};
 const put=(m:Marking,k:Kind,at:number,end:number,x:Partial<Tok>={})=>{
-  const t:Tok={k,at,end,min:null,runs:[],mins:[],colon:false,old:false,even:false,cs:'',gid:0,how:'own',but:[],kinds:[k],half:false,idle:false,...x};
+  const t:Tok={k,at,end,min:null,runs:[],mins:[],colon:false,old:false,even:false,cs:'',gid:0,how:'own',but:[],kinds:[k],half:false,idle:false,job:false,...x};
   m.taken.fill(1,at,end); m.out.push(t); return t;
 };
 const putAll=(m:Marking,k:Kind,xs:Span[])=>{for(const x of xs)if(free(m,x))put(m,k,x.at,x.end);};
@@ -217,8 +221,54 @@ function words(s:string,css:readonly string[]):Tok[]{
   for(let i=0;i<s.length;i++)if(/\d/.test(s[i]!)&&!(i&&/[A-Za-z0-9]/.test(s[i-1]!))){const e=upTo(DATE,s,i);if(e>0&&free(m,{at:i,end:e})){put(m,'small',i,e);i=e;}}
   putAll(m,'small',found(LABELS,s));
   markTries(m); markRest(m);
-  return pairs(idle(grouped(m),s),s);
+  return jobs(whereNotWhen(pairs(idle(grouped(m),s),s),s),s);
 }
+/* IN after a time, with a word straight after it, says where and not when: "RU FROM 1100 IN SIM" */
+function whereNotWhen(row:Tok[],s:string):Tok[]{
+  row.forEach((t,i)=>{
+    const nx=row[i+1]; if(t.k!=='report'||t.kinds.length>1||!/^IN$/i.test(s.slice(t.at,t.end))||row[i-1]?.k!=='time'||nx?.k!=='word')return;
+    if(!USUAL.test(s.slice(nx.at,nx.end))&&BLANK.test(s.slice(t.end,nx.at)))t.k='small';
+  });
+  return row;
+}
+/* A NAME WITH ONLY A JOB (D4473; the plan's section 19). The line is parted at its stops. A part with a formation's name and other words,
+   and no time, no IN TIME, no REPORT and no brief, gives that formation something to do: "VL TO DO WX", "RU LINEUP CARDS", in any words.
+   It wants no time: left without one it is no fault of a reading (`shareOne`), and where the line gives the wave a time it takes no other
+   formation's (`gather`). But a time alone in the next part is that name's own: "RU LATE, 1000". */
+function jobs(row:Tok[],s:string):Tok[]{
+  const parts:Tok[][]=[[]]; row.forEach((t,i)=>{if(t.k==='stop')parts.push([]);else{if(jobBegins(row,s,i))parts.push([]);parts.at(-1)!.push(t);}});
+  const says=(p:Tok[])=>p.some(x=>x.k==='time'||x.k==='in'||x.k==='report'||x.k==='event'), timeAlone=(p?:Tok[])=>!!p&&p.some(x=>x.k==='time')&&p.every(x=>x.k==='time'||x.k==='small');
+  const job=parts.map((p,i)=>p.some(isOwn)&&p.some(x=>x.k==='word')&&!says(p)&&!timeAlone(parts[i-1])&&!timeAlone(parts[i+1]));
+  /* "WX BY VL" is VL's job as "VL WX" is */
+  for(const p of parts)if(!says(p)&&!p.some(isOwn)&&p.some(x=>x.k==='word'))for(const x of p)if(x.k==='name'&&x.how==='guest'&&/(?:^|[^A-Za-z0-9])BY\s+$/i.test(s.slice(0,x.at)))x.job=true;
+  if(!job.some(Boolean))return row;
+  const wave=givesWave(row,parts), timed=new Set(parts.filter(says).flat()); let gid=Math.max(...row.map(t=>t.gid));
+  parts.forEach((p,i)=>{
+    if(!job[i])return; const names=p.filter(isOwn), beside=i>0&&job[i-1]?parts[i-1]!.find(isOwn)?.gid??0:0;
+    for(const x of p)if(x.k==='word'||isOwn(x))x.job=true;
+    /* jobs side by side are one group ("VL WX, RU NOTAMS, IN TIME 0900" is both's); one in a list with a name that has a time leaves it
+       where the wave has a time too ("0900 ALL. 1100 TG. RU TO DO WX") */
+    if(beside)names.forEach(x=>{x.gid=beside;});
+    else if(wave&&names.some(x=>row.some(y=>y.k==='name'&&y.gid===x.gid&&timed.has(y)))){gid++;names.forEach(x=>{x.gid=gid;});}
+  });
+  return row;
+}
+/* where a stop is left out: work told straight after a time that has its own formation straight before it, at the head of its part, is the
+   next name's job: "IN TIME 0900, RU 1000 VL TO DO WX". With no stop before RU either, the 10:00 may be VL's, and the note says so (`beside`) */
+function jobBegins(row:readonly Tok[],s:string,i:number):boolean{
+  const n=row[i], t=row[i-1], own=row[i-2]; if(!isOwn(n)||t?.k!=='time'||t.min==null||!isOwn(own)||own.gid===n.gid)return false;
+  let last=i; while(row[last+1]?.k==='name'&&row[last+1]!.gid===n.gid)last++;
+  const head=row[row.findIndex(x=>x.gid===own.gid)-1]; return (!head||head.k==='stop')&&JOB.test(s.slice(row[last]!.end));
+}
+/* the line has a time for the wave: one in a part that names no formation, or with none beside it, only small words and IN TIME between
+   ("0900H: IN TIME / 1000 RU / VL TO DO WX") */
+function givesWave(row:readonly Tok[],parts:readonly Tok[][]):boolean{
+  const pass=(x:Tok)=>x.k==='small'||x.k==='in'||x.k==='report'||x.k==='plus', held=(xs:readonly Tok[])=>{const x=xs.find(y=>!pass(y));return x?.k==='event'||isOwn(x);};
+  return parts.some(p=>p.some(x=>x.k==='time'&&x.min!=null)&&!p.some(x=>x.k==='event'||isOwn(x)))
+    ||row.some((t,i)=>t.k==='time'&&t.min!=null&&!held(row.slice(0,i).reverse())&&!held(row.slice(i+1)));
+}
+/* the line names this formation, and only to give it a job */
+const onlyJob=(row:readonly Tok[],c:string)=>{const all=row.filter(x=>x.k==='name'&&x.cs===c.toUpperCase()), own=all.filter(isOwn), its=own.length?own:all;return its.length>0&&its.every(x=>x.job);};
 /* the formations' names and how the line speaks of each, IN TIME, OTHERS, and figures typed against a name */
 function markNames(m:Marking){
   const {s,css,names}=m, afters=found(RALLY_AFTER,s);
@@ -237,6 +287,12 @@ function markNames(m:Marking){
   for(const x of found(glued,s))if(free(m,x)){
     const end=upTo(FIGURES,s,x.end);
     put(m,'name',x.at,x.end,{cs:x.word}); put(m,'time',x.end,end,{runs:[{at:x.end,end}],mins:[null]});
+  }
+  /* …and so are figures with a name typed against their end: "VL IN TIME 0900RU 1000", "0900VL 1000 RU". The name keeps its own meaning */
+  const against=new RegExp('(^|[^A-Za-z0-9:.])((?:\\d{1,2}:\\d{2}|\\d{3,4})[HL]?)('+[...css].sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![A-Za-z0-9])','gi');
+  for(const x of [...s.matchAll(against)]){
+    const at=x.index!+x[1]!.length, mid=at+x[2]!.length, end=mid+x[3]!.length; if(!free(m,{at,end}))continue;
+    put(m,'time',at,mid,{runs:[{at,end:mid}],mins:[null]}); put(m,'name',mid,end,{cs:x[3]!.toUpperCase()});
   }
 }
 /* "ALL BUT RU IN TIME 0930", "0930 ALL EXCEPT RU": everyone, with RU left out, is one mark, as OTHERS is. But where a time stands
@@ -258,9 +314,11 @@ function markTimes(m:Marking){
     const x=times[i]!, t=put(m,'time',x.at,x.end,{min:x.min,mins:[x.min],runs:[x],old:OLD.test(s.slice(0,x.at))});
     for(;times[i+1];i++){
       const nx=times[i+1]!, gap=s.slice(t.end,nx.at), between=/^\s*(?:AND|&)\s*$/i.test(gap)&&/BETWEEN\s*$/i.test(s.slice(0,x.at));
-      /* "VL 0900 - 1000 RU" is no stretch: the second is the next formation's */
-      const theirs=out.some(n=>n.k==='name'&&n.at>=nx.end&&/^(?:[^A-Za-z0-9]|\bFOR\b)*$/i.test(s.slice(nx.end,n.at))&&out.some(b=>b.k==='name'&&b.end<=t.at&&b.cs!==n.cs));
-      const range=RANGE.test(gap)&&!t.old&&!(theirs&&/\s[-\u2013\u2014]\s/.test(gap))&&later(nx.min,t.min);
+      /* "VL 0900 - 1000 RU" is no stretch: the second is the next formation's. Nor is "IN TIME 0900 - 1000 RU", the first being the wave's own by the word
+         straight before it (looked for in the few characters there, for a pasted page) */
+      const wave=/[^A-Za-z0-9](?:IN(?:[\s-]*TIME)?|REPORT|SHOW|ALL)[^A-Za-z0-9]*$/i.test((' '+s).slice(Math.max(0,x.at-24),x.at+1));
+      const theirs=/^\s*(?:ALL|EVERYONE)(?![A-Za-z])/i.test(s.slice(nx.end))||out.some(n=>n.k==='name'&&n.at>=nx.end&&/^(?:[^A-Za-z0-9]|\bFOR\b)*$/i.test(s.slice(nx.end,n.at))&&(wave||out.some(b=>b.k==='name'&&b.end<=t.at&&b.cs!==n.cs)));
+      const range=RANGE.test(gap)&&!t.old&&!(theirs&&/\s(?:[-\u2013\u2014]|OR)\s/i.test(gap))&&later(nx.min,t.min);
       if(!range&&!TIGHT.test(gap)&&!between&&!runs.has(nx))break;
       m.taken.fill(1,t.end,nx.end); t.end=nx.end; t.runs.push(nx); t.mins.push(nx.min); if(TIGHT.test(gap))t.even=true;
     }
@@ -320,9 +378,11 @@ function markRest(m:Marking){
 /* names side by side are one group, a count of ships beside either no matter ("4 SHIP VL / 2 SHIP RU"); words joined by / & or AND share one place ("IN TIME/BRIEF"), a + only before IN TIME */
 function grouped({s,out}:Marking):Tok[]{
   let gid=0, last:Tok|null=null, lead:Tok|null=null; const row:Tok[]=[];
+  /* a name past a spaced dash or slash with an in-time straight after it is no list with one after BY: "WX BY VL / RU IN TIME 1000" */
+  const ownTime=(t:Tok,by:string)=>/\s[/\u2013\u2014-]\s/.test(by)&&['time','in','report'].includes(out.find(x=>x.at>=t.end&&x.k!=='small')?.k??'');
   for(const t of out){
     if(t.k==='name'){
-      const by=last?s.slice(last.end,t.at).replace(SHIPS,''):'', on=!!last&&SIDE.test(by)&&last.how!=='rest'&&t.how!=='rest'&&(last.how==='own'||!/[,;.)]/.test(by));
+      const by=last?s.slice(last.end,t.at).replace(SHIPS,''):'', on=!!last&&SIDE.test(by)&&last.how!=='rest'&&t.how!=='rest'&&(last.how==='own'||(!/[,;.)]/.test(by)&&!(last.how==='guest'&&ownTime(t,by))));
       t.gid=on?last!.gid:++gid; if(on&&t.how==='own')t.how=last!.how; last=t;
     }
     if(t.k==='in'||t.k==='report'||t.k==='event'){
@@ -379,7 +439,7 @@ function pairs(row:Tok[],s:string):Tok[]{
    4 where a list of names is broken, 3 where something is left over, 2 where it makes no sense, 1 where it only reads unevenly. The example is of the fault itself. */
 const FAULTS={
   list:4,     // names in a list are parted where the second has no time of its own beside it ("IN TIME 0900 VL AND RU, SIM 1020")
-  loose:3,    // a name is left with no time
+  loose:3,    // a name is left with no time, unless it has only a job (`jobs`)
   unused:3,   // an IN TIME, a REPORT, a BRIEF, a STEP or a T/O is left with no time
   bare:3,     // a time is left with no words, or a brief is given to a time that is over
   colon:3,    // a time is parted from the words its colon or its FOR points to ("0900H: VL", "0900 FOR VL")
@@ -443,7 +503,7 @@ const CLOSE=3, WAYS=24, STATES=300, PAGE=12;
 /* what the next part must know of those before it: whom the line speaks of, who has an in-time, was the last a brief's, does a
    list of a brief's times run on ("BRIEF VL 1020 RU 1120") */
 interface Way { cost:number; parts:Part[]; of:string[]; got:string[]; ev:boolean; list:boolean }
-const opensLine=(s:string,row:Tok[])=>{const t=row.find(x=>x.k==='time');return !!t&&t.min!=null&&OPENS.test(s.slice(0,t.at));};
+const opensLine=(s:string,row:readonly Tok[])=>{const t=row.find(x=>x.k==='time');return !!t&&t.min!=null&&OPENS.test(s.slice(0,t.at));};
 /* the lightest of all the ways: names after their times or before them, and a take-off that may be only talked of read so or not */
 function share(s:string,row:Tok[],css:readonly string[]):Shared{
   const turn=opensLine(s,row), light=(r:Tok[],was?:Shared)=>[turn,!turn].reduce<Shared|undefined>((w,after)=>{const x=shareOne(s,r,css,after,turn)[0]!;return w&&w.cost<=x.cost?w:x;},was)!;
@@ -459,8 +519,8 @@ function closeWays(s:string,row:Tok[],css:readonly string[],won:Shared):Shared[]
    small words, brackets and a count of its jets ("0900 VL, RU (2) 1000"), or the word that says what that time is ("RU WX IN TIME 1000").
    More of the list, or that word, may follow past a stop only where the names are parted at a stronger one: "0900 VL. RU AND TG, IN TIME
    1000" is parted before RU, "0900 VL, RU, TG 1100" before TG. A full stop or a semicolon ends a list: "1000 RU. TG SIM 1100" */
-function partsList(s:string,g:readonly Tok[],b:number):boolean{
-  const own=endsList(s,g); if(own>=0&&b>=own)return g.slice(own,b).some(x=>x.k==='name');
+function partsList(s:string,g:readonly Tok[],b:number,after:readonly Tok[]):boolean{
+  const own=endsList(s,g,after); if(own>=0&&b>=own)return g.slice(own,b).some(x=>x.k==='name');
   const i=g.findIndex((x,k)=>k>=b&&x.k==='name'), n=g[i], was=g.slice(0,b).filter(x=>x.k==='name').at(-1); if(!n||was?.gid!==n.gid)return false;
   const rest=g.slice(i+1).filter(x=>!bracket(s,x)), strength=(x?:Tok)=>x?.k!=='stop'?0:s.charAt(x.at)===','?1:x.half?2:3;
   const what=rest.findIndex(x=>x.k==='in'||x.k==='report'||x.k==='event'), more=rest.map(x=>x.k==='name'&&x.gid===n.gid).lastIndexOf(true), last=Math.max(what,more);
@@ -471,9 +531,11 @@ function partsList(s:string,g:readonly Tok[],b:number):boolean{
   return what<0&&strength(g[b-1])<3&&rest.slice(last+1).some(x=>x.k==='word'||x.k==='plus'||x.k==='stop');
 }
 /* …but the last of the list, past a stop, whose words run on to the next time, has that time, whichever side of the first name its own stands on: "0900
-   VL, RU ACM 1000" as "VL 0900, RU ACM 1000". Not where they end in another event's noun ("0900 VL, RU SIM 1020"). Where its part begins; -1: none */
-function endsList(s:string,g:readonly Tok[]):number{
+   VL, RU ACM 1000" as "VL 0900, RU ACM 1000". Not where they end in another event's noun ("0900 VL, RU SIM 1020"), nor where another formation's name
+   stands straight after that time ("0900 VL, RU ON WX 1000 TG"). `after`: the words after that time. Where its part begins; -1: none */
+function endsList(s:string,g:readonly Tok[],after:readonly Tok[]):number{
   const z=g.map(x=>x.k).lastIndexOf('name'), n=g[z], tail=g.slice(z+1).filter(x=>!bracket(s,x)); if(!n||!tail.some(x=>x.k==='word')||!tail.every(x=>x.k==='word'||x.k==='small'))return -1;
+  const nx=after.find(x=>x.k!=='small'); if(isOwn(nx)&&nx.gid!==n.gid)return -1;
   const a=g.slice(0,z).map(x=>x.k==='stop'&&!bracket(s,x)).lastIndexOf(true);
   return a>0&&g.slice(0,a).some(x=>x.k==='name'&&x.gid===n.gid)&&!NOUN_BEFORE.test(s.slice(n.end,g.at(-1)!.end))?a+1:-1;
 }
@@ -495,6 +557,12 @@ function partsWord(s:string,g:readonly Tok[],b:number):boolean{
   let z=b-1; while(z>=0&&!joinsOn(s,g,z))z--;
   const left=g.slice(z+1,b); return z>=0&&left.some(x=>x.k==='word')&&left.every(x=>x.k==='word'||x.k==='small')&&g.slice(b).every(x=>x.k==='small');
 }
+/* A TIME BESIDE ONE FORMATION'S OWN NAME IS NEVER ANOTHER'S: whose it is, where one formation opens the time's part of the line and stands there alone with
+   it: "IN TIME 0900, VL ACM 1000, RU" has 10:00 beside VL. `g`: the words before the time */
+function hisTime(s:string,g:readonly Tok[],first:boolean):Tok|null{
+  const stop=g.map(x=>x.k==='stop'&&!bracket(s,x)).lastIndexOf(true); if(stop<0&&!first)return null;
+  const part=g.slice(stop+1).filter(x=>x.k!=='small'), n=part[0]; return isOwn(n)&&part.every(x=>x.k==='word'||(x.k==='name'&&x.gid===n.gid))?n:null;
+}
 /* where the words between two times may be divided: at a stop, before a remark joined on by a + or WITH, before a name or a word that says
    what a time is (its small words with it), or at either end */
 function places(s:string,g:Tok[]):number[]{
@@ -512,7 +580,8 @@ function places(s:string,g:Tok[]):number[]{
 function shareOne(s:string,row:Tok[],css:readonly string[],after:boolean,turn:boolean,most?:number):Shared[]{
   const T=row.filter(t=>t.k==='time'), gaps:Tok[][]=[[]]; for(const t of row)if(t.k==='time')gaps.push([]);else gaps.at(-1)!.push(t);
   const n=T.length, owners=row.filter(t=>t.k==='name'&&t.how==='own'), lone=n===1||new Set(owners.map(t=>t.gid)).size===1;
-  const seen=new Set(owners.map(t=>t.cs)), everyone=css.length>1&&css.every(c=>seen.has(c.toUpperCase()));
+  /* a formation with only a job is not one the line puts in: "0900H: IN TIME, RU 1000, VL TO DO WX" does not name everyone */
+  const seen=new Set(owners.filter(t=>!t.job).map(t=>t.cs)), everyone=css.length>1&&css.every(c=>seen.has(c.toUpperCase()));
   const spots=gaps.map((g,i)=>i===0?[0]:i===n?[g.length]:places(s,g)), pres=new Map<string,Side>();
   const preOf=(i:number,b:number)=>{const key=i+':'+b;let x=pres.get(key);if(!x){x=side(s,gaps[i]!.slice(b).reverse(),null,false,false);pres.set(key,x);}return x;};
   // eslint-disable-next-line react-doctor/js-set-map-lookups -- the callsigns of one wave, a handful
@@ -520,6 +589,11 @@ function shareOne(s:string,row:Tok[],css:readonly string[],after:boolean,turn:bo
   /* one time with its words, from place a in the gap before it to place b in the gap after: what it is, and the points against it */
   const part=(i:number,a:number,b:number,w:Way):{p:Part,cost:number}=>{
     const t=T[i]!, g=gaps[i+1]!, F=FAULTS; let pre=preOf(i,a), post=side(s,g.slice(0,b),pre,true,lone), c=0;
+    /* past a stop, a name with only a job gives way to the name straight beside the time: "VL TO DO WX, 1000 RU, IN TIME 0900" */
+    if(pre.stops>0&&pre.names.length>0&&pre.names.every(x=>x.job)){
+      const without={...pre,names:[],stops:Math.max(0,pre.stops-1),loose:[...pre.names,...pre.loose]}, its=side(s,g.slice(0,b),without,true,lone), nx=g.find(x=>x.k!=='small');
+      if(its.names.length>0&&!its.stops){pre=without;post=its;} else if(isOwn(nx)&&!nx.job)c+=F.loose;   // it is left to the next time
+    }
     /* "VL IN TIME, 1020H: MASS BRIEF", "VL IN TIME 1 HR BEFORE 1020 BRIEF": a stop, or words between, part the words before from a
        time whose own words stand right after it */
     const far=pre.what?.k==='in'&&gaps[i]!.slice(a).some(x=>x.at>pre.what!.at&&(x.k==='word'||x.k==='plus'||(x.k==='small'&&/^(?:FOR|BY|TO|LATER(?!\s+THAN))(?![A-Za-z])/i.test(s.slice(x.at)))));
@@ -528,8 +602,9 @@ function shareOne(s:string,row:Tok[],css:readonly string[],after:boolean,turn:bo
       const alone=side(s,g.slice(0,b),null,true,lone);
       if(alone.what?.k==='event'&&!alone.weak){pre={...pre,what:null,names:[],stops:0,words:0,marks:false,loose:[...[...pre.names,pre.what].sort((x,y)=>y.at-x.at),...pre.loose]};post=alone;}
     }
+    if(post.names.length>0&&post.stops>0&&hisTime(s,gaps[i]!,i===0))c+=F.list;
     const what=post.what, names=[...pre.names,...post.names], isIn=what?.k!=='event'&&!t.old;
-    for(const x of [...pre.loose,...post.loose])c+=x.k==='name'?F.loose:F.unused;
+    for(const x of [...pre.loose,...post.loose])c+=x.k!=='name'?F.unused:x.job?0:F.loose;
     c+=F.unused*(pre.spare+post.spare)+F.apart*(pre.stops+post.stops);
     if(t.old){if(what?.k==='event')c+=F.bare;}
     else if(!names.length&&!what)c+=t.min==null?1:post.words?F.remark:F.bare;
@@ -543,7 +618,7 @@ function shareOne(s:string,row:Tok[],css:readonly string[],after:boolean,turn:bo
       const its=what?.k==='event'&&what.at>t.at&&!(names.length>0&&later(nt.min,t.min))&&!/(?:\bAT|:)\s*$/i.test(gap), beyond=gaps[i+2]!.find(x=>x.k!=='small');
       if(b===g.length&&BESIDE.test(gap)&&!(its&&!!beyond&&beyond.k!=='stop'&&beyond.k!=='plus'))c+=F.beside;
       if(!what&&nx.what?.k==='event'&&later(t.min,nt.min))c+=F.order;
-      if(partsList(s,g,b)||(isIn&&!pre.names.length&&!allSaid(s,row,t)&&leavesList(s,g,b)))c+=F.list; if(partsWord(s,g,b))c+=F.apart;
+      if(partsList(s,g,b,gaps[i+2]!)||(isIn&&!pre.names.length&&!allSaid(s,row,t)&&leavesList(s,g,b)))c+=F.list; if(partsWord(s,g,b))c+=F.apart;
     }
     if(isIn&&names.length){ if(!(w.list&&!what)&&have(names.map(x=>x.cs),w.got))c+=F.nobody; }
     else if(isIn){
@@ -586,9 +661,11 @@ interface Item { at:number; sort:'in'|'event'|'old'|'late'|'none'; t:Tok|null; w
   comes:boolean;                                        // the words between its name and it say plainly that it is his own (`COMES`)
   another:boolean;                                      // a thing's, and the noun straight at it says it is surely another event's (`NOUN`)
   noun:boolean;                                         // such a noun stands before it, but past a stop: "RU SIM, 1020"
+  apart:boolean;                                        // words stand between its name and it, past a stop or in brackets too, or are tied on before the two: "RU SIM CHANGED, NOW 1100", "RU (ACM) 1000", "SIM (RU 1000)"
+  on:'usual'|'other'|null;                              // the words straight after it, in brackets or past a dash too: only the usual job ("RU 1000 TO DO WX"), or others, which may be what it is for ("RU 1000 (ACM)")
   whole:'all'|'says'|'bare'|null }                      // it could be the whole wave's: everyone is with it, or it says IN TIME, or it has no words
 function mean(s:string,row:Tok[],{parts,gaps,cuts}:Shared):Item[]{
-  const items:Item[]=[], none={sort:'none',t:null,what:null,ahead:false,opens:false,plain:false,wordy:false,busy:false,thing:false,first:false,comes:false,noun:false,another:false,whole:null} as const;
+  const items:Item[]=[], none={sort:'none',t:null,what:null,ahead:false,opens:false,plain:false,wordy:false,busy:false,thing:false,first:false,comes:false,noun:false,another:false,apart:false,on:null,whole:null} as const;
   const starts=(toks:readonly Tok[],to:number)=>toks.find(t=>t.k!=='stop'&&t.k!=='plus'&&!(t.k==='small'&&/^(?:AND|N|THEN|BUT)$/i.test(s.slice(t.at,t.end))))?.at??to;
   /* words left with no time: a formation and its IN TIME ("RU IN TIME", still to be filled in), one item each */
   const loose=(toks:Tok[],within:readonly Tok[])=>{
@@ -608,21 +685,34 @@ function mean(s:string,row:Tok[],{parts,gaps,cuts}:Shared):Item[]{
     const names=[...pre.names,...post.names], lead=g.slice(0,what&&what.at<t.at?g.indexOf(what):g.length), after=gaps[i+1]!.slice(0,cuts[i+1]??gaps[i+1]!.length), text=(x:Tok)=>s.slice(x.at,x.end), others=(x:Tok)=>(x.k==='word'&&!EVERY.test(text(x)))||/^(?:LATEST|EARLIEST|NOW|ONLY)$/i.test(text(x));
     /* the wave's own: ALL, EVERYONE or WAVE stands with it, or it says IN TIME and is for nothing else ("SIM IN TIME 0930", "IN TIME 0930
        FOR SIM"). A REPORT, a RALLY or an IN BY after a formation's in-time is that formation's next step */
-    const near=lead.slice(lead.map(x=>x.k).lastIndexOf('stop')+1), everyone=[...near,...own,...after].some(x=>EVERY.test(text(x))), busy=!what&&[...near,...own,...after].some(x=>x.k==='word'&&!USUAL.test(text(x))), other=near.some(others)||(!!what&&what.at<t.at&&/^[^A-Za-z0-9]*FOR\s/i.test(s.slice(what.end,t.at))&&own.some(others))||/^\s*(?:HRS?|[HL])?\s*FOR\s/i.test(s.slice(t.end))&&after.some(others);
+    const near=lead.slice(lead.map(x=>x.k).lastIndexOf('stop')+1), everyone=[...near,...own,...after].some(x=>EVERY.test(text(x))), busy=!what&&[...near,...own,...after].some(x=>x.k==='word'&&!x.job&&!USUAL.test(text(x))), other=near.some(others)||(!!what&&what.at<t.at&&/^[^A-Za-z0-9]*FOR\s/i.test(s.slice(what.end,t.at))&&own.some(others))||/^\s*(?:HRS?|[HL])?\s*FOR\s/i.test(s.slice(t.end))&&after.some(others);
     /* the words that lead to it: those between it and its name, or before it with no stop between, the names taken out */
     const side=own.slice(own.map(x=>x.k).lastIndexOf('stop')+1), named=side.filter(x=>x.k==='name'), before=pre.words>0, last=Math.max(...pre.names.map(n=>n.end)), led=!what&&pre.names.length>0?s.slice(last,t.at):'';
     /* …and not where the name stands straight after another time: "IN TIME 0900 VL DELAYED TO 1000" */
-    const comes=COMES.test(led)&&(i===0||g.some(x=>x.k==='stop'&&x.end<=last));
+    /* the words straight after it, to a comma, a full stop or the like: only WX and NOTAMS to do is the usual job (D4464). Any other but his reason for the
+       time ("RU AFTER SIM 1000 DUE MEDICAL") says the time may be that thing's: "RU MOVED TO 1100 SIM SLOT" */
+    const tail=straightAfter(s,after,pre.names).map(text), usual=tail.every(x=>/^(?:DO|DOES|DOING|WX|NOTAMS?)$/i.test(x)), on=what||!tail.length?null:usual?'usual' as const:'other' as const;
+    const comes=COMES.test(led)&&(i===0||g.some(x=>x.k==='stop'&&x.end<=last))&&(on!=='other'||/^(?:DUE|AFTER|POST|FOLLOWING|BECAUSE)$/i.test(tail[0]!));
+    /* words between its name and it; or before the two, a bracket or a dash tying them on: "SIM (RU 1000)", "ACM - RU 1000" */
+    const head=g.slice(0,pre.names.length?g.indexOf(pre.names.reduce((x,n)=>n.at<x.at?n:x)):g.length).filter(x=>x.k!=='small'), tie=head.at(-1), part=head.slice(head.slice(0,-1).map(x=>x.k).lastIndexOf('stop')+1,-1);
+    const tied=tie?.k==='stop'&&(tie.half||/[([]/.test(s.charAt(tie.at)))&&part.every(x=>x.k==='word')&&part.some(x=>!x.job&&!USUAL.test(text(x)));
+    const apart=!what&&(tied||(pre.names.length>0&&own.some(x=>x.k==='word'&&x.at>=last&&!USUAL.test(text(x)))));
     const leads=named.reduceRight((x,n)=>x.slice(0,n.at-side[0]!.at)+x.slice(n.end-side[0]!.at),side.length?s.slice(side[0]!.at,t.at):'');
     const thing=!what&&!comes&&(before||(post.words>0&&(!names.length||(post.names.length>0&&after.slice(0,after.indexOf(post.names[0]!)).some(x=>x.k==='word')))));
     const another=thing&&(before?NOUN_BEFORE.test(leads):NOUN_AFTER.test(s.slice(t.end))), noun=!thing&&NOUN_BEFORE.test(led);
     items.push({at,sort:t.old?'old':what?.k==='event'?'event':'in',t,what,names:names.sort((a,b)=>a.at-b.at),plain:what?what.k!=='event':names.length?names.some(n=>!/[A-Za-z]/.test(between(s,n,t))):!post.words,
-      wordy:!what&&post.words>0,thing,first:thing&&before&&(!pre.names.length||own.some(x=>x.k==='plus'&&x.at>=last)),comes,noun,another,busy,whole:everyone&&!busy?'all':what?.k==='in'&&!other?'says':!what&&!post.words?'bare':null,others:[...pre.guests,...post.guests],says:what?.k==='in',
+      wordy:!what&&post.words>0,thing,first:thing&&before&&(!pre.names.length||own.some(x=>x.k==='plus'&&x.at>=last)),comes,noun,another,apart,on,busy,whole:everyone&&!busy?'all':what?.k==='in'&&!other?'says':!what&&!post.words?'bare':null,others:[...pre.guests,...post.guests],says:what?.k==='in',
       ahead:!!what&&what.at<t.at,opens:!pre.marks&&!pre.words&&OPENS.test(s.slice(at,t.at)),hasEvent:what?.k==='event'||!!what?.kinds.includes('event')});
     loose(post.loose,gaps[i+1]!);
   });
   if(!parts.length)items.push({...none,at:0,names:row.filter(t=>t.k==='name'&&t.how!=='rest'),others:[],says:row.some(t=>t.k==='in'),hasEvent:row.some(t=>t.kinds.includes('event'))});
   return dayOrder(items);
+}
+/* the words straight after a time, to the next stop, or to its formation named again with a job ("RU 1000 RU LINEUP CARDS", two rows joined); a bracket or a dash
+   straight after the time ties them on: "RU 1000 (ACM)", "RU 1000 - ACM" */
+function straightAfter(s:string,after:readonly Tok[],named:readonly Tok[]):Tok[]{
+  const i=after.findIndex(x=>x.k!=='small'), from=after[i]?.k==='stop'&&(bracket(s,after[i]!)||after[i]!.half)?i+1:0, rest=after.slice(from), z=rest.findIndex(x=>x.k==='stop'||(x.k==='name'&&named.some(n=>n.cs===x.cs)));
+  return rest.slice(0,z<0?rest.length:z).filter(x=>x.k==='word'&&!x.job);
 }
 /* THE ORDER OF A DAY: in-time, brief, step, take-off. A time that says nothing of itself and stands after a brief's, a step's or
    a take-off's is no in-time where it is later than that one ("BRIEF 1020, WALK 1155"), nor where a list of them runs on ("VL T/O
@@ -644,6 +734,7 @@ function dayOrder(items:Item[]):Item[]{
 /* ---- 4. GATHER ---- */
 interface Reading { at:number; text:string; clock:number|null; time:Span|null; names:Span[]; targets:string[]; says:boolean; event:boolean; rallyAfter:boolean; timed:boolean; malformed:boolean; slip:boolean; spent:boolean;
   soft:boolean; firm:boolean; named:boolean; held:boolean; waves:boolean;   // its time: only a remark's; IN TIME's or REPORT's; has a name of its own; is another reading's (`choose`)
+  whose:string[]; spoke:string[]; unheld:boolean;                           // of its formations: those not plainly beside its time (`beside`); those it only speaks of, after WITH, BY or TO, or gives a job; none is held to it by name
   remark:boolean; takes:boolean; another:boolean; aside:boolean; unsure:boolean }   // its time is a remark's (`thing`); gives way to the wave's on its line, though named beside it (`first`); surely another event's; is its own, and its words may make it a thing's ("RU BFM 1000", "RU 1130 LUNCH"); is said as the wave's, and no name is tied to it (`tied`)
 /* what the line says of one formation or group: whom it is for (`own`), whom it only speaks of (`said`), whom it leaves out (`not`).
    `direct`: those of `said` not named after BY, FROM, WITH and the like, but for "BRIEF WITH VL" (`JOINS`): only they can make a time nobody
@@ -661,7 +752,20 @@ function gather(s:string,css:readonly string[],row:Tok[],way:Shared,wave:Wave=nu
   const P=pieceOut(s,row,items,heads,elsewhere,wave,could); P[0]!.at=0;
   /* two in-times, each beside a job, are each that formation's ("VL TO DO WX, IN TIME 0900. RU TO DO NOTAMS, IN TIME 1000") */
   const ends=P.map((_,i)=>P[i+1]?.at??s.length), waves=P.map((p,i)=>wavesOwn(s,row,p,ends[i]!,pick(p))), one=waves.filter(Boolean).length===1;
-  return {rs:P.flatMap((p,i)=>readingsOf(s,css,row,p,ends[i]!,elsewhere,one&&waves[i]!)),could};
+  /* a formation with only a job takes no other's time where the line gives the wave one: "IN TIME 0900, RU 1000, VL TO DO WX" has VL in at 09:00 */
+  if(row.some(x=>x.job)&&P.some((p,i)=>pick(p)?.t?.min!=null&&(!p.own.size||p.items.some(x=>x.names.some(n=>n.how==='rest'))||(one&&waves[i])))){
+    const idle=new Set(row.filter(x=>x.job&&x.k==='name'&&onlyJob(row,x.cs)).map(x=>x.cs));
+    for(const p of P)for(const c of idle)if(!p.own.has(c)){p.said.delete(c);p.direct.delete(c);}
+  }
+  /* nor does one named alone, past a stop, take the time that stands beside another's own name: "IN TIME 0900, VL ACM 1000, RU" has RU in at 09:00 */
+  if(P.some(p=>!p.own.size&&pick(p)?.t?.min!=null))for(const p of P){
+    const t=pick(p)?.t, i=t?row.indexOf(t):-1, from=row.slice(0,Math.max(i,0)).map(x=>x.k).lastIndexOf('time'), n=t&&p.own.size?hisTime(s,row.slice(from+1,i),from<0):null; if(!n)continue;
+    for(const x of row)if(isOwn(x)&&x.gid!==n.gid&&x.at>t!.end&&parted(row,x,t!)&&!p.own.has(x.cs)){p.said.delete(x.cs);p.direct.delete(x.cs);}
+  }
+  /* one time said as the wave's, and one later time that every formation has: then it is not all of theirs, or no in-time ("IN TIME 0900, 1000 VL, RU") */
+  const at=(p:Piece)=>pick(p)?.t?.min??null, all=P.filter(p=>!p.own.size&&at(p)!=null&&saysWaves(s,row,pick(p)!)), idle=all.length===1&&row.filter(x=>x.k==='in'||x.k==='report').length<2&&css.length>1&&P.some(p=>!pick(p)?.another&&later(at(p),at(all[0]!))&&css.every(c=>p.own.has(c.toUpperCase())));
+  const line:Line={s,row,items,used:new Set(P.flatMap(p=>pick(p)?.t??[])),idle};
+  return {rs:P.flatMap((p,i)=>readingsOf(line,css,p,ends[i]!,elsewhere,one&&waves[i]!)),could};
 }
 /* THE WAVE'S TIME, AND A JOB FOR ONE FORMATION (D4473): in "IN TIME 0900, VL TO DO WX" and "VL TO DO WX, IN TIME 0900" the time is everyone's.
    A name has a job of its own where words of work stand straight after it, or, past a stop from a time before it, any words of its own.
@@ -696,9 +800,11 @@ function pieceOut(s:string,row:Tok[],items:Item[],heads:Set<Item>,elsewhere:Set<
   /* after a stop, or after an IN TIME, or with everyone's word; and no formation is named again from there to its time ("VL 1 IN TIME 0800,
      VL 2 IN TIME 0900") */
   const waves=(cur:Piece,it:Item,had:Item[])=>{
-    const was=had.filter(x=>x.t!.min!=null).at(-1); if(!it.whole||it.t!.min==null||!cur.own.size||!was)return false;
+    const was=had.filter(x=>x.t!.min!=null).at(-1); if(it.t!.min==null||!cur.own.size||!was)return false;
+    /* one that says IN TIME, REPORT or ALL and is earlier than his is not his next step: it is the wave's where another has only a job ("RU AT 1000, ALL IN 0900, WX BY VL") */
+    const early=saysWaves(s,row,it)&&later(was.t!.min,it.t!.min)&&row.some(x=>x.job&&x.k==='name'&&!cur.own.has(x.cs)&&onlyJob(row,x.cs)); if(!it.whole&&!early)return false;
     const dash=/\s[/\u2013\u2014-]\s*$/.test(s.slice(0,it.at))?it.at:0, from=Math.max(was.t!.end,dash,...row.filter(x=>x.k==='stop'&&x.end<=it.t!.at).map(x=>x.end));
-    return had.some(x=>x.t!.min!=null&&x.plain&&(it.whole==='all'||!x.busy))&&(from>was.t!.end||it.whole==='all'||had.some(x=>x.says))&&!row.some(x=>x.k==='name'&&x.cs&&x.at>=from&&x.end<=it.t!.at);
+    return (early||had.some(x=>x.t!.min!=null&&x.plain&&(it.whole==='all'||!x.busy)))&&(from>was.t!.end||it.whole==='all'||had.some(x=>x.says))&&!row.some(x=>x.k==='name'&&x.cs&&x.at>=from&&x.end<=it.t!.at);
   };
   items.forEach((it,i)=>{
     const cur=P.at(-1), own=csOf(it.names);
@@ -712,6 +818,8 @@ function pieceOut(s:string,row:Tok[],items:Item[],heads:Set<Item>,elsewhere:Set<
       const passed=!cur.own.size&&had.every(x=>x.t!.min==null||(!x.what&&!x.opens&&lastSays>=i));
       /* one that opens the line and says nothing of itself counts over a later IN TIME (D4445), and names nobody: it is everyone's ("0900 WX, VL IN TIME 1000") */
       if(!cur.own.size&&it.says&&had.length===1&&had[0]!.opens&&had[0]!.t!.min!=null&&!had[0]!.what){join(false);return;}
+      /* the wave's own try stays the wave's, and is told, as one typed against another's name is: "IN TIME 10:0, RU 1000" left VL with no in-time and said nothing */
+      if(!cur.own.size&&it.t&&had.some(x=>x.t!.min==null&&(x.says||row.some(n=>n.k==='name'&&n.at===x.t!.end&&own.every(c=>c!==n.cs))))){start();return;}
       if((!had.length||passed)&&(!cur.own.size||sameNames(cur.own,own))){if(passed)had.forEach(x=>{x.sort='old';});join(true);return;}
       /* the same formation again: one line where only one of the two says IN TIME (D4445), else two (D506) */
       if(sameNames(cur.own,own)&&had.some(x=>x.says)!==it.says)join(true); else start();
@@ -738,6 +846,49 @@ function tied(s:string,row:readonly Tok[],n:Tok,t:Tok):boolean{
   if(parted(row,n,t))return !wordy&&!allSaid(s,row,t);
   return !wordy||(n.at<t.at&&!allSaid(s,row,t));
 }
+/* PLAINLY ITS OWN TIME, BY THE LINE'S SHAPE (the plan's section 19). The note may be silent about an earlier time of the line only where this holds,
+   so a shape nobody thought of is told and never lost. A formation's name stands beside its time, and:
+     1. between the two are no other in-time and no other formation's name;
+     2. past a stop, neither has words of its own there ("VL, IN TIME 0900", not "VL BFM, IN TIME 0900"), but for a job before an IN TIME of its own ("RU TO
+        DO NOTAMS, IN TIME 1000" beside another such, D4473) and the words that say the in-time has changed ("RU LATE, 1000"); nor is it the last of a list
+        with only a space before it, and then words: "1000 RU VL TO DO WX" may be RU's time and a job for VL;
+     3. nobody else may want the time from its other side: no formation stands straight there, on the side the line writes its names, without a time of its own
+        ("0900 VL, RU ON WX 1000 TG"); and two times next to each other may not be read the other way about (`mayTurn`);
+     4. on the name's other side stands no in-time that may be its own: "0900 VL 1000". One is in nobody's way if it has its own words or formation ("0900 VL 1000 RU", "WX
+        0830 VL 0900"), or says IN TIME and the name is one formation's ("IN TIME 0900 RU 1000", not "IN TIME 0900 VL AND RU 1000").
+   `names`: the names that hold it to the line. `strict`: a time the reading passed over counts as another in-time too, past a stop as well. `deep`: how many names
+   on, for a pasted page. */
+interface Line { s:string; row:Tok[]; items:readonly Item[]; used:ReadonlySet<Tok>; idle:boolean }   // `used`: the times its readings use; `idle`: it gives the wave a time that every formation has a later one over
+function beside(line:Line,names:readonly Tok[],it:Item,c:string,strict=false,deep=0):boolean{
+  const {s,row,items,used}=line, t=it.t!, n=names.find(x=>x.cs===c&&x.how==='own')??names.find(x=>x.cs===c); if(!n||line.idle)return false;
+  const before=n.at<t.at, at=row.indexOf(t), list=names.filter(x=>x.gid===n.gid&&(x.at<t.at)===before), first=row.indexOf(list[0]!), last=row.indexOf(list.at(-1)!), own=row.indexOf(n);
+  /* the words between it and the time, its list's names left out; and what stands past the time, and past the list, from each outwards */
+  // eslint-disable-next-line react-doctor/js-set-map-lookups -- the callsigns side by side in one line, one or two
+  const mid=(before?row.slice(own+1,at):row.slice(at+1,own)).filter(x=>!list.includes(x));
+  const pastTime=before?row.slice(at+1):row.slice(0,at).reverse(), pastList=before?row.slice(0,first).reverse():row.slice(last+1);
+  const inTime=(x?:Tok):x is Tok=>x?.k==='time'&&x.min!=null&&(used.has(x)||(strict&&!x.old&&items.find(o=>o.t===x)?.sort!=='event'));
+  const others=(x?:Tok):x is Tok=>isOwn(x)&&x.gid!==n.gid, stops=(x:Tok)=>x.k==='stop'&&!bracket(s,x), next=(xs:readonly Tok[])=>xs.find(x=>x.k!=='small'&&x.k!=='plus'&&!bracket(s,x));
+  if(mid.some(x=>inTime(x)||others(x)))return false;
+  const stopped=mid.some(stops); if(stopped&&mid.some(x=>x.k==='time'&&x.min!=null&&!x.old&&items.find(o=>o.t===x)?.sort!=='event'))return false;   // "RU 1000, 0900H: IN TIME"
+  const his=before&&(it.comes||(!!it.what&&it.what.k!=='event'&&JOB.test(s.slice(row[last]!.end))));
+  if(stopped&&!his&&(mid.some(x=>x.k==='word')||ownWords(s,row,last)||wordsBefore(row,first)))return false;
+  if(it.whole==='all'&&ownWords(s,row,last))return false;
+  if(n===list.at(-1)&&row[last-1]?.k==='name'&&BLANK.test(s.slice(row[last-1]!.end,n.at))&&ownWords(s,row,last))return false;
+  const far=next(pastTime), timed=items.filter(x=>x.t), k=timed.indexOf(it);
+  if((timed[k-1]&&mayTurn(line,timed[k-1]!,it))||(timed[k+1]&&mayTurn(line,it,timed[k+1]!)))return false;
+  if(others(far)&&!far.job&&before===opensLine(s,row)&&!items.some(o=>!!o.t&&o.names.includes(far)&&!parted(row,far,o.t)&&(deep>6||beside(line,o.names.filter(isOwn),o,far.cs,false,deep+1))))return false;
+  const nx=next(pastList.filter(x=>x.k!=='in'&&x.k!=='report'&&!(strict&&stops(x)))); if(!inTime(nx))return true; if(stopped)return false;
+  const o=items.find(x=>x.t===nx); if(!o||o.names.some(others)||o.wordy||o.thing)return true;
+  if(before&&!!o.what&&o.what.at>o.t!.at)return false;
+  return (!!o.what||o.whole==='all')&&new Set(list.map(x=>x.cs)).size===1;
+}
+/* two times, each with its name after it and no stop: "IN TIME 0900 RU 1000 VL TO DO WX". The first is said as the wave's, so it may be, and the second
+   the first name's, and the last words only a job: which of the two ways is meant, the line does not say */
+function mayTurn({s,row}:Line,a:Item,b:Item):boolean{
+  const last=b.names.reduce<Tok|null>((x,n)=>!x||n.at>x.at?n:x,null), said=saysWaves(s,row,a)&&!(a.what&&a.names.some(x=>x.at<a.what!.at));
+  if(!said||!a.names.length||!last||!ownWords(s,row,row.indexOf(last)))return false;
+  return a.names.every(x=>x.at>a.t!.at&&x.at<b.t!.at)&&b.names.every(x=>x.at>b.t!.at)&&!row.some(x=>x.k==='stop'&&!bracket(s,x)&&x.at>a.t!.at&&x.at<last.at);
+}
 /* words straight after a name, a brief's or a step's word passed over: "VL SETTING UP", "VL MASS BRIEF LEAD", not "VL BRIEF 1020"; nor WX and
    NOTAMS after a +, which are the line's ("IN TIME 0900 VL + WX/NOTAMS") */
 function ownWords(s:string,row:readonly Tok[],i:number):boolean{
@@ -747,8 +898,8 @@ function ownWords(s:string,row:readonly Tok[],i:number):boolean{
 /* …and straight before it: "LINEUP CARDS: RU" */
 const wordsBefore=(row:readonly Tok[],i:number)=>row.slice(0,i).reverse().find(x=>x.k!=='small'&&x.k!=='plus'&&!x.half)?.k==='word';
 /* one piece as its reading, or one each where it gives out as many times as names */
-function readingsOf(s:string,css:readonly string[],row:Tok[],p:Piece,end:number,elsewhere:Set<string>,waves:boolean):Reading[]{
-  const text=s.slice(p.at,end), its=inTimes(p), hit=pick(p), t=hit?.t??null, who=new Set(waves?[]:p.own), own=waves?[]:hit?.names??[];
+function readingsOf(line:Line,css:readonly string[],p:Piece,end:number,elsewhere:Set<string>,waves:boolean):Reading[]{
+  const {s,row}=line, text=s.slice(p.at,end), its=inTimes(p), hit=pick(p), t=hit?.t??null, who=new Set(waves?[]:p.own), own=waves?[]:hit?.names??[];
   /* D504: "a token matching an actual formation callsign keeps its existing formation meaning, including in free-text remarks", so
      "VL IN TIME 0900 MEET RU" is RU's too; but not one with a line of its own in the row, nor one left out, nor one only given a
      job beside the whole wave's time (D4473, above). A name after BY, FROM or WITH joins an owner, and never takes a time
@@ -758,10 +909,17 @@ function readingsOf(s:string,css:readonly string[],row:Tok[],p:Piece,end:number,
   const callsigns=row.filter(x=>x.k==='name'&&x.cs), spans=(cs:string[])=>callsigns.filter(x=>x.at>=p.at&&x.end<=end&&who.size&&cs.some(c=>c.toUpperCase()===x.cs)).map(x=>({at:x.at,end:x.end}));
   /* a brief's or a step's time that has a formation's name says whom the line is about: it is no job */
   const unsure=!!t&&t.min!=null&&!waves&&who.size>0&&targets.length>0&&saysWaves(s,row,hit!)&&!callsigns.some(x=>x.at>=p.at&&x.end<=end&&x.how==='own'&&who.has(x.cs)&&tied(s,row,x,t))
-    &&!p.items.some(x=>x!==hit&&x.sort==='event'&&x.names.some(n=>n.cs));
-  /* a job is no thing with a time ("RU 1000 TO DO WX") */
-  const aside=!!hit?.t&&own.length>0&&(hit.wordy||hit.noun)&&!hit.another&&(hit.thing||hit.noun||(hit.busy&&!hit.comes&&!JOB.test(s.slice(Math.max(hit.t.end,...own.map(n=>n.end))))));
-  const base={unsure,aside,remark:!!hit?.thing,takes:!!hit&&(hit.another||hit.first),another:!!hit?.another,soft:!!hit&&!hit.comes&&(!hit.plain||hit.wordy||(own.length>0&&(hit.whole==='all'||own.every(n=>parted(row,n,hit.t!))))),firm:!!hit?.what&&hit.what.k!=='event',named:own.length>0,held:false,waves,at:p.at,text,names:spans(targets),targets,says:p.says,event:p.items.some(x=>x.hasEvent)&&!p.says&&!its.length,rallyAfter:RALLY_AFTER_ONE.test(text)&&!p.says,spent:p.items.some(x=>x.sort==='event'&&x.t)};
+    &&(hit!.whole==='all'||!p.items.some(x=>x!==hit&&x.sort==='event'&&x.names.some(n=>n.cs)));   // but not of one said as everyone's: "VL BRIEF 1020, 0900 ALL"
+  /* its time has words that may be what it is for, whoever it goes to ("RU ACM 1000", "RU 1130 COLLECT NVG", "LUNCH WITH RU 1130"), but not only the usual job
+     ("RU 1000 TO DO WX") */
+  const aside=!!hit?.t&&(who.size>0?!hit.another:!targets.length&&hit.busy)&&(hit.thing||hit.noun||(!hit.comes&&(hit.apart||hit.on==='other')));
+  /* whose name does not stand plainly beside it; whom it only speaks of, but for one with a brief's own time; and is any of them held to it by name, past the
+     times the reading passed over too ("RU AT 1000, IN TIME 0900") */
+  const timed=!!t&&t.min!=null&&who.size>0, within=callsigns.filter(x=>x.at>=p.at&&x.end<=end), owners=within.filter(x=>(x.how==='own'||x.how==='out')&&p.own.has(x.cs)), owns=(c:string)=>p.own.has(c.toUpperCase());
+  const briefed=(c:string)=>p.items.some(x=>x.sort==='event'&&!!x.t&&x.names.some(n=>n.cs===c.toUpperCase())), plain=(c:string,strict=false)=>beside(line,owners,hit!,c.toUpperCase(),strict);
+  const whose=timed?targets.filter(c=>owns(c)&&!plain(c)):[], spoke=timed?targets.filter(c=>!owns(c)&&!briefed(c)&&within.some(x=>x.cs===c.toUpperCase())):[];
+  const unheld=timed&&targets.length>0&&targets.every(c=>!owns(c)||!plain(c,true));
+  const base={unsure,aside,whose,spoke,unheld,remark:!!hit?.thing,takes:!!hit&&(hit.another||hit.first),another:!!hit?.another,soft:!!hit&&!hit.comes&&(!hit.plain||hit.wordy||(own.length>0&&(hit.whole==='all'||own.every(n=>parted(row,n,hit.t!))))),firm:!!hit?.what&&hit.what.k!=='event',named:own.length>0,held:false,waves,at:p.at,text,names:spans(targets),targets,says:p.says,event:p.items.some(x=>x.hasEvent)&&!p.says&&!its.length,rallyAfter:RALLY_AFTER_ONE.test(text)&&!p.says,spent:p.items.some(x=>x.sort==='event'&&x.t)};
   if(!t||t.min==null){
     const malformed=tried(s,p.at,end,row,p.items);
     return [{...base,clock:null,time:null,malformed,slip:malformed||slipped(s,p.at,end,row,p.items),timed:malformed}];
@@ -771,7 +929,7 @@ function readingsOf(s:string,css:readonly string[],row:Tok[],p:Piece,end:number,
     const kinds=hit!.what?.kinds??[], k=kinds.length>1?kinds.findIndex(x=>x!=='event'):-1; if(k>=0)return [{...base,...at(k)}];
     // eslint-disable-next-line react-doctor/js-set-map-lookups -- the callsigns side by side in one line, one or two
     const order=callsigns.filter(x=>hit!.names.includes(x));
-    if(order.length===t.runs.length)return order.map((x,j)=>({...base,...at(j),names:spans([x.cs]),targets:css.filter(c=>c.toUpperCase()===x.cs)}));
+    if(order.length===t.runs.length)return order.map((x,j)=>({...base,...at(j),names:spans([x.cs]),targets:css.filter(c=>c.toUpperCase()===x.cs),whose:whose.filter(c=>c.toUpperCase()===x.cs),spoke:[]}));
   }
   return [{...base,...at(0)}];
 }
@@ -810,7 +968,7 @@ function slipped(s:string,at:number,end:number,row:Tok[],items:Item[]){
 const timesOf=(rs:Reading[],css:readonly string[])=>css.map(c=>{const own=rs.filter(r=>r.clock!=null&&r.targets.includes(c)), all=own.length?own:rs.filter(r=>r.clock!=null&&!r.targets.length);return all.length?all.map(r=>r.clock!).reduce(sooner):null;});
 function choose(s:string,css:readonly string[]):Reading[]{
   const row=words(s,css), won=share(s,row,css); if(row.filter(t=>t.k==='time').length<2)return gather(s,css,row,won).rs;
-  const rs=remark(s,css,row,won,waved(s,css,row,won));
+  const rs=remark(s,css,row,won,apartFrom(s,row,waved(s,css,row,won)));
   /* one formation takes the wave's time; several keep theirs, for the note to tell. Named beside a remark's time, one or several take it
      ("IN TIME 0900, SIM 1020 FOR RU"). No such row is cut: apart, its halves would not show it */
   const waves=rs.filter(w=>w.clock!=null&&!w.targets.length).sort((a,b)=>later(a.clock,b.clock)?1:later(b.clock,a.clock)?-1:0);
@@ -819,11 +977,26 @@ function choose(s:string,css:readonly string[]):Reading[]{
     return r.targets.length>1&&!r.named?{...r,held:true}:{...r,clock:w.clock,time:w.time,named:true,held:true};
   });
 }
+/* each formation past the wave's in-time with a time beside its own name that has only a remark's words is in with the wave, however many they are:
+   "IN TIME 0900, VL ACM 1000, RU ACM 1030" has both in at 09:00 */
+function apartFrom(s:string,row:Tok[],rs:Reading[]):Reading[]{
+  const w=rs.find(r=>r.clock!=null&&!r.targets.length&&r.firm); if(!w)return rs;
+  return rs.map(r=>{
+    if(r.clock==null||!r.soft||!r.remark||r.targets.length!==1||r.time!.at<w.time!.end||!later(r.clock,w.clock))return r;
+    const i=row.findIndex(t=>t.k==='time'&&t.at===r.time!.at), from=row.slice(0,Math.max(i,0)).map(x=>x.k).lastIndexOf('time');
+    return i>0&&hisTime(s,row.slice(from+1,i),from<0)?takesWaves(r,w,r.targets[0]!):r;
+  });
+}
+/* a reading whose formation is in at another reading's time after all */
+const takesWaves=(r:Reading,w:Reading,c:string):Reading=>({...r,clock:w.clock,time:w.time,soft:false,remark:false,takes:false,another:false,aside:false,whose:r.whose.filter(x=>x!==c),unheld:false});
 /* one way read, the whole wave's in-time the wave's */
 function waved(s:string,css:readonly string[],row:Tok[],way:Shared):Reading[]{
-  const {rs,could}=gather(s,css,row,way); if(!could.has('says')||rs.some(r=>r.clock==null))return rs;
-  const w=gather(s,css,row,way,'says').rs, was=timesOf(rs,css);
-  return timesOf(w,css).every((t,i)=>t===was[i]||(t!=null&&(was[i]==null||later(was[i]!,t))))?w:rs;
+  /* one left with no time stops it, but for a formation with only a job, which wants none */
+  const {rs,could}=gather(s,css,row,way); if(!could.has('says')||rs.some(r=>r.clock==null&&!(r.targets.length>0&&r.targets.every(c=>onlyJob(row,c)))))return rs;
+  const w=gather(s,css,row,way,'says').rs, was=timesOf(rs,css), any=row.some(x=>x.job);
+  /* …and beside a job, a formation's own time, plainly typed, is no later one: "VL TO DO WX, RU 1000, IN TIME 0900" */
+  const own=(c:string,t:number)=>any&&w.some(r=>r.clock===t&&r.named&&!r.soft&&r.targets.includes(c));
+  return timesOf(w,css).every((t,i)=>t===was[i]||(t!=null&&(was[i]==null||later(was[i]!,t)||own(css[i]!,t))))?w:rs;
 }
 function remark(s:string,css:readonly string[],row:Tok[],won:Shared,rs:Reading[]):Reading[]{
   if(!rs.some(r=>r.clock!=null&&r.soft)||!row.some(t=>t.k==='in'||t.k==='report'))return rs;
@@ -844,9 +1017,11 @@ function remark(s:string,css:readonly string[],row:Tok[],won:Shared,rs:Reading[]
     /* …or the wave's, where all the formation has is a job, whose own time is a time to finish by ("IN TIME 0900 VL TO DO WX BY 1000") */
     const beside=to.waves||to.names.some(n=>s.slice(n.at,n.end).toUpperCase()===c.toUpperCase()&&!parted(row,n,to!.time!)&&!row.some(x=>x.k==='time'&&x.at>=Math.min(n.end,to!.time!.end)&&x.end<=Math.max(n.at,to!.time!.at)));
     if(!beside||rs.some(r=>r.time?.at===to!.time!.at&&r.targets.length>0&&!r.targets.includes(c)))return;
-    /* an IN TIME that named nobody keeps the name beside it, so the whole of that way is the line's; else this formation alone is moved */
-    if(rs.some(r=>r.time?.at===to!.time!.at&&!r.targets.length)){rs=way!;timesOf(rs,css).forEach((t,k)=>{now[k]=t;});}
-    else{rs=rs.map(r=>r===has?{...r,clock:to!.clock,time:to!.time,soft:false,remark:false,takes:false,another:false,aside:false}:r);now[i]=at;}
+    /* an IN TIME that named nobody keeps the name beside it, so the whole of that way is the line's; else this formation alone is moved, as where that way
+       would put one with only a job in later ("IN TIME 0900, RU ACM 1000, VL TO DO WX") */
+    const worse=timesOf(way!,css).some((t,k)=>k!==i&&now[k]!=null&&later(t,now[k]!)&&onlyJob(row,css[k]!));
+    if(!worse&&rs.some(r=>r.time?.at===to!.time!.at&&!r.targets.length)){rs=way!;timesOf(rs,css).forEach((t,k)=>{now[k]=t;});}
+    else{rs=rs.map(r=>r===has?takesWaves(r,to!,c):r);now[i]=at;}
   });
   return rs;
 }
@@ -863,28 +1038,34 @@ function readings(s:string,css:readonly string[]):Reading[]{
      alt    an earlier in-time a formation has in a way close to the lightest, or any at all where the line leaves it out; and the wave's
             time where only a name that is not tied to it made it one formation's (`tied`)
      spare  the times of the reading that it does not use
-     loose  those of them with no BRIEF, STEP or T/O of their own beside them */
-export interface Doubt { alt:Record<string,number>; spare:number[]; loose:number[] }
+     loose  those of them with no BRIEF, STEP or T/O of their own beside them; and the reading's own time, where no formation is held to it by name
+     open   every time of the line that may be an in-time: what a formation is told of whose own time is not plainly its own (`beside`) */
+export interface Doubt { alt:Record<string,number>; spare:number[]; loose:number[]; open:number[] }
 const keptDoubts=new Map<string,Doubt[]>();
 export function doubts(value:any,css:readonly string[]):Doubt[]{
   const s=String(value??''), key=JSON.stringify([css,s]); let d=keptDoubts.get(key);
   if(!d){ if(keptDoubts.size>=KEPT)keptDoubts.clear(); d=doubtsOf(s,css); keptDoubts.set(key,d); }
-  return d.map(x=>({alt:{...x.alt},spare:[...x.spare],loose:[...x.loose]}));   // kept as the readings are, and handed out as copies
+  return d.map(x=>({alt:{...x.alt},spare:[...x.spare],loose:[...x.loose],open:[...x.open]}));   // kept as the readings are, and handed out as copies
 }
 function doubtsOf(s:string,css:readonly string[]):Doubt[]{
   const rs=readings(s,css), row=words(s,css), alt:Record<string,number>={}, at=(c:string,t:number)=>{const k=c.toLowerCase();if(alt[k]==null||later(alt[k]!,t))alt[k]=t;};
   /* the wave's time by its words, and only a name that is not tied to it makes it one formation's: it may be anyone's who has none (`tied`) */
   const none=timesOf(rs,css); for(const r of rs)if(r.unsure&&r.clock!=null)css.forEach((c,i)=>{if(none[i]==null&&!r.targets.includes(c))at(c,r.clock!);});
-  if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(()=>({alt,spare:[],loose:[]}));
+  const over=(c:LineClock)=>row.some(t=>t.old&&t.at<=c.at&&t.end>=c.end), clocks=lineClocks(s).filter(c=>c.min!=null&&!isNumber(s,c)), open=clocks.filter(c=>!plainEvent(s,css,c)&&!over(c)).map(c=>c.min!);
+  const unheld=(r:Reading)=>r.clock!=null&&r.unheld?[r.clock]:[];
+  if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(r=>({alt,spare:[],loose:unheld(r),open}));
   /* a time beside BRIEF, STEP or T/O is nobody's in-time (D4458); of a formation the line names it may be ("0900 VL BRIEF CANX") */
-  const clocks=lineClocks(s).filter(c=>c.min!=null&&!isNumber(s,c)), free=new Set(clocks.filter(c=>!besideEvent(s,css,c))), minsOf=(xs:Iterable<LineClock>)=>new Set([...xs].map(c=>c.min)), named=new Set(rs.flatMap(r=>r.targets));
+  const free=new Set(clocks.filter(c=>!besideEvent(s,css,c))), minsOf=(xs:Iterable<LineClock>)=>new Set([...xs].map(c=>c.min)), named=new Set(rs.flatMap(r=>r.targets));
   const freeMins=minsOf(free), plain=minsOf(clocks.filter(c=>plainEvent(s,css,c)));   // "BRIEF 1020, STEP 1155, VL IN TIME": neither is offered to VL
   const won=share(s,row,css), first=gather(s,css,row,won), now=timesOf(rs,css), base=timesOf(first.rs,css), like=(a:(number|null)[],b:(number|null)[])=>a.every((t,i)=>t===b[i]);
   const ways=row.filter(t=>t.k==='time').length>PAGE?[]:closeWays(s,row,css,won).map(w=>waved(s,css,row,w)); if(first.could.size)ways.push(gather(s,css,row,won,'bare').rs);
   const mute=onlyTalked(row); if(mute)ways.push(waved(s,css,mute,share(s,mute,css)));
   /* where the safe side was taken, the way it was taken from is no doubt */
-  /* nor is one where the formation has a plain time of its own and the earlier is another's by name ("0900 VL, RU 1000") */
-  const sure=(c:string,has:number|null,t:number)=>rs.some(r=>r.clock===has&&r.named&&!r.soft&&r.targets.includes(c))&&rs.some(r=>r.clock===t&&r.named&&r.targets.length>0&&!r.targets.includes(c));
+  /* nor is one where the formation's own time is plainly its own, and the earlier is the wave's or another's (D500: "0900 VL, RU 1000", "IN TIME 0900, RU 1000"); nor
+     where it has only a job, and the earlier is plainly another's ("IN TIME 0900, VL 0830, RU TO BRING NVG") */
+  const sure=(c:string,has:number|null,t:number)=>rs.some(r=>r.clock===has&&r.named&&!r.whose.includes(c)&&r.targets.includes(c)&&((!r.aside&&!r.held)||(!r.soft&&rs.some(x=>x.clock===t&&x.named&&x.targets.length>0&&!x.targets.includes(c)))))
+      &&rs.some(r=>r.clock===t&&!r.targets.includes(c))
+    ||(onlyJob(row,c)&&rs.some(r=>r.clock===t&&r.targets.length>0&&!r.targets.includes(c)&&!r.whose.length));
   for(const t of ways.map(w=>timesOf(w,css)))if(like(now,base)||!like(t,base))css.forEach((c,i)=>{if(t[i]!=null&&(now[i]==null||later(now[i]!,t[i]!))&&!sure(c,now[i]!,t[i]!)&&(freeMins.has(t[i]!)||(named.has(c)&&!plain.has(t[i]!))))at(c,t[i]!);});
   const used=new Set(rs.map(r=>r.time?.at)), wave=rs.filter(r=>r.clock!=null&&!r.targets.length);
   const out=rs.map(r=>{
@@ -894,8 +1075,8 @@ function doubtsOf(s:string,css:readonly string[]):Doubt[]{
     if(r.clock==null&&!r.malformed&&its.length)for(const c of mine)if(free.has(c)&&its.every(e=>later(e,c.min)))r.targets.forEach(x=>at(x,c.min!));
     /* several formations with an unnamed in-time later than the wave's are told of it; one takes it (`choose`) */
     if(r.clock!=null&&r.targets.length>1&&!r.named)for(const w of wave)if(later(r.clock,w.clock))r.targets.forEach(x=>at(x,w.clock!));
-    const spare=mine.filter(c=>!used.has(c.at)&&!row.some(t=>t.old&&t.at<=c.at&&t.end>=c.end));
-    return {spare:spare.map(c=>c.min!),loose:spare.filter(c=>free.has(c)).map(c=>c.min!)};
+    const spare=mine.filter(c=>!used.has(c.at)&&!over(c));
+    return {spare:spare.map(c=>c.min!),loose:[...spare.filter(c=>free.has(c)).map(c=>c.min!),...unheld(r)],open};
   });
   return out.map(x=>({alt,...x}));
 }
@@ -923,7 +1104,9 @@ function stretchOf(s:string,c:LineClock):Span{
 const PLAIN_AFTER=new RegExp(EVENT_AFTER.source+'\\s*(?:$|[,;.)/|]|\\d)','i');
 const plainEvent=(s:string,css:readonly string[],c:LineClock)=>{const x=stretchOf(s,c);return EVENT_BEFORE.test(nameless(s,css,0,x.at))||PLAIN_AFTER.test(s.slice(x.end));};
 /* ONE ROW, SEVERAL READINGS: cut where the next begins, marks and AND left hanging taken off; only where each part, read by
-   itself, still says the same, so a row reads alike cut or whole and is never cut again */
+   itself, still says the same, so a row reads alike cut or whole and is never cut again. Not where a formation's name does not stand plainly beside
+   its time (`beside`): each half would look plain, and the note be lost. Kept whole, the row is read again at every asking, after a reload too.
+   Nor where a part would be a scrap, no time and no IN TIME in it: "VL" of "VL WX, RU NOTAMS, IN TIME 0900" */
 const told=(r:Reading)=>JSON.stringify([r.targets,r.clock,r.malformed,r.event]);
 /* a cut leaves no scrap: both halves of a bracket it parts go, and at its end the marks and joining words that led on to the next */
 function tidy(s:string,all:readonly Reading[]){
@@ -934,10 +1117,13 @@ function tidy(s:string,all:readonly Reading[]){
     return i<all.length-1?t.replace(/(?:[\s,;/&+(\u2013-]|\b(?:AND|N|EXCEPT|BUT|THEN))+$/i,''):t;
   });
 }
+/* …nor where the wave's own time is only a remark's, and the line has an earlier one: "MEETING 1130 VL AND EVERYONE IN BY 0900" */
+const wavesRemark=(r:Reading,all:readonly Reading[],css:readonly string[])=>!r.targets.length&&r.aside&&all.some(x=>later(r.clock,x.clock))&&css.some(c=>!all.some(x=>x.targets.includes(c)));
+const scrap=(r:Reading)=>r.clock==null&&!r.says&&!r.malformed&&!r.event&&!r.rallyAfter&&!/\d|TB[CDA]/i.test(r.text);
 export function pieces(s:string,css:readonly string[]):string[]{
-  const all=readings(s,css); if(all.length<2||all.some(r=>r.held)||new Set(all.map(r=>r.at)).size<all.length)return [s];
+  const all=readings(s,css); if(all.length<2||all.some(r=>r.held||r.whose.length>0||scrap(r)||wavesRemark(r,all,css))||new Set(all.map(r=>r.at)).size<all.length)return [s];
   const parts=tidy(s,all);
-  return parts.every((p,i)=>{const one=readings(p,css);return one.length===1&&told(one[0]!)===told(all[i]!);})?parts:[s];
+  return parts.every((p,i)=>{const one=readings(p,css);return one.length===1&&told(one[0]!)===told(all[i]!)&&!one[0]!.whose.length&&(one[0]!.aside||!all[i]!.aside);})?parts:[s];
 }
 /* what the box's join asks of one row, or of several put together */
 export function readRow(text:string,css:readonly string[]){
@@ -958,5 +1144,5 @@ export function readLine(value:any,css:readonly string[],index=0):ReportingLine[
   const rs=readings(String(value??''),css), drawn=new Set<number>(), once=(x:Span)=>!drawn.has(x.at)&&!!drawn.add(x.at), places=new Map<Reading,{time:Span|null,names:Span[]}>();
   for(const held of [false,true])for(const r of rs)if(r.held===held){const time=r.time&&once(r.time)?{...r.time}:null;places.set(r,{time,names:(time?r.names.filter(once):r.names).map(x=>({...x}))});}
   return rs.map(r=>({index,text:r.text,clock:r.clock,activities:(r.clock!=null?['inTime']:[]) as Activity[],targets:[...r.targets],immediate:r.clock==null&&immediateWord.test(r.text),
-    malformed:r.malformed,slip:r.slip,remark:r.another&&r.named,aside:r.aside&&!r.held,...places.get(r)!,says:r.says,event:r.event,rallyAfter:r.rallyAfter}));
+    malformed:r.malformed,slip:r.slip,remark:r.another&&r.named,aside:r.aside&&!r.held,whose:r.held?[]:[...r.whose],spoke:[...r.spoke],...places.get(r)!,says:r.says,event:r.event,rallyAfter:r.rallyAfter}));
 }

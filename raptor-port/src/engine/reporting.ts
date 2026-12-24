@@ -103,8 +103,8 @@ export function resolveReporting(w:any,f:any,to:number,parsed=parseReportingLine
     const own=candidates.filter(p=>p.targets.some(t=>t.toLowerCase()===cs));
     const wave=candidates.filter(p=>!p.targets.length);
     /* a formation's own line wins over the wave's (D500), but for a time surely another event's: under "IN TIME 0900", "RU SIM 1020" leaves RU in at
-       09:00 (the plan's section 18) */
-    return !own.length?wave:own.every(p=>p.remark)?[...own,...wave]:own;
+       09:00 (the plan's section 18); and but for one it is only spoken of beside, "LUNCH WITH RU 1130" (section 19) */
+    return !own.length?wave:own.every(p=>p.remark||p.spoke.some(t=>t.toLowerCase()===cs))?[...own,...wave]:own;
   };
   // D503 applies to flight reporting. SC's typed-B and shift policy are unchanged.
   const instant=(clock:number)=>clock>to&&(!w.standalone||to-VCONF.reportLead<0)?clock-1440:clock;
@@ -189,7 +189,7 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
   const flying=all.filter(x=>!x.f.cx), wave=String(w.label||'Wave'), low=(x:any)=>String(x.f.cs??'').trim().toLowerCase();
   const timed=flying.filter((x):x is {f:any,li:number,to:number}=>x.to!=null&&Number.isFinite(x.to));
   const day=new Map(timed.map(x=>[x.li,resolveReporting(w,x.f,x.to,parsed)]));
-  const names=(p:ReportingLine,x:any)=>p.targets.some(t=>t.toLowerCase()===low(x));
+  const among=(cs:readonly string[],x:any)=>cs.some(t=>t.toLowerCase()===low(x)), names=(p:ReportingLine,x:any)=>among(p.targets,x);
   /* a formation's own take-offs are compared round midnight: one more than 12 hours earlier by the clock than another of the
      wave is after it, so of 23:30 and 00:30 the first is 23:30 */
   const last=Math.max(...timed.map(x=>x.to)), turn=(to:number)=>to<last-720?to+1440:to;
@@ -207,8 +207,19 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
       /* another line gives it: asked still where this one names the formation and gives nobody a time ("IN TIME 1000", then "0900 VL BRIEF CANX") */
       // eslint-disable-next-line react-doctor/js-set-map-lookups -- the lines that give one formation its in-time, one or two
       const elsewhere=used!=null&&!inTimeLines.includes(index), asks=!elsewhere||(named&&ps.every(p=>p.clock==null));
-      /* nor is it sure where his own time has words that may be what it is for ("RU BFM 1000", "RU 1130 LUNCH"), and the wave's here is earlier */
-      if(used!=null&&parsed.some(p=>p.aside&&names(p,x)&&day0(p.clock!)===used))ps.forEach(p=>{if(p.clock!=null&&!p.targets.length)found.push(day0(p.clock));});
+      /* nor is it sure where his own time has words that may be what it is for ("RU BFM 1000", "RU 1130 LUNCH"), or his name does not stand plainly beside it (`whose`):
+         he is told of the wave's time here, if that is the one that counts, its earliest; and in the second case of every earlier time of his own line */
+      // eslint-disable-next-line react-doctor/js-set-map-lookups -- the lines that give one formation its in-time, one or two
+      const mine=parsed.filter(p=>p.clock!=null&&names(p,x)&&day0(p.clock)===used&&inTimeLines.includes(p.index)), open=mine.some(p=>among(p.whose,x));
+      /* the wave's time puts him in, and is a remark's, or an earlier one here is not plainly its formation's: "1000 IN TIME RU / REPORT 0900" */
+      if(!elsewhere&&used!=null)for(const p of ps)if(p.clock!=null&&!p.targets.length&&day0(p.clock)===used)ps.forEach(q=>{if(q.clock!=null&&(p.aside||q.whose.length))found.push(day0(q.clock));});
+      if(open||mine.some(p=>p.aside||p.remark)){
+        /* the wave's: one that names nobody, or whose names do not stand plainly beside it ("VL: NVG, 0900 IN TIME, RU DUE 1000") */
+        // eslint-disable-next-line react-doctor/js-set-map-lookups -- the callsigns one time goes to, one or two
+        const waves=(p:ReportingLine)=>p.clock!=null&&p.targets.every(t=>p.whose.includes(t)), first=Math.min(...parsed.filter(waves).map(p=>day0(p.clock!)));
+        if(ps.some(p=>waves(p)&&day0(p.clock!)===first))found.push(first);
+      }
+      if(open&&!elsewhere)for(const t of ds[0]?.open??[]){const by=((used!-t)%1440+1440)%1440;if(by>0&&by<720)found.push(used!-by);}
       /* over another line's time only one earlier by the clock: not the 14:00 of "RU T/O DELAYED TO 1400", as if of the day before */
       const other=asks?ds[0]?.alt[low(x)]:null; if(other!=null&&(!elsewhere||((used-other)%1440+1440)%1440<720))found.push(day0(other));
       if(asks)ps.forEach((p,i)=>{

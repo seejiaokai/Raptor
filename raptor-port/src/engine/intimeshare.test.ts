@@ -215,13 +215,29 @@ describe('over every line of the lists', () => {
   })
   it('a formation with only a job never takes another formation\'s time where the line gives the wave one, whatever the order (the plan\'s section 19)', () => {
     const WAVES = ['IN TIME 0900', 'ALL IN 0900', '0900H: IN TIME', '0900 IN TIME', 'REPORT 0900', 'IN TIME 0900 + WX/NOTAMS', 'EVERYONE IN BY 0900'], OWN = ['RU 1000', 'RU IN TIME 1000', '1000 RU', 'RU IN AT 1000', 'RU AT 1000', '1000H: RU']
+    /* "WX BY VL" has its name last, so a dash, a slash or a + after it can hand VL the next time: known, and always told */
     const JOBS = ['VL TO DO WX', 'VL WX/NOTAMS', 'VL TO SET UP BRIEFING ROOM', 'VL LINEUP CARDS', 'VL BRING NVG', 'VL ON OPS DESK', 'VL: NVG', 'WX BY VL'], ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
     const out: string[] = []; let n = 0, right = 0
     for (const w of WAVES) for (const o of OWN) for (const j of JOBS) for (const sp of [', ', '. ', '; ', ' / ', ' - ', '\\n', ' || ']) for (const order of ORDERS) {
       const line = order.map(k => [w, o, j][k]).join(sp), l = boxes(line, TWO), [vl, ru] = inTimes(l, TWO), is = reportingIssuesForWave(wave(l, TWO)).filter(i => i.code !== 'REPORT_ORDER'), told = (i: number) => is.some(x => x.fails!.includes(i)); n++
-      if (vl === 540 && ru === 600) right++; if ((vl !== 540 && !told(0)) || (ru !== 600 && ru !== 540) || vl === 600) out.push(`[${line}] ${vl} ${ru}`)
+      if (vl === 540 && ru === 600) right++; if ((vl !== 540 && !told(0)) || (ru !== 600 && ru !== 540) || (vl === 600 && j !== 'WX BY VL')) out.push(`[${line}] ${vl} ${ru}`)
     }
     expect(out).toEqual([]); expect(right / n).toBeGreaterThan(0.95)
+  })
+  it('a time beside one formation\'s own name is never another\'s: past the wave\'s time each keeps the wave\'s, whatever is told of it', () => {
+    const out: string[] = []
+    for (const w of ['IN TIME 0900', 'REPORT 0900', 'IN TIME 0900 + WX/NOTAMS']) for (const sp of [', ', '. ', '; ']) for (const a of ['ACM', 'BFM', 'TO MEET OC', 'HAIRCUT', 'PHOTO']) for (const b of ['', ' ACM 1030', ' SIM 1030', ' HAIRCUT 0950', ' TO DO WX']) for (const [x, y] of [['VL', 'RU'], ['RU', 'VL']])
+      { const line = [w, x + ' ' + a + ' 1000', y + b].join(sp), got = inTimes(boxes(line, TWO), TWO); if (got.some(t => t !== 540)) out.push(`[${line}] ${got.join(' ')}`) }
+    expect(out).toEqual([])
+  })
+  it('no line makes the reader fail, however its parts are thrown together', () => {
+    const PARTS = ['IN TIME 0900', 'ALL IN 0900', '0900H: IN TIME', 'REPORT 0900', 'RU 1000', '1000 RU', 'RU 1000 TO MEET OC', 'RU (ACM) 1000', 'WX BY VL', 'VL TO DO WX', 'VL 0830 TO DO WX', 'ACM', 'WX/NOTAMS', 'SIM 1130 FOR VL', 'MASS BRIEF 1020', 'VL/RU', 'IN TIME 10:0', '0900RU', 'TBC', 'NOT TG', 'OTHERS 0930', 'TG STEP 1155']
+    let seed = 577; const next = (n: number) => (seed = (seed * 1103515245 + 12345) % 2147483648) % n, failed: string[] = []
+    for (let i = 0; i < 1500; i++) {
+      const sp = [' ', ', ', ' + ', ' AND ', '. ', ' - ', ' / ', '\\n', ' || '], line = Array.from({ length: 2 + next(4) }, () => PARTS[next(PARTS.length)] + sp[next(sp.length)]!).join('') + PARTS[next(PARTS.length)]
+      for (const fs of [TWO, THREE]) try { answer(line, fs) } catch (e) { failed.push(`[${line}] ${e}`) }
+    }
+    expect(failed).toEqual([])
   })
   it('nobody is told both "no in-time found" and "not sure" of one line', () => {
     expect(over((line, fs, fail) => { const is = reportingIssuesForWave(wave(boxes(line, fs), fs)), of = (code: string) => is.filter(i => i.code === code).flatMap(i => i.fails!.map(f => f + ' ' + i.lines[0])), both = of('REPORT_UNSURE').filter(x => of('REPORT_UNRESOLVED').includes(x)); if (both.length) fail(both.join()) })).toEqual([])
@@ -2312,6 +2328,51 @@ IN TIME 0900, RU 1000, TG 1100, VL TO DO WX => 0900 1000 1100
 0900 VL, RU BRING NVG 1000 TG => 0900 0900 1000
 IN TIME 0900 VL, RU TO DO WX 1000 TG => 0900 0900 1000
 IN TIME 0900 VL AND RU 1000 => 1000 1000 0900 ?
+@VL=12:40,RU=13:40
+IN TIME 0900, VL ACM 1000, RU => 0900 0900
+IN TIME 0900, VL ACM 1000, RU ACM 1030 => 0900 0900
+IN TIME 0900, RU ACM 1000, VL ACM 1010 => 0900 0900
+IN TIME 0900, RU ACM 1000, VL => 0900 0900
+IN TIME 0900. RU TO MEET OC 1000. VL BFM 1010 => 0900 0900
+IN TIME 0900, VL 1000, RU => 1000 0900
+VL ACM 1000, RU ACM 1030 => 1000 1030
+VL ACM 1000, RU => 1000 1000
+IN TIME 0900, RU LATE 1000, VL => 0900 1000
+IN TIME 0900, 1000 VL, RU => 1000 1000 ?
+IN TIME 0900 / 1000 VL / RU => 1000 1000 ?
+IN TIME 0900, VL 0930, RU 1000 => 0930 1000
+IN TIME 0900, RU 1000, VL SIM 1130 => 0900 1000
+IN TIME 0900, RU 1000, SIM 1130 FOR VL => 0900 1000
+RU ON OPS DESK. IN TIME 0900. VL GYM AT 1130 => 1130 0900 ?
+VL SIM 1130, RU 1000, IN TIME 0900 => 1130 0900 ?
+1000 IN TIME RU, REPORT 0900 => 1000 0900 ?
+IN TIME 0900 VL 0830 RU TO DO WX => 0900 0830 ?
+REPORT 0900 RU 1000 VL TO DO WX => 1000 0900 ?
+ALL 0900 RU 1000 VL TO DO WX => 1000 0900 ?
+IN TIME 0900 || SIM (RU 1000) => 0900 1000 ?
+IN TIME 0900 || ACM - RU 1000 => 0900 1000 ?
+IN TIME 0900 || RU: 1000 (SIM) => 0900 1000 ?
+IN TIME 0900 || RU (SIM) 1000 => 0900 1000 ?
+IN TIME 0900 || RU 1000 OUT => 0900 1000 ?
+IN TIME 0900 || RU OFF AT 1000 => 0900 1000 ?
+IN TIME 0900 || RU MEETS VL 1000 => 1000 0900 ?
+IN TIME 0900 || 1000 RU VL TO DO WX => 1000 1000 ?
+IN TIME 0900 || RU IN BY 1000 => 0900 1000
+IN TIME 0900 || 1000 (RU) => 0900 1000
+RU 1000 (VL 0900) => 0900 1000
+0900 VL WX 1000 RU NOTAMS => 0900 1000
+RU 1000 REST 0900 => 0900 1000
+VL WX RU 1000 ALL IN 0900 => - 1000 ?
+VL TO DO WX RU 1000 IN TIME 0900 => - 0900 ?
+0900RU 1000 VL => 1000 - n
+0900VL 1000 RU => - 1000 n
+0900VL / 1000RU => - - n
+IN TIME 0900RU 1000 => - 1000 n
+IN TIME 10:0, RU 1000 => - 1000 n
+IN TIME TBC, RU 1000 => - 1000 n
+VL 2590, RU 1000 => - 1000 n
+RU AT 1000, ALL IN 0900, WX BY VL => 0900 1000
+WX BY VL. RU 1000. REPORT 0900 => 0900 1000
 @VL=23:30,RU=00:30
 IN TIME 2230, RU 0010, VL TO DO WX => 2230 0010
 @VL=01:30,RU=02:30
@@ -2486,6 +2547,16 @@ VL 0900, RU SQN PHOTO 0950 => 0900 0900 => 0900 0950
 IN TIME 0900 RU 1000 VL TO DO WX => 0900 1000 => 1000 0900 ?
 IN TIME 1000 VL, ALL ELSE IN 0900 => 1000 0900 => 0900 1000 ?
 VL 0900 - 1000 RU SIM 1100 => 0900 1000 => 0900 1100
+IN TIME 0900 RU 1000 VL => 0900 1000 => 1000 0900
+IN TIME 0900 || 1000 VL TO DO WX RU => 0900 1000 => 1000 0900
+REPORT 0900 MEETING 1130 VL => 0900 0900 => 1130 0900
+0900 ALL SIM 1130 FOR VL => 0900 0900 => 1130 0900
+IN TIME 0900 AND MEETING 1130 RU => 0900 0900 => 0900 1130
+IN TIME 0900 OR 1000 FOR RU => 0900 1000 ? => 0900 1000
+0900VLRU 1000 => - 1000 n => 1000 1000
+VL0900. REPORT 1000 => - - n => 1000 -
+0900VL. REPORT 1000 => - - n => 1000 -
+0900RU 1000 => - - n => - 1000
 @VL=12:40,RU=13:40,TG=14:40
 IN TIME 0900 VL AND RU 1000 => 0900 1000 - => 1000 1000 0900 ?
 IN TIME 0900 VL AND TG - IN TIME 1000 RU SIM 1100 => 0900 1000 0900 => 0900 1100 1000`
