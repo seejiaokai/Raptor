@@ -201,14 +201,21 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     TAKEOFF, TAKE OFF), whole words, the stops and the other words. A stretch is one time (`1020-1050`), its first; so are times with
     nothing between them, each later than the last, before a name (`0900 1020 1155 1240 VL`). As many times as names or words beside them go one each, in order
     (`VL/RU 0900/1000`, `BRIEF/IN TIME 1020/0900`). OTHERS, REST and `ALL BUT RU` are everyone else. A number after RM, BLDG, FL and the like, or QNH's, is no time.
-    A take-off only talked of has none (`T/O AS PLANNED`, `NO BRIEF`).
+    A take-off only talked of has none (`T/O AS PLANNED`, `NO BRIEF`). Figures typed against a name, before or after it, are a try: told, never
+    read, and never the next formation's (`VL0900`, `VL IN TIME 0900RU 1000`: RU 10:00, VL told).
+  - **A name with only a job (`jobs`, D4473; the plan's section 19).** The line is parted at its stops. A part with a formation's name and
+    other words, and no time, no IN TIME, no REPORT and no brief, gives that formation something to do, in any words (`VL TO DO WX`, `RU
+    LINEUP CARDS`, `WX BY VL`). It wants no time: left without one it is no fault, and where the line gives the wave a time it takes nobody
+    else's (`IN TIME 0900, RU 1000, VL TO DO WX`: VL 09:00, RU 10:00, in every order; but the name in `WX BY VL` stands last, and
+    can still be handed the next time, which is told). A time alone in the next part is that name's own (`RU LATE, 1000`). Where the stop is left out a job straight after RU's own time is the next name's (`IN TIME 0900, RU 1000 VL TO DO WX`).
   - **Share.** Of all the ways to divide the words among the times, each keeping words that stand beside it, the one with the
     fewest points against it wins. The one table (`FAULTS`), each with the line that breaks without it:
 
     | points | fault | a line it decides |
     |---|---|---|
     | 4 | names in a list are parted where the second has no time of its own beside it, or a list straight after a time is taken whole for the next one; the last of a list, past a stop, whose words run on to the next time has that time (`endsList`; not where they end in another event's noun, `NOUN`) | `IN TIME 0900 VL AND RU, SIM 1020`; `IN TIME 0900 VL, RU 1000`; `0900 VL, RU ACM 1000` |
-    | 3 | a name is left with no time | `IN 0900 VL IN 1000 RU` |
+    | 4 | a time that stands beside one formation's own name goes to another past a stop (`hisTime`) | `IN TIME 0900, VL ACM 1000, RU` |
+    | 3 | a name is left with no time, unless it has only a job | `IN 0900 VL IN 1000 RU` |
     | 3 | an IN TIME, a REPORT, a BRIEF, a STEP or a T/O is left with no time | `SIM 0800 VL REPORT 0900 - 1000 RU REPORT BRIEF 1120 STEP 1255` |
     | 3 | a time is left with no words, or a brief goes to a time that is over | `0900 (VL) / BRIEF 1020 & RU BY 1000 (GYM FIRST)` |
     | 3 | a time is parted from the words its colon or its FOR points to | `REPORT 1000 FOR RU 1300 TAXI` |
@@ -228,7 +235,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     in-time, and no other is taken, but a try that opens the line gives way to a time beside IN TIME (`23.12 VL IN TIME 0900`). HR and
     HRS are read as H is; TBC, TBD and TBA are no time, and one straight after them counts. Two formations, each with its own in-time,
     are two lines (D4444), cut where a line is READ, so a row stored before its callsigns were typed reads right too; the two share the
-    line's number, and Auto sort goes by the earlier. The box shows it as two once it is changed and left; a visit writes nothing.
+    line's number, and Auto sort goes by the earlier. A row is not cut where a half would hide its doubt (`pieces`: a name not plainly beside
+    its time, a scrap with no time in it, the wave's own time only a remark's): kept whole it is read again, and told, at every asking. The box shows it as two once it is changed and left; a visit writes nothing.
   - **Choose, the safe side (24 Dec 26, the plan's section 16).** The points say how tidily a line reads, not which of two tidy ways is
     meant; so where the way chosen is weak, the earlier time is taken. Three rules, each only ever moving a man earlier or in:
     1. *The whole wave's.* An in-time naming nobody, after a formation with its own, is everyone else's (`VL 0900, ALL IN TIME 1000`: RU
@@ -243,7 +251,9 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
        how he comes (`COMES`: `RU DELAYED TO 1000`, `RU ARRIVE 1000`, `RU AFTER SIM 1000`), are his own time. On the wave's own line the
        same holds for a time that follows the name, or stands straight before its words (`IN TIME 0900, RU DELAYED TO 1000`; `1000 BFM
        RU`); but one that words lead to, before the name or past a +, gives way to the wave's (`IN TIME 0900, PHOTO 0945 FOR RU`), and so
-       does any but `COMES` beside IN TIME, where the words may be only a job (`IN TIME 0900, RU BFM 1000`: 09:00, no note; D4473).
+       does any but `COMES` beside IN TIME, where the words may be only a job (`IN TIME 0900, RU BFM 1000`: 09:00, the note telling of the 10:00;
+       D4473, D4467). It holds for each formation by the time beside its own name, however many they are (`apartFrom`: `IN TIME 0900, VL ACM
+       1000, RU ACM 1030` has both in at 09:00).
     3. *Nearness.* One formation holding an in-time that does not name it, only because it was spoken of last, is never later than the wave.
     Words between IN TIME and a brief's own time part the two (`IN TIME FOR BRIEF 1020`), and a count of jets in brackets is no time tried
     (`VL (4) IN TIME 0900`). The close ways come out of the one search, and only where a remark is in doubt; the search is bounded
@@ -257,7 +267,16 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     (the plan's section 18, `tied`):** a name is tied to a time in its own part of the line, or where it stands alone in a part of its
     own (`VL, IN TIME 0900`). Where the wave's time (IN TIME, REPORT, IN BY or ALL) is one formation's only by a name that is not
     tied to it, it stays that formation's and the note asks for the others: nothing parts `VL SETTING UP, IN TIME 0900`, a job, from `VL
-    BFM, IN TIME 0900`, its mission. The answers are kept as the readings are (`keptDoubts`), and past 12 times on a line (`PAGE`) the
+    BFM, IN TIME 0900`, its mission. **Plainly his own, or told (section 19, `beside`):** the note is silent about an earlier time on the
+    line only where the formation's name stands plainly beside its own time, by the line's shape and not by a list of words: no other
+    in-time and no other name between the two; no words of the name's own past a stop; nobody else to want the time from its other side;
+    and no other in-time on the name's other side. The four rules, each with its line, are over `beside`. So a shape nobody thought of is
+    told and never lost (`IN TIME 0900 VL AND RU 1000`, `IN TIME 0900 RU 1000 VL TO DO WX`). Words straight after a time, in brackets or
+    past a dash too, may be what it is for: only WX and NOTAMS to do is the usual job (`RU 1000 (ACM)` is told, `RU 1000 TO DO WX` is not).
+    **A later time that gave way (D4467, `passedOver`):** a formation in at the wave's time with a later one beside its own name on the
+    same line is told of it, if the same words on a line of their own would put it in then: a mission, a job, an unknown word (`IN TIME
+    0900, RU ACM 1000`); not `RU SIM 1020`, a brief's time, or one at or after its take-off. An earlier time to tell of goes first; one
+    note a formation. The answers are kept as the readings are (`keptDoubts`), and past 12 times on a line (`PAGE`) the
     close ways are not weighed.
   - **Who sees the three notes (`LINE_NOTES`: `REPORT_UNRESOLVED`, `REPORT_EARLY`, `REPORT_UNSURE`).** Schedulers only, on Edit
     Schedule and the board (D4476): View-only Sched, its Working draft, its day window, a look back at a version and Insights leave
@@ -287,7 +306,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     (`RU 10`, `10 RU IN TIME`, `IN TIME AT 10`); a count, a date or a length of time is none (`2 SHIPS`, `24 DEC`, `3 HRS BEFORE T/O`).
   Pinned: `engine/intimerule.test.ts`, and `engine/intimeshare.test.ts`, the lists line by line, one line a fault and a rule, the rules
   that hold for every line of them (the clocks moved 14½ hours, no place bold twice, a second save), and
-  the lines still read wrong with what they give (`STILL`). The plan, its sections 15, 16 and 18 the reading rule, 18 the newest: `superpowers/plans/2026-12-23-intime-one-rule-plan.md`.
+  the lines still read wrong with what they give (`STILL`). The plan, its sections 15, 16, 18 and 19 the reading rule, 19 the newest: `superpowers/plans/2026-12-23-intime-one-rule-plan.md`.
   **Superseded by In-time / Rally below (D497–D507) and by the rule above; retained historical grammar.** The reader
   read the FIRST valid clock time in a line — `0900`, `09:00`, `0900H`,
   `09:00H`, `0900L`, `09:00L`, any case — and never misreads glued tokens
