@@ -841,3 +841,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The opening line told the new chat to check the old one was idle and archive it. The old chat had run under the owner's other account on the same PC, so it was in no list and the archive call answered "not found". Its idle state could be read only from its transcript file on disk, and it stays open until someone on that account archives it.
 **Suggested improvement:** When a handoff may cross accounts, the old chat says so in its block and archives itself as its last act, or tells the owner to; the new chat's step reads "archive it if this account can see it, else say in one line that it is left open".
 **Principle:** A step that hands a duty to a successor must be one the successor has the reach to do; otherwise the one leaving does it.
+
+### Observation 1642: A reader's break tests ran several at once past the PC's guard
+
+**Status:** OPEN
+**Date:** 2026-12-25
+**Session context:** chat 582's code reads of the test send; numbered past 1641 on another open branch
+**Skill:** requesting-code-review
+**Type:** internal
+**Phase/Area:** the reader's brief, what it may run
+
+**Issue:** The brief let two readers run one test file and said nothing of how many at once. Each wrote a script that started three or four copies together for its break tests. The guard reads the command typed, not what a script starts, so none was refused until a later shell loop was, and another chat's timings on the same PC may have been slowed. The second round's brief said "one test file at a time, never from a script or a loop, the path typed out", and it held.
+**Suggested improvement:** The standing brief for any reader that may run tests carries that sentence.
+**Principle:** A guard on typed commands does not see what a helper's script starts; the brief must say how much may run at once.
