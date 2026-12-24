@@ -52,8 +52,10 @@ on where a scheduler moved it (`mayMovePlace`, D1388, D1398); the scheduler's ma
 - **Their order:** the squadron's sentence first, then the kind's, then "Filing for other people is switched off…": where two hold, only the first is true. The others in the input
   get the same sentences, not "Only Ranger — who filed it — or an admin can…".
 
-**If the filer takes himself out, he stays its filer (D4492).** Today `commitInput` hands the filing to whoever added the newest man (`byAfterLeaving`). That hand-over goes for a
-member's own take-out, and the save check stops excusing it (`ownPart`, `inputBreach`, `newFilerUnits`).
+**If the filer takes himself out, he stays its filer (D4492).** Today `commitInput` hands the filing to whoever added the newest man (`byAfterLeaving`). That hand-over goes for
+**every save by a member that takes its filer out, alone, with others, or with someone added**; `by` is left as it was, and the save check excuses no change of it (`ownPart`,
+`inputBreach`, `newFilerUnits`). A scheduler who takes the filer out still becomes its filer, and a deleted man's hand-over stays. Left as built (the agent's reading): the one person
+left in it who adds someone becomes its filer (`takesOn`), since a one-person input is that person's own (D655, D763).
 
 ### 2b. The warning (D4347, drawn)
 **Fix.** One body gives the card its words and buttons, for the window (`InputWindow.tsx del`) and the Delete key (`InputsCal.tsx onLineKey`, `doDelete`).
@@ -77,7 +79,7 @@ and today's lines are not touched.
   it, gets that one, and it lives by today's rules (shown in the member view too). Every other scheduler gets "Deleted for all 5 people · Ranger"; whoever pressed Delete gets none.
 - **Two squadrons' men in one input:** the schedulers of each (`inputUnitOf`, `inputSquadrons`) are told, once each, stamped with the reader's own squadron where it is one.
 - **Who owes it: one body for the writer and the save check,** as `moveTellingsOwed` is: an input that held more than one, a placeholder counted (one for ALL
-  AVAIL alone too, D4495), is gone in a person's own command; its readers are `adminLineAudience` over the rows, accounts and people as saved before it. The pass writes the lines inside
+  AVAIL or ALL alone too, D4495), is gone in a person's own command; its readers are `adminLineAudience` over the rows, accounts and people as saved before it. The pass writes the lines inside
   `tellPass`, so a command that ends twice tells once.
 - **The save check** judges the line whole, beside `planLineViolation`, for every actor; the member's and the admin's bell sections skip it. New only; signed by the presser; dated
   now; the input's own name, day and people; one a reader; a missing line refuses the delete.
@@ -91,23 +93,27 @@ and today's lines are not touched.
 - **The Leave War cannot do it, read in the code:** its delete, un-approve and move find a leave by `warLeaveRow`, one named man's only; `shapeProblem` refuses an approved leave of
   several; sick leave first cuts the man's own part out (`ownInputOf`). The rule names no door, so one that ever could would tell them too.
 - **Beside it.** [SANS-SCHED-BELL] (D2751, not built) has the same readers: whoever builds second reuses this kind, one line a scheduler a delete. **The kind has a
-  second form (D4493),** for one reader, the scheduler named on the entry that went; a tap opens the input; drawn first (D1625).
+  second form (D4493),** drawn first (D1625). It is owed only when a **member who filed it** takes off someone **else** whom a scheduler added, to that scheduler alone, if still a
+  scheduler of the squadron; and when the filer deletes an input whose only person left a scheduler had added. None where that scheduler is in the input and gets the "taken off"
+  line. It carries the input's id and a tap opens it, or says it is gone. The save check owes and judges it as the first form; the member's Undo takes it back; Redo leaves out a
+  reader no longer entitled.
 
 ### Tests to write first for R7-1, in `leavewar/shareddelete-perms`, `ui/shareddelete` and `state/shareddelete-bell`
 1. **Who may:** filer, scheduler, a man in it, a man outside, each before and after Saber adds Outlaw; by the window, the Delete key, a drag and a hand-made write. The switch off;
   the filer not in it; an "Other" Saber moved: Ranger deletes it but cannot move it back.
 2. **The refused filer:** Osprey in it; a man in it who moves half way; the kind changed to LL. Read only and the true sentence at every door.
-3. After Saber's add, Ranger deletes, then Undo, Redo, reload: the record is back exactly. He takes only himself out: he may still change and delete it (D4492); Undo; whose bell holds the OIL
+3. After Saber's add, Ranger deletes, then Undo, Redo, reload: the record is back exactly. He takes only himself out: he may still change and delete it (D4492), and the same where one save takes him and Hex out; Undo; whose bell holds the OIL
   question.
 4. **The card:** each drawn case, with ALL AVAIL, "you" with ALL AVAIL, everyone picked: names, order, buttons, first focus on Keep. "Take only me out" with typing left; after a
   right is lost or gained; with two in it.
 5. **Who is told:** Ranger deletes, Saber and Hunter one each; Saber deletes, a Plan holder deletes; a scheduler in it, or its filer, one; 149's admins only where a man of theirs
-  is in it, a master admin once; suspended or archived, none.
+  is in it, a master admin once; suspended or archived, none. **D4493:** Ranger takes Outlaw off: Saber one, Hunter none; Outlaw takes himself out: none; Hunter takes Outlaw off:
+  none; Saber in it: one in all; Ranger empties it to Outlaw alone and deletes: Saber one. **D4495:** ALL AVAIL alone deleted by Ranger, and by Saber: every other scheduler one.
 6. **The line's life:** its reader made a member, suspended, moved, his Plan ended; the member view; the squadron's button off; a tap; reload.
 7. **Undo and Redo by the member and by an admin,** with a reader suspended, moved, or his Plan ended between them: neither is ever refused.
 8. The save check refuses a line to an outsider, a false count, name or squadron, a second line, a missing one, a removal outside an Undo.
 
-**Tests that will now expect the opposite (D4303: said in the report).** By D4239: `onerecord-perms.test.ts` OR22, both cases; `groupwrite.test.ts` OR22;
+**Tests that will now expect the opposite (D4503: said in the report).** By D4239: `onerecord-perms.test.ts` OR22, both cases; `groupwrite.test.ts` OR22;
 `audit-e-commit-relink.test.tsx`, the member's edit after a scheduler's add; `inputslist.test.tsx` A8. By D4492: `onerecord-perms.test.ts` OR18, its first case. The
 look-back's `R7-1.test.ts` tests the old rule: it is replaced, not mended.
 
@@ -115,7 +121,7 @@ look-back's `R7-1.test.ts` tests the old rule: it is replaced, not mended.
 **What happens.** Ranger's late meeting for three shows LATE. Saber hides the mark. Ranger then takes Hex off. The mark stays hidden. **Cause.** `ui/inputedit.tsx commitInput`
 clears the hidden mark when a field changes or someone is added, never for a removal alone, and a removal does not move the input's change date.
 **Seen on screen (24 Dec 26):** the List on the Inputs page shows LATE even when a scheduler has hidden it; only the schedule hides it, the board drawing it dim.
-**No ruling settles it.** D1620: a member's later change takes the hiding off, and "if that new change is itself late, LATE shows again". Is taking someone off such a change?
+**No ruling settled it until D4494.** D1620: a member's later change takes the hiding off, and "if that new change is itself late, LATE shows again". Is taking someone off such a change?
 D742's third reading says a change in the input's own window after the cut-off reads late. Against that, `groupwrite.test.ts` OR27 says "a man taken off after the cut-off marks
 nobody late", and `ui-contracts.md` names only a save and an added person.
 **He answered A (D4494): no.** No code: `ui-contracts.md` says it in a line, a test holds it and names D4494, `R7-2.test.ts` leaves with the reason. The test: a hidden mark stays hidden after a member
@@ -147,7 +153,7 @@ removes the column, Undo brings it back.
 | 2 | The lock goes; the refused filer | `state/perms.ts`, `inputedit.tsx`, `InputWindow.tsx`, `docs/data-model.md` | after 1 and the batch's part A; words reviewed (question 1: A, D4492) |
 | 3 | The warning | `InputWindow.tsx`, `InputsCal.tsx`, `inputedit.tsx` | after 2; words reviewed |
 | 4 | The bell | `state/notices.ts`, `sched-commit.ts`, `perms.ts`, `undo-wire.ts`, `ui/topstate.ts`, `docs/data-model.md`, `data-schema.md` | after 2, and once he has seen the two bell lines drawn (D4493, D4495) |
-| 5 | R7-2's line and test, no code (D4494) | `ui-contracts.md`, a test | any time |
+| 5 | R7-2's line and test, no code (D4494) | `ui-contracts.md`, a test | with step 0, on his go |
 | 6 | R7-5 | `QualsPage.tsx` | words reviewed, picture seen |
 
 **Steps 2 and 3 write `commitInput` and its neighbours: one hand, one after another.** Steps 2, 3 and 4 go live together: the right comes back with its warning and its bell
@@ -166,7 +172,7 @@ line. One reader after step 4 (D4054, D4082); the rest "no". R7-3 and R7-4 are n
 - **First estimate:** 45 to 55 steps on each device, about an hour a walker, so to Claude's cloud (D4424); the cards' exact look on his PC. **Reads:** the multi-squadron seats
   (D4341): seven first and last, four between; the security Opus reads steps 2 and 4.
 - **Contracts:** `ui-contracts.md` (who may, shared inputs, the card, LATE), `engine-rules.md` (who may, the sign-in), `data-model.md` §11, `data-schema.md`,
-  `notifications-register.md` B1a, `feature-impact.md`, `find-your-way.md`, [BELL-WORDS-CLEAR]'s item.
+  `notifications-register.md` B1a, B1b and B3a, `feature-impact.md`, `find-your-way.md`, [BELL-WORDS-CLEAR]'s item.
 
 ## 8. The questions put to him, each answered A on 24 Dec 26 (D4492, D4493, D4494, D4495, in this order)
 **Question 1.** Now and then: Ranger files Saturday's brief for four. Saber adds Outlaw. Ranger can't go and takes himself out. May he still change or delete it?

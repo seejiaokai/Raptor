@@ -128,12 +128,17 @@ over eight men and three days and presses Grant OIL. Ranger, one of the eight, w
   then drags again round Ranger's two days, which takes two or three drags.
 
 Why A: it does what he asked for everyone it can and hides nothing; B makes seven men wait on one who has left. It is also
-the shape he ruled for an Approve or Refuse that skips some (D4410).
+the shape he ruled for a group OIL credit with someone who has moved squadron (D2265).
 
 **What A needs in the code, or it gives OIL to nobody.** The drag window takes any sentence a grant hands back as "did
 nothing" and undoes the whole press (`SelectSheet.tsx giveOil`, `store.ts warPress`). So `grantOilDays` must answer with what it
-gave, what it left out and any refusal, apart; its two callers (`SelectSheet`, `BidPicker.grantOil`) read that. With nothing left
-to give, it is refused as in B.
+gave, what it left out and any refusal, apart; its two callers (`SelectSheet`, `BidPicker.grantOil`) read that. It still answers null when every
+picked day was given and the sentence when refused, as the tests of today expect: only a part-given grant answers with what was left out.
+With nothing left to give, it is refused.
+- **The barred days are taken out before any other check,** and the other checks are asked only of the days left. They refuse the whole press
+  today when one picked day is another squadron's or in no war, which would give the other seven nothing.
+- **Still refused whole, and said so:** a day on which someone had moved to another squadron. That is D2265's own build (the Transfer step).
+- **Undo on the note takes back that one grant whole,** everyone's, and never a later step.
 
 **The words, drafted by Opus, reviewed by a different fresh Opus (D4345), drawn for him first (D1625):** the pictures are on the
 question page, `raptor-port/docs/mock/2026-12-24-lookback-questions/`.
@@ -149,7 +154,7 @@ The one-day window and the OIL tracker need none: neither can reach such a day t
 "Give FO" (or HO), behind "Grant OIL".
 
 **Tests.** R1-3 moves to `state/person-delete.test.ts`'s neighbour, a new `leavewar/deletedaward.test.ts`, unweakened
-(it already asks for A). Add: **the real Grant OIL press in the drag window**, and that a second press is not possible; a drag of his barred days alone; an award on the day before; a
+(it already asks for A). Add: **eight men, three days, one of them deleted: the seven's 21 awards and Ranger's one, the note's words, its Undo leaving none, Redo giving the same 22;** two deleted on different dates; no note where the last check refuses; **the real Grant OIL press in the drag window**, and that a second press is not possible; a drag of his barred days alone; an award on the day before; a
 man posted out earlier than his delete; a Delete posting that has run; an award given before the delete, undone, then Redo
 after it; an Undo of an award's removal after it, eight men's in one step; an award whose day is changed onto a barred one; the save check
 asked directly by a forged change, with each squadron's own war on the page and with one war alone; a Delete posting set but not yet run; another squadron's
@@ -198,4 +203,5 @@ No file here is on the change count's branch but `engine/publish.ts`, which this
   was out until 27 Dec 26 (D3464, nothing owed). Both found the causes right and the first two cures sound. Their points
   are taken above: the window that would have undone every grant, the second press, the award's Move, the save check's place,
   the standing-by SPARE, the words nobody could reach. The host confirmed the first and third in the code and the rulings.
-- **Read once more, 24 Dec 26 (D4171):** §2 and §3 against his answers, by one fresh reader; see the note at the foot.
+- **Read once more, 24 Dec 26 (D4171):** §2 and §3 against his answers, by one fresh Opus. Sound: §2, §4, and in §3 the date, the closed window
+  and the save check. Taken from it: the barred days first, the shape of the answer, the note's Undo, their tests, D2265. By reading alone.

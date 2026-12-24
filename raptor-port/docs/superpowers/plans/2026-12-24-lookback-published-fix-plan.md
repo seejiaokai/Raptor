@@ -137,7 +137,7 @@ is built last, on the count's finished work. Hand the test over now.
 
 | Step | What | Files | May start | A reader mid-build (D4082)? |
 |---|---|---|---|---|
-| 0 | The saved tests on the base of the day | none | on his word | no: nothing built |
+| 0 | The saved tests on the base of the day | none | on his word (given for step 1, 24 Dec 26) | no: nothing built |
 | 1 | R2-1 (a) | `engine/inputs.ts`, `engine/publish.ts` | **now**, alone, off `main`: his yes, 24 Dec 26 | **yes**: what a signature covers |
 | 2 | R2-5, R2-6 | `ui/pendwho.ts`, `ui/pendlist.ts`, `ui/changesmodel.ts`, `ui/board.ts`, `ui/interactions.ts`, `engine/editlog.ts` | count live, history in, joined branch checked | **yes**: a saved field that 3 to 5 stand on |
 | 3 | R2-1 (b): shape, picture, words, build | `ui/pendlist.ts` | after 2, its shape settled with the count, and his look | no: words alone, held by tests |
@@ -164,19 +164,19 @@ is built last, on the count's finished work. Hand the test over now.
 **1. Should the signature fix go live on its own, ahead of the rest?** Real life: Hex's overseas duty was cut out of a shared one, the four
 have signed the amendment, and someone then deletes it. Today the amendment still goes out under those four names, with Hex no longer away.
 **Recommended: yes**, a small job off `main` with a small check of its own. **Its cost, until the words follow:** the four names fall and "To
-go out" does not say why; if Hex's duty was rejected, the line still reads "his own now", which is untrue. **His answer: yes.** He was told the cost on the question page, and that the words follow later as a
-picture. No ruling number: it settles only the order of work (D4229).
+go out" does not say why; if Hex's duty was rejected, the line still reads "his own now", which is untrue. **His answer: yes.** He was told the first cost on the question page, and that the words follow later
+as a picture; not the rejected-duty one, which the closing report tells him. No ruling number: it settles only the order of work (D4229).
 **2. A day the four have signed but nobody has published yet: should their names fall when an input on it changes?** Real life: on Thursday
 the four sign Friday. That evening Hex's leave is deleted, or Ranger files leave for Friday. Saber then presses Publish. Today **the names
 stay and Friday goes out under them** (run: a leave or overseas duty deleted, re-timed or re-worded; a course re-timed or re-worded; a
 member's own edit, delete and new leave; a day unpublished to be corrected the same). A man put on SODB or a meeting moved does clear them.
-**What he has ruled:** nothing on this exact case. D45 and D103 are about a published day, where any waiting change clears the names; for a
+**What he had ruled, before D4496:** nothing on this exact case. D45 and D103 are about a published day, where any waiting change clears the names; for a
 day not published yet he has ruled only on OIL answers (D2801, D2868, D2869, D2895).
 **Recommended: yes, the same changes that clear the names on a published day** (one rule before and after publishing, D754): an input the
-day shows added, changed or deleted, a CAT change, a posting, a warning hidden; put back, they return. OIL answers stay as built. **Its cost:** a day signed early may need its four names again each time a member files or changes something on it, a leave stretched
+day shows added, changed or deleted, a CAT change, a posting, a warning hidden, a change in who is behind ALL AVAIL; put back, they return. OIL answers stay as built. **Its cost:** a day signed early may need its four names again each time a member files or changes something on it, a leave stretched
 past the day included, as on a published day (D189); and such a day has no "To go out" list to say what moved. **Widened from inputs only on 24 Dec 26**, after a fresh Fable's review of the question page: how the wider comparison is built is not
 designed yet, and its size is not known. **His answer: yes (D4496).** It is a job of its own, [SIGNED-DAY-NAMES], not part of step 1.
-**For its builder:** in `currentBindNow`, compare the details the day shows (`inpDetailKey`), without ids or filing marks, and skip rejected
+**For its builder, the inputs part alone (D4496 also covers a CAT change, a posting, a hidden warning and who is behind ALL AVAIL):** in `currentBindNow`, compare the details the day shows (`inpDetailKey`), without ids or filing marks, and skip rejected
 inputs and upchits, or the names fall for nothing (D174, D176).
 ## 9. Seen on the way, not in this job
 - [DRAFT-COUNT-PREEXISTING], on the count's branch: (1), marked urgent there, a second tab offering a wrong "Publish AL1"; (3) a SANS tick's
