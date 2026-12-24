@@ -1500,7 +1500,9 @@ history).
 **An input's line, and the "what this day shows" line ([LEAVE-LATE-PUBLISHED], D177–D179, 26 Sep 26).** An input changed
 since the day was issued is ONE line — whose and what, then what moved: "Bane · LL — filed", "Taipan · OL — all day →
 09:00–12:00", "… Bane → Hunter", "… deleted", "… moved off this day" (never its dates — whether it covers the day is
-filed / moved off, and its far end is another day's business, Fable F1); a medical takeover's trimmed downchit and its
+filed / moved off, and its far end is another day's business, Fable F1; "moved off this day" too, still and with nothing of what
+is typed in it since, where the day is another squadron's of that input now, its man having moved: `pendlist.ts oursOn`, D2194,
+D4432, 24 Dec 26); a medical takeover's trimmed downchit and its
 tail read as one edit of the man's downchit (F2); a request whose filing moved too keeps the request's words ("on the
 programme → deleted", D114). When the same edit moved what the day earns, the line ends "· what the day earns changes
 with it". An input line whose edit re-landed a request's row on the day takes the view to that row (F4); one with no

@@ -23,7 +23,8 @@
 import { DAYS } from '../engine/data'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { PEOPLE, whoId, isSpecial } from '../engine/people'
-import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, idsOf, holds, placeholderOf, remarksShown, listedUnavail, listedPersonal } from '../engine/inputs'
+import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, inputOnDay, idsOf, holds, placeholderOf, remarksShown, listedUnavail, listedPersonal } from '../engine/inputs'
+import { UNIT } from '../engine/unitview'
 import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
@@ -207,6 +208,9 @@ function inputRowKeys(inp: any, it: PendItem): string[] {
   const id = String(inpId(inp)), p = it.pp && it.pp.p != null ? String(it.pp.p) : ''
   return (p && idsOf(inp).length > 1 && holds(inp, p) ? [`iu:${id}~${p}`] : []).concat(`iu:${id}`)
 }
+/* IS THIS DAY OF THE INPUT THE SQUADRON IN VIEW'S NOW (D2194, D4432; the History's tap asks the same, engine/lineinput.ts)? Leave on 142's
+   published day of a man who is 149's there since has left 142's day: "moved off this day", no button, and none of the words 149 types of it */
+const oursOn = (x: any, di: number): boolean => { const iso = weekDates()[di]; return !iso || inputOnDay(x, UNIT, iso) }
 /* A LINE ABOUT AN INPUT THAT FOUND NO PLACE OF ITS OWN GOES TO THE INPUT'S ROW — WHERE THE PAGE DRAWS ONE (the walk of
    8 Nov 26, W1b S30: "Bolt · LL · filed" stood still, the same on main's build, while its row wears the waiting mark the
    line is about, D1784; the History window's twin is ui/changesjump.ts jumpOf). Worked out once, for every line, after
@@ -222,7 +226,7 @@ function drawnRowKeys(di: number, it: PendItem): string[] | null {
   const id = inputIdOf(it)
   if (!id || !DAYS[di]) return null
   const now: any = it.now || INPUTS.find((x: any) => inpId(x) === id) || null
-  if (!now || !INPUTS.some((x: any) => inpId(x) === inpId(now)) || !inputCoversDate(now, (DAYS[di] as any).dt)) return null
+  if (!now || !INPUTS.some((x: any) => inpId(x) === inpId(now)) || !inputCoversDate(now, (DAYS[di] as any).dt) || !oursOn(now, di)) return null
   const drawn = listedUnavail(now) || (listedPersonal(now) && (CURPAGE === 'editsched' || SBDAY != null))
   return drawn ? inputRowKeys(now, it) : null
 }
@@ -232,7 +236,7 @@ function inputWords(di: number, it: PendItem): Words {
      tail, Fable F2), so it comes off the item before the record by this id */
   const snap: any = daySnapOf(di, dayCurVer(di)), was = it.was || (snap && snap.inp && snap.inp[id]) || null
   const now = it.now || INPUTS.find((x: any) => inpId(x) === id) || null
-  const here = !!now && !!DAYS[di] && inputCoversDate(now, (DAYS[di] as any).dt)
+  const here = !!now && !!DAYS[di] && inputCoversDate(now, (DAYS[di] as any).dt) && oursOn(now, di)
   /* a line whose input re-landed a row on this day takes the view to it (Fable F4); one with no programme row goes to the
      input's own row where the page draws it — worked out after the words, for every line (drawnRowKeys) */
   const none = { ...whoWhen(editRowOf(di, it)), jump: !!(it.jump && it.jump.length) }
