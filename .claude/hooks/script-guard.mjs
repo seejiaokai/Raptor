@@ -24,8 +24,10 @@
 //   M5  `sed -i` on a file with Windows line endings wrote every line back with plain ones (3 of 3).
 //   M6  (24 Dec 26, Python 3.14) A here-document with NOTHING between its opener and its end word reaches the command as
 //       `/dev/null` (`readlink /proc/self/fd/0`), so `python - <<'E'` + `E` loops as in M3 (4 of 4 forms; one held a
-//       processor core for 13 hours, its errors sent to /dev/null). One blank line, a comment, an unquoted body that expands to
-//       nothing, an empty here-string and an empty body piped through `cat` all ended by themselves; so did `node -`.
+//       processor core for 13 hours, its errors sent to /dev/null). One blank line, a comment, an unquoted body whose variable
+//       is empty, an empty here-string and an empty body piped through `cat` all ended by themselves; so did `node -`.
+//       Known and let through, each rare (two blind reads, 24 Dec 26): `python -i`, an end word with a space or a digit
+//       first, a body of one lone backslash, inside `case … esac`, a here-string beside it, no end word at all.
 //
 // THE REFUSALS (each the narrowest that still catches the logged cases; note 626 — a false refusal of everyday work costs
 // more than the gap it closes, so a commit or pull-request message from a here-document is always let through):
@@ -76,15 +78,17 @@ export function extractBodies(cmd) {
   const s = String(cmd); let out = ''; const docs = []; const pending = []; const st = [];
   const readBodies = (j) => {
     for (const d of pending) {
-      const lines = [];
+      const lines = []; let ended = false;
       while (j < s.length) {
         let e = s.indexOf('\n', j); if (e < 0) e = s.length;
         const line = s.slice(j, e).replace(/\r$/, ''); j = e + 1;
-        if ((d.strip ? line.replace(/^\t+/, '') : line) === d.delim) break;
+        if ((d.strip ? line.replace(/^\t+/, '') : line) === d.delim) { ended = true; break; }
         lines.push(line);
       }
       d.body = lines.join('\n');
-      d.empty = !lines.length;                             // one blank line is a body too, though it joins to ''
+      // one blank line is a body too, though it joins to ''; and only when the end word was met: `<<n` in a sum,
+      // `$((1<<n))`, reads as an opener that runs off the end and leaves a real script after it no lines (24 Dec 26)
+      d.empty = ended && !lines.length && !d.otherInput;
     }
     pending.length = 0;
     return j;
@@ -118,7 +122,8 @@ export function extractBodies(cmd) {
     if (c === '<' && s[i + 1] === '<') {
       const m = OPEN.exec(s.slice(i));
       if (m) {
-        const d = { strip: m[1] === '-', delim: m[3] || m[5], quoted: !!m[2] || m[4] === '\\', body: '', empty: true };
+        const d = { strip: m[1] === '-', delim: m[3] || m[5], quoted: !!m[2] || m[4] === '\\', body: '', empty: false,
+          otherInput: /(^|[\s;&|()])0*[1-9]\d*$/.test(out) };             // `3<<'E'` feeds channel 3, not the command's input
         out += ` <<${MARK(docs.length)} `; docs.push(d); pending.push(d); i += m[0].length - 1; continue;
       }
     }
@@ -218,10 +223,14 @@ function readStep(w, q, pipeIn) {
   return { name, args: words.slice(ci + 1).map((x) => x.t), outFiles, inFiles, docs, strings, piped: !!pipeIn, viaXargs, pipeIn: pipeIn || '' };
 }
 
+/** Python's options that take their value as the NEXT word: `-X utf8` — the value is not a script file. */
+const PY_VALUE = /^(-[XW]|--check-hash-based-pycs)$/;
+
 /** An interpreter's inline script (-e, -c, --eval, -p, --print; perl's -e at the end of a cluster; `deno eval`), or null. */
 function inlineScript(name, args) {
   for (let j = 0; j < args.length; j++) {
     const a = args[j];
+    if (PYTHON.test(name) && PY_VALUE.test(a)) { j++; continue; }
     if (/^--(eval|print)=/.test(a)) return a.slice(a.indexOf('=') + 1);
     if (/^-(e|c|p|-eval|-print)$/.test(a) || (/^(perl|ruby)$/.test(name) && /^-[a-zA-Z]*[eE]$/.test(a))) return args[j + 1] ?? '';
     if (name === 'deno' && a === 'eval') return args[j + 1] ?? '';
@@ -235,6 +244,10 @@ function programFromInput(name, args) {
   for (let j = 0; j < args.length; j++) {
     const a = args[j];
     if (a === '-') return true;
+    if (PYTHON.test(name)) {
+      if (PY_VALUE.test(a)) { j++; continue; }
+      if (/^-[cm]./.test(a) || a === '-VV') return false;                // `-c'print(1)'`, `-mjson.tool`: the value written on
+    }
     if (/^-(e|c|p|m|i|v|V|h|-version|-help|-eval|-print|-test|-check|-run)$|^--(eval|print|test)=/.test(a)) return false;
     if (/^(perl|ruby)$/.test(name) && /^-[a-zA-Z]*[eE]$/.test(a)) return false;
     if (name === 'deno' || name === 'bun' || name === 'tsx' || name === 'ts-node') return false;

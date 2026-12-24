@@ -176,11 +176,31 @@ test('refuses Python given an EMPTY here-document — bash hands it /dev/null, a
   // the command that held a processor core for 13 hours: nothing between the opener and its end word, errors hidden
   no("cd raptor-port; sed -n 80,120p src/ui/x.ts | head -30; python - <<'E' 2>/dev/null || true\nE\ngrep -n x y.ts | head", /EMPTY/);
   for (const c of ["python - <<'E'\nE", "python <<'E'\nE", 'python3 -u - <<E\nE', "py -3 - <<-'E'\n\tE", "timeout 8 python - <<'E'\nE",
-    "x=$(python - <<'E'\nE\n)", "python - <<'E'", "bash <<'B'\npython - <<'E'\nE\nB"]) no(c, /EMPTY/);
+    "x=$(python - <<'E'\nE\n)", "bash <<'B'\npython - <<'E'\nE\nB", "python -X utf8 - <<'E'\nE", "python -W ignore - <<'E'\nE",
+    "python - 0<<'E'\nE"]) no(c, /EMPTY/);
   // each of these ended by itself when measured: one blank line or a comment is a script, and only Python loops
   for (const c of ["python - <<'E'\n\nE", "python - <<'E'\n# nothing yet\nE", "python - <<E\n$NOPE\nE", 'python - <<< ""',
     "cat <<'E' | python -\nE", "python -c 'print(1)' <<'E'\nE", "python script.py <<'E'\nE", "node - <<'E'\nE", "cat <<'E'\nE",
     "python - <<'A' <<'B'\nA\nprint(1)\nB"]) ok(c);
+});
+
+test('reads of 24 Dec 26: a real script is never called EMPTY, and an option with its own value hides no hang', () => {
+  // both readers: `<<n` in a sum reads as an opener that runs off the end, leaving the real script after it no lines
+  ok("echo $((1<<n)); python - <<'E'\nprint(1)\nE");
+  ok("m=$((1 << n)); python - \"$m\" <<'E'\nprint(1)\nE");
+  ok(String.raw`bash -c $'python - <<E\nprint(1)\nE'`);       // the shared reader reads \n in $'…' as a plain n
+  ok("python - <<'A' 3<<'B'\nprint(1)\nA\nB");                // the empty one is not on the command's input
+  ok("echo 'print(1)' | python - 3<<'E'\nE");
+  for (const o of ["-c'print(1)'", '-mjson.tool', '-VV']) ok(`python ${o} <<'E'\nE`);
+  // `-X utf8`, `-W ignore`: the value was taken for a script file, so every refusal below was missed
+  no('python -X utf8 - < /dev/null', /prompt/);
+  no('python -X utf8 -', /input/);
+  no('python -W ignore', /input/);
+  no(String.raw`python -X utf8 -c "open('x','w').write('a\b')"`, /backslash/);
+  ok("python -X utf8 - <<'E'\nprint(1)\nE");
+  ok('python -X utf8 tool.py');
+  ok('python -X utf8 -m pytest -q');
+  ok('python -X utf8 -c "print(1)"');
 });
 
 test('refuses a here-document and a < redirect on one command — the later input replaces the script', () => {
