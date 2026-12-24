@@ -177,6 +177,11 @@ test('a link step cancelled on main\'s newest commit is a problem; with a later 
   const link = [{ ...run(M, 'completed', 'cancelled', '17:30', '17:45'), published: null, holds: false }]
   says({ now: at('17:50'), link }, 'problem', 'GitHub link', 'bad', /cancelled, and nothing took its place/)
   says({ now: at('17:50'), link, tip: LATER }, 'waiting', 'GitHub link', 'wait', /later merge takes its place/)
+  // the step is filed under the newest commit: cancelled there while that commit's own checks still run, another comes
+  const filed = link.map(r => ({ ...r, sha: LATER })), at2 = c => ({ now: at('17:50'), tip: LATER, link: filed, checks: [c, done(M, '17:13', '17:30')] })
+  says(at2(run(LATER, 'in_progress', null, '17:31')), 'waiting', 'GitHub link', 'wait', /later merge takes its place/)
+  says(at2(done(LATER, '17:31', '17:44')), 'waiting', 'GitHub link', 'wait', /not started yet/)
+  says(at2(run(LATER, 'completed', 'failure', '17:31', '17:44')), 'problem', 'GitHub link', 'bad', /cancelled, and nothing took its place/)
 })
 test('a link run that skipped, or that ran before the green checks, says nothing about this merge', () => {
   const of = (c, from) => ({ ...run(M, 'completed', c, from, from), published: null, holds: false })

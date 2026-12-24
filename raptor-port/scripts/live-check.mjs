@@ -62,7 +62,9 @@ function linkPart(f, checked) {
   // not published yet: the link runs since the green checks; then the later app merge a finished one left it to
   const green = f.checks.findIndex(r => r.conclusion === 'success')
   const runs = f.link.filter(r => r.created >= f.checks[green].updated - MIN && r.conclusion !== 'skipped'), mine = runs.filter(r => r.conclusion !== 'success')
-  if (mine.length) { const g = gate(mine, f.now, f.tip); return g.state === 'bad' ? bad('its publish step ' + g.say) : g }
+  // a later app merge whose checks still run brings a link step of its own, though this one was cancelled at the tip
+  const more = f.checks.slice(0, green).some(r => r.status !== 'completed')
+  if (mine.length) { const g = gate(mine, f.now, more ? null : f.tip); return g.state === 'bad' ? bad('its publish step ' + g.say) : g }
   if (!runs.length) return wait('not started yet')
   const later = gate(f.checks.slice(0, green), f.now, f.tip)
   return later.state === 'bad' ? bad('left to a later merge, whose checks ' + later.say) : wait(green ? 'comes after a later merge\'s checks' : 'left to a later merge, not started yet')
