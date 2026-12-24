@@ -306,7 +306,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     close ways are not weighed.
   - **Who sees the three notes (`LINE_NOTES`: `REPORT_UNRESOLVED`, `REPORT_EARLY`, `REPORT_UNSURE`).** Schedulers only, on Edit
     Schedule and the board (D4476): View-only Sched, its Working draft, its day window, a look back at a version and Insights leave
-    them out, counts and colour too; the other warnings keep their places in the list, which a tap finds them by. One pressed on Edit Schedule is no focus on View-only Sched (`state/view.ts shownFocus`; `ui-contracts.md`, "Scrolling to the puck"). Hiding one
+    them out, counts and colour too; the other warnings keep their places in the list, which a tap finds them by. The Logic page's "Fired this week" names and counts them for a scheduler alone, a member view left out too (`ui/LogicPage.tsx logicBody`). One pressed on Edit Schedule is no focus on View-only Sched (`state/view.ts shownFocus`; `ui-contracts.md`, "Scrolling to the puck"). Hiding one
     clears its red text under the lines (D4477, `ui/html.ts lineIssues`, asked of the working copy's hides by the ✕'s own key).
     Each is a note about ONE wave, and that wave's row id is part of what it is (`noteWave`, in the hide's key and the no-repeats
     test): the same words in two waves are two lines in the day's list, each with its own `✕`.

@@ -175,6 +175,24 @@ describe('D4478 on a published day hiding one of the three makes nothing pending
   })
 })
 
+/* THE LAST CODE READ'S FIND (24 Dec 26): the Logic page's "Fired this week" counted every code of the week for whoever looked, so a member read there what View-only Sched leaves out */
+describe('D4476 Logic\'s "Fired this week" names the three notes to a scheduler alone', () => {
+  /* the page by its own tab, its Filter opened and the filter pressed: the count beside it, and the checks it leaves */
+  const fired = async () => {
+    await click($('#topnav a[data-page="logic"]')); await click($('#page-logic button[aria-haspopup]'))
+    const pick = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find(e => e.textContent!.includes('Fired this week'))!, n = +/\((\d+)\)/.exec(pick.textContent!)![1]!
+    await click(pick); const got = [...document.querySelectorAll<HTMLElement>('#lgBody .lgchk')].map(e => e.dataset.code!); await click($('#topnav a[data-page="viewsched"]')); return { n, notes: got.filter(c => LINE_NOTES.has(c)), all: got.length }
+  }
+  const asAdmin = async () => { await act(async () => { accountsLoad(); resetSession(sessionFor(signIn('ad', 'a'))); setPage('editsched'); notify() }); await tick() }
+  it.each(THREE)('%s: a member, and an admin in his member view, read the list and the count of a week without it; a scheduler reads one more', async (_n, _msg, lines) => {
+    await asAdmin(); await store('VL IN TIME 09:00', 'RU IN TIME 10:00'); const clean = await fired(); expect(clean.notes).toEqual([])
+    await store(...lines); const admin = await fired(); expect([admin.n, admin.notes.length, admin.all]).toEqual([clean.n + 1, 1, clean.all + 1])
+    await click($('#roleBadge')); expect(await fired(), 'his member view').toEqual(clean); await click($('#roleBadge'))
+    await act(async () => { resetSession(sessionFor(signIn('us', 'us'))); setPage('viewsched'); notify() }); await tick(); expect(await fired(), 'a member').toEqual(clean)
+    await asAdmin()
+  })
+})
+
 /* THE SECOND WALK'S FIND (24 Dec 26): a note pressed on Edit Schedule stayed the focus on View-only Sched, which does not show its line (D4476): every puck of the week greyed, and on a
    day with no other issue nothing to say why and no "Clear focus". The pages are changed by their own tabs and the badge, as a person does */
 describe('D4476 a note pressed on Edit Schedule is no focus on a page that does not show its line', () => {
