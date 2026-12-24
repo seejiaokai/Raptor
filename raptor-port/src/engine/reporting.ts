@@ -158,6 +158,9 @@ export const EARLY_INTIME=480;
    (ui/html.ts, ui/board.ts, insights.ts), and on a published day hiding one, or flagging it again, is no change to publish
    (D4478 — validate.ts HOOKS.hideNow and untouchedKept, state/view.ts HOOKS.setDayHides). A time out of order is not one. */
 export const LINE_NOTES:ReadonlySet<string>=new Set(['REPORT_UNRESOLVED','REPORT_EARLY','REPORT_UNSURE']);
+/* which wave such a note is about, by the wave's row id: part of what the note is (warnhide.ts hideKey, validate.ts add,
+   state/dropflag.ts warnKey), since its words name a formation and a line, never the wave */
+export const noteWave=(w:any,code:string):{wave?:string}=>LINE_NOTES.has(code)&&w?.rid?{wave:String(w.rid)}:{};
 /* "NOT SURE" (D4474): a line has an earlier time than the one the app uses, or a time that may be the in-time of a formation
    left with none. Its words, each after the formation's name and a colon (docs/mock/2026-12-24-intime-two-questions/words.mjs) */
 export const UNSURE={

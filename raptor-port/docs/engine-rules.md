@@ -246,6 +246,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     Schedule and the board (D4476): View-only Sched, its Working draft, its day window, a look back at a version and Insights leave
     them out, counts and colour too; the other warnings keep their places in the list, which a tap finds them by. Hiding one
     clears its red text under the lines (D4477, `ui/html.ts lineIssues`, asked of the working copy's hides by the ✕'s own key).
+    Each is a note about ONE wave, and that wave's row id is part of what it is (`noteWave`, in the hide's key and the no-repeats
+    test): the same words in two waves are two lines in the day's list, each with its own `✕`.
     On a published day that hide is outside the hides axis (D4478): nothing pending, no sign-off falls, and a load leaves it.
   - **A callsign in a remark keeps its formation's meaning (D504):** `0900 VL TO DO WX` is VL's alone; but where the line says IN TIME for the
     whole wave, a formation only given a job leaves it the wave's, in either order (`IN TIME 0900, VL TO DO WX`; D4473). One only spoken of

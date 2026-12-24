@@ -8,7 +8,7 @@ import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engi
 import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
 import { unavailFaces } from '../engine/rowinput'
 import { isStandalone, scSpare, dayCount, mColor, saExempt, saFlies, saAnyFlies, saTyped, saDeskFlies, SAWAVE } from '../engine/waves'
-import { LINE_NOTES,reportingIssuesForWave,type ReportingIssue,readLine,callsignsOf,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
+import { LINE_NOTES,noteWave,reportingIssuesForWave,type ReportingIssue,readLine,callsignsOf,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
 import { waveInTime } from '../engine/events'
 import { parseHM, hhmm, hm24, minus } from '../engine/time'
 import { slotVal, txtGet, TIME_TXT, whoArr, rowCrew, rowRef, acceptedDay } from '../engine/slots'
@@ -1461,7 +1461,7 @@ export function sbPrevDay(w:any):boolean{if(!w||isStandalone(w))return false; co
    files (engine/warnhide.ts), so it is back the moment someone flags it again or what it says changes. The red note is drawn
    on the working copy alone, never on a published face. */
 const lineIssues=(w:any,gi:number,di:number)=>reportingIssuesForWave(w,gi).filter(i=>!(i.box&&!i.lines.length)
-  &&!(WARNOFF.size&&WARNOFF.has(hideKey({di,code:i.code,who:[],msg:i.msg}))));
+  &&!(WARNOFF.size&&WARNOFF.has(hideKey({di,code:i.code,who:[],msg:i.msg,...noteWave(w,i.code)}))));
 const onceEach=(xs:ReportingIssue[])=>[...new Set(xs.map(i=>i.msg))].join(' ');
 export function reportNote(w:any,gi:number,di:number):string{return onceEach(lineIssues(w,gi,di));}
 /* …AND WHILE A LINE IS BEING TYPED (owner D4462): that box is quiet but for what is told at once — a time tried and not read,

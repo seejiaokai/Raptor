@@ -86,7 +86,7 @@ const TABLE: [string, string, string][] = [
   ['left out of a brief, not of the in-time', 'IN TIME 0900, BRIEF 1020 LESS RU', '0900 0900'],
 ]
 describe('the table of faults, and the rules', () => {
-  it.each(TABLE)('%s: %s', (_, line, want) => { expect(answer(line, want.split(' ').filter(x => x !== 'n').length === 3 ? THREE : TWO)).toBe(want) })
+  it.each(TABLE)('%s: %s', (_, line, want) => { expect(answer(line, want.split(' ').filter(x => x !== 'n' && x !== '?').length === 3 ? THREE : TWO)).toBe(want) })
   it('D504 a callsign keeps its formation\'s meaning in remarks too: the line is that formation\'s', () => {
     for (const s of ['IN TIME 0900 VL BRIEF 1020', '0900 IN TIME VL WX/NOTAMS', 'VL WX/NOTAMS, IN TIME 0900', 'VL BFM, IN TIME 0900']) expect(answer(s), s).toBe('0900 -')
     for (const s of ['VL IN TIME 0900 MEET RU 1130', 'VL IN TIME 0900, STEP WITH RU', 'VL IN TIME 0900 JOIN RU FOR LUNCH', 'VL IN TIME 0900, RU TO DO WX']) expect(answer(s), s).toBe('0900 0900')

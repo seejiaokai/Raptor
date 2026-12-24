@@ -3,7 +3,7 @@ import { isDownchit, isLeave, isUnavail, canSpare, canWork, shiftHardInput, rest
 import { VCONF, SHIFT_HARD, withLiveRules } from './rules'
 import { overlap, hm24, lgT, parseHM } from './time'
 import { collectEvents, shiftEvHard, scSeatHits, avSeatHits } from './events'
-import { LINE_NOTES,reportingIssuesForDay,stated } from './reporting'
+import { LINE_NOTES,noteWave,reportingIssuesForDay,stated } from './reporting'
 import { HOOKS } from './hooks'
 import { sansGate, SANS_LABEL, sansOfferedWords, sansCrewWhy } from './avail'
 import { seedRunIn, datedRestSeed, dayHidesIn, nextMondayWorked, nextMondayDay, nextMondayHides, windowDiverges, windowFiling, windowInputs, filingDivergesAt } from './weekctx'
@@ -804,7 +804,9 @@ function validateCore(){
       const its=extra&&Array.isArray(extra.items)?'|@'+extra.items.map(String).sort().join('&'):'';
       /* a SANS line is its event too (sans-hide-event.test.ts): an OFT and an AMT worded the same are two lines */
       const sd=extra&&extra.sansDomain?'|#'+extra.sansDomain:'';
-      const k=code+'|'+who.join(',')+'|'+msg+its+sd; if(seen.has(k))return; seen.add(k);
+      /* one of the three In-time notes is its wave too (ui/intimehide.test.tsx): the same words in two waves are two lines */
+      const wv=extra&&extra.wave?'|~'+extra.wave:'';
+      const k=code+'|'+who.join(',')+'|'+msg+its+sd+wv; if(seen.has(k))return; seen.add(k);
       const w={sev:s,code,who,day:day.dow,di,msg,key,...(extra||{})};ws.push(w);all.push(w);};
     const kOf=(e:any)=>e&&(e.slot||e.key)||null;   // byE events carry slot (fly/shift) or key (the rest)
     /* one side of a conflict line ([WARN-WORDS-STANDALONE]): a sortie by the end of it the other item `o` falls in
@@ -817,7 +819,7 @@ function validateCore(){
     /* D502: include uncrewed formations; no invented puck penalty.
        These ordinary issued warnings freeze normally. */
     reportingIssuesForDay(DAYS[di]).forEach(issue=>add(issue.blocking?'hard':'adv',issue.code,[],issue.msg,
-      issue.box?`ff:${di}.${issue.gi}.${issue.li}.rl`:issue.lines.length?`it:${di}.${issue.gi}`:`${di}.${issue.gi}.${issue.li}.0.p`));
+      issue.box?`ff:${di}.${issue.gi}.${issue.li}.rl`:issue.lines.length?`it:${di}.${issue.gi}`:`${di}.${issue.gi}.${issue.li}.0.p`,noteWave(DAYS[di].waves[issue.gi],issue.code)));
     /* An SC / AVALON / BB line is a SHIFT, not a sortie. Its crew still count
        as tasked and are still checked for clashes and qualification, but a
        handover is not a turn, a 12-hour watch is not a long flying day, and a

@@ -187,6 +187,7 @@ High risk (crew rest, OIL, the published record): FULL. Scenarios by two fresh O
 
 ## Errors seen
 
+- **One ✕ hid the note of two waves** (24 Dec 26, both scenario designers, by reading the code; shown by five tests, all failing first): `RU IN TIME TBC` as line 2 of both waves was one line in the day's list, and one typed later in the other wave arrived hidden. Mended: each of the three notes carries its wave's row id. 158 tests in 9 files passed on GitHub with it. To be walked: scenarios 17 (list one) and 16 (list two).
 - `putback-marks.test.tsx`: 39 of 57 failed in a run of 129 files after the typed title came in (its first test ran out of its 20 seconds, the rest fell after it; the other 128 files passed, 3,524 tests). Alone, on the same code: 57 of 57. The crowded PC, not the code.
 
 ## What was not walked, and why

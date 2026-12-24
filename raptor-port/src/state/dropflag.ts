@@ -53,6 +53,8 @@ export const warnKey = (w: any) => `${w.code}|${w.di}|${(w.who || []).join(',')}
   + (Array.isArray(w.items) ? '|@' + w.items.map(String).sort().join('&') : '')
   /* a SANS line keys its event too (engine/validate.ts `sansDomain`, sans-hide-event.test.ts) */
   + (w.sansDomain ? '|#' + w.sansDomain : '')
+  /* …and an In-time note its wave (engine/reporting.ts noteWave, ui/intimehide.test.tsx) */
+  + (w.wave ? '|~' + w.wave : '')
 
 /* warnings in `after` that `before` did not carry — hard and advisory only.
    A `before` that was never validated (byDay empty) cannot say what is new,

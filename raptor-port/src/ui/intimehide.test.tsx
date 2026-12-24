@@ -105,6 +105,35 @@ describe('D4477 a hidden note takes its red text with it', () => {
   })
 })
 
+describe('D4477 the same words in two waves are two notes, each with its own ✕', () => {
+  /* the day's second wave flies an RU too, its line 2 worded as the first wave's */
+  const note2 = (r: string) => $(`${r} .intimes[data-intimes="0|1"] [data-reporting-feedback]`).textContent
+  const twin = async (one: string[], two: string[]) => {
+    await act(async () => { W(1).formations[0].cs = 'RU'; W(1).formations[0].to = '19:40'; W(1).intimes = two }); await store(...one)
+  }
+  const TBC = ['VL IN TIME 09:00', 'RU IN TIME TBC'], TBC2 = ['MASS BRIEF 17:00', 'RU IN TIME TBC']
+  const told = () => workingWarn().byDay[0].warns.filter((w: any) => w.msg === NONE)
+  both('%s: one line a wave in the list, and a hide takes the red text of its own wave alone', async (_n, r) => {
+    await twin(TBC, TBC2); if (r === BOARD) await board()
+    expect(told().map((w: any) => w.key)).toEqual(['it:0.0', 'it:0.1']); expect([note(r), note2(r)]).toEqual([NONE, NONE])
+    await press(r, NONE); expect([note(r), note2(r)], 'the first wave alone').toEqual(['', NONE]); expect(told().map((w: any) => !!w.off)).toEqual([true, false])
+    await press(r, NONE); expect([note(r), note2(r)], 'flagged again').toEqual([NONE, NONE])
+  })
+  it('one typed later in the other wave is told, not hidden before anyone has read it', async () => {
+    await twin(TBC, ['MASS BRIEF 17:00']); await press(WEEK, NONE); expect(told().map((w: any) => !!w.off)).toEqual([true])
+    await twin(TBC, TBC2); expect([note(WEEK), note2(WEEK)]).toEqual(['', NONE]); expect(told().map((w: any) => !!w.off)).toEqual([true, false])
+  })
+  it('the hide keeps to its wave when the two change places', async () => {
+    await twin(TBC, TBC2); await press(WEEK, NONE)
+    await act(async () => { const ws = DAYS[0].waves as any[], a = ws[0]; ws[0] = ws[1]; ws[1] = a; validate(); notify() }); await tick()
+    expect([note(WEEK), note2(WEEK)]).toEqual([NONE, '']); expect(told().map((w: any) => !!w.off)).toEqual([false, true])
+  })
+  it('on a published day neither makes anything pending', async () => {
+    await twin(TBC, TBC2); await publish(); expect(dayDelta(0)).toEqual([]); await press(WEEK, NONE)
+    expect([note(WEEK), note2(WEEK)]).toEqual(['', NONE]); expect(dayDelta(0)).toEqual([]); expect(dayShownPendCount(0)).toBe(0)
+  })
+})
+
 describe('D4478 on a published day hiding one of the three makes nothing pending', () => {
   const quiet = () => { expect(dayDelta(0)).toEqual([]); expect(dayPendingItems(0)).toEqual([]); expect(dayShownPendCount(0)).toBe(0); expect(dayDiscardCount(0)).toBe(0) }
   const four = () => act(async () => { setSign(0, 'cur', 'ignite'); setSign(0, 'sked', 'bane'); setSign(0, 'plan', 'stiff'); setSign(0, 'appr', 'pump'); notify() })

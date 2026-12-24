@@ -34,7 +34,11 @@ export function hideKey(w:any):string{
   /* a SANS line keys its event too (validate.ts `sansDomain`): an OFT line hidden never hides an AMT line worded the
      same (D469; sans-hide-event.test.ts) — a line stored before this keeps the words alone */
   const sd=w&&w.sansDomain?`|#${w.sansDomain}`:'';
-  return `${w.di}|${w.code}|${who.join(',')}|${warnMsgKey(w.msg,cs)}${sd}`;}
+  /* …and one of the three notes about how an In-time line is typed keys its wave, by the wave's row id: "RU: no in-time
+     found on In-time line 2" said of two waves is two notes, so hiding one never hides the other, nor one typed there
+     later (D469, D4477; ui/intimehide.test.tsx) */
+  const wv=w&&w.wave?`|~${w.wave}`:'';
+  return `${w.di}|${w.code}|${who.join(',')}|${warnMsgKey(w.msg,cs)}${sd}${wv}`;}
 
 /* WHAT THE NOTE AFTER THE ✕ SAYS FOLLOWS HOW THE HIDE IS KEPT (his D2856, round 3's F5; D2855 E10; D2943 — 26–29 Nov 26).
    A warning keyed by its two items (hideKey's first branch — a conflict, an "Overlaps standby" line) stays hidden while
