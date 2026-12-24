@@ -367,9 +367,9 @@ export function inpDetailKey(inp:any):string{
    have the same detail key, their people aside, exactly when both parts are the same — so a field added to the key above is
    added to one of these. The key itself is what is stored and what a signature binds to, and is never made from these.
    The last day is taken off the remark AS PRINTED (remarksShown): a remark with its date typed into it reads as the same
-   remark with the date printed after it (D948). */
+   remark with the date printed after it (D948). A date only where a month follows, as it is printed: "Hold till 10 pax" is words. */
 export function remarkParts(inp:any):{words:string,till:string}{
-  const said=remarksShown(inp), m=/^(?:([\s\S]*) )?(till \d{1,2} \w{3}(?: \d\d)?)$/.exec(said);
+  const said=remarksShown(inp), m=/^(?:([\s\S]*) )?(till \d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: \d\d)?)$/.exec(said);
   return m?{words:m[1]||'',till:m[2]||''}:{words:said,till:''};}
 export function inpWhenKey(inp:any):string{
   if(!inp)return '';

@@ -6,6 +6,7 @@
 import { DAYS } from '../engine/data'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
+import { ownInputOf } from '../engine/inputown'
 import { viewOfWeek } from '../engine/overlay'
 import { SCHED, dayApproved, dayCurVer, daySnapOf, setDayApproved, signOf } from '../engine/publish'
 import { CURWEEK } from '../engine/waves'
@@ -162,5 +163,57 @@ export function randomDay(seed: number) {
   land()
   publishWed()
   for (let n = 1 + rnd(4); n > 0; n--) act(d, s, n, rnd(5) < 3)
+  land()
+}
+
+/* DAYS OF A LIST OF THEIR OWN, for people given a part of their own of a shared input (D736, D737): a meeting on the programme, one
+   under Unavailable, a leave and an overseas duty on the Ground Programme. After the day goes out one or two people get their own
+   part, on some days landing a row or rejected; they are put on a seat, taken off one or put into another input; and the shared
+   input is re-timed, reworded, filed elsewhere, given another person, taken off, moved off the day or deleted. A quarter earn OIL.
+   (randomDay's days are written down in testing/pendbefore.ts and never change.) */
+export function ownPartDay(seed: number) {
+  clearWorld()
+  const s = source(seed), { rnd, pick, shuffled } = s, d = plainDay(), ins = INPUTS as any[]
+  const earns = rnd(4) === 0
+  HOOKS.oilDayISO = (di: number) => ISO[di] as string
+  HOOKS.oilEarningDay = (di: number) => earns && di === WED
+  HOOKS.oilSentinel = () => ['yeti', 'ammo']
+  for (const b of boxes(d)) if (rnd(3) === 0) b.set(pick([...PEOPLE_IN, ...SPARE]))
+  const some = () => shuffled(PEOPLE_IN).slice(0, 2 + rnd(3))
+  ins.push(input('m', some(), { at: 11 }), input('u', some(), { s: 720, e: 780, acc: 'u', at: 12 }),
+    input('l', some(), { type: 'LL', allday: true, acc: '', title: '', endDate: 'Jul 16', at: 13 }),
+    input('o', some(), { type: 'OD', odGround: true, title: '', s: 840, e: 900, at: 14 }), input('x', [pick(PEOPLE_IN)], { s: 930, e: 960, at: 15 }))
+  land()
+  publishWed()
+  const inNow = (r: any): string[] => r.people.map((x: any) => x.p)
+  for (let n = 1 + rnd(2); n > 0; n--) {
+    const shared = pick(ins.filter(r => 'mulo'.includes(r.iid))), kind = shared.iid, him = pick(inNow(shared)), own = ownInputOf(shared, him)
+    if (own !== shared) own.iid = 'own' + n
+    if (rnd(4)) Object.assign(own, { allday: false, s: 400 + 10 * rnd(9), e: 500 }); else own.remarks = pick(['Mine', 'By car'])
+    if (kind === 'u' && rnd(3) === 0) own.acc = 'g'
+    if (own !== shared && kind !== 'l' && rnd(8) === 0) own.acc = 'r'
+    const empty = boxes(d).filter(b => !b.get()), his = boxes(d).find(b => b.get() === him)
+    switch (rnd(6)) {
+      case 0: if (empty.length) pick(empty).set(him); break
+      case 1: pick(boxes(d)).set(him); break
+      case 2: his?.set(''); break
+      case 3: { const r = pick(ins.filter(x => x !== shared && x !== own && !inNow(x).includes(him))); if (r) setPeople(r, [...inNow(r), him]); break }
+      case 4: ins.push(input('new' + n, [him], { s: 1000, e: 1030, at: 90 + n })); break
+      default:
+    }
+    const free = [...SPARE, ...PEOPLE_IN].filter(p => !inNow(shared).includes(p) && p !== him)
+    switch (rnd(10)) {
+      case 0: Object.assign(shared, { allday: false, s: 300 + 10 * rnd(9), e: 600 }); break
+      case 1: shared.remarks = pick(['Room 4', 'Hall B']); break
+      case 2: if (kind !== 'l') shared.acc = 'r'; break
+      case 3: ins.splice(ins.indexOf(shared), 1); break
+      case 4: Object.assign(shared, { date: 'Jul 16', endDate: undefined }); break
+      case 5: setPeople(shared, [...inNow(shared), pick(free)]); break
+      case 6: if (inNow(shared).length > 1) setPeople(shared, inNow(shared).slice(1)); break
+      case 7: if ('mu'.includes(kind)) shared.acc = kind === 'm' ? 'u' : 'g'; break
+      default:
+    }
+    if (rnd(4) === 0) act(d, s, n, false)
+  }
   land()
 }

@@ -39,8 +39,10 @@ export function peopleLines(places: Place[]): number {
   return best
 }
 
-export function countApart(base: any, now: any, frozen: Record<string, any>, live: any[]): number {
+export function countApart(base: any, now: any, frozen: Record<string, any>, all: any[]): number {
   let n = 0
+  /* an input moved to other days is off this one, as a deleted one is */
+  const dayOf = (label: string) => +label.split(' ')[1]!, live = all.filter(r => dayOf(r.date) <= 15 && dayOf(r.endDate || r.date) >= 15)
   const places: Place[] = []
   const common = (a: Row[], b: Row[]) => a.filter(r => b.some(x => x.rid === r.rid)).map(r => r.rid)
   /* one list of rows: whole rows, the order, then each row kept */
@@ -96,14 +98,21 @@ export function countApart(base: any, now: any, frozen: Record<string, any>, liv
   const row = (r: any) => r.date === 'Jul 15' && r.type === 'Meeting' && r.acc === 'g'
   const pairs: [any, any][] = [], came = live.filter(r => !frozen[r.iid]), lost: any[] = []
   for (const w of Object.values(frozen)) { const y = live.find(r => r.iid === w.iid); if (y) pairs.push([w, y]); else lost.push(w) }
-  /* a part of his own: the copy cut for one person out of a record he has left is that record's change */
+  /* A PART OF HIS OWN (D736): the copy cut for one person out of a record that named him when the day went out and does so no
+     longer (or is gone, having named others with him: one of his alone that is gone is simply the copy now). His leaving and the part he now has are ONE act and one line, whatever became of the record itself (taken
+     off, moved off the day or deleted: D114, D174) and whatever else he was put on or taken off: he is no arrival and no departure
+     anywhere else. One a scheduler has rejected is off the day: he has only left. */
+  const parted = new Map<any, string[]>()
   for (const r of [...came]) {
     const man = who(r).length === 1 && who(r)[0]
-    const from = man && pairs.find(([w, y]) => on(w) && on(y) && who(w).includes(man) && !who(y).includes(man) && w.type === r.type && w.at === r.at)
+    const from = man && [...pairs, ...lost.map((w): [any, any] => [w, null])].find(([w, y]) => on(w) && (y || who(w).length > 1) && who(w).includes(man) && !(y && who(y).includes(man)) && w.type === r.type && w.at === r.at)
     if (!from) continue
     came.splice(came.indexOf(r), 1)
-    places.push({ was: [], is: who(r), kept: false })
+    if (!on(r)) continue
+    n++
+    parted.set(from[0], [...(parted.get(from[0]) ?? []), man])
   }
+  const stood = (w: any) => who(w).filter(p => !parted.get(w)?.includes(p))
   /* one person's leave gone and another of his filed is one edit */
   for (const w of [...lost]) {
     const y = w.acc === '' && came.find(r => r.acc === '' && r.type === w.type && who(r)[0] === who(w)[0])
@@ -114,10 +123,10 @@ export function countApart(base: any, now: any, frozen: Record<string, any>, liv
     if (!on(w) && !on(y)) continue
     if (!on(w) || !on(y)) {
       n++
-      places.push({ was: on(w) ? who(w) : [], is: on(y) ? who(y) : [], kept: false })
+      places.push({ was: on(w) ? stood(w) : [], is: on(y) ? who(y) : [], kept: false })
       continue
     }
-    places.push({ was: who(w), is: who(y), kept: true })
+    places.push({ was: stood(w), is: who(y), kept: true })
     if (w.acc !== y.acc) { n++; continue }
     if (differs(when(w), when(y))) n++
     if (differs(what(w), what(y)) || (row(w) && row(y) && !!w.flag !== !!y.flag)) n++

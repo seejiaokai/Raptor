@@ -521,6 +521,7 @@ describe('with the new count ON: a hidden warning is one, and what a person\'s c
       publish(TUE)
       tap(byCode(TUE, 'LONGDAY'))
       const one = dayPendingItems(TUE).map((x: any) => x.kind)
+      expect((dayPendingItems(TUE)[0] as any).jump, 'its tap goes to the warning\'s own line (D99)').toEqual([`warnline:${view.warnMuteKey(byCode(TUE, 'LONGDAY'))}`])
       const id = (DAYS[TUE] as any).waves[0].formations[0].aircraft[0].p
       PEOPLE[id].q = PEOPLE[id].q === 'A' ? 'B' : 'A'
       validate()

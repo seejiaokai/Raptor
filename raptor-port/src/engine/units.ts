@@ -289,7 +289,8 @@ type Person = { token: string, key: string, place: string, item: string, kept: b
 // They are one place, under the input's id, on both days, whether or not its
 // row stands there: null on a day the input is not on. Its row's own cells are
 // then left out, so nobody is counted from both. cut: the record each person
-// given his own part now has, and that person.
+// given his own part now has, and that person (D736). null on both days: only
+// the parts are news, and what stands on the day of the input itself speaks.
 export interface InputPeople { id: string, was: string[] | null, now: string[] | null, cut?: [record: string, person: string][] }
 const INPUT = 'iu:'
 
@@ -307,7 +308,7 @@ function inputRows(base: Day, now: Day): Set<string> {
 // given: the inputs whose people are handed in, each one place like any other.
 function people(before: Day[], after: Day[], di: number, spoken: Set<string>, given: InputPeople[]): Unit[] {
   const inputs = inputRows(before[di], after[di])
-  const mine = new Set(given.flatMap(x => [x.id, ...(x.cut || []).map(([id]) => id)]))
+  const mine = new Set(given.flatMap(x => [...(x.was || x.now ? [x.id] : []), ...(x.cut || []).map(([id]) => id)]))
   // their rows on either day: one may stand on without its input, dead, on the other
   const rows = new Set([before[di], after[di]].flatMap(d => (d.ground || []).flatMap((r, i) => r.src && !r.kept && mine.has(String(r.src)) ? [r.rid || String(i)] : [])))
   const placed = (d: Day) => {
@@ -348,14 +349,23 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
   // Departures already follow the earlier day. Arrivals follow the later
   // day, including its new rows. Hidden ids never settle equal moves.
   const position = new Map([...b.keys()].map((place, i) => [place, i]))
+  // D736. Leaving the shared input and the part of it he now has are one act,
+  // paired here before anything else can take either end, whatever became of
+  // the input itself. A part always has its line: nothing else says it.
+  const own: [Person | undefined, Person][] = []
   // The inputs come last on both. Who is on one is compared, not the order they joined in.
   for (const { id, was, now, cut = [] } of given) {
     const at = (record: string, token: string, kept: boolean): Person =>
       ({ token, key: INPUT + record + '~' + token, place: INPUT + record, item: INPUT + record, kept })
     const stays = !!was && !!now
-    for (const record of [id, ...cut.map(x => x[0])]) position.set(INPUT + record, position.size)
-    off.push(...(was || []).filter(p => !now?.includes(p)).map(p => at(id, p, stays)))
-    on.push(...(now || []).filter(p => !was?.includes(p)).map(p => at(id, p, stays)), ...cut.map(([record, p]) => at(record, p, false)))
+    position.set(INPUT + id, position.size)
+    const left = (was || []).filter(p => !now?.includes(p)).map(p => at(id, p, stays))
+    for (const [record, p] of cut) {
+      const i = left.findIndex(x => x.token === p)
+      own.push([i < 0 ? undefined : left.splice(i, 1)[0], at(record, p, false)])
+    }
+    off.push(...left)
+    on.push(...(now || []).filter(p => !was?.includes(p)).map(p => at(id, p, stays)))
   }
   const jumpTo = (x: Person) => x.place.startsWith(INPUT) ? inputJump(x, after[di], di) : placeJump(x.place, after)
   on.sort((x, y) => position.get(x.place)! - position.get(y.place)!)
@@ -369,9 +379,8 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
     (x, y) => move(x, y) && (x.kept || y.kept),
     (x, y) => here(x, y) && x.key === y.key,
     here)
-  for (const [left, came] of pairs) {
-    // Only on an added or a removed row: that row's own line says it.
-    if (!left?.kept && !came?.kept) continue
+  // Only on an added or a removed row: that row's own line says it.
+  for (const [left, came] of [...pairs.filter(([x, y]) => x?.kept || y?.kept), ...own]) {
     const target = came ?? left!
     const boxes: Box[] = []
     if (left?.place.startsWith(INPUT)) boxes.push({ addr: left.key, from: left.token, to: '', was: true })

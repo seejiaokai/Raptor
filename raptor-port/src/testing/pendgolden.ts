@@ -2,7 +2,6 @@
    worked cases through the app's own functions; testing/pendbefore.ts is what it gave on the code before "pending"
    could read the unit function. engine/unitswitch.test.ts holds the two equal. Used by tests alone.
    A long text is kept as a fingerprint: 64 bits of it, so that two texts cannot pass for each other by chance. */
-import { DAYS } from '../engine/data'
 import { alIssue, currentBind, dayDelta, dayDiscardCount, dayPendingItems, itemCounts, SCHED, unpublishDay } from '../engine/publish'
 import { pendListHTML } from '../ui/pendlist'
 import { CASES, runCase } from './pendcases'
@@ -44,6 +43,5 @@ export function golden() {
   for (const [name] of CASES) cases[name] = goldenCase(name)
   for (let i = 0; i < DAYS_MADE; i++) days.push(goldenDay(i))
   resetPendWorld()
-  void DAYS
   return { cases, days }
 }

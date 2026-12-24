@@ -10,17 +10,18 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { BEFORE as golden } from '../testing/pendbefore'
 import * as inputsModule from './inputs'
+import { ownInputOf } from './inputown'
 import { DAYS } from './data'
 import { INPUTS, inpDetailKey } from './inputs'
 import { splitWeek, joinWeek } from '../state/weekrows'
 import { weekStashSnap } from '../state/store'
 import { CURWEEK } from './waves'
-import { alCount, alIssue, dayCurVer, dayDelta, dayDiscardCount, dayPendingItems, dayShownPendCount, daySnapOf, itemCounts, pendingInputIds, SCHED, setSign, signClear, unpublishDay } from './publish'
+import { alCount, alIssue, dayCurVer, dayDelta, dayDiscardCount, dayPendingItems, dayShownPendCount, daySnapOf, itemCounts, pendingInputIds, SCHED, setDayApproved, setSign, signClear, unpublishDay } from './publish'
 import { pendListHTML } from '../ui/pendlist'
 import { CASES, fixedDay, rec, runCase, wed } from '../testing/pendcases'
 import { DAYS_MADE, goldenCase, goldenDay, issued } from '../testing/pendgolden'
 import { countApart } from '../testing/pendcount'
-import { input, land, randomDay, resetPendWorld, setPeople, signAll, source, WED } from '../testing/pendworld'
+import { input, land, ownPartDay, randomDay, resetPendWorld, setPeople, signAll, source, WED } from '../testing/pendworld'
 
 /* (found by a glob, so that this file could be run on the code before the switch existed) */
 const sw = Object.values(import.meta.glob('./unitswitch.ts', { eager: true }))[0] as any
@@ -39,22 +40,30 @@ afterEach(() => { turn(null); resetPendWorld(); vi.useRealTimers() })
 describe('the switch', () => {
   it('RED FIRST: ships OFF: a build that does not name it counts as today, and only a build made with it on counts anew', () => {
     expect(sw, 'engine/unitswitch.ts').toBeTruthy()
-    expect(sw.unitsV2()).toBe(process.env.VITE_UNITS_V2 === '1')
+    expect(sw.unitsV2()).toBe(false)
     turn(true); expect(sw.unitsV2()).toBe(true)
     turn(false); expect(sw.unitsV2()).toBe(false)
   })
-  it('SAFEGUARD: no setting of a shipped build names it', () => {
-    const files = ['package.json', 'vite.config.ts', '.env', '.env.production', '.env.powerapps.example', 'scripts/pa-publish.mjs', 'scripts/pa-publish-lib.mjs']
+  it('RED FIRST: the mode of the build command alone turns it on: no other mode, no dev server, no test run, no setting of the machine that builds', () => {
+    expect(sw.builtWithUnits({ MODE: 'units-v2', PROD: true })).toBe(true)
+    for (const env of [undefined, {}, { MODE: 'production', PROD: true }, { MODE: 'powerapps', PROD: true }, { MODE: 'units-v2', PROD: false }, { MODE: 'units-v2' }, { MODE: 'development' },
+      { MODE: 'production', PROD: true, VITE_UNITS_V2: '1', VITE_MODE: 'units-v2' }]) expect(sw.builtWithUnits(env), JSON.stringify(env)).toBe(false)
+  })
+  /* what the shipped builds are made with. A checkout may lack any of the second kind: the settings files and the hosting site's own */
+  const settings = (dirs: string[]) => dirs.flatMap(d => existsSync(d) ? readdirSync(d).filter(f => /^\.env/.test(f) || f === 'vercel.json' || f === 'package.json').map(f => join(d, f)) : [])
+  it('SAFEGUARD: no setting of a shipped build names it: the build scripts, the workflows, the hosting site\'s file, every .env file', () => {
+    const files = ['package.json', 'vite.config.ts', '.env', '.env.production', '.env.powerapps.example', 'scripts/pa-publish.mjs', 'scripts/pa-publish-lib.mjs', 'scripts/pc-places.mjs']
       .concat(readdirSync('../.github/workflows').map(f => '../.github/workflows/' + f)).filter(existsSync)
     expect(files.length).toBeGreaterThan(4)
-    for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/UNITS_V2/)
+    for (const f of [...files, ...settings(['.', '..'])]) expect(readFileSync(f, 'utf8'), f).not.toMatch(/units[-_]v2/i)
+    expect(settings(['no such folder']), 'none there: nothing to name it').toEqual([])
   })
   const sources = () => readdirSync('src', { recursive: true, encoding: 'utf8' }).map(f => f.replace(/\\/g, '/'))
     .filter(f => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f) && !f.startsWith('testing/')).map(f => ({ f, code: readFileSync(join('src', f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '') }))
   it('RED FIRST: nothing outside a test sets it, and only the counting body and the amendment\'s stamp read it', () => {
     const naming = (word: RegExp) => sources().filter(s => word.test(s.code)).map(s => s.f)
     expect(naming(/setUnitsV2ForTest/)).toEqual(['engine/unitswitch.ts'])
-    expect(naming(/VITE_UNITS_V2/)).toEqual(['engine/unitswitch.ts'])
+    expect(naming(/units[-_]v2|builtWithUnits/i)).toEqual(['engine/unitswitch.ts'])
     expect(naming(/\bunitsV2\b/).sort()).toEqual(['engine/publish.ts', 'engine/unitswitch.ts'])
     const publish = sources().find(s => s.f === 'engine/publish.ts')!.code
     expect(publish.match(/\bunitsV2\(\)/g), 'the counting body, and the stamp').toHaveLength(2)
@@ -114,7 +123,8 @@ describe('ON: what is stored and what a signature binds to does not move', () =>
       expect(JSON.stringify(rest(now.retired)), name).toBe(JSON.stringify(rest(old.retired)))
     }
   }, 60000)
-  it('RED FIRST: the stamp survives a save and a reload, an Unpublish and its Undo', () => {
+  /* (the Unpublish undone and redone by the app's own Undo: state/inputcount.test.ts) */
+  it('RED FIRST: the stamp survives a save and a reload, and an Unpublish keeps the record whole', () => {
     turn(true)
     runCase('two in-time lines (D4197)')
     signAll(); alIssue(WED)
@@ -129,7 +139,7 @@ describe('ON: what is stored and what a signature binds to does not move', () =>
     delete entry.rec
     expect((Object.values(reload().rt)[0] as any).rec.uv).toBe(2)
     entry.rec = whole
-    /* an Undo of the Unpublish puts the record back whole */
+    /* what an Undo of the Unpublish has to put back is there whole */
     expect(JSON.stringify([kept.rec])).toBe(before)
   })
   it('SAFEGUARD: an amendment already issued keeps its number in either state, and one with none reads its record\'s length', () => {
@@ -251,11 +261,90 @@ describe('ON, on the made-up days', () => {
       const ends = list.filter(x => x.unit.aspect === 'who').flatMap(x => x.unit.boxes.flatMap((b: any) => [b.from && `${b.addr} ${!!b.was} left ${b.from}`, b.to && `${b.addr} came ${b.to}`])).filter(Boolean)
       expect(new Set(ends).size, `day ${i}: ${ends}`).toBe(ends.length)
       expect([...pendingInputIds(WED)].sort(), `day ${i}: the Unavailable rows' marks (D1784)`).toEqual(marked)
-      expect(list.every(x => x.unit && pendListHTML)).toBe(true)
+      expect(list.every(x => x.unit), `day ${i}: each says its unit`).toBe(true)
+      expect(text(pendListHTML(WED)).querySelectorAll('.pl-item'), `day ${i}: and has its line`).toHaveLength(list.length)
     }
     expect(different.size, 'different days').toBeGreaterThan(1000)
     expect(Math.max(...numbers.keys())).toBeGreaterThan(5)
   }, 90000)
+  it('RED FIRST: people given a part of their own (D736): the number counted apart, a line for each part, its row never a row added, the same inputs marked', () => {
+    const different = new Set<string>(), met = { row: 0, seat: 0, rejected: 0, off: 0, oil: 0, leave: 0, meeting: 0, duty: 0, two: 0 }
+    for (let i = 0; i < 1200; i++) {
+      turn(false); ownPartDay(i)
+      const marked = [...pendingInputIds(WED)].sort()
+      const list = on(), stored = dayDelta(WED), snap: any = daySnapOf(WED, dayCurVer(WED)), live = INPUTS as any[]
+      different.add(JSON.stringify(stored))
+      expect(list.filter(x => x.axis !== 'oil').length, `day ${i}: ${JSON.stringify(list.map(x => [x.kind, x.unit]))}`).toBe(countApart(snap.d, DAYS[WED], snap.inp, live))
+      /* his part, cut from an input that named him when the day went out: alone in it, on this day, and not rejected */
+      const parts = live.filter(r => r.iid.startsWith('own') && r.acc !== 'r' && r.date !== 'Jul 16' && r.people.length === 1 && Object.values(snap.inp).some((w: any) => w.at === r.at && w.people.some((x: any) => x.p === r.people[0].p)
+        && !live.some(y => y.iid === w.iid && (y.endDate || y.date) !== 'Jul 14' && y.date !== 'Jul 16' && y.people.some((x: any) => x.p === r.people[0].p))))
+      expect(list.filter(x => x.own).map(x => x.own.iid).sort(), `day ${i}`).toEqual(parts.map(r => r.iid).sort())
+      expect(lines().filter(l => /^his own now — /.test(String(l[1]))), `day ${i}`).toHaveLength(parts.length)
+      for (const x of list) {
+        if (x.kind !== 'add') continue
+        const row = wed().ground[+(/^gr:\d+\.(\d+)\.prog$/.exec(x.addr)?.[1] ?? -1)]
+        expect(parts.some(r => r.iid === row?.src), `day ${i}: ${x.addr}`).toBe(false)
+      }
+      expect([...pendingInputIds(WED)].sort(), `day ${i}: the Unavailable rows' marks (D1784)`).toEqual(marked)
+      const him = new Set(parts.map(r => r.people[0].p))
+      if (parts.some(r => wed().ground.some((g: any) => g.src === r.iid))) met.row++
+      if (list.some(x => x.unit.aspect === 'who' && x.kind !== 'input' && x.unit.boxes.some((b: any) => him.has(b.to) || him.has(b.from)))) met.seat++
+      if (live.some(r => r.iid.startsWith('own') && r.acc === 'r')) met.rejected++
+      if (list.some(x => x.own && (!x.now || x.now.acc === 'r'))) met.off++
+      if (parts.length && list.some(x => x.axis === 'oil' || x.oilFold)) met.oil++
+      if (parts.some(r => r.type === 'LL')) met.leave++
+      if (parts.some(r => r.type === 'Meeting')) met.meeting++
+      if (parts.some(r => r.type === 'OD')) met.duty++
+      if (parts.length > 1) met.two++
+    }
+    expect(different.size, 'different days').toBeGreaterThan(1100)
+    for (const [what, n] of Object.entries(met)) expect(n, 'days with ' + what).toBeGreaterThan(50)
+  }, 90000)
+})
+
+/* each of these was a fault no test saw (read 1, 24 Dec 26): the change planted, the number moved or a change went unsaid */
+describe('ON: the number, where a reader\'s planted faults went unseen', () => {
+  const day = (before: () => void, act: () => void) => { turn(true); fixedDay(); before(); land(); signAll(); act(); return items() }
+  /* published again with one more input */
+  const withInput = (r: any) => () => { INPUTS.push(r); unpublishAll(); land(); republish() }
+  const unpublishAll = () => { (SCHED.dayOK as any)[WED] = false }
+  const republish = () => { signAll(); setDayApproved(WED, true) }
+  const trip = (over: any = {}) => input('trip', ['snap', 'wolf'], { title: 'Trip', s: 900, e: 960, date: 'Jul 14', endDate: 'Jul 16', ...over })
+  const spoken = (list: any[]) => list.map(x => [x.kind, x.unit.aspect]).sort()
+  it('an input whose row lands with no change of its filing is whole: its new time and title ride that 1 (D114)', () => {
+    const list = day(withInput(trip()), () => { Object.assign(rec('trip'), { date: 'Jul 15', s: 910, title: 'Course' }); land() })
+    expect(spoken(list)).toEqual([['add', 'add']])
+    expect(lines()).toEqual([['Course · 2 people', 'on the programme', 'Start · 15:00 → 15:10', 'Trip → Course']])
+  })
+  it('a row taken off and put on again for the same input is no change by itself: its time and its title are 2, a person put in alone 1', () => {
+    const again = () => { const g = wed().ground.find((x: any) => x.src === 'many'); g.rid = 'again' }
+    expect(spoken(day(() => {}, () => { Object.assign(rec('many'), { s: 730, title: 'Review' }); land(); again() }))).toEqual([['input', 'what'], ['input', 'when']])
+    expect(spoken(day(() => {}, () => { setPeople(rec('many'), ['pike', 'split', 'rocky', 'drill']); land(); again() }))).toEqual([['input', 'who']])
+  })
+  it('a row that says something else than its input, beside a person put in, is a line of its own', () => {
+    const list = day(() => {}, () => { setPeople(rec('many'), ['pike', 'split', 'rocky', 'drill']); land(); wed().ground.find((x: any) => x.src === 'many').str = '12:30' })
+    expect(spoken(list)).toEqual([['input', 'when'], ['input', 'who']])
+    expect(lines()).toContainEqual(['Safety brief · 4 people', 'Start · 12:00 → 12:30'])
+  })
+  it('a person stored by his callsign is the same person, and that alone still has its line: never 0 beside a stored change', () => {
+    expect(day(() => {}, () => { setPeople(rec('solo'), ['Saber', 'drill']) }).map(x => x.unit.boxes.map((b: any) => b.to || b.from))).toEqual([['drill']])
+    const list = day(() => {}, () => { setPeople(rec('solo'), ['Saber']) })
+    expect([list.length, dayDelta(WED).length, list[0].unit.aspect]).toEqual([1, 1, 'what'])
+  })
+  it('an input put under Unavailable while its old row stands on, dead: what is done to that row counts beside it', () => {
+    const list = day(() => {}, () => { const g = structuredClone(wed().ground.find((x: any) => x.src === 'many')); rec('many').acc = 'u'; land(); wed().ground = wed().ground.filter((x: any) => x.src !== 'many').concat({ ...g, kept: true }) })
+    expect(spoken(list)).toEqual([['input', 'what']])
+    wed().ground.at(-1).more.pop()
+    expect(spoken(items())).toEqual([['input', 'what'], ['people', 'who']])
+  })
+  it('a part of his own whose input was deleted, its row standing on as a load leaves it: both are said', () => {
+    const list = day(() => {}, () => {
+      const g = structuredClone(wed().ground.find((x: any) => x.src === 'many'))
+      const own = Object.assign(ownInputOf(rec('many'), 'split'), { s: 480, e: 500 }); own.iid = 'own'
+      INPUTS.splice((INPUTS as any[]).indexOf(rec('many')), 1); land(); wed().ground.push({ ...g, kept: true })
+    })
+    expect(list.map(x => [x.unit.aspect, x.own?.iid]).sort()).toEqual([['remove', undefined], ['who', 'own']])
+  })
 })
 
 describe('an input\'s details in two parts, its times and its words', () => {
@@ -277,6 +366,29 @@ describe('an input\'s details in two parts, its times and its words', () => {
     }
     for (const a of some) seen.add(bare(a))
     expect(seen.size, 'different inputs').toBeGreaterThan(400)
+  })
+  it('RED FIRST: every field the detail key reads is in one of the two parts: asked of the key itself, so a new one is asked too', () => {
+    /* what the key reads off a record, met by reading it: a field added to the key is found here by itself */
+    const read = new Set<string>(), watch = (r: any) => new Proxy(r, { get: (t, k) => { if (typeof k === 'string') read.add(k); return t[k] } })
+    const bases = [{}, { type: 'Attach', title: '', to: '149' }, { type: 'SANS Availability', title: '', sans: { f: true } }, { type: 'LL', title: '', allday: true, endDate: 'Jul 16' }, { cx: true, cxr: 'WX' }, { type: 'LL', title: '', half: 'am' }]
+      .map(over => input('x', ['bane'], { title: 'Dentist', remarks: 'Room 4', ...over }))
+    for (const r of bases) inpDetailKey(watch(r))
+    const values = [undefined, null, '', 'x', 'WX', 'am', 'pm', '149', 'LL', 'OL', 'Meeting', 'Attach', 'SANS Availability', 'Jul 14', 'Jul 16', 'Jul 17', 'Hold till 10 pax', 0, 1, 600, 610, 660, 2027, true, false, {}, { f: true }, { o: true }, [], ['x']]
+    const bare = (r: any) => inpDetailKey({ ...r, person: 'bane', people: [{ p: 'bane' }] }), moved = new Set<string>()
+    for (const field of read) for (const r of bases) for (const value of values) {
+      if (field === 'person' || field === 'people') continue
+      const now = { ...r, [field]: value }, [k, l] = [keys(r), keys(now)], same = bare(r) === bare(now)
+      expect(k[0] === l[0] && k[1] === l[1], `${field}: ${JSON.stringify(r[field])} to ${JSON.stringify(value)} on ${JSON.stringify(r)}`).toBe(same)
+      if (!same) moved.add(field)
+    }
+    /* each of them met: one that none of the values above moves would be read here and tested by nothing */
+    expect([...read].filter(f => !moved.has(f) && f !== 'person' && f !== 'people'), 'read, and moved by nothing above').toEqual([])
+    expect(read.size).toBeGreaterThan(14)
+  })
+  it('RED FIRST: "till" in a remark is a date only where a month follows (D948)', () => {
+    const r = input('x', ['bane'], { remarks: 'Hold till 10 pax' }), was = keys(r), now = keys({ ...r, remarks: 'Hold till 12 pax' })
+    expect([now[0] === was[0], now[1] === was[1]]).toEqual([true, false])
+    expect(['Hold till 10 pax', 'till 9 men', 'till 17 July', 'till 17 Jul'].map(remarks => (parts().remarkParts({ ...r, type: 'SANS Availability', remarks }) as any).till)).toEqual(['', '', '', 'till 17 Jul'])
   })
   it('RED FIRST: which part holds what: the clock and the printed last day, and the rest', () => {
     const r = input('x', ['bane'], { type: 'LL', title: '', allday: true, endDate: 'Jul 16', remarks: 'Las Vegas' }), was = keys(r)

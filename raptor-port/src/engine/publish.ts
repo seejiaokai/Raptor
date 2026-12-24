@@ -243,8 +243,9 @@ export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn
   /* `pp`: ONE PERSON put in (`on`) or taken out (`off`) of an input — its own item (the people step, below; D736);
      `pplApart`: an input's own item whose people are counted apart, beside it — its words then say nothing of them */
   pp?: { p: string, role: 'on'|'off'|'move', from?: any }, pplApart?: boolean,
-  /* the unit the line is (units.ts), where the count is made of units: only with the switch on (unitswitch.ts) */
-  unit?: Unit };
+  /* only with the switch on (unitswitch.ts). `unit`: the unit the line is (units.ts), where the count is made of units.
+     `own`: the live record of a person's own part of an input (D736), where the line is that */
+  unit?: Unit, own?: any };
 /* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). OFF, as every
    build ships, both are the bodies of before, kept whole; ON, both count through units.ts (penditems.ts). Every reader of
    a count comes through here and none asks which one answered. */
@@ -512,6 +513,7 @@ export function pendingInputIds(di:any):Set<string>{di=+di;return passMemo('pin'
   const out=new Set<string>(), add=(x:any)=>{if(x!=null&&String(x)!=='')out.add(String(x));};
   dayPendingItems(di).forEach((it:any)=>{const id=inputIdOf(it); if(id==null)return; add(id);
     if(it.now&&it.now.iid)add(it.now.iid);
+    if(it.own&&it.own.iid)add(it.own.iid);
     if(it.pp&&it.pp.from&&it.pp.from.iid)add(it.pp.from.iid);});
   if(out.size){const ver=dayCurVer(di), snap=ver!=null?daySnapOf(di,ver):null;
     if(snap&&snap.inp)(frozenInputMatch(snap.inp,(DAYS[di]||{}).dt).pieces||[]).forEach(add);}
