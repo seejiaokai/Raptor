@@ -178,7 +178,8 @@ describe('one Refuse over several days, one of the two leaves of a day kept: "Ch
   it('Thursday and Friday, "Bank" from Wednesday to Friday: its Friday goes on as a record of its own, and nobody is told that it went', () => {
     world(DENTIST, BANK); stretch({ date: 'Jul 15', endDate: 'Jul 17' })
     const was = idOf('Bank')
-    press('2026-07-16', FRI)
+    /* (the Friday's piece has a new id, and was counted as refused with the rest: "3 decided", and the window closed without a word of it) */
+    expect(press('2026-07-16', FRI)).toMatchObject({ decided: 2, skipped: 1, refused: 1, why: ['Open his 17 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused'] })
     expect([leaves(), idOf('Bank') === was]).toEqual([['Bank'], false])
     expect([linesOn('2026-07-15'), linesOn('2026-07-16'), linesOn(FRI)]).toEqual([[], ['Ranger · LL (10:00–11:00) approval taken back — refused · 16 Jul'], [DENTIST_LINE]])
   })
@@ -267,6 +268,13 @@ describe('the words in the windows', () => {
     world(DENTIST, BANK); sheet([R])
     fireEvent.click(el('sel-refuse'))
     expect(el('sel-note').textContent).toBe(`1 decided. 1 not changed: ${REASON}`)
+  })
+  it('the drag window over Thursday and Friday, "Bank" from Wednesday to Friday: it says that "Bank" stayed on the Friday', () => {
+    world(DENTIST, BANK)
+    expect(writeInputs(() => { const r = leaveInputsAt(R, FRI).find(x => x.remarks === 'Bank') as any; r.date = 'Jul 15'; r.endDate = 'Jul 17' })).toBe(true)
+    sheet([R], ['2026-07-16', FRI])
+    fireEvent.click(el('sel-refuse'))
+    expect(el('sel-note').textContent).toBe(`2 decided. 1 not changed: ${REASON}`)
   })
   it('the drag window, two men: each named before his reason', () => {
     world(DENTIST, BANK); give(FRI, V, DENTIST, BANK); sheet([R, V])

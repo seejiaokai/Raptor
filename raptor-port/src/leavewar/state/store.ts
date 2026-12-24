@@ -3209,7 +3209,7 @@ export interface WarTell {
   destFrom?: string; destTo?: string
 }
 export interface OpenTell { from: string; to: string; open: boolean }
-import { bidRef, movedIn, noteBecame, type MovedDay as CarriedDay } from './moved'
+import { becameIn, bidRef, inputRef, movedIn, noteBecame, type MovedDay as CarriedDay } from './moved'
 export { noteLeaveMoved, type MovedDay } from './moved'
 /* D1142 — the bell reads the grid code alone. Only Changes needs the Input type. */
 type MovedDay = Omit<CarriedDay, 'type'>
@@ -4182,7 +4182,8 @@ export function putBackOn(cells: readonly { personId: string; date: string }[]):
 /* A DAY'S APPROVED HALVES HANDED TO THE ABSENCE DOOR, asked again of the day once the door has run. IN DAYS, as a Delete has
    always counted: `gone`, some of what was handed over has left it, or something beside it went already (`took`); `left`,
    some still stands (a day may be both). IN LEAVES, as a decision counts (D4410): `leavesGone`, `leavesLeft` — two halves of
-   one day are two. */
+   one day are two. A leave stands by its own id or as the piece of it that kept the day: one from Wednesday to Friday, its Thursday
+   refused and its Friday stopped, holds the Friday under a new id, and was counted as gone, so nobody was told it stayed (24 Dec 26). */
 function dayBatch() {
   const items: Array<{ personId: string; date: string; iid: string }> = []
   const days = new Map<string, { personId: string; date: string; ids: Set<string>; took: boolean }>()
@@ -4197,7 +4198,8 @@ function dayBatch() {
     count(): { gone: number; left: number; leavesGone: number; leavesLeft: number; part: boolean } {
       let gone = 0, left = 0, leavesGone = 0, leavesLeft = 0, part = false
       for (const { personId, date, ids, took } of days.values()) {
-        const still = absencesAt(personId, date).filter(a => ids.has(a.id)).length
+        const there = new Set(absencesAt(personId, date).map(a => inputRef(a.id))), cmd = activeEnvelope()
+        const still = [...ids].filter(id => there.has(inputRef(id)) || (cmd && becameIn(cmd, inputRef(id), r => there.has(r)).length > 0)).length
         const went = took || still < ids.size
         leavesGone += ids.size - still
         leavesLeft += still
