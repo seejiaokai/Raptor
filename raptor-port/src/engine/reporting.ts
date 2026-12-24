@@ -172,7 +172,7 @@ export const UNSURE={
   unused:(line:number,used:string,passed:string,many:boolean)=>`In-time line ${line} has ${many?'more than one time':'two times'}. The app uses ${used}, not ${passed}. Check the in-time.`,
   whose:(line:number,time:string)=>`no in-time. The app can’t tell who the ${time} on In-time line ${line} is for. Check the line.`,
   /* another line gives the formation its in-time, and this one names it */
-  elsewhere:(line:number,used:string,passed:string)=>`The app uses ${used}, not the ${passed} on In-time line ${line}. Check the in-time.`,
+  elsewhere:(line:number,used:string,passed:string)=>`the app uses ${used}, not the ${passed} on In-time line ${line}. Check the in-time.`,
   /* the line names the formation, so whose it is is no question */
   whether:(line:number,time:string)=>`no in-time. The app can’t tell if the ${time} on In-time line ${line} is an in-time. Check the line.`,
 };
