@@ -176,6 +176,40 @@ From **Edit Schedule**, as an admin. Route `add-wave`.
 
 **Trap:** The small gear in that menu opens the wave templates; it adds nothing.
 
+### Give a wave its in-time
+
+From **Edit Schedule**, as an admin. Route `in-time`.
+
+1. Press the In-time line above the wave (no line there: press **+ In-time** beside the wave's title) — `#eWeek [data-itline="0|0|0"]`
+2. Type it, here `IN TIME 0900` — `#eWeek [data-itline="0|0|0"]`
+3. Press outside the line (here the wave's title) — `#eWeek [data-txt="wl:0.0"]`
+
+**Shows:** The time in bold: the one the app uses. With no formation named it is the whole wave's — `#eWeek [data-itline="0|0|0"] b`
+
+**Trap:** A time that stays plain is not used. A line that gives its formation no in-time gets a red note under it.
+
+### Give each formation its own in-time
+
+From **Edit Schedule**, as an admin. Route `in-time-each`.
+
+1. Press an In-time line above the wave — `#eWeek [data-itline="0|0|0"]`
+2. Type both, here `VL IN TIME 0900 RU IN TIME 1000` — `#eWeek [data-itline="0|0|0"]`
+3. Press outside the line (here the wave's title) — `#eWeek [data-txt="wl:0.0"]`
+
+**Shows:** Two lines, each with its formation and time in bold — `#eWeek [data-itline="0|0|1"] b`
+
+### Turn a flying wave into SC, AVALON or BB
+
+From **Edit Schedule**, as an admin. Route `standby-wave`.
+
+1. Press the wave's title — `#eWeek [data-txt="wl:0.0"]`
+2. Type **SC**, **AVALON** or **BB** and nothing else — `#eWeek [data-txt="wl:0.0"]`
+3. Press outside the title (here the first callsign) — `#eWeek [data-txt="ff:0.0.0.cs"]`
+
+**Shows:** **STANDALONE** beside the title — `#eWeek .day[data-day="0"] .satag`
+
+**Trap:** Its In-time lines are hidden, not deleted: type a flying title back (`WAVE 1`) and they return. `SC 1` changes only the name.
+
 ### Sign and publish a day
 
 From **Edit Schedule**, as an admin. Route `publish-day`.

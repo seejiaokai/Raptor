@@ -1,0 +1,69 @@
+{
+  "title": "In-time notes: one question, three to look at",
+  "intro": "These are about three notes on a wave’s In-time lines: “no in-time found”, “more than 8h before take-off” and the new “not sure” note. Each one shows twice: in red under the lines, and in the day’s warning list. You’ve already agreed 2 and 3, and I said you’d see them before they’re built. You’ve agreed the note in 4 too, but not these two wordings. None of it is live yet.",
+  "look": "Agreed: say so only if it looks wrong",
+  "reply": "<span class=\"lab\">Reply with:</span> \"1 A, the rest fine\", or say what you’d change.",
+  "key": "“The app now” is the version I’m building, which isn’t live yet. “Drawn in” is a mock-up of what isn’t built yet. Orange boxes are my marks. Tap a picture to see it larger.",
+  "q1": {
+    "title": "You hide one of these notes on a day that’s already published. Should the day go pending?",
+    "short": "You hide one of these notes on a published day. Should the day go pending?",
+    "rec": "Recommended: A, no",
+    "lead": [
+      "<span class=\"lab\">When:</span> a day is published with one of these notes still showing, because the line was typed that way on purpose. Later a scheduler taps the note’s ✕ to hide it.",
+      "<span class=\"lab\">Example:</span> Tuesday is published. RU’s line says <code>RU IN TIME TBC</code>, on purpose, so the note shows on Edit Schedule."
+    ],
+    "before": "<span class=\"lab\">The app now, before the tap.</span> Tuesday is published and nothing is pending. RU’s note is third in the list. The four sign-off boxes go blank whenever a day is published.",
+    "a": "A: no, it’s just hidden",
+    "acap": "<span class=\"lab\">Drawn in, after the tap.</span> The note is struck out. Nothing is pending and there’s nothing to publish.",
+    "awhy": [
+      "<span class=\"lab\">Why:</span> members won’t see these notes once 2 is built, so an AL1 would change nothing for them.",
+      "<span class=\"lab\">What it changes:</span> you ruled that hiding a warning on a published day waits for the next amendment. That stays for every other warning, such as crew rest. Only these three notes are let off."
+    ],
+    "b": "B: yes, as today",
+    "bcap": "<span class=\"lab\">The app now, after the tap.</span> The day reads “1 pending” and “Not yet signed”, and Publish AL1 appears, locked until the day is signed.",
+    "bwhy": [
+      "<span class=\"lab\">For it:</span> hiding works the same way for every warning.",
+      "<span class=\"lab\">Why not:</span> publishing that AL1 takes four new sign-offs, and members would see no change. If you leave it, the day keeps reading “1 pending”."
+    ]
+  },
+  "l2": {
+    "title": "View-only Sched leaves these notes out",
+    "short": "View-only Sched leaves these notes out",
+    "lead": [
+      "<span class=\"lab\">When:</span> every time someone opens a day’s issues on View-only Sched and a line has one of these notes."
+    ],
+    "now": "<span class=\"lab\">The app now.</span> Everyone sees the two notes, marked in orange. The count is 11.",
+    "head": "As you agreed",
+    "new": "<span class=\"lab\">Drawn in.</span> The two notes are gone and the count is 9. Every other warning stays, crew rest and conflicts included.",
+    "more": [
+      "<span class=\"lab\">My reading, so say if it’s wrong:</span> it’s the same for everyone on that page, admins too, whether or not the day is published. It’s also the same when a scheduler looks back at a published version. If these notes are a day’s only issues, the issues bar goes as well.",
+      "Schedulers still see them on Edit Schedule and the Scheduler Board."
+    ]
+  },
+  "l3": {
+    "title": "Hide a note, and its red text goes too",
+    "short": "Hide a note, and its red text goes too",
+    "tap": "<span class=\"lab\">The app now.</span> You tap ✕ on the note, and it’s struck out…",
+    "now": "…but the red text stays under the wave’s lines.",
+    "head": "As you agreed",
+    "new": "<span class=\"lab\">Drawn in.</span> The red text goes with the note. Phone, then desktop.",
+    "board": "<span class=\"lab\">Drawn in, Scheduler Board.</span> The hidden note is on the right. No red text is left under the lines.",
+    "more": [
+      "The red text comes back if you tap the arrow on the note, or if what the note says changes.",
+      "<span class=\"lab\">My reading, so say if it’s wrong:</span> the red text for times in the wrong order, such as an in-time later than the brief, goes the same way when you hide that warning."
+    ],
+    "lead": [
+      "<span class=\"lab\">When:</span> each time a scheduler hides one of these notes, on any day."
+    ]
+  },
+  "l4": {
+    "title": "Two wordings of the “not sure” note you haven’t seen",
+    "short": "Two wordings of the “not sure” note you haven’t seen",
+    "lead": [
+      "You said yes to this note and saw two of its wordings. These are the other two. Like the others, it never stops you publishing."
+    ],
+    "whether": "<span class=\"lab\">Drawn in.</span> <span class=\"lab\">When:</span> a line has a time and a formation, but doesn’t say what the time is for. In <code>09:00 VL BRIEF CANX</code>, 09:00 could be VL’s in-time or the time of the cancelled brief.",
+    "many": "<span class=\"lab\">Drawn in.</span> <span class=\"lab\">When:</span> an in-time is changed twice on the same line. The app uses the first, 06:00, but the line also has an earlier one, 05:30. With three times or more the note says “more than one time”, not “two times”.",
+    "look": "New wording: say if you’d change it"
+  }
+}

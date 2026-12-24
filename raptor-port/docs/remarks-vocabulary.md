@@ -75,7 +75,8 @@ Rules: `docs/engine-rules.md` §AAR, and who may teach it.
 *(Since 6 Oct 26 — D591, D592: on a weekend or public holiday the line's report also starts the OIL day of the men on
 that formation's flying line; with no readable clock the nominal report does. `engine-rules.md` §Weekend/PH work earns OIL.)*
 
-Each free-text line carries its **first valid clock** and its activity. These
+Each free-text line carries one in-time: **the time that opens the line, else the one beside IN TIME, else the first**
+(D4445; `engine-rules.md` §The in-time line's grammar). These
 rules include the original in-time spellings and the approved Rally extension
 (D497–D507, narrowed for publication by D509). Words and remarks stay as typed.
 
@@ -86,12 +87,15 @@ read those words until then; each now reads as an in-time at its clock, for the 
 | Typed | Means |
 |---|---|
 | `0900 IN TIME`, `09:00 IN-TIME`, `0900H INTIME` | in-time at 09:00; labels, callsigns and H/L suffix are case-insensitive |
+| `BRIEF` (`BRIEFS`, `BRIEFING`), `STEP`, `T/O` (`TAKE-OFF`, `TAKEOFF`, `TAKE OFF`), whole words | the time beside the word is nobody's in-time (D4458): `VL IN TIME 0900 BRIEF 1020` is in at 09:00, and `BRIEF 1020` or `1020H: MASS BRIEF` alone puts nobody in, with no note. `BRF`, `PREBRIEF` and `DEBRIEF` switch nothing |
+| `VL IN TIME 0900 RU IN TIME 1000`, `0900 VL 1000 RU` | VL in at 09:00 and RU at 10:00: two lines (D4444) |
+| `TBC`, `TBD`, `TBA` after IN TIME | no time yet: the note, until a time stands after it |
 | `0900 RALLY` | in-time at 09:00 (D1995); before D1995: rally at 09:00, supplying the report when no in-time applied |
 | `0900 IN TIME + RALLY` | in-time at 09:00 (D1995); before D1995: both activities at the same first valid clock |
 | `RALLY AFTER IN TIME` or `RALLY AFTER IN`, with no clock | nothing — no clock, no instruction, nothing to check (D1995); before D1995: immediate rally at its applicable in-time |
 | `0830H: VL RALLY AFTER IN TIME` — the same words WITH a clock | VL's own in-time at 08:30, replacing the whole-wave in-time for VL (D1995 with D505's scope — the agent's reading, put to him); before D1995: VL's rally at 08:30 and nothing else (the Codex stack check's W3, 5 Oct 26) |
 | `0900` `09:00` `0900H` `09:00H` `0900L` `09:00L` without a recognised activity | the legacy unlabelled in-time |
-| `WAVE 1:0900`, `W1:0900`, `W1: 0900`, `W1 0900`, `WAVE 1:09:00`, `W1:09:00` | in-time at 09:00; W and a number is a wave as the word WAVE is; saved with a space after the label's colon (`W1: 09:00`, D4407). `WAVE 1:900`, three figures, gets the "no recognised clock" line, and so does a slip with a colon (`WAVE 1:09:0`, `WAVE 1:24:00`): the wave's number is never the hour |
+| `WAVE 1:0900`, `W1:0900`, `W1: 0900`, `W1 0900`, `WAVE 1:09:00`, `W1:09:00` | in-time at 09:00; W and a number is a wave as the word WAVE is; saved with a space after the label's colon (`W1: 09:00`, D4407). `WAVE 1:900`, three figures, gets the "no in-time found" note, and so does a slip with a colon (`WAVE 1:09:0`, `WAVE 1:24:00`): the wave's number is never the hour |
 | `0900 RALLYING` | also legacy unlabelled in-time: RALLYING is not the bounded word RALLY |
 | `0900H: RU RALLY`, or a formation name in remarks | that activity applies to this wave's named formation; only its own formation callsigns are recognised |
 | no recognised formation name (`0900H: IN TIME + WX/NOTAMS`) | wave-wide fallback for that activity |
@@ -102,8 +106,9 @@ line overrides wave-wide lines **separately for each activity** (D505): specific
 RALLY does not erase wide IN TIME, and specific IN TIME does not erase wide
 RALLY. Several applicable lines of the same activity choose the **earliest
 resolved instant**, including specific duplicates, whatever the row order
-(D506). The first valid clock wins even if a later clock appears in remarks;
-`FL240` and `1330Z` are glued tokens, and impossible `2590` is skipped.
+(D506). A later time in remarks does not count; `FL240` is a glued token. `1330Z` and
+`2590` where the in-time would stand are times tried and not read: the note, and no
+other time is taken (D4445).
 
 **Reporting day (D503):** a reporting clock later than that formation's take-off
 means the immediately **previous day**, at most one day back. For take-off01:00,

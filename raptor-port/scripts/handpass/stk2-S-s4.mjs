@@ -28,7 +28,7 @@ console.log('after + In-time/Rally', JSON.stringify(it0))
 const issues = async () => { await H.boardOpenFold(p); const b = await H.readBoard(p); return { head: b.head, lines: b.lines.map(l => l.text), other: b.other } }
 const fbOf = () => p.evaluate(g => [...document.querySelectorAll('#schedBoard [data-reporting-feedback]')].filter(e => e.offsetParent !== null).map(e => (e.getAttribute('data-warnkey') || '') + ' :: ' + e.innerText.replace(/\s+/g, ' ').trim()), gi)
 const hdr = () => p.evaluate(g => [...document.querySelectorAll('#schedBoard .sb-go-h')].map(e => e.innerText.replace(/\s+/g, ' ').trim()), gi)
-const waveIssues = r => r.lines.filter(t => /reporting line|recognised clock|clock/i.test(t))
+const waveIssues = r => r.lines.filter(t => /no in-time found|clock/i.test(t))
 // (a)
 await S.setItLine(p, DI, gi, 0, '8h00 IN TIME')
 const a_fb = await fbOf(), a_is = await issues(), a_hdr = await hdr(), a_it = await S.intimes(p, DI, gi)
@@ -64,10 +64,10 @@ const d_app = (await S.warnsOf(p, DI)).filter(x => /REPORT|clock/i.test(x.code +
 const pd = await K.pic(p, 'S4d-line-again')
 console.log('(d)', JSON.stringify({ d_fb, d_is: waveIssues(d_is), d_hdr: d_hdr[gi], d_app }))
 const nan = await p.evaluate(() => /NaN/.test(document.body.innerText))
-const MSG = /reporting line 1 has no recognised clock\. Check the time\./
+const MSG = /no in-time found on In-time line 1\. Type a time like 09:00\./   // D4463
 const cnt = (a) => a.filter(t => MSG.test(t)).length
 K.note('S-4', 'a', 'Board Thursday 16 Jul: + Wave (Flying wave), take-off left empty, + In-time / Rally, line text replaced with "8h00 IN TIME", box left', `lines ${JSON.stringify(a_it)}; line under the reporting box: ${JSON.stringify(a_fb)}; day issues list (reporting/clock lines): ${JSON.stringify(waveIssues(a_is))}; app warnings: ${JSON.stringify(a_app)}; wave header "${a_hdr[gi]}"`, (a_fb.some(t => MSG.test(t)) && cnt(a_is.lines) >= 1) ? 'PASS' : 'FAIL', [pa])
-K.note('S-4', 'b', 'replaced with "0800 IN TIME"', `lines ${JSON.stringify(b_it)}; under box: ${JSON.stringify(b_fb)}; issues (reporting/clock): ${JSON.stringify(waveIssues(b_is))}; app warnings ${JSON.stringify(b_app)}; wave header "${b_hdr[gi]}"`, (b_fb.length === 0 || !b_fb.some(t => /recognised|Check the time/i.test(t))) && waveIssues(b_is).length === 0 && /08:00/.test(b_hdr[gi]) ? 'PASS' : 'FAIL', [pb])
+K.note('S-4', 'b', 'replaced with "0800 IN TIME"', `lines ${JSON.stringify(b_it)}; under box: ${JSON.stringify(b_fb)}; issues (reporting/clock): ${JSON.stringify(waveIssues(b_is))}; app warnings ${JSON.stringify(b_app)}; wave header "${b_hdr[gi]}"`, (b_fb.length === 0 || !b_fb.some(t => /no in-time found/i.test(t))) && waveIssues(b_is).length === 0 && /08:00/.test(b_hdr[gi]) ? 'PASS' : 'FAIL', [pb])
 K.note('S-4', 'c', 'put "8h00 IN TIME" back, removed the wave\'s only line with its ✕', `delete button ${delAttrs}; dialog "${dlg}"; formation boxes left in wave: ${nlines}; reporting lines ${JSON.stringify(c_it)}; under box: ${JSON.stringify(c_fb)}; issues (reporting/clock): ${JSON.stringify(waveIssues(c_is))}; app warnings ${JSON.stringify(c_app)}; header "${c_hdr[gi]}"`, cnt(c_is.lines) >= 1 ? 'PASS' : 'FAIL', [pc])
 K.note('S-4', 'd', '+ Line again on that wave', `under box: ${JSON.stringify(d_fb)}; issues (reporting/clock): ${JSON.stringify(waveIssues(d_is))}; copies of the message in the issues list: ${cnt(d_is.lines)}; app warnings ${JSON.stringify(d_app)}; header "${d_hdr[gi]}"; NaN on page: ${nan}`, cnt(d_is.lines) === 1 ? 'PASS' : 'FAIL', [pd])
 console.log('errors', K.errList(errors))

@@ -2973,6 +2973,19 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** Any script that breaks code to test the tests runs the same tests on an unbroken copy first, prints what fails there, and counts a break as caught only by a test that passed unbroken. The same few names on every line of the output is the sign that this step is missing.
 **Principle:** A failing test shows a break only if it passed without it.
 
+### Observation 1618: A rule mended one example at a time is asked for its design verdict before it is built, not after
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** building one reading rule for free typed lines from a plan mended by three readers
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the plan's review, before the build
+
+**Issue:** Each reader of the plan listed misread lines, and each was answered by one more point (26 in the end). The build then followed them faithfully, and only the blind read of the code asked whether the shape was right: it was not, and a build and three rounds were spent. A prototype had passed its own 185 lines all along, since the lines and the rules were written together.
+**Suggested improvement:** For a rule over free input, the plan's reader is asked "is this shape right, or a pile of cases?" and runs a generator of ordinary inputs with known answers before the build; a second round of added cases is itself the sign to stop.
+**Principle:** Examples written beside a rule cannot show what the rule leaves out; generated inputs with known answers can.
+
 ### Observation 1638: A log settled "ours whole" at a join lost six of the other side's notes, and the next join would have carried the loss on
 
 **Status:** OPEN
