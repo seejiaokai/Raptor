@@ -512,6 +512,7 @@ function createGuard(io,letter,policy) {
   // D4352. In a first look the stop says once, at the moment it happens, that it is done with a request, and why:
   // 'refused' unsent with the refusal taken, 'signin' sent to a listed sign-in server, 'answered' with the answer
   // in hand. Every wait reads this one word. Nothing else writes it, and it is never written for another window.
+  // D4526. And 'reading': a listed instruction of the practice tables, sent and never answered. Its window reads on.
   function settle(event,why) {
     if(policy?.prove&&event) event.settled??=why
   }
@@ -791,7 +792,8 @@ function createGuard(io,letter,policy) {
           options.maxRedirects!==0||options.maxRetries!==0||
           options.url!==undefined&&options.url!==ticket.url||
           ['method','headers','params','form','multipart','data'].some(k=>options[k]!==undefined)) refuse()
-        return send({request:req,url:ticket.url,maxRedirects:0,maxRetries:0})
+        // D4526. A ticket may carry its own time limit. Without one the library's half a minute stands.
+        return send({request:req,url:ticket.url,maxRedirects:0,maxRetries:0,...(ticket.timeout?{timeout:ticket.timeout}:{})})
       }
       Object.defineProperties(api,{
         _channel:clientOnly(api._channel,true),
@@ -980,8 +982,8 @@ function createGuard(io,letter,policy) {
     const event=events.get(req)
     // Concurrent requests have independent tickets. Each checked hop
     // gets one use, cleared even when the browser fails before sending.
-    const fetchChecked=async url=>{
-      event.ticket={url}
+    const fetchChecked=async (url,timeout)=>{
+      event.ticket={url,timeout}
       try {return await handler.fetch({url,maxRedirects:0,maxRetries:0})}
       finally {delete event.ticket}
     }
@@ -1062,7 +1064,9 @@ function createGuard(io,letter,policy) {
         // not one of these. It and the extra server are waited for until the browser itself reports their end:
         // unanswered, their stage cannot reach the last one.
         if(info.signin&&!info.root) settle(event,'signin')
-        const response=await fetchChecked()
+        // D4526. Only the stop's own instruction of the practice tables is marked so. Its time limit goes with its ticket.
+        if(info.step) event.listed=true
+        const response=await fetchChecked(undefined,info.limit)
         event.reply=true
         // D4352. The stop holds the answer from this moment, whatever the browser then does with it or however long it
         // takes it. In the step it waits no longer. A read, asked outside the step, is still waited for until the
@@ -1196,6 +1200,8 @@ function createGuard(io,letter,policy) {
     } catch(e) {
       reason=e instanceof Refusal?e.code:'REQUEST'
       policy?.refused?.(req,reason,Boolean(event?.fetched&&!event.reply))
+      // D4526. A listed instruction that was sent and not answered ends nothing: the window reads on to see what came of it.
+      if(event?.listed&&!event.reply) settle(event,'reading')
       if(task) {
         if(task.sent&&task.action?.name&&reason==='ROUTE_NO_SWITCH'&&!task.error) task.refused=true
         task.error=reason
