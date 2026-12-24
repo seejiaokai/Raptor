@@ -17,3 +17,12 @@ For [LW-UNDO-LANDING-GAPS]. The rules are written together when the round ends (
 - **2A**: a member's own change of anything of his that is not leave (an appointment, a medical entry) is shown in his next squadron's "Changes" on that squadron's own days, as his leave is (his 23 Dec, D4418). The catch he was told: people in 149 could read both remarks, a medical entry's too, before he has joined them.
 - **5A**: a man taken out of, or put into, a 142 meeting on a day after he joins 149 is told in both squadrons' "Changes".
 - **Question 3 stays 3B**, his own earlier answer: the page shows it as answered and "all as recommended" was said to him to mean 4D 1A 2A 5A.
+
+## The two faults, split off (24 Dec 26, about 21:20, chat 570)
+
+Asked: A, split off [UNDO-DAY-ROW-LOST] and the published-day leak as a smaller job of their own, his four answers finished
+first (recommended); or B, carry on with the whole redesign here. Told: until that job is done a meeting shared with another
+squadron can still get stuck, and 142's next amendment can still publish what 149 types on a meeting that became 149's.
+
+His words, whole: *"Dam u keep failing to fix it, why don't try using opus to redesign it? Have u tried that? Yes split it"*,
+then, a few minutes later, *"At extra high"*.
