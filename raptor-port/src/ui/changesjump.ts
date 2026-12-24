@@ -10,13 +10,13 @@ import { ELOG, rowTouches, type ELogRow } from '../engine/editlog'
 import type { CLine } from './changesmodel'
 
 /* WHERE ONE PERSON'S PART OF AN INPUT IS NOW: the input itself while it holds them; else every record that a step which put
-   them in or took them out ALSO FILED under them, of the kind the input then had, each followed the same way by its id.
+   them in or took them out ALSO FILED under them, of the kind and title the input then had, each followed the same way by its id.
    Read off the change history, the one place a cut is recorded: one step writes "taken out" under the shared input and the
    filing of the person's own under that person. NEVER by the moment of filing (`at`), which inputs filed together, and the
    earlier pieces of one leave, all carry — the first fix guessed by it and landed on another input of theirs.
    No line's words are read: a line about an input with no `one`, no mark (`fld`) and no from → to is its filing or its
    delete (state/changelines.ts; the Leave War's "approved" line too, with its `iids`), and a deleted record is not in
-   INPUTS. The kind keeps out the sick leave that did the cutting. A line with no step ties nothing: no part. */
+   INPUTS. The kind keeps out the sick leave that did the cutting, the title another input of the kind cut in the same step. A line with no step ties nothing: no part. */
 function partsNow(iid: string, man: string, filings: Filings, seen: Set<string> = new Set()): any[] {
   if (seen.has(iid)) return []
   seen.add(iid)
@@ -24,7 +24,7 @@ function partsNow(iid: string, man: string, filings: Filings, seen: Set<string> 
   if (rec && holds(rec, man)) return [rec]
   const out = new Set<any>()
   for (const [step, kind] of filings.moved.get(two(iid, man)) || []) for (const r of filings.filed.get(two(step, man)) || []) {
-    if (String(r.itype || '') !== kind) continue
+    if (what(r) !== kind) continue
     for (const id of r.iids || (r.iid ? [r.iid] : [])) if (id !== iid) for (const x of partsNow(id, man, filings, seen)) out.add(x)
   }
   return [...out]
@@ -34,6 +34,8 @@ function partsNow(iid: string, man: string, filings: Filings, seen: Set<string> 
    under them. */
 type Filings = { moved: Map<string, Map<string, string>>; filed: Map<string, ELogRow[]> }
 const two = (a: string, b: string) => `${a}␟${b}`
+/* what the input was then: its kind and its title */
+const what = (r: ELogRow) => two(String(r.itype || ''), String(r.iname || ''))
 function sortFilings(): Filings {
   const v: Filings = { moved: new Map(), filed: new Map() }
   for (const r of ELOG.rows) {
@@ -41,7 +43,7 @@ function sortFilings(): Filings {
     if ((r as any).one) {
       if (!r.iid) continue
       const k = two(r.iid, r.sub), m = v.moved.get(k) || new Map<string, string>()
-      v.moved.set(k, m.set(r.step, String(r.itype || '')))
+      v.moved.set(k, m.set(r.step, what(r)))
     } else if (r.sect === 'abs' && !r.fld && !r.from && !r.to) {
       const k = two(r.step, r.sub), l = v.filed.get(k)
       if (l) l.push(r); else v.filed.set(k, [r])
@@ -91,7 +93,8 @@ export function jumpOf(l: CLine, days: string[], pick: string | null, partsOf: P
       const stands = (x: any, d: number) => { const D: any = DAYS[d]; return !!D && (!!standsOn(D, x.iid, x) || (!!D.dt && inputsFor(UNIT, D.dt, [x]).length > 0 && inputCoversDate(x, D.dt))) }
       const about = new Set([...days.keys()].filter(d => rowTouches(l.rows[0]!, days[d]!)))
       for (const d of [di0, ...about]) {
-        const own = about.has(d) ? parts.find(x => stands(x, d)) : null
+        /* two of theirs on the day, both filed by the step (deleted while in two shared duties): nothing says which, so none */
+        const on = about.has(d) ? parts.filter(x => stands(x, d)) : [], own = on.length === 1 ? on[0] : null
         if (own) return jumpOf({ ...l, iid: String(own.iid) }, days, days[d]!, partsOf)
       }
       if (!inp || listedUnavail(inp)) return null

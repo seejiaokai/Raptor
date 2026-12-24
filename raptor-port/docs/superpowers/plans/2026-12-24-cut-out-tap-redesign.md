@@ -1,6 +1,6 @@
 # The tap on a history line about a cut-out person: the redesign (24 Dec 26, chat 569, [CUT-INPUT-AL-MARK])
 
-By a fresh Fable, after the first fix failed (D4340). Built as written, with two departures agreed by the host: the bound of eight records is dropped, and the history is sorted once a draw (`partReader`). The plan it belongs to: `2026-12-24-shared-input-mark-plan.md`.
+By a fresh Fable, after the first fix failed (D4340). Built as written, with three departures agreed by the host: the title is matched too and two parts on one day mean plain text (below, "Corrected"), the bound of eight records is dropped, and the history is sorted once a draw (`partReader`). The plan it belongs to: `2026-12-24-shared-input-mark-plan.md`.
 
 REDESIGN
 
@@ -95,6 +95,7 @@ Yours to confirm: only the cut-out landing keeps to the line's days. An input's 
 
 ## What it cannot tell apart, and what it does then
 
+- **Corrected 24 Dec 26, the last code read:** a person's delete is a second and more ordinary route: it cuts them out of every shared input over the day in one step. So the title is matched as well as the kind, and where two parts of theirs still stand on the day the line is plain text, never the first of them. The paragraph below is as first written.
 - **Two records of one kind filed under the person by the step that took them out.** One route, by reading: a morning and an afternoon leave held as two inputs over the same days, one shared, both cut in the middle by one sick leave. The tap takes the first that stands on the day, perhaps the other leave's.
 - **Their own input after the cut is followed by its id only.** A new id is not followed: the later part when another sick leave cuts it, a war move's re-file, a leave joined into an earlier neighbour. The tap goes to the part that kept the id, on another day of the line, else plain text, though a row of that leave may stand.
 - **No step to read:** a line kept before 11 Dec 26, the sister line trimmed past the cap or filed in the other squadron's history, the history cleared. Plain text.

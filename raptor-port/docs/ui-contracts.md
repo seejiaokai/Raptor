@@ -12210,7 +12210,8 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   to where their part is now: the input of their own that the same step filed, followed by its id through whatever was done
   to it since (shared, cut out again, re-dated, its kind changed), read off the change history and never by the moment of
   filing; and only on a day the line is about, the day looked at first. With no part of theirs standing on such a day (taken
-  out through the window, their input deleted or moved off, another squadron in view) or no step on the line to follow,
+  out through the window, their input deleted or moved off, another squadron in view), two that nothing tells apart (deleted
+  while in two shared duties over the same days) or no step on the line to follow,
   under Unavailable the line is no button; an input on the Ground Programme or under Personal Inputs is one row for
   everyone, and the line still goes to it (`changesjump.ts jumpOf`, `partsNow`; 24 Dec 26, pinned in
   `ui/sharedinputmark.test.tsx`).

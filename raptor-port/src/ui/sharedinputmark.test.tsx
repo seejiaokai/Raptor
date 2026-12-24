@@ -13,7 +13,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useMsqWorld, signInAs, moveMan } from '../test-support/msq-world'
+import { useMsqWorld, signInAs, moveMan, on } from '../test-support/msq-world'
 import { settleWorld } from '../test-support/world'
 import { DAYS } from '../engine/data'
 import * as inputs from '../engine/inputs'
@@ -27,6 +27,7 @@ import { loadWeek, switchUnit } from '../state/store'
 import { fileStraight } from '../leavewar/state/store'
 import { setPage, setBoardDay, setChgWin, DPREV, VWORK } from '../state/view'
 import { globalUndo, globalRedo } from '../undo'
+import { deletePerson } from '../state/person-delete'
 import { writeSign } from './oilsign'
 import { accCtl, dayHTML, dayIssuedHTML, dayPreviewHTML, viewDayHTML, withDaySnap } from './html'
 import { boardHTML } from './board'
@@ -539,6 +540,22 @@ describe('a tap on a history line about one person lands on that person\'s Unava
     file(); people(recOf('bane'), ['bane', 'split', 'slipway']); const l = line()
     file([HEX], { remarks: X + ' two' })
     expect(at(l, ISO[WED]!)).toBeNull()
+  })
+  /* a person's delete cuts them out of every shared input over the day, all in one step (state/person-delete.ts) */
+  const EV = { type: 'Event', allday: false }
+  it.each([
+    ['two Events, told apart by their titles: each line to its own', { ...EV, title: 'Sports day', s: 480, e: 600 }, { ...EV, title: 'Range brief', s: 780, e: 900 }, true],
+    ['two duties that nothing tells apart: no button, never a guess', {}, {}, false],
+  ] as Array<[string, any, any, boolean]>)('deleted while in two shared inputs of one kind — %s', (_n, a, b, goes) => {
+    const days = { date: 'Jul 13', endDate: 'Jul 17' }
+    file(MEN, { ...days, remarks: X + ' A', ...a }); file(MEN, { ...days, remarks: X + ' B', ...b })
+    on(15, 9, 0); expect(deletePerson(HEX)).toBeNull()
+    for (const w of [' A', ' B']) {
+      const part = (his: boolean) => INPUTS.find((r: any) => r.remarks === X + w && idsOf(r).map(String).includes(HEX) === his)
+      const l = linesFor(ISO).find(x => x.iid === String(inpId(part(false))) && x.rows[0]!.sub === HEX && x.rows[0]!.lbl.includes('taken out'))!
+      const j = jumpOf(l, ISO, ISO[1]!)
+      expect(j && j.keys[j.keys.length - 1], w).toBe(goes ? `iu:${inpId(part(true))}` : null)
+    }
   })
   it('cut out again from their own input once it was shared: the newest one of their own', () => {
     const { l, his } = cutOut(); people(his, [HEX, 'drifter']); say(HEX, X + ', back Friday')
