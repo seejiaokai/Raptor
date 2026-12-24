@@ -827,3 +827,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** a helper ran `git grep -o -E ".{0,160}(words).{0,120}"` to see each match with its surroundings. The leading `.{0,160}` makes the search try every start on every line, and some lines run to thousands of characters: 15 minutes at full load, over two hours of processor time, other chats' timed tests failing, until another chat noticed.
 **Suggested improvement:** every helper's brief says: search for plain words (`git grep -n -F -e "words" -- <files>`), cut long lines with `cut -c`, and give each search a time limit. A guard could refuse a pattern that opens with `.{0,N}` or `.*`.
 **Principle:** Find with a fixed string first, then cut the context from the few lines found; never ask the search itself for the context.
+
+### Observation 1640: A watcher that waits for a fixed number of runs never ends when fewer start
+
+**Status:** OPEN
+**Date:** 24 Dec 26
+**Session context:** following the How we work merge (pull request 1051) to live
+**Skill:** New skill candidate: following a merge to live
+**Type:** open-source
+**Phase/Area:** waiting for checks after a merge
+
+**Issue:** the watcher waited until at least two runs of the merge commit had finished. That merge changed only notes and document scripts, so one run started, and the watcher would have waited for ever. The change had been live for over an hour before it was noticed, and the next job waited on it. Which runs start depends on the files changed.
+**Suggested improvement:** before waiting, work out from the changed files which runs will start; wait for those; give every watcher a last time, after which it reports what it sees.
+**Principle:** A wait needs a condition that must come true and a time limit; a count guessed from the usual case is neither.

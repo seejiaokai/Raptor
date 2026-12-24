@@ -220,7 +220,7 @@ test('the refusal names the first line that differs, in the workflow and in the 
   const said = differs(GUARD, swap(guard, limit + '\n', limit + '\n    if: false\n'), copy(GUARD));
   assert.ok(said.includes(`The workflow has line ${at + 1}, "    if: false" where docs-guard.held.yml has line `), said);
   assert.ok(said.includes('"    steps:"') && said.endsWith('. If this change is meant, make the same change in raptor-port/scripts/ci/docs-guard.held.yml, in this pull request; if it is not, put the workflow back as it was'), said);
-  assert.match(differs(GUARD, guard.slice(0, guard.lastIndexOf('          exit "$code"')), copy(GUARD)), /The workflow has its end where/);
+  assert.match(differs(GUARD, swap(guard, '        run: node --test raptor-port/scripts/powerapps-build-check.test.mjs\n', ''), copy(GUARD)), /The workflow has its end where/);
   // a difference in white space alone can be seen
   const runs = '    runs-on: ubuntu-latest\n';
   assert.match(differs(GUARD, swap(guard, runs, '    runs-on: ubuntu-latest \n'), copy(GUARD)), /"    runs-on: ubuntu-latest " where .*"    runs-on: ubuntu-latest"/);
