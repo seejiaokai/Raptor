@@ -8,6 +8,7 @@ import { logEdit, type EditField } from './editlog'
 import { ridKey, posKey, ridWriteKey, ensureRowIds, RID_BOOK_VERSION } from './rowids'
 import { canonicalDiff, canonicalUnits, digest } from './canonical'
 import type { DeltaEntry, PendUnit } from './canonical'
+import { matchByPart, type InputMatch } from './ownparts';
 import { pendItemsOf, type InputChange } from './penditems'
 import type { Unit } from './units'
 import { unitsV2 } from './unitswitch'
@@ -244,7 +245,7 @@ export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn
      `pplApart`: an input's own item whose people are counted apart, beside it — its words then say nothing of them */
   pp?: { p: string, role: 'on'|'off'|'move', from?: any }, pplApart?: boolean,
   /* only with the switch on (unitswitch.ts). `unit`: the unit the line is (units.ts), where the count is made of units.
-     `own`: the live record of a person's own part of an input (D736), where the line is that */
+     `own`: the live record of a person's own part of an input (D4540), where the line is that */
   unit?: Unit, own?: any };
 /* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). OFF, as every
    build ships, both are the bodies of before, kept whole; ON, both count through units.ts (penditems.ts). Every reader of
@@ -258,7 +259,7 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
   if(!((sc&&sc.dayOK)||{})[di])return [];
   const ver=dayCurVerIn(sc,di,weekKey), snap=ver!=null?daySnapIn(sc,di,ver,weekKey):null;
   if(!snap||!snap.d)return [];
-  const ax=inputAxes(di,snap), idOf=(e:any)=>String(e.addr||'').split('.').slice(1).join('.');
+  const ax=inputAxesByPart(di,snap), idOf=(e:any)=>String(e.addr||'').split('.').slice(1).join('.');
   const changes=new Map<string,InputChange>();
   ax.val.forEach((val:any)=>{const id=idOf(val), x:any=ax.changed.find((c:any)=>c.id===id); changes.set(id,{id,val,was:x.was,now:x.now,cut:x.cut});});
   ax.fil.forEach((fil:any)=>{const id=idOf(fil), c=changes.get(id); if(c){c.fil=fil;return;}
@@ -273,6 +274,9 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
   const oilAll=oilDelta(di,snap.d), oil=oilAll.filter((e:any)=>!String(e.addr).startsWith('oilrv:'));
   if(oil.length){const w=(snap.d||{}).oilev, mem=!!(w&&(w.mem||w.earns));
     const moved=oilMovedInputsOnly(oilEvidence(di),DAYS[di],w,snap.d,mem);
+    /* the records a changed input is on the day by, beside its own: each person's own part (D4540), and the one it became
+       (filed again under a new id). What the day earns by one of them moved with that change, and is said on its line. */
+    const byAnother=new Set<string>(ax.changed.flatMap((c:any)=>[...(c.cut||[]),...(c.now?[c.now]:[])].map((r:any)=>String(inpId(r)))));
     const who=new Set<string>(); ax.changed.forEach((x:any)=>{for(const r of [x.was,x.now])if(r)namedOf(r).forEach((e:any)=>who.add(String(e.p)));});
     const wasSent:any=(w&&w.sent)||{}, nowSent:any=((oilEvidence(di)||{}) as any).sent||{};
     let via='';
@@ -282,8 +286,10 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
       if(!ch.length)return true;
       if(k.indexOf('i:')===0&&(!y.size||!x.size)&&changes.has(k.slice(2))){via=via||k.slice(2);return true;}
       return ch.every(p=>who.has(p));});
-    const fold=!!moved&&crowdOK&&moved.iids.every((id:string)=>{const c=changes.get(id); return !!(c&&(c.val||(via&&c.fil)));});
-    const first=fold?(via&&items.find((u:any)=>inputIdOf(u)===via))||items.find((u:any)=>!!u.val):null;
+    const fold=!!moved&&crowdOK&&moved.iids.every((id:string)=>{const c=changes.get(id); return !!(c&&(c.val||(via&&c.fil)))||byAnother.has(id);});
+    /* said on the line of a person whose part moved it, before the line of an input that did */
+    const by=[via,...(moved?moved.iids:[])], lineOf=(idOfItem:(u:any)=>any)=>by.map((id:string)=>id&&items.find((u:any)=>idOfItem(u)===id)).find(Boolean) as PendItem|undefined;
+    const first=fold?lineOf((u:any)=>u.own&&String(inpId(u.own)))||lineOf(inputIdOf)||items.find((u:any)=>!!u.val):null;
     if(first)first.oilFold=true; else oil.forEach((e:any)=>items.push(one('oil',e)));}
   oilAll.forEach((e:any)=>{if(String(e.addr).startsWith('oilrv:'))items.push(one('oil',e));});
   if(sc===SCHED){warnDelta(di).forEach((e:any)=>items.push(one('warn',e)));
@@ -764,20 +770,25 @@ export function dayDeltaIn(sc:any,di:any,weekKey?:any):DeltaEntry[]{di=+di;
    a deleted one is, so rejected and gone read alike (D174, D176 — a request filed since the issue and taken off again is no
    change, whatever then happens to it) — the Reject itself, and a put-back, still move the key. With nobody cut out it is byte for byte what it was. */
 const nowKey=(x:any):string=>inpDetailKey(x.now)+(x.cut||[]).filter((r:any)=>placeOf(r)!=='r').map((r:any)=>'␟'+placeOf(r)+inpDetailKey(r)).sort().join('');
+type InputAxes={fil:DeltaEntry[],val:DeltaEntry[],changed:Array<{id:string,was:any,now:any,nowId?:string,cut?:any[]}>};
+const matchOn=(di:any)=>(frozen:any):InputMatch=>frozenInputMatch(frozen,(DAYS[+di]||{}).dt);
 /* THE TWO INPUT AXES, ONE BODY: the filing (by id — D174, D176) and the details (inputDelta), with the records a move
    or a cascade merely replaced by an identical one taken out of BOTH (inputs.ts frozenInputMatch) — so the count, the
    signature and eligibility read the same answer. A version issued before the freeze has no `inp` and keeps the plain
    filing axis. */
-function inputAxes(di:any,snap:any):{fil:DeltaEntry[],val:DeltaEntry[],changed:Array<{id:string,was:any,now:any,nowId?:string}>}{di=+di;
+function inputAxes(di:any,snap:any,match=matchOn(di)):InputAxes{di=+di;
   const fil0=filingDelta(di,snap.fil);
   if(!snap||!snap.inp)return {fil:fil0,val:[],changed:[]};
-  const m=frozenInputMatch(snap.inp,(DAYS[di]||{}).dt), gone=new Set<string>();
+  const m=match(snap.inp), gone=new Set<string>();
   m.same.forEach(([a,b])=>{gone.add(a);gone.add(b);});
   (m.pieces||[]).forEach((id:string)=>gone.add(id));     // a man split out of an input: that input's change, no filing of its own
   const idOf=(e:any)=>String(e.addr||'').split('.').slice(1).join('.');
   return {fil:fil0.filter((e:any)=>!gone.has(idOf(e))),
     val:m.diffs.map((x:any)=>({addr:`inv:${di}.${x.id}`,kind:'input' as const,from:x.was?fp(inpDetailKey(x.was)):'',to:x.now?fp(nowKey(x)):''})),
     changed:m.diffs};}
+/* …WITH EACH PERSON'S OWN PART OF A SHARED INPUT KNOWN FIRST (D4540; ownparts.ts): for the count in units alone. What is
+   stored and what a signature binds to read the axes above. */
+const inputAxesByPart=(di:any,snap:any):InputAxes=>inputAxes(di,snap,(frozen:any)=>matchByPart(frozen,matchOn(di)));
 /* THE INPUT DETAILS AXIS — the `val` half of inputAxes above ([LEAVE-LATE-PUBLISHED], owner D177/D178, 25 Sep 26 — "whenever there is a change, in terms of
    input from a member … the admin should see the pending after the schedule is published"). The fifth axis beside the
    content, the filing and the OIL block: one entry per input covering the day whose details differ from the copy the

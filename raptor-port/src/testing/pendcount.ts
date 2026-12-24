@@ -2,7 +2,8 @@
    from units.ts, penditems.ts or publish.ts: it reads the two days and the two sets of inputs and counts from the rulings
    (D109, D114, D4165, D4166, D4197, D4308). It knows only the days pendworld.ts makes: a line of a wave there is only
    ever retimed where it stands, a note reworded where it stands, and nobody puts a Ground row in another order. What the day
-   earns is left out (the caller leaves out the OIL line too). Used by tests alone. */
+   earns is counted where the caller says that it earns, and only from its inputs: nobody stands behind ALL AVAIL there, and no
+   OIL switch is touched. Used by tests alone. */
 type Row = any
 type Place = { was: string[], is: string[], kept: boolean }
 
@@ -39,7 +40,7 @@ export function peopleLines(places: Place[]): number {
   return best
 }
 
-export function countApart(base: any, now: any, frozen: Record<string, any>, all: any[]): number {
+export function countApart(base: any, now: any, frozen: Record<string, any>, all: any[], earns = false): number {
   let n = 0
   /* an input moved to other days is off this one, as a deleted one is */
   const dayOf = (label: string) => +label.split(' ')[1]!, live = all.filter(r => dayOf(r.date) <= 15 && dayOf(r.endDate || r.date) >= 15)
@@ -98,26 +99,55 @@ export function countApart(base: any, now: any, frozen: Record<string, any>, all
   const row = (r: any) => r.date === 'Jul 15' && r.type === 'Meeting' && r.acc === 'g'
   const pairs: [any, any][] = [], came = live.filter(r => !frozen[r.iid]), lost: any[] = []
   for (const w of Object.values(frozen)) { const y = live.find(r => r.iid === w.iid); if (y) pairs.push([w, y]); else lost.push(w) }
-  /* A PART OF HIS OWN (D736): the copy cut for one person out of a record that named him when the day went out and does so no
-     longer (or is gone, having named others with him: one of his alone that is gone is simply the copy now). His leaving and the part he now has are ONE act and one line, whatever became of the record itself (taken
-     off, moved off the day or deleted: D114, D174) and whatever else he was put on or taken off: he is no arrival and no departure
-     anywhere else. One a scheduler has rejected is off the day: he has only left. */
-  const parted = new Map<any, string[]>()
-  for (const r of [...came]) {
-    const man = who(r).length === 1 && who(r)[0]
-    const from = man && [...pairs, ...lost.map((w): [any, any] => [w, null])].find(([w, y]) => on(w) && (y || who(w).length > 1) && who(w).includes(man) && !(y && who(y).includes(man)) && w.type === r.type && w.at === r.at)
-    if (!from) continue
-    came.splice(came.indexOf(r), 1)
-    if (!on(r)) continue
-    n++
-    parted.set(from[0], [...(parted.get(from[0]) ?? []), man])
+  const sick = (r: any) => /^ATT/.test(r.type), sameKind = (a: any, b: any) => a.type === b.type || (sick(a) && sick(b))
+  /* A PART OF HIS OWN (D4540): a copy, made since, of an input the day went out with, for one of its people who is in it no
+     longer. The moment an input was placed at is what a copy keeps and a fresh filing never has; one placed before moments were
+     kept is known only beside the input still standing, of its kind and its filer. Where two inputs were placed at one moment it
+     is a part of the one of its own kind. That he left it and that he now has this are ONE act and one line, whatever became of
+     the input itself, whatever else differs of his part, and whatever else he was put on or taken off. A part a
+     scheduler has rejected is off the day: he has only left. */
+  const parted = new Map<any, any[]>()
+  for (const r of came) {
+    const man = who(r)[0]!
+    if (!on(r) || who(r).length !== 1) continue
+    const homes = Object.values(frozen).filter(w => {
+      const y = pairs.find(([x]) => x === w)?.[1]
+      return on(w) && who(w).includes(man) && !(y && who(y).includes(man))
+        && (r.at != null ? w.at === r.at : w.at == null && y && sameKind(w, r) && [w.by, y.by].includes(r.by))
+    }).sort((v, w) => Number(w.type === r.type) - Number(v.type === r.type) || (v.iid < w.iid ? -1 : 1))
+    if (homes[0]) parted.set(homes[0], [...(parted.get(homes[0]) ?? []), r])
   }
-  const stood = (w: any) => who(w).filter(p => !parted.get(w)?.includes(p))
+  /* an input that is gone and left a copy to every one of its people was not emptied: one of the copies is the input, going on.
+     The one that says what it said, else its first person's */
+  for (const [w, parts] of parted) {
+    if (!lost.includes(w) || who(w).some(p => !parts.some(r => who(r)[0] === p))) continue
+    const goesOn = [...parts].sort((q, r) => (q.iid < r.iid ? -1 : 1)), as = (r: any) => !differs([when(r), what(r), r.acc], [when(w), what(w), w.acc])
+    const it = goesOn.find(as) ?? goesOn.find(r => who(r)[0] === who(w)[0])
+    parted.set(w, parts.filter(r => r !== it))
+  }
+  for (const parts of parted.values()) for (const r of parts) { came.splice(came.indexOf(r), 1); n++ }
+  const stood = (w: any) => who(w).filter(p => !parted.get(w)?.some(r => who(r)[0] === p))
+  const pair = (w: any, y: any) => { pairs.push([w, y]); lost.splice(lost.indexOf(w), 1); came.splice(came.indexOf(y), 1) }
+  /* an input gone and another filed that says the same of the same people is that input: no change */
+  for (const w of [...lost]) {
+    const y = came.find(r => r.acc === w.acc && !differs([when(r), what(r), [...who(r)].sort()], [when(w), what(w), stood(w).sort()]))
+    if (y) pair(w, y)
+  }
   /* one person's leave gone and another of his filed is one edit */
   for (const w of [...lost]) {
-    const y = w.acc === '' && came.find(r => r.acc === '' && r.type === w.type && who(r)[0] === who(w)[0])
-    if (!y) continue
-    pairs.push([w, y]); lost.splice(lost.indexOf(w), 1); came.splice(came.indexOf(y), 1)
+    const y = w.acc === '' && came.find(r => r.acc === '' && sameKind(r, w) && who(r)[0] === stood(w)[0])
+    if (y) pair(w, y)
+  }
+  /* WHAT THE DAY EARNS (D45, D114). On a day that earns, each input that is work (a leave and sick leave are not) is a claim: whose,
+     what kind, filed where, its hours, called off or not. A claim that moved because its input was changed, or because one of
+     its people has a part of his own, is said on that line. One that moved any other way has a line of its own. */
+  if (earns) {
+    const work = (r: any) => on(r) && !sick(r) && !['LL', 'OL'].includes(r.type)
+    const claim = (r: any) => JSON.stringify([[...who(r)].sort(), r.type, r.acc, r.allday || [r.s, r.e], !!r.cx, !!r.info])
+    const was = new Map(Object.values(frozen).filter(work).map(r => [r.iid, claim(r)])), is = new Map(live.filter(work).map(r => [r.iid, claim(r)]))
+    const told = new Set([...lost, ...came, ...[...parted.values()].flat(), ...pairs.flatMap(([w, y]) =>
+      differs([when(w), what(w), [...who(w)].sort()], [when(y), what(y), [...who(y)].sort()]) ? [w, y] : [])].map(r => r.iid))
+    if ([...was.keys(), ...is.keys()].some(id => was.get(id) !== is.get(id) && !told.has(id))) n++
   }
   for (const [w, y] of [...pairs, ...lost.map((w): [any, any] => [w, null]), ...came.map((y): [any, any] => [null, y])]) {
     if (!on(w) && !on(y)) continue
@@ -126,7 +156,8 @@ export function countApart(base: any, now: any, frozen: Record<string, any>, all
       places.push({ was: on(w) ? stood(w) : [], is: on(y) ? who(y) : [], kept: false })
       continue
     }
-    places.push({ was: stood(w), is: who(y), kept: true })
+    /* (one put back into it is in it on both days, whatever copy of it he also has: that copy is his line) */
+    places.push({ was: who(w).filter(p => stood(w).includes(p) || who(y).includes(p)), is: who(y), kept: true })
     if (w.acc !== y.acc) { n++; continue }
     if (differs(when(w), when(y))) n++
     if (differs(what(w), what(y)) || (row(w) && row(y) && !!w.flag !== !!y.flag)) n++

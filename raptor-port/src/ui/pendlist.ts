@@ -23,7 +23,7 @@
 import { DAYS } from '../engine/data'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { PEOPLE, whoId, isSpecial } from '../engine/people'
-import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, idsOf, holds, placeholderOf, remarksShown, remarkParts, listedUnavail, listedPersonal, isSansAvail, sansLetters } from '../engine/inputs'
+import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, idsOf, holds, placeholderOf, remarksShown, remarkParts, listedUnavail, listedPersonal, isSansAvail, sansLetters, inputSpanIso, placeOf } from '../engine/inputs'
 import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
@@ -31,6 +31,8 @@ import { ELOG, elogWhen, elogWho, keyLabel, rowTouches, weekDates } from '../eng
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { posKey, ridKey } from '../engine/rowids'
+import { offDay } from '../engine/ownparts'
+import { isoDayWords } from '../engine/weekstash'
 import { oilEvidence, oilKeptVals, oilRuleShift } from '../engine/oilev'
 import { oilRuleValsNow } from '../engine/oil'
 import { RULE_SPEC, ruleFmt } from '../engine/rules'
@@ -204,6 +206,8 @@ const whoWhen = (r: any): { who: string; when: string } => r ? { who: elogWho(r)
    (the version's own, snap.inp) says what it was; the live record what it is — so a deleted leave is still named. */
 const hm = (m: any) => { const n = +m; if (!isFinite(n)) return ''; const x = ((n % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}` }
 const winWords = (r: any) => r.half === 'am' ? 'AM' : r.half === 'pm' ? 'PM' : r.allday ? 'all day' : (r.s != null && r.e != null ? `${hm(r.s)}–${hm(r.e)}` : 'no times')
+/* the days an input covers: "Wed 15 Jul", "Wed 15 Jul–Thu 16 Jul" */
+const daysWords = (r: any) => [...new Set(inputSpanIso(r) || [])].map(isoDayWords).join('–')
 const clip = (t: any) => { const s = String(t || ''); return s.length > 40 ? s.slice(0, 39) + '…' : s }
 /* the input row a line of the waiting list goes to: one man's row of an input that holds several first, when the line is
    about him and he is still in it (engine/keys.ts iuParts), then the input's own */
@@ -480,8 +484,6 @@ function inputLine(rec: any, ids: any[], lines: Line[], by: By): Words {
   const people = ids.map(cs).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
   return { where: `${inpLabel(rec)} · ${people.length} people${times}`, ...by, ...boxes(lines), names: people } as Words
 }
-/* not on the day: no record, or taken off by a scheduler (engine/penditems.ts) */
-const onDay = (r: any) => !!r && r.acc !== 'r'
 /* WHAT AN INPUT'S OWN LINE SAYS. Whole, it says first where it stood and where it stands, then what else of it changed
    (D114); otherwise its changed times, or its changed words. */
 function ofInput(di: number, it: PendItem, by: By): Words {
@@ -491,13 +493,13 @@ function ofInput(di: number, it: PendItem, by: By): Words {
   /* where its row now stands, when it is another day's */
   const other = DAYS.findIndex((d: any, j: number) => j !== di && !!standsOn(d, inputIdOf(it)))
   const lines: Line[] = []
-  if (onDay(was) && !onDay(now)) lines.push({ from, to: now ? FIL.r : live ? 'moved off this day' : 'deleted' })
+  if (!offDay(was) && offDay(now)) lines.push({ from, to: now ? FIL.r : live ? 'moved off this day' : 'deleted' })
   else if (stood) lines.push({ from, to: stood.to })
-  else if (!onDay(was)) lines.push({ to: it.kind === 'add' ? FIL.g : now?.acc === 'u' ? 'filed under Unavailable' : 'filed' })
+  else if (offDay(was)) lines.push({ to: it.kind === 'add' ? FIL.g : now?.acc === 'u' ? 'filed under Unavailable' : 'filed' })
   else if (it.kind === 'add') lines.push({ to: FIL.g })
   else if (it.kind === 'delete') lines.push({ from, to: other >= 0 ? `on ${(DAYS[other] as any).dow}'s programme` : 'removed' })
   /* a request the published day never showed says no old times or words (pendItemWords, F4 of 3 Nov 26) */
-  if (onDay(was) && now) {
+  if (!offDay(was) && now) {
     const whole = lines.length > 0
     if (whole || u.aspect !== 'what') lines.push(...timeLines(was, now), ...lastDayLines(was, now))
     if (whole || u.aspect !== 'when') lines.push(...wordLines(was, now))
@@ -505,36 +507,40 @@ function ofInput(di: number, it: PendItem, by: By): Words {
   /* nothing in its record says it: what its row's own boxes say */
   if (!lines.length) lines.push(...u.boxes.filter(b => !b.addr.startsWith('iu:') && !b.was && b.from != null && b.to != null).map(boxLine))
   if (!lines.length) lines.push({ to: 'changed' })
-  const rec = now || live || was
+  /* gone from the day, it is called what the day printed */
+  const rec = now || was || live
   return inputLine(rec, it.people || idsOf(rec), lines, by)
 }
-/* WHAT A LINE ABOUT ONE PERSON, OR ONE FOR ANOTHER, SAYS (D109, D736, D4166). A move names where from and where to, whichever
+/* WHAT A LINE ABOUT ONE PERSON, OR ONE FOR ANOTHER, SAYS (D109, D4540, D4166). A move names where from and where to, whichever
    end is new to the day or gone from it. */
 function ofPerson(di: number, it: PendItem, by: By): Words {
   const u = it.unit!, issued = issuedDays(di) || DAYS, left = u.boxes.find(b => b.from), came = u.boxes.find(b => b.to), box = (came ?? left)!
   const say = (where: string, line: Line): Words => ({ where, ...by, ...boxes([line]) })
-  const inputOf = (addr: string) => {
-    const id = addr.startsWith('iu:') ? addr.slice(3, addr.lastIndexOf('~')) : ''
-    if (!id) return null
-    const snap: any = daySnapOf(di, dayCurVer(di))
-    return [it.now, it.was, it.pp?.from].find(r => r && inpId(r) === id) || INPUTS.find((r: any) => inpId(r) === id) || (snap && snap.inp && snap.inp[id]) || it.now || it.was
-  }
+  /* the input an end of it is, null for any other place: the item holds each (engine/penditems.ts) */
+  const inputOf = (addr = '') => addr.startsWith('iu:') ? [it.now, it.was, it.pp?.from].find(r => r && inpId(r) === addr.slice(3, addr.lastIndexOf('~'))) : null
   if (it.own) {
-    /* what is his own now, and what of it differs from what he had */
-    const had = onDay(it.was) ? it.was : null
-    return { where: `${cs(came!.to)} · ${inpLabel(it.now || it.was)}`, ...by,
-      ...boxes([{ to: `his own now — ${winWords(it.own)}` }, ...(had ? [...lastDayLines(had, it.own), ...wordLines(had, it.own)] : [])]) }
+    /* what is his own now, and what of it differs from what he had as the day went out: whatever became of the shared input
+       since is no part of what he has. One the published day never showed has no old words to say. */
+    const had = offDay(it.was) ? it.own : it.was
+    return { where: `${cs(came!.to)} · ${inpLabel(had)}`, ...by,
+      ...boxes([{ to: `his own now — ${winWords(it.own)}` }, ...lastDayLines(had, it.own), ...wordLines(had, it.own), ...changedPairs([[FIL[placeOf(had)], FIL[placeOf(it.own)]]])]) }
   }
+  const fromInput = inputOf(left?.addr), toInput = inputOf(came?.addr)
   /* an input's end by its own name; a row gone since by the name the issued day has for it */
   const place = (b: typeof box) => {
-    const input = inputOf(b.addr)
+    const input = b === came ? toInput : fromInput
     if (input) return inpLabel(input)
     const at = b.was ? posKey(ridKey(b.addr, issued), DAYS) : b.addr
     return at ? placeName(at) : placeName(b.addr, issued) + ' (removed)'
   }
-  if (u.kind === 'move') return say(cs(came!.to) || 'Someone', { from: place(left!), to: place(came!) })
+  if (u.kind === 'move') {
+    const from = place(left!), to = place(came!)
+    /* two inputs of one name: with the hours, else the days, that tell them apart */
+    const apart = from === to && fromInput && toInput && [winWords, daysWords].find(w => w(fromInput) !== w(toInput))
+    return say(cs(came!.to) || 'Someone', apart ? { from: `${from} · ${apart(fromInput)}`, to: `${to} · ${apart(toInput)}` } : { from, to })
+  }
   if (u.kind === 'replace') return say(place(came!), { said: `${cs(came!.to)} replaces ${cs(left!.from)}` })
-  const input = inputOf(box.addr)
+  const input = toInput || fromInput
   if (input) return say(`${cs(box.to || box.from)} · ${inpLabel(input)}`, { to: came ? 'added' : 'taken out' })
   return say(place(box), came ? { to: cs(came.to) } : { from: cs(left!.from), to: 'taken off' })
 }

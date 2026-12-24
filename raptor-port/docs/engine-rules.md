@@ -3508,10 +3508,17 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
     (D4165, D4166, D4197, D4210, D4308, D4531). An input filed, taken off, arriving or leaving is 1 with its row (D114);
     where it stays on the day and its filing moves, its times and words ride that 1. An input's people are ONE place under
     its id, row or no row, in the same pairing as every other place, so a man replaced on it is 1 and one dragged to it
-    from a jet is 1. A person given a part of his own of a shared input (D4540) is 1, his own line, paired before anything else:
-    whatever becomes of the shared input (taken off, moved off the day, deleted) and whatever else he is put on or taken off
-    counts beside it, and the row his part lands is only where that line's tap goes. A part a scheduler rejected is off the day.
-    What its landing writes on its row is never a second change. The day's OIL line (with its fold), the
+    from a jet is 1. A person given a part of his own of a shared input (D4540) is 1, his own line, whatever
+    else differs of the part (its kind, words, last day, where it stands). `ownparts.ts matchByPart` knows each part before
+    anything is paired: a copy, at the same moment (`at`), of an input the day went out with, for one of its people who has left
+    it. The stored comparison (`frozenInputMatch`) is run, the parts are set aside on both days, and it is run again on what is
+    left, so what became of the shared input (changed, taken off, moved off the day, deleted, filed again) and whatever else he
+    is put on or taken off counts beside it. With no part on the day it is run once. An input that is gone and left everyone a
+    copy goes on as one of them. A record with no moment is a part only where `frozenInputMatch` itself says so. The row his part
+    lands is only where that line's tap goes. A part a scheduler rejected is off the day: he has only left.
+    An input deleted and filed again that is told as one edit has one row, the old and the new.
+    What its landing writes on its row is never a second change. The day's OIL line (with its fold, which takes a part's
+    own record, and one an input became, as that input's change; the words go on the line of the record that moved it), the
     Logic-values line, the warnings entry and each hidden warning are 1 each, as today. The list is empty exactly when
     `dayDelta` is. An input's times and words are told apart by `inputs.ts inpWhenKey` and `inpWhatKey`: two inputs have the
     same `inpDetailKey`, their people aside, exactly when both parts are the same, so a field added to that key is added to

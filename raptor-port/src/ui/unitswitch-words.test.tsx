@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { canonicalContent } from '../engine/canonical'
 import { DAYS } from '../engine/data'
+import { ELOG } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
 import { ownInputOf } from '../engine/inputown'
@@ -191,9 +192,130 @@ describe('what the day earns (D45), on whatever line it folded into, or on its o
     expect(after(() => { HOOKS.oilSentinel = () => ['yeti']; rec('one').remarks = 'Room 4' }, crowd, true).map(x => x.axis).sort()).toEqual(['input', 'oil'])
     expect(JSON.stringify(lines())).not.toContain(EARNS)
     expect(lines().map(l => l[0])).toContain('Planning · who it stands for')
-    /* a part of his own: his earning goes from one row to another, as today */
-    expect(after(() => { own('many', 'split') }, undefined, true).map(x => [x.axis, !!x.own, !!x.oilFold])).toEqual([['input', true, false], ['oil', false, false]])
-    expect(lines()).toEqual([['Vandal · Safety brief', 'his own now — 08:00–12:00'], ['What this day earns', 'changed']])
+  })
+  it('a part of his own: the hours it moves are said on his line, whatever became of the shared one; another input\'s are on that one\'s (D4540)', () => {
+    const seen = (act: () => void) => after(act, undefined, true).map(x => [x.axis, x.own?.iid, !!x.oilFold]).sort()
+    expect(seen(() => { own('many', 'split') })).toEqual([['input', 'own-split', true]])
+    expect(lines()).toEqual([['Vandal · Safety brief', 'his own now — 08:00–12:00', EARNS]])
+    expect(seen(() => { own('od', 'taipan'); gone('od') }).filter(x => x[2])).toHaveLength(1)
+    /* the shared one retitled too: it is his hours that move it */
+    after(() => { own('un', 'wolf'); rec('un').title = 'Talk' }, undefined, true)
+    expect(lines().filter(l => l.includes(EARNS))).toEqual([['Static · Unav meet', 'his own now — 08:00–12:00', EARNS]])
+    /* a leave earns nothing: the meeting's line has the words, though the part's line comes with it */
+    expect(seen(() => { own('leave', 'slash'); rec('one').s = 400 })).toEqual([['input', undefined, true], ['input', 'own-slash', false]])
+  })
+  it('a duty with a part cut from it, deleted and filed again the same for the others: what it earns is on his line too', () => {
+    const again = () => { own('od', 'taipan'); const r = structuredClone(rec('od')); gone('od'); inputs.unshift({ ...r, iid: 'again', at: 80 }) }
+    expect(after(again, undefined, true).map(x => [x.own?.iid, !!x.oilFold])).toEqual([['own-taipan', true]])
+    /* (as the app keeps one on the Ground Programme: by its mark, with no filing state) */
+    expect(after(again, () => { rec('od').acc = '' }, true).map(x => [x.own?.iid, !!x.oilFold])).toEqual([['own-taipan', true]])
+  })
+})
+
+/* each of these was a fault no test saw (read 2, 24 Dec 26), planted and seen here */
+describe('which record is a part of his own (D4540)', () => {
+  const his = (at: string) => ['Rebel · LL', 'his own now — ' + at]
+  const copy = (iid: string, people: string[], over: any = {}) => { const r = { ...structuredClone(rec(iid)), iid: 'copy-' + people.join('-'), ...over }; setPeople(r, people); return r }
+  it('a leave of one person that goes on under another id is that leave: stretched, 1; as it was, 0', () => {
+    const alone = () => { setPeople(rec('leave'), ['slash']) }
+    expect(said(() => { const r = copy('leave', ['slash'], { endDate: 'Jul 17' }); gone('leave'); inputs.push(r) }, alone)).toEqual([['Blade · LL', '“till 16 Jul” → “till 17 Jul”']])
+    expect(said(() => { const r = copy('leave', ['slash']); gone('leave'); inputs.push(r) }, alone)).toEqual([])
+  })
+  it('the shared leave gone and everyone with a copy of it: the copy that says the same is the leave, else its first person\'s', () => {
+    const all = (romeo: any, slash: any) => () => { const rs = [copy('leave', ['romeo'], romeo), copy('leave', ['slash'], slash)]; gone('leave'); inputs.push(...rs) }
+    const two = () => { setPeople(rec('leave'), ['slash', 'romeo']) }, hours = { allday: false, s: 480, e: 720 }, late = { allday: false, s: 780, e: 840 }
+    expect(said(all({}, hours), two)).toEqual([['Blade · LL', 'his own now — 08:00–12:00']])
+    expect(said(all(hours, {}), two)).toEqual([his('08:00–12:00')])
+    expect(said(all(hours, late), two)).toEqual([['Blade · LL', 'all day → 13:00–14:00'], his('08:00–12:00')])
+  })
+  it('who filed it does not matter where the moment is known (D759); where it is not, only the same filer\'s, of the same kind, beside the shared one', () => {
+    expect(said(() => { own('leave', 'romeo', { by: 'pump' }) })).toEqual([his('08:00–12:00')])
+    const none = () => { rec('leave').at = undefined }, other = [['Rebel', 'LL · all day → LL · 08:00–12:00'], ['Rebel · LL', 'filed']].sort()
+    expect(said(() => { own('leave', 'romeo') }, none)).toEqual([his('08:00–12:00')])
+    expect(said(() => { own('leave', 'romeo', { by: 'pump' }) }, none)).toEqual(other)
+    expect(said(() => { own('leave', 'romeo', { type: 'OL' }) }, none)).toHaveLength(2)
+  })
+  it('a leave filed for him afresh after he was taken out is not one: 2, and neither is a copy handed to someone else', () => {
+    expect(said(() => { take('leave', 'romeo'); inputs.push(copy('leave', ['romeo'], { at: 70 })) })).toEqual([['Rebel · LL', 'filed'], ['Rebel', 'LL → LL']])
+    expect(said(() => { setPeople(own('leave', 'romeo'), ['yeti']) })).toEqual([['Bolt · LL', 'filed'], ['Rebel · LL', 'taken out']])
+  })
+  it('put back into the shared one, his copy is a leave filed: 1', () => {
+    expect(said(() => { own('leave', 'romeo'); put('leave', 'romeo') })).toEqual([['Rebel · LL', 'filed']])
+  })
+  it('two inputs placed at one moment: it is a part of the one of its kind', () => {
+    const twin = () => { inputs.unshift(input('a', ['romeo', 'chaps'], { type: 'OL', ...LEAVE, endDate: 'Jul 16', at: 4 })) }
+    expect(said(() => { own('leave', 'romeo'); take('a', 'romeo') }, twin)).toEqual([['Rebel · LL', 'his own now — 08:00–12:00'], ['Rebel · OL', 'taken out']])
+  })
+  it('and of two of one kind, of the one with the lower id, wherever they stand in the list', () => {
+    const twin = () => { inputs.push(input('a', ['romeo', 'chaps'], { type: 'LL', ...LEAVE, endDate: 'Jul 16', at: 4, remarks: 'Home' })) }
+    expect(said(() => { own('leave', 'romeo'); take('a', 'romeo') }, twin)).toEqual([['Rebel · LL', 'his own now — 08:00–12:00', 'Remarks · “Home till 16 Jul” → “till 16 Jul”'], ['Rebel · LL', 'taken out']])
+  })
+  it('two leaves that say the same but for him, both deleted and one filed again: 2, his part and the one that is gone', () => {
+    const twin = () => { inputs.unshift(input('a', ['slash', 'ignite'], { type: 'LL', ...LEAVE, endDate: 'Jul 16', at: 8 })) }
+    expect(said(() => { own('leave', 'romeo'); const r = { ...structuredClone(rec('a')), iid: 'again', at: 80 }; gone('leave'); gone('a'); inputs.push(r) }, twin)).toEqual([['LL · 2 people', 'Blade, Torch', 'deleted'], his('08:00–12:00')])
+  })
+  it('nor one of another kind cut from it: it is an input filed', () => {
+    expect(said(() => { own('un', 'wolf', { type: 'Training', title: 'Talk', acc: 'g' }); rec('un').acc = 'u' }, () => { rec('un').acc = 'r' })).toContainEqual(['Static · Talk', 'not on the programme → on the programme'])
+  })
+  it('an input off the programme as the day went out had no part to give: his is said by its own name, with no old words', () => {
+    expect(said(() => { const r = own('un', 'wolf', { title: 'Talk', acc: 'g' }); Object.assign(rec('un'), { acc: 'u' }); expect(r.iid).toBe('own-wolf') }, () => { rec('un').acc = 'r' })).toContainEqual(['Static · Talk', 'his own now — 08:00–12:00'])
+  })
+  it('another leave of his own deleted, or someone put into the shared one, is beside it: 2', () => {
+    expect(said(() => { own('leave', 'romeo'); gone('mine') }, () => { inputs.push(input('mine', ['romeo'], { type: 'LL', allday: false, s: 1000, e: 1030, acc: '', title: '', at: 8 })) })).toEqual([['Rebel · LL', 'deleted'], his('08:00–12:00')])
+    expect(said(() => { own('leave', 'romeo'); put('leave', 'yeti') })).toEqual([['Bolt · LL', 'added'], his('08:00–12:00')])
+  })
+  it('a meeting on the programme, a part cut from it, deleted and filed again the same for the others: his line alone, and it taps to him', () => {
+    const items = after(() => { own('many', 'split'); const r = { ...structuredClone(rec('many')), iid: 'again', at: 80 }; gone('many'); inputs.push(r) })
+    expect(lines()).toEqual([['Vandal · Safety brief', 'his own now — 08:00–12:00']])
+    expect(items[0].jump[0]).toBe(`g:${WED}.${wed().ground.findIndex((g: any) => g.src === 'own-split')}`)
+    expect([...pendingInputIds(WED)]).toContain('own-split')
+  })
+  it('and the red box put on its new row is said, and taps to that row; one of the others then put on a jet is put there, not moved', () => {
+    const again = () => { own('many', 'split'); const r = { ...structuredClone(rec('many')), iid: 'again', at: 80 }; gone('many'); inputs.push(r) }
+    after(() => { again(); rec('again').flag = true })
+    const i = wed().ground.findIndex((g: any) => g.src === 'again')
+    expect(lines()).toEqual([['Safety brief · 2 people', 'Hex, Nomad', 'not flagged → flagged'], ['Vandal · Safety brief', 'his own now — 08:00–12:00']])
+    expect(taps()['Safety brief · 2 people']).toMatch(new RegExp(`^gr:${WED}\\.${i}\\.`))
+    expect(said(() => { again(); flight().aircraft[0].w = 'pike' })).toEqual([['VL BFM · #1 RCP', 'Nomad'], ['Vandal · Safety brief', 'his own now — 08:00–12:00']])
+  })
+})
+describe('what tells one line from another', () => {
+  it('a move between two inputs of one name says the hours, else the days, that tell them apart', () => {
+    const second = (over: any) => () => { inputs.push(input('second', ['yeti'], { type: 'LL', ...LEAVE, endDate: 'Jul 16', at: 9, ...over })) }
+    const move = () => { take('leave', 'romeo'); put('second', 'romeo') }
+    expect(said(move, second({ allday: false, s: 780, e: 900 }))).toEqual([['Rebel', 'LL · all day → LL · 13:00–15:00']])
+    expect(said(move, second({ endDate: 'Jul 17' }))).toEqual([['Rebel', 'LL · Wed 15 Jul–Thu 16 Jul → LL · Wed 15 Jul–Fri 17 Jul']])
+    expect(said(move, second({})), 'nothing tells them apart').toEqual([['Rebel', 'LL → LL']])
+  })
+  it('a move names the input he left as the day printed it, though it was retitled since', () => {
+    expect(said(() => { take('many', 'pike'); put('one', 'pike'); rec('many').title = 'Review' })).toContainEqual(['Nomad', 'Safety brief → Dentist'])
+  })
+  it('where an Attach is to, and a last day beside a new remark, are said', () => {
+    expect(said(() => { rec('at').to = '149' }, () => { inputs.push(input('at', ['yeti'], { type: 'Attach', title: '', to: '101', acc: 'u' })) })[0]!.slice(1).join()).toMatch(/101.* → .*149/)
+    expect(said(() => { Object.assign(rec('leave'), { endDate: 'Jul 17', remarks: 'Las Vegas' }) })).toEqual([
+      ['LL · 3 people', 'Blade, Rebel, Torch', 'Remarks · (no remarks) → “Las Vegas”'], ['LL · 3 people', 'Blade, Rebel, Torch', 'till 16 Jul → till 17 Jul']])
+  })
+  it('an input under Unavailable with no filing stored for the day, a person\'s from another squadron, is still filed there', () => {
+    const now = input('nw', ['yeti'], { title: 'Talk', acc: 'u' })
+    published()
+    expect(pendItemWords(WED, { kind: 'input', addr: '', jump: [], keys: [], axis: 'input', entry: { addr: `inv:${WED}.nw`, kind: 'input' }, val: { addr: `inv:${WED}.nw`, kind: 'input' }, was: null, now, people: ['yeti'], pplApart: true,
+      unit: { item: 'iu:nw', aspect: 'add', boxes: [], jump: [], keys: [] } } as any).to).toBe('filed under Unavailable')
+  })
+  it('who gave him his part, and when: his own record\'s line before the shared one\'s, else his row\'s', () => {
+    const rows = ELOG.rows.splice(0)
+    try {
+      const line = (over: any) => ({ ...(rows[0] || {}), t: 1000, key: '', iid: undefined, iids: undefined, who: 'Saber', ...over })
+      const who = () => drawn()[0]!.querySelector('.pl-who')!.textContent
+      const items = after(() => { own('un', 'wolf', { acc: 'g' }) })
+      const row = wed().ground.findIndex((g: any) => g.src === 'own-wolf')
+      expect(items[0].keys.some((k: string) => k.startsWith('gr:') || k.startsWith('g:')), 'his row\'s own cells').toBe(true)
+      expect(row).toBeGreaterThan(-1)
+      ELOG.rows.push(line({ iid: 'own-wolf', t: Date.UTC(2026, 6, 13, 1, 11) }) as any)
+      const first = who()
+      expect(first).toMatch(/11/)
+      ELOG.rows.push(line({ iid: 'un', t: Date.UTC(2026, 6, 13, 2, 22) }) as any)
+      expect(who(), 'the shared one\'s later line is not his').toBe(first)
+    } finally { ELOG.rows.splice(0, ELOG.rows.length, ...rows) }
   })
 })
 

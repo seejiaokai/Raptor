@@ -5,7 +5,8 @@
    warnings and its hidden warnings are publish.ts's to add. It never walks a day: what it knows of one is what the stored
    comparison says of it (canonical.ts), so a list a day may carry and the comparison leaves out cannot count. */
 import type { DeltaEntry } from './canonical'
-import { idsOf, inpWhatKey, inpWhenKey, isDownchit } from './inputs'
+import { idsOf, inpWhatKey, inpWhenKey } from './inputs'
+import { offDay as off } from './ownparts'
 import { whoId } from './people'
 import type { PendItem } from './publish'
 import { posKey, ridKey } from './rowids'
@@ -13,12 +14,10 @@ import type { Day } from './schema'
 import { unitsOf, type InputPeople, type Unit } from './units'
 
 /* one input whose filing (`fil`) or details (`val`) moved since the day went out: the record as it was and as it is, null
-   where the day has none, and the records of the people cut out of it since (inputs.ts frozenInputMatch) */
+   where the day has none, and each person's own part cut out of it since (ownparts.ts) */
 export interface InputChange { id: string, fil?: DeltaEntry, val?: DeltaEntry, was: any, now: any, cut?: any[] }
 
 const unique = (list: string[]) => [...new Set(list)]
-/* not on the day at all: no record, or parked by a scheduler's Reject */
-const off = (r: any) => !r || r.acc === 'r'
 const people = (r: any): string[] => idsOf(r).map((p: any) => String(whoId(p) || p)).sort()
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i])
 /* the input's row on the day's Ground Programme, by its place there; a dead `kept` row is the scheduler's own */
@@ -27,44 +26,21 @@ const deadRow = (d: Day, id: string) => (d.ground || []).some(r => r && r.src &&
 /* the input a person's box belongs to (units.ts: `iu:<id>~<person>`) */
 const inputOfBox = (addr?: string) => addr?.startsWith('iu:') ? addr.slice(3, addr.lastIndexOf('~')) : ''
 const recordId = (r: any) => String(r.iid ?? '')
-
-/* A PERSON'S OWN PART WHERE THE INPUT IT WAS CUT FROM IS OFF THE DAY (D736: his leaving it and the part he now has are one act;
-   D114, D174: deleted or moved off the day reads as taken off does). inputs.ts frozenInputMatch finds a part beside a record that
-   goes on, and is left as it is: today's count and what is stored read it. Where that record is gone the part comes as an input
-   filed since, or, where he was its first person, as what the record became. Both are his own part here, told as it is there: a
-   copy of the record for one of its people, of the same kind, placed at the same moment. Who placed it is asked only where the
-   moment is not known: it passes on when he leaves the input (D759), and the record that would say so is gone. */
-function partsOfGone(changes: InputChange[]): InputChange[] {
-  const parts = new Map<string, any[]>(), taken = new Set<InputChange>()
-  const partOf = (c: InputChange, r: any) => {
-    const w = c.was, him = people(r)
-    return !off(w) && !off(r) && him.length === 1 && people(w).length > 1 && people(w).includes(him[0]!) && recordId(r) !== c.id
-      && (w.type === r.type || (isDownchit(w.type) && isDownchit(r.type))) && (w.at ? w.at === r.at : !r.at && String(w.by ?? '') === String(r.by ?? ''))
-  }
-  for (const c of changes) {
-    if (c.was && c.now && partOf(c, c.now)) parts.set(c.id, [c.now])
-  }
-  for (const f of changes) {
-    if (f.was || !f.now) continue
-    const c = changes.find(x => (!x.now || parts.has(x.id)) && partOf(x, f.now))
-    if (!c) continue
-    parts.set(c.id, [...(parts.get(c.id) || []), f.now])
-    taken.add(f)
-  }
-  if (!parts.size) return changes
-  return changes.filter(c => !taken.has(c)).map(c => parts.has(c.id) ? { ...c, now: null, cut: parts.get(c.id) } : c)
-}
+/* the id it is on the day by now: its own, or that of the record it became (deleted and filed again; inputs.ts frozenInputMatch) */
+const nowId = (c: InputChange) => c.now ? recordId(c.now) || c.id : c.id
 
 export function pendItemsOf(base: Day, now: Day, di: number, found: InputChange[]): PendItem[] {
-  const changes = partsOfGone(found)
+  /* a part a scheduler has rejected is off the day: its person has only left */
+  const changes = found.map(c => c.cut ? { ...c, cut: c.cut.filter(r => !off(r)) } : c)
   const before: Day[] = [], after: Day[] = []
   before[di] = base
   after[di] = now
-  const byId = new Map(changes.map(c => [c.id, c]))
-  /* A PERSON GIVEN HIS OWN PART (D736): his record is one line, his alone. One a scheduler has rejected is off the day. Its row
-     is where that line's tap goes and nothing more: never the shared input's row, never a row added. */
-  const cutFrom = new Map(changes.flatMap(c => (c.cut || []).filter(r => !off(r)).map(record => [recordId(record), { c, record }] as const)))
-  const ownRow = new Map<string, Unit[]>()
+  /* by either id: the row its landing has now is the input's, as the one it had was */
+  const byId = new Map(changes.flatMap(c => [[c.id, c], [nowId(c), c]] as const))
+  /* A PERSON GIVEN HIS OWN PART (D4540): his record is one line, his alone. Its row is where that line's
+     tap goes and nothing more: never the shared input's row, never a row added. */
+  const cutFrom = new Map(changes.flatMap(c => (c.cut || []).map(record => [recordId(record), { c, record }] as const)))
+  const ownRow = new Map<string, Unit>()
 
   /* AN INPUT'S PEOPLE ARE ONE PLACE (D4166), under its id, whether or not its row stands on the day. Where its record names
      the same people on both days and its row is on both, dead or alive, the row's own cells speak: a row that says otherwise is
@@ -73,11 +49,11 @@ export function pendItemsOf(base: Day, now: Day, di: number, found: InputChange[
   const stands = (d: Day, id: string) => rowOf(d, id) >= 0 || deadRow(d, id)
   const given = changes.flatMap((c): InputPeople[] => {
     const was = off(c.was) ? null : people(c.was), is = off(c.now) ? null : people(c.now)
-    const cut = (c.cut || []).filter(r => !off(r)).map((r): [string, string] => [recordId(r), people(r)[0]])
+    const cut = (c.cut || []).map((r): [string, string] => [recordId(r), people(r)[0]])
     if (!was && !is) return []
     if (!was ? deadRow(base, c.id) : !is && deadRow(now, c.id)) return cut.length ? [{ id: c.id, was: null, now: null, cut }] : []
     if (was && is && same(was, is) && stands(base, c.id) && stands(now, c.id)) return []
-    return [{ id: c.id, was, now: is, cut }]
+    return [{ id: c.id, was, now: is, cut, nowId: nowId(c) }]
   })
 
   /* the input whose ground row a unit is about, '' for a row nobody filed. A dead row is the scheduler's own, but put on
@@ -97,7 +73,7 @@ export function pendItemsOf(base: Day, now: Day, di: number, found: InputChange[
   for (const u of unitsOf(base, now, di, given)) {
     if (u.aspect === 'who') { who.push(u); continue }
     const id = inputOfRow(u), c = byId.get(id)
-    if (cutFrom.has(id)) ownRow.set(id, [...(ownRow.get(id) || []), u])
+    if (cutFrom.has(id)) ownRow.set(id, u)
     else if (c) ofRow.set(c.id, [...(ofRow.get(c.id) || []), u])
     else {
       const item = contentItem(u, before, after, di)
@@ -119,8 +95,8 @@ export function pendItemsOf(base: Day, now: Day, di: number, found: InputChange[
     if (from) said.add(from.id)
     const p = u.boxes.map(b => b.to || b.from).find(Boolean)!
     const role = own ? 'off' : u.kind === 'in' ? 'on' : u.kind === 'out' ? 'off' : u.kind === 'move' && to && from ? 'move' : null
-    const row = own ? ownRow.get(came) || [] : []
-    items.push({ kind: 'input', addr: '', jump: unique([...u.jump, ...row.flatMap(x => x.jump)]), keys: unique([...u.keys, ...row.flatMap(x => x.keys)]), entry: (c.val ?? c.fil)!, axis: 'input', unit: u,
+    const row = own ? ownRow.get(came) : undefined
+    items.push({ kind: 'input', addr: '', jump: unique([...u.jump, ...(row?.jump ?? [])]), keys: unique([...u.keys, ...(row?.keys ?? [])]), entry: (c.val ?? c.fil)!, axis: 'input', unit: u,
       ...(c.val && { val: c.val }), was: c.was, now: c.now, ...(own && { own: own.record }),
       ...(role && { pp: { p, role, ...(role === 'move' && { from: from!.was || from!.now }) } }) })
   }
@@ -144,7 +120,7 @@ function inputItems(c: InputChange, rows: Unit[], base: Day, now: Day, di: numbe
     { item: 'iu:' + c.id, aspect, boxes: [{ addr: 'iu:' + c.id + '.' + aspect, from, to }, ...ride.flatMap(u => u.boxes)], jump: rowJump(now, c.id, di), keys: [] }, ride))
   const times = [inpWhenKey(c.was), inpWhenKey(c.now)], words = [inpWhatKey(c.was), inpWhatKey(c.now)]
   /* the scheduler's red box is on the row alone, no part of the record's details (D760; inputs.ts inpDetailKey) */
-  const at = [rowOf(base, c.id), rowOf(now, c.id)], red = at[0] >= 0 && at[1] >= 0 && !!base.ground[at[0]].flag !== !!now.ground[at[1]].flag
+  const at = [rowOf(base, c.id), rowOf(now, nowId(c))], red = at[0] >= 0 && at[1] >= 0 && !!base.ground[at[0]].flag !== !!now.ground[at[1]].flag
   const isWhen = times[0] !== times[1], isWhat = words[0] !== words[1] || red
   /* the row prints the last day in its remark, so its words can move with the times alone */
   if (isWhen) line('when', times[0], times[1], rows.filter(u => u.aspect === 'when' || !isWhat))
@@ -161,8 +137,9 @@ function inputItem(c: InputChange, unit: Unit, rows: Unit[], onDay?: Day, di = 0
   const days: Day[] = []
   if (onDay) days[di] = onDay
   const head = onDay && posKey(unit.item, days), row = unit.aspect === 'add' ? 'add' : 'delete'
-  /* its people, less those with a part of their own: this line is not about them */
-  const parted = new Set((c.cut || []).filter(r => !off(r)).flatMap(people)), names = idsOf(c.now || c.was).map(String).filter(p => !parted.has(String(whoId(p) || p)))
+  /* its people, less those with a part of their own: this line is not about them. Taken off, those who were on it as the day
+     went out: whoever came or went since is on no line of his own (D114) */
+  const parted = new Set((c.cut || []).flatMap(people)), names = idsOf(off(c.now) ? c.was : c.now).map(String).filter(p => !parted.has(String(whoId(p) || p)))
   return { kind: head ? row : 'input', addr: head && row === 'add' ? head : '', jump, keys, unit, axis: head ? 'content' : c.fil ? 'filing' : 'input',
     entry: head ? { addr: head, kind: row } : (c.fil ?? c.val)!,
     ...(head && c.fil && { inp: c.fil }), ...(c.val && { val: c.val }), was: c.was, now: c.now,

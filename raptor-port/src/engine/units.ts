@@ -289,9 +289,10 @@ type Person = { token: string, key: string, place: string, item: string, kept: b
 // They are one place, under the input's id, on both days, whether or not its
 // row stands there: null on a day the input is not on. Its row's own cells are
 // then left out, so nobody is counted from both. cut: the record each person
-// given his own part now has, and that person (D736). null on both days: only
+// given his own part now has, and that person (D4540). null on both days: only
 // the parts are news, and what stands on the day of the input itself speaks.
-export interface InputPeople { id: string, was: string[] | null, now: string[] | null, cut?: [record: string, person: string][] }
+// nowId: the id its record has now, where it was deleted and filed again.
+export interface InputPeople { id: string, was: string[] | null, now: string[] | null, cut?: [record: string, person: string][], nowId?: string }
 const INPUT = 'iu:'
 
 // The rows that are an input's on either day, each by its hidden id, or by its
@@ -308,7 +309,7 @@ function inputRows(base: Day, now: Day): Set<string> {
 // given: the inputs whose people are handed in, each one place like any other.
 function people(before: Day[], after: Day[], di: number, spoken: Set<string>, given: InputPeople[]): Unit[] {
   const inputs = inputRows(before[di], after[di])
-  const mine = new Set(given.flatMap(x => [...(x.was || x.now ? [x.id] : []), ...(x.cut || []).map(([id]) => id)]))
+  const mine = new Set(given.flatMap(x => [...(x.was || x.now ? [x.id, x.nowId ?? x.id] : []), ...(x.cut || []).map(([id]) => id)]))
   // their rows on either day: one may stand on without its input, dead, on the other
   const rows = new Set([before[di], after[di]].flatMap(d => (d.ground || []).flatMap((r, i) => r.src && !r.kept && mine.has(String(r.src)) ? [r.rid || String(i)] : [])))
   const placed = (d: Day) => {
@@ -349,7 +350,7 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
   // Departures already follow the earlier day. Arrivals follow the later
   // day, including its new rows. Hidden ids never settle equal moves.
   const position = new Map([...b.keys()].map((place, i) => [place, i]))
-  // D736. Leaving the shared input and the part of it he now has are one act,
+  // D4540. Leaving the shared input and the part of it he now has are one act,
   // paired here before anything else can take either end, whatever became of
   // the input itself. A part always has its line: nothing else says it.
   const own: [Person | undefined, Person][] = []
@@ -367,7 +368,12 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
     off.push(...left)
     on.push(...(now || []).filter(p => !was?.includes(p)).map(p => at(id, p, stays)))
   }
-  const jumpTo = (x: Person) => x.place.startsWith(INPUT) ? inputJump(x, after[di], di) : placeJump(x.place, after)
+  // To the person's own cell where he is on the later day, then to the place.
+  const jumpTo = (x: Person, came: boolean) => {
+    if (x.place.startsWith(INPUT)) return inputJump(x, after[di], di)
+    const cell = came && posKey(x.key, after), place = placeJump(x.place, after)
+    return cell ? unique([cell, ...place]) : place
+  }
   on.sort((x, y) => position.get(x.place)! - position.get(y.place)!)
   const waiting = replaced(off, on)
   const move = (x: Person, y: Person) => x.token === y.token && !waiting.has(x) && !waiting.has(y)
@@ -394,7 +400,7 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
     else if (came) boxes.push({ addr: posKey(came.key, after)!, from: left?.key === came.key ? left.token : '', to: came.token })
     result.push({ item: target.item, aspect: 'who',
       kind: !left ? 'in' : !came ? 'out' : left.token === came.token ? 'move' : 'replace',
-      boxes, jump: jumpTo(target),
+      boxes, jump: jumpTo(target, !!came),
       keys: unique([...(left ? keysOf(left.place) : []), ...(came ? keysOf(came.place) : [])]) })
   }
   return result

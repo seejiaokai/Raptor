@@ -217,3 +217,77 @@ export function ownPartDay(seed: number) {
   }
   land()
 }
+
+/* …AND DAYS OF EVERY OTHER WAY A PART OF HIS OWN CAN COME ABOUT OR FARE (D4540), a list of their own. A meeting, one under
+   Unavailable, two leaves (on some days placed at one moment, on some at none), sick leave and an overseas duty go out. Then one or
+   two of them have people cut out of them, the first person as often as any, or everyone, the shared one going as it does when the
+   Leave War cuts it; the part, or the shared input before or after the cut, is made another kind; the part is filed elsewhere,
+   rejected, or handed to someone else; its person is put back into the shared input too, or files more of his own; and the shared
+   input goes on, is changed, taken off, moved off the day, deleted, filed again by hand (the same, shorter, or another kind, first or
+   last in the list) or carried on under another id. A third of the days earn OIL. Gives what was done, in words. */
+export function anyPartDay(seed: number): { did: string[], earns: boolean } {
+  clearWorld()
+  const s = source(seed), { rnd, pick, shuffled } = s, d = plainDay(), ins = INPUTS as any[], did: string[] = []
+  const earns = rnd(3) === 0
+  HOOKS.oilDayISO = (di: number) => ISO[di] as string
+  HOOKS.oilEarningDay = (di: number) => earns && di === WED
+  HOOKS.oilSentinel = () => ['yeti', 'ammo']
+  for (const b of boxes(d)) if (rnd(4) === 0) b.set(pick([...PEOPLE_IN, ...SPARE]))
+  const some = () => shuffled(PEOPLE_IN).slice(0, 2 + rnd(2)), leave = { type: 'LL', allday: true, acc: '', title: '', endDate: 'Jul 16' }
+  const one = rnd(3) === 0, none = rnd(5) === 0, at = (n: number) => none ? undefined : n
+  ins.push(input('m', some(), { at: at(11) }), input('u', some(), { s: 720, e: 780, acc: 'u', at: at(12) }), input('l', some(), { ...leave, at: at(13) }),
+    input('k', some(), { ...leave, type: 'OL', at: at(one ? 13 : 16) }), input('s', some(), { ...leave, type: 'ATT C', at: at(17) }),
+    input('o', some(), { type: 'OD', odGround: true, title: '', s: 840, e: 900, at: at(14) }))
+  if (one) did.push('two of one moment')
+  if (none) did.push('no moment')
+  land()
+  publishWed()
+  const inNow = (r: any): string[] => r.people.map((x: any) => x.p), gone = (r: any) => { ins.splice(ins.indexOf(r), 1) }
+  const kinds: Record<string, string> = { LL: 'OL', OL: 'LL', 'ATT C': 'ATT B', 'ATT B': 'ATT C', Meeting: 'Training', Training: 'Meeting', OD: 'OD' }
+  for (const id of shuffled(['m', 'u', 'l', 'k', 's', 'o']).slice(0, 1 + rnd(2))) {
+    const w = ins.find(r => r.iid === id), kind = w.type, note = (what: string) => { did.push(what) }
+    if (rnd(6) === 0 && kinds[kind] !== kind) { w.type = kinds[kind]; note('shared kind first') }
+    const everyone = rnd(6) === 0, was = inNow(w), cut = everyone ? was : rnd(2) ? [was[0]!] : shuffled(was).slice(0, 1 + rnd(2)).slice(0, was.length - 1)
+    if (cut.includes(was[0]!)) note('first person')
+    const parts = cut.map((p, i) => {
+      const own = i === was.length - 1 ? { ...structuredClone(w), iid: '' } : ownInputOf(w, p)
+      Object.assign(own, { iid: 'p' + id + i, person: p, people: [{ p }] }, rnd(4) ? { allday: false, s: 400 + 10 * rnd(9), e: 500 } : {})
+      if (!ins.includes(own)) ins.push(own)
+      return own
+    })
+    if (everyone) { gone(w); note('everyone') }
+    for (const own of parts) {
+      const p = inNow(own)[0]!
+      switch (rnd(12)) {
+        case 0: case 1: if (kinds[own.type] !== own.type) { own.type = kinds[own.type]; note('part kind') } break
+        case 2: own.remarks = 'Mine'; break
+        case 3: if (id === 'u' || id === 'm') { own.acc = own.acc === 'u' ? 'g' : 'u'; note('part place') } break
+        case 4: if ('muo'.includes(id)) { own.acc = 'r'; note('part rejected') } break
+        case 5: setPeople(own, [pick(SPARE)]); note('part handed on'); break
+        case 6: if (!everyone && !inNow(w).includes(p)) { setPeople(w, [...inNow(w), p]); note('put back') } break
+        case 7: ins.unshift(input('f' + id + p, [p], { s: 1000, e: 1030, at: 90, ...(rnd(2) ? { ...leave, s: 1000 } : {}) })); note('files his own'); break
+        case 8: { const b = pick(boxes(d)); b.set(p); break }
+        default:
+      }
+    }
+    if (everyone) continue
+    /* (everyone in it again: it is not filed again, which would be another matter) */
+    const rest = inNow(w), back = was.every(p => rest.includes(p)), add = (r: any) => { if (rnd(2)) ins.unshift(r); else ins.push(r) }
+    switch (back ? 7 + rnd(3) : rnd(11)) {
+      case 0: gone(w); note('deleted'); break
+      case 1: w.date = 'Jul 16'; note('moved off'); break
+      case 2: case 3: { gone(w); add({ ...structuredClone(w), iid: 'again' + id, by: 'pump', at: 95 }); note('filed again the same'); break }
+      case 4: { gone(w); add({ ...structuredClone(w), iid: 'again' + id, by: 'pump', at: 95, ...(w.allday ? { endDate: undefined } : { s: 610, e: 700 }) }); note('filed again shorter'); break }
+      case 5: if (kinds[w.type] !== w.type) { gone(w); add({ ...structuredClone(w), type: kinds[w.type], iid: 'again' + id, by: 'pump', at: 95 }); note('filed again another kind') } break
+      case 6: gone(w); add({ ...structuredClone(w), iid: 'on' + id }); note('carried on'); break
+      case 7: if (kinds[w.type] !== w.type) { w.type = kinds[w.type]; note('shared kind after') } break
+      case 8: { const p = pick(SPARE); if (!rest.includes(p)) setPeople(w, [...rest, p]); note('someone put in'); break }
+      case 9: if ('mu'.includes(id)) w.acc = pick(['r', id === 'm' ? 'u' : 'g']); else w.remarks = 'Room 4'; break
+      default:
+    }
+  }
+  land()
+  return { did, earns }
+}
+/* the list in another order: the same inputs, so the same day */
+export function shuffleInputs(seed: number) { const ins = INPUTS as any[]; ins.splice(0, ins.length, ...source(seed).shuffled(ins)) }

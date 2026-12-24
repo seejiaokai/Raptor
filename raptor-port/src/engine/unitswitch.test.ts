@@ -12,6 +12,7 @@ import { BEFORE as golden } from '../testing/pendbefore'
 import * as inputsModule from './inputs'
 import { ownInputOf } from './inputown'
 import { DAYS } from './data'
+import { HOOKS } from './hooks'
 import { INPUTS, inpDetailKey } from './inputs'
 import { splitWeek, joinWeek } from '../state/weekrows'
 import { weekStashSnap } from '../state/store'
@@ -21,7 +22,7 @@ import { pendListHTML } from '../ui/pendlist'
 import { CASES, fixedDay, rec, runCase, wed } from '../testing/pendcases'
 import { DAYS_MADE, goldenCase, goldenDay, issued } from '../testing/pendgolden'
 import { countApart } from '../testing/pendcount'
-import { input, land, ownPartDay, randomDay, resetPendWorld, setPeople, signAll, source, WED } from '../testing/pendworld'
+import { anyPartDay, input, land, ownPartDay, randomDay, resetPendWorld, setPeople, shuffleInputs, signAll, source, WED } from '../testing/pendworld'
 
 /* (found by a glob, so that this file could be run on the code before the switch existed) */
 const sw = Object.values(import.meta.glob('./unitswitch.ts', { eager: true }))[0] as any
@@ -274,7 +275,7 @@ describe('ON, on the made-up days', () => {
       const marked = [...pendingInputIds(WED)].sort()
       const list = on(), stored = dayDelta(WED), snap: any = daySnapOf(WED, dayCurVer(WED)), live = INPUTS as any[]
       different.add(JSON.stringify(stored))
-      expect(list.filter(x => x.axis !== 'oil').length, `day ${i}: ${JSON.stringify(list.map(x => [x.kind, x.unit]))}`).toBe(countApart(snap.d, DAYS[WED], snap.inp, live))
+      expect(list.length, `day ${i}: ${JSON.stringify(list.map(x => [x.kind, x.unit]))}`).toBe(countApart(snap.d, DAYS[WED], snap.inp, live, HOOKS.oilEarningDay!(WED)))
       /* his part, cut from an input that named him when the day went out: alone in it, on this day, and not rejected */
       const parts = live.filter(r => r.iid.startsWith('own') && r.acc !== 'r' && r.date !== 'Jul 16' && r.people.length === 1 && Object.values(snap.inp).some((w: any) => w.at === r.at && w.people.some((x: any) => x.p === r.people[0].p)
         && !live.some(y => y.iid === w.iid && (y.endDate || y.date) !== 'Jul 14' && y.date !== 'Jul 16' && y.people.some((x: any) => x.p === r.people[0].p))))
@@ -300,6 +301,35 @@ describe('ON, on the made-up days', () => {
     expect(different.size, 'different days').toBeGreaterThan(1100)
     for (const [what, n] of Object.entries(met)) expect(n, 'days with ' + what).toBeGreaterThan(50)
   }, 90000)
+  it('every other way a part of his own comes about or fares (D4540): the number counted apart, what the day earns with it, the same however the inputs are listed', () => {
+    const different = new Set<string>(), met: Record<string, number> = {}, saidOnHis = { oil: 0 }
+    let open = 0
+    for (let i = 0; i < 1500; i++) {
+      turn(true)
+      const { did, earns } = anyPartDay(i), list = items(), stored = dayDelta(WED), snap: any = daySnapOf(WED, dayCurVer(WED)), live = INPUTS as any[]
+      different.add(JSON.stringify(stored))
+      for (const what of new Set(did)) met[what] = (met[what] ?? 0) + 1
+      const apart = () => countApart(snap.d, DAYS[WED], snap.inp, live, earns)
+      expect(list.length, `day ${i}, ${did}: ${JSON.stringify(list.map(x => [x.kind, x.unit]))}`).toBe(apart())
+      expect(list.length === 0, `day ${i}`).toBe(stored.length === 0)
+      const own = list.filter(x => x.own).map(x => x.own.iid)
+      expect(new Set(own).size, `day ${i}: one line a part`).toBe(own.length)
+      expect([...pendingInputIds(WED)], `day ${i}: and its mark (D1784)`).toEqual(expect.arrayContaining(own))
+      if (list.some(x => x.own && x.oilFold)) saidOnHis.oil++
+      /* two leaves of one kind filed by hand for one first person: which of them the leave deleted goes on as is the comparison's
+         own choice (inputs.ts frozenInputMatch, step 4), and it takes the first in the list */
+      const byHand = live.filter(r => !snap.inp[r.iid] && r.acc === '' && !own.includes(r.iid)).map(r => (/^ATT/.test(r.type) ? 'ATT' : r.type) + r.people[0].p)
+      if (new Set(byHand).size < byHand.length) { open++; continue }
+      const his = () => JSON.stringify(lines().filter(l => /^his own now — /.test(String(l[1]))).sort()), said = his()
+      shuffleInputs(i)
+      expect([items().length, apart()], `day ${i}, ${did}: shuffled`).toEqual([list.length, list.length])
+      expect(his(), `day ${i}: shuffled, the same parts in the same words`).toBe(said)
+    }
+    expect(different.size, 'different days').toBeGreaterThan(1400)
+    expect(open, 'days left open by the comparison').toBeLessThan(75)
+    expect(Object.keys(met)).toHaveLength(19)
+    for (const [what, n] of Object.entries({ ...met, ...saidOnHis })) expect(n, 'days with ' + what).toBeGreaterThan(50)
+  }, 90000)
 })
 
 /* each of these was a fault no test saw (read 1, 24 Dec 26): the change planted, the number moved or a change went unsaid */
@@ -320,6 +350,11 @@ describe('ON: the number, where a reader\'s planted faults went unseen', () => {
     const again = () => { const g = wed().ground.find((x: any) => x.src === 'many'); g.rid = 'again' }
     expect(spoken(day(() => {}, () => { Object.assign(rec('many'), { s: 730, title: 'Review' }); land(); again() }))).toEqual([['input', 'what'], ['input', 'when']])
     expect(spoken(day(() => {}, () => { setPeople(rec('many'), ['pike', 'split', 'rocky', 'drill']); land(); again() }))).toEqual([['input', 'who']])
+  })
+  it('and beside it another row of that input, changed by hand, is still said: never 0 beside a stored change', () => {
+    const twice = () => { unpublishAll(); wed().ground.push({ ...structuredClone(wed().ground.find((x: any) => x.src === 'many')), rid: 'second' }); republish() }
+    const list = day(() => {}, () => { twice(); setPeople(rec('many'), ['pike', 'split', 'rocky', 'drill']); const [first, second] = wed().ground.filter((x: any) => x.src === 'many'); first.rid = 'again'; second.rmks = 'Late' })
+    expect(list.flatMap(x => x.unit.boxes.map((b: any) => b.to))).toContain('Late')
   })
   it('a row that says something else than its input, beside a person put in, is a line of its own', () => {
     const list = day(() => {}, () => { setPeople(rec('many'), ['pike', 'split', 'rocky', 'drill']); land(); wed().ground.find((x: any) => x.src === 'many').str = '12:30' })
@@ -344,6 +379,8 @@ describe('ON: the number, where a reader\'s planted faults went unseen', () => {
       INPUTS.splice((INPUTS as any[]).indexOf(rec('many')), 1); land(); wed().ground.push({ ...g, kept: true })
     })
     expect(list.map(x => [x.unit.aspect, x.own?.iid]).sort()).toEqual([['remove', undefined], ['who', 'own']])
+    wed().ground.at(-1).more.pop()
+    expect(items().map(x => [x.unit.aspect, x.own?.iid]).sort(), 'and what is done to that row').toEqual([['remove', undefined], ['who', undefined], ['who', 'own']])
   })
 })
 
