@@ -21,10 +21,10 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/serene-vaughan-8e6637 -->
-### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished on the night of 25 Dec 26; notes only — verify before use
+### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished on the night of 25 Dec 26; its records wait for his "merge live" — verify before use
 - **State:** done. A helper type that starts at 53,000 tokens, not 96,000, was tried on one real build beside the usual one: 3% dearer, and one small fault the other lacked. Dropped; its file is off this branch and out of his personal Claude folder. All of it: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.
 - **Left by it:** a written fix for [BOARD-COUNT-HELD], on `claude/board-count-held-591` and `claude/count-in-place-591`, neither checked nor merged; the item says which part of each to take.
-- **To merge:** this branch, notes only, in the morning (D1980), its Docs guard green. Then `D:/raptor-work/591` may go: remove its two worktrees by `git worktree remove`, the branches being on GitHub; keep `D:/raptor-work/587`'s written results.
+- **To merge, on his "merge live":** this branch, records only; it is not "only notes" (D4072), since it raises the limits of two files that are not rulings pages and adds a skill note. The pull request is to be opened from it. Then `D:/raptor-work/591` may go: remove its two worktrees by `git worktree remove`, the branches being on GitHub; keep `D:/raptor-work/587`'s written results.
 - **Rulings:** none; his one-off yeses are in the plan · **Limits raised (D3601):** the backlog 4140 to 4170, 27 of it `main`'s own; this file 291 to 302, 3 of it `main`'s own · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 594 (check the titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
