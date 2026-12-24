@@ -114,8 +114,9 @@ export function resolveReporting(w:any,f:any,to:number,parsed=parseReportingLine
   const cs=String(f.cs??'').trim().toLowerCase();
   const scope=(activity:Activity)=>{
     const candidates=parsed.filter(p=>p.activities.includes(activity)&&(p.clock!=null||p.immediate));
-    const own=candidates.filter(p=>p.targets.some(t=>t.toLowerCase()===cs));
-    const wave=candidates.filter(p=>!p.targets.length);
+    /* a time that is the wave's stays the wave's where its line also names him (`lent`): under "IN TIME 0900, RU ACM 1000", "RU IN TIME 1000" is RU's one line, and has him in at 10:00 */
+    const named=(p:ReportingLine)=>p.targets.some(t=>t.toLowerCase()===cs), own=candidates.filter(p=>!p.lent&&named(p));
+    const wave=candidates.filter(p=>!p.targets.length||(p.lent&&named(p)));
     /* a formation's own line wins over the wave's (D500), but for a time surely another event's: under "IN TIME 0900", "RU SIM 1020" leaves RU in at
        09:00 (the plan's section 18); and but for one it is only spoken of beside, "LUNCH WITH RU 1130" (section 19) */
     return !own.length?wave:own.every(p=>p.remark||p.spoke.some(t=>t.toLowerCase()===cs))?[...own,...wave]:own;
@@ -212,9 +213,9 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
     const msg=`${head}: ${issue.msg}`; if(!out.some(i=>i.msg===msg&&i.li===(fails[0]??0)))out.push({gi,li:fails[0]??0,lines:[p.index],blocking:false,...issue,msg,fails});
   };
   /* 3. Not sure: one note a formation, or one for the wave where it is the same for all; a formation that has it gets no "no in-time found" */
-  const asked=new Set<string>();
+  const asked=new Set<string>(), said:{index:number,x:typeof timed[number],msg:string,none:boolean,named:boolean}[]=[];
   ((w.intimes||[]) as any[]).forEach((value,index)=>{
-    const ps=parsed.filter(p=>p.index===index), ds=doubts(value,callsignsOf(w)), many=lineClocks(value).filter(c=>c.min!=null).length>2, said:{x:typeof timed[number],msg:string}[]=[];
+    const ps=parsed.filter(p=>p.index===index), ds=doubts(value,callsignsOf(w)), many=lineClocks(value).filter(c=>c.min!=null).length>2;
     for(const x of timed){
       const {inTime:used,inTimeLines}=day.get(x.li)!, named=ps.some(p=>names(p,x)), day0=(t:number)=>t>x.to?t-1440:t, found:number[]=[];
       if(ps.some(p=>p.malformed&&(!p.targets.length||names(p,x))))continue;   // a time tried and not read is told at once (D4462), and alone
@@ -224,10 +225,10 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
       /* nor is it sure where his own time has words that may be what it is for ("RU BFM 1000", "RU 1130 LUNCH"), or his name does not stand plainly beside it (`whose`):
          he is told of the wave's time here, if that is the one that counts, its earliest; and in the second case of every earlier time of his own line */
       // eslint-disable-next-line react-doctor/js-set-map-lookups -- the lines that give one formation its in-time, one or two
-      const mine=parsed.filter(p=>p.clock!=null&&names(p,x)&&day0(p.clock)===used&&inTimeLines.includes(p.index)), open=mine.some(p=>among(p.whose,x));
+      const mine=parsed.filter(p=>p.clock!=null&&names(p,x)&&day0(p.clock)===used&&inTimeLines.includes(p.index)), sure=mine.some(p=>!p.lent&&!p.aside&&!p.remark&&!among(p.whose,x)&&!among(p.spoke,x)), open=!sure&&mine.some(p=>among(p.whose,x));   // `sure`: one of his lines says it plainly, so another that says the same less plainly asks nothing
       /* the wave's time puts him in, and is a remark's, or an earlier one here is not plainly its formation's: "1000 IN TIME RU / REPORT 0900" */
       if(!elsewhere&&used!=null)for(const p of ps)if(p.clock!=null&&!p.targets.length&&day0(p.clock)===used)ps.forEach(q=>{if(q.clock!=null&&(p.aside||q.whose.length))found.push(day0(q.clock));});
-      if(open||mine.some(p=>p.aside||p.remark)){
+      if(open||(!sure&&mine.some(p=>p.aside||p.remark))){
         /* the wave's: one that names nobody, or whose names do not stand plainly beside it ("VL: NVG, 0900 IN TIME, RU DUE 1000") */
         // eslint-disable-next-line react-doctor/js-set-map-lookups -- the callsigns one time goes to, one or two
         const waves=(p:ReportingLine)=>p.clock!=null&&p.targets.every(t=>p.whose.includes(t)), first=Math.min(...parsed.filter(waves).map(p=>day0(p.clock!)));
@@ -247,15 +248,22 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
       const onward=ds[0]?.onward[low(x)]??null; if(onward!=null&&(used==null||((used-onward)%1440+1440)%1440<720))found.push(day0(onward));
       const waves=(used==null||weak)&&!found.length?ds[0]?.waves[low(x)]:null; if(waves!=null)found.push(day0(waves));
       let first=Math.min(...found.filter(t=>used==null||t<used));
-      /* in at the wave's time, with a later one beside his own name on this line, before his take-off (D4467) */
-      const past=used!=null&&!elsewhere?ds[0]?.past[low(x)]:null; if(past!=null&&!Number.isFinite(first)){const t=used!+((past-used!)%1440+1440)%1440;if(t<x.to)first=t;}
+      /* in at the wave's time, this line's or an earlier one of another line, with a later one beside his own name on this line, before his take-off (D4467) */
+      const past=used!=null&&(!elsewhere||(mine.every(p=>p.lent)&&ps.some(p=>p.lent&&names(p,x))))?ds[0]?.past[low(x)]:null; if(past!=null&&!Number.isFinite(first)){const t=used!+((past-used!)%1440+1440)%1440;if(t<x.to)first=t;}
       if(!Number.isFinite(first))continue;
       if(used==null)asked.add(index+'|'+x.li);
-      said.push({x,msg:used!=null?elsewhere?UNSURE.elsewhere(index+1,stated(used),stated(first)):UNSURE.unused(index+1,stated(used),stated(first),many):(named&&![onward,waves].some(t=>t!=null&&first===day0(t))?UNSURE.whether:UNSURE.whose)(index+1,stated(first))});
+      said.push({index,x,none:used==null,named,msg:used!=null?elsewhere?UNSURE.elsewhere(index+1,stated(used),stated(first)):UNSURE.unused(index+1,stated(used),stated(first),many):(named&&![onward,waves].some(t=>t!=null&&first===day0(t))?UNSURE.whether:UNSURE.whose)(index+1,stated(first))});
     }
-    const all=said.length>1&&said.length===timed.length&&ps.every(p=>!p.targets.length)&&said.every(y=>y.msg===said[0]!.msg);
-    if(all)add(ps[0]!,said.map(y=>y.x.li),wave,{code:'REPORT_UNSURE',msg:said[0]!.msg,waits:true}); else said.forEach(y=>add(ps[0]!,[y.x.li],String(y.x.f.cs),{code:'REPORT_UNSURE',msg:y.msg,waits:true}));
   });
+  /* a line that names a formation left with no in-time, and gives it none, is told of; but for one only about a brief, a rally, or already asked about */
+  const lacks=(p:ReportingLine,x:{f:any,li:number})=>p.clock==null&&names(p,x)&&(p.malformed||(!p.rallyAfter&&!p.event&&!asked.has(p.index+'|'+x.li)&&(p.says||parseHM(x.f.rl)==null)));
+  /* ONE "NO IN-TIME" NOTE A MAN (the second walk, 24 Dec 26): a line of his own that is told of speaks alone, and nobody asks whose another line's time is; nor where a line of
+     his own may have it. Under "VL IN TIME 1000 CHANGED TO 0900", "RU IN TIME TBC" is all RU is told */
+  const kept=said.filter(y=>!y.none||!(parsed.some(p=>lacks(p,y.x))||(!y.named&&said.some(z=>z.none&&z.named&&z.x===y.x))));
+  for(const index of new Set(kept.map(y=>y.index))){
+    const ps=parsed.filter(p=>p.index===index), its=kept.filter(y=>y.index===index), one=its.length>1&&its.length===timed.length&&ps.every(p=>!p.targets.length)&&its.every(y=>y.msg===its[0]!.msg);
+    if(one)add(ps[0]!,its.map(y=>y.x.li),wave,{code:'REPORT_UNSURE',msg:its[0]!.msg,waits:true}); else its.forEach(y=>add(ps[0]!,[y.x.li],String(y.x.f.cs),{code:'REPORT_UNSURE',msg:y.msg,waits:true}));
+  }
   for(const p of parsed){
     const speaks=p.targets.length?flying.filter(x=>names(p,x)):flying, due=timed.filter(x=>speaks.some(y=>y.li===x.li));
     /* one note a formation named, or one for the wave */

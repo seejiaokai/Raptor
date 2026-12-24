@@ -259,7 +259,9 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     2. *A remark.* A time with only a remark's words never keeps a formation from an earlier one that says IN TIME or REPORT, where a way
        within 3 points gives it that one (`IN TIME 0900 VL SIM 1020`: 09:00). `VL IN TIME 1000 NOT 0900` is 10:00: no such way. **A
        formation's own line keeps its own time (D500):** under `IN TIME 0900`, `RU BFM 1000` and `RU 1130 LUNCH` are 10:00 and 11:30, and
-       where those words may be what the time is for the note tells of the wave's earlier one (`aside`). Two kinds of words need no note.
+       where those words may be what the time is for the note tells of the wave's earlier one (`aside`), unless another line of his says the same
+       time plainly. **The wave's time stays the wave's on a line that also names him (`lent`; the second walk, 24 Dec 26)**, so his own line wins over it too, in either order, earlier or later:
+       `IN TIME 0900, RU ACM 1000` and `RU IN TIME 1000` have RU in at 10:00 with no note, and a second wave line, `IN TIME 0830`, has RU in at 08:30 with the others. Two kinds of words need no note.
        A noun straight at the time that is surely another event's (`NOUN`: SIM, LUNCH, GYM and a few more; a shortcut, nothing hangs on
        it) leaves RU in at the wave's 09:00 (`RU SIM 1020`; `resolveReporting`). Words that say plainly that the in-time has changed, or
        how he comes (`COMES`: `RU DELAYED TO 1000`, `RU ARRIVE 1000`, `RU AFTER SIM 1000`), are his own time. On the wave's own line the
@@ -298,7 +300,9 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     **An in-time beside nobody's name, made one formation's by its brief (`lentOf`)**, is told to whoever the line leaves with none or with a later one it only speaks of (`BRIEF 1020 VL, RU IN TIME 1030, TG BRIEF 1020, IN TIME 0900`). **A time that may be a list's (`onwardOf`):** `IN TIME 0900. VL WX, RU NOTAMS 0830` has VL at
     09:00, told of the 08:30. **Nobody left out in silence (`wavesOf`):** where the line's first time is said as the wave's and a name has words beside it, a formation left with none has
     the note, whatever the shape; not one the line leaves out, nor in `IN TIME 0900 VL`. An earlier time to tell of goes first; one
-    note a formation. The answers are kept as the readings are (`keptDoubts`), and past 12 times on a line (`PAGE`) the
+    note a formation. **One "no in-time" note a man (the second walk, 24 Dec 26; `lineNotes`, `kept`):** where a line of his own is told of, having no time or one not read, that note
+    stands alone, and nobody asks whose another line's time is (`VL IN TIME 1000 CHANGED TO 0900`, `RU IN TIME TBC`); nor where a line of his own may have it (`0900 RU BRIEF CANX`).
+    A line of his only about a brief is not told of, so the question stays. The answers are kept as the readings are (`keptDoubts`), and past 12 times on a line (`PAGE`) the
     close ways are not weighed.
   - **Who sees the three notes (`LINE_NOTES`: `REPORT_UNRESOLVED`, `REPORT_EARLY`, `REPORT_UNSURE`).** Schedulers only, on Edit
     Schedule and the board (D4476): View-only Sched, its Working draft, its day window, a look back at a version and Insights leave

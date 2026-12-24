@@ -86,11 +86,12 @@ export type Activity='inTime'|'rally';
    formation's time that is surely another event's ("RU SIM 1020"). `aside`: its own time, with words that may be what the time is for
    ("RU BFM 1000", "RU 1130 LUNCH"; "RU 1000 DUE MEDICAL" looks the same): it counts, and the note tells of the wave's earlier one.
    `whose`: those of its targets whose name does not stand plainly beside the time (`beside`). `spoke`: those it only speaks of ("LUNCH WITH RU 1130").
+   `lent`: its time is the wave's, on a line that also names it ("IN TIME 0900, RU ACM 1000"): a line of its own wins over it.
    `slip`: no time read, though one was typed (D4479): every `malformed` one, and those whose note waits ("RU IN TIME 7PM"). */
 export interface ReportingLine {
   index:number; text:string; clock:number|null; activities:Activity[];
   targets:string[]; immediate:boolean; malformed:boolean; slip:boolean;
-  time:Span|null; names:Span[]; says:boolean; event:boolean; rallyAfter:boolean; remark:boolean; aside:boolean; whose:string[]; spoke:string[];
+  time:Span|null; names:Span[]; says:boolean; event:boolean; rallyAfter:boolean; remark:boolean; aside:boolean; lent:boolean; whose:string[]; spoke:string[];
 }
 /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take. "09:00VL IN TIME" too since D4319 (22 Dec 26), as
    "0900VL IN TIME" always was: it was lost with no note, and a line typed under it would have given VL its time (D4318) */
@@ -1321,5 +1322,5 @@ export function readLine(value:any,css:readonly string[],index=0):ReportingLine[
   const rs=readings(String(value??''),css), drawn=new Set<number>(), once=(x:Span)=>!drawn.has(x.at)&&!!drawn.add(x.at), places=new Map<Reading,{time:Span|null,names:Span[]}>();
   for(const held of [false,true])for(const r of rs)if(r.held===held){const time=r.time&&once(r.time)?{...r.time}:null;places.set(r,{time,names:(time?r.names.filter(once):r.names).map(x=>({...x}))});}
   return rs.map(r=>({index,text:r.text,clock:r.clock,activities:(r.clock!=null?['inTime']:[]) as Activity[],targets:[...r.targets],immediate:r.clock==null&&immediateWord.test(r.text),
-    malformed:r.malformed,slip:r.slip,remark:r.another&&r.named,aside:r.aside&&!r.held,whose:r.held?[]:[...r.whose],spoke:[...r.spoke],...places.get(r)!,says:r.says,event:r.event,rallyAfter:r.rallyAfter}));
+    malformed:r.malformed,slip:r.slip,remark:r.another&&r.named,aside:r.aside&&!r.held,lent:r.lent,whose:r.held?[]:[...r.whose],spoke:[...r.spoke],...places.get(r)!,says:r.says,event:r.event,rallyAfter:r.rallyAfter}));
 }

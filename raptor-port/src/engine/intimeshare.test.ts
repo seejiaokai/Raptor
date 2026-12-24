@@ -47,6 +47,7 @@ describe('the lists, every line its wanted answer', () => {
   it('D4467 a later time beside a formation\'s own name, where the app uses the wave\'s', () => { expect(wrong(GAVE_WAY)).toEqual([]) })
   it('the third blind read\'s lines (the plan\'s section 20)', () => { expect(wrong(THIRD)).toEqual([]) })
   it('the fourth blind read\'s lines', () => { expect(wrong(FOURTH)).toEqual([]) })
+  it('a formation\'s own line wins over the wave\'s time another line lends it (D500)', () => { expect(wrong(OWN_LINE)).toEqual([]) })
   /* known, and told to him: here so that a change to any of them is seen. One that comes right moves to the list above */
   it('still wrong, told: each gives what it gave when it was told', () => {
     const now = STILL.trim().split('\n').map(l => l.split(' => ')), as = (k: number) => now.map(x => x.length < 3 ? x[0] : x[0] + ' => ' + x[k]).join('\n')
@@ -181,6 +182,18 @@ describe('the note for "not sure"', () => {
     ['plain lines', '0900 VL, RU 1000', []], ['', 'IN TIME 0900 || RU IN TIME 1000', []], ['', 'IN TIME 0900, VL TO DO WX', []], ['', 'VL IN TIME 0900', []], ['', 'IN TIME 0900 BRIEF 1020', []], ['', 'VL IN TIME 1000 NOT 0900', []],
     ['only about a take-off (D4458)', '1240 T/O 1400 LAND', []],
     ['no time at all keeps its own note', 'VL IN TIME TBC', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
+    ['one "no in-time" note a man: his own line with no time, and not whose another line\'s time is', 'VL IN TIME 1000 CHANGED TO 0900 || RU IN TIME TBC', ['VL: In-time line 1 has two times. The app uses 10:00, not 09:00. Check the in-time.', 'RU: no in-time found on In-time line 2. Type a time like 09:00.']],
+    ['the other order', 'RU IN TIME TBC || VL IN TIME 1000 CHANGED TO 0900', ['VL: In-time line 2 has two times. The app uses 10:00, not 09:00. Check the in-time.', 'RU: no in-time found on In-time line 1. Type a time like 09:00.']],
+    ['his own line\'s time not read, told at once', 'VL IN TIME 0900 UR 1000 || RU IN TIME 07:0', ['RU: the app can’t read the time on In-time line 2. Type a time like 09:00.']],
+    ['…and one that waits', 'VL BFM, IN TIME 0900 || RU IN TIME 7PM', ['RU: the app can’t read the time on In-time line 2. Type a time like 09:00.']],
+    ['a third formation with no line of its own is still told', 'VL IN TIME 0900 UR 1000 || RU IN TIME TBC', ['TG: no in-time. The app can’t tell who the 10:00 on In-time line 1 is for. Check the line.', 'RU: no in-time found on In-time line 2. Type a time like 09:00.'], THREE],
+    ['his own line may have it: that note, and not the other line\'s', 'VL IN TIME 1000 CHANGED TO 0930 || 0900 RU BRIEF CANX', ['VL: In-time line 1 has two times. The app uses 10:00, not 09:30. Check the in-time.', 'RU: no in-time. The app can’t tell if the 09:00 on In-time line 2 is an in-time. Check the line.']],
+    ['two lines of his own, one with no time', '0900 RU BRIEF CANX || RU IN TIME TBC', ['RU: no in-time found on In-time line 2. Type a time like 09:00.']],
+    ['his own line is only about a brief and is not told of, so the question stays', 'VL IN TIME 0900 UR 1000 || RU BRIEF 1120', ['RU: no in-time. The app can’t tell who the 10:00 on In-time line 1 is for. Check the line.']],
+    ['the line that lent him the wave\'s time says nothing once he has a line of his own', 'IN TIME 0600, RU ACM 0700 || RU IN TIME 0700', []],
+    ['…and another formation lent it is still told', 'IN TIME 0600, RU ACM 0700, VL ACM 0710 || RU IN TIME 0700', ['VL: In-time line 1 has more than one time. The app uses 06:00, not 07:10. Check the in-time.']],
+    ['an earlier wave line than the one that lent him its time has him in too, and the later time beside his name is told', 'IN TIME 0600, RU ACM 0700 || IN TIME 0530', ['RU: the app uses 05:30, not the 07:00 on In-time line 1. Check the in-time.']],
+    ['…and so is he where his own line\'s words may be what the time is for', 'IN TIME 0600, RU SIM 0700 || RU ACM 0700', ['RU: the app uses 07:00, not the 06:00 on In-time line 1. Check the in-time.']],
   ] as [string, string, string[], F[]?][])('%s: %s', (_, line, want, fs) => { expect(notes(line, fs).map(i => i.msg)).toEqual(want) })
   it('waits for the box to be left and for the take-off, and never blocks (D4462)', () => {
     const [n] = notes('0900 BRIEF 1020 VL'); expect([n!.code, n!.waits, n!.blocking, n!.lines]).toEqual(['REPORT_UNSURE', true, false, [0]])
@@ -196,9 +209,36 @@ describe('the note for "not sure"', () => {
   })
 })
 
+/* HIS OWN LINE, WHATEVER THE OTHER LINE SAYS OF HIM (the second walk, 24 Dec 26): he is told that "RU IN TIME 07:00" clears the note */
+describe('a formation\'s own line, where another line gives it the wave\'s time', () => {
+  const OTHER = ['RU ACM 1000', 'RU SIM 1000', 'RU TO DO WX', 'RU TO DO WX 1000', 'RU BFM', 'RU BFM 1000', 'RU HAIRCUT 1000', 'SIM 1000 FOR RU', 'PHOTO 1000 FOR RU', 'RU ACM, IN BY 1000', 'RU TO DO WX BY 1000'], WAVES = ['IN TIME 0900', 'ALL IN 0900', 'REPORT 0900', 'IN TIME 0900 + WX/NOTAMS']
+  it.each([TWO, THREE].map((fs): [number, F[]] => [fs.length, fs]))('%i formations: RU is in by its own line, before the wave\'s time or after it, in either order, and has no note', (_, fs) => {
+    const out: string[] = []; let n = 0
+    for (const w of WAVES) for (const o of OTHER) for (const t of ['0800', '0900', '1000', '1100']) for (const own of ['RU IN TIME ' + t, 'RU ' + t, t + ' RU']) for (const sp of [' || ', '\\n']) for (const turn of [false, true]) {
+      if (sp !== ' || ' && !own.includes('IN TIME')) continue   // a bare row may belong to the row above it
+      const lines = [w + ', ' + o, own], line = (turn ? lines.reverse() : lines).join(sp), l = boxes(line, fs), got = inTimes(l, fs), want = fs.map(f => f.cs === 'RU' ? mins(t) : 540), is = reportingIssuesForWave(wave(l, fs)).filter(i => i.code !== 'REPORT_ORDER'); n++
+      if (got.join() !== want.join() || is.length) out.push(`[${line}] ${got.map(x => x == null ? '-' : hhmm(x)).join(' ')} ${is.map(i => i.msg).join(' ')}`)
+    }
+    expect(out).toEqual([]); expect(n).toBeGreaterThan(600)
+  })
+  /* the line that lends says no more of his in-time than one that names nobody would */
+  it('beside every pinned line he is in when he would be had the other line not named him', () => {
+    const out: string[] = []; let n = 0
+    for (const l of [MENDS, BRIEFS, READER, MINE, CHOOSING, BLIND, TIED, PROVEN, GAVE_WAY, THIRD, FOURTH, STILL]) each(l, (line, _, fs) => {
+      if (!fs.some(f => f.cs === 'RU')) return; const night = fs[0]!.to < '06', w = night ? '2200' : '0900', x = night ? '2300' : '1000', turn = n++ % 2 > 0, beside = (a: string) => inTimes(boxes(turn ? a + ' || ' + line : line + ' || ' + a, fs), fs).join()
+      const got = beside(`IN TIME ${w}, RU SIM ${x}`), want = beside('IN TIME ' + w); if (got !== want) out.push(`[${line}] ${got}, without ${want}`)
+    })
+    expect(out).toEqual([]); expect(n).toBeGreaterThan(1700)
+  })
+  it('its time and its name are bold on its own line; on the other, the wave\'s time alone', () => {
+    const bold = (s: string) => readLine(s, ['VL', 'RU']).flatMap(p => p.time ? [p.time, ...p.names] : []).map(x => s.slice(x.at, x.end)).sort()
+    expect(bold('IN TIME 09:00, RU ACM 10:00')).toEqual(['09:00']); expect(bold('RU IN TIME 10:00')).toEqual(['10:00', 'RU'])
+  })
+})
+
 /* WHAT HOLDS OF EVERY PINNED LINE, right or wrong (the plan's section 18) */
 describe('over every line of the lists', () => {
-  const ALL = [MENDS, BRIEFS, READER, MINE, CHOOSING, BLIND, TIED, PROVEN, GAVE_WAY, THIRD, FOURTH, STILL]
+  const ALL = [MENDS, BRIEFS, READER, MINE, CHOOSING, BLIND, TIED, PROVEN, GAVE_WAY, THIRD, FOURTH, OWN_LINE, STILL]
   const over = (ask: (line: string, fs: F[], fail: (why: string) => void) => void) => { const out: string[] = []; let n = 0; for (const l of ALL) each(l, (line, _, fs) => { n++; ask(line, fs, why => out.push(`[${line}] ${why}`)) }); expect(n).toBeGreaterThan(1700); return out }
   /* 0900 and a take-off at 12:40 are 23:30 and 03:10: the same rest, the same day's order, the other side of midnight. A line with a
      time of three figures is left out, for the four it becomes would be another kind of number ("RM 204") */
@@ -2670,6 +2710,48 @@ IN TIME 0830 || GYM VL 0930 / RU 1000 => 0830 0830
 @VL=01:40,RU=02:40
 IN TIME 2130 VL BFM, RU ACM => p2130 p2130
 IN TIME 2330, RU HERE BY 0030 => p2330 p2330 ?`
+/* A FORMATION'S OWN LINE, where another line gave its own time up for the wave's (the second walk, 24 Dec 26): his line's time is his, earlier or later, and no note is
+   left; a line of his that has no time, or only another event's, changes nothing */
+const OWN_LINE = String.raw`
+@VL=12:40,RU=13:40
+IN TIME 0900, RU ACM 1000 || RU IN TIME 1000 => 0900 1000
+RU IN TIME 1000 || IN TIME 0900, RU ACM 1000 => 0900 1000
+IN TIME 0900, RU SIM 1000 || RU IN TIME 1000 => 0900 1000
+RU IN TIME 1000 || IN TIME 0900, RU SIM 1000 => 0900 1000
+IN TIME 0900, RU TO DO WX || RU IN TIME 1000 => 0900 1000
+IN TIME 0900, RU BFM || RU IN TIME 1000 => 0900 1000
+IN TIME 0900, RU ACM 1000 || RU IN TIME 1100 => 0900 1100
+IN TIME 0900, RU ACM 1000 || RU IN TIME 0900 => 0900 0900
+IN TIME 0900, RU ACM 1000 || RU IN TIME 0800 => 0900 0800
+IN TIME 0900, RU ACM 1000 || 1000 RU => 0900 1000
+IN TIME 0900, VL ACM 1000 || VL IN TIME 1000 => 1000 0900
+IN TIME 0900, RU ACM 1000, VL ACM 1030 || RU IN TIME 1000 => 0900 1000 ?
+IN TIME 0900, RU ACM 1000, VL ACM 1030 || RU IN TIME 1000 || VL IN TIME 1030 => 1030 1000
+IN TIME 0900, RU ACM 1000 || IN TIME 0830, RU SIM 0930 || RU IN TIME 1000 => 0830 1000
+IN TIME 0900 + SIM 1020 FOR RU || RU IN TIME 1000 => 0900 1000
+IN TIME 0900, RU ACM 1000\nRU IN TIME 1000 => 0900 1000
+IN TIME 0900\nRU ACM 1000\nRU IN TIME 1000 => 0900 1000
+IN TIME 0900 || RU ACM 1000 || RU IN TIME 1000 => 0900 1000
+IN TIME 0900 || RU ACM 1000 => 0900 1000 ?
+IN TIME 0900, RU ACM 1000 || RU SIM 1020 => 0900 0900 ?
+IN TIME 0900, RU ACM 1000 || LUNCH WITH RU 1130 => 0900 0900 ?
+IN TIME 0900, RU ACM 1000 || RU BRIEF 1120 => 0900 0900 ?
+IN TIME 0900, RU ACM 1000 || RU TO DO WX => 0900 0900 ?
+IN TIME 0900, RU ACM 1000 || RU IN TIME TBC => 0900 0900 ?
+IN TIME 0900, RU ACM 1000 || RU IN TIME 07:0 => 0900 0900 n ?
+IN TIME 0900, RU SIM 1000 || RU SIM 1020 => 0900 0900
+IN TIME 0900, RU ACM 1000 || IN TIME 0830 => 0830 0830 ?
+IN TIME 0830 || IN TIME 0900, RU SIM 1000 => 0830 0830
+IN TIME 0900, RU ACM 1000 || IN TIME 0930 => 0900 0900 ?
+@VL=12:40,RU=13:40,TG=14:40
+IN TIME 0900, RU ACM 1000 || RU IN TIME 1000 => 0900 1000 0900
+IN TIME 0900, RU ACM 1000, TG ACM 1100 || RU IN TIME 1000 => 0900 1000 0900 ?
+IN TIME 0900, RU ACM 1000, TG ACM 1100 || RU IN TIME 1000 || TG IN TIME 1100 => 0900 1000 1100
+IN TIME 0900, RU ACM 1000 || RU/TG IN TIME 1000 => 0900 1000 1000
+@VL=01:30,RU=02:30
+IN TIME 2200, RU ACM 2330 || RU IN TIME 2330 => p2200 p2330
+RU IN TIME 0010 || IN TIME 2200, RU ACM 2330 => p2200 0010
+IN TIME 2200, RU SIM 0015 || RU IN TIME 0015 => p2200 0015`
 /* The fourth blind read's lines (the wave's time, one formation's own, then another's brief; BEFORE and AFTER ahead of a stop; two men's events with no stop; a job in a
    bracket or past a dash), and the lines of STILL that came right with them */
 const FOURTH = String.raw`
@@ -2931,7 +3013,7 @@ RU 1000/0900 VL/BRIEF 1130 => 0900 1000 => 1000 1000 ?
 RU IN TIME 1000/0900 VL IN TIME => 0900 1000 => - 1000 n
 VL IN TIME 1020 BRIEF => - - n => 1020 -
 VL IN TIME TBC 1020 BRIEF => - - n => 1020 -
-VL 1-4 0900 RU 1-2 1000 => 0900 1000 => - 0900 n ?
+VL 1-4 0900 RU 1-2 1000 => 0900 1000 => - 0900 n
 VL (1240) 0900 RU (1340) 1000 => 0900 1000 => 1240 0900
 0900 VL BRIEF CXL => 0900 - => - - ?
 0900 VL BRIEF POSTPONED 1000 RU => 0900 1000 => - - ?
