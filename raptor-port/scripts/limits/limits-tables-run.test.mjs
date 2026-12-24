@@ -152,8 +152,9 @@ export class Microsoft {
         if(status===400) code=double
       } else {
         const [it]=this.visible().filter(x=>x.id===key)
+        // A link goes with its table, one that was made while a slow delete of that table was still under way too.
         const held=it&&(kind==='publisher'&&this.has('solution','talon_practice').length||
-          name==='talon_day'&&this.visible().some(x=>x.kind==='link'))
+          name==='talon_day'&&this.visible().some(x=>x.kind==='link'&&this.has('table',x.table).length))
         status=!it?404:held?400:204
         if(held) code=no
       }
