@@ -16,7 +16,9 @@ export function decidedWords(res: ReturnType<typeof setBidStates>, bid: BidState
   const { decided, skipped, already, why, refused } = res
   /* (a day the damaged week kept names the week, D4273) */
   const named = (w: string) => (kept ? [...new Set(w.split('. ').map(x => (isWeekWhy(x) ? kept.words : x)))].join('. ') : w)
-  const because = () => reasons([...new Set(why.map(named))], res.whyBy.map(w => ({ ...w, why: named(w.why) })))
+  /* (the sentence below gives the last stop, so a reason that brings its own, "This change could not be saved.", leaves it here) */
+  const bare = (w: string) => { const x = named(w); return x.endsWith('.') ? x.slice(0, -1) : x }
+  const because = () => reasons([...new Set(why.map(bare))], res.whyBy.map(w => ({ ...w, why: bare(w.why) })))
   /* an already-approved leave is said as such, never counted as a decision (AB7) */
   const was = already ? ` ${already} already approved.` : ''
   /* …the days the rules refused, with their reason — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it

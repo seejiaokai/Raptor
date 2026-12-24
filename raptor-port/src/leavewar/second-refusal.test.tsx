@@ -13,10 +13,11 @@ import { ELOG, elogFlush } from '../engine/editlog'
 import { notify, writeInputs } from '../state/store'
 import { globalRedo, globalUndo } from '../undo'
 import type { RequestRec, RequestState } from './engine'
-import { changeAbsenceById, clearRecordById, decideRequests, openDates, placeApproved, putBackOn, recordsAt, setBidStates } from './state/store'
+import { changeAbsenceById, clearCells, clearRecordById, decideRequests, openDates, placeApproved, putBackOn, recordsAt, setBidStates } from './state/store'
 import { leaveInputsAt } from './sync'
 import { Matrix } from './ui/Matrix'
 import { SelectSheet } from './ui/SelectSheet'
+import { decidedWords } from './ui/decidedwords'
 
 useMsqWorld()
 const pointed = document.elementFromPoint
@@ -97,7 +98,7 @@ it('a refused morning and a refused afternoon, and leave of 08:30 to 15:30 betwe
 
 describe('both in one press', () => {
   const cell = [{ personId: R, date: FRI }]
-  const DATED = 'Delete the refused LL (AM) of 17 Jul first. Then the LL 10:00–11:00 can be refused'
+  const DATED = 'Open his 17 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused'
   it.each([['Dentist entered first', [DENTIST, BANK]], ['Bank entered first', [BANK, DENTIST]]] as const)('Refuse, %s: the one that starts first is refused, the other kept, counted and told', (_what, list) => {
     world(...list)
     expect(setBidStates(cell, 'refused')).toMatchObject({ decided: 1, skipped: 1, refused: 1, why: [DATED], whyBy: [{ personId: R, why: DATED }] })
@@ -180,7 +181,7 @@ describe('a leave of several days is one line: one day stopped stops it all', ()
   it('nothing decided, and the day named', () => {
     const line = twoDays()
     expect(line.parts.length).toBeGreaterThan(1)
-    expect(decideRequests([{ ...line, to: 'refused' }])).toEqual([{ kind: 'refused', why: 'Delete the refused LL (AM) of 17 Jul first. Then the LL 10:00–11:00 can be refused' }])
+    expect(decideRequests([{ ...line, to: 'refused' }])).toEqual([{ kind: 'refused', why: 'Open his 17 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused' }])
     expect([bids(), bids(MON), leaves(), leaves(MON)]).toEqual([[REFUSED_A], [], ['Bank'], ['Bank']])
   })
   it('two lines in one press: the first goes, the second is stopped by it', () => {
@@ -188,7 +189,7 @@ describe('a leave of several days is one line: one day stopped stops it all', ()
     const line = (remark: string) => ({ personId: R, parts: [{ date: FRI, iid: idOf(remark), code: '*LL', state: 'approved' as const }], to: 'refused' as const })
     const out = decideRequests([line('Dentist'), line('Bank')])
     expect(out.map(o => o.kind)).toEqual(['done', 'refused'])
-    expect((out[1] as any).why).toBe('Delete the refused LL (AM) of 17 Jul first. Then the LL 10:00–11:00 can be refused')
+    expect((out[1] as any).why).toBe('Open his 17 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused')
     expect([bids(), leaves()]).toEqual([[REFUSED_A], ['Bank']])
   })
 })
@@ -197,7 +198,7 @@ describe('the words in the windows', () => {
   const el = (id: string) => screen.getByTestId(id)
   const sheet = (men: string[], days = [FRI]) => render(<SelectSheet sel={{ people: men, from: days[0]!, to: days[days.length - 1]!, cells: men.flatMap(personId => days.map(date => ({ personId, date }))) } as any}
     people={id => (id === R ? 'Ranger' : 'Saber')} role="admin" canDecide onDone={() => {}} onMove={() => {}} onClose={() => {}} />)
-  const REASON = 'Delete the refused LL (AM) of 17 Jul first. Then the LL 10:00–11:00 can be refused.'
+  const REASON = 'Open his 17 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused.'
   it('the day’s list: Refuse, and the lit Approved pressed again', () => {
     world(DENTIST, BANK); expect(put('Dentist')).toBeNull()
     act(() => { notify() })
@@ -223,7 +224,17 @@ describe('the words in the windows', () => {
     world(DENTIST, BANK); expect(put('Dentist')).toBeNull(); sheet([R])
     fireEvent.change(el('sel-remarks'), { target: { value: 'No cover' } })
     fireEvent.click(el('sel-refuse'))
-    expect(el('sel-note').textContent).toBe(`1 not changed: ${FIRST}.`)
+    expect(el('sel-note').textContent).toBe(`1 not changed: ${REASON}`)
     expect([bids(), leaves()]).toEqual([[REFUSED_A], ['Bank']])
+  })
+  /* the line must never send him to the Delete in front of him: that one takes every leave of the picked days */
+  it('the drag window’s own Delete takes the approved leave too, which is why its line opens the day', () => {
+    world(DENTIST, BANK); expect(put('Dentist')).toBeNull()
+    clearCells([{ personId: R, date: FRI }])
+    expect([bids(), leaves()]).toEqual([[], []])
+  })
+  it('a reason that brings its own full stop is not given a second one', () => {
+    const stopped = { decided: 0, skipped: 1, already: 0, refused: 1, part: false, why: ['This change could not be saved.'], whyBy: [{ personId: R, why: 'This change could not be saved.' }] }
+    expect(decidedWords(stopped as any, 'refused', null, w => w.join('. '))).toBe('1 not changed: This change could not be saved.')
   })
 })

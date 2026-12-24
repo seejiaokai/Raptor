@@ -4375,7 +4375,7 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
     part = [...doneDays].some(k => stillDays.has(k))
     refused = Math.min(why.length, still.size)
     if (toUnapprove.items.length) {
-      const r = DOOR ? DOOR.decideApproved(toUnapprove.items, bid as RequestState, cells.length > 1 || toUnapprove.items.length > 1) : { done: 0, skipped: toUnapprove.items.length, why: [] }
+      const r = DOOR ? DOOR.decideApproved(toUnapprove.items, bid as RequestState, true) : { done: 0, skipped: toUnapprove.items.length, why: [] }
       const d = toUnapprove.count()
       part ||= d.part
       decided += d.leavesGone; skipped += d.leavesLeft; refused += Math.min(r.why.length, d.leavesLeft)
