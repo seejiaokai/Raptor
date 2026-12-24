@@ -28,7 +28,7 @@ ${para(W.awhy)}</div>
 <div class="box"><div class="head"><h3>${W.b}</h3><span class="tag">Not recommended</span></div>
 ${fig(W.bcap, pic('later-now-phone.png', 'Phone: the same line with nothing red under it'), pic('later-now-desk.png', 'Desktop: the same'))}
 ${para(W.bwhy)}</div>
-${fig(W.twocap, pic('later-two-phone.png', 'Phone: IN TIME 06:00 on one line and RU ACM 07:00 on the next, with a red note under them'), pic('later-two-desk.png', 'Desktop: the same'))}
+<div style="margin-top:28px">${fig(W.twocap, pic('later-two-phone.png', 'Phone: IN TIME 06:00 on one line and RU ACM 07:00 on the next, with a red note under them'), pic('later-two-desk.png', 'Desktop: the same'))}</div>
 </section>
 <div class="reply">${W.reply}</div>
 <p class="small">${W.key}</p>
