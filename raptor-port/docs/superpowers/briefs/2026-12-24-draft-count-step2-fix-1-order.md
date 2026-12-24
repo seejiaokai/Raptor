@@ -7,7 +7,7 @@ Folder: `D:/raptor-work/chats/Raptor/vibrant-franklin-f667bf`. Scratch: `D:/rapt
 
 ## Read first
 1. `2026-12-24-draft-count-step2-build-order.md` beside this file: "The shape" and "Checks" still hold, but for the switch (below).
-2. The reads, each find with its cause and a proposed fix (proposals, not orders; judge them): `2026-12-24-draft-count-step2-read-1-seat2.md`, `…-read-1-rulings.md`, and `…-read-1-seat1.md` if it is there.
+2. The reads, each find with its cause and a proposed fix (proposals, not orders; judge them): `2026-12-24-draft-count-step2-read-1-seat2.md`, `…-read-1-rulings.md`, and `…-read-1-seat1.md`.
 3. `src/engine/penditems.ts`, `units.ts` (`people`), `publish.ts` (`dayPendingItemsByUnit`), `ui/pendlist.ts` (`unitWords` and the older words it falls back to), `engine/inputs.ts frozenInputMatch` (`pieces`, `cut`), `engine/inputown.ts`.
 
 ## The failing tests
@@ -20,6 +20,9 @@ Folder: `D:/raptor-work/chats/Raptor/vibrant-franklin-f667bf`. Scratch: `D:/rapt
 **D. The tap** of a line about a person goes to him: in the input's own row under Unavailable (`iu:<id>~<person>`) as on a seat; after a replacement, to the one put in.
 **E. Labels.** Every box address `unitsOf` can give has the app's own name: walk the whole list in `units.ts aspectOf` and hold it in a test, so none reads "Schedule". Areas are "Area", "Area time", "#1 area".
 **F. "till" in a remark** is a date only when a month follows ("Hold till 10 pax" is words).
+
+## Small corrections from the reads
+`docs/data-schema.md`: the stamp rides the issued row; an `rx:` row holds only who and when, so "A retraction (`rx:`) carries it with them" is wrong. `unitswitch.test.ts`: `list.every(x => x.unit && pendListHTML)` never draws the list; draw it. The test titled "… an Unpublish and its Undo" presses no Undo: a working one through the app's doors is in `D:/raptor-work/581/read1-seat1/raptor-port/src/engine/zz-stored-on.test.ts` (read it, take what is needed). `inputs.ts`: the promise that a new field of the detail key lands in one of the two parts is held by a field list typed by hand; hold it from the key itself. `pendgolden.ts`: `void DAYS` only hides an unused import.
 
 ## The switch
 A setting on the hosting site must not be able to turn it on. Replace the `VITE_UNITS_V2` reading by the build's own mode: on only in a build made with `vite build --mode units-v2`, off in every other mode, in the dev server and where there is no `import.meta.env`. The test that holds the shipped settings off also reads `vercel.json`, every `.env*` file and `package.json`'s scripts, and passes with none of them present. Correct the documents that name the old setting (`engine-rules.md`, `file-map.md`, code comments).
