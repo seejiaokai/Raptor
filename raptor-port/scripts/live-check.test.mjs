@@ -5,7 +5,7 @@
  * Run alone: node --test raptor-port/scripts/live-check.test.mjs */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { judge, usual, publishedBy, watch, forList, APP, NOTES } from './live-check.mjs'
+import { judge, usual, publishedBy, watch, forList, asker, APP, NOTES } from './live-check.mjs'
 
 const M = '87864bbc93a15aef5ab863c3494d0e144ac81c39', LATER = '438637c1a62b5154346391179e7106d833bee20d'
 const at = hhmm => Date.parse('2026-12-24T' + hhmm + ':00Z')
@@ -73,7 +73,12 @@ test('a merge of notes alone: no checks start and no page is built, so only the 
   assert.equal(judge(live(notes)).kind, NOTES)
   // the register runs every test although it is a document (D3392), and an unreadable list is never "notes alone"
   assert.equal(judge(live({ files: ['raptor-port/docs/held-by-tests.md'] })).kind, APP)
-  assert.equal(judge(live({ files: null })).kind, APP); assert.equal(judge(live({ files: [] })).kind, APP)
+  assert.equal(judge(live({ files: null })).kind, APP)
+  // a merge that changes nothing starts no checks either
+  says({ ...notes, files: [], vercel: [SKIP] }, 'live')
+  // the reader's case: rightly skipped, and a later app merge then fails or is still building there
+  says({ ...notes, vercel: [{ state: 'failure', text: 'Deployment has failed' }, SKIP] }, 'live')
+  says({ ...notes, vercel: [{ state: 'pending', text: '' }, SKIP] }, 'live')
 })
 
 test('Vercel: its daily limit is done, said as behind; a skip is wrong when app files changed; words it does not know are looked at', () => {
@@ -88,6 +93,49 @@ test('an answer that could not be read is never taken as done, nor as a problem'
   assert.equal(judge(live({ link: [{ ...done(LATER, '17:30', '17:33'), published: undefined, holds: false }], now: at('17:50') })).result, 'waiting', 'a log that would not open')
 })
 
+test('a second app merge lands before the first one\'s link step: that step publishes nothing, and the second one\'s will', () => {
+  const none = { ...done(M, '17:30', '17:31'), published: null, holds: false }
+  says({ now: at('17:45'), checks: [run(LATER, 'in_progress', null, '17:31'), done(M, '17:13', '17:30')], link: [none] }, 'waiting', 'GitHub link', 'wait', /a later merge's checks/)
+  says({ now: at('17:48'), checks: [done(LATER, '17:31', '17:46'), done(M, '17:13', '17:30')], link: [none] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
+  says({ now: at('17:55'), checks: [run(LATER, 'completed', 'failure', '17:31', '17:46'), done(M, '17:13', '17:30')], link: [none] }, 'problem', 'GitHub link', 'bad', /never ran/)
+})
+test('the page is changing to a newer publish that could not be read: not a problem', () => {
+  const older = { ...done(LATER, '17:30', '17:33'), published: LATER, holds: true }, newer = { ...done('b'.repeat(40), '17:52', '17:53'), published: undefined, holds: false }
+  says({ now: at('17:54'), served: 'the old page', link: [newer, older] }, 'waiting', 'GitHub link', 'unread', /could not be read/)
+})
+
+/* the questions to GitHub, answered by hand */
+const github = (over = {}) => async args => {
+  const p = args.join(' '), one = (id, created, updated) => ({ id, head_sha: M, event: 'push', run_attempt: 1, status: 'completed', conclusion: 'success', created_at: '2026-12-24T' + created + ':00Z', updated_at: '2026-12-24T' + updated + ':00Z' })
+  for (const [k, v] of Object.entries(over)) if (p.includes(k)) return typeof v === 'function' ? v(p) : v
+  if (p.startsWith('run view')) return LOG.replaceAll(LATER, M)
+  const list = (...r) => JSON.stringify({ workflow_runs: r })
+  if (p.includes('deploy.yml')) return list(one(1, '17:13', '17:30'))
+  if (p.includes('docs-guard.yml')) return list(one(2, '17:13', '17:17'))
+  if (p.includes('pages.yml')) return list(one(3, '17:30', '17:33'))
+  if (p.includes('contents/index.html')) return 'the page'
+  if (p.endsWith('/status')) return JSON.stringify({ statuses: [{ context: 'Vercel', state: 'success', description: 'Deployment has completed' }, { context: 'another', state: 'failure', description: 'x' }] })
+  if (p.includes('/commits/' + M)) return JSON.stringify({ commit: { committer: { date: '2026-12-24T17:13:00Z' } }, files: [{ filename: 'raptor-port/src/x.ts' }] })
+  throw new Error('not expected: ' + p)
+}
+const page = async () => ({ ok: true, text: async () => 'the page' }), asked = (over, get = page) => asker('o/r', 'https://x/', M, github(over), get)
+const judged = async a => judge({ ...(await a.facts()), now: at('17:50') })
+
+test('GitHub\'s answers become the facts: a healthy merge is live', async () => assert.equal((await judged(asked())).result, 'live'))
+test('one answer that fails is not read, never a problem and never done; and it is asked again', async () => {
+  for (const k of ['deploy.yml', 'docs-guard.yml', 'pages.yml', 'contents/index.html', '/status', 'run view']) {
+    let first = true; const good = github(), a = asked({ [k]: p => { if (first) { first = false; return null } return good(p.split(' ')) } })
+    const r = await judged(a); assert.equal(r.result, 'waiting', k); assert.ok(r.unread, k)
+    assert.equal((await judged(a)).result, 'live', k + ', asked again')
+  }
+  assert.equal((await judged(asked({}, async () => { throw new Error('offline') }))).result, 'waiting')
+})
+test('a long list of files is read page by page, and one cut short is no list', async () => {
+  const some = (n, name) => Array.from({ length: n }, (_, i) => ({ filename: name + i + '.md' })), body = files => JSON.stringify({ commit: { committer: { date: '2026-12-24T17:13:00Z' } }, files })
+  assert.equal((await asked({ [M + '?page=2']: body(some(7, 'b')), ['/commits/' + M]: p => (p.endsWith('/status') ? github()(p.split(' ')) : body(some(300, 'a'))) }).facts()).files.length, 307)
+  assert.equal((await asked({ [M + '?page=2']: null, ['/commits/' + M]: p => (p.endsWith('/status') ? github()(p.split(' ')) : body(some(300, 'a'))) }).facts()).files, null)
+})
+
 /* HIS WORDS, 25 Dec 26: "as the project gets bigger the wait gets longer, so u should build sometthing that updates" */
 test('the usual time and the stop come from the last merges, and grow with them', () => {
   const merges = (...mins) => mins.map((m, i) => ({ mins: m, attempt: 1, i }))
@@ -100,14 +148,18 @@ test('the usual time and the stop come from the last merges, and grow with them'
   assert.equal(usual([]), null)
 })
 
-test('which version a link step published is read off its publish step alone', () => {
-  const log = [
-    'the main GitHub link\tThe commit whose checks passed\t2026-12-24T17:30:10Z   SHA: ' + M,
-    'the main GitHub link\tPublish at the root, keeping every preview\t2026-12-24T17:32:50Z   SHA: ' + LATER,
-    'the main GitHub link\tPublish at the root, keeping every preview\t2026-12-24T17:33:01Z [pages-publish] published the root (main): unchanged'].join('\n')
-  assert.equal(publishedBy(log), LATER)
-  assert.equal(publishedBy(log.split('\n').slice(0, 2).join('\n')), null, 'it began but never said published')
-  assert.equal(publishedBy(log.split('\n')[0]), null, 'its publish step never ran')
+const LOG = [
+  'the main GitHub link\tThe commit whose checks passed\t2026-12-24T17:30:10Z   SHA: ' + M,
+  'the main GitHub link\tThe commit whose checks passed\t2026-12-24T17:30:12Z [pages-publish] main link: publish ' + LATER.slice(0, 9),
+  'the main GitHub link\tPublish at the root, keeping every preview\t2026-12-24T17:32:50Z   SHA: ' + LATER,
+  'the main GitHub link\tPublish at the root, keeping every preview\t2026-12-24T17:33:01Z [pages-publish] published the root (main): unchanged'].join('\n')
+test('which version a link step published is read off the words it prints, whatever GitHub calls the step', () => {
+  assert.equal(publishedBy(LOG), LATER)
+  // half of GitHub's logs name every step so (run 51614989845)
+  assert.equal(publishedBy(LOG.replace(/\t[^\t]*\t/g, '\tUNKNOWN STEP\t')), LATER)
+  // "nothing published" is an answer (run 51245231334); a log cut short is not
+  assert.equal(publishedBy('the main GitHub link\tUNKNOWN STEP\tz   SHA: ' + M + '\nthe main GitHub link\tUNKNOWN STEP\tz [pages-publish] main link: nothing published — an app change came after it: its own run publishes'), null)
+  assert.equal(publishedBy(LOG.split('\n').slice(0, 2).join('\n')), undefined)
   assert.equal(publishedBy(''), undefined); assert.equal(publishedBy(null), undefined)
 })
 
@@ -138,8 +190,26 @@ test('the clock starts again when a later merge took over', async () => {
   const r = await looped(now => live({ now, link: [], checks: now < at('17:33') ? [run(M, 'in_progress', null, '17:13')] : [run(LATER, 'in_progress', null, '17:33'), run(M, 'completed', 'cancelled', '17:13', '17:33')] }))
   assert.equal(r.code, 2); assert.ok(r.took >= 45 && r.took <= 47, String(r.took))
 })
+test('the restarted clock holds until the later merge\'s link step is done', async () => {
+  const cancelled = run(M, 'completed', 'cancelled', '17:13', '17:31')
+  const r = await looped(now => live({ now, link: now < at('17:51') ? [] : [{ ...done(LATER, '17:49', '17:51'), published: LATER, holds: true }],
+    checks: now < at('17:31') ? [run(M, 'in_progress', null, '17:13')] : now < at('17:49') ? [run(LATER, 'in_progress', null, '17:31'), cancelled] : [done(LATER, '17:31', '17:49'), cancelled] }), { stop: 30 })
+  assert.equal(r.code, 0, r.said.at(-1))
+})
+test('it ends though Vercel hangs and app merges never stop coming', async () => {
+  const every20 = now => at('17:13') + Math.floor((now - at('17:13')) / 1200000) * 1200000
+  const hung = await looped(now => live({ now, vercel: [{ state: 'pending', text: '' }], checks: [{ ...run(LATER, 'in_progress', null, '17:13'), created: every20(now) }, done(M, '17:13', '17:30')] }))
+  assert.equal(hung.code, 2); assert.ok(hung.took <= 27, String(hung.took))
+  const cancelled = await looped(now => live({ now, link: [], checks: [{ ...run(LATER, 'in_progress', null, '17:13'), created: every20(now) }, run(M, 'completed', 'cancelled', '17:13', '17:20')] }))
+  assert.equal(cancelled.code, 2); assert.ok(cancelled.took <= 77, 'three stops at the very most: ' + cancelled.took)
+})
 test('GitHub out of reach ends the loop too, and says so', async () => {
   const r = await looped(now => live({ now, checks: null })); assert.equal(r.code, 1); assert.ok(r.polls <= 6); assert.match(r.said.at(-1), /could not be read/)
+})
+test('past merges that could not be read are asked for again', async () => {
+  let now = at('17:13'), asks = 0; const said = []
+  await watch({ facts: async () => running(now), history: async () => (++asks < 3 ? null : usual([{ mins: 10, attempt: 1 }])), now: () => now, sleep: async ms => { now += ms }, say: x => said.push(x) })
+  assert.equal(asks, 3); assert.ok(now - at('17:13') <= 17 * 60000, 'and the stop follows them, not the 60 minutes'); assert.equal(said.filter(x => /No past merges/.test(x)).length, 1)
 })
 test('it speaks only when something changed', async () => {
   const r = await looped(running); assert.ok(r.said.length <= 4, r.said.join('\n'))

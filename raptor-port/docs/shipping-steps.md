@@ -110,10 +110,13 @@ lands on the short form, which names the section here. The rulings behind each l
   never twice for the same work; an unattended run keeps its one at the end (D1097, D596).
 - **Right after a merge, start the shared live check in the background — never a watch of your own (D4552):**
   `node raptor-port/scripts/live-check.mjs <pull request>`. It reads every part the next bullet names, also for a merge
-  of notes alone and one that leaves the app the same, and it always ends: `LIVE`; `PROBLEM`, look at once at the part
-  it names; or `STILL GOING`, past half as long again as the last merges took: look why, tell him what is still going,
-  and start it again. Tell him at the merge the usual time it prints (`--once` answers at once). The next bullet says
-  what each part means, and is followed by hand where the check cannot run.
+  of notes alone and one that leaves the app the same, and it always ends; wait for its finish notice, never poll it.
+  `LIVE`: send the one notification below; if its Vercel part says BEHIND, report that and catch up as below.
+  `PROBLEM`: look at once at the part it names, or at why GitHub could not be read. `STILL GOING`: past its stop, about
+  half as long again as usual; look why, tell him in the chat what is still going (no notification), and start it
+  again. Any other ending: it could not start; read its message. Tell him at the merge the usual time it prints
+  (`--once` prints it at once, and its `STILL GOING` then means only not live yet). The next bullet says what each part
+  means, and is followed by hand where the check cannot run.
 - A green check is not done, and a merged pull request is not done. Once he has said "merge live" — never before —
   carry it the whole way without checking in: merge when the pull request's checks are green → `main`'s own run goes
   green (on GitHub's machines while the repo is public, on his PC once it is private) → the "GitHub link and previews"
