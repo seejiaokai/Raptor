@@ -76,7 +76,7 @@ const unr = w3.filter(l => /recogni[sz]ed clock|clock/i.test(l))
 say('RECORD the warning the unreadable line raises:', JSON.stringify(unr))
 const rest3 = w3.find(l => /Crew rest breach/i.test(l) && /Ranger/.test(l))
 check('S32b unreadable clock sets no time (no breach)', !rest3, rest3 || 'no crew-rest breach')
-check('S32b unreadable line: words', unr.some(l => /reporting line 1 has no recognised clock\. Check the time\./.test(l)) ? true : 'RECORD', unr.join(' / ') || 'no clock warning; warnings: ' + w3.join(' / ').slice(0, 300))
+check('S32b unreadable line: words', unr.some(l => /no in-time found on In-time line 1\. Type a time like 09:00\./.test(l)) ? true : 'RECORD', unr.join(' / ') || 'no clock warning; warnings: ' + w3.join(' / ').slice(0, 300))
 
 // another: only digits "RALLY" with a clock in a different shape
 await setLine('09:00 RALLY')

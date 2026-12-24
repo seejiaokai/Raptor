@@ -68,6 +68,14 @@ function issuedDays(di: number): any[] | null {
   const snap: any = daySnapOf(di, dayCurVer(di)); if (!snap || !snap.d) return null
   const arr: any[] = []; arr[di] = snap.d; return arr
 }
+/* A WAVE TURNED UNDER ITS OWN NAME (D4459): a flying wave named SC, turned by typing "sc", reads "SC" before and after, so the
+   line says the tag that comes beside it on the page, as its history line does (ui/textedit.ts). Any other turn has two names
+   to say it by. The wave's stored value: name, night, kind, standalone (engine/restore.ts dayKeys) */
+function turnedWords(e: { addr?: unknown; from?: unknown; to?: unknown }): (v: unknown) => string {
+  const f = (v: unknown) => String(v ?? '').split(U), a = f(e.from), b = f(e.to)
+  const told = String(e.addr || '').startsWith('wl:') && a.length > 3 && b.length > 3 && a[0] === b[0] && a[3] !== b[3]
+  return v => told && f(v)[3] === '1' ? ' · standalone' : ''
+}
 /* a stored value as a reader says it. The record keeps a row's state on its name field as one composite
    (restore.ts dayKeys: "name␟cx␟…"), so a cancelled row or a flag is spelled out rather than shown raw. */
 export function valueWords(addr: string, v: any): string {
@@ -175,7 +183,7 @@ function lastEdit(keys: string[]) {
    found by the input's id, which the change history keeps on every absence line (state/changelines.ts), preferring a
    line that touches this day; a cell change keeps its own cells' newest line (Astra's final read, ASTRA-DP-FINAL-02 —
    a leave filed after publishing named nobody and sorted below older work). The input's id comes from engine/publish.ts
-   inputIdOf, the one the Unavailable row's waiting mark reads too (D1784). */
+   inputIdOf, the one place a pending item's address is read back to its input. */
 function editRowOf(di: number, it: PendItem) {
   const id = inputIdOf(it)
   if (id) {
@@ -207,8 +215,8 @@ function inputRowKeys(inp: any, it: PendItem): string[] {
   return (p && idsOf(inp).length > 1 && holds(inp, p) ? [`iu:${id}~${p}`] : []).concat(`iu:${id}`)
 }
 /* A LINE ABOUT AN INPUT THAT FOUND NO PLACE OF ITS OWN GOES TO THE INPUT'S ROW — WHERE THE PAGE DRAWS ONE (the walk of
-   8 Nov 26, W1b S30: "Bolt · LL · filed" stood still, the same on main's build, while its row wears the waiting mark the
-   line is about, D1784; the History window's twin is ui/changesjump.ts jumpOf). Worked out once, for every line, after
+   8 Nov 26, W1b S30: "Bolt · LL · filed" stood still, the same on main's build, while its row wears the waiting mark —
+   where what that row says changed, his D4498; the History window's twin is ui/changesjump.ts jumpOf). Worked out once, for every line, after
    its words (pendListHTML): a filing's line as well as a details line (the final code read, 8 Nov 26 — Sol 6.1 S2, Astra
    3, the fresh Opus reader F1: a course filed under Unavailable, a request put "→ Unavail", stood still).
    The input as it stands on the day — the record the comparison paired (a man's record replaced by another of his comes
@@ -455,7 +463,8 @@ export function pendItemWords(di: number, it: PendItem): Words {
   if (it.kind === 'change') {
     const lines = reportingLineWords(e.addr, e.from, e.to) || notePubWords(e.addr, e.from, e.to)
     if (lines) return { where: keyLabel(it.addr || e.addr), ...lines, ...byLog(), jump }
-    return { where: keyLabel(it.addr || e.addr), from: valueWords(e.addr, e.from), to: valueWords(e.addr, e.to), ...byLog(), jump }
+    const tag = turnedWords(e)
+    return { where: keyLabel(it.addr || e.addr), from: valueWords(e.addr, e.from) + tag(e.from), to: valueWords(e.addr, e.to) + tag(e.to), ...byLog(), jump }
   }
   /* a request's row and its filing, one act (D114): name the request — whose, what — and where it now stands */
   if ((it.kind === 'add' || it.kind === 'delete') && it.inp) {

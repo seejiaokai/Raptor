@@ -159,6 +159,12 @@ Replace from "**Several unit test files, saved or not:**" to "…the pull reques
 4. The guide, both `file-map.md` rows, `deploy.yml`'s comment. `pc-record.mjs` stays as it is.
 5. Two real sends that finish: `set1.txt`, and one failing on purpose. Then one killed after its push, to see the leftover cleared.
 
+## Changed since, 24 Dec 26 ([TESTS-SEND-PICTURES])
+
+The shared commit is found before the tree is written, and `docs/img`, `docs/handpass` and `docs/mock` are set to its
+version in the copied index: a branch with 23,000 pictures `main` lacks sent 1,181 MB each time, now 13 MB. The guide text
+in §7 is overtaken by `raptor-port/docs/shipping-steps.md`.
+
 ## Changed since, by a fresh Fable (22 Dec 26, late), where it differs from the above
 
 Two small fixes failed their re-read, so the cause was asked for instead of a third patch (D4340).

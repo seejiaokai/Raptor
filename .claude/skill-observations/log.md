@@ -122,6 +122,7 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Two chats wrote their handoff blocks on the same morning and each named 468 as the next free chat number. One successor started at 11:44 and made the folder `D:/raptor-work/468`; the other was opened about 15 minutes later with "Chat 468" in its opening line and only found the clash when it went to make the same folder. One of the two opening lines told the new chat to check that no `D:/raptor-work/<n>` folder exists yet; the other did not.
 **Suggested improvement:** In the session-handoff skill's opening-line step: never hard-code the next chat number; write "the next free number (check the live chat titles and that no `D:/raptor-work/<n>` folder exists; make that folder at once to claim it)". In a new chat's first steps: claim the number by making the folder before any other work, and rename the chat if it is taken.
 **Principle:** A shared counter handed out by several writers needs a claim step at the moment of use (create the marker, then proceed), not a value copied into a note hours earlier.
+**Met again 23 Dec 26 (chat 569):** six chats opened within a minute of each other, three of them on 564 from their opening lines. A plain `mkdir` in a loop, which fails if the folder exists, gave each its own number at once; `mkdir -p` would not.
 
 ### Observation 1548: The text mover cannot lift a handoff block with its markers — its end marker repeats
 
@@ -802,6 +803,19 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** Any script that breaks code to test the tests runs the same tests on an unbroken copy first, prints what fails there, and counts a break as caught only by a test that passed unbroken. The same few names on every line of the output is the sign that this step is missing.
 **Principle:** A failing test shows a break only if it passed without it.
 
+### Observation 1618: A rule mended one example at a time is asked for its design verdict before it is built, not after
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** building one reading rule for free typed lines from a plan mended by three readers
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the plan's review, before the build
+
+**Issue:** Each reader of the plan listed misread lines, and each was answered by one more point (26 in the end). The build then followed them faithfully, and only the blind read of the code asked whether the shape was right: it was not, and a build and three rounds were spent. A prototype had passed its own 185 lines all along, since the lines and the rules were written together.
+**Suggested improvement:** For a rule over free input, the plan's reader is asked "is this shape right, or a pile of cases?" and runs a generator of ordinary inputs with known answers before the build; a second round of added cases is itself the sign to stop.
+**Principle:** Examples written beside a rule cannot show what the rule leaves out; generated inputs with known answers can.
+
 ### Observation 1632: A search that asks for the words around a match can run for ever on very long lines
 
 **Status:** OPEN
@@ -814,6 +828,71 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** a helper ran `git grep -o -E ".{0,160}(words).{0,120}"` to see each match with its surroundings. The leading `.{0,160}` makes the search try every start on every line, and some lines run to thousands of characters: 15 minutes at full load, over two hours of processor time, other chats' timed tests failing, until another chat noticed.
 **Suggested improvement:** every helper's brief says: search for plain words (`git grep -n -F -e "words" -- <files>`), cut long lines with `cut -c`, and give each search a time limit. A guard could refuse a pattern that opens with `.{0,N}` or `.*`.
 **Principle:** Find with a fixed string first, then cut the context from the few lines found; never ask the search itself for the context.
+
+### Observation 1640: A watcher that waits for a fixed number of runs never ends when fewer start
+
+**Status:** OPEN
+**Date:** 24 Dec 26
+**Session context:** following the How we work merge (pull request 1051) to live
+**Skill:** New skill candidate: following a merge to live
+**Type:** open-source
+**Phase/Area:** waiting for checks after a merge
+
+**Issue:** the watcher waited until at least two runs of the merge commit had finished. That merge changed only notes and document scripts, so one run started, and the watcher would have waited for ever. The change had been live for over an hour before it was noticed, and the next job waited on it. Which runs start depends on the files changed.
+**Suggested improvement:** before waiting, work out from the changed files which runs will start; wait for those; give every watcher a last time, after which it reports what it sees.
+**Principle:** A wait needs a condition that must come true and a time limit; a count guessed from the usual case is neither.
+
+### Observation 1619: "Archive the chat before you" cannot be done when it ran under the owner's other account
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** chat 569, taking over the look-back fixes from chat 518; numbered past 1618 on another open branch
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line's step that has the new chat archive the old one
+
+**Issue:** The opening line told the new chat to check the old one was idle and archive it. The old chat had run under the owner's other account on the same PC, so it was in no list and the archive call answered "not found". Its idle state could be read only from its transcript file on disk, and it stays open until someone on that account archives it.
+**Suggested improvement:** When a handoff may cross accounts, the old chat says so in its block and archives itself as its last act, or tells the owner to; the new chat's step reads "archive it if this account can see it, else say in one line that it is left open".
+**Principle:** A step that hands a duty to a successor must be one the successor has the reach to do; otherwise the one leaving does it.
+
+### Observation 1641: An empty script handed to Python loops for ever, and hidden errors keep it unseen
+
+**Status:** ACTIONED (2026-12-24) — .claude/hooks/script-guard.mjs, its measurement M6 and refusal 3
+**Date:** 2026-12-24
+**Session context:** the look at what slows the owner's PC; numbered past 1640 on every recent open branch
+**Skill:** New skill candidate: none (a hook)
+**Type:** open-source
+**Phase/Area:** scripts typed into the shell
+
+**Issue:** A long read-only command ended with `python -` and a here-document holding nothing, its errors sent to /dev/null and `|| true` after it. Bash gives an empty here-document as /dev/null, which Python on Windows takes for a keyboard: it looped for 13 hours on a whole processor core. The guard already refused `python - < /dev/null` for the same reason, but not the empty here-document, a second way to the same state.
+**Suggested improvement:** Refuse the empty form too (done). When a guard is built on a measured cause, list every way a command can reach that cause and measure each, not only the form that was met.
+**Principle:** A guard should cover the state that does the harm, not the one spelling of it that was seen first.
+
+### Observation 1642: A reader's break tests ran several at once past the PC's guard
+
+**Status:** OPEN
+**Date:** 2026-12-25
+**Session context:** chat 582's code reads of the test send; numbered past 1641, taken on main meanwhile
+**Skill:** requesting-code-review
+**Type:** internal
+**Phase/Area:** the reader's brief, what it may run
+
+**Issue:** The brief let two readers run one test file and said nothing of how many at once. Each wrote a script that started three or four copies together for its break tests. The guard reads the command typed, not what a script starts, so none was refused until a later shell loop was, and another chat's timings on the same PC may have been slowed. The second round's brief said "one test file at a time, never from a script or a loop, the path typed out", and it held.
+**Suggested improvement:** The standing brief for any reader that may run tests carries that sentence.
+**Principle:** A guard on typed commands does not see what a helper's script starts; the brief must say how much may run at once.
+
+### Observation 1650: A chained setup step was skipped in silence, and the measurement then timed something else
+
+**Status:** OPEN
+**Date:** 25 Dec 26
+**Session context:** Timing a PC setting before and after one change
+**Skill:** New skill candidate: before-and-after timing on a shared PC
+**Type:** open-source
+**Phase/Area:** Setting up the measurement; reporting the first figures
+
+**Issue:** A command joined by "&&" first packed a small sample, then pointed the timing script at it. The packing failed on a few missing files, so the second step never ran. The packing alone was repeated, and the script went on timing the whole project. Its figure was multiplied by five as if it were the sample, and a wrong time was told to the owner. It showed only when a second script disagreed by four times.
+**Suggested improvement:** After a chained command fails, list which later steps did not run and repeat each. A timing script prints what it worked on (the input's name and its count of files) beside every figure. A scaled figure is not reported until the count behind it has been seen.
+**Principle:** A measurement states its own input beside its result, so a figure for the wrong thing cannot pass as the right one.
 
 ### Observation 1359: An opening line's pre-filled chat number froze into the branch name
 
@@ -1051,7 +1130,7 @@ Met again 15 Dec 26 (chat 402, [DB-LIMITS-TEST] — ruling numbers, not chat num
 **Suggested improvement:** The two guards proposed in the lines above: the chat's folder made first, with a create that refuses if it exists; a message to the live chats before a ruling number is taken.
 **Principle:** Reading what is already published cannot show a claim made a minute ago; the claim itself has to be the thing that others collide with.
 
-### Observation 1641: Stopping a background test run leaves its workers running, and its results are not to be trusted
+### Observation 1652: Stopping a background test run leaves its workers running, and its results are not to be trusted
 
 **Status:** OPEN
 **Date:** 24 Dec 26

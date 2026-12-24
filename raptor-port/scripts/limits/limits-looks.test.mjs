@@ -84,6 +84,14 @@ export async function typed(words,w,{disk=false,more={}}={}) {
   return {lines,windows,puts,reads,exit:process.exitCode}
 }
 
+// However a look ends, the base values are let go. Asked of the pin, not of his file:
+// values still kept refuse a changed file with the same code, but never look at the pin. Nothing is written for it.
+export const letGo=(w,why='')=>{
+  const {store}=w,{get}=store
+  store.get=key=>key==='base'?fingerprint('not the pin'):get.call(store,key)
+  try {assert.equal(code(()=>firstSettings(w)),'BASE_CHANGED','the base values are let go '+why)} finally {store.get=get}
+}
+
 if(import.meta.main) {
 test('L1 the new word prints as itself',()=>{
   assert.equal(outcome('STOPPED','ALREADY_MADE','B'),'STOPPED ALREADY_MADE B 0 results/')
@@ -316,10 +324,6 @@ const refused=async(words,w,said,options)=>{
   const x=await typed(words,w,options),letter=words[1]??'A'
   assert.deepEqual([x.lines,x.windows,x.puts,x.exit],[['STOPPED '+said+' '+letter+' 0 results/'],[],[],1],words.join(' '))
   return x
-}
-const letGo=(w,why)=>{
-  changed(w)
-  assert.equal(code(()=>firstSettings(w)),'BASE_CHANGED','the base values are let go: '+why)
 }
 const missing=['PA_TENANT_ID','PA_ADMIN_SIGNIN','LT_ORG_URL','LT_B_SIGNIN','LT_C_OBJECT_ID','LT_C_SIGNIN','LT_C_MAIL','LT_HOSTING_APP_ID']
 const typedCells=[

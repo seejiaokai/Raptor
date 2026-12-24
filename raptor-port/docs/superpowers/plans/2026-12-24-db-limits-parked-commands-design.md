@@ -4,7 +4,7 @@
 
 **The host's notes**
 1. Part 0, the second-tab fix, is in the project since 24 Dec with its proofs (D4385).
-2. All four readers read parts 0 to 4 as one change, Astra from 27 Dec.
+2. Four readers read parts 0 to 4 as one change, a second Opus and a second Fable in Astra's two seats (D4531); Astra reads that code too before anything is made on his account.
 3. The rewrite was read by a fresh Opus, 24 Dec: the core sound, every serious finding of the first two readers closed, no typing slip left that strands him; two serious points of its own and thirteen smaller. Its report: `D:/raptor-work/565/reads/out/check2.md`; its probe, three passes.
 
 ## The host's decisions after the read. They win over the text below
@@ -254,7 +254,7 @@ Each time, the test asks the database who is signed in. In the admin's window it
 
 Outside this window you also set up two-step sign-in for the third account and the member, and add the third account on Microsoft's admin page, with Microsoft's standard "Basic User" role.
 
-*Before it is used,* all four checkers read the change. Astra is back on 27 Dec, so the sitting comes after that.
+*Before it is used,* four checkers read the change, a second Opus and a second Fable in Astra's places; the sitting does not wait for Astra (D4531).
 
 *What becomes looser:*
 - **Four sign-ins instead of one.** If a run stops, repeating it is one more. The agent clears each sign-in from your PC afterwards.

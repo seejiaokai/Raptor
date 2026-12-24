@@ -220,7 +220,10 @@ const noItCtl = (s: string) => s
    way before the compare — a no-op on the port's already-folded output, and only
    a token intimeTime would accept is folded, exactly as in the app. Pinned
    positively in intimesadd.test.tsx / intimes.test.ts. */
-const noItTime = (s: string) => s.replace(/<b>(\d{3,4})(\s*[HLhl]?)<\/b>/g, (all, d, suf) => {
+/* …and since D4460 (23 Dec 26) the formations that time applies to are bold with it, which the reference never drew: their
+   tags are lifted, the words staying; pinned positively in intimelook.test.tsx. */
+const noItNames = (s: string) => s.replace(/<div class="intimes[^]*?<\/div>/g, blk => blk.replace(/<b>([A-Za-z][^<]*)<\/b>/g, '$1'))
+const noItTime = (s: string) => noItNames(s).replace(/<b>(\d{3,4})(\s*[HLhl]?)<\/b>/g, (all, d, suf) => {
   const h = +d.slice(0, d.length - 2), m = +d.slice(-2)
   return h < 24 && m < 60 ? `<b>${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}${suf}</b>` : all
 })

@@ -33,3 +33,10 @@ A fresh security Opus and a fresh Fable read only the fixes, on `addde26286`, bl
 
 **Owed on fixes 5 to 7** (D4126): Astra inside its whole read, from 27 Dec; a fresh security Opus and a fresh Fable, once, on these three together with whatever Astra's reads bring, before his mark is written.
 **The score** (D4122): 5 both; 6 security alone; 7 Fable alone. Tokens: security 270k, Fable 293k.
+
+## The two extra seats and the last short read (chat 580, 24 Dec 26), and his session
+
+- **A second Opus (job 1) and a second Fable (job 4), in Astra's seats (D4531), on `addd7be177`:** nothing serious. The Opus found no fault; the browser probe it could not run was run by the host, 17 of 17. The Fable found one smaller, tests only: the check that the base values are let go could not fail. Mended (`f39f61aaef`): it asks the pin; with the release taken out 33 tests go red, where before none did.
+- **A fresh security Opus and a fresh Fable on fixes 5 to 7 and that mend, on `f39f61aaef`:** all hold, nothing serious. The same two smaller findings from both, each with a failing test: a binding saved by a clock that ran ahead can stop a good `bind` when its moment passes during the sign-in (the clock is read twice); and facts other than "made" that change between the table and the window (the pin, the binding, his "again", a value of his file) still open the window. Either wastes one sign-in, saves nothing wrong. **Left as they were on purpose,** so that his session ran only code that had been read; to be mended with whatever Astra brings.
+- **Not run by the host:** the two readers' proof tests; they are run when the mends are built.
+- **His session, 24 Dec, 17:05 to 17:26:** `STOPPED ACCOUNT C` (the third account not yet added), `DONE OK A`, `DONE OK B`, `DONE OK C`. The first real `bind` and `signin` against Microsoft, all as designed.

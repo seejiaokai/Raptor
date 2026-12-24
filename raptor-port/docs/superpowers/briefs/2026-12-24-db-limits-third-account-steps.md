@@ -1,5 +1,7 @@
 # His steps for the third test account — [DB-LIMITS-TEST] (chat 565, 24 Dec 26)
 
+**Done by him on 24 Dec 26 (chat 580).** What step 11 was there to find: renaming the User principal name in Entra moved the email with it. Two different names are no longer needed (D4534), so steps 1, 10 and 11 may be left out another time. His private file still refuses the same address twice: there the mailbox line takes the first name, which is still an address of that mailbox. If the two must ever differ at Microsoft: the Exchange admin centre, Recipients, Mailboxes, the person, "Manage email address types", make the first name the primary (not tried).
+
 By a fresh Opus from Microsoft's own pages. **He may do all fourteen steps now: his yes of 24 Dec 26 (D4522).** Not confirmed on Microsoft's pages, so step 11 checks it: that a rename in Entra leaves the mailbox address alone. Also not confirmed: the "Mail" tab's words, how long the mailbox takes, the "Email" label, Authenticator's iPhone buttons.
 
 ## Part A: his steps, the third test account

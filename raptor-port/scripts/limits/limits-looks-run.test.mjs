@@ -5,9 +5,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {id,mail,pair} from './fixtures.mjs'
 import {userRows} from './limits-live-standin.mjs'
-import {firstSettings,fingerprint} from './limits-lib.mjs'
+import {fingerprint} from './limits-lib.mjs'
 import {liveIO,lookVerdict} from './limits-live.mjs'
-import {code,moment,pinOf,setMark,today,world} from './limits-looks.test.mjs'
+import {code,letGo,moment,pinOf,setMark,today,world} from './limits-looks.test.mjs'
 import {typedRun as whole} from './limits-first-look-list.test.mjs'
 
 const who={UserId:id(10),OrganizationId:id(7)},place={TenantId:id(2),EnvironmentId:id(1),OrganizationId:id(7)}
@@ -42,19 +42,13 @@ const start=(change=nothing)=>{
 }
 const good='A enabled B enabled C enabled email file'
 const kept=w=>[w.store.get('base'),w.store.get('pins')]
-// However a look ends, the base values are let go: a changed file is refused again.
-function letGo({w},why='') {
-  const {PA_ADMIN_SIGNIN:name}=w.privateValues
-  w.privateValues.PA_ADMIN_SIGNIN=mail('another')
-  assert.equal(code(()=>firstSettings(w)),'BASE_CHANGED','the base values are let go '+why)
-  w.privateValues.PA_ADMIN_SIGNIN=name
-}
 // What he sees, the note, and what is saved: the last two only as the test says.
 function ends(x,lines,note,why) {
   assert.deepEqual([x.said,x.exit],[lines,lines[0].startsWith('DONE')?0:1],why)
   assert.deepEqual(x.note&&[x.note.letter,x.note.code,x.note.detail??undefined],note,why)
   assert.equal(x.w.store.get('lookAddress')??null,null,'nothing of an earlier pass is left')
-  letGo(x,why)
+  // However a look ends, the base values are let go.
+  letGo(x.w,why)
 }
 
 if(import.meta.main) {
@@ -464,7 +458,7 @@ test('Z15 two runs at once, each with its own store over one record: the one tha
     assert.deepEqual(second.said,['DONE OK A 0 results/'])
     assert.match(first.said.join(),/^STOPPED (?:FIRST_LOOK_CHANGED|BASE_CHANGED) A 0 results\/$/)
     assert.deepEqual([w.store.get('pins').saved>=moment(today+5000),w.store.get('base')],[true,pinOf(w.privateValues)])
-    letGo({w})
+    letGo(w)
   }
 })
 }

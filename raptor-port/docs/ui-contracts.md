@@ -723,7 +723,8 @@ W16, W12, W11).** "Never repaint under the caret" used to mean nothing was redra
 route that is a whole day. Now, after each commit: on the WEEK every changed block of every day is written except the
 one block (a `.dsec` section, the day head, the sign-off strip, the warnings box) that contains the caret
 (`dayswap.ts swapDayAround` — it hands back chunks that still describe what is on screen, so the ordinary paint writes
-the held block when the caret leaves; a change needing the whole day replaced waits whole); on the BOARD every panel
+the held block when the caret leaves; a change needing the whole day replaced waits whole; a wave just turned by its title
+is the one exception, drawn round the box: "The page at once", below); on the BOARD every panel
 but the caret's own (`SchedBoard.tsx`), and inside the day's own panel every section but the caret's — the day bar and
 each section are its blocks (since 25 Nov 26 — `dayswap.ts swapKidsAround`; `[UI-SLEEK-PASS]` round 4's leftovers (4):
 an input's start typed under Personal Inputs, the caret Tabbed on to its End box, left the Board's own Ground Programme
@@ -768,6 +769,30 @@ Mounted wiring/caret/commit/break regressions: `schedule-tab.test.tsx`; native b
 order/no-op/boundary/change checks: `e2e/schedule-tab.spec.ts`. Physical Safari keyboard
 behaviour is not proved by Chromium phone emulation.
 
+**A title typed over a wave's title on Edit Schedule turns the wave (D4459, 23 Dec 26; `ui/turnwave.ts`, the one body with
+the board's title list).** The `wl:` box asks `typedTitle` before `txtSet`: exactly SC, AVALON or BB, in capitals or not,
+makes it that standby wave and the box then reads it in capitals; a title holding the whole word WAVE, and none of SC, AVALON,
+BB, typed over a standby wave makes it a flying one, in his words; any other title (`SC 1`, nothing) is only its name. The
+words the box already showed never turn a wave. Crew, times, Traffic and In-time lines stay; the lines are hidden meanwhile
+(D4425, D4461). One mark (`wl:`), one history line by the names, one Undo; a flying wave already named SC reads the same before
+and after, so its line says the tag that comes beside the name, `SC · standalone`. A night wave turned by either door keeps
+that (`wasNight`), through a change of kind too, and is a night wave again once a flying title is typed back; a flying title
+picked on the board's list sets night by the title picked, as before, and the mark goes.
+**The page at once, and the caret (24 Dec 26, the first walk's find):** nothing is redrawn as the box is left. Tab and
+Shift+Tab (`schedule-tab.ts`) redraw once the box is saved and go on from the title as the page then stands. By a press or a
+phone's own next key straight into another box, the turned wave is drawn once the press has landed (`textedit.ts drawTurned`:
+the mouse or finger lifted and the focus arrived, never before), ROUND the box that has the caret (`dayswap.ts writeRound`,
+called by `EditWeek.tsx`): that box is the same element throughout, so the caret, letters picked out or half composed and a
+phone's keys stay, nothing typed is lost, and it keeps its place on screen (`holdingPlace`). Only a turn does this: after an
+ordinary edit the block with the caret still waits (above). Until it is drawn, what goes with the turn is refused: on a standby
+wave an In-time line, the stores, the area and its times take no caret and their leaving writes nothing, a line's ✕, "+ In-time"
+and Traffic do nothing, and the faint suggested time in an empty B or R box is not put in (`interactions.ts placeSuggestion`: a
+time there would make the standby wave fly, D1039, D1045).
+The Traffic window closes when an Undo or a Redo turns its wave into a standby one (`Modals.tsx airGo`).
+The window left with such a title half typed turns nothing until the box is left. Pins: `ui/titleturn.test.tsx`,
+`ui/titleturn-day.test.tsx`, `ui/titleturn-press.test.tsx`, `ui/titleturn-reload.test.ts`, `ui/dayswap.test.ts`; in a browser
+`e2e/schedule-tab.spec.ts` ("a wave turned by its title…").
+
 Most strings commit through `[data-txt]` → `txtSet` (the funnel). FOUR
 fields live outside that grammar and each need their own focusout branch —
 all four were missed in the port at some point and silently discarded
@@ -806,13 +831,15 @@ a real edit still commits, and an emptied cell still stores the blank.
 
 ## In-time lines: added and removed per wave (owner, 21 Aug 26)
 
-**The time the app uses is bold, wherever it stands (D4423, 23 Dec 26; the drawings: `docs/mock/2026-12-23-intime-bold/`).** `ui/html.ts intimeLineHTML`
-asks the one reader (`engine/reporting.ts intimeClock`), never a pattern of its own: of two times the one used, its H or L with
-it; a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
+**The time the app uses is bold, wherever it stands, and the formations it applies to with it (D4423, D4460, D4463, 23 Dec 26; the drawings:
+`docs/mock/2026-12-23-intime-bold/`, `docs/mock/2026-12-23-intime-one-rule/`).** Every name of the line, wherever it stands; a whole wave's line, its
+time alone; a line that gives no in-time, nothing, so a mistyped name stays plain. `ui/html.ts intimeLineHTML`
+asks the one reader (`readLine`, `engine/intimeread.ts` by way of `engine/reporting.ts`), never a pattern of its own: of two times the one used, its H or L with
+it, and both in a row read as two lines (D4444); a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
 amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
 draws no In-time lines). A wave turned SC, AVALON or BB does not draw its old lines at all (D4425); `itMarks` compares the words shown,
 never the bold, so turning a wave marks no line as changed. It comes once the box is left: a time being typed is plain, and
-letters typed straight after a bold time look bold until then. The markup holds a tag in the middle of a line: read a box by `boxLines`, never by its first text node.
+letters typed straight after a bold time or name look bold until then. The markup holds tags at the start and in the middle of a line: read a box by `boxLines`, never by its first text node. Pins: `ui/intimelook.test.tsx`, `ui/intimesplit.test.tsx`.
 
 **The order: dragged on the Scheduler Board, sorted by time (D593, D594 — built 19 Oct 26, `[INTIME-LINES-DRAG]`).** A
 standby wave's lines, hidden, are left alone (D4425). On the
@@ -895,18 +922,23 @@ the read-only compare needed nothing).
 per-line editor, add/delete doors and string storage remain. Both flying-wave
 add buttons and the board's derived header now say **In-time / Rally**.
 Formation names select scope; no person/role targeting or compulsory delimiter
-is added. Remarks remain free text. The engine's first-valid clock and separate
+is added. Remarks remain free text. The engine's one reading of a line and the
 IN/RALLY scope precedence are documented in `engine-rules.md`.
 
 An editable block has one empty-when-clear `reporting-feedback` status span.
 **Each distinct sentence in it is said once (owner D1648, 5 Nov 26):** every writer — the builder (`html.ts intimesInner`),
 the refresh (`refreshWaveReports`) and the line typed and committed (`textedit.ts`) — reads one body, `html.ts
-reportNote`, which joins the wave's issues with each message once, in the order met; a wave of several unnamed lines and an
+reportNote`, which joins the wave's issues with each message once, in the order met, each on a line of its own (D4552; the style's `white-space:pre-line` keeps the break); a wave of several unnamed lines and an
 unreadable whole-wave clock no longer repeats it once a line. The day's issues list keeps one issue a line. Pinned by
 `ui/reportnote.test.tsx` (with the refresh's own test, [WINDOWS-KEEP-KEYS]'s "AB-F2").
 The document input listener previews the active line in a cloned wave only:
 it updates this span, without storing, marking history, repainting the week
-or moving the caret. It names an actual wrong pair while typing. Blur/Enter
+or moving the caret. It names an actual wrong pair while typing. **The box being typed in is otherwise quiet (D4462, 23 Dec 26;
+`html.ts typingNote`):** of its own notes only a time tried and not read shows; no in-time found, and more than 8 hours before
+take-off (the issue's `waits`), come once the box is left. Every other line keeps the note the saved wave gives it, in its own
+number. A box only entered keeps the note it has; the line "+ In-time" has just made is quiet until its box is left; the
+window left is not the box left, and two lines typed in one row (D4444) are not saved then, as two rows are not. The warning
+list and the puck marks read what is saved, so they never wait. Pins: `ui/intimequiet.test.tsx`. Blur/Enter
 commit through the existing writer; Escape, deletion and a no-op restore the
 feedback from saved content. Draft conflicts remain saveable; **D509 supersedes
 the timing refusal:** first publish, AL and correcting reissue remain allowed
@@ -1086,7 +1118,7 @@ The add button preserves an existing resolved report; otherwise earliest
 uncancelled valid take-off minus reportLead supplies its clock. Its words are
 reportText, beside the nominal time in Logic, max60 characters, escaped as
 literal text. CR/LF becomes spaces, trim/cap applies, blank restores the standard.
-The first clock wins if words include another clock. Only admins edit this
+The time that opens the line wins if words include another clock (D4445). Only admins edit this
 setting; existing settings reset, persistence, snapshot/export and Undo apply.
 Existing reporting strings never change when either default changes.
 
@@ -1132,15 +1164,25 @@ below, this wins; they are kept for their history and marked.**
   0 as every other short line (D3065; it was 1px at −1). A typed-name sim row's emptied seat:
   the week's small place after the name on the board too (D3011). A deleted row: no mark (D3012). None in the board's
   OIL view (D3019). `html.ts goneAttr`, `goneTail`, `rowGone`, `goneSpots`, `storesGone`.
-- **A request filed after publishing:** while waiting, its name's words in the amendment's colour with the dotted line
+- **A request filed or changed after publishing:** while waiting, its name's words in the amendment's colour with the dotted line
   on Edit Schedule and View-only Sched's working copy alike, on its Unavailable row as on a Ground Programme row (D3063 —
   Edit Schedule's name is a button, coloured by `button.ntx.inpedit[data-aln]`); on the board the dotted line under its
-  words, the pill keeping its colours (D2981); once out, marked as any change of the amendment that carried it (D3013, narrowing D1784 —
-  `publish.ts inpAlAttr`, `html.ts unavMarkAtt`): on the board the pill keeps its colours with the solid line while
+  words, the pill keeping its colours (D2981); once out, marked as any change of its amendment (D3013, narrowing D1784 —
+  `html.ts unavMarkAtt`): on the board the pill keeps its colours with the solid line while
   newest, and once older its words take the colour, no line, the pill keeping its own ground and edge (D3060 —
-  `.sbi-ty[data-alc][data-alo]`). A record replaced since by an identical one (a Leave War re-file,
-  `inputs.ts frozenInputMatch`'s `same`) keeps the mark on the working face through the pair; a re-file a later
-  amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
+  `.sbi-ty[data-alc][data-alo]`). **Which row, waiting and once out:** if, and only if, that person's own row
+  is new or reads differently (D4498): one person's change in a shared input marks that person's row alone, a shared
+  remark changed for everyone marks every row. One comparison, by what a row shows, one
+  person at a time (`inputs.ts unavRowKey`), never by an input's id: dotted where the day now holds more rows reading so
+  than its current version (`publish.ts unavRowWaits`); once out, the last amendment whose version held more than the one
+  before it (`publish.ts inpAlAttr`). A leave the Leave War filed again under a new id keeps its mark. A change may be
+  counted and mark no row (D4498, D3012, D2971) — it stays in the list behind "N pending", and "Changed in" lists its
+  amendment: a person taken out, a person given an input of their own that reads the same that day, a person moved between
+  two inputs that read alike, an overseas duty rejected and put back, "information only" put on (this row never draws it), a
+  second space typed between two words. Where a version cannot be read, no row keeps a mark from before that gap, and the
+  first input change right after it marks none (one of its two sides is that version); later ones mark as ever. Two rows
+  of one person that read exactly alike, the second added since, are both marked (a reading, open: D4498's row). Pins
+  `ui/sharedinputmark.test.tsx`.
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
   on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
   **Inside the window each changed line is marked too (his D3279, 4 Dec 26, restating D3278 — `engine/trafficmarks.ts`,
@@ -4521,6 +4563,14 @@ warning's own day keeps it lit, and **opening** the board (`SBDAY` null →
 `n`) never touches a week-set focus at all — that path is what lets a
 week-wide warning survive the board opening on some other day.
 
+**A focus is not carried to a page that does not show its line (24 Dec 26, D4476; `view.ts shownFocus`).** The three
+notes about how an In-time line is typed are on Edit Schedule and the board alone, so one pressed there is no focus on
+View-only Sched, for an admin, in his member view, on an issued day or its Working draft: nothing is lit or greyed for it,
+no line there wears its mark, and no `✕ Clear focus` is offered. An open day list still lights its own men, as it does
+with nothing pressed. `WFOCUS` is kept, so back on Edit Schedule the note is still pressed, as any warning is. Every
+reader that lights, greys, marks a line or offers the way out asks `shownFocus()`, never `WFOCUS`. Any other warning's
+focus is carried as before. Pinned: `ui/intimehide.test.tsx`.
+
 ## The B box, and the suggestion above it (owner, 6 Aug 26)
 
 The brief time is typed per formation (`f.br`, key `ff:di.gi.li.br`) on the
@@ -5516,7 +5566,9 @@ header keeps its true count" — and the D469 / D471 / D472 / D475 note that sto
     reads "N pending", the four sign-offs fall, the To go out list names it ("Warning · … flagged → hidden") — and the
     published face keeps the flag until that amendment is out; then it strikes the line and drops the flag. Each
     version keeps the hides it went out with, and a look at an older version shows ITS hides. "Load onto working copy"
-    puts the day's hides back to the loaded version's.
+    puts the day's hides back to the loaded version's. Hiding one of the
+    three notes about how an In-time line is typed makes nothing pending, leaves the sign-offs, and a load leaves it as it is
+    (D4478): the published face never shows those notes (D4476). Every other hide waits.
     **Its To go out line says who hid it and when** (D99 — read from the change history's own line for it,
     `pendlist.ts pendItemWords`; Fable's final read). **A tap on its To go out line opens the day's list on that warning's line** (D99; the item carries `warnline:<the
     hide key>`, `interactions.ts jumpToChange` → `jumpToWarnLine`): the list opened (the board's fold too, on a phone),
@@ -6181,6 +6233,7 @@ everyone, every scheduler and member, kept across a reload, a sign-out and a wee
 registry below goes. The chip, the tap to drop and to restore, and the admin-only write stay. BUILT 3 Nov 26: the drop is the input's own `lateOff`, written by its own command `inputs.lateOff` (one Undo step, a line in the change history "· LATE mark: shown → hidden"); it stamps no change time and is no field the published-day comparison reads, and every surface reads it from the live record by id (`state/view.ts lateShown`).]*
 
 *[NARROWED 3 Nov 26 by D1620: a member's own later change of his input — a save from its window, or a person he adds, the same day too — takes the drop off in the same change, so LATE shows again if that change is late; a scheduler's change, a medical that cuts his leave, an OIL answer alone and a document added keep it. The commit gate lets a member clear it only in a save that stamps his input anew (its change date or time, or a person's own date), never in one that takes him out of it, and never set it.]*
+*[D4494, 24 Dec 26: taking someone off is never a late change — a dropped mark stays dropped and an input filed on time stays on time, as built; a save that also adds someone or changes the input is judged by D1620 for that part (the agent's reading).]*
 *[D1621, 3 Nov 26: on a day already published the drop leaves the issued schedule at once — nothing reads pending, the four sign-offs stay; unlike a hidden warning it does not wait for the next amendment (D471).]*
 
 - **The chip rides the ITEM cell of a live board input row**, on BOTH the
@@ -9447,8 +9500,8 @@ above with these — it is left as written:*
   whoever filed it; or its FILER (`filedForOther`) — the members' switch on, a kind a member may file for others, and
   everyone else in it put in by him (`allPutBy`). Its filer is to keep changing and deleting it after a scheduler has
   put someone in beside others, a member's delete first warning him who it removes, with a "take only me out" choice,
-  a scheduler's delete naming them too, and every scheduler in the squadron told once a member has deleted it (D4239, D4347, to build — until then the app keeps the old rule: from then on changing it for
-  everyone is the scheduler's, D755 (3)). An input for several people, or for ALL AVAIL, is nobody's own.*
+  a scheduler's delete naming them too, and every scheduler in the squadron but the one who pressed Delete told once anyone has deleted it (D4239, D4347, D4490, to build — until then the app keeps the old rule: from then on changing it for
+  everyone is the scheduler's, D755 (3)). He is to stay its filer after taking himself out (D4492, to build). An input for several people, or for ALL AVAIL, is nobody's own.*
 - *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
   ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
@@ -10355,6 +10408,8 @@ a flex sibling and squeezed in beside the number it explains.
   `enteredAt`; D200 (2)). A negative OIL entry is a correction. The war stores no award; the schedule's own credit stays
   the war's record (`oil: 'auto'`). A stored war record in the old `manual` shape is demo data, DROPPED on read, never
   converted and never allowed to break a load (D401 — `warrecs.ts isRetiredAward`).
+- **To someone deleted from the app (D4491, 24 Dec 26, to build):** only on days before the delete. Given to several at once,
+  everyone else gets theirs, the window closes and a note names who was left out and for which days, with Undo for all of it.
 - **On the grid (D402).** Every award is drawn on its date as FO (a day or more) or HO (half a day) — the label follows
   the amount; the AMOUNT is the worth everywhere (`merge.ts` award index, `warrecs.ts awardContrib`). A tracker credit
   dated in no war shows on no cell; a correction is never drawn. Several awards may share a day (two tracker credits on
@@ -10975,7 +11030,9 @@ own rows are unchanged.
   last-end across the whole day including the gaps, so a man on four rows that all
   counted still shows one full day, four times. What changed is WHERE it is drawn. It
   is withheld on any row that gave him nothing — an ⓘ info-only row, an event switched
-  off, a man the scheduler denied, a row with no written times. Green now means "this
+  off, a man the scheduler denied, a row with no written times. (D4497, 24 Dec 26: for a man on both MAIN and SPARE of one
+  shift the two are one event, so his SPARE standing by wears the edge his MAIN earns; his cancelled SPARE row is to wear
+  none, not built.) Green now means "this
   row counted towards his day", which is what the mode already says when a puck is
   tapped off. The owner asked for this on being shown an ⓘ row wearing a bar: *"I
   thought the green should show for individual pucks on individual events?"* The
@@ -12191,6 +12248,15 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   *(Since the one-rule build, 12 Oct 26 — D756: an input of several is ONE record, so its filing, a change to what it
   says and its delete are ONE line, written by `state/changelines.ts` under its first person; one line a person put in
   or taken out is written beside it, filed under that person (his callsign, the input and its dates, then "· added" or "· taken out").
+  A tap on that line goes to that person's own row in the input. Where the input no longer holds them, or is gone, it goes
+  to where their part is now: the input of their own that the same step filed, followed by its id through whatever was done
+  to it since (shared, cut out again, re-dated, its kind changed), read off the change history and never by the moment of
+  filing; and only on a day the line is about, the day looked at first. With no part of theirs standing on such a day (taken
+  out through the window, their input deleted or moved off, another squadron in view), two that nothing tells apart (deleted
+  while in two shared duties over the same days) or no step on the line to follow (two rare limits left in: [CUT-OUT-TAP-LIMITS]),
+  under Unavailable the line is no button; an input on the Ground Programme or under Personal Inputs is one row for
+  everyone, and the line still goes to it (`changesjump.ts jumpOf`, `partsNow`; 24 Dec 26, pinned in
+  `ui/sharedinputmark.test.tsx`).
   `grp` is not written any more; a stored line that carries it — made before the build — still groups in the window,
   read only. A scheduler's mark is the input's own line too: "… · CX: not cancelled → cancelled — WX", "· red box",
   "· information only" (D760).)*
@@ -12925,8 +12991,8 @@ it (D1424, D1495); the groups, branches and readers: `raptor-port/docs/superpowe
 - **D1782** — OIL Earn's day button is the slider switch "No OIL earned", cyan when on; the refusal words of D845 stay.
 - **D1783** — in OIL Earn a tap on a puck that cannot earn picks nothing; the plain passing note says "Nothing changed for
   <callsign>." and the reason.
-- **D1784** — an input filed after publishing wears the waiting mark on its Unavailable row too, as on Ground Programme. Narrowed 30 Nov 26 by D3013: once [AL-LOOK] is built, after its amendment goes out the row is marked as any change of that amendment (no longer bare).
-  Built (chat 13): `engine/publish.ts pendingInputIds` (the list the count reads), `ui/html.ts unavPendAtt` on the week's and the board's (`board-html.ts sbInpRow`) Unavailable name, drawn by `scheduler/04-pucks-sections.css`; pins `ui/unavmark.test.tsx`.
+- **D1784** — an input filed after publishing wears the waiting mark on its Unavailable row too, as on Ground Programme. Narrowed 30 Nov 26 by D3013: once [AL-LOOK] is built, after its amendment goes out the row is marked as any change of that amendment (no longer bare). Replaced 24 Dec 26 by D4498: on a published day an Unavailable row is marked if, and only if, that person's own row is new or reads differently — dotted while it waits, then as any change of the amendment that carried it; people of a shared input whose rows read as before are not marked (above, "A request filed or changed after publishing").
+  Built (chat 13; chat 569): `engine/publish.ts unavRowWaits`, `ui/html.ts unavPendAtt` on the week's and the board's (`board-html.ts sbInpRow`) Unavailable name, drawn by `scheduler/04-pucks-sections.css`; pins `ui/unavmark.test.tsx`, `ui/sharedinputmark.test.tsx`.
 - **D1785** — an unreadable week's notice and refusal words, the refusal in the grey "Blocked:" note.
   Built (chat 13): `engine/quarantine.ts weekLockReason`; the notice `ui/html.ts quarantineNote` (the week and the board); the refusal `engine/publish.ts lockedWeekNote` / `lockedDayNote`, at every door that refused a locked week; pins `engine/lockednote.test.ts`, `state/quarantine-funnel.test.ts`, `ui/html.test.ts`.
 - **D1787** — the desktop Inputs list's "+ Input" at its row's right end; the list makes room for the window from about

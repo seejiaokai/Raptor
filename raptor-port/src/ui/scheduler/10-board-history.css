@@ -381,6 +381,8 @@ body:not(.tdrag) .sb-slot.empty:hover{border-color:var(--accent);color:var(--acc
 .satag{font-family:'Barlow Condensed','Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.07em;
   font-size:9px;font-weight:800;color:var(--san);border:1px solid rgba(178,77,234,.45);
   background:rgba(178,77,234,.10);border-radius:5px;padding:1px 6px;margin-left:8px;white-space:nowrap}
+/* on a phone the label is just "STANDALONE", on the title's row (owner D4475) */
+@media screen and (max-width:620px){.satag .sa-checks{display:none}}
 .acrow.spare .puck,.form .spare .puck{opacity:.82}
 /* MAIN / SPARE on a standalone line is GHOST TEXT in the remarks cell now
    (owner, 10 Aug 26) — it was a solid/dashed chip sitting beside the remark,

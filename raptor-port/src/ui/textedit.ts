@@ -3,16 +3,19 @@
    funnel), Enter commits everywhere (including sim notes), Escape restores
    the model value, and contenteditable drift is healed in place from the
    model rather than by a rebuild. */
+// eslint-disable-next-line react-doctor/no-flush-sync -- a turned wave is drawn whole before a next press can begin, as Tab's redraw is (drawTurned, below); no view transition is used here
+import { flushSync } from 'react-dom'
 import { DAYS } from '../engine/data'
-import { txtGet, txtSet, TIME_TXT } from '../engine/slots'
+import { txtGet, txtSet, noteChange, TIME_TXT } from '../engine/slots'
 import { inpById, inpTimeText, remarksTyped } from '../engine/inputs'
 import { iuParts } from '../engine/keys'
 import { setInpField, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
+import { turnWave, typedTitle } from './turnwave'
 import { markEdit, markInTimes } from '../engine/publish'
 import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
-import { reportingLinesTyped } from '../engine/reporting'
+import { callsignsOf, reportingLinesTyped } from '../engine/reporting'
 import { storesText } from '../engine/stores'
 import { validate } from '../engine/validate'
 import { afterSchedMutate } from '../state/view'
@@ -20,10 +23,11 @@ import * as view from '../state/view'
 import { notify } from '../state/store'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { canEditSched } from '../state/auth'
+import { isStandalone } from '../engine/waves'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
-import { fmtTxt, intimeLineHTML, intimeBoxHTML, areaText, atimeText, boxText, reportNote } from './html'
+import { fmtTxt, intimeLineHTML, intimeBoxHTML, areaText, atimeText, boxText, reportNote, typingNote } from './html'
 import { fmtHM } from '../engine/time'
 import { routeScheduleTab } from './schedule-tab'
 
@@ -71,7 +75,8 @@ function boxLines(box: Node): string[] {
   walk(box)
   return s.split('\n').map(x => x.trim()).filter(Boolean)
 }
-const itLines = (box: Node, w: any) => reportingLinesTyped(boxLines(box), w)
+/* `was`: the line as stored — a box left as it was is never cut (reportingLinesTyped) */
+const itLines = (box: Node, w: any, was: any) => reportingLinesTyped(boxLines(box), w, was)
 
 /* A PASTE INTO AN IN-TIME LINE BRINGS ITS PLAIN WORDS AND NOTHING ELSE (D4318; the redesign of 23 Dec 26). The box took
    whatever markup came and guessed its lines from it: a time with one figure in colour was cut in two, two lines copied off
@@ -127,17 +132,22 @@ export function intimePressed(di: number, gi: number, ix: number, typing: Elemen
 }
 
 /* D502: preview the active text without writing a keystroke to history or
-   repainting the editable span. The ordinary blur/Enter path still commits. */
+   repainting the editable span. The ordinary blur/Enter path still commits.
+   The box typed in is quiet but for what is told at once (D4462, html.ts typingNote); a box only entered keeps the note it has.
+   Its words are plain while he types (D4460: bold once the box is left): a browser puts letters typed over a bold name in that
+   bold, so the line is marked and the stylesheet draws it plain. */
 export function routeReportingInput(e:Event){
-  if(!canEditSched())return;
-  const target=e.target as HTMLElement;
-  const line=target?.closest?.('[data-itline]') as HTMLElement|null;
-  if(!line)return;
+  const line=(e.target as HTMLElement)?.closest?.('[data-itline]') as HTMLElement|null;
+  if(line)line.dataset.typed='1';
+  noteWhileTyping(line);
+}
+/* also for the line "+ In-time" has just made, whose box is entered and not yet left (ui/interactions.ts) */
+export function noteWhileTyping(line:HTMLElement|null){
+  if(!line||!canEditSched())return;
   const [di,gi,ix]=line.dataset.itline!.split('|').map(Number);
   const w=DAYS[di]?.waves?.[gi], feedback=line.closest('.intimes')?.querySelector('[data-reporting-feedback]');
   if(!w||!feedback)return;
-  const intimes=[...(w.intimes||[])];intimes.splice(ix,1,...itLines(line,w));
-  feedback.textContent=reportNote({...w,intimes},gi);
+  feedback.textContent=typingNote(w,gi!,di!,ix!,itLines(line,w,(w.intimes||[])[ix]));
 }
 
 /* [ARCH-STACK] f/u#1 (F-05): a text mutation records SYNCHRONOUSLY through a
@@ -182,13 +192,41 @@ const textBoxOf = (t: any): HTMLElement | null => {
    all seven days for nothing (docs/performance.md — a gesture that only moves the view never notifies). */
 export const CARET_GONE = 'raptor-caret-gone'
 let PRESSING = false
-const letGo = () => { if (ARRIVING && document.activeElement !== ARRIVING) { ARRIVING = null; document.dispatchEvent(new Event(CARET_GONE)) } }
+const letGo = () => { if (ARRIVING && document.activeElement !== ARRIVING) { ARRIVING = null; document.dispatchEvent(new Event(CARET_GONE)); turnedSoon() } }
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', e => { PRESSING = true; const b = textBoxOf(e.target); if (b && document.activeElement !== b) ARRIVING = b }, true)
-  document.addEventListener('pointercancel', () => { PRESSING = false; letGo() }, true)
+  document.addEventListener('pointercancel', () => { PRESSING = false; letGo(); turnedSoon() }, true)
   /* a finger's lift and the mouse-style events that then move the focus come as separate steps (the walk's phone board,
      19 Oct 26): let go of the box only well after a touch, at once after a mouse */
-  document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
+  document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; turnedSoon(); if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
+}
+
+/* A TITLE HAS TURNED ITS WAVE AND THE CARET WENT STRAIGHT ON TO ANOTHER BOX (owner D4459, D4425; the first walk of the typed
+   title, 24 Dec 26). An ordinary edit's block waits until the caret has left it (txtCommit); the old wave would stand there
+   with its In-time lines, Traffic and headings, though the wave is saved turned. So the week is drawn now, round the box
+   he is in (EditWeek.tsx, dayswap.ts writeRound). NEVER WHILE A PRESS IS ON ITS WAY: things moving under a finger or a held
+   mouse would land the press on another box, or pick out other letters. It is asked again as the press is lifted or
+   cancelled and as the focus arrives. With no box holding the caret the ordinary redraw has done it. */
+let TURNED = false, ROUND = false
+/** is the week being drawn round the box that has the caret? */
+export const drawingRound = () => ROUND
+const turnedSoon = () => { if (TURNED) setTimeout(drawTurned, 0) }
+function drawTurned() {
+  const to = arriving()
+  if (!TURNED || PRESSING || (to && document.activeElement !== to)) return
+  TURNED = false
+  if (!editingText()) return
+  ROUND = true
+  try { flushSync(() => notify()) } finally { ROUND = false }
+}
+/* A BOX ONLY A FLYING WAVE HAS — its In-time lines, the stores, the area and its times — on a wave its title has just turned
+   standby, still drawn for a moment. It takes no caret and its leaving writes nothing, or he would type into what is no
+   longer shown (D4425). */
+const FLYING_ONLY = '[data-itline],[data-bombs],[data-area],[data-atime]'
+const goneWithTurn = (t: HTMLElement | null) => {
+  const d = (t?.closest?.(FLYING_ONLY) as HTMLElement | null)?.dataset
+  const [di, gi] = String(d?.itline ?? d?.bombs ?? d?.area ?? d?.atime ?? '').split(/[|.]/)
+  return !!gi && isStandalone(DAYS[+di!]?.waves?.[+gi])
 }
 
 /* A CONTROL PRESSED WITH THE CARET IN A SCHEDULE BOX: THE BOX IS LEFT AT THE CLICK, THEN THE CONTROL ACTS, ALL IN ONE TURN
@@ -273,7 +311,7 @@ function boxLeft(e: FocusEvent) {
      check at the top closes all five without scattering it across branches. */
   if (!canEditSched()) return
   const t = e.target as HTMLElement
-  if (!t || !t.closest) return
+  if (!t || !t.closest || goneWithTurn(t)) return
   const tx = t.closest('[data-txt]') as HTMLElement | null
   if (tx) {
     const p = tx.dataset.txt!
@@ -307,6 +345,27 @@ function boxLeft(e: FocusEvent) {
         if (sib && sib.isConnected && document.activeElement !== sib) { const o = boxText(op); heal(sib, fmtTxt(o)) }
       }
       return
+    }
+    /* A WAVE'S TITLE CAN TURN THE WAVE (owner D4459; ui/turnwave.ts), so it is asked before the funnel, which only renames.
+       The mark and the history line are the funnel's own, by the names before and after. The window left with such a title
+       half typed (SC, on the way to SC 1) turns nothing yet: it waits, as two In-time lines do (AWAY, above). */
+    if (p.startsWith('wl:')) {
+      const [di, gi] = p.slice(3).split('.'), w = DAYS[+di!]?.waves?.[+gi!]
+      const title = String(tx.textContent || '').replace(/\s+/g, ' ').trim(), does = w ? typedTitle(w, title) : 'name'
+      if (does === 'turn' && document.activeElement === tx) { AWAY = { el: tx, saved: false }; return }
+      if (does !== 'name') {
+        if (does === 'turn') {
+          const was = txtGet(p)
+          turnWave(w, title, true)
+          /* a flying wave already named SC: the name is the same before and after, and what he sees come is the tag beside it
+             (html.ts satag), so the history says that — it had no line at all */
+          const now = txtGet(p); noteChange(p, was, now === was ? `${now} · standalone` : now)
+          commitText(p, () => markEdit()); txtCommit()
+          TURNED = true; turnedSoon()
+        }
+        if (document.activeElement !== tx) heal(tx, txtGet(p))
+        return
+      }
     }
     /* the box left shows the time as saved ([BOARD-TAB-FOLD]'s week half, 20 Oct 26): "0610" typed and left by Tab is
        saved 06:10, but txtCommit's repaint waits while the caret is in another box, so the box kept reading "0610" until
@@ -377,12 +436,13 @@ function boxLeft(e: FocusEvent) {
     const lines = w.intimes || []
     if (lines[ix] == null) return              // deleted or undone from under the caret
     /* the fold gives every typed time the colon (0900H → 09:00H) while leaving
-       the rest of the prose as typed — intimeFold shares intimeTime's grammar,
+       the rest of the prose as typed — intimeFold shares the reader's grammar,
        so it can only reformat a token the reader already understood */
-    const typed = itLines(il, w).map(x => intimeFold(x)), nv = typed[0] || ''
-    /* the window was left, not the box (AWAY, above): one row of words is saved as ever; more, or none in a box cleared to
-       be typed again, are still being typed (RU's time to come), and wait for the box to be left */
-    const away = document.activeElement === il, one = boxLines(il).length === 1
+    const css = callsignsOf(w), typed = itLines(il, w, lines[ix]).map(x => intimeFold(x, css)), nv = typed[0] || ''
+    /* the window was left, not the box (AWAY, above): one row of words is saved as ever; more, one that cuts in two (D4444)
+       among them, or none in a box cleared to be typed again, are still being typed (RU's time to come), and wait for the
+       box to be left. So do its notes (D4462): the one he has as he types stays */
+    const away = document.activeElement === il, one = typed.length === 1 && boxLines(il).length === 1
     AWAY = away ? { el: il, saved: one } : null
     if (away && !one) return
     /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
@@ -410,7 +470,7 @@ function boxLeft(e: FocusEvent) {
         il.remove()
       }
       readdress()
-      if(feedback)feedback.textContent=reportNote(w,+gi!)
+      if(feedback)feedback.textContent=reportNote(w,+gi!,+di!)
       txtCommit()
       return
     }
@@ -420,20 +480,21 @@ function boxLeft(e: FocusEvent) {
        string, same meaning. Writing it would mint an amendment on a published
        day for a tab-through. Only a difference that survives folding BOTH
        sides is a real edit. */
-    if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix]))) {
+    if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix], css))) {
       w.intimes = lines.flatMap((v: any, i: number) => i === ix ? typed : [v])
       commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       txtCommit()
     }
-    const want = intimeLineHTML(nv); if (!away && !sameInner(il, want)) il.innerHTML = want
+    const want = intimeLineHTML(nv, css); if (!away && !sameInner(il, want)) il.innerHTML = want
+    if (!away) delete il.dataset.typed
     /* D4318: the lines split off go in under it NOW — the repaint waits while the caret is in another box */
     if (typed.length > 1) {
       const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)
-      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(x, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
+      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(x, css, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
       readdress()
     }
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
-    if(feedback)feedback.textContent=reportNote(w,+gi!)
+    if(feedback&&!away)feedback.textContent=reportNote(w,+gi!,+di!)
     return
   }
   /* the typed stores text ("bombs…") — opts.bombs lives outside the txt-key
@@ -532,7 +593,7 @@ function refreshTextDestination(el: HTMLElement) {
     const w = DAYS[di]?.waves?.[gi]
     value = w?.intimes?.[ix]
     /* only when it differs: a rewrite moves the caret, and a click's own caret must stay where he put it */
-    const want = intimeLineHTML(value == null ? '' : value)
+    const want = intimeLineHTML(value == null ? '' : value, callsignsOf(w))
     if (!sameInner(el, want)) el.innerHTML = want
     return
   } else {
@@ -557,6 +618,7 @@ function refreshTextDestination(el: HTMLElement) {
 const ARRIVALS = '[data-txt],[data-bfld],[data-inp],[data-ifld],[data-itline],[data-bombs],[data-area],[data-atime]'
 export function routeFocusIn(e: FocusEvent) {
   ARRIVING = null
+  turnedSoon()
   const t = e.target as HTMLElement
   const el = t && t.closest ? t.closest(ARRIVALS) as HTMLElement | null : null
   /* back from another window, still in the box he was typing in: his words and his caret stay as they are. Words not saved
@@ -564,6 +626,7 @@ export function routeFocusIn(e: FocusEvent) {
   const back = AWAY && el === AWAY.el ? AWAY : null
   AWAY = null
   if (back && !back.saved) return
+  if (el && goneWithTurn(el)) { ENTERED = null; el.blur(); return }   // whatever brought the caret there
   const same = !!back && ENTERED?.unit === UNIT
   /* the squadron whose schedule is in view as the box (or a sign-off list) takes the caret — enteredOnAnother, above */
   ENTERED = t ? { el: el ?? t, unit: UNIT, text: '' } : null
@@ -646,7 +709,7 @@ export function routeKeyDown(e: KeyboardEvent) {
       e.preventDefault()
       const [di, gi, ix] = il.dataset.itline!.split('|')
       const w = DAYS[+di!].waves[+gi!], v = (w.intimes || [])[+ix!]
-      il.innerHTML = intimeLineHTML(v == null ? '' : v)
+      il.innerHTML = intimeLineHTML(v == null ? '' : v, callsignsOf(w))
       il.blur()
     }
     return

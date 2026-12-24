@@ -7,10 +7,12 @@
    no new look: the mark is the attribute pair every other waiting change carries (` data-alp="1" data-aln="<n>"`, n the
    amendment it will go out as — engine/publish.ts nextSeq), and the stylesheet draws it.
 
-   The mark and the day's count read ONE list (engine/publish.ts dayPendingItems, through pendingInputIds), so every
-   input the count names wears it: a leave filed since, one whose details changed, one re-dated onto the day, a request
-   moved off the Ground Programme under Unavailable ("→ Unavail", an Other's "Goes to"), a man split out of a shared
-   input (his own new record), both inputs of a man moved between two, and a man's record replaced by another of his.
+   Which row (his D4498, 24 Dec 26, "A: only Hex's row"): one that is new or reads differently — a leave filed since, one
+   whose details changed, one re-dated onto the day, a request moved off the Ground Programme under Unavailable
+   ("→ Unavail", an Other's "Goes to"), a man's record replaced by another of his; of a shared input one man was split out
+   of, or two a man moved between, his row alone. Asked of what the row says (engine/publish.ts unavRowWaits), not of the
+   list the day's count reads, which some cases below also pin (pendingInputIds) and which may name an input none of whose
+   rows changed (ui/sharedinputmark.test.tsx).
    Never on a draft day, a look at a version, the issued face, in OIL Earn (where the Ground name wears none either —
    measured below first), under Personal Inputs, or on an input untouched since the day went out.
 
@@ -159,7 +161,9 @@ describe('D1784 — an input changed after its day was published wears the waiti
     expect(aln(boardName(WED, id))).toBe('1')
   })
 
-  it('a man split out of a shared input after publishing: his own new record wears the mark too (Astra, required)', () => {
+  /* BEFORE HIS D4498 (24 Dec 26, "A: only Hex's row") this expected the mark on EVERY row of both records — those still in the
+     shared input, whose rows read as they went out, as well as Rocky's. Now on Rocky's alone. */
+  it('a man split out of a shared input after publishing: his own row alone wears the mark (D4498)', () => {
     expect(commitInput(null, draftOf({ person: 'bane', type: 'OD', date: 'Jul 15', yr: 2026, allday: true, remarks: 'Exercise X' }), ['bane', 'split', 'rocky'])).toBe(true)
     publishDay(WED)
     const od = INPUTS.find((r: any) => r.remarks === 'Exercise X' && r.type === 'OD')!
@@ -168,11 +172,17 @@ describe('D1784 — an input changed after its day was published wears the waiti
     const now = INPUTS.filter((r: any) => r.type === 'OD' && /^Exercise X/.test(String(r.remarks || '')))
     expect(now.map((r: any) => idsOf(r).map(String)), 'Rocky has a record of his own').toEqual([['bane', 'split'], ['rocky']])
     expect(dayShownPendCount(WED), 'one change (the input’s)').toBe(1)
-    for (const r of now) expect(aln(weekName(WED, String(inpId(r)))), `${idsOf(r).join('+')}’s row`).toBe('1')
-    for (const r of now) expect(aln(boardName(WED, String(inpId(r)))), `${idsOf(r).join('+')}’s row (board)`).toBe('1')
+    const [others, rockys] = now.map((r: any) => String(inpId(r)))
+    expect([aln(weekName(WED, rockys!)), aln(boardName(WED, rockys!))], 'Rocky’s row, week and board').toEqual(['1', '1'])
+    for (const unav of [weekUnav(WED), boardUnav(WED)]) {
+      const rows = [...unav.querySelectorAll(`[data-inpedit="${others}"]`)]
+      expect(rows.map(aln), 'bane’s and split’s rows read as they went out').toEqual([null, null])
+    }
   })
 
-  it('a man moved between two inputs: the input he left wears it as well as the one he joined (Astra)', () => {
+  /* BEFORE HIS D4498 this expected the mark on the input he left too (Bane's row, whose words had not changed), and read only
+     the first row of the one he joined. Now on his own row, in the input he joined, alone. */
+  it('a man moved between two inputs: his row in the one he joined wears it, and no other (D4498)', () => {
     expect(commitInput(null, draftOf({ person: 'bane', type: 'OD', date: 'Jul 15', yr: 2026, allday: true, remarks: 'Exercise A' }), ['bane', 'split'])).toBe(true)
     expect(commitInput(null, draftOf({ person: 'rocky', type: 'OD', date: 'Jul 15', yr: 2026, allday: true, remarks: 'Exercise B' }), ['rocky'])).toBe(true)
     publishDay(WED)
@@ -183,10 +193,12 @@ describe('D1784 — an input changed after its day was published wears the waiti
     validate()
     const items = dayPendingItems(WED)
     expect(items.some((it: any) => it.pp && it.pp.role === 'move'), 'one move (D109): the input he left rides it').toBe(true)
-    expect(aln(weekName(WED, a)), 'the input he left').toBe('1')
-    expect(aln(weekName(WED, b)), 'the input he joined').toBe('1')
-    expect(aln(boardName(WED, a))).toBe('1')
-    expect(aln(boardName(WED, b))).toBe('1')
+    for (const unav of [weekUnav(WED), boardUnav(WED)]) {
+      const at = (tail: string) => aln(unav.querySelector(`[data-inprow="${tail}"] [data-inpedit]`))
+      expect(at(a), 'the input he left: Bane’s row').toBe(null)
+      expect(at(`${b}~rocky`), 'the input he joined: Rocky’s row').toBe(null)
+      expect(at(`${b}~split`), 'the input he joined: his own row').toBe('1')
+    }
   })
 
   it('a man’s record replaced by another of his (deleted, then a new one filed of the same type): the new row wears it', () => {

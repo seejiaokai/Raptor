@@ -84,6 +84,8 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 
 ## How a person joins
 - Either way: the admin adds him first — defence mail, the puck (callsign) it belongs to, member or admin — and his first sign-in has that access; or he signs in on no list and asks with "Request access", and an admin approves, sets member or admin and links him to a puck; until then he sees only the waiting screen [D204, D2239].
+- At his work a person's email address never changes, and everyone signs in to Microsoft with that address (his word, not checked with his IT side). So a person an admin added by defence mail (D204) may be joined to his entry at his first sign-in by that address, whether Microsoft gives it to the app as his email or as his sign-in name; after that the app knows him only by Microsoft's fixed ID. [D4534, D204, D3455, D2239].
+- The defence mail address joins an entry once: an entry already joined is never opened by it again, so if a leaver's address is given to someone else, the new person does not get the leaver's account. If nothing matches, or the email and the sign-in name point to different entries, nobody is joined and he gets "Request access"; so does a contractor or guest from another organisation, whose sign-in name may look different (all from "So" on: the agent's reading). [D4534, D204, D3455, D2239].
 - Request access and Admin → Users' New person — a brand-new person and his account in one step — ask the same [D214, D224, D204, D322, D2239].
 - Waiting, he sees only the waiting screen until his squadron's admin approves him; no guest view, switch or button into it (to be removed) [D2239, D204].
 - Every member sees a medical input's type, remarks and documents, as today — the database brief's "the person and admins only" set aside [D211, D1536, D1537].
@@ -200,6 +202,6 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - The Leave War's (a posting and his leave, the Management tick, SANS on the war, Quals as its one source, its row and bid controls, a member's filing): D1555, D1545, D1541, D1521, D1447, D1460, D1502, D1200, D1149, D1223, D1215, D1221, D461, D460, D1692, D1697, D1698, D1711, D1446, D1728, D1729, D1730, D1720, D1326, D1173, D1542, D1789, D1388, D1398.
 - The scheduler's (the published day, the delete's lines, sign-offs, the history, bell lines, the date calendar, one seat, a shared input): D44, D45, D103, D337, D710, D186, D212, D169, D338, D1693, D1699, D1710, D1589, D796, D797, D1099, D762, D660.
 - The Tracker's: D981, D376.
-- The Inputs pages' (Quals' drag, filing): D893, D655, D658, D763, D4239, D4347.
+- The Inputs pages' (Quals' drag, filing): D893, D655, D658, D763, D4239, D4347, D4490.
 - The design file's (the waiting screen, the failed-save band, TALON, no glow, the delete card, the pinch, the pencil, the search box, undo): D1650, D1654, D1656, D1657, D1664, D1590, D1606, D1608, D1614, D1628, D1567, D1134, D1127, D672.
 - How we work's (a scheduler always an admin, the one undo, "Clear edit history…", the security read, the type setting, the hosting trial, the one table): D785, D350, D148, D1752, D1411, D1536, D1537, D1532, D3076, D1662, D1749, D1571, D473, D1587.
