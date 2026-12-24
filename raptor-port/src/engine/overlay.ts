@@ -21,7 +21,7 @@ import { whoArr } from './slots'
 import { dayIso } from './verid'
 import { UNIT } from './unitview'
 import { unitOf } from '../storage/unitid'
-import { goesOnProg, INPUTS, inputOnDay, inputAtIso, inpId, inpLabel, isPersonal, inputCoversDate, dateOrd, idsOf, leadOf, onlyNamed, remarksShown } from './inputs'
+import { goesOnProg, INPUTS, inputBelongs, inputOnDay, inputAtIso, inpId, inpLabel, isPersonal, inputCoversDate, dateOrd, idsOf, leadOf, onlyNamed, remarksShown } from './inputs'
 import { hhmm } from './time'
 import { inputProtected } from './quarantine'
 import { rowElsewhere } from './weekstash'
@@ -291,6 +291,10 @@ export function landingRequests(unit: string): any[] {
 /* may a row for request `r` stand on a day dated `dt`: the request is an activity (a meeting, an appointment — isPersonal),
    covers the day, and is not filed under Unavailable. A request taken off ('r') still qualifies: its row stands as it is. */
 export const rowMayStand = (r: any, dt: any): boolean => !!r && (isPersonal(r.type) || goesOnProg(r)) && r.acc !== 'u' && inputCoversDate(r, dt)
+/* …AND ON THIS SQUADRON'S DAY ONLY WHILE THE REQUEST IS THIS SQUADRON'S THERE (D2194) — the working-out's question, the one the landing
+   has always asked (landingRequests, above). 142 takes Hunter out of its meeting with 149's Osprey, so the meeting is 149's: its
+   row on 142's Friday stood on, was re-made with each thing 149 typed, and 142's next amendment published 149's words. */
+const standsFor = (r: any, dt: any, unit: string): boolean => rowMayStand(r, dt) && inputBelongs(r, unit, inputAtIso(dt))
 /* is this row its request's row, for "one request, one row": every row with `src` whose request can stand on its day —
    never a DEAD one (its request gone, or a `kept` row on a day its request cannot stand on: D363 keeps it on the day the
    version had it, but it is not the request's row). A read-only request's rows are left exactly as they are. */
@@ -360,7 +364,7 @@ export type ViewCtx = {
 }
 
 /* ---- reconcile: each row with `src`, against its request (plan §3 (c) rules 1–7) ---- */
-function reconcileRequestRows(days: any[], info: ViewDayInfo[], ctx: ViewCtx): void {
+function reconcileRequestRows(days: any[], info: ViewDayInfo[], ctx: ViewCtx, unit: string): void {
   const reqs = requestsById()
   const first = new Set<string>()                         // rule 7: the first standing row per request, in day order
   days.forEach((d: any, di: number) => {
@@ -370,7 +374,7 @@ function reconcileRequestRows(days: any[], info: ViewDayInfo[], ctx: ViewCtx): v
       if (!row || !row.src) { keep.push(row); continue }
       const id = String(row.src), r = reqs.get(id)
       if (r && inputProtected(r)) { keep.push(row); first.add(id); continue }   // a read-only request: left as it is
-      const may = rowMayStand(r, d.dt)
+      const may = standsFor(r, d.dt, unit)
       /* 3. kept: while its request is gone or cannot stand here, the holder's version choice stands (a dead row); once
          the request can stand here again the row is its row again — the flag clears in the view (the stored row keeps
          it until the holder next saves the day) */
@@ -478,11 +482,27 @@ export function viewOfWeek(v: string, days: any[], ctx: ViewCtx): ViewDayInfo[] 
   for (const t of ctx.taken || []) taken.add(String(t))
   /* every row is written in its OWN week's year (D1095 — the fresh read's F1, 20 Oct 26): a week read while another is on
      screen comes out as it does when it is loaded itself */
-  const own = { ...ctx, year: +String(v).split('/')[2] || undefined }
-  reconcileRequestRows(days, info, own)
+  const own = { ...ctx, year: +String(v).split('/')[2] || undefined }, unit = unitOf(String(v)) ?? UNIT
+  reconcileRequestRows(days, info, own, unit)
   overlayDeletedWeek(String(v), days, ctx.book)
-  landRequests(days, own, info, taken, unitOf(String(v)) ?? UNIT)
+  landRequests(days, own, info, taken, unit)
   return info
+}
+/** WHAT A DAY NAMES BY ITS OWN HAND — for the save check (state/perms.ts 7a), day `di` of week `v` as `after` would leave it, among the week's
+ *  other days: worked out here on a COPY by the very rules above, as the pass after the command will, then less the people each
+ *  request names on its own row. So a row the pass takes off, or writes over, names nobody; a man its meeting does not name, one in
+ *  any other field of the row (p, w, id, pax), and a dead or read-only row's people all stay in. Throws where the pass would. */
+export function dayByHand(v: string, days: any[], di: number, after: any): any {
+  const week = days.map((d: any, j: number) => structuredClone(j === di ? after : d))
+  viewOfWeek(v, week, { loaded: true, issued: () => null })
+  const reqs = requestsById(), d = week[di]
+  return { ...d, ground: ((d && d.ground) || []).map((g: any) => {
+    const r = g && g.src && !g.kept ? reqs.get(String(g.src)) : null
+    if (!r || inputProtected(r)) return g
+    const { who, more, ...rest } = g, his = new Set(idsOf(r).map(String))
+    /* (flattened, never spread: a bare word where a list belongs stays that word) */
+    return { ...rest, more: [who, more].flat(9).filter((x: any) => typeof x !== 'string' || !his.has(String(whoId(x) || x))) }
+  }) }
 }
 /* would a week read need the view's landing — some activity request, not taken off or filed, starts on one of its days.
    A cheap test so a never-saved week with nothing to land keeps its cached seed (weekctx.ts bundle). */

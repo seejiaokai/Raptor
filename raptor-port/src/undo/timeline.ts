@@ -49,7 +49,8 @@ export interface UndoHooks {
   /* A landing that drops open work waits for the restore's final check and lands on success only. */
   snapView?(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
   /* pop the undo/redo bubble (§8.2). */
-  showBubble?(text: string): void
+  /* (`entry` — the step itself, for what is to be added of the world as the step left it: state/undo-wire.ts rowsNotBack) */
+  showBubble?(text: string, entry?: UndoEntry): void
   /* B1 — carry a seen mark (`type`, its change `seen`) onto an image of the same record an older step will restore:
      return the image with the seen state on, or the same object when nothing changes (carrySeen) */
   seenOverlay?(type: string, seen: Change, image: unknown): unknown
@@ -1287,7 +1288,7 @@ export function globalUndo(onlyStep?: number): UndoResult {
   entry.undoneOn = Date.now()   // (fault E of fix read 10: the day a right a Redo puts back went off)
   landing?.land()
   bumpUndo()
-  if (hooks.showBubble) hooks.showBubble(bubbleText(entry, 'undo') + (passedInelig ? ` — the later ${notUndoneWhat(passedInelig)} stays; it isn’t undone here.` : ''))
+  if (hooks.showBubble) hooks.showBubble(bubbleText(entry, 'undo') + (passedInelig ? ` — the later ${notUndoneWhat(passedInelig)} stays; it isn’t undone here.` : ''), entry)
   return { ok: true, entry }
 }
 
@@ -1321,7 +1322,7 @@ export function globalRedo(): UndoResult {
   entry.redoneOn = Date.now()   // (fault G of fix read 11: the moment a right this Redo takes off went off)
   landing?.land()
   bumpUndo()
-  if (hooks.showBubble) hooks.showBubble(bubbleText(entry, 'redo'))
+  if (hooks.showBubble) hooks.showBubble(bubbleText(entry, 'redo'), entry)
   return { ok: true, entry }
 }
 

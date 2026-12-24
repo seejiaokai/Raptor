@@ -21,16 +21,16 @@
    The week's copy in memory written on the way out (store.ts weekStashSnap) is this base, so a return to the week, and
    every cross-week read of it, starts from what its holder committed — as a reload does. */
 import { DAYS } from '../engine/data'
-import { INPUTS, goesOnProg } from '../engine/inputs'
+import { INPUTS, goesOnProg, inputAtIso, inputBelongs, inputCoversDate } from '../engine/inputs'
 import { UNIT } from '../engine/unitview'
 import { CURWEEK } from '../engine/waves'
 import { SCHED, dayApproved, dayCurVer, daySnapOf, protectedWeek } from '../engine/publish'
 import { keyDay } from '../engine/keys'
 import { posKey, ensureRowIds, rowsOf } from '../engine/rowids'
-import { viewOfWeek, standingRow, standsOn, requestRowFields, landingRequests } from '../engine/overlay'
+import { viewOfWeek, standingRow, standsOn, requestRowFields, landingRequests, issuedRowOf } from '../engine/overlay'
 import { rebaseDayPending } from '../engine/drafts'
 import { inputProtected } from '../engine/quarantine'
-import { isPreservedWeek } from '../engine/weekstash'
+import { isPreservedWeek, rowElsewhere } from '../engine/weekstash'
 import { PEOPLE, whoId } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { armedRowKey, disarmSlot } from './view'
@@ -246,6 +246,18 @@ export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {
     for (const m of said) queueMicrotask(() => HOOKS.toast(m, 'warn'))
   }
   return changed
+}
+
+/** A REQUEST IS HERE AND ITS ROW IS NOT, ON THE PUBLISHED DAY THAT WENT OUT WITH IT — both, or null. A published day never lands such a
+ *  request again by itself (overlay.ts landRequests, D98), so only a press puts the row back: said by the Undo that brings the
+ *  request back after the day was saved without its row (state/undo-wire.ts) */
+export function rowNotBack(id: string): { r: any; day: any } | null {
+  const r = (INPUTS as any[]).find((x: any) => x && String(x.iid || '') === id)
+  if (!baseActive() || !r || r.acc || inputProtected(r) || !goesOnProg(r)) return null
+  if (DAYS.some((d: any) => standsOn(d, id, r)) || rowElsewhere(id, r) !== null) return null
+  const day = DAYS.find((d: any, di: number) => { const ver = dayApproved(di) ? dayCurVer(di) : null
+    return ver != null && inputCoversDate(r, d.dt) && inputBelongs(r, UNIT, inputAtIso(d.dt)) && !!issuedRowOf(daySnapOf(di, ver), id) })
+  return day ? { r, day } : null
 }
 
 /** the days of the loaded week a command's changes name — its days / sched.book / sched.mutes records (the row writer's own

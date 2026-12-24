@@ -28,7 +28,10 @@ import { SESSION, ME, setEffectiveRole } from './auth'
 import { checkEntry } from './guard'
 import { store, unitSetting } from '../engine/hooks'
 import { INPUTS, inpMeta, typeGroup, isLeave, isSansAvail, needsDoc, peopleOf, idsOf, leadOf, onlyNamed, holds, placeHeld, placeOf, namedOf, placeholderOf, inputHere, inputSpanIso, inputSquadrons, inputTouches, inputUnitOf, sansNewDayProblem, stayedIn } from '../engine/inputs'
-import { dayNamedIds } from '../engine/publish'
+import { dayNamedIds, protectedWeek } from '../engine/publish'
+import { dayByHand } from '../engine/overlay'
+import { DAYS } from '../engine/data'
+import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { deriveActor } from '../command/actor'
 import { voidedOil } from '../engine/oil'
@@ -1754,10 +1757,20 @@ function schedDayNamesViolation(env: CommitEnvelope): string | null {
     const iso = dayIso(local.slice(0, at), di)
     if (!ISO_DAY.test(iso)) continue
     const was = new Set(c.before ? dayNamedIds(c.before) : [])
+    /* …BUT WHOEVER A MEETING NAMES, ITS ROW MAY NAME. 142's meeting with 149's Osprey stands on 142's Friday by itself (the landing); taken
+       off and put back — Accept, an Undo or Redo, a saved plan — its row was refused here, and every older Undo behind it. So before a
+       refusal the day is asked again as the after-command pass will leave it (engine/overlay.ts dayByHand). Only on the week on screen,
+       the one that pass works out, and never in a command that also issues a version, frozen before the pass runs; there, and where the
+       working-out fails, the day is judged whole */
+    let own: Set<string> | null = null
+    const byHand = (): Set<string> => {
+      const passes = unit === UNIT && local.slice(0, at) === String(CURWEEK) && !protectedWeek() && !env.changes.some(x => x.collection === 'sched.issuance' && x.op === 'put')
+      try { return new Set(dayNamedIds(passes ? dayByHand(String(CURWEEK), DAYS, di, c.after) : c.after)) } catch { return new Set(dayNamedIds(c.after)) }
+    }
     for (const pid of dayNamedIds(c.after)) {
       if (was.has(pid)) continue
       const home = homeBefore(pid, iso, rows ??= unitRowsBefore(env.changes))
-      if (home && home !== unit) return `a schedule day newly naming a man who is another squadron's that day (${pid}, ${home}'s on ${iso} — days/${c.id})`
+      if (home && home !== unit && (own ??= byHand()).has(pid)) return `a schedule day newly naming a man who is another squadron's that day (${pid}, ${home}'s on ${iso} — days/${c.id})`
     }
   }
   return null

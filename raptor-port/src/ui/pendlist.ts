@@ -148,9 +148,9 @@ type Words = { where: string; from: string; to: string; who: string; when: strin
    ([REQ-DOOR-WORDS] 3, 28 Sep 26 — Fable's D176 read F2): it read "A request · under Unavailable → deleted". The issued
    copy (`snap.inp`, a published day's frozen record) says whose and what — the same source inputWords names a deleted
    leave from — never the change history's wording (Astra 11). `was`: the pending item's own record, or that copy. */
-function requestWords(e: any, row?: any, was?: any): { where: string, from: string, to: string } {
+function requestWords(di: number, e: any, row?: any, was?: any): { where: string, from: string, to: string } {
   const id = decodeURIComponent(String(e.addr || '').split('.').slice(1).join('.'))
-  const inp = INPUTS.find((x: any) => inpId(x) === id)
+  const inp = namedFrom(di, id, was)
   /* an overseas duty with no mark stood under Unavailable, by its kind (D1393 — the code read's F4) */
   const od = isOD((inp || was || {}).type), fil = (v: any) => FIL[(od && !v) ? 'u' : (v || '')] || ''
   const from = fil(e.from)
@@ -165,7 +165,7 @@ function requestName(inp: any, row?: any): string {
   const who = row ? cs(row.who) : '', what = row ? goneRequestName(row) : ''
   return what ? `${who ? who + ' · ' : ''}${what}` : 'A request'
 }
-const rowRequestName = (row: any) => requestName(INPUTS.find((x: any) => inpId(x) === row.src), row)
+const rowRequestName = (di: number, row: any) => requestName(namedFrom(di, row.src), row)
 /* the newest edit-log row among a change's own cells */
 function lastEdit(keys: string[]) {
   const set = new Set(keys.map(String))
@@ -211,6 +211,16 @@ function inputRowKeys(inp: any, it: PendItem): string[] {
 /* IS THIS DAY OF THE INPUT THE SQUADRON IN VIEW'S NOW (D2194, D4432; the History's tap asks the same, engine/lineinput.ts)? Leave on 142's
    published day of a man who is 149's there since has left 142's day: "moved off this day", no button, and none of the words 149 types of it */
 const oursOn = (x: any, di: number): boolean => { const iso = weekDates()[di]; return !iso || inputOnDay(x, UNIT, iso) }
+/* …AND WHAT A LINE IS NAMED FROM: the live record while this day of it is the squadron's; once it is another's (142 took its last man out of
+   a meeting with 149's), the copy the day went out with — the name and the people it has since are theirs (D2194). None: deleted. */
+const namedFrom = (di: number, id: any, was?: any): any => {
+  const live: any = INPUTS.find((x: any) => inpId(x) === id)
+  return !live || oursOn(live, di) ? live : was || (daySnapOf(di, dayCurVer(di)) as any)?.inp?.[String(id)] || live
+}
+const linePeople = (di: number, it: PendItem): string[] => {
+  const id = inputIdOf(it), live: any = id && INPUTS.find((x: any) => inpId(x) === id)
+  return live && !oursOn(live, di) ? idsOf(namedFrom(di, id, it.was)).map(String) : it.people || []
+}
 /* A LINE ABOUT AN INPUT THAT FOUND NO PLACE OF ITS OWN GOES TO THE INPUT'S ROW — WHERE THE PAGE DRAWS ONE (the walk of
    8 Nov 26, W1b S30: "Bolt · LL · filed" stood still, the same on main's build, while its row wears the waiting mark the
    line is about, D1784; the History window's twin is ui/changesjump.ts jumpOf). Worked out once, for every line, after
@@ -384,7 +394,7 @@ function faceWords(di: number): Words & { rows?: CrowdRow[] } {
    the first man's own words, which are every man's: the act is the same. No man's name stands in front of it. Who and
    when, and the tap (to the one row), are the first's. */
 function foldedWords(di: number, it: PendItem): Words & { names: string[] } {
-  const w = pendItemWords(di, { ...it, people: undefined } as PendItem)
+  const w = pendItemWords(di, { ...it, people: [] } as PendItem)
   const ids = it.people && it.people.length ? it.people : []
   const names = ids.map(cs).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
   return { ...w, where: `${entryName(di, it)} · ${names.length || 1} people`, names }
@@ -394,11 +404,11 @@ function foldedWords(di: number, it: PendItem): Words & { names: string[] } {
 function entryName(di: number, it: PendItem): string {
   const snap: any = daySnapOf(di, dayCurVer(di))
   const id = inputIdOf(it)
-  const rec = id ? (INPUTS.find((x: any) => inpId(x) === id) || (snap && snap.inp && snap.inp[id])) : null
+  const rec = id ? (namedFrom(di, id, it.was) || (snap && snap.inp && snap.inp[id])) : null
   if (rec) return inpLabel(rec)
   const row = requestRow(it, it.kind === 'delete' ? (issuedDays(di) || [])[di] : DAYS[di])
   if (!row) return 'A shared input'
-  const live = INPUTS.find((x: any) => inpId(x) === row.src) || (snap && snap.inp && snap.inp[row.src])
+  const live = namedFrom(di, row.src) || (snap && snap.inp && snap.inp[row.src])
   return live ? inpLabel(live) : goneRequestName(row) || 'A shared input'
 }
 /* THE PUCK THAT WENT WITH A MAN (owner D745) — FOR A ROW ISSUED BEFORE THE ONE-RULE BUILD ONLY (`srcg`, below): the
@@ -408,7 +418,9 @@ function entryName(di: number, it: PendItem): string {
 const wentWith =(row: any): string => { const p = ((row && row.more) || []).map((v: any) => whoId(v)).filter((x: any) => x && isSpecial(x)).map(cs); return p.length ? ` · ${p.join(', ')} came off with him` : '' }
 export function pendItemWords(di: number, it: PendItem): Words {
   /* an input of several: one line, led by the input and naming its people (D736) — never a person's own line (`pp`) */
-  if (it.people && it.people.length > 1 && !it.pp) return foldedWords(di, it)
+  /* (`people` empty: its one line is being worded already — foldedWords) */
+  const people = it.pp || (it.people && !it.people.length) ? [] : linePeople(di, it)
+  if (people.length > 1) return foldedWords(di, { ...it, people })
   const e: any = it.entry || {}
   if (it.val) {
     /* a request whose filing moved too — filed, taken off, deleted — keeps the request's own words below ("on the
@@ -475,7 +487,7 @@ export function pendItemWords(di: number, it: PendItem): Words {
       const earns = it.oilFold && !wentWith(row) ? ' · what the day earns changes with it' : ''
       return { where: was ? requestName(was) : requestName(null, row), from: 'on the programme', to: `taken out${wentWith(row)}${earns}`, ...whoWhen(editRowOf(di, it)), jump: false }
     }
-    { const w = requestWords(it.inp, row)
+    { const w = requestWords(di, it.inp, row)
       /* (✕ on a request's row that carried a placeholder used to add "· ALL AVAIL came off with him" — D745. The
          placeholder is one of the input's people now, D755: the input was taken off, with everyone in it, and the line
          says only that — the same whichever of them joined first. Found by the re-expressed tests, 12 Oct 26.) */
@@ -487,7 +499,7 @@ export function pendItemWords(di: number, it: PendItem): Words {
      looks after the load's sentence has gone, D99) */
   if (it.kind === 'add') {
     const row = requestRow(it, DAYS[di])
-    if (row && row.src) return { where: rowRequestName(row), from: '', to: 'on the programme', ...none, jump }
+    if (row && row.src) return { where: rowRequestName(di, row), from: '', to: 'on the programme', ...none, jump }
     return { where: keyLabel(it.addr || e.addr), from: '', to: 'added', ...none, jump }
   }
   if (it.kind === 'delete') {
@@ -496,7 +508,7 @@ export function pendItemWords(di: number, it: PendItem): Words {
     const row = requestRow(it, (arr || [])[di])
     if (row && row.src) {
       const dj = DAYS.findIndex((d: any, j: number) => j !== di && !!standsOn(d, row.src))   // where it STANDS now (overlay.ts)
-      return { where: rowRequestName(row), from: 'on the programme', to: dj >= 0 ? `on ${DAYS[dj].dow}'s programme` : 'removed', ...none, jump: false }
+      return { where: rowRequestName(di, row), from: 'on the programme', to: dj >= 0 ? `on ${DAYS[dj].dow}'s programme` : 'removed', ...none, jump: false }
     }
     return { where: arr ? keyLabel(e.addr, arr) : 'An item', from: '', to: 'removed', ...none, jump: false }
   }
@@ -510,7 +522,7 @@ export function pendItemWords(di: number, it: PendItem): Words {
     const id = decodeURIComponent(String(e.addr || '').split('.').slice(1).join('.'))
     const bySrc = (d: any) => ((d && d.ground) || []).find((g: any) => g && g.src === id)
     const snap: any = daySnapOf(di, dayCurVer(di)), was = (it as any).was || (snap && snap.inp && snap.inp[id]) || null
-    return { ...requestWords(e, bySrc(DAYS[di]) || bySrc((issuedDays(di) || [])[di]), was), ...whoWhen(editRowOf(di, it)), jump: false }
+    return { ...requestWords(di, e, bySrc(DAYS[di]) || bySrc((issuedDays(di) || [])[di]), was), ...whoWhen(editRowOf(di, it)), jump: false }
   }
   /* WHAT THE DAY EARNS — say WHO and WHERE when it is the crowd behind a placeholder that moved (walker B1, 25 Sep 26:
      "What this day earns · changed" named nobody and could not be tapped, so the scheduler still had to go looking —

@@ -57,7 +57,8 @@ import { leaveReplacements, restoreAbsencesOf, warNoticesReversed, acctNoticesRe
 import { askApprStep, lwPage } from '../leavewar/ui/lwnav'
 import { addedLeaveHours, isLeaveCode, overlaps, requestWin, warHolding, winsOf, wouldClear, type RequestRec, type Win } from '../leavewar/engine'
 import { inputDates, warCodeOf, warCounts, type InputRead } from '../leavewar/absences'
-import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
+import { DATES, inputCoversDate, isSansAvail, namedOf, placeholderOf } from '../engine/inputs'
+import { rowNotBack } from './holderbase'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
 import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
 import { tellMovesFirst, linesMoved } from './acctlines'
@@ -1137,6 +1138,16 @@ let NOTE = { mark: -1, head: '', says: new Set<string>() }
 const noteNow = () => (NOTE.mark === restoreMark() ? NOTE : (NOTE = { mark: restoreMark(), head: '', says: new Set() }))
 const noteWords = (n: typeof NOTE): string => (n.says.size ? `${n.head}${/[.!?]$/.test(n.head) ? '' : '.'} ${[...n.says].join(' ')}` : n.head)
 export function sayUndone(text: string): void { const n = noteNow(); n.head = text; toast(noteWords(n), '') }
+/* THE REQUEST IS BACK AND ITS ROW IS NOT (state/holderbase.ts rowNotBack): said in the note of the Undo or Redo that brought it back, with
+   the button that puts the row back, by the name it wears (ui/html.ts accCtl) — to one who can press it. */
+function rowsNotBack(entry: UndoEntry): string {
+  if (!canEditSched()) return ''
+  const off = entry.forward.filter(c => c.collection === 'inputs').map(c => rowNotBack(String(c.id))).filter(x => !!x)
+  if (!off.length) return ''
+  if (off.length > 1) return `${off.length} rows are not back on the programme. Put each back under Personal Inputs.`
+  const { r, day } = off[0]!, press = !placeholderOf(r) ? '→ Ground' : /^Other$/i.test(String(r.type)) ? '→ Common' : 'Accept'
+  return `Its row is not back on ${day.dow}'s programme. Press ${press} under Personal Inputs to put it back.`
+}
 export function undoNoteReplaced(says: readonly string[]): void {
   const n = noteNow(), up = !!n.head && toastShowing()?.msg === noteWords(n)
   if (n.head && !up) return
@@ -1168,7 +1179,7 @@ export function installGlobalUndo(): void {
   setUndoHooks({
     loadContext,
     snapView,
-    showBubble: sayUndone,
+    showBubble: (text, entry) => { const off = entry ? rowsNotBack(entry) : ''; if (off) noteNow().says.add(off); sayUndone(text) },
     /* the change history's line for an undo or a redo, on every day it touched ([DRAFT-PENDING], Astra DP-04) */
     reversed: (entry, dir, restore) => {
       logReversed(entry as any, dir)
