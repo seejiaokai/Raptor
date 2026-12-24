@@ -177,7 +177,7 @@ function lastEdit(keys: string[]) {
    found by the input's id, which the change history keeps on every absence line (state/changelines.ts), preferring a
    line that touches this day; a cell change keeps its own cells' newest line (Astra's final read, ASTRA-DP-FINAL-02 —
    a leave filed after publishing named nobody and sorted below older work). The input's id comes from engine/publish.ts
-   inputIdOf, the one the Unavailable row's waiting mark reads too (D1784). */
+   inputIdOf, the one place a pending item's address is read back to its input. */
 function editRowOf(di: number, it: PendItem) {
   const id = inputIdOf(it)
   if (id) {
@@ -212,8 +212,8 @@ function inputRowKeys(inp: any, it: PendItem): string[] {
    published day of a man who is 149's there since has left 142's day: "moved off this day", no button, and none of the words 149 types of it */
 const oursOn = (x: any, di: number): boolean => { const iso = weekDates()[di]; return !iso || inputOnDay(x, UNIT, iso) }
 /* A LINE ABOUT AN INPUT THAT FOUND NO PLACE OF ITS OWN GOES TO THE INPUT'S ROW — WHERE THE PAGE DRAWS ONE (the walk of
-   8 Nov 26, W1b S30: "Bolt · LL · filed" stood still, the same on main's build, while its row wears the waiting mark the
-   line is about, D1784; the History window's twin is ui/changesjump.ts jumpOf). Worked out once, for every line, after
+   8 Nov 26, W1b S30: "Bolt · LL · filed" stood still, the same on main's build, while its row wears the waiting mark —
+   where what that row says changed, his D4498; the History window's twin is ui/changesjump.ts jumpOf). Worked out once, for every line, after
    its words (pendListHTML): a filing's line as well as a details line (the final code read, 8 Nov 26 — Sol 6.1 S2, Astra
    3, the fresh Opus reader F1: a course filed under Unavailable, a request put "→ Unavail", stood still).
    The input as it stands on the day — the record the comparison paired (a man's record replaced by another of his comes
