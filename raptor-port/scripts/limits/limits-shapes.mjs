@@ -350,9 +350,12 @@ export function tableRequest(name,slots,url,next) {
   return {method:'GET',url:next??first,headers:form.strong?{consistency:'Strong'}:{},body:null}
 }
 
-// Microsoft's page of error codes: another change is running at this moment. Six of them say "Cannot start the requested
-// operation"; the last does not say that nothing was started.
-const mayHaveStarted='0x80071154',busyCodes=new Set(['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412',mayHaveStarted])
+// Microsoft's page of error codes (read whole on 25 Dec 26): another change is running at this moment. The first six say
+// "Cannot start the requested operation". The others do not say that nothing was started: another operation, or another
+// solution's coming or going, at the same time; another metadata process, or operation, in progress; and two of a request
+// that was cut off, or ran out of time, perhaps because of another change. A code that the page lacks nobody can know here.
+const nothingStarted=new Set(['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412'])
+const busyCodes=new Set([...nothingStarted,'0x80071154','0x80071151','0x8004f077','0x80090447','0x80048563','0x80048543'])
 // 'accepted', 'refused', 'not known' or 'busy' (not known, and noted). n is a step's number, or 'delete'.
 // D4538. A making is refused only by an answer that carries Microsoft's own code: a bare number may come from something
 // between, and says nothing of what was made. A delete needs no such care: its list is read again before anything is said of it.
@@ -366,7 +369,7 @@ export function answerOf(n,status,code) {
 // D4542. An answer to a making that says for certain that it made nothing: a clear refusal, or "busy" with nothing started.
 export function madeNothing(n,{status,code}) {
   const word=answerOf(n,status,code)
-  return word==='refused'||word==='busy'&&code.toLowerCase()!==mayHaveStarted
+  return word==='refused'||word==='busy'&&nothingStarted.has(code.toLowerCase())
 }
 export function madeId(header) {
   const id=typeof header==='string'&&/\(([^()]*)\)$/.exec(header)?.at(1)

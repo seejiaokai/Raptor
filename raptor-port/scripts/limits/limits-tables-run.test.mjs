@@ -22,6 +22,8 @@ export const markOf=(w,change={})=>({by:'owner',date:'2026-12-28T01:00:00.000Z',
 export const setTables=(w,change)=>w.store.put('lists',{...w.store.get('lists'),tables:markOf(w,change)})
 const listsOf={publisher:'publisherList',solution:'solutionList',table:'tableList',column:'columnList',link:'linkList'}
 const clone=x=>structuredClone(x)
+// The two lists' own marks, worked out once: the stand-in compares one at every instruction.
+const ownMarks=new Map(forms.map(form=>[form,listMark(form)]))
 // Microsoft's code for "another change is running", and one of a plain refusal.
 export const busy='0x80071154',no='0x80040203',double='0x80044363'
 
@@ -135,7 +137,7 @@ export class Microsoft {
     if(how.stop==='before') throw refusal()
     if(making) {
       const journal=this.journal
-      wrong(journal.list===listMark(this.form)&&journal.stages.every(x=>x.n>=n||x.state==='made')&&journal.stages.at(n-1).state==='not sent','not the next')
+      wrong(journal.list===ownMarks.get(this.form)&&journal.stages.every(x=>x.n>=n||x.state==='made')&&journal.stages.at(n-1).state==='not sent','not the next')
       this.w.store.put('tables',local.journalMove(journal,n,'sent',{absentAt},Date.now()))
     } else wrong(this.stage(n).ids.includes(key)&&n<6,'a delete the journal lacks')
     if(how.stop) throw refusal()
@@ -248,12 +250,15 @@ test('M1 the journal a making opens is whole, its steps those of its list; one t
   }
   const good=local.openJournal('whole',place,admin,today),stage=change=>({...good,stages:good.stages.with(2,{...good.stages.at(2),...change})})
   const sent={state:'sent',sentAt:moment(today)}
-  for(const j of [stage(sent),stage({...sent,state:'not sent'}),stage({...sent,state:'refused'}),stage({...sent,state:'made',ids:[id(1)]})]) assert.equal(local.soundJournal(j),j)
+  const twice={...sent,moments:[moment(today-60*minute),moment(today)]}
+  for(const j of [stage(twice),stage(sent),stage({...sent,state:'not sent'}),stage({...sent,state:'refused'}),stage({...sent,state:'made',ids:[id(1)]})]) assert.equal(local.soundJournal(j),j)
   for(const [name,j] of [['none',undefined],['null',null],['text','x'],['closed',{...good,closed:moment(today)}],['no beginning',{...good,opened:'x'}],['no list',{...good,list:undefined}],
     ['no admin',{...good,admin:'x'}],['no destination',{...good,destination:undefined}],...['tenant','environment','organisation','url'].map(key=>['no '+key,{...good,destination:{...place,[key]:undefined}}]),
     ['no steps',{...good,stages:undefined}],['too few steps',{...good,stages:good.stages.slice(0,5)}],['out of order',{...good,stages:good.stages.toReversed()}],['a state it does not know',stage({...sent,state:'gone'})],
     ['sent without a moment',stage({state:'sent'})],['a moment that is none',stage({...sent,sentAt:'x'})],['made without an id',stage({...sent,state:'made'})],
     ['an id that is none',stage({...sent,state:'made',ids:['x']})],['an id of a step not made',stage({...sent,ids:[id(1)]})],['no list of ids',stage({...sent,ids:null})],['no number of open sendings',stage({...sent,open:undefined})],
+    ['moments that are no list',stage({...twice,moments:'x'})],['a moment of a sending that is none',stage({...twice,moments:['x',moment(today)]})],
+    ['a last sending that is not the last of them',stage({...twice,moments:[moment(today-60*minute)]})],['no moment at all',stage({...twice,moments:[]})],
     ['more by its name than is open',stage({...sent,state:'made',ids:[id(1)],byName:[id(1)]})],['one by its name that is not on record',stage({...sent,state:'made',open:1,ids:[id(1)],byName:[id(2)]})]])
     assert.throws(()=>local.soundJournal(j),e=>e instanceof Refusal&&e.code==='STATE_MISMATCH',name)
 })

@@ -157,11 +157,11 @@ test('T3 what an answer to a making means, in both lists',()=>{
   for(const n of [1,2,3,4,5]) assert.equal(shapes.answerOf(n,404,'0x80060888'),'refused')
   for(const n of [6,7,8,23,26]) assert.equal(shapes.answerOf(n,404,'0x80060888'),'not known')
 })
-test('T3 busy: Microsoft’s seven codes, in either letter case, whatever the status; any other code of Microsoft’s own form is a refusal',()=>{
-  for(const code of ['0x8004F061','0x8004F062','0x8004F063','0x8004F064','0x8004F067','0x80090412','0x80071154'])
+test('T3 busy: Microsoft’s twelve codes, in either letter case, whatever the status; any other code of Microsoft’s own form is a refusal',()=>{
+  for(const code of ['0x8004F061','0x8004F062','0x8004F063','0x8004F064','0x8004F067','0x80090412','0x80071154','0x80071151','0x8004F077','0x80090447','0x80048563','0x80048543'])
     for(const c of [code,code.toLowerCase(),code.toUpperCase()]) for(const s of [400,412,429,500]) for(const n of [1,8,26,'delete'])
       assert.equal(shapes.answerOf(n,s,c),'busy',[n,s,c].join(' '))
-  for(const c of ['0x8004F066','0x80071151','0x8004f066']) assert.equal(shapes.answerOf(3,400,c),'refused',c)
+  for(const c of ['0x8004F066','0x80071155','0x8004f066']) assert.equal(shapes.answerOf(3,400,c),'refused',c)
   assert.equal(shapes.answerOf(3,204,'0x8004F061'),'accepted')
 })
 // D4538. Something between his PC and the database can say 400 or 403 as well. Only Microsoft's own form says that nothing was made.

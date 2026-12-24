@@ -1,8 +1,10 @@
 // Whose a thing is, by counting (D4542): the design's own cases, typed, against the one stand-in of
 // limits-tables-run.test.mjs. No browser, nothing is sent anywhere. All names and ids are made up. The proofs of the two
-// readers of the mends (chat 580) stand in here: security P1 and P1b in O1, P2 in O9; Fable's F-A in O3.
+// readers of the mends (chat 580) stand in here: security P1 and P1b in O1, P2 in O9; Fable's F-A in O3. Those of the two
+// readers of the counting (chat 592): S1 in O14, S1b, S1c and F1b in O15, S1a in O7, S2 in O16, S3 in O17.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {isDeepStrictEqual} from 'node:util'
 import {liveReads} from './limits-live.mjs'
 import {Refusal} from './limits-lib.mjs'
 import * as shapes from './limits-shapes.mjs'
@@ -102,12 +104,15 @@ test('O5 several steps by their name alone: one stop names them all; a thing tha
   assert.deepEqual([b.said,b.told],[look,['by its name alone 3']])
   const c=await k.run('remove')
   assert.deepEqual([c.said,c.told],[done,['on record, and not there 5','sent without a clear answer 3','sent without a clear answer 5']])
-  // Two under one name, one of them cleared by hand: that is said by the run that marks its row, and not again.
-  const two=standing(new Microsoft(),upTo(4)),other=two.put(4)
-  two.raw.put('tables',{...two.journal,stages:two.journal.stages.with(3,{...two.stage(4),ids:[...two.stage(4).ids,other.id]})})
-  other.until=two.now
-  const d=await two.run('remove',{at:only(4,{status:400,code:no})}),e=await two.run('remove')
-  assert.deepEqual([d.told,e.said,e.told],[['on record, and not there 4','delete refused 4'],done,[]])
+  // Two under one name, one of them cleared by hand. The run that marks its row says so. If a making had gone on from it, a
+  // list had shown it, and that is the end of it; if not, it may never have landed yet, and it is named again.
+  for(const n of [4,5]) {
+    const two=standing(new Microsoft(),upTo(n)),other=two.put(4)
+    two.raw.put('tables',{...two.journal,stages:two.journal.stages.with(3,{...two.stage(4),ids:[...two.stage(4).ids,other.id]})})
+    other.until=two.now
+    const d=await two.run('remove',{at:only(4,{status:400,code:no})}),e=await two.run('remove')
+    assert.deepEqual([d.told,e.said,e.told],[['on record, and not there 4','delete refused 4'],done,n===4?['on record, and not there 4']:[]],String(n))
+  }
 })
 test('O6 the look says that it is another’s, and its maker takes it away: the word again ends DONE and nothing of his was asked to go',async()=>{
   const m=standing(new Microsoft(),{...upTo(3),4:['sent',30]}),theirs=m.put(4,{stranger:true}),a=await m.run('remove')
@@ -116,7 +121,7 @@ test('O6 the look says that it is another’s, and its maker takes it away: the 
   const b=await m.run('remove')
   assert.deepEqual([b.said,b.sent],[done,[3,2,1]])
 })
-test('O7 killed at each point of a removal that must tell him: nothing goes by its name before a run has told him, and the word ends it',async()=>{
+test('O7 killed at each point of a removal that must tell him: nothing goes by its name before a run has ended with that line, and the word ends it',async()=>{
   const start=()=>{
     const m=standing(new Microsoft(),{...upTo(3),4:['sent',30],5:['not sent']})
     m.put(4)
@@ -125,15 +130,19 @@ test('O7 killed at each point of a removal that must tell him: nothing goes by i
   const all=start()
   await all.run('remove')
   const {length}=all.points
+  assert.equal(all.points.at(-1),'saved tables','the mark that he was told is the last thing that such a run does')
   for(let cut=1;cut<=length;cut++) {
     const m=start()
-    let told=(await m.run('remove',{cut})).told.length,x
+    // A killed run has printed no line, whatever is in its note.
+    await m.run('remove',{cut})
+    let told=false,x
     for(let i=0;i<3;i++) {
       x=await m.run('remove')
       if(x.sent.length) break
-      told+=x.told.length
+      told||=isDeepStrictEqual(x.said,look)
     }
-    assert.ok(told>0,'told first: cut at '+cut)
+    // The one place that is left: cut between that last save and the line, which is printed right after it.
+    assert.equal(told,cut<length,'told first: cut at '+cut)
     assert.deepEqual([x.said,x.sent],[done,[4,3,2,1]],'cut at '+cut)
   }
 })
@@ -200,4 +209,183 @@ test('O13 what an answer says of nothing being made',()=>{
   assert.equal(shapes.madeNothing(3,{status:400,code:no}),true)
   for(const x of [{status:400,code:busy},{status:400,code:busy.toLowerCase()},{status:400,code:null},{status:403},{status:500,code:no},{status:204},{status:null,code:null}]) assert.equal(shapes.madeNothing(3,x),false,JSON.stringify(x))
   assert.deepEqual([shapes.madeNothing(5,{status:404,code:no}),shapes.madeNothing(6,{status:404,code:no})],[true,false])
+})
+const trip=m=>void m.s.heard['Target.targetCreated']?.({targetInfo:{type:'shared_worker'}})
+// Another's thing under the name of step 4, and our own sending of it lost.
+const begin=()=>{
+  const m=standing(new Microsoft(),{...upTo(3),4:['sent',30],5:['not sent']})
+  return {m,theirs:m.put(4,{stranger:true})}
+}
+test('O14 “he was told” is on file only once the window has closed and that refusal leads the line: cut before, or another line, and the next word tells him, and deletes nothing',async()=>{
+  const c=begin(),{lock,put}=c.m.w.store
+  let before,held=false,under
+  c.m.w.store.lock=fn=>lock(async()=>{
+    held=true
+    try {return await fn()} finally {held=false}
+  })
+  c.m.w.store.put=(key,value)=>{
+    if(key==='tables'&&value.stages.some(x=>x.told)) under=held
+    put(key,value)
+  }
+  const x=await c.m.run('remove',{at:whileClosing(c.m,()=>true,()=>{before=c.m.stage(4).told})})
+  assert.deepEqual([x.said,x.sent,before,c.m.stage(4).told,under,held],[look,[],false,true,true,false],'false until the window is told to close, and saved under the lock')
+  const y=await c.m.run('remove')
+  assert.deepEqual([y.said,y.sent,c.theirs.until!==undefined],[done,[4,3,2,1],true],'control')
+  const both=[failed('UNROUTED')[0],look[0]]
+  for(const [name,options,line] of [['cut while its window closes',m=>({at:whileClosing(m,()=>true,()=>{m.dead=true})})],
+    ['the stop trips as the last list is read',m=>({at:{read:key=>{if(key==='tableList') trip(m)}}}),both]]) {
+    const {m,theirs}=begin(),a=await m.run('remove',options(m))
+    if(line) assert.deepEqual(a.said,line,name)
+    assert.deepEqual([m.arrived.length,m.stage(4).byName?.length,m.stage(4).told,theirs.until],[0,1,false,undefined],name)
+    const b=await m.run('remove')
+    assert.deepEqual([b.said,b.sent,b.told,theirs.until],[look,[],['by its name alone 4'],undefined],name)
+    assert.deepEqual((await m.run('remove')).said,done,name)
+  }
+  // A window that he closes, or a stop that trips, after that refusal follows it on the line: he was told.
+  for(const [name,options] of [['the window closed',m=>({at:{read:key=>{if(key==='tableList') m.closing=true}}})],['a trip while closing',m=>({at:whileClosing(m,()=>true,()=>trip(m))})]]) {
+    const {m}=begin(),{put}=m.w.store
+    // Closed just after his note is written, so that nothing is read any more.
+    m.w.store.put=(key,value)=>{
+      put(key,value)
+      if(m.closing&&key.startsWith('looks:')) m.s.close()
+    }
+    const a=await m.run('remove',options(m))
+    assert.deepEqual([a.said[0],a.said.length,m.stage(4).told],[look[0],2,true],name)
+    assert.deepEqual((await m.run('remove')).said,done,name)
+  }
+})
+test('O15 several to tell of: one save for them all. Whatever is cut or fails in between, nothing goes that no line had named to him',async()=>{
+  // The folder's sending refused with an earlier one open, and the day's lost: both stand by their names alone.
+  const start=()=>{
+    const m=standing(new Microsoft(),{...upTo(2),3:['sent',30]}),j=m.journal
+    m.put(3,{stranger:true})
+    m.raw.put('tables',{...j,stages:j.stages.with(1,{...j.stages[1],state:'refused',ids:[],open:1,answer:{status:400,code:no}})})
+    m.raw.put('ledger',m.ledger.filter(y=>y.kind!=='solution'))
+    return m
+  }
+  const words=['by its name alone 2','by its name alone 3'],all=start(),whole=await all.run('remove')
+  assert.deepEqual([whole.said,whole.told],[look,words],'control: both in one go')
+  // `x` is the run before, unless it was killed: he saw its line, and it counts if that one leads.
+  const finish=async(m,why,x)=>{
+    const named=new Set()
+    for(let i=0;i<4;i++) {
+      if(x?.said[0]===look[0]) for(const y of x.told) named.add(Number(y.at(-1)))
+      x=await m.run('remove')
+      assert.deepEqual(x.sent.filter(n=>[2,3].includes(n)&&!named.has(n)),[],why+': deleted, and no line had named it')
+      if(x.said[0]===done[0]) return
+    }
+    assert.fail('no way on: '+why)
+  }
+  for(let cut=1;cut<all.points.length;cut++) {
+    const m=start()
+    await m.run('remove',{cut})
+    await finish(m,'cut at '+cut)
+  }
+  // Each saving of that run fails in its turn: the note's, the journal's, the ledger's.
+  let failures=0,marks=0
+  for(let k=1;;k++) {
+    const m=start(),{put}=m.w.store
+    let left=k
+    m.w.store.put=(key,value)=>{
+      if(--left===0) throw Error('EPERM')
+      put(key,value)
+    }
+    const x=await m.run('remove')
+    m.w.store.put=put
+    if(left>0) break
+    failures++
+    // The mark's own save is the last one. If it fails nothing says so, and he is told once more.
+    if(isDeepStrictEqual(x.said,look)) {
+      assert.deepEqual([m.stage(2).told,m.stage(3).told],[false,false])
+      const again=await m.run('remove')
+      assert.deepEqual([again.said,again.sent,again.told],[look,[],words])
+      marks++
+    }
+    await finish(m,'save '+k+' fails',x)
+  }
+  assert.deepEqual([failures>5,marks],[true,1])
+})
+test('O16 on record, and no list ever showed it: every removal names it until DONE, and that DONE too; one that a list had shown, or that this test deleted, is not named again',async()=>{
+  const refused={step:n=>n===2?{status:400,code:no}:undefined},gone='on record, and not there 3'
+  const start=async()=>{
+    const m=new Microsoft()
+    await m.run('make',{at:only(3,{late:60*minute})})
+    return m
+  }
+  const c=await start(),one=await c.run('remove')
+  assert.deepEqual([one.said,one.told],[done,[gone]],'control: one run, and its DONE says it')
+  const m=await start(),a=await m.run('remove',{at:refused}),b=await m.run('remove',{at:refused}),z=await m.run('remove')
+  assert.deepEqual([a.said,a.told],[failed('ROUTE_NO_SWITCH'),[gone,'delete refused 2']])
+  assert.deepEqual([b.said,b.told],[failed('ROUTE_NO_SWITCH'),[gone,'delete refused 2']])
+  assert.deepEqual([z.said,z.told],[done,[gone]])
+  m.now+=60*minute
+  assert.deepEqual(live(m).map(x=>x.name),['talon_day'],'ours has landed after that DONE')
+  // Cut between the row's mark and the word: the next run says it.
+  const k=await start(),all=await start(),marks=await all.run('remove',{at:refused})
+  assert.deepEqual(marks.told,[gone,'delete refused 2'])
+  await k.run('remove',{cut:all.points.lastIndexOf('saved ledger')+1})
+  assert.deepEqual([k.ledger.filter(x=>x.removed).length,(await k.run('remove')).told],[1,[gone]])
+  // It lands between two removals: the second deletes it, and after that nobody says that it may come.
+  const l=await start()
+  await l.run('remove',{at:refused})
+  const d=await l.run('remove',{later:60*minute,at:refused}),e=await l.run('remove')
+  assert.deepEqual([d.sent,d.told,e.said,e.told],[[3,2],['delete refused 2'],done,[]])
+  // Taken from a list by its name, or built on: a list had shown it. Cleared by hand it is gone, and named once.
+  for(const states of [{...upTo(2),3:['sent',30]},upTo(4)]) {
+    const s=standing(new Microsoft(),states),day=s.things.find(x=>x.name==='talon_day')??s.put(3)
+    if(!s.stage(3).ids.length) await s.run('remove')
+    day.until=s.now
+    assert.deepEqual((await s.run('remove',{at:refused})).told.filter(x=>x===gone).length,1)
+    const last=await s.run('remove')
+    assert.deepEqual([last.said,last.told.filter(x=>x===gone)],[done,[]])
+  }
+})
+test('O17 the journal keeps the moment of every sending of a step: the look needs that of the one that is open, not only the last',async()=>{
+  const m=new Microsoft()
+  // Sent, the answer lost; it lands only as it is sent again, and the second sending is refused as a double of it.
+  await m.run('make',{at:only(4,{lost:true,make:false})})
+  const first=m.stage(4).sentAt
+  assert.deepEqual(m.stage(4).moments,[first])
+  const b=await m.run('make',{later:30*minute,at:{step:n=>{if(n===4) m.put(4,{from:Date.now()})}}}),its=m.stage(4)
+  assert.deepEqual([b.said,its.open,its.byName?.length],[done,1,1],'one open sending, the first one, and the thing is ours by its name')
+  assert.notEqual(its.sentAt,first)
+  assert.deepEqual(its.moments,[first,its.sentAt])
+  assert.deepEqual((await m.run('remove')).said,look)
+  assert.deepEqual(m.stage(4).moments,[first,its.sentAt])
+})
+test('O18 the last step refused while an earlier sending of it is open: a column that has landed by the comparison is taken by its name and compared; more than are open are not',async()=>{
+  for(const form of ['whole','single']) {
+    const last=form==='whole'?8:26
+    const start=async()=>{
+      const m=new Microsoft({form}),x=await m.run('make',{at:only(last,{lost:true,make:false})})
+      assert.deepEqual([x.said,m.stage(last).open],[failed('SENT_UNCONFIRMED'),1])
+      const y=await m.run('make',{at:only(last,{status:400,code:no})})
+      assert.deepEqual([y.said,m.stage(last).state,m.stage(last).open,y.told.includes('serial refused')],[done,'refused',1,true],'not landed yet')
+      return m
+    }
+    const m=await start()
+    m.put(last)
+    const a=await m.run('make')
+    assert.deepEqual([a.said,a.sent,m.stage(last).state,a.told.filter(x=>/serial|refused|there|sent/.test(x))],[done,[],'made',['sent without a clear answer '+last]],form)
+    const wrong=await start(),bad=wrong.put(last)
+    bad.body={...bad.body,MaxLength:5}
+    const b=await wrong.run('make')
+    assert.deepEqual([b.said,b.told.at(-1)],[failed('TABLE_MISMATCH'),'talon_event talon_serial length'],'compared like any other')
+    const two=await start()
+    two.put(last)
+    two.put(last,{stranger:true})
+    const d=await two.run('make')
+    assert.deepEqual([d.said,two.stage(last).state,d.told.at(-1)],[failed('TARGET'),'refused','there, and more than was sent '+last])
+  }
+})
+test('O19 busy, in the words that do not say that nothing was started: it may have made something, and the step can be sent again',async()=>{
+  for(const code of [busy,'0x80071151','0x8004F077','0x80090447','0x80048563','0x80048543']) {
+    assert.equal(shapes.madeNothing(3,{status:400,code}),false,code)
+    const m=new Microsoft(),x=await m.run('make',{at:only(3,{status:400,code})})
+    assert.deepEqual([x.said,x.told,m.stage(3).open],[stopped('SENT_UNCONFIRMED'),['busy 3'],1],code)
+    assert.deepEqual((await m.run('make',{later:11*minute})).said,done,code)
+    // The folder's removal beside another's of the kind: stopped, never "refused".
+    const y=await m.run('remove',{at:only(2,{status:400,code})})
+    assert.deepEqual([y.said,y.told.at(-1)],[stopped('REMOVAL_INTERRUPTED'),'busy 2'],code)
+  }
 })

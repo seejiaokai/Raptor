@@ -315,7 +315,8 @@ export function tablesStand(store) {
 //   made > made          he was told of those (`told`)
 // D4542. Whose a thing is, by counting: a sending makes one thing at most. `open` is the number of sendings that no answer
 // has closed. An answer closes its own if it names the thing, or says that nothing was made. `byName` holds those of `ids`
-// that no answer named.
+// that no answer named. `moments` holds the moment of every sending, the last of them `sentAt`: which of them made a
+// thing nobody can say, so the look at it, by hand, needs them all.
 const settleTime=600000,readFresh=300000,moves=new Map([['not sent',['sent','made']],['sent',['not sent','sent','made','refused']],
   ['made',['made']],['refused',['made']]])
 export function journalMove(journal,n,to,facts,now) {
@@ -369,7 +370,8 @@ export function journalMove(journal,n,to,facts,now) {
   readAbsent()
   if(to==='not sent') return put({state:to,absentAt:new Date(absentAt).toISOString()})
   sure(journal.stages.every(x=>x.n>=n||x.state==='made'))
-  return put({state:to,absentAt:new Date(absentAt).toISOString(),sentAt:new Date(now).toISOString(),open:open+1,answer:null})
+  const {moments=sent===undefined?[]:[stage.sentAt]}=stage,moment=new Date(now).toISOString()
+  return put({state:to,absentAt:new Date(absentAt).toISOString(),sentAt:moment,moments:[...moments,moment],open:open+1,answer:null})
 }
 // The journal as a making opens it, every step of its list not sent; whether one on file is whole, as a run must find it;
 // and its end, which only a removal gives it, once the ledger says of each thing it made that it is removed.
@@ -384,7 +386,8 @@ export function soundJournal(journal) {
   sure(guids(tenant,place,organisation,journal.admin)&&typeof url==='string'&&Array.isArray(journal.stages)&&journal.stages.length>5)
   sure(journal.stages.every((x,i)=>x?.n===i+1&&moves.has(x.state)&&(x.sentAt===null?x.state==='not sent':momentOf(x.sentAt)!==undefined)&&
     Array.isArray(x.ids)&&guids(...x.ids)&&(x.state==='made')===x.ids.length>0&&Number.isInteger(x.open)&&x.open>=0&&
-    (x.byName===undefined||Array.isArray(x.byName)&&x.byName.length<=x.open&&x.byName.every(id=>x.ids.includes(id)))))
+    (x.byName===undefined||Array.isArray(x.byName)&&x.byName.length<=x.open&&x.byName.every(id=>x.ids.includes(id)))&&
+    (x.moments===undefined||Array.isArray(x.moments)&&x.moments.every(at=>momentOf(at)!==undefined)&&x.moments.at(-1)===x.sentAt)))
   return journal
 }
 export function closeJournal(journal,ledger,now) {

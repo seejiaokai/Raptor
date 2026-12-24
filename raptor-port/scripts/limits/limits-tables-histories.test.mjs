@@ -10,13 +10,14 @@ import {registerHooks} from 'node:module'
 
 const minute=60000,no='0x80040203'
 // Typed anew from Microsoft's page and the design, not taken from the program.
-const nothingStarted=['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412'],concurrent='0x80071154'
+const nothingStarted=['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412']
+const concurrent=['0x80071154','0x80071151','0x8004f077','0x80090447','0x80048563','0x80048543']
 function endOf(n,{status,code,id}) {
   if(status===204) return id?'named':'accepted, no id'
   if(status===undefined) return 'lost'
   const known=typeof code==='string'&&/^0x[0-9a-f]{8}$/i.test(code)?code.toLowerCase():''
   if(nothingStarted.includes(known)) return 'nothing started'
-  if(known===concurrent) return 'busy, does not say'
+  if(concurrent.includes(known)) return 'busy, does not say'
   if(known&&([400,403,405,412].includes(status)||status===404&&n<6)) return 'refused'
   return [400,403,404,405,412].includes(status)?'bare refusal':'not known'
 }
@@ -65,8 +66,8 @@ const five=[1,2,3,4,5]
 const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
   sendings=[]; words=[]; bad=[]; told=[]; snap=new Map(); readAt=new Map(); byName=new Set(); seen=new Set(); steps=[]
   // `unique`: this Microsoft never holds two things of one name.
-  constructor(unique) {
-    super({form:'whole'})
+  constructor(unique,form='whole') {
+    super({form})
     this.unique=unique
     const act=this.tableStep,read=this.tableRead,{put}=this.w.store
     this.tableStep=order=>order.absentAt===undefined?this.deleting(act,order):this.making(act,order)
@@ -80,6 +81,13 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
       return reply
     }
     this.w.store.put=(key,value)=>{
+      if(!this.dead&&this.breaks?.(key)) {
+        // An answer whose saving fails is an answer that the program never had.
+        if(this.answered) Object.assign(this.answered,{end:'cut'})
+        this.seen.add('a save failed')
+        throw Object.assign(Error('EPERM'),{injected:true})
+      }
+      if(key==='tables') this.answered=undefined
       if(!this.dead&&key.startsWith('looks:')) this.word(value.at(-1))
       put(key,value)
     }
@@ -115,6 +123,7 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
       const reply=await act(order)
       this.point('answered')
       its.end=endOf(n,reply)
+      this.answered=its
       return reply
     } finally {
       // Only what was written down as sent was a sending.
@@ -158,9 +167,10 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
     if(detail==='sent without a clear answer') so(this.unclear(n)>0)
     if(detail==='on record, and not there') so(ids.some(id=>!there.some(x=>x.id===id)))
     if(detail==='two things') so(ids.length>1)
-    // "Gone" may not be said of one that Microsoft has just said it made, and whose list does not show it yet.
+    // "Gone" may not be said of one that Microsoft has just said it made, and whose list does not show it yet. (Of one that
+    // no answer named it may: what was taken by its name is gone, though it was another's and ours is still to come.)
     const last=this.sent(n).at(-1)
-    if(detail==='gone') so(!there.length&&!(this.asked-last?.at<10*minute&&this.things.some(x=>x.by===last&&x.from>this.asked)))
+    if(detail==='gone') so(!there.length&&!(last?.end==='named'&&this.asked-last.at<10*minute&&this.things.some(x=>x.by===last&&x.from>this.asked)))
   }
   says(detail,n) {return this.words.some(x=>x.window===this.window&&x.detail===detail&&x.n===n)}
   // The run's end against the truth.
@@ -182,9 +192,8 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
       // Nothing is called absent within 10 minutes of a sending that may still bring something.
       if((this.unclear(n)||stays.some(x=>!last.includes(x)))&&this.readAt.get(n)-this.sent(n).at(-1).at<10*minute) this.wrong('DONE within 10 minutes of its sending: '+n)
       if(stays.some(x=>x.from<=this.now&&list.includes(x))) this.wrong('DONE, and ours was seen standing: '+n)
-      // Ours that still comes, or came after its name's turn: a word says that it may. That a thing on record is not there
-      // is said once, by the run that marks its row.
-      if(stays.length&&!this.says('sent without a clear answer',n)&&!this.words.some(x=>x.detail==='on record, and not there'&&x.n===n)) this.wrong('DONE, and ours stands or still comes, untold: '+n)
+      // Ours that still comes, or came after its name's turn: a word of this very run says that it may.
+      if(stays.length&&!this.says('sent without a clear answer',n)&&!this.says('on record, and not there',n)) this.wrong('DONE, and ours stands or still comes, untold: '+n)
       if(last.some(x=>x.stranger)&&!this.says('there, and not ours',n)) this.wrong('DONE, and another’s stands there, untold: '+n)
     }
   }
@@ -192,16 +201,21 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
   async go(part,options={}) {
     this.window++
     this.trail.length=0
-    Object.assign(this,{count:{},points:undefined,dead:false,open:false,waits:0,at:{},cut:undefined},options)
+    Object.assign(this,{count:{},points:undefined,dead:false,open:false,waits:0,at:{},cut:undefined,breaks:undefined,answered:undefined},options)
     const s=this.s={ahead:0,shut:false,close() {this.shut=true}},real=Date.now
     Date.now=()=>this.now+s.ahead
-    let end='DONE',letGo
+    let end='DONE',letGo,mark
     try {
       try {
         const {proveLook}=liveReads({store:this.w.store,readPrivate:this.w.readPrivate,details() {},ask:this.ask,tableRead:this.tableRead,tableStep:this.tableStep,pause:this.pause})
-        const found=await proveLook({word:'tables',part,letter:'A'},{keep(free) {letGo=free},alive() {if(s.shut) throw new Refusal('INTERRUPTED','A')}})
+        const found=await proveLook({word:'tables',part,letter:'A'},{keep(free) {letGo=free},told(act) {mark=act},alive() {if(s.shut) throw new Refusal('INTERRUPTED','A')}})
         found.end()
-      } catch(e) {end=this.dead?'STOPPED KILLED':e instanceof Refusal?(e.status??'STOPPED')+' '+e.code:String(e.stack)}
+      } catch(e) {end=this.dead?'STOPPED KILLED':e.injected?'STOPPED INTERNAL':e instanceof Refusal?(e.status??'STOPPED')+' '+e.code:String(e.stack)}
+      // As the command does it: the mark is saved last, and only if this is the line that he sees. If that saving fails he
+      // is told once more. (Killed right after it, he is not: the one gap that is known. Such a run counts as seen here.)
+      if(end==='STOPPED SENT_UNCONFIRMED') try {mark?.()} catch { /* told once more */ }
+      // He was told only by a run that ended with that line, whatever a note says.
+      else this.told=this.told.filter(x=>x.window!==this.window)
       this.judge(part,end)
     } finally {
       await letGo?.()
@@ -215,7 +229,7 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
 // One history: two to six runs with faults, strangers and clearing by hand; often a calm making after them; and the
 // removal, typed until it is done. Answers what was wrong in it, what it met, and its story.
 async function history(World,seed) {
-  const draw=drawing(seed),pick=(...x)=>x[Math.floor(draw()*x.length)],m=new World(draw()<.6),log=[]
+  const draw=drawing(seed),pick=(...x)=>x[Math.floor(draw()*x.length)],m=new World(draw()<.6,draw()<.1?'single':'whole'),log=[]
   const stands=()=>m.raw.get('tables')?.closed===null,among=now=>five.flatMap(n=>m.under(n,now))
   const stranger=(n,now)=>{
     if(m.unique&&m.under(n,now).length) return
@@ -227,17 +241,26 @@ async function history(World,seed) {
     {},{},{},{},{},{},{slow:4*minute},{late:pick(1,5,9)*minute},{late:pick(12,25)*minute},{id:''},{id:'',late:late()},
     {lost:true},{lost:true,late:late()},{lost:true,late:late()},{lost:true,make:false},
     {status:pick(400,403,405,412,404),code:no},{status:pick(400,429,503),code:pick(...nothingStarted)},{status:400,code:pick(...nothingStarted).toUpperCase().replace('0X','0x')},
-    {status:pick(400,429),code:concurrent,make:draw()<.3,late:late()},{status:pick(400,403,404),make:draw()<.5,late:late()},{status:pick(401,429,500,503,302),make:draw()<.5,late:late()},
+    {status:pick(400,429),code:pick(...concurrent),make:draw()<.3,late:late()},{status:pick(400,403,404),make:draw()<.5,late:late()},{status:pick(401,429,500,503,302),make:draw()<.5,late:late()},
     {closes:true},{closes:true,make:false},{stop:'before',code:'HOSTS_CHANGED'},{stop:'sent',code:'REQUEST',failed:true},{stop:'sent',code:'UNROUTED',failed:true})
   const remove=()=>pick({},{},{},{},{},{},{slow:4*minute},{late:pick(2,9)*minute},{lost:true},{lost:true,make:false},{status:400,code:no},{status:403,make:draw()<.5},{status:500,make:draw()<.5},
-    {status:400,code:pick(concurrent,...nothingStarted),make:draw()<.2},{status:404,make:true},{closes:true})
+    {status:400,code:pick(...concurrent,...nothingStarted),make:draw()<.2},{status:404,make:true},{closes:true})
   const run=async(part,faults)=>{
     const options={at:{}}
-    if(faults) {
+    // Only the power goes, or a save fails: a run that would else have told him, or cleared it all.
+    if(faults==='shaky') {
+      if(draw()<.5) options.cut=1+Math.floor(draw()*30)
+      else options.breaks=()=>draw()<.15
+    } else if(faults) {
       if(draw()<.2) options.cut=1+Math.floor(draw()*80)
+      if(draw()<.25) options.breaks=()=>draw()<.03
       options.at.read=()=>{
         // A moment after this list was read.
         if(draw()<.006) stranger(pick(...five),Date.now()+1)
+        if(draw()<.004) {
+          m.seen.add('closed during a read')
+          m.s.close()
+        }
         return draw()<.015?pick(500,429,401):undefined
       }
       options.at.step=(n,{making})=>{
@@ -284,8 +307,12 @@ async function history(World,seed) {
       m.wrong('no way on')
       break
     }
-    const end=await run('remove',false),words=m.words.filter(x=>x.window===m.window)
+    const shaky=left>9&&draw()<.35,end=await run('remove',shaky&&'shaky'),words=m.words.filter(x=>x.window===m.window)
     if(end==='DONE') break
+    if(shaky) {
+      m.now+=pick(1,11)*minute
+      continue
+    }
     if(end==='STOPPED SENT_UNCONFIRMED'&&words.some(x=>x.detail==='by its name alone')) {
       m.now+=pick(1,11,600)*minute
       continue
@@ -326,15 +353,20 @@ test('U1 500 made-up histories: another’s thing never goes but by its name, af
   const {wrong,seen}=await histories(1,500)
   assert.equal(wrong.length,0,wrong.slice(0,3).map(story).join('\n'))
   // They are worth something only if they met it all.
-  for(const x of [...clear,'accepted, no id','lost','busy, does not say','bare refusal','not known','cut','sent again','another’s deleted',...['there, and not ours','there and never sent','there, and more than was sent',
+  for(const x of [...clear,'a save failed','closed during a read','accepted, no id','lost','busy, does not say','bare refusal','not known','cut','sent again','another’s deleted',...['there, and not ours','there and never sent','there, and more than was sent',
     'by its name alone','sent without a clear answer','on record, and not there','two things','gone','refused, and there','not there after 10 minutes'].map(y=>'word: '+y)]) assert.ok(seen.has(x),'met: '+x)
 })
 test('U2 the judge itself goes red when a part of the rule is taken out of the program',async()=>{
-  for(const [why,...cuts] of [
-    ['ANOTHER’S deleted, and every sending had a clear answer',['limits-shapes.mjs',`return word==='refused'||word==='busy'&&`,`return word==='refused'&&`]],
-    ['deleted by its name alone, untold',['limits-live.mjs',`if(those.length) throw new Refusal('SENT_UNCONFIRMED','A')`,``]],
-    ['ours was seen standing',['limits-local.mjs',`open:open+1,answer:null`,`open:1,answer:null`]]]) {
-    const {tried,wrong}=await histories(1,500,{cuts,until:why})
+  // Each from the seeds just before one that shows it, so that this stays short.
+  for(const [why,first,...cuts] of [
+    ['ANOTHER’S deleted, and every sending had a clear answer',1,['limits-shapes.mjs',`return word==='refused'||word==='busy'&&`,`return word==='refused'&&`]],
+    ['deleted by its name alone, untold',1,['limits-live.mjs',`    throw new Refusal('SENT_UNCONFIRMED','A')
+  }`,`  }`]],
+    ['deleted by its name alone, untold',400,['limits-live.mjs',`told(()=>keep(those.reduce((next,n)=>journalMove(next,n,'made',{told:true},Date.now()),journal)))`,
+      `for(const n of those) move(n,'made',{told:true})`]],
+    ['ours stands or still comes, untold',1800,['limits-live.mjs',`{unseen:true}`,`{}`]],
+    ['ours was seen standing',1,['limits-local.mjs',`open:open+1,answer:null`,`open:1,answer:null`]]]) {
+    const {tried,wrong}=await histories(first,500,{cuts,until:why})
     assert.ok(tried<500&&wrong.length,why+', without '+cuts[0][1])
   }
 })

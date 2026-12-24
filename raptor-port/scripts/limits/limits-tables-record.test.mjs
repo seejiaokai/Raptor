@@ -46,7 +46,7 @@ test('J1 a step read absent is sent: both moments are kept, nothing else changes
   for(const form of forms) for(const {n} of stagesOf(form)) {
     const before=at(n,{},form),copy=structuredClone(before),after=move(before,n,'sent',{absentAt:today-1000})
     assert.deepEqual(before,copy)
-    assert.deepEqual(after.stages.at(n-1),{n,state:'sent',absentAt:moment(today-1000),sentAt:moment(today),open:1,ids:[],answer:null})
+    assert.deepEqual(after.stages.at(n-1),{n,state:'sent',absentAt:moment(today-1000),sentAt:moment(today),moments:[moment(today)],open:1,ids:[],answer:null})
     assert.deepEqual({...after,stages:after.stages.with(n-1,before.stages.at(n-1))},before,'nothing else')
   }
 })
@@ -102,10 +102,10 @@ test('J6 absent sends a step back only 10 minutes after its sending, and the mom
   no(at(4,refused),4,'not sent',{absentAt:today},'a refused step')
   no(at(4),4,'not sent',{absentAt:today},'a step never sent')
 })
-test('J7 a step sent back may be sent again, never sooner than 10 minutes after its last sending',()=>{
+test('J7 a step sent back may be sent again, never sooner than 10 minutes after its last sending; the moment of every sending is kept',()=>{
   const again=gone=>at(4,{...sent,state:'not sent',open:0,sentAt:moment(today-gone),answer:{status:400,code:'0x8004f061'}})
   assert.deepEqual(move(again(11*minute),4,'sent',{absentAt:today}).stages.at(3),
-    {n:4,state:'sent',absentAt:moment(today),sentAt:moment(today),open:1,ids:[],answer:null},'no answer has come to this one')
+    {n:4,state:'sent',absentAt:moment(today),sentAt:moment(today),moments:[moment(today-11*minute),moment(today)],open:1,ids:[],answer:null},'no answer has come to this one, and the moment of the one before it is kept')
   // D4542. Each sending is counted, and each answer closes its own only.
   const twice=move(again(11*minute),4,'sent',{absentAt:today}),later=today+20*minute
   const ends=[move(twice,4,'refused',{answer:{status:400,code:'0x80040203'}}),move(twice,4,'made',{ids:[id(61)]}),move(twice,4,'sent',{answer:{status:500}}),
@@ -113,6 +113,8 @@ test('J7 a step sent back may be sent again, never sooner than 10 minutes after 
   assert.deepEqual(ends.map(x=>[x.stages.at(3).state,x.stages.at(3).open]),[['refused',0],['made',1],['sent',1],['not sent',1]])
   const both=move(at(4,{...sent,state:'not sent'}),4,'sent',{absentAt:today})
   assert.equal(both.stages.at(3).open,2)
+  const third=move(move(both,4,'not sent',{absentAt:later},later),4,'sent',{absentAt:later},later)
+  assert.deepEqual([third.stages.at(3).moments,third.stages.at(3).open],[[moment(sentAt),moment(today),moment(later)],3])
   const kept=move(both,4,'sent',{answer:{status:400,code:'0x80040203'}})
   assert.deepEqual([kept.stages.at(3).open,move(kept,4,'refused',{answer:{status:400,code:'0x80040203'}}).stages.at(3).open],[1,1],'one answer is counted once')
   assert.equal(code(()=>move(again(10*minute-1),4,'sent',{absentAt:today})),'STATE_MISMATCH')
