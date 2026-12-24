@@ -3524,9 +3524,10 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   there leaves the four (D174, D176 — a request filed since the issue and taken off again is no change), and → Unavail or
   → Ground takes them down.
   Left out: his record's id (a leave filed again under a new one, saying the same, is no change) and the raw filing mark
-  (a change of week can clear it). The record comes from the day's own live list (`frozenInputMatch`, `cut`), so one that
-  is another squadron's by that day is not in it. The count stays one, and an input with nobody cut out of it keeps its
-  fingerprint. Pinned by `engine/cutinputsign.test.ts`.
+  (a change of week can clear it) — left out of THIS entry only: the signature's own filing list (`filingKey`) still
+  holds the mark, which is why an overseas duty rejected and put back with → Unavail asks for the names again. The record
+  comes from the day's own live list (`frozenInputMatch`, `cut`), so one that is another squadron's by that day is not in
+  it. The count stays one, and an input with nobody cut out of it keeps its fingerprint. Pinned by `engine/cutinputsign.test.ts`.
 - **An input's OIL answer is left out of the signature's OIL key (D2800, D2801 — 27 Nov 26, `[OIL-LATER-PASSES-ON]`).**
   `oilev.ts oilSignKey` reads every answer as unanswered, so on a day not yet published an answer — from the sign-off
   list, the input's own "OIL?" sign or a bell line — leaves the names already signed; every other part of an input

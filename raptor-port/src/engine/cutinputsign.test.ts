@@ -94,6 +94,7 @@ const KINDS: Kind[] = [
   { name: 'a course', type: 'CSE', title: 'Range week', to: '' },
   { name: 'an Attach', type: 'Attach', title: 'Range week', to: '145 Sqn' },
   { name: 'an Other that goes to Unavailable', type: 'Other', title: 'Range week', to: '', goes: 'u' },
+  // this one stands on a door D2954 (29 Nov 26, not built: [LW-UNAVAIL-COMMIT-NOT-SHOWN]) removes, → Unavail for a meeting: its cases go with it
   { name: 'a meeting put under Unavailable with → Unavail', type: 'Meeting', title: 'Range week', to: '', moved: true },
 ]
 /* filed for four over Tue 14 – Thu 16 Jul, and Wednesday published with it */
