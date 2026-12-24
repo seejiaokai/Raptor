@@ -1,4 +1,4 @@
-/* [DRAFT-COUNT-HANDOVER] step 1: A WAVE'S LIST COUNTED FROM THE RULINGS' ROWS (D4470, D4471, D4314, D4309, D3283), for
+/* [DRAFT-COUNT-HANDOVER] step 1: A WAVE'S LIST COUNTED FROM THE RULINGS' ROWS (D4530, D4471, D4314, D4309, D3283), for
    units-count.test.ts to hold the app's own count against. No part of the app reads it. It was written apart from units.ts,
    listmatch.ts, lineup.ts and the readers and takes nothing from them: it tries every choice instead of finding the best one,
    so it is slow, and the two cannot be wrong in the same way by copying each other. A line comes with its words and its
@@ -7,8 +7,12 @@
        both days hold; then one line left on each day naming the same formations.
      - In a list that keeps its order: each of those that reads differently, and what is left between the same two matched
        lines, one for one. In a new order: one for it, and the rest paired across the list.
-     - Q1: any set of lines with words added or taken off in place (the same times, at least one, and every word of the one
-       line in the other) goes first, IF it makes fewer changes. The formations are asked once, before it.
+     - Q1 (D4530, his narrow rule) is asked first, of the whole list: a list that only had words added to lines and lines
+       typed, or only words taken off and lines deleted. Every way of standing each line of the shorter day on a line of the
+       longer one, in order, is tried: a line stands where it reads the same, or where it reads the same clock times and
+       its words are all there, in their order, with words added. It holds where one such way has as many lines that read
+       the same as the two days have in common, so that no two of those are parted. Then the number is the longer day's
+       lines less those, there is no new order, and nothing below is asked. Where it does not hold it says nothing.
      - Q2: only look-alike lines passed each other, and the number is the same without a new order: there is none.
      - Q3: in a new order the times say which became which, then first with first among the lines that did not stand. */
 export type L = { text: string, words: string | null, times: number[] }
@@ -41,9 +45,11 @@ const perms = <T,>(xs: T[]): T[][] => xs.length < 2 ? [xs]
 const times = <T,>(xs: T[], x: T) => xs.filter(y => y === x).length
 const crosses = (p: P, q: P) => (p[0] - q[0]) * (p[1] - q[1]) < 0
 const straight = (m: P[]) => m.every((p, k) => m.slice(k + 1).every(q => !crosses(p, q)))
-const worded = (s: string) => new Set(s.split(/[^A-Za-z0-9]+/).filter(w => w).map(w => w.toUpperCase()))
-/* words only added, or only taken off: every word of the shorter line is in the longer */
-const inside = (x: Set<string>, y: Set<string>) => x.size <= y.size ? [...x].every(w => y.has(w)) : [...y].every(w => x.has(w))
+/* a line's words, one after the other: a word typed twice is there twice */
+const worded = (s: string) => s.split(/[^A-Za-z0-9]+/).filter(w => w).map(w => w.toUpperCase())
+/* words only added: take words away from the longer line until the shorter one is left, each word in its place */
+const grew = (less: string[], more: string[]): boolean => !less.length ||
+  (more.length >= less.length && ((less[0] === more[0] && grew(less.slice(1), more.slice(1))) || grew(less, more.slice(1))))
 
 /* every full answer of the two tests on the lines given: stood, by wording, by formation */
 type M = { stood: P[], words: P[], formed: P[] }
@@ -154,38 +160,25 @@ const less = (x: number[], y: number[]) => {
 
 export function countList(a: L[], b: L[], names?: [Name, Name]): Got {
   const ia = a.map((_, i) => i), ib = b.map((_, j) => j)
+  // Q1, before anything else. `alike`: the lines the two days have in common, copy by copy.
+  const copies = b.map(l => l.text), alike = a.filter(l => { const k = copies.indexOf(l.text); if (k >= 0) copies.splice(k, 1); return k >= 0 }).length
+  for (const back of [false, true]) {
+    const [short, long] = back ? [b, a] : [a, b]
+    const may = (x: L, y: L) => x.text === y.text ||
+      (x.words !== null && y.words !== null && x.times.join() === y.times.join() && grew(worded(x.words), worded(y.words)))
+    // every way down the longer day: the next line of the shorter one stands on some later line of it
+    const ways = (i: number, from: number): P[][] => i === short.length ? [[]]
+      : long.flatMap((y, j) => j >= from && may(short[i], y) ? ways(i + 1, j + 1).map(rest => [[i, j] as P, ...rest]) : [])
+    const whole = ways(0, 0).filter(way => way.filter(([i, j]) => short[i].text === long[j].text).length === alike)
+    if (!whole.length) continue
+    const seen = new Map(whole.flatMap(way => stories(a, b, back ? way.map(([j, i]): P => [i, j]) : way)).map(s => [s.key, s.alike]))
+    return { n: long.length - alike, order: false, why: 'q1', stories: [...seen].map(([key, alike]) => ({ key, alike })), known: [] }
+  }
   const base = tests(a, b, ia, ib, names), pairs = (m: M) => [...m.stood, ...m.words, ...m.formed]
   const stand = base[0].stood.length, newOrder = 1 + Math.max(a.length, b.length) - stand
   const inOrder = base.map(pairs).filter(straight)
-  let n = inOrder.length ? Math.min(...inOrder.map(m => kept(a, b, m))) : newOrder
-  let why: Got['why'] = inOrder.length ? 'tests' : 'order', best = inOrder.filter(m => kept(a, b, m) === n), size = 0
-  // Q1
-  const may = ia.flatMap(i => ib.filter(j => {
-    const x = a[i], y = b[j]
-    return x.words !== null && y.words !== null && x.words !== y.words && x.times.length > 0 && x.times.join() === y.times.join() &&
-      inside(worded(x.words), worded(y.words))
-  }).map((j): P => [i, j]))
-  const sets = (from: number, got: P[]): P[][] => [got, ...may.slice(from).flatMap((p, k) =>
-    got.every(q => p[0] !== q[0] && p[1] !== q[1] && !crosses(p, q)) ? sets(from + k + 1, [...got, p]) : [])]
-  // A pair by formation found on the whole list still holds where neither of its lines was taken, nor known again.
-  const link = base[0].formed.map(([i, j]): [string | null, string | null] => [a[i].words, b[j].words])
-  for (const q of sets(0, [])) if (q.length) {
-    const xa = ia.filter(i => !q.some(p => p[0] === i)), xb = ib.filter(j => !q.some(p => p[1] === j))
-    for (const m of tests(a, b, xa, xb)) {
-      if (m.stood.length !== stand) break
-      for (const formed of ends(a, b, link, xa, xb, [...m.stood, ...m.words])) {
-        const whole = [...m.stood, ...m.words, ...formed, ...q]
-        if (!straight(whole)) continue
-        const c = kept(a, b, whole)
-        if (c < n || (c === n && why === 'q1' && q.length < size)) {
-          n = c
-          why = 'q1'
-          best = [whole]
-          size = q.length
-        } else if (c === n && why === 'q1' && q.length === size) best.push(whole)
-      }
-    }
-  }
+  const n = inOrder.length ? Math.min(...inOrder.map(m => kept(a, b, m))) : newOrder
+  let why: Got['why'] = inOrder.length ? 'tests' : 'order', best = inOrder.filter(m => kept(a, b, m) === n)
   if (why === 'order') {
     // Q2: some full answer where only look-alikes passed each other, some of its look-alike pairs left unsaid, the same number
     const wording = ([i, j]: P) => a[i].words === b[j].words ? a[i].words : null

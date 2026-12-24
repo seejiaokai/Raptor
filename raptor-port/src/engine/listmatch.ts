@@ -43,33 +43,27 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
   return { reordered, left: loose(to, gapA), came: loose(from, gapB) }
 }
 
-/* WHICH LINES OF A WAVE ARE THE SAME LINE ON BOTH DAYS (D4470), as places: where it stood, where it stands.
-   THE TWO TESTS say how many, before any place is looked at:
+/* WHICH LINES OF A WAVE ARE THE SAME LINE ON BOTH DAYS (D4530), as places: where it stood, where it stands.
+   FIRST, AND AHEAD OF BOTH TESTS (Q1, his narrow rule): a list that only had words added to lines and lines typed, or
+   only words taken off and lines deleted, is read where it stands (wordsAdded, below). It is asked of the whole list, it
+   holds or it does not, and where it holds nothing else here is asked: so it meets no other rule.
+   OTHERWISE THE TWO TESTS say how many, before any place is looked at:
      - lines that read the same stood, of each reading as many as the day with fewer copies has. Nothing ever parts them;
      - of the rest, look-alikes (one wording, what `worded` leaves of them) were retimed, of each wording as many as the day
        with fewer of them left has;
      - of what is still left, and only where `formed` is given, two lines naming the same formations, where each day has
        exactly one such line left.
    WHAT IS SAID is then the first of these that can be had:
-     1. a line with words added or taken off, at its old place and time, is that line, where that makes fewer changes than the
-        tests do (Q1);
-     2. the tests' lines, the list keeping its order;
-     3. no new order, where only look-alikes passed each other and the number is the same without one (Q2);
-     4. the tests' lines and a new order, which look-alike became which by the nearest time (Q3).
-   In 1 to 3, of the ways with the fewest changes the one whose changed lines are the most alike (D3283, D3336).
+     1. the tests' lines, the list keeping its order;
+     2. no new order, where only look-alikes passed each other and the number is the same without one (Q2);
+     3. the tests' lines and a new order, which look-alike became which by the nearest time (Q3).
+   In 1 and 2, of the ways with the fewest changes the one whose changed lines are the most alike (D3283, D3336).
    `whole`: the places are every line that stood, and nothing may choose among equal copies again. So it is after Q2 alone,
    which lets lines go by what stands between them. Elsewhere any choice of equal copies gives the same number, and the
    lineup takes the one the traffic marks take (pairLines). */
 type Naming = (line: string) => string | null
 type Place = [was: number, is: number]
 type Side = 0 | 1
-/* Q1 and Q2 are asked only while they have, between them, no more places to remember than this. Above it the tests decide
-   (Q1) or the new order is said (Q2), which is what was said before the two were asked at all: for Q1 more lines and
-   perhaps a new order nobody made, for Q2 the same number. It is what keeps a list of a hundred lines quick. A wave's own
-   lists stay far below it: a hundred lines of which three were given a word and typed again need 700 places, and a hundred
-   lines that were ALL given a word, one of them typed again, 19,800. The tests' own walk has one place for each pair of
-   lines and is never stopped. */
-const PLACES = 20000
 /* what the first list holds and the second does not, copy by copy */
 const without = (list: string[], other: string[]) => {
   const copies = [...other]
@@ -140,14 +134,70 @@ function moved(old: number[], live: number[]): { same: number, far: number } {
   }
   return { same: old.length - gone.length, far }
 }
-/* Q1's words: every run of letters and figures, in either letter case. A height, a number of aircraft and a callsign's
-   number are words; a mark is none. */
-const spoken = (words: string | null) => new Set((words ?? '').toUpperCase().match(/[\p{L}\d]+/gu))
-/* Words were only added, or only taken off: every word of the one line is in the other. Never "a word kept": the words
-   every line has (IN TIME, X, FT) would then make any two lines at one time the same line. */
-const within = (x: Set<string>, y: Set<string>) => {
-  const [few, many] = x.size <= y.size ? [x, y] : [y, x]
-  return [...few].every(word => many.has(word))
+/* Q1's words, in the order they stand: every run of letters and figures, in either letter case. A height, a number of
+   aircraft and a callsign's number are words; a mark is none. A word standing twice is two words. */
+const spoken = (words: string) => words.toUpperCase().match(/[\p{L}\d]+/gu) ?? []
+/* WORDS ONLY ADDED: strike words out of the longer line and the shorter line's words are left, each in its place. So a
+   word changed is not this (HOLD made WX), nor a word typed a second time for another one (1 X VIPER 1 made 1 X VIPER 2),
+   nor the same words in another order (1 X F16 / 2 X G550 made 2 X F16 / 1 X G550). */
+const struckFrom = (many: string[], few: string[]) => {
+  let k = 0
+  for (const word of many) if (k < few.length && word === few[k]) k++
+  return k === few.length
+}
+/* Q1 (D4530). EVERY LINE OF THE SHORTER DAY STILL STANDS, IN ITS ORDER, ON THE LONGER ONE, each reading exactly the same or
+   with words only added (`grown`); and as many read exactly the same as the two days have in common (`shared`), so that no
+   line is parted from one that reads the same. Then nothing else happened to the list but lines typed (or, the days the
+   other way round, deleted): the lines that read the same stood, each line with words added is that line, and the number
+   is the longer day's lines less those that read the same, the least any count can say.
+   It is one table, a cell for each line of the one day against each of the other: most[i][j] is the most lines that can
+   read the same while short[i..] stands in long[j..], or NONE. No memory beyond it and no limit.
+   Given back: where each line of the shorter day stands. Where one could stand in two places
+   (two lines at its time, each with all its words), the way whose lines are the most alike (D3283), then the earlier
+   place. Which of two equal copies stood is not settled by it: pairLines keeps only the places that read differently, the
+   lineup takes the copy the traffic marks take (D3336), and the number is the same whichever it is, since every line of
+   the shorter day stands either way. */
+function wordsAdded(short: string[], long: string[], grown: (i: number, j: number) => boolean, shared: number, like: Like): Place[] | null {
+  const n = short.length, m = long.length, NONE = -1
+  if (n > m) return null
+  const most = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(NONE))
+  most[n].fill(0)
+  const here = (i: number, j: number) => short[i] === long[j] ? 1 : grown(i, j) ? 0 : NONE
+  const stands = (i: number, j: number) => {
+    const same = here(i, j), rest = most[i + 1][j + 1]
+    return same === NONE || rest === NONE ? NONE : same + rest
+  }
+  for (let i = n - 1; i >= 0; i--) for (let j = m - (n - i); j >= 0; j--) most[i][j] = Math.max(stands(i, j), most[i][j + 1])
+  if (most[0][0] !== shared) return null
+  // The ways that are as good, cell by cell: the line stands here, or this line of the longer day is one typed new.
+  const takes = (i: number, j: number) => stands(i, j) === most[i][j], passes = (i: number, j: number) => most[i][j + 1] === most[i][j]
+  // How alike the lines of the best way on from a cell are. Worked out only where some cell has a choice, and only for
+  // the cells a best way goes through, last cell first.
+  const worth = new Map<number, number>(), key = (i: number, j: number) => i * (m + 1) + j
+  const gain = (i: number, j: number) => (short[i] === long[j] ? 0 : like(short[i], long[j])) + (worth.get(key(i + 1, j + 1)) ?? 0)
+  const on: [number, number][] = [[0, 0]], seen = new Set([0])
+  let choice = false
+  for (const [i, j] of on) {
+    if (i === n) continue
+    const next: [number, number][] = []
+    if (takes(i, j)) next.push([i + 1, j + 1])
+    if (passes(i, j)) next.push([i, j + 1])
+    choice ||= next.length > 1
+    for (const [x, y] of next) if (!seen.has(key(x, y))) { seen.add(key(x, y)); on.push([x, y]) }
+  }
+  // `on` is in the order the cells were reached, each after the cells that lead to it and before none of those it leads to
+  // (a step goes one line down the longer day at least), so backwards every cell comes after the cells it leads to.
+  if (choice) for (const [i, j] of on.sort((p, q) => q[0] + q[1] - p[0] - p[1])) {
+    if (i < n) worth.set(key(i, j), Math.max(takes(i, j) ? gain(i, j) : -Infinity, passes(i, j) ? worth.get(key(i, j + 1)) ?? 0 : -Infinity))
+  }
+  const places: Place[] = []
+  for (let i = 0, j = 0; i < n; j++) {
+    // Only a way more alike is taken over standing here, never one just as good: the earlier place.
+    if (!takes(i, j) || (passes(i, j) && (worth.get(key(i, j + 1)) ?? 0) > gain(i, j) + 1e-9)) continue
+    places.push([i, j])
+    i++
+  }
+  return places
 }
 /* `worded` and `formed`: a line's words and the formations it names, on each day; `clocks`: its clock times, in minutes. */
 export function sameLines(a: string[], b: string[], worded: [Naming, Naming], formed?: [Naming, Naming],
@@ -158,8 +208,27 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     return words === null ? 'line ' + x : 'words ' + words
   })
   const wordsA = wordings(a, worded[0]), wordsB = wordings(b, worded[1])
-  // THE TESTS. What did not stand, and of that what no look-alike is left for on the other day.
+  // What did not stand: of each reading, the copies one day has more of.
   const looseA = without(a, b), looseB = without(b, a)
+
+  // Q1 (D4530), AHEAD OF BOTH TESTS. Words only added and lines typed; or, the days the other way round, words only taken
+  // off and lines deleted. The same clock times, and the words of the one line all in the other, in their order. A line
+  // without words (an empty one) is only ever itself.
+  const times = [a, b].map(list => list.map(x => clocks(x).join()))
+  const said = [a.map(worded[0]), b.map(worded[1])].map(list => list.map(words => words === null ? null : spoken(words)))
+  const grown = (few: Side) => (i: number, j: number) => {
+    const [x, y] = few ? [j, i] : [i, j], less = said[few][i], more = said[1 - few][j]
+    // READING D4530: a line with no clock time, given words where it stands, is still that line, since his words name no time.
+    // The other reading, only a line with a clock time, would also ask here that times[0][x] is not empty.
+    return less !== null && more !== null && times[0][x] === times[1][y] && struckFrom(more, less)
+  }
+  const shared = a.length - looseA.length
+  const typed = wordsAdded(a, b, grown(0), shared, like)
+  if (typed) return { places: typed, whole: false }
+  const deleted = wordsAdded(b, a, grown(1), shared, (x, y) => like(y, x))
+  if (deleted) return { places: deleted.map(([j, i]): Place => [i, j]), whole: false }
+
+  // THE TESTS. Of what did not stand, what no look-alike is left for on the other day.
   const looseWords = [wordings(looseA, worded[0]), wordings(looseB, worded[1])]
   const over = [without(looseWords[0], looseWords[1]), without(looseWords[1], looseWords[0])]
   // The wordings joined by their formations. Nothing says which look-alike is the one left over, so it may stand for every
@@ -187,27 +256,22 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   const most = [new Set(without(kinds[0], kinds[1])), new Set(without(kinds[1], kinds[0]))]
   const spare = (side: Side, words: string) => most[side].has(kindOf(words))
 
-  /* ONE WALK, ASKED THREE TIMES. Down both lists, step by step: a line that stood or is known again, a reworded line, two
-     lines left over side by side, a new one passed over, an old one. What each asking allows is all in its Ask, and what it
-     has to remember on the way is in `state`:
-       leave     may this line be left over? The states that leads to, each with what it adds to the price;
-       known     may these two be the same line? The state that leads to, or null;
-       reworded  Q1 alone: may they be one line reworded where it stands?
-       whole     may the way end in this state? */
+  /* ONE WALK, ASKED TWICE. Down both lists, step by step: a line that stood or is known again, two lines left over side by
+     side, a new one passed over, an old one. What each asking allows is all in its Ask, and what it has to remember on the
+     way is in `state` (the tests remember nothing):
+       leave   may this line be left over? The states that leads to, each with what it adds to the price;
+       known   may these two be the same line? The state that leads to, or null;
+       whole   may the way end in this state? */
   type Ask = {
     leave: (side: Side, words: string, state: string) => [state: string, extra: number][]
     known: (was: string, is: string, state: string) => string | null
-    reworded?: (i: number, j: number) => boolean
     whole?: (state: string) => boolean
   }
   const n = a.length, m = b.length, LINE = n + m + 1
-  /* The cheapest way: LINE for a line changed, added or removed; for a line that Q1 takes from the tests one more, so that
-     none is taken for nothing; for a pair that Q2 lets go more than all the lines together, so that only those go which must.
-     Of the cheapest the one whose changed lines are the most alike, and of those the earlier step. Likeness is asked only
-     of a way that is wanted, and only where there is a choice. */
-  let room = PLACES
-  const walk = ({ leave, known, reworded, whole = () => true }: Ask, first = '', wanted = (_lines: number) => true,
-    limited = false): { lines: number, places: Place[] } | null => {
+  /* The cheapest way: LINE for a line changed, added or removed; for a pair that Q2 lets go more than all the lines together,
+     so that only those go which must. Of the cheapest the one whose changed lines are the most alike, and of those the
+     earlier step. Likeness is asked only of a way that is wanted, and only where there is a choice. */
+  const walk = ({ leave, known, whole = () => true }: Ask, wanted = (_lines: number) => true): { lines: number, places: Place[] } | null => {
     type Step = { to: Here, price: number, changed: boolean, place: boolean }
     type Here = { i: number, j: number, state: string, price: number, steps: Step[], worth: number, on: boolean }
     // Every step goes on to a later layer, so the layers are gone down once and come back up once, and nothing calls itself.
@@ -215,13 +279,12 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     const reach = (i: number, j: number, state: string): Here => {
       const states = seen.get(i * LINE + j) ?? new Map<string, Here>()
       const here = states.get(state) ?? { i, j, state, price: Infinity, steps: [], worth: 0, on: false }
-      if (!states.has(state)) { layers[i + j].push(here); if (limited) room-- }
+      if (!states.has(state)) layers[i + j].push(here)
       seen.set(i * LINE + j, states.set(state, here))
       return here
     }
-    const start = reach(0, 0, first)
+    const start = reach(0, 0, '')
     for (const layer of layers) for (const { i, j, state, steps } of layer) {
-      if (room < 0) return null
       const add = (down: number, across: number, to: string, price: number, changed: boolean, place = false) =>
         steps.push({ to: reach(i + down, j + across, to), price, changed, place })
       const leaving = (side: Side, state: string) => free[side][side ? j : i] ? leave(side, side ? wordsB[j] : wordsA[i], state) : []
@@ -229,7 +292,6 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
         const stood = a[i] === b[j], same = wordsA[i] === wordsB[j] || linked.get(wordsA[i]) === wordsB[j]
         const to = stood || (same && free[0][i] && free[1][j]) ? known(wordsA[i], wordsB[j], state) : null
         if (to !== null) add(1, 1, to, stood ? 0 : LINE, !stood, true)
-        if (reworded?.(i, j)) add(1, 1, state, LINE + 1, true, true)
         for (const side of [0, 1] as const) for (const [once, x] of leaving(side, state)) {
           for (const [twice, y] of leaving(side ? 0 : 1, once)) add(1, 1, twice, LINE + x + y, true)
         }
@@ -265,44 +327,12 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   // THE TESTS. Nothing is left over but what they left.
   const still = (side: Side, words: string, state: string): [string, number][] => spare(side, words) ? [[state, 0]] : []
   const tests = walk({ leave: still, known: (_was, _is, state) => state })
-  const newOrder = 1 + Math.max(n, m) - (n - looseA.length)
-
-  // WIDER THAN HIS RULING, to be narrowed: D4530 keeps this only for a list where nothing else changed but new lines typed
-  // (or, in reverse, lines deleted).
-  // Q1. A LINE WITH WORDS ADDED OR TAKEN OFF WHERE IT STANDS is that line, where that makes fewer changes: the same clock
-  // times, at least one, and every word of the one line in the other. It goes ahead of the tests, so a look-alike it leaves
-  // behind need not be found again.
-  const times = [a, b].map(list => list.map(x => clocks(x).join()))
-  const said = [a.map(worded[0]), b.map(worded[1])].map(list => list.map(spoken))
-  const reworded = (i: number, j: number) => free[0][i] && free[1][j] && wordsA[i] !== wordsB[j] &&
-    times[0][i] !== '' && times[0][i] === times[1][j] && within(said[0][i], said[1][j])
-  const touched = new Set<string>()
-  // Two lines the tests join by their formation are one kind: taking them leaves as many of it on each day as before, so
-  // there is nothing to remember of it.
-  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (reworded(i, j)) {
-    const [was, is] = [wordsA[i], wordsB[j]].map(kindOf)
-    if (was !== is) for (const kind of [was, is]) if (kinds.every(day => day.includes(kind))) touched.add(kind)
-  }
-  // Of the wordings it touches, never are two look-alikes left over, one on each day; nor two lines of wordings joined by
-  // their formation; and a line goes by its formation only where no look-alike of it is left. `state` has a figure for each
-  // such wording, and for each such pair of wordings: the day on which a line of it was left over.
-  const keys = [...touched].flatMap(kind => linked.has(kind) ? [kind, linked.get(kind)!, 'both ' + kind] : [kind])
-  const mark = (state: string | null, key: string, side: Side) => {
-    const k = keys.indexOf(key)
-    return state === null || k < 0 ? state : state[k] === String(1 - side) ? null : state.slice(0, k) + side + state.slice(k + 1)
-  }
-  const inPlace: Ask = { reworded,
-    leave: (side, words, state) => {
-      if (!touched.has(kindOf(words))) return still(side, words, state)
-      const to = mark(mark(state, words, side), 'both ' + kindOf(words), side)
-      return to === null ? [] : [[to, 0]]
-    },
-    known: (was, is, state) => was === is ? state : mark(mark(state, was, 0), is, 1) }
-  const q1 = touched.size ? walk(inPlace, '.'.repeat(keys.length), lines => lines < (tests?.lines ?? newOrder), true) : null
+  if (tests) return { places: tests.places, whole: false }
 
   // Q2. The tests' lines cross. No new order where the ones that passed each other are all look-alikes and the number is the
   // same without: as few of them as can be are let go, one removed and one added for each. `state` says how many of which
   // wording were let go on the earlier day and not yet on the later (below nought, the other way round).
+  const newOrder = 1 + Math.max(n, m) - shared
   const owing = (state: string): [number, string] => [parseInt(state) || 0, state.slice(state.indexOf(' ') + 1)]
   const slip: Ask = { whole: state => state === '',
     leave: (side, words, state) => {
@@ -312,9 +342,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     },
     // Between two look-alikes let go only their own look-alikes stand: nothing else passed them.
     known: (was, is, state) => !state || [was, is].every(words => words === owing(state)[1]) ? state : null }
-  const kept = q1 ?? tests
-  if (kept) return { places: kept.places, whole: false }
-  const slipped = walk(slip, '', lines => lines === newOrder, true)
+  const slipped = walk(slip, lines => lines === newOrder)
   if (slipped) return { places: slipped.places, whole: true }
 
   // Q3. A new order. The number is the same whichever look-alike became which. Of each wording, two questions, one after the
@@ -326,7 +354,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     words.forEach((x, i) => places.has(x) ? places.get(x)!.push(i) : places.set(x, [i]))
     return places
   }
-  const stood: Place[] = [], retimed: Place[] = [], whereB = where(wordsB)
+  const kept: Place[] = [], retimed: Place[] = [], whereB = where(wordsB)
   // One for one at the least cost, in a table made square. `cost` is null where two lines are no pair; such a place in the
   // table, and one with a line too few, costs `rest`.
   const paired = (old: number[], live: number[], cost: (p: number, q: number) => number | null, rest: number): Place[] => {
@@ -340,14 +368,14 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     if (!live.length) continue
     // Not standing costs more than every place together, so as many stand as can.
     const here = paired(old, live, (p, q) => a[old[p]] === b[live[q]] ? (p - q) ** 2 : null, Math.max(old.length, live.length) ** 3 + 1)
-    stood.push(...here)
+    kept.push(...here)
     const was = old.filter(i => !here.some(place => place[0] === i)), is = live.filter(j => !here.some(place => place[1] === j))
     if (!was.length || !is.length) continue
     const how = was.map(i => is.map(j => moved(clocks(a[i]), clocks(b[j])))), size = Math.max(was.length, is.length)
     const PLACE = size ** 3 + 1, FAR = PLACE * (1 + size * how.flat().reduce((most, x) => Math.max(most, x.far), 0))
     retimed.push(...paired(was, is, (p, q) => (p - q) ** 2 + how[p][q].far * PLACE - how[p][q].same * FAR, 0))
   }
-  const down = (x: Place, y: Place) => x[0] - y[0], taken = [...stood.sort(down), ...retimed.sort(down)]
+  const down = (x: Place, y: Place) => x[0] - y[0], taken = [...kept.sort(down), ...retimed.sort(down)]
   // By formation there is one line each day and nothing to choose.
   const left = (list: string[], words: string, side: Side) =>
     list.findIndex((x, at) => x === words && !taken.some(place => place[side] === at))
@@ -358,7 +386,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
 /* The lines of a wave and the day's notes: what is left between the same two standing lines pairs one for one, as many
    pairs as there can be, each pair one changed line. In order, and where one side has more the most alike in that order, as
    the traffic marks pair them (D3283): "HELO removed, TANKER 0900 to 0910", never "HELO to TANKER 0910".
-   `same` is where a wave's known lines stand on the two days (sameLines, D4470). One that reads differently is one word to
+   `same` is where a wave's known lines stand on the two days (sameLines, D4530). One that reads differently is one word to
    the lineup, so it stands, a new order is asked of it as of any other line (D4309), and it is one changed line besides.
    One that reads the same keeps its typed word: which of its equal copies stood is then settled as in the marks, by the
    likeness of what is left (D3336), and the number is the same whichever it is. Not so where `whole` says the places are

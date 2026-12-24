@@ -8,7 +8,7 @@ import { onCommon } from './grouprows'
 import { match, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { groundOrder } from './order'
-import { lineWords, parseReportingLines } from './reporting'
+import { intimeFold, lineWords, parseReportingLines } from './reporting'
 import { posKey, ridKey, rowsOf } from './rowids'
 import type { Day, GroundRow, Wave } from './schema'
 import { parseHM } from './time'
@@ -86,7 +86,7 @@ const textOf = (x: unknown): string => {
   try { return String(x ?? '') } catch { return JSON.stringify(x) }
 }
 
-// D4470. Which formations an in-time names on its own day, as crew rest reads
+// D4530. Which formations an in-time names on its own day, as crew rest reads
 // it: EVERY ROW whose callsign stands in the line, each by itself. Two formations
 // may share a callsign (VL and vl), and a line that names it names both. Each
 // goes by its own row where that row is on both days, and by its callsign where
@@ -109,10 +109,16 @@ function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: strin
   return line => named.get(line) ?? null
 }
 
+// D4530's build. The wave's own callsigns on either day, each as typed and as the In-time box saves it (the box puts a
+// colon into three or four figures: VIPER 101 is saved VIPER 01:01). A figure standing in one of them is part of the name
+// and no clock time, for this matching only (lineWords). Either day's, so that a line reads the same on both.
+const callsigns = (...waves: Wave[]) => unique(waves.flatMap(w => (w.formations || []).map(f => textOf(f.cs).trim()))
+  .filter(Boolean).flatMap(cs => [cs, intimeFold(cs)]))
+
 // D4197, D4210, D4293, D4309. Each line changed, added or removed counts once,
 // and a new order once for the list. The lines pair as the traffic marks beside
 // them do (D3283, D3336). An absent line (null) differs from a blank one.
-// D4470. Before that a line is known again wherever it now sits: by its words
+// D4530. Before that a line is known again wherever it now sits: by its words
 // without their clock times, then, an in-time only, by the formations it names
 // (a traffic line has none to go by). An empty line has no words, so it is
 // never a line that lost its time: nobody moved it.
@@ -126,7 +132,8 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
   const from = texts(e.from!), to = texts(e.to!)
   const list = (lines: string[]): Entry[] => lines.map((word, at) => ({ word, at }))
   const a = list(from), b = list(to)
-  const read = new Map([...from, ...to].map(line => [line, lineWords(line)]))
+  const names = callsigns(was, is)
+  const read = new Map([...from, ...to].map(line => [line, lineWords(line, names)]))
   const worded = (line: string) => line.trim() ? read.get(line)!.words : null
   const like = remembered()
   const { places, whole } = sameLines(from, to, [worded, worded],
