@@ -118,9 +118,9 @@ export function jumpOf(l: CLine, days: string[], pick: string | null, partsOf: P
     /* THE DAY IT GOES TO IS THE DAY THAT ANSWERED: its row is drawn there now, under Unavailable or Personal Inputs. A programme row adds two
        days: the day looked at, where that row stands, and, the input on no day of this week that is the squadron's, the first day
        its row stands on. Drawn on no day of this week, the line is listed, not a button (Fable's final read, F5) */
-    const stands = (i: number) => i >= 0 && i < days.length && !!standsOn((DAYS as any)[i], iid, inp)
+    const rowOn = (i: number) => i >= 0 && i < days.length && !!standsOn((DAYS as any)[i], iid, inp)
     const pi = part ? days.indexOf(part.day) : pick ? days.indexOf(pick) : -1   // (his own part: the day it was found on)
-    const di = stands(pi) ? pi : go.day ? days.indexOf(go.day) : days.findIndex((_, i) => stands(i))
+    const di = rowOn(pi) ? pi : go.day ? days.indexOf(go.day) : days.findIndex((_, i) => rowOn(i))
     if (di < 0 || !(DAYS as any)[di]) return null
     /* one man's row of an input that holds several is named with him (engine/keys.ts iuParts) — the line's own man */
     /* (HIS NAME IS ON THE LINE'S ROW — the window's own line carries no `sub` (ui/changesmodel.ts CLine); the change

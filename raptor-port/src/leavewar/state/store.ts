@@ -4197,8 +4197,9 @@ function dayBatch() {
     },
     count(): { gone: number; left: number; leavesGone: number; leavesLeft: number; part: boolean } {
       let gone = 0, left = 0, leavesGone = 0, leavesLeft = 0, part = false
+      const cmd = activeEnvelope()
       for (const { personId, date, ids, took } of days.values()) {
-        const there = new Set(absencesAt(personId, date).map(a => inputRef(a.id))), cmd = activeEnvelope()
+        const there = new Set(absencesAt(personId, date).map(a => inputRef(a.id)))
         const still = [...ids].filter(id => there.has(inputRef(id)) || (cmd && becameIn(cmd, inputRef(id), r => there.has(r)).length > 0)).length
         const went = took || still < ids.size
         leavesGone += ids.size - still
