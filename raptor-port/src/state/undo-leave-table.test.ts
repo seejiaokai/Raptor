@@ -103,8 +103,12 @@ it('leave filed on the Inputs page over a medical is told the same as his Undo i
 })
 
 /* ---- what the app itself does as part of his step is judged with it ---- */
+const byTheApp = (w: string) => expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply: () => press(w) } as any, { actor: systemActor(), origin: 'projection', causedBy: commandStream().at(-1)!.seq })).toMatchObject({ ok: true })
 it('his bid for Tuesday, and the app takes Bank out with it: Dentist refused since, his Undo is refused', () => {
-  morning('Dentist Bank'); press('bid Early LL*@tue')
-  expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply: () => press('delete Bank') } as any, { actor: systemActor(), origin: 'projection', causedBy: commandStream().at(-1)!.seq })).toMatchObject({ ok: true })
+  morning('Dentist Bank'); press('bid Early LL*@tue'); byTheApp('delete Bank')
   since('Hunter: refuse Dentist'); check(globalUndo(), 'Hunter refused', kept())
+})
+it('…and with Dentist refused before it, nothing done since: it goes', () => {
+  morning('Dentist- Bank'); const was = kept(); press('bid Early LL*@tue'); byTheApp('delete Bank')
+  expect(said(globalUndo())).toBe('goes'); expect(kept()).toBe(was)
 })

@@ -2,6 +2,9 @@
 /* MAY HIS OWN UNDO OF LEAVE GO, OTHERS HAVING PRESSED SINCE? (D148, D4093, D4069, D4097, D4510) â€” the table's second part. How a row reads, and
    the one question behind them all: test-support/undo-leave-kit.ts. */
 import { describe, expect, it } from 'vitest'
+import { deriveActor } from '../command'
+import { commitAs } from '../command/commit'
+import { INPUTS } from '../engine/inputs'
 import { useMsqWorld } from '../test-support/msq-world'
 import { TUE, check, day, kept, morning, press, row, since, type Row } from '../test-support/undo-leave-kit'
 import { globalUndo } from '../undo'
@@ -130,4 +133,16 @@ it('leave over two days deleted, a refusal from before on the first and Hunterâ€
   morning('Dentist- Bank'); press('bid Shop *LL@tue'); press('approve Shop @tue'); press('time Shop 08:00-09:00')
   expect(writeInputs(() => { row('Bank').endDate = 'Jul 21' })).toBe(true); expect(day(TUE)).toBe('Bank 10:00-11:00, Shop 08:00-09:00')
   press('delete Bank'); since('Hunter: refuse Shop @tue'); check(globalUndo(), 'Hunter refused Tue', kept())
+})
+describe('who is named: whoever took his hours of that day, never who has since changed another day of his, or another man', () => {
+  /* (Saber's own change, from his phone: named for it, the line would say it was he) */
+  const phone = (type: string, apply: () => void) => expect(commitAs({ type, scope: { module: type === 'lw.edit' ? 'lw' : 'inputs' }, apply } as any, { actor: deriveActor(), origin: 'remote' })).toMatchObject({ ok: true })
+  it.each([['bid New *LL', 'lw.edit', 'bid Other *LL@tue'], ['file Later 10:30-11:30', 'inputs.batch', 'file Other 10:30-11:30@tue']])('Hunter: %s, then %s: %s', (his, type, then) => {
+    morning('Bank'); press('delete Bank'); since(`Hunter: ${his}`); phone(type, () => press(then)); check(globalUndo(), 'Hunter added', kept())
+  })
+  it('Hunter files leave for him, then Saber files the same hours for another man', () => {
+    morning('Bank'); press('delete Bank'); since('Hunter: file Later 10:30-11:30')
+    phone('inputs.batch', () => { writeInputs(() => { INPUTS.unshift({ iid: 'xOther', people: [{ p: 'prowler' }], by: 'stiff', at: Date.now(), type: 'OL', date: 'Jul 20', yr: 2026, allday: false, s: 630, e: 690, remarks: 'Other' } as any) }) })
+    check(globalUndo(), 'Hunter added', kept())
+  })
 })

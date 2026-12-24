@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import { useMsqWorld } from '../test-support/msq-world'
 import { rawEnter } from '../test-support/raw-entry'
-import { check, day, kept, morning, press, said, since } from '../test-support/undo-leave-kit'
+import { TUE, check, day, kept, morning, press, said, since } from '../test-support/undo-leave-kit'
 import { warUnit } from '../leavewar/sync'
 import { globalRedo, globalUndo } from '../undo'
 
@@ -37,6 +37,10 @@ describe('149’s war on screen, a step of leave in 142', () => {
     morning(holds); const was = kept(); press('delete Bank'); pick('u149')
     for (const go of [globalUndo, globalRedo, globalUndo]) expect(said(go())).toBe('goes')
     pick('u142'); expect([day(), kept()]).toEqual([left, was])
+  })
+  it('his bid on the next day is no matter', () => {
+    morning('Bank'); press('delete Bank'); press('bid New *LL@tue'); pick('u149')
+    expect(said(globalUndo())).toBe('goes'); pick('u142'); expect([day(), day(TUE)]).toEqual(['Bank 10:00-11:00', 'New pending *LL'])
   })
   it('Redo the same: leave filed and undone, a bid of 142’s placed on its hours since', () => {
     morning(''); press('file Later 10:30-11:30'); expect(said(globalUndo())).toBe('goes'); press('bid New *LL'); pick('u149')

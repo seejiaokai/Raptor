@@ -34,7 +34,7 @@ import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingR
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
-import type { Change, CommitEnvelope } from '../command'
+import type { Change } from '../command'
 import { commandStream, deferEffect, deriveActor } from '../command'
 import { setRecordKeyHook } from '../command/commit'
 import { weekOf, dayKeyOf, recordKeyIn, stampOf } from '../undo/derive'
@@ -173,8 +173,6 @@ const foldChange = (net: Map<string, Change>, c: Change) => { const first = net.
 // A man's day, whichever squadron's war it is in.
 const dayKey = (pid: string, date: string) => `${pid}:${date}`
 const cellDay = (c: Change) => { const { pid, date } = cellParts(c.id); return dayKey(pid, date) }
-// Is it this day's own list, in his squadron's war? (The day alone does not say whose war it is.)
-const isDayList = (env: CommitEnvelope, c: Change, pid: string, date: string) => c.collection === 'lw.cell' && cellDay(c) === dayKey(pid, date) && (!env.stamp?.lw || env.stamp.lw === warUnitOn(pid, date))
 // The hours of leave these changes take off that day and put on it.
 function leaveOnDay(inputs: readonly Change[], pid: string, date: string): { before: Win[]; after: Win[] } {
   const of = inputHours(inputs).filter(h => h.personId === pid && h.date === date), on = (side: string) => of.filter(h => h.side === side).flatMap(h => winsOf(h.c))
@@ -191,7 +189,7 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
   for (let i = stream.length - 1; i >= 0; i--) {
     const env = stream[i]!
     if (env.seq <= since) break
-    const cell = env.changes.find(c => isDayList(env, c, pid, date))
+    const cell = env.changes.find(c => c.collection === 'lw.cell' && cellDay(c) === dayKey(pid, date))
     const inputs = env.changes.filter(c => c.collection === 'inputs')
     if (!cell && !inputs.length) continue
     const day = leaveOnDay(inputs, pid, date)
