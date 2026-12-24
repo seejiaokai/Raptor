@@ -18,7 +18,7 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, alcAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
+import { SCHED, alAttr, alcAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, unavRowWaits, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
 import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
@@ -2711,18 +2711,21 @@ export function inpEditLabel(inp:any,ed:any,txt:any,cls:any,att?:string){
    in the amendment's colour on the week, its name box outlined dotted on the board — until the day's next amendment goes
    out"). The same attribute pair a Ground Programme cell's waiting change carries (engine/publish.ts alAttr), so the
    stylesheet paints it in the colour of the amendment it will go out as — and NOT alAttr's title: the name is a button
-   whose own title says what a press does (the brief's "not a second title"). Its input is waiting exactly when the day's
-   pending list names it (engine/publish.ts pendingInputIds — the list the count reads), so the mark and the count never
-   disagree. Never on a draft day (a draft day shows no amendment mark — alAttr, 25 Aug 26), and never during a look at a
-   version (the look shows what went out; withDaySnap above sets the flag). */
+   whose own title says what a press does (the brief's "not a second title"). ONLY ON A ROW WHOSE OWN CONTENT CHANGED (his
+   D4498, 24 Dec 26 — "A: only Hex's row"): of a shared input, the person whose part changed, never everyone in it — asked
+   of the comparison the mark once out reads (engine/publish.ts unavRowWaits). So the day may read "1 pending" with no row
+   dotted: the cases are listed over engine/publish.ts inpAlAttr. Never on a draft day (a draft day shows no amendment mark —
+   alAttr, 25 Aug 26), and never during a look at a version (the look shows what went out; withDaySnap above sets the
+   flag). */
 export function unavPendAtt(di:any,inp:any){
   if(PV||!dayApproved(di))return '';
-  return pendingInputIds(di).has(String((inp&&inp.iid)||''))?` data-alp="1" data-aln="${nextSeq(di)}"`:'';
+  return unavRowWaits(di,inp)?` data-alp="1" data-aln="${nextSeq(di)}"`:'';
 }
 /* …and ONCE OUT (his D3013, 30 Nov 26 — narrows D1784's "until the day's next amendment goes out"): marked as any change
-   of the amendment that carried it, newest or older by the version on screen (engine/publish.ts inpAlAttr), on every
-   face that draws the row — the waiting mark first, while a later change of it waits */
-export const unavMarkAtt=(di:any,inp:any)=>unavPendAtt(di,inp)||inpAlAttr(di,inp&&inp.iid);
+   of the last amendment at which this person's row changed, newest or older by the version on screen (engine/publish.ts
+   inpAlAttr), on every face that draws the row — the waiting mark first, while a later change of it waits. `inp` is the
+   row's face: the record's fields and its one person */
+export const unavMarkAtt=(di:any,inp:any)=>unavPendAtt(di,inp)||inpAlAttr(di,inp);
 /* HOW TO TAKE AN INPUT OFF THE GROUND PROGRAMME (owner D943, worded by D947 — wording B — 16 Oct 26, the words pass,
    round 1b): taking a member's input off is done somewhere other than where it shows, and nothing on the Ground Programme
    said so. One line under the heading, in the removed-input note's own small style, ONLY on a day where an input stands

@@ -8,7 +8,7 @@ import { logEdit } from './editlog'
 import { ridKey, posKey, ridWriteKey, ensureRowIds, RID_BOOK_VERSION } from './rowids'
 import { canonicalDiff, canonicalUnits, digest } from './canonical'
 import type { DeltaEntry, PendUnit } from './canonical'
-import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
+import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, unavRowKey, unavRowKeys, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
 import { CURWEEK, isStandalone } from './waves'
 import { groundOrder } from './order'
 import { dayIso, verId, parseVerId, verSeq, verSeqLabel, isValidVerId } from './verid'
@@ -440,25 +440,23 @@ function requestRowUnit(units:any[],id:string,was:string,now:string,issuedD:any,
     (u.kind==='add'&&now==='g'&&was!=='g'&&(requestRow(u,liveD)||{}).src===id)))||null;}
 export function dayPendingItems(di:any):PendItem[]{di=+di;return passMemo('pi',di,()=>dayPendingItemsIn(SCHED,di,CURWEEK));}
 /* the input a pending item belongs to, by its address: the details axis (`inv:`), a request's filing paired to its row
-   (`inp:` on `.inp`), or the filing axis itself. Moved here whole from ui/pendlist.ts so the list's tap and the
-   Unavailable row's waiting mark (below) read one answer. */
+   (`inp:` on `.inp`), or the filing axis itself. Moved here whole from ui/pendlist.ts so the list's tap and
+   pendingInputIds (below) read one answer. */
 export function inputIdOf(it:any):string|null{
   for(const e of [it&&it.val,it&&it.inp,(it&&it.kind==='input'?it.entry:null)] as any[]){
     const a=String((e&&e.addr)||''); if(!/^in[pv]:/.test(a))continue;
     const id=decodeURIComponent(a.split('.').slice(1).join('.')); if(id)return id;}
   return null;}
-/* EVERY INPUT A PUBLISHED DAY'S PENDING LIST NAMES (owner D1784, 8 Nov 26 — "An input filed, changed or moved after its
-   day was published wears the same waiting mark on its Unavailable row as on a Ground Programme row"). The mark and the
-   day's count read this ONE list, so a row is marked exactly when the count names its input — never a second test that
-   could drift from it. Beside the item's own input, the records the list folds into that one change (Astra's scenario
-   design, 8 Nov 26 — "every input the pending list names wears the mark"):
+/* EVERY INPUT A PUBLISHED DAY'S PENDING LIST NAMES. Nothing in the app reads it now, only the tests that pin that list: the
+   Unavailable row's waiting mark did until his D4498 (24 Dec 26), and goes now only on a row whose own content changed
+   (unavRowWaits, below), where this names every record a change touches. Beside the item's own input, the records the
+   list folds into that one change (Astra's scenario design, 8 Nov 26):
    · a man's record replaced by another of his (inputs.ts frozenInputMatch, step 4): the item is addressed by the gone
      record's id, and its `now` is the new one on the day;
    · a man moved between two inputs (D109): one item, the input he joined, its `pp.from` the input he left;
    · a man split out of a shared input (D736, D737 — one row a man under Unavailable): his own new record is no filing
-     of its own (frozenInputMatch, step 3b, `pieces`) but part of the input's one change, so his row is marked too.
-   An unpublished day lists nothing here (dayPendingItemsIn returns [] unless the day is published), so a draft day
-   wears no mark, as the Ground Programme's (alAttr). */
+     of its own (frozenInputMatch, step 3b, `pieces`) but part of the input's one change.
+   An unpublished day lists nothing here (dayPendingItemsIn returns [] unless the day is published). */
 export function pendingInputIds(di:any):Set<string>{di=+di;return passMemo('pin',di,()=>{
   const out=new Set<string>(), add=(x:any)=>{if(x!=null&&String(x)!=='')out.add(String(x));};
   dayPendingItems(di).forEach((it:any)=>{const id=inputIdOf(it); if(id==null)return; add(id);
@@ -1448,31 +1446,62 @@ export function alAttr(key:any){
   return '';
 }
 /* [AL-LOOK] HIS D3013 (30 Nov 26, narrows D1784): A REQUEST ONCE ITS AMENDMENT HAS GONE OUT is marked as any change of
-   that amendment. An input's change files no cell key, so the book of marks holds none for it; the amendment that
-   carried it is read from the day's issued amendments up to the version on screen — the last whose frozen record
-   (`diff`, dayDelta's entries) names the input (`inp:` its filing, `inv:` its details) — and drawn by alAttr's own older
-   rule (faceSeq: the version on screen, D2970, D2971). Nothing stored. Remembered once per day and face per read pass,
-   never walked per row (performance.md Part 1). A draft day, a plan, the Original: nothing. No title, as the waiting
-   mark has none (the name is a button whose title says what a press does). Known limit: a record a cascade replaced by
-   another of his (frozenInputMatch's `nowId`) or a man split out of a shared input (`pieces`) is named in the record by
-   the record it came from, so his new row is not marked once out.
-   A RECORD REPLACED BY AN IDENTICAL ONE since the version on screen (a Leave War move's re-file — frozenInputMatch's
-   `same`): no change, nothing waits, and the issued face draws the frozen record with its mark; the working face draws
-   the new record, so the pair carries the mark across to it. Outside a look only (a look draws the frozen records). Still
-   lost: such a re-file that a LATER amendment then froze — its record names neither id, on either face. */
-export function inpAlAttr(di:any,iid:any){
-  if(iid==null||iid===''||!(SCHED.als||[]).length)return '';
+   that amendment, drawn by alAttr's own older rule (faceSeq: the version on screen, D2970, D2971). An input's change files
+   no cell key, so the book of marks holds none for it.
+   WHICH ROW ([CUT-INPUT-AL-MARK], 24 Dec 26): a row is marked by the last amendment at which WHAT THAT ROW SHOWS changed,
+   read from the day's own versions as a wave's Traffic lines are (trafficmarks.ts) — never by an input's id. A person cut
+   out of a shared input is folded into that input's one change (D736), so the ids an amendment recorded marked everyone
+   still in it and never the one whose row changed; and a leave filed again under a new id lost its mark. An amendment marks
+   a row where its version holds MORE rows reading so than the version before it.
+   COUNTED, AND NO ROW MARKED — the one list of these cases, waiting (D4498) and once out (D3012, D2971); the change stays in
+   the list behind the day's count: a person taken out; one given an input of their own that reads the same that day; one
+   moved between two inputs that read alike; an overseas duty rejected and put back; "information only" put on, which this
+   row never draws; a second space typed between two words of a remark.
+   Nothing stored. A draft day, a plan, the Original: nothing. No title, as the waiting mark has none (the name is a button
+   whose title says what a press does). */
+const namesInput=(diff:any):boolean=>(diff||[]).some((e:any)=>/^in[pv]:/.test(String((e&&e.addr)||'')));
+/* a version's Unavailable rows; null for one that cannot be read, or that froze no inputs */
+const verUnavRows=(di:any,ver:any):Map<string,number>|null=>{const sn:any=ver!=null?daySnapOf(di,ver):null;
+  return sn&&sn.inp?unavRowKeys(Object.values(sn.inp)):null;};
+/* the rows there are MORE of than before; none where either side cannot be read, so it is never read as an empty list.
+   Counted, not only looked up: of two rows of one person that read exactly alike, the second added since, both are marked,
+   for nobody can tell which is the new one (READING D4498). */
+const rowsGrown=(was:Map<string,number>|null,now:Map<string,number>|null):string[]=>
+  was&&now?[...now.keys()].filter((k:string)=>now.get(k)!>(was.get(k)||0)):[];
+/* each marked row's amendment, by what the row says, for the rows of version `f`. An amendment whose own record names no
+   input changed no row and is passed over: the day is drawn on every edit (performance.md Part 1). Where one that names an
+   input has a side that cannot be read, any row may have changed there: the marks found so far are forgotten, never left on
+   an older amendment (nothing said rather than a guess), and the walk goes on from there. */
+function unavRowSeqs(di:any,f:number):Map<string,number>{
+  const out=new Map<string,number>(), read=new Map<number,Map<string,number>|null>();
+  const ids=new Map<number,any>(dayVersions(di).filter((v:any)=>v!=='live').map((v:any)=>[verSeq(v),v] as [number,any]));
+  const rows=(seq:number)=>{if(!read.has(seq))read.set(seq,verUnavRows(di,ids.get(seq)));return read.get(seq)??null;};
+  (SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=f&&namesInput(a.diff)).sort((a:any,b:any)=>a.seq-b.seq)
+    .forEach((a:any)=>{const was=rows(+a.seq-1),now=rows(+a.seq); if(!was||!now){out.clear();return;}
+      rowsGrown(was,now).forEach((k:string)=>out.set(k,+a.seq));});
+  if(out.size){const on=rows(f);[...out.keys()].forEach((k:string)=>{if(!on||!on.has(k))out.delete(k);});}
+  return out;}
+/* `face`: the row as drawn — the record's fields and its one person (inputs.ts facesOf). Worked out once per day and face
+   per read pass, never per row. */
+export function inpAlAttr(di:any,face:any){
+  if(!face||face.person==null||face.person===''||!(SCHED.als||[]).length)return '';
   di=+di;const f=faceSeq(di);if(f==null||f<1)return '';
-  const look=!!(FACE&&(di in FACE));
-  const m:any=passMemo('ia'+f+(look?'l':'')+':',di,()=>{const o:any={};
-    (SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=f).sort((a:any,b:any)=>a.seq-b.seq)
-      .forEach((a:any)=>(a.diff||[]).forEach((e:any)=>{const s=String((e&&e.addr)||'');if(!/^in[pv]:/.test(s))return;
-        const id=decodeURIComponent(s.split('.').slice(1).join('.'));if(id)o[id]=+a.seq;}));
-    if(!look&&Object.keys(o).length){const v=dayCurVer(di),sn:any=v!=null?daySnapOf(di,v):null;
-      if(sn&&sn.inp)(frozenInputMatch(sn.inp,(DAYS[di]||{}).dt).same||[]).forEach(([a,b]:any)=>{if(o[a]&&!o[b])o[b]=o[a];});}
-    return o;});
-  const n=m[String(iid)];if(!n)return '';
-  return +n<f?` data-alc="${n}" data-alo="1"`:` data-alc="${n}"`;
+  const m=passMemo('ia'+f+':',di,()=>unavRowSeqs(di,f));
+  const n=m.size?m.get(unavRowKey(face,face.person)):0;if(!n)return '';
+  return n<f?` data-alc="${n}" data-alo="1"`:` data-alc="${n}"`;
+}
+/* …AND WHILE ITS CHANGE WAITS (his D4498, 24 Dec 26 — "A: only Hex's row": a row is marked if, and only if, that person's
+   own row is new or reads differently; before, everyone in a shared input was dotted, D1784): does this row wait to go
+   out? The same comparison, between the day's current version and the day as it stands —
+   what the next amendment would mark, by the entries it would record — so a row dotted now is the row marked once it is
+   out. The day may count a change and dot no row, as above. The caller answers for a look, the issued face and a draft
+   day (ui/html.ts unavPendAtt). */
+export function unavRowWaits(di:any,face:any):boolean{
+  if(!face||face.person==null||face.person==='')return false;
+  di=+di;
+  const m=passMemo('iw',di,()=>new Set<string>(namesInput(dayDeltaCore(di))
+    ?rowsGrown(verUnavRows(di,dayCurVer(di)),unavRowKeys(Object.values(dayInputsFrozen(di)))):[]));
+  return m.size>0&&m.has(unavRowKey(face,face.person));
 }
 /* which published days have changes to go out, and which of those are not
    signed right now — the ALPanel's per-day publish affordance reads these. */
