@@ -1,0 +1,852 @@
+Steps of the walk, as the scripts printed them, one part a browser.
+ok = as the brief expects. BAD = read again by hand in report.md. INFO = no verdict. EV only = not under Affects schedule.
+
+== browser s4701 ==
+Mon Jul 13 2026 09:00:06 GMT+0800 (GMT+08:00)
+Jul 06
+Jul 13
+Jul 20
+Jul 27
+CAT
+TYPE
+QUALS
+LEGEND — COLOURS & FLAGS
+Monday
+Jul 13 · Today
+DRAFT
+4 X 4
+i
+⚠ 17 issues
+· 6 warnings
+▼
+COMMON PROGRAMME
+EP: ENGINE FIRE ON TAKE OFF
+ORDERS: FLYING ORDERS SECTION 2
+NAME
+START
+END
+PEOPLE
+RMKS
+SODB
+07:45
+08:15
+MET + NOTAM BRIEF
+08:15
+08:30
+Warden
+IP
+FLIGHT S
+0 0 []
+i data-txt=ff:0.0.0.msn :BFM
+i data-txt=ff:0.0.1.msn :BFM
+i data-txt=ff:0.1.0.msn :BFM
+i data-txt=ff:0.1.1.msn :BFM
+
+cell LL
+
+ok   S1 leave balance (Ace LVE) [want ev] AS 0 EV 1
+      EV only Mon · Leave War · Ace | LVE balance 30 → 20 | Saber · 13/7 09:03
+      picture s01-balance.png
+ok   S1 leave balance (Ace LVE) · UNDO [want ev] AS 0 EV 2
+      EV only Mon · The day | Undo — LVE balance 30 → 20 | Saber · 13/7 09:03
+ok   S1 leave balance (Ace LVE) · REDO [want ev] AS 0 EV 3
+      EV only Mon · The day | Redo — LVE balance 30 → 20 | Saber · 13/7 09:04
+      picture s01-balance-redo.png
+ok   S1 posting out (Dash, overseas, 17 Jul) [want both] AS 1 EV 4
+      both    Fri · Leave War · Dash | posting out 17 Jul · no outcome | Saber · 13/7 09:04
+      picture s01-posting.png
+BAD  S1 posting out (Dash, overseas, 17 Jul) · UNDO [want both] AS 1 EV 5
+      EV only Mon · The day | Undo — LVE balance 30 → 20 | Saber · 13/7 09:04
+BAD  S1 posting out (Dash, overseas, 17 Jul) · REDO [want both] AS 1 EV 6
+      EV only Mon · The day | Redo — LVE balance 30 → 20 | Saber · 13/7 09:04
+      picture s01-posting-redo.png
+t data-testid=bal-CL-torque :
+undo button: Undo — LVE balance 30 → 20 disabled false
+      picture s01-posting-undo-button.png
+ok   S1 posting out again (Cutter, overseas, 16 Jul) — Undo button [want both] AS 2 EV 7
+      both    Thu · Leave War · Cutter | posting out 16 Jul · no outcome | Saber · 13/7 09:04
+ok   S1 grade (Ace to Senior pilot) [want ev] AS 2 EV 8
+      EV only Mon · Leave War · Ace | Grade Junior pilot → Senior pilot | Saber · 13/7 09:05
+      picture s01-grade.png
+ok   S1 grade (Ace to Senior pilot) · UNDO [want ev] AS 2 EV 9
+      EV only Mon · The day | Undo — Ace’s grade | Saber · 13/7 09:05
+ok   S1 grade (Ace to Senior pilot) · REDO [want ev] AS 2 EV 10
+      EV only Mon · The day | Redo — Ace’s grade | Saber · 13/7 09:05
+      picture s01-grade-redo.png
+ERR  S1 OIL given by hand (Recon, Wed 15) :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#topnav [data-page="editsched"]').filter({ visible: true }).first()[22m | [2m    - locator resolved to <a class="" tabindex="0" data-admin="" role="button" data-page="editsched">Edit Schedule</a>[22m
+ok   S1 OIL given by hand (Recon, Wed 15) [want ev] AS 2 EV 11
+      EV only Wed · Leave War · Recon | FO 15 Jul: OIL award given · 1 day | Saber · 13/7 09:06
+      picture s01-oilgiven.png
+ok   S1 OIL given by hand (Recon, Wed 15) · UNDO [want ev] AS 2 EV 12
+      EV only Wed · The day | Undo — Recon’s OIL award | Saber · 13/7 09:06
+ok   S1 OIL given by hand (Recon, Wed 15) · REDO [want ev] AS 2 EV 13
+      EV only Wed · The day | Redo — Recon’s OIL award | Saber · 13/7 09:06
+      picture s01-oilgiven-redo.png
+ok   S1 posting taken back by its own sheet (Cutter) [want both] AS 3 EV 14
+      both    Thu · Leave War · Cutter | posting out taken back · 16 Jul | Saber · 13/7 09:06
+      picture s01-posting-undone.png
+INFO S4 place LL (Vector, Wed 15), not approved AS 3 EV 14
+      (no new line)
+ok   S4 refuse a bid (Vector) [want ev] AS 3 EV 15
+      EV only Wed · Leave War · Vector | LL 15 Jul: refused | Saber · 13/7 09:07
+      picture s04-refuse.png
+ok   S4 place + delete a bid (Fable, Thu 16) [want ev] AS 3 EV 16
+      EV only Thu · Leave War · Fable | LL 16 Jul: deleted | Saber · 13/7 09:07
+      picture s04-delete.png
+ok   S4 move a bid (Cinder, 15 to 17) [want ev] AS 3 EV 17
+      EV only Wed · Leave War · Cinder | LL 17 Jul: moved from 15 Jul | Saber · 13/7 09:07
+      picture s04-move.png
+ok   S4 change its type LL to OL [want ev] AS 3 EV 18
+      EV only Fri · Leave War · Cinder | OL 17 Jul: kind changed LL → OL | Saber · 13/7 09:07
+      picture s04-type.png
+ok   S4 approve LL (Wisp, Tue 14 has OIL; use Ghost, Thu 16) [want both] AS 4 EV 19
+      both    Thu · Input · Ghost · LL | LL approved on the Leave War · 16 Jul | Saber · 13/7 09:08
+      picture s04-approve.png
+ok   S4 move approved leave (Ghost 16 to 17) [want both] AS 5 EV 20
+      both    Thu · Input · Ghost · LL | LL moved on the Leave War · 16 Jul → 17 Jul | Saber · 13/7 09:08
+      picture s04-moveapproved.png
+ok   S4 approval taken back (Ghost) [want both] AS 6 EV 21
+      both    Fri · Input · Ghost · LL | LL approval taken back — back to a bid · 17 Jul | Saber · 13/7 09:08
+      picture s04-takeback.png
+ok   S4 approve again [want both] AS 7 EV 22
+      both    Fri · Input · Ghost · LL | LL approved on the Leave War · 17 Jul | Saber · 13/7 09:08
+ok   S4 refuse approved leave (Ghost) [want both] AS 8 EV 23
+      both    Fri · Input · Ghost · LL | LL approval taken back — refused · 17 Jul | Saber · 13/7 09:08
+      picture s04-refuseapproved.png
+ok   S4 approve an OIL day off (Drifter, Fri 17) [want both] AS 9 EV 24
+      both    Fri · Input · Drifter · OIL | OIL approved on the Leave War · 17 Jul | Saber · 13/7 09:09
+      picture s04-oildayoff.png
+ok   S4 posting out (Grit overseas, Sat 18) [want both] AS 10 EV 25
+      both    Sat · Leave War · Grit | posting out 18 Jul · no outcome | Saber · 13/7 09:09
+      picture s04-posting.png
+ok   S4 type a balance (Ranger LVE) [want ev] AS 10 EV 26
+      EV only Mon · Leave War · Ranger | LVE balance 15 → 14 | Saber · 13/7 09:09
+ok   S4 carried forward (Ranger) [want ev] AS 10 EV 27
+      EV only Mon · Leave War · Ranger | LVE carried fwd 2 → 3 | Saber · 13/7 09:09
+      picture s04-carried.png
+ok   S4 a grade (Ranger to Junior pilot) [want ev] AS 10 EV 28
+      EV only Mon · Leave War · Ranger | Grade Senior pilot → Junior pilot | Saber · 13/7 09:10
+ok   S4 add a grade to the list [want ev] AS 10 EV 29
+      EV only Mon · The day | Leave grades · rename Ops A → Cadet | Saber · 13/7 09:10
+      picture s04-gradeadd.png
+ok   S4 lock the balances for members [want ev] AS 10 EV 30
+      EV only Mon · The day | Balances locked for members | Saber · 13/7 09:10
+      picture s04-lock.png
+rune pain
+ok   S4 give OIL by hand (Rune, Tue 14) [want ev] AS 10 EV 31
+      EV only Tue · Leave War · Rune | FO 14 Jul: OIL award given · 1 day | Saber · 13/7 09:10
+      picture s04-oilbyhand.png
+ok   S4 add a grade to the list [want ev] AS 10 EV 32
+      EV only Mon · The day | Leave grades · add Trainee | Saber · 13/7 09:11
+      picture s04-gradeadd.png
+INFO S5 a pending bid (Scope, Thu 16) AS 10 EV 32
+      (no new line)
+INFO S5 a medical filed over it (ATT C) AS 11 EV 34
+      EV only Thu · Leave War · Relay | LL 16 Jul: bid taken away — an input covers it | Saber · 13/7 09:11
+      both    Thu · Input · Relay · ATT C | ATT C added · 16 Jul | Saber · 13/7 09:11
+      picture s05-medical.png
+      picture s05-AS.png
+      picture s05-EV.png
+July closed
+      picture s03-before.png
+      picture s03-ranger-bid.png
+undo: Undo — Ranger’s bid
+placed AS 11 EV 34 new EV:  | new AS: 
+      picture s03-placed.png
+undo: Undo — Ranger’s bid
+undo AS 12 EV 35 new EV: Tue · The day | Undo — Ranger’s bid | Ranger · 13/7 09:14 | new AS: Tue · The day | Undo — Ranger’s bid | Ranger · 13/7 09:14
+      picture s03-undo.png
+redo AS 13 EV 36 new EV: Tue · The day | Redo — Ranger’s bid | Ranger · 13/7 09:14 | new AS: Tue · The day | Redo — Ranger’s bid | Ranger · 13/7 09:14
+      picture s03-redo.png
+Saber on Edit Schedule: AS holds Tue · The day | Redo — Ranger’s bid | Ranger · 13/7 09:14 // Tue · The day | Undo — Ranger’s bid | Ranger · 13/7 09:14 || EV holds Tue · The day | Redo — Ranger’s bid | Ranger · 13/7 09:14 // Tue · The day | Undo — Ranger’s bid | Ranger · 13/7 09:14 // Mon · Leave War · Ranger | Grade Senior pilot → Junior pilot | Saber · 13/7 09:10 // Mon · Leave War · Ranger | LVE carried fwd 2 → 3 | Saber · 13/7 09:09 // Mon · Leave War · Ranger | LVE balance 15 → 14 | Saber · 13/7 09:09
+      picture s03-saber-AS.png
+ok   S12 reload after s4: same lines in each view, AS 13 EV 36 same order true item grouping same true [[],[],[],[]]
+      picture s12-reload-s4.png
+
+== browser s4702 ==
+BAD  S1 seat (board, Tue): WISP into VL-1 RCP [want both] AS 0 EV 0
+      (no new line)
+      picture s01-seat.png
+ERR S1 seat (board, Tue): WISP into VL-1 RCP locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#undoBtn').filter({ visible: true }).first()[22m | [2m    - locator resolved to <button disabled id="undoBtn" title="Undo" class="abtn hbtn" aria-label="Undo" data-own-leave="true">…</button>[22m | [2m  - attempting click action[22m
+ok   S1 start (board, Tue) [want both] AS 1 EV 1
+      both    Tue · Flying · VL BFM | Take-off08:40 → 08:50 | Saber · 13/7 09:00
+ok   S1 start (board, Tue) · UNDO [want both] AS 2 EV 2
+      both    Tue · The day | Undo — a take-off time | Saber · 13/7 09:00
+ok   S1 start (board, Tue) · REDO [want both] AS 3 EV 3
+      both    Tue · The day | Redo — a take-off time | Saber · 13/7 09:00
+ok   S1 start (Edit Schedule, Mon) [want both] AS 4 EV 4
+      both    Mon · Programme · SODB | Start0745 → 07:40 | Saber · 13/7 09:00
+ok   S1 start (Edit Schedule, Mon) · UNDO [want both] AS 5 EV 5
+      both    Mon · The day | Undo — a start time | Saber · 13/7 09:00
+ok   S1 start (Edit Schedule, Mon) · REDO [want both] AS 6 EV 6
+      both    Mon · The day | Redo — a start time | Saber · 13/7 09:01
+ok   S1 + Alt Plan (Wed) [want ev] AS 6 EV 7
+      EV only Wed · The day | Plan "Plan B" created — a copy of the day as it stood | Saber · 13/7 09:01
+      picture s01-altplan.png
+ok   S1 + Alt Plan (Wed) · UNDO [want ev] AS 6 EV 8
+      EV only Wed · The day | Undo — a change to the schedule | Saber · 13/7 09:01
+ok   S1 + Alt Plan (Wed) · REDO [want ev] AS 6 EV 9
+      EV only Wed · The day | Redo — a change to the schedule | Saber · 13/7 09:01
+      picture s01-altplan-redo.png
+toast []
+ok   S1 sign-off (Thu, CUR CK) [want both] AS 7 EV 10
+      both    Thu · The day | Signed · CUR CK · Basher | Saber · 13/7 09:01
+ok   S1 sign-off (Thu, CUR CK) · UNDO [want both] AS 8 EV 11
+      both    Thu · The day | Undo — a sign-off | Saber · 13/7 09:01
+ok   S1 sign-off (Thu, CUR CK) · REDO [want both] AS 9 EV 12
+      both    Thu · The day | Redo — a sign-off | Saber · 13/7 09:01
+ok   S1 warning hidden (Tue) [want both] AS 10 EV 13
+      both    Tue · The day | Warning · Saint — Conflict: VL SAT (step 13:40, T/O 14:40) & APPOINTMENT 14:00–16:00 flagged → hidden | Saber · 13/7 09:01
+ok   S1 warning hidden (Tue) · UNDO [want both] AS 11 EV 14
+      both    Tue · The day | Undo — hiding a warning | Saber · 13/7 09:01
+ok   S1 warning hidden (Tue) · REDO [want both] AS 12 EV 15
+      both    Tue · The day | Redo — hiding a warning | Saber · 13/7 09:01
+Report 06:00: 7h15 rest, needs 12h. data-woff=1.1 :✕
+ok   drag Basher from VL seat to SODB [want both] AS 13 EV 16
+      both    Tue · Programme · SODB | Basher moved in from Flying · VL BFM | Saber · 13/7 09:01
+["Cinder — 1 person is double turning: Cinder"]
+ok   Cinder to empty seat [want both] AS 14 EV 17
+      both    Tue · Flying · VL BFM | #1 RCPCinder put on | Saber · 13/7 09:01
+6-09-07 :
+ok   S1 seat: Hunter on SODB (board, Tue) [want both] AS 15 EV 18
+      both    Tue · Programme · MASS BRIEF | Hunter put on | Saber · 13/7 09:05
+      picture s01-seat.png
+ok   S1 seat: Hunter on SODB (board, Tue) · UNDO [want both] AS 16 EV 19
+      both    Tue · The day | Undo — a change to the schedule | Saber · 13/7 09:05
+ok   S1 seat: Hunter on SODB (board, Tue) · REDO [want both] AS 17 EV 20
+      both    Tue · The day | Redo — a change to the schedule | Saber · 13/7 09:05
+      picture s01-seat-redo.png
+ok   S1 sign (Thu, SKED CK)  [want both] AS 18 EV 21
+      both    Thu · The day | Signed · SKED CK · Basher | Saber · 13/7 09:05
+      picture s01-sign.png
+ok   S1 sign (Thu, SKED CK)  · UNDO [want both] AS 19 EV 22
+      both    Thu · The day | Undo — a sign-off | Saber · 13/7 09:05
+ok   S1 sign (Thu, SKED CK)  · REDO [want both] AS 20 EV 23
+      both    Thu · The day | Redo — a sign-off | Saber · 13/7 09:05
+      picture s01-sign-redo.png
+["daytplModal modal Day templates\n✕\nTEMPLATE 1\nTEMPLATE 2\n2 waves · 2 duty blocks · 3 ground rows · 5 sims\nReset — delete all\nDelete template\nDone"]
+ok   S1 day template applied (Thu) [want both] AS 21 EV 24
+      both    Thu · The day | Day template "Template 1" applied | Saber · 13/7 09:06
+      picture s01-template.png
+ok   S1 day template applied (Thu) · UNDO [want both] AS 22 EV 25
+      both    Thu · The day | Undo — a change to the schedule | Saber · 13/7 09:06
+ok   S1 day template applied (Thu) · REDO [want both] AS 23 EV 26
+      both    Thu · The day | Redo — a change to the schedule | Saber · 13/7 09:06
+      picture s01-template-redo.png
+before reload AS 23 EV 26
+      picture s01-all-before-AS.png
+ok   S1 reload: both lists the same line for line, AS 23 EV 26 [[],[],[],[]]
+same order true true
+      picture s01-all-after-AS.png
+BAD  S8 area (typed) [want both] AS 23 EV 26
+      (no new line)
+ok   S8 seat: Hunter off MASS BRIEF Tue by right-click [want both] AS 24 EV 27
+      both    Tue · Programme · MASS BRIEF | Hunter taken off | Saber · 13/7 09:13
+ok   S8 start typed on the ground row [want both] AS 25 EV 28
+      both    Wed · Ground · MAINT CONF @ ENG WING | Start1400 → 09:15 | Saber · 13/7 09:13
+ok   S8 + In-time [want both] AS 26 EV 29
+      both    Wed · Wave · WAVE 1 | In-time0735H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0735H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0735H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0735H: FIRST WAVE RU IN TIME + WX/NOTAMS / 07:35H: IN TIME + WX/NOTAMS | Saber · 13/7 09:13
+      picture s08-intime.png
+["airpop air-below airClosex||✕ ; airAddabtn||Add row ; airDoneabtn primary||Done"]
+BAD  S8 traffic [want both] AS 26 EV 29
+      (no new line)
+ERR  S8 traffic :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('.airAdd').filter({ visible: true }).first()[22m | 
+ok   S8 sim start [want both] AS 27 EV 30
+      both    Wed · Sim · OFT EP-4 | Start0900 → 09:35 | Saber · 13/7 09:15
+ok   S8 duty end [want both] AS 28 EV 31
+      both    Wed · Duty · SDO | End1400 → 12:15 | Saber · 13/7 09:15
+ok   S8 scheduler note [want both] AS 29 EV 32
+      both    Wed · Programme notes | — → CHECK ROOM | Saber · 13/7 09:15
+      picture s08-note.png
+ok   S8 note made public [want both] AS 30 EV 33
+      both    Wed · Programme notes | scheduler-only → public | Saber · 13/7 09:15
+      picture s08-public.png
+ok   S8 a wave added [want both] AS 31 EV 34
+      both    Wed · The day | Wave added | Saber · 13/7 09:15
+      picture s08-wave.png
+ok   S8 traffic [want both] AS 33 EV 36
+      both    Wed · Wave · WAVE 1 | Traffic1 X … / … / … / … → 1 X … / … / … / … · 1 X … / … / … / … | Saber · 13/7 09:16
+      both    Wed · Wave · WAVE 1 | Traffic— → 1 X … / … / … / … | Saber · 13/7 09:16
+      picture s08-traffic.png
+ok   S8 a line added [want both] AS 34 EV 37
+      both    Wed · The day | Line added | Saber · 13/7 09:16
+ok   S8 a row deleted [want both] AS 35 EV 38
+      both    Wed · The day | Item removed — SODB, 0745–0800 | Saber · 13/7 09:16
+      picture s08-rowdel.png
+
+ERR  S8 a line cancelled (CX) :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#sbDone').filter({ visible: true }).first()[22m | [2m    - locator resolved to <button id="sbDone" class="abtn primary">…</button>[22m
+ok   S8 a line cancelled with a reason (WX) [want both] AS 36 EV 39
+      both    Wed · The day | CX DUE WX — this line | Saber · 13/7 09:17
+      picture s08-cx.png
+ERR  S8 the line restored :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#sbDone').filter({ visible: true }).first()[22m | [2m    - locator resolved to <button id="sbDone" class="abtn primary">…</button>[22m
+BAD  S8 a sort (ground, Auto sort) [want both] AS 36 EV 39
+      (no new line)
+      picture s08-sort.png
+ok   S8 a person dragged (VL RCP Relay to CDM ground row) [want both] AS 38 EV 41
+      both    Wed · Flying · VL ACM | #1 RCPRelay → Hex | Saber · 13/7 09:17
+      both    Wed · Flying · VL ACM | #2 RCPHex → Relay | Saber · 13/7 09:17
+      picture s08-drag.png
+ok   S8 a warning hidden [want both] AS 39 EV 42
+      both    Wed · The day | Warning · Gambit — On leave + planned: VL ACM (T/O 10:35) flagged → hidden | Saber · 13/7 09:17
+ok   S8 the warning flagged again [want both] AS 40 EV 43
+      both    Wed · The day | Warning · Gambit — On leave + planned: VL ACM (T/O 10:35) hidden → flagged again | Saber · 13/7 09:17
+      picture s08-flagged.png
+["This line is cancelled — reason\n✕\nCX DUE\nReads CX DUE <reason> on the line. Leave it blank for a plain CX.\nWX\nOPS\nLOGS\nEdit\nUn-cancel\nSave reason cxClose|x|✕;||WX;||OPS;||LOGS;|cxq-edit|Edit;cxUn|abtn danger|Un-cancel;cxSave|abtn primary|Save reason"]
+Hunter / Jester / Ledger / Quill / Reaper / Recon / Ridge / Ryder / Scope / Scribe / Sidewinder / Talisman / Vandal / Zulu / CONFLICTS BY TYPE / Long day / 6 / Overlap flight brief / 4 / SANS availability — not filed, or planned outside it / 4 / Conflict / 3 / Double turning / 3 / Downchit + planned / 2 / Conflict with a request / 2 / CO approval needed / 2 / OIL waiting — this day is not published / 2 / Overlap sim brief / 1 / Overlap sim debrief / 1 / Crew solo — only allowed under syllabus / 1 / Crew rest (<12h) / 1 / Tight turn / 1 / On leave + planned / 1 / BY DAY / Monday / 8 sorties · 4 formations · 17 issues / Tuesday / 8 sorties · 4 formations · 6 issues / Wednesday / 9 sorties · 6 formations · 9 issues / Thursday / 8 sorties · 4 formations · clear / Friday / 0 sorties · 0 formations · clear / Saturday / 0 sorties · 0 formations · 1 issue / Sunday / 0 sorties �
+ok   S8 the line restored [want both] AS 41 EV 44
+      both    Wed · The day | Restored this line | Saber · 13/7 09:18
+      picture s08-uncx.png
+ERR  S8 a sort (Sort all) :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#sbDone').filter({ visible: true }).first()[22m | [2m    - locator resolved to <button id="sbDone" class="abtn primary">…</button>[22m
+[]
+["sortAllPop airpop Sort all — Monday\n✕\nEvery section on Monday — flying, duties, sims, ground and the overall programme — goes back into its own reading order, and the flying waves and duty blocks themselves move into take-off and start-time order. Unlike every other control on this board, this acts on the WHOLE day a"]
+BAD  S8 a sort (Sort all, Mon) [want both] AS 41 EV 44
+      (no new line)
+      picture s08-sort.png
+["sortAllClose|✕","sortAllCancel|Cancel","sortAllConfirm|Sort all"]
+ok   S8 a sort (Sort all, Mon) [want both] AS 42 EV 45
+      both    Mon · The day | Every section on Monday sorted | Saber · 13/7 09:20
+      picture s08-sort.png
+ok   S8 OIL earn: a person stopped earning (Sat) [want both] AS 43 EV 46
+      both    Sat · The day | Fable earns nothing from SDO | Saber · 13/7 09:20
+      picture s08-oilman.png
+ok   S8 OIL earn: the item stopped (Sat) [want both] AS 44 EV 47
+      both    Sat · The day | SDO earns nobody any OIL | Saber · 13/7 09:20
+ok   S8 OIL earn: the day switch (Sat) [want both] AS 45 EV 48
+      both    Sat · The day | Nothing on this day earns OIL, including anything added later | Saber · 13/7 09:20
+      picture s08-oilday.png
+ok   S8 mission typed DS (asks Blue or Red) [want both] AS 46 EV 49
+      both    Wed · Flying · VL DS ACM | MissionACM → DS ACM | Saber · 13/7 09:20
+      both    Wed · Flying · VL DS ACM | #1 RCPRelay → Hex | Saber · 13/7 09:17
+      both    Wed · Flying · VL DS ACM | #2 RCPHex → Relay | Saber · 13/7 09:17
+      left EV: Wed · Flying · VL ACM | #1 RCPRelay → Hex | Saber · 13/7 09:17 // Wed · Flying · VL ACM | #2 RCPHex → Relay | Saber · 13/7 09:17
+
+ok   S8 Thu: signing CUR CK then a time changed [want both] AS 48 EV 51
+      both    Thu · Programme · SODB | Start0745 → 07:05 | Saber · 13/7 09:21
+      both    Thu · The day | Signed · CUR CK · Basher | Saber · 13/7 09:21
+      picture s11-signcleared-draft.png
+ok   S8 Thu: a row deleted while signed [want both] AS 50 EV 53
+      both    Thu · The day | Item removed — SODB, 07:05–0800 | Saber · 13/7 09:21
+      both    Thu · The day | Signed · CUR CK · Basher | Saber · 13/7 09:21
+ok   S8 mission typed RED x (Thu) [want both] AS 51 EV 54
+      both    Thu · Flying · VL DS BFM | MissionSAT → DS BFM | Saber · 13/7 09:22
+ERR  S8 Blue answered beside the line :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('[data-role-side="blue"]').filter({ visible: true }).first()[22m | 
+Blue / Red / Total-only rows include unanswered mission roles.
+ok   S8 Blue answered beside the line (Thu, VL DS BFM) [want both] AS 52 EV 55
+      both    Thu · Flying · VL DS BFM | Mission roleWorking copy Unresolved → Blue | Saber · 13/7 09:23
+      picture s08-role-line.png
+ok   S8 Blue answered beside the line (Thu, VL DS BFM) · UNDO [want both] AS 53 EV 56
+      both    Thu · The day | Undo — the mission role for VL — Blue | Saber · 13/7 09:23
+ok   S8 Blue answered beside the line (Thu, VL DS BFM) · REDO [want both] AS 54 EV 57
+      both    Thu · The day | Redo — the mission role for VL — Blue | Saber · 13/7 09:23
+      picture s08-role-line-redo.png
+
+== browser s4703 ==
+["2026-07-01","2026-07-02","2026-07-03"]
+LL=LL, OL=OL, OIL=OIL, CCL=CCL, PL=PL, FCL=FCL, EL=EL, CL=CL, HL=HL, OML=OML, ATT C=ATT C, ATT B=ATT B, Upchit=Upchit, Training=Training, CSE=CSE, Meeting=Meeting, Attach=Attach, Personal=Personal, Appointment=Appointment, Duty=Duty, Event=Event, OD=OD, Other=Other
+
+Placed by Saber for Zenith · 26 Jun 26, 16:56" style="grid-area: 4 / 1 / auto / 2;">Zenith · Meeting</div>
+ok   S1 CAT (Ace A to B) [want both] AS 1 EV 2
+      both    Mon · Quals · Ace | CATA → B | Saber · 13/7 09:03
+      picture s01-cat.png
+ok   S1 CAT (Ace A to B) · UNDO [want both] AS 2 EV 3
+      both    Mon · The day | Undo — Ace’s CAT | Saber · 13/7 09:03
+ok   S1 CAT (Ace A to B) · REDO [want both] AS 3 EV 4
+      both    Mon · The day | Redo — Ace’s CAT | Saber · 13/7 09:03
+      picture s01-cat-redo.png
+ok   S1 NVG (Ace off) [want ev] AS 3 EV 5
+      EV only Mon · Quals · Ace | NVGyes → no | Saber · 13/7 09:04
+      picture s01-nvg.png
+ok   S1 NVG (Ace off) · UNDO [want ev] AS 3 EV 6
+      EV only Mon · The day | Undo — Ace’s quals | Saber · 13/7 09:04
+ok   S1 NVG (Ace off) · REDO [want ev] AS 3 EV 7
+      EV only Mon · The day | Redo — Ace’s quals | Saber · 13/7 09:04
+      picture s01-nvg-redo.png
+ok   S1 calendar note added [want ev] AS 3 EV 8
+      EV only Tue · The day | Note “Room 7” · added | Saber · 13/7 09:04
+      picture s01-note.png
+ok   S1 calendar note added · UNDO [want ev] AS 3 EV 9
+      EV only Tue · The day | Undo — a note on the calendar | Saber · 13/7 09:04
+ok   S1 calendar note added · REDO [want ev] AS 3 EV 10
+      EV only Tue · The day | Redo — a note on the calendar | Saber · 13/7 09:04
+      picture s01-note-redo.png
+ok   S1 calendar note moved (14 to 16) [want ev] AS 3 EV 11
+      EV only Thu · The day | Note “Room 7” · moved 2026-07-14 → 2026-07-16 | Saber · 13/7 09:04
+      picture s01-notemove.png
+ok   S1 calendar note moved (14 to 16) · UNDO [want ev] AS 3 EV 13
+      EV only Thu · The day | Undo — a note on the calendar | Saber · 13/7 09:04
+      EV only Tue · The day | Undo — a note on the calendar | Saber · 13/7 09:04
+ok   S1 calendar note moved (14 to 16) · REDO [want ev] AS 3 EV 15
+      EV only Thu · The day | Redo — a note on the calendar | Saber · 13/7 09:04
+      EV only Tue · The day | Redo — a note on the calendar | Saber · 13/7 09:04
+      picture s01-notemove-redo.png
+BAD  S1 document on an input (Zenith meeting? use Bolt appt Mon) [want ev] AS 3 EV 15
+      (no new line)
+      picture s01-doc-form.png
+ok   S1 document on an input (Saint, Tue) [want ev] AS 3 EV 16
+      EV only Tue · Input · Saint · Appointment | Appointment 14 Jul · documents none → 1 document | Saber · 13/7 09:06
+      picture s01-doc.png
+ok   S1 document on an input (Saint, Tue) · UNDO [want ev] AS 3 EV 17
+      EV only Tue · The day | Undo — Saint’s Appointment | Saber · 13/7 09:06
+ok   S1 document on an input (Saint, Tue) · REDO [want ev] AS 3 EV 18
+      EV only Tue · The day | Redo — Saint’s Appointment | Saber · 13/7 09:06
+      picture s01-doc-redo.png
+ok   S1 LATE mark dropped (board, Tue, Quill LL) [want ev] AS 3 EV 19
+      EV only Tue · Input · Quill · LL | LL 14 Jul · LATE mark shown → hidden | Saber · 13/7 09:06
+      picture s01-late.png
+ok   S1 LATE mark dropped (board, Tue, Quill LL) · UNDO [want ev] AS 3 EV 20
+      EV only Tue · The day | Undo — the LATE mark on Quill’s LL | Saber · 13/7 09:06
+ok   S1 LATE mark dropped (board, Tue, Quill LL) · REDO [want ev] AS 3 EV 21
+      EV only Tue · The day | Redo — the LATE mark on Quill’s LL | Saber · 13/7 09:06
+      picture s01-late-redo.png
+ERR  S2 time AND document in one Save (Saint, Tue) :: openDay is not defined
+BAD  S2 its single UNDO [want both] AS 3 EV 22
+      EV only Tue · The day | Undo — the LATE mark on Quill’s LL | Saber · 13/7 09:06
+BAD  S2 its REDO [want both] AS 3 EV 23
+      EV only Tue · The day | Redo — the LATE mark on Quill’s LL | Saber · 13/7 09:06
+BAD  S2 CAT and NVG in one Save (Bolt) [want both] AS 4 EV 25
+      EV only Mon · Quals · Bolt | NVGyes → no | Saber · 13/7 09:07
+      both    Mon · Quals · Bolt | CATC → B | Saber · 13/7 09:07
+      picture s02-quals.png
+BAD  S2 its single UNDO [want both] AS 4 EV 26
+      EV only Mon · The day | Undo — Bolt’s quals | Saber · 13/7 09:07
+      picture s02-quals-undo.png
+BAD  S2 its REDO [want both] AS 4 EV 27
+      EV only Mon · The day | Redo — Bolt’s quals | Saber · 13/7 09:07
+head CALLSIGN/NAME▲	INITIALS	FLIGHT	CAT	SANS	SXO	MANAGEMENT	SCHEDULER	SC DAY	SC NIGHT	DAAR	NAAR	NVG	IMC	TF	REMARKS 
+now: Bolt BB ✓ ✓ ✓ ✓ ✓ B · 2-ship FL | Undo — Bolt’s quals
+undo 1: Bolt BB ✓ ✓ ✓ ✓ ✓ ✓ B · 2-ship FL | next Undo — Bolt’s CAT
+undo 2: Bolt CC ✓ ✓ ✓ ✓ ✓ ✓ C · ops wingman | next Undo — the LATE mark on Quill’s LL
+      picture s02-quals-undo2.png
+ok   S2 second UNDO (the CAT) [want both] AS 5 EV 29
+      both    Mon · The day | Undo — Bolt’s CAT | Saber · 13/7 09:08
+after 2 redo: Bolt BB ✓ ✓ ✓ ✓ ✓ B · 2-ship FL
+BAD  S2 time AND document in one Save (Saint, Tue) [want both] AS 7 EV 33
+      EV only Tue · Input · Saint · Appointment | Appointment 14 Jul · documents 1 document → 2 documents | Saber · 13/7 09:10
+      both    Tue · Input · Saint · Appointment | Appointment 14 Jul · times 14:00–16:00 → 14:30–16:30 | Saber · 13/7 09:10
+      picture s02-input.png
+ok   S2 its single UNDO [want both] AS 8 EV 34
+      both    Tue · The day | Undo — Saint’s Appointment | Saber · 13/7 09:10
+      picture s02-input-undo.png
+ok   S2 its REDO [want both] AS 9 EV 35
+      both    Tue · The day | Redo — Saint’s Appointment | Saber · 13/7 09:10
+ok   S6 CAT [want both] AS 10 EV 36
+      both    Mon · Quals · Cinch | CATIP → IR | Saber · 13/7 09:11
+      picture s06-cat.png
+ok   S6 SANS [want both] AS 11 EV 37
+      both    Mon · Quals · Cinch | SANS— → yes | Saber · 13/7 09:11
+      picture s06-sans.png
+ok   S6 SXO [want both] AS 12 EV 38
+      both    Mon · Quals · Cinch | SXOyes → no | Saber · 13/7 09:11
+      picture s06-sxo.png
+ok   S6 DAAR tick off (Blade) [want both] AS 13 EV 39
+      both    Mon · Quals · Blade | DAARyes → I (instructor) | Saber · 13/7 09:11
+      picture s06-daar-tick-off-blade-.png
+ok   S6 DAAR tick again [want both] AS 15 EV 41
+      both    Mon · Quals · Blade | NAARyes → no | Saber · 13/7 09:11
+      both    Mon · Quals · Blade | DAARI (instructor) → no | Saber · 13/7 09:11
+      picture s06-daar-tick-again.png
+ok   S6 DAAR next press [want both] AS 16 EV 42
+      both    Mon · Quals · Blade | DAARno → yes | Saber · 13/7 09:11
+      picture s06-daar-next-press.png
+ok   S6 NAAR [want both] AS 17 EV 43
+      both    Mon · Quals · Comet | NAARyes → no | Saber · 13/7 09:12
+      picture s06-naar.png
+ok   S6 SC NIGHT [want both] AS 18 EV 44
+      both    Mon · Quals · Comet | SC NIGHTyes → no | Saber · 13/7 09:12
+      picture s06-sc-night.png
+ok   S6 SC DAY [want both] AS 19 EV 45
+      both    Mon · Quals · Comet | SC DAYyes → no | Saber · 13/7 09:12
+      picture s06-sc-day.png
+ok   S6 NVG [want ev] AS 19 EV 46
+      EV only Mon · Quals · Comet | NVGyes → no | Saber · 13/7 09:12
+      picture s06-nvg.png
+ok   S6 IMC [want ev] AS 19 EV 47
+      EV only Mon · Quals · Comet | IMCyes → no | Saber · 13/7 09:12
+      picture s06-imc.png
+ok   S6 TF [want ev] AS 19 EV 48
+      EV only Mon · Quals · Comet | TFno → yes | Saber · 13/7 09:12
+      picture s06-tf.png
+ok   S6 Management [want ev] AS 19 EV 49
+      EV only Mon · Quals · Comet | Management— → yes | Saber · 13/7 09:12
+      picture s06-management.png
+ok   S6 Scheduler [want ev] AS 19 EV 50
+      EV only Mon · Quals · Comet | Schedulerno → yes | Saber · 13/7 09:12
+      picture s06-scheduler.png
+INFO S6 a column added AS 19 EV 50
+      (no new line)
+beams|san,beams|sxo,beams|mgmt,beams|sched,beams|scDay,beams|scNight,beams|daar,beams|naar,beams|nvg,beams|imc,beams|tf,beams|lowlvl
+ok   S6 own column LOW LVL ticked (Comet) [want ev] AS 19 EV 51
+      EV only Mon · Quals · Comet | LOW LVL— → yes | Saber · 13/7 09:13
+      picture s06-own.png
+ok   S6 own column LOW LVL ticked (Comet) · UNDO [want ev] AS 19 EV 52
+      EV only Mon · The day | Undo — Comet’s quals | Saber · 13/7 09:13
+ok   S6 own column LOW LVL ticked (Comet) · REDO [want ev] AS 19 EV 53
+      EV only Mon · The day | Redo — Comet’s quals | Saber · 13/7 09:13
+      picture s06-own-redo.png
+ok   S6 CAT while planning Tuesday (Echo) [want both] AS 20 EV 54
+      both    Mon · Quals · Echo | CATIW → A | Saber · 13/7 09:13
+Tuesday holds a Quals line: false ; Monday Quals lines AS 13 EV 21
+COUNT-MISMATCH AS group "▾Mon · Quals · Comet · 309:12" holds 3; AS group "▾Mon · Quals · Blade · 409:11" holds 4; AS group "▾Mon · Quals · Cinch · 309:11" holds 3; AS group "▾Tue · The day · 209:10" holds 2; AS group "▾Mon · The day · 409:08" holds 4; EV group "▾Mon · The day · 1209:13" holds 12; EV group "▾Mon · Quals · Comet · 909:13" holds 9; EV group "▾Mon · Quals · Blade · 409:11" holds 4; EV group "▾Mon · Quals · Cinch · 309:11" holds 3; EV group "▾Tue · The day · 1309:10" holds 13; EV group "▾Tue · Input · Saint · Appointment · 309:10" holds 3; EV group "▾Mon · Quals · Bolt · 209:07" holds 2; EV group "▾Thu · The day · 309:04" holds 3; EV group "▾Mon · Quals · Ace · 209:04" holds 2
+      picture s06-monday-AS.png
+      picture s06-monday-EV.png
+ok   S7 callsign renamed (Hunter to Hunter2) [want both] AS 21 EV 55
+      both    Mon · Quals · Hunta | callsignHunter → Hunta | Saber · 13/7 09:14
+      picture s07-rename.png
+ok   S7 callsign renamed (Hunter to Hunter2) · UNDO [want both] AS 22 EV 56
+      both    Mon · The day | Undo — Hunter’s callsign | Saber · 13/7 09:14
+      both    Mon · Quals · Hunter | callsignHunter → Hunta | Saber · 13/7 09:14
+      left EV: Mon · Quals · Hunta | callsignHunter → Hunta | Saber · 13/7 09:14
+ok   S7 callsign renamed (Hunter to Hunter2) · REDO [want both] AS 23 EV 57
+      both    Mon · The day | Redo — Hunter’s callsign | Saber · 13/7 09:14
+      both    Mon · Quals · Hunta | callsignHunter → Hunta | Saber · 13/7 09:14
+      left EV: Mon · Quals · Hunter | callsignHunter → Hunta | Saber · 13/7 09:14
+      picture s07-rename-redo.png
+ok   S7 person added (Viper, Pilot, C) [want both] AS 24 EV 58
+      both    Mon · Quals · Viper | added to the roster | Saber · 13/7 09:14
+      picture s07-added.png
+ok   S7 archived (Viper) [want both] AS 25 EV 59
+      both    Mon · Quals · Viper | archived— → yes | Saber · 13/7 09:15
+      picture s07-archived.png
+ok   S7 restored (Viper) [want both] AS 26 EV 60
+      both    Mon · Quals · Viper | archivedyes → no | Saber · 13/7 09:15
+      picture s07-restored.png
+ok   S7 deleted (Viper) [want both] AS 28 EV 62
+      both    Mon · Quals · Viper | deleted— → yes | Saber · 13/7 09:15
+      both    Mon · Quals · Viper | archivedno → yes | Saber · 13/7 09:15
+      picture s07-deleted.png
+ok   S12 reload after s6-s7: same lines in each view, AS 28 EV 62 same order true item grouping same true [[],[],[],[]]
+      picture s12-reload-s6-s7.png
+ok   S10 file leave (Comet LL Wed 15) [want both] AS 29 EV 63
+      both    Wed · Input · Comet · LL | LL added · 15 Jul | Saber · 13/7 09:17
+      picture s10-leave.png
+ok   S10 file a course (Forge CSE Thu 16) [want both] AS 30 EV 64
+      both    Thu · Input · Forge · CSE | CSE added · 16 Jul (under Unavailable) | Saber · 13/7 09:17
+ok   S10 file a medical (Havoc ATT C Fri 17) [want both] AS 31 EV 65
+      both    Fri · Input · Havoc · ATT C | ATT C added · 17 Jul | Saber · 13/7 09:17
+ok   S10 file an overseas duty (Trident OD Thu 16 to Fri 17) [want both] AS 32 EV 66
+      both    Thu · Input · Trident · OD | OD added · 16 Jul–17 Jul | Saber · 13/7 09:17
+ok   S10 file a meeting (Vandal Wed 15 10:00-11:00) [want both] AS 33 EV 67
+      both    Wed · Input · Vandal · Meeting | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:17
+      picture s10-meeting.png
+ok   S10 Vandal’s meeting: times [want both] AS 34 EV 68
+      both    Wed · Input · Vandal · Meeting | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 | Saber · 13/7 09:18
+ok   S10 Vandal’s meeting: title [want both] AS 35 EV 69
+      both    Wed · Input · Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Planning meet | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Planning meet | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:17
+      left EV: Wed · Input · Vandal · Meeting | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 | Saber · 13/7 09:18 // Wed · Input · Vandal · Meeting | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:17
+ok   S10 Vandal’s meeting: remarks [want both] AS 36 EV 70
+      both    Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18
+ok   S10 Vandal’s meeting: document [want ev] AS 36 EV 71
+      EV only Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18
+      picture s10-doc.png
+ok   S10 Vandal’s meeting: dates (15 to 15-16) [want both] AS 37 EV 72
+      both    Wed · Input · Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18
+      picture s10-dates.png
+BAD  S10 Vandal’s meeting: people (+ Blade, Torch) [want both] AS 37 EV 72
+      (no new line)
+BAD  S10 Vandal’s meeting: people (+ Blade, Torch) [want both] AS 39 EV 74
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Torch · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Blade · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18
+      EV only Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7 09:18
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 | Saber · 13/7 09:18
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:17
+      left EV: Wed · Input · Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18 // Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18 // Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18 // Wed · Input · Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7 09:18 // Wed · Input · Vandal · Planning meet | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 | Saber · 13/7 09:18 // Wed · Input · Vandal · Planning meet | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:17
+      picture s10-people.png
+item groups of the meeting: AS [] EV []
+      picture s10-item-AS.png
+      picture s10-item-EV.png
+ok   S10 a Saturday meeting with OIL answered yes (Hunta Sat 18) [want both] AS 40 EV 75
+      both    Sat · Input · Hunta · Meeting | Meeting added · 18 Jul (on the programme) | Saber · 13/7 09:19
+Yes: credit HO|No OIL
+ok   S10 the OIL answer changed [want both] AS 41 EV 76
+      both    Sat · Input · Hunta · Meeting | Meeting 18 Jul · OIL earns part OIL → earns no OIL | Saber · 13/7 09:19
+      picture s10-oil.png
+AS groups: · 2 [2 lines under it] ; · 7 [7 lines under it] ;  [1 lines under it] ;  [1 lines under it] ;  [1 lines under it] ;  [1 lines under it] ; · 5 [5 lines under it] ; · 6 [6 lines under it] ;  [1 lines under it] ;  [1 lines under it] ; · 3 [3 lines under it] ; · 4 [4 lines under it] ; · 3 [3 lines under it] ; · 2 [2 lines under it] ;  [1 lines under it] ;  [1 lines under it] ;  [1 lines under it]
+EV groups: · 2 [2 lines under it] ; · 8 [8 lines under it] ;  [1 lines under it] ;  [1 lines under it] ;  [1 lines under it] ;  [1 lines under it] ; · 5 [5 lines under it] ; · 14 [14 lines under it] ;  [1 lines under it] ;  [1 lines under it] ; · 9 [9 lines under it] ; · 4 [4 lines under it] ; · 3 [3 lines under it] ; · 13 [13 lines under it] ; · 3 [3 lines under it] ; · 2 [2 lines under it] ;  [1 lines under it] ; · 3 [3 lines under it] ; · 2 [2 lines under it] ;  [1 lines under it]
+Wed AS: · 7 [7 lines under it] ;  [1 lines under it]
+Wed EV: · 8 [8 lines under it] ;  [1 lines under it] ;  [1 lines under it]
+      picture s10-item-wed-AS.png
+      picture s10-item-wed-EV.png
+row undefined
+ERR  S10 meeting taken off Unavailable… cancel it (CX on its ground row, Wed) :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#sbBoard [data-grcx="2.undefined"]').filter({ visible: true }).first()[22m | 
+BAD  S10 the meeting deleted [want both] AS 42 EV 77
+      both    Wed · Input · Vandal · Planning meet | Blade, Torch, Vandal · Planning meet deleted · 15 Jul–16 Jul | Saber · 13/7 09:23
+      both    Wed · Input · Torch · Planning meet | Torch · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19
+      both    Wed · Input · Blade · Planning meet | Blade · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19
+      both    Wed · Input · Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18
+      EV only Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Meeting | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Meeting | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:17
+      left EV: Wed · Input · Blade, Torch, Vandal · Planning meet | Torch · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19 // Wed · Input · Blade, Torch, Vandal · Planning meet | Blade · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19 // Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18 // Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18 // Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18 // Wed · Input · Blade, Torch, Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7 09:18 // Wed · Input · Blade, Torch, Vandal · Planning meet | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 
+      picture s10-deleted.png
+BAD  S10 the meeting deleted · UNDO [want both] AS 43 EV 78
+      both    Wed · The day | Undo — Planning meet for 3 people | Saber · 13/7 09:23
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet deleted · 15 Jul–16 Jul | Saber · 13/7 09:23
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Torch · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Blade · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18
+      EV only Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7 09:18
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 | Saber · 13/7 09:18
+      both    Wed · Input · Blade, Torch, Vandal · Planning meet | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:17
+      left EV: Wed · Input · Vandal · Planning meet | Blade, Torch, Vandal · Planning meet deleted · 15 Jul–16 Jul | Saber · 13/7 09:23 // Wed · Input · Torch · Planning meet | Torch · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19 // Wed · Input · Blade · Planning meet | Blade · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19 // Wed · Input · Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18 // Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18 // Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18 // Wed · Input · Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7 09:18 // Wed · Input · Vandal · Meeting | Meeting 15 Jul · times 10:00�
+BAD  S10 the meeting deleted · REDO [want both] AS 44 EV 79
+      both    Wed · The day | Redo — Planning meet for 3 people | Saber · 13/7 09:23
+      both    Wed · Input · Vandal · Planning meet | Blade, Torch, Vandal · Planning meet deleted · 15 Jul–16 Jul | Saber · 13/7 09:23
+      both    Wed · Input · Torch · Planning meet | Torch · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19
+      both    Wed · Input · Blade · Planning meet | Blade · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19
+      both    Wed · Input · Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18
+      EV only Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Meeting | Meeting 15 Jul · times 10:00–11:00 → 10:30–11:30 | Saber · 13/7 09:18
+      both    Wed · Input · Vandal · Meeting | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:17
+      left EV: Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet deleted · 15 Jul–16 Jul | Saber · 13/7 09:23 // Wed · Input · Blade, Torch, Vandal · Planning meet | Torch · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19 // Wed · Input · Blade, Torch, Vandal · Planning meet | Blade · Planning meet 15 Jul–16 Jul · added | Saber · 13/7 09:19 // Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet · dates 15 Jul → 15 Jul–16 Jul | Saber · 13/7 09:18 // Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet 15 Jul · documents none → 1 document | Saber · 13/7 09:18 // Wed · Input · Blade, Torch, Vandal · Planning meet | Planning meet 15 Jul · remarks Bring laptop | Saber · 13/7 09:18 // Wed · Input · Blade, Torch, Vandal · Planning meet | 15 Jul · title Meeting → Planning meet | Saber · 13/7
+      picture s10-deleted-redo.png
+ok   S10 LATE mark (Wed, board) [want ev] AS 44 EV 80
+      EV only Wed · Input · Comet · LL | LL 15 Jul · LATE mark shown → hidden | Saber · 13/7 09:23
+      picture s10-late.png
+ok   S10 LATE mark (Wed, board) · UNDO [want ev] AS 44 EV 81
+      EV only Wed · The day | Undo — the LATE mark on Comet’s LL | Saber · 13/7 09:23
+ok   S10 LATE mark (Wed, board) · REDO [want ev] AS 44 EV 82
+      EV only Wed · The day | Redo — the LATE mark on Comet’s LL | Saber · 13/7 09:23
+      picture s10-late-redo.png
+ok   S10 a new meeting (Anvil Thu 16) [want both] AS 45 EV 83
+      both    Thu · Input · Anvil · Meeting | Meeting added · 16 Jul (on the programme) | Saber · 13/7 09:23
+slot g:3.3
+ok   S10 it is cancelled by CX on its ground row (Thu) [want both] AS 46 EV 84
+      both    Thu · Input · Anvil · Meeting | Meeting 16 Jul · CX not cancelled → cancelled — OPS | Saber · 13/7 09:23
+      picture s10-cancel.png
+ok   S10 it is cancelled by CX on its ground row (Thu) · UNDO [want both] AS 47 EV 85
+      both    Thu · The day | Undo — Anvil’s Meeting | Saber · 13/7 09:24
+ok   S10 it is cancelled by CX on its ground row (Thu) · REDO [want both] AS 48 EV 86
+      both    Thu · The day | Redo — Anvil’s Meeting | Saber · 13/7 09:24
+      picture s10-cancel-redo.png
+
+== browser s4705 ==
+[]
+quals 149 people: 
+Osprey
+us9
+· Pilot · CAT A
+MEMBER
+SIGN-IN (DEFENCE MAIL)
+ROLE
+Member — own inputs, quals and bids
+Admin — schedules and manages
+Save
+Suspend
+Archive
+Delete
+Cancel
+bal 149: dice,shaft,snap,pump,bane,stiff,mamba,nact,slipway,razer,glass,freak,slash,taipan,beams,chaps,boosh,prowler,harpoon,split,dj,salsa,bruise,pike,casper,ignite,fantom,vegas,drill,nasty,dirty,stuff,wolf,ammo,pain,psy,spaceman,plasma,riddler,sufa,rocky,xray,divot,shrek,prism,haowen,bapster,spanner,torque,gizmo
+grid: Reaper IR,Anvil IP,Cinch IP,Piston IP,Ranger IP,Saber IP,Sidewinder IP,Warden IP,Drifter A,Ridge C,Basher IW,Echo IW,Blade IP,Cobra IP,Comet IP,Forge IP,Havoc IP,Hunter IP,Trident IP,Vandal IP,Ace A,Saint B,Gambit C,Nomad C,Outlaw C,Diesel D,Vapor D,Ledger IW,Quill IW,Relay IW,Scope IW,Static IW,Cinder B,Rune B,Cutter C,Dash C,Fable C,Ghost C,Grit C,Hex C,Ryder C,Vector C,Wisp C,Recon O,Talisman O,Wildcard O,Cotter G,Ratchet G,Widget G
+ok   S14 (149 own admin) CAT of Merlin [want both] AS 1 EV 1
+      both    Mon · Quals · Merlin | CATB → C | Kestrel · 13/7 09:02
+      picture s14-cat.png
+ok   S14 (149 own admin) CAT of Merlin · UNDO [want both] AS 2 EV 2
+      both    Mon · The day | Undo — Merlin’s CAT | Kestrel · 13/7 09:02
+ok   S14 (149 own admin) CAT of Merlin · REDO [want both] AS 3 EV 3
+      both    Mon · The day | Redo — Merlin’s CAT | Kestrel · 13/7 09:02
+      picture s14-cat-redo.png
+ok   S14 NVG of Merlin [want ev] AS 3 EV 4
+      EV only Mon · Quals · Merlin | NVGyes → no | Kestrel · 13/7 09:02
+      picture s14-nvg.png
+ok   S14 NVG of Merlin · UNDO [want ev] AS 3 EV 5
+      EV only Mon · The day | Undo — Merlin’s quals | Kestrel · 13/7 09:02
+ok   S14 NVG of Merlin · REDO [want ev] AS 3 EV 6
+      EV only Mon · The day | Redo — Merlin’s quals | Kestrel · 13/7 09:02
+      picture s14-nvg-redo.png
+ok   S14 grade of Merlin [want ev] AS 3 EV 7
+      EV only Mon · Leave War · Merlin | Grade No grade → Senior pilot | Kestrel · 13/7 09:02
+      picture s14-grade.png
+ok   S14 grade of Merlin · UNDO [want ev] AS 3 EV 8
+      EV only Mon · The day | Undo — Merlin’s grade | Kestrel · 13/7 09:02
+ok   S14 grade of Merlin · REDO [want ev] AS 3 EV 9
+      EV only Mon · The day | Redo — Merlin’s grade | Kestrel · 13/7 09:02
+      picture s14-grade-redo.png
+BAD  S12 reload after s14: same lines in each view, AS 0 EV 0 same order false item grouping same false [["Mon · The day | Redo — Merlin’s CAT | Kestrel · 13/7 09:02","Mon · The day | Undo — Merlin’s CAT | Kestrel · 13/7 09:02","Mon · Quals · Merlin | CATB → C | Kestrel · 13/7 09:02"],[],["Mon · The day | Redo — Merlin’s grade | Kestrel · 13/7 09:02","Mon · The day | Undo — Merlin’s grade | Kestrel · 13/7 09:02","Mon · Leave War · Merlin | Grade No grade → Senior pilot | Kestrel · 13/7 09:02","Mon · The day | Redo — Merlin’s quals | Kestrel · 13/7 09:02","Mon · The day | Undo — Merlin’s quals | Kestrel · 13/7 09:02","Mon · Quals · Merlin | NVGyes → no | Kestrel · 13/7 09:02","Mon · The day | Redo — Merlin’s CAT | Kestrel · 13/7 09:02","Mon · The day | Undo — Merlin’s CAT | Kestrel · 13/7 09:02","Mon · Quals · Merlin | CATB 
+      picture s12-reload-s14.png
+142 before: AS 0 EV 0
+INFO S14 master in 142 archives Shrike of 149 (own list) AS 0 EV 0
+      (no new line)
+      picture s14-142-archive.png
+INFO S14 ... restores him AS 0 EV 0
+      (no new line)
+149 as Kestrel: AS 5 EV 11
+both    Mon · Quals · Shrike | archivedyes → no | Saber · 13/7 09:05
+both    Mon · Quals · Shrike | archived— → yes | Saber · 13/7 09:05
+EV only Mon · The day | Redo — Merlin’s grade | Kestrel · 13/7 09:02
+EV only Mon · The day | Undo — Merlin’s grade | Kestrel · 13/7 09:02
+EV only Mon · Leave War · Merlin | Grade No grade → Senior pilot | Kestrel · 13/7 09:02
+EV only Mon · The day | Redo — Merlin’s quals | Kestrel · 13/7 09:02
+EV only Mon · The day | Undo — Merlin’s quals | Kestrel · 13/7 09:02
+EV only Mon · Quals · Merlin | NVGyes → no | Kestrel · 13/7 09:02
+both    Mon · The day | Redo — Merlin’s CAT | Kestrel · 13/7 09:02
+both    Mon · The day | Undo — Merlin’s CAT | Kestrel · 13/7 09:02
+both    Mon · Quals · Merlin | CATB → C | Kestrel · 13/7 09:02
+      picture s14-149-after.png
+ok   S11 the four boxes signed (Mon) [want both] AS 4 EV 4
+      both    Mon · The day | Signed · APPROVED BY · Cinch | Saber · 13/7 09:00
+      both    Mon · The day | Signed · PLANNED BY · Bolt | Saber · 13/7 09:00
+      both    Mon · The day | Signed · SKED CK · Basher | Saber · 13/7 09:00
+      both    Mon · The day | Signed · CUR CK · Basher | Saber · 13/7 09:00
+      picture s11-signed.png
+["Monday published and approved"]
+ok   S11 publish Monday [want both] AS 5 EV 5
+      both    Mon · The day | Published — the Original | Saber · 13/7 09:00
+      picture s11-published.png
+ok   S11 a seat changed (Mon, onto SODB) [want both] AS 6 EV 6
+      both    Mon · Programme · SODB | Blade put on | Saber · 13/7 09:00
+      picture s11-seat.png
+ok   S11 a seat changed (Mon, onto SODB) · UNDO [want both] AS 7 EV 7
+      both    Mon · The day | Undo — a change to the schedule | Saber · 13/7 09:00
+ok   S11 a seat changed (Mon, onto SODB) · REDO [want both] AS 8 EV 8
+      both    Mon · The day | Redo — a change to the schedule | Saber · 13/7 09:00
+      picture s11-seat-redo.png
+ok   S11 a document on Bolt’s input that day [want ev] AS 8 EV 9
+      EV only Mon · Input · Bolt · Appointment | Appointment 13 Jul · documents none → 1 document | Saber · 13/7 09:00
+      picture s11-doc.png
+ok   S11 a document on Bolt’s input that day · UNDO [want ev] AS 8 EV 10
+      EV only Mon · The day | Undo — Bolt’s Appointment | Saber · 13/7 09:00
+ok   S11 a document on Bolt’s input that day · REDO [want ev] AS 8 EV 11
+      EV only Mon · The day | Redo — Bolt’s Appointment | Saber · 13/7 09:00
+      picture s11-doc-redo.png
+ok   S11 before AL1 "To go out" the same under either view: Waiting to go out as / AL1 / · 1 change / SODB / Saber / 13/7 09:00 / Blade / Tap a change to go to it.
+      picture s11-togoout.png
+ok   S11 signed for AL1 [want both] AS 12 EV 15
+      both    Mon · The day | Signed · APPROVED BY · Cinch | Saber · 13/7 09:00
+      both    Mon · The day | Signed · PLANNED BY · Bolt | Saber · 13/7 09:00
+      both    Mon · The day | Signed · SKED CK · Basher | Saber · 13/7 09:00
+      both    Mon · The day | Signed · CUR CK · Basher | Saber · 13/7 09:00
+ok   S11 a sign-off cleared by an edit [want both] AS 13 EV 16
+      both    Mon · Programme · MET + NOTAM BRIEF | Start0815 → 08:20 | Saber · 13/7 09:00
+      picture s11-cleared.png
+["Published AL1 · 2 items on Mon only · approved by Cinch"]
+ok   S11 signed again + publish AL1 [want both] AS 18 EV 21
+      both    Mon · The day | Published — AL1 | Saber · 13/7 09:01
+      both    Mon · The day | Signed · APPROVED BY · Cinch | Saber · 13/7 09:01
+      both    Mon · The day | Signed · PLANNED BY · Bolt | Saber · 13/7 09:01
+      both    Mon · The day | Signed · SKED CK · Basher | Saber · 13/7 09:01
+      both    Mon · The day | Signed · CUR CK · Basher | Saber · 13/7 09:01
+      picture s11-al1.png
+ok   S11 after AL1 "To go out" the same under either view: Waiting to go out as / AL2 / · 0 changes / Nothing is waiting to go out.
+      picture s11-togoout.png
+[]
+["Monday: AL1 withdrawn. Its changes are back on the working copy as pending, and Original is the issued schedule. Publishing reissues AL1."]
+ok   S11 AL1 withdrawn [want both] AS 19 EV 22
+      both    Mon · The day | AL1 withdrawn | Saber · 13/7 09:02
+      picture s11-withdrawn.png
+ok   S11 AL1 withdrawn · UNDO [want both] AS 20 EV 23
+      both    Mon · The day | Undo — taking a published day back | Saber · 13/7 09:02
+ok   S11 AL1 withdrawn · REDO [want both] AS 21 EV 24
+      both    Mon · The day | Redo — taking a published day back | Saber · 13/7 09:02
+      picture s11-withdrawn-redo.png
+ok   S11 after the withdrawal "To go out" the same under either view: Waiting to go out as / AL1 / · 2 changes / Programme · MET + NOTAM BRIEF · start / Saber / 13/7 09:00 / 08:15 → 08:20 / SODB / Saber / 13/7 09:00 / Blade / Tap a change to go to it.
+      picture s11-togoout.png
+["Load onto working copy"]
+["Discard 2 edits & load — confirm"]
+ok   S11 the Original loaded back [want both] AS 22 EV 25
+      both    Mon · The day | Monday is back to the Original. Viewers still see the Original. | Saber · 13/7 09:02
+      picture s11-loaded.png
+ok   S11 the Original loaded back · UNDO [want both] AS 23 EV 26
+      both    Mon · The day | Undo — a change to the schedule | Saber · 13/7 09:02
+ok   S11 the Original loaded back · REDO [want both] AS 24 EV 27
+      both    Mon · The day | Redo — a change to the schedule | Saber · 13/7 09:02
+      picture s11-loaded-redo.png
+ok   S12 reload: AS 24 EV 27 same order true item view same true [[],[],[],[]]
+signed in as HUNTER · ADMIN
+ok   S12 second admin (seeded Hunter): AS 24 EV 27 new to him 27 [[],[],[],[]]
+      picture s12-admin2-s4705.png
+ok   S12 member (Ranger, View-only Sched): AS 24 EV 27 [[],[],[],[]]
+      picture s12-member-s4705.png
+
+== browser s4706 ==
+ok   S13 fill 1 CAT [want both] AS 1 EV 1
+      both    Mon · Quals · Ace | CATA → C | Saber · 13/7 09:08
+ok   S13 fill 2 note [want ev] AS 1 EV 2
+      EV only Wed · The day | Note “Room 9” · added | Saber · 13/7 09:08
+before=Anything older than a date,on=A specific date,range=A date range,before=Anything older than a date,on=A specific date,range=A date range
+
+Clear edit history…
+Tap again to clear 2 entries
+      picture s13-armed.png
+["Cleared 2 entries"]
+AS 0 none="No changes this week affect the schedule. Show everything" EV 1 Mon · The day | Edit history cleared — 2 entries from before 2026-07-14 | Saber · 13/7 09:11
+      picture s13-cleared-AS.png
+      picture s13-cleared-EV.png
+clutter: Clear old clutter…
+["No old clutter in that period"]
+BAD  S13 old clutter cleared [want ev] AS 0 EV 1
+      (no new line)
+      picture s13-clutter.png
+clutter: Tap again to clear 1 item
+["Cleared 1 item"]
+ok   S13 old clutter cleared [want ev] AS 0 EV 2
+      EV only Mon · The day | Cleared 1 item of old clutter from before 2026-07-01 | Saber · 13/7 09:12
+      picture s13-clutter.png
+app clock Mon Jul 13 2026 23:57:31 GMT+0800 (GMT+08:00)
+      picture s15-open.png
+changed at Mon Jul 13 2026 23:57:36 GMT+0800 (GMT+08:00)
+ok   S15 CAT before midnight [want both] AS 1 EV 1
+      both    Mon · Quals · Ace | CATA → B | Saber · 13/7 23:57
+window open, clock Tue Jul 14 2026 00:00:09 GMT+0800 (GMT+08:00)
+still listed: AS 1 EV 1
+      picture s15-after-midnight.png
+ok   S15 CAT after midnight [want both] AS 2 EV 2
+      both    Tue · Quals · Anvil | CATIP → IR | Saber · 14/7 00:00
+      picture s15-both.png
+Mon Quals · Ace | CATA → B | Saber · 13/7 23:57 (EV 1) | Tue Quals · Anvil | CATIP → IR | Saber · 14/7 00:00 (EV 1)
+ok   S9 + Alt Plan (Wed) [want ev] AS 0 EV 1
+      EV only Wed · The day | Plan "Plan B" created — a copy of the day as it stood | Saber · 13/7 09:00
+      picture s09-altplan.png
+ok   S9 an edit in the new plan [want both] AS 1 EV 2
+      both    Wed · Flying · VL ACM | Take-off10:35 → 10:45 | Saber · 13/7 09:00
+ok   S9 switch back to Plan A [want both] AS 2 EV 3
+      both    Wed · The day | Wednesday is now "Plan A". | Saber · 13/7 09:00
+      picture s09-switchback.png
+ok   S9 + Alt Plan again [want ev] AS 2 EV 4
+      EV only Wed · The day | Plan "Plan C" created — a copy of the day as it stood | Saber · 13/7 09:00
+["modal BUTTON draftsClose |✕ ; BUTTON  |Plan A ; BUTTON  |Plan B ; BUTTON  |Plan C ● ; INPUT  |Plan C ; BUTTON  |Delete plan ; BUTTON  |Select ; BUTTON  |Done","chgwin front BUTTON  |✕ ; BUTTON  |New to you 0 ; BUTTON  |All changes 2 ; BUTTON  |Week ; BUTTON  |Mon ; BUTTON  |Tue ; BUTTON  |Wed ; BUTTON  |Thu ; BUTTON  |Fri ; BUTTON  |Sat ; BUTTON  |Sun ; BUTTON  |Affects schedule ; BUTTON  |Everything ; BUTTON  |Item ; BUTTON  |Who ; BUTTON  |▾Saber · 2 entries13/7 09:00–09:00 ; BUTTON  data-cwkey=ff:2.rs130720262x1.rs130720262x2.to|Wed · Flying · VL ACMSaber · 13/7 09:00Take-off10:35 → 10:45"]
+INFO S9 rename Plan C to "Published - AL1" words AS 2 EV 4
+      (no new line)
+ok   S9 make a plan while that one is live [want ev] AS 2 EV 5
+      EV only Wed · The day | Plan "Plan C" created — a copy of the day as it stood | Saber · 13/7 09:01
+ok   S9 switch to "Published — AL1" [want both] AS 3 EV 6
+      both    Wed · The day | Wednesday is now "Published — AL1". | Saber · 13/7 09:01
+      picture s09-named-switch.png
+ok   S9 an overall note reading "Edit history cleared — x" [want both] AS 5 EV 8
+      both    Wed · Day note | — → Edit history cleared — x | Saber · 13/7 09:01
+      both    Wed · The day | Note added | Saber · 13/7 09:01
+      picture s09-daynote.png
+ok   S9 a note reading "Leave grades · x" [want both] AS 7 EV 10
+      both    Wed · Day note | — → Leave grades · x | Saber · 13/7 09:01
+      both    Wed · The day | Note added | Saber · 13/7 09:01
+ok   S9 a meeting whose remark reads "Warning · x" [want both] AS 8 EV 11
+      both    Wed · Input · Vandal · Meeting | Meeting added · 15 Jul (on the programme) | Saber · 13/7 09:01
+ok   S9 a calendar note reading "Published — AL1" [want ev] AS 8 EV 12
+      EV only Wed · The day | Note “Published — AL1” · added | Saber · 13/7 09:01
+      picture s09-calnote.png
+ok   S9 a calendar note reading "Signed · CUR CK · x" [want ev] AS 8 EV 13
+      EV only Wed · The day | Note “Signed · CUR CK · x” · added | Saber · 13/7 09:02
+ok   S16 a duty named "Leave grades · x" (Sat) [want both] AS 9 EV 14
+      both    Sat · Duty · Leave grades · x | RoleSDO → Leave grades · x | Saber · 13/7 09:02
+ok   S16 that item stopped earning OIL [want both] AS 10 EV 15
+      both    Sat · The day | Leave grades · x earns nobody any OIL | Saber · 13/7 09:02
+      picture s16-typed-oil.png
+ok   S16 that item stopped earning OIL · UNDO [want both] AS 11 EV 16
+      both    Sat · The day | Undo — an OIL decision | Saber · 13/7 09:02
+ok   S16 that item stopped earning OIL · REDO [want both] AS 12 EV 17
+      both    Sat · The day | Redo — an OIL decision | Saber · 13/7 09:02
+      picture s16-typed-oil-redo.png
+ok   S12 reload: AS 12 EV 17 same order true item view same true [[],[],[],[]]
+signed in as HUNTER · ADMIN
+ok   S12 second admin (seeded Hunter): AS 12 EV 17 new to him 17 [[],[],[],[]]
+      picture s12-admin2-s4706.png
