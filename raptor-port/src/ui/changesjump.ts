@@ -87,7 +87,8 @@ export function jumpOf(l: CLine, days: string[], pick: string | null, partsOf: P
       const named: any[] = lineIds(row).map(id => inpById(id)).filter(Boolean)
       if (!named.some(x => holds(x, man))) {
         const parts = partsOf(l.iid, man)
-        const stands = (x: any, d: number) => { const D: any = DAYS[d]; return !!D && (!!standsOn(D, x.iid, x) || (!!D.dt && inputsFor(UNIT, D.dt, [x]).length > 0 && inputCoversDate(x, D.dt))) }
+        /* (on the programme too: his row stays in the week of the squadron he has left until its scheduler takes it off, and opens nothing there, D2243) */
+        const stands = (x: any, d: number) => { const D: any = DAYS[d]; return !!(D && D.dt) && inputsFor(UNIT, D.dt, [x]).length > 0 && inputCoversDate(x, D.dt) }
         const about = new Set([...days.keys()].filter(d => rowTouches(row, days[d]!)))
         for (const d of [pick ? days.indexOf(pick) : -1, ...about]) {
           /* two of theirs on the day, both filed by the step (deleted while in two shared duties): nothing says which, so none */

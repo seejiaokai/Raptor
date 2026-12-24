@@ -1403,8 +1403,11 @@ history).
   first, still opens there on the first day and not on the others. The Leave War's person window tells a morning from an afternoon, and two leaves of set hours, by the line's own `part`,
   and a mark that names an input marks that one alone.
   **Where a tap lands is one answer, the input and the day together** (`lineinput.ts lineGoes`, which `changesjump.ts jumpOf` asks and
-  adds nothing to but a programme row, which never takes the tap from the squadron's own day in the week, and, first, where a line about
-  one person put in or taken out goes once the input no longer holds them: to their own part, D663's paragraph below). A day picked that the line reached, or that its input is on: that day alone, there or nowhere.
+  adds nothing to but a programme row, which never takes the tap from the squadron's own day in the week). **One line is asked first, and otherwise:** a line about
+  ONE person put in or taken out, whom no input it names holds any more, leads to their own part of it (D663's paragraph below), on a day the line is
+  about that is the squadron's of THAT part, the day looked at first. So 142's line that Ranger was cut out of leave of 15 to 17 July, he being
+  149's from the 16th, opens his leave on the 15th from any of the three days, and 149's opens it on its own 16th and 17th. With no such day it is no
+  button where the input is listed under Unavailable, and leads to the shared row, by the rule here, where it is not. A day picked that the line reached, or that its input is on: that day alone, there or nowhere.
   On "Week" (a day picked that is off the week on screen is the week), or from a day picked that the line left: the first of the
   line's OWN days in the week that is its squadron's of the input, those it reached first, so leave Monday to Friday since cut to
   Wednesday opens on Wednesday. None of them: the line follows its input to where that is now, the first day of the week that is
@@ -12993,11 +12996,13 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   to where their part is now: the input of their own that the same step filed, followed by its id through whatever was done
   to it since (shared, cut out again, re-dated, its kind changed), read off the change history and never by the moment of
   filing; and only on a day the line is about, the day looked at first. With no part of theirs standing on such a day (taken
-  out through the window, their input deleted or moved off, another squadron in view), two that nothing tells apart (deleted
+  out through the window, their input deleted or moved off, the day another squadron's of it, though a row of theirs still stands on this
+  one's Ground Programme), two that nothing tells apart (deleted
   while in two shared duties over the same days) or no step on the line to follow (two rare limits left in: [CUT-OUT-TAP-LIMITS]),
   under Unavailable the line is no button; an input on the Ground Programme or under Personal Inputs is one row for
   everyone, and the line still goes to it (`changesjump.ts jumpOf`, `partsNow`; 24 Dec 26, pinned in
-  `ui/sharedinputmark.test.tsx`).
+  `ui/sharedinputmark.test.tsx`; with two squadrons, 25 Dec 26, in `state/history-cut-out.test.ts`; held after every press of every test by
+  `testing/history-rule.ts`, rule 6).
   `grp` is not written any more; a stored line that carries it — made before the build — still groups in the window,
   read only. A scheduler's mark is the input's own line too: "… · CX: not cancelled → cancelled — WX", "· red box",
   "· information only" (D760).)*

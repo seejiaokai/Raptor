@@ -4717,7 +4717,9 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     `lineGoes` for a tap, the input and the day it lands on together; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
   - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any
     test it works out from the saved records what the history should say and to whom, and fails on a false, missing, doubled or
-    misplaced line, on one told to a squadron with nobody of it, on an older line that no longer leads to its input (6), on a squadron
+    misplaced line, on one told to a squadron with nobody of it, on an older line that no longer leads to its input (6), or, being about one person no longer in it, leads anywhere
+    but to their own part, worked out from the records of the press that made it, on a day of the line that is its squadron's of that part
+    (6, 13), on a squadron
     told more than that the input left it, and on ANY line, older or new, that is headed by its input or opens it on a day of it that is
     not that squadron's now (13; asked of the newest 24 about the input, from its people and the roster as they are, nothing remembered),
     on a tap that lands, from the week on screen or from a day of it, on a day that is not that squadron's of the input, or, for a line
