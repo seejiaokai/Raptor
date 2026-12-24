@@ -300,11 +300,11 @@ async function history(World,seed) {
   }
   return {seed,bad:m.bad,seen:m.seen,log}
 }
-// So many histories from a first seed on; with `stop`, no further than the first wrong one.
-async function histories(first,count,{cuts,stop}={}) {
-  const World=worldOf(await program(cuts)),wrong=[],seen=new Set()
+// So many histories from a first seed on; with `until`, no further than the first one that is wrong in those words.
+async function histories(first,count,{cuts,until}={}) {
+  const World=worldOf(await program(cuts)),wrong=[],seen=new Set(),met=()=>until&&wrong.at(-1)?.bad.some(x=>x.includes(until))
   let tried=0
-  for(;tried<count&&!(stop&&wrong.length);tried++) {
+  for(;tried<count&&!met();tried++) {
     const one=await history(World,first+tried)
     if(one.bad.length) wrong.push(one)
     for(const x of one.seen) seen.add(x)
@@ -331,12 +331,11 @@ test('U1 500 made-up histories: another’s thing never goes but by its name, af
 })
 test('U2 the judge itself goes red when a part of the rule is taken out of the program',async()=>{
   for(const [why,...cuts] of [
-    ['every sending had a clear answer',['limits-shapes.mjs',`return word==='refused'||word==='busy'&&`,`return word==='refused'&&`]],
-    ['untold',['limits-live.mjs',`if(those.length) throw new Refusal('SENT_UNCONFIRMED','A')`,``]],
+    ['ANOTHER’S deleted, and every sending had a clear answer',['limits-shapes.mjs',`return word==='refused'||word==='busy'&&`,`return word==='refused'&&`]],
+    ['deleted by its name alone, untold',['limits-live.mjs',`if(those.length) throw new Refusal('SENT_UNCONFIRMED','A')`,``]],
     ['ours was seen standing',['limits-local.mjs',`open:open+1,answer:null`,`open:1,answer:null`]]]) {
-    const {wrong}=await histories(1,500,{cuts,stop:true})
-    assert.ok(wrong.length,'red without it: '+cuts[0][1])
-    assert.ok(wrong[0].bad.some(x=>x.includes(why)),why+': '+story(wrong[0]))
+    const {tried,wrong}=await histories(1,500,{cuts,until:why})
+    assert.ok(tried<500&&wrong.length,why+', without '+cuts[0][1])
   }
 })
 }
