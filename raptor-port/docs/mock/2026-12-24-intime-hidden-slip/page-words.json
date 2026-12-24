@@ -1,0 +1,51 @@
+{
+  "title": "In-time notes: one question, two to look at",
+  "intro": "These are about the red notes on a wave’s In-time lines, which only schedulers see. None of it is live yet.",
+  "look": "Say so only if it looks wrong",
+  "reply": "<span class=\"lab\">Reply with:</span> \"1 A, the rest fine\", or say what you’d change.",
+  "key": "“The app now” is the version I’m building. “Drawn in” is a mock-up of what isn’t built yet. Orange boxes are my marks. Tap a picture to see it larger.",
+  "q1": {
+    "title": "You hid the “no in-time found” note. Later you mistype the time on that line. Should a red note show?",
+    "short": "You hid the “no in-time found” note, then mistype the time on that line. Should a red note show?",
+    "rec": "Recommended: A, yes",
+    "lead": [
+      "<span class=\"lab\">When:</span> RU’s in-time isn’t known yet, so you type <code>RU IN TIME TBC</code> and hide the note. Later the time comes in, and you type it with a slip: <code>RU IN TIME 07:0</code>.",
+      "This is only about a line whose note you’ve hidden. On any other line, a slip already gets a red note."
+    ],
+    "before": "<span class=\"lab\">The app now, before the slip.</span> The note is struck out in the day’s warning list, and there’s no red text under the line, as you wanted.",
+    "a": "A: yes, a slip gets a note of its own",
+    "acap": "<span class=\"lab\">Drawn in, after the slip.</span> Red text shows at once under the line, and the new note is in the day’s warning list.",
+    "awhy": [
+      "<span class=\"lab\">Why:</span> you’d think RU is in at 07:00, but the app has no in-time for RU, so it could miss a short rest.",
+      "<span class=\"lab\">What it changes:</span> on any In-time line, a time the app can’t read gets the new words “can’t read the time” in place of “no in-time found”. <code>TBC</code> keeps the old words and stays hidden.",
+      "<span class=\"lab\">What it costs:</span> if you meant what you typed, you have one more note to hide."
+    ],
+    "b": "B: no, it stays hidden",
+    "bcap": "<span class=\"lab\">The app now, after the slip.</span> There’s no red text under the line, and the old note stays struck out in the list. RU has no in-time.",
+    "bwhy": [
+      "<span class=\"lab\">For it:</span> you hide the note once, and the app doesn’t raise RU’s missing in-time again.",
+      "<span class=\"lab\">Why not:</span> you hid it because there was no time yet. Now there is one, and the app can’t read it."
+    ]
+  },
+  "l2": {
+    "title": "New words: an earlier time on another line",
+    "short": "New words: an earlier time on another line",
+    "lead": [
+      "<span class=\"lab\">When:</span> one line gives the whole wave its in-time. Another line names a formation with an earlier time, and that time could be its brief or its in-time, as in <code>05:00 VL BRIEF CANX</code>.",
+      "This is the “not sure” note you’ve agreed. The words you saw would say “In-time line 2 has two times”, but here line 2 has only one."
+    ],
+    "cap": "<span class=\"lab\">The app now.</span> The app has VL in at 06:00. The note points to the 05:00 on line 2, in case that’s VL’s in-time."
+  },
+  "l3": {
+    "title": "A mission typed before the in-time: the other formation gets a note",
+    "short": "A mission typed before the in-time: the other formation gets a note",
+    "lead": [
+      "<span class=\"lab\">When:</span> VL and RU are in one wave, and its only In-time line is <code>VL BFM, IN TIME 06:00</code>."
+    ],
+    "cap": "<span class=\"lab\">The app now.</span> VL is in at 06:00. RU has no in-time, and the note says the app can’t tell who the 06:00 is for.",
+    "more": [
+      "<span class=\"lab\">My reading, so say if it’s wrong:</span> the app can’t tell this line from <code>VL SETTING UP, IN TIME 06:00</code>, where you’d mean the time for everyone. So on both, VL gets the time and RU gets the note. A job the app knows, as in <code>VL TO DO WX, IN TIME 06:00</code>, still puts everyone in at 06:00, as you decided.",
+      "<span class=\"lab\">What it costs:</span> in my test lines, about 2 or 3 good ones in every 100 get a “not sure” note they don’t need. I told you 2 to 5 before. To clear this one, type RU’s own in-time or hide the note."
+    ]
+  }
+}

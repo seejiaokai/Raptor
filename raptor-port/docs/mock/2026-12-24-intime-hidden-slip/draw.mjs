@@ -37,14 +37,14 @@ const note = async w => (await I.state(w, 'week', D, 0)).note
 const row = `${E} .witem:has-text("no in-time found")`
 
 const SCENES = {
-  /* hidden for TBC on purpose, then `RU IN TIME 10:0`. Transform: the note flagged again by its own arrow, and its words changed */
+  /* hidden for TBC on purpose, then `RU IN TIME 07:0`. Transform: the note flagged again by its own arrow, and its words changed */
   slip: async w => {
     await setLines(w, 'week', D, 0, ['VL IN TIME 06:00', 'RU IN TIME TBC']); await openList(w); await quiet(w)
     I.check('told', await note(w), NONE)
     await I.press(w, w.page.locator(`${row} [data-woff]`).first()); await I.sleep(700); await quiet(w)
     I.check('hidden', await note(w), ''); await mark(w, [`${E} .witem.hid`])
     await clip(w, 'tbc-list', `${E} .daywarn`, `${E} .witem.hid`); await mark(w, []); await clip(w, 'tbc-lines', GO, IT)
-    await I.typeLine(w, 'week', D, 0, 1, 'RU IN TIME 10:0', 'Enter'); await openList(w); await quiet(w)
+    await I.typeLine(w, 'week', D, 0, 1, 'RU IN TIME 07:0', 'Enter'); await openList(w); await quiet(w)
     I.record('after the slip', [(await I.state(w, 'week', D, 0)).stored, await note(w)]); I.check('silent today', await note(w), '')
     const line2 = `${IT} [data-itline="${D}|0|1"]`
     await mark(w, [line2]); await clip(w, 'slip-lines-now', GO, IT); await mark(w, [`${E} .witem.hid`]); await clip(w, 'slip-list-now', `${E} .daywarn`, `${E} .witem.hid`)
