@@ -169,7 +169,7 @@ describe('[CUT-INPUT-AL-MARK] — out as AL1, the mark is on the one whose row c
 })
 
 /* THE COUNT NAMES A CHANGE THAT ALTERS NO ROW LEFT ON THE LIST: 1 waits and no row is dotted (his D4498); 1 item goes out,
-   "Changed in" lists the amendment, and no row is marked, as a deleted row marks none (D3012) and an amendment may mark
+   the line of amendments lists it, and no row is marked, as a deleted row marks none (D3012) and an amendment may mark
    nothing (D2971). Each is staged on a published day, up to the change. */
 const UNSEEN: Array<[string, string[], () => void]> = [
   ['a person taken out altogether: nobody left in it changed', ['bane', 'split', 'slipway'], () => {
@@ -198,7 +198,8 @@ describe('1 item out, and no row marked: nothing left on the list reads differen
   it.each(UNSEEN)('%s', (_n, men, change) => {
     change(); publishAL(WED, 1)
     onAll(Object.fromEntries(men.map(m => [m, '-'])))
-    expect(issuedDay().querySelector('.alkey')?.textContent, 'the amendment is still listed').toBe('Changed inAL1')
+    /* the line reads from ORIG, with no words "Changed in", since his D3139 ([DRAFT-COUNT-HANDOVER]) */
+    expect(issuedDay().querySelector('.alkey')?.textContent, 'the amendment is still listed').toBe('ORIGAL1')
   })
 })
 
