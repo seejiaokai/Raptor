@@ -75,7 +75,8 @@ test('the GitHub job: its own branches, read-only, one test command, the report 
   // a folder never sent must be one the machine leaves out too, or a test could read an old copy of it
   const lines = yml.split(/\r?\n/).map(l => l.trim())
   for (const p of PICTURES) assert.ok(lines.includes(`!/${p}/`), p)
-  assert.ok(!lines.some(l => PICTURES.some(p => l.startsWith('/' + p))), 'part of one is put back for the machine')
+  // git takes the line with or without its first slash
+  assert.ok(!lines.some(l => PICTURES.some(p => l.replace(/^\//, '').startsWith(p))), 'part of one is put back for the machine')
 })
 test('the times come from GitHub\'s own list; a set too wide for one machine is measured by it', () => {
   assert.ok(Object.keys(readTimes()).length > 1000)
