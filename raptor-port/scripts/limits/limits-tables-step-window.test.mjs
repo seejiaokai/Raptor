@@ -254,7 +254,8 @@ test('S6 the page sends the right instruction twice: it arrives once; and from t
   const other=await ready(t,'make',async({ask,make,page,s})=>{
     await ask('WhoAmI')
     await swap(page(),'()=>new Promise(done=>setTimeout(done,1500))')
-    assert.equal(new URL(s.page.url()).origin,url,'control: the first tab stands on the same address')
+    // The first tab stands on the same address, once its last page has come.
+    await s.page.waitForURL(url+'/')
     const going=codeOf(make(3))
     await new Promise(done=>setTimeout(done,700))
     const {address,body}=wanted(3)
@@ -285,12 +286,13 @@ test('S7 who is signed in is asked straight before: not at all, with anything as
     assert.deepEqual(onFile(),before,'as it was')
     put(3,'made',{ids:[(await make(3)).id]})
     said.push(await step(4))
-  },{journal:journalAt(3)})
+  },{journal:journalAt(3),answer:x=>x.method==='GET'?{status:200,body:{value:[],UserId:admin}}:undefined})
+  s.w.replies.RetrieveCurrentOrganization={...s.w.replies.RetrieveCurrentOrganization,UserId:admin}
   assert.deepEqual(await s.run(),['DONE'])
   assert.deepEqual(said,['DEST_NOT_CONFIRMED','ACCOUNT','ACCOUNT','ACCOUNT','STATE_MISMATCH','ACCOUNT','ACCOUNT'])
   assert.deepEqual(s.sent().map(bare),[wanted(3)])
   for(const [part,name,setting,passes] of [
-    ['make','the member',{user:pair('B').user}],['make','no id',{user:null}],['make','the admin in capitals',{user:admin.toUpperCase()},true],
+    ['make','the member',{user:pair('B').user}],['make','no id',{user:null}],['make','a list of ids',{user:[admin]}],['make','the admin in capitals',{user:admin.toUpperCase()},true],
     ['make','the binding names another',{bound:pair('B').user}],['make','the binding names nobody',{bound:undefined}],
     ['make','the journal names another',{journal:{admin:pair('B').user}},true],
     ['remove','the member',{user:pair('B').user}],['remove','the binding names another',{bound:pair('B').user},true],['remove','no binding at all',{unbound:true},true],
@@ -427,8 +429,11 @@ test('S11 every answer comes back as its number, Microsoft’s code of a refusal
     ['a redirect to itself',{status:307,headers:{location:root+'EntityDefinitions'}},[307,undefined,undefined],'not known']]
   for(const [what,answer,[status,said,item],word] of cases) {
     let got,later
-    const s=await ready(t,'make',async({make,read,stateOf,ask})=>{
+    const s=await ready(t,'make',async({make,read,stateOf,ask,page})=>{
+      await ask('WhoAmI')
+      await swap(page(),"(given,real)=>real(...given).then(async x=>{window.given=[x.status,x.headers.get('odata-entityid'),await x.text()]},e=>{window.given=String(e)})")
       got=await make(3)
+      assert.deepEqual(await page().evaluate(()=>window.given),[401,null,'<link rel="icon" href="data:,">'],'the page is told nothing of it: '+what)
       const {state,answer}=stateOf(3)
       assert.deepEqual([state,answer],['sent',null],'it judges nothing: '+what)
       later=[(await read()).status,await codeOf(ask('WhoAmI'))]
@@ -523,7 +528,7 @@ test('S16 a removal: the five deletes, each of an id the journal records, both i
         await read()
       }
       assert.deepEqual(onFile(),journal)
-    },{journal,mark:{list:listMark(form),until:moment(today-30*minute)},answer:x=>x.method==='GET'?undefined:{status:204}})
+    },{journal,mark:{list:listMark(form),until:moment(today-30*minute)},answer:x=>x.method==='GET'?undefined:accepted()})
     assert.deepEqual(await s.run(),['DONE'])
     assert.deepEqual(s.sent().map(bare),[removed(4),removed(5),removed(3),removed(3,id(133)),removed(2),removed(1)])
     assert.ok(s.sent().every(x=>x.cookie&&!x.other.length))
@@ -540,6 +545,7 @@ test('S17 a delete of anything the journal does not record as the test’s own i
     ['no id',3,undefined],['a list of ids',3,[itemId(3)]],['more than an id',3,itemId(3)+')'],['a link',6,itemId(6)],['a column',8,itemId(8)],['no such step',9,itemId(9)],
     ['step 0',0,itemId(1)],['a step that is text','3',itemId(3)],['no step',undefined,itemId(3)],
     ['a step never sent',4,itemId(4),{stages:{4:never}}],['a step whose sending cannot be read',4,itemId(4),{stages:{4:{...never,sentAt:'yes'}}}],
+    ['a step whose ids are one text',4,itemId(4),{stages:{4:{ids:'x'+itemId(4)}}}],
     ['a step with no ids',4,itemId(4),{stages:{4:{ids:null}}}],['an id that is none',4,'x',{stages:{4:{ids:['x']}}}]]
   for(const [name,n,item,change={}] of cases) {
     let code
@@ -698,6 +704,37 @@ test('S22 the stop trips while an instruction is out: the door says so; he close
     assert.deepEqual(await s.run(),['STOPPED INTERRUPTED'],part)
     assert.deepEqual([got,then,s.seen.length],[{status:undefined},'reached',1],part)
   }
+  // The page gives it up, and the answer comes after: it is told as it came, not guessed at.
+  for(const part of ['make','remove']) {
+    let got
+    s=await ready(t,part,async({ask,make,remove,read,page})=>{
+      await ask('WhoAmI')
+      await swap(page(),'([address,o],real)=>{const c=new AbortController();setTimeout(()=>c.abort(),300);return real(address,{...o,signal:c.signal})}')
+      got=[(await (part==='make'?make(3):remove(3))).status,(await read()).status]
+    },{journal:journalAt(part==='make'?3:9),answer:x=>x.method==='GET'?undefined:new Promise(done=>setTimeout(done,1200))})
+    assert.deepEqual(await s.run(),['DONE'],part)
+    assert.deepEqual([got,s.sent().length],[[204,200],1],part)
+  }
+  // Its tab goes, and the browser never says what became of it: that trips the stop, answered or not.
+  s=await ready(t,'make',async({make})=>{code=await codeOf(make(3))},{journal:journalAt(3),async answer(x) {
+    if(x.method==='GET') return
+    await s.context.pages().at(-1).close()
+    await new Promise(done=>setTimeout(done,500))
+  }})
+  assert.deepEqual(await s.run(),['FAILED REQUEST_UNCERTAIN'])
+  assert.deepEqual([code,s.sent().length],['FAILED REQUEST_UNCERTAIN',1])
+  // What the stop's last look at the requests says of an instruction is the door's word too.
+  const looked=await ready(t,'make',async({make,s})=>{
+    const {readStates}=s.g
+    s.g.readStates=()=>{
+      if(!s.sent().length) return readStates()
+      s.g.readStates=readStates
+      throw Object.assign(new Refusal('REQUEST_UNCERTAIN','A'),{status:'FAILED'})
+    }
+    code=await codeOf(make(3))
+  },{journal:journalAt(3)})
+  assert.deepEqual(await looked.run(),['DONE'])
+  assert.equal(code,'FAILED REQUEST_UNCERTAIN')
   const before=await ready(t,'make',async({ask,door,s})=>{
     await ask('WhoAmI')
     await s.context.close()
@@ -722,9 +759,10 @@ test('S23 only the instruction’s own end is told as its answer: a request of t
   assert.deepEqual(await s.run(),['DONE'])
   assert.ok(hanging.destroyed,'control')
   assert.equal(got.status,204)
-  let code
-  const x=await ready(t,'make',async({make})=>{
+  let code,ends
+  const x=await ready(t,'make',async({make,s})=>{
     code=await codeOf(make(3))
+    ends=await s.g.readStates()
     throw new Refusal(code,'A')
   },{journal:journalAt(3),async answer() {
     const {tables:_,...lists}=x.store.get('lists')
@@ -734,4 +772,5 @@ test('S23 only the instruction’s own end is told as its answer: a request of t
   }})
   assert.deepEqual(await x.run(),['STOPPED FIRST_LOOK_CHANGED'])
   assert.deepEqual([code,x.sent().length],['FIRST_LOOK_CHANGED',1])
+  assert.ok(ends.includes('confirmed')&&!ends.includes('unanswered'),'it was answered: it is not being read on')
 })
