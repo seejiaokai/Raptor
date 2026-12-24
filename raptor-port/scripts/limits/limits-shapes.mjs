@@ -273,8 +273,9 @@ function columnBody(c) {
   return {...typed(word+'AttributeMetadata'),AttributeType:type,AttributeTypeName:{Value:type+'Type'},SchemaName:c.name,DisplayName:label(c.name),
     RequiredLevel:{Value:'None',CanBeChanged:true,ManagedPropertyLogicalName:'canmodifyrequirementlevelsettings'},...own(c)}
 }
+// Microsoft makes the set's name itself unless it is named here, and says not to rely on how: every save goes to it by name.
 function tableBody(t,columns) {
-  return {...typed('EntityMetadata'),SchemaName:t.name,DisplayName:label(t.name),DisplayCollectionName:label(t.name+'s'),OwnershipType:t.owner,
+  return {...typed('EntityMetadata'),SchemaName:t.name,DisplayName:label(t.name),DisplayCollectionName:label(t.name+'s'),EntitySetName:t.name+'s',OwnershipType:t.owner,
     IsActivity:false,HasActivities:false,HasNotes:false,
     IsAuditEnabled:{Value:true,CanBeChanged:true,ManagedPropertyLogicalName:'canmodifyauditsettings'},
     Attributes:[{...columnBody(practiceTables.first),IsPrimaryName:true},...columns.map(columnBody)]}
@@ -387,6 +388,7 @@ export function compareMade(reads,serialRefused) {
     const {tableList:row,columnList,textColumns,longColumns,wholeColumns,dateColumns,linkList}=found
     if(!row||![columnList,textColumns,longColumns,wholeColumns,dateColumns,linkList].every(Array.isArray)) {bad('unread');continue}
     if(row.OwnershipType!==t.owner) bad('ownership')
+    if(row.EntitySetName!==t.name+'s') bad('set name')
     if(row.IsAuditEnabled?.Value!==true) note('change log off')
     if(row.ChangeTrackingEnabled===true) note('change tracking on')
     const link=links.find(l=>l.table===t.name),columns=[first,...t.columns,...(link?[{kind:'link',name:linked.column}]:[]),...(serial.table===t.name?[serial]:[])]

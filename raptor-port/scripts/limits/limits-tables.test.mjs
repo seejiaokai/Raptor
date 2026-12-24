@@ -15,7 +15,7 @@ const long=name=>({...base('Memo','Memo',name),Format:'TextArea',MaxLength:10485
 const whole=name=>({...base('Integer','Integer',name),Format:'None',MinValue:-2147483648,MaxValue:2147483647})
 const date=name=>({...base('DateTime','DateTime',name),Format:'DateOnly',DateTimeBehavior:{Value:'DateOnly'}})
 const nameColumn={...text('talon_name',300),IsPrimaryName:true}
-const table=(name,owner,columns)=>({'@odata.type':crm+'EntityMetadata',SchemaName:name,DisplayName:label(name),DisplayCollectionName:label(name+'s'),
+const table=(name,owner,columns)=>({'@odata.type':crm+'EntityMetadata',SchemaName:name,DisplayName:label(name),DisplayCollectionName:label(name+'s'),EntitySetName:name+'s',
   OwnershipType:owner,IsActivity:false,HasActivities:false,HasNotes:false,
   IsAuditEnabled:{Value:true,CanBeChanged:true,ManagedPropertyLogicalName:'canmodifyauditsettings'},Attributes:[nameColumn,...columns]})
 const link=(name,from)=>({'@odata.type':crm+'OneToManyRelationshipMetadata',SchemaName:name,ReferencedEntity:'talon_day',ReferencedAttribute:'talon_dayid',
@@ -243,6 +243,7 @@ test('T6 every listed column missing is wrong, by name',()=>{
 })
 test('T6 wrong: a kind, a length, a date’s behaviour or form, the number’s form, a link’s rule or end, an ownership, a missing table',()=>{
   const cases=[
+    ['talon_day set name',r=>{r[0].tableList.EntitySetName='talon_daies'}],
     ['talon_item talon_kind kind',r=>{find(r[1].columnList,'talon_kind').AttributeType='Memo'}],
     ['talon_event talon_title length',r=>{find(r[2].textColumns,'talon_title').MaxLength=100}],
     ['talon_day talon_contents length',r=>{find(r[0].longColumns,'talon_contents').MaxLength=2000}],
