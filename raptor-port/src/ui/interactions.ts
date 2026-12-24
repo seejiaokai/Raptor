@@ -30,7 +30,8 @@ import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoVi
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
-import { setDayPop, setAirKey, setDrawer, setInpEdit } from './pops'
+import { setDayPop, setAirKey, airWaves, setDrawer, setInpEdit } from './pops'
+import { noteWhileTyping } from './textedit'
 import { menuEscape, menuKeys, menuFirst } from './sheetfocus'
 import { oilPutBackWatch, oilNeedSaid } from './oilputback'
 import { iuParts } from '../engine/keys'
@@ -47,7 +48,7 @@ import { dayIso } from '../engine/verid'
 import { UNIT } from '../engine/unitview'
 import { WARN } from '../engine/validate'
 import { hm24,parseHM } from '../engine/time'
-import { parseReportingLines,resolveReporting,intimeFold,REPORTING_LABEL } from '../engine/reporting'
+import { parseReportingLines,resolveReporting,intimeFold,callsignsOf,REPORTING_LABEL } from '../engine/reporting'
 import { VCONF } from '../engine/rules'
 import { shiftWeek } from './weeknav'
 import { penSvg } from './pen'
@@ -812,6 +813,10 @@ export function placeSuggestion(el: HTMLElement): boolean {
   }
   const sug = el.dataset.ph
   if (!sug || (el.textContent || '').trim() || el.getAttribute('contenteditable') !== 'true') return false
+  /* the wave's title has just turned it SC, AVALON or BB and its old boxes are still drawn: a standby line has no suggested
+     time (D1039), and one put in B or R would make it fly (D1045) */
+  const [, di, gi] = /^ff:(\d+)\.(\d+)\./.exec(el.dataset.txt || '') || []
+  if (gi && isStandalone(DAYS[+di!]?.waves?.[+gi])) return false
   el.textContent = sug
   try {
     el.focus()
@@ -1401,7 +1406,7 @@ export function routeClick(e: MouseEvent) {
     /* hh:mm since 30 Aug 26 — the minted line states its time in the app's one
        colon form, exactly as an edited line commits (intimeFold), Logic's own words too: "DOORS 0800" saved raw read as
        a change once typed over and back on a published day (23 Dec 26) */
-    const line = intimeFold((t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText)
+    const line = intimeFold((t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText, callsignsOf(w))
     w.intimes = [...was, line]
     markInTimes(di, gi, was)
     view.afterSchedMutate(); notify()
@@ -1415,7 +1420,7 @@ export function routeClick(e: MouseEvent) {
       if (!blk) return
       const sp = blk.querySelectorAll('.itline'); const last = sp[sp.length - 1] as HTMLElement | undefined
       if (!last) return
-      last.focus()
+      last.focus(); noteWhileTyping(last)   // its box is not left yet, so its own notes wait (D4462)
       try {
         const r = document.createRange(); r.selectNodeContents(last); r.collapse(false)
         const s = window.getSelection()!; s.removeAllRanges(); s.addRange(r)
@@ -1439,7 +1444,8 @@ export function routeClick(e: MouseEvent) {
        line and its ✕ off the page, so the click reaches nobody. */
     const wrap = itd.closest('.intimes')
     const ix = wrap ? [...wrap.querySelectorAll('[data-itdel]')].indexOf(itd) : +ixs
-    const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || (w.intimes || [])[ix] == null) return
+    /* …nor on a wave the title just left has turned into SC, AVALON or BB: its lines are hidden, and kept (D4425) */
+    const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || isStandalone(w) || (w.intimes || [])[ix] == null) return
     const was = w.intimes
     const gone = String(w.intimes[ix])
     w.intimes = w.intimes.filter((_: any, i: number) => i !== ix)
@@ -2135,7 +2141,13 @@ export function routeClick(e: MouseEvent) {
   /* the Traffic button on a wave → the airspace popup */
   const air = t.closest('[data-air]') as HTMLElement | null
   /* the version a frozen face drew the button in, if any — the window reads that version, read only ([TRAFFIC-FROZEN]) */
-  if (air) { setAirKey(air.dataset.air!, air.dataset.airver || null); notify(); return }
+  if (air) {
+    setAirKey(air.dataset.air!, air.dataset.airver || null)
+    /* a standby wave has no Traffic: the button is one drawn before the title just left turned the wave (D4459) */
+    const [di, gi] = air.dataset.air!.split('|')
+    if (isStandalone(airWaves(+di!)?.[+gi!])) setAirKey(null)
+    notify(); return
+  }
 
   /* THE DAY NAME on the EDIT week loads that day's crew into the aircrew panel
      (owner, 15 Aug 26). The panel used to follow only the left-most scrolled
@@ -2230,8 +2242,8 @@ export function routeClick(e: MouseEvent) {
   const sr = t.closest('[data-sarole]') as HTMLElement | null
   if (sr && HOOKS.editMode() && canEditSched()) {
     const [di, gi, li, ai] = sr.dataset.sarole!.split('.').map(Number)
-    const a = DAYS[di!]?.waves[gi!]?.formations[li!]?.aircraft[ai!]
-    if (a) {
+    const w = DAYS[di!]?.waves[gi!], a = w?.formations[li!]?.aircraft[ai!]
+    if (a && isStandalone(w)) {   // not on a wave its title has just turned back to a flying one (D4459)
       const was = a.role || (a.spare ? 'SPARE' : 'MAIN')
       a.spare = !a.spare
       a.role = a.spare ? 'SPARE' : 'MAIN'
@@ -2272,7 +2284,10 @@ export function routeClick(e: MouseEvent) {
      when on now, so a click can only ever be a removal. NO return: the
      blank-space clear below still sees the click, as it always has. */
   const st = t.closest('[data-store]') as HTMLElement | null
-  if (st && HOOKS.editMode()) {
+  /* pressed straight from the title that has just turned its wave SC, AVALON or BB: a standby wave shows no stores, so none is
+     taken off unseen, and C opens no box (D4425, D4459) */
+  const stOff = (k: string) => { const [di, gi] = k.split('.'); return isStandalone(DAYS[+di!]?.waves?.[+gi!]) }
+  if (st && HOOKS.editMode() && !stOff(st.dataset.store!)) {
     const [di, gi, li, ai, k] = st.dataset.store!.split('.')
     const a = DAYS[+di!].waves[+gi!].formations[+li!].aircraft[+ai!]
     /* [ARCH-STACK] follow-up #1 (row G, R2-02): route this loadout write through
@@ -2289,7 +2304,7 @@ export function routeClick(e: MouseEvent) {
 
   /* C opens the stores popup — a body-level box mirroring waveMenu */
   const stCfg = t.closest('[data-stcfg]') as HTMLElement | null
-  if (stCfg && HOOKS.editMode()) { openStoresMenu(stCfg, stCfg.dataset.stcfg!); e.stopPropagation(); return }
+  if (stCfg && HOOKS.editMode() && !stOff(stCfg.dataset.stcfg!)) { openStoresMenu(stCfg, stCfg.dataset.stcfg!); e.stopPropagation(); return }
 
   /* Clicking ANY blank area un-clicks everything (owner, 15 Aug 26 — a blank
      click "beside the edit schedule date or above" left the pucks lit). The

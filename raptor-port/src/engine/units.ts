@@ -97,10 +97,12 @@ const textOf = (x: unknown): string => {
 // each with its own time), so a line names what all its readings name together.
 // A CALLSIGN IS KNOWN AS TYPED AND AS THE IN-TIME BOX SAVES IT (D4531): the box puts a colon into three or four figures,
 // so VIPER 101's own line is saved VIPER 01:01 and the reader, asked for the typed callsign alone, found no formation in
-// it. The reader is not changed: it is handed each such row a second time under its saved callsign, and either names the row.
+// it. Since 24 Dec 26 the box leaves the figures of a callsign the wave has as they are (intimeread.ts intimeFold), but a
+// line typed before the formation had its callsign, or saved before that day, still has the colon: so the fold is asked
+// here with no callsigns. The reader is not changed: it is handed each such row a second time under its saved callsign, and either names the row.
 function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: string) => string | null {
   const callsign = (cs?: unknown) => textOf(cs).trim().toLowerCase()
-  const saved = (cs?: unknown) => intimeFold(textOf(cs).trim())
+  const saved = (cs?: unknown) => intimeFold(textOf(cs).trim(), [])
   const there = new Set((other.formations || []).map(f => f.rid).filter(Boolean))
   const rows = (wave.formations || []).map(f => ({ said: [callsign(f.cs), callsign(saved(f.cs))],
     name: f.rid && there.has(f.rid) ? 'row ' + f.rid : 'callsign ' + callsign(f.cs) }))
@@ -117,11 +119,11 @@ function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: strin
   return line => named.get(line) ?? null
 }
 
-// D4531. The wave's own callsigns on either day, each as typed and as the In-time box saves it (the box puts a
-// colon into three or four figures: VIPER 101 is saved VIPER 01:01). A figure standing in one of them is part of the name
+// D4531. The wave's own callsigns on either day, each as typed and as the In-time box saves it where it does not know the
+// callsign (a colon put into three or four figures: VIPER 101 is saved VIPER 01:01, above). A figure standing in one of them is part of the name
 // and no clock time, for this matching only (lineRead). Either day's, so that a line reads the same on both.
 const callsigns = (...waves: Wave[]) => unique(waves.flatMap(w => (w.formations || []).map(f => textOf(f.cs).trim()))
-  .filter(Boolean).flatMap(cs => [cs, intimeFold(cs)]))
+  .filter(Boolean).flatMap(cs => [cs, intimeFold(cs, [])]))
 
 // D4197, D4210, D4293, D4309. Each line changed, added or removed counts once,
 // and a new order once for the list. The lines pair as the traffic marks beside

@@ -161,13 +161,13 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 - Astra — GPT-6.3 Astra named in each call, never 6 or 6.2, his Codex settings kept [D3907] — is the standing reviewer, with no end date. Call Astra without asking him each time for each job's code read and wherever a read here or on the general page names him. Where a plan or a guide needs two readers, Astra reads first and Sol 6.1 second only on his call, otherwise a fresh, blind Opus reads second (the agent's reading) [D1770, D3471, D1734, D1738, D1739, D1761, D2042, D3464, D3468, D4349, D4341].
 - The rules loader puts the general how-we-work page, the rules pages for every part of the app the job touches and, for screen work, the design rules into every work order for Astra [D3942].
-- A Fable helper is always a fresh, blind one, never the chat that wrote the piece [D2255, D2258, D2440, D4340, D2257].
+- A Fable helper is always a fresh, blind one, never the chat that wrote the piece [D2255, D2258, D2440, D4340, D4551, D2257].
 
 ### Arranging a code read, by risk
 
 - High risk covers sign-in, permissions, what one person sees of another, saved data, the published record, OIL, the rules engine and safety guards. Astra 1 checks the saved record, including after Undo, Redo and reload. Astra 2 traces each action from button to saved record by every route, lists every refusal and shows each still works. With one Astra, it does both jobs. Each Astra runs every test in the affected areas and names the file and function [D4341].
 - Opus checks who may act, whether anyone can reach another person's or squadron's data, whether the change follows his rulings and whether any test was weakened. This is the security read. No extra reader joins. It also checks safety and lost work, and may say the design itself is wrong (the agent's reading). At high risk give every affected area to two different fresh readers of that round (the agent's reading) [D4341, D1411].
-- At every level each reader has a main job and checks the host's list of past misses after its own open read. Mark each fix "fixed", "still broken" or "fixed but broke something else". Score each seat's own finds. The reads of important plans and working-guide changes stay as before [D4341, D4122, D4125, D4340, D1734, D1738, D1739, D1761, D1770, D2042, D3471, D3464, D3468, D4349].
+- At every level each reader has a main job and checks the host's list of past misses after its own open read. Mark each fix "fixed", "still broken" or "fixed but broke something else". Score each seat's own finds. The reads of important plans and working-guide changes stay as before [D4341, D4122, D4125, D4340, D4551, D1734, D1738, D1739, D1761, D1770, D2042, D3471, D3464, D3468, D4349].
 - The code read of an ordinary change the agent ranks low risk is Astra's alone, covering both Astra jobs. It touches none of the high-risk subjects above. Once Astra's allowance is used up the agent picks Fable or a fresh, blind Opus to stand in, nothing then owed. A large build is ranked at least medium risk. Every other change keeps its required readers [D3471, D4341].
 - A reviewer's open findings outrank the planned job list [D23]; a reviewer's claim is a finding only with a concrete failure, its cause and its fix; the final code read carries a tidiness note — three questions of the changed lines, no size number, never the rules engine, filed not fixed [D489].
 - A review of a day's merged work starts with a handful of checks; Fable reads wider only on his word [D1934].
@@ -193,9 +193,9 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Choosing and comparing models
 
-- A piece already handed to Astra or Fable when a chat learns of Model C finishes as ordered. The next piece starts on Model C, and an order written but not started goes to Opus (the agent's readings). Look at the Claude cost again when the doubled usage ends, 4 Jan 27, about 8 am his time [D4340].
-- Keep a running score of the best model mix for each kind of job, from history. Adjust the mix to it, and test again when new models come out [D4125, D4340].
-- The next suitable new medium-risk job is built twice, by Opus 5.6 and by Astra, from one work order, apart and blind, with the same readers and walk for both. Only the better build ships, and later faults count against it [D4124, D4340].
+- A piece already handed to Astra or Fable when a chat learns of Model C finishes as ordered. The next piece starts on Model C, and an order written but not started goes to Opus (the agent's readings). Look at the Claude cost again when the doubled usage ends, 4 Jan 27, about 8 am his time [D4340, D4551].
+- Keep a running score of the best model mix for each kind of job, from history. Adjust the mix to it, and test again when new models come out [D4125, D4340, D4551].
+- The next suitable new medium-risk job is built twice, by Opus 5.6 and by Astra, from one work order, apart and blind, with the same readers and walk for both. Only the better build ships, and later faults count against it [D4124, D4340, D4551].
 
 ## Walks and his PC
 
@@ -247,7 +247,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 - Until the multi-squadron and detachment build is finished: on the first and last reads, seven fresh, blind readers — the two Astras, Fable on safety, lost work, the design and his rulings, the security Opus, and a fresh Opus beside Astra 1, Astra 2 and Fable on the same job. On the small fix rounds between, four: the two Astras, Fable and the security Opus. A larger round, such as a redesign, takes the seven (the agent's reading) [D4341, D2236].
 - Multi-squadron fix reads: Astra stopped by its service is accepted — saved findings reproduced, no stand-in, brief never reworded to get past the stop, read listed partial; only the look-back's catch-up reads of that build reword its brief — in plain behaviour words, what the app must do, never how someone could abuse it, the same facts [D3968].
-- Multi-squadron: if a fix leaves the fault present, the fault returns or a reader says the design is wrong, a fresh Fable finds the cause and redesigns, and Opus writes every fix, new faults' too [D2233, D4340]; Fable samples a batch, a full review on his word if it finds faults [D2234]; batch 1's: Fable and a fresh Opus, blind, each reads the rest and says where its shape breeds faults [D2235, D2234]; every read keeps all its readers, none cut for cost [D2236]; its three core files read whole by Astra, a fresh Opus and the security reader [D2237]; its open faults fixed by reshaping where they come from first, the plan read by Astra, a fresh Opus and Fable [D2238].
+- Multi-squadron: if a fix leaves the fault present, the fault returns or a reader says the design is wrong, a fresh Fable finds the cause and redesigns, or, where the same fault is still there or comes back after a Fable's redesign, a fresh Opus on extra thinking, and Opus writes every fix, new faults' too [D2233, D4340, D4551]; Fable samples a batch, a full review on his word if it finds faults [D2234]; batch 1's: Fable and a fresh Opus, blind, each reads the rest and says where its shape breeds faults [D2235, D2234]; every read keeps all its readers, none cut for cost [D2236]; its three core files read whole by Astra, a fresh Opus and the security reader [D2237]; its open faults fixed by reshaping where they come from first, the plan read by Astra, a fresh Opus and Fable [D2238].
 
 - Talon's rehearsal 2: two Opus chats at once, no Sonnet [D3422].
 
@@ -275,7 +275,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 ### What comes next, and rules for any job
 
 - A reviewer's open findings outrank the planned job list [D23].
-- The next suitable new medium-risk job is built twice, by Opus and by Astra. Before starting a new medium-risk job, open §Readers and checks, "Choosing and comparing models" [D4124, D4340].
+- The next suitable new medium-risk job is built twice, by Opus and by Astra. Before starting a new medium-risk job, open §Readers and checks, "Choosing and comparing models" [D4124, D4340, D4551].
 - Finished jobs that close together merge as one pull request, checked once, each keeping its own check and evidence, and the record files are to merge without clashing [D822].
 - The backlog's priority list shows only what is open, one line an item, grouped by area; finished work leaves it for the archive, the stories staying in git, the evidence sheets and the archive [D1024].
 - Next: the multi-squadron and detachment build in batches, each batch's agreed design and mock-up shown to him first [D2187, D2188, D2086]; then the Tracker expansion and each area's small fixes [D2086]; caps and ops limits paused till he calls [D2186]. Before: work-hours, Insights, workflow UI, inputs, Tracker, caps and ops (handoff cancelled for the SANS calendar), the whole-app check [D495, D2086, D568, D570, D572, D617, D618]; the earlier builds' re-test as a person uses them has the Leave War links left, with the 7 Sep phone check [D4, D147, D203, D453, D473].

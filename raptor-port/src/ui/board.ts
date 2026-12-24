@@ -8,7 +8,7 @@ import { INPUTS, inputsOn, inputCoversDate, inpById, inpTimeText, inpId, inputRe
 import { onCommon } from '../engine/grouprows'
 import { PEOPLE, whoId, isSpecial } from '../engine/people'
 import { isStandalone, makeStandalone, DUTY_PICK, SAWAVE } from '../engine/waves'
-import { REPORTING_LABEL, reportingIssuesForWave } from '../engine/reporting'
+import { LINE_NOTES, REPORTING_LABEL, reportingIssuesForWave } from '../engine/reporting'
 import { WARN, validate, WCODE, wlbl, fltNoLenMsg } from '../engine/validate'
 import { shownWarns, hideTitle, hideKey } from '../engine/warnhide'
 import { hhmm, hm24, fmtHM, minus, parseHM } from '../engine/time'
@@ -58,7 +58,8 @@ import { shiftWeek } from './weeknav'
 import { oilModeOn, dayBarHTML, toggleOilMode, toggleOilItem, toggleOilPerson, setOilBlanket, oilBlanketOn, oilItemMasked, oilItemCellHTML, oilItemHistName, oilPersonSays, DAY_EARNS_NOTHING, inertSays, placeholderWhy } from './oilmode'
 import { rowItemKey } from '../engine/oil'
 import { oilReadPass } from '../engine/oilev'
-import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp, alHemp } from './board-html'
+import { turnWave } from './turnwave'
+import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp, alHemp } from './board-html'
 import { followVisible } from './vvfollow'
 import { screenBox } from './kbscroll'
 
@@ -210,7 +211,7 @@ function boardHTMLBody(di: number, pv?: boolean) {
        before; this makes the published lines themselves editable here too
        (owner, 14 Aug 26 — the board should edit everything the week can). */
     /* the mark on the changed line's words alone, never the block (the walk's fault 3: html.ts itMarks) */
-    /* not on a wave turned into SC or AVALON: kept, not drawn (his D4425), as on the week */
+    /* not on a wave turned into SC, AVALON or BB: kept, not drawn (his D4425, D4461), as on the week */
     if (!sa && w.intimes && w.intimes.length) {
       const im = itMarks(di, gi, w)
       fly += `<div class="intimes${mvRO ? '' : ' iedit itdrag'}" data-warnkey="it:${di}.${gi}"${im.block} ${mvRO ? '' : `data-intimes="${di}|${gi}"`}>${intimesInner(w, mvRO ? null : `${di}|${gi}`, !mvRO, im.lines)}</div>`
@@ -515,12 +516,14 @@ function boardSignBody(di: number, pv?: boolean) {
    no mute and no "create the period" (they act on today's day, not on the record) */
 export function boardWarnHTML(di: number, look = false) {
   const d = DAYS[di]
-  const all = (WARN.byDay[di] && WARN.byDay[di].warns) || []
+  /* a look back shows what View-only Sched shows, so not the three notes about how an In-time line is typed (D4476); the others
+     keep their places in the list, which a tap finds them by */
+  const all = (((WARN.byDay[di] && WARN.byDay[di].warns) || []) as any[]).map((w, ix) => ({ w, ix })).filter(x => !look || !LINE_NOTES.has(x.w.code))
   /* A HIDDEN WARNING IS NOT COUNTED (owner D472, 1 Oct 26 — "it should just show 2 issues"): the count, the "N warnings"
      and the bar's colour read the SHOWN warnings, as the week's bar does (ui/html.ts dayWarnHTML); the count says nothing
      about a hidden one. `off` is the warning's own mark from the bundle being drawn — the working copy's hides here, a
      version's own under a look (D471). */
-  const dw = shownWarns(all)
+  const dw = shownWarns(all.map(x => x.w))
   /* .sbwrap/.open + data-sbwtog + .sbw-car exist for the PHONE fold (owner,
      8 Aug 26 — the always-open strip scrolled inside the one board
      scroller). Desktop hides the caret and its toggle branch is
@@ -558,7 +561,7 @@ export function boardWarnHTML(di: number, look = false) {
        its line STAYS WHERE IT IS, struck out and darker, its ✕ becomes the flag-again arrow (drawn since D1792 (d)) — "it shouldn't totally disappear … ready to
        be reactivated again for flagging"; the "N hidden" fold is gone. A look at a version draws its own hidden lines
        struck too, with no button (D187 read with D469: every warning the version holds, the hidden ones struck). */
-    all.forEach((w: any, ix: number) => {
+    all.forEach(({ w, ix }) => {
       const hid = !!w.off
       /* the selected state goes in the STRING, not on a class painted later:
          SchedBoard diffs this html against the last one to decide whether to
@@ -1401,16 +1404,8 @@ export function boardChange(e: Event) {
        planted, and this control sits one mis-click away from a full wave.
        So: the kind, the exemption flags and the name change; the formations
        are left exactly as they are. Its duty block comes from + Block.
-       Going BACK to an ordinary wave clears the standalone flags, or the
-       wave would keep sitting outside the day's flying count for ever. */
-    const kind = titleToKind(s.value)
-    if (kind) {
-      const S = SAWAVE[kind]
-      w.standalone = true; w.kind = kind; w.noconf = !!S.all; w.night = kind !== 'sc'; w.label = S.label
-    } else {
-      if (w.standalone) { delete w.standalone; delete w.kind; delete w.noconf }
-      w.night = /night/i.test(s.value); w.label = titleToLabel(s.value)
-    }
+       The one body, with Edit Schedule's title box (D4459): ui/turnwave.ts. */
+    turnWave(w, s.value)
     markEdit(`wl:${di}.${gi}`, wasTitle, labelToTitle(w), { waveBefore })
     afterSchedMutate(); notify(); return
   }

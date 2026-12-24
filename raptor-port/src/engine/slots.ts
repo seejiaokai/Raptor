@@ -9,7 +9,7 @@ import { rowInputOf } from './rowinput'
 import { inputProtected } from './quarantine'
 import { VCONF } from './rules'
 import { HOOKS } from './hooks'
-import { logEdit } from './editlog'
+import { logEdit, type EditField } from './editlog'
 import { ridWriteKey } from './rowids'
 import { rowElsewhere } from './weekstash'
 import { requestRowFields, srcvOf, standsOn, standingRow, requestOfBox, REQ_BOX, placeRequestRow, asIssuedOrder, landedRid } from './overlay'
@@ -108,7 +108,7 @@ export function slotVal(key:any){
 /* store the mark rid-anchored (ridWriteKey self-heals a just-created row's
    missing id); logEdit translates independently on its own read side, so it
    takes the original positional key. */
-export function noteChange(key:any,was?:any,now?:any){ if(key){const rk=ridWriteKey(String(key),DAYS); SCHED.pending[rk]=1; delete SCHED.changes[rk]; logEdit(key,was,now);} }
+export function noteChange(key:any,was?:any,now?:any,field?:EditField){ if(key){const rk=ridWriteKey(String(key),DAYS); SCHED.pending[rk]=1; delete SCHED.changes[rk]; logEdit(key,was,now,field);} }
 
 /* =====================================================================
    THE ONE REFUSAL IN THIS APP — a placeholder puck may not crew a jet (D33,

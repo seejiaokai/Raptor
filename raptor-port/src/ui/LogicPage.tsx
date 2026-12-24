@@ -9,6 +9,7 @@ import { PenIcon, SrchIcon } from './icons'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { VCONF, SHIFT_HARD, RULE_SPEC, RULE_STD, KIND_LABEL, ruleFmt, ruleParse, ruleOff, kindOff, rulesOffCount, rulesCheckedOffCount, rulesSave, rulesReset } from '../engine/rules'
 import { WARN, validate, lgFired } from '../engine/validate'
+import { LINE_NOTES } from '../engine/reporting'
 import { HOOKS } from '../engine/hooks'
 import { setLgEdit, lgCanEdit } from '../state/auth'
 import { isAdmin } from '../state/perms'
@@ -167,6 +168,8 @@ function logicBody(LGQ: string, LGF: LgFilter) {
   const fired = lgFired()
   const q = LGQ.trim().toLowerCase()
   const edit = lgCanEdit(), admin = isAdmin()
+  /* only schedulers are told of the three notes about how an In-time line is typed (D4476): the list and its count, as on View-only Sched */
+  if (!admin) LINE_NOTES.forEach(c => { delete fired[c] })
   /* the settings are all one kind of thing — they show with All only; a filter is a question about the checks */
   const s = LGF === 'all' ? settingsHTML(q, edit, admin) : { html: '', n: 0 }
   const c = checksHTML(q, LGF, fired)

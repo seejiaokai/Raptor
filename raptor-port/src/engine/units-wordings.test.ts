@@ -29,7 +29,7 @@ const LISTS: Record<'intimes' | 'traffic', { names: string[], heights: string[],
       'short, VL IN TIME 0600': x => said(x.name, 'IN TIME', hhmm(x.time), x.remark),
       'in full, 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS': x => said(hhmm(x.time) + 'H:', 'FIRST WAVE', x.name, 'IN TIME + WX/NOTAMS', x.remark),
       /* D4531: the same as the In-time box saves it, a colon put into every three or four figures, so VIPER 101 is kept VIPER 01:01 */
-      'in full as the box saves it, 06:00H: FIRST WAVE VIPER 01:01 IN TIME + WX/NOTAMS': x => intimeFold(said(hhmm(x.time) + 'H:', 'FIRST WAVE', x.name, 'IN TIME + WX/NOTAMS', x.remark)),
+      'in full as the box saves it, 06:00H: FIRST WAVE VIPER 01:01 IN TIME + WX/NOTAMS': x => intimeFold(said(hhmm(x.time) + 'H:', 'FIRST WAVE', x.name, 'IN TIME + WX/NOTAMS', x.remark), []),
     },
   },
   traffic: {
