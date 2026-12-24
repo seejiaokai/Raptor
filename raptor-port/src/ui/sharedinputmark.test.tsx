@@ -19,7 +19,7 @@ import { DAYS } from '../engine/data'
 import * as inputs from '../engine/inputs'
 import { INPUTS, idsOf, inpId, placeOf, tillShown } from '../engine/inputs'
 import { SCHED, dayApproved, daySigned, dayCurVer, daySnapOf, dayVersions, dayShownPendCount } from '../engine/publish'
-import { txtSet } from '../engine/slots'
+import { acceptInput, txtSet } from '../engine/slots'
 import { stashClear } from '../engine/weekstash'
 import { CURWEEK } from '../engine/waves'
 import { commitSetDayApproved, commitPublishALDay, commitUnpublish, schedWrite, SCHED_TYPES } from '../state/sched-commit'
@@ -107,9 +107,9 @@ const marks = (root: Element | null, men = MEN) => {
   }
   return out
 }
-const week = () => { setPage('editsched'); return el(dayHTML(WED, true, true)).querySelector('.sec-unav') }
-const board = () => { setPage('editsched'); return el(boardHTML(WED)).querySelector('.sb-panel.unav') }
-const issuedDay = () => { setPage('viewsched'); try { return el(dayIssuedHTML(WED)) } finally { setPage('editsched') } }
+const week = (di = WED) => { setPage('editsched'); return el(dayHTML(di, true, true)).querySelector('.sec-unav') }
+const board = (di = WED) => { setPage('editsched'); setBoardDay(di); return el(boardHTML(di)).querySelector('.sb-panel.unav') }
+const issuedDay = (di = WED) => { setPage('viewsched'); try { return el(dayIssuedHTML(di)) } finally { setPage('editsched') } }
 const issued = () => issuedDay().querySelector('.sec-unav')
 const look = (v: any) => el(dayPreviewHTML(WED, v, true)).querySelector('.sec-unav')
 const FACES: Array<[string, () => Element | null]> = [['the week', week], ['the board', board], ['the issued day', issued]]
@@ -381,6 +381,46 @@ describe('the last amendment at which the row changed', () => {
     try { onAll({ bane: '4', split: '-', rocky: '-', slipway: '-' }) } finally { a2.snap = keep }
     onAll({ bane: '4', split: '-', rocky: '3o', slipway: '-' }, 'readable again')
   })
+  /* A row not among the version out, on a day whose count misses it (an older fault of the count, by itself: a duty whose
+     Ground Programme row stands in another week pairs with one filed again under Unavailable, engine/inputs.ts
+     frozenInputMatch step 2). Nothing waits, so the mark once out is asked: it must not answer from an older amendment */
+  it('a row the version out does not hold never wears an older amendment\'s mark, though it reads as it did then', () => {
+    const MON = 0
+    file([HEX], { endDate: 'Jul 22' }); loadWeek(W2); publishDay(MON)
+    say(HEX, X + ' H'); publishAL(MON, 1); expect(marks(week(MON), [HEX])).toEqual({ [HEX]: '1' })
+    loadWeek(W1); press('x', recOf(HEX))
+    { const r = recOf(HEX); schedWrite(SCHED_TYPES.text, () => { expect(acceptInput(WED, r, 'g')).toBe(true) }, { key: 'accept' }) }   // the → Ground button's own write; the button asks about the weekend's OIL first
+    loadWeek(W2); publishAL(MON, 2); expect(marks(week(MON), [HEX]), 'on the programme, the week before').toEqual({ [HEX]: 'NO ROW' })
+    expect(removeInput(recOf(HEX))).toBeTruthy(); file([HEX], { endDate: 'Jul 22', remarks: X + ' H' })
+    for (const face of [week, board]) expect(marks(face(MON), [HEX])[HEX]).toMatch(/^(-|w3)$/)
+  })
+  it('a medical entry changed and out as AL1: its row is marked, for a member too', () => {
+    expect(commitNewInput({ person: HEX, type: 'ATT C', allday: true, half: '', start: '2026-07-15', end: '', sTime: '06:00', eTime: '18:00', remarks: X, sans: null, docIds: [] })).toBe(true)
+    publishDay(WED); say(HEX, X + ' till noon'); onWork({ [HEX]: 'w1' }); publishAL(WED, 1)
+    onAll({ [HEX]: '1' })
+    signInAs('ranger'); const seen = marks(issued(), [HEX]); signInAs('saber')
+    expect(seen, 'a member\'s issued day').toEqual({ [HEX]: '1' })
+  })
+  /* Hex joins the other squadron from Thursday: a row that leaves a schedule marks nobody left on it (counted, as one taken
+     out), and one that comes onto a schedule already published is new there */
+  it.each([['an input of their own', true, 1], ['a shared input', false, 0]] as const)('a person joins another squadron with %s running: nobody marked on the schedule left, the rows new on the other', (_n, cut, left) => {
+    const THU = 3, other = () => { signInAs('kestrel'); switchUnit('u149'); setPage('editsched') }, home = () => { signInAs('saber'); switchUnit('u142'); setPage('editsched') }
+    const signThere = () => { for (const [r] of FOUR) writeSign(THU, r, 'kes9'); expect(daySigned(THU)).toBe(true) }
+    const three = () => [week, board, (di: number) => issuedDay(di).querySelector('.sec-unav')].map(face => marks(face(THU)))
+    file(MEN, { date: 'Jul 16' }); if (cut) say(HEX, X + ' H')
+    publishDay(THU)
+    other(); signThere(); commitSetDayApproved(THU, true); expect(dayApproved(THU)).toBe(true)
+    home(); expect(moveMan(HEX, 'u149')).toMatchObject({ ok: true })
+    const nobody = (m: Record<string, string>) => expect(Object.values(m).filter(v => v !== '-' && v !== 'NO ROW')).toEqual([])
+    expect(dayShownPendCount(THU)).toBe(left); three().forEach(nobody)
+    if (left) { publishAL(THU, 1); three().forEach(nobody) }
+    other()
+    const want = (m: string) => cut ? { bane: 'NO ROW', split: 'NO ROW', rocky: m, slipway: 'NO ROW' } : { bane: m, split: m, rocky: m, slipway: m }
+    expect(three().slice(0, 2), 'waiting there').toEqual([want('w1'), want('w1')])
+    signThere(); commitPublishALDay(THU); expect(seqOf(dayCurVer(THU))).toBe(1)
+    expect(three(), 'out there as AL1').toEqual([want('1'), want('1'), want('1')])
+    home()
+  })
   it('another week opened and back, and a member\'s sign-in: the same marks', () => {
     file(); publishDay(WED)
     say(HEX, X + ', back Thursday'); publishAL(WED, 1)
@@ -478,6 +518,7 @@ describe('a tap on a history line about one person lands on that person\'s Unava
     file(MEN, { type: 'LL', date: 'Jul 13', endDate: 'Jul 16' }); sick(HEX, '2026-07-14')
     const [mon, wed] = ['Jul 13', 'Jul 15'].map(d => inpId(recsOf(HEX).find((r: any) => r.date === d)))
     expect([MON, TUE, WED, THU].map(d => at(line(), ISO[d]!))).toEqual([`0:${mon}`, `0:${mon}`, `2:${wed}`, `3:${wed}`])
+    expect(at(line(), null), 'the week').toBe(`0:${mon}`)
   })
   it('their own input moved off every day the line is about: no button', () => {
     const { l } = cutOut(); edit(own(HEX), { start: '2026-07-17', end: '' })
@@ -541,6 +582,12 @@ describe('a tap on a history line about one person lands on that person\'s Unava
     expect(el(dayHTML(THU, true, true)).querySelector(`.sec-unav [data-inprow="${inpId(own(HEX))}"]`), 'Thursday is the other squadron\'s').toBeNull()
     expect(at(line(), ISO[THU]!)).toBe(`2:${inpId(own(HEX))}`)
   })
+  it('…and where every day of it is the other squadron\'s now: no button', () => {
+    file(MEN, { date: 'Jul 16', endDate: 'Jul 17' }); say(HEX, X + ', back Friday'); const l = line()
+    expect(at(l, ISO[THU]!), 'before the move').toBe(`3:${inpId(own(HEX))}`)
+    expect(moveMan(HEX, 'u149')).toMatchObject({ ok: true })
+    expect([at(l, ISO[THU]!), at(l, null)], 'Thursday, the week').toEqual([null, null])
+  })
   it('the Leave War\'s remark on one person\'s cell of a shared leave: their own input', () => {
     file(MEN, { type: 'LL' }); expect(setLeaveRemarks(recOf(HEX), X + ' his own words', HEX)).toBe(true)
     expect(at(line(), ISO[WED]!)).toBe(`2:${inpId(own(HEX))}`)
@@ -569,6 +616,18 @@ it('a draw of the Changes window reads the history once for all its lines about 
     expect(partsOf(iid!, r!.sub!), 'and a person\'s part of an input is found once').toBe(partsOf(iid!, r!.sub!))
   } finally { ELOG.rows = rows }
   expect(walks).toBe(1)
+})
+it('…and asks whose schedule an input is on of that person\'s part alone, never of the whole list — of none where no part is left', () => {
+  elogClear(); file(); let r = recOf('bane'); expect(commitInput(r, draftOf(r), ['bane', 'split', 'slipway'])).toBe(true)
+  const WEEK = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-18', '2026-07-19']
+  const line = () => linesFor(WEEK).find(l => l.iid === String(inpId(recOf('bane'))) && l.rows[0]!.lbl.includes('taken out'))!
+  const asked = vi.spyOn(inputs, 'inputsFor')
+  let l = line(); asked.mockClear()
+  expect(jumpOf(l, WEEK, WEEK[WED]!)).toBeNull(); expect(asked, 'no part of theirs left').not.toHaveBeenCalled()
+  r = recOf('bane'); expect(commitInput(r, draftOf(r), MEN)).toBe(true); say(HEX, X + ' H')
+  l = line(); asked.mockClear()
+  expect(jumpOf(l, WEEK, WEEK[WED]!)).toBeTruthy()
+  expect(asked.mock.calls.map(c => c[2]), 'their own input').toEqual([[own(HEX)]])
 })
 it('…and the window hands every line of a draw that one reader', () => {
   elogClear(); file(); say(HEX, X + ' H'); say('split', X + ' S')
