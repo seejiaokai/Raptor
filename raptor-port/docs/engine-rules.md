@@ -270,12 +270,13 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     BFM, IN TIME 0900`, its mission. **Plainly his own, or told (section 19, `beside`):** the note is silent about an earlier time on the
     line only where the formation's name stands plainly beside its own time, by the line's shape and not by a list of words: no other
     in-time and no other name between the two; no words of the name's own past a stop; nobody else to want the time from its other side;
-    and no other in-time on the name's other side. The four rules, each with its line, are over `beside`. So a shape nobody thought of is
+    no words left between another in-time and it, where they may be what it is for (`REPORT 0900 MEETING 1130 VL`); and no other in-time
+    on the name's other side. The four rules, each with its line, are over `beside`. So a shape nobody thought of is
     told and never lost (`IN TIME 0900 VL AND RU 1000`, `IN TIME 0900 RU 1000 VL TO DO WX`). Words straight after a time, in brackets or
     past a dash too, may be what it is for: only WX and NOTAMS to do is the usual job (`RU 1000 (ACM)` is told, `RU 1000 TO DO WX` is not).
     **A later time that gave way (D4467, `passedOver`):** a formation in at the wave's time with a later one beside its own name on the
     same line is told of it, if the same words on a line of their own would put it in then: a mission, a job, an unknown word (`IN TIME
-    0900, RU ACM 1000`); not `RU SIM 1020`, a brief's time, or one at or after its take-off. An earlier time to tell of goes first; one
+    0900, RU ACM 1000`); not `RU SIM 1020`, a brief's time, one a job is to be done BY (`VL TO DO WX BY 1000`), or one at or after its take-off. An earlier time to tell of goes first; one
     note a formation. The answers are kept as the readings are (`keptDoubts`), and past 12 times on a line (`PAGE`) the
     close ways are not weighed.
   - **Who sees the three notes (`LINE_NOTES`: `REPORT_UNRESOLVED`, `REPORT_EARLY`, `REPORT_UNSURE`).** Schedulers only, on Edit

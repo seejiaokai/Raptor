@@ -854,7 +854,8 @@ function tied(s:string,row:readonly Tok[],n:Tok,t:Tok):boolean{
         DO NOTAMS, IN TIME 1000" beside another such, D4473) and the words that say the in-time has changed ("RU LATE, 1000"); nor is it the last of a list
         with only a space before it, and then words: "1000 RU VL TO DO WX" may be RU's time and a job for VL;
      3. nobody else may want the time from its other side: no formation stands straight there, on the side the line writes its names, without a time of its own
-        ("0900 VL, RU ON WX 1000 TG"); and two times next to each other may not be read the other way about (`mayTurn`);
+        ("0900 VL, RU ON WX 1000 TG"); no words are left between another in-time and it, where they may be what it is for ("IN TIME 0900 MEETING 1130 RU"); and two
+        times next to each other may not be read the other way about (`mayTurn`);
      4. on the name's other side stands no in-time that may be its own: "0900 VL 1000". One is in nobody's way if it has its own words or formation ("0900 VL 1000 RU", "WX
         0830 VL 0900"), or says IN TIME and the name is one formation's ("IN TIME 0900 RU 1000", not "IN TIME 0900 VL AND RU 1000").
    `names`: the names that hold it to the line. `strict`: a time the reading passed over counts as another in-time too, past a stop as well. `deep`: how many names
@@ -878,6 +879,7 @@ function beside(line:Line,names:readonly Tok[],it:Item,c:string,strict=false,dee
   const far=next(pastTime), timed=items.filter(x=>x.t), k=timed.indexOf(it);
   if((timed[k-1]&&mayTurn(line,timed[k-1]!,it))||(timed[k+1]&&mayTurn(line,it,timed[k+1]!)))return false;
   if(others(far)&&!far.job&&before===opensLine(s,row)&&!items.some(o=>!!o.t&&o.names.includes(far)&&!parted(row,far,o.t)&&(deep>6||beside(line,o.names.filter(isOwn),o,far.cs,false,deep+1))))return false;
+  if(!before&&far?.k==='word'&&!USUAL.test(s.slice(far.at,far.end))&&/^(?:time|in|report)$/.test(pastTime.find(x=>x.k!=='word'&&x.k!=='small')?.k??''))return false;
   const nx=next(pastList.filter(x=>x.k!=='in'&&x.k!=='report'&&!(strict&&stops(x)))); if(!inTime(nx))return true; if(stopped)return false;
   const o=items.find(x=>x.t===nx); if(!o||o.names.some(others)||o.wordy||o.thing)return true;
   if(before&&!!o.what&&o.what.at>o.t!.at)return false;
@@ -1051,14 +1053,16 @@ export function doubts(value:any,css:readonly string[]):Doubt[]{
   return d.map(x=>({alt:{...x.alt},spare:[...x.spare],loose:[...x.loose],open:[...x.open],past:{...x.past}}));   // kept as the readings are, and handed out as copies
 }
 /* the later time beside a formation's own name that gave way to the wave's: its part of the line, between the stops and the other times, read as a line of its
-   own, has the formation in then. So a mission, a job and an unknown word all count, and "RU SIM 1020" and a brief's time do not */
+   own, has the formation in then. So a mission, a job and an unknown word all count, and "RU SIM 1020" and a brief's time do not; nor does one that words are to
+   be done BY, the end of a job and never an in-time ("VL TO DO WX BY 1000") */
 function passedOver(s:string,css:readonly string[],row:readonly Tok[],rs:readonly Reading[]):Record<string,number>{
   const out:Record<string,number>={}, ends=(x:Tok)=>x.k==='time'||(x.k==='stop'&&!bracket(s,x));
   for(const c of css){
     const key=c.toLowerCase(), own=rs.filter(r=>r.clock!=null&&r.targets.includes(c)), its=own.length?own:rs.filter(r=>r.clock!=null&&!r.targets.length); if(!its.length||!its.every(r=>r.lent||!r.targets.length))continue;
     row.forEach((t,i)=>{
       if(t.k!=='time'||t.min==null||t.old||(out[key]!=null&&!later(out[key]!,t.min))||!its.every(r=>later(t.min,r.clock)))return;   // the earliest, of several
-      const before=row.slice(0,i).reverse().find(x=>ends(x)||x.k==='in'||x.k==='report'), after=row.slice(i+1).find(ends), part=s.slice(before?.end??0,after?.at??s.length);
+      const before=row.slice(0,i).reverse().find(x=>ends(x)||x.k==='in'||x.k==='report'), after=row.slice(i+1).find(ends), from=before?.end??0, part=s.slice(from,after?.at??s.length);
+      if(/(?:^|[^A-Za-z0-9])BY[^A-Za-z0-9]*$/i.test(s.slice(from,t.at))&&row.some(x=>x.k==='word'&&x.at>=from&&x.end<=t.at))return;
       if(readings(part,css).some(r=>r.clock===t.min&&r.named&&!r.another&&r.targets.includes(c)&&!r.spoke.includes(c)))out[key]=t.min;
     });
   }
