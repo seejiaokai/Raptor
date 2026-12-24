@@ -31,6 +31,8 @@ Neither draft should be recorded as it is. I read files only; no tests run, noth
 - **D4171 is not triggered:** his answers matched the plan and changed nothing in it. D4341 stands: it covers finished code.
 - **Now out of date:** "Next: Astra's read of this page" in the committed plan (its last section also counts on Astra's return), and "Astra's read is from 27 Dec" at the top of the reads page.
 
+**His answer to the open question (24 Dec, about 15:15), word for word:** *"Cus I have a free usage reset to use before 25 dec.  So i intend to maximise claude usage to get this database  work out as a priority because this determines what the whole app is built on. and if we should start changing things to meet the limitations etc. So that i dont continue building in the wrong direction. If the second opus and 2nd fable is reading the same check, technically u can skip it right?"* Taken as yes, for the check of the three accounts only (the agent's reading; told to him). It also makes this job the priority. The rules D4529 to D4532 are drafted in `D:/raptor-work/580/rules-draft3.md` (D4529: `rules-read2.md`), with a fresh Opus, then recorded.
+
 ## The first read (a fresh Opus, of version 1), as written
 
 **Verdict: do not build as written.** The shape is sound: a sealed window, a frozen list, a check by id. Seven serious points need mending on paper first. "S" is a section of n1-build.md.
