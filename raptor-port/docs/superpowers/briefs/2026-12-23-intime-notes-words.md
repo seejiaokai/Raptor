@@ -6,6 +6,7 @@ Opus drafted (`D:/raptor-work/557/brief-words.md`), a different fresh Opus adjus
 |---|---|
 | note 1, a formation | `RU: no in-time found on In-time line 2. Type a time like 09:00.` |
 | note 1, a line for the whole wave, said once | `WAVE 1: no in-time found on In-time line 1. Type a time like 09:00.` |
+| note 1, a time typed and not read (D4479, 24 Dec 26) | `RU: the app can’t read the time on In-time line 2. Type a time like 09:00.`, or `WAVE 1: the app can’t read…` |
 | note 1, short name | `In-time — none found on a line` |
 | note 2, a formation | `VL: in-time 19:00 (previous day) is more than 8h before take-off 12:40. Check the in-time.` |
 | note 2, a line for the whole wave, said once | `WAVE 1: in-time 04:00 is more than 8h before the first take-off 12:40. Check the in-time.` |
