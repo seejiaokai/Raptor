@@ -13,6 +13,7 @@ import { leaveInputsAt, postOut } from '../leavewar/sync'
 import { commitInput, draftOf, setInpField, setLeaveRemarks } from '../ui/inputedit'
 import { globalUndo } from '../undo'
 import { stashDrop } from '../engine/weekstash'
+import { deletePerson } from '../state/person-delete'
 import { enterSquadron, loadWeek, writeInputs } from '../state/store'
 import { takeFinds } from './history-rule'
 
@@ -149,6 +150,12 @@ describe('a refused bid of Mon 20 Jul that goes, its own line lost', () => {
     set(); expect(setDayAward(P, D(20), 1, { note: 'Duty' })).toBeNull(); expect(rules()).toEqual([])
     const told = lose ? lost(/ · LL .*: deleted$/) : null
     expect(clearCells(AT20).written).toBe(1)
+    expect(rules()).toEqual(want); if (told) expect(told(), 'the app told it').toBe(1)
+  })
+  it.each([['told as it is', false, []], ['the refused bid’s own line lost', true, [9, 17]]])('Ranger himself deleted, %s', (_what, lose, want) => {
+    set(); expect(rules()).toEqual([])
+    const told = lose ? lost(/ · LL .*: bid removed$/) : null
+    expect(deletePerson(P)).toBeNull()
     expect(rules()).toEqual(want); if (told) expect(told(), 'the app told it').toBe(1)
   })
 })

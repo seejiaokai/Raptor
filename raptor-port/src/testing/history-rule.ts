@@ -65,8 +65,8 @@
    17 one to one      in a decision of the Leave War each approved leave put back is a bid of its own, with its own remark, till tick and
                       files, or what the same press changed them to and told; and a refused bid that stood stands after it, or became
                       something. After ANY command, Undo or Redo no half of a day holds two bids. A refused bid that goes some other way
-                      is told of on its day, in the words of a bid's own line: replaced, deleted, removed or taken away (never by the new
-                      leave's, whatever that says, nor by an OIL award's), or its own man cleared it; in an Undo or a Redo, it is one the
+                      is told of on its day, in the words of a bid's own line: replaced, deleted or removed (never by the new leave's,
+                      whatever that says, nor by an OIL award's), or its own man cleared it; in an Undo or a Redo, it is one the
                       step itself brought or took. So no refusal is lost to another (D4510)
 
    Not here: how many times the writer looks at the list and at the days (state/history-cost.test.ts counts those). */
@@ -505,7 +505,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     }
   }
   bad.push(...twoOnAHalf(env))
-  const ofItsGoing = (r: ELogRow) => r.sect === 'abs' && /: (refused bids? replaced|deleted$|bid (removed|taken away))/.test(r.lbl)
+  const ofItsGoing = (r: ELogRow) => r.sect === 'abs' && /: (refused bids? replaced|deleted$|bid removed$)/.test(r.lbl)
   for (const h of B) if (h.bid?.state === 'refused' && h.known && !refs.has(h.ref) && NEXT.get(h)!.size === 1) {
     if (/^lw\.decide/.test(env.type)) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went in a decision, and became nothing`)
     else if (env.actor?.personId != null && String(env.actor.personId) !== h.man && !mine.some(r => ofItsGoing(r) && at(r, h.run[0]) && names(r, h.man))) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went, and no line says so`)
