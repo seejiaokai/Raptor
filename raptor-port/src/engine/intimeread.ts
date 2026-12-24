@@ -459,6 +459,7 @@ function closeWays(s:string,row:Tok[],css:readonly string[],won:Shared):Shared[]
    More of the list, or that word, may follow past a stop only where the names are parted at a stronger one: "0900 VL. RU AND TG, IN TIME
    1000" is parted before RU, "0900 VL, RU, TG 1100" before TG. A full stop or a semicolon ends a list: "1000 RU. TG SIM 1100" */
 function partsList(s:string,g:readonly Tok[],b:number):boolean{
+  const own=endsList(s,g); if(own>=0&&b>=own)return g.slice(own,b).some(x=>x.k==='name');
   const i=g.findIndex((x,k)=>k>=b&&x.k==='name'), n=g[i], was=g.slice(0,b).filter(x=>x.k==='name').at(-1); if(!n||was?.gid!==n.gid)return false;
   const rest=g.slice(i+1).filter(x=>!bracket(s,x)), strength=(x?:Tok)=>x?.k!=='stop'?0:s.charAt(x.at)===','?1:x.half?2:3;
   const what=rest.findIndex(x=>x.k==='in'||x.k==='report'||x.k==='event'), more=rest.map(x=>x.k==='name'&&x.gid===n.gid).lastIndexOf(true), last=Math.max(what,more);
@@ -467,6 +468,13 @@ function partsList(s:string,g:readonly Tok[],b:number):boolean{
   /* nor does the list hold one whose own time is told by plain words: "0900 VL, RU DELAYED TO 1000" */
   if(rest.length&&COMES.test(s.slice(more<0?n.end:rest[more]!.end,g.at(-1)!.end)))return false;
   return what<0&&strength(g[b-1])<3&&rest.slice(last+1).some(x=>x.k==='word'||x.k==='plus'||x.k==='stop');
+}
+/* …but the last of the list, past a stop, whose words run on to the next time, has that time, whichever side of the first name its own stands on: "0900
+   VL, RU ACM 1000" as "VL 0900, RU ACM 1000". Not where they end in another event's noun ("0900 VL, RU SIM 1020"). Where its part begins; -1: none */
+function endsList(s:string,g:readonly Tok[]):number{
+  const z=g.map(x=>x.k).lastIndexOf('name'), n=g[z], tail=g.slice(z+1).filter(x=>!bracket(s,x)); if(!n||!tail.some(x=>x.k==='word')||!tail.every(x=>x.k==='word'||x.k==='small'))return -1;
+  const a=g.slice(0,z).map(x=>x.k==='stop'&&!bracket(s,x)).lastIndexOf(true);
+  return a>0&&g.slice(0,a).some(x=>x.k==='name'&&x.gid===n.gid)&&!NOUN_BEFORE.test(s.slice(n.end,g.at(-1)!.end))?a+1:-1;
 }
 /* …and a list with a stop in it that follows straight on a time is not taken whole for the next one: "IN TIME 0900 VL, RU 1000" has VL in at
    09:00, "IN TIME 0900, VL, RU 1000" and "ALL IN 0900 VL, RU 1000" both at 10:00 */

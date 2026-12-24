@@ -207,7 +207,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
 
     | points | fault | a line it decides |
     |---|---|---|
-    | 4 | names in a list are parted where the second has no time of its own beside it, or a list straight after a time is taken whole for the next one | `IN TIME 0900 VL AND RU, SIM 1020`; `IN TIME 0900 VL, RU 1000` |
+    | 4 | names in a list are parted where the second has no time of its own beside it, or a list straight after a time is taken whole for the next one; the last of a list, past a stop, whose words run on to the next time has that time (`endsList`; not where they end in another event's noun, `NOUN`) | `IN TIME 0900 VL AND RU, SIM 1020`; `IN TIME 0900 VL, RU 1000`; `0900 VL, RU ACM 1000` |
     | 3 | a name is left with no time | `IN 0900 VL IN 1000 RU` |
     | 3 | an IN TIME, a REPORT, a BRIEF, a STEP or a T/O is left with no time | `SIM 0800 VL REPORT 0900 - 1000 RU REPORT BRIEF 1120 STEP 1255` |
     | 3 | a time is left with no words, or a brief goes to a time that is over | `0900 (VL) / BRIEF 1020 & RU BY 1000 (GYM FIRST)` |
