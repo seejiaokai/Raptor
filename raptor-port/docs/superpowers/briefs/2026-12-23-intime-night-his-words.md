@@ -155,3 +155,10 @@ His answer, whole: *"a"*
 His words, whole: *"Ask opus to redesign with extra high?"*
 - Said after he was told that the note for a mistyped name still misses some shapes, and that a fresh Fable was looking for the cause and redesigning that one piece, as D4340 has it.
 - Taken as his ask to use a fresh Opus on extra high in the Fable's place, for this one redesign (the agent's reading, told to him in the chat). The Fable was stopped after five minutes, with nothing designed. A one-off that sets D4340 aside once: its row is to be written, checked by a fresh Opus, and marked spent, with the job's other rows at the close.
+
+## 24 Dec 26, about 23:15, to chat 577: Opus on extra high after a Fable redesign, if it works here
+His words, whole: *"If opus extra solves the repeated problem. Perhaps let all chats know if fable redesign is made and same fault again. Change to opus extra high"*
+- Said after he was told that a fresh Opus on extra high had taken the Fable's place for the slip's note, as a one-off, and was asked to say if he meant it as the new rule.
+- **It hangs on the result:** not in force, and no chat told, until the redesign is built and shown to work. The rule then, as read (told to him in the chat): a fix that fails once still goes to a fresh Fable (D4340 stands); where the same fault comes back after a Fable's redesign, a fresh Opus on extra high redesigns, not a Fable again.
+- **What "solves" is judged by, set before the result (the agent's reading):** fresh readers who did not build it find none of the shapes in `D:/raptor-work/577/final2/report-1.md`, findings 1 and 2, left out in silence; no in-time moves; the hidden sets E and F and the 600 spent lines score no worse.
+- **If it works:** Opus writes the rule line, a fresh Opus checks it (D4349), its row and How we work's page carry it (a change to how chats work: live only on his "merge live"), and every running chat gets one line. **If not:** he is told, and nothing changes.
