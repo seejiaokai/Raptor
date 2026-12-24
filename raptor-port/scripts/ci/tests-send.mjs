@@ -8,7 +8,8 @@
    One send is one commit, one branch, one machine, one report.
    1. THE SNAPSHOT: this checkout as it is on disk, unsaved work too, built in a copy of the index, so nothing in the
       checkout changes. Its parent is the last commit shared with main, already public: never HEAD, which would publish
-      every unpushed commit. Its name is neutral. The random ending of its number makes the commit this send's alone.
+      every unpushed commit. The folders of pictures (PICTURES) go as that commit has them. Its name is neutral. The
+      random ending of its number makes the commit this send's alone.
    2. ITS OWN: the branch refs/heads/tests/<chat>-<time>-<commit> at exactly that commit, and the one run of tests-send.yml for both.
       Nothing else is read, stopped or deleted — but for a branch of this tool's own making over an hour old, a killed
       send's (a send lives about 40 minutes at most).
@@ -31,6 +32,10 @@ const PICKUP_MS = 15 * MINUTE               // of 1,304 jobs measured, none wait
 const WHOLE_MS = 22 * MINUTE                // the job's own limit is 20
 const DEAD_MS = 60 * MINUTE
 const CODE = /^raptor-port\/(?:src|scripts)\/.*\.(?:tsx?|mts|cts|jsx?|mjs|cjs|css)$/
+/* Left out of the machine's checkout by tests-send.yml, so no test there can read them. A branch's own would only be
+   uploaded: about 1.15 GiB a send, measured 24 Dec 26, though GitHub held them on another branch. A folder joins both lists or neither. */
+export const PICTURES = ['raptor-port/docs/img', 'raptor-port/docs/handpass', 'raptor-port/docs/mock']
+const pictured = path => PICTURES.some(p => path.startsWith(p + '/'))
 const OURS = /^refs\/heads\/tests\/\d+-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([0-9a-f]{8}|[0-9a-f]{40})$/
 
 class Wrong extends Error {}
@@ -74,8 +79,12 @@ export function snapshot(run, own, files, id, ms) {
     if (tag === 'S' && lstatSync(join(top, path), { throwIfNoEntry: false })) refuse(`${path} is marked to be skipped but is there: clear the mark first`)
   }
   const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', ':/'], at))
-  const code = fresh.filter(f => CODE.test(f)), left = fresh.filter(f => !CODE.test(f))
+  const code = fresh.filter(f => CODE.test(f)), left = fresh.filter(f => !CODE.test(f) && !pictured(f))
   if (code.length) git(['add', '--sparse', '--pathspec-from-file=-', '--pathspec-file-nul'], { ...at, input: code.map(f => ':(literal)' + f).join('\0') })
+  const base = run('git', ['merge-base', 'HEAD', 'refs/remotes/origin/main'])
+  if (base.status !== 0) refuse('no commit shared with origin/main: git fetch origin first')
+  // in the copied index alone; a folder missing on either side is added or dropped, and one kept out of the checkout stays out
+  git(['reset', '-q', '--no-refresh', base.stdout.trim(), '--', ...PICTURES.map(p => ':(top,literal)' + p)], at)
   const tree = git(['write-tree'], at).trim()
   const tests = list(git(['ls-tree', '-r', '-z', '--name-only', tree, '--', 'raptor-port/src'], at)).map(f => f.slice(12)).filter(f => TEST_FILE.test(f))
   for (const f of files) {
@@ -84,13 +93,11 @@ export function snapshot(run, own, files, id, ms) {
     const twin = tests.find(t => t !== f && !files.includes(t) && t.toLowerCase().includes(f.toLowerCase()))
     if (twin) refuse(`${f} would also run ${twin}: ask for both`)
   }
-  const base = run('git', ['merge-base', 'HEAD', 'refs/remotes/origin/main'])
-  if (base.status !== 0) refuse('no commit shared with origin/main: git fetch origin first')
   const who = { NAME: 'Claude', EMAIL: 'noreply@anthropic.com', DATE: `${Math.floor(ms / 1000)} +0000` }
   const env = Object.fromEntries(['AUTHOR', 'COMMITTER'].flatMap(r => Object.entries(who).map(([k, v]) => [`GIT_${r}_${k}`, v])))
   const commit = git(['commit-tree', tree, '-p', base.stdout.trim()], { ...at, env, input: messageOf(id, files) }).trim()
   const unsaved = list(git(['diff-tree', '-r', '-z', '--name-status', '--no-renames', 'HEAD', tree], at))
-  return { commit, left, top, unsaved: unsaved.flatMap((w, i) => i % 2 ? [] : [`${w} ${unsaved[i + 1]}`]), branch: real(['branch', '--show-current']) || 'no branch' }
+  return { commit, left, top, unsaved: unsaved.flatMap((w, i) => i % 2 || pictured(unsaved[i + 1]) ? [] : [`${w} ${unsaved[i + 1]}`]), branch: real(['branch', '--show-current']) || 'no branch' }
 }
 
 const defaults = { now: Date.now, log: console.log, sleep: ms => new Promise(r => setTimeout(r, ms)), snapshot, times: readTimes,
@@ -109,6 +116,7 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
   log(unsaved.length ? 'Unsaved work sent too:\n  ' + unsaved.join('\n  ') : 'No unsaved work.')
   const leftOut = left.length ? 'New files LEFT OUT (git add one to send it):\n  ' + left.join('\n  ') : ''
   if (leftOut) log(leftOut)
+  log('Never sent, and not on the machine: this branch\'s own files in ' + PICTURES.join(', '))
   if (dry) return none('a dry run, nothing sent')
 
   const listing = run('git', ['ls-remote', 'origin', 'refs/heads/tests/*'])
