@@ -28,8 +28,9 @@ script is built, in Git Bash:
 Prepare one folder per blind reader under the job's D folder. For comparisons take the patch between the
 named commits and check its paths against their changes. Never include working edits.
 
-1. **Export without the pictures**, from the repo root, into a new, empty folder at a short absolute path outside the
-   checkout — `<copy>` names it in every step below; stop if it already holds files: `mkdir -p <copy> && git archive
+1. **Export without the pictures**, from the repo root, into a new, empty folder at
+   `D:/raptor-work/<chat>/<short name>`, never loose at the top of D (D3373; 75 copies lay there by 25 Dec 26, and
+   `.claude/hooks/copy-place-guard.mjs` now refuses it) — `<copy>` names it in every step below; stop if it already holds files: `mkdir -p <copy> && git archive
    <commit> -- . ':(exclude,glob)**/*.png' ':(exclude,glob)**/*.jpg' ':(exclude,glob)**/*.gif'
    ':(exclude,glob)**/*.mp4' ':(exclude,glob)**/*.webm' | tar -x -C <copy>` — seconds; the whole tree ran past five
    minutes (19 Nov 26).
@@ -58,8 +59,15 @@ named commits and check its paths against their changes. Never include working e
    Have the reader quote identifying text from both the beginning and the end.
 5. The saved report's opening says it read an exported copy, naming the revision, preparation time, exclusions
    and any exposure. The host verifies those statements before accepting the read.
-   After live merge remove only this job's verified disposable copies; where an old one has a dependency link, remove
-   only that link first. Preserve written results (D3373).
+6. **Delete the copies once the job is live** (D3373): this job's own, its helpers' and its app builds, never another
+   chat's. Check each first. `git -C <copy> status --porcelain --ignored` lists only what can be rebuilt; a build copy
+   that was never made a repo has no such list, so there `find <copy> -type f -newer <copy>/raptor-port/package.json
+   -not -path '*/node_modules/*'` shows what was written since. In a git worktree, `git -C <copy> branch -r --contains
+   HEAD` names a branch on `origin`. Every report and picture the job relies on is on GitHub. Move what exists only
+   there (a reader's tests, logs, reports, walk pictures) to `D:/raptor-work/<chat>/`: written results are never
+   deleted. Then remove each `node_modules` link by itself, `unlink <copy>/raptor-port/node_modules`, because a delete
+   that goes through the link empties another folder's packages. When `find <copy> -type l` prints nothing, delete
+   `<copy>`, a worktree by `git worktree remove`. Say in the closing report what went and the space freed.
 
 ## When you build — only on his word
 

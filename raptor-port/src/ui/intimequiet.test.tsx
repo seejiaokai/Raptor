@@ -40,8 +40,8 @@ describe('D4462 the box being typed in is quiet', () => {
     const el = await fill(box(r, 0), 'VL IN TIME TBC'); expect(note(r)).toBe(NONE('RU', 2))
     await fill(el, 'VL IN TIME 0900<br>VL IN TIME'); expect(note(r), 'two rows typed above it').toBe(NONE('RU', 2))
     await fill(el, ''); expect(note(r), 'the box cleared').toBe(NONE('RU', 2))
-    await fill(el, 'VL IN TIME 10:0'); expect(note(r)).toBe(`${SLIP('VL', 1)} ${NONE('RU', 2)}`)
-    await fill(el, 'VL IN TIME TBC'); await leave(el); expect(note(r)).toBe(`${NONE('VL', 1)} ${NONE('RU', 2)}`)
+    await fill(el, 'VL IN TIME 10:0'); expect(note(r)).toBe(`${SLIP('VL', 1)}\n${NONE('RU', 2)}`)
+    await fill(el, 'VL IN TIME TBC'); await leave(el); expect(note(r)).toBe(`${NONE('VL', 1)}\n${NONE('RU', 2)}`)
   })
   both('%s: a note already there stays while he only looks; it goes as he types, and is back once he leaves, by Escape too', async (_n, r) => {
     await store('VL IN TIME 09:00', 'RU IN TIME TBC'); await open(r)
@@ -61,9 +61,9 @@ describe('D4462 the box being typed in is quiet', () => {
   both('%s: a box cut into two lines: the first is left, so both are told; typing in the second quiets that one alone', async (_n, r) => {
     await store('IN TIME 09:00'); await open(r)
     await fill(box(r, 0), 'VL IN TIME TBC<br>RU IN TIME TBC'); expect(note(r)).toBe('')
-    await key(box(r, 0), 'Enter'); await go(box(r, 1)); expect(note(r)).toBe(`${NONE('VL', 1)} ${NONE('RU', 2)}`)
+    await key(box(r, 0), 'Enter'); await go(box(r, 1)); expect(note(r)).toBe(`${NONE('VL', 1)}\n${NONE('RU', 2)}`)
     await fill(box(r, 1), 'RU IN TIME TBD'); expect(note(r)).toBe(NONE('VL', 1))
-    await key(box(r, 1), 'Tab', { shiftKey: true }); expect(note(r)).toBe(`${NONE('VL', 1)} ${NONE('RU', 2)}`)
+    await key(box(r, 1), 'Tab', { shiftKey: true }); expect(note(r)).toBe(`${NONE('VL', 1)}\n${NONE('RU', 2)}`)
   })
   both('%s: a line "+ In-time" has just made is quiet until its box is left', async (_n, r) => {
     await store('IN TIME 04:00'); const wave = 'WAVE 1: in-time 04:00 is more than 8h before the first take-off 12:40. Check the in-time.'
