@@ -79,6 +79,11 @@ describe('two leaves of one morning, one after the other', () => {
     expect(put('Trip')).toBe(FIRST)
     expect([bids(), leaves()]).toEqual([[REFUSED_A], ['Trip']])
   })
+  it('a refused afternoon beside leave of 10:00 to 14:00: that one becomes a morning, so both refusals stand', () => {
+    world(['Trip', 600, 840], ['School', 960, 1020])
+    expect([put('School'), put('Trip')]).toEqual([null, null])
+    expect([bids().map(b => b[0] + ' ' + b[2]).sort(), leaves()]).toEqual([['*LL Trip', 'LL* School'], []])
+  })
 })
 
 it('a refused morning and a refused afternoon, and leave of 08:30 to 15:30 between them, which is a whole day: both are named', () => {

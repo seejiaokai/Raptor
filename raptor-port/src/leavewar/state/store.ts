@@ -4169,7 +4169,7 @@ function warLeavesAt(personId: string, date: string): Contrib[] {
  *  none while the day shows a bid, since the decision is that bid's. */
 function putBackAt(personId: string, date: string): Contrib[] {
   if (liveRequestsOn(listAt(personId, date), 'full').length || mainAt(personId, date)?.kind === 'request') return []
-  return warLeavesAt(personId, date)
+  return warLeavesAt(personId, date).sort((a, b) => winsOf(a)[0]![0] - winsOf(b)[0]![0])
 }
 /** WHAT A REFUSE OF THESE DAYS WOULD SEND BACK, asked before anything is written (D4338: a bid holds 20 files, so a leave
  *  holding more must be told first). Leaves the door itself would refuse are left out: its own reason is the one to say. */
