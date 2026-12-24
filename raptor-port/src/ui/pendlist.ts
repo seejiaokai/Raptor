@@ -175,7 +175,7 @@ function lastEdit(keys: string[]) {
    found by the input's id, which the change history keeps on every absence line (state/changelines.ts), preferring a
    line that touches this day; a cell change keeps its own cells' newest line (Astra's final read, ASTRA-DP-FINAL-02 —
    a leave filed after publishing named nobody and sorted below older work). The input's id comes from engine/publish.ts
-   inputIdOf, the one the Unavailable row's waiting mark reads too (D1784). */
+   inputIdOf, the one the count's list of inputs reads too (pendingInputIds). */
 function editRowOf(di: number, it: PendItem) {
   const id = inputIdOf(it)
   if (id) {

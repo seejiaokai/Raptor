@@ -788,7 +788,8 @@ function sbInpRow(di:any,inp:any,acc:any,pv:any,ro?:any,dt?:any,mates?:any[]){
      the board is open lands on the board's own Unavailable row ([DRAFT-PENDING], Fable P5 — it said "shown on the week,
      not on the board" about a row the board draws). Signed-in readers only, never the drag attribute. */
   const inprow=isMember()?` data-inprow="${esc(iuTail(inp))}"`:'';   // the Personal Inputs rows too (Fable F5)
-  /* THE WAITING MARK ON AN UNAVAILABLE ROW (owner D1784 — the week's twin, html.ts unavPendAtt): its name box outlined
+  /* THE WAITING MARK ON AN UNAVAILABLE ROW (owner D1784, narrowed by his D4498 to the row whose own content changed — the
+     week's twin, html.ts unavPendAtt): its name box outlined
      dotted in the colour of the amendment it will go out as, read-only board or not, as a Ground Programme box carries
      its mark either way (sbTxt). Unavailable only, never Personal Inputs (`acc`). In OIL Earn none, for either kind —
      an OIL claim's switch or a plain name — because there the Ground name wears none either: it is the item's switch

@@ -406,7 +406,7 @@ describe('what the fix leaves alone', () => {
     expect(commitInput(shared('OD'), draftOf(shared('OD')), FOUR.filter(p => p !== HEX))).toBe(true)
     expect([edited, inv()], 'taken with the code as it stood on main, 24 Dec 26').toEqual([[['1jf7lmz', '18tvnlg']], [['1jf7lmz', '1rkv7l2']]])
   })
-  it('his own part, by id, is still what the pending list names — the row\'s waiting mark', () => {
+  it('his own part, by id, is still what the pending list names', () => {
     const id = signedWithHexCut(KINDS[0]!)
     expect(pendingInputIds(WED)).toEqual(new Set([id, String(inpId(shared('OD')))]))
   })

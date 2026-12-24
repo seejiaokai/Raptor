@@ -3,7 +3,8 @@
    marked on that person's Unavailable row and on nobody else's (his D3013). Before: the mark was found by the address the
    amendment recorded, which holds the shared input's id alone, so it sat on everyone still in the shared input and never
    on the one whose row changed. Now a row is marked by the last amendment at which what THAT ROW shows changed
-   (engine/publish.ts inpAlAttr; the plan docs/superpowers/plans/2026-12-24-shared-input-mark-plan.md).
+   (engine/publish.ts inpAlAttr; the plan docs/superpowers/plans/2026-12-24-shared-input-mark-plan.md) — and, while a
+   change waits, dotted by the same comparison (unavRowWaits; his D4498).
 
    Driven through the doors the screens call: the input's window (commitInput, commitInputEdit, commitNewInput), a box on
    one man's Unavailable row (setInpField), Delete, the row's Reject / → Ground / → Unavail buttons (routeClick), CX on a
@@ -24,7 +25,7 @@ import { loadWeek } from '../state/store'
 import { setPage, setBoardDay, DPREV, VWORK } from '../state/view'
 import { globalUndo, globalRedo } from '../undo'
 import { writeSign } from './oilsign'
-import { accCtl, dayHTML, dayIssuedHTML, dayPreviewHTML, withDaySnap } from './html'
+import { accCtl, dayHTML, dayIssuedHTML, dayPreviewHTML, viewDayHTML, withDaySnap } from './html'
 import { boardHTML } from './board'
 import { routeClick } from './interactions'
 import { rowMark } from './reqdoor'
@@ -105,10 +106,18 @@ const look = (v: any) => el(dayPreviewHTML(WED, v, true)).querySelector('.sec-un
 const FACES: Array<[string, () => Element | null]> = [['the week', week], ['the board', board], ['the issued day', issued]]
 const onAll = (want: Record<string, string>, why = '') => { for (const [n, face] of FACES) expect(marks(face(), Object.keys(want)), `${n}${why ? ' — ' + why : ''}`).toEqual(want) }
 
-/* THE INVARIANT, over every case below, on every face as the case leaves it: a row marked ALn means ALn's own record names an
-   input. (Not the other way round: the four cases that mark no row.) */
+/* View-only Sched's working copy, and with it every face that shows a waiting change */
+const working = () => { setPage('viewsched'); VWORK.add(WED); try { return el(viewDayHTML(WED)).querySelector('.sec-unav') } finally { VWORK.clear(); setPage('editsched') } }
+const WORK: Array<[string, () => Element | null]> = [['the week', week], ['the board', board], ['View-only Sched\'s working copy', working]]
+const onWork = (want: Record<string, string>, why = '') => { for (const [n, face] of WORK) expect(marks(face(), Object.keys(want)), `${n}${why ? ' — ' + why : ''}`).toEqual(want) }
+
+/* THE INVARIANTS, over every case below, on every face as the case leaves it: a row marked ALn means ALn's own record names an
+   input, and a dotted row means the day's count is above 0. (Not the other way round: the four cases that mark no row.) A
+   row is never dotted on the issued day. */
 afterEach(() => {
+  for (const [n, face] of WORK) if (face()?.querySelector('[data-aln]')) expect(dayShownPendCount(WED), `${n}: a row is dotted, so the day counts a change`).toBeGreaterThan(0)
   if (!dayApproved(WED)) return
+  expect(issued()?.querySelector('[data-aln]') ?? null, 'the issued day: nothing dotted').toBeNull()
   for (const [n, face] of FACES) for (const e of Array.from(face()?.querySelectorAll('[data-alc]') ?? [])) {
     const seq = Number(e.getAttribute('data-alc'))
     expect((alRec(WED, seq)?.diff || []).some((d: any) => /^in[pv]:/.test(String(d.addr))), `${n}: marked AL${seq}, whose record names an input`).toBe(true)
@@ -149,39 +158,92 @@ describe('[CUT-INPUT-AL-MARK] — out as AL1, the mark is on the one whose row c
   })
 })
 
-/* THE COUNT NAMES A CHANGE THAT ALTERS NO ROW LEFT ON THE LIST: 1 item goes out, "Changed in" lists the amendment, and no row
-   is marked, as a deleted row marks none (D3012) and an amendment may mark nothing (D2971). The PUBLISHED mark only: while
-   such a change waits, everyone in the shared input is dotted, as before. */
-describe('1 item out, and no row marked: nothing left on the list reads differently', () => {
-  const none = (men = MEN) => {
-    publishAL(WED, 1)
-    onAll(Object.fromEntries(men.map(m => [m, '-'])))
-    expect(issuedDay().querySelector('.alkey')?.textContent, 'the amendment is still listed').toBe('Changed inAL1')
-  }
-  it('a person taken out altogether: nobody left in it changed', () => {
+/* THE COUNT NAMES A CHANGE THAT ALTERS NO ROW LEFT ON THE LIST: 1 waits and no row is dotted (his D4498); 1 item goes out,
+   "Changed in" lists the amendment, and no row is marked, as a deleted row marks none (D3012) and an amendment may mark
+   nothing (D2971). Each is staged on a published day, up to the change. */
+const UNSEEN: Array<[string, string[], () => void]> = [
+  ['a person taken out altogether: nobody left in it changed', ['bane', 'split', 'slipway'], () => {
     file(); publishDay(WED)
     const r = recOf('bane'); expect(commitInput(r, draftOf(r), ['bane', 'split', 'slipway'])).toBe(true)
-    none(['bane', 'split', 'slipway'])
-  })
-  it('a person given an input of their own that reads the same that day: one of a group leave falls sick on its first day', () => {
+  }],
+  ['a person given an input of their own that reads the same that day: one of a group leave falls sick on its first day', MEN, () => {
     file(MEN, { type: 'LL', date: 'Jul 14', endDate: 'Jul 16' }); publishDay(WED)
     sick(HEX, '2026-07-14')
     expect(own(HEX).date, 'what is left of Hex\'s leave').toBe('Jul 15')
-    none()
-  })
-  it('a person moved between two inputs that read alike', () => {
+  }],
+  ['a person moved between two inputs that read alike', MEN, () => {
     file(['bane', 'split', HEX]); file(['slipway']); publishDay(WED)
     const A = recOf('bane'), B = recOf('slipway'); expect(A).not.toBe(B)
     expect(commitInput(A, draftOf(A), ['bane', 'split'])).toBe(true)
     expect(commitInput(B, draftOf(B), ['slipway', HEX])).toBe(true)
     expect(idsOf(recOf(HEX)).map(String), 'Hex is in the other one').toEqual(['slipway', HEX])
-    none()
-  })
-  it('an overseas duty rejected and put back with → Unavail', () => {
+  }],
+  ['an overseas duty rejected and put back with → Unavail', MEN, () => {
     file(); publishDay(WED)
     press('x', recOf(HEX)); expect(placeOf(recOf(HEX))).toBe('r')
     press('u', recOf(HEX)); expect(placeOf(recOf(HEX))).toBe('u')
-    none()
+  }],
+]
+describe('1 item out, and no row marked: nothing left on the list reads differently', () => {
+  it.each(UNSEEN)('%s', (_n, men, change) => {
+    change(); publishAL(WED, 1)
+    onAll(Object.fromEntries(men.map(m => [m, '-'])))
+    expect(issuedDay().querySelector('.alkey')?.textContent, 'the amendment is still listed').toBe('Changed inAL1')
+  })
+})
+
+/* WHILE IT WAITS (his D4498, 24 Dec 26 — "A: only Hex's row"): the dotted mark, too, goes only on the row whose own content
+   changed. Before, everyone in the shared input wore it (D1784). */
+describe('D4498 — while a change waits, only the row that changed is dotted', () => {
+  it('one person\'s remark changed: that row, on every working face; none on the issued day or in a look', () => {
+    file(); publishDay(WED)
+    say(HEX, X + ', back Thursday')
+    expect(dayShownPendCount(WED)).toBe(1)
+    onWork({ bane: '-', split: '-', rocky: 'w1', slipway: '-' })
+    expect(marks(issued()), 'the issued day').toEqual({ bane: '-', split: '-', rocky: '-', slipway: '-' })
+    expect(marks(look(dayCurVer(WED))), 'a look at the Original').toEqual({ bane: '-', split: '-', rocky: '-', slipway: '-' })
+  })
+  it('a person added: the added row alone', () => {
+    file(['bane', 'split', 'slipway']); publishDay(WED)
+    const r = recOf('bane'); expect(commitInput(r, draftOf(r), MEN)).toBe(true)
+    expect(dayShownPendCount(WED)).toBe(1)
+    onWork({ bane: '-', split: '-', rocky: 'w1', slipway: '-' })
+  })
+  it('the shared remark changed for everyone: every row', () => {
+    file(); publishDay(WED)
+    const r = recOf('bane'); expect(commitInput(r, { ...draftOf(r), remarks: X + ' all' }, MEN)).toBe(true)
+    expect(dayShownPendCount(WED)).toBe(1)
+    onWork({ bane: 'w1', split: 'w1', rocky: 'w1', slipway: 'w1' })
+  })
+  it.each(UNSEEN)('1 pending and no row dotted — %s', (_n, men, change) => {
+    change()
+    expect(dayShownPendCount(WED), 'the day still counts it').toBe(1)
+    onWork(Object.fromEntries(men.map(m => [m, '-'])))
+  })
+  it('after AL1: the row changed since is dotted as AL2, the one AL1 changed keeps its own mark, the others none', () => {
+    file(); publishDay(WED)
+    say(HEX, X + ', back Thursday'); publishAL(WED, 1)
+    say('bane', X + ' B')
+    expect(dayShownPendCount(WED)).toBe(1)
+    onWork({ bane: 'w2', split: '-', rocky: '1', slipway: '-' })
+    expect(marks(issued()), 'the issued day').toEqual({ bane: '-', split: '-', rocky: '1', slipway: '-' })
+  })
+  it('put back as it was, by hand or by Undo: the dot goes', () => {
+    file(); publishDay(WED)
+    say(HEX, X + ', back Thursday'); onWork({ rocky: 'w1' })
+    say(HEX, X); onWork({ bane: '-', split: '-', rocky: '-', slipway: '-' }, 'typed back')
+    expect(globalUndo().ok).toBe(true); onWork({ bane: '-', split: '-', rocky: 'w1', slipway: '-' }, 'that undone')
+    expect(globalUndo().ok).toBe(true); expect(dayShownPendCount(WED)).toBe(0)
+    onWork({ bane: '-', split: '-', rocky: '-', slipway: '-' }, 'all undone')
+  })
+  it('a second row that reads like one already out: both are dotted, nobody can tell them apart', () => {
+    file([HEX]); publishDay(WED); file([HEX])
+    expect(dayShownPendCount(WED)).toBe(1)
+    onWork({ [HEX]: 'w1 w1' })
+  })
+  it('a draft day: none', () => {
+    file(); say(HEX, X + ', back Thursday')
+    onWork({ bane: '-', split: '-', rocky: '-', slipway: '-' })
   })
 })
 
@@ -200,7 +262,7 @@ describe('the last amendment at which the row changed', () => {
     say(HEX, X + ' H'); publishAL(WED, 1)
     say('bane', X + ' B'); publishAL(WED, 2)
     onAll({ bane: '2', split: '-', rocky: '1o', slipway: '-' })
-    expect(commitUnpublish(WED).ok).toBe(true)
+    expect((commitUnpublish(WED) as any).ok).toBe(true)
     expect(seqOf(dayCurVer(WED))).toBe(1)
     expect(marks(issued()), 'the issued day is AL1\'s').toEqual({ bane: '-', split: '-', rocky: '1', slipway: '-' })
     expect([marks(week()).rocky, marks(board()).rocky], 'the working week and the board').toEqual(['1', '1'])
@@ -300,5 +362,13 @@ describe('an amendment whose record names no input is passed over', () => {
     week(); expect(counts(), 'AL1 changed no input').toEqual([0, 0])
     say(HEX, X + ' H'); publishAL(WED, 2); counts()
     look(dayVersions(WED)[1]); expect(counts(), 'the Original on screen').toEqual([0, 0])
+  })
+  it('a change waiting that touches no input: none is read; one that does: the version out and the day as it stands', () => {
+    file(); publishDay(WED)
+    const read = vi.spyOn(inputs, 'unavRowKeys')
+    elsewhere('0915'); expect(dayShownPendCount(WED)).toBe(1); read.mockClear()
+    week(); expect(read, 'a time waits').toHaveBeenCalledTimes(0)
+    say(HEX, X + ' H'); read.mockClear()
+    week(); expect(read, 'an input waits').toHaveBeenCalledTimes(2)
   })
 })

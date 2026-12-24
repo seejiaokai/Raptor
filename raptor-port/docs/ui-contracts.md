@@ -1132,19 +1132,23 @@ below, this wins; they are kept for their history and marked.**
   0 as every other short line (D3065; it was 1px at −1). A typed-name sim row's emptied seat:
   the week's small place after the name on the board too (D3011). A deleted row: no mark (D3012). None in the board's
   OIL view (D3019). `html.ts goneAttr`, `goneTail`, `rowGone`, `goneSpots`, `storesGone`.
-- **A request filed after publishing:** while waiting, its name's words in the amendment's colour with the dotted line
+- **A request filed or changed after publishing:** while waiting, its name's words in the amendment's colour with the dotted line
   on Edit Schedule and View-only Sched's working copy alike, on its Unavailable row as on a Ground Programme row (D3063 —
   Edit Schedule's name is a button, coloured by `button.ntx.inpedit[data-aln]`); on the board the dotted line under its
   words, the pill keeping its colours (D2981); once out, marked as any change of its amendment (D3013, narrowing D1784 —
   `html.ts unavMarkAtt`): on the board the pill keeps its colours with the solid line while
   newest, and once older its words take the colour, no line, the pill keeping its own ground and edge (D3060 —
-  `.sbi-ty[data-alc][data-alo]`). **Which row, once out:** the one that changed. A row is marked by the last amendment at
-  which what it shows changed (`publish.ts inpAlAttr`, by content, one person at a time — `inputs.ts unavRowKey` — never by
-  an input's id), so one person's change in a shared input marks that person's row alone, and a leave the Leave War filed
-  again under a new id keeps its mark. An amendment may count a change and mark no row (D3012, D2971), "Changed in" still
-  listing it: a person taken out, a person given an input of their own that reads the same that day, a person moved
-  between two inputs that read alike, an overseas duty rejected and put back. Two rows that read alike are marked alike.
-  While waiting, everyone in the shared input is dotted (`publish.ts pendingInputIds`). Pins `ui/sharedinputmark.test.tsx`.
+  `.sbi-ty[data-alc][data-alo]`). **Which row, waiting and once out:** if, and only if, that person's own row
+  is new or reads differently (D4498): one person's change in a shared input marks that person's row alone, a shared
+  remark changed for everyone marks every row. One comparison, by what a row shows, one
+  person at a time (`inputs.ts unavRowKey`), never by an input's id: dotted where the day now holds more rows reading so
+  than its current version (`publish.ts unavRowWaits`); once out, the last amendment whose version held more than the one
+  before it (`publish.ts inpAlAttr`). A leave the Leave War filed again under a new id keeps its mark. A change may be
+  counted and mark no row (D4498, D3012, D2971) — it stays in the list behind "N pending", and "Changed in" lists its
+  amendment: a person taken out, a person given an input of their own that reads the same that day, a person moved between
+  two inputs that read alike, an overseas duty rejected and put back. Two rows of one person that read exactly
+  alike, the second added since, are both marked (put to him under D4498). Pins
+  `ui/sharedinputmark.test.tsx`.
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
   on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
   **Inside the window each changed line is marked too (his D3279, 4 Dec 26, restating D3278 — `engine/trafficmarks.ts`,
@@ -12929,8 +12933,8 @@ it (D1424, D1495); the groups, branches and readers: `raptor-port/docs/superpowe
 - **D1782** — OIL Earn's day button is the slider switch "No OIL earned", cyan when on; the refusal words of D845 stay.
 - **D1783** — in OIL Earn a tap on a puck that cannot earn picks nothing; the plain passing note says "Nothing changed for
   <callsign>." and the reason.
-- **D1784** — an input filed after publishing wears the waiting mark on its Unavailable row too, as on Ground Programme. Narrowed 30 Nov 26 by D3013: once [AL-LOOK] is built, after its amendment goes out the row is marked as any change of that amendment (no longer bare).
-  Built (chat 13): `engine/publish.ts pendingInputIds` (the list the count reads), `ui/html.ts unavPendAtt` on the week's and the board's (`board-html.ts sbInpRow`) Unavailable name, drawn by `scheduler/04-pucks-sections.css`; pins `ui/unavmark.test.tsx`.
+- **D1784** — an input filed after publishing wears the waiting mark on its Unavailable row too, as on Ground Programme. Narrowed 30 Nov 26 by D3013: once [AL-LOOK] is built, after its amendment goes out the row is marked as any change of that amendment (no longer bare). Replaced 24 Dec 26 by D4498: on a published day an Unavailable row is marked if, and only if, that person's own row is new or reads differently — dotted while it waits, then as any change of the amendment that carried it; people of a shared input whose rows read as before are not marked (above, "A request filed or changed after publishing").
+  Built (chat 13; chat 569): `engine/publish.ts unavRowWaits`, `ui/html.ts unavPendAtt` on the week's and the board's (`board-html.ts sbInpRow`) Unavailable name, drawn by `scheduler/04-pucks-sections.css`; pins `ui/unavmark.test.tsx`, `ui/sharedinputmark.test.tsx`.
 - **D1785** — an unreadable week's notice and refusal words, the refusal in the grey "Blocked:" note.
   Built (chat 13): `engine/quarantine.ts weekLockReason`; the notice `ui/html.ts quarantineNote` (the week and the board); the refusal `engine/publish.ts lockedWeekNote` / `lockedDayNote`, at every door that refused a locked week; pins `engine/lockednote.test.ts`, `state/quarantine-funnel.test.ts`, `ui/html.test.ts`.
 - **D1787** — the desktop Inputs list's "+ Input" at its row's right end; the list makes room for the window from about
