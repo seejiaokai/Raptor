@@ -18,7 +18,7 @@ export async function killed(form) {
   const m=new Microsoft({form})
   await m.run('make')
   const {length}=m.points
-  assert.ok(length>90,'control')
+  assert.ok(length>80,'control: '+length)
   for(let cut=1;cut<=length;cut++) {
     const k=new Microsoft({form})
     await k.run('make',{cut})
@@ -237,13 +237,17 @@ test('P6 an answer not known: STOPPED after one read, its number kept; there all
 })
 // D4538. A refusal that does not carry Microsoft's own code says nothing: the thing may be there after all, and is then ours.
 for(const form of forms)
-test('P6a '+form+': a bare refusal settles nothing: STOPPED, the step stays sent; its thing, landed late, is found by the next making, or cleared by the removal',async()=>{
+test('P6a '+form+': a bare refusal settles nothing: STOPPED, the step stays sent; its thing, landed late, is found by the next making, or told by the removal and then cleared',async()=>{
   for(const n of [1,2,3,5,6,lastOf(form)]) for(const status of [400,403,405,412,404]) for(const next of ['make','remove','absent']) {
     const m=new Microsoft({form}),why=[n,status,next].join(' ')
     const x=await m.run('make',{at:only(n,{status,make:next!=='absent',late:3*minute})})
     assert.deepEqual([x.said,x.sent,x.told],[stopped('SENT_UNCONFIRMED'),all(n),['not known '+n]],why)
     assert.deepEqual([m.stage(n).state,m.stage(n).answer],['sent',{status,code:null}],why)
-    const y=await m.run(next==='remove'?'remove':'make',{later:4*minute})
+    let y=await m.run(next==='remove'?'remove':'make',{later:4*minute})
+    if(next==='remove'&&n<6) {
+      assert.deepEqual([y.said,y.sent,y.told],[stopped('SENT_UNCONFIRMED'),[],['by its name alone '+n]],why)
+      y=await m.run('remove')
+    }
     assert.deepEqual(y.said,done,why)
     if(next==='remove') assert.deepEqual([y.sent,m.things.filter(z=>!z.until).length],[[4,5,3,2,1].filter(k=>k<=n),0],why)
     else {
@@ -336,9 +340,11 @@ test('P9a sent again and refused: there, it is made; absent, refused; a list tha
       continue
     }
     assert.deepEqual([last.said,last.told],unread?[stopped('ROUTE_NO_SWITCH'),['refused before '+n]]:[failed('ROUTE_NO_SWITCH'),['refused '+n]],why)
-    // Its first sending may still land: what then stands there is ours, and the removal clears it.
+    // Its first sending may still land: what then stands there is ours by its name. The removal tells him, and the word again clears it.
     if(n>5) continue
-    const late=m.put(n),gone=await m.run('remove')
+    const late=m.put(n)
+    assert.deepEqual((await m.run('remove')).said,stopped('SENT_UNCONFIRMED'),why)
+    const gone=await m.run('remove')
     assert.deepEqual([gone.said,m.arrived.some(y=>y.id===late.id)],[done,true],why)
   }
 })
@@ -388,7 +394,7 @@ test('P9d a step sent again and refused as a double of its own first sending, ki
     assert.deepEqual([m.things.length,m.ledger.length],[8,5],why)
   }
 })
-test('P10 sent twice, and another id than the answer’s, or two things of one name: all recorded, FAILED TARGET; no word builds on it, and the removal clears both',async()=>{
+test('P10 sent twice, and another id than the answer’s, or two things of one name: both recorded, FAILED TARGET; no word builds on it, and the removal tells him and then clears both; more than were sent: neither',async()=>{
   for(const [how,name] of [[{id:id(77)},'another id'],[{twice:true},'two']]) for(const n of [1,2,3,5]) {
     const m=standing(new Microsoft(),{...upTo(n-1),[n]:['sent',20]})
     let other
@@ -397,12 +403,13 @@ test('P10 sent twice, and another id than the answer’s, or two things of one n
       if(how.twice) other=m.put(n,{from:Date.now()+1000}).id
       return how
     }}}),why=name+' '+n
-    assert.deepEqual([x.said,x.sent,x.told],[failed('TARGET'),[n],['two things '+n]],why)
+    assert.deepEqual([x.said,x.sent,x.told],[failed('TARGET'),[n],['sent without a clear answer '+n,'two things '+n]],why)
     assert.deepEqual(m.stage(n).ids.length,2,why)
     assert.ok(m.stage(n).ids.includes(other??id(77)),why)
     assert.equal(m.ledger.length,n+1,'each has its row')
     const again=await m.run('make')
     assert.deepEqual([again.said,again.sent],[failed('TARGET'),[]],why)
+    assert.deepEqual((await m.run('remove')).said,stopped('SENT_UNCONFIRMED'),why)
     const gone=await m.run('remove')
     assert.deepEqual([gone.said,gone.sent.length],[done,how.twice?n+1:n],why)
   }
@@ -411,11 +418,11 @@ test('P10 sent twice, and another id than the answer’s, or two things of one n
   m.put(5)
   const x=await m.run('make')
   assert.deepEqual([x.said,x.sent,x.told,m.stage(5).ids,m.ledger],[failed('TARGET'),[],['there, and not ours 5'],ids,ledger])
-  // Sent again, refused as a double, and two stand there.
+  // Sent again, refused as a double, and two stand there: one sending is open, so one at most is ours, and nobody can say which.
   const both=standing(new Microsoft(),{...upTo(3),4:['sent',20]}),b=await both.run('make',{at:{step:k=>{
     if(k===4) for(let i=0;i<2;i++) both.put(4,{from:Date.now()})
   }}})
-  assert.deepEqual([b.said,b.sent,both.stage(4).ids.length],[failed('TARGET'),[4],2])
+  assert.deepEqual([b.said,b.sent,both.stage(4).ids.length,b.told.at(-1)],[failed('TARGET'),[4],0,'there, and more than was sent 4'])
   // The first is gone and another stands under its name: it is not taken for ours, and nothing is built on it.
   const swapped=standing(new Microsoft(),upTo(4)),[first]=swapped.stage(4).ids
   swapped.things=swapped.things.filter(z=>z.id!==first)
@@ -423,8 +430,8 @@ test('P10 sent twice, and another id than the answer’s, or two things of one n
   const z=await swapped.run('make')
   assert.deepEqual([z.said,z.sent,z.told,swapped.stage(4).ids],[failed('TARGET'),[],['there, and not ours 4'],[first]])
   // An answer that names no id: the list's own is taken.
-  const bare=new Microsoft(),y=await bare.run('make',{at:only(3,{id:null})})
-  assert.deepEqual(y.said,done)
+  const bare=new Microsoft(),y=await bare.run('make',{at:only(3,{id:''})})
+  assert.deepEqual([y.said,y.told[0]],[done,'sent without a clear answer 3'])
   complete(bare)
 })
 test('P10a at its only sending the answer names what was made: only that is recorded, whatever else its name shows, and the removal leaves the other',async()=>{
@@ -524,7 +531,7 @@ test('P16 under 15 of the 45 minutes left: no step begins, STOPPED, noted; and t
 test('P17 the window closes, or the stop trips, while it waits; and the stop’s own word at an instruction, before and after "sent"',async()=>{
   for(const [event,said] of [[m=>m.s.close(),stopped('INTERRUPTED')],[m=>m.s.heard['Target.targetCreated']({targetInfo:{type:'shared_worker'}}),failed('UNROUTED')]]) {
     const m=new Microsoft(),x=await m.run('make',{at:{...only(4,{late:3*minute}),pause:()=>event(m)}})
-    assert.deepEqual([x.said,x.sent,m.waits,m.stage(4).state],[said,[1,2,3,4],1,'sent'])
+    assert.deepEqual([x.said,x.sent,m.waits,m.stage(4).state],[said,[1,2,3,4],1,'made'],'its answer has named it')
     assert.deepEqual((await m.run('make')).said,done)
     complete(m)
   }
@@ -587,7 +594,7 @@ test('P19 a made thing that is gone: FAILED TABLE_MISMATCH, and nothing is sent 
 test('P20 killed at each point, then the word again: DONE, each thing made once, each row once',()=>killed('whole'))
 test('P21 a journal of another list, place or admin than the binding’s, or one that is not whole: nothing is sent',async()=>{
   const cases=[[j=>({...j,admin:id(11)}),'BINDING_MISMATCH'],[j=>({...j,destination:{...j.destination,organisation:id(70)}}),'BINDING_MISMATCH'],
-    [j=>({...j,stages:tableSteps(admin,'single').map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,ids:[],answer:null}))}),'NOT_APPROVED'],
+    [j=>({...j,stages:tableSteps(admin,'single').map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,open:0,ids:[],answer:null}))}),'NOT_APPROVED'],
     [j=>({...j,stages:j.stages.with(3,{...j.stages.at(3),state:'gone'})}),'STATE_MISMATCH']]
   for(const [change,code] of cases) {
     const m=standing(new Microsoft(),upTo(2)),journal=change(m.journal)

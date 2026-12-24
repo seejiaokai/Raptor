@@ -57,7 +57,7 @@ async function ready(t,part,journal) {
 test('W1 a removal whose things never came: each name read twice through the real door, nothing deleted, and the end is given to the command',limit,async t=>{
   const s=await ready(t,'remove',destination=>{
     const journal=openJournal('whole',destination,id(10),today-60*minute),past=moment(today-30*minute)
-    return {...journal,stages:journal.stages.map(x=>x.n<6?{...x,sentAt:past,absentAt:past}:x)}
+    return {...journal,stages:journal.stages.map(x=>x.n<6?{...x,sentAt:past,absentAt:past,open:1}:x)}
   })
   assert.deepEqual(await s.run(),['DONE'])
   assert.deepEqual(s.seen,['publisher','solution','table','table','table','table','table','table','solution','publisher'])

@@ -18,7 +18,7 @@ const lookOf=part=>({word:'tables',part,letter:'A'})
 // His mark for the tables, as the host will write it. The accounts' mark is gone by then.
 const markOf=(w,change={})=>({by:'owner',date:'2026-12-28T01:00:00.000Z',until:'2027-02-06T15:59:59.999Z',list:listMark('whole'),
   firstLook:w.store.get('lists').firstLook.digest,relay:w.store.get('lists').relay.digest,...change})
-const stagesOf=form=>tableSteps(id(50),form).map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,ids:[],answer:null}))
+const stagesOf=form=>tableSteps(id(50),form).map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,open:0,ids:[],answer:null}))
 const journalOf=(form='whole',change={})=>({list:listMark(form),destination:{organisation:id(7)},admin:id(8),opened:moment(today-60*minute),
   stages:stagesOf(form),closed:null,...change})
 function made({mark={},bound=true,journal,looks=null}={}) {
@@ -38,7 +38,7 @@ function at(n,stage={},form='whole') {
   journal.stages=journal.stages.map(x=>x.n<n?{...x,state:'made',absentAt:moment(sentAt-minute),sentAt:moment(sentAt),ids:[id(100+x.n)]}:x.n===n?{...x,...stage}:x)
   return journal
 }
-const sent={state:'sent',absentAt:moment(sentAt-minute),sentAt:moment(sentAt)}
+const sent={state:'sent',absentAt:moment(sentAt-minute),sentAt:moment(sentAt),open:1}
 const refused={...sent,state:'refused',answer:{status:400,code:'0x80040203'}}
 const move=(journal,n,to,facts,now=today)=>local.journalMove(journal,n,to,facts,now)
 const no=(journal,n,to,facts,why,now)=>assert.equal(code(()=>move(journal,n,to,facts,now)),'STATE_MISMATCH',why)
@@ -46,7 +46,7 @@ test('J1 a step read absent is sent: both moments are kept, nothing else changes
   for(const form of forms) for(const {n} of stagesOf(form)) {
     const before=at(n,{},form),copy=structuredClone(before),after=move(before,n,'sent',{absentAt:today-1000})
     assert.deepEqual(before,copy)
-    assert.deepEqual(after.stages.at(n-1),{n,state:'sent',absentAt:moment(today-1000),sentAt:moment(today),ids:[],answer:null})
+    assert.deepEqual(after.stages.at(n-1),{n,state:'sent',absentAt:moment(today-1000),sentAt:moment(today),open:1,ids:[],answer:null})
     assert.deepEqual({...after,stages:after.stages.with(n-1,before.stages.at(n-1))},before,'nothing else')
   }
 })
@@ -63,20 +63,29 @@ test('J2 only the next step may be sent, read absent just before, and never whil
   assert.equal(move(at(3),3,'sent',{absentAt:today-5*minute}).stages.at(2).state,'sent')
 })
 const id1=id(61),id2=id(62)
-test('J3 a sent step is made with every id its name shows, small letters, and its answer beside it',()=>{
-  const after=move(at(4,sent),4,'made',{ids:[id1.toUpperCase(),id2],answer:{status:204}})
-  assert.deepEqual(after.stages.at(3),{n:4,...sent,state:'made',ids:[id1.toLowerCase(),id2.toLowerCase()],answer:{status:204,code:null}})
+test('J3 a sent step is made with the one id its answer names, which closes that sending; or with what its name shows, never more than are open',()=>{
+  assert.deepEqual(move(at(4,sent),4,'made',{ids:[id1.toUpperCase()],answer:{status:204}}).stages.at(3),{n:4,...sent,state:'made',open:0,ids:[id1.toLowerCase()],answer:{status:204,code:null}})
+  assert.deepEqual(move(at(4,{...sent,open:2}),4,'made',{ids:[id1.toUpperCase(),id2]}).stages.at(3),
+    {n:4,...sent,state:'made',open:2,ids:[id1,id2],answer:null,byName:[id1,id2],told:false})
+  for(const [stage,facts,why] of [[sent,{ids:[id1,id2],answer:{status:204}},'an answer names one'],[sent,{ids:[id1],answer:{status:500}},'an answer that is no yes'],
+    [{...sent,answer:{status:500,code:null}},{ids:[id1],answer:{status:204}},'a second answer to one sending'],[sent,{ids:[id1,id2]},'two for one sending'],[{...sent,open:0},{ids:[id1]},'none open']])
+    no(at(4,stage),4,'made',facts,why)
+  const told=move(at(4,{...sent,state:'made',ids:[id1],byName:[id1],told:false}),4,'made',{told:true})
+  assert.deepEqual([told.stages.at(3).told,told.stages.at(3).ids],[true,[id1]])
+  no(at(4,{...sent,state:'made',open:0,ids:[id1]}),4,'made',{told:true},'nothing to tell of one that its answer named')
   assert.deepEqual(move(at(4,{...sent,answer:{status:500,code:null}}),4,'made',{ids:[id1]}).stages.at(3).answer,{status:500,code:null},'an answer kept')
   for(const [facts,why] of [[{},'no id'],[{ids:[]},'an empty list'],[{ids:id1},'text'],[{ids:['x']},'not an id'],[{ids:[id1,id1.toUpperCase()]},'one id twice'],
     [{ids:[id1],absentAt:today},'read absent']]) no(at(4,sent),4,'made',facts,why)
 })
-test('J4 a step never sent is never made; one sent before may be, from every state',()=>{
+test('J4 a step never sent is never made; one of which a sending is open may be, from every state',()=>{
   no(at(4),4,'made',{ids:[id1]},'a stranger’s thing')
   assert.equal(move(at(4,{...sent,state:'not sent'}),4,'made',{ids:[id1]}).stages.at(3).state,'made','its first sending landed after all')
   assert.equal(move(at(4,refused),4,'made',{ids:[id1]}).stages.at(3).state,'made','refused as a double of its own first sending')
+  no(at(4,{...refused,open:0}),4,'made',{ids:[id1]},'refused at its only sending')
 })
-test('J5 a made step only gains ids: all it had, and one more',()=>{
+test('J5 a made step only gains ids, while a sending is open: all it had, and one more',()=>{
   const one=at(4,{...sent,state:'made',ids:[id1]})
+  no(at(4,{...sent,state:'made',open:0,ids:[id1]}),4,'made',{ids:[id1,id2]},'no sending is open')
   assert.deepEqual(move(one,4,'made',{ids:[id2,id1]}).stages.at(3).ids.toSorted(),[id1,id2].toSorted())
   no(one,4,'made',{ids:[id1]},'nothing new')
   no(one,4,'made',{ids:[id2]},'one lost')
@@ -87,27 +96,30 @@ test('J6 absent sends a step back only 10 minutes after its sending, and the mom
   const back=(gone,read=today)=>move(at(4,{...sent,sentAt:moment(today-gone)}),4,'not sent',{absentAt:read})
   for(const gone of [0,minute,10*minute-1]) assert.equal(code(()=>back(gone)),'STATE_MISMATCH',String(gone))
   assert.equal(code(()=>back(10*minute,today-1)),'STATE_MISMATCH','now is late enough, the reading was not')
-  assert.deepEqual(back(10*minute).stages.at(3),{n:4,state:'not sent',absentAt:moment(today),sentAt:moment(today-10*minute),ids:[],answer:null})
+  assert.deepEqual(back(10*minute).stages.at(3),{n:4,state:'not sent',absentAt:moment(today),sentAt:moment(today-10*minute),open:1,ids:[],answer:null})
   no(at(4,sent),4,'not sent',{},'not read')
   no(at(4,sent),4,'not sent',{absentAt:today+1},'read later than now')
   no(at(4,refused),4,'not sent',{absentAt:today},'a refused step')
   no(at(4),4,'not sent',{absentAt:today},'a step never sent')
 })
 test('J7 a step sent back may be sent again, never sooner than 10 minutes after its last sending',()=>{
-  const again=gone=>at(4,{...sent,state:'not sent',sentAt:moment(today-gone),answer:{status:400,code:'0x8004f061'}})
+  const again=gone=>at(4,{...sent,state:'not sent',open:0,sentAt:moment(today-gone),answer:{status:400,code:'0x8004f061'}})
   assert.deepEqual(move(again(11*minute),4,'sent',{absentAt:today}).stages.at(3),
-    {n:4,state:'sent',absentAt:moment(today),sentAt:moment(today),ids:[],answer:{status:400,code:'0x8004f061'},again:true},'what it was answered last is kept')
-  // D4538. That it was sent before stays on the step, whatever it then becomes; a first sending has no such word.
+    {n:4,state:'sent',absentAt:moment(today),sentAt:moment(today),open:1,ids:[],answer:null},'no answer has come to this one')
+  // D4542. Each sending is counted, and each answer closes its own only.
   const twice=move(again(11*minute),4,'sent',{absentAt:today}),later=today+20*minute
   const ends=[move(twice,4,'refused',{answer:{status:400,code:'0x80040203'}}),move(twice,4,'made',{ids:[id(61)]}),move(twice,4,'sent',{answer:{status:500}}),
     move(twice,4,'not sent',{absentAt:later},later)]
-  assert.deepEqual(ends.map(x=>[x.stages.at(3).state,x.stages.at(3).again]),[['refused',true],['made',true],['sent',true],['not sent',true]])
-  assert.equal('again' in move(at(4),4,'sent',{absentAt:today}).stages.at(3),false)
+  assert.deepEqual(ends.map(x=>[x.stages.at(3).state,x.stages.at(3).open]),[['refused',0],['made',1],['sent',1],['not sent',1]])
+  const both=move(at(4,{...sent,state:'not sent'}),4,'sent',{absentAt:today})
+  assert.equal(both.stages.at(3).open,2)
+  const kept=move(both,4,'sent',{answer:{status:400,code:'0x80040203'}})
+  assert.deepEqual([kept.stages.at(3).open,move(kept,4,'refused',{answer:{status:400,code:'0x80040203'}}).stages.at(3).open],[1,1],'one answer is counted once')
   assert.equal(code(()=>move(again(10*minute-1),4,'sent',{absentAt:today})),'STATE_MISMATCH')
 })
 test('J8 a refusal needs its answer, and an answer that settles nothing leaves the step sent, its moment as it was',()=>{
   const after=move(at(4,sent),4,'refused',{answer:{status:400,code:'0x8004A10E'}})
-  assert.deepEqual(after.stages.at(3),{n:4,...sent,state:'refused',ids:[],answer:{status:400,code:'0x8004a10e'}})
+  assert.deepEqual(after.stages.at(3),{n:4,...sent,state:'refused',open:0,ids:[],answer:{status:400,code:'0x8004a10e'}})
   const busy=move(at(4,sent),4,'sent',{answer:{status:429,code:'0x80072322'}})
   assert.deepEqual(busy.stages.at(3),{n:4,...sent,ids:[],answer:{status:429,code:'0x80072322'}})
   assert.deepEqual(move(at(4,sent),4,'sent',{answer:{status:null}}).stages.at(3).answer,{status:null,code:null},'no answer came')

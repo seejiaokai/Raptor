@@ -350,8 +350,9 @@ export function tableRequest(name,slots,url,next) {
   return {method:'GET',url:next??first,headers:form.strong?{consistency:'Strong'}:{},body:null}
 }
 
-// Microsoft's page of error codes: another change is running at this moment. The last one does not say that nothing was started.
-const busyCodes=new Set(['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412','0x80071154'])
+// Microsoft's page of error codes: another change is running at this moment. Six of them say "Cannot start the requested
+// operation"; the last does not say that nothing was started.
+const mayHaveStarted='0x80071154',busyCodes=new Set(['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412',mayHaveStarted])
 // 'accepted', 'refused', 'not known' or 'busy' (not known, and noted). n is a step's number, or 'delete'.
 // D4538. A making is refused only by an answer that carries Microsoft's own code: a bare number may come from something
 // between, and says nothing of what was made. A delete needs no such care: its list is read again before anything is said of it.
@@ -361,6 +362,11 @@ export function answerOf(n,status,code) {
   if(typeof code==='string'&&busyCodes.has(code.toLowerCase())) return 'busy'
   if(n!=='delete'&&!(typeof code==='string'&&/^0x[a-f0-9]{8}$/i.test(code))) return 'not known'
   return [400,403,405,412].includes(status)||status===404&&n<=5?'refused':'not known'
+}
+// D4542. An answer to a making that says for certain that it made nothing: a clear refusal, or "busy" with nothing started.
+export function madeNothing(n,{status,code}) {
+  const word=answerOf(n,status,code)
+  return word==='refused'||word==='busy'&&code.toLowerCase()!==mayHaveStarted
 }
 export function madeId(header) {
   const id=typeof header==='string'&&/\(([^()]*)\)$/.exec(header)?.at(1)

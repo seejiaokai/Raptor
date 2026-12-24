@@ -206,7 +206,8 @@ export function standing(m,states={},{ledger=true,at=m.now}={}) {
     const [state='not sent',ago,lands,again]=states[n]??[],sentAt=ago===undefined?null:moment(at-ago*minute)
     const x=state==='made'||lands?m.put(n):undefined,ids=state==='made'?[x.id]:[]
     if(ledger&&ids.length&&n<6) m.raw.put('ledger',[...m.ledger,{kind,id:x.id,name,operation:'make tables'}])
-    return {n,state,absentAt:sentAt,sentAt,ids,answer:state==='refused'?{status:400,code:no}:null,...(again?{again}:{})}
+    const open=['sent','not sent'].includes(state)&&sentAt!==null||again?1:0
+    return {n,state,absentAt:sentAt,sentAt,open,ids,answer:state==='refused'?{status:400,code:no}:null}
   })
   m.raw.put('tables',{list:listMark(m.form),destination:place,admin,opened:moment(at-60*minute),stages,closed:null})
   return m
@@ -242,7 +243,7 @@ test('M1 the journal a making opens is whole, its steps those of its list; one t
   for(const form of forms) {
     const journal=local.openJournal(form,place,admin,today)
     assert.deepEqual(journal,{list:listMark(form),destination:place,admin,opened:moment(today),
-      stages:tableSteps(admin,form).map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,ids:[],answer:null})),closed:null})
+      stages:tableSteps(admin,form).map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,open:0,ids:[],answer:null})),closed:null})
     assert.equal(local.soundJournal(journal),journal)
   }
   const good=local.openJournal('whole',place,admin,today),stage=change=>({...good,stages:good.stages.with(2,{...good.stages.at(2),...change})})
@@ -252,7 +253,8 @@ test('M1 the journal a making opens is whole, its steps those of its list; one t
     ['no admin',{...good,admin:'x'}],['no destination',{...good,destination:undefined}],...['tenant','environment','organisation','url'].map(key=>['no '+key,{...good,destination:{...place,[key]:undefined}}]),
     ['no steps',{...good,stages:undefined}],['too few steps',{...good,stages:good.stages.slice(0,5)}],['out of order',{...good,stages:good.stages.toReversed()}],['a state it does not know',stage({...sent,state:'gone'})],
     ['sent without a moment',stage({state:'sent'})],['a moment that is none',stage({...sent,sentAt:'x'})],['made without an id',stage({...sent,state:'made'})],
-    ['an id that is none',stage({...sent,state:'made',ids:['x']})],['an id of a step not made',stage({...sent,ids:[id(1)]})],['no list of ids',stage({...sent,ids:null})]])
+    ['an id that is none',stage({...sent,state:'made',ids:['x']})],['an id of a step not made',stage({...sent,ids:[id(1)]})],['no list of ids',stage({...sent,ids:null})],['no number of open sendings',stage({...sent,open:undefined})],
+    ['more by its name than is open',stage({...sent,state:'made',ids:[id(1)],byName:[id(1)]})],['one by its name that is not on record',stage({...sent,state:'made',open:1,ids:[id(1)],byName:[id(2)]})]])
     assert.throws(()=>local.soundJournal(j),e=>e instanceof Refusal&&e.code==='STATE_MISMATCH',name)
 })
 test('M2 the journal closes only when the ledger says of each thing it made that it is removed',()=>{

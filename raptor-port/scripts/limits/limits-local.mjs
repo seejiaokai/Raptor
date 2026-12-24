@@ -8,7 +8,7 @@ import { join, dirname, resolve } from 'node:path'
 import { rmSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { followedBy, digest, fingerprint, need, Refusal } from './limits-lib.mjs'
-import { listMark, tableSteps } from './limits-shapes.mjs'
+import { listMark, tableSteps, madeNothing } from './limits-shapes.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
 
 const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/first-start-C1.json',
@@ -310,18 +310,22 @@ export function tablesStand(store) {
 //   sent > not sent      its name read absent, 10 minutes after its sending
 //   sent > sent          an answer that settles nothing, kept
 //   sent > refused       the refusal, kept
-//   any but made > made  the ids its name shows, if it was ever sent
-//   made > made          one id more under the same name. No run asks for it any more (D4538)
-// D4538. A step that was sent before its last sending says so (`again`): a refusal of the last says nothing of the first.
+//   sent > made          the one id that its answer names, with that answer
+//   any > made           what its name shows and no answer named, never more of those than sendings are open
+//   made > made          he was told of those (`told`)
+// D4542. Whose a thing is, by counting: a sending makes one thing at most. `open` is the number of sendings that no answer
+// has closed. An answer closes its own if it names the thing, or says that nothing was made. `byName` holds those of `ids`
+// that no answer named.
 const settleTime=600000,readFresh=300000,moves=new Map([['not sent',['sent','made']],['sent',['not sent','sent','made','refused']],
   ['made',['made']],['refused',['made']]])
 export function journalMove(journal,n,to,facts,now) {
   const sure=ok=>need(ok,'STATE_MISMATCH')
   sure(journal!==null&&typeof journal==='object'&&journal.closed===null&&Array.isArray(journal.stages)&&Number.isFinite(now))
   sure(journal.stages.every((x,i)=>x?.n===i+1&&moves.has(x.state)))
-  const stage=journal.stages.find(x=>x.n===n),{absentAt,ids,answer,...others}=facts??{}
+  const stage=journal.stages.find(x=>x.n===n),{absentAt,ids,answer,told,...others}=facts??{}
   sure(stage&&moves.get(stage.state).includes(to)&&fingerprint(others)===fingerprint({}))
-  const sent=momentOf(stage.sentAt),only=(...given)=>sure([['absentAt',absentAt],['ids',ids],['answer',answer]].every(([name,x])=>
+  const {open=0,byName=[]}=stage
+  const sent=momentOf(stage.sentAt),only=(...given)=>sure([['absentAt',absentAt],['ids',ids],['answer',answer],['told',told]].every(([name,x])=>
     x===undefined||given.includes(name)))
   // Of an answer only its number and Microsoft's code, in the code's own form: no other text of theirs is kept.
   const kept=x=>({status:Number.isInteger(x?.status)?x.status:null,
@@ -329,34 +333,48 @@ export function journalMove(journal,n,to,facts,now) {
   const put=change=>({...journal,stages:journal.stages.map(x=>x===stage?{...stage,...change}:x)})
   const readAbsent=()=>sure(Number.isFinite(absentAt)&&absentAt<=now&&now-absentAt<=readFresh&&
     (sent===undefined?stage.sentAt===null&&to==='sent':absentAt-sent>=settleTime))
+  // How many are open once this answer is kept. An answer counts once, for the sending it came to.
+  const left=said=>stage.answer===null&&madeNothing(n,said)?Math.max(0,open-1):open
+  if(to==='made'&&told!==undefined) {
+    only('told')
+    sure(told===true&&byName.length)
+    return put({told})
+  }
   if(to==='made') {
     only('ids','answer')
     const small=Array.isArray(ids)&&ids.every(x=>typeof x==='string'&&GUID.test(x))?ids.map(x=>x.toLowerCase()):[]
-    sure(sent!==undefined&&small.length&&new Set(small).size===small.length)
-    sure(stage.state!=='made'||small.length>stage.ids.length&&stage.ids.every(x=>small.includes(x)))
-    return put({state:to,ids:small,...(answer===undefined?{}:{answer:kept(answer)})})
+    const more=small.filter(x=>!stage.ids.includes(x))
+    sure(sent!==undefined&&more.length&&new Set(small).size===small.length&&stage.ids.every(x=>small.includes(x)))
+    if(answer!==undefined) {
+      const said=kept(answer)
+      sure(stage.state==='sent'&&stage.answer===null&&said.status===204&&more.length===1&&open>0)
+      return put({state:to,ids:small,answer:said,open:open-1})
+    }
+    sure(byName.length+more.length<=open)
+    return put({state:to,ids:small,byName:[...byName,...more],told:false})
   }
   if(to==='refused') {
     only('answer')
     const said=kept(answer)
     sure(said.status>=400&&said.status<500)
-    return put({state:to,answer:said})
+    return put({state:to,answer:said,open:left(said)})
   }
   if(to==='sent'&&stage.state==='sent') {
     only('answer')
     sure(answer!==undefined)
-    return put({answer:kept(answer)})
+    const said=kept(answer)
+    return put({answer:said,open:left(said)})
   }
   only('absentAt')
   readAbsent()
   if(to==='not sent') return put({state:to,absentAt:new Date(absentAt).toISOString()})
   sure(journal.stages.every(x=>x.n>=n||x.state==='made'))
-  return put({state:to,absentAt:new Date(absentAt).toISOString(),sentAt:new Date(now).toISOString(),...(sent===undefined?{}:{again:true})})
+  return put({state:to,absentAt:new Date(absentAt).toISOString(),sentAt:new Date(now).toISOString(),open:open+1,answer:null})
 }
 // The journal as a making opens it, every step of its list not sent; whether one on file is whole, as a run must find it;
 // and its end, which only a removal gives it, once the ledger says of each thing it made that it is removed.
 export function openJournal(form,destination,admin,now) {
-  const stages=tableSteps(admin,form).map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,ids:[],answer:null}))
+  const stages=tableSteps(admin,form).map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,open:0,ids:[],answer:null}))
   return soundJournal({list:listMark(form),destination:{...destination},admin,opened:new Date(now).toISOString(),stages,closed:null})
 }
 export function soundJournal(journal) {
@@ -365,7 +383,8 @@ export function soundJournal(journal) {
   const {tenant,environment:place,organisation,url}=journal.destination??{}
   sure(guids(tenant,place,organisation,journal.admin)&&typeof url==='string'&&Array.isArray(journal.stages)&&journal.stages.length>5)
   sure(journal.stages.every((x,i)=>x?.n===i+1&&moves.has(x.state)&&(x.sentAt===null?x.state==='not sent':momentOf(x.sentAt)!==undefined)&&
-    Array.isArray(x.ids)&&guids(...x.ids)&&(x.state==='made')===x.ids.length>0))
+    Array.isArray(x.ids)&&guids(...x.ids)&&(x.state==='made')===x.ids.length>0&&Number.isInteger(x.open)&&x.open>=0&&
+    (x.byName===undefined||Array.isArray(x.byName)&&x.byName.length<=x.open&&x.byName.every(id=>x.ids.includes(id)))))
   return journal
 }
 export function closeJournal(journal,ledger,now) {

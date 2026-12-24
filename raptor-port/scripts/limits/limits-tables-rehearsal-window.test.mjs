@@ -336,7 +336,7 @@ test('H3 his window is closed while step 4 is out: the word again finds what it 
   assert.deepEqual(on.trail.slice(0,6),[...signedIn,'tableList','publisherList','solutionList','tableList'],'the sent one is settled first, and the users are not asked again')
   standsWhole(s,'whole',{4:kept.answer})
   assert.equal(s.stage(4).sentAt,kept.sentAt,'sent once')
-  assert.deepEqual(said(on.note),readBack)
+  assert.deepEqual([on.note[0].detail,on.note[0].step,said(on.note.slice(1))],['sent without a clear answer',4,readBack])
 })
 test('H4 an instruction that is never answered, its thing there two minutes later: the same window reads on, finds it and goes on',limit,async t=>{
   // Only the time that the stop gives an answer is shorter here: five minutes on the real store.
@@ -349,7 +349,7 @@ test('H4 an instruction that is never answered, its thing there two minutes late
   // A read every 15 seconds until it is there, and then the next step's own.
   assert.ok(reads>=9&&reads<=11,'read on for two minutes: '+reads)
   standsWhole(s,'whole',{4:{status:null,code:null}})
-  assert.deepEqual([said(x.note),x.window.code],[readBack,'OK'])
+  assert.deepEqual([x.note[0].detail,x.note[0].step,said(x.note.slice(1)),x.window.code],['sent without a clear answer',4,readBack,'OK'])
 })
 test('H5 a step refused: told, and never sent again by a word; what was made is cleared by `tables remove`',limit,async t=>{
   const s=await rehearsal(t)

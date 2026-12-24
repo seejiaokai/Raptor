@@ -65,7 +65,7 @@ test('R3a a name of which one id is on record, and that shows another: ours goes
     m.things=m.things.filter(x=>x.name!==name&&x.table!==name)
     const theirs=m.put(n,{stranger:true}),x=await m.run('remove')
     assert.deepEqual([x.said,x.sent],n===2?[failed('ROUTE_NO_SWITCH'),[4,5,3,1]]:[done,[4,5,3,2,1].filter(k=>k!==n)],form+' '+n)
-    if(n===2) assert.deepEqual(x.told,['there, and not ours 2','delete refused 1'])
+    if(n===2) assert.deepEqual(x.told,['on record, and not there 2','there, and not ours 2','delete refused 1'])
     left(m,theirs,x,n)
     if(n!==2) cleared(m)
   }
@@ -134,13 +134,18 @@ test('R6 busy: STOPPED, and noted; the word again: it is sent once more',async()
   const unread=fresh('whole',upTo(8)),y=await unread.run('remove',{at:{step:()=>({status:400,code:busy}),read:()=>unread.arrived.length?500:undefined}})
   assert.deepEqual([y.said,y.told],[stopped('REMOVAL_INTERRUPTED'),['busy 4']])
 })
-test('R7 a sent step under 10 minutes old: the window waits, reading, and then settles it, there or not',async()=>{
+test('R7 a sent step under 10 minutes old: the window waits, reading, and then settles it: absent, it goes on; there, he is told, and the word again clears it',async()=>{
   for(const n of [1,2,3,4,5]) for(const lands of [undefined,4*minute]) {
     const m=fresh('whole',{...upTo(n-1),[n]:['sent',2]}),begins=m.now
     if(lands) m.put(n,{from:begins+lands})
-    const x=await m.run('remove'),deletes=[4,5,3,2,1].filter(k=>lands?k<=n:k<n)
-    assert.deepEqual([x.said,x.sent],[done,deletes],n+' '+lands)
+    let x=await m.run('remove')
+    const deletes=[4,5,3,2,1].filter(k=>lands?k<=n:k<n)
     assert.ok(m.waits>5,'it waited')
+    if(lands) {
+      assert.deepEqual([x.said,x.sent,x.told],[stopped('SENT_UNCONFIRMED'),[],['by its name alone '+n]],n+' '+lands)
+      x=await m.run('remove')
+    }
+    assert.deepEqual([x.said,x.sent],[done,deletes],n+' '+lands)
     if(!lands) assert.ok(m.now>=begins+8*minute,'absent is said only 10 minutes on')
     assert.equal(m.stage(n).state,lands?'made':'not sent')
     cleared(m)
@@ -150,6 +155,7 @@ test('R7 a sent step under 10 minutes old: the window waits, reading, and then s
     const m=fresh('whole',{...upTo(4),5:[state,2,false,state==='refused']}),begins=m.now
     m.things=m.things.filter(x=>x.name!=='talon_event')
     m.put(5,{from:begins+5*minute,...(state==='made'?{id:m.stage(5).ids.at(0)}:{})})
+    if(state==='refused') assert.deepEqual((await m.run('remove')).said,stopped('SENT_UNCONFIRMED'))
     const x=await m.run('remove')
     assert.deepEqual([x.said,x.sent],[done,[4,5,3,2,1]],state)
     cleared(m)
@@ -300,16 +306,20 @@ test('R16a he closes the window while a delete is out: one line, the journal sta
     cleared(m)
   }
 })
-test('R17 a thing refused as a double because its first sending landed late: found, recorded, removed',async()=>{
+test('R17 a thing refused as a double because its first sending landed late: found, recorded, told, and removed when the word is typed again',async()=>{
   for(const n of [1,2,3,4,5]) {
-    const m=fresh('whole',{...upTo(n-1),[n]:['refused',30,true,true]}),x=await m.run('remove')
+    const m=fresh('whole',{...upTo(n-1),[n]:['refused',30,true,true]})
+    assert.deepEqual((await m.run('remove')).said,stopped('SENT_UNCONFIRMED'),'he is told first')
+    const x=await m.run('remove')
     assert.deepEqual([x.said,x.sent],[done,[4,5,3,2,1].filter(k=>k<=n)],String(n))
     assert.equal(m.stage(n).state,'made')
     assert.ok(m.ledger.some(y=>y.id===m.stage(n).ids.at(0)&&y.removed))
     cleared(m)
   }
   // The same for one that a run set back as absent, and that came after all.
-  const m=fresh('whole',{...upTo(3),4:['not sent',30,true]}),x=await m.run('remove')
+  const m=fresh('whole',{...upTo(3),4:['not sent',30,true]})
+  assert.deepEqual((await m.run('remove')).said,stopped('SENT_UNCONFIRMED'))
+  const x=await m.run('remove')
   assert.deepEqual([x.said,x.sent],[done,[4,3,2,1]])
   cleared(m)
 })
