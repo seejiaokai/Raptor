@@ -20,6 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/cut-input-sign-off-569 -->
+### CHAT 569 — the four sign-off names clear when a cut-out person's own input changes (R2-1, its signature half): built, walked, read; waits for his look and "merge live" — written 24 Dec 26 — verify before use
+- **State:** pull request 1054, copy `D:/raptor-work/569/signoff`. His yes to building it: 24 Dec 26, "all as recommended", question 1. App code last changed at c9b4384b5d; what follows it is records and `main` brought in.
+- **What changed:** `raptor-port/src/engine/inputs.ts` (`frozenInputMatch` step 3b, `cut`), `publish.ts` (`nowKey`); 91 new tests in `cutinputsign.test.ts`, no expected answer changed. The evidence sheet: `raptor-port/docs/handpass/2026-12-24-cut-input-sign-off.md` (18 of 18 scenarios held; three blind reads, nothing new found).
+- **Told to him before "merge live":** for a rejected duty the list still reads "his own now", untrue until the words are redone ([ASTRA-LOOK-BACK-FAULTS], part (b)); an overseas duty rejected and put back with → Unavail asks for the names again.
+- **Next:** his "merge live", then the four merge steps (`shipping-steps.md`). Chat 569's notes branch `claude/frosty-mcnulty-b7a359` edits the same lines of [ASTRA-LOOK-BACK-FAULTS]: whichever merges second settles it, and the plan the sheet cites is there until then. The rest of the look-back fixes: that branch's own block.
+- **Clean-up after it is live:** the copies `signoff`, `r1`, `r2`, `r3` in `D:/raptor-work/569` (the `node_modules` of `r1` to `r3` are JUNCTIONS: `cmd /c rmdir` each link first), the cloud branches `claude/cloud-walk-569-signoff-a` and `-b`.
+- **Rulings:** none here (D4490 to D4497 are on the notes branch) · **Walk:** in the sheet · **Reads owed:** none (D3464) · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/how-we-work-tidy -->
 ### THE HOW WE WORK PAGE'S FIRST CLEAN-UP, AND THE TEST GUARD DROPPED (D4502, D4503): pull request 1053, built and read, waits for his "merge live" (chat "How we work.md length concerns") — written 24 Dec 26, 09:07 — verify before use
 - After a compaction: re-read this block and the files of the step in hand before the next change, and note the compaction here with its time. Compacted 24 Dec, about 08:44, while the Opus helper taking the guard out was at work.
