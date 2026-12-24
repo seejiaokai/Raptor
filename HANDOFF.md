@@ -20,6 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/peaceful-bose-1ec8c8 -->
+### CHAT 586: THE LOOSE COPIES AT THE TOP OF D ([COPY-CLEANUP-STEPS]): cleared; the guide step and the guard built and read by two, wait for his "merge live" — written 25 Dec 26 — verify before use
+- **State:** no app change, nothing on screen. Pull request 1063. The reads: `raptor-port/docs/superpowers/briefs/2026-12-25-copy-place-guard-reads.md`. What was deleted, what was saved and what is left of the item: the backlog item. `D:/r500-design` and `D:/r517-d2` stay till pull request 1021 is live.
+- **After "merge live":** the four merge steps; `main`'s own runs; one line to every running chat (D4401): copies go in `D:/raptor-work/<chat>/`, the guard refuses the top of D, a chat gets it once it brings `main` in. Then delete the readers' copies in `D:/raptor-work/586/` (codex-guide step 6), its written results kept.
+- **Rulings:** none new · **Walk:** none, no app change · **Reads owed:** Astra's later read, [ASTRA-LATE-READS] · **Next chat number:** 587 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/tests-send-pictures-582 -->
 ### CHAT 582: TEST SENDS STOP UPLOADING UNUSED SCREENSHOTS ([TESTS-SEND-PICTURES]): built, read, sent for real; waits for his "merge live" — written 25 Dec 26 — verify before use
 - **State:** nothing is half done. No app change, nothing on screen to look at. The measures, the reads and what was done with each find: `raptor-port/docs/superpowers/briefs/2026-12-24-tests-send-pictures-reads.md`.
