@@ -597,7 +597,7 @@ describe('a tap on a history line about one person lands on that person\'s Unava
     const l = linesFor(NEXT).find(x => x.iid === String(inpId(recOf('bane'))) && x.rows[0]!.sub === HEX && x.rows[0]!.lbl.includes('taken out'))!
     expect([at(l, NEXT[TUE]!, NEXT), at(l, null, NEXT)], 'Tuesday, the week').toEqual([`1:${inpId(own(HEX))}`, `0:${inpId(own(HEX))}`])
   })
-  it('another squadron in view: no button; back home: their own input again', () => {
+  it('another squadron in view, whose history holds no such cut: no button; back home: their own input again', () => {
     const { l } = cutOut()
     signInAs('kestrel'); switchUnit('u149'); setPage('editsched'); expect(at(l, ISO[WED]!)).toBeNull()
     signInAs('saber'); switchUnit('u142'); setPage('editsched')
@@ -638,7 +638,8 @@ it('a draw of the Changes window reads the history once for all its lines about 
   ELOG.rows = new Proxy(rows, { get: (t, k) => { if (k === Symbol.iterator) walks++; return Reflect.get(t, k, t) } })
   try {
     const partsOf = partReader()
-    for (const l of lines) expect(jumpOf(l, ['2026-07-13', '2026-07-14', '2026-07-15'], '2026-07-15', partsOf)).toBeTruthy()
+    for (const l of lines) { const j = jumpOf(l, ['2026-07-13', '2026-07-14', '2026-07-15'], '2026-07-15', partsOf)
+      expect(j && j.keys[j.keys.length - 1], `${l.rows[0]!.sub}: their own row, never the other's`).toBe(`iu:${inpId(own(String(l.rows[0]!.sub)))}`) }
     const { iid, rows: [r] } = lines[0]!
     expect(partsOf(iid!, r!.sub!), 'and a person\'s part of an input is found once').toBe(partsOf(iid!, r!.sub!))
   } finally { ELOG.rows = rows }
@@ -698,4 +699,17 @@ describe('an amendment whose record names no input is passed over', () => {
     say(HEX, X + ' H'); read.mockClear()
     week(); expect(read, 'an input waits').toHaveBeenCalledTimes(2)
   })
+})
+
+it('a member presses "taken out" in the drawn window: it is a button, the view turns to the working draft, no input changes', () => {
+  elogClear(); file(); publishDay(WED); say(HEX, X + ' H')
+  signInAs('ranger'); setPage('viewsched'); setChgWin({ day: 'week', tab: 'all', group: 'who' } as any)
+  const host = document.body.appendChild(document.createElement('div')), root = createRoot(host)
+  try {
+    act(() => { root.render(createElement(ChangesWindow)) })
+    const b = [...host.querySelectorAll('button.cw-l')].find(e => /taken out/.test(e.textContent || '')) as HTMLElement
+    expect(b, 'the line is a button').toBeTruthy()
+    const was = JSON.stringify(INPUTS); act(() => b.click())
+    expect(JSON.stringify(INPUTS)).toBe(was); expect(VWORK.has(WED)).toBe(true)
+  } finally { act(() => root.unmount()); host.remove(); setChgWin(null) }
 })
