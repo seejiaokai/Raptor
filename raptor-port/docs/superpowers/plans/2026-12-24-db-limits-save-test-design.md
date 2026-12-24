@@ -136,13 +136,13 @@ Tables: day `talon_days`, item `talon_items`, event `talon_events`. Every title 
 A run that stopped early is not carried on: after Remove, a new run number, with new ids, starts from save 1, on the agent's word.
 
 ## 7. The order and the days (all guesses)
-**All four readers read the page and its script, with the blank page, before he presses anything; Astra from 27 Dec, no stand-in.**
+**All four readers read the page and its script, with the blank page, before he presses anything; Astra from 27 Dec, no stand-in. Changed 24 Dec, 18:37 (D4537): for the blank page and its set-up a second Opus and a second Fable sit in Astra's seats, so it does not wait; everything that saves still does.**
 
 | When | What |
 |---|---|
 | 24 to 26 Dec | His yes. The page and script built and rehearsed on stand-ins. His sign-in session for the three accounts: it waits for its last short read, **not for Astra** (D4531) |
 | From 27 Dec | Astra reads the accounts' code; until then nothing is made on his account. The four read the tables' parts, then the page. Fixes, and their read |
-| 28, 29 Dec | The tool's set-up and the blank page, before the tables are made |
+| From 25 Dec (D4537; it was 28, 29 Dec) | The tool's set-up and the blank page, before the tables are made |
 | 30, 31 Dec | `tables make`; the page the same day or the next. **From about 31 Dec he extends the environment:** once only, 30 days, only in its last seven days [F] |
 | 1 to 5 Jan | The speed trial's list rebuilt the way the page showed, its other parts finished, the four readers, his mark |
 | After that | The speed trial. **3 Jan is no longer possible; without the extension it cannot run before about 7 Jan** |
