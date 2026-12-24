@@ -116,7 +116,7 @@ clears the hidden mark when a field changes or someone is added, never for a rem
 D742's third reading says a change in the input's own window after the cut-off reads late. Against that, `groupwrite.test.ts` OR27 says "a man taken off after the cut-off marks
 nobody late", and `ui-contracts.md` names only a save and an added person.
 **So: question 3, one question, two whole answers.** On A, no code: `ui-contracts.md` says it in a line, a test holds it, `R7-2.test.ts` leaves with the reason. On B: a member's
-save from the window that takes someone off, himself alone excepted, clears `lateOff` and moves `mod`; OR27 flips (D4303); tests for the same day, one off and one on, a scheduler's
+save from the window that takes someone off, himself alone excepted, clears `lateOff` and leaves `mod` as it was, so a brief filed on time stays on time; OR27 stands; tests for the same day, one off and one on, a scheduler's
 save, his row's drag, Undo and Redo.
 
 ## 4. R7-3 and R7-4: accepted under D4182
@@ -178,9 +178,9 @@ line. One reader after step 4 (D4054, D4082); the rest "no". R7-3 and R7-4 are n
 - **B: no.** Saber finds out when he next looks at the day, perhaps too late.
 
 **Question 3, before R7-2 is closed or built.** Now and then, after the cut-off: Ranger takes Hex off Wednesday's brief. Does that count as a late change?
-- **A (recommended): no.** Taking someone off never touches LATE: a mark Saber hid stays hidden, and a brief filed on time stays on time. Nobody left in it did anything late. The
-  cost: no LATE mark tells Saber of a late take-off. Nothing to build.
-- **B: yes.** A hidden mark comes back, and a brief filed on time turns LATE for everyone left. The cost: people who changed nothing read LATE, and Saber hides it again each time.
+- **A (recommended): no.** Taking someone off never touches LATE: a mark Saber hid stays hidden, and a brief filed on time stays on time. LATE marks
+  who came into a brief late, and taking someone off brings nobody in. The cost: no LATE mark tells Saber of a late take-off. Nothing to build.
+- **B: yes.** A hidden mark comes back, as when someone is added late today; a brief filed on time stays on time. The cost: Saber hides it again each time.
 
 **Question 4, before step 4.** Now and then: Ranger files Friday's sports for ALL AVAIL, naming nobody, then deletes it. Do the schedulers get the bell line?
 - **A (recommended): yes,** "Deleted for ALL AVAIL · Ranger". The whole squadron's sports are off the day. The cost: when Saber deletes one in his ordinary work, every other

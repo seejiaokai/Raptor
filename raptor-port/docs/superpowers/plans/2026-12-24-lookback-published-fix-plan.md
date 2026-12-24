@@ -167,12 +167,12 @@ go out" does not say why; if Hex's duty was rejected, the line still reads "his 
 the four sign Friday. That evening Hex's leave is deleted, or Ranger files leave for Friday. Saber then presses Publish. Today **the names
 stay and Friday goes out under them** (run: a leave or overseas duty deleted, re-timed or re-worded; a course re-timed or re-worded; a
 member's own edit, delete and new leave; a day unpublished to be corrected the same). A man put on SODB or a meeting moved does clear them.
-**What he has ruled:** first that a change in who is available never clears the names, on any day (D45); then,
-**for published days**, that any waiting change does (D103). For a day not yet published D45 still stands, so a yes ends it there too.
-**Recommended: yes:** a change to an input the day shows clears the names; put back, they return. OIL answers stay as built (D2868, D2869,
-D2895). **Its cost:** a day signed early may need its four names again each time a member files or changes something on it, a leave stretched
-past the day included, as on a published day (D189); and such a day has no "To go out" list to say what moved. **It covers inputs only:** a
-CAT change, a posting or a hidden warning on such a day would still leave the names. **What waits on it:** a small job of its own, no more.
+**What he has ruled:** nothing on this exact case. D45 and D103 are about a published day, where any waiting change clears the names; for a
+day not published yet he has ruled only on OIL answers (D2801, D2868, D2869, D2895).
+**Recommended: yes, the same changes that clear the names on a published day** (one rule before and after publishing, D754): an input the
+day shows added, changed or deleted, a CAT change, a posting, a warning hidden; put back, they return. OIL answers stay as built. **Its cost:** a day signed early may need its four names again each time a member files or changes something on it, a leave stretched
+past the day included, as on a published day (D189); and such a day has no "To go out" list to say what moved. **Widened from inputs only on 24 Dec 26**, after a fresh Fable's review of the question page: how the wider comparison is built is not
+designed yet, and its size is not known. **What waits on it:** a job of its own.
 **For its builder:** in `currentBindNow`, compare the details the day shows (`inpDetailKey`), without ids or filing marks, and skip rejected
 inputs and upchits, or the names fall for nothing (D174, D176).
 ## 9. Seen on the way, not in this job
