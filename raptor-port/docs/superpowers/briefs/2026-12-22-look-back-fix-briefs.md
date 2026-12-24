@@ -30,6 +30,17 @@ this page and a ruling differ, the ruling wins.
 OIL goes first. The other two may run beside it only where the files do not overlap. If a wait drags on, tell him what
 could go ahead alone and what it would cost; do not start it unasked.
 
+**Files shared with live branches (chat 569, 23 Dec 26, 23:20; compare again on the day, Part A step 3):**
+- **`claude/msq-guard-496`, part A of its holder's fixes (chat 564):** `state/changelines.ts`, `engine/editlog.ts`,
+  `engine/lineinput.ts`, `undo/describe.ts`, `state/perms.ts`, `testing/history-rule.ts`, and probably
+  `leavewar/state/store.ts` and `leavewar/sync.ts`. Message it before a job here edits `perms.ts`, `store.ts` or
+  `sync.ts`.
+- **The change count (`claude/draft-count-handover-360`):** `engine/publish.ts` with OIL and the published record; with
+  the published record also `engine/canonical.ts`, `engine/restore.ts`, `engine/editlog.ts`, `engine/trafficmarks.ts`,
+  `ui/changesmodel.ts`, `ui/board.ts` and `ui/interactions.ts`.
+- **The In-time branches, with the published record alone:** `claude/intime-n1-n2` has `ui/interactions.ts`;
+  `claude/intime-title-560` has that, `engine/canonical.ts`, `engine/restore.ts` and `ui/board.ts`.
+
 ## Part A: what all three chats do
 
 1. **Number and place.** List the live chats. Take the next free number (`HANDOFF.md`, live titles, `D:/raptor-work/`)
@@ -79,33 +90,39 @@ could go ahead alone and what it would cost; do not start it unasked.
 13. **Finish.** Never merge into `main`. Ask the joined branch's holder to bring your checked branch in; it reaches
     `main` with the batch (pull request 826) on his "merge live". Update [ASTRA-LOOK-BACK-FAULTS], write your
     `HANDOFF.md` block, and say in it what landed for the later look-back walks. The closing report carries Status,
-    Changes, Checks, Walk, `Not checked:` (D4301), Rulings; an answer to every test-guard flag and the trial count, before
-    any "merge live" is asked for, until the guard blocks or he drops it; and, for any test that now expects the
-    opposite, what it expected, what it expects now and which decision of his allowed it (D4303).
-14. **Helpers.** Set every helper's thinking level by the job and name it: high for these, never max (D4227). Work
+    Changes, Checks, Walk, `Not checked:` (D4301), Rulings; and, for any test that now expects the
+    opposite, what it expected, what it expects now and which decision of his allowed it (D4503).
+14. **Helpers.** Set every helper's thinking level by the job and name it: high for these, never max (D4486). Work
     orders for Astra carry the rules through `raptor-port/scripts/astra-rules.mjs`.
 
 **Parked, his to decide, not yours (D994):** R2-2 and R5-5.
 
-## Which faults are still there (chat 518, the night of 23 Dec 26)
-The 42 saved tests were run on GitHub, one run each, against `claude/msq-faults-486` at `5e7faedcf2` (run 51137862020) and
-`claude/msq-guard-496` at `bf73567bb2` (run 51137862988). Unit tests only: nothing was walked. Neither branch held the
-other's work then. They were joined on `claude/msq-guard-496` on 23 Dec, about 18:00 (d0b80cd753), so run them again
-there (Part A).
+## Which faults are still there (chat 569, 23 Dec 26, 23:17, on the joined branch)
+The 42 saved tests were run on GitHub on `claude/msq-guard-496` at `758755568b`, which holds `claude/msq-faults-486`'s
+work (run 51366419760): 35 fail, 7 pass. Unit tests only: nothing was walked. **The join lost no cure:** the seven that
+pass are the seven `claude/msq-faults-486` passed before it (R1-5 with its one change, below).
 
-| Job | On `claude/msq-faults-486` | On `claude/msq-guard-496` |
+| Job | Cured | Still there |
 |---|---|---|
-| OIL | **cured: R1-5, R1-6, R1-7** · still there: R1-1, R1-3, R1-4 | all six still there |
-| Published record | all ten still there | all ten still there |
-| Accounts and shared inputs | R7-2 to R7-5 still there; R7-1's old test fails, as it should: it is a build now | the same |
+| OIL | R1-5, R1-6, R1-7 | R1-1, R1-3, R1-4 |
+| Published record | none | all ten: R2-1, R2-3 to R2-11 |
+| Accounts and shared inputs | none | R7-2 to R7-5; R7-1's old test fails, as it should: it is a build now |
 
+- **Run them again on the day:** the branch was not yet checked, and its holder's part A (what "Changes" and the Undo's
+  line say) was still to be built. R2-3 and R2-10 read History, so run those two again after it in any case.
+- **Before the join** (chat 518, 23 Dec 26): the same result on `claude/msq-faults-486` at `5e7faedcf2` (run
+  51137862020); on `claude/msq-guard-496` at `bf73567bb2` all 42 failed (run 51137862988).
 - **R1-5's test needs one change to run on `claude/msq-faults-486`:** `oilGate(draft, null)` becomes
   `oilGate(draft, null, [person])`, for that function now asks who is on the input. Its checks are untouched, and it then
   passes (run 51138775059, with R1-6 and R1-7 again). An input may now run to 3,700 days, not 400.
-- **The batch's own faults, for its holder:** on `claude/msq-faults-486` R1-2, R3-1, R6-4 and R6-5 pass. R3-5 fails on
-  the shape of a list it reads before it reaches its fault, so it shows nothing until adapted. The rest still fail.
+- **The batch's own faults, for its holder (told, 23 Dec 26):** R1-2, R3-1, R6-4 and R6-5 pass. R3-4, R3-6 (= R4-6),
+  R5-4, R6-1, R6-2, R6-3, R6-6 and R6-7 still fail. R3-5 fails on the shape of a list it reads before it reaches its
+  fault, so it shows nothing until adapted.
 
 ## Part B1: OIL
+**The plan (chat 569, 24 Dec 26):** `raptor-port/docs/superpowers/plans/2026-12-24-lookback-oil-fix-plan.md`. Part A's
+steps 1 to 7 still come first on the day.
+
 **Branch:** `claude/lookback-oil`. **Six faults, in this order:**
 - **R1-1 (High):** declaring or removing a holiday on a published day changes nobody's OIL and leaves no amendment
   waiting. Chat 515 is reworking the holiday questions: read its design page first
@@ -127,6 +144,9 @@ there (Part A).
 right after publishing, republishing, an amendment, Undo, Redo and reload; the FULL check is on its evidence sheet.
 
 ## Part B2: the published record
+**The plan (chat 569, 24 Dec 26), challenged once, for six of the ten:** `raptor-port/docs/superpowers/plans/2026-12-24-lookback-published-fix-plan.md`.
+R2-1's signature half is on live `main` too and can go alone, first, on his word. R2-10 is cured on the change count's branch (its saved test passes there).
+
 **Branch:** `claude/lookback-published`. **Ten faults, signatures first:**
 - **R2-1 (High):** a changed overseas duty remark goes out under the old four signatures. If the wait for chat 516 is
   long, this is the one to offer him on its own, once the holders release its files.
@@ -148,6 +168,9 @@ its rulings, so no fix undoes a count he has settled.
 History and the amendment agree after Undo, Redo, reload and loading an older version; the FULL check is on its sheet.
 
 ## Part B3: accounts and shared inputs
+**The plan (chat 569, 24 Dec 26), challenged once:** `raptor-port/docs/superpowers/plans/2026-12-24-lookback-accounts-fix-plan.md`.
+It holds four questions for him. Part A's steps 1 to 7 still come first on the day.
+
 **Branch:** `claude/lookback-accounts`. **Five items:**
 - **The shared-input delete warning (R7-1, now the build of D4239 and D4347).** Agreed 22 Dec 26: build it to the drawing
   of record, `raptor-port/docs/mock/2026-12-22-shared-delete/index.html`, its pictures named phone-final and
@@ -155,8 +178,8 @@ History and the amendment agree after Undo, Redo, reload and loading an older ve
   lock D4239 removed (a scheduler adding someone no longer takes the filer's right away); R7-1's test expects it, so
   write new tests for the two rulings. Keep the one-person rule (D655) and the lock on where a scheduler has moved an
   input (D1388, D1398). Wait to build until the joined branch holds D4346 and D4347. The card's look is D4346, [QCARD-BIG-BUTTONS]: build that first or
-  with this, once for every card, joined with the batch's own [QCARD-REDESIGN]. **One open reading to put to him before
-  the bell part:** when a scheduler deletes a shared input, are the other schedulers told too? (D4347's row.)
+  with this, once for every card, joined with the batch's own [QCARD-REDESIGN]. **His answer,
+  24 Dec 26 (D4490):** when a scheduler deletes a shared input, every other scheduler in the squadron is told too.
 - **R7-2 (Medium):** a member removing another person leaves LATE hidden and the change date stale. Taking only himself
   out, and a scheduler's own change, keep their present treatment.
 - **R7-3 (Low):** the next person's name and "Saved" vanish when only a document is still saving. **R7-4 (Low):** three

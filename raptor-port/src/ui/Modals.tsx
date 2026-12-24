@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { DAYS } from '../engine/data'
 import { shortYear } from '../engine/inputs'
-import { dayCount } from '../engine/waves'
+import { dayCount, isStandalone } from '../engine/waves'
 import { validate, withOfficialWarn, versionFaceWarn } from '../engine/validate'
 import { isDraftVer } from '../engine/drafts'
 import { markEdit } from '../engine/publish'
@@ -83,6 +83,11 @@ export function DayPop() {
    wave's traffic in this one's place. A wave with no id yet (an old test's hand-made day) is found by its place, as
    before. */
 function airGo(): any {
+  /* …nor over a wave an Undo or a Redo has turned SC, AVALON or BB: a standby wave has no Traffic (D4459) */
+  const w = airWave()
+  return w && !isStandalone(w) ? w : null
+}
+function airWave(): any {
   if (!AIRKEY) return null
   const [di, gi] = String(AIRKEY).split('|')
   /* the version the button was drawn in, when it was drawn on a frozen face ([TRAFFIC-FROZEN], D3141 — pops.ts airWaves);

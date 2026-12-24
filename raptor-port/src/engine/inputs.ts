@@ -362,6 +362,20 @@ export function inpDetailKey(inp:any):string{
        says; it rides the row's content. */
     ...(inp.cx?{cx:String(inp.cxr||'')}:{}),...(inp.info?{info:true}:{}),
     sans:inp.sans||null});}
+/* WHAT ONE PERSON'S UNAVAILABLE ROW SAYS ([CUT-INPUT-AL-MARK], 24 Dec 26 — his D3013): the key above, of the input read as
+   that one person's. Their list of one is written out: a face keeps the record's whole `people`, and a record cut out of a
+   shared input keeps the shared one's old `person`, so neither says alone whose row it is. "Information only" is left out:
+   only the Ground Programme's row draws it, so put on there and the input back under Unavailable, this row reads as before
+   (his D4498). And a run of blanks in the remark (spaces, tabs, non-breaking spaces) reads here as one space, as the
+   week and the issued day print it. Both stay in the key above, which the day's count and the signatures read. */
+export const unavRowKey=(rec:any,person:any):string=>
+  inpDetailKey({...rec,info:false,remarks:String(rec.remarks||'').replace(/[ \t\u00a0]+/g,' '),people:[{p:person}]});
+/* …and every row a set of records puts under Unavailable, each key with HOW MANY rows read so: two rows of one person may
+   read alike. Being listed is the row's place, so the place is in no key. Never through facesOf, which mints an id on a
+   record without one — these may be a version's stored copies. */
+export function unavRowKeys(recs:any[]):Map<string,number>{const rows=new Map<string,number>();
+  recs.filter(listedUnavail).forEach((r:any)=>idsOf(r).forEach((p:any)=>{const k=unavRowKey(r,p);rows.set(k,(rows.get(k)||0)+1);}));
+  return rows;}
 /* THE INPUTS ON A DATE THAT DIFFER FROM A VERSION'S FROZEN COPY ([LEAVE-LATE-PUBLISHED], D178): one entry per input
    whose details moved, or which appeared or went away. An input absent on one side and TAKEN OFF ('r') on the other is
    no difference — neither face shows it (the same rule the filing axis keeps, D174 and D176). Reads the LIVE records
@@ -377,7 +391,7 @@ export function inpDetailKey(inp:any):string{
    words read one change), then stands alone (filed / gone). An UPCHIT is out altogether: it draws nothing and flags
    nothing — the downchit it trims is the change (Fable Q6). */
 const manOf=(r:any):string=>{const n=namedOf(r)[0]||placeholderOf(r);return n&&n.p!=null?String(n.p):'';};
-export function frozenInputMatch(frozen:any,dt:any):{diffs:Array<{id:string,was:any,now:any,nowId?:string}>,same:Array<[string,string]>,pieces?:string[]}{
+export function frozenInputMatch(frozen:any,dt:any):{diffs:Array<{id:string,was:any,now:any,nowId?:string,cut?:any[]}>,same:Array<[string,string]>,pieces?:string[]}{
   if(!frozen||dt==null)return {diffs:[],same:[]};
   const W:any[]=[], N:any[]=[];
   Object.keys(frozen).forEach((id:any)=>{const w=frozen[id]; if(w&&!isUpchit(w.type))W.push({id,r:w,k:inpDetailKey(w)});});
@@ -413,11 +427,14 @@ export function frozenInputMatch(frozen:any,dt:any):{diffs:Array<{id:string,was:
      filing of its own to this body while ui/pendlist.ts inputWords (the live filer) called it "his own now": three
      lines for two changes. The MOMENT (`at`, which no cut ever moves — state/inputstamp.ts) is what tells a piece from
      a fresh filing; the two bodies now ask the same two-sided question of `by`. */
+  /* …AND THE PIECE'S RECORD GOES WITH THAT CHANGE (`cut` — [ASTRA-LOOK-BACK-FAULTS] R2-1, 24 Dec 26), for the signature to
+     hold what it says (publish.ts nowKey). From N, the day's own live side — never looked up again by id: one that is
+     another squadron's by that day is not there. */
   const pieces:string[]=[];
   for(let j=N.length-1;j>=0;j--){const n=N[j], man=manOf(n.r); if(!man||idsOf(n.r).length!==1)continue;
     const d=out.find((x:any)=>x.was&&x.now&&holds(x.was,man)&&!holds(x.now,man)&&(x.was.type===n.r.type||(isDownchit(x.was.type)&&isDownchit(n.r.type)))
       &&(String(x.was.by??'')===String(n.r.by??'')||String(x.now.by??'')===String(n.r.by??''))&&Number(x.was.at||0)===Number(n.r.at||0));
-    if(d){pieces.push(n.id);N.splice(j,1);}}
+    if(d){pieces.push(n.id);(d.cut=d.cut||[]).push(n.r);N.splice(j,1);}}
   /* 4 — one man's record gone and another of his filed, of the same type or both downchits: one edit (F2). Only records
      with no filing state (a downchit, a leave — never a request, whose filing the filing axis words by its own id, so
      pairing two requests would read one edit AND one filing for two acts) */

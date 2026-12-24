@@ -99,7 +99,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
     `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or
     corrected, or why none, D4372),
-    each reversed test's old and new answers and his ruling (ask him before release if none), answers to all guard flags and the trial count while due (D4303),
+    each reversed test's old and new answers and his ruling (ask him before release if none, D4503),
     and the `Docs:` and `docsize:` lines copied from `npm run docsize`. No `Walk:` line, no "ready for merge live".
 21. **Before calling it bug-checked** — open **§12** and tick every box; nothing stands in for an unticked one.
 22. **His look** (**§11**): last, a "look here" card of three to five lines in the app's own words.

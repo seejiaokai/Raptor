@@ -68,7 +68,7 @@ the board (drag), Edit Schedule's week and View-only Sched (the order shown, no 
 D1026 moved the rally into a box on each formation (`[RALLY-PER-FORMATION]`, live 19 Oct 26, archived).
 
 **Reporting flow added2 Oct26 (D497–D507):** existing `w.intimes` strings →
-`engine/reporting.ts` first-valid clock + own-wave formation/activity scope (none of a standby wave's lines, 23 Dec 26:
+`readLine` (`engine/intimeread.ts`, through `engine/reporting.ts`), one in-time a line or a formation's piece of it (never a brief's, a step's or a take-off's time) + own-wave formation/activity scope (none of a standby wave's lines, 23 Dec 26:
 its rows' B or R, else START) → per-formation signed actual report → `events.ts` → workSpan/LONGDAY/Insights,
 crew-rest and SANS. Ordinary busy remains step/dekit; ~~OIL remains nominal
 reportLead/debrief~~ *(changed 6 Oct 26 — D591, D592, `[OIL-WORK-START]`: OIL reads the same resolved report —
@@ -93,6 +93,11 @@ working pass while nothing waits on it; an edited published day's working copy, 
 A new Logic setting the checks read joins `faceattrs.ts KEPT_RULE_KEYS` in the same change, or a published day
 starts flagging from it (the drift seam). Hours (D482) and OIL stay on today's (`validate.ts hoursEvd`, `oil.ts ruleNow`).
 Coverage: `docs/superpowers/specs/2026-10-02-rally-behaviour-register.md`.
+**What a line shows (D4460, D4462, 23 Dec 26):** the bold time and the formations bold with it (`html.ts intimeLineHTML`) come from
+`readLine` too, on Edit Schedule, the board, View-only Sched and a look back; the note under the box while a line is typed
+(`typingNote`) leaves out that box's `waits` alone. The seam: a new kind of note says whether it waits, in `reporting.ts`.
+**A new word on an In-time line (24 Dec 26):** teach it in `intimeread.ts` alone, as a word or a fault of the one table, with its line in
+`intimeshare.test.ts`; crew rest, the long day, OIL, the sort, the header, the notes, the box's join, the colon and the bold all follow.
 
 D510/D511 mint flow: existing resolved report, else earliest uncancelled valid
 take-off minus live reportLead → clock + live reportText → existing `it:` writer,
@@ -972,6 +977,16 @@ one) — and every reader asks it: the checks (`saExempt`, `events.ts` — a fly
 list (`avail.ts`), OIL (`oil.ts`), the day's badge (`dayCount`), Insights, the Flies chip (`html.ts saFliesHTML`, the
 peek). A new reader that tests `a.spare`, `w.noconf` or `w.kind==='sc'` on its own, without asking `saFlies`, splits the
 truth: a flying spare would be standing by on one screen and flying on another. "A jet" also needs `saSeated` (D1062).
+
+#### Turning a wave into SC, AVALON or BB, and back (D4459, 23 Dec 26)
+Two doors, the Scheduler Board's title list and Edit Schedule's title box, one body: `ui/turnwave.ts turnWave`. It moves the
+day's flying count, which checks the crew get, crew rest (START or a typed B or R, never the In-time lines), OIL, the crew
+list, and whether the In-time lines, "+ In-time" and Traffic are drawn. A third door calls it, never sets the fields itself.
+A new control that acts on a flying wave alone refuses a standby one: it can be pressed on a wave just turned and not yet redrawn.
+A new BOX only a flying wave has joins `ui/textedit.ts goneWithTurn`, or the caret can land in it on a wave just turned. The turned
+wave is drawn at once round the box with the caret (`ui/dayswap.ts writeRound`), which finds that box in the new markup by its
+address: a new kind of text box on the week joins its `ADDRESS` list, and stands at the same depth in a flying and a standby
+wave. A night wave keeps its night (`wasNight`) whichever door turns it.
 
 #### A seat with hours and the same seat without (D605, 6 Oct 26)
 
