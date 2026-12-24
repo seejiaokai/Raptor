@@ -23,6 +23,8 @@ const has = (w: any, code: string, li: number) => reportingIssuesForWave(w).some
 const gives = (w: any) => w.formations.map((f: any, li: number) =>
   hh(resolveReporting(w, f, parseHM(f.to)!).inTime) + (has(w, 'REPORT_UNRESOLVED', li) ? '!' : '') + (has(w, 'REPORT_EARLY', li) ? '*' : '')).join(' ')
 const at = (typed: string, fs: F[] = TWO, late = false) => gives(waveOf(stored(typed, fs, late), fs))
+/* …and the "not sure" note, which these lists do not ask of every line: the two whose time is not beside VL's name gained it on 24 Dec 26 (D4474; the plan's section 19) */
+const unsure = (typed: string) => { const w = waveOf(stored(typed)); return w.formations.map((_f, li) => has(w, 'REPORT_UNSURE', li)) }
 const said = (w: any, code?: string) => reportingIssuesForWave(w).filter(i => i.code !== 'REPORT_ORDER' && (!code || i.code === code)).map(i => i.msg)
 const cases = (text: string) => text.trim().split('\n').map(l => { const i = l.lastIndexOf(' ; '); return [l.slice(0, i), l.slice(i + 3).trim()] as [string, string] })
 
@@ -291,6 +293,10 @@ for (const [name, text] of [['section 6, his words and the lines of D4317 to D44
       }
     })
   })
+
+it('D4474 VL\'s name past a stop from the time that puts it in: RU, left with none, has the "not sure" note', () => {
+  for (const s of ['VL IN TIME 3 HRS PRIOR, 0900', '0900H: WX/NOTAMS + MASS BRIEF, VL IN TIME']) expect([at(s), unsure(s)], s).toEqual(['0900 -', [false, true]])
+})
 
 describe('three formations, callsigns with figures, the rally box, midnight', () => {
   const THREE: F[] = [...TWO, { cs: 'TG', to: '14:40' }]
