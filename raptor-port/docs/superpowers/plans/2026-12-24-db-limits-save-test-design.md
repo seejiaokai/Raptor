@@ -76,7 +76,7 @@ Tables: day `talon_days`, item `talon_items`, event `talon_events`. Every title 
 
 **How they leave the app** [F, library check]: 1 to 7 by the ordinary "create", a POST to `…/api/data/v9.0/talon_days`, the body as we give it; 8 to 10 by the door for database actions, a POST to `…/api/data/v9.2/talon_events/Microsoft.Dynamics.CRM.CreateMultiple`. **Every bulk row carries its type mark,** `"@odata.type":"Microsoft.Dynamics.CRM.talon_event"`: Microsoft requires it and the library does not add it. What the player then sends on (perhaps a batch) is not shown.
 
-**The removal:** events, items, days, one row at a time, found by our id or, if the database gave another, by our exact title; then the three tables are read whole and hold none of ours. If the file says a save was about to leave and has no answer to it, Remove first waits until 10 minutes after that moment. **Without the file it always waits 10 minutes first.** A row that is not ours is never touched.
+**The removal:** events, items, days, one row at a time, found by our id or, if the database gave another, by our exact title; then the three tables are read whole and hold none of ours. **After any run that sent a save, Remove first waits until 10 minutes after the last line that run wrote, whatever its answers were (D4541); without the file, 10 minutes from the press.** A row that is not ours is never touched.
 
 ## 4. How it is judged
 | Word | Only when |
@@ -127,7 +127,7 @@ Tables: day `talon_days`, item `talon_items`, event `talon_events`. Every title 
 | No answer: nothing there, or it was a save meant to be refused | "Not shown. Press Remove" | perhaps a late row | Remove, which waits |
 | No answer, and part of the save is there | "No. Press Remove" | those rows | Remove, which waits |
 | The server stops, or a line is not written | "Stopped: nothing more is sent" | the rows so far | Remove, which waits 10 minutes |
-| Page or browser closed, the PC off, 30 minutes up | on opening again: only Remove, as the run's number is spent | up to 36 rows, one perhaps still on its way | Remove, which waits if the last save has no answer on file |
+| Page or browser closed, the PC off, 30 minutes up | on opening again: only Remove, as the run's number is spent | up to 36 rows, one perhaps still on its way | Remove, which waits |
 | Signed out, or Microsoft says "slow down" | its words | as it was | sign in, or wait; then Remove |
 | A delete refused | which row stays | that row | Remove again; at last `tables remove` takes the rows with their tables |
 | None of ours left, but another row is there | "Ours are gone", and the other row's table and title | that row | the agent |
@@ -147,7 +147,7 @@ A run that stopped early is not carried on: after Remove, a new run number, with
 | 1 to 5 Jan | The speed trial's list rebuilt the way the page showed, its other parts finished, the four readers, his mark |
 | After that | The speed trial. **3 Jan is no longer possible; without the extension it cannot run before about 7 Jan** |
 
-**His minutes:** about 30: 20 for the page, 5 for the blank page, 5 for the extension. A Remove that has to wait adds 10, without him. **Sign-ins:** one to the page; perhaps one to Microsoft's tool, if its old sign-in has lapsed; one more if the browser forgets him.
+**His minutes:** about 30: 20 for the page, 5 for the blank page, 5 for the extension. Remove's wait adds up to 10 to every run, the page left open (D4541). **Sign-ins:** one to the page; perhaps one to Microsoft's tool, if its old sign-in has lapsed; one more if the browser forgets him.
 
 **Hours (reads and waits not in them):** the list and the judging 1; the page 1½; the script 1½; the server, its file, the run numbers and Remove 1; a rehearsal with the real library on a stand-in player, every check taken out in turn, ¾. **About 5¾.** Tests first; among them two tabs, a page closed while a save is on its way, a server that stops, and a 412 handed on as a success. The library check's program (`lib-scratch/lib-check.mjs`) is the stand-in's start.
 
@@ -181,12 +181,13 @@ A run that stopped early is not carried on: after Remove, a new run number, with
 
 Asked as Question 4, in plainer words: `../briefs/2026-12-24-db-limits-save-test-reads.md`, the end. Answered A (D4536).
 
-## 9. As mended after the four readers (24 Dec 26, evening) — where it differs from sections 2, 4 and 6, this holds
+## 10. As mended after the four readers (24 Dec 26, evening) — where it differs from sections 2, 4 and 6, this holds
 
 *Redesigned the same evening: a fresh reader found the first mend's fault still there by another way, so a fresh Fable found the cause (a list of what NOT to trust is never whole) and designed the four points below; a fresh Opus builds them (his D4340). The report, with its table of answers: `D:/raptor-work/580/redesign-report.md`.*
-- **An answer says nothing unless it is on the list.** The list: the taken id by name, anywhere in the answer; a failure the library reported with 412 (not if the answer names one of the two other 412 refusals); a failure it reported with one of the other numbers Microsoft's page "Compose HTTP requests and handle errors" names (400, 401, 403, 404, 405, 413, 429; read 24 Dec 26, after a reader showed that 499, "the caller hung up", must not count). No number is read from a code, from words, from the data of a "success" or from an error thrown. Anything else, in any form, "does not say": the tables are watched for up to 5 minutes, the save stays unsettled and Remove waits. "The database refused, the app was told 'saved'" is said only if a "success" names the taken id. A name joins the list only when seen in a real answer on file and Microsoft's own page says what it means.
-- **Settled** is only a listed answer, or a save meant to land seen whole. Rows written again, or part of a save there, settle nothing.
-- **An answer that does not say, for a save meant to be refused with none of its rows there after the watch:** "Not shown", and the run goes on, unsettled. For a save meant to land and not there whole after the watch, the run ends, also when the app was told "saved". **"Slow down" and "signed out" end the run** when the library reports 429 or 401 or the answer holds a listed form anywhere in it; the tables are then read once, not watched. That list may be wide, as a match only ends the run.
+- **An answer says nothing unless it is on the list.** The list: the taken id by name, anywhere in the answer; a failure the library reported with 412 (not if the answer names one of the two other 412 refusals); a failure it reported with one of the other numbers Microsoft's page "Compose HTTP requests and handle errors" names (400, 401, 403, 404, 405, 413, 429; read 24 Dec 26, after a reader showed that 499, "the caller hung up", must not count). No number is read from a code, from words, from the data of a "success" or from an error thrown. Anything else, in any form, "does not say": the tables are watched for up to 5 minutes. "The database refused, the app was told 'saved'" is said only if a "success" names the taken id. A name joins the list only when seen in a real answer on file and Microsoft's own page says what it means.
+- **Whether late rows can still come is never judged (D4541, 25 Dec 26):** the last reader showed a save called settled by a 401, by rows seen without an answer, and by a "refused" with part of it there. Remove always waits. **Rows of one save that go in a few at a time** are told as such, never as a plain "Yes". **Every look at the tables is a fresh one,** with an address of its own. "Nothing was saved" is not said while rows of an earlier run may still be there.
+- **The player's raw reply** stands on file beside the library's answer, only to look at: nothing is decided from it.
+- **An answer that does not say, for a save meant to be refused with none of its rows there after the watch:** "Not shown", and the run goes on. For a save meant to land and not there whole after the watch, the run ends, also when the app was told "saved". **"Slow down" and "signed out" end the run** when the library reports 429 or 401 or the answer holds a listed form anywhere in it; the tables are then read once, not watched. That list may be wide, as a match only ends the run.
 - **Written over itself:** a save meant to be refused whose standing rows moved in version number or in when they were made, no word changed: "Not shown: no word changed, but its rows were written again".
 - **Who is signed in** is asked of Microsoft's player again at every look, not taken from the library's memory.
-- **Remove's 10 minutes** count from the last line the run wrote. The library is committed with the page and held by its digest at every build.
+- **Remove's 10 minutes** always run, and count from the last line the run wrote (D4541). The library is committed with the page and held by its digest at every build.
