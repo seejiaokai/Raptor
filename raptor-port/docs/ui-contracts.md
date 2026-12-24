@@ -1135,12 +1135,16 @@ below, this wins; they are kept for their history and marked.**
 - **A request filed after publishing:** while waiting, its name's words in the amendment's colour with the dotted line
   on Edit Schedule and View-only Sched's working copy alike, on its Unavailable row as on a Ground Programme row (D3063 —
   Edit Schedule's name is a button, coloured by `button.ntx.inpedit[data-aln]`); on the board the dotted line under its
-  words, the pill keeping its colours (D2981); once out, marked as any change of the amendment that carried it (D3013, narrowing D1784 —
-  `publish.ts inpAlAttr`, `html.ts unavMarkAtt`): on the board the pill keeps its colours with the solid line while
+  words, the pill keeping its colours (D2981); once out, marked as any change of its amendment (D3013, narrowing D1784 —
+  `html.ts unavMarkAtt`): on the board the pill keeps its colours with the solid line while
   newest, and once older its words take the colour, no line, the pill keeping its own ground and edge (D3060 —
-  `.sbi-ty[data-alc][data-alo]`). A record replaced since by an identical one (a Leave War re-file,
-  `inputs.ts frozenInputMatch`'s `same`) keeps the mark on the working face through the pair; a re-file a later
-  amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
+  `.sbi-ty[data-alc][data-alo]`). **Which row, once out:** the one that changed. A row is marked by the last amendment at
+  which what it shows changed (`publish.ts inpAlAttr`, by content, one person at a time — `inputs.ts unavRowKey` — never by
+  an input's id), so one person's change in a shared input marks that person's row alone, and a leave the Leave War filed
+  again under a new id keeps its mark. An amendment may count a change and mark no row (D3012, D2971), "Changed in" still
+  listing it: a person taken out, a person given an input of their own that reads the same that day, a person moved
+  between two inputs that read alike, an overseas duty rejected and put back. Two rows that read alike are marked alike.
+  While waiting, everyone in the shared input is dotted (`publish.ts pendingInputIds`). Pins `ui/sharedinputmark.test.tsx`.
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
   on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
   **Inside the window each changed line is marked too (his D3279, 4 Dec 26, restating D3278 — `engine/trafficmarks.ts`,

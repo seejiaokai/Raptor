@@ -2691,9 +2691,10 @@ export function unavPendAtt(di:any,inp:any){
   return pendingInputIds(di).has(String((inp&&inp.iid)||''))?` data-alp="1" data-aln="${nextSeq(di)}"`:'';
 }
 /* …and ONCE OUT (his D3013, 30 Nov 26 — narrows D1784's "until the day's next amendment goes out"): marked as any change
-   of the amendment that carried it, newest or older by the version on screen (engine/publish.ts inpAlAttr), on every
-   face that draws the row — the waiting mark first, while a later change of it waits */
-export const unavMarkAtt=(di:any,inp:any)=>unavPendAtt(di,inp)||inpAlAttr(di,inp&&inp.iid);
+   of the last amendment at which this person's row changed, newest or older by the version on screen (engine/publish.ts
+   inpAlAttr), on every face that draws the row — the waiting mark first, while a later change of it waits. `inp` is the
+   row's face: the record's fields and its one person */
+export const unavMarkAtt=(di:any,inp:any)=>unavPendAtt(di,inp)||inpAlAttr(di,inp);
 /* HOW TO TAKE AN INPUT OFF THE GROUND PROGRAMME (owner D943, worded by D947 — wording B — 16 Oct 26, the words pass,
    round 1b): taking a member's input off is done somewhere other than where it shows, and nothing on the Ground Programme
    said so. One line under the heading, in the removed-input note's own small style, ONLY on a day where an input stands
