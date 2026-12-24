@@ -683,15 +683,14 @@ function wordLines(env: CommitEnvelope): void {
     const same = after.get(was.ref)
     const next = becameIn(env, was.ref, r => after.has(r)).map(r => after.get(r)!)
     if (!same && !next.length) continue
+    /* (an input handed to another man is the same input, told once, of him who holds it now, ON THE DAYS HE HOLDS IT: none of its old
+       days was his. Handed over, moved and re-worded in one save, its remark was told under the new man on the day the old one had) */
+    if (same && !men.some(m => his(same, m))) tell(was, same, [same.run])
     for (const man of men.length ? men : ['']) {
-      /* (an input handed to another man is the same input, told of him who holds it now, ON THE DAYS HE HOLDS IT: none of its old
-         days was his. Handed over, moved and re-worded in one save, its remark was told under the new man on the day the old one had) */
       const still = same && his(same, man) ? same : null
-      const handed = same && !still && !men.some(m => his(same, m)) ? same : null
       const pieces = next.filter(x => his(x, man))
       let left: Run[] = [was.run]
       const take = (x: Held, rs: readonly Run[]) => { if (rs.length) tell(was, x, rs); for (const r of rs) left = without(left, r) }
-      if (handed) tell(was, handed, [handed.run])
       /* a Move says where each day went: told on the day it left, of the record that holds the day it landed on */
       for (const m of moves) if (was.inp && m.personId === man && m.type === String(was.inp.type)) {
         const x = [...pieces, ...(still ? [still] : [])].find(y => y.inp && y.run[0] <= m.to && m.to <= y.run[1])

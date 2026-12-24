@@ -34,7 +34,7 @@ import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingR
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
-import type { Change } from '../command'
+import type { Change, CommitEnvelope } from '../command'
 import { commandStream, deferEffect, deriveActor } from '../command'
 import { setRecordKeyHook } from '../command/commit'
 import { weekOf, dayKeyOf, recordKeyIn, stampOf } from '../undo/derive'
@@ -167,24 +167,29 @@ function leaveConflictWords(date: string, { action, by }: LeaveWriter): LeaveCon
 const callsignOf = (pid?: string): string | undefined => pid ? PEOPLE[pid]?.cs : undefined
 const requests = (value: unknown): RequestRec[] => Array.isArray(value) ? value.filter(r => r?.kind === 'request') : []
 const liveHours = (bids: RequestRec[]) => bids.filter(r => r.state !== 'refused').map(r => requestWin(r.code))
+// Several changes of one record as one: its first image before, its last after.
+const foldChange = (net: Map<string, Change>, c: Change) => { const first = net.get(c.id); net.set(c.id, first ? { ...c, before: first.before } : c) }
+// Is it this day's own list, in the war in view? (The key alone does not say whose war it is.)
+const isDayList = (env: CommitEnvelope, c: Change, key: string) => c.collection === 'lw.cell' && c.id === key && (!env.stamp?.lw || env.stamp.lw === lwUnitNow())
 
 // D4093's ONE FACT: the leave on these hours now that the SAME record did
 // not hold there at the step. Everything done since is folded to one net
-// change a record (its first image before, its last after), as
-// leaveConflict folds its own step. A refusal taken back nets to nothing,
-// and so does a re-wording; leave filed, approved, moved or widened onto
-// the hours does not. Leave no command wrote (another tab) is not seen.
+// change a record, as leaveConflict folds its own step. A refusal taken
+// back nets to nothing, and so does a re-wording; leave filed, approved,
+// moved or widened onto the hours does not. Leave no command wrote
+// (another tab) is not seen.
 function newerLeaveHours(key: string, hours: Win[], since: number): Win[] {
-  const stream = commandStream(), net = new Map<string, Change>()
-  let from = stream.length, cell: Change | undefined
+  const stream = commandStream(), net = new Map<string, Change>(), cells = new Map<string, Change>()
+  let from = stream.length
   while (from > 0 && stream[from - 1]!.seq > since) from--
   for (let i = from; i < stream.length; i++) {
     const env = stream[i]!
     for (const c of env.changes) {
-      if (c.collection === 'inputs') { const first = net.get(c.id); net.set(c.id, first ? { ...c, before: first.before } : c) }
-      else if (c.collection === 'lw.cell' && c.id === key && (!env.stamp?.lw || env.stamp.lw === lwUnitNow())) cell = cell ? { ...c, before: cell.before } : c
+      if (c.collection === 'inputs') foldChange(net, c)
+      else if (isDayList(env, c, key)) foldChange(cells, c)
     }
   }
+  const cell = cells.get(key)
   const newer: Win[] = []
   for (const c of net.values()) {
     const day = leaveReplacements([c]).days.get(key)
@@ -207,7 +212,7 @@ function leaveWriter(key: string, hours: Win[], since: number): LeaveWriter | nu
   for (let i = stream.length - 1; i >= 0; i--) {
     const env = stream[i]!
     if (env.seq <= since) break
-    const cell = env.changes.find(c => c.collection === 'lw.cell' && c.id === key && (!env.stamp?.lw || env.stamp.lw === lwUnitNow()))
+    const cell = env.changes.find(c => isDayList(env, c, key))
     const inputs = env.changes.filter(c => c.collection === 'inputs')
     if (!cell && !inputs.length) continue
     const day = leaveReplacements(inputs).days.get(key)
@@ -238,9 +243,7 @@ function leaveConflict(changes: Change[], since: number, actor?: string): LeaveC
   const cells = new Map<string, Change>(), inputs = new Map<string, Change>()
   for (const c of changes) {
     if (c.collection !== 'lw.cell' && c.collection !== 'inputs') continue
-    const rows = c.collection === 'lw.cell' ? cells : inputs
-    const first = rows.get(c.id)
-    rows.set(c.id, first ? { ...c, before: first.before } : c)
+    foldChange(c.collection === 'lw.cell' ? cells : inputs, c)
   }
   if (!cells.size && !inputs.size) return null
   const rows = [...inputs.values()]
@@ -283,6 +286,7 @@ function leaveConflict(changes: Change[], since: number, actor?: string): LeaveC
         // back leave on the bid's hours (its Undo), and the other leave may have
         // stood all along (its Redo). Neither is newer work.
         const newer = newerLeaveHours(key, clash, since)
+        // (No writer is not expected: some command since wrote those hours. Without one the words say leave was added, and name nobody.)
         if (newer.length) return leaveConflictWords(date, leaveWriter(key, newer, since) ?? { action: 'filed' })
       }
     }

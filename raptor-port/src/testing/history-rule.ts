@@ -140,8 +140,9 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const group = <T,>(xs: readonly T[], key: (x: T) => string) => { const by = new Map<string, T[]>(); for (const x of xs) { const k = key(x), l = by.get(k); if (l) l.push(x); else by.set(k, [x]) } return (k: string) => by.get(k) ?? [] }
   const ofRef = group([...B, ...A], h => h.ref), ofMan = group([...B, ...A], h => h.man), linesOf = group(mine, r => String(r.sub ?? ''))
   const recordsOf = (r: ELogRow) => m.L.lineIds(r).flatMap(i => ofRef(m.M.inputRef(i)))
-  /* HAS A SQUADRON, NOW, THE DAY ASKED OF AN INPUT (no day asked, or one the input is not on: any day of it)? The check's own answer, from
-     the people in it and the roster as they are, never the reader's (engine/lineinput.ts), and nothing remembered: rules 6 and 13 */
+  /* HAS A SQUADRON, NOW, THE DAY ASKED OF AN INPUT (no day asked, or one the input is not on: any day of it)? Rules 6 and 13. Worked out
+     here from the people in it and the roster as they are, nothing remembered: the reader's own rule (engine/lineinput.ts) a second time, so a
+     slip in the reader is caught here, a wrong rule only by the tests */
   const namedIn = (x: any): string[] => m.I.idsOf(x).map(String).filter((p: string) => !m.I.placeholderOf({ people: [{ p }] }))
   const sqnHas = (u: string, x: any, day?: string): boolean => {
     const sp = m.I.inputSpanIso(x), men = namedIn(x)
@@ -154,7 +155,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   /* WHERE A TAP LANDS (rules 6 and 13). The tap itself is asked: jumpOf for a line of the squadron in view; for another squadron's, whose
      programme rows are not on screen, lineGoes, which gives the tap its day. That day is held against two answers worked out here, from the
      people and the roster: is it the squadron's of the input now (`hasDay`), and is the line kept for another squadron's day
-     (`keptForOther`)? It is the reader's own rule worked out a second time: a slip in the reader is caught here, a wrong rule only by the tests */
+     (`keptForOther`)? */
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => m.E.dateOfDi(i) ?? '')         // (the week on screen: the jump answers for no other)
   const tapDay = (q: ELogRow, pick: string | null): string | null => {
     if (q.u !== m.U.UNIT) return m.L.lineGoes(q, week, pick)?.day ?? null
