@@ -420,4 +420,12 @@ test('L18 a throw that is no refusal lets go of the base values too',async t=>{
   assert.deepEqual([x.lines,x.windows,x.puts],[['STOPPED INTERNAL A 0 results/'],[],[]])
   letGo(w,'a throw')
 })
+test('L19 a mark whose own moment has not come opens nothing; one given now or before does',()=>{
+  const ask=date=>{
+    const lists=world().store.get('lists')
+    return local.lookMark({...lists,looks:{...lists.looks,date}},{word:'bind',letter:'A'},today)
+  }
+  assert.ok(ask(moment(today-60000))); assert.ok(ask(moment(today)))
+  assert.equal(ask(moment(today+60000)),undefined); assert.equal(ask(moment(today+86400000)),undefined)
+})
 }

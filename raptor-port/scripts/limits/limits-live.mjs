@@ -1157,7 +1157,9 @@ async function command(argv) {
       again:()=>counts,
     })
     need(word===true,word??'INTERNAL',a)
-    look=Object.freeze({word:op,letter:a,cell,again:counts,saved:binding?.saved})
+    // A binding's saving moment, only when it is text: two readings of anything else are never the same thing.
+    const savedOf=x=>typeof x?.saved==='string'?x.saved:undefined
+    look=Object.freeze({word:op,letter:a,cell,again:counts,saved:savedOf(binding)})
     // The run's last act, after its window has closed, with nothing left alive that could wait or trip. Nothing here
     // waits either. The stop's word is asked of the window's own handle. Then everything of his is read once, his
     // approvals are held to the start's answer, and whether it is still the same case is decided from that one reading.
@@ -1168,13 +1170,13 @@ async function command(argv) {
       if(failed) throw Object.assign(new Refusal(failed,a),{status:'FAILED'})
       let pin,held
       try {
-        const lists=store.get('lists'),bound=store.get('pins')
+        const lists=store.get('lists'),bound=store.get('pins'),clear=!madeKinds(store).length
         pin=store.get('base')
         const file=complete(disk)
         held=baseOf(file)
         need(proofHosts(disk,look,a)===seen.approvals,'FIRST_LOOK_CHANGED',a)
         const mark=lookMark(lists,look,Date.now())
-        need(mark&&cellOf(file,bound)===look.cell&&againCounts(mark.again,bound)===look.again&&bound?.saved===look.saved&&
+        need(mark&&clear&&cellOf(file,bound)===look.cell&&againCounts(mark.again,bound)===look.again&&savedOf(bound)===look.saved&&
           (pin===held||look.again),'FIRST_LOOK_CHANGED',a)
       } catch {throw new Refusal('FIRST_LOOK_CHANGED',a)}
       if(!seen.proposed) return

@@ -119,7 +119,7 @@ export const approvedTexts=Object.freeze({
     guard:'f893474ddc5eb4ca',
     profileCheck:'1aabd5eb7938c354',
     browserMay:'cc874dbfa1f1385a',
-    mayLook:'d4cf7bc305aa77b6',
+    mayLook:'9766ab6d2e8a13c0',
     createGuard:Object.freeze({
       __proto__:null,
       '(head)':'3cbae1a9ba753098',

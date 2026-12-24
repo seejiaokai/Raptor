@@ -484,8 +484,8 @@ export const mayLook=(({rules,cells})=>(word,letter,facts)=>{
   rules:Object.freeze([['mark','NOT_APPROVED'],['made','ALREADY_MADE'],['file','PRIVATE_INCOMPLETE'],['base','BASE_CHANGED'],
     ['hosts','FIRST_LOOK_CHANGED']].map(Object.freeze)),
   cells:Object.freeze({
-    bind:Object.freeze({letters:'A',none:true,fits:true,again:true,other:true}),
-    signin:Object.freeze({letters:'BC',none:'NO_BINDING',fits:true,again:'BINDING_MISMATCH',other:'BINDING_MISMATCH'})})}))
+    bind:Object.freeze({letters:Object.freeze(['A']),none:true,fits:true,again:true,other:true}),
+    signin:Object.freeze({letters:Object.freeze(['B','C']),none:'NO_BINDING',fits:true,again:'BINDING_MISMATCH',other:'BINDING_MISMATCH'})})}))
 function createGuard(io,letter,policy) {
   const need=(ok,code,account=letter)=>profileCheck(ok,code,account)
   need(['A','B','C'].includes(letter),'ACCOUNT')

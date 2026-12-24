@@ -308,8 +308,8 @@ export function lookMark(marks,look,now) {
   if(!given||typeof given!=='object'||Array.isArray(given)) return
   const {by,date,until,words,firstLook,relay,again,...others}=given
   const {bind,signin,...more}=words??{}
-  const named=new Map([['bind',bind],['signin',signin]]),end=momentOf(until),asked=momentOf(again)
-  const good=by==='owner'&&momentOf(date)!==undefined&&end!==undefined&&end<=lastMoment&&now<=end&&
+  const named=new Map([['bind',bind],['signin',signin]]),end=momentOf(until),asked=momentOf(again),since=momentOf(date)
+  const good=by==='owner'&&since!==undefined&&since<=now&&end!==undefined&&end<=lastMoment&&now<=end&&
     fingerprint(others)===nothing&&fingerprint(more)===nothing&&
     [...named].every(([word,letters])=>letters===undefined||Array.isArray(letters)&&letters.every(a=>lookLetters.get(word).includes(a)))&&
     Boolean(named.get(look.word)?.includes(look.letter))&&
