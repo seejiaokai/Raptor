@@ -218,6 +218,8 @@ Chat 580, 25 Dec 26, his yes. The findings: `D:/raptor-work/580/reads/tables-fix
 | P20 | over 90 points to be killed at | over 80: an answer and its id are one save, not two |
 | P21, W1 | journals by hand | the same, with `open` |
 
+**How it was tried,** on the finished program: 6,000 fresh histories, 0 wrong; 31 parts of the rule and its words taken out one at a time, each seen red (`D:/raptor-work/580/ours-build-work/cuts.mjs`); every new and changed test red on the program before. Nothing was tried on Microsoft's side: an answer's id in another form than the list's would end in row 7, with ours called not ours.
+
 **The unsteady test,** `astra1-look-436`, test 4 ("a refusal without a shape still counts"), counted 2 now and then. The second refused request was the made-up page's own: it asks for its environment as it loads, the stop refuses that, and on a busy PC the refusal came only once the look had begun. The test now waits for it before it looks; what it asks is unchanged. Nothing of the program was at fault.
 
 **The big run,** on this PC through the lock, six side by side; each prints one line, and exits 1 if a history was wrong:
