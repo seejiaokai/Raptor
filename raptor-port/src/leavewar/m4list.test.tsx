@@ -176,6 +176,13 @@ describe('pending requests only', () => {
     } finally { setAbsenceDoor(door) }
   })
 
+  it.each([['of two sentences', 'Delete the refused LL (AM) first. Then this LL can be approved', '.'], ['of one', 'Mon 9 Feb is on a locked week — not changed', '']])('a reason %s ends as the day list and the bid windows end it (D4510)', (_what, why, stop) => {
+    bid('LL')
+    const door = absenceDoor()!
+    setAbsenceDoor({ ...door, approveWhy: () => why })
+    try { show(); click(first(), 'approve'); expect(within(first()).getByTestId('appr-why').textContent).toBe(why + stop) } finally { setAbsenceDoor(door) }
+  })
+
   it('a blocked press keeps its reason through a success, rechecks on Back and loses it on a move', () => {
     other(); bid('LL'); bid('OL', WED)
     const door = absenceDoor()!
