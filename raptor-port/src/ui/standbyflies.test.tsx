@@ -131,6 +131,8 @@ describe('SF4 — an AVALON / BB wave head says it flies, not "checks only" (wal
     DAYS[0].waves.push(av)
     try {
       expect(dayHTML(0, false)).toContain('availability, currency and seat checks only')
+      /* the part a phone leaves out (D4475): the words after STANDALONE, never the word itself */
+      expect(dayHTML(0, false)).toContain('>standalone<span class="sa-checks"> · availability, currency and seat checks only</span></span>')
       av.formations[0].rl = '18:30'
       const h = dayHTML(0, false)
       expect(h).toMatch(/standalone · flies</)
