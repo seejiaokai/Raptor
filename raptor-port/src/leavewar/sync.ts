@@ -681,8 +681,8 @@ function postingOutWhy(personId: string, date: string): string | null {
 /* WHY `doorDecideApproved` WOULD LEAVE EACH OF THESE AS IT IS, null where it goes (the same one body, M4 8.3). Asked once for a
    whole press, in the press's own order: a leave that goes holds its half for the ones after it. `dated`: the press covers more
    than one day or one leave, so the words name both. */
-function putBackWhys(items: readonly PutBack[], dated: boolean, prot: Set<string> = lockedDates()): (string | null)[] {
-  const went = new Map<string, RequestRec[]>(), dayOf = (it: PutBack) => `${it.personId}|${it.date}`
+function putBackWhys(items: readonly PutBack[], dated: boolean): (string | null)[] {
+  const prot = lockedDates(), went = new Map<string, RequestRec[]>(), dayOf = (it: PutBack) => `${it.personId}|${it.date}`
   const ask = (it: PutBack) => putBackWhy(it, went.get(dayOf(it)) ?? [], dated, prot)
   const goes = items.map(it => {
     const out = ask(it)

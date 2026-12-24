@@ -1710,8 +1710,9 @@ export function wireStore() {
   /* a history line names another squadron only where the person giving it may file there, and a line kept, rewritten or
      deleted inside a person's command is judged by its squadron (the second fix read, security H5 — state/perms.ts 7d) */
   HOOKS.elogUnitOk = (u: string) => elogUnitAllowed(activeEnvelope()?.actor ?? deriveActor(), u)
-  /* …but an Undo's or a Redo's own line goes where its step was told, and a man's change to his own leave past the day he moves
-     is told in each squadron on its days: two contracts, asked here and by the write guard */
+  /* …but an Undo's or a Redo's own line goes where its step was told; and a man's change to a bid or an input of his own past the day he
+     moves is told in each squadron on its days, as is his going from one he shared (D4512, D4514): two contracts, asked here and by
+     the write guard */
   HOOKS.elogLetIn = (u, row) => elogLetIn(activeEnvelope(), activeEnvelope()?.actor ?? deriveActor(), u, row)
   /* …and the giver's own squadron, where a line naming nobody (an Undo's own line) cannot be filed in the squadron in view:
      a 142 member with View of 149, 149 in view, undoing his own input's change kept no line at all (job 2's fix read, 1) */

@@ -4628,7 +4628,8 @@ const putBacksOf = ({ personId, parts, to }: DecideLine): PutBack[] => (to === '
  *  lines before it in the same press send back; `dated`: the press covers more than one day or one leave */
 export function decideWhy(line: DecideLine, earlier: readonly PutBack[] = [], dated = line.parts.length > 1): string | null {
   const { personId, to } = line
-  const whys = DOOR?.putBackWhys?.([...earlier, ...putBacksOf(line)], dated).slice(earlier.length) ?? []
+  /* (a reason for each part that is approved leave, in their order: putBacksOf) */
+  const back = line.parts.filter(p => p.state === 'approved'), whys = DOOR?.putBackWhys?.([...earlier, ...putBacksOf(line)], dated).slice(earlier.length) ?? []
   for (const p of line.parts) {
     if (p.state === to) continue
     if (to === 'approved') {
@@ -4642,7 +4643,7 @@ export function decideWhy(line: DecideLine, earlier: readonly PutBack[] = [], da
        never as a locked week (the reshape walk's W2-F3). Delete is the way out, and is never refused. */
     if (notThisWarsDay(personId, p.date)) return NOT_SAVED
     if (p.state === 'approved') {
-      const why = whys.shift()
+      const why = whys[back.indexOf(p)]
       if (why) return why
       continue
     }
