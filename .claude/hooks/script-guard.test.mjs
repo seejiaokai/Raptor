@@ -172,6 +172,56 @@ test('refuses Python told to read its program from /dev/null — it opens its pr
   ok('node - < /dev/null');          // node ends at once (measured)
 });
 
+test('refuses Python given an EMPTY here-document — bash hands it /dev/null, and it loops (measured, 24 Dec 26)', () => {
+  // the command that held a processor core for 13 hours: nothing between the opener and its end word, errors hidden
+  no("cd raptor-port; sed -n 80,120p src/ui/x.ts | head -30; python - <<'E' 2>/dev/null || true\nE\ngrep -n x y.ts | head", /EMPTY/);
+  for (const c of ["python - <<'E'\nE", "python <<'E'\nE", 'python3 -u - <<E\nE', "py -3 - <<-'E'\n\tE", "timeout 8 python - <<'E'\nE",
+    "x=$(python - <<'E'\nE\n)", "bash <<'B'\npython - <<'E'\nE\nB", "python -X utf8 - <<'E'\nE", "python -W ignore - <<'E'\nE",
+    "python - 0<<'E'\nE"]) no(c, /EMPTY/);
+  // each of these ended by itself when measured: one blank line or a comment is a script, and only Python loops
+  for (const c of ["python - <<'E'\n\nE", "python - <<'E'\n# nothing yet\nE", "python - <<E\n$NOPE\nE", 'python - <<< ""',
+    "cat <<'E' | python -\nE", "python -c 'print(1)' <<'E'\nE", "python script.py <<'E'\nE", "node - <<'E'\nE", "cat <<'E'\nE",
+    "python - <<'A' <<'B'\nA\nprint(1)\nB"]) ok(c);
+});
+
+test('reads of 24 Dec 26: a real script is never called EMPTY, and an option with its own value hides no hang', () => {
+  // both readers: `<<n` in a sum reads as an opener that runs off the end, leaving the real script after it no lines
+  ok("echo $((1<<n)); python - <<'E'\nprint(1)\nE");
+  ok("m=$((1 << n)); python - \"$m\" <<'E'\nprint(1)\nE");
+  ok(String.raw`bash -c $'python - <<E\nprint(1)\nE'`);       // the shared reader reads \n in $'…' as a plain n
+  ok("python - <<'A' 3<<'B'\nprint(1)\nA\nB");                // the empty one is not on the command's input
+  ok("echo 'print(1)' | python - 3<<'E'\nE");
+  for (const o of ["-c'print(1)'", '-mjson.tool', '-VV']) ok(`python ${o} <<'E'\nE`);
+  // `-X utf8`, `-W ignore`: the value was taken for a script file, so every refusal below was missed
+  no('python -X utf8 - < /dev/null', /prompt/);
+  no('python -X utf8 -', /input/);
+  no('python -W ignore', /input/);
+  no(String.raw`python -X utf8 -c "open('x','w').write('a\b')"`, /backslash/);
+  ok("python -X utf8 - <<'E'\nprint(1)\nE");
+  ok('python -X utf8 tool.py');
+  ok('python -X utf8 -m pytest -q');
+  ok('python -X utf8 -c "print(1)"');
+});
+
+test('last reads of 24 Dec 26: only the here-documents on the command\'s own input count, and a joined -c is a script', () => {
+  // each of these was refused before that day's first fix, passed after it, and hung (or lost its backslash) when run
+  no("python - <<'A' 3<<'B'\nA\nB", /EMPTY/);
+  no("python - <<'A' 3<<'B'\nA\nprint(1)\nB", /EMPTY/);
+  no("python - 3<<'B'\nB", /input/);
+  no("python - 2>&1<<'E'\nE", /EMPTY/);
+  no(String.raw`python -c"open('x','w').write('a\b')"`, /backslash/);
+  no(String.raw`python -u -c'open("x","w").write("a\b")'`, /backslash/);
+  no("python -BW ignore - <<'E'\nE", /EMPTY/);
+  no('python -uX utf8 - < /dev/null', /prompt/);
+  ok("python - 2>&1<<'E'\nprint(1)\nE");
+  ok("python - <<'E' 3<<'B' 2>&1\nprint(1)\nE\nx\nB");
+  ok(`python -c'open("x","w").write("$y")'`);                  // single quotes: the shell expands nothing
+  ok('sleep 1 &\npython tool.py');
+  // the price of never calling a real script empty (the header's M6): the sum swallows what follows it on the line
+  ok("echo $((1<<n)); python - <<'E'\nE");
+  ok("python - <<'E'");                                        // no end word: refused by the first draft, let through on purpose
+});
+
 test('refuses a here-document and a < redirect on one command — the later input replaces the script', () => {
   no("python - <<'PY' < /dev/null\nprint(1)\nPY", /replaces/);
   no("cat <<'EOF' < other.txt\nx\nEOF", /replaces/);
