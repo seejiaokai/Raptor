@@ -684,14 +684,19 @@ function postingOutWhy(personId: string, date: string): string | null {
 function putBackWhys(items: readonly PutBack[], dated: boolean): (string | null)[] {
   const prot = lockedDates(), went = new Map<string, RequestRec[]>(), dayOf = (it: PutBack) => `${it.personId}|${it.date}`
   const ask = (it: PutBack) => putBackWhy(it, went.get(dayOf(it)) ?? [], dated, prot)
-  const goes = items.map(it => {
+  const first = items.map(it => {
     const out = ask(it)
-    if (typeof out !== 'string') went.set(dayOf(it), [...(went.get(dayOf(it)) ?? []), out])
-    return typeof out !== 'string'
+    if (typeof out === 'string') return out
+    went.set(dayOf(it), [...(went.get(dayOf(it)) ?? []), out])
+    return null
   })
-  /* …and the reason of one that stays is given once the whole press is known: a leave that starts after it may be refused beside it,
-     and it is in the way too */
-  return items.map((it, i) => { const out = goes[i] ? null : ask(it); return typeof out === 'string' ? out : null })
+  /* …and in a Refuse the reason of one that stays is given once the whole press is known: a leave that starts after it may be refused
+     beside it, and is in the way too. Never in a press back to pending: the bid that one's own press makes would be named for the refused
+     bid that stopped it */
+  return items.map((it, i) => {
+    const again = first[i] != null && it.to === 'refused' ? ask(it) : null
+    return typeof again === 'string' ? again : first[i] ?? null
+  })
 }
 /* …one of them: its reason, or the bid it would become (`before`: the bids that other leaves of its day become in the press) */
 function putBackWhy(it: PutBack, before: readonly RequestRec[], dated: boolean, prot: Set<string>): string | RequestRec {
