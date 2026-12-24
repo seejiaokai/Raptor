@@ -1,6 +1,6 @@
 # The speed trial N1: the build order, version 3 — [DB-LIMITS-TEST] (for chat 580, 24 Dec 26)
 
-**On paper; nothing built.** Versions 1 and 2 were each read by a fresh, blind Opus (`D:/raptor-work/580/n1-read1.md`, `n1-read2.md`); every point is taken. It stands on the design (`raptor-port/docs/superpowers/plans/2026-12-23-db-limits-n1-design.md`), D4520, D4521, the code at `92d13a1eb1` and part 4 of the tables (`6d6667358e`); **section 4 is checked again once parts 4 to 6 are joined.** High risk. Next: Astra's read of this page; his answer (section 9); the build; then all four readers, Astra with no stand-in, before any use (D4520).
+**On paper; nothing built.** Versions 1 and 2 were each read by a fresh, blind Opus (`D:/raptor-work/580/n1-read1.md`, `n1-read2.md`); every point is taken. It stands on the design (`raptor-port/docs/superpowers/plans/2026-12-23-db-limits-n1-design.md`), D4520, D4521, the code at `92d13a1eb1` and part 4 of the tables (`6d6667358e`); **section 4 is checked again once parts 4 to 6 are joined.** High risk. Its Astra read is skipped by his word ("2A", 24 Dec); version 3 itself has had no read of its own, and the four readers read the finished code before any use.
 
 ## 1. The answer
 1. **One window, the test admin's,** the sealed one of the tables, on the tables' instruction path. No practice role, no other account.
