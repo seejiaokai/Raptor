@@ -162,6 +162,38 @@ test('a long list of files is read page by page, and one cut short is no list', 
   assert.equal((await asked({ [M + '?page=2']: null, ['/commits/' + M]: p => (p.endsWith('/status') ? github()(p.split(' ')) : body(some(300, 'a'))) }).facts()).files, null)
 })
 
+/* the third read's cases, and the rules it found no test held */
+test('the page is asked for after the link runs: two old pages read before the publish are not live', async () => {
+  let listed = false; const old = async () => ({ ok: true, text: async () => 'the page before it' })
+  const good = github(), a = asked({ 'pages.yml': async p => { await new Promise(z => setTimeout(z, 20)); listed = true; return good(p.split(' ')) }, 'contents/index.html': () => (listed ? 'the page' : 'the page before it') }, old)
+  assert.equal((await judged(a)).result, 'waiting')
+})
+test('Vercel failed this merge and its limit refused a later one: a problem, not merely behind', () => {
+  const limited = { state: 'failure', text: 'Deployment rate limited — retry in 24 hours' }
+  says({ vercel: [limited, { state: 'failure', text: 'Deployment has failed', own: true }] }, 'problem', 'Vercel', 'bad', /has failed/)
+  says({ vercel: [SKIP, { ...limited, own: true }] }, 'live', 'Vercel', 'ok', /BEHIND/)
+})
+test('a link step cancelled on main\'s newest commit is a problem; with a later commit it waits', () => {
+  const link = [{ ...run(M, 'completed', 'cancelled', '17:30', '17:45'), published: null, holds: false }]
+  says({ now: at('17:50'), link }, 'problem', 'GitHub link', 'bad', /cancelled, and nothing took its place/)
+  says({ now: at('17:50'), link, tip: LATER }, 'waiting', 'GitHub link', 'wait', /later merge takes its place/)
+})
+test('a link run that skipped, or that ran before the green checks, says nothing about this merge', () => {
+  const of = (c, from) => ({ ...run(M, 'completed', c, from, from), published: null, holds: false })
+  says({ link: [of('skipped', '17:31')] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
+  says({ link: [of('failure', '17:20')] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
+})
+test('a run, and a published version, count only if they hold the merge', async () => {
+  const other = 'c'.repeat(40), apart = { ['compare/' + M + '...' + other]: JSON.stringify({ status: 'behind' }) }, good = github()
+  const swap = k => ({ ...apart, [k]: async p => (await good(p.split(' '))).replaceAll(M, other) })
+  assert.equal((await asked(swap('deploy.yml')).facts()).checks.length, 0)
+  const r = await judged(asked(swap('run view'))); assert.equal(r.result, 'waiting'); assert.equal(part(r, 'GitHub link').state, 'wait')
+})
+test('code renamed into a notes path is still an app change', async () => {
+  const a = asked({ ['/commits/' + M]: p => (p.endsWith('/status') ? github()(p.split(' ')) : JSON.stringify({ commit: { committer: { date: '2026-12-24T17:13:00Z' } }, files: [{ filename: 'raptor-port/docs/x.md', previous_filename: 'raptor-port/src/x.ts' }] })) })
+  assert.equal((await judged(a)).kind, APP)
+})
+
 /* HIS WORDS, 25 Dec 26: "as the project gets bigger the wait gets longer, so u should build sometthing that updates" */
 test('the usual time and the stop come from the last merges, and grow with them', () => {
   const merges = (...mins) => mins.map((m, i) => ({ mins: m, attempt: 1, i }))
@@ -242,6 +274,15 @@ test('it ends though Vercel hangs and app merges never stop coming', async () =>
 test('GitHub out of reach ends the loop too, and says so', async () => {
   const r = await looped(now => live({ now, checks: null })); assert.equal(r.code, 1); assert.ok(r.polls <= 6); assert.match(r.said.at(-1), /could not be read/)
 })
+test('five unread answers running, no fewer; one that is read starts the count again', async () => {
+  let n = 0; const every = live({ checks: null }), r = await looped(now => { n++; return n === 5 ? running(now) : { ...every, now } }, { stop: 60 })
+  assert.equal(r.code, 1); assert.equal(r.polls, 10)
+})
+test('--once answers after one look; with no past merges to go by, the stop is 60 minutes', async () => {
+  const go = async more => { let now = at('17:13'), looks = 0; const r = await watch({ facts: async () => { looks++; return running(now) }, history: async () => null, now: () => now, sleep: async ms => { now += ms }, say: () => {}, ...more }); return { code: r.code, looks, took: (now - at('17:13')) / 60000 } }
+  assert.deepEqual(await go({ once: true }), { code: 2, looks: 1, took: 0 })
+  const r = await go({}); assert.equal(r.code, 2); assert.ok(r.took >= 60 && r.took <= 61, String(r.took))
+})
 test('past merges that could not be read are asked for again', async () => {
   let now = at('17:13'), asks = 0; const said = []
   await watch({ facts: async () => running(now), history: async () => (++asks < 3 ? null : usual([{ mins: 10, attempt: 1 }])), now: () => now, sleep: async ms => { now += ms }, say: x => said.push(x) })
@@ -255,5 +296,5 @@ test('a merge is named by its pull request or its commit, nothing else', () => {
   assert.deepEqual(forList(['1060']), { pr: 1060, once: false, minutes: undefined })
   assert.deepEqual(forList([M, '--once']), { sha: M, once: true, minutes: undefined })
   assert.deepEqual(forList(['1060', '--minutes', '40']), { pr: 1060, once: false, minutes: 40 })
-  for (const bad of [[], ['main'], ['1060', '1061'], ['1060', '--minutes', 'x'], ['1060', '--minutes', '0'], ['1060', '--fast']]) assert.throws(() => forList(bad), /usage/, bad.join(' '))
+  for (const bad of [[], ['main'], ['1060', '1061'], ['1060', '--minutes', 'x'], ['1060', '--minutes', '0'], ['1060', '--minutes', 'Infinity'], ['1060', '--fast']]) assert.throws(() => forList(bad), /usage/, bad.join(' '))
 })

@@ -62,7 +62,7 @@ function linkPart(f, checked) {
   // not published yet: the link runs since the green checks; then the later app merge a finished one left it to
   const green = f.checks.findIndex(r => r.conclusion === 'success')
   const runs = f.link.filter(r => r.created >= f.checks[green].updated - MIN && r.conclusion !== 'skipped'), mine = runs.filter(r => r.conclusion !== 'success')
-  if (mine.length) { const g = gate(mine, f.now); return g.state === 'bad' ? bad('its publish step ' + g.say) : g }
+  if (mine.length) { const g = gate(mine, f.now, f.tip); return g.state === 'bad' ? bad('its publish step ' + g.say) : g }
   if (!runs.length) return wait('not started yet')
   const later = gate(f.checks.slice(0, green), f.now, f.tip)
   return later.state === 'bad' ? bad('left to a later merge, whose checks ' + later.say) : wait(green ? 'comes after a later merge\'s checks' : 'left to a later merge, not started yet')
@@ -74,8 +74,8 @@ function vercelPart(f) {
   if (has(skipped) && f.files.every(isNote)) return ok('nothing to build')
   if (f.vercel.some(v => v.state === 'success' && /^Deployment has completed/.test(v.text))) return ok('has it')
   if (f.vercel.some(v => v.state === 'pending')) return wait('building')
-  if (has(/rate limited/i)) return ok('BEHIND: refused by its daily limit; bring it up to date by [VERCEL-CATCH-UP]')
-  const other = f.vercel.find(v => !skipped.test(v.text)); if (other) return bad('says "' + other.text + '" (' + other.state + ')')
+  const limit = /rate limited/i, other = f.vercel.find(v => !skipped.test(v.text) && !limit.test(v.text)); if (other) return bad('says "' + other.text + '" (' + other.state + ')')
+  if (has(limit)) return ok('BEHIND: refused by its daily limit; bring it up to date by [VERCEL-CATCH-UP]')
   // a later merge of notes is rightly skipped: only the skip of this merge's own commit says anything about it
   return f.vercel.some(v => v.own) ? bad('skipped its build although app files changed') : wait('no word from it yet')
 }
@@ -137,7 +137,7 @@ export function forList(argv) {
   const out = { once: false, minutes: undefined }, names = []
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--once') out.once = true
-    else if (argv[i] === '--minutes') { out.minutes = Number(argv[++i]); if (!(out.minutes > 0)) usage() }
+    else if (argv[i] === '--minutes') { out.minutes = Number(argv[++i]); if (!(out.minutes > 0 && out.minutes < Infinity)) usage() }
     else names.push(argv[i])
   }
   if (names.length !== 1) usage()
@@ -147,7 +147,7 @@ export function forList(argv) {
 }
 
 /* ---- asking GitHub: a failed question answers null, which judge() never takes as done ---- */
-function gh(args) { return new Promise(res => execFile('gh', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 60_000, windowsHide: true }, (e, out) => res(e ? null : out))) }
+function gh(args) { return new Promise(res => execFile('gh', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 180_000 /* a log on a busy PC has taken 83 s */, windowsHide: true }, (e, out) => res(e ? null : out))) }
 const asking = ask => async (path, raw) => { const t = await ask(['api', path, ...(raw ? ['-H', 'Accept: application/vnd.github.raw'] : [])]); if (t === null || raw) return t; try { return JSON.parse(t) } catch { return null } }
 
 export function asker(repo, site, sha, ask = gh, get = fetch) {
@@ -165,16 +165,17 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
       commit ??= await api(`${R}/commits/${sha}`); if (!commit) throw new Error('GitHub does not know the commit ' + short(sha) + ', or could not be reached')
       const at = Date.parse(commit.commit.committer.date), since = r => r.created >= at - MIN
       const recent = list => list && list.filter(since)
-      const [checks, guard, linkRuns, page, served] = await Promise.all([
-        runs('deploy.yml', main, 20).then(recent).then(mine), runs('docs-guard.yml', main, 20).then(recent).then(mine), runs('pages.yml', 'branch=main', 20).then(recent),
-        api(`${R}/contents/index.html?ref=gh-pages`, true),
-        get(site + '?live-check=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(r => (r.ok ? r.text() : null)).catch(() => null)])
+      const [checks, guard, linkRuns] = await Promise.all([
+        runs('deploy.yml', main, 20).then(recent).then(mine), runs('docs-guard.yml', main, 20).then(recent).then(mine), runs('pages.yml', 'branch=main', 20).then(recent)])
       const link = linkRuns && await Promise.all(linkRuns.map(async r => {
         if (r.conclusion !== 'success') return { ...r, published: null, holds: false }
         if (logs.get(r.id) === undefined) logs.set(r.id, publishedBy(await ask(['run', 'view', String(r.id), '--repo', repo, '--log'])))
         const published = logs.get(r.id), h = published ? await holds(published) : false
         return { ...r, published: h === null ? undefined : published, holds: h === true }
       }))
+      // asked AFTER the link runs: two pages read just before a publish are the same old one, and would pass for live
+      const [page, served] = await Promise.all([api(`${R}/contents/index.html?ref=gh-pages`, true),
+        get(site + '?live-check=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(r => (r.ok ? r.text() : null)).catch(() => null)])
       const pushes = [...new Set([...(guard ?? []).map(r => r.sha), sha])]
       const told = await Promise.all(pushes.map(s => api(`${R}/commits/${s}/status`)))
       const vercel = told.includes(null) ? null : told.flatMap((t, i) => t.statuses.filter(s => s.context === 'Vercel').map(s => ({ state: s.state, text: s.description ?? '', own: pushes[i] === sha })))
