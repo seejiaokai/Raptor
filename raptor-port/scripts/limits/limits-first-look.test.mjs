@@ -615,6 +615,27 @@ test('R17b the reads end: twenty further pages, and a limit in time',async()=>{
   })
   assert.equal(late.error.code,'FORM')
 })
+test('R17c time run out before a question is sent names that question, with a word for the limit',async t=>{
+  const now=Date.now
+  let shift=0
+  t.after(()=>{Date.now=now})
+  Date.now=()=>now()+shift
+  const r=await proven(),page=tabPage('read')
+  assert.deepEqual((await reading(r,'WhoAmI',answers(r),{page})).value,{ok:1})
+  shift=121000
+  assert.equal((await reading(r,'RetrieveCurrentOrganization',()=>assert.fail('sent'),{page})).error.code,'FORM')
+  const [late]=notes(r,()=>r.policy.note('FORM'))
+  assert.deepEqual([late.read,late.detail],['RetrieveCurrentOrganization','late'])
+})
+test('R17d a twenty-second page of the list is named as that question, with a word for the limit',async()=>{
+  const full=await proven(),tab=tabPage('read'),first=shape('systemusers',{url})
+  await reading(full,'WhoAmI',answers(full),{page:tab})
+  const at=n=>({...first,url:first.url+(n?'&$skiptoken=page'+n:'')})
+  for(let n=0;n<=20;n++) assert.deepEqual((await reading(full,'systemusers',answers(full),{page:tab,request:at(n)})).value,{ok:1},String(n))
+  assert.equal((await reading(full,'systemusers',()=>assert.fail('sent'),{page:tab,request:at(21)})).error.code,'FORM')
+  const [pages]=notes(full,()=>full.policy.note('FORM'))
+  assert.deepEqual([pages.read,pages.detail],['systemusers','pages'])
+})
 
 // Correction 2: the approvals and the settings are compared before every request.
 const changes=[

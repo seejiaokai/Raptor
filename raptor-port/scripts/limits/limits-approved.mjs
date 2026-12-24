@@ -38,7 +38,7 @@ export const approvedTexts=Object.freeze({
     readPost:'363bfaba1d79ed88',
     clickIds:'0ad3df67a2ef484a',
     profileCheck:'1aabd5eb7938c354',
-    readPolicy:'0962f06a550ebdda',
+    readPolicy:'25911d0682e8e957',
     settingsPanel:'321f5561c12bd1dd',
     surfacesOf:'8e8376ebb7f56c9d',
     hisSurface:'121fab8517de4627',

@@ -735,9 +735,10 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
         // The reads have their own end: two minutes in all, and twenty further pages of the user list.
         readUntil??=Date.now()+(io.store.disk?120000:io.proveReadLimit??120000)
         if(name==='systemusers') userPages++
-        need(Date.now()<=readUntil&&userPages<=21,'FORM')
+        // Named before its limit is tested, so a refusal here is laid to this question, not to the one before it.
         asking=name
-        got='late'
+        got=userPages<=21?'late':'pages'
+        need(Date.now()<=readUntil&&got==='late','FORM')
       }
       const exact=shape(name,{...slots,url:base})
       if(request.url!==exact.url) {
