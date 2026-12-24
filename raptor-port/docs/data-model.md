@@ -1923,7 +1923,7 @@ squadron are judged by whose they are:
   the same two): the line is about an absence, with no field but those such a line has; it is about the person who made the command and
   names them as its maker, by id and by callsign; that squadron is theirs on every day it names, all still to come; the command
   running, a person's own, has itself changed a bid of theirs or an input that is theirs alone on every one of those days, any input it
-  names among them; and its words are the app's own, said by its teller in that very command. An admin's own the same. Their own answer to
+  names among them; and its words are the app's own, said by its teller in that very command of that person and that input. An admin's own the same. Their own answer to
   an OIL question is not let in (D2262). **One line more under it: that they are OUT of an input they shared** (D4512, D4514). Then the
   command must itself have changed that one input, which held them before and does not after, the line's days lying within it as it
   was; and each day is theirs there, still to come, or, today or to come, one the input is that squadron's by those who stay in it,

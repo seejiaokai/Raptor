@@ -41,7 +41,7 @@ it.each(['LL', 'Meeting'])('%s: 142, whose man stays in it, on all its days, 149
 /* A LINE SOMEBODY MADE UP, given in the middle of a change of his: the app's own line, spoiled by `more` in one way. The unspoiled line's
    words are taken for the app's (`VOUCHED`), so a line that says anything else is refused for its words, and the rest for what it is about */
 const ROW = { sect: 'abs', sub: P, itype: 'LL', iid: 'own', one: 1, date: D(16), end: D(17) }
-const words = (r: any) => ['lbl', 'from', 'to', 'itype', 'iname', 'part', 'grp', 'fld'].map(k => String(r[k] ?? '')).join('|')
+const words = (r: any) => ['lbl', 'from', 'to', 'itype', 'iname', 'part', 'grp', 'fld', 'sub', 'iid', 'one'].map(k => String(r[k] ?? '')).join('|')
 let VOUCHED: object | null = {}, real: ReturnType<typeof setAppsWords> = null
 beforeEach(() => { VOUCHED = {}; real = setAppsWords((env, row) => (VOUCHED && words(row) === words({ ...ROW, lbl: 'made up', ...VOUCHED })) || !!real?.(env, row)) })
 afterEach(() => { setAppsWords(real) })
@@ -82,6 +82,11 @@ describe('what is let in beside his leaving', () => {
     ['with a part of the day the leave has not', { part: 'am' }],
     ['with a group the leave has not', { grp: 'g' }],
   ])('refused: a line %s', (_what, more) => { world(); expect(slip(more, leaves)).toEqual(OUT) })
+  /* (whose it is, which input and that it is his part are among the words held to the app's: each of them refused by itself too, said by the app or not) */
+  it.each<[string, object]>([
+    ['about the other man of it', { sub: H }], ['about the whole of it', { one: undefined, all: 1 }], ['not marked as his going', { one: undefined }],
+    ['naming another input', { iid: 'someone-else' }], ['naming no input', { iid: undefined }],
+  ])('refused, though its words were the app’s: a line %s', (_what, more) => { world(); VOUCHED = more; expect(slip(more, leaves)).toEqual(OUT) })
   it('about the whole of it, and marked as his going too: the guard refuses it; the writer keeps his going alone', () => {
     world(); expect(slip({ all: 1 }, leaves)).toEqual({ writer: true, guard: false })
     expect(store.keys('elog:').map(k => store.get(k, null) as any).filter(r => r?.lbl === 'made up').map(r => [r.one, r.all])).toEqual([[1, undefined]])
@@ -119,7 +124,7 @@ describe('the command it rides on', () => {
   })
   /* (no button lets one man change the whole of a leave of two across his move, so it is asked here) */
   it('a leave made a meeting a day longer: his alone, yes on all its days (D4512); of two, or shared by the same change, no', () => {
-    world()
+    world(); VOUCHED = { one: undefined }
     const turned = (was: string[], men: string[]) => [D(17), D(18)].map(end => ask(leave(...was), { ...leave(...men), type: 'Meeting', endDate: 'Jul 18' }, 'u149', { one: undefined, end }))
     expect([turned([P], [P]), turned([P, H], [P, H]), turned([P], [P, H])]).toEqual([[true, true], [false, false], [false, false]])
   })

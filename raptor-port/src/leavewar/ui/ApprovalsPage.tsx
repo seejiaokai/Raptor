@@ -26,6 +26,7 @@ import { useListMotion } from './apprmotion'
 import { noteTop } from '../../ui/toast'
 import { isOilUp } from './lwnav'
 import { boxText, kindOf } from '../engine'
+import { aloneWhy } from './decidedwords'
 import { decideRequests, decideWhy, getState, getVersion, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
 import { cellParts } from '../state/rows'
 import type { WarRec } from '../engine'
@@ -612,7 +613,7 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   const dates = (
     <span className="appr-dates">
       <button type="button" className="appr-dlink" data-testid="appr-dates" onClick={() => onDates(r)}>{datesWords(l.code, l.from, l.to, phone)} ›</button>
-      {r.msg && <span className="appr-why" role="status" data-testid="appr-why">{r.msg}</span>}
+      {r.msg && <span className="appr-why" role="status" data-testid="appr-why">{aloneWhy(r.msg)}</span>}
     </span>
   )
   /* every figure reads from the left (his D1438): no right-aligned column — the list's old right-align class, `r`, was also the

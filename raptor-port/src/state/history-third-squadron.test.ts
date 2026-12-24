@@ -5,11 +5,14 @@
    the one on screen. */
 import { describe, expect, it } from 'vitest'
 import { moveMan, signInAs, third, withThird } from '../test-support/msq-world'
-import { elogClear, elogFlush, rowTouches } from '../engine/editlog'
+import { onCommit, type CommitEnvelope } from '../command'
+import { elogClear, elogFlush, logAction, rowTouches } from '../engine/editlog'
 import { store } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
+import { takeFinds } from '../testing/history-rule'
 import { commitInput, draftOf } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
+import { elogWriteProblem } from './perms'
 import { enterSquadron, writeInputs } from './store'
 
 withThird()
@@ -52,6 +55,30 @@ describe('149’s page open, and 149 has nothing to do with Hunter', () => {
   it('a meeting of his wholly on 150’s days: 150 alone', () => {
     reword('Meeting', 'Jul 16')
     expect(kept()).toEqual([['150', 'remarks', [16, 17]]])
+  })
+})
+
+/* (the security read of 24 Dec 26. What the app says of ANOTHER man in the same save is the app's own words too, and rode into 150 under
+   Hunter's name: whose line it is, about which input, and that it is about his part of it are held as its words are, D4512 (5)) */
+describe('a line of somebody’s making, given by Hunter in one save that re-words his own meeting of the 16th and 17th and Ranger’s medical of the 15th', () => {
+  const RANGER = 'bane', own = (iid: string) => INPUTS.find(x => x.iid === iid)! as any
+  const says = { sect: 'abs', sub: HUNTER, iid: 'own', itype: 'ATT C', from: 'Flu', to: 'Secret', date: '2026-07-16', end: '2026-07-17' }, LBL = 'Ranger · ATT C 15 Jul · remarks'
+  it('in the words the app has for Ranger’s: kept out of 150 by the writer and by the save’s guard; the app’s own line of his meeting is let in by both', () => {
+    signInAs('saber')
+    expect(writeInputs(() => {
+      INPUTS.push({ yr: 2026, allday: true, iid: 'own', people: [{ p: HUNTER }], type: 'Meeting', title: 'Sync', remarks: 'Trip', date: 'Jul 16', endDate: 'Jul 17' } as any)
+      INPUTS.push({ yr: 2026, allday: true, iid: 'med', people: [{ p: RANGER }], type: 'ATT C', remarks: 'Flu', date: 'Jul 15' } as any)
+    })).toBe(true)
+    expect(moveMan(HUNTER, third.u150)).toMatchObject({ ok: true }); signInAs('hunter'); wipe()
+    let env: CommitEnvelope | null = null
+    const off = onCommit(e => { if (env || !e.changes.some(c => c.collection === 'inputs')) return; env = e; logAction(null, LBL, { ...says, unit: third.u150 } as any) })
+    expect(writeInputs(() => { own('own').remarks = 'New'; own('med').remarks = 'Secret' })).toBe(true); off(); elogFlush()
+    const in150 = store.keys('elog:').map(k => store.get(k, null) as any).filter(r => r?.u === third.u150), line = in150.find(r => /Sync/.test(r.lbl))
+    expect(in150.map(r => r.lbl)).toEqual(['Hunter · Sync 16 Jul–17 Jul · remarks'])
+    expect(elogWriteProblem(env!.actor, 'elog:made.1', { ...line }, env), 'the app’s own').toBeNull()
+    expect(elogWriteProblem(env!.actor, 'elog:made.2', { ...line, ...says, lbl: LBL, iname: undefined }, env)).toMatch(/another squadron/)
+    /* (the standing check speaks of the made-up line, which fell to 142; it reads just as the app's own, so it cannot be left out by its words) */
+    expect(takeFinds().filter(f => !f.includes(LBL))).toEqual([])
   })
 })
 

@@ -20,8 +20,8 @@
                       that squadron's, and the copy is filed under one who is. Whom a line about an input is about is worked out
                       here from the records: the people in it before AND after the press; where nobody stays, on the days it reached
                       those it holds now, on the days it left those who had them; never one put in or taken out by it. Its row says
-                      whether it is about the whole of the input or about one man. A man put in or taken out is told in the input's
-                      squadron too, by those who stay in it, where the day is not his own squadron's as well (D4514). Where its giver may
+                      whether it is about the whole of the input or about one man. A man put in or taken out is told where rule 16 says too
+                      (D4514). Where its giver may
                       not tell that squadron: a line about a record of a Leave War, in that war's squadron; any other, in one that is one
                       of its own men's today; never in the giver's, or the one on screen, as such (D2194); and never of a day still to
                       come of what is the giver's alone, which its own squadron is told of (D4512), an OIL answer aside (D2262)
@@ -53,8 +53,9 @@
                       keeps the part it says; its tap goes to the leave of that part; and a row about anything else keeps no part
    15 a bid gone      a waiting bid that went, and became nothing, is marked as gone, by its code (D1460, D1480)
    16 told in both    a man put into an input others are in, or taken out of it: a line about him says so, on each day, in the squadron that is
-                      his there and in each the input stands in by those who stay, where that is another and still has a day of it; unless
-                      its giver may not tell it (D4514, D4432)
+                      his there and in each the input stands in by those who stay; where one of those is his own squadron's that day, in the
+                      input's own alone, that of the first named of them. Another squadron than his, that still has a day of it; and unless its
+                      giver may not tell it (D4514, D4432)
    17 one to one      in a decision of the Leave War each approved leave put back is a bid of its own, with its own remark, till tick and
                       files, or what the same press changed them to and told; and a refused bid that stood stands after it, or became
                       something. After ANY command, Undo or Redo no half of a day holds two bids. A refused bid that goes some other way
@@ -214,6 +215,11 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     const men = stay.filter(p => !isCrowd(p)), us = men.length ? men.map(p => m.R.homeUnitOf(p, d)) : stay.length ? [m.I.inputUnitOf({ ...x, people: m.I.peopleOf(x).filter((e: any) => stay.includes(String(e.p))) })] : []
     return us.filter((u): u is string => !!u)
   }
+  /* …and the squadrons beside his own that hear of a man put in or taken out of `x` on a day (`now`, the input after the press) */
+  const alsoHear = (x: any, now: any, stay: string[], man: string, d: string): string[] => {
+    const its = staysIn(x, stay, d), mans = m.R.homeUnitOf(man, d), lead = ids(x).find(p => stay.includes(p) && !isCrowd(p))
+    return (mans && its.includes(mans) ? (lead ? [m.R.homeUnitOf(lead, d)] : its) : its).filter((u): u is string => !!u && u !== mans && m.I.inputTouches(now, u))
+  }
   /* (a record of another squadron's stored war names its squadron outright: state/changelines.ts crossLines) */
   const otherWars = new Set(env.changes.filter(c => c.collection.startsWith('lwx.')).map(c => unitOf(String(c.id))))
   for (const r of mine) if (r.sect === 'abs' && r.sub && (m.P.PEOPLE as any)[r.sub]) {
@@ -242,7 +248,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
       /* (a copy told only of the days left shows itself on those: either side may answer for a day it is on) */
       const hs = [...(runs.now.some(x => x[0] <= d && d <= x[1]) ? homesOn('now', d) : []), ...(left.has(d) || !runs.was.length ? homesOn('was', d) : [])]
       if (hs.some(u => !u || u === r.u) || (!r.iid && otherWars.has(r.u!))) continue
-      if (joined) { const its = staysIn(joined, stay, d); if (its.includes(r.u!) && !hs.some(u => its.includes(u!))) continue }
+      if (joined && alsoHear(joined, a, stay, r.sub!, d).includes(r.u!)) continue
       if (hs.some(u => !may(u!, d)) && standsIn) continue
       say(4, `${show(r)} is told in a squadron that has nobody of it on ${d}: ${hs.join(', ')}`)
     }
@@ -260,8 +266,8 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
       if (!sp) continue
       const turns = [p, ...stay.filter(q => !isCrowd(q))].flatMap(q => m.R.homeChangesOf(q, sp[0], sp[1]))
       for (const d of new Set([sp[0], sp[1], ...turns, ...turns.map(t => shift(t, -1)).filter(t => t >= sp[0])])) {
-        const mans = m.R.homeUnitOf(p, d), its = staysIn(x, stay, d)
-        for (const u of new Set([mans, ...(mans && its.includes(mans) ? [] : its.filter(q => m.I.inputTouches(a, q)))])) {
+        const mans = m.R.homeUnitOf(p, d)
+        for (const u of new Set([mans, ...alsoHear(x, a, stay, p, d)])) {
           if (!u || !(HOOKS.elogUnitOk(u) || (p === me && left && (u === mans ? d > today : d >= today)))) continue
           if (!mine.some(r => (r as any).one && r.sub === p && r.iid === String(c.id) && r.u === u && at(r, d))) say(16, `${name(p)} was ${left ? 'taken out of' : 'put into'} ${String(c.id)}, and ${u} is not told so on ${d}`)
         }
@@ -417,9 +423,10 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   /* 15 — a waiting bid that went, and became nothing, is marked as gone, by its code: his own window strikes it by that alone (D1460, D1480) */
   if (env.actor?.personId != null) for (const h of B) if (h.bid && h.known && h.bid.state === 'pending' && NEXT.get(h)!.size === 1 && !refs.has(h.ref)
     && !linesOf(h.man).some(r => at(r, h.run[0]) && r.itype === h.bid.code && (r.fld === 'deleted' || r.fld === 'withdrawn'))) say(15, `${name(h.man)}'s ${h.bid.code} of ${h.run[0]} is gone, and no line is marked so`)
-  /* 17 — asked of the saved records alone: the leave a day of his has no more, against the bids it did not have before. (With nobody signed
+  /* 17 — asked of the saved records alone: the leave a day of his has no more, against the bids it did not have before; on each record's
+     first and last day and the day either side of it, so of a day cut out of the middle of a leave too. (With nobody signed
      in it is a test working the war by itself: its world, put back between two tests outside any command, is met by the next one) */
-  if (/^lw\.decide/.test(env.type) && env.actor?.personId != null) for (const man of new Set(B.filter(h => h.says.lw).map(h => h.man))) for (const d of new Set([...B, ...A].filter(h => h.man === man).flatMap(h => h.run))) {
+  if (/^lw\.decide/.test(env.type) && env.actor?.personId != null) for (const man of new Set(B.filter(h => h.says.lw).map(h => h.man))) for (const d of new Set([...B, ...A].filter(h => h.man === man).flatMap(h => [...h.run, shift(h.run[0], -1), shift(h.run[1], 1)]))) {
     const fresh = A.filter(h => h.bid && h.man === man && on(h, d) && !B.some(b => b.ref === h.ref))
     const back = B.filter(h => !h.bid && h.man === man && on(h, d) && h.says.lw && m.I.isLeave(h.kind) && !A.some(a => !a.bid && a.man === man && on(a, d) && (a.ref === h.ref || NEXT.get(h)!.has(a.ref))))
     const same = (h: Hold, x: Hold) => m.W.docSet(h.says).slice(0, 20).every(f => m.W.docSet(x.says).includes(f)) && m.W.WORDS.filter(w => w.name !== 'documents')
@@ -433,7 +440,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   bad.push(...twoOnAHalf(env))
   for (const h of B) if (h.bid?.state === 'refused' && h.known && !refs.has(h.ref) && NEXT.get(h)!.size === 1) {
     if (/^lw\.decide/.test(env.type)) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went in a decision, and became nothing`)
-    else if (env.actor?.personId != null && String(env.actor.personId) !== h.man && !mine.some(r => r.sect === 'abs' && at(r, h.run[0]) && names(r, h.man) && /replaced|deleted|removed|taken|kind changed|added|moved/.test(r.lbl))) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went, and no line says so`)
+    else if (env.actor?.personId != null && String(env.actor.personId) !== h.man && !mine.some(r => r.sect === 'abs' && at(r, h.run[0]) && names(r, h.man) && /replaced|deleted|removed|taken|kind changed|moved/.test(r.lbl))) say(17, `${name(h.man)}'s refused ${h.bid.code} of ${h.run[0]} went, and no line says so`)
   }
   /* 6 — of one man's line a command and one about the whole of an input, the squadron in view's own */
   const inView = (r: ELogRow) => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r)

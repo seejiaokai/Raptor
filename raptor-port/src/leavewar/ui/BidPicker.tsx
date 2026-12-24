@@ -458,8 +458,11 @@ export function BidPicker({
     const { decided, skipped, already, why } = res
     if (decided > 0 && !skipped && !already) return onClose()
     /* …SOME OF IT DONE AND SOME LEFT: the window stays and says so in the drag window's own words (a range acts as a drag,
-       D335, D4273; the walk of 23 Dec 26, N-05). It closed without a word, and he believed every day was refused */
-    if (decided > 0) return setMoveErr(decidedWords(res, bid, bid !== 'approved' && why.some(isWeekWhy) ? keptByWeek(asked) : null, w => w.join('. ')))
+       D335, D4273; the walk of 23 Dec 26, N-05). It closed without a word, and he believed every day was refused.
+       NONE OF IT DONE, FOR MORE THAN ONE REASON: every one of them, in the same words. The first alone sent him back to press again,
+       only to be told the next. A damaged week answers for all of them only where every reason is a week's, as in the drag window */
+    const kept = bid !== 'approved' && why.some(isWeekWhy) ? keptByWeek(asked) : null
+    if (decided > 0 || (why.length > 1 && !(kept && why.every(isWeekWhy)))) return setMoveErr(decidedWords(res, bid, kept, w => w.join('. ')))
     /* the rules' own reason where they gave one — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it (the
        fixes' M5, D1436) */
     setMoveErr(byWeek(asked, why) ?? (why[0] && aloneWhy(why[0])) ?? (span

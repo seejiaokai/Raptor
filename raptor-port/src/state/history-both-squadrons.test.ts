@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /* TAKEN OUT OF, OR PUT INTO, ANOTHER SQUADRON'S MEETING: BOTH SQUADRONS' "CHANGES" SAY SO, THE MEETING'S AND THE PERSON'S (D4514). The meeting's
-   squadron is asked of the people who stay in it, day by day, never of who stands first. Ranger is 142's and 149's from Thu 16 Jul,
+   squadron is asked of the people who stay in it, day by day: every one of theirs where nobody of his own squadron stays, else that of the first
+   named of them. Ranger is 142's and 149's from Thu 16 Jul,
    Hunter stays 142's, Osprey is 149's; it is Wed the 15th. Every press is one the app has. */
 import { describe, expect, it } from 'vitest'
-import { moveMan, on, pastMidnight, signInAs, third, withThird, type Who } from '../test-support/msq-world'
+import { moveMan, on, pastMidnight, PID, signInAs, third, withThird, type Who } from '../test-support/msq-world'
 import { elogClear, elogFlush, elogLoad, rowTouches, weekDates } from '../engine/editlog'
 import { store } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
@@ -68,6 +69,37 @@ describe('142’s meeting of Hunter and Ranger, by the master admin', () => {
     world([HUNTER, RANGER], 17, 17); save([HUNTER])
     const tap = (u: string) => { elogFlush(); enterSquadron(u); elogLoad(); return jumpOf(linesFor([D(17)]).find(l => / · taken out$/.test(l.rows[0]!.lbl))!, weekDates('13/07/2026'), D(17))?.di ?? null }
     expect([tap('u142'), tap('u149')]).toEqual([4, null])
+  })
+})
+
+/* (24 Dec 26: one of his own squadron who stayed silenced the meeting's squadron too. The meeting's own squadron on a day is that of the first
+   named of those who stay) */
+describe('one of the leaver’s own squadron stays in it: the meeting’s own squadron still hears', () => {
+  it('142’s Hunter, 149’s Osprey and Ranger, 149’s that day: Ranger out, and put back in, told in both', () => {
+    world([HUNTER, OSPREY, RANGER], 17, 17)
+    save([HUNTER, OSPREY]); expect(kept()).toEqual([['142', OUT, [17]], ['149', OUT, [17]]]); both(); wipe()
+    save([HUNTER, OSPREY, RANGER]); expect(kept()).toEqual([['142', IN, [17]], ['149', IN, [17]]]); both()
+  })
+  it('over 15 to 17 Jul: on the 15th he is 142’s, as the meeting is; on the 16th and 17th both hear', () => {
+    world([HUNTER, OSPREY, RANGER], 15, 17); save([HUNTER, OSPREY])
+    expect(kept()).toEqual([['142', OUT, [15, 16, 17]], ['149', OUT, [16, 17]]]); both()
+  })
+  it('Osprey named first, so the meeting is 149’s: Ranger out is 149’s news alone; Saber, 142’s, out is told in both, though Hunter stays', () => {
+    world([OSPREY, HUNTER, RANGER, 'stiff'], 17, 17)
+    save([OSPREY, HUNTER, 'stiff']); expect(kept()).toEqual([['149', OUT, [17]]]); both(); wipe()
+    save([OSPREY, HUNTER]); expect(kept()).toEqual([['142', 'stiff taken out', [17]], ['149', 'stiff taken out', [17]]]); both()
+  })
+  it('three squadrons, and one of his own stays: the first named’s and his, never the third’s', () => {
+    world([PID.mako, HUNTER, OSPREY, RANGER], 17, 17); save([PID.mako, HUNTER, OSPREY])
+    expect(kept()).toEqual([['149', OUT, [17]], ['150', OUT, [17]]]); both()
+  })
+  it('three squadrons, and nobody of his stays: every squadron of those who do, as before', () => {
+    world([PID.mako, HUNTER, RANGER], 17, 17); save([PID.mako, HUNTER])
+    expect(kept()).toEqual([['142', OUT, [17]], ['149', OUT, [17]], ['150', OUT, [17]]])
+  })
+  it('Ranger takes himself out, 149’s by now and with no rights in 142: told in both, his Undo and Redo too', () => {
+    world([HUNTER, OSPREY, RANGER], 20, 20, {}, 'ranger'); pastMidnight(); save([HUNTER, OSPREY])
+    expect(kept()).toEqual([['142', OUT, [20]], ['149', OUT, [20]]]); both()
   })
 })
 

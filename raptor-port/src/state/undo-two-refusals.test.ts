@@ -37,12 +37,12 @@ function refusals(timed: boolean) {
   expect(changeAbsenceById(RANGER, MON, b, 'refused')).toBe(timed ? 'Delete the refused LL (AM) first. Then this LL can be refused' : null)
   expect(leaves()).toEqual(timed ? ['Bank'] : [])
 }
-/** leave of his filed from another device, by Ranger himself, while Saber stays signed in */
-function rangerFiles(s: number, e: number) {
+/** leave of his filed from another device, by Ranger himself, while Saber stays signed in; `beside`: what stands there with it */
+function rangerFiles(s: number, e: number, beside: string[] = []) {
   expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply: () => {
     expect(writeInputs(() => { INPUTS.unshift({ iid: 'later', people: [{ p: RANGER }], type: 'OL', date: 'Jul 20', yr: 2026, s, e, remarks: 'Later' } as any) })).toBe(true)
   } }, { actor: ranger, origin: 'remote' })).toMatchObject({ ok: true })
-  expect(leaves()).toContain('Later')
+  expect(leaves()).toEqual([...beside, 'Later'])
 }
 
 it('a morning and an afternoon: two Undos bring both back, two Redos refuse both again, and Undo again', () => {
@@ -81,15 +81,14 @@ const ADDED = 'added leave for Mon 20 Jul', CHANGED = 'changed this'
 it.each([['the morning and the afternoon refused, 8 to 9', false, 480, 540, ADDED], ['…10 to 11', false, 600, 660, ADDED], ['…11 to 12', false, 660, 720, ADDED], ['…2 to 3 in the afternoon, the hours of the one coming back', false, 840, 900, CHANGED],
   ['the first of two mornings refused, 8 to 9, its own hours', true, 480, 540, CHANGED], ['…11 to 12, the morning’s but not its own', true, 660, 720, CHANGED],
 ] as const)('Ranger files leave since, %s: the Undo is refused and says who (D4093)', (_what, timed, s, e, said) => {
-  refusals(timed); rangerFiles(s, e)
+  refusals(timed); rangerFiles(s, e, timed ? ['Bank'] : [])
   const u = globalUndo()
   expect(u.ok).toBe(false)
-  expect(String((u as any).reason)).toContain(`Ranger ${said} after your action`)
+  expect((u as any).reason).toMatch(new RegExp(`^Ranger ${said} after your action — it can’t be undone now\\.`))
   expect(leaves(), 'his newer leave stays, and nothing joins it').toEqual(timed ? ['Bank', 'Later'] : ['Later'])
 })
 it('Ranger files leave since on other hours of the day, 2 to 3 in the afternoon: the Undo goes through and his stays', () => {
-  refusals(true); rangerFiles(840, 900)
-  expect(leaves()).toHaveLength(2)
+  refusals(true); rangerFiles(840, 900, ['Bank'])
   expect(globalUndo()).toMatchObject({ ok: true })
   expect(leaves()).toEqual(['Bank', 'Dentist', 'Later'])
 })

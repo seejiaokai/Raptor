@@ -3,7 +3,7 @@
    stopped looking. Here each of its rules is shown a history that is wrong in its own way, a real press whose line is spoiled
    as it is kept, and must say so; and the same press, its line left alone, must pass. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { moveMan, signInAs, useMsqWorld } from '../test-support/msq-world'
+import { moveMan, on, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { activeEnvelope, setConflictChecker } from '../command'
 import { elogFlush, logAction, type ELogRow, type LineAt } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
@@ -108,6 +108,30 @@ describe('two approved leaves refused in one press', () => {
     expect(rules()).toContain(17)
   })
 })
+/* 17: …and the middle day of a longer leave, which is no first or last day of any record there is */
+describe('the middle day of a leave of three days refused', () => {
+  const three17 = () => { signInAs('saber'); expect(placeApproved([15, 16, 17].map(n => ({ personId: P, date: D(n) })), 'LL', { remarks: 'Trip' }).approved).toBe(3); expect(rules()).toEqual([]) }
+  const door = absenceDoor(), press = () => expect(setBidStates([{ personId: P, date: D(16) }], 'refused').decided).toBe(1)
+  afterEach(() => setAbsenceDoor(REAL ?? door!))
+  let REAL: ReturnType<typeof absenceDoor> = null
+  it('a bid stands for it: nothing found', () => { three17(); press(); expect(rules()).toEqual([]) })
+  it('no bid stands for it', () => {
+    three17(); const real = REAL = absenceDoor()!
+    setAbsenceDoor({ ...real, decideApproved: items => ({ ...real.removeApproved(items), whyOf: [] }) })
+    press(); expect(rules()).toContain(17)
+  })
+})
+/* 17: a refused bid that new leave takes the place of (D4069, D4098): the new leave's own line is no word of it */
+describe('leave filed on the Inputs page over a refused bid', () => {
+  const REPLACED = / replaced by new leave$/
+  it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([['told as it is', r => [r], []], ['the refused bid’s own line lost', r => (REPLACED.test(r.lbl) ? [] : [r]), [17]]])('%s', (_what, turn, want) => {
+    signInAs('saber'); expect(setCell(P, D(20), 'LL')).toBe(true); expect(setBidStates([{ personId: P, date: D(20) }], 'refused').decided).toBe(1); expect(rules()).toEqual([])
+    let told = 0
+    spoil(r => { if (REPLACED.test(r.lbl)) told++; return turn(r) })
+    expect(writeInputs(() => { INPUTS.push({ iid: 'm', type: 'LL', people: [{ p: P }], date: 'Jul 20', yr: 2026, allday: true, remarks: 'Trip' } as any) })).toBe(true)
+    expect(rules()).toEqual(want); expect(told, 'the app told it').toBe(1)
+  })
+})
 /* 5: a waiting bid's change of kind, and its Undo */
 describe('a waiting bid re-typed from LL to OL', () => {
   const bid = (by: 'saber' | 'ranger') => {
@@ -172,9 +196,29 @@ describe('a meeting of Hunter and Ranger, and one of ALL AVAIL and Ranger', () =
     save(r, {}, [HUNTER]); expect(rules()).toEqual(want)
     save(r, {}, [HUNTER, P]); expect(rules()).toEqual(want)
   })
+  /* (one of his own squadron stays: the meeting's own, that of the first named who stays, is owed it all the same) */
+  it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
+    ['told as it is', r => [r], []],
+    ['142, whose meeting it is, not told', r => (r.u === 'u142' ? [] : [r]), [16]],
+    ['149, whose man he is, not told', r => (r.u === 'u149' ? [] : [r]), [9, 16]],
+  ])('Ranger out of, and then into, a meeting of Hunter that also names 149’s Osprey: %s', (_what, turn, want) => {
+    const r = meeting([HUNTER, 'osp9', P]); spoil(x => (OUT.test(x.lbl) ? turn(x) : [x]))
+    save(r, {}, [HUNTER, 'osp9']); expect(rules()).toEqual(want)
+    save(r, {}, [HUNTER, 'osp9', P]); expect(rules()).toEqual(want)
+  })
+  it('Ranger out of a meeting of 149’s Osprey that also names Hunter: told in 142 too, which he did not choose', () => {
+    const r = meeting(['osp9', HUNTER, P]); spoil(x => [x, { ...x, u: 'u142' }])
+    save(r, {}, ['osp9', HUNTER]); expect(rules()).toEqual([4])
+  })
   it('Saber, 142’s own, out of a meeting that also names 149’s Osprey: told in 149 too, which he did not choose', () => {
     const r = meeting([HUNTER, 'stiff', 'osp9']); spoil(x => [x, { ...x, u: 'u149' }])
     save(r, {}, [HUNTER, 'osp9']); expect(rules()).toEqual([4])
+  })
+  /* (Hunter is 149's from the 18th: on the 17th the meeting is 142's by him, on the 20th it is not) */
+  it.each<[string, boolean, number[]]>([['told as it is', false, []], ['142 told that Ranger is out, though the meeting has no day of 142’s left', true, [4]]])('Ranger taken out as it moves off all of 142’s days: %s', (_what, spoiled, want) => {
+    const r = meeting([HUNTER, P]); on(17); signInAs('saber'); expect(moveMan(HUNTER, 'u149')).toMatchObject({ ok: true }); rules()
+    if (spoiled) spoil(x => (OUT.test(x.lbl) ? [x, { ...x, u: 'u142' }] : [x]))
+    save(r, { start: D(20), end: D(20) }, [HUNTER]); expect(rules()).toEqual(want)
   })
   it('one man’s input said to be about the whole', () => {
     const r = meeting([HUNTER]); spoil(x => [{ ...x, all: 1 }])
