@@ -326,6 +326,101 @@ describe('over every line of the lists', () => {
     /* nobody is left out, or the other words are none of a name's: as before */
     for (const [l, t] of [['VL/UR IN TIME 0800 || RU IN TIME 0900', '480,540'], ['VL/RU IN TIME 0800 + WX/NOTAMS', '480,480'], ['VL BFM IN TIME 0900', '540,'], ['VL AND CREW IN TIME 0900', '540,'], ['VL IN TIME 0900 + WX/NOTAMS', '540,'], ['VL WX/NOTAMS IN TIME 0900', '540,']] as const) expect(told(l.split(' || ')), l).toEqual([t])
   })
+  /* WHO A LIST LEAVES OUT, by one rule (the redesign of 24 Dec 26, docs/superpowers/briefs/2026-12-24-intime-redesign-left-out.md): each line with its in-times, then who is told he may be
+     left out. A part of the list that opens with a word the app does not know may be a formation mistyped or renamed; a mission, a duty, the crew, a day or a remark is none.
+     Four stand as they are, not as wanted: `VL, WX/NOTAMS, IN TIME`, `VL + SETTING UP` and `VL + OC` have a note not needed, and `VL BFM/RU ACM/GT SAT` leaves VL without the time, told */
+  it('whoever a list may leave out is told, whatever stands round the name; nobody else is', () => {
+    each(`
+@VL=12:40,RU=13:40
+VL/UR IN TIME 0800 => 0800 - RU?
+VL/UR BFM IN TIME 0800 => 0800 - RU?
+VL BFM/UR ACM IN TIME 0800 => 0800 - RU?
+VL 1/UR 1 IN TIME 0800 => 0800 - RU?
+VL 1 & UR 1 IN TIME 0800 => 0800 - RU?
+VL 1 AND UR 1 IN TIME 0800 => 0800 - RU?
+VL/UR WILL BE IN BY 0800 => 0800 - RU?
+VL + UR WILL BE IN BY 0800 => 0800 - RU?
+VL, UR WILL BE IN BY 0800 => 0800 - RU?
+VL AND UR BFM IN TIME 0800 => 0800 - RU?
+VL, UR BFM IN TIME 0800 => 0800 - RU?
+0800 VL, UR BFM => 0800 - RU?
+0800 VL, UR => 0800 - RU?
+0800 VL + UR => 0800 - RU?
+0800 UR + VL => 0800 - RU?
+VL LEAD/UR LEAD IN TIME 0800 => 0800 - RU?
+VL/UR LEAD IN TIME 0800 => 0800 - RU?
+VL/UR CREWS IN TIME 0800 => 0800 - RU?
+VL (4)/UR (2) IN TIME 0800 => 0800 - RU?
+VL X4/UR X2 IN TIME 0800 => 0800 - RU?
+VL 4-SHIP AND UR 2-SHIP IN TIME 0800 => 0800 - RU?
+VL/UR ARRIVE 0800 => 0800 - RU?
+VL NIGHT BFM/UR NIGHT ACM IN TIME 0800 => 0800 - RU?
+VL NIGHT BFM/UR ACM IN TIME 0800 => 0800 - RU?
+VL BFM/UR IN TIME 0800 => 0800 - RU?
+VL/UR TO DO WX, IN TIME 0800 => 0800 - RU?
+0800H: FIRST WAVE VL/UR IN TIME + WX/NOTAMS => 0800 - RU?
+0800H: FIRST WAVE VL/UR BFM IN TIME + WX/NOTAMS => 0800 - RU?
+0800H: FIRST WAVE VL BFM/UR ACM IN TIME + WX/NOTAMS => 0800 - RU?
+VL BFM IN TIME 0900 => 0900 -
+VL/WX IN TIME 0900 => 0900 -
+VL, WX/NOTAMS, IN TIME 0900 => 0900 - RU?
+VL AND CREW IN TIME 0900 => 0900 -
+VL + ALL CREWS IN TIME 0900 => 0900 -
+VL/CREW WILL BE IN BY 0900 => 0900 -
+MON, VL IN TIME 0900 => 0900 -
+FRI 25 DEC, VL IN TIME 0900 => 0900 -
+FIRST WAVE, VL IN TIME 0900 => 0900 -
+VL IN TIME 0900, BRIEF 1020 VL/SUPERVISOR => 0900 -
+VL IN TIME 0900, BRIEF 1020 VL + UR => 0900 -
+VL/UR IN TIME 0800 || RU IN TIME 0900 => 0800 0900
+VL/UR IN TIME 0800 || IN TIME 0900 => 0800 0900
+@TG=12:40,RU=13:40
+VL/RU IN TIME 0800 => - 0800 TG?
+VL/RU BFM IN TIME 0800 => - 0800 TG?
+0800 VL AND RU => - 0800 TG?
+@VL=12:40,RU=13:40,TG=14:40
+VL/UR/GT IN TIME 0800 => 0800 - - RU? TG?
+UR/GT/VL IN TIME 0800 => 0800 - - RU? TG?
+VL, UR AND GT IN TIME 0800 => 0800 - - RU? TG?
+VL/RU/GT IN TIME 0800 => 0800 0800 - TG?
+VL BFM/RU ACM/GT SAT IN TIME 0800 => - 0800 - VL? TG?
+VL/UR IN TIME 0800, TG IN TIME 0900 => 0800 - 0900 RU?
+VL IN TIME 0800, RU/GT BFM IN TIME 0900 => 0800 0900 - TG?
+@VL=12:40,=13:40
+VL/RU IN TIME 0800 => 0800 - WAVE?
+VL/RU BFM IN TIME 0800 => 0800 - WAVE?
+0800 VL AND RU => 0800 - WAVE?
+VL IN TIME 0800 => 0800 -
+VL AND CREW IN TIME 0800 => 0800 -
+VL/RU IN TIME 0800 || IN TIME 0900 => 0800 0900
+@VL=12:40,RU=13:40,=14:40
+VL/RU IN TIME 0800 => 0800 0800 -
+VL/RU/TG IN TIME 0800 => 0800 0800 - WAVE?
+VL/UR/TG IN TIME 0800 => 0800 - - RU? WAVE?
+@HAWK=12:40,VIPER=13:40
+HAWK/VIPR IN TIME 0800 => 0800 - VIPER?
+HAWK BFM/COBRA ACM IN TIME 0800 => 0800 - VIPER?
+HAWK AND EAGLE IN TIME 0800 => 0800 - VIPER?
+@VL=23:30,RU=00:30
+VL/UR BFM IN TIME 2000 => 2000 - RU?
+@VL=12:40,RU=13:40
+VL/UR NVG IN TIME 0800 => 0800 - RU?
+VL/UR MUST BE IN BY 0800 => 0800 - RU?
+VL AND SOF DUTY IN TIME 0900 => 0900 -
+VL + SETTING UP IN TIME 0900 => 0900 - RU?
+VL/BFM PHASE IN TIME 0900 => 0900 -
+VL AND OPS CREW IN TIME 0900 => 0900 -
+VL AND GROUND CREW IN TIME 0900 => 0900 -
+VL/ACM IN TIME 0900 => 0900 -
+NVG, VL IN TIME 0900 => 0900 -
+VL FCP/RCP IN TIME 0900 => 0900 -
+0900 VL, SNACKS PROVIDED => 0900 -
+VL + OC IN TIME 0900 => 0900 - RU?
+`, (l, want, fs) => {
+      const rows = boxes(l, fs), got = inTimes(rows, fs).map(t => t == null ? '-' : hhmm(t)), who = reportingIssuesForWave(wave(rows, fs)).filter(i => i.code !== 'REPORT_ORDER').map(i => (i.msg.split(':')[0] === 'WAVE 1' ? 'WAVE' : i.msg.split(':')[0]) + (i.code === 'REPORT_UNSURE' ? '?' : '!'))
+      expect([...got, ...who].join(' '), l).toBe(want)
+    })
+  })
   it('a formation with no callsign yet is named by its wave, never by nothing', () => {
     for (const fs of [[{ ...TWO[0]!, cs: '' }], [TWO[0]!, { ...TWO[1]!, cs: '' }]]) for (const l of ['IN TIME 10:00 CHANGED TO 09:00', '10:00 IN TIME, 09:00 ROOM OPENS', 'VL IN TIME 10:00, ROOM OPENS 09:00', 'IN TIME 04:00', 'IN TIME TBC', 'IN TIME 10:0'])
       expect(notes2([l], fs).filter(m => !/^[A-Z0-9]/.test(m)), l).toEqual([])

@@ -2,6 +2,7 @@
    tries at a time that are none, and the one reader of which time it gives, to whom. A wave's lines together — the box, the
    report, the sort, the notes — are engine/reporting.ts, which hands this file's doors on. Pure: reading writes nothing. */
 import { hm24 } from './time'
+import { MTYPE } from './waves'
 
 /* WHAT MAY STAND AGAINST A CLOCK: the line's start or end, a space or a mark — or the whole words IN TIME themselves, before
    it (owner D4317, 22 Dec 26: "if VL IN TIME0900. it should still count 0900 timing … or VL IN TIME09:00") or after it
@@ -1208,17 +1209,49 @@ function wavesOf(s:string,css:readonly string[],row:readonly Tok[]):Record<strin
    "BRIEF 1020 VL, RU IN TIME 1030, TG BRIEF 1020, IN TIME 0900" */
 const lentOf=(css:readonly string[],row:readonly Tok[],rs:readonly Reading[]):[string,number][]=>rs.flatMap(r=>r.clock==null||!r.firm||r.named||!r.targets.length?[]:css.filter(c=>!r.targets.includes(c)&&row.some(x=>isOwn(x)&&x.cs===c.toUpperCase())
   &&rs.every(x=>x.clock==null||!x.targets.includes(c)||(x.spoke.includes(c)&&later(x.clock,r.clock)))).map((c):[string,number]=>[c,r.clock!]));
-/* a word joined by a slash, a comma, an &, a + or AND to the name a time goes to, that is no formation of the wave: a slip for one, or a name changed since the line was typed
-   ("VL/UR IN TIME 0900", or "VL/RU IN TIME 0900" once VL is TG). The time stays the named one's; whoever has none is told of it (`doubtsOf`) */
-const joinedUnknown=(s:string,row:readonly Tok[],r:Reading)=>row.some((n,i)=>isOwn(n)&&r.targets.some(t=>t.toUpperCase()===n.cs)&&[-1,1].some(d=>{
-  const step=(k:number)=>{let j=k+d;while(/^(?:small|plus)$/.test(row[j]?.k??'')||row[j]?.half||(row[j]?.k==='stop'&&s[row[j]!.at]===','))j+=d;return j;}, j=step(i), w=row[j]; if(w?.k!=='word'||row[step(j)]?.k==='word')return false;
-  const x=s.slice(w.at,w.end); return !USUAL.test(x)&&!EVENTFUL.test(x)&&[PAIRED,PLUS,/^\s*,\s*$/].some(x=>x.test(between(s,n,w)));}));
+/* WHO A LIST LEAVES OUT (D4474). The names a time goes to stand in a list: the words round them, out to the next time, IN TIME, brief or full stop, parted by a slash, an &, AND, a + or
+   a comma. A part of it with no formation's name that opens with a word the app does not know stands where a name would: a slip for one, or a name changed since the line was typed
+   ("VL/UR BFM IN TIME 0900", "VL BFM/UR ACM IN TIME 0900", or "VL/RU IN TIME 0900" once VL is TG). So a shape nobody thought of is told, and only these are quiet:
+     1. a word that is no name's (`noName`);
+     2. words that run on from a name's own. After them a part needs a word more than they are, his mission not counted: "VL AD/UR SEAD", not "VL FCP/RCP" or "0900 VL TO DO WX, SLIDES";
+     3. a remark: past a comma or a +, words the app does not know after the first, but not straight before IN TIME or the time: "0900 VL, SNACKS PROVIDED", "MAIN HALL, VL IN TIME 0900",
+        not "0900 VL, UR BFM" or "VL, UR WILL BE IN BY 0900".
+   The time stays the named one's; whoever has none is told of it (`doubtsOf`) */
+const LIST=/^(?:[,/+]|AND|N|PLUS)$/i, LOOSE=/^(?:[,+]|PLUS)$/i, isMission=(w:string)=>!!MTYPE[w.toUpperCase()];
+/* the men who come with a formation, and words said of them; a count of jets; a day, whole (not THUNDER, as `HEADING` would); a wave */
+const MATES=/^(?:(?:AIR)?CREWS?|PILOTS?|WSOS?|LEAD|SPARES?|PAX|SUPERVISORS?|SDO|SXO|SOF|OPS|MAINT|GROUND|DUTY|STANDBY|ITS|THEIR|X\d+|(?:MON|TUES?|WED(?:NES)?|THU(?:RS?)?|FRI|SAT(?:UR)?|SUN)(?:DAY)?|[A-Z]+\s+WAVE)(?![A-Za-z0-9])/i;
+const noName=(s:string,x:Tok)=>{const w=s.slice(x.at,x.end), on=s.slice(x.at);return USUAL.test(w)||isMission(w)||EVENTFUL.test(w)||JOB.test(on)||MATES.test(on);};
+function joinedUnknown(s:string,row:readonly Tok[],r:Reading):boolean{
+  const t=r.time!, text=(x:Tok)=>s.slice(x.at,x.end), other=(x:Tok)=>x.k==='event'||(x.k==='time'&&x.end-x.at>2);   // a figure or two is a count: "VL 1 & UR 1"
+  const ends=(x:Tok)=>other(x)||x.k==='in'||x.k==='report'||(x.k==='stop'&&!/^[,/()[\]\u2013\u2014-]$/.test(text(x)));
+  /* the list beside his time, not a brief's further on: "VL IN TIME 0900, BRIEF 1020 VL/SUPERVISOR" */
+  const his=row.filter(n=>isOwn(n)&&r.targets.some(c=>c.toUpperCase()===n.cs)), near=his.filter(n=>!row.some(x=>other(x)&&x.at>=Math.min(n.end,t.end)&&x.end<=Math.max(n.at,t.at))), names=new Set(near.length?near:his);
+  for(let i=0;i<row.length;i++){
+    const from=i; while(row[i]&&!ends(row[i]!))i++;
+    const list=row.slice(from,i), nx=row[i], leads=!!nx&&(nx.k==='in'||nx.k==='report'||(nx.at<=t.at&&nx.end>=t.end)); if(!list.some(x=>names.has(x)))continue;
+    const parts:{by:string,xs:Tok[]}[]=[{by:'',xs:[]}];
+    list.forEach((x,k)=>{
+      const p=list[k-1]; if(LIST.test(text(x))){parts.push({by:text(x),xs:[]});return;}
+      if(p&&x.end-p.at>3&&/[/&]/.test(s.slice(p.end,x.at)))parts.push({by:'/',xs:[]});   // not "A/C"
+      parts.at(-1)!.xs.push(x);
+    });
+    let own=-1;   // the words since the last name; -1 before the first
+    for(const [k,{by,xs}] of parts.entries()){
+      const name=xs.map(x=>x.k).lastIndexOf('name'), ws=xs.slice(name+1).filter(x=>x.k==='word'), w=xs.find(x=>x.k==='word'||/^CREWS?$/i.test(text(x))), more=ws.filter(x=>!isMission(text(x))).length;
+      if(name<0&&w&&!noName(s,w)&&!NUMBERED.test(text(w))&&ws.length>own){
+        const joint=own<0?parts[k+1]?.by??'':by; if(!LOOSE.test(joint)||(leads&&own>=0)||ws.every(x=>x===w||noName(s,x)))return true;   // the joint on the name's side
+      }
+      own=name>=0?more:own<0?own:own+more;
+    }
+  }
+  return false;
+}
 function doubtsOf(s:string,css:readonly string[]):Doubt[]{
   const rs=readings(s,css), row=words(s,css), onward=onwardOf(s,css,row,rs), waves=wavesOf(s,css,row), alt:Record<string,number>={}, at=(c:string,t:number)=>{const k=c.toLowerCase();if(alt[k]==null||later(alt[k]!,t))alt[k]=t;};
   /* the wave's time by its words, and only a name that is not tied to it makes it one formation's: it may be anyone's who has none (`tied`) */
   const none=timesOf(rs,css); for(const r of rs)if(r.unsure&&r.clock!=null)css.forEach((c,i)=>{if(none[i]==null&&!r.targets.includes(c))at(c,r.clock!);});
   for(const [c,t] of lentOf(css,row,rs))at(c,t);
-  for(const r of rs)if(r.clock!=null&&r.named&&joinedUnknown(s,row,r))css.forEach((c,i)=>{if(none[i]==null)at(c,r.clock!);});
+  for(const r of rs)if(r.clock!=null&&joinedUnknown(s,row,r)){css.forEach((c,i)=>{if(none[i]==null)at(c,r.clock!);}); if(rs.every(x=>x.clock==null||x.targets.length))at('',r.clock);}   // '': one with no callsign yet
   const over=(c:LineClock)=>row.some(t=>t.old&&t.at<=c.at&&t.end>=c.end), clocks=lineClocks(s).filter(c=>c.min!=null&&!isNumber(s,c)), open=clocks.filter(c=>!plainEvent(s,css,c)&&!over(c)).map(c=>c.min!);
   const unheld=(r:Reading)=>r.clock!=null&&r.unheld?[r.clock]:[];
   if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(r=>({alt,spare:[],loose:unheld(r),open,past:{},onward,waves}));

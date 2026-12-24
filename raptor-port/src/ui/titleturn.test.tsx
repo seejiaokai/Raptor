@@ -88,6 +88,14 @@ describe('D4459 what each title does', () => {
     const said = pendItemWords(0, items[0]!); expect(said.from).toBe(label); expect(said.to).toMatch(new RegExp(`^${label}( · night)? · standalone$`))
     await click($('#undoBtn')); expect(dayPendingItems(0)).toEqual([])
   })
+  /* …and the way back, which no test held (the read of the mends, seat 2) */
+  it.each([['SC', 'sc'], ['AVALON', 'avalon'], ['BB', 'bb']])('a published %s wave of a name of his own, flying again under that name: standalone stands before the arrow alone', async (_, v) => {
+    await type(v); await type('ALERT'); await publish(); expect(dayPendingItems(0)).toEqual([])
+    await type('WAVE 1'); await type('ALERT'); expect(W().standalone).toBeFalsy()
+    const items = dayPendingItems(0); expect(items.length).toBe(1)
+    const said = pendItemWords(0, items[0]!); expect(said.from).toMatch(/^ALERT( · night)? · standalone$/); expect(said.to).toBe('ALERT')
+    await click($('#undoBtn')); await click($('#undoBtn')); expect(dayPendingItems(0)).toEqual([])
+  })
   it('a wave turned by another name says the two names, as before', async () => {
     await publish(); await type('sc'); const said = pendItemWords(0, dayPendingItems(0)[0]!); expect([said.from, said.to]).toEqual(['WAVE 1', 'SC'])
   })
