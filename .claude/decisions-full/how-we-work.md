@@ -1,7 +1,9 @@
 # Rulings — How we work: the full rows
 
-**Never loaded by itself — searched** (D390). Each row's one-line short form is in `.claude/rules/decisions/how-we-work.md`, which is what a
-chat loads. Open a ruling's full row before acting on its detail or asking him about it:
+**Never loaded by itself — searched** (D390). Each row's rule is stated in `.claude/rules/decisions/how-we-work.md`, which is what a
+chat loads, or, since D4500 (23 Dec 26), if it is needed only at one moment, in a section of
+`raptor-port/docs/how-we-work-when-needed.md`. Where a row's last cell names a section of the page and the rule is not
+there, find it by its number: `grep -n 'D3003' raptor-port/docs/how-we-work-when-needed.md`. Open a ruling's full row before acting on its detail or asking him about it:
 `grep -h '^| D149 |' .claude/decisions-full/*.md` (the shell — the Grep tool hides a long row). A mark on an older ruling
 (DECISIONS.md step 2) is written HERE, in its full row; `backlog-archive.mjs --rulings` then refreshes its short line's
 change tail. Newest first; each row keeps the date it was recorded.
