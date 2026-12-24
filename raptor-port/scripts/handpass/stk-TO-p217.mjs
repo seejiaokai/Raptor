@@ -36,7 +36,7 @@ await T.run('P2-17', async p => {
     const np = await p.context().newPage(); await np.setViewportSize({ width: 1200, height: 900 })
     await np.setContent(html.replace(/<head>/i, `<head><base href="${process.env.HP_URL}/">`), { waitUntil: 'load' }).catch(() => {}); await L.sleep(500)
     const shot = await pic(np, name); await np.close()
-    return { said: (await W.toasts(p)).join(' | '), n: text.length, rep: lines.filter(s => /IN TIME|RALLY|recognised|out of order/i.test(s)).slice(0, 8).join(' / '), hasBad: /25:70/.test(text), hasGood: /10:10 VL RALLY/.test(text), head: lines.slice(0, 6).join(' · '), monHasWarn: mon.some(s => /recognised clock|issues?\b/i.test(s)), shot } }
+    return { said: (await W.toasts(p)).join(' | '), n: text.length, rep: lines.filter(s => /IN TIME|RALLY|in-time found|out of order/i.test(s)).slice(0, 8).join(' / '), hasBad: /25:70/.test(text), hasGood: /10:10 VL RALLY/.test(text), head: lines.slice(0, 6).join(' · '), monHasWarn: mon.some(s => /no in-time found|issues?\b/i.test(s)), shot } }
   const csvRead = async () => { await T.toEdit(p); const b = p.locator('#exportSched:visible').first(); if (!(await b.count())) return { err: 'no CSV button on Edit Schedule' }
     const dl = p.waitForEvent('download', { timeout: 8000 }).catch(() => null); await b.click(); const d = await dl; await L.sleep(300)
     if (!d) return { err: 'the CSV button started no download' }
@@ -67,12 +67,12 @@ await T.run('P2-17', async p => {
   const pub1 = out0 ? await T.pubAL(p, DI) : await T.pubOrig(p, DI); const said1 = await W.toasts(p); const h1 = await T.head(p, DI)
   await W.showDay(p, DI); await T.itShow(p, 'week', DI, 0); const s1 = await pic(p, 'p217-1-published-with-amber-reporting-line')
   const ISSUED = h1.tag
-  const v1 = await viewRead(); await T.listShow(p, DI, /recognised clock/, '#vWeek'); const s1v = await pic(p, 'p217-1-view-issued')
+  const v1 = await viewRead(); await T.listShow(p, DI, /no in-time found/, '#vWeek'); const s1v = await pic(p, 'p217-1-view-issued')
   const c1 = await csvRead()
   judge('P2-17.1', `SETUP that the app allows: the four demo lines retyped in order (10:00 / 11:00 on wave 1, 17:00 / 16:40 on wave 2), a third line added to wave 1 and retyped "${BAD}" (the app cannot read a clock in it). Sign-offs + "${pub1.r.label}".`, [
-    ['the working copy carries one reporting line in its list', /recognised clock/.test(e1.rep), `under the lines "${e1.fb}" · list: ${e1.rep} · bar "${e1.bar}"`],
+    ['the working copy carries one reporting line in its list', /no in-time found/.test(e1.rep), `under the lines "${e1.fb}" · list: ${e1.rep} · bar "${e1.bar}"`],
     ['Monday is published with that reporting warning', !/DRAFT/i.test(h1.tag) && said1.some(s => /published/i.test(s)), `tag "${h1.tag}"; the app said: ${said1.join(' | ')}`],
-    ['View-only Sched shows the issued wording and the warning', v1.w1.includes(BAD) && /recognised clock/.test(v1.rep), `wave 1 reads "${v1.w1}" · list: ${v1.rep} · bar "${v1.bar}"`],
+    ['View-only Sched shows the issued wording and the warning', v1.w1.includes(BAD) && /no in-time found/.test(v1.rep), `wave 1 reads "${v1.w1}" · list: ${v1.rep} · bar "${v1.bar}"`],
   ], [s1, s1v])
 
   /* ---------- 2: correct the working copy, no amendment ---------- */
@@ -81,21 +81,21 @@ await T.run('P2-17', async p => {
   const e2 = await editRead(); await T.listShow(p, DI, /In-time \/ Rally|reporting/i); const s2l = await pic(p, 'p217-2-working-copy-list-after-correction'); await T.itShow(p, 'week', DI, 0); const s2 = await pic(p, 'p217-2-working-copy-corrected')
   row('P2-17.2h', 'the working copy after the correction, in full', `wave 1 "${e2.w1}" · under it "${e2.fb}" · list lines about reporting: ${e2.rep} · bar "${e2.bar}" · tag "${e2.tag}" · count "${e2.pend}" · button "${e2.alpub}" — before the correction: under the lines "${e1.fb}" · list ${e1.rep} · bar "${e1.bar}"`, 'INFO', [s2l])
   judge('P2-17.2', `The working copy corrected, NOT amended: wave 1's third line retyped "${GOOD}" + Tab.`, [
-    ['the working copy shows the corrected line, no reporting line in its list, and the day waits for an amendment', e2.w1.includes(GOOD) && !/recognised clock/.test(e2.rep) && /pending/i.test(e2.pend), `wave 1 "${e2.w1}" · under it "${e2.fb}" · list: ${e2.rep} · tag "${e2.tag}" · count "${e2.pend}" · button "${e2.alpub}"`],
+    ['the working copy shows the corrected line, no reporting line in its list, and the day waits for an amendment', e2.w1.includes(GOOD) && !/no in-time found/.test(e2.rep) && /pending/i.test(e2.pend), `wave 1 "${e2.w1}" · under it "${e2.fb}" · list: ${e2.rep} · tag "${e2.tag}" · count "${e2.pend}" · button "${e2.alpub}"`],
   ], [s2])
 
   /* ---------- 3: every reader, before the amendment ---------- */
-  const v2 = await viewRead(); await T.listShow(p, DI, /recognised clock/, '#vWeek'); const s3a = await pic(p, 'p217-3a-view-admin-before-amend')
+  const v2 = await viewRead(); await T.listShow(p, DI, /no in-time found/, '#vWeek'); const s3a = await pic(p, 'p217-3a-view-admin-before-amend')
   await T.reloadAs(p, 'm'); await L.sleep(400); await W.toastSpy(p)
-  const m2 = await viewRead(); await T.listShow(p, DI, /recognised clock/, '#vWeek'); const s3b = await pic(p, 'p217-3b-view-member-before-amend')
+  const m2 = await viewRead(); await T.listShow(p, DI, /no in-time found/, '#vWeek'); const s3b = await pic(p, 'p217-3b-view-member-before-amend')
   await T.reloadAs(p, 'a'); await L.sleep(400); await W.toastSpy(p)
   const lk2 = await lookRead(new RegExp(ISSUED.replace(/\s+/g, ' ?'), 'i'), 'p217-3c-issued-version-look')
   const pk2 = await peekRead('p217-3d-next-week-peek')
   const pr2 = await printRead('p217-3e-print-sheet-before-amend')
   const c2 = await csvRead()
   judge('P2-17.3', 'Every listed reader inspected with the correction pending: View-only Sched as the admin; as the member (reload, sign-in us); the issued version\'s read-only look from the day\'s version menu; the next-week peek (View-only Sched, week of 6 Jul); the printed sheet ("Export as PDF (print)" on Edit Schedule — the sheet the app hands the printer, read and re-drawn in a second tab for the picture); the CSV ("Export to Excel (CSV)" on Edit Schedule).', [
-    ['View-only Sched (admin) keeps the issued wording and warning', v2.w1.includes(BAD) && !v2.w1.includes(GOOD) && /recognised clock/.test(v2.rep), `tag "${v2.tag}" · wave 1 "${v2.w1}" · list: ${v2.rep}`],
-    ['View-only Sched (member) keeps the issued wording and warning', m2.w1.includes(BAD) && !m2.w1.includes(GOOD) && /recognised clock/.test(m2.rep), `tag "${m2.tag}" · wave 1 "${m2.w1}" · list: ${m2.rep}`],
+    ['View-only Sched (admin) keeps the issued wording and warning', v2.w1.includes(BAD) && !v2.w1.includes(GOOD) && /no in-time found/.test(v2.rep), `tag "${v2.tag}" · wave 1 "${v2.w1}" · list: ${v2.rep}`],
+    ['View-only Sched (member) keeps the issued wording and warning', m2.w1.includes(BAD) && !m2.w1.includes(GOOD) && /no in-time found/.test(m2.rep), `tag "${m2.tag}" · wave 1 "${m2.w1}" · list: ${m2.rep}`],
     ['the issued version\'s look keeps its wording and is read-only', !lk2.err && lk2.w1.includes(BAD) && !lk2.w1.includes(GOOD) && lk2.editable === 0, lk2.err || `"${lk2.label}" (menu: ${lk2.versions}) · bar "${lk2.bar}" · wave 1 "${lk2.w1}" · its warning bar "${lk2.warn}" · boxes open for typing: ${lk2.editable}`],
     ['the next-week peek shows no pending wording', !pk2.err && !pk2.hasGood, pk2.err || `"${pk2.head}…" · any reporting line shown: ${pk2.hasIn ? 'yes' : 'none'} · "25:70" shown: ${pk2.hasBad} · "10:10" shown: ${pk2.hasGood} · warning lines shown: ${pk2.warn} · ${pk2.wave1}`],
     ['the printed sheet shows no pending wording', !pr2.err && !pr2.hasGood, pr2.err ? pr2.err + ' ' + (pr2.said || '') : `the app said "${pr2.said}" · sheet ${pr2.n} characters, begins "${pr2.head}" · reporting lines on it: ${pr2.rep || 'NONE'} · "25:70" on it: ${pr2.hasBad} · "10:10 VL RALLY" on it: ${pr2.hasGood}`],
@@ -116,7 +116,7 @@ await T.run('P2-17', async p => {
   const m4 = await viewRead(); const s4d = await pic(p, 'p217-4d-view-member-after-amend')
   judge('P2-17.4', `Then amend: the four sign-offs (${Object.values(al.s).join(', ')}) + "${al.r.label || 'Publish AL'}"${al.r.pressed ? '' : ' (' + al.r.why + ')'}. The readers again.`, [
     ['the amendment goes out', al.r.pressed && h4.tag !== ISSUED && !/pending/i.test(h4.pending || ''), `tag "${ISSUED}" → "${h4.tag}", count "${h4.pending}"; the app said: ${said4.join(' | ') || '(nothing)'}`],
-    ['View-only Sched (admin, then member) now shows the corrected wording and no reporting line', v4.w1.includes(GOOD) && !/recognised clock/.test(v4.rep) && m4.w1.includes(GOOD) && !/recognised clock/.test(m4.rep), `admin: tag "${v4.tag}" · "${v4.w1}" · list ${v4.rep} || member: tag "${m4.tag}" · "${m4.w1}" · list ${m4.rep}`],
+    ['View-only Sched (admin, then member) now shows the corrected wording and no reporting line', v4.w1.includes(GOOD) && !/no in-time found/.test(v4.rep) && m4.w1.includes(GOOD) && !/no in-time found/.test(m4.rep), `admin: tag "${v4.tag}" · "${v4.w1}" · list ${v4.rep} || member: tag "${m4.tag}" · "${m4.w1}" · list ${m4.rep}`],
     ['EXPECTED: the historical preview retains its version — the older version\'s look still reads the old wording', !lkOld.err && lkOld.w1.includes(BAD) && !lkOld.w1.includes(GOOD), lkOld.err || `"${lkOld.label}" (menu: ${lkOld.versions}) · bar "${lkOld.bar}" · wave 1 "${lkOld.w1}" · its warning bar "${lkOld.warn}"`],
     ['the CSV is still the same file (it carries no reporting lines; nothing else changed)', !c4.err && c4.id === c1.id, c4.err || `${c1.id} → ${c4.id} · ${c4.n} rows`],
   ], [s4, s4a, lkOld.shot, pr4.shot, s4d].filter(Boolean))

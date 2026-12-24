@@ -438,6 +438,10 @@ export type Wave = {
   kind?: SaKind
   /** Whole wave exempt from cross-checks (AVALON / BB) — engine. */
   noconf?: boolean
+  /** A night wave turned into a standby kind by a title typed on Edit Schedule or picked on the board, so the title typed
+   *  back makes it a night wave again (D4459) — screen (`ui/turnwave.ts`); gone once it flies again. No page shows it, so
+   *  it is no part of what goes out (`restore.ts dayKeys`). */
+  wasNight?: true
   /** Stable row id — engine (rowids.ts); minted before the first baseline, never printed, optional only in a seed literal. */
   rid?: string
 }

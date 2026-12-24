@@ -162,3 +162,18 @@ for (const [w, h] of [[390, 844], [375, 667]] as const) {
     } finally { await context.close() }
   })
 }
+
+/* a BB or AVALON wave's label (owner D4475, 24 Dec 26): it ran off a phone's screen */
+for (const [where, width, words] of [['a phone', 402, 'STANDALONE'], ['a desktop', 1536, 'STANDALONE · AVAILABILITY, CURRENCY AND SEAT CHECKS ONLY']] as const) {
+  test(`${where}: a BB wave's label reads "${words}", on one row with the wave's title (D4475)`, async ({ browser, baseURL }) => {
+    const { context, page } = await phone(browser, baseURL, width, 874)
+    try {
+      await go(page, 'editsched')
+      const title = page.locator('#eWeek [data-txt="wl:0.0"]:visible').first()
+      await title.scrollIntoViewIfNeeded(); await title.tap(); await page.keyboard.press('Control+A'); await page.keyboard.type('BB'); await page.keyboard.press('Enter')
+      const tag = page.locator('#eWeek .go:has([data-txt="wl:0.0"]) .satag').first(); await tag.waitFor()
+      const seen = await tag.evaluate(e => { const r = e.getBoundingClientRect(), t = e.closest('.go')!.querySelector('[data-txt="wl:0.0"]')!.getBoundingClientRect(); return { words: (e as HTMLElement).innerText.trim(), row: r.top < t.bottom && r.bottom > t.top, in: r.right <= e.closest('.go')!.getBoundingClientRect().right } })
+      expect(seen).toEqual({ words, row: true, in: true })
+    } finally { await context.close() }
+  })
+}
