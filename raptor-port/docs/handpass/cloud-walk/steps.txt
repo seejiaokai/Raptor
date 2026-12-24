@@ -1,0 +1,944 @@
+== W5b-1-864-top300 == lib v1 2026-12-24T22:45:41.914Z
+w5day v1 keep v1
+chip: Open for bidding 15 Jul – 31 Jul | Ranger 21 Jul before:  {}
+page at [320,2124] cell in sight true
+window {"l":488,"t":198.1,"b":850,"w":560} lists [] box {"l":501,"t":274.1,"b":320.1,"w":336} caret 61
+  a-above BEFORE page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  a-above ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":245.1,"b":356.9,"w":300}" page 320 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  a-above KEPT page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX top=BOX foot=BOX caret=61 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  a-above LETTER lands at the caret: true; box 274.1..320.1 mid=BOX page 320
+  a-above => as the rule says
+  (b) at the list's top the box is {"l":501,"t":274.1,"b":320.1,"w":336} window {"l":488,"t":198.1,"b":850,"w":560} in sight true -> below the foot is NOT reachable in this window
+  c-insight BEFORE page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX foot=BOX IN SIGHT: true
+  c-insight ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":245.1,"b":356.9,"w":300}" page 320 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  c-insight KEPT page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX top=BOX foot=BOX caret=62 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  c-insight LETTER lands at the caret: true; box 274.1..320.1 mid=BOX page 320
+  c-insight => as the rule says
+  outside BEFORE page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  outside at 768,158
+  outside ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":245.1,"b":356.9,"w":300}" page 320 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  outside KEPT page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX top=BOX foot=BOX caret=63 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  outside LETTER lands at the caret: true; box 274.1..320.1 mid=BOX page 320
+  outside => as the rule says
+  sqn BEFORE page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  squadron button in sight false DIV#.sheetscrim
+  sqn ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":245.1,"b":356.9,"w":300}" page 320 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn KEPT page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX top=BOX foot=BOX caret=64 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  sqn LETTER lands at the caret: true; box 274.1..320.1 mid=BOX page 320
+  sqn => as the rule says
+  esc BEFORE page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  esc ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":245.1,"b":356.9,"w":300}" page 320 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  esc KEPT page 320 win {"l":488,"t":198.1,"b":850,"w":560} lists [] box 274.1..320.1 mid=BOX top=BOX foot=BOX caret=65 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  esc LETTER lands at the caret: true; box 274.1..320.1 mid=BOX page 320
+  esc => as the rule says
+  asked: ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{\"l\":735,\"t\":245.1,\"b\":356.9,\"w\":300}"]
+window gone: true page 320 keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+SAVED after reload: bane  {} | Blade 8 Jul LL {} | the box now reads ["",true]
+
+== W5a-1-667 == lib v1 2026-12-24T22:45:41.917Z
+w5day v1 keep v1
+chip: Open 15 Jul – 31 Jul | Ranger 21 Jul before:  {}
+page at [202,1488] cell in sight true
+window {"l":12,"t":58,"b":653,"w":378} lists [{"n":"bid-picker","top":0,"max":73,"rect":{"l":12,"t":58,"b":653,"w":378}}] box {"l":25,"t":134,"b":196,"w":156} caret 35
+  a-above BEFORE page 202 win {"l":12,"t":58,"b":653,"w":378} lists ["bid-picker 73/73"] box 61..123 mid=DIV#.bidsheet-hd foot=BOX IN SIGHT: false
+  a-above ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":95,"b":214.7,"w":300}" page 202 lists [73] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  a-above KEPT page 202 win {"l":12,"t":58,"b":653,"w":378} lists ["bid-picker 29/73"] box 105..167 mid=BOX top=BOX foot=BOX caret=35 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  a-above LETTER lands at the caret: true; box 105..167 mid=BOX page 202
+  a-above => as the rule says
+  (b) at the list's top the box is {"l":25,"t":134,"b":196,"w":156} window {"l":12,"t":58,"b":653,"w":378} in sight true -> below the foot is NOT reachable in this window
+  c-insight BEFORE page 202 win {"l":12,"t":58,"b":653,"w":378} lists ["bid-picker 0/73"] box 134..196 mid=BOX foot=BOX IN SIGHT: true
+  c-insight ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":105,"b":224.7,"w":300}" page 202 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  c-insight KEPT page 202 win {"l":12,"t":58,"b":653,"w":378} lists ["bid-picker 0/73"] box 134..196 mid=BOX top=BOX foot=BOX caret=36 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  c-insight LETTER lands at the caret: true; box 134..196 mid=BOX page 202
+  c-insight => as the rule says
+  outside BEFORE page 202 win {"l":12,"t":58,"b":653,"w":378} lists ["bid-picker 73/73"] box 61..123 mid=DIV#.bidsheet-hd foot=BOX IN SIGHT: false
+  outside at 6,660
+  outside ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":95,"b":214.7,"w":300}" page 202 lists [73] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  outside KEPT page 202 win {"l":12,"t":58,"b":653,"w":378} lists ["bid-picker 29/73"] box 105..167 mid=BOX top=BOX foot=BOX caret=37 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  outside LETTER lands at the caret: true; box 105..183 mid=BOX page 202
+  outside => as the rule says
+  sqn BEFORE page 202 win {"l":12,"t":58,"b":653,"w":378} lists ["bid-picker 89/89"] box 45..123 mid=DIV#.bidsheet-hd foot=BOX IN SIGHT: false
+  squadron button in sight true 
+  sqn ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":54,"t":46.3,"b":166,"w":300}" page 202 lists [89] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn KEPT page 202 win {"l":12,"t":58,"b":653,"w":378} lists ["bid-picker 29/89"] box 105..183 mid=BOX top=BOX foot=BOX caret=38 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  sqn LETTER lands at the caret: true; box 105..183 mid=BOX page 202
+  sqn => as the rule says
+  asked: ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{\"l\":77,\"t\":95,\"b\":214.7,\"w\":300}"]
+window gone: true page 202 keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+SAVED after reload: bane  {} | Blade 8 Jul LL {} | the box now reads ["",true]
+
+== W5a-1-874 == lib v1 2026-12-24T22:45:41.915Z
+w5day v1 keep v1
+chip: Open 15 Jul – 31 Jul | Ranger 21 Jul before:  {}
+page at [0,1488] cell in sight true
+window {"l":12,"t":192.1,"b":860,"w":378} lists [] box {"l":25,"t":268.1,"b":330.1,"w":156} caret 35
+  a-above BEFORE page 0 win {"l":12,"t":192.1,"b":860,"w":378} lists [] box 268.1..330.1 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  a-above ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":239.1,"b":358.9,"w":300}" page 0 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  a-above KEPT page 0 win {"l":12,"t":192.1,"b":860,"w":378} lists [] box 268.1..330.1 mid=BOX top=BOX foot=BOX caret=35 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  a-above LETTER lands at the caret: true; box 268.1..330.1 mid=BOX page 0
+  a-above => as the rule says
+  (b) at the list's top the box is {"l":25,"t":268.1,"b":330.1,"w":156} window {"l":12,"t":192.1,"b":860,"w":378} in sight true -> below the foot is NOT reachable in this window
+  c-insight BEFORE page 0 win {"l":12,"t":192.1,"b":860,"w":378} lists [] box 268.1..330.1 mid=BOX foot=BOX IN SIGHT: true
+  c-insight ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":239.1,"b":358.9,"w":300}" page 0 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  c-insight KEPT page 0 win {"l":12,"t":192.1,"b":860,"w":378} lists [] box 268.1..330.1 mid=BOX top=BOX foot=BOX caret=36 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  c-insight LETTER lands at the caret: true; box 268.1..330.1 mid=BOX page 0
+  c-insight => as the rule says
+  outside BEFORE page 0 win {"l":12,"t":192.1,"b":860,"w":378} lists [] box 268.1..330.1 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  outside at 201,152
+  outside ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":239.1,"b":358.9,"w":300}" page 0 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  outside KEPT page 0 win {"l":12,"t":192.1,"b":860,"w":378} lists [] box 268.1..330.1 mid=BOX top=BOX foot=BOX caret=37 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  outside LETTER lands at the caret: true; box 252.1..330.1 mid=BOX page 0
+  outside => as the rule says
+  sqn BEFORE page 0 win {"l":12,"t":176.1,"b":860,"w":378} lists [] box 252.1..330.1 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  squadron button in sight true 
+  sqn ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":54,"t":46.3,"b":166,"w":300}" page 0 lists [] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn KEPT page 0 win {"l":12,"t":176.1,"b":860,"w":378} lists [] box 252.1..330.1 mid=BOX top=BOX foot=BOX caret=38 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  sqn LETTER lands at the caret: true; box 252.1..330.1 mid=BOX page 0
+  sqn => as the rule says
+  asked: ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{\"l\":77,\"t\":223.1,\"b\":342.9,\"w\":300}"]
+window gone: true page 0 keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+SAVED after reload: bane  {} | Blade 8 Jul LL {} | the box now reads ["",true]
+
+== W5a-1-874-mid-files12 == lib v1 2026-12-24T22:48:35.444Z
+w5day v2 keep v1
+chip: Open 15 Jul – 31 Jul | Ranger 21 Jul before:  {}
+page at [0,1503] Ranger's cell in sight true
+window {"l":12,"t":58,"b":860,"w":378} lists [{"n":"bid-picker","top":0,"max":14,"rect":{"l":12,"t":58,"b":860,"w":378}}] box {"l":25,"t":134,"b":196,"w":266} caret 60
+  a-above BEFORE page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 14/14"] box 120..182 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  a-above ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":95,"b":214.7,"w":300}" page 0 lists [14] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  a-above KEPT page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 14/14"] box 120..182 mid=BOX top=BOX foot=BOX caret=60 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  a-above LETTER lands at the caret: true; box 134..196 mid=BOX page 0
+  a-above => as the rule says
+  (b) with the list at its top the box is at {"l":25,"t":134,"b":196,"w":266} in the window {"l":12,"t":58,"b":860,"w":378} -> below the foot is NOT reachable in this window
+  c-insight BEFORE page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 0/14"] box 134..196 mid=BOX foot=BOX IN SIGHT: true
+  c-insight ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":105,"b":224.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  c-insight KEPT page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 0/14"] box 134..196 mid=BOX top=BOX foot=BOX caret=61 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  c-insight LETTER lands at the caret: true; box 134..196 mid=BOX page 0
+  c-insight => as the rule says
+  outside BEFORE page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 14/14"] box 120..182 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  outside at 6,867
+  outside ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":95,"b":214.7,"w":300}" page 0 lists [14] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  outside KEPT page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 14/14"] box 120..182 mid=BOX top=BOX foot=BOX caret=62 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  outside LETTER lands at the caret: true; box 134..196 mid=BOX page 0
+  outside => as the rule says
+  sqn BEFORE page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 14/14"] box 120..182 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  squadron button in sight true 
+  squadron list open: false
+  sqn ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":54,"t":46.3,"b":166,"w":300}" page 0 lists [14] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn KEPT page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 14/14"] box 120..182 mid=BOX top=BOX foot=BOX caret=63 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  sqn LETTER lands at the caret: true; box 134..196 mid=BOX page 0
+  sqn => as the rule says
+  tick, range, words, files as they stand: [false,"true","Dentist first line of the note second line of the note thirxzzzzd line of the note last line",12]
+  asked: ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{\"l\":77,\"t\":105,\"b\":224.7,\"w\":300}"]
+window gone: true page 0 keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  now in Squadron 149 — pick a squadron's schedule | window up false | card up false
+SAVED after reload: bane  {} | Blade 8 Jul LL {} | the box now reads [true,"false","",0]
+
+== W5b-1-864-foot-files60 == lib v1 2026-12-24T22:48:35.436Z
+w5day v2 keep v1
+chip: Open for bidding 15 Jul – 31 Jul | Ranger 21 Jul before:  {}
+page at [1260,2124] Ranger's cell in sight false
+  Ranger is off the screen with the page here: used the empty day of ammo
+window {"l":488,"t":58,"b":850,"w":560} lists [{"n":"bid-picker","top":0,"max":232,"rect":{"l":488,"t":58,"b":850,"w":560}}] box {"l":501,"t":134,"b":180,"w":448} caret 87
+  a-above BEFORE page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 232/232"] box -98..-52 mid=off screen foot=off screen IN SIGHT: false
+  a-above ASKED "Discard what you typed? Cinder, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 1260 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  a-above KEPT page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=87 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  a-above LETTER lands at the caret: true; box 134..180 mid=BOX page 1260
+  a-above => as the rule says
+  (b) with the list at its top the box is at {"l":501,"t":134,"b":180,"w":448} in the window {"l":488,"t":58,"b":850,"w":560} -> below the foot is NOT reachable in this window
+  c-insight BEFORE page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX foot=BOX IN SIGHT: true
+  c-insight ASKED "Discard what you typed? Cinder, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 1260 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  c-insight KEPT page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=88 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  c-insight LETTER lands at the caret: true; box 134..180 mid=BOX page 1260
+  c-insight => as the rule says
+  outside BEFORE page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 232/232"] box -98..-52 mid=off screen foot=off screen IN SIGHT: false
+  outside at 428,158
+  outside ASKED "Discard what you typed? Cinder, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 1260 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  outside KEPT page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=89 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  outside LETTER lands at the caret: true; box 134..180 mid=BOX page 1260
+  outside => as the rule says
+  sqn BEFORE page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 232/232"] box -98..-52 mid=off screen foot=off screen IN SIGHT: false
+  squadron button in sight false DIV#.sheetscrim
+  squadron list open: false
+  sqn ASKED "Discard what you typed? Cinder, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 1260 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn KEPT page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=90 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  sqn LETTER lands at the caret: true; box 134..180 mid=BOX page 1260
+  sqn => as the rule says
+  esc BEFORE page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 232/232"] box -98..-52 mid=off screen foot=off screen IN SIGHT: false
+  esc ASKED "Discard what you typed? Cinder, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 1260 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  esc KEPT page 1260 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=91 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  esc LETTER lands at the caret: true; box 134..180 mid=BOX page 1260
+  esc => as the rule says
+  tick, range, words, files as they stand: [false,"true","Dentist first line of the note second line of the note third line of the note last linxzzzzze",60]
+  asked: ["Discard what you typed? Cinder, Tue 21 Jul Discard Keep editing @{\"l\":735,\"t\":105,\"b\":216.7,\"w\":300}"]
+window gone: true page 1260 keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  now in Squadron 149 — pick a squadron's schedule | window up false | card up false
+SAVED after reload: ammo  {} | Blade 8 Jul LL {} | the box now reads [true,"false","",0]
+
+== W5b-1-864-top300-files60 == lib v1 2026-12-24T22:48:35.434Z
+w5day v2 keep v1
+chip: Open for bidding 15 Jul – 31 Jul | Ranger 21 Jul before:  {}
+page at [320,2124] Ranger's cell in sight true
+window {"l":488,"t":58,"b":850,"w":560} lists [{"n":"bid-picker","top":0,"max":232,"rect":{"l":488,"t":58,"b":850,"w":560}}] box {"l":501,"t":134,"b":180,"w":448} caret 87
+  a-above BEFORE page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 232/232"] box -98..-52 mid=off screen foot=off screen IN SIGHT: false
+  a-above ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 320 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  a-above KEPT page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=87 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  a-above LETTER lands at the caret: true; box 134..180 mid=BOX page 320
+  a-above => as the rule says
+  (b) with the list at its top the box is at {"l":501,"t":134,"b":180,"w":448} in the window {"l":488,"t":58,"b":850,"w":560} -> below the foot is NOT reachable in this window
+  c-insight BEFORE page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX foot=BOX IN SIGHT: true
+  c-insight ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 320 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  c-insight KEPT page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=88 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  c-insight LETTER lands at the caret: true; box 134..180 mid=BOX page 320
+  c-insight => as the rule says
+  outside BEFORE page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 232/232"] box -98..-52 mid=off screen foot=off screen IN SIGHT: false
+  outside at 428,158
+  outside ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 320 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  outside KEPT page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=89 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  outside LETTER lands at the caret: true; box 134..180 mid=BOX page 320
+  outside => as the rule says
+  sqn BEFORE page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 232/232"] box -98..-52 mid=off screen foot=off screen IN SIGHT: false
+  squadron button in sight false DIV#.sheetscrim
+  squadron list open: false
+  sqn ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 320 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn KEPT page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=90 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  sqn LETTER lands at the caret: true; box 134..180 mid=BOX page 320
+  sqn => as the rule says
+  esc BEFORE page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 232/232"] box -98..-52 mid=off screen foot=off screen IN SIGHT: false
+  esc ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":735,"t":105,"b":216.7,"w":300}" page 320 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  esc KEPT page 320 win {"l":488,"t":58,"b":850,"w":560} lists ["bid-picker 0/232"] box 134..180 mid=BOX top=BOX foot=BOX caret=91 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  esc LETTER lands at the caret: true; box 134..180 mid=BOX page 320
+  esc => as the rule says
+  tick, range, words, files as they stand: [false,"true","Dentist first line of the note second line of the note third line of the note last linxzzzzze",60]
+  asked: ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{\"l\":735,\"t\":105,\"b\":216.7,\"w\":300}"]
+window gone: true page 320 keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  now in Squadron 149 — pick a squadron's schedule | window up false | card up false
+SAVED after reload: bane  {} | Blade 8 Jul LL {} | the box now reads [true,"false","",0]
+
+== W5a-1-874-mid-files45 == lib v1 2026-12-24T22:49:47.751Z
+w5day v2 keep v1
+chip: Open 15 Jul – 31 Jul | Ranger 21 Jul before:  {}
+page at [0,1503] Ranger's cell in sight true
+window {"l":12,"t":58,"b":860,"w":378} lists [{"n":"bid-picker","top":0,"max":322,"rect":{"l":12,"t":58,"b":860,"w":378}}] box {"l":25,"t":134,"b":196,"w":266} caret 60
+  a-above BEFORE page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 322/322"] box -188..-126 mid=off screen foot=off screen IN SIGHT: false
+  a-above ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":105,"b":224.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  a-above KEPT page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 0/322"] box 134..196 mid=BOX top=BOX foot=BOX caret=60 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  a-above LETTER lands at the caret: true; box 134..196 mid=BOX page 0
+  a-above => as the rule says
+  (b) with the list at its top the box is at {"l":25,"t":134,"b":196,"w":266} in the window {"l":12,"t":58,"b":860,"w":378} -> below the foot is NOT reachable in this window
+  c-insight BEFORE page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 0/322"] box 134..196 mid=BOX foot=BOX IN SIGHT: true
+  c-insight ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":105,"b":224.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  c-insight KEPT page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 0/322"] box 134..196 mid=BOX top=BOX foot=BOX caret=61 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  c-insight LETTER lands at the caret: true; box 134..196 mid=BOX page 0
+  c-insight => as the rule says
+  outside BEFORE page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 322/322"] box -188..-126 mid=off screen foot=off screen IN SIGHT: false
+  outside at 6,867
+  outside ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":77,"t":105,"b":224.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  outside KEPT page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 0/322"] box 134..196 mid=BOX top=BOX foot=BOX caret=62 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  outside LETTER lands at the caret: true; box 134..196 mid=BOX page 0
+  outside => as the rule says
+  sqn BEFORE page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 322/322"] box -188..-126 mid=off screen foot=off screen IN SIGHT: false
+  squadron button in sight true 
+  squadron list open: false
+  sqn ASKED "Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{"l":54,"t":46.3,"b":166,"w":300}" page 0 lists [322] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn KEPT page 0 win {"l":12,"t":58,"b":860,"w":378} lists ["bid-picker 29/322"] box 105..167 mid=BOX top=BOX foot=BOX caret=63 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  sqn LETTER lands at the caret: true; box 105..167 mid=BOX page 0
+  sqn => as the rule says
+  tick, range, words, files as they stand: [false,"true","Dentist first line of the note second line of the note thirxzzzzd line of the note last line",45]
+  asked: ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing @{\"l\":77,\"t\":95,\"b\":214.7,\"w\":300}"]
+window gone: true page 0 keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  now in Squadron 149 — pick a squadron's schedule | window up false | card up false
+SAVED after reload: bane  {} | Blade 8 Jul LL {} | the box now reads [true,"false","",0]
+
+== W5b-3-864-xbadge == lib v1 2026-12-24T22:51:44.275Z
+w5input v1 keep v1
+app date Wed Jul 15 2026 | inputs in the list at the start: 12
+people: 4 picked
+  x-below BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen foot=off screen IN SIGHT: false
+  x-below: NO CARD CAME; missing -
+  x-below clear above the button row: false (1152 / 790); menus open: {"sqnList":false,"drawer":false}
+  stopped: the state is lost
+
+== W5a-3-874-x == lib v1 2026-12-24T22:51:44.278Z
+w5input v1 keep v1
+app date Wed Jul 15 2026 | inputs in the list at the start: 12
+people: 4 picked
+  x-below BEFORE page 0 win {"l":12,"t":12,"b":862,"w":378} lists ["win-body 0/955"] box 1325..1359 mid=off screen foot=off screen IN SIGHT: false
+  x-below: NO CARD CAME; missing -
+  x-below clear above the button row: false (1359 / 811); menus open: {"sqnList":false,"drawer":false}
+  stopped: the state is lost
+
+== W5b-3-864-sqnlogout == lib v1 2026-12-24T22:51:44.282Z
+w5input v1 keep v1
+app date Wed Jul 15 2026 | inputs in the list at the start: 12
+people: 4 picked
+  sqn-below BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen foot=off screen IN SIGHT: false
+  sqn-below ASKED "Discard what you typed? New input Discard Keep editing @{"l":25,"t":183,"b":294.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn-below KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 387/768"] box 730.6..764.6 mid=BOX top=BOX foot=BOX caret=28 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  sqn-below LETTER lands at the caret: true; box 730.6..764.6 mid=BOX page 0
+  sqn-below => as the rule says
+  sqn-below clear above the button row: true (765 / 790); menus open: {"sqnList":false,"drawer":false}
+  sqn-half BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  sqn-half ASKED "Discard what you typed? New input Discard Keep editing @{"l":25,"t":183,"b":294.7,"w":300}" page 0 lists [345] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn-half KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 387/768"] box 730.6..764.6 mid=BOX top=BOX foot=BOX caret=29 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  sqn-half LETTER lands at the caret: true; box 730.6..764.6 mid=BOX page 0
+  sqn-half => as the rule says
+  sqn-half clear above the button row: true (765 / 790); menus open: {"sqnList":false,"drawer":false}
+  sqn-insight BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX foot=BOX IN SIGHT: true
+  sqn-insight ASKED "Discard what you typed? New input Discard Keep editing @{"l":25,"t":183,"b":294.7,"w":300}" page 0 lists [669] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  sqn-insight KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX top=BOX foot=BOX caret=30 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  sqn-insight LETTER lands at the caret: true; box 448.6..482.6 mid=BOX page 0
+  sqn-insight => as the rule says
+  sqn-insight clear above the button row: true (483 / 790); menus open: {"sqnList":false,"drawer":false}
+  logout-below BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen foot=off screen IN SIGHT: false
+  logout-below ASKED "Discard what you typed? New input Discard Keep editing @{"l":1081,"t":51,"b":162.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  logout-below KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 387/768"] box 730.6..764.6 mid=BOX top=BOX foot=BOX caret=31 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  logout-below LETTER lands at the caret: true; box 730.6..764.6 mid=BOX page 0
+  logout-below => as the rule says
+  logout-below clear above the button row: true (765 / 790); menus open: {"sqnList":false,"drawer":false}
+  logout-half BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  logout-half ASKED "Discard what you typed? New input Discard Keep editing @{"l":1081,"t":51,"b":162.7,"w":300}" page 0 lists [345] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  logout-half KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 387/768"] box 730.6..764.6 mid=BOX top=BOX foot=BOX caret=32 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  logout-half LETTER lands at the caret: true; box 730.6..764.6 mid=BOX page 0
+  logout-half => as the rule says
+  logout-half clear above the button row: true (765 / 790); menus open: {"sqnList":false,"drawer":false}
+  logout-insight BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX foot=BOX IN SIGHT: true
+  logout-insight ASKED "Discard what you typed? New input Discard Keep editing @{"l":1081,"t":51,"b":162.7,"w":300}" page 0 lists [669] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  logout-insight KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX top=BOX foot=BOX caret=33 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  logout-insight LETTER lands at the caret: true; box 448.6..482.6 mid=BOX page 0
+  logout-insight => as the rule says
+  logout-insight clear above the button row: true (483 / 790); menus open: {"sqnList":false,"drawer":false}
+  asked: ["Discard what you typed? New input Discard Keep editing @{\"l\":1081,\"t\":51,\"b\":162.7,\"w\":300}"]
+window gone: true | sign-in card true | squadron 
+SAVED after reload: Squadron 142 — pick a squadron's schedule | inputs in the list: 12 | the typed words anywhere: false
+
+== W5a-3-874-dsqndmemberdlogout == lib v1 2026-12-24T22:52:19.779Z
+w5input v1 keep v1
+app date Wed Jul 15 2026 | inputs in the list at the start: 12
+people: 4 picked
+RECORD the menu button before the window is drawn down: {"found":true,"x":30,"y":24,"ok":false,"top":9,"bottom":39,"left":14,"right":46,"over":"DIV#.win-bar"}
+RECORD the menu button after: {"found":true,"x":30,"y":24,"ok":true,"top":9,"bottom":39,"left":14,"right":46,"over":null} keys INPUT#inpEditRmk "Remarks" caret=28/29
+  dsqn-below BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 0/1263"] box 1640.6..1674.6 mid=off screen foot=off screen IN SIGHT: false
+  dsqn-below ASKED "Discard what you typed? New input Discard Keep editing @{"l":21,"t":147.3,"b":267,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dsqn-below KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 882/1263"] box 758.6..792.6 mid=BOX top=BOX foot=BOX caret=28 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  dsqn-below LETTER lands at the caret: true; box 758.6..792.6 mid=BOX page 0
+  dsqn-below => as the rule says
+  dsqn-below clear above the button row: true (793 / 818); menus open: {"sqnList":false,"drawer":false}
+  dsqn-half BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 840/1263"] box 800.6..834.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  dsqn-half ASKED "Discard what you typed? New input Discard Keep editing @{"l":21,"t":147.3,"b":267,"w":300}" page 0 lists [840] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dsqn-half KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 882/1263"] box 758.6..792.6 mid=BOX top=BOX foot=BOX caret=29 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  dsqn-half LETTER lands at the caret: true; box 758.6..792.6 mid=BOX page 0
+  dsqn-half => as the rule says
+  dsqn-half clear above the button row: true (793 / 818); menus open: {"sqnList":false,"drawer":false}
+  dsqn-insight BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 1049/1263"] box 591.6..625.6 mid=BOX foot=BOX IN SIGHT: true
+  dsqn-insight ASKED "Discard what you typed? New input Discard Keep editing @{"l":21,"t":147.3,"b":267,"w":300}" page 0 lists [1049] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dsqn-insight KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 1049/1263"] box 591.6..625.6 mid=BOX top=BOX foot=BOX caret=30 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  dsqn-insight LETTER lands at the caret: true; box 591.6..625.6 mid=BOX page 0
+  dsqn-insight => as the rule says
+  dsqn-insight clear above the button row: true (626 / 818); menus open: {"sqnList":false,"drawer":false}
+  dmember-below BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 0/1263"] box 1640.6..1674.6 mid=off screen foot=off screen IN SIGHT: false
+  dmember-below ASKED "Discard what you typed? New input Discard Keep editing @{"l":16,"t":531.3,"b":651,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dmember-below KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 882/1263"] box 758.6..792.6 mid=BOX top=BOX foot=BOX caret=31 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  dmember-below LETTER lands at the caret: true; box 758.6..792.6 mid=BOX page 0
+  dmember-below => as the rule says
+  dmember-below clear above the button row: true (793 / 818); menus open: {"sqnList":false,"drawer":false}
+  dmember-half BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 840/1263"] box 800.6..834.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  dmember-half ASKED "Discard what you typed? New input Discard Keep editing @{"l":16,"t":531.3,"b":651,"w":300}" page 0 lists [840] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dmember-half KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 882/1263"] box 758.6..792.6 mid=BOX top=BOX foot=BOX caret=32 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  dmember-half LETTER lands at the caret: true; box 758.6..792.6 mid=BOX page 0
+  dmember-half => as the rule says
+  dmember-half clear above the button row: true (793 / 818); menus open: {"sqnList":false,"drawer":false}
+  dmember-insight BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 1049/1263"] box 591.6..625.6 mid=BOX foot=BOX IN SIGHT: true
+  dmember-insight ASKED "Discard what you typed? New input Discard Keep editing @{"l":16,"t":531.3,"b":651,"w":300}" page 0 lists [1049] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dmember-insight KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 1049/1263"] box 591.6..625.6 mid=BOX top=BOX foot=BOX caret=33 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  dmember-insight LETTER lands at the caret: true; box 591.6..625.6 mid=BOX page 0
+  dmember-insight => as the rule says
+  dmember-insight clear above the button row: true (626 / 818); menus open: {"sqnList":false,"drawer":false}
+  dlogout-below BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 0/1263"] box 1640.6..1674.6 mid=off screen foot=off screen IN SIGHT: false
+  dlogout-below ASKED "Discard what you typed? New input Discard Keep editing @{"l":16,"t":559.3,"b":679,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dlogout-below KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 882/1263"] box 758.6..792.6 mid=BOX top=BOX foot=BOX caret=34 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  dlogout-below LETTER lands at the caret: true; box 758.6..792.6 mid=BOX page 0
+  dlogout-below => as the rule says
+  dlogout-below clear above the button row: true (793 / 818); menus open: {"sqnList":false,"drawer":false}
+  dlogout-half BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 840/1263"] box 800.6..834.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  dlogout-half ASKED "Discard what you typed? New input Discard Keep editing @{"l":16,"t":559.3,"b":679,"w":300}" page 0 lists [840] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dlogout-half KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 882/1263"] box 758.6..792.6 mid=BOX top=BOX foot=BOX caret=35 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  dlogout-half LETTER lands at the caret: true; box 758.6..792.6 mid=BOX page 0
+  dlogout-half => as the rule says
+  dlogout-half clear above the button row: true (793 / 818); menus open: {"sqnList":false,"drawer":false}
+  dlogout-insight BEFORE page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 1049/1263"] box 591.6..625.6 mid=BOX foot=BOX IN SIGHT: true
+  dlogout-insight ASKED "Discard what you typed? New input Discard Keep editing @{"l":16,"t":559.3,"b":679,"w":300}" page 0 lists [1049] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  dlogout-insight KEPT page 0 win {"l":12,"t":342,"b":868,"w":378} lists ["win-body 1049/1263"] box 591.6..625.6 mid=BOX top=BOX foot=BOX caret=36 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  dlogout-insight LETTER lands at the caret: true; box 591.6..625.6 mid=BOX page 0
+  dlogout-insight => as the rule says
+  dlogout-insight clear above the button row: true (626 / 818); menus open: {"sqnList":false,"drawer":false}
+  asked: ["Discard what you typed? New input Discard Keep editing @{\"l\":16,\"t\":559.3,\"b\":679,\"w\":300}"]
+window gone: true | sign-in card true | squadron 
+SAVED after reload: Squadron 142 — pick a squadron's schedule | inputs in the list: 12 | the typed words anywhere: false
+
+== W5a-3-874-cancelx == lib v1 2026-12-24T22:53:37.367Z
+w5input v2 keep v2
+app date Wed Jul 15 2026 | inputs in the list at the start: 12
+people: 4 picked
+  cancel-below BEFORE page 0 win {"l":12,"t":12,"b":862,"w":378} lists ["win-body 0/955"] box 1325..1359 mid=off screen foot=off screen IN SIGHT: false
+  cancel-below: NO CARD CAME; missing .floatwin.inpedwin
+SCRIPT ERROR page.evaluate: TypeError: null is not an object (evaluating 'document.querySelector('.floatwin.inpedwin .airpop-foot').getBoundingClientRect')
+    at /home/user/w/w5input.mjs:41:28
+    at async Module.run (/home/user/w/lib.mjs:102:39)
+    at async file:///home/user/w/w5input.mjs:7:1
+
+== W5b-3-holiday-500 == lib v1 2026-12-24T22:53:37.380Z
+w5hol v1 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  x-under BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  x-under ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-under KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX top=BOX foot=BOX caret=2 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-under LETTER lands at the caret: false; box 254..296 mid=BOX page 0
+  x-under => !! letter
+  x-above BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 300/300"] box -46..-4 mid=off screen foot=off screen IN SIGHT: false
+  x-above ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [300] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-above KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 102/300"] box 152..194 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-above LETTER lands at the caret: false; box 152..194 mid=BOX page 0
+  x-above => !! letter
+  x-insight BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX top=BOX foot=BOX caret=2 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: false; box 254..296 mid=BOX page 0
+  x-insight => !! letter
+holiday window gone: true | Calendar window still up: true
+SAVED after reload, holidays: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+
+== W5b-3-864-badgex == lib v1 2026-12-24T22:53:37.369Z
+w5input v2 keep v2
+app date Wed Jul 15 2026 | inputs in the list at the start: 12
+people: 4 picked
+  badge-below BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen foot=off screen IN SIGHT: false
+  badge-below ASKED "Discard what you typed? New input Discard Keep editing @{"l":1216,"t":51,"b":162.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  badge-below KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 387/768"] box 730.6..764.6 mid=BOX top=BOX foot=BOX caret=28 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  badge-below LETTER lands at the caret: true; box 730.6..764.6 mid=BOX page 0
+  badge-below => as the rule says
+  badge-below clear above the button row: true (765 / 790); menus open: {"sqnList":false,"drawer":false}
+  badge-half BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  badge-half ASKED "Discard what you typed? New input Discard Keep editing @{"l":1216,"t":51,"b":162.7,"w":300}" page 0 lists [345] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  badge-half KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 387/768"] box 730.6..764.6 mid=BOX top=BOX foot=BOX caret=29 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  badge-half LETTER lands at the caret: true; box 730.6..764.6 mid=BOX page 0
+  badge-half => as the rule says
+  badge-half clear above the button row: true (765 / 790); menus open: {"sqnList":false,"drawer":false}
+  badge-insight BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX foot=BOX IN SIGHT: true
+  badge-insight ASKED "Discard what you typed? New input Discard Keep editing @{"l":1216,"t":51,"b":162.7,"w":300}" page 0 lists [669] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  badge-insight KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX top=BOX foot=BOX caret=30 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  badge-insight LETTER lands at the caret: true; box 448.6..482.6 mid=BOX page 0
+  badge-insight => as the rule says
+  badge-insight clear above the button row: true (483 / 790); menus open: {"sqnList":false,"drawer":false}
+  x-below BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen foot=off screen IN SIGHT: false
+  x-below ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [0] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-below KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen top=off screen foot=off screen caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":false,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-below LETTER lands at the caret: false; box 1117.6..1151.6 mid=off screen page 0
+  x-below => !! inSight, caret, letter
+  x-below clear above the button row: false (1152 / 790); menus open: {"sqnList":false,"drawer":false}
+  x-half BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  x-half ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [345] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-half KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot top=BOX foot=DIV#.airpop-foot caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":false,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-half LETTER lands at the caret: false; box 772.6..806.6 mid=DIV#.airpop-foot page 0
+  x-half => !! inSight, caret, letter
+  x-half clear above the button row: false (807 / 790); menus open: {"sqnList":false,"drawer":false}
+  x-insight BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [669] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX top=BOX foot=BOX caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: false; box 448.6..482.6 mid=BOX page 0
+  x-insight => !! caret, letter
+  x-insight clear above the button row: true (483 / 790); menus open: {"sqnList":false,"drawer":false}
+  asked: ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{\"l\":1216,\"t\":148,\"b\":253.8,\"w\":300}"]
+window gone: true | sign-in card false | squadron Squadron 142 — pick a squadron's schedule
+SAVED after reload: Squadron 142 — pick a squadron's schedule | inputs in the list: 12 | the typed words anywhere: false
+
+== W5a-3-holiday-500 == lib v1 2026-12-24T22:53:37.367Z
+w5hol v1 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  x-under BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  x-under ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-under KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX top=BOX foot=BOX caret=2 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-under LETTER lands at the caret: false; box 203..245 mid=BOX page 0
+  x-under => !! letter
+  x-above BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 258/258"] box -55..-13 mid=off screen foot=off screen IN SIGHT: false
+  x-above ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [258] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-above KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 102/258"] box 101..143 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-above LETTER lands at the caret: false; box 101..143 mid=BOX page 0
+  x-above => !! letter
+  x-insight BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX top=BOX foot=BOX caret=2 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: false; box 203..245 mid=BOX page 0
+  x-insight => !! letter
+holiday window gone: true | Calendar window still up: true
+SAVED after reload, holidays: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+
+== W5b-3-holiday-500 == lib v1 2026-12-24T22:54:30.943Z
+w5hol v2 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  x-under BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  x-under ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-under KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX top=BOX foot=BOX caret=2 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-under LETTER lands at the caret: false; box 254..296 mid=BOX page 0
+  x-under => !! letter
+  x-above BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 300/300"] box -46..-4 mid=off screen foot=off screen IN SIGHT: false
+  x-above ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [300] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-above KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 102/300"] box 152..194 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-above LETTER lands at the caret: false; box 152..194 mid=BOX page 0
+  x-above => !! letter
+  x-insight BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX top=BOX foot=BOX caret=2 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: false; box 254..296 mid=BOX page 0
+  x-insight => !! letter
+holiday window gone: true | Calendar window still up: true
+SAVED after reload, holidays: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+
+== W5a-3-874-x == lib v1 2026-12-24T22:54:30.963Z
+w5input v2 keep v2
+app date Wed Jul 15 2026 | inputs in the list at the start: 12
+people: 4 picked
+  x-below BEFORE page 0 win {"l":12,"t":12,"b":862,"w":378} lists ["win-body 0/955"] box 1325..1359 mid=off screen foot=off screen IN SIGHT: false
+  x-below ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":80,"t":76,"b":189.8,"w":300}" page 0 lists [0] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-below KEPT page 0 win {"l":12,"t":12,"b":862,"w":378} lists ["win-body 0/955"] box 1325..1359 mid=off screen top=off screen foot=off screen caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":false,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-below LETTER lands at the caret: false; box 1325..1359 mid=off screen page 0
+  x-below => !! inSight, caret, letter
+  x-below clear above the button row: false (1359 / 811); menus open: {"sqnList":false,"drawer":false}
+  x-half BEFORE page 0 win {"l":12,"t":12,"b":862,"w":378} lists ["win-body 531/955"] box 794..828 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  x-half ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":80,"t":76,"b":189.8,"w":300}" page 0 lists [531] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-half KEPT page 0 win {"l":12,"t":12,"b":862,"w":378} lists ["win-body 531/955"] box 794..828 mid=DIV#.airpop-foot top=BOX foot=DIV#.airpop-foot caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":false,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-half LETTER lands at the caret: false; box 794..828 mid=DIV#.airpop-foot page 0
+  x-half => !! inSight, caret, letter
+  x-half clear above the button row: false (828 / 811); menus open: {"sqnList":false,"drawer":false}
+  x-insight BEFORE page 0 win {"l":12,"t":12,"b":862,"w":378} lists ["win-body 901/955"] box 424..458 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":80,"t":76,"b":189.8,"w":300}" page 0 lists [901] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":12,"t":12,"b":862,"w":378} lists ["win-body 901/955"] box 424..458 mid=BOX top=BOX foot=BOX caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: false; box 424..458 mid=BOX page 0
+  x-insight => !! caret, letter
+  x-insight clear above the button row: true (458 / 811); menus open: {"sqnList":false,"drawer":false}
+  asked: ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{\"l\":80,\"t\":76,\"b\":189.8,\"w\":300}"]
+window gone: true | sign-in card false | squadron Squadron 142 — pick a squadron's schedule
+SAVED after reload: Squadron 142 — pick a squadron's schedule | inputs in the list: 12 | the typed words anywhere: false
+
+== W5b-3-864-escx == lib v1 2026-12-24T22:54:30.929Z
+w5input v2 keep v2
+app date Wed Jul 15 2026 | inputs in the list at the start: 12
+people: 4 picked
+  esc-below BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen foot=off screen IN SIGHT: false
+  esc-below ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [0] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  esc-below KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen top=off screen foot=off screen caret=28 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":false,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  esc-below LETTER lands at the caret: true; box 749.6..783.6 mid=BOX page 0
+  esc-below => !! inSight
+  esc-below clear above the button row: true (784 / 790); menus open: {"sqnList":false,"drawer":false}
+  esc-half BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  esc-half ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [345] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  esc-half KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot top=BOX foot=DIV#.airpop-foot caret=29 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":false,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  esc-half LETTER lands at the caret: true; box 749.6..783.6 mid=BOX page 0
+  esc-half => !! inSight
+  esc-half clear above the button row: true (784 / 790); menus open: {"sqnList":false,"drawer":false}
+  esc-insight BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX foot=BOX IN SIGHT: true
+  esc-insight ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [669] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  esc-insight KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX top=BOX foot=BOX caret=30 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  esc-insight LETTER lands at the caret: true; box 448.6..482.6 mid=BOX page 0
+  esc-insight => as the rule says
+  esc-insight clear above the button row: true (483 / 790); menus open: {"sqnList":false,"drawer":false}
+  x-below BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen foot=off screen IN SIGHT: false
+  x-below ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [0] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-below KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 0/768"] box 1117.6..1151.6 mid=off screen top=off screen foot=off screen caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":false,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-below LETTER lands at the caret: false; box 1117.6..1151.6 mid=off screen page 0
+  x-below => !! inSight, caret, letter
+  x-below clear above the button row: false (1152 / 790); menus open: {"sqnList":false,"drawer":false}
+  x-half BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot foot=DIV#.airpop-foot IN SIGHT: false
+  x-half ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [345] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-half KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 345/768"] box 772.6..806.6 mid=DIV#.airpop-foot top=BOX foot=DIV#.airpop-foot caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":false,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-half LETTER lands at the caret: false; box 772.6..806.6 mid=DIV#.airpop-foot page 0
+  x-half => !! inSight, caret, letter
+  x-half clear above the button row: false (807 / 790); menus open: {"sqnList":false,"drawer":false}
+  x-insight BEFORE page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{"l":1216,"t":148,"b":253.8,"w":300}" page 0 lists [669] keys on BUTTON[inped-escask-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":1090,"t":96,"b":840,"w":430} lists ["win-body 669/768"] box 448.6..482.6 mid=BOX top=BOX foot=BOX caret=not in it: BUTTON#[win-inputedit-x] {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":false,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: false; box 448.6..482.6 mid=BOX page 0
+  x-insight => !! caret, letter
+  x-insight clear above the button row: true (483 / 790); menus open: {"sqnList":false,"drawer":false}
+  asked: ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing @{\"l\":1216,\"t\":148,\"b\":253.8,\"w\":300}"]
+window gone: true | sign-in card false | squadron Squadron 142 — pick a squadron's schedule
+SAVED after reload: Squadron 142 — pick a squadron's schedule | inputs in the list: 12 | the typed words anywhere: false
+
+== W5a-3-holiday-500 == lib v1 2026-12-24T22:54:30.952Z
+w5hol v2 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  x-under BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  x-under ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-under KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX top=BOX foot=BOX caret=2 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-under LETTER lands at the caret: false; box 203..245 mid=BOX page 0
+  x-under => !! letter
+  x-above BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 258/258"] box -55..-13 mid=off screen foot=off screen IN SIGHT: false
+  x-above ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [258] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-above KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 102/258"] box 101..143 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-above LETTER lands at the caret: false; box 101..143 mid=BOX page 0
+  x-above => !! letter
+  x-insight BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX top=BOX foot=BOX caret=2 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: false; box 203..245 mid=BOX page 0
+  x-insight => !! letter
+holiday window gone: true | Calendar window still up: true
+SAVED after reload, holidays: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+
+== W5b-3-holiday-350 == lib v1 2026-12-24T22:55:06.598Z
+w5hol v2 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  press [data-testid="hol-name"]: NOT IN SIGHT (BUTTON#.abtn) at 159,275
+  press [data-testid="hol-short"]: NOT IN SIGHT (BUTTON#.abtn primary) at 340,275
+  x-under BEFORE page 306 win {"l":16,"t":96,"b":326,"w":380} lists ["win-body 7/414"] box 247..289 mid=DIV#.every-acts three hol-acts foot=BUTTON#.abtn primary[hol-save] IN SIGHT: false
+  x-under: NO CARD CAME; missing [data-testid="win-holiday"]
+stopped: window gone
+
+== W5a-3-holiday-320 == lib v1 2026-12-24T22:55:06.596Z
+w5hol v2 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  press [data-testid="hol-name"]: NOT IN SIGHT (DIV#.every-acts three hol-acts) at 154,224
+  press [data-testid="hol-short"]: NOT IN SIGHT (DIV#.every-acts three hol-acts) at 334,224
+  x-under BEFORE page 256 win {"l":12,"t":33,"b":287,"w":378} lists ["win-body 0/402"] box 203..245 mid=DIV#.every-acts three hol-acts foot=BUTTON#.abtn primary[hol-save] IN SIGHT: false
+  x-under: NO CARD CAME; missing [data-testid="win-holiday"]
+stopped: window gone
+
+== W5b-3-holiday-350 == lib v1 2026-12-24T22:56:15.770Z
+w5hol v3 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+SCRIPT ERROR ReferenceError: Cannot access 'place' before initialization
+    at file:///home/user/w/w5hol.mjs:16:59
+    at async Module.run (file:///home/user/w/lib.mjs:102:39)
+    at async file:///home/user/w/w5hol.mjs:7:1
+
+== W5b-3-holiday-500 == lib v1 2026-12-24T22:56:15.765Z
+w5hol v3 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+SCRIPT ERROR ReferenceError: Cannot access 'place' before initialization
+    at file:///home/user/w/w5hol.mjs:16:59
+    at async Module.run (file:///home/user/w/lib.mjs:102:39)
+    at async file:///home/user/w/w5hol.mjs:7:1
+
+== W5a-3-holiday-320 == lib v1 2026-12-24T22:56:15.764Z
+w5hol v3 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+SCRIPT ERROR ReferenceError: Cannot access 'place' before initialization
+    at file:///home/user/w/w5hol.mjs:16:59
+    at async Module.run (file:///home/user/w/lib.mjs:102:39)
+    at async file:///home/user/w/w5hol.mjs:7:1
+
+== W5a-3-holiday-500 == lib v1 2026-12-24T22:56:15.760Z
+w5hol v3 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+SCRIPT ERROR ReferenceError: Cannot access 'place' before initialization
+    at file:///home/user/w/w5hol.mjs:16:59
+    at async Module.run (file:///home/user/w/lib.mjs:102:39)
+    at async file:///home/user/w/w5hol.mjs:7:1
+
+== W5b-7-menuT == lib v1 2026-12-24T22:56:31.252Z
+w5keys v1
+  nowhere-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Enter -> opened it again
+  nowhere-Escape-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Space -> opened it again
+  nowhere-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Tab -> keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a sq" ring=true/none 3px/-
+  nowhere-outside-Enter: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Enter -> !! did not open it now {"page":"editsched","board":false,"menu":false,"pop":[],"cal":false,"undo":false,"redo":false}
+  nowhere-outside-Space: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Space -> !! did not open it now {"page":"editsched","board":false,"menu":false,"pop":[],"cal":false,"undo":false,"redo":false}
+  nowhere-outside-Tab: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Tab -> keys on NOTHING (the page)
+
+== W5b-7-calweekT == lib v1 2026-12-24T22:56:31.255Z
+w5keys v1
+  nowhere-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Enter -> opened it again
+  nowhere-Escape-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Space -> opened it again
+  nowhere-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Tab -> keys on BUTTON "Jul 06" ring=true/auto 1px/-
+  nowhere-outside-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Enter -> opened it again
+  nowhere-outside-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Space -> opened it again
+  nowhere-outside-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Tab -> keys on BUTTON "Jul 06" ring=true/auto 1px/-
+
+== W5b-7-boardT == lib v1 2026-12-24T22:56:31.258Z
+w5keys v1
+  nowhere-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Enter -> opened it again
+  nowhere-Escape-Space: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Space -> opened it again
+  nowhere-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Tab -> keys on BUTTON "Templates" ring=true/auto 1px/-
+  nowhere-Done-Enter: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Enter -> opened it again
+  nowhere-Done-Space: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Space -> opened it again
+  nowhere-Done-Tab: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Tab -> keys on BUTTON "Templates" ring=true/auto 1px/-
+
+== W5b-7-trafficT == lib v1 2026-12-24T22:56:31.252Z
+w5keys v1
+  box-UndoEscape-Enter: after Undo with it up: still up true undo=false redo=false keys NOTHING (the page)
+  box-UndoEscape-Enter: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Enter -> opened it again
+  box-UndoEscape-Space: after Undo with it up: still up true undo=false redo=false keys NOTHING (the page)
+  box-UndoEscape-Space: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Space -> opened it again
+  box-UndoEscape-Tab: after Undo with it up: still up true undo=false redo=false keys NOTHING (the page)
+  box-UndoEscape-Tab: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Tab -> keys on BUTTON "+ In-time" ring=true/auto 1px/-
+  box-Escape-Enter: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Enter -> opened it again
+  box-Escape-Space: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Space -> opened it again
+  box-Escape-Tab: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Tab -> keys on BUTTON "+ In-time" ring=true/auto 1px/-
+
+== W5b-3-holiday-350 == lib v1 2026-12-24T22:57:11.484Z
+w5hol v4 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  short name offered by itself: SD
+  x-under BEFORE page 0 win {"l":16,"t":96,"b":326,"w":380} lists ["win-body 7/414"] box 247..289 mid=DIV#.every-acts three hol-acts foot=BUTTON#.abtn primary[hol-save] IN SIGHT: false
+  x-under ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [7] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-under KEPT page 0 win {"l":16,"t":96,"b":326,"w":380} lists ["win-body 48/414"] box 206..248 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-under LETTER lands at the caret: true; box 206..248 mid=BOX page 0
+  x-under => as the rule says
+  x-above BEFORE page 0 win {"l":16,"t":96,"b":326,"w":380} lists ["win-body 414/414"] box -160..-118 mid=off screen foot=off screen IN SIGHT: false
+  x-above ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [414] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-above KEPT page 0 win {"l":16,"t":96,"b":326,"w":380} lists ["win-body 102/414"] box 152..194 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-above LETTER lands at the caret: true; box 152..194 mid=BOX page 0
+  x-above => as the rule says
+  x-insight BEFORE page 0 win {"l":16,"t":96,"b":326,"w":380} lists ["win-body 75/414"] box 179..221 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [75] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":16,"t":96,"b":326,"w":380} lists ["win-body 75/414"] box 179..221 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: true; box 179..221 mid=BOX page 0
+  x-insight => as the rule says
+holiday window gone: true | Calendar window still up: true
+SAVED after reload, holidays: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+
+== W5b-3-holiday-500 == lib v1 2026-12-24T22:57:11.490Z
+w5hol v4 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  short name offered by itself: SD
+  x-under BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  x-under ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-under KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-under LETTER lands at the caret: true; box 254..296 mid=BOX page 0
+  x-under => as the rule says
+  x-above BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 300/300"] box -46..-4 mid=off screen foot=off screen IN SIGHT: false
+  x-above ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [300] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-above KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 102/300"] box 152..194 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-above LETTER lands at the caret: true; box 152..194 mid=BOX page 0
+  x-above => as the rule says
+  x-insight BEFORE page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":87,"t":142,"b":253.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":16,"t":96,"b":476,"w":380} lists ["win-body 0/300"] box 254..296 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: true; box 254..296 mid=BOX page 0
+  x-insight => as the rule says
+holiday window gone: true | Calendar window still up: true
+SAVED after reload, holidays: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+
+== W5a-3-holiday-320 == lib v1 2026-12-24T22:57:11.483Z
+w5hol v4 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  short name offered by itself: SD
+  x-under BEFORE page 0 win {"l":12,"t":33,"b":287,"w":378} lists ["win-body 0/402"] box 203..245 mid=DIV#.every-acts three hol-acts foot=BUTTON#.abtn primary[hol-save] IN SIGHT: false
+  x-under ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-under KEPT page 0 win {"l":12,"t":33,"b":287,"w":378} lists ["win-body 36/402"] box 167..209 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-under LETTER lands at the caret: true; box 167..209 mid=BOX page 0
+  x-under => as the rule says
+  x-above BEFORE page 0 win {"l":12,"t":33,"b":287,"w":378} lists ["win-body 402/402"] box -199..-157 mid=off screen foot=off screen IN SIGHT: false
+  x-above ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [402] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-above KEPT page 0 win {"l":12,"t":33,"b":287,"w":378} lists ["win-body 102/402"] box 101..143 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-above LETTER lands at the caret: true; box 101..143 mid=BOX page 0
+  x-above => as the rule says
+  x-insight BEFORE page 0 win {"l":12,"t":33,"b":287,"w":378} lists ["win-body 69/402"] box 134..176 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [69] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":12,"t":33,"b":287,"w":378} lists ["win-body 69/402"] box 134..176 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: true; box 134..176 mid=BOX page 0
+  x-insight => as the rule says
+holiday window gone: true | Calendar window still up: true
+SAVED after reload, holidays: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+
+== W5a-3-holiday-500 == lib v1 2026-12-24T22:57:11.488Z
+w5hol v4 keep v2
+Settings still up after Calendar…: false
+holidays before: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+  short name offered by itself: SD
+  x-under BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX foot=BOX IN SIGHT: true (!! not the state wanted)
+  x-under ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-under KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-under LETTER lands at the caret: true; box 203..245 mid=BOX page 0
+  x-under => as the rule says
+  x-above BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 258/258"] box -55..-13 mid=off screen foot=off screen IN SIGHT: false
+  x-above ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [258] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-above KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 102/258"] box 101..143 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":false}
+  x-above LETTER lands at the caret: true; box 101..143 mid=BOX page 0
+  x-above => as the rule says
+  x-insight BEFORE page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX foot=BOX IN SIGHT: true
+  x-insight ASKED "Discard what you typed? Add a holiday Discard Keep editing @{"l":83,"t":93,"b":212.7,"w":300}" page 0 lists [0] keys on BUTTON[discard-stay] "Keep editing" caret=-/0
+  x-insight KEPT page 0 win {"l":12,"t":33,"b":467,"w":378} lists ["win-body 0/258"] box 203..245 mid=BOX top=BOX foot=BOX caret=1 {"cardGone":true,"pageStill":true,"winStill":true,"inSight":true,"caret":true,"words":true,"others":true,"nothingMoved":true}
+  x-insight LETTER lands at the caret: true; box 203..245 mid=BOX page 0
+  x-insight => as the rule says
+holiday window gone: true | Calendar window still up: true
+SAVED after reload, holidays: Thu 1 Jan PH PH Tue 17 – Wed 18 Feb PH PH Sun 9 Aug PH PH Fri 25 Dec PH PH
+
+== W5b-7-traffic-t == lib v1 2026-12-24T22:57:48.481Z
+w5keys v2
+  one change made first, so Undo has something: true
+  typed-UndoEscape-Enter: after Undo with it up: still up true undo=true redo=true keys BUTTON#undoBtn "Undo" ring=false/none 3px/-
+  typed-UndoEscape-Enter: start SPAN[box ap:0.9.rmks] "w1" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Enter -> opened it again
+  typed-UndoEscape-Space: after Undo with it up: still up true undo=true redo=true keys BUTTON#undoBtn "Undo" ring=false/none 3px/-
+  typed-UndoEscape-Space: start SPAN[box ap:0.9.rmks] "w1w2" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Space -> opened it again
+  typed-UndoEscape-Tab: after Undo with it up: still up true undo=true redo=true keys BUTTON#undoBtn "Undo" ring=false/none 3px/-
+  typed-UndoEscape-Tab: start SPAN[box ap:0.9.rmks] "w1w2w3" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Tab -> keys on BUTTON "+ In-time" ring=true/auto 1px/-
+  typed-Escape-Enter: start SPAN[box ap:0.9.rmks] "w1w2w3w4" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Enter -> opened it again
+  typed-Escape-Space: start SPAN[box ap:0.9.rmks] "w1w2w3w4w5" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Space -> opened it again
+  typed-Escape-Tab: start SPAN[box ap:0.9.rmks] "w1w2w3w4w5w6" ring=true/none 3px/shad | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Tab -> keys on BUTTON "+ In-time" ring=true/auto 1px/-
+words typed 6; on screen: ["w1w2w3w4w5w6"]
+CHANGES: no list
+SAVED after reload: ["w1w2w3w4w5w6"]
+
+== W5b-7-traffic == lib v1 2026-12-24T22:57:48.482Z
+w5keys v2
+  one change made first, so Undo has something: true
+  box-UndoEscape-Enter: after Undo with it up: still up true undo=false redo=true keys NOTHING (the page)
+  box-UndoEscape-Enter: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Enter -> opened it again
+  box-UndoEscape-Space: after Undo with it up: still up true undo=false redo=true keys NOTHING (the page)
+  box-UndoEscape-Space: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Space -> opened it again
+  box-UndoEscape-Tab: after Undo with it up: still up true undo=false redo=true keys NOTHING (the page)
+  box-UndoEscape-Tab: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Tab -> keys on BUTTON "+ In-time" ring=true/auto 1px/-
+  box-Escape-Enter: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Enter -> opened it again
+  box-Escape-Space: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Space -> opened it again
+  box-Escape-Tab: start SPAN[box ap:0.9.prog] "CMD ENGAGEMENT @ CREW RO" ring=true/n | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Tab -> keys on BUTTON "+ In-time" ring=true/auto 1px/-
+  nowhere-UndoEscape-Enter: after Undo with it up: still up true undo=false redo=true keys NOTHING (the page)
+  nowhere-UndoEscape-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Enter -> opened it again
+  nowhere-UndoEscape-Space: after Undo with it up: still up true undo=false redo=true keys NOTHING (the page)
+  nowhere-UndoEscape-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Space -> opened it again
+  nowhere-UndoEscape-Tab: after Undo with it up: still up true undo=false redo=true keys NOTHING (the page)
+  nowhere-UndoEscape-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Tab -> keys on BUTTON "+ In-time" ring=true/auto 1px/-
+  nowhere-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Enter -> opened it again
+  nowhere-Escape-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Space -> opened it again
+  nowhere-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON[traffic 0|0] "Traffic" ring=true/auto 1px/- | Tab -> keys on BUTTON "+ In-time" ring=true/auto 1px/-
+
+== W5b-7-menu == lib v1 2026-12-24T22:57:48.481Z
+w5keys v2
+  box-Escape-Enter: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Enter -> opened it again
+  box-Escape-Space: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Space -> opened it again
+  box-Escape-Tab: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Tab -> keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a sq" ring=true/none 3px/-
+  box-outside-Enter: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON NOTHING (the page) | Enter -> !! did not open it now {"page":"editsched","board":false,"menu":false,"pop":[],"cal":false,"undo":false,"redo":false}
+  box-outside-Space: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON NOTHING (the page) | Space -> !! did not open it now {"page":"editsched","board":false,"menu":false,"pop":[],"cal":false,"undo":false,"redo":false}
+  box-outside-Tab: no schedule box in sight to put the caret in
+  box-outside-Tab: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Tab -> keys on NOTHING (the page)
+  nowhere-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Enter -> opened it again
+  nowhere-Escape-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Space -> opened it again
+  nowhere-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Tab -> keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a sq" ring=true/none 3px/-
+  nowhere-outside-Enter: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Enter -> !! did not open it now {"page":"editsched","board":false,"menu":false,"pop":[],"cal":false,"undo":false,"redo":false}
+  nowhere-outside-Space: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Space -> !! did not open it now {"page":"editsched","board":false,"menu":false,"pop":[],"cal":false,"undo":false,"redo":false}
+  nowhere-outside-Tab: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Tab -> keys on NOTHING (the page)
+  typed-Escape-Enter: no schedule box in sight to put the caret in
+  typed-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Enter -> opened it again
+  typed-Escape-Space: no schedule box in sight to put the caret in
+  press #burger: NOT IN SIGHT (svg#.[object SVGAnimatedString]) at 30,24
+  typed-Escape-Space: could not press the control
+  typed-Escape-Tab: no schedule box in sight to put the caret in
+  typed-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON#burger "Menu" ring=true/auto 1px/- | Tab -> keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a sq" ring=true/none 3px/-
+  typed-outside-Enter: no schedule box in sight to put the caret in
+  typed-outside-Enter: start BUTTON "142Your squadron" ring=true/solid 2px/- | closed true | KEYS ON NOTHING (the page) | Enter -> !! did not open it now {"page":"editsched","board":false,"menu":false,"pop":[],"cal":false,"undo":false,"redo":false}
+  typed-outside-Space: no schedule box in sight to put the caret in
+  typed-outside-Space: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Space -> !! did not open it now {"page":"editsched","board":false,"menu":false,"pop":[],"cal":false,"undo":false,"redo":false}
+  typed-outside-Tab: no schedule box in sight to put the caret in
+  typed-outside-Tab: start NOTHING (the page) | closed true | KEYS ON NOTHING (the page) | Tab -> keys on NOTHING (the page)
+words typed 6; on screen: []
+CHANGES: no list
+SAVED after reload: []
+
+== W5b-7-calboard == lib v1 2026-12-24T22:57:48.488Z
+w5keys v2
+  box-Escape-Enter: start TEXTAREA "ORDERS: FLYING ORDERS SE" ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Enter -> opened it again
+  box-Escape-Space: start TEXTAREA "ORDERS: FLYING ORDERS SE" ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Space -> opened it again
+  box-Escape-Tab: start TEXTAREA "ORDERS: FLYING ORDERS SE" ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Tab -> keys on SPAN "Previous week" ring=true/solid 2px/-
+  box-outside-Enter: start TEXTAREA "ORDERS: FLYING ORDERS SE" ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Enter -> opened it again
+  box-outside-Space: start TEXTAREA "ORDERS: FLYING ORDERS SE" ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Space -> opened it again
+  box-outside-Tab: start TEXTAREA "ORDERS: FLYING ORDERS SE" ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Tab -> keys on SPAN "Previous week" ring=true/solid 2px/-
+  nowhere-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Enter -> opened it again
+  nowhere-Escape-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Space -> opened it again
+  nowhere-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Tab -> keys on SPAN "Previous week" ring=true/solid 2px/-
+  nowhere-outside-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Enter -> opened it again
+  nowhere-outside-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Space -> opened it again
+  nowhere-outside-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Tab -> keys on SPAN "Previous week" ring=true/solid 2px/-
+  typed-Escape-Enter: start TEXTAREA "EP: ENGINE FIRE ON TAKE " ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Enter -> opened it again
+  typed-Escape-Space: start TEXTAREA "EP: ENGINE FIRE ON TAKE " ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Space -> opened it again
+  typed-Escape-Tab: start TEXTAREA "EP: ENGINE FIRE ON TAKE " ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=true/solid 2px/- | Tab -> keys on SPAN "Previous week" ring=true/solid 2px/-
+  typed-outside-Enter: start TEXTAREA "EP: ENGINE FIRE ON TAKE " ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Enter -> opened it again
+  typed-outside-Space: start TEXTAREA "EP: ENGINE FIRE ON TAKE " ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Space -> opened it again
+  typed-outside-Tab: start TEXTAREA "EP: ENGINE FIRE ON TAKE " ring=true/none 3px/- | closed true | KEYS ON BUTTON#sbCal "Jump to a date" ring=false/none 3px/- | Tab -> keys on SPAN "Previous week" ring=true/solid 2px/-
+words typed 6; on screen: ["EP: ENGINE FIRE ON TAKE OFFw1w2w3w4w5w6"]
+CHANGES: no list
+SAVED after reload: []
+
+== W5b-7-calweek == lib v1 2026-12-24T22:58:46.855Z
+w5keys v2
+  box-Escape-Enter: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Enter -> opened it again
+  box-Escape-Space: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Space -> opened it again
+  box-Escape-Tab: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Tab -> keys on BUTTON "Jul 06" ring=true/auto 1px/-
+  box-outside-Enter: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Enter -> opened it again
+  box-outside-Space: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Space -> opened it again
+  box-outside-Tab: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Tab -> keys on BUTTON "Jul 06" ring=true/auto 1px/-
+  nowhere-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Enter -> opened it again
+  nowhere-Escape-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Space -> opened it again
+  nowhere-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Tab -> keys on BUTTON "Jul 06" ring=true/auto 1px/-
+  nowhere-outside-Enter: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Enter -> opened it again
+  nowhere-outside-Space: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Space -> opened it again
+  nowhere-outside-Tab: start NOTHING (the page) | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Tab -> keys on BUTTON "Jul 06" ring=true/auto 1px/-
+  typed-Escape-Enter: start SPAN[box ap:0.0.rmks] "w1" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Enter -> opened it again
+  typed-Escape-Space: start SPAN[box ap:0.0.rmks] "w1w2" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Space -> opened it again
+  typed-Escape-Tab: start SPAN[box ap:0.0.rmks] "w1w2w3" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=true/auto 1px/- | Tab -> keys on BUTTON "Jul 06" ring=true/auto 1px/-
+  typed-outside-Enter: start SPAN[box ap:0.0.rmks] "w1w2w3w4" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Enter -> opened it again
+  typed-outside-Space: start SPAN[box ap:0.0.rmks] "w1w2w3w4w5" ring=true/none 3px/shadow | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Space -> opened it again
+  typed-outside-Tab: start SPAN[box ap:0.0.rmks] "w1w2w3w4w5w6" ring=true/none 3px/shad | closed true | KEYS ON BUTTON "Jump to a date" ring=false/none 3px/- | Tab -> keys on BUTTON "Jul 06" ring=true/auto 1px/-
+words typed 6; on screen: ["w1w2w3w4w5w6"]
+CHANGES: no list
+SAVED after reload: ["w1w2w3w4w5w6"]
+
+== W5b-7-board == lib v1 2026-12-24T22:58:46.851Z
+w5keys v2
+  box-Escape-Enter: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Enter -> opened it again
+  box-Escape-Space: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Space -> opened it again
+  box-Escape-Tab: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Tab -> keys on BUTTON "Templates" ring=true/auto 1px/-
+  box-Done-Enter: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Enter -> opened it again
+  box-Done-Space: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Space -> opened it again
+  box-Done-Tab: start SPAN[box ap:0.0.prog] "SODB" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Tab -> keys on BUTTON "Templates" ring=true/auto 1px/-
+  nowhere-Escape-Enter: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Enter -> opened it again
+  nowhere-Escape-Space: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Space -> opened it again
+  nowhere-Escape-Tab: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Tab -> keys on BUTTON "Templates" ring=true/auto 1px/-
+  nowhere-Done-Enter: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Enter -> opened it again
+  nowhere-Done-Space: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Space -> opened it again
+  nowhere-Done-Tab: start NOTHING (the page) | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Tab -> keys on BUTTON "Templates" ring=true/auto 1px/-
+  typed-Escape-Enter: start SPAN[box ap:0.0.rmks] "w1" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Enter -> opened it again
+  typed-Escape-Space: start SPAN[box ap:0.0.rmks] "w1w2" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Space -> opened it again
+  typed-Escape-Tab: start SPAN[box ap:0.0.rmks] "w1w2w3" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=true/solid 2px/- | Tab -> keys on BUTTON "Templates" ring=true/auto 1px/-
+  typed-Done-Enter: start SPAN[box ap:0.0.rmks] "w1w2w3w4" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Enter -> opened it again
+  typed-Done-Space: start SPAN[box ap:0.0.rmks] "w1w2w3w4w5" ring=true/none 3px/shadow | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Space -> opened it again
+  typed-Done-Tab: start SPAN[box ap:0.0.rmks] "w1w2w3w4w5w6" ring=true/none 3px/shad | closed true | KEYS ON SPAN[date of day 0] "Jul 13 · Today" ring=false/none 3px/- | Tab -> keys on BUTTON "Templates" ring=true/auto 1px/-
+words typed 6; on screen: ["w1w2w3w4w5w6","w1w2w3w4w5w6"]
+CHANGES: no list
+SAVED after reload: ["w1w2w3w4w5w6"]
+
+== W5b-7-again-note == lib v1 2026-12-24T23:00:06.015Z
+w5keys2 v1
+  note reads EP: ENGINE FIRE ON TAKE OFF ONCE
+CHANGES list: chgwin front :: ⠿ Changes · week of 13/7 1 change this week ✕ New to you 0 All changes 1 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Nothing new to you this week. ✓ Mark all as seen
+SAVED after reload: ["ap:0.0.prog=SODB","dn:0.0=EP: ENGINE FIRE ON TAKE OFF ONCE"]
+
+== W5b-7-again-menu == lib v1 2026-12-24T23:00:06.004Z
+w5keys2 v1
+  beside/typed: open; keys on BODY "142TALONEdit ScheduleView-only" caret=-/0 | lies at the point pressed: DIV#drawer.drawer open
+  beside/typed: closed; keys, then after each Tab: ["BODY \"142TALONEdit ScheduleView-only\" caret=-/0","BODY \"142TALONEdit ScheduleView-only\" caret=-/0","BUTTON#burger \"Menu\" caret=-/0","BUTTON#sqnMenuBtn \"Squadron 142 — pick a squadron\" caret=-/0","BUTTON#undoBtn \"Undo\" caret=-/0"]
+  beside/nowhere: open; keys on BUTTON#burger "Menu" caret=-/0 | lies at the point pressed: DIV#drawer.drawer open
+  beside/nowhere: closed; keys, then after each Tab: ["BODY \"142TALONEdit ScheduleView-only\" caret=-/0","BODY \"142TALONEdit ScheduleView-only\" caret=-/0","BUTTON#burger \"Menu\" caret=-/0","BUTTON#sqnMenuBtn \"Squadron 142 — pick a squadron\" caret=-/0","BUTTON#undoBtn \"Undo\" caret=-/0"]
+  beside-low/typed: open; keys on BODY "142TALONEdit ScheduleView-only" caret=-/0 | lies at the point pressed: DIV#drawer.drawer open
+  beside-low/typed: closed; keys, then after each Tab: ["BODY \"142TALONEdit ScheduleView-only\" caret=-/0","BODY \"142TALONEdit ScheduleView-only\" caret=-/0","BUTTON#burger \"Menu\" caret=-/0","BUTTON#sqnMenuBtn \"Squadron 142 — pick a squadron\" caret=-/0","BUTTON#undoBtn \"Undo\" caret=-/0"]
+  beside-low/nowhere: open; keys on BUTTON#burger "Menu" caret=-/0 | lies at the point pressed: DIV#drawer.drawer open
+  beside-low/nowhere: closed; keys, then after each Tab: ["BODY \"142TALONEdit ScheduleView-only\" caret=-/0","BODY \"142TALONEdit ScheduleView-only\" caret=-/0","BUTTON#burger \"Menu\" caret=-/0","BUTTON#sqnMenuBtn \"Squadron 142 — pick a squadron\" caret=-/0","BUTTON#undoBtn \"Undo\" caret=-/0"]
+  Escape/typed: open; keys on BODY "142TALONEdit ScheduleView-only" caret=-/0 | lies at the point pressed: -
+  Escape/typed: closed; keys, then after each Tab: ["BUTTON#burger \"Menu\" caret=-/0","BUTTON#sqnMenuBtn \"Squadron 142 — pick a squadron\" caret=-/0","BUTTON#undoBtn \"Undo\" caret=-/0","BUTTON#histBtn \"Changes\" caret=-/0","BUTTON#fastSync \"Sync · slow\" caret=-/0"]
+  Escape/nowhere: open; keys on BUTTON#burger "Menu" caret=-/0 | lies at the point pressed: -
+  Escape/nowhere: closed; keys, then after each Tab: ["BUTTON#burger \"Menu\" caret=-/0","BUTTON#sqnMenuBtn \"Squadron 142 — pick a squadron\" caret=-/0","BUTTON#undoBtn \"Undo\" caret=-/0","BUTTON#histBtn \"Changes\" caret=-/0","BUTTON#fastSync \"Sync · slow\" caret=-/0"]
+  box now reads SODBmmm
+CHANGES list: chgwin front :: ⠿ Changes · week of 13/7 3 changes this week ✕ History on: Tap a gold dot on the schedule New to you 0 All changes 3 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Nothing new to you this week. ✓ Mark all as seen
+SAVED after reload: ["ap:0.0.prog=SODBmmm","dn:0.0=EP: ENGINE FIRE ON TAKE OFF"]
+
