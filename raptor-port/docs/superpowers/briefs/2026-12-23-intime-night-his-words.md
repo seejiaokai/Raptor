@@ -134,4 +134,4 @@ On his private page https://claude.ai/artifact/Vr8CbPhNMPj2UVWDuGUiCZ, and in th
   "you ruled that hiding a warning on a published day waits for the next amendment. That stays for every other warning, such as crew rest. Only these three notes are let off"; B, "yes, as today": the day reads "1 pending" and
   "Not yet signed", and Publish AL1 stays locked until four sign again.
 - **To look over, no answer asked for:** 2 and 3, the pictures of D4476 and D4477, two readings on them marked as the agent's; 4, two wordings of the "not sure" note he had not seen. He was told to reply, for example, "1 A, the rest fine".
-**His answer, word for word:** *"A"*. Read as 1 A. He said nothing of 2, 3 and 4: not taken as a yes to the two readings or the two wordings, which stay the agent's, shown to him and not struck.
+**His answer, word for word:** *"A"*. Read as 1 A. **Recorded as:** D4478. He said nothing of 2, 3 and 4: not taken as a yes to the two readings or the two wordings, which stay the agent's, shown to him and not struck.

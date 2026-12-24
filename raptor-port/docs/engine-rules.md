@@ -3800,7 +3800,8 @@ stay LIVE (below), which the face draws from today and which never make the day 
   is a label: warnings compare with callsigns keyed out (`warnMsgKey`), and the face re-words a frozen warning with
   today's callsign.
 - **The hides axis** (`hidePending` / `hideDelta`, kind `hide` — `[WARN-HIDE-KEPT]`, owner D471, 1 Oct 26: a warning
-  hidden on a day already published "waits" for the next amendment). Each issued version keeps the keys of the warnings
+  hidden on a day already published "waits" for the next amendment; D4478, 24 Dec 26, not built yet ([INTIME-ONE-RULE]): a hide
+  of one of the three notes about how an In-time line is typed is to be left out of this axis, no pending change). Each issued version keeps the keys of the warnings
   hidden as it went out (`snap.w.wo`); the face draws by THOSE keys (frozen and live warnings alike), never the working
   copy's. The comparison: for every warning of today's judgement of the issued day that the working copy ALSO raises
   (`validate.ts HOOKS.hideNow`), hidden-on-the-working-copy against hidden-as-issued — **one pending change per warning
