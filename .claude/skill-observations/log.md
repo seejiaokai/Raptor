@@ -814,3 +814,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Each reader of the plan listed misread lines, and each was answered by one more point (26 in the end). The build then followed them faithfully, and only the blind read of the code asked whether the shape was right: it was not, and a build and three rounds were spent. A prototype had passed its own 185 lines all along, since the lines and the rules were written together.
 **Suggested improvement:** For a rule over free input, the plan's reader is asked "is this shape right, or a pile of cases?" and runs a generator of ordinary inputs with known answers before the build; a second round of added cases is itself the sign to stop.
 **Principle:** Examples written beside a rule cannot show what the rule leaves out; generated inputs with known answers can.
+
+### Observation 1632: A search that asks for the words around a match can run for ever on very long lines
+
+**Status:** OPEN
+**Date:** 24 Dec 26
+**Session context:** the How we work move (D4500, D4501), its last code reader
+**Skill:** New skill candidate: reader and helper briefs
+**Type:** open-source
+**Phase/Area:** searching a repo with very long lines
+
+**Issue:** a helper ran `git grep -o -E ".{0,160}(words).{0,120}"` to see each match with its surroundings. The leading `.{0,160}` makes the search try every start on every line, and some lines run to thousands of characters: 15 minutes at full load, over two hours of processor time, other chats' timed tests failing, until another chat noticed.
+**Suggested improvement:** every helper's brief says: search for plain words (`git grep -n -F -e "words" -- <files>`), cut long lines with `cut -c`, and give each search a time limit. A guard could refuse a pattern that opens with `.{0,N}` or `.*`.
+**Principle:** Find with a fixed string first, then cut the context from the few lines found; never ask the search itself for the context.
