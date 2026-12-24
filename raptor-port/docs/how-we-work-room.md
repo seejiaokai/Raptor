@@ -55,4 +55,4 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 24 Dec 26 — the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day and a little over. The same day the page's line on §Order of work left it (552 bytes) and the finished jobs' stories left §Order of work for the archive, both figures lowered, none raised.
+**Last tidied:** 24 Dec 26 — the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day and a little over. The same day the page's line on §Order of work left it (552 bytes) and the finished jobs' stories left §Order of work for the archive: §Order of work's figure lowered, the page's kept at 50,600 so about 1,000 bytes stay free, none raised. A fresh Opus compared before and after.

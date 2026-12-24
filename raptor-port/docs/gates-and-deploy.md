@@ -391,8 +391,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   If a test now expects the opposite of before, say plainly in the closing report what it used to
   expect and what it expects now. Name his decision that allowed the change. If there is none, ask him
   before the change goes live. Readers compare a changed test with what the report says of it (the agent's reading).
-  GitHub's test guard, which asked for a reason in a commit, was dropped on 24 Dec 26 after its trial. A branch
-  cut before then runs its own copy until it brings `main` in; its flags need no answer (the agent's reading).
+  GitHub's test guard, which asked for a reason in a commit, was dropped on 24 Dec 26 after its trial. A run
+  started before then may still show flags; they need no answer (the agent's reading).
   The trial and both verdicts: `raptor-port/docs/superpowers/briefs/2026-12-24-test-guard-verdict/`.
 - **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
   With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
