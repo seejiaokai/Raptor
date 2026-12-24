@@ -9,7 +9,7 @@
 - **The removal** (section 5) no longer looks for columns and links: a refused column could have shut it for good.
 - **Section 6** asks him for two exceptions to D4523's "if Microsoft refuses one, stop and ask": the self-numbering column, and "busy". Its last day is 6 Feb 27.
 
-**Changed after the first two readers of the built program (D4538, his yes of 24 Dec 26):** what counts as ours and as refused, in sections 2, 4 and 5. How it was mended: the build order, "Mended after the first two readers".
+**Changed after the readers of the built program:** what counts as refused (D4538, his yes of 24 Dec 26), and whose a thing is, by counting the sendings (D4542, his yes of 25 Dec 26): sections 2 to 5, the whole of it in section 2b. How both were built: the build order, "Mended after the first two readers" and "What is ours, by counting".
 
 ---
 
@@ -58,11 +58,57 @@ No new file. Addresses are under `/api/data/v9.2/`. Each instruction is a POST w
 - **The list is not in `rows`** (H10). The list is their only description, each entry naming its Microsoft page. The three delete forms are today's rows, used only through `shape`.
 - **The reads,** named inside `readPolicy`, their forms beside the list. Today's: `WhoAmI`, `RetrieveCurrentOrganization`, `systemusers`. New, all lists: `organisation` (language, change-log switch), `publisherList`, `solutionList`, `tableList`; for one table `columnList`, `textColumns` (length, running-number format), `longColumns`, `wholeColumns`, `dateColumns` (format, behaviour) and `linkList` (ends, delete rule, navigation names). The definition reads carry `Consistency: Strong`. `approvedList`, `firstReads` and `vocabulary` stay.
 - **An instruction leaves only if** the program asks for step *n* by number; *n* is the next; it was not sent in this window; nothing else is unanswered; `WhoAmI`, asked straight before, names the admin (H9); the address is the bound database's, of the kind "data"; and the request equals, whole, what the stop built. `hostKind` is asked as for a read: its rule against a change under the first list moves into this path, not away (H11).
-- **Answers** (H5). 204: accepted. 400, 403, 405, 412, and 404 on steps 1 to 5: refused, for a making only if the answer carries Microsoft's own code (D4538); without it, not known. Anything else, or nothing in 5 minutes: not known. **Busy:** a refusal whose body carries one of Microsoft's codes for "another change is running at this moment" (`0x8004F061`, `0x8004F062`, `0x8004F063`, `0x8004F064`, `0x8004F067`, `0x80090412`; its page of error codes) is not known, noted `busy`: nothing was started, and the same word carries on, 10 minutes on. So is `0x80071154` ("failed due to another concurrent operation"), which does not say that nothing was started; the 10 minutes and the read cover it. With any other code of Microsoft's it is a refusal. The status and Microsoft's code are kept in the step's `answer`. After a refusal the name is read once: there, and this step was sent before, it is made and its id recorded; until that read such a step stays "sent", with its answer (D4538). After a 204 the name is read every 15 seconds for up to 10 minutes. A delete answered 404 is "not known": the list decides.
+- **Answers** (H5). 204: accepted. 400, 403, 405, 412, and 404 on steps 1 to 5: refused, for a making only if the answer carries Microsoft's own code (D4538); without it, not known. Anything else, or nothing in 5 minutes: not known. **Busy:** a refusal whose body carries one of Microsoft's codes for "another change is running at this moment" (`0x8004F061`, `0x8004F062`, `0x8004F063`, `0x8004F064`, `0x8004F067`, `0x80090412`; its page of error codes) is not known, noted `busy`: nothing was started, so nothing was made, and the same word carries on, 10 minutes on. So is `0x80071154` ("failed due to another concurrent operation"), which does not say that nothing was started; the 10 minutes and the read cover it. With any other code of Microsoft's it is a refusal. The status and Microsoft's code are kept in the step's `answer`. After a refusal the name is read once. With an earlier sending of the step still open that one may have landed, so until that read the step stays "sent", with its answer (section 2b). After a 204 the name is read every 15 seconds for up to 10 minutes. A delete answered 404 is "not known": the list decides.
 - **Absent** (H3): only a well-formed 200 list, read to its last page, without that name or id. Anything else is "not known": stop, nothing sent. A "sent" thing is called absent only 10 minutes after its sending.
-- **The id** is the list's, by name. The answer's id, the last in its header in either published form, must be one the list shows.
-- **A lost or slow answer** (H4). That one request ends "unanswered, being read", and the same window reads on, every 15 seconds for up to 10 minutes. Any other unanswered request trips the stop as today.
+- **The id** is the one the answer names, the last in its header in either published form, kept as the answer comes. The list must then show it. If the answer names none, or none came, the list's id is taken by its name, as section 2b allows.
+- **A lost or slow answer** (H4). That one request ends "unanswered, being read", and the same window reads on, every 15 seconds for up to 10 minutes. Any other unanswered request trips the stop as today. Nothing leaves once his sign-in tab is closed, even if the reads' own tab still answers.
 - **If `Consistency: Strong` fails on a list:** refused, step 3 stops with nothing made. Ignored, the 10-minute rule outlasts Microsoft's 30-second cache.
+
+## 2b. Whose a thing is: count the sendings (D4542)
+> A sending makes one thing at most. It is **closed** when Microsoft's answer names the thing, or says that nothing was made. Until then it is **open**.
+> 1. What an answer named is ours.
+> 2. What no answer named can be ours only while a sending is open, and never more of them than are open. It is then ours **by its name alone**, and a removal tells him before it deletes anything.
+> 3. Everything else is another's: never built on, never deleted, always told.
+
+The journal holds of each step `open` (how many sendings are open), `ids` (on record), `byName` (those of them that no answer named) and `told` (a removal has told him of these). Which sending made which thing is never asked.
+
+| End of a sending | It is | On file |
+|---|---|---|
+| Accepted, naming an id | closed | that id at once, "made" |
+| Accepted, naming none | open | "sent" |
+| Refused with Microsoft's own code (400, 403, 405, 412; 404 on steps 1 to 5) | closed | "refused"; with an earlier one open, "sent" until its name is read |
+| Refused without a code | open | "sent" |
+| Busy, the six codes "Cannot start the requested operation" | closed | "sent" |
+| Busy, `0x80071154` | open | "sent" |
+| Any other number (401, 429, 5xx; 404 from step 6 on) | open | "sent" |
+| No answer in 5 minutes; the window closed; cut before the answer was written; held back by the stop after "sent" was written | open: it is counted as "sent" is written, before it leaves | "sent" |
+
+**Every case, steps 1 to 5.** M is a making, R a removal; "goes on" ends `DONE` if nothing else stops it. The words in quotes are the note's.
+
+| # | On file | There | Whose | A making | A removal |
+|---|---|---|---|---|---|
+| 1 | never sent | nothing | – | sends it | nothing to do |
+| 2 | never sent | something | another's | "there and never sent", `STOPPED EXISTS` | "there, and not ours", leaves it, goes on ¹ |
+| 3 | none open, none on record (refused, or busy) | nothing | – | refused: never again, "refused", later "refused before", `ROUTE_NO_SWITCH`. Busy: "busy", `STOPPED SENT_UNCONFIRMED`; sent again 10 minutes on; "busy twice", `ROUTE_NO_SWITCH` | goes on, does not wait |
+| 4 | the same | something, at once or days later | another's | at once "refused, and there" or "busy, and there", ended as 3; later "there, and not ours", `STOPPED EXISTS` (refused: "refused before", not read) | "there, and not ours", leaves it, goes on ¹ |
+| 5 | an id its answer named | that one | ours | builds on it | deletes it, without asking |
+| 6 | the same | nothing | ours, not listed yet, or gone | waits to 10 minutes after its sending, never sends it again: "not there after 10 minutes", `FAILED SENT_UNCONFIRMED`; later "gone", `FAILED TABLE_MISMATCH` | waits as long, "on record, and not there", marks its row, goes on |
+| 7 | the same, none open | another, beside it or in its place | the other is another's | "there, and not ours", `FAILED TARGET` | deletes ours, leaves the other, "there, and not ours", goes on ¹ |
+| 8 | open, none on record | nothing | perhaps still coming | waits to 10 minutes, "not there after 10 minutes", `FAILED SENT_UNCONFIRMED`; the word again sends it once more. After a number: one read, "not known" or "busy", `STOPPED` | waits as long, "sent without a clear answer", goes on |
+| 9 | open | as many as are open, or fewer | **ours by the name alone** | takes them, "sent without a clear answer"; one: goes on; two: "two things", `FAILED TARGET` | "by its name alone", `STOPPED SENT_UNCONFIRMED` before any delete; the word again deletes them, "sent without a clear answer" |
+| 10 | open, and an id that a later answer named | that one and another | the first ours, the other as 9 | as 9, two | as 9 |
+| 11 | open | more than are open | one may be ours, **nobody can say which** | takes none, "there, and more than was sent", `FAILED TARGET` | deletes nothing, the same |
+| 12 | taken by its name | nothing: cleared by hand | gone | "gone", `FAILED TABLE_MISMATCH` | "on record, and not there", marks its row, goes on |
+| 13 | taken by its name, now gone | another one | as 11: one sending cannot have made both | as 11 | as 11 |
+| 14 | anything | the list is not whole | nothing is said | `STOPPED FORM`, sends nothing | the same |
+| 15 | the removal has ended, or read this name for the last time | it lands after that | ours, or perhaps ours | `STOPPED EXISTS` | that `DONE` had said "sent without a clear answer" or "on record, and not there"; cleared by hand |
+
+¹ If the other's thing holds ours (his solution our publisher, his table our day), Microsoft refuses that delete: "delete refused", `FAILED ROUTE_NO_SWITCH`, until its maker takes it away.
+
+- **Steps 6 and on** (columns, links) are counted the same way and never deleted singly, so he is told of none. The running number refused, and a column of its name there: `DONE`, "there, and not ours".
+- **When he is told:** the removal first settles every name that may hold something of ours and names all he must be told of in one go. Something that turns up later stops it once more, never more often than sendings are open. The look, the word again and what is cleared by hand: the build order, "What is ours, by counting".
+- **Where it cannot know:** row 9 falls on "ours", but only after he was told; rows 11 and 13 on "touch none"; rows 8 and 15 on `DONE`, with a true word left in the note. Row 4 rests on Microsoft's word that nothing was made.
+- **Two of one name:** by Microsoft's page of error codes it refuses a second table, solution, link or column of a name; no page says so of a publisher. So rows 10 and 11 can happen to step 1 only, if at all.
 
 ## 3. The run
 `tables make`: one more admin sign-in, about 10 minutes of his.
@@ -70,10 +116,10 @@ No new file. Addresses are under `/api/data/v9.2/`. Each instruction is a POST w
 2. Two answers against the binding and his file. It stops for the environment, the organisation or the admin's own row.
 3. With no journal yet: the user list, once. A difference from the binding is noted, never a stop (H7). Then `organisation` and the three lists. It stops for a `talon` name or prefix (`EXISTS`) or a language that is not English.
 4. The store's lock is taken, and held to the end (H13). The journal is written: every step of its list "not sent", the destination, the admin. The hold on journal and ledger starts here.
-5. Every "sent" step is settled: what stands under its name is recorded as made (H2). Absent, but under 10 minutes since its sending: the window waits, reading, then goes on.
-6. Each step in order. Read. There, and this step was sent at any time: made, its id recorded; a publisher, solution or table also gets its one ledger row, with its id (H1). There, and never sent: `STOPPED EXISTS`, nothing recorded, back to the agent. (`sentAt` is kept when a step goes back to "not sent".) Each run first writes the ledger row any made thing lacks. Absent: "read absent, sent" with its moment, the instruction, the reads. No step begins with under 15 of the window's 45 minutes left.
+5. Every "sent" step is settled: what stands under its name is recorded as made, as far as section 2b takes it for ours (H2). Absent, but under 10 minutes since its sending: the window waits, reading, then goes on. A column or a link whose table is gone is not looked for: "gone", `FAILED TABLE_MISMATCH`, and the removal is the way on.
+6. Each step in order. Read. There, and ours by section 2b: made, its id recorded; a publisher, solution or table also gets its one ledger row, with its id (H1). There, and never sent, or every sending of it closed with nothing on record: `STOPPED EXISTS`, nothing recorded, back to the agent. (`sentAt` is kept when a step goes back to "not sent".) Each run first writes the ledger row any made thing lacks. Absent: "read absent, sent" with its moment, the instruction, the reads. No step begins with under 15 of the window's 45 minutes left.
 7. The comparison (H6). It fails only on a listed column missing (the running number aside, when its step is refused) or wrong (kind, length, date behaviour, running-number format), a link's delete rule, an ownership. Written down: Microsoft's own columns, any unlisted extra, the change-log flags and switch, change tracking, addresses, navigation names. The five deletes are built and matched, unsent.
-8. The window closes, the stop is asked a last time, `DONE`.
+8. The window closes, the stop is asked a last time, `DONE`. A run that stops only then ends its own note with "not done", because the window's note has said `OK`; the line says why.
 
 **"Made" is a standing journal.** While it stands, `bind` and both `signin` answer `ALREADY_MADE`. `tables make` is refused while the accounts' mark stands.
 
@@ -88,8 +134,10 @@ No new file. Addresses are under `/api/data/v9.2/`. Each instruction is a POST w
 | No answer; not there after 10 minutes | *n* sent, its moment | perhaps coming | `FAILED SENT_UNCONFIRMED` | `tables make`; sends *n* again only if absent, 10 minutes on |
 | Window closed, stop tripped, power cut, under 15 minutes left | sent, or less | unknown | `STOPPED`, or no line | `tables make` |
 | `tables make` typed on a refused step, the last one aside | as it was | unchanged | `STOPPED ROUTE_NO_SWITCH`, nothing sent | back to the agent; `tables remove` |
-| The name stands with another id than the answer's or than the one on record; two things of one name | what is ours (D4538): at a step's only sending the id its answer names; if it was sent before, all of them; never one beside an id already on record | them | `FAILED TARGET`, the note naming the step | back to the agent; `tables remove` removes what is on record, leaves the other and says so |
-| A step that was sent before is refused, and the one read of its name is not known | *n* sent, with that answer | the first sending may have landed | `STOPPED FORM` | `tables make`: there, made; absent, refused, and not sent again |
+| The name stands with another id than the answer's or than the one on record; two things of one name; more than were sent | what is ours by section 2b, rows 7, 9 to 11 and 13 | them | `FAILED TARGET`, the note naming the step | back to the agent; then `tables remove`. More than were sent: one is cleared by hand first |
+| Something stands under a name whose every sending was closed, with nothing on record | as it was | another's thing | `STOPPED EXISTS`, "there, and not ours" | back to the agent; `tables remove` leaves it |
+| A thing on record is not there; a column on its way, and its table gone | as it was | the rest | `FAILED TABLE_MISMATCH`, "gone" | back to the agent; `tables remove` |
+| A step with an earlier sending open is refused, and the one read of its name is not known | *n* sent, with that answer | the earlier sending may have landed | `STOPPED FORM` | `tables make`: there, made; absent, refused, and not sent again |
 | His approval or private file changed while the window closes | all as the run left it | as the run left it | `STOPPED FIRST_LOOK_CHANGED` | he restores it; the same word again, which sends nothing twice |
 | Another writer of journal or ledger; a second console | as it was | the steps before; perhaps *n* | `STOPPED FIRST_LOOK_CHANGED`, `LOCKED` | close the other; `tables make` |
 | A listed instruction refused unsent | *n* sent | nothing of *n* | `FAILED REQUEST` | back to the agent: a fault of ours |
@@ -101,26 +149,28 @@ No new file. Addresses are under `/api/data/v9.2/`. Each instruction is a POST w
 
 | Stop | He sees | What next |
 |---|---|---|
-| A delete refused | `FAILED ROUTE_NO_SWITCH` | `tables remove`: the delete is sent again |
-| Busy | `STOPPED` | `tables remove`, 10 minutes on |
+| Something is ours by its name alone, and he was not told yet | `STOPPED SENT_UNCONFIRMED`, before anything is deleted, the note naming each step | the agent looks with him, on Microsoft's own page, who made it. Ours: `tables remove` again, which deletes it. Another's: its maker takes it away first |
+| More stands under a name than was sent | `FAILED TARGET`, that step's things untouched | one is cleared by hand, then `tables remove` |
+| A delete refused, and its list still shows the thing or cannot be read | `FAILED ROUTE_NO_SWITCH` | `tables remove`: the delete is sent again |
+| Busy, the same | `STOPPED REMOVAL_INTERRUPTED` | `tables remove`, 10 minutes on |
 | Still there after 10 minutes | `FAILED REMOVAL_INTERRUPTED` | `tables remove` |
 | A read not known, the window closed, a stop, under 15 minutes left | `STOPPED`, its code, or no line | `tables remove` |
 | Sign-in server, approval or private file changed, while the window closes too | `STOPPED`, its code | he restores the file, or the by-hand procedure |
-| Something under one of our names is not ours (section 5) | `DONE`, the note naming the step; if it holds our publisher or table, `FAILED ROUTE_NO_SWITCH` | the agent looks at it with him |
+| Something under one of our names is not ours (section 2b) | `DONE`, the note naming the step; if it holds our publisher or table, `FAILED ROUTE_NO_SWITCH` | the agent looks at it with him |
 
-One gap is left: a making that lands after the removal has closed. The next `tables make` then says `EXISTS`, and it is cleared by hand.
+One gap is left: a making that lands after the removal has closed (section 2b, row 15). The note had said that it might. The next `tables make` then says `EXISTS`, and it is cleared by hand.
 
 ## 5. The removal
 Built, tested and read before the first `tables make`.
 - **From the journal alone** (H8): never the list, its digest, a comparison, his mark's end or the user list.
 - One window: the two answers against the destination and admin the journal holds; `WhoAmI` before each delete.
 - It takes the store's lock and the hold as `make` does, and starts no delete with under 15 of the 45 minutes left.
-- **Ours** (D4538): an id on record; or, for a step with none on record, what stands under its name if the step was ever sent without a clear answer (lost, not known, set back, or refused only at a later sending). A step refused at its only sending is not ours, whatever stands there later; nor is a thing beside an id on record.
-- It reads the names of steps 1 to 5 only. Those that may be ours it settles as step 5 of the run does, and calls none absent until 10 minutes after its sending. Columns and links go with their table: for those it only waits until 10 minutes after their last sending. (Looked for after their table is gone, they would answer 404, "not known", and shut the removal for good.)
+- **Ours** (D4542): what section 2b says. An id that an answer named goes without a question. What is ours by its name alone goes only after a run has told him and stopped, and he has typed the same word again.
+- It reads the names of steps 1 to 5 only. Those with an id on record or a sending open it settles first, all of them, as step 5 of the run does, and calls none absent until 10 minutes after its sending. Columns and links go with their table: for those it only waits until 10 minutes after their last sending. (Looked for after their table is gone, they would answer 404, "not known", and shut the removal for good.)
 - **Order:** item, event, day, solution, publisher (`removalOrder`); every id on record, both where a name has two on record.
 - **Each:** its list. Absent: removed. Otherwise one delete, answers as in section 2, then the list for up to 10 minutes.
-- **Refused, or still there:** stop. It is sent again only when he types the word again, and he is told so.
-- **Never deleted:** a thing that is not ours, a name never sent among them. It stays, and the run's note says "there, and not ours" with its step.
+- **Refused, busy, or still there:** after a refusal or "busy" its list is read once; gone all the same, it goes on. Otherwise stop. It is sent again only when he types the word again, and he is told so.
+- **Never deleted:** a thing that is not ours, a name never sent among them. It stays, and the run's note says "there, and not ours" with its step. Nor is anything under a name that shows more than was sent, until one is cleared by hand.
 - When the list shows a thing absent, its ledger row is marked `removed`; only when every one is may the journal close.
 - `DONE` closes the journal, refused steps with it; the next `tables make` starts a new one.
 - Refused while a role, flow or app of the test exists. A by-hand procedure for each of the five stays on file.

@@ -21,7 +21,7 @@ Any other entry changing means stop: above all `structure`, `hostKind`, `approve
 - **`practiceTables`:** deeply frozen, the design's section 1 word for word, each entry with its Microsoft page's title.
 - **`tableSteps(publisherId,form)`:** records `{n,method,path,headers,body}`, each body serialised once; eight for `whole`, 26 for `single` (the design's 1b), both from `practiceTables`. `listMark(form)`: the fingerprint of `tableSteps(<a fixed stand-in id>,form)`; his mark's and the journal's `list` hold it.
 - **`tableReads`:** the ten new forms, each `{path,slots,strong}`.
-- **The journal,** record `tables`: `{list,destination,admin,opened,stages,closed}`. A stage is `{n,state,absentAt,sentAt,ids,answer}`. States: `not sent`, `sent`, `made`, `refused`. Forward only, but for `sent` back to `not sent` on "absent, 10 minutes on" (`sentAt` is kept), and `refused` to `made` when the name is found after all.
+- **The journal,** record `tables`: `{list,destination,admin,opened,stages,closed}`. A stage is `{n,state,absentAt,sentAt,open,ids,answer}`, and `byName` and `told` once something was taken by its name (D4542). States: `not sent`, `sent`, `made`, `refused`. Forward only, but for `sent` back to `not sent` on "absent, 10 minutes on" (`sentAt` is kept), and `refused` to `made` when the name is found after all.
 - **His mark,** `lists.tables`: `{by:'owner',date,until,list,firstLook,relay}`; any other key refuses. `until` governs `make` only, and is at most 6 Feb 27, 23:59:59.999 Singapore time.
 - **`look`:** `{word:'tables',part,letter:'A'}`, `part` being `make` or `remove`.
 - **Time:** `Date.now()`, as in the accounts' build; tests fix the clock.
@@ -165,8 +165,8 @@ Approved entries renewed: the three the table names for part 3. Every new check 
 
 **Parts 5 and 6, `tables remove` and `tables make`.** New: the `limits-tables-run…` files. Program: `limits-live.mjs`, `limits-local.mjs`.
 1. Codes the design does not name: under 15 minutes `STOPPED INTERRUPTED`; an answer not known, or busy once `STOPPED SENT_UNCONFIRMED`; busy twice `STOPPED ROUTE_NO_SWITCH`; a busy delete `STOPPED REMOVAL_INTERRUPTED`; a read not known `STOPPED FORM`; a made thing that is gone `FAILED TABLE_MISMATCH`, nothing sent.
-2. Refused, and there, on a first sending: not taken as ours. Nor does a later `tables remove` take it, however long after (D4538; as first built it did, whenever the thing appeared).
-3. A 204 that names no id: the list's id is taken. The removal closes the journal last. The lock is held until the window has closed.
+2. Refused, and there, on a first sending: not taken as ours, nor by a later `tables remove`, however long after (as first built it was, whenever the thing appeared).
+3. A 204 that names no id: the list's id is taken, by its name alone (D4542). The removal closes the journal last. The lock is held until the window has closed.
 4. An allowed tables word no longer ends `AWAITS_DESIGN` before a window: it opens one, for A, nothing written before it (`limits-tables-record`, K6, K8 to K10 changed so).
 5. Nothing blocks a third `tables make` after "busy twice": that rests on the agent. He sees nothing on screen during a long wait.
 
@@ -179,16 +179,55 @@ Approved entries renewed: the three the table names for part 3. Every new check 
 ## Mended after the first two readers (chat 580, 24 Dec 26, his yes: D4538)
 
 The findings, with their proofs: `D:/raptor-work/580/reads/tables/out/security.md` (S1, E1) and `fable.md` (F1, F2, F4, F5).
-1. **Only what is ours is recorded, built on or deleted (S1, F2).** The rule: the design's section 5. A step sent a second time says so in the journal (`again`), so that a refusal of the second is not taken for one of the first. A thing under our name that is not ours is left, and the note says "there, and not ours" with its step; so the removal now reads all five names, those never sent too. The making follows the same rule: at a step's only sending it records the id its answer names and no other, and a second thing beside an id on record stops it (`FAILED TARGET`). P10 used to record both and clear both; that holds now only of a step sent twice.
-2. **A making is refused only by an answer with Microsoft's own code** (`0x` and eight digits). A bare 400, 403, 404, 405 or 412 leaves the step "sent". A delete is judged as before: its list is read again before anything is said of it.
+1. **Only what is ours is recorded, built on or deleted (S1, F2).** Which that is, was decided anew after the next two readers: "What is ours, by counting", below. A thing under our name that is not ours is left, and the note says "there, and not ours" with its step; so the removal now reads all five names, those never sent too.
+2. **A making is refused only by an answer with Microsoft's own code** (`0x` and eight digits). A bare 400, 403, 404, 405 or 412 leaves the step "sent". A delete is judged by its number as before; its list is read again before anything is said of it (so for a refusal too since D4542).
 3. **Nothing leaves a stop that has tripped (F1).** The door asks before "sent" is written; the route holds a listed step once the trip is marked or the stop's line is lost with its tab still there. Reads and sign-ins are as they were. Approved entries renewed: `browserSource` and `createGuard / route`, no other.
 4. **His approvals and his file are looked at once more after the window has closed (E1, F4),** before a removal closes its journal and before `DONE`: `STOPPED FIRST_LOOK_CHANGED`. The same word again ends `DONE` and sends nothing twice.
-5. **A step sent before and now refused stays "sent", with that answer, until its name is read (F5).** Not known: `STOPPED FORM`; the next making finds it made, or, 10 minutes on, refused. It is never sent again (D4100).
+5. **A step with an earlier sending open and now refused stays "sent", with that answer, until its name is read (F5).** Not known: `STOPPED FORM`; the next making finds it made, or, 10 minutes on, refused. It is never sent again (D4100).
 
-**Tests.** Each finding's proof stands in the `limits-tables…` files, red before its mend; 40 take-outs, each seen red. What a standing test used to say and says now: a making refused with no code was "refused", and is "not known" (T3, S11, P6); a second thing beside an id on record was recorded and deleted, and is left and told (R3, R3a, P10); a step refused at its only sending was cleared with what stood there, and only one sent before is (R7, R17); a step sent again is marked so (J7).
+**Tests.** Each finding's proof stands in the `limits-tables…` files, red before its mend; 40 take-outs, each seen red. What a standing test used to say and says now: a making refused with no code was "refused", and is "not known" (T3, S11, P6); a second thing beside an id on record was recorded and deleted, and is left and told (R3, R3a, P10); a step refused at its only sending was cleared with what stood there, and is not (R7, R17). P10, R7, R17 and J7 changed again with D4542, below.
 
 **What stays open.**
-- After a lost answer only the name can tell, so the agent looks at the tables with him before a removal is then used. Nobody makes anything under these names by hand while a journal stands.
-- The note can say `OK` while the line gives the reason, if the stop trips during the closing, as `bind` and `signin` do (F3).
+- The window's note can say `OK` while the line gives the reason, if the stop trips during the closing, as with `bind` and `signin` (F3). The run's own note then ends with "not done" (D4542).
 - The two gaps of the rehearsal above, left as they are: a trip while the window is opening, and the full 5 minutes when only the reads' tab is closed.
-- `journalMove` still knows the move that gives a made step one id more. No run asks for it.
+
+## What is ours, by counting (D4542)
+
+Chat 580, 25 Dec 26, his yes. The findings: `D:/raptor-work/580/reads/tables-fix/out/security.md` (A, B) and `fable.md` (F-A, Q1 to Q3). The design as tried: `D:/raptor-work/580/ours-design/design.md`. The rule and every case: the design's section 2b.
+
+**What changed.** Files: `limits-shapes.mjs`, `limits-local.mjs`, `limits-live.mjs`. The safety stop is byte for byte as it was, and no approved entry changed.
+1. **Each sending is counted** (A, F-A): `open` in the journal, by `journalMove` alone, which also refuses to take more by a name than are open. `again` is gone. A journal without `open` is refused (`STATE_MISMATCH`); none is on file, as nothing has run on his account (the host makes sure of that before the first run).
+2. **The id in an answer is kept at once,** so the next run waits for that thing and never sends it again.
+3. **The removal stops before it deletes anything it knows by its name alone,** says "by its name alone" for each such step, and goes on when the word is typed again.
+4. **A refused delete is judged like a busy one** (B): its list is read once first.
+5. **Nothing leaves once his sign-in tab is closed** (Q1): the run asks `alive` before each instruction, not only while it waits.
+6. **"not done"** ends the run's own note if the run stops after the window's note said `OK` (F3, Q3).
+7. **Found on the way:** `tables make` after a removal had begun, with a column or link still "sent", stopped with `FORM` for ever. It now says "gone" (`FAILED TABLE_MISMATCH`).
+8. **No exception for a solution refused at its only sending that holds our publisher** (Q2): not ours, told, and cleared by the steps below.
+
+**Tests.** New: `limits-tables-ours` (O1 to O13; the readers' proofs are in it: P1 and P1b in O1, P2 in O9, F-A in O3) and `limits-tables-histories` (500 made-up histories from fixed seeds, 0 wrong; and its judge seen red with three parts of the rule taken out).
+
+| Standing test | Said | Says now, and why |
+|---|---|---|
+| J1, J3 to J8, M1 | `again`; two ids with one answer; the old answer kept at a new sending | `open`; an answer names one; more than are open is refused; a new sending has no answer yet |
+| P6a, P9a, R7, R17 | what came after an unclear answer is deleted at the first word | he is told first, and the second word deletes it (rule, point 2) |
+| P10 | "two things"; two there for one open sending are both recorded; `id:null` stood for an answer without an id | also "sent without a clear answer"; those two are not taken (row 11); `id:''`, because the stand-in put the real id back for `null` |
+| P17 | after a 204 the step is "sent" | "made": its answer named it |
+| R3a | "there, and not ours", "delete refused" | first "on record, and not there" |
+| H3, H4 | the note begins with what was read back | first "sent without a clear answer" |
+| P20 | over 90 points to be killed at | over 80: an answer and its id are one save, not two |
+| P21, W1 | journals by hand | the same, with `open` |
+
+**The unsteady test,** `astra1-look-436`, test 4 ("a refusal without a shape still counts"), counted 2 now and then. The second refused request was the made-up page's own: it asks for its environment as it loads, the stop refuses that, and on a busy PC the refusal came only once the look had begun. The test now waits for it before it looks; what it asks is unchanged. Nothing of the program was at fault.
+
+**The big run,** on this PC through the lock, six side by side; each prints one line, and exits 1 if a history was wrong:
+```
+for i in 0 1 2 3 4 5; do node --import file:///D:/raptor-work/497/host/hook.mjs raptor-port/scripts/limits/limits-tables-histories.test.mjs $((<first seed>+i*1000)) 1000 & done; wait
+```
+
+**By hand: the look, and the cases that end there.** On Microsoft's page make.powerapps.com, signed in as the test admin, in the test environment. The names: the tables `talon_day`, `talon_item`, `talon_event` under Tables; the folder `talon_practice` under Solutions; the name tag `talon_publisher` in the list of publishers there. (Where each stands on the page is from memory, not opened: the agent checks it before he is asked.)
+- **He was told "by its name alone" (`STOPPED SENT_UNCONFIRMED` of a removal).** The agent takes the step's moment from the journal and looks with him when the thing was made and by whom. Made at that moment by the test admin: ours, and he types `tables remove` again. Anything else: its maker takes it away first, and only then is the word typed; it then ends `DONE`.
+- **"There, and more than was sent" (`FAILED TARGET`).** The same look at each of them. The one that is not ours is cleared by its maker; if nobody can tell, he decides which goes. Then `tables remove` again.
+- **"There, and not ours", with "delete refused" after it.** The other's thing holds ours. Its maker takes it away, or he does if it proves to be the test's own. Then `tables remove` again.
+- **`STOPPED EXISTS` after a removal that ended `DONE`.** Its last note says whether something might still come ("sent without a clear answer", "on record, and not there"). The same look; ours is deleted by hand, because its journal is closed. Then `tables make`.
+- **The order, if more than one goes by hand:** item, event, day, solution, publisher. Nobody makes anything under these names by hand while the journal is open.
