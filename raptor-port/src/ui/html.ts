@@ -8,7 +8,7 @@ import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engi
 import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
 import { unavailFaces } from '../engine/rowinput'
 import { isStandalone, scSpare, dayCount, mColor, saExempt, saFlies, saAnyFlies, saTyped, saDeskFlies, SAWAVE } from '../engine/waves'
-import { reportingIssuesForWave,intimeClock,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
+import { LINE_NOTES,noteWave,reportingIssuesForWave,type ReportingIssue,readLine,callsignsOf,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
 import { waveInTime } from '../engine/events'
 import { parseHM, hhmm, hm24, minus } from '../engine/time'
 import { slotVal, txtGet, TIME_TXT, whoArr, rowCrew, rowRef, acceptedDay } from '../engine/slots'
@@ -26,7 +26,7 @@ import { UNIT } from '../engine/unitview'
 import { dayDrafts, curDraftId, isDraftVer, draftVerLabel } from '../engine/drafts'
 import { keyDay } from '../engine/keys'
 import { VCONF } from '../engine/rules'
-import { esc, escMsg, SBDAY, WFOCUS, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle } from '../state/view'
+import { esc, escMsg, SBDAY, shownFocus, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle, WARNOFF } from '../state/view'
 import { shownWarns, hideTitle, hideKey } from '../engine/warnhide'
 import { canEditSched } from '../state/auth'
 import { mayReadMedicalOf, isMember } from '../state/perms'
@@ -1239,6 +1239,7 @@ function dayTraceHTML(di:any,pf:any){
        next day whose issued list the mark predates), the row is still drawn and simply does not jump */
     .filter((r:any)=>r.ix>=0||r.tdi==null||OFW);
   if(!rows.length)return '';
+  const wf=shownFocus();
   return `<div class="dwtrace">`+rows.map(({id,t,kind,tdi,ix}:any)=>{
     const cs=PEOPLE[id]?PEOPLE[id].cs:id;
     /* THE RUN ROW (owner, 5 Sep 26): the same box crew rest draws, saying
@@ -1247,7 +1248,7 @@ function dayTraceHTML(di:any,pf:any){
        breach on its own day, or is inert for next Monday. */
     if(kind==='RUN'){
       const r=t.run;
-      const onR=r.di!=null&&WFOCUS&&WFOCUS.di===r.di&&WFOCUS.ix===ix;
+      const onR=r.di!=null&&wf&&wf.di===r.di&&wf.ix===ix;
       const addrR=r.di!=null&&ix>=0?` data-wdi="${r.di}" data-wix="${ix}" data-wld="${di}" title="Jump to the day the run breaks"`
                             :r.di!=null?` title="As published — that day has changed since"`
                             :` title="Next week's Monday — load it to see the breach itself"`;
@@ -1268,7 +1269,7 @@ function dayTraceHTML(di:any,pf:any){
     const pan=t.fromKey?` data-wpd="${di}" data-wpk="${esc(t.fromKey)}"`:'';
     /* the active mark keys on the address the row CARRIES — the next day's
        warning — because that is what a click on it focuses */
-    const on=tdi!=null&&WFOCUS&&WFOCUS.di===tdi&&WFOCUS.ix===ix;
+    const on=tdi!=null&&wf&&wf.di===tdi&&wf.ix===ix;
     /* the forward (cross-week) trace carries no data-wdi: there is no
        warning on THIS week to focus — interactions.ts's `.witem[data-wdi]`
        branch simply never matches it, so a tap is inert rather than a
@@ -1303,12 +1304,17 @@ const soloTrace=(di:any,pf:any)=>{
 export function mkPeriod(w:any,di:any){
   return w&&w.code==='OIL_NO_PERIOD'&&canEditSched()?HOOKS.oilNoPeriod(+di):'';
 }
+/* ONLY SCHEDULERS SEE THE THREE NOTES ABOUT HOW AN IN-TIME LINE IS TYPED (D4476): View-only Sched, whoever reads it and
+   whichever copy it draws, and a look back at a published version, which shows what View-only Sched shows (D187), leave them
+   out of the list, its count and its colour. The others keep their places in the list, which a tap finds them by. */
+const readFace=()=>OFW||CURPAGE==='viewsched'
+const faceWarns=(ws:any[])=>ws.map((w:any,ix:any)=>({w,ix})).filter((x:any)=>!readFace()||!LINE_NOTES.has(x.w.code))
 export function dayWarnHTML(di:any){
   const all=(WARN.byDay[di]&&WARN.byDay[di].warns)||[];
   /* When a puck is clicked the box narrows to that person's issues on this day
      — every other day they are flagged on opens the same way, so a cause that
      sits on the day before is right there next to the effect. */
-  const pf=PFOCUS&&PFOCUS.id;
+  const pf=PFOCUS&&PFOCUS.id, wf=shownFocus();
   /* THE "GOES AWAY / NEW ONCE SIGNED" DIFF (published-schedule flagging, §6/§14.5).
      On the WORKING view of a published day whose working copy diverges from the
      signed version, mark each warning the unpublished edit will ADD ("new once
@@ -1323,12 +1329,13 @@ export function dayWarnHTML(di:any){
   const diffMode=!OFW&&dayApproved(di)&&officialWarn()!==WARN;
   const inPf=(w:any)=>!pf||(w.who||[]).includes(pf);
   const wkey=(w:any)=>`${w.code}|${(w.who||[]).slice().sort().join(',')}|${w.di}|${w.prevDi==null?'':w.prevDi}`;
-  const offW:any[]=diffMode?((officialWarn().byDay[di]&&officialWarn().byDay[di].warns)||[]).filter(inPf):[];
+  const offW:any[]=diffMode?((officialWarn().byDay[di]&&officialWarn().byDay[di].warns)||[]).filter((w:any)=>inPf(w)&&!LINE_NOTES.has(w.code)):[];
   const workKeys=new Set(all.filter(inPf).map(wkey));
   const offKeys=new Set(offW.map(wkey));
   const goneW=diffMode?offW.filter((w:any)=>!workKeys.has(wkey(w))):[];
-  const sigNew=(w:any)=>diffMode&&!offKeys.has(wkey(w))?`<span class="wsig new" title="This warning is not on the signed version — publishing this day adds it">new once signed</span>`:'';
-  const items=pf?personWarns(di,pf):all.map((w:any,ix:any)=>({w,ix}));
+  /* …nor is one of the In-time notes "new once signed": publishing shows it to nobody (D4476) */
+  const sigNew=(w:any)=>diffMode&&!LINE_NOTES.has(w.code)&&!offKeys.has(wkey(w))?`<span class="wsig new" title="This warning is not on the signed version — publishing this day adds it">new once signed</span>`:'';
+  const items=pf?personWarns(di,pf):faceWarns(all);
   /* the strip stands on its own: a day with no issues of its own can still be the
      day that wrecks tomorrow, or one whose only issues clear once signed — both
      worth seeing. Only bail when there is genuinely nothing to show. */
@@ -1367,7 +1374,7 @@ export function dayWarnHTML(di:any){
     const ed=editMode()&&!PV;
     const row=({w,ix}:any)=>{
       const names=(w.who||[]).map((id:any)=>PEOPLE[id]?PEOPLE[id].cs:id).join(', ');
-      const on=WFOCUS&&WFOCUS.di===di&&WFOCUS.ix===ix, hid=!!w.off;
+      const on=wf&&wf.di===di&&wf.ix===ix, hid=!!w.off;
       return `<div class="witem ${w.sev}${on?' on':''}${hid?' hid':''}" data-wdi="${di}" data-wix="${ix}" title="${hid?'Hidden — it flags no puck and is not counted. ':''}Jump to the puck that caused this">`
         +`<span class="wbar"></span><span${ed?' class="wtx"':''}><span class="wcode">${esc(wlbl(WCODE[w.code]||w.code,di))}</span>`
         +`<b>${esc(names)}</b>${names?' — ':''}${escMsg(w.msg||'')}${hid?'':sigNew(w)}</span>`
@@ -1404,7 +1411,7 @@ export function dayWarnHTML(di:any){
      +goneW.map(goneRow).join('')
      +(pf&&PFOCUS.days.length>1
         ? `<div class="dwecho">${esc(cs)} is also flagged on ${esc(PFOCUS.days.filter((x:any)=>x!==di).map(dowShort).join(', '))}</div>`:'')
-     +(WFOCUS&&WFOCUS.di===di
+     +(wf&&wf.di===di
         ? `<div class="dwecho">The same aircrew are lit dashed on every other day they appear</div>`
           +`<button class="dwclear" data-dwclear="1">✕ ${pf?`Back to ${esc(cs)}’s issues`:'Clear focus'}</button>`:'')
      +`</div>`;
@@ -1412,8 +1419,10 @@ export function dayWarnHTML(di:any){
   return h+`</div>`;
 }
 /* One line's display markup (intimeLineHTML, below) — THE TIME THE APP USES IS BOLD, wherever it stands (owner D4423, 23 Dec
-   26, on the drawings): asked of the one reader (intimeClock), so the bold can never name another time than crew rest
-   takes; of two times only the one used, and a time nobody can read, or 2590 opening a line, is plain. Drawn from the line as its box would
+   26, on the drawings), AND SO ARE THE FORMATIONS IT APPLIES TO (D4460, D4463): asked of the one reader (readLine, with the
+   wave's callsigns), so the bold can never name another time than crew rest takes. Of two times only the one used, but each
+   part's own in a row read as two lines (D4444); a line for the whole wave, its time alone; a line that gives no in-time,
+   nothing, so a mistyped name stays plain and he sees where the time went. Drawn from the line as its box would
    save it (intimeFold — owner, 30 Aug 26: every time reads 08:00), so a visit that types nothing reads back the line
    stored. DISPLAY only: the model string is untouched here, which is what keeps the seed's
    stored lines byte-identical for parity (the html.test dayHTML compare
@@ -1428,6 +1437,9 @@ export function dayWarnHTML(di:any){
    week, what follows the wave's label (" · NIGHT", and the clock only when it falls on the previous day, as before).
    Waves are found by the drag address every edit-mode wave carries. The board's header note ("In-time / Rally 09:40 ·
    4 ac") is gone (owner D947, 16 Oct 26): the report times are in the yellow lines right under it. */
+/* A BB or AVALON wave's label is just "STANDALONE" on a phone (owner D4475, 24 Dec 26): what it is checked for is hidden there by
+   the stylesheet (.sa-checks), or it runs off the screen. "· flies" is short and stays. */
+export const SA_CHECKS='<span class="sa-checks"> · availability, currency and seat checks only</span>';
 export function waveHeadTail(w:any):string{
   const sa=isStandalone(w);
   const night=!sa&&w.night&&!/night/i.test(w.label)?' · NIGHT':'';
@@ -1445,9 +1457,23 @@ export function sbPrevDay(w:any):boolean{if(!w||isStandalone(w))return false; co
    for the wave) and an unreadable whole-wave clock said the same sentence once a line — "WAVE 3: reporting line 1 has no
    recognised clock. Check the time." three times. Each distinct sentence is said once now, in the order first met; the
    day's issues list (engine/reporting.ts reportingIssuesForDay, read by validate) is unchanged. A fault the formation's
-   own R box causes is the box's to explain, never the lines' (D509 — the box carries it), as before. */
-export function reportNote(w:any,gi=0):string{
-  return [...new Set(reportingIssuesForWave(w,gi).filter(i=>!(i.box&&!i.lines.length)).map(i=>i.msg))].join(' ');
+   own R box causes is the box's to explain, never the lines' (D509 — the box carries it), as before.
+   A WARNING HIDDEN IN THE DAY'S LIST SAYS NOTHING HERE EITHER (D4477): asked of the working copy's own hides, by the key the ✕
+   files (engine/warnhide.ts), so it is back the moment someone flags it again or what it says changes. The red note is drawn
+   on the working copy alone, never on a published face. */
+const lineIssues=(w:any,gi:number,di:number)=>reportingIssuesForWave(w,gi).filter(i=>!(i.box&&!i.lines.length)
+  &&!(WARNOFF.size&&WARNOFF.has(hideKey({di,code:i.code,who:[],msg:i.msg,...noteWave(w,i.code)}))));
+const onceEach=(xs:ReportingIssue[])=>[...new Set(xs.map(i=>i.msg))].join(' ');
+export function reportNote(w:any,gi:number,di:number):string{return onceEach(lineIssues(w,gi,di));}
+/* …AND WHILE A LINE IS BEING TYPED (owner D4462): that box is quiet but for what is told at once — a time tried and not read,
+   and a wrong order (D509). Its other notes wait for the box to be left (engine/reporting.ts `waits`). Only that box: every
+   other line keeps the note the saved wave gives it, in the number it has there, whatever stands above it meanwhile.
+   `typed` are the lines now in the box of line `at`. */
+export function typingNote(w:any,gi:number,di:number,at:number,typed:string[]):string{
+  const intimes=[...(w.intimes||[])]; intimes.splice(at,1,...typed);
+  const now=lineIssues({...w,intimes},gi,di), saved=lineIssues(w,gi,di).filter(i=>i.code!=='REPORT_ORDER'), line=(i:ReportingIssue)=>i.lines[0]!;
+  return onceEach([...now.filter(i=>i.code==='REPORT_ORDER'),...saved.filter(i=>line(i)<at),
+    ...now.filter(i=>i.code!=='REPORT_ORDER'&&!i.waits&&line(i)>=at&&line(i)<at+typed.length),...saved.filter(i=>line(i)>at)]);
 }
 export function refreshWaveReports(root:ParentNode|null|undefined):void{
   if(!root)return;
@@ -1459,7 +1485,7 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
     const [di,gi]=String(blk.dataset.intimes).split('|').map(Number), w=DAYS[di!]&&DAYS[di!].waves&&DAYS[di!].waves[gi!];
     const note=blk.querySelector('[data-reporting-feedback]');
     if(!w||!note)return;
-    const want=reportNote(w,gi);
+    const want=reportNote(w,gi!,di!);
     if(note.textContent!==want)note.textContent=want;
   });
   root.querySelectorAll<HTMLElement>('[data-move^="mv:w."]').forEach(go=>{
@@ -1481,9 +1507,11 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
     if(want){ const label=head.firstElementChild, node=document.createTextNode(want); if(label)label.after(node); else head.prepend(node); }
   });
 }
-export function intimeLineHTML(t:any){
-  const s=intimeFold(t), c=intimeClock(s);
-  return c?`${esc(s.slice(0,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>${esc(s.slice(c.end))}`:esc(s);}
+export function intimeLineHTML(t:any,css:readonly string[]){
+  const s=intimeFold(t,css); let h='', from=0;
+  readLine(s,css).flatMap(p=>p.time?[p.time,...p.names]:[]).sort((a,b)=>a.at-b.at)
+    .forEach(c=>{h+=`${esc(s.slice(from,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>`;from=c.end;});
+  return h+esc(s.slice(from));}
 /* ek — the edit surfaces pass `${di}|${gi}` and the block renders PER-LINE:
    each line its own contenteditable span, each with an ordinary ✕ button
    BESIDE it (owner's iPhone, 21 Aug 26 — a button inside a contenteditable
@@ -1505,7 +1533,7 @@ export function intimeLineHTML(t:any){
    carries it, so the change still shows (a choice put to him with the fix). The block keeps only a mark that is no amendment's (a
    draft day's "OG" tag, as before). `block` is the block's attributes, `lines` each line's. */
 export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
-  const lines:any[]=(w&&w.intimes)||[], a=alAttr(`it:${di}.${gi}`)
+  const lines:any[]=(w&&w.intimes)||[], a=alAttr(`it:${di}.${gi}`), css=callsignsOf(w)
   if(!/ data-al[cn]=/.test(a))return {block:a,lines:lines.map(()=>'')}
   const n=+((a.match(/ data-alc="(\d+)"/)||[])[1]||0)
   /* the version whose sequence is s, and the lines this wave held in it (by the wave's row id, else its place) */
@@ -1513,10 +1541,10 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
   const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
     const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
-    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t))}   // the words shown, not the bold
+    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t,css))}   // the words shown, not the bold
   const cv=n?null:dayCurVer(di)
   let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
-  const shown=lines.map((t:any)=>intimeFold(t))
+  const shown=lines.map((t:any)=>intimeFold(t,css))
   let base=linesIn(snap), rest:number[]=[]
   const out=shown.map((t:string,i:number)=>{const j=base.indexOf(t);if(j<0)return a;base.splice(j,1);rest.push(i);return ''})
   if(!out.some(Boolean))return {block:'',lines:lines.map(()=>a)}
@@ -1539,17 +1567,18 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
 }
 /* one line's box and its ✕ — in its row, with the grip, on the board. Its own body so a line split off while the caret is
    in another box can be put in at once (D4318, ui/textedit.ts) as the redraw will draw it */
-export function intimeBoxHTML(t:any,ek:string,i:number,grip?:boolean,m=''){
-  const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
+export function intimeBoxHTML(t:any,css:readonly string[],ek:string,i:number,grip?:boolean,m=''){
+  const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t,css)}</span>`
     +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
   return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
 }
 export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
+  const css=callsignsOf(w);
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
     const m=(marks&&marks[i])||''
-    return ek?intimeBoxHTML(t,ek,i,grip,m):`<span${m}>${intimeLineHTML(t)}</span>`;
+    return ek?intimeBoxHTML(t,css,ek,i,grip,m):`<span${m}>${intimeLineHTML(t,css)}</span>`;
   }).join('')
-    + (ek?`<span class="reporting-feedback" data-reporting-feedback data-warnkey="it:${ek.replace('|','.')}" role="status">${esc(reportNote(w))}</span>`:'');}
+    + (ek?`<span class="reporting-feedback" data-reporting-feedback data-warnkey="it:${ek.replace('|','.')}" role="status">${esc(reportNote(w,+ek.split('|')[1],+ek.split('|')[0]))}</span>`:'');}
 /* AREA and TIME are not the model fields they are edited through. Until a
    scheduler types over them they READ OFF THE AIRCRAFT: the distinct area codes on
    the formation, and the formation's own TO–LD. Both surfaces have to agree on that
@@ -2191,7 +2220,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          D2976, D3014) */
       h+=`<div class="go ${w.night?'night':''} ${sa?'sa sa-'+(w.kind||'x'):''}"${ed?` data-move="mv:w.${di}.${gi}"`:''} style="border-left-color:${sa?'var(--san)':(w.night?'var(--hard)':edge)}">
         <div class="go-tab">${ed?'<span class="wvgrip" title="Drag to reorder this wave" aria-label="Reorder this wave">⠿</span>':''}<span class="asd">${ted(`wl:${di}.${gi}`,w.label,ed,'ntx')}${waveHeadTail(w)}`
-        +`${sa?`<span class="satag" title="${esc((SAWAVE[w.kind]||{}).note||'Standalone — outside the day\u2019s flying count')}">standalone${w.noconf?((w.formations||[]).some((f:any)=>saAnyFlies(w,f))?' · flies':' · availability, currency and seat checks only'):''}</span>`:''}</span>
+        +`${sa?`<span class="satag" title="${esc((SAWAVE[w.kind]||{}).note||'Standalone — outside the day\u2019s flying count')}">standalone${w.noconf?((w.formations||[]).some((f:any)=>saAnyFlies(w,f))?' · flies':SA_CHECKS):''}</span>`:''}</span>
         ${sa?'':`<button class="airbtn" data-air="${di}|${gi}"${PV&&PVV!=null&&PVV!=='live'?` data-airver="${esc(String(PVV))}"`:''}${alAttr(`tr:${di}.${gi}`)}>Traffic</button>`}${sa||!ed?'':`<button class="airbtn" data-itadd="${di}|${gi}" title="Add an ${REPORTING_LABEL} line to this wave">+ ${REPORTING_LABEL}</button>`}</div>`;
       /* "+ In time" renders whether or not the wave has lines — the always-there
          add control is the fix for the old trap where deleting the last line
@@ -2199,7 +2228,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          waves are excluded: a shift briefs nothing, and a typed in-time there
          would silently move waveWindows. interactions.ts owns the click. */
       /* the mark on the changed line's words alone, never the block (the walk's fault 3: itMarks) */
-      /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425; BB the same, READING D4425) */
+      /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425; BB the same, D4461) */
       if(!sa&&w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
         h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
       h+=sa
@@ -2889,9 +2918,9 @@ export function dayInfoHTML(di:any){
   const dp=(issuedFace||PV||!ok)?0:dayShownPendCount(di);
   const cc=(!ok&&!PV&&isMember())?chgDayCounts(di):null;
   const chg=cc&&cc.fresh?`${cc.fresh}&nbsp;new`:cc&&cc.all?`${cc.all}&nbsp;change${cc.all>1?'s':''}`:'';
-  const dw=(WARN.byDay[di]&&WARN.byDay[di].warns)||[];
+  const dw=faceWarns((WARN.byDay[di]&&WARN.byDay[di].warns)||[]);
   /* a hidden warning is not counted (D472) — its line stays in the list below, struck out (D469) */
-  const dsh=shownWarns(dw), nS=(v:any)=>dsh.filter((w:any)=>w.sev===v).length;
+  const dsh=shownWarns(dw.map((x:any)=>x.w)), nS=(v:any)=>dsh.filter((w:any)=>w.sev===v).length;
   let ac=0,forms=0,cxn=0;
   (d.waves||[]).forEach((w:any)=>(w.formations||[]).forEach((f:any)=>{forms++;(f.aircraft||[]).forEach((a:any)=>{ac++; if(a.cx||f.cx)cxn++;});}));
   const sims=['amt','oft'].reduce((n:any,k:any)=>n+((((d.sims||{})[k])||[]).filter((r:any)=>!r.cx).length),0);
@@ -2930,12 +2959,13 @@ export function dayInfoHTML(di:any){
       +(nS('hard')?`<b class="hard">${nS('hard')} warning</b>`:'')
       +(nS('adv')?`<b class="adv">${nS('adv')} advisory</b>`:'')
       +(nS('note')?`<b class="note">${nS('note')} note</b>`:'')+`</div>`;
-    h+=`<div class="dwlist dip-list">`+dw.map((w:any,ix:any)=>{
+    const wf=shownFocus();
+    h+=`<div class="dwlist dip-list">`+dw.map(({w,ix}:any)=>{
       const names=(w.who||[]).map((id:any)=>PEOPLE[id]?PEOPLE[id].cs:id).join(', ');
       /* the active mark, same test as the week's rows — every surface that
          navigates says which row is lit (owner, 7 Aug 26; this panel and the
          cross-day row were the two that did not) */
-      const on=WFOCUS&&WFOCUS.di===di&&WFOCUS.ix===ix;
+      const on=wf&&wf.di===di&&wf.ix===ix;
       return `<div class="witem ${w.sev}${on?' on':''}${w.off?' hid':''}" data-adv="${di}.${ix}" title="${w.off?'Hidden — it flags no puck and is not counted. ':''}Jump to the puck that caused this">`
         +`<span class="wbar"></span><span><span class="wcode">${SEVWORD[w.sev]} · ${esc(wlbl(WCODE[w.code]||w.code,di))}</span>`
         +`<b>${esc(names)}</b>${names?' — ':''}${escMsg(w.msg||'')}</span></div>`;}).join('')+`</div>`;

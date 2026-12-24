@@ -70,6 +70,14 @@ function issuedDays(di: number): any[] | null {
   const snap: any = daySnapOf(di, dayCurVer(di)); if (!snap || !snap.d) return null
   const arr: any[] = []; arr[di] = snap.d; return arr
 }
+/* A WAVE TURNED UNDER ITS OWN NAME (D4459): a flying wave named SC, turned by typing "sc", reads "SC" before and after, so the
+   line says the tag that comes beside it on the page, as its history line does (ui/textedit.ts). Any other turn has two names
+   to say it by. The wave's stored value: name, night, kind, standalone (engine/restore.ts dayKeys) */
+function turnedWords(e: { addr?: unknown; from?: unknown; to?: unknown }): (v: unknown) => string {
+  const f = (v: unknown) => String(v ?? '').split(U), a = f(e.from), b = f(e.to)
+  const told = String(e.addr || '').startsWith('wl:') && a.length > 3 && b.length > 3 && a[0] === b[0] && a[3] !== b[3]
+  return v => told && f(v)[3] === '1' ? ' · standalone' : ''
+}
 /* a stored value as a reader says it. The record keeps a row's state on its name field as one composite
    (restore.ts dayKeys: "name␟cx␟…"), so a cancelled row or a flag is spelled out rather than shown raw. */
 export function valueWords(addr: string, v: any): string {
@@ -460,7 +468,8 @@ export function pendItemWords(di: number, it: PendItem): Words {
   if (it.kind === 'change') {
     const lines = reportingLineWords(e.addr, e.from, e.to) || notePubWords(e.addr, e.from, e.to)
     if (lines) return { where: keyLabel(it.addr || e.addr), ...lines, ...byLog(), jump }
-    return { where: keyLabel(it.addr || e.addr), from: valueWords(e.addr, e.from), to: valueWords(e.addr, e.to), ...byLog(), jump }
+    const tag = turnedWords(e)
+    return { where: keyLabel(it.addr || e.addr), from: valueWords(e.addr, e.from) + tag(e.from), to: valueWords(e.addr, e.to) + tag(e.to), ...byLog(), jump }
   }
   /* a request's row and its filing, one act (D114): name the request — whose, what — and where it now stands */
   if ((it.kind === 'add' || it.kind === 'delete') && it.inp) {

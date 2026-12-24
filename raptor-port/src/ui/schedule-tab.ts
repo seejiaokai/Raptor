@@ -55,6 +55,13 @@ function sameScope(scope: Scope): boolean {
     && !DPREV.has(scope.di) && !oilModeOn(scope.di)
     && (scope.board ? SBDAY === scope.di : SBDAY == null)
 }
+/* the same day looked up again, where a redraw has replaced it whole */
+function afresh(scope: Scope): Scope {
+  if (scope.board || scope.root.isConnected) return scope
+  const again = document.querySelector<HTMLElement>(`#eWeek > .day[data-day="${scope.di}"]`)
+  return again && rendered(again) ? { ...scope, root: again, boundary: again } : scope
+}
+const waveKinds = (di: number) => JSON.stringify((DAYS[di]?.waves || []).map((w: any) => w.kind || ''))
 function ordinaryTarget(scope: Scope, source: HTMLElement, backwards: boolean): HTMLElement | undefined {
   const nodes = [...scope.boundary.querySelectorAll<HTMLElement>(CONTROL)].filter(el => {
     if (el.matches(ALL_TEXT) || el.closest('[role="dialog"],[data-role-ui],.pv-frozen') || !rendered(el) || el.tabIndex < 0) return false
@@ -92,18 +99,19 @@ export function routeScheduleTab(e: KeyboardEvent, refresh: (el: HTMLElement) =>
   if (e.key !== 'Tab' || e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return false
   const eventTarget = e.target
   if (!(eventTarget instanceof HTMLElement)) return false
-  const source = eventTarget.closest<HTMLElement>(ALL_TEXT)
+  let source = eventTarget.closest<HTMLElement>(ALL_TEXT)
   if (!source || document.activeElement !== source || !textField(source)) return false
-  const scope = scopeOf(source)
+  let scope = scopeOf(source)
   if (!scope) return false
   // Share ancestor reads within this one gesture, discarded before any blur.
   const seen = new Map<HTMLElement, boolean>()
   const fields = [...scope.root.querySelectorAll<HTMLElement>(scope.board ? BOARD_TEXT : WEEK_TEXT)].filter(el => textField(el, seen))
   const index = fields.indexOf(source)
   if (index < 0) return false
-  const next = fields[index + (e.shiftKey ? -1 : 1)]
+  let next = fields[index + (e.shiftKey ? -1 : 1)]
   let destination = next || ordinaryTarget(scope, source, e.shiftKey)
   e.preventDefault()
+  const title = /^wl:\d+\.\d+$/.test(source.dataset.txt || '') ? source.dataset.txt! : '', kinds = title && waveKinds(scope.di)
   // Native blur/change remain the only save paths. Re-check after those handlers.
   source.blur()
   /* THE SAVE ASKED FOR A WINDOW (W12): a weekend duty request's time opens the OIL question, drawn a moment after this
@@ -119,6 +127,21 @@ export function routeScheduleTab(e: KeyboardEvent, refresh: (el: HTMLElement) =>
   // A blur handler can deliberately give a newly opened dialog its own caret.
   // Preserve that focus rather than overriding it with the collected successor.
   if (document.activeElement !== document.body && document.activeElement !== source) return true
+  /* A TITLE HAS JUST TURNED ITS WAVE (owner D4459): its In-time lines are gone from the page, or back on it, so the box next
+     to the title is another one. The redraw now, as below, the same checks after it, and the way on is read from the title
+     as the page then stands — found by its address, since its amendment mark has changed. */
+  if (title && waveKinds(scope.di) !== kinds) {
+    flushSync(() => notify())
+    const live = afresh(scope)
+    if (windowOverSchedule() || !sameScope(live)) return true
+    if (document.activeElement !== document.body && document.activeElement !== source) return true
+    const now = [...live.root.querySelectorAll<HTMLElement>(WEEK_TEXT)].filter(el => textField(el))
+    const at = now.findIndex(el => el.dataset.txt === title)
+    if (at < 0) return true
+    scope = live; source = now[at]!
+    next = now[at + (e.shiftKey ? -1 : 1)]
+    destination = next || ordinaryTarget(scope, source, e.shiftKey)
+  }
   if (!destination) {
     /* THE DAY HAS NO BUTTON BELOW ITS LAST OPEN TEXT BOX (owner, D597, 6 Oct 26 — narrows D553): the caret stays in
        that box. It used to be left on nothing — the box blurred, the page held the focus, and the next Tab went to the
@@ -139,11 +162,7 @@ export function routeScheduleTab(e: KeyboardEvent, refresh: (el: HTMLElement) =>
        asking after IT left the caret on nothing again (Astra's re-read, 6 Oct 26). The same day is looked up afresh
        under the week; everything else about the scope — the page, the day's number, who may edit, the mode — is
        checked as before. The board's own containers are never replaced, only their contents. */
-    let live = scope
-    if (!scope.board && !scope.root.isConnected) {
-      const again = document.querySelector<HTMLElement>(`#eWeek > .day[data-day="${scope.di}"]`)
-      if (again && rendered(again)) live = { ...scope, root: again, boundary: again }
-    }
+    const live = afresh(scope)
     /* the redraw is the page's own, and so is anything it opened or moved: the same checks as after the blur */
     if (windowOverSchedule() || !sameScope(live)) return true
     if (document.activeElement !== document.body && document.activeElement !== source) return true
@@ -166,11 +185,7 @@ export function routeScheduleTab(e: KeyboardEvent, refresh: (el: HTMLElement) =>
        the whole day, the button with it, and the focus was left on nothing. As at the last box above: the redraw now,
        the same checks after it, and the button looked up again on the day as now drawn. */
     flushSync(() => notify())
-    let live = scope
-    if (!scope.board && !scope.root.isConnected) {
-      const again = document.querySelector<HTMLElement>(`#eWeek > .day[data-day="${scope.di}"]`)
-      if (again && rendered(again)) live = { ...scope, root: again, boundary: again }
-    }
+    const live = afresh(scope)
     if (windowOverSchedule() || !sameScope(live)) return true
     if (document.activeElement !== document.body && document.activeElement !== source) return true
     if (!destination.isConnected) {

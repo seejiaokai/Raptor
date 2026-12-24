@@ -168,7 +168,7 @@ describe('adding and removing in-time lines', () => {
       await act(async () => { line.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
       /* the restore repaints the DISPLAY, which folds the leading time to
          hh:mm (owner, 30 Aug 26); the model line stays exactly keep[0] */
-      expect(line.textContent).toBe(intimeFold(keep[0]))
+      expect(line.textContent).toBe(intimeFold(keep[0], ['VL', 'RU']))
       expect(w.intimes[0], 'the model never took the mangle').toBe(keep[0])
     } finally {
       w.intimes = keep.slice()

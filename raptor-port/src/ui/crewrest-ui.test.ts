@@ -9,6 +9,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DAYS } from '../engine/data'
 import { validate, WARN, traceOf, traceLeads, traceIx } from '../engine/validate'
+import { LINE_NOTES } from '../engine/reporting'
 import { VCONF } from '../engine/rules'
 import { parseHM } from '../engine/time'
 import { isStandalone, CURWEEK, setCurWeek } from '../engine/waves'
@@ -332,7 +333,8 @@ describe('the cross-day row on the warning list', () => {
 
   it('the ⚠ count stays the day\'s OWN issues', () => {
     build('01:30', '2A: BFM-5')
-    const own = ((WARN.byDay[0] && WARN.byDay[0].warns) || []).length
+    /* drawn here as View-only Sched draws it, without the three notes about how an In-time line is typed (D4476) */
+    const own = ((WARN.byDay[0] && WARN.byDay[0].warns) || []).filter((w: any) => !LINE_NOTES.has(w.code)).length
     toggleDayWarn(0)
     const m = dayHTML(0, false).match(/⚠ (\d+) issue/)
     /* a day with no issues of its own shows no count at all, and the strip

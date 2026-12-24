@@ -178,6 +178,35 @@ export const ROUTES = [
     trap: 'The small gear in that menu opens the wave templates; it adds nothing.',
   },
   {
+    id: 'in-time', area: 'schedule', task: 'Give a wave its in-time', who: 'admin', start: 'editsched',
+    steps: [
+      { tap: '#eWeek [data-itline="0|0|0"]', say: 'Press the In-time line above the wave (no line there: press **+ In-time** beside the wave\'s title)' },
+      { type: '#eWeek [data-itline="0|0|0"]', text: 'IN TIME 0900', say: 'Type it, here `IN TIME 0900`' },
+      { tap: '#eWeek [data-txt="wl:0.0"]', say: 'Press outside the line (here the wave\'s title)' },
+    ],
+    shows: { see: '#eWeek [data-itline="0|0|0"] b', text: '09:00', say: 'The time in bold: the one the app uses. With no formation named it is the whole wave\'s' },
+    trap: 'A time that stays plain is not used. A line that gives its formation no in-time gets a red note under it.',
+  },
+  {
+    id: 'in-time-each', area: 'schedule', task: 'Give each formation its own in-time', who: 'admin', start: 'editsched',
+    steps: [
+      { tap: '#eWeek [data-itline="0|0|0"]', say: 'Press an In-time line above the wave' },
+      { type: '#eWeek [data-itline="0|0|0"]', text: 'VL IN TIME 0900 RU IN TIME 1000', say: 'Type both, here `VL IN TIME 0900 RU IN TIME 1000`' },
+      { tap: '#eWeek [data-txt="wl:0.0"]', say: 'Press outside the line (here the wave\'s title)' },
+    ],
+    shows: { see: '#eWeek [data-itline="0|0|1"] b', text: '10:00', say: 'Two lines, each with its formation and time in bold', also: [{ see: '#eWeek [data-itline="0|0|0"] b', text: '09:00' }] },
+  },
+  {
+    id: 'standby-wave', area: 'schedule', task: 'Turn a flying wave into SC, AVALON or BB', who: 'admin', start: 'editsched',
+    steps: [
+      { tap: '#eWeek [data-txt="wl:0.0"]', say: 'Press the wave\'s title' },
+      { type: '#eWeek [data-txt="wl:0.0"]', text: 'BB', say: 'Type **SC**, **AVALON** or **BB** and nothing else' },
+      { tap: '#eWeek [data-txt="ff:0.0.0.cs"]', say: 'Press outside the title (here the first callsign)' },
+    ],
+    shows: { see: '#eWeek .day[data-day="0"] .satag', text: 'standalone', say: '**STANDALONE** beside the title' },
+    trap: 'Its In-time lines are hidden, not deleted: type a flying title back (`WAVE 1`) and they return. `SC 1` changes only the name.',
+  },
+  {
     id: 'publish-day', area: 'schedule', task: 'Sign and publish a day', who: 'admin', start: 'editsched',
     steps: [
       openBoard,

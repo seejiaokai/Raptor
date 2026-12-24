@@ -14,6 +14,7 @@ import { curDraftId, reconcileIssuedMarks, isDraftVer } from '../engine/drafts'
 import { isLead, isInstr, isOcu, isSpecial } from '../engine/people'
 import { HOOKS, runSchedEpilogue } from '../engine/hooks'
 import { hideKey } from '../engine/warnhide'
+import { LINE_NOTES } from '../engine/reporting'
 import { canEditSched } from './auth'
 import { me } from './perms'
 import { flagDrop } from './dropflag'
@@ -851,7 +852,7 @@ export function dayDisplaysOfficial(di:any){
 export function focusWarn(di:any,ix:any){
   di=+di; ix=+ix;
   const g=displayedByDay(di), w=g&&g.warns&&g.warns[ix]; if(!w)return;
-  if(WFOCUS&&WFOCUS.di===di&&WFOCUS.ix===ix)WFOCUS=null;
+  const f=shownFocus(); if(f&&f.di===di&&f.ix===ix)WFOCUS=null;
   /* keep PFOCUS across clearOtherHL: picking one of a person's warnings must
      not widen their box back out to the whole day's list */
   else {const keep=PFOCUS, keepSel=keep?SELID:null; clearOtherHL(); PFOCUS=keep; SELID=keepSel;
@@ -996,10 +997,13 @@ export function toggleWarnOff(key:any){ if(!canEditSched())return false; const w
   return was }
 HOOKS.hiddenKeys=()=>WARNOFF
 /* a load onto the working copy puts ONE day's hides back to the loaded version's (engine/drafts.ts — D98: a day back to
-   what was published reads nothing pending). The caller's own epilogue re-validates and saves. */
+   what was published reads nothing pending). The caller's own epilogue re-validates and saves. The three notes about how an
+   In-time line is typed stay as he has them: a hide of one is no part of any version (D4478), so a load, which counts it as
+   no edit discarded, must not undo it unseen. (A key is the day, the rule, … — hideKey.) */
+const lineNoteKey=(k:any)=>LINE_NOTES.has(String(k).split('|')[1]!)
 HOOKS.setDayHides=(di:number,keys:string[])=>{
-  for(const k of [...WARNOFF]) if(String(k).split('|')[0]===String(di))WARNOFF.delete(k)
-  ;(keys||[]).forEach((k:any)=>WARNOFF.add(String(k)))
+  for(const k of [...WARNOFF]) if(String(k).split('|')[0]===String(di)&&!lineNoteKey(k))WARNOFF.delete(k)
+  ;(keys||[]).forEach((k:any)=>{ if(!lineNoteKey(k))WARNOFF.add(String(k)) })
 }
 /* SCHEDULER NOTES CAN BE MADE PUBLIC (owner, Aug 26 — "Scheduler notes can
    toggle to show in view only schedule. In which it will show as Public notes in
@@ -1187,6 +1191,10 @@ export function prunePreviews(){ for(const [di,ver] of [...DPREV]){
    panDi/panKey: land on THAT day and THAT line instead, the one case where the
    focused warning and the place the view goes are different days. */
 export let WFOCUS:any=null;
+/* …AS THE PAGE ON SCREEN SHOWS IT (the second walk, 24 Dec 26). View-only Sched leaves the three notes about how an In-time line is typed out of its lists (D4476; ui/html.ts
+   faceWarns), so one pressed on Edit Schedule is no focus there: it greyed the whole week with no line lit, and on a day with no other issue no "Clear focus" to say why. WFOCUS itself
+   is kept, so back on Edit Schedule the note is pressed still, as any warning is. Every reader that lights, greys, marks a line or offers the way out asks this one. */
+export const shownFocus=():any=>WFOCUS&&CURPAGE==='viewsched'&&LINE_NOTES.has(WFOCUS.code)?null:WFOCUS;
 /* B14: clicking a puck opens that person's issues wherever in the week they
    fall, so a Tuesday crew-rest breach caused by a Monday night wave shows up
    on both days at once. PFOCUS is the clicked person, not a warning. */
@@ -1277,7 +1285,7 @@ export function warnFocusMap(){
      the list wholesale, so an index is a different warning a moment later. Every
      setter carries both (ui/interactions.ts). A day-spanning warning has no key
      and compares '' to '', which is right — its code is enough to find it. */
-  if(WFOCUS){
+  if(shownFocus()){
     const g=displayedByDay(WFOCUS.di), ws=(g&&g.warns)||[]
     const live=ws.some((w:any)=>w.code===WFOCUS.code&&String(w.key||'')===String(WFOCUS.key||''))
     if(!live)return null

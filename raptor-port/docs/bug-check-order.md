@@ -212,7 +212,8 @@ against his answers and the rest of the plan before building. Guide changes keep
 Two scenario designers stay (D4056), Astra and a fresh Opus (D4345). Sonnet walks and signs off, a fresh Opus also
 walks medium and high risk (D4342). Until he says to go back to Sonnet, a fresh Opus does Sonnet's walks and alone signs off (D4365). At low risk one Astra reads and covers both jobs. At medium risk one Astra and
 one Opus read, at high risk two Astras and one Opus, all blind. Opus covers security. Opus builds and fixes. When a
-fix fails once or a reader says the design is wrong, a fresh Fable finds the cause and redesigns (D4340). Keep the
+fix fails once or a reader says the design is wrong, a fresh Fable finds the cause and redesigns (D4340). If the same fault
+is still there or comes back after that redesign, a fresh Opus on extra thinking redesigns it (D4551). Keep the
 multi-squadron and database limits exceptions. Record stopped multi-squadron fix reads as partial without replacing Astra (D2232).
 Open the Delegate and Review rows of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 at dispatch
 and on return. Apply the project's checks and reader rules throughout.
