@@ -30,6 +30,7 @@ import { useVersion } from './useStore'
 import { discardStanding, discardStale, type DiscardStanding } from './discard'
 import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
+import { keptClear } from './kbscroll'
 import { closeBellList } from './topstate'
 import { bringForward } from './winorder'
 import { DRAWER, setDrawer } from './pops'
@@ -63,7 +64,7 @@ const TYPED = 'input:not([type="hidden"]):not([disabled]), textarea:not([disable
      the OIL tracker's list)                       |                             |                                    | never the page
 
    So the page is scrolled only where nothing round the box is fixed to the screen, and a box out of sight inside a window is brought
-   back by that window's own scroll. */
+   back by that window's own scroll. A box that scrolls ends above the row of buttons stuck to its foot (the Input window's, a holiday's). */
 type Scroller = HTMLElement | Window
 /** every box that scrolls round `box`, innermost first, up to the window fixed to the screen; then the page, where none is */
 function scrollersOf(box: HTMLElement): Scroller[] {
@@ -104,7 +105,8 @@ function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTML
       for (const x of xs) for (const el of document.elementsFromPoint(x, y)) {
         if (ignore?.contains(el) || (whole && form.contains(el)) || (own && (el === own || !own.contains(el)))) continue
         const p = pinnedOf(el, own)
-        if (!p || p.contains(box) || ignore?.contains(p)) continue
+        /* (a question card goes with its answer, so it is never something pinned: this one still stands while the page is measured) */
+        if (!p || p.contains(box) || ignore?.contains(p) || p.matches('.askcard')) continue
         const pb = p.getBoundingClientRect().bottom
         if (Math.ceil(pb) >= end) continue
         bottom = Math.max(bottom, pb)
@@ -113,7 +115,10 @@ function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTML
       if (!hit && y > bottom) break
     }
   }
-  return { top: bottom, foot: head + high }
+  /* WHAT IS STUCK TO A BOX'S FOOT COVERS IT TOO (24 Dec 26): Remarks brought "10 above the foot" stood behind Delete / Cancel / Save. How much
+     is asked of kbscroll.ts keptClear, never measured again here: the keyboard's lift goes by the same answer, so the two can never put one
+     box in two places. The page keeps its whole foot */
+  return { top: bottom, foot: head + high - (own ? keptClear(own).bottom : 0) }
 }
 /** the box brought into sight, only where it is out of it, by each scroller round it in turn. A form the scroller moves whole: its top
  *  just under everything pinned (06A), and the box itself where the form is too tall. A form that holds the scroller, or is it: the box,

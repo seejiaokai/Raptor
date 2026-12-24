@@ -8,8 +8,15 @@
      4 a fixed window that scrolls itself                 the window, never the page
      5 a fixed window with a box that scrolls inside it   that box, never the page (the form is the window; and a form lying whole in the box)
 
-   jsdom lays nothing out, so every box is measured by hand, as ui/keep-editing-after-file.test.tsx does. A real browser must confirm it. */
+   Row 5 is measured on the two windows that keep a row of buttons stuck to that box's foot, on their REAL boxes (the floating window, its
+   .win-body, the row itself), the premise read from the stylesheets: a wrapper named "the body" once hid the row from this file.
+
+   jsdom lays nothing out, so every box is measured by hand, as ui/keep-editing-after-file.test.tsx does. A real browser must confirm it
+   (e2e/msq-guard-discard.spec.ts, its last describe). */
 import '../ui/escape'
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { act, fireEvent } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { $, app, goLeaveWar, guardTeardown, OPEN, openAddForm, press, settle, tid, typeIn } from '../test-support/msq-guard-testkit'
@@ -27,7 +34,12 @@ function measured(boxes: Box[], rest: [number, number] = [591, 620]) {
   const at = (top: number, bottom: number) => ({ top, bottom, left: 440, right: 1000, width: 560, height: bottom - top, x: 440, y: top, toJSON: () => ({}) }) as DOMRect
   const of = (el: Element) => boxes.find(b => b.el === el)
   const css = window.getComputedStyle.bind(window)
-  vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element, p?: string | null) => (of(el)?.css ? of(el)!.css as CSSStyleDeclaration : css(el, p)))
+  /* (a box's hand-set style is laid over its real one, which answers for everything not set: the app asks a box that scrolls for its
+     scroll padding too, ui/kbscroll.ts keptClear) */
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((el: Element, p?: string | null) => {
+    const real = css(el, p), set = of(el)?.css as Record<string, unknown> | undefined
+    return set ? new Proxy(real, { get: (t, k) => (typeof k === 'string' && k in set ? set[k] : typeof (t as any)[k] === 'function' ? (t as any)[k].bind(t) : (t as any)[k]) }) : real
+  })
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     const b = of(this)
     return b ? at(b.top, b.bottom) : this.closest('[hidden]') ? at(0, 0) : at(rest[0], rest[1])
@@ -114,27 +126,119 @@ it('row 3: a window fixed to the screen with nothing in it to scroll (as long as
   expect([m.page, m.at(panel)]).toEqual([[], 0])
 })
 
-describe('row 5: a window fixed to the screen with a box that scrolls inside it (the Input window: its body 150 to 550, 1200 long, scrolled to 200)', () => {
-  it.each<[string, number, number, number]>([
-    ['below the body’s foot', 640, 670, 330], ['above its head', 90, 120, 130], ['in sight', 300, 330, 200],
-  ])('Remarks %s: the body is moved, never the page', async (_where, top, bottom, to) => {
-    await app('hunter'); await OPEN.inputedit!.open()
-    await typeIn('#inpEditRmk', 'Dentist')
-    const file = $('#inpEditPop .docfield input[type="file"]') as HTMLInputElement
-    await act(async () => { fireEvent.change(file, { target: { files: [new File(['%PDF-1.4'], 'leave-form.pdf', { type: 'application/pdf' })] } }) })
-    await settle()
-    await anotherSquadron()
-    const win = $('#inpEditPop') as HTMLElement, box = $('#inpEditRmk') as HTMLElement
-    /* (the box that scrolls: one inside the window, round Remarks) */
-    let body = box.parentElement!
-    while (body.parentElement && body.parentElement !== win && win.contains(body.parentElement)) body = body.parentElement
-    expect(win.contains(body) && body !== win, 'the premise: a box of the window’s own, round Remarks').toBe(true)
-    const m = measured([bar(), { el: win, top: 96, bottom: 656, css: { position: 'fixed' } }, { el: body, top: 150, bottom: 550, css: { overflowY: 'auto' }, scroll: { all: 1200, shown: 400, at: 200 } }, { el: box, top, bottom }])
+const SRC = dirname(dirname(fileURLToPath(import.meta.url)))
+const sheet = (f: string) => readFileSync(join(SRC, 'ui', 'scheduler', f), 'utf8')
+
+/* THE ROLL-CALL OF ROWS STUCK TO A FOOT: the fault was found in one window and stood in a second. A new rule fails this until its window is
+   listed and, where "Discard what you typed?" can name that window (a row of ui/guard.ts with `form`), measured in a case below */
+it('D3413: every row stuck to the foot of a box that scrolls, in every stylesheet of the app, is one of these five', () => {
+  const sheets: string[] = []
+  const walk = (dir: string) => { for (const f of readdirSync(dir, { withFileTypes: true })) { if (f.isDirectory()) { if (f.name !== 'node_modules') walk(join(dir, f.name)) } else if (f.name.endsWith('.css')) sheets.push(join(dir, f.name)) } }
+  walk(SRC)
+  const stuck: string[] = []
+  for (const f of sheets) {
+    const css = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/position\s*:\s*sticky/.test(m[2]!) && /(^|[;\s])bottom\s*:/.test(m[2]!)) stuck.push(m[1]!.trim().replace(/\s+/g, ' '))
+  }
+  expect(sheets.length, 'the premise: the stylesheets were found').toBeGreaterThan(30)
+  expect(stuck.sort()).toEqual([
+    '.docviewbox > .airpop-foot',   // a paper shown: no form
+    '.holwin .hol-acts',            // the holiday window: a form, measured below
+    '.inped-win > .airpop-foot',    // the Input window on the Inputs page: a form, measured below
+    '.oildaywin .odl-foot',         // the OIL list: no form (its row of ui/guard.ts has none), nothing typed in it
+    '.upconf-box > .airpop-foot',   // the medical and the OIL question: no form
+  ])
+})
+const STUCK = { position: 'sticky', bottom: '0px', top: 'auto' } as Partial<CSSStyleDeclaration>
+
+/** the Input window on the Inputs page, a remark typed and a paper added, another squadron asked for: its REAL boxes */
+async function inputWindowAsked() {
+  await app('hunter'); await OPEN.inputedit!.open()
+  await typeIn('#inpEditRmk', 'Dentist')
+  const file = $('#inpEditPop .docfield input[type="file"]') as HTMLInputElement
+  await act(async () => { fireEvent.change(file, { target: { files: [new File(['%PDF-1.4'], 'leave-form.pdf', { type: 'application/pdf' })] } }) })
+  await settle()
+  await anotherSquadron()
+  const win = $('[data-testid="win-inputedit"]') as HTMLElement, box = $('#inpEditRmk') as HTMLElement
+  const body = box.closest('.win-body') as HTMLElement, row = $('#inpEditPop > .airpop-foot') as HTMLElement
+  expect([win?.classList.contains('floatwin'), body?.parentElement === win, !!row && body.contains(row), body?.contains(box), row?.contains(box)],
+    'the premise: the form the card names is the floating window; its body is its own child and holds Remarks and the row of buttons, and Remarks is not in that row').toEqual([true, true, true, true, false])
+  return { win, box, body, row }
+}
+
+describe('row 5, the Input window on the Inputs page (D3413, 142 A): fixed to the screen 96 to 656, its body 150 to 550 the box that scrolls (1200 long, scrolled to 200), Delete / Cancel / Save stuck to the body’s foot, 486 to 550', () => {
+  it('the premise, from the stylesheets: the window is fixed, its body scrolls, the row is stuck to the body’s foot, and the body says so in its scroll padding', () => {
+    expect(sheet('22-float-windows.css')).toContain('.floatwin{position:fixed')
+    expect(sheet('22-float-windows.css')).toContain('.floatwin .win-body{flex:1;min-height:0;overflow:auto')
+    expect(sheet('25-inputs-calendar.css')).toContain('.inped-win > .airpop-foot{position:sticky;bottom:0')
+    expect(sheet('25-inputs-calendar.css')).toContain('.floatwin.inpedwin .win-body{scroll-padding-bottom:64px}')
+  })
+  /* [where Remarks is, its top and bottom on the screen, the row's top, where the body is scrolled to after] */
+  it.each<[string, number, number, number, number]>([
+    ['below the body’s foot: brought to stand 10 above the ROW, 446 to 476', 640, 670, 486, 394],
+    ['under the row already: that is out of sight, and it is brought out from under it', 500, 530, 486, 254],
+    ['half under the row: brought wholly clear of it', 470, 500, 486, 224],
+    ['just above the row, in sight: nothing moves', 440, 470, 486, 200],
+    ['above the body’s head: brought down to stand 10 under the head', 90, 120, 486, 130],
+    ['in sight, and the row wrapped to two lines (450 to 550): cleared by the row as it stands, not by the stylesheet’s 64', 440, 470, 450, 230],
+  ])('Remarks %s', async (_where, top, bottom, rowTop, to) => {
+    const { win, box, body, row } = await inputWindowAsked()
+    const m = measured([bar(), { el: win, top: 96, bottom: 656, css: { position: 'fixed' } },
+      { el: body, top: 150, bottom: 550, css: { overflowY: 'auto' }, scroll: { all: 1200, shown: 400, at: 200 } },
+      { el: row, top: rowTop, bottom: 550, css: STUCK, met: true }, { el: box, top, bottom }])
     await keep()
-    expect(document.activeElement, 'the keys').toBe(box)
+    expect(document.activeElement, 'the keys are back in Remarks').toBe(box)
     expect(m.page, 'the page is not scrolled').toEqual([])
     expect(m.at(body), 'the window’s body').toBe(to)
+    const stands = [top - (to - 200), bottom - (to - 200)]
+    expect(stands[0]! >= 150 && stands[1]! <= rowTop, `Remarks stands ${stands.join(' to ')}: under the body’s head (150) and clear of the row (${rowTop})`).toBe(true)
   })
+  it('the row not measured at all (as if it were no longer the body’s last part): the stylesheet’s own scroll padding still keeps Remarks clear', async () => {
+    const { win, box, body } = await inputWindowAsked()
+    const m = measured([bar(), { el: win, top: 96, bottom: 656, css: { position: 'fixed' } },
+      { el: body, top: 150, bottom: 550, css: { overflowY: 'auto', scrollPaddingBottom: '64px' }, scroll: { all: 1200, shown: 400, at: 200 } }, { el: box, top: 640, bottom: 670 }])
+    await keep()
+    expect([m.page, m.at(body)], 'the body to 394: Remarks 10 above 550 less 64').toEqual([[], 394])
+  })
+})
+
+describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 656, its body 140 to 640 the box that scrolls (900 long, scrolled to 100), its buttons stuck to the body’s foot, 578 to 640', () => {
+  it('the premise, from the stylesheet: the buttons are stuck to the foot of the window’s body', () => {
+    expect(sheet('23-days.css')).toContain('.holwin .hol-acts{position:sticky;bottom:0')
+  })
+  it.each<[string, number, number, number]>([
+    ['below the body’s foot: brought to stand 10 above the buttons', 700, 730, 262],
+    ['under the buttons: brought out from under them', 590, 620, 152],
+    ['in sight: nothing moves', 300, 330, 100],
+  ])('the short name %s', async (_where, top, bottom, to) => {
+    await app('hunter'); await OPEN.holiday!.open()
+    await typeIn('[data-testid="hol-short"]', 'FD')
+    await press(tid('win-holiday-x'), 'the holiday window’s cross')
+    const win = $('[data-testid="win-holiday"]') as HTMLElement, box = $('[data-testid="hol-short"]') as HTMLElement
+    const body = box.closest('.win-body') as HTMLElement, row = win.querySelector('.hol-acts') as HTMLElement
+    expect([win?.classList.contains('holwin'), body?.parentElement === win, body?.lastElementChild === row, row?.contains(box)], 'the premise: the buttons are the last part of the window’s own body').toEqual([true, true, true, false])
+    const m = measured([bar(), { el: win, top: 96, bottom: 656, css: { position: 'fixed' } },
+      { el: body, top: 140, bottom: 640, css: { overflowY: 'auto' }, scroll: { all: 900, shown: 500, at: 100 } },
+      { el: row, top: 578, bottom: 640, css: STUCK, met: true }, { el: box, top, bottom }])
+    await keep()
+    expect(document.activeElement, 'the keys are back in the short name').toBe(box)
+    expect([m.page, m.at(body)], 'the page never, the window’s body').toEqual([[], to])
+  })
+})
+
+/* THE CARD ITSELF IS NEVER COUNTED AS PINNED: it is fixed to the screen and still up while the page is measured. Hung from the top bar's
+   Logout it touches the bar (56), was taken for something pinned down to its own foot (180), and the page was moved 70 for a form in sight */
+it('row 1 (D3413, 142 A: moved only when it is out of view): "Add a person" in sight at 120 to 150, asked at the top bar’s Logout, the card standing 50 to 180 under it: the page is not scrolled', async () => {
+  await app('hunter'); await openAddForm()
+  await typeIn('#accAddCs', 'Bandit'); await typeIn('#accAddIni', 'BK')
+  const out = $('#logout') as HTMLElement
+  await act(async () => { out.focus() }); await press(out, 'the top bar’s Logout')
+  const card = tid('discard-card') as HTMLElement
+  expect([!!card, !!card?.closest('.sqm-wrap, #drawer, .bell-list')], 'the premise: the card is asked, and hangs in no menu').toEqual([true, false])
+  const m = measured([bar(), { el: card, top: 50, bottom: 180, css: { position: 'fixed' }, met: true }], [120, 150])
+  await keep()
+  expect($('#accAddBlock')!.contains(document.activeElement), 'the keys are in the form').toBe(true)
+  expect(m.page, 'the page is not scrolled: the form was in sight').toEqual([])
 })
 
 describe('rows 2 and 5: "Add a person" lying whole in a box that scrolls (100 to 500, scrolled to 50), the form 560 to 700 and its box 620 to 650, under the foot of that box and on the screen', () => {

@@ -1505,3 +1505,108 @@ test.describe('G1-fix5 item 8 on a desktop (1536 × 864): the text undo keys beh
     })
   }
 })
+
+/* KEEP EDITING, THE BOX BEHIND THE BUTTONS AT THE WINDOW'S FOOT (chat 570, 24 Dec 26; his D3413 142 A). The Input window on the Inputs page
+   and the holiday window keep their buttons stuck to the foot of the body that scrolls, and the box he typed in was brought up to stand
+   behind them, the keys in a box he could not see. jsdom lays nothing out (ui/keep-editing-who-scrolls.test.tsx measures by hand), so what
+   a pointer meets at the box is asked here. Every premise is read from the page: a test of a box that was in sight all along proves nothing. */
+test.describe('Keep editing on a desktop: the box stands clear of the buttons stuck to the window\'s foot (D3413, 142 A)', () => {
+  type Parts = { win: string; box: string; row: string }
+  const INPUT: Parts = { win: '[data-testid="win-inputedit"]', box: '#inpEditRmk', row: '#inpEditPop > .airpop-foot' }
+  const HOLIDAY: Parts = { win: '[data-testid="win-holiday"]', box: '[data-testid="hol-short"]', row: '[data-testid="win-holiday"] .hol-acts' }
+  const read = (page: Page, parts: Parts) => page.evaluate(p => {
+    const win = document.querySelector<HTMLElement>(p.win)!, body = win.querySelector<HTMLElement>('.win-body')!
+    const row = document.querySelector<HTMLElement>(p.row)!, box = document.querySelector<HTMLElement>(p.box)!
+    const b = body.getBoundingClientRect(), r = row.getBoundingClientRect(), x = box.getBoundingClientRect(), w = win.getBoundingClientRect()
+    const meets = (y: number) => document.elementFromPoint(x.left + x.width / 2, y) === box
+    return {
+      scrolls: body.scrollHeight - body.clientHeight, stuck: getComputedStyle(row).position, flush: Math.abs(r.bottom - b.bottom), at: Math.round(body.scrollTop),
+      top: x.top, foot: x.bottom, rowTop: r.top, bodyTop: b.top, bodyFoot: b.bottom, meets: [meets(x.top + x.height / 2), meets(x.bottom - 2)],
+      page: Math.round(scrollY), room: Math.round(document.documentElement.scrollHeight - innerHeight - scrollY),
+      win: [w.left, w.top, w.width, w.height].map(Math.round), keys: document.activeElement === box,
+    }
+  }, parts)
+  /* the screen made as short as it takes for the box to stand, with the window scrolled to its top, `gap` above the body's foot (below it: minus) */
+  async function shorten(page: Page, parts: Parts, gap: (boxHigh: number) => number) {
+    for (let i = 0; i < 12; i++) {
+      await page.evaluate(p => { document.querySelector<HTMLElement>(`${p.win} .win-body`)!.scrollTop = 0 }, parts)
+      const now = await read(page, parts), off = Math.round(gap(now.foot - now.top) - (now.bodyFoot - now.foot))
+      if (Math.abs(off) <= 1) return
+      await page.setViewportSize({ width: 1536, height: page.viewportSize()!.height + off })
+      await page.waitForTimeout(150)
+    }
+  }
+  /* what must be so before the press: the body scrolls, and the row is stuck to its foot */
+  function stuckRow(was: Awaited<ReturnType<typeof read>>) {
+    expect(was.scrolls, 'the premise: the window\'s body scrolls').toBeGreaterThan(100)
+    expect([was.stuck, was.flush <= 1], `the premise: the buttons are stuck to the body's foot (${was.flush} from it)`).toEqual(['sticky', true])
+  }
+  async function keptClear(page: Page, parts: Parts, was: Awaited<ReturnType<typeof read>>) {
+    await page.locator('[data-testid="discard-stay"]').click()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    const now = await read(page, parts)
+    expect(now.keys, 'the keys are back in his box').toBe(true)
+    expect(now.meets, 'what a pointer meets at the box\'s middle, and just above its foot, is the box').toEqual([true, true])
+    expect(now.top >= now.bodyTop && now.foot <= now.rowTop, `the box, ${now.top} to ${now.foot}, stands under the body's head (${now.bodyTop}) and clear of the buttons (${now.rowTop})`).toBe(true)
+    expect([now.page, now.win], 'the page behind and the window have not moved').toEqual([was.page, was.win])
+    return now
+  }
+
+  for (const sight of ['below the body\'s foot', 'under the buttons', 'in sight above the buttons'] as const) {
+    test(`the Input window on the Inputs page, Remarks ${sight}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1536, height: 864 })
+      await login(page)
+      await page.evaluate(() => (window as any).go('inputs'))
+      await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+      await page.locator('#inpCal [data-icday]').nth(10).click({ position: { x: 8, y: 8 } })
+      await page.locator('#icPopAdd').click()
+      await expect(page.locator(INPUT.win)).toBeVisible()
+      /* (a meeting of several people: their pucks stand above Remarks, so that it is out of sight on a screen of an ordinary height) */
+      await page.selectOption('#inpEditType', 'Meeting')
+      await page.locator('#inpEditPop [data-testid="pp-several"]').click()
+      await page.fill(INPUT.box, 'one change')
+      await shorten(page, INPUT, high => -(high + 20))
+      /* the page behind made long by hand, as a full month makes it, and scrolled by the wheel: with room both ways a jump of it would show */
+      await page.evaluate(() => { document.body.style.paddingBottom = '900px' })
+      await page.mouse.move(300, 300)
+      for (let i = 0; i < 12 && (await page.evaluate(() => scrollY)) < 200; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(80) }
+      await page.waitForTimeout(200)
+      await page.evaluate(([p, s]) => {
+        const body = document.querySelector<HTMLElement>(`${p.win} .win-body`)!
+        body.scrollTop = 0
+        const b = body.getBoundingClientRect(), r = document.querySelector(p.row)!.getBoundingClientRect(), x = document.querySelector(p.box)!.getBoundingClientRect()
+        if (s === 'under the buttons') body.scrollTop = x.bottom - b.bottom + 4
+        if (s === 'in sight above the buttons') body.scrollTop = x.bottom - r.top + 30
+      }, [INPUT, sight] as const)
+      const was = await read(page, INPUT)
+      stuckRow(was)
+      expect(Math.min(was.page, was.room), `the premise: the page behind is scrolled, with room both ways (${was.page}, ${was.room})`).toBeGreaterThanOrEqual(150)
+      if (sight === 'below the body\'s foot') expect(was.top, 'the premise: Remarks is below the body\'s foot').toBeGreaterThanOrEqual(was.bodyFoot)
+      if (sight === 'under the buttons') expect(was.foot > was.rowTop && was.foot <= was.bodyFoot, `the premise: Remarks (its foot ${was.foot}) lies under the buttons (${was.rowTop} to ${was.bodyFoot})`).toBe(true)
+      expect(was.meets[1], 'the premise: what a pointer meets just above Remarks\' foot').toBe(sight === 'in sight above the buttons')
+
+      await page.locator('#roleBadge').click()
+      await page.waitForSelector(CARD)
+      const now = await keptClear(page, INPUT, was)
+      if (sight === 'in sight above the buttons') expect(now.at, 'it was in sight: the window\'s body is not scrolled').toBe(was.at)
+      await page.keyboard.type('s')
+      await expect(page.locator(INPUT.box)).toHaveValue('one changes')
+    })
+  }
+
+  /* its stylesheet says nothing of the room its buttons take, so they are found by measure (kbscroll.ts keptClear). Its boxes stand near the
+     window's top, so only a very short screen puts one under the buttons */
+  test('the holiday window on a very short screen, its short name under the buttons', async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page)
+    await calendarHoliday(page)
+    await shorten(page, HOLIDAY, () => 4)
+    const was = await read(page, HOLIDAY)
+    stuckRow(was)
+    expect(was.foot > was.rowTop && was.foot <= was.bodyFoot, `the premise: the box (its foot ${was.foot}) lies under the buttons (${was.rowTop} to ${was.bodyFoot})`).toBe(true)
+    expect(was.meets[1], 'the premise: it is not what a pointer meets there').toBe(false)
+    await page.locator('[data-testid="win-holiday-x"]').click()
+    await page.waitForSelector(CARD)
+    await keptClear(page, HOLIDAY, was)
+  })
+})

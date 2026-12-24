@@ -146,10 +146,11 @@ const scrolls = (a: Element) => {
 /* WHAT A PANEL KEEPS CLEAR AT ITS FOOT AND ITS TOP (his report, 25 Oct 26 07:06 — the input window on his iPhone, "Other"
    picked, Remarks tapped: Document, then Cancel / Add, and no Remarks — "The page seems to be too small"). A window whose
    buttons are pinned to the foot of its own scrolling body (the input window's Cancel / Add, Holidays' buttons) covers that
-   foot, and says by how much in the standard way, its scroll padding — the margin the browser itself keeps clear when it
-   scrolls a thing into view there (25-inputs-calendar.css, 23-days.css). The lift measured the panel's bare edge, so a box
-   brought to the panel's foot sat exactly behind the buttons. In screen pixels, as the panel's box is. */
-function keptClear(a: Element): { top: number, bottom: number } {
+   foot. The input window says by how much in the standard way, its scroll padding — the margin the browser itself keeps clear
+   when it scrolls a thing into view there (25-inputs-calendar.css); Holidays' says nothing, and its row is found by measure. The
+   lift measured the panel's bare edge, so a box brought to the panel's foot sat exactly behind the buttons. In screen pixels, as
+   the panel's box is. "Keep editing" asks it too (DiscardCard.tsx sightOf). */
+export function keptClear(a: Element): { top: number, bottom: number } {
   const cs = getComputedStyle(a), k = scaleOf(a)
   const px = (v: string) => (parseFloat(v) || 0) * k
   /* and a pinned foot it does not declare, measured as it stands: its last child, or that child's own last child (three

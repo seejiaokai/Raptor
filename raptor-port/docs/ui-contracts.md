@@ -1975,9 +1975,13 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   A window whose keys go back to its opener asks `keysNow()` which control that was, never `document.activeElement`: with the caret in a
   schedule box, that is the box and not the button pressed. `timingwindow.tsx` alone asks the page: it imports nothing of the app.
 - **"Keep editing" scrolls only what can bring the box he typed in into sight** (`DiscardCard.tsx bringIntoView`, its table at the head;
-  D3413, 24 Dec 26): every box round it that scrolls, innermost first, each against its own inside and under what is stuck at its head.
+  D3413, 24 Dec 26): every box round it that scrolls, innermost first, each against its own inside, under what is stuck at its head and
+  above the row of buttons stuck to its foot (the Input window's, the holiday window's). That foot is asked of `kbscroll.ts keptClear`, the
+  keyboard lift's own answer, so the two never put one box in two places; a new row stuck to a foot fails the roll-call in
+  `ui/keep-editing-who-scrolls.test.tsx` until it is named there.
   A window fixed to the screen that scrolls itself (the one-day window) is one of them. The page comes last, and never for a box
-  in a window fixed to the screen. What reaches the foot, a window's own shade among them, is never counted as pinned at the top.
+  in a window fixed to the screen. Never counted as pinned at the top: what reaches the foot, a window's own shade among them, and a question
+  card, the one asking included. In a real browser: `e2e/msq-guard-discard.spec.ts`, its last describe.
   What hangs inside a thing goes before it. Out of sight it is passed
   over, not forgotten, so it holds no press back. **One answer to "can this be seen now?"** (`inSight`), asked by the list, by what holds Tab and
   by the tests' checker; a page that hides a part of itself by its stylesheet says so there (`hidesPart`: the Tracker's Info panel behind its
