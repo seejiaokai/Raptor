@@ -73,7 +73,9 @@ test('the GitHub job: its own branches, read-only, one test command, the report 
   assert.match(yml, /if: always\(\)\s+uses: actions\/upload-artifact@v4\s+with:\s+name: tests-report\s+path: \$\{\{ runner\.temp \}\}\/tests-report\/tests\.json/)
   assert.match(yml, /^ {2}tests:$/m)
   // a folder never sent must be one the machine leaves out too, or a test could read an old copy of it
-  for (const p of PICTURES) assert.ok(yml.includes(`!/${p}/\n`), p)
+  const lines = yml.split(/\r?\n/).map(l => l.trim())
+  for (const p of PICTURES) assert.ok(lines.includes(`!/${p}/`), p)
+  assert.ok(!lines.some(l => PICTURES.some(p => l.startsWith('/' + p))), 'part of one is put back for the machine')
 })
 test('the times come from GitHub\'s own list; a set too wide for one machine is measured by it', () => {
   assert.ok(Object.keys(readTimes()).length > 1000)
@@ -177,6 +179,15 @@ test('screenshots kept out of this checkout: the shared commit\'s all the same, 
   put(PICS[0] + '/extra.png', 'x'); git('rm', '-q', PICS[0] + '/sub/gone.png'); git('add', '-A'); git('commit', '-qm', 'mine')
   git('sparse-checkout', 'set', '--no-cone', '/*', '!/' + PICS[0] + '/', '!/' + PICS[1] + '/*.png')
   const s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, []); assert.ok(!existsSync(join(dir, PICS[0]))); assert.ok(!existsSync(join(dir, PICS[1] + '/kept.png')))
+})
+test('with git\'s split index on, no file is left in the real .git', t => {
+  const { git, raw, put, dir, snap } = pictured(t)
+  git('checkout', '-q', 'main'); for (let i = 0; i < 40; i++) put(PICS[0] + `/many/${i}.png`, 'x' + i)
+  git('add', '-A'); git('commit', '-qm', 'many'); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  git('checkout', '-q', '-B', 'mine'); git('rm', '-rq', PICS[0] + '/many'); git('commit', '-qm', 'mine')
+  git('config', 'core.splitIndex', 'true'); git('update-index', '--split-index')
+  const parts = () => readdirSync(join(dir, '.git')).filter(f => f.startsWith('sharedindex.')).sort(), before = parts()
+  assert.equal(before.length, 1); asShared(raw, snap()); assert.deepEqual(parts(), before)
 })
 test('refused, with the checkout untouched: hidden edits, conflicts, a wrong or doubled name, no shared commit', t => {
   const { git, raw, put, snap } = repo(t)

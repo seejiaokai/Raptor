@@ -32,8 +32,9 @@ const PICKUP_MS = 15 * MINUTE               // of 1,304 jobs measured, none wait
 const WHOLE_MS = 22 * MINUTE                // the job's own limit is 20
 const DEAD_MS = 60 * MINUTE
 const CODE = /^raptor-port\/(?:src|scripts)\/.*\.(?:tsx?|mts|cts|jsx?|mjs|cjs|css)$/
-/* Left out of the machine's checkout by tests-send.yml, so no test there can read them. A branch's own would only be
-   uploaded: about 1.15 GiB a send, measured 24 Dec 26, though GitHub held them on another branch. A folder joins both lists or neither. */
+/* Left out of the machine's checkout by tests-send.yml, so no test there can open them (git's own list there shows the
+   shared commit's names: private-files.test.ts). A branch's own would only be uploaded: about 1.15 GiB a send, measured
+   24 Dec 26, though GitHub held them on another branch. A folder joins both lists or neither. */
 export const PICTURES = ['raptor-port/docs/img', 'raptor-port/docs/handpass', 'raptor-port/docs/mock']
 const pictured = path => PICTURES.some(p => path.startsWith(p + '/'))
 const OURS = /^refs\/heads\/tests\/\d+-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([0-9a-f]{8}|[0-9a-f]{40})$/
@@ -61,7 +62,8 @@ export function readCommand(argv) {
 export function snapshot(run, own, files, id, ms) {
   const index = join(own, 'index')
   const git = (args, opts = {}) => {
-    const r = run('git', args, { ...opts, env: { ...process.env, GIT_INDEX_FILE: index, ...opts.env } })
+    // a split index, if one is on, would keep its other half in the real .git
+    const r = run('git', ['-c', 'core.splitIndex=false', ...args], { ...opts, env: { ...process.env, GIT_INDEX_FILE: index, ...opts.env } })
     if (r.status !== 0) throw Error(`git ${args[0]} failed: ${(r.stderr || '').trim().split('\n').at(-1)}`)
     return r.stdout
   }
