@@ -375,7 +375,7 @@ If you catch yourself thinking:
 | "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
 | "Reference too long, I'll adapt the pattern" | Partial understanding guarantees bugs. Read it completely. |
 | "I see the problem, let me fix it" | Seeing symptoms ≠ understanding root cause. |
-| "One more fix attempt" (after one has failed) | The cause is not known yet. A fresh Fable finds it and redesigns; if the same fault outlives a Fable's redesign, a fresh Opus on extra thinking redesigns instead (Phase 4, steps 4 and 5). |
+| "One more fix attempt" (after one has failed) | The cause is not known yet. A fresh Fable finds it and redesigns; if the same fault is still there or comes back after a Fable's redesign, a fresh Opus on extra thinking redesigns instead (Phase 4, steps 4 and 5). |
 
 ## Quick Reference
 
