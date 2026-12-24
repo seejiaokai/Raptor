@@ -8,7 +8,7 @@ import { logEdit } from './editlog'
 import { ridKey, posKey, ridWriteKey, ensureRowIds, RID_BOOK_VERSION } from './rowids'
 import { canonicalDiff, canonicalUnits, digest } from './canonical'
 import type { DeltaEntry, PendUnit } from './canonical'
-import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail } from './inputs'
+import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
 import { CURWEEK, isStandalone } from './waves'
 import { groundOrder } from './order'
 import { dayIso, verId, parseVerId, verSeq, verSeqLabel, isValidVerId } from './verid'
@@ -705,6 +705,12 @@ export function dayDeltaIn(sc:any,di:any,weekKey?:any):DeltaEntry[]{di=+di;
   if(!snap||!snap.d)return [];
   const ax=inputAxes(di,snap);
   return canonicalDiff(snap.d,DAYS[di],di).concat(ax.fil).concat(ax.val).concat(oilDelta(di,snap.d));}
+/* A MAN CUT OUT OF AN INPUT IS PART OF WHAT ITS ENTRY SAYS NOW ([ASTRA-LOOK-BACK-FAULTS] R2-1, 24 Dec 26 — D103,
+   D178). His own record is folded into the input's one change (`cut`), and the entry spoke of the input alone, so the four
+   names stood while his part was changed, deleted or rejected. The live side adds, for each, what it says and where it
+   stands, sorted. NOT its id (a leave re-filed under a new one, saying the same, is no change) and NOT the raw filing mark
+   (a change of week can clear it — `placeOf` answers). With nobody cut out the key is byte for byte what it was. */
+const nowKey=(x:any):string=>inpDetailKey(x.now)+(x.cut||[]).map((r:any)=>'␟'+placeOf(r)+inpDetailKey(r)).sort().join('');
 /* THE TWO INPUT AXES, ONE BODY: the filing (by id — D174, D176) and the details (inputDelta), with the records a move
    or a cascade merely replaced by an identical one taken out of BOTH (inputs.ts frozenInputMatch) — so the count, the
    signature and eligibility read the same answer. A version issued before the freeze has no `inp` and keeps the plain
@@ -717,7 +723,7 @@ function inputAxes(di:any,snap:any):{fil:DeltaEntry[],val:DeltaEntry[],changed:A
   (m.pieces||[]).forEach((id:string)=>gone.add(id));     // a man split out of an input: that input's change, no filing of its own
   const idOf=(e:any)=>String(e.addr||'').split('.').slice(1).join('.');
   return {fil:fil0.filter((e:any)=>!gone.has(idOf(e))),
-    val:m.diffs.map((x:any)=>({addr:`inv:${di}.${x.id}`,kind:'input' as const,from:x.was?fp(inpDetailKey(x.was)):'',to:x.now?fp(inpDetailKey(x.now)):''})),
+    val:m.diffs.map((x:any)=>({addr:`inv:${di}.${x.id}`,kind:'input' as const,from:x.was?fp(inpDetailKey(x.was)):'',to:x.now?fp(nowKey(x)):''})),
     changed:m.diffs};}
 /* THE INPUT DETAILS AXIS — the `val` half of inputAxes above ([LEAVE-LATE-PUBLISHED], owner D177/D178, 25 Sep 26 — "whenever there is a change, in terms of
    input from a member … the admin should see the pending after the schedule is published"). The fifth axis beside the
