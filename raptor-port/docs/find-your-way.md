@@ -268,9 +268,19 @@ From **Edit Schedule**, as an admin. Route `changes`.
 1. Press the **clock** in the top bar — `#histBtn`
 2. Press **All changes** — `.chgwin .win-tab:has-text("All changes")`
 
-**Shows:** Every change of the week, in the **Changes** window — `.chgwin .win-tab.on`
+**Shows:** The week's changes that affect the schedule, in the **Changes** window — `.chgwin .win-tab.on`
 
 **Trap:** It opens on **New to you**, which leaves out your own changes, so a change you just made looks missing.
+
+### See every other change too: a leave balance, a grade, a calendar note
+
+From **Edit Schedule**, as an admin, once you have done **See what changed on the schedule, and who changed it** (`changes`). Route `changes-everything`.
+
+1. Press **Everything** — `.chgwin .cw-view .fchip:has-text("Everything")`
+
+**Shows:** Every change of the week, **Everything** lit — `.chgwin .cw-view .fchip.on`
+
+**Trap:** Edit Schedule and the scheduler board start on **Affects schedule**, so a leave balance or a grade someone changed looks missing there. View-only Sched starts on **Everything**.
 
 ### See the week's flying figures
 

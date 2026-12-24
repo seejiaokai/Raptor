@@ -11,7 +11,8 @@ import { forward, gone } from './winorder'
 export function openChanges(day: string, tab: ChgWin['tab']) {
   if (!isMember()) return
   const was = CHGWIN
-  setChgWin({ day, tab, group: was ? was.group : 'item' })   // Item first and the default (D345)
+  /* Item first and the default (D345); "Affects schedule" / "Everything" as he last chose while it is open (D4204) */
+  setChgWin({ day, tab, group: was ? was.group : 'item', ...(was?.view ? { view: was.view } : {}) })
   countOpen('chg')
   forward('chg')   // in the window order as well as in front (the code reads of 17 Nov 26, C — availopen.ts)
   notify()

@@ -675,6 +675,10 @@ changeset and its `ChangeBatch`; in the database it is durable and shared.
 the same on every client. `seq` below is **yours**: the store's own rising number (its `changeSeq`), store-assigned; the
 app keeps no number of its own (its in-memory place in the loaded list is never stored).
 
+**The stamp (25 Dec 26, `[DRAFT-COUNT-HANDOVER]` step 7, D4204):** two columns, `page` (text: `schedule` / `inputs` /
+`leavewar` / `quals` / `admin`) and `affects` (yes / no) — the page a line belongs to, and whether it is under "Affects
+schedule" in the changes window's All changes. Written once with the line, never changed after; `data-schema.md` §Edit log.
+
 **`EditLogSeen`** (new, `[DRAFT-PENDING]`): one row per person AND squadron (`unit`, ref Unit — each squadron's history
 is read alone, so what he has seen is kept for each: the fix read of multi-squadron batch 1's full check, 18 Nov 26 —
 Astra 6) — `personId`, `unit`, `upTo` (every line at or before this

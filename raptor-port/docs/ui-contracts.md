@@ -1338,7 +1338,16 @@ history).
   SODB") — still ONE change in the counts; moved within one item, ONE entry ("Echo moved · #1 FCP → #1 RCP"). **Who**
   keeps its sittings, each line item-first (a move once, under the item he reached). **Every group opens by default** and a
   caret folds it (D345 — for Item and Who; narrows D167 (4)'s "new opens, the rest fold"); a fold holds while the window is
-  open. Every line says who (his live callsign) and when ("28/9 02:12"); a gold dot on a line new to you. Newest first
+  open. **"Affects schedule · Everything"** (`[DRAFT-COUNT-HANDOVER]` step 7 — D4204, D4293 T1, T8, T9; the drawing D4295, DR2;
+  25 Dec 26): on All changes alone, a row of two filter chips over Group by. Edit Schedule and the Board start on "Affects
+  schedule", View-only Sched on "Everything"; his choice holds while the window is open, whatever day or tab he goes to, and a
+  reopened window starts on its page's own again (`CHGWIN.view`). The tab's number, "N entries this week" and the phone's bar
+  count the lines of the view shown. Nothing else moves with it: "N new", "New to you" and what its button marks, the gold
+  dots, "N pending", "To go out" and the record itself. Which view a line is in is the stamp written with it (`engine/histclass.ts`
+  holds the table; `docs/data-schema.md` §Edit log). Keys: one Tab stop, on the side that is on; ← → ↑ ↓, Home and End move and
+  switch. A day with changes but none that affects the schedule reads "No changes on Tuesday affect the schedule." (a week: "No
+  changes this week affect the schedule.") with "Show everything", which switches and leaves the keys on "Everything".
+  Every line says who (his live callsign) and when ("28/9 02:12"); a gold dot on a line new to you. Newest first
   (D119). Empty states: "Nothing new to you on Tuesday." · "No changes on Tuesday yet." ·
   "Nothing is waiting to go out." The foot: "✓ Mark all as seen" on New to you (greyed when nothing is new); a member's
   All changes reads "Read only — every change and who made it, for everyone to see."

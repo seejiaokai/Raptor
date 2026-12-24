@@ -1,0 +1,348 @@
+// @vitest-environment jsdom
+/* "AFFECTS SCHEDULE · EVERYTHING" INSIDE "ALL CHANGES" (step 7 of [DRAFT-COUNT-HANDOVER]) — his D4204 (the choice, what each
+   view holds, where each page starts), D4293 T1 (the Board starts as Edit Schedule does), T8 (kept until the window
+   closes; the tab counts the view shown), T9 (a callsign, a man added, a man deleted), and the approved drawing D4295
+   (DR2 — docs/superpowers/briefs/2026-12-15-c406-by-detail/design-v6/drawings-list.md 2).
+   Every line here is written by the app's own doors — a drop, a sign-off, an input's save, a decision on the Leave War, a
+   tick on Quals — and read off the window as a person reads it. The table on made-up lines: engine/histclass.test.ts. */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { PEOPLE } from '../engine/people'
+import { INPUTS, inpId } from '../engine/inputs'
+import { ELOG, weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { SCHED, dayApproved } from '../engine/publish'
+import { draftDup, dayDrafts } from '../engine/drafts'
+import { DAYTPL_CFG, addDayTpl, dayTplReset } from '../engine/daytpl'
+import { hideDetail, hideKey } from '../engine/warnhide'
+import { qualCols, setQualCols } from '../engine/qualcols'
+import { setPage, setBoardDay, setLateOff, setChgWin, toggleWarnOff, CHGWIN, VWORK, DPREV } from '../state/view'
+import { notify, writeInputs, writeInputsBatch, writeText } from '../state/store'
+import { commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { updatePersonField } from '../state/quals-write'
+import { addRosterPerson } from '../state/roster-add'
+import { deletePerson } from '../state/person-delete'
+import { changeLinesFor } from '../state/changelines'
+import { PLANPUCKS, addPlanPuck, addPuckPeople, editPlanPuck, movePlanPuck, removePlanPuck } from '../state/plan'
+import { globalUndo, globalRedo } from '../undo/timeline'
+import { addGrade, grantOil, setBalanceLock, setBidState, setCell, setPersonGrade, setTypedBalance } from '../leavewar/state/store'
+import { postOut } from '../leavewar/sync'
+import { applyDrop, setDrag } from './drag'
+import { boardMbtn, dayTplMenu, planMenu, switchDraft } from './board'
+import { routeClick } from './interactions'
+import { writeSign } from './oilsign'
+import { commitNewInput, draftOf } from './inputedit'
+import { chgDayNew, dayFresh, linesFor, weekNew } from './changesmodel'
+import { ChangesWindow } from './ChangesWindow'
+import { openChanges, closeChanges } from './changesopen'
+
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear(); PLANPUCKS.length = 0
+})
+useMsqWorld()
+
+const FRI = 4
+const iso = (di: number) => weekDates(CURWEEK)[di]!
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const as = (who: 'saber' | 'hunter' | 'ranger', page: 'editsched' | 'viewsched' = 'editsched') => { signInAs(who); setPage(page) }
+const freeRow = (n = 0): number => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)[n]!
+const drop = (pid: string, row: number) => {
+  const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`; document.body.append(cell)
+  setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cell, 0, 0)).toBe(true); cell.remove()
+}
+const signAll = () => { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber) }
+const publish = () => { signAll(); expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok).toBe(true); expect(dayApproved(FRI)).toBe(true) }
+const file = (patch: object) => {
+  const d = draftOf({ person: PID.ranger, type: 'LL', date: 'Jul 16', yr: 2026, allday: true, remarks: '', ...patch })
+  expect(commitNewInput({ ...d, start: iso(3) })).toBe(true)
+}
+const putInput = (r: any) => { expect(writeInputs(() => { inpId(r); INPUTS.unshift(r) })).toBeTruthy(); return r }
+const mc = () => putInput({ person: PID.ranger, date: 'Jul 16', yr: 2026, allday: true, type: 'ATT C', remarks: '', docId: 'd1' })
+const note = (text = 'Room 2') => { expect(writeInputsBatch(() => addPlanPuck(iso(1), text))).toBeTruthy(); return PLANPUCKS[0]!.id as string }
+const personPut = (id: string, patch: object) => changeLinesFor({ origin: 'user', scope: { module: 'people' }, actor: { role: 'admin' },
+  changes: [{ op: 'put', collection: 'people', id, before: { ...(PEOPLE as any)[id] }, after: { ...(PEOPLE as any)[id], ...patch } }] } as any)
+
+/* ---- the window ---- */
+let host: HTMLElement | null = null, root: Root | null = null
+afterEach(async () => {
+  await act(async () => { root?.unmount(); closeChanges() })
+  host?.remove(); root = host = null
+})
+const $ = (s: string) => host!.querySelector<HTMLElement>(s)
+const $$ = (s: string) => [...host!.querySelectorAll<HTMLElement>(s)]
+const draw = async (day = 'week', tab: 'new' | 'all' | 'out' = 'all') => {
+  await act(async () => { openChanges(day, tab) })
+  if (!root) { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host) }
+  await act(async () => { root!.render(<ChangesWindow />) })
+}
+const choices = () => $$('.cw-view button')
+const on = () => choices().filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.textContent)
+const click = async (el: HTMLElement | null) => { expect(el, 'there to press').toBeTruthy(); await act(async () => { el!.click() }) }
+const pick = (label: string) => click(choices().find(b => b.textContent === label) || null)
+const body = () => ($('.cw-body')!.textContent || '').replace(/\s+/g, ' ')
+const tabNo = (label: string) => Number($$('.win-tab').find(b => b.textContent!.startsWith(label))!.querySelector('.c')!.textContent)
+const key = async (el: HTMLElement, k: string) => { await act(async () => { el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })) }) }
+
+/* ---- his table, one test a row ---- */
+type Row = [name: string, make: () => void | Promise<void>, words: RegExp, affects: boolean]
+const SCHED_ON = true, EVERY_ONLY = false
+const ROWS: Row[] = [
+  ['crew put on a row', () => drop(PID.ranger, freeRow()), /Ranger put on/, SCHED_ON],
+  ['a time', () => { writeText(`ap:${FRI}.${freeRow()}.str`, '07:40') }, /Start.*07:40/, SCHED_ON],
+  ['a scheduler-only note', () => { writeText(`pn:${FRI}`, 'Vault open late') }, /Programme notes.*Vault open late/, SCHED_ON],
+  ['a warning hidden', () => {
+    const k = hideKey({ di: FRI, code: 'clash', who: [PID.ranger], items: ['r1', 'r2'], msg: 'Overlap 09:00' })
+    schedWriteValue(SCHED_TYPES.warnMute, () => toggleWarnOff(k), { key: hideDetail(true, FRI, 'Overlap 09:00') })
+  }, /Overlap 09:00.*hidden/, SCHED_ON],
+  ['a sign-off', () => { writeSign(FRI, 'cur', PID.saber) }, /Signed · CUR CK/, SCHED_ON],
+  ['a sign-off cleared', () => { writeSign(FRI, 'cur', PID.saber); writeSign(FRI, 'cur', '') }, /Sign-off cleared/, SCHED_ON],
+  ['a publish', publish, /Published — the Original/, SCHED_ON],
+  ['a withdrawal', () => { publish(); expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true) }, /The Original withdrawn/, SCHED_ON],
+  ['a template applied to the day', async () => {
+    dayTplReset(); addDayTpl(FRI); drop(PID.ranger, freeRow())
+    const a = document.createElement('button'); document.body.append(a); dayTplMenu(a, FRI)
+    const go = () => document.querySelector<HTMLElement>(`.wavemenu [data-daytplpick="${DAYTPL_CFG[0]!.id}"]`)!.click()
+    go(); if (!ELOG.rows.some(r => /applied/.test(r.lbl))) { await settle(); if (!document.querySelector('.wavemenu')) dayTplMenu(a, FRI); go() }
+    a.remove(); dayTplReset()
+  }, /Day template .* applied/, SCHED_ON],
+  ['a plan switched to', () => {
+    expect(draftDup(FRI)).toBeTruthy()
+    expect(switchDraft(FRI, dayDrafts(FRI)[0]!.id)).not.toBe(false)
+  }, /is now "Plan A"/, SCHED_ON],
+  ['a leave filed', () => file({}), /LL added/, SCHED_ON],
+  ['a medical', () => { mc() }, /ATT C added/, SCHED_ON],
+  ['a meeting’s times', () => { const r = putInput({ person: PID.ranger, date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, type: 'Meeting', remarks: '' }); writeInputs(() => { r.s = 570 }) }, /times.*09:30/, SCHED_ON],
+  ['a posting', () => { expect(postOut(PID.ranger, iso(5), 'overseas')).toBe(true) }, /posting out/, SCHED_ON],
+  ['an OIL day off approved', () => { setCell(PID.ranger, iso(3), 'OIL'); setBidState(PID.ranger, iso(3), 'approved') }, /OIL approved on the Leave War/, SCHED_ON],
+  ['leave approved on the war', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'approved') }, /LL approved on the Leave War/, SCHED_ON],
+  ['an approval taken back', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'approved'); setBidState(PID.ranger, iso(3), 'pending') }, /approval taken back/, SCHED_ON],
+  ['the day’s earn switch', () => {
+    setBoardDay(5)
+    const i = document.createElement('input'); i.type = 'checkbox'; i.dataset.oilblank = '5'; document.body.append(i); boardMbtn({ target: i } as any); i.remove()
+  }, /Nothing on this day earns OIL/, SCHED_ON],
+  ['CAT', () => { expect(updatePersonField(PID.ranger, { cat: (PEOPLE as any)[PID.ranger].q === 'A' ? 'B' : 'A' })).toBeNull() }, /Quals · Ranger ?.*CAT/, SCHED_ON],
+  ['the seat', () => personPut(PID.ranger, { seat: 'RCP' }), /Quals · Ranger ?.*seat/i, SCHED_ON],
+  ['ground crew', () => personPut(PID.ranger, { pers: true }), /ground crew/, SCHED_ON],
+  ['a callsign', () => { expect(updatePersonField('rocky', { callsign: 'Zephyr' })).toBeNull() }, /callsign.*Zephyr/, SCHED_ON],
+  ['a man added to the roster', () => { expect(addRosterPerson({ cs: 'Newbie', ini: 'NB', seat: 'FCP', cat: 'C' })).toBeNull() }, /Newbie.*added to the roster/, SCHED_ON],
+  ['a man deleted', () => { expect(deletePerson('rocky')).toBeNull() }, /deleted.*yes/, SCHED_ON],
+
+  ['a leave balance', () => { expect(setTypedBalance(PID.ranger, 'LVE', 18, 2)).toBe(true) }, /LVE balance/, EVERY_ONLY],
+  ['a grade', () => { expect(setPersonGrade(PID.ranger, 'sp')).toBe(true) }, /Grade.*Senior pilot/, EVERY_ONLY],
+  ['the grades list', () => { expect(addGrade('Junior OPS', 10)).toBeTruthy() }, /add Junior OPS/, EVERY_ONLY],
+  ['the balances lock', () => { expect(setBalanceLock(true)).toBe(true) }, /Balances locked/, EVERY_ONLY],
+  ['OIL given by hand', () => { expect(grantOil([PID.ranger], 1, iso(1), 'given')).toBeNull() }, /OIL award given/, EVERY_ONLY],
+  ['a bid refused that was never approved', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'refused') }, /refused/, EVERY_ONLY],
+  ['a calendar note added', () => { note() }, /Note “Room 2” · added/, EVERY_ONLY],
+  ['a calendar note’s words', () => { const id = note(); writeInputsBatch(() => editPlanPuck(id, 'Room 3')) }, /Note “Room 2” · words/, EVERY_ONLY],
+  ['a calendar note moved', () => { const id = note(); writeInputsBatch(() => movePlanPuck(id, iso(2))) }, /Note “Room 2” · moved/, EVERY_ONLY],
+  ['a calendar note’s people', () => { const id = note(); writeInputsBatch(() => addPuckPeople(id, [PID.ranger])) }, /Note “Room 2” · Ranger added/, EVERY_ONLY],
+  ['a calendar note taken away', () => { const id = note(); writeInputsBatch(() => removePlanPuck(id)) }, /Note “Room 2” · taken away/, EVERY_ONLY],
+  ['an input’s documents', () => { const r = mc(); writeInputs(() => { r.docIds = ['d1', 'd2'] }) }, /documents/, EVERY_ONLY],
+  ['the LATE mark', () => { const r = mc(); writeInputs(() => { setLateOff(r, true) }) }, /LATE mark/, EVERY_ONLY],
+  ['a plan merely created', () => createPlan(), /created — a copy of the day/, EVERY_ONLY],
+]
+/* the one plan row's own door: "+ Alt Plan" in the day's plans menu */
+const createPlan = () => {
+  const a = document.createElement('button'); document.body.append(a)
+  planMenu(a, FRI)
+  document.querySelector<HTMLElement>('.wavemenu [data-plandup]')!.click(); a.remove()
+}
+
+describe('D4204, D4293 T9 — each kind of change is under the view he ruled, and everything is under "Everything"', () => {
+  it.each(ROWS)('%s', async (_name, make, words, affects) => {
+    as('saber')
+    await make()
+    await settle()
+    await draw('week')
+    expect(on(), 'Edit Schedule starts on "Affects schedule"').toEqual(['Affects schedule'])
+    expect(words.test(body()), `under "Affects schedule": ${body()}`).toBe(affects)
+    await pick('Everything')
+    expect(body(), 'under "Everything"').toMatch(words)
+  })
+
+  /* the ticks, by their columns: what a check reads is on "Affects schedule", the rest are records */
+  it.each<[string, boolean]>([['san', true], ['sxo', true], ['daar', true], ['naar', true], ['scDay', true], ['scNight', true],
+    ['mgmt', false], ['sched', false], ['nvg', false], ['imc', false], ['tf', false], ['c_low', false]])('the Quals tick %s — one a column', async (tick, affects) => {
+    as('saber')
+    const was = qualCols()
+    if (tick === 'c_low') setQualCols([...was, { k: 'c_low', h: 'LOW LEVEL', lav: true }])
+    try {
+      personPut(PID.ranger, { quals: { ...(PEOPLE as any)[PID.ranger].quals, [tick]: !(PEOPLE as any)[PID.ranger].quals[tick] }, ...(tick === 'sxo' ? { sxo: !(PEOPLE as any)[PID.ranger].sxo } : {}), ...(tick === 'san' ? { san: !(PEOPLE as any)[PID.ranger].san } : {}) })
+      await settle()
+      await draw('week')
+      expect(/Quals · Ranger/.test(body()), body()).toBe(affects)
+      await pick('Everything')
+      expect(body()).toMatch(/Quals · Ranger/)
+    } finally { if (tick === 'c_low') setQualCols(was) }
+  })
+
+  it('a CAT changed today is found under today, with a draft Friday open — "on the day it was made"', async () => {
+    as('saber'); setBoardDay(FRI)
+    expect(updatePersonField(PID.ranger, { cat: 'B' })).toBeNull(); await settle()
+    await draw('2026-07-15')
+    expect(body()).toMatch(/Quals · Ranger/)
+    await draw(iso(FRI))
+    expect(body()).not.toMatch(/Quals · Ranger/)
+  })
+
+  it('an Undo and a Redo are in the view of the change they reverse', async () => {
+    as('saber')
+    drop(PID.ranger, freeRow()); expect(globalUndo().ok).toBe(true); expect(globalRedo().ok).toBe(true); await settle()
+    await draw('week')
+    expect(body()).toMatch(/Undo —/); expect(body()).toMatch(/Redo —/)
+  })
+  it('…so the Undo of a grade, a note and a document is under "Everything" only', async () => {
+    as('saber')
+    expect(setPersonGrade(PID.ranger, 'sp')).toBe(true); expect(globalUndo().ok).toBe(true)
+    note(); expect(globalUndo().ok).toBe(true); expect(globalRedo().ok).toBe(true)
+    await settle()
+    expect(ELOG.rows.filter(r => r.rv).length, 'three Undo / Redo lines').toBe(3)
+    await draw('week')
+    expect(tabNo('All changes')).toBe(0)
+    await pick('Everything')
+    expect(body()).toMatch(/Undo —/); expect(body()).toMatch(/Redo —/)
+  })
+})
+
+/* a week with three lines that affect the schedule and two that do not, all Hunter's */
+const mixed = async () => {
+  as('hunter')
+  drop(PID.ranger, freeRow()); writeText(`pn:${FRI}`, 'Vault open late'); file({})
+  note(); expect(setPersonGrade(PID.ranger, 'sp')).toBe(true)
+  await settle()
+}
+
+describe('D4204, D4293 T1, T8 — where each page starts, how long the choice holds, what the numbers count', () => {
+  it('two labels, his words, nothing else on the row', async () => {
+    await mixed(); as('saber'); await draw()
+    expect(choices().map(b => b.textContent)).toEqual(['Affects schedule', 'Everything'])
+    expect($('.cw-view')!.textContent).toBe('Affects scheduleEverything')
+  })
+  it('it is in "All changes" alone — not on "New to you", nor "To go out"', async () => {
+    await mixed(); as('saber'); publish(); await draw('week', 'new')
+    expect(choices()).toEqual([])
+    await click($$('.win-tab')[2]!)
+    expect(choices()).toEqual([])
+  })
+  it('Edit Schedule and the Scheduler Board start on "Affects schedule"; View-only Sched on "Everything"', async () => {
+    await mixed(); as('saber'); await draw()
+    expect(on()).toEqual(['Affects schedule'])
+    await act(async () => { closeChanges() }); setBoardDay(FRI); await draw(iso(FRI))
+    expect(on(), 'the Board').toEqual(['Affects schedule'])
+    await act(async () => { setPage('viewsched'); notify() }); await draw()
+    expect(on(), 'View-only Sched').toEqual(['Everything'])
+  })
+  it('a member on View-only Sched has the same choice, starting on "Everything", read only', async () => {
+    await mixed(); as('ranger', 'viewsched'); await draw()
+    expect(on()).toEqual(['Everything'])
+    expect(tabNo('All changes')).toBe(5)
+    await pick('Affects schedule')
+    expect(tabNo('All changes')).toBe(3)
+    expect($('.cw-foot')!.textContent).toMatch(/^Read only/)
+  })
+  it('the choice holds while the window is open — another day, another tab, a day’s own History — and goes back to the page’s start when it is opened again', async () => {
+    await mixed(); as('saber'); await draw()
+    await pick('Everything')
+    await click($$('.cw-day')[1 + FRI]!)
+    expect(on()).toEqual(['Everything'])
+    await click($$('.win-tab')[0]!); await click($$('.win-tab')[1]!)
+    expect(on()).toEqual(['Everything'])
+    await draw(iso(1))
+    expect(on(), 'a day’s History pressed with it open').toEqual(['Everything'])
+    await act(async () => { closeChanges() }); await draw()
+    expect(on(), 'opened again').toEqual(['Affects schedule'])
+  })
+  it('a day’s own History clock opens it on the page’s view', async () => {
+    await mixed(); as('saber')
+    const b = document.createElement('button'); b.dataset.chgday = String(FRI); b.dataset.chgtab = 'all'
+    document.body.append(b); await act(async () => { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) }); b.remove()
+    expect([CHGWIN?.day, CHGWIN?.tab]).toEqual([iso(FRI), 'all'])
+    await draw(iso(FRI))
+    expect(on()).toEqual(['Affects schedule'])
+  })
+  it('the tab, "N entries this week" and the phone’s bar count the lines of the view shown', async () => {
+    await mixed(); as('saber'); await draw()
+    expect([tabNo('All changes'), $('.win-ttl small')!.textContent]).toEqual([3, '3 entries this week'])
+    await pick('Everything')
+    expect([tabNo('All changes'), $('.win-ttl small')!.textContent]).toEqual([5, '5 entries this week'])
+    await click($$('.win-tab')[0]!)
+    expect(tabNo('All changes'), 'and says the same from another tab').toBe(5)
+  })
+  it('…and on a phone the slim bar', async () => {
+    await mixed(); as('saber'); await draw()
+    const real = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} })) as any
+    try {
+      await act(async () => { setChgWin({ ...CHGWIN!, bar: true }); notify() })
+      expect($('.cw-barn')!.textContent).toBe(' · 3 entries')
+      await act(async () => { setChgWin({ ...CHGWIN!, bar: false }); notify() }); await pick('Everything')
+      await act(async () => { setChgWin({ ...CHGWIN!, bar: true }); notify() })
+      expect($('.cw-barn')!.textContent).toBe(' · 5 entries')
+    } finally { window.matchMedia = real }
+  })
+})
+
+describe('D4204 — the keyboard: one Tab stop, the arrows switch it', () => {
+  it('Tab reaches the side that is on; the arrows, Home and End move and switch, the keys going with it', async () => {
+    await mixed(); as('saber'); await draw()
+    expect(choices().map(b => b.tabIndex)).toEqual([0, -1])
+    choices()[0]!.focus()
+    await key(choices()[0]!, 'ArrowRight')
+    expect(on()).toEqual(['Everything']); expect(document.activeElement).toBe(choices()[1]!)
+    expect(choices().map(b => b.tabIndex)).toEqual([-1, 0])
+    await key(choices()[1]!, 'ArrowRight')
+    expect(on(), 'round again').toEqual(['Affects schedule']); expect(document.activeElement).toBe(choices()[0]!)
+    await key(choices()[0]!, 'ArrowLeft'); expect(on()).toEqual(['Everything'])
+    await key(choices()[1]!, 'ArrowUp'); expect(on()).toEqual(['Affects schedule'])
+    await key(choices()[0]!, 'ArrowDown'); expect(on()).toEqual(['Everything'])
+    await key(choices()[1]!, 'Home'); expect(on()).toEqual(['Affects schedule'])
+    await key(choices()[0]!, 'End'); expect(on()).toEqual(['Everything'])
+  })
+})
+
+describe('DR2 (D4295) — nothing on the day affects the schedule', () => {
+  it('says so and offers the other view, the keys going to "Everything"; a week the same', async () => {
+    as('hunter'); note(); await settle()
+    as('saber'); await draw(iso(1))
+    expect(tabNo('All changes')).toBe(0)
+    expect(body()).toBe('No changes on Tuesday affect the schedule. Show everything')
+    await click($('.cw-none button'))
+    expect(on()).toEqual(['Everything']); expect(tabNo('All changes')).toBe(1)
+    expect(document.activeElement).toBe(choices()[1]!)
+    await act(async () => { closeChanges() }); await draw()
+    expect(body()).toBe('No changes this week affect the schedule. Show everything')
+  })
+  it('a day with nothing at all reads as it did, on either view', async () => {
+    as('saber'); await draw(iso(1))
+    expect(body()).toBe('No changes on Tuesday yet.')
+    await pick('Everything')
+    expect(body()).toBe('No changes on Tuesday yet.')
+  })
+})
+
+/* SAFEGUARD — it passes before the change and must after: the choice filters "All changes" and nothing else */
+describe('nothing else moves with the choice', () => {
+  it('"N new", the clock, the gold dots, "New to you" and what its press marks, "To go out" and the record are the same under either view', async () => {
+    as('saber'); publish(); await settle()
+    await mixed(); as('saber'); await draw()
+    const all = () => ({
+      news: [0, 1, 2, 3, 4, 5, 6].map(chgDayNew), clock: weekNew(), dots: { ...dayFresh() }, tabs: [tabNo('New to you'), tabNo('To go out')],
+      marks: linesFor(weekDates(CURWEEK)).filter(l => l.fresh).flatMap(l => l.seqs), record: JSON.stringify(ELOG.rows),
+    })
+    const list = async () => { await click($$('.win-tab')[0]!); const t = body(); await click($$('.win-tab')[2]!); const o = body(); await click($$('.win-tab')[1]!); return [t, o] }
+    const before = all(), lists = await list()
+    expect(before.tabs[0], 'a grade and a note are new to him too, as today').toBe(5)
+    if (choices().length) await pick('Everything')
+    expect(all()).toEqual(before)
+    expect(await list()).toEqual(lists)
+  })
+})

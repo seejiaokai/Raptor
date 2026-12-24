@@ -59,6 +59,8 @@ This page translates between the app’s words, their everyday meaning and the n
 | History / Changes — two names on screen | Opens the record of changes and who made them. | `ChangesWindow`, `ELOG`, `HISTMODE` |
 | New to you | Changes the signed-in person has not yet seen. | `ChangesWindow`, `changesmodel.ts` |
 | All changes | Every recorded change within the chosen day or week. | `ChangesWindow`, `ELOG` |
+| Affects schedule | The view of All changes holding only what changes the schedule: what it says or publishes, who is available or qualified, a warning, or which version is out or signed (his D4204). Edit Schedule and the Scheduler Board start on it. | `engine/histclass.ts`, `ELogRow.affects` |
+| Everything | The view of All changes holding every line, such as leave balances, grades and calendar notes too. View-only Sched starts on it. | `ChgWin.view`, `ChangesWindow` |
 | To go out | Changes on published days waiting for their next amendment. | `dayPendingItems`, `ChangesWindow` |
 | Group by: Item / Who | Groups the change list by the thing changed or the person who changed it. | `ChangesWindow`, `changesmodel.ts` |
 | Undo / Redo | Takes back or reapplies an eligible change by the signed-in person. | `UndoPair`, `globalUndoEngine`, `trackerUndoEngine` |

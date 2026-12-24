@@ -566,10 +566,18 @@ to four person ids in CUR CK, SKED CK, PLANNED BY, APPROVED BY order. An empty b
 with the preceding values as it reads the lines in order. The sign-off itself keeps its before and after in `pv`.
 Older lines without `boxes` still load.
 
+**The stamp, since 25 Dec 26** (`[DRAFT-COUNT-HANDOVER]` step 7, D4204, D4293). Every line kept carries `page`
+(`schedule`, `inputs`, `leavewar`, `quals` or `admin`: the page it belongs to) and `affects` (true: it is under "Affects
+schedule" in All changes; false: under "Everything" alone). Both are worked out from the line itself in the one place a line
+is written (`editlog.ts push`), by the table in `engine/histclass.ts`, and no writer hands them in. An Undo's or a Redo's line
+takes them from the lines of the steps it names. A line saved before then has neither: nothing is written back to it, and
+each time it is read it counts as affecting the schedule unless its own fields (`key`, `iid`, `pl`, `sect`, `fld`) show it does
+not. The database plan gives them one text and one yes / no column.
+
 Lines saved before 12 Dec 26 have neither `pl` nor `pv` (demo data, D56). The database plan gives `pl` one text column and
 `pv` two text columns.
 
-`{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, step?, rv?, steps?, pl?, pv?, boxes?, key, lbl, from, to }` — the line's number (only rises,
+`{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, step?, rv?, steps?, pl?, pv?, page?, affects?, boxes?, key, lbl, from, to }` — the line's number (only rises,
 kept across a reload), wall-clock, display name (from `HOOKS.whoami()` — the signed-in CALLSIGN since `[ACCOUNTS]`, 26 Sep
 26), the person behind it (`HOOKS.whoamiId()`, so a rename moves nothing), the day index of the week loaded when it was
 written, its CALENDAR day (ISO — the week it belongs to) and, for an absence, the span after (`date`–`end`) and before

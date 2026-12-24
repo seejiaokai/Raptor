@@ -95,6 +95,9 @@ export const HOOKS = {
   /* `validated` — called with each RAW bundle a validate() builds; set only by the test suite's marks guard
      (src/testing/marks-guard.ts), null in the app. */
   validated: null as null | ((raw: any) => void),
+  /* `elogKept` — called with each line the change history keeps, as it is saved, and the kind the table found for it
+     (engine/histclass.ts); set only by the test suite's stamp guard (src/testing/histstamp-guard.ts), null in the app. */
+  elogKept: null as null | ((row: any, kind: string) => void),
   hiddenKeys: null as null | (() => Set<string>),
   hideNow: null as null | ((di: number) => Array<{ k: string, on: boolean, code: string, who: string[], msg: string, sev: string, key?: string }>),
   setDayHides: null as null | ((di: number, keys: string[]) => void),

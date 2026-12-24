@@ -10,6 +10,7 @@ import { dayIso } from './verid'
 import { REPORTING_LABEL } from './reporting'
 import { UNIT, BOOT_UNIT } from './unitview'
 import { homeUnitOf } from './roster'
+import { histKind, histStamp, isHistPage, type HistPage } from './histclass'
 
 /* THE EDIT LOG (owner, 11 Aug 26) — who changed which detail, when, and what
    it was before. The board's History toggle reads it two ways: a bubble on
@@ -98,6 +99,11 @@ export type ELogRow = {
      nothing. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
      12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
   pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>` or `hide-row:<rid>:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`, `wave`
+  /* THE STAMP (step 7 of [DRAFT-COUNT-HANDOVER] — his D4204, D4293 T9): worked out from the line itself as it is kept, in
+     push below and nowhere else (engine/histclass.ts holds the table). A line with none was kept before it; what its fields
+     prove decides (affectsSchedule) */
+  page?: HistPage     // the page the line belongs to
+  affects?: boolean   //   and whether it is under "Affects schedule" in All changes, or under "Everything" alone
   boxes?: Record<string, string[]> // visible signers after this line, by ISO day in SIGN_ROLES order
   pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
   key: string        // the slot key, '' for a structural note
@@ -189,23 +195,31 @@ const mintLineId = () => `${PAGE}.${(++LINE_N).toString(36).padStart(6, '0')}`
 /* a step's identity on the saved lines: this page life's part and the command's number — `<page>.s<seq>`, never the shape
    of a lineId. An Undo reaches only this page life's steps, so the number needs no more than the page to be unique. */
 export const elogStepId = (seq: number) => `${PAGE}.s${seq.toString(36)}`
-/* WHERE EACH STEP'S LINES WERE FILED, this page life (R6 of chat 346's reads, Fable F2): a step's line about one man is
+/* EACH STEP'S LINES, this page life, as they were kept — for two things its Undo's line cannot say for itself. WHERE THEY
+   WERE FILED (R6 of chat 346's reads, Fable F2): a step's line about one man is
    filed in HIS squadron, whatever squadron is in view (push, below) — so its Undo's line, which names nobody, must go
    there too, or the two never meet in one list and that squadron still counts the change taken back (D3461). Kept for
    every step of the sign-in, as long as the Undo list itself: no cap — capped at 500, the oldest steps' Undo and Redo
    were filed in the squadron in view (N7 of chat 351's fix read, Astra) — and emptied with the Undo list at every sign-in
-   and sign-out (state/store.ts resetSession, elogStepUnitsClear; D148: the list clears when they sign out). */
-const STEP_UNITS = new Map<string, Set<string>>()
-function noteStepUnit(step: string, u: string): void {
-  const s = STEP_UNITS.get(step)
-  if (s) { s.add(u); return }
-  STEP_UNITS.set(step, new Set([u]))
+   and sign-out (state/store.ts resetSession, elogStepUnitsClear; D148: the list clears when they sign out).
+   And WHETHER THE CHANGE AFFECTED THE SCHEDULE: an Undo's line goes with the change it reverses (D4204 — histStamp). */
+const STEP_LINES = new Map<string, ELogRow[]>()
+function noteStepLine(r: ELogRow): void {
+  const s = STEP_LINES.get(r.step!)
+  if (s) { s.push(r); return }
+  STEP_LINES.set(r.step!, [r])
 }
-export function elogStepUnitsClear(): void { STEP_UNITS.clear() }
+export function elogStepUnitsClear(): void { STEP_LINES.clear() }
+/* the lines an Undo's or a Redo's own line takes back or brings back: those filed in its squadron, or, where it had to be
+   filed in another, all of them */
+function linesReversed(r: ELogRow): ELogRow[] {
+  const all = (r.steps || []).flatMap(st => STEP_LINES.get(st) || []), here = all.filter(x => x.u === r.u)
+  return here.length ? here : all
+}
 /* the squadrons the given steps' lines were filed in, this page life — none known: [] */
 export function elogStepUnits(steps: readonly string[]): string[] {
   const out = new Set<string>()
-  for (const st of steps) for (const u of STEP_UNITS.get(st) || []) out.add(u)
+  for (const st of steps) for (const r of STEP_LINES.get(st) || []) out.add(r.u!)
   return [...out]
 }
 /* the history's order: (t, lineId) — a position is the pair */
@@ -271,6 +285,8 @@ export function elogLoad(): void {
     if (x.rv === 'undo' || x.rv === 'redo') { r.rv = x.rv; r.steps = strs(x.steps, s => !!s) }
     /* …and a keyless line's place and its values there ([DRAFT-COUNT-HANDOVER], the count): read back, or a reload changes "N new" */
     if (typeof x.pl === 'string' && x.pl) { r.pl = x.pl; if (Array.isArray(x.pv) && x.pv.length === 2 && typeof x.pv[0] === 'string' && typeof x.pv[1] === 'string') r.pv = [x.pv[0], x.pv[1]] }
+    /* …and its stamp (engine/histclass.ts): a line without one stays without one, and its fields decide each time it is read */
+    if (isHistPage(x.page) && typeof x.affects === 'boolean') { r.page = x.page; r.affects = x.affects }
     if (x.boxes && typeof x.boxes === 'object') for (const [date, names] of Object.entries(x.boxes)) {
       if (isoOk(date) && Array.isArray(names) && names.length === SIGN_ROLES.length && names.every(v => typeof v === 'string')) (r.boxes ??= {})[date] = names
     }
@@ -545,7 +561,9 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
-    if (r.step) noteStepUnit(r.step, u)
+    /* THE STAMP, from the line itself — the one place it is written, so no writer can forget it (D4204) */
+    Object.assign(r, histStamp(r, r.rv ? linesReversed(r) : []))
+    if (r.step) noteStepLine(r)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
     if (u === UNIT) {
       if (r.date && !r.pl?.startsWith('sign:')) weekDates().forEach((date,di)=>{
@@ -556,6 +574,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
       ELOG.rows.push(r)
     }
     writeRow(r)
+    HOOKS.elogKept?.(r, r.rv ? 'reversal' : histKind(r))
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)
   }
   if (DEFER && DEFER(keep)) return

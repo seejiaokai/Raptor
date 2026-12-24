@@ -254,8 +254,14 @@ export const ROUTES = [
       { tap: '#histBtn', say: 'Press the **clock** in the top bar' },
       { tap: '.chgwin .win-tab:has-text("All changes")', say: 'Press **All changes**' },
     ],
-    shows: { see: '.chgwin .win-tab.on', text: 'All changes', say: 'Every change of the week, in the **Changes** window' },
+    shows: { see: '.chgwin .win-tab.on', text: 'All changes', say: 'The week\'s changes that affect the schedule, in the **Changes** window' },
     trap: 'It opens on **New to you**, which leaves out your own changes, so a change you just made looks missing.',
+  },
+  {
+    id: 'changes-everything', area: 'schedule', task: 'See every other change too: a leave balance, a grade, a calendar note', who: 'admin', start: 'editsched', after: 'changes',
+    steps: [{ tap: '.chgwin .cw-view .fchip:has-text("Everything")', say: 'Press **Everything**' }],
+    shows: { see: '.chgwin .cw-view .fchip.on', text: 'Everything', say: 'Every change of the week, **Everything** lit' },
+    trap: 'Edit Schedule and the scheduler board start on **Affects schedule**, so a leave balance or a grade someone changed looks missing there. View-only Sched starts on **Everything**.',
   },
   {
     id: 'insights', area: 'schedule', task: 'See the week\'s flying figures', who: 'admin', start: 'editsched',

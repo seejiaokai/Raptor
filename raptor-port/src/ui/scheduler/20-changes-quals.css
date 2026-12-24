@@ -42,6 +42,9 @@
 .chgwin .cw-day.on{color:var(--ink);border-color:var(--accent);background:rgba(59,198,232,.10)}
 /* a day with something new to you wears the gold dot (the mock-up's day picker) */
 .chgwin .cw-day.nd::after{content:'';position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:#E5C24A}
+/* "Affects schedule · Everything" (D4204, DR2): the app's own filter chips on a row of their own, over Group by */
+.chgwin .cw-view{display:flex;align-items:center;gap:4px;padding:4px 8px 8px;border-bottom:1px solid var(--edge);flex:0 0 auto}
+.chgwin .cw-view .fchip:focus-visible,.chgwin .cw-none .cw-g-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .chgwin .cw-grp{display:flex;align-items:center;gap:4px;padding:4px 8px 8px;border-bottom:1px solid var(--edge);flex:0 0 auto}
 .chgwin .cw-grpl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-right:4px}
 .chgwin .cw-g-btn{font:inherit;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--edge-2);

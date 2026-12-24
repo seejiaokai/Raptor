@@ -461,6 +461,13 @@ export function scQualOK(id:any,kind:any){
   return kind==='day'?!!p.quals.scDay:!!p.quals.scNight;
 }
 export function isScheduler(id:any){const p=PEOPLE[id];return !!(p&&p.quals&&p.quals.sched);}
+/* THE COLUMNS OF THE QUALS PAGE THE SCHEDULE PRINTS OR CHECKS (his D4204 — a change to one of these is under "Affects
+   schedule" in All changes, every other tick under "Everything" alone; engine/histclass.ts). Printed on a published day:
+   CAT, the seat, ground crew, SANS, SXO, posted out (publish.ts attrsOf). Checked: DAAR and NAAR, their instructor mark
+   with them, and the two SC currencies, by the functions above.
+   A check that starts to read another column adds it here in the same change — histclass.test.ts reads the checks' own
+   code and fails until it is; a column the squadron adds itself is read by no check. */
+export const QUALS_THE_SCHEDULE_READS:ReadonlySet<string>=new Set(['q','seat','pers','san','sxo','archived','daar','naar','scDay','scNight']);
 /* THE DEMO ROSTER, FROZEN ([DB-READINESS] group A, phase 5 — Fable F2-05 (a)): PEOPLE as a fresh import holds it — the
    demo literal after every load-time derivation above — kept as JSON, which nothing can change, so a boot can put the
    demo roster back after a blank boot in the same page life, or keep only the two placeholder pucks (state/seeds.ts).

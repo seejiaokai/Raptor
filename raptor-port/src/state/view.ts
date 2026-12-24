@@ -584,7 +584,9 @@ export function setAvailWinBox(b: AvailBox | null) { AVAILWIN_BOX = b }
    HISTORY MODE IS THE WINDOW OPEN (D116, D168 — one History mode, its list this window): opening it turns the bubbles
    on on the board AND the edit week; closing it turns them off. It closes on a page change, a week change and a
    sign-in or sign-out (VIEW_RESET below) — never on a tap outside it (the ALL AVAIL window's rule, D38). */
-export type ChgWin = { day: string; tab: 'new' | 'all' | 'out'; group: 'item' | 'who'; bar?: boolean }   // Item / Who — [CHG-BY-ITEM], D345
+/* `view` — "Affects schedule" or "Everything" on All changes (D4204, D4293), only once he has chosen: until then the page
+   he is on decides (ui/ChangesWindow.tsx), and it goes with the window, so a reopened one starts on the page's own again */
+export type ChgWin = { day: string; tab: 'new' | 'all' | 'out'; group: 'item' | 'who'; view?: 'sched' | 'every'; bar?: boolean }   // Item / Who — [CHG-BY-ITEM], D345
 export let CHGWIN: ChgWin | null = null
 export let CHGWIN_BOX: AvailBox | null = null
 /* the groups he folded or unfolded by hand (by the group's key). Every Item and Who group starts OPEN (D345 — "every
