@@ -409,7 +409,7 @@ test('U2 the judge itself goes red when a part of the rule is taken out of the p
     keepRows(ledger.map(x=>gone.some(id=>its(x,id))?{...x,removed:true}:x))
     if(first) word()`]],
     ['made something after a removal had asked for a delete',45,['limits-live.mjs',`    if(removing!==undefined) {`,`    if(false) {`]],
-    ['about to vanish',301217,['limits-live.mjs',`    if(removing!==undefined) {`,`    if(false) {`]],
+    ['about to vanish',11587,['limits-live.mjs',`    if(removing!==undefined) {`,`    if(false) {`]],
     ['ours was seen standing',1,['limits-local.mjs',`open:open+1,answer:null`,`open:1,answer:null`]]]) {
     const {tried,wrong}=await histories(first,500,{cuts,until:why})
     assert.ok(tried<500&&wrong.length,why+', without '+cuts[0][1])
