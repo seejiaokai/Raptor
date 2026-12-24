@@ -9,9 +9,11 @@ import { act } from 'react'
 import { elogRows } from '../engine/editlog'
 import { dayCount } from '../engine/waves'
 import { DAYS } from '../engine/data'
+import { dayPendingItems } from '../engine/publish'
 import { validate, workingWarn, dayEvents } from '../engine/validate'
 import { notify } from '../state/store'
-import { $, BOARD, L, W, WEEK, board, click, focus, key, lines, schedPage, tick } from './schedpage-testkit'
+import { pendItemWords } from './pendlist'
+import { $, BOARD, L, W, WEEK, board, click, focus, key, lines, publish, schedPage, tick } from './schedpage-testkit'
 
 schedPage()
 const TITLE: Record<string, string> = { sc: 'SC', avalon: 'AVALON', bb: 'BB' }
@@ -77,6 +79,17 @@ describe('D4459 what each title does', () => {
     expect([kind()[0], box().textContent]).toEqual([v, label]); expect($(`${WEEK} .satag`).textContent).toMatch(/^standalone/)
     expect(elogRows().length - n).toBe(1); const r = elogRows()[0]!; expect([r.from, r.to]).toEqual([label, `${label} · standalone`])
     await click($('#undoBtn')); expect(kind()[0]).toBe('flies')
+  })
+
+  /* "To go out" read "SC → SC" for it, a line that says nothing changed (the last code read, 24 Dec 26) */
+  it.each([['SC', 'sc'], ['AVALON', 'avalon'], ['BB', 'bb']])('a published flying wave already named %s, turned by "%s": "To go out" says standalone, and nothing once undone', async (label, v) => {
+    W().label = label; await act(async () => { validate(); notify() }); await publish(); expect(dayPendingItems(0)).toEqual([])
+    await type(v); const items = dayPendingItems(0); expect(items.length).toBe(1)
+    const said = pendItemWords(0, items[0]!); expect(said.from).toBe(label); expect(said.to).toMatch(new RegExp(`^${label}( · night)? · standalone$`))
+    await click($('#undoBtn')); expect(dayPendingItems(0)).toEqual([])
+  })
+  it('a wave turned by another name says the two names, as before', async () => {
+    await publish(); await type('sc'); const said = pendItemWords(0, dayPendingItems(0)[0]!); expect([said.from, said.to]).toEqual(['WAVE 1', 'SC'])
   })
 
   it('one history line, by the labels, and one Undo; Undo and Redo give the wave back whole', async () => {

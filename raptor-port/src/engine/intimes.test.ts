@@ -236,7 +236,7 @@ describe('D4317 a time typed straight against IN TIME is still the in-time', () 
       return h < 24 && mi < 60 ? lead + String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') + suf : all
     })
     const bits = ['VL', 'IN', 'TIME', 'IN TIME', 'IN-TIME', 'INTIME', '0900', '09:00', '2590', '900', '12', 'H', 'L', ':', '-', '/', '.', ',', ' ', '  ', 'SHOW', 'FL240', '500 FT', '8h00']
-    let n = 7, count = 0
+    let n = 7, count = 0, held = 0   // held: the lines whose reading is held to the old one, the ruled ones left out
     for (let k = 0; k < 60_000; k++) {
       let s = ''
       for (let j = 0; j < 2 + (k % 6); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
@@ -248,10 +248,10 @@ describe('D4317 a time typed straight against IN TIME is still the in-time', () 
          them ("WAVE 1:0900" saved "WAVE 1:09:00", read 01:09) the time stays, and that one keeps the words typed */
       const was = oldFold(s), kept = times(was) === times(s)
       /* what opens the line and cannot be read, or stands beside IN TIME, decides since D4445: those lines are engine/intimerule.test.ts's; their fold is held here still */
-      const ruled = /IN[\s-]*TIME|^[^A-Za-z0-9]*2590/i.test(s)
+      const ruled = /IN[\s-]*TIME|^[^A-Za-z0-9]*2590/i.test(s); if (!ruled) held++
       if ((!ruled && intimeTime(s) !== oldTime(s)) || (kept ? bare(intimeFold(s)) !== bare(was) : times(intimeFold(s)) !== times(s))) expect.fail(JSON.stringify(s))
     }
-    expect(count).toBeGreaterThan(40_000)
+    expect(count).toBeGreaterThan(40_000); expect(held).toBeGreaterThan(30_000)
   })
 })
 
