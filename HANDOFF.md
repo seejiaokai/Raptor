@@ -21,8 +21,8 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/peaceful-bose-1ec8c8 -->
-### CHAT 586: THE LOOSE COPIES AT THE TOP OF D ([COPY-CLEANUP-STEPS]): cleared; the guide step and the guard built, wait for his "merge live" — written 25 Dec 26 — verify before use
-- **State:** no app change, nothing on screen. What was deleted, what was saved and what is left of the item: the backlog item. `D:/r500-design` and `D:/r517-d2` stay till pull request 1021 is live.
+### CHAT 586: THE LOOSE COPIES AT THE TOP OF D ([COPY-CLEANUP-STEPS]): cleared; the guide step and the guard built and read by Opus; the second read still to come, then his "merge live" — written 25 Dec 26 — verify before use
+- **State:** no app change, nothing on screen. Pull request 1063. **The second reader's seat is open** (`raptor-port/docs/superpowers/briefs/2026-12-25-copy-place-guard-reads.md`): the brief is `D:/raptor-work/586/read-brief.md`, a fresh copy by `mk-reads.py` there. What was deleted, what was saved and what is left of the item: the backlog item. `D:/r500-design` and `D:/r517-d2` stay till pull request 1021 is live.
 - **After "merge live":** the four merge steps; `main`'s own runs; one line to every running chat (D4401): copies go in `D:/raptor-work/<chat>/`, the guard refuses the top of D, a chat gets it once it brings `main` in. Then delete the readers' copies in `D:/raptor-work/586/` (codex-guide step 6), its written results kept.
 - **Rulings:** none new · **Walk:** none, no app change · **Next chat number:** 587 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->

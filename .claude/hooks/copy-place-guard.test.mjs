@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { refusal, looseNote } from './copy-place-guard.mjs';
-import { parse } from '../../raptor-port/scripts/pc-door.mjs';
+import { refusal, looseNote, noteOutput } from './copy-place-guard.mjs';
+import * as reader from '../../raptor-port/scripts/pc-door.mjs';
 
 const hook = fileURLToPath(new URL('./copy-place-guard.mjs', import.meta.url));
 const NOW = Date.parse('2026-12-28T12:00:00Z'), MIN = 60e3;
@@ -28,7 +28,7 @@ function drive(tops = {}) {
     born: (p) => NOW - all[p.replace(/\\/g, '/').split('/')[1]].age * MIN,
   };
 }
-const ask = (command, tool_name = 'Bash', d = drive(), cwd = 'D:/raptor-work/chats/Raptor/x') => refusal({ tool_name, cwd, tool_input: { command } }, d, parse);
+const ask = (command, tool_name = 'Bash', d = drive(), cwd = 'D:/raptor-work/chats/Raptor/x') => refusal({ tool_name, cwd, tool_input: { command } }, d, reader);
 const refused = (...a) => { const why = ask(...a); assert.ok(why, 'let through: ' + a[0]); assert.match(why, /COPY PLACE GUARD \(D3373\)/); return why; };
 const passes = (...a) => assert.equal(ask(...a), null, 'refused: ' + a[0]);
 
@@ -87,6 +87,58 @@ test('the right place, his own folders and commands that make nothing go through
   ]) passes(c);
 });
 
+// The blind Opus read of 25 Dec 26: each of these was refused, or let through, by the guard as first written.
+test('a folder change away from D is followed: nothing there is taken for the top of D', () => {
+  for (const c of [
+    'cd /c/Users/User/projects/Raptor && cp D:/Files/a.txt scratch/a.txt',
+    "cd /c/Users/User/x && sed -i '/d/p' f.txt && mkdir -p out",
+    'cd /tmp && mkdir -p out && ls D:/Files',
+    'cd /tmp/x && mv a b; ls /d/',
+    'cd D:/; cd "$X" && mkdir a',
+    'cd D:/; cd ~ && mkdir a',
+    'cmd //c "cd /d D:/raptor-work/586 && mkdir build"',
+  ]) passes(c);
+  passes('cmd /c "cd /d C:\\x && copy a.txt b.txt"; dir D:\\', 'PowerShell');
+});
+
+test('only what a command makes is asked about: not an option’s value, an address or a source', () => {
+  for (const c of [
+    'cd D:/ && git clone https://github.com/a/b D:/raptor-work/586/b',
+    'cd /d && git clone --depth 1 C:/r raptor-work/586/b',
+    'cd /d && git -C C:/Users/User/projects/Raptor worktree add D:/raptor-work/586/wt origin/main',
+    'cd /d && git -C C:/x worktree add -b new-name D:/raptor-work/586/wt',
+    'mv D:/r500-gone D:/raptor-work/586/r500',
+    'robocopy D:/raptor-work/1 D:/raptor-work/2 //E //XD D:/r1/node_modules',
+    'node scripts/note.mjs "D:/r600 was deleted on 25 Dec"',
+  ]) passes(c);
+  for (const c of [
+    'cd D:\\; New-Item -ItemType Directory -Path raptor-work\\586\\a',
+    'cd D:\\; Copy-Item raptor-work\\a raptor-work\\b -Exclude node_modules',
+  ]) passes(c, 'PowerShell');
+});
+
+test('the other usual ways of making one are refused too', () => {
+  for (const c of [
+    'cp -r D:/raptor-work/500/copy D:/',
+    'mv D:/raptor-work/500/copy /d/',
+    'cp -r -t D:/ D:/raptor-work/500/copy',
+    'for s in a o; do mkdir -p D:/r600/$s; done',
+    'git worktree move D:/raptor-work/5/a D:/r600',
+    'export C=D:/r600; mkdir -p $C',
+    'cd /d && git clone https://github.com/a/b.git',
+    'timeout 60 mkdir D:/r600',
+    'if true; then mkdir D:/r600; fi',
+  ]) refused(c);
+  for (const c of [
+    'Copy-Item -Recurse C:\\copy D:\\',
+    'Move-Item C:\\copy -Destination D:\\',
+    'New-Item -ItemType Directory -Path D:\\ -Name r600',
+    `$n='r600'; New-Item -ItemType Directory "D:\\$n"`,
+  ]) refused(c, 'PowerShell');
+  passes('cp D:/Files/a.txt D:/Files/b.txt');
+  passes('cp -r C:/x/Files D:/'); // into a folder of his that is there already
+});
+
 test('a folder that is there already is no new one', () => {
   passes('mkdir -p D:/r517-d2/more', 'Bash', drive({ 'r517-d2': { age: 9e4, children: {} } }));
 });
@@ -104,19 +156,22 @@ test('the Write tool cannot make one either', () => {
   assert.equal(write('C:\\x\\notes.md'), null);
 });
 
-test('one a script made is told once it is there: a new project folder, for 15 minutes, blocking nothing', () => {
+test('one a script made is told once it is there: a new project folder, for 5 minutes, blocking nothing', () => {
   const made = (age, children) => looseNote(drive({ 'r500-old-r3': { age, children } }));
   assert.match(made(2, { 'raptor-port': [] }), /D:\/r500-old-r3/);
   assert.match(made(2, { copy: ['raptor-port'], before: [] }), /D:\/raptor-work\/<chat>\//);
   assert.match(made(2, { '.git': [] }), /r500-old-r3/);
-  assert.equal(made(16, { 'raptor-port': [] }), null, 'an old one is the clean-up list’s');
+  assert.match(made(2, { 'raptor-port': [] }), /he did not ask for it there/);
+  assert.equal(made(6, { 'raptor-port': [] }), null, 'an old one is the clean-up list’s');
+  const told = JSON.parse(noteOutput('words')).hookSpecificOutput;
+  assert.deepEqual(told, { hookEventName: 'PreToolUse', additionalContext: 'words' });
   assert.equal(made(2, { 'Day 1.mp4': [] }), null, 'his own new folder is his');
   assert.equal(looseNote(drive()), null);
 });
 
 test('no D drive, and input it cannot read, go through', () => {
   const none = { now: () => NOW, exists: () => false, list: () => { throw new Error('no drive'); }, born: () => 0 };
-  assert.equal(refusal({ tool_name: 'Bash', tool_input: { command: 'mkdir D:/r600' } }, none, parse), null);
+  assert.equal(refusal({ tool_name: 'Bash', tool_input: { command: 'mkdir D:/r600' } }, none, reader), null);
   assert.equal(looseNote(none), null);
   assert.equal(refusal({}, drive()), null);
   assert.equal(refusal({ tool_name: 'Bash', tool_input: { command: 7 } }, drive()), null);

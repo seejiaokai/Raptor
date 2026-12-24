@@ -59,11 +59,14 @@ named commits and check its paths against their changes. Never include working e
    Have the reader quote identifying text from both the beginning and the end.
 5. The saved report's opening says it read an exported copy, naming the revision, preparation time, exclusions
    and any exposure. The host verifies those statements before accepting the read.
-6. **Delete the copies once the job is live** (D3373), only this job's own. First move what exists only in a copy (the
-   reader's tests, logs and reports) to `D:/raptor-work/<chat>/`. Then remove each `node_modules` link by itself,
-   `unlink <copy>/raptor-port/node_modules`: a delete that goes through the link empties another folder's packages.
-   Check that no link is left (`find <copy> -type l` prints nothing), then delete `<copy>`; a git worktree goes with
-   `git worktree remove`. The closing report says the copies are gone.
+6. **Delete the copies once the job is live** (D3373): this job's own, its helpers' and its app builds, never another
+   chat's. Check each first. `git -C <copy> status --porcelain --ignored` lists only what can be rebuilt. In a git
+   worktree, `git -C <copy> branch -r --contains HEAD` names a branch on `origin`. Every report and picture the job
+   relies on is on GitHub. Move what exists only there (a reader's tests, logs, reports) to `D:/raptor-work/<chat>/`:
+   written results are never deleted. Then remove each `node_modules` link by itself, `unlink
+   <copy>/raptor-port/node_modules`, because a delete that goes through the link empties another folder's packages. When
+   `find <copy> -type l` prints nothing, delete `<copy>`, a worktree by `git worktree remove`. Say in the closing
+   report what went and the space freed.
 
 ## When you build — only on his word
 
