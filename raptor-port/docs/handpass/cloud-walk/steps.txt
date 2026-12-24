@@ -1,3 +1,7 @@
+[1 desktop 1229 chrome] written up after the run, from what each press showed (this part was read on screen, not logged as it ran)
+[1 desktop 1229 chrome] start 07:45 -> 07:50 typed; Ace put on SODB from the crew list; Ace CAT A -> B on Quals; note "Room 2" and LL for Anvil filed on Tue 14 Jul from the Inputs calendar
+[1 desktop 1229 chrome] the clock: New to you 0 / All changes 4, "4 entries this week"; All changes, AS: 4; EV: 5, the note among them; Who: "Saber · 5 entries"; folded and opened
+[1 desktop 1229 chrome] EV days Mon 3, Tue 2, Wed to Sun 0; AS days Mon 3, Tue 1, Wed to Sun 0; X shut it; reopened; Escape shut it
 [1 phone 402 webkit] Who on EV: New to you 0 / All changes 5* | Week | Everything | Who | "5 entries this week" | ▾Saber · 5 entries13/7 09:00–09:01Tue · Input · Anvil · LLSaber · 13/7 09:01LL added · 14 JulTue · The daySaber · 13/7 09:01Note “Room 2” · addedMon · Quals · AceSaber · 
 [1 phone 402 webkit] group folded: New to you 0 / All changes 5* | Week | Everything | Who | "5 entries this week" | ▸Saber · 5 entries13/7 09:00–09:01
 [1 phone 402 webkit] group opened: New to you 0 / All changes 5* | Week | Everything | Who | "5 entries this week" | ▾Saber · 5 entries13/7 09:00–09:01Tue · Input · Anvil · LLSaber · 13/7 09:01LL added · 14 JulTue · The daySaber · 13/7 09:01Note “Room 2” · addedMon · Quals · AceSaber · 
@@ -106,3 +110,181 @@ PASS  [6] tapped "Tue · Input · Quill · LL Blade · 13/7 09:00 LL 14 Jul · d
 PASS  [6] Show after the tap: Everything, Week, 21
 PASS  [6] a line tapped on AS, then Show: Affects schedule 17
 PASS  [6] Thu (one note) on AS: "No changes on Thursday affect the schedule. Show everything", bar "History on · 0 entries Show ▴"
+PASS  [7 1229] top clock ("6") opened on New to you 6*, day Week; All changes: Affects schedule, tab 18
+PASS  [7 1229] day clock Monday ("History: every change on Monday, and who made it") opened on All changes 9*, day Mon; All changes: Affects schedule, tab 9
+PASS  [7 1229] N new Wednesday ("1 new") opened on New to you 1*, day Wed; All changes: Affects schedule, tab 2
+PASS  [7 1229] N pending Tuesday ("5 pending") opened on To go out · AL1 5*, day Tue; All changes: Affects schedule, tab 9
+PASS  [7 1229] Board History ("Show the changes, and who changed each detail — hover it, or tap it on a phone") opened on New to you 0*, day Mon; All changes: Affects schedule, tab 9
+PASS  [7 1229] View-only day clock ("History: every change on Monday, and who made it") opened on All changes 9*, day Mon; All changes: Everything, tab 9
+PASS  [7 1229] View-only Tuesday ("History: every change on Tuesday, and who made it") opened on All changes 11*, day Tue; All changes: Everything, tab 11
+PASS  [7 402] top clock ("6") opened on New to you 6*, day Week; All changes: Affects schedule, tab 18
+PASS  [7 402] day clock Monday ("History: every change on Monday, and who made it") opened on All changes 9*, day Mon; All changes: Affects schedule, tab 9
+PASS  [7 402] N new Wednesday ("1 new") opened on New to you 1*, day Wed; All changes: Affects schedule, tab 2
+PASS  [7 402] N pending Tuesday ("5 pending") opened on To go out · AL1 5*, day Tue; All changes: Affects schedule, tab 9
+PASS  [7 402] Board History ("Show the changes, and who changed each detail — hover it, or tap it on a phone") opened on New to you 0*, day Mon; All changes: Affects schedule, tab 9
+PASS  [7 402] View-only day clock ("History: every change on Monday, and who made it") opened on All changes 9*, day Mon; All changes: Everything, tab 9
+PASS  [7 402] View-only Tuesday ("History: every change on Tuesday, and who made it") opened on All changes 11*, day Tue; All changes: Everything, tab 11
+PASS  [8 1229] opened: Affects schedule, day Week, Item, tab 18 (expected Affects schedule)
+PASS  [8 1229] Everything picked: Everything, day Week, Item, tab 22 (expected Everything)
+PASS  [4 more] with an unpublished day too: headings "/1 new/ Changes, 6 new to you this week" the same on Everything: "/1 new/ Changes, 6 new to you this week"
+PASS  [8 phone 402 Chrome touch] Everything: Everything, day Week, tab 22 (expected Everything)
+PASS  [8 1229] day Tue: Everything, day Tue, Item, tab 11 (expected Everything)
+PASS  [8 1229] New to you and back: Everything, day Tue, Item, tab 11 (expected Everything)
+PASS  [8 phone 402 Chrome touch] after X: Affects schedule, day Week, tab 18 (expected Affects schedule)
+PASS  [8 1229] To go out and back: Everything, day Tue, Item, tab 11 (expected Everything)
+PASS  [8 1229] Who: Everything, day Tue, Who, tab 11 (expected Everything)
+PASS  [8 phone 402 Chrome touch] clock: window shut (expected SHUT)
+PASS  [8 1229] Item: Everything, day Tue, Item, tab 11 (expected Everything)
+PASS  [8 phone 402 Chrome touch] after the clock: Affects schedule, day Week, tab 18 (expected Affects schedule)
+PASS  [8 1229] Monday's own clock pressed with the window open: Everything, day Mon, Item, tab 9 (expected Everything)
+PASS  [8 1229] Wednesday "1 new" pressed with the window open: Everything, day Wed, Item, tab 3 (expected Everything)
+PASS  [8 1229] Board opened over the page: Everything, day Wed, Item, tab 3 (expected Everything)
+PASS  [8 1229] Board closed: Everything, day Wed, Item, tab 3 (expected Everything)
+PASS  [8 1229] X: window shut (expected SHUT)
+PASS  [8 1229] opened after X: Affects schedule, day Week, Item, tab 18 (expected Affects schedule)
+PASS  [8 1229] Escape: window shut (expected SHUT)
+PASS  [8 1229] opened after Escape: Affects schedule, day Week, Item, tab 18 (expected Affects schedule)
+PASS  [8 1229] the clock pressed again: window shut (expected SHUT)
+PASS  [8 1229] opened after the clock shut it: Affects schedule, day Week, Item, tab 18 (expected Affects schedule)
+PASS  [8 1229] next week, by its button: window shut (expected SHUT)
+PASS  [8 1229] opened on the next week: Affects schedule, day Week, Item, tab 0 (expected Affects schedule)
+PASS  [8 1229] View-only Sched: Everything, day Mon, Item, tab 9 (expected Everything)
+PASS  [8 1229] Affects schedule picked there: Affects schedule, day Mon, Item, tab 9 (expected Affects schedule)
+PASS  [8 1229] to Edit Schedule with it open: window shut (expected SHUT)
+PASS  [8 1229] opened on Edit Schedule: Affects schedule, day Week, Item, tab 18 (expected Affects schedule)
+PASS  [8 1229] View-only again: Everything, day Mon, Item, tab 9 (expected Everything)
+PASS  [8 1229] second admin signed in: window shut (expected SHUT)
+PASS  [8 1229] on Edit Schedule: window shut (expected SHUT)
+PASS  [8 1229] the second admin opens it: Affects schedule, day Week, Item, tab 18 (expected Affects schedule)
+PASS  [9 1229 member] opened on "All changes 11*", All changes: Everything, Tue, tab 11, lines 11; foot "Read only — every change and who made it, for everyone to see."
+PASS  [9 1229 member] switched: Affects schedule, tab 9, lines 9; foot "Read only — every change and who made it, for everyone to see."
+PASS  [10 edit] Tab from the last day: "Affects schedule", lit true, ring "solid 2px "
+PASS  [9 1229 member] back: Everything, tab 11
+FAIL  [9 1229 member] nothing to edit: in the window win-x,win-tab,cw-day,fchip,cw-g-btn,cw-l,cw-gh; boxes to type in on the page 1; undo/clock on the top bar ""; saved records before and after a tap on a line 288227/288227
+PASS  [10 edit] ArrowRight: view Everything, keys on "Everything", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [10 edit] ArrowRight: view Affects schedule, keys on "Affects schedule", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [10 edit] ArrowLeft: view Everything, keys on "Everything", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [10 edit] ArrowLeft: view Affects schedule, keys on "Affects schedule", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [10 edit] ArrowDown: view Everything, keys on "Everything", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [10 edit] ArrowUp: view Affects schedule, keys on "Affects schedule", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [11 402] Mon - AS lines only, Affects schedule, Item: tab 9, button 0, "▾Programme · SODB · 409:00Warden moved in from MET + NOTAM BRIEFSaber · 13/7 09:00Ace put "
+PASS  [10 edit] End: view Everything, keys on "Everything", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [10 edit] Home: view Affects schedule, keys on "Affects schedule", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [10 edit] End: view Everything, keys on "Everything", ring "solid 2px ", page/week/board/day 0/0/-1/ (was 0/0/-1/)
+PASS  [10 edit] Tab goes on to "Item"
+PASS  [10 edit] Shift+Tab back to "Everything"
+PASS  [10 edit] Shift+Tab again: "Sun" (one stop)
+PASS  [11 402] Mon - AS lines only, Everything, Item: tab 9, button 0, "▾Programme · SODB · 409:00Warden moved in from MET + NOTAM BRIEFSaber · 13/7 09:00Ace put "
+PASS  [10 edit] Thu: "No changes on Thursday affect the schedule. Show everything"; Tab past Group by to "Show everything", ring "solid 2px "
+PASS  [11 402] Mon - AS lines only, Affects schedule, Who: tab 9, button 0, "▾Saber · 9 entries13/7 09:00–09:00Programme · SODBSaber · 13/7 09:00Warden moved in from M"
+PASS  [9 402 member] opened on "All changes 11*", All changes: Everything, Tue, tab 11, lines 11; foot "Read only — every change and who made it, for everyone to see."
+PASS  [11 402] Mon - AS lines only, Everything, Who: tab 9, button 0, "▾Saber · 9 entries13/7 09:00–09:00Programme · SODBSaber · 13/7 09:00Warden moved in from M"
+PASS  [10 edit] Enter: Everything, keys on "Everything", ring "solid 2px "
+PASS  [9 402 member] switched: Affects schedule, tab 9, lines 9; foot "Read only — every change and who made it, for everyone to see."
+PASS  [10 edit] Escape: window shut, Board not up, keys on "6"
+PASS  [11 402] Thu - EV lines only, Affects schedule, Item: tab 0, button 1, "No changes on Thursday affect the schedule. Show everything"
+PASS  [9 402 member] back: Everything, tab 11
+PASS  [11 402] Thu - EV lines only, Everything, Item: tab 1, button 0, "The daySaber · 13/7 09:00Note “Room 6” · added"
+FAIL  [9 402 member] nothing to edit: in the window win-hide,win-x,win-tab,cw-day,fchip,cw-g-btn,cw-l,cw-gh; boxes to type in on the page 1; undo/clock on the top bar ""; saved records before and after a tap on a line 288227/288227
+PASS  [11 402] Thu - EV lines only, Affects schedule, Who: tab 0, button 1, "No changes on Thursday affect the schedule. Show everything"
+FAIL  [10 board] Tab from the last day: "Calendar", lit null, ring "solid 2px "
+PASS  [11 402] Thu - EV lines only, Everything, Who: tab 1, button 0, "▾Saber · 1 entry13/7 09:00The daySaber · 13/7 09:00Note “Room 6” · added"
+FAIL  [10 board] ArrowRight: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+FAIL  [10 board] ArrowRight: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+FAIL  [10 board] ArrowLeft: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+FAIL  [10 board] ArrowLeft: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+PASS  [11 402] Fri - none, Affects schedule, Item: tab 0, button 0, "No changes on Friday yet."
+FAIL  [10 board] ArrowDown: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+FAIL  [10 board] ArrowUp: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+FAIL  [10 board] End: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+FAIL  [10 board] Home: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+FAIL  [10 board] End: view Affects schedule, keys on "Calendar", ring "solid 2px ", page/week/board/day 0/0/0/Tue 14 (was 0/0/0/Tue 14)
+FAIL  [10 board] Tab goes on to "‹"
+PASS  [11 402] Fri - none, Everything, Item: tab 0, button 0, "No changes on Friday yet."
+FAIL  [10 board] Shift+Tab back to "Calendar"
+FAIL  [10 board] Shift+Tab again: "Widget" (one stop)
+PASS  [11 402] Fri - none, Affects schedule, Who: tab 0, button 0, "No changes on Friday yet."
+PASS  [9 1229 admin seeing as a member] opened on "All changes 11*", All changes: Everything, Tue, tab 11, lines 11; foot "Read only — every change and who made it, for everyone to see."
+FAIL  [10 board] Thu: "No changes on Thursday affect the schedule. Show everything"; Tab past Group by to "Tue 14", ring "solid 2px "
+PASS  [11 402] Fri - none, Everything, Who: tab 0, button 0, "No changes on Friday yet."
+FAIL  [10 board] Enter: Affects schedule, keys on "Tue 14", ring "solid 2px "
+PASS  [9 1229 admin seeing as a member] switched: Affects schedule, tab 9, lines 9; foot "Read only — every change and who made it, for everyone to see."
+PASS  [10 board] Escape: window shut, Board still up, keys on "Tue 14"
+PASS  [9 1229 admin seeing as a member] back: Everything, tab 11
+FAIL  [9 1229 admin seeing as a member] nothing to edit: in the window win-x,win-tab,cw-day,fchip,cw-g-btn,cw-l,cw-gh; boxes to type in on the page 1; undo/clock on the top bar ""; saved records before and after a tap on a line 288227/288227
+PASS  [11 1229] Mon - AS lines only, Affects schedule, Item: tab 9, button 0, "▾Programme · SODB · 409:00Warden moved in from MET + NOTAM BRIEFSaber · 13/7 09:00Ace put "
+PASS  [11 1229] Mon - AS lines only, Everything, Item: tab 9, button 0, "▾Programme · SODB · 409:00Warden moved in from MET + NOTAM BRIEFSaber · 13/7 09:00Ace put "
+PASS  [11 1229] Mon - AS lines only, Affects schedule, Who: tab 9, button 0, "▾Saber · 9 entries13/7 09:00–09:00Programme · SODBSaber · 13/7 09:00Warden moved in from M"
+PASS  [11 1229] Mon - AS lines only, Everything, Who: tab 9, button 0, "▾Saber · 9 entries13/7 09:00–09:00Programme · SODBSaber · 13/7 09:00Warden moved in from M"
+PASS  [9 402 admin seeing as a member] opened on "All changes 11*", All changes: Everything, Tue, tab 11, lines 11; foot "Read only — every change and who made it, for everyone to see."
+PASS  [11 1229] Thu - EV lines only, Affects schedule, Item: tab 0, button 1, "No changes on Thursday affect the schedule. Show everything"
+PASS  [9 402 admin seeing as a member] switched: Affects schedule, tab 9, lines 9; foot "Read only — every change and who made it, for everyone to see."
+PASS  [11 1229] Thu - EV lines only, Everything, Item: tab 1, button 0, "The daySaber · 13/7 09:00Note “Room 6” · added"
+PASS  [9 402 admin seeing as a member] back: Everything, tab 11
+PASS  [11 1229] Thu - EV lines only, Affects schedule, Who: tab 0, button 1, "No changes on Thursday affect the schedule. Show everything"
+PASS  [11 1229] Thu - EV lines only, Everything, Who: tab 1, button 0, "▾Saber · 1 entry13/7 09:00The daySaber · 13/7 09:00Note “Room 6” · added"
+FAIL  [9 402 admin seeing as a member] nothing to edit: in the window win-hide,win-x,win-tab,cw-day,fchip,cw-g-btn,cw-l,cw-gh; boxes to type in on the page 1; undo/clock on the top bar ""; saved records before and after a tap on a line 288227/288227
+PASS  [11 1229] Fri - none, Affects schedule, Item: tab 0, button 0, "No changes on Friday yet."
+PASS  [11 1229] Fri - none, Everything, Item: tab 0, button 0, "No changes on Friday yet."
+PASS  [11 1229] Fri - none, Affects schedule, Who: tab 0, button 0, "No changes on Friday yet."
+PASS  [11 1229] Fri - none, Everything, Who: tab 0, button 0, "No changes on Friday yet."
+PASS  [8 phone 402 Chrome touch] EV picked, window open in full, a finger swiped to the week of Jul 6: window shut; opened again: Changes · week of 6/70 entries this week, Affects schedule
+[10 board, looked into] member box: ["<select class=\"dver\" data-vwork=\"1\" title=\"This day is published — view the issued schedule or the working draft\"><option value=\"issued\" selected=\"\">Original — as issued</option><option value=\"working\">Working draft — not issued</option></select> IN <span class=\"dstat\"><select class=\"dver\" data-vwork=\"1\" title=\"This day is published — view the issued schedule or the working draft\"><option value=\"issued\" selected=\"\">Original — as issued</option><o"]
+[10 board, looked into] opened by Enter on History; keys on "History" on the board
+[10 board, looked into] Tab 60 times, reached the window: false; first five "Sync · slow" on the board, "Notifications" on the board, "Insights" on the board, "✓ Done" on the board, "CAT" on the board; last "INPUT" on the board
+[10 board, looked into] All changes pressed by the mouse; keys on "142TALONEdit Schedul" BODY
+[10 board, looked into] Tab -> "Calendar" on the board
+[10 board, looked into] Thu pressed; keys on "Thu" IN THE WINDOW
+[10 board, looked into] Tab -> "Calendar" on the board
+[10 board, looked into] Affects schedule pressed by the mouse; keys on "Affects schedule" IN THE WINDOW
+[10 board, looked into] ArrowRight: Everything, keys on "Everything" IN THE WINDOW
+[10 board, looked into] ArrowLeft: Affects schedule, keys on "Affects schedule" IN THE WINDOW
+[10 board, looked into] ArrowDown: Everything, keys on "Everything" IN THE WINDOW
+[10 board, looked into] ArrowUp: Affects schedule, keys on "Affects schedule" IN THE WINDOW
+[10 board, looked into] End: Everything, keys on "Everything" IN THE WINDOW
+[10 board, looked into] Home: Affects schedule, keys on "Affects schedule" IN THE WINDOW
+[10 board, looked into] Tab from the choice -> "Calendar" on the board
+[10 board, looked into] Item pressed; keys on "Item" IN THE WINDOW
+[10 board, looked into] Tab -> "Calendar" on the board
+[10 board, looked into] on New to you, Tue pressed, Tab -> "Calendar" on the board
+[10 board, looked into] Shift+Tab -> "Widget" on the board
+PASS  [12] EV 22 entries, groups Tue · The day · 6; Tue · Programme · SODB · 2; Mon · Programme · SODB · 4; Mon · Programme · MET + NOTAM BRIEF · 2
+PASS  [12] folded two, at the foot on EV: {"top":453,"max":453,"seen":6}, folded Tue · The day · 6,Mon · Programme · SODB · 4, numbers wrong []
+PASS  [12] switched to AS: {"top":291,"max":291,"seen":7}, folded Mon · Programme · SODB · 4,Tue · The day · 5, wrong []
+PASS  [12] back to EV: {"top":0,"max":453,"seen":9}, folded Tue · The day · 6,Mon · Programme · SODB · 4, wrong []
+PASS  [12] Who, Saber folded: EV ["▾Blade · 6 entriesNEW13/7 09:00–09:00|true","▸Saber · 16 entries13/7 09:00–09:00|false"], AS ["▾Blade · 4 entriesNEW13/7 09:00–09:00|true","▸Saber · 14 entries13/7 09:00–09:00|false"]
+PASS  [12] the line "Wed · Programme · SODB Blade · 13/7 09:00 Start0745 → 07:40" pressed on AS lands 164/1128/157/391, on EV 164/1128/157/391
+PASS  [12] a start typed: 18 -> 19 ("19 entries this week", 20 lines drawn), first line now "▾Tue · Programme · SODB · 2NEW09:00Anvil put onBlade · 13/7 09:00Start0545 → 05:40Blade · "
+PASS  [14 webkit 402] after each press only the chosen chip has the lit look (background, edge, ink); looks at rest: Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203)
+PASS  [14 webkit 402] window, tabs, days, chips, Group by and list boxes the same to 0.1px across three switches
+PASS  [14 chrome 402] after each press only the chosen chip has the lit look (background, edge, ink); looks at rest: Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203)
+PASS  [14 chrome 402] window, tabs, days, chips, Group by and list boxes the same to 0.1px across three switches
+PASS  [14 chrome 1229] after each press only the chosen chip has the lit look (background, edge, ink); looks at rest: Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203)
+PASS  [14 chrome 1229] window, tabs, days, chips, Group by and list boxes the same to 0.1px across three switches
+[14] 14 webkit 402 EV tapped; ~100ms Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232); settled Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232)
+[14] 14 webkit 402 AS tapped; ~100ms Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203); settled Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203)
+[14] 14 webkit 402 EV tapped; ~100ms Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232); settled Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232)
+[14] 14 chrome 402 EV tapped; ~100ms Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232); settled Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232)
+[14] 14 chrome 402 AS tapped; ~100ms Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203); settled Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203)
+[14] 14 chrome 402 EV tapped; ~100ms Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232); settled Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232)
+[14] 14 chrome 1229 EV tapped; ~100ms Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232); settled Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232)
+[14] 14 chrome 1229 AS tapped; ~100ms Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203); settled Affects schedule ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232) | Everything off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203)
+[14] 14 chrome 1229 EV tapped; ~100ms Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232); settled Affects schedule off bg rgb(26, 31, 38) edge rgb(42, 49, 58) ink rgb(182, 192, 203) | Everything ON bg rgba(59, 198, 232, 0.16) edge rgba(59, 198, 232, 0.6) ink rgb(59, 198, 232)
+PASS  [13 1229] ALL AVAIL opened over it, closed by its X (up now false): Everything, Mon, tab 10, list unchanged
+PASS  [13 1229] ALL AVAIL opened over it, closed by Escape (up now false): Everything, Mon, tab 10, list unchanged
+PASS  [13 1229] history bubble "PROGRAMME · SODB · START 0745 → 07:50 Saber · 13/7 09:00 07:50 → 07:55 Saber · 13/7 09:00" opened and gone (true): Everything, Mon, tab 10, list unchanged
+PASS  [13 1229] the Board opened over the page (up true): Everything, Mon, tab 10, list unchanged
+PASS  [13 1229] the Board closed: Everything, Mon, tab 10, list unchanged
+PASS  [12] a seat changed with the window open on AS: 18 -> 19 ("19 entries this week", 20 lines drawn, the one dragged man drawn twice): "Tue · Programme · SODB · 2NEW09:00Anvil put onBlade · 13/7 09:00Start0545 → 05:40Blade · 13/7 09:00T"
+PASS  [12] a warning hidden with the window open on AS: 19 -> 20 ("20 entries this week", 21 lines drawn, the one dragged man drawn twice): "Tue · Programme · SODB · 2NEW09:00Anvil put onBlade · 13/7 09:00Start0545 → 05:40Blade · 13/7 09:00T"
+PASS  [13 402] ALL AVAIL opened over it, closed by its X (up now false): Everything, Mon, tab 10, list unchanged
+PASS  [13 402] ALL AVAIL opened over it, closed by Escape (up now false): Everything, Mon, tab 10, list unchanged
+PASS  [13 402] history bubble "PROGRAMME · SODB · START 0745 → 07:50 Saber · 13/7 09:00 07:50 → 07:55 Saber · 13/7 09:00" opened and gone (true): Everything, Mon, tab 10, list unchanged
+[12] the list's place on a switch: EV foot 901 of 901; AS 572 of 709; EV 0 of 901; AS foot 709 of 709; EV 85 of 901; phone EV foot 809 of 809; AS 617 of 617; EV 77 of 809
+PASS  [13 402] the Board opened over the page (up true): Everything, Mon, tab 10, list unchanged
+PASS  [13 402] the Board closed: Everything, Mon, tab 10, list unchanged
+[13] 13 402 ALL AVAIL up true: MET + NOTAM BRIEF Jul 13 · 08:16–08:30
+PASS  [extra] Undo and Redo sit with the change they reverse (AS, EV after each step): [[0,1],[0,2],[0,3],[1,4],[2,5],[3,6]]
+PASS  [10 board] the keys put on "Show everything" (Tab cannot reach it), Enter: Everything, keys on "fchip on:Everything"
+[3] window size and the height left for the list (one line is 46px): 280x240: list 16px; 280x270: list 23px; 280x300: list 53px; 280x330: list 83px; 380x240: list 19px; 380x270: list 49px; 380x300: list 79px
+PASS  [10 board] a chip clicked, then the arrows; the Board before: Monday scrolled sb-boardwrap hist-on:220; ArrowRight: Everything, keys on Everything, Board Monday scrolled sb-boardwrap hist-on:220; ArrowLeft: Affects schedule, keys on Affects schedule, Board Monday scrolled sb-boardwrap hist-on:220; ArrowDown: Everything, keys on Everything, Board Monday scrolled sb-boardwrap hist-on:220; ArrowUp: Affects schedule, keys on Affects schedule, Board Monday scrolled sb-boardwrap hist-on:220; End: Everything, keys on Everything, Board Monday scrolled sb-boardwrap hist-on:220; Home: Affects schedule, keys on Affects schedule, Board Monday scrolled sb-boardwrap hist-on:220
