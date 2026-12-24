@@ -682,16 +682,18 @@ function postingOutWhy(personId: string, date: string): string | null {
    whole press, in the press's own order: a leave that goes holds its half for the ones after it. `dated`: the press covers more
    than one day or one leave, so the words name both. */
 function putBackWhys(items: readonly PutBack[], dated: boolean, prot: Set<string> = lockedDates()): (string | null)[] {
-  const went = new Map<string, RequestRec[]>()
-  return items.map(it => {
-    const day = `${it.personId}|${it.date}`, before = went.get(day) ?? []
-    const out = putBackWhy(it, before, dated, prot)
-    if (typeof out === 'string') return out
-    went.set(day, [...before, out])
-    return null
+  const went = new Map<string, RequestRec[]>(), dayOf = (it: PutBack) => `${it.personId}|${it.date}`
+  const ask = (it: PutBack) => putBackWhy(it, went.get(dayOf(it)) ?? [], dated, prot)
+  const goes = items.map(it => {
+    const out = ask(it)
+    if (typeof out !== 'string') went.set(dayOf(it), [...(went.get(dayOf(it)) ?? []), out])
+    return typeof out !== 'string'
   })
+  /* …and the reason of one that stays is given once the whole press is known: a leave that starts after it may be refused beside it,
+     and it is in the way too */
+  return items.map((it, i) => { const out = goes[i] ? null : ask(it); return typeof out === 'string' ? out : null })
 }
-/* …one of them: its reason, or the bid it would become (`before`: the bids that leaves of the day before it in the press become) */
+/* …one of them: its reason, or the bid it would become (`before`: the bids that other leaves of its day become in the press) */
 function putBackWhy(it: PutBack, before: readonly RequestRec[], dated: boolean, prot: Set<string>): string | RequestRec {
   const row = warLeaveRow(it)
   if (!row) return 'No longer there'

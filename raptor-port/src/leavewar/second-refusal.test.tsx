@@ -131,6 +131,17 @@ describe('both in one press', () => {
     expect(setBidStates(cell, 'refused')).toMatchObject({ decided: 1, skipped: 2 })
     expect([bids(), leaves()]).toEqual([[REFUSED_A], ['Bank', 'School']])
   })
+  /* (the middle one starts before the last, so its reason was written before that refusal was known: he deleted the one it named, pressed
+     again and was stopped by the other) */
+  it('three in one Refuse, the middle one from 08:30 to 15:30: it is told of both refusals the press made, and goes once both are deleted', () => {
+    world(['Early', 420, 480], ['Late', 960, 1020]); whole(MON)
+    expect(writeInputs(() => { const r = leaveInputsAt(R, MON)[0] as any; r.date = 'Jul 17'; delete r.endDate; r.allday = false; r.s = 510; r.e = 930 })).toBe(true)
+    const why = 'Open his 17 Jul and delete the refused LL (AM) and LL (PM). Then the LL 08:30–15:30 can be refused'
+    expect(setBidStates(cell, 'refused')).toMatchObject({ decided: 2, skipped: 1, why: [why], whyBy: [{ personId: R, why }] })
+    expect(leaves()).toEqual(['Whole'])
+    for (const b of bidsOn()) expect(clearRecordById(R, FRI, b.id)).toBe(true)
+    expect(put('Whole')).toBeNull()
+  })
   it('several days, one of them stopped: named by its day', () => {
     world(DENTIST, BANK); whole(MON)
     expect(put('Dentist')).toBeNull()
