@@ -203,6 +203,25 @@ test('reads of 24 Dec 26: a real script is never called EMPTY, and an option wit
   ok('python -X utf8 -c "print(1)"');
 });
 
+test('last reads of 24 Dec 26: only the here-documents on the command\'s own input count, and a joined -c is a script', () => {
+  // each of these was refused before that day's first fix, passed after it, and hung (or lost its backslash) when run
+  no("python - <<'A' 3<<'B'\nA\nB", /EMPTY/);
+  no("python - <<'A' 3<<'B'\nA\nprint(1)\nB", /EMPTY/);
+  no("python - 3<<'B'\nB", /input/);
+  no("python - 2>&1<<'E'\nE", /EMPTY/);
+  no(String.raw`python -c"open('x','w').write('a\b')"`, /backslash/);
+  no(String.raw`python -u -c'open("x","w").write("a\b")'`, /backslash/);
+  no("python -BW ignore - <<'E'\nE", /EMPTY/);
+  no('python -uX utf8 - < /dev/null', /prompt/);
+  ok("python - 2>&1<<'E'\nprint(1)\nE");
+  ok("python - <<'E' 3<<'B' 2>&1\nprint(1)\nE\nx\nB");
+  ok(`python -c'open("x","w").write("$y")'`);                  // single quotes: the shell expands nothing
+  ok('sleep 1 &\npython tool.py');
+  // the price of never calling a real script empty (the header's M6): the sum swallows what follows it on the line
+  ok("echo $((1<<n)); python - <<'E'\nE");
+  ok("python - <<'E'");                                        // no end word: refused by the first draft, let through on purpose
+});
+
 test('refuses a here-document and a < redirect on one command — the later input replaces the script', () => {
   no("python - <<'PY' < /dev/null\nprint(1)\nPY", /replaces/);
   no("cat <<'EOF' < other.txt\nx\nEOF", /replaces/);

@@ -26,8 +26,9 @@
 //       `/dev/null` (`readlink /proc/self/fd/0`), so `python - <<'E'` + `E` loops as in M3 (4 of 4 forms; one held a
 //       processor core for 13 hours, its errors sent to /dev/null). One blank line, a comment, an unquoted body whose variable
 //       is empty, an empty here-string and an empty body piped through `cat` all ended by themselves; so did `node -`.
-//       Known and let through, each rare (two blind reads, 24 Dec 26): `python -i`, an end word with a space or a digit
-//       first, a body of one lone backslash, inside `case … esac`, a here-string beside it, no end word at all.
+//       Known and let through, each rare (four blind reads, 24 Dec 26): `python -i`, an end word with a space or a digit
+//       first, a body of one lone backslash, inside `case … esac`, a here-string beside it, no end word at all, inside
+//       `bash -c $'…'`, and anything after `<<n` in a sum on the same line (`$((1<<n))` reads as an opener).
 //
 // THE REFUSALS (each the narrowest that still catches the logged cases; note 626 — a false refusal of everyday work costs
 // more than the gap it closes, so a commit or pull-request message from a here-document is always let through):
@@ -88,7 +89,7 @@ export function extractBodies(cmd) {
       d.body = lines.join('\n');
       // one blank line is a body too, though it joins to ''; and only when the end word was met: `<<n` in a sum,
       // `$((1<<n))`, reads as an opener that runs off the end and leaves a real script after it no lines (24 Dec 26)
-      d.empty = ended && !lines.length && !d.otherInput;
+      d.empty = ended && !lines.length;
     }
     pending.length = 0;
     return j;
@@ -123,7 +124,8 @@ export function extractBodies(cmd) {
       const m = OPEN.exec(s.slice(i));
       if (m) {
         const d = { strip: m[1] === '-', delim: m[3] || m[5], quoted: !!m[2] || m[4] === '\\', body: '', empty: false,
-          otherInput: /(^|[\s;&|()])0*[1-9]\d*$/.test(out) };             // `3<<'E'` feeds channel 3, not the command's input
+          // `3<<'E'` feeds channel 3, not the command's input; the 1 of `2>&1<<'E'` belongs to the redirect before it
+          otherInput: /(^|[\s;|()]|(?<![<>])&)0*[1-9]\d*$/.test(out) };
         out += ` <<${MARK(docs.length)} `; docs.push(d); pending.push(d); i += m[0].length - 1; continue;
       }
     }
@@ -223,14 +225,16 @@ function readStep(w, q, pipeIn) {
   return { name, args: words.slice(ci + 1).map((x) => x.t), outFiles, inFiles, docs, strings, piped: !!pipeIn, viaXargs, pipeIn: pipeIn || '' };
 }
 
-/** Python's options that take their value as the NEXT word: `-X utf8` — the value is not a script file. */
-const PY_VALUE = /^(-[XW]|--check-hash-based-pycs)$/;
+/** Python's options that take their value as the NEXT word: `-X utf8`, `-BW ignore` — the value is not a script file. So a
+ *  `-c` script after one is held to refusal 1, as a plain `python -c` always was. */
+const PY_VALUE = /^(-[bBdEiIOPqsSuvx]*[XW]|--check-hash-based-pycs)$/;
 
 /** An interpreter's inline script (-e, -c, --eval, -p, --print; perl's -e at the end of a cluster; `deno eval`), or null. */
 function inlineScript(name, args) {
   for (let j = 0; j < args.length; j++) {
     const a = args[j];
     if (PYTHON.test(name) && PY_VALUE.test(a)) { j++; continue; }
+    if (PYTHON.test(name) && /^-c./.test(a)) return a.slice(2);
     if (/^--(eval|print)=/.test(a)) return a.slice(a.indexOf('=') + 1);
     if (/^-(e|c|p|-eval|-print)$/.test(a) || (/^(perl|ruby)$/.test(name) && /^-[a-zA-Z]*[eE]$/.test(a))) return args[j + 1] ?? '';
     if (name === 'deno' && a === 'eval') return args[j + 1] ?? '';
@@ -310,7 +314,8 @@ function judge(st, docs, here, deps, depth, raw) {
   const piped = st.piped
     ? parse(st.pipeIn.replace(/\s*\|\s*$/, ''), 'Bash').flatMap((p) => (p.w.length ? readStep(p.w, p.q, '').docs : [])).map((n) => docs[n]).filter(Boolean)
     : [];
-  const fed = own.length + strings.length + inFiles.length > 0 || st.piped;
+  const onInput = own.filter((d) => !d.otherInput);
+  const fed = onInput.length + strings.length + inFiles.length > 0 || st.piped;
   const isInterp = INTERP.test(name);
 
   // a shell fed a script: read the script as commands
@@ -353,8 +358,9 @@ function judge(st, docs, here, deps, depth, raw) {
     return `${HEAD}\nPython reads its program from /dev/null here, which it takes for a keyboard (measured 8 Nov 26): it opens ` +
       'its interactive prompt and loops until stopped. Write the script to a file with the Write tool and run "python <file>".';
   }
-  // M6: the last here-document is the one the command reads; a here-string beside it is left alone (which comes last is not kept)
-  if (readsInput && PYTHON.test(name) && own.length && own[own.length - 1].empty && !strings.length) {
+  // M6: the last here-document on the command's input is the one it reads; a here-string beside it is left alone (which of
+  // the two comes last is not kept)
+  if (readsInput && PYTHON.test(name) && onInput.length && onInput[onInput.length - 1].empty && !strings.length) {
     return `${HEAD}\nPython is given an EMPTY here-document as its program. This shell hands it over as /dev/null, which Python takes ` +
       'for a keyboard (measured 24 Dec 26): it opens its interactive prompt and loops until stopped, using a whole processor core. ' +
       'Leave the Python step out, or write the script to a file with the Write tool and run "python <file>".';
