@@ -1398,8 +1398,8 @@ history).
   line's OWN days in the week that is its squadron's of the input, those it reached first, so leave Monday to Friday since cut to
   Wednesday opens on Wednesday. None of them: the line follows its input to where that is now, the first day of the week that is
   its squadron's of it, unless the line is kept for another squadron's day: a day it reached is another squadron's now, by the people
-  in the input, whether or not the input is still on that day (`lineKeptForAnother`). Such a line (one kept in a squadron that only
-  stands in for another, `editlog.ts elogStandIn`, or one whose man has since been moved) is read there and opens nothing, from the
+  in the input, whether or not the input is still on that day (`lineKeptForAnother`). Such a line (one whose man has since been moved, or one kept in a squadron that only
+  stands in for another, `editlog.ts elogStandIn`: his days already past in a squadron he has left) is read there and opens nothing, from the
   day, from the week or from a day it left; with one of its own days its squadron's, it opens there and nowhere else.
   Pins: `state/history-readers.test.ts` (a reader that takes a line's first input, or its outer edges, by hand fails there),
   `state/history-kept-for-another.test.ts` (the tap from every day a line is listed on, from the week and from a day off it).

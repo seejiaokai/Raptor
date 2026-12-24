@@ -799,8 +799,8 @@ Undo of a replacement restores both with the bid (D4069, D4090, D4097).
 
 **To change (his D4510, 24 Dec 26; not built, `[LW-REFUSED-KEEPS-HOURS]`):** a request, pending or refused, keeps the set hours
 its leave had, which no field here holds today, and an approval gives them back. Two refusals at different hours of one
-half-day then both stand, each with its own remark and files. Until then a second refusal is
-to be stopped with a reason (to build on round 15's branch, where today it takes the first one's place).
+half-day then both stand, each with its own remark and files. Until then approved leave is not put back, refused or pending, onto a half
+that holds a refused bid: the press is stopped with a reason (`leavewar/sync.ts putBackWhys`), and a half never holds two bids.
 
 | Field | Type | Req | Meaning |
 |---|---|---|---|
@@ -1917,18 +1917,19 @@ squadron are judged by whose they are:
   that step was kept in that squadron; every day it names lies inside the days those lines named there; its maker is the
   person signed in; it says what such a line says, word for word, and nothing more: no person, no input, no place on the
   schedule, no old or new value. It lets him write one line and read nothing. **And a
-  second (23 Dec 26, now his D4512): a person's own change, made before they move squadron, to their own leave that runs past the
-  move day is told in each squadron on its own days** — Ranger, 142's until the 16th, re-words his leave of 15 to 17 Jul: 142's
-  history says so on the 15th, 149's on the 16th and 17th. Only when all four hold (`state/perms.ts elogOwnLeaveOk`, asked by
-  the same two): the line is about an absence, and nothing else; it is about the person who made the command and names them as
-  its maker; that squadron is theirs on every day it names, all still to come; and the command running, a person's own, has
-  itself changed leave or a bid that is theirs alone on every one of those days, any input it names among them. An admin's own
-  leave the same. **To widen (his D4512, 24 Dec 26, replacing D4418; not built):** the same for anything else of their own, such
-  as an appointment or a medical, not leave alone. **One line more under it (24 Dec 26): that they are OUT of leave they
-  shared**, where they re-word their own
-  part of it and that part goes on as their own. Then the command must itself have changed that one input, which was leave,
-  held them before and does not after; the line's days lie within it as it was; and the line keeps that leave's kind, title and
-  part as they were, with no mark, no old value and no new one. It gives no right there: they read nothing in it, and may still change only what they could. At the database step the `EditLog` table takes a unit column and the same rule.
+  second (his D4512): a person's own change, made before they move squadron, to anything of their own past the move day, leave or
+  not, is told in each squadron on its own days** — Ranger, 142's until the 16th, re-words his meeting of 15 to 17 Jul: 142's
+  history says so on the 15th, 149's on the 16th and 17th. Only when all five hold (`state/perms.ts elogOwnOk`, asked by
+  the same two): the line is about an absence, with no field but those such a line has; it is about the person who made the command and
+  names them as its maker, by id and by callsign; that squadron is theirs on every day it names, all still to come; the command
+  running, a person's own, has itself changed a bid of theirs or an input that is theirs alone on every one of those days, any input it
+  names among them; and its words are the app's own, said by its teller in that very command. An admin's own the same. Their own answer to
+  an OIL question is not let in (D2262). **One line more under it: that they are OUT of an input they shared** (D4512, D4514). Then the
+  command must itself have changed that one input, which held them before and does not after, the line's days lying within it as it
+  was; and each day is theirs there, still to come, or, today or to come, one the input is that squadron's by those who stay in it,
+  while it still has a day of it. It gives no right there: they read nothing in it, and may still change only what they could. **The check of the
+  words guards against a fault in the app, not against forgery:** teller and check run on the same device. At the database step the
+  `EditLog` table takes a unit column and the same rule, and the server words the line itself, or judges its words, before it keeps it.
 - *An admin's bell lines and read records* (his D2194): a `Notice` addressed to another person, and another person's
   `EditLogSeen` / `LeaveApprovalsSeen` / `AccessRequestSeen` row (the last judged by its account's person;
   job 2, 19 Nov 26: SEC-1; a `NoticeSeen` row left this list on 24 Nov 26 — its owner alone writes it, whoever runs the
