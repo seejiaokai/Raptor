@@ -59,6 +59,7 @@ before-and-after picture at phone and desktop and a two-line sheet. WALK and FUL
 - One line of it, for this check: Fable reads code only in the multi-squadron build and the database limits test, or as
   a stand-in that page names, otherwise on his call, always a fresh, blind helper. When a fix fails once or a reader says the design is wrong,
   stop patching and call a fresh Fable for the cause and the redesign (D4340, D4341, D903, D1770, D3471, D3464, D3468, D4349).
+  If the same fault is still there or comes back after that redesign, a fresh Opus on extra thinking redesigns it; if that fails too, stop and tell him (D4551).
 
 ## What is not a finding (D56) — read this before you spend anything
 

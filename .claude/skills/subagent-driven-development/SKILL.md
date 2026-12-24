@@ -184,7 +184,8 @@ for the detail and the jobs that keep their own readers. In short:
   published record, saved data or the rules engine (D588, D3472). A line stating a ruling or a working rule is
   Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
 - **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
-  and redesigns, and a fresh Opus builds it (D4340).
+  and redesigns, and a fresh Opus builds it (D4340). Step 1 there says when a fresh Opus on extra thinking takes the
+  Fable's place (D4551).
 - **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
 - **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
   readers and who they are follow the job's risk (D4341).
@@ -399,7 +400,9 @@ report-file path and the findings. (With a Fable step due too, see its step 3.)
 **The Fable step (D4340).** A second patch on a cause nobody has found usually
 moves the fault instead of curing it.
 
-1. Dispatch a fresh Fable with the brief path, the report-file path, the failed
+1. Dispatch a fresh Fable (or, where the same fault is still there or has come
+   back after a Fable's redesign, a fresh Opus on extra thinking, D4551; if that
+   fails too, stop and tell your human partner) with the brief path, the report-file path, the failed
    fix's diff if there is one and the finding lines: at high thinking, after one
    failed fix too (the agent's reading); extra when a reader called the design
    wrong, the job is very hard and high-risk, the last Fable's work came back thin

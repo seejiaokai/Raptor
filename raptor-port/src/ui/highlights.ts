@@ -2,7 +2,7 @@
    the reference. Runs after every week render; the markup it decorates is
    the verbatim dayHTML output, so the selectors line up exactly. */
 import { PEOPLE, isSpecial } from '../engine/people'
-import { HLSET, SEARCH, SELID, WFOCUS, ARM, FRESHADD, FRESHOUT, warnFocusMap, personMatchesHL, CURPAGE, SBDAY, lookWearsFlags, weekFrontInset } from '../state/view'
+import { HLSET, SEARCH, SELID, WFOCUS, shownFocus, ARM, FRESHADD, FRESHOUT, warnFocusMap, personMatchesHL, CURPAGE, SBDAY, lookWearsFlags, weekFrontInset } from '../state/view'
 import { isMe } from '../state/perms'
 import { slotBar } from '../engine/avail'
 import { inputReadPass } from '../engine/inputs'
@@ -123,7 +123,7 @@ export function refreshHighlights(){
      `data-warnkey` unless a warning addresses it. */
   document.querySelectorAll('[data-warnkey]').forEach((el:any)=>{
     el.classList.remove('wfoc','advf');
-    if(!wf||!WFOCUS||el.dataset.warnkey!==WFOCUS.key)return;
+    if(!wf||!shownFocus()||el.dataset.warnkey!==WFOCUS.key)return;
     /* NEVER INSIDE A FROZEN PAGE (the follow-up code read). The puck loop above
        excludes `.pv-frozen` for a reason — WARN is live and a preview is what
        the squadron was actually given, so today's focus has no business lighting
@@ -355,7 +355,7 @@ function warnTarget(root:any,ids:any[],key?:any){
   return best||cand[0];
 }
 export function scrollToWarnFocus(){
-  if(!WFOCUS)return;
+  if(!shownFocus())return;
   const onBoard=warnOnBoard();
   /* A PAN OVERRIDE: land somewhere other than the focused warning's own day.
      Set only by the cross-day crew-rest row (interactions.ts), which is filed

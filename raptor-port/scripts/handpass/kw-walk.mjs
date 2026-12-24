@@ -438,7 +438,7 @@ async function s5(w) {
 }
 
 /* ---------- S6 an unreadable clock said once (D1648): on the board and the week ---------- */
-const SAID = /reporting line 1 has no recognised clock\. Check the time\./g
+const SAID = /no in-time found on In-time line 1\. Type a time like 09:00\./g   // D4463
 async function s6(w) {
   const P = w.page
   await go(w, 'editsched')
