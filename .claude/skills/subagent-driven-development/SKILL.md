@@ -400,7 +400,8 @@ report-file path and the findings. (With a Fable step due too, see its step 3.)
 **The Fable step (D4340).** A second patch on a cause nobody has found usually
 moves the fault instead of curing it.
 
-1. Dispatch a fresh Fable with the brief path, the report-file path, the failed
+1. Dispatch a fresh Fable (or, where the same fault has outlived a Fable's redesign,
+   a fresh Opus on extra, D4551) with the brief path, the report-file path, the failed
    fix's diff if there is one and the finding lines: at high thinking, after one
    failed fix too (the agent's reading); extra when a reader called the design
    wrong, the job is very hard and high-risk, the last Fable's work came back thin

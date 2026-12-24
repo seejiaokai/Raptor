@@ -432,13 +432,20 @@ VL AND ENGINEERS IN TIME 0900 => 0900 -
 EARLY WAVE, VL IN TIME 0900 => 0900 -
 0900 VL TO DO WX AND SET UP ROOM => 0900 -
 0900 VL, ROOM 2 => 0900 -
-VL A/C IN TIME 0900 => 0900 -
+A/C, VL IN TIME 0900 => 0900 -
 @VL=12:40,RU=13:40,TG=14:40
 VL DCA/RU DCA/GT IN TIME 0900 => 0900 0900 - TG?
 `, (l, want, fs) => {
       const rows = boxes(l, fs), got = inTimes(rows, fs).map(t => t == null ? '-' : hhmm(t)), who = reportingIssuesForWave(wave(rows, fs)).filter(i => i.code !== 'REPORT_ORDER').map(i => (i.msg.split(':')[0] === 'WAVE 1' ? 'WAVE' : i.msg.split(':')[0]) + (i.code === 'REPORT_UNSURE' ? '?' : '!'))
       expect([...got, ...who].join(' '), l).toBe(want)
     })
+  })
+  it('each mission and each man the reader knows is no name: beside VL it asks nobody, and after VL it hides no slip', () => {
+    const told = (l: string) => notes2(boxes(l, TWO))
+    for (const w of 'AD DACT DCA OCA CAS SEAD DEAD AAR BVR WVR FCF AHC LFE GAT 2V2 4V4 WINGMAN WINGMEN STUDENT STUDENTS INSTRUCTORS ENGINEERS SOF'.split(' ')) {
+      expect(told(`VL/${w} IN TIME 0900`), `VL/${w}`).toEqual([])
+      expect(told(`VL ${w}/UR IN TIME 0900`), `VL ${w}/UR`).toEqual(['RU: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.'])
+    }
   })
   it('a formation with no callsign yet is named by its wave, never by nothing', () => {
     for (const fs of [[{ ...TWO[0]!, cs: '' }], [TWO[0]!, { ...TWO[1]!, cs: '' }]]) for (const l of ['IN TIME 10:00 CHANGED TO 09:00', '10:00 IN TIME, 09:00 ROOM OPENS', 'VL IN TIME 10:00, ROOM OPENS 09:00', 'IN TIME 04:00', 'IN TIME TBC', 'IN TIME 10:0'])

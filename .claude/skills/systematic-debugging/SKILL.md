@@ -320,7 +320,7 @@ You MUST complete each phase before proceeding to the next.
 
    Anything new a person will see in the redesign goes to your human partner
    first, as a mock-up (D1625). If the same fault
-   is still there after a Fable's redesign, a fresh Opus on extra thinking redesigns
+   is still there or comes back after a Fable's redesign, a fresh Opus on extra thinking redesigns
    it (D4551). If that fails too, stop and tell them plainly what was
    tried and what you recommend.
 
@@ -375,7 +375,7 @@ If you catch yourself thinking:
 | "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
 | "Reference too long, I'll adapt the pattern" | Partial understanding guarantees bugs. Read it completely. |
 | "I see the problem, let me fix it" | Seeing symptoms ≠ understanding root cause. |
-| "One more fix attempt" (after one has failed) | The cause is not known yet. A fresh Fable finds it and redesigns; after a Fable's redesign, a fresh Opus on extra (Phase 4, steps 4 and 5). |
+| "One more fix attempt" (after one has failed) | The cause is not known yet. A fresh Fable finds it and redesigns; if the same fault outlives a Fable's redesign, a fresh Opus on extra thinking redesigns instead (Phase 4, steps 4 and 5). |
 
 ## Quick Reference
 
