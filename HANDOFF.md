@@ -20,6 +20,15 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/serene-vaughan-8e6637 -->
+### CHAT 587: THE NIGHT OF 25 DEC 26 — THE LIGHTER HELPER'S BUILD TRIAL ([LIGHT-HELPER]) — written 25 Dec 26 — verify before use
+- **After a compaction:** re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
+- **His word, 25 Dec 26, about 02:10, after his usage was reset to 0%:** *"tell all chats /overnight 12 for those chats with like mini jobs like this one they dont need to find more tasks not related to their scope. once its done its done"*. Sent to chats 569, 577, 586, 590, 591, 592 and 593. A small job: this one only, until about 14:10 at the latest, then stop. Low, taken at its recommendation, no reply (D1104).
+- **The night's one job:** chat 591 runs the build trial (`D:/raptor-work/587/helper-start/build-trial-report.md` when done; its state beside it); this chat checks the result, that `C:/Users/User/.claude/agents/raptor-helper.md` is gone, then writes the result into the plan `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md` with a recommendation. If it passes, a rule is drafted and a fresh Opus checks it; nothing is recorded as his ruling without his yes. The better fix for [BOARD-COUNT-HELD] is kept on its branch; its walk and reads are not part of tonight.
+- **Not merged, no pull request:** `.claude/agents/raptor-helper.md`, marked on trial; it needs his "merge live", then the main folder on C brought up to date (chats read helper types from there).
+- **Questions waiting for him:** none yet · **Rulings:** none · **Walk:** none, no app change · **Next chat number:** 594 (check the titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/tests-send-pictures-582 -->
 ### CHAT 582: TEST SENDS STOP UPLOADING UNUSED SCREENSHOTS ([TESTS-SEND-PICTURES]): built, read, sent for real; waits for his "merge live" — written 25 Dec 26 — verify before use
 - **State:** nothing is half done. No app change, nothing on screen to look at. The measures, the reads and what was done with each find: `raptor-port/docs/superpowers/briefs/2026-12-24-tests-send-pictures-reads.md`.
