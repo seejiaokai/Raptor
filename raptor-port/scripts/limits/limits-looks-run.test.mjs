@@ -292,6 +292,40 @@ test('Z21 a binding on file whose saving moment is '+name+' is of other settings
   ends(await on(w),['DONE OK A 0 results/'],['A','OK',good+' saved'])
   assert.equal(typeof w.store.get('pins').saved,'string')
 })
+for(const [name,at,day] of [['before he asked',today-1000,today],['later than now, by a clock that was wrong',today+86400000,today]])
+test('Z22 the list of users has changed and he asks for the accounts to be recorded again, beside a binding saved '+name+': it is replaced',async()=>{
+  const w=start(w=>{
+    w.store.put('pins',saved(w.privateValues,userRows,at))
+    w.replies.more.value.push({systemuserid:id(70),azureactivedirectoryobjectid:null,domainname:null,internalemailaddress:null,isdisabled:false})
+    setMark(w,{again:moment(today)})
+  })
+  assert.deepEqual((await on(w,{day})).said,['DONE OK A 0 results/'])
+  assert.ok(Date.parse(w.store.get('pins').saved)<today+3600000,'saved anew, by the clock as it is')
+})
+for(const words of [['bind'],['signin','B'],['signin','C']])
+test('Z24 '+words.join(' ')+': something made at Microsoft after the table was asked and before the window: no window opens, and there is no note',async()=>{
+  const [,letter='A']=words,fresh=()=>letter==='A'?world():start(his(letter)),line=said=>[said+' '+letter+' 0 results/']
+  const control=await on(fresh(),{words})
+  assert.deepEqual([control.said,Boolean(control.s.stop)],[line('DONE OK'),true],'control')
+  const w=fresh(),{get}=w.store
+  let asked=0
+  w.store.get=key=>{
+    if(key==='lookAddress'&&!asked++) w.store.put('ledger',[{kind:'table',id:id(30),name:'Talon',operation:'made'}])
+    return get(key)
+  }
+  const x=await on(w,{words})
+  assert.deepEqual([asked>0,x.said,x.s.stop,x.note],[true,line('STOPPED FIRST_LOOK_CHANGED'),undefined,undefined])
+})
+for(const key of ['relay','firstLook','vocabulary']) for(const [name,date,said] of [['given before',moment(today-86400000),'DONE OK'],
+  ['whose moment has not come',moment(today+86400000),'STOPPED NOT_APPROVED']])
+test('Z23 the mark '+key+' '+name+': '+said,async()=>{
+  const w=start(w=>{
+    const lists=w.store.get('lists')
+    w.store.put('lists',{...lists,[key]:{...lists[key],date}})
+  })
+  assert.deepEqual((await on(w)).said,[said+' A 0 results/'])
+  assert.equal(w.store.get('pins')===undefined,said!=='DONE OK')
+})
 test('Z16 a look that stops for a reason, and a trip that nobody has told yet: the reason first, then the trip',async()=>{
   const none=()=>start(w=>{w.replies.more.value=[]})
   for(const where of [lookBefore,trace=>trace.lastIndexOf('stop',trace.indexOf('save looks'))+1,atNote,closing]) {

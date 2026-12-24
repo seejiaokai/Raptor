@@ -815,10 +815,11 @@ function counted(people) {
   const count=n=>Number.isSafeInteger(n)&&n>=0
   return count(people?.rows)&&count(people.enabled)&&people.enabled<=people.rows&&/^[a-f0-9]{64}$/.test(people.digest)
 }
-// He asked for the accounts to be recorded again. It counts until a binding has been saved at or after that moment.
-export function againCounts(again,binding) {
+// He asked for the accounts to be recorded again. It counts until a binding has been saved at or after that moment. A binding
+// whose moment is later than now was saved by a clock that was wrong: that moment says nothing.
+export function againCounts(again,binding,now) {
   const saved=momentOf(binding?.saved)
-  return again!==undefined&&(saved===undefined||saved<again)
+  return again!==undefined&&(saved===undefined||saved<again||saved>now)
 }
 // D4522. The one table of what a look's answers mean. It reads nothing and saves nothing. It gives a code with its letter
 // and the note's words; or the note's words, with the binding to save when there is one. Asked before the list of users
@@ -984,6 +985,9 @@ async function proveFirst(io,handles,letter,open,wait,flags,look) {
   // Nothing an earlier first look saved may outlive a new one, even one that stops before its window.
   if(io.store.get('lookAddress')!=null) io.store.put('lookAddress',null)
   const approvals=proofHosts(io,look,letter)
+  // D4522. What is made at Microsoft is in that answer, which may not change from here to the run's last act. So nothing
+  // made is asked once more here, before he is shown a window, and holds to the end.
+  if(look) need(!madeKinds(io.store).length,'FIRST_LOOK_CHANGED',letter)
   const same=()=>{
     let now
     try {now=proofHosts(io,look,letter)} catch(error) {throw translated(error,'FIRST_LOOK_CHANGED',letter)}
@@ -1146,7 +1150,7 @@ async function command(argv) {
       },
       base() {
         binding=store.get('pins')
-        counts=againCounts(again,binding)
+        counts=againCounts(again,binding,Date.now())
         if(store.get('base')!==baseOf(values)&&!(op==='bind'&&counts)) return false
         release=holdBase(store,values)
         return true
@@ -1170,13 +1174,13 @@ async function command(argv) {
       if(failed) throw Object.assign(new Refusal(failed,a),{status:'FAILED'})
       let pin,held
       try {
-        const lists=store.get('lists'),bound=store.get('pins'),clear=!madeKinds(store).length
+        const lists=store.get('lists'),bound=store.get('pins')
         pin=store.get('base')
         const file=complete(disk)
         held=baseOf(file)
         need(proofHosts(disk,look,a)===seen.approvals,'FIRST_LOOK_CHANGED',a)
         const mark=lookMark(lists,look,Date.now())
-        need(mark&&clear&&cellOf(file,bound)===look.cell&&againCounts(mark.again,bound)===look.again&&savedOf(bound)===look.saved&&
+        need(mark&&cellOf(file,bound)===look.cell&&againCounts(mark.again,bound,Date.now())===look.again&&savedOf(bound)===look.saved&&
           (pin===held||look.again),'FIRST_LOOK_CHANGED',a)
       } catch {throw new Refusal('FIRST_LOOK_CHANGED',a)}
       if(!seen.proposed) return

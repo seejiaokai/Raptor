@@ -124,8 +124,8 @@ test('L2a his mark names the word and the letter, lasts to its last thousandth, 
 test('L3 again counts when nothing is bound, or when what is bound was saved before it',()=>{
   const saved=at=>({saved:moment(at)})
   for(const [again,binding,counts] of [[undefined,undefined,false],[undefined,saved(today),false],[today,undefined,true],
-    [today,saved(today-1),true],[today,saved(today),false],[today,saved(today+1),false],[today,{},true],[today,{saved:'x'},true]])
-    assert.equal(live.againCounts(again,binding),counts,JSON.stringify([again,binding]))
+    [today,saved(today-1),true],[today,saved(today),false],[today,saved(today+1),false],[today-9,saved(today),false],[today-9,saved(today+2),true],[undefined,saved(today+2),false],[today,{},true],[today,{saved:'x'},true]])
+    assert.equal(live.againCounts(again,binding,today+1),counts,JSON.stringify([again,binding]))
 })
 
 // Whether anything is made at Microsoft.
