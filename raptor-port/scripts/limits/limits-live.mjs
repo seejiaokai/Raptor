@@ -820,10 +820,11 @@ export function cellOf(values,binding) {
 }
 function counted(people) {
   const count=n=>Number.isSafeInteger(n)&&n>=0
-  return count(people?.rows)&&count(people.enabled)&&people.enabled<=people.rows&&/^[a-f0-9]{64}$/.test(people.digest)
+  return count(people?.rows)&&count(people.enabled)&&people.enabled<=people.rows&&typeof people.digest==='string'&&/^[a-f0-9]{64}$/.test(people.digest)
 }
 // He asked for the accounts to be recorded again. It counts until a binding has been saved at or after that moment. A binding
-// whose moment is later than now was saved by a clock that was wrong: that moment says nothing.
+// whose moment is later than now was saved by a clock that was wrong: that moment says nothing. One run asks this twice, at
+// its start and in its last act, both times with the moment of the start: time that only passed is no other answer.
 export function againCounts(again,binding,now) {
   const saved=momentOf(binding?.saved)
   return again!==undefined&&(saved===undefined||saved<again||saved>now)
@@ -1290,7 +1291,7 @@ async function removeTables({store},bench) {
 const parked=['signin-data','observe','before-record','readings','send','kit','round','remove']
 const personalSteps=['signin','signin-data','observe']
 const visits=[...personalSteps,'first-look','before-record','bind','tables']
-export async function visit(io,profiles,op,letter,open,wait,flags=[],look) {
+export async function visit(io,profiles,op,letter,open,wait,flags=[],look,approved) {
   const handles=new Map()
   // A window that fails to open leaves no handle to answer for it. Remember whose opening it was.
   let opening
@@ -1361,7 +1362,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[],look) {
   }
   let result
   try {
-    result=await visiting(io,handles,op,letter,watched,prompt,flags,look)
+    result=await visiting(io,handles,op,letter,watched,prompt,flags,look,approved)
     if(op==='prove') {
       unfailed(io)
       const failed=note('OK',result?.detail)
@@ -1383,13 +1384,16 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[],look) {
 // in one window. A pass is saved nowhere. Only a note of fixed words is kept.
 // D4522. A look runs the same steps, for its own letter and under his mark, and a binding may be on file. It gives back
 // what was approved at its start, the note's words, and the binding to save if there is one.
-async function proveFirst(io,handles,letter,open,wait,flags,look) {
+async function proveFirst(io,handles,letter,open,wait,flags,look,approved) {
   need(!flags.length&&letter===(look?.letter??'A'),'ARGUMENTS')
   if(!look) need(!io.store.get('pins'),'NO_BINDING')
   // Nothing an earlier first look saved may outlive a new one, even one that stops before its window.
   if(io.store.get('lookAddress')!=null) io.store.put('lookAddress',null)
   const approvals=proofHosts(io,look,letter)
-  // D4522. What is made at Microsoft is in that answer, which may not change from here to the run's last act. So nothing
+  // D4522. This answer must be the one that the table was given (`approved`), the two words of the practice tables included.
+  // Whatever of his changed since stops the run here, before he is shown a window, and not after he has signed in.
+  if(look) need(approvals===approved,'FIRST_LOOK_CHANGED',letter)
+  // What is made at Microsoft is in that answer, which may not change from here to the run's last act. So nothing
   // made is asked once more here, before he is shown a window, and holds to the end. D4526. Not of the practice tables:
   // their journal stands while they are made and removed.
   if(look&&look.word!=='tables') need(!madeKinds(io.store).length,'FIRST_LOOK_CHANGED',letter)
@@ -1421,9 +1425,9 @@ async function proveFirst(io,handles,letter,open,wait,flags,look) {
   same()
   return look&&{approvals,...found}
 }
-async function visiting(io,handles,op,letter,open,wait,flags,look) {
+async function visiting(io,handles,op,letter,open,wait,flags,look,approved) {
   need(!flags.length||flags.length===1&&flags.at(0)==='--signin','ARGUMENTS')
-  if(op==='prove') return proveFirst(io,handles,letter,open,wait,flags,look)
+  if(op==='prove') return proveFirst(io,handles,letter,open,wait,flags,look,approved)
   io.signinOption?.(flags.length?wait:undefined)
   const {store:visitStore}=io
   const bound=!!visitStore.get('pins')
@@ -1540,7 +1544,7 @@ async function command(argv) {
   const practice=op==='tables',part=practice?args.at(0):undefined
   const marks=practice||['bind','signin'].includes(op)?store.get?.('lists'):undefined
   const looking=['bind','signin'].includes(op)&&(store.disk||marks?.looks!==undefined)||practice
-  let release,look,finish,shown,seen,letGo
+  let release,look,approved,finish,shown,seen,letGo
   // From here to the end stands inside this one try, so that however a look ends, the base values it kept are let go.
   // The lines in it keep their old indentation: only what changed shows as changed.
   try {
@@ -1549,7 +1553,7 @@ async function command(argv) {
     need(!flags.length&&args.length===(op==='bind'?0:1)&&(op==='bind'||practice||['B','C'].includes(a)),'ARGUMENTS')
     const {mayLook}=await import('./limits-guard.mjs')
     const disk=diskInputs(store)
-    let values,binding,again,counts,cell
+    let values,binding,again,counts,cell,began
     const asked=practice?{word:op,part,letter:a}:{word:op,letter:a}
     const word=mayLook(practice?op+' '+part:op,a,{
       mark() {
@@ -1576,14 +1580,16 @@ async function command(argv) {
       },
       base() {
         binding=store.get('pins')
-        counts=againCounts(again,binding,Date.now())
+        began=Date.now()
+        counts=againCounts(again,binding,began)
         if(store.get('base')!==baseOf(values)&&!(op==='bind'&&counts)) return false
         // Only the accounts' looks may be given a corrected base value, so only they keep it.
         if(!practice) release=holdBase(store,values)
         return true
       },
       // The first look's own checks before a window, and his mark once more, with the base values kept.
-      hosts:()=>Boolean(proofHosts(disk,asked,a)),
+      // The answer is kept: what he approved must still be the same when the window is about to open (proveFirst).
+      hosts:()=>Boolean(approved=proofHosts(disk,asked,a)),
       cell:()=>cell=cellOf(values,binding),
       again:()=>counts,
     })
@@ -1615,7 +1621,7 @@ async function command(argv) {
         held=baseOf(file)
         need(proofHosts(disk,look,a)===seen.approvals,'FIRST_LOOK_CHANGED',a)
         const mark=lookMark(lists,look,Date.now())
-        need(mark&&cellOf(file,bound)===look.cell&&againCounts(mark.again,bound,Date.now())===look.again&&savedOf(bound)===look.saved&&
+        need(mark&&cellOf(file,bound)===look.cell&&againCounts(mark.again,bound,began)===look.again&&savedOf(bound)===look.saved&&
           (pin===held||look.again),'FIRST_LOOK_CHANGED',a)
       } catch {throw new Refusal('FIRST_LOOK_CHANGED',a)}
       if(!seen.proposed) return
@@ -1748,7 +1754,7 @@ async function command(argv) {
   const perform=async()=>{
     if(visits.includes(op)) {
       const first=op==='first-look'
-      if(look) seen=await visit(io,profiles,'prove',look.letter,create,a=>tellOwner(a,look),flags,look)
+      if(look) seen=await visit(io,profiles,'prove',look.letter,create,a=>tellOwner(a,look),flags,look,approved)
       else await visit(io,profiles,first?'prove':op,args.at(0)??'A',create,first?tellOwner:waitForOwner,flags)
       return {status:'DONE',code:'OK',letter:personalSteps.includes(op)?args.at(0):'A'}
     }

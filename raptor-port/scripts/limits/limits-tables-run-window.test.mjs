@@ -7,6 +7,7 @@ import {registerHooks} from 'node:module'
 import {chromium} from 'playwright'
 import {id} from './fixtures.mjs'
 import {profileOptions} from './limits-guard.mjs'
+import {proofHosts} from './limits-guard-live.mjs'
 import {openJournal} from './limits-local.mjs'
 import {listMark} from './limits-shapes.mjs'
 import {moment,pinOf,today} from './limits-looks.test.mjs'
@@ -20,7 +21,7 @@ const hook=registerHooks({load(u,c,next) {
   let source=String(result.source)
   for(const [from,to] of [["import test,{after} from 'node:test'",'const test=()=>{},after=()=>{}'],
     ['const browser=await chromium.launch({','const browser=globalThis.tablesRunBrowser??await (async()=>({}))({'],
-    ["await visit(io,profiles,'prove','A',open,wait??(()=>{}))","s.found=await visit(io,profiles,'prove','A',open,wait??(()=>{}),[],options.look)"]]) {
+    ["await visit(io,profiles,'prove','A',open,wait??(()=>{}))","s.found=await visit(io,profiles,'prove','A',open,wait??(()=>{}),[],options.look,options.approved(io))"]]) {
     assert.equal(source.split(from).length,2,'once: '+from)
     source=source.replace(from,()=>to)
   }
@@ -38,7 +39,8 @@ const lists={publisher:[{publisherid:id(90),uniquename:'microsoft',customization
 async function ready(t,part,journal) {
   const real=Date.now,shift=today-real(),seen=[]
   t.mock.method(Date,'now',()=>real()+shift)
-  const s=await setup(t,{look:{word:'tables',part,letter:'A'},at({label,res}) {
+  const look={word:'tables',part,letter:'A'}
+  const s=await setup(t,{look,approved:io=>proofHosts(io,look,'A'),at({label,res}) {
     const word=row[label.split(root)[1]]
     if(!word||!label.startsWith('practice GET '+root)) return false
     seen.push(word)

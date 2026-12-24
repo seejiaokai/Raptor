@@ -2,7 +2,7 @@
 // `tables make` and `tables remove`. No browser, and nothing here sends anything. All names and ids are made up.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {id,trial} from './fixtures.mjs'
+import {id,mail,trial} from './fixtures.mjs'
 import * as lib from './limits-lib.mjs'
 import * as local from './limits-local.mjs'
 import * as guardLive from './limits-guard-live.mjs'
@@ -429,9 +429,9 @@ test('K12 his private file changed right after its reading ends a making before 
 })
 test('K14 the run itself asks whether anything is made of the accounts’ looks only: a tables run goes on to its window with its journal and a table on file',async t=>{
   clock(t)
-  const run=async(w,look)=>{
+  const run=async(w,look,approved=guardLive.proofHosts(w,look,'A'))=>{
     let windows=0
-    const end=await live.visit(w,new Map(),'prove','A',async()=>{windows++;throw new Refusal('INTERRUPTED','A')},()=>{},[],look).then(()=>'DONE',e=>e.code)
+    const end=await live.visit(w,new Map(),'prove','A',async()=>{windows++;throw new Refusal('INTERRUPTED','A')},()=>{},[],look,approved).then(()=>'DONE',e=>e.code)
     return [windows,end]
   }
   const make=w=>{
@@ -443,6 +443,28 @@ test('K14 the run itself asks whether anything is made of the accounts’ looks 
   const bind={word:'bind',letter:'A'}
   assert.deepEqual(await run(world(),bind),[1,'INTERRUPTED'],'control')
   assert.deepEqual(await run(make(world()),bind),[0,'FIRST_LOOK_CHANGED'])
+  // Without the answer that the table was given no look opens.
+  for(const [w,look] of [[make(made()),lookOf('make')],[make(made()),lookOf('remove')],[world(),bind]])
+    assert.deepEqual(await run(w,look,null),[0,'FIRST_LOOK_CHANGED'],look.word)
+})
+// D4522. What was approved at the table must still be so when the window is about to open, for these two words as for the
+// others. The journal and the ledger are asked again by the run itself, under the store's lock, before it sends anything.
+for(const part of parts) for(const [name,change] of [
+  ['his mark for the tables is given again',w=>w.store.put('lists',{...w.store.get('lists'),tables:markOf(w,{date:'2026-12-28T01:00:00.001Z'})})],
+  ['another binding has come',w=>w.store.put('pins',boundTo(w.privateValues,{saved:moment(today-1)}))],
+  ['a value of his file that is no base value has changed',w=>{w.privateValues.LT_C_MAIL=mail('moved')}]])
+test('K15 tables '+part+', typed: after the table was asked and before the window, '+name+': no window opens, nothing is noted',async t=>{
+  clock(t)
+  const w=made({journal:journalOf()}),{get}=w.store
+  let asked=0
+  // The first thing that the run reads after the table.
+  w.store.get=key=>{
+    if(key==='lookAddress'&&!asked++) change(w)
+    return get(key)
+  }
+  const x=await typed(['tables',part],w)
+  assert.deepEqual([asked>0,x.lines,x.windows,x.puts.filter(key=>!['lists','pins'].includes(key)),x.exit],
+    [true,['STOPPED FIRST_LOOK_CHANGED A 0 results/'],[],[],1])
 })
 test('K13 every line these words can print is one the printer knows',()=>{
   for(const said of ['NOT_APPROVED','NOT_MADE_HERE','REMOVAL_NOT_READY','PRIVATE_INCOMPLETE','BASE_CHANGED','FIRST_LOOK_CHANGED','NO_BINDING','BINDING_MISMATCH','AWAITS_DESIGN','ARGUMENTS'])

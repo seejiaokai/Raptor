@@ -7,7 +7,7 @@ import {registerHooks} from 'node:module'
 import {chromium} from 'playwright'
 import {id,url} from './fixtures.mjs'
 import {profileOptions} from './limits-guard.mjs'
-import {browserSource} from './limits-guard-live.mjs'
+import {browserSource,proofHosts} from './limits-guard-live.mjs'
 import {Refusal} from './limits-lib.mjs'
 import {foundIn,listMark,rows,shape,tableReads} from './limits-shapes.mjs'
 import {boundTo,pinOf,setMark,today} from './limits-looks.test.mjs'
@@ -20,7 +20,7 @@ const hook=registerHooks({load(u,c,next) {
   let source=String(result.source)
   for(const [from,to] of [["import test,{after} from 'node:test'",'const test=()=>{},after=()=>{}'],
     ['const browser=await chromium.launch({','const browser=globalThis.tablesBrowser??await (async()=>({}))({'],
-    ["await visit(io,profiles,'prove','A',open,wait??(()=>{}))","await visit(io,profiles,'prove','A',open,wait??(()=>{}),[],options.look)"],
+    ["await visit(io,profiles,'prove','A',open,wait??(()=>{}))","await visit(io,profiles,'prove','A',open,wait??(()=>{}),[],options.look,options.approved(io))"],
     ['const s={w,io,arrivals,keys,store:w.store}','const s={w,io,arrivals,keys,store:w.store,profiles}']]) {
     assert.equal(source.split(from).length,2,'once: '+from)
     source=source.replace(from,()=>to)
@@ -46,7 +46,7 @@ async function ready(t,part,asks,{answer=()=>({}),look={word:'tables',part,lette
   const real=Date.now,clock={shift:today-real()}
   t.mock.method(Date,'now',()=>real()+clock.shift)
   const seen=[]
-  const s=await setup(t,{...options,look:look??undefined,async at(x) {
+  const s=await setup(t,{...options,look:look??undefined,approved:io=>look?proofHosts(io,look,'A'):undefined,async at(x) {
     if(await options.at?.(x)) return true
     // The two answers every run asks first come from the borrowed stand-in, as they stand.
     if(!x.address.startsWith(root)||reads.some(y=>y===x.label)) return false

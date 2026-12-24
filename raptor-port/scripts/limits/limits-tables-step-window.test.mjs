@@ -8,7 +8,7 @@ import {registerHooks} from 'node:module'
 import {chromium} from 'playwright'
 import {id,pair,url} from './fixtures.mjs'
 import {profileOptions} from './limits-guard.mjs'
-import {browserSource,states} from './limits-guard-live.mjs'
+import {browserSource,proofHosts,states} from './limits-guard-live.mjs'
 import {Refusal} from './limits-lib.mjs'
 import {journalMove} from './limits-local.mjs'
 import {answerOf,listMark,rows,shape,tableSteps} from './limits-shapes.mjs'
@@ -22,7 +22,7 @@ const hook=registerHooks({load(u,c,next) {
   let source=String(result.source)
   for(const [from,to] of [["import test,{after} from 'node:test'",'const test=()=>{},after=()=>{}'],
     ['const browser=await chromium.launch({','const browser=globalThis.stepsBrowser??await (async()=>({}))({'],
-    ["await visit(io,profiles,'prove','A',open,wait??(()=>{}))","await visit(io,profiles,'prove',options.look?.letter??'A',open,wait??(()=>{}),[],options.look)"],
+    ["await visit(io,profiles,'prove','A',open,wait??(()=>{}))","await visit(io,profiles,'prove',options.look?.letter??'A',open,wait??(()=>{}),[],options.look,options.approved(io))"],
     // The one record more that a tables run saves. Each test here says by itself what is on file after it.
     ["['base','looks','lookAddress'].includes(x)","['base','looks','lookAddress','tables'].includes(x)"],
     ['const s={w,io,arrivals,keys,store:w.store}','const s={w,io,arrivals,keys,store:w.store,profiles}']]) {
@@ -66,7 +66,7 @@ export async function ready(t,part,asks,{answer=()=>undefined,look={word:'tables
   const real=Date.now,clock={shift:today-real()}
   t.mock.method(Date,'now',()=>real()+clock.shift)
   const seen=[]
-  const s=await setup(t,{...options,look:look??undefined,async at(x) {
+  const s=await setup(t,{...options,look:look??undefined,approved:io=>look?proofHosts(io,look,look.letter):undefined,async at(x) {
     if(await options.at?.(x)) return true
     if(!x.address.startsWith(root)||x.req.method==='GET'&&reads.some(y=>y===x.label)) return false
     let body=''
