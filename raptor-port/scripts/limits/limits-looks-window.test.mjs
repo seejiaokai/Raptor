@@ -5,12 +5,12 @@ import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
 import {chromium} from 'playwright'
-import {mail,pair} from './fixtures.mjs'
+import {pair} from './fixtures.mjs'
 import {userRows} from './limits-live-standin.mjs'
 import {guard,mayLook,profileOptions} from './limits-guard.mjs'
 import {keepProfile} from './limits-guard-live.mjs'
-import {firstSettings,withLater} from './limits-lib.mjs'
-import {code,moment,pinOf,setMark,today,typed} from './limits-looks.test.mjs'
+import {withLater} from './limits-lib.mjs'
+import {code,letGo,moment,pinOf,setMark,today,typed} from './limits-looks.test.mjs'
 import {saved} from './limits-looks-run.test.mjs'
 
 // The stand-in servers and what a good first look asks of them. The file's own tests and browser do not run here.
@@ -60,9 +60,7 @@ async function ready(t,change=()=>{},options={}) {
     assert.deepEqual(browser.contexts(),[],'the window is closed')
     assert.equal(w.store.get('lookAddress'),null,'nothing of an earlier pass survives')
     for(const stray of s.arrivals) assert.doesNotMatch(stray,/^(?:maker|telemetry|elsewhere|login|api) /,'it left the browser')
-    w.privateValues.PA_ADMIN_SIGNIN=mail('another')
-    assert.equal(code(()=>firstSettings(w)),'BASE_CHANGED','the base values are let go')
-    w.privateValues.PA_ADMIN_SIGNIN=mail('one')
+    letGo(w)
     return x
   }
   s.last=()=>w.store.entries('looks').at(-1).at(-1)
