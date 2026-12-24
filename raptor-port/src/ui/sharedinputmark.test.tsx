@@ -332,6 +332,13 @@ describe('the last amendment at which the row changed', () => {
     say(HEX, X); publishAL(WED, 2)
     onAll({ bane: '-', split: '-', rocky: '2', slipway: '-' })
   })
+  it('the same words again in AL3: a look back at AL1 shows AL1\'s mark, never one of an amendment after it', () => {
+    file(); publishDay(WED)
+    say(HEX, X + ' H'); publishAL(WED, 1); const al1 = dayCurVer(WED)
+    say(HEX, X); publishAL(WED, 2); say(HEX, X + ' H'); publishAL(WED, 3)
+    onAll({ bane: '-', split: '-', rocky: '3', slipway: '-' })
+    expect(marks(look(al1)), 'a look back at AL1').toEqual({ bane: '-', split: '-', rocky: '1', slipway: '-' })
+  })
   it('an overseas duty rejected at AL1 and put back at AL2: its rows are AL2\'s', () => {
     file(['bane', HEX]); publishDay(WED)
     press('x', recOf(HEX)); publishAL(WED, 1)
@@ -519,6 +526,13 @@ describe('a tap on a history line about one person lands on that person\'s Unava
     const [mon, wed] = ['Jul 13', 'Jul 15'].map(d => inpId(recsOf(HEX).find((r: any) => r.date === d)))
     expect([MON, TUE, WED, THU].map(d => at(line(), ISO[d]!))).toEqual([`0:${mon}`, `0:${mon}`, `2:${wed}`, `3:${wed}`])
     expect(at(line(), null), 'the week').toBe(`0:${mon}`)
+  })
+  it.each([['before', true], ['after', false]])('sick leave that also trims an afternoon leave of their own, filed %s the shared morning: the part of the shared one, never the leave only trimmed', (_n, first) => {
+    const days = { type: 'LL', date: 'Jul 14', endDate: 'Jul 15' }, afternoon = () => file([HEX], { ...days, allday: false, s: 780, e: 1020, remarks: X + ' pm' })
+    if (first) afternoon(); file(MEN, { ...days, allday: false, s: 480, e: 720 }); if (!first) afternoon()
+    sick(HEX, '2026-07-14')
+    expect(recsOf(HEX).map((r: any) => [r.s, r.date]).sort(), 'both now Wednesday alone').toEqual([[480, 'Jul 15'], [780, 'Jul 15']])
+    expect(at(line(), ISO[WED]!)).toBe(`2:${inpId(recsOf(HEX).find((r: any) => r.s === 480))}`)
   })
   it('their own input moved off every day the line is about: no button', () => {
     const { l } = cutOut(); edit(own(HEX), { start: '2026-07-17', end: '' })
