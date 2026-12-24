@@ -4,12 +4,12 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
 import { after,withLater,translated,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables,validate,holdBase,base as baseOf,extended } from './limits-lib.mjs'
-import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
+import { rows,shape,matchRequest,pageRows,practiceTables,tableSteps,foundIn,answerOf,compareMade,listMark } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
 import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow } from './limits-flows.mjs'
-import { diskInputs,practiceStore,profileFolder,localRemoval,sendServices,results,discover,log,owedKinds,madeKinds,lookMark,momentOf,tablesMark,tablesStand } from './limits-local.mjs'
+import { diskInputs,practiceStore,profileFolder,localRemoval,sendServices,results,discover,log,owedKinds,madeKinds,lookMark,momentOf,tablesMark,tablesStand,journalMove,openJournal,soundJournal,closeJournal } from './limits-local.mjs'
 
 export const questionDigest=['5a7da676de0d1216','50c172743064b8af','c1a7eff8cbcda9d8','58a5346308f4474f'].join('')
 const lettering={A:'the documented interface',B:'clicking'}
@@ -564,8 +564,17 @@ export function liveReads(source) {
   }
   // D4522. The same for a look: its questions in their order, each answer judged by the one table (lookVerdict).
   // Nothing is saved here. What may be saved goes back to the command, which saves it as the run's last act.
-  async function proveLook(look) {
+  // D4526. A run of the practice tables has its own order and its own judging (tablesRun). `watch` is proveFirst's. Only a
+  // store in memory may bring its own way of waiting.
+  async function proveLook(look,watch) {
     const v=firstSettings(io),binding=store.get('pins'),ask=name=>requestPages(look.letter,name,v,{})
+    if(look.word==='tables') {
+      const pause=!store.disk&&source.pause||(ms=>new Promise(done=>setTimeout(done,ms)))
+      const found=await tablesRun(look,{store,v,bound:binding,ask,pause,...watch,
+        tableRead:(name,slots)=>source.tableRead(name,slots),tableStep:order=>source.tableStep(order)})
+      sameSettings(v)
+      return found
+    }
     const judge=answers=>{
       const found=lookVerdict(look,v,answers,binding,Date.now())
       if(found?.code) throw Object.assign(new Refusal(found.code,found.letter),{detail:found.detail})
@@ -628,7 +637,7 @@ export function liveIO(disk,profiles) {
     await finishSign(io,letter,!!store.get('pins'))
   }
   const restore=letter=>dataStamp(profileAt(io,letter),letter,true)
-  const io=Object.assign(disk,liveReads({...browser,store,renew,renewed:restore,readPrivate:disk.readPrivate}))
+  const io=Object.assign(disk,liveReads({...browser,store,renew,renewed:restore,readPrivate:disk.readPrivate,pause:disk.pause}))
   io.signinOption=owner=>{wait=owner}
   const journal='evidence:'+fingerprint([Date.now(),Math.random()])
   io.evidence=row=>store.put(journal,[...(store.get(journal)??[]),evidence(row)])
@@ -793,7 +802,7 @@ export async function documentedRequest(io,name,t,view,wire) {
   return request
 }
 
-import {checkTablesMade,requireSend,removalReady} from './limits-acting.mjs'
+import {checkTablesMade,requireSend,removalReady,removalOrder} from './limits-acting.mjs'
 import {openWork,play,pageStep,signPage,observePages,addressKey,profileAt,
   finishSign,checkMaker,makerReadings,makerAction,reviewedRequest,proofHosts,proveNote} from './limits-guard-live.mjs'
 import {establish,bind,bindAccounts,checkPairing} from './limits-lib.mjs'
@@ -825,6 +834,21 @@ export function againCounts(again,binding,now) {
 // and the note's words; or the note's words, with the binding to save when there is one. Asked before the list of users
 // is there, it judges the place only and gives nothing when that is right.
 const alike=(x,y)=>typeof x==='string'&&typeof y==='string'&&x.toLowerCase()===y.toLowerCase()
+const peopleOf=people=>({rows:people.length,enabled:people.filter(x=>!x.isdisabled).length,
+  digest:fingerprint(people.map(x=>[x.systemuserid.toLowerCase(),!x.isdisabled]).sort())})
+// How the list differs from the one that was bound.
+function peopleMoved(was,listed) {
+  const moved=[]
+  if(counted(was)&&was.digest!==listed.digest) {
+    if(was.rows<listed.rows) moved.push('added')
+    if(was.rows>listed.rows) moved.push('gone')
+    if(was.enabled<listed.enabled) moved.push('enabled')
+    if(was.enabled>listed.enabled) moved.push('disabled')
+    if(!moved.length) moved.push('other')
+    moved.unshift('list')
+  }
+  return moved
+}
 export function lookVerdict(look,v,{who,place,people},binding,now) {
   const stop=(code,letter,...words)=>({code,letter,detail:words.length?words.join(' '):undefined})
   const three=({A,B,C})=>[A,B,C]
@@ -854,24 +878,14 @@ export function lookVerdict(look,v,{who,place,people},binding,now) {
   if(wrong) return stop(wrong.state==='name'?'BINDING_MISMATCH':'ACCOUNT',wrong.letter,states())
   const [a,b,c]=accounts,mailbox=!c.email?.trim()?'blank':alike(c.email,v.LT_C_MAIL)?'file':alike(c.email,v.LT_C_SIGNIN)?'same':'other'
   const said=[states(),'email',mailbox]
-  const listed={rows:people.length,enabled:people.filter(x=>!x.isdisabled).length,
-    digest:fingerprint(people.map(x=>[x.systemuserid.toLowerCase(),!x.isdisabled]).sort())}
+  const listed=peopleOf(people)
   const record=x=>({profile:x.letter,directory:x.directory,user:x.user,signin:x.signin})
   const proposed={destination:{tenant:v.PA_TENANT_ID,environment:v.PA_ENVIRONMENT_ID,organisation:who.OrganizationId.toLowerCase(),url:v.LT_ORG_URL},
     accounts:{A:record(a),B:record(b),C:{...record(c),email:mailbox==='file'?v.LT_C_MAIL:null}},
     settings:extended(v),saved:new Date(now).toISOString(),people:listed}
   // An id of his file that the database gives to something else: the hosting app's is the one no answer can check.
   if(cellOf(v,proposed)!=='fits') return stop('BINDING_MISMATCH','A',...said,'user')
-  // How the list differs from the one that was bound.
-  const was=binding?.people,moved=[]
-  if(counted(was)&&was.digest!==listed.digest) {
-    if(was.rows<listed.rows) moved.push('added')
-    if(was.rows>listed.rows) moved.push('gone')
-    if(was.enabled<listed.enabled) moved.push('enabled')
-    if(was.enabled>listed.enabled) moved.push('disabled')
-    if(!moved.length) moved.push('other')
-    moved.unshift('list')
-  }
+  const moved=peopleMoved(binding?.people,listed)
   if(look.cell==='fits'&&!look.again) {
     if(!alike(binding.destination.organisation,who.OrganizationId)) return stop('ORGANISATION','A',...said)
     const bound=three(binding.accounts),another=accounts.find((x,i)=>!alike(bound.at(i).user,x.user))
@@ -882,10 +896,341 @@ export function lookVerdict(look,v,{who,place,people},binding,now) {
   }
   return {detail:[...said,...moved,'saved'].join(' '),proposed}
 }
+// D4526. The two runs of the practice tables by instruction, `tables make` and `tables remove`, in the one window of a
+// look: sections 2 to 5 of docs/superpowers/plans/2026-12-24-db-limits-tables-design.md. What they read and send goes
+// through two doors of the window (tableRead, tableStep). The window's stop builds and checks each instruction itself and
+// writes "sent" before it leaves; every other move of the journal is made here, by journalMove alone.
+// Every 15 seconds for up to 10 minutes; and no step begins with under 15 of the window's 45 minutes left.
+const tableBeat=15000,tableWait=600000,lastBegin=1800000
+const tableLists=new Map([['publisher','publisherList'],['solution','solutionList'],['table','tableList'],['column','columnList'],['link','linkList']])
+// The five things that a removal deletes, by the number of the step that made each. Columns and links go with their table.
+const {publisher:ourPublisher,solution:ourSolution,tables:ourTables}=practiceTables
+const deletable=[{n:1,kind:'publisher',name:ourPublisher.name},{n:2,kind:'solution',name:ourSolution.name},
+  ...ourTables.map((t,i)=>({n:3+i,kind:'table',name:t.name}))]
+// Microsoft's code in its own form, or nothing.
+const codeOf=x=>typeof x==='string'&&/^0x[a-f0-9]{8}$/i.test(x)?x.toLowerCase():null
+const halted=code=>Object.assign(new Refusal(code,'A'),{status:'FAILED'})
+// The store's lock, kept until the answer of this is called.
+async function keepLock(store) {
+  let free,taken
+  const end=new Promise(done=>{free=done}),got=new Promise(done=>{taken=done})
+  const kept=store.lock(()=>{
+    taken()
+    return end
+  })
+  await Promise.race([got,kept])
+  return async()=>{
+    free()
+    await kept
+  }
+}
+async function tablesRun(look,doors) {
+  // Only now: the opening of the window takes the same lock.
+  doors.keep(await keepLock(doors.store))
+  const bench=tableBench(look,doors)
+  return look.part==='make'?makeTables(look,doors,bench):removeTables(doors,bench)
+}
+// What both runs share. The journal and the ledger are held from here on: before each saving, each instruction and at the
+// end both must be what this run last saw or saved, so that another writer stops it.
+function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive}) {
+  const began=Date.now(),key='looks:'+fingerprint([began,Math.random()]),notes=[]
+  let journal=store.get('tables'),ledger=store.get('ledger')??[]
+  const at=n=>journal.stages.at(n-1)
+  const hold=()=>need(equal(store.get('tables'),journal)&&equal(store.get('ledger')??[],ledger),'FIRST_LOOK_CHANGED','A')
+  function save(name,value) {
+    hold()
+    try {store.put(name,value)} catch {throw new Refusal('PRIVATE','A')}
+  }
+  const keep=next=>{
+    save('tables',next)
+    journal=next
+  }
+  const move=(n,to,facts)=>keep(journalMove(journal,n,to,facts,Date.now()))
+  // The run's own note: fixed words, and names of this list. It is saved at once, so that a cut leaves what was said.
+  const say=(detail,more={})=>{
+    notes.push({letter:'A',stage:look.part,detail,...more,at:new Date(Date.now()).toISOString()})
+    store.put(key,notes)
+  }
+  const keepRows=next=>{
+    if(equal(next,ledger)) return
+    save('ledger',next)
+    ledger=next
+  }
+  // The row that any made thing lacks: one a thing, with its id.
+  const register=()=>keepRows([...ledger,...deletable.flatMap(({n,kind,name})=>at(n).ids.filter(id=>
+    !ledger.some(x=>x.kind===kind&&alike(x.id,id))).map(id=>({kind,id,name,operation:'make tables'})))])
+  const removed=(kind,ids)=>keepRows(ledger.map(x=>x.kind===kind&&!x.removed&&ids.some(id=>alike(x.id,id))?{...x,removed:true}:x))
+  // One reading of a name's own list. `since` is the moment before it was asked: a name it lacks was absent then or later.
+  async function glance({kind,name,table}) {
+    const since=Date.now(),reply=await tableRead(tableLists.get(kind),table?{logical:table}:{}),{state,ids}=foundIn(kind,reply,name)
+    const all=state==='not known'?[]:reply.body.value.map(x=>(kind==='publisher'?x.publisherid:kind==='solution'?x.solutionid:x.MetadataId).toLowerCase())
+    return {since,state,ids,all}
+  }
+  // Anything but a whole list says nothing of the name, and ends the run.
+  async function find(step) {
+    const seen=await glance(step)
+    need(seen.state!=='not known','FORM','A')
+    return seen
+  }
+  async function rest() {
+    await pause(tableBeat)
+    alive()
+  }
+  // Reads until what is waited for is seen, or 10 minutes after `from`.
+  async function until(ok,step,from) {
+    for(;;) {
+      const seen=await find(step)
+      if(ok(seen)||seen.since-from>=tableWait) return seen
+      await rest()
+    }
+  }
+  const there=seen=>seen.state==='there'
+  // Every id its name shows, beside every id already kept.
+  function record(n,ids) {
+    const kept=at(n).ids,every=[...new Set([...kept,...ids])]
+    if(every.length>kept.length) move(n,'made',{ids:every})
+    register()
+  }
+  // A thing sent and not settled: what stands under its name is ours, and it is absent only 10 minutes after its sending.
+  async function settle(step) {
+    const {n}=step,seen=await until(there,step,momentOf(at(n).sentAt))
+    if(there(seen)) record(n,seen.ids)
+    else if(at(n).state==='sent') move(n,'not sent',{absentAt:seen.since})
+  }
+  // The two answers, asked first, against the place and the admin the run is for.
+  let whose
+  const isAdmin=who=>{
+    need(alike(who.OrganizationId,whose.organisation),'ORGANISATION','A')
+    if(!alike(who.UserId,whose.admin)) throw Object.assign(new Refusal('ACCOUNT','A'),{detail:'other'})
+  }
+  async function signedIn(destination,admin) {
+    whose={organisation:destination.organisation,admin}
+    const who=await ask('WhoAmI'),{Detail:place}=await ask('RetrieveCurrentOrganization')
+    need(alike(place.TenantId,destination.tenant)&&destination.url===v.LT_ORG_URL,'BINDING_MISMATCH','A')
+    need(alike(place.EnvironmentId,destination.environment),'ENVIRONMENT','A')
+    need(alike(place.OrganizationId,destination.organisation),'ORGANISATION','A')
+    isAdmin(who)
+  }
+  // One instruction, its name just read: who is signed in, and then the stop's own door. A making comes back "sent" in the
+  // journal, by the stop. That is the one change of it that this run did not make, and it is held to exactly that.
+  async function send(order) {
+    if(Date.now()-began>lastBegin) {
+      say('time')
+      throw new Refusal('INTERRUPTED','A')
+    }
+    isAdmin(await ask('WhoAmI'))
+    hold()
+    const before=Date.now()
+    let reply
+    try {reply=await tableStep(order)} catch(error) {
+      // Refused unsent: a fault of ours, and never his to try again.
+      throw error instanceof Refusal&&error.code==='REQUEST'?Object.assign(withLater(error,[]),{status:'FAILED'}):error
+    }
+    const {n,absentAt}=order,{status,code}=reply
+    if(absentAt!==undefined) {
+      const now=store.get('tables'),sent=momentOf(now?.stages?.at(n-1)?.sentAt)
+      need(sent>=before&&sent<=Date.now()&&equal(now,journalMove(journal,n,'sent',{absentAt},sent)),'FIRST_LOOK_CHANGED','A')
+      journal=now
+    }
+    return {reply,word:status===undefined?'lost':answerOf(absentAt===undefined?'delete':n,status,code)}
+  }
+  return {at,hold,keep,move,say,register,removed,glance,find,rest,until,there,record,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
+}
+// Section 3 of the design.
+async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
+  const {at,move,say,there,record}=bench
+  need(cellOf(v,bound)==='fits','BINDING_MISMATCH','A')
+  const {destination,accounts:{A:{user:admin}}}=bound,form=tablesMark(store.get('lists'),look,Date.now())?.form
+  need(form,'NOT_APPROVED','A')
+  // The publisher's id has no part in what is taken here.
+  const list=tableSteps(admin,form).map(({n,kind,name,table})=>({n,kind,name,table})),last=list.length
+  const standing=tablesStand(store)
+  if(standing) {
+    const {list:its,destination:place,admin:whose,stages}=soundJournal(bench.journal())
+    need(its===listMark(form)&&stages.length===last,'NOT_APPROVED','A')
+    need(equal(place,destination)&&alike(whose,admin),'BINDING_MISMATCH','A')
+  }
+  await bench.signedIn(destination,admin)
+  // One of the ten reads as a whole list, or the run ends.
+  async function whole(name,slots={}) {
+    const {status,body}=await tableRead(name,slots)
+    need(status===200&&array(body?.value),'FORM','A')
+    return body.value
+  }
+  async function organisation() {
+    const [about,...others]=await whole('organisation')
+    need(about&&!others.length&&alike(about.organizationid,destination.organisation)&&Number.isInteger(about.languagecode),'FORM','A')
+    return about
+  }
+  if(!standing) {
+    // The admin's own row must be right. Any other difference from the list that was bound is written down.
+    const people=await ask('systemusers'),mine=people.filter(x=>alike(x.azureactivedirectoryobjectid,v.PA_ADMIN_OBJECT_ID))
+    const detail=!mine.length?'absent':mine.length>1||people.filter(x=>alike(x.systemuserid,mine.at(0).systemuserid)).length>1?'doubled':
+      mine.at(0).isdisabled?'disabled':alike(mine.at(0).systemuserid,admin)?undefined:'other'
+    if(detail) throw Object.assign(new Refusal('ACCOUNT','A'),{detail})
+    const moved=peopleMoved(bound.people,peopleOf(people))
+    if(moved.length) say('users '+moved.join(' '))
+    if((await organisation()).languagecode!==1033) {
+      say('language')
+      throw new Refusal('ENVIRONMENT','A')
+    }
+    for(const kind of ['publisher','solution','table']) {
+      const reply=await tableRead(tableLists.get(kind),{})
+      need(foundIn(kind,reply,'talon').state!=='not known','FORM','A')
+      if(reply.body.value.some(x=>/^talon/i.test(kind==='table'?x.LogicalName:x.uniquename)||alike(x.customizationprefix,ourPublisher.prefix))) {
+        say(kind)
+        throw new Refusal('EXISTS','A')
+      }
+    }
+    bench.keep(openJournal(form,destination,admin,Date.now()))
+  }
+  bench.register()
+  const {stages}=bench.journal(),refused=stages.find(x=>x.state==='refused'&&x.n!==last)
+  if(refused) {
+    say('refused before',{step:refused.n})
+    throw new Refusal('ROUTE_NO_SWITCH','A')
+  }
+  // One thing under each name, and only one: a second is recorded, and never built on.
+  const single=n=>{
+    if(at(n).ids.length<2) return
+    say('two things',{step:n})
+    throw halted('TARGET')
+  }
+  for(const {n} of stages) single(n)
+  for(const {n} of stages.filter(x=>x.state==='sent')) {
+    await bench.settle(list.at(n-1))
+    single(n)
+  }
+  for(const step of list) {
+    const {n}=step,{state,sentAt,answer:earlier}=at(n)
+    // Only the last one gets here refused.
+    if(state==='refused') continue
+    let seen=await bench.find(step)
+    if(there(seen)) {
+      if(sentAt===null) {
+        say('there and never sent',{step:n})
+        throw new Refusal('EXISTS','A')
+      }
+      record(n,seen.ids)
+      single(n)
+      continue
+    }
+    if(state==='made') {
+      say('gone',{step:n})
+      throw halted('TABLE_MISMATCH')
+    }
+    const {reply,word}=await bench.send({n,absentAt:seen.since})
+    // Before anything else is asked: a refused step must never look like one that may be sent again.
+    move(n,word==='refused'?'refused':'sent',{answer:reply})
+    if(['accepted','lost'].includes(word)) {
+      seen=await bench.until(there,step,Date.now())
+      if(!there(seen)) {
+        say('not there after 10 minutes',{step:n})
+        throw halted('SENT_UNCONFIRMED')
+      }
+      record(n,[...seen.ids,...(reply.id?[reply.id]:[])])
+      single(n)
+      continue
+    }
+    seen=await bench.glance(step)
+    // Refused, and there: ours only if an earlier sending of it can have landed.
+    if(there(seen)&&(word!=='refused'||sentAt!==null)) {
+      record(n,seen.ids)
+      single(n)
+      continue
+    }
+    if(word==='refused') {
+      say(there(seen)?'refused, and there':'refused',{step:n})
+      if(n===last) continue
+      throw halted('ROUTE_NO_SWITCH')
+    }
+    const again=word==='busy'&&earlier!==null&&answerOf(n,earlier.status,earlier.code)==='busy'
+    say(again?'busy twice':word,{step:n})
+    throw new Refusal(again?'ROUTE_NO_SWITCH':'SENT_UNCONFIRMED','A')
+  }
+  // The comparison: what is wrong ends the run, and the rest is written down.
+  const about=await organisation(),tableRows=await whole('tableList'),reads=[]
+  for(const {name} of ourTables) {
+    const row=tableRows.find(x=>alike(x?.LogicalName,name))
+    if(!row) continue
+    const pairs=[['name',name],['tableList',row]]
+    for(const key of ['columnList','textColumns','longColumns','wholeColumns','dateColumns','linkList']) pairs.push([key,await whole(key,{logical:name})])
+    reads.push(Object.fromEntries(pairs))
+  }
+  const {wrong,noted}=compareMade(reads,at(last).state==='refused')
+  // Names of ours only, in their own form.
+  const plain=x=>typeof x==='string'&&/^talon_\w{1,90}$/i.test(x)?x:null
+  for(const {name,tableList,columnList,linkList} of reads) say(name+' read back',{address:plain(tableList.EntitySetName),
+    microsoft:columnList.filter(x=>x?.IsCustomAttribute!==true).length,links:linkList.filter(x=>plain(x?.SchemaName)).map(x=>
+      [plain(x.SchemaName),plain(x.ReferencedEntityNavigationPropertyName),plain(x.ReferencingEntityNavigationPropertyName)])})
+  if(about.isauditenabled!==true) say('change log switch off')
+  for(const word of noted) say(word)
+  if(wrong.length) {
+    for(const word of wrong) say(word,{wrong:true})
+    throw halted('TABLE_MISMATCH')
+  }
+  // The five deletes, built and matched as the removal will send them. None is sent.
+  for(const {n,kind} of deletable) for(const id of at(n).ids) {
+    const slots=Object.fromEntries([['url',destination.url],[kind,id]])
+    matchRequest('delete '+kind,slots,shape('delete '+kind,slots))
+  }
+  bench.hold()
+  return {end:bench.hold}
+}
+// Section 5 of the design. From the journal alone: never the list, a comparison, the end of his mark or the list of users.
+async function removeTables({store},bench) {
+  const {at,say,there,record}=bench,{destination,admin,stages}=soundJournal(bench.journal())
+  need(!madeKinds(store).some(kind=>['role','flow','app'].includes(kind)),'REMOVAL_NOT_READY','A')
+  await bench.signedIn(destination,admin)
+  bench.register()
+  const sent=deletable.filter(({n})=>at(n).sentAt!==null)
+  for(const step of sent) await bench.settle(step)
+  // A column or a link still on its way: for those there is nothing to look for once their table goes, so it only waits.
+  const landing=Math.max(0,...stages.filter(x=>x.n>deletable.length&&x.sentAt!==null).map(x=>momentOf(x.sentAt)))
+  while(Date.now()-landing<tableWait) await bench.rest()
+  const asked=new Set()
+  for(const place of removalOrder) {
+    const step=sent.find(x=>place===(x.kind==='table'?'table:'+x.name:x.kind))
+    if(!step) continue
+    const {n,kind}=step
+    for(;;) {
+      const seen=await bench.find(step)
+      if(there(seen)) record(n,seen.ids)
+      const {ids}=at(n),id=ids.find(x=>seen.all.includes(x))
+      bench.removed(kind,ids.filter(x=>!seen.all.includes(x)))
+      if(!id) break
+      // Nothing is sent twice in one run, even if a list shows it again.
+      if(asked.has(id)) throw halted('REMOVAL_INTERRUPTED')
+      asked.add(id)
+      const {word,reply}=await bench.send({n,id})
+      if(word==='refused') {
+        say('delete refused',{step:n,status:reply.status,code:codeOf(reply.code)})
+        throw halted('ROUTE_NO_SWITCH')
+      }
+      if(word==='busy') {
+        const now=await bench.glance(step)
+        if(now.state==='not known'||now.all.includes(id)) {
+          say('busy',{step:n})
+          throw new Refusal('REMOVAL_INTERRUPTED','A')
+        }
+        continue
+      }
+      // Accepted, lost, or an answer that settles nothing: the list decides.
+      const now=await bench.until(x=>!x.all.includes(id),step,Date.now())
+      if(now.all.includes(id)) {
+        say('still there after 10 minutes',{step:n})
+        throw halted('REMOVAL_INTERRUPTED')
+      }
+    }
+  }
+  bench.hold()
+  // Closed as the command's last act, once the window has closed and its stop was asked a last time.
+  return {end:()=>bench.keep(closeJournal(bench.journal(),bench.ledger(),Date.now()))}
+}
 // D4323, D4522. These wait for their own design. On the real store the command refuses them by name.
 const parked=['signin-data','observe','before-record','readings','send','kit','round','remove']
 const personalSteps=['signin','signin-data','observe']
-const visits=[...personalSteps,'first-look','before-record','bind']
+const visits=[...personalSteps,'first-look','before-record','bind','tables']
 export async function visit(io,profiles,op,letter,open,wait,flags=[],look) {
   const handles=new Map()
   // A window that fails to open leaves no handle to answer for it. Remember whose opening it was.
@@ -1002,7 +1347,14 @@ async function proveFirst(io,handles,letter,open,wait,flags,look) {
   await signPage(io,letter,'prove',wait)
   await finishSign(io,letter,false)
   await handle.readStates()
-  const found=look?await io.proveLook(look):await io.proveDatabase()
+  // D4526. While a run of the practice tables waits, a window that closed or a stop that tripped ends it. What it holds of
+  // the store's lock the command lets go, after the window has closed.
+  const watch={keep(free) {io.letGo=free},alive() {
+    const tripped=handle.failed()
+    if(tripped) throw Object.assign(new Refusal(tripped,letter),{status:'FAILED'})
+    need(handle.open(),'INTERRUPTED',letter)
+  }}
+  const found=look?await io.proveLook(look,watch):await io.proveDatabase()
   // D4352. The verdict. Everything that can still turn DONE into a stop is read here, after the last question, in
   // one run with the note that follows: the window's requests and the stop's line once more, then his approvals,
   // last of all, then whether the stop tripped (visit). Nothing may wait between this wait's end and the note.
@@ -1129,7 +1481,7 @@ async function command(argv) {
   const practice=op==='tables',part=practice?args.at(0):undefined
   const marks=practice||['bind','signin'].includes(op)?store.get?.('lists'):undefined
   const looking=['bind','signin'].includes(op)&&(store.disk||marks?.looks!==undefined)||practice
-  let release,look,finish,shown,seen
+  let release,look,finish,shown,seen,letGo
   // From here to the end stands inside this one try, so that however a look ends, the base values it kept are let go.
   // The lines in it keep their old indentation: only what changed shows as changed.
   try {
@@ -1177,11 +1529,9 @@ async function command(argv) {
       again:()=>counts,
     })
     need(word===true,word??'INTERNAL',a)
-    // The runs of the tables are parts 5 and 6 of their build order. Until then nothing opens.
-    need(!practice,'AWAITS_DESIGN',a)
     // A binding's saving moment, only when it is text: two readings of anything else are never the same thing.
     const savedOf=x=>typeof x?.saved==='string'?x.saved:undefined
-    look=Object.freeze({word:op,letter:a,cell,again:counts,saved:savedOf(binding)})
+    look=Object.freeze(practice?asked:{word:op,letter:a,cell,again:counts,saved:savedOf(binding)})
     // The run's last act, after its window has closed, with nothing left alive that could wait or trip. Nothing here
     // waits either. The stop's word is asked of the window's own handle. Then everything of his is read once, his
     // approvals are held to the start's answer, and whether it is still the same case is decided from that one reading.
@@ -1190,6 +1540,8 @@ async function command(argv) {
     finish=()=>{
       const failed=shown.failed()
       if(failed) throw Object.assign(new Refusal(failed,a),{status:'FAILED'})
+      // D4526. A run of the tables saved as it went, under the lock it still holds. Its own last act is in its answer.
+      if(practice) return seen.end()
       let pin,held
       try {
         const lists=store.get('lists'),bound=store.get('pins')
@@ -1211,12 +1563,13 @@ async function command(argv) {
   need(!args.includes('--signin')&&(!flags.length||!['signin','first-look','abandon-local'].includes(op)),'ARGUMENTS')
   if(op==='abandon-local'&&!args.length) return abandonLocal(diskInputs(store))
   need([...visits,'remove','readings','send','kit','round'].includes(op)&&
-    (personalSteps.includes(op)?args.length===1&&['A','B','C'].includes(args.at(0)):
-      ['send','kit'].includes(op)?args.length>0:args.length===0),'ARGUMENTS')
+    (practice||(personalSteps.includes(op)?args.length===1&&['A','B','C'].includes(args.at(0)):
+      ['send','kit'].includes(op)?args.length>0:args.length===0)),'ARGUMENTS')
   let completed,refused=false,stop
   const profiles=new Map()
   const io=liveIO(diskInputs(store),profiles)
   io.signinOption(flags.length?waitForOwner:undefined)
+  if(practice) letGo=()=>io.letGo?.()
   const {openProfile,removeMade}=await import('./limits-guard.mjs')
   const closeFailures=[]
   io.closeFailures=closeFailures
@@ -1411,7 +1764,11 @@ async function command(argv) {
       }
     } else if(look&&!refused) finish()
   }
-  } finally {release?.()}
+  } finally {
+    release?.()
+    // The run has ended and its line is known. A lock that will not close ends with the program, a moment later.
+    if(letGo) await after(letGo,'A')
+  }
 }
 if(import.meta.main) {
   const [op,letter]=process.argv.slice(2)

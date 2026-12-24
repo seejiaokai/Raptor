@@ -8,7 +8,7 @@ import { join, dirname, resolve } from 'node:path'
 import { rmSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { followedBy, digest, fingerprint, need, Refusal } from './limits-lib.mjs'
-import { listMark } from './limits-shapes.mjs'
+import { listMark, tableSteps } from './limits-shapes.mjs'
 import { GUID } from '../pa-publish-lib.mjs'
 
 const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/first-start-C1.json',
@@ -351,6 +351,27 @@ export function journalMove(journal,n,to,facts,now) {
   if(to==='not sent') return put({state:to,absentAt:new Date(absentAt).toISOString()})
   sure(journal.stages.every(x=>x.n>=n||x.state==='made'))
   return put({state:to,absentAt:new Date(absentAt).toISOString(),sentAt:new Date(now).toISOString()})
+}
+// The journal as a making opens it, every step of its list not sent; whether one on file is whole, as a run must find it;
+// and its end, which only a removal gives it, once the ledger says of each thing it made that it is removed.
+export function openJournal(form,destination,admin,now) {
+  const stages=tableSteps(admin,form).map(({n})=>({n,state:'not sent',absentAt:null,sentAt:null,ids:[],answer:null}))
+  return soundJournal({list:listMark(form),destination:{...destination},admin,opened:new Date(now).toISOString(),stages,closed:null})
+}
+export function soundJournal(journal) {
+  const sure=ok=>need(ok,'STATE_MISMATCH'),guids=(...ids)=>ids.every(x=>typeof x==='string'&&GUID.test(x))
+  sure(journal!==null&&typeof journal==='object'&&journal.closed===null&&momentOf(journal.opened)!==undefined&&typeof journal.list==='string')
+  const {tenant,environment:place,organisation,url}=journal.destination??{}
+  sure(guids(tenant,place,organisation,journal.admin)&&typeof url==='string'&&Array.isArray(journal.stages)&&journal.stages.length>5)
+  sure(journal.stages.every((x,i)=>x?.n===i+1&&moves.has(x.state)&&(x.sentAt===null?x.state==='not sent':momentOf(x.sentAt)!==undefined)&&
+    Array.isArray(x.ids)&&guids(...x.ids)&&(x.state==='made')===x.ids.length>0))
+  return journal
+}
+export function closeJournal(journal,ledger,now) {
+  const left=soundJournal(journal).stages.filter(x=>x.n<=5).flatMap(x=>x.ids).filter(id=>
+    !ledger.some(x=>x.removed===true&&typeof x.id==='string'&&x.id.toLowerCase()===id))
+  need(!left.length,'STATE_MISMATCH')
+  return {...journal,closed:new Date(now).toISOString()}
 }
 
 // D4522. His mark for the looks: written on his yes, by the host, once the four readers have read the change. It names

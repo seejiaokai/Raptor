@@ -290,10 +290,17 @@ test('K5 his marks are read last, and one changed at that reading is seen',t=>{
   }
 })
 
-// The same, typed. Until parts 5 and 6 a run that may open ends AWAITS_DESIGN before any window.
+// The same, typed.
 async function says(part,w,said,options) {
   const x=await typed(['tables',part],w,options)
   assert.deepEqual([x.lines,x.windows,x.puts,x.exit],[['STOPPED '+said+' A 0 results/'],[],[],1],part)
+  return x
+}
+// The word opens: one window, for the admin. This one fails as it opens, and that is the only line. Nothing was refused
+// before it, and nothing was written: no note, no journal. The runs themselves: limits-tables-run*.test.mjs.
+async function opens(part,w,options) {
+  const x=await typed(['tables',part],w,options)
+  assert.deepEqual([x.lines,x.windows,x.puts,x.exit],[['STOPPED INTERNAL A 0 results/'],['A'],[],1],part)
   return x
 }
 const both=[['no mark',{mark:null},'NOT_APPROVED'],['a mark that is not his',{mark:{by:'Opus'}},'NOT_APPROVED'],['a mark still to come',{mark:{date:moment(today+1)}},'NOT_APPROVED']]
@@ -301,14 +308,24 @@ const privately=[['no LT_C_SIGNIN in his file',w=>{delete w.privateValues.LT_C_S
   ['another admin name than the pin’s',w=>{w.privateValues.PA_ADMIN_SIGNIN='other@'+w.privateValues.PA_ADMIN_SIGNIN.split('@')[1]},'BASE_CHANGED'],
   ['no pin',w=>w.store.put('base',undefined),'BASE_CHANGED'],
   ['the list of the first look is changed',w=>w.store.put('firstLook',{...w.store.get('firstLook'),more:true}),'FIRST_LOOK_CHANGED']]
-test('K6 typed, a making that may open, and a removal: AWAITS_DESIGN, no window, nothing written, on the real store too',async t=>{
+test('K6 typed, a making that may open, and a removal: one window, the admin’s, and nothing written before it, on the real store too',async t=>{
   clock(t)
   for(const disk of [false,true]) {
     // The made-up store has no real console record, which only the real one is asked for.
     const more=disk?{proofHosts:()=>'x',complete:()=>({...trial}),holdBase:()=>()=>{}}:{}
     for(const [part,setting] of [['make',{}],['make',{journal:journalOf()}],['make',{journal:journalOf('single',{closed:moment(today)})}],
-      ['make',{mark:{list:listMark('single')},journal:journalOf('single')}],['remove',{journal:journalOf()}]])
-      await says(part,made(setting),'AWAITS_DESIGN',{disk,more})
+      ['make',{mark:{list:listMark('single')},journal:journalOf('single')}],['remove',{journal:journalOf()}]]) {
+      if(!disk) {
+        await opens(part,made(setting))
+        continue
+      }
+      // Nor has it a real list of hosts, which the window asks: here the run is stopped as it is about to open one.
+      const asked=[],x=await typed(['tables',part],made(setting),{disk,more:{...more,async visit(io,profiles,op,letter,open,tell,flags,look) {
+        asked.push([op,letter,flags.length,{...look}])
+        throw Error('opened')
+      }}})
+      assert.deepEqual([x.lines,asked,x.puts,x.exit],[['STOPPED INTERNAL A 0 results/'],[['prove','A',0,lookOf(part)]],[],1],part)
+    }
   }
 })
 test('K7 typed, each rule of the table by itself, for both words',async t=>{
@@ -340,10 +357,10 @@ test('K8 typed, a removal still opens past his mark’s end, under another list,
   clock(t)
   const journal=journalOf()
   for(const setting of [{mark:{until:moment(today-1)}},{mark:{list:fingerprint('other')}},{mark:{list:listMark('single')}},{bound:false},{looks:{}}])
-    await says('remove',made({journal,...setting}),'AWAITS_DESIGN')
+    await opens('remove',made({journal,...setting}))
   const other=made({journal})
   other.store.put('pins',boundTo({...other.privateValues,LT_C_SIGNIN:'old@example.invalid'}))
-  await says('remove',other,'AWAITS_DESIGN')
+  await opens('remove',other)
 })
 test('K9 typed, a removal waits while a role, a flow or an app of the test exists, and for nothing else',async t=>{
   clock(t)
@@ -354,9 +371,9 @@ test('K9 typed, a removal waits while a role, a flow or an app of the test exist
   }
   for(const kind of ['role','flow','app']) {
     await says('remove',await asked([row('table'),row(kind)]),'REMOVAL_NOT_READY')
-    await says('remove',await asked([row('table'),row(kind,{removed:true})]),'AWAITS_DESIGN')
+    await opens('remove',await asked([row('table'),row(kind,{removed:true})]))
   }
-  await says('remove',await asked(['publisher','solution','table','row','windows','tools','build'].map(kind=>row(kind))),'AWAITS_DESIGN')
+  await opens('remove',await asked(['publisher','solution','table','row','windows','tools','build'].map(kind=>row(kind))))
   await says('remove',await asked({}),'PRIVATE')
 })
 test('K10 typed, a making on a journal of the other list: NOT_APPROVED, one note that says so, nothing else written; the removal opens',async t=>{
@@ -366,7 +383,7 @@ test('K10 typed, a making on a journal of the other list: NOT_APPROVED, one note
     assert.deepEqual([x.lines,x.windows,x.puts.length],[['STOPPED NOT_APPROVED A 0 results/'],[],1])
     assert.match(x.puts[0],/^looks:[a-f0-9]{64}$/)
     assert.deepEqual(w.store.get(x.puts[0]),[{letter:'A',stage:'start',code:'NOT_APPROVED',detail:'other list',at:moment(today)}])
-    await says('remove',w,'AWAITS_DESIGN')
+    await opens('remove',w)
   }
   // The other reasons for the same code leave no note.
   await says('make',made({journal:journalOf(),looks:{}}),'NOT_APPROVED')
