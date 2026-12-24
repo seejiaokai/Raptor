@@ -205,7 +205,9 @@ type Telling = {
    squadron its giver holds no rights in must be one of these, word for word (state/perms.ts elogOwnOk, 5). Written here alone, and read
    through setAppsWords alone: nothing else can add to it */
 const APPS_WORDS = new WeakMap<object, Set<string>>()
-const wordsOf = (r: any): string => JSON.stringify(['lbl', 'from', 'to', 'itype', 'iname', 'part', 'grp', 'fld'].map(k => String(r[k] ?? '')))
+/* (…and WHOSE line it is: of whom, of which input, and whether of his part of it. The words alone let one about another man in under its
+   giver's name) */
+const wordsOf = (r: any): string => JSON.stringify(['lbl', 'from', 'to', 'itype', 'iname', 'part', 'grp', 'fld', 'sub', 'iid', 'one'].map(k => String(r[k] ?? '')))
 const worded = (lbl: string, at: TellAt): void => {
   const env = activeEnvelope()
   if (!env) return

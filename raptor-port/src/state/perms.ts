@@ -2091,7 +2091,8 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
      4. the command running, a person's own, has itself changed a bid of his or an input that is his ALONE on every one of those days
         (all he changed taken together: one line may tell of two of his leaves side by side), and any input it names is one;
      5. it says what the app's own teller said in this very command, word for word: its label, old and new value, kind, title, part, group
-        and mark (state/changelines.ts keeps the note, and lets nothing else add to it).
+        and mark, of the same man, the same input and the same part in it (state/changelines.ts keeps the note, and lets nothing else add
+        to it).
    ONE LINE MORE, about an input that is not his alone: that he is OUT of it (`one`; his D4514). For it 3 and 4 read instead:
      3. on every day it names, that squadron is his, the day still to come, or it is one the input stands in without him, today or to
         come, by those who stay in it, and it still has a day of it;
