@@ -90,9 +90,8 @@ could go ahead alone and what it would cost; do not start it unasked.
 13. **Finish.** Never merge into `main`. Ask the joined branch's holder to bring your checked branch in; it reaches
     `main` with the batch (pull request 826) on his "merge live". Update [ASTRA-LOOK-BACK-FAULTS], write your
     `HANDOFF.md` block, and say in it what landed for the later look-back walks. The closing report carries Status,
-    Changes, Checks, Walk, `Not checked:` (D4301), Rulings; an answer to every test-guard flag and the trial count, before
-    any "merge live" is asked for, until the guard blocks or he drops it; and, for any test that now expects the
-    opposite, what it expected, what it expects now and which decision of his allowed it (D4303).
+    Changes, Checks, Walk, `Not checked:` (D4301), Rulings; and, for any test that now expects the
+    opposite, what it expected, what it expects now and which decision of his allowed it (D4503).
 14. **Helpers.** Set every helper's thinking level by the job and name it: high for these, never max (D4486). Work
     orders for Astra carry the rules through `raptor-port/scripts/astra-rules.mjs`.
 

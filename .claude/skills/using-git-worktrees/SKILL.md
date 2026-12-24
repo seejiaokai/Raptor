@@ -101,8 +101,8 @@ link can overwrite the real dependency folder in every checkout that merges it.
 ## Step 3: Verify Clean Baseline
 
 Run the one unit test file closest to the code you are about to change. Several test files together,
-or the full suite, are heavy checks: they go to GitHub first, or through the booking command on his PC
-(`.claude/rules/shipping.md` §The checks).
+or the full suite, are heavy checks: they go to GitHub, and his PC refuses them without a true reason
+(`.claude/rules/shipping.md` §The checks, D4430).
 
 **If tests fail:** Report failures, ask whether to proceed or investigate.
 

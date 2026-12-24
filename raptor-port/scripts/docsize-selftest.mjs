@@ -1533,6 +1533,76 @@ scenario('file map: …unless the base had no list at all', false, c => { c.edit
 scenario('file map: a file owed that now has its row must leave the list', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed'); mapRowFor('ui/newthing.ts')(c) }, { mustSay: 'has its row now', base: 'HEAD' })
 scenario('file map: a file owed that is gone must leave the list', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed'); c.git('rm', '-q', 'raptor-port/src/ui/newthing.ts') }, { mustSay: 'is gone', base: 'HEAD' })
 
+/* THE GUIDE OPENED WHEN NEEDED, AND HOW FULL IT AND THE PAGE MAY GET (his D4500, D4502, 23 and 24 Dec 26): the general page under its real
+   name beside the guide, as in the project — the gate and the recorder, end to end. The readings themselves are tested in
+   docsize-sections.test.mjs. */
+const HWW = '.claude/rules/decisions/how-we-work.md', HWW_FULL = '.claude/decisions-full/how-we-work.md', WHEN = 'raptor-port/docs/how-we-work-when-needed.md'
+const guideRow = (d, w, mark = '') => fullRow(d, w, 'this file').replace('**Rule', mark + '**Rule')
+/* the figures of the page and the guide's sections, the test's own */
+const ROOM = 'raptor-port/docs/how-we-work-room.md'
+const roomRow = (c, page, { held = [], other = 2000, tidied = '22 Sep 26 — the first figures' } = {}) => c.write(ROOM, ['# Room', '', '| What | Bytes |', '|---|---|', `| The page | ${page} |`, ...held.map(([k, n]) => `| Held: ${k} | ${n} |`), `| Any other section | ${other} |`, '', `**Last tidied:** ${tidied}`, ''].join('\n'))
+const withWhen = c => {
+  c.write(HWW, ['<!-- shape: page -->', '', '# How we work', '', '- Rule seventy holds in every chat, whatever the job [D70].', '', '## Open its section first', '', '- An unattended run, or any he leaves → §Overnight runs. He selects its jobs [D71].', '', '## Long runs', '', 'More: §Overnight runs.', ''].join('\n'))
+  c.write(HWW_FULL, FULL0.replace('general', 'how we work').replace(/^\| D[12] .*\n/gm, '').trimEnd() + '\n' + guideRow('D72', 'ab') + '\n' + guideRow('D71', 'aa', '**— NARROWED 22 Sep 26 BY D72: less.** ') + '\n' + guideRow('D70', 'z') + '\n')
+  c.write(WHEN, ['# The rulings read when needed', '', 'Moved whole from the page.', '', '## Overnight runs', '', '- He selects the jobs of the night, fewer of them since [D71, D72].', '- The selection of the night, as first ruled [D71].', ''].join('\n'))
+  c.edit('DECISIONS.md', t => t.replace('| Archive |', mapRow('How we work', HWW, 'D72, D71, D70') + '\n| Archive |'))
+  c.edit(HWW, t => t.replace('its jobs [D71]', 'its jobs, fewer since [D71, D72]'))
+  roomRow(c, 5000); c.commit('the general page and its guide')
+}
+/* a new ruling recorded, its row in place and the map level */
+const rule73 = (c, mark71 = '', says = 'ac') => { c.edit(HWW_FULL, t => topOf(t, guideRow('D73', says)).replace('BY D72: less.** ', 'BY D72: less.** ' + mark71)); setMap(c, HWW, 'D73, D72, D71, D70') }
+const inGuide = (c, line) => c.edit(WHEN, t => t + line + '\n'), RULE73 = '- A run he leaves ends with one report in the morning [D73].'
+const guided = (name, expectFail, mutate, mustSay, more = {}) => scenario(name, expectFail, c => { withWhen(c); mutate(c) }, { base: 'HEAD', mustSay, ...more })
+guided('the general page beside its guide, its figures unchanged, the guide owing one old change mark: let be (D4500, D4502)', false, () => {})
+guided('a new general ruling stated only in a section of the guide the page points to: no page line owed (D4500)', false, c => { rule73(c); inGuide(c, RULE73) })
+guided('…stated only in a section no line of the page points to', true, c => { rule73(c); inGuide(c, '\n## Lost runs\n\n' + RULE73) }, 'which no chat is told to open')
+guided('…stated only in the guide\'s head', true, c => { rule73(c); c.edit(WHEN, t => t.replace('Moved whole from the page.', RULE73.slice(2))) }, 'D73 is a live ruling of ' + HWW)
+guided('a second line of the guide leaving off the same change is new, and fails', true, c => inGuide(c, '- And the night is selected again here, as first ruled [D71].'), `${WHEN} line 9 states D71 but does not cite D72`)
+guided('a guide line left behind by a new ruling that changes it fails', true, c => { rule73(c, '**— NARROWED 23 Sep 26 BY D73: less.** '); inGuide(c, RULE73) }, `${WHEN} line 7 states D71 but does not cite D73`)
+const TIDIED = { tidied: '24 Sep 26 — two repeats joined; compared by a fresh Opus' }
+guided('the page\'s figure raised, nothing said to be tidied (D4502)', true, c => { roomRow(c, 5100) }, 'raises what the page may fill from 5,000 to 5,100, but its "Last tidied" line is the one it had')
+guided('…raised in a change that says what was tidied: allowed, and said loudly', false, c => { roomRow(c, 5100, TIDIED) }, '*** RAISED — raptor-port/docs/how-we-work-room.md: what the page may fill from 5,000 to 5,100')
+guided('…raised in one commit with app code (the fresh read\'s 5)', true, c => { roomRow(c, 5100, TIDIED); c.edit('raptor-port/src/app.ts', x => x + 'export const b = 2\n'); c.commit('sneak') }, 'touches raptor-port/src', { base: c => c.git('rev-parse', 'HEAD~1').trim() })
+guided('a section too full for its figure (D4502)', true, c => { roomRow(c, 5000, { other: 100 }) }, '§Overnight runs of raptor-port/docs/how-we-work-when-needed.md is ')
+guided('the page filled into the room held for another job (D4502)', true, c => { roomRow(c, 5000, { held: [['job one', 4900]] }) }, 'less 4,900 held for job one')
+guided('the figures\' file gone', true, c => { c.git('rm', '-q', ROOM) }, 'how-we-work-room.md could not be read')
+/* nothing to measure from: one branch, no main, no base given (the fresh read's 5) */
+const noMain = c => c.git('branch', '-m', 'alone')
+guided('…with no base given and no main here, it says the figures were not compared', false, noMain, 'was not compared with', { base: '' })
+guided('…and fails where GitHub runs it', true, noMain, 'was not compared with', { base: '', env: { DOCSGUARD_STRICT: '1' } })
+guided('the line saying when to open a section gone from the list, its bare name left on the page (the fresh read\'s 1)', true, c => { c.edit(HWW, t => t.replace(/^- An unattended run.*\n/m, '- He selects the jobs of a night, fewer since [D71, D72].\n')) }, '§Overnight runs of raptor-port/docs/how-we-work-when-needed.md has no line on how-we-work.md pointing to it')
+guided('a rule taken off the page, only named in a line the guide already had: said, not failed (the fresh read\'s 2)', false, c => { inGuide(c, '- The kit is unpacked at night, as any job is [D70, D72].'); c.commit('a passing mention'); c.edit(HWW, t => t.replace(/^- Rule seventy.*\n/m, '')) }, '1 ruling left how-we-work.md')
+guided('a new ruling moved to the guide, its row still naming the page as its home: told to change the home', true, c => { c.edit(HWW_FULL, t => topOf(t, fullRow('D73', 'ac', '`' + HWW + '`'))); setMap(c, HWW, 'D73, D72, D71, D70'); inGuide(c, RULE73); c.edit(HWW, t => t + '\n') }, `it is in ${WHEN} — name that file as its home instead`)
+guided('the page\'s figure lowered: always free', false, c => { roomRow(c, 4000) })
+guided('the general page too full: make the room first, never ask him (D4502)', true, c => { roomRow(c, 200) }, 'over the 200 it may fill now: make room first, before this change goes live')
+guided('…on a code change too: a full page is never put off', true, c => { roomRow(c, 200); c.edit('raptor-port/src/app.ts', x => x + 'export const b = 2\n') }, 'over the 200 it may fill now')
+/* main moves its limit while a branch is open, and is then brought in: measured from the fork point, still being merged */
+const mainMoves = (c, to, resolve = () => {}) => {
+  c.git('switch', '-q', '-c', 'feature'); c.edit('docs/home.md', t => t + 'a line of the branch\n'); c.commit('the branch')
+  c.git('switch', '-q', 'main'); roomRow(c, to, TIDIED); c.commit('main moves the figure')
+  c.git('switch', '-q', 'feature'); c.git('merge', '-q', '--no-ff', '--no-commit', 'main'); resolve(c)
+}
+const atFork = { base: c => c.git('merge-base', 'HEAD', 'main').trim() }
+guided('main\'s own raise while main is brought in: not this branch\'s (D4502)', false, c => mainMoves(c, 5100), undefined, atFork)
+guided('…a raise past main\'s in that merge, nothing more tidied', true, c => mainMoves(c, 5100, () => roomRow(c, 5200, TIDIED)), 'raises what the page may fill from 5,100 to 5,200', atFork)
+guided('…main having lowered it, the branch\'s old higher figure kept in that merge', true, c => mainMoves(c, 4000, () => roomRow(c, 5000, TIDIED)), 'raises what the page may fill from 4,000 to 5,000', atFork)
+/* two jobs each take their own held row out, one on main beside app code: the join, with both rows rightly gone, holds a
+   figure that is neither side's. It once failed as "a ceiling moved with code", and no later commit cleared it (the last
+   fresh read, 24 Dec 26). What a join raises is judged beside main's figures instead. */
+const bothTook = (c, tidied) => {
+  const one = ['job one', 300], two = ['job two', 200], took = d => ({ tidied: `24 Sep 26 — ${d}'s lines brought in` })
+  roomRow(c, 5000, { held: [one, two] }); c.commit('room held for two jobs')
+  c.git('switch', '-q', '-c', 'feature'); roomRow(c, 5000, { held: [two], ...took('job one') }); c.commit('job one takes its room')
+  c.git('switch', '-q', 'main'); roomRow(c, 5000, { held: [one], ...took('job two') }); c.edit('raptor-port/src/app.ts', x => x + 'export const b = 2\n'); c.commit('job two is live')
+  c.git('switch', '-q', 'feature'); try { c.git('merge', '-q', '--no-ff', '--no-commit', 'main') } catch { /* the figures clash, settled next */ }
+  roomRow(c, 5000, tidied ? took('job one') : { tidied: "24 Sep 26 — job two's lines brought in" }); c.commit('main joined')
+}
+guided('two jobs\' held rows both gone in a join that brings app code: right, and let be (D4502)', false, c => bothTook(c, true), undefined, atFork)
+guided('…the same join with main\'s "Last tidied" line left as it was', true, c => bothTook(c, false), 'raises what the page may fill from 4,700 to 5,000', atFork)
+mover('the recorder takes a general ruling stated only in the guide, its section pointed to; the guide\'s old debt is not printed (D4500)', true, { prep: c => { withWhen(c); rule73(c); inGuide(c, RULE73) }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+mover('…and one stated nowhere is owed, the guide named beside the page', false, { prep: c => { withWhen(c); rule73(c) }, args: ['--rulings'], check: (c, r) => !/D73 \("Rule ac\."\): no line of .*how-we-work\.md states it.* state it in the section of raptor-port\/docs\/how-we-work-when-needed\.md opened then/.test(r.stdout) ? 'the edit owed did not name the guide' : /states D71/.test(r.stdout) ? 'the guide\'s old debt was printed' : '' })
+mover('…a new debt of the guide is printed as the gate reads it', false, { prep: c => { withWhen(c); inGuide(c, '- And the night is selected again here, as first ruled [D71].') }, args: ['--rulings'], check: (c, r) => /how-we-work-when-needed\.md line 9 \(## Overnight runs\) states D71: cite D72/.test(r.stdout) ? '' : 'the edit owed was not printed' })
+
 /* THE STOP HOOK (A8) — needs bash; skipped, and said so, where there is none. */
 const HOOK = join(HERE, '..', '..', '.claude', 'hooks', 'backlog-guard.sh')
 const bash = spawnSync('bash', ['--version'], { encoding: 'utf8' }).status === 0
@@ -1554,6 +1624,9 @@ hook('clean', 0, { input: '{}' })
 hook('a lost record hands the turn back', 2, { prep: loseBravo, input: '{"stop_hook_active":false}' })
 hook('already holding the turn, with odd JSON spacing, lets go', 0, { prep: loseBravo, input: '{\n  "stop_hook_active" :\n  true\n}' })
 hook('over a line ceiling never blocks a turn', 0, { prep: c => c.edit('DECISIONS.md', t => t + 'x\n'.repeat(200)), input: '{}' })
+const fullGuide = c => { withWhen(c); roomRow(c, 200) }
+hook('the general page too full hands the turn back (D4502)', 2, { prep: fullGuide, input: '{}' })
+hook('…and lets go when it already held the turn', 0, { prep: fullGuide, input: '{"stop_hook_active":true}' })
 hook('no gate script in the project', 0, { prep: c => rmSync(join(c.dir, 'raptor-port/scripts/docsize.mjs')), input: '{}' })
 hook('a misfiled document hands the turn back (D140)', 2, { prep: c => c.write('PLAN.md', '# a plan left at the root\n'), input: '{}' })
 

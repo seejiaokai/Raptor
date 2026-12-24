@@ -10,6 +10,7 @@ git (`git checkout -- <file>`) before the next one; the script refuses to start 
 Each entry: id · the surface · the file · (find, replace) · the vitest file(s) to run.
 Results: docs/handpass/parts/stk-breaks.json (id, surface, red tests, verdict)."""
 import json, subprocess, sys, os, re
+from not_run import must_run
 
 BREAKS = [
   ('A1', 'Discard marks: no button in the amendments box', 'src/ui/ALPanel.tsx', None, ['src/ui/alpanel.test.tsx']),
@@ -96,7 +97,7 @@ def main():
             broken = src.replace(a, b)
         open(path, 'w', encoding='utf-8', newline='').write(broken)
         try:
-            r = sh('npx vitest run ' + ' '.join(tests))
+            r = must_run(sh('npx vitest run ' + ' '.join(tests)))
             text = r.stdout + r.stderr
             red = sorted(set(re.sub(r'\s+\d+ms$', '', m.strip()) for m in re.findall(r'^\s*[×✗]\s+(.*)$', text, flags=re.M)))
             errs = re.findall(r'^\s*(?:FAIL|Error:).*$', text, flags=re.M)[:3]

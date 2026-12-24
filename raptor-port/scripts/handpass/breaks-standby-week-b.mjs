@@ -4,6 +4,7 @@
    it builds; run with BREAK_E2E=1 and E2E_PORT set to a free port, inside `gatelock.mjs exec`.) */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
+import { stopIfNotRun } from '../pc-door.mjs'
 
 const BREAKS = [
   ['B1 the week draws START, not B, under R', 'src/ui/html.ts',
@@ -39,10 +40,11 @@ for (const [name, file, from, to, cmd] of BREAKS) {
   const was = readFileSync(file, 'utf8')
   if (!was.includes(from)) { console.log(`?? ${name}: the wire was not found in ${file} — the break was not made`); silent++; continue }
   writeFileSync(file, was.replace(from, () => to))
-  let red = false
-  try { execSync(cmd, { stdio: 'pipe' }) } catch { red = true }
+  let red = false, threw
+  try { execSync(cmd, { stdio: 'pipe' }) } catch (e) { red = true; threw = e }
   writeFileSync(file, was)
   if (readFileSync(file, 'utf8') !== was) throw new Error('could not put ' + file + ' back')
+  stopIfNotRun(threw)
   console.log(`${red ? 'RED  ' : 'GREEN'} ${name}  (${cmd})`)
   if (!red) silent++
 }

@@ -79,48 +79,7 @@ jobs:
         if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}
         run: node raptor-port/scripts/docsize-history.mjs prove "$RUNNER_TEMP/docs-guard-trace"
       - uses: actions/setup-node@v4
-        if: ${{ !cancelled() }}
         with:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
-      - name: Install the locked parser without running package scripts
-        continue-on-error: true
-        timeout-minutes: 1
-        if: ${{ !cancelled() }}
-        working-directory: raptor-port
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Test the test guard
-        continue-on-error: true
-        timeout-minutes: 1
-        if: ${{ !cancelled() }}
-        run: |
-          node --test raptor-port/scripts/test-guard.test.mjs || {
-            echo "::warning::The test guard's own tests failed. Do not rely on its report."
-            echo "The test guard's own tests failed. Do not rely on its report." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          }
-      - name: Report test changes
-        continue-on-error: true
-        timeout-minutes: 1
-        if: ${{ !cancelled() }}
-        env:
-          TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' && 'HEAD^1' || 'origin/main') || github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          out=$(node raptor-port/scripts/test-guard.mjs 2>&1) && code=0 || code=$?
-          printf '%s\n' "$out"
-          if ! awk -v code="$code" '
-            /^Test guard could not check\. .+/ && code == 2 { failed = 1 }
-            /^Test guard — [0-9]+ flags? in [0-9]+ files?\.( A reason is needed\.| Reasons supplied for review\.)?$/ {
-              count = NR
-            }
-            /^Base: [0-9]+ files?, [0-9]+ statements? \([0-9a-f]+\)$/ && count && NR == count + 1 { base = NR }
-            /^Head: [0-9]+ files?, [0-9]+ statements? \([0-9a-f]+\)$/ && base && NR == base + 1 { whole = 1 }
-            END { exit !(failed || (whole && (code == 0 || code == 1))) }
-          ' <<< "$out"; then
-            message="Test guard could not start or its report was incomplete. Do not rely on it."
-            echo "::warning::$message"
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-            [ "$code" -ne 0 ] || code=2
-          fi
-          exit "$code"

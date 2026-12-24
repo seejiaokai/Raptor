@@ -52,7 +52,7 @@ minutes without one (D3008).
      words a person sees; its design is settled. A new sentence his ruling leaves to the build is written to the
      writing guide (`raptor-port/docs/design-practices.md` §1b) and shown to him in the morning as built, his to change.
      Also here, marked "nothing in the app changes": filing; drafting guide wording for his later approval; drawing
-     the pictures a held job waits on; steadying a test (a test change still takes the lock and the gates).
+     the pictures a held job waits on; steadying a test (a test change still needs GitHub's full run).
    - **Not tonight:** an item that says "his to place" or "his answers first" (unless a question below settles it); a
      visual change he has not seen in a picture (D541, D853); waiting on a merge or another branch; held by his word
      (as D774 holds the progress graph); waiting on the IT side (D466); a change to how Claude itself runs here — a
@@ -252,7 +252,9 @@ and checked, so a short night leaves that pull request as its checked jobs.
      night started with no reply, each answer taken at its recommendation, his to change (D3008);
      Check recommendations against full rulings and lead with cases reachable today. For others name what must
      exist first, verified against the walk setup.
-  4. the allowance used (the weekly figure at the start and now), how full this chat is, and whether it compacted;
+  4. the allowance used (the weekly figure at the start and now), how full this chat is, and whether it compacted; and
+     the PC since the last morning report (its first line says from when), in a few plain lines — who used it, who waited, what should have gone elsewhere — from
+     `node raptor-port/scripts/gatelock.mjs report --morning --chat <n>` (D4430). If it says another chat was given it, say so;
   5. `Walk:` (per job, from its evidence sheet), `Not checked:` (per job, what went unchecked and why, D4301) and `Rulings:`;
   6. **"What you do now"**, numbered: his look on his iPhone at what needs it, his answers, "merge live" when he is
      happy, and whether the next job wants a fresh chat (with its ready-to-paste opening line, which itself switches the

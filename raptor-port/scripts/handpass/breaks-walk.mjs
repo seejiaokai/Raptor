@@ -12,6 +12,7 @@
 // for the whole run (gatelock.mjs exec). When it prints DONE every file is back and `dist` is the true build again.
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { mustRun } from '../pc-door.mjs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -20,7 +21,7 @@ const list = JSON.parse(readFileSync(process.argv[2], 'utf8'))
    ANOTHER chat's (17 Oct 26: a whole run drove a build with no glide) */
 if (!process.env.HP_URL) { console.error('HP_URL not set — the preview serving this checkout'); process.exit(2) }
 const only = process.argv[3] ? new Set(process.argv[3].split(',')) : null
-const run = (cmd, env = {}) => spawnSync(cmd, { shell: true, encoding: 'utf8', timeout: 900000, env: { ...process.env, ...env } })
+const run = (cmd, env = {}) => mustRun(spawnSync(cmd, { shell: true, encoding: 'utf8', timeout: 900000, env: { ...process.env, ...env } }))
 const shots = mkdtempSync(join(tmpdir(), 'breaks-walk-'))
 const out = []
 try {

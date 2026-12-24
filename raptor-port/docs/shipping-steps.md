@@ -27,10 +27,10 @@ lands on the short form, which names the section here. The rulings behind each l
   the picture folders) and the other reference documents under `raptor-port/docs/` — never a working guide, and never
   the unscoped `.claude/rules/*.md` (this merge rule among them), `.claude/hooks/`, `.claude/settings*.json`,
   `.claude/skills/`, `.claude/agents/`, `.claude/launch.json`, `AGENTS.md`, `raptor-port/CLAUDE.md` or anything under
-  `.github/` (D1407, D1980, D4072). A raise of the size limit of a rulings page under `.claude/rules/decisions/` counts as notes when a line needs the room, never ahead (D3601, D4072). Before merging, check the diff of `raptor-port/scripts/docsize.mjs` line by line. Only that page's new limit in each list holding it, its `by` mark set to D3601 and the note of the raise qualify. Any other change to the script, including a check, a message or another file's row, waits for his "merge live". Name each raise in the closing report (D3601). Vercel builds this change, so wait for READY as under "Done" below.
+  `.github/` (D1407, D1980, D4072). A raise of the size limit of a rulings page under `.claude/rules/decisions/` counts as notes when a line needs the room, never ahead (D3601, D4072). How we work's is raised only after making room, in `raptor-port/docs/how-we-work-room.md`, never under D3601 (D4502). Before merging, check the diff of `raptor-port/scripts/docsize.mjs` line by line. Only that page's new limit in each list holding it, its `by` mark (D3601) and the note of the raise qualify. Any other change to the script, including a check, a message or another file's row, waits for his "merge live". Name each raise in the closing report (D3601). Vercel builds this change, so wait for READY as under "Done" below.
 - Before such a merge — since a few checks read documents (the permissions table in `raptor-port/docs/data-model.md`
   §11, `engine-rules.md`, `remarks-vocabulary.md`, the behaviour registers) and the gates skip a notes-only pull
-  request — the agent runs `npm run rulecheck` and the unit tests that read documents on his PC, until
+  request — the agent runs `npm run rulecheck` and the unit tests that read documents (sent to GitHub, or one file at a time on his PC, D4430), until
   [REVIEW-LAYERS] builds the guard that does it, with the secrets scan (D1407, D1980) — before a rules-diet step's merge too (D3603).
 - Chats may run side by side as long as they never clash in anything, and above all two never merge at once: parallel
   chats merge one at a time — each on his word, or by itself where the next bullet allows — each under the merge lock
@@ -162,22 +162,23 @@ lands on the short form, which names the section here. The rulings behind each l
   (D902, D1086).
 - While the repo is public the checks run on GitHub's machines — the workflow sends a public repo there by itself — and
   his PC's runner stays stopped. Once it is private again (D106 ended — D1530, D3904 keep it public until everything is built and handed to his IT side),
-  the runner starts again and the full check is back on his PC; read first how they then run, moved whole to
+  the runner starts again and the full check is back on his PC. First switch off the door's "pull request's run" rows
+  (`raptor-port/scripts/pc-door.mjs`, `ROUTES`: each `'run'` to `null`), or his PC goes on refusing it (D4430); read first how they then run, moved whole to
   `raptor-port/docs/gates-and-deploy.md` §The checks run on HIS PC (D89, D106, D1530, D1556).
 - **PC bookings** (D228, D3994, D4000). Keep each chat's branch, ports and rulings range separate. Merges still have
   their own lock (§"Push" and "merge live", D1746). Run the commands below from this checkout's `raptor-port/`.
   Reading code, git, document checks, sending to GitHub and waiting there, and an idle preview take no place.
 - Run `npm run build`, `npm test -- src/…/one.test.ts`, `npm run pc -- ci` or `npm run pc -- install <package>`.
-  Four light jobs can run together, even beside a walk. A fifth waits for a place and reports the holders
-  and their last refresh each minute.
+  Four light jobs can run together, even beside a walk. A fifth waits its turn, and says for whom.
   Both `npm run build` and `npm run build:powerapps` count once from before typechecking through bundling.
-  A build waits while another heavy run is confirmed live, naming it every minute, even past two hours.
+  While a heavy check runs, or is first in line waiting for a walk or browser test to end, a light job waits its turn, up to
+  5 minutes. A wait given up is never run uncounted (D4430).
   If the lock's owner file stays unreadable after brief retries, a build warns and continues. Other jobs
   report the problem and stop. On an older branch's hand-held lock with no live command, a unit file or
   install waits and a build warns and runs, counted. If a booking stalls for a minute and cannot be confirmed,
   a unit file or install stops with "Retry the command." Run it again. A build continues uncounted (D4030).
   Use the install commands here even without hooks.
-- **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
+- **Heavy checks go to GitHub first, and his PC refuses the ones GitHub can run (D4430).** The full unit suite, several test files together, Tracker smoke, speed check
   and probes need the PC to themselves. The full set runs on GitHub with the pull request.
   **Several unit test files, saved or not** ([TESTS-SEND]), in the background:
   `cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
@@ -187,16 +188,48 @@ lands on the short form, which names the section here. The rulings behind each l
   stays public after the branch is deleted, so nothing private may be in a tracked file, a new code file or a test's
   output. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
   `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
-  a pass nor a failed test: send again, or use the PC. A before-and-after proof is two sends: the first must say `FAILED`
+  a pass nor a failed test: send again, or run the files one at a time on the PC. A before-and-after proof is two sends: the first must say `FAILED`
   and name the test you mean, the second `PASSED`
-  without listing it as skipped. A test about Windows stays on the PC. One file is a light job there. A
-  send never replaces the pull request's own run. For a needed local run use
-  `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
-  They take the old lock, blocking new starts, then wait for all browsers and light jobs to finish. They keep
+  without listing it as skipped. A test about Windows stays on the PC: one file is a light job there, several
+  need `--why windows` (next). A send never replaces the pull request's own run.
+- **The PC's one door (D4430).** `PC DOOR — NOT RUN HERE` means nothing ran and GitHub can do it, even with the PC
+  free. Follow the way it prints: the send line for several unit test files; for the full suite, all browser tests,
+  the gate set, Tracker smoke, speed check, adapted probes or the document self-test, push and read the pull request's
+  run; for a break-test list naming several test files, GitHub's break job (`breaks.yml`).
+  A heavy check GitHub cannot run yet (several chosen browser files, one probe, several `node --test` files, any other
+  command) runs with `node scripts/gatelock.mjs exec "<branch> — <what>" --chat <n> -- <command>` (D976). It asks no
+  reason and records that GitHub had no way. `--in <folder>` runs it in another folder.
+  When a check GitHub can run must run here, put a true reason before the `--`: `--why private` (needs files or a
+  sign-in only this PC has), `windows` (tests how Windows itself behaves) or `timing` (measures speed). `run`, the whole
+  gate set, needs one too. The PC takes the chat's word, and the summary he reads lists each one with its command.
+  Inside `exec` a check GitHub can run is refused as well, unless `exec` was given a reason. A light job given to `exec`
+  as a plain command from this checkout's `raptor-port/` (no pipe, `&&`, quote, `cd` or setting in front, no `--config` or
+  folder option) runs as a light job, without the lock. With a reason, or written any other way, it takes the whole PC. A script file that runs several `node --test` files at
+  once, or one by one through a variable, needs `exec`. A folder GitHub cannot take (no commit shared with `origin/main`) and a cloud
+  machine are not sent away.
+  A sandbox that cannot take the lock runs its test files one at a time, or names the check for the host.
+- **Every wait for the PC ends at 5 minutes (D4430).** Start whatever may wait in the background. A light job in the
+  foreground needs a time limit that covers the wait and the job, never under 6 minutes: a build cut off part-way keeps its
+  place for 15 minutes. Never put a limit on `exec`, `run` or a browser test that could cut the check short.
+  Each ask waits its turn by itself, so do not loop, sleep or poll for the PC.
+  A line beginning `PC BUSY — NOT RUN` means nothing ran: neither a pass nor a failed test (exit 75). A `WAIT —` line, or
+  `exec`'s "this command is not read", can come before it.
+  It says when to ask again and where the job can go instead. It comes at once when the PC cannot be free in time.
+  A heavy check sent away keeps its place in line for 15 minutes: ask again with the same command and it goes ahead of
+  every heavy check that asked later, after the walks and light jobs already started. After the third `PC BUSY` for the
+  same check, name it under `Not checked:` if it cannot wait. A walk or browser test does not count time spent waiting for a
+  busy PC record, which keeps its two hours (D4188). A heavy check that finds the record busy or
+  unreadable stops at once with the same `PC BUSY — NOT RUN` (exit 75) and says what to do. The merge lock keeps its own wait.
+- **What `exec` and `run` do.** They wait in line holding nothing, take the lock once no walk or browser test is booked,
+  let the light jobs finish, then start. Three seconds are left after each heavy check so that waiting light jobs get in. They keep
   the lock while their child is still running. Builds and browsers inside that command are part of its hold.
   Never take the checks lock by hand. To keep the PC from the first heavy check to the last, give `exec`
-  one quoted command after `--`, joining the checks with `&&`. If the next check depends on the result,
-  give the PC back between checks. The next waits its turn or goes to GitHub (D4032).
+  one quoted command of plain words after `--`, joining the checks with `&&`. The launcher refuses, before anything
+  runs, a quoted command that Windows' own shell would read otherwise than you typed it (a `'`, a pipe, a `;`, a line end, a `$NAME`,
+  a setting or a script file as its first word, a `cd` to another drive): put that one in a script file and give `exec` the file, or give the folder with `--in` (D4430).
+  If the next check depends on the result,
+  give the PC back between checks. The next waits its turn or goes to GitHub (D4032). Checks in it that GitHub can
+  run need a reason, as above: give `exec` the reason of its heaviest check.
   Before starting, the launcher records "starting", then records the command's process number (D4030).
   "Could not protect the heavy command" means nothing ran. "Could not record the heavy command" means
   the launcher stopped it. In either case run it again.
@@ -205,7 +238,7 @@ lands on the short form, which names the section here. The rulings behind each l
   for up to two hours. Check `status`. Use `release --force` only after three missed beats and once the
   work has ended.
 - **Browsers share 12 numbered places.** Two more stay free for his use. A walk or browser test waits for the old
-  lock to clear and for processor use to fall to 90% or less over three seconds. It retries until it fits.
+  lock to clear and for processor use to fall to 90% or less over three seconds. It retries for up to 5 minutes (D4430).
   For one browser file use `npm run test:e2e -- e2e/geometry.spec.ts` with the actual path. It builds first,
   then sets its workers from the places granted together. Across all chats at most eight places go to tests,
   one per worker plus one if that file launches a second browser. Until [LW-TESTS-SETTLE-SWEEP],
@@ -220,9 +253,11 @@ lands on the short form, which names the section here. The rulings behind each l
   `trk-lib.mjs` or `tf-walk-c-lib.mjs`). It closes the browsers, returns the places and exits (D4030).
   Any uncaught error up to the exit fails the walk, including one from a step still waiting when the browsers
   close; nothing is excused — await or catch every step before `finishWalk`.
-  A plain `process.exit` returns the places only if every browser is already closed. Otherwise the script
-  warns that the places stay booked for up to 15 minutes. With the preload, a crash closes the browsers
+  A plain `process.exit` returns the places only if every browser is already closed. Otherwise
+  the places stay booked for about a minute after the script ends, or up to 15 if it started helper programs (D4430). With the preload, a crash closes the browsers
   and returns the places before exiting 1. A child sharing the group ends the same way.
+  A browser that has not closed 60 seconds after it was told to fails the walk. A walk or browser test that has held its places for
+  45 minutes is ended as failed, not a pass: split it (D4430). A cloud machine has no such limit.
   Without a build in this folder the automatic preview refuses with "Build first".
   Start children asynchronously. The owner serves their preview on request and waits for their browsers to
   disconnect before returning places. An extra launch waits briefly for reuse. A refused launch fails the
@@ -234,26 +269,35 @@ lands on the short form, which names the section here. The rulings behind each l
   inside a heavy check or when running uncounted).
   Repeat any group marked late (over 250 ms on the driver's clock).
 - **One `node --test` file that could open a browser**, itself or through a helper: `node --import=<file address of pc-browser.mjs> --test
-  <the file>`. It never takes the whole PC: a browser it opens through Playwright books a place until the file ends, and a file that
-  opens none books nothing. For two open at once set `WALK_BROWSERS` to the most open together, or the second may be refused. A
+  <the file>`. It never takes the whole PC. A file seen to open a browser, or run with `WALK_BROWSERS` set, books its places before its
+  first test and waits there for up to 5 minutes; they come back when the file ends. A test cannot wait inside itself, so a file whose launch is hidden
+  tries once and fails at once on a busy PC: set `WALK_BROWSERS=1` and run it again. For two open at once set it to the most open
+  together, or the second is refused, naming the figure to set (D4430). A file that opens none books nothing. A
   checkout too old to have `scripts/pc-browser.mjs` names, by its full `file:///` address, the copy in a checkout level with `main`:
-  an older copy leaves the browser uncounted, and the main folder is often behind. While `gatelock.mjs status` shows a heavy
-  check, wait for it. A test that times things, or several files, still goes through `gatelock.mjs exec`, without the import there.
+  an older copy leaves the browser uncounted, and the main folder is often behind. A file that books nothing does not wait by
+  itself: look at `gatelock.mjs status` once, and if it shows a heavy check do other work and start the file later. A test that times things, or several files, still goes
+  through `gatelock.mjs exec`, without the import there.
 - **Known gaps in the browser count (D4021).** The shared walk starters, the test runner's settings and the
   counter loaded into Node scripts count browsers. A command written on the spot that calls another script,
   a browser started outside the counter or a new or unusual command option can leave a browser uncounted.
   The guard warns when it can spot a gap. Some gaps pass silently.
   **Advice for checking a failure.** A browser test that fails while such a gap may have been open is run again
   with the PC free before the failure is accepted.
-- **Check who is running** with `node scripts/gatelock.mjs status`. It shows the lock, its holder and expected finish,
-  numbered places, test and light counts and ports. A walk or test gets a booking only if the record confirmed
+- **Check who is running** with `node scripts/gatelock.mjs status`. It shows the lock, its holder, true age and expected
+  finish, the line of waiting heavy checks, numbered places with their ages, test and light counts and ports. A walk or test gets a booking only if the record confirmed
   it less than a minute ago. Otherwise it stops with "Delayed booking could not be confirmed in time."
   Run the command again. Later browsers in a walk ask the group for a place without reading the lock (D4030).
   Jobs refresh every minute. After 15 minutes without a refresh the next check frees the places and automatic
-  port. Counted browsers stop a minute before expiry if refreshes keep failing. A paused script cannot reopen
+  port. Where the program that booked has ended, its place comes back sooner: after 1 minute for a walk, 2 for one browser or
+  unit test file. A build, an install and a walk that started helper programs keep the 15 minutes, since their programs
+  can outlive it. A light job or heavy check that hangs while its program still runs is not ended, only named: tell its chat (D4430).
+  Counted browsers stop a minute before expiry if refreshes keep failing. A paused script cannot reopen
   on expired places. If shutdown is uncertain, leave the places to expire. A busy writer is retried.
   If recording still fails, light work and browser launches warn and run uncounted within any readable limits.
   This does not override a refused booking. Check the record before relying on the totals (`gates-and-deploy.md`).
+- **Who used the PC** (D4430): `node scripts/gatelock.mjs report` says in plain words who had the whole PC, who waited
+  and what should have gone elsewhere, for the last 12 hours or `--since <time>`. Run it when he asks. An overnight run's
+  morning report uses `report --morning`, which covers the time since the last one.
 - **Before launching a finished desktop script** (D3993), use the send command. Commit every change, name an `--out`
   folder that is new or empty, and run it IN THE BACKGROUND — a send waits up to 40 minutes, and a command killed in
   the foreground leaves its GitHub run and spare branch behind — moving in by the full path, since a background
@@ -285,11 +329,12 @@ lands on the short form, which names the section here. The rulings behind each l
   Use `release --force` only after the holder confirms the work ended (D302). Never remove the folder.
 - **Changeover** (D4020). An older branch sees the heavy lock but misses its new "starting" protection (D4030).
   Its build records itself under step 2, its walks follow the old rules and its heavy run can start beside a
-  new walk. New walks always wait for the lock.
+  new walk. New walks always wait for the lock. An older branch's heavy check also still waits up to two hours, holding the lock
+  as it does, and does not see the line of waiting checks (D4430).
   Each open chat brings in the new script or uses GitHub before a heavy run. Repeat any failed heavy run from
   an older branch once before accepting the failure. Report the date the last open branch has the new script.
-- The guard ([PUSH-LOCK-GUARD], D976) refuses unbooked full runs, builds and single files during another chat's
-  exclusive, pushes landing on `main` and pushes during the branch's checks. In Bash and PowerShell it also
+- The guard ([PUSH-LOCK-GUARD], D976) refuses unbooked full runs, light jobs and single browser test files started in the
+  foreground with a limit under 6 minutes during another chat's heavy check (D4430), pushes landing on `main` and pushes during the branch's checks. In Bash and PowerShell it also
   refuses a command that sets `RAPTOR_GATE_HOLDER` by hand. The command inherits it from the launcher
   (D4030, D4032). When GitHub cannot be reached it lets a push through with a note. Keep these rules even
   without hooks.

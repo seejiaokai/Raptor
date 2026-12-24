@@ -5,6 +5,7 @@
    E2E_PORT=<free port> node scripts/gatelock.mjs exec "<branch> — browser breaks" -- node scripts/handpass/breaks-logic-fixes-browser.mjs */
 import { readFileSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
+import { mustRun } from '../pc-door.mjs'
 
 const F = 'src/ui/LogicPage.tsx'
 const orig = readFileSync(F, 'utf8')
@@ -21,7 +22,7 @@ try {
     if (orig.split(from).length !== 2) { console.log(`NOT RUN ${name} — its line is not found exactly once`); continue }
     writeFileSync(F, orig.replace(from, () => to))
     let red = false, out = ''
-    try { out = execSync(cmd, { encoding: 'utf8', stdio: 'pipe' }) } catch (e) { red = true; out = String(e.stdout || '') }
+    try { out = execSync(cmd, { encoding: 'utf8', stdio: 'pipe' }) } catch (e) { mustRun(e); red = true; out = String(e.stdout || '') }
     const failed = (out.match(/\d+\) \[raptor\][^\n]*/g) || []).map(s => s.slice(0, 140))
     console.log(`${red ? 'RED  ' : 'GREEN'} ${name}${failed.length ? '\n        ' + failed.join('\n        ') : ''}`)
   }
