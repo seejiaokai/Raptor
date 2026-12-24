@@ -243,7 +243,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
 
   - **Mean.** A time with BRIEF, STEP or T/O is nobody's in-time (D4458); joined to IN TIME by `/`, `&` or AND, the two words share it.
     `WAS 0800` and `UNTIL 0800` no longer hold. A time that says nothing of itself, after a brief's and later than it, runs on in that
-    list (`VL T/O 1240 RU 1340`: nobody is in); one earlier than it is an in-time (`VL BRIEF 1020 RU 1000`).
+    list (`VL T/O 1240 RU 1340`: nobody is in); one earlier than it is an in-time (`BRIEF 1020 VL 0900`).
   - **Gather.** Each formation has the pieces that name it, and of a piece's in-times the one that opens the line counts, else the one
     with IN TIME, else the first (D4445). Something tried there and not read (`10.00`, `10AM`, `O900`, `1040Z`, `2590`) stops it: no
     in-time, and no other is taken, but a try that opens the line gives way to a time beside IN TIME (`23.12 VL IN TIME 0900`). HR and
@@ -302,8 +302,10 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     the note, whatever the shape; not one the line leaves out, nor in `IN TIME 0900 VL`. An earlier time to tell of goes first; one
     note a formation. **Whoever a list may leave out (`joinedUnknown`, D4474; redesigned 24 Dec 26):** where a time goes to formations by name, any other part of that list, parted by `/`, `&`, `+`, AND or a comma,
     that opens with a word the app does not know may be a formation mistyped or renamed: `VL/UR IN TIME 0900`, `VL BFM/UR ACM IN TIME 0900`, or `VL/RU` once VL is renamed TG. The time stays the named one's, and whoever is left with
-    none is told of it. Everything unforeseen is told; only three things are quiet: a word that is no name's (`noName`: a mission of `MTYPE`, D4466, a job, WX, a duty, the crew, a day, a wave); words that run on from the name's own
-    (`VL FCP/RCP`); a remark past a comma or a + (`0900 VL, SNACKS PROVIDED`).
+    none is told of it. Quiet: a word that is no name's (`noName`: a mission, `MTYPE` or `MISSIONS`, D4466; a job; WX, SIM, LUNCH and the like; a duty, the crew, ITS; a day, a wave, a numbered place, a count of jets); words that run on from the name's own
+    (`VL FCP/RCP`: after such words a part needs one word more than they are, his mission and his men not counted); a remark past a comma or a + (`0900 VL, SNACKS PROVIDED`). Known to stay silent: a heading straight before the slip
+    (`CREW: UR/VL IN TIME 0900`), a bare number (`VL 1/3`), a slip after a name with words the app does not know (`VL RED AIR/UR BFM`), no joint (`VL UR IN TIME 0800`), a slip after the time (`VL IN TIME 0900, UR`), one past a comma with some jobs or after VL's own
+    (`0800 VL, UR TO SET UP BRIEFING ROOM`, `0900 VL TO DO WX, UR`), the names of a brief further on.
     A formation with no callsign yet is named by its wave. **One "no in-time" note a man (the second walk, 24 Dec 26; `lineNotes`, `kept`):** where a line of his own is told of, having no time or one not read, that note
     stands alone, and nobody asks whose another line's time is (`VL IN TIME 1000 CHANGED TO 0900`, `RU IN TIME TBC`); nor where a line of his own may have it (`0900 RU BRIEF CANX`).
     A line of his only about a brief is not told of, so the question stays. The answers are kept as the readings are (`keptDoubts`), and past 12 times on a line (`PAGE`) the

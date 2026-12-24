@@ -416,6 +416,25 @@ NVG, VL IN TIME 0900 => 0900 -
 VL FCP/RCP IN TIME 0900 => 0900 -
 0900 VL, SNACKS PROVIDED => 0900 -
 VL + OC IN TIME 0900 => 0900 - RU?
+@VL=12:40,RU=13:40
+VL DACT/UR IN TIME 0900 => 0900 - RU?
+0900 VL DCA AND UR => 0900 - RU?
+0800 VL, UR DACT => 0800 - RU?
+VL 2V2/UR IN TIME 0900 => 0900 - RU?
+VL LEAD/UR IN TIME 0900 => 0900 - RU?
+VL X4/UR IN TIME 0900 => 0900 - RU?
+VL/UR WAVE 1 IN TIME 0800 => 0800 - RU?
+0800 VL/UR WAVE 1 => 0800 - RU?
+VL BFM/DACT IN TIME 0900 => 0900 -
+VL SAT/AAR IN TIME 0900 => 0900 -
+VL BFM/2V2 IN TIME 0900 => 0900 -
+VL AND ENGINEERS IN TIME 0900 => 0900 -
+EARLY WAVE, VL IN TIME 0900 => 0900 -
+0900 VL TO DO WX AND SET UP ROOM => 0900 -
+0900 VL, ROOM 2 => 0900 -
+VL A/C IN TIME 0900 => 0900 -
+@VL=12:40,RU=13:40,TG=14:40
+VL DCA/RU DCA/GT IN TIME 0900 => 0900 0900 - TG?
 `, (l, want, fs) => {
       const rows = boxes(l, fs), got = inTimes(rows, fs).map(t => t == null ? '-' : hhmm(t)), who = reportingIssuesForWave(wave(rows, fs)).filter(i => i.code !== 'REPORT_ORDER').map(i => (i.msg.split(':')[0] === 'WAVE 1' ? 'WAVE' : i.msg.split(':')[0]) + (i.code === 'REPORT_UNSURE' ? '?' : '!'))
       expect([...got, ...who].join(' '), l).toBe(want)

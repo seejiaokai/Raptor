@@ -1213,13 +1213,15 @@ const lentOf=(css:readonly string[],row:readonly Tok[],rs:readonly Reading[]):[s
    a comma. A part of it with no formation's name that opens with a word the app does not know stands where a name would: a slip for one, or a name changed since the line was typed
    ("VL/UR BFM IN TIME 0900", "VL BFM/UR ACM IN TIME 0900", or "VL/RU IN TIME 0900" once VL is TG). So a shape nobody thought of is told, and only these are quiet:
      1. a word that is no name's (`noName`);
-     2. words that run on from a name's own. After them a part needs a word more than they are, his mission not counted: "VL AD/UR SEAD", not "VL FCP/RCP" or "0900 VL TO DO WX, SLIDES";
+     2. words that run on from a name's own. After them a part needs a word more than they are, his mission and his men not counted: "VL DACT/UR", "VL LEAD/UR", not "VL FCP/RCP" or "0900 VL TO DO WX, SLIDES";
      3. a remark: past a comma or a +, words the app does not know after the first, but not straight before IN TIME or the time: "0900 VL, SNACKS PROVIDED", "MAIN HALL, VL IN TIME 0900",
         not "0900 VL, UR BFM" or "VL, UR WILL BE IN BY 0900".
    The time stays the named one's; whoever has none is told of it (`doubtsOf`) */
-const LIST=/^(?:[,/+]|AND|N|PLUS)$/i, LOOSE=/^(?:[,+]|PLUS)$/i, isMission=(w:string)=>!!MTYPE[w.toUpperCase()];
+const LIST=/^(?:[,/+]|AND|N|PLUS)$/i, LOOSE=/^(?:[,+]|PLUS)$/i;
+/* the app's own missions, and those he types that its list has not (that one also colours a puck, so it is not added to) */
+const MISSIONS=/^(?:AD|DACT|DCA|OCA|CAS|SEAD|DEAD|AAR|BVR|WVR|FCF|AHC|LFE|GAT|\d+V\d+)$/i, isMission=(w:string)=>!!MTYPE[w.toUpperCase()]||MISSIONS.test(w);
 /* the men who come with a formation, and words said of them; a count of jets; a day, whole (not THUNDER, as `HEADING` would); a wave */
-const MATES=/^(?:(?:AIR)?CREWS?|PILOTS?|WSOS?|LEAD|SPARES?|PAX|SUPERVISORS?|SDO|SXO|SOF|OPS|MAINT|GROUND|DUTY|STANDBY|ITS|THEIR|X\d+|(?:MON|TUES?|WED(?:NES)?|THU(?:RS?)?|FRI|SAT(?:UR)?|SUN)(?:DAY)?|[A-Z]+\s+WAVE)(?![A-Za-z0-9])/i;
+const MATES=/^(?:(?:AIR)?CREWS?|PILOTS?|WSOS?|LEAD|WINGM[AE]N|SPARES?|PAX|STUDENTS?|INSTRUCTORS?|ENGINEERS?|SUPERVISORS?|SDO|SXO|SOF|OPS|MAINT|GROUND|DUTY|STANDBY|ITS|THEIR|X\d+|(?:MON|TUES?|WED(?:NES)?|THU(?:RS?)?|FRI|SAT(?:UR)?|SUN)(?:DAY)?|[A-Z]+\s+WAVE(?!\s*\d))(?![A-Za-z0-9])/i;   // LAST WAVE, not the UR of "VL/UR WAVE 1"
 const noName=(s:string,x:Tok)=>{const w=s.slice(x.at,x.end), on=s.slice(x.at);return USUAL.test(w)||isMission(w)||EVENTFUL.test(w)||JOB.test(on)||MATES.test(on);};
 function joinedUnknown(s:string,row:readonly Tok[],r:Reading):boolean{
   const t=r.time!, text=(x:Tok)=>s.slice(x.at,x.end), other=(x:Tok)=>x.k==='event'||(x.k==='time'&&x.end-x.at>2);   // a figure or two is a count: "VL 1 & UR 1"
@@ -1237,7 +1239,7 @@ function joinedUnknown(s:string,row:readonly Tok[],r:Reading):boolean{
     });
     let own=-1;   // the words since the last name; -1 before the first
     for(const [k,{by,xs}] of parts.entries()){
-      const name=xs.map(x=>x.k).lastIndexOf('name'), ws=xs.slice(name+1).filter(x=>x.k==='word'), w=xs.find(x=>x.k==='word'||/^CREWS?$/i.test(text(x))), more=ws.filter(x=>!isMission(text(x))).length;
+      const name=xs.map(x=>x.k).lastIndexOf('name'), ws=xs.slice(name+1).filter(x=>x.k==='word'), w=xs.find(x=>x.k==='word'||/^CREWS?$/i.test(text(x))), more=ws.filter(x=>!isMission(text(x))&&!MATES.test(text(x))).length;
       if(name<0&&w&&!noName(s,w)&&!NUMBERED.test(text(w))&&ws.length>own){
         const joint=own<0?parts[k+1]?.by??'':by; if(!LOOSE.test(joint)||(leads&&own>=0)||ws.every(x=>x===w||noName(s,x)))return true;   // the joint on the name's side
       }
