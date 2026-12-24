@@ -172,6 +172,20 @@ describe('a meeting of Hunter and Ranger, and one of ALL AVAIL and Ranger', () =
     save(r, {}, [HUNTER]); expect(rules()).toEqual(want)
     save(r, {}, [HUNTER, P]); expect(rules()).toEqual(want)
   })
+  /* (one of his own squadron stays: the meeting's own, that of the first named who stays, is owed it all the same) */
+  it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
+    ['told as it is', r => [r], []],
+    ['142, whose meeting it is, not told', r => (r.u === 'u142' ? [] : [r]), [16]],
+    ['149, whose man he is, not told', r => (r.u === 'u149' ? [] : [r]), [9, 16]],
+  ])('Ranger out of, and then into, a meeting of Hunter that also names 149’s Osprey: %s', (_what, turn, want) => {
+    const r = meeting([HUNTER, 'osp9', P]); spoil(x => (OUT.test(x.lbl) ? turn(x) : [x]))
+    save(r, {}, [HUNTER, 'osp9']); expect(rules()).toEqual(want)
+    save(r, {}, [HUNTER, 'osp9', P]); expect(rules()).toEqual(want)
+  })
+  it('Ranger out of a meeting of 149’s Osprey that also names Hunter: told in 142 too, which he did not choose', () => {
+    const r = meeting(['osp9', HUNTER, P]); spoil(x => [x, { ...x, u: 'u142' }])
+    save(r, {}, ['osp9', HUNTER]); expect(rules()).toEqual([4])
+  })
   it('Saber, 142’s own, out of a meeting that also names 149’s Osprey: told in 149 too, which he did not choose', () => {
     const r = meeting([HUNTER, 'stiff', 'osp9']); spoil(x => [x, { ...x, u: 'u149' }])
     save(r, {}, [HUNTER, 'osp9']); expect(rules()).toEqual([4])

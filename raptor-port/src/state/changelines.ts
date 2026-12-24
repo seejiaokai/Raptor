@@ -353,20 +353,23 @@ function inputLines(c: Change, warCmd: boolean, liveOf: LiveInputs): void {
       /* …on the days it is about: a man put in, the input's days as he joins it; a man taken out, its days (and its name) as
          he left it — where the same save also moved the input, he was never on the others (Astra's finding 6, 23 Dec 26) */
       /* …AND BOTH SQUADRONS HEAR IT, HIS AND THE INPUT'S (his D4514): 142's meeting of Hunter and Ranger, Ranger 149's that day. The input's
-         are those it stands in without him, by the people who STAY in it, day by day, and only on a day none of them is his own (142's
-         Cutter out of a meeting that also names 149's Osprey is 142's news alone). One the input has left altogether hears that by its
-         days' line, and no more (D4432) */
-      const standing = (x: any): Array<{ run: Run; units: string[] }> => {
+         are those it stands in without him, by the people who STAY in it, day by day. On a day one of those is his own squadron's it is the
+         meeting's OWN squadron alone, that of the first named of them (engine/inputs.ts inputUnitOf's question, of that day): 142's Cutter
+         out of a meeting of 142's Hunter that also names 149's Osprey is 142's news alone, and 149's Ranger out of it is both's. One the
+         input has left altogether hears that by its days' line, and no more (D4432) */
+      const standing = (x: any): Array<{ run: Run; units: string[]; own: string | null }> => {
         const stay = stayedIn(x, x === a ? b : a), run = runOf(spanOf(x))
         if (!stay || !run) return []
-        const units = inputSquadrons(stay), cuts = [...new Set([run[0], ...namedOf(stay).flatMap((e: any) => homeChangesOf(String(e.p), run[0], run[1]))])].sort()
-        return cuts.map((d, i) => ({ run: [d, i + 1 < cuts.length ? prevIso(cuts[i + 1]!) : run[1]] as Run, units: units.filter(u => inputHere(stay, d, u)) }))
+        const units = inputSquadrons(stay), first = namedOf(stay)[0], cuts = [...new Set([run[0], ...namedOf(stay).flatMap((e: any) => homeChangesOf(String(e.p), run[0], run[1]))])].sort()
+        return cuts.map((d, i) => ({ run: [d, i + 1 < cuts.length ? prevIso(cuts[i + 1]!) : run[1]] as Run, units: units.filter(u => inputHere(stay, d, u)), own: first ? homeUnitOf(String(first.p), d) : inputUnitOf(stay) }))
       }
       const stands = { a: inn.length ? standing(a) : [], b: out.length ? standing(b) : [] }
       const elsewhere = (p: string, x: any): Array<{ home: string; run: Run }> => (isPlaceholder(p) || !(PEOPLE as any)[p] ? [] : stands[x === a ? 'a' : 'b'].flatMap(s => {
         const cuts = [s.run[0], ...homeChangesOf(p, s.run[0], s.run[1])]
-        return cuts.flatMap((d, i) => (s.units.includes(homeUnitOf(p, d)!) ? [] : s.units.filter(u => inputTouches(a, u))
-          .map(home => ({ home, run: [d, i + 1 < cuts.length ? prevIso(cuts[i + 1]!) : s.run[1]] as Run }))))
+        return cuts.flatMap((d, i) => {
+          const mans = homeUnitOf(p, d), its = s.units.includes(mans!) ? s.units.filter(u => u === s.own && u !== mans) : s.units
+          return its.filter(u => inputTouches(a, u)).map(home => ({ home, run: [d, i + 1 < cuts.length ? prevIso(cuts[i + 1]!) : s.run[1]] as Run }))
+        })
       }))
       const his = (p: string, x: any, s: Span | null, words: string, home = about.home) => tellDays({ of: 'days', words, iid, b: x, a: x, about: { now: [p], was: [p], home }, also: elsewhere(p, x), at: { sub: p, one: 1, date: s && s.date, end: s && s.end } })
       for (const p of inn) his(p, a, sa, `${cs(p)} · ${what} ${spanWords(sa)} · added${tail}`)
