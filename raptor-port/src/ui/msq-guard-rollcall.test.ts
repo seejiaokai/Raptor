@@ -688,6 +688,9 @@ function doorSrcFiles(dir: string = SRC, out: string[] = []): string[] {
   }
   return out
 }
+/* a kit for tests that sits beside the tests that use it (ui/schedpage-testkit.tsx, main's): it takes the test runner's own
+   hooks, so it is not the app's; the check below holds that no file of the app takes one in */
+const isKit = (raw: string) => /from\s*['"]vitest['"]/.test(uncomment(raw))
 const relOf = (abs: string) => abs.slice(SRC.length + 1).split('\\').join('/')
 /* comments blanked, line breaks kept (a call in a comment is not a call) */
 const uncomment = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1')
@@ -835,11 +838,17 @@ function censusProblems(files: Record<string, string>): string[] {
   }
   return out
 }
-const allSrc = (): Record<string, string> => Object.fromEntries(doorSrcFiles().map(p => [relOf(p), readFileSync(p, 'utf8')]))
+const srcAndKits = (): Record<string, string> => Object.fromEntries(doorSrcFiles().map(p => [relOf(p), readFileSync(p, 'utf8')]))
+const allSrc = (): Record<string, string> => Object.fromEntries(Object.entries(srcAndKits()).filter(([, raw]) => !isKit(raw)))
 
 describe('R5 (b) — no file but state/store.ts reaches the page change past its door', () => {
   it('no non-test file imports setPage from state/view or calls it through a namespace of state/view (the test kit aside)', () => {
     expect(Object.entries(allSrc()).flatMap(([rel, raw]) => viewSetPageReaches(rel, raw))).toEqual([])
+  })
+  it('a kit for tests, left out of these scans, is taken in by no file of the app', () => {
+    const kits = Object.entries(srcAndKits()).filter(([, raw]) => isKit(raw)).map(([rel]) => rel.replace(SRC_EXT, ''))
+    expect(kits).toContain('ui/schedpage-testkit')
+    expect(Object.entries(allSrc()).flatMap(([rel, raw]) => importsOf(rel, uncomment(raw)).filter(im => kits.includes(im.mod)).map(im => `${rel}: ${im.mod}`))).toEqual([])
   })
   it('(the scanner\'s own check, true on any code) the scan catches a planted reach: a named import, an aliased one, a namespace call; a comment is not one', () => {
     expect(viewSetPageReaches('ui/x.tsx', "import { notify } from '../state/store'\nimport { CURPAGE, setPage } from '../state/view'")).toHaveLength(1)
