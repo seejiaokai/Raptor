@@ -88,8 +88,8 @@ function pinnedOf(el: Element, within: HTMLElement | null): HTMLElement | null {
 }
 /** THE SIGHT A SCROLLER GIVES: from under everything pinned at its top to its foot. Found by what lies there, never by name: round two's
  *  06A found Admin's strip covering the box when only the top bar was counted. Never counted: the card's own menu (still open under it),
- *  whatever holds the box, and, where the scroller moves the form whole, the form itself */
-function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTMLElement | null): { top: number; foot: number } {
+ *  whatever holds the box, and, where the scroller moves the form whole (`whole`), the form itself */
+function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTMLElement | null): { top: number; foot: number; whole: boolean } {
   const own = sc instanceof HTMLElement ? sc : null, r = own ? own.getBoundingClientRect() : null
   const head = own && r ? r.top + own.clientTop : 0, high = own ? own.clientHeight : window.innerHeight
   const whole = !own || (own !== form && own.contains(form))
@@ -118,7 +118,7 @@ function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTML
   /* WHAT IS STUCK TO A BOX'S FOOT COVERS IT TOO (24 Dec 26): Remarks brought "10 above the foot" stood behind Delete / Cancel / Save. How much
      is asked of kbscroll.ts keptClear, never measured again here: the keyboard's lift goes by the same answer, so the two can never put one
      box in two places. The page keeps its whole foot */
-  return { top: bottom, foot: head + high - (own ? keptClear(own).bottom : 0) }
+  return { top: bottom, foot: head + high - (own ? keptClear(own).bottom : 0), whole }
 }
 /** the box brought into sight, only where it is out of it, by each scroller round it in turn. A form the scroller moves whole: its top
  *  just under everything pinned (06A), and the box itself where the form is too tall. A form that holds the scroller, or is it: the box,
@@ -126,11 +126,11 @@ function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTML
 function bringIntoView(form: HTMLElement, box: HTMLElement, ignore: HTMLElement | null): void {
   for (const sc of scrollersOf(box)) {
     const own = sc instanceof HTMLElement ? sc : null
-    const { top, foot } = sightOf(sc, form, box, ignore), aim = top + 10
+    const { top, foot, whole } = sightOf(sc, form, box, ignore), aim = top + 10
     const b = box.getBoundingClientRect()
     if (b.top >= top && b.bottom <= foot) continue
     let dy: number
-    if (!own || (own !== form && own.contains(form))) {
+    if (whole) {
       dy = form.getBoundingClientRect().top - aim
       if (b.bottom - dy > foot) dy = b.top - aim
     } else dy = b.top < top ? b.top - aim : Math.min(b.bottom - foot + 10, b.top - aim)
