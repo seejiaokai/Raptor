@@ -651,6 +651,7 @@ with its wire broken (`*.wire.test.ts(x)`, beside the module it holds): `src/ui/
 refuses the whole swap; only a scheduler's hand), `src/engine/inputown.wire.test.ts` (the swap moves the holding on),
 `src/engine/inputs.wire.test.ts` (a cancelled or information-only input at the rules' own gate),
 `src/engine/inputs-frozenmatch.wire.test.ts` (one man split out on a published day is one change),
+`src/engine/cutinputsign.test.ts` (24 Dec 26: the four sign-off names and a man cut out of a shared input — his part changed clears them),
 `src/engine/canonical.wire.test.ts` (an input's row's people as one list place), `src/leavewar/sync.wire.test.ts` (a named
 person and a cancelled input against the ALL AVAIL crowd), `src/ui/inputedit.wire.test.tsx` (a member's hand-over refused
 at the window's own save), `src/ui/topbits.wire.test.tsx` (an access request and a bug report before the bell's list —

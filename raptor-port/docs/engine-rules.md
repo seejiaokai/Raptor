@@ -3516,6 +3516,14 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   edited request's times, a Quals or posting change, a filing — takes the four down; putting it back restores them
   (AM11). This REPLACES D45's signature half (the OIL key still omits membership; `pd` carries it). A draft day's
   `pd` is ''.
+- **A man cut out of a shared input is bound with it (D103, D178; `[ASTRA-LOOK-BACK-FAULTS]` R2-1, 24 Dec 26).** His own
+  record is folded into the shared input's one change, so that change's "as it stands" side (`publish.ts inputAxes`,
+  `nowKey`) also holds what his record says (`inpDetailKey`) and where it stands (`placeOf`), for each man cut out,
+  sorted. So his part changed, deleted, moved off the day or rejected takes the four down, and put back restores them.
+  Left out: his record's id (a leave filed again under a new one, saying the same, is no change) and the raw filing mark
+  (a change of week can clear it). The record comes from the day's own live list (`frozenInputMatch`, `cut`), so one that
+  is another squadron's by that day is not in it. The count stays one, and an input with nobody cut out of it keeps its
+  fingerprint. Pinned by `engine/cutinputsign.test.ts`.
 - **An input's OIL answer is left out of the signature's OIL key (D2800, D2801 — 27 Nov 26, `[OIL-LATER-PASSES-ON]`).**
   `oilev.ts oilSignKey` reads every answer as unanswered, so on a day not yet published an answer — from the sign-off
   list, the input's own "OIL?" sign or a bell line — leaves the names already signed; every other part of an input
