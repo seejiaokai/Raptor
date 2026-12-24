@@ -2237,3 +2237,64 @@ afterAll(() => { note(`COST ${COST.looks} looks, ${Math.round(COST.ms)} ms`) })
 export const lookNow = (): void => { if (X) compare(X, 'seen when looked at') }
 ```
 
+### Chat 569's probe for point 9: zzseat2c.test.ts
+
+```ts
+// @vitest-environment jsdom
+import { appendFileSync } from 'node:fs'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { useMsqWorld, signInAs, moveMan } from '../test-support/msq-world'
+import { settleWorld } from '../test-support/world'
+import { DAYS } from './data'
+import { INPUTS, idsOf, placeOf, inputBelongs } from './inputs'
+import { SCHED, dayPendingItems, dayApproved, daySigned, signMissing, signShown } from './publish'
+import { stashClear } from './weekstash'
+import { CURWEEK } from './waves'
+import { commitSetDayApproved } from '../state/sched-commit'
+import { loadWeek, switchUnit } from '../state/store'
+import { setPage, setBoardDay } from '../state/view'
+import { setSign } from './publish'
+import { commitInput, draftOf, setInpField } from '../ui/inputedit'
+import { accCtl } from '../ui/html'
+import { routeClick } from '../ui/interactions'
+
+useMsqWorld()
+const W1 = '13/07/2026', TUE = 1, THU = 3
+const DSNAP = JSON.stringify(DAYS)
+beforeEach(() => {
+  if (CURWEEK !== W1) loadWeek(W1)
+  DAYS.length = 0; JSON.parse(DSNAP).forEach((d: any) => DAYS.push(d))
+  Object.assign(SCHED, { pending: {}, changes: {}, added: {}, als: [], al: 0, dayOK: {}, sign: {}, orig: {}, cur: {}, signBind: {}, drafts: {}, curDraft: {}, retired: {}, correcting: {} })
+  stashClear(); settleWorld()
+})
+const say = (...a: any[]) => appendFileSync('D:/raptor-work/569/r2-c.txt', a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + String.fromCharCode(10))
+const mark = 'Exercise X', HEX = 'rocky'
+const mine = () => INPUTS.filter((r: any) => String(r.remarks || '').startsWith(mark)) as any[]
+const own = () => mine().find(r => idsOf(r).length === 1 && String(idsOf(r)[0]) === HEX)
+const signs = (d: number) => { for (const [r, w] of [['cur', 'ignite'], ['sked', 'bane'], ['plan', 'stiff'], ['appr', 'pump']]) setSign(d, r, w) }
+const press = (dest: string, r: any, d: number) => {
+  const box = document.createElement('div'); box.innerHTML = accCtl(d, r)
+  const b = box.querySelector(`[data-acc="${dest}"]`); expect(b, 'button ' + dest).toBeTruthy()
+  document.body.append(box)
+  try { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) } finally { box.remove() }
+}
+const go = (u: 'u142' | 'u149', d: number) => { signInAs(u === 'u149' ? 'kestrel' : 'saber'); switchUnit(u); setPage('editsched'); setBoardDay(d) }
+describe('149 reads his Thursday; 142 moves his part (its first day is 142\'s)', () => {
+  for (const people of [[HEX], [HEX, 'bane'], ['bane', HEX]]) for (const cut of people.length > 1 ? [true, false] : [false]) it(`${people} cut ${cut}`, () => {
+    go('u142', TUE)
+    expect(commitInput(null, draftOf({ person: people[0], type: 'OD', date: 'Jul 14', endDate: 'Jul 16', yr: 2026, allday: true, remarks: mark }), people)).toBe(true)
+    expect(moveMan(HEX, 'u149')).toMatchObject({ ok: true })
+    go('u149', THU)
+    signs(THU); if (!daySigned(THU)) { say('will not sign', signMissing(THU)); return }
+    commitSetDayApproved(THU, true); if (!dayApproved(THU)) { say('not published'); return }
+    if (cut) { go('u142', TUE); expect(setInpField(mine()[0], 'rmks', `${mark} own`, HEX)).toBe(true); go('u149', THU) }
+    signs(THU)
+    const t = () => mine().find(r => idsOf(r).map(String).includes(HEX))
+    say(String(people), 'cut', cut, 'on 149 Thu', inputBelongs(t(), 'u149', '2026-07-16'), 'signed', daySigned(THU), 'pend', dayPendingItems(THU).length, 'place', placeOf(t()))
+    go('u142', TUE); press('x', t(), TUE); go('u149', THU)
+    say('   rejected by 142: place', placeOf(t()), 'names', signShown(THU).cur !== '', 'pend', dayPendingItems(THU).length)
+    go('u142', TUE); press('g', t(), TUE); go('u149', THU)
+    say('   -> Ground by 142: place', placeOf(t()), 'names', signShown(THU).cur !== '', 'pend', dayPendingItems(THU).length)
+  })
+})
+```
