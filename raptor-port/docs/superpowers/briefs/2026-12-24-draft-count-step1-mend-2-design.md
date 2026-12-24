@@ -885,7 +885,7 @@ gives up); 40 callsigns as the box saves them on 40 in-times 14.7 ms (12.0 as bu
 1. **2A is for old words typed again BELOW the line, and stays so.** The design says it in §1.3 and does not list the cost: typed again
    above, the two tests decide as built. `TANKER 0900, HELO 1000, JET 1100`, all given TBC, `JET 1100` typed again at the top, is 5 where a
    person would say 4; seven lines, 11 for 7. The app adds a traffic line and an in-time at the foot of the list, and traffic lines cannot
-   be dragged, so it takes an in-time typed again and then dragged up over the others. The question put to him was the line typed again at
+   be dragged, so it takes an in-time typed again and then dragged up over the others, and one that names no formation (`VL`, `RU`, `ST` so changed are 4, right). The question put to him was the line typed again at
    the foot. Limit 14.
 2. **Limit 8's other shape:** where a line given words also stands twice, a line typed over by a copy of it is one removed and one added:
    `ST, ST, HELO 0620, TANKER 0740` made `ST WX, ST, HELO 0620 WX, ST` is 4, as built, where 3 is also right.
