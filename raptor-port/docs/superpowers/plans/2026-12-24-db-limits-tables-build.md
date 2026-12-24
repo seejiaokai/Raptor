@@ -185,6 +185,8 @@ The findings, with their proofs: `D:/raptor-work/580/reads/tables/out/security.m
 4. **His approvals and his file are looked at once more after the window has closed (E1, F4),** before a removal closes its journal and before `DONE`: `STOPPED FIRST_LOOK_CHANGED`. The same word again ends `DONE` and sends nothing twice.
 5. **A step sent before and now refused stays "sent", with that answer, until its name is read (F5).** Not known: `STOPPED FORM`; the next making finds it made, or, 10 minutes on, refused. It is never sent again (D4100).
 
+**Tests.** Each finding's proof stands in the `limits-tables…` files, red before its mend; 40 take-outs, each seen red. What a standing test used to say and says now: a making refused with no code was "refused", and is "not known" (T3, S11, P6); a second thing beside an id on record was recorded and deleted, and is left and told (R3, R3a, P10); a step refused at its only sending was cleared with what stood there, and only one sent before is (R7, R17); a step sent again is marked so (J7).
+
 **What stays open.**
 - After a lost answer only the name can tell, so the agent looks at the tables with him before a removal is then used. Nobody makes anything under these names by hand while a journal stands.
 - The note can say `OK` while the line gives the reason, if the stop trips during the closing, as `bind` and `signin` do (F3).
