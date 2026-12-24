@@ -8,7 +8,7 @@ import {userRows} from './limits-live-standin.mjs'
 import {firstSettings,fingerprint} from './limits-lib.mjs'
 import {liveIO,lookVerdict} from './limits-live.mjs'
 import {code,moment,pinOf,setMark,today,world} from './limits-looks.test.mjs'
-import {whole} from './limits-first-look-list.test.mjs'
+import {typedRun as whole} from './limits-first-look-list.test.mjs'
 
 const who={UserId:id(10),OrganizationId:id(7)},place={TenantId:id(2),EnvironmentId:id(1),OrganizationId:id(7)}
 // The binding that a good bind saved for this file and these people, a second before the day of these tests.

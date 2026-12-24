@@ -1050,3 +1050,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 Met again 15 Dec 26 (chat 402, [DB-LIMITS-TEST] — ruling numbers, not chat numbers): it searched every pushed branch for D4052, found it free and recorded his ruling there; the unhobble-audit chat had already claimed D4052–D4059 but not yet pushed, and its message arrived minutes later; three other chats sent range claims the same hour (D4060–D4069, D4070–D4079), two of them overlapping each other. Renumbered D4052 → D4080 (D78), declared to the docs guard. The same guard fits both counters: before taking a ruling number, message the live chats (ListAgents) with the range you will take, and wait one short beat for a clash, rather than reading only what is pushed.
 **Suggested improvement:** The two guards proposed in the lines above: the chat's folder made first, with a create that refuses if it exists; a message to the live chats before a ruling number is taken.
 **Principle:** Reading what is already published cannot show a claim made a minute ago; the claim itself has to be the thing that others collide with.
+
+### Observation 1641: Stopping a background test run leaves its workers running, and its results are not to be trusted
+
+**Status:** OPEN
+**Date:** 24 Dec 26
+**Session context:** a long test run held the PC lock; another chat asked for its turn, so the run was stopped from the chat (numbered past every other open branch).
+**Skill:** New skill candidate: long-test-runs
+**Type:** open-source
+**Phase/Area:** Stopping a run that was started in the background
+
+**Issue:** Stopping the background task ended the command and let the lock go, but the script behind it and its test processes carried on for minutes without the lock. The stop also took away the browsers of the files then running, so four files failed as if the program had broken ("Target crashed").
+**Suggested improvement:** After stopping a run: list the processes it started, stop that tree by process id, confirm none is left, and only then tell another chat that the machine is free. Treat every file that was running at that moment as not run, and run it again by itself. Better: have the launcher end its whole process tree when it is stopped.
+**Principle:** Stopping the starter does not stop what it started. A result from the moment of a stop is no result.

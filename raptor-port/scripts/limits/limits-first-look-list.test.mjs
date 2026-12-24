@@ -71,7 +71,7 @@ function typedCommand() {
 // made-up servers. The event is fired straight after reading number `at`.
 // D4522. A look (`run`) brings its typed words, its own world and its day; the rest is the first look's
 // (limits-looks-run.test.mjs, limits-looks-list.test.mjs).
-export async function whole(fire,at=0,base,run) {
+async function whole(fire,at=0,base,run) {
   const w=run?run.world():world(),{replies}=w,disk={store:w.store,readPrivate:w.readPrivate},lines=[],said=[],trace=[],on={},heard={}
   const process={argv:['node','test',...(run?.words??['first-look'])]},realNow=Date.now,realTimeout=globalThis.setTimeout
   const s={w,on,heard,phase:'opening',shut:false,ahead:0,broken:{}}
@@ -261,6 +261,8 @@ export async function whole(fire,at=0,base,run) {
   const notes=w.store.entries('looks').flat()
   return {lines,exit:process.exitCode,trace:[...trace],fired,tripped:s.stop?.failed(),notes:notes.map(note=>note.code),...(run?{said,s,w,note:notes.at(-1)}:{})}
 }
+// Under a name of its own: an older test file borrows this one and gives out `whole` itself.
+export {whole as typedRun}
 const told=(table,name,...said)=>table[name]?void table[name](...said):false
 export const over=(s,report,change={})=>{
   if(!s.on.requestfailed) return false

@@ -12,7 +12,7 @@ import {id} from './fixtures.mjs'
 import {fingerprint} from './limits-lib.mjs'
 import {moment,setMark,today} from './limits-looks.test.mjs'
 import {runs} from './limits-looks-run.test.mjs'
-import {agrees,events,whole} from './limits-first-look-list.test.mjs'
+import {agrees,events,typedRun as whole} from './limits-first-look-list.test.mjs'
 
 const nothing=()=>{}
 const last=(trace,which)=>trace.findLastIndex(which)+1

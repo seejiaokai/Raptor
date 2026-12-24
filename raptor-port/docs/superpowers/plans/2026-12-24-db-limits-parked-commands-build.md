@@ -193,7 +193,7 @@ The printer cannot tell a look from the old `bind` by its word, so put a flag in
 
 ---
 
-## As built (chat 574, 24 Dec 26): parts 1 and 2, and what the builder settled
+## As built (chats 574 and 576, 24 Dec 26): parts 1 to 4, and what the builder settled
 
 For the four readers. Each is the builder's own decision where the order was silent.
 1. **An old build folder counts as "made".** Point 21 names what is only on his PC: the sign-in folders, the tools folder and the Windows sign-in entry. The practice app's build is not in that list, so it still shuts the looks. Stricter, and it cannot exist before the accounts are bound.
@@ -201,8 +201,13 @@ For the four readers. Each is the builder's own decision where the order was sil
 3. **The kept base values are replaced, not refused, if the same store is held twice.** Only the newest hold's own release ends it. One program types one command, so it is a test's case.
 4. **The outer `try … finally` stands round the whole rest of `command`,** whose lines keep their old indentation, so that the change shows only what changed. The checker ties `liveIO` and the kit's runner to the function named `command`, so its body could not move into a second function.
 5. **The names in his mark's `words`** may be fewer than the design's, never others: the host can take one back by itself.
-6. **Drafted for part 3, not yet built:** the formula of a binding's settings is exported beside `validate` and `base`, not written twice; and an id of his file that is the database's own id for something else (a mistyped hosting app) ends `BINDING_MISMATCH A`, the note's last word `user`, saving nothing. The design's table had no row for it: without one, the saved binding would never fit his file again.
+6. **Built in part 3:** the formula of a binding's settings is exported beside `validate` and `base`, not written twice; and an id of his file that is the database's own id for something else (a mistyped hosting app) ends `BINDING_MISMATCH A`, the note's last word `user`, saving nothing. The design's table had no row for it: without one, the saved binding would never fit his file again.
 
-Approved entries renewed so far: `readPolicy`, `proofHosts`, the import of `limits-local.mjs` (new), `mayLook` (new). Tests that turned: those the order names. **Two more had their cut moved, not what they expect,** because they read the program's text by its shape: `astra1-fix6read-412` (the end of `command` now has the outer `finally`) and K2 of `limits-first-look-kinds` (its table now ends at `mayLook`, not at `createGuard`). The order had not named them; D4303 wants them told.
+7. **A refusal that the browser would not take** is kept with what the closing finds, whenever in the run it was. A first look prints `DONE`, then `FAILED INTERNAL`. A look prints `FAILED INTERNAL` alone beside a note that says `OK`, and saves nothing: the second table's result for a window that will not close. It costs him one more run, never a wrong record.
+8. **A change of his file while the window is open** can end `BINDING_MISMATCH A` with no word in the note, as in the first look. A real mismatch always has its words beside it.
+9. **The list for the looks** is a file of its own (`limits-looks-list.test.mjs`): the first look's 50 events and six that only a look has, after every reading of the five runs of the sitting, in 23 part files. His marks are read last of all. For the pin, the binding and what is made, the last moment that counts is that file's own last reading, a few readings earlier, with no wait between.
+10. **What each new check is for was tried:** every one of them was taken out in turn, in memory only, and a named test went red. The first try showed one that no test held (the place is judged before the list of users is asked for), and it has its test now (Z7a).
 
-**For part 3:** the first of those two runs the command's own closing piece by itself, with few names. The drafted `else if(look&&!refused) finish()` stands in that piece, so the test will need the name `look` (undefined) added to what it hands in.
+Approved entries renewed: `readPolicy` (parts 1 and 3), `proofHosts`, `createGuard / leave`, `browserSource`, the import of `limits-local.mjs` (new), `mayLook` (new). None outside the table changed. Tests that turned: those the order names. **Two more had their cut moved, not what they expect,** because they read the program's text by its shape: `astra1-fix6read-412` (the end of `command` now has the outer `finally`) and K2 of `limits-first-look-kinds` (its table now ends at `mayLook`, not at `createGuard`). The order had not named them; D4303 wants them told.
+
+**In part 3** the first of those two also got the name `look` (none) handed in, because the command's closing piece, which it runs by itself, now names it. "V6 the binding is written in one place" now expects two places, as the order says: the old command, and a look's last act. It also counts the three lines that write `base`. No other existing test was changed; the first look's list lends its made-up run to the looks, its fifty rows as they were.

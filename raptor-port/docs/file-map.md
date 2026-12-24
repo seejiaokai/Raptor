@@ -23,12 +23,19 @@
 | File in `scripts/limits/` | What it does |
 |---|---|
 | `limits-first-look-verdict.test.mjs` | Checks the end of a first look without a browser: his approvals read last, nothing between the last wait and the note, and every trip printed, also after `DONE`. |
-| `limits-first-look-list.test.mjs` | Holds the list of 47 events that can still turn `DONE` into a stop, and the made-up run they are fired in. By itself it checks that the parts hold every row once. |
+| `limits-first-look-list.test.mjs` | Holds the list of 50 events that can still turn `DONE` into a stop, and the made-up run they are fired in. By itself it checks that the parts hold every row once. |
 | `limits-first-look-list-1.test.mjs` | Fires the list's rows 1, 11, 21 and so on after every reading of a first look. |
 | `limits-first-look-list-2.test.mjs` | The same for rows 2, 12, 22 and so on. |
 | `limits-first-look-list-3.test.mjs` | The same for rows 3, 13, 23 and so on. |
 | `limits-first-look-list-4.test.mjs` | The same for rows 4, 14, 24 and so on. |
 | `limits-first-look-list-5.test.mjs` | The same for rows 5, 15, 25 and so on. |
+| `limits-looks.test.mjs` | Checks what stands before a look's window (`bind`, `signin B`, `signin C`): his mark, the one table, the base values kept for one run, and the typed words. Lends its made-up approvals to the others. |
+| `limits-looks-verdict.test.mjs` | Checks what a look's answers mean, row by row, and what the stop, the note, his sentence and the disk do with them. |
+| `limits-looks-run.test.mjs` | Types each look whole, behind the made-up browser: what he sees, the note, and what is on file after every end, a value typed wrong and put right among them. |
+| `limits-looks-window.test.mjs` | Types each look in a real browser on stand-in servers: one window, the sign-in, and exactly the questions it may ask. |
+| `limits-looks-others.test.mjs` | Checks that every other window of the member and the third account still asks for the record from before the third account. |
+| `limits-looks-list.test.mjs` | Holds the rules of the looks' list: the first look's 50 events and six of a look's own, fired after every reading. By itself it checks that the parts hold every row once. |
+| `limits-looks-list-<run>-<n>.test.mjs` (23 files) | Fire those rows in the runs `before`, `saving` and `comparing` (5 parts each), `signinB` and `signinC` (4 each). |
 | `astra1-redesign-528.test.mjs` | Checks the whole command when an approval changes, a refused file finishes or the stop's line is lost. Two accepted faults stand as to do. |
 | `astra2-redesign-528.test.mjs` | Checks the same through the visit, and the five page moves. Two accepted faults stand as to do. |
 | `security-redesign-528.test.mjs` | Checks when a page that the stop opened counts as a lost answer. One accepted fault stands as to do. |
