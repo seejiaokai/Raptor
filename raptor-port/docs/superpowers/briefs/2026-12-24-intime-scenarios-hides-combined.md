@@ -40,3 +40,26 @@ Both designers were fresh Opus on high, blind to each other (Astra out of allowa
 
 ## Not findings
 A missing issues bar on View-only where the three notes were the day's only issues (D4476) · a look back with fewer warnings than the version had (D4476 over D187) · `VL TO DO WX IN TIME 0900` with no comma is VL's · a name beside another's in-time counts (D504) · anything only in data already stored (D56) · a scheduler who is no admin (D785).
+
+## The lessons of the order's §7.11, checked once (D4057); each walker is given its own
+| Lesson | Where it is covered |
+|---|---|
+| 1 states × readings | W1 (the roll-call table of the evidence sheet, "Added on 24 Dec 26") |
+| 2, 20, 26 drags fast and slow, what the finger holds | W4: H43, K39 |
+| 3, 28, 30 after each press, what tells him; the tap pictured at the lift | W2: H3, K15 |
+| 4, 12, 19 windows over a working page, opened from every page, closed each way | W1: H1, H41, K13, K37 |
+| 5, 6, 7, 21 the phone's own keyboard, scrolling and touch | H44, H45, K43 to K45: his iPhone |
+| 8 the approved drawings | W6 and H3, H5, H8, H35 beside `hide-*`, `ask-*`, `view-*`, `whether-*`, `many-*` |
+| 9 lists, heading against figures | W1: H14, K1 |
+| 10 a page hidden and shown again | W2: H4, H26 (hide on one page, open the other) |
+| 14 the keyboard's walk | W2: H23, K24; the ✕ and the arrow reached and pressed by the keys, added here |
+| 15, 24, 31 bars, the top bar, a page fitted to the screen | cannot apply: nothing pinned, no bar and no page height changed |
+| 16 after a warning at a box: tap away, tap afresh, type the figure it shows | W4: K27; `RU IN TIME TBC`, then 09:00 as the note says, added here |
+| 17, 27 a press that changes what stands beside it | W2: K15 (the lines move up as the red text goes: is the next ✕ under the finger?) |
+| 18 print and download | W4: H42, K38 |
+| 22, 33 what is drawn, and each line read as its reader | every part; W1 for the member |
+| 23, 32 the ruled window; both sides of an open reading | W1: H10, K14; "Pictured, never passed", above |
+| 23b two boxes side by side level | W6: H37, K32 |
+| 25 made in every place it can be put | W2: H17; W4: H37, H38 (BB, AVALON, SC) |
+| 11, 13 zoom and pinch | W6: the board's phone desktop layout, one picture of the red text pinched out; else cannot apply |
+| 29 past midnight with the page open | cannot apply: nothing here reads today's date |
