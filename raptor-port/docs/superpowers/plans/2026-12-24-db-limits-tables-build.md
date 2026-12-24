@@ -1,6 +1,6 @@
 # Making and removing the three practice tables: the build order — [DB-LIMITS-TEST] (chat 565, 24 Dec 26)
 
-**On paper. Nothing is built before his yes to the design's section 6 (D4310).** Both lists of the design (1 and 1b) are built and read together; the second runs only after he is asked (D4523). It stands on `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-tables-design.md`.
+**His yes: 24 Dec 26 (D4526); parts 2 to 6 wait until he has been told what the shorter version he answered left out.** They are built in a folder and on a branch of their own (`claude/db-limits-tables-578`, `D:/raptor-work/578/build`), so that his sitting runs only code the four have read. Both lists of the design (1 and 1b) are built and read together; the second runs only after he is asked (D4523). It stands on `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-tables-design.md`.
 
 ---
 
