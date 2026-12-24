@@ -145,7 +145,7 @@ own guess for its list was about 40 hours in all.
 
 ## The order — two rounds (his yes, D4033, 14 Dec 26)
 
-Since 24 Dec 2026 a small saving test, an early part of C1 and C3, runs before N1 [D4535]. Since 20 Dec 2026, N1, the speed trial, runs first in round 1 instead of in round 2, straight after his sitting for the test's first look [D4305].
+Since 24 Dec 2026 a small saving test, an early part of C1 and C3, runs before N1 [D4535]: one practice page that he presses himself [D4536]. Since 20 Dec 2026, N1, the speed trial, runs first in round 1 instead of in round 2, straight after his sitting for the test's first look [D4305].
 
 **The figures N1 waits for are in (chat 498, 20 Dec 26; its host's estimates, not his numbers; the app's own side only, in the browser's store):** try both shapes. The whole record each save: about 9.2 KB a day version, 13.9 MB a week, 69 MB over the five tracked weeks. Only the changed boxes: about 0.23 KB, 0.41 MB, 2.0 MB. Both at 300 schedule saves and 40 input saves a weekday. A save gains at most about 1.2 ms on a PC, about 10 ms at phone speed (two rounds only); opening a week gains nothing, save the whole-record shape at phone speed, not settled. Left for N1 alone: the database's own time, and the store-wide number in the order saves land, kept over a reload, never given twice. Peak to try: 10 saves a second over two squadrons, 20 as stress. On branch `claude/draft-count-handover-360`: `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-step0-speed.md`, its last part; the busy week and harness, `raptor-port/scripts/handpass/draft-count-speed.mjs`.
 

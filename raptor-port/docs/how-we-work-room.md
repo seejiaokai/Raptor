@@ -47,7 +47,7 @@ never needs his yes.
 | Held: the "N new" count on a draft day's heading (`claude/draft-count-handover-360`) | 500 |
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
-| §The platform and the database | 28,000 |
+| §The platform and the database | 29,300 |
 | §Readers and checks | 7,800 |
 | §Order of work | 19,500 |
 

@@ -1,6 +1,6 @@
 # The small saving test, version 2: one practice page — [DB-LIMITS-TEST] (for chat 580, 24 Dec 26)
 
-**On paper; nothing built, nothing run.** Version 1 (`save-test-design.md`) was read by a fresh Opus and a fresh Fable, blind (read 1 in `2026-12-24-db-limits-save-test-reads.md`, read 2 in `2026-12-24-db-limits-save-test-reads.md`); the app library was run on this PC against a made-up host (`lib-report.md`). The host's eight decisions are taken, and every point of a third fresh reader (read 3 in `2026-12-24-db-limits-save-test-reads.md`). [F] = read in a page, in code, or shown by the library check; [I] = my inference. Next: he is asked (section 9); then it is built.
+**His yes: "A", 24 Dec 26, about 16:56 (D4536); being built since.** On paper when he was asked. Version 1 (`save-test-design.md`) was read by a fresh Opus and a fresh Fable, blind (read 1 in `2026-12-24-db-limits-save-test-reads.md`, read 2 in `2026-12-24-db-limits-save-test-reads.md`); the app library was run on this PC against a made-up host (`lib-report.md`). The host's eight decisions are taken, and every point of a third fresh reader (read 3 in `2026-12-24-db-limits-save-test-reads.md`). [F] = read in a page, in code, or shown by the library check; [I] = my inference. Next: he is asked (section 9); then it is built.
 
 ## The answer
 1. **The practice page is the whole test.** The signed-in window's half is gone, and with it every loosening of the safety stop. What lands through the page has passed the app library, Microsoft's player and the database, which is the only way Raptor could save.
@@ -161,7 +161,7 @@ A run that stopped early is not carried on: after Remove, a new run number, with
 - **Rows:** 18,608, or 19,638 with every spare, under a cap of 20,000. Only 362 are left and the new saves make more: counted again, and he is told if it is clearly more.
 - **If the page shows no way that works,** he is asked before the trial runs (D4535).
 
-**For the host to put right, D4535's readings:** that this test runs only after the tables are made (the tool's set-up and the blank page come before; the saves do not); and that its first step shows a wrong destination, a save and a refusal (here the first is shown by test, saves 1 and 2 show the others). D4041's "behind the safety stops" does not hold for this page: his yes sets it aside for this page only. D4520, D4526 and D4529 are not loosened.
+**For the host to put right, D4535's readings:** that this test runs only after the tables are made (the tool's set-up and the blank page come before; the saves do not); and that its first step shows a wrong destination, a save and a refusal (here the first is shown by test, saves 1 and 2 show the others). D4041's "behind the safety stops" does not hold for this page: his yes sets it aside for this page and the tool that sets it up (D4536). D4520, D4526 and D4529 are not loosened.
 
 **Not checked:** anything live; whether `init` makes an app entry; whether the tool's old sign-in stands; what the player does to a body, an id, an action or a 412; whether the page may reach its own server; whether the database keeps the id of a nested row; every hour, minute and date. Section 5's list of taps needs a proper roll-call before any design leans on it.
 
@@ -179,4 +179,4 @@ A run that stopped early is not carried on: after Remove, a new run number, with
 > **A (recommended): yes.** If it works, the speed trial uses it. If not, I ask again.
 > **B: no.** The speed trial waits.
 
-This is the only thing I am asking now.
+Asked as Question 4, in plainer words: `../briefs/2026-12-24-db-limits-save-test-reads.md`, the end. Answered A (D4536).
