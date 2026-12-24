@@ -435,7 +435,8 @@ const wrongs=[['a column left out','columnList','talon_event',v=>v.filter(x=>x.L
   ['a link that deletes on','linkList','talon_item',v=>v.map(x=>({...x,CascadeConfiguration:{Delete:'Cascade'}})),'talon_item talon_item_day link'],
   ['a running number that was made and is not there','columnList','talon_event',v=>v.filter(x=>x.LogicalName!=='talon_serial'),'talon_event talon_serial missing'],
   ['a table that is not listed','tableList',undefined,v=>v.filter(x=>x.LogicalName!=='talon_item'),'talon_item missing'],
-  ['another ownership','tableList',undefined,v=>v.map(x=>x.LogicalName==='talon_day'?{...x,OwnershipType:'UserOwned'}:x),'talon_day ownership']]
+  ['another ownership','tableList',undefined,v=>v.map(x=>x.LogicalName==='talon_day'?{...x,OwnershipType:'UserOwned'}:x),'talon_day ownership'],
+  ['another set name','tableList',undefined,v=>v.map(x=>x.LogicalName==='talon_day'?{...x,EntitySetName:'talon_daies'}:x),'talon_day set name']]
 test('P18 the comparison fails: FAILED TABLE_MISMATCH, all made, the note in fixed words; a read corrected later ends it',async()=>{
   for(const [name,list,table,change,word] of wrongs) {
     const m=new Microsoft(),x=await m.run('make',{at:{read:(key,{logical,value})=>key===list&&logical===table&&m.arrived.length===8&&m.trail.lastIndexOf('organisation')>m.trail.indexOf('step 8')?change(value):undefined}})
@@ -449,7 +450,9 @@ test('P18 the comparison fails: FAILED TABLE_MISMATCH, all made, the note in fix
   assert.deepEqual([x.said,x.told.slice(3)],[done,['talon_day change log off','talon_day change tracking on','talon_day extra column','talon_item change log off','talon_item change tracking on','talon_event change log off','talon_event change tracking on']])
   // No text of theirs is written, only names in the form of ours.
   const odd=new Microsoft(),y=await odd.run('make',{at:{read:(key,{value})=>key==='tableList'?value.map(z=>({...z,EntitySetName:'someone@example.invalid'})):undefined}})
-  assert.deepEqual([y.said,y.notes.map(z=>z.address)],[done,[null,null,null]])
+  assert.deepEqual([y.said,y.told.slice(-3)],[failed('TABLE_MISMATCH'),['talon_day set name','talon_item set name','talon_event set name']])
+  assert.equal(JSON.stringify([y.said,y.told,y.notes]).includes('someone'),false)
+  assert.deepEqual(y.notes.filter(z=>'address' in z&&z.address!==undefined).map(z=>z.address),[null,null,null])
 })
 test('P19 a made thing that is gone: FAILED TABLE_MISMATCH, and nothing is sent after it',async()=>{
   for(const n of [1,2,3]) {

@@ -153,3 +153,25 @@ Two lines of part 1 were refused by the text checker, and no standing test had s
 7. **The door is `tableRead(name,slots)` of `browserSource`.** The program's side (`limits-live.mjs`) does not hand it on yet: parts 5 and 6 do.
 
 Approved entries renewed: the three the table names for part 3. Every new check was taken out in turn (`D:/raptor-work/580/mutants3.mjs`): 34, and a named test went red each time.
+
+## As built (parts 4 to 6, the rehearsal and its mend, chat 580, 24 Dec 26): what the builders settled
+
+**Part 4, the instruction path.** New: `limits-tables-step-window` and `limits-tables-step-slow-window`.
+1. The door is `tableStep`: a make of the list in his mark, or a delete by an id the journal holds. "Sent" is written after every check and just before the page is asked; the journal is compared once more as the request leaves (`FIRST_LOOK_CHANGED`).
+2. An instruction has 5 minutes for its answer, a tables read 60 seconds; `WhoAmI` keeps its 30.
+3. Codes: unsent at the wire `FAILED REQUEST`; a wrong or repeated order `REQUEST`; a wrong step `STATE_MISMATCH`; an id not recorded `TARGET`; not the admin `ACCOUNT`; past 45 minutes `FORM`; the window closed before sending `INTERRUPTED`; closed while an instruction is out, `{status:undefined}`, and the next read ends the run.
+4. **The stop does not hold the order of the deletes, nor the 15-minute rule: the run does.**
+5. The window's closed list of doors (`limits-guard.test.mjs`, 6a9) names `tableRead` and `tableStep`: his yes, D4526.
+
+**Parts 5 and 6, `tables remove` and `tables make`.** New: the `limits-tables-run…` files. Program: `limits-live.mjs`, `limits-local.mjs`.
+1. Codes the design does not name: under 15 minutes `STOPPED INTERRUPTED`; an answer not known, or busy once `STOPPED SENT_UNCONFIRMED`; busy twice `STOPPED ROUTE_NO_SWITCH`; a busy delete `STOPPED REMOVAL_INTERRUPTED`; a read not known `STOPPED FORM`; a made thing that is gone `FAILED TABLE_MISMATCH`, nothing sent.
+2. Refused, and there, on a first sending: not taken as ours. **A later `tables remove` does take it** (the design's section 5): something a stranger made under our name in those seconds would go too.
+3. A 204 that names no id: the list's id is taken. The removal closes the journal last. The lock is held until the window has closed.
+4. An allowed tables word no longer ends `AWAITS_DESIGN` before a window: it opens one, for A, nothing written before it (`limits-tables-record`, K6, K8 to K10 changed so).
+5. Nothing blocks a third `tables make` after "busy twice": that rests on the agent. He sees nothing on screen during a long wait.
+
+**The full rehearsal,** `limits-tables-rehearsal-window`: make, remove and make again, in a real browser on made-up servers. It found one fault, mended: when the stop trips, the command now waits for the closing the stop began, 30 seconds at most, before it ends and lets the lock go (`fail` keeps it, `keepProfile` waits; `limits-closing`). **Left for the readers to judge:** a stop that trips while the window is still opening closes it in `openProfile`, which has the same gap; and if only the reads' own tab is closed while an instruction is never answered, the command waits its full 5 minutes (H8).
+
+**The tables' set names** (`talon_days`, `talon_items`, `talon_events`) are named by us when a table is made and read back ("set name"): Microsoft makes the plural itself otherwise, and says not to rely on how. P18 in `limits-tables-run-make` used to end `DONE` with a strange set name; it now expects `TABLE_MISMATCH`.
+
+**Run on all of it:** the whole folder, 24 Dec, 168 files: every one clean but P18, corrected after. Take-outs: 72 (part 4), 119 (parts 5 and 6), 11 and 3 (the rehearsal and its mend), each seen red but two of part 4's, which the whole match of the request catches. Owed: `docs/file-map.md` names none of the new test files yet, because this folder does not hold it: with the bringing in of `main`.
