@@ -2,7 +2,8 @@
    (3 Nov 26 — React Doctor's only-export-components: the window's file hands out its parts alone, so it can be swapped in
    place while the app is being built). The window asks it for every line (may it go, and where); the tests ask it too. */
 import { DAYS } from '../engine/data'
-import { INPUTS, inpId, inputCoversDate, idsOf, holds } from '../engine/inputs'
+import { INPUTS, inpId, inputCoversDate, idsOf, holds, listedUnavail, inputsFor } from '../engine/inputs'
+import { UNIT } from '../engine/unitview'
 import { posKey } from '../engine/rowids'
 import { standsOn } from '../engine/overlay'
 import type { CLine } from './changesmodel'
@@ -22,6 +23,22 @@ export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: s
        row's name box after it: the tap on "Tally · Range brief · added" lit the first man on the row (the one-rule job's
        walk, share C, C11 — 12 Oct 26) */
     const man = l.rows && l.rows[0] && (l.rows[0] as any).one ? String((l.rows[0] as any).sub || '') : ''
+    /* …AND ONE NO LONGER IN IT ([CUT-INPUT-AL-MARK], 24 Dec 26). Cut out of a shared input — a box typed on their own row,
+       sick leave — a person stands in an input of their own, and the line "Hex · … · taken out" is filed under the one they
+       left: the tap fell back to its first row, someone whose row neither changed nor wears a mark (his D4498). It goes to
+       their own input now, as the "To go out" line does (ui/pendlist.ts `lead`): the live record of them alone carrying the
+       shared one's moment of filing, which every cut copies and no save moves (engine/inputown.ts ownInputOf) — looked for on
+       the day looked at first, then through the week, among the squadron in view's own. With none, under Unavailable no row
+       is theirs and the line is no button, as there; on the programme or under Personal Inputs the input is one row for
+       everyone, and the line still goes to it. */
+    if (man && !holds(inp, man)) {
+      for (const d of [di0, ...days.keys()]) {
+        const dt = (DAYS[d] as any)?.dt
+        const own = dt ? inputsFor(UNIT, dt).find((x: any) => x !== inp && x.at != null && x.at === inp.at && idsOf(x).length === 1 && holds(x, man) && inputCoversDate(x, dt)) : null
+        if (own) return jumpOf({ ...l, iid: String(inpId(own)) }, days, days[d]!)
+      }
+      if (listedUnavail(inp)) return null
+    }
     DAYS.forEach((d: any, di: number) => { const g = standsOn(d, l.iid, inp); const ri = g ? (d.ground || []).indexOf(g) : -1; if (ri < 0) return
       const n = man && g.who !== man ? (g.more || []).indexOf(man) : -1
       if (n >= 0) keys.push(`g:${di}.${ri}.x${n}`)

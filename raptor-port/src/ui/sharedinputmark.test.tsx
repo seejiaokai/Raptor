@@ -28,6 +28,10 @@ import { writeSign } from './oilsign'
 import { accCtl, dayHTML, dayIssuedHTML, dayPreviewHTML, viewDayHTML, withDaySnap } from './html'
 import { boardHTML } from './board'
 import { routeClick } from './interactions'
+import { linesFor, type CLine } from './changesmodel'
+import { jumpOf } from './changesjump'
+import { findInputCell } from './histbubble'
+import { elogClear } from '../engine/editlog'
 import { rowMark } from './reqdoor'
 import { commitInput, commitInputEdit, commitNewInput, draftOf, removeInput, setInpField } from './inputedit'
 
@@ -194,6 +198,21 @@ describe('1 item out, and no row marked: nothing left on the list reads differen
 
 /* WHILE IT WAITS (his D4498, 24 Dec 26 — "A: only Hex's row"): the dotted mark, too, goes only on the row whose own content
    changed. Before, everyone in the shared input wore it (D1784). */
+/* what the Unavailable row does not draw is no change of it: "information only" shows on the Ground Programme row alone */
+describe('"information only" put on a course, back under Unavailable: the day counts it, its row reads as before', () => {
+  const flagged = () => {
+    file([HEX], { type: 'CSE' }); expect(placeOf(own(HEX)), 'a course files itself under Unavailable').toBe('u')
+    publishDay(WED)
+    press('x', own(HEX)); press('g', own(HEX))
+    const i = (DAYS[WED] as any).ground.findIndex((g: any) => g && g.src === own(HEX).iid); expect(i, 'its row on the programme').toBeGreaterThanOrEqual(0)
+    expect(rowMark(`g:${WED}.${i}`, 'info', true)).toBe('done')
+    press('x', own(HEX)); press('u', own(HEX))
+    expect([placeOf(own(HEX)), own(HEX).info], 'under Unavailable, still information only').toEqual(['u', true])
+    expect(dayShownPendCount(WED), 'the day counts it').toBe(1)
+  }
+  it('waiting: not dotted', () => { flagged(); onWork({ [HEX]: '-' }) })
+  it('once out: not marked', () => { flagged(); publishAL(WED, 1); onAll({ [HEX]: '-' }) })
+})
 describe('D4498 — while a change waits, only the row that changed is dotted', () => {
   it('one person\'s remark changed: that row, on every working face; none on the issued day or in a look', () => {
     file(); publishDay(WED)
@@ -338,6 +357,52 @@ describe('the last amendment at which the row changed', () => {
     const seen = marks(issued())
     signInAs('saber')
     expect(seen, 'a member\'s issued day').toEqual({ bane: '-', split: '-', rocky: '1', slipway: '-' })
+  })
+})
+
+/* THE CHANGES WINDOW'S OTHER TWO LISTS ("New to you", "All changes"): a tap on a line about ONE person goes to that person's
+   row. A cut writes two lines — "taken out", filed under the shared input, and "added", under the new one — and the first
+   fell back to the shared input's first row, someone whose row neither changed nor wears a mark. The lines are the
+   window's own (changesmodel.ts linesFor), the landing is the week's own row. */
+describe('a tap on a history line about one person lands on that person\'s Unavailable row', () => {
+  const ISO = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-18', '2026-07-19']
+  const lineOf = (what: string, r: any): CLine => {
+    const l = linesFor(ISO).find(x => x.iid === String(inpId(r)) && x.rows[0]!.sub === HEX && x.rows[0]!.lbl.includes(what))
+    expect(l, `the line "Hex … ${what}"`).toBeTruthy(); return l! }
+  /* the address of the row a tap lands on, or null for a line that is no button */
+  const landing = (l: CLine, pick: string | null = ISO[WED]!) => {
+    const j = jumpOf(l, ISO, pick); if (!j) return null
+    expect(j.di).toBe(WED)
+    const unav = week()!
+    for (const k of j.keys) { const c = unav.querySelector(`[data-inprow="${k.slice(3)}"]`) ?? findInputCell(unav, k); if (c) return c.closest('[data-inprow]')!.getAttribute('data-inprow') }
+    return 'NOWHERE' }
+  beforeEach(() => { elogClear() })
+  it('cut out by a remark: both its lines go to the person\'s own input', () => {
+    file(); publishDay(WED); const shared = recOf(HEX)
+    say(HEX, X + ', back Thursday')
+    const his = String(inpId(own(HEX)))
+    expect(landing(lineOf('added', own(HEX))), '"added"').toBe(his)
+    expect(landing(lineOf('taken out', recOf('bane'))), '"taken out"').toBe(his)
+    expect(String(inpId(shared)), 'which is filed under the shared input').toBe(String(inpId(recOf('bane'))))
+  })
+  it('cut in two by a sick leave in the middle: the part that stands on the day looked at', () => {
+    file(MEN, { type: 'LL', date: 'Jul 13', endDate: 'Jul 16' }); sick(HEX, '2026-07-14')
+    const wed = recsOf(HEX).find((r: any) => r.date === 'Jul 15'); expect(recsOf(HEX), 'two parts').toHaveLength(2)
+    expect(landing(lineOf('taken out', recOf('bane')))).toBe(String(inpId(wed)))
+  })
+  it('added: the person\'s own row in the shared input; cut out since, that line goes to their own input', () => {
+    file(['bane', 'split', 'slipway'])
+    const r = recOf('bane'); expect(commitInput(r, draftOf(r), MEN)).toBe(true)
+    expect(landing(lineOf('added', recOf('bane')))).toBe(`${inpId(recOf('bane'))}~${HEX}`)
+    say(HEX, X + ', back Thursday')
+    expect(landing(lineOf('added', recOf('bane')))).toBe(String(inpId(own(HEX))))
+  })
+  it('taken out altogether: no row of theirs is left, so the line is no button — with several left in it, or one', () => {
+    file()
+    let r = recOf('bane'); expect(commitInput(r, draftOf(r), ['bane', 'split', 'slipway'])).toBe(true)
+    expect(landing(lineOf('taken out', recOf('bane')))).toBeNull()
+    r = recOf('bane'); expect(commitInput(r, draftOf(r), ['bane'])).toBe(true)
+    expect(landing(lineOf('taken out', recOf('bane')))).toBeNull()
   })
 })
 

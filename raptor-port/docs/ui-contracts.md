@@ -1146,7 +1146,7 @@ below, this wins; they are kept for their history and marked.**
   before it (`publish.ts inpAlAttr`). A leave the Leave War filed again under a new id keeps its mark. A change may be
   counted and mark no row (D4498, D3012, D2971) — it stays in the list behind "N pending", and "Changed in" lists its
   amendment: a person taken out, a person given an input of their own that reads the same that day, a person moved between
-  two inputs that read alike, an overseas duty rejected and put back. Two rows of one person that read exactly
+  two inputs that read alike, an overseas duty rejected and put back, "information only" put on (this row never draws it). Two rows of one person that read exactly
   alike, the second added since, are both marked (put to him under D4498). Pins
   `ui/sharedinputmark.test.tsx`.
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
@@ -12204,6 +12204,8 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   *(Since the one-rule build, 12 Oct 26 — D756: an input of several is ONE record, so its filing, a change to what it
   says and its delete are ONE line, written by `state/changelines.ts` under its first person; one line a person put in
   or taken out is written beside it, filed under that person (his callsign, the input and its dates, then "· added" or "· taken out").
+  A tap on that line goes to that person's own row; cut out into an input of their own, to that input's row; with no row left
+  under Unavailable, the line is no button (`changesjump.ts jumpOf`, 24 Dec 26).
   `grp` is not written any more; a stored line that carries it — made before the build — still groups in the window,
   read only. A scheduler's mark is the input's own line too: "… · CX: not cancelled → cancelled — WX", "· red box",
   "· information only" (D760).)*

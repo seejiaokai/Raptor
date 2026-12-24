@@ -1454,7 +1454,7 @@ export function alAttr(key:any){
    still in it and never the one whose row changed; and a leave filed again under a new id lost its mark. An amendment marks
    a row where its version holds MORE rows reading so than the version before it. It may count a change and mark no row
    (D3012, D2971): a person taken out; one given an input of their own that reads the same that day; one moved between two
-   inputs that read alike; an overseas duty rejected and put back.
+   inputs that read alike; an overseas duty rejected and put back; "information only" put on, which this row never draws.
    Nothing stored. A draft day, a plan, the Original: nothing. No title, as the waiting mark has none (the name is a button
    whose title says what a press does). */
 const namesInput=(diff:any):boolean=>(diff||[]).some((e:any)=>/^in[pv]:/.test(String((e&&e.addr)||'')));

@@ -364,8 +364,10 @@ export function inpDetailKey(inp:any):string{
     sans:inp.sans||null});}
 /* WHAT ONE PERSON'S UNAVAILABLE ROW SAYS ([CUT-INPUT-AL-MARK], 24 Dec 26 — his D3013): the key above, of the input read as
    that one person's. Their list of one is written out: a face keeps the record's whole `people`, and a record cut out of a
-   shared input keeps the shared one's old `person`, so neither says alone whose row it is. */
-export const unavRowKey=(rec:any,person:any):string=>inpDetailKey({...rec,people:[{p:person}]});
+   shared input keeps the shared one's old `person`, so neither says alone whose row it is. "Information only" is left out:
+   only the Ground Programme's row draws it, so put on there and the input back under Unavailable, this row reads as before
+   (his D4498). It stays in the key above, which the day's count and the signatures read. */
+export const unavRowKey=(rec:any,person:any):string=>inpDetailKey({...rec,info:false,people:[{p:person}]});
 /* …and every row a set of records puts under Unavailable, each key with HOW MANY rows read so: two rows of one person may
    read alike. Being listed is the row's place, so the place is in no key. Never through facesOf, which mints an id on a
    record without one — these may be a version's stored copies. */
