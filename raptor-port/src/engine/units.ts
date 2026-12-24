@@ -8,7 +8,7 @@ import { onCommon } from './grouprows'
 import { match, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { groundOrder } from './order'
-import { intimeFold, lineWords, parseReportingLines } from './reporting'
+import { intimeFold, lineRead, parseReportingLines } from './reporting'
 import { posKey, ridKey, rowsOf } from './rowids'
 import type { Day, GroundRow, Wave } from './schema'
 import { parseHM } from './time'
@@ -118,7 +118,7 @@ function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: strin
 
 // D4531. The wave's own callsigns on either day, each as typed and as the In-time box saves it (the box puts a
 // colon into three or four figures: VIPER 101 is saved VIPER 01:01). A figure standing in one of them is part of the name
-// and no clock time, for this matching only (lineWords). Either day's, so that a line reads the same on both.
+// and no clock time, for this matching only (lineRead). Either day's, so that a line reads the same on both.
 const callsigns = (...waves: Wave[]) => unique(waves.flatMap(w => (w.formations || []).map(f => textOf(f.cs).trim()))
   .filter(Boolean).flatMap(cs => [cs, intimeFold(cs)]))
 
@@ -140,11 +140,13 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
   const list = (lines: string[]): Entry[] => lines.map((word, at) => ({ word, at }))
   const a = list(from), b = list(to)
   const names = callsigns(was, is)
-  const read = new Map([...from, ...to].map(line => [line, lineWords(line, names)]))
+  const read = new Map([...from, ...to].map(line => [line, lineRead(line, names)]))
   const worded = (line: string) => line.trim() ? read.get(line)!.words : null
+  // D4532. The same words with a mark where each clock stood: only figures that stand side by side are one number (sameLines).
+  const apart = (line: string) => line.trim() ? read.get(line)!.apart : null
   const like = remembered()
   const { places, whole } = sameLines(from, to, [worded, worded],
-    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times)
+    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times, [apart, apart])
   const { reordered, lines } = pairLines(a, b, places, like, whole)
   const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
     boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))

@@ -126,9 +126,14 @@ function heights(s:string):[number,number][]{
      5. it is one of the line's altitudes (heights, above): no time;
      6. anything else: a time. A number with no mark is no altitude (D4314), so BLOCK 150-200 is read as the reader
         above reads it, and so are a heading and a squawk: each would need a list of words nobody sees. */
-export function lineWords(s:string,names:string[]=[]):{words:string; times:number[]}{
+/* `apart` (D4531, D4532; 24 Dec 26): the same words with a mark where each clock stood. In `words` a clock leaves nothing
+   behind, so "C130 0900H - 1000H 20 PAX" reads "C130 - 20 PAX", and the dash that joined the two times was taken to join
+   C130 and 20 into one number: a range of two figures that never stood side by side. So the one reader that asks which
+   figures stand side by side (listmatch.ts, `spoken`) is handed `apart`. `words` is not changed: a time typed at the other
+   end of the line must still leave the same words. */
+export function lineRead(s:string,names:string[]=[]):{words:string; times:number[]; apart:string}{
   const bare=(x:string)=>x.split(/\s+/).filter(Boolean).join(' ');
-  if(!/\d\d/.test(s))return {words:bare(s),times:[]};   // no time is written without two figures together
+  if(!/\d\d/.test(s))return {words:bare(s),times:[],apart:bare(s)};   // no time is written without two figures together
   const high=heights(s), named:[number,number][]=[];
   for(const cs of names)if(/\d\d/.test(cs))for(const m of s.matchAll(new RegExp('(^|[^A-Za-z0-9])'+cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z0-9])','gi')))named.push([m.index+m[1].length,m.index+m[0].length]);
   const inside=(spans:[number,number][],at:number,end:number)=>spans.some(([from,to])=>from<=at&&end<=to);
@@ -141,9 +146,10 @@ export function lineWords(s:string,names:string[]=[]):{words:string; times:numbe
     if((/\d\.$/.test(before)&&!/^\s*\d{1,2}\.$/.test(before))||/^\.\d/.test(s.slice(end)))return false;
     return !inside(high,at,end);
   };
-  const clocks=lineClocks(s).filter(isTime);
-  return {words:bare(clocks.reduceRight((x,{at,end})=>x.slice(0,at)+x.slice(end),s)),times:clocks.map(c=>c.min!)};
+  const clocks=lineClocks(s).filter(isTime), without=(mark:string)=>bare(clocks.reduceRight((x,{at,end})=>x.slice(0,at)+mark+x.slice(end),s));
+  return {words:without(''),times:clocks.map(c=>c.min!),apart:without(' | ')};
 }
+export function lineWords(s:string,names:string[]=[]):{words:string; times:number[]}{const {words,times}=lineRead(s,names);return {words,times};}
 export const clocklessWords=(s:string)=>lineWords(s).words;
 /* W6 (D498, D504; the Codex stack check, 5 Oct 26): the ONE name of the wave's reporting box, wherever it is drawn —
    the box's button and ✕, the wave header, the changes window, the pending list, the change record, the toasts, Undo.

@@ -1832,8 +1832,8 @@ it.each([
   ['D4471 figures and a point inside a line are a frequency, no time: 4', 'traffic', 'HELO 5.540 MHZ | JET 6.630 MHZ | ST', 'ST | HELO 5.550 MHZ | JET 6.640 MHZ', 'HELO 5.540 MHZ > ∅ | JET 6.630 MHZ > ∅ | ∅ > HELO 5.550 MHZ | ∅ > JET 6.640 MHZ'],
   ['D4314 a time typed with its H is a time, whatever number stands before it: 3', 'traffic', '123.0900H TANKER | 124.1000H HELO | ST', 'ST | 123.0910H TANKER | 124.1010H HELO', '123.0900H TANKER > 123.0910H TANKER | 124.1000H HELO > 124.1010H HELO | ORDER'],
   // "exactly one" is asked of the lines left once the others are matched
-  ['D4531 one in-time left for a formation is that in-time, though another of its lines reads the same on both days: 3', 'vipers', 'VIPER 101 STEP 0500 | VIPER 101 0600 | VIPER 102 0700', 'VIPER 101 0600 | VIPER 101 BRIEF 0510', 'VIPER 101 STEP 0500 > VIPER 101 BRIEF 0510 | VIPER 102 0700 > ∅ | ORDER'],
-  ['D4531 the same with nothing dragged: 3', 'vipers', 'VIPER 101 0600 | VIPER 101 STEP 0500 | VIPER 102 0700', 'VIPER 101 0600 | BUS | VIPER 101 BRIEF 0510', 'VIPER 101 STEP 0500 > VIPER 101 BRIEF 0510 | VIPER 102 0700 > ∅ | ∅ > BUS'],
+  ['one in-time left for a formation is that in-time, though another of its lines reads the same on both days: 3', 'vipers', 'VIPER 101 STEP 0500 | VIPER 101 0600 | VIPER 102 0700', 'VIPER 101 0600 | VIPER 101 BRIEF 0510', 'VIPER 101 STEP 0500 > VIPER 101 BRIEF 0510 | VIPER 102 0700 > ∅ | ORDER'],
+  ['the same with nothing dragged: 3', 'vipers', 'VIPER 101 0600 | VIPER 101 STEP 0500 | VIPER 102 0700', 'VIPER 101 0600 | BUS | VIPER 101 BRIEF 0510', 'VIPER 101 STEP 0500 > VIPER 101 BRIEF 0510 | VIPER 102 0700 > ∅ | ∅ > BUS'],
   ['D4531 one row for two formations saved as two rows: 2', 'intimes', 'VL 0600 RU 0700 | ST 08:00', 'VL 06:00 | RU 07:00 | ST 08:00', 'VL 0600 RU 0700 > VL 06:00 | ∅ > RU 07:00'],
 ] as [string, string, string, string, string][])('D4531 D4471 %s', (_name, field, was, is, asked) => {
   const at = (x: string) => {
@@ -2137,6 +2137,74 @@ it.each([
     const list = x.split(' | '), traffic = field.endsWith('traffic')
     const formations = field.startsWith('vipers') ? vipers : field === 'crews' ? crews : field === 'mixed' ? mixed : [row('v', 'VL'), row('r', 'RU'), row('s', 'ST')]
     return day({ waves: [{ rid: 'w', label: 'AM', night: false, intimes: traffic ? [] : list, traffic: traffic ? list : [], formations }] })
+  }
+  const told = (a: Day, b: Day, turn: boolean) => unitsOf(a, b, 2).map(({ aspect, boxes: [x] }) => aspect === 'order' ? 'ORDER'
+    : (turn ? [x.to, x.from] : [x.from, x.to]).map(w => w ?? '∅').join(' > ')).sort()
+  const want = asked.split(' | ').sort()
+  expect(told(at(was), at(is), false)).toEqual(want)
+  expect(told(at(is), at(was), true), 'backwards').toEqual(want)
+})
+
+/* D4532 (24 Dec 26, "finish and freeze"): the two faults the last readers of the mend found, and the ranges no row held. Each
+   number is worked from the row of D4531 by hand, both ways round, the earlier day on the left.
+     - A NUMBER TYPED AFTER A LINE'S TIMES is a word of its own, not the end of a range begun before them: the clock times go
+       out of the words, and the dash typed between two of them was joining the figures on either side (C130 - 20).
+     - A LINE TYPED OVER WHERE IT STANDS became the line in its place, not a copy of another line typed below it: the number was
+       right and the lines were named wrongly ("HELO became TANKER 1000H, BUS added"). The copy typed new is the one at the
+       foot, where the app adds a line (D3336). */
+it.each([
+  // a number typed after a line's times: words added, so the line typed again below is a line added (2A)
+  ['20 PAX typed after a C130\'s two times, a C130 typed below: 2', 'traffic', '1 X C130 0900H - 1000H | TANKER 1000H', '1 X C130 0900H - 1000H 20 PAX | TANKER 1000H | 1 X C130 1400H - 1500H',
+    '1 X C130 0900H - 1000H > 1 X C130 0900H - 1000H 20 PAX | ∅ > 1 X C130 1400H - 1500H'],
+  ['4 PAX after a KC135\'s times: 2', 'traffic', '1 X KC135 0900H - 1000H | HELO 500 FT 1100H', '1 X KC135 0900H - 1000H 4 PAX | HELO 500 FT 1100H | 1 X KC135 1200H - 1300H',
+    '1 X KC135 0900H - 1000H > 1 X KC135 0900H - 1000H 4 PAX | ∅ > 1 X KC135 1200H - 1300H'],
+  ['2 SHIPS after FL240 and its times: 2', 'traffic', 'JET FL240 0900H - 1000H | TANKER 1000H', 'JET FL240 0900H - 1000H 2 SHIPS | TANKER 1000H | JET FL240 1100H - 1200H',
+    'JET FL240 0900H - 1000H > JET FL240 0900H - 1000H 2 SHIPS | ∅ > JET FL240 1100H - 1200H'],
+  ['an in-time, a height typed after VIPER 1\'s window: 2', 'crews', 'VIPER 1 0900H-1000H | RU 07:00', 'VIPER 1 0900H-1000H 500 FT | RU 07:00 | VIPER 1 1100H-1200H',
+    'VIPER 1 0900H-1000H > VIPER 1 0900H-1000H 500 FT | ∅ > VIPER 1 1100H-1200H'],
+  ['the window typed with TO, behind a name that ends in a figure: 2', 'traffic', 'TANKER TEXACO 1 0900 TO 1000 | HELO 1100', 'TANKER TEXACO 1 0900 TO 1000 2 SHIPS | HELO 1100 | TANKER TEXACO 1 1300 TO 1400',
+    'TANKER TEXACO 1 0900 TO 1000 > TANKER TEXACO 1 0900 TO 1000 2 SHIPS | ∅ > TANKER TEXACO 1 1300 TO 1400'],
+  ['the window typed tight: 2', 'traffic', 'TANKER TEXACO 1 0900-1000 | HELO 1100', 'TANKER TEXACO 1 0900-1000 2 SHIPS | HELO 1100 | TANKER TEXACO 1 1300-1400',
+    'TANKER TEXACO 1 0900-1000 > TANKER TEXACO 1 0900-1000 2 SHIPS | ∅ > TANKER TEXACO 1 1300-1400'],
+  ['a dash typed by hand after one time: 2', 'traffic', '2 X F16 0900H | TANKER 1000H', '2 X F16 0900H - 2 CHICKS | TANKER 1000H | 2 X F16 1100H', '2 X F16 0900H > 2 X F16 0900H - 2 CHICKS | ∅ > 2 X F16 1100H'],
+  ['fuel between the two times and passengers after them: 2', 'traffic', '2 X F16 0900H - 1000H | TANKER 1000H', '2 X F16 0900H 10 KLBS - 1000H 4 PAX | TANKER 1000H | 2 X F16 1100H - 1200H',
+    '2 X F16 0900H - 1000H > 2 X F16 0900H 10 KLBS - 1000H 4 PAX | ∅ > 2 X F16 1100H - 1200H'],
+  ['three lines given passengers, one typed: 4', 'traffic', '1 X G550 1300H - 1715H | 1 X C130 1500H - 1600H | HELO 500 FT 0900H',
+    '1 X G550 1300H - 1715H 2 PAX | 1 X C130 1500H - 1600H 30 PAX | HELO 500 FT 0900H 2 PAX | 1 X G550 1800H - 1900H',
+    '1 X G550 1300H - 1715H > 1 X G550 1300H - 1715H 2 PAX | 1 X C130 1500H - 1600H > 1 X C130 1500H - 1600H 30 PAX | HELO 500 FT 0900H > HELO 500 FT 0900H 2 PAX | ∅ > 1 X G550 1800H - 1900H'],
+  // The number may go UP by it, to what the row asks: as "three given TBC, the first two typed again: 5" above. It used to say 4
+  // here and name them wrongly (JET removed, three lines added), only because the words were typed after the lines' times.
+  ['three lines given words after their times, the first two typed again: 5, as with TBC', 'traffic', '1 X C130 0900H - 1000H | 1 X KC135 1100H - 1200H | JET 1300H',
+    '1 X C130 0900H - 1000H 20 PAX | 1 X KC135 1100H - 1200H 4 PAX | JET 1300H WX | 1 X C130 0900H - 1000H | 1 X KC135 1100H - 1200H',
+    '1 X C130 0900H - 1000H > 1 X C130 0900H - 1000H 20 PAX | 1 X KC135 1100H - 1200H > 1 X KC135 1100H - 1200H 4 PAX | JET 1300H > JET 1300H WX | ∅ > 1 X C130 0900H - 1000H | ∅ > 1 X KC135 1100H - 1200H'],
+  // a range is one word however it is joined, where both its numbers stand in one stretch: a number changed, no word added
+  ['FL240 made FL240/260: 3', 'traffic', 'JET FL240 0900H | TANKER 1000H', 'JET FL240/260 0900H | TANKER 1000H | JET FL240 1100H', 'JET FL240 0900H > JET FL240 1100H | ∅ > JET FL240/260 0900H | ORDER'],
+  ['FL240 made FL240 TO 260: 3', 'traffic', 'JET FL240 0900H | TANKER 1000H', 'JET FL240 TO 260 0900H | TANKER 1000H | JET FL240 1100H', 'JET FL240 0900H > JET FL240 1100H | ∅ > JET FL240 TO 260 0900H | ORDER'],
+  ['FL240 made FL240\u2013260, a long dash: 3', 'traffic', 'JET FL240 0900H | TANKER 1000H', 'JET FL240\u2013260 0900H | TANKER 1000H | JET FL240 1100H',
+    'JET FL240 0900H > JET FL240 1100H | ∅ > JET FL240\u2013260 0900H | ORDER'],
+  // a line typed over where it stands, and a copy of another line typed at the foot
+  ['HELO typed over by BUS, a TANKER typed again: BUS is in HELO\'s place, the TANKER at the foot is new: 2', 'traffic', 'HELO 0900H | TANKER 1000H', 'BUS 0930H | TANKER 1000H | TANKER 1000H',
+    'HELO 0900H > BUS 0930H | ∅ > TANKER 1000H'],
+  ['the same as the app words traffic: 2', 'traffic', `${AH} | ${KC}`, `${G5} | ${KC} | ${KC}`, `${AH} > ${G5} | ∅ > ${KC}`],
+  ['the same for in-times, the whole-wave line added again by the button: 2', 'crews', `${FULL('06:00', 'VL')} | 05:00H: IN TIME + WX/NOTAMS`,
+    'BM STEP 05:30 | 05:00H: IN TIME + WX/NOTAMS | 05:00H: IN TIME + WX/NOTAMS', `${FULL('06:00', 'VL')} > BM STEP 05:30 | ∅ > 05:00H: IN TIME + WX/NOTAMS`],
+  ['with another line given words: 3', 'traffic', 'JET 1100H | HELO 1200H | 1 X G550 1200H', 'JET 1100H WX | 1 X G550 FL240 0900H | 1 X G550 1200H | 1 X G550 1200H',
+    'JET 1100H > JET 1100H WX | HELO 1200H > 1 X G550 FL240 0900H | ∅ > 1 X G550 1200H'],
+  ['with 2A on the same list: 4', 'traffic', 'JET 1100 | HELO 0900H | TANKER 1000H', 'JET 1100 TBC | BUS 0930H | TANKER 1000H | TANKER 1000H | JET 1100',
+    'JET 1100 > JET 1100 TBC | HELO 0900H > BUS 0930H | ∅ > TANKER 1000H | ∅ > JET 1100'],
+  ['two lines typed over, a copy of each standing line typed again: 4', 'traffic', 'HELO 0900H | TANKER 1000H | VAN 1100H | JET 1200H', 'BUS 0930H | TANKER 1000H | CAR 1130H | JET 1200H | TANKER 1000H | JET 1200H',
+    'HELO 0900H > BUS 0930H | VAN 1100H > CAR 1130H | ∅ > TANKER 1000H | ∅ > JET 1200H'],
+  // as before, the most alike (D3283): the line typed over has only a copy in its place, or only a look-alike to become
+  ['a line typed over by a copy of the line above it, a new line typed at the foot: 2', 'traffic', 'TANKER TEXACO 1 07:10-08:10 | VIPER 101 1300H',
+    'TANKER TEXACO 1 07:10-08:10 | TANKER TEXACO 1 07:10-08:10 | 2 X F16 0900H HOLD FOR TANKER', 'VIPER 101 1300H > TANKER TEXACO 1 07:10-08:10 | ∅ > 2 X F16 0900H HOLD FOR TANKER'],
+  ['JET typed over by a second TANKER 0650, the last TANKER given WX: 2', 'traffic', 'JET 0640 | TANKER 0650 | TANKER', 'TANKER 0650 | TANKER 0650 | TANKER WX', 'JET 0640 > TANKER 0650 | TANKER > TANKER WX'],
+  // only a line typed over: a line given words still goes to the most alike, a copy of another line too, a new line above it or not
+  ['a line given a word is the copy of the line above it, though a line was typed new at the top: 3', 'traffic', 'TANKER 0900 WX | TANKER 0900', 'BUS 0800 | TANKER 0900 WX | TANKER 0900 WX | TANKER 0900 HOLD',
+    'TANKER 0900 > TANKER 0900 WX | ∅ > BUS 0800 | ∅ > TANKER 0900 HOLD'],
+] as [string, string, string, string, string][])('D4532 D4531 %s', (_name, field, was, is, asked) => {
+  const at = (x: string) => {
+    const list = x.split(' | '), traffic = field === 'traffic'
+    return day({ waves: [{ rid: 'w', label: 'AM', night: false, intimes: traffic ? [] : list, traffic: traffic ? list : [], formations: crews }] })
   }
   const told = (a: Day, b: Day, turn: boolean) => unitsOf(a, b, 2).map(({ aspect, boxes: [x] }) => aspect === 'order' ? 'ORDER'
     : (turn ? [x.to, x.from] : [x.from, x.to]).map(w => w ?? '∅').join(' > ')).sort()

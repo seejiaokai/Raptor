@@ -227,3 +227,25 @@ it('D4531 after a slip the places are every line that stood, and no equal copy i
   expect(sameLines(['a1', 'b'], ['a2', 'b'], [letter, letter]).whole).toBe(false)
   expect(sameLines(['a1', 'b'], ['b', 'a2'], [letter, letter]).whole).toBe(false)
 })
+
+/* D4532 (24 Dec 26). The two faults the last readers found, at the matching itself. A line here is written with @ where a clock
+   stands: its words are the line without them, and `apart` the same words with a mark where each clock stood (units.ts). */
+it('D4532 D4531 Q1 reads a line\'s words stretch by stretch, and a line typed over is not sent past a new line to a copy of another', () => {
+  const bare = (x: string) => x.replace(/@/g, ' ').split(' ').filter(Boolean).join(' '), apart = (x: string) => x.replace(/@/g, ' | ')
+  const at = (x: string) => (x.match(/@/g) ?? []).map((_c, k) => 540 + 60 * k)
+  const q1 = (a: string[], b: string[], told = true) => same(a, b, [bare, bare], undefined, lineup.alike, at, told ? [apart, apart] : undefined)
+  // 20 PAX typed after the C130's two times: words added, and its old words typed again below are a line added (2A)
+  const pax: [string[], string[]] = [['C130 @ - @', 'TANKER @'], ['C130 @ - @ 20 PAX', 'TANKER @', 'C130 @ - @']]
+  expect(q1(...pax)).toEqual([[0, 0], [1, 1]])
+  expect(q1(pax[1], pax[0]), 'backwards').toEqual([[0, 0], [1, 1]])
+  // not told where the clocks stood, 130 - 20 reads as a range, one word: the line typed again is taken for the old line
+  expect(q1(...pax, false)).toEqual([[0, 2], [1, 1]])
+  // a range typed in one stretch is one word still, so FL240 made FL240 - 260 is no word added
+  expect(q1(['JET FL240 @', 'TANKER @'], ['JET FL240 - 260 @', 'TANKER @', 'JET FL240 @'])).toEqual([[0, 2], [1, 1]])
+  // HELO typed over by BUS, a TANKER typed again at the foot: BUS stands in HELO's place, and the lineup says which TANKER stood
+  expect(q1(['HELO @', 'TANKER @'], ['BUS @', 'TANKER @', 'TANKER @'])).toEqual([[0, 0], [1, 1]])
+  expect(q1(['BUS @', 'TANKER @', 'TANKER @'], ['HELO @', 'TANKER @']), 'backwards').toEqual([[0, 0], [1, 1]])
+  expect(q1(['HELO @', 'TANKER @', 'VAN @', 'JET @'], ['BUS @', 'TANKER @', 'CAR @', 'JET @', 'TANKER @', 'JET @'])).toEqual([[0, 0], [1, 1], [2, 2], [3, 3]])
+  // with nothing but a copy above it, a line typed over goes to the most alike as before (D3283): no new line is in its place
+  expect(q1(['HELO @', 'TANKER @'], ['TANKER @', 'BUS @', 'TANKER @'])).toEqual([[0, 0], [1, 2]])
+})

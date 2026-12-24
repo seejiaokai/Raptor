@@ -18,10 +18,14 @@
        line typed over, has come to read exactly like an old line that may itself have been given words (the longer day
        has a line that is it with words added, or a mark changed): such a line is the old line or one typed new.
        Of the ways left, those where the most lines read the same: the number is the longer day's lines less those, there
-       is no new order, and nothing below is asked. Where no way is left it says nothing.
+       is no new order, and nothing below is asked. Where no way is left it says nothing. The lines named are those of
+       the ways where the fewest lines typed over are put on a copy of another line below a new line that is no copy (D4532).
      - Q2: only look-alike lines passed each other, and the number is the same without a new order: there is none.
      - Q3: in a new order the times say which became which, then first with first among the lines that did not stand. */
-export type L = { text: string, words: string | null, times: number[] }
+/* `parts`: the line's words as they stand in the stretches between its clock times, the first before its first clock: what
+   the test made the line from. A number is one word with the number before it only where both stand in one stretch
+   (D4532, 24 Dec 26: C130 0900H - 1000H 20 PAX is C130, a dash between two clocks, and 20 PAX; no C130-20). */
+export type L = { text: string, words: string | null, times: number[], parts: string[] }
 type P = [was: number, is: number]
 type Name = (l: L) => string | null
 export type Story = { key: string, alike: number }
@@ -67,6 +71,8 @@ function worded(s: string): string[] {
   }
   return words
 }
+/* a line's words: those of each stretch between its clocks, one stretch after the other */
+const said = (l: L) => l.parts.flatMap(worded)
 /* words only added: take words away from the longer line until the shorter one is left, each word in its place */
 const grew = (less: string[], more: string[]): boolean => !less.length ||
   (more.length >= less.length && ((less[0] === more[0] && grew(less.slice(1), more.slice(1))) || grew(less, more.slice(1))))
@@ -186,7 +192,7 @@ export function countList(a: L[], b: L[], names?: [Name, Name]): Got {
     if (short.length > long.length) continue
     // that line given words (2); or with the same words, a mark or the way a clock is typed changed (1); or not that line (0)
     const given = (x: L, y: L) => x.words === null || y.words === null || x.times.join() !== y.times.join() ||
-      !grew(worded(x.words), worded(y.words)) ? 0 : worded(y.words).length > worded(x.words).length ? 2 : 1
+      !grew(said(x), said(y)) ? 0 : said(y).length > said(x).length ? 2 : 1
     // 1B: "nothing like it anywhere else in that list": no line of the longer day reads the same, has its words apart from clock
     // times, is it with words added or taken off, or (an in-time) names the formations it names
     const like = (x: L, y: L) => x.text === y.text || (x.words !== null && x.words === y.words) || given(x, y) > 0 || given(y, x) > 0 ||
@@ -213,8 +219,15 @@ export function countList(a: L[], b: L[], names?: [Name, Name]): Got {
       return reads(long, y.text, j) > way.filter(([i, q]) => q > j && short[i].text === y.text).length
     })
     const stood = (way: P[]) => way.filter(([i, j]) => short[i].text === long[j].text).length
-    const whole = ways(0, 0).filter(sound), most = Math.max(...whole.map(stood)), best = whole.filter(way => stood(way) === most)
-    if (!best.length) continue
+    const whole = ways(0, 0).filter(sound), most = Math.max(...whole.map(stood)), fewest = whole.filter(way => stood(way) === most)
+    if (!fewest.length) continue
+    // D4532. A line typed over became the line in its place, not a copy of another line below it: of those ways, the ones
+    // where the fewest lines typed over stand on a line that reads exactly like a line of the shorter day while a line that
+    // reads like none of them is left above it with no line of the shorter day on it (a line typed new).
+    const copy = (y: L) => short.some(x => x.text === y.text)
+    const past = (way: P[]) => way.filter(([i, j]) => lone[i] && copy(long[j]) &&
+      long.some((y, q) => q < j && !copy(y) && !way.some(place => place[1] === q))).length
+    const least = Math.min(...fewest.map(past)), best = fewest.filter(way => past(way) === least)
     const seen = new Map(best.flatMap(way => stories(a, b, back ? way.map(([j, i]): P => [i, j]) : way)).map(s => [s.key, s.alike]))
     return { n: long.length - most, order: false, why: 'q1', stories: [...seen].map(([key, alike]) => ({ key, alike })), known: [] }
   }

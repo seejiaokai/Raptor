@@ -140,7 +140,10 @@ function moved(old: number[], live: number[]): { same: number, far: number } {
    D4531: A NUMBER WITH A COMMA OR A POINT IN IT, OR A RANGE, IS ONE WORD (1,500 · 5.5 · FL240-260 · 500 - 1000), so a number
    made another number is a word changed and never a word added: 500 FT made 1,500 FT, FL240 made FL240-260. Only between
    two figures: a comma or a point; or what joins a range, as the reader of heights joins one (reporting.ts, heights): a
-   dash of any kind, a slash typed tight, or TO. A range reads the same however it is joined. */
+   dash of any kind, a slash typed tight, or TO. A range reads the same however it is joined.
+   ONLY FIGURES THAT STAND SIDE BY SIDE ON THE LINE AS TYPED (D4532, 24 Dec 26). The words come with a mark where each clock
+   stood (`apart`, sameLines). Without it "1 X C130 0900H - 1000H 20 PAX" read "C130 - 20 PAX" and so the one word C130-20: the
+   times were gone and their dash was left, so a number typed after a line's times was no word added. */
 const RANGED = /(\d)(?:\s*[-\u2010\u2011\u2013\u2014\u2212]\s*|\/|\s+TO\s+)(?=\d)/g
 const WORD = /(?:[\p{L}\d]*\d[.,-](?=\d))*[\p{L}\d]+/gu
 const spoken = (words: string) => words.toUpperCase().replace(RANGED, '$1-').match(WORD) ?? []
@@ -180,7 +183,9 @@ const struckFrom = (many: string[], few: string[]) => {
    its old line (`bound`), which was given words (a line typed over is like nothing, so it has no copy).
    Of the ways there are, the one where the most lines stood: the fewest changes. So a line given words and typed again
    straight below, with no old line between, is the old line and a new one above it (TANKER 0900 made TANKER 0900 WX,
-   TANKER 0900 is 1). Then the way whose changed lines are the most alike (D3283), then the earlier place.
+   TANKER 0900 is 1). Then the way where the fewest lines typed over are said to have become a copy of another line while
+   a line that is no copy is said to be typed new above them (`past`, D4532). Then the way whose changed lines are the
+   most alike (D3283), then the earlier place.
    It is one table, a cell for each line of the one day against each of the other: most[i][j] is the most lines that can
    stand while short[i..] is placed in long[j..], or NONE. No memory beyond it and no limit.
    Given back: where each line of the shorter day stands, a line typed over with what came in its place. Which of two equal
@@ -235,35 +240,46 @@ function wordsAdded(short: string[], long: string[], grown: (i: number, j: numbe
   const takes = (i: number, j: number) => stands(i, j) === most[i][j], passes = (i: number, j: number) => !bound(i, j) && most[i][j + 1] === most[i][j]
   // How alike the lines of the best way on from a cell are. Worked out only where some cell has a choice, and only for
   // the cells a best way goes through, last cell first.
-  const worth = new Map<number, number>(), key = (i: number, j: number) => i * (m + 1) + j
-  const gain = (i: number, j: number) => (short[i] === long[j] ? 0 : like(short[i], long[j])) + (worth.get(key(i + 1, j + 1)) ?? 0)
-  const on: [number, number][] = [[0, 0]], seen = new Set([0])
+  // D4532 (24 Dec 26). A LINE TYPED OVER BECAME THE LINE IN ITS PLACE, NOT A COPY OF ANOTHER LINE BELOW IT. HELO 0900H, TANKER
+  // 1000H made BUS 0930H, TANKER 1000H, TANKER 1000H was said as "HELO became TANKER 1000H, BUS added": a line typed over is
+  // like nothing, so how alike it is to what stands there says little, and here it sent HELO past BUS to the TANKER. A line
+  // typed over is not placed on a line that reads exactly like a line of the shorter day (a copy) once a line that reads
+  // like none of them has been passed over above it as one typed new (`past`), wherever another way stands as many lines:
+  // BUS is in HELO's place, and which TANKER stood is the lineup's to say (pairLines, D3336: the one typed new is at the
+  // foot). `COPY` outweighs every likeness there is, at most 1 for each of the n lines. A line typed over with nothing but
+  // copies above it is as built, the most alike (VIPER, TEXACO made TEXACO, TEXACO, F16: VIPER typed over by a second
+  // TEXACO). The number is `most`, and not touched.
+  const worth = new Map<number, number>(), key = (i: number, j: number, past = 0) => (i * (m + 1) + j) * 2 + past, COPY = n + 1
+  const beyond = (j: number, past: number) => past || !copies.has(long[j]) ? 1 : 0
+  const gain = (i: number, j: number, past: number) => (short[i] === long[j] ? 0 : like(short[i], long[j]) - (past && over?.[i] && copies.has(long[j]) ? COPY : 0)) + (worth.get(key(i + 1, j + 1, past)) ?? 0)
+  const on: [number, number, number][] = [[0, 0, 0]], seen = new Set([0])
   let choice = false
-  for (const [i, j] of on) {
+  for (const [i, j, past] of on) {
     if (i === n) continue
-    const next: [number, number][] = []
-    if (takes(i, j)) next.push([i + 1, j + 1])
-    if (passes(i, j)) next.push([i, j + 1])
+    const next: [number, number, number][] = []
+    if (takes(i, j)) next.push([i + 1, j + 1, past])
+    if (passes(i, j)) next.push([i, j + 1, beyond(j, past)])
     choice ||= next.length > 1
-    for (const [x, y] of next) if (!seen.has(key(x, y))) { seen.add(key(x, y)); on.push([x, y]) }
+    for (const [x, y, p] of next) if (!seen.has(key(x, y, p))) { seen.add(key(x, y, p)); on.push([x, y, p]) }
   }
   // `on` is in the order the cells were reached, each after the cells that lead to it and before none of those it leads to
   // (a step goes one line down the longer day at least), so backwards every cell comes after the cells it leads to.
-  if (choice) for (const [i, j] of on.sort((p, q) => q[0] + q[1] - p[0] - p[1])) {
-    if (i < n) worth.set(key(i, j), Math.max(takes(i, j) ? gain(i, j) : -Infinity, passes(i, j) ? worth.get(key(i, j + 1)) ?? 0 : -Infinity))
+  if (choice) for (const [i, j, past] of on.sort((p, q) => q[0] + q[1] - p[0] - p[1])) {
+    if (i < n) worth.set(key(i, j, past), Math.max(takes(i, j) ? gain(i, j, past) : -Infinity, passes(i, j) ? worth.get(key(i, j + 1, beyond(j, past))) ?? 0 : -Infinity))
   }
   const places: Place[] = []
-  for (let i = 0, j = 0; i < n; j++) {
+  for (let i = 0, j = 0, past = 0; i < n; j++) {
     // Only a way more alike is taken over standing here, never one just as good: the earlier place.
-    if (!takes(i, j) || (passes(i, j) && (worth.get(key(i, j + 1)) ?? 0) > gain(i, j) + 1e-9)) continue
+    if (!takes(i, j) || (passes(i, j) && (worth.get(key(i, j + 1, beyond(j, past))) ?? 0) > gain(i, j, past) + 1e-9)) { past = beyond(j, past); continue }
     places.push([i, j])
     i++
   }
   return places
 }
-/* `worded` and `formed`: a line's words and the formations it names, on each day; `clocks`: its clock times, in minutes. */
+/* `worded` and `formed`: a line's words and the formations it names, on each day; `clocks`: its clock times, in minutes;
+   `apart`: its words with a mark where each clock stood, for Q1's words alone (`spoken`). */
 export function sameLines(a: string[], b: string[], worded: [Naming, Naming], formed?: [Naming, Naming],
-  like: Like = () => 0, clocks: (line: string) => number[] = () => []): { places: Place[], whole: boolean } {
+  like: Like = () => 0, clocks: (line: string) => number[] = () => [], apart: [Naming, Naming] = worded): { places: Place[], whole: boolean } {
   // A line without a wording goes by its reading: it can stand, and is never a line that was retimed.
   const wordings = (lines: string[], name: Naming) => lines.map(x => {
     const words = name(x)
@@ -277,7 +293,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   // other way round, words only taken off, lines typed over and lines deleted. Words added: the same clock times, and the
   // words of the one line all in the other, in their order. A line without words (an empty one) is never a line given words.
   const times = [a, b].map(list => list.map(x => clocks(x).join()))
-  const said = [a.map(worded[0]), b.map(worded[1])].map(list => list.map(words => words === null ? null : spoken(words)))
+  const said = [a.map(apart[0]), b.map(apart[1])].map(list => list.map(words => words === null ? null : spoken(words)))
   // 0: not that line. 2: that line with words added. 1: the same words, so only a mark, a letter's case or the way a clock is
   // typed changed (wordsAdded tells the two apart).
   const grown = (few: Side) => (i: number, j: number): 0 | 1 | 2 => {
