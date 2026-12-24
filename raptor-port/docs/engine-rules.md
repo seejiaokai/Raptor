@@ -3508,7 +3508,7 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
     (D4165, D4166, D4197, D4210, D4308, D4531). An input filed, taken off, arriving or leaving is 1 with its row (D114);
     where it stays on the day and its filing moves, its times and words ride that 1. An input's people are ONE place under
     its id, row or no row, in the same pairing as every other place, so a man replaced on it is 1 and one dragged to it
-    from a jet is 1. A person given a part of his own of a shared input (D736) is 1, his own line, paired before anything else:
+    from a jet is 1. A person given a part of his own of a shared input (D4540) is 1, his own line, paired before anything else:
     whatever becomes of the shared input (taken off, moved off the day, deleted) and whatever else he is put on or taken off
     counts beside it, and the row his part lands is only where that line's tap goes. A part a scheduler rejected is off the day.
     What its landing writes on its row is never a second change. The day's OIL line (with its fold), the
