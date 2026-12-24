@@ -1,0 +1,33 @@
+# The order for a cloud walk of pull request 1056 (chat 569, 24 Dec 26)
+
+A live walk, not a bug check of its own: write no project records (no HANDOFF, backlog, rulings or evidence sheet). Never stop to ask. Send no notification. Use no connector, only the repository and the browser. Open nothing else on the branch this file came from.
+
+1. The commit to walk is `497437b733` in full: `497437b7335729ef7020a3126b4b4220bfee861d`. `git fetch origin 497437b7335729ef7020a3126b4b4220bfee861d`, check it out, print `git rev-parse HEAD` and `echo "thinking=${CLAUDE_EFFORT:-none}"`. From `raptor-port/`: `npm run pc -- ci`, `npm run build`; print the bundle's name from `dist/index.html`.
+2. The clock at UTC+08:00: `timezoneId: 'Etc/GMT-8'` (the minus sign is right), with the dates the set-up below names; print the date the app shows.
+3. Serve the build: `npx vite preview --port 4610 --strictPort`, in the background. Desktop browser: the installed one, `executablePath: '/usr/bin/google-chrome'`. Phone: `npx playwright install webkit` with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` unset, then `npx playwright install-deps webkit`; if WebKit will not run, touch in the installed Chrome at 402 wide, and say so. Start each browser script with `node --import=file://<raptor-port>/scripts/pc-browser.mjs`; close every browser from inside it, never `kill -9`. Scripts are written to files, never typed inline.
+4. Anything about fit, wrapping or exact looks: NOT DONE, left for the PC.
+5. Walk your part of the brief below, whole. If time runs short, finish and report what you have: a scenario not walked is NOT DONE, never guessed.
+6. Push to the branch your session was given or, if none, to `claude/cloud-walk-569-mark-l`, a new one, never the job's own: a folder `raptor-port/docs/handpass/cloud-walk/` with `report.md`, `steps.txt` (a `.log` file is left out by git) and EVERY picture. No pull request, never `main`. The repository is public: before the push look through the report, steps and pictures for personal details, tokens, environment values (the `thinking=` line is fine) or place names.
+7. The report also carries: commit, bundle, the app's date, browser version, the `thinking=` line, start and end times, the number of pictures, its branch. No model name.
+
+# The last short walk: a second space, and a person deleted out of two shared inputs
+
+You are a fresh walker for RAPTOR, a squadron flying-schedule app (in `raptor-port/`). You did not build this. Drive the REAL app in a real browser through its own controls, look at your own pictures, and report. Read `raptor-port/docs/walk-scripts.md` §3 to §7 and, for "delete a person", `raptor-port/docs/find-your-way.md` first. Open no evidence sheet, no other report, no HANDOFF file.
+
+**What you are testing.**
+1. On a published day an Unavailable row is marked if, and only if, that person's own row is new or reads differently (D4498). A second space typed between two words of a remark reads the same on the schedule: it is saved and COUNTED as a change (as it always was), but NO row is marked, waiting or once out.
+2. In the changes window (the clock button), "All changes", a line about a person no longer in a shared input goes to that person's own row of THAT input, or is plain text; never another input of theirs, never someone else's Unavailable row. A person's delete cuts them out of every shared input over the day in one step: where the titles tell the inputs apart each line goes to its own; where nothing tells two apart the line is plain text.
+
+**Known, not findings:** a nameless line ("OD added") goes to the input's first row; the words "taken out" and "added" for a changed remark; "1 pending" with no row marked in case 1; the names clear; a button and a plain line look alike; harm only in stored data.
+
+**BASE:** the browser's clock at 13 July 2026, 09:00, UTC+08:00 (`page.clock.setFixedTime`); 22 June while filing, then 13 July. The plain address, never `?fresh=1`. Sign in `#luser`, `#lpass`, `#loginForm button[type=submit]` with the demo admin of `raptor-port/e2e/app.ts` (never print the password).
+Inputs → List → "+ Input" → "Several people" (take the signed-in admin off) → Drifter, Hex, Ranger, Tally → Type OD → Fri 17 Jul 2026, "All day" ticked → Remarks "Exercise X" → Add. Edit Schedule, press Friday's date: the board (`#schedBoard`); boxes `[data-sign="cur"|"sked"|"plan"|"appr"]`: Ace, Anvil, Bolt, Cinch; "Publish day" (`[data-beak="4"]`). Save the browser's storage here and start each scenario from it in a fresh context, once "Saving…" has gone. Hex's remarks box: `textarea[data-ifld$="~rocky.rmks"]` (hidden ids: Hex `rocky`, Tally `nick`, Ranger `bane`, Drifter `slipway`).
+
+**Walk (desktop 1280 wide; L1 and L2 on a phone 402 wide with touch too):**
+L1. **A second space.** Hex's remark to "Exercise  X" (two spaces), on the board. EXPECTED: 1 pending, no row dotted on the board, the week and View-only Sched's Working draft. Sign, Publish AL1: no Unavailable row marked anywhere, "Changed in" lists AL1. Then Hex's remark to "Exercise X, back 23 Jul": Hex alone dotted 2; AL2: Hex alone solid 2. RECORD what the box, the row and the saved record hold after the two spaces.
+L2. **The everyday mark and tap once more.** From BASE: Hex's remark to "Exercise X, back 23 Jul": Hex alone dotted 1. All changes: both lines about Hex light Hex's row, with Friday and with "Week" picked. AL1: Hex alone solid 1; the same taps.
+L3. **Deleted out of two shared inputs with titles.** File two inputs for Drifter, Hex, Ranger, Tally, Mon 13 to Fri 17 Jul, of a kind that takes a title and stands under Unavailable or the Ground Programme (for example Event or Other; say which): "Sports day" 08:00 to 10:00 and "Range brief" 13:00 to 15:00. Set the clock to Wed 15 July, 09:00. As the admin, delete Hex as the app offers it (Admin). In All changes pick Tuesday: tap "Hex · Sports day … · taken out" and "Hex · Range brief … · taken out". EXPECTED: each goes to its own input's row, never the other's.
+L4. **Deleted out of two alike.** The same with two ODs, Mon 13 to Fri 17, remarks "Exercise A" and "Exercise B". EXPECTED: Hex's two "taken out" lines are plain text, never the wrong duty. RECORD what else about Hex can be pressed and where it lands.
+If the app will not delete the person, write its words exactly, try another aircrew who holds no post, and say so.
+
+**Report:** a table of scenarios with PASS, FAIL, RECORD or NOT DONE and picture names; each failure's exact steps, what you saw, what was expected, and what you tried further in to be sure it is not your script; anything odd; what you did not check. Fit and exact looks: NOT DONE.

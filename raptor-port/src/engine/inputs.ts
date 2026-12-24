@@ -379,6 +379,20 @@ export function inpWhatKey(inp:any):string{
   if(!inp)return '';
   return stableJson({type:inp.type||'',title:titleOf(inp.type,inp.title)||'',to:isFly(inp.type)&&toOf(inp.to)||'',remarks:remarkParts(inp).words,
     cx:inp.cx?String(inp.cxr||''):null,info:!!inp.info,sans:inp.sans||null});}
+/* WHAT ONE PERSON'S UNAVAILABLE ROW SAYS ([CUT-INPUT-AL-MARK], 24 Dec 26 — his D3013): the key above, of the input read as
+   that one person's. Their list of one is written out: a face keeps the record's whole `people`, and a record cut out of a
+   shared input keeps the shared one's old `person`, so neither says alone whose row it is. "Information only" is left out:
+   only the Ground Programme's row draws it, so put on there and the input back under Unavailable, this row reads as before
+   (his D4498). And a run of blanks in the remark (spaces, tabs, non-breaking spaces) reads here as one space, as the
+   week and the issued day print it. Both stay in the key above, which the day's count and the signatures read. */
+export const unavRowKey=(rec:any,person:any):string=>
+  inpDetailKey({...rec,info:false,remarks:String(rec.remarks||'').replace(/[ \t\u00a0]+/g,' '),people:[{p:person}]});
+/* …and every row a set of records puts under Unavailable, each key with HOW MANY rows read so: two rows of one person may
+   read alike. Being listed is the row's place, so the place is in no key. Never through facesOf, which mints an id on a
+   record without one — these may be a version's stored copies. */
+export function unavRowKeys(recs:any[]):Map<string,number>{const rows=new Map<string,number>();
+  recs.filter(listedUnavail).forEach((r:any)=>idsOf(r).forEach((p:any)=>{const k=unavRowKey(r,p);rows.set(k,(rows.get(k)||0)+1);}));
+  return rows;}
 /* THE INPUTS ON A DATE THAT DIFFER FROM A VERSION'S FROZEN COPY ([LEAVE-LATE-PUBLISHED], D178): one entry per input
    whose details moved, or which appeared or went away. An input absent on one side and TAKEN OFF ('r') on the other is
    no difference — neither face shows it (the same rule the filing axis keeps, D174 and D176). Reads the LIVE records

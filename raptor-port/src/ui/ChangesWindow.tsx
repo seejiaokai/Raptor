@@ -37,7 +37,7 @@ import { markSeen } from '../state/changes'
 import { isMember, isAdmin } from '../state/perms'
 import { pendListHTML, pendKeysFor } from './pendlist'
 import { jumpToChange } from './interactions'
-import { jumpOf } from './changesjump'
+import { jumpOf, partReader } from './changesjump'
 import { histJumpable, weekJumpable } from './histbubble'
 import { SBDAY, CURPAGE, DPREV } from '../state/view'
 import { useEffect, useState } from 'react'
@@ -214,7 +214,8 @@ export function ChangesWindow() {
      the rest fold", for Item and Who alike — Astra's plan read 06); a fold holds while the window is open */
   const isOpen = (key: string) => CHGFOLD.has(key) ? !!CHGFOLD.get(key) : true
   const fold = (key: string, open: boolean) => { CHGFOLD.set(key, !open); notify() }
-  const may = (e: Entry) => canGo(lineOf(e), jumpOf(lineOf(e), days, one ? w.day : null))
+  const partsOf = partReader()   // one for the draw: the history read once, not once a line
+  const may = (e: Entry) => canGo(lineOf(e), jumpOf(lineOf(e), days, one ? w.day : null, partsOf))
   const hm = (t: number) => elogWhen(t).split(' ')[1]
   /* THE FOOT SAYS "TAP A CHANGE" ONLY WHERE A LINE DRAWN ON THIS TAB CAN BE TAPPED ([SCHED-MARKS-WALK-ODDS] 3 — chat 61's
      reproduction, 10 Nov 26: it stood under "No changes this week yet.", and on "To go out" under the list's own foot,
