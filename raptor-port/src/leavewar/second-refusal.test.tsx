@@ -9,7 +9,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { deriveActor } from '../command'
 import { commitAs } from '../command/commit'
-import { ELOG, elogFlush } from '../engine/editlog'
+import { ELOG, elogClear, elogFlush, rowTouches } from '../engine/editlog'
+import { store } from '../engine/hooks'
 import { notify, writeInputs } from '../state/store'
 import { globalRedo, globalUndo } from '../undo'
 import type { RequestRec, RequestState } from './engine'
@@ -143,6 +144,37 @@ describe('both in one press', () => {
   it('the check of a leave’s files before a put-back leaves out one that would be stopped (D4338)', () => {
     world(DENTIST, BANK)
     expect(putBackOn(cell).map(x => x.iid)).toEqual([idOf('Dentist')])
+  })
+})
+
+/* one Refuse over several days: "Dentist" goes and "Bank" keeps the same morning, so by the half-days of the two together nothing had left
+   it, and "Changes" said nothing of the day, nor of its Undo and its Redo (24 Dec 26, D263). A line is of each leave by itself */
+describe('one Refuse over several days, one of the two leaves of a day kept: "Changes" tells of that day', () => {
+  const wipe = () => { elogFlush(); for (const k of store.keys('elog:')) store.set(k, null); elogClear() }
+  const linesOn = (d: string, rv?: string) => { elogFlush(); return ELOG.rows.filter(r => r.rv === rv && rowTouches(r, d)).map(r => r.lbl) }
+  const DENTIST_LINE = 'Ranger · LL (08:00–09:00) approval taken back — refused · 17 Jul'
+  const press = (...days: string[]) => { wipe(); return setBidStates(days.map(date => ({ personId: R, date })), 'refused') }
+  const stretch = (change: object) => expect(writeInputs(() => { Object.assign(leaveInputsAt(R, FRI).find(x => x.remarks === 'Bank') as any, change) })).toBe(true)
+  it('Friday to Tuesday, "Bank" on all of it: the Friday’s refusal, and the other days’; its Undo and its Redo on them all', () => {
+    world(DENTIST, BANK); stretch({ endDate: 'Jul 21' })
+    expect(press(FRI, MON, TUE)).toMatchObject({ decided: 3, skipped: 1 })
+    expect([bids(), leaves(), bids(MON), bids(TUE)]).toEqual([[REFUSED_A], ['Bank'], [['*LL', 'refused', 'Bank', 'Bank']], [['*LL', 'refused', 'Bank', 'Bank']]])
+    expect(linesOn(FRI)).toEqual([DENTIST_LINE])
+    for (const d of [MON, TUE]) expect(linesOn(d)).toEqual(['Ranger · LL (10:00–11:00) approval taken back — refused · 20 Jul–21 Jul'])
+    expect(globalUndo().ok).toBe(true); for (const d of [FRI, MON, TUE]) expect(linesOn(d, 'undo'), d).toHaveLength(1)
+    expect(globalRedo().ok).toBe(true); for (const d of [FRI, MON, TUE]) expect(linesOn(d, 'redo'), d).toHaveLength(1)
+  })
+  it('Thursday and Friday, "Bank" from Wednesday to Friday: its Friday goes on as a record of its own, and nobody is told that it went', () => {
+    world(DENTIST, BANK); stretch({ date: 'Jul 15', endDate: 'Jul 17' })
+    const was = idOf('Bank')
+    press('2026-07-16', FRI)
+    expect([leaves(), idOf('Bank') === was]).toEqual([['Bank'], false])
+    expect([linesOn('2026-07-15'), linesOn('2026-07-16'), linesOn(FRI)]).toEqual([[], ['Ranger · LL (10:00–11:00) approval taken back — refused · 16 Jul'], [DENTIST_LINE]])
+  })
+  it('"Bank" in the afternoon: both go from the Friday, each told by itself, as before', () => {
+    world(DENTIST, ['Bank', 840, 900]); stretch({ endDate: 'Jul 21' })
+    expect(press(FRI, MON, TUE)).toMatchObject({ decided: 4, skipped: 0 })
+    expect(linesOn(FRI).sort()).toEqual([DENTIST_LINE, 'Ranger · LL (14:00–15:00) approval taken back — refused · 17 Jul, 20 Jul–21 Jul'])
   })
 })
 

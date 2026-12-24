@@ -748,13 +748,10 @@ function wordLines(env: CommitEnvelope): void {
 
 /* Losing one half and gaining the other on the same day is an edit in place.
    Leave that day to the Input's own line. */
-function lostOnly(days: Set<string>, before: Set<string>, after: Set<string>): string[] {
-  return [...days].filter(day => {
-    const am = `${day}|am`, pm = `${day}|pm`
-    const lost = (before.has(am) && !after.has(am)) || (before.has(pm) && !after.has(pm))
-    const gained = (after.has(am) && !before.has(am)) || (after.has(pm) && !before.has(pm))
-    return lost && !gained
-  }).sort()
+function lostOnly(lost: Set<string>, gained: Set<string>): string[] {
+  const days = (halves: Set<string>, but: Set<string>) => new Set([...halves].filter(h => !but.has(h)).map(h => h.slice(0, 10)))
+  const back = days(gained, lost)
+  return [...days(lost, gained)].filter(day => !back.has(day)).sort()
 }
 
 function warInputLines(env: CommitEnvelope): WarInputs {
@@ -766,9 +763,6 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     p: string
     t: string
     was: Set<string>
-    now: Set<string>
-    wasH: Set<string>
-    nowH: Set<string>
     changes: Array<{ c: Change; b: string[]; a: string[]; same: boolean; h: { was: Set<string>; now: Set<string> } }>
   }
   const groups = new Map<string, Group>()
@@ -786,7 +780,7 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     const k = `${man}|${ref.type}`
     let g = groups.get(k)
     if (!g) {
-      g = { p: man, t: ref.type, was: new Set(), now: new Set(), wasH: new Set(), nowH: new Set(), changes: [] }
+      g = { p: man, t: ref.type, was: new Set(), changes: [] }
       groups.set(k, g)
     }
     const wasH = halvesOf(before, man), nowH = halvesOf(after, man)
@@ -794,14 +788,24 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     const same = wasH.size === nowH.size && [...wasH].every(h => nowH.has(h))
     g.changes.push({ c, b, a, same, h: { was: wasH, now: nowH } })
     for (const day of b) g.was.add(day)
-    for (const day of a) g.now.add(day)
-    for (const h of wasH) g.wasH.add(h)
-    for (const h of nowH) g.nowH.add(h)
   }
   for (const g of groups.values()) {
     const told = env.type === 'lw.move' ? movedIn(env).filter(m => m.personId === g.p && m.type === g.t) : []
-    const gone = lostOnly(g.was, g.wasH, g.nowH)
-    const fresh = lostOnly(g.now, g.nowH, g.wasH)
+    /* WHAT EACH RECORD LOST AND GAINED, asked of it and of the pieces it was cut into, never of the man's leaves together: "Dentist"
+       refused and "Bank" kept on one morning, the morning was still held, and the refusal was told nowhere. A piece re-filed under a
+       new id holds what the old one held: neither lost nor gained */
+    type Rec = Group['changes'][number]
+    const here = new Map(g.changes.filter(x => x.c.after).map(x => [inputRef(x.c.id), x])), cameOf = new Map(g.changes.map(x => [x, [x]]))
+    const turned = { was: new Map<Rec, Set<string>>(), now: new Map<Rec, Set<string>>() }
+    for (const x of g.changes) {
+      const next = becameIn(env, inputRef(x.c.id), r => here.has(r)).map(r => here.get(r)!)
+      for (const y of next) cameOf.get(y)!.push(x)
+      turned.was.set(x, new Set([...x.h.was].filter(h => ![x, ...next].some(y => y.h.now.has(h)))))
+    }
+    for (const x of g.changes) turned.now.set(x, new Set([...x.h.now].filter(h => !cameOf.get(x)!.some(y => y.h.was.has(h)))))
+    const lost = new Set([...turned.was.values()].flatMap(s => [...s])), gained = new Set([...turned.now.values()].flatMap(s => [...s]))
+    const gone = lostOnly(lost, gained)
+    const fresh = lostOnly(gained, lost)
     if (!gone.length && !fresh.length && !told.length) continue
     /* Point the decision at the record holding the landing days (R3-01), and keep the
        other records of the decision with it (R3-02). A remark, till date or document
@@ -811,13 +815,13 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     /* A PIECE OF THE DECISION: a day, the part of it, and THE RECORD IT IS OF (D4419, D4434). The part is the record's own: its set
        hours, else the half it lost or gained that day, both halves its whole day. So two leaves of one day are two pieces, and a
        line leads to the leave it is about: nothing downstream looks a record up by its day again */
-    type Rec = Group['changes'][number]
     const sideOf = (x: Rec, side: 'was' | 'now'): any => (side === 'was' ? x.c.before : x.c.after)
     const piecesOn = (d: string, side: 'was' | 'now'): Array<{ part: LeavePart; x: Rec | null }> => {
-      const mine = side === 'was' ? g.wasH : g.nowH, other = side === 'was' ? g.nowH : g.wasH
-      const all = (['am', 'pm'] as const).filter(p => mine.has(`${d}|${p}`)), turned = all.filter(p => !other.has(`${d}|${p}`)), ps = turned.length ? turned : all
+      /* (of the leaves that went from that day, or came to it, alone; where none did, of every one on it) */
+      const other = side === 'was' ? gained : lost, halves = (of: Set<string>, but?: Set<string>) => (['am', 'pm'] as const).filter(p => of.has(`${d}|${p}`) && !but?.has(`${d}|${p}`))
+      const moved = (x: Rec) => halves(turned[side].get(x)!, other), some = g.changes.some(x => moved(x).length)
       const out = [...changed, ...g.changes.filter(x => x.same)].flatMap(x => {
-        const own = ps.filter(p => x.h[side].has(`${d}|${p}`)), k = leavePart(sideOf(x, side))
+        const own = some ? moved(x) : halves(x.h[side]), k = leavePart(sideOf(x, side))
         return own.length ? [{ part: (isSetHours(k) ? k : own.length === 2 ? '' : own[0]!) as LeavePart, x: x as Rec | null }] : []
       })
       return out.length ? out : [{ part: '' as LeavePart, x: null }]
