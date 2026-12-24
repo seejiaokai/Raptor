@@ -45,6 +45,7 @@ describe('the lists, every line its wanted answer', () => {
   it('tied to a time, or only spoken of (the plan\'s section 18)', () => { expect(wrong(TIED)).toEqual([]) })
   it('plainly its own time, or the note says so (the plan\'s section 19)', () => { expect(wrong(PROVEN)).toEqual([]) })
   it('D4467 a later time beside a formation\'s own name, where the app uses the wave\'s', () => { expect(wrong(GAVE_WAY)).toEqual([]) })
+  it('the third blind read\'s lines (the plan\'s section 20)', () => { expect(wrong(THIRD)).toEqual([]) })
   /* known, and told to him: here so that a change to any of them is seen. One that comes right moves to the list above */
   it('still wrong, told: each gives what it gave when it was told', () => {
     const now = STILL.trim().split('\n').map(l => l.split(' => ')), as = (k: number) => now.map(x => x.length < 3 ? x[0] : x[0] + ' => ' + x[k]).join('\n')
@@ -190,7 +191,7 @@ describe('the note for "not sure"', () => {
 
 /* WHAT HOLDS OF EVERY PINNED LINE, right or wrong (the plan's section 18) */
 describe('over every line of the lists', () => {
-  const ALL = [MENDS, BRIEFS, READER, MINE, CHOOSING, BLIND, TIED, PROVEN, GAVE_WAY, STILL]
+  const ALL = [MENDS, BRIEFS, READER, MINE, CHOOSING, BLIND, TIED, PROVEN, GAVE_WAY, THIRD, STILL]
   const over = (ask: (line: string, fs: F[], fail: (why: string) => void) => void) => { const out: string[] = []; let n = 0; for (const l of ALL) each(l, (line, _, fs) => { n++; ask(line, fs, why => out.push(`[${line}] ${why}`)) }); expect(n).toBeGreaterThan(1700); return out }
   /* 0900 and a take-off at 12:40 are 23:30 and 03:10: the same rest, the same day's order, the other side of midnight. A line with a
      time of three figures is left out, for the four it becomes would be another kind of number ("RM 204") */
@@ -2441,6 +2442,62 @@ IN TIME 0900, RU TO REPORT BY 1000 => 0900 1000
 IN TIME 2230, RU ACM 0010 => 2230 p2230 ?
 @VL=12:40,RU=13:40,TG=14:40
 IN TIME 0900, RU ACM 1000, TG 1100 => 0900 0900 1100 ?`
+/* the third blind read's lines and their neighbours (docs/superpowers/briefs/2026-12-24-intime-blind-read-third.md) */
+const THIRD = String.raw`
+@VL=12:40,RU=13:40
+IN TIME 0900 - VL 1000 - RU => 0900 1000
+IN TIME: 0900 - VL / 1000 - RU => 0900 1000
+0900 - VL 1000 - RU => 0900 1000
+1100 - VL 1000 - RU => 1100 1000
+IN TIME 1100 - VL 1000 - RU => 1100 1000
+0900 - VL BFM 1000 - RU ACM => 0900 1000
+1100 - VL BFM 1000 - RU ACM => 1100 1000
+IN TIME 0900 - VL BFM 1000 - RU ACM => 0900 1000
+IN TIME 1100 - VL BFM 1000 - RU ACM => 1100 1000
+IN TIME 0900. SIM RU 1000 => 0900 0900
+IN TIME 0900, SIM VL 1000 => 0900 0900
+IN TIME 0900 - SIM RU 1000 => 0900 0900
+IN TIME 0900 + SIM RU 1000 => 0900 0900
+IN TIME 0900 (SIM RU 1000) => 0900 0900
+IN TIME 0900. LUNCH RU 1130 => 0900 0900
+IN TIME 0900, MEDICAL FOR VL AT 1000 => 0900 0900
+IN TIME 0900, NVG FITTING RU 1000 => 0900 1000 ?
+IN TIME 0900, PHOTO VL 0945 => 0945 0900 ?
+IN TIME 0900, DUTY RU 1000-1100 => 0900 1000 ?
+IN TIME 0900. SIM: VL 1000, RU 1100 => 0900 1100 ?
+IN TIME 0900 RU 1000 WX/NOTAMS => 0900 1000
+IN TIME 0900 RU 1000 TO DO WX => 0900 1000
+IN TIME 0900 RU 1000 BFM => 0900 1000 ?
+IN TIME 0900 RU 1000 AFTER SIM => 0900 1000 ?
+IN TIME 0900 RU 1000 (SIM) => 0900 1000 ?
+IN TIME 0800 RU 0900 WX/NOTAMS => 0800 0900
+IN TIME 0900 || VL TO SET UP BRIEF ROOM 0830 => 0830 0900
+VL TO SET UP BRIEF ROOM 0830, RU 0900 => 0830 0900
+0900 BRIEF ROOM 1 => - -
+IN TIME 0900 1000 RU => 0900 1000
+ALL IN 0900 1000 RU => 0900 1000
+ALL 0900 1000 RU => 0900 1000
+IN 0900 1000 RU => 0900 1000
+REPORT 0900 1000 RU => 0900 1000
+REPORT AT 0900 1000 RU => 0900 1000
+SHOW 0900 1000 RU => 0900 1000
+IN TIME 0900 1000 FOR RU => 0900 1000
+IN TIME 0900 1020 1155 1240 VL => 0900 -
+@VL=01:30,RU=02:30
+IN TIME 2200 - VL 2300 - RU => p2200 p2300
+@VL=12:40,RU=13:40,TG=14:40
+IN TIME 0900 - VL 1000 - RU 1100 - TG => 0900 1000 1100
+0900 - VL 1000 - RU 1100 - TG => 0900 1000 1100
+0900 - VL AND RU 1000 - TG => 0900 0900 1000
+IN TIME 0900 TG 1100 AFTER SIM => 0900 0900 1100 ?
+@VL=12:40,RU=13:40
+IN TIME 0900. OPS DESK VL FROM 1000 => 1000 0900 ?
+IN TIME 0900 VL BFM 1000 RU ACM => 0900 1000
+IN TIME 0900 RU BFM 1000 VL TO DO WX => 1000 0900 ?
+@VL=12:40,RU=13:40,TG=14:40
+0900 - VL, RU BFM 1100 - TG ACM => 0900 0900 1100
+IN TIME 0900 VL BFM 1000 RU ACM 1100 TG SAT => 0900 1000 1100
+0900 - VL, RU TO DO WX 1100 - TG => 0900 0900 1100`
 /* rows the cut parts though the row read whole has a note: each half is plain, and pinned so */
 const CUT_SILENT = String.raw`
 VL (1240 T/O) IN TIME 0900, RU (1340 T/O) IN TIME 1000
