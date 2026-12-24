@@ -512,3 +512,11 @@ The second blind read (`../briefs/2026-12-24-intime-blind-read-second.md`) found
 2. Beside it, to be cured or told: the job line with no comma at all, a word in brackets after the time, `0900RU` with no space.
 3. **ANSWERED 24 Dec 26, A, yes: D4467** (its row has the test for when the note shows: the same words on a line of their own would put the formation in at the later time). Built after letters A to H, as a change of its own; the Logic page's line for this note changes with it. **His question, as put to him** (its section 10): on one line, `IN TIME 0900, RU ACM 1000` puts RU in at 09:00 and says nothing, where on two lines RU is in at 10:00 with the note. Should the note speak of a LATER time beside the formation's own name too? D4474 has it speak only of an earlier one. Recommended: yes.
 4. The third blind read attacks `beside` (the test of plain) first.
+
+## 20. The third blind read, and the bar for being done (24 Dec 26, chat 577)
+The third blind read (`../briefs/2026-12-24-intime-blind-read-third.md`) broke section 19's claim: everyday lines still silent and wrong, one family (times and names parted by dashes) new in that build. The reader judged each piece after dividing the line, so a word given to the wrong time left both pieces looking plain, and the cut then saved them apart. A fresh Fable has the cause and the redesign (D4340); what it finds goes below.
+
+**The bar, set by the host before the redesign, so that being done is a count and not a feeling.** Measured on lines nobody working on the reader has seen (`D:/raptor-work/577-sealed3/`, E for the build, F for the end):
+- everyday lines: none later than typed or left out in silence; at most 1 in 100 earlier in silence; needless notes within 5 in 100 (he was told 3 to 5), and the lines that give each formation a mission counted apart;
+- odd lines: at most 1 in 100 later or left out in silence;
+- if the two cannot both be met, the choice goes to him as numbers.
