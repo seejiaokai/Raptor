@@ -235,11 +235,15 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
        10:00), if it says IN TIME or ALL, EVERYONE, WAVE and the like, and is for nothing else. A formation's own next step is not one
        (`VL IN TIME 0900, RALLY 0930`; `VL 0900, SIM FOR ALL 0930`: RU has none).
     2. *A remark.* A time with only a remark's words never keeps a formation from an earlier one that says IN TIME or REPORT, where a way
-       within 3 points gives it that one (`IN TIME 0900 VL SIM 1020`: 09:00). `VL IN TIME 1000 NOT 0900` is 10:00: no such way. Nor does
-       it keep one from the whole wave's in-time, on the same line (`IN TIME 0900, SIM 1020 FOR RU`) or on another (`IN TIME 0900`, then
-       `RU SIM 1020`; `resolveReporting`): RU is in at 09:00. A remark's words stand before the time, or between it and the name
-       (`thing`). A time straight beside the name with words only after it is that formation's own (`RU 1000 DUE MEDICAL`; D500), and the
-       note tells of the wave's earlier one where those words may be what the time is for (`aside`: `RU 1130 LUNCH`).
+       within 3 points gives it that one (`IN TIME 0900 VL SIM 1020`: 09:00). `VL IN TIME 1000 NOT 0900` is 10:00: no such way. **A
+       formation's own line keeps its own time (D500):** under `IN TIME 0900`, `RU BFM 1000` and `RU 1130 LUNCH` are 10:00 and 11:30, and
+       where those words may be what the time is for the note tells of the wave's earlier one (`aside`). Two kinds of words need no note.
+       A noun straight at the time that is surely another event's (`NOUN`: SIM, LUNCH, GYM and a few more; a shortcut, nothing hangs on
+       it) leaves RU in at the wave's 09:00 (`RU SIM 1020`; `resolveReporting`). Words that say plainly that the in-time has changed, or
+       how he comes (`COMES`: `RU DELAYED TO 1000`, `RU ARRIVE 1000`, `RU AFTER SIM 1000`), are his own time. On the wave's own line the
+       same holds for a time that follows the name, or stands straight before its words (`IN TIME 0900, RU DELAYED TO 1000`; `1000 BFM
+       RU`); but one that words lead to, before the name or past a +, gives way to the wave's (`IN TIME 0900, PHOTO 0945 FOR RU`), and so
+       does any but `COMES` beside IN TIME, where the words may be only a job (`IN TIME 0900, RU BFM 1000`: 09:00, no note; D4473).
     3. *Nearness.* One formation holding an in-time that does not name it, only because it was spoken of last, is never later than the wave.
     Words between IN TIME and a brief's own time part the two (`IN TIME FOR BRIEF 1020`), and a count of jets in brackets is no time tried
     (`VL (4) IN TIME 0900`). The close ways come out of the one search, and only where a remark is in doubt; the search is bounded

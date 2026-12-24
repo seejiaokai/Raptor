@@ -102,7 +102,8 @@ export function resolveReporting(w:any,f:any,to:number,parsed=parseReportingLine
     const candidates=parsed.filter(p=>p.activities.includes(activity)&&(p.clock!=null||p.immediate));
     const own=candidates.filter(p=>p.targets.some(t=>t.toLowerCase()===cs));
     const wave=candidates.filter(p=>!p.targets.length);
-    /* a remark's time puts nobody in later than the wave: under "IN TIME 0900", "RU SIM 1020" leaves RU in at 09:00 (the plan's section 18) */
+    /* a formation's own line wins over the wave's (D500), but for a time surely another event's: under "IN TIME 0900", "RU SIM 1020" leaves RU in at
+       09:00 (the plan's section 18) */
     return !own.length?wave:own.every(p=>p.remark)?[...own,...wave]:own;
   };
   // D503 applies to flight reporting. SC's typed-B and shift policy are unchanged.
@@ -206,9 +207,10 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
       /* another line gives it: asked still where this one names the formation and gives nobody a time ("IN TIME 1000", then "0900 VL BRIEF CANX") */
       // eslint-disable-next-line react-doctor/js-set-map-lookups -- the lines that give one formation its in-time, one or two
       const elsewhere=used!=null&&!inTimeLines.includes(index), asks=!elsewhere||(named&&ps.every(p=>p.clock==null));
-      /* nor is it sure where his own time has words that may be what it is for ("RU 1130 LUNCH"), and the wave's here is earlier */
+      /* nor is it sure where his own time has words that may be what it is for ("RU BFM 1000", "RU 1130 LUNCH"), and the wave's here is earlier */
       if(used!=null&&parsed.some(p=>p.aside&&names(p,x)&&day0(p.clock!)===used))ps.forEach(p=>{if(p.clock!=null&&!p.targets.length)found.push(day0(p.clock));});
-      const other=asks?ds[0]?.alt[low(x)]:null; if(other!=null)found.push(day0(other));
+      /* over another line's time only one earlier by the clock: not the 14:00 of "RU T/O DELAYED TO 1400", as if of the day before */
+      const other=asks?ds[0]?.alt[low(x)]:null; if(other!=null&&(!elsewhere||((used-other)%1440+1440)%1440<720))found.push(day0(other));
       if(asks)ps.forEach((p,i)=>{
         if(p.clock==null)return; const d=ds[i]!;
         /* a time this formation's own reading passes over, earlier by the clock */
