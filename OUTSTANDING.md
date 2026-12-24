@@ -471,7 +471,7 @@ None is made by [INTIME-ONE-RULE]; whether each is on the live app too is to be 
 6. **A swipe back a week with the caret in an In-time line** left the app for the browser's previous page, three times of three in Chrome at a phone's size; not seen on a real iPhone (`ph-p42-caret1-2-swiped`). With [INTIME-WEEK-STEP-CARET], met again by the same walk: one row for two formations is written over the other week's line whole.
 
 ### [INTIME-NOTE-LINES] Two red notes under a wave's In-time lines get a line each (his D4552, 25 Dec 26, chat 577) — OPEN, built, his look next
-**Low risk, LOOK.** Each note starts on a line of its own, not one paragraph: `onceEach` in `raptor-port/src/ui/html.ts` joins with a line break, the style keeps it (`.reporting-feedback`, `white-space:pre-line`). Tests: `raptor-port/src/ui/reportnote.test.tsx`, two failing first.
+**Low risk, LOOK.** Each note starts on a line of its own, not one paragraph: `onceEach` in `raptor-port/src/ui/html.ts` joins with a line break, the style keeps it (`.reporting-feedback`, `white-space:pre-line`). Tests: `raptor-port/src/ui/reportnote.test.tsx`, two failing first; `intimequiet.test.tsx` (also while typing) and `intimehide.test.tsx` now expect the line break where they expected a space (D4552).
 
 ### [INTIME-WALK-SMALL-FINDS] Small things met by the three cloud walks of the In-time lines' reading (24 Dec 26, chat 567) — OPEN, placed by the agent, low
 Not made by [INTIME-ONE-RULE], by the walkers' reading; whether each is on the live app too is to be checked before it is built. Pictures on his PC: `D:/raptor-work/567/walks/2026-12-24-intime-part-1/` to `-3/`.
