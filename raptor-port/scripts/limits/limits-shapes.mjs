@@ -2,7 +2,7 @@
 // after observation. Never learn a permission from a request being matched.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { need, tables } from './limits-lib.mjs'
+import { fingerprint, need, tables } from './limits-lib.mjs'
 
 // D4160, D4180. A list may describe the roles it found, never choose new words.
 export const lookStep=Object.freeze({
@@ -229,4 +229,174 @@ export function documentedReply(name,origin,reply) {
   const id=uri.slice(prefix.length,-1)
   need(GUID.test(id),'FORM')
   return {id:id.toLowerCase()}
+}
+
+// D4526. The three practice tables by instruction: the design's sections 1 and 1b. This list is the only place their facts stand.
+// Nothing here sends anything, and none of it is in `rows`.
+function frozen(x) {
+  if(x!==null&&typeof x==='object'&&!Object.isFrozen(x)) for(const part of Object.values(Object.freeze(x))) frozen(part)
+  return x
+}
+const inText=(name,length)=>({kind:'text',name,length}),inLong=name=>({kind:'long',name,length:1048576})
+const tablePage='Create and update table definitions using the Web API'
+const columnPage='Create and update column definitions using the Web API'
+const tableLinkPage='Create and update table relationships using the Web API'
+export const practiceTables=frozen({
+  publisher:{name:'talon_publisher',friendly:'Talon practice publisher',prefix:'talon',choices:72700,page:'publisher EntityType'},
+  solution:{name:'talon_practice',friendly:'Talon practice',version:'1.0.0.0',page:'solution EntityType'},
+  first:inText('talon_name',300),
+  tables:[
+    {name:'talon_day',owner:'OrganizationOwned',page:tablePage,columns:[
+      inText('talon_title',300),inLong('talon_contents'),{kind:'date',name:'talon_date'}]},
+    {name:'talon_item',owner:'UserOwned',page:tablePage,columns:[
+      inText('talon_title',300),inLong('talon_contents'),inText('talon_kind',40)]},
+    {name:'talon_event',owner:'UserOwned',page:tablePage,columns:[
+      inText('talon_title',300),inLong('talon_contents'),inText('talon_kind',40),inText('talon_record',100),inText('talon_week',10),
+      inText('talon_actor',40),inText('talon_save',40),inText('talon_stamp',40),inText('talon_at',30),inText('talon_digest',80),
+      {kind:'whole',name:'talon_pos'},{kind:'whole',name:'talon_count'}]},
+  ],
+  columnPage,
+  links:[{name:'talon_item_day',table:'talon_item',page:tableLinkPage},{name:'talon_event_day',table:'talon_event',page:tableLinkPage}],
+  linked:{table:'talon_day',id:'talon_dayid',column:'talon_dayid'},
+  serial:{kind:'text',name:'talon_serial',length:40,format:'{SEQNUM:10}',table:'talon_event',page:'Create auto-number columns'},
+})
+const typed=name=>({'@odata.type':crm+name})
+const label=text=>({...typed('Label'),LocalizedLabels:[{...typed('LocalizedLabel'),Label:text,LanguageCode:1033}]})
+// A column's kind: Microsoft's word for it, the word of its definition, and what only this kind says.
+const columnKinds=new Map([
+  ['text',['String','String',c=>({FormatName:{Value:'Text'},MaxLength:c.length,...(c.format?{AutoNumberFormat:c.format}:{})})]],
+  ['long',['Memo','Memo',c=>({Format:'TextArea',MaxLength:c.length})]],
+  ['whole',['Integer','Integer',()=>({Format:'None',MinValue:-2147483648,MaxValue:2147483647})]],
+  ['date',['DateTime','DateTime',()=>({Format:'DateOnly',DateTimeBehavior:{Value:'DateOnly'}})]],
+  ['link',['Lookup','Lookup',()=>({})]],
+])
+function columnBody(c) {
+  const [type,word,own]=columnKinds.get(c.kind)
+  return {...typed(word+'AttributeMetadata'),AttributeType:type,AttributeTypeName:{Value:type+'Type'},SchemaName:c.name,DisplayName:label(c.name),
+    RequiredLevel:{Value:'None',CanBeChanged:true,ManagedPropertyLogicalName:'canmodifyrequirementlevelsettings'},...own(c)}
+}
+function tableBody(t,columns) {
+  return {...typed('EntityMetadata'),SchemaName:t.name,DisplayName:label(t.name),DisplayCollectionName:label(t.name+'s'),OwnershipType:t.owner,
+    IsActivity:false,HasActivities:false,HasNotes:false,
+    IsAuditEnabled:{Value:true,CanBeChanged:true,ManagedPropertyLogicalName:'canmodifyauditsettings'},
+    Attributes:[{...columnBody(practiceTables.first),IsPrimaryName:true},...columns.map(columnBody)]}
+}
+function linkBody(l) {
+  const {table,id,column}=practiceTables.linked
+  return {...typed('OneToManyRelationshipMetadata'),SchemaName:l.name,ReferencedEntity:table,ReferencedAttribute:id,ReferencingEntity:l.table,
+    AssociatedMenuConfiguration:{Behavior:'UseCollectionName',Group:'Details',Label:label(l.table),Order:10000},
+    CascadeConfiguration:{Assign:'NoCascade',Delete:'Restrict',Merge:'NoCascade',Reparent:'NoCascade',Share:'NoCascade',Unshare:'NoCascade'},
+    Lookup:columnBody({kind:'link',name:column})}
+}
+// form 'whole': each table with its columns, eight steps. form 'single': the columns one by one, 26 steps, kept for his own yes.
+export function tableSteps(publisherId,form) {
+  need(form==='whole'||form==='single','NO_SHAPE')
+  need(typeof publisherId==='string'&&GUID.test(publisherId),'TARGET')
+  return stepsOf(publisherId,form)
+}
+function stepsOf(publisherId,form) {
+  const {publisher:p,solution:s,tables:made,links,serial}=practiceTables
+  const into=name=>"EntityDefinitions(LogicalName='"+name+"')/Attributes"
+  const column=(table,c)=>['column',c.name,table,into(table),columnBody(c)]
+  const steps=[
+    ['publisher',p.name,null,'publishers',{uniquename:p.name,friendlyname:p.friendly,customizationprefix:p.prefix,customizationoptionvalueprefix:p.choices}],
+    ['solution',s.name,null,'solutions',Object.fromEntries([['uniquename',s.name],['friendlyname',s.friendly],['version',s.version],
+      ['publisherid'+bind,'publishers('+publisherId+')']])],
+    ...made.map(t=>['table',t.name,null,'EntityDefinitions',tableBody(t,form==='whole'?t.columns:[])]),
+    ...(form==='single'?made.flatMap(t=>t.columns.map(c=>column(t.name,c))):[]),
+    ...links.map(l=>['link',l.name,l.table,'RelationshipDefinitions',linkBody(l)]),
+    column(serial.table,serial),
+  ]
+  return frozen(steps.map(([kind,name,table,path,body],i)=>({n:i+1,kind,name,table,method:'POST',path,
+    headers:{'content-type':'application/json',...(i>1?{'mscrm.solutionuniquename':s.name}:{})},body:JSON.stringify(body)})))
+}
+// What his mark and the journal hold of a list: the finished instructions, one plain word standing in for the publisher's id.
+export function listMark(form) {
+  need(form==='whole'||form==='single','NO_SHAPE')
+  return fingerprint(stepsOf('publisher',form))
+}
+
+const tableRead=(path,strong,...slots)=>({path,slots,strong})
+const columnsOf=(kind,select)=>tableRead("EntityDefinitions(LogicalName='{logical}')/Attributes"+(kind?'/'+crm+kind+'AttributeMetadata':'')+'?$select='+select,true,'logical')
+export const tableReads=frozen({
+  organisation:tableRead('organizations?$select=organizationid,languagecode,isauditenabled',false),
+  publisherList:tableRead('publishers?$select=publisherid,uniquename,customizationprefix',false),
+  solutionList:tableRead('solutions?$select=solutionid,uniquename',false),
+  tableList:tableRead('EntityDefinitions?$select=MetadataId,LogicalName,OwnershipType,EntitySetName,IsAuditEnabled,ChangeTrackingEnabled',true),
+  columnList:columnsOf('','MetadataId,LogicalName,AttributeType,IsCustomAttribute,IsAuditEnabled'),
+  textColumns:columnsOf('String','LogicalName,MaxLength,AutoNumberFormat'),
+  longColumns:columnsOf('Memo','LogicalName,MaxLength'),
+  wholeColumns:columnsOf('Integer','LogicalName,MinValue,MaxValue'),
+  dateColumns:columnsOf('DateTime','LogicalName,Format,DateTimeBehavior'),
+  linkList:tableRead('RelationshipDefinitions/'+crm+'OneToManyRelationshipMetadata?$select=MetadataId,SchemaName,ReferencedEntity,ReferencingEntity,'+
+    'ReferencingAttribute,CascadeConfiguration,ReferencedEntityNavigationPropertyName,ReferencingEntityNavigationPropertyName'+
+    '&$filter=ReferencingEntity%20eq%20%27{logical}%27',true,'logical'),
+})
+
+// Microsoft's page of error codes: another change is running at this moment. The last one does not say that nothing was started.
+const busyCodes=new Set(['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412','0x80071154'])
+// 'accepted', 'refused', 'not known' or 'busy' (not known, and noted). n is a step's number, or 'delete'.
+export function answerOf(n,status,code) {
+  need(n==='delete'||Number.isInteger(n)&&n>=1&&n<=26,'NO_SHAPE')
+  if(status===204) return 'accepted'
+  if(typeof code==='string'&&busyCodes.has(code.toLowerCase())) return 'busy'
+  return [400,403,405,412].includes(status)||status===404&&n<=5?'refused':'not known'
+}
+export function madeId(header) {
+  const id=typeof header==='string'&&/\(([^()]*)\)$/.exec(header)?.at(1)
+  return id&&GUID.test(id)?id.toLowerCase():undefined
+}
+const idAndName=new Map([
+  ['publisher',x=>[x.publisherid,x.uniquename]],['solution',x=>[x.solutionid,x.uniquename]],
+  ['table',x=>[x.MetadataId,x.LogicalName]],['column',x=>[x.MetadataId,x.LogicalName]],['link',x=>[x.MetadataId,x.SchemaName]],
+])
+// H3: only a whole, well-formed list, read to its last page, can say that a name is absent. Never test this answer for truth: read its state.
+export function foundIn(kind,answer,name) {
+  const pair=idAndName.get(kind)
+  need(pair,'NO_SHAPE')
+  need(typeof name==='string'&&name,'TARGET')
+  const unknown={state:'not known',ids:[]},body=answer?.body
+  if(answer?.status!==200||!Array.isArray(body?.value)||Object.keys(body).some(k=>k==='error'||k==='@odata.nextLink')) return unknown
+  const all=body.value.map(x=>x!==null&&typeof x==='object'?pair(x):[])
+  if(!all.every(([id,called])=>typeof id==='string'&&GUID.test(id)&&typeof called==='string'&&called)) return unknown
+  const ids=all.filter(([,called])=>called.toLowerCase()===name.toLowerCase()).map(([id])=>id.toLowerCase())
+  return {state:ids.length?'there':'absent',ids}
+}
+// H6. `reads` holds, for each table found, its row of tableList and its six lists, all read whole. The words are fixed: no value of an answer is in them.
+export function compareMade(reads,serialRefused) {
+  const wrong=[],noted=[],{first,tables:asked,links,linked,serial}=practiceTables
+  for(const t of asked) {
+    const found=reads.find(x=>x.name===t.name),bad=word=>wrong.push(t.name+' '+word),note=word=>noted.push(t.name+' '+word)
+    if(!found) {bad('missing');continue}
+    const {tableList:row,columnList,textColumns,longColumns,wholeColumns,dateColumns,linkList}=found
+    if(!row||![columnList,textColumns,longColumns,wholeColumns,dateColumns,linkList].every(Array.isArray)) {bad('unread');continue}
+    if(row.OwnershipType!==t.owner) bad('ownership')
+    if(row.IsAuditEnabled?.Value!==true) note('change log off')
+    if(row.ChangeTrackingEnabled===true) note('change tracking on')
+    const link=links.find(l=>l.table===t.name),columns=[first,...t.columns,...(link?[{kind:'link',name:linked.column}]:[]),...(serial.table===t.name?[serial]:[])]
+    const named=(list,name)=>list.find(x=>x?.LogicalName===name)
+    let whole=true
+    for(const c of columns) {
+      const [type]=columnKinds.get(c.kind),seen=named(columnList,c.name)
+      if(!seen) {
+        if(c.kind==='link') whole=false
+        if(c===serial&&serialRefused===true) noted.push('serial refused')
+        else bad(c.name+' missing')
+        continue
+      }
+      if(seen.AttributeType!==type) {bad(c.name+' kind');continue}
+      const detail=named(new Map([['text',textColumns],['long',longColumns],['whole',wholeColumns],['date',dateColumns]]).get(c.kind)??columnList,c.name)
+      if(c.length&&detail?.MaxLength!==c.length) bad(c.name+' length')
+      if(c.kind==='text'&&(detail?.AutoNumberFormat||'')!==(c.format??'')) bad(c.name+' format')
+      if(c.kind==='date'&&(detail?.Format!=='DateOnly'||detail.DateTimeBehavior?.Value!=='DateOnly')) bad(c.name+' behaviour')
+      if(c.kind==='whole'&&(detail?.MinValue!==-2147483648||detail.MaxValue!==2147483647)) note(c.name+' range')
+    }
+    if(link&&whole) {
+      const l=linkList.find(x=>x?.SchemaName===link.name)
+      if(l?.ReferencedEntity!==linked.table||l.ReferencingEntity!==t.name||l.ReferencingAttribute!==linked.column||l.CascadeConfiguration?.Delete!=='Restrict')
+        bad(link.name+' link')
+    }
+    if(columnList.some(x=>x?.IsCustomAttribute===true&&x.LogicalName!==t.name+'id'&&!columns.some(c=>c.name===x.LogicalName)&&x.AttributeType!=='Virtual')) note('extra column')
+  }
+  return {wrong,noted}
 }
