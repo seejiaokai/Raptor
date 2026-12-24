@@ -749,7 +749,7 @@ function led(s:string,items:Item[]):void{
   for(const it of items){
     const n=it.names[0], on:boolean=!!was&&it.sort==='in'&&!!n&&!it.what&&!it.thing&&n.at>was.t!.end&&n.at<it.t!.at&&/^[\s,/&-]*(?:AND\s+)?$/i.test(s.slice(was.t!.end,n.at));
     if(on){it.fore=true;if(was!.another)it.thing=it.another=true;}
-    if(it.t)was=on||(it.sort==='in'&&it.thing&&it.busy&&!!n&&n.at<it.t.at&&/[A-Za-z]/.test(s.slice(it.at,n.at).replace(HEADING,'')))?it:null;
+    if(it.t)was=on||(it.sort==='in'&&!!n&&n.at<it.t.at&&((it.thing&&it.busy&&/[A-Za-z]/.test(s.slice(it.at,n.at).replace(HEADING,'')))||(it.apart&&!/[A-Za-z]/.test(s.slice(n.end,it.t.at)))))?it:null;   // "SIM - VL 1000 / RU 1100" too
   }
 }
 /* the words straight after a time, to the next stop, or to its formation named again with a job ("RU 1000 RU LINEUP CARDS", two rows joined); a bracket or a dash

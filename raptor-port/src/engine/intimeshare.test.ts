@@ -175,6 +175,8 @@ describe('the note for "not sure"', () => {
     ['the same past the wave\'s time, an earlier one', 'IN TIME 0900. VL WX, RU NOTAMS 0830', ['VL: In-time line 1 has two times. The app uses 09:00, not 08:30. Check the in-time.']],
     ['', 'IN TIME 0900 || VL WX, RU NOTAMS 0830', ['VL: the app uses 09:00, not the 08:30 on In-time line 2. Check the in-time.']],
     ['a mission in a bracket or past a dash is one too', 'IN TIME 0900 VL (BFM)', ['RU: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.']],
+    ['more than 8 hours early at the wave\'s time: one note of a kind for one man', 'IN TIME 0400, RU ACM 1000', ['RU: In-time line 1 has two times. The app uses 04:00, not 10:00. Check the in-time.', 'WAVE 1: in-time 04:00 is more than 8h before the first take-off 12:40. Check the in-time.']],
+    ['D4467 the later time past a stop from the name', 'IN TIME 0600, RU ACM, IN BY 0700', ['RU: In-time line 1 has two times. The app uses 06:00, not 07:00. Check the in-time.']],
     ['plain lines', '0900 VL, RU 1000', []], ['', 'IN TIME 0900 || RU IN TIME 1000', []], ['', 'IN TIME 0900, VL TO DO WX', []], ['', 'VL IN TIME 0900', []], ['', 'IN TIME 0900 BRIEF 1020', []], ['', 'VL IN TIME 1000 NOT 0900', []],
     ['only about a take-off (D4458)', '1240 T/O 1400 LAND', []],
     ['no time at all keeps its own note', 'VL IN TIME TBC', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
@@ -2614,7 +2616,27 @@ IN TIME 0600, RU ACM, SIM 0700 => 0600 0600
 IN TIME 0600, RU TO DO WX, BRIEF 0720 => 0600 0600
 IN TIME 0600, RU TO DO WX, ROOM OPENS 0700 => 0600 0600
 IN TIME 0600, RU IN BY 0700 => 0600 0700
-IN TIME 0400, RU ACM 1000 => 0400 0400 n ?`
+IN TIME 0400, RU ACM 1000 => 0400 0400 n ?
+@VL=12:40,RU=13:40
+IN TIME 0900\nVL\nIN TIME 1000\nRU => 0900 1000
+IN TIME 0900\n(VL)\nIN TIME 1000\n(RU) => 0900 1000
+IN TIME\n0900\nVL\n1000\nRU => 0900 1000
+0900 IN TIME\nVL\n1000 IN TIME\nRU => 0900 1000
+0900\nVL\n1000\nRU => 0900 1000
+VL\nIN TIME 0900\nRU\nIN TIME 1000 => 0900 1000
+IN TIME 0900\nVL => 0900 0900
+IN TIME 0900\nVL\nRU 1000 => 0900 1000
+IN TIME 0900\nVL 1000\nRU => 1000 0900
+IN TIME 0900\nVL TO DO WX\nBRIEF 1020\nRU TO BRING NVG => 0900 0900
+IN TIME 0400, VL ACM 1000 => 0400 0400 n ?
+@VL=12:40,RU=13:40,TG=14:40
+IN TIME 0900\nVL/RU\nIN TIME 1000\nTG => 0900 0900 1000
+IN TIME 0900\nVL AND RU\nIN TIME 1000\nTG => 0900 0900 1000
+IN TIME 0900\nVL\n1000\nRU\n1100\nTG => 0900 1000 1100
+@VL=01:30,RU=02:30
+IN TIME 2200\nVL\nIN TIME 2300\nRU => p2200 p2300
+@VL=12:40,RU=13:40
+IN TIME 0900. SIM - VL 1000 / RU 1100 => 1000 1100 ?`
 /* rows the cut parts though the row read whole has a note: each half is plain, and pinned so */
 const CUT_SILENT = String.raw`
 VL (1240 T/O) IN TIME 0900, RU (1340 T/O) IN TIME 1000
