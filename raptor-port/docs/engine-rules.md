@@ -3515,7 +3515,9 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   comparison (every `dayDelta` entry, sorted). Anything newly pending — a change in who is behind ALL / ALL AVAIL, an
   edited request's times, a Quals or posting change, a filing — takes the four down; putting it back restores them
   (AM11). This REPLACES D45's signature half (the OIL key still omits membership; `pd` carries it). A draft day's
-  `pd` is ''.
+  `pd` is ''. **To build, [SIGNED-DAY-NAMES] (D4496, 24 Dec 26):** a day signed but not yet published loses its names for the
+  same changes, and they return once the change is put back; until then a changed input, a CAT change, a posting, a hidden
+  warning or the ALL AVAIL crowd leaves them standing there.
 - **A man cut out of a shared input is bound with it (D103, D178; `[ASTRA-LOOK-BACK-FAULTS]` R2-1, 24 Dec 26).** His own
   record is folded into the shared input's one change, so that change's "as it stands" side (`publish.ts inputAxes`,
   `nowKey`) also holds what his record says (`inpDetailKey`) and where it stands (`placeOf`), for each man cut out,
@@ -4465,10 +4467,11 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   (reading R19).
 - **The filer** changes it for everyone while every entry of its list was put in by him (`filedWhole`); he is to keep
   changing and deleting it after a scheduler has put someone in, a member's delete first warning him who it removes,
-  with a "take only me out" choice, a scheduler's delete naming them too, and every scheduler in the squadron told once a member has deleted it (D4239, D4347, to build — until then the app keeps the old rule:
+  with a "take only me out" choice, a scheduler's delete naming them too, and every scheduler in the squadron but the one who pressed Delete told once anyone has deleted it (D4239, D4347, D4490, to build — until then the app keeps the old rule:
   from then on changing it for everyone is the scheduler's, D755 (3), and the window says so,
   `ui/inputedit.tsx sharedRefusal`). `byAfterLeaving` is the one body for who filed it after its filer takes himself
-  out — it passes to whoever put in the newest entry that is not the filer's own. The only person of an input someone
+  out — it passes to whoever put in the newest entry that is not the filer's own (to build, D4492: a filer who takes himself
+  out stays its filer). The only person of an input someone
   else filed may add people to it, and is its filer from then on (`takesOn`); a hand-over to another person by a
   member is refused.
 - **The scheduler's marks on an input** — cancelled with its reason, the red box, information only — are never a

@@ -53,7 +53,7 @@ If any is missing, tell him what and stop.
    `git show origin/main:raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md`. What is sent there is
    public. On his PC, one walk at a time, its places booked by `raptor-port/docs/shipping-steps.md`; fit, wrapping, exact
    looks and any failed cloud start stay there. Cloud walks may run side by side; the order below is the order they start.
-7. **Helpers.** Set and name each one's thinking level: high for these, never max (D4227).
+7. **Helpers.** Set and name each one's thinking level: high for these, never max (D4486).
 8. **Walk.** Press the real controls, at phone and desktop size, as a member, a guest and an admin; a scheduler is always
    an admin (D785). Include Undo, Redo, reload and signing in as someone else. A direct data change is not a walk. Every
    walk has its plain-user round (D1557) and its pictures, kept on D with the deciding few in the project (D3391). Say
