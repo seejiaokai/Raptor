@@ -165,7 +165,7 @@ export const approvedTexts=Object.freeze({
       inFlight:'42c3e801def5bf04',
       tracked:'cc415f049550d656',
       busy:'b24a81ae05b884d1',
-      '(end)':'504a08971ad093fa'
+      '(end)':'85624d4d13fc467e'
     }),
     removeMade:'fc05b9ff6c2cd64e',
     approvedParts:'6956d8c2326f9b10',

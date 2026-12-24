@@ -1531,7 +1531,7 @@ function createGuard(io,letter,policy) {
   return {busy,attach,check,verifyPage:check,leave,finishPersonal,inventory:tracked(inventory),readings,
     act:tracked(act),operate:tracked(operate),readAction:tracked(readAction),capture:tracked(capture),
     approveConnection,hisClick,requestStates,readStates,compareInventory,
-    reason:()=>reason,message:()=>message,checkedHops:()=>hops,failed:()=>failure,ending:()=>ending}
+    reason:()=>reason,message:()=>message,checkedHops:()=>hops,ending:()=>ending,failed:()=>failure}
 }
 
 // Delete by immutable identity, never by a prefix. Re-read before each step:
