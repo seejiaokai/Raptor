@@ -531,3 +531,5 @@ The third blind read (`../briefs/2026-12-24-intime-blind-read-third.md`) broke s
 | silent only where a second judge calls the whole line plain | 58 | 0 | not run |
 
 **Built: the mends** (letters R1 to R6), with the items the prototype left: two named men and one time after them, nobody left out in silence, the activity before the name, the two kinds the rule's check found, one note a man. **Not built: the second judge.** Its strict form notes one ordinary line in four; its loose one takes away notes that are due, and it would be a second reader to keep.
+
+**Built and measured (24 Dec 26, evening).** On hidden set E: everyday 150 of 150 right, mission lines 37 right and 3 needlessly noted, nobody later or left out in silence on any of the 265. The fourth blind read (`../briefs/2026-12-24-intime-blind-read-fourth.md`): the design right; 306 everyday lines written before it opened the code, none later or left out in silence, 0.7 in 100 early in silence, 1 needless note in 288. Eight small holes, each a place that excuses a name from the note: cured in one last round, or told, or listed in `STILL`. The bar being met, the walk follows and no fifth blind read.
