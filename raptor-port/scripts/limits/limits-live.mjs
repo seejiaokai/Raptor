@@ -9,7 +9,7 @@ import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,r
 import { evidence } from './limits-privacy.mjs'
 import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow } from './limits-flows.mjs'
-import { diskInputs,practiceStore,profileFolder,localRemoval,sendServices,results,discover,log,owedKinds,madeKinds,lookMark,momentOf } from './limits-local.mjs'
+import { diskInputs,practiceStore,profileFolder,localRemoval,sendServices,results,discover,log,owedKinds,madeKinds,lookMark,momentOf,tablesMark,tablesStand } from './limits-local.mjs'
 
 export const questionDigest=['5a7da676de0d1216','50c172743064b8af','c1a7eff8cbcda9d8','58a5346308f4474f'].join('')
 const lettering={A:'the documented interface',B:'clicking'}
@@ -1120,25 +1120,39 @@ async function command(argv) {
   // Its permission is spent (D4522): `bind` asks the same questions.
   if(op==='first-look'&&store.disk) throw new Refusal(args.length||flags.length?'ARGUMENTS':'NOT_APPROVED')
   // D4522. On the real store `bind` and `signin` are looks, under his mark. In memory they are, once a mark for them is there.
-  const marks=['bind','signin'].includes(op)?store.get?.('lists'):undefined
-  const looking=['bind','signin'].includes(op)&&(store.disk||marks?.looks!==undefined)
+  // D4526. `tables make` and `tables remove` are looks everywhere: there is no older word to run in their place.
+  const practice=op==='tables',part=practice?args.at(0):undefined
+  const marks=practice||['bind','signin'].includes(op)?store.get?.('lists'):undefined
+  const looking=['bind','signin'].includes(op)&&(store.disk||marks?.looks!==undefined)||practice
   let release,look,finish,shown,seen
   // From here to the end stands inside this one try, so that however a look ends, the base values it kept are let go.
   // The lines in it keep their old indentation: only what changed shows as changed.
   try {
   if(looking) {
-    const a=op==='bind'?'A':args.at(0)
-    need(!flags.length&&args.length===(op==='bind'?0:1)&&(op==='bind'||['B','C'].includes(a)),'ARGUMENTS')
+    const a=op==='bind'||practice?'A':args.at(0)
+    need(!flags.length&&args.length===(op==='bind'?0:1)&&(op==='bind'||practice||['B','C'].includes(a)),'ARGUMENTS')
     const {mayLook}=await import('./limits-guard.mjs')
     const disk=diskInputs(store)
     let values,binding,again,counts,cell
-    const word=mayLook(op,a,{
+    const asked=practice?{word:op,part,letter:a}:{word:op,letter:a}
+    const word=mayLook(practice?op+' '+part:op,a,{
       mark() {
+        if(practice) return Boolean(tablesMark(marks,asked,Date.now()))
         const mark=lookMark(marks,{word:op,letter:a},Date.now())
         again=mark?.again
         return Boolean(mark)
       },
       made:()=>!madeKinds(store).length,
+      // D4526. The tables' own rules. A journal of the other list is told in a note: its code alone does not say why.
+      accounts:()=>marks.looks===undefined,
+      list() {
+        if(!tablesStand(store)||store.get('tables')?.list===marks.tables.list) return true
+        const at=new Date(Date.now()).toISOString()
+        store.put('looks:'+fingerprint([at,Math.random()]),[{letter:a,stage:'start',code:'NOT_APPROVED',detail:'other list',at}])
+        return false
+      },
+      standing:()=>tablesStand(store),
+      alone:()=>!madeKinds(store).some(kind=>['role','flow','app'].includes(kind)),
       // Read once. The base values below, and the binding's cell, are judged by this same reading.
       file() {
         values=complete(disk)
@@ -1148,15 +1162,18 @@ async function command(argv) {
         binding=store.get('pins')
         counts=againCounts(again,binding)
         if(store.get('base')!==baseOf(values)&&!(op==='bind'&&counts)) return false
-        release=holdBase(store,values)
+        // Only the accounts' looks may be given a corrected base value, so only they keep it.
+        if(!practice) release=holdBase(store,values)
         return true
       },
       // The first look's own checks before a window, and his mark once more, with the base values kept.
-      hosts:()=>Boolean(proofHosts(disk,{word:op,letter:a},a)),
+      hosts:()=>Boolean(proofHosts(disk,asked,a)),
       cell:()=>cell=cellOf(values,binding),
       again:()=>counts,
     })
     need(word===true,word??'INTERNAL',a)
+    // The runs of the tables are parts 5 and 6 of their build order. Until then nothing opens.
+    need(!practice,'AWAITS_DESIGN',a)
     // A binding's saving moment, only when it is text: two readings of anything else are never the same thing.
     const savedOf=x=>typeof x?.saved==='string'?x.saved:undefined
     look=Object.freeze({word:op,letter:a,cell,again:counts,saved:savedOf(binding)})

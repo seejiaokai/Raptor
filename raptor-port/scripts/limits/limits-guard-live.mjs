@@ -6,7 +6,7 @@ import { GUID } from '../pa-publish-lib.mjs'
 import { after, withLater, translated, followedBy, current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
 import { canonical } from './limits-privacy.mjs'
 import { pageRows, firstReads, rows, shape, vocabulary, checkLook, readSession } from './limits-shapes.mjs'
-import { lookMark, madeKinds } from './limits-local.mjs'
+import { lookMark, madeKinds, tablesMark } from './limits-local.mjs'
 
 const issued=new WeakMap()
 // Only this module owns the page callbacks. The reviewed rows in the
@@ -116,8 +116,11 @@ export function hostKind(io,address,change=false,first=true,personal=false) {
 // D4522. A look (`bind`, `signin`) runs under his own mark for its word and its letter, one of those marks. Its answer
 // also holds that mark, the binding, the real pin of his base values and what is made at Microsoft, so that none of them
 // can change between the start and the save. On the real store nothing but a look passes here any more.
+// D4526. `tables make` and `tables remove` run under his mark for the tables. Their own journal and ledger change during
+// the run, so what is made stays out of the answer; the accounts' mark, gone before a making, is in it.
 export function proofHosts(io,look,letter) {
-  const three=marks=>[marks?.firstLook,marks?.vocabulary,marks?.relay,...(look?[marks?.looks]:[])]
+  const tables=look?.word==='tables'
+  const three=marks=>[marks?.firstLook,marks?.vocabulary,marks?.relay,...(look?[marks?.looks]:[]),...(tables?[marks?.tables]:[])]
   const read=io.store.get('lists'),[first,words,mark]=three(read)
   const v=firstSettings(io),list=approvedList(io)
   const database=list.hosts.find(x=>x.kind==='data').origin
@@ -132,8 +135,8 @@ export function proofHosts(io,look,letter) {
   named(relays[0].origin,'relay','prove','NOT_APPROVED')
   const moment=x=>typeof x?.date==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x.date)&&Number.isFinite(Date.parse(x.date))
   need([first,words,mark].every(moment),'NOT_APPROVED')
-  need(look?look.letter===letter&&lookMark(read,look,Date.now()):!io.store.disk,'NOT_APPROVED')
-  const held=look?[read.looks,io.store.get('pins'),io.store.get('base'),madeKinds(io.store)]:[]
+  need(look?look.letter===letter&&(tables?tablesMark:lookMark)(read,look,Date.now()):!io.store.disk,'NOT_APPROVED')
+  const held=look?[read.looks,io.store.get('pins'),io.store.get('base'),tables?read.tables:madeKinds(io.store)]:[]
   // D4383. Every value of his private file that a first look reads, not only the four of the address.
   const address=fingerprint(firstSettings(io))
   need(equal(three(io.store.get('lists')),three(read)),'FIRST_LOOK_CHANGED')

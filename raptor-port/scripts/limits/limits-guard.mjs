@@ -474,18 +474,28 @@ export const browserMay=(cells=>(deed,report)=>cells[deed]?.[report])(Object.fre
 // and the third account. Its rules are asked in this order, and the first that does not hold gives the code. Then the
 // binding on file: none, one that fits his file, one of other settings, or one that fits while he asked for the accounts
 // to be recorded again. true opens the look, a code refuses it, and a cell that is not here opens nothing.
+// D4526. The two words of the practice tables stand in the same table, each with its own rules. A making needs the
+// accounts' mark gone, no journal of the other list, and a binding that fits. A removal needs a standing journal and no
+// role, flow or app of the test left, and asks nothing of the binding.
 export const mayLook=(({rules,cells})=>(word,letter,facts)=>{
   const row=Object.hasOwn(cells,word)&&cells[word]
   if(!row||!row.letters.includes(letter)) return 'ARGUMENTS'
-  for(const [fact,code] of rules) if(facts[fact]()!==true) return code
+  for(const [fact,code] of rules[row.rules]) if(facts[fact]()!==true) return code
   const cell=facts.cell()
   return row[cell==='fits'&&facts.again()?'again':cell]
 })(Object.freeze({
-  rules:Object.freeze([['mark','NOT_APPROVED'],['made','ALREADY_MADE'],['file','PRIVATE_INCOMPLETE'],['base','BASE_CHANGED'],
-    ['hosts','FIRST_LOOK_CHANGED']].map(Object.freeze)),
+  rules:Object.freeze({
+    accounts:Object.freeze([['mark','NOT_APPROVED'],['made','ALREADY_MADE'],['file','PRIVATE_INCOMPLETE'],['base','BASE_CHANGED'],
+      ['hosts','FIRST_LOOK_CHANGED']].map(Object.freeze)),
+    make:Object.freeze([['mark','NOT_APPROVED'],['accounts','NOT_APPROVED'],['list','NOT_APPROVED'],['file','PRIVATE_INCOMPLETE'],
+      ['base','BASE_CHANGED'],['hosts','FIRST_LOOK_CHANGED']].map(Object.freeze)),
+    remove:Object.freeze([['mark','NOT_APPROVED'],['standing','NOT_MADE_HERE'],['alone','REMOVAL_NOT_READY'],['file','PRIVATE_INCOMPLETE'],
+      ['base','BASE_CHANGED'],['hosts','FIRST_LOOK_CHANGED']].map(Object.freeze))}),
   cells:Object.freeze({
-    bind:Object.freeze({letters:Object.freeze(['A']),none:true,fits:true,again:true,other:true}),
-    signin:Object.freeze({letters:Object.freeze(['B','C']),none:'NO_BINDING',fits:true,again:'BINDING_MISMATCH',other:'BINDING_MISMATCH'})})}))
+    bind:Object.freeze({rules:'accounts',letters:Object.freeze(['A']),none:true,fits:true,again:true,other:true}),
+    signin:Object.freeze({rules:'accounts',letters:Object.freeze(['B','C']),none:'NO_BINDING',fits:true,again:'BINDING_MISMATCH',other:'BINDING_MISMATCH'}),
+    'tables make':Object.freeze({rules:'make',letters:Object.freeze(['A']),none:'NO_BINDING',fits:true,other:'BINDING_MISMATCH'}),
+    'tables remove':Object.freeze({rules:'remove',letters:Object.freeze(['A']),none:true,fits:true,other:true})})}))
 function createGuard(io,letter,policy) {
   const need=(ok,code,account=letter)=>profileCheck(ok,code,account)
   need(['A','B','C'].includes(letter),'ACCOUNT')

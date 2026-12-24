@@ -233,10 +233,8 @@ export function documentedReply(name,origin,reply) {
 
 // D4526. The three practice tables by instruction: the design's sections 1 and 1b. This list is the only place their facts stand.
 // Nothing here sends anything, and none of it is in `rows`.
-function frozen(x) {
-  if(x!==null&&typeof x==='object'&&!Object.isFrozen(x)) for(const part of Object.values(Object.freeze(x))) frozen(part)
-  return x
-}
+// A copy of plain data, frozen from the inside out: JSON hands on each part before the whole it stands in.
+const frozen=x=>JSON.parse(JSON.stringify(x),(_,part)=>Object.freeze(part))
 const inText=(name,length)=>({kind:'text',name,length}),inLong=name=>({kind:'long',name,length:1048576})
 const tablePage='Create and update table definitions using the Web API'
 const columnPage='Create and update column definitions using the Web API'
@@ -356,7 +354,7 @@ export function foundIn(kind,answer,name) {
   need(pair,'NO_SHAPE')
   need(typeof name==='string'&&name,'TARGET')
   const unknown={state:'not known',ids:[]},body=answer?.body
-  if(answer?.status!==200||!Array.isArray(body?.value)||Object.keys(body).some(k=>k==='error'||k==='@odata.nextLink')) return unknown
+  if(answer?.status!==200||!Array.isArray(body?.value)||Object.hasOwn(body,'error')||Object.hasOwn(body,'@odata.nextLink')) return unknown
   const all=body.value.map(x=>x!==null&&typeof x==='object'?pair(x):[])
   if(!all.every(([id,called])=>typeof id==='string'&&GUID.test(id)&&typeof called==='string'&&called)) return unknown
   const ids=all.filter(([,called])=>called.toLowerCase()===name.toLowerCase()).map(([id])=>id.toLowerCase())

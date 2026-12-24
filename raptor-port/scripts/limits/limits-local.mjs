@@ -8,6 +8,8 @@ import { join, dirname, resolve } from 'node:path'
 import { rmSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { followedBy, digest, fingerprint, need, Refusal } from './limits-lib.mjs'
+import { listMark } from './limits-shapes.mjs'
+import { GUID } from '../pa-publish-lib.mjs'
 
 const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/first-start-C1.json',
   folderIds:'journal/folder-ids.json','sheet:C1':'flows/C1.json','sheet:C3':'flows/C3.json','sheet:M1':'flows/M1.json',publishPath:'journal/path.json',batchChecked:'journal/batch.json',
@@ -15,7 +17,7 @@ const records = {'limit:C3':'journal/first-start-C3.json','limit:C1':'journal/fi
   'procedure:flow':'removal/flow.json','procedure:app':'removal/app.json',
   'procedure:sharing':'removal/sharing.json','procedure:connection':'removal/connection.json',
   'procedure:table':'removal/table.json','procedure:solution':'removal/solution.json','procedure:publisher':'removal/publisher.json', local:'journal/local.json', base:'base.json', pins:'pins.json', initial:'inventories/initial.json',
-  state:'approvals/stage.json', ledger:'ledger.json', journal:'journal/publish.json',
+  state:'approvals/stage.json', ledger:'ledger.json', journal:'journal/publish.json',tables:'journal/tables.json',
   console:'approvals/console.json',spec:'kit-digests.json',gate:'signin-gate.json',card:'approvals/card.json',launch:'journal/launch.json',
   built:'approvals/built.json',download:'journal/download.json',look:'approvals/look.json',
   readings:'approvals/readings.json',approval:'approvals/make.json',installation:'journal/creation.json',removal:'journal/removal.json',
@@ -288,11 +290,68 @@ export function owedKinds(store,ledger=store.get('ledger')??[]) {
   if(['started','partial-confirmed'].includes(store.get('installation')?.status)) owed.add('kit installation')
   if(store.get('removal')?.status==='started') owed.add('removal')
   if(store.entries('routes').some(x=>x.pending)) owed.add('pending change')
+  if(tablesStand(store)) owed.add('practice tables')
   return [...owed]
 }
 // D4522. "Made" means made at Microsoft. The sign-in folders, the tools folder and the Windows sign-in entry are only on his PC.
 const onlyHere=new Set(['windows','tools'].map(kind=>kindLabels.get(kind)))
 export const madeKinds=store=>owedKinds(store).filter(x=>!onlyHere.has(x))
+
+// D4526. The journal of the practice tables: the one record of what the test sent and made at Microsoft. Until it is
+// closed things of the test may be there, so one that cannot be read right stands too.
+export function tablesStand(store) {
+  const journal=store.get('tables')
+  return journal!==undefined&&momentOf(journal?.closed)===undefined
+}
+// One move of one step, and the only way a step changes. It answers a new journal and saves nothing. `now` and
+// `absentAt` are thousandths of a second. A step goes forward only, but for two ways: a sent one goes back when its
+// name is read absent 10 minutes on, and a refused one is made when its name is found after all.
+//   not sent > sent      its name read absent just before, every step before it made; again, 10 minutes after its last sending
+//   sent > not sent      its name read absent, 10 minutes after its sending
+//   sent > sent          an answer that settles nothing, kept
+//   sent > refused       the refusal, kept
+//   any but made > made  the ids its name shows, if it was ever sent
+//   made > made          one id more under the same name: a sending that landed late
+const settleTime=600000,readFresh=300000,moves=new Map([['not sent',['sent','made']],['sent',['not sent','sent','made','refused']],
+  ['made',['made']],['refused',['made']]])
+export function journalMove(journal,n,to,facts,now) {
+  const sure=ok=>need(ok,'STATE_MISMATCH')
+  sure(journal!==null&&typeof journal==='object'&&journal.closed===null&&Array.isArray(journal.stages)&&Number.isFinite(now))
+  sure(journal.stages.every((x,i)=>x?.n===i+1&&moves.has(x.state)))
+  const stage=journal.stages.find(x=>x.n===n),{absentAt,ids,answer,...others}=facts??{}
+  sure(stage&&moves.get(stage.state).includes(to)&&fingerprint(others)===fingerprint({}))
+  const sent=momentOf(stage.sentAt),only=(...given)=>sure([['absentAt',absentAt],['ids',ids],['answer',answer]].every(([name,x])=>
+    x===undefined||given.includes(name)))
+  // Of an answer only its number and Microsoft's code, in the code's own form: no other text of theirs is kept.
+  const kept=x=>({status:Number.isInteger(x?.status)?x.status:null,
+    code:typeof x?.code==='string'&&/^0x[a-f0-9]{8}$/i.test(x.code)?x.code.toLowerCase():null})
+  const put=change=>({...journal,stages:journal.stages.map(x=>x===stage?{...stage,...change}:x)})
+  const readAbsent=()=>sure(Number.isFinite(absentAt)&&absentAt<=now&&now-absentAt<=readFresh&&
+    (sent===undefined?stage.sentAt===null&&to==='sent':absentAt-sent>=settleTime))
+  if(to==='made') {
+    only('ids','answer')
+    const small=Array.isArray(ids)&&ids.every(x=>typeof x==='string'&&GUID.test(x))?ids.map(x=>x.toLowerCase()):[]
+    sure(sent!==undefined&&small.length&&new Set(small).size===small.length)
+    sure(stage.state!=='made'||small.length>stage.ids.length&&stage.ids.every(x=>small.includes(x)))
+    return put({state:to,ids:small,...(answer===undefined?{}:{answer:kept(answer)})})
+  }
+  if(to==='refused') {
+    only('answer')
+    const said=kept(answer)
+    sure(said.status>=400&&said.status<500)
+    return put({state:to,answer:said})
+  }
+  if(to==='sent'&&stage.state==='sent') {
+    only('answer')
+    sure(answer!==undefined)
+    return put({answer:kept(answer)})
+  }
+  only('absentAt')
+  readAbsent()
+  if(to==='not sent') return put({state:to,absentAt:new Date(absentAt).toISOString()})
+  sure(journal.stages.every(x=>x.n>=n||x.state==='made'))
+  return put({state:to,absentAt:new Date(absentAt).toISOString(),sentAt:new Date(now).toISOString()})
+}
 
 // D4522. His mark for the looks: written on his yes, by the host, once the four readers have read the change. It names
 // the words and their letters, the list and the extra server as he approved them, and its own end. Any other key, or
@@ -316,6 +375,21 @@ export function lookMark(marks,look,now) {
     typeof firstLook==='string'&&firstLook===marks.firstLook?.digest&&typeof relay==='string'&&relay===marks.relay?.digest&&
     (again===undefined||asked!==undefined&&asked<=now)
   return good?{again:asked}:undefined
+}
+
+// D4526. His mark for the practice tables, written the same way. It names one of the two lists by its fingerprint. Its
+// list and its end are asked of a making only: nothing may keep him from clearing up.
+const tableLists=new Map(['whole','single'].map(form=>[listMark(form),form]))
+export function tablesMark(marks,look,now) {
+  const given=marks?.tables,nothing=fingerprint({})
+  if(look?.word!=='tables'||look.letter!=='A'||!['make','remove'].includes(look.part)) return
+  if(!given) return
+  const {by,date,until,list,firstLook,relay,...others}=given
+  const since=momentOf(date),end=momentOf(until),form=tableLists.get(list)
+  const good=by==='owner'&&since!==undefined&&since<=now&&fingerprint(others)===nothing&&
+    typeof firstLook==='string'&&firstLook===marks.firstLook?.digest&&typeof relay==='string'&&relay===marks.relay?.digest&&
+    (look.part==='remove'||form!==undefined&&end!==undefined&&end<=lastMoment&&now<=end)
+  return good?{form}:undefined
 }
 
 const root=resolve('D:/raptor-work/398-db-limits')
