@@ -1532,10 +1532,18 @@ test.describe('Keep editing on a desktop: the box stands clear of the buttons st
       await page.evaluate(p => { document.querySelector<HTMLElement>(`${p.win} .win-body`)!.scrollTop = 0 }, parts)
       const now = await read(page, parts), off = Math.round(gap(now.foot - now.top) - (now.bodyFoot - now.foot))
       if (Math.abs(off) <= 1) return
+      if (i === 11) throw new Error(`the premise: the screen could not be made the height this case needs: after 12 tries the box is still ${off}px from where it must stand (a screen ${page.viewportSize()!.height} high)`)
       await page.setViewportSize({ width: 1536, height: page.viewportSize()!.height + off })
       await page.waitForTimeout(150)
     }
   }
+  /* the wheel's scrolling is over: the page has stood where it is for 15 frames running. (A press of the wheel does not wait for it, and
+     on a slow machine it went on after any fixed wait, so the page "moved" by itself after the press being tested) */
+  const pageStill = (page: Page) => page.evaluate(() => new Promise<void>(done => {
+    let at = scrollY, still = 0
+    const look = () => { if (scrollY === at) still++; else { at = scrollY; still = 0 } if (still >= 15) done(); else requestAnimationFrame(look) }
+    look()
+  }))
   /* what must be so before the press: the body scrolls, and the row is stuck to its foot */
   function stuckRow(was: Awaited<ReturnType<typeof read>>) {
     expect(was.scrolls, 'the premise: the window\'s body scrolls').toBeGreaterThan(100)
@@ -1570,7 +1578,7 @@ test.describe('Keep editing on a desktop: the box stands clear of the buttons st
       await page.evaluate(() => { document.body.style.paddingBottom = '900px' })
       await page.mouse.move(300, 300)
       for (let i = 0; i < 12 && (await page.evaluate(() => scrollY)) < 200; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(80) }
-      await page.waitForTimeout(200)
+      await pageStill(page)
       await page.evaluate(([p, s]) => {
         const body = document.querySelector<HTMLElement>(`${p.win} .win-body`)!
         body.scrollTop = 0
