@@ -135,3 +135,10 @@ On his private page https://claude.ai/artifact/Vr8CbPhNMPj2UVWDuGUiCZ, and in th
   "Not yet signed", and Publish AL1 stays locked until four sign again.
 - **To look over, no answer asked for:** 2 and 3, the pictures of D4476 and D4477, two readings on them marked as the agent's; 4, two wordings of the "not sure" note he had not seen. He was told to reply, for example, "1 A, the rest fine".
 **His answer, word for word:** *"A"*. Read as 1 A. **Recorded as:** D4478. He said nothing of 2, 3 and 4: not taken as a yes to the two readings or the two wordings, which stay the agent's, shown to him and not struck.
+
+## 24 Dec 26, to chat 577: the page of 12:31 (a hidden note, then a slip)
+The page: https://claude.ai/artifact/2xYttAyxnT6hZpG93QGGAd, its words in `raptor-port/docs/mock/2026-12-24-intime-hidden-slip/page-words.json`.
+His answer, whole: *"yes, show the red note for the slip, the rest fine"*
+- **Question 1,** "You hid the “no in-time found” note. Later you mistype the time on that line. Should a red note show?": A, yes, a slip gets a note of its own, over B, it stays hidden. Told with A: on any In-time line a time the app can't read gets the new words "can't read the time" in place of "no in-time found"; `TBC` keeps the old words and stays hidden; the cost, one more note to hide if he meant what he typed. The note as drawn: "RU: the app can’t read the time on In-time line 2. Type a time like 09:00."
+- **Item 2, to look at,** "the rest fine": the words for an earlier time on another line, "VL: the app uses 06:00, not the 05:00 on In-time line 2. Check the in-time."
+- **Item 3, to look at,** "the rest fine": `VL BFM, IN TIME 06:00` as the wave's only line gives VL the time and RU the note that the app can't tell who the 06:00 is for; so does `VL SETTING UP, IN TIME 06:00`; `VL TO DO WX, IN TIME 06:00` still puts everyone in. Told with it: in the agent's test lines about 2 or 3 good ones in every 100 get a "not sure" note they don't need.
