@@ -157,3 +157,24 @@ stays on its own branch and takes the ordinary checks and his "merge live".
 
 **Started 25 Dec 26, before the reset, on his word:** *"just start ill reset halfway"*, told the week stood at 98% and that the
 trial could be cut off partway. It runs in its own chat; its report goes to `D:/raptor-work/587/helper-start/build-trial-report.md`.
+
+## The build trial's result: dropped (25 Dec 26)
+
+Full report: `D:/raptor-work/587/helper-start/build-trial-report.md` (chat 591). Chat 587 recounted both costs and read the saved runs.
+
+| | Lighter | Usual |
+|---|---|---|
+| Start, tokens | 52,636 | 96,108 |
+| Steps | 40 | 33 |
+| Input cost, plain-token units | 1,496,890 | 1,451,240 |
+| Fixes the fault, for ALL AVAIL and ALL | yes | yes |
+| Fault a person can meet that the other lacks | one, small | none found |
+
+- **It fails the plan's measure on two of three marks:** one reproduced fault, and 3% dearer. It followed the area's rules as well.
+- **Why the smaller start did not pay:** it took seven more steps, and late in a build one step costs about 30,000 to 38,000. So the number of
+  steps decides a build's cost, not the start. One run each, so chance is not ruled out; but the most it could have saved was 4.9%.
+- **Dropped,** as he was told it would be if it failed. The type's file is taken off this branch; it never went live. Its text
+  stands in this branch's history (commit 46b92ea376).
+- **For a next trial of two helpers side by side:** give each its own scratch folder in its order. These two shared one, and the lighter one
+  emptied a file of the other's and read a few lines of its output, ten minutes after its own fix was written.
+- **A new helper type cannot be tried from a branch:** desktop chats read types from the main folder on C or his personal folder.
