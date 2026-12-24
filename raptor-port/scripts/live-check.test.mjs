@@ -11,7 +11,7 @@ const M = '87864bbc93a15aef5ab863c3494d0e144ac81c39', LATER = '438637c1a62b51543
 const at = hhmm => Date.parse('2026-12-24T' + hhmm + ':00Z')
 const run = (sha, status, conclusion, created, updated) => ({ sha, status, conclusion, created: at(created), updated: at(updated ?? created) })
 const done = (sha, created, updated) => run(sha, 'completed', 'success', created, updated)
-const READY = { state: 'success', text: 'Deployment has completed' }, SKIP = { state: 'success', text: 'Canceled by Ignored Build Step' }
+const READY = { state: 'success', text: 'Deployment has completed' }, SKIP = { state: 'success', text: 'Canceled by Ignored Build Step', own: true }
 
 /* pull request 1060 as GitHub showed it at 17:34, a minute after its link step */
 const live = over => ({
@@ -19,7 +19,7 @@ const live = over => ({
   checks: [done(M, '17:13', '17:30')], guard: [done(M, '17:13', '17:17')],
   link: [{ ...done(LATER, '17:30', '17:33'), published: LATER, holds: true }],
   served: '<script src="/Raptor/assets/index-CxkYKshh.js">', page: '<script src="/Raptor/assets/index-CxkYKshh.js">',
-  vercel: [READY], ...over,
+  vercel: [READY], tip: M, ...over,
 })
 const part = (r, name) => r.parts.find(p => p.name === name)
 const says = (over, result, name, state, words) => {
@@ -51,19 +51,32 @@ test('a later merge that holds this one counts: its checks took over a cancelled
   says({ checks: [run(LATER, 'in_progress', null, '17:20'), run(M, 'completed', 'failure', '17:13', '17:19')], link: [] }, 'waiting', 'checks', 'wait', /running/)
 })
 
-test('what can no longer come ends the wait: nothing took over, nothing started, the link never changed', () => {
-  says({ checks: [run(M, 'completed', 'cancelled', '17:13', '17:20')], link: [] }, 'problem', 'checks', 'bad', /cancelled, and nothing took its place/)
-  says({ checks: [], link: [] }, 'problem', 'checks', 'bad', /never started/)
-  says({ checks: [], link: [], now: at('17:15'), guard: [], vercel: [] }, 'waiting', 'checks', 'wait', /not started yet/)
-  says({ link: [], now: at('17:40') }, 'problem', 'GitHub link', 'bad', /never ran/)
-  says({ link: [], now: at('17:32') }, 'waiting', 'GitHub link', 'wait', /not started yet/)
-  says({ served: 'the old page', now: at('17:55') }, 'problem', 'GitHub link', 'bad', /still shows the page before it/)
-  says({ vercel: [] }, 'problem', 'Vercel', 'bad', /never started/)
+test('what GitHub says can no longer come ends the wait at once: a run cancelled on main\'s newest commit', () => {
+  const cancelled = [run(M, 'completed', 'cancelled', '17:13', '17:20')]
+  says({ checks: cancelled, link: [], now: at('17:20') }, 'problem', 'checks', 'bad', /cancelled, and nothing took its place/)
+  says({ guard: cancelled, now: at('17:20') }, 'problem', 'notes check', 'bad', /cancelled, and nothing took its place/)
+  // a later merge is on main: its run takes over, though GitHub does not list it yet; main's newest commit not read is silence too
+  says({ checks: cancelled, link: [], tip: LATER, now: at('18:30') }, 'waiting', 'checks', 'wait', /a later merge takes its place/)
+  says({ checks: cancelled, link: [], tip: null, now: at('18:30') }, 'waiting', 'checks', 'wait', /a later merge takes its place/)
+  // the newest run decides: an older red run under a cancelled one is not the end
+  says({ checks: [run(LATER, 'completed', 'cancelled', '17:20', '17:25'), run(M, 'completed', 'failure', '17:13', '17:19')], link: [], tip: 'c'.repeat(40) }, 'waiting', 'checks', 'wait', /a later merge takes its place/)
+})
+
+test('silence is never a problem, however long: nothing listed, nothing served, no word', () => {
+  const now = at('19:30')
+  says({ checks: [], link: [], now }, 'waiting', 'checks', 'wait', /not started yet/)
+  says({ guard: [], now }, 'waiting', 'notes check', 'wait', /not started yet/)
+  says({ link: [], now }, 'waiting', 'GitHub link', 'wait', /not started yet/)
+  says({ served: 'the old page', now }, 'waiting', 'GitHub link', 'wait', /still shows the page before it/)
+  says({ vercel: [], now }, 'waiting', 'Vercel', 'wait', /no word/)
+  // a later merge of notes was rightly skipped, and this app merge's own commit has no word yet
+  says({ vercel: [{ ...SKIP, own: false }], now }, 'waiting', 'Vercel', 'wait', /no word/)
+  // the link step finished late and left it to a later merge that GitHub does not list yet (the second read's E)
+  says({ link: [{ ...done(M, '17:30', '17:39'), published: null, holds: false }], now }, 'waiting', 'GitHub link', 'wait', /left to a later merge, not started yet/)
 })
 
 test('a link step that published an older version is not this merge', () => {
   says({ link: [{ ...done(LATER, '17:30', '17:33'), published: 'af6051e1', holds: false }], now: at('17:32') }, 'waiting', 'GitHub link', 'wait', /not started yet/)
-  says({ link: [{ ...done(LATER, '17:30', '17:33'), published: null, holds: false }], now: at('17:50') }, 'problem', 'GitHub link', 'bad', /never ran/)
 })
 
 test('a merge of notes alone: no checks start and no page is built, so only the notes check and Vercel count', () => {
@@ -73,7 +86,8 @@ test('a merge of notes alone: no checks start and no page is built, so only the 
   assert.equal(judge(live(notes)).kind, NOTES)
   // the register runs every test although it is a document (D3392), and an unreadable list is never "notes alone"
   assert.equal(judge(live({ files: ['raptor-port/docs/held-by-tests.md'] })).kind, APP)
-  assert.equal(judge(live({ files: null })).kind, APP)
+  assert.equal(judge(live({ files: null })).kind, undefined)
+  says({ ...notes, files: null, vercel: [SKIP], now: at('19:30') }, 'waiting', 'the merge\'s files', 'unread', /could not be read/)
   // a merge that changes nothing starts no checks either
   says({ ...notes, files: [], vercel: [SKIP] }, 'live')
   // the reader's case: rightly skipped, and a later app merge then fails or is still building there
@@ -89,7 +103,7 @@ test('Vercel: its daily limit is done, said as behind; a skip is wrong when app 
 })
 
 test('an answer that could not be read is never taken as done, nor as a problem', () => {
-  for (const k of ['checks', 'guard', 'link', 'vercel', 'served', 'page']) assert.equal(judge(live({ [k]: null })).result, 'waiting', k)
+  for (const k of ['files', 'checks', 'guard', 'link', 'vercel', 'served', 'page']) assert.equal(judge(live({ [k]: null })).result, 'waiting', k)
   assert.equal(judge(live({ link: [{ ...done(LATER, '17:30', '17:33'), published: undefined, holds: false }], now: at('17:50') })).result, 'waiting', 'a log that would not open')
 })
 
@@ -97,11 +111,18 @@ test('a second app merge lands before the first one\'s link step: that step publ
   const none = { ...done(M, '17:30', '17:31'), published: null, holds: false }
   says({ now: at('17:45'), checks: [run(LATER, 'in_progress', null, '17:31'), done(M, '17:13', '17:30')], link: [none] }, 'waiting', 'GitHub link', 'wait', /a later merge's checks/)
   says({ now: at('17:48'), checks: [done(LATER, '17:31', '17:46'), done(M, '17:13', '17:30')], link: [none] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
-  says({ now: at('17:55'), checks: [run(LATER, 'completed', 'failure', '17:31', '17:46'), done(M, '17:13', '17:30')], link: [none] }, 'problem', 'GitHub link', 'bad', /never ran/)
+  says({ now: at('17:55'), checks: [run(LATER, 'completed', 'failure', '17:31', '17:46'), done(M, '17:13', '17:30')], link: [none] }, 'problem', 'GitHub link', 'bad', /left to a later merge, whose checks ended in failure/)
+  // while this merge's own link step is still going, or its log is not read, the later merge's red checks say nothing of it
+  const red = [run(LATER, 'completed', 'failure', '17:31', '17:46'), done(M, '17:13', '17:30')]
+  says({ now: at('17:55'), checks: red, link: [{ ...run(M, 'in_progress', null, '17:30'), published: null, holds: false }] }, 'waiting', 'GitHub link', 'wait', /running/)
+  says({ now: at('17:55'), checks: red, link: [] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
+  says({ now: at('17:55'), checks: red, link: [{ ...done(M, '17:30', '17:33'), published: undefined, holds: false }] }, 'waiting', 'GitHub link', 'unread', /could not be read/)
 })
 test('the page is changing to a newer publish that could not be read: not a problem', () => {
   const older = { ...done(LATER, '17:30', '17:33'), published: LATER, holds: true }, newer = { ...done('b'.repeat(40), '17:52', '17:53'), published: undefined, holds: false }
-  says({ now: at('17:54'), served: 'the old page', link: [newer, older] }, 'waiting', 'GitHub link', 'unread', /could not be read/)
+  says({ now: at('17:54'), served: 'the old page', link: [newer, older] }, 'waiting', 'GitHub link', 'wait', /still shows the page before it/)
+  // nor when the newer one has pushed and is still finishing (the second read's A)
+  says({ now: at('17:54'), served: 'the old page', link: [{ ...run('b'.repeat(40), 'in_progress', null, '17:52'), published: null, holds: false }, older] }, 'waiting', 'GitHub link', 'wait', /still shows the page before it/)
 })
 
 /* the questions to GitHub, answered by hand */
@@ -115,6 +136,7 @@ const github = (over = {}) => async args => {
   if (p.includes('pages.yml')) return list(one(3, '17:30', '17:33'))
   if (p.includes('contents/index.html')) return 'the page'
   if (p.endsWith('/status')) return JSON.stringify({ statuses: [{ context: 'Vercel', state: 'success', description: 'Deployment has completed' }, { context: 'another', state: 'failure', description: 'x' }] })
+  if (p.includes('git/ref/heads/main')) return JSON.stringify({ object: { sha: M } })
   if (p.includes('/commits/' + M)) return JSON.stringify({ commit: { committer: { date: '2026-12-24T17:13:00Z' } }, files: [{ filename: 'raptor-port/src/x.ts' }] })
   throw new Error('not expected: ' + p)
 }
@@ -122,6 +144,10 @@ const page = async () => ({ ok: true, text: async () => 'the page' }), asked = (
 const judged = async a => judge({ ...(await a.facts()), now: at('17:50') })
 
 test('GitHub\'s answers become the facts: a healthy merge is live', async () => assert.equal((await judged(asked())).result, 'live'))
+test('main\'s newest commit is read, and Vercel\'s word on the merge\'s own commit is told from a later one\'s', async () => {
+  const f = await asked().facts(); assert.equal(f.tip, M); assert.deepEqual(f.vercel, [{ state: 'success', text: 'Deployment has completed', own: true }])
+  assert.equal((await judged(asked({ 'git/ref/heads/main': null }))).result, 'live', 'not read, it holds nothing up')
+})
 test('one answer that fails is not read, never a problem and never done; and it is asked again', async () => {
   for (const k of ['deploy.yml', 'docs-guard.yml', 'pages.yml', 'contents/index.html', '/status', 'run view']) {
     let first = true; const good = github(), a = asked({ [k]: p => { if (first) { first = false; return null } return good(p.split(' ')) } })
@@ -195,6 +221,16 @@ test('the restarted clock holds until the later merge\'s link step is done', asy
   const r = await looped(now => live({ now, link: now < at('17:51') ? [] : [{ ...done(LATER, '17:49', '17:51'), published: LATER, holds: true }],
     checks: now < at('17:31') ? [run(M, 'in_progress', null, '17:13')] : now < at('17:49') ? [run(LATER, 'in_progress', null, '17:31'), cancelled] : [done(LATER, '17:31', '17:49'), cancelled] }), { stop: 30 })
   assert.equal(r.code, 0, r.said.at(-1))
+})
+test('a second app merge before the first one\'s link step: the clock follows the second one\'s checks (the second read\'s C)', async () => {
+  const none = { ...done(M, '17:30', '17:31'), published: null, holds: false }
+  const r = await looped(now => live({ now,
+    checks: now < at('17:30') ? [run(M, 'in_progress', null, '17:13')] : now < at('17:49') ? [run(LATER, 'in_progress', null, '17:30'), done(M, '17:13', '17:30')] : [done(LATER, '17:30', '17:49'), done(M, '17:13', '17:30')],
+    link: now < at('17:31') ? [] : now < at('17:51') ? [none] : [{ ...done(LATER, '17:49', '17:51'), published: LATER, holds: true }, none] }), { stop: 30 })
+  assert.equal(r.code, 0, r.said.at(-1))
+})
+test('silence ends at the stop as STILL GOING, never as a problem', async () => {
+  const r = await looped(now => live({ now, checks: [], link: [] })); assert.equal(r.code, 2); assert.ok(r.took >= 25 && r.took <= 27, String(r.took)); assert.match(r.said.at(-1), /checks: not started yet/)
 })
 test('it ends though Vercel hangs and app merges never stop coming', async () => {
   const every20 = now => at('17:13') + Math.floor((now - at('17:13')) / 1200000) * 1200000

@@ -113,8 +113,8 @@ lands on the short form, which names the section here. The rulings behind each l
   of notes alone and one that leaves the app the same, and it always ends; wait for its finish notice, never poll it.
   `LIVE`: send the one notification below; if its Vercel part says BEHIND, report that and catch up as below.
   `PROBLEM`: look at once at the part it names, or at why GitHub could not be read. `STILL GOING`: past its stop, about
-  half as long again as usual; look why, tell him in the chat what is still going (no notification), and start it
-  again. Any other ending: it could not start; read its message. Tell him at the merge the usual time it prints
+  half as long again as usual: a part is still going, or something never started. Look why, tell him in the chat (no
+  notification), and start it again. Any other ending: it could not start; read its message. Tell him at the merge the usual time it prints
   (`--once` prints it at once, and its `STILL GOING` then means only not live yet). The next bullet says what each part
   means, and is followed by hand where the check cannot run.
 - A green check is not done, and a merged pull request is not done. Once he has said "merge live" — never before —

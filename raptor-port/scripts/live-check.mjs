@@ -4,7 +4,7 @@
  *
  * It waits, says something only when something changed, and ALWAYS ends:
  *   exit 0  LIVE         every part below is done
- *   exit 1  PROBLEM      a part failed, can no longer come, or GitHub could not be read: look at it now
+ *   exit 1  PROBLEM      GitHub or Vercel SAYS a part failed or can no longer come, or could not be read: look at it now
  *   exit 2  STILL GOING  past the stop, or --once: the last line names what is still going and for how long. Look at
  *                        why, tell him, and ask again: it then waits one more stop
  *   exit 3               asked wrongly, not merged into main, or GitHub could not be reached at the start
@@ -19,10 +19,12 @@
  *  - The link step can finish a minute before the page changes: the page itself is compared with the published one. (A
  *    merge that changes only a file the page does not name, such as its icon, can read LIVE that minute early.)
  *
- * NO TIME IS WRITTEN HERE FOR HOW LONG A MERGE TAKES (his words, 25 Dec 26: "as the project gets bigger the wait gets
- * longer, so u should build sometthing that updates"): the usual time and the stop are worked out at every run from the
- * last merges on GitHub (60 minutes if none can be read). The two graces below are GitHub's own habits (a run is listed late, a page is served late);
- * they do not grow with the project.
+ * ONE RULE FOR A PROBLEM: only what GitHub or Vercel says. A run that ended red; a run cancelled on main's newest commit
+ * (only a later merge starts another, and there is none); Vercel's own words. What has only not been heard of yet (no
+ * run listed, a page not served, no word from Vercel) is silence. Silence waits, and the stop ends the wait.
+ * NO TIME IS WRITTEN HERE, for how long a merge takes or how late GitHub may be (his words, 25 Dec 26: "as the project
+ * gets bigger the wait gets longer, so u should build sometthing that updates"): the usual time and the one stop are
+ * worked out at every run from the last merges on GitHub (60 minutes if none can be read).
  *
  * Tests: node --test raptor-port/scripts/live-check.test.mjs */
 import { execFile } from 'node:child_process'
@@ -31,62 +33,59 @@ import { notesOnly } from './ci/checks-passed.mjs'
 import { isNote } from './vercel-ignore.mjs'
 
 export const APP = 'app files changed', NOTES = 'notes alone'
-const MIN = 60_000, LISTED = 6 * MIN /* GitHub has listed a run five minutes late */, SERVED = 15 * MIN /* Pages: about ten */
-const PAST = 10 /* merges the usual time is worked out from */, EVERY = 45_000, UNREAD = 5
+const MIN = 60_000, PAST = 10 /* merges the usual time is worked out from */, EVERY = 45_000, UNREAD = 5
 const short = sha => sha.slice(0, 9)
 const mins = ms => Math.max(0, Math.round(ms / MIN)) + ' min'
 const ok = say => ({ state: 'ok', say }), wait = say => ({ state: 'wait', say }), bad = say => ({ state: 'bad', say })
 const unread = { state: 'unread', say: 'could not be read' }
 
-/* The runs of one workflow that hold the merge, newest first. One green run is enough: it checked the merge too. */
-function gate(runs, from, now) {
+/* The runs of one workflow that hold the merge, newest first. One green run is enough: it checked the merge too.
+   `tip` is main's newest commit: a cancelled run there has nothing left to take its place. */
+function gate(runs, now, tip) {
   if (!runs) return unread
-  const green = runs.find(r => r.conclusion === 'success'); if (green) return ok('passed')
-  const going = runs.find(r => r.status !== 'completed')
+  if (runs.some(r => r.conclusion === 'success')) return ok('passed')
+  const going = runs.find(r => r.status !== 'completed'), last = runs[0]
   if (going) return wait((going.status === 'in_progress' ? 'running, ' : 'queued, ') + mins(now - going.created))
-  const red = runs.find(r => !['cancelled', 'skipped'].includes(r.conclusion)); if (red) return bad('ended in ' + red.conclusion)
-  const last = Math.max(from, ...runs.map(r => r.updated))
-  if (now - last < LISTED) return wait('not started yet')
-  return bad(runs.length ? 'cancelled, and nothing took its place' : 'never started')
+  if (!last) return wait('not started yet')
+  if (last.conclusion !== 'cancelled') return bad('ended in ' + last.conclusion)
+  return last.sha === tip ? bad('cancelled, and nothing took its place') : wait('cancelled: a later merge takes its place')
 }
 
 /* `published`: the version a finished run put up, null when it said it put up none, undefined when that could not be read. */
 function linkPart(f, checked) {
   if (!f.link || !f.checks) return unread
   if (checked.state !== 'ok') return wait('comes after the checks')
-  const i = f.link.findIndex(r => r.conclusion === 'success' && r.holds), up = f.link[i]
-  const blind = l => l.some(r => r.conclusion === 'success' && r.published === undefined)
-  if (up) {
-    if (f.served == null || f.page == null) return unread
-    if (f.served.trim() === f.page.trim()) return ok('serves it')
-    if (blind(f.link.slice(0, i))) return unread // a newer publish, not read yet, may be what the page is changing to
-    return (f.now - up.updated < SERVED ? wait : bad)('published ' + mins(f.now - up.updated) + ' ago, but the address still shows the page before it')
-  }
-  // a later app merge landed before this one's link step: that step leaves the publishing to the later merge's own
-  if (f.checks.some(r => r.status !== 'completed')) return wait('comes after a later merge\'s checks')
-  const from = Math.max(...f.checks.map(r => r.updated)), runs = f.link.filter(r => r.created >= from - MIN)
-  if (blind(runs)) return unread
-  const g = gate(runs.filter(r => r.conclusion !== 'success'), from, f.now)
-  return g.say === 'never started' || g.say.startsWith('cancelled') ? bad('its publish step never ran') : g
+  const up = f.link.find(r => r.conclusion === 'success' && r.holds)
+  if (up && (f.served == null || f.page == null)) return unread
+  if (up) return f.served.trim() === f.page.trim() ? ok('serves it') : wait('published ' + mins(f.now - up.updated) + ' ago, but the address still shows the page before it')
+  if (f.link.some(r => r.conclusion === 'success' && r.published === undefined)) return unread
+  // not published yet: the link runs since the green checks; then the later app merge a finished one left it to
+  const green = f.checks.findIndex(r => r.conclusion === 'success')
+  const runs = f.link.filter(r => r.created >= f.checks[green].updated - MIN && r.conclusion !== 'skipped'), mine = runs.filter(r => r.conclusion !== 'success')
+  if (mine.length) { const g = gate(mine, f.now); return g.state === 'bad' ? bad('its publish step ' + g.say) : g }
+  if (!runs.length) return wait('not started yet')
+  const later = gate(f.checks.slice(0, green), f.now, f.tip)
+  return later.state === 'bad' ? bad('left to a later merge, whose checks ' + later.say) : wait(green ? 'comes after a later merge\'s checks' : 'left to a later merge, not started yet')
 }
 
 function vercelPart(f) {
   if (!f.vercel) return unread
   const has = re => f.vercel.find(v => re.test(v.text)), skipped = /^Canceled by Ignored Build Step/
-  if (has(skipped) && f.files?.every(isNote)) return ok('nothing to build')
+  if (has(skipped) && f.files.every(isNote)) return ok('nothing to build')
   if (f.vercel.some(v => v.state === 'success' && /^Deployment has completed/.test(v.text))) return ok('has it')
   if (f.vercel.some(v => v.state === 'pending')) return wait('building')
   if (has(/rate limited/i)) return ok('BEHIND: refused by its daily limit; bring it up to date by [VERCEL-CATCH-UP]')
   const other = f.vercel.find(v => !skipped.test(v.text)); if (other) return bad('says "' + other.text + '" (' + other.state + ')')
-  if (f.vercel.length) return bad('skipped its build although app files changed')
-  return f.now - f.at < LISTED ? wait('not started yet') : bad('never started')
+  // a later merge of notes is rightly skipped: only the skip of this merge's own commit says anything about it
+  return f.vercel.some(v => v.own) ? bad('skipped its build although app files changed') : wait('no word from it yet')
 }
 
-/* What the facts say. Pure: the tests hold every case. */
+/* What the facts say. Pure: the tests hold every case. A list of files that could not be read says nothing at all. */
 export function judge(f) {
-  const kind = f.files && (!f.files.length || notesOnly(f.files)) ? NOTES : APP, parts = []
-  if (kind === APP) { const c = gate(f.checks, f.at, f.now); parts.push({ name: 'checks', ...c }, { name: 'GitHub link', ...linkPart(f, c) }) }
-  parts.push({ name: 'notes check', ...gate(f.guard, f.at, f.now) }, { name: 'Vercel', ...vercelPart(f) })
+  if (!f.files) return { parts: [{ name: 'the merge\'s files', ...unread }], unread: true, result: 'waiting' }
+  const kind = !f.files.length || notesOnly(f.files) ? NOTES : APP, parts = []
+  if (kind === APP) { const c = gate(f.checks, f.now, f.tip); parts.push({ name: 'checks', ...c }, { name: 'GitHub link', ...linkPart(f, c) }) }
+  parts.push({ name: 'notes check', ...gate(f.guard, f.now, f.tip) }, { name: 'Vercel', ...vercelPart(f) })
   const any = s => parts.some(p => p.state === s)
   return { kind, parts, unread: any('unread'), result: any('bad') ? 'problem' : any('wait') || any('unread') ? 'waiting' : 'live' }
 }
@@ -114,7 +113,7 @@ export async function watch({ facts, history, minutes, once = false, now, sleep,
   const past = {}, start = now(); let last = '', unreadFor = 0
   for (;;) {
     const f = await facts(), r = judge(f)
-    if (!past[r.kind]) {
+    if (r.kind && !past[r.kind]) {
       const u = await history(r.kind), again = r.kind in past; past[r.kind] = u
       if (u || !again) say(r.kind + '. ' + (u ? `The last ${u.count} such merges took ${u.middle} min as a rule, ${u.slowest} at most.` : 'No past merges could be read.'))
     }
@@ -122,9 +121,9 @@ export async function watch({ facts, history, minutes, once = false, now, sleep,
     if (r.result === 'problem') { say('PROBLEM. ' + line(r)); return { code: 1 } }
     unreadFor = r.unread ? unreadFor + 1 : 0
     if (unreadFor >= UNREAD) { say('PROBLEM: GitHub or the page could not be read ' + UNREAD + ' times running. ' + line(r)); return { code: 1 } }
-    // the clock starts at the run that settles it: a later merge that cancels this one's run starts it again
-    // and a check asked for again past the stop gets a whole new one, or it could only end at once
-    const settles = f.checks?.findLast(c => c.conclusion === 'success') ?? f.checks?.[0], run = Math.max(f.at, settles?.created ?? 0), stop = minutes ?? past[r.kind]?.stop ?? 60
+    // the clock follows what carries the merge: the newest checks run that holds it (a later merge that takes over starts
+    // it again) until the link has it, then the merge; a check asked for again past the stop gets a whole new one
+    const link = r.parts.find(p => p.name === 'GitHub link'), run = Math.max(f.at, (link && link.state !== 'ok' && f.checks?.[0]?.created) || 0), stop = minutes ?? past[r.kind]?.stop ?? 60
     const from = minutes || start - run >= stop * MIN ? start : run
     if (once || now() - from >= stop * MIN || now() - start >= 3 * stop * MIN) { say(`STILL GOING after ${mins(now() - f.at)}${once ? '' : ` (the stop is ${stop} min)`}. ` + line(r)); return { code: 2 } }
     const states = r.parts.map(p => p.name + p.state + p.say.replace(/\d+ min/g, '')).join()
@@ -178,9 +177,10 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
       }))
       const pushes = [...new Set([...(guard ?? []).map(r => r.sha), sha])]
       const told = await Promise.all(pushes.map(s => api(`${R}/commits/${s}/status`)))
-      const vercel = told.includes(null) ? null : told.flatMap(t => t.statuses.filter(s => s.context === 'Vercel').map(s => ({ state: s.state, text: s.description ?? '' })))
+      const vercel = told.includes(null) ? null : told.flatMap((t, i) => t.statuses.filter(s => s.context === 'Vercel').map(s => ({ state: s.state, text: s.description ?? '', own: pushes[i] === sha })))
+      const tip = (await api(`${R}/git/ref/heads/main`))?.object?.sha ?? null // asked AFTER the runs: the merge that cancelled one is then on it
       files ??= await allFiles()
-      return { sha, at, now: Date.now(), files, checks, guard, link, page, served, vercel }
+      return { sha, at, now: Date.now(), tip, files, checks, guard, link, page, served, vercel }
     },
     async history(kind) {
       const took = (a, b) => ({ mins: (b.updated - a.created) / MIN, attempt: Math.max(a.attempt, b.attempt) }), green = l => (l ?? []).filter(r => r.conclusion === 'success')
