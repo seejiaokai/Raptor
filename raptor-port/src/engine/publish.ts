@@ -1539,7 +1539,7 @@ const verUnavRows=(di:any,ver:any):Map<string,number>|null=>{const sn:any=ver!=n
   return sn&&sn.inp?unavRowKeys(Object.values(sn.inp)):null;};
 /* the rows there are MORE of than before; none where either side cannot be read, so it is never read as an empty list.
    Counted, not only looked up: of two rows of one person that read exactly alike, the second added since, both are marked,
-   for nobody can tell which is the new one (READING D4498). */
+   for nobody can tell which is the new one (ruled D4499). */
 const rowsGrown=(was:Map<string,number>|null,now:Map<string,number>|null):string[]=>
   was&&now?[...now.keys()].filter((k:string)=>now.get(k)!>(was.get(k)||0)):[];
 /* each marked row's amendment, by what the row says, for the rows of version `f`. An amendment whose own record names no

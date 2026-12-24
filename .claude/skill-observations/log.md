@@ -1219,3 +1219,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The brief let two readers run one test file and said nothing of how many at once. Each wrote a script that started three or four copies together for its break tests. The guard reads the command typed, not what a script starts, so none was refused until a later shell loop was, and another chat's timings on the same PC may have been slowed. The second round's brief said "one test file at a time, never from a script or a loop, the path typed out", and it held.
 **Suggested improvement:** The standing brief for any reader that may run tests carries that sentence.
 **Principle:** A guard on typed commands does not see what a helper's script starts; the brief must say how much may run at once.
+
+### Observation 1650: A chained setup step was skipped in silence, and the measurement then timed something else
+
+**Status:** OPEN
+**Date:** 25 Dec 26
+**Session context:** Timing a PC setting before and after one change
+**Skill:** New skill candidate: before-and-after timing on a shared PC
+**Type:** open-source
+**Phase/Area:** Setting up the measurement; reporting the first figures
+
+**Issue:** A command joined by "&&" first packed a small sample, then pointed the timing script at it. The packing failed on a few missing files, so the second step never ran. The packing alone was repeated, and the script went on timing the whole project. Its figure was multiplied by five as if it were the sample, and a wrong time was told to the owner. It showed only when a second script disagreed by four times.
+**Suggested improvement:** After a chained command fails, list which later steps did not run and repeat each. A timing script prints what it worked on (the input's name and its count of files) beside every figure. A scaled figure is not reported until the count behind it has been seen.
+**Principle:** A measurement states its own input beside its result, so a figure for the wrong thing cannot pass as the right one.

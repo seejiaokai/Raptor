@@ -289,7 +289,7 @@ describe('a remark that differs only by blanks marks no row, though the day coun
 })
 
 describe('the last amendment at which the row changed', () => {
-  it('two rows that read alike, the second filed after publishing: both are marked, nobody can tell them apart', () => {
+  it('two rows that read alike, the second filed after publishing: both are marked, nobody can tell them apart (D4499)', () => {
     file([HEX]); publishDay(WED)
     file([HEX]); expect(recsOf(HEX), 'two of the same').toHaveLength(2)
     publishAL(WED, 1)
