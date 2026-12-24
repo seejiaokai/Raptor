@@ -3,13 +3,13 @@
 // from the browser so abandoning requires neither settings nor a network.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { after,withLater,translated,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables } from './limits-lib.mjs'
+import { after,withLater,translated,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables,validate,holdBase,base as baseOf } from './limits-lib.mjs'
 import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
 import { permissionTable } from './limits-perms.mjs'
 import { authorizedFlow } from './limits-flows.mjs'
-import { diskInputs,practiceStore,profileFolder,localRemoval,sendServices,results,discover,log } from './limits-local.mjs'
+import { diskInputs,practiceStore,profileFolder,localRemoval,sendServices,results,discover,log,owedKinds,madeKinds,lookMark,momentOf } from './limits-local.mjs'
 
 export const questionDigest=['5a7da676de0d1216','50c172743064b8af','c1a7eff8cbcda9d8','58a5346308f4474f'].join('')
 const lettering={A:'the documented interface',B:'clicking'}
@@ -655,17 +655,8 @@ export async function abandonLocal(io) {
     need(array(entries),'NOT_MADE_HERE')
     const ledger=io.store.get('ledger')??[]
     need(array(ledger),'PRIVATE')
-    const labels={windows:'Windows entry',tools:'kit run folder',build:'builds'}
-    const labelOf=kind=>labels[kind]
-    const leftKinds=new Set(ledger.filter(x=>!x.removed&&x.kind!=='profile').map(x=>labelOf(x.kind)??x.kind))
-    for(const row of io.store.get('local')??[]) if(labelOf(row.kind)&&!ledger.some(x=>
-      x.kind===row.kind&&x.id===row.id&&x.removed)) leftKinds.add(labelOf(row.kind))
-    if(io.store.get('journal')?.status==='started') leftKinds.add('publishing')
-    if(['started','partial-confirmed'].includes(io.store.get('installation')?.status)) leftKinds.add('kit installation')
-    if(io.store.get('removal')?.status==='started') leftKinds.add('removal')
-    if(io.store.entries('routes').some(x=>x.pending)) leftKinds.add('pending change')
-    if(!leftKinds.size&&io.store.get('pins')) leftKinds.add('check the bound inventory')
-    const reasons=[...leftKinds]
+    const reasons=owedKinds(io.store,ledger)
+    if(!reasons.length&&io.store.get('pins')) reasons.push('check the bound inventory')
     io.store.put('owed',{ledger,reasons,remote:reasons.length?'owed':'nothing made yet'})
     let refused
     const later=[]
@@ -792,8 +783,23 @@ import {practiceDriver,practicePage} from './limits-acting.mjs'
 import {observedValue,connectionStep} from './limits-guard-live.mjs'
 import {liveFlow,waitConnections,flowCodec,encodeFlow} from './limits-flows.mjs'
 
-// D4323. These wait for their own design. On the real store the command refuses them by name.
-const parked=['signin','signin-data','before-record','bind','observe']
+// D4522. What the binding on file is to his file. One that has not its form, or not the moment it was saved or the
+// people it was saved with, is of other settings, like one that no longer fits.
+export function cellOf(values,binding) {
+  if(binding===undefined) return 'none'
+  try {validate(values,binding)} catch {return 'other'}
+  const {saved,people}=binding
+  const count=n=>Number.isSafeInteger(n)&&n>=0
+  return momentOf(saved)!==undefined&&count(people?.rows)&&count(people.enabled)&&people.enabled<=people.rows&&
+    /^[a-f0-9]{64}$/.test(people.digest)?'fits':'other'
+}
+// He asked for the accounts to be recorded again. It counts until a binding has been saved at or after that moment.
+export function againCounts(again,binding) {
+  const saved=momentOf(binding?.saved)
+  return again!==undefined&&(saved===undefined||saved<again)
+}
+// D4323, D4522. These wait for their own design. On the real store the command refuses them by name.
+const parked=['signin-data','observe','before-record','readings','send','kit','round','remove']
 const personalSteps=['signin','signin-data','observe']
 const visits=[...personalSteps,'first-look','before-record','bind']
 export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
@@ -1025,6 +1031,49 @@ async function command(argv) {
   const [op,...args]=flags.length?argv.slice(0,-1):argv
   const store=practiceStore()
   need(!store.disk||!parked.includes(op),'AWAITS_DESIGN',['A','B','C'].find(a=>args.includes(a))??'A')
+  // Its permission is spent (D4522): `bind` asks the same questions.
+  if(op==='first-look'&&store.disk) throw new Refusal(args.length||flags.length?'ARGUMENTS':'NOT_APPROVED')
+  // D4522. On the real store `bind` and `signin` are looks, under his mark. In memory they are, once a mark for them is there.
+  const marks=['bind','signin'].includes(op)?store.get?.('lists'):undefined
+  const looking=['bind','signin'].includes(op)&&(store.disk||marks?.looks!==undefined)
+  let release
+  // From here to the end stands inside this one try, so that however a look ends, the base values it kept are let go.
+  // The lines in it keep their old indentation: only what changed shows as changed.
+  try {
+  if(looking) {
+    const a=op==='bind'?'A':args.at(0)
+    need(!flags.length&&args.length===(op==='bind'?0:1)&&(op==='bind'||['B','C'].includes(a)),'ARGUMENTS')
+    const {mayLook}=await import('./limits-guard.mjs')
+    const disk=diskInputs(store)
+    let values,binding,again,counts,cell
+    const word=mayLook(op,a,{
+      mark() {
+        const mark=lookMark(marks,{word:op,letter:a},Date.now())
+        again=mark?.again
+        return Boolean(mark)
+      },
+      made:()=>!madeKinds(store).length,
+      // Read once. The base values below, and the binding's cell, are judged by this same reading.
+      file() {
+        values=complete(disk)
+        return true
+      },
+      base() {
+        binding=store.get('pins')
+        counts=againCounts(again,binding)
+        if(store.get('base')!==baseOf(values)&&!(op==='bind'&&counts)) return false
+        release=holdBase(store,values)
+        return true
+      },
+      // The first look's own checks before a window, and his mark once more, with the base values kept.
+      hosts:()=>Boolean(proofHosts(disk,{word:op,letter:a},a)),
+      cell:()=>cell=cellOf(values,binding),
+      again:()=>counts,
+    })
+    need(word===true,word??'INTERNAL',a)
+    // Parts 3 and 4 open the window here.
+    throw new Refusal('AWAITS_DESIGN',a)
+  }
   need(!args.includes('--signin')&&(!flags.length||!['signin','first-look','abandon-local'].includes(op)),'ARGUMENTS')
   if(op==='abandon-local'&&!args.length) return abandonLocal(diskInputs(store))
   need([...visits,'remove','readings','send','kit','round'].includes(op)&&
@@ -1220,6 +1269,7 @@ async function command(argv) {
       }
     }
   }
+  } finally {release?.()}
 }
 if(import.meta.main) {
   const [op,letter]=process.argv.slice(2)

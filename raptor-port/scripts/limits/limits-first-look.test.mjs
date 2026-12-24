@@ -12,6 +12,7 @@ import {liveReads} from './limits-live.mjs'
 import {after,fingerprint,need,Refusal} from './limits-lib.mjs'
 import {shape} from './limits-shapes.mjs'
 import {outcome} from './limits-privacy.mjs'
+import {mayLook} from './limits-guard.mjs'
 
 const {approvedList,checkClass,hostKind,readPolicy}=guardLive
 const relay='https://relay.example.invalid',login='https://signin.invalid'
@@ -48,29 +49,41 @@ async function printed(words,{disk=true,trips=false}={}) {
   await runInNewContext('(async()=>{'+body+'})()',{process,need,Refusal,after,outcome,log:line=>lines.push(line),
     practiceStore:()=>({disk,get:touch('get'),put:touch('put'),lock:touch('lock')}),diskInputs:noop,
     liveIO:()=>({signinOption:noop,profileIO:noop}),profileAt:(_,a)=>trips&&a==='A'?handle:undefined,profileFolder:noop,localRemoval:()=>({}),
-    waitForOwner:'enter',tellOwner:'tell',fixture:()=>({openProfile:touch('window')}),abandonLocal:noop,
+    waitForOwner:'enter',tellOwner:'tell',fixture:()=>({openProfile:touch('window'),mayLook}),abandonLocal:noop,lookMark:local.lookMark,
     async visit(...args) {visited.push([args[2],args[3],args[5],[...args[6]]])}})
   return {lines,touched,visited,exit:process.exitCode}
 }
-const parked=['signin','signin-data','before-record','bind','observe']
+// D4522. Three of the first five words are still parked, and five more are. `bind` and `signin` open under his own mark only.
+const parked=['signin-data','before-record','observe','readings','send','kit','round','remove']
 test('R2 a parked command stops by name on the real store, before any record or window',async()=>{
   for(const op of parked) for(const letter of [undefined,'A','B','C']) for(const flag of [[],['--signin']]) {
     const s=await printed([op,...(letter?[letter]:[]),...flag])
     assert.deepEqual(s,{lines:['STOPPED AWAITS_DESIGN '+(letter??'A')+' 0 results/'],touched:[],visited:[],exit:1},op+letter+flag)
   }
   assert.deepEqual((await printed(['observe','--signin','C'])).lines,['STOPPED AWAITS_DESIGN C 0 results/'])
-  assert.deepEqual((await printed(['signin','other'])).lines,['STOPPED AWAITS_DESIGN A 0 results/'])
 })
-test('R3 first-look runs the new step for A, tells him, and takes no further word',async()=>{
-  const s=await printed(['first-look'])
+test('R2 without his mark bind and signin stop on the real store: his marks are read once, and no window opens',async()=>{
+  for(const [words,letter] of [[['bind'],'A'],[['signin','B'],'B'],[['signin','C'],'C']])
+    assert.deepEqual(await printed(words),{lines:['STOPPED NOT_APPROVED '+letter+' 0 results/'],touched:['get'],visited:[],exit:1},String(words))
+  for(const [words,letter] of [[['signin','A'],'A'],[['signin'],'A'],[['signin','other'],'A'],[['bind','B'],'A'],[['bind','--signin'],'A'],
+    [['signin','B','--signin'],'B'],[['signin','--signin','C'],'A']])
+    assert.deepEqual(await printed(words),{lines:['STOPPED ARGUMENTS '+letter+' 0 results/'],touched:['get'],visited:[],exit:1},String(words))
+})
+test('R3 on the real store the first look is closed: its permission is spent',async()=>{
+  assert.deepEqual(await printed(['first-look']),{lines:['STOPPED NOT_APPROVED A 0 results/'],touched:[],visited:[],exit:1})
+  for(const words of [['--signin'],['A'],['B'],['A','--signin'],['--signin','A']])
+    assert.deepEqual(await printed(['first-look',...words]),{lines:['STOPPED ARGUMENTS A 0 results/'],touched:[],visited:[],exit:1},String(words))
+})
+test('R3 in memory first-look runs its step for A, tells him, and takes no further word',async()=>{
+  const s=await printed(['first-look'],{disk:false})
   assert.deepEqual([s.lines,s.visited,s.exit],[['DONE OK A 0 results/'],[['prove','A','tell',[]]],0])
   for(const words of [['--signin'],['A'],['B'],['A','--signin'],['--signin','A']]) {
-    const extra=await printed(['first-look',...words])
+    const extra=await printed(['first-look',...words],{disk:false})
     assert.deepEqual([extra.lines,extra.visited,extra.touched],[['STOPPED ARGUMENTS A 0 results/'],[],[]],String(words))
   }
 })
 test('R3b a trip while the window closes prints beside DONE',async()=>{
-  assert.deepEqual((await printed(['first-look'],{trips:true})).lines,['DONE OK A 0 results/','FAILED UNROUTED A 0 results/'])
+  assert.deepEqual((await printed(['first-look'],{trips:true,disk:false})).lines,['DONE OK A 0 results/','FAILED UNROUTED A 0 results/'])
 })
 test('R4 on a store in memory the parked words still run',async()=>{
   for(const [words,seen] of [[['signin','B'],['signin','B','enter',[]]],[['bind'],['bind','A','enter',[]]],

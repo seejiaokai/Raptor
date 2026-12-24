@@ -1117,7 +1117,7 @@ test('6a9 walk both guard exports with a real Chromium profile, only data and cl
     proveNote:()=>live.proveNote(w,'A','OK')
   }
   // Pure checks and low-level inputs have no profile lookup. Any new export needs classification.
-  const other=new Set(('guard checkedInventory remember profileOptions removeMade checkDriver checkNonDriver structure browserMay '+
+  const other=new Set(('guard checkedInventory remember profileOptions removeMade checkDriver checkNonDriver structure browserMay mayLook '+
     'addressKey approvedList beforeKey beforeRequired capturedUpdate checkClass complete difference hostKind '+
     'limitedLeave outline sessionLook pageLoad proofHosts readPolicy readPost reviewedRequest shapeRecord states submit wireOf keepProfile requirePolicy whichPage').split(' '))
   const seen=[]

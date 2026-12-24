@@ -133,7 +133,7 @@ test('K2 the stop’s own table is this table, cell by cell, and has no other ce
   // The table as it is written in the stop's own text: these cells, no other, and nobody can change one.
   const source=readFileSync(new URL('./limits-guard.mjs',import.meta.url),'utf8'),head='=>cells[deed]?.[report])',from=source.indexOf(head)
   assert.ok(from>0&&source.indexOf(head,from+1)<0,'control: the table is written once')
-  const written=runInNewContext(source.slice(from+head.length,source.indexOf('function createGuard(')))
+  const written=runInNewContext(source.slice(from+head.length,source.indexOf('export const mayLook=')))
   assert.deepEqual(JSON.parse(JSON.stringify(written)),table)
   assert.ok(Object.isFrozen(written)&&Object.values(written).every(Object.isFrozen))
   assert.deepEqual([stop.browserMay('handed','other'),stop.browserMay('other','answered')],[undefined,undefined],'a cell that is not there is no leave')

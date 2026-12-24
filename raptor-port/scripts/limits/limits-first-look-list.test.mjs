@@ -348,8 +348,8 @@ const events=[
     return x.phase==='opening'||x.at>answered&&x.at<asked||x.at>trace.lastIndexOf('answer')+1
   }],
   // The step's own end (`leave`) looks last at whether the test is bound. Afterwards nobody looks, and nobody can bind it:
-  // on the real store the command refuses `bind` by name (AWAITS_DESIGN, R2 of limits-first-look.test.mjs), and nothing
-  // else that can be typed writes the binding (held by "V6 the binding" below).
+  // on the real store the old `bind` cannot be reached (D4522, R2 of limits-first-look.test.mjs), and nothing else that
+  // can be typed writes the binding (held by "V6 the binding" below).
   ['the test is bound to its accounts by another command',s=>{s.w.store.put('pins',{made:'up'})},since('file pins')],
   ['the note cannot be saved',s=>{s.broken.save=true},since('save looks')],
   // What the closing finds.
@@ -473,7 +473,7 @@ test('V6 every value of his private file that a first look reads, changed before
   }
   assert.deepEqual(ends,[])
 })
-test('V6 the binding is written in one place, and only by the command that the real store refuses',()=>{
+test('V6 the binding is written in one place, and only by the old command, which no word on the real store reaches',()=>{
   const here=new URL('.',import.meta.url),count=word=>readdirSync(here).filter(x=>x.endsWith('.mjs')&&!x.endsWith('.test.mjs')&&
     x!=='fixtures.mjs').flatMap(x=>readFileSync(new URL(x,here),'utf8').split('\n')
     .filter(line=>line.includes(word)).map(line=>x+': '+line.trim().slice(0,60)))
@@ -484,6 +484,8 @@ test('V6 the binding is written in one place, and only by the command that the r
   const live=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
   assert.equal(live.split("if(op==='bind') {").length,2)
   assert.ok(live.split("if(op==='bind') {")[1].split('need(op===')[0].includes('return bindAccounts(io,'),'it is called by bind')
-  assert.match(live,/const parked=\[[^\]]*'bind'/)
+  // D4522. `bind` on the real store is a look, never the old command: it leaves before the old code starts.
+  assert.doesNotMatch(live,/const parked=\[[^\]]*'bind'/)
+  assert.match(live,/const looking=\['bind','signin'\]\.includes\(op\)&&\(store\.disk\|\|/)
 })
 }

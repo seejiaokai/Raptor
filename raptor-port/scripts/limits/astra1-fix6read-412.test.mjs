@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {scripts} from 'file:///D:/raptor-work/398-db-limits/harness-src/tries.mjs'
 
 const source=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
-const end=source.match(/(finally \{\s*await close\(true\)[\s\S]*?\n  \})\s*\}\s*if\(import.meta.main\)/)[1]
+const end=source.match(/(finally \{\s*await close\(true\)[\s\S]*?\n  \})\s*\} finally \{release\?\.\(\)\}\s*\}\s*if\(import.meta.main\)/)[1]
 const AsyncFunction=(async()=>{}).constructor
 
 for(const [name,pattern] of [

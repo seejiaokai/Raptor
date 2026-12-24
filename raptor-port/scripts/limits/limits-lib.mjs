@@ -99,8 +99,23 @@ function settings(text,limited,code) {
 }
 export const parseLimitsPrivate=text=>settings(text,false,'PRIVATE')
 export const parseFirstLook=text=>settings(text,true,'PRIVATE_INCOMPLETE')
+// D4522. The base values of one look (`bind`, `signin`), kept for its one store and its one run. While they are kept,
+// his file is compared with them, not with the pin, and nothing is pinned. Without this a corrected admin name could
+// never open a window. It loosens a check that every step shares, so only `command` keeps them, and lets go at its end.
+// The real pin stays in the answer of proofHosts, so a pin changed during the look still stops it.
+const holds=new WeakMap()
+export function holdBase(store,held) {
+  const hold={print:base(held)}
+  holds.set(store,hold)
+  return ()=>{if(holds.get(store)===hold) holds.delete(store)}
+}
 export function firstSettings(io) {
   const v=parseFirstLook(io.readPrivate())
+  const hold=holds.get(io.store)
+  if(hold) {
+    need(hold.print===base(v),'BASE_CHANGED')
+    return v
+  }
   const pin=io.store.get('base')
   if(pin===undefined && !io.store.get('pins')) io.store.put('base',base(v))
   else need(pin===base(v),'BASE_CHANGED')
@@ -159,6 +174,7 @@ function validate(v,pins) {
   need(unique(all),mismatch)
   need([null,v.LT_C_MAIL].includes(boundAccounts.C.email),mismatch,'C')
 }
+export { validate, base }
 
 async function observe(io,binding) {
   const { destination } = await bind(io,binding.established)

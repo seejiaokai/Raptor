@@ -470,6 +470,22 @@ export const browserMay=(cells=>(deed,report)=>cells[deed]?.[report])(Object.fre
   refused:Object.freeze({answered:'REQUEST_UNCERTAIN',finished:'REQUEST_UNCERTAIN',cancelled:true,forbidden:true,dropped:true,
     failed:'REQUEST_UNCERTAIN'}),
   handed:Object.freeze({answered:true,finished:true,cancelled:true,forbidden:true,dropped:true,failed:true})}))
+// D4522. The one table of the looks, asked once, before any window: `bind` for the test admin, `signin` for the member
+// and the third account. Its rules are asked in this order, and the first that does not hold gives the code. Then the
+// binding on file: none, one that fits his file, one of other settings, or one that fits while he asked for the accounts
+// to be recorded again. true opens the look, a code refuses it, and a cell that is not here opens nothing.
+export const mayLook=(({rules,cells})=>(word,letter,facts)=>{
+  const row=Object.hasOwn(cells,word)&&cells[word]
+  if(!row||!row.letters.includes(letter)) return 'ARGUMENTS'
+  for(const [fact,code] of rules) if(facts[fact]()!==true) return code
+  const cell=facts.cell()
+  return row[cell==='fits'&&facts.again()?'again':cell]
+})(Object.freeze({
+  rules:Object.freeze([['mark','NOT_APPROVED'],['made','ALREADY_MADE'],['file','PRIVATE_INCOMPLETE'],['base','BASE_CHANGED'],
+    ['hosts','FIRST_LOOK_CHANGED']].map(Object.freeze)),
+  cells:Object.freeze({
+    bind:Object.freeze({letters:'A',none:true,fits:true,again:true,other:true}),
+    signin:Object.freeze({letters:'BC',none:'NO_BINDING',fits:true,again:'BINDING_MISMATCH',other:'BINDING_MISMATCH'})})}))
 function createGuard(io,letter,policy) {
   const need=(ok,code,account=letter)=>profileCheck(ok,code,account)
   need(['A','B','C'].includes(letter),'ACCOUNT')

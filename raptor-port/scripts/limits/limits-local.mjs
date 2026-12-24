@@ -277,6 +277,47 @@ export function diskInputs(store) {
     get refuse(){return store.get('refusal')?.refuse}}
 }
 
+// What is owed at a clean-up, in the words of its line, but for the line about the binding. abandon-local prints it.
+const kindLabels=new Map([['windows','Windows entry'],['tools','kit run folder'],['build','builds']])
+export function owedKinds(store,ledger=store.get('ledger')??[]) {
+  need(Array.isArray(ledger),'PRIVATE')
+  const owed=new Set(ledger.filter(x=>!x.removed&&x.kind!=='profile').map(x=>kindLabels.get(x.kind)??x.kind))
+  for(const local of store.get('local')??[]) if(kindLabels.has(local.kind)&&!ledger.some(x=>
+    x.kind===local.kind&&x.id===local.id&&x.removed)) owed.add(kindLabels.get(local.kind))
+  if(store.get('journal')?.status==='started') owed.add('publishing')
+  if(['started','partial-confirmed'].includes(store.get('installation')?.status)) owed.add('kit installation')
+  if(store.get('removal')?.status==='started') owed.add('removal')
+  if(store.entries('routes').some(x=>x.pending)) owed.add('pending change')
+  return [...owed]
+}
+// D4522. "Made" means made at Microsoft. The sign-in folders, the tools folder and the Windows sign-in entry are only on his PC.
+const onlyHere=new Set(['windows','tools'].map(kind=>kindLabels.get(kind)))
+export const madeKinds=store=>owedKinds(store).filter(x=>!onlyHere.has(x))
+
+// D4522. His mark for the looks: written on his yes, by the host, once the four readers have read the change. It names
+// the words and their letters, the list and the extra server as he approved them, and its own end. Any other key, or
+// any field that is not as it must be, refuses. The answer holds when he asked for the accounts to be recorded again.
+const lookLetters=new Map([['bind',['A']],['signin',['B','C']]])
+const lastMoment=Date.parse('2027-02-06T23:59:59.999+08:00')
+export function momentOf(x) {
+  const at=typeof x==='string'?Date.parse(x):NaN
+  return Number.isFinite(at)&&new Date(at).toISOString()===x?at:undefined
+}
+export function lookMark(marks,look,now) {
+  const given=marks?.looks,nothing=fingerprint({})
+  if(!given||typeof given!=='object'||Array.isArray(given)) return
+  const {by,date,until,words,firstLook,relay,again,...others}=given
+  const {bind,signin,...more}=words??{}
+  const named=new Map([['bind',bind],['signin',signin]]),end=momentOf(until),asked=momentOf(again)
+  const good=by==='owner'&&momentOf(date)!==undefined&&end!==undefined&&end<=lastMoment&&now<=end&&
+    fingerprint(others)===nothing&&fingerprint(more)===nothing&&
+    [...named].every(([word,letters])=>letters===undefined||Array.isArray(letters)&&letters.every(a=>lookLetters.get(word).includes(a)))&&
+    Boolean(named.get(look.word)?.includes(look.letter))&&
+    typeof firstLook==='string'&&firstLook===marks.firstLook?.digest&&typeof relay==='string'&&relay===marks.relay?.digest&&
+    (again===undefined||asked!==undefined&&asked<=now)
+  return good?{again:asked}:undefined
+}
+
 const root=resolve('D:/raptor-work/398-db-limits')
 export const practiceStore=()=>privateStore(join(root,'private'))
 export const profileFolder=a=>join(root,'profiles',a)
