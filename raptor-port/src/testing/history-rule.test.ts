@@ -10,16 +10,17 @@ import { HOOKS } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
 import { absenceDoor, gradesList, openDates, placeApproved, setAbsenceDoor, setBidStates, setCell, setDayAward, setPersonGrade } from '../leavewar/state/store'
 import { leaveInputsAt, postOut } from '../leavewar/sync'
-import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
+import { commitInput, draftOf, setInpField, setLeaveRemarks } from '../ui/inputedit'
 import { globalUndo } from '../undo'
 import { stashDrop } from '../engine/weekstash'
 import { enterSquadron, loadWeek, writeInputs } from '../state/store'
 import { takeFinds } from './history-rule'
 
-const JUMP = vi.hoisted(() => ({ broken: false }))
+/* (`lands`: the tap turned, given the line and where the app's own tap goes) */
+const JUMP = vi.hoisted(() => ({ broken: false, lands: null as null | ((l: any, j: { keys: string[]; di: number } | null) => { keys: string[]; di: number } | null) }))
 vi.mock('../ui/changesjump', async real => {
   const m = await real<typeof import('../ui/changesjump')>()
-  return { ...m, jumpOf: (...a: Parameters<typeof m.jumpOf>) => (JUMP.broken ? null : m.jumpOf(...a)) }
+  return { ...m, jumpOf: (...a: Parameters<typeof m.jumpOf>) => { const j = m.jumpOf(...a); return JUMP.broken ? null : JUMP.lands ? JUMP.lands(a[0], j) : j } }
 })
 
 /* (a reader that follows a line to its input whatever squadron's the day is. And a TAP that, with the week looked at, lands on the input's
@@ -41,7 +42,7 @@ useMsqWorld()
 const P = 'bane', D = (n: number) => `2026-07-${n}`
 const leave = (): any => INPUTS.find(x => x.type === 'LL' && holds(x, P))
 const kept = HOOKS.elogKept
-afterEach(() => { HOOKS.elogKept = kept; JUMP.broken = false; READER.follows = false; READER.only = null; READER.lands = ''; takeFinds() })
+afterEach(() => { HOOKS.elogKept = kept; JUMP.broken = false; JUMP.lands = null; READER.follows = false; READER.only = null; READER.lands = ''; takeFinds() })
 /* the rules that spoke, once each */
 const rules = () => { elogFlush(); return [...new Set(takeFinds().map(f => +/— rule (\d+):/.exec(f)![1]!))].sort((a, b) => a - b) }
 /* every line of the next press as `turn` makes it: null, it was never kept; two, it was kept twice */
@@ -230,6 +231,69 @@ describe('a meeting of Hunter and Ranger, and one of ALL AVAIL and Ranger', () =
     save(r, { remarks: 'Private' }, [P, HUNTER]); expect(rules()).toEqual([])
     JUMP.broken = true
     save(r, {}, [HUNTER])
+    expect(rules()).toEqual([6])
+  })
+})
+/* 6 and 13: A LINE THAT ONE MAN WENT, HELD AGAINST HIS PART. Hunter and Ranger share leave; a remark typed in Ranger's own row cuts him out,
+   and a tap on "Ranger … taken out" goes to the leave that is now his own. Each broken tap goes somewhere the app once went, or could */
+describe('a line about one man no longer in the input', () => {
+  const HUNTER = 'prowler', both = () => INPUTS.find(x => x.iid === 'm') as any
+  const his = (words = 'Trip, late') => INPUTS.find(x => holds(x, P) && x.remarks === words) as any
+  const file = (x: object, men: string[]) => { signInAs('saber'); expect(writeInputs(() => { INPUTS.push({ type: 'LL', people: men.map(p => ({ p })), yr: 2026, allday: true, remarks: 'Trip', ...x } as any) })).toBe(true) }
+  const shared = (x: object = {}, moves = false) => { file({ iid: 'm', date: 'Jul 15', endDate: 'Jul 17', ...x }, [HUNTER, P]); if (moves) expect(moveMan(P, 'u149')).toMatchObject({ ok: true }); expect(rules(), 'the filing itself').toEqual([]) }
+  const cut = () => expect(setInpField(both(), 'rmks', 'Trip, late', P)).toBe(true)
+  const out = (r: any, men: string[]) => expect(commitInput(r, draftOf(r), men)).toBe(true)
+  /* every tap of "Ranger … taken out" goes where `to` says */
+  const lands = (to: (j: { keys: string[]; di: number } | null) => { keys: string[]; di: number } | null) => { JUMP.lands = (l, j) => (/ · taken out$/.test(l.rows[0].lbl) && l.rows[0].sub === P ? to(j) : j) }
+  const WED = 2, FRI = 4, SAT = 5
+
+  it('as the app has it, cut out, his own re-worded, shared, left again and deleted: nothing found', () => {
+    shared(); cut(); expect(rules()).toEqual([])
+    expect(setLeaveRemarks(his(), 'Private')).toBe(true); out(his('Private'), [P, 'stiff']); expect(rules()).toEqual([])
+    out(both(), [HUNTER, 'pike']); out(his('Private'), ['stiff']); expect(rules()).toEqual([])
+  })
+  it('taken out altogether, no part of his anywhere, and the leave changed again: no button, and nothing found', () => {
+    shared(); out(both(), [HUNTER]); expect(setLeaveRemarks(both(), 'Private')).toBe(true); expect(rules()).toEqual([])
+  })
+  it('no button, though his own leave stands there', () => { shared(); lands(() => null); cut(); expect(rules()).toEqual([6]) })
+  it('on a day the line is not about, his own leave made to run to the 18th', () => {
+    shared(); cut(); expect(rules()).toEqual([])
+    lands(j => j && { ...j, di: SAT }); expect(commitInput(his(), { ...draftOf(his()), end: D(18) } as any, [P])).toBe(true)
+    expect(rules()).toEqual([6])
+  })
+  it('on a day of the line that his own leave has since left', () => {
+    shared(); cut(); expect(rules()).toEqual([])
+    lands(j => j && { ...j, di: FRI }); expect(commitInput(his(), { ...draftOf(his()), end: D(15) } as any, [P])).toBe(true)
+    expect(rules()).toEqual([6])
+  })
+  it('on Hunter’s row under Unavailable, though his own leave stands there', () => {
+    shared(); lands(() => ({ keys: [`iu:m~${HUNTER}`, 'iu:m'], di: WED })); cut(); expect(rules()).toEqual([6])
+  })
+  it('…and with no part of his left to go to', () => {
+    shared(); lands(() => ({ keys: [`iu:m~${HUNTER}`, 'iu:m'], di: WED })); out(both(), [HUNTER]); expect(rules()).toEqual([6])
+  })
+  it('on another’s row of the leave that is his, since shared', () => {
+    shared(); cut(); expect(rules()).toEqual([])
+    lands(j => j && { ...j, keys: j.keys.map(k => k.replace(`~${P}`, '~stiff')) }); out(his(), [P, 'stiff']); expect(rules()).toEqual([6])
+  })
+  it('on a day that is not 142’s of his part: he is 149’s from the 16th', () => {
+    shared({}, true); lands(j => j && { ...j, di: FRI }); cut(); expect(rules()).toEqual([13])
+  })
+  it('on another leave of his, filed apart: the press that took him out did not make it', () => {
+    file({ iid: 'other', type: 'OD', date: 'Jul 15', endDate: 'Jul 17', remarks: 'Trip two' }, [P]); shared({ type: 'OD' })
+    lands(j => j && { ...j, keys: ['iu:other'] }); cut(); expect(rules()).toEqual([6])
+  })
+  it('…and with no part of his left', () => {
+    file({ iid: 'other', type: 'OD', date: 'Jul 15', endDate: 'Jul 17', remarks: 'Trip two' }, [P]); shared({ type: 'OD' })
+    lands(() => ({ keys: ['iu:other'], di: WED })); out(both(), [HUNTER]); expect(rules()).toEqual([6])
+  })
+  it('past the day looked at, where his part stands', () => {
+    shared(); JUMP.lands = (l, j) => (j && / · taken out$/.test(l.rows[0].lbl) ? { ...j, di: WED } : j); cut(); expect(rules()).toEqual([6])
+  })
+  it('of a meeting on the Ground Programme, one row for everyone: to that row, nothing found; to nowhere, found', () => {
+    const meet = () => { shared({ type: 'Meeting', title: 'Sync', date: 'Jul 17', endDate: undefined }) }
+    meet(); out(both(), [HUNTER]); expect(commitInput(both(), { ...draftOf(both()), remarks: 'Private' } as any, [HUNTER])).toBe(true); expect(rules()).toEqual([])
+    lands(() => null); out(both(), [HUNTER, P]); out(both(), [HUNTER]); expect(commitInput(both(), { ...draftOf(both()), remarks: 'Trip' } as any, [HUNTER, 'stiff'])).toBe(true)
     expect(rules()).toEqual([6])
   })
 })

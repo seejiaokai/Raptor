@@ -33,7 +33,11 @@
                       no day picked its tap lands on one of the line's own days; and an OLDER line about an input this press changed
                       still leads to it, unless it is a man's who no longer has it, or its squadron has no day of it now, or none in
                       the week on screen, or it is kept for another squadron's day and none of its own days in that week is its
-                      squadron's of the input (D2243, D4432)
+                      squadron's of the input (D2243, D4432). A line about ONE man no longer in it (put in, taken out) leads to
+                      HIS PART instead, worked out here from the records (`PARTS`): an input that holds him, made in the press that put
+                      him in or took him out, of the kind and title the input then had, followed by its id. It lands on a day the line
+                      is about, the day looked at first, on his own row; where no part of his stands on such a day, or two do, it is
+                      no button if the input is listed under Unavailable, and leads to the shared row if it is not
    7 cost             a line keeps runs of days, never a list of them, and no two of its runs touch
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
    9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there; on a day his giver may not tell
@@ -48,7 +52,8 @@
                       leads to it from a day of it that is not that squadron's NOW (D4432, D2194). Its TAP, from the week on screen or a
                       day of it, lands on a day of the input that is that squadron's; a line kept for another squadron's day (a day it
                       reached is another's now), on one of its own days or nowhere. Asked of the people in it and the roster as they
-                      are, here; nothing is remembered of what the roster was when a line was kept
+                      are, here; nothing is remembered of what the roster was when a line was kept. A tap to his part (6): a day of
+                      THAT part that is that squadron's
    14 which part      a line about leave names a part of the day that leave has, its hours where they were set (D4434); its row
                       keeps the part it says; its tap goes to the leave of that part; and a row about anything else keeps no part
    15 a bid gone      a waiting bid that went, and became nothing, is marked as gone, by its code (D1460, D1480)
@@ -132,6 +137,34 @@ function holds(m: Mods, c: Change, side: 'before' | 'after'): Hold[] {
   })
 }
 
+/* WHAT EACH PRESS MADE FOR A MAN IT PUT INTO AN INPUT OR TOOK OUT OF ONE, read off its records alone: "<input>|<man>", then the press's step
+   and the inputs it made that hold him, of the kind and title the input had as he joined it or left it (rule 6). No line is read here */
+const PARTS = new Map<string, Array<{ step: string; made: string[] }>>()
+const looksLike = (m: Mods, r: any) => `${r.type}|${m.I.titleOf(r.type, r.title)}`
+function noteParts(m: Mods, env: CommitEnvelope): void {
+  const ins: any[] = env.changes.filter(c => c.collection === 'inputs' && c.id !== '__order')
+  const men = (r: any): string[] => m.I.idsOf(r).map(String), made = ins.filter(c => !c.before && c.after)
+  if (made.length) for (const c of ins) if (c.before && c.after) {
+    const b = men(c.before), a = men(c.after)
+    for (const [r, went] of [[c.before, b.filter(p => !a.includes(p))], [c.after, a.filter(p => !b.includes(p))]] as Array<[any, string[]]>) for (const p of went) {
+      const his = made.filter(x => men(x.after).includes(p) && looksLike(m, x.after) === looksLike(m, r)).map(x => String(x.id)), k = `${c.id}|${p}`
+      if (his.length) PARTS.set(k, [...(PARTS.get(k) ?? []), { step: m.E.elogStepId(env.seq), made: his }])
+    }
+  }
+}
+/* his part of an input as it stands now, through every press since. `told`: the history on screen still holds each press's two lines, the
+   one that he went and the one of what was made. The app has nothing else to follow, so a part not told may go unfound */
+type Part = { rec: any; told: boolean }
+function partsOfHis(m: Mods, iid: string, man: string, told = true, seen = new Set<string>()): Part[] {
+  if (seen.has(iid)) return []
+  seen.add(iid)
+  const rec: any = m.I.inpById(iid)
+  if (rec && m.I.holds(rec, man)) return [{ rec, told }]
+  const lines = (step: string, id: string, one: boolean) => m.E.ELOG.rows.some(r => r.step === step && r.sub === man && !!(r as any).one === one && m.L.lineNames(r, id) && (one || (r.sect === 'abs' && !r.fld && !r.from && !r.to)))
+  const out = (PARTS.get(`${iid}|${man}`) ?? []).flatMap(({ step, made }) => made.flatMap(id => partsOfHis(m, id, man, told && lines(step, iid, true) && lines(step, id, false), seen)))
+  return out.filter((p, i) => out.findIndex(q => q.rec === p.rec) === i)
+}
+
 function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const bad: string[] = []
   const carried = env.changes.filter(c => CARRIES[c.collection] === 'days')
@@ -179,9 +212,37 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     return j ? week[j.di] ?? null : null
   }
   const hasDay = (u: string, x: any, d: string): boolean => { const sp = m.I.inputSpanIso(x); return !!sp && sp[0] <= d && d <= sp[1] && sqnHas(u, x, d) }
+  const covers = (x: any, d: string): boolean => { const sp = m.I.inputSpanIso(x); return !!sp && sp[0] <= d && d <= sp[1] }
   const theirDay = (u: string, x: any, d: string): boolean => { const men = namedIn(x); return men.length ? men.some(p => m.R.homeUnitOf(p, d) === u) : m.I.inputUnitOf(x) === u }
   const keptForOther = (q: ELogRow, x: any): boolean => !!q.u && m.E.lineRuns(q).now.some(([f, t]) => [f, t, ...namedIn(x).flatMap(p => m.R.homeChangesOf(p, f, t))].some(d => !theirDay(q.u!, x, d)))
   const say = (rule: number, text: string) => bad.push(`rule ${rule}: ${text}`)
+  /* A LINE ABOUT ONE MAN WHO IS IN NONE OF THE INPUTS IT NAMES ANY MORE, in the squadron in view: its tap is held against his part. True, it
+     was judged here; false, no part of his is owed and it led to the shared row, or nowhere: judged by that input, as any line is */
+  const goneFrom = (q: ELogRow): boolean => !!(q as any).one && !!q.sub && !!q.iid && q.u === m.U.UNIT && !m.L.lineIds(q).some(i => { const x = m.I.inpById(i); return !!x && m.I.holds(x, q.sub) })
+  const partTap = (q: ELogRow, pick: string | null): boolean => {
+    const man = String(q.sub), parts = m.L.lineIds(q).flatMap(i => partsOfHis(m, i, man)), from = pick ?? 'the week'
+    const about = week.filter(d => d && m.E.rowTouches(q, d))
+    const stand = (d: string) => parts.filter(p => p.told && hasDay(q.u!, p.rec, d) && m.I.sansShownOn(p.rec, d))
+    const owed = [...(pick && about.includes(pick) ? [pick] : []), ...about].find(d => stand(d).length === 1)
+    const shared = m.L.lineIds(q).map(i => m.I.inpById(i) as any).filter(x => x && !m.I.listedUnavail(x))
+    const j = m.J.jumpOf({ rows: [q], iid: q.iid } as any, week, pick)
+    if (!j) {
+      if (owed) say(6, `${show(q)} is no button from ${from}, though his own part of it, ${stand(owed)[0]!.rec.iid}, stands on ${owed}`)
+      return !!owed || !shared.length
+    }
+    const to = week[j.di] ?? '', id = /^iu:([^~]+)/.exec(j.keys[j.keys.length - 1] ?? '')?.[1] ?? '', part = parts.find(p => String(p.rec.iid) === id)?.rec
+    if (!part) {
+      if (!owed && shared.some(x => String(x.iid) === id)) return false
+      say(6, `${show(q)} lands, from ${from}, on ${id || j.keys.join()}, which is no part of his that the press which put him in or took him out made`)
+    }
+    else if (!m.E.rowTouches(q, to)) say(6, `${show(q)} lands, from ${from}, on ${to}, a day the line is not about`)
+    else if (!covers(part, to)) say(6, `${show(q)} lands, from ${from}, on ${to}, a day his part is not on`)
+    else if (!hasDay(q.u!, part, to)) say(13, `${show(q)} lands, from ${from}, on ${to}, which is not ${q.u}'s day of his part`)
+    else if (stand(to).length > 1) say(6, `${show(q)} lands, from ${from}, on one of two parts of his on ${to}, and nothing says which`)
+    else if (owed && to !== owed && stand(to).length) say(6, `${show(q)} lands, from ${from}, on ${to}, though his part stands on ${owed}, which comes first`)
+    else if (ids(part).length > 1 && !j.keys.includes(`iu:${id}~${man}`)) say(6, `${show(q)} lands, from ${from}, on another's row of ${id}`)
+    return true
+  }
   const show = (r: ELogRow) => `"${r.lbl}: ${r.from} → ${r.to}" (${r.u}, ${name(String(r.sub ?? ''))}, ${JSON.stringify(m.E.lineRuns(r))})`
 
   const word = (r: ELogRow) => (r.sect === 'abs' ? m.W.WORDS.find(w => r.lbl.endsWith(` · ${w.name}`)) : undefined)
@@ -393,6 +454,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
       /* …and where its tap lands, from the week on screen and from each of those days in it. (A day the input is not on is its programme
          row's, on a published day the request has since left: not asked) */
       if (m.L.lineIds(q).length === 1) for (const pick of [null, ...new Set(edges.filter(d => week.includes(d)))]) {
+        if (goneFrom(q) && partTap(q, pick)) continue
         const to = tapDay(q, pick), sp = m.I.inputSpanIso(x), from = pick ?? 'the week'
         if (!to || !sp || to < sp[0] || to > sp[1]) continue
         if (!hasDay(q.u!, x, to)) { say(13, `the line ${show(q)} lands, from ${from}, on ${to}, which is not ${q.u}'s day of its input`); break }
@@ -469,6 +531,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     if (!sp || !(sp[0] <= week[6]! && week[0]! <= sp[1]) || String(x.date).startsWith('20')) continue
     let q: ELogRow | undefined
     for (let i = m.E.ELOG.rows.length - 1; i >= 0 && !q; i--) { const r = m.E.ELOG.rows[i]!; if (!r.rv && !rows.includes(r) && r.sect === 'abs' && m.L.lineNames(r, String(x.iid))) q = r }
+    if (q && goneFrom(q) && partTap(q, null)) continue
     if (!q || m.L.lineIds(q).length > 1 || leftIt(q, x) || !(q.all || (q as any).one || !q.sub || m.I.holds(x, q.sub))) continue
     /* (it leads to a day that is its squadron's of the input: none in the week on screen, and it is no button; and a line kept for another
        squadron's day leads only to one of its own days: none of those its squadron's of the input in this week, and it is no button) */
@@ -476,6 +539,9 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     if (!theirs.length || (keptForOther(q, x) && !theirs.some(d => m.E.rowTouches(q!, d)))) continue
     if (!tapDay(q, null)) say(6, `the older line ${show(q)} no longer leads to its input, which stands from ${sp[0]} to ${sp[1]}`)
   }
+  const changed = new Set(carried.filter(x => x.collection === 'inputs' && x.id !== '__order').map(x => String(x.id)))
+  if (PARTS.size && changed.size) for (const q of TOLD.filter(r => !r.rv && r.sect === 'abs' && goneFrom(r) && !m.L.lineIds(r).some(i => changed.has(i))
+    && m.L.lineIds(r).some(i => (PARTS.get(`${i}|${r.sub}`) ?? []).some(c => c.made.some(id => changed.has(id) || !m.I.inpById(id))))).slice(-8)) for (const pick of [null, ...week.filter(d => m.E.rowTouches(q, d))]) partTap(q, pick)
   return bad
 }
 
@@ -529,6 +595,7 @@ beforeAll(async () => {
     import('../leavewar/state/moved'), import('../state/changelines'), import('../ui/changesjump'), import('../ui/changesmodel'), import('../engine/unitview'), import('../undo/timeline'), import('../state/perms')])
   const m: Mods = X = { C, E, I, R, P, L, M, W, J, V, U, T, A: PERMS }
   C.onCommit(env => {
+    if (env.origin !== 'restore') noteParts(m, env)
     if ((env.origin !== 'user' && env.origin !== 'restore') || !m.W.changeLinesOn()) return
     /* (its lines are kept among its last effects: asked after them) */
     C.deferEffect(() => { C.deferEffect(() => {
@@ -538,5 +605,5 @@ beforeAll(async () => {
     }) })
   })
 }, 60_000)
-beforeEach(() => { FAILS.length = 0; TOLD.length = 0; REFUSED.clear(); MADE_UP = false; NOT_THE_APPS = null; KEPT = new WeakMap() })
+beforeEach(() => { FAILS.length = 0; TOLD.length = 0; REFUSED.clear(); PARTS.clear(); MADE_UP = false; NOT_THE_APPS = null; KEPT = new WeakMap() })
 afterEach(() => { if (FAILS.length) { const all = FAILS.splice(0); throw new Error(`${all.slice(0, 8).join('\n')}${all.length > 8 ? `\n… and ${all.length - 8} more` : ''}`) } })

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { filesOf, judge, messageOf, minutesFor, readTimes, runHere } from './tests-form.mjs'
-import { main, readCommand, sendId, snapshot } from './tests-send.mjs'
+import { PICTURES, main, readCommand, sendId, snapshot } from './tests-send.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const A = 'src/ui/a.test.tsx', B = 'src/engine/b.test.ts', NOW = Date.UTC(2026, 11, 22, 14, 44, 52)
@@ -72,6 +72,12 @@ test('the GitHub job: its own branches, read-only, one test command, the report 
   assert.deepEqual([...yml.matchAll(/run: (.*)/g)].map(m => m[1].trim()), ['npm ci', 'node scripts/ci/tests-form.mjs run'])
   assert.match(yml, /if: always\(\)\s+uses: actions\/upload-artifact@v4\s+with:\s+name: tests-report\s+path: \$\{\{ runner\.temp \}\}\/tests-report\/tests\.json/)
   assert.match(yml, /^ {2}tests:$/m)
+  // a folder never sent must be one the machine leaves out too, or a test could read an old copy of it
+  const lines = yml.split(/\r?\n/).map(l => l.trim()), at = lines.indexOf('sparse-checkout: |')
+  const patterns = lines.slice(at + 1, lines.findIndex((l, i) => i > at && l.startsWith('- ')))
+  for (const p of PICTURES) assert.ok(patterns.includes(`!/${p}/`), p)
+  // after the first, a pattern may only leave out, or put back in the one folder that is not among them
+  assert.ok(patterns[0] === '/*' && patterns.slice(1).every(l => /^!\/|^\/raptor-port\/scripts\/handpass\//.test(l)), 'part of one may be put back for the machine')
 })
 test('the times come from GitHub\'s own list; a set too wide for one machine is measured by it', () => {
   assert.ok(Object.keys(readTimes()).length > 1000)
@@ -128,6 +134,64 @@ test('a file kept out of the checkout stays as saved; written again, it goes as 
   git('sparse-checkout', 'set', '--no-cone', '/*', '!/root.txt', '!/raptor-port/src/gone.ts')
   assert.ok(!existsSync(join(dir, 'root.txt'))); put('raptor-port/src/gone.ts', 'again')
   const s = snap(); assert.equal(show(s, 'root.txt'), 'r'); assert.equal(show(s, 'raptor-port/src/gone.ts'), 'again')
+})
+// ---- the screenshots: tests-send.yml leaves these folders out, so a send carries the shared commit's copy ([TESTS-SEND-PICTURES]) ----
+const DOCS = 'raptor-port/docs/', PICS = ['img', 'handpass', 'mock'].map(f => DOCS + f)
+const tree = (raw, at, p) => raw('rev-parse', '--verify', '-q', `${at}:${p}`).stdout.trim()
+const asShared = (raw, s) => { for (const p of PICS) assert.equal(tree(raw, s.commit, p), tree(raw, s.commit + '^', p), p) }
+function pictured(t) {
+  const r = repo(t), { git, put } = r
+  for (const p of PICS) { put(p + '/kept.png', p); put(p + '/changed.png', 'old ' + p); put(p + '/sub/gone.png', 'g ' + p) }
+  git('add', '-A'); git('commit', '-qm', 'pictures'); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  git('checkout', '-q', '-b', 'mine')
+  return r
+}
+test('screenshots only this branch has are never sent, saved or not; everything else goes as it is', t => {
+  const { git, raw, put, dir, snap, show, names } = pictured(t)
+  for (const p of PICS) { put(p + '/extra.png', 'EXTRA ' + p); put(p + '/changed.png', 'new ' + p); git('rm', '-q', p + '/sub/gone.png') }
+  put(DOCS + 'imgs/near.png', 'near'); put(DOCS + 'img.md', 'words'); put('raptor-port/src/docs/img/c.ts', 'code'); git('add', '-A'); git('commit', '-qm', 'mine')
+  const blob = git('rev-parse', 'HEAD:' + PICS[0] + '/extra.png')
+  let s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, []); assert.deepEqual(s.left, [])
+  // outside the three folders, the very same files
+  const rest = at => git('ls-tree', '-r', at).split('\n').filter(l => !PICS.some(p => l.includes('\t' + p + '/')))
+  assert.deepEqual(rest(s.commit), rest('HEAD')); assert.ok(names(s).includes(DOCS + 'imgs/near.png'))
+  git('push', '-q', 'origin', s.commit + ':refs/heads/tests/x')
+  assert.notEqual(spawnSync('git', ['cat-file', '-e', blob], { cwd: git('remote', 'get-url', 'origin') }).status, 0, 'the screenshot was uploaded')
+  // unsaved ones, and new ones git does not know, are neither sent nor listed: "git add one to send it" would be untrue
+  put(PICS[0] + '/kept.png', 'unsaved'); rmSync(join(dir, PICS[1] + '/kept.png')); put(PICS[2] + '/staged.png', 's'); git('add', PICS[2]); put(PICS[0] + '/new.png', 'n')
+  put(DOCS + 'img.md', 'later'); put(DOCS + 'new.md', 'n')
+  s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, ['M ' + DOCS + 'img.md']); assert.deepEqual(s.left, [DOCS + 'new.md']); assert.equal(show(s, DOCS + 'img.md'), 'later')
+})
+test('the screenshots are the shared commit\'s, not those main has gained since', t => {
+  const { git, raw, put, snap } = pictured(t)
+  git('checkout', '-q', 'main'); put(PICS[0] + '/since.png', 'x'); git('add', '-A'); git('commit', '-qm', 'since'); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  git('checkout', '-q', 'mine'); put(PICS[0] + '/extra.png', 'x'); git('add', '-A'); git('commit', '-qm', 'mine')
+  const s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, []); assert.equal(tree(raw, s.commit, PICS[0] + '/since.png'), '')
+})
+test('a screenshot folder missing on either side, or on both', t => {
+  const { git, raw, put, snap } = repo(t)
+  let s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, [])                          // on both
+  put(PICS[0] + '/a.png', 'a'); git('add', '-A'); git('commit', '-qm', 'main has img'); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  git('checkout', '-q', '-b', 'mine'); git('rm', '-rq', PICS[0]); put(PICS[1] + '/b.png', 'b'); git('add', '-A'); git('commit', '-qm', 'mine has handpass')
+  s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, [])
+  assert.notEqual(tree(raw, s.commit, PICS[0]), ''); assert.equal(tree(raw, s.commit, PICS[1]), '')
+  put(PICS[0], 'a file where main has the folder'); put(PICS[2], 'a new one'); git('add', PICS[0]); git('commit', '-qm', 'files')
+  s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, []); assert.deepEqual(s.left, [])
+})
+test('screenshots kept out of this checkout: the shared commit\'s all the same, and none is written here', t => {
+  const { git, raw, put, dir, snap } = pictured(t)
+  put(PICS[0] + '/extra.png', 'x'); git('rm', '-q', PICS[0] + '/sub/gone.png'); git('add', '-A'); git('commit', '-qm', 'mine')
+  git('sparse-checkout', 'set', '--no-cone', '/*', '!/' + PICS[0] + '/', '!/' + PICS[1] + '/*.png')
+  const s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, []); assert.ok(!existsSync(join(dir, PICS[0]))); assert.ok(!existsSync(join(dir, PICS[1] + '/kept.png')))
+})
+test('with git\'s split index on, no file is left in the real .git', t => {
+  const { git, raw, put, dir, snap } = pictured(t)
+  git('checkout', '-q', 'main'); for (let i = 0; i < 40; i++) put(PICS[0] + `/many/${i}.png`, 'x' + i)
+  git('add', '-A'); git('commit', '-qm', 'many'); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  git('checkout', '-q', '-B', 'mine'); git('rm', '-rq', PICS[0] + '/many'); git('commit', '-qm', 'mine')
+  git('config', 'core.splitIndex', 'true'); git('update-index', '--split-index')
+  const parts = () => readdirSync(join(dir, '.git')).filter(f => f.startsWith('sharedindex.')).sort(), before = parts()
+  assert.equal(before.length, 1); asShared(raw, snap()); assert.deepEqual(parts(), before)
 })
 test('refused, with the checkout untouched: hidden edits, conflicts, a wrong or doubled name, no shared commit', t => {
   const { git, raw, put, snap } = repo(t)
@@ -187,6 +251,7 @@ test('a send: snapshot first, its own commit to its own branch, the result, then
   assert.deepEqual(w.did(DELETE), [`git push --force-with-lease=${w.ref()}:${HASH} origin --delete ${w.ref()}`])
   assert.deepEqual(w.did(/cancel/), [])
   assert.equal(w.calls[0], 'snapshot'); assert.match(w.calls[1], /^said SNAPSHOT TAKEN: you may edit now/)
+  assert.ok(w.said.some(l => /^Never sent.*docs\/img, .*docs\/handpass, .*docs\/mock/.test(l)))
   assert.match(w.said.at(-1), /^PASSED: 2 tests in 2 files, 1 skipped/); assert.ok(!existsSync(w.deps.own))
 })
 test('a failing test is FAILED, exit 3, and what was left out is said again beside it', async () => {

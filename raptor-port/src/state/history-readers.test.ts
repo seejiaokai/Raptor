@@ -190,11 +190,11 @@ describe('a line whose leave has since become somebody else’s, or is no longer
     saved()
     expect(shows(17)).toEqual(['Input · Ranger · LL', null])
   })
-  it('a line about its own input — a man taken out of it — still leads there, and from a day it left, to where it went', () => {
+  it('a man taken out of a leave: his line is no button, for no row under Unavailable is his; a line about the leave itself still leads there, and from a day it left, to where it went', () => {
     const r = file([P, 'prowler'])
     expect(commitInput(r, draftOf(r), ['prowler'])).toBe(true)
     const outOf = linesFor([D(17)]).find(l => / · taken out/.test(l.rows[0]!.lbl))!
-    expect([outOf.rows[0]!.sub, jumpOf(outOf, weekDates('13/07/2026'), D(17))?.di]).toEqual([P, 4])
+    expect([outOf.rows[0]!.sub, jumpOf(outOf, weekDates('13/07/2026'), D(17))]).toEqual([P, null])
     expect(commitInput(r, { ...draftOf(r), start: D(15) }, ['prowler'])).toBe(true)
     const moved = linesFor([D(17)]).find(l => / · dates$/.test(l.rows[0]!.lbl))!
     expect(jumpOf(moved, weekDates('13/07/2026'), D(17))?.di).toBe(2)
@@ -203,6 +203,14 @@ describe('a line whose leave has since become somebody else’s, or is no longer
     expect(commitInput(r, { ...draftOf(r), start: D(16) }, ['prowler'])).toBe(true)
     expect(jumpOf(moved, weekDates('13/07/2026'), D(17))?.di).toBe(3)
     expect(jumpOf(moved, weekDates('13/07/2026'), D(15))).toBe(null)
+  })
+  it('a man taken out of a meeting on the Ground Programme, one row for everyone in it: his line still leads there', () => {
+    signInAs('saber')
+    expect(commitInput(null, draftOf({ person: P, type: 'Meeting', title: 'Sync', date: 'Jul 17', yr: 2026, allday: true, remarks: 'Trip' }), [P, 'prowler'])).toBe(true)
+    const r = inputOf(17)
+    expect(commitInput(r, draftOf(r), ['prowler'])).toBe(true)
+    const outOf = linesFor([D(17)]).find(l => / · taken out/.test(l.rows[0]!.lbl))!, go = jumpOf(outOf, weekDates('13/07/2026'), D(17))
+    expect([outOf.rows[0]!.sub, go?.di, go?.keys[0], go?.keys[go.keys.length - 1]]).toEqual([P, 4, expect.stringMatching(/^g:4\./), `iu:${r.iid}`])
   })
   it('several named: his alone, on the day asked; the ids by themselves for a man the roster does not have', () => {
     signInAs('saber')
