@@ -71,6 +71,7 @@ const RECORDS: Record<string, string> = {
   'ui/OilDayList.tsx': 'the one list — each input of a holiday that still needs an OIL answer, drawn on its own card ([OIL-ASK-NOTIFY])',
   'ui/oilday.ts': 'the save of the one list: each picked input found again by its id',
   'ui/reqdoor.ts': 'the door of an input\'s row: the input found again by its id after a tried save, for the question that follows a change made anyway',
+  'ui/changesjump.ts': 'the changes window: where a tap on a line goes — the inputs the line names, by their ids, and the part of a person cut out of a shared one (partsNow), found among the records and never written',
   'ui/changesmodel.ts': 'the changes window\'s items',
   'ui/export.ts': 'the CSV: one row an input as stored',
   'ui/histbubble.ts': 'the history bubble of an Unavailable row',
