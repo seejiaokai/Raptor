@@ -202,7 +202,7 @@ Chat 580, 25 Dec 26, his yes. The findings: `D:/raptor-work/580/reads/tables-fix
 4. **A refused delete is judged like a busy one** (B): its list is read once first.
 5. **Nothing leaves once his sign-in tab is closed** (Q1): the run asks `alive` before each instruction, not only while it waits.
 6. **"not done"** ends the run's own note if the run stops after the window's note said `OK` (F3, Q3).
-7. **Found on the way:** `tables make` after a removal had begun, with a column or link still "sent", stopped with `FORM` for ever. It now says "gone" (`FAILED TABLE_MISMATCH`).
+7. **Found on the way:** `tables make` after a removal had begun, with a column or link still "sent", stopped with `FORM` for ever. It now says "gone" (`FAILED TABLE_MISMATCH`). (Since "The close": once a removal has sent a delete, `tables make` is refused before that.)
 8. **No exception for a solution refused at its only sending that holds our publisher** (Q2): not ours, told, and cleared by the steps below (the agent's reading).
 
 **Tests.** New: `limits-tables-ours` (O1 to O13; the readers' proofs are in it: P1 and P1b in O1, P2 in O9, F-A in O3) and `limits-tables-histories` (500 made-up histories from fixed seeds, 0 wrong; and its judge seen red with three parts of the rule taken out).
@@ -253,18 +253,18 @@ for i in 0 1 2 3 4 5; do node --import file:///D:/raptor-work/497/host/hook.mjs 
 The agent who types the words puts all of it to him, in these plain words. `tables make` waits for his answer to the first point.
 
 **He decides:**
-1. Deleting our three tables may also take a column, and what stood in it, off somebody else's table that links to one of ours, and rows with it. He was told that nothing the test did not make is changed. **A (recommended):** yes, and we look for such links by hand before each removal; a link made after the look, or misread, could still be harmed. **B:** no; the program must look for links itself, which changes the safety stop and needs its own yes (D4310).
+1. Deleting our three tables may also take a column, and what stood in it, off somebody else's table that links to one of ours, and rows with it. He was told that nothing the test did not make is changed. **May we delete our tables all the same?** (His answer to Question 3 of the morning page of 25 Dec 26 is the answer to this.) **A (recommended):** yes, and we look for such links by hand before each removal; a link made after the look, or misread, could still be harmed. **B:** no; the program must look for links itself, which changes the safety stop and needs its own yes (D4310). All four readers read that change, and the tables are not made until then.
 
 **He is told:**
-2. Every removal costs an extra sign-in on Microsoft's page and a few minutes, for that look, even when nothing is wrong.
-3. No page of Microsoft's shows who made a table. We compare times, using addresses he types that nobody has tried. If it stays unclear, he decides.
-4. A removal can stop halfway. What is gone stays gone, and going on may cost one more sign-in. Once it has asked Microsoft to delete anything, nothing more can be made until a removal has ended with `DONE`: typed before that, `tables make` only answers `STOPPED REMOVAL_INTERRUPTED`, and opens no window.
-5. If something under our names is another's, everything waits, the accounts' sign-ins too, until its maker removes it. If there is no maker, it comes back to him; he has no command to say "not ours".
-6. He was told he could clear up to five things by hand. For the name tag we know no way, so it may stay. Deleting by hand cannot be undone.
-7. If a run ends with no line, he types nothing until the agent has looked. The screen can stay silent for 10 minutes or more; he leaves the window open.
-8. While the tables stand he makes nothing under their names, and (the agent's advice) adds no link, column or form to them.
+2. Each time `tables remove` is typed while one of the three tables may still stand, it costs an extra sign-in on Microsoft's page and a few minutes, for that look, even when nothing is wrong.
+3. He was told that Microsoft's page would show who made a table. We know of no page that does. We compare times, using addresses he types that nobody has tried. If it stays unclear, he decides.
+4. A removal can stop halfway. What is gone stays gone, and going on may cost one more sign-in, or two with that look. Once it has asked Microsoft to delete anything, nothing more can be made until a removal has ended with `DONE`: typed before that, `tables make` only answers `STOPPED REMOVAL_INTERRUPTED`, and opens no window. So everything is then removed first and made anew, even if Microsoft refused that delete.
+5. If we have looked at something together and it is another's, or if another's thing holds ours, everything waits, the accounts' sign-ins too, until its maker removes it. (Another's thing that the program itself can tell apart is left alone, and he is told; only a new making waits for it.) If there is no maker, it comes back to him; he has no command to say "not ours".
+6. He was told he could clear up to five things by hand. For the name tag we know no way, so it may stay. While it stays, the accounts' sign-ins and any new making stay shut, and it comes back to him. Deleting by hand cannot be undone.
+7. If a run ends with no line, nobody types a tables word until the agent has looked. The screen can stay silent for 10 minutes or more; he leaves the window open.
+8. From the first `tables make` until a removal has ended `DONE`, also while no table stands yet, he makes nothing under their names; and (the agent's advice) he adds no link, column or form to them.
 
-**True first:** his three accounts are checked, and Astra itself has read that check and this program (D4531, D4537). He extends the test environment, once, from about 31 Dec, or it ends about 7 Jan.
+**True first:** his three accounts are checked; all four readers, Astra itself in its own two seats, have read this program, and Astra has read that check (D4531, D4537); every smaller fault left has been shown to him and rechecked (D4310). **No reason to wait, only a reminder:** he extends the test environment, once, from about 31 Dec, or it ends about 7 Jan.
 
 ## Mended after the readers of the counting (chat 592, 25 Dec 26)
 
