@@ -57,7 +57,7 @@ const S = (v: any) => String(v == null ? '' : v)
    pending-sensitive behaviour) PLUS the content-bearing fields dayKeys omits,
    each given a SYNTHETIC address (brief §5.0) so alAttr / the AL panel can paint
    and list a change with no slot cell of its own. The omitted fields (verified
-   against restore.ts:dayKeys, 12 Sep): a wave's `standalone`/`noconf`, a
+   against restore.ts:dayKeys, 12 Sep; a wave's `wasNight` is left out of both on purpose — restore.ts): a wave's `standalone`/`noconf`, a
    formation's `shift` and its line-level `cxr`, and a duty block's `sa`/`noconf`.
    A DUTY ROW's `cxr` is NOT omitted — dayKeys folds it into the dr:...role
    composite (P2-IMPL-08), as ap:/fr: already do for theirs, so it needs no
