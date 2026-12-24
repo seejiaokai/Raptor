@@ -289,7 +289,11 @@ describe('the thresholds are editable, and only by an admin (tfin B52)', () => {
     expect(saved?.v && 'crewRest' in saved.v).toBe(false)
     await click(setRow('debrief').querySelector('[data-lgreset]'))
     expect(VCONF.debrief).toBe(120)
-    expect(store.get('rules', null), 'nothing off standard is stored as nothing').toBeNull()
+    /* no setting is stored once each is back at the standard. The record itself stays for one thing: who last changed the
+       debrief, an OIL setting (D4191, D4293 T7 — it read null here until 25 Dec 26, before that was remembered) */
+    const back = store.get('rules', null) as any
+    expect({ v: back.v, s: back.s }, 'nothing off standard is stored').toEqual({ v: {}, s: {} })
+    expect(Object.keys(back.by)).toEqual(['debrief'])
     } finally { storeBackend.impl = was }
   })
 

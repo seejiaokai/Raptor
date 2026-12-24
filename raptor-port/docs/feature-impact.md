@@ -1531,7 +1531,7 @@ same inputs by the same date label, or a heading's head-count and its lines part
 release lands on whatever opened under the pointer — any new thing that opens on a date's tap inherits
 `calpick`'s swallow, and anything that MOVES under a tap must act on the click, not the release; (4) a late cut-off
 has two ways in (a calendar's gear, the Logic page) onto one `rules` record — a third writer must go through
-`state/cutoff.ts`; (5) the phone month's height is a floor measured from the visible screen — a fixed height or an
+`state/cutoff.ts` (that record also keeps who last changed the brief and OIL settings, put on by its command: D4293 T7); (5) the phone month's height is a floor measured from the visible screen — a fixed height or an
 `overflow` on `.sc-grid` brings back the box that scrolls inside the page (D664).
 
 Inputs is one route with session-only Member Inputs/SANS modes, Calendar primary and List secondary.

@@ -931,6 +931,13 @@ single line/max60/trimmed, blank falls back. All other v keys remain numbers;
 no new Setting key or table. Existing reset, serializable settings snapshot,
 export and Undo carry the same typed value and restore missing text to default.
 
+**Who last changed a Logic setting (25 Dec 26 — D4293 T7, D4191):** the `rules` row's `value` also carries
+`by: { <key>: { t, who, pid } }` for `briefLead`, `reportLead`, `debrief`, `oilFullMin` and `fltLen` — the time of the
+save that last moved that value, the person's name as it was then and his id (ref Person, never a second copy of his
+record — D1589). It is per value, so the row's own "modified by" cannot stand for it: a save of another rule must not
+change it. It travels with the value (Undo, reload), needs no table or key of its own, and is written by the same admin
+command as the values, no permission added. A key missing means never changed since this was built.
+
 Relationships: none.
 From today: the `raptor:settings/*` keys and the ~20 `raptor:leavewar/*`
 preference keys.
@@ -949,7 +956,8 @@ its command `sans.day.set` went on 8 Oct 26 — the day's requirement and class 
 They never reached `main`.)* The two late cut-offs are values of the `rules` row, as every Logic rule is.
 App change: **an absent row means "on the shipped standard"** — today's `null`
 convention. The default is never written, so a later change to the standard is
-picked up rather than frozen. Do not seed this table.
+picked up rather than frozen. Do not seed this table. (One case more: a `rules` row whose values are all back at the
+standard stays while it holds who last changed one, `by` above — its `v` and `s` empty.)
 
 ### SchemaVersion
 
@@ -1300,7 +1308,7 @@ The "migration notes" say how each shape maps, should a record ever need convert
 | `ELOG.rows` — one row per line, `settings/elog:<lineId>` (since 30 Sep 26; the one settings key `elog` before), and each person's `settings/seen:<pid>` (the one `changeseen` before) | `EditLog`, `EditLogSeen` | Nothing to migrate — demo data, cleared (D56); the table starts empty. Decide retention first. Field map: the row as stored, `lineId` kept; `seq` yours (store-assigned) |
 | `settings/account:<id>`, `settings/accessreq:<id>`, `settings/reqseen:<accountId>` (since 30 Sep 26; the one `accounts` / `accessreqs` records before) | `User`, `AccessRequest`, `AccessRequestSeen` | Not migrated — the demo accounts are wiped (D56); the first admin is the bootstrap (group A phase 5). Field map: one row each, as stored |
 | `notices/<id>` — `NOTICES` (the bell's notices), and each person's `settings/noticeseen:<pid>` (12 Oct 26) | `Notice`, `NoticeSeen` | Nothing to migrate — demo data, cleared before the database (D56) |
-| `raptor:settings/*` — `daytpl`, `wavetpl`, `wavehide`, `wavedefault`, `dutytpl`, `cxreasons`, `lookahead`, `secdefault`, `stores`, `rules` | `Setting` | One row per key, value verbatim. **Do not write a row for a key that is on the shipped standard** — absent still means default |
+| `raptor:settings/*` — `daytpl`, `wavetpl`, `wavehide`, `wavedefault`, `dutytpl`, `cxreasons`, `lookahead`, `secdefault`, `stores`, `rules` | `Setting` | One row per key, value verbatim. **Do not write a row for a key that is on the shipped standard** — absent still means default (but keep a `rules` row that holds only `by`, who last changed a setting — §Setting) |
 | `raptor:settings/qualcols` | `Qualification` + `Setting` | The column list becomes rows — a GUID each, `k` kept as `key` — so `QualMark` can key off the id; display flags travel with each column |
 | IndexedDB `raptor-docs` + `docBackend` map | `Attachment` + shared file store | Bytes to the file store, metadata to the row. Ids are already globally unique (`doc-`+UUID). A pre-drawer browser holds `docId`s with no bytes — import them as "no document on file", never fabricate |
 | `ACCOUNTS`, `SESSION`, `ME`, `USERS[]` (code) | `User` | Not migrated — replaced by the auth provider at stage 4. Map each new principal to a `Person` on first sign-in |

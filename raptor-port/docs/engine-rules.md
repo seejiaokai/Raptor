@@ -3220,6 +3220,9 @@ The normal parser reads minted text and the leading first valid clock wins.
 "12h", "2h20", "90", "0700". Storage keeps ONLY the diff in
 `localStorage['sqn142_rules']`; `rulesLoad` (called by `initStore` at boot —
 do not remove) treats storage as untrusted: number, finite, in bounds.
+**Beside the diff the record keeps `by`** — who last changed the brief lead and each value OIL reads, and when (25 Dec 26,
+D4293 T7, D4191; `RULE_WHO_KEYS`, `rulesStamped`). The `settings.rules` command puts it on as it stores, so no writer
+carries it, and `rulesReset()` clears every value but not the record while a name is held. Pins: `state/rulewho.test.ts`.
 
   - **Kind-picker rule notes have ONE source, on the picker AND the Logic page**
     (owner, 30 Aug 26). `wavetpl.kindNote(k)` is the single count-free summary of

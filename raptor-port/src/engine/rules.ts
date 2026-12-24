@@ -1,5 +1,6 @@
 import { hhmm, parseHM, lgT } from './time'
 import { store } from './hooks'
+import type { RuleOverrides, RuleWho } from './schema'
 /* =====================================================================
    VALIDATION ENGINE — automatically flags scheduling conflicts.
    Thresholds are taken from the 149/142 aircrew sheet (BRF 02:20, crew
@@ -211,8 +212,36 @@ export function rulesOffCount(){
 export function rulesCheckedOffCount(){
   return Object.keys(RULE_SPEC).filter((k:any)=>RULE_SPEC[k].kind!=='text'&&ruleOff(k)).length
        + Object.keys(KIND_LABEL).filter(kindOff).length;}
+/* WHO LAST CHANGED THE BRIEF SETTING AND EACH OIL SETTING, AND WHEN ([DRAFT-COUNT-HANDOVER] step 6a part 1 — owner D4293
+   T7, D4191 "remember who last changed each OIL setting and when"). The stored record carries a third part beside `v` and
+   `s`: `by[key] = {t, who, pid}` — the time of the save that last moved that value, the person's name as it was then and
+   his id under it (D1589), the change history's own three (editlog.ts ELogRow). A setting never changed since this was
+   built has none (blank). No reader on screen yet.
+   The keys: the brief lead, and each value oil.ts oilRuleValsNow reads (rulewho.test.ts holds the two lists to each other). */
+export const RULE_WHO_KEYS=['briefLead','reportLead','debrief','oilFullMin','fltLen'] as const;
+/* the names a stored record holds, each checked: storage is untrusted, as rulesLoad says */
+export function ruleWhoIn(r:any):NonNullable<RuleOverrides['by']>{
+  const out:any={}, b=r&&r.by; if(!b||typeof b!=='object')return out;
+  RULE_WHO_KEYS.forEach((k:any)=>{const m=Object.prototype.hasOwnProperty.call(b,k)?b[k]:null;
+    if(m&&typeof m.t==='number'&&isFinite(m.t)&&typeof m.who==='string')out[k]={t:m.t,who:m.who,pid:typeof m.pid==='string'?m.pid:null};});
+  return out;}
+/* a number value as a stored record gives it: the override inside its range, else the standard — rulesLoad's own reading */
+const ruleNumIn=(r:any,k:any)=>{const n=r&&r.v&&r.v[k],sp=RULE_SPEC[k];
+  return typeof n==='number'&&isFinite(n)&&n>=sp.lo&&n<=sp.hi?n:RULE_STD.v[k];};
+/* THE RECORD A SAVE STORES: `now` as its writer gave it, with the names worked out here from the two records' values — a
+   value this save moves takes `me`, every other keeps the name it had. So no writer has to carry `by`, and a `by` handed in
+   is never believed. `me` null (nobody signed in): a moved value goes blank rather than keep a name that is no longer true.
+   Kept while it holds a name, though every value is back at the standard; with none, it is what was stored before this. */
+export function rulesStamped(was:any,now:any,me:RuleWho|null){
+  const had:any=ruleWhoIn(was), by:any={};
+  RULE_WHO_KEYS.forEach((k:any)=>{const m=ruleNumIn(was,k)!==ruleNumIn(now,k)?me:had[k]; if(m)by[k]={...m};});
+  if(Object.keys(by).length)return {...(now||{v:{},s:{}}),by};
+  if(!now||!('by' in now))return now;
+  const out={...now}; delete out.by; return out;}
 /* persistence — only what differs from standard is stored, so a later change to
-   the standard is picked up rather than silently overridden by a stale copy */
+   the standard is picked up rather than silently overridden by a stale copy.
+   (`by`, above, is put on by the `settings.rules` command as it stores this — state/people-settings-commit.ts — and by
+   nothing here: rulesReset below hands over no record at all.) */
 export function rulesSave(){
   const v:any={},s:any={};
   Object.keys(RULE_SPEC).forEach((k:any)=>{if(ruleOff(k))v[k]=VCONF[k];});
