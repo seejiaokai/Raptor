@@ -42,16 +42,16 @@ never needs his yes.
 
 | What | Bytes |
 |---|---|
-| The page | 45,861 |
+| The page | 45,868 |
 | Held: the multi-squadron work (`claude/msq-guard-496`) | 7,250 |
 | Held: the "N new" count on a draft day's heading (`claude/draft-count-handover-360`) | 500 |
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
-| §The platform and the database | 33,000 |
+| §The platform and the database | 33,400 |
 | §Readers and checks | 7,800 |
 | §Order of work | 19,500 |
 
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 24 Dec 26 (chat 580) — §The platform and the database tidied, a fresh Opus comparing, then its figure raised from 22,500 for D4529 to D4541; the page's by 26 bytes for the numbers of D4537 to D4541. Before it: 24 Dec 26 — the database limits test's lines came in with `main` (chat 572): all still in force stand in §The platform and the database, and only their numbers, 85 bytes, on the page's line for that section (now two lines) and in its list of moments, save D4124 and D4125, which `main` already states in §Readers and checks; so the page's figure came down by the rest of the 4,850 held; that section's figure rose from 11,500 to 22,500 for those lines alone, two finished one-offs (D4145, D4323) archived first; a fresh Opus compared before and after. Before it, the same day: the page cut from 59,800 bytes by the move of D4500.
+**Last tidied:** 24 Dec 26 (chat 580) — §The platform and the database tidied, a fresh Opus comparing, then its figure raised from 22,500 for D4529 to D4542; the page's by 33 bytes for the numbers of D4537 to D4542. Before it: 24 Dec 26 — the database limits test's lines came in with `main` (chat 572): all still in force stand in §The platform and the database, and only their numbers, 85 bytes, on the page's line for that section (now two lines) and in its list of moments, save D4124 and D4125, which `main` already states in §Readers and checks; so the page's figure came down by the rest of the 4,850 held; that section's figure rose from 11,500 to 22,500 for those lines alone, two finished one-offs (D4145, D4323) archived first; a fresh Opus compared before and after. Before it, the same day: the page cut from 59,800 bytes by the move of D4500.
