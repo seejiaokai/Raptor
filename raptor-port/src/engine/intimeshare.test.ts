@@ -3,8 +3,8 @@
    on them (docs/superpowers/briefs/2026-12-24-intime-design-opus.md). A formation put in LATER than typed, with no red note, is the
    worst fault there is: crew rest and OIL are worked out from it. The plan's own rows are intimerule.test.ts. */
 import { describe, expect, it } from 'vitest'
-import { callsignsOf, intimeFold, readLine, reportingIssuesForWave, reportingLinesTyped, resolveReporting } from './reporting'
-import { pieces } from './intimeread'
+import { callsignsOf, intimeFold, lineClocks, readLine, reportingIssuesForWave, reportingLinesTyped, resolveReporting } from './reporting'
+import { doubts, pieces } from './intimeread'
 
 type F = { cs: string, to: string }
 const TWO: F[] = [{ cs: 'VL', to: '12:40' }, { cs: 'RU', to: '13:40' }], THREE: F[] = [...TWO, { cs: 'TG', to: '14:40' }]
@@ -17,16 +17,20 @@ const inTimes = (lines: string[], fs: F[]) => fs.map(f => resolveReporting(wave(
 const noted = (lines: string[], fs: F[]) => reportingIssuesForWave(wave(lines, fs)).some(i => i.code !== 'REPORT_ORDER')
 const codes = (lines: string[], fs: F[]) => new Set(reportingIssuesForWave(wave(lines, fs)).map(i => i.code))
 /* each formation's in-time, `p` the evening before, `-` none; after them the red notes, ` n` no in-time found or more than 8 hours early, ` ?` not sure (D4474) */
-const answer = (typed: string, fs: F[] = TWO) => { const l = saved(typed.split('\\n'), fs); return inTimes(l, fs).map(t => t == null ? '-' : (t < 0 ? 'p' : '') + hhmm(t)).join(' ') + (['REPORT_UNRESOLVED', 'REPORT_EARLY'].some(c => codes(l, fs).has(c as any)) ? ' n' : '') + (codes(l, fs).has('REPORT_UNSURE') ? ' ?' : '') }
+const boxes = (typed: string, fs: F[]) => typed.split(' || ').flatMap(b => saved(b.split('\\n'), fs))
+const answer = (typed: string, fs: F[] = TWO) => { const l = boxes(typed, fs); return inTimes(l, fs).map(t => t == null ? '-' : (t < 0 ? 'p' : '') + hhmm(t)).join(' ') + (['REPORT_UNRESOLVED', 'REPORT_EARLY'].some(c => codes(l, fs).has(c as any)) ? ' n' : '') + (codes(l, fs).has('REPORT_UNSURE') ? ' ?' : '') }
 
-/* `line => in-times [n] [?]`; `\n` the next row of the box; `@` the formations and their take-offs for the lines under it */
-const wrong = (list: string) => {
-  let fs = TWO, n = 0; const out: string[] = []
+/* `line => in-times [n] [?]`; `\n` the next row of the box, ` || ` another box; `@` the formations and their take-offs for the lines under it */
+const each = (list: string, ask: (line: string, want: string, fs: F[]) => void) => {
+  let fs = TWO
   for (const l of list.trim().split('\n')) {
     if (l.startsWith('@')) { fs = l.slice(1).split(',').map(x => { const [cs, to] = x.trim().split('='); return { cs: cs!, to: to! } }); continue }
-    const [line, want] = l.split(' => ') as [string, string], got = answer(line, fs); n++
-    if (got !== want) out.push(`[${line}] want ${want}, got ${got}`)
+    const [line, want] = l.split(' => ') as [string, string]; ask(line, want, fs)
   }
+}
+const wrong = (list: string) => {
+  let n = 0; const out: string[] = []
+  each(list, (line, want, fs) => { const got = answer(line, fs); n++; if (got !== want) out.push(`[${line}] want ${want}, got ${got}`) })
   expect(n).toBeGreaterThan(5)
   return out
 }
@@ -37,6 +41,7 @@ describe('the lists, every line its wanted answer', () => {
   it('the designers\' attack lines', () => { expect(wrong(MINE)).toEqual([]) })
   it('the safe side: a remark, the whole wave\'s in-time, nearness (the plan\'s section 16)', () => { expect(wrong(CHOOSING)).toEqual([]) })
   it('the blind read\'s lines and the redesign\'s', () => { expect(wrong(BLIND)).toEqual([]) })
+  it('tied to a time, or only spoken of (the plan\'s section 18)', () => { expect(wrong(TIED)).toEqual([]) })
   /* known, and told to him: here so that a change to any of them is seen. One that comes right moves to the list above */
   it('still wrong, told: each gives what it gave when it was told', () => {
     const now = STILL.trim().split('\n').map(l => l.split(' => ')), as = (k: number) => now.map(x => x.length < 3 ? x[0] : x[0] + ' => ' + x[k]).join('\n')
@@ -118,6 +123,7 @@ describe('the table of faults, and the rules', () => {
 
 describe('a cut leaves no scraps', () => {
   it.each([
+    ['VL IN TIME 0900 (RU 1000)', ['VL IN TIME 0900', 'RU 1000']], ['IN TIME 0900 EXCEPT RU 1000', ['IN TIME 0900', 'RU 1000']],
     ['VL IN TIME 0900 BUT RU IN TIME 1000', ['VL IN TIME 0900', 'RU IN TIME 1000']], ['VL IN TIME 0900, THEN RU IN TIME 1000', ['VL IN TIME 0900', 'RU IN TIME 1000']],
     ['IN TIME 0900 ALL EXCEPT RU 1000', ['IN TIME 0900 ALL', 'RU 1000']], ['VL IN TIME 0900 (RU IN TIME 1000)', ['VL IN TIME 0900', 'RU IN TIME 1000']],
     ['(VL IN TIME 0900 RU IN TIME 1000)', ['VL IN TIME 0900', 'RU IN TIME 1000']], ['VL IN TIME (0900 RU IN TIME 1000)', ['VL IN TIME 0900', 'RU IN TIME 1000']],
@@ -128,7 +134,7 @@ describe('a cut leaves no scraps', () => {
 /* THE NOTE FOR "NOT SURE", on since his answer of 24 Dec 26 (D4474). The two words of 24 Dec 26, 04:45: a line that names
    the formation is not asked whose the time is, and three times are not "two" */
 describe('the note for "not sure"', () => {
-  const notes = (typed: string, fs: F[] = TWO) => { const l = saved([typed], fs); return reportingIssuesForWave(wave(l, fs)).filter(i => i.code !== 'REPORT_ORDER') }
+  const notes = (typed: string, fs: F[] = TWO) => { const l = boxes(typed, fs); return reportingIssuesForWave(wave(l, fs)).filter(i => i.code !== 'REPORT_ORDER') }
   const says = (typed: string) => notes(typed).map(i => i.msg)
   it.each([
     ['an earlier time passed over', '0900 BRIEF 1020 VL', ['VL: In-time line 1 has two times. The app uses 10:20, not 09:00. Check the in-time.']],
@@ -137,7 +143,14 @@ describe('the note for "not sure"', () => {
     ['a time nobody has, a formation the line does not name', 'VL IN TIME 0900 UR 1000', ['RU: no in-time. The app can’t tell who the 10:00 on In-time line 1 is for. Check the line.']],
     ['a brief only talked of, the formation named', '0900 VL BRIEF CANX', ['VL: no in-time. The app can’t tell if the 09:00 on In-time line 1 is an in-time. Check the line.']],
     ['the order of a day', 'VL 0900 - 1240 T/O', ['VL: no in-time. The app can’t tell if the 09:00 on In-time line 1 is an in-time. Check the line.']],
-    ['plain lines', '0900 VL, RU 1000', []], ['', 'VL IN TIME 0900', []], ['', 'IN TIME 0900 BRIEF 1020', []], ['', 'VL IN TIME 1000 NOT 0900', []],
+    ['another line gives the time', 'IN TIME 1000 || 0900 VL BRIEF CANX', ['VL: The app uses 10:00, not the 09:00 on In-time line 2. Check the in-time.']],
+    ['the same, by the order of a day', 'IN TIME 1000 || VL 0900 - 1240 T/O', ['VL: The app uses 10:00, not the 09:00 on In-time line 2. Check the in-time.']],
+    ['another line of its own gives it', 'VL IN TIME 1000 || 0900 VL BRIEF CANX', ['VL: The app uses 10:00, not the 09:00 on In-time line 2. Check the in-time.']],
+    ['the wave\'s time beside a job in words on no list', 'VL SETTING UP, IN TIME 0900', ['RU: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.']],
+    ['the evening before', 'VL SETTING UP, IN TIME 2300', ['VL: in-time 23:00 (previous day) is more than 8h before take-off 12:40. Check the in-time.', 'RU: no in-time. The app can’t tell who the 23:00 (previous day) on In-time line 1 is for. Check the line.']],
+    ['a time tried and not read is told alone (D4462)', 'RU SIM 0830, IN TIME 10:0', ['RU: no in-time found on In-time line 1. Type a time like 09:00.']],
+    ['a brief\'s and a step\'s are plainly theirs', 'BRIEF 1020, STEP 1155, VL IN TIME', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
+    ['plain lines', '0900 VL, RU 1000', []], ['', 'IN TIME 0900 || RU IN TIME 1000', []], ['', 'IN TIME 0900, VL TO DO WX', []], ['', 'VL IN TIME 0900', []], ['', 'IN TIME 0900 BRIEF 1020', []], ['', 'VL IN TIME 1000 NOT 0900', []],
     ['only about a take-off (D4458)', '1240 T/O 1400 LAND', []],
     ['no time at all keeps its own note', 'VL IN TIME TBC', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
   ])('%s: %s', (_, line, want) => { expect(says(line)).toEqual(want) })
@@ -150,8 +163,42 @@ describe('the note for "not sure"', () => {
     const l = saved(['VL IN TIME 0900 UR 1000'], TWO), was = JSON.stringify(readLine(l[0]!, ['VL', 'RU'])); notes('VL IN TIME 0900 UR 1000'); expect(JSON.stringify(readLine(l[0]!, ['VL', 'RU']))).toBe(was)
   })
   it('falls on few of the lines people type, and leaves few later or lost ones untold', () => {
-    const tally = (list: string) => { let fs = TWO, n = 0, told = 0; for (const l of list.trim().split('\n')) { if (l.startsWith('@')) { fs = l.slice(1).split(',').map(x => { const [cs, to] = x.trim().split('='); return { cs: cs!, to: to! } }); continue } n++; const w = wave(saved(l.split(' => ')[0]!.split('\\n'), fs), fs); if (reportingIssuesForWave(w).some(i => i.code === 'REPORT_UNSURE')) told++ } return told / n }
+    const tally = (list: string) => { let n = 0, told = 0; each(list, (line, _, fs) => { n++; if (codes(boxes(line, fs), fs).has('REPORT_UNSURE')) told++ }); return told / n }
     expect(tally(READER + MINE)).toBeLessThan(0.04); expect(tally(STILL)).toBeGreaterThan(0.4)
+  })
+})
+
+/* WHAT HOLDS OF EVERY PINNED LINE, right or wrong (the plan's section 18) */
+describe('over every line of the lists', () => {
+  const ALL = [MENDS, BRIEFS, READER, MINE, CHOOSING, BLIND, TIED, STILL]
+  const over = (ask: (line: string, fs: F[], fail: (why: string) => void) => void) => { const out: string[] = []; let n = 0; for (const l of ALL) each(l, (line, _, fs) => { n++; ask(line, fs, why => out.push(`[${line}] ${why}`)) }); expect(n).toBeGreaterThan(1700); return out }
+  /* 0900 and a take-off at 12:40 are 23:30 and 03:10: the same rest, the same day's order, the other side of midnight. A line with a
+     time of three figures is left out, for the four it becomes would be another kind of number ("RM 204") */
+  it('every clock moved by 14½ hours, past midnight, gives the same answer', () => {
+    const on = (t: number) => hhmm((t + 870) % 1440), four = (c: { at: number, end: number, suf: string }, s: string) => /^\d\d:?\d\d$/.test(s.slice(c.at, c.end - c.suf.length))
+    const shift = (s: string) => lineClocks(s).reduceRight((x, c) => c.min == null ? x : x.slice(0, c.at) + on(c.min) + x.slice(c.end - c.suf.length), s)
+    const rest = (typed: string, fs: F[]) => { const l = boxes(typed, fs), c = codes(l, fs); return [...inTimes(l, fs).map((t, i) => t == null ? '-' : mins(fs[i]!.to) - t), c.has('REPORT_UNRESOLVED') || c.has('REPORT_EARLY'), c.has('REPORT_UNSURE')].join(' ') }
+    let moved = 0
+    const out = over((line, fs, fail) => {
+      const parts = line.split(' || ').map(b => b.split('\\n')); if (parts.flat().some(s => lineClocks(s).some(c => c.min != null && !four(c, s)))) return
+      const night = parts.map(b => b.map(shift).join('\\n')).join(' || '); if (night === line) return; moved++
+      const by = rest(line, fs), at = rest(night, fs.map(f => ({ ...f, to: on(mins(f.to)).replace(/(..)(..)/, '$1:$2') }))); if (by !== at) fail(`${by}, at night ${at}`)
+    })
+    expect(moved).toBeGreaterThan(1600); expect(out).toEqual([])
+  })
+  it('no place of a line is bold twice, its times and its names alike', () => {
+    expect(over((line, fs, fail) => { for (const s of boxes(line, fs)) { const at = readLine(s, fs.map(f => f.cs)).flatMap(p => p.time ? [p.time, ...p.names] : []).sort((a, b) => a.at - b.at); if (at.some((x, i) => i > 0 && x.at < at[i - 1]!.end)) fail(s) } })).toEqual([])
+  })
+  it('a line saved and saved again is the same line, with the same in-times', () => {
+    expect(over((line, fs, fail) => { const l = boxes(line, fs), again = l.flatMap(x => saved([x], fs)); if (again.join('|') !== l.join('|')) fail(again.join(' | ')) })).toEqual([])
+  })
+  it('nobody is told both "no in-time found" and "not sure" of one line', () => {
+    expect(over((line, fs, fail) => { const is = reportingIssuesForWave(wave(boxes(line, fs), fs)), of = (code: string) => is.filter(i => i.code === code).flatMap(i => i.fails!.map(f => f + ' ' + i.lines[0])), both = of('REPORT_UNSURE').filter(x => of('REPORT_UNRESOLVED').includes(x)); if (both.length) fail(both.join()) })).toEqual([])
+  })
+  it('what the note asks of a line is the same asked twice, and the caller\'s own', () => {
+    const css = ['VL', 'RU'], s = 'VL 0900 BRIEF AUDITORIUM 0850 WX 0800', a = doubts(s, css), was = JSON.stringify(a)
+    expect(was).toContain('480'); a[0]!.alt.vl = 1; a[0]!.spare.length = 0; a[0]!.loose.push(1); a.length = 0
+    expect(JSON.stringify(doubts(s, css))).toBe(was)
   })
 })
 
@@ -1942,6 +1989,138 @@ VL SIM 0800 THEN IN TIME 1000 => 1000 - ?
 VL 0900 EVERYONE ELSE 1000 => 0900 1000
 VL 0900 EVERYBODY 1000 => 0900 1000
 VL 0900 WX 1000 ALL => 0900 1000`
+/* A NAME IS TIED TO A TIME, or the line only speaks of it: the blind read's lines on the finished reader, Fable's and the host's (the
+   plan's section 18). First those that were later than typed, or left out, with no note; then what has to stay as it was */
+const TIED = String.raw`
+@VL=12:40,RU=13:40
+IN TIME 0900, SIM 1020 FOR RU => 0900 0900
+VL TO DO WX\nIN TIME 0900 => 0900 0900
+IN TIME 0900, NVG FROM RU => 0900 0900
+IN TIME 0900 WITH VL TO DO WX => 0900 0900
+WX BY VL, IN TIME 0900 => 0900 0900
+IN TIME 0900, SIM 1020 RU => 0900 0900
+IN TIME 0900. SIM 1020 FOR RU => 0900 0900
+IN TIME 0900, LUNCH 1130 FOR VL => 0900 0900
+IN TIME 0900, GYM 1000 FOR VL => 0900 0900
+IN TIME 0900, MEDICAL 1000 FOR RU => 0900 0900
+IN TIME 0900 + SIM 1020 FOR RU => 0900 0900
+0900 ALL IN, SIM 1020 FOR RU => 0900 0900
+0900H: IN TIME, SIM 1020 FOR RU => 0900 0900
+IN TIME 0900, 1020 SIM FOR RU => 0900 0900
+IN TIME 0900, 1020 SIM RU => 0900 0900
+IN TIME 0900 WITH SIM 1020 FOR RU => 0900 0900
+IN TIME 0900\nSIM 1020 FOR RU => 0900 0900
+IN TIME 0900\nRU SIM 1020 => 0900 0900
+IN TIME 0900\nLUNCH 1130 RU => 0900 0900
+VL TO SET UP\n0900 IN TIME => 0900 0900
+VL TO BRING NVG\nIN TIME 0900 + WX/NOTAMS => 0900 0900
+VL WX/NOTAMS\nIN TIME 0900 => 0900 0900
+VL TO DO WX\nRU TO DO NOTAMS\nIN TIME 0900 => 0900 0900
+IN TIME 0900. MASS BRIEF 1020 BY VL => 0900 0900
+IN TIME 0900. MASS BRIEF BY VL => 0900 0900
+IN TIME 0900. WX/NOTAMS BY VL => 0900 0900
+VL TO PREP, IN BY 0900 => 0900 0900
+VL TO DO WX, ALL IN 0900 => 0900 0900
+VL TO DO WX, REPORT 0900 => 0900 0900
+VL TO DO WX, SHOW 0900 => 0900 0900
+IN BY 0900, VL TO DO WX => 0900 0900
+REPORT 0900, VL TO DO WX => 0900 0900
+ALL REPORT 0900, VL TO DO WX => 0900 0900
+ALL IN 0900, VL TO DO WX => 0900 0900
+ALL IN BY 0900 VL TO DO WX => 0900 0900
+SHOWTIME 0900, VL TO DO WX => 0900 0900
+0900 ALL, VL TO DO WX => 0900 0900
+0900 ALL IN, VL WX => 0900 0900
+0900 VL, RU. 1000 TG => 0900 0900
+EVERYONE IN BY 0900, VL SWEEPS THE CREWROOM => 0900 0900
+IN TIME 0900, NOTAMS AND WX FROM VL => 0900 0900
+ALL REPORT 0900. VL BOOKS THE SIM => 0900 0900
+IN TIME 0900, MEDICAL 1100 FOR RU => 0900 0900
+IN TIME 0900. PHOTO 0945 VL => 0900 0900
+ALL IN 0900, RU DENTAL 1030 => 0900 0900
+VL ORGANISES TRANSPORT\nIN TIME 0900 => 0900 0900
+0900 VL & RU - COFFEE 0930 => 0900 0900
+IN TIME 0900 VL AND RU SQN PHOTO 0950 => 0900 0900
+IN TIME 1000 || 0900 VL BRIEF CANX => 1000 1000 ?
+IN TIME 1000 || VL 0900 - 1240 T/O => 1000 1000 ?
+IN TIME 0900 VL AND RU, SIM 1020 => 0900 0900
+IN TIME 0900 VL AND RU SIM 1020 => 0900 0900
+IN TIME 0900 VL AND RU + SIM 1020 => 0900 0900
+IN TIME 0900 VL, RU, SIM 1020 => 0900 0900
+IN TIME 0900 VL & RU, LUNCH 1130 => 0900 0900
+0900H: VL AND RU, WX 0930 => 0900 0900
+0900 VL AND RU, RALLY 0930 => 0900 0900
+IN TIME 0900\nVL TO DO WX => 0900 0900
+VL TO DO WX, IN TIME 0900 => 0900 0900
+VL TO DO WX\nALL REPORT 0900 => 0900 0900
+VL TO DO WX\nALL IN 0900 => 0900 0900
+VL TO DO WX\n0900 ALL => 0900 0900
+VL TO DO WX\nREPORT 0900 => 0900 0900
+VL TO DO WX ALL REPORT 0900 => 0900 - ?
+0900H: IN TIME + SIM 1020 FOR RU => 0900 0900
+IN TIME 0900 + LUNCH 1130 RU => 0900 0900
+IN TIME 0900 || RU SIM 1020 => 0900 0900
+IN TIME 0900 || RU 1000 => 0900 1000
+IN TIME 0900 || RU SIM 0830 => 0900 0830
+IN TIME 1000 || 0900 VL T/O NO CHANGE => 1000 1000 ?
+VL IN TIME 1000 || 0900 VL BRIEF CANX => 1000 - ?
+IN TIME 1000 || VL 1100 - 1240 T/O => 1000 1000
+IN TIME 0900, VL BRIEF 1020, IN TIME 1000 => 0900 0900
+0900 ALL IN, VL STEP 1155, IN TIME 1000 => 0900 0900
+RU SIM 0830, IN TIME 10:0 => - - n
+BRIEF 1020, STEP 1155, VL IN TIME => - - n
+VL IN TIME 0900, RU IN TIME TBC, 1020 BRIEF, 1155 STEP => 0900 - n
+VL BFM, IN TIME 0900 => 0900 - ?
+VL IN TIME 1000 CHANGED TO 0900 => 1000 - ?
+VL IN TIME 0900 => 0900 -
+IN TIME 0900 VL => 0900 -
+VL, IN TIME 0900 => 0900 -
+VL BFM IN TIME 0900 => 0900 -
+0900 VL TO DO WX => 0900 -
+VL\nIN TIME 0900 => 0900 -
+VL IN TIME\n0900 => 0900 -
+VL TO DO WX\n0900 => 0900 -
+0900 VL, RU 1000 => 0900 1000
+0900 VL (4), RU (2) 1000 => 0900 1000
+0900 VL, RU (1000) => 0900 1000
+0900 VL, RU WX IN TIME 1000 => 0900 1000
+0900 VL, RU TO DO WX IN TIME 1000 => 0900 1000
+0900 VL, RU (WX) IN TIME 1000 => 0900 1000
+0900 VL, RU REPORT OPS 1000 => 0900 1000
+0900 VL; RU, IN TIME 1000 => 0900 1000
+0900 VL, RU BRIEF 1120 IN TIME 1000 => 0900 1000
+IN TIME 0900 + WX/NOTAMS 1000 RU => 0900 1000
+VL IN TIME 0900 + WX/NOTAMS RU IN TIME 1000 => 0900 1000
+@VL=12:40,RU=13:40,TG=14:40
+IN TIME 0900 VL (4), RU (2). TG (2) 1100 => 0900 0900 1100
+IN TIME 0900 VL, RU. TG 1100 => 0900 0900 1100
+0900 VL AND RU. TG 1100 => 0900 0900 1100
+IN TIME 0900: VL AND RU. TG 1100 => 0900 0900 1100
+IN TIME 0900: VL, RU; TG 1100 => 0900 0900 1100
+IN TIME 0900 VL, RU, TG 1100 => 0900 0900 1100
+0900 VL AND RU, TG 1100 => 0900 0900 1100
+0900 VL & RU, TG AT 1100 => 0900 0900 1100
+IN TIME 0900 VL, RU AND TG, PHOTO 0950 => 0900 0900 0900
+IN TIME 0900 VL AND RU. TG 1100 => 0900 0900 1100
+IN TIME 0900 VL AND RU. TG IN TIME 1100 => 0900 0900 1100
+0900 VL, RU AND TG 1000 => 0900 1000 1000
+0900 VL. RU AND TG, IN TIME 1000 => 0900 1000 1000
+VL TO DO WX, IN TIME 0900. RU TO DO NOTAMS, IN TIME 1000 => 0900 1000 - ?
+@VL=01:30,RU=02:30
+IN TIME 2200, VL TO SET UP BY 0015 => p2200 p2200
+IN TIME 2200 VL TO DO WX BY 0010 => p2200 p2200
+IN TIME 2200, VL SIM 0010 => p2200 p2200
+VL IN TIME 2200 UR 2300 => p2200 - ?
+VL IN TIME 2200, UR IN TIME 2300 => p2200 - ?
+IN TIME 2200, VL TO RIG NVG BY 0015 => p2200 p2200
+IN TIME 2230 VL AND RU, SUPPER 2330 => p2230 p2230
+IN TIME 2300, RU MIDNIGHT SNACK 0001 => p2300 p2300
+ALL IN 2245. VL COLLECTS GOGGLES 0010 => p2245 p2245
+IN TIME 2300, GOGGLES ISSUE 2345 FOR RU => p2300 p2300
+IN TIME 2230, RU TO BRING NVG BY 0030 => p2230 p2230
+VL IN TIME 2200 RU 2300 => p2200 p2300
+VL IN TIME 2330, RU IN TIME 0030 => p2330 0030
+IN TIME 2315, BRIEF 0020, STEP 0100 => p2315 p2315`
 /* …and those that are not: the line, what a person means, what the app gives today */
 const STILL = String.raw`
 VL (T/O 1240) 0900, RU (T/O 1340) 1000 => 0900 1000 => - 0900 ?
@@ -2050,4 +2229,37 @@ IN TIME 0900 BRIEF 1020 VL. IN TIME 1000 BRIEF 1120 RU. => 0900 1000 => 1000 100
 IN TIME 0900 STEP 1155 VL / IN TIME 1000 STEP 1255 RU => 0900 1000 => 1000 1000 ?
 IN TIME 0900 VL DOORS 0845 => 0900 - => 0845 0900
 VL IN TIME 0900 UR 1000 => 0900 1000 => 0900 - ?
-VL 0900, R 1000 => 0900 1000 => 0900 - ?`
+VL 0900, R 1000 => 0900 1000 => 0900 - ?
+IN TIME 0900 VL SETTING UP PROJECTOR => 0900 0900 => 0900 - ?
+IN TIME 0900 VL WX => 0900 0900 => 0900 - ?
+VL IN CHARGE OF WX, IN TIME 0900 => 0900 0900 => 0900 - ?
+VL RESPONSIBLE FOR WX, IN TIME 0900 => 0900 0900 => 0900 - ?
+VL HAS WX. IN TIME 0900 => 0900 0900 => 0900 - ?
+IN TIME 0900, WX VL => 0900 0900 => 0900 - ?
+IN TIME 0900. BRIEF LEAD VL => 0900 0900 => 0900 - ?
+IN TIME 0900. WX/NOTAMS: VL => 0900 0900 => 0900 - ?
+IN TIME 0900, WX (VL) => 0900 0900 => 0900 - ?
+IN TIME 0900 (WX - VL) => 0900 0900 => 0900 - ?
+IN TIME 0900. NVG: VL => 0900 0900 => 0900 - ?
+IN TIME 0900 + WX/NOTAMS (VL) => 0900 0900 => 0900 - ?
+IN TIME 0900 VL PREPPING BRIEF => 0900 0900 => 0900 - ?
+IN TIME 0900 VL IS DOING WX => 0900 0900 => 0900 - ?
+VL SETTING UP, IN TIME 0900 => 0900 0900 => 0900 - ?
+VL ON WX, IN TIME 0900 => 0900 0900 => 0900 - ?
+VL HANDLES WX, IN TIME 0900 => 0900 0900 => 0900 - ?
+VL: WX, IN TIME 0900 => 0900 0900 => 0900 - ?
+VL PREPARES BRIEF, IN TIME 0900 => 0900 0900 => 0900 - ?
+VL LEADS, IN TIME 0900 => 0900 0900 => 0900 - ?
+IN TIME 0900 VL. RU 1 HR LATER => 0900 - n => 0900 0900
+VL MANNING THE OPS DESK, IN TIME 0900 => 0900 0900 => 0900 - ?
+IN TIME 0900, PROJECTOR IS VL'S => 0900 0900 => 0900 - ?
+IN TIME 0900. COFFEE ON VL => 0900 0900 => 0900 - ?
+VL OWES THE CAKE, ALL IN 0900 => 0900 0900 => 0900 - ?
+IN TIME 0900. TANKER PLAN - VL => 0900 0900 => 0900 - ?
+RU DUTY PHONE, IN TIME 0900 => 0900 0900 => - 0900 ?
+IN TIME 0900, LATE LUNCH FOR RU => 0900 0900 => - 0900 ?
+IN TIME 0900 VL CHAIRS MET BRIEF => 0900 0900 => 0900 - ?
+IN TIME 0900. LINEUP CARDS: RU => 0900 0900 => - 0900 ?
+IN TIME 0900 VL MASS BRIEF LEAD => 0900 0900 => 0900 - ?
+VL HOT PIT CREW, IN TIME 0900 => 0900 0900 => 0900 - ?
+IN TIME 0900, DENTAL 0730 FOR VL => 0900 0900 => 0730 0900`
