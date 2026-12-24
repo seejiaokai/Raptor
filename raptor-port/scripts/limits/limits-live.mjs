@@ -570,10 +570,8 @@ export function liveReads(source) {
     const v=firstSettings(io),binding=store.get('pins'),ask=name=>requestPages(look.letter,name,v,{})
     if(look.word==='tables') {
       const pause=!store.disk&&source.pause||(ms=>new Promise(done=>setTimeout(done,ms)))
-      const found=await tablesRun(look,{store,v,bound:binding,ask,pause,...watch,
+      return tablesRun(look,{store,v,bound:binding,ask,pause,...watch,
         tableRead:(name,slots)=>source.tableRead(name,slots),tableStep:order=>source.tableStep(order)})
-      sameSettings(v)
-      return found
     }
     const judge=answers=>{
       const found=lookVerdict(look,v,answers,binding,Date.now())
@@ -1096,11 +1094,7 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     say('two things',{step:n})
     throw halted('TARGET')
   }
-  for(const {n} of stages) single(n)
-  for(const {n} of stages.filter(x=>x.state==='sent')) {
-    await bench.settle(list.at(n-1))
-    single(n)
-  }
+  for(const {n} of stages.filter(x=>x.state==='sent')) await bench.settle(list.at(n-1))
   for(const step of list) {
     const {n}=step,{state,sentAt,answer:earlier}=at(n)
     // Only the last one gets here refused.
@@ -1174,7 +1168,6 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     const slots=Object.fromEntries([['url',destination.url],[kind,id]])
     matchRequest('delete '+kind,slots,shape('delete '+kind,slots))
   }
-  bench.hold()
   return {end:bench.hold}
 }
 // Section 5 of the design. From the journal alone: never the list, a comparison, the end of his mark or the list of users.
@@ -1223,7 +1216,6 @@ async function removeTables({store},bench) {
       }
     }
   }
-  bench.hold()
   // Closed as the command's last act, once the window has closed and its stop was asked a last time.
   return {end:()=>bench.keep(closeJournal(bench.journal(),bench.ledger(),Date.now()))}
 }

@@ -5,7 +5,7 @@ import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
 import {chromium} from 'playwright'
-import {id,url} from './fixtures.mjs'
+import {id} from './fixtures.mjs'
 import {profileOptions} from './limits-guard.mjs'
 import {openJournal} from './limits-local.mjs'
 import {listMark} from './limits-shapes.mjs'
@@ -76,5 +76,4 @@ test('W2 a making asks its two answers, the users and the language, in that orde
   assert.deepEqual(s.seen,['organisation'])
   assert.deepEqual(s.arrivals.slice(exchange.length,exchange.length+4),reads)
   assert.equal(s.store.get('tables'),undefined)
-  assert.ok(url)
 })

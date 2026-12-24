@@ -7,7 +7,7 @@ import {madeKinds,tablesStand} from './limits-local.mjs'
 import {userRows} from './limits-live-standin.mjs'
 import {fingerprint} from './limits-lib.mjs'
 import {moment} from './limits-looks.test.mjs'
-import {busy,done,double,failed,forms,lastOf,Microsoft,minute,no,setTables,standing,stopped,upTo} from './limits-tables-run.test.mjs'
+import {busy,done,failed,forms,lastOf,Microsoft,minute,no,setTables,standing,stopped,upTo} from './limits-tables-run.test.mjs'
 
 const fresh=(form,states,more)=>standing(new Microsoft({form}),states,more)
 // Nothing of the test is left at Microsoft, every row is marked, the journal is closed, and nothing is owed.
@@ -46,6 +46,27 @@ test('R3 a doubled name: both go, each once',async()=>{
     assert.equal(m.ledger.length,6,'the second has its row too')
     cleared(m)
   }
+})
+test('R3a a second one of a name that lands while the run waits: found when its turn comes, and both go',async()=>{
+  const m=fresh('whole',{...upTo(5),6:['sent',2]})
+  m.put(4,{from:m.now+5*minute})
+  const x=await m.run('remove')
+  assert.deepEqual([x.said,x.sent],[done,[4,4,5,3,2,1]])
+  assert.equal(m.ledger.length,6)
+  cleared(m)
+})
+test('R3b a made thing with no row, gone by hand since: its row is written, marked, and the journal closes',async()=>{
+  const m=fresh('whole',upTo(8),{ledger:false})
+  m.things=m.things.filter(x=>x.name!=='talon_event'&&x.table!=='talon_event')
+  const x=await m.run('remove')
+  assert.deepEqual([x.said,x.sent,m.ledger.length],[done,[4,3,2,1],5])
+  cleared(m)
+  // All five gone by hand.
+  const none=fresh('whole',upTo(8),{ledger:false})
+  none.things.length=0
+  const y=await none.run('remove')
+  assert.deepEqual([y.said,y.sent,none.ledger.length],[done,[],5])
+  cleared(none)
 })
 for(const form of forms)
 test('R4 '+form+': a column or a link sent under 10 minutes ago: no delete before its 10 minutes are up',async()=>{
@@ -195,14 +216,23 @@ test('R15 the window closes, or the stop trips, while it waits: STOPPED or the s
   }
 })
 test('R16 the stop’s own word is passed on as it is: sign-in server, approval, private file, a refused instruction',async()=>{
-  for(const code of ['HOSTS_CHANGED','NOT_APPROVED','BASE_CHANGED']) {
-    const m=fresh('whole',upTo(8)),x=await m.run('remove',{at:{step:()=>({stop:'before',code})}})
-    assert.deepEqual([x.said,x.sent,tablesStand(m.w.store)],[stopped(code),[],true])
+  for(const code of ['HOSTS_CHANGED','NOT_APPROVED','BASE_CHANGED','FIRST_LOOK_CHANGED','INTERRUPTED','STATE_MISMATCH','TARGET','ACCOUNT','FORM','REQUEST']) {
+    const m=fresh('whole',upTo(8)),{journal,ledger}=m,x=await m.run('remove',{at:{step:()=>({stop:'before',code})}})
+    assert.deepEqual([x.said,x.sent,m.journal,m.ledger],[code==='REQUEST'?failed(code):stopped(code),[],journal,ledger],code)
   }
-  const m=fresh('whole',upTo(8)),x=await m.run('remove',{at:{step:()=>({stop:'before',code:'REQUEST'})}})
+  const m=fresh('whole',upTo(8)),x=await m.run('remove',{at:{step:()=>({stop:'before',code:'REQUEST',failed:true})}})
   assert.deepEqual([x.said,x.sent],[failed('REQUEST'),[]])
   const file=fresh('whole',upTo(8)),y=await file.run('remove',{at:{read:(name,{n})=>{if(name==='publisherList') file.w.privateValues.PA_ADMIN_SIGNIN='x@'+file.w.privateValues.PA_ADMIN_SIGNIN.split('@')[1]}}})
   assert.deepEqual([y.said,y.sent],[stopped('BASE_CHANGED'),[]],'his private file, seen by the next question')
+})
+test('R16a he closes the window while a delete is out: one line, the journal stands, and the word again ends it',async()=>{
+  for(const make of [true,false]) {
+    const m=fresh('whole',upTo(8)),x=await m.run('remove',{at:{step:n=>n===5?{closes:true,make}:undefined}})
+    assert.deepEqual([x.said,x.exit,x.sent,m.journal.closed],[stopped('INTERRUPTED'),1,[4,5],null])
+    const next=await m.run('remove')
+    assert.deepEqual([next.said,next.sent],[done,make?[3,2,1]:[5,3,2,1]])
+    cleared(m)
+  }
 })
 test('R17 a thing refused as a double because its first sending landed late: found, recorded, removed',async()=>{
   for(const n of [1,2,3,4,5]) {
@@ -250,10 +280,10 @@ test('R19 a journal that cannot be read right: STATE_MISMATCH, nothing asked, no
 })
 test('R20 DONE marks every row, closes the journal as the last act after the window has closed, and lets the lock go',async()=>{
   const m=fresh('whole',upTo(8))
-  m.raw.put('ledger',[...m.ledger,{kind:'tools',id:id(60),name:'kit-run',operation:'prepare'}])
+  m.raw.put('ledger',[...m.ledger,{kind:'tools',id:m.stage(5).ids[0],name:'kit-run',operation:'prepare'}])
   const x=await m.run('remove')
   assert.deepEqual(x.said,done)
-  assert.ok(m.ledger.filter(y=>y.kind!=='tools').every(y=>y.removed)&&!m.ledger.find(y=>y.kind==='tools').removed,'nothing else is marked')
+  assert.ok(m.ledger.filter(y=>y.kind!=='tools').every(y=>y.removed)&&!m.ledger.find(y=>y.kind==='tools').removed,'nothing of another kind is marked, whatever its id')
   const saves=x.trace.filter(k=>/^save |^close$/.test(k))
   assert.deepEqual(saves.slice(-2),['close','save tables'])
   await m.w.store.lock(()=>{})
@@ -323,5 +353,4 @@ test('R25 a thing that shows again after its delete is not asked to go twice in 
   let n=0
   const x=await m.run('remove',{at:{read:(name,{value})=>name==='tableList'&&m.arrived.length===1&&++n===2?[...value,{MetadataId:m.arrived[0].id,LogicalName:'talon_item'}]:undefined}})
   assert.deepEqual([x.said,x.sent],[failed('REMOVAL_INTERRUPTED'),[4]])
-  assert.equal(double.length,10)
 })

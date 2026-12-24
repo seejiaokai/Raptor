@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {id} from './fixtures.mjs'
 import {madeKinds,privateStore,tablesStand} from './limits-local.mjs'
+import {fingerprint} from './limits-lib.mjs'
 import {liveReads} from './limits-live.mjs'
 import {listMark,tableSteps} from './limits-shapes.mjs'
 import {moment} from './limits-looks.test.mjs'
@@ -95,22 +96,31 @@ async function onDisk(run) {
 test('P2 against the real lock and files: a whole run, and what it holds until its window has closed',async()=>{
   await onDisk(async(m,other)=>{
     const seen=new Set(),tries=[]
+    let closing
     const x=await m.run('make',{at:{
+      ask(name) {
+        if(name!=='WhoAmI'||closing!==undefined) return
+        closing=0
+        const {close}=m.s.context
+        m.s.context.close=()=>{
+          closing++
+          tries.push(other.lock(()=>{}).then(()=>'open',e=>e.code))
+          return close()
+        }
+      },
       step:()=>void tries.push(other.lock(()=>{}).then(()=>'open',e=>e.code)),
       read:()=>void tries.push(other.lock(()=>{}).then(()=>'open',e=>e.code))}})
     for(const said of await Promise.all(tries)) seen.add(said)
     assert.deepEqual([x.said,[...seen]],[done,['LOCKED']])
+    assert.ok(closing>0,'while the window closes too')
     complete(m)
     assert.equal(await other.lock(()=>'open'),'open','and lets go')
   })
 })
 test('P2a a second console holds the lock: LOCKED, nothing asked, nothing saved',async()=>{
   await onDisk(async(m,other)=>{
-    let free
-    const kept=other.lock(()=>new Promise(end=>{free=end}))
-    const x=await m.run('make')
-    free()
-    await kept
+    let x
+    await other.lock(async()=>{x=await m.run('make')})
     assert.deepEqual([x.said,m.trail,m.journal],[stopped('LOCKED'),[],undefined])
   })
 })
@@ -299,6 +309,16 @@ test('P10 another id than the answer’s, or two things of one name: all recorde
   // Found only by a later run: a second that landed under a step already made.
   const m=standing(new Microsoft(),upTo(5)),two=m.put(5),x=await m.run('make')
   assert.deepEqual([x.said,x.sent,m.stage(5).ids.includes(two.id)],[failed('TARGET'),[],true])
+  // Sent again, refused as a double, and two stand there.
+  const both=standing(new Microsoft(),{...upTo(3),4:['sent',20]}),b=await both.run('make',{at:{step:k=>{
+    if(k===4) for(let i=0;i<2;i++) both.put(4,{from:Date.now()})
+  }}})
+  assert.deepEqual([b.said,b.sent,both.stage(4).ids.length],[failed('TARGET'),[4],2])
+  // The first is gone and another stands under its name: both are kept, and nothing is built on it.
+  const swapped=standing(new Microsoft(),upTo(4)),[first]=swapped.stage(4).ids
+  swapped.things=swapped.things.filter(z=>z.id!==first)
+  const second=swapped.put(4),z=await swapped.run('make')
+  assert.deepEqual([z.said,z.sent,swapped.stage(4).ids],[failed('TARGET'),[],[first,second.id]])
   // An answer that names no id: the list's own is taken.
   const bare=new Microsoft(),y=await bare.run('make',{at:only(3,{id:null})})
   assert.deepEqual(y.said,done)
@@ -350,7 +370,7 @@ test('P13 the two answers against the binding, before anything else; and who is 
 })
 test('P14 the environment’s language and its row: another language is ENVIRONMENT, a row that is not one is FORM; the change log off is written down',async()=>{
   const row={organizationid:id(7),languagecode:1033,isauditenabled:true}
-  for(const [value,said] of [[[{...row,languagecode:1031}],'ENVIRONMENT'],[[],'FORM'],[[row,row],'FORM'],[[{...row,organizationid:id(70)}],'FORM'],[[{...row,languagecode:undefined}],'FORM']]) {
+  for(const [value,said] of [[[{...row,languagecode:1031}],'ENVIRONMENT'],[[],'FORM'],[[row,row],'FORM'],[[{...row,organizationid:id(70)}],'FORM'],[[{...row,languagecode:undefined}],'FORM'],[{status:500,body:{value:[row]}},'FORM']]) {
     const m=new Microsoft(),x=await m.run('make',{at:{read:name=>name==='organisation'?value:undefined}})
     assert.deepEqual([x.said,x.sent,m.journal],[stopped(said),[],undefined],JSON.stringify(value))
   }
@@ -386,14 +406,25 @@ test('P17 the window closes, or the stop trips, while it waits; and the stop’s
     assert.deepEqual((await m.run('make')).said,done)
     complete(m)
   }
-  for(const code of ['HOSTS_CHANGED','NOT_APPROVED','BASE_CHANGED','FIRST_LOOK_CHANGED','INTERRUPTED','REQUEST']) for(const stop of ['before','sent']) {
-    const m=new Microsoft(),x=await m.run('make',{at:only(4,{stop,code})}),said=code==='REQUEST'?failed(code):stopped(code)
-    assert.deepEqual([x.said,x.sent,m.stage(4).state],[said,[1,2,3],stop==='before'?'not sent':'sent'],code+' '+stop)
+  for(const code of ['HOSTS_CHANGED','NOT_APPROVED','BASE_CHANGED','FIRST_LOOK_CHANGED','INTERRUPTED','STATE_MISMATCH','TARGET','ACCOUNT','FORM','REQUEST']) for(const stop of ['before','sent']) for(const own of code==='REQUEST'?[false,true]:[false]) {
+    const m=new Microsoft(),x=await m.run('make',{at:only(4,{stop,code,failed:own})}),said=code==='REQUEST'?failed(code):stopped(code)
+    assert.deepEqual([x.said,x.sent,m.stage(4).state,m.stage(4).answer],[said,[1,2,3],stop==='before'?'not sent':'sent',null],code+' '+stop)
+    assert.deepEqual(m.journal.stages.filter(y=>y.state==='made').map(y=>y.n),[1,2,3])
     assert.deepEqual((await m.run('make',{later:minute})).said,done)
     complete(m)
   }
   const file=new Microsoft(),y=await file.run('make',{at:{read:(name,{n})=>{if(name==='solutionList'&&n===2) file.w.privateValues.PA_ADMIN_SIGNIN='x@'+file.w.privateValues.PA_ADMIN_SIGNIN.split('@')[1]}}})
   assert.deepEqual([y.said,y.sent],[stopped('BASE_CHANGED'),[1]])
+})
+test('P17a he closes the window while an instruction is out: one line, the step stays sent with no answer, and the word again settles it',async()=>{
+  for(const make of [true,false]) for(const n of [1,4,8]) {
+    const m=new Microsoft(),x=await m.run('make',{at:only(n,{closes:true,make})})
+    assert.deepEqual([x.said,x.exit,x.sent],[stopped('INTERRUPTED'),1,all(n)])
+    assert.deepEqual([m.stage(n).state,m.stage(n).answer],['sent',{status:null,code:null}])
+    const next=await m.run('make')
+    assert.deepEqual([next.said,next.sent],[done,all(8).slice(make?n:n-1)])
+    complete(m)
+  }
 })
 const wrongs=[['a column left out','columnList','talon_event',v=>v.filter(x=>x.LogicalName!=='talon_week'),'talon_event talon_week missing'],
   ['another kind','columnList','talon_item',v=>v.map(x=>x.LogicalName==='talon_kind'?{...x,AttributeType:'Memo'}:x),'talon_item talon_kind kind'],
@@ -402,6 +433,8 @@ const wrongs=[['a column left out','columnList','talon_event',v=>v.filter(x=>x.L
   ['a day that moves with the clock','dateColumns','talon_day',v=>v.map(x=>({...x,DateTimeBehavior:{Value:'UserLocal'}})),'talon_day talon_date behaviour'],
   ['no running number','textColumns','talon_event',v=>v.map(x=>({...x,AutoNumberFormat:''})),'talon_event talon_serial format'],
   ['a link that deletes on','linkList','talon_item',v=>v.map(x=>({...x,CascadeConfiguration:{Delete:'Cascade'}})),'talon_item talon_item_day link'],
+  ['a running number that was made and is not there','columnList','talon_event',v=>v.filter(x=>x.LogicalName!=='talon_serial'),'talon_event talon_serial missing'],
+  ['a table that is not listed','tableList',undefined,v=>v.filter(x=>x.LogicalName!=='talon_item'),'talon_item missing'],
   ['another ownership','tableList',undefined,v=>v.map(x=>x.LogicalName==='talon_day'?{...x,OwnershipType:'UserOwned'}:x),'talon_day ownership']]
 test('P18 the comparison fails: FAILED TABLE_MISMATCH, all made, the note in fixed words; a read corrected later ends it',async()=>{
   for(const [name,list,table,change,word] of wrongs) {
@@ -438,6 +471,14 @@ test('P21 a journal of another list, place or admin than the binding’s, or one
     assert.deepEqual([x.said,m.trail,m.journal],[stopped(code),[],journal],code)
   }
   // Changed between the word and the lock: judged again under it.
+  const other=new Microsoft(),{lock:hold}=other.w.store
+  let once=0
+  other.w.store.lock=fn=>{
+    if(once++===0) other.raw.put('tables',{...standing(new Microsoft(),{}).journal,list:fingerprint('other')})
+    return hold(fn)
+  }
+  assert.deepEqual((await other.run('make')).said,stopped('NOT_APPROVED'))
+  assert.deepEqual(other.trail,[])
   const late=new Microsoft(),{lock}=late.w.store
   let taken=0
   late.w.store.lock=fn=>{
@@ -446,6 +487,19 @@ test('P21 a journal of another list, place or admin than the binding’s, or one
   }
   assert.deepEqual((await late.run('make')).said,stopped('NOT_APPROVED'))
   assert.deepEqual(late.trail,[])
+})
+test('P21a a binding that no longer fits his file when the run begins: BINDING_MISMATCH, nothing asked',async()=>{
+  for(const change of [()=>undefined,pins=>({...pins,settings:fingerprint('other')})]) {
+    const m=new Microsoft()
+    m.w.store.put('pins',change(m.w.store.get('pins')))
+    const {proveLook}=liveReads({store:m.w.store,readPrivate:m.w.readPrivate,details() {},ask:m.ask,tableRead:m.tableRead,tableStep:m.tableStep})
+    await assert.rejects(proveLook({word:'tables',part:'make',letter:'A'},{keep() {},alive() {}}),{code:'BINDING_MISMATCH'})
+    assert.deepEqual([m.trail,m.journal],[[],undefined])
+  }
+})
+test('P21b another writer while it compares: no DONE',async()=>{
+  const m=new Microsoft(),x=await m.run('make',{at:{read:(name,{logical})=>{if(name==='linkList'&&logical==='talon_event'&&m.arrived.length===8&&m.stage(8).state==='made') m.raw.put('ledger',[])}}})
+  assert.deepEqual([x.said,x.exit],[stopped('FIRST_LOOK_CHANGED'),1])
 })
 test('P22 the order of the closing: the window closes, the stop is asked a last time; one that trips then is no DONE, and the word again is',async()=>{
   const m=new Microsoft()

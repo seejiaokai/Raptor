@@ -58,6 +58,7 @@ export class Microsoft {
     }
   }
   tick(ms) {this.s.ahead+=ms}
+  closed() {if(this.s.shut) throw new Refusal('INTERRUPTED','A')}
   visible() {return this.things.filter(x=>x.from<=Date.now()&&!(x.until<=Date.now()))}
   has(kind,name,table) {return this.visible().filter(x=>x.kind===kind&&x.name===name&&(kind!=='column'&&kind!=='link'||x.table===table))}
   // Puts a thing there without any instruction: a stranger's, or one of an older run.
@@ -69,6 +70,7 @@ export class Microsoft {
   // The answers to the program's own questions.
   ask=async(letter,name,wire)=>{
     this.point('ask '+name)
+    this.closed()
     this.trail.push(name)
     if(letter!=='A') this.broken.push('asked as '+letter)
     const n=this.count[name]=(this.count[name]??0)+1,said=this.at.ask?.(name,n)
@@ -79,12 +81,15 @@ export class Microsoft {
   // One list, whole, or its number alone. `at.read` may answer instead, change the list, or do something first.
   tableRead=async(name,slots={})=>{
     this.point('read '+name)
+    this.closed()
     if(this.open) this.broken.push('a read beside an instruction')
     const {logical}=slots,n=this.count[name]=(this.count[name]??0)+1
     this.trail.push(name+(logical?' '+logical:''))
+    this.asked=Date.now()
     this.tick(1000)
     const value=this.rows(name,logical),said=this.at.read?.(name,{logical,n,value})
     if(typeof said==='number') return {status:said}
+    if(said?.status) return said
     return value?{status:200,body:{value:said??value}}:{status:404}
   }
   rows(name,table) {
@@ -112,7 +117,8 @@ export class Microsoft {
     if(name==='dateColumns') return own('DateTime').map(([,b])=>({LogicalName:b.SchemaName,Format:b.Format,DateTimeBehavior:b.DateTimeBehavior}))
   }
   // The door of one instruction, as the seam says the real stop keeps it. `at.step` says how this one goes:
-  // {status,code,make,slow,lost,late,id,twice,stop}. Left out, Microsoft does what it was asked.
+  // {status,code,make,slow,lost,late,id,twice,stop,closes}. `stop` is a code of the door's own, thrown before "sent" is
+  // written or after it, with its status; `closes` is his closing the window while the instruction is out. Left out, Microsoft does what it was asked.
   tableStep=async order=>{
     this.point('step')
     const {n,absentAt,id:key,...more}=order,making=absentAt!==undefined,{kind,name,table,body}=this.step(n)
@@ -121,15 +127,18 @@ export class Microsoft {
     wrong(!this.open,'two at once')
     // The list of its name, then who is signed in, then this. Nothing between.
     wrong(this.trail.at(-1)==='WhoAmI'&&this.trail.at(-2)===listsOf[kind]+(['column','link'].includes(kind)?' '+table:''),'out of order')
+    // Absent is said of the moment the list was asked for, never of a later one.
+    wrong(!making||absentAt===this.asked,'absent at another moment')
     this.trail.push('step '+n)
     const how=this.at.step?.(n,{making,id:key,n:this.arrived.filter(x=>x.n===n).length+1})??{}
-    if(how.stop==='before') throw new Refusal(how.code,'A')
+    const refusal=()=>Object.assign(new Refusal(how.code,'A'),how.failed?{status:'FAILED'}:{})
+    if(how.stop==='before') throw refusal()
     if(making) {
       const journal=this.journal
       wrong(journal.list===listMark(this.form)&&journal.stages.every(x=>x.n>=n||x.state==='made')&&journal.stages.at(n-1).state==='not sent','not the next')
       this.w.store.put('tables',local.journalMove(journal,n,'sent',{absentAt},Date.now()))
     } else wrong(this.stage(n).ids.includes(key)&&n<6,'a delete the journal lacks')
-    if(how.stop) throw new Refusal(how.code,'A')
+    if(how.stop) throw refusal()
     this.open=true
     const now=Date.now()
     let status=how.status,code=how.code,made
@@ -156,8 +165,8 @@ export class Microsoft {
     this.point('arrived')
     this.tick(how.lost?5*minute:how.slow??2000)
     this.open=false
-    if(how.stop!==undefined) throw new Refusal(how.code,'A')
-    return how.lost?{status:undefined}:{status,code,id:status===204&&making?how.id??made?.id:undefined}
+    if(how.closes) this.s.close()
+    return how.lost||how.closes?{status:undefined}:{status,code,id:status===204&&making?how.id??made?.id:undefined}
   }
   pause=async ms=>{
     this.waits=(this.waits??0)+1
@@ -236,10 +245,11 @@ test('M3 the stand-in itself: its order is kept, and it says when it is not',asy
   await m.ask('A','WhoAmI')
   await m.tableStep({n:1,id:m.things.at(0).id})
   assert.deepEqual(m.broken,['out of order 1'])
+  m.broken.length=0
   await m.tableRead('publisherList')
   await m.ask('A','WhoAmI')
   assert.equal((await m.tableStep({n:1,id:m.stage(1).ids.at(0)})).status,404,'it is gone')
-  assert.equal(m.broken.length,1)
+  assert.deepEqual(m.broken,[])
   assert.equal((await m.tableRead('columnList',{logical:'talon_day'})).status,404,'no such table')
 })
 }
