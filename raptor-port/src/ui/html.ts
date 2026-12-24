@@ -2685,10 +2685,9 @@ export function inpEditLabel(inp:any,ed:any,txt:any,cls:any,att?:string){
    whose own title says what a press does (the brief's "not a second title"). ONLY ON A ROW WHOSE OWN CONTENT CHANGED (his
    D4498, 24 Dec 26 — "A: only Hex's row"): of a shared input, the person whose part changed, never everyone in it — asked
    of the comparison the mark once out reads (engine/publish.ts unavRowWaits). So the day may read "1 pending" with no row
-   dotted: a person taken out, one whose own input reads the same that day, one moved between two inputs that read alike,
-   an overseas duty rejected and put back, "information only" put on; the change is in the list behind the count. Never on a draft day (a draft day
-   shows no amendment mark — alAttr, 25 Aug 26), and never during a look at a version (the look shows what went out;
-   withDaySnap above sets the flag). */
+   dotted: the cases are listed over engine/publish.ts inpAlAttr. Never on a draft day (a draft day shows no amendment mark —
+   alAttr, 25 Aug 26), and never during a look at a version (the look shows what went out; withDaySnap above sets the
+   flag). */
 export function unavPendAtt(di:any,inp:any){
   if(PV||!dayApproved(di))return '';
   return unavRowWaits(di,inp)?` data-alp="1" data-aln="${nextSeq(di)}"`:'';

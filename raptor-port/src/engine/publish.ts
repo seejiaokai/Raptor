@@ -447,10 +447,10 @@ export function inputIdOf(it:any):string|null{
     const a=String((e&&e.addr)||''); if(!/^in[pv]:/.test(a))continue;
     const id=decodeURIComponent(a.split('.').slice(1).join('.')); if(id)return id;}
   return null;}
-/* EVERY INPUT A PUBLISHED DAY'S PENDING LIST NAMES. The Unavailable row's waiting mark read this until his D4498 (24 Dec
-   26): it now goes only on a row whose own content changed (unavRowWaits, below), where this names every record a change
-   touches. Beside the item's own input, the records the list folds into that one change (Astra's scenario design,
-   8 Nov 26):
+/* EVERY INPUT A PUBLISHED DAY'S PENDING LIST NAMES. Nothing in the app reads it now, only the tests that pin that list: the
+   Unavailable row's waiting mark did until his D4498 (24 Dec 26), and goes now only on a row whose own content changed
+   (unavRowWaits, below), where this names every record a change touches. Beside the item's own input, the records the
+   list folds into that one change (Astra's scenario design, 8 Nov 26):
    · a man's record replaced by another of his (inputs.ts frozenInputMatch, step 4): the item is addressed by the gone
      record's id, and its `now` is the new one on the day;
    · a man moved between two inputs (D109): one item, the input he joined, its `pp.from` the input he left;
@@ -1452,9 +1452,11 @@ export function alAttr(key:any){
    read from the day's own versions as a wave's Traffic lines are (trafficmarks.ts) — never by an input's id. A person cut
    out of a shared input is folded into that input's one change (D736), so the ids an amendment recorded marked everyone
    still in it and never the one whose row changed; and a leave filed again under a new id lost its mark. An amendment marks
-   a row where its version holds MORE rows reading so than the version before it. It may count a change and mark no row
-   (D3012, D2971): a person taken out; one given an input of their own that reads the same that day; one moved between two
-   inputs that read alike; an overseas duty rejected and put back; "information only" put on, which this row never draws.
+   a row where its version holds MORE rows reading so than the version before it.
+   COUNTED, AND NO ROW MARKED — the one list of these cases, waiting (D4498) and once out (D3012, D2971); the change stays in
+   the list behind the day's count: a person taken out; one given an input of their own that reads the same that day; one
+   moved between two inputs that read alike; an overseas duty rejected and put back; "information only" put on, which this
+   row never draws.
    Nothing stored. A draft day, a plan, the Original: nothing. No title, as the waiting mark has none (the name is a button
    whose title says what a press does). */
 const namesInput=(diff:any):boolean=>(diff||[]).some((e:any)=>/^in[pv]:/.test(String((e&&e.addr)||'')));
@@ -1467,13 +1469,16 @@ const verUnavRows=(di:any,ver:any):Map<string,number>|null=>{const sn:any=ver!=n
 const rowsGrown=(was:Map<string,number>|null,now:Map<string,number>|null):string[]=>
   was&&now?[...now.keys()].filter((k:string)=>now.get(k)!>(was.get(k)||0)):[];
 /* each marked row's amendment, by what the row says, for the rows of version `f`. An amendment whose own record names no
-   input changed no row and is passed over: the day is drawn on every edit (performance.md Part 1). */
+   input changed no row and is passed over: the day is drawn on every edit (performance.md Part 1). Where one that names an
+   input has a side that cannot be read, any row may have changed there: the marks found so far are forgotten, never left on
+   an older amendment (nothing said rather than a guess), and the walk goes on from there. */
 function unavRowSeqs(di:any,f:number):Map<string,number>{
   const out=new Map<string,number>(), read=new Map<number,Map<string,number>|null>();
   const ids=new Map<number,any>(dayVersions(di).filter((v:any)=>v!=='live').map((v:any)=>[verSeq(v),v] as [number,any]));
   const rows=(seq:number)=>{if(!read.has(seq))read.set(seq,verUnavRows(di,ids.get(seq)));return read.get(seq)??null;};
   (SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=f&&namesInput(a.diff)).sort((a:any,b:any)=>a.seq-b.seq)
-    .forEach((a:any)=>rowsGrown(rows(+a.seq-1),rows(+a.seq)).forEach((k:string)=>out.set(k,+a.seq)));
+    .forEach((a:any)=>{const was=rows(+a.seq-1),now=rows(+a.seq); if(!was||!now){out.clear();return;}
+      rowsGrown(was,now).forEach((k:string)=>out.set(k,+a.seq));});
   if(out.size){const on=rows(f);[...out.keys()].forEach((k:string)=>{if(!on||!on.has(k))out.delete(k);});}
   return out;}
 /* `face`: the row as drawn — the record's fields and its one person (inputs.ts facesOf). Worked out once per day and face
@@ -1494,7 +1499,7 @@ export function inpAlAttr(di:any,face:any){
 export function unavRowWaits(di:any,face:any):boolean{
   if(!face||face.person==null||face.person==='')return false;
   di=+di;
-  const m=passMemo('iw',di,()=>new Set<string>(namesInput(dayDelta(di))
+  const m=passMemo('iw',di,()=>new Set<string>(namesInput(dayDeltaCore(di))
     ?rowsGrown(verUnavRows(di,dayCurVer(di)),unavRowKeys(Object.values(dayInputsFrozen(di)))):[]));
   return m.size>0&&m.has(unavRowKey(face,face.person));
 }

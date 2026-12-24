@@ -7,12 +7,12 @@
    no new look: the mark is the attribute pair every other waiting change carries (` data-alp="1" data-aln="<n>"`, n the
    amendment it will go out as — engine/publish.ts nextSeq), and the stylesheet draws it.
 
-   The mark and the day's count read ONE list (engine/publish.ts dayPendingItems, through pendingInputIds), so every
-   input the count names wears it: a leave filed since, one whose details changed, one re-dated onto the day, a request
-   moved off the Ground Programme under Unavailable ("→ Unavail", an Other's "Goes to"), and a man's record replaced by
-   another of his. NARROWED BY HIS D4498 (24 Dec 26, "A: only Hex's row"): the mark goes only on a row whose own content
-   changed, so of a shared input one man was split out of, or two a man moved between, his row alone wears it. The mark no
-   longer reads the count's list (engine/publish.ts unavRowWaits; ui/sharedinputmark.test.tsx).
+   Which row (his D4498, 24 Dec 26, "A: only Hex's row"): one that is new or reads differently — a leave filed since, one
+   whose details changed, one re-dated onto the day, a request moved off the Ground Programme under Unavailable
+   ("→ Unavail", an Other's "Goes to"), a man's record replaced by another of his; of a shared input one man was split out
+   of, or two a man moved between, his row alone. Asked of what the row says (engine/publish.ts unavRowWaits), not of the
+   list the day's count reads, which some cases below also pin (pendingInputIds) and which may name an input none of whose
+   rows changed (ui/sharedinputmark.test.tsx).
    Never on a draft day, a look at a version, the issued face, in OIL Earn (where the Ground name wears none either —
    measured below first), under Personal Inputs, or on an input untouched since the day went out.
 

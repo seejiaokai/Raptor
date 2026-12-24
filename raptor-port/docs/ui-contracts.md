@@ -1146,8 +1146,9 @@ below, this wins; they are kept for their history and marked.**
   before it (`publish.ts inpAlAttr`). A leave the Leave War filed again under a new id keeps its mark. A change may be
   counted and mark no row (D4498, D3012, D2971) — it stays in the list behind "N pending", and "Changed in" lists its
   amendment: a person taken out, a person given an input of their own that reads the same that day, a person moved between
-  two inputs that read alike, an overseas duty rejected and put back, "information only" put on (this row never draws it). Two rows of one person that read exactly
-  alike, the second added since, are both marked (put to him under D4498). Pins
+  two inputs that read alike, an overseas duty rejected and put back, "information only" put on (this row never draws it).
+  Where a version cannot be read, no row keeps a mark from before that gap; a change after it is marked as ever. Two rows
+  of one person that read exactly alike, the second added since, are both marked (a reading, open: D4498's row). Pins
   `ui/sharedinputmark.test.tsx`.
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
   on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
@@ -11826,7 +11827,8 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     note reads "Quals saved" (A9). A5–A8 are the lines above.
 - **The remark holds only what a person types; "TILL <DATE>" comes from the dates (owner D948, 16 Oct 26 — D728's step 2, [TILL-FROM-DATES]).** An input's window shows "till <date>" in grey after the Remarks box from the moment it opens, from the input's dates, one-day inputs included ("till <that day>"); it is never typed or written into the remark. Every screen prints the remark, then "till <date>" from the dates — the same look as before.
   **As built (16–17 Oct 26, `claude/whole-app-words-pass-1b-6cfe51`).** Three answers in `engine/inputs.ts`:
-  `remarksTyped(remark, rec)` (the typed words — a date saved in a remark before the build is read as the date: "till
+  `remarksTyped(remark, rec)` (the typed words, a run of spaces, tabs or non-breaking spaces read as one space for every
+  kind of input since 24 Dec 26, a line end kept: a remark that differs only by blanks is no change, D98 — a date saved in a remark before the build is read as the date: "till
   <day> <real month>" anywhere, "on <day> <month>" only where it is one of the input's own days; SANS availability and an
   upchit keep their words whole), `tillOf` / `tillOfISO` ("till <its last day>"; none for SANS availability or an upchit)
   and `remarksShown` (the two together). **Written:** every writer stores the typed words only — the window's save and a
@@ -12204,8 +12206,14 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   *(Since the one-rule build, 12 Oct 26 — D756: an input of several is ONE record, so its filing, a change to what it
   says and its delete are ONE line, written by `state/changelines.ts` under its first person; one line a person put in
   or taken out is written beside it, filed under that person (his callsign, the input and its dates, then "· added" or "· taken out").
-  A tap on that line goes to that person's own row; cut out into an input of their own, to that input's row; with no row left
-  under Unavailable, the line is no button (`changesjump.ts jumpOf`, 24 Dec 26).
+  A tap on that line goes to that person's own row in the input. Where the input no longer holds them, or is gone, it goes
+  to where their part is now: the input of their own that the same step filed, followed by its id through whatever was done
+  to it since (shared, cut out again, re-dated, its kind changed), read off the change history and never by the moment of
+  filing; and only on a day the line is about, the day looked at first. With no part of theirs standing on such a day (taken
+  out through the window, their input deleted or moved off, another squadron in view) or no step on the line to follow,
+  under Unavailable the line is no button; an input on the Ground Programme or under Personal Inputs is one row for
+  everyone, and the line still goes to it (`changesjump.ts jumpOf`, `partsNow`; 24 Dec 26, pinned in
+  `ui/sharedinputmark.test.tsx`).
   `grp` is not written any more; a stored line that carries it — made before the build — still groups in the window,
   read only. A scheduler's mark is the input's own line too: "… · CX: not cancelled → cancelled — WX", "· red box",
   "· information only" (D760).)*
