@@ -173,6 +173,8 @@ test('a screenshot folder missing on either side, or on both', t => {
   git('checkout', '-q', '-b', 'mine'); git('rm', '-rq', PICS[0]); put(PICS[1] + '/b.png', 'b'); git('add', '-A'); git('commit', '-qm', 'mine has handpass')
   s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, [])
   assert.notEqual(tree(raw, s.commit, PICS[0]), ''); assert.equal(tree(raw, s.commit, PICS[1]), '')
+  put(PICS[0], 'a file where main has the folder'); put(PICS[2], 'a new one'); git('add', PICS[0]); git('commit', '-qm', 'files')
+  s = snap(); asShared(raw, s); assert.deepEqual(s.unsaved, []); assert.deepEqual(s.left, [])
 })
 test('screenshots kept out of this checkout: the shared commit\'s all the same, and none is written here', t => {
   const { git, raw, put, dir, snap } = pictured(t)

@@ -34,9 +34,10 @@ const DEAD_MS = 60 * MINUTE
 const CODE = /^raptor-port\/(?:src|scripts)\/.*\.(?:tsx?|mts|cts|jsx?|mjs|cjs|css)$/
 /* Left out of the machine's checkout by tests-send.yml, so no test there can open them (git's own list there shows the
    shared commit's names: private-files.test.ts). A branch's own would only be uploaded: about 1.15 GiB a send, measured
-   24 Dec 26, though GitHub held them on another branch. A folder joins both lists or neither. */
+   24 Dec 26, though GitHub held them on another branch. Only a folder tests-send.yml leaves out whole may join: it puts
+   four files of scripts/handpass back, so that one may not. */
 export const PICTURES = ['raptor-port/docs/img', 'raptor-port/docs/handpass', 'raptor-port/docs/mock']
-const pictured = path => PICTURES.some(p => path.startsWith(p + '/'))
+const pictured = path => PICTURES.some(p => path === p || path.startsWith(p + '/'))
 const OURS = /^refs\/heads\/tests\/\d+-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([0-9a-f]{8}|[0-9a-f]{40})$/
 
 class Wrong extends Error {}
