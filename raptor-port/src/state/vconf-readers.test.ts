@@ -25,7 +25,7 @@ const READS: Record<string, { n: { VCONF?: number; ruleNow?: number }; kind: Kin
   'engine/faceattrs.ts': { n: { VCONF: 4 }, kind: 'schedule in view', why: `${SV}: a published face's attributes` },
   'engine/people.ts': { n: { VCONF: 2 }, kind: 'schedule in view', why: `${SV}: a shift's day or night` },
   'engine/publish.ts': { n: { VCONF: 1 }, kind: 'schedule in view', why: `${SV}: publishing a day` },
-  'engine/reporting.ts': { n: { VCONF: 4 }, kind: 'schedule in view', why: `${SV}: report times` },
+  'engine/reporting.ts': { n: { VCONF: 5 }, kind: 'schedule in view', why: `${SV}: report times, and which day a loose in-time belongs to` },
   'engine/slots.ts': { n: { VCONF: 2 }, kind: 'schedule in view', why: `${SV}: a seat's rules` },
   'engine/time.ts': { n: { VCONF: 1 }, kind: 'schedule in view', why: `${SV}: a row with no end time` },
   'engine/validate.ts': { n: { VCONF: 42 }, kind: 'schedule in view', why: `${SV}: the warning list` },
