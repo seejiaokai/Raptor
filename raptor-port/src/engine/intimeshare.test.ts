@@ -93,7 +93,9 @@ const TABLE: [string, string, string][] = [
 describe('the table of faults, and the rules', () => {
   it.each(TABLE)('%s: %s', (_, line, want) => { expect(answer(line, want.split(' ').filter(x => x !== 'n' && x !== '?').length === 3 ? THREE : TWO)).toBe(want) })
   it('D504 a callsign keeps its formation\'s meaning in remarks too: the line is that formation\'s', () => {
-    for (const s of ['IN TIME 0900 VL BRIEF 1020', '0900 IN TIME VL WX/NOTAMS', 'VL WX/NOTAMS, IN TIME 0900', 'VL BFM, IN TIME 0900']) expect(answer(s), s).toBe('0900 -')
+    expect(answer('IN TIME 0900 VL BRIEF 1020')).toBe('0900 -')
+    /* …and where its words may be only a job, the note asks for the others (D4474; the plan's section 18, point 1) */
+    for (const s of ['0900 IN TIME VL WX/NOTAMS', 'VL WX/NOTAMS, IN TIME 0900', 'VL BFM, IN TIME 0900']) expect(answer(s), s).toBe('0900 - ?')
     for (const s of ['VL IN TIME 0900 MEET RU 1130', 'VL IN TIME 0900, STEP WITH RU', 'VL IN TIME 0900 JOIN RU FOR LUNCH', 'VL IN TIME 0900, RU TO DO WX']) expect(answer(s), s).toBe('0900 0900')
   })
   /* his answer of 24 Dec 26, over D504 as it was built: RU was left with no in-time, and nothing said so */
@@ -147,7 +149,7 @@ describe('the note for "not sure"', () => {
     ['the same, by the order of a day', 'IN TIME 1000 || VL 0900 - 1240 T/O', ['VL: The app uses 10:00, not the 09:00 on In-time line 2. Check the in-time.']],
     ['another line of its own gives it', 'VL IN TIME 1000 || 0900 VL BRIEF CANX', ['VL: The app uses 10:00, not the 09:00 on In-time line 2. Check the in-time.']],
     ['the wave\'s time beside a job in words on no list', 'VL SETTING UP, IN TIME 0900', ['RU: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.']],
-    ['the evening before', 'VL SETTING UP, IN TIME 2300', ['VL: in-time 23:00 (previous day) is more than 8h before take-off 12:40. Check the in-time.', 'RU: no in-time. The app can’t tell who the 23:00 (previous day) on In-time line 1 is for. Check the line.']],
+    ['the evening before', 'VL SETTING UP, IN TIME 2300', ['RU: no in-time. The app can’t tell who the 23:00 (previous day) on In-time line 1 is for. Check the line.', 'VL: in-time 23:00 (previous day) is more than 8h before take-off 12:40. Check the in-time.']],
     ['a time tried and not read is told alone (D4462)', 'RU SIM 0830, IN TIME 10:0', ['RU: no in-time found on In-time line 1. Type a time like 09:00.']],
     ['a brief\'s and a step\'s are plainly theirs', 'BRIEF 1020, STEP 1155, VL IN TIME', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
     ['plain lines', '0900 VL, RU 1000', []], ['', 'IN TIME 0900 || RU IN TIME 1000', []], ['', 'IN TIME 0900, VL TO DO WX', []], ['', 'VL IN TIME 0900', []], ['', 'IN TIME 0900 BRIEF 1020', []], ['', 'VL IN TIME 1000 NOT 0900', []],
@@ -188,6 +190,9 @@ describe('over every line of the lists', () => {
   })
   it('no place of a line is bold twice, its times and its names alike', () => {
     expect(over((line, fs, fail) => { for (const s of boxes(line, fs)) { const at = readLine(s, fs.map(f => f.cs)).flatMap(p => p.time ? [p.time, ...p.names] : []).sort((a, b) => a.at - b.at); if (at.some((x, i) => i > 0 && x.at < at[i - 1]!.end)) fail(s) } })).toEqual([])
+  })
+  it('a name two readings share is bold once: "ALL AND 1020 VL" names VL for both its times', () => {
+    const s = '1000 ALL AND 1020 VL (4) / VL (4) REPORT 0830 AND IN TIME 1000 VL/RU', at = readLine(s, ['VL', 'RU', 'TG']).flatMap(p => p.time ? [p.time, ...p.names] : []).map(x => x.at); expect(new Set(at).size).toBe(at.length)
   })
   it('a line saved and saved again is the same line, with the same in-times', () => {
     expect(over((line, fs, fail) => { const l = boxes(line, fs), again = l.flatMap(x => saved([x], fs)); if (again.join('|') !== l.join('|')) fail(again.join(' | ')) })).toEqual([])
@@ -355,7 +360,7 @@ ALL BUT RU BRIEF 1020 => - -
 BRIEF ALL BUT RU 1020 => - -
 IN TIME 0900 ALL BUT RU, BRIEF 1020 => 0900 - ?
 VL IN TIME 0900, STEP AS BRIEFED => 0900 -
-VL T/O AS PLANNED, IN TIME 0900 => 0900 -
+VL T/O AS PLANNED, IN TIME 0900 => 0900 - ?
 VL T/O AS PLANNED IN TIME 0900 => 0900 -
 0900 VL T/O AS PLANNED BRIEF 1020 1000 RU => 0900 1000
 0900 VL, T/O AS PLANNED 1000 RU => 0900 1000
@@ -501,8 +506,8 @@ VL IN TIME 0900AM => - - n
 VL IN TIME 1 HR BEFORE BRIEF => - - n
 VL IN TIME 1 HR BEFORE BRIEF 1020 => - - n
 VL IN TIME 2H BEFORE T/O 1240 => - - n
-VL CREW REST TILL 0900, IN TIME 0930 => 0930 -
-VL CREW REST 2100, IN TIME 0900 => 0900 -
+VL CREW REST TILL 0900, IN TIME 0930 => 0930 - ?
+VL CREW REST 2100, IN TIME 0900 => 0900 - ?
 RU EARLIEST IN TIME 0900 DUE CREW REST => - 0900
 VL IN TIME 0900 RU IN TIME 1000 DUE NIGHT FLYING 2200 => 0900 1000
 VL IN TIME 0900 (EXCEPT 1000 FOR RU) => 0900 1000
@@ -1506,7 +1511,7 @@ IN TIME 0900 VL SIM 1020 => 0900 - ?
 IN TIME 0900 VL WX BY 0930 => 0900 - ?
 0900H IN TIME VL + WX/NOTAMS BY 0930H => 0900 - ?
 REPORT 0900 VL SIM 1020 => 0900 - ?
-IN TIME 0900 VL GYM 1100 => 0900 -
+IN TIME 0900 VL GYM 1100 => 0900 - ?
 IN TIME 0900 VL SET UP BY 0930, IN TIME 1000 RU => 0900 1000
 0900 IN TIME VL SIM 1030, 1000 IN TIME RU => 0900 1000
 IN TIME 0900 VL IN TIME 1000 RU => 0900 1000
@@ -1694,7 +1699,7 @@ VL NOT LATER THAN 0900 => 0900 -
 VL NOT 1000 BUT 0900 => 0900 -
 RU NOT 0900 BUT 1000 => - 1000
 VL IN TIME 1000 (12H REST), RU 0930 => 1000 0930
-IN TIME 0900, REST 12HRS FOR VL => 0900 -
+IN TIME 0900, REST 12HRS FOR VL => 0900 - ?
 VL CREW REST UNTIL 0900 => - - n
 SIM UNTIL 0900, VL IN TIME 1000 => 1000 -
 VL MSN 1021 IN TIME 0900 => 0900 - ?
@@ -1845,9 +1850,9 @@ IN TIME 0900 VL, SIM 1020 => 0900 - ?
 IN TIME 0900 VL (SIM 1020) => 0900 - ?
 IN TIME 0900 VL WX 0930 => 0900 - ?
 IN TIME 0900 VL WX BY 0930 => 0900 - ?
-IN TIME 0900 VL DOORS 1200 => 0900 -
-IN TIME 0900 VL TAXI 1220 => 0900 -
-IN TIME 0900 VL LAND 1400 => 0900 -
+IN TIME 0900 VL DOORS 1200 => 0900 - ?
+IN TIME 0900 VL TAXI 1220 => 0900 - ?
+IN TIME 0900 VL LAND 1400 => 0900 - ?
 IN TIME 0900 VL GYM 1000 => 0900 - ?
 IN TIME 0900 VL TO COLLECT NVG BY 1000 => 0900 0900
 IN TIME 0900 VL TO DO WX BY 1000 => 0900 0900
@@ -1867,7 +1872,7 @@ REPORT 0900 VL SIM 1020 => 0900 - ?
 0900H: FIRST WAVE VL IN TIME + WX/NOTAMS BY 0930H => 0900 - ?
 VL IN TIME 0900 SIM 1020 => 0900 - ?
 VL IN TIME 0900, RU SIM 1020 => 0900 1020
-IN TIME 0900 RU SIM 1000 => - 0900
+IN TIME 0900 RU SIM 1000 => - 0900 ?
 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS => 0940 -
 0940H: IN TIME + WX/NOTAMS => 0940 0940
 VL/RU IN TIME 0930 => 0930 0930
@@ -1947,7 +1952,7 @@ VL IN TIME 0900 T/O 1240 => 0900 -
 BRIEF 1020 STEP 1200 => - -
 IN TIME 0900 + WX/NOTAMS BY 0930 => 0900 0900
 VL IN TIME 0900 + WX/NOTAMS BY 0930 => 0900 - ?
-IN TIME 0900 VL GYM 1100 => 0900 -
+IN TIME 0900 VL GYM 1100 => 0900 - ?
 REPORT 0900 VL WX 0930 => 0900 - ?
 IN TIME 0900 VL, TAXI 1220 => 0900 -
 0900 IN TIME VL SIM 1030, 1000 IN TIME RU => 0900 1000
@@ -2091,7 +2096,32 @@ VL TO DO WX\n0900 => 0900 -
 0900 VL, RU BRIEF 1120 IN TIME 1000 => 0900 1000
 IN TIME 0900 + WX/NOTAMS 1000 RU => 0900 1000
 VL IN TIME 0900 + WX/NOTAMS RU IN TIME 1000 => 0900 1000
+IN TIME 0900 VL + WX/NOTAMS => 0900 -
+0900H: IN TIME, 1000H: RU BRING NVG => 0900 1000
+IN TIME 0900, RU 1000 + WX/NOTAMS => 0900 1000
+IN TIME 0900, RU 1000 DUE MEDICAL => 0900 1000 ?
+IN TIME 0900, RU 1130 LUNCH => 0900 1130 ?
+IN TIME 0900 || RU 1020 SIM => 0900 1020 ?
+IN TIME 0900, IN TIME 1000 RU, GYM 1100 => 0900 1000
+IN TIME 0900 VL; RU AT 1000 => 0900 1000
+IN TIME 0900 VL, RU (1000), T/O 1340 => 0900 1000
+IN TIME 0900 VL AND RU AT 1000 BRIEF 1120 => 0900 1000
+ALL IN 0900 AND 1000 RU TO DO WX => 0900 1000
+WX BY VL 0900 => 0900 -
+0800 IN TIME + WX, BRIEF WITH VL LEAD => 0800 - ?
+ALL IN TIME 0900, BRIEF WITH VL => 0900 0900
+VL IN TIME 0900, BRIEF WITH RU => 0900 0900
+IN TIME 1000 || WX BY VL 0900 => 0900 1000
 @VL=12:40,RU=13:40,TG=14:40
+IN TIME 0900 VL, RU 1000 => 0900 1000 -
+IN TIME 0900 VL AND TG, IN TIME 1000 RU SIM 1100 => 0900 1000 0900
+IN TIME 0900, VL, RU 1000 => 1000 1000 0900
+ALL IN 0900 VL, RU 1000 => 1000 1000 0900
+IN TIME 0900, 1000 RU. TG SIM 1100 => 0900 1000 0900
+VL 0900, 1000 RU. TG SIM 1100 => 0900 1000 1100
+IN TIME 0900 VL/RU WITH TG, BRIEF 1020 => 0900 0900 0900
+VL, RU SETTING UP, IN TIME 0900 => 0900 0900 - ?
+IN TIME 0900. LINEUP CARDS: VL AND RU => 0900 0900 - ?
 IN TIME 0900 VL (4), RU (2). TG (2) 1100 => 0900 0900 1100
 IN TIME 0900 VL, RU. TG 1100 => 0900 0900 1100
 0900 VL AND RU. TG 1100 => 0900 0900 1100
@@ -2212,7 +2242,7 @@ IN TIME 0900 T/O 1240 VL => 0900 0900 => 0900 -
 IN TIME 1000 BRIEF 1120 RU, IN TIME 0900 BRIEF 1020 VL => 0900 1000 => 0900 0900
 IN TIME 0900 SIM 1000 VL, IN TIME 1000 SIM 1100 RU => 0900 1000 => 1000 1100
 IN TIME 0900 SIM 1000 VL => 0900 - => 1000 0900
-IN TIME 0900, WX 0930 VL => 0900 - => 0930 0900
+IN TIME 0900, WX 0930 VL => 0900 - => 0900 0900
 IN TIME 0900 WALK 1155 VL => 0900 - => 1155 0900
 VL IN TIME 0900 RU IN TIME TBC 1020 BRIEF => 0900 - n => 0900 1020
 RU IN TIME TBC 1240 T/O => - - n => - 1240
@@ -2222,7 +2252,7 @@ VL 0800 WX BRIEF 0830. RU 0930. => 0800 0930 => 0800 0800
 WX BRIEF 0830 BY VL. RU 0930. => - 0930 => 0930 0930 ?
 WX BRIEF 0830 VL, IN TIME 0900 => 0900 0900 => 0900 - ?
 WX BRIEF 0830, ALL 0900 => 0900 0900 => - -
-IN TIME 0900 VL + WX 0930, IN TIME 1000 RU + BIRDS 1030 => 0900 1000 => 0900 1030 ?
+IN TIME 0900 VL + WX 0930, IN TIME 1000 RU + BIRDS 1030 => 0900 1000 => 0900 0900
 VL IN TIME 0900, RU SAME => 0900 - n => 0900 0900
 VL 0900 SELF BRIEF => 0900 - => - - ?
 IN TIME 0900 BRIEF 1020 VL. IN TIME 1000 BRIEF 1120 RU. => 0900 1000 => 1000 1000 ?
@@ -2262,4 +2292,12 @@ IN TIME 0900 VL CHAIRS MET BRIEF => 0900 0900 => 0900 - ?
 IN TIME 0900. LINEUP CARDS: RU => 0900 0900 => - 0900 ?
 IN TIME 0900 VL MASS BRIEF LEAD => 0900 0900 => 0900 - ?
 VL HOT PIT CREW, IN TIME 0900 => 0900 0900 => 0900 - ?
-IN TIME 0900, DENTAL 0730 FOR VL => 0900 0900 => 0730 0900`
+IN TIME 0900, DENTAL 0730 FOR VL => 0900 0900 => 0730 0900
+IN TIME 0900 || RU MEET OPS 1000 => 0900 1000 => 0900 0900
+IN TIME 0900 || RU DELAYED TO 1000 => 0900 1000 => 0900 0900
+0900 VL, RU MEET OPS 1000 => 0900 1000 => 0900 0900
+IN TIME 1000 VL, ALL ELSE IN 0900 => 1000 0900 => 0900 1000
+VL 0900 - 1000 RU SIM 1100 => 0900 1000 => 0900 1100
+@VL=12:40,RU=13:40,TG=14:40
+IN TIME 0900 VL AND RU 1000 => 0900 1000 - => 1000 1000 0900
+IN TIME 0900 VL AND TG - IN TIME 1000 RU SIM 1100 => 0900 1000 0900 => 0900 1100 1000`
