@@ -362,6 +362,8 @@ export function momentOf(x) {
   const at=typeof x==='string'?Date.parse(x):NaN
   return Number.isFinite(at)&&new Date(at).toISOString()===x?at:undefined
 }
+// A mark that stands beside his (the first look's list, the vocabulary, the extra server) counts from its own moment on.
+const allCame=(marks,now)=>[marks.firstLook,marks.vocabulary,marks.relay].every(x=>momentOf(x?.date)<=now)
 export function lookMark(marks,look,now) {
   const given=marks?.looks,nothing=fingerprint({})
   if(!given||typeof given!=='object'||Array.isArray(given)) return
@@ -372,7 +374,7 @@ export function lookMark(marks,look,now) {
     fingerprint(others)===nothing&&fingerprint(more)===nothing&&
     [...named].every(([word,letters])=>letters===undefined||Array.isArray(letters)&&letters.every(a=>lookLetters.get(word).includes(a)))&&
     Boolean(named.get(look.word)?.includes(look.letter))&&
-    typeof firstLook==='string'&&firstLook===marks.firstLook?.digest&&typeof relay==='string'&&relay===marks.relay?.digest&&
+    typeof firstLook==='string'&&firstLook===marks.firstLook?.digest&&typeof relay==='string'&&relay===marks.relay?.digest&&allCame(marks,now)&&
     (again===undefined||asked!==undefined&&asked<=now)
   return good?{again:asked}:undefined
 }
@@ -387,7 +389,7 @@ export function tablesMark(marks,look,now) {
   const {by,date,until,list,firstLook,relay,...others}=given
   const since=momentOf(date),end=momentOf(until),form=tableLists.get(list)
   const good=by==='owner'&&since!==undefined&&since<=now&&fingerprint(others)===nothing&&
-    typeof firstLook==='string'&&firstLook===marks.firstLook?.digest&&typeof relay==='string'&&relay===marks.relay?.digest&&
+    typeof firstLook==='string'&&firstLook===marks.firstLook?.digest&&typeof relay==='string'&&relay===marks.relay?.digest&&allCame(marks,now)&&
     (look.part==='remove'||form!==undefined&&end!==undefined&&end<=lastMoment&&now<=end)
   return good?{form}:undefined
 }

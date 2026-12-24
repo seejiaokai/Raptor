@@ -18,3 +18,18 @@
 
 **The four seats read these fixes** (D4126): Astra inside its whole read, on the mended commit; the security Opus and Fable, fresh, only the fix.
 **The score** (D4122): 1 security alone; 2, 3, 4 Fable alone. Tokens: security 364k, Fable 401k.
+
+## The read of those four fixes (chat 579, 24 Dec 26)
+
+A fresh security Opus and a fresh Fable read only the fixes, on `addde26286`, blind to each other. **Both: all four hold, nothing serious, nothing loosened, no test weakened.** Whole reports: `D:/raptor-work/579/reads/out/security.md`, `fable.md`. Three smaller findings of the same kinds at other doors, each reproduced by the host (every control passes, every proof fails) and fixed, stricter only:
+
+| # | Finding | Who | Fix |
+|---|---|---|---|
+| 5 | The marks on the extra server, the first look's list and the vocabulary may be dated in the future | both | `lookMark`: each moment must have come. Tests Z23. (The host first put it in `proofHosts`; V6's control went red, because the first look then read the clock once more. Taken back whole.) |
+| 6 | A binding saved by a clock that was ahead cannot be replaced on his word until that moment has passed | security | `againCounts`: a moment later than now says nothing. Tests Z22, L3 |
+| 7 | Something made between the table and the window: the window still opens and he signs in for nothing; only the last act stops it | Fable | asked once more in `proveFirst`, before the window. Tests Z24. The last act no longer asks it by itself: what is made is in the answer of `proofHosts`, which may not change from there to the end |
+
+**For the host, from both readers:** his mark's `date` is written from this PC's own clock at that moment, in UTC. A Singapore time with a `Z` behind it would be refused for 8 hours.
+
+**Owed on fixes 5 to 7** (D4126): Astra inside its whole read, from 27 Dec; a fresh security Opus and a fresh Fable, once, on these three together with whatever Astra's reads bring, before his mark is written.
+**The score** (D4122): 5 both; 6 security alone; 7 Fable alone. Tokens: security 270k, Fable 293k.

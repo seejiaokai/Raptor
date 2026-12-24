@@ -123,3 +123,18 @@ Any other entry changing means stop: above all `structure`, `hostKind`, `approve
 - another new code seems needed;
 - a fix fails once;
 - anything needs his private file, the test's own folder or a real sign-in.
+
+## As built (part 2, chat 579, 24 Dec 26): what the builder settled
+
+For the four readers. On the branch `claude/db-limits-tables-578`. New test file: `limits-tables-record.test.mjs`.
+1. **Codes the design does not name, all existing ones:** `tables remove` with no standing journal is `NOT_MADE_HERE`; with a role, flow or app of the test left, `REMOVAL_NOT_READY`; `tables make` beside the accounts' mark, `NOT_APPROVED`.
+2. **"Refused while a role, flow or app exists" (the design's section 5) stands in the one table,** asked before any window, so that no sign-in is spent on it. A row, a build folder or anything else in the ledger does not shut the removal.
+3. **A journal that cannot be read right stands:** `bind` and `signin` stay shut, a making is refused as "other list", and the removal opens. Part 5 must stop on it by itself: `journalMove` refuses it (`STATE_MISMATCH`).
+4. **`journalMove` has three moves the order does not spell out:** an answer that settles nothing is kept on a sent step (`sent` to `sent`); a step sent once and set back is `made` when its first sending is found; a made step may gain an id, never lose one (a doubled name found later). "Read absent just before" is held to 5 minutes.
+5. **Of an answer only its number and Microsoft's code are kept,** the code only in its own form (`0x` and eight digits).
+6. **The base values are not kept for a tables run** (point 18 of the accounts' design is theirs alone): his file is held to the pin on file.
+7. **`proofHosts` for a tables run holds both marks,** his for the tables and the accounts', so that one coming back in the run stops it.
+8. **The note "other list" is written before any window,** by `command`, in the form of a look's note, its stage `start`. No other refusal before a window leaves a note, as today.
+9. **For parts 5 and 6:** `proveFirst` asks that nothing is made before it opens a window. For a tables run that must not be asked: its journal stands. The join of the two branches writes it so.
+
+Two lines of part 1 were refused by the text checker, and no standing test had shown it at the time (`frozen`, `foundIn`): rewritten in its allowed form, nothing they answer changed. **After every part ask the checker directly:** `node --import file:///D:/raptor-work/497/host/hook.mjs D:/raptor-work/579/struct.mjs`. Approved entries renewed: the three the table names for part 2. Every new check was taken out in turn (75, and part 1's 31): a test went red each time.

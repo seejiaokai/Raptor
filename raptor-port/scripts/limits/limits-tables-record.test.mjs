@@ -214,6 +214,14 @@ test('K2 it lasts to its last thousandth, and stands for these two words and the
   assert.equal(local.lookMark(world().store.get('lists'),lookOf('make'),today),undefined)
   assert.equal(local.tablesMark(world().store.get('lists'),lookOf('make'),today),undefined)
 })
+test('K2a the marks beside his (the first look’s list, the vocabulary, the extra server) must have come, for a removal too',()=>{
+  const lists=made().store.get('lists')
+  for(const part of parts) for(const key of ['firstLook','vocabulary','relay']) {
+    const ask=date=>local.tablesMark({...lists,[key]:{...lists[key],date}},lookOf(part),today)
+    assert.ok(ask(moment(today)),part+', '+key+': its moment is now')
+    for(const date of [moment(today+1),undefined,'2026-12-22']) assert.equal(ask(date),undefined,part+', '+key+': '+date)
+  }
+})
 
 // The one table.
 const open={mark:()=>true,accounts:()=>true,list:()=>true,standing:()=>true,alone:()=>true,file:()=>true,base:()=>true,hosts:()=>true,cell:()=>'fits',again:()=>false}
@@ -383,6 +391,23 @@ test('K12 his private file changed right after its reading ends a making before 
   }
   await says('make',w,'BASE_CHANGED',{more:{holdBase:()=>assert.fail('kept')}})
   assert.equal(code(()=>firstSettings(w)),'BASE_CHANGED')
+})
+test('K14 the run itself asks whether anything is made of the accounts’ looks only: a tables run goes on to its window with its journal and a table on file',async t=>{
+  clock(t)
+  const run=async(w,look)=>{
+    let windows=0
+    const end=await live.visit(w,new Map(),'prove','A',async()=>{windows++;throw new Refusal('INTERRUPTED','A')},()=>{},[],look).then(()=>'DONE',e=>e.code)
+    return [windows,end]
+  }
+  const make=w=>{
+    w.store.put('tables',journalOf())
+    w.store.put('ledger',[row('table')])
+    return w
+  }
+  for(const part of parts) assert.deepEqual(await run(make(made()),lookOf(part)),[1,'INTERRUPTED'],part)
+  const bind={word:'bind',letter:'A'}
+  assert.deepEqual(await run(world(),bind),[1,'INTERRUPTED'],'control')
+  assert.deepEqual(await run(make(world()),bind),[0,'FIRST_LOOK_CHANGED'])
 })
 test('K13 every line these words can print is one the printer knows',()=>{
   for(const said of ['NOT_APPROVED','NOT_MADE_HERE','REMOVAL_NOT_READY','PRIVATE_INCOMPLETE','BASE_CHANGED','FIRST_LOOK_CHANGED','NO_BINDING','BINDING_MISMATCH','AWAITS_DESIGN','ARGUMENTS'])
