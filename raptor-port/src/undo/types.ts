@@ -77,6 +77,10 @@ export interface UndoEntry {
      touched, by account id, as they stood when the step was recorded (the `holdersAtStep` hook, asked once, as
      `closedAt` is). The restore's leave-out reads them: a right put back only on the man it named then. */
   holders?: Record<string, { id: string; pid: string; pidFrom: string | undefined }>
+  /* D148, D4093 — what stood on the step's Leave War days beside its own records when he pressed: read as the step is made, and
+     again as it is undone and as it is redone (the `beside` hook). His next Undo or Redo is judged against it: what has come
+     there since is somebody's newer work. By the day, in memory with the step, never saved. */
+  beside?: ReadonlyMap<string, unknown>
 }
 
 export type { Actor, Boundary, Change, Scope, Module }

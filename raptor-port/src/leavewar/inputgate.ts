@@ -62,7 +62,7 @@ const winText = (w: Win) => (w[0] === FULL[0] && w[1] === FULL[1] ? '' : `${hhmm
 /** A person's callsign, falling back to their id. Exported for the same
  *  reason as `dm` above. */
 export const cs = (p: string): string => rosterBody(p)?.cs ?? p
-const typeLabel = (code: string) => (code === 'ATTC' ? 'ATT C' : code === 'ATTB' ? 'ATT B' : code)
+export const typeLabel = (code: string) => (code === 'ATTC' ? 'ATT C' : code === 'ATTB' ? 'ATT B' : code)
 
 /** The fields that decide what an Input claims on the war: who, what, when. A
  *  remark, a document, the `lw` provenance or an acceptance mark is not a new
@@ -73,6 +73,13 @@ export type InputClash = {
   who: string; entry: string; existing: string; day: string; hours: string; medical: boolean
 }
 
+/** the hours it REALLY covers, where they are one stretch and not the whole day */
+const hoursOf = (c: Contrib): string => { const ws = winsOf(c); return ws.length === 1 ? winText(ws[0]!) : '' }
+/** what leave over a medical is told, by this gate and by an Undo or Redo (state/undo-wire.ts) */
+export const onMedical = (p: string, med: Contrib, day: string): string => {
+  const at = hoursOf(med)
+  return `${cs(p)} is on ${typeLabel(med.code)} on ${dm(day)}${at ? ` (${at})` : ''} — leave can't go over a medical`
+}
 function refuse(msg: string, clash: InputClash): never {
   // The passing note still reads the first two arguments. Leave its optional third (a link) empty.
   HOOKS.toast(msg, 'warn', undefined, clash)
@@ -237,16 +244,13 @@ function vet(persons: ReadonlySet<string>, changedIds: ReadonlySet<string>, with
           /* the hours the blocker REALLY covers — a medical drawn as a
              morning may be a two-hour appointment, and naming the whole half
              would misdescribe what is in the way (owner, 20 Sep 26) */
-          const realWins = winsOf(other)
-          const at = realWins.length === 1 ? winText(realWins[0]!) : ''
+          const at = hoursOf(other)
           const clash = {
             who: cs(p), entry: typeLabel(mine.code), existing: typeLabel(other.code), day: dm(d), hours: at,
             medical: isSickCode(other.code) && isLeaveCode(mine.code),
           }
-          const when = clash.day + (at ? ` (${at})` : '')
-          if (clash.medical)
-            refuse(`${clash.who} is on ${clash.existing} on ${when} — leave can't go over a medical`, clash)
-          refuse(`${clash.who} already has ${clash.existing} on ${when} — ${clash.entry} can't overlap it`, clash)
+          if (clash.medical) refuse(onMedical(p, other, d), clash)
+          refuse(`${clash.who} already has ${clash.existing} on ${clash.day}${at ? ` (${at})` : ''} — ${clash.entry} can't overlap it`, clash)
         }
       }
       if (!withWork) continue

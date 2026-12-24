@@ -300,7 +300,7 @@ export function refreshAbsencesAndRepaint(): void {
 }
 
 /** THE ABSENCES A RESTORE WILL LEAVE ON A DAY (Astra's final code read, finding 1, 26 Sep 26) — for the war's check
- *  on what an Undo or Redo may put back (store.ts restoreBlocker). The Inputs as they will stand once this restore has
+ *  on what an Undo or Redo may put back (state/undo-wire.ts leaveConflict). The Inputs as they will stand once this restore has
  *  run: every input it writes, at its after-image; every one it deletes, gone; the rest as they are. An absence the
  *  restore moves off the day, or takes away, is then no blocker, and one it keeps is judged at the hours it will
  *  have. Without Inputs changes, the day as it stands now. */
@@ -4077,31 +4077,51 @@ export function warCellDay(c: Change): { pid: string; iso: string } | null {
   return pid && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? { pid, iso } : null
 }
 
+/** Every stretch of leave (or of what `kinds` names) that changes to Inputs take off a man's day or put on it, whichever squadron's war the day is
+ *  in, with the real tail after midnight. An Undo or Redo asks it of a medical too (state/undo-wire.ts). */
+export function inputHours(inputs: readonly Change[], kinds: (type: unknown) => boolean = isLeave) {
+  const out: Array<{ personId: string; date: string; side: 'before' | 'after'; c: Contrib }> = []
+  function collect(id: string, image: unknown, side: 'before' | 'after') {
+    if (!image || typeof image !== 'object' || Array.isArray(image)) return
+    const row = image as WarInput
+    if (String(row.iid) !== id || !kinds(row.type)) return
+    for (const line of warLines([row])) for (const [date, c] of contribsOfInput(line)) out.push({ personId: String(line.person), date, side, c })
+  }
+  for (const c of inputs) {
+    collect(c.id, c.before, 'before')
+    if (c.op === 'put') collect(c.id, c.after, 'after')
+  }
+  return out
+}
+
+/** The squadron whose war holds this man's day: his own on that date, the one loaded where there is no other. */
+export const warUnitOn = (personId: string, date: string): string => (WORLD_DOOR && homeOn(personId, date)) || worldUnit()
+/** A man's bids on a date, read where they are: in the war loaded, or in his squadron's stored war while another is on screen. One reader serves
+ *  one look, and reads a man's part of a stored war once. */
+export function bidsReader(): (personId: string, date: string) => RequestRec[] {
+  const stored = new Map<string, unknown[]>()
+  return (personId, date) => {
+    const unit = warUnitOn(personId, date), key = `${unit}:${personId}`
+    let list: readonly unknown[] | undefined = stored.get(key)
+    if (unit === worldUnit()) list = warHolding(rawState().wars, date)?.recs[personId]?.[date] ?? []
+    else if (!list) stored.set(key, list = Object.values(readForeign(WORLD_DOOR!(unit).backend, personId).recs))
+    return (list as Array<RequestRec & { date?: string }>).filter(r => r.kind === 'request' && (unit === worldUnit() || r.date === date))
+  }
+}
+
 // D4069 — a split, a re-save or a change of kind may leave the hours unchanged.
 // Compare all leave in the command by address, including the real tail after midnight.
 // The writer and the closed-day check use the same hours and exclusions.
 export function leaveReplacements(inputs: readonly Change[]) {
   const days = new Map<string, { personId: string; date: string; before: Win[]; after: Win[] }>()
-  function collect(id: string, image: unknown, side: 'before' | 'after') {
-    if (!image || typeof image !== 'object' || Array.isArray(image)) return
-    const row = image as WarInput
-    if (String(row.iid) !== id || !isLeave(row.type)) return
-    for (const line of warLines([row])) {
-      const pid = String(line.person)
-      for (const [date, c] of contribsOfInput(line)) {
-        if (c.lwU && c.lwU !== worldUnit()) continue
-        const war = warHolding(getState().wars, date)
-        if (!war || notThisWarsDay(pid, date)) continue
-        const key = `${war.period.id}:${pid}:${date}`
-        const day = days.get(key) ?? { personId: pid, date, before: [], after: [] }
-        day[side].push(...winsOf(c))
-        days.set(key, day)
-      }
-    }
-  }
-  for (const c of inputs) {
-    collect(c.id, c.before, 'before')
-    if (c.op === 'put') collect(c.id, c.after, 'after')
+  for (const { personId, date, side, c } of inputHours(inputs)) {
+    if (c.lwU && c.lwU !== worldUnit()) continue
+    const war = warHolding(getState().wars, date)
+    if (!war || notThisWarsDay(personId, date)) continue
+    const key = `${war.period.id}:${personId}:${date}`
+    const day = days.get(key) ?? { personId, date, before: [], after: [] }
+    day[side].push(...winsOf(c))
+    days.set(key, day)
   }
   const excluded = approving
   const touched = new Set(inputs.map(c => c.id))

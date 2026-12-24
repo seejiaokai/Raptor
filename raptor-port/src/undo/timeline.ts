@@ -87,7 +87,10 @@ export interface UndoHooks {
      nothing. */
   /* The Plan check needs the step itself to check who may give or end Plan. */
   restoreRefusal?(changes: Change[], dir: 'undo' | 'redo', entry?: UndoEntry): string | null
-  leaveConflict?(changes: Change[], since: number, actor?: string): LeaveConflict | null
+  /* D148, D4093 — MAY THIS UNDO OR REDO PUT LEAVE BACK WHERE IT WAS (state/undo-wire.ts leaveConflict): the conflict that lies between
+     DIFFERENT records, which the "touches the same thing" test never meets. `beside` is what it is judged against, kept on the step. */
+  leaveConflict?(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo', since: number): LeaveConflict | null
+  beside?(changes: Change[]): UndoEntry['beside']
   squadronRefusal?(entry: UndoEntry, dir: 'undo' | 'redo'): string | null
   /* [POST-OUT-OUTCOMES] (the plan's Round 2, Astra round-2 2, Fable round-2 1): a step whose restore would put a DELETED
      man back (state/person-delete.ts deletedRestoreProblem) can NEVER be taken — a delete is final — so the dispatcher
@@ -443,6 +446,7 @@ function recordEntry(env: CommitEnvelope): void {
     ...(env.stamp ? { stamp: { ...env.stamp } } : {}),
     ...closedAtOf(forward, env.actor, env.stamp),
     ...holdersOf(forward),
+    beside: hooks.beside?.(forward),
     eligible: false,      // recomputed lazily (modules may cut over after record)
     undone: false,
     madeAt: Date.now(),   // (fault E of fix read 10: the day a right an Undo puts back went off)
@@ -497,6 +501,7 @@ function foldProjection(rootSeq: number, env: CommitEnvelope): void {
   entry.contexts = deriveContexts(entry.forward)
   entry.owners = deriveOwners(entry.forward)
   entry.inverse = invertClosure(entry.forward)
+  entry.beside = hooks.beside?.(entry.forward)
   Object.assign(entry.revs, env.revs || {})
   entry.label = describeEntry(entry)
   abandonForkedRedo(entry)   // the child's records fork the timeline too (F-w3-2)
@@ -908,8 +913,10 @@ export function changedByWords(nm?: string | null): string {
 }
 /* a refusal, and whether it can NEVER pass (a sticky barrier — someone else's, or the app's, change on the same thing):
    only those are passed over on the next press (§11.5 (a)); every other conflict refuses every press */
-interface Conflict { text: string; sticky: boolean }
-export interface LeaveConflict { text: string; by?: string }
+interface Conflict { text: string; sticky: boolean; own?: boolean }
+/* `refusal`: a refused bid is one of the two, so D4093's own words come before any other. `medical`: what stands in the way is a medical,
+   whose words say so whoever filed it. */
+export interface LeaveConflict { text: string; by?: string; refusal?: boolean; medical?: boolean }
 /* the sticky part of the check, shared by undo and redo: the barrier after `since`, and the stateless revision check
    (§8.1, B6.5 — a record whose revision is not the one this timeline expects has been changed by someone outside it:
    refused in words BEFORE the view moves, never reaching the restore's "stale revision") */
@@ -922,23 +929,22 @@ function outOfBandConflict(entry: UndoEntry, since: number): Conflict | null {
   return null
 }
 // D4093 checks across records. His own later leave or refusal can go away,
-// so keep the step available. Prefer an ordinary named conflict to a nameless one.
+// so keep the step available. Whoever changed the step's own record is named
+// first, but for D4093's words of somebody else.
 function recordConflict(entry: UndoEntry, dir: 'undo' | 'redo'): Conflict | null {
   const since = dir === 'undo' ? entry.seq : entry.undoneSeq ?? entry.seq
   const changes = keptOf(entry, dir === 'undo' ? entry.inverse : entry.forward, dir)
   const leave = changes.some(c => c.collection === 'lw.cell' || c.collection === 'inputs')
-    ? hooks.leaveConflict?.(changes, since, entry.actor.personId) : null
-  if (leave?.by) {
-    if (leave.by === entry.actor.personId) return { text: OWN_CHANGE, sticky: false }
-    return { text: leave.text, sticky: true }
-  }
+    ? hooks.leaveConflict?.(entry, changes, dir, since) : null
   const other = outOfBandConflict(entry, since)
-  if (leave && (!other || other.text === OUT_OF_BAND)) return { text: leave.text, sticky: true }
-  return other
+  const own = !!leave?.by && leave.by === entry.actor.personId
+  if (!leave || (other && !(leave.refusal && leave.by && !own))) return other
+  if (own) return { text: leave.medical ? leave.text : OWN_CHANGE, sticky: false, own }
+  return { text: leave.text, sticky: !!leave.by || !leave.medical }
 }
 function undoConflictOf(entry: UndoEntry): Conflict | null {
   const conflict = recordConflict(entry, 'undo')
-  if (conflict) return conflict
+  if (conflict && !conflict.own) return conflict
   const keys = keySet(entry)
   // publication barrier (§6.3): an edit behind a later publish of the same day
   const pubBar = computePubBar()
@@ -957,7 +963,8 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
   // 28 Sep 26 — "undo that first" pointed at a publish no press could ever reach.
   for (const o of entries) {
     if (o === entry || o.undone || o.seq <= entry.seq) continue
-    if (sharesKeys(keySet(o), keys)) {
+    /* (D4093: or his own later leave or refusal of that very day, in a record of its own, is what stands in the way) */
+    if (sharesKeys(keySet(o), keys) || (conflict && [...o.beside?.keys() ?? []].some(day => entry.beside?.has(day)))) {
       /* the newer step is BLOCKED for good (refusedFor — D1263's code read): no press will ever take it, so this one can
          never pass either — passed over the same way, naming the step the next press takes */
       if ((o as any)[BLOCKED_U]) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true }
@@ -970,7 +977,7 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
       return { text: isEligible(o) ? 'A later change touches the same thing and can’t be undone.' : 'A later change touches the same thing and can’t be undone yet.', sticky: false }
     }
   }
-  return null
+  return conflict
 }
 function undoConflict(entry: UndoEntry): string | null { const c = undoConflictOf(entry); return c ? c.text : null }
 function redoConflictOf(entry: UndoEntry): Conflict | null {
@@ -1285,6 +1292,7 @@ export function globalUndo(onlyStep?: number): UndoResult {
   entry.undoneAt = ++stamp
   entry.undoneSeq = r.seq
   entry.undoneOn = Date.now()   // (fault E of fix read 10: the day a right a Redo puts back went off)
+  entry.beside = hooks.beside?.(entry.forward)
   landing?.land()
   bumpUndo()
   if (hooks.showBubble) hooks.showBubble(bubbleText(entry, 'undo') + (passedInelig ? ` — the later ${notUndoneWhat(passedInelig)} stays; it isn’t undone here.` : ''))
@@ -1319,6 +1327,7 @@ export function globalRedo(): UndoResult {
   entry.undoneAt = undefined
   entry.undoneOn = undefined
   entry.redoneOn = Date.now()   // (fault G of fix read 11: the moment a right this Redo takes off went off)
+  entry.beside = hooks.beside?.(entry.forward)
   landing?.land()
   bumpUndo()
   if (hooks.showBubble) hooks.showBubble(bubbleText(entry, 'redo'))
