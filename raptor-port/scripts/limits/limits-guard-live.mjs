@@ -1217,10 +1217,15 @@ export function browserSource(io,profiles) {
     async tableStep(order) {
       const p=context('A')
       need(p.data,'DEST_NOT_CONFIRMED','A')
-      try {
-        const answer=await followedBy(()=>p.policy.database(p.data,order,'step'),()=>p.guard.readStates(),'A')
+      // D4538. A stop that has tripped lets nothing leave: asked before "sent" is written, and again with the answer.
+      const whole=()=>{
         const tripped=p.guard.failed()
         if(tripped) throw Object.assign(new Refusal(tripped,'A'),{status:'FAILED'})
+      }
+      try {
+        whole()
+        const answer=await followedBy(()=>p.policy.database(p.data,order,'step'),()=>p.guard.readStates(),'A')
+        whole()
         return answer
       } catch(e) {throw e instanceof Refusal?e:withLater(e,[],'A')}
     },

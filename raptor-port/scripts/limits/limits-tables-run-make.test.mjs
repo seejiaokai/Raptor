@@ -11,7 +11,7 @@ import {fingerprint} from './limits-lib.mjs'
 import {liveReads} from './limits-live.mjs'
 import {listMark,tableSteps} from './limits-shapes.mjs'
 import {moment} from './limits-looks.test.mjs'
-import {admin,busy,done,double,failed,forms,lastOf,Microsoft,minute,no,place,setTables,standing,stopped,upTo} from './limits-tables-run.test.mjs'
+import {admin,busy,done,double,failed,forms,lastOf,Microsoft,minute,no,place,setTables,standing,stopped,taken,upTo,whileClosing} from './limits-tables-run.test.mjs'
 
 // Killed at each point of a good run, then the word again (the second list's: limits-tables-run-cut.test.mjs).
 export async function killed(form) {
@@ -232,8 +232,25 @@ test('P6 an answer not known: STOPPED after one read, its number kept; there all
   // The one read says nothing: the same end.
   const m=new Microsoft(),x=await m.run('make',{at:{...only(4,{status:500}),read:()=>m.arrived.length===4?500:undefined}})
   assert.deepEqual([x.said,x.told],[stopped('SENT_UNCONFIRMED'),['not known 4']])
-  const refused=new Microsoft(),y=await refused.run('make',{at:{...only(4,{status:400}),read:()=>refused.arrived.length===4?500:undefined}})
+  const refused=new Microsoft(),y=await refused.run('make',{at:{...only(4,{status:400,code:no}),read:()=>refused.arrived.length===4?500:undefined}})
   assert.deepEqual([y.said,refused.stage(4).state],[failed('ROUTE_NO_SWITCH'),'refused'])
+})
+// D4538. A refusal that does not carry Microsoft's own code says nothing: the thing may be there after all, and is then ours.
+for(const form of forms)
+test('P6a '+form+': a bare refusal settles nothing: STOPPED, the step stays sent; its thing, landed late, is found by the next making, or cleared by the removal',async()=>{
+  for(const n of [1,2,3,5,6,lastOf(form)]) for(const status of [400,403,405,412,404]) for(const next of ['make','remove','absent']) {
+    const m=new Microsoft({form}),why=[n,status,next].join(' ')
+    const x=await m.run('make',{at:only(n,{status,make:next!=='absent',late:3*minute})})
+    assert.deepEqual([x.said,x.sent,x.told],[stopped('SENT_UNCONFIRMED'),all(n),['not known '+n]],why)
+    assert.deepEqual([m.stage(n).state,m.stage(n).answer],['sent',{status,code:null}],why)
+    const y=await m.run(next==='remove'?'remove':'make',{later:4*minute})
+    assert.deepEqual(y.said,done,why)
+    if(next==='remove') assert.deepEqual([y.sent,m.things.filter(z=>!z.until).length],[[4,5,3,2,1].filter(k=>k<=n),0],why)
+    else {
+      assert.deepEqual(y.sent,all(lastOf(form)).slice(next==='make'?n:n-1),why)
+      complete(m,why)
+    }
+  }
 })
 for(const form of forms)
 test('P7 '+form+': no answer, or accepted, and not there after 10 minutes: FAILED SENT_UNCONFIRMED; sent again only if absent 10 minutes on',async()=>{
@@ -288,16 +305,99 @@ test('P9 absent and sent again: refused as a double because the first landed lat
     if(n<6) assert.equal(m.ledger.filter(y=>y.id===late.id).length,1)
   }
 })
-test('P10 another id than the answer’s, or two things of one name: all recorded, FAILED TARGET; no word builds on it, and the removal clears both',async()=>{
+test('P9a sent again and refused: there, it is made; absent, refused; a list that says nothing: STOPPED FORM, still sent with its answer, and the word again settles it',async()=>{
+  for(const n of all(8)) for(const [found,code] of [['there',double],['absent',no]]) for(const unread of [false,true]) {
+    const m=standing(new Microsoft(),{...upTo(n-1),[n]:['sent',20]}),why=[n,found,unread].join(' ')
+    let own,once=unread
+    const x=await m.run('make',{at:{step:k=>{
+      if(k!==n) return
+      if(found==='there') own=m.put(n,{from:Date.now()}).id
+      return {status:400,code}
+    },read:()=>{
+      if(!once||m.arrived.length!==1) return
+      once=false
+      return 503
+    }}})
+    let last=x
+    if(unread) {
+      assert.deepEqual([x.said,x.sent,m.stage(n).state,m.stage(n).answer],[stopped('FORM'),[n],'sent',{status:400,code}],why)
+      last=await m.run('make')
+      if(found==='absent') assert.ok(!last.sent.includes(n),'a refused step is not sent again: '+why)
+    }
+    const sent=[...unread?x.sent:[],...last.sent]
+    if(found==='there') {
+      assert.deepEqual([last.said,sent],[done,all(8).slice(n-1)],why)
+      assert.deepEqual([m.stage(n).state,m.stage(n).ids,m.stage(n).answer],['made',[own],{status:400,code}],why)
+      continue
+    }
+    assert.deepEqual([m.stage(n).state,m.stage(n).answer,m.stage(n).ids,sent],['refused',{status:400,code},[],[n]],why)
+    if(n===8) {
+      assert.deepEqual([last.said,last.told.includes('serial refused')],[done,true],why)
+      continue
+    }
+    assert.deepEqual([last.said,last.told],unread?[stopped('ROUTE_NO_SWITCH'),['refused before '+n]]:[failed('ROUTE_NO_SWITCH'),['refused '+n]],why)
+    // Its first sending may still land: what then stands there is ours, and the removal clears it.
+    if(n>5) continue
+    const late=m.put(n),gone=await m.run('remove')
+    assert.deepEqual([gone.said,m.arrived.some(y=>y.id===late.id)],[done,true],why)
+  }
+})
+test('P9b its first sending lands as the second is refused, and that one read says nothing: the next making finds it',async()=>{
+  const m=new Microsoft(),first=await m.run('make',{at:only(4,{lost:true,make:true,late:20*minute})})
+  assert.deepEqual([first.said,m.stage(4).state],[failed('SENT_UNCONFIRMED'),'sent'],'control')
+  let unread=false
+  const second=await m.run('make',{at:{step(n) {
+    if(n!==4) return
+    for(const x of m.things) if(x.name==='talon_item') x.from=0
+    unread=true
+    return {status:400,code:double}
+  },read(name) {
+    if(!unread||name!=='tableList') return
+    unread=false
+    return 503
+  }}})
+  assert.deepEqual([second.said,second.sent,m.stage(4).state],[stopped('FORM'),[4],'sent'])
+  const third=await m.run('make')
+  assert.deepEqual([third.said,third.sent],[done,[5,6,7,8]])
+  complete(m)
+})
+test('P9c the running number refused at its only sending, and a column of that name there: each run that ends DONE says that it is not ours',async()=>{
+  for(const form of forms) {
+    const n=lastOf(form),m=new Microsoft({form}),x=await m.run('make',{at:{step:k=>{if(k===n) m.put(n,{from:Date.now()})}}})
+    assert.deepEqual([x.said,x.told.filter(y=>/there/.test(y))],[done,['refused, and there '+n,'there, and not ours '+n]])
+    const again=await m.run('make')
+    assert.deepEqual([again.said,again.sent,again.told.filter(y=>/there/.test(y))],[done,[],['there, and not ours '+n]])
+    assert.deepEqual([m.stage(n).state,m.stage(n).ids],['refused',[]])
+    // Refused at a later sending: the first may have landed since, and nothing is said of it.
+    const twice=standing(new Microsoft({form}),{...upTo(n-1),[n]:['refused',30,true,true]}),y=await twice.run('make')
+    assert.deepEqual([y.said,y.sent,y.told.filter(z=>/there/.test(z))],[done,[],[]])
+  }
+})
+test('P9d a step sent again and refused as a double of its own first sending, killed at each point: the word again ends DONE, each thing there once',async()=>{
+  const start=()=>standing(new Microsoft(),{...upTo(3),4:['sent',20]})
+  // Its first sending lands as the second arrives, in whichever run that is.
+  const at=m=>({step:n=>{if(n===4&&!m.has('table','talon_item').length) m.put(4,{from:Date.now()})}})
+  const all=start(),x=await all.run('make',{at:at(all)}),{length}=all.points
+  assert.deepEqual([x.said,all.stage(4).answer.code],[done,double],'control')
+  for(let cut=1;cut<=length;cut++) {
+    const m=start()
+    await m.run('make',{cut,at:at(m)})
+    const y=await m.run('make',{later:cut%2?11*minute:0,at:at(m)}),why='cut at '+cut
+    assert.deepEqual(y.said,done,why)
+    assert.deepEqual(m.journal.stages.map(z=>[z.state,z.ids.length]),Array(8).fill(['made',1]),why)
+    assert.deepEqual([m.things.length,m.ledger.length],[8,5],why)
+  }
+})
+test('P10 sent twice, and another id than the answer’s, or two things of one name: all recorded, FAILED TARGET; no word builds on it, and the removal clears both',async()=>{
   for(const [how,name] of [[{id:id(77)},'another id'],[{twice:true},'two']]) for(const n of [1,2,3,5]) {
-    const m=new Microsoft()
+    const m=standing(new Microsoft(),{...upTo(n-1),[n]:['sent',20]})
     let other
     const x=await m.run('make',{at:{step:k=>{
       if(k!==n) return
       if(how.twice) other=m.put(n,{from:Date.now()+1000}).id
       return how
     }}}),why=name+' '+n
-    assert.deepEqual([x.said,x.sent,x.told],[failed('TARGET'),all(n),['two things '+n]],why)
+    assert.deepEqual([x.said,x.sent,x.told],[failed('TARGET'),[n],['two things '+n]],why)
     assert.deepEqual(m.stage(n).ids.length,2,why)
     assert.ok(m.stage(n).ids.includes(other??id(77)),why)
     assert.equal(m.ledger.length,n+1,'each has its row')
@@ -306,23 +406,45 @@ test('P10 another id than the answer’s, or two things of one name: all recorde
     const gone=await m.run('remove')
     assert.deepEqual([gone.said,gone.sent.length],[done,how.twice?n+1:n],why)
   }
-  // Found only by a later run: a second that landed under a step already made.
-  const m=standing(new Microsoft(),upTo(5)),two=m.put(5),x=await m.run('make')
-  assert.deepEqual([x.said,x.sent,m.stage(5).ids.includes(two.id)],[failed('TARGET'),[],true])
+  // Found only by a later run, under a step already made: ours is on record, so the other is not taken, and not built on.
+  const m=standing(new Microsoft(),upTo(5)),ids=m.stage(5).ids,ledger=m.ledger
+  m.put(5)
+  const x=await m.run('make')
+  assert.deepEqual([x.said,x.sent,x.told,m.stage(5).ids,m.ledger],[failed('TARGET'),[],['there, and not ours 5'],ids,ledger])
   // Sent again, refused as a double, and two stand there.
   const both=standing(new Microsoft(),{...upTo(3),4:['sent',20]}),b=await both.run('make',{at:{step:k=>{
     if(k===4) for(let i=0;i<2;i++) both.put(4,{from:Date.now()})
   }}})
   assert.deepEqual([b.said,b.sent,both.stage(4).ids.length],[failed('TARGET'),[4],2])
-  // The first is gone and another stands under its name: both are kept, and nothing is built on it.
+  // The first is gone and another stands under its name: it is not taken for ours, and nothing is built on it.
   const swapped=standing(new Microsoft(),upTo(4)),[first]=swapped.stage(4).ids
   swapped.things=swapped.things.filter(z=>z.id!==first)
-  const second=swapped.put(4),z=await swapped.run('make')
-  assert.deepEqual([z.said,z.sent,swapped.stage(4).ids],[failed('TARGET'),[],[first,second.id]])
+  swapped.put(4)
+  const z=await swapped.run('make')
+  assert.deepEqual([z.said,z.sent,z.told,swapped.stage(4).ids],[failed('TARGET'),[],['there, and not ours 4'],[first]])
   // An answer that names no id: the list's own is taken.
   const bare=new Microsoft(),y=await bare.run('make',{at:only(3,{id:null})})
   assert.deepEqual(y.said,done)
   complete(bare)
+})
+test('P10a at its only sending the answer names what was made: only that is recorded, whatever else its name shows, and the removal leaves the other',async()=>{
+  for(const [how,name] of [[{id:id(77)},'another id'],[{twice:true},'two']]) for(const n of [1,2,3,5]) {
+    const m=new Microsoft()
+    const x=await m.run('make',{at:{step:k=>{
+      if(k!==n) return
+      if(how.twice) m.put(n,{from:Date.now()+1000})
+      return how
+    }}}),why=name+' '+n,own=how.id??m.things.at(-1).id,other=m.things.find(y=>y.name===m.step(n).name&&y.id!==own)
+    assert.deepEqual([x.said,x.sent,x.told],[failed('TARGET'),all(n),['there, and not ours '+n]],why)
+    assert.deepEqual([m.stage(n).state,m.stage(n).ids,m.ledger.length],['made',[own],n],why)
+    const again=await m.run('make')
+    assert.deepEqual([again.said,again.sent,again.told],[failed('TARGET'),[],['there, and not ours '+n]],why)
+    const gone=await m.run('remove')
+    // A solution of another hand holds our publisher: Microsoft refuses that delete, and both are told.
+    assert.deepEqual(gone.said,n===2?failed('ROUTE_NO_SWITCH'):done,why)
+    assert.ok(gone.told.includes('there, and not ours '+n),why)
+    assert.deepEqual([m.arrived.some(y=>y.id===other.id),other.until],[false,undefined],why)
+  }
 })
 test('P11 the list of users has changed since he bound it: noted, DONE; the admin’s own row must be right',async()=>{
   const more={systemuserid:id(70),azureactivedirectoryobjectid:null,domainname:null,internalemailaddress:null,isdisabled:false}
@@ -519,6 +641,20 @@ test('P22 the order of the closing: the window closes, the stop is asked a last 
   assert.deepEqual([x.said,x.exit],[failed('UNROUTED'),1])
   complete(m)
   assert.deepEqual((await m.run('make')).said,done)
+})
+test('P22a his mark is taken back, or his private file changes, while the window closes: no DONE, and the word again is, with nothing sent twice',async()=>{
+  for(const [name,take] of [...taken,['nothing',()=>()=>{}]]) {
+    const m=new Microsoft()
+    let back
+    const x=await m.run('make',{at:whileClosing(m,()=>m.arrived.length===8&&m.stage(8).state==='made',()=>{back=take(m)})})
+    assert.ok(back,'control: it was done as the window closed')
+    assert.deepEqual([x.said,x.exit,x.sent],name==='nothing'?[done,0,all(8)]:[stopped('FIRST_LOOK_CHANGED'),1,all(8)],name)
+    complete(m)
+    back()
+    const next=await m.run('make')
+    assert.deepEqual([next.said,next.sent,m.arrived.length],[done,[],8],name)
+    complete(m)
+  }
 })
 test('P23 a journal or a row that cannot be saved: PRIVATE, and nothing is sent after it',async()=>{
   for(const [key,n] of [['tables',0],['ledger',1]]) {

@@ -311,7 +311,8 @@ export function tablesStand(store) {
 //   sent > sent          an answer that settles nothing, kept
 //   sent > refused       the refusal, kept
 //   any but made > made  the ids its name shows, if it was ever sent
-//   made > made          one id more under the same name: a sending that landed late
+//   made > made          one id more under the same name. No run asks for it any more (D4538)
+// D4538. A step that was sent before its last sending says so (`again`): a refusal of the last says nothing of the first.
 const settleTime=600000,readFresh=300000,moves=new Map([['not sent',['sent','made']],['sent',['not sent','sent','made','refused']],
   ['made',['made']],['refused',['made']]])
 export function journalMove(journal,n,to,facts,now) {
@@ -350,7 +351,7 @@ export function journalMove(journal,n,to,facts,now) {
   readAbsent()
   if(to==='not sent') return put({state:to,absentAt:new Date(absentAt).toISOString()})
   sure(journal.stages.every(x=>x.n>=n||x.state==='made'))
-  return put({state:to,absentAt:new Date(absentAt).toISOString(),sentAt:new Date(now).toISOString()})
+  return put({state:to,absentAt:new Date(absentAt).toISOString(),sentAt:new Date(now).toISOString(),...(sent===undefined?{}:{again:true})})
 }
 // The journal as a making opens it, every step of its list not sent; whether one on file is whole, as a run must find it;
 // and its end, which only a removal gives it, once the ledger says of each thing it made that it is removed.

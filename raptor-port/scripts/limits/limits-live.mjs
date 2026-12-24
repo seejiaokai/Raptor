@@ -983,17 +983,31 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive}) {
     }
   }
   const there=seen=>seen.state==='there'
-  // Every id its name shows, beside every id already kept.
+  // D4538. What is ours: the ids on record. Of a step that holds none, what stands under its name, if it was ever sent
+  // without a clear answer. A step refused at its only sending made nothing, so whatever stands there is another's.
+  const mayBeOurs=n=>{
+    const {state,sentAt,again}=at(n)
+    return sentAt!==null&&(state!=='refused'||again===true)
+  }
   function record(n,ids) {
-    const kept=at(n).ids,every=[...new Set([...kept,...ids])]
-    if(every.length>kept.length) move(n,'made',{ids:every})
+    if(mayBeOurs(n)&&!at(n).ids.length&&ids.length) move(n,'made',{ids:[...new Set(ids)]})
     register()
   }
+  // Told of a name that shows a thing which is not ours. It is never recorded, never built on and never deleted.
+  function strange(n,ids) {
+    const found=ids.some(id=>!at(n).ids.includes(id))
+    if(found) say('there, and not ours',{step:n})
+    return found
+  }
   // A thing sent and not settled: what stands under its name is ours, and it is absent only 10 minutes after its sending.
+  // Of a step that holds its ids those are looked for, not the name. One that was last refused is not sent again.
   async function settle(step) {
-    const {n}=step,seen=await until(there,step,momentOf(at(n).sentAt))
-    if(there(seen)) record(n,seen.ids)
-    else if(at(n).state==='sent') move(n,'not sent',{absentAt:seen.since})
+    const {n}=step,seen=await until(x=>at(n).ids.length?at(n).ids.every(id=>x.all.includes(id)):there(x),step,momentOf(at(n).sentAt))
+    if(there(seen)) return record(n,seen.ids)
+    const {state,answer}=at(n)
+    if(state!=='sent') return
+    if(answer!==null&&answerOf(n,answer.status,answer.code)==='refused') move(n,'refused',{answer})
+    else move(n,'not sent',{absentAt:seen.since})
   }
   // The two answers, asked first, against the place and the admin the run is for.
   let whose
@@ -1032,7 +1046,7 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive}) {
     }
     return {reply,word:status===undefined?'lost':answerOf(absentAt===undefined?'delete':n,status,code)}
   }
-  return {at,hold,keep,move,say,register,removed,glance,find,rest,until,there,record,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
+  return {at,hold,keep,move,say,register,removed,glance,find,rest,until,there,mayBeOurs,record,strange,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
 }
 // Section 3 of the design.
 async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
@@ -1083,18 +1097,19 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     bench.keep(openJournal(form,destination,admin,Date.now()))
   }
   bench.register()
-  const {stages}=bench.journal(),refused=stages.find(x=>x.state==='refused'&&x.n!==last)
+  // Settled first: a sent step may turn out to be one that was refused.
+  for(const {n} of bench.journal().stages.filter(x=>x.state==='sent')) await bench.settle(list.at(n-1))
+  const refused=bench.journal().stages.find(x=>x.state==='refused'&&x.n!==last)
   if(refused) {
     say('refused before',{step:refused.n})
     throw new Refusal('ROUTE_NO_SWITCH','A')
   }
-  // One thing under each name, and only one: a second is recorded, and never built on.
-  const single=n=>{
-    if(at(n).ids.length<2) return
-    say('two things',{step:n})
-    throw halted('TARGET')
+  // One thing under each name, ours, and only one. Neither a second of ours nor another's is built on.
+  const single=(n,ids)=>{
+    const two=at(n).ids.length>1
+    if(two) say('two things',{step:n})
+    if(bench.strange(n,ids)||two) throw halted('TARGET')
   }
-  for(const {n} of stages.filter(x=>x.state==='sent')) await bench.settle(list.at(n-1))
   for(const step of list) {
     const {n}=step,{state,sentAt,answer:earlier}=at(n)
     // Only the last one gets here refused.
@@ -1106,7 +1121,7 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
         throw new Refusal('EXISTS','A')
       }
       record(n,seen.ids)
-      single(n)
+      single(n,seen.ids)
       continue
     }
     if(state==='made') {
@@ -1114,26 +1129,30 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
       throw halted('TABLE_MISMATCH')
     }
     const {reply,word}=await bench.send({n,absentAt:seen.since})
-    // Before anything else is asked: a refused step must never look like one that may be sent again.
-    move(n,word==='refused'?'refused':'sent',{answer:reply})
+    // Before anything else is asked: a refused step must never look like one that may be sent again. Of one that was sent
+    // before, the refusal may only say that its first sending landed: it stays sent, with that answer, until its name is read.
+    const first=sentAt===null
+    move(n,word==='refused'&&first?'refused':'sent',{answer:reply})
     if(['accepted','lost'].includes(word)) {
       seen=await bench.until(there,step,Date.now())
       if(!there(seen)) {
         say('not there after 10 minutes',{step:n})
         throw halted('SENT_UNCONFIRMED')
       }
-      record(n,[...seen.ids,...(reply.id?[reply.id]:[])])
-      single(n)
+      // At its only sending the answer names what was made, and nothing else is ours.
+      record(n,reply.id?first?[reply.id]:[...seen.ids,reply.id]:seen.ids)
+      single(n,seen.ids)
       continue
     }
-    seen=await bench.glance(step)
+    seen=await (word==='refused'&&!first?bench.find(step):bench.glance(step))
     // Refused, and there: ours only if an earlier sending of it can have landed.
-    if(there(seen)&&(word!=='refused'||sentAt!==null)) {
+    if(there(seen)&&bench.mayBeOurs(n)) {
       record(n,seen.ids)
-      single(n)
+      single(n,seen.ids)
       continue
     }
     if(word==='refused') {
+      if(!first) move(n,'refused',{answer:reply})
       say(there(seen)?'refused, and there':'refused',{step:n})
       if(n===last) continue
       throw halted('ROUTE_NO_SWITCH')
@@ -1158,6 +1177,9 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     microsoft:columnList.filter(x=>x?.IsCustomAttribute!==true).length,links:linkList.filter(x=>plain(x?.SchemaName)).map(x=>
       [plain(x.SchemaName),plain(x.ReferencedEntityNavigationPropertyName),plain(x.ReferencingEntityNavigationPropertyName)])})
   if(about.isauditenabled!==true) say('change log switch off')
+  // The running number refused at its only sending, and a column of its name there all the same.
+  const {name:number,table:its}=list.at(last-1),found=reads.find(x=>x.name===its)?.columnList.filter(x=>alike(x?.LogicalName,number))??[]
+  if(!bench.mayBeOurs(last)) bench.strange(last,found.map(x=>x.MetadataId))
   for(const word of noted) say(word)
   if(wrong.length) {
     for(const word of wrong) say(word,{wrong:true})
@@ -1176,22 +1198,23 @@ async function removeTables({store},bench) {
   need(!madeKinds(store).some(kind=>['role','flow','app'].includes(kind)),'REMOVAL_NOT_READY','A')
   await bench.signedIn(destination,admin)
   bench.register()
-  const sent=deletable.filter(({n})=>at(n).sentAt!==null)
-  for(const step of sent) await bench.settle(step)
+  for(const step of deletable) if(bench.mayBeOurs(step.n)) await bench.settle(step)
   // A column or a link still on its way: for those there is nothing to look for once their table goes, so it only waits.
   const landing=Math.max(0,...stages.filter(x=>x.n>deletable.length&&x.sentAt!==null).map(x=>momentOf(x.sentAt)))
   while(Date.now()-landing<tableWait) await bench.rest()
   const asked=new Set()
   for(const place of removalOrder) {
-    const step=sent.find(x=>place===(x.kind==='table'?'table:'+x.name:x.kind))
-    if(!step) continue
-    const {n,kind}=step
+    const step=deletable.find(x=>place===(x.kind==='table'?'table:'+x.name:x.kind)),{n,kind}=step
     for(;;) {
       const seen=await bench.find(step)
       if(there(seen)) record(n,seen.ids)
       const {ids}=at(n),id=ids.find(x=>seen.all.includes(x))
       bench.removed(kind,ids.filter(x=>!seen.all.includes(x)))
-      if(!id) break
+      if(!id) {
+        // What is left there is not ours: he is told, and it stays.
+        bench.strange(n,seen.ids)
+        break
+      }
       // Nothing is sent twice in one run, even if a list shows it again.
       if(asked.has(id)) throw halted('REMOVAL_INTERRUPTED')
       asked.add(id)
@@ -1533,7 +1556,11 @@ async function command(argv) {
       const failed=shown.failed()
       if(failed) throw Object.assign(new Refusal(failed,a),{status:'FAILED'})
       // D4526. A run of the tables saved as it went, under the lock it still holds. Its own last act is in its answer.
-      if(practice) return seen.end()
+      // D4538. His approvals and his file are looked at once more first, now that the window has closed.
+      if(practice) {
+        try {need(proofHosts(disk,look,a)===seen.approvals,'FIRST_LOOK_CHANGED',a)} catch {throw new Refusal('FIRST_LOOK_CHANGED',a)}
+        return seen.end()
+      }
       let pin,held
       try {
         const lists=store.get('lists'),bound=store.get('pins')

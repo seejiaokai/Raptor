@@ -7,7 +7,7 @@ import {madeKinds,tablesStand} from './limits-local.mjs'
 import {userRows} from './limits-live-standin.mjs'
 import {fingerprint} from './limits-lib.mjs'
 import {moment} from './limits-looks.test.mjs'
-import {busy,done,failed,forms,lastOf,Microsoft,minute,no,setTables,standing,stopped,upTo} from './limits-tables-run.test.mjs'
+import {busy,done,failed,forms,lastOf,Microsoft,minute,no,setTables,standing,stopped,taken,upTo,whileClosing} from './limits-tables-run.test.mjs'
 
 const fresh=(form,states,more)=>standing(new Microsoft({form}),states,more)
 // Nothing of the test is left at Microsoft, every row is marked, the journal is closed, and nothing is owed.
@@ -36,23 +36,49 @@ test('R2 each delete goes after its own list and who is signed in, and its thing
   assert.deepEqual(m.trail.slice(0,2),['WhoAmI','RetrieveCurrentOrganization'],'the two answers first')
   assert.ok(!m.trail.includes('systemusers')&&!m.trail.some(name=>/Columns|columnList|linkList|organisation/.test(name)),'a removal has three lists')
 })
-test('R3 a doubled name: both go, each once',async()=>{
-  for(const known of [false,true]) {
-    const m=fresh('whole',upTo(8)),two=m.put(4)
-    if(known) m.raw.put('tables',{...m.journal,stages:m.journal.stages.with(3,{...m.stage(4),ids:[...m.stage(4).ids,two.id]})})
-    const x=await m.run('remove')
-    assert.deepEqual([x.said,x.sent],[done,[4,4,5,3,2,1]])
-    assert.equal(new Set(m.arrived.map(y=>y.id)).size,6)
-    assert.equal(m.ledger.length,6,'the second has its row too')
+// What is not ours still stands there, never asked to go, and no word of the test's own record names it; and he is told.
+function left(m,theirs,x,n) {
+  assert.ok(!m.arrived.some(y=>y.id===theirs.id),'never asked to go: '+n)
+  assert.equal(theirs.until,undefined)
+  assert.ok(!JSON.stringify([m.journal,m.ledger]).includes(theirs.id),'in no record: '+n)
+  assert.equal(x.told.filter(y=>y==='there, and not ours '+n).length,1,'told once: '+n)
+}
+test('R3 two ids of one name on record: both go, each once',async()=>{
+  const m=fresh('whole',upTo(8)),two=m.put(4)
+  m.raw.put('tables',{...m.journal,stages:m.journal.stages.with(3,{...m.stage(4),ids:[...m.stage(4).ids,two.id]})})
+  const x=await m.run('remove')
+  assert.deepEqual([x.said,x.sent,x.told],[done,[4,4,5,3,2,1],[]])
+  assert.equal(new Set(m.arrived.map(y=>y.id)).size,6)
+  assert.equal(m.ledger.length,6,'the second has its row too')
+  cleared(m)
+})
+test('R3a a name of which one id is on record, and that shows another: ours goes, the other is left and told, there from the start or later',async()=>{
+  for(const n of [1,3,4,5]) for(const from of [0,5*minute]) {
+    const m=fresh('whole',{...upTo(5),6:['sent',from?2:30]}),theirs=m.put(n,{stranger:true,from:from&&m.now+from}),x=await m.run('remove')
+    assert.deepEqual([x.said,x.sent,m.ledger.length],[done,[4,5,3,2,1],5],n+' '+from)
+    left(m,theirs,x,n)
     cleared(m)
   }
+  // The same once ours was cleared by hand, and with the second list; a solution in the way of our publisher is told first.
+  for(const form of forms) for(const n of [1,2,3,4,5]) {
+    const m=fresh(form,upTo(lastOf(form),3*24*60)),{name}=m.step(n)
+    m.things=m.things.filter(x=>x.name!==name&&x.table!==name)
+    const theirs=m.put(n,{stranger:true}),x=await m.run('remove')
+    assert.deepEqual([x.said,x.sent],n===2?[failed('ROUTE_NO_SWITCH'),[4,5,3,1]]:[done,[4,5,3,2,1].filter(k=>k!==n)],form+' '+n)
+    if(n===2) assert.deepEqual(x.told,['there, and not ours 2','delete refused 1'])
+    left(m,theirs,x,n)
+    if(n!==2) cleared(m)
+  }
 })
-test('R3a a second one of a name that lands while the run waits: found when its turn comes, and both go',async()=>{
-  const m=fresh('whole',{...upTo(5),6:['sent',2]})
-  m.put(4,{from:m.now+5*minute})
+test('R3c ours was made two minutes ago and is not listed yet, and another stands under its name: it waits for ours',async()=>{
+  const m=fresh('whole',{...upTo(4),5:['made',2]}),[own]=m.stage(5).ids
+  m.things=m.things.filter(x=>x.id!==own)
+  const theirs=m.put(5,{stranger:true})
+  m.put(5,{id:own,from:m.now+5*minute})
   const x=await m.run('remove')
-  assert.deepEqual([x.said,x.sent],[done,[4,4,5,3,2,1]])
-  assert.equal(m.ledger.length,6)
+  assert.deepEqual([x.said,x.sent],[done,[4,5,3,2,1]])
+  assert.ok(m.arrived.some(y=>y.id===own))
+  left(m,theirs,x,5)
   cleared(m)
 })
 test('R3b a made thing with no row, gone by hand since: its row is written, marked, and the journal closes',async()=>{
@@ -121,7 +147,7 @@ test('R7 a sent step under 10 minutes old: the window waits, reading, and then s
   }
   // Never sent back, only waited for: a step refused or made that does not show yet.
   for(const state of ['refused','made']) {
-    const m=fresh('whole',{...upTo(4),5:[state,2]}),begins=m.now
+    const m=fresh('whole',{...upTo(4),5:[state,2,false,state==='refused']}),begins=m.now
     m.things=m.things.filter(x=>x.name!=='talon_event')
     m.put(5,{from:begins+5*minute,...(state==='made'?{id:m.stage(5).ids.at(0)}:{})})
     const x=await m.run('remove')
@@ -144,7 +170,7 @@ test('R8 a refusal stops the run; nothing is sent twice in it, and the next one 
   const m=fresh('whole',upTo(1)),x=await m.run('remove',{at:{step:()=>({status:403,code:'someone@example.invalid'})}})
   assert.equal(x.notes[0].code,null)
 })
-test('R9 a thing of our name that the journal never sent is never deleted',async()=>{
+test('R9 a thing of our name that the journal never sent is never deleted, and it is told',async()=>{
   for(const n of [1,2,3,4,5]) {
     const m=fresh('whole',upTo(n-1)),theirs=m.put(n,{stranger:true}),x=await m.run('remove')
     // A stranger's solution of our publisher, or his table, may hold ours: then Microsoft refuses, and that is told.
@@ -152,6 +178,46 @@ test('R9 a thing of our name that the journal never sent is never deleted',async
     assert.ok(!x.sent.includes(n))
     assert.equal(theirs.until,undefined)
     assert.deepEqual(x.said,n===2?failed('ROUTE_NO_SWITCH'):done)
+    left(m,theirs,x,n)
+  }
+})
+test('R9a a step refused at its only sending is not ours, whatever stands under its name later: it is left, and told',async()=>{
+  for(const form of forms) for(const n of [1,2,3,4,5]) for(const ago of [2,24*60]) {
+    const m=fresh(form,{...upTo(n-1,ago+1),[n]:['refused',ago]}),theirs=m.put(n,{stranger:true}),x=await m.run('remove'),why=[form,n,ago].join(' ')
+    assert.deepEqual([x.said,x.sent],[n===2?failed('ROUTE_NO_SWITCH'):done,[4,5,3,2,1].filter(k=>k<n)],why)
+    left(m,theirs,x,n)
+    assert.equal(m.stage(n).state,'refused',why)
+    if(n!==2) cleared(m,why)
+  }
+  // Nothing there: nothing to tell, and nothing to wait for.
+  const m=fresh('whole',{...upTo(2,3),3:['refused',2]}),x=await m.run('remove')
+  assert.deepEqual([x.said,x.sent,x.told,m.waits],[done,[2,1],[],0])
+  cleared(m)
+})
+test('R9b the same through the making itself: refused, or refused and there; what stands there a day later is left',async()=>{
+  for(const at of ['later','at once']) {
+    const m=new Microsoft()
+    let theirs
+    const x=await m.run('make',{at:{step:n=>{
+      if(n!==3) return
+      if(at==='later') return {status:400,code:no}
+      theirs=m.put(3,{stranger:true,from:Date.now()})
+    }}})
+    assert.deepEqual([x.said,x.told],[failed('ROUTE_NO_SWITCH'),[at==='later'?'refused 3':'refused, and there 3']],'control')
+    theirs??=m.put(3,{stranger:true,from:m.now+24*60*minute})
+    const y=await m.run('remove',{later:24*60*minute+minute})
+    assert.deepEqual([y.said,y.sent],[done,[2,1]])
+    left(m,theirs,y,3)
+    cleared(m)
+  }
+})
+test('R9c a name that is not ours is read as well as the others: a list that says nothing stops the run, and the word again ends it',async()=>{
+  for(const states of [upTo(2),{...upTo(2),3:['refused',30]}]) {
+    const m=fresh('whole',states),x=await m.run('remove',{at:{read:name=>name==='tableList'?500:undefined}})
+    assert.deepEqual([x.said,x.sent,tablesStand(m.w.store)],[stopped('FORM'),[],true])
+    const next=await m.run('remove')
+    assert.deepEqual([next.said,next.sent],[done,[2,1]])
+    cleared(m)
   }
 })
 test('R10 it opens and ends DONE after a changed list of users, a new solution of Microsoft’s, his mark’s end, another list in his mark, and with no binding',async()=>{
@@ -236,7 +302,7 @@ test('R16a he closes the window while a delete is out: one line, the journal sta
 })
 test('R17 a thing refused as a double because its first sending landed late: found, recorded, removed',async()=>{
   for(const n of [1,2,3,4,5]) {
-    const m=fresh('whole',{...upTo(n-1),[n]:['refused',30,true]}),x=await m.run('remove')
+    const m=fresh('whole',{...upTo(n-1),[n]:['refused',30,true,true]}),x=await m.run('remove')
     assert.deepEqual([x.said,x.sent],[done,[4,5,3,2,1].filter(k=>k<=n)],String(n))
     assert.equal(m.stage(n).state,'made')
     assert.ok(m.ledger.some(y=>y.id===m.stage(n).ids.at(0)&&y.removed))
@@ -306,6 +372,23 @@ test('R21 a stop that trips while the window closes: not DONE, the journal stand
   const next=await m.run('remove')
   assert.deepEqual([next.said,next.sent],[done,[]])
   cleared(m)
+})
+test('R21a his mark is taken back, or his private file changes, while the window closes: no DONE, the journal stands, and the word again closes it with nothing sent twice',async()=>{
+  for(const [name,take] of [...taken,['nothing',()=>()=>{}]]) {
+    const m=fresh('whole',upTo(8))
+    let back
+    const x=await m.run('remove',{at:whileClosing(m,()=>m.arrived.length===5,()=>{back=take(m)})})
+    assert.ok(back,'control: it was done as the window closed')
+    if(name==='nothing') {
+      assert.deepEqual(x.said,done,'control')
+      continue
+    }
+    assert.deepEqual([x.said,x.exit,x.sent,m.journal.closed],[stopped('FIRST_LOOK_CHANGED'),1,[4,5,3,2,1],null],name)
+    back()
+    const next=await m.run('remove')
+    assert.deepEqual([next.said,next.sent,m.arrived.length],[done,[],5],name)
+    cleared(m)
+  }
 })
 test('R22 another writer of the journal or the ledger stops it before anything more is sent',async()=>{
   for(const [key,change] of [['tables',j=>({...j,opened:moment(0)})],['ledger',l=>[...l,{kind:'tools',id:id(60),name:'x',operation:'prepare'}]]])

@@ -165,7 +165,7 @@ Approved entries renewed: the three the table names for part 3. Every new check 
 
 **Parts 5 and 6, `tables remove` and `tables make`.** New: the `limits-tables-run…` files. Program: `limits-live.mjs`, `limits-local.mjs`.
 1. Codes the design does not name: under 15 minutes `STOPPED INTERRUPTED`; an answer not known, or busy once `STOPPED SENT_UNCONFIRMED`; busy twice `STOPPED ROUTE_NO_SWITCH`; a busy delete `STOPPED REMOVAL_INTERRUPTED`; a read not known `STOPPED FORM`; a made thing that is gone `FAILED TABLE_MISMATCH`, nothing sent.
-2. Refused, and there, on a first sending: not taken as ours. **A later `tables remove` does take it** (the design's section 5): something a stranger made under our name in those seconds would go too.
+2. Refused, and there, on a first sending: not taken as ours. Nor does a later `tables remove` take it, however long after (D4538; as first built it did, whenever the thing appeared).
 3. A 204 that names no id: the list's id is taken. The removal closes the journal last. The lock is held until the window has closed.
 4. An allowed tables word no longer ends `AWAITS_DESIGN` before a window: it opens one, for A, nothing written before it (`limits-tables-record`, K6, K8 to K10 changed so).
 5. Nothing blocks a third `tables make` after "busy twice": that rests on the agent. He sees nothing on screen during a long wait.
@@ -175,3 +175,18 @@ Approved entries renewed: the three the table names for part 3. Every new check 
 **The tables' set names** (`talon_days`, `talon_items`, `talon_events`) are named by us when a table is made and read back ("set name"): Microsoft makes the plural itself otherwise, and says not to rely on how. P18 in `limits-tables-run-make` used to end `DONE` with a strange set name; it now expects `TABLE_MISMATCH`.
 
 **Run on all of it:** the whole folder, 24 Dec, 168 files: every one clean but P18, corrected after. Take-outs: 72 (part 4), 119 (parts 5 and 6), 11 and 3 (the rehearsal and its mend), each seen red but two of part 4's, which the whole match of the request catches. Owed: `docs/file-map.md` names none of the new test files yet, because this folder does not hold it: with the bringing in of `main`.
+
+## Mended after the first two readers (chat 580, 24 Dec 26, his yes: D4538)
+
+The findings, with their proofs: `D:/raptor-work/580/reads/tables/out/security.md` (S1, E1) and `fable.md` (F1, F2, F4, F5).
+1. **Only what is ours is recorded, built on or deleted (S1, F2).** The rule: the design's section 5. A step sent a second time says so in the journal (`again`), so that a refusal of the second is not taken for one of the first. A thing under our name that is not ours is left, and the note says "there, and not ours" with its step; so the removal now reads all five names, those never sent too. The making follows the same rule: at a step's only sending it records the id its answer names and no other, and a second thing beside an id on record stops it (`FAILED TARGET`). P10 used to record both and clear both; that holds now only of a step sent twice.
+2. **A making is refused only by an answer with Microsoft's own code** (`0x` and eight digits). A bare 400, 403, 404, 405 or 412 leaves the step "sent". A delete is judged as before: its list is read again before anything is said of it.
+3. **Nothing leaves a stop that has tripped (F1).** The door asks before "sent" is written; the route holds a listed step once the trip is marked or the stop's line is lost with its tab still there. Reads and sign-ins are as they were. Approved entries renewed: `browserSource` and `createGuard / route`, no other.
+4. **His approvals and his file are looked at once more after the window has closed (E1, F4),** before a removal closes its journal and before `DONE`: `STOPPED FIRST_LOOK_CHANGED`. The same word again ends `DONE` and sends nothing twice.
+5. **A step sent before and now refused stays "sent", with that answer, until its name is read (F5).** Not known: `STOPPED FORM`; the next making finds it made, or, 10 minutes on, refused. It is never sent again (D4100).
+
+**What stays open.**
+- After a lost answer only the name can tell, so the agent looks at the tables with him before a removal is then used. Nobody makes anything under these names by hand while a journal stands.
+- The note can say `OK` while the line gives the reason, if the stop trips during the closing, as `bind` and `signin` do (F3).
+- The two gaps of the rehearsal above, left as they are: a trip while the window is opening, and the full 5 minutes when only the reads' tab is closed.
+- `journalMove` still knows the move that gives a made step one id more. No run asks for it.

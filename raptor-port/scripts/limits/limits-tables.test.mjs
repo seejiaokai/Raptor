@@ -154,16 +154,20 @@ test('T3 what an answer to a making means, in both lists',()=>{
     for(const s of [400,403,405,412]) assert.equal(shapes.answerOf(n,s,'0x80040203'),'refused',n+' '+s)
     for(const s of [undefined,null,0,200,201,301,401,408,409,429,500,502,503,504]) assert.equal(shapes.answerOf(n,s),'not known',n+' '+s)
   }
-  for(const n of [1,2,3,4,5]) assert.equal(shapes.answerOf(n,404),'refused')
-  for(const n of [6,7,8,23,26]) assert.equal(shapes.answerOf(n,404),'not known')
+  for(const n of [1,2,3,4,5]) assert.equal(shapes.answerOf(n,404,'0x80060888'),'refused')
+  for(const n of [6,7,8,23,26]) assert.equal(shapes.answerOf(n,404,'0x80060888'),'not known')
 })
-test('T3 busy: Microsoft’s seven codes, in either letter case, whatever the status; any other code is a refusal',()=>{
+test('T3 busy: Microsoft’s seven codes, in either letter case, whatever the status; any other code of Microsoft’s own form is a refusal',()=>{
   for(const code of ['0x8004F061','0x8004F062','0x8004F063','0x8004F064','0x8004F067','0x80090412','0x80071154'])
     for(const c of [code,code.toLowerCase(),code.toUpperCase()]) for(const s of [400,412,429,500]) for(const n of [1,8,26,'delete'])
       assert.equal(shapes.answerOf(n,s,c),'busy',[n,s,c].join(' '))
-  for(const c of [undefined,null,'',0,'0x8004F066','0x80071151','0x8004F0610',' 0x8004F061',['0x8004F061']])
-    assert.equal(shapes.answerOf(3,400,c),'refused',String(c))
+  for(const c of ['0x8004F066','0x80071151','0x8004f066']) assert.equal(shapes.answerOf(3,400,c),'refused',c)
   assert.equal(shapes.answerOf(3,204,'0x8004F061'),'accepted')
+})
+// D4538. Something between his PC and the database can say 400 or 403 as well. Only Microsoft's own form says that nothing was made.
+test('T3a a making refused without Microsoft’s own code is not known, whatever its number',()=>{
+  for(const n of [1,3,5,6,8,26]) for(const s of [400,403,405,412,404]) for(const c of [undefined,null,'',0,'0x8004F0610','x0x8004F066',' 0x8004F066','0x8004F06','BadRequest',['0x8004F066'],{}])
+    assert.equal(shapes.answerOf(n,s,c),'not known',[n,s,String(c)].join(' '))
 })
 test('T3 a delete: a 404 is not known, the list decides',()=>{
   assert.equal(shapes.answerOf('delete',204),'accepted')

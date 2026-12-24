@@ -33,6 +33,9 @@ const hook=registerHooks({load(u,c,next) {
 }})
 const browser=globalThis.stepsBrowser=await chromium.launch({args:[...profileOptions().args,'--disable-background-networking',
   '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
+// The browser's own way to open a line to a tab, kept from before any stop is attached: the stop locks the window's own.
+const spare=await browser.newContext(),openLine=spare.newCDPSession
+await spare.close()
 after(()=>browser.close())
 const {setup,exchange,reads}=await import(file.href).finally(()=>hook.deregister())
 
@@ -421,9 +424,9 @@ test('S11 every answer comes back as its number, Microsoft’s code of a refusal
     ['a 200',{status:200,body:{}},[200,undefined,undefined],'not known'],
     ['a refusal with an id',{status:400,headers:{[name]:root+'x('+id(61)+')'},body:code('0x80040203')},[400,'0x80040203',undefined],'refused'],
     ['busy',{status:400,body:code(busy)},[400,busy,undefined],'busy'],['busy, by a 503',{status:503,body:code('0x8004F061')},[503,'0x8004F061',undefined],'busy'],
-    ['refused, no code',{status:400,body:{}},[400,undefined,undefined],'refused'],['a code that is no text',{status:400,body:code(7)},[400,undefined,undefined],'refused'],
-    ['no JSON',{status:403,body:'<html>'},[403,undefined,undefined],'refused'],['nothing at all',{status:405},[405,undefined,undefined],'refused'],
-    ['null',{status:412,body:'null'},[412,undefined,undefined],'refused'],['404',{status:404,body:code('0x80060888')},[404,'0x80060888',undefined],'refused'],
+    ['refused, no code',{status:400,body:{}},[400,undefined,undefined],'not known'],['a code that is no text',{status:400,body:code(7)},[400,undefined,undefined],'not known'],
+    ['no JSON',{status:403,body:'<html>'},[403,undefined,undefined],'not known'],['nothing at all',{status:405},[405,undefined,undefined],'not known'],
+    ['null',{status:412,body:'null'},[412,undefined,undefined],'not known'],['404',{status:404,body:code('0x80060888')},[404,'0x80060888',undefined],'refused'],
     ['401',{status:401,body:{}},[401,undefined,undefined],'not known'],['429',{status:429,body:{}},[429,undefined,undefined],'not known'],
     ['500',{status:500,body:'broken'},[500,undefined,undefined],'not known'],['a redirect',{status:302,headers:{location:'https://signin.invalid/authorize'}},[302,undefined,undefined],'not known'],
     ['a redirect to itself',{status:307,headers:{location:root+'EntityDefinitions'}},[307,undefined,undefined],'not known']]
@@ -743,6 +746,78 @@ test('S22 the stop trips while an instruction is out: the door says so; he close
   },{journal:journalAt(3)})
   assert.deepEqual(await before.run(),['STOPPED INTERRUPTED'])
   assert.deepEqual([code,before.sent().length],['INTERRUPTED',0])
+})
+// A third tab whose first page never comes: only the stop's own line hears of it, and the trip is marked with the window open.
+const thirdTab=page=>page.evaluate(()=>{window.open('data:text/html,hi','_blank','noopener')})
+const tripped=async s=>{
+  for(let i=0;i<200&&!s.g.failed();i++) await new Promise(done=>setTimeout(done,25))
+  return s.g.failed()
+}
+test('S24 once the stop has tripped by its mark no instruction leaves: before the door is asked, nothing is written either; after it, the request is held',limit,async t=>{
+  for(const part of ['make','remove']) for(const when of ['never','before','after']) {
+    const why=part+', '+when,journal=journalAt(part==='make'?3:9)
+    let marked,code,on
+    const s=await ready(t,part,async({ask,read,door,page,onFile,s})=>{
+      const step=()=>codeOf(door.tableStep(part==='make'?{n:3,absentAt:Date.now()}:{n:3,id:itemId(3)}))
+      await ask('WhoAmI')
+      await read()
+      await ask('WhoAmI')
+      if(when==='before') {
+        await thirdTab(s.page)
+        marked=await tripped(s)
+        code=await step()
+      } else {
+        // The page is slow to ask: the door has looked, "sent" is written, and only then the stop trips.
+        await swap(page(),'(given,real)=>new Promise(done=>setTimeout(done,1500)).then(()=>real(...given))')
+        const going=step()
+        if(when==='after') {
+          await thirdTab(s.page)
+          marked=await tripped(s)
+          assert.equal(s.sent().length,0,'control: it had not left yet')
+        }
+        code=await going
+      }
+      on=onFile()
+    },{journal})
+    const lines=await s.run()
+    if(when==='never') {
+      assert.deepEqual([lines,code,s.sent().length],[['DONE'],'passed',1],'control: '+why)
+      continue
+    }
+    assert.deepEqual([marked,lines[0]],['UNROUTED','FAILED UNROUTED'],'control: '+why)
+    assert.deepEqual([code,s.sent().length],['FAILED UNROUTED',0],why)
+    if(part==='remove'||when==='before') assert.deepEqual(on,journal,'as it was: '+why)
+    else assert.equal(on.stages[2].state,'sent',why)
+  }
+})
+test('S25 the stop’s own line is lost after the door has looked: with the tab still there the instruction is held, gone with its tab it is not',limit,async t=>{
+  for(const part of ['make','remove']) for(const lost of ['no','the line','the tab']) {
+    const lines=[],{newContext}=browser,why=part+', '+lost
+    const mocked=t.mock.method(browser,'newContext',async options=>{
+      const context=await newContext.call(browser,options)
+      // A second line, asked for once the first is lost, neither comes nor is refused: only the loss itself is known.
+      context.newCDPSession=async tab=>{
+        if(lines.length) return new Promise(()=>{})
+        lines.push(await openLine.call(context,tab))
+        return lines[0]
+      }
+      return context
+    })
+    let code,held
+    const s=await ready(t,part,async({ask,door,page,s})=>{
+      await ask('WhoAmI')
+      await swap(page(),'(given,real)=>new Promise(done=>setTimeout(done,1000)).then(()=>real(...given))')
+      const going=codeOf(door.tableStep(part==='make'?{n:3,absentAt:Date.now()}:{n:3,id:itemId(3)}))
+      if(lost==='the line') await lines[0].detach()
+      if(lost==='the tab') await s.page.close()
+      held=[s.g.failed(),s.sent().length]
+      code=await going
+    },{journal:journalAt(part==='make'?3:9)})
+    const [line]=await s.run()
+    mocked.mock.restore()
+    assert.deepEqual([lines.length,held],[1,[undefined,0]],'control: '+why)
+    assert.deepEqual([line,code,s.sent().length],lost==='the line'?['FAILED UNROUTED','FAILED UNROUTED',0]:['DONE','passed',1],why)
+  }
 })
 test('S23 only the instruction’s own end is told as its answer: a request of the sign-in that fails meanwhile is not, and an approval that changes meanwhile stops it',limit,async t=>{
   let hanging,got

@@ -1059,6 +1059,9 @@ function createGuard(io,letter,policy) {
       if(policy) {
         need(!readingOnly||method==='GET'&&!personal,'READINGS_ONLY')
         const info=policy.check(req,personal)
+        // D4538. Nothing leaves a stop that has tripped, though its window still stands, or that has lost its line: a
+        // listed instruction is held here, at the last moment before it is sent.
+        if(info.step) need(!failure&&!(deaf&&!tab.isClosed()),'UNROUTED')
         event.approved=true
         event.fetched=true
         // D4351. In the first look's step a request sent to a listed sign-in server is not waited for. DONE rests on

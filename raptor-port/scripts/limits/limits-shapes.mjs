@@ -353,10 +353,13 @@ export function tableRequest(name,slots,url,next) {
 // Microsoft's page of error codes: another change is running at this moment. The last one does not say that nothing was started.
 const busyCodes=new Set(['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412','0x80071154'])
 // 'accepted', 'refused', 'not known' or 'busy' (not known, and noted). n is a step's number, or 'delete'.
+// D4538. A making is refused only by an answer that carries Microsoft's own code: a bare number may come from something
+// between, and says nothing of what was made. A delete needs no such care: its list is read again before anything is said of it.
 export function answerOf(n,status,code) {
   need(n==='delete'||Number.isInteger(n)&&n>=1&&n<=26,'NO_SHAPE')
   if(status===204) return 'accepted'
   if(typeof code==='string'&&busyCodes.has(code.toLowerCase())) return 'busy'
+  if(n!=='delete'&&!(typeof code==='string'&&/^0x[a-f0-9]{8}$/i.test(code))) return 'not known'
   return [400,403,405,412].includes(status)||status===404&&n<=5?'refused':'not known'
 }
 export function madeId(header) {

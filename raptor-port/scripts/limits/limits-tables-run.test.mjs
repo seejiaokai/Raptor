@@ -199,17 +199,42 @@ export class Microsoft {
 }
 export const done=['DONE OK A 0 results/'],stopped=code=>['STOPPED '+code+' A 0 results/'],failed=code=>['FAILED '+code+' A 0 results/']
 // A journal written by hand: `states` holds [state, minutes since its sending] of each step that is not "not sent". A
-// thing is there for each made one. `lands` puts the thing of a sent or refused one there as well.
+// thing is there for each made one. `lands` puts the thing of a sent or refused one there as well, and `again` says that
+// its last sending was not its first.
 export function standing(m,states={},{ledger=true,at=m.now}={}) {
   const stages=tableSteps(admin,m.form).map(({n,kind,name})=>{
-    const [state='not sent',ago,lands]=states[n]??[],sentAt=ago===undefined?null:moment(at-ago*minute)
+    const [state='not sent',ago,lands,again]=states[n]??[],sentAt=ago===undefined?null:moment(at-ago*minute)
     const x=state==='made'||lands?m.put(n):undefined,ids=state==='made'?[x.id]:[]
     if(ledger&&ids.length&&n<6) m.raw.put('ledger',[...m.ledger,{kind,id:x.id,name,operation:'make tables'}])
-    return {n,state,absentAt:sentAt,sentAt,ids,answer:state==='refused'?{status:400,code:no}:null}
+    return {n,state,absentAt:sentAt,sentAt,ids,answer:state==='refused'?{status:400,code:no}:null,...(again?{again}:{})}
   })
   m.raw.put('tables',{list:listMark(m.form),destination:place,admin,opened:moment(at-60*minute),stages,closed:null})
   return m
 }
+// What a run asks from the moment that its window is told to close: its last look at his approvals is behind it. `act` is
+// done then, once, if `when` says that the run has come so far.
+export const whileClosing=(m,when,act)=>{
+  let armed=false
+  return {read() {
+    if(armed||!when()) return
+    armed=true
+    const {close}=m.s.context
+    m.s.context.close=()=>{
+      act()
+      return close()
+    }
+  }}
+}
+// His mark for the tables taken back, and one value of his private file changed; each with the way back.
+export const taken=[['his mark',m=>{
+  const lists=m.raw.get('lists'),{tables:_,...others}=lists
+  m.raw.put('lists',others)
+  return ()=>m.raw.put('lists',lists)
+}],['his private file',m=>{
+  const values=m.w.privateValues,{PA_ADMIN_SIGNIN:was}=values
+  values.PA_ADMIN_SIGNIN='x@'+was.split('@')[1]
+  return ()=>{values.PA_ADMIN_SIGNIN=was}
+}]]
 export const upTo=(n,ago=30)=>Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,['made',ago]]))
 
 if(import.meta.main) {

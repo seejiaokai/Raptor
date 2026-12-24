@@ -96,7 +96,13 @@ test('J6 absent sends a step back only 10 minutes after its sending, and the mom
 test('J7 a step sent back may be sent again, never sooner than 10 minutes after its last sending',()=>{
   const again=gone=>at(4,{...sent,state:'not sent',sentAt:moment(today-gone),answer:{status:400,code:'0x8004f061'}})
   assert.deepEqual(move(again(11*minute),4,'sent',{absentAt:today}).stages.at(3),
-    {n:4,state:'sent',absentAt:moment(today),sentAt:moment(today),ids:[],answer:{status:400,code:'0x8004f061'}},'what it was answered last is kept')
+    {n:4,state:'sent',absentAt:moment(today),sentAt:moment(today),ids:[],answer:{status:400,code:'0x8004f061'},again:true},'what it was answered last is kept')
+  // D4538. That it was sent before stays on the step, whatever it then becomes; a first sending has no such word.
+  const twice=move(again(11*minute),4,'sent',{absentAt:today}),later=today+20*minute
+  const ends=[move(twice,4,'refused',{answer:{status:400,code:'0x80040203'}}),move(twice,4,'made',{ids:[id(61)]}),move(twice,4,'sent',{answer:{status:500}}),
+    move(twice,4,'not sent',{absentAt:later},later)]
+  assert.deepEqual(ends.map(x=>[x.stages.at(3).state,x.stages.at(3).again]),[['refused',true],['made',true],['sent',true],['not sent',true]])
+  assert.equal('again' in move(at(4),4,'sent',{absentAt:today}).stages.at(3),false)
   assert.equal(code(()=>move(again(10*minute-1),4,'sent',{absentAt:today})),'STATE_MISMATCH')
 })
 test('J8 a refusal needs its answer, and an answer that settles nothing leaves the step sent, its moment as it was',()=>{
