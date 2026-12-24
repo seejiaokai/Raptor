@@ -342,8 +342,8 @@ test('Stop sends the fix to the agent, keeps unrelated loss advice, never loops'
 
 for (const empty of [true, false]) test(`Stop never says nothing was lost for ${empty ? 'an empty guide' : 'a deleted guide section'}`, async t => {
   const { write, stop } = repo(t)
-  const { pointerProblems, WHEN_NEEDED } = await import('./docsize-rulings.mjs')
-  const page = `- Open ${WHEN_NEEDED} §Compaction.\n- Open ${WHEN_NEEDED} §Design jobs.\n`
+  const { pointerProblems } = await import('./docsize-rulings.mjs')
+  const page = '## Open its section first\n- A compaction is due → §Compaction.\n- A screen is drawn → §Design jobs.\n'
   const kept = '## Compaction\nKeep this.\n'
   assert.deepEqual(pointerProblems(page, kept + '## Design jobs\nOther guidance.\n'), [])
   const problems = pointerProblems(page, empty ? '' : kept)
@@ -356,7 +356,7 @@ for (const empty of [true, false]) test(`Stop never says nothing was lost for ${
 })
 
 for (const [advice, fix, sorting] of [
-  ['stated nowhere in raptor-port/docs/how-we-work-when-needed.md', /State it there and cite it on the page's line/, true],
+  ['stated nowhere in raptor-port/docs/how-we-work-when-needed.md', /State it there, not on the page \(D4500\)/, true],
   ['has no line on how-we-work.md pointing to it', /name each section on the page exactly as the guide's heading/, false],
 ]) test('Stop gives the right fix for ' + advice, t => {
   const { write, stop } = repo(t)
@@ -502,15 +502,18 @@ test('a standing quote clears its page alone and a missing quote is reported', a
   assert.deepEqual((await scan('Something else', { standing })).dead, standing)
 })
 
+/* D4233's own line moved off the page to the when-needed guide on 24 Dec 26 (D4500), so its entry left the check's list; it
+   is passed in here, still proving that a rule naming the words is excused by its quote and the next line is not. */
 test('D4233 describes the words being checked, both before and after this job closes', async () => {
   const general = '.claude/rules/decisions/how-we-work.md'
+  const standing = [{ page: general, quote: 'loaded rule lines about finished jobs that still say "trial", "until", "not built" or "one-off"', reason: 'D4233 names the words the check looks for.' }]
   const rule = 'loaded rule lines about finished jobs that still say "trial", "until", "not built" or "one-off", and `HANDOFF.md` `## Now` blocks whose work is live.'
   const current = "The stale-lines check is not built yet. It may start before the last 13 lines are cleaned up. At each turn's end the document check will list "
   const final = "At each turn's end the document check lists "
   for (const opening of [current, final]) {
     const text = '- ' + opening + rule + ' [D4233].\n- A separate trial [D4233].'
     const { lines } = await scan(text, {
-      pages: new Map([[general, text]]), standing: undefined,
+      pages: new Map([[general, text]]), standing,
       rows: ['| D4233 | 18 Dec 26 | His words | The check | filed as [STALE-LINES-CHECK] |'],
       archived: new Set(['STALE-LINES-CHECK']),
     })

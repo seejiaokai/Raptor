@@ -42,7 +42,7 @@ A ruling stated mid-task can feel handled once the work is done. The lapse is mi
   `engine-rules.md`, `ui-contracts.md`, the standing order, the area file, or `raptor-port/CLAUDE.md` if every task
   needs it (`doc-structure.md`).
 - **Never `OUTSTANDING.md` alone:** the backlog is where finished work leaves from, so a ruling homed only there is one
-  archive pass from lost (D29 rule 2, D137) — a look-only design choice aside, next.
+  archive pass from lost (D29 rule 2, D137, D4502) — a look-only design choice aside, next.
 - **A look-only design choice stays off the pages** (D3241, D3243, D4065). Record how one screen looks for one job —
   a size, a place, a word, a count — with its number in the backlog item and any plan. Start the full row's last cell
   with `Look only: [ITEM-ID]`.
@@ -77,7 +77,7 @@ ruling:
 3. **The lists.** Add the ruling to every list it belongs in that does not carry it (the permissions table, a register).
 
 The new row's "Where it lives now" names what was fixed and what was filed. A change inside `raptor-port/src` still never
-trims a document (D29, D137) — a correction is not a trim.
+trims a document, How we work and its guide aside (D29, D137, D4502) — a correction is not a trim.
 
 ## If you notice a ruling you never recorded
 
