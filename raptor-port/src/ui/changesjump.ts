@@ -23,14 +23,14 @@ function partsNow(iid: string, man: string, filings: Filings, seen: Set<string> 
   const rec: any = (INPUTS as any[]).find((x: any) => x && String(x.iid || '') === iid)
   if (rec && holds(rec, man)) return [rec]
   const out = new Set<any>()
-  for (const [step, kind] of filings.moved.get(two(iid, man)) || []) for (const r of filings.filed.get(two(step, man)) || []) {
-    if (what(r) !== kind) continue
+  for (const [step, was] of filings.moved.get(two(iid, man)) || []) for (const r of filings.filed.get(two(step, man)) || []) {
+    if (what(r) !== was) continue
     for (const id of r.iids || (r.iid ? [r.iid] : [])) if (id !== iid) for (const x of partsNow(id, man, filings, seen)) out.add(x)
   }
   return [...out]
 }
 /* THE HISTORY SORTED ONCE FOR IT, not walked for every line. `moved`: an input and a person → each step that put them in or
-   took them out, with the kind the input had then. `filed`: a step and a person → the lines of what it filed (or deleted)
+   took them out, with the kind and title the input had then. `filed`: a step and a person → the lines of what it filed (or deleted)
    under them. */
 type Filings = { moved: Map<string, Map<string, string>>; filed: Map<string, ELogRow[]> }
 const two = (a: string, b: string) => `${a}␟${b}`

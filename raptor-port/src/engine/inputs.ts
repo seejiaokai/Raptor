@@ -366,8 +366,8 @@ export function inpDetailKey(inp:any):string{
    that one person's. Their list of one is written out: a face keeps the record's whole `people`, and a record cut out of a
    shared input keeps the shared one's old `person`, so neither says alone whose row it is. "Information only" is left out:
    only the Ground Programme's row draws it, so put on there and the input back under Unavailable, this row reads as before
-   (his D4498). And a run of blanks in the remark (spaces, tabs, non-breaking spaces) reads here as one space, as it does on
-   the schedule. Both stay in the key above, which the day's count and the signatures read. */
+   (his D4498). And a run of blanks in the remark (spaces, tabs, non-breaking spaces) reads here as one space, as the
+   week and the issued day print it. Both stay in the key above, which the day's count and the signatures read. */
 export const unavRowKey=(rec:any,person:any):string=>
   inpDetailKey({...rec,info:false,remarks:String(rec.remarks||'').replace(/[ \t\u00a0]+/g,' '),people:[{p:person}]});
 /* …and every row a set of records puts under Unavailable, each key with HOW MANY rows read so: two rows of one person may

@@ -281,7 +281,7 @@ describe('a remark that differs only by blanks marks no row, though the day coun
     const rowMarks = (root: Element | null) => Array.from(root!.querySelectorAll('[data-inprow]')).map(markOf)
     expect(week()!.textContent, 'the words are on the row').toContain(words)
     for (const [n, face] of WORK) expect(rowMarks(face()), n).toEqual(rowMarks(face()).map(() => '-'))
-    expect(rowMarks(week()).length, 'all four rows and no fewer').toBeGreaterThanOrEqual(4)
+    for (const [n, face] of [...WORK, ...FACES]) expect(rowMarks(face()).length, `${n}: all four rows and no fewer`).toBeGreaterThanOrEqual(4)
     publishAL(WED, 1)
     for (const [n, face] of FACES) expect(rowMarks(face()), `${n}, AL1 out`).toEqual(rowMarks(face()).map(() => '-'))
   })
