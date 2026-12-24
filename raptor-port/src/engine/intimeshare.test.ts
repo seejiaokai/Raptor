@@ -272,16 +272,17 @@ describe('over every line of the lists', () => {
     over((line, fs) => { if (line.includes('\\n')) return; const cut = boxes(line, fs), css = fs.map(f => f.cs), row = line.split(' || ').map(x => intimeFold(x, css)); if (cut.length === row.length) return; const now = told(cut, fs); if (told(row, fs).some((x, i) => x && !now[i])) lost.add(line) })
     expect([...lost].sort()).toEqual([...CUT_SILENT].sort())
   })
-  it('a formation with only a job never takes another formation\'s time where the line gives the wave one, whatever the order (the plan\'s section 19)', () => {
+  /* one test a separator: together 26,460 lines, which ran out of one test's 20 seconds on a slow machine (24 Dec 26) */
+  it.each([', ', '. ', '; ', ' / ', ' - ', '\\n', ' || '])('a formation with only a job never takes another formation\'s time where the line gives the wave one, whatever the order (the plan\'s section 19), its parts joined by "%s"', sp => {
     const WAVES = ['IN TIME 0900', 'ALL IN 0900', '0900H: IN TIME', '0900 IN TIME', 'REPORT 0900', 'IN TIME 0900 + WX/NOTAMS', 'EVERYONE IN BY 0900'], OWN = ['RU 1000', 'RU IN TIME 1000', '1000 RU', 'RU IN AT 1000', 'RU AT 1000', '1000H: RU']
     /* the first seven jobs are read right in every shape but one: VL's job, then "RU AT 1000", then the wave's time. Whatever the job, a man not at his own time is told, but for the
        twelve lines of `quiet`, where RU is in with the wave, early */
     const JOBS = ['VL TO DO WX', 'VL WX/NOTAMS', 'VL TO SET UP BRIEFING ROOM', 'VL LINEUP CARDS', 'VL BRING NVG', 'VL ON OPS DESK', 'VL: NVG', 'WX BY VL', 'VL (WX)', 'VL - WX', 'WX - VL', 'VL BRIEF 1020', 'VL 1020 BRIEF', 'VL (BRIEF 1020)', 'BRIEF 1020 VL'], ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
     const out: string[] = [], silent: string[] = []
-    const quiet = [' / ', ' - '].flatMap(sp => [...['0900H: IN TIME', '0900 IN TIME'].flatMap(w => [['WX BY VL', '1000 RU', w], ['WX BY VL', '1000H: RU', w]]), ...['IN TIME 0900', 'IN TIME 0900 + WX/NOTAMS'].map(w => [w, 'RU IN TIME 1000', 'BRIEF 1020 VL'])].map(x => x.join(sp)))
+    const quiet = [' / ', ' - '].filter(x => x === sp).flatMap(sp => [...['0900H: IN TIME', '0900 IN TIME'].flatMap(w => [['WX BY VL', '1000 RU', w], ['WX BY VL', '1000H: RU', w]]), ...['IN TIME 0900', 'IN TIME 0900 + WX/NOTAMS'].map(w => [w, 'RU IN TIME 1000', 'BRIEF 1020 VL'])].map(x => x.join(sp)))
     /* VL is never handed RU's time, but in these, his name last or in a bracket, or with a brief alone; and always told */
     const handed = (j: string) => /^WX BY VL$|^VL \(WX\)$|BRIEF 1020|1020 BRIEF/.test(j)
-    for (const w of WAVES) for (const o of OWN) for (const j of JOBS) for (const sp of [', ', '. ', '; ', ' / ', ' - ', '\\n', ' || ']) for (const order of ORDERS) {
+    for (const w of WAVES) for (const o of OWN) for (const j of JOBS) for (const order of ORDERS) {
       const line = order.map(k => [w, o, j][k]).join(sp), l = boxes(line, TWO), [vl, ru] = inTimes(l, TWO), is = reportingIssuesForWave(wave(l, TWO)).filter(i => i.code !== 'REPORT_ORDER'), told = (i: number) => is.some(x => x.fails!.includes(i))
       if (vl === 540 && ru === 600) continue
       if (vl === 540 && ru === 540 && !told(1)) silent.push(line)
