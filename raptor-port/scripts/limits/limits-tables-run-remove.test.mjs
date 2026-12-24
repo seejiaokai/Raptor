@@ -289,8 +289,9 @@ test('R15 the window closes, or the stop trips, while it waits: STOPPED or the s
 })
 test('R16 the stop’s own word is passed on as it is: sign-in server, approval, private file, a refused instruction',async()=>{
   for(const code of ['HOSTS_CHANGED','NOT_APPROVED','BASE_CHANGED','FIRST_LOOK_CHANGED','INTERRUPTED','STATE_MISMATCH','TARGET','ACCOUNT','FORM','REQUEST']) {
-    const m=fresh('whole',upTo(8)),{journal,ledger}=m,x=await m.run('remove',{at:{step:()=>({stop:'before',code})}})
-    assert.deepEqual([x.said,x.sent,m.journal,m.ledger],[code==='REQUEST'?failed(code):stopped(code),[],journal,ledger],code)
+    const m=fresh('whole',upTo(8)),{journal,ledger}=m,x=await m.run('remove',{at:{step:()=>({stop:'before',code})}}),{removing,...others}=m.journal
+    // All as it was, but that a delete was about to leave: that is on file before the stop is asked for it.
+    assert.deepEqual([x.said,x.sent,others,m.ledger,typeof removing],[code==='REQUEST'?failed(code):stopped(code),[],journal,ledger,'string'],code)
   }
   const m=fresh('whole',upTo(8)),x=await m.run('remove',{at:{step:()=>({stop:'before',code:'REQUEST',failed:true})}})
   assert.deepEqual([x.said,x.sent],[failed('REQUEST'),[]])
@@ -423,8 +424,11 @@ test('R23 killed at each point, then the word again: DONE, and nothing that is g
   for(let cut=1;cut<=length;cut++) {
     const m=fresh('whole',upTo(8),{ledger:cut%2===0})
     await m.run('remove',{cut})
+    // Its last act closes the journal. Killed only then, nothing is left to clear. (With a row to write there is a point more.)
+    const over=cut===length&&cut%2===0
+    assert.equal(m.journal.closed!==null,over,'cut at '+cut)
     const before=m.arrived.length,x=await m.run('remove')
-    assert.deepEqual(x.said,done,'cut at '+cut+': '+m.points)
+    assert.deepEqual(x.said,over?stopped('NOT_MADE_HERE'):done,'cut at '+cut+': '+m.points)
     assert.equal(m.arrived.length,5,'cut at '+cut)
     assert.ok(before<=5)
     assert.equal(m.ledger.length,5)

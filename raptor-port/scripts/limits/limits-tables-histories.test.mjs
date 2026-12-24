@@ -68,6 +68,8 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
   // Things on record, by their id: which a list has shown; which a run has named as not there, since a list last showed them;
   // which of those counts for the next run; and which this very run asked to go, or any run.
   shown=new Set(); said=new Set(); named=new Set(); asks=new Set(); everAsked=new Set(); held=[]
+  // A removal has asked for a delete, and none has ended DONE since ('perhaps': one was killed, and may have been about to).
+  begun=false
   // `unique`: this Microsoft never holds two things of one name.
   constructor(unique,form='whole') {
     super({form})
@@ -132,6 +134,7 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
     if(earlier.some(x=>x.end==='refused')) this.wrong('sent again after a clear refusal: '+n)
     if(earlier.some(x=>its.at-x.at<10*minute)) this.wrong('sent again within 10 minutes: '+n)
     if(n<6&&this.snap.get(n).length) this.wrong('sent although its name was there: '+n)
+    if(this.begun===true) this.wrong('made something after a removal had asked for a delete: '+n)
     if(earlier.length) this.seen.add('sent again')
     try {
       const reply=await act(order)
@@ -152,6 +155,7 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
     const {n,id}=order,x=this.things.find(y=>y.id===id)
     this.counts()
     for(const those of [this.asks,this.everAsked]) those.add(id)
+    this.begun=true
     if(!x) this.wrong('a delete of nothing: '+n)
     else if(x.stranger||x.by.end!=='named') {
       // No answer named it. So a sending of that step must have ended unclearly, and each vouches for one thing; and he was
@@ -170,6 +174,7 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
   word({detail,step:n,stage}) {
     if(!['make','remove'].includes(stage)) return
     this.words.push({window:this.window,detail,n})
+    if(!n) this.seen.add('word: '+detail)
     if(!n||n>5) return
     this.seen.add('word: '+detail)
     const there=this.snap.get(n)??[],{ids,byName=[]}=this.stage(n),others=there.filter(x=>!ids.includes(x.id))
@@ -201,14 +206,18 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
   judge(part,end) {
     if(this.broken.length) this.wrong('the order of the doors: '+this.broken.splice(0))
     if(!/^(DONE|(STOPPED|FAILED) [A-Z_]+)$/.test(end)) this.wrong('ended by a fault: '+end)
+    if(part==='remove'&&end==='STOPPED KILLED') this.begun||='perhaps'
     if(end!=='DONE') return
     const now=Date.now()
     this.land(Infinity)
+    if(part==='remove') this.begun=false
+    if(this.begun===true) this.wrong('a making DONE after a removal had asked for a delete')
     for(const n of five) {
       // What came while the run went on, after its name was looked at, is the next run's to find.
       const {ids}=this.stage(n),list=this.snap.get(n)??[],last=list.filter(x=>x.from<=this.now||ids.includes(x.id))
       if(part==='make') {
         if(last.length!==1||ids.length!==1||last[0].id!==ids[0]) this.wrong('DONE, and not just the one thing: '+n)
+        else if(last[0].until!==undefined) this.wrong('DONE on a thing that is about to vanish: '+n)
         else if((last[0].stranger||last[0].by.end!=='named')&&!this.says('sent without a clear answer',n)) this.wrong('DONE on a thing that no answer named, untold: '+n)
         continue
       }
@@ -325,7 +334,7 @@ async function history(World,seed) {
     const end=await run('make',false)
     if(end==='DONE') break
     const words=m.words.filter(x=>x.window===m.window),step=words.at(-1)?.n,theirs=among(m.now).some(x=>x.stranger)
-    const reason={'STOPPED ROUTE_NO_SWITCH':()=>m.sent(step).some(x=>x.end==='refused'),'STOPPED EXISTS':()=>theirs,
+    const reason={'STOPPED REMOVAL_INTERRUPTED':()=>m.begun,'STOPPED ROUTE_NO_SWITCH':()=>m.sent(step).some(x=>x.end==='refused'),'STOPPED EXISTS':()=>theirs,
       'FAILED TARGET':()=>theirs||m.under(step,m.now).length>1||m.unclear(step)>0,'FAILED TABLE_MISMATCH':()=>words.some(x=>x.detail==='gone')}[end]
     if(!reason?.()) m.wrong('a calm making stops for nothing: '+end)
     m.now+=pick(1,11)*minute
@@ -373,7 +382,7 @@ if(import.meta.main) {
 const [first,count]=process.argv.slice(2).map(Number)
 if(count) {
   const began=performance.now(),{tried,wrong}=await histories(first,count),kinds=new Map()
-  for(const {bad} of wrong) for(const x of new Set(bad.map(y=>y.replace(/^window \d+: |:? \d$/g,'')))) kinds.set(x,(kinds.get(x)??0)+1)
+  for(const {bad} of wrong) for(const x of new Set(bad.map(y=>y.replace(/^window \d+: |:? \d+$/g,'')))) kinds.set(x,(kinds.get(x)??0)+1)
   console.log([tried+' histories from seed '+first+', '+wrong.length+' wrong, '+Math.round((performance.now()-began)/1000)+' s',
     ...[...kinds].map(([x,n])=>n+' '+x),...wrong.slice(0,3).map(story)].join('\n'))
   process.exitCode=wrong.length?1:0
@@ -399,6 +408,8 @@ test('U2 the judge itself goes red when a part of the rule is taken out of the p
     keepRows(ledger.map(x=>gone.some(id=>its(x,id))?{...x,removed:true}:x))`,`    const first=gone.some(id=>!asked.has(id)&&!ledger.some(x=>its(x,id)&&x.removed&&x.shown))
     keepRows(ledger.map(x=>gone.some(id=>its(x,id))?{...x,removed:true}:x))
     if(first) word()`]],
+    ['made something after a removal had asked for a delete',45,['limits-live.mjs',`    if(removing!==undefined) {`,`    if(false) {`]],
+    ['about to vanish',301217,['limits-live.mjs',`    if(removing!==undefined) {`,`    if(false) {`]],
     ['ours was seen standing',1,['limits-local.mjs',`open:open+1,answer:null`,`open:1,answer:null`]]]) {
     const {tried,wrong}=await histories(first,500,{cuts,until:why})
     assert.ok(tried<500&&wrong.length,why+', without '+cuts[0][1])

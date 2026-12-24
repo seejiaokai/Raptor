@@ -955,13 +955,15 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     save('ledger',next)
     ledger=next
   }
-  // The row that any made thing lacks: one a thing, with its id. And in the row of each thing that a list of its kind, just
-  // read for a name, shows: `shown`, for good, and no longer `removed`. In a making and a removal alike.
+  // The row that any made thing lacks: one a thing, with its id. And in the row of each thing of this journal that a list of
+  // its kind, just read for a name, shows: `shown`, for good, and no longer `removed`. In a making and a removal alike.
+  // Never in the row of an earlier journal's thing: that journal is closed, so nothing would mark the row removed again.
   const register=(kind,all=[])=>{
     const lacking=deletable.flatMap(step=>at(step.n).ids.filter(id=>!ledger.some(x=>x.kind===step.kind&&alike(x.id,id))).map(id=>
       ({kind:step.kind,id,name:step.name,operation:'make tables'})))
+    const seen=deletable.filter(step=>step.kind===kind).flatMap(step=>at(step.n).ids).filter(id=>all.includes(id))
     keepRows([...ledger,...lacking].map(x=>{
-      if(x.kind!==kind||!all.some(id=>alike(x.id,id))) return x
+      if(x.kind!==kind||!seen.some(id=>alike(x.id,id))) return x
       const {removed:_,...others}=x
       return {...others,shown:true}
     }))
@@ -1065,6 +1067,9 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     // Nothing leaves once his sign-in tab is closed or the stop has tripped, even if the reads' own tab still answers.
     alive()
     hold()
+    // A delete may still be under way long after its window has closed. So before one can leave, the journal says that a
+    // removal has begun. From then on nothing more is made under it (command, makeTables): only DONE of a removal closes it.
+    if(order.absentAt===undefined) keep({...journal,removing:new Date(Date.now()).toISOString()})
     const before=Date.now()
     let reply
     try {reply=await tableStep(order)} catch(error) {
@@ -1091,9 +1096,14 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
   const list=tableSteps(admin,form).map(({n,kind,name,table})=>({n,kind,name,table})),last=list.length
   const standing=tablesStand(store)
   if(standing) {
-    const {list:its,destination:place,admin:whose,stages}=soundJournal(bench.journal())
+    const {list:its,destination:place,admin:whose,stages,removing}=soundJournal(bench.journal())
     need(its===listMark(form)&&stages.length===last,'NOT_APPROVED','A')
     need(equal(place,destination)&&alike(whose,admin),'BINDING_MISMATCH','A')
+    // Asked before the window too (command). Here it is asked under the lock, of the journal that this run goes on from.
+    if(removing!==undefined) {
+      say('removal begun')
+      throw new Refusal('REMOVAL_INTERRUPTED','A')
+    }
   }
   await bench.signedIn(destination,admin)
   // One of the ten reads as a whole list, or the run ends.
@@ -1587,6 +1597,11 @@ async function command(argv) {
     const disk=diskInputs(store)
     let values,binding,again,counts,cell,began
     const asked=practice?{word:op,part,letter:a}:{word:op,letter:a}
+    // D4526. A refusal before any window whose code alone does not say why: a note tells it.
+    const noted=(code,detail)=>{
+      const at=new Date(Date.now()).toISOString()
+      store.put('looks:'+fingerprint([at,Math.random()]),[{letter:a,stage:'start',code,detail,at}])
+    }
     const word=mayLook(practice?op+' '+part:op,a,{
       mark() {
         if(practice) return Boolean(tablesMark(marks,asked,Date.now()))
@@ -1595,12 +1610,11 @@ async function command(argv) {
         return Boolean(mark)
       },
       made:()=>!madeKinds(store).length,
-      // D4526. The tables' own rules. A journal of the other list is told in a note: its code alone does not say why.
+      // D4526. The tables' own rules.
       accounts:()=>marks.looks===undefined,
       list() {
         if(!tablesStand(store)||store.get('tables')?.list===marks.tables.list) return true
-        const at=new Date(Date.now()).toISOString()
-        store.put('looks:'+fingerprint([at,Math.random()]),[{letter:a,stage:'start',code:'NOT_APPROVED',detail:'other list',at}])
+        noted('NOT_APPROVED','other list')
         return false
       },
       standing:()=>tablesStand(store),
@@ -1631,6 +1645,11 @@ async function command(argv) {
       again:()=>counts,
     })
     need(word===true,word??'INTERNAL',a)
+    // D4526. A removal has begun and none has ended DONE since, so a delete of ours may still be under way (send).
+    if(part==='make'&&tablesStand(store)&&store.get('tables')?.removing!==undefined) {
+      noted('REMOVAL_INTERRUPTED','removal begun')
+      throw new Refusal('REMOVAL_INTERRUPTED',a)
+    }
     // A binding's saving moment, only when it is text: two readings of anything else are never the same thing.
     const savedOf=x=>typeof x?.saved==='string'?x.saved:undefined
     look=Object.freeze(practice?asked:{word:op,letter:a,cell,again:counts,saved:savedOf(binding)})

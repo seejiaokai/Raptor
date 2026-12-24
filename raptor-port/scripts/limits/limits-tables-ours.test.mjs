@@ -2,11 +2,14 @@
 // limits-tables-run.test.mjs. No browser, nothing is sent anywhere. All names and ids are made up. The proofs of the two
 // readers of the mends (chat 580) stand in here: security P1 and P1b in O1, P2 in O9; Fable's F-A in O3. Those of the two
 // readers of the counting (chat 592): S1 in O14, S1b, S1c and F1b in O15, S1a in O7, S2 in O16, S3 in O17. Those of the two
-// readers of that mend: security SM1 in O20, SM2 in O22, SM4 in O23; Fable's A in O21.
+// readers of that mend: security SM1 in O20, SM2 in O22, SM4 in O23; Fable's A in O21. The last Fable's: F1 and F2 in O24,
+// F3 in O25.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {isDeepStrictEqual} from 'node:util'
+import {id} from './fixtures.mjs'
 import {liveReads} from './limits-live.mjs'
+import {madeKinds} from './limits-local.mjs'
 import {Refusal} from './limits-lib.mjs'
 import * as shapes from './limits-shapes.mjs'
 import {setMark} from './limits-looks.test.mjs'
@@ -512,4 +515,135 @@ test('O23 the accounts’ mark comes between the command’s first reading and t
     assert.deepEqual([x.said,x.sent,m.trail],[stopped(line),[],[]],String(nth))
   }
   assert.deepEqual((await changed(standing(new Microsoft(),upTo(8)),'remove',2)).said,done)
+})
+const begun=stopped('REMOVAL_INTERRUPTED'),item=m=>m.things.find(x=>x.name==='talon_item'),marked=m=>m.journal.removing!==undefined
+// The word is refused before any window: nothing is asked, nothing is sent, and a note says why.
+async function shutOut(m,why) {
+  const before=m.journal,x=await m.run('make')
+  assert.deepEqual([x.said,x.exit,x.sent,m.trail,x.trace.includes('close'),x.window.map(y=>[y.stage,y.code,y.detail])],
+    [begun,1,[],[],false,[['start','REMOVAL_INTERRUPTED','removal begun']]],why)
+  assert.deepEqual(m.journal,before,why)
+}
+// Everything goes, the journal closes, and the next making opens its own, which the old one does not bind.
+async function startsClean(m,why) {
+  const x=await m.run('remove')
+  assert.deepEqual([x.said,m.journal.closed!==null],[done,true],why)
+  const y=await m.run('make')
+  assert.deepEqual([y.said,y.sent.length,marked(m)],[done,m.form==='whole'?8:26,false],why)
+}
+test('O24 once a removal has sent a delete, a making is refused before its window until a removal has ended DONE: the delete may still be under way',async()=>{
+  // Microsoft takes the delete of talon_item and is slow, and the window closes before its answer.
+  for(const form of ['whole','single']) for(const n of [5,form==='whole'?8:26]) {
+    const m=standing(new Microsoft({form}),upTo(n)),a=await m.run('remove',{at:only(4,{late:5*minute,closes:true})})
+    assert.deepEqual([a.said,a.sent,item(m).until>m.now],[stopped('INTERRUPTED'),[4],true],'control: it still stands, and is on its way out')
+    for(const later of [0,minute,10*minute]) {
+      m.now+=later
+      await shutOut(m,[form,n,later].join(' '))
+    }
+    assert.ok(item(m).until<=m.now,'control: it is gone, and that changes nothing')
+    await startsClean(m,form+' '+n)
+  }
+  // Whatever its answer was: a clear refusal, busy, a number, none, gone at once, or refused by the door itself.
+  for(const how of [{status:400,code:no},{status:400,code:busy},{status:500,make:true,late:20*minute},{status:404,make:false},{lost:true,make:true,late:20*minute},{lost:true,make:false},
+    {closes:true},{late:20*minute},{stop:'before',code:'HOSTS_CHANGED'},{stop:'before',code:'REQUEST',failed:true}]) {
+    const m=standing(new Microsoft(),upTo(8)),a=await m.run('remove',{at:only(4,how)})
+    assert.notDeepEqual(a.said,done)
+    await shutOut(m,JSON.stringify(how))
+    m.now+=30*minute
+    await startsClean(m,JSON.stringify(how))
+  }
+  // Three have gone, the fourth is refused; and the moment on file is that of the last delete.
+  const m=standing(new Microsoft(),upTo(8)),a=await m.run('remove',{at:only(2,{status:400,code:no})})
+  assert.deepEqual([a.sent,m.journal.removing>m.journal.opened,Date.parse(m.journal.removing)<=m.now],[[4,5,3,2],true,true])
+  await shutOut(m,'three gone')
+  const first=m.journal.removing
+  await m.run('remove',{at:only(2,{status:400,code:no}),later:minute})
+  assert.ok(m.journal.removing>first)
+  await startsClean(m,'three gone')
+})
+test('O24a killed at any point of a removal, or a save that fails: a delete never leaves before the journal says so, and only a removal that came so far shuts the making',async()=>{
+  const start=()=>standing(new Microsoft(),upTo(8)),all=start(),met=new Set()
+  await all.run('remove')
+  // One of two things is so after such a run, and nothing between them.
+  const after=async(m,why)=>{
+    if(m.journal.closed) return
+    if(m.arrived.length) assert.ok(marked(m),'a delete had left, and nothing on file says so: '+why)
+    met.add([m.arrived.length>0,marked(m)].join())
+    if(marked(m)) return shutOut(m,why)
+    const x=await m.run('make')
+    assert.deepEqual([x.said,x.sent],[done,[]],why)
+  }
+  for(let cut=1;cut<=all.points.length;cut++) {
+    const m=start()
+    await m.run('remove',{cut,at:only(4,{late:5*minute})})
+    await after(m,'cut at '+cut)
+  }
+  for(let k=1;;k++) {
+    const m=start(),{put}=m.w.store
+    let left=k
+    m.w.store.put=(key,value)=>{
+      if(--left===0) throw Error('EPERM')
+      put(key,value)
+    }
+    await m.run('remove')
+    m.w.store.put=put
+    if(left>0) break
+    await after(m,'save '+k+' fails')
+  }
+  assert.deepEqual([...met].sort(),['false,false','false,true','true,true'],'before the mark, between the mark and the delete, and after it')
+})
+test('O24b a removal that sent no delete shuts nothing; and the run asks the journal once more itself, under the lock',async()=>{
+  // It waited for a link on its way, and he closed the window.
+  const m=standing(new Microsoft(),{...upTo(5),6:['sent',2,true]}),a=await m.run('remove',{at:{pause:()=>m.s.close()}})
+  assert.deepEqual([a.said,a.sent,marked(m)],[stopped('INTERRUPTED'),[],false])
+  assert.deepEqual((await m.run('make')).said,done)
+  // Another console's removal sent its first delete after the command had asked.
+  for(const removing of ['2026-12-28T02:00:00.000Z',null,'x']) {
+    const k=standing(new Microsoft(),upTo(8)),{lock}=k.w.store
+    k.w.store.lock=fn=>{
+      k.raw.put('tables',{...k.journal,removing})
+      return lock(fn)
+    }
+    const x=await k.run('make')
+    assert.deepEqual([x.said,x.sent,x.told,k.trail],[begun,[],['removal begun'],[]],String(removing))
+  }
+})
+test('O25 only a row of what this journal holds is marked as shown or loses “removed”: never that of a closed journal’s thing, nor of anybody else’s',async()=>{
+  // A first making's table is named by its answer and lands a day late. Its removal says so, ends DONE and closes the journal.
+  const m=new Microsoft()
+  await m.run('make',{at:only(3,{late:day})})
+  const old=m.things.find(x=>x.name==='talon_day'),row=()=>m.ledger.find(x=>x.id===old.id)
+  assert.deepEqual([(await m.run('remove')).said,row().removed,row().shown,madeKinds(m.w.store)],[done,true,undefined,[]],'control')
+  const was=row()
+  // The second making: the old table lands between its first look and its own step, which stops on it.
+  const c=await m.run('make',{at:{read:(name,{n})=>{
+    if(name!=='tableList'||n!==2) return
+    old.from=0
+    return m.rows('tableList')
+  }}})
+  assert.deepEqual([c.said,c.told],[stopped('EXISTS'),['there and never sent 3']],'control')
+  assert.deepEqual(row(),was,'after the second making')
+  const d=await m.run('remove')
+  assert.deepEqual([d.said,d.told,m.journal.closed!==null],[done,['there, and not ours 3'],true])
+  old.until=m.now
+  assert.deepEqual([row(),madeKinds(m.w.store)],[was,[]],'nothing of ours is left, and nothing is owed')
+  // The old thing taken by its name, while a sending of the second journal is open: it is this journal's from then on.
+  const t=new Microsoft()
+  await t.run('make',{at:only(3,{late:day})})
+  await t.run('remove')
+  const its=t.things.find(x=>x.name==='talon_day'),e=await t.run('make',{at:{step:k=>{
+    if(k!==3) return
+    its.from=0
+    return {lost:true,make:false}
+  }}}),now=t.ledger.find(x=>x.id===its.id)
+  assert.deepEqual([e.said,t.stage(3).ids,now.shown,now.removed],[done,[its.id],true,undefined])
+  assert.deepEqual((await t.run('remove')).said,look)
+  assert.deepEqual([(await t.run('remove')).said,t.ledger.every(x=>x.removed),madeKinds(t.w.store)],[done,true,[]])
+  // A row of another's thing of the same kind, which the same list shows.
+  const k=new Microsoft(),theirs={kind:'publisher',id:id(90),name:'microsoft',operation:'x',removed:true}
+  k.raw.put('ledger',[theirs])
+  for(const part of ['make','remove']) {
+    assert.deepEqual((await k.run(part)).said,done)
+    assert.deepEqual(k.ledger.find(x=>x.name==='microsoft'),theirs,part)
+  }
 })

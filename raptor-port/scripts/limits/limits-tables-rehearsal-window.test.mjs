@@ -309,7 +309,9 @@ test(name+': made whole, removed whole, and made again in a new journal: DONE ea
   assert.deepEqual(gone.trail,[...signedIn,...upTo(5).map(its),...order.flatMap((n,i)=>[its(n),'WhoAmI','delete '+paths[i],its(n),its(n)])])
   assert.deepEqual([gone.note,gone.window.code],[[],'OK'])
   standsNothing(s)
-  assert.deepEqual({...s.journal(),closed:null},first,'the closed journal still says what was made')
+  const {removing,...closed}=s.journal()
+  assert.deepEqual({...closed,closed:null},first,'the closed journal still says what was made')
+  assert.ok(removing>first.stages.at(-1).sentAt&&removing<=closed.closed,'and when the last delete left')
   // And again: another journal, other ids, five rows more.
   const old=s.ledger(),again=await s.type('make')
   ends(again,done)
@@ -382,7 +384,9 @@ test('H6 a delete is answered busy: stopped, and the word again sends it once mo
   ends(wait,stopped('REMOVAL_INTERRUPTED'))
   assert.deepEqual(deleted(wait),[item,event,day,solution])
   assert.deepEqual([wait.note.map(x=>[x.detail,x.step]),wait.window.code],[[['busy',2]],'REMOVAL_INTERRUPTED'])
-  assert.deepEqual([s.journal(),s.ledger().map(x=>x.removed===true)],[journal,[false,false,true,true,true]],'the journal stands, and three rows are removed')
+  const {removing,...others}=s.journal()
+  assert.deepEqual([others,s.ledger().map(x=>x.removed===true)],[journal,[false,false,true,true,true]],'the journal stands, and three rows are removed')
+  assert.ok(removing>journal.stages.at(-1).sentAt,'and it says that a removal has begun')
   s.meet=()=>undefined
   s.clock.shift+=10*minute
   const gone=await s.type('remove')
