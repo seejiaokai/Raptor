@@ -86,6 +86,7 @@ test('X1 a making: the ten reads arrive in their exact form, the definitions ask
     await ask('WhoAmI')
     for(const name of names) answers.set(name,await read(name))
     await ask('RetrieveCurrentOrganization')
+    await ask('systemusers')
     answers.set('again',await read('columnList',{logical:'talon_day'}))
   },{answer:({address})=>({body:list({address})})})
   assert.deepEqual(await s.run(),['DONE'])
@@ -95,7 +96,7 @@ test('X1 a making: the ten reads arrive in their exact form, the definitions ask
   assert.equal(strong.length,7,'control')
   for(const name of names) assert.deepEqual(answers.get(name),{status:200,body:list({address:addressOf(name)})},name)
   assert.deepEqual(answers.get('again').body,list({address:day}))
-  assert.equal(s.arrivals.length,exchange.length+2+names.length+1,'nothing else arrived')
+  assert.equal(s.arrivals.length,exchange.length+3+names.length+1,'nothing else arrived')
 })
 test('X2 a removal reads its three lists and who is signed in; no other read, and never the list of users',limit,async t=>{
   const may=['publisherList','solutionList','tableList'],said=new Map()
@@ -162,6 +163,8 @@ test('X5 any answer that is not a whole list is not known, and stops nothing: th
   },{answer:(_,n)=>bad[n-1]?.[1]??{body:n===bad.length+1?list(publisher):list()}})
   assert.deepEqual(await s.run(),['DONE'])
   const stateOf=name=>foundIn('publisher',got.find(([x])=>x===name)[1],'talon_publisher').state
+  for(const [name,{status=200}] of bad.filter(([x])=>x!=='a row that is no thing'))
+    assert.deepEqual(got.find(([x])=>x===name)[1],{status},name+': the number alone')
   for(const [name] of bad) assert.equal(stateOf(name),'not known',name)
   assert.deepEqual([stateOf('whole'),stateOf('empty')],['there','absent'])
   assert.deepEqual(['404','500','429','503'].map(name=>got.find(([x])=>x===name)[1].status),[404,500,429,503],'the number is told')
@@ -170,6 +173,7 @@ test('X6 pages: the next one is followed as the same read, and only a list read 
   const other=n=>({publisherid:id(70+n),uniquename:'other'+n}),more=addressOf('publisherList')+'&$skiptoken=page',next=x=>({'@odata.nextLink':x})
   const cases=[
     ['two pages',[{body:{...list(other(1)),...next(more+'2')}},{body:list(publisher)}],'there',2],
+    ['two pages, on the first',[{body:{...list(publisher),...next(more+'2')}},{body:list(other(2))}],'there',2],
     ['two pages without it',[{body:{...list(other(1)),...next(more+'2')}},{body:list(other(2))}],'absent',2],
     ['the second is a 500',[{body:{...list(publisher),...next(more+'2')}},{status:500}],'not known',2],
     ['the second is no list',[{body:{...list(other(1)),...next(more+'2')}},{body:{}}],'not known',2],

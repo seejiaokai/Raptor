@@ -143,7 +143,7 @@ test('T2b a next page: the same read with the mark behind it, and nothing after 
     assert.equal(shapes.onward(first.url,more+mark),true,mark)
     assert.deepEqual(shapes.tableRequest('tableList',{},at,more+mark),{...first,url:more+mark})
   }
-  for(const next of [null,'',7,first.url,more,more+'2&x=1',more+'2#x',more+'%2',more+'2 ',more.replace('MetadataId','metadataid')+'2',more.replace('made-up','other')+'2']) {
+  for(const next of [null,'',7,[more+'2'],first.url,more,more+'2&x=1',more+'2#x',more+'%2',more+'2 ',more.replace('MetadataId','metadataid')+'2',more.replace('made-up','other')+'2']) {
     assert.equal(shapes.onward(first.url,next),false,String(next))
     assert.throws(()=>shapes.tableRequest('tableList',{},at,next),{code:'NOT_ON_READ_LIST'},String(next))
   }

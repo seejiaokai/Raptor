@@ -138,3 +138,18 @@ For the four readers. On the branch `claude/db-limits-tables-578`. New test file
 9. **For parts 5 and 6:** `proveFirst` asks that nothing is made before it opens a window. For a tables run that must not be asked: its journal stands. The join of the two branches writes it so.
 
 Two lines of part 1 were refused by the text checker, and no standing test had shown it at the time (`frozen`, `foundIn`): rewritten in its allowed form, nothing they answer changed. **After every part ask the checker directly:** `node --import file:///D:/raptor-work/497/host/hook.mjs D:/raptor-work/579/struct.mjs`. Approved entries renewed: the three the table names for part 2. Every new check was taken out in turn (75, and part 1's 31): a test went red each time.
+
+## As built (the join, and part 3, chat 580, 24 Dec 26): what the builder settled
+
+**The join** with the job branch's fixes 5 to 7 (point 9 above): `proveFirst` asks "nothing made" of the accounts' looks only (K14), and his mark for the tables also asks that the marks beside it have come, for a removal too (K2a).
+
+**Part 3.** New test file: `limits-tables-window.test.mjs`, ten tests in a real browser; two plain ones (T2a, T2b) in `limits-tables.test.mjs`.
+1. **A making and a removal do not read the same.** A making: today's three questions and all ten new reads. A removal: who is signed in and which environment, and the publisher, solution and table lists only; never the list of users (the design's section 5).
+2. **The stop builds each read itself** (`tableRequest`, in `limits-shapes.mjs`); the caller gives a name and, for one table, its name. The page's request must be equal to it whole as it leaves, the `Consistency` header included.
+3. **The request is made inside `database`,** because the text checker lets the page ask nowhere else, and `structure` may not change. For a tables read its `request` is only a next page's address, or nothing. Every other name goes on as before.
+4. **What comes back:** a whole list, all its pages joined, with 200; of anything else the number alone, which `foundIn` reads as "not known". So a 404, a 429, a 500, no JSON, no list, an error beside a list, a next page of another form, a second page that fails, or more than 21 pages can never say "absent", and none of them stops the run. A 401, a 403 or a redirect still ends it (`ACCOUNT`), the note naming the read.
+5. **An answer that never comes still trips the stop** (`REQUEST_UNCERTAIN`, `NO_REPLY`), after today's 30 seconds: part 4 gives a tables read its 60.
+6. **45 minutes for all it reads,** counted from the first question; after them `FORM`. The accounts' looks and a first look keep their two.
+7. **The door is `tableRead(name,slots)` of `browserSource`.** The program's side (`limits-live.mjs`) does not hand it on yet: parts 5 and 6 do.
+
+Approved entries renewed: the three the table names for part 3. Every new check was taken out in turn (`D:/raptor-work/580/mutants3.mjs`): 34, and a named test went red each time.
