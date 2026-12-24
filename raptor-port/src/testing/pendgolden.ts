@@ -22,8 +22,10 @@ const items = () => mark(JSON.stringify(dayPendingItems(WED)))
 export function issued(): { al: any, retired: any } {
   signAll()
   alIssue(WED)
+  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the record as it is saved: a structuredClone would keep a key left undefined, which a saved one does not have
   const al = JSON.parse(JSON.stringify((SCHED.als as any[])[0]))
   unpublishDay(WED)
+  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the record as it is saved: a structuredClone would keep a key left undefined, which a saved one does not have
   return { al, retired: JSON.parse(JSON.stringify(Object.values(SCHED.retired as any)[0])) }
 }
 export function goldenCase(name: string) {

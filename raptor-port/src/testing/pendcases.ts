@@ -99,12 +99,12 @@ export const CASES: Case[] = [
   ]),
   ['a person given his own part of a leave (D736)', 1, () => {
     const l = rec('leave')
-    inputs.push({ ...JSON.parse(JSON.stringify(l)), iid: 'cut', person: 'romeo', people: [{ p: 'romeo' }], allday: false, s: 480, e: 720 })
+    inputs.push({ ...structuredClone(l), iid: 'cut', person: 'romeo', people: [{ p: 'romeo' }], allday: false, s: 480, e: 720 })
     take('leave', 'romeo')
   }],
   ['a person given his own part and someone else put in (D4166)', 2, () => {
     const l = rec('leave')
-    inputs.push({ ...JSON.parse(JSON.stringify(l)), iid: 'cut', person: 'romeo', people: [{ p: 'romeo' }], allday: false, s: 480, e: 720 })
+    inputs.push({ ...structuredClone(l), iid: 'cut', person: 'romeo', people: [{ p: 'romeo' }], allday: false, s: 480, e: 720 })
     swapFor('leave', 'romeo', 'drill')
   }],
 ]

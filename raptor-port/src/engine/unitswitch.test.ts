@@ -192,7 +192,7 @@ describe('ON: the number', () => {
     INPUTS.splice((INPUTS as any[]).indexOf(rec('many')), 1)
     land()
     const issuedRow = (daySnapOf(WED, dayCurVer(WED)) as any).d.ground.find((g: any) => g.src === 'many')
-    wed().ground.push({ ...JSON.parse(JSON.stringify(issuedRow)), kept: true })
+    wed().ground.push({ ...structuredClone(issuedRow), kept: true })
     expect(items().map(x => [x.unit.aspect, x.unit.item])).toEqual([['remove', 'iu:many']])
     wed().ground.at(-1).more.pop()
     expect(items().map(x => x.unit.aspect).sort()).toEqual(['remove', 'who'])

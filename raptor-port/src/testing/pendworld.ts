@@ -120,7 +120,7 @@ function act(d: any, s: ReturnType<typeof source>, n: number, onInputs: boolean)
         const p = pick(ids) as string; if (ids.length < 2) return
         const other = pick(live.filter(x => x !== r))
         if (rnd(2) && other && !other.people.some((x: any) => x.p === p)) setPeople(other, [...other.people.map((x: any) => x.p), p])
-        else if (r.type === 'LL') ins.push({ ...JSON.parse(JSON.stringify(r)), iid: 'cut' + n, person: p, people: [{ p }], allday: false, s: 480, e: 720 })
+        else if (r.type === 'LL') ins.push({ ...structuredClone(r), iid: 'cut' + n, person: p, people: [{ p }], allday: false, s: 480, e: 720 })
         setPeople(r, ids.filter((x: string) => x !== p))
       }
     }
