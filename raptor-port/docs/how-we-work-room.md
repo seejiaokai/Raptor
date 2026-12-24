@@ -55,4 +55,4 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 24 Dec 26 — the multi-squadron work's lines came in: about 3,470 of its 7,250 bytes used on the page, the rest of its lines in the guide, §The platform and the database and §Multi-squadron reads and one-offs raised by no more than what came into them; no tidy made. Compared before and after by a fresh Opus: still to come.
+**Last tidied:** 24 Dec 26 — the multi-squadron work's lines came in: about 3,470 of its 7,250 bytes used on the page, the rest of its lines in the guide, §The platform and the database and §Multi-squadron reads and one-offs raised by no more than what came into them; no tidy made. Compared before and after by a fresh Opus, 24 Dec 26.
