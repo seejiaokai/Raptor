@@ -55,7 +55,7 @@ function noted(x,{trace},name) {
 }
 const saves=x=>x.trace.filter(k=>/^save (?:pins|base)$/.test(k)).join()
 // How many files hold the rows of one run between them.
-export const parts={before:5,saving:5,comparing:5}
+export const parts={before:5,saving:5,comparing:5,signinB:4,signinC:4}
 export function part(n,run) {
 const {[run]:how}=runs,{usual}=how
 test('V7 '+run+' control: with nothing fired it ends as it must, each time after the same readings',async()=>{

@@ -5,7 +5,7 @@ import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
 import {chromium} from 'playwright'
-import {mail} from './fixtures.mjs'
+import {mail,pair} from './fixtures.mjs'
 import {userRows} from './limits-live-standin.mjs'
 import {guard,mayLook,profileOptions} from './limits-guard.mjs'
 import {keepProfile} from './limits-guard-live.mjs'
@@ -95,6 +95,21 @@ test('W2 the first bind: before the third account is there it stops at C; with i
   assert.ok(s.w.store.get('pins').saved>moment(today))
   assert.equal((await s.type('bind')).lines[0],'DONE OK A 0 results/')
   assert.equal(s.last().detail,good+' compared')
+})
+for(const letter of ['B','C'])
+test('W4 signin '+letter+': one window of its own, the exchange, then exactly one question; another user in it is told by that letter',limit,async t=>{
+  const s=await ready(t,w=>{
+    w.store.put('pins',saved(w.privateValues))
+    w.replies.WhoAmI.UserId=pair(letter).user
+  }),binding=s.w.store.get('pins')
+  const x=await s.type('signin',letter)
+  assert.deepEqual([x.lines,x.exit,s.opened,s.told.map(([a,look])=>[a,look.word])],[['DONE OK '+letter+' 0 results/'],0,[letter],[[letter,'signin']]])
+  assert.deepEqual(s.arrivals,[...exchange,reads[0]])
+  assert.deepEqual([s.last().letter,s.last().code,s.last().saved],[letter,'OK',binding.saved])
+  s.w.replies.WhoAmI.UserId=pair('A').user
+  const y=await s.type('signin',letter)
+  assert.deepEqual([y.lines,s.last().detail,s.last().letter],[['STOPPED ACCOUNT '+letter+' 0 results/'],'other',letter])
+  assert.deepEqual([s.arrivals,s.w.store.get('pins')],[[exchange[0],reads[0]],binding])
 })
 test('W3 his mark taken back while the last answer is on its way: stopped, nothing saved',limit,async t=>{
   let w

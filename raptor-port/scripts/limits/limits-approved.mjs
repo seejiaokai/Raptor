@@ -50,7 +50,7 @@ export const approvedTexts=Object.freeze({
     profileAt:'e5004559c7658486',
     keepProfile:'df5886ce1bdfc717',
     whichPage:'64775ece35699602',
-    browserSource:'0727bb0418727d30',
+    browserSource:'bba771a9db6f5bb0',
     capturedUpdate:'1723b4ddde8eedf5',
     submit:'b78a8f3539c189e3',
     addressKey:'70fd2ba57d7acdc6',

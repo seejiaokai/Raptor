@@ -253,7 +253,7 @@ export async function whole(fire,at=0,base,run) {
     await typedCommand().runInNewContext({process,need,after,Refusal,outcome,visit,profileAt,liveIO,
       log:x=>{said.push(x);lines.push(x.split(' ').slice(0,2).join(' '))},practiceStore:()=>w.store,diskInputs:()=>disk,
       fixture:()=>({openProfile,mayLook}),tellOwner:(...a)=>{s.told=a;return run?.during?run.during().then(signs):signs()},localRemoval:()=>({}),profileFolder() {},
-      ...(run?{Date,withLater,cellOf,againCounts,holdBase,baseOf,lookMark,madeKinds,complete,proofHosts}:{})})
+      ...(run?{Date,withLater,cellOf,againCounts,holdBase,baseOf,lookMark,madeKinds,complete,proofHosts,...run.names}:{})})
   } finally {
     Date.now=realNow
     globalThis.setTimeout=realTimeout

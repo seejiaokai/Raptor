@@ -955,8 +955,10 @@ export function browserSource(io,profiles) {
   need(!('standIn' in io)&&(io.store.disk||approvedList(io).hosts.every(x=>
     new URL(x.origin).hostname.endsWith('.invalid'))),'IO_INCOMPLETE')
   const context=letter=>{
-    beforeRequired(io,letter)
     const p=profile(io,letter)
+    // D4522. A proving window asks no record from before the third account: his mark, the table (mayLook) and the
+    // binding hold the member's and the third account's. Every other window of theirs still asks for it.
+    if(!p.policy.prove) beforeRequired(io,letter)
     need(p.handle===profiles.get(letter),'IO_INCOMPLETE',letter)
     return p
   }

@@ -634,7 +634,8 @@ export function liveIO(disk,profiles) {
   io.evidence=row=>store.put(journal,[...(store.get(journal)??[]),evidence(row)])
   function profileIO(letter,options) {
     need(['A','B','C'].includes(letter),'ACCOUNT')
-    beforeRequired(io,letter)
+    // D4522. Not of a proving window (browserSource says why).
+    if(!options?.prove) beforeRequired(io,letter)
     approvedList(io)
     if(options?.first===false) approvedList(io,false)
     const policy=readPolicy(io,letter,options)
@@ -1156,8 +1157,6 @@ async function command(argv) {
       again:()=>counts,
     })
     need(word===true,word??'INTERNAL',a)
-    // Part 4 opens this word.
-    need(op==='bind','AWAITS_DESIGN',a)
     look=Object.freeze({word:op,letter:a,cell,again:counts,saved:binding?.saved})
     // The run's last act, after its window has closed, with nothing left alive that could wait or trip. Nothing here
     // waits either. The stop's word is asked of the window's own handle. Then everything of his is read once, his

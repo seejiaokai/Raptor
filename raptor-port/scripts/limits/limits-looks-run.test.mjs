@@ -3,10 +3,10 @@
 // file afterwards. No browser. All names, addresses and ids are made up. The table itself: limits-looks-verdict.test.mjs.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {id,mail} from './fixtures.mjs'
+import {id,mail,pair} from './fixtures.mjs'
 import {userRows} from './limits-live-standin.mjs'
 import {firstSettings,fingerprint} from './limits-lib.mjs'
-import {lookVerdict} from './limits-live.mjs'
+import {liveIO,lookVerdict} from './limits-live.mjs'
 import {code,moment,pinOf,setMark,today,world} from './limits-looks.test.mjs'
 import {whole} from './limits-first-look-list.test.mjs'
 
@@ -19,11 +19,18 @@ export const lookRun=(change=()=>{},more={})=>({words:['bind'],day:today,...more
   change(w)
   return w
 }})
+// The member's or the third account's own window: a good binding is on file, and the database knows that account in it.
+const his=letter=>w=>{
+  w.store.put('pins',saved(w.privateValues))
+  w.replies.WhoAmI.UserId=pair(letter).user
+}
 // Each run that the sitting has, with its usual end.
 export const runs={
   before:lookRun(w=>{w.replies.more.value=[]},{usual:'STOPPED ACCOUNT'}),
   saving:lookRun(()=>{},{usual:'DONE OK'}),
   comparing:lookRun(w=>w.store.put('pins',saved(w.privateValues)),{usual:'DONE OK'}),
+  signinB:lookRun(his('B'),{words:['signin','B'],usual:'DONE OK'}),
+  signinC:lookRun(his('C'),{words:['signin','C'],usual:'DONE OK'}),
 }
 const nothing=()=>{}
 // One run on a world that is kept, so that another can follow it.
@@ -273,6 +280,51 @@ test('Z16 a look that stops for a reason, and a trip that nobody has told yet: t
     // Heard before the stop's last look, the trip is the line that leads, as in a first look.
     assert.deepEqual(x.said,first?['FAILED UNROUTED A 0 results/','STOPPED ACCOUNT C 0 results/']:['STOPPED ACCOUNT C 0 results/','FAILED UNROUTED A 0 results/'])
     assert.deepEqual([x.note.code,kept(w)],[first?'UNROUTED':'ACCOUNT',before])
+  }
+})
+for(const letter of ['B','C']) {
+const words=['signin',letter],late='2026-12-28T01:59:59.000Z'
+test('Z17 signin '+letter+': one question, DONE, its note names the binding it was held to, and nothing else is saved',async()=>{
+  const w=start(his(letter)),before=kept(w),x=await on(w,{words})
+  ends(x,['DONE OK '+letter+' 0 results/'],[letter,'OK',undefined])
+  assert.deepEqual([x.note.saved,x.s.told[0],x.s.told[1].word],[late,letter,'signin'])
+  assert.deepEqual([kept(w),x.trace.filter(k=>k.startsWith('save ')),x.trace.filter(k=>k==='body').length],[before,['save looks'],1])
+})
+test('Z18 signin '+letter+': another user, another organisation, a trip, a window that will not close and a change of his each end by that letter',async()=>{
+  for(const other of ['A','B','C'].filter(x=>x!==letter)) {
+    const w=start(his(letter)),before=kept(w)
+    w.replies.WhoAmI.UserId=pair(other).user
+    ends(await on(w,{words}),['STOPPED ACCOUNT '+letter+' 0 results/'],[letter,'ACCOUNT','other'])
+    assert.deepEqual(kept(w),before)
+  }
+  const place=start(his(letter))
+  place.replies.WhoAmI.OrganizationId=id(82)
+  ends(await on(place,{words}),['STOPPED ORGANISATION '+letter+' 0 results/'],[letter,'ORGANISATION',undefined])
+  const {trace}=await on(start(his(letter)),{words}),at=async(n,fire,base)=>{
+    const w=start(his(letter))
+    return whole(fire,n,base,{words,day:today,world:()=>w})
+  }
+  ends(await at(lookBefore(trace),trip),['FAILED UNROUTED '+letter+' 0 results/'],[letter,'UNROUTED',undefined])
+  ends(await at(closing(trace),trip),['FAILED UNROUTED '+letter+' 0 results/'],[letter,'OK',undefined])
+  ends(await at(0,nothing,s=>{s.broken.close=true}),['FAILED INTERNAL '+letter+' 0 results/'],[letter,'OK',undefined])
+  ends(await at(closing(trace),s=>setMark(s.w,{date:'2026-12-28T01:00:00.001Z'})),['STOPPED FIRST_LOOK_CHANGED '+letter+' 0 results/'],[letter,'OK',undefined])
+})
+}
+test('Z19 no look reaches the old readers of the accounts',async()=>{
+  const old=['session','databaseUsers','beforeRecord','proveDatabase','firstLook','confirmAddress']
+  for(const [name,run] of Object.entries(runs)) {
+    const reached=[],names={liveIO(...a) {
+      const io=liveIO(...a)
+      for(const key of old) {
+        assert.equal(typeof io[key],'function','control: '+key)
+        io[key]=()=>{
+          reached.push(key)
+          throw Error(key)
+        }
+      }
+      return io
+    }}
+    assert.deepEqual([(await whole(nothing,0,undefined,{...run,names})).lines.join(),reached],[run.usual,[]],name)
   }
 })
 test('Z14 his file or the pin changed while the window is open: stopped, nothing saved',async()=>{
