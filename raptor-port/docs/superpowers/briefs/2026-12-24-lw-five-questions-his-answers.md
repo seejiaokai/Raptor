@@ -26,3 +26,9 @@ squadron can still get stuck, and 142's next amendment can still publish what 14
 
 His words, whole: *"Dam u keep failing to fix it, why don't try using opus to redesign it? Have u tried that? Yes split it"*,
 then, a few minutes later, *"At extra high"*.
+
+## The helpers' waits (24 Dec 26, about 23:40, chat 570) - not of the Leave War, kept here until its rule is recorded
+
+He asked: *"just checking for agents that are waiting for the PC turn, are they keeping the 5 minute cache warm?"* Told: no;
+6 waits of 11 helpers ran just past 5 minutes and cost about 2.6 million tokens loaded again. Asked: "Do you want me to make
+"no single wait over 4 minutes" a standing rule for the helpers in every Raptor chat?" His answer: *"yes"*. (D4516)
