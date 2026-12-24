@@ -1,6 +1,15 @@
 # [DRAFT-COUNT-HANDOVER] step 2, the last build: the fresh Opus reader's PARTIAL report, word for word (25 Dec 26, chat 590)
 
-Stopped early at 99% of the weekly allowance (D1033). **Host's note: no find is reproduced yet, so none counts.** Brief: `D:/raptor-work/585/read3-brief-opus.md`; code read: 0b25a87a9a.
+Stopped early at 99% of the weekly allowance (D1033). The host's own results stand first, then the report. Brief: `D:/raptor-work/585/read3-brief-opus.md`; code read: 0b25a87a9a.
+
+
+## The host's reproduction (chat 590, its own test, `D:/raptor-work/590/zz-590.test.tsx`; all with the switch ON, which no shipped build is)
+
+- **Find 1: REAL.** A published all-day LL to 16 Jul for three; one is given 08:00-12:00 of his own; the leave is deleted and filed again for all three, a day shorter or with a fourth person. Where he is the FIRST person: 3 ("deleted", "filed", "his own now"). Second or third: 2, as asked (D4540, reading 3). Filed again for the other two only: 2 in all three places. One too many, nothing hidden.
+- **Find 2: REAL, no everyday way to it known.** A one-person leave gone, two copies of it at new hours on the day: 3, 2 asked. With one copy as it was: 1, right.
+- **Find 3: NOT A FAULT.** The day gives 1 as said, but a record of the leave's own filing moment, for one of its people, of another kind, IS how a part changed to another type looks, and D4540 counts that 1.
+- **Find 4: by reading only**, not judged yet: the separate count in `testing/pendcount.ts` repeats the code's own choices.
+- **Find 5: REAL, words only.** An overseas duty under Unavailable, deleted and filed again at other hours: one line reads "on the programme -> deleted, Start 14:00 -> 10:00, End 15:00 -> 11:00". The same with no part cut, so the parts are not its cause. The number (3 with a part, 2 without) hides nothing.
 
 ---
 
