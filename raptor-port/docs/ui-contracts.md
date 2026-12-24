@@ -1384,15 +1384,22 @@ history).
   A day between two of a line's runs shows nothing of it. A line about an input as a WHOLE (a shared meeting's hours, a duty with
   ALL AVAIL in it) belongs to the input: it stays under the input's heading as that reads now and still opens it after one of
   its people leaves or joins. **On a day, a line is headed by its input and opens it only where that is a day its
-  squadron has of the input NOW** (`lineinput.ts left`; D2243, D4432, D2194; 24 Dec 26). On any other day of the input the line keeps
-  the title and kind it was written with and leads nowhere: what the input is there is not that squadron's to read. From a day the
-  input is not on at all, it leads to where the input is, on a day that is that squadron's (`changesjump.ts jumpOf`). Nothing is asked of
-  the past, so a line kept in a squadron that only stands in for another (`editlog.ts elogStandIn`) is read there and is no button on
-  the other's days. So leave of two men over three days, one taken out and the other gone to another squadron after the
+  squadron has of the input NOW** (`lineinput.ts lineInputAt`; D2243, D4432, D2194; 24 Dec 26). On any other day of the input the line keeps
+  the title and kind it was written with and leads nowhere: what the input is there is not that squadron's to read. Nothing is asked of
+  the past. So leave of two men over three days, one taken out and the other gone to another squadron after the
   first, still opens there on the first day and not on the others. The Leave War's person window tells a morning from an afternoon, and two leaves of set hours, by the line's own `part`,
-  and a mark that names an input marks that one alone. On "Week", with no day picked, a line opens from the first day of the week its input stands on
-  (`lineInputIn`), not only from the first day it names. Pins: `state/history-readers.test.ts` (a reader that takes a
-  line's first input, or its outer edges, by hand fails there).
+  and a mark that names an input marks that one alone.
+  **Where a tap lands is one answer, the input and the day together** (`lineinput.ts lineGoes`, which `changesjump.ts jumpOf` asks and
+  adds nothing to but a programme row, which never takes the tap from the squadron's own day in the week). A day picked that the line reached, or that its input is on: that day alone, there or nowhere.
+  On "Week" (a day picked that is off the week on screen is the week), or from a day picked that the line left: the first of the
+  line's OWN days in the week that is its squadron's of the input, those it reached first, so leave Monday to Friday since cut to
+  Wednesday opens on Wednesday. None of them: the line follows its input to where that is now, the first day of the week that is
+  its squadron's of it, unless the line is kept for another squadron's day: a day it reached is another squadron's now, by the people
+  in the input, whether or not the input is still on that day (`lineKeptForAnother`). Such a line (one kept in a squadron that only
+  stands in for another, `editlog.ts elogStandIn`, or one whose man has since been moved) is read there and opens nothing, from the
+  day, from the week or from a day it left; with one of its own days its squadron's, it opens there and nowhere else.
+  Pins: `state/history-readers.test.ts` (a reader that takes a line's first input, or its outer edges, by hand fails there),
+  `state/history-kept-for-another.test.ts` (the tap from every day a line is listed on, from the week and from a day off it).
 - **The window** — the ALL AVAIL window's pattern (D167, D38–D41): moved by its six-dot grip, resized by its corner on a
   desktop (380 × 560 to start, top right), the full-width bottom panel on a phone (12px margins, 62% tall — moves, does
   not resize, D77); the schedule behind stays usable. Like the ALL AVAIL window it never opens over the board's preview

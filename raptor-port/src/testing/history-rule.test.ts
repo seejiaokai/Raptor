@@ -21,20 +21,26 @@ vi.mock('../ui/changesjump', async real => {
   return { ...m, jumpOf: (...a: Parameters<typeof m.jumpOf>) => (JUMP.broken ? null : m.jumpOf(...a)) }
 })
 
-/* (a reader that follows a line to its input whatever squadron's the day is: what it did for a line marked as standing in, and for
-   every older line before that) */
-const READER = vi.hoisted(() => ({ follows: false, only: null as any }))
+/* (a reader that follows a line to its input whatever squadron's the day is. And a TAP that, with the week looked at, lands on the input's
+   first day in the week that is the line's squadron's, a day of the line's own or not, `other day`; or on its first day whoever's,
+   `not theirs`) */
+const READER = vi.hoisted(() => ({ follows: false, only: null as any, lands: '' as '' | 'other day' | 'not theirs' }))
 vi.mock('../engine/lineinput', async real => {
   const m = await real<typeof import('../engine/lineinput')>(), I = await import('../engine/inputs')
   const its = (r: any): any => (READER.follows && r.iid && (!READER.only || ((['t', 'lbl', 'u', 'to'] as const).every(k => READER.only[k] === r[k]))) ? I.inpById(r.iid) : null)
-  return { ...m, lineInputOn: (r: any, iso?: any) => its(r) ?? m.lineInputOn(r, iso), lineItem: (r: any, iso?: any) => { const x = its(r); return x ? { id: String(r.iid), inp: x } : m.lineItem(r, iso) } }
+  const goes = (r: any, days: readonly string[], pick?: string | null): any => {
+    const x: any = READER.lands && r.iid && !(pick && days.includes(pick)) ? I.inpById(r.iid) : null, sp = x && I.inputSpanIso(x)
+    const day = sp && days.find(d => sp[0] <= d && d <= sp[1] && (READER.lands === 'not theirs' || I.inputOnDay(x, r.u, d)))
+    return day ? { inp: x, day } : m.lineGoes(r, days, pick)
+  }
+  return { ...m, lineGoes: goes, lineInputOn: (r: any, iso?: any) => its(r) ?? m.lineInputOn(r, iso), lineItem: (r: any, iso?: any) => { const x = its(r); return x ? { id: String(r.iid), inp: x } : m.lineItem(r, iso) } }
 })
 
 useMsqWorld()
 const P = 'bane', D = (n: number) => `2026-07-${n}`
 const leave = (): any => INPUTS.find(x => x.type === 'LL' && holds(x, P))
 const kept = HOOKS.elogKept
-afterEach(() => { HOOKS.elogKept = kept; JUMP.broken = false; READER.follows = false; READER.only = null; takeFinds() })
+afterEach(() => { HOOKS.elogKept = kept; JUMP.broken = false; READER.follows = false; READER.only = null; READER.lands = ''; takeFinds() })
 /* the rules that spoke, once each */
 const rules = () => { elogFlush(); return [...new Set(takeFinds().map(f => +/— rule (\d+):/.exec(f)![1]!))].sort((a, b) => a - b) }
 /* every line of the next press as `turn` makes it: null, it was never kept; two, it was kept twice */
@@ -186,6 +192,20 @@ describe('where a line stands in, and what it is told of', () => {
   it('an older line of 142’s that follows the leave onto the 17th, 149’s day, Hunter taken out of it, though 142 has the 15th', () => {
     file({ type: 'LL', date: 'Jul 15', endDate: 'Jul 17' }, [HUNTER, P]); save({ remarks: 'Private' }, [HUNTER, P])
     rules(); READER.follows = true; save({}, [P]); expect(rules()).toEqual([13])
+  })
+  /* (24 Dec 26, D2243, D4432, D2194: the week is asked too, and where a tap lands) */
+  it.each<[string, '' | 'other day', object, number[]]>([
+    ['the meeting made to run 15 to 17, led as it is', '', { start: D(15), end: D(17) }, []],
+    ['the meeting made to run 15 to 17, a tap that follows it from the week to the 15th, 142’s other day of it', 'other day', { start: D(15), end: D(17) }, [13]],
+    ['the meeting moved to the 15th, led as it is', '', { start: D(15) }, []],
+    ['the meeting moved to the 15th, a tap that follows it there from the week', 'other day', { start: D(15) }, [13]],
+  ])('Ranger’s own meeting of the 17th re-worded by him, 142 standing in for 149: %s', (_what, lands, change, want) => {
+    file({ type: 'Meeting', date: 'Jul 17' }); signInAs('ranger'); save({ remarks: 'Private' }); expect(rules()).toEqual([])
+    signInAs('saber'); READER.lands = lands; save(change); expect(rules()).toEqual(want)
+  })
+  it('his leave of 16 to 17 Jul re-worded, 149 told, then made to start on the 15th: a tap that lands 149’s lines on the 15th, 142’s day', () => {
+    file({ type: 'LL', date: 'Jul 16', endDate: 'Jul 17' }); save({ remarks: 'Family' }); expect(rules()).toEqual([])
+    READER.lands = 'not theirs'; save({ start: D(15), end: D(17) }); expect(rules()).toEqual([13])
   })
   it('an older line kept in 142 for 149, and a newer one of 142’s own day behind it: a reader that follows the older one alone', () => {
     let old: ELogRow | undefined

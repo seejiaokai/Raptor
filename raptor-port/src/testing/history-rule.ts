@@ -26,9 +26,11 @@
    5 reversal         an Undo or a Redo is told on its step's own days, squadron by squadron, and on no other; a step that did
                       nothing but place waiting bids has none (D4435)
    6 readers          a line whose man still has that day in an input it names, the day being its squadron's of that input, is headed
-                      with him, and its tap goes there; one about an input as a whole is headed as the input reads now; so with no
-                      day picked; and an OLDER line about an input this press changed still leads to it, unless it is a man's who no
-                      longer has it, or its squadron has no day of it now, or none in the week on screen (D2243, D4432)
+                      with him, and its tap lands on that day; one about an input as a whole is headed as the input reads now; with
+                      no day picked its tap lands on one of the line's own days; and an OLDER line about an input this press changed
+                      still leads to it, unless it is a man's who no longer has it, or its squadron has no day of it now, or none in
+                      the week on screen, or it is kept for another squadron's day and none of its own days in that week is its
+                      squadron's of the input (D2243, D4432)
    7 cost             a line keeps runs of days, never a list of them, and no two of its runs touch
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
    9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there; on a day his giver may not tell
@@ -40,8 +42,10 @@
    13 left behind     a squadron with no day of an input left is told of its days and of nothing else, under one who was in it, by his
                       name; no line there, its row, its heading and its Undo included, names what the input is now; and NO line of any
                       squadron, older or this press's own, kept as its own or standing in for another, is headed by the input or
-                      leads to it from a day of it that is not that squadron's NOW (D4432, D2194). Asked of the people in it and the
-                      roster as they are, here; nothing is remembered of what the roster was when a line was kept
+                      leads to it from a day of it that is not that squadron's NOW (D4432, D2194). Its TAP, from the week on screen or a
+                      day of it, lands on a day of the input that is that squadron's; a line kept for another squadron's day (a day it
+                      reached is another's now), on one of its own days or nowhere. Asked of the people in it and the roster as they
+                      are, here; nothing is remembered of what the roster was when a line was kept
    14 which part      a line about leave names a part of the day that leave has, its hours where they were set (D4434); its row
                       keeps the part it says; its tap goes to the leave of that part; and a row about anything else keeps no part
    15 a bid gone      a waiting bid that went, and became nothing, is marked as gone, by its code (D1460, D1480)
@@ -147,6 +151,19 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     return men.some(p => [sp[0], ...m.R.homeChangesOf(p, sp[0], sp[1])].some(d => m.R.homeUnitOf(p, d) === u))
   }
   const leftIt = (r: ELogRow, x: any, day?: string) => !!r.u && !sqnHas(r.u, x, day)
+  /* WHERE A TAP LANDS (rules 6 and 13). The tap itself is asked: jumpOf for a line of the squadron in view; for another squadron's, whose
+     programme rows are not on screen, lineGoes, which gives the tap its day. That day is held against two answers worked out here, from the
+     people and the roster: is it the squadron's of the input now (`hasDay`), and is the line kept for another squadron's day
+     (`keptForOther`)? It is the reader's own rule worked out a second time: a slip in the reader is caught here, a wrong rule only by the tests */
+  const week = [0, 1, 2, 3, 4, 5, 6].map(i => m.E.dateOfDi(i) ?? '')         // (the week on screen: the jump answers for no other)
+  const tapDay = (q: ELogRow, pick: string | null): string | null => {
+    if (q.u !== m.U.UNIT) return m.L.lineGoes(q, week, pick)?.day ?? null
+    const j = m.J.jumpOf({ rows: [q], iid: q.iid } as any, week, pick)
+    return j ? week[j.di] ?? null : null
+  }
+  const hasDay = (u: string, x: any, d: string): boolean => { const sp = m.I.inputSpanIso(x); return !!sp && sp[0] <= d && d <= sp[1] && sqnHas(u, x, d) }
+  const theirDay = (u: string, x: any, d: string): boolean => { const men = namedIn(x); return men.length ? men.some(p => m.R.homeUnitOf(p, d) === u) : m.I.inputUnitOf(x) === u }
+  const keptForOther = (q: ELogRow, x: any): boolean => !!q.u && m.E.lineRuns(q).now.some(([f, t]) => [f, t, ...namedIn(x).flatMap(p => m.R.homeChangesOf(p, f, t))].some(d => !theirDay(q.u!, x, d)))
   const say = (rule: number, text: string) => bad.push(`rule ${rule}: ${text}`)
   const show = (r: ELogRow) => `"${r.lbl}: ${r.from} → ${r.to}" (${r.u}, ${name(String(r.sub ?? ''))}, ${JSON.stringify(m.E.lineRuns(r))})`
 
@@ -318,7 +335,16 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     const x: any = c.after, about = TOLD.filter(r => !r.rv && !!r.u && r.sect === 'abs' && m.L.lineNames(r, String(c.id))).slice(-24)
     for (const q of about) {
       const now = m.E.lineRuns(q).now, gone = leftIt(q, x)
-      const day = gone ? now[0]?.[0] : now.flatMap(([f, t]) => [f, t, ...namedIn(x).flatMap(p => m.R.homeChangesOf(p, f, t))]).find(d => leftIt(q, x, d))
+      const edges = now.flatMap(([f, t]) => [f, t, ...namedIn(x).flatMap(p => m.R.homeChangesOf(p, f, t))])
+      /* …and where its tap lands, from the week on screen and from each of those days in it. (A day the input is not on is its programme
+         row's, on a published day the request has since left: not asked) */
+      if (m.L.lineIds(q).length === 1) for (const pick of [null, ...new Set(edges.filter(d => week.includes(d)))]) {
+        const to = tapDay(q, pick), sp = m.I.inputSpanIso(x), from = pick ?? 'the week'
+        if (!to || !sp || to < sp[0] || to > sp[1]) continue
+        if (!hasDay(q.u!, x, to)) { say(13, `the line ${show(q)} lands, from ${from}, on ${to}, which is not ${q.u}'s day of its input`); break }
+        if (keptForOther(q, x) && !m.E.rowTouches(q, to)) { say(13, `the line ${show(q)} lands, from ${from}, on ${to}, a day that is none of its own, though it is kept for another squadron's day`); break }
+      }
+      const day = gone ? now[0]?.[0] : edges.find(d => leftIt(q, x, d))
       if (!gone && !day) continue
       if (m.L.lineItem(q, day).inp || m.L.lineInputOn(q, day)) { say(13, `the line ${show(q)} is headed by, or leads to, what its input is now, though ${q.u} has ${gone ? 'no day of it' : `not ${day} of it`}`); break }
     }
@@ -345,7 +371,6 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     && !linesOf(h.man).some(r => at(r, h.run[0]) && r.itype === h.bid.code && (r.fld === 'deleted' || r.fld === 'withdrawn'))) say(15, `${name(h.man)}'s ${h.bid.code} of ${h.run[0]} is gone, and no line is marked so`)
   /* 6 — of one man's line a command and one about the whole of an input, the squadron in view's own */
   const inView = (r: ELogRow) => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r)
-  const week = [0, 1, 2, 3, 4, 5, 6].map(i => m.E.dateOfDi(i) ?? '')         // (the week on screen: the jump answers for no other)
   for (const one of [mine.find(r => !r.all && inView(r)), mine.find(r => r.all && inView(r))]) {
     const day = one && m.E.lineRuns(one).now[0]?.[0]
     const inp: any = one && day && m.L.lineIds(one).map(i => m.I.inpById(i) as any).find(x => { const sp = x && m.I.inputSpanIso(x); return sp && (one.all || m.I.holds(x, one.sub)) && !leftIt(one, x, day) && sp[0] <= day && day <= sp[1] && !String(x.date).startsWith('20') })
@@ -357,7 +382,12 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
       /* (an old filing of several records is headed by its count, its men listed under it: D663) */
       const heads = one.all ? ids(inp) : [String(one.sub)], title = m.V.itemOf(one, day).title
       if (!(one as any).grp && !heads.every(p => title.includes(name(p)))) say(6, `${show(one)} stands under "${title}"`)
-      if (week.includes(day)) for (const pick of [day, null]) if (!m.J.jumpOf(line, week, pick)) say(6, `${show(one)} goes nowhere from ${pick ?? 'the week'}, though it stands there`)
+      /* (…and it lands there: on the day picked; from the week, on one of the line's own days) */
+      if (week.includes(day)) for (const pick of [day, null]) {
+        const j = m.J.jumpOf(line, week, pick), to = j ? week[j.di] ?? '' : ''
+        if (!j) say(6, `${show(one)} goes nowhere from ${pick ?? 'the week'}, though it stands there`)
+        else if (pick ? to !== pick : !m.E.rowTouches(one, to)) say(6, `${show(one)} lands on ${to} from ${pick ?? 'the week'}, ${pick ? 'not on the day picked' : 'a day that is none of its own'}`)
+      }
     }
   }
   /* …and the newest OLDER line about an input this command changed (two inputs a command are enough) */
@@ -367,9 +397,11 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     let q: ELogRow | undefined
     for (let i = m.E.ELOG.rows.length - 1; i >= 0 && !q; i--) { const r = m.E.ELOG.rows[i]!; if (!r.rv && !rows.includes(r) && r.sect === 'abs' && m.L.lineNames(r, String(x.iid))) q = r }
     if (!q || m.L.lineIds(q).length > 1 || leftIt(q, x) || !(q.all || (q as any).one || !q.sub || m.I.holds(x, q.sub))) continue
-    /* (it leads to a day that is its squadron's of the input: none in the week on screen, and it is no button) */
-    if (q.u && !week.some(d => sp[0] <= d && d <= sp[1] && sqnHas(q.u!, x, d))) continue
-    if (!m.J.jumpOf({ rows: [q], iid: q.iid } as any, week, null)) say(6, `the older line ${show(q)} no longer leads to its input, which stands from ${sp[0]} to ${sp[1]}`)
+    /* (it leads to a day that is its squadron's of the input: none in the week on screen, and it is no button; and a line kept for another
+       squadron's day leads only to one of its own days: none of those its squadron's of the input in this week, and it is no button) */
+    const theirs = week.filter(d => (q.u ? hasDay(q.u, x, d) : sp[0] <= d && d <= sp[1]))
+    if (!theirs.length || (keptForOther(q, x) && !theirs.some(d => m.E.rowTouches(q!, d)))) continue
+    if (!tapDay(q, null)) say(6, `the older line ${show(q)} no longer leads to its input, which stands from ${sp[0]} to ${sp[1]}`)
   }
   return bad
 }
