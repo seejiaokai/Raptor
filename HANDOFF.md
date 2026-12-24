@@ -20,6 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/tests-send-pictures-582 -->
+### CHAT 582: TEST SENDS STOP UPLOADING UNUSED SCREENSHOTS ([TESTS-SEND-PICTURES]): built, read, sent for real; waits for his "merge live" — written 25 Dec 26 — verify before use
+- **State:** nothing is half done. No app change, nothing on screen to look at. The measures, the reads and what was done with each find: `raptor-port/docs/superpowers/briefs/2026-12-24-tests-send-pictures-reads.md`.
+- **After "merge live":** the four merge steps; `main`'s own runs; one line to every running chat (D4401): a test send no longer uploads `docs/img`, `docs/handpass` or `docs/mock`; a chat gets this once it brings `main` in, chat 570 first (its sends were 1.15 GiB each); `private-files.test.ts` is run on the PC (`shipping-steps.md`). Then delete `D:/raptor-work/582` but for its written results, its worktree `trial` by `git worktree remove`.
+- **Rulings:** none new · **Limits raised (D3601):** the backlog 4120 to 4134 (where `main` stood), this file 285 to 291 · **Walk:** none, no app change · **Reads owed:** Astra's later read of the guide passage, [ASTRA-LATE-READS] · **Next chat number:** 583 · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/how-we-work-tidy -->
 ### THE HOW WE WORK PAGE'S FIRST CLEAN-UP, AND THE TEST GUARD DROPPED (D4502, D4503): pull request 1053, built and read, waits for his "merge live" (chat "How we work.md length concerns") — written 24 Dec 26, 09:07 — verify before use
 - After a compaction: re-read this block and the files of the step in hand before the next change, and note the compaction here with its time. Compacted 24 Dec, about 08:44, while the Opus helper taking the guard out was at work.
