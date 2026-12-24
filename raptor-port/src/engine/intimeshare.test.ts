@@ -16,7 +16,7 @@ const saved = (rows: string[], fs: F[]) => { const w = wave([], fs), css = calls
 const inTimes = (lines: string[], fs: F[]) => fs.map(f => resolveReporting(wave(lines, fs), f, mins(f.to)).inTime)
 const noted = (lines: string[], fs: F[]) => reportingIssuesForWave(wave(lines, fs)).some(i => i.code !== 'REPORT_ORDER')
 const codes = (lines: string[], fs: F[]) => new Set(reportingIssuesForWave(wave(lines, fs)).map(i => i.code))
-const notes2 = (lines: string[]) => reportingIssuesForWave(wave(lines, TWO)).filter(i => i.code !== 'REPORT_ORDER').map(i => i.msg)
+const notes2 = (lines: string[], fs: F[] = TWO) => reportingIssuesForWave(wave(lines, fs)).filter(i => i.code !== 'REPORT_ORDER').map(i => i.msg)
 /* each formation's in-time, `p` the evening before, `-` none; after them the red notes, ` n` no in-time found or more than 8 hours early, ` ?` not sure (D4474) */
 const boxes = (typed: string, fs: F[]) => typed.split(' || ').flatMap(b => saved(b.split('\\n'), fs))
 const answer = (typed: string, fs: F[] = TWO) => { const l = boxes(typed, fs); return inTimes(l, fs).map(t => t == null ? '-' : (t < 0 ? 'p' : '') + hhmm(t)).join(' ') + (['REPORT_UNRESOLVED', 'REPORT_EARLY'].some(c => codes(l, fs).has(c as any)) ? ' n' : '') + (codes(l, fs).has('REPORT_UNSURE') ? ' ?' : '') }
@@ -314,6 +314,22 @@ describe('over every line of the lists', () => {
       for (const fs of [TWO, THREE]) try { answer(line, fs) } catch (e) { failed.push(`[${line}] ${e}`) }
     }
     expect(failed).toEqual([])
+  })
+  /* THE LAST CODE READ'S FIND (24 Dec 26): the line became the one name's, and the other formation had no in-time with nothing said */
+  it('a list with one name that is no formation, a slip or a name changed since: whoever is left with no in-time is told', () => {
+    const told = (l: string[], fs: F[] = TWO) => [inTimes(boxes(l.join(' || '), fs), fs).join(), ...notes2(boxes(l.join(' || '), fs), fs)], whose = (cs: string, t: string) => `${cs}: no in-time. The app can’t tell who the ${t} on In-time line 1 is for. Check the line.`
+    for (const by of ['/', ' / ', ' AND ', ' and ', ' & ', ' + ', ' PLUS ', ', ']) {
+      for (const l of [`VL${by}UR IN TIME 0800`, `UR${by}VL IN TIME 0800`]) expect(told([l]), l).toEqual(['480,', whose('RU', '08:00')])
+      const l = `VL${by}RU IN TIME 0800`; expect(told([l]), l).toEqual(['480,480'])
+      expect(told([l], TWO.map((f, i) => i ? f : { ...f, cs: 'TG' })), l + ', VL renamed TG').toEqual([',480', whose('TG', '08:00')])
+    }
+    /* nobody is left out, or the other words are none of a name's: as before */
+    for (const [l, t] of [['VL/UR IN TIME 0800 || RU IN TIME 0900', '480,540'], ['VL/RU IN TIME 0800 + WX/NOTAMS', '480,480'], ['VL BFM IN TIME 0900', '540,'], ['VL AND CREW IN TIME 0900', '540,'], ['VL IN TIME 0900 + WX/NOTAMS', '540,'], ['VL WX/NOTAMS IN TIME 0900', '540,']] as const) expect(told(l.split(' || ')), l).toEqual([t])
+  })
+  it('a formation with no callsign yet is named by its wave, never by nothing', () => {
+    for (const fs of [[{ ...TWO[0]!, cs: '' }], [TWO[0]!, { ...TWO[1]!, cs: '' }]]) for (const l of ['IN TIME 10:00 CHANGED TO 09:00', '10:00 IN TIME, 09:00 ROOM OPENS', 'VL IN TIME 10:00, ROOM OPENS 09:00', 'IN TIME 04:00', 'IN TIME TBC', 'IN TIME 10:0'])
+      expect(notes2([l], fs).filter(m => !/^[A-Z0-9]/.test(m)), l).toEqual([])
+    expect(notes2(['IN TIME 10:00 CHANGED TO 09:00'], [{ ...TWO[0]!, cs: '' }])).toEqual(['WAVE 1: In-time line 1 has two times. The app uses 10:00, not 09:00. Check the in-time.'])
   })
   it('nobody is told both "no in-time found" and "not sure" of one line', () => {
     expect(over((line, fs, fail) => { const is = reportingIssuesForWave(wave(boxes(line, fs), fs)), of = (code: string) => is.filter(i => i.code === code).flatMap(i => i.fails!.map(f => f + ' ' + i.lines[0])), both = of('REPORT_UNSURE').filter(x => of('REPORT_UNRESOLVED').includes(x)); if (both.length) fail(both.join()) })).toEqual([])

@@ -262,7 +262,7 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
   const kept=said.filter(y=>!y.none||!(parsed.some(p=>lacks(p,y.x))||(!y.named&&said.some(z=>z.none&&z.named&&z.x===y.x))));
   for(const index of new Set(kept.map(y=>y.index))){
     const ps=parsed.filter(p=>p.index===index), its=kept.filter(y=>y.index===index), one=its.length>1&&its.length===timed.length&&ps.every(p=>!p.targets.length)&&its.every(y=>y.msg===its[0]!.msg);
-    if(one)add(ps[0]!,its.map(y=>y.x.li),wave,{code:'REPORT_UNSURE',msg:its[0]!.msg,waits:true}); else its.forEach(y=>add(ps[0]!,[y.x.li],String(y.x.f.cs),{code:'REPORT_UNSURE',msg:y.msg,waits:true}));
+    if(one)add(ps[0]!,its.map(y=>y.x.li),wave,{code:'REPORT_UNSURE',msg:its[0]!.msg,waits:true}); else its.forEach(y=>add(ps[0]!,[y.x.li],String(y.x.f.cs||'').trim()||wave,{code:'REPORT_UNSURE',msg:y.msg,waits:true}));
   }
   for(const p of parsed){
     const speaks=p.targets.length?flying.filter(x=>names(p,x)):flying, due=timed.filter(x=>speaks.some(y=>y.li===x.li));

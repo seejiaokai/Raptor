@@ -1208,11 +1208,17 @@ function wavesOf(s:string,css:readonly string[],row:readonly Tok[]):Record<strin
    "BRIEF 1020 VL, RU IN TIME 1030, TG BRIEF 1020, IN TIME 0900" */
 const lentOf=(css:readonly string[],row:readonly Tok[],rs:readonly Reading[]):[string,number][]=>rs.flatMap(r=>r.clock==null||!r.firm||r.named||!r.targets.length?[]:css.filter(c=>!r.targets.includes(c)&&row.some(x=>isOwn(x)&&x.cs===c.toUpperCase())
   &&rs.every(x=>x.clock==null||!x.targets.includes(c)||(x.spoke.includes(c)&&later(x.clock,r.clock)))).map((c):[string,number]=>[c,r.clock!]));
+/* a word joined by a slash, a comma, an &, a + or AND to the name a time goes to, that is no formation of the wave: a slip for one, or a name changed since the line was typed
+   ("VL/UR IN TIME 0900", or "VL/RU IN TIME 0900" once VL is TG). The time stays the named one's; whoever has none is told of it (`doubtsOf`) */
+const joinedUnknown=(s:string,row:readonly Tok[],r:Reading)=>row.some((n,i)=>isOwn(n)&&r.targets.some(t=>t.toUpperCase()===n.cs)&&[-1,1].some(d=>{
+  const step=(k:number)=>{let j=k+d;while(/^(?:small|plus)$/.test(row[j]?.k??'')||row[j]?.half||(row[j]?.k==='stop'&&s[row[j]!.at]===','))j+=d;return j;}, j=step(i), w=row[j]; if(w?.k!=='word'||row[step(j)]?.k==='word')return false;
+  const x=s.slice(w.at,w.end); return !USUAL.test(x)&&!EVENTFUL.test(x)&&[PAIRED,PLUS,/^\s*,\s*$/].some(x=>x.test(between(s,n,w)));}));
 function doubtsOf(s:string,css:readonly string[]):Doubt[]{
   const rs=readings(s,css), row=words(s,css), onward=onwardOf(s,css,row,rs), waves=wavesOf(s,css,row), alt:Record<string,number>={}, at=(c:string,t:number)=>{const k=c.toLowerCase();if(alt[k]==null||later(alt[k]!,t))alt[k]=t;};
   /* the wave's time by its words, and only a name that is not tied to it makes it one formation's: it may be anyone's who has none (`tied`) */
   const none=timesOf(rs,css); for(const r of rs)if(r.unsure&&r.clock!=null)css.forEach((c,i)=>{if(none[i]==null&&!r.targets.includes(c))at(c,r.clock!);});
   for(const [c,t] of lentOf(css,row,rs))at(c,t);
+  for(const r of rs)if(r.clock!=null&&r.named&&joinedUnknown(s,row,r))css.forEach((c,i)=>{if(none[i]==null)at(c,r.clock!);});
   const over=(c:LineClock)=>row.some(t=>t.old&&t.at<=c.at&&t.end>=c.end), clocks=lineClocks(s).filter(c=>c.min!=null&&!isNumber(s,c)), open=clocks.filter(c=>!plainEvent(s,css,c)&&!over(c)).map(c=>c.min!);
   const unheld=(r:Reading)=>r.clock!=null&&r.unheld?[r.clock]:[];
   if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(r=>({alt,spare:[],loose:unheld(r),open,past:{},onward,waves}));
