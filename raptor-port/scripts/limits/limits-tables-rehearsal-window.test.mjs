@@ -262,7 +262,7 @@ const idOf=(s,n)=>{
     (x.row.uniquename??x.row.SchemaName??x.row.LogicalName)===name).row
   return own.publisherid??own.solutionid??own.MetadataId
 }
-const rowOf=(s,n)=>({kind:kinds[n-1],id:idOf(s,n),name:names[n-1],operation:'make tables'})
+const rowOf=(s,n)=>({kind:kinds[n-1],id:idOf(s,n),name:names[n-1],operation:'make tables',shown:true})
 // Everything stands, once, and the journal and the ledger hold it with the ids it stands under.
 function standsWhole(s,form,answers={}) {
   const steps=s.steps(),{stages,...journal}=s.journal(),{destination,accounts}=s.store.get('pins')

@@ -11,7 +11,7 @@ import {registerHooks} from 'node:module'
 const minute=60000,no='0x80040203'
 // Typed anew from Microsoft's page and the design, not taken from the program.
 const nothingStarted=['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412']
-const concurrent=['0x80071154','0x80071151','0x8004f077','0x80090447','0x80048563','0x80048543']
+const concurrent=['0x80071154','0x80071151','0x8004f077','0x80090447','0x80090446','0x80048563','0x80048543']
 function endOf(n,{status,code,id}) {
   if(status===204) return id?'named':'accepted, no id'
   if(status===undefined) return 'lost'
@@ -65,6 +65,9 @@ async function program(cuts=[]) {
 const five=[1,2,3,4,5]
 const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
   sendings=[]; words=[]; bad=[]; told=[]; snap=new Map(); readAt=new Map(); byName=new Set(); seen=new Set(); steps=[]
+  // Things on record, by their id: which a list has shown; which a run has named as not there, since a list last showed them;
+  // which of those counts for the next run; and which this very run asked to go, or any run.
+  shown=new Set(); said=new Set(); named=new Set(); asks=new Set(); everAsked=new Set(); held=[]
   // `unique`: this Microsoft never holds two things of one name.
   constructor(unique,form='whole') {
     super({form})
@@ -72,11 +75,19 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
     const act=this.tableStep,read=this.tableRead,{put}=this.w.store
     this.tableStep=order=>order.absentAt===undefined?this.deleting(act,order):this.making(act,order)
     this.tableRead=async(name,slots)=>{
+      this.counts()
       const reply=await read(name,slots),kind={publisherList:'publisher',solutionList:'solution',tableList:'table'}[name]
       // The stand-in shows its list as it is once the second of its answer has passed.
       if(kind&&reply.status===200) for(const n of five) if(this.step(n).kind===kind) {
         this.snap.set(n,this.under(n))
         this.readAt.set(n,this.asked)
+        for(const {id} of this.snap.get(n)) {
+          this.said.delete(id)
+          this.held.push(()=>{
+            this.shown.add(id)
+            this.named.delete(id)
+          })
+        }
       }
       return reply
     }
@@ -93,6 +104,9 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
     }
   }
   wrong(why) {this.bad.push('window '+this.window+': '+why)}
+  // What a run was shown or has said the next one can know once this one has gone on from there, to its next question or its
+  // end: a cut, or a save that fails, in between leaves nothing of it on file.
+  counts(so=true) {for(const act of this.held.splice(0)) if(so) act()}
   step(n) {return this.steps[n]??=super.step(n)}
   // Where no two may bear one name, a thing that lands on another never comes to be.
   land(now) {
@@ -136,6 +150,8 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
   }
   async deleting(act,order) {
     const {n,id}=order,x=this.things.find(y=>y.id===id)
+    this.counts()
+    for(const those of [this.asks,this.everAsked]) those.add(id)
     if(!x) this.wrong('a delete of nothing: '+n)
     else if(x.stranger||x.by.end!=='named') {
       // No answer named it. So a sending of that step must have ended unclearly, and each vouches for one thing; and he was
@@ -165,7 +181,15 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
       this.told.push({n,window:this.window,ids:there.map(x=>x.id)})
     }
     if(detail==='sent without a clear answer') so(this.unclear(n)>0)
-    if(detail==='on record, and not there') so(ids.some(id=>!there.some(x=>x.id===id)))
+    if(detail==='on record, and not there') {
+      const lost=ids.filter(id=>!there.some(x=>x.id===id))
+      so(lost.length)
+      if(lost.length&&lost.every(id=>this.asks.has(id)||this.shown.has(id)&&this.named.has(id))) this.wrong('named as if it might still land, though a list had shown it, and it was named or deleted since: '+n)
+      for(const id of lost) {
+        this.said.add(id)
+        this.held.push(()=>this.named.add(id))
+      }
+    }
     if(detail==='two things') so(ids.length>1)
     // "Gone" may not be said of one that Microsoft has just said it made, and whose list does not show it yet. (Of one that
     // no answer named it may: what was taken by its name is gone, though it was another's and ours is still to come.)
@@ -195,12 +219,14 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
       // Ours that still comes, or came after its name's turn: a word of this very run says that it may.
       if(stays.length&&!this.says('sent without a clear answer',n)&&!this.says('on record, and not there',n)) this.wrong('DONE, and ours stands or still comes, untold: '+n)
       if(last.some(x=>x.stranger)&&!this.says('there, and not ours',n)) this.wrong('DONE, and another’s stands there, untold: '+n)
+      if(ids.some(id=>!list.some(x=>x.id===id)&&!this.everAsked.has(id)&&!this.said.has(id))) this.wrong('DONE, and no run ever said that it was not there: '+n)
     }
   }
   // One run, through the reads' own door, without the command around it. The clock is the stand-in's.
   async go(part,options={}) {
     this.window++
     this.trail.length=0
+    this.asks.clear()
     Object.assign(this,{count:{},points:undefined,dead:false,open:false,waits:0,at:{},cut:undefined,breaks:undefined,answered:undefined},options)
     const s=this.s={ahead:0,shut:false,close() {this.shut=true}},real=Date.now
     Date.now=()=>this.now+s.ahead
@@ -211,6 +237,7 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
         const found=await proveLook({word:'tables',part,letter:'A'},{keep(free) {letGo=free},told(act) {mark=act},alive() {if(s.shut) throw new Refusal('INTERRUPTED','A')}})
         found.end()
       } catch(e) {end=this.dead?'STOPPED KILLED':e.injected?'STOPPED INTERNAL':e instanceof Refusal?(e.status??'STOPPED')+' '+e.code:String(e.stack)}
+      this.counts(!['STOPPED KILLED','STOPPED INTERNAL','STOPPED PRIVATE'].includes(end))
       // As the command does it: the mark is saved last, and only if this is the line that he sees. If that saving fails he
       // is told once more. (Killed right after it, he is not: the one gap that is known. Such a run counts as seen here.)
       if(end==='STOPPED SENT_UNCONFIRMED') try {mark?.()} catch { /* told once more */ }
@@ -247,10 +274,12 @@ async function history(World,seed) {
     {status:400,code:pick(...concurrent,...nothingStarted),make:draw()<.2},{status:404,make:true},{closes:true})
   const run=async(part,faults)=>{
     const options={at:{}}
-    // Only the power goes, or a save fails: a run that would else have told him, or cleared it all.
+    // Only the power goes, or a save fails, or its deletes go wrong: a run that would else have told him, or cleared it all.
     if(faults==='shaky') {
-      if(draw()<.5) options.cut=1+Math.floor(draw()*30)
-      else options.breaks=()=>draw()<.15
+      const how=draw()
+      if(how<.35) options.cut=1+Math.floor(draw()*30)
+      else if(how<.7) options.breaks=()=>draw()<.15
+      else options.at.step=remove
     } else if(faults) {
       if(draw()<.2) options.cut=1+Math.floor(draw()*80)
       if(draw()<.25) options.breaks=()=>draw()<.03
@@ -362,9 +391,14 @@ test('U2 the judge itself goes red when a part of the rule is taken out of the p
     ['ANOTHER’S deleted, and every sending had a clear answer',1,['limits-shapes.mjs',`return word==='refused'||word==='busy'&&`,`return word==='refused'&&`]],
     ['deleted by its name alone, untold',1,['limits-live.mjs',`    throw new Refusal('SENT_UNCONFIRMED','A')
   }`,`  }`]],
-    ['deleted by its name alone, untold',400,['limits-live.mjs',`told(()=>keep(those.reduce((next,n)=>journalMove(next,n,'made',{told:true},Date.now()),journal)))`,
+    ['deleted by its name alone, untold',185,['limits-live.mjs',`told(()=>keep(those.reduce((next,n)=>journalMove(next,n,'made',{told:true},Date.now()),journal)))`,
       `for(const n of those) move(n,'made',{told:true})`]],
-    ['ours stands or still comes, untold',1800,['limits-live.mjs',`{unseen:true}`,`{}`]],
+    ['ours stands or still comes, untold',120,['limits-live.mjs',`x.removed&&x.shown))) word()`,`x.removed))) word()`]],
+    ['named as if it might still land',1,['limits-live.mjs',`return {...others,shown:true}`,`return others`]],
+    ['no run ever said that it was not there',1040,['limits-live.mjs',`    if(gone.some(id=>!asked.has(id)&&!ledger.some(x=>its(x,id)&&x.removed&&x.shown))) word()
+    keepRows(ledger.map(x=>gone.some(id=>its(x,id))?{...x,removed:true}:x))`,`    const first=gone.some(id=>!asked.has(id)&&!ledger.some(x=>its(x,id)&&x.removed&&x.shown))
+    keepRows(ledger.map(x=>gone.some(id=>its(x,id))?{...x,removed:true}:x))
+    if(first) word()`]],
     ['ours was seen standing',1,['limits-local.mjs',`open:open+1,answer:null`,`open:1,answer:null`]]]) {
     const {tried,wrong}=await histories(first,500,{cuts,until:why})
     assert.ok(tried<500&&wrong.length,why+', without '+cuts[0][1])

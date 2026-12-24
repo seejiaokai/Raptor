@@ -30,14 +30,15 @@ export async function killed(form) {
 const all=n=>Array.from({length:n},(_,i)=>i+1)
 const only=(n,how)=>({step:k=>k===n?how:undefined})
 const kinds=['publisher','solution','table','table','table']
-// Every step made once, each with the id that stands there; five rows, each with its id; one thing under each name.
+// Every step made once, each with the id that stands there; five rows, each with its id and that a list has shown it; one
+// thing under each name.
 function complete(m,why,{refused=false}={}) {
   const last=lastOf(m.form),wanted=refused?last-1:last,stages=m.journal.stages
   assert.equal(m.journal.closed,null,why)
   assert.deepEqual(stages.map(x=>x.state),stages.map(x=>x.n<=wanted?'made':'refused'),why)
   assert.equal(m.things.length,wanted,why)
   for(const x of m.things) assert.deepEqual(stages.find(y=>m.step(y.n).name===x.name&&m.step(y.n).table===x.table).ids,[x.id],why)
-  assert.deepEqual(m.ledger,all(5).map(n=>({kind:kinds[n-1],id:m.stage(n).ids[0],name:m.step(n).name,operation:'make tables'})),why)
+  assert.deepEqual(m.ledger,all(5).map(n=>({kind:kinds[n-1],id:m.stage(n).ids[0],name:m.step(n).name,operation:'make tables',shown:true})),why)
   assert.equal(m.arrived.filter(x=>x.does).length,wanted,why)
 }
 

@@ -350,12 +350,13 @@ export function tableRequest(name,slots,url,next) {
   return {method:'GET',url:next??first,headers:form.strong?{consistency:'Strong'}:{},body:null}
 }
 
-// Microsoft's page of error codes (read whole on 25 Dec 26): another change is running at this moment. The first six say
-// "Cannot start the requested operation". The others do not say that nothing was started: another operation, or another
-// solution's coming or going, at the same time; another metadata process, or operation, in progress; and two of a request
-// that was cut off, or ran out of time, perhaps because of another change. A code that the page lacks nobody can know here.
+// Microsoft's page of error codes (searched by keyword on 25 Dec 26, not read row by row): another change is running at this
+// moment. The first six say "Cannot start the requested operation". The others do not say that nothing was started: another
+// operation, or another solution's coming or going, at the same time; another metadata process, or operation, in progress;
+// another generation of the database's own cascade procedures; and two of a request that was cut off, or ran out of time,
+// perhaps because of another change. A code that the search missed, or that the page lacks, nobody can know here.
 const nothingStarted=new Set(['0x8004f061','0x8004f062','0x8004f063','0x8004f064','0x8004f067','0x80090412'])
-const busyCodes=new Set([...nothingStarted,'0x80071154','0x80071151','0x8004f077','0x80090447','0x80048563','0x80048543'])
+const busyCodes=new Set([...nothingStarted,'0x80071154','0x80071151','0x8004f077','0x80090447','0x80090446','0x80048563','0x80048543'])
 // 'accepted', 'refused', 'not known' or 'busy' (not known, and noted). n is a step's number, or 'delete'.
 // D4538. A making is refused only by an answer that carries Microsoft's own code: a bare number may come from something
 // between, and says nothing of what was made. A delete needs no such care: its list is read again before anything is said of it.

@@ -355,11 +355,12 @@ test('R19 a journal that cannot be read right: STATE_MISMATCH, nothing asked, no
   }
 })
 test('R20 DONE marks every row, closes the journal as the last act after the window has closed, and lets the lock go',async()=>{
-  const m=fresh('whole',upTo(8))
-  m.raw.put('ledger',[...m.ledger,{kind:'tools',id:m.stage(5).ids[0],name:'kit-run',operation:'prepare'}])
+  const m=fresh('whole',upTo(8)),tools={kind:'tools',id:m.stage(5).ids[0],name:'kit-run',operation:'prepare'}
+  m.raw.put('ledger',[...m.ledger,tools])
   const x=await m.run('remove')
   assert.deepEqual(x.said,done)
-  assert.ok(m.ledger.filter(y=>y.kind!=='tools').every(y=>y.removed)&&!m.ledger.find(y=>y.kind==='tools').removed,'nothing of another kind is marked, whatever its id')
+  assert.ok(m.ledger.filter(y=>y.kind!=='tools').every(y=>y.removed))
+  assert.deepEqual(m.ledger.find(y=>y.kind==='tools'),tools,'nothing of another kind is marked, whatever its id')
   const saves=x.trace.filter(k=>/^save |^close$/.test(k))
   assert.deepEqual(saves.slice(-2),['close','save tables'])
   await m.w.store.lock(()=>{})

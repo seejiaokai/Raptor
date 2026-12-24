@@ -955,30 +955,30 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     save('ledger',next)
     ledger=next
   }
-  // The row that any made thing lacks: one a thing, with its id.
-  const register=()=>keepRows([...ledger,...deletable.flatMap(({n,kind,name})=>at(n).ids.filter(id=>
-    !ledger.some(x=>x.kind===kind&&alike(x.id,id))).map(id=>({kind,id,name,operation:'make tables'})))])
-  // The row of each thing of step n that its list, just read, does not show is marked removed. The answer is those of them
-  // that he must be told of, because this run did not delete them: one whose row was not marked before, and one that no list
-  // has ever shown (`unseen` in its row). That one may still land, so every run names it, the one that ends DONE too. A
-  // list had shown whatever was taken by its name, and whatever a making went on from.
-  const removed=(n,kind,seen,asked)=>{
-    const {ids,byName=[]}=at(n),built=journal.stages.some(x=>x.n>n&&x.sentAt!==null),missed=[]
-    keepRows(ledger.map(x=>{
-      const id=ids.find(y=>x.kind===kind&&alike(x.id,y))
-      if(!id) return x
-      const {unseen,...others}=x
-      if(seen.all.includes(id)) return others
-      if(asked.has(id)||x.removed&&!unseen) return {...others,removed:true}
-      missed.push(id)
-      return {...others,removed:true,...(built||byName.includes(id)?{}:{unseen:true})}
+  // The row that any made thing lacks: one a thing, with its id. And in the row of each thing that a list of its kind, just
+  // read for a name, shows: `shown`, for good, and no longer `removed`. In a making and a removal alike.
+  const register=(kind,all=[])=>{
+    const lacking=deletable.flatMap(step=>at(step.n).ids.filter(id=>!ledger.some(x=>x.kind===step.kind&&alike(x.id,id))).map(id=>
+      ({kind:step.kind,id,name:step.name,operation:'make tables'})))
+    keepRows([...ledger,...lacking].map(x=>{
+      if(x.kind!==kind||!all.some(id=>alike(x.id,id))) return x
+      const {removed:_,...others}=x
+      return {...others,shown:true}
     }))
-    return missed
+  }
+  // The row of each thing of step n that its list, just read, does not show is marked removed. He is told first (`word`),
+  // so that a cut in between only says it once more; but not of what this run deleted, nor of a row that was so marked
+  // before, if a list had shown its thing. One that no list has shown may still land: every run names it, DONE or not.
+  const removed=(n,kind,seen,asked,word)=>{
+    const gone=at(n).ids.filter(id=>!seen.all.includes(id)),its=(x,id)=>x.kind===kind&&alike(x.id,id)
+    if(gone.some(id=>!asked.has(id)&&!ledger.some(x=>its(x,id)&&x.removed&&x.shown))) word()
+    keepRows(ledger.map(x=>gone.some(id=>its(x,id))?{...x,removed:true}:x))
   }
   // One reading of a name's own list. `since` is the moment before it was asked: a name it lacks was absent then or later.
   async function glance({kind,name,table}) {
     const since=Date.now(),reply=await tableRead(tableLists.get(kind),table?{logical:table}:{}),{state,ids}=foundIn(kind,reply,name)
     const all=state==='not known'?[]:reply.body.value.map(x=>(kind==='publisher'?x.publisherid:kind==='solution'?x.solutionid:x.MetadataId).toLowerCase())
+    register(kind,all)
     return {since,state,ids,all}
   }
   // Anything but a whole list says nothing of the name, and ends the run.
@@ -1005,7 +1005,7 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
   function record(n,ids) {
     const {ids:held,byName=[]}=at(n),more=[...new Set(ids)].filter(id=>!held.includes(id))
     if(more.length&&byName.length+more.length<=at(n).open) move(n,'made',{ids:[...held,...more]})
-    register()
+    register(deletable.at(n-1)?.kind,ids)
   }
   // Told of a name that shows a thing which was not taken. It is never recorded, never built on and never deleted. With a
   // sending still open one of those there may be ours, and nobody can say which.
@@ -1205,15 +1205,25 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
   }
   // The comparison: what is wrong ends the run, and the rest is written down. The last step may stand refused with an
   // earlier sending open. A column of its name that has landed by now is ours by that name, and is compared like any other.
+  // Of a list that is not well formed nothing is called missing here either: "not known" is never "absent".
+  const known=(kind,value,name)=>{
+    const {state:whether,ids}=foundIn(kind,{status:200,body:{value}},name)
+    need(whether!=='not known','FORM','A')
+    return ids
+  }
   const about=await organisation(),tableRows=await whole('tableList'),reads=[]
+  known('table',tableRows,'talon')
   for(const {name} of ourTables) {
     const row=tableRows.find(x=>alike(x?.LogicalName,name))
     if(!row) continue
     const pairs=[['name',name],['tableList',row]]
     for(const key of ['columnList','textColumns','longColumns','wholeColumns','dateColumns','linkList']) pairs.push([key,await whole(key,{logical:name})])
-    reads.push(Object.fromEntries(pairs))
+    const its=Object.fromEntries(pairs)
+    known('column',its.columnList,'talon')
+    known('link',its.linkList,'talon')
+    reads.push(its)
   }
-  const {name:number,table:its}=list.at(last-1),numbered=foundIn('column',{status:200,body:{value:reads.find(x=>x.name===its)?.columnList??[]}},number).ids
+  const {name:number,table:its}=list.at(last-1),numbered=known('column',reads.find(x=>x.name===its)?.columnList??[],number)
   if(at(last).state==='refused'&&at(last).open) {
     record(last,numbered)
     if(at(last).state==='made') say('sent without a clear answer',{step:last})
@@ -1272,10 +1282,10 @@ async function removeTables({store},bench) {
       crowded(n,seen)
       if(bench.owed(n,seen)) bench.tell([n])
       const {ids}=at(n),id=ids.find(x=>seen.all.includes(x))
-      if(bench.removed(n,kind,seen,asked).length&&!named) {
+      bench.removed(n,kind,seen,asked,()=>{
+        if(!named) say('on record, and not there',{step:n})
         named=true
-        say('on record, and not there',{step:n})
-      }
+      })
       if(!id) {
         // What is left there is not ours: he is told, and it stays.
         bench.strange(n,seen.ids)
@@ -1611,7 +1621,12 @@ async function command(argv) {
       },
       // The first look's own checks before a window, and his mark once more, with the base values kept.
       // The answer is kept: what he approved must still be the same when the window is about to open (proveFirst).
-      hosts:()=>Boolean(approved=proofHosts(disk,asked,a)),
+      // With it a making asks once more whether the accounts' mark is gone: one that came since the first reading stands in
+      // that answer too, so nothing later would see it.
+      hosts() {
+        approved=proofHosts(disk,asked,a)
+        return Boolean(approved)&&(part!=='make'||store.get('lists').looks===undefined)
+      },
       cell:()=>cell=cellOf(values,binding),
       again:()=>counts,
     })

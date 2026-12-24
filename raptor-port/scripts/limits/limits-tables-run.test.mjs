@@ -201,13 +201,13 @@ export class Microsoft {
 }
 export const done=['DONE OK A 0 results/'],stopped=code=>['STOPPED '+code+' A 0 results/'],failed=code=>['FAILED '+code+' A 0 results/']
 // A journal written by hand: `states` holds [state, minutes since its sending] of each step that is not "not sent". A
-// thing is there for each made one. `lands` puts the thing of a sent or refused one there as well, and `again` says that
+// thing is there for each made one, and its row says that a list has shown it, as a making leaves it. `lands` puts the thing of a sent or refused one there as well, and `again` says that
 // its last sending was not its first.
 export function standing(m,states={},{ledger=true,at=m.now}={}) {
   const stages=tableSteps(admin,m.form).map(({n,kind,name})=>{
     const [state='not sent',ago,lands,again]=states[n]??[],sentAt=ago===undefined?null:moment(at-ago*minute)
     const x=state==='made'||lands?m.put(n):undefined,ids=state==='made'?[x.id]:[]
-    if(ledger&&ids.length&&n<6) m.raw.put('ledger',[...m.ledger,{kind,id:x.id,name,operation:'make tables'}])
+    if(ledger&&ids.length&&n<6) m.raw.put('ledger',[...m.ledger,{kind,id:x.id,name,operation:'make tables',shown:true}])
     const open=['sent','not sent'].includes(state)&&sentAt!==null||again?1:0
     return {n,state,absentAt:sentAt,sentAt,open,ids,answer:state==='refused'?{status:400,code:no}:null}
   })
