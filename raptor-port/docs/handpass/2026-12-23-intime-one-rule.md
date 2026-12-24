@@ -210,7 +210,19 @@ High risk (crew rest, OIL, the published record): FULL. Scenarios by two fresh O
 - **The four misses of half D, for the next builder:** `VL PLUS RU IN TIME 0910` and `VL (4) + RU (2) IN TIME 0830` are cut in two, VL with the note (both ordinary: PLUS is an AND, and so is a + after a count of jets); `VL FIRST 0900 FOLLOWED BY RU 1000` has RU at 09:00; `VL IN TIME 0900, RU ONE HOUR LATER` puts RU in at 09:00.
 - **Still read later with no note, known and listed in the tests** (`STILL`): `IN TIME 0900 BRIEF 1020 VL, IN TIME 1000 BRIEF 1120 RU` (VL 10:00; told once the note is on), `IN TIME 0900 SIM 1000 VL` (VL 10:00) and `IN TIME 0900, RU SIM 1000` (RU 10:00), not told even then.
 - **Since then, chat 577, 24 Dec 26:** four more blind reads of the reader, each by a fresh Opus, three of them saying a redesign was due; three redesigns by a fresh Fable (D4340), built by Opus. The story and the counts: the plan's sections 18 to 20. **The bar was fixed before the last redesign and is met on two new hidden sets, E and F, 265 lines each, F opened once at the end:** everyday 150 of 150 and 148 of 150 fully right, nobody later than typed or left out in silence on either. After M1 to M3 both score the same, line for line.
-- **STILL TO COME:** the final code reads at high risk: two fresh Opus in Astra's two seats, one Opus on security.
+- **The final code reads, 24 Dec 26, 20:45 to 22:25** (commit 62f7245e11; three fresh Opus, blind, high, each in a copy of its own with the earlier conclusions taken out; Astra out of allowance, two Opus in its seats). **All three: safe to go live,** the third once its one find was mended. Their finds, each reproduced and pinned by a test that failed first:
+
+| Found by | The fault | Older? | Done |
+|---|---|---|---|
+| seats 2 and 3, apart | a member read the three notes, and their count, under Logic's "Fired this week" (D4476) | the older note, yes; two more by this change | mended, 643ae74335 |
+| seat 1 | `VL/UR IN TIME 0800`, a slip for RU, or VL renamed after `VL/RU IN TIME 0800`: the one left out had no in-time and no note | yes | mended: the "not sure" note, joined by /, &, + or AND as by a comma |
+| seat 1 | a formation with no callsign yet: the note began with a bare colon | no | mended: its wave's name |
+| seat 2 | "To go out" read `SC → SC` for a wave turned under its own name | no | mended, 7b449bc633 |
+| seat 2 | `intimes.test.ts` counted lines it did not hold | no | mended: 30,861 held |
+| seat 2 | an order warning worded two ways on a published day after a Logic change | yes, read only | filed, [INTIME-WALK-SMALL-FINDS] 11 |
+
+- **What the mends cost:** nothing on any of the 1,130 hidden and spent lines; a note, true but perhaps not needed, on `VL/ACM IN TIME 0900` or `VL/LEAD IN TIME 0900` where RU has no in-time.
+- **STILL TO COME:** a read of the mends alone by fresh readers, and a short walk of what they touched.
 
 - **The hidden lines, half A, on the FIRST build** (chat 567, 23 Dec 26, before the redesign was run): everyday 96 of 100 at the right time, 3 silently early, 1 noted, none later; awkward 39 of 46 (4 more marked `?`), 4 silently given no in-time where the app's default is later than meant, 2 early, 1 given to a formation not meant. The files' fingerprints and the scorer, written before the run, are kept with them.
 
