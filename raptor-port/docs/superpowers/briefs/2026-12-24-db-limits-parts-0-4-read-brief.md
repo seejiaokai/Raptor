@@ -40,4 +40,26 @@ A throwaway test on the owner's own test account. A program opens a sealed brows
 3. **Opus: security only.** Who may open what: his mark (forged, stale, partial, taken back in the run), the sealed window, the sign-in's servers, what is printed or kept on his PC, whether any test was weakened.
 4. **Astra, second session: every caller, end to end.** From each typed word to the last line: follow every caller of each changed function, the old words in memory included. List every refusal and show that each still fires, on the real store too. Take each new check out and see a test go red.
 
-After your open read, go through the past misses the host adds here (D4126), and say for each whether it can happen again.
+After your open read, go through the past misses below (D4126), and say for each whether it can happen again.
+
+## The past misses, for after your open read (D4126; added by the host, chat 578)
+
+First go through each new run once this way: list every event that can still turn a `DONE` into a stop, from the window's opening to the printed line; name the last place in the code that looks for it; make it happen just after that place, in a test, and say what is printed, noted and saved. A standing test that passes is no proof that a fault is gone: it holds one moment only.
+
+Then mark each "cannot happen", "can happen" or "not looked at", for `bind` and for `signin`:
+
+1. An answer after the 15 minutes still completes and prints `DONE`.
+2. His approval given again, or changed, in mid-run or in the last check: missed, `DONE`.
+3. A request whose answer the stop never handed over, which the browser then reports as answered or finished: `DONE`. **Back twice.**
+4. Something in the window that the stop cannot hear or see: a sealed frame, a beacon, a tab whose first page never comes, a tab opened while the window comes up. **Back three times;** part 0 is its last fix. Make your own list of the kind, from the browser's side, before you read the fix.
+5. The stop's own line to the browser lost while the tab stands: `DONE`.
+6. A value of his private file changed after the last question: `DONE`.
+7. An earlier confirmed value survives a stop.
+8. The note gives another reason than the printed line; a failure printed twice, or above the reason the run ended for; one failed write tried twice and its line lost.
+9. He closes the window, or it trips, just as it closes or as the note is written: the reason is lost, or nobody prints it.
+10. A good sign-in ended by something harmless: a small request the page itself cancels, a file the stop refused, a try he replaced by pressing again, a blank name in the user list, a list with one more field than expected.
+11. A second command typed beside a running one, or a folder left that no command can use.
+
+**The kinds behind them:** one fact settled in two places that can disagree; a reason lost because a closed window was checked first; a test that passes for the wrong reason, or a control that could not fail; a fix that mends only the door its own test stands at.
+
+**Known and left on purpose, not findings unless worse than said here:** a frame, a pop-up or a second tab ends a good sign-in (strict side); a `blob:` request the page answers from its own memory is on the stop's line and rings nothing, and nothing leaves; a late answer can still change a cookie, and the folder is cleared after every try; the commands still parked end `AWAITS_DESIGN`.
