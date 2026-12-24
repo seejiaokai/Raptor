@@ -180,3 +180,12 @@ A run that stopped early is not carried on: after Remove, a new run number, with
 > **B: no.** The speed trial waits.
 
 Asked as Question 4, in plainer words: `../briefs/2026-12-24-db-limits-save-test-reads.md`, the end. Answered A (D4536).
+
+## 9. As mended after the four readers (24 Dec 26, evening) — where it differs from sections 2, 4 and 6, this holds
+
+- **One way of judging.** An answer called a success whose data holds an error is read as that error given as a failure; only a mark that the app was told "saved" is kept. "The database refused, the app was told 'saved'" is said only if the answer names the taken id. Told "saved", no row there and nothing says why: "Not shown", and Remove waits.
+- **A firm refusal** is a failure with a whole status from 400 to 499 (408 aside), or the taken id by name. Status 0, null or none is "no answer".
+- **A refusal without a reason,** for a save meant to be refused with none of its rows there after the watch: "Not shown", and the run goes on, unsettled. "Slow down" and "signed out" still end it.
+- **Written over itself:** a save meant to be refused whose standing rows moved in version number or in when they were made, no word changed: "Not shown: no word changed, but its rows were written again".
+- **Who is signed in** is asked of Microsoft's player again at every look, not taken from the library's memory.
+- **Remove's 10 minutes** count from the last line the run wrote. The library is committed with the page and held by its digest at every build.
