@@ -729,8 +729,8 @@ function readings(s:string,css:readonly string[]):Reading[]{
   if(!r){ if(kept.size>=KEPT)kept.clear(); r=choose(s,css); kept.set(key,r); }
   return r;
 }
-/* ---- NOT SURE ---- what the note asks of a line, one answer a reading, in readLine's order; asked for only where the note is on
-   (reporting.ts, TELL_UNSURE). It changes no reading.
+/* ---- NOT SURE ---- what the note asks of a line, one answer a reading, in readLine's order; asked for by the note alone
+   (reporting.ts, lineNotes; D4474). It changes no reading.
      alt    an earlier in-time a formation has in a way close to the lightest, or any at all where the line leaves it out
      spare  the times of the reading that it does not use
      loose  those of them with no BRIEF, STEP or T/O of their own beside them */

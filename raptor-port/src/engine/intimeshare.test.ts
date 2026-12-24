@@ -3,7 +3,7 @@
    on them (docs/superpowers/briefs/2026-12-24-intime-design-opus.md). A formation put in LATER than typed, with no red note, is the
    worst fault there is: crew rest and OIL are worked out from it. The plan's own rows are intimerule.test.ts. */
 import { describe, expect, it } from 'vitest'
-import { callsignsOf, intimeFold, readLine, reportingIssuesForWave, reportingLinesTyped, resolveReporting, TELL_UNSURE } from './reporting'
+import { callsignsOf, intimeFold, readLine, reportingIssuesForWave, reportingLinesTyped, resolveReporting } from './reporting'
 import { pieces } from './intimeread'
 
 type F = { cs: string, to: string }
@@ -124,11 +124,11 @@ describe('a cut leaves no scraps', () => {
   ])('%s', (line, want) => { expect(pieces(line, ['VL', 'RU'])).toEqual(want) })
 })
 
-/* THE NOTE FOR "NOT SURE", built and off: whether the app shows it at all is a question put to the owner (the plan's section 16). The two words of 24 Dec 26, 04:45: a line that names
+/* THE NOTE FOR "NOT SURE", on since his answer of 24 Dec 26 (D4474). The two words of 24 Dec 26, 04:45: a line that names
    the formation is not asked whose the time is, and three times are not "two" */
 describe('the note for "not sure"', () => {
-  const notes = (typed: string, on?: boolean, fs: F[] = TWO) => { const l = saved([typed], fs); return reportingIssuesForWave(wave(l, fs), 0, on).filter(i => i.code !== 'REPORT_ORDER') }
-  const says = (typed: string) => notes(typed, true).map(i => i.msg)
+  const notes = (typed: string, fs: F[] = TWO) => { const l = saved([typed], fs); return reportingIssuesForWave(wave(l, fs)).filter(i => i.code !== 'REPORT_ORDER') }
+  const says = (typed: string) => notes(typed).map(i => i.msg)
   it.each([
     ['an earlier time passed over', '0900 BRIEF 1020 VL', ['VL: In-time line 1 has two times. The app uses 10:20, not 09:00. Check the in-time.']],
     ['the same for the whole wave is one note', 'DOORS 0845 IN TIME 0900', ['WAVE 1: In-time line 1 has two times. The app uses 09:00, not 08:45. Check the in-time.']],
@@ -141,16 +141,15 @@ describe('the note for "not sure"', () => {
     ['no time at all keeps its own note', 'VL IN TIME TBC', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
   ])('%s: %s', (_, line, want) => { expect(says(line)).toEqual(want) })
   it('waits for the box to be left and for the take-off, and never blocks (D4462)', () => {
-    const [n] = notes('0900 BRIEF 1020 VL', true); expect([n!.code, n!.waits, n!.blocking, n!.lines]).toEqual(['REPORT_UNSURE', true, false, [0]])
-    expect(notes('0900 BRIEF 1020 VL', true, [{ cs: 'VL', to: '' }])).toEqual([])
+    const [n] = notes('0900 BRIEF 1020 VL'); expect([n!.code, n!.waits, n!.blocking, n!.lines]).toEqual(['REPORT_UNSURE', true, false, [0]])
+    expect(notes('0900 BRIEF 1020 VL', [{ cs: 'VL', to: '' }])).toEqual([])
   })
-  it('is off: no line is told of it, and none reads otherwise with it on', () => {
-    expect(TELL_UNSURE).toBe(false)
-    for (const s of ['0900 BRIEF 1020 VL', 'VL IN TIME 0900 UR 1000', '0900 VL BRIEF CANX']) expect(notes(s), s).toEqual([])
-    const l = saved(['VL IN TIME 0900 UR 1000'], TWO), was = JSON.stringify(readLine(l[0]!, ['VL', 'RU'])); notes('VL IN TIME 0900 UR 1000', true); expect(JSON.stringify(readLine(l[0]!, ['VL', 'RU']))).toBe(was)
+  it('is told (D4474), and asking changes no reading', () => {
+    for (const s of ['0900 BRIEF 1020 VL', 'VL IN TIME 0900 UR 1000', '0900 VL BRIEF CANX']) expect(notes(s).map(i => i.code), s).toEqual(['REPORT_UNSURE'])
+    const l = saved(['VL IN TIME 0900 UR 1000'], TWO), was = JSON.stringify(readLine(l[0]!, ['VL', 'RU'])); notes('VL IN TIME 0900 UR 1000'); expect(JSON.stringify(readLine(l[0]!, ['VL', 'RU']))).toBe(was)
   })
   it('falls on few of the lines people type, and leaves few later or lost ones untold', () => {
-    const tally = (list: string) => { let fs = TWO, n = 0, told = 0; for (const l of list.trim().split('\n')) { if (l.startsWith('@')) { fs = l.slice(1).split(',').map(x => { const [cs, to] = x.trim().split('='); return { cs: cs!, to: to! } }); continue } n++; const w = wave(saved(l.split(' => ')[0]!.split('\\n'), fs), fs); if (reportingIssuesForWave(w, 0, true).some(i => i.code === 'REPORT_UNSURE')) told++ } return told / n }
+    const tally = (list: string) => { let fs = TWO, n = 0, told = 0; for (const l of list.trim().split('\n')) { if (l.startsWith('@')) { fs = l.slice(1).split(',').map(x => { const [cs, to] = x.trim().split('='); return { cs: cs!, to: to! } }); continue } n++; const w = wave(saved(l.split(' => ')[0]!.split('\\n'), fs), fs); if (reportingIssuesForWave(w).some(i => i.code === 'REPORT_UNSURE')) told++ } return told / n }
     expect(tally(READER + MINE)).toBeLessThan(0.04); expect(tally(STILL)).toBeGreaterThan(0.4)
   })
 })

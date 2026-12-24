@@ -147,7 +147,7 @@ export function noteWhileTyping(line:HTMLElement|null){
   const [di,gi,ix]=line.dataset.itline!.split('|').map(Number);
   const w=DAYS[di]?.waves?.[gi], feedback=line.closest('.intimes')?.querySelector('[data-reporting-feedback]');
   if(!w||!feedback)return;
-  feedback.textContent=typingNote(w,gi,ix,itLines(line,w,(w.intimes||[])[ix]));
+  feedback.textContent=typingNote(w,gi!,di!,ix!,itLines(line,w,(w.intimes||[])[ix]));
 }
 
 /* [ARCH-STACK] f/u#1 (F-05): a text mutation records SYNCHRONOUSLY through a
@@ -470,7 +470,7 @@ function boxLeft(e: FocusEvent) {
         il.remove()
       }
       readdress()
-      if(feedback)feedback.textContent=reportNote(w,+gi!)
+      if(feedback)feedback.textContent=reportNote(w,+gi!,+di!)
       txtCommit()
       return
     }
@@ -494,7 +494,7 @@ function boxLeft(e: FocusEvent) {
       readdress()
     }
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
-    if(feedback&&!away)feedback.textContent=reportNote(w,+gi!)
+    if(feedback&&!away)feedback.textContent=reportNote(w,+gi!,+di!)
     return
   }
   /* the typed stores text ("bombs…") — opts.bombs lives outside the txt-key

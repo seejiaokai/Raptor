@@ -239,10 +239,16 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     Words between IN TIME and a brief's own time part the two (`IN TIME FOR BRIEF 1020`), and a count of jets in brackets is no time tried
     (`VL (4) IN TIME 0900`). The close ways come out of the one search, and only where a remark is in doubt; the search is bounded
     (`STATES`, `WAYS`), so a pasted page is read by the lightest way found.
-  - **The note for "not sure" is BUILT AND OFF: whether the app shows it is a question put to him (`reporting.ts TELL_UNSURE`; `REPORT_UNSURE`, its words in `UNSURE`).** On, it says
-    where a line has an earlier time than the one used, or a time that may be the in-time of a formation left with none; it waits as
-    `REPORT_EARLY` does, never blocks and changes no reading. Before it is switched on: its line on the Logic page, and its heading in the warning list (`WCODE`), the two together.
-  - **A callsign in a remark keeps its formation's meaning (D504):** `IN TIME 0900, VL TO DO WX` is VL's alone. One only spoken of
+  - **The note for "not sure" (D4474; `REPORT_UNSURE`, its words in `UNSURE`)** says where a line has an earlier time than the one
+    used, or a time that may be the in-time of a formation left with none; it waits as `REPORT_EARLY` does, never blocks and
+    changes no reading.
+  - **Who sees the three notes (`LINE_NOTES`: `REPORT_UNRESOLVED`, `REPORT_EARLY`, `REPORT_UNSURE`).** Schedulers only, on Edit
+    Schedule and the board (D4476): View-only Sched, its Working draft, its day window, a look back at a version and Insights leave
+    them out, counts and colour too; the other warnings keep their places in the list, which a tap finds them by. Hiding one
+    clears its red text under the lines (D4477, `ui/html.ts lineIssues`, asked of the working copy's hides by the ✕'s own key).
+    On a published day that hide is outside the hides axis (D4478): nothing pending, no sign-off falls, and a load leaves it.
+  - **A callsign in a remark keeps its formation's meaning (D504):** `0900 VL TO DO WX` is VL's alone; but where the line says IN TIME for the
+    whole wave, a formation only given a job leaves it the wave's, in either order (`IN TIME 0900, VL TO DO WX`; D4473). One only spoken of
     after a time of another's (`VL IN TIME 0900 AFTER RU`) is in by it too. A formation left out (`EXCEPT RU`) has no in-time from
     that line and no note; left out of a brief (`BRIEF 1020 LESS RU`) it keeps the in-time.
   - **Which rows of a box join (`reportingLinesTyped`):** never one that says IN TIME again, names another formation, or is a
@@ -3800,8 +3806,8 @@ stay LIVE (below), which the face draws from today and which never make the day 
   is a label: warnings compare with callsigns keyed out (`warnMsgKey`), and the face re-words a frozen warning with
   today's callsign.
 - **The hides axis** (`hidePending` / `hideDelta`, kind `hide` — `[WARN-HIDE-KEPT]`, owner D471, 1 Oct 26: a warning
-  hidden on a day already published "waits" for the next amendment; D4478, 24 Dec 26, not built yet ([INTIME-ONE-RULE]): a hide
-  of one of the three notes about how an In-time line is typed is to be left out of this axis, no pending change). Each issued version keeps the keys of the warnings
+  hidden on a day already published "waits" for the next amendment; D4478, 24 Dec 26: a hide
+  of one of the three notes about how an In-time line is typed is left out of this axis, no pending change). Each issued version keeps the keys of the warnings
   hidden as it went out (`snap.w.wo`); the face draws by THOSE keys (frozen and live warnings alike), never the working
   copy's. The comparison: for every warning of today's judgement of the issued day that the working copy ALSO raises
   (`validate.ts HOOKS.hideNow`), hidden-on-the-working-copy against hidden-as-issued — **one pending change per warning

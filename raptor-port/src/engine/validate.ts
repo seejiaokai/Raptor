@@ -3,7 +3,7 @@ import { isDownchit, isLeave, isUnavail, canSpare, canWork, shiftHardInput, rest
 import { VCONF, SHIFT_HARD, withLiveRules } from './rules'
 import { overlap, hm24, lgT, parseHM } from './time'
 import { collectEvents, shiftEvHard, scSeatHits, avSeatHits } from './events'
-import { reportingIssuesForDay,stated } from './reporting'
+import { LINE_NOTES,reportingIssuesForDay,stated } from './reporting'
 import { HOOKS } from './hooks'
 import { sansGate, SANS_LABEL, sansOfferedWords, sansCrewWhy } from './avail'
 import { seedRunIn, datedRestSeed, dayHidesIn, nextMondayWorked, nextMondayDay, nextMondayHides, windowDiverges, windowFiling, windowInputs, filingDivergesAt } from './weekctx'
@@ -42,6 +42,7 @@ export const WCODE:any={DOUBLE_BOOK:'Conflict',DNIF_FLY:'Downchit + planned',LEA
   REPORT_ORDER:'In-time / Rally — timings out of order',
   REPORT_UNRESOLVED:'In-time — none found on a line',
   REPORT_EARLY:'In-time — more than 8h before take-off',
+  REPORT_UNSURE:'In-time — not sure of a time on a line',
   OIL_OLD_BLOCK:'Published before these seats counted — republish to credit them',
   /* the four OIL advisories printed their CODE as the heading ("OIL_UNPUBLISHED — …") —
      [HUMAN-RETEST] amendment re-test, walk W4-F5, 24 Sep 26; pinned in ui/amendretest.test.tsx */
@@ -1988,7 +1989,8 @@ HOOKS.issuedWarn=(di:number)=>{ validate(); const s=warnSliceOf(OFFICIAL,di), g=
    judgement of the ISSUED day that the WORKING copy also raises (a warning only the issued day has is the content
    comparison's business; one only the working copy has goes out with the edit that raised it — Fable F3), with whether
    it is hidden on the working copy, its words for the pending list and its slot key for the tap. One list per official
-   bundle and day (a toggle re-validates). */
+   bundle and day (a toggle re-validates). NEVER ONE OF THE THREE NOTES ABOUT HOW AN IN-TIME LINE IS TYPED (D4478, 24 Dec 26):
+   the published schedule leaves them out (D4476), so an amendment for one would change nothing for anyone. */
 const HIDENOW=new WeakMap<any,Map<number,any[]>>();
 HOOKS.hideNow=(di:number)=>{ let m=HIDENOW.get(OFFICIAL); if(!m){m=new Map(); HIDENOW.set(OFFICIAL,m);}
   let v=m.get(+di); if(v)return v;
@@ -1997,7 +1999,7 @@ HOOKS.hideNow=(di:number)=>{ let m=HIDENOW.get(OFFICIAL); if(!m){m=new Map(); HI
      issued judgement: a hide sends that day's working copy to today's settings, which may no longer raise the warning,
      and the hide must not stop counting then — or the day flips kept / today's on every pass */
   const sv=dayCurVer(+di), ss:any=sv!=null?daySnapOf(+di,sv):null, keptDiff=!!(ss&&keptRulesDiffer(ss.rv));
-  v=((((OFFICIAL.byDay||[])[+di]||{}).warns||[]) as any[]).map((w:any)=>({k:hideKey(w),w})).filter((x:any)=>keptDiff||work.has(x.k))
+  v=((((OFFICIAL.byDay||[])[+di]||{}).warns||[]) as any[]).filter((w:any)=>!LINE_NOTES.has(w.code)).map((w:any)=>({k:hideKey(w),w})).filter((x:any)=>keptDiff||work.has(x.k))
     .map(({k,w}:any)=>({k,on:hs.has(k),code:w.code,who:w.who||[],msg:String(w.msg||''),sev:w.sev,key:w.key}));
   m.set(+di,v!); return v!; };
 /* one slice per day per official bundle, so publish.ts can key it once per validate */
@@ -2086,7 +2088,7 @@ function untouchedKept(){
     /* a hide waiting: the day's hidden keys now against the ones it went out with, both over what the issued judgement
        raises — read straight from the hides and the last official pass (kept settings, so independent of this choice),
        never through hidePending, whose cached, working-pass-filtered answer made the day flip between passes */
-    {const raised=new Set<string>((((OFFICIAL.byDay||[])[di]||{}).warns||[]).map((w:any)=>hideKey(w)));
+    {const raised=new Set<string>((((OFFICIAL.byDay||[])[di]||{}).warns||[]).filter((w:any)=>!LINE_NOTES.has(w.code)).map((w:any)=>hideKey(w)));   // one of the three In-time notes hidden is nothing waiting (D4478)
       const now=[...hidden()].filter((k:any)=>raised.has(k)).sort().join('\n');
       const was=(((snap.w&&snap.w.wo)||[]) as any[]).map(String).filter((k:any)=>raised.has(k)).sort().join('\n');
       if(now!==was)return;}

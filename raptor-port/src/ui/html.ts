@@ -8,7 +8,7 @@ import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engi
 import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
 import { unavailFaces } from '../engine/rowinput'
 import { isStandalone, scSpare, dayCount, mColor, saExempt, saFlies, saAnyFlies, saTyped, saDeskFlies, SAWAVE } from '../engine/waves'
-import { reportingIssuesForWave,type ReportingIssue,readLine,callsignsOf,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
+import { LINE_NOTES,reportingIssuesForWave,type ReportingIssue,readLine,callsignsOf,intimeFold,stated,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
 import { waveInTime } from '../engine/events'
 import { parseHM, hhmm, hm24, minus } from '../engine/time'
 import { slotVal, txtGet, TIME_TXT, whoArr, rowCrew, rowRef, acceptedDay } from '../engine/slots'
@@ -26,7 +26,7 @@ import { UNIT } from '../engine/unitview'
 import { dayDrafts, curDraftId, isDraftVer, draftVerLabel } from '../engine/drafts'
 import { keyDay } from '../engine/keys'
 import { VCONF } from '../engine/rules'
-import { esc, escMsg, SBDAY, WFOCUS, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle } from '../state/view'
+import { esc, escMsg, SBDAY, WFOCUS, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle, WARNOFF } from '../state/view'
 import { shownWarns, hideTitle, hideKey } from '../engine/warnhide'
 import { canEditSched } from '../state/auth'
 import { mayReadMedicalOf, isMember } from '../state/perms'
@@ -1303,6 +1303,11 @@ const soloTrace=(di:any,pf:any)=>{
 export function mkPeriod(w:any,di:any){
   return w&&w.code==='OIL_NO_PERIOD'&&canEditSched()?HOOKS.oilNoPeriod(+di):'';
 }
+/* ONLY SCHEDULERS SEE THE THREE NOTES ABOUT HOW AN IN-TIME LINE IS TYPED (D4476): View-only Sched, whoever reads it and
+   whichever copy it draws, and a look back at a published version, which shows what View-only Sched shows (D187), leave them
+   out of the list, its count and its colour. The others keep their places in the list, which a tap finds them by. */
+const readFace=()=>OFW||CURPAGE==='viewsched'
+const faceWarns=(ws:any[])=>ws.map((w:any,ix:any)=>({w,ix})).filter((x:any)=>!readFace()||!LINE_NOTES.has(x.w.code))
 export function dayWarnHTML(di:any){
   const all=(WARN.byDay[di]&&WARN.byDay[di].warns)||[];
   /* When a puck is clicked the box narrows to that person's issues on this day
@@ -1323,12 +1328,13 @@ export function dayWarnHTML(di:any){
   const diffMode=!OFW&&dayApproved(di)&&officialWarn()!==WARN;
   const inPf=(w:any)=>!pf||(w.who||[]).includes(pf);
   const wkey=(w:any)=>`${w.code}|${(w.who||[]).slice().sort().join(',')}|${w.di}|${w.prevDi==null?'':w.prevDi}`;
-  const offW:any[]=diffMode?((officialWarn().byDay[di]&&officialWarn().byDay[di].warns)||[]).filter(inPf):[];
+  const offW:any[]=diffMode?((officialWarn().byDay[di]&&officialWarn().byDay[di].warns)||[]).filter((w:any)=>inPf(w)&&!LINE_NOTES.has(w.code)):[];
   const workKeys=new Set(all.filter(inPf).map(wkey));
   const offKeys=new Set(offW.map(wkey));
   const goneW=diffMode?offW.filter((w:any)=>!workKeys.has(wkey(w))):[];
-  const sigNew=(w:any)=>diffMode&&!offKeys.has(wkey(w))?`<span class="wsig new" title="This warning is not on the signed version — publishing this day adds it">new once signed</span>`:'';
-  const items=pf?personWarns(di,pf):all.map((w:any,ix:any)=>({w,ix}));
+  /* …nor is one of the In-time notes "new once signed": publishing shows it to nobody (D4476) */
+  const sigNew=(w:any)=>diffMode&&!LINE_NOTES.has(w.code)&&!offKeys.has(wkey(w))?`<span class="wsig new" title="This warning is not on the signed version — publishing this day adds it">new once signed</span>`:'';
+  const items=pf?personWarns(di,pf):faceWarns(all);
   /* the strip stands on its own: a day with no issues of its own can still be the
      day that wrecks tomorrow, or one whose only issues clear once signed — both
      worth seeing. Only bail when there is genuinely nothing to show. */
@@ -1450,17 +1456,21 @@ export function sbPrevDay(w:any):boolean{if(!w||isStandalone(w))return false; co
    for the wave) and an unreadable whole-wave clock said the same sentence once a line — "WAVE 3: reporting line 1 has no
    recognised clock. Check the time." three times. Each distinct sentence is said once now, in the order first met; the
    day's issues list (engine/reporting.ts reportingIssuesForDay, read by validate) is unchanged. A fault the formation's
-   own R box causes is the box's to explain, never the lines' (D509 — the box carries it), as before. */
-const lineIssues=(w:any,gi:number)=>reportingIssuesForWave(w,gi).filter(i=>!(i.box&&!i.lines.length));
+   own R box causes is the box's to explain, never the lines' (D509 — the box carries it), as before.
+   A WARNING HIDDEN IN THE DAY'S LIST SAYS NOTHING HERE EITHER (D4477): asked of the working copy's own hides, by the key the ✕
+   files (engine/warnhide.ts), so it is back the moment someone flags it again or what it says changes. The red note is drawn
+   on the working copy alone, never on a published face. */
+const lineIssues=(w:any,gi:number,di:number)=>reportingIssuesForWave(w,gi).filter(i=>!(i.box&&!i.lines.length)
+  &&!(WARNOFF.size&&WARNOFF.has(hideKey({di,code:i.code,who:[],msg:i.msg}))));
 const onceEach=(xs:ReportingIssue[])=>[...new Set(xs.map(i=>i.msg))].join(' ');
-export function reportNote(w:any,gi=0):string{return onceEach(lineIssues(w,gi));}
+export function reportNote(w:any,gi:number,di:number):string{return onceEach(lineIssues(w,gi,di));}
 /* …AND WHILE A LINE IS BEING TYPED (owner D4462): that box is quiet but for what is told at once — a time tried and not read,
    and a wrong order (D509). Its other notes wait for the box to be left (engine/reporting.ts `waits`). Only that box: every
    other line keeps the note the saved wave gives it, in the number it has there, whatever stands above it meanwhile.
    `typed` are the lines now in the box of line `at`. */
-export function typingNote(w:any,gi:number,at:number,typed:string[]):string{
+export function typingNote(w:any,gi:number,di:number,at:number,typed:string[]):string{
   const intimes=[...(w.intimes||[])]; intimes.splice(at,1,...typed);
-  const now=lineIssues({...w,intimes},gi), saved=lineIssues(w,gi).filter(i=>i.code!=='REPORT_ORDER'), line=(i:ReportingIssue)=>i.lines[0]!;
+  const now=lineIssues({...w,intimes},gi,di), saved=lineIssues(w,gi,di).filter(i=>i.code!=='REPORT_ORDER'), line=(i:ReportingIssue)=>i.lines[0]!;
   return onceEach([...now.filter(i=>i.code==='REPORT_ORDER'),...saved.filter(i=>line(i)<at),
     ...now.filter(i=>i.code!=='REPORT_ORDER'&&!i.waits&&line(i)>=at&&line(i)<at+typed.length),...saved.filter(i=>line(i)>at)]);
 }
@@ -1474,7 +1484,7 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
     const [di,gi]=String(blk.dataset.intimes).split('|').map(Number), w=DAYS[di!]&&DAYS[di!].waves&&DAYS[di!].waves[gi!];
     const note=blk.querySelector('[data-reporting-feedback]');
     if(!w||!note)return;
-    const want=reportNote(w,gi);
+    const want=reportNote(w,gi!,di!);
     if(note.textContent!==want)note.textContent=want;
   });
   root.querySelectorAll<HTMLElement>('[data-move^="mv:w."]').forEach(go=>{
@@ -1567,7 +1577,7 @@ export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
     const m=(marks&&marks[i])||''
     return ek?intimeBoxHTML(t,css,ek,i,grip,m):`<span${m}>${intimeLineHTML(t,css)}</span>`;
   }).join('')
-    + (ek?`<span class="reporting-feedback" data-reporting-feedback data-warnkey="it:${ek.replace('|','.')}" role="status">${esc(reportNote(w))}</span>`:'');}
+    + (ek?`<span class="reporting-feedback" data-reporting-feedback data-warnkey="it:${ek.replace('|','.')}" role="status">${esc(reportNote(w,+ek.split('|')[1],+ek.split('|')[0]))}</span>`:'');}
 /* AREA and TIME are not the model fields they are edited through. Until a
    scheduler types over them they READ OFF THE AIRCRAFT: the distinct area codes on
    the formation, and the formation's own TO–LD. Both surfaces have to agree on that
@@ -2898,9 +2908,9 @@ export function dayInfoHTML(di:any){
   const dp=(issuedFace||PV||!ok)?0:dayShownPendCount(di);
   const cc=(!ok&&!PV&&isMember())?chgDayCounts(di):null;
   const chg=cc&&cc.fresh?`${cc.fresh}&nbsp;new`:cc&&cc.all?`${cc.all}&nbsp;change${cc.all>1?'s':''}`:'';
-  const dw=(WARN.byDay[di]&&WARN.byDay[di].warns)||[];
+  const dw=faceWarns((WARN.byDay[di]&&WARN.byDay[di].warns)||[]);
   /* a hidden warning is not counted (D472) — its line stays in the list below, struck out (D469) */
-  const dsh=shownWarns(dw), nS=(v:any)=>dsh.filter((w:any)=>w.sev===v).length;
+  const dsh=shownWarns(dw.map((x:any)=>x.w)), nS=(v:any)=>dsh.filter((w:any)=>w.sev===v).length;
   let ac=0,forms=0,cxn=0;
   (d.waves||[]).forEach((w:any)=>(w.formations||[]).forEach((f:any)=>{forms++;(f.aircraft||[]).forEach((a:any)=>{ac++; if(a.cx||f.cx)cxn++;});}));
   const sims=['amt','oft'].reduce((n:any,k:any)=>n+((((d.sims||{})[k])||[]).filter((r:any)=>!r.cx).length),0);
@@ -2939,7 +2949,7 @@ export function dayInfoHTML(di:any){
       +(nS('hard')?`<b class="hard">${nS('hard')} warning</b>`:'')
       +(nS('adv')?`<b class="adv">${nS('adv')} advisory</b>`:'')
       +(nS('note')?`<b class="note">${nS('note')} note</b>`:'')+`</div>`;
-    h+=`<div class="dwlist dip-list">`+dw.map((w:any,ix:any)=>{
+    h+=`<div class="dwlist dip-list">`+dw.map(({w,ix}:any)=>{
       const names=(w.who||[]).map((id:any)=>PEOPLE[id]?PEOPLE[id].cs:id).join(', ');
       /* the active mark, same test as the week's rows — every surface that
          navigates says which row is lit (owner, 7 Aug 26; this panel and the

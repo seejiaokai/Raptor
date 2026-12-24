@@ -1,6 +1,7 @@
 import { PEOPLE } from './people'
 import { validate, issuedWorld, workSpan } from './validate'
 import { shownWarns } from './warnhide'
+import { LINE_NOTES } from './reporting'
 import { isStandalone, saFlies, saSeated } from './waves'
 import { CURWEEK } from './waves'
 import { HOOKS } from './hooks'
@@ -15,6 +16,9 @@ import { dayIso } from './verid'
    every figure below. So the days, the events and the warnings all come from ONE world (validate.ts issuedWorld — what
    View-only Sched draws), never from the working globals: a change waiting on a published day (a seat, a leave, a
    hidden warning) moves nothing here until its amendment is out. Pins: ui/insights-published.test.tsx. */
+/* …and the three notes about how an In-time line is typed are in none of its figures, for a scheduler either: View-only
+   Sched does not show them (D4476), and one week has one count, on every page (D478). */
+const counted=(warns:any)=>shownWarns(warns).filter((w:any)=>!LINE_NOTES.has(w.code));
 export function computeInsights(){
   validate();
   const {days:DAYS, evd:EVD, warn:WARN, roster:ROSTER}=issuedWorld();
@@ -62,7 +66,7 @@ export function computeInsights(){
       const w=workSpan(ev[id]); if(!w)return;
       wm[id]=(wm[id]||0)+w.span; wd[id]=(wd[id]||0)+1;
     });
-    const dw=shownWarns(WARN.byDay[di]&&WARN.byDay[di].warns);   /* a hidden warning is not counted (owner D472, 1 Oct 26) — by the hides that version went out with (D477) */
+    const dw=counted(WARN.byDay[di]&&WARN.byDay[di].warns);   /* a hidden warning is not counted (owner D472, 1 Oct 26) — by the hides that version went out with (D477) */
     dayStats.push({dow:d.dow,ac:ds,forms:df,warns:dw.length,hard:dw.filter((x:any)=>x.sev==='hard').length});
   });
   const flyerName=(id:any)=>PEOPLE[id]?.cs||String(id);
@@ -70,7 +74,7 @@ export function computeInsights(){
   /* who is NOT flying, out of the roster those days went out with — never today's list of people: a man added or
      archived since a week was published does not move it (issuedWorld's roster; PEOPLE gives the label only) */
   const idle=ROSTER.filter((id:any)=>PEOPLE[id]&&!fc[id]).sort((a:any,b:any)=>PEOPLE[a].cs.localeCompare(PEOPLE[b].cs));
-  const shown=shownWarns(WARN.all), byType:any={}; shown.forEach((w:any)=>byType[w.code]=(byType[w.code]||0)+1);
+  const shown=counted(WARN.all), byType:any={}; shown.forEach((w:any)=>byType[w.code]=(byType[w.code]||0)+1);
   /* EVERYONE who has a scheduled hour, longest first — a load picture, so the
      name at the top is the one to look at. `PEOPLE[id]` is guarded because EVD
      is keyed by whatever the day's events carry; the flying list beside it

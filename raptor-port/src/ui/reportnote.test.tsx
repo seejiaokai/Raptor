@@ -45,7 +45,7 @@ describe('[D1648] an unreadable clock is said once under the wave\'s lines', () 
   })
   it('the builder says it once', () => {
     expect(times(note(), SAID), note()).toBe(1)
-    expect(reportNote(w(), 0)).toBe(SAID)
+    expect(reportNote(w(), 0, 0)).toBe(SAID)
   })
   it('the line being typed says it once', () => {
     const line = document.querySelector('[data-itline="0|0|0"]') as HTMLElement

@@ -5548,8 +5548,9 @@ header keeps its true count" — and the D469 / D471 / D472 / D475 note that sto
     reads "N pending", the four sign-offs fall, the To go out list names it ("Warning · … flagged → hidden") — and the
     published face keeps the flag until that amendment is out; then it strikes the line and drops the flag. Each
     version keeps the hides it went out with, and a look at an older version shows ITS hides. "Load onto working copy"
-    puts the day's hides back to the loaded version's. *[D4478, 24 Dec 26, not built yet ([INTIME-ONE-RULE]): hiding one of the
-    three notes about how an In-time line is typed makes nothing pending and leaves the sign-offs; every other hide still waits.]*
+    puts the day's hides back to the loaded version's. Hiding one of the
+    three notes about how an In-time line is typed makes nothing pending, leaves the sign-offs, and a load leaves it as it is
+    (D4478): the published face never shows those notes (D4476). Every other hide waits.
     **Its To go out line says who hid it and when** (D99 — read from the change history's own line for it,
     `pendlist.ts pendItemWords`; Fable's final read). **A tap on its To go out line opens the day's list on that warning's line** (D99; the item carries `warnline:<the
     hide key>`, `interactions.ts jumpToChange` → `jumpToWarnLine`): the list opened (the board's fold too, on a phone),

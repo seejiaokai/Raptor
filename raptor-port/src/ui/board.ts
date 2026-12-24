@@ -8,7 +8,7 @@ import { INPUTS, inputsOn, inputCoversDate, inpById, inpTimeText, inpId, inputRe
 import { onCommon } from '../engine/grouprows'
 import { PEOPLE, whoId, isSpecial } from '../engine/people'
 import { isStandalone, makeStandalone, DUTY_PICK, SAWAVE } from '../engine/waves'
-import { REPORTING_LABEL, reportingIssuesForWave } from '../engine/reporting'
+import { LINE_NOTES, REPORTING_LABEL, reportingIssuesForWave } from '../engine/reporting'
 import { WARN, validate, WCODE, wlbl, fltNoLenMsg } from '../engine/validate'
 import { shownWarns, hideTitle, hideKey } from '../engine/warnhide'
 import { hhmm, hm24, fmtHM, minus, parseHM } from '../engine/time'
@@ -506,12 +506,14 @@ function boardSignBody(di: number, pv?: boolean) {
    no mute and no "create the period" (they act on today's day, not on the record) */
 export function boardWarnHTML(di: number, look = false) {
   const d = DAYS[di]
-  const all = (WARN.byDay[di] && WARN.byDay[di].warns) || []
+  /* a look back shows what View-only Sched shows, so not the three notes about how an In-time line is typed (D4476); the others
+     keep their places in the list, which a tap finds them by */
+  const all = (((WARN.byDay[di] && WARN.byDay[di].warns) || []) as any[]).map((w, ix) => ({ w, ix })).filter(x => !look || !LINE_NOTES.has(x.w.code))
   /* A HIDDEN WARNING IS NOT COUNTED (owner D472, 1 Oct 26 — "it should just show 2 issues"): the count, the "N warnings"
      and the bar's colour read the SHOWN warnings, as the week's bar does (ui/html.ts dayWarnHTML); the count says nothing
      about a hidden one. `off` is the warning's own mark from the bundle being drawn — the working copy's hides here, a
      version's own under a look (D471). */
-  const dw = shownWarns(all)
+  const dw = shownWarns(all.map(x => x.w))
   /* .sbwrap/.open + data-sbwtog + .sbw-car exist for the PHONE fold (owner,
      8 Aug 26 — the always-open strip scrolled inside the one board
      scroller). Desktop hides the caret and its toggle branch is
@@ -549,7 +551,7 @@ export function boardWarnHTML(di: number, look = false) {
        its line STAYS WHERE IT IS, struck out and darker, its ✕ becomes the flag-again arrow (drawn since D1792 (d)) — "it shouldn't totally disappear … ready to
        be reactivated again for flagging"; the "N hidden" fold is gone. A look at a version draws its own hidden lines
        struck too, with no button (D187 read with D469: every warning the version holds, the hidden ones struck). */
-    all.forEach((w: any, ix: number) => {
+    all.forEach(({ w, ix }) => {
       const hid = !!w.off
       /* the selected state goes in the STRING, not on a class painted later:
          SchedBoard diffs this html against the last one to decide whether to

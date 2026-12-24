@@ -14,6 +14,7 @@ import { curDraftId, reconcileIssuedMarks, isDraftVer } from '../engine/drafts'
 import { isLead, isInstr, isOcu, isSpecial } from '../engine/people'
 import { HOOKS, runSchedEpilogue } from '../engine/hooks'
 import { hideKey } from '../engine/warnhide'
+import { LINE_NOTES } from '../engine/reporting'
 import { canEditSched } from './auth'
 import { me } from './perms'
 import { flagDrop } from './dropflag'
@@ -965,10 +966,13 @@ export function toggleWarnOff(key:any){ if(!canEditSched())return false; const w
   return was }
 HOOKS.hiddenKeys=()=>WARNOFF
 /* a load onto the working copy puts ONE day's hides back to the loaded version's (engine/drafts.ts — D98: a day back to
-   what was published reads nothing pending). The caller's own epilogue re-validates and saves. */
+   what was published reads nothing pending). The caller's own epilogue re-validates and saves. The three notes about how an
+   In-time line is typed stay as he has them: a hide of one is no part of any version (D4478), so a load, which counts it as
+   no edit discarded, must not undo it unseen. (A key is the day, the rule, … — hideKey.) */
+const lineNoteKey=(k:any)=>LINE_NOTES.has(String(k).split('|')[1]!)
 HOOKS.setDayHides=(di:number,keys:string[])=>{
-  for(const k of [...WARNOFF]) if(String(k).split('|')[0]===String(di))WARNOFF.delete(k)
-  ;(keys||[]).forEach((k:any)=>WARNOFF.add(String(k)))
+  for(const k of [...WARNOFF]) if(String(k).split('|')[0]===String(di)&&!lineNoteKey(k))WARNOFF.delete(k)
+  ;(keys||[]).forEach((k:any)=>{ if(!lineNoteKey(k))WARNOFF.add(String(k)) })
 }
 /* SCHEDULER NOTES CAN BE MADE PUBLIC (owner, Aug 26 — "Scheduler notes can
    toggle to show in view only schedule. In which it will show as Public notes in

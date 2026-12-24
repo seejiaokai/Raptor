@@ -153,11 +153,13 @@ export const stated=(t:number,short=false)=>hm24(t)+(t<0?short?' (prev day)':' (
 /* AN IN-TIME THIS LONG BEFORE TAKE-OFF IS PROBABLY A SLIP (D4456): 8 hours, in minutes. Not a Logic setting: he was told it
    is the agent's guess, and it changes on his word. */
 export const EARLY_INTIME=480;
-/* THE NOTE FOR "NOT SURE" IS OFF: whether the app shows it at all is a question put to the owner, open on 24 Dec 26 ([INTIME-ONE-RULE], the plan's section 16): it says where a line has an earlier time than
-   the one the app uses, or a time that may be the in-time of a formation left with none. Before it is on: its heading in the
-   warning list (validate.ts WCODE) and its line on the Logic page, which go together (logic.test.tsx) and would now tell of a note nobody gets. */
-export const TELL_UNSURE:boolean=false;
-/* its words, each after the formation's name and a colon (docs/mock/2026-12-24-intime-two-questions/words.mjs) */
+/* THE THREE NOTES ABOUT HOW A LINE IS TYPED (D4476): a scheduler may mean what he typed and the app may be wrong, so only
+   schedulers see them, on Edit Schedule and the Scheduler Board. Every reader of the shown schedule leaves them out
+   (ui/html.ts, ui/board.ts, insights.ts), and on a published day hiding one, or flagging it again, is no change to publish
+   (D4478 — validate.ts HOOKS.hideNow and untouchedKept, state/view.ts HOOKS.setDayHides). A time out of order is not one. */
+export const LINE_NOTES:ReadonlySet<string>=new Set(['REPORT_UNRESOLVED','REPORT_EARLY','REPORT_UNSURE']);
+/* "NOT SURE" (D4474): a line has an earlier time than the one the app uses, or a time that may be the in-time of a formation
+   left with none. Its words, each after the formation's name and a colon (docs/mock/2026-12-24-intime-two-questions/words.mjs) */
 export const UNSURE={
   unused:(line:number,used:string,passed:string,many:boolean)=>`In-time line ${line} has ${many?'more than one time':'two times'}. The app uses ${used}, not ${passed}. Check the in-time.`,
   whose:(line:number,time:string)=>`no in-time. The app can’t tell who the ${time} on In-time line ${line} is for. Check the line.`,
@@ -172,7 +174,7 @@ export const UNSURE={
       names nobody. Never a "rally after in-time" line (D2022), nor one only about a brief, a step or a take-off (D4458).
    2. More than 8 hours early: before BOTH the first take-off of those the line speaks for and the take-off of a formation it
       puts in, each read by D503 — else 13:00 for RU's 13:40 would read as the evening before VL's 12:40. */
-function lineNotes(w:any,gi:number,parsed:ReportingLine[],unsure:boolean):ReportingIssue[]{
+function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
   const all:{f:any,li:number,to:number|null}[]=(w.formations||[]).map((f:any,li:number)=>({f,li,to:parseHM(f.to)})), out:ReportingIssue[]=[];
   const flying=all.filter(x=>!x.f.cx), wave=String(w.label||'Wave'), low=(x:any)=>String(x.f.cs??'').trim().toLowerCase();
   const timed=flying.filter((x):x is {f:any,li:number,to:number}=>x.to!=null&&Number.isFinite(x.to));
@@ -187,7 +189,7 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[],unsure:boolean):Report
   };
   /* 3. Not sure: one note a formation, or one for the wave where it is the same for all; a formation that has it gets no "no in-time found" */
   const asked=new Set<string>();
-  if(unsure)((w.intimes||[]) as any[]).forEach((value,index)=>{
+  ((w.intimes||[]) as any[]).forEach((value,index)=>{
     const ps=parsed.filter(p=>p.index===index), ds=doubts(value,callsignsOf(w)), many=lineClocks(value).filter(c=>c.min!=null).length>2, said:{x:typeof timed[number],msg:string}[]=[];
     for(const x of timed){
       const {inTime:used,inTimeLines}=day.get(x.li)!, named=ps.some(p=>names(p,x)), day0=(t:number)=>t>x.to?t-1440:t, found:number[]=[];
@@ -238,7 +240,7 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[],unsure:boolean):Report
   }
   return out;
 }
-export function reportingIssuesForWave(w:any,gi=0,unsure=TELL_UNSURE):ReportingIssue[]{
+export function reportingIssuesForWave(w:any,gi=0):ReportingIssue[]{
   if(w.standalone)return [];
   const parsed=parseReportingLines(w), issues:ReportingIssue[]=[];
   (w.formations||[]).forEach((f:any,li:number)=>{
@@ -264,7 +266,7 @@ export function reportingIssuesForWave(w:any,gi=0,unsure=TELL_UNSURE):ReportingI
         msg:`${name}: ${before.name} ${stated(before.time)} is later than ${after.name} ${stated(after.time)}.`});
     }
   });
-  return [...issues,...lineNotes(w,gi,parsed,unsure)];
+  return [...issues,...lineNotes(w,gi,parsed)];
 }
 export function reportingIssuesForDay(d:any):ReportingIssue[]{
   return (d?.waves||[]).flatMap((w:any,gi:number)=>reportingIssuesForWave(w,gi));

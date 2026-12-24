@@ -5,11 +5,28 @@ Branch `claude/intime-n1-n2`, built by chat 560 from 23 Dec 26. A blank cell is 
 ## The eight answers and the tier — FULL, high risk
 
 1. Money — YES: OIL runs from the in-time. 2. The published record — YES: a line cut in two, or a wave turned, on a published day goes out in its amendment. 3. Saved data — YES: one saved mark on a wave turned from a night wave.
-4. A shared drawer — YES: the lines' bold is drawn on every page that shows a wave. 5. A new gesture or mode — YES: a typed title turns a wave. 6. A new surface — NO: the notes stand where today's do. 7. Roles — NO: the same people may type. 8. The warning list — YES: two notes, one new.
+4. A shared drawer — YES: the lines' bold is drawn on every page that shows a wave. 5. A new gesture or mode — YES: a typed title turns a wave. 6. A new surface — NO: the notes stand where today's do. 7. Roles — NO for typing: the same people may; YES for reading, since D4476: the three notes are the schedulers' alone. 8. The warning list — YES: two notes, one new.
 
 ## What changed
 
 One reader gives every place a line's time and formations (its rule is being redesigned: the plan's section 13). **Since 24 Dec 26 its rule is the redesign: every time has its own words (the plan's section 15; `src/engine/intimeread.ts`).** A row for two formations is cut in two when its box is left (D4444). Two red notes, no in-time found and more than 8 hours before take-off, wait for the box to be left and a take-off (D4456, D4457, D4462, D4463). The formation is bold with its time (D4460). A typed title turns a wave (D4459, D4461).
+
+**Added on 24 Dec 26 (chats 575 and 577):** the phone's shorter STANDALONE label (D4475); the third note, "not sure", on, with its heading and its Logic line (D4474); the three notes for schedulers only (D4476); a hidden note's red text gone with it (D4477); that hide on a published day makes nothing pending (D4478).
+
+| Where the three notes could show or count | Now | By |
+|---|---|---|
+| Edit Schedule's list, count and colour; the board's | has them | D4476 |
+| View-only Sched's list, count and colour: draft, published, Working draft, a saved plan, for an admin too | must not | D4476 |
+| The ⓘ day window: from View-only Sched, and beside a look back | must not | D4476 |
+| The ⓘ day window: from Edit Schedule | has them | D4476 |
+| A look back at a version, on the week and the board | must not | D4476, D187 |
+| Insights, whoever opens it | must not | D4476, D478 (the agent's reading) |
+| "new once signed" and "goes away once signed" on Edit Schedule | must not: publishing shows the note to nobody | D4476 |
+| The red text under the lines, week and board: as drawn, as typed, once left, once refreshed | gone while hidden | D4477 |
+| The day's count, To go out, the sign-offs, Publish AL, the load's "Discard N" | nothing for a hide of one | D4478 |
+| Load onto working copy | leaves the hide as it is | D4478 (the agent's reading) |
+| The change history and Undo | still list the hide and take it back | D469 |
+| The R box's hover words for a rally out of order | stay when that warning is hidden, as before: no red text | not changed |
 
 ## The roll-call
 
