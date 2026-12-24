@@ -36,8 +36,8 @@ figure go up, without asking him (D4502). How it is done is the agent's reading 
 In bytes, a section's heading counted. "Held" is room kept for a job whose lines are already written on its branch (his
 "q2 b"): the page may fill to its figure less what is held. A job takes its own row out in the change that brings its
 lines in, and nobody else does; in that change it lowers the page's figure by what of its share its lines did not use. A
-change that moves waiting lines off the page ([HOW-WE-WORK-MOVE-REST]) lowers the figure by the bytes moved. So the room
-they leave is not filled again. Once no row is held, the page's figure comes down to the page's size. Lowering a figure
+change that moves waiting lines off the page ([HOW-WE-WORK-MOVE-REST]) lowers the figure by the bytes moved, but
+leaves about 1,000 bytes free (step 3). So the room they leave is not filled again. Once no row is held, the page's figure comes down to the page's size. Lowering a figure
 never needs his yes.
 
 | What | Bytes |
@@ -49,9 +49,9 @@ never needs his yes.
 | §The rules diet | 16,500 |
 | §The platform and the database | 11,500 |
 | §Readers and checks | 7,800 |
-| §Order of work | 19,500 |
+| §Order of work | 16,700 |
 
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 24 Dec 26 — nothing tidied: the "N new" count's lines came in when its branch took `main` (chat 573), 133 bytes on the page of the 500 held, the rest in §Multi-squadron reads and one-offs, so its row is out and the page's figure down by the 367 not used; the look-back's line moved there whole; a fresh Opus that wrote none of it compared before and after (chat 573): no rule dropped. Before that, the same day: the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day and a little over.
+**Last tidied:** 24 Dec 26 — nothing tidied: the "N new" count's lines came in when its branch took `main` (chat 573), 133 bytes on the page of the 500 held, the rest in §Multi-squadron reads and one-offs, so its row is out and the page's figure down by the 367 not used; the look-back's line moved there whole; a fresh Opus that wrote none of it compared before and after (chat 573): no rule dropped. Before that, the same day: the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day and a little over; then the page's line on §Order of work left it (552 bytes) and the finished jobs' stories left §Order of work for the archive: §Order of work's figure lowered, the page's kept at 50,600 so about 1,000 bytes stay free, none raised. A fresh Opus compared before and after.
