@@ -107,18 +107,20 @@ describe('an input handed from Ranger to Hunter', () => {
 })
 
 describe('one man put in or taken out while the input changes', () => {
-  it('put in as it moves from the 15th to the 16th: on the 16th alone', () => {
+  /* (both squadrons, his and the meeting's: his D4514. 142, whose meeting it is, heard nothing of either) */
+  it('put in as it moves from the 15th to the 16th: on the 16th alone, in both', () => {
     const r = world([HUNTER], { type: 'Meeting', endDate: undefined })
     save(r, { start: D(16) }, [HUNTER, RANGER])
-    expect(told('u142', / · added$/)).toEqual([])
+    expect(told('u142', / · added$/)).toEqual([[RANGER, [16], []]])
     expect(told('u149', / · added$/)).toEqual([[RANGER, [16], []]])
   })
   it('taken out as it moves on and changes kind: on the days he had, by the name it had', () => {
     const r = world([HUNTER, RANGER], { type: 'Meeting', date: 'Jul 16' })
     save(r, { type: 'Training', start: D(20), end: D(21) }, [HUNTER])
-    expect(told('u142', / · taken out$/)).toEqual([])
-    expect(told('u149', / · taken out$/)).toEqual([[RANGER, [16, 17], []]])
-    expect(ELOG.rows.filter(x => / · taken out$/.test(x.lbl)).map(x => [x.lbl, x.itype])).toEqual([['Ranger · Meeting 16 Jul–17 Jul · taken out', 'Meeting']])
+    for (const u of ['u142', 'u149']) {
+      expect(told(u, / · taken out$/), u).toEqual([[RANGER, [16, 17], []]])
+      expect(ELOG.rows.filter(x => / · taken out$/.test(x.lbl)).map(x => [x.lbl, x.itype]), u).toEqual([['Ranger · Meeting 16 Jul–17 Jul · taken out', 'Meeting']])
+    }
   })
 })
 
@@ -171,6 +173,7 @@ describe('an input as a whole', () => {
     const r = meeting([RANGER, HUNTER], 17)
     save(r, NEW, [HUNTER])
     expect(words('u149')).toEqual([`${RANGER}: Ranger · Meeting 17 Jul · taken out`])
+    expect(told('u142', / · taken out$/), '142, whose meeting it is (D4514)').toEqual([[RANGER, [17], []]])
   })
   it('…and with new days: the same, though the meeting went on elsewhere', () => {
     const r = meeting([HUNTER, RANGER], 15, { endDate: 'Jul 17' })
@@ -181,6 +184,7 @@ describe('an input as a whole', () => {
     const r = meeting([HUNTER], 17)
     save(r, { remarks: 'Private' }, [HUNTER, RANGER])
     expect(words('u149')).toEqual([`${RANGER}: Ranger · Meeting 17 Jul · added`])
+    expect(told('u142', / · added$/), '142, whose meeting it is (D4514)').toEqual([[RANGER, [17], []]])
     expect(told('u142', / · remarks$/)).toEqual([[HUNTER, [17], []]])
   })
   it('ALL AVAIL put in, and taken out, beside men of two squadrons: told in the input’s own squadron', () => {
@@ -200,11 +204,11 @@ describe('an input as a whole', () => {
   })
   /* (only one who may write in every squadron of a shared input may change it: state/perms.ts inputWhoProblem. The one thing left
      to anybody else is to take themselves out, D755) */
-  it('left by Ranger, 142’s still, though its day is one of 149’s: told in 142, where they may write, on that day', () => {
+  it('left by Ranger, 142’s still, though its day is one of 149’s: told in both, on that day (D4512, D4514)', () => {
     const r = meeting([HUNTER, RANGER], 17)
     signInAs('ranger'); wipe()
     save(r, {}, [HUNTER])
-    expect([told('u142', / · taken out$/), told('u149', / · taken out$/)]).toEqual([[[RANGER, [17], []]], []])
+    expect([told('u142', / · taken out$/), told('u149', / · taken out$/)]).toEqual([[[RANGER, [17], []]], [[RANGER, [17], []]]])
   })
   /* THE ROW SAYS WHICH IT IS ABOUT, so no reader works it out from the man it is filed under */
   it('its row says so, after a reload too; a man put in or out, a hand-over and one man’s input do not', () => {

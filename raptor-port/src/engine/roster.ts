@@ -58,7 +58,7 @@ export const rosterToday = (): string => {
    answer his first-ever squadron — so in tests and development builds such a day throws, naming the reader; a
    production build reads it as before. */
 const CHECK_DAYS: boolean = !!(import.meta as any).env?.DEV
-const DAY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+export const DAY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
 export function needDay(iso: unknown, reader: string): void {
   if (!CHECK_DAYS) return
   if (typeof iso === 'string' && DAY_RE.test(iso)) return

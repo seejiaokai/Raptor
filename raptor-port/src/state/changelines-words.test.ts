@@ -333,7 +333,7 @@ describe('a leave crossing a squadron move', () => {
     expect(lines()).toEqual([])
     expect(in149()).toEqual([['Ranger · LL 20 Jul · remarks', 'Trip', 'Private']])
   })
-  /* (it was all told in 142's, on the days that are 149's as well: his D4418) */
+  /* (it was all told in 142's, on the days that are 149's as well: his D4512) */
   it('changed by one who may write nothing in 149’s history, himself the day before he moves: each squadron still told its own days', () => {
     world({ remarks: 'Trip' })
     signInAs('ranger')

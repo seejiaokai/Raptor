@@ -83,7 +83,7 @@ describe('on the days the step was told on', () => {
 })
 
 /* Ranger (142's member) changes his own leave of 15 to 17 Jul on the 15th; at midnight he is 149's. The change is told in 142
-   on the 15th and in 149 on the 16th and 17th (D4418), so what must still reach 142 after midnight is the 15th's */
+   on the 15th and in 149 on the 16th and 17th (D4512), so what must still reach 142 after midnight is the 15th's */
 describe('where the step was told, though its man has changed squadron since', () => {
   afterEach(() => { setConflictChecker(null); vi.restoreAllMocks() })
   const hisOwn = () => {

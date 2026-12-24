@@ -167,6 +167,7 @@ import {
   lwHistInit,
   noteLeaveMoved,
   type MovedDay,
+  type PutBack,
   notThisWarsDay,
   worldUnit,
   readStoredPeriods,

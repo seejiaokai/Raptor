@@ -563,8 +563,9 @@ export function elogStandIn(man: string | null, not = '', war?: string): string 
   return man ? ok(homeUnitOf(man, todayIso())) : ok(UNIT) ?? ok(HOOKS.elogOwnUnit())
 }
 /** may the person giving this line have it kept in this squadron: by their rights there, or let in for what the line is (an Undo's
- *  or a Redo's own, D3461; their own leave, D4418). The write guard asks the very same (state/perms.ts elogLetIn). */
-export const elogMayFile = (unit: string, row: LineAt & { pid?: string | null }): boolean => HOOKS.elogUnitOk(unit) || HOOKS.elogLetIn(unit, row)
+ *  or a Redo's own, D3461; a change to what is their own, D4512; their going from an input of others, D4514). The write guard asks the
+ *  very same (state/perms.ts elogLetIn), of the line as it is kept, its words and its maker with it. */
+export const elogMayFile = (unit: string, row: LineAt & { pid?: string | null; who?: string; lbl?: string }): boolean => HOOKS.elogUnitOk(unit) || HOOKS.elogLetIn(unit, row)
 /* the one writer: gives the line its identity and place, saves its row, and keeps the newest `cap` — the oldest line's
    row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
    refused command burns none and the order is the order kept; kept with no command running, it goes through the door
@@ -583,7 +584,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, war?: string)
     if (r.step) noteStepUnit(r.step, u, r)
     HOOKS.elogKept(r)
     /* (the list is trimmed only by one who may delete its lines: a line may be let into a squadron its giver holds no rights
-       in — D3461, D4418 — and the delete it then caused was refused, out of a press that had gone through) */
+       in — D3461, D4512 — and the delete it then caused was refused, out of a press that had gone through) */
     if (!HOOKS.elogUnitOk(UNIT)) return
     for (const r of OVER.splice(0)) dropRow(r)
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)

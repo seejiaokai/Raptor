@@ -196,6 +196,15 @@ export function inputOnDay(r:any,unit:any,iso:any):boolean{needDay(iso,'inputOnD
   const st=stampOf(r); if(st)return st===unit;
   return homeUnitOf(filerOfPh(r),iso)===unit;}
 export function inputTouches(r:any,unit:any):boolean{return !!r&&inputSquadrons(r).includes(unit);}
+/* "DOES THIS INPUT COVER THIS DAY, AND IS IT THIS SQUADRON'S THERE?": the one question of whose an input is on a day (yyyy-mm-dd), asked of
+   the live record and the roster as they are, of any squadron. The change history's reader (engine/lineinput.ts), its teller
+   (state/changelines.ts) and the right to tell (state/perms.ts elogOwnOk) all ask it here */
+export function inputHere(r:any,iso:string,unit:any):boolean{const sp=inputSpanIso(r); return !!sp&&sp[0]<=iso&&iso<=sp[1]&&inputOnDay(r,unit,iso);}
+/* an input as those hold it who STAY in it: record `x` with only the people `other` (the same input before or after a change) holds too;
+   null where nobody does (D4514) */
+export function stayedIn(x:any,other:any):any{ if(!x||!other)return null;
+  const ids=new Set(idsOf(other).map(String)), people=peopleOf(x).filter((e:any)=>ids.has(String(e.p)));
+  return people.length?{...x,people}:null;}
 /* (an input with no readable first day, and no day asked: judged today — the answer the readers' old default gave) */
 export function inputBelongs(r:any,unit:any,at?:any):boolean{if(!r)return false;
   return inputOnDay(r,unit,inputAtIso(at)||inputAtIso(r.date,r.yr)||rosterToday());}

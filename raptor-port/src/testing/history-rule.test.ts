@@ -158,6 +158,24 @@ describe('a meeting of Hunter and Ranger, and one of ALL AVAIL and Ranger', () =
     save(r, { allday: false, half: 'am' }, [HUNTER])
     expect(rules()).toEqual([4, 13])
   })
+  /* 16 (D4514): each squadron told, the meeting's and the man's */
+  const OUT = / · (taken out|added)$/
+  it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
+    ['told as it is', r => [r], []],
+    ['142, whose meeting it is, not told', r => (r.u === 'u142' ? [] : [r]), [16]],
+    ['149, whose man he is, not told', r => (r.u === 'u149' ? [] : [r]), [9, 16]],
+    ['told in a squadron with nobody in it', r => [r, { ...r, u: 'u150' }], [4]],
+    ['142’s copy said to be of Hunter', r => [r.u === 'u142' ? { ...r, sub: HUNTER } : r], [16]],
+    ['142’s copy not marked as one man’s', r => [r.u === 'u142' ? { ...r, one: undefined } : r], [4, 16]],
+  ])('Ranger taken out, and then put in: %s', (_what, turn, want) => {
+    const r = meeting([HUNTER, P]); spoil(x => (OUT.test(x.lbl) ? turn(x) : [x]))
+    save(r, {}, [HUNTER]); expect(rules()).toEqual(want)
+    save(r, {}, [HUNTER, P]); expect(rules()).toEqual(want)
+  })
+  it('Saber, 142’s own, out of a meeting that also names 149’s Osprey: told in 149 too, which he did not choose', () => {
+    const r = meeting([HUNTER, 'stiff', 'osp9']); spoil(x => [x, { ...x, u: 'u149' }])
+    save(r, {}, [HUNTER, 'osp9']); expect(rules()).toEqual([4])
+  })
   it('one man’s input said to be about the whole', () => {
     const r = meeting([HUNTER]); spoil(x => [{ ...x, all: 1 }])
     save(r, { remarks: 'Private' }, [HUNTER])
@@ -216,19 +234,31 @@ describe('a squadron left behind (D4432)', () => {
 describe('where a line stands in, and what it is told of', () => {
   const HUNTER = 'prowler'
   const own = () => INPUTS.find(x => x.iid === 'm') as any
-  const file = (x: object, men = [P]) => {
+  const goes = () => { signInAs('saber'); expect(moveMan(P, 'u149')).toMatchObject({ ok: true }) }
+  const file = (x: object, men = [P], moves = true) => {
     signInAs('saber')
     expect(writeInputs(() => { INPUTS.push({ iid: 'm', people: men.map(p => ({ p })), yr: 2026, allday: true, remarks: 'Trip', ...x } as any) })).toBe(true)
-    expect(moveMan(P, 'u149')).toMatchObject({ ok: true }); expect(rules(), 'the filing itself').toEqual([])
+    if (moves) goes()
+    expect(rules(), 'the filing itself').toEqual([])
   }
+  /* a meeting of his that he re-words while he is 142's, all of it told there, and his move saved after */
+  const reworded = (x: object) => { file({ type: 'Meeting', ...x }, [P], false); signInAs('ranger'); save({ remarks: 'Private' }); expect(rules()).toEqual([]); goes() }
   const save = (change: object, men = [P]) => expect(commitInput(own(), { ...draftOf(own()), ...change } as any, men)).toBe(true)
   const of = (want: RegExp, turn: (r: ELogRow) => ELogRow[]) => (r: ELogRow) => (want.test(r.lbl) ? turn(r) : [r])
   /* (the reader spoiled, not the line: no line says of itself where it may be followed) */
-  it.each<[string, boolean, number[]]>([['read as it is', false, []], ['a reader that opens the meeting from it', true, [13]]])('Ranger’s own meeting of the 17th re-worded by him, 142 standing in for 149: %s', (_what, follows, want) => {
-    file({ type: 'Meeting', date: 'Jul 17' }); signInAs('ranger'); READER.follows = follows; save({ remarks: 'Private' }); expect(rules()).toEqual(want)
+  it.each<[string, boolean, number[]]>([['read as it is', false, []], ['a reader that opens the meeting from it', true, [13]]])('142’s line of Ranger’s own meeting of the 17th, his move saved since, the meeting re-worded again: %s', (_what, follows, want) => {
+    reworded({ date: 'Jul 17' }); signInAs('ranger'); READER.follows = follows; save({ remarks: 'Hall 2' }); expect(rules()).toEqual(want)
   })
-  it('his meeting of 15 to 17 Jul re-worded by him, one line in 142: a reader that opens it from the 17th, 149’s day', () => {
-    file({ type: 'Meeting', date: 'Jul 15', endDate: 'Jul 17' }); signInAs('ranger'); READER.follows = true; save({ remarks: 'Private' }); expect(rules()).toEqual([13])
+  it('the same of a meeting of 15 to 17 Jul: a reader that opens 142’s line from the 17th, 149’s day', () => {
+    reworded({ date: 'Jul 15', endDate: 'Jul 17' }); signInAs('ranger'); READER.follows = true; save({ remarks: 'Hall 2' }); expect(rules()).toEqual([13])
+  })
+  /* (D4512: a day still to come of what is his alone is never told in a squadron that stands in) */
+  it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
+    ['told in 149, as it is', r => [r], []],
+    ['told in 142, where he is today', r => [{ ...r, u: 'u142' }], [2, 4, 9]],
+    ['told in both', r => [r, { ...r, u: 'u142' }], [4]],
+  ])('Ranger’s own meeting of the 17th, 149’s day, re-worded by him: %s', (_what, turn, want) => {
+    file({ type: 'Meeting', date: 'Jul 17' }); signInAs('ranger'); spoil(turn); save({ remarks: 'Private' }); expect(rules()).toEqual(want)
   })
   it('an older line of 142’s that follows the leave out of it, his move saved since', () => {
     signInAs('saber')
@@ -246,18 +276,18 @@ describe('where a line stands in, and what it is told of', () => {
     ['the meeting made to run 15 to 17, a tap that follows it from the week to the 15th, 142’s other day of it', 'other day', { start: D(15), end: D(17) }, [13]],
     ['the meeting moved to the 15th, led as it is', '', { start: D(15) }, []],
     ['the meeting moved to the 15th, a tap that follows it there from the week', 'other day', { start: D(15) }, [13]],
-  ])('Ranger’s own meeting of the 17th re-worded by him, 142 standing in for 149: %s', (_what, lands, change, want) => {
-    file({ type: 'Meeting', date: 'Jul 17' }); signInAs('ranger'); save({ remarks: 'Private' }); expect(rules()).toEqual([])
+  ])('142’s line of Ranger’s own meeting of the 17th, his move saved since: %s', (_what, lands, change, want) => {
+    reworded({ date: 'Jul 17' })
     signInAs('saber'); READER.lands = lands; save(change); expect(rules()).toEqual(want)
   })
   it('his leave of 16 to 17 Jul re-worded, 149 told, then made to start on the 15th: a tap that lands 149’s lines on the 15th, 142’s day', () => {
     file({ type: 'LL', date: 'Jul 16', endDate: 'Jul 17' }); save({ remarks: 'Family' }); expect(rules()).toEqual([])
     READER.lands = 'not theirs'; save({ start: D(15), end: D(17) }); expect(rules()).toEqual([13])
   })
-  it('an older line kept in 142 for 149, and a newer one of 142’s own day behind it: a reader that follows the older one alone', () => {
+  it('an older line of 142’s from before his move, and a newer one of 142’s from between two moves behind it: a reader that follows the older one alone', () => {
     let old: ELogRow | undefined
-    file({ type: 'Meeting', date: 'Jul 17' }); signInAs('ranger'); spoil(r => { old ??= r; return [r] }); save({ remarks: 'Private' }); HOOKS.elogKept = kept
-    signInAs('saber'); expect(moveMan(P, 'u142')).toMatchObject({ ok: true }); save({ remarks: 'Hall 2' }); expect(moveMan(P, 'u149')).toMatchObject({ ok: true }); expect(rules()).toEqual([])
+    file({ type: 'Meeting', date: 'Jul 17' }, [P], false); signInAs('ranger'); spoil(r => { old ??= r; return [r] }); save({ remarks: 'Private' }); HOOKS.elogKept = kept
+    goes(); expect(moveMan(P, 'u142')).toMatchObject({ ok: true }); save({ remarks: 'Hall 2' }); expect(moveMan(P, 'u149')).toMatchObject({ ok: true }); expect(rules()).toEqual([])
     READER.follows = true; READER.only = old
     signInAs('kestrel'); enterSquadron('u149'); save({ title: 'Board of inquiry' }); expect(rules()).toEqual([13])
   })
@@ -267,12 +297,12 @@ describe('where a line stands in, and what it is told of', () => {
     save({ remarks: 'Family' }); save({ remarks: 'Private' }); expect(rules()).toEqual([])
     loadWeek('13/07/2026'); stashDrop('20/07/2026')
   })
-  /* (his leave of 149's 16th and 17th, made a medical to the 18th by himself: told in 149 on the leave days. The 18th shows no line) */
+  /* (his leave of 149's 16th and 17th, made a medical to the 18th by himself: told in 149 on all its days, D4512) */
   it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
-    ['told as it is, the 18th told by the lines beside it', r => [r], []],
+    ['told as it is', r => [r], []],
     ['told nowhere', () => [], [9]],
     ['told to 142 instead', r => [{ ...r, u: 'u142', sub: P, end: D(18) }], [4, 9]],
-    ['149 told of another input', r => [{ ...r, iid: 'other' }], [9]],
+    ['149 told of another input', r => [{ ...r, iid: 'other' }], [4]],
   ])('Ranger’s own leave made a medical a day longer: %s', (_what, turn, want) => {
     file({ type: 'LL', date: 'Jul 16', endDate: 'Jul 17' }); signInAs('ranger'); spoil(turn); save({ type: 'ATT C', end: D(18) }); expect(rules()).toEqual(want)
   })

@@ -94,9 +94,10 @@ describe('H2, by the man himself: Ranger moves his own input from 142’s last d
     expect(kept('142').map(r => String(r[1]).split(' · ').slice(1))).toEqual([[(was as any).title ?? 'LL', 'dates']])
   })
 })
-it('a line kept in 142 because Ranger may not tell 149: no day of that meeting is 142’s, so the line is read there and opens nothing, from the day or from the week', () => {
-  across([RANGER], { type: 'Meeting', title: 'Sync', date: 'Jul 17' }); signInAs('ranger'); wipe()
-  save({ remarks: 'Private' }, [RANGER]); elogFlush()
+/* (142's line from before his move was saved. Until his D4512 a member's own meeting was told in 142 after it too, which is how it was met) */
+it('a line of 142’s about Ranger’s own meeting, his move saved since: no day of that meeting is 142’s, so the line is read there and opens nothing, from the day or from the week', () => {
+  signInAs('saber'); file({ type: 'Meeting', title: 'Sync', date: 'Jul 17', remarks: 'Trip' }); signInAs('ranger'); wipe()
+  save({ remarks: 'Private' }, [RANGER]); signInAs('saber'); expect(moveMan(RANGER, 'u149')).toMatchObject({ ok: true }); elogFlush(); elogLoad()
   const l = linesFor([D(17)]).find(x => / · remarks$/.test(x.rows[0]!.lbl))!
   expect([l.rows[0]!.u, !!lineInputOn(l.rows[0]!, D(17)), !!jumpOf(l, weekDates('13/07/2026'), D(17)), !!jumpOf(l, weekDates('13/07/2026'), null)]).toEqual(['u142', false, false, false])
 })
@@ -173,10 +174,10 @@ describe('H5: a morning and an afternoon in one press: each line leads to its ow
   })
 })
 
-it('H6: Ranger re-words his own part of a leave of two across his move: each squadron told he left it, on its own days (D4418)', () => {
+it('H6: Ranger re-words his own part of a leave of two across his move: 142, whose Hunter goes on with it, told on all its days (D4514), 149 on its own (D4512)', () => {
   across([RANGER, HUNTER]); signInAs('ranger'); wipe()
   expect(setLeaveRemarks(own(), 'Private', RANGER)).toBe(true)
-  expect(kept().filter(r => / · taken out$/.test(String(r[1]))).map(r => [r[0], r[4]])).toEqual([['142', [15]], ['149', [16, 17]]])
+  expect(kept().filter(r => / · taken out$/.test(String(r[1]))).map(r => [r[0], r[4]])).toEqual([['142', [15, 16, 17]], ['149', [16, 17]]])
 })
 
 describe('H7: a change to one half of a day, in his own window', () => {

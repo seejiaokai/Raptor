@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-/* HIS OWN CHANGE TO LEAVE THAT RUNS PAST THE DAY HE MOVES SQUADRON (D4418; the four checks are the plan's 2.8, docs/superpowers/
-   plans/2026-12-23-lw-round15-history-one-subject-plan.md): each squadron's "Changes" tells it on its own days, as when an
-   admin of both makes it, and so its Undo and its Redo. Ranger is 142's member and 149's from Thu 16 Jul; it is Wed the 15th.
+/* HIS OWN CHANGE TO WHAT IS HIS OWN, PAST THE DAY HE MOVES SQUADRON (D4512, first D4418; the checks are state/perms.ts elogOwnOk's):
+   each squadron's "Changes" tells it on its own days, as when an admin of both makes it, and so its Undo and its Redo. Here of his
+   leave and bids; of a meeting, a medical and the rest: history-own-input.test.ts. Ranger is 142's member and 149's from Thu 16 Jul;
+   it is Wed the 15th.
    A PERMISSION: a line is let into a squadron its giver holds no rights in. So each check is shown to refuse by itself, at both
    places that ask (the writer, and the save's own guard), in the middle of a real change of his whose own lines are let in. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -15,7 +16,7 @@ import { openDates, placeApproved, recordsAt, setCell, setRequestWords } from '.
 import { madeUpOnPurpose } from '../testing/history-rule'
 import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
-import { elogWriteProblem } from './perms'
+import { elogWriteProblem, setAppsWords } from './perms'
 import { enterSquadron, writeInputs } from './store'
 
 useMsqWorld()
@@ -86,10 +87,10 @@ it('an admin’s own leave the same: Hunter, 142’s admin, 149’s from the 16t
 })
 
 describe('what goes where it always went', () => {
-  it('a meeting of his: all of it in 142', () => {
+  it('a meeting of his: each squadron on its own days too, his D4512 (it was all told in 142)', () => {
     world(() => expect(writeInputs(() => { INPUTS.push({ iid: 'm', people: [{ p: P }], date: 'Jul 15', endDate: 'Jul 17', yr: 2026, allday: true, type: 'Meeting', remarks: 'Trip' } as any) })).toBe(true))
     expect(writeInputs(() => { INPUTS.find(x => x.iid === 'm')!.remarks = 'Private' })).toBe(true)
-    expect(units(/ · remarks$/)).toEqual([['u142', [15, 16, 17]]])
+    expect(units(/ · remarks$/)).toEqual([['u142', [15]], ['u149', [16, 17]]])
   })
   it('his leave changed after he has moved: all of it in 149, where he now is', () => {
     three()
@@ -141,21 +142,24 @@ describe('the other squadron’s list full, and on their screen: the line is kep
 })
 
 /* A LINE SOMEBODY MADE UP, given in the middle of his own change (he re-words his leave of 15 to 17 Jul): `row` is what is
-   asked for, on 149's 16th and 17th about his own leave, and `more` spoils it in one way */
+   asked for, on 149's 16th and 17th about his own leave, and `more` spoils it in one way. Its words are taken for the app's (check 5), so that
+   each of the other checks is seen to refuse by itself */
 describe('each check refuses by itself', () => {
-  beforeEach(() => madeUpOnPurpose(/made up/))
-  afterEach(() => setConflictChecker(null))
-  const slipIn = (more: LineAt & { pid?: string }, press: () => unknown, as?: string) => {
+  let real: ReturnType<typeof setAppsWords> = null
+  beforeEach(() => { madeUpOnPurpose(/made up/); real = setAppsWords((env, row) => row.lbl === 'Ranger · made up' || !!real?.(env, row)) })
+  afterEach(() => { setConflictChecker(null); setAppsWords(real) })
+  const slipIn = (more: LineAt & { pid?: string }, press: () => unknown, as?: string, name?: string) => {
     let asked: string | null | undefined, done = false
     setConflictChecker(() => {
       const env = activeEnvelope()
       if (done || !env || String(env.type).startsWith('elog')) return null
       done = true
       const row = { sect: 'abs', sub: P, itype: 'LL', iid: String(leave()?.iid ?? ''), date: D(16), end: D(17), ...more } as LineAt
-      const me = HOOKS.whoamiId
+      const me = HOOKS.whoamiId, called = HOOKS.whoami
       if (as) HOOKS.whoamiId = () => as
-      try { logAction(null, 'Ranger · made up', { ...row, unit: 'u149' }) } finally { HOOKS.whoamiId = me }
-      asked = elogWriteProblem(env.actor, 'elog:made.up', { pid: as ?? P, di: null, lbl: 'Ranger · made up', ...row, u: 'u149' }, env)
+      if (name) HOOKS.whoami = () => name
+      try { logAction(null, 'Ranger · made up', { ...row, unit: 'u149' }) } finally { HOOKS.whoamiId = me; HOOKS.whoami = called }
+      asked = elogWriteProblem(env.actor, 'elog:made.up', { pid: as ?? P, who: name ?? 'Ranger', di: null, lbl: 'Ranger · made up', ...row, u: 'u149' }, env)
       return null
     })
     press()
@@ -173,6 +177,7 @@ describe('each check refuses by itself', () => {
     ['1: about a figure of his', { fld: 'balance' }],
     ['1: an Undo’s', { rv: 'undo', steps: ['x.s1'] }],
     ['1: about an input as a whole', { all: 1 }],
+    ['1: with a list of days', { days: [D(16)] }],
     ['2: about another man', { sub: 'prowler' }],
     ['3: on a day that is 142’s', { date: D(15), end: D(15) }],
     ['3: on 142’s last day and 149’s first', { date: D(15), end: D(16) }],
@@ -186,14 +191,22 @@ describe('each check refuses by itself', () => {
     three()
     pastMidnight()
     let asked: string | null | undefined
-    setConflictChecker(() => { const env = activeEnvelope(); if (asked === undefined && env) asked = elogWriteProblem(env.actor, 'elog:made.up', { sect: 'abs', sub: P, pid: P, di: null, iid: leave().iid, date: D(15), u: 'u142' }, env); return null })
+    setConflictChecker(() => { const env = activeEnvelope(); if (asked === undefined && env) asked = elogWriteProblem(env.actor, 'elog:made.up', { sect: 'abs', sub: P, pid: P, who: 'Ranger', lbl: 'Ranger · made up', di: null, iid: leave().iid, date: D(15), u: 'u142' }, env); return null })
     reword()
     expect(asked).toMatch(/another squadron/)
   })
-  it('4: his change is to a meeting of his on those days', () => {
-    world(() => expect(writeInputs(() => { INPUTS.push({ iid: 'm', people: [{ p: P }], date: 'Jul 15', endDate: 'Jul 17', yr: 2026, allday: true, type: 'Meeting', remarks: 'Trip' } as any) })).toBe(true))
-    expect(slipIn({ iid: 'm' }, () => expect(writeInputs(() => { INPUTS.find(x => x.iid === 'm')!.remarks = 'Private' })).toBe(true))).toEqual(OUT)
+  const meeting = (men: string[]) => world(() => expect(writeInputs(() => { INPUTS.push({ iid: 'm', people: men.map(p => ({ p })), date: 'Jul 15', endDate: 'Jul 17', yr: 2026, allday: true, type: 'Meeting', remarks: 'Trip' } as any) })).toBe(true))
+  it('4: his change is to a meeting of his alone on those days: let in (D4512)', () => {
+    meeting([P])
+    expect(slipIn({ iid: 'm', itype: 'Meeting' }, () => expect(writeInputs(() => { INPUTS.find(x => x.iid === 'm')!.remarks = 'Private' })).toBe(true))).toEqual({ writer: true, guard: true })
   })
+  it('4: his change is to a meeting he shares, on those days', () => {
+    meeting([P, 'prowler'])
+    const m = INPUTS.find(x => x.iid === 'm') as any
+    expect(slipIn({ iid: 'm', itype: 'Meeting' }, () => expect(commitInput(m, draftOf(m), ['prowler'])).toBe(true))).toEqual(OUT)
+  })
+  it('5: in words the app did not say', () => { three(); setAppsWords(real); expect(slipIn({}, reword)).toEqual(OUT) })
+  it('2: under a name that is not his', () => { three(); expect(slipIn({}, reword, undefined, 'Kestrel')).toEqual(OUT) })
   it('4: his leave stands on those days, and his change is to another', () => {
     world(() => {
       expect(placeApproved(at(16, 17), 'LL', { remarks: 'Trip' }).approved).toBe(2)

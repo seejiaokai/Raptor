@@ -41,8 +41,10 @@ const taps = (who: Who, unit: string, want: RegExp, day?: number) => {
 }
 afterEach(() => { stashDrop('20/07/2026') })
 
-describe('D2243, D4432, D2194: Ranger may not tell 149 of his meeting of the 17th, so 142 keeps the line of his remark: it opens nothing, whatever becomes of the meeting', () => {
-  const remark = () => { file({ type: 'Meeting', title: 'Sync', date: 'Jul 17' }); goes(); signInAs('ranger'); wipe(); save({ remarks: 'Private' }); expect(kept(), 'the premise: one line, in 142, of the 17th alone').toEqual([['142', 'Ranger · Sync 17 Jul · remarks', [17]]]) }
+/* (the line is one of 142's own, kept before his move was saved. Until his D4512 a member's own meeting was told in 142 after it too, which is
+   how such a line first came to be there) */
+describe('D2243, D4432, D2194: 142 holds the line of his remark on his meeting of the 17th, and that day is 149’s since: it opens nothing, whatever becomes of the meeting', () => {
+  const remark = () => { file({ type: 'Meeting', title: 'Sync', date: 'Jul 17' }); signInAs('ranger'); wipe(); save({ remarks: 'Private' }); goes(); expect(kept(), 'the premise: one line, in 142, of the 17th alone').toEqual([['142', 'Ranger · Sync 17 Jul · remarks', [17]]]) }
   it('the meeting made to run 15 to 17, the 15th 142’s: nothing from the 17th, nothing from the week; 142’s own line of the 15th leads there', () => {
     remark(); signInAs('saber'); save({ start: D(15), end: D(17) })
     expect(days(), 'the premise: the meeting is still on the 17th').toEqual([15, 17])
@@ -70,7 +72,7 @@ it('leave of 16 to 17 Jul filed while he is 142’s, his move saved after, the l
   expect(taps('hunter', 'u142', / added /)).toEqual({ week: null, off: null, 16: null, 17: null })
 })
 it('from a day it LEFT: his meeting of the 14th moved by him to the 17th, 149’s, then made to run 15 to 17: 142’s line of the move opens nothing from the 14th either', () => {
-  file({ type: 'Meeting', title: 'Sync', date: 'Jul 14' }); goes(); signInAs('ranger'); wipe(); save({ start: D(17), end: D(17) })
+  file({ type: 'Meeting', title: 'Sync', date: 'Jul 14' }); signInAs('ranger'); wipe(); save({ start: D(17), end: D(17) }); goes()
   expect(kept(), 'the premise: one line, in 142, of the 14th it left and the 17th it reached').toEqual([['142', 'Ranger · Sync · dates', [14, 17]]])
   signInAs('saber'); save({ start: D(15), end: D(17) })
   expect(taps('hunter', 'u142', / · dates$/, 14)).toEqual({ week: null, off: null, 14: null, 17: null })

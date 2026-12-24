@@ -45,7 +45,7 @@ export function labelWithHalf(inp: InputHours, part: LeavePart = leavePart(inp))
   return withPart(inpLabel(inp), part)
 }
 /** WHAT A LINE'S ROW KEEPS OF THE INPUT IT NAMES: its kind, its own title, the part of its day and its group. One body for the
- *  writer (state/changelines.ts lineAbout) and for the guard that holds a line to it (state/perms.ts elogOwnLeaveOk) */
+ *  writer (state/changelines.ts lineAbout) */
 export function rowNames(inp: (NonNullable<InputHours> & { grp?: unknown }) | null | undefined): { itype: string; iname?: string; part?: string; grp?: string } {
   return { itype: String(inp?.type || ''), iname: inpKindTag(inp) ? inpLabel(inp) : undefined, part: leavePart(inp) || undefined, grp: inp?.grp ? String(inp.grp) : undefined }
 }

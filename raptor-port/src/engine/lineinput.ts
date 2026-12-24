@@ -6,16 +6,17 @@
    line opened Tuesday's leave, and Ranger's old remark was headed Hunter once the leave was his. The two questions are
    different and have an answer each, here, for every reader:
 
-   · `lineInputOn` — WHERE IT LEADS: the input that is there now, holds the line's man and covers the day looked at. Often there
+   · `lineInputOn`, and `lineGoes` for a tap — WHERE IT LEADS: the input that is there now, holds the line's man and covers the day
+     looked at, by the one question of one day (`lineInputAt`), or, asked of no day of the line's, where it follows its input. Often there
      is none (the leave was deleted, sent back to a bid, moved on, handed over), and none is a right answer: the line is
      read, not pressed. It never settles for another input the line happens to name, nor for one on another day.
    A line about an input as a WHOLE (`all`: it held several people, or ALL AVAIL) is about the input and not about the man it is
    filed under: it goes with the input while that stands on the day asked, whoever has joined or left since.
    · `lineItem` — WHOSE AND WHAT IT WAS, for the item it stands under and that item's title: the line's own record where the
      input is no longer that man's, whatever has become of the input since. */
-import { holds, idsOf, inpById, inputOnDay, inputSpanIso, inputTouches } from './inputs'
+import { holds, idsOf, inpById, inputHere, inputOnDay, inputSpanIso, inputTouches } from './inputs'
 import { PEOPLE } from './people'
-import { homeChangesOf } from './roster'
+import { DAY_RE, homeChangesOf } from './roster'
 import { lineReaches, lineRuns, rowTouches, type LineDays } from './editlog'
 
 export type LineOf = LineDays & { iid?: string; iids?: readonly string[]; sub?: string; one?: unknown; all?: unknown; u?: string }
@@ -36,25 +37,24 @@ export const lineIsOneMans = (r: LineOf): boolean => !r.all && (!!r.one || lineI
    A LINE KEPT FOR ANOTHER SQUADRON'S DAY OPENS NOTHING there: it never follows (`lineKeptForAnother`). */
 const covers = (x: any, a: string, b: string): boolean => { const sp = inputSpanIso(x); return !!sp && sp[0] <= b && a <= sp[1] }
 /* is this day of it another squadron's now (a day it is not on, or none asked: has the line's squadron no day of it at all)? */
-const notTheirs = (r: LineOf, x: any, iso?: string | null): boolean => !!r.u && (iso && covers(x, iso, iso) ? !inputOnDay(x, r.u, iso) : !inputTouches(x, r.u))
+const notTheirs = (r: LineOf, x: any, iso?: string | null): boolean => !!r.u && (iso && covers(x, iso, iso) ? !inputHere(x, iso, r.u) : !inputTouches(x, r.u))
 /* …and is it still the line's man's? A man put in or taken out (`one`), and a change to the whole of it (`all`), are lines about the
    INPUT, which they stay; and a man the roster does not have is not asked for */
 const isHis = (r: LineOf, x: any, iso?: string | null): boolean => !notTheirs(r, x, iso) && (!!r.one || !!r.all || !r.sub || !(PEOPLE as any)[r.sub] || holds(x, r.sub))
 const namedBy = (r: LineOf): any[] => lineIds(r).map(id => inpById(id) as any).filter(Boolean)
 const onIt = (r: LineOf, iso: string): boolean => namedBy(r).some(x => covers(x, iso, iso))
 
-/** THE ONE QUESTION: the input the line names that is on this day, its squadron's there now and still its man's; or none */
-export const lineInputAt = (r: LineOf, iso: string): any | null => namedBy(r).find(x => covers(x, iso, iso) && isHis(r, x, iso)) ?? null
-/** IS THE LINE KEPT FOR ANOTHER SQUADRON'S DAY: is a day it REACHED another squadron's now, by the people in this input, whether or
- *  not the input is still on that day (or a dead line came to life as its input left the day)? Asked where the answer can change: on
- *  the first day of each run, and on each day in it where one of those people changes squadron */
-const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/   // (the roster answers for a real day alone: engine/roster.ts needDay)
-export function lineKeptForAnother(r: LineOf, x: any): boolean {
+/* THE ONE QUESTION: the input the line names that is on this day, its squadron's there now and still its man's; or none */
+const lineInputAt = (r: LineOf, iso: string): any | null => namedBy(r).find(x => covers(x, iso, iso) && isHis(r, x, iso)) ?? null
+/* IS THE LINE KEPT FOR ANOTHER SQUADRON'S DAY: is a day it REACHED another squadron's now, by the people in this input, whether or
+   not the input is still on that day (or a dead line came to life as its input left the day)? Asked where the answer can change: on
+   the first day of each run, and on each day in it where one of those people changes squadron. (The roster answers for a real day alone) */
+function lineKeptForAnother(r: LineOf, x: any): boolean {
   if (!r.u) return false
-  return lineRuns(r).now.some(([a, b]) => DAY.test(a) && DAY.test(b) && [a, ...idsOf(x).flatMap((p: any) => homeChangesOf(p, a, b))].some(d => !inputOnDay(x, r.u, d)))
+  return lineRuns(r).now.some(([a, b]) => DAY_RE.test(a) && DAY_RE.test(b) && [a, ...idsOf(x).flatMap((p: any) => homeChangesOf(p, a, b))].some(d => !inputOnDay(x, r.u, d)))
 }
-/** where a line leads when no day of its own answers: to the days it says it reached; a line of one input, to where that is now */
-export function lineFollows(r: LineOf): any | null {
+/* where a line leads when no day of its own answers: to the days it says it reached; a line of one input, to where that is now */
+function lineFollows(r: LineOf): any | null {
   const his = namedBy(r).filter(x => isHis(r, x, null) && !lineKeptForAnother(r, x)), to = lineRuns(r).now
   return his.find(x => to.some(([a, b]) => covers(x, a, b))) ?? (lineIds(r).length === 1 ? his[0] : null) ?? null
 }
@@ -70,7 +70,7 @@ export function lineGoes(r: LineOf, days: readonly string[], pick?: string | nul
   if (pick && days.includes(pick) && (lineReaches(r, pick) || onIt(r, pick))) return at(pick)
   for (const d of [...days.filter(d => lineReaches(r, d)), ...days.filter(d => !lineReaches(r, d) && rowTouches(r, d))]) { const go = at(d); if (go) return go }
   const x = lineFollows(r)
-  return x ? { inp: x, day: days.find(d => covers(x, d, d) && (!r.u || inputOnDay(x, r.u, d))) ?? null } : null
+  return x ? { inp: x, day: days.find(d => (r.u ? inputHere(x, d, r.u) : covers(x, d, d))) ?? null } : null
 }
 /** the item a line stands under on a day: its id (an input's, or that input's while it was this man's), and the input as it is
  *  now where it is still what the line was about — null, the line's own record (`sub`, `itype`, `iname`) names it */

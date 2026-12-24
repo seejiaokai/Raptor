@@ -150,7 +150,7 @@ export const HOOKS = {
      his rights there (state/perms.ts elogUnitAllowed). Headless: yes. */
   elogUnitOk: (_unit: string): boolean => true,
   /* may THIS line be kept under this squadron though its giver holds no rights there: an Undo's or a Redo's own, whose step was
-     told there, or one about the giver's own leave on days that squadron will be theirs (state/perms.ts elogLetIn).
+     told there, or one about the giver's own bid or input on days that squadron will be theirs (state/perms.ts elogLetIn).
      Headless: no. */
   elogLetIn: (_unit: string, _row: object): boolean => false,
   /* the squadron of the person giving a history line — an admin's or a member's own home today (the state layer answers,
