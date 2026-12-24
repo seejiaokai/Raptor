@@ -151,7 +151,7 @@ describe('the note for "not sure"', () => {
     ['another line of its own gives it', 'VL IN TIME 1000 || 0900 VL BRIEF CANX', ['VL: the app uses 10:00, not the 09:00 on In-time line 2. Check the in-time.']],
     ['the wave\'s time beside a job in words on no list', 'VL SETTING UP, IN TIME 0900', ['RU: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.']],
     ['the evening before', 'VL SETTING UP, IN TIME 2300', ['RU: no in-time. The app can’t tell who the 23:00 (previous day) on In-time line 1 is for. Check the line.', 'VL: in-time 23:00 (previous day) is more than 8h before take-off 12:40. Check the in-time.']],
-    ['a time tried and not read is told alone (D4462)', 'RU SIM 0830, IN TIME 10:0', ['RU: no in-time found on In-time line 1. Type a time like 09:00.']],
+    ['a time tried and not read is told alone (D4462)', 'RU SIM 0830, IN TIME 10:0', ['RU: the app can’t read the time on In-time line 1. Type a time like 09:00.']],
     ['a brief\'s and a step\'s are plainly theirs', 'BRIEF 1020, STEP 1155, VL IN TIME', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
     ['plain lines', '0900 VL, RU 1000', []], ['', 'IN TIME 0900 || RU IN TIME 1000', []], ['', 'IN TIME 0900, VL TO DO WX', []], ['', 'VL IN TIME 0900', []], ['', 'IN TIME 0900 BRIEF 1020', []], ['', 'VL IN TIME 1000 NOT 0900', []],
     ['only about a take-off (D4458)', '1240 T/O 1400 LAND', []],

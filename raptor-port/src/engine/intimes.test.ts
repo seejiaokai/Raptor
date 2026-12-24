@@ -195,7 +195,7 @@ describe('D4317 a time typed straight against IN TIME is still the in-time', () 
     for (const s of ['VL IN TIME2590', 'VL IN TIME25:90', 'VL IN TIME8h00', 'VL IN TIME0900X']) {
       expect(intimeTime(s), s).toBeNull()
       expect(intimeFold(s), s).toBe(s)
-      expect(told(s), s).toEqual(['VL: no in-time found on In-time line 1. Type a time like 09:00.'])
+      expect(told(s), s).toEqual(['VL: the app can’t read the time on In-time line 1. Type a time like 09:00.'])
     }
     expect(told('VL IN TIME0900')).toEqual([])
   })
@@ -295,7 +295,7 @@ describe('the colon the box adds never makes another time', () => {
   it.each(['WAVE 1:900', 'W1:900', 'W 1:900'])('D4407 %s, three figures, keeps the red note and is saved as typed', line => {
     const w = { formations: [{ cs: 'VL', to: '14:00', aircraft: [] }], intimes: [line] }
     expect([intimeTime(line), intimeFold(line)]).toEqual([null, line])
-    expect(reportingIssuesForWave(w).map((i: any) => i.msg)).toEqual(['Wave: no in-time found on In-time line 1. Type a time like 09:00.'])
+    expect(reportingIssuesForWave(w).map((i: any) => i.msg)).toEqual(['Wave: the app can’t read the time on In-time line 1. Type a time like 09:00.'])
     expect(intimeFold('WAVE 1:2590'), 'nor four that are no time').toBe('WAVE 1:2590')
   })
   /* a blind reader's find, 23 Dec 26: after a wave's label the time was a slip, and the wave's own number was read as its hour (01:09), with no note */
@@ -303,7 +303,7 @@ describe('the colon the box adds never makes another time', () => {
     const w = { formations: [{ cs: 'RU', to: '14:00', aircraft: [] }] }
     const told = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).map((i: any) => i.msg)
     /* the words D4463's; a line naming nobody is headed by the wave, not each formation (plan section 12, 13) */
-    const NOTE = (n: number, line: string) => [`${/\bRU\b/.test(line) ? 'RU' : 'Wave'}: no in-time found on In-time line ${n}. Type a time like 09:00.`]
+    const NOTE = (n: number, line: string) => [`${/\bRU\b/.test(line) ? 'RU' : 'Wave'}: the app can’t read the time on In-time line ${n}. Type a time like 09:00.`]
     it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:09:0', 'W1:24:00', 'W1:09:00VL', 'W 1:09:0', 'wave1:9:0', 'WAVE 1:09:000', 'W1:09:000', 'WAVE 1:09:60',
       'WAVE 1:09: WX', 'WAVE 1:24:09:00', 'WAVE 1:24:00:0900', 'WAVE 1:09:0:0900', 'RU IN TIME WAVE 1:24:00H'])('%s: no time, saved as typed, the red note, and a line of its own', line => {
       expect([intimeTime(line), lineClocks(line).filter(c => c.min != null), intimeFold(line), waveInTime({ formations: [], intimes: [line] })]).toEqual([null, [], line, null])
@@ -342,7 +342,8 @@ describe('which line joins which (D4318)', () => {
   const told = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).map((i: any) => i.msg)
   /* told at once, as every note was before D4462: the rest wait for the box to be left */
   const atOnce = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).filter(i => !i.waits).map(i => i.msg)
-  const NOTE = (cs: string, n: number) => `${cs}: no in-time found on In-time line ${n}. Type a time like 09:00.`   // D4463
+  const NOTE = (cs: string, n: number) => `${cs}: the app can’t read the time on In-time line ${n}. Type a time like 09:00.`   // D4479: a time typed and not read
+  const NONE = (cs: string, n: number) => `${cs}: no in-time found on In-time line ${n}. Type a time like 09:00.`   // D4463: none typed
   it('the letters of a time nobody can read are no words of the line (A1\'s find, J1)', () => {
     expect(reportingLinesTyped(['8h00', 'VL IN TIME', '1000', 'RU IN TIME'], w)).toEqual(['8h00 VL IN TIME', '1000 RU IN TIME'])
     expect(reportingLinesTyped(['0900H', 'VL IN TIME', '1000H', 'RU IN TIME'], w)).toEqual(['0900H VL IN TIME', '1000H RU IN TIME'])
@@ -392,7 +393,7 @@ describe('which line joins which (D4318)', () => {
       expect(told(line)).toHaveLength(1)
     })
     it.each(['WAVE 2: RU IN TIME', 'NIGHT 2: IN TIME RU', 'WAVE 2: IN TIME RU + WX', 'RU IN TIME WAVE 2: WX'])('%s: a label, not a time', line => {
-      expect(told(line), 'alone: RU has no in-time, so the note (D4457; none before it)').toEqual([NOTE('RU', 1)])
+      expect(told(line), 'alone: RU has no in-time, so the note (D4457; none before it)').toEqual([NONE('RU', 1)])
       expect(reportingIssuesForWave({ ...w, intimes: [line] })[0]!.waits, 'as a line with none, not as a time tried').toBe(true)
       expect(reportingLinesTyped([line, '0900'], w), 'over a time: one line').toEqual([line + ' 0900'])
       expect(intimeTime(line + ' 0900')).toBe(540)
@@ -447,7 +448,7 @@ describe('which line joins which (D4318)', () => {
       expect(reportingLinesTyped(['VL IN TIME 0900', 'BRIEF 10:2'], w)).toEqual(['VL IN TIME 0900', 'BRIEF 10:2']); expect(told('BRIEF 10:2')).toEqual([])
       for (const s of ['RATIO 2:1', '10:0', 'WITHIN TIME 10:0']) {
         expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900 ' + s]); expect(told(s), s).toEqual([]) }
-      for (const s of ['RU IN TIME 09000', 'RU IN TIME 2 SHIPS', 'RU IN TIME 09.0', 'RU IN TIME 8h0']) { expect(atOnce(s), s).toEqual([]); expect(told(s), 'no in-time: the note that waits (D4457)').toEqual([NOTE('RU', 1)]) }
+      for (const s of ['RU IN TIME 09000', 'RU IN TIME 2 SHIPS', 'RU IN TIME 09.0', 'RU IN TIME 8h0']) { expect(atOnce(s), s).toEqual([]); expect(told(s), 'no in-time: the note that waits (D4457); its words by whether a time was typed (D4479)').toEqual([(s.endsWith('SHIPS') ? NONE : NOTE)('RU', 1)]) }
     })
     /* his M5, 23 Dec 26: the bare hour is the same slip */
     describe('D4409 a line ending in IN TIME and a bare hour is a try at a time too', () => {

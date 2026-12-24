@@ -280,6 +280,11 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
     wave's in-time, only if it says IN TIME; one naming nobody only if it says IN TIME, one note for the wave (`fails` lists the
     formations); `RALLY AFTER IN TIME` and a line only about a brief, a step or a take-off never. `REPORT_EARLY`: more than 8 hours
     (`EARLY_INTIME`) before both the first take-off of those the line speaks for and the take-off of one it puts in.
+    **A time typed and not read has words of its own (D4479, 24 Dec 26):** "the app can’t read the time on In-time line 2", in place of
+    "no in-time found", in both kinds of `REPORT_UNRESOLVED`, so a note hidden on `RU IN TIME TBC` does not hide a slip typed there
+    later. `slip` (`intimeread.ts slipped`) only chooses the words: `malformed`, which decides the joining and the timing, is
+    unchanged. A try is told by its shape (`7PM`, `07-00`, `10 00`, `O900`, `07000`, `07:0`) or as a bare hour where a time would stand
+    (`RU 10`, `10 RU IN TIME`, `IN TIME AT 10`); a count, a date or a length of time is none (`2 SHIPS`, `24 DEC`, `3 HRS BEFORE T/O`).
   Pinned: `engine/intimerule.test.ts`, and `engine/intimeshare.test.ts`, the lists line by line, one line a fault and a rule, the rules
   that hold for every line of them (the clocks moved 14½ hours, no place bold twice, a second save), and
   the lines still read wrong with what they give (`STILL`). The plan, its sections 15, 16 and 18 the reading rule, 18 the newest: `superpowers/plans/2026-12-23-intime-one-rule-plan.md`.

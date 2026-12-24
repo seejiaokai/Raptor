@@ -60,7 +60,7 @@ describe('W1 — in-time, rally, brief, take-off, landing, never the other way (
     /* the words job ([RULES-CHECK-FIXES] job 3): a "RALLY AFTER IN TIME" line whose clock cannot be read is told what is
        wrong — the clock — never "rally after in-time has no applicable in-time clock", which D1995 made untrue (the line
        makes no rally, and an in-time would not help) */
-    expect(reportingIssuesForWave(wave(['RALLY AFTER IN TIME 8h15'])).map(i => i.msg)).toEqual([`${wave([]).label || 'Wave'}: no in-time found on In-time line 1. Type a time like 09:00.`])   // the words and one note for the wave: D4463
+    expect(reportingIssuesForWave(wave(['RALLY AFTER IN TIME 8h15'])).map(i => i.msg)).toEqual([`${wave([]).label || 'Wave'}: the app can’t read the time on In-time line 1. Type a time like 09:00.`])   // the words and one note for the wave: D4463
   })
 })
 

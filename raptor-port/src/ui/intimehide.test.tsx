@@ -105,6 +105,19 @@ describe('D4477 a hidden note takes its red text with it', () => {
   })
 })
 
+describe('D4479 a note hidden on TBC never hides a slip typed there later', () => {
+  const SLIP = 'RU: the app can’t read the time on In-time line 2. Type a time like 09:00.'
+  /* one the reader tells at once, one that waits for the box to be left */
+  for (const slip of ['RU IN TIME 07:0', 'RU IN TIME 7PM']) both('%s: ' + slip, async (_n, r) => {
+    await store('VL IN TIME 09:00', 'RU IN TIME TBC'); if (r === BOARD) await board(); await press(r, NONE); expect(note(r)).toBe('')
+    const b = $(`${r} [data-itline="0|0|1"]`)
+    await leave(await fill(b, slip)); expect(note(r)).toBe(SLIP); expect(workingWarn().byDay[0].warns.filter((w: any) => w.msg === SLIP).map((w: any) => !!w.off)).toEqual([false])
+    /* back to TBC, and its own hide still stands; the slip's note hides by itself */
+    await leave(await fill($(`${r} [data-itline="0|0|1"]`), 'RU IN TIME TBC')); expect(note(r), 'TBC again').toBe('')
+    await leave(await fill($(`${r} [data-itline="0|0|1"]`), slip)); await press(r, SLIP); expect(note(r), 'hidden too').toBe('')
+  })
+})
+
 describe('D4477 the same words in two waves are two notes, each with its own ✕', () => {
   /* the day's second wave flies an RU too, its line 2 worded as the first wave's */
   const note2 = (r: string) => $(`${r} .intimes[data-intimes="0|1"] [data-reporting-feedback]`).textContent

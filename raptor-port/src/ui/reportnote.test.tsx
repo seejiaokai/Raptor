@@ -20,7 +20,7 @@ import { intimesInner, refreshWaveReports, reportNote } from './html'
 import { routeFocusOut, routeReportingInput } from './textedit'
 
 const original = JSON.stringify(DAYS), book = JSON.stringify(SCHED)
-const SAID = 'WAVE 3: no in-time found on In-time line 1. Type a time like 09:00.'   // D4463
+const SAID = 'WAVE 3: the app can’t read the time on In-time line 1. Type a time like 09:00.'   // D4463
 const w = () => DAYS[0].waves[0]
 const draw = () => { document.body.innerHTML = `<div class="intimes iedit" data-intimes="0|0" data-warnkey="it:0.0">${intimesInner(w(), '0|0')}</div>` }
 const note = () => document.querySelector('[data-reporting-feedback]')!.textContent || ''
@@ -72,7 +72,7 @@ describe('[D1648] an unreadable clock is said once under the wave\'s lines', () 
     expect(note()).toBe(SAID)
     w().intimes.push('VL IN TIME 2590')
     refreshWaveReports(document)
-    expect(note()).toBe(`${SAID} VL: no in-time found on In-time line 2. Type a time like 09:00.`)
+    expect(note()).toBe(`${SAID} VL: the app can’t read the time on In-time line 2. Type a time like 09:00.`)
   })
 })
 

@@ -17,6 +17,7 @@ const box = (r: string, i: number) => $(`${r} [data-itline="0|0|${i}"]`)
 const note = (r: string) => $(`${r} .intimes[data-intimes="0|0"] [data-reporting-feedback]`).textContent
 const put = async (r: string, i: number, html: string) => { const el = await fill(box(r, i), html); await leave(el) }
 const both = it.each(PAGES)
+const SLIP = (cs: string, n: number) => `${cs}: the app can’t read the time on In-time line ${n}. Type a time like 09:00.`   // D4479
 const NONE = (cs: string, n: number) => `${cs}: no in-time found on In-time line ${n}. Type a time like 09:00.`
 
 describe('D4462 the box being typed in is quiet', () => {
@@ -30,7 +31,7 @@ describe('D4462 the box being typed in is quiet', () => {
   })
   both('%s: a time tried and not read, and a time out of order, are told as he types', async (_n, r) => {
     await open(r)
-    const el = await fill(box(r, 1), 'RU IN TIME 10:0'); expect(note(r)).toBe(NONE('RU', 2))
+    const el = await fill(box(r, 1), 'RU IN TIME 10:0'); expect(note(r)).toBe(SLIP('RU', 2))
     await fill(el, 'RU IN TIME 1330'); expect(note(r)).toBe('RU: in-time 13:30 is later than suggested brief 11:20.')
     await fill(el, 'RU IN TIME 1000'); expect(note(r)).toBe(''); await leave(el); expect(note(r)).toBe('')
   })
@@ -39,7 +40,7 @@ describe('D4462 the box being typed in is quiet', () => {
     const el = await fill(box(r, 0), 'VL IN TIME TBC'); expect(note(r)).toBe(NONE('RU', 2))
     await fill(el, 'VL IN TIME 0900<br>VL IN TIME'); expect(note(r), 'two rows typed above it').toBe(NONE('RU', 2))
     await fill(el, ''); expect(note(r), 'the box cleared').toBe(NONE('RU', 2))
-    await fill(el, 'VL IN TIME 10:0'); expect(note(r)).toBe(`${NONE('VL', 1)} ${NONE('RU', 2)}`)
+    await fill(el, 'VL IN TIME 10:0'); expect(note(r)).toBe(`${SLIP('VL', 1)} ${NONE('RU', 2)}`)
     await fill(el, 'VL IN TIME TBC'); await leave(el); expect(note(r)).toBe(`${NONE('VL', 1)} ${NONE('RU', 2)}`)
   })
   both('%s: a note already there stays while he only looks; it goes as he types, and is back once he leaves, by Escape too', async (_n, r) => {
@@ -80,7 +81,7 @@ describe('D4462 the box being typed in is quiet', () => {
   it('a note hidden in the old words shows again once, and hidden in the new ones stays hidden (D4463; hiding goes by the words)', async () => {
     await store('VL IN TIME 09:00', 'RU IN TIME 10:0')
     const mine = () => { validate(); return (workingWarn() as any).byDay[0].warns.find((w: any) => w.code === 'REPORT_UNRESOLVED') }
-    const w = mine(); expect(w.msg).toBe(NONE('RU', 2))
+    const w = mine(); expect(w.msg).toBe(SLIP('RU', 2))
     WARNOFF.clear()
     try {
       WARNOFF.add(warnMuteKey({ ...w, msg: 'RU: reporting line 2 has no recognised clock. Check the time.' })); expect(!!mine().off).toBe(false)

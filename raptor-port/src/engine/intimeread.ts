@@ -84,10 +84,11 @@ export type Activity='inTime'|'rally';
    pieces sharing the line's number. `time` and `names` are places in the STORED line, for the bold (D4423, D4460). `says`: it
    says IN TIME (not the one inside RALLY AFTER IN TIME). `event`: only about a brief, a step or a take-off (D4458). `remark`: a
    formation's time that is surely another event's ("RU SIM 1020"). `aside`: its own time, with words that may be what the time is for
-   ("RU BFM 1000", "RU 1130 LUNCH"; "RU 1000 DUE MEDICAL" looks the same): it counts, and the note tells of the wave's earlier one. */
+   ("RU BFM 1000", "RU 1130 LUNCH"; "RU 1000 DUE MEDICAL" looks the same): it counts, and the note tells of the wave's earlier one.
+   `slip`: no time read, though one was typed (D4479): every `malformed` one, and those whose note waits ("RU IN TIME 7PM"). */
 export interface ReportingLine {
   index:number; text:string; clock:number|null; activities:Activity[];
-  targets:string[]; immediate:boolean; malformed:boolean;
+  targets:string[]; immediate:boolean; malformed:boolean; slip:boolean;
   time:Span|null; names:Span[]; says:boolean; event:boolean; rallyAfter:boolean; remark:boolean; aside:boolean;
 }
 /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take. "09:00VL IN TIME" too since D4319 (22 Dec 26), as
@@ -641,7 +642,7 @@ function dayOrder(items:Item[]):Item[]{
 }
 
 /* ---- 4. GATHER ---- */
-interface Reading { at:number; text:string; clock:number|null; time:Span|null; names:Span[]; targets:string[]; says:boolean; event:boolean; rallyAfter:boolean; timed:boolean; malformed:boolean; spent:boolean;
+interface Reading { at:number; text:string; clock:number|null; time:Span|null; names:Span[]; targets:string[]; says:boolean; event:boolean; rallyAfter:boolean; timed:boolean; malformed:boolean; slip:boolean; spent:boolean;
   soft:boolean; firm:boolean; named:boolean; held:boolean; waves:boolean;   // its time: only a remark's; IN TIME's or REPORT's; has a name of its own; is another reading's (`choose`)
   remark:boolean; takes:boolean; another:boolean; aside:boolean; unsure:boolean }   // its time is a remark's (`thing`); gives way to the wave's on its line, though named beside it (`first`); surely another event's; is its own, and its words may make it a thing's ("RU BFM 1000", "RU 1130 LUNCH"); is said as the wave's, and no name is tied to it (`tied`)
 /* what the line says of one formation or group: whom it is for (`own`), whom it only speaks of (`said`), whom it leaves out (`not`).
@@ -763,9 +764,9 @@ function readingsOf(s:string,css:readonly string[],row:Tok[],p:Piece,end:number,
   const base={unsure,aside,remark:!!hit?.thing,takes:!!hit&&(hit.another||hit.first),another:!!hit?.another,soft:!!hit&&!hit.comes&&(!hit.plain||hit.wordy||(own.length>0&&(hit.whole==='all'||own.every(n=>parted(row,n,hit.t!))))),firm:!!hit?.what&&hit.what.k!=='event',named:own.length>0,held:false,waves,at:p.at,text,names:spans(targets),targets,says:p.says,event:p.items.some(x=>x.hasEvent)&&!p.says&&!its.length,rallyAfter:RALLY_AFTER_ONE.test(text)&&!p.says,spent:p.items.some(x=>x.sort==='event'&&x.t)};
   if(!t||t.min==null){
     const malformed=tried(s,p.at,end,row,p.items);
-    return [{...base,clock:null,time:null,malformed,timed:malformed}];
+    return [{...base,clock:null,time:null,malformed,slip:malformed||slipped(s,p.at,end,row,p.items),timed:malformed}];
   }
-  const at=(k:number)=>({clock:t.mins[k]!,time:{at:t.runs[k]!.at,end:t.runs[k]!.end},malformed:false,timed:true});
+  const at=(k:number)=>({clock:t.mins[k]!,time:{at:t.runs[k]!.at,end:t.runs[k]!.end},malformed:false,slip:false,timed:true});
   if(t.even){
     const kinds=hit!.what?.kinds??[], k=kinds.length>1?kinds.findIndex(x=>x!=='event'):-1; if(k>=0)return [{...base,...at(k)}];
     // eslint-disable-next-line react-doctor/js-set-map-lookups -- the callsigns side by side in one line, one or two
@@ -776,10 +777,24 @@ function readingsOf(s:string,css:readonly string[],row:Tok[],p:Piece,end:number,
 }
 /* TOLD AT ONCE (D4462): a try by the tests that told one before this rule, asked of what is left once the times that were read, a
    brief's, and a callsign's own figures are taken out. Every other line with no in-time waits for its note */
+const blank=(text:string,at:number,end:number,out:readonly Span[],by:string)=>out.filter(x=>x.at>=at&&x.end<=end).reduce((t,x)=>t.slice(0,x.at-at)+by.repeat(x.end-x.at)+t.slice(x.end-at),text);
+const accounted=(s:string,row:Tok[],items:Item[]):Span[]=>[...row.filter(t=>t.k==='time'&&t.min!=null),...items.flatMap(x=>x.sort==='event'&&x.t?[x.t]:[]),...lineClocks(s).filter(c=>isNumber(s,c))];
 function tried(s:string,at:number,end:number,row:Tok[],items:Item[]){
-  const out:Span[]=[...row.filter(t=>(t.k==='time'&&t.min!=null)||(t.k==='name'&&/\d/.test(t.cs+t.but))),...items.flatMap(x=>x.sort==='event'&&x.t?[x.t]:[]),...lineClocks(s).filter(c=>isNumber(s,c))];
-  const bare=out.filter(x=>x.at>=at&&x.end<=end).reduce((t,x)=>t.slice(0,x.at-at)+' '.repeat(x.end-x.at)+t.slice(x.end-at),s.slice(at,end));
+  const bare=blank(s.slice(at,end),at,end,[...accounted(s,row,items),...row.filter(t=>t.k==='name'&&/\d/.test(t.cs+t.but))],' ');
   return ATTEMPTS.some(re=>re.test(bare))||(saysInTime.test(bare)&&halfTyped.test(bare))||bareHour.test(bare);
+}
+/* A TIME TYPED AND NOT READ (D4479, 24 Dec 26), whether its note is told at once or waits: it only chooses the note's words ("can't read
+   the time", not "no in-time found"), so that a note hidden on "RU IN TIME TBC" does not hide a slip typed there later. Which rows
+   join, and when a note shows, still ask `tried`. Asked of what is left once the times read, a brief's, and the callsigns (an @
+   each) are out. A figure is a try by its shape ("7PM", "07-00", "10 00", "O900", "07000"), or as a bare hour where a time would
+   stand ("RU 10", "10 RU IN TIME", "IN TIME AT 10", "IN TIME 10 + WX"); a count, a date or a length of time is none ("2 SHIPS", "24 DEC", "3 HRS BEFORE"). */
+const H24='(?:[01]?\\d|2[0-4])', NOT_DATE='(?!\\s*(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC))', FREE='(?<![A-Za-z0-9./])', ENDS='(?![A-Za-z0-9/])', TRY_IN='IN[\\s-]*TIME';
+const SLIPS=[FREE+'\\d{1,2}:\\d'+ENDS, FREE+'\\d{1,2}[.H]\\d'+ENDS+'(?!\\s*HRS?'+ENDS+')', FREE+H24+'(?:\\s*[;,-]\\s*|\\s+)[0-5]\\d'+ENDS+NOT_DATE, FREE+'\\d{1,4}\\s*(?:[AP]M|Z)'+ENDS, FREE+H24+'\\s*(?:HRS?|[HL])'+ENDS+'(?!\\s*(?:BEFORE|AFTER|PRIOR|LATER|EARLIER|FROM))',
+  FREE+'(?=[O\\d:]*\\d)(?=[\\d:]*O)[O\\d]{1,2}:?[O\\d]{2}'+ENDS, FREE+'[0-2]\\d{4}'+ENDS,
+  '(?:^|@|'+TRY_IN+'|(?<![A-Za-z0-9])(?:AT|BY))[^A-Za-z0-9@]*(?<!\\d)'+H24+'(?=[^A-Za-z0-9@]*(?:$|@|'+TRY_IN+'|(?:WX|NOTAMS?)'+ENDS+')|\\s*[,;+(])'].map(x=>new RegExp(x,'i'));
+function slipped(s:string,at:number,end:number,row:Tok[],items:Item[]){
+  const bare=blank(blank(s.slice(at,end),at,end,accounted(s,row,items),' '),at,end,row.filter(t=>t.k==='name'),'@');
+  return SLIPS.some(re=>re.test(bare));
 }
 /* ---- 5. CHOOSE ---- THE SAFE SIDE (the plan's section 16; docs/superpowers/briefs/2026-12-24-intime-choosing-fable.md). The table says
    how tidily a line reads, not when a man must be in. An in-time is the first thing of a crew's day, so of two times that could be a
@@ -943,5 +958,5 @@ export function readLine(value:any,css:readonly string[],index=0):ReportingLine[
   const rs=readings(String(value??''),css), drawn=new Set<number>(), once=(x:Span)=>!drawn.has(x.at)&&!!drawn.add(x.at), places=new Map<Reading,{time:Span|null,names:Span[]}>();
   for(const held of [false,true])for(const r of rs)if(r.held===held){const time=r.time&&once(r.time)?{...r.time}:null;places.set(r,{time,names:(time?r.names.filter(once):r.names).map(x=>({...x}))});}
   return rs.map(r=>({index,text:r.text,clock:r.clock,activities:(r.clock!=null?['inTime']:[]) as Activity[],targets:[...r.targets],immediate:r.clock==null&&immediateWord.test(r.text),
-    malformed:r.malformed,remark:r.another&&r.named,aside:r.aside&&!r.held,...places.get(r)!,says:r.says,event:r.event,rallyAfter:r.rallyAfter}));
+    malformed:r.malformed,slip:r.slip,remark:r.another&&r.named,aside:r.aside&&!r.held,...places.get(r)!,says:r.says,event:r.event,rallyAfter:r.rallyAfter}));
 }

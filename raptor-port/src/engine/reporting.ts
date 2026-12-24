@@ -232,7 +232,8 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
       if(p.targets.length)xs.forEach(x=>add(p,[x.li],String(x.f.cs),{code,msg:say(x),...(waits?{waits}:{})}));
       else if(xs.length)add(p,xs.map(x=>x.li),wave,{code,msg:say(),...(waits?{waits}:{})});
     };
-    const none=()=>`no in-time found on In-time line ${p.index+1}. Type a time like 09:00.`;
+    /* a time typed and not read says so (D4479), or a note hidden on "RU IN TIME TBC" would hide the slip typed there after it */
+    const none=()=>`${p.slip?'the app can’t read the time':'no in-time found'} on In-time line ${p.index+1}. Type a time like 09:00.`;
     if(p.malformed){
       /* a wave whose last formation has been removed keeps its lines, and says it itself (RF5b) */
       if(!all.length)add(p,[],wave,{code:'REPORT_UNRESOLVED',msg:none()}); else tell(speaks,'REPORT_UNRESOLVED',none);

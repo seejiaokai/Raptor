@@ -201,7 +201,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       const r = document.createRange(); r.setStart(el.firstChild!, 11); r.collapse(true)
       window.getSelection()!.removeAllRanges(); window.getSelection()!.addRange(r)
       await pasteInto(el, '2590\nRU IN TIME 1000')
-      expect(el.closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent).toContain('no in-time found')
+      expect(el.closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent).toContain('the app can’t read the time')
       await act(async () => { el.blur() }); await tick()
       expect(lines()).toEqual(['VL IN TIME 2590', 'RU IN TIME 10:00 WX', 'WX 06:30'])
     })
@@ -258,7 +258,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
 
   it('a time nobody can read stands alone with its note and never takes the next line\'s, the note while typing too', async () => {
     const note = await put(WEEK, 0, 'VL IN TIME 2590<br>RU IN TIME 1000')
-    expect(note).toBe('VL: no in-time found on In-time line 1. Type a time like 09:00.')
+    expect(note).toBe('VL: the app can’t read the time on In-time line 1. Type a time like 09:00.')
     expect(lines()).toEqual(['VL IN TIME 2590', 'RU IN TIME 10:00', 'WX 06:30'])
     expect(at('RU')).toBe('10:00')
   })
@@ -308,18 +308,18 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
 
   it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:24:00'])('D4407, D4405 %s, a slip after a wave\'s label: the red note in the box and from "+ In-time", saved as typed, no time bold', async slip => {
     const bolds = (i: number) => $(`${WEEK} [data-itline="0|0|${i}"]`).querySelectorAll('b').length
-    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>' + slip)).toContain('no in-time found on In-time line 2. Type a time like 09:00.')
+    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>' + slip)).toContain('the app can’t read the time on In-time line 2. Type a time like 09:00.')
     expect(lines()).toEqual(['VL IN TIME 09:00', slip, 'WX 06:30']); expect([bolds(0), bolds(1)], 'VL and its time; nothing').toEqual([2, 0]); expect(at('VL')).toBe('09:00')
     const was = VCONF.reportText
     try {
       VCONF.reportText = slip; await act(async () => { W0().formations.forEach((f: any) => { f.to = '' }); notify() }); await tick()
       await press(`${WEEK} [data-itadd="0|0"]`)
-      expect(lines()[3]).toBe(slip); expect($(WEEK + ' [data-reporting-feedback]').textContent).toContain('no in-time found on In-time line 4. Type a time like 09:00.'); expect(bolds(3)).toBe(0)
+      expect(lines()[3]).toBe(slip); expect($(WEEK + ' [data-reporting-feedback]').textContent).toContain('the app can’t read the time on In-time line 4. Type a time like 09:00.'); expect(bolds(3)).toBe(0)
     } finally { VCONF.reportText = was }
   })
 
   it.each(['RU IN TIME 10,', 'RU IN TIME 10.', 'RU IN TIME 10 -'])('D4409 %s, a mark after the bare hour: over VL\'s line in one box it stands alone with the red note, RU never in at 09:00', async ru => {
-    expect(await put(WEEK, 0, ru + '<br>VL IN TIME 0900')).toBe('RU: no in-time found on In-time line 1. Type a time like 09:00.')
+    expect(await put(WEEK, 0, ru + '<br>VL IN TIME 0900')).toBe('RU: the app can’t read the time on In-time line 1. Type a time like 09:00.')
     expect(lines()).toEqual([ru, 'VL IN TIME 09:00', 'WX 06:30']); expect([at('VL'), at('RU')]).toEqual(['09:00', '06:30'])   // RU's is the whole wave's line, WX 06:30
   })
 
@@ -331,15 +331,15 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
   })
 
   it('D4405 a time half typed under VL\'s line stands alone with the red note, while typing and once left', async () => {
-    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 10:0')).toBe('RU: no in-time found on In-time line 2. Type a time like 09:00.')
+    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 10:0')).toBe('RU: the app can’t read the time on In-time line 2. Type a time like 09:00.')
     expect(lines()).toEqual(['VL IN TIME 09:00', 'RU IN TIME 10:0', 'WX 06:30'])
-    expect(document.querySelector('#eWeek .intimes[data-intimes="0|0"] [data-reporting-feedback]')!.textContent).toBe('RU: no in-time found on In-time line 2. Type a time like 09:00.')
+    expect(document.querySelector('#eWeek .intimes[data-intimes="0|0"] [data-reporting-feedback]')!.textContent).toBe('RU: the app can’t read the time on In-time line 2. Type a time like 09:00.')
     expect(at('VL')).toBe('09:00')
     expect(at('RU'), 'the whole wave\'s line, never VL\'s').toBe('06:30')
   })
 
   it('D4409 a bare hour under VL\'s line stands alone with the red note, and so it does typed in a box of its own', async () => {
-    const NOTE = (n: number) => `RU: no in-time found on In-time line ${n}. Type a time like 09:00.`
+    const NOTE = (n: number) => `RU: the app can’t read the time on In-time line ${n}. Type a time like 09:00.`
     const said = () => document.querySelector('#eWeek .intimes[data-intimes="0|0"] [data-reporting-feedback]')!.textContent
     expect(await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 10')).toBe(NOTE(2))
     expect(lines()).toEqual(['VL IN TIME 09:00', 'RU IN TIME 10', 'WX 06:30'])
@@ -468,7 +468,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
   })
 
   it('a time against another word stands alone with its note, never silently given the next line\'s', async () => {
-    expect(await put(WEEK, 0, '09:00VL IN TIME<br>RU IN TIME 1000')).toContain('no in-time found on In-time line 1. Type a time like 09:00.')
+    expect(await put(WEEK, 0, '09:00VL IN TIME<br>RU IN TIME 1000')).toContain('the app can’t read the time on In-time line 1. Type a time like 09:00.')
     expect(lines()).toEqual(['09:00VL IN TIME', 'RU IN TIME 10:00', 'WX 06:30'])
   })
 

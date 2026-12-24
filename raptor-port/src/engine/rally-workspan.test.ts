@@ -182,7 +182,7 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
     for(const text of ['8h00 VL IN TIME','8.00 IN TIME','08.00 RALLY','0800IN + WX/NOTAMS','2590IN TIME + WX/NOTAMS','800RALLY']){
       const w=wave([text],[formation()]); const issues=reportingIssuesForWave(w)
       expect(issues,text).toHaveLength(1)
-      expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:`${text.includes('VL')?'VL':'FIRST WAVE'}: no in-time found on In-time line 1. Type a time like 09:00.`})
+      expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:`${text.includes('VL')?'VL':'FIRST WAVE'}: the app can’t read the time on In-time line 1. Type a time like 09:00.`})
     }
     for(const text of ['RALLY AT FL240','RALLY 2.5 HRS PRIOR'])
       expect(reportingIssuesForWave(wave([text],[formation()])),text).toEqual([])
@@ -199,7 +199,7 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
     for(const text of ['8h00 IN TIME','0800IN + WX/NOTAMS','25:90 IN TIME']){
       const issues=reportingIssuesForWave(wave([text],[blank]))
       expect(issues,text).toHaveLength(1)
-      expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:'FIRST WAVE: no in-time found on In-time line 1. Type a time like 09:00.'})
+      expect(issues[0],text).toMatchObject({blocking:false,code:'REPORT_UNRESOLVED',msg:'FIRST WAVE: the app can’t read the time on In-time line 1. Type a time like 09:00.'})
     }
     /* nothing invented: a readable clock, a plain note, and "rally after in-time" all wait for the take-off */
     for(const text of ['23:00 IN TIME','IN TIME + WX/NOTAMS','RALLY AFTER IN TIME','RALLY TBD'])
@@ -210,7 +210,7 @@ describe('Rally reporting decisions D497–D507: RT1 scope, RT2 grammar, RT3 act
   })
   it('RF5b a wave left with NO line at all still says an unreadable clock is unreadable — once, and by the name of the wave', () => {
     const empty={label:'FIRST WAVE',intimes:['8h00 IN TIME','IN TIME + WX/NOTAMS','0900 RALLY'],formations:[] as any[]}
-    expect(reportingIssuesForWave(empty,3)).toEqual([{gi:3,li:0,lines:[0],code:'REPORT_UNRESOLVED',blocking:false,fails:[],msg:'FIRST WAVE: no in-time found on In-time line 1. Type a time like 09:00.'}])
+    expect(reportingIssuesForWave(empty,3)).toEqual([{gi:3,li:0,lines:[0],code:'REPORT_UNRESOLVED',blocking:false,fails:[],msg:'FIRST WAVE: the app can’t read the time on In-time line 1. Type a time like 09:00.'}])
     /* a line added back: the formation says it, once — never twice */
     const back=wave(['8h00 IN TIME'],[{...formation(),to:'',ld:'',br:''}])
     expect(reportingIssuesForWave(back)).toHaveLength(1)
