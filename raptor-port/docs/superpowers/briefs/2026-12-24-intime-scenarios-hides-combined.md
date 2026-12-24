@@ -1,11 +1,11 @@
 # [INTIME-ONE-RULE], second walk: the two blind scenario lists combined (host, chat 577, 24 Dec 26)
-Both designers were fresh Opus on high, blind to each other (Astra out of allowance until 27 Dec, 05:58). Their lists stand whole beside this file: **H** = `2026-12-24-intime-scenarios-hides-one.md` (45), **K** = `2026-12-24-intime-scenarios-hides-two.md` (45). A walker opens the numbers it is given in the lists themselves. The firm size is set once the redesign (the plan's section 18) is built and read; the lessons are checked then too (D4057).
+Both designers were fresh Opus on high, blind to each other (Astra out of allowance until 27 Dec, 05:58). Their lists stand whole beside this file: **H** = `2026-12-24-intime-scenarios-hides-one.md` (45), **K** = `2026-12-24-intime-scenarios-hides-two.md` (45). A walker opens the numbers it is given in the lists themselves. The firm size is below; the lessons were checked with it (D4057).
 
 ## Changed since the lists were written: a walker is told
 - **H17 and K16 (the same words in two waves) are mended:** each wave has its own line in the list and its own ✕, and a note typed later in the other wave shows. Now a thing to pass or fail, tap included: each line lands on its own wave. What to picture for him: the two lines read the same, so can a scheduler tell which wave each is?
 - **The reader is being rebuilt.** Every In-time line in the lists is typed as written; its wanted answer is the tests' own at the walk's commit, never the list's where the two differ.
 - **New with the redesign, in neither list (N1 to N6 below).**
-- **H16 and K17 (hidden, then mistyped) are his question:** by his answer once given, else pictured and never passed.
+- **H16 and K17 (hidden, then mistyped) are answered (D4479), to pass or fail:** `RU IN TIME TBC`, its note hidden, then `RU IN TIME 07:0` in the same line: a red note comes, "the app can’t read the time", in the list and under the line. A second slip on a line whose slip note was hidden stays hidden (told to him).
 
 ## New scenarios from the redesign (the host)
 - **N1 ★ Two names, then a remark's time.** `IN TIME 0900 VL AND RU, SIM 1020`, both sizes. Both in at 09:00, 09:00 alone bold; an RU man who flew late the day before is warned from 09:00.
@@ -15,22 +15,31 @@ Both designers were fresh Opus on high, blind to each other (Astra out of allowa
 - **N5 A time on one line, another on the next.** `IN TIME 1000`, then `0900 VL BRIEF CANX`: the new wording, true of both lines.
 - **N6 A click in and out.** `IN TIME 0900, VL BRIEF 1020, IN TIME 1000` on a published day: enter the box, leave it, reload. Not a letter changes and nothing is pending.
 
+## New scenarios from his last two answers and the third redesign (the host, 24 Dec 26, evening)
+- **N7 ★ A later time beside a name (D4467).** `IN TIME 0900, RU ACM 1000`: RU in at 09:00 with "RU: In-time line 1 has two times. The app uses 09:00, not 10:00. Check the in-time.", on both sizes, the board and the week, the day's list too. Change it to `RU TO DO WX BY 1000`: the note goes. To `RU SIM 1000`: none. Typed as he was told, `RU IN TIME 1000` on a line of its own: RU is in at 10:00 and no note is left.
+- **N8 ★ Dashes and slashes.** `IN TIME 0900 - VL 1000 - RU` and `0900 - VL / 1000 - RU`: VL 09:00, RU 10:00, each bold with its own time, no note; leave the box twice, reload: nothing changes. An RU man who flew late the day before is warned from 10:00, a VL man from 09:00.
+- **N9 ★ A list typed downwards.** One box, four rows, `IN TIME 0900`, `VL`, `IN TIME 1000`, `RU`: VL 09:00, RU 10:00; what the box shows after it is left reads as he would expect, and Undo gives his four rows back in one press.
+- **N10 ★ An activity before the name.** `IN TIME 0900. SIM RU 1000`: both in at 09:00, 09:00 alone bold, his words not torn into two lines.
+- **N11 The Logic page's line for the "not sure" note:** its new words, read beside the note on the board; the line's switch and count work as its neighbours' do.
+
+## The firm size (the host, Opus, 24 Dec 26; told to him before it starts)
+Many H and K scenarios are the same thing seen by two designers: a walker takes each pair once, so the 90 numbers are about 60 things to do. **Five fresh Opus walkers in the cloud at once, W1 to W5, about 12 things each, 45 to 75 minutes each, and one short look on his PC, W6, about 20 minutes.** By the ledger a cloud walker does 12 to 18 scenarios in 20 to 85 minutes. Why so large: high risk; the notes stand on nine surfaces for three kinds of reader; hiding one touches a published day.
+
 ## The parts (each a fresh Opus 5.6 on high, D4365; desktop and phone unless said)
 | Part | Scenarios | Where |
 |---|---|---|
 | **W1. Who sees the notes, and every count** | H1, H2, H8 to H14, H41 · K1 to K6, K13, K14, K37 | cloud |
 | **W2. Hiding: the red text, two waves, Undo, reload, other people** | H3, H4, H15, H17 to H26, H38 · K15, K16, K18 to K25, K40, K41 | cloud |
 | **W3. The published day** | H5 to H7, H27 to H31, H34 · K7 to K12, K31 · N6 | cloud |
-| **W4. The lines, the rest and the hours** | H32, H33, H35, H36, H39, H40, H42, H43 · K26 to K30, K35, K36, K38, K39 · N1 to N5 | cloud |
-| **W5. The second walker** (makes bad data appear, presses the last button after a switch, reads what was saved) | H5, H16, H17, H29, H30, H40, H43 · K10, K22, K23, K34 · N1, N2, N6 | cloud |
+| **W4. The lines, the rest and the hours** | H32, H33, H35, H36, H39, H40, H42, H43 · K26 to K30, K35, K36, K38, K39 · N1 to N5, N7 to N11 | cloud |
+| **W5. The second walker** (makes bad data appear, presses the last button after a switch, reads what was saved) | H5, H16, H17, H29, H30, H40, H43 · K10, K17, K22, K23, K34 · N1, N2, N6, N8, N9 | cloud |
 | **W6. Exact looks beside the drawings** | H37, H35 (wrap) · K32, K33, K42 | his PC |
-**Never cut:** H5, H17, H30, H32, H40, H43 · K10, K14, K22, K34 · N1 to N4, N6.
+**Never cut:** H5, H17, H30, H32, H40, H43 · K10, K14, K22, K34 · N1 to N4, N6 to N10.
 **His iPhone alone:** H44, H45 · K43, K44, K45: one short recording asked for at his look.
 
 ## Pictured, never passed: for him
 | What | From | Put to him as |
 |---|---|---|
-| Hidden for TBC, then a slip in the same line stays silent | H16, K17 | the question of the next page |
 | Insights leaves the notes out for a scheduler too | H14, K1 | told |
 | Moving a line brings its hidden note back | H18, K19 | told; filed, [INTIME-WALK-SMALL-FINDS] |
 | Members read a hide's words in the change history | H15, K25 | told |
