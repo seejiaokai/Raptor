@@ -527,7 +527,7 @@ that changed them (`src/state/persist.ts` — the stream consumer; `persistAll` 
 
 | stored id | row | holds |
 |---|---|---|
-| `raptor:inputs/<iid>` | a request (`Input`) | the whole request — ONE row an input, whoever and however many are in it (since the one-rule build, 12 Oct 26: an input filed for several was a row a man) — with `ord` — its place in the list (`src/command/ord.ts`; the design's `sortIndex`) |
+| `raptor:inputs/<iid>` | a request (`Input`) | the whole request — ONE row an input, whoever and however many are in it (since the one-rule build, 12 Oct 26: an input filed for several was a row a man) — with `ord` — its place in the list (`src/command/ord.ts`; the design's `sortIndex`), which a record cut or moved out of another never takes over: it gets its own |
 | `raptor:people/<pid>` | a person (`Person`) | the whole roster record, with `ord`; the two placeholder pucks (ALL `all`, ALL AVAIL `allavail`) are code and never stored |
 | `raptor:plan/pp:<id>` | a planning note — its words, its people, or both (`PlanningPuck`; D684) | the entry, with `ord`; its id the app's opaque `newId('pp')` (a note saved before keeps its `pp<N>`) |
 | `raptor:plan/dm:<iso>` | a day title (`DayRemark`) | the title string |

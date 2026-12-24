@@ -985,7 +985,10 @@ export function sliceInput(row: WarInput, from: string, to: string, keepIid: boo
   /* (since D948, 16 Oct 26, the date is printed from the piece's own dates and never written in: a remark saved with
      one loses it here, its words kept) */
   if (row.remarks) out.remarks = remarksTyped(row.remarks, row)
-  if (!keepIid) { delete out.iid; inpId(out); noteBecame(inputRef(row.iid), inputRef(out.iid)) }
+  /* a part under an id of its own is a record of its own, and takes a place of its own in the list (command/ord.ts): with the one it was cut
+     from, it stood out of its turn or level with the first part, and other people's inputs were numbered afresh in the same press. Any of
+     them changed since then barred its Undo (25 Dec 26) */
+  if (!keepIid) { delete out.iid; delete out.ord; inpId(out); noteBecame(inputRef(row.iid), inputRef(out.iid)) }
   /* WHO CUT OR MOVED IT, AND WHEN (D629 — state/inputstamp.ts). Every caller of this body is a change to the leave — a
      day un-approved, deleted or moved on the war, a medical cutting it (inputgate.ts) — and each piece is a copy of the
      record, so it keeps who PLACED that (`by`, `at`) and takes the change here. `mod` is carried as it was. */
