@@ -855,11 +855,11 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** Refuse the empty form too (done). When a guard is built on a measured cause, list every way a command can reach that cause and measure each, not only the form that was met.
 **Principle:** A guard should cover the state that does the harm, not the one spelling of it that was seen first.
 
-### Observation 1643: A reader's break tests ran several at once past the PC's guard
+### Observation 1642: A reader's break tests ran several at once past the PC's guard
 
 **Status:** OPEN
 **Date:** 2026-12-25
-**Session context:** chat 582's code reads of the test send; numbered past 1642, taken on main meanwhile
+**Session context:** chat 582's code reads of the test send; numbered past 1641, taken on main meanwhile
 **Skill:** requesting-code-review
 **Type:** internal
 **Phase/Area:** the reader's brief, what it may run
