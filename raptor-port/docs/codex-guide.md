@@ -60,13 +60,14 @@ named commits and check its paths against their changes. Never include working e
 5. The saved report's opening says it read an exported copy, naming the revision, preparation time, exclusions
    and any exposure. The host verifies those statements before accepting the read.
 6. **Delete the copies once the job is live** (D3373): this job's own, its helpers' and its app builds, never another
-   chat's. Check each first. `git -C <copy> status --porcelain --ignored` lists only what can be rebuilt. In a git
-   worktree, `git -C <copy> branch -r --contains HEAD` names a branch on `origin`. Every report and picture the job
-   relies on is on GitHub. Move what exists only there (a reader's tests, logs, reports) to `D:/raptor-work/<chat>/`:
-   written results are never deleted. Then remove each `node_modules` link by itself, `unlink
-   <copy>/raptor-port/node_modules`, because a delete that goes through the link empties another folder's packages. When
-   `find <copy> -type l` prints nothing, delete `<copy>`, a worktree by `git worktree remove`. Say in the closing
-   report what went and the space freed.
+   chat's. Check each first. `git -C <copy> status --porcelain --ignored` lists only what can be rebuilt; a build copy
+   that was never made a repo has no such list, so there `find <copy> -type f -newer <copy>/raptor-port/package.json
+   -not -path '*/node_modules/*'` shows what was written since. In a git worktree, `git -C <copy> branch -r --contains
+   HEAD` names a branch on `origin`. Every report and picture the job relies on is on GitHub. Move what exists only
+   there (a reader's tests, logs, reports, walk pictures) to `D:/raptor-work/<chat>/`: written results are never
+   deleted. Then remove each `node_modules` link by itself, `unlink <copy>/raptor-port/node_modules`, because a delete
+   that goes through the link empties another folder's packages. When `find <copy> -type l` prints nothing, delete
+   `<copy>`, a worktree by `git worktree remove`. Say in the closing report what went and the space freed.
 
 ## When you build — only on his word
 

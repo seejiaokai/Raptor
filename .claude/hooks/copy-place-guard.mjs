@@ -10,7 +10,9 @@
 // It only reads the drive, and refuses only a path it can place for certain: a folder it cannot follow (/tmp, ~, a name worked out while
 // the command runs) ends what it knows. What it cannot read goes through, as in the other guards. NOT SEEN, on purpose: a `>` straight to
 // a file there; a path inside an option or a setting (`--out=D:/x`, `OUT=D:/x node …`, vite's --outDir, `unzip -d`, Expand-Archive);
-// a path inside a script's own text; a folder a script MOVED there (it keeps its old age); a drive other than D.
+// other makers (`npm run`, `npx`, `ln`, `touch`, `install -d`, `gh repo clone`, Rename-Item, Set-Content, .NET's own calls); a path that
+// comes by `xargs`, `eval`, a loop's own list, a here-document, `$env:` or Join-Path; a path inside a script's own text; a folder a
+// script MOVED there (it keeps its old age); a drive other than D. A `cd` is taken as done, so one that fails can cost a false refusal.
 // Tests: `node --test .claude/hooks/copy-place-guard.test.mjs`.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, win32 } from 'node:path';
@@ -27,7 +29,7 @@ const realDrive = {
 };
 
 /** Git Bash writes `/c/Users/…` and `/d`; Windows needs `C:\Users\…` and `D:\`. */
-const native = (p) => String(p).replace(/^\/([a-z])(?=[\\/]|$)/i, (m, l) => l + ':').replace(/^([a-z]:)$/i, '$1\\');
+const native = (p) => String(p).replace(/^\/([a-z])$/i, '$1:\\').replace(/^\/([a-z])(?=[\\/])/i, '$1:');
 const placed = (p) => /^[a-z]:[\\/]/i.test(p);
 /** The whole path a word names, or '' when the guard cannot know it. */
 function whole(word, here) {
@@ -39,8 +41,10 @@ const isTop = (p) => /^d:\\$/i.test(p);
 /** The name at the top of D this whole path would newly make, or null. */
 function newTop(p, drive) {
   if (!/^d:\\/i.test(p)) return null;
-  const top = p.slice(3).split('\\')[0];
-  return !top || /[$`*?]/.test(top) || top.toLowerCase() === HOME || drive.exists('D:/' + top) ? null : top;
+  const top = p.slice(3).split('\\')[0], made = top.search(/[$`]/);
+  // `r600-$r`: what follows is worked out later, but a start no name there has can only be a new one
+  if (made > 0) { const start = top.slice(0, made); return [HOME, ...drive.list('D:/')].some((n) => n.toLowerCase().startsWith(start.toLowerCase())) ? null : start + '…'; }
+  return !top || made === 0 || /[*?]/.test(top) || top.toLowerCase() === HOME || drive.exists('D:/' + top) ? null : top;
 }
 
 const plainName = (w) => basename(String(w ?? '')).toLowerCase().replace(/\.(exe|cmd)$/, '');
@@ -94,9 +98,9 @@ function makes(w, here) {
 
 function inspect(command, tool, start, drive, read, vars = {}, depth = 0) {
   if (depth > 3) return null;
-  const ps = /powershell/i.test(tool), known = { ...vars }, open = [];
+  const ps = /powershell/i.test(tool), known = { ...vars }, open = [], kept = [];
   const key = (n) => (ps ? n.toLowerCase() : n);
-  const fill = (x) => String(x).replace(/\$(?:(\w+)|\{(\w+)\})/g, (m, a, b) => known[key(a ?? b)] ?? m);
+  const fill = (x) => String(x).replace(/\$(?:(\w+)|\{(\w+)\})/g, (m, a, b) => known[key(a ?? b)] ?? m).slice(0, 2000);
   let here = start;
   for (const step of read.parse(command, tool)) {
     // a ( … ) that has ended gives the folder back
@@ -104,20 +108,24 @@ function inspect(command, tool, start, drive, read, vars = {}, depth = 0) {
     while (open.length && !stands.includes(open.at(-1)[0])) here = open.pop()[1];
     for (const g of stands) if (g.k === '(' && !open.some(([x]) => x === g)) open.push([g, here]);
     for (const text of step.sub ?? []) { const top = inspect(text, tool, here, drive, read, known, depth + 1); if (top) return top; }
-    let w = step.w;
+    // where a step sends its output is no word of it: `cp a D:/x 2>&1`, `cp a D:/x > log.txt`
+    let w = [];
+    for (let i = 0; i < step.w.length; i++) { const to = step.q?.[i] ? null : /^(?:\d|[&*])?(?:>>?|<)(.*)$/.exec(step.w[i]); if (!to) w.push(step.w[i]); else if (!to[1]) i++; }
     if (ps && /^\$\w+$/.test(w[0] ?? '') && w[1] === '=') { if (w.length === 3) { known[key(w[0].slice(1))] = fill(w[2]); continue; } w = w.slice(2); }
     if (/^(export|declare|local|readonly)$/.test(w[0] ?? '')) w = w.slice(1).filter((x) => !x.startsWith('-'));
     while ((ps ? /^\$\w+=/ : /^\w+=/).test(w[0] ?? '')) { const at = w[0].indexOf('='); known[key(w[0].slice(ps ? 1 : 0, at))] = fill(w[0].slice(at + 1)); w = w.slice(1); }
     if (w.length) w = w.slice(read.commandIndex(w));
     if (!w.length) continue;
     const words = w.map(fill), name = plainName(words[0]);
+    if (/^(popd|pop-location)$/.test(name)) { here = kept.pop() ?? ''; continue; }
     if (MOVES.test(name)) {
+      if (/^push/.test(name)) kept.push(here);
       const to = words.slice(1).filter((x) => !/^-./.test(x));
       // `cd /d <path>` is cmd's own switch
       if (to.length) here = whole(to.length > 1 && /^\/\/?d$/i.test(to[0]) ? to[1] : to[0], here);
       continue;
     }
-    const c = SHELLS.test(name) ? words.findIndex((x, i) => i > 0 && /^(-[a-z]*c|-command|\/\/?c)$/i.test(x)) : -1;
+    const c = SHELLS.test(name) ? words.findIndex((x, i) => i > 0 && /^(-[ilx]*c|-command|\/\/?c)$/i.test(x)) : -1;
     if (c > 0) {
       const top = inspect(words.slice(c + 1).join(' '), /^p/.test(name) ? 'PowerShell' : 'Bash', here, drive, read, known, depth + 1);
       if (top) return top;
@@ -170,6 +178,7 @@ export const noteOutput = (note) => JSON.stringify({ hookSpecificOutput: { hookE
 function worthReading(input) {
   if (input?.tool_name === 'Write' || isTop(whole(input?.cwd ?? '', ''))) return true;
   const text = String(input?.tool_input?.command ?? '');
+  if (/(?:^|[\s"'=\\/])\.\.(?=[\\/\s"';&|)]|$)/.test(text)) return true;
   return [...text.matchAll(/(?:\bd:|(?<![\w.~-])\/d(?=[\\/\s"';&|)]|$))[\\/]*([^\\/\s"';&|)]*)/gi)].some(([, top]) => top.toLowerCase() !== HOME);
 }
 

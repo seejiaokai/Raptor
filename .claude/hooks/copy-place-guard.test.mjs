@@ -67,7 +67,7 @@ test('a folder change to the top of D, and a command handed to a shell, are foll
   refused('mkdir r600', 'Bash', drive(), 'D:\\');
   refused("bash -c 'mkdir D:/r600'");
   refused('out=$(mkdir -v D:/r600)');
-  passes('cd /d/raptor-work/586 && mkdir r600');
+  passes('cd /d/raptor-work/586 && mkdir r600', 'Bash', drive(), 'D:\\');
   passes('(cd /d && ls) && mkdir r600');
 });
 
@@ -84,7 +84,7 @@ test('the right place, his own folders and commands that make nothing go through
     "cat <<'EOF' > note.md\nmkdir D:/r600\nEOF",
     'mkdir -p C:/temp/r600 build',
     'mkdir -p "$OUT/copy"',
-  ]) passes(c);
+  ]) { passes(c); if (!c.includes('build')) passes(c, 'Bash', drive(), 'D:\\'); }
 });
 
 // The blind Opus read of 25 Dec 26: each of these was refused, or let through, by the guard as first written.
@@ -137,6 +137,49 @@ test('the other usual ways of making one are refused too', () => {
   ]) refused(c, 'PowerShell');
   passes('cp D:/Files/a.txt D:/Files/b.txt');
   passes('cp -r C:/x/Files D:/'); // into a folder of his that is there already
+});
+
+// The blind Fable read of 25 Dec 26, on the version after the Opus read.
+test('where a command sends its output is no word of it', () => {
+  for (const c of [
+    'cp -r /c/x/copy /d/r600 2>&1 | tail -3',
+    'mv /c/x/copy /d/r600 2>/dev/null',
+    'cp -r /c/x/copy /d/r600 > log.txt',
+    'cp -r /c/x/copy /d/ 2>&1',
+    'cd /d 2>/dev/null && mkdir r600',
+  ]) refused(c);
+  refused('Copy-Item C:\\x D:\\r600 -Recurse 2>&1 | Out-Null', 'PowerShell');
+  refused('Copy-Item C:\\x D:\\r600 -Recurse > $null', 'PowerShell');
+  passes('cp r517-d2/a.txt /c/x/ 2>/dev/null', 'Bash', drive(), 'D:\\');
+  passes('node D:/raptor-work/586/x.mjs > D:/raptor-work/586/x.txt 2>&1', 'Bash', drive(), 'D:\\');
+});
+
+test('popd gives the folder back, and a bare D: is no known folder', () => {
+  passes('pushd /d; ls; popd; mkdir -p build');
+  passes('pushd /d > /dev/null; ls; popd > /dev/null; mkdir -p build');
+  passes('Push-Location D:\\; Get-ChildItem; Pop-Location; New-Item -ItemType Directory out', 'PowerShell');
+  passes('cd C:\\Users\\User; git status; cd D:; mkdir out', 'PowerShell');
+  refused('pushd /d; mkdir r600; popd');
+});
+
+test('a top name with a worked-out part is refused when no folder there can be meant', () => {
+  for (const c of [
+    'for r in a1 a2 o; do mkdir -p D:/r600-$r; done',
+    'for r in a o; do C=D:/r600-$r; mkdir -p "$C" && git archive abc -- . | tar -x -C "$C"; done',
+    'mkdir D:/r600-$(date +%s)',
+  ]) refused(c);
+  refused("foreach ($r in 'a','o') { New-Item -ItemType Directory \"D:\\r600-$r\" }", 'PowerShell');
+  passes('mkdir -p D:/$X');
+  passes('mkdir -p D:/Fi$X/a');
+  passes('mkdir -p D:/raptor-$X/a');
+});
+
+test('a way up to the top by .., and a command after -exec, are followed', () => {
+  refused('mkdir ../../../../r600');
+  refused('mkdir -p D:/raptor-work/../r600');
+  refused('cd /d/raptor-work/.. && mkdir r600');
+  refused('powershell -exec bypass -c "mkdir D:/r600"');
+  passes('mkdir ../r600');
 });
 
 test('a folder that is there already is no new one', () => {
