@@ -241,6 +241,10 @@ function jobs(row:Tok[],s:string):Tok[]{
   const job=parts.map((p,i)=>p.some(isOwn)&&p.some(x=>x.k==='word')&&!says(p)&&!timeAlone(parts[i-1])&&!timeAlone(parts[i+1]));
   /* "WX BY VL" is VL's job as "VL WX" is */
   for(const p of parts)if(!says(p)&&!p.some(isOwn)&&p.some(x=>x.k==='word'))for(const x of p)if(x.k==='name'&&x.how==='guest'&&/(?:^|[^A-Za-z0-9])BY\s+$/i.test(s.slice(0,x.at)))x.job=true;
+  /* "IN TIME 0900 VL BFM, RU ACM": one time, said as the wave's, then each formation with words of its own, past stops. They are one list, all in then, and no job */
+  const first=parts[0]!, it=first.find(x=>x.k==='time'), lead=first.filter(x=>x.k==='name').at(-1);
+  if(it&&it.min!=null&&row.filter(x=>x.k==='time'||x.k==='event').length===1&&isOwn(lead)&&first.every(x=>x.k!=='name'||x.at>it.at)&&(saidWaves(s,it.at)||first.some(x=>x.k==='in'&&x.at>it.at&&x.at<lead.at))&&ownWords(s,row,row.indexOf(lead)))
+    for(let i=1;i<parts.length&&job[i]&&parts[i]!.find(x=>x.k!=='small')?.k==='name';i++){job[i]=false;for(const x of parts[i]!)if(isOwn(x))x.gid=lead.gid;}
   if(!job.some(Boolean))return row;
   const wave=givesWave(row,parts), timed=new Set(parts.filter(says).flat()); let gid=Math.max(...row.map(t=>t.gid));
   parts.forEach((p,i)=>{
@@ -867,7 +871,7 @@ function pick(p:Piece):Item|null{
    ("VL, IN TIME 0900"). One that is not may only have a job beside the wave's time, in words on no list: nothing parts "VL SETTING UP, IN
    TIME 0900" from "VL BFM, IN TIME 0900". The time stays that formation's, and the note asks for the others (`doubts`, D4474). */
 function tied(s:string,row:readonly Tok[],n:Tok,t:Tok):boolean{
-  const list=row.map(x=>x.k==='name'&&x.gid===n.gid), wordy=ownWords(s,row,list.lastIndexOf(true))||wordsBefore(row,list.indexOf(true));   // the list's words are each name's: "VL, RU SETTING UP"
+  const list=row.map(x=>x.k==='name'&&x.gid===n.gid), wordy=ownWords(s,row,list.lastIndexOf(true),true)||wordsBefore(row,list.indexOf(true));   // the list's words are each name's: "VL, RU SETTING UP"
   if(parted(row,n,t))return !wordy&&!allSaid(s,row,t);
   return !wordy||(n.at<t.at&&!allSaid(s,row,t));
 }
@@ -918,9 +922,9 @@ function mayTurn({s,row}:Line,a:Item,b:Item):boolean{
   return a.names.every(x=>x.at>a.t!.at&&x.at<b.t!.at)&&b.names.every(x=>x.at>b.t!.at)&&!row.some(x=>x.k==='stop'&&!bracket(s,x)&&x.at>a.t!.at&&x.at<last.at);
 }
 /* words straight after a name, a brief's or a step's word passed over: "VL SETTING UP", "VL MASS BRIEF LEAD", not "VL BRIEF 1020"; nor WX and
-   NOTAMS after a +, which are the line's ("IN TIME 0900 VL + WX/NOTAMS") */
-function ownWords(s:string,row:readonly Tok[],i:number):boolean{
-  const text=(x:Tok)=>s.slice(x.at,x.end), j=row.findIndex((x,k)=>k>i&&x.k!=='small'&&x.k!=='plus'&&x.k!=='event'&&!(x.k==='word'&&/^IN$/i.test(text(x)))), t=row[j];
+   NOTAMS after a +, which are the line's ("IN TIME 0900 VL + WX/NOTAMS"). `loose`: in a bracket or past a dash too, "VL (BFM)" */
+function ownWords(s:string,row:readonly Tok[],i:number,loose=false):boolean{
+  const text=(x:Tok)=>s.slice(x.at,x.end), j=row.findIndex((x,k)=>k>i&&x.k!=='small'&&x.k!=='plus'&&x.k!=='event'&&!(x.k==='word'&&/^IN$/i.test(text(x)))&&!(loose&&(x.half||bracket(s,x)))), t=row[j];
   return t?.k==='word'&&!(row[j-1]!.k==='plus'&&USUAL.test(text(t)));
 }
 /* …and straight before it: "LINEUP CARDS: RU" */
@@ -1070,13 +1074,14 @@ function readings(s:string,css:readonly string[]):Reading[]{
      open   every time of the line that may be an in-time: what a formation is told of whose own time is not plainly its own (`beside`) */
 /* and of a formation in at the wave's time:
      past   a later time beside its own name, which the same words on a line of their own would put it in at (D4467: "IN TIME 0900, RU ACM 1000")
-     onward a time further on, past another formation's name, that may be the two's (`onwardOf`): told where it is earlier than the one used, or none is */
-export interface Doubt { alt:Record<string,number>; spare:number[]; loose:number[]; open:number[]; past:Record<string,number>; onward:Record<string,number> }
+     onward a time further on, past another formation's name, that may be the two's (`onwardOf`): told where it is earlier than the one used, or none is
+     waves  the line's first in-time, said as the wave's before any formation's name, where a name has words beside it: what one left with none is told of, whatever the shape */
+export interface Doubt { alt:Record<string,number>; spare:number[]; loose:number[]; open:number[]; past:Record<string,number>; onward:Record<string,number>; waves:Record<string,number> }
 const keptDoubts=new Map<string,Doubt[]>();
 export function doubts(value:any,css:readonly string[]):Doubt[]{
   const s=String(value??''), key=JSON.stringify([css,s]); let d=keptDoubts.get(key);
   if(!d){ if(keptDoubts.size>=KEPT)keptDoubts.clear(); d=doubtsOf(s,css); keptDoubts.set(key,d); }
-  return d.map(x=>({alt:{...x.alt},spare:[...x.spare],loose:[...x.loose],open:[...x.open],past:{...x.past},onward:{...x.onward}}));   // kept as the readings are, and handed out as copies
+  return d.map(x=>({alt:{...x.alt},spare:[...x.spare],loose:[...x.loose],open:[...x.open],past:{...x.past},onward:{...x.onward},waves:{...x.waves}}));   // kept as the readings are, and handed out as copies
 }
 /* the later time beside a formation's own name that gave way to the wave's: its part of the line, between the stops and the other times, read as a line of its
    own, has the formation in then. So a mission, a job and an unknown word all count, and "RU SIM 1020" and a brief's time do not; nor does one that words are to
@@ -1107,13 +1112,18 @@ function onwardOf(s:string,css:readonly string[],row:readonly Tok[],rs:readonly 
   });
   return out;
 }
+function wavesOf(s:string,css:readonly string[],row:readonly Tok[]):Record<string,number>{
+  const i=row.findIndex(x=>x.k==='time'), t=row[i], nx=row.slice(i+1).find(x=>x.k!=='small'); if(!t||t.min==null||t.old||row.slice(0,i).some(x=>x.k==='name'||x.k==='event')||nx?.k==='event')return {};
+  if(!(saidWaves(s,t.at)||nx?.k==='in'||nx?.k==='report'||allSaid(s,row,t))||!row.some((x,k)=>x.k==='name'&&(ownWords(s,row,k,true)||wordsBefore(row,k))))return {};
+  return Object.fromEntries(css.filter(c=>!row.some(x=>(x.how==='out'&&x.cs===c.toUpperCase())||x.but.includes(c.toUpperCase()))).map(c=>[c.toLowerCase(),t.min!]));   // not one the line leaves out
+}
 function doubtsOf(s:string,css:readonly string[]):Doubt[]{
-  const rs=readings(s,css), row=words(s,css), onward=onwardOf(s,css,row,rs), alt:Record<string,number>={}, at=(c:string,t:number)=>{const k=c.toLowerCase();if(alt[k]==null||later(alt[k]!,t))alt[k]=t;};
+  const rs=readings(s,css), row=words(s,css), onward=onwardOf(s,css,row,rs), waves=wavesOf(s,css,row), alt:Record<string,number>={}, at=(c:string,t:number)=>{const k=c.toLowerCase();if(alt[k]==null||later(alt[k]!,t))alt[k]=t;};
   /* the wave's time by its words, and only a name that is not tied to it makes it one formation's: it may be anyone's who has none (`tied`) */
   const none=timesOf(rs,css); for(const r of rs)if(r.unsure&&r.clock!=null)css.forEach((c,i)=>{if(none[i]==null&&!r.targets.includes(c))at(c,r.clock!);});
   const over=(c:LineClock)=>row.some(t=>t.old&&t.at<=c.at&&t.end>=c.end), clocks=lineClocks(s).filter(c=>c.min!=null&&!isNumber(s,c)), open=clocks.filter(c=>!plainEvent(s,css,c)&&!over(c)).map(c=>c.min!);
   const unheld=(r:Reading)=>r.clock!=null&&r.unheld?[r.clock]:[];
-  if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(r=>({alt,spare:[],loose:unheld(r),open,past:{},onward}));
+  if(row.filter(t=>t.k==='time').length<2&&!row.some(t=>t.k==='event'))return rs.map(r=>({alt,spare:[],loose:unheld(r),open,past:{},onward,waves}));
   /* a time beside BRIEF, STEP or T/O is nobody's in-time (D4458); of a formation the line names it may be ("0900 VL BRIEF CANX") */
   const past=passedOver(s,css,row,rs), free=new Set(clocks.filter(c=>!besideEvent(s,css,c))), minsOf=(xs:Iterable<LineClock>)=>new Set([...xs].map(c=>c.min)), named=new Set(rs.flatMap(r=>r.targets));
   const freeMins=minsOf(free), plain=minsOf(clocks.filter(c=>plainEvent(s,css,c)));   // "BRIEF 1020, STEP 1155, VL IN TIME": neither is offered to VL
@@ -1136,7 +1146,7 @@ function doubtsOf(s:string,css:readonly string[]):Doubt[]{
     /* several formations with an unnamed in-time later than the wave's are told of it; one takes it (`choose`) */
     if(r.clock!=null&&r.targets.length>1&&!r.named)for(const w of wave)if(later(r.clock,w.clock))r.targets.forEach(x=>at(x,w.clock!));
     const spare=mine.filter(c=>!used.has(c.at)&&!over(c));
-    return {spare:spare.map(c=>c.min!),loose:[...spare.filter(c=>free.has(c)).map(c=>c.min!),...unheld(r)],open,past,onward};
+    return {spare:spare.map(c=>c.min!),loose:[...spare.filter(c=>free.has(c)).map(c=>c.min!),...unheld(r)],open,past,onward,waves};
   });
   return out.map(x=>({alt,...x}));
 }

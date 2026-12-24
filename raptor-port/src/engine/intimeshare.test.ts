@@ -171,6 +171,10 @@ describe('the note for "not sure"', () => {
     ['words left between two in-times may be what the second is for (D4474)', 'REPORT 0900 MEETING 1130 VL', ['VL: In-time line 1 has two times. The app uses 11:30, not 09:00. Check the in-time.']],
     ['', '0900 ALL SIM 1130 FOR VL', ['VL: In-time line 1 has two times. The app uses 11:30, not 09:00. Check the in-time.']],
     ['', 'IN TIME 0900 AND MEETING 1130 RU', ['RU: In-time line 1 has two times. The app uses 11:30, not 09:00. Check the in-time.']],
+    ['two formations named and one time after them: whose it is is the question', 'VL BFM, RU ACM IN TIME 0900', ['VL: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.']],
+    ['the same past the wave\'s time, an earlier one', 'IN TIME 0900. VL WX, RU NOTAMS 0830', ['VL: In-time line 1 has two times. The app uses 09:00, not 08:30. Check the in-time.']],
+    ['', 'IN TIME 0900 || VL WX, RU NOTAMS 0830', ['VL: the app uses 09:00, not the 08:30 on In-time line 2. Check the in-time.']],
+    ['a mission in a bracket or past a dash is one too', 'IN TIME 0900 VL (BFM)', ['RU: no in-time. The app can’t tell who the 09:00 on In-time line 1 is for. Check the line.']],
     ['plain lines', '0900 VL, RU 1000', []], ['', 'IN TIME 0900 || RU IN TIME 1000', []], ['', 'IN TIME 0900, VL TO DO WX', []], ['', 'VL IN TIME 0900', []], ['', 'IN TIME 0900 BRIEF 1020', []], ['', 'VL IN TIME 1000 NOT 0900', []],
     ['only about a take-off (D4458)', '1240 T/O 1400 LAND', []],
     ['no time at all keeps its own note', 'VL IN TIME TBC', ['VL: no in-time found on In-time line 1. Type a time like 09:00.']],
@@ -2528,7 +2532,40 @@ VL 1000, RU ACM AND TG SAT 0900 => 1000 0900 0900
 VL 1000, RU ACM, TG SAT 0900 => 1000 1000 0900 ?
 IN TIME 0900, RU LEAD, TG LEAD IN TIME 0830 => 0900 0900 0830 ?
 IN TIME 0900 || VL LEAD AND RU LEAD AND TG LEAD 0830 => 0830 0830 0830
-IN TIME 0900. RU TO DO WX AND TG TO DO NOTAMS, IN BY 0830 => 0900 0900 0830 ?`
+IN TIME 0900. RU TO DO WX AND TG TO DO NOTAMS, IN BY 0830 => 0900 0900 0830 ?
+@VL=12:40,RU=13:40
+IN TIME 0900 VL BFM, RU ACM => 0900 0900
+IN TIME 0900 VL WX, RU NOTAMS => 0900 0900
+IN TIME 0900 VL: BFM, RU: ACM => 0900 0900
+IN TIME 0900 VL BFM / RU ACM => 0900 0900
+IN TIME 0900 VL BFM - RU ACM => 0900 0900
+IN TIME 0900 VL BFM. RU ACM => 0900 0900
+IN TIME 0900 RU ACM, VL BFM => 0900 0900
+IN TIME 0900: VL BFM, RU ACM => 0900 0900
+IN TIME 0900 VL - BFM, RU - ACM => 0900 0900
+ALL IN 0900 VL BFM, RU ACM => 0900 0900
+0900H: IN TIME VL BFM, RU ACM => 0900 0900
+IN TIME 0900 VL BFM, RU ACM 1000 => 0900 1000
+IN TIME 0900 VL BFM, RU TO DO WX => 0900 0900
+IN TIME 0900 VL BFM => 0900 - ?
+IN TIME 0900 VL (BFM) => 0900 - ?
+IN TIME 0900 VL - BFM => 0900 - ?
+IN TIME 0900. VL (BFM) => 0900 - ?
+IN TIME 0900 VL (4) => 0900 -
+IN TIME 0900 VL => 0900 -
+VL BFM, RU ACM IN TIME 0900 => - 0900 ?
+VL WX, RU NOTAMS IN TIME 0900 => - 0900 ?
+RU LINEUP. VL SETTING UP IN TIME 0900 => 0900 - ?
+@VL=12:40,RU=13:40,TG=14:40
+IN TIME 0900 VL BFM, RU ACM, TG SAT => 0900 0900 0900
+IN TIME 0900 VL BFM / RU ACM / TG SAT => 0900 0900 0900
+IN TIME 0900 VL: BFM, RU: ACM, TG: SAT => 0900 0900 0900
+IN TIME 0900 VL BFM, RU ACM => 0900 0900 - ?
+VL BFM, RU ACM, TG SAT IN TIME 0900 => - - 0900 ?
+IN TIME 0900 VL (BFM), RU (ACM) => 0900 0900 - ?
+IN TIME 0900 VL (BFM), RU => 0900 0900 - ?
+IN TIME 0900 VL, RU => 0900 0900 -
+ALL IN TIME 0900 BAR TG => 0900 0900 -`
 /* rows the cut parts though the row read whole has a note: each half is plain, and pinned so */
 const CUT_SILENT = String.raw`
 VL (1240 T/O) IN TIME 0900, RU (1340 T/O) IN TIME 1000

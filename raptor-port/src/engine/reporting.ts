@@ -231,12 +231,13 @@ function lineNotes(w:any,gi:number,parsed:ReportingLine[]):ReportingIssue[]{
       });
       /* one further on that may be his too: an earlier one, or any where he has none */
       const onward=ds[0]?.onward[low(x)]??null; if(onward!=null&&(used==null||((used-onward)%1440+1440)%1440<720))found.push(day0(onward));
+      const waves=used==null&&!found.length?ds[0]?.waves[low(x)]:null; if(waves!=null)found.push(day0(waves));
       let first=Math.min(...found.filter(t=>used==null||t<used));
       /* in at the wave's time, with a later one beside his own name on this line, before his take-off (D4467) */
       const past=used!=null&&!elsewhere?ds[0]?.past[low(x)]:null; if(past!=null&&!Number.isFinite(first)){const t=used!+((past-used!)%1440+1440)%1440;if(t<x.to)first=t;}
       if(!Number.isFinite(first))continue;
       if(used==null)asked.add(index+'|'+x.li);
-      said.push({x,msg:used!=null?elsewhere?UNSURE.elsewhere(index+1,stated(used),stated(first)):UNSURE.unused(index+1,stated(used),stated(first),many):(named&&(onward==null||first!==day0(onward))?UNSURE.whether:UNSURE.whose)(index+1,stated(first))});
+      said.push({x,msg:used!=null?elsewhere?UNSURE.elsewhere(index+1,stated(used),stated(first)):UNSURE.unused(index+1,stated(used),stated(first),many):(named&&![onward,waves].some(t=>t!=null&&first===day0(t))?UNSURE.whether:UNSURE.whose)(index+1,stated(first))});
     }
     const all=said.length>1&&said.length===timed.length&&ps.every(p=>!p.targets.length)&&said.every(y=>y.msg===said[0]!.msg);
     if(all)add(ps[0]!,said.map(y=>y.x.li),wave,{code:'REPORT_UNSURE',msg:said[0]!.msg,waits:true}); else said.forEach(y=>add(ps[0]!,[y.x.li],String(y.x.f.cs),{code:'REPORT_UNSURE',msg:y.msg,waits:true}));
