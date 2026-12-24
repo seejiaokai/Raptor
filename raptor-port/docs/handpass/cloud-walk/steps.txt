@@ -1,0 +1,108 @@
+[1 phone 402 webkit] Who on EV: New to you 0 / All changes 5* | Week | Everything | Who | "5 entries this week" | ▾Saber · 5 entries13/7 09:00–09:01Tue · Input · Anvil · LLSaber · 13/7 09:01LL added · 14 JulTue · The daySaber · 13/7 09:01Note “Room 2” · addedMon · Quals · AceSaber · 
+[1 phone 402 webkit] group folded: New to you 0 / All changes 5* | Week | Everything | Who | "5 entries this week" | ▸Saber · 5 entries13/7 09:00–09:01
+[1 phone 402 webkit] group opened: New to you 0 / All changes 5* | Week | Everything | Who | "5 entries this week" | ▾Saber · 5 entries13/7 09:00–09:01Tue · Input · Anvil · LLSaber · 13/7 09:01LL added · 14 JulTue · The daySaber · 13/7 09:01Note “Room 2” · addedMon · Quals · AceSaber · 
+[1 phone 402 webkit] Tue EV: New to you 0 / All changes 2* | Tue | Everything | Who | "Not yet published" | ▾Saber · 2 entries13/7 09:01–09:01Input · Anvil · LLSaber · 13/7 09:01LL added · 14 JulThe daySaber · 13/7 09:01Note “Room 2” · added
+[1 phone 402 webkit] Tue AS: New to you 0 / All changes 1* | Tue | Affects schedule | Who | "Not yet published" | ▾Saber · 1 entry13/7 09:01Input · Anvil · LLSaber · 13/7 09:01LL added · 14 Jul
+[1 phone 402 webkit] Wed AS: New to you 0 / All changes 0* | Wed | Affects schedule | Who | "Not yet published" | No changes on Wednesday yet.
+[1 phone 402 webkit] Week AS Item: New to you 0 / All changes 4* | Week | Affects schedule | Item | "4 entries this week" | Tue · Input · Anvil · LLSaber · 13/7 09:01LL added · 14 JulMon · Quals · AceSaber · 13/7 09:00CATA → B▾Mon · Programme · SODB · 209:00Ace put onSaber · 13/7 09:00Start074
+[1 phone 402 webkit] Show: New to you 0 / All changes 4* | Week | Affects schedule | Item | "4 entries this week" | Tue · Input · Anvil · LLSaber · 13/7 09:01LL added · 14 JulMon · Quals · AceSaber · 13/7 09:00CATA → B▾Mon · Programme · SODB · 209:00Ace put onSaber · 13/7 09:00Start074
+[1 phone 402 webkit] X: SHUT
+[1 phone 402 webkit] reopened: New to you 0* / All changes 4 | Week | - | Item | "4 entries this week" | Nothing new to you this week.
+[1 phone 402 webkit] Escape: SHUT
+[setup] second admin added on Admin -> Users: Blade blade · Pilot · CAT IP ; signs in as BLADE · ADMIN
+PASS  [2 1229] Tue Item AS: view Affects schedule, tab number 0, "Not yet published", 0 line(s), body "No changes on Tuesday affect the schedule. Show everything", keys on "cw-day on:Tue"
+PASS  [2 1229] Tue Item after "Show everything": view Everything, tab number 1, "Not yet published", 1 line(s), body "The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 1229] Week Item AS: view Affects schedule, tab number 0, "0 entries this week", 0 line(s), body "No changes this week affect the schedule. Show everything", keys on "cw-day on:Week"
+PASS  [2 1229] Week Item after "Show everything": view Everything, tab number 1, "1 entry this week", 1 line(s), body "Tue · The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 1229] Tue Who AS: view Affects schedule, tab number 0, "Not yet published", 0 line(s), body "No changes on Tuesday affect the schedule. Show everything", keys on "cw-day on:Tue"
+PASS  [2 1229] Tue Who after "Show everything": view Everything, tab number 1, "Not yet published", 1 line(s), body "▾Saber · 1 entry13/7 09:00The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 1229] Week Who AS: view Affects schedule, tab number 0, "0 entries this week", 0 line(s), body "No changes this week affect the schedule. Show everything", keys on "cw-day on:Week"
+PASS  [2 1229] Week Who after "Show everything": view Everything, tab number 1, "1 entry this week", 1 line(s), body "▾Saber · 1 entry13/7 09:00Tue · The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 402] Tue Item AS: view Affects schedule, tab number 0, "Not yet published", 0 line(s), body "No changes on Tuesday affect the schedule. Show everything", keys on "cw-day on:Tue"
+PASS  [2 402] Tue Item after "Show everything": view Everything, tab number 1, "Not yet published", 1 line(s), body "The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 402] Week Item AS: view Affects schedule, tab number 0, "0 entries this week", 0 line(s), body "No changes this week affect the schedule. Show everything", keys on "cw-day on:Week"
+PASS  [2 402] Week Item after "Show everything": view Everything, tab number 1, "1 entry this week", 1 line(s), body "Tue · The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 402] Tue Who AS: view Affects schedule, tab number 0, "Not yet published", 0 line(s), body "No changes on Tuesday affect the schedule. Show everything", keys on "cw-day on:Tue"
+PASS  [2 402] Tue Who after "Show everything": view Everything, tab number 1, "Not yet published", 1 line(s), body "▾Saber · 1 entry13/7 09:00The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 402] Week Who AS: view Affects schedule, tab number 0, "0 entries this week", 0 line(s), body "No changes this week affect the schedule. Show everything", keys on "cw-day on:Week"
+PASS  [2 402] Week Who after "Show everything": view Everything, tab number 1, "1 entry this week", 1 line(s), body "▾Saber · 1 entry13/7 09:00Tue · The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 320] Tue Item AS: view Affects schedule, tab number 0, "Not yet published", 0 line(s), body "No changes on Tuesday affect the schedule. Show everything", keys on "cw-day on:Tue"
+PASS  [2 320] Tue Item after "Show everything": view Everything, tab number 1, "Not yet published", 1 line(s), body "The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 320] Week Item AS: view Affects schedule, tab number 0, "0 entries this week", 0 line(s), body "No changes this week affect the schedule. Show everything", keys on "cw-day on:Week"
+PASS  [2 320] Week Item after "Show everything": view Everything, tab number 1, "1 entry this week", 1 line(s), body "Tue · The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 320] Tue Who AS: view Affects schedule, tab number 0, "Not yet published", 0 line(s), body "No changes on Tuesday affect the schedule. Show everything", keys on "cw-day on:Tue"
+PASS  [2 320] Tue Who after "Show everything": view Everything, tab number 1, "Not yet published", 1 line(s), body "▾Saber · 1 entry13/7 09:00The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+PASS  [2 320] Week Who AS: view Affects schedule, tab number 0, "0 entries this week", 0 line(s), body "No changes this week affect the schedule. Show everything", keys on "cw-day on:Week"
+PASS  [2 320] Week Who after "Show everything": view Everything, tab number 1, "1 entry this week", 1 line(s), body "▾Saber · 1 entry13/7 09:00Tue · The daySaber · 13/7 09:00Note “Room 2” · added", keys on "fchip on:Everything"
+[3] filed
+[3] portrait {"win":[12,320,378,542],"body":[290,290,0],"firstLineH":46,"whole":5,"lines":5,"inner":[402,874],"view":1}
+[3] 844x390 AS top {"win":[448,96,380,270],"body":[53,280,0],"firstLineH":46,"whole":0,"lines":5,"inner":[844,390],"view":1} foot scrolled 227 {"win":[448,96,380,270],"body":[53,280,227],"firstLineH":46,"whole":0,"lines":5,"inner":[844,390],"view":1}
+[3] 844x390 EV top {"win":[448,96,380,270],"body":[53,334,0],"firstLineH":46,"whole":0,"lines":6,"inner":[844,390],"view":1} foot scrolled 281 {"win":[448,96,380,270],"body":[53,334,281],"firstLineH":46,"whole":0,"lines":6,"inner":[844,390],"view":1}
+[3] 844x390 opened afresh {"win":[448,96,380,270],"body":[53,280,0],"firstLineH":46,"whole":0,"lines":5,"inner":[844,390],"view":1}
+[3] desktop {"win":[833,112,380,560],"body":[339,339,0],"firstLineH":46,"whole":5,"lines":5,"inner":[1229,800],"view":1}
+[3] desktop smallest AS {"win":[933,112,280,240],"body":[16,282,0],"firstLineH":46,"whole":0,"lines":5,"inner":[1229,800],"view":1} foot 266 {"win":[933,112,280,240],"body":[16,282,266],"firstLineH":46,"whole":0,"lines":5,"inner":[1229,800],"view":1}
+[3] desktop smallest EV {"win":[933,112,280,240],"body":[16,336,0],"firstLineH":46,"whole":0,"lines":6,"inner":[1229,800],"view":1} foot 320 {"win":[933,112,280,240],"body":[16,336,320],"firstLineH":46,"whole":0,"lines":6,"inner":[1229,800],"view":1}
+[3 repeat] desktop smallest repeat AS [{"win":[280,240],"bodyH":16,"scroll":0,"of":282,"days":60,"view":41,"grp":35,"foot":31,"wholeLines":0},{"scroll":25,"wholeLines":0},{"scroll":50,"wholeLines":0},{"scroll":75,"wholeLines":0},{"scroll":100,"wholeLines":0},{"scroll":125,"wholeLines":0},{"scroll":150,"wholeLines":0}]
+[3 repeat] desktop smallest repeat EV [{"win":[280,240],"bodyH":16,"scroll":204,"of":336,"days":60,"view":41,"grp":35,"foot":31,"wholeLines":0},{"scroll":229,"wholeLines":0},{"scroll":254,"wholeLines":0},{"scroll":279,"wholeLines":0},{"scroll":304,"wholeLines":0},{"scroll":320,"wholeLines":0},{"scroll":320,"wholeLines":0}]
+[3 repeat] same size, New to you {"win":[280,240],"bodyH":16,"scroll":35,"of":51,"days":60,"view":0,"grp":35,"foot":50,"wholeLines":0}
+[3 repeat] sideways finger AS before {"win":[380,270],"bodyH":49,"scroll":0,"of":282,"days":34,"view":41,"grp":35,"foot":31,"wholeLines":0} after {"win":[380,270],"bodyH":49,"scroll":55,"of":282,"days":34,"view":41,"grp":35,"foot":31,"wholeLines":0}
+[3 repeat] sideways finger EV before {"win":[380,270],"bodyH":49,"scroll":109,"of":336,"days":34,"view":41,"grp":35,"foot":31,"wholeLines":0} after {"win":[380,270],"bodyH":49,"scroll":164,"of":336,"days":34,"view":41,"grp":35,"foot":31,"wholeLines":0}
+PASS  [4 1229] AS and EV switched five times: the clock, the day headings, the dots, New to you and To go out read the same every time
+PASS  [4 1229] on AS pressed "✓ Mark all as seen": New to you now "Nothing new to you on Tuesday."; EV had 5 gold line(s)/5 dots, now 0/0; AS 8 (8 lines) -> 8, EV 10 (10 lines) -> 10; page after {"clock":"Changes","heads":["1:3 pending"],"dotsOnPage":27,"pickerDots":"","tab0":"New to you 0","tab2":"To go out · AL1 3"}
+PASS  [4 402] AS and EV switched five times: the clock, the day headings, the dots, New to you and To go out read the same every time
+PASS  [4 402] on AS pressed "✓ Mark all as seen": New to you now "Nothing new to you on Tuesday."; EV had 5 gold line(s)/5 dots, now 0/0; AS 8 (8 lines) -> 8, EV 10 (10 lines) -> 10; page after {"clock":"Changes","heads":["1:3 pending"],"dotsOnPage":18,"pickerDots":"","tab0":"New to you 0","tab2":"To go out · AL1 3"}
+[4] 1229 base {"clock":"Changes, 5 new to you this week","heads":["1:3 pending+dot"],"dotsOnPage":27,"pickerDots":"Tue","tab0":"New to you 5","tab2":"To go out · AL1 3"}
+[4] 1229 New to you (Tue): Input · Quill · LL Blade · 13/7 09:00 LL 14 Jul · documents none → 1 document The day Blade · 13/7 09:00 Note “Room 2” · added ▾ Programme · SODB · 2 NEW 09:00 Anvil put on Blade · 13/7 09:00 Start0545 → 05:40 Blade · 13/7 09:00 Programme · MASS BRIEF Blade · 13/7 09:00 Start0600 → 06:05
+[4] 1229 To go out (Tue): Waiting to go out as AL1 · 3 changes SODB Blade 13/7 09:00 Anvil Programme · MASS BRIEF · start Blade 13/7 09:00 06:00 → 06:05 Programme · SODB · start Blade 13/7 09:00 05:45 → 05:40 Tap a change to go to it.
+[4] 1229 View-only headings {"clock":null,"heads":["1:"],"dotsOnPage":26,"pickerDots":null,"tab0":null,"tab2":null}
+[4] 1229 View-only headings before seen {"clock":null,"heads":["1:"],"dotsOnPage":26,"pickerDots":null,"tab0":null,"tab2":null}
+[4] 402 base {"clock":"Changes, 5 new to you this week","heads":["1:3 pending+dot"],"dotsOnPage":18,"pickerDots":"Tue","tab0":"New to you 5","tab2":"To go out · AL1 3"}
+[4] 402 New to you (Tue): Input · Quill · LL Blade · 13/7 09:00 LL 14 Jul · documents none → 1 document The day Blade · 13/7 09:00 Note “Room 2” · added ▾ Programme · SODB · 2 NEW 09:00 Anvil put on Blade · 13/7 09:00 Start0545 → 05:40 Blade · 13/7 09:00 Programme · MASS BRIEF Blade · 13/7 09:00 Start0600 → 06:05
+[4] 402 To go out (Tue): Waiting to go out as AL1 · 3 changes SODB Blade 13/7 09:00 Anvil Programme · MASS BRIEF · start Blade 13/7 09:00 06:00 → 06:05 Programme · SODB · start Blade 13/7 09:00 05:45 → 05:40 Tap a change to go to it.
+[4] 402 View-only headings {"clock":null,"heads":["1:"],"dotsOnPage":17,"pickerDots":null,"tab0":null,"tab2":null}
+[4] 402 View-only headings before seen {"clock":null,"heads":["1:"],"dotsOnPage":17,"pickerDots":null,"tab0":null,"tab2":null}
+FAIL  [5] Item AS Week: tab 15, lines 16, "15 entries this week", leave lines 1, groups wrong []
+FAIL  [5] Item AS Mon: tab 7, lines 8, leave lines 1, groups wrong []
+PASS  [5] Item AS Tue: tab 9, lines 9, leave lines 1, groups wrong []
+PASS  [5] Item AS Wed: tab 1, lines 1, leave lines 1, groups wrong []
+PASS  [5] Item AS Thu: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Item AS Fri: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Item AS Sat: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Item AS Sun: tab 0, lines 0, leave lines 0, groups wrong []
+FAIL  [5] Item EV Week: tab 18, lines 19, "18 entries this week", leave lines 1, groups wrong []
+FAIL  [5] Item EV Mon: tab 7, lines 8, leave lines 1, groups wrong []
+PASS  [5] Item EV Tue: tab 11, lines 11, leave lines 1, groups wrong []
+PASS  [5] Item EV Wed: tab 2, lines 2, leave lines 1, groups wrong []
+PASS  [5] Item EV Thu: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Item EV Fri: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Item EV Sat: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Item EV Sun: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Who AS Week: tab 15, lines 15, "15 entries this week", leave lines 1, groups wrong []
+PASS  [5] Who AS Mon: tab 7, lines 7, leave lines 1, groups wrong []
+PASS  [5] Who AS Tue: tab 9, lines 9, leave lines 1, groups wrong []
+PASS  [5] Who AS Wed: tab 1, lines 1, leave lines 1, groups wrong []
+PASS  [5] Who AS Thu: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Who AS Fri: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Who AS Sat: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Who AS Sun: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Who EV Week: tab 18, lines 18, "18 entries this week", leave lines 1, groups wrong []
+PASS  [5] Who EV Mon: tab 7, lines 7, leave lines 1, groups wrong []
+PASS  [5] Who EV Tue: tab 11, lines 11, leave lines 1, groups wrong []
+PASS  [5] Who EV Wed: tab 2, lines 2, leave lines 1, groups wrong []
+PASS  [5] Who EV Thu: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Who EV Fri: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Who EV Sat: tab 0, lines 0, leave lines 0, groups wrong []
+PASS  [5] Who EV Sun: tab 0, lines 0, leave lines 0, groups wrong []
+[5 repeat, one drag] Affects schedule/Item: tab 1, "1 entry this week", lines 2: Mon · Programme · SODBSaber · 13/7 09:00Warden moved in from MET + NOTAM BRIEFMon · Programme · MET + NOTAM BRIEFSaber · 13/7 09:00Warden moved out to SODB
+[5 repeat, one drag] Everything/Item: tab 1, "1 entry this week", lines 2: Mon · Programme · SODBSaber · 13/7 09:00Warden moved in from MET + NOTAM BRIEFMon · Programme · MET + NOTAM BRIEFSaber · 13/7 09:00Warden moved out to SODB
+[5 repeat, one drag] Affects schedule/Who: tab 1, "1 entry this week", lines 1: ▾Saber · 1 entry13/7 09:00Mon · Programme · SODBSaber · 13/7 09:00Warden moved in from MET + NOTAM BRIEF
+[5 repeat, one drag] Everything/Who: tab 1, "1 entry this week", lines 1: ▾Saber · 1 entry13/7 09:00Mon · Programme · SODBSaber · 13/7 09:00Warden moved in from MET + NOTAM BRIEF
+PASS  [6] AS 15, bar "History on · 15 entries Show ▴"
+PASS  [6] Show: Affects schedule 15
+PASS  [6] EV 19, bar "History on · 19 entries Show ▴"
+PASS  [6] hidden, a start typed: bar "History on · 20 entries Show ▴" (was 19)
+PASS  [6] after Undo bar "History on · 21 entries Show ▴"; Show: Everything, tab 21, lines 22 (the dragged move draws two)
+PASS  [6] tapped "Tue · Input · Quill · LL Blade · 13/7 09:00 LL 14 Jul · documents none → 1 document": bar "History on · 21 entries Show ▴"
+PASS  [6] Show after the tap: Everything, Week, 21
+PASS  [6] a line tapped on AS, then Show: Affects schedule 17
+PASS  [6] Thu (one note) on AS: "No changes on Thursday affect the schedule. Show everything", bar "History on · 0 entries Show ▴"
