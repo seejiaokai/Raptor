@@ -196,7 +196,7 @@ Three fresh readers, blind, on high, after the walk, on `c9b4384b5d`. Seat 1 a F
 
 Seat 2's random run through the savers: 672 steps with a man cut out, no name wrongly left, none wrongly cleared; `main`'s files, on the same seeds for the overseas duty alone, left names wrongly 44 times in 168.
 
-**The score (D4122).** "Shown" is by the finder's own test or picture; the host's own reproduction of each is not recorded.
+**The score (D4122).** "Shown" is by the finder's own test or picture; the host ran seat 1's seven tests again, 24 Dec, 14:06: all seven fail as it says (`D:/raptor-work/569/host-repro.txt`). The other finds are not yet reproduced by the host: each item says to do so first.
 | Seat | Finds | Shown | Alone | Tokens |
 |---|---|---|---|---|
 | Designer, Opus | 1 fault in the fix (rejected when signed), and the → Unavail case | the first, red by the builder | the first, as a fault | 385,607 |
