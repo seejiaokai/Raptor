@@ -215,6 +215,8 @@ Tests first (headless, on days made by hand), each asserting the number AND the 
   in-time list and separately reorders traffic on the same wave → 2 in both counts.
 - The invariant kept from today: the unit list is empty exactly when the diff is.
 
+**The matching is frozen once the faults the readers found in the mend of 24 Dec 26 are fixed and that fix checked (D4532):** a rare miscount is filed, not mended; a hidden change is always fixed.
+
 ## Step 2 — pending is ABLE to read the unit function, behind the switch (§7) — review: yes
 
 Why reviewed: hard to undo once an amendment has gone out in the new unit.
