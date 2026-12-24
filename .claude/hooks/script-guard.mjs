@@ -26,9 +26,11 @@
 //       `/dev/null` (`readlink /proc/self/fd/0`), so `python - <<'E'` + `E` loops as in M3 (4 of 4 forms; one held a
 //       processor core for 13 hours, its errors sent to /dev/null). One blank line, a comment, an unquoted body whose variable
 //       is empty, an empty here-string and an empty body piped through `cat` all ended by themselves; so did `node -`.
-//       Known and let through, each rare (four blind reads, 24 Dec 26): `python -i`, an end word with a space or a digit
+//       Known and let through, each rare (six blind reads, 24 and 25 Dec 26): `python -i`, an end word with a space or a digit
 //       first, a body of one lone backslash, inside `case … esac`, a here-string beside it, no end word at all, inside
-//       `bash -c $'…'`, and anything after `<<n` in a sum on the same line (`$((1<<n))` reads as an opener).
+//       `bash -c $'…'`, and everything in the command after `<<n` in a sum (`$((1<<n))` reads as an opener).
+//       Known and not followed, rare too: a script joined to its flag is cut at a `<` or `>` in it (`-c"… > 3 …"`), and a
+//       cluster is not read as `-c` (`-uc"…"` is refused as reading its input, `-uc "…"` passes unread). Plain `-c "…"` is right.
 //
 // THE REFUSALS (each the narrowest that still catches the logged cases; note 626 — a false refusal of everyday work costs
 // more than the gap it closes, so a commit or pull-request message from a here-document is always let through):
