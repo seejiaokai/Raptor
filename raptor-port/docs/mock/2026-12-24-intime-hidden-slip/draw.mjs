@@ -3,7 +3,7 @@
    outline, which takes no room); `-new` has the one transform named beside it. From raptor-port/, the build made:
      SIZE=phone|desktop [ONLY=slip,other,...] HP_SHOTS=<folder> WALK_PORT=auto node --import ./scripts/pc-browser.mjs docs/mock/2026-12-24-intime-hidden-slip/draw.mjs */
 import { I, world, setLines } from '../2026-12-23-intime-one-rule/kit.mjs'
-import { SLIP } from './words.mjs'
+import { LATER, SLIP } from './words.mjs'
 const phone = process.env.SIZE === 'phone', size = phone ? 'phone' : 'desk', D = 1
 const E = `#eWeek .day[data-day="${D}"]`, IT = `#eWeek .intimes[data-intimes="${D}|0"]`, FB = `${IT} [data-reporting-feedback]`
 const GO = `${E} .go:has(.intimes[data-intimes="${D}|0"]) .go-tab`, NONE = 'RU: no in-time found on In-time line 2. Type a time like 09:00.'
@@ -59,6 +59,16 @@ const SCENES = {
   },
   /* the words for a time on another line: the build's own, no transform */
   other: async w => { await setLines(w, 'week', D, 0, ['IN TIME 06:00', '05:00 VL BRIEF CANX']); await quiet(w); I.record('other', await note(w)); await mark(w, [FB]); await clip(w, 'other', GO, IT) },
+  /* one line gives the wave its in-time, then RU a mission word and a later time: silent as built. Transform: the note's words, those
+     the app already has for two times on a line, put into the wave's own (empty) note. And the same words on two lines, as built */
+  later: async w => {
+    await setLines(w, 'week', D, 0, ['IN TIME 06:00, RU ACM 07:00']); await quiet(w)
+    I.record('later, one line', [(await I.state(w, 'week', D, 0)).stored, await note(w)]); I.check('silent today', await note(w), '')
+    await mark(w, [`${IT} [data-itline="${D}|0|0"]`]); await clip(w, 'later-now', GO, IT)
+    await w.page.evaluate(([fb, t]) => { document.querySelector(fb).textContent = t }, [FB, LATER('RU')]); I.check('the note is in view', await w.page.locator(FB).isVisible(), true)
+    await mark(w, [FB]); await clip(w, 'later-new', GO, IT)
+    await setLines(w, 'week', D, 0, ['IN TIME 06:00', 'RU ACM 07:00']); await quiet(w); I.record('later, two lines', await note(w)); await mark(w, [FB]); await clip(w, 'later-two', GO, IT)
+  },
   /* a mission or a job the app does not know: the build's own, no transform */
   whose: async w => { await setLines(w, 'week', D, 0, ['VL BFM, IN TIME 06:00']); await quiet(w); I.record('whose', await note(w)); await mark(w, [FB]); await clip(w, 'whose', GO, IT) },
 }

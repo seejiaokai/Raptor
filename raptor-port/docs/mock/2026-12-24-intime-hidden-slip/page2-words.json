@@ -1,0 +1,24 @@
+{
+  "title": "In-time notes: one more question",
+  "intro": "This is about the “not sure” red note on a wave’s In-time lines, which only schedulers see. None of it is live yet.",
+  "reply": "<span class=\"lab\">Reply with:</span> \"A\" or \"B\", or say what you’d change.",
+  "key": "“The app now” is the version I’m building. “Drawn in” is a mock-up of what isn’t built yet. Orange boxes are my marks. Tap a picture to see it larger.",
+  "q": "The app uses the wave’s time for RU and passes over a later one beside RU’s name. Should a red note show?",
+  "lead": [
+    "<span class=\"lab\">When:</span> VL and RU are in one wave. You type the wave’s in-time, then RU with a mission word and a later time, all on one line: <code>IN TIME 06:00, RU ACM 07:00</code>.",
+    "The 07:00 could be RU’s in-time, or the time of the ACM. The app can’t tell, so it uses the earlier one: RU is in at 06:00."
+  ],
+  "a": "A: yes, a red note",
+  "acap": "<span class=\"lab\">Drawn in.</span> RU is still in at 06:00, and the note points to the 07:00, in the words you’ve already agreed.",
+  "awhy": [
+    "<span class=\"lab\">Why:</span> if you meant 07:00, RU’s day starts an hour too early. That can give a crew-rest warning that isn’t true, or too much OIL, and nothing tells you.",
+    "<span class=\"lab\">What it costs:</span> my estimate is 1 or 2 more good lines in every 100 with a note they don’t need."
+  ],
+  "b": "B: no, stay quiet",
+  "bcap": "<span class=\"lab\">The app now.</span> RU is in at 06:00, and nothing red shows.",
+  "bwhy": [
+    "<span class=\"lab\">For it:</span> too early is the safer mistake. Nobody’s rest looks longer than it is.",
+    "<span class=\"lab\">Why not:</span> the same words typed on two lines already get a note."
+  ],
+  "twocap": "<span class=\"lab\">The app now, the same words on two lines.</span> A time on RU’s own line is RU’s, so RU is in at 07:00, and the note points to the 06:00. That stays as it is, whichever you pick."
+}
