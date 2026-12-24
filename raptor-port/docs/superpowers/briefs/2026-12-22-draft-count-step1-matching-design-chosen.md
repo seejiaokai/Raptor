@@ -79,7 +79,7 @@ An input with no row compares who is on it, not the order they joined. An order 
 its line on notes as step 7; §2.2b's Ground and input sentences as rules E and F here.
 
 ## 7. Question 1, answered: C (D4313, 22 Dec 26) — wave lines only, never notes or crew
-**D4313 is replaced by D4470, and that by D4530 (23 Dec 26), which restates it whole with three more answers; a line's own number is D4471. Where this page differs, they win.**
+**D4313 is replaced by D4470, that by D4530 and that by D4531 (24 Dec 26), which restates it whole with his later answers; a line's own number is D4471. Where this page differs, they win.**
 Wave 1 has VL 06:00, RU 07:00, ST 08:00. ST goes to the top and both others are retimed: **3**. VL and RU deleted, BM and HK typed under ST: **4**. The rows of §3 that said 4 for the first give 3; the second stays 4.
 **How: `2026-12-22-draft-count-step1-known-lines-design.md` §2 (a fresh Fable), which wins.** This page first asked "just once on each day" of the wording test too; a blind reader showed that D4313 asks it of the formation test only, so `TANKER 0900, TANKER 1000, HELO 1100` → `HELO 1100, TANKER 0910, TANKER 1010` is **3**, not 4.
 In short: lines that read the same stood, copies counted; of the rest, lines with the same words without their clock times are retimed, copies counted; then, in-times only, two lines naming the same formations where one such line is left on each day. Copies are taken so that the list keeps its order if any way does; only if none does is it a new order.

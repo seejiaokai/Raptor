@@ -1733,8 +1733,7 @@ it.each([
   ['Q1 a dash both lines have is no word kept: 3', 'traffic', 'TANKER - 0900 | HELO 1000', 'BUS - 0900 | HELO 1000 | TANKER - 1100', 'TANKER - 0900 > TANKER - 1100 | ∅ > BUS - 0900 | ORDER'],
   // CHANGED 24 Dec 26 (the narrow rule). It used to expect 3: VIP became VIP 1100, VIP WX added, and a new order nobody made. It
   // now expects 2: the list only had a word added and a line typed, so the line given the word is still that line.
-  // READING D4530, open: his words name no clock time, so a line with none is covered too. The other reading, only a line with
-  // a clock time, would keep the 3.
+  // D4531, his ruling (3A): a line that has no clock time is still that line when given words. Ask him before changing.
   ['Q1 a line with no time given a word, and a look-alike typed below: 2', 'traffic', 'VIP | HELO 1000', 'VIP WX | HELO 1000 | VIP 1100', 'VIP > VIP WX | ∅ > VIP 1100'],
   // CHANGED 24 Dec 26 (the narrow rule). It used to expect "VL 06:00 became VL 06:10" and "VL 06:00 WX added". It now expects the
   // line given the word to be the old line, still 2. D4530: the rule need not make fewer changes to hold.

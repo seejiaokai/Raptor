@@ -1,5 +1,7 @@
 # [DRAFT-COUNT-HANDOVER] step 1: the narrow "words added" rule, his words (24 Dec 26, to chat 566; recorded as D4530)
 
+**Widened the same day by D4531** (`2026-12-24-draft-count-step1-three-answers-his-words.md` beside this file).
+
 Put to him in the morning report: keep or drop Q1 of D4470 (`VL 06:00, RU 07:00` made `VL 06:00 WX, RU 07:00, VL 07:30`: 2, or 3 without the rule). His questions, in order, each answered with worked examples:
 *"So q1 should be 2?"* · *"Why would it count 2"* · *"Actually all these are in time count ?"* · *"Is it possible to design B? Is it cus bugs keep coming back"* (B: keep the rule, redesigned).
 

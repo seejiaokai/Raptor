@@ -218,8 +218,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   const said = [a.map(worded[0]), b.map(worded[1])].map(list => list.map(words => words === null ? null : spoken(words)))
   const grown = (few: Side) => (i: number, j: number) => {
     const [x, y] = few ? [j, i] : [i, j], less = said[few][i], more = said[1 - few][j]
-    // READING D4530: a line with no clock time, given words where it stands, is still that line, since his words name no time.
-    // The other reading, only a line with a clock time, would also ask here that times[0][x] is not empty.
+    // D4531 (his 3A): a line that has no clock time is still that line when given words, so no time is asked for here.
     return less !== null && more !== null && times[0][x] === times[1][y] && struckFrom(more, less)
   }
   const shared = a.length - looseA.length
