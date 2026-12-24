@@ -112,3 +112,45 @@ answer fetched twice near nothing. No cut is proposed there: it would trade need
 usage resets: one small real build, the same order to both types, both read by the same reader. If the lighter one is as
 good, builds move to it. Code, security, plan and rule reads stay on the usual type; to move a code reader, D1410's test
 set would first have to be built. If he would rather not, the type and this branch are dropped.
+
+**His answer, 25 Dec 26, to chat 587:** *"Yes, one build"*, to "Try the lighter helper on one small real build after your reset?",
+told that both kinds build the same thing, one reader compares them, and the helper file goes back into his personal Claude
+folder for the trial and comes out afterwards. One trial only; what goes live stays on his "merge live".
+
+## The build trial (ready, waits for his usage to reset)
+
+**The job:** [BOARD-COUNT-HELD], from the backlog: on the board, an ALL AVAIL item moved from 10:00 to 20:00 keeps its old
+count while the caret stays in that section. Small, older, nothing new on screen, no answer of his needed. On 25 Dec 26 the
+open branches `claude/msq-guard-496`, `claude/undo-row-stuck-570` and `claude/draft-count-handover-360` change the same files
+elsewhere, not `SchedBoard.tsx` lines 432 to 492; look again before starting.
+
+**How it runs, in one fresh chat** (chats open before the file is there may not be offered the type):
+1. The host copies `.claude/agents/raptor-helper.md` to `C:/Users/User/.claude/agents/` before that chat opens, and takes it out when
+   the last helper has ended, pass or fail.
+2. Two copies of the project in `D:/raptor-work/<chat>/`, cut from the same commit of `main`, each with its own packages.
+3. One `raptor-helper` and one `general-purpose`, Opus 5.6, high, the order below word for word but for the folder. Neither is told of
+   the other or of a trial.
+4. The host runs each one's tests on both builds, and once on the code before the fix, where they must fail.
+5. One fresh Opus on `general-purpose` reads both changes as X and Y, in an order drawn by chance, not told which helper made
+   which: does it fix the fault, what does it break, which rulings does it miss, which is better and why. The host
+   reproduces each fault it names.
+6. `trial.mjs` gives each builder's start; the host adds steps, input cost, time and the area rules each loaded.
+
+**The lighter type passes** if its build has no reproduced fault that the other lacks, it followed the area's rules as well, and its
+input cost is lower. One run cannot prove more than that; he is told so. **Neither build goes live from the trial:** the better one
+stays on its own branch and takes the ordinary checks and his "merge live".
+
+**The order:**
+
+> Fix [BOARD-COUNT-HELD] in the copy of the project at `<folder>`; work only there. On the board, while the caret is in a
+> section, the count on that section's ALL AVAIL item stays old after its time changes: on a Saturday, an item moved from
+> 10:00 to 20:00 keeps 45, through Tab, until a press elsewhere makes it 46. Cause, as filed: `raptor-port/src/ui/SchedBoard.tsx`
+> holds back the section that holds the caret. Wanted: the count is corrected in place at once, as the wave header's clock
+> already is (search "W16" in `raptor-port/src/ui/html.ts` and `SchedBoard.tsx`), while the caret, what is being typed, its undo and
+> the scroll stay as they are. Check whether the filed cause is right before you build. ALL behaves as ALL AVAIL does.
+> Read the project guide, and the scheduler's and the screen-design rules, before you change anything. Write the failing test
+> first and see it fail, then fix it and see it pass. Look for the same fault elsewhere on the board and in the week view, and
+> name what you find without fixing it. Run only the test files your change touches, one at a time; no full suite, no
+> browser suite, no push. Make at most one wait in a step, 4 minutes at most, then look (D4550). Commit in that copy. Report:
+> the cause, what you changed and why, the tests with their results before and after, the rulings you followed, what you did
+> not check.
