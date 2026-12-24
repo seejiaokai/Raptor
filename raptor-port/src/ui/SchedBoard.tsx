@@ -21,7 +21,7 @@ import { daySnapOf, alColor, dayDiscardCount } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { versionFaceWarn } from '../engine/validate'
 import { isDraftVer, draftVerLabel } from '../engine/drafts'
-import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
+import { withDaySnap, withVersionFlags, refreshWaveReports, refreshCrowdCounts, planBannerUse, pvBannerText, pvNoBreak } from './html'
 import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, type PanelKids } from './dayswap'
 import { useSheetFocus, useEscClose, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
 import { wireBoardEscape } from './boardescape'
@@ -536,7 +536,15 @@ export function SchedBoard() {
        answer — the armed slot's day, else the day the week behind is scrolled to — and the board draws no day name, so
        Thursday's board listed Monday's crew: a man on leave Thursday showed free. An armed slot still wins. */
     set(rosterRef.current!, 'roster', paletteHTML(ARM && ARM.di >= 0 ? ARM.di : di, { head: false }))
-    if (caret) refreshWaveReports(boardRef.current)
+    if (caret) {
+      refreshWaveReports(boardRef.current)
+      /* …AND THE COUNT ON AN ALL AVAIL PUCK IN THE SECTION HE IS TYPING IN ([BOARD-COUNT-HELD], 25 Dec 26 — html.ts
+         refreshCrowdCounts): every other section was written above, count and all. The box he is in is held where it
+         stands, since "45" growing to "12 of 45 earn" can wrap a row above it. Not once the week, the day or the page has moved under
+         the caret: the section is then the old one's (the same test as `put`, above) */
+      const box = caret, sec = [...boardRef.current!.children].find(c => c.contains(box))
+      if (box.isConnected && panelKids.current.board?.nav === navGen()) holdingPlace(box, () => refreshCrowdCounts(sec))
+    }
     refreshHighlights()
     /* the gold dots, as on the edit week ([HIST-PHONE-HIDE], D345) — over the board wrap, where the bubble is wired */
     refreshHistDots(wrapRef.current)

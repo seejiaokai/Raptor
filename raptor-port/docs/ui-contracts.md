@@ -734,6 +734,13 @@ and marks inside that section. Inside the held block the wave header's In-time /
 text nodes only, no new markup (`html.ts refreshWaveReports`; `waveHeadTail` is the one body for the builder and the
 refresh). **The board's wave header carries no clock since 16 Oct 26** (owner D947 — "In-time / Rally 09:40 · 4 ac"
 removed from every wave; the report times are in the lines under it) — only a small grey "(prev day)" beside the title where the wave's in-time / rally falls on the evening before (D949 Q1, 17 Oct 26 — `html.ts sbPrevDay`, put in or taken out by the same refresh, an element beside the title, never near the caret). `dayswap.ts holdingPlace` keeps the box he is typing in where it was on screen.
+**On the board the count on an ALL / ALL AVAIL puck in the held section is corrected in place too** (25 Dec 26,
+`[BOARD-COUNT-HELD]`; D27, D37): on a Saturday an item moved from 10:00 to 20:00 kept the number free at 10:00, through
+Tab, until a press elsewhere. `html.ts refreshCrowdCounts` asks the count's one body (`oilSeatDeco`) again for every count
+in that section and writes its words, title and classes on the node that is there, with the same puck's green OIL edge and
+title, the other half of the one answer; no element is replaced. A count drawn from an older version is never touched.
+The week's held block is not corrected this way: its count still waits for the caret to leave. Pin:
+`ui/board-heldpanel.test.tsx`.
 **A save that opens a window stops the route:** `pops.ts windowOverSchedule()` — true from the moment a gesture asks for
 any window over the schedule — is asked straight after the route's blur, and the route declines while one is up; the
 four question sheets (OIL, upchit, "covers other days", "no medical document") take the keyboard when they open and

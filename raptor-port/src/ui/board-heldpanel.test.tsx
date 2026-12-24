@@ -11,11 +11,19 @@ import { beforeAll, beforeEach, afterAll, afterEach, describe, expect, it, vi } 
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
-import { initStore, notify, setSession } from '../state/store'
-import { histInit } from '../state/history'
+import { initStore, notify, setSession, undo } from '../state/store'
+import { histInit, HIST } from '../state/history'
 import { DAYS } from '../engine/data'
-import { INPUTS, inpId } from '../engine/inputs'
+import { INPUTS, DATES, inpId } from '../engine/inputs'
+import { HOOKS } from '../engine/hooks'
+import { availableFor } from '../leavewar/sync'
+import { labelToISO } from '../leavewar/absences'
+import { initStore as lwInitStore, setPeople } from '../leavewar/state/store'
+import { memoryBackend } from '../leavewar/state/storage'
+import { projectPeople } from '../leavewar/state/raptorRoster'
 import { SCHED } from '../engine/publish'
+import { ensureRowIds } from '../engine/rowids'
+import { validate } from '../engine/validate'
 import { DPREV, setPage, setBoardDay, PIOPEN } from '../state/view'
 import { openScheduler, closeScheduler } from './board'
 import { editingText } from './textedit'
@@ -143,6 +151,127 @@ describe('the Board, an input’s start changed in its own box: its Ground Progr
     await act(async () => { notify() }); await tick()   // the next paint, with nothing new saved
     expect(mine('str') !== held, 'the Personal Inputs section, left owed, is written again').toBe(true)
     expect(mine('str').value).toBe('09:00')
+  })
+})
+
+/* THE COUNT ON AN ALL AVAIL PUCK KEEPS UP IN THE SECTION THE CARET IS IN ([BOARD-COUNT-HELD], chat 591, 25 Dec 26 — found on
+   the walk of 23 Dec). On a Saturday an ALL AVAIL item moved from 10:00 to 20:00 went on reading the number of men free
+   at 10:00, through every Tab, until a press elsewhere: the count sits in the same section as the item's own time boxes,
+   and the section with the caret is not redrawn. The number is a fact the scheduler acts on (D27, D37), so it is
+   corrected in place, as the wave header's clock is (W16). The crowd here is the app's own (leavewar/sync.ts
+   availableFor), never a stub: at 10:00 bane has an item of his own and the demo Saturday's duty officer his desk; at
+   20:00 both are free. */
+describe('the Board, an ALL AVAIL item’s time changed: its count follows at once, the caret still in its row', () => {
+  const SAT = 5
+  /* the three answers the war's side gives the count, connected here as its own wiring does (leavewar/sync.ts) — this file
+     draws the scheduler alone */
+  const hooks = { earn: HOOKS.oilEarningDay, iso: HOOKS.oilDayISO, crowd: HOOKS.oilSentinel }
+  beforeEach(() => {
+    lwInitStore(memoryBackend()); setPeople(projectPeople())
+    HOOKS.oilEarningDay = di => di === SAT
+    HOOKS.oilDayISO = di => labelToISO(DATES[di]) || ''
+    HOOKS.oilSentinel = availableFor
+  })
+  afterEach(() => { HOOKS.oilEarningDay = hooks.earn; HOOKS.oilDayISO = hooks.iso; HOOKS.oilSentinel = hooks.crowd })
+  const at = (ri: number, f: string) => host.querySelector(`#sbBoard [data-bfld="gr:${SAT}.${ri}.${f}"]`) as HTMLInputElement
+  const seat = (ri: number) => host.querySelector(`#sbBoard [data-slot="g:${SAT}.${ri}"]`) as HTMLElement
+  const count = (ri: number) => seat(ri).querySelector('.oilcount') as HTMLElement
+  /* how many men the count says are behind the puck: "45", "All 47 earn", "12 of 45 earn" */
+  const men = (ri: number) => Number((count(ri).textContent!.match(/[0-9]+/g) || []).pop())
+  /* …and how many there are, asked of the app's own reader */
+  const free = (from: number, to: number) => availableFor('2026-07-18', [from * 60, to * 60], DAYS[SAT])
+  /* a box typed and left by Tab — the caret goes on to the next box of the row */
+  const type = async (ri: number, f: string, v: string) => {
+    const box = at(ri, f)
+    await focus(box); box.value = v
+    await act(async () => { box.dispatchEvent(new Event('change', { bubbles: true })) })
+    await tab(box); await tick()
+    expect(editingText(), 'the caret is in a box of the Board').toBe(true)
+    expect((document.activeElement as HTMLElement).closest('.sb-sec'), 'and in the same section').toBe(at(ri, f).closest('.sb-sec'))
+  }
+  async function saturday(who = 'allavail', rows?: any[]) {
+    INPUTS.length = 0
+    DAYS[SAT].ground = rows || [{ prog: 'SQN BRIEF', str: '10:00', end: '11:00', who }, { prog: 'GYM', str: '10:00', end: '10:30', who: 'bane' }]
+    ensureRowIds(DAYS)
+    await act(async () => { validate(); histInit(); openScheduler(SAT); notify() }); await tick()
+    expect(count(0), 'the Board draws the count (or this test proves nothing)').toBeTruthy()
+  }
+  /* what the count reads once nothing is held — the ordinary drawing, which the in-place one must equal */
+  const settled = async (ri: number) => {
+    await act(async () => { (document.activeElement as HTMLElement).blur() }); await tick()
+    expect(editingText()).toBe(false)
+    return seat(ri).outerHTML
+  }
+  for (const [who, name] of [['allavail', 'ALL AVAIL'], ['all', 'ALL']] as const)
+    it(`${name}: 10:00 moved to 20:00, by Tab — more men are free, and the count says so before the caret leaves`, async () => {
+      await saturday(who)
+      const ten = men(0)
+      expect(ten, 'the men free at 10:00').toBe(free(10, 11).length)
+      expect(free(10, 11), 'bane is not one of them').not.toContain('bane')
+      const box = at(0, 'rmks'), sec = box.closest('.sb-sec')
+      await type(0, 'str', '2000')
+      await type(0, 'end', '2100')
+      expect(DAYS[SAT].ground[0].str, 'saved').toBe('20:00')
+      expect(free(20, 21), 'bane is free at 20:00').toContain('bane')
+      expect(free(20, 21).length).toBeGreaterThan(ten)
+      expect(men(0), 'the count is the men free at 20:00').toBe(free(20, 21).length)
+      expect(count(0).title, 'and its words say the same number').toContain(String(free(20, 21).length))
+      expect(at(0, 'rmks') === box && box.closest('.sb-sec') === sec && box.isConnected, 'nothing was redrawn under the caret').toBe(true)
+      const now = seat(0).outerHTML
+      expect(await settled(0), 'exactly what the ordinary drawing gives once the caret has left').toBe(now)
+    })
+  it('another item in the section moved off that hour: the ALL AVAIL item beside it follows too', async () => {
+    await saturday()
+    const ten = men(0)
+    await type(1, 'str', '2000')
+    await type(1, 'end', '2030')
+    expect(men(0), 'bane’s own item moved away: he is free at 10:00 now').toBe(ten + 1)
+  })
+  it('what is being typed, and where the caret stands in it, is left alone', async () => {
+    await saturday()
+    await type(0, 'str', '2000'); await type(0, 'end', '2100')
+    const twenty = men(0)
+    expect(twenty).toBe(free(20, 21).length)
+    const box = at(0, 'rmks')
+    await focus(box); box.value = 'bring kit'; box.setSelectionRange(3, 5)
+    await act(async () => { DAYS[SAT].ground[1].str = '20:00'; DAYS[SAT].ground[1].end = '20:30'; validate(); notify() }); await tick()
+    expect(men(0), 'a change from elsewhere: he is busy at 20:00 now').toBe(twenty - 1)
+    expect(document.activeElement).toBe(box)
+    expect([box.value, box.selectionStart, box.selectionEnd]).toEqual(['bring kit', 3, 5])
+  })
+  it('the start cleared, then typed again: “?” with its reason, then the number', async () => {
+    await saturday()
+    const ten = count(0).textContent
+    await type(0, 'str', '')
+    expect(count(0).textContent).toBe('?')
+    expect(count(0).classList.contains('nostart')).toBe(true)
+    expect(count(0).title).toContain('No start time')
+    await type(0, 'str', '1000')
+    expect(count(0).textContent).toBe(ten)
+    expect(count(0).classList.contains('nostart')).toBe(false)
+  })
+  /* the puck's green edge is the other half of the same answer (html.ts oilSeatDeco): a count saying "all earn a full day"
+     beside an edge still saying half a day would be two answers on one puck */
+  it('the puck’s own OIL edge goes with its count: a half day made a full one', async () => {
+    await saturday('allavail', [{ prog: 'FAMILY DAY', str: '10:00', end: '11:00', who: 'allavail' }])
+    const was = seat(0).querySelector('.puck') as HTMLElement
+    expect(was.classList.contains('oilbar-ho'), 'a half day for everyone, or this test proves nothing').toBe(true)
+    await type(0, 'end', '2000')
+    expect(count(0).title).toContain('a full day')
+    expect(seat(0).querySelector('.puck'), 'the same puck, never a new one').toBe(was)
+    expect(was.classList.contains('oilbar-fo')).toBe(true)
+    expect(was.classList.contains('oilbar-ho')).toBe(false)
+    expect(was.title).toContain('a full day')
+  })
+  it('Undo with the caret still in the row: the count goes back with the time', async () => {
+    await saturday()
+    const ten = count(0).textContent
+    await type(0, 'str', '2000'); await type(0, 'end', '2100')
+    expect(count(0).textContent).not.toBe(ten)
+    await act(async () => { while (HIST.ix > 0) undo() }); await tick()   // every step, back to the day as it was opened
+    expect(DAYS[SAT].ground[0].str).toBe('10:00')
+    expect(editingText(), 'the caret is still on the Board').toBe(true)
+    expect(count(0).textContent).toBe(ten)
   })
 })
 

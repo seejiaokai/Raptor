@@ -1481,6 +1481,37 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
     if(want){ const label=head.firstElementChild, node=document.createTextNode(want); if(label)label.after(node); else head.prepend(node); }
   });
 }
+/* THE COUNT ON AN ALL / ALL AVAIL PUCK, CORRECTED IN PLACE ([BOARD-COUNT-HELD], 25 Dec 26 — the same hold as the wave
+   header's clock above). The count sits in the same section as the item's own time boxes, so an item moved from 10:00 to
+   20:00 went on showing who is free at 10:00 for as long as the caret stayed in the section. `block` is the section left
+   standing for the caret (SchedBoard.tsx). Every count in it is asked again of the one body that draws it
+   (oilSeatDeco), so the two cannot drift, and another item's count that the same change moved follows too. Its words,
+   its title and its own two classes are written on the node that is there; no element is replaced, so the box being
+   typed in, its selection and its undo are never touched. The puck's green edge and title go with it: they are the
+   other half of the one answer (§7.6), and a count reading "all earn a full day" beside an edge still at half a day would
+   contradict itself. Nothing else on the puck is written (highlights.ts hangs its own classes there). A count drawn
+   from an older version (data-oilver) is that version's and never changes. A seat that no longer has a count at all
+   (its row cancelled, or gone) is left for the redraw, which draws the rest of that row's change with it. */
+export function refreshCrowdCounts(block:ParentNode|null|undefined):void{
+  const chips=block?[...block.querySelectorAll<HTMLElement>('.oilcount[data-oilsent]')].filter(c=>!c.dataset.oilver):[];
+  if(!chips.length)return;   // the reads below build the day's evidence — only for a section that shows a count
+  const part=(html:string)=>{const t=document.createElement('template'); t.innerHTML=html; return t.content.firstElementChild as HTMLElement|null;};
+  const same=(live:HTMLElement,next:HTMLElement,cls:string[])=>{
+    cls.forEach(c=>live.classList.toggle(c,next.classList.contains(c)));
+    if(live.title!==next.title)live.title=next.title;
+  };
+  inputReadPass(()=>oilReadPass(()=>chips.forEach(chip=>{
+    const di=Number(chip.dataset.oilday), pk=chip.previousElementSibling as HTMLElement|null, id=pk&&pk.dataset.person;
+    if(!DAYS[di]||!pk||!id||!isSpecial(id))return;
+    withDrawDay(dayIso(String(CURWEEK),di),()=>{   // as dayHTML and boardHTML draw it
+      const deco=oilSeatDeco(di,id,'',chip.dataset.oilsent), next=part(deco.chip), face=part(puck(id,null,true,null,false,null,deco.oil));
+      if(!next||!face)return;
+      if(chip.textContent!==next.textContent)chip.textContent=next.textContent;
+      same(chip,next,['some','nostart']);
+      same(pk,face,['oilbar','oilbar-fo','oilbar-ho']);
+    });
+  })));
+}
 export function intimeLineHTML(t:any){
   const s=intimeFold(t), c=intimeClock(s);
   return c?`${esc(s.slice(0,c.at))}<b>${esc(s.slice(c.at,c.end))}</b>${esc(s.slice(c.end))}`:esc(s);}
