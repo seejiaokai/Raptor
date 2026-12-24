@@ -154,3 +154,6 @@ stays on its own branch and takes the ordinary checks and his "merge live".
 > browser suite, no push. Make at most one wait in a step, 4 minutes at most, then look (D4550). Commit in that copy. Report:
 > the cause, what you changed and why, the tests with their results before and after, the rulings you followed, what you did
 > not check.
+
+**Started 25 Dec 26, before the reset, on his word:** *"just start ill reset halfway"*, told the week stood at 98% and that the
+trial could be cut off partway. It runs in its own chat; its report goes to `D:/raptor-work/587/helper-start/build-trial-report.md`.
