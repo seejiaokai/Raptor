@@ -9,9 +9,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { stashDrop, stashPut } from '../../engine/weekstash'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { on, PID, signInAs, useMsqWorld } from '../../test-support/msq-world'
-import { notify } from '../../state/store'
+import { notify, writeInputs } from '../../state/store'
 import type { RequestRec } from '../engine'
-import { getState, openDates, recordsAt, setBidStates, setCell } from '../state/store'
+import { changeAbsenceById, getState, openDates, placeApproved, recordsAt, setBidStates, setCell } from '../state/store'
 import { leaveInputsAt } from '../sync'
 import { Matrix } from './Matrix'
 
@@ -154,6 +154,47 @@ describe('Approve and Refuse over a picked range say which days they left (D335,
     expect(leaveInputsAt(man(), THU).filter(r => r.lw)).toHaveLength(1)
     expect(has('bid-picker'), 'the window stays to say so').toBe(true)
     expect(el('shift-problem').textContent).toBe(drag)
+  })
+  /* (24 Dec 26: where NOTHING of the range was decided the window gave the first reason alone. He put the Friday right, pressed again, and
+     only then heard of the Monday) */
+  describe('nothing of the range decided, and more than one reason: every one is said, in the drag window’s words', () => {
+    const REASON = (day: string) => `Open his ${day} and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused`
+    /* "Dentist" (8 to 9) refused, "Bank" (10 to 11) approved beside it: refusing Bank is stopped (D4510) */
+    const stopped = (day: string) => {
+      const at = [{ personId: man(), date: day }], leave = (t: string) => leaveInputsAt(man(), day).find(r => r.remarks === t) as any
+      for (const [code, remarks, s, e] of [['*LL', 'Dentist', 480, 540], ['LL*', 'Bank', 600, 660]] as const) {
+        expect(placeApproved(at, code, { remarks }).approved).toBe(1)
+        expect(writeInputs(() => { const r = leave(remarks); delete r.half; r.s = s; r.e = e })).toBe(true)
+      }
+      expect(changeAbsenceById(man(), day, String(leave('Dentist').iid), 'refused')).toBeNull()
+    }
+    const both = (press: () => void) => {
+      render(<Matrix />); dragOver(THU, MON); click('sel-refuse'); const drag = el('sel-note').textContent!; cleanup()
+      render(<Matrix />); fireEvent.click(cell(THU)); pick(MON); press()
+      expect(has('bid-picker')).toBe(true)
+      return [drag, el('shift-problem').textContent!]
+    }
+    it('two days stopped by a refused bid each: both named', () => {
+      world(); stopped(FRI); stopped(MON)
+      const [drag, one] = both(() => click('decide-refuse'))
+      expect(one).toBe(`2 not changed: ${REASON('17 Jul')}. ${REASON('20 Jul')}. 3 skipped (no bid, or filed on the Inputs page).`)
+      expect(one).toBe(drag)
+    })
+    it('one day stopped so, the other in a week whose saved copy cannot be read: both said, never the week alone', () => {
+      world(); stopped(FRI); approved(MON, 'LL'); stashPut(BAD, '{"unreadable":true}')
+      for (const text of both(() => click('decide-refuse'))) { expect(text).toContain(REASON('17 Jul')); expect(text).toContain(said) }
+    })
+    it('every reason the unreadable week’s: the week’s own words, as before', () => {
+      world(); approved(MON, 'LL'); approved('2026-07-21', 'OL'); stashPut(BAD, '{"unreadable":true}')
+      render(<Matrix />); fireEvent.click(cell(FRI)); pick('2026-07-21'); click('decide-refuse')
+      const text = el('shift-problem').textContent!
+      expect(text).toContain(said); expect(text).not.toContain('not changed')
+    })
+    it('one reason alone: said by itself, as before', () => {
+      world(); stopped(FRI)
+      render(<Matrix />); fireEvent.click(cell(THU)); pick(FRI); click('decide-refuse')
+      expect(el('shift-problem').textContent).toBe(`${REASON('17 Jul')}.`)
+    })
   })
   it('every day of the range decided: nothing to say, and the window closes', () => {
     world()
