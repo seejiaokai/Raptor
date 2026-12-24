@@ -942,3 +942,494 @@ w5keys2 v1
 CHANGES list: chgwin front :: ⠿ Changes · week of 13/7 3 changes this week ✕ History on: Tap a gold dot on the schedule New to you 0 All changes 3 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Nothing new to you this week. ✓ Mark all as seen
 SAVED after reload: ["ap:0.0.prog=SODBmmm","dn:0.0=EP: ENGINE FIRE ON TAKE OFF"]
 
+== W4-5-efgh == lib v1 2026-12-24T23:02:56.152Z
+w45 v1
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  e first: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} INPUT IN FRONT
+  e day again: DAY IN FRONT
+  e RESULT: INPUT IN FRONT asked [] {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} ["Tue 21 Jul","New input · Jul 21*"]
+  e Escape: ["Tue 21 Jul"]
+  f before: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} ["Tue 21 Jul1090,96,1520,353","New input · Jul 21*1090,96,1520,840"]
+  f other day pressed: ["Wed 22 Jul*","New input · Jul 21"] {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} asked []
+  f + Input on the other day: asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"]
+  f Keep editing: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} same true ["Wed 22 Jul*","New input · Jul 21"] DAY IN FRONT keys BUTTON#icPopAdd "+ Input" caret=-/0
+  + Input in sight after: true null
+  f again: asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"]
+  f Discard and open: {"n":1,"title":"New input · Jul 22","type":"OL","rmk":""} INPUT IN FRONT ["Wed 22 Jul","New input · Jul 22*"]
+  its day picked: Jul 22
+  the day is wholly behind the input: pressed its date again
+  g1 state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  g line of the 21st brings: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} INPUT IN FRONT asked []
+  g line of the 22nd brings: {"n":1,"title":"Hunter · 22 Jul","type":"Meeting","rmk":"second one"} INPUT IN FRONT asked [] ["Tue 21 Jul","Hunter · 22 Jul*"]
+  g line of the 21st again: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} asked []
+  g with words typed, the 22nd asked for: asked ["This input has unsaved changes. Open Hunter’s input and lose them? Discard and open Keep editing"]
+  g Keep editing: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same true keys BODY "142TALONEdit ScheduleView-only" caret=-/0 bell list open false
+  g again: asked ["This input has unsaved changes. Open Hunter’s input and lose them? Discard and open Keep editing"]
+  g Discard and open: {"n":1,"title":"Hunter · 22 Jul","type":"Meeting","rmk":"second one"} INPUT IN FRONT ["Tue 21 Jul","Hunter · 22 Jul*"]
+  h tapped: [] page leavewar other sheet: ["bid-picker: Hunter Tue 21 Jul Auto-approve ✕ No manning row is amber or red LL Whole day “first one till 21 Jul” slip.png · change it on the Inputs page till 21 Jul Document Whole day AM PM Pick a range CSE OD Gr"]
+["button[bid-approve-tick] \"Auto-approve\" @897,650","button[bid-cancel] \"Cancel\" @1016,648","button \"slip.png\" @715,703","textarea#bid-remarks[bid-remarks] \"Remarks\" @501,737","input[bid-till] \"\" @849,746","button \"Document\" @928,737","button[portion-full] \"Whole day\" @501,773","button[portion-am] \"AM\" @592,773","button[portion-pm] \"PM\" @642,773","button[span-range] \"Pick a range\" @940,773","button[bid-file-CSE] \"CSE\" @501,808","button[bid-file-OD] \"OD\" @636,808","button[bid-oil] \"Grant OIL\" @771,808","button[bid-more] \"More\" @906,808"]
+SAVED after reload, Hunter's inputs: ["Hunter 21 Jul LL LATEfirst one till 21 JulBy Saber now ","Hunter 22 Jul 06:00–18:00 MEETING LATEsecond oneBy Saber now "]
+
+== W4-5-ac == lib v1 2026-12-24T23:02:56.160Z
+w45 v1
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  a state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,8,402,862","Hunter · 21 Jul 12,406,390,868"]
+  a RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys SPAN[idy-open] "Hunter, LL, All day, late, pla" caret=-/0
+  a Escape: asked [] | windows now ["Tue 21 Jul"]
+  a next Escape: windows now []
+  a-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,8,402,862","Hunter · 21 Jul 12,406,390,868"]
+  a-words RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys SPAN[idy-open] "Hunter, LL, All day, late, pla" caret=-/0
+  a-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Tue 21 Jul","Hunter · 21 Jul"]
+  a-words Discard: windows now ["Tue 21 Jul"]
+  a-words next Escape: windows now []
+  c state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,8,402,862","Hunter · 21 Jul 12,406,390,868"]
+  press #notifyBell: NOT IN SIGHT (BUTTON#.win-x) at 371,24
+  c: script error locator.boundingBox: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid^="bell-line-"]').filter({ hasText: '21 Jul' }).first()[22m
+
+  c-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,8,402,862","Hunter · 21 Jul 12,406,390,868"]
+  press #notifyBell: NOT IN SIGHT (BUTTON#.win-x) at 371,24
+  c-words: script error locator.boundingBox: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid^="bell-line-"]').filter({ hasText: '21 Jul' }).first()[22m
+
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== W4-5-abcd == lib v1 2026-12-24T23:02:56.164Z
+w45 v1
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  the day is wholly behind the input: pressed its date again
+  a state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  a RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys SPAN[idy-open] "Hunter, LL, All day, late, pla" caret=-/0
+  a Escape: asked [] | windows now ["Tue 21 Jul"]
+  a next Escape: windows now []
+  the day is wholly behind the input: pressed its date again
+  a-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  a-words RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys SPAN[idy-open] "Hunter, LL, All day, late, pla" caret=-/0
+  a-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Tue 21 Jul","Hunter · 21 Jul"]
+  a-words Discard: windows now ["Tue 21 Jul"]
+  a-words next Escape: windows now []
+  the day is wholly behind the input: pressed its date again
+  b state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  with the List shown: ["Hunter · 21 Jul*"]
+  b RESULT: input window; no day window | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  b Escape: asked [] | windows now []
+  b next Escape: windows now []
+  the day is wholly behind the input: pressed its date again
+  b-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  with the List shown: ["Hunter · 21 Jul*"]
+  b-words RESULT: input window; no day window | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  b-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Hunter · 21 Jul"]
+  b-words Discard: windows now []
+  b-words next Escape: windows now []
+  the day is wholly behind the input: pressed its date again
+  c state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  c RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  c Escape: asked [] | windows now ["Tue 21 Jul"]
+  c next Escape: windows now []
+  the day is wholly behind the input: pressed its date again
+  c-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  c-words RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  c-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Tue 21 Jul","Hunter · 21 Jul"]
+  c-words Discard: windows now ["Tue 21 Jul"]
+  c-words next Escape: windows now []
+  the day is wholly behind the input: pressed its date again
+  d state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  clip: ["<button type=\"button\" class=\"icard-doc\" data-testid=\"idy-doc\" title=\"View the document\" aria-label=\"View the document\"><svg class=\"btnglyph\" viewBox=\"0 0 24 24\""]
+  viewer: Hunter · LL · Jul 21 [{"id":"win-inputsday","t":"Tue 21 Jul","front":true,"z":"412","at":[1090,96,1520,353]},{"id":"win-inputedit","t":"Hunter · 21 Jul","front":false,"z":"411","at":[1090,96,1520,840]},{"id":"docViewPop","t":"Hunter · LL · Jul 21","front":false,"z":"460","at":[0,57,1536,864]}]
+  d RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BUTTON[idy-doc] "View the document" caret=-/0
+  d Escape: asked [] | windows now ["Tue 21 Jul"]
+  d next Escape: windows now []
+  the day is wholly behind the input: pressed its date again
+  d-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 1090,96,1520,353","Hunter · 21 Jul 1090,96,1520,840"]
+  clip: ["<button type=\"button\" class=\"icard-doc\" data-testid=\"idy-doc\" title=\"View the document\" aria-label=\"View the document\"><svg class=\"btnglyph\" viewBox=\"0 0 24 24\""]
+  viewer: Hunter · LL · Jul 21 [{"id":"win-inputsday","t":"Tue 21 Jul","front":true,"z":"412","at":[1090,96,1520,353]},{"id":"win-inputedit","t":"Hunter · 21 Jul","front":false,"z":"411","at":[1090,96,1520,840]},{"id":"docViewPop","t":"Hunter · LL · Jul 21","front":false,"z":"460","at":[0,57,1536,864]}]
+  d-words RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BUTTON[idy-doc] "View the document" caret=-/0
+  d-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Tue 21 Jul","Hunter · 21 Jul"]
+  d-words Discard: windows now ["Tue 21 Jul"]
+  d-words next Escape: windows now []
+SAVED after reload, Hunter's inputs: ["Hunter 21 Jul LL LATEfirst one till 21 JulBy Saber now ","Hunter 22 Jul 06:00–18:00 MEETING LATEsecond oneBy Saber now "]
+
+== W4-5-h == lib v1 2026-12-24T23:04:49.748Z
+w45b v1
+  the day opens with its top at 96
+  drawn down, its top at 310
+  after one tap on its title: top at 310
+  after one tap on its blank-inside: top at 310
+  press [data-testid="win-inputsday"] [data-testid="idy-open"][aria-label^="Hunter"]: NOT FOUND
+  input opened over it; day top 310 input top null
+  day still showing at [980,326,"win-ttl"]
+  day pressed to the front: its top 310 input top null
+  h the day: <div class="bidsheet-row"><span class="note bp-wide bp-heldline" data-testid="bid-heldday"><span class="leg-box dl-box" aria-hidden="true"><span class="c k-ll s-a whole">LL</span></span><span>Whole day</span><span class="bp-heldwords">“first one till 21 Jul”</span><button type="button" class="docchip"><span class="docname">slip.png</span></button><span>· change it on the Inputs page</span></span></div>
+  windows ["bid-picker Hunter Tue 21 Jul Auto-app"]
+  h its file pressed: ["bid-picker Hunter Tue 21 Jul Auto-app","docViewPop Hunter · LL · Jul 21 ✕ loc"]
+  press #docViewEdit: NOT FOUND
+  h Edit input: ["bid-picker Hunter Tue 21 Jul Auto-app","docViewPop Hunter · LL · Jul 21 ✕ loc"] page leavewar
+
+== W4-5-h == lib v1 2026-12-24T23:04:49.745Z
+w45b v1
+  the day opens with its top at 8
+  drawn down, its top at 285
+  after one tap on its title: top at 8
+  after one tap on its blank-inside: top at 285
+  input opened over it; day top 285 input top 12
+  day still showing at [90,301.171875,"win-bar"]
+  day pressed to the front: its top 8 input top 496
+  h the day: <div class="bidsheet-row"><span class="note bp-wide bp-heldline" data-testid="bid-heldday"><span class="leg-box dl-box" aria-hidden="true"><span class="c k-ll s-a whole">LL</span></span><span>Whole day</span><span class="bp-heldwords">“first one till 21 Jul”</span><button type="button" class="docchip"><span class="docname">slip.png</span></button><span>· change it on the Inputs page</span></span></div>
+  windows ["bid-picker Hunter Tue 21 Jul Auto-app"]
+  h its file pressed: ["bid-picker Hunter Tue 21 Jul Auto-app","docViewPop Hunter · LL · Jul 21 ✕ loc"]
+  press #docViewEdit: NOT FOUND
+  h Edit input: ["bid-picker Hunter Tue 21 Jul Auto-app","docViewPop Hunter · LL · Jul 21 ✕ loc"] page leavewar
+
+== W4-5-h2 == lib v1 2026-12-24T23:06:29.703Z
+w45h v1
+  filed CSE 2026-07-23: true
+  filed LL 2026-07-24: true
+  2026-07-23 cell CSE {}
+  opened: ["bid-picker \"Hunter Thu 23 Jul Auto-approve ✕ No manning row is amber or red CSE 06:00–18:00 · change it on the Inputs page till 23 Jul Document Whole day AM PM Pick a range\""] page leavewar
+  buttons: ["bid-approve-tick|Auto-approve","bid-cancel|Cancel","|Attach the supporting document (photo or","portion-full|Whole day","portion-am|AM","portion-pm|PM","span-range|Pick a range","bid-LL|local leave","bid-OL|overseas leave","bid-OIL|off in lieu","bid-CCL|child care leave","bid-FCL|family care leave","bid-PL|paternity leave","bid-EL|embarkation leave","bid-CL|compassionate leave","bid-file-CSE|Course: filed at once, as on the Inputs ","bid-file-OD|Overseas duty: filed at once, as on the ","bid-oil|Grant OIL — a day or half a day off in l","bid-more|More"]
+  2026-07-24 cell LL {}
+  opened: ["bid-picker \"Hunter Fri 24 Jul Auto-approve ✕ No manning row turns amber or red till 24 Jul Document PM The morning is LL, filed on the Inputs page — change that there. Pick\""] page leavewar
+  buttons: ["bid-approve-tick|Auto-approve","bid-cancel|Cancel","|Attach the supporting document (photo or","portion-pm|PM","span-range|Pick a range","bid-LL|local leave","bid-OL|overseas leave","bid-OIL|off in lieu","bid-CCL|child care leave","bid-FCL|family care leave","bid-PL|paternity leave","bid-EL|embarkation leave","bid-CL|compassionate leave","bid-file-CSE|Course: filed at once, as on the Inputs ","bid-file-OD|Overseas duty: filed at once, as on the ","bid-oil|Grant OIL — a day or half a day off in l","bid-more|More"]
+
+== W4-5-h2 == lib v1 2026-12-24T23:06:29.703Z
+w45h v1
+  filed CSE 2026-07-23: true
+  filed LL 2026-07-24: true
+  2026-07-23 cell CSE {}
+  opened: ["bid-picker \"Hunter Thu 23 Jul Auto-approve ✕ No manning row is amber or red CSE 06:00–18:00 · change it on the Inputs page till 23 Jul Document Whole day AM PM Pick a range\""] page leavewar
+  buttons: ["bid-approve-tick|Auto-approve","bid-cancel|Cancel","|Attach the supporting document (photo or","portion-full|Whole day","portion-am|AM","portion-pm|PM","span-range|Pick a range","bid-LL|local leave","bid-OL|overseas leave","bid-OIL|off in lieu","bid-CCL|child care leave","bid-FCL|family care leave","bid-PL|paternity leave","bid-EL|embarkation leave","bid-CL|compassionate leave","bid-file-CSE|Course: filed at once, as on the Inputs ","bid-file-OD|Overseas duty: filed at once, as on the ","bid-oil|Grant OIL — a day or half a day off in l","bid-more|More"]
+  2026-07-24 cell LL {}
+  opened: ["bid-picker \"Hunter Fri 24 Jul Auto-approve ✕ No manning row turns amber or red till 24 Jul Document PM The morning is LL, filed on the Inputs page — change that there. Pick\""] page leavewar
+  buttons: ["bid-approve-tick|Auto-approve","bid-cancel|Cancel","|Attach the supporting document (photo or","portion-pm|PM","span-range|Pick a range","bid-LL|local leave","bid-OL|overseas leave","bid-OIL|off in lieu","bid-CCL|child care leave","bid-FCL|family care leave","bid-PL|paternity leave","bid-EL|embarkation leave","bid-CL|compassionate leave","bid-file-CSE|Course: filed at once, as on the Inputs ","bid-file-OD|Overseas duty: filed at once, as on the ","bid-oil|Grant OIL — a day or half a day off in l","bid-more|More"]
+
+== W4-5-defg == lib v1 2026-12-24T23:06:29.704Z
+w45 v2
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  d state: INPUT IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul 0,285,402,862","New input · Jul 21* 12,406,390,868"]
+  clip: ["<button type=\"button\" class=\"icard-doc\" data-testid=\"idy-doc\" title=\"View the document\" aria-label=\"View the document\"><svg class=\"btnglyph\" viewBox=\"0 0 24 24\""]
+  press [data-testid="win-inputsday"] [data-popiid] button[aria-label*="ocument"], [data-testid="win-inputsday"] .docclip, [data-testid="win-inputsday"] [data-testid="idy-doc"]: NOT IN SIGHT (BUTTON#.pp-sw) at 325,501
+  viewer:  [{"id":"win-inputsday","t":"Tue 21 Jul","front":false,"z":"411","at":[0,285,402,862]},{"id":"win-inputedit","t":"New input · Jul 21","front":true,"z":"412","at":[12,406,390,868]}]
+  press #docViewEdit: NOT FOUND
+  d RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} same as before: false | windows ["Tue 21 Jul","New input · Jul 21*"] | keys BUTTON#icPopAdd "+ Input" caret=-/0
+  d Escape: asked [] | windows now ["Tue 21 Jul"]
+  d next Escape: windows now []
+  d-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,406,390,868"]
+  clip: ["<button type=\"button\" class=\"icard-doc\" data-testid=\"idy-doc\" title=\"View the document\" aria-label=\"View the document\"><svg class=\"btnglyph\" viewBox=\"0 0 24 24\""]
+  viewer:  [{"id":"win-inputsday","t":"Tue 21 Jul","front":true,"z":"412","at":[0,285,402,862]},{"id":"win-inputedit","t":"Hunter · 21 Jul","front":false,"z":"411","at":[12,406,390,868]}]
+  press #docViewEdit: NOT FOUND
+  d-words RESULT: DAY IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul*","Hunter · 21 Jul"] | keys BUTTON#icPopAdd "+ Input" caret=-/0
+  d-words Escape: asked [] | windows now ["Hunter · 21 Jul"]
+  d-words next Escape: windows now ["Hunter · 21 Jul"]
+  e first: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} INPUT IN FRONT
+  e day again: INPUT IN FRONT
+  e RESULT: INPUT IN FRONT asked [] {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} ["Tue 21 Jul","New input · Jul 21*"]
+  e Escape: ["Tue 21 Jul"]
+  f before: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} ["Tue 21 Jul0,285,402,862","New input · Jul 21*12,536,390,868"]
+  press #inpCal [data-icday="2026-07-22"]: NOT IN SIGHT (DIV#.airpop-body inped-body) at 146,668
+  f other day pressed: ["Tue 21 Jul","New input · Jul 21*"] {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} asked []
+  f + Input on the other day: asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"]
+  f Keep editing: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} same true ["Tue 21 Jul*","New input · Jul 21"] DAY IN FRONT keys BUTTON#icPopAdd "+ Input" caret=-/0
+  + Input in sight after: true null
+  f again: asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"]
+  f Discard and open: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} INPUT IN FRONT ["Tue 21 Jul","New input · Jul 21*"]
+  its day picked: Jul 21
+  g1 state: INPUT IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul 0,285,402,862","New input · Jul 21* 12,406,390,868"]
+  g line of the 21st brings: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} INPUT IN FRONT asked []
+  g line of the 22nd brings: {"n":1,"title":"Hunter · 22 Jul","type":"Meeting","rmk":"second one"} INPUT IN FRONT asked [] ["Tue 21 Jul","Hunter · 22 Jul*"]
+  g line of the 21st again: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} asked []
+  g with words typed, the 22nd asked for: asked ["This input has unsaved changes. Open Hunter’s input and lose them? Discard and open Keep editing"]
+  g Keep editing: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same true keys BODY "142TALONEdit ScheduleView-only" caret=-/0 bell list open false
+  g again: asked ["This input has unsaved changes. Open Hunter’s input and lose them? Discard and open Keep editing"]
+  g Discard and open: {"n":1,"title":"Hunter · 22 Jul","type":"Meeting","rmk":"second one"} INPUT IN FRONT ["Tue 21 Jul","Hunter · 22 Jul*"]
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== W4-5-abc == lib v1 2026-12-24T23:06:29.704Z
+w45 v2
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  a state: INPUT IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul 0,285,402,862","New input · Jul 21* 12,406,390,868"]
+  press [data-testid="win-inputsday"] [data-testid="idy-open"][aria-label^="Hunter"]: NOT IN SIGHT (SELECT#inpEditPerson.) at 49,500
+  a RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} same as before: false | windows ["Tue 21 Jul","New input · Jul 21*"] | keys BUTTON#icPopAdd "+ Input" caret=-/0
+  a Escape: asked [] | windows now ["Tue 21 Jul"]
+  a next Escape: windows now []
+  a-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,406,390,868"]
+  press [data-testid="win-inputsday"] [data-testid="idy-open"][aria-label^="Hunter"]: NOT IN SIGHT (SPAN#.askcard-btns) at 49,500
+  a-words RESULT: DAY IN FRONT | asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul*","Hunter · 21 Jul"] | keys BUTTON[inped-swap-stay] "Keep editing" caret=-/0
+  a-words Escape: asked [] | windows now ["Tue 21 Jul","Hunter · 21 Jul"]
+  a-words next Escape: windows now ["Hunter · 21 Jul"]
+  b state: INPUT IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul 0,285,402,862","New input · Jul 21* 12,406,390,868"]
+  with the List shown: ["New input · Jul 21*"]
+  press #inList .icard:has-text("Hunter"):has-text("LL") .icard-open: NOT IN SIGHT (DIV#.airpop-body inped-body) at 48,668
+  b: script error page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:43)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+  b-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,406,390,868"]
+  with the List shown: ["Tue 21 Jul*","Hunter · 21 Jul"]
+  press #inList .icard:has-text("Hunter"):has-text("LL") .icard-open: NOT FOUND
+  press #inList .icard:has-text("Hunter"):has-text("LL") .icard-open: NOT FOUND
+  b-words RESULT: DAY IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul*","Hunter · 21 Jul"] | keys BUTTON#icPopAdd "+ Input" caret=-/0
+  b-words Escape: asked [] | windows now ["Hunter · 21 Jul"]
+  b-words next Escape: windows now ["Hunter · 21 Jul"]
+  c state: INPUT IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul 0,285,402,862","New input · Jul 21* 12,406,390,868"]
+  c RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  c Escape: asked [] | windows now ["Tue 21 Jul"]
+  c next Escape: windows now []
+  c-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,406,390,868"]
+  c-words: script error locator.boundingBox: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid^="bell-line-"]').filter({ hasText: '21 Jul' }).first()[22m
+
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== W4-5-be == lib v1 2026-12-24T23:08:53.466Z
+w45 v3
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  the day pressed on its blank part at [200,576.0625]
+  b state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  with the List shown: ["Hunter · 21 Jul*"]
+  b RESULT: input window; no day window | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  b Escape: asked [] | windows now []
+  b next Escape: windows now []
+  press #inCalBtn: NOT IN SIGHT (off screen) at 263,-229
+  press #inpCal [data-icday="2026-07-21"]: NOT FOUND
+  b-words: script error page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:43)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+  press #inpCal [data-icday="2026-07-21"]: NOT FOUND
+  e: script error page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:43)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== W4-5-d == lib v1 2026-12-24T23:08:53.538Z
+w45 v3
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  the day pressed on its blank part at [200,576.0625]
+  d state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  clip: ["<button type=\"button\" class=\"icard-doc\" data-testid=\"idy-doc\" title=\"View the document\" aria-label=\"View the document\"><svg class=\"btnglyph\" viewBox=\"0 0 24 24\""]
+  viewer: Hunter · LL · Jul 21 [{"id":"win-inputsday","t":"Tue 21 Jul","front":true,"z":"412","at":[0,285,402,862]},{"id":"win-inputedit","t":"Hunter · 21 Jul","front":false,"z":"411","at":[12,656,390,868]},{"id":"docViewPop","t":"Hunter · LL · Jul 21","front":false,"z":"460","at":[0,49,402,874]}]
+  d RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BUTTON[idy-doc] "View the document" caret=-/0
+  d Escape: asked [] | windows now ["Tue 21 Jul"]
+  d next Escape: windows now []
+  the day pressed on its blank part at [200,576.0625]
+  d-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  clip: ["<button type=\"button\" class=\"icard-doc\" data-testid=\"idy-doc\" title=\"View the document\" aria-label=\"View the document\"><svg class=\"btnglyph\" viewBox=\"0 0 24 24\""]
+  viewer: Hunter · LL · Jul 21 [{"id":"win-inputsday","t":"Tue 21 Jul","front":true,"z":"412","at":[0,285,402,862]},{"id":"win-inputedit","t":"Hunter · 21 Jul","front":false,"z":"411","at":[12,656,390,868]},{"id":"docViewPop","t":"Hunter · LL · Jul 21","front":false,"z":"460","at":[0,49,402,874]}]
+  d-words RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BUTTON[idy-doc] "View the document" caret=-/0
+  d-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Tue 21 Jul","Hunter · 21 Jul"]
+  d-words Discard: windows now ["Tue 21 Jul"]
+  d-words next Escape: windows now []
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== W4-5-fg == lib v1 2026-12-24T23:08:53.460Z
+w45 v3
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  f before: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} ["Tue 21 Jul0,285,402,862","New input · Jul 21*12,696,390,868"]
+  press #inpCal [data-icday="2026-07-22"]: NOT IN SIGHT (DIV#.sd-list) at 146,668
+  f other day pressed: ["Tue 21 Jul","New input · Jul 21*"] {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} asked []
+  f + Input on the other day: asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"]
+  f Keep editing: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} same true ["Tue 21 Jul*","New input · Jul 21"] DAY IN FRONT keys BUTTON#icPopAdd "+ Input" caret=-/0
+  + Input in sight after: true null
+  f again: asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"]
+  f Discard and open: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} INPUT IN FRONT ["Tue 21 Jul","New input · Jul 21*"]
+  its day picked: Jul 21
+  the day pressed on its blank part at [200,576.0625]
+  g1 state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  g line of the 21st brings: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} INPUT IN FRONT asked []
+  g line of the 22nd brings: {"n":1,"title":"Hunter · 22 Jul","type":"Meeting","rmk":"second one"} INPUT IN FRONT asked [] ["Tue 21 Jul","Hunter · 22 Jul*"]
+  g line of the 21st again: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} asked []
+  g with words typed, the 22nd asked for: asked ["This input has unsaved changes. Open Hunter’s input and lose them? Discard and open Keep editing"]
+  g Keep editing: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same true keys BODY "142TALONEdit ScheduleView-only" caret=-/0 bell list open false
+  g again: asked ["This input has unsaved changes. Open Hunter’s input and lose them? Discard and open Keep editing"]
+  g Discard and open: {"n":1,"title":"Hunter · 22 Jul","type":"Meeting","rmk":"second one"} INPUT IN FRONT ["Tue 21 Jul","Hunter · 22 Jul*"]
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== W4-5-ac == lib v1 2026-12-24T23:08:53.522Z
+w45 v3
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  the day pressed on its blank part at [200,576.0625]
+  a state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  a RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys SPAN[idy-open] "Hunter, LL, All day, late, pla" caret=-/0
+  a Escape: asked [] | windows now ["Tue 21 Jul"]
+  a next Escape: windows now []
+  the day pressed on its blank part at [200,576.0625]
+  a-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  a-words RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys SPAN[idy-open] "Hunter, LL, All day, late, pla" caret=-/0
+  a-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Tue 21 Jul","Hunter · 21 Jul"]
+  a-words Discard: windows now ["Tue 21 Jul"]
+  a-words next Escape: windows now []
+  the day pressed on its blank part at [200,576.0625]
+  c state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  c RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  c Escape: asked [] | windows now ["Tue 21 Jul"]
+  c next Escape: windows now []
+  the day pressed on its blank part at [200,576.0625]
+  c-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  c-words RESULT: INPUT IN FRONT | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Tue 21 Jul","Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  c-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Tue 21 Jul","Hunter · 21 Jul"]
+  c-words Discard: windows now ["Tue 21 Jul"]
+  c-words next Escape: windows now []
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== W4-5-g == lib v1 2026-12-24T23:10:54.879Z
+w45 v4
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  the day pressed on its blank part at [200,576.0625]
+  g1 state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  g line of the 21st brings: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} INPUT IN FRONT asked []
+  g line of the 22nd brings: {"n":1,"title":"Hunter · 22 Jul","type":"Meeting","rmk":"second one"} INPUT IN FRONT asked [] ["Tue 21 Jul","Hunter · 22 Jul*"]
+  g line of the 21st again: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} asked []
+  g with words typed, the 22nd asked for: asked ["This input has unsaved changes. Open Hunter’s input and lose them? Discard and open Keep editing"]
+  g Keep editing: {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same true keys BODY "142TALONEdit ScheduleView-only" caret=-/0 bell list open false
+  g again: asked ["This input has unsaved changes. Open Hunter’s input and lose them? Discard and open Keep editing"]
+  g Discard and open: {"n":1,"title":"Hunter · 22 Jul","type":"Meeting","rmk":"second one"} INPUT IN FRONT ["Tue 21 Jul","Hunter · 22 Jul*"]
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== S2b-X-input == lib v1 2026-12-24T23:10:54.871Z
+s2bx v1
+chip: Open for bidding 15 Jul – 31 Jul
+  inputs at the start 12
+  4 end before start: {"title":"New input · Jul 21","person":"bane","type":"Meeting","start":"14:00","end":"09:00","rmk":"Back to front"}
+  asked ["Discard what you typed? New input, Jul 21 Discard Keep editing"]
+  4 kept: {"title":"New input · Jul 21","person":"bane","type":"Meeting","start":"14:00","end":"09:00","rmk":"Back to front"} same true squadron Squadron 142 keys INPUT#inpEditEnd "End time" caret=-/5
+  4 Add pressed: window null says []
+  4 SAVED after reload: inputs 13 ["Ranger 21 Jul 14:00–09:00 MEETING LATEBack to frontBy Saber now "]
+  5 typed 250 letters; the box holds 200
+  asked ["Discard what you typed? New input, Jul 22 Discard Keep editing"]
+  5 kept: same true squadron Squadron 142 keys INPUT#inpEditEnd "End time" caret=-/5
+  5 Add: window false asked []
+  5 SAVED after reload in Squadron 142 inputs 14 ["Ranger 22 Jul 13:00–14:30 MEETING LATELong note Long note Long note Long note Long note Long note Long note Long note Lo"]
+  5 opened again: {"title":"Ranger · 22 Jul","person":"bane","type":"Meeting","start":"13:00","end":"14:30","rmk":"199 letters, as typed: false"}
+  6 remark emptied: asked ["Discard what you typed? Ranger, 22 Jul Discard Keep editing"]
+  6 kept: same true box "" keys INPUT#inpEditRmk "Remarks" caret=0/0
+  6 Discard: in Squadron 149 window null
+  6 in 149 the words are there: false inputs 1
+  6 SAVED after reload in Squadron 142 ["Ranger 22 Jul 13:00–14:30 MEETING LATELong note Long note Long note Long note Long note Long note Long note Long note Lo"]
+
+== S2b-X-day == lib v1 2026-12-24T23:10:54.871Z
+s2bx v1
+chip: Open for bidding 15 Jul – 31 Jul
+  1 box emptied, tick and AM changed: {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":false,"on":["AM"]}
+  asked ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing"]
+  1 kept: {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":false,"on":["AM"]} same true keys TEXTAREA#bid-remarks[bid-remarks] "Remarks" caret=0/0
+  1 window gone: true
+  1-emptied SAVED after reload, squadron Squadron 142: war 20–23 Jul {}
+  1 the bid sheet afresh:
+   {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":true,"on":["Whole day"]}
+  2 typed 250 letters; the box holds 200 till false
+  pressed another man's day: null
+  asked []
+  press [data-testid="discard-stay"]: NOT FOUND
+  2 kept: whose day Ranger Tue 21 Jul same true keys INPUT[bid-till] "" caret=-/2
+  2-LL SAVED after reload, squadron Squadron 142: war 20–23 Jul {"Ranger 21":"LL"}
+  2 the day afresh: {"text":"Ranger Tue 21 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 21 Jul Document Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯","box":199,"till":false}
+  3 Ctrl+Z while asked: still asked ["Discard what you typed? Ranger, Thu 23 Jul Discard Keep editing"] Undo ready false
+  3 Keep editing tapped twice fast: {"who":"Ranger","when":"Thu 23 Jul","rmk":"Two taps","till":false,"on":["Whole day"]} same true asked []
+  3 Discard tapped twice fast: window null anything else open []
+  3-double SAVED after reload, squadron Squadron 142: war 20–23 Jul {"Ranger 21":"LL"}
+
+== W4-5-bef == lib v1 2026-12-24T23:10:54.875Z
+w45 v4
+  filed LL for Hunter on 2026-07-21: window gone true
+  filed Meeting for Hunter on 2026-07-22: window gone true
+  the day pressed on its blank part at [200,576.0625]
+  b state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  with the List shown: ["Hunter · 21 Jul*"]
+  b RESULT: input window; no day window | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one"} same as before: true | windows ["Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  b Escape: asked [] | windows now []
+  b next Escape: windows now []
+  the day pressed on its blank part at [200,576.0625]
+  b-words state: DAY IN FRONT | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} | windows ["Tue 21 Jul* 0,285,402,862","Hunter · 21 Jul 12,656,390,868"]
+  with the List shown: ["Hunter · 21 Jul*"]
+  b-words RESULT: input window; no day window | asked [] | input {"n":1,"title":"Hunter · 21 Jul","type":"LL","rmk":"first one plus"} same as before: true | windows ["Hunter · 21 Jul*"] | keys BODY "142TALONEdit ScheduleView-only" caret=-/0
+  b-words Escape: asked ["This input has unsaved changes. Close it and lose them? Discard and close Keep editing"] | windows now ["Hunter · 21 Jul"]
+  b-words Discard: windows now []
+  b-words next Escape: windows now []
+  e first: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} INPUT IN FRONT
+  e day again: DAY IN FRONT
+  e RESULT: INPUT IN FRONT asked [] {"n":1,"title":"New input · Jul 21","type":"OL","rmk":""} ["Tue 21 Jul","New input · Jul 21*"]
+  e Escape: ["Tue 21 Jul"]
+  f before: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} ["Tue 21 Jul0,285,402,862","New input · Jul 21*12,696,390,868"]
+  f other day pressed: ["Fri 3 Jul*","New input · Jul 21"] {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} asked []
+  f + Input on the other day: asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"]
+  f Keep editing: {"n":1,"title":"New input · Jul 21","type":"OL","rmk":"typed for the 21st"} same true ["Fri 3 Jul*","New input · Jul 21"] DAY IN FRONT keys BUTTON#icPopAdd "+ Input" caret=-/0
+  + Input in sight after: true null
+  f again: asked ["This input has unsaved changes. Open a new input and lose them? Discard and open Keep editing"]
+  f Discard and open: {"n":1,"title":"New input · Jul 3","type":"OL","rmk":""} INPUT IN FRONT ["Fri 3 Jul","New input · Jul 3*"]
+  its day picked: Jul 3
+SAVED after reload, Hunter's inputs: ["LATE All day HunterLL first one By Saber","LATE 06:00–18:00 HunterMEETING second one By Saber"]
+
+== S2b-X-day == lib v1 2026-12-24T23:12:18.221Z
+s2bx v2
+chip: Open for bidding 15 Jul – 31 Jul
+  1 box emptied, tick and AM changed: {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":false,"on":["AM"]}
+  asked ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing"]
+  1 kept: {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":false,"on":["AM"]} same true keys TEXTAREA#bid-remarks[bid-remarks] "Remarks" caret=0/0
+  1 window gone: true
+  1-emptied SAVED after reload, squadron Squadron 142: war 20–23 Jul {}
+  1 the bid sheet afresh:
+   {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":true,"on":["Whole day"]}
+  2 typed 250 letters; the box holds 200 till false
+  pressed another man's day: [224.8203125,582,"cell-dice-2026-07-01"]
+  asked ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing"]
+  2 kept: whose day Ranger Tue 21 Jul same true keys INPUT[bid-till] "" caret=-/2
+  2-LL SAVED after reload, squadron Squadron 142: war 20–23 Jul {"Ranger 21":"LL"}
+  2 the day afresh: {"text":"Ranger Tue 21 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 21 Jul Document Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯","box":199,"till":false}
+  3 Ctrl+Z while asked: still asked ["Discard what you typed? Ranger, Thu 23 Jul Discard Keep editing"] Undo ready false
+  3 Keep editing tapped twice fast: {"who":"Ranger","when":"Thu 23 Jul","rmk":"Two taps","till":false,"on":["Whole day"]} same true asked []
+  3 Discard tapped twice fast: window null anything else open []
+  3-double SAVED after reload, squadron Squadron 142: war 20–23 Jul {"Ranger 21":"LL"}
+
+== S2b-X-input == lib v1 2026-12-24T23:12:18.223Z
+s2bx v2
+chip: Open 15 Jul – 31 Jul
+  inputs at the start 12
+  4 end before start: {"title":"New input · Jul 21","person":"bane","type":"Meeting","start":"14:00","end":"09:00","rmk":"Back to front"}
+  asked ["Discard what you typed? New input, Jul 21 Discard Keep editing"]
+  4 kept: {"title":"New input · Jul 21","person":"bane","type":"Meeting","start":"14:00","end":"09:00","rmk":"Back to front"} same true squadron Squadron 142 keys INPUT#inpEditEnd "End time" caret=-/5
+  4 Add pressed: window null says []
+  4 SAVED after reload: inputs 13 ["LATE 14:00–09:00 RangerMEETING Back to front By Saber"]
+  5 typed 250 letters; the box holds 200
+  asked ["Discard what you typed? New input, Jul 22 Discard Keep editing"]
+  5 kept: same true squadron Squadron 142 keys INPUT#inpEditEnd "End time" caret=-/5
+  5 Add: window false asked []
+  5 SAVED after reload in Squadron 142 inputs 14 ["LATE 13:00–14:30 RangerMEETING Long note Long note Long note Long note Long note Long note Long note Long note Long note"]
+  5 opened again: {"title":"Ranger · 22 Jul","person":"bane","type":"Meeting","start":"13:00","end":"14:30","rmk":"199 letters, as typed: false"}
+  6 remark emptied: asked ["Discard what you typed? Ranger, 22 Jul Discard Keep editing"]
+  6 kept: same true box "" keys INPUT#inpEditRmk "Remarks" caret=0/0
+  6 Discard: in Squadron 149 window null
+  6 in 149 the words are there: false inputs 1
+  6 SAVED after reload in Squadron 142 ["LATE 13:00–14:30 RangerMEETING Long note Long note Long note Long note Long note Long note Long note Long note Long note"]
+
+== S2b-X-day == lib v1 2026-12-24T23:12:18.174Z
+s2bx v2
+chip: Open 15 Jul – 31 Jul
+  1 box emptied, tick and AM changed: {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":false,"on":["AM"]}
+  asked ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing"]
+  1 kept: {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":false,"on":["AM"]} same true keys TEXTAREA#bid-remarks[bid-remarks] "Remarks" caret=0/0
+  1 window gone: true
+  1-emptied SAVED after reload, squadron Squadron 142: war 20–23 Jul {}
+  1 the bid sheet afresh:
+   {"who":"Ranger","when":"Tue 21 Jul","rmk":"","till":true,"on":["Whole day"]}
+  2 typed 250 letters; the box holds 200 till false
+  pressed another man's day: [120.8515625,342.609375,"cell-dice-2026-07-17"]
+  asked ["Discard what you typed? Ranger, Tue 21 Jul Discard Keep editing"]
+  2 kept: whose day Ranger Tue 21 Jul same true keys INPUT[bid-till] "" caret=-/2
+  2-LL SAVED after reload, squadron Squadron 142: war 20–23 Jul {"Ranger 21":"LL"}
+  2 the day afresh: {"text":"Ranger Tue 21 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 21 Jul Document Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯","box":199,"till":false}
+  3 Ctrl+Z while asked: still asked ["Discard what you typed? Ranger, Thu 23 Jul Discard Keep editing"] Undo ready false
+  3 Keep editing tapped twice fast: {"who":"Ranger","when":"Thu 23 Jul","rmk":"Two taps","till":false,"on":["Whole day"]} same true asked []
+  3 Discard tapped twice fast: window null anything else open []
+  3-double SAVED after reload, squadron Squadron 142: war 20–23 Jul {"Ranger 21":"LL"}
+
