@@ -44,12 +44,19 @@
 `.claude/agents/raptor-helper.md`. Its instructions cover the second point (open the first file of each area with Read)
 and touch the first (long output to a file).
 
-**Not tested yet.** Chat 587 could not start it: a chat's list of types did not pick up the new file, in the same turn or
-the next, though the docs say seconds. A fresh Claude run from the command line, its tools approved beforehand, was
-refused by auto mode ("Undermining Oversight"), and was not tried another way. The test is put to him as a chat he
-starts himself.
+**Not tested yet, and why.** Neither chat 587 nor the fresh chat 588 was offered it. A desktop chat in a copy reads helper
+types, skills, hooks and settings from the main folder on C, not from its copy; only `CLAUDE.md` and `.claude/rules/` come
+from the copy (https://code.claude.com/docs/en/worktrees, "What worktrees share with the main checkout"; read by chat 588
+and by a second helper). So a new type on a branch cannot be tried from that branch, and after the merge it reaches chats
+only once the main folder is brought up to date: 23 commits behind `main` on 25 Dec 26, none of them touching
+`.claude/settings.json`, hooks, agents or skills. A Claude run from the command line, its tools approved beforehand, was
+refused by auto mode ("Undermining Oversight") and not tried another way.
 
-## The test, for a fresh chat in this folder
+**Put to him 25 Dec 26:** may the file sit in his personal Claude folder, `C:/Users/User/.claude/agents/`, for the test only? Every
+new chat in all his projects is offered it until it is taken out. Report: `D:/raptor-work/587/helper-start/test-report.md`.
+From the docs, not tested: the thinking level given in the call beats the one in the file.
+
+## The test, once chats are offered the type
 
 1. **Tools.** One `raptor-helper` (Opus, high): its first-step size, by `D:/raptor-work/587/helper-start/trial.mjs <id>`; the
    rule files it sees; whether PowerShell, a background command stopped by TaskStop, Monitor, SendMessage, WebFetch and
