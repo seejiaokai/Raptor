@@ -4656,6 +4656,9 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     A date typed into a bid's remark ("Trip till 11 Feb") is told, for a bid keeps it; approving that bid cuts it out, as every
     leave's, and tells nothing. A bid somebody else re-types is told as changed, one line for each bid the new one came from,
     never as deleted (D1460).
+  - **A decision of the war is told of each leave by itself** (`warInputLines`; 24 Dec 26): what a record lost or gained is asked of it and
+    of the pieces it became, never of the man's leaves together. "Dentist" refused and "Bank" kept on one morning, in one press over
+    several days, once told nobody of that morning (D263, D4510).
   - **Every line about a half-day leave says its half** (D4419; `leavewar/leavewords.ts`): "Ranger · LL (AM) 20 Jul · remarks",
     approved leave and leave filed on the Inputs page, a bid, and the words of its Undo and Redo; a whole day stays "LL 20 Jul".
     The half is part of what makes one line, so a morning's change and an afternoon's are two lines, and so are two half-day
@@ -4669,7 +4672,7 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     write in one squadron alone gives one line there; but anything of their own, leave or not, changed before they move squadron, is
     told in each squadron on its own days (D4512; `state/perms.ts elogOwnOk`), and so is the line that they left an input they
     shared. The teller asks the roster alone whose day each day is, then asks once a squadron whether the person may tell it
-    (`elogMayFile`), with the finished line: its words must be the app's own (`setAppsWords`). Their own answer to an OIL question is not
+    (`elogMayFile`), with the finished line: its words must be the app's own, of the same man and the same input (`setAppsWords`). Their own answer to an OIL question is not
     told that way (D2262: it is for that squadron's admin): it stays where it always went.
   - **Days they may not tell go to one stand-in, or nowhere** (`engine/editlog.ts elogStandIn`; D2194, 24 Dec 26). A line about a
     Leave War's own record (a bid, a posting, an award, a typed balance, a grade): that war's squadron, handed on by its writer as
@@ -4695,8 +4698,9 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     AVAIL stands for the input's own squadron, whatever its place in the list. Somebody put in or taken out by the same press
     reads that alone, on their own days: not the new hours of a meeting they have left, or were not yet in. **On a day the input is
     another squadron's, by those who stay in it, that squadron hears it too** (D4514; `tellDays`' `also`, asked of `engine/inputs.ts
-    inputHere`), in the same words, never where one of those who stay is their own squadron's that day, nor once the input has no day
-    left there (D4432). The man himself may press it: that one line is let in, from today on (`elogOwnOk`, `one`).
+    inputHere`), in the same words. On a day one of those who stay is their own squadron's, the input's OWN squadron alone hears it
+    besides, that of the first named of those who stay: 149's Ranger out of a meeting of 142's Hunter and 149's Osprey is told in both,
+    142's Cutter out of it in 142 alone (24 Dec 26). Never once the input has no day left there (D4432). The man himself may press it: that one line is let in, from today on (`elogOwnOk`, `one`).
     One person put in or
     out (`one`), the hand-over of an input of one (`whose`), one person's own part and every leave decided on the war stay lines
     about that person.
@@ -4716,7 +4720,8 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     on a tap that lands, from the week on screen or from a day of it, on a day that is not that squadron's of the input, or, for a line
     kept for another squadron's day, on a day that is none of the line's own (13 and 6; the tap itself is asked, `jumpOf`),
     on a line of the wrong part of the day (14) and on a bid gone with no line
-    marked so (15), on a man put in or taken out who is not told of in both squadrons (16, D4514), and on a refusal lost: two bids on one
+    marked so (15), on a man put in or taken out who is not told of in both squadrons (16, D4514), and on a refusal lost: a leave put back
+    with no bid of its own, on any day, one cut out of the middle of a leave too, two bids on one
     half of a day, or a refused bid that went without a word (17, D4510). A new saved collection does not compile until it answers there.
   - Not built: the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
     `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`.

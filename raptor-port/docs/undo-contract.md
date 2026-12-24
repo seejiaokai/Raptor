@@ -332,6 +332,8 @@ A refused bid is never put back under leave filed on its hours since (D4093, `st
 fact decides it (`newerLeaveHours`, 24 Dec 26): hours a record holds now that the same record did not hold at the step, everything
 the command stream has since folded to one net change a record. A refusal taken back since, the leave his own Undo brought back and leave
 that stood all along, re-worded or not, are none of them newer; leave filed, approved, moved or made longer onto the hours is.
+Leave put back beside a refused bid is asked the same (`doneSince`, 24 Dec 26): a bid refused since the step refuses the Undo and names who; one
+that stood refused on those hours before the step stood beside that very leave, and the Undo goes (D148, D4510).
 `leaveWriter` only names whom to blame. Leave that no command of this session wrote (another tab) is not seen.
 
 **And of the unit in view (multi-squadron batch 1, step 2, 18 Nov 26).** There is still ONE change stream and one
