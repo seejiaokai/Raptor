@@ -660,7 +660,9 @@ function createGuard(io,letter,policy) {
     personal=false
   }
   async function leave(page) {
-    need(policy?.mode==='observe'&&personal&&!closed&&pages.has(page)&&!io.store.get('pins'),'INTERRUPTED')
+    // D4522. A look may be left with a binding on file: it compares with it, or replaces it at the run's end.
+    need(policy?.mode==='observe'&&personal&&!closed&&pages.has(page)&&
+      (personal==='prove'&&Boolean(policy.look)||!io.store.get('pins')),'INTERRUPTED')
     const version=epoch
     // D4323. The first look's own step is left on the kept answer, never on a Power Apps page.
     if(personal==='prove') policy.proved()

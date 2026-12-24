@@ -34,10 +34,11 @@ import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
 import {readFileSync,readdirSync} from 'node:fs'
 import {Script} from 'node:vm'
-import {visit,liveIO} from './limits-live.mjs'
-import {guard} from './limits-guard.mjs'
-import {keepProfile,profileAt} from './limits-guard-live.mjs'
-import {Refusal,need,after,firstSettings} from './limits-lib.mjs'
+import {visit,liveIO,cellOf,againCounts} from './limits-live.mjs'
+import {guard,mayLook} from './limits-guard.mjs'
+import {complete,keepProfile,profileAt,proofHosts} from './limits-guard-live.mjs'
+import {Refusal,need,after,withLater,firstSettings,holdBase,base as baseOf} from './limits-lib.mjs'
+import {lookMark,madeKinds} from './limits-local.mjs'
 import {outcome} from './limits-privacy.mjs'
 import {url,id} from './fixtures.mjs'
 import {mark} from './limits-live-standin.mjs'
@@ -68,9 +69,11 @@ function typedCommand() {
 }
 // The whole command as it is typed, with the real reads, policy, stop, closing and printer, behind a made-up browser and
 // made-up servers. The event is fired straight after reading number `at`.
-async function whole(fire,at=0,base) {
-  const w=world(),{replies}=w,disk={store:w.store,readPrivate:w.readPrivate},lines=[],trace=[],on={},heard={}
-  const process={argv:['node','test','first-look']},realNow=Date.now,realTimeout=globalThis.setTimeout
+// D4522. A look (`run`) brings its typed words, its own world and its day; the rest is the first look's
+// (limits-looks-run.test.mjs, limits-looks-list.test.mjs).
+export async function whole(fire,at=0,base,run) {
+  const w=run?run.world():world(),{replies}=w,disk={store:w.store,readPrivate:w.readPrivate},lines=[],said=[],trace=[],on={},heard={}
+  const process={argv:['node','test',...(run?.words??['first-look'])]},realNow=Date.now,realTimeout=globalThis.setTimeout
   const s={w,on,heard,phase:'opening',shut:false,ahead:0,broken:{}}
   let quiet=true,fired
   // A run that ends other than DONE: the world is changed before the command starts.
@@ -238,7 +241,7 @@ async function whole(fire,at=0,base) {
   }
   // Nobody sits a sleep out: it takes five turns, and the clock runs on by a thousand times as much. So the ten seconds
   // that the stop waits for an open request are over after its first short sleep.
-  Date.now=()=>took('clock',realNow()+s.ahead)
+  Date.now=()=>took('clock',(run?.day??realNow())+s.ahead)
   globalThis.setTimeout=(fn,ms,...args)=>{
     void (async()=>{
       for(let n=0;n<5;n++) await turn()
@@ -248,16 +251,18 @@ async function whole(fire,at=0,base) {
   }
   try {
     await typedCommand().runInNewContext({process,need,after,Refusal,outcome,visit,profileAt,liveIO,
-      log:x=>lines.push(x.split(' ').slice(0,2).join(' ')),practiceStore:()=>w.store,diskInputs:()=>disk,
-      fixture:()=>({openProfile}),tellOwner:signs,localRemoval:()=>({}),profileFolder() {}})
+      log:x=>{said.push(x);lines.push(x.split(' ').slice(0,2).join(' '))},practiceStore:()=>w.store,diskInputs:()=>disk,
+      fixture:()=>({openProfile,mayLook}),tellOwner:(...a)=>{s.told=a;return run?.during?run.during().then(signs):signs()},localRemoval:()=>({}),profileFolder() {},
+      ...(run?{Date,withLater,cellOf,againCounts,holdBase,baseOf,lookMark,madeKinds,complete,proofHosts}:{})})
   } finally {
     Date.now=realNow
     globalThis.setTimeout=realTimeout
   }
-  return {lines,exit:process.exitCode,trace,fired,tripped:s.stop?.failed(),notes:w.store.entries('looks').flat().map(note=>note.code)}
+  const notes=w.store.entries('looks').flat()
+  return {lines,exit:process.exitCode,trace:[...trace],fired,tripped:s.stop?.failed(),notes:notes.map(note=>note.code),...(run?{said,s,w,note:notes.at(-1)}:{})}
 }
 const told=(table,name,...said)=>table[name]?void table[name](...said):false
-const over=(s,report,change={})=>{
+export const over=(s,report,change={})=>{
   if(!s.on.requestfailed) return false
   const q=Object.assign(s.file(),change)
   s.on.request(q)
@@ -277,7 +282,7 @@ const anotherUser=s=>{s.w.replies.WhoAmI.UserId='fa000000-0000-4000-8000-0000000
 const since=kind=>(x,{trace})=>x.at>trace.lastIndexOf(kind)
 // His marks: not from their own last reading, but from the last reading of anything of his. Nothing may be read behind them.
 const read=(x,{trace})=>x.at>trace.findLastIndex(kind=>kind.startsWith('file '))
-const events=[
+export const events=[
   // What rings by itself. Only once the window is closed is it after the run: a browser that is gone says nothing more.
   ['a locked method is touched',s=>{try {return s.context.browser} catch { /* refused */ }},shut],
   ['a download',s=>told(s.tab.heard,'download',{cancel() {}}),shut],
@@ -366,7 +371,7 @@ const events=[
   ['a second tab is there already when the stop asks for the tabs',s=>s.asked?false:void s.page(),shut],
 ]
 // D4383. The one note holds the code of the line printed first. A run that prints DONE has its note.
-const agrees=x=>{
+export const agrees=x=>{
   const first=x.lines[0]?.split(' ')[1]
   return x.notes.length<2&&(x.notes.length?x.notes[0]===first:first!=='OK')
 }
@@ -473,11 +478,16 @@ test('V6 every value of his private file that a first look reads, changed before
   }
   assert.deepEqual(ends,[])
 })
-test('V6 the binding is written in one place, and only by the old command, which no word on the real store reaches',()=>{
+test('V6 the binding is written in two places: by the old command, which no word on the real store reaches, and as a look’s last act',()=>{
   const here=new URL('.',import.meta.url),count=word=>readdirSync(here).filter(x=>x.endsWith('.mjs')&&!x.endsWith('.test.mjs')&&
     x!=='fixtures.mjs').flatMap(x=>readFileSync(new URL(x,here),'utf8').split('\n')
     .filter(line=>line.includes(word)).map(line=>x+': '+line.trim().slice(0,60)))
-  assert.deepEqual(count("put('pins'"),["limits-lib.mjs: if (!previous || replace) io.store.put('pins',proposed)"])
+  assert.deepEqual(count("put('pins'"),["limits-lib.mjs: if (!previous || replace) io.store.put('pins',proposed)",
+    "limits-live.mjs: store.put('pins',seen.proposed)"])
+  // D4522. The pin of the base values: made by the two checks that every step asks, replaced by a look alone.
+  assert.deepEqual(count("put('base'"),["limits-lib.mjs: if(pin===undefined && !io.store.get('pins')) io.store.put('b",
+    "limits-lib.mjs: if (!old && first && !io.store.get('pins')) io.store.put('ba",
+    "limits-live.mjs: if(pin!==held) store.put('base',held)"])
   assert.deepEqual(count('approveSet(').map(x=>x.split(':')[0]),Array(3).fill('limits-lib.mjs'),'itself, and the two that lead to it')
   assert.deepEqual(count('rebind('),['limits-lib.mjs: export async function rebind(io,{ replace,approve } = {}) {'],'nobody calls it')
   assert.deepEqual(count('bindAccounts(').map(x=>x.split(':')[0]),['limits-live.mjs'])
@@ -487,5 +497,12 @@ test('V6 the binding is written in one place, and only by the old command, which
   // D4522. `bind` on the real store is a look, never the old command: it leaves before the old code starts.
   assert.doesNotMatch(live,/const parked=\[[^\]]*'bind'/)
   assert.match(live,/const looking=\['bind','signin'\]\.includes\(op\)&&\(store\.disk\|\|/)
+  // Both of a look's saves stand in its last act, the pin first, and nothing waits there. It is called in one place: at the
+  // very end, once the windows are closed, and only when nothing refused.
+  const [,last]=live.split('    finish=()=>{\n'),act=last.slice(0,last.indexOf('\n    }\n'))
+  assert.ok(act.indexOf("put('base'")>0&&act.indexOf("put('base'")<act.indexOf("put('pins'"))
+  assert.doesNotMatch(act,/\bawait\b|\bthen\b/)
+  assert.equal(live.split('finish()').length,2)
+  assert.match(live,/ else if\(look&&!refused\) finish\(\)\n  \}\n  \} finally \{release\?\.\(\)\}\n\}/)
 })
 }

@@ -174,7 +174,7 @@ function validate(v,pins) {
   need(unique(all),mismatch)
   need([null,v.LT_C_MAIL].includes(boundAccounts.C.email),mismatch,'C')
 }
-export { validate, base }
+export { validate, base, extended }
 
 async function observe(io,binding) {
   const { destination } = await bind(io,binding.established)

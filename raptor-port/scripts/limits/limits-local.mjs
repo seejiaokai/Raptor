@@ -90,7 +90,7 @@ export function privateStore(folder) {
       need(!/profiles[\\/]+[^\\/"]+[\\/]+/i.test(data),'EVIDENCE')
       mkdirSync(dirname(file),{ recursive:true })
       const write = p => writeFileSync(p,data,{ flag:'wx',flush:true,mode:0o600 })
-      if (key === 'publishPath'||key === 'base'||key==='cBefore'||key.startsWith('used:')) {
+      if (key === 'publishPath'||key==='cBefore'||key.startsWith('used:')) {
         try {return write(file)} catch {throw new Refusal(key==='cBefore'?'C_BEFORE_RECORD':'NOT_APPROVED',key==='cBefore'?'C':undefined)}
       }
       // Preserve a history of approvals, releases and retries. Readers only
@@ -334,8 +334,11 @@ export async function waitForOwner() {
 }
 export const log=line=>process.stdout.write(line+'\n')
 // D4323. The first look carries on by itself. He is told what to do and nothing is read here.
-export function tellOwner() {
-  log("A window has opened on your database's address. Sign in there as the test admin. "+
+// D4522. A look says whose window it is, and why no other account may be used in the admin's.
+const lookWords=new Map([['A','Sign in there as the test admin only. Signing in there as the member or the third account could '+
+  'add that account to the test environment. '],['B','Sign in there as the member only. '],['C','Sign in there as the third account only. ']])
+export function tellOwner(letter,look) {
+  log("A window has opened on your database's address. "+(look?lookWords.get(letter):'Sign in there as the test admin. ')+
     'If Microsoft refuses a try, try again there or choose another way to sign in. '+
     'Press nothing here: this carries on by itself once the sign-in is through, and gives up after 15 minutes.')
 }

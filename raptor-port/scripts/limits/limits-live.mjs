@@ -3,7 +3,7 @@
 // from the browser so abandoning requires neither settings nor a network.
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
-import { after,withLater,translated,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables,validate,holdBase,base as baseOf } from './limits-lib.mjs'
+import { after,withLater,translated,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables,validate,holdBase,base as baseOf,extended } from './limits-lib.mjs'
 import { rows,shape,matchRequest,pageRows } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
@@ -562,7 +562,27 @@ export function liveReads(source) {
     if(detail) throw Object.assign(new Refusal('ACCOUNT','A'),{detail})
     sameSettings(v)
   }
-  return Object.assign(io,{proveDatabase,confirmAddress:()=>session('A',true,true),firstLook:()=>session('A',true),session:l=>session(l),beforeRecord,databaseUsers,read,
+  // D4522. The same for a look: its questions in their order, each answer judged by the one table (lookVerdict).
+  // Nothing is saved here. What may be saved goes back to the command, which saves it as the run's last act.
+  async function proveLook(look) {
+    const v=firstSettings(io),binding=store.get('pins'),ask=name=>requestPages(look.letter,name,v,{})
+    const judge=answers=>{
+      const found=lookVerdict(look,v,answers,binding,Date.now())
+      if(found?.code) throw Object.assign(new Refusal(found.code,found.letter),{detail:found.detail})
+      return found
+    }
+    const who=await ask('WhoAmI')
+    let found
+    if(look.word==='signin') found=judge({who})
+    else {
+      const {Detail:place}=await ask('RetrieveCurrentOrganization')
+      judge({who,place})
+      found=judge({who,place,people:await ask('systemusers')})
+    }
+    sameSettings(v)
+    return found
+  }
+  return Object.assign(io,{proveDatabase,proveLook,confirmAddress:()=>session('A',true,true),firstLook:()=>session('A',true),session:l=>session(l),beforeRecord,databaseUsers,read,
     async identityAtPage(letter,reading) {
       const identityPins=current(io)
       const details=reading??await source.details(letter)
@@ -788,21 +808,83 @@ import {liveFlow,waitConnections,flowCodec,encodeFlow} from './limits-flows.mjs'
 export function cellOf(values,binding) {
   if(binding===undefined) return 'none'
   try {validate(values,binding)} catch {return 'other'}
-  const {saved,people}=binding
+  return momentOf(binding.saved)!==undefined&&counted(binding.people)?'fits':'other'
+}
+function counted(people) {
   const count=n=>Number.isSafeInteger(n)&&n>=0
-  return momentOf(saved)!==undefined&&count(people?.rows)&&count(people.enabled)&&people.enabled<=people.rows&&
-    /^[a-f0-9]{64}$/.test(people.digest)?'fits':'other'
+  return count(people?.rows)&&count(people.enabled)&&people.enabled<=people.rows&&/^[a-f0-9]{64}$/.test(people.digest)
 }
 // He asked for the accounts to be recorded again. It counts until a binding has been saved at or after that moment.
 export function againCounts(again,binding) {
   const saved=momentOf(binding?.saved)
   return again!==undefined&&(saved===undefined||saved<again)
 }
+// D4522. The one table of what a look's answers mean. It reads nothing and saves nothing. It gives a code with its letter
+// and the note's words; or the note's words, with the binding to save when there is one. Asked before the list of users
+// is there, it judges the place only and gives nothing when that is right.
+const alike=(x,y)=>typeof x==='string'&&typeof y==='string'&&x.toLowerCase()===y.toLowerCase()
+export function lookVerdict(look,v,{who,place,people},binding,now) {
+  const stop=(code,letter,...words)=>({code,letter,detail:words.length?words.join(' '):undefined})
+  const three=({A,B,C})=>[A,B,C]
+  if(look.word==='signin') {
+    const {letter}=look
+    if(!alike(who.OrganizationId,binding.destination.organisation)) return stop('ORGANISATION',letter)
+    return alike(who.UserId,three(binding.accounts).at(users.indexOf(letter)).user)?{}:stop('ACCOUNT',letter,'other')
+  }
+  if(!alike(place.TenantId,v.PA_TENANT_ID)) return stop('BINDING_MISMATCH','A')
+  if(!alike(place.EnvironmentId,v.PA_ENVIRONMENT_ID)) return stop('ENVIRONMENT','A')
+  if(!alike(place.OrganizationId,who.OrganizationId)) return stop('ORGANISATION','A')
+  if(!people) return
+  // Each account's own row, by the directory id of his file. Names are compared letter case aside.
+  const accounts=[[v.PA_ADMIN_OBJECT_ID,v.PA_ADMIN_SIGNIN],[v.PA_MEMBER_OBJECT_ID,v.LT_B_SIGNIN],[v.LT_C_OBJECT_ID,v.LT_C_SIGNIN]]
+    .map(([directory,signin],i)=>{
+      const [mine,...others]=people.filter(x=>alike(x.azureactivedirectoryobjectid,directory))
+      const twice=others.length||mine&&people.filter(x=>alike(x.systemuserid,mine.systemuserid)).length>1
+      const state=!mine?'absent':twice?'doubled':mine.isdisabled?'disabled':i===0&&!alike(mine.systemuserid,who.UserId)?'other':
+        alike(mine.domainname,signin)?'enabled':'name'
+      // His file's name on another row: a wrong id in his file. For the third account its mailbox address counts too.
+      const elsewhere=['absent','name'].includes(state)&&people.some(x=>x!==mine&&(alike(x.domainname,signin)||
+        i===2&&(alike(x.domainname,v.LT_C_MAIL)||alike(x.internalemailaddress,v.LT_C_MAIL))))
+      return {letter:users.at(i),directory,signin,user:mine?.systemuserid.toLowerCase(),email:mine?.internalemailaddress,state,elsewhere}
+    })
+  const states=(letter,word)=>accounts.map(x=>[x.letter,x.letter===letter?word:x.state,...(x.elsewhere?['elsewhere']:[])].join(' ')).join(' ')
+  const wrong=accounts.find(x=>x.state!=='enabled')
+  if(wrong) return stop(wrong.state==='name'?'BINDING_MISMATCH':'ACCOUNT',wrong.letter,states())
+  const [a,b,c]=accounts,mailbox=!c.email?.trim()?'blank':alike(c.email,v.LT_C_MAIL)?'file':alike(c.email,v.LT_C_SIGNIN)?'same':'other'
+  const said=[states(),'email',mailbox]
+  const listed={rows:people.length,enabled:people.filter(x=>!x.isdisabled).length,
+    digest:fingerprint(people.map(x=>[x.systemuserid.toLowerCase(),!x.isdisabled]).sort())}
+  const record=x=>({profile:x.letter,directory:x.directory,user:x.user,signin:x.signin})
+  const proposed={destination:{tenant:v.PA_TENANT_ID,environment:v.PA_ENVIRONMENT_ID,organisation:who.OrganizationId.toLowerCase(),url:v.LT_ORG_URL},
+    accounts:{A:record(a),B:record(b),C:{...record(c),email:mailbox==='file'?v.LT_C_MAIL:null}},
+    settings:extended(v),saved:new Date(now).toISOString(),people:listed}
+  // An id of his file that the database gives to something else: the hosting app's is the one no answer can check.
+  if(cellOf(v,proposed)!=='fits') return stop('BINDING_MISMATCH','A',...said,'user')
+  // How the list differs from the one that was bound.
+  const was=binding?.people,moved=[]
+  if(counted(was)&&was.digest!==listed.digest) {
+    if(was.rows<listed.rows) moved.push('added')
+    if(was.rows>listed.rows) moved.push('gone')
+    if(was.enabled<listed.enabled) moved.push('enabled')
+    if(was.enabled>listed.enabled) moved.push('disabled')
+    if(!moved.length) moved.push('other')
+    moved.unshift('list')
+  }
+  if(look.cell==='fits'&&!look.again) {
+    if(!alike(binding.destination.organisation,who.OrganizationId)) return stop('ORGANISATION','A',...said)
+    const bound=three(binding.accounts),another=accounts.find((x,i)=>!alike(bound.at(i).user,x.user))
+    if(another) return stop('BINDING_MISMATCH',another.letter,states(another.letter,'user'),'email',mailbox)
+    if(moved.length) return stop('UNEXPLAINED_DIFFERENCE','A',...said,...moved)
+    // Only the third account's email is brought up to date without asking him.
+    if(bound.at(2).email===proposed.accounts.C.email) return {detail:[...said,'compared'].join(' ')}
+  }
+  return {detail:[...said,...moved,'saved'].join(' '),proposed}
+}
 // D4323, D4522. These wait for their own design. On the real store the command refuses them by name.
 const parked=['signin-data','observe','before-record','readings','send','kit','round','remove']
 const personalSteps=['signin','signin-data','observe']
 const visits=[...personalSteps,'first-look','before-record','bind']
-export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
+export async function visit(io,profiles,op,letter,open,wait,flags=[],look) {
   const handles=new Map()
   // A window that fails to open leaves no handle to answer for it. Remember whose opening it was.
   let opening
@@ -866,25 +948,25 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   let noted=false
   function note(code,detail) {
     const failed=[]
-    if(op!=='prove'||noted||!handles.has('A')) return failed
+    if(op!=='prove'||noted||!handles.has(letter)) return failed
     noted=true
-    after(()=>proveNote(io,'A',code,detail),'A',failed)
+    after(()=>proveNote(io,letter,code,detail),letter,failed)
     return failed
   }
   let result
   try {
-    result=await visiting(io,handles,op,letter,watched,prompt,flags)
+    result=await visiting(io,handles,op,letter,watched,prompt,flags,look)
     if(op==='prove') {
       unfailed(io)
-      const failed=note('OK')
-      if(failed.length) throw withLater(new Refusal('INTERNAL','A'),failed,'A')
+      const failed=note('OK',result?.detail)
+      if(failed.length) throw withLater(new Refusal('INTERNAL',letter),failed,letter)
     }
   } catch(error) {
     const state=windows()
     const stop=state.trips.length||state.shut.length?line(state,error):error
     const code=stop instanceof Refusal?stop.code:'INTERNAL'
     const failed=note(code,error instanceof Refusal&&error.code===code?error.detail:undefined)
-    throw failed.length?withLater(stop,failed,'A'):stop
+    throw failed.length?withLater(stop,failed,letter):stop
   }
   // A trip can follow the last save, while its lock is being released.
   const state=windows()
@@ -893,35 +975,38 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
 }
 // D4323. The first look: the database's address, his sign-in there and the database's own answers,
 // in one window. A pass is saved nowhere. Only a note of fixed words is kept.
-async function proveFirst(io,handles,letter,open,wait,flags) {
-  need(!flags.length&&letter==='A','ARGUMENTS')
-  need(!io.store.get('pins'),'NO_BINDING')
+// D4522. A look runs the same steps, for its own letter and under his mark, and a binding may be on file. It gives back
+// what was approved at its start, the note's words, and the binding to save if there is one.
+async function proveFirst(io,handles,letter,open,wait,flags,look) {
+  need(!flags.length&&letter===(look?.letter??'A'),'ARGUMENTS')
+  if(!look) need(!io.store.get('pins'),'NO_BINDING')
   // Nothing an earlier first look saved may outlive a new one, even one that stops before its window.
   if(io.store.get('lookAddress')!=null) io.store.put('lookAddress',null)
-  const approvals=proofHosts(io)
+  const approvals=proofHosts(io,look,letter)
   const same=()=>{
     let now
-    try {now=proofHosts(io)} catch(error) {throw translated(error,'FIRST_LOOK_CHANGED','A')}
-    need(now===approvals,'FIRST_LOOK_CHANGED','A')
+    try {now=proofHosts(io,look,letter)} catch(error) {throw translated(error,'FIRST_LOOK_CHANGED',letter)}
+    need(now===approvals,'FIRST_LOOK_CHANGED',letter)
   }
-  const handle=await open('A',{first:true,mode:'observe',prove:true})
-  handles.set('A',handle)
+  const handle=await open(letter,{first:true,mode:'observe',prove:true,...(look?{look}:{})})
+  handles.set(letter,handle)
   // The stop took its own reading of his approvals as the window opened. Both are of one approval, or nothing is sent.
   same()
   handle.hisClick('prove')
-  await signPage(io,'A','prove',wait)
-  await finishSign(io,'A',false)
+  await signPage(io,letter,'prove',wait)
+  await finishSign(io,letter,false)
   await handle.readStates()
-  await io.proveDatabase()
+  const found=look?await io.proveLook(look):await io.proveDatabase()
   // D4352. The verdict. Everything that can still turn DONE into a stop is read here, after the last question, in
   // one run with the note that follows: the window's requests and the stop's line once more, then his approvals,
   // last of all, then whether the stop tripped (visit). Nothing may wait between this wait's end and the note.
   await handle.readStates()
   same()
+  return look&&{approvals,...found}
 }
-async function visiting(io,handles,op,letter,open,wait,flags) {
+async function visiting(io,handles,op,letter,open,wait,flags,look) {
   need(!flags.length||flags.length===1&&flags.at(0)==='--signin','ARGUMENTS')
-  if(op==='prove') return proveFirst(io,handles,letter,open,wait,flags)
+  if(op==='prove') return proveFirst(io,handles,letter,open,wait,flags,look)
   io.signinOption?.(flags.length?wait:undefined)
   const {store:visitStore}=io
   const bound=!!visitStore.get('pins')
@@ -1036,7 +1121,7 @@ async function command(argv) {
   // D4522. On the real store `bind` and `signin` are looks, under his mark. In memory they are, once a mark for them is there.
   const marks=['bind','signin'].includes(op)?store.get?.('lists'):undefined
   const looking=['bind','signin'].includes(op)&&(store.disk||marks?.looks!==undefined)
-  let release
+  let release,look,finish,shown,seen
   // From here to the end stands inside this one try, so that however a look ends, the base values it kept are let go.
   // The lines in it keep their old indentation: only what changed shows as changed.
   try {
@@ -1071,8 +1156,34 @@ async function command(argv) {
       again:()=>counts,
     })
     need(word===true,word??'INTERNAL',a)
-    // Parts 3 and 4 open the window here.
-    throw new Refusal('AWAITS_DESIGN',a)
+    // Part 4 opens this word.
+    need(op==='bind','AWAITS_DESIGN',a)
+    look=Object.freeze({word:op,letter:a,cell,again:counts,saved:binding?.saved})
+    // The run's last act, after its window has closed, with nothing left alive that could wait or trip. Nothing here
+    // waits either. The stop's word is asked of the window's own handle. Then everything of his is read once, his
+    // approvals are held to the start's answer, and whether it is still the same case is decided from that one reading.
+    // Only then is anything saved: the pin first, if he corrected a base value, and the binding last. If the binding's
+    // save fails after the pin's, his mark still counts: signin stays shut, and the next bind mends it.
+    finish=()=>{
+      const failed=shown.failed()
+      if(failed) throw Object.assign(new Refusal(failed,a),{status:'FAILED'})
+      let pin,held
+      try {
+        const lists=store.get('lists'),bound=store.get('pins')
+        pin=store.get('base')
+        const file=complete(disk)
+        held=baseOf(file)
+        need(proofHosts(disk,look,a)===seen.approvals,'FIRST_LOOK_CHANGED',a)
+        const mark=lookMark(lists,look,Date.now())
+        need(mark&&cellOf(file,bound)===look.cell&&againCounts(mark.again,bound)===look.again&&bound?.saved===look.saved&&
+          (pin===held||look.again),'FIRST_LOOK_CHANGED',a)
+      } catch {throw new Refusal('FIRST_LOOK_CHANGED',a)}
+      if(!seen.proposed) return
+      try {
+        if(pin!==held) store.put('base',held)
+        store.put('pins',seen.proposed)
+      } catch {throw new Refusal('PRIVATE',a)}
+    }
   }
   need(!args.includes('--signin')&&(!flags.length||!['signin','first-look','abandon-local'].includes(op)),'ARGUMENTS')
   if(op==='abandon-local'&&!args.length) return abandonLocal(diskInputs(store))
@@ -1096,7 +1207,7 @@ async function command(argv) {
     // D4383. The same for a first look that was refused for another reason: its trip has a line only if the refusal
     // carries one for that window and that code. A trip that has none is found here, and printed after the reason.
     const told=handle=>refused&&[stop,...(stop?.later??[])].some(x=>x?.status==='FAILED'&&x.letter===handle.letter&&x.code===handle.failed())
-    const sound=final?letters.map(a=>profileAt(io,a)).filter(handle=>handle&&(!handle.failed?.()||op==='first-look'&&!told(handle))):[]
+    const sound=final?letters.map(a=>profileAt(io,a)).filter(handle=>handle&&(!handle.failed?.()||(op==='first-look'||look)&&!told(handle))):[]
     for(const a of letters) {
       const handle=profileAt(io,a)
       if(!handle) continue
@@ -1124,6 +1235,7 @@ async function command(argv) {
     const source=io.profileIO(a,options)
     const handle=await openProfile(source,a,profileFolder(a))
     profiles.set(a,handle)
+    if(look) shown=handle
     return handle
   }
   const open=async a=>{
@@ -1191,7 +1303,8 @@ async function command(argv) {
   const perform=async()=>{
     if(visits.includes(op)) {
       const first=op==='first-look'
-      await visit(io,profiles,first?'prove':op,args.at(0)??'A',create,first?tellOwner:waitForOwner,flags)
+      if(look) seen=await visit(io,profiles,'prove',look.letter,create,a=>tellOwner(a,look),flags,look)
+      else await visit(io,profiles,first?'prove':op,args.at(0)??'A',create,first?tellOwner:waitForOwner,flags)
       return {status:'DONE',code:'OK',letter:personalSteps.includes(op)?args.at(0):'A'}
     }
     const localOnly=op==='remove'&&store.get('removal')?.hostingChecked&&
@@ -1255,9 +1368,15 @@ async function command(argv) {
       else if(refused&&stop&&typeof stop==='object') {
         // The stop stays the caller's exception. The printer puts these lines before it.
         command.completions??=new WeakMap()
-        command.completions.set(stop,{closeFailures})
+        // D4522. The printer cannot tell a look from the old commands by its word, so the record says it.
+        command.completions.set(stop,{closeFailures,...(look?{look:true}:{})})
       } else if(refused) {
         for(const error of closeFailures) log(outcome('FAILED',error.code,error.letter,0,true))
+      } else if(look) {
+        // D4522. A look that was good until its window closed is not done: nothing is saved, and what the closing found
+        // is its stop. One failed closing is one line, whoever tried it.
+        const causes=new Set(),[first,...rest]=closeFailures.filter(x=>!x.cause||!causes.has(x.cause)&&causes.add(x.cause))
+        throw withLater(first,rest)
       } else {
         // Direct callers still receive the original exception. Keep the
         // printable outcome separate, even for a frozen exception.
@@ -1267,7 +1386,7 @@ async function command(argv) {
         command.completions.set(failure,{completed,closeFailures})
         throw failure
       }
-    }
+    } else if(look&&!refused) finish()
   }
   } finally {release?.()}
 }
@@ -1291,7 +1410,7 @@ if(import.meta.main) {
     const code=e instanceof Refusal?e.code:'INTERNAL'
     // Only a line that stands alone may carry an instruction to retry.
     const alone=!completion&&!later.length
-    const first=process.argv.at(2)==='first-look',reasonLeads=first&&!done
+    const first=process.argv.at(2)==='first-look'||completion?.look===true,reasonLeads=first&&!done
     const closing=()=>{
       const told=new Set()
       for(const error of completion?.closeFailures??[]) {

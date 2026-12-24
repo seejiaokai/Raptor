@@ -285,9 +285,11 @@ function clickIds(io,url,body) {
   }
 }
 const profileCheck=need
-export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,prove=false}={}) {
+export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,prove=false,look}={}) {
   const need=(ok,code)=>profileCheck(ok,code,letter)
-  need(['observe','act'].includes(mode)&&(!first||mode==='observe')&&(!prove||first),'OBSERVE_ONLY')
+  need(['observe','act'].includes(mode)&&(!first||mode==='observe')&&(!prove||first)&&(!look||prove),'OBSERVE_ONLY')
+  // D4522. What a look may ask of the database: the admin's window the three questions, the other two only who is signed in.
+  const questions=look&&(look.word==='bind'?['WhoAmI','RetrieveCurrentOrganization','systemusers']:['WhoAmI'])
   let pending,identityRequest,confirmed,silent=true,capture,dataPage,replySeen=false
   let click,makerPage,sentAt,skewMs,signinOK=false
   const pass=fingerprint([Date.now(),Math.random(),letter])
@@ -372,7 +374,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
   // sign-in exchange in the one tab, then the three identity reads in the one read tab.
   // Each stage is taken here, before the fetch, and moved on only by its own answer.
   // The address and the list are the ones approved at the start. unchanged() holds every send to them.
-  const settings=prove&&fingerprint(firstSettings(io)),approvals=prove&&proofHosts(io)
+  const settings=prove&&fingerprint(firstSettings(io)),approvals=prove&&proofHosts(io,look,letter)
   const database=prove&&firstSettings(io).LT_ORG_URL,servers=prove&&approvedList(io).hosts
   const answers={}
   // A page request of the tab that a newer one replaced, and the page request behind each sign-in answer.
@@ -399,7 +401,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     try {
       need(fingerprint(firstSettings(io))===settings,'BINDING_MISMATCH')
       let now
-      try {now=proofHosts(io)} catch(e) {throw translated(e,'FIRST_LOOK_CHANGED')}
+      try {now=proofHosts(io,look,letter)} catch(e) {throw translated(e,'FIRST_LOOK_CHANGED')}
       need(now===approvals,'FIRST_LOOK_CHANGED')
     } catch(e) {throw stop(e instanceof Refusal?e.code:'INTERNAL')}
   }
@@ -602,7 +604,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     }
   }
   const policy=Object.freeze({
-    first,mode,prove,check,record,observed:()=>structuredClone(records),
+    first,mode,prove,look,check,record,observed:()=>structuredClone(records),
     lookStart,keepLook,lookNow,expire,
     silence(){expire();silent=true;confirmed=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
     connection(page){need(page&&mode==='act'&&!first&&!click,'HIS_CLICK');click={page,spent:false}},
@@ -655,7 +657,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     // The one record of a first look: fixed words only.
     note(code,detail) {
       const words=['absent','disabled','doubled','other','answer','user','organisation','unit','environment','tenant',
-        'directory','enabled','name','email','list','next']
+        'directory','enabled','name','email','list','next',
+        ...(look?['A','B','C','elsewhere','file','blank','same','added','gone','saved','compared']:[])]
       need(prove&&/^[A-Z_]+$/.test(code)&&(detail===undefined||typeof detail==='string'&&
         detail.split(' ').every(x=>words.includes(x))),'NO_SHAPE')
       const {root=null,post=null,again=null}=answers
@@ -663,7 +666,9 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       const misread=code==='FORM'&&asking?{read:asking,detail:got}:{}
       io.store.put('looks:'+pass,[{letter,stage,code,detail:detail??denied?.detail??misread.detail??null,
         read:denied?.read??misread.read??null,
-        root,post,again,refused:refusals}])
+        root,post,again,refused:refusals,
+        // D4522. A look's note has its moment, and a sign-in's also the moment of the binding it was held to.
+        ...(look?{at:new Date(Date.now()).toISOString()}:{}),...(look?.word==='signin'?{saved:look.saved}:{})}])
     },
     signedIn:()=>signinOK,
     completed:()=>signinOK&&replySeen,
@@ -732,7 +737,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     async database(page,request,name,slots) {
       const list=approvedList(io,first)
       need(Object.hasOwn(rows,name)&&rows[name].method==='GET'&&rows[name].host==='data'&&
-        list.reads.includes(name)&&(!first||firstReads.includes(name)),'NOT_ON_READ_LIST')
+        list.reads.includes(name)&&(!first||firstReads.includes(name))&&(!questions||questions.includes(name)),'NOT_ON_READ_LIST')
       const base=prove?proving:confirmed
       need(base,'DEST_NOT_CONFIRMED')
       if(prove) {

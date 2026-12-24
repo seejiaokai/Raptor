@@ -11,8 +11,8 @@ for(const [name,pattern] of [
   ['send',/return (?:await )?io\.command\(\.\.\.args\)/],
   ['kit make',/return (?:await )?k\.run\(args,.*\)/]
 ]) test(name+' finishes its inventory before closing',async()=>{
-  // Only the selected return and its finally, with both jobs simulated.
-  const branch=new AsyncFunction('io','k','args','store','close',
+  // Only the selected return and its finally, with both jobs simulated. D4522. That closing piece now names a look: none here.
+  const branch=new AsyncFunction('io','k','args','store','close','look',
     'const closeFailures=[];try{'+source.match(pattern)[0]+'}'+end)
   const events=[]
   async function work(){
