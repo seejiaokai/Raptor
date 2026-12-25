@@ -33,6 +33,9 @@ At every step read the same number in six places: the day's heading on Edit Sche
 - On a published day View-only Sched's issued face has the clock alone, and ⓘ names what is unpublished: right. A member's ⓘ without a "new" number is recorded, not judged.
 - Not reached in Stage 1, wanted in Stage 2: the grades' list, the Undo of a CAT and of an approval, the main cases on the phone, a wave marked first.
 
+- A note on the Inputs calendar moves by a drag alone; its window has no date. Two tabs never sync, the last save winning: recorded, not judged.
+- Auto sort, wanted in Stage 2: a second wave, a second duty block, both kinds of sim, and once by finger; after an Undo or a Redo of it, "New to you" and the heading say the same. A deleted row's cancelled line keeps the name it had.
+
 ## Report, at most 450 words
 
 Stage 1: which checks fail on the old build and which cannot. Stage 2: PASS or FAIL a step, each FAIL with exact presses, its picture, ORDINARY or RARE; what was not reached. The last line: END, n of m.
