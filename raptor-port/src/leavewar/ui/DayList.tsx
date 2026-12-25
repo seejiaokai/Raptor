@@ -18,14 +18,15 @@ import { creditWorthText } from '../engine/credit'
 import { creditGiver, type Half, type NoticeRec, type RequestRec } from '../engine/warrecs'
 import { ackReplacement, getState, canBidOn,ownPendingOnClosedDay, changeAbsenceById, clearRecordById, decideRequestById, defaultAwardHalf, editAward, movableRecords, oilOnDay, recordsAt, setRequestWords, type OilShown } from '../state/store'
 import { bidHeldWhy, docGet, openInputDocs, openRequestDocs, replacedCarry, rowDocIds } from '../sync'
-import { eatAnswerTwin } from '../../ui/AskCard'
 import { setLeaveRemarks } from '../../ui/inputedit'
+import { KeepWhole } from '../../ui/KeepWhole'
 import { EntryBox } from './BidBits'
 import { LEAVE_WORDS_REFUSED, LeaveWords, ReqWordsRows, type FlushRef } from './ReqWords'
 import { draftOf, patchOf, runEnd, type ReqDraft } from './reqdraft'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { decideLook } from './bidhelpers'
 import { aloneWhy } from './decidedwords'
+import { eatSecondTap } from './gridguard'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import { askSheet, sheetCountAsks } from './sheetask'
@@ -294,8 +295,8 @@ export function DayListSheet({
     else setMsg('')
   }
   /* A PRESS THAT TAKES ITS ENTRY OR ITS OWN BUTTON AWAY: what comes under the finger, the next entry's "Delete" or "OK, seen", is not pressed
-     by the second tap of a double tap (ui/AskCard.tsx eatAnswerTwin; a window in the list's place: gridguard.ts useSwapGuard) */
-  const actAway: typeof act = (fn, fail) => { act(fn, fail); eatAnswerTwin(true) }
+     by the second tap of a double tap (gridguard.ts eatSecondTap; a window in the list's place: useSwapGuard) */
+  const actAway: typeof act = (fn, fail) => { act(fn, fail); eatSecondTap() }
 
   /* EVERY credit on this day, read back one block each (N16, 21 Sep 26) — the schedule's own and every award, however
      many (a day may hold several awards since they are ledger entries — [OIL-AWARD-IS-A-GRANT]). `oilOnDay` is the
@@ -499,11 +500,11 @@ export function DayListSheet({
       {view.conflicts.length > 0 && (
         <div className="bidsheet-row">
           <span className="note warn" data-testid="daylist-clash">
-            {own && liveBids.length > 0
+            <KeepWhole text={own && liveBids.length > 0
               ? `Your ${liveBids.join(' and ')} ${liveBids.length > 1 ? 'bids are' : 'bid is'} still live — something else on this day covers the same time, so an admin has to decide between them. Nothing has been thrown out.`
               : own
                 ? 'Two things on this day cover the same time. An admin has to decide between them — nothing has been thrown out.'
-                : 'Two of these can’t both stand on the same time — an admin needs to change one.'}
+                : 'Two of these can’t both stand on the same time — an admin needs to change one.'} />
           </span>
         </div>
       )}
@@ -591,7 +592,7 @@ export function DayListSheet({
       })}
       {msg && (
         <div className="bidsheet-row">
-          <span className="note warn" data-testid="daylist-msg">{msg}</span>
+          <span className="note warn" data-testid="daylist-msg"><KeepWhole text={msg} /></span>
         </div>
       )}
     </Sheet>
