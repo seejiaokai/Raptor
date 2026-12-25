@@ -386,7 +386,7 @@ describe('fix round 4, Fable 1 — the first save of sign-ins on a store that ne
    by row, a rule the store owns (no stored sign-in row means the seeded list). It now reads the sign-ins the store's own
    way (state/accounts.ts accountsReadFrom) before and after each command since the mark. The readers' proofs, made
    tests; each failed on round 4 for its stated reason, the Redo pin passed. Since 26 Dec 26 (redesign 2 of the refused Undo,
-   undo-wire.ts asRead) that Undo puts back the one man's row and leaves the rest stored as the app read them, so the premises
+   undo-wire.ts asRead) that Undo puts back his own change alone (D148): the one man's row, the rest left stored as the app read them, so the premises
    say so; what each case claims is as it was. */
 const storedSignIns = () => Object.keys(mem).filter(k => /(^|[^a-z])account:/.test(k) && mem[k] != null && mem[k] !== 'null').length
 describe('fix round 5 — the Undo of the first save of sign-ins changes no other man\'s access', () => {

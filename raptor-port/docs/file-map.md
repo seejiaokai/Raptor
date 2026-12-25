@@ -1913,10 +1913,6 @@ Empty since 10 Dec 26 (chat 339): every one of the 172 has its row. The heading 
 |---|---|
 | `msq-world.ts` | Test-only (never imported by the app): `useMsqWorld()` sets up the two-squadron demo world with seeded sign-ins (`signInAs`), clock helpers (`on`, `at`, `pastMidnight`) and `moveMan` / `acrossMove` for moving a person between squadrons. Used by the multi-squadron tests in engine, leavewar and state. |
 | `world.ts` | Test-only (never imported by the app): `settleWorld()` re-reads the schedule and people saved baselines after a test resets their memory outside a command, so the next command's diff is not wrong. Called from `msq-world.ts` and several tests. |
-| `undo-rng.ts` | Test-only: a seeded random source, so a random walk that fails can be run again. |
-| `undo-places.ts` | Test-only: a place found by its name, and the few squadron doors the Undo tests press. |
-| `undo-steps.ts` | Test-only: real changes of sign-ins, rights, squadrons, names and inputs, the store read back, and what would be broken after them (used by the `state/msq-undo-*` tests). |
-| `undo-walk.ts` | Test-only: a random walk of those changes over the squadrons a person can pick, with Undo and Redo, following the words it is told; it stops at a circle or a wrong name. |
 | `undo-leave-random.ts` | Test-only: Ranger's leave pressed at random by the roads that give a leave a new id, and the answer of his Undo or Redo worked out by the entries' names (`state/undo-leave-random.test.ts`, `-random-list`). |
 | `undo-leave-kit.ts` | Test-only: the set-up and the words of the table "may his own Undo or Redo of leave go?" — what a man's morning holds, one press, what others do since, the answer (`state/undo-leave-table.test.ts`, `-undo`, `-redo`, and `state/undo-leave-other-war.test.ts`). |
 | `msq-guard-a10.ts` | Test-only: `defineA10`, the guard rail's "counted means drawn" block shared by its five `ui/msq-guard-drawn-*.test.tsx` files, each calling it with its one change. A plain .ts file because it registers tests and never a component. |
