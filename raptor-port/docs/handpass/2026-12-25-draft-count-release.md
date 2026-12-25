@@ -108,6 +108,16 @@ Walker 2's start in the cloud was refused by the app's auto mode; it walks on th
 
 Cloud walkers: Opus 5.6, thinking=high, 28 to 45 minutes, all opened 18:21. Copies: `D:/raptor-work/595/walks/2026-12-25-release-1` to `-5`.
 
+### The walk of the seven fixes, on ce5d65f562
+
+Order: `raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-release-rewalk.md`. Five parts in the cloud, start 20:45; the wheel and the heights on the PC. The scripts were first run on the old build, where the faults he saw showed.
+
+| Part | Done | Pictures | What came of it |
+|---|---|---|---|
+| the wheel and the heights (PC) | 2 of 2 steps, 94 checks | 135 | **findings 10 and 11 mended.** "To go out" with 18 waiting: the wheel over a line, the edge and the heading reaches the last at 125%, heights 420 to 1000, week and Board; by finger on the phone size too; the page behind still. Headings one height in every state: View-only 42 / 73, Board 25 / 48, Edit Schedule 70 / 97 as before; at 125% 40.4, 25.6, 69.8; nothing cut, no part moving. Left: next week's preview days on View-only (PC only) stay 37, five shorter than the week's own, dimmed and labelled. |
+
+Of the PC part, not reached: the finger ran in the desktop browser's touch, not on an iPhone; at 125% the signed and look-back states were not measured. The host opened the smallest wheel picture, the phone's Board list and Sunday beside the preview days.
+
 ## Reads
 
 080b750432 and ee2b1a3723 together: one fresh, blind Opus (`raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-simple-new-read-opus.md`), the security side with it: no fault on an ordinary day, findings 2 to 5. Astra's two seats owed from 27 Dec.
