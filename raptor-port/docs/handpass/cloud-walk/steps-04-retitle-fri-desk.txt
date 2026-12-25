@@ -1,0 +1,30 @@
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
+lines at first cs=VL rl=(13:45) br=(14:25) to=16:45 ld=18:10 / cs=RU rl=(13:45) br=(14:25) to=16:45 ld=18:10
+  title Night wave
+flying, nothing typed {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+  typed "14:00" in ff:3.1.0.br; it reads "14:00"
+flying, VL B 14:00 {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+  title of 3.1 -> AVALON; lines cs=VL rl=(—) br=14:00 to=16:45 ld=18:10 / cs=RU rl=(—) br=(—) to=16:45 ld=18:10
+AVALON {"h":"1ST WAVE AM–16:45 · 24 CAN FLY [1 drawn] | 2ND WAVE · NIGHT 16:45–END · 36 CAN FLY [13 drawn] | AVAILABLE ALL DAY · 23 [23 drawn]","at":{"Warden":"none","Torch":"none","Echo":"none","Quill":"none","Ranger":"1","Hex":"ALL","Ledger":"ALL"}}
+PASS d9-others-free — VL's men (B typed) Torch none Quill none; RU's (nothing typed) Hex ALL Ledger ALL
+  typed "12:00" in ff:3.1.0.br; it reads "12:00"
+AVALON, VL B 12:00 {"h":"1ST WAVE AM–16:45 · 24 CAN FLY [1 drawn] | 2ND WAVE · NIGHT 16:45–END · 36 CAN FLY [13 drawn] | AVAILABLE ALL DAY · 23 [23 drawn]","at":{"Warden":"none","Torch":"none","Echo":"none","Quill":"none","Ranger":"1","Hex":"ALL","Ledger":"ALL"}}
+  typed "14:00" in ff:3.1.0.br; it reads "14:00"
+  title of 3.1 -> Night wave; lines cs=VL rl=(13:45) br=14:00 to=16:45 ld=18:10 / cs=RU rl=(13:45) br=(14:25) to=16:45 ld=18:10
+titled back {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+PASS d9-back-same — strip after titling back equals the strip before the retitle
+  pressed Friday
+  + Wave BB: 4.0
+  typed "01:00" in ff:4.0.0.to; it reads "01:00"
+  typed "09:00" in ff:4.0.0.ld; it reads "09:00"
+  + Wave Flying wave: 4.1
+  typed "15:00" in ff:4.1.0.to; it reads "15:00"
+  typed "16:00" in ff:4.1.0.ld; it reads "16:00"
+  Vandal in seat 4.0.0.0.p
+PASS d10-nothing — want {"Vandal":"ALL"} got {"Vandal":"ALL"}; 1ST WAVE · NIGHT AM–15:00 · 41 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [1 drawn] | AVAILABLE ALL DAY · 41 [41 drawn]
+  typed "23:30" in ff:4.0.0.br; it reads "23:30"
+PASS d10-b2330 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–15:00 · 40 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [2 drawn] | AVAILABLE ALL DAY · 40 [40 drawn]
+  typed "00:30" in ff:4.0.0.br; it reads "00:30"
+PASS d10-b0030 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–15:00 · 40 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [2 drawn] | AVAILABLE ALL DAY · 40 [40 drawn]
+tally: 5 pass, 0 fail
+page errors: none

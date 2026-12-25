@@ -1,0 +1,18 @@
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  signed four; chip DRAFT
+  pressed Publish day
+  chip ORIG
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+  chip ORIG
+PASS d12-board-after-b — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d12-week-after-b — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+FAIL d12-view-as-published — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"?","Havoc":"?"}; NO STRIP
+STOPPED locator.evaluate: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#vWeek [data-avtog="3"]').filter({ visible: true }).first()[22m
+
+tally: 2 pass, 1 fail
+page errors: none

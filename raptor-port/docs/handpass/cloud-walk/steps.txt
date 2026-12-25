@@ -1,0 +1,673 @@
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+<select data-sign="cur" data-signday="3" aria-label="CUR CK — Thursday"><option value="">— name —</option><option value="dj">Ace</option><option value="shaft">Anvil</option><option value="glass">Basher</option><option value="slash">Blade</option><option value="yeti">Bolt</option><option value="snap">Cinch</option><option value="ammo">Cinder</option><option value="taipan">Cobra</option><option value="beams">Comet</option><option value="spanner">Cotter</option><option value="psy">Cutter</option><o
+<select data-sign="sked" data-signday="3" aria-label="SKED CK — Thursday"><option value="">— name —</option><option value="shaft">Anvil</option><option value="glass">Basher</option><option value="yeti">Bolt</option><option value="snap">Cinch</option><option value="slipway">Drifter</option><option value="freak">Echo</option><option value="chaps">Forge</option><option value="pump">Piston</option><option value="bane">Ranger</option><option value="dice">Reaper</option><option value="razer">Ridge</op
+<select data-sign="plan" data-signday="3" aria-label="PLANNED BY — Thursday"><option value="">— name —</option><option value="shaft">Anvil</option><option value="glass">Basher</option><option value="yeti">Bolt</option><option value="snap">Cinch</option><option value="slipway">Drifter</option><option value="freak">Echo</option><option value="chaps">Forge</option><option value="pump">Piston</option><option value="bane">Ranger</option><option value="dice">Reaper</option><option value="razer">Ridge<
+<select data-sign="appr" data-signday="3" aria-label="APPROVED BY — Thursday"><option value="">— name —</option><option value="shaft">Anvil</option><option value="glass">Basher</option><option value="yeti">Bolt</option><option value="snap">Cinch</option><option value="slipway">Drifter</option><option value="freak">Echo</option><option value="chaps">Forge</option><option value="pump">Piston</option><option value="bane">Ranger</option><option value="dice">Reaper</option><option value="razer">Ridge
+<b class=" txed" contenteditable="true" spellcheck="false" data-txt="ff:3.2.0.br" style="">15:00</b>
+<div class="form">
+          <div class="fcell csmsn" style="--gs:4"><b><span class="mdot" style="background:var(--san)"></span><span class="ntx txed" contenteditable="true" spellcheck="false" data-txt="ff:3.2.0.cs" style="">AV</span></b><i class=" txed" contenteditable="true" spellcheck="false" data-txt="ff:3.2.0.msn" style="">NIGHT</i></div>
+          <div class="fcell bto" style="--gs:4"><span class="rl txed" contenteditable="true" spellcheck="false" data-txt="ff:3.2.0.rl" style=""></span><b class=" txed" contenteditable="true" spellcheck="false" data-txt="ff:3.2.0.br" style="">15:00</b></div>
+          <div class="fcell ld" style="--gs:4"><span class="tox txed" contenteditable="true" spellcheck="false" data-txt="ff:3.2.0.to" style="">19:00</span><span class="ntx txed" contenteditable="true" spellcheck="false" data-txt="ff:3.2.0.ld" style="">07:00</span></div><div class="acrow r1" style="--gr:1"><span class="pucks"><span class="seat" data-slot="3.2.0.0.p" data-drag="1"><span class="puck warn note" tabindex="0" data-person="split" title="Vandal · IP · instructor pilot · Long day (&gt;12h)"><span class="lchip l-ld" title="Long day (&gt;12h)">L</span><span class="nm">Vandal</span><span class="role q-ins">IP</span></span></span><span class="seat empty-slot" data-slot="3.2.0.0.w">+ RCP</span></span></div>
+              <div class="rmkcell r1" style="--gr:1"><span class="sabadges"><button class="sarole" data-sarole="3.2.0.0" title="MAIN — this row flies, so it is fully cross-checked. Click to make this line SPARE.">MAIN</button><span class="sarole saflies on ro" title="Flies: this shift has its B or R typed. A row that does not come in is cancelled with CX.">✓ FLIES</span></span><span class="ntx txed" contenteditable="true" spellcheck="false" data-txt="fr:3.2.0.0" data-ph="Remarks" style=""></span></div><div class="acrow" style="--gr:2"><span class="pucks"><span class="seat empty-slot" data-slot="3.2.0.1.p">+ FCP</span><span class="seat empty-slot" data-slot="3.2.0.1.w">+ RCP</span></span></div>
+              <div class="rmkcell" style="--gr:2"><span class="sabadges"><button class="sarole" data-sarole="3.2.0.1" title="MAIN — this row flies, so it is fully cross-checked. Click to make this line SPARE.">MAIN</button><span class="sarole saflies on ro" title="Flies: this shift has its B or R typed. A row that does not come in is cancelled with CX.">✓ FLIES</span></span><span class="ntx txed" contenteditable="true" spellcheck="false" data-txt="fr:3.2.0.1" data-ph="Remarks" style=""></span></div><div class="acrow" style="--gr:3"><span class="pucks"><span class="seat empty-slot" data-slot="3.2.0.2.p">+ FCP</span><span class="seat empty-slot" data-slot="3.2.0.2.w">+ RCP</span></span></div>
+              <div class="rmkcell" style="--gr:3"><span class="sabadges"><button class="sarole sp" data-sarole="3.2.0.2" title="SPARE — this row flies, so it is fully cross-checked. Click to make this line MAIN.">SPARE</button><span class="sarole saflies on ro" title="Flies: this shift has its B or R typed. A row that does not come in is cancelled with CX.">✓ FLIES</span></span><span class="ntx txed" contenteditable="true" spellcheck="false" data-txt="fr:3.2.0.2" data-ph="Remarks" style=""></span></div><div class="acrow" style="--gr:4"><span class="pucks"><span class="seat empty-slot" data-slot="3.2.0.3.p">+ FCP</span><span class="seat empty-slot" data-slot="3.2.0.3.w">+ RCP</span></span></div>
+              <div class="rmkcell" style="--gr:4"><span class="sabadges"><button class="sarole sp" data-sarole="3.2.0.3" title="SPARE — this row flies, so it is fully cross-checked. Click to make this line MAIN.">SPARE</button><span class="sarole saflies on ro" title="Flies: this shift has its B or R typed. A row that does not come in is cancelled with CX.">✓ FLIES</span></span><span class="ntx txed" contenteditable="true" spellcheck="false" data-txt="fr:3.2.0.3" data-ph="Remarks" style=""></span></div></div>
+1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+0 1ST WAVE AM–16:20 · 15 CAN FLY [4 drawn] | 2ND WAVE · NIGHT 16:20–END · 31 CAN FLY [20 drawn] | AVAILABLE ALL DAY · 11 [11 drawn]
+1 1ST WAVE AM–11:40 · 30 CAN FLY [8 drawn] | 2ND WAVE 11:40–END · 33 CAN FLY [11 drawn] | AVAILABLE ALL DAY · 22 [22 drawn]
+2 1ST WAVE AM–10:00 · 33 CAN FLY [6 drawn] | 2ND WAVE 10:00–END · 27 CAN FLY [0 drawn] | AVAILABLE ALL DAY · 27 [27 drawn]
+3 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+4 AVAILABLE ALL DAY · 41 [41 drawn]
+5 AVAILABLE ALL DAY · 46 [46 drawn]
+6 AVAILABLE ALL DAY · 46 [46 drawn]
+== 01-basic desktop ==
+app date Mon Jul 13 2026 09:00:03 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+new wave 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+PASS d1-base — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+B reads 15:00
+PASS d1-b1500 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d1-count — 2nd wave can fly 24 -> 22, all day 21 -> 19, 1st 31 -> 31
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS d1-same-again — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.br; it reads ""
+PASS d2-cleared — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "TBC" in ff:3.2.0.br; it reads ""
+TBC reads 
+PASS d2-tbc — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+undo:
+   B "15:00" Vandal 1 Havoc 1
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "(no line)" Vandal ALL Havoc ALL
+redo:
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "15:00" Vandal 1 Havoc 1
+   B "" Vandal ALL Havoc ALL
+PASS d2-redo-end — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+  typed "12:00" in ff:3.2.0.rl; it reads "12:00"
+R reads 12:00
+PASS d3-r1200-b1500 — want {"Vandal":"none","Havoc":"none"} got {"Vandal":"none","Havoc":"none"}; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.rl; it reads ""
+PASS d3-r-cleared — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.br; it reads ""
+  typed "15:00" in ff:3.2.0.rl; it reads "15:00"
+PASS d3-r1500-only — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.rl; it reads ""
+  typed "13:45" in ff:3.2.0.br; it reads "13:45"
+PASS d4-b1345 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "21:00" in ff:3.2.0.br; it reads "21:00"
+PASS d4-b2100 — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS d1-reload — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 13 pass, 0 fail
+page errors: none
+== 01-basic phone ==
+app date Mon Jul 13 2026 09:00:05 GMT+0800 (GMT+08:00) 26.5
+  + Wave AVALON: 3.2
+new wave 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+PASS p1-base — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+B reads 15:00
+PASS p1-b1500 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p1-count — 2nd wave can fly 24 -> 22, all day 21 -> 19, 1st 31 -> 31
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS p1-same-again — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.br; it reads ""
+PASS p2-cleared — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "TBC" in ff:3.2.0.br; it reads ""
+TBC reads 
+PASS p2-tbc — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+undo:
+   B "15:00" Vandal 1 Havoc 1
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "(no line)" Vandal ALL Havoc ALL
+redo:
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "15:00" Vandal 1 Havoc 1
+   B "" Vandal ALL Havoc ALL
+PASS p2-redo-end — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+  typed "12:00" in ff:3.2.0.rl; it reads "12:00"
+R reads 12:00
+PASS p3-r1200-b1500 — want {"Vandal":"none","Havoc":"none"} got {"Vandal":"none","Havoc":"none"}; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.rl; it reads ""
+PASS p3-r-cleared — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.br; it reads ""
+  typed "15:00" in ff:3.2.0.rl; it reads "15:00"
+PASS p3-r1500-only — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.rl; it reads ""
+  typed "13:45" in ff:3.2.0.br; it reads "13:45"
+PASS p4-b1345 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "21:00" in ff:3.2.0.br; it reads "21:00"
+PASS p4-b2100 — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS p1-reload — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 13 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:03 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  pressed FLIES on Vandal's row
+PASS d5-flies — want {"Vandal":"1+2","Havoc":"ALL"} got {"Vandal":"1+2","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [4 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  pressed FLIES off
+PASS d5-flies-off — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS d6-start — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  CX #schedBoard [data-lcx="3.2.0.0"], by its window
+PASS d6-cx-row — want {"Vandal":"ALL","Havoc":"1"} got {"Vandal":"ALL","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX #schedBoard [data-lcx="3.2.0.1"], by its window
+  CX #schedBoard [data-lcx="3.2.0.2"], by its window
+  CX #schedBoard [data-lcx="3.2.0.3"], by its window
+PASS d6-cx-all-rows — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  CX off #schedBoard [data-lcx="3.2.0.3"], by its window
+  CX off #schedBoard [data-lcx="3.2.0.2"], by its window
+  CX off #schedBoard [data-lcx="3.2.0.1"], by its window
+PASS d6-uncx-havoc — want {"Vandal":"ALL","Havoc":"1"} got {"Vandal":"ALL","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX off #schedBoard [data-lcx="3.2.0.0"], by its window
+PASS d6-uncx-both — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d6-heads-back — the whole strip reads as before the CXs
+  pressed ✕ Wave
+  waves now 3.0 3.1 | dialog: 
+PASS d6-wave-gone — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  pressed Undo
+PASS d6-wave-undo — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d6-undo-same — the whole strip reads as before the wave went
+  pressed Redo
+PASS d6-wave-redo — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+tally: 12 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:05 GMT+0800 (GMT+08:00) 26.5
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  pressed FLIES on Vandal's row
+PASS p5-flies — want {"Vandal":"1+2","Havoc":"ALL"} got {"Vandal":"1+2","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [4 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  pressed FLIES off
+PASS p5-flies-off — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS p6-start — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  CX #schedBoard [data-lcx="3.2.0.0"], by its window
+PASS p6-cx-row — want {"Vandal":"ALL","Havoc":"1"} got {"Vandal":"ALL","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX #schedBoard [data-lcx="3.2.0.1"], by its window
+  CX #schedBoard [data-lcx="3.2.0.2"], by its window
+  CX #schedBoard [data-lcx="3.2.0.3"], by its window
+PASS p6-cx-all-rows — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  CX off #schedBoard [data-lcx="3.2.0.3"], by its window
+  CX off #schedBoard [data-lcx="3.2.0.2"], by its window
+  CX off #schedBoard [data-lcx="3.2.0.1"], by its window
+PASS p6-uncx-havoc — want {"Vandal":"ALL","Havoc":"1"} got {"Vandal":"ALL","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX off #schedBoard [data-lcx="3.2.0.0"], by its window
+PASS p6-uncx-both — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p6-heads-back — the whole strip reads as before the CXs
+  pressed ✕ Wave
+  waves now 3.0 3.1 | dialog: 
+PASS p6-wave-gone — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  pressed Undo
+PASS p6-wave-undo — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p6-undo-same — the whole strip reads as before the wave went
+  pressed Redo
+PASS p6-wave-redo — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+tally: 12 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave SC: 3.2
+SC rows:
+   3.2.0.0 MAIN SC AM R B 07:00-13:00
+   3.2.0.1 MAIN SC AM R B 07:00-13:00
+   3.2.0.2 SPARE SC AM R B 07:00-13:00
+   3.2.0.3 SPARE SC AM R B 07:00-13:00
+   3.2.1.0 MAIN SC PM R B 13:00-19:00
+   3.2.1.1 MAIN SC PM R B 13:00-19:00
+   3.2.1.2 SPARE SC PM R B 13:00-19:00
+   3.2.1.3 SPARE SC PM R B 13:00-19:00
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  Piston in seat 3.2.1.0.p
+  Cobra in seat 3.2.1.2.p
+before {"Vandal":"3","Havoc":"ALL","Piston":"1","Cobra":"ALL"}
+  typed "09:00" in ff:3.2.1.br; it reads "09:00"
+PASS d7-sc-pm-b0900 — want {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"} got {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}; 1ST WAVE AM–09:45 · 35 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 13:45–END · 22 CAN FLY [4 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+after {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}
+PASS d7-pm-moved — PM men busy 09:00 on (every band touched before their END) {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}
+  pressed ✕ Wave
+  + Wave BB: 3.2
+BB rows:
+   3.2.0.0 MAIN BB SHIFT R B -
+   3.2.0.1 MAIN BB SHIFT R B -
+   3.2.0.2 SPARE BB SHIFT R B -
+   3.2.0.3 SPARE BB SHIFT R B -
+  typed "08:00" in ff:3.2.0.to; it reads "08:00"
+  typed "09:00" in ff:3.2.0.ld; it reads "09:00"
+  typed "06:00" in ff:3.2.0.br; it reads "06:00"
+  + Wave AVALON: 3.3
+  typed "15:00" in ff:3.3.0.br; it reads "15:00"
+  Vandal in seat 3.2.0.0.p
+  Vandal in seat 3.3.0.0.p
+PASS d8-both — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–09:45 · 37 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "" in ff:3.3.0.br; it reads ""
+PASS d8-av-cleared — want {"Vandal":"2+3+4"} got {"Vandal":"2+3+4"}; 1ST WAVE · NIGHT AM–09:45 · 37 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [4 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "15:00" in ff:3.3.0.br; it reads "15:00"
+  typed "" in ff:3.2.0.br; it reads ""
+PASS d8-bb-cleared — want {"Vandal":"1+2"} got {"Vandal":"1+2"}; 1ST WAVE · NIGHT AM–09:45 · 38 CAN FLY [18 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "" in ff:3.3.0.br; it reads ""
+PASS d8-both-cleared — want {"Vandal":"ALL"} got {"Vandal":"ALL"}; 1ST WAVE · NIGHT AM–09:45 · 38 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+tally: 6 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
+  + Wave SC: 3.2
+SC rows:
+   3.2.0.0 MAIN SC AM R B 07:00-13:00
+   3.2.0.1 MAIN SC AM R B 07:00-13:00
+   3.2.0.2 SPARE SC AM R B 07:00-13:00
+   3.2.0.3 SPARE SC AM R B 07:00-13:00
+   3.2.1.0 MAIN SC PM R B 13:00-19:00
+   3.2.1.1 MAIN SC PM R B 13:00-19:00
+   3.2.1.2 SPARE SC PM R B 13:00-19:00
+   3.2.1.3 SPARE SC PM R B 13:00-19:00
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  Piston in seat 3.2.1.0.p
+  Cobra in seat 3.2.1.2.p
+before {"Vandal":"3","Havoc":"ALL","Piston":"1","Cobra":"ALL"}
+  typed "09:00" in ff:3.2.1.br; it reads "09:00"
+PASS p7-sc-pm-b0900 — want {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"} got {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}; 1ST WAVE AM–09:45 · 35 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 13:45–END · 22 CAN FLY [4 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+after {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}
+PASS p7-pm-moved — PM men busy 09:00 on (every band touched before their END) {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}
+  pressed ✕ Wave
+  + Wave BB: 3.2
+BB rows:
+   3.2.0.0 MAIN BB SHIFT R B -
+   3.2.0.1 MAIN BB SHIFT R B -
+   3.2.0.2 SPARE BB SHIFT R B -
+   3.2.0.3 SPARE BB SHIFT R B -
+  typed "08:00" in ff:3.2.0.to; it reads "08:00"
+  typed "09:00" in ff:3.2.0.ld; it reads "09:00"
+  typed "06:00" in ff:3.2.0.br; it reads "06:00"
+  + Wave AVALON: 3.3
+  typed "15:00" in ff:3.3.0.br; it reads "15:00"
+  Vandal in seat 3.2.0.0.p
+  Vandal in seat 3.3.0.0.p
+PASS p8-both — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–09:45 · 37 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "" in ff:3.3.0.br; it reads ""
+PASS p8-av-cleared — want {"Vandal":"2+3+4"} got {"Vandal":"2+3+4"}; 1ST WAVE · NIGHT AM–09:45 · 37 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [4 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "15:00" in ff:3.3.0.br; it reads "15:00"
+  typed "" in ff:3.2.0.br; it reads ""
+PASS p8-bb-cleared — want {"Vandal":"1+2"} got {"Vandal":"1+2"}; 1ST WAVE · NIGHT AM–09:45 · 38 CAN FLY [18 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "" in ff:3.3.0.br; it reads ""
+PASS p8-both-cleared — want {"Vandal":"ALL"} got {"Vandal":"ALL"}; 1ST WAVE · NIGHT AM–09:45 · 38 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+tally: 6 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
+lines at first cs=VL rl=(13:45) br=(14:25) to=16:45 ld=18:10 / cs=RU rl=(13:45) br=(14:25) to=16:45 ld=18:10
+  title Night wave
+flying, nothing typed {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+  typed "14:00" in ff:3.1.0.br; it reads "14:00"
+flying, VL B 14:00 {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+  title of 3.1 -> AVALON; lines cs=VL rl=(—) br=14:00 to=16:45 ld=18:10 / cs=RU rl=(—) br=(—) to=16:45 ld=18:10
+AVALON {"h":"1ST WAVE AM–16:45 · 24 CAN FLY [1 drawn] | 2ND WAVE · NIGHT 16:45–END · 36 CAN FLY [13 drawn] | AVAILABLE ALL DAY · 23 [23 drawn]","at":{"Warden":"none","Torch":"none","Echo":"none","Quill":"none","Ranger":"1","Hex":"ALL","Ledger":"ALL"}}
+PASS d9-others-free — VL's men (B typed) Torch none Quill none; RU's (nothing typed) Hex ALL Ledger ALL
+  typed "12:00" in ff:3.1.0.br; it reads "12:00"
+AVALON, VL B 12:00 {"h":"1ST WAVE AM–16:45 · 24 CAN FLY [1 drawn] | 2ND WAVE · NIGHT 16:45–END · 36 CAN FLY [13 drawn] | AVAILABLE ALL DAY · 23 [23 drawn]","at":{"Warden":"none","Torch":"none","Echo":"none","Quill":"none","Ranger":"1","Hex":"ALL","Ledger":"ALL"}}
+  typed "14:00" in ff:3.1.0.br; it reads "14:00"
+  title of 3.1 -> Night wave; lines cs=VL rl=(13:45) br=14:00 to=16:45 ld=18:10 / cs=RU rl=(13:45) br=(14:25) to=16:45 ld=18:10
+titled back {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+PASS d9-back-same — strip after titling back equals the strip before the retitle
+  pressed Friday
+  + Wave BB: 4.0
+  typed "01:00" in ff:4.0.0.to; it reads "01:00"
+  typed "09:00" in ff:4.0.0.ld; it reads "09:00"
+  + Wave Flying wave: 4.1
+  typed "15:00" in ff:4.1.0.to; it reads "15:00"
+  typed "16:00" in ff:4.1.0.ld; it reads "16:00"
+  Vandal in seat 4.0.0.0.p
+PASS d10-nothing — want {"Vandal":"ALL"} got {"Vandal":"ALL"}; 1ST WAVE · NIGHT AM–15:00 · 41 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [1 drawn] | AVAILABLE ALL DAY · 41 [41 drawn]
+  typed "23:30" in ff:4.0.0.br; it reads "23:30"
+PASS d10-b2330 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–15:00 · 40 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [2 drawn] | AVAILABLE ALL DAY · 40 [40 drawn]
+  typed "00:30" in ff:4.0.0.br; it reads "00:30"
+PASS d10-b0030 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–15:00 · 40 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [2 drawn] | AVAILABLE ALL DAY · 40 [40 drawn]
+tally: 5 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
+lines at first cs=VL rl=(13:45) br=(14:25) to=16:45 ld=18:10 / cs=RU rl=(13:45) br=(14:25) to=16:45 ld=18:10
+  title Night wave
+flying, nothing typed {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+  typed "14:00" in ff:3.1.0.br; it reads "14:00"
+flying, VL B 14:00 {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+  title of 3.1 -> AVALON; lines cs=VL rl=(—) br=14:00 to=16:45 ld=18:10 / cs=RU rl=(—) br=(—) to=16:45 ld=18:10
+AVALON {"h":"1ST WAVE AM–16:45 · 24 CAN FLY [1 drawn] | 2ND WAVE · NIGHT 16:45–END · 36 CAN FLY [13 drawn] | AVAILABLE ALL DAY · 23 [23 drawn]","at":{"Warden":"none","Torch":"none","Echo":"none","Quill":"none","Ranger":"1","Hex":"ALL","Ledger":"ALL"}}
+PASS p9-others-free — VL's men (B typed) Torch none Quill none; RU's (nothing typed) Hex ALL Ledger ALL
+  typed "12:00" in ff:3.1.0.br; it reads "12:00"
+AVALON, VL B 12:00 {"h":"1ST WAVE AM–16:45 · 24 CAN FLY [1 drawn] | 2ND WAVE · NIGHT 16:45–END · 36 CAN FLY [13 drawn] | AVAILABLE ALL DAY · 23 [23 drawn]","at":{"Warden":"none","Torch":"none","Echo":"none","Quill":"none","Ranger":"1","Hex":"ALL","Ledger":"ALL"}}
+  typed "14:00" in ff:3.1.0.br; it reads "14:00"
+  title of 3.1 -> Night wave; lines cs=VL rl=(13:45) br=14:00 to=16:45 ld=18:10 / cs=RU rl=(13:45) br=(14:25) to=16:45 ld=18:10
+titled back {"h":"1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]","at":{"Warden":"1","Torch":"1","Echo":"1","Quill":"1","Ranger":"1","Hex":"1","Ledger":"1"}}
+PASS p9-back-same — strip after titling back equals the strip before the retitle
+  pressed next day
+  + Wave BB: 4.0
+  typed "01:00" in ff:4.0.0.to; it reads "01:00"
+  typed "09:00" in ff:4.0.0.ld; it reads "09:00"
+  + Wave Flying wave: 4.1
+  typed "15:00" in ff:4.1.0.to; it reads "15:00"
+  typed "16:00" in ff:4.1.0.ld; it reads "16:00"
+  Vandal in seat 4.0.0.0.p
+PASS p10-nothing — want {"Vandal":"ALL"} got {"Vandal":"ALL"}; 1ST WAVE · NIGHT AM–15:00 · 41 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [1 drawn] | AVAILABLE ALL DAY · 41 [41 drawn]
+  typed "23:30" in ff:4.0.0.br; it reads "23:30"
+PASS p10-b2330 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–15:00 · 40 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [2 drawn] | AVAILABLE ALL DAY · 40 [40 drawn]
+  typed "00:30" in ff:4.0.0.br; it reads "00:30"
+PASS p10-b0030 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–15:00 · 40 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [2 drawn] | AVAILABLE ALL DAY · 40 [40 drawn]
+tally: 5 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+  new plan Plan B
+▾
+PASS d11-planB-copied — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "21:00" in ff:3.2.0.br; it reads "21:00"
+PASS d11-planB-b2100 — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  switched to the first plan: pressed "Plan Atap to make it the live day", the button now reads "Plan A
+▾"
+PASS d11-planA — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  A reads B 15:00
+  switched to the second plan: pressed "Plan Btap to make it the live day", the button now reads "Plan B
+▾"
+PASS d11-planB-again — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  after a reload the button reads Plan B
+▾
+PASS d11-reload-planB — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  switched to the first plan: pressed "Plan Atap to make it the live day", the button now reads "Plan A
+▾"
+PASS d11-reload-planA — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d11-same — both whole strips the same after the reload
+tally: 7 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+  new plan Plan B
+▾
+PASS p11-planB-copied — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "21:00" in ff:3.2.0.br; it reads "21:00"
+PASS p11-planB-b2100 — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  switched to the first plan: pressed "Plan Atap to make it the live day", the button now reads "Plan A
+▾"
+PASS p11-planA — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  A reads B 15:00
+  switched to the second plan: pressed "Plan Btap to make it the live day", the button now reads "Plan B
+▾"
+PASS p11-planB-again — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  after a reload the button reads Plan B
+▾
+PASS p11-reload-planB — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  switched to the first plan: pressed "Plan Atap to make it the live day", the button now reads "Plan A
+▾"
+PASS p11-reload-planA — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p11-same — both whole strips the same after the reload
+tally: 7 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  signed four; chip DRAFT
+  pressed Publish day
+  chip ORIG
+PASS d12-board-published — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS d12-board-after-b — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d12-week-after-b — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d12-view-as-published — wanted no B, not flying; the line reads "AV NIGHT 19:00 07:00 Vandal IP MAIN MAIN Havoc IP SPARE SPARE"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+PASS d12-member-as-published — wanted no B, not flying; the line reads "AV NIGHT 19:00 07:00 Vandal IP MAIN MAIN Havoc IP SPARE SPARE"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+  signed four; chip ORIG
+  pressed Publish AL1
+  chip AL1
+PASS d12-board-after-al1 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d12-view-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 15:00 19:00 07:00 L Vandal IP MAIN ✓ FLIES MAIN ✓ FLIES L Havoc IP SPARE ✓ FLIES SPARE ✓ FLIES"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+PASS d12-member-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 15:00 19:00 07:00 L Vandal IP MAIN ✓ FLIES MAIN ✓ FLIES L Havoc IP SPARE ✓ FLIES SPARE ✓ FLIES"; strips on the page 0
+tally: 8 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:03 GMT+0800 (GMT+08:00) 26.5
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  signed four; chip DRAFT
+  pressed Publish day
+  chip ORIG
+PASS p12-board-published — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS p12-board-after-b — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p12-week-after-b — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p12-view-as-published — wanted no B, not flying; the line reads "AV NIGHT 19:00 07:00 Vandal IP MAIN MAIN Havoc IP SPARE SPARE"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+PASS p12-member-as-published — wanted no B, not flying; the line reads "AV NIGHT 19:00 07:00 Vandal IP MAIN MAIN Havoc IP SPARE SPARE"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+  signed four; chip ORIG
+  pressed Publish AL1
+  chip AL1
+PASS p12-board-after-al1 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p12-view-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 15:00 19:00 07:00 L Vandal IP MAIN ✓ FLIES MAIN ✓ FLIES L Havoc IP SPARE ✓ FLIES SPARE ✓ FLIES"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+PASS p12-member-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 15:00 19:00 07:00 L Vandal IP MAIN ✓ FLIES MAIN ✓ FLIES L Havoc IP SPARE ✓ FLIES SPARE ✓ FLIES"; strips on the page 0
+tally: 8 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  week: typed "15:00" in ff:3.2.0.br; it reads "15:00"; note: 
+PASS d1w-b1500 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  week: typed "15:00" in ff:3.2.0.br; it reads "15:00"; note: 
+PASS d1w-same — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d13-b1500-board — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d13-b1500-agree — the week: 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  pressed the strip heading, to fold it
+PASS d13-b1500-folded — folded reads "⠿ AVAILABLE CREW 19 all day · +12 1st wave · +3 night · +23 night · 1 SANS offering ⌄"; wanted 19 ALL DAY, +12 1ST WAVE, +3 NIGHT, +23 NIGHT
+PASS d13-b1500-free — crew list "Pilots · 12 free, WSOs · 7 free, SANS Avail · 0 free, Personnel · 3 free" sums 19; all day 19
+PASS d13-b1500-canfly — can fly / drawn plus all day [[31,31],[22,22],[42,42]]
+PASS d13-b1500-week-folded — the week now folded: ⠿ AVAILABLE CREW 19 ALL DAY · +12 1ST WAVE · +3 NIGHT · +23 NIGHT · 1 SANS OFFERING ⌄
+  pressed the strip heading, to open it
+  week: typed "TBC" in ff:3.2.0.br; it reads "15:00"; note: 
+  after TBC on the week 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  week: typed "" in ff:3.2.0.br; it reads ""; note: 
+PASS d2w-cleared — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  week: typed "15:00" in ff:3.2.0.rl; it reads "15:00"; note: 
+PASS d3w-r1500 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  week: typed "12:00" in ff:3.2.0.br; it reads "12:00"; note: 
+PASS d3w-r1500-b1200 — want {"Vandal":"none","Havoc":"none"} got {"Vandal":"none","Havoc":"none"}; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d13-b1200-board — want {"Vandal":"none","Havoc":"none"} got {"Vandal":"none","Havoc":"none"}; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d13-b1200-agree — the week: 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  pressed the strip heading, to fold it
+PASS d13-b1200-folded — folded reads "⠿ AVAILABLE CREW 19 all day · +10 1st wave · +3 night · +23 night · 1 SANS offering ⌄"; wanted 19 ALL DAY, +10 1ST WAVE, +3 NIGHT, +23 NIGHT
+PASS d13-b1200-free — crew list "Pilots · 12 free, WSOs · 7 free, SANS Avail · 0 free, Personnel · 3 free" sums 19; all day 19
+PASS d13-b1200-canfly — can fly / drawn plus all day [[29,29],[22,22],[42,42]]
+PASS d13-b1200-week-folded — the week now folded: ⠿ AVAILABLE CREW 19 ALL DAY · +10 1ST WAVE · +3 NIGHT · +23 NIGHT · 1 SANS OFFERING ⌄
+  pressed the strip heading, to open it
+tally: 17 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  week: typed "15:00" in ff:3.2.0.br; it reads "15:00"; note: 
+PASS p1w-b1500 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  week: typed "15:00" in ff:3.2.0.br; it reads "15:00"; note: 
+PASS p1w-same — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p13-b1500-board — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p13-b1500-agree — the week: 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  pressed the strip heading, to fold it
+PASS p13-b1500-folded — folded reads "⠿ AVAILABLE CREW 19 all day · +12 1st wave · +3 night · +23 night · 1 SANS offering ⌄"; wanted 19 ALL DAY, +12 1ST WAVE, +3 NIGHT, +23 NIGHT
+PASS p13-b1500-free — crew list "Pilots · 12 free, WSOs · 7 free, SANS Avail · 0 free, Personnel · 3 free" sums 19; all day 19
+PASS p13-b1500-canfly — can fly / drawn plus all day [[31,31],[22,22],[42,42]]
+PASS p13-b1500-week-folded — the week now folded: ⠿ AVAILABLE CREW 19 ALL DAY · +12 1ST WAVE · +3 NIGHT · +23 NIGHT · 1 SANS OFFERING ⌄
+  pressed the strip heading, to open it
+  week: typed "TBC" in ff:3.2.0.br; it reads "15:00"; note: 
+  after TBC on the week 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  week: typed "" in ff:3.2.0.br; it reads ""; note: 
+PASS p2w-cleared — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  week: typed "15:00" in ff:3.2.0.rl; it reads "15:00"; note: 
+PASS p3w-r1500 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  week: typed "12:00" in ff:3.2.0.br; it reads "12:00"; note: 
+PASS p3w-r1500-b1200 — want {"Vandal":"none","Havoc":"none"} got {"Vandal":"none","Havoc":"none"}; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p13-b1200-board — want {"Vandal":"none","Havoc":"none"} got {"Vandal":"none","Havoc":"none"}; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p13-b1200-agree — the week: 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  pressed the strip heading, to fold it
+PASS p13-b1200-folded — folded reads "⠿ AVAILABLE CREW 19 all day · +10 1st wave · +3 night · +23 night · 1 SANS offering ⌄"; wanted 19 ALL DAY, +10 1ST WAVE, +3 NIGHT, +23 NIGHT
+PASS p13-b1200-free — crew list "Pilots · 12 free, WSOs · 7 free, SANS Avail · 0 free, Personnel · 3 free" sums 19; all day 19
+PASS p13-b1200-canfly — can fly / drawn plus all day [[29,29],[22,22],[42,42]]
+PASS p13-b1200-week-folded — the week now folded: ⠿ AVAILABLE CREW 19 ALL DAY · +10 1ST WAVE · +3 NIGHT · +23 NIGHT · 1 SANS OFFERING ⌄
+  pressed the strip heading, to open it
+tally: 17 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  + Wave BB: 3.3
+  typed "15:00" in ff:3.3.0.to; it reads "15:00"
+  typed "18:00" in ff:3.3.0.ld; it reads "18:00"
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  Piston in seat 3.3.0.0.p
+PASS d14-01 — nothing typed: want {"Vandal":"ALL","Havoc":"ALL","Piston":"ALL"} got {"Vandal":"ALL","Havoc":"ALL","Piston":"ALL"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00; Piston IP 3.3.0.0 MAIN R B 15:00-18:00; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 31 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 33 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "10:00" in ff:3.3.0.rl; it reads "10:00"
+PASS d14-02 — BB R 10:00: want {"Vandal":"ALL","Havoc":"ALL","Piston":"4"} got {"Vandal":"ALL","Havoc":"ALL","Piston":"4"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 32 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  pressed FLIES on Havoc's row
+PASS d14-03 — Havoc ticked: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"4"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"4"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "14:30" in ff:3.2.0.br; it reads "14:30"
+PASS d14-04 — AVALON B 14:30: want {"Vandal":"1","Havoc":"1","Piston":"4"} got {"Vandal":"1","Havoc":"1","Piston":"4"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 19:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 42 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  CX #schedBoard [data-lcx="3.3.0.0"], by its window
+PASS d14-05 — Piston's row CX: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 19:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "16:00" in ff:3.2.0.to; it reads "16:00"
+PASS d14-06 — AVALON START 16:00: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 16:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  pressed Vandal's row MAIN to SPARE
+PASS d14-07 — Vandal SPARE: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 SPARE R B14:30 16:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.br; it reads ""
+PASS d14-08 — AVALON B cleared, Havoc still ticked: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"ALL"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"ALL"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 33 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 32 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX off #schedBoard [data-lcx="3.3.0.0"], by its window
+PASS d14-09 — Piston back: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.3.0.rl; it reads ""
+  typed "07:00" in ff:3.3.0.br; it reads "07:00"
+PASS d14-10 — BB R cleared, B 07:00: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "18:30" in ff:3.2.0.ld; it reads "18:30"
+  typed "13:00" in ff:3.2.0.rl; it reads "13:00"
+PASS d14-11 — AVALON END 18:30, R 13:00: want {"Vandal":"none","Havoc":"none","Piston":"none"} got {"Vandal":"none","Havoc":"none","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R13:00 B 16:00-18:30 flies; Havoc IP 3.2.0.2 SPARE R13:00 B 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 28 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 30 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  week of 2026-07-22 - its Monday reads Jul 20
+  week of 2026-07-16 - its Monday reads Jul 13 · Today
+PASS d14-12 — another week and back: want {"Vandal":"none","Havoc":"none","Piston":"none"} got {"Vandal":"none","Havoc":"none","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R13:00 B 16:00-18:30 flies; Havoc IP 3.2.0.2 SPARE R13:00 B 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 28 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 30 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  no tick to press: locator.click: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#
+  typed "" in ff:3.2.0.rl; it reads ""
+PASS d14-13 — AVALON R cleared: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-18:30; Havoc IP 3.2.0.2 SPARE R B 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  ghost under the mouse: true
+PASS d14-14 — Havoc dragged SPARE to MAIN: want {"Vandal":"ALL","Havoc":"ALL","Piston":"none"} got {"Vandal":"ALL","Havoc":"ALL","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-18:30; Havoc IP 3.2.0.1 MAIN R B 16:00-18:30; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 32 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "12:00" in ff:3.2.0.br; it reads "12:00"
+PASS d14-15 — AVALON B 12:00: want {"Vandal":"none","Havoc":"none","Piston":"none"} got {"Vandal":"none","Havoc":"none","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B12:00 16:00-18:30 flies; Havoc IP 3.2.0.1 MAIN R B12:00 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 28 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 30 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  Havoc is in {"row":"3.2.0.1","who":"Havoc IP","rcp":"+ RCP","role":"MAIN","flies":true,"cx":false,"R":"","B":"12:00","s":"16:00","e":"18:30"}
+  ghost under the mouse: true
+PASS d14-16 — Havoc dragged off onto the column headings: want {"Vandal":"none","Havoc":"ALL","Piston":"none"} got {"Vandal":"none","Havoc":"ALL","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B12:00 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 16 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
+  + Wave AVALON: 3.2
+  + Wave BB: 3.3
+  typed "15:00" in ff:3.3.0.to; it reads "15:00"
+  typed "18:00" in ff:3.3.0.ld; it reads "18:00"
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  Piston in seat 3.3.0.0.p
+PASS p14-01 — nothing typed: want {"Vandal":"ALL","Havoc":"ALL","Piston":"ALL"} got {"Vandal":"ALL","Havoc":"ALL","Piston":"ALL"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00; Piston IP 3.3.0.0 MAIN R B 15:00-18:00; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 31 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 33 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "10:00" in ff:3.3.0.rl; it reads "10:00"
+PASS p14-02 — BB R 10:00: want {"Vandal":"ALL","Havoc":"ALL","Piston":"4"} got {"Vandal":"ALL","Havoc":"ALL","Piston":"4"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 32 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  pressed FLIES on Havoc's row
+PASS p14-03 — Havoc ticked: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"4"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"4"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "14:30" in ff:3.2.0.br; it reads "14:30"
+PASS p14-04 — AVALON B 14:30: want {"Vandal":"1","Havoc":"1","Piston":"4"} got {"Vandal":"1","Havoc":"1","Piston":"4"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 19:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 42 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  CX #schedBoard [data-lcx="3.3.0.0"], by its window
+PASS p14-05 — Piston's row CX: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 19:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "16:00" in ff:3.2.0.to; it reads "16:00"
+PASS p14-06 — AVALON START 16:00: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 16:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  pressed Vandal's row MAIN to SPARE
+PASS p14-07 — Vandal SPARE: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 SPARE R B14:30 16:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.br; it reads ""
+PASS p14-08 — AVALON B cleared, Havoc still ticked: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"ALL"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"ALL"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 33 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 32 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX off #schedBoard [data-lcx="3.3.0.0"], by its window
+PASS p14-09 — Piston back: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.3.0.rl; it reads ""
+  typed "07:00" in ff:3.3.0.br; it reads "07:00"
+PASS p14-10 — BB R cleared, B 07:00: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "18:30" in ff:3.2.0.ld; it reads "18:30"
+  typed "13:00" in ff:3.2.0.rl; it reads "13:00"
+PASS p14-11 — AVALON END 18:30, R 13:00: want {"Vandal":"none","Havoc":"none","Piston":"none"} got {"Vandal":"none","Havoc":"none","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R13:00 B 16:00-18:30 flies; Havoc IP 3.2.0.2 SPARE R13:00 B 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 28 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 30 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  week of 2026-07-22 - its Monday reads Jul 20
+  week of 2026-07-16 - its Monday reads Jul 13 · Today
+PASS p14-12 — another week and back: want {"Vandal":"none","Havoc":"none","Piston":"none"} got {"Vandal":"none","Havoc":"none","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R13:00 B 16:00-18:30 flies; Havoc IP 3.2.0.2 SPARE R13:00 B 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 28 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 30 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+NOT DONE p14-drag — a finger drag cannot be made in this WebKit; done in Chrome as a phone (t14)
+tally: 12 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  + Wave BB: 3.3
+  typed "15:00" in ff:3.3.0.to; it reads "15:00"
+  typed "18:00" in ff:3.3.0.ld; it reads "18:00"
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  Piston in seat 3.3.0.0.p
+PASS t14-01 — nothing typed: want {"Vandal":"ALL","Havoc":"ALL","Piston":"ALL"} got {"Vandal":"ALL","Havoc":"ALL","Piston":"ALL"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00; Piston IP 3.3.0.0 MAIN R B 15:00-18:00; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 31 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 33 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "10:00" in ff:3.3.0.rl; it reads "10:00"
+PASS t14-02 — BB R 10:00: want {"Vandal":"ALL","Havoc":"ALL","Piston":"4"} got {"Vandal":"ALL","Havoc":"ALL","Piston":"4"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 32 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  pressed FLIES on Havoc's row
+PASS t14-03 — Havoc ticked: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"4"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"4"}; rows Vandal IP 3.2.0.0 MAIN R B 19:00-07:00; Havoc IP 3.2.0.2 SPARE R B 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "14:30" in ff:3.2.0.br; it reads "14:30"
+PASS t14-04 — AVALON B 14:30: want {"Vandal":"1","Havoc":"1","Piston":"4"} got {"Vandal":"1","Havoc":"1","Piston":"4"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 19:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 42 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  CX #schedBoard [data-lcx="3.3.0.0"], by its window
+PASS t14-05 — Piston's row CX: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 19:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 19:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–19:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "16:00" in ff:3.2.0.to; it reads "16:00"
+PASS t14-06 — AVALON START 16:00: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 MAIN R B14:30 16:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  pressed Vandal's row MAIN to SPARE
+PASS t14-07 — Vandal SPARE: want {"Vandal":"1","Havoc":"1","Piston":"ALL"} got {"Vandal":"1","Havoc":"1","Piston":"ALL"}; rows L Vandal IP 3.2.0.0 SPARE R B14:30 16:00-07:00 flies; L Havoc IP 3.2.0.2 SPARE R B14:30 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.br; it reads ""
+PASS t14-08 — AVALON B cleared, Havoc still ticked: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"ALL"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"ALL"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 CX; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 33 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 32 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX off #schedBoard [data-lcx="3.3.0.0"], by its window
+PASS t14-09 — Piston back: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R10:00 B 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.3.0.rl; it reads ""
+  typed "07:00" in ff:3.3.0.br; it reads "07:00"
+PASS t14-10 — BB R cleared, B 07:00: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-07:00; L Havoc IP 3.2.0.2 SPARE R B 16:00-07:00 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "18:30" in ff:3.2.0.ld; it reads "18:30"
+  typed "13:00" in ff:3.2.0.rl; it reads "13:00"
+PASS t14-11 — AVALON END 18:30, R 13:00: want {"Vandal":"none","Havoc":"none","Piston":"none"} got {"Vandal":"none","Havoc":"none","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R13:00 B 16:00-18:30 flies; Havoc IP 3.2.0.2 SPARE R13:00 B 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 28 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 30 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  week of 2026-07-22 - its Monday reads Jul 20
+  week of 2026-07-16 - its Monday reads Jul 13 · Today
+PASS t14-12 — another week and back: want {"Vandal":"none","Havoc":"none","Piston":"none"} got {"Vandal":"none","Havoc":"none","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R13:00 B 16:00-18:30 flies; Havoc IP 3.2.0.2 SPARE R13:00 B 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 28 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 30 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  no tick to press: locator.click: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#
+  typed "" in ff:3.2.0.rl; it reads ""
+PASS t14-13 — AVALON R cleared: want {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"} got {"Vandal":"ALL","Havoc":"1+2+3","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-18:30; Havoc IP 3.2.0.2 SPARE R B 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [13 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  ghost under the finger: true
+PASS t14-14 — Havoc dragged SPARE to MAIN: want {"Vandal":"ALL","Havoc":"ALL","Piston":"none"} got {"Vandal":"ALL","Havoc":"ALL","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B 16:00-18:30; Havoc IP 3.2.0.1 MAIN R B 16:00-18:30; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 30 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 30 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 32 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 32 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "12:00" in ff:3.2.0.br; it reads "12:00"
+PASS t14-15 — AVALON B 12:00: want {"Vandal":"none","Havoc":"none","Piston":"none"} got {"Vandal":"none","Havoc":"none","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B12:00 16:00-18:30 flies; Havoc IP 3.2.0.1 MAIN R B12:00 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 28 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 30 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 30 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+  Havoc is in {"row":"3.2.0.1","who":"Havoc IP","rcp":"+ RCP","role":"MAIN","flies":true,"cx":false,"R":"","B":"12:00","s":"16:00","e":"18:30"}
+  ghost under the finger: true
+PASS t14-16 — Havoc dragged off onto the column headings: want {"Vandal":"none","Havoc":"ALL","Piston":"none"} got {"Vandal":"none","Havoc":"ALL","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B12:00 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 16 pass, 0 fail
+page errors: none
+the menu reads Signed in as Saber · Member ; Edit Schedule shown: false
+page errors: none
+app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Relay in seat 3.2.0.0.w
+  week: TBC in the empty B; it reads ""
+PASS d2w-tbc-empty — want {"Vandal":"ALL","Relay":"ALL"} got {"Vandal":"ALL","Relay":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "1500" in ff:3.2.0.br; it reads "15:00"
+PASS d1x-rear-seat — want {"Vandal":"1","Relay":"1"} got {"Vandal":"1","Relay":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.ld; it reads ""
+NOTED dx-end-missing: Vandal 1+2+3, Relay 1+2+3; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [25 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "07:00" in ff:3.2.0.ld; it reads "07:00"
+  typed "" in ff:3.2.0.to; it reads ""
+NOTED dx-start-missing: Vandal 1+2, Relay 1+2; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [5 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "19:00" in ff:3.2.0.to; it reads "19:00"
+PASS d1x-times-back — want {"Vandal":"1","Relay":"1"} got {"Vandal":"1","Relay":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 3 pass, 0 fail
+page errors: none
+app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 26.5
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Relay in seat 3.2.0.0.w
+  week: TBC in the empty B; it reads ""
+PASS p2w-tbc-empty — want {"Vandal":"ALL","Relay":"ALL"} got {"Vandal":"ALL","Relay":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "1500" in ff:3.2.0.br; it reads "15:00"
+PASS p1x-rear-seat — want {"Vandal":"1","Relay":"1"} got {"Vandal":"1","Relay":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.ld; it reads ""
+NOTED px-end-missing: Vandal 1+2+3, Relay 1+2+3; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [25 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "07:00" in ff:3.2.0.ld; it reads "07:00"
+  typed "" in ff:3.2.0.to; it reads ""
+NOTED px-start-missing: Vandal 1+2, Relay 1+2; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [5 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "19:00" in ff:3.2.0.to; it reads "19:00"
+PASS p1x-times-back — want {"Vandal":"1","Relay":"1"} got {"Vandal":"1","Relay":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 3 pass, 0 fail
+page errors: none

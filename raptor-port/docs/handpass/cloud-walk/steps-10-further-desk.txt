@@ -1,0 +1,17 @@
+app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Relay in seat 3.2.0.0.w
+  week: TBC in the empty B; it reads ""
+PASS d2w-tbc-empty — want {"Vandal":"ALL","Relay":"ALL"} got {"Vandal":"ALL","Relay":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "1500" in ff:3.2.0.br; it reads "15:00"
+PASS d1x-rear-seat — want {"Vandal":"1","Relay":"1"} got {"Vandal":"1","Relay":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "" in ff:3.2.0.ld; it reads ""
+NOTED dx-end-missing: Vandal 1+2+3, Relay 1+2+3; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [25 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "07:00" in ff:3.2.0.ld; it reads "07:00"
+  typed "" in ff:3.2.0.to; it reads ""
+NOTED dx-start-missing: Vandal 1+2, Relay 1+2; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [5 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  typed "19:00" in ff:3.2.0.to; it reads "19:00"
+PASS d1x-times-back — want {"Vandal":"1","Relay":"1"} got {"Vandal":"1","Relay":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 3 pass, 0 fail
+page errors: none

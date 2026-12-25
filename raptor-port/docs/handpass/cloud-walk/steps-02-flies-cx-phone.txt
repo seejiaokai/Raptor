@@ -1,0 +1,33 @@
+app date Mon Jul 13 2026 09:00:05 GMT+0800 (GMT+08:00) 26.5
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  pressed FLIES on Vandal's row
+PASS p5-flies — want {"Vandal":"1+2","Havoc":"ALL"} got {"Vandal":"1+2","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [4 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  pressed FLIES off
+PASS p5-flies-off — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS p6-start — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  CX #schedBoard [data-lcx="3.2.0.0"], by its window
+PASS p6-cx-row — want {"Vandal":"ALL","Havoc":"1"} got {"Vandal":"ALL","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX #schedBoard [data-lcx="3.2.0.1"], by its window
+  CX #schedBoard [data-lcx="3.2.0.2"], by its window
+  CX #schedBoard [data-lcx="3.2.0.3"], by its window
+PASS p6-cx-all-rows — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  CX off #schedBoard [data-lcx="3.2.0.3"], by its window
+  CX off #schedBoard [data-lcx="3.2.0.2"], by its window
+  CX off #schedBoard [data-lcx="3.2.0.1"], by its window
+PASS p6-uncx-havoc — want {"Vandal":"ALL","Havoc":"1"} got {"Vandal":"ALL","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [11 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  CX off #schedBoard [data-lcx="3.2.0.0"], by its window
+PASS p6-uncx-both — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p6-heads-back — the whole strip reads as before the CXs
+  pressed ✕ Wave
+  waves now 3.0 3.1 | dialog: 
+PASS p6-wave-gone — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  pressed Undo
+PASS p6-wave-undo — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p6-undo-same — the whole strip reads as before the wave went
+  pressed Redo
+PASS p6-wave-redo — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+tally: 12 pass, 0 fail
+page errors: none

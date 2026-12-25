@@ -1,0 +1,20 @@
+== 01-basic phone ==
+== 01-basic desktop ==
+app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
+new wave 3.2
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
+FAIL d1-base — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"?","Havoc":"?"}; NO STRIP
+new wave 3.2
+FAIL p1-base — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"?","Havoc":"?"}; NO STRIP
+STOPPED locator.evaluate: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#schedBoard [data-avtog="3"]').filter({ visible: true }).first()[22m
+
+tally: 0 pass, 1 fail
+page errors: none
+STOPPED locator.evaluate: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#schedBoard [data-avtog="3"]').filter({ visible: true }).first()[22m
+
+tally: 0 pass, 1 fail
+page errors: none

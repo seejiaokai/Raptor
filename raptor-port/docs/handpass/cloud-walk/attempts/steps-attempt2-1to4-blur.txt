@@ -1,0 +1,92 @@
+== 01-basic phone ==
+== 01-basic desktop ==
+app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
+new wave 3.2
+app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 26.5
+PASS d1-base — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  (left the box by blur: no plain ground in view)
+B reads 15:00
+PASS d1-b1500 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d1-count — 2nd wave can fly 24 -> 22, all day 21 -> 19, 1st 31 -> 31
+  (left the box by blur: no plain ground in view)
+PASS d1-same-again — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+new wave 3.2
+  (left the box by blur: no plain ground in view)
+PASS d2-cleared — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  (left the box by blur: no plain ground in view)
+TBC reads 
+PASS d2-tbc — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+PASS p1-base — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  (left the box by blur: no plain ground in view)
+B reads 15:00
+PASS p1-b1500 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS p1-count — 2nd wave can fly 24 -> 22, all day 21 -> 19, 1st 31 -> 31
+undo:
+   B "15:00" Vandal 1 Havoc 1
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "(no line)" Vandal ALL Havoc ALL
+  (left the box by blur: no plain ground in view)
+PASS p1-same-again — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+PASS p2-cleared — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  (left the box by blur: no plain ground in view)
+redo:
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "15:00" Vandal 1 Havoc 1
+   B "" Vandal ALL Havoc ALL
+PASS d2-redo-end — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+TBC reads 
+PASS p2-tbc — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  (left the box by blur: no plain ground in view)
+  (left the box by blur: no plain ground in view)
+R reads 12:00
+PASS d3-r1200-b1500 — want {"Vandal":"none","Havoc":"none"} got {"Vandal":"none","Havoc":"none"}; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+PASS d3-r-cleared — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+  (left the box by blur: no plain ground in view)
+PASS d3-r1500-only — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+undo:
+   B "15:00" Vandal 1 Havoc 1
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "(no line)" Vandal ALL Havoc ALL
+  (left the box by blur: no plain ground in view)
+  (left the box by blur: no plain ground in view)
+PASS d4-b1345 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+PASS d4-b2100 — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+redo:
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "" Vandal ALL Havoc ALL
+   B "15:00" Vandal 1 Havoc 1
+   B "" Vandal ALL Havoc ALL
+PASS p2-redo-end — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  (left the box by blur: no plain ground in view)
+  (left the box by blur: no plain ground in view)
+R reads 12:00
+PASS p3-r1200-b1500 — want {"Vandal":"none","Havoc":"none"} got {"Vandal":"none","Havoc":"none"}; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+PASS p3-r-cleared — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+  (left the box by blur: no plain ground in view)
+PASS p3-r1500-only — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d1-reload — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 13 pass, 0 fail
+page errors: none
+  (left the box by blur: no plain ground in view)
+  (left the box by blur: no plain ground in view)
+PASS p4-b1345 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+PASS p4-b2100 — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc":"1+2"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [5 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+  (left the box by blur: no plain ground in view)
+PASS p1-reload — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+tally: 13 pass, 0 fail
+page errors: none

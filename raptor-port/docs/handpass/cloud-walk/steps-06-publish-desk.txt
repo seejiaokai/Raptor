@@ -1,0 +1,24 @@
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
+  + Wave AVALON: 3.2
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  signed four; chip DRAFT
+  pressed Publish day
+  chip ORIG
+PASS d12-board-published — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+  typed "15:00" in ff:3.2.0.br; it reads "15:00"
+PASS d12-board-after-b — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d12-week-after-b — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d12-view-as-published — wanted no B, not flying; the line reads "AV NIGHT 19:00 07:00 Vandal IP MAIN MAIN Havoc IP SPARE SPARE"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+PASS d12-member-as-published — wanted no B, not flying; the line reads "AV NIGHT 19:00 07:00 Vandal IP MAIN MAIN Havoc IP SPARE SPARE"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+  signed four; chip ORIG
+  pressed Publish AL1
+  chip AL1
+PASS d12-board-after-al1 — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
+PASS d12-view-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 15:00 19:00 07:00 L Vandal IP MAIN ✓ FLIES MAIN ✓ FLIES L Havoc IP SPARE ✓ FLIES SPARE ✓ FLIES"; strips on the page 0
+  the name badge pressed; Edit Schedule offered: true
+PASS d12-member-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 15:00 19:00 07:00 L Vandal IP MAIN ✓ FLIES MAIN ✓ FLIES L Havoc IP SPARE ✓ FLIES SPARE ✓ FLIES"; strips on the page 0
+tally: 8 pass, 0 fail
+page errors: none

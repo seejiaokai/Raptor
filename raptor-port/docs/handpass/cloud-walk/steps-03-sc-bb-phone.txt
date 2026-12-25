@@ -1,0 +1,44 @@
+app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
+  + Wave SC: 3.2
+SC rows:
+   3.2.0.0 MAIN SC AM R B 07:00-13:00
+   3.2.0.1 MAIN SC AM R B 07:00-13:00
+   3.2.0.2 SPARE SC AM R B 07:00-13:00
+   3.2.0.3 SPARE SC AM R B 07:00-13:00
+   3.2.1.0 MAIN SC PM R B 13:00-19:00
+   3.2.1.1 MAIN SC PM R B 13:00-19:00
+   3.2.1.2 SPARE SC PM R B 13:00-19:00
+   3.2.1.3 SPARE SC PM R B 13:00-19:00
+  Vandal in seat 3.2.0.0.p
+  Havoc in seat 3.2.0.2.p
+  Piston in seat 3.2.1.0.p
+  Cobra in seat 3.2.1.2.p
+before {"Vandal":"3","Havoc":"ALL","Piston":"1","Cobra":"ALL"}
+  typed "09:00" in ff:3.2.1.br; it reads "09:00"
+PASS p7-sc-pm-b0900 — want {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"} got {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}; 1ST WAVE AM–09:45 · 35 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 28 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 13:45–END · 22 CAN FLY [4 drawn] | AVAILABLE ALL DAY · 18 [18 drawn]
+after {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}
+PASS p7-pm-moved — PM men busy 09:00 on (every band touched before their END) {"Vandal":"3","Havoc":"ALL","Piston":"none","Cobra":"none"}
+  pressed ✕ Wave
+  + Wave BB: 3.2
+BB rows:
+   3.2.0.0 MAIN BB SHIFT R B -
+   3.2.0.1 MAIN BB SHIFT R B -
+   3.2.0.2 SPARE BB SHIFT R B -
+   3.2.0.3 SPARE BB SHIFT R B -
+  typed "08:00" in ff:3.2.0.to; it reads "08:00"
+  typed "09:00" in ff:3.2.0.ld; it reads "09:00"
+  typed "06:00" in ff:3.2.0.br; it reads "06:00"
+  + Wave AVALON: 3.3
+  typed "15:00" in ff:3.3.0.br; it reads "15:00"
+  Vandal in seat 3.2.0.0.p
+  Vandal in seat 3.3.0.0.p
+PASS p8-both — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–09:45 · 37 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "" in ff:3.3.0.br; it reads ""
+PASS p8-av-cleared — want {"Vandal":"2+3+4"} got {"Vandal":"2+3+4"}; 1ST WAVE · NIGHT AM–09:45 · 37 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [4 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [24 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "15:00" in ff:3.3.0.br; it reads "15:00"
+  typed "" in ff:3.2.0.br; it reads ""
+PASS p8-bb-cleared — want {"Vandal":"1+2"} got {"Vandal":"1+2"}; 1ST WAVE · NIGHT AM–09:45 · 38 CAN FLY [18 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [11 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 23 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 43 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 20 [20 drawn]
+  typed "" in ff:3.3.0.br; it reads ""
+PASS p8-both-cleared — want {"Vandal":"ALL"} got {"Vandal":"ALL"}; 1ST WAVE · NIGHT AM–09:45 · 38 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
+tally: 6 pass, 0 fail
+page errors: none
