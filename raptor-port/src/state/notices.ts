@@ -535,8 +535,10 @@ export function common(b: any, a: any, him: string): NoticePart[] {
   return out
 }
 
+/* (the count at a fixed width: lines of one moment are ordered by their id alone — noticesFor, newerThan — and at no fixed
+   width the 36th line made, "10", stood as older than the 35th, "z": notice-line-order.test.ts) */
 let SEQ = 0
-const mint = (at: number): string => `n${at.toString(36)}${(++SEQ).toString(36)}${Math.random().toString(36).slice(2, 5)}`
+const mint = (at: number): string => `n${at.toString(36)}${(++SEQ).toString(36).padStart(4, '0')}${Math.random().toString(36).slice(2, 5)}`
 
 export interface PassOpts {
   /** who made the change — a PEOPLE id; null where the app did */
