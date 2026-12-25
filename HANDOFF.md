@@ -21,11 +21,12 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/ask-gate-594 -->
-### CHAT 594: THE CHECKER HE ORDERED ([ASK-GATE], D4568): designed, read, its judge tried; being built — written 25 Dec 26 — verify before use
-- **State:** nothing live, no pull request yet. The design, version 2 with the host's §3.8, is the one file to build from: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`. The running log, the reads, the judge's trials and the scripts: `D:/raptor-work/594/` (`state.md` first; reports in `reports/`).
-- **Next:** one fresh Opus checks the rewrite; a fresh Opus builds by its §9, failing tests first; the acceptance trials (tests 8 and 9); code reads by risk (a safety guard: high); the guide pages of its §10, each rule line checked by a fresh Opus; the pull request; his "merge live", asked with the cost and the switch.
-- **Care:** he is asked nothing on the way; if a miss comes back wrong twice in three, stop and tell him. The app refused this chat a settings file in a scratch folder: try the branch's own by the normal tool only, and if refused hand him the block. Do not touch the multi-squadron guard; the opening line for its next chat comes from the CHAT 593 line on `claude/msq-guard-496`, with chat 590's note: `page` and `affects` join `OWN_FIELDS`, `wordsOf` and the standing check.
-- **Rulings:** D4568 brought over; chat 590's of the same number is D4569, next free D4570 · **Limit raised (D3601):** the backlog 4171 to 4180 · **Reads owed:** Astra's of the design (out of allowance until 27 Dec, a fresh Opus read in its place) · **Next chat number:** 596 (check the live titles) · **Model:** Opus 5.6, high.
+### CHAT 594: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4570): built, not in force; being tried on the day's real questions — written 25 Dec 26, 20:15 (compacted once, about 19:45) — verify before use
+- **State:** nothing live. The design, version 3 (the small start he chose, D4570), is `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`; the guard, its commands and tests are committed. The running log, reads, trials and scripts: `D:/raptor-work/594/` (`state.md` first).
+- **Next:** test 9 of the design (its orders in `594/accept/`); three fresh code reads (high risk; Astra is out until 27 Dec, two Opus sit in its seats); the guide pages of its §7, each rule line checked by a fresh Opus; the evidence sheet; green checks; then his "merge live", asked with what it stopped, what it does not, the cost and the wait.
+- **His step:** the guard starts only with two entries in `.claude/settings.json`, which the app refuses this chat: the block is in the design's §3.1. He makes that change before the merge.
+- **Care:** a miss wrong in two judge runs of three, more than two of the twenty past questions wrong, or a find left with a false line: stop and tell him. The multi-squadron guard is chat 596's; when this is live, tell it to bring `main` in and join the list's `undo-inputs` line with `undo-contract.md` §4.
+- **Rulings:** D4568 brought over, D4570 recorded; chat 590's is D4569; next free D4571 · **Limit raised (D3601):** the backlog 4171 to 4180 · **Reads owed:** Astra's of the design and of the code · **Next chat number:** 597 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/serene-vaughan-8e6637 -->
