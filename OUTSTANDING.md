@@ -54,6 +54,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - **Now (D994, 18 Oct 26):** the small fixes that need no answer or look from him, batched by area with one check each.
   The scheduling pages on a phone are done (pull request 533); the next area is next. The questions the backlog keeps
   for him wait until he says so.
+- **First of all (his order, D4568, 25 Dec 26): [ASK-GATE]** — a checker, so that nothing he has settled and nothing that cannot happen reaches him again.
 - **The old "Next, in order — sized 5 Nov 26" block (nights 1–3, the pictures round, the rules diet, the batch live 14 Nov 26):** done; moved whole to `OUTSTANDING-ARCHIVE.md` on 4 Dec 26 (chat 264); the diet's three offers now in [START-CONTEXT-AUDIT].
 - **Then (D495, D585; his order D2086, 16 Nov 26, changed 17 Nov 26 by D2186, D2187):** the multi-squadron and detachment
   BUILD now, in batches, each batch's agreed design and mock-up shown to him before it starts ([MULTI-SQN-DESIGN]; D2187, D2188);
@@ -718,11 +719,16 @@ On the night of 23 Dec 26 chat 536's builders spent roughly 2 hours of 6 hours 4
 
 **What:** on the Leave War, a drag over a man's days that hold a bid (Ranger, LL on Mon 20 Jul, remark "Old"); in the drag window type "Family trip" and turn the till tick — two boxes changed; then press the top bar's Undo of an unrelated step. Nothing asks "Discard what you typed?", the window closes and both are gone: the bid keeps "Old", its till unchanged, "Family trip" saved nowhere. The window tells the guard it holds 0 boxes, because a door that closes it keeps the words on the bids (`SelectSheet.tsx`, the Discard count) — but an applied Undo or Redo, a change of period and a change of the open dates cannot keep them (writing after a restore is forbidden, G1-4's F2), so the count is wrong for exactly those exits. Reads against D3413 and D3613 (two boxes changed are never lost silently). Older than round 15's third fix round, which leaves the count as it is. Reproduced by the host on the second fix round's code: the probe and its output, `raptor-port/docs/superpowers/briefs/2026-12-17-n1-undo-drops-drag-words/`. **To do (the designer's shape, for the plan):** the window hands the guard a second count, "what an exit that cannot keep would lose", and the Undo's and the period switch's question read that one; its own roll-call of every exit that cannot keep (`raptor-port/docs/superpowers/plans/2026-12-17-lw-round15-fixround3-plan.md` §1, the exits table's last row); red first; after [LW-UNDO-LANDING-GAPS] closes, or as its own round on this branch if he says so. High risk (saved data, the guard).
 
+### [ASK-GATE] A checker: nothing he has settled, and nothing that cannot happen, reaches him again (filed 25 Dec 26, chat 593) — OPEN, his order, first
+**What:** his D4568. Seven misses of one afternoon got past rules that were already written and loaded, so it is a check that refuses, not another rule. His words, the seven misses as its own test cases, why the rules failed and a starting idea: `raptor-port/docs/superpowers/briefs/2026-12-25-ask-gate-brief.md`.
+**Next:** a fresh Fable designs it, Opus builds it, two fresh readers read it blind; on its own branch from `main`; hooks and guides wait for his "merge live". He is asked nothing on the way, but for his yes that it replaces the by-hand step (D4235).
+
 ### [UNDO-LIST-MOVES-ON] The Undo and Redo lists always move on: one rule for what follows a refusal (filed 25 Dec 26, chat 593) — OPEN, begun
 **What he meets, both rare, older, nothing lost:** a man is posted out and deleted at midnight and Undo can never get past him; a rare order of his own Undo and Redo presses ends in a refusal that never passes. A refused Redo also says "it can't be undone now".
 **The rule proposed:** a refusal repeats only while his own next press of the same button, or an act its words name, can clear it; otherwise it is said once and the next press goes on.
 **Where it stands:** built once, unfinished, commit 235d56326f on `claude/593-undo2` (his PC only; keep the branch): about 230 lines in `undo/timeline.ts` and `state/undo-wire.ts`; 939 of 950 tests pass. Of the 11 that fail, three random Redo runs are not explained, and two older tests would expect longer words ("Press Undo again for: …" after "Ranger is 149's from Thu 16 Jul…"): his word first (D4503). Report and the table of every refusal: `D:/raptor-work/593/fix15/stopped.md`, `notes.md`.
 **His choice (25 Dec 26, chat 593):** not in the guard's job: a job of its own later. The agent's: high risk, so its own design read, readers and walk; after the guard is live.
+**Added 25 Dec 26 (chat 593's last read):** four more ways his list sticks or names the wrong man, with trial cures, in `raptor-port/docs/superpowers/briefs/2026-12-25-guard-last-read-sorted.md`. **All need another person's change to arrive while his list stands, so none can happen before the shared database** (`raptor-port/docs/undo-contract.md` §4): due before that step, not now.
 
 ### [R15-LAST-WALKS-FINDS] Older faults round 15's last walks and code reads found (filed 24 Dec 26, chat 564) — OPEN
 
@@ -1713,7 +1719,7 @@ recommended "stop that Save with the same note"); U6's three questions beside th
    Walked for an ordinary person too (W9, P-07, 23 Dec 26): Blade, posted out from Friday, is still offered in Friday's crew list.
 2. **D4248, D4252 (B6, B8):** the grey arrows' reason names the last squadron he changed and can still pick, or "Nothing
    to undo."; on a phone a tap shows it at the foot, the Tracker's pair too (`ui/topbits.tsx`, `ui/topstate.ts`). With it
-   the known fault that Undo still offers a change made on another squadron. **It can take a file off** (two walkers, 25 Dec 26, chat 593): Saber, with 149 on screen, presses Undo and
+   the known fault that Undo still offers a change made on another squadron. **Brought forward into the guard's own job (25 Dec 26, chat 593, told to him):** built for schedules, plans, settings and the Leave War; an INPUT, a person or an account names no squadron in its id, so `undo/timeline.ts` `inUnitView` takes it in any view (D2593). One of the last read's faults comes of it: `raptor-port/docs/superpowers/briefs/2026-12-25-guard-last-read-sorted.md`. **It can take a file off** (two walkers, 25 Dec 26, chat 593): Saber, with 149 on screen, presses Undo and
    his last change of a 142 leave is taken back out of sight, its file with it; Redo gives it back (`D:/raptor-work/593/walks/s1a/`, `s2a/`).
 3. **D4249 (B7):** "+ New squadron" undone only where it was added; refused while the new squadron has work on it, his
    own or another's; "Undid: adding 150". The sentence for another person's work is DRAWN FIRST (D1625).

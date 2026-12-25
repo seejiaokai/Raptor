@@ -345,6 +345,10 @@ of the two. His own later step that holds the entry in the way is undone first; 
 over. Where another person's entry stands in the way too, that one is said, since his own can still go. Held by the tables
 (`state/undo-leave-table*.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
 
+**HIS RULE, NOT YET WHOLE IN THE APP (D2593, 24 Nov 26; D4248): Undo and Redo reach only the squadron in view.** Where this section says that a change to an input is
+offered whichever squadron he looks at, or that a step naming no unit goes in any view, it describes a GAP to close ([UNDO-REFRESH-ANSWERS] 2), never how it should be: no
+fault that needs it is worked on by itself.
+
 **And of the unit in view (multi-squadron batch 1, step 2, 18 Nov 26).** There is still ONE change stream and one
 timeline — never a stack per unit. The next step is chosen among his own entries that touched the unit in view
 (`undo/timeline.ts inUnitView`: an entry whose records name the unit in view — `storage/unitid.ts unitOf` of each
