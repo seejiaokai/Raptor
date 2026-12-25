@@ -23,6 +23,7 @@ import { qualCols, setQualCols } from '../engine/qualcols'
 import { setPage, setBoardDay, setLateOff, setChgWin, toggleWarnOff, CHGWIN, VWORK, DPREV } from '../state/view'
 import { notify, writeInputs, writeInputsBatch, writeText } from '../state/store'
 import { commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { setMe } from '../state/auth'
 import { updatePersonField } from '../state/quals-write'
 import { addRosterPerson } from '../state/roster-add'
 import { deletePerson } from '../state/person-delete'
@@ -540,6 +541,142 @@ describe('D4296 — calendar notes, documents and the LATE mark in the window', 
   })
 })
 
+/* HIS ANSWER 4 OF 25 DEC 26 (docs/superpowers/briefs/2026-12-25-draft-count-release-answers.md; D4296, D4130): the tab says
+   the number the day's heading and the top clock say, and lists the lines behind it — no more and no fewer */
+describe('answer 4 (D4296, D4130) — "New to you" says the same number as the day', () => {
+  const lit = () => $$('.cw-l.fresh').map(e => e.textContent!.replace(/\s+/g, ' '))
+  const start = (at: string) => { expect(writeText(`ap:${FRI}.0.str`, at)).toBe(true) }
+  /* the window, on Friday and on the week: its number, the lines it lists, whether its button can be pressed, the days dotted;
+     then every line marked NEW under "Everything", an item's own NEW among them */
+  const reads = async (day: string) => {
+    await draw(day, 'new')
+    const said = { tab: tabNo('New to you'), lines: $$('.cw-l').length, press: !($('.cw-seen') as HTMLButtonElement).disabled, dots: $$('.cw-day.nd').map(e => e.textContent) }
+    await click($$('.win-tab')[1]!); await pick('Everything')
+    const all = { lit: lit().length, marks: $$('.cw-new').length > 0, listed: $$('.cw-l').length }
+    await act(async () => { closeChanges() })
+    return { ...said, ...all }
+  }
+  const agree = async (number: number, lines: number, listed: number) => {
+    expect([chgDayNew(FRI), weekNew()], 'the heading, the clock').toEqual([number, number])
+    for (const day of [iso(FRI), 'week']) {
+      const r = await reads(day)
+      expect([r.tab, r.press, r.dots, r.lit > 0], day).toEqual([number, number > 0, number ? ['Fri'] : [], number > 0])
+      expect([r.lines, r.lit, r.listed], day).toEqual([lines, lines, listed])
+      if (!number) expect(r.marks, `${day}: no NEW`).toBe(false)
+    }
+  }
+  it('a new item with five entries: 1, all five listed; the press clears the five and the number', async () => {
+    as('hunter'); setBoardDay(FRI)
+    const b = document.createElement('button'); b.className = 'mbtn'; b.dataset.gradd = String(FRI); document.body.append(b); boardMbtn({ target: b } as any); b.remove(); await settle()
+    const r = (DAYS[FRI] as any).ground.length - 1
+    for (const [f, v] of [['prog', 'PLANNING'], ['str', '11:00'], ['end', '12:00'], ['rmks', 'Room 2']] as const) { writeText(`gr:${FRI}.${r}.${f}`, v); await settle() }
+    as('saber'); await agree(1, 5, 5)
+    await draw(iso(FRI), 'new'); await click($('.cw-seen'))
+    expect(ELOG.rows.filter(x => isNewToMe(x))).toEqual([])
+    await agree(0, 0, 5)
+  })
+  it('a start changed and put back by hand before she looks: nothing new, both lines still under "All changes"', async () => {
+    as('saber'); start('07:10'); await settle(); as('hunter'); start('07:11'); start('07:10'); await settle()
+    as('saber'); await agree(0, 0, 3)
+    await draw(iso(FRI), 'new'); expect(body()).toBe('Nothing new to you on Friday.')
+  })
+  it('…or put back by Undo: neither the change nor its Undo is NEW; seen first, the Undo is, alone', async () => {
+    as('hunter'); start('07:11'); expect(globalUndo().ok).toBe(true); await settle()
+    as('saber'); await agree(0, 0, 2)
+    as('hunter'); start('07:12'); await settle()
+    setMe(PID.saber); markSeen(ELOG.rows.slice()); setMe(PID.hunter)   // a sign-in would empty Hunter's Undo list
+    expect(globalUndo().ok).toBe(true); await settle()
+    as('saber'); await agree(1, 1, 4)
+    await draw(iso(FRI), 'new'); expect(body()).toMatch(/Undo —/)
+  })
+  it('a start she has since set herself (D4569): his line is not NEW; his next one is, alone', async () => {
+    as('hunter'); start('07:11'); await settle()
+    as('saber'); await agree(1, 1, 1); start('07:20'); await settle(); await agree(0, 0, 2)
+    as('hunter'); start('07:30'); await settle()
+    as('saber'); await agree(1, 1, 3)
+    await draw(iso(FRI), 'new'); expect(body()).toMatch(/07:20 → 07:30/)
+  })
+  it('two boxes of one new item, one of them hers since: 1, his other lines listed', async () => {
+    as('hunter'); setBoardDay(FRI)
+    const b = document.createElement('button'); b.className = 'mbtn'; b.dataset.gradd = String(FRI); document.body.append(b); boardMbtn({ target: b } as any); b.remove(); await settle()
+    const r = (DAYS[FRI] as any).ground.length - 1
+    writeText(`gr:${FRI}.${r}.prog`, 'PLANNING'); writeText(`gr:${FRI}.${r}.end`, '12:00'); await settle()
+    as('saber'); writeText(`gr:${FRI}.${r}.end`, '12:30'); await settle()
+    await agree(1, 2, 4)
+  })
+  it('a published day: "New to you" keeps its own number behind "N pending"', async () => {
+    as('saber'); publish(); await settle()
+    writeText(`ap:${FRI}.1.str`, '07:22'); await settle()
+    as('hunter'); start('07:11'); start('07:12'); writeText(`ap:${FRI}.1.end`, '09:15'); await settle()
+    as('saber'); await draw(iso(FRI), 'new')
+    expect([chgDayNew(FRI), tabNo('New to you'), tabNo('To go out')]).toEqual([2, 2, 3])
+    expect($$('.cw-l').length, 'the three lines behind the two').toBe(3)
+  })
+  /* finding 2: the Undo of a change that wrote no line names nothing that differs */
+  it.each(QUIET)('%s, taken back by Undo and again by Redo: no number, neither line NEW', async (_name, _page, setUp, change) => {
+    as('hunter'); setUp(); await settle()
+    as('saber'); markSeen(ELOG.rows.slice())
+    as('hunter'); change(); await settle()
+    expect(globalUndo().ok).toBe(true); expect(globalRedo().ok).toBe(true); await settle()
+    as('saber'); await draw('week', 'new')
+    expect([tabNo('New to you'), weekNew(), Object.values(dayFresh()).filter(Boolean)]).toEqual([0, 0, []])
+    expect(body()).toMatch(/^Nothing new to you/)
+    await click($$('.win-tab')[1]!); await pick('Everything')
+    expect(body()).toMatch(/Undo —/); expect(lit()).toEqual([])
+  })
+})
+
+/* HIS ANSWER 5 OF 25 DEC 26 (D4195, and the kinds D4204 and D4293 keep under "Everything" only): a change no schedule shows
+   adds nothing and is never NEW, nor its Undo nor its Redo — through the app's own doors, his own table above */
+describe('answer 5 (D4195) — changes no schedule shows add nothing', () => {
+  const lit = () => $$('.cw-l.fresh').map(e => e.textContent!.replace(/\s+/g, ' '))
+  const kind = (name: string) => ROWS.find(r => r[0] === name)!
+  const nvg = () => personPut(PID.ranger, { quals: { ...(PEOPLE as any)[PID.ranger].quals, nvg: !(PEOPLE as any)[PID.ranger].quals.nvg } })
+  const NOTHING: [string, () => void | Promise<void>, RegExp][] = [
+    ...['a leave balance', 'a grade', 'the grades list', 'the balances lock', 'OIL given by hand', 'a bid refused that was never approved', 'a plan merely created'].map(n => [n, kind(n)[1], kind(n)[2]] as [string, () => void, RegExp]),
+    ['a balance and its carried-forward part', () => { expect(setTypedBalance(PID.ranger, 'LVE', 18, 2)).toBe(true) }, /carried fwd/],
+    ['the NVG tick', nvg, /Quals · Ranger/],
+  ]
+  const nothing = async (words: RegExp) => {
+    expect([[0, 1, 2, 3, 4, 5, 6].map(chgDayNew), weekNew()]).toEqual([[0, 0, 0, 0, 0, 0, 0], 0])
+    await draw('week', 'new')
+    expect([tabNo('New to you'), body()]).toEqual([0, 'Nothing new to you this week.'])
+    await click($$('.win-tab')[1]!); await pick('Everything')
+    expect(body(), 'still listed').toMatch(words); expect([lit(), $$('.cw-new')]).toEqual([[], []])
+    await act(async () => { closeChanges() })
+  }
+  it.each(NOTHING)('%s: no number, no line NEW, still under "Everything" — for an admin and a member', async (_n, make, words) => {
+    as('hunter'); await make(); await settle()
+    as('saber'); await nothing(words)
+    as('ranger', 'viewsched'); await nothing(words)
+  })
+  it.each(NOTHING.filter(([n]) => n !== 'the NVG tick'))('%s: nor its Undo and its Redo, the change seen or not', async (_n, make, words) => {
+    as('hunter'); await make(); await settle()
+    for (const mark of [false, true]) {
+      if (mark) { setMe(PID.saber); markSeen(ELOG.rows.slice()); setMe(PID.hunter) }
+      expect(globalUndo().ok).toBe(true); await settle(); setMe(PID.saber); await nothing(words); setMe(PID.hunter)
+      expect(globalRedo().ok).toBe(true); await settle(); setMe(PID.saber); await nothing(words); setMe(PID.hunter)
+    }
+  })
+  /* what the schedule does show, or reads, still counts — true before the change and after */
+  it.each(['an OIL day off approved', 'leave approved on the war', 'CAT', 'the seat', 'a man added to the roster', 'a plan switched to', 'the day’s earn switch', 'a posting'])('%s still counts, its line NEW', async name => {
+    as('hunter'); await kind(name)[1](); await settle()
+    as('saber'); expect(weekNew()).toBeGreaterThan(0)
+    await draw('week', 'new'); expect(tabNo('New to you')).toBe(weekNew()); expect(body()).toMatch(kind(name)[2])
+  })
+  it.each(['daar', 'naar', 'scDay', 'scNight'])('the Quals tick %s still counts', async tick => {
+    as('hunter'); personPut(PID.ranger, { quals: { ...(PEOPLE as any)[PID.ranger].quals, [tick]: !(PEOPLE as any)[PID.ranger].quals[tick] } }); await settle()
+    as('saber'); expect(weekNew()).toBe(1)
+  })
+  it('an approval taken back, the approval seen, still counts', async () => {
+    as('hunter'); setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'approved'); await settle()
+    as('saber'); expect(weekNew()).toBeGreaterThan(0); markSeen(ELOG.rows.slice()); expect(weekNew()).toBe(0)
+    as('hunter'); setBidState(PID.ranger, iso(3), 'pending'); await settle()
+    as('saber'); expect(chgDayNew(3)).toBeGreaterThan(0)
+    await draw('week', 'new'); expect(body()).toMatch(/approval taken back/)
+  })
+})
+
 /* SAFEGUARD — it passes before the change and must after: the choice filters "All changes" and nothing else */
 describe('nothing else moves with the choice', () => {
   it('"N new", the clock, the gold dots, "New to you" and what its press marks, "To go out" and the record are the same under either view', async () => {
@@ -551,24 +688,23 @@ describe('nothing else moves with the choice', () => {
     })
     const list = async () => { await click($$('.win-tab')[0]!); const t = body(); await click($$('.win-tab')[2]!); const o = body(); await click($$('.win-tab')[1]!); return [t, o] }
     const before = all(), lists = await list()
-    expect(before.tabs[0], 'the grade is new to him too, the calendar note is not (D4296)').toBe(4)
+    expect(before.tabs[0], 'neither the calendar note (D4296) nor the grade (D4195, answer 5) is new to him').toBe(3)
     if (choices().length) await pick('Everything')
     expect(all()).toEqual(before)
     expect(await list()).toEqual(lists)
   })
-  /* a real press: marking only the lines of the view shown would leave the grade and the note new, "2 new" standing after
-     he had marked all */
-  it.each(['Affects schedule', 'Everything'])('"✓ Mark all as seen", pressed with All changes on "%s", marks every line listed — the grade, which is new, and the calendar note, which never is (D4296)', async view => {
+  /* a real press: it marks the lines of the day or week, whatever view is shown */
+  it.each(['Affects schedule', 'Everything'])('"✓ Mark all as seen", pressed with All changes on "%s", marks every line listed — the grade and the calendar note, which are never new, among them (D4296, D4195)', async view => {
     await mixed(); as('saber'); await draw()
     if (!on().includes(view)) await pick(view)
     expect(on()).toEqual([view])
     const news = ELOG.rows.map(r => r.lbl)
     expect(news.some(l => /Grade/.test(l)) && news.some(l => /^Note “Room 2”/.test(l)), 'a grade and a note among them').toBe(true)
     await click($$('.win-tab')[0]!)
-    expect([tabNo('New to you'), linesFor(weekDates(CURWEEK)).filter(l => l.fresh).length]).toEqual([4, 4])
+    expect([tabNo('New to you'), linesFor(weekDates(CURWEEK)).filter(l => l.fresh).length]).toEqual([3, 3])
     expect(ELOG.rows.filter(r => isNewToMe(r)), 'not marked seen yet').toHaveLength(5)
     await click($('.cw-seen'))
-    expect(ELOG.rows.filter(r => isNewToMe(r)), 'every line, the note too').toEqual([])
+    expect(ELOG.rows.filter(r => isNewToMe(r)), 'every line, the grade and the note too').toEqual([])
     expect(tabNo('New to you')).toBe(0)
     expect(linesFor(weekDates(CURWEEK)).filter(l => l.fresh)).toEqual([])
     expect(weekNew(), 'nor the top clock').toBe(0)

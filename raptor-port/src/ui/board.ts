@@ -16,7 +16,8 @@ import { VCONF } from '../engine/rules'
 import { slotVal, txtGet, txtSet, acRef, rollCx, whoArr, unacceptInput, TIME_TXT } from '../engine/slots'
 import { standsOn } from '../engine/overlay'
 import { markEdit, markDeletion, deletionWasIssued, markStructuralAdd, alAttr, dayApproved, dayCurVer, dayShownPendCount, dayHasChanges, verLabel, nextSeq, dropRowMarks, protectedWeek, dayVersions, publishReadPass } from '../engine/publish'
-import { logAction } from '../engine/editlog'
+import { keyLabel, logAction } from '../engine/editlog'
+import { groundOrder } from '../engine/order'
 import { waveValue } from '../engine/restore'
 import { hideHistBub } from './histbubble'
 import { touchDragBusy } from './drag'
@@ -753,6 +754,13 @@ export function askCx(o: any, key: any, label: any, after?: any, via?: (cancel: 
   CXT = { o, key, after: after || null, label: label || 'this line', via: via || null }
   notify()
 }
+/* A CANCELLED ROW'S NAME, as its other lines of the history have it — "Ground · PLANNING · ", a jet of a line of two "RU ACM
+   · #2 " — with room for what happened after it. A jet is marked by its remarks box, which names the callsign alone; its
+   seat names the line. */
+function cxName(key: string): string {
+  const jet = key.startsWith('fr:'), l = keyLabel(jet ? key.slice(3) + '.p' : key), i = l.lastIndexOf(' · ')
+  return i < 0 ? l + ' · ' : l.slice(0, i + 3) + (jet ? l.slice(i + 3).replace(/FCP$/, '') : '')
+}
 export function cxCommit(cancel: boolean, reason: string) {
   if (!CXT) return
   /* the standard guard, added here for the first time (reviewer-found
@@ -766,7 +774,7 @@ export function cxCommit(cancel: boolean, reason: string) {
      there), same defence-in-depth framing as the rest of this task — but
      it is the last write path of this family with no check at all. */
   if (!canEditSched() || !HOOKS.editMode()) { CXT = null; notify(); return }
-  const { o, key, after, label, via } = CXT
+  const { o, key, after, via } = CXT
   if (via) {
     /* the INPUT is cancelled or brought back, by its own door's one command: its own line of the change history, its
        own Undo step — and the row follows */
@@ -792,9 +800,12 @@ export function cxCommit(cancel: boolean, reason: string) {
      of asking for one. */
   /* …and it says WHICH line, as a place (`cx:` and the marked key by its rows' stable ids), cancelled or not — so a cancel
      and its restore by someone else, never seen in between, count nothing new ([DRAFT-COUNT-HANDOVER], the count; logRow below) */
-  logAction(key == null ? null : keyDay(key),
-    cancel ? `${cxText(o)} — ${label}` : `Restored ${label}`,
-    key == null ? undefined : { pl: `cx:${ridKey(key, DAYS)}`, pv: [before, value()] })
+  /* …AND NAMES IT, AND CARRIES ITS KEY (his answer 6 of 25 Dec 26, in place of D346 (1)): "CX DUE WX — this line" stood under
+     "The day", said of no line which, and a press on it went nowhere. With the row's key the changes window files it under
+     the row's own item (ui/changesmodel.ts cxWords), a press goes there, and the row's box wears the History dot */
+  const words = cancel ? cxText(o) : 'Restored'
+  if (key == null) logAction(null, words)
+  else logAction(keyDay(key), cxName(key) + words, { key: ridKey(key, DAYS), pl: `cx:${ridKey(key, DAYS)}`, pv: [before, value()] })
   toast(cancel ? cxText(o) : 'Restored')
 }
 
@@ -1040,6 +1051,10 @@ export function boardMbtn(e: MouseEvent) {
        equal copy of the day's rows in place, so "the same array" no longer tells a reorder from none */
     const gSig = (r: any) => JSON.stringify([r && r.prog, r && r.str, r && r.end, r && r.src])
     const gWasMan = !!(gDay && gDay.gman), gRowsBefore: string[] = gDay ? (gDay.ground || []).map(gSig) : []
+    /* the Ground Programme's rows as they are DRAWN: in time order by themselves until someone drags one, so a sort of the
+       stored rows alone moves nothing anyone sees */
+    const gDrawn = () => (gDay ? groundOrder(gDay.ground, gDay.gman).map((x: any) => x.row).filter((r: any) => !onCommon(r)) : [])
+    const gWas = gDrawn()
     let changed = false
     /* a wave's ⇅ orders its In-time / Rally lines too (D594) — both run, never one short-circuiting the other */
     if (kind === 'w') { const f = sortWave(n[0], n[1]); const l = sortInTimes(n[0], n[1]); changed = f || l }
@@ -1048,6 +1063,12 @@ export function boardMbtn(e: MouseEvent) {
     else if (kind === 'g') changed = sortGround(n[0])
     else if (kind === 'p') changed = sortProg(n[0])
     if (changed) {
+      /* ONE LINE FOR THE LIST THAT WAS SORTED, in his words (D4078; his answer 3 of 25 Dec 26): the sorters mark their rows
+         and change no value, so nothing was ever said of it. Before the epilogue, so the line is kept in the sort's own
+         command; only where a row moved */
+      const list = kind === 'w' ? DAYS[n[0]].waves[n[1]].label || 'Wave' : kind === 'd' ? keyLabel(`dl:${n[0]}.${n[1]}`)
+        : kind === 's' ? `Sim · ${rest[1]!.toUpperCase()}` : kind === 'g' ? 'Ground' : 'Programme'
+      if (kind !== 'g' || gDrawn().some((r: any, i: number) => r !== gWas[i])) logAction(n[0], `${list} · Auto sorted`)
       afterSchedMutate(); notify()
       const before = new Set(gRowsBefore)
       const gNow = kind === 'g' ? ((DAYS[n[0]] || {}).ground || []).map(gSig).filter((x: string) => before.has(x)) : []

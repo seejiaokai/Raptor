@@ -32,8 +32,8 @@ const markAll = () => { for (const r of ELOG.rows) seen.add(r.seq) }
 /* what the window would mark NEW on a day */
 const news = (d = TUE) => linesFor([d], isNew).filter(l => l.fresh)
 /* the count on a day — and, every time it is read, the invariant: a day reads new only where a line on it is new to you
-   and the window's "New to you" lists one; a day that reads nothing lists no signing, publish or withdrawal there; and no
-   day, whatever it reads, lists a calendar note, a document, a LATE mark or old clutter cleared there (D4296) */
+   and the window's "New to you" lists one; a day that reads nothing lists nothing there (D4296, his answer 4 of 25 Dec 26);
+   and no day, whatever it reads, lists a calendar note, a document, a LATE mark or old clutter cleared there (D4296) */
 const NEVER = ['calendarNote', 'clearedClutter', 'inputDocuments', 'lateMark']
 const fresh = (d = TUE): number => {
   const c = dayCounts(isNew)
@@ -42,7 +42,7 @@ const fresh = (d = TUE): number => {
     if ((c[day]?.fresh || 0) > 0) {
       expect(ELOG.rows.some(r => rowTouches(r, day) && isNew(r)), `${day} reads new, so a line on it is new to you`).toBe(true)
       expect(news(day).length, `${day} reads new, so its "New to you" is not empty`).toBeGreaterThan(0)
-    } else expect(news(day).filter(l => ['signOff', 'issue'].includes(histKind(l.rows[0]!))).map(l => l.title), `${day} reads nothing new`).toEqual([])
+    } else expect(news(day).map(l => l.title), `${day} reads nothing new`).toEqual([])
   }
   return c[d]?.fresh || 0
 }
@@ -315,13 +315,13 @@ describe('D4192 — no sign-off counts', () => {
     expect(fresh()).toBe(0)
     expect(news()).toEqual([])
   })
-  it('a change to the schedule beside them counts for itself, and the line of its Undo stays as it was', () => {
+  it('a change to the schedule beside them counts for itself; undone unseen, neither it nor its Undo is NEW, and both stay listed (D4296, answer 4)', () => {
     put(...BOXES.map(b => sign(b)), row({ ...START, from: '07:45', to: '07:40', step: 'p.s1' }), row({ lbl: 'Sign-offs cleared', sect: 'day' }))
     expect(fresh()).toBe(1)
     expect(news().map(l => l.title)).toEqual([START.lbl])
     put(undo(['p.s1']))
     expect(fresh()).toBe(0)
-    expect(news().length, 'the change and its Undo (D3501)').toBe(2)
+    expect([news().length, linesFor([TUE], isNew).length], 'the four signings, the change, the clearing, its Undo (D3501)').toEqual([0, 7])
   })
 })
 
@@ -403,11 +403,11 @@ describe('D4296 — a calendar note, an input\'s documents, its LATE mark and ol
     put(docs({ end: WED }), late({ end: WED })); nothing(2)
     expect(linesFor([WED], isNew)).toHaveLength(2)
   })
-  it('the Undo and Redo of a note put above another, which wrote no line: neither is NEW; a bid\'s stay as they were', () => {
+  it('the Undo and Redo of a note put above another, which wrote no line: neither is NEW; nor is a bid\'s (answer 4)', () => {
     put(undo(['p.s1'], { page: 'inputs', affects: false }), redo(['p.s1'], { page: 'inputs', affects: false })); nothing(2)
     elogClear(); n = 0
     put(undo(['p.s1'], { page: 'leavewar', affects: false }))
-    expect([fresh(), news().length]).toEqual([0, 1])
+    expect([fresh(), news().length, linesFor([TUE], isNew).length]).toEqual([0, 0, 1])
   })
   it('times and a document in one save: 1, the times line NEW and the document line not; their one Undo counts for the time', () => {
     const step = 'p.s1'
@@ -420,11 +420,11 @@ describe('D4296 — a calendar note, an input\'s documents, its LATE mark and ol
     put(filed(), docs(), late())
     expect([fresh(), news().map(l => l.title)]).toEqual([1, ['Ranger · Dentist added · 14 Jul']])
   })
-  it('a grade and OIL given by hand beside a calendar note still count (D4567)', () => {
+  it('a grade and OIL given by hand beside a calendar note add nothing either (D4195, his answer 5 of 25 Dec 26)', () => {
     put(say('Note “Room 2” · added'),
       row({ sect: 'abs', sub: 'bane', fld: 'grade', lbl: 'Leave War · Ranger · Grade', from: '—', to: 'Senior pilot' }),
       row({ sect: 'abs', sub: 'bane', lbl: 'Leave War · Ranger · FO 14 Jul: OIL award given · 1 day' }))
-    expect([fresh(), weekNew(isNew), news().length]).toEqual([2, 2, 2])
+    expect([fresh(), weekNew(isNew), news().length, linesFor([TUE], isNew).length]).toEqual([0, 0, 0, 3])
   })
   /* THE TRAP: leaving these lines out of the answer must not lose what they prove. True before the change and after */
   describe.each([['document', docs], ['LATE mark', late]] as const)('your own %s shows you knew the input was there (D3954)', (_n, own) => {

@@ -337,7 +337,7 @@ describe('Group by Who keeps its sittings, its lines item-first (D345 (6))', () 
 describe('the counts', () => {
   it('the day counts what is new to you and what changed; the week counts a line once', () => {
     put(row({ lbl: 'x', date: '2026-07-14' }), row({ lbl: 'mine', pid: 'stiff', date: '2026-07-14' }),
-      row({ lbl: 'span', date: '2026-07-13', end: '2026-07-15', sect: 'abs' }))
+      row({ lbl: 'span', date: '2026-07-13', end: '2026-07-15', sect: 'abs', fld: 'posting' }))   // a kind the schedule shows (D4195)
     const c = dayCounts(newTo('stiff'))
     expect(c['2026-07-14']).toEqual({ fresh: 2, all: 3 })
     expect(c['2026-07-16']).toEqual({ fresh: 0, all: 0 })

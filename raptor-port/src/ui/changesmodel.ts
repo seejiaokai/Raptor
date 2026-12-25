@@ -35,7 +35,7 @@ import { hideKey, readHidePlace, warningOwner } from '../engine/warnhide'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
 import { dayApproved, signShown, SIGN_ROLES, SCHED } from '../engine/publish'
-import { inVersionLook } from './html'
+import { cxText, inVersionLook } from './html'
 import { getVersion } from '../state/store'
 import { isCommitting } from '../command'
 
@@ -60,11 +60,14 @@ const onOf = (r: ELogRow) => (r.key && isPersonKey(r.key) && r.to && r.to !== '�
 const PAIR_MS = 1500
 
 type IsNew = (r: ELogRow) => boolean
-/* the lines on any of `dates`, NEWEST FIRST, a move paired into one. A line of a kind that never counts (NEVER_NEW, below)
-   is listed and never marked new, but for the one withdrawal the day's "N new" counts (issueNews) */
-export function linesFor(dates: string[], isNew: IsNew = r => isNewToMe(r)): CLine[] {
-  const { quiet, taken } = issueNews(isNew), counted = new Set(taken.values())
-  return linesOf(elogRowsForDates(dates), r => isNew(r) && (!quiet(r) || counted.has(r)))
+/* the lines on any of `dates`, NEWEST FIRST, a move paired into one. A line is marked new only while it is behind the
+   number of one of those days (`news`, freshOf below), so the list and the number cannot disagree (D4296, D4130; his answer
+   4 of 25 Dec 26). One behind the number that the dates alone would leave out — an input whose man is another squadron's by
+   that day — is listed too: a number always has its line, and the press that marks the list always clears it */
+export function linesFor(dates: string[], isNew?: IsNew): CLine[] {
+  const { news } = isNew ? freshOf(isNew) : freshMemo()
+  const fresh = new Set(dates.flatMap(d => [...(news.get(d) || [])])), listed = new Set([...elogRowsForDates(dates), ...fresh])
+  return linesOf(ELOG.rows.filter(r => listed.has(r)), r => fresh.has(r))
 }
 function linesOf(rows: ELogRow[], isNew: IsNew): CLine[] {
   const out: CLine[] = []
@@ -202,9 +205,21 @@ function roleItem(date: string, r: ELogRow): Item {
   return { id: `${date}|MR|${r.sub}`, title: `Flying · ${name && name !== r.sub ? name : 'line'}`, detail: 'Mission role' }
 }
 
+/* A CANCEL'S OR A RESTORE'S LINE (his answer 6 of 25 Dec 26, in place of D346 (1); ui/board.ts cxCommit): what happened, the
+   line's own words after the row's name — "CX DUE WX", "Restored". '' for any other line, and for a cancel written before
+   that day, which has no key and goes on reading "CX DUE WX — this line" under "The day" */
+const isCx = (r: ELogRow) => !!r.key && !!r.pl?.startsWith('cx:')
+const cxWords = (r: ELogRow) => (!isCx(r) ? '' : r.pv?.[1] ? cxText({ cxr: r.pv[1].slice('cx:'.length) }) : 'Restored')
+
 export function itemOf(r: ELogRow, day?: string | null): Item {
   const date = day || r.date || ''
   const k = String(r.key || '')
+  /* a cancel is its row's, titled as the row's other changes are; its tag the jet where the line has two, never the box it
+     is marked by. The row gone, both are as they stood when it was written */
+  if (isCx(r)) {
+    const name = r.lbl.slice(0, -cxWords(r).length), it = itemOf({ ...r, pl: '', lbl: name }, day)
+    return { ...it, detail: !k.startsWith('fr:') ? '' : (posKey(k, DAYS) == null ? tail(name) : it.detail.replace(/remarks$/, '')).trim() }
+  }
   if (k) {
     const c = k.indexOf(':'), pfx = c < 0 ? '' : k.slice(0, c), parts = (c < 0 ? k : k.slice(c + 1)).split('.')
     if (pfx === 'iu') return inputItem(date, k.slice(3), r)
@@ -320,7 +335,7 @@ function entryOf(l: CLine, r: ELogRow, day?: string | null): Entry {
     if ((r.to === '—' || !r.to) && r.from && r.from !== '—') return { ...base, text: `${from} taken off`, from: '', to: '' }
     return { ...base, text: '', from, to }
   }
-  if (r.key) return { ...base, text: '', from, to }
+  if (r.key) return { ...base, text: cxWords(r), from, to }
   /* a Quals detail says its field and from → to; any other keyless line (a roster add too) its own words */
   if (r.sect === 'quals' && r.sub && r.fld && r.fld !== 'roster') return { ...base, text: '', from, to }
   return { ...base, text: ownWords(r, item), from: from === '—' ? '' : from, to }
@@ -488,7 +503,8 @@ function netRows(dates: string[], undone: Set<string>): ELogRow[] {
   for (const [d, st] of stacks) if (st.length) cut.set(d, st[st.length - 1]!.r.seq)
   const byPlace = new Map<string, ELogRow[]>()
   for (const r of rows) {
-    if (!r.key || r.seq <= (cut.get(r.date || '') ?? 0)) continue
+    /* (a cancel shares its row's key with the words typed there: it stands as the line of its own it always was) */
+    if (!r.key || isCx(r) || r.seq <= (cut.get(r.date || '') ?? 0)) continue
     /* a note's words and its public / scheduler-only switch ride one key (state/changelines.ts, sched.notePub): netted
        together, a real change of words could count nothing — so the switch nets apart (R5 of chat 346's reads) */
     const k = `${r.date}|${r.key}${isPubSwitch(r) ? '|pub' : ''}`
@@ -558,7 +574,9 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    · PUBLISHING ADDS NOTHING (D4296): the Original or an amendment, whoever puts it out, nor its Undo and Redo;
    · AN INPUTS CALENDAR NOTE, AN INPUT'S DOCUMENTS, ITS LATE MARK AND A DAY TITLE ADD NOTHING (D4296), nor their Undo and
      Redo. Your own document or LATE mark still shows you knew the input was there (D3954: `observed`, below), so those two
-     are read with the rest and left out of the answer alone. Every other kind counts, "Affects schedule" or not (D4567);
+     are read with the rest and left out of the answer alone;
+   · NOR DOES A CHANGE NO SCHEDULE SHOWS (D4195, his answer 5 of 25 Dec 26): NEVER_NEW, below, names the kinds. Every other
+     kind counts;
    · A WITHDRAWAL THAT STANDS COUNTS 1 (D4292): issueNews, below.
 
    ONE PASS over the history, oldest first. Every line changes one or more PLACES — a cell (its `key`), a keyless line's
@@ -577,23 +595,30 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    people, however many lines; compare membership as a whole, then count people added or removed under D736); the rows of one
    structural line are one; every other place is one. A row or an input that is gone takes what was changed on it with it.
 
-   The window still lists every line (D3501, D3958 — linesFor). */
-/* the kinds that are never news by themselves — a day title writes a line only when old ones are cleared (`clearedClutter`) */
-const NEVER_NEW: ReadonlySet<HistKind> = new Set<HistKind>(['signOff', 'issue', 'calendarNote', 'clearedClutter', 'inputDocuments', 'lateMark'])
+   THE LINES BEHIND THE NUMBER (`news`; D4296, D4130, his answer 4 of 25 Dec 26): for each place that counts, the lines
+   someone else left on it since the value you last knew, and the same for the cells a new row covers — a new item of five
+   entries is 1 and lists its five. The rest are never NEW: a change put back unseen, one your own later change settled
+   (D4569), what was typed on a thing that has since gone (its removal is the news), and the Undo of a change that wrote no
+   line. The window still lists every line (D3501, D3958 — linesFor). */
+/* the kinds that are never news by themselves — a day title writes a line only when old ones are cleared (`clearedClutter`).
+   The second row: what no schedule shows (D4195, his answer 5 of 25 Dec 26 — a grade read "1 new" on a day it changed
+   nothing of): the balances and grades, their lock and list, a bid never approved, OIL given by hand, a tick no day prints
+   or checks, a plan merely created. engine/histclass.ts says which line is which */
+const NEVER_NEW: ReadonlySet<HistKind> = new Set<HistKind>([
+  'signOff', 'issue', 'calendarNote', 'clearedClutter', 'inputDocuments', 'lateMark',
+  'leaveFigure', 'leaveSetup', 'bidOrAward', 'otherTick', 'planCreated',
+])
 const isQuiet = (r: ELogRow) => NEVER_NEW.has(histKind(r))
 /* WHICH ISSUE YOU LAST SAW, AND WHETHER SOMEONE TOOK IT BACK (D4292, D4202). One pass, oldest first: each day's issues
    standing, in order — put out by a publish, its Redo or a withdrawal undone; taken back by a withdrawal, its Redo or a
    publish undone. The issue you last saw is the newest you put out yourself or marked seen WHILE IT WAS OUT: a press marks
    every line its list shows, so one pressed after the withdrawal has marked that line too, and leaves you with whatever
    stood then. It counts 1 while it is not out — two taken back together are one, and one you missed is none.
-   `taken` — by day, the line that took it back: the one the window marks NEW. `quiet` — a line that is never NEW otherwise;
-   an Undo's or a Redo's is, when all it reverses is. Where the change wrote no line to go by (a note put above another), its
-   stamp says: on the Inputs page and off the schedule are the calendar notes, documents and LATE marks alone (histclass.ts) */
-function issueNews(isNew: IsNew): { taken: Map<string, ELogRow>; quiet: IsNew } {
+   Returned by day: the line that took it back, the one the window marks NEW */
+function issueNews(isNew: IsNew): Map<string, ELogRow> {
   type Issues = { out: string[]; known: Set<string>; last: string; by?: ELogRow }
   const days = new Map<string, Issues>()
   const acts = new Map<string, { date: string; ver: string; on: boolean }[]>()
-  const quietSteps = new Set<string>(), otherSteps = new Set<string>()
   const act = (date: string, ver: string, on: boolean, r: ELogRow) => {
     let d = days.get(date)
     if (!d) { d = { out: [], known: new Set(), last: '' }; days.set(date, d) }
@@ -617,7 +642,6 @@ function issueNews(isNew: IsNew): { taken: Map<string, ELogRow>; quiet: IsNew } 
       }
       continue
     }
-    if (r.step) (isQuiet(r) ? quietSteps : otherSteps).add(r.step)
     const put = publishVer(r), ver = put || withdrawVer(r)
     if (!ver || !r.date) continue
     act(r.date, ver, !!put, r)
@@ -625,12 +649,7 @@ function issueNews(isNew: IsNew): { taken: Map<string, ELogRow>; quiet: IsNew } 
   }
   const taken = new Map<string, ELogRow>()
   for (const [date, d] of days) if (d.last && d.by && !d.out.includes(d.last)) taken.set(date, d.by)
-  const quiet = (r: ELogRow) => {
-    if (!r.rv) return isQuiet(r)
-    if (r.steps?.some(s => otherSteps.has(s))) return false
-    return !!r.steps?.some(s => quietSteps.has(s)) || (r.page === 'inputs' && r.affects === false)
-  }
-  return { taken, quiet }
+  return taken
 }
 type Place = {
   id: string
@@ -648,7 +667,8 @@ type Place = {
 }
 /* one change of one place, kept by its step so an Undo can play it back and a Redo forward */
 type Op = { place: Place; fwd: (cur: string) => string; back: (cur: string) => string; spanRow?: ELogRow }
-type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; coveredByRow?: boolean }
+/* `rows` — the lines behind it; `gone` — on a row that has gone, whose removal alone is news */
+type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; rows: ELogRow[]; coveredByRow?: boolean; gone?: boolean }
 // A11 (D3466): replacing the entire day need not write any of its individual cells.
 // Legacy positional rows have no durable identity after a reorder. Only resolve anchored rows.
 function liveCell(p: Place): string {
@@ -738,7 +758,7 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       p.evs.push({ to, known, row: r }); p.cur = to
       ops.push({ place: p, fwd: () => to, back: () => prev, spanRow: p.input ? r : undefined })
     }
-    if (r.key && !r.pl?.startsWith('note:')) {
+    if (r.key && !r.pl?.startsWith('note:') && !isCx(r)) {
       // A5 (D3466): the published mark is shared, but each field has its own before and after.
       const field = isPubSwitch(r) ? 'pub' : r.pl
       const from = r.pv?.[0] ?? EMPTY(r.from)
@@ -783,7 +803,10 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     if (r.step && ops.length) byStep.set(r.step, [...(byStep.get(r.step) || []), ...ops])
   }
   // A25 (D3954): to edit a detail you had to know its row existed. Keep the last such observation
-  // separately so that a later deletion is still new, without marking the other details seen.
+  // separately so that a later deletion is still new, without marking the other details seen. It speaks
+  // for a row only once that row has gone: one that stands, and that you never marked, stays the one new
+  // thing it was, covering its cells, however much you do on it yourself (D4569, D4297, D4130; his
+  // answer 1 of 25 Dec 26 — "1 new" jumped to 4 as she cancelled the item someone else had just filled in).
   const observed = new Map<string, number>()
   const parents = (p: Place) => owners(p).map(id => p.date + '|row:' + id)
   const parentId = (p: Place) => p.key.startsWith('row:')
@@ -807,7 +830,7 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   }
   // A21d (D3461): a new row already accounts for its cells. A removed row takes its details with it.
   // A14 (D170): a removal that names a still-live row cannot erase that row's actual changes.
-  const covered = new Set<string>()
+  const covered = new Set<string>(), goneRows = new Set<string>()
   const liveRows = new Map<string, Set<string>>()
   const present = (date: string, rid: string) => {
     if (!liveRows.has(date)) {
@@ -824,12 +847,15 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     const k = lastKnown(p)
     const id = parentId(p)
     const known = p.evs[k]
-    const from = (observed.get(id) || 0) > (known?.row.seq || 0) ? '1' : known?.to ?? p.first
-    if (p.kind === 'pl' && p.key.startsWith('row:')) {
+    const isRow = p.kind === 'pl' && p.key.startsWith('row:')
+    const knownAt = known?.row.seq || 0, seenAt = isRow && p.cur ? 0 : observed.get(id) || 0
+    const from = seenAt > knownAt ? '1' : known?.to ?? p.first
+    if (isRow) {
       const rid = p.key.slice(4).split('.').at(-1)!
       const gone = !p.cur && !present(p.date!, rid)
       const added = p.cur && !from && k < n - 1
       if (gone || added) covered.add(id)
+      if (gone) goneRows.add(id)
     }
     if (k === n - 1) continue
     let to = last.to
@@ -839,6 +865,8 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       to = note?.t || ''
     }
     if (from === to) continue
+    // What stood before you were last known to know of it is settled; with nothing after that, the last act is the news.
+    const since = p.evs.filter(e => e.row.seq > Math.max(knownAt, seenAt)), rows = (since.length ? since : p.evs.slice(k + 1)).map(e => e.row)
     // A mute survives a change of rows only while the warning itself survives.
     if (p.warningKey) {
       const warnings = workingWarn().byDay[wk.indexOf(p.date!)]?.warns || []
@@ -855,15 +883,18 @@ function newPlaces(isNew: IsNew): NewPlace[] {
         if (p.key === p.input + ':dates' && !(spanContains(from, date) && spanContains(to, date))) continue
         const presence = places.get(date + '|' + p.input)
         if (presence ? presence.cur : rowTouches(p.evs[0]!.row, date)) {
-          out.push({ p: { ...p, date }, from, to, rep: last.row })
+          out.push({ p: { ...p, date }, from, to, rep: last.row, rows })
         }
       }
-    } else out.push({ p, from, to, rep: last.row })
+    } else out.push({ p, from, to, rep: last.row, rows })
   }
   // A21d, A26 (D172): even when a new row covers a puck in the count, the puck keeps its own tag.
   // B3, C4: a wave can take the formation with its answer, or a parent its row with a warning.
-  for (const x of out) x.coveredByRow = parents(x.p).some(id => covered.has(id))
-    || (x.p.kind === 'role' && !!x.p.date && !present(x.p.date, x.p.key))
+  for (const x of out) {
+    const ups = parents(x.p), rowless = x.p.kind === 'role' && !!x.p.date && !present(x.p.date, x.p.key)
+    x.gone = rowless || ups.some(id => goneRows.has(id))
+    x.coveredByRow = rowless || ups.some(id => covered.has(id))
+  }
   return out
 }
 const placeOn = (x: NewPlace, d: string) => x.p.date === d
@@ -950,10 +981,12 @@ function unitsOf(set: NewPlace[]): number {
   }
   return n + seats.size + inputs.size + lines.size
 }
-type Fresh = { byDay: Record<string, number>; week: number; og: Map<string, { date: string; person: string }> }
+type Fresh = { byDay: Record<string, number>; news: Map<string, Set<ELogRow>>; week: number; og: Map<string, { date: string; person: string }> }
 function freshOf(isNew: IsNew): Fresh {
-  const wk = weekDates(CURWEEK), np = newPlaces(isNew), { taken } = issueNews(isNew)
+  const wk = weekDates(CURWEEK), np = newPlaces(isNew), taken = issueNews(isNew)
   const counted = np.filter(x => !x.coveredByRow)
+  const news: Fresh['news'] = new Map(wk.map(d => [d, new Set(taken.has(d) ? [taken.get(d)!] : [])]))
+  for (const x of np) if (!x.gone) for (const r of x.rows) news.get(x.p.date!)?.add(r)
   const byDay: Record<string, number> = {}
   for (const d of wk) byDay[d] = unitsOf(counted.filter(x => placeOn(x, d))) + (taken.has(d) ? 1 : 0)
   // A11, A26 (D172, D4569): the tag follows the new person onto the actual cell on today's row.
@@ -974,7 +1007,7 @@ function freshOf(isNew: IsNew): Fresh {
       if (!added || added.has(id)) og.set(ridKey(key, DAYS), { date, person: id })
     }
   }
-  return { byDay, week: unitsOf(counted) + wk.filter(d => taken.has(d)).length, og }
+  return { byDay, news, week: unitsOf(counted) + wk.filter(d => taken.has(d)).length, og }
 }
 
 /* per calendar day of the loaded week: { fresh: new to you — the units above; all: every change, in net LINES } */
@@ -1004,11 +1037,13 @@ export function dayCounts(isNew?: IsNew): Record<string, { fresh: number; all: n
    headings' "N new", the ⓘ panel's, the changes window's gold dots, the admin's clock number and the OG tag's places all
    read this one answer, so no two of them can disagree. The plain count of changes (`all`) is no longer drawn on any
    heading (D3501): it is worked out only when something asks for it. */
-let FRESH: { k: string; warnings?: unknown; v: Fresh | null } = { k: '', v: null }
+/* (`last` — the newest line itself: the answer holds lines, and a history read back from the store holds new ones under the
+   same numbers) */
+let FRESH: { k: string; warnings?: unknown; last?: ELogRow; v: Fresh | null } = { k: '', v: null }
 function freshMemo(): Fresh {
   const k = getVersion() + '|' + newsKey()
-  const warnings = workingWarn()
-  if (FRESH.k !== k || FRESH.warnings !== warnings || !FRESH.v) FRESH = { k, warnings, v: freshOf(r => isNewToMe(r)) }
+  const warnings = workingWarn(), last = ELOG.rows.at(-1)
+  if (FRESH.k !== k || FRESH.warnings !== warnings || FRESH.last !== last || !FRESH.v) FRESH = { k, warnings, last, v: freshOf(r => isNewToMe(r)) }
   return FRESH.v!
 }
 /* the day's "N new" — the one number the heading (ui/html.ts dayStatParts) and the ⓘ Day details panel (dayInfoHTML) show */

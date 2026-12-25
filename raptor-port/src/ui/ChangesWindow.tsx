@@ -28,7 +28,7 @@ import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
-import { linesFor, byWho, byItem, whoEntry, dayFresh, weekRows, type CLine, type Entry } from './changesmodel'
+import { linesFor, byWho, byItem, whoEntry, dayFresh, weekNew, weekRows, type CLine, type Entry } from './changesmodel'
 import { weekDates, elogWhen } from '../engine/editlog'
 import { affectsSchedule } from '../engine/histclass'
 import { CURWEEK } from '../engine/waves'
@@ -218,6 +218,9 @@ export function ChangesWindow() {
   const view = w.view ?? (CURPAGE === 'viewsched' ? 'every' : 'sched')
   const inView = view === 'every' ? lines : lines.filter(l => l.rows.some(affectsSchedule))
   const dots = dayFresh()   // the picker's gold dots: each day's "N new", the heading's own number (one pass a week, kept — Fable F6)
+  /* the tab says the number the day's heading, or the top clock, says — a new item of five entries is 1 and lists its five
+     (D4296, D4130; his answer 4 of 25 Dec 26). The lines themselves only where that number cannot be worked out */
+  const newNo = (one ? dots[w.day] : weekNew()) ?? fresh.length
   const published = one && dayApproved(di)
   const pend = published ? dayPendingItems(di).length : 0
   const outDays = days.map((d, i) => ({ d, i, n: dayApproved(i) ? dayPendingItems(i).length : 0 })).filter(x => dayApproved(x.i))
@@ -326,7 +329,7 @@ export function ChangesWindow() {
 
       <div className="win-tabs" role="tablist">
         <button className={'win-tab' + (tab === 'new' ? ' on' : '')} role="tab" aria-selected={tab === 'new'} onClick={() => set({ tab: 'new' })}>
-          New to you <span className="c">{fresh.length}</span>
+          New to you <span className="c">{newNo}</span>
         </button>
         <button className={'win-tab' + (tab === 'all' ? ' on' : '')} role="tab" aria-selected={tab === 'all'} onClick={() => set({ tab: 'all' })}>
           All changes <span className="c">{inView.length}</span>

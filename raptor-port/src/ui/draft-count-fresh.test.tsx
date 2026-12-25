@@ -31,11 +31,13 @@ import { DayPop } from './Modals'
 import { setDayPop } from './pops'
 import { INPUTS } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
-import { setPage, setBoardDay, setLateOff, VWORK, DPREV, toggleWarnOff } from '../state/view'
+import { setPage, setBoardDay, setLateOff, VWORK, DPREV, toggleWarnOff, setHistMode } from '../state/view'
 import { isNewToMe, markSeen } from '../state/changes'
 import { applyDrop, setDrag } from './drag'
-import { boardMbtn, cxCommit, switchDraft } from './board'
-import { chgDayNew, dayCounts, linesFor, weekNew, weekRows } from './changesmodel'
+import { addWave, askSortAll, boardMbtn, cxCommit, sortAllCommit, switchDraft } from './board'
+import { byItem, chgDayNew, dayCounts, linesFor, weekNew, weekRows, type Entry } from './changesmodel'
+import { jumpOf } from './changesjump'
+import { hideHistBub, pinHistBubAt, refreshHistDots } from './histbubble'
 import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
 import { writeSign, signNow } from './oilsign'
 import { commitNewInput, commitInput, draftOf, clearHistoryData, removeInput } from './inputedit'
@@ -70,14 +72,14 @@ const settle = async () => { await Promise.resolve(); await Promise.resolve() }
 /* what the window lists as NEW on a day, for whoever is signed in */
 const news = (di = FRI) => linesFor([weekDates(CURWEEK)[di]!]).filter(l => l.fresh)
 /* the day's "N new" for whoever is signed in — and, each time it is read, the invariant: a day reads new only where a
-   line on it is new to you and "New to you" lists one; one that reads nothing lists no signing, publish or withdrawal */
+   line on it is new to you and "New to you" lists one; one that reads nothing lists nothing (D4296, his answer 4 of 25 Dec 26) */
 const fresh = (di = FRI): number => {
   const wk = weekDates(CURWEEK)
   wk.forEach((d, i) => {
     if (chgDayNew(i) > 0) {
       expect(ELOG.rows.some(r => rowTouches(r, d) && isNewToMe(r)), `${d} reads new, so a line on it is new to you`).toBe(true)
       expect(news(i).length, `${d} reads new, so "New to you" is not empty`).toBeGreaterThan(0)
-    } else expect(news(i).filter(l => ['signOff', 'issue'].includes(histKind(l.rows[0]!))).map(l => l.title), `${d} reads nothing new`).toEqual([])
+    } else expect(news(i).map(l => l.title), `${d} reads nothing new`).toEqual([])
   })
   expect(dayCounts()[wk[di]!]!.fresh, 'the window\'s day picker reads the same number').toBe(chgDayNew(di))
   return chgDayNew(di)
@@ -924,7 +926,7 @@ describe('the count after another person edits the day', () => {
     expect(fresh()).toBe(2)
   })
 
-  it('A29 (D109, D3501) — off and back on the same place keeps both history lines', () => {
+  it('A29 (D109, D3501) — off and back on the same place keeps both history lines, neither NEW (D4296, answer 4)', () => {
     as('saber')
     const x = freeRows()[0]!
     fromCrewList(PID.ranger, x)
@@ -933,7 +935,7 @@ describe('the count after another person edits the day', () => {
     fromCrewList(PID.ranger, x)
     as('saber')
     expect(fresh()).toBe(0)
-    expect(linesFor([fri()]).filter(l => l.fresh)).toHaveLength(2)
+    expect(linesFor([fri()]).map(l => l.fresh), 'her put-on, his take-off, his put-back').toEqual([false, false, false])
   })
 
   it('A31 (D3960) — Day details over a saved plan omits the live new count', async () => {
@@ -950,5 +952,212 @@ describe('the count after another person edits the day', () => {
     try {
       expect(words(el(renderToStaticMarkup(<DayPop />)), '.dip-chg')).toEqual([])
     } finally { setDayPop(null) }
+  })
+})
+
+/* HIS EIGHT ANSWERS OF 25 DEC 26 (docs/superpowers/briefs/2026-12-25-draft-count-release-answers.md) */
+const ground = () => (DAYS[FRI] as any).ground as any[]
+const planning = async () => {
+  as('hunter'); press({ gradd: `${FRI}` }); await settle()
+  const r = ground().length - 1
+  for (const [f, v] of [['prog', 'PLANNING'], ['str', '11:00'], ['end', '12:00'], ['rmks', 'Room 2']] as const) { writeText(`gr:${FRI}.${r}.${f}`, v); await settle() }
+  return r
+}
+
+describe('answer 1 (D4569, D4297, D4130) — your own edit on a new row you have not marked keeps it at 1', () => {
+  const OWN: [string, (r: number) => void][] = [
+    ['cancels it', r => { press({ grcx: `${FRI}.${r}` }); cxCommit(true, 'WX'); expect(ground()[r].cx).toBe(true) }],
+    ['types a new end', r => { writeText(`gr:${FRI}.${r}.end`, '12:30') }],
+    ['puts a man on it', r => { writeSlot(`g:${FRI}.${r}`, PID.ranger) }],
+  ]
+  it.each(OWN)('Saber %s: still "1 new", on the clock too', async (_n, own) => {
+    const r = await planning()
+    as('saber'); expect([fresh(), weekNew()]).toEqual([1, 1])
+    own(r); await settle()
+    expect([fresh(), weekNew(), headWords(true)]).toEqual([1, 1, ['1 new']])
+  })
+  it('any number of her own edits, the man Hunter put on it taken off among them: 1; marked: nothing, hers after it too; Hunter\'s next: 1', async () => {
+    const r = await planning(); writeSlot(`g:${FRI}.${r}`, PID.ranger); await settle()
+    as('saber'); expect(fresh()).toBe(1)
+    writeSlot(`g:${FRI}.${r}`, ''); await settle(); expect(fresh(), 'the man off').toBe(1)
+    for (const [name, own] of OWN) { own(r); await settle(); expect(fresh(), name).toBe(1) }
+    as('hunter'); writeText(`gr:${FRI}.${r}.str`, '10:30'); await settle()
+    as('saber'); expect(fresh(), 'the row, whoever last typed on it').toBe(1)
+    markAll(); expect(fresh()).toBe(0)
+    writeText(`gr:${FRI}.${r}.end`, '13:00'); await settle(); expect(fresh(), 'marked: her own edit').toBe(0)
+    as('hunter'); writeText(`gr:${FRI}.${r}.end`, '13:30'); await settle()
+    as('saber'); expect(fresh(), 'his later change').toBe(1)
+  })
+  it('A25 stays (D3954): Hunter deletes the row she typed on: 1; she deletes it herself: nothing', async () => {
+    let r = await planning()
+    as('saber'); writeText(`gr:${FRI}.${r}.end`, '12:30'); await settle()
+    as('hunter'); press({ grdel: `${FRI}.${r}` }); await settle()
+    as('saber'); expect(fresh()).toBe(1); markAll(); expect(fresh()).toBe(0)
+    r = await planning()
+    as('saber'); writeText(`gr:${FRI}.${r}.end`, '12:30'); await settle(); expect(fresh()).toBe(1)
+    press({ grdel: `${FRI}.${r}` }); await settle(); expect(fresh()).toBe(0)
+  })
+  it('a new wave and its line: 1; she types on the line, seats a man, adds a line of her own: still 1', async () => {
+    as('hunter'); addWave(FRI, null); await settle()
+    const w = (DAYS[FRI] as any).waves.length - 1
+    for (const [f, v] of [['cs', 'VL'], ['msn', 'BFM'], ['to', '12:40']] as const) writeText(`ff:${FRI}.${w}.0.${f}`, v)
+    await settle()
+    as('saber'); expect(fresh()).toBe(1)
+    writeText(`ff:${FRI}.${w}.0.to`, '12:50'); await settle(); expect(fresh(), 'a new take-off').toBe(1)
+    writeSlot(`${FRI}.${w}.0.0.p`, PID.ranger); await settle(); expect(fresh(), 'a man seated').toBe(1)
+    press({ gline: `${FRI}.${w}` }); await settle(); expect(fresh(), 'a line of her own').toBe(1)
+  })
+  it('a new line on a wave she knows: 1, before and after her own take-off on it', async () => {
+    as('saber'); addWave(FRI, null); await settle()
+    const w = (DAYS[FRI] as any).waves.length - 1
+    as('hunter'); press({ gline: `${FRI}.${w}` }); await settle()
+    writeText(`ff:${FRI}.${w}.1.cs`, 'VL'); writeText(`ff:${FRI}.${w}.1.ld`, '14:00'); await settle()
+    as('saber'); expect(fresh()).toBe(1)
+    writeText(`ff:${FRI}.${w}.1.to`, '12:50'); await settle(); expect(fresh()).toBe(1)
+  })
+})
+
+/* a day of its own for the board's buttons: a wave of two lines, the second of two jets, a duty block, two sims, two items each
+   on the Programme and the Ground Programme, every list out of time order. Saber's, and she has nothing new */
+const board = async () => {
+  as('saber')
+  const d = DAYS[FRI] as any, jet = () => ({ p: '', w: '', area: '', rmks: '', opts: {} })
+  d.waves = [{ label: 'AM', night: false, intimes: [], traffic: [], formations: [{ cs: 'VL', msn: 'BFM', to: '14:00', ld: '15:00', aircraft: [jet()] }, { cs: 'RU', msn: 'ACM', to: '09:00', ld: '10:00', aircraft: [jet(), jet()] }] }]
+  d.dutywaves = [{ label: 'SC DAY', rows: [{ role: 'SDO', id: '', str: '13:00', end: '19:00' }, { role: 'SXO', id: '', str: '07:00', end: '13:00' }] }]
+  d.sims = { amt: [], oft: [{ label: 'EP-9', str: '14:00', end: '15:00' }, { label: 'EP-6', str: '09:00', end: '10:00' }] }
+  d.allhands = [{ prog: 'SODB', str: '10:00', end: '11:00', who: '' }, { prog: 'MET', str: '08:00', end: '08:30', who: '' }]
+  d.ground = [{ prog: 'PLANNING', str: '11:00', end: '12:00', who: '' }, { prog: 'ACADEMICS', str: '09:00', end: '10:00', who: '' }]
+  d.gman = true                                   // his own order, as a drag leaves it
+  ensureRowIds(DAYS); afterSchedMutate(); await settle(); markAll()
+  expect([fresh(), weekNew()]).toEqual([0, 0])
+}
+/* read as Saber while Hunter stays signed in on his page: a sign-in would empty his Undo list */
+const seenBy = <T,>(who: string, fn: () => T): T => { setMe(who); try { return fn() } finally { setMe(PID.hunter) } }
+
+describe('answer 3 (D4078, D4293 T3) — one section\'s Auto sort writes one line, "‹list› · Auto sorted"', () => {
+  const d = () => DAYS[FRI] as any
+  const LISTS: [name: string, sec: string, line: string, rows: () => any[]][] = [
+    ['a wave', `w.${FRI}.0`, 'AM · Auto sorted', () => d().waves[0].formations],
+    ['a duty block', `d.${FRI}.0`, 'Duty block · SC DAY · Auto sorted', () => d().dutywaves[0].rows],
+    ['a sims list', `s.${FRI}.oft`, 'Sim · OFT · Auto sorted', () => d().sims.oft],
+    ['the Ground Programme', `g.${FRI}`, 'Ground · Auto sorted', () => d().ground],
+    ['the Common Programme', `p.${FRI}`, 'Programme · Auto sorted', () => d().allhands],
+  ]
+  it.each(LISTS)('%s: one line, "1 new" to Saber and nothing to Hunter; its Undo takes the number back, its Redo brings it', async (_n, sec, line, rows) => {
+    await board(); as('hunter')
+    const order = () => rows().map(r => r.rid).join(), before = order(), n = ELOG.rows.length
+    press({ sortsec: sec }); await settle()
+    expect(order(), 'the rows moved').not.toBe(before)
+    const wrote = ELOG.rows.slice(n)
+    expect(wrote.map(r => [r.lbl, r.date, r.page, r.affects, histKind(r)])).toEqual([[line, fri(), 'schedule', true, 'scheduleAct']])
+    expect(wrote[0]!.step, 'a line of the sort\'s own step').toBeTruthy()
+    expect([fresh(), weekNew()], 'the sorter').toEqual([0, 0])
+    const saber = () => seenBy(PID.saber, () => [fresh(), weekNew(), news().map(l => l.title)])
+    expect(saber()).toEqual([1, 1, [line]])
+    expect(globalUndo().ok).toBe(true); await settle()
+    expect(order(), 'back as it was').toBe(before); expect(saber()).toEqual([0, 0, []])
+    expect(globalRedo().ok).toBe(true); await settle()
+    expect(saber().slice(0, 2)).toEqual([1, 1])
+    seenBy(PID.saber, markAll); expect(saber()).toEqual([0, 0, []])
+    press({ sortsec: sec }); await settle()
+    expect(ELOG.rows.filter(r => / · Auto sorted$/.test(r.lbl)), 'already in order: no line').toHaveLength(1)
+  })
+  it('a wave whose In-time lines alone move writes it too', async () => {
+    await board(); d().waves[0].formations.reverse(); d().waves[0].intimes = ['RU IN TIME 09:00', 'VL IN TIME 07:00']; as('hunter')
+    press({ sortsec: `w.${FRI}.0` }); await settle()
+    expect(d().waves[0].intimes).toEqual(['VL IN TIME 07:00', 'RU IN TIME 09:00'])
+    expect(ELOG.rows.at(-1)!.lbl).toBe('AM · Auto sorted')
+  })
+  it('the Ground Programme with no row moved on screen writes none: back to time order with the rows already in it, or stored out of an order it was drawn in', async () => {
+    await board(); as('hunter'); const n = ELOG.rows.length
+    d().ground.reverse(); press({ sortsec: `g.${FRI}` }); await settle()
+    expect(d().gman).toBe(false); expect(ELOG.rows).toHaveLength(n)
+    d().ground.reverse(); press({ sortsec: `g.${FRI}` }); await settle()
+    expect(d().ground.map((r: any) => r.prog)).toEqual(['ACADEMICS', 'PLANNING']); expect(ELOG.rows).toHaveLength(n)
+  })
+  it('"Sort all" keeps its one line for the day, no section line beside it', async () => {
+    await board(); as('hunter'); const n = ELOG.rows.length
+    askSortAll(FRI); sortAllCommit(); await settle()
+    expect(ELOG.rows.slice(n).map(r => r.lbl)).toEqual(['Every section on Friday sorted'])
+  })
+})
+
+describe('answer 6 (D346 (1) replaced) — a cancelled or restored row names itself, and its press goes there', () => {
+  const d = () => DAYS[FRI] as any
+  const groups = (dates = [fri()], week = false) => byItem(linesFor(dates), week, dates)
+  const cxEntries = () => groups().flatMap(g => g.entries).filter(e => /^(CX|Restored)/.test(e.text) || /CX|Restored/.test(e.row.lbl))
+  const say = (e: Entry) => [e.title, e.detail, e.text, e.from, e.to]
+  const goes = (e: Entry) => jumpOf({ ...e.line, key: e.key, date: e.date }, weekDates(CURWEEK), fri())
+  /* the button, the item's title as its other changes are titled, the jet where the line has two, and the place a press goes to */
+  const KINDS: [name: string, press: Record<string, string>, title: string, jet: string, key: string, other: string][] = [
+    ['a flying line', { lcx: `${FRI}.0.0.0` }, 'Flying · VL BFM', '', `fr:${FRI}.0.0.0`, `ff:${FRI}.0.0.to`],
+    ['one jet of a line of two', { lcx: `${FRI}.0.1.1` }, 'Flying · RU ACM', '#2', `fr:${FRI}.0.1.1`, `ff:${FRI}.0.1.to`],
+    ['a duty', { drcx: `${FRI}.0.0` }, 'Duty · SDO', '', `dr:${FRI}.0.0.role`, `dr:${FRI}.0.0.str`],
+    ['a sim', { srcx: `${FRI}.oft.0` }, 'Sim · OFT EP-9', '', `sr:${FRI}.oft.0.label`, `sr:${FRI}.oft.0.str`],
+    ['a ground item', { grcx: `${FRI}.0` }, 'Ground · PLANNING', '', `gr:${FRI}.0.prog`, `gr:${FRI}.0.str`],
+    ['a programme item', { pcx: `${FRI}.0` }, 'Programme · SODB', '', `ap:${FRI}.0.prog`, `ap:${FRI}.0.str`],
+  ]
+  it.each(KINDS)('%s: under the row\'s own item, the reason alone, then "Restored"; a press goes to the row', async (_n, btn, title, jet, key, other) => {
+    await board(); as('hunter')
+    writeText(other, '11:30'); await settle()
+    press(btn); cxCommit(true, 'WX'); await settle()
+    press(btn); cxCommit(false, ''); await settle()
+    const [back, off] = cxEntries()
+    expect([off, back].map(e => say(e!))).toEqual([[title, jet, 'CX DUE WX', '', ''], [title, jet, 'Restored', '', '']])
+    for (const e of [off, back]) expect(goes(e!)).toEqual({ keys: [key], di: FRI })
+    expect(groups().map(g => [g.title, g.entries.length]), 'one item, the time beside them').toEqual([[title, 3]])
+    expect(ELOG.rows.at(-1)).toMatchObject({ page: 'schedule', affects: true })
+    expect(seenBy(PID.saber, fresh), 'the time alone: cancelled and restored, never seen, is nothing').toBe(1)
+  })
+  it.each(KINDS)('%s: "1 new", its line NEW; with no reason typed it reads CX', async (_n, btn, title, jet) => {
+    await board(); as('hunter')
+    press(btn); cxCommit(true, ''); await settle()
+    expect(seenBy(PID.saber, () => [fresh(), news().length])).toEqual([1, 1])
+    expect(say(cxEntries()[0]!)).toEqual([title, jet, 'CX', '', ''])
+  })
+  it.each(KINDS)('%s: deleted since, it keeps the name it had when the line was written, a reason with a dot in it too', async (_n, btn, title, jet) => {
+    await board(); as('hunter')
+    press(btn); cxCommit(true, 'WX · LATE'); await settle()
+    d().waves = []; d().dutywaves = []; d().sims = { amt: [], oft: [] }; d().ground = []; d().allhands = []; afterSchedMutate(); await settle()
+    expect(say(cxEntries()[0]!)).toEqual([title, jet, 'CX DUE WX · LATE', '', ''])
+  })
+  it('a row moved since is still found, by its hidden id; one renamed since reads by its name now, as its other lines do', async () => {
+    await board(); as('hunter')
+    press({ grcx: `${FRI}.0` }); cxCommit(true, 'WX'); await settle()
+    press({ sortsec: `g.${FRI}` }); await settle()
+    expect(d().ground[1].prog).toBe('PLANNING')
+    writeText(`gr:${FRI}.1.prog`, 'MASS PLANNING'); await settle()
+    const e = cxEntries()[0]!
+    expect(goes(e)).toEqual({ keys: [`gr:${FRI}.1.prog`], di: FRI }); expect(e.title).toBe('Ground · MASS PLANNING')
+  })
+  it('a line written before this reads as it did, and nets with one written since', async () => {
+    await board(); as('hunter')
+    d().ground[0].cx = true; d().ground[0].cxr = 'WX'; afterSchedMutate()
+    logAction(FRI, 'CX DUE WX — this item', { pl: `cx:gr:${FRI}.${d().ground[0].rid}.prog`, pv: ['', 'cx:WX'] }); elogFlush(); await settle()
+    expect(say(cxEntries()[0]!)).toEqual(['The day', '', 'CX DUE WX — this item', '', ''])
+    expect(seenBy(PID.saber, fresh)).toBe(1)
+    press({ grcx: `${FRI}.0` }); cxCommit(false, ''); await settle()
+    expect(seenBy(PID.saber, fresh), 'restored before she looked').toBe(0)
+  })
+  it('the words of the same row are not mixed with it: retitled by Hunter and cancelled, 2; the cancel seen, the title alone put back: 1', async () => {
+    await board(); as('hunter')
+    writeText(`gr:${FRI}.0.prog`, 'BRIEFING'); press({ grcx: `${FRI}.0` }); cxCommit(true, 'WX'); await settle()
+    expect(seenBy(PID.saber, fresh)).toBe(2)
+    seenBy(PID.saber, markAll)
+    writeText(`gr:${FRI}.0.prog`, 'PLANNING'); await settle()
+    expect(seenBy(PID.saber, fresh)).toBe(1)
+  })
+  it('on the row, with History on: the dot, and the bubble naming the row and saying why', async () => {
+    await board(); as('hunter')
+    press({ grcx: `${FRI}.0` }); cxCommit(true, 'WX'); await settle()
+    const root = el(`<div class="day" data-day="${FRI}"><span data-bfld="gr:${FRI}.0.prog">PLANNING</span><span data-bfld="gr:${FRI}.1.prog">ACADEMICS</span></div>`)
+    document.body.append(root); setHistMode(true)
+    try {
+      refreshHistDots(root)
+      const [row, other] = root.querySelectorAll<HTMLElement>('[data-bfld]')
+      expect([row!.hasAttribute('data-histdot'), other!.hasAttribute('data-histdot')]).toEqual([true, false])
+      expect(pinHistBubAt(row!)).toBe(true)
+      expect(document.querySelector('.histbub .hb-all')!.textContent).toMatch(/^Ground · PLANNING · CX DUE WXHunter · /)
+    } finally { hideHistBub(); setHistMode(false); refreshHistDots(root); root.remove() }
   })
 })

@@ -312,9 +312,9 @@ describe.each([['desktop', false], ['phone', true]] as const)('%s', (_w, narrow)
     })
   })
 
-  /* THE LIST DECIDES BESIDE THE NUMBER (the read of 25 Dec 26). An input's unseen change follows it to the day it now stands
-     on in the count, and in the list only while its man is this squadron's that day — so once he is posted the number, or the
-     dot, stands on a line the list leaves out */
+  /* THE LINE BEHIND A NUMBER IS ALWAYS LISTED (D4296, D4290; his answer 4 of 25 Dec 26). An input's unseen change follows it to
+     the day it now stands on; the list by the dates alone leaves it out once its man is posted, and the press then opened an
+     empty "New to you", or went elsewhere, and nothing could clear the number */
   const movedThenPosted = async (out: boolean) => {
     const zed = () => (INPUTS as any[]).find(r => r.title === 'Zed')
     if (out) await by('saber', publish)
@@ -327,16 +327,20 @@ describe.each([['desktop', false], ['phone', true]] as const)('%s', (_w, narrow)
     await by('saber', () => { expect(commitInput(zed(), { ...draftOf(zed()), start: iso(FRI) }, [PID.ranger])).toBe(true); start(0, '07:21') })
     await act(async () => { moveMan(PID.ranger, 'u149'); notify() }); await looks('saber')
   }
-  it('RED FIRST — "N pending" whose dot stands on an input of a man posted away since opens "To go out", never an empty "New to you"', async () => {
+  it('RED FIRST — "N pending" whose dot stands on an input of a man posted away since opens "New to you" on that line; marked, "To go out"', async () => {
     await movedThenPosted(true)
     expect([/^\d+ pending$/.test(said(chipOn('#eWeek'))), dot(chipOn('#eWeek'))], said(chipOn('#eWeek'))).toEqual([true, true])
-    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), outLines() > 0]).toEqual([OUT, 0, true]); await shut()
-    await board(); await click($('#sbHist')); expect([tabOn(), lines() > 0]).toEqual([ALL, true])
+    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), lines()]).toEqual([NEW, 1, 1]); await shut()
+    await board(); await click($('#sbHist')); expect([tabOn(), tabNo(NEW), lines()]).toEqual([NEW, 1, 1])
+    await click($('.cw-seen')); await shut(); await looks('saber')
+    expect(dot(chipOn('#eWeek')), 'the press clears the dot').toBe(false)
+    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), outLines() > 0]).toEqual([OUT, 0, true])
   })
-  it('RED FIRST — …and a draft day\'s "1 new" left on it opens "All changes"', async () => {
+  it('RED FIRST — …and a draft day\'s "1 new" left on it opens "New to you"; marked, the number goes', async () => {
     await movedThenPosted(false)
     expect(said(chipOn('#eWeek'))).toBe('1 new')
-    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), lines() > 0]).toEqual([ALL, 0, true])
+    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), lines()]).toEqual([NEW, 1, 1])
+    await click($('.cw-seen')); expect([tabNo(NEW), dayFresh()[iso(FRI)]]).toEqual([0, 0])
   })
   it('the window already open, on another day and another tab: a day\'s count or clock takes it to that day\'s own list', async () => {
     await twoOfHis(); await by('saber', () => { writeText('ap:1.1.str', '08:11') })
