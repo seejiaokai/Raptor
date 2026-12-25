@@ -22,8 +22,8 @@ On a PC: on resting the mouse; a click does nothing. On a phone (D4252): a tap o
 ## What it turns, and the ruling that allows it (D4503)
 | Existing tests | Before | Now | By |
 |---|---|---|---|
-| `msq-guard-discard-undo`, `msq-guard-drops`: Undo of "+ New squadron" with the new one picked | taken from there | waits on the squadron it was added from | D4249 |
-| the same files, "row 13": Ranger's 142 leave undone from 149's schedule (the tests say "a belt: no button reaches it") | taken | waits on 142 | D2593 |
+| `msq-guard-discard-undo`, `msq-guard-drops`, `msq-guard-doors-undo` (B24, K8c): Undo of "+ New squadron" with the new one picked | taken from there | waits on the squadron it was added from | D4249 |
+| the same files, B23 and `msq-kr-fullcheck` FX3, "row 13": Ranger's 142 leave undone from 149's schedule (the tests say "a belt: no button reaches it") | taken | waits on 142 | D2593 |
 | `msq-s2-u2-row`: a Plan given on 142's page undone from 149's | taken | waits on 142 | D2593, "belongs to the squadron it was made on" |
 | `msq-undo-own-page`, first case | taken | waits on 142 | D2593 |
 | `undo-leave-other-war`, 23 cases: leave of 142 undone with 149's Leave War on screen, or deleted there and undone on 142 | judged, by the small cures' reading of another squadron's war | waits on the squadron it was made on | D2593. The file is there only because the rule was not whole; what it holds of who is named is held by `undo-leave-table*` with 142 on screen |
@@ -32,6 +32,10 @@ On a PC: on resting the mouse; a click does nothing. On a phone (D4252): a tap o
 | `msq-s2-u2-replay` V7, 4 cases: Kestrel, archived, loses his rights; the next press was to name his older step | named | "Pick 149 to undo your last change there." | Q5 below |
 
 What those tests also hold ("Discard what you typed?" at an Undo that closes a form, D3413; "Not saved", D2594) keeps a test, told by a step that can still be taken. The guard's code for an Undo that changes the squadron on screen (`squadronRefusal`, rows 13 and 21) can then hardly be reached: left as a belt, not removed here.
+
+To look at one by one in the build: `msq-oil-list-filed-sqn` (a 149 filing's OIL list), `msq-s2-rejudge` A3 (Saber undoes a rename from 149's page).
+
+The trial's three lots, 213 files: 81 failures, all in this table.
 
 ## Open, for the two readers to settle from his rulings
 - **Q1. A step that wrote two squadrons' records.** The Undo guide §4 says it is taken from either; D2593 says a step made on another squadron waits. The plan follows D2593. Can he make such a step today, and is anything of his against it?
