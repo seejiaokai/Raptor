@@ -284,6 +284,20 @@ inWorld('the redesign, A: a page numbered by badges, the box that points at it, 
   const more = refused(await g.put(page + item(4, 'Shall guests lose their bell?'))); assert.match(more, /It asks him: "4 shall guests lose their bell\?"\./)
 })
 
+inWorld('the read of the redesign, 3.2: his words, quoted in a question, are not in the store', async (w, g) => {
+  refused(await g.box({ ask: 'You typed "the kettle goes on before every brief": shall I build it?', actions: [] })); refused(await g.put('<p>You typed the kettle goes on before every brief. Shall I build the kettle for every brief?</p><p>Recommended: yes</p>'))
+  assert.doesNotMatch(readFileSync(`${w.home}/looked/${SESSION}.jsonl`, 'utf8'), /kettle/)
+})
+inWorld('the read of the redesign, 3.7: a drawing\'s short title counts for an hour, its very words for a day', async (w, g) => {
+  const order = (prompt) => g('Agent', { description: 'Draw the page', prompt }), first = 'Draw a mock-up of the bell on a phone.'
+  refused(await order(first)); passes(await order(`${first} It shows something new.`)); w.now += 2 * 60 * MIN
+  refused(await order('Draw a mock-up of the shared meeting.')); passes(await order(first))
+})
+inWorld('the read of the redesign, 3.8: a drawing that carries on a find gets one refusal, both halves whole, under 9,500 letters', async (w, g) => {
+  passes(await g.back(A, Array.from({ length: 30 }, (_, i) => `FIND ${i + 1} | NO PRESSES KNOWN | tried | D${2500 + i}: ruled, not built`).join('\n')))
+  const why = refused(await g('Agent', { description: 'Draw the bell on a phone for his page', prompt: `Draw a mock-up of the bell, from what helper ${A} found.` })); assert.ok(why.length < 9500, String(why.length)); assert.match(why, /LEAVE <it>/); assert.match(why, /Then send it again; it goes through/)
+})
+
 /* ---------- when it fails it lets the call through ---------- */
 inWorld('an error inside lets the call through and is logged open; no list of rulings, and it searches this folder', async (w, g) => {
   writeFileSync(`${w.home}/list-app.json`, '{ broken')

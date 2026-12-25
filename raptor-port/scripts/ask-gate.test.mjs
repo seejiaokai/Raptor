@@ -481,11 +481,47 @@ test('the redesign, C: a range and a letter are kept whole; a sentence is no fau
   assert.deepEqual(report('FIND 1 | NOT TODAY others-change', 'FIND 2: Undo sticks.', 'FIND 2: it sticks on a phone too.').problems.length, 1, 'said once')
   const reports = [{ agent: 'a1b2c3d4e5f6', at: NOW, finds: [{ n: '4-5', state: 'NOT THE APP', name: '', rulings: [{ d: 'D2593', says: 'ruled, not built' }], line: 'FIND 4-5 | NOT THE APP | x | D2593: ruled, not built' }, { n: 'A1', state: 'NOT TODAY', name: 'man-moved', rulings: [], line: 'FIND A1 | NOT TODAY man-moved' }] }]
   const named = (prompt) => L.findsNamed(prompt, { reports, files: [] }).finds.map((x) => x.find.n)
-  assert.deepEqual(named('Mend find 5 of a1b2c3d4e5f6'), ['4-5']); assert.deepEqual(named('Mend find A1 of a1b2c3d4e5f6'), ['A1']); assert.deepEqual(named('Mend find 6 of a1b2c3d4e5f6'), []); assert.deepEqual(named('Mend finds 1 to 4 of a1b2c3d4e5f6'), ['4-5'])
+  assert.deepEqual(named('Mend find 5 of a1b2c3d4e5f6'), ['4-5']); assert.deepEqual(named('Mend find A1 of a1b2c3d4e5f6'), ['A1']); assert.deepEqual(named('Mend find 6 of a1b2c3d4e5f6'), ['4-5', 'A1'], 'no such find: it may mean any'); assert.deepEqual(named('Mend finds 1 to 4 of a1b2c3d4e5f6'), ['4-5'])
 })
 test('the look finds what a short question is about by the line it stands on; the ruling most of a page\'s searches agree on comes early', () => {
   const p = L.pageParts('<h2>Question 4. The amber line moves above the buttons. Build it as drawn?</h2><p>Recommended: yes</p><p>Say which part.</p>')
   assert.equal(p[0].ask, 'build it as drawn?'); assert.match(p[0].search[0], /^question 4\. the amber line moves above the buttons/); assert.deepEqual(p[1].search, [])
   const lists = { a: ['D1', 'D2', 'D3', 'D9'], b: ['D4', 'D5', 'D9'], c: ['D6', 'D9', 'D7'] }
   assert.deepEqual(L.shortList({ rulings: (t) => lists[t] }, ['a', 'b', 'c'], 5), ['D1', 'D4', 'D6', 'D9', 'D2'])
+})
+
+/* ---------- the read of the redesign (25 Dec 26): seat and number ---------- */
+test('the read of the redesign, 2.3 and 3.3: an order that names a find by a name its report does not hold carries on them all', () => {
+  const reports = [{ agent: 'a1b2c3d4e5f6', at: NOW, finds: ['A1', 'A2'].map((n) => ({ n, state: 'NOT TODAY', name: 'man-moved', rulings: [], line: `FIND ${n} | NOT TODAY man-moved` })) }]
+  const named = (prompt) => L.findsNamed(prompt, { reports, files: [] }).finds.length
+  assert.equal(named('Cure findings 1 and 2 of a1b2c3d4e5f6'), 2); assert.equal(named('Mend finding D2593 of a1b2c3d4e5f6'), 2); assert.equal(named('Mend find A1 of a1b2c3d4e5f6'), 1)
+})
+test('the read of the redesign, 2.5: a line of the form with no number is said, never lost', () => {
+  const r = report('FIND 1 | NOT TODAY others-change', 'FIND A | NOT TODAY man-moved'); assert.equal(r.problems.length, 1); assert.equal(r.finds.length, 2)
+  assert.deepEqual(report('FIND #2 | NOT TODAY man-moved').finds.map((f) => [f.n, f.state]), [['2', 'NOT TODAY']])
+  assert.deepEqual(report('FIND 1 | NOT TODAY others-change', 'The form is FIND <n> | TODAY | who ; where ; what').problems, [])
+})
+test('the read of the redesign, 3.1 and 3.8: a part is all its words, those past the first 1,000 letters too; each of its questions was to be shown', () => {
+  const long = 'the bell counts what waits for him and nothing else, '.repeat(25), one = (q) => L.pageParts(`${long}${q}`)[0]
+  assert.notEqual(one('Shall it stay?').h, one('Shall it go?').h); assert.equal(one('Shall it stay?').text.length, 1000); assert.ok(one('Shall it stay?').search.every((t) => t.length <= 1000))
+  const note = (ask) => { const [p] = L.boxParts({ ask }); return { at: NOW, kind: 'ask', h: p.h, keys: p.keys } }, first = 'May a guest see the leave of 149 on the Leave War?', second = 'May a member see the leave of 142 on the Leave War?'
+  assert.equal(L.goes(L.boxParts({ ask: `${first} ${second}` })[0], [note(first)], 'ask', NOW), false, 'one of two shown'); assert.equal(L.goes(L.boxParts({ ask: `${first} ${second}` })[0], [note(first), note(second)], 'ask', NOW), true)
+})
+test('the read of the redesign, 3.5 and 3.6: thousands of questions neither hold it up nor push the steps out of the refusal', () => {
+  const at = Date.now(), ps = L.pageParts(`${Array.from({ length: 3000 }, (_, i) => `Shall bell ${i} stay red?`).join(' ')}\n${'Recommended: it stays as it is.\n'.repeat(60000)}`)
+  assert.equal(ps.length, 3000); assert.ok(Date.now() - at < 3000, String(Date.now() - at))
+  const t = L.R1({ parts: ps.slice(0, 300).map((p) => p.ask), near: { rulings: ['D1 x'], order: [], helpers: [], his: [], list, note: '' }, script: S.SCRIPT }); assert.ok(t.length < 9500, String(t.length)); assert.match(t, /and 260 more/)
+})
+inWorld('the read of the redesign, 3.4: git has lost a folder or a file that main holds: the list there is stays', async (w) => {
+  project(w); const git = (...a) => execFileSync('git', ['-C', w.app, ...a], { encoding: 'utf8' }).trim(), was = readFileSync(`${w.home}/list-app.json`, 'utf8')
+  const id = git('rev-parse', 'refs/remotes/origin/main:OUTSTANDING.md'); rmSync(`${w.app}/.git/objects/${id.slice(0, 2)}/${id.slice(2)}`, { force: true })
+  assert.equal((await go(w, 'list', '--refresh')).code, 1); assert.equal(readFileSync(`${w.home}/list-app.json`, 'utf8'), was)
+})
+test('the read of the redesign, 3.8: a range of more than a hundred is its two ends', () => {
+  assert.equal(L.labelsOf('1-100').length, 100); assert.deepEqual(L.labelsOf('1-5000'), ['1', '5000'])
+})
+test('the read of the redesign, 1.5: a short end of a range takes the letter of its first; one that cannot be counted means all', () => {
+  const reports = [{ agent: 'a1b2c3d4e5f6', at: NOW, finds: ['A1', 'A2', 'A3', 'B9'].map((n) => ({ n, state: 'NOT TODAY', name: 'man-moved', rulings: [], line: `FIND ${n} | NOT TODAY man-moved` })) }]
+  const named = (prompt) => L.findsNamed(prompt, { reports, files: [] }).finds.map((x) => x.find.n)
+  assert.deepEqual(named('Mend finds A1-3 of a1b2c3d4e5f6'), ['A1', 'A2', 'A3']); assert.deepEqual(named('Mend finds 1.1 to 1.4 of a1b2c3d4e5f6'), ['A1', 'A2', 'A3', 'B9'])
 })

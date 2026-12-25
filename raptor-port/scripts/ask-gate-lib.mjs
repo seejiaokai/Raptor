@@ -1,9 +1,11 @@
 // THE ASK GATE'S RULES — [ASK-GATE], his D4568 and D4573 (25 Dec 26). On 25 Dec 26 seven things reached him that he had
 // already settled, or that nobody can meet in the app today, though every chat had the rule "look it up first" loaded. So
 // a guard (.claude/hooks/ask-gate.mjs) stops the chat once and shows it instead. This file holds every rule it and the
-// commands (ask-gate.mjs) share, and nothing else: it reads no file, writes none and imports nothing, so the tests hand it
+// commands (ask-gate.mjs) share, and nothing else: it reads no file and writes none, so the tests hand it
 // words and the document check (docsize.mjs) can use its reading of the list. What touches the disk is in ask-gate-store.mjs.
 // The design: raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md. Tests: ask-gate.test.mjs.
+
+import { createHash } from 'node:crypto'
 
 export const HOUR = 3600e3, DAY = 24 * HOUR
 export const LIST_FILE = 'raptor-port/docs/cannot-happen-today.md'
@@ -30,6 +32,9 @@ const toLines = (raw, tags = false) => {
 const plainLine = (l) => l.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[*_#|`]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
 const plainLines = (raw, tags) => toLines(raw, tags).map(plainLine).filter(Boolean)
 export const plain = (raw) => plainLines(raw).join(' ')
+/** Words in one mark, which is all the store keeps of a question: it may quote what he typed. */
+const mark = (t) => createHash('sha256').update(t).digest('hex').slice(0, 20)
+
 /* ---------- a sentence that asks: the one thing every door reads ---------- */
 // a "?" inside quotation marks ends no sentence and asks nothing: "REMOVE?" is the app's own word
 const MASKED = { '?': '\u0002', '.': '\u0003', '!': '\u0004' }, UNMASK = { '\u0002': '?', '\u0003': '.', '\u0004': '!' }
@@ -41,21 +46,16 @@ const QUESTION = /\?["')\]]*$/
 // "say if you'd change it", "or tell me which": he is asked with no "?"
 const SAY = /(?:^|[,:;]\s|\b(?:or|so|then|please)\s)(?:say|tell me)\b[^.?!]{0,40}?\b(?:if|whether|which|what|so)\b|\blet me know\b/
 const asks = (x) => QUESTION.test(x) || SAY.test(x)
-/** What a sentence is known by: itself, word for word, its marks off. `short`: fewer than five content words. */
-const known = (x) => { const k = x.replace(/[^a-z0-9]+/g, ' ').trim(); return { k, short: new Set(wordsOf(k)).size < 5 } }
-/** The questions in these plain lines, each once: { ask, key, short, line, text }. A question is a sentence that asks. `line`: the one it
- *  stands on; `text`: from there to the next line that asks, 1,000 letters at most. `whole`: a box's ask or a card's question asks him whatever its marks. */
+/** What a sentence is known by: itself, word for word, its marks off; null for one with no word. `short`: under five content words. */
+const known = (x) => { const k = x.replace(/[^a-z0-9]+/g, ' ').trim(); return k ? { k: mark(k), short: new Set(wordsOf(k)).size < 5 } : null }
+/** The questions in these plain lines, each once: { ask, key, line, text, h }. A question is a sentence that asks. `line`: the one it
+ *  stands on; `text`: from there to the next line that asks, 1,000 letters at most of either; `h`: it and all those words, uncut.
+ *  `whole`: a box's ask or a card's question asks him whatever its marks. */
 export function questionsOf(lines, whole = false) {
-  const stream = lines.flatMap((l, i) => sentencesOf([l]).map((x) => ({ x, i }))), by = new Map()
-  const asking = stream.map((e) => asks(e.x)), lineAsks = new Set(stream.filter((e, j) => asking[j]).map((e) => e.i))
-  const add = (ask, line, text) => { const { k, short } = known(ask); if (k && (!by.has(k) || by.get(k).text.length < text.length)) by.set(k, { ask, key: k, short, line: line.slice(0, 1000), text }) }
-  stream.forEach((e, j) => {
-    if (!asking[j]) return
-    let end = e.i + 1
-    while (end < lines.length && !lineAsks.has(end)) end++
-    add(unmask(e.x), lines[e.i], lines.slice(e.i, end).join(' ').slice(0, 1000))
-  })
-  if (!by.size && whole && lines.length) add(lines.join(' '), lines[0], lines.join(' '))
+  const by = new Map(), asking = lines.flatMap((l, i) => { const xs = sentencesOf([l]).filter(asks); return xs.length ? [{ i, xs }] : [] })
+  const add = (ask, line, all, of) => { const key = known(ask), text = all.slice(0, 1000); if (key && (by.get(key.k)?.text.length ?? -1) < text.length) by.set(key.k, { ask, key, line: line.slice(0, 1000), text, h: mark(`${key.k} ${of}`) }) }
+  asking.forEach(({ i, xs }, n) => { const all = lines.slice(i, asking[n + 1]?.i).join(' '), of = mark(all); for (const x of xs) add(unmask(x), lines[i], all, of) })
+  if (!by.size && whole && lines.length) { const all = lines.join(' '); add(all, lines[0], all, mark(all)) }
   return [...by.values()]
 }
 
@@ -66,10 +66,9 @@ export function pageAsks(raw) {
   const lines = plainLines(raw)
   return sentencesOf(lines).some(asks) && CHOICE.test(lines.join(' '))
 }
-const mark = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h }
 /** One part of a call: `h`, all its words in one mark; `keys`, its questions; looked up by each of `search`: the line it stands on,
  *  which says what "build it as drawn?" is about, and the words under it. "Say which part." is named to the chat and looks nothing up. */
-const part = (q) => ({ ask: q.ask, text: q.text, h: mark(q.text), keys: [{ k: q.key, short: q.short }], search: q.short && !QUESTION.test(q.ask) ? [] : [q.line, q.text] })
+const part = (q) => ({ ask: q.ask, text: q.text, h: q.h, keys: [q.key], search: q.key.short && !QUESTION.test(q.ask) ? [] : [q.line, q.text] })
 /** A page's questions: every sentence of it that asks, however the page numbers them. */
 export const pageParts = (raw, tags = false) => questionsOf(plainLines(raw, tags)).map(part)
 /** What an edit's new words, or a caption, ask. A piece may open with any tag, or close one it never opened. */
@@ -108,7 +107,7 @@ export function pointer(ask, up, buttons = []) {
 }
 
 /* ---------- what a call would put to him ---------- */
-const keysOf = (lines) => questionsOf(lines, true).map((q) => ({ k: q.key, short: q.short }))
+const keysOf = (lines) => questionsOf(lines, true).map((q) => q.key)
 /** A box's question with its buttons, one part: known by the sentences of its ask that ask, looked up by its words and by those of
  *  the box's own summary with them. */
 export function boxParts(input) {
@@ -125,8 +124,8 @@ export const cardParts = (input) => (input?.questions ?? []).map((q) => {
 /** An order to draw, one part: known by its title, word for word (a message's or an untitled one's first line), so that its file may
  *  take in the rulings it is shown; looked up by its title and its words. */
 export function orderPart(prompt, file, title = '') {
-  const text = `${title} ${orderWords(prompt, file)}`.trim(), k = known(plain(title || String(prompt).trim().split('\n')[0])).k
-  return { text, h: mark(plain(text)), keys: k ? [{ k }] : [] }
+  const text = `${title} ${orderWords(prompt, file)}`.trim(), key = known(plain(title || String(prompt).trim().split('\n')[0]))
+  return { text, h: mark(plain(text)), keys: key ? [key] : [] }
 }
 /** Does this go through, having been shown the look? `lines`: what this chat was shown, { at, kind, h, keys: [{ k, short }] }. The very
  *  same words do for a day. Otherwise a question does when every sentence of it that asks was shown: within the day, or within the
@@ -155,17 +154,17 @@ export const SHAPES = [
 ]
 const LABEL = '[A-Za-z]{0,2}-?\\d+(?:\\.\\d+)*[A-Za-z]?'
 // a line that is about a find: "FIND 3", "FIND A1", "FIND 4-5", whatever follows
-const ABOUT = new RegExp(`^FIND\\s+(${LABEL})(?:\\s*[-–]\\s*(${LABEL}))?(?![\\w-])\\s*(.*)$`)
+const ABOUT = new RegExp(`^FIND\\s+#?(${LABEL})(?:\\s*[-–]\\s*(${LABEL}))?(?![\\w-])\\s*(.*)$`)
 /** A find's name made plain: "F-3", "f3" and "3" are one name, "A1" and "B1" two. */
 const label = (x) => String(x).toUpperCase().replace(/-/g, '').replace(/^F(?=\d)/, '')
 const nameOf = (m) => label(m[1]) + (m[2] ? '-' + label(m[2]) : '')
-/** Every name a stored `n` stands for: "4-5" is 4 and 5, "A1-A3" three; a range that cannot be counted is its two ends. */
-export function labelsOf(n) {
-  const [a, b] = String(n).split('-'), pa = /^([A-Z]*)(\d+)$/.exec(a), pb = /^([A-Z]*)(\d+)$/.exec(b ?? '')
-  if (!b) return [a]
-  if (!pa || !pb || pa[1] !== pb[1] || +pb[2] < +pa[2] || +pb[2] - +pa[2] > 100) return [a, b]
-  return Array.from({ length: +pb[2] - +pa[2] + 1 }, (_, i) => pa[1] + (+pa[2] + i))
+/** "A1" to "A3", or "A1" to "3": every name between, or null where they cannot be counted. */
+function between(a, b) {
+  const x = /^([A-Z]*)(\d+)$/.exec(a), y = /^([A-Z]*)(\d+)$/.exec(b), n = x && y ? +y[2] - +x[2] : -1
+  return n < 0 || n > 100 || (y[1] && y[1] !== x[1]) ? null : Array.from({ length: n + 1 }, (_, i) => x[1] + (+x[2] + i))
 }
+/** Every name a stored `n` stands for: "4-5" is 4 and 5, "A1-A3" three; a range that cannot be counted is its two ends. */
+export function labelsOf(n) { const [a, b] = String(n).split('-'); return b ? between(a, b) ?? [a, b] : [a] }
 /** One `FIND` line that holds a "|": { n, state, name, rulings, problem }. */
 function findLine(l, list) {
   const m = ABOUT.exec(l)
@@ -203,7 +202,7 @@ function findLine(l, list) {
 export function readReport(message, list) {
   const lines = String(message ?? '').split(/\r?\n/).map(bare), about = lines.flatMap((l) => { const m = ABOUT.exec(l); return m ? [{ l, m }] : [] })
   const formed = about.filter((x) => x.l.includes('|')).map((x) => findLine(x.l, list)), held = new Set(formed.flatMap((f) => labelsOf(f.n)))
-  const loose = []
+  const loose = lines.filter((l) => /^FIND\s+#?[A-Za-z]{1,2}\s*\|/.test(l)).map((l) => ({ n: '?', state: 'UNSORTED', name: '', rulings: [], line: l, problem: `"${cut(l, 90)}": give it a number` }))
   for (const { l, m } of about.filter((x) => !x.l.includes('|'))) {
     const n = nameOf(m), miss = labelsOf(n).filter((x) => !held.has(x))
     if (!miss.length) continue
@@ -301,12 +300,14 @@ function numbersIn(text) {
     if (/^finds?\b/i.test(word) && !more && next && !FOLLOWS.test(next)) return null
     let was = label(first)
     out.add(was)
-    for (const [, link, n] of more.matchAll(new RegExp(`(,|and|&|\\/|to|[-–])(?:\\s|and|f(?=\\d)|find(?:ing)?)*(${NAME})`, 'gi'))) { const now = label(n); for (const x of /^(?:to|[-–])$/i.test(link) ? labelsOf(`${was}-${now}`) : [now]) out.add(x); was = now }
+    for (const [, link, n] of more.matchAll(new RegExp(`(,|and|&|\\/|to|[-–])(?:\\s|and|f(?=\\d)|find(?:ing)?)*(${NAME})`, 'gi'))) { const now = label(n); const all = /^(?:to|[-–])$/i.test(link) ? between(was, now) : [now]; if (!all) return null; for (const x of all) out.add(x); was = now }
   }
   return out.size ? out : null
 }
 const speaks = (f, n) => labelsOf(f.n).some((x) => n.has(x))
-const picked = (finds, lines) => { const ns = lines.map(numbersIn); return ns.some((n) => !n) ? finds : finds.filter((f) => ns.some((n) => speaks(f, n))) }
+/** Those a line names; all of them where one line names none for certain, or no name in them is this report's ("findings 1 and 2" of
+ *  one that has A1 and A2, "finding D2593"). */
+const picked = (finds, lines) => { const ns = lines.map(numbersIn), named = ns.some((n) => !n) ? [] : finds.filter((f) => ns.some((n) => speaks(f, n))); return named.length ? named : finds }
 const findKey = (l) => plainLine(bare(l))
 /** The marked finds an order carries on, each with where it was named: { finds: [{ from, find }], known }, `known` when it names
  *  any stored report at all. `reports`: [{ agent, at, finds }], newest first; a helper may have several. */
@@ -483,7 +484,7 @@ const fit = (say, near, room) => { let n = near; while (say(n).length > room && 
 /** Before a question: `parts`, the questions not yet shown the look. The answers stand in the order they are to be tried: on 25 Dec
  *  26 a ruling had settled the amber line AND his order of work made it wait, and its page went up as "a new case". */
 export const R1 = ({ parts, near, script }) => fit((n) => r1(parts, n, script), near, ROOM)
-const r1 = (parts, near, script) => `ASK GATE (his D4568, D4573): stopped once; send it again and it goes through. It asks him: ${parts.map((p) => `"${cut(p, Math.max(40, Math.min(200, Math.floor(2400 / parts.length))))}"`).join(', ')}. Hold it first against what he has ruled and what a person can do today.\n${shown(near)}\n${SEARCH(script)}\nTake the first that fits:\n` + [
+const r1 = (parts, near, script) => `ASK GATE (his D4568, D4573): stopped once; send it again and it goes through. It asks him: ${parts.slice(0, 40).map((p) => `"${cut(p, Math.max(60, Math.min(200, Math.floor(2400 / parts.length))))}"`).join(', ')}${parts.length > 40 ? ` and ${parts.length - 40} more` : ''}. Hold it first against what he has ruled and what a person can do today.\n${shown(near)}\n${SEARCH(script)}\nTake the first that fits:\n` + [
   '1. It needs something nobody can do today, or his order of work makes it wait: file it at that step, stop work on it, do not ask. If he raised it himself just now, tell him so.',
   '2. A ruling answers it, or a rule he gave for such cases: do not ask; do it and tell him in a line by which decision. The same thing in another place (another line, note, button or window) is no new case: his rule covers it.',
   '3. It is yours to decide: decide it and tell him.',

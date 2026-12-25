@@ -75,7 +75,7 @@ export function store({ home, now, dry }) {
     home, read, write, append, lines, names,
     log: (entry) => append(`log-${MONTH(now)}.jsonl`, [{ at: now, ...entry }]),
     logged: () => names('.').filter((n) => /^log-.*\.jsonl$/.test(n)).flatMap((n) => lines(n)),
-    /** What this chat was shown the look for, and the pages that went up in it: { at, kind, h, w } and { at, kind: 'page', ns }. */
+    /** What this chat was shown the look for, and that a page went up in it: { at, kind, h, keys } and { at, kind: 'page' }. */
     looked: (session) => lines(`looked/${session}.jsonl`),
     note: (session, entries) => append(`looked/${session}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** Every helper's reports of the last 14 days, the newest first; a clean one is a report too. */
@@ -194,8 +194,11 @@ export function buildList({ root, now }) {
   const asks = refs.flatMap((r) => WANT.map((p) => ({ p, at: r.at, q: `${r.sha}:${p}` })))
   const size = new Map(), files = new Map(), trees = new Map()
   const take = (p, id, at) => { const was = files.get(id); if (!was || was.at < at) files.set(id, { path: p, at }) }
+  // git says "missing" of a path that never was and of one it has lost: what main's own folders list must be there
+  const listed = new Set(git(root, ['ls-tree', '--name-only', 'refs/remotes/origin/main', '--', ...WANT]).split('\n'))
   if (asks.length) batch(root, asks.map((a) => a.q), '--batch-check').toString().trim().split('\n').forEach((l, i) => {
     const [id, type, bytes] = l.split(' ')
+    if (i < WANT.length && listed.has(asks[i].p) && !/^(?:blob|tree)$/.test(type)) throw new Error('git has lost a file of main')
     if (type === 'blob') { size.set(id, +bytes); take(asks[i].p, id, asks[i].at) }
     if (type === 'tree') { const was = trees.get(id); if (!was || was.at < asks[i].at) trees.set(id, { path: asks[i].p, at: asks[i].at }) }
   })
