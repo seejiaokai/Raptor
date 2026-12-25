@@ -173,22 +173,26 @@ const foldChange = (net: Map<string, Change>, c: Change) => { const first = net.
 // A man's day, whichever squadron's war it is in.
 const dayKey = (pid: string, date: string) => `${pid}:${date}`
 const cellDay = (c: Change) => { const { pid, date } = cellParts(c.id); return dayKey(pid, date) }
-// The hours of leave these changes take off that day and put on it.
-function leaveOnDay(inputs: readonly Change[], pid: string, date: string): { before: Win[]; after: Win[] } {
-  const of = inputHours(inputs).filter(h => h.personId === pid && h.date === date), on = (side: string) => of.filter(h => h.side === side).flatMap(h => winsOf(h.c))
+// The hours of leave (or of another kind) these changes take off that day and put on it.
+function leaveOnDay(inputs: readonly Change[], pid: string, date: string, kinds?: (type: unknown) => boolean): { before: Win[]; after: Win[] } {
+  const of = inputHours(inputs, kinds).filter(h => h.personId === pid && h.date === date), on = (side: string) => of.filter(h => h.side === side).flatMap(h => winsOf(h.c))
   return { before: on('before'), after: on('after') }
 }
 
-// WHO to name for it, never whether: the filer wins over a later edit.
+/* The commands made since that still stand, the newest first. A step an Undo has taken back is left out, and that Undo with it: what he had
+   changed is as the other person left it, and is the other's again. (Undo and Redo of a step take turns, so an odd number of them is an Undo.) */
+function standingSince(since: number) {
+  const stream = commandStream(), turns = new Map<number, number>(), step = (e: typeof stream[number]) => e.causedBy ?? e.seq
+  for (const e of stream) if (e.origin === 'restore') turns.set(step(e), (turns.get(step(e)) ?? 0) + 1)
+  return stream.filter(e => e.seq > since && (turns.get(step(e)) ?? 0) % 2 === 0).reverse()
+}
+// WHO to name for it, never whether: the filer, or whoever approved it, wins over a later edit.
 // Null: no command since names those hours.
 function leaveWriter(pid: string, date: string, hours: readonly Win[], since: number): LeaveWriter | null {
-  const stream = commandStream()
   const touches = (w: Win) => hours.some(h => overlaps(w, h))
   const bids = (value: unknown) => requests(value).filter(r => r.state !== 'refused' && touches(requestWin(r.code)))
   let latest: LeaveWriter | undefined
-  for (let i = stream.length - 1; i >= 0; i--) {
-    const env = stream[i]!
-    if (env.seq <= since) break
+  for (const env of standingSince(since)) {
     const cell = env.changes.find(c => c.collection === 'lw.cell' && cellDay(c) === dayKey(pid, date))
     const inputs = env.changes.filter(c => c.collection === 'inputs')
     if (!cell && !inputs.length) continue
@@ -198,7 +202,7 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
     const after = [...day.after, ...liveHours(next)]
     const by = env.actor.personId
     if (addedLeaveHours(after, before).some(touches)) return { action: 'filed', by }
-    if (latest) continue
+    if (latest?.action === 'approved') continue
     if (sameImage(prior, next) && !day.before.some(touches) && !day.after.some(touches)) continue
     // Like the bell, count Auto-approve as approving the old bid only
     // when the leave that took its place was of the same kind.
@@ -209,9 +213,17 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
         c.op === 'put' && warCodeOf((c.after as InputRead).type) === r.code.replace(/\*/g, '') &&
         leaveOnDay([c], pid, date).after.some(w => overlaps(w, requestWin(r.code))))
     })
-    latest = { action: approved ? 'approved' : 'changed', by }
+    if (approved || !latest) latest = { action: approved ? 'approved' : 'changed', by }
   }
   return latest ?? null
+}
+// The same of a medical: whoever put it on those hours, in one piece or in more, never whoever has changed it since.
+function medicalWriter(n: Held, pid: string, date: string, hours: readonly Win[], since: number): string | undefined {
+  const its = (image: unknown) => { const x = image as InputRead | null; return x && same(n, heldInput({ ...n, id: String(x.iid) }, x)) ? x : null }
+  return standingSince(since).find(e => {
+    const day = leaveOnDay(e.changes.filter(c => c.collection === 'inputs').map(c => ({ ...c, before: its(c.before), after: its(c.after) })), pid, date, type => isSickCode(warCodeOf(type)))
+    return addedLeaveHours(day.after, day.before).some(w => hours.some(h => overlaps(w, h)))
+  })?.actor.personId
 }
 
 /* ---- MAY HIS UNDO OR REDO PUT LEAVE BACK THERE (his D148, D4093): ONE QUESTION, ASKED HERE ------------------------------
@@ -291,15 +303,15 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
       const besideNow = (b: Held) => his.filter(h => same(h, b) && apart(h, n, unit)).flatMap(h => winsOf(h).map(w => requestWin(notation(h.code, w))))
       const m = back.find(b => apart({ ...b, wins: addedLeaveHours(winsOf(b), besideNow(b)) }, { ...n, wins: newerHours(n, then, b, unit) }, unit))
       if (!m) continue
+      const hours = newerHours(n, then, m, unit)
       if (isSickCode(n.code)) {
-        const by = commandStream().filter(e => e.changes.some(c => c.collection === 'inputs' && c.id === n.id)).at(-1)?.actor.personId
-        const on = { by, on: n.id, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : onMedical(pid, n, date) }
+        const on = { by: medicalWriter(n, pid, date, hours, since), on: n.id, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : `${onMedical(pid, n, date)}.` }
         if (!mine(on)) return on
         ours ??= on
         continue
       }
       // (No writer: no command since wrote those hours. Without one the words say leave was added, and name nobody.)
-      const who = n.state === 'refused' ? { action: 'refused' as const, by: n.by } : leaveWriter(pid, date, newerHours(n, then, m, unit), since) ?? { action: 'filed' as const }
+      const who = n.state === 'refused' ? { action: 'refused' as const, by: n.by } : leaveWriter(pid, date, hours, since) ?? { action: 'filed' as const }
       const on = { ...leaveConflictWords(date, who), on: n.id, refusal: n.state === 'refused' || m.state === 'refused' }
       if (!mine(on)) return on
       ours ??= on
