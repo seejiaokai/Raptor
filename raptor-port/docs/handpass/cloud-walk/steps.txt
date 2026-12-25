@@ -1,0 +1,837 @@
+[s1off] counts at start {"Mon":"-","Tue":"-","Wed":"-","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1off] Ranger, 13 to 19 July on the Leave War: 13:empty 14:empty 15:empty 16:empty 17:empty 18:empty 19:empty
+[s1off] Auto-approve starts true
+[s1off] PASS  Auto-approve is off
+[s1off] pic s1off-01-bid-window.png
+[s1off] PASS  LL stands on Ranger's Wednesday  :: LL
+[s1off] pic s1off-02-placed.png
+[s1off] after the bid: AS [] EV []
+[s1off] counts after the bid {"Mon":"-","Tue":"-","Wed":"-","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1off] pic s1off-03-week-after-bid.png
+[s1off] Undo pressed on editsched; now on leavewar; the note says: (nothing)
+[s1off] after Undo: AS [] EV ["Wed · The daySaber · 13/7 09:00Undo — Ranger’s bid"]
+[s1off] pic s1off-04-after-undo.png
+[s1off] counts after Undo {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1off] Redo pressed on editsched; now on leavewar; the note says: (nothing)
+[s1off] after Redo: AS [] EV ["{Wed · The day · 2} Redo — Ranger’s bidSaber · 13/7 09:00","{Wed · The day · 2} Undo — Ranger’s bidSaber · 13/7 09:00"]
+[s1off] pic s1off-05-after-redo.png
+[s1off] pic s1off-06-after-redo-AS.png
+[s1off] Wednesday alone: AS [] EV ["{The day · 2} Redo — Ranger’s bidSaber · 13/7 09:00","{The day · 2} Undo — Ranger’s bidSaber · 13/7 09:00"]
+[s1off] counts after Redo {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1off] PASS  the Undo and the Redo each add one line to Everything  :: [0,1,2]
+[s1off] PASS  neither is in Affects schedule  :: [0,0]
+[s1off] PASS  no count, dot or pending number moved by the Undo or the Redo (a day that had nothing now has its clock)
+[s1off] hunter sees {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1off] hunter, the top clock: {"tab":"All changes","new":2,"view":"Affects schedule","lines":[],"none":"No changes this week affect the schedule. Show everything"}
+[s1off] PASS  his door does not open on an empty list
+[s1off] hunter: AS [] EV ["*{Wed · The day · 2} Redo — Ranger’s bidSaber · 13/7 09:00","*{Wed · The day · 2} Undo — Ranger’s bidSaber · 13/7 09:00"]
+[s1off] pic s1off-07-hunter.png
+[s1off] PASS  hunter: the lines are in Everything only  :: [0,2]
+[s1off] ranger sees {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1off] ranger, Wednesday: {"tab":"All changes","new":2,"view":"Everything","lines":["*{The day · 2} Redo — Ranger’s bidSaber · 13/7 09:00","*{The day · 2} Undo — Ranger’s bidSaber · 13/7 09:00"],"none":null}
+[s1off] PASS  his door does not open on an empty list
+[s1off] ranger: AS [] EV ["*{Wed · The day · 2} Redo — Ranger’s bidSaber · 13/7 09:00","*{Wed · The day · 2} Undo — Ranger’s bidSaber · 13/7 09:00"]
+[s1off] pic s1off-08-ranger.png
+[s1off] PASS  ranger: the lines are in Everything only  :: [0,2]
+[s1off] PASS  no page error, console error or failed request  :: []
+[s1off] DONE bad=0 pics=8
+
+[s1on] counts at start {"Mon":"-","Tue":"-","Wed":"-","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1on] Ranger, 13 to 19 July on the Leave War: 13:empty 14:empty 15:empty 16:empty 17:empty 18:empty 19:empty
+[s1on] Auto-approve starts true
+[s1on] PASS  Auto-approve is on
+[s1on] pic s1on-01-bid-window.png
+[s1on] PASS  LL stands on Ranger's Wednesday  :: LL
+[s1on] pic s1on-02-placed.png
+[s1on] after the bid: AS ["Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"] EV ["Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"]
+[s1on] counts after the bid {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1on] pic s1on-03-week-after-bid.png
+[s1on] Undo pressed on editsched; now on leavewar; the note says: (nothing)
+[s1on] after Undo: AS ["Wed · The daySaber · 13/7 09:00Undo — placing and approving leave","Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"] EV ["Wed · The daySaber · 13/7 09:00Undo — placing and approving leave","Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"]
+[s1on] pic s1on-04-after-undo.png
+[s1on] counts after Undo {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1on] Redo pressed on editsched; now on leavewar; the note says: (nothing)
+[s1on] after Redo: AS ["{Wed · The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","{Wed · The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"] EV ["{Wed · The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","{Wed · The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"]
+[s1on] pic s1on-05-after-redo.png
+[s1on] pic s1on-06-after-redo-AS.png
+[s1on] Wednesday alone: AS ["{The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","{The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"] EV ["{The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","{The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"]
+[s1on] counts after Redo {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1on] PASS  approved leave, its Undo and its Redo all in both views  :: [1,2,3,1,2,3]
+[s1on] hunter sees {"Mon":"-","Tue":"-","Wed":"1 new","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"1"}
+[s1on] hunter, the top clock: {"tab":"New to you","new":3,"view":null,"lines":["*{Wed · The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","*{Wed · The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","*Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"],"none":null}
+[s1on] PASS  his door does not open on an empty list
+[s1on] hunter: AS ["*{Wed · The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","*{Wed · The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","*Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"] EV ["*{Wed · The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","*{Wed · The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","*Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"]
+[s1on] pic s1on-07-hunter.png
+[s1on] PASS  hunter: the lines are in both views  :: [3,3]
+[s1on] ranger sees {"Mon":"-","Tue":"-","Wed":"1 new","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s1on] ranger, Wednesday: {"tab":"New to you","new":3,"view":null,"lines":["*{The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","*{The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","*Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"],"none":null}
+[s1on] PASS  his door does not open on an empty list
+[s1on] ranger: AS ["*{Wed · The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","*{Wed · The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","*Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"] EV ["*{Wed · The day · 2} Redo — placing and approving leaveSaber · 13/7 09:00","*{Wed · The day · 2} Undo — placing and approving leaveSaber · 13/7 09:00","*Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"]
+[s1on] pic s1on-08-ranger.png
+[s1on] PASS  ranger: the lines are in both views  :: [3,3]
+[s1on] PASS  no page error, console error or failed request  :: []
+[s1on] DONE bad=0 pics=8
+
+[s1self] July is now open
+[s1self] pic s1self-01-july-open.png
+[s1self] pic s1self-02-his-window.png
+[s1self] PASS  his own bid stands  :: LL
+[s1self] pic s1self-03-his-bid.png
+[s1self] after his bid {"c":{"Mon":"-","Tue":"-","Wed":"-","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},"as":[],"ev":[],"door":"no count or clock on Wednesday"}
+[s1self] Undo pressed on leavewar; now on leavewar; the note says: (nothing)
+[s1self] after his Undo {"c":{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},"door":"All changes/Everything/1","as":[],"ev":["Wed · The dayRanger · 13/7 09:00Undo — Ranger’s bid"]}
+[s1self] pic s1self-04-undo.png
+[s1self] Redo pressed on leavewar; now on leavewar; the note says: (nothing)
+[s1self] after his Redo {"c":{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},"door":"All changes/Everything/2","as":[],"ev":["{Wed · The day · 2} Redo — Ranger’s bidRanger · 13/7 09:00","{Wed · The day · 2} Undo — Ranger’s bidRanger · 13/7 09:00"]}
+[s1self] PASS  his Undo and his Redo are in Everything only  :: [0,1,2]
+[s1self] Saber then: {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"} {"tab":"All changes","new":2,"lines":[],"none":"No changes this week affect the schedule. Show everything"}
+[s1self] pic s1self-05-saber.png
+[s1self] PASS  Saber's door is not an empty New to you
+[s1self] PASS  no page error, console error or failed request  :: []
+[s1self] DONE bad=0 pics=5
+
+[s2people] order before the drag: CinchIP | PistonIP
+[s2people] pic s2people-01-before.png
+[s2people] before the drag, EV ["{Wed · The day · 3} Note “Alpha brief” · Piston addedSaber · 13/7 09:00","{Wed · The day · 3} Note “Alpha brief” · Cinch addedSaber · 13/7 09:00","{Wed · The day · 3} Note “Alpha brief” · addedSaber · 13/7 09:00"] AS []
+[s2people] pic s2people-02-mid-drag.png
+[s2people] PASS  the drag landed: the two traded places  :: PistonIP | CinchIP
+[s2people] pic s2people-03-after-drag.png
+[s2people] after the drag, EV 3 ["{Wed · The day · 3} Note “Alpha brief” · Piston addedSaber · 13/7 09:00","{Wed · The day · 3} Note “Alpha brief” · Cinch addedSaber · 13/7 09:00","{Wed · The day · 3} Note “Alpha brief” · addedSaber · 13/7 09:00"] AS 0
+[s2people] Undo pressed on editsched; now on inputs; the note says: (nothing)
+[s2people] after Undo, AS [] EV ["{Wed · The day · 4} Undo — a note on the calendarSaber · 13/7 09:00","{Wed · The day · 4} Note “Alpha brief” · Piston addedSaber · 13/7 09:00","{Wed · The day · 4} Note “Alpha brief” · Cinch addedSaber · 13/7 09:00","{Wed · The day · 4} Note “Alpha brief” · addedSaber · 13/7 09:00"]
+[s2people] pic s2people-04-undo-ev.png
+[s2people] pic s2people-05-undo-as.png
+[s2people] PASS  the Undo put them back  :: CinchIP | PistonIP
+[s2people] Redo pressed on editsched; now on inputs; the note says: (nothing)
+[s2people] after Redo, AS [] EV ["{Wed · The day · 5} Redo — a note on the calendarSaber · 13/7 09:00","{Wed · The day · 5} Undo — a note on the calendarSaber · 13/7 09:00","{Wed · The day · 5} Note “Alpha brief” · Piston addedSaber · 13/7 09:00","{Wed · The day · 5} Note “Alpha brief” · Cinch addedSaber · 13/7 09:00","{Wed · The day · 5} Note “Alpha brief” · addedSaber · 13/7 09:00"]
+[s2people] pic s2people-06-redo-ev.png
+[s2people] Wednesday alone: AS [] No changes on Wednesday affect the schedule. Show everything EV ["{The day · 5} Redo — a note on the calendarSaber · 13/7 09:00","{The day · 5} Undo — a note on the calendarSaber · 13/7 09:00","{The day · 5} Note “Alpha brief” · Piston addedSaber · 13/7 09:00","{The day · 5} Note “Alpha brief” · Cinch addedSaber · 13/7 09:00","{The day · 5} Note “Alpha brief” · addedSaber · 13/7 09:00"]
+[s2people] PASS  nothing of it under Affects schedule  :: [0,0,0,0]
+[s2people] PASS  the Undo and the Redo each a line in Everything  :: [3,3,4,5]
+[s2people] counts [{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}]
+[s2people] PASS  no count moved by the Undo or the Redo
+[s2people] Hunter sees {"Mon":"-","Tue":"-","Wed":"3 new","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"3"}
+[s2people] Hunter, the top clock: {"title":"Changes · week of 13/70 entries this week","tab":"New to you","new":5,"all":0,"out":null,"view":null,"group":"Item","days":"Wed","lines":["*{Wed · The day · 5} Redo — a note on the calendarSaber · 13/7 09:00","*{Wed · The day · 5} Undo — a note on the calendarSaber · 13/7 09:00","*{Wed · The day · 5} Note “Alpha brief” · Piston addedSaber · 13/7 09:00","*{Wed · The day · 5} Note “Alpha brief” · Cinch addedSaber · 13/7 09:00","*{Wed · The day · 5} Note “Alpha brief” · addedSaber · 13/7 09:00"],"none":null,"foot":"✓ Mark all as seen","front":true}
+[s2people] pic s2people-07-hunter.png
+[s2people] PASS  Hunter's door is not an empty New to you
+[s2people] PASS  Wednesday's number opens a list with lines, its tab counting them  :: {"h":"3 new","tab":"New to you","new":5,"lines":["*{The day · 5} Redo — a note on the calendarSaber · 13/7 09:00","*{The day · 5} Undo — a note on the calendarSaber · 13/7 09:00","*{The day · 5} Note “Alpha brief” · Piston addedSaber · 13/7 09:00","*{The day · 5} Note “Alpha brief” · Cinch addedSaber · 13/7 09:00","*{The day · 5} Note “Alpha brief” · addedSaber · 13/7 09:00"]}
+[s2people] PASS  no page error, console error or failed request  :: []
+[s2people] DONE bad=0 pics=7
+
+[s2notes] order before the drag: Bravo brief | Alpha brief
+[s2notes] pic s2notes-01-before.png
+[s2notes] before the drag, EV ["{Wed · The day · 2} Note “Bravo brief” · addedSaber · 13/7 09:00","{Wed · The day · 2} Note “Alpha brief” · addedSaber · 13/7 09:00"] AS []
+[s2notes] pic s2notes-02-mid-drag.png
+[s2notes] PASS  the drag landed: the two traded places  :: Alpha brief | Bravo brief
+[s2notes] pic s2notes-03-after-drag.png
+[s2notes] after the drag, EV 2 ["{Wed · The day · 2} Note “Bravo brief” · addedSaber · 13/7 09:00","{Wed · The day · 2} Note “Alpha brief” · addedSaber · 13/7 09:00"] AS 0
+[s2notes] Undo pressed on editsched; now on inputs; the note says: (nothing)
+[s2notes] after Undo, AS [] EV ["{Wed · The day · 3} Undo — a note on the calendarSaber · 13/7 09:00","{Wed · The day · 3} Note “Bravo brief” · addedSaber · 13/7 09:00","{Wed · The day · 3} Note “Alpha brief” · addedSaber · 13/7 09:00"]
+[s2notes] pic s2notes-04-undo-ev.png
+[s2notes] pic s2notes-05-undo-as.png
+[s2notes] PASS  the Undo put them back  :: Bravo brief | Alpha brief
+[s2notes] Redo pressed on editsched; now on inputs; the note says: (nothing)
+[s2notes] after Redo, AS [] EV ["{Wed · The day · 4} Redo — a note on the calendarSaber · 13/7 09:00","{Wed · The day · 4} Undo — a note on the calendarSaber · 13/7 09:00","{Wed · The day · 4} Note “Bravo brief” · addedSaber · 13/7 09:00","{Wed · The day · 4} Note “Alpha brief” · addedSaber · 13/7 09:00"]
+[s2notes] pic s2notes-06-redo-ev.png
+[s2notes] Wednesday alone: AS [] No changes on Wednesday affect the schedule. Show everything EV ["{The day · 4} Redo — a note on the calendarSaber · 13/7 09:00","{The day · 4} Undo — a note on the calendarSaber · 13/7 09:00","{The day · 4} Note “Bravo brief” · addedSaber · 13/7 09:00","{The day · 4} Note “Alpha brief” · addedSaber · 13/7 09:00"]
+[s2notes] PASS  nothing of it under Affects schedule  :: [0,0,0,0]
+[s2notes] PASS  the Undo and the Redo each a line in Everything  :: [2,2,3,4]
+[s2notes] counts [{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"},{"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}]
+[s2notes] PASS  no count moved by the Undo or the Redo
+[s2notes] Hunter sees {"Mon":"-","Tue":"-","Wed":"2 new","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"2"}
+[s2notes] Hunter, the top clock: {"title":"Changes · week of 13/70 entries this week","tab":"New to you","new":4,"all":0,"out":null,"view":null,"group":"Item","days":"Wed","lines":["*{Wed · The day · 4} Redo — a note on the calendarSaber · 13/7 09:00","*{Wed · The day · 4} Undo — a note on the calendarSaber · 13/7 09:00","*{Wed · The day · 4} Note “Bravo brief” · addedSaber · 13/7 09:00","*{Wed · The day · 4} Note “Alpha brief” · addedSaber · 13/7 09:00"],"none":null,"foot":"✓ Mark all as seen","front":true}
+[s2notes] pic s2notes-07-hunter.png
+[s2notes] PASS  Hunter's door is not an empty New to you
+[s2notes] PASS  Wednesday's number opens a list with lines, its tab counting them  :: {"h":"2 new","tab":"New to you","new":4,"lines":["*{The day · 4} Redo — a note on the calendarSaber · 13/7 09:00","*{The day · 4} Undo — a note on the calendarSaber · 13/7 09:00","*{The day · 4} Note “Bravo brief” · addedSaber · 13/7 09:00","*{The day · 4} Note “Alpha brief” · addedSaber · 13/7 09:00"]}
+[s2notes] PASS  no page error, console error or failed request  :: []
+[s2notes] DONE bad=0 pics=7
+
+[s3board] pic s3board-01-row-in-hand.png
+[s3board] ground rows: 05:00,06:00,08:45,09:45,13:30,15:00,14:00,16:00 > 08:45,09:45,05:00,06:00,13:30,15:00,14:00,16:00
+[s3board] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s3board] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s3board] a Ground Programme row moved (it writes no line of its own): change EV [] | Undo EV ["Tue · The daySaber · 13/7 09:00Undo — a change to the schedule"] | Redo EV ["{Tue · The day} Redo — a change to the scheduleSaber · 13/7 09:00","{Tue · The day} Undo — a change to the scheduleSaber · 13/7 09:00"]
+[s3board] PASS  a Ground Programme row moved (it writes no line of its own): the change is in both views  :: {"as":0,"ev":0}
+[s3board] PASS  a Ground Programme row moved (it writes no line of its own): its Undo is in both views  :: {"as":1,"ev":1}
+[s3board] PASS  a Ground Programme row moved (it writes no line of its own): its Redo is in both views  :: {"as":1,"ev":1}
+[s3board] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s3board] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s3board] a start: change EV ["Tue · Programme · SODBSaber · 13/7 09:00Start0545 → 07:10"] | Undo EV ["{Tue · The day} Undo — a start timeSaber · 13/7 09:00"] | Redo EV ["{Tue · The day} Redo — a start timeSaber · 13/7 09:00"]
+[s3board] PASS  a start: the change is in both views  :: {"as":1,"ev":1}
+[s3board] PASS  a start: its Undo is in both views  :: {"as":1,"ev":1}
+[s3board] PASS  a start: its Redo is in both views  :: {"as":1,"ev":1}
+[s3board] pic s3board-02-week.png
+[s3board] PASS  after a reload the two views are the same line for line  :: {"as":[5,5],"ev":[5,5]}
+[s3board] PASS  and the counts  :: {"Mon":"-","Tue":"clock","Wed":"-","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s3board] PASS  every line of Affects schedule is in Everything too
+[s3board] PASS  no page error, console error or failed request  :: []
+[s3board] DONE bad=0 pics=2
+
+[s3wave] wave 1 boxes: ap:1.0.prog=SODB ap:1.0.str=05:45 ap:1.0.end=06:00 ap:1.0.rmks= ff:1.0.0.cs=VL ff:1.0.0.msn=BFM ff:1.0.0.rl= ff:1.0.0.br= ff:1.0.0.to=08:40 ff:1.0.0.ld=10:05 fr:1.0.0.0=1B: BFM-3 ff:1.0.0.cs=VL ff:1.0.0.msn=BFM ff:1.0.0.rl= ff:1.0.0.br= ff:1.0.0.to=08:40 ff:1.0.0.ld=10:05 fr:1.0.0.1=2A: BFM-6 ff:1.0.1.cs=RU ff:1.0.1.msn=BFM ff:1.0.1.rl= ff:1.0.1.br= ff:1.0.1.to=09:40 ff:1.0.1.ld=11:05 fr:1.0.1.0=1A: NO AAR ff:1.0.1.cs=RU ff:1.0.1.msn=BFM ff:1.0.1.rl= ff:1.0.1.br= ff:1.0.1.to=09:40 ff:1.0.1.ld=11:05 fr:1.0.1.1=PRI LSR dr:1.0.0.role=SDO dr:1.0.0.str=05:30 dr:1.0.0.end=12:00 dr:1.0.0.rmks= dr:1.0.1.role=SXO dr:1.0.1.str=05:00 dr:1.0.1.end=12:00 dr:1.0.1.rmks= dr:1.0.2.role=OPS-O dr:1.0.2.str=05:00 dr:1.0.2.end=12:00 dr:1.0.2.rmks= gr:1.0.prog=OPS BRIEFER / EP SUP gr:1.0.str=05:00 gr:1.0.end=06:00 gr:1.0.rmks=
+[s3wave] before the sort: VL BFM 10:55 10:05 VL BFM 08:40 10:05 RU BFM 09:40 11:05 RU BFM 09:40 11:05
+[s3wave] note after the sort: 
+[s3wave] after the sort: RU BFM 09:40 11:05 RU BFM 09:40 11:05 VL BFM 10:55 10:05 VL BFM 10:55 10:05
+[s3wave] pic s3wave-01-wave-sorted.png
+[s3wave] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s3wave] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s3wave] a wave sorted (it writes no line of its own): change EV [] | Undo EV ["Tue · The daySaber · 13/7 09:00Undo — a change to the schedule"] | Redo EV ["{Tue · The day} Redo — a change to the scheduleSaber · 13/7 09:00","{Tue · The day} Undo — a change to the scheduleSaber · 13/7 09:00"]
+[s3wave] PASS  a wave sorted (it writes no line of its own): the change is in both views  :: {"as":0,"ev":0}
+[s3wave] PASS  a wave sorted (it writes no line of its own): its Undo is in both views  :: {"as":1,"ev":1}
+[s3wave] PASS  a wave sorted (it writes no line of its own): its Redo is in both views  :: {"as":1,"ev":1}
+[s3wave] pic s3wave-02-week.png
+[s3wave] PASS  after a reload the two views are the same line for line  :: {"as":[3,3],"ev":[3,3]}
+[s3wave] PASS  and the counts  :: {"Mon":"-","Tue":"clock","Wed":"-","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s3wave] PASS  every line of Affects schedule is in Everything too
+[s3wave] PASS  no page error, console error or failed request  :: []
+[s3wave] DONE bad=0 pics=2
+
+[s3plan] pic s3plan-01-plan-created.png
+[s3plan] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s3plan] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s3plan] a plan created: change EV ["Wed · The daySaber · 13/7 09:00Plan \"Plan B\" created — a copy of the day as it stood"] | Undo EV ["{Wed · The day} Undo — a change to the scheduleSaber · 13/7 09:00","{Wed · The day} Plan \"Plan B\" created — a copy of the day as it stoodSaber · 13/7 09:00"] | Redo EV ["{Wed · The day} Redo — a change to the scheduleSaber · 13/7 09:00"]
+[s3plan] PASS  a plan created: the change is in Everything only  :: {"as":0,"ev":1}
+[s3plan] PASS  a plan created: its Undo is in Everything only  :: {"as":0,"ev":1}
+[s3plan] PASS  a plan created: its Redo is in Everything only  :: {"as":0,"ev":1}
+[s3plan] a start on the plan now live
+[s3plan] pic s3plan-02-plan-menu.png
+[s3plan] pic s3plan-03-plan-pressed.png
+[s3plan] buttons now: 
+[s3plan] pic s3plan-04-plan-switched.png
+[s3plan] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s3plan] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s3plan] a plan switched: change EV ["{Wed · The day} Wednesday is now \"Plan A\".Saber · 13/7 09:00"] | Undo EV ["{Wed · The day} Undo — a change to the scheduleSaber · 13/7 09:00"] | Redo EV ["{Wed · The day} Redo — a change to the scheduleSaber · 13/7 09:00"]
+[s3plan] PASS  a plan switched: the change is in both views  :: {"as":1,"ev":1}
+[s3plan] PASS  a plan switched: its Undo is in both views  :: {"as":1,"ev":1}
+[s3plan] PASS  a plan switched: its Redo is in both views  :: {"as":1,"ev":1}
+[s3plan] pic s3plan-05-week.png
+[s3plan] PASS  after a reload the two views are the same line for line  :: {"as":[4,4],"ev":[7,7]}
+[s3plan] PASS  and the counts  :: {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s3plan] PASS  every line of Affects schedule is in Everything too
+[s3plan] PASS  no page error, console error or failed request  :: []
+[s3plan] DONE bad=0 pics=5
+
+[s3input] Tuesday's inputs: till 17 JulGritATT CMedically down | LATENo documentAll dayQuillLLLocal leave | LATENo documentAll dayWispOILOIL — CO approved, post-detachm | LATE14:00–16:00SaintAppointmentDental appt
+[s3input] types: LL, OL, OIL, CCL, PL, FCL, EL, CL, HL, OML, ATT C, ATT B, Upchit, Training, CSE, Meeting, Attach, Personal, Appointment, Duty, Event, OD, Other
+[s3input] pic s3input-01-meeting-new.png
+[s3input] pic s3input-02-meeting-open.png
+[s3input] after Save: 
+[s3input] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s3input] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s3input] a meeting's times: change EV ["{Tue · Input · Ranger · Meeting} Meeting 14 Jul · times 09:00–10:00 → 10:30–11:30Saber · 13/7 09:00","{Tue · Input · Ranger · Meeting} Meeting added · 14 Jul (on the programme)Saber · 13/7 09:00"] | Undo EV ["Tue · The daySaber · 13/7 09:00Undo — Ranger’s Meeting"] | Redo EV ["{Tue · The day} Redo — Ranger’s MeetingSaber · 13/7 09:00","{Tue · The day} Undo — Ranger’s MeetingSaber · 13/7 09:00"]
+[s3input] PASS  a meeting's times: the change is in both views  :: {"as":1,"ev":1}
+[s3input] PASS  a meeting's times: its Undo is in both views  :: {"as":1,"ev":1}
+[s3input] PASS  a meeting's times: its Redo is in both views  :: {"as":1,"ev":1}
+[s3input] pic s3input-03-document-added.png
+[s3input] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s3input] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s3input] a document: change EV ["{Tue · Input · Ranger · Meeting} Meeting 14 Jul · documents none → 1 documentSaber · 13/7 09:00"] | Undo EV ["{Tue · The day} Undo — Ranger’s MeetingSaber · 13/7 09:00"] | Redo EV ["{Tue · The day} Redo — Ranger’s MeetingSaber · 13/7 09:00"]
+[s3input] PASS  a document: the change is in Everything only  :: {"as":0,"ev":1}
+[s3input] PASS  a document: its Undo is in Everything only  :: {"as":0,"ev":1}
+[s3input] PASS  a document: its Redo is in Everything only  :: {"as":0,"ev":1}
+[s3input] pic s3input-04-week.png
+[s3input] PASS  after a reload the two views are the same line for line  :: {"as":[4,4],"ev":[7,7]}
+[s3input] PASS  and the counts  :: {"Mon":"-","Tue":"clock","Wed":"-","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s3input] PASS  every line of Affects schedule is in Everything too
+[s3input] PASS  no page error, console error or failed request  :: []
+[s3input] DONE bad=0 pics=4
+
+[s3people] Undo pressed on editsched; now on quals; the note says: (nothing)
+[s3people] Redo pressed on editsched; now on quals; the note says: (nothing)
+[s3people] a Quals CAT: change EV ["Mon · Quals · AceSaber · 13/7 09:00CATA → B"] | Undo EV ["Mon · The daySaber · 13/7 09:00Undo — Ace’s CAT"] | Redo EV ["{Mon · The day} Redo — Ace’s CATSaber · 13/7 09:00","{Mon · The day} Undo — Ace’s CATSaber · 13/7 09:00"]
+[s3people] PASS  a Quals CAT: the change is in both views  :: {"as":1,"ev":1}
+[s3people] PASS  a Quals CAT: its Undo is in both views  :: {"as":1,"ev":1}
+[s3people] PASS  a Quals CAT: its Redo is in both views  :: {"as":2,"ev":2}
+[s3people] pic s3people-01-balance.png
+[s3people] Undo pressed on editsched; now on leavewar; the note says: (nothing)
+[s3people] Redo pressed on editsched; now on leavewar; the note says: (nothing)
+[s3people] a balance: change EV ["Mon · Leave War · RangerSaber · 13/7 09:00LVE balance 15 → 16"] | Undo EV ["{Mon · The day} Undo — LVE balance 15 → 16Saber · 13/7 09:00"] | Redo EV ["{Mon · The day} Redo — LVE balance 15 → 16Saber · 13/7 09:00"]
+[s3people] PASS  a balance: the change is in Everything only  :: {"as":0,"ev":1}
+[s3people] PASS  a balance: its Undo is in Everything only  :: {"as":0,"ev":1}
+[s3people] PASS  a balance: its Redo is in Everything only  :: {"as":0,"ev":1}
+[s3people] pic s3people-02-grade.png
+[s3people] Undo pressed on editsched; now on leavewar; the note says: (nothing)
+[s3people] Redo pressed on editsched; now on leavewar; the note says: (nothing)
+[s3people] a grade: change EV ["{Mon · Leave War · Ranger} Grade Senior pilot → No gradeSaber · 13/7 09:00","{Mon · Leave War · Ranger} LVE balance 15 → 16Saber · 13/7 09:00"] | Undo EV ["{Mon · The day} Undo — Ranger’s gradeSaber · 13/7 09:00"] | Redo EV ["{Mon · The day} Redo — Ranger’s gradeSaber · 13/7 09:01"]
+[s3people] PASS  a grade: the change is in Everything only  :: {"as":0,"ev":2}
+[s3people] PASS  a grade: its Undo is in Everything only  :: {"as":0,"ev":1}
+[s3people] PASS  a grade: its Redo is in Everything only  :: {"as":0,"ev":1}
+[s3people] pic s3people-03-week.png
+[s3people] PASS  after a reload the two views are the same line for line  :: {"as":[3,3],"ev":[9,9]}
+[s3people] PASS  and the counts  :: {"Mon":"clock","Tue":"-","Wed":"-","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s3people] PASS  every line of Affects schedule is in Everything too
+[s3people] PASS  no page error, console error or failed request  :: []
+[s3people] DONE bad=0 pics=3
+
+[s3leave] Undo pressed on editsched; now on leavewar; the note says: (nothing)
+[s3leave] Redo pressed on editsched; now on leavewar; the note says: (nothing)
+[s3leave] approved leave placed: change EV ["Wed · Input · Ranger · LLSaber · 13/7 09:00LL approved on the Leave War · 15 Jul"] | Undo EV ["Wed · The daySaber · 13/7 09:00Undo — placing and approving leave"] | Redo EV ["{Wed · The day} Redo — placing and approving leaveSaber · 13/7 09:00","{Wed · The day} Undo — placing and approving leaveSaber · 13/7 09:00"]
+[s3leave] PASS  approved leave placed: the change is in both views  :: {"as":1,"ev":1}
+[s3leave] PASS  approved leave placed: its Undo is in both views  :: {"as":1,"ev":1}
+[s3leave] PASS  approved leave placed: its Redo is in both views  :: {"as":2,"ev":2}
+[s3leave] pic s3leave-01-delete-asked.png
+[s3leave] the box now: ""
+[s3leave] Undo pressed on editsched; now on leavewar; the note says: (nothing)
+[s3leave] Redo pressed on editsched; now on leavewar; the note says: (nothing)
+[s3leave] approved leave taken back: change EV ["{Wed · Input · Ranger · LL} LL approved leave deleted on the Leave War · 15 JulSaber · 13/7 09:00","{Wed · Input · Ranger · LL} LL approved on the Leave War · 15 JulSaber · 13/7 09:00"] | Undo EV ["{Wed · The day} Undo — removing Ranger’s LLSaber · 13/7 09:00"] | Redo EV ["{Wed · The day} Redo — removing Ranger’s LLSaber · 13/7 09:00"]
+[s3leave] PASS  approved leave taken back: the change is in both views  :: {"as":2,"ev":2}
+[s3leave] PASS  approved leave taken back: its Undo is in both views  :: {"as":1,"ev":1}
+[s3leave] PASS  approved leave taken back: its Redo is in both views  :: {"as":1,"ev":1}
+[s3leave] pic s3leave-02-week.png
+[s3leave] PASS  after a reload the two views are the same line for line  :: {"as":[6,6],"ev":[6,6]}
+[s3leave] PASS  and the counts  :: {"Mon":"-","Tue":"-","Wed":"clock","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"-"}
+[s3leave] PASS  every line of Affects schedule is in Everything too
+[s3leave] PASS  no page error, console error or failed request  :: []
+[s3leave] DONE bad=0 pics=2
+
+[s4] PASS  the Board opens by Enter on the date; the keys are on board|#schedBoard  CalendarTuesday Jul 14 · scheduler board‹ Previous
+[s4] PASS  Tab reaches History  :: board|#sbHist  History
+[s4] PASS  Enter on History opens New to you with lines  :: {"tab":"New to you","n":15}
+[s4] PASS  the keys stay on History
+[s4] pic s4-01-opened.png
+[s4] PASS  Tab enters the window  :: changes|Close
+[s4] PASS  Enter on All changes switches the tab
+[s4] forward: changes|Week|outline 1px rgb(238, 238, 238)  >  changes|Mon|outline 1px rgb(238, 238, 238)  >  changes|Tue|outline 1px rgb(238, 238, 238)  >  changes|Wed|outline 1px rgb(238, 238, 238)  >  changes|Thu|outline 1px rgb(238, 238, 238)  >  changes|Fri|outline 1px rgb(238, 238, 238)  >  changes|Sat|outline 1px rgb(238, 238, 238)  >  changes|Sun|outline 1px rgb(238, 238, 238)  >  changes|Affects schedule|outline 2px rgb(59, 198, 232)  >  changes|Item|outline 1px rgb(238, 238, 238)  >  changes|Who|outline 1px rgb(238, 238, 238)  >  changes|▾Day note · 12NEW09:00|outline 1px rgb(238, 238, 238)  >  changes|Note number 10 → Note number 11Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 9 → Note number 10Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 8 → Note number 9Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 7 → Note number 8Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 6 → Note number 7Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 5 → Note number 6Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 4 → Note number 5Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 3 → Note number 4Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 2 → Note number 3Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 1 → Note number 2Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Note number 0 → Note number 1Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|ORDERS: FLYING ORDERS SECTION 3 → Note number 0Hun|bg rgba(229, 194, 74, 0.08)  >  changes|Programme · MASS BRIEFHunter · 13/7 09:00Start0600|bg rgba(229, 194, 74, 0.08)  >  changes|▾Programme · SODB · 2NEW09:00|outline 1px rgb(238, 238, 238)  >  changes|End0600 → 08:10Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  changes|Start0545 → 07:10Hunter · 13/7 09:00|bg rgba(229, 194, 74, 0.08)  >  board|#sbSync  Sync · slow|outline 1px rgb(238, 238, 238)
+[s4] PASS  every stop in the window is in sight and marked as the keyed one  :: []
+[s4] PASS  the choice is one stop
+[s4] PASS  past its last stop the keys are on the Board  :: #sbSync  Sync · slow
+[s4] the Board's next stop after History, before the window: board|#sbSync  Sync · slow
+[s4] back: board|#sbHist  History
+[s4] PASS  back the other way the keys come out on History  :: #sbHist  History
+[s4] PASS  never on the page behind
+[s4] PASS  the arrows, Home and End switch it, the keys going along  :: ["ArrowRight:Everything/Everything","ArrowRight:Affects schedule/Affects schedule","ArrowLeft:Everything/Everything","Home:Affects schedule/Affects schedule","End:Everything/Everything","ArrowDown:Affects schedule/Affects schedule","ArrowUp:Everything/Everything"]
+[s4] pic s4-02-choice-keyed.png
+[s4] PASS  Escape closes the window only
+[s4] PASS  the keys back on History  :: board|#sbHist  History
+[s4] pic s4-03-escaped.png
+[s4] PASS  Tab goes from the Board's last stop to its first and back  :: 457 stops
+[s4] last stop is Widget
+[s4] PASS  the next Escape closes the Board
+[s4] the keys land on page|Jul 14
+[s4] pic s4-04-board-closed.png
+[s4] PASS  Tab down a long list: each line comes into sight, on to Mark all as seen  :: {"lines":15,"scrolled":229,"at":"✓ Mark all as seen"}
+[s4] pic s4-05-long-list.png
+[s4] PASS  Mark all as seen by Enter  :: Nothing new to you on Tuesday.
+[s4] the keys: changes|New to you 0
+[s4] PASS  the next Tab is still in the window  :: changes|All changes 15
+[s4] pic s4-06-marked.png
+[s4] PASS  Enter folds a group
+[s4] PASS  keys on changes|▸Day note · 1209:00
+[s4] PASS  after a fold Tab stays in  :: changes|Programme · MASS BRIEFHunter · 13/7 09:00Start0600
+[s4] after Enter on a line the keys: changes|Note number 10 → Note number 11Hunter · 13/7 09:00
+[s4] pic s4-07-line-entered.png
+[s4] PASS  after Enter on a line Tab stays in the window  :: changes|Note number 9 → Note number 10Hunter · 13/7 09:00
+[s4] Saturday: {"title":"Changes · Saturday 18/7Not yet published","tab":"All changes","new":0,"all":0,"out":null,"view":"Affects schedule","group":"Item","days":"","lines":[],"none":"No changes on Saturday affect the schedule. Show everything","foot":null,"front":true}
+[s4] PASS  Show everything goes, the keys on Everything  :: changes|Everything
+[s4] PASS  and the next Tab is still in the window  :: changes|Item
+[s4] pic s4-08-show-everything.png
+[s4] PASS  no page error, console error or failed request  :: []
+[s4] DONE bad=0 pics=8
+
+[s6] PASS  the changes window is open over the Board
+[s6] pic s6-01-window-open.png
+[s6] PASS  Tab from ap:1.0.str goes the same way with the window open as shut  :: board|ap:1.0.str 07:10 > board|ap:1.0.end 06:00 > board|ap:1.0.rmks > board|ap:1.1.prog MASS BRIEF > board|ap:1.1.str 06:00 > board|ap:1.1.prog MASS BRIEF > board|ap:1.0.rmks
+[s6] PASS  Tab from ff:1.0.0.to goes the same way with the window open as shut  :: board|ff:1.0.0.to 08:40 > board|ff:1.0.0.ld 10:05 > board|fr:1.0.0.0 1B: BFM-3 > board| > board|ff:1.0.0.cs VL > board| > board|fr:1.0.0.0 1B: BFM-3
+[s6] PASS  Tab from dr:1.0.0.str goes the same way with the window open as shut  :: board|dr:1.0.0.str 05:30 > board|dr:1.0.0.end 12:00 > board|dr:1.0.0.rmks > board|dr:1.0.1.role SXO > board|dr:1.0.1.str 05:00 > board|dr:1.0.1.role SXO > board|dr:1.0.0.rmks
+[s6] PASS  Tab from gr:1.0.str goes the same way with the window open as shut  :: board|gr:1.0.str 05:10 > board|gr:1.0.end 06:00 > board|gr:1.0.rmks > board|gr:1.1.prog FLY W EXT SQN > board|gr:1.1.str 08:45 > board|gr:1.1.prog FLY W EXT SQN > board|gr:1.0.rmks
+[s6] PASS  type a start and Tab with the window open: saved, listed at once, the keys on the next box  :: {"path":["board|ap:1.0.str 07:10","board|ap:1.0.end 06:00","board|ap:1.0.rmks","board|ap:1.1.prog MASS BRIEF","board|ap:1.1.str 06:00","board|ap:1.1.prog MASS BRIEF","board|ap:1.0.rmks"],"lines":[2,3]}
+[s6] pic s6-02-typed.png
+[s6] PASS  and the same with it closed  :: board|ap:1.0.str 07:25 > board|ap:1.0.end 06:00 > board|ap:1.0.rmks > board|ap:1.1.prog MASS BRIEF > board|ap:1.1.str 06:00 > board|ap:1.1.prog MASS BRIEF > board|ap:1.0.rmks
+[s6] History opened New to you, 2 lines
+[s6] PASS  Shift+Tab from its last stop goes back through every stop and out on History  :: changes|Programme · SODBHunter · 13/7 09:00Start0545 → 07: > changes|Ground · OPS BRIEFER / EP SUPHunter · 13/7 09:00St > changes|Who > changes|Item > changes|Sun > changes|Sat > changes|Fri > changes|Thu > changes|Wed > changes|Tue > changes|Mon > changes|Week > changes|All changes 4 > changes|New to you 2 > changes|Close > board|#sbHist  History
+[s6] a line under the keys: {"on":"Ground · OPS BRIEFER / EP SUPHunter · 13","keyed":{"bg":"rgba(229, 194, 74, 0.08)","outline":"none 3px","shadow":"none"},"other":{"bg":"rgb(20, 24, 29)","outline":"none 3px","shadow":"none"}}
+[s6] PASS  no page error, console error or failed request  :: []
+[s6] DONE bad=0 pics=2
+
+[s7p1] pic s7p1-01-day-details.png
+[s7p1] day-details (dayPop): keys start board|i; Tab board|CUR CK — Tuesday > board|SKED CK — Tuesday > board|PLANNED BY — Tuesday > board|APPROVED BY — Tuesday; places reached: board
+[s7p1] PASS  day-details: Tab never goes to the page behind or is lost  :: ["board"]
+[s7p1] PASS  day-details: Escape closes it and the Board stays  :: {"left":[],"board":true,"from":"board|i"}
+[s7p1] day-details: after Escape the keys are on board|i
+[s7p1] pic s7p1-02-plans-menu.png
+[s7p1] plans-menu (wavemenu): keys start layer:wavemenu|Live working copy ●live now — this is what publish; Tab layer:wavemenu|+ Alt Plan > board|Live working copy▾ > board|i > board|CUR CK — Tuesday; places reached: layer:wavemenu, board
+[s7p1] PASS  plans-menu: Tab never goes to the page behind or is lost  :: ["layer:wavemenu","board"]
+[s7p1] PASS  plans-menu: it had shut itself as Tab left it, so Escape closes the Board  :: {"left":[],"board":false,"from":"board|Type"}
+[s7p1] plans-menu: after Escape the keys are on page|Jul 14
+[s7p1] pic s7p1-03-templates-menu.png
+[s7p1] templates-menu (wavemenu): keys start layer:wavemenu|+ Save this day as a template; Tab layer:wavemenu|Manage templates > board|#sbTpl  Templates > board|#sbSortAll  Sort all > board|#sbHist  History; places reached: layer:wavemenu, board
+[s7p1] PASS  templates-menu: Tab never goes to the page behind or is lost  :: ["layer:wavemenu","board"]
+[s7p1] PASS  templates-menu: it had shut itself as Tab left it, so Escape closes the Board  :: {"left":[],"board":false,"from":"board|Next week"}
+[s7p1] templates-menu: after Escape the keys are on page|Jul 14
+[s7p1] pic s7p1-04-bell-list.png
+[s7p1] bell-list (bell-list): keys start board|#sbBell  Notifications; Tab board|#sbInsights  Insights > board|#sbDone  ✓ Done > board|CAT > board|Type; places reached: board
+[s7p1] PASS  bell-list: Tab never goes to the page behind or is lost  :: ["board"]
+[s7p1] PASS  bell-list: Escape closes it and the Board stays  :: {"left":[],"board":true,"from":"board|#sbBell  Notifications"}
+[s7p1] bell-list: after Escape the keys are on board|#sbBell  Notifications
+[s7p1] pic s7p1-05-insights.png
+[s7p1] insights (insightModal): keys start layer:insightModal|Week insights · Jul 13 – Jul 19✕ 32Sorties 16Forma; Tab layer:insightModal|Show all 38 ↓ > layer:insightModal|#insightClose  Close > layer:insightModal|Show all 38 ↓ > layer:insightModal|#insightClose  Close; places reached: layer:insightModal
+[s7p1] PASS  insights: Tab never goes to the page behind or is lost  :: ["layer:insightModal"]
+[s7p1] PASS  insights: Escape closes it and the Board stays  :: {"left":[],"board":true,"from":"layer:insightModal|#insightClose  Close"}
+[s7p1] insights: after Escape the keys are on board|#sbInsights  Insights
+[s7p1] pic s7p1-06-calendar.png
+[s7p1] calendar (weekCal): keys start layer:weekCal|Previous month; Tab layer:weekCal|Next month > layer:weekCal|Tue 14 Jul 2026, picked > board|#sbCal  Jump to a date > board|Previous week; places reached: layer:weekCal, board
+[s7p1] PASS  calendar: Tab never goes to the page behind or is lost  :: ["layer:weekCal","board"]
+[s7p1] PASS  calendar: Escape closes it and the Board stays  :: {"left":[],"board":true,"from":"board|Cotter"}
+[s7p1] calendar: after Escape the keys are on board|#sbCal  Jump to a date
+[s7p1] pic s7p1-07-wave-menu.png
+[s7p1] wave-menu (wavemenu): keys start layer:wavemenu|Flying wave; Tab layer:wavemenu|SC > layer:wavemenu|AVALON > layer:wavemenu|BB > board|+ Wave; places reached: layer:wavemenu, board
+[s7p1] PASS  wave-menu: Tab never goes to the page behind or is lost  :: ["layer:wavemenu","board"]
+[s7p1] PASS  wave-menu: it had shut itself as Tab left it, so Escape closes the Board  :: {"left":[],"board":true,"from":"board|ap:1.1.str 06:00"}
+[s7p1] wave-menu: after Escape the keys are on nowhere|
+[s7p1] pic s7p1-08-block-menu.png
+[s7p1] block-menu (wavemenu): keys start layer:wavemenu|Standard3 roles; Tab layer:wavemenu|SC Shift4 roles · SC desk > layer:wavemenu|AVALON4 roles · AVALON desk > layer:wavemenu|Empty block > board|+ Block; places reached: layer:wavemenu, board
+[s7p1] PASS  block-menu: Tab never goes to the page behind or is lost  :: ["layer:wavemenu","board"]
+[s7p1] PASS  block-menu: it had shut itself as Tab left it, so Escape closes the Board  :: {"left":[],"board":true,"from":"board|ff:1.1.1.ld 16:05"}
+[s7p1] block-menu: after Escape the keys are on nowhere|
+[s7p1] pic s7p1-09-input-window.png
+[s7p1] input-window (inpEditPop): keys start layer:inpEditPop|Zulu · 14 Jul✕PersonAceAnvilBasherBladeBoltCinchCi; Tab layer:inpEditPop|#inpEditPerson  bullet > layer:inpEditPop|#inpEditType  SANS Availability > layer:inpEditPop|on > layer:inpEditPop|on; places reached: layer:inpEditPop
+[s7p1] PASS  input-window: Tab never goes to the page behind or is lost  :: ["layer:inpEditPop"]
+[s7p1] PASS  input-window: Escape closes it and the Board stays  :: {"left":[],"board":true,"from":"layer:inpEditPop|#inpEditClose  Close"}
+[s7p1] input-window: after Escape the keys are on board|ZuluOF/O/Aall day
+[s7p1] PASS  no page error, console error or failed request  :: []
+[s7p1] DONE bad=0 pics=9
+
+[s7p2] pic s7p2-01-traffic.png
+[s7p2] traffic (airpop): keys start board|Traffic; Tab board|Auto sort > board|+ In-time > board|+ Line > board|✕ Wave; places reached: board
+[s7p2] PASS  traffic: Tab never goes to the page behind or is lost  :: ["board"]
+[s7p2] PASS  traffic: Escape closes it and the Board stays  :: {"left":[],"board":true,"from":"board|Traffic"}
+[s7p2] traffic: after Escape the keys are on board|Traffic
+[s7p2] pic s7p2-02-add-input.png
+[s7p2] add-input (inpEditPop): keys start layer:inpEditPop|New input · Jul 14✕PersonALL AVAILALLAceAnvilBashe; Tab layer:inpEditPop|#inpEditPerson  dj > layer:inpEditPop|#inpEditType  Training > layer:inpEditPop|#inpEditOwnTitle  Training > layer:inpEditPop|#inpEditAllday  on; places reached: layer:inpEditPop
+[s7p2] PASS  add-input: Tab never goes to the page behind or is lost  :: ["layer:inpEditPop"]
+[s7p2] PASS  add-input: Escape closes it and the Board stays  :: {"left":[],"board":true,"from":"layer:inpEditPop|#inpEditClose  Close"}
+[s7p2] add-input: after Escape the keys are on board|+ Inputs
+[s7p2] counts to press: 1
+[s7p2] pic s7p2-03-all-avail.png
+[s7p2] all-avail (availwin): keys start board|43; Tab avail|Close > avail|AnvilIP > avail|BladeIP > avail|CobraIP; places reached: avail, board
+[s7p2] PASS  all-avail: Tab never goes to the page behind or is lost  :: ["avail","board"]
+[s7p2] PASS  all-avail: Escape closes it and the Board stays  :: {"left":[],"board":true,"from":"board|43"}
+[s7p2] all-avail: after Escape the keys are on board|43
+[s7p2] pic s7p2-04-both-windows.png
+[s7p2] PASS  both open, the keys in the changes window: Tab stays in it  :: ["changes","changes","changes","changes","changes","changes"]
+[s7p2] PASS  the keys in the ALL AVAIL window: Tab stays in it  :: ["avail","avail","avail","avail"]
+[s7p2] last opened or pressed: the changes window (opened by Enter on History)
+[s7p2] PASS  Escape closes the one last opened  :: ["availwin"]
+[s7p2] PASS  the next Escape closes the other, the Board stays  :: []
+[s7p2] keys on board|#sbHist  History
+[s7p2] PASS  no page error, console error or failed request  :: []
+[s7p2] DONE bad=0 pics=4
+
+[s7bmenus] PASS  plans: Escape with the keys in the menu closes the menu only
+[s7bmenus] plans: the keys then on board|Live working copy▾
+[s7bmenus] pic s7bmenus-01-left-plans.png
+[s7bmenus] PASS  plans: 2 Tabs past its last, the menu shut itself, the keys on board|Live working copy▾; Escape then: menu gone, Board closed
+[s7bmenus] plans: and the keys on page|Jul 14
+[s7bmenus] PASS  templates: Escape with the keys in the menu closes the menu only
+[s7bmenus] templates: the keys then on board|#sbTpl  Templates
+[s7bmenus] pic s7bmenus-02-left-templates.png
+[s7bmenus] PASS  templates: 2 Tabs past its last, the menu shut itself, the keys on board|#sbTpl  Templates; Escape then: menu gone, Board closed
+[s7bmenus] templates: and the keys on page|Jul 14
+[s7bmenus] PASS  + Wave: Escape with the keys in the menu closes the menu only
+[s7bmenus] + Wave: the keys then on board|+ Wave
+[s7bmenus] pic s7bmenus-03-left-Wave.png
+[s7bmenus] PASS  + Wave: 4 Tabs past its last, the menu shut itself, the keys on board|+ Wave; Escape then: menu gone, Board closed
+[s7bmenus] + Wave: and the keys on page|Jul 14
+[s7bmenus] PASS  + Block: Escape with the keys in the menu closes the menu only
+[s7bmenus] + Block: the keys then on board|+ Block
+[s7bmenus] pic s7bmenus-04-left-Block.png
+[s7bmenus] PASS  + Block: 4 Tabs past its last, the menu shut itself, the keys on board|+ Block; Escape then: menu gone, Board closed
+[s7bmenus] + Block: and the keys on page|Jul 14
+[s7bmenus] PASS  no page error, console error or failed request  :: []
+[s7bmenus] DONE bad=0 pics=4
+
+[s7bwindows] pic s7bwindows-01-changes-pressed.png
+[s7bwindows] PASS  the changes window pressed comes to the front
+[s7bwindows] PASS  Escape closes the one last used, the changes window
+[s7bwindows] PASS  then ALL AVAIL, the Board stays
+[s7bwindows] PASS  then the Board
+[s7bwindows] PASS  an input's window over the changes window: Tab stays in it  :: ["layer:inpEditPop"]
+[s7bwindows] pic s7bwindows-02-input-over-changes.png
+[s7bwindows] PASS  Escape closes the input's window, the changes window stays
+[s7bwindows] the keys on board|ZuluOF/O/Aall day
+[s7bwindows] PASS  the next one the changes window, the Board stays
+[s7bwindows] the keys on board|ZuluOF/O/Aall day
+[s7bwindows] pic s7bwindows-03-question.png
+[s7bwindows] PASS  a question (no document): Tab both ways stays in it  :: ["layer:airpop|No document","layer:airpop|Upload","layer:airpop|Close","layer:airpop|No document","layer:airpop|Close","layer:airpop|Upload","layer:airpop|No document"]
+[s7bwindows] Escape on the question: keys layer:inpEditPop|#inpEditSave  Add, input window up 1
+[s7bwindows] PASS  the Board stays
+[s7bwindows] PASS  the next Escape closes the input's window, the Board stays
+[s7bwindows] the keys on board|+ Add
+[s7bwindows] stores button: <button type="button" tabindex="-1" class="stchip on" data-store="1.0.0.0.tk2" title="Remove 2 TKS">2 TKS</button>
+[s7bwindows] pic s7bwindows-04-stores.png
+[s7bwindows] stores: no menu on a press
+[s7bwindows] PASS  no page error, console error or failed request  :: []
+[s7bwindows] DONE bad=0 pics=4
+
+[s7bnarrow] the page at 700 wide; the menu button 1
+[s7bnarrow] pic s7bnarrow-01-board-700.png
+[s7bnarrow] pic s7bnarrow-02-more-menu.png
+[s7bnarrow] the menu: Tab layer:sbMoreMenu|#sbMoreSort  Sort all > Tab layer:sbMoreMenu|#sbMoreWide  Desktop layout > Tab board|#searchB  Search by name or callsign > ArrowDown board|#searchB  Search by name or callsign > Shift+Tab board|#sbMore  More — Sort all and the layout
+[s7bnarrow] PASS  never on the page behind
+[s7bnarrow] the menu shut itself as the keys left it
+[s7bnarrow] PASS  Escape closes the menu only
+[s7bnarrow] the keys on board|#sbMore  More — Sort all and the layout
+[s7bnarrow] PASS  no page error, console error or failed request  :: []
+[s7bnarrow] DONE bad=0 pics=2
+
+[s8] PASS  top-clock: Enter opens the window, not on an empty New to you  :: {"tab":"New to you","view":null,"n":3}
+[s8] top-clock: opened from page|#histBtn  Changes, 3 new to you this week; the keys then on page|#histBtn  Changes, 3 new to you this week
+[s8] pic s8-01-top-clock.png
+[s8] top-clock: 400 Tabs to reach the window (not reached)
+[s8] PASS  top-clock: the choice is reached by Tab and switched by an arrow  :: ["Affects schedule","Everything"]
+[s8] PASS  top-clock: Escape closes it
+[s8] top-clock: after Escape the keys are on page|#histBtn  Changes, 3 new to you this week
+[s8] top-clock: closed by Enter on its X, the keys are on page|#histBtn  Changes, 3 new to you this week, window false
+[s8] PASS  day-count-edit: Enter opens the window, not on an empty New to you  :: {"tab":"New to you","view":null,"n":2}
+[s8] day-count-edit: opened from page|2 new; the keys then on page|2 new
+[s8] pic s8-02-day-count-edit.png
+[s8] day-count-edit: 400 Tabs to reach the window (not reached)
+[s8] PASS  day-count-edit: the choice is reached by Tab and switched by an arrow  :: ["Affects schedule","Everything"]
+[s8] PASS  day-count-edit: Escape closes it
+[s8] day-count-edit: after Escape the keys are on page|2 new
+[s8] day-count-edit: closed by Enter on its X, the keys are on page|2 new, window false
+[s8] marked seen: heading now clock, keys changes|New to you 0
+[s8] Escape then: keys on page|
+[s8] pic s8-03-after-mark-escape.png
+[s8] PASS  day-count-view: Enter opens the window, not on an empty New to you  :: {"tab":"New to you","view":null,"n":1}
+[s8] day-count-view: opened from page|1 new; the keys then on page|1 new
+[s8] pic s8-04-day-count-view.png
+[s8] day-count-view: 52 Tabs to reach the window, at changes|Close
+[s8] PASS  day-count-view: the choice is reached by Tab and switched by an arrow  :: ["Everything","Affects schedule"]
+[s8] PASS  day-count-view: Escape closes it
+[s8] day-count-view: after Escape the keys are on page|1 new
+[s8] day-count-view: closed by Enter on its X, the keys are on page|1 new, window false
+[s8] PASS  member-view: Enter opens the window, not on an empty New to you  :: {"tab":"New to you","view":null,"n":2}
+[s8] member-view: opened from page|2 new; the keys then on page|2 new
+[s8] pic s8-05-member-view.png
+[s8] member-view: 120 Tabs to reach the window, at changes|Close
+[s8] PASS  member-view: the choice is reached by Tab and switched by an arrow  :: ["Everything","Affects schedule"]
+[s8] PASS  member-view: Escape closes it
+[s8] member-view: after Escape the keys are on page|2 new
+[s8] member-view: closed by Enter on its X, the keys are on page|2 new, window false
+[s8] PASS  no page error, console error or failed request  :: []
+[s8] DONE bad=0 pics=5
+
+[s8this] bundle index-c7riawKq.js
+[s8this] Edit Schedule, the day's count: Tab: not reached in 120
+[s8this] Edit Schedule, the day's count: Escape: window false, keys on page|1 new
+[s8this] Edit Schedule, the day's count: Shift+Tab: not reached in 120
+[s8this] Edit Schedule, the day's count: Escape: window false, keys on page|1 new
+[s8this] Edit Schedule, the top clock: Tab: not reached in 120
+[s8this] Edit Schedule, the top clock: Escape: window false, keys on page|#histBtn  Changes, 1 new to you this week
+[s8this] Edit Schedule, the top clock: Shift+Tab: 11 presses to reach the window
+[s8this] Edit Schedule, the top clock: Escape: window false, keys on page|#histBtn  Changes, 1 new to you this week
+[s8this] Mark all as seen by Enter: keys on changes|New to you 0
+[s8this] Escape after it (the count is a clock now): keys on page|titled: History: every change on Tuesday, and who
+[s8this] View-only Sched, a member, the day's count: Tab: 119 presses to reach the window
+[s8this] View-only Sched, a member, the day's count: Escape: window false, keys on page|1 new
+[s8this] View-only Sched, a member, the day's count: Shift+Tab: 82 presses to reach the window
+[s8this] View-only Sched, a member, the day's count: Escape: window false, keys on page|1 new
+[s8this] a line under the keys: {"where":"changes","ring":"bg rgba(229, 194, 74, 0.08)","fv":true}
+[s8this] PASS  no page error, console error or failed request  :: []
+[s8this] DONE bad=0 pics=0
+
+[s8main] bundle index-CQ3yd1gg.js
+[s8main] Edit Schedule, the day's count: Tab: not reached in 120
+[s8main] Edit Schedule, the day's count: Escape: window false, keys on page|1 new
+[s8main] Edit Schedule, the day's count: Shift+Tab: not reached in 120
+[s8main] Edit Schedule, the day's count: Escape: window false, keys on page|1 new
+[s8main] Edit Schedule, the top clock: Tab: not reached in 120
+[s8main] Edit Schedule, the top clock: Escape: window false, keys on page|#histBtn  Changes, 1 new to you this week
+[s8main] Edit Schedule, the top clock: Shift+Tab: 11 presses to reach the window
+[s8main] Edit Schedule, the top clock: Escape: window false, keys on page|#histBtn  Changes, 1 new to you this week
+[s8main] Mark all as seen by Enter: keys on nowhere|
+[s8main] Escape after it (the count is a clock now): keys on page|1 change
+[s8main] View-only Sched, a member, the day's count: Tab: 119 presses to reach the window
+[s8main] View-only Sched, a member, the day's count: Escape: window false, keys on page|1 new
+[s8main] View-only Sched, a member, the day's count: Shift+Tab: 82 presses to reach the window
+[s8main] View-only Sched, a member, the day's count: Escape: window false, keys on page|1 new
+[s8main] a line under the keys: {"where":"changes","ring":"bg rgba(229, 194, 74, 0.08)","fv":true}
+[s8main] PASS  no page error, console error or failed request  :: []
+[s8main] DONE bad=0 pics=0
+
+[s9-1229x800-saber-slow] published day 4: the Board says ORIG
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-01-opened.png
+[s9-1229x800-saber-slow] opened at {"x":833,"y":114,"width":380,"height":560}
+[s9-1229x800-saber-slow] smallest, by a slow drag: {"x":933,"y":114,"width":280,"height":371}
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-02-smallest.png
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-03-Fri-New-to-you-Item.png
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-04-Fri-All-changes-Affects-schedule-Who.png
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-05-Fri-To-go-out.png
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-06-Sun-All-changes-Affects-schedule-Item.png
+[s9-1229x800-saber-slow] Fri/New to you/Item: 2/9 whole, list 133px, first line 47px ; Fri/New to you/Who: 1/9 whole, list 133px, first line 47px ; Fri/All changes/Affects schedule/Item: 2/9 whole, list 111px, first line 47px ; Fri/All changes/Affects schedule/Who: 1/9 whole, list 111px, first line 47px ; Fri/All changes/Everything/Item: 2/9 whole, list 111px, first line 47px ; Fri/All changes/Everything/Who: 1/9 whole, list 111px, first line 47px ; Fri/To go out: 3/4 whole, list 218px, first line 60px ; Week/New to you/Item: 2/10 whole, list 146px, first line 46px ; Week/New to you/Who: 2/10 whole, list 146px, first line 46px ; Week/All changes/Affects schedule/Item: 2/9 whole, list 124px, first line 47px ; Week/All changes/Affects schedule/Who: 1/9 whole, list 124px, first line 47px ; Week/All changes/Everything/Item: 2/10 whole, list 124px, first line 46px ; Week/All changes/Everything/Who: 1/10 whole, list 124px, first line 46px ; Week/To go out: 1/1 whole, list 231px, first line 33px ; Sun/New to you/Item: 1/1 whole, list 146px, first line 46px ; Sun/New to you/Who: 1/1 whole, list 146px, first line 46px ; Sun/All changes/Affects schedule/Item: 0/0 whole, list 155px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Affects schedule/Who: 0/0 whole, list 155px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Everything/Item: 1/1 whole, list 155px, first line 46px ; Sun/All changes/Everything/Who: 1/1 whole, list 155px, first line 46px ; Mon/New to you/Item: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/New to you/Who: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/All changes/Affects schedule/Item: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Affects schedule/Who: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Item: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Who: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole
+[s9-1229x800-saber-slow] PASS  on every tab, view and grouping: one whole line or the whole message, the title, the X and the foot in reach  :: []
+[s9-1229x800-saber-slow] dragged low: {"x":949,"y":758,"width":280,"height":371}
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-07-low.png
+[s9-1229x800-saber-slow] PASS  dragged low: the title and the X can still be reached  :: {"x":true,"box":[949,1229,758],"wide":1229}
+[s9-1229x800-saber-slow] PASS  the browser narrowed to 860: still on the screen  :: {"x":true,"box":[580,860,758],"wide":860}
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-08-narrowed.png
+[s9-1229x800-saber-slow] PASS  closed and reopened: in reach  :: {"q":{"x":true,"box":[464,844,96],"wide":860},"e":{"x":464,"y":96,"width":380,"height":560}}
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-09-reopened.png
+[s9-1229x800-saber-slow] PASS  widened again: in reach  :: {"x":true,"box":[833,1213,114],"wide":1229}
+[s9-1229x800-saber-slow] PASS  dragged back up: whole again  :: {"whole":7,"lines":9,"list":361,"h0":47,"none":null,"foot":true,"title":true,"x":true,"over":0,"onScreen":true}
+[s9-1229x800-saber-slow] pic s9-1229x800-saber-slow-10-back-up.png
+[s9-1229x800-saber-slow] PASS  no page error, console error or failed request  :: []
+[s9-1229x800-saber-slow] DONE bad=0 pics=10
+
+[s9-1229x800-ranger-flick] published day 4: the Board says ORIG
+[s9-1229x800-ranger-flick] Friday on View-only Sched: {"Mon":"-","Tue":"-","Wed":"-","Thu":"-","Fri":"clock","Sat":"-","Sun":"1 new","top":"-"}
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-01-opened.png
+[s9-1229x800-ranger-flick] opened at {"x":833,"y":96,"width":380,"height":560}
+[s9-1229x800-ranger-flick] smallest, by a flick drag: {"x":933,"y":96,"width":280,"height":371}
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-02-smallest.png
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-03-Fri-New-to-you-Item.png
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-04-Fri-All-changes-Affects-schedule-Who.png
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-05-Fri-To-go-out.png
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-06-Sun-All-changes-Affects-schedule-Item.png
+[s9-1229x800-ranger-flick] Fri/New to you/Item: 2/9 whole, list 133px, first line 47px ; Fri/New to you/Who: 1/9 whole, list 133px, first line 47px ; Fri/All changes/Affects schedule/Item: 1/9 whole, list 97px, first line 47px ; Fri/All changes/Affects schedule/Who: 1/9 whole, list 97px, first line 47px ; Fri/All changes/Everything/Item: 1/9 whole, list 97px, first line 47px ; Fri/All changes/Everything/Who: 1/9 whole, list 97px, first line 47px ; Fri/To go out: 2/4 whole, list 173px, first line 60px ; Week/New to you/Item: 2/10 whole, list 146px, first line 46px ; Week/New to you/Who: 2/10 whole, list 146px, first line 46px ; Week/All changes/Affects schedule/Item: 2/9 whole, list 110px, first line 47px ; Week/All changes/Affects schedule/Who: 1/9 whole, list 110px, first line 47px ; Week/All changes/Everything/Item: 2/10 whole, list 110px, first line 46px ; Week/All changes/Everything/Who: 1/10 whole, list 110px, first line 46px ; Week/To go out: 1/1 whole, list 186px, first line 33px ; Sun/New to you/Item: 1/1 whole, list 146px, first line 46px ; Sun/New to you/Who: 1/1 whole, list 146px, first line 46px ; Sun/All changes/Affects schedule/Item: 0/0 whole, list 110px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Affects schedule/Who: 0/0 whole, list 110px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Everything/Item: 1/1 whole, list 110px, first line 46px ; Sun/All changes/Everything/Who: 1/1 whole, list 110px, first line 46px ; Mon/New to you/Item: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/New to you/Who: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/All changes/Affects schedule/Item: 0/0 whole, list 110px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Affects schedule/Who: 0/0 whole, list 110px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Item: 0/0 whole, list 110px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Who: 0/0 whole, list 110px, first line 0px, "No changes on Monday yet." whole
+[s9-1229x800-ranger-flick] PASS  on every tab, view and grouping: one whole line or the whole message, the title, the X and the foot in reach  :: []
+[s9-1229x800-ranger-flick] dragged low: {"x":949,"y":758,"width":280,"height":371}
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-07-low.png
+[s9-1229x800-ranger-flick] PASS  dragged low: the title and the X can still be reached  :: {"x":true,"box":[949,1229,758],"wide":1229}
+[s9-1229x800-ranger-flick] PASS  the browser narrowed to 860: still on the screen  :: {"x":true,"box":[580,860,758],"wide":860}
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-08-narrowed.png
+[s9-1229x800-ranger-flick] PASS  closed and reopened: in reach  :: {"q":{"x":true,"box":[464,844,111],"wide":860},"e":{"x":464,"y":111,"width":380,"height":560}}
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-09-reopened.png
+[s9-1229x800-ranger-flick] PASS  widened again: in reach  :: {"x":true,"box":[833,1213,96],"wide":1229}
+[s9-1229x800-ranger-flick] PASS  dragged back up: whole again  :: {"whole":6,"lines":9,"list":339,"h0":47,"none":null,"foot":true,"title":true,"x":true,"over":0,"onScreen":true}
+[s9-1229x800-ranger-flick] pic s9-1229x800-ranger-flick-10-back-up.png
+[s9-1229x800-ranger-flick] PASS  no page error, console error or failed request  :: []
+[s9-1229x800-ranger-flick] DONE bad=0 pics=10
+
+[s9-1229x600-saber-flick] published day 4: the Board says ORIG
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-01-opened.png
+[s9-1229x600-saber-flick] opened at {"x":833,"y":114,"width":380,"height":474}
+[s9-1229x600-saber-flick] smallest, by a flick drag: {"x":933,"y":114,"width":280,"height":371}
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-02-smallest.png
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-03-Fri-New-to-you-Item.png
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-04-Fri-All-changes-Affects-schedule-Who.png
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-05-Fri-To-go-out.png
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-06-Sun-All-changes-Affects-schedule-Item.png
+[s9-1229x600-saber-flick] Fri/New to you/Item: 2/9 whole, list 133px, first line 47px ; Fri/New to you/Who: 1/9 whole, list 133px, first line 47px ; Fri/All changes/Affects schedule/Item: 2/9 whole, list 111px, first line 47px ; Fri/All changes/Affects schedule/Who: 1/9 whole, list 111px, first line 47px ; Fri/All changes/Everything/Item: 2/9 whole, list 111px, first line 47px ; Fri/All changes/Everything/Who: 1/9 whole, list 111px, first line 47px ; Fri/To go out: 3/4 whole, list 218px, first line 60px ; Week/New to you/Item: 2/10 whole, list 146px, first line 46px ; Week/New to you/Who: 2/10 whole, list 146px, first line 46px ; Week/All changes/Affects schedule/Item: 2/9 whole, list 124px, first line 47px ; Week/All changes/Affects schedule/Who: 1/9 whole, list 124px, first line 47px ; Week/All changes/Everything/Item: 2/10 whole, list 124px, first line 46px ; Week/All changes/Everything/Who: 1/10 whole, list 124px, first line 46px ; Week/To go out: 1/1 whole, list 231px, first line 33px ; Sun/New to you/Item: 1/1 whole, list 146px, first line 46px ; Sun/New to you/Who: 1/1 whole, list 146px, first line 46px ; Sun/All changes/Affects schedule/Item: 0/0 whole, list 155px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Affects schedule/Who: 0/0 whole, list 155px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Everything/Item: 1/1 whole, list 155px, first line 46px ; Sun/All changes/Everything/Who: 1/1 whole, list 155px, first line 46px ; Mon/New to you/Item: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/New to you/Who: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/All changes/Affects schedule/Item: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Affects schedule/Who: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Item: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Who: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole
+[s9-1229x600-saber-flick] PASS  on every tab, view and grouping: one whole line or the whole message, the title, the X and the foot in reach  :: []
+[s9-1229x600-saber-flick] dragged low: {"x":949,"y":558,"width":280,"height":371}
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-07-low.png
+[s9-1229x600-saber-flick] PASS  dragged low: the title and the X can still be reached  :: {"x":true,"box":[949,1229,558],"wide":1229}
+[s9-1229x600-saber-flick] PASS  the browser narrowed to 860: still on the screen  :: {"x":true,"box":[580,860,558],"wide":860}
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-08-narrowed.png
+[s9-1229x600-saber-flick] PASS  closed and reopened: in reach  :: {"q":{"x":true,"box":[464,844,96],"wide":860},"e":{"x":464,"y":96,"width":380,"height":480}}
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-09-reopened.png
+[s9-1229x600-saber-flick] PASS  widened again: in reach  :: {"x":true,"box":[833,1213,114],"wide":1229}
+[s9-1229x600-saber-flick] PASS  dragged back up: whole again  :: {"whole":4,"lines":9,"list":275,"h0":47,"none":null,"foot":true,"title":true,"x":true,"over":0,"onScreen":true}
+[s9-1229x600-saber-flick] pic s9-1229x600-saber-flick-10-back-up.png
+[s9-1229x600-saber-flick] PASS  no page error, console error or failed request  :: []
+[s9-1229x600-saber-flick] DONE bad=0 pics=10
+
+[s9-1536x800-saber-slow] published day 4: the Board says ORIG
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-01-opened.png
+[s9-1536x800-saber-slow] opened at {"x":1140,"y":96,"width":380,"height":560}
+[s9-1536x800-saber-slow] smallest, by a slow drag: {"x":1240,"y":96,"width":280,"height":371}
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-02-smallest.png
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-03-Fri-New-to-you-Item.png
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-04-Fri-All-changes-Affects-schedule-Who.png
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-05-Fri-To-go-out.png
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-06-Sun-All-changes-Affects-schedule-Item.png
+[s9-1536x800-saber-slow] Fri/New to you/Item: 2/9 whole, list 133px, first line 47px ; Fri/New to you/Who: 1/9 whole, list 133px, first line 47px ; Fri/All changes/Affects schedule/Item: 2/9 whole, list 111px, first line 47px ; Fri/All changes/Affects schedule/Who: 1/9 whole, list 111px, first line 47px ; Fri/All changes/Everything/Item: 2/9 whole, list 111px, first line 47px ; Fri/All changes/Everything/Who: 1/9 whole, list 111px, first line 47px ; Fri/To go out: 3/4 whole, list 218px, first line 60px ; Week/New to you/Item: 2/10 whole, list 146px, first line 46px ; Week/New to you/Who: 2/10 whole, list 146px, first line 46px ; Week/All changes/Affects schedule/Item: 2/9 whole, list 124px, first line 47px ; Week/All changes/Affects schedule/Who: 1/9 whole, list 124px, first line 47px ; Week/All changes/Everything/Item: 2/10 whole, list 124px, first line 46px ; Week/All changes/Everything/Who: 1/10 whole, list 124px, first line 46px ; Week/To go out: 1/1 whole, list 231px, first line 33px ; Sun/New to you/Item: 1/1 whole, list 146px, first line 46px ; Sun/New to you/Who: 1/1 whole, list 146px, first line 46px ; Sun/All changes/Affects schedule/Item: 0/0 whole, list 155px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Affects schedule/Who: 0/0 whole, list 155px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Everything/Item: 1/1 whole, list 155px, first line 46px ; Sun/All changes/Everything/Who: 1/1 whole, list 155px, first line 46px ; Mon/New to you/Item: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/New to you/Who: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/All changes/Affects schedule/Item: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Affects schedule/Who: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Item: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Who: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole
+[s9-1536x800-saber-slow] PASS  on every tab, view and grouping: one whole line or the whole message, the title, the X and the foot in reach  :: []
+[s9-1536x800-saber-slow] dragged low: {"x":1256,"y":758,"width":280,"height":371}
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-07-low.png
+[s9-1536x800-saber-slow] PASS  dragged low: the title and the X can still be reached  :: {"x":true,"box":[1256,1536,758],"wide":1536}
+[s9-1536x800-saber-slow] PASS  the browser narrowed to 860: still on the screen  :: {"x":true,"box":[580,860,758],"wide":860}
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-08-narrowed.png
+[s9-1536x800-saber-slow] PASS  closed and reopened: in reach  :: {"q":{"x":true,"box":[464,844,96],"wide":860},"e":{"x":464,"y":96,"width":380,"height":560}}
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-09-reopened.png
+[s9-1536x800-saber-slow] PASS  widened again: in reach  :: {"x":true,"box":[1140,1520,96],"wide":1536}
+[s9-1536x800-saber-slow] PASS  dragged back up: whole again  :: {"whole":7,"lines":9,"list":361,"h0":47,"none":null,"foot":true,"title":true,"x":true,"over":0,"onScreen":true}
+[s9-1536x800-saber-slow] pic s9-1536x800-saber-slow-10-back-up.png
+[s9-1536x800-saber-slow] PASS  no page error, console error or failed request  :: []
+[s9-1536x800-saber-slow] DONE bad=0 pics=10
+
+[s9-1024x800-saber-flick] published day 4: the Board says ORIG
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-01-opened.png
+[s9-1024x800-saber-flick] opened at {"x":628,"y":114,"width":380,"height":560}
+[s9-1024x800-saber-flick] smallest, by a flick drag: {"x":728,"y":114,"width":280,"height":371}
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-02-smallest.png
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-03-Fri-New-to-you-Item.png
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-04-Fri-All-changes-Affects-schedule-Who.png
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-05-Fri-To-go-out.png
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-06-Sun-All-changes-Affects-schedule-Item.png
+[s9-1024x800-saber-flick] Fri/New to you/Item: 2/9 whole, list 133px, first line 47px ; Fri/New to you/Who: 1/9 whole, list 133px, first line 47px ; Fri/All changes/Affects schedule/Item: 2/9 whole, list 111px, first line 47px ; Fri/All changes/Affects schedule/Who: 1/9 whole, list 111px, first line 47px ; Fri/All changes/Everything/Item: 2/9 whole, list 111px, first line 47px ; Fri/All changes/Everything/Who: 1/9 whole, list 111px, first line 47px ; Fri/To go out: 3/4 whole, list 218px, first line 60px ; Week/New to you/Item: 2/10 whole, list 146px, first line 46px ; Week/New to you/Who: 2/10 whole, list 146px, first line 46px ; Week/All changes/Affects schedule/Item: 2/9 whole, list 124px, first line 47px ; Week/All changes/Affects schedule/Who: 1/9 whole, list 124px, first line 47px ; Week/All changes/Everything/Item: 2/10 whole, list 124px, first line 46px ; Week/All changes/Everything/Who: 1/10 whole, list 124px, first line 46px ; Week/To go out: 1/1 whole, list 231px, first line 33px ; Sun/New to you/Item: 1/1 whole, list 146px, first line 46px ; Sun/New to you/Who: 1/1 whole, list 146px, first line 46px ; Sun/All changes/Affects schedule/Item: 0/0 whole, list 155px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Affects schedule/Who: 0/0 whole, list 155px, first line 0px, "No changes on Sunday affect the schedule. Show everything" whole ; Sun/All changes/Everything/Item: 1/1 whole, list 155px, first line 46px ; Sun/All changes/Everything/Who: 1/1 whole, list 155px, first line 46px ; Mon/New to you/Item: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/New to you/Who: 0/0 whole, list 146px, first line 0px, "Nothing new to you on Monday." whole ; Mon/All changes/Affects schedule/Item: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Affects schedule/Who: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Item: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole ; Mon/All changes/Everything/Who: 0/0 whole, list 155px, first line 0px, "No changes on Monday yet." whole
+[s9-1024x800-saber-flick] PASS  on every tab, view and grouping: one whole line or the whole message, the title, the X and the foot in reach  :: []
+[s9-1024x800-saber-flick] dragged low: {"x":744,"y":758,"width":280,"height":371}
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-07-low.png
+[s9-1024x800-saber-flick] PASS  dragged low: the title and the X can still be reached  :: {"x":true,"box":[744,1024,758],"wide":1024}
+[s9-1024x800-saber-flick] PASS  the browser narrowed to 860: still on the screen  :: {"x":true,"box":[580,860,758],"wide":860}
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-08-narrowed.png
+[s9-1024x800-saber-flick] PASS  closed and reopened: in reach  :: {"q":{"x":true,"box":[464,844,96],"wide":860},"e":{"x":464,"y":96,"width":380,"height":560}}
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-09-reopened.png
+[s9-1024x800-saber-flick] PASS  widened again: in reach  :: {"x":true,"box":[628,1008,114],"wide":1024}
+[s9-1024x800-saber-flick] PASS  dragged back up: whole again  :: {"whole":7,"lines":9,"list":361,"h0":47,"none":null,"foot":true,"title":true,"x":true,"over":0,"onScreen":true}
+[s9-1024x800-saber-flick] pic s9-1024x800-saber-flick-10-back-up.png
+[s9-1024x800-saber-flick] PASS  no page error, console error or failed request  :: []
+[s9-1024x800-saber-flick] DONE bad=0 pics=10
+
+[s9phone] counts {"Mon":"-","Tue":"-","Wed":"1 new","Thu":"-","Fri":"-","Sat":"-","Sun":"-","top":"1"}
+[s9phone] pic s9phone-01-tapped.png
+[s9phone] {"tab":"New to you","lines":["*Wed · The dayHunter · 13/7 09:00Note “Room 2” · added"]}
+[s9phone] the panel: {"left":12,"right":12,"foot":12,"h":542,"share":0.62,"list":343,"resize":"none","x":true,"footIn":true,"side":0}
+[s9phone] PASS  the panel is the phone's own: 12 in from the sides and foot, 62% high, no corner to drag  :: {"left":12,"right":12,"foot":12,"h":542,"share":0.62,"list":343,"resize":"none","x":true,"footIn":true,"side":0}
+[s9phone] PASS  All changes Affects schedule: the same panel  :: {"left":12,"right":12,"foot":12,"h":542,"share":0.62,"list":351,"resize":"none","x":true,"footIn":true,"side":0}
+[s9phone] pic s9phone-02-All-changes-Affects-schedule.png
+[s9phone] PASS  All changes Everything: the same panel  :: {"left":12,"right":12,"foot":12,"h":542,"share":0.62,"list":351,"resize":"none","x":true,"footIn":true,"side":0}
+[s9phone] pic s9phone-03-All-changes-Everything.png
+[s9phone] PASS  New to you : the same panel  :: {"left":12,"right":12,"foot":12,"h":542,"share":0.62,"list":343,"resize":"none","x":true,"footIn":true,"side":0}
+[s9phone] pic s9phone-04-New-to-you-list.png
+[s9phone] PASS  no page error, console error or failed request  :: []
+[s9phone] DONE bad=0 pics=4
+
+[s10a] A: undone and redone in another order, after Saber had seen earlier ones, a reload in between
+[s10a] PASS  one start of Hunter's: every door agrees with what it opens  :: 1:1 new -> New to you  new 1 all 1 out null lines 1 ; top:1 -> New to you  new 1 all 1 lines 1
+[s10a] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s10a] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s10a] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s10a] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s10a] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s10a] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s10a] PASS  three more, then Undo Undo Redo Undo Undo Redo: one of the three stands: every door agrees with what it opens  :: 1:1 new -> New to you  new 9 all 10 out null lines 9 ; top:1 -> New to you  new 9 all 10 lines 9
+[s10a] pic s10a-01-one-stands.png
+[s10a] PASS  the same after a reload: every door agrees with what it opens  :: 1:1 new -> New to you  new 9 all 10 out null lines 9 ; top:1 -> New to you  new 9 all 10 lines 9
+[s10a] PASS  marked seen: every door agrees with what it opens  :: 1:clock -> All changes Affects schedule new 0 all 10 out null lines 10 ; top:- -> All changes Affects schedule new 0 all 10 lines 10
+[s10a] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s10a] PASS  one change made and undone in one sitting: every door agrees with what it opens  :: 1:clock -> All changes Affects schedule new 2 all 12 out null lines 12 ; top:- -> All changes Affects schedule new 2 all 12 lines 12
+[s10a] pic s10a-02-made-and-undone.png
+[s10a] PASS  no page error, console error or failed request  :: []
+[s10a] DONE bad=0 pics=2
+
+[s10b] B: a published day, seen, undone, withdrawn, the last button pressed after each
+[s10b] published day 4: the Board says ORIG
+[s10b] PASS  Friday out, two of Hunter's waiting: every door agrees with what it opens  :: 4:2 pending+dot -> New to you  new 7 all 7 out 2 lines 7 ; top:3 -> New to you  new 7 all 7 lines 7
+[s10b] PASS  one of Saber's own added, all marked seen: every door agrees with what it opens  :: 4:3 pending -> To go out · AL1  new 0 all 8 out 3 lines 3 ; top:- -> All changes Affects schedule new 0 all 8 lines 8
+[s10b] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s10b] PASS  Saber undid the own one: every door agrees with what it opens  :: 4:2 pending -> To go out · AL1  new 0 all 9 out 2 lines 2 ; top:- -> All changes Affects schedule new 0 all 9 lines 9
+[s10b] Redo pressed on editsched; now on editsched; the note says: (nothing)
+[s10b] PASS  and redid it: every door agrees with what it opens  :: 4:3 pending -> To go out · AL1  new 0 all 10 out 3 lines 3 ; top:- -> All changes Affects schedule new 0 all 10 lines 10
+[s10b] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s10b] PASS  Hunter typed over his own and undid it: every door agrees with what it opens  :: 4:3 pending -> To go out · AL1  new 2 all 12 out 3 lines 3 ; top:- -> All changes Affects schedule new 2 all 12 lines 12
+[s10b] pic s10b-01-pending-after-undo.png
+[s10b] published day 4: the Board says AL1
+[s10b] PASS  AL1 published by Saber: every door agrees with what it opens  :: 4:clock -> All changes Affects schedule new 2 all 17 out 0 lines 17 ; top:- -> All changes Affects schedule new 2 all 17 lines 17
+[s10b] PASS  no page error, console error or failed request  :: []
+[s10b] DONE bad=0 pics=1
+
+[s10c] C: nothing but steps that write no line, by Hunter, beside one real change
+[s10c] Undo pressed on leavewar; now on leavewar; the note says: (nothing)
+[s10c] PASS  an undone bid alone: every door agrees with what it opens  :: 2:clock -> All changes Affects schedule new 1 all 0 out null lines 0 "No changes on Wednesday affect the schedule. Show everything" ; top:- -> All changes Affects schedule new 1 all 0 lines 0 "No changes this week affect the schedule. Show everything"
+[s10c] the top clock has no number, its window's "New to you" says 1, dots on the days: "": *Wed · The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s10c] pic s10c-01-undone-bid-new-tab.png
+[s10c] PASS  marked seen: every door agrees with what it opens  :: 2:clock -> All changes Affects schedule new 0 all 0 out null lines 0 "No changes on Wednesday affect the schedule. Show everything" ; top:- -> All changes Affects schedule new 0 all 0 lines 0 "No changes this week affect the schedule. Show everything"
+[s10c] Undo pressed on leavewar; now on leavewar; the note says: (nothing)
+[s10c] Redo pressed on leavewar; now on leavewar; the note says: (nothing)
+[s10c] PASS  a bid undone and redone, and one real start on that day: every door agrees with what it opens  :: 2:1 new -> New to you  new 3 all 1 out null lines 3 ; top:1 -> New to you  new 3 all 1 lines 3
+[s10c] pic s10c-02-bid-and-start.png
+[s10c] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s10c] PASS  a second start undone: every door agrees with what it opens  :: 2:1 new -> New to you  new 5 all 3 out null lines 5 ; top:1 -> New to you  new 5 all 3 lines 5
+[s10c] PASS  after a reload: every door agrees with what it opens  :: 2:1 new -> New to you  new 5 all 3 out null lines 5 ; top:1 -> New to you  new 5 all 3 lines 5
+[s10c] PASS  no page error, console error or failed request  :: []
+[s10c] DONE bad=0 pics=2
+
+[s10d] D: presses in quick succession
+[s10d] PASS  Tuesday's count pressed twice at once  :: {"title":"Changes · Tuesday 14/7Not yet published","tab":"New to you","n":1}
+[s10d] PASS  Tuesday then Thursday at once: Thursday's list  :: {"title":"Changes · Thursday 16/7Not yet published","n":1}
+[s10d] PASS  Thursday marked by two presses at once: Tuesday still new: every door agrees with what it opens  :: 1:1 new -> New to you  new 1 all 1 out null lines 1 ; 3:clock -> All changes Affects schedule new 0 all 1 out null lines 1 ; top:1 -> New to you  new 1 all 2 lines 1
+[s10d] pic s10d-01-thursday-seen.png
+[s10d] the top clock double-pressed: shut again
+[s10d] PASS  mark, then the clock twice at once: All changes  :: {"tab":"All changes","n":2}
+[s10d] PASS  after it all: every door agrees with what it opens  :: 1:clock -> All changes Affects schedule new 0 all 1 out null lines 1 ; 3:clock -> All changes Affects schedule new 0 all 1 out null lines 1 ; top:- -> All changes Affects schedule new 0 all 2 lines 2
+[s10d] the Board moved to Thursday with Tuesday's window open: Changes · Tuesday 14/7Not yet published
+[s10d] PASS  History shuts it
+[s10d] PASS  History again: Thursday  :: {"title":"Changes · Thursday 16/7Not yet published","tab":"All changes"}
+[s10d] PASS  no page error, console error or failed request  :: []
+[s10d] DONE bad=0 pics=1
+
+[s10e] E: the same box by both, and put back by hand; another week with the window open
+[s10e] PASS  Hunter's start typed back to what it was by Saber: every door agrees with what it opens  :: 1:clock -> All changes Affects schedule new 1 all 2 out null lines 2 ; top:- -> All changes Affects schedule new 1 all 2 lines 2
+[s10e] pic s10e-01-typed-back.png
+[s10e] the window open, the next week pressed: the window shut; the keys page|Jul 20
+[s10e] PASS  the week of 20 July: every door agrees with what it opens  :: top:- -> All changes Affects schedule new 0 all 0 lines 0 "No changes this week yet."
+[s10e] PASS  back on 13 July: every door agrees with what it opens  :: 1:clock -> All changes Affects schedule new 1 all 2 out null lines 2 ; top:- -> All changes Affects schedule new 1 all 2 lines 2
+[s10e] PASS  Hunter looks: every door agrees with what it opens  :: 1:1 new -> New to you  new 1 all 2 out null lines 1 ; top:1 -> New to you  new 1 all 2 lines 1
+[s10e] PASS  no page error, console error or failed request  :: []
+[s10e] DONE bad=0 pics=1
+
+[s10f] F: a row deleted, a calendar note's order, a document: a mix, then seen on one day only
+[s10f] PASS  a start changed on a line then deleted, a note on Tuesday and one on Thursday: every door agrees with what it opens  :: 1:2 new -> New to you  new 3 all 2 out null lines 3 ; 3:1 new -> New to you  new 1 all 0 out null lines 1 ; top:3 -> New to you  new 4 all 2 lines 4
+[s10f] pic s10f-01-mix.png
+[s10f] PASS  Tuesday alone marked: every door agrees with what it opens  :: 1:clock -> All changes Affects schedule new 0 all 2 out null lines 2 ; 3:1 new -> New to you  new 1 all 0 out null lines 1 ; top:1 -> New to you  new 1 all 2 lines 1
+[s10f] PASS  the top clock then lists Thursday's alone  :: ["*Thu · The dayHunter · 13/7 09:00Note “Bravo” · added"]
+[s10f] Undo pressed on inputs; now on inputs; the note says: (nothing)
+[s10f] Undo pressed on inputs; now on inputs; the note says: (nothing)
+[s10f] Redo pressed on inputs; now on inputs; the note says: (nothing)
+[s10f] PASS  two more notes, both undone, the first redone: every door agrees with what it opens  :: 1:1 new -> New to you  new 3 all 2 out null lines 3 ; 3:1 new -> New to you  new 1 all 0 out null lines 1 ; 5:clock -> All changes Affects schedule new 2 all 0 out null lines 0 "No changes on Saturday affect the schedule. Show everything" ; top:2 -> New to you  new 6 all 2 lines 6
+[s10f] AS ["Tue · The dayHunter · 13/7 09:00Item removed — SODB, 07:10–0600","Tue · Programme · SODBHunter · 13/7 09:00Start0545 → 07:10"] EV ["*{Tue · The day · 5} Redo — a note on the calendarHunter · 13/7 09:00","*{Tue · The day · 5} Undo — a note on the calendarHunter · 13/7 09:00","*{Tue · The day · 5} Note “Charlie” · addedHunter · 13/7 09:00","{Tue · The day · 5} Note “Alpha” · addedHunter · 13/7 09:00","{Tue · The day · 5} Item removed — SODB, 07:10–0600Hunter · 13/7 09:00","*{Sat · The day · 2} Undo — a note on the calendarHunter · 13/7 09:00","*{Sat · The day · 2} Note “Delta” · addedHunter · 13/7 09:00","*Thu · The dayHunter · 13/7 09:00Note “Bravo” · added","Tue · Programme · SODBHunter · 13/7 09:00Start0545 → 07:10"]
+[s10f] pic s10f-02-notes-undone.png
+[s10f] PASS  no page error, console error or failed request  :: []
+[s10f] DONE bad=0 pics=2
+
+[s10g] G: the keys, when the button that opened the window goes or changes
+[s10g] published day 4: the Board says ORIG
+[s10g] the Board's heading says 2 new
+[s10g] PASS  the Board's count opens New to you  :: ["*Programme · MASS BRIEFHunter · 13/7 09:00Start0600 → 07:20","*Programme · SODBHunter · 13/7 09:00Start0545 → 07:10"]
+[s10g] PASS  the next Tab goes into the window  :: changes|Close
+[s10g] PASS  marked: the keys stay in the window  :: changes|New to you 0
+[s10g] pic s10g-01-board-marked.png
+[s10g] PASS  Tab: still in it  :: changes|All changes 2
+[s10g] PASS  three back: in it or on the Board  :: board|titled: History: every change on Tuesday, and who
+[s10g] PASS  Escape, its count now a clock: the keys on the Board  :: board|titled: History: every change on Tuesday, and who
+[s10g] pic s10g-02-board-escaped.png
+[s10g] PASS  the next Tab on the Board  :: board|CUR CK — Tuesday
+[s10g] Friday on the Board: New to you 6
+[s10g] published day 4: the Board says AL1
+[s10g] published with the window open: {"title":"Changes · Friday 17/7Published · nothing waiting to go out","tab":"To go out · AL2","out":0,"none":null,"lines":0}
+[s10g] pic s10g-03-published-under-window.png
+[s10g] PASS  Tab from there  :: changes|Week
+[s10g] Done pressed: window true, Board false, keys page|Jul 14
+[s10g] pic s10g-04-done-window-open.png
+[s10g] Escape then: window false, keys page|Jul 14
+[s10g] the Board opened with the week's window up: window true
+[s10g] back from the Board's first stop: board|BoltC
+[s10g] PASS  Tab from the Board's last stop goes into the window  :: changes|Close
+[s10g] PASS  Escape closes it, the Board stays
+[s10g] keys page|#histBtn  Changes, 1 new to you this week
+[s10g] PASS  and the next Tab is on the Board, not behind it  :: board|#sbCal  Jump to a date
+[s10g] PASS  no page error, console error or failed request  :: []
+[s10g] DONE bad=0 pics=4
+
+[s11this] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s11this] counts {"Mon":"-","Tue":"clock","Wed":"-","Thu":"1 new","Fri":"-","Sat":"-","Sun":"-","top":"1"}
+[s11this] Tuesday, a start made and undone by Hunter: opens on {"tab":"All changes","view":"Affects schedule","new":2,"all":2,"days":"Thu","lines":["*The dayHunter · 13/7 09:00Undo — a start time","*Programme · SODBHunter · 13/7 09:00Start0545 → 07:10"]}
+[s11this] its New to you: 2, ["*The dayHunter · 13/7 09:00Undo — a start time","*Programme · SODBHunter · 13/7 09:00Start0545 → 07:10"]
+[s11this] pic s11this-01-undone-new-to-you.png
+[s11this] X focused by the keys: the window Changes · week of 13/73 entries this week over the Board true
+[s11this] PASS  Escape closes the window only
+[s11this] FAIL  the keys are then on the Board, not behind it  :: {"where":"page","what":"#histBtn  Changes, 1 new to you this week","seen":false}
+[s11this] pic s11this-02-escaped-X-focused-by-the-keys.png
+[s11this] Enter pressed there: the window opens again: Changes · week of 13/73 entries this week
+[s11this] pressed by the mouse: the window Changes · week of 13/73 entries this week over the Board true
+[s11this] PASS  Escape closes the window only
+[s11this] FAIL  the keys are then on the Board, not behind it  :: {"where":"page","what":"#histBtn  Changes, 1 new to you this week","seen":false}
+[s11this] pic s11this-03-escaped-pressed-by-the-mouse.png
+[s11this] Enter pressed there: the window opens again: Changes · week of 13/73 entries this week
+[s11this] Thursday's window from the week, closed by its X over the Board: the keys on nowhere|
+[s11this] PASS  no page error, console error or failed request  :: []
+[s11this] DONE bad=2 pics=3
+
+[s11main] Undo pressed on editsched; now on editsched; the note says: (nothing)
+[s11main] counts {"Mon":"-","Tue":"1 change","Wed":"-","Thu":"1 new","Fri":"-","Sat":"-","Sun":"-","top":"1"}
+[s11main] X focused by the keys: the window Changes · week of 13/73 changes this week over the Board true
+[s11main] PASS  Escape closes the window only
+[s11main] FAIL  the keys are then on the Board, not behind it  :: {"where":"page","what":"#histBtn  Changes, 1 new to you this week","seen":false}
+[s11main] pic s11main-01-escaped-X-focused-by-the-keys.png
+[s11main] Enter pressed there: the window opens again: Changes · week of 13/73 changes this week
+[s11main] pressed by the mouse: the window Changes · week of 13/73 changes this week over the Board true
+[s11main] PASS  Escape closes the window only
+[s11main] FAIL  the keys are then on the Board, not behind it  :: {"where":"page","what":"#histBtn  Changes, 1 new to you this week","seen":false}
+[s11main] pic s11main-02-escaped-pressed-by-the-mouse.png
+[s11main] Enter pressed there: the window opens again: Changes · week of 13/73 changes this week
+[s11main] Thursday's window from the week, closed by its X over the Board: the keys on nowhere|
+[s11main] PASS  no page error, console error or failed request  :: []
+[s11main] DONE bad=2 pics=2
