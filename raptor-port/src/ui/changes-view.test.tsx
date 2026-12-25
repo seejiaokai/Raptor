@@ -302,7 +302,10 @@ describe('D4204, D4293 T1, T8 — where each page starts, how long the choice ho
     expect(tabNo('All changes')).toBe(5)
     await pick('Affects schedule')
     expect(tabNo('All changes')).toBe(3)
-    expect($('.cw-foot')!.textContent).toMatch(/^Read only/)
+    expect($('.cw-foot'), 'D4561: no foot of words').toBeNull()
+    await pick('Everything')
+    expect($('.cw-foot'), 'D4561: nor on Everything').toBeNull()
+    expect($('.chgwin')!.textContent).not.toMatch(/Read only|Tap a change/)
   })
   it('the choice holds while the window is open — another day, another tab, a day’s own History — and goes back to the page’s start when it is opened again', async () => {
     await mixed(); as('saber'); await draw()

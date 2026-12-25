@@ -491,7 +491,7 @@ test.describe('the changes window dragged to its smallest shows one whole change
       width: Math.round(win.width), height: Math.round(win.height), rows: new Set([...w.querySelectorAll('.cw-day')].map(d => Math.round(r(d).top))).size,
       whole: lines.filter(l => r(l).top >= box.top - .5 && r(l).bottom <= Math.min(box.bottom, win.bottom) + .5).length,
       two: lines.length ? Math.round(r(lines[0]!).height) : 0,
-      foot: !foot || r(foot).bottom <= win.bottom + .5,
+      foot: !foot || r(foot).bottom <= win.bottom + .5, words: foot ? (foot as HTMLElement).innerText.trim() : '',
       corner: !words || ![...words.getClientRects()].some(q => q.right > win.right - 16 && q.bottom > win.bottom - 16),
     }
   })
@@ -511,6 +511,8 @@ test.describe('the changes window dragged to its smallest shows one whole change
     for (const f of found) expect.soft(f, JSON.stringify(f)).toMatchObject({ width: 280, rows: 2, foot: true, corner: true })
     for (const f of found) expect.soft(f.whole, `a whole change: ${JSON.stringify(f)}`).toBeGreaterThan(0)
     expect(found.some(f => f.tab === 'All changes' && f.two > 40), 'one was a change on two lines').toBe(true)
+    /* a member's window has no line of words at its own foot, on any tab — "To go out"'s list keeps its last line ("Read only — every change…" went: his D4561) */
+    if (who === 'us') for (const f of found) expect.soft(f.words, `D4561: ${f.day} ${f.tab} ${f.view}`).toBe(f.tab === 'New to you' ? '✓ Mark all as seen' : '')
   })
   test('on a screen too short for it the smallest is what it was, never pushed further off the screen', async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 })

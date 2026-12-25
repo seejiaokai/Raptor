@@ -14,7 +14,7 @@
    ============================================================================================================ */
 /* ITS SMALLEST HEIGHT shows one whole change on every tab (25 Dec 26): at 240 the head alone filled it — the days in two rows,
    "To go out · AL1" in two lines, the row "Affects schedule · Everything" — and the foot lay below its edge. 371 is that head
-   (235), a group's heading over its first change on two lines (89) and a member's two-line foot (46), with the edge. On a screen too
+   (235), a group's heading over its first change on two lines (89) and a two-line foot (46), with the edge. On a screen too
    short for that it is less, down to the 240 it was; and where the app stands the window under a bar (the top bar, the board's, the
    look banner) it is never more than the room left there (`--win-room`, ui/floatwin.ts place): a smallest height beats a max-height,
    and its foot hung below the screen. e2e/changeswin.spec.ts, e2e/availwin.spec.ts */

@@ -814,6 +814,9 @@ step (D4054). The `oil` unit and 6b draw and count from them and stay walk-check
 
 ## Step 7 — "Affects schedule · Everything" (design §15, D4204) — review: yes (after the stamp)
 
+**D4561 (25 Dec 26, look only, built):** a member's changes window has no "Read only — …" line at its foot, in either choice
+or on any tab.
+
 **[v5]** Reads no versions: it does not wait for the gate. **[v6 recheck: 6 — replaces "changes no number"]** It
 changes no "N pending" and no "N new", no gold dot, no "New to you" or "To go out" list, and nothing a press
 marks. **It does change one number a person can see, and is meant to:** the "All changes" tab's total — with the

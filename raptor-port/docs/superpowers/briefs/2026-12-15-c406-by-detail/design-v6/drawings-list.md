@@ -101,7 +101,7 @@ Board.
 | b | Edit Schedule, as it opens | "All changes" with the choice on "Affects schedule": schedule edits, a leave filed, a Leave War approval, a sign-off, a publish, Ranger's CAT, an Undo beside its change |
 | c | The same week switched to "Everything" | The lines that view adds, each findable: a leave balance, a grade, OIL given by hand, a bid refused that was never approved, a calendar note, a document on an input, a LATE mark, another Quals tick, a plan created |
 | d | The Scheduler Board | "All changes" starts on "Affects schedule" |
-| e | View-only Sched, a member | "All changes" starts on "Everything"; the read-only line at the foot as today |
+| e | View-only Sched, a member | "All changes" starts on "Everything"; no read-only line at the foot (his D4561, 25 Dec 26; as drawn, it stood there) |
 | f | A Quals change on the day it was made | Hex changed Ranger's CAT on Monday; Saber is planning draft Tuesday: the line under Monday in "Affects schedule" |
 | g | OIL both ways | "OIL given by hand to Ranger" only under "Everything"; "Ranger · OIL day off Tue" under "Affects schedule" |
 | h | Nothing that affects the schedule | A day whose only entries are a calendar note and a document: the empty line under "Affects schedule" and the way across to "Everything" |

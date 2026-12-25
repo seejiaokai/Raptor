@@ -1360,8 +1360,8 @@ history).
   goes into the window from the button that opened it (below, the paragraph on the board's small menus by the keys).
   Every line says who (his live callsign) and when ("28/9 02:12"); a gold dot on a line new to you. Newest first
   (D119). Empty states: "Nothing new to you on Tuesday." · "No changes on Tuesday yet." ·
-  "Nothing is waiting to go out." The foot: "✓ Mark all as seen" on New to you (greyed when nothing is new); a member's
-  All changes reads "Read only — every change and who made it, for everyone to see."
+  "Nothing is waiting to go out." The foot: "✓ Mark all as seen" on New to you (greyed when nothing is new);
+  a member's window has none on the other tabs (D4561; the "To go out" list ends with its own "Tap a change to go to it.").
 - **A tap on a line** → `interactions.ts jumpToChange`, on the page you are on (D107), and the window stays open (D167);
   on a phone the panel shrinks to the slim bar until tapped.
 - **History on a phone** (`[HIST-PHONE-HIDE]`, D339, D344, D345): the header carries **"Hide ▾"** beside ✕ (the phone's

@@ -418,9 +418,8 @@ export function ChangesWindow() {
             ✓ Mark all as seen
           </button>
         </div>
-      ) : member ? (
-        <div className="win-foot cw-foot"><span className="hint">Read only — every change and who made it, for everyone to see.</span></div>
-      ) : anyGo ? (
+      ) : anyGo && !member ? (
+        /* a member has no foot here: "Read only — every change…" went, the title being clear enough (his D4561, 25 Dec 26) */
         <div className="win-foot cw-foot"><span className="hint">Tap a change to go to it — the window stays open.</span></div>
       ) : null}
     </div>
