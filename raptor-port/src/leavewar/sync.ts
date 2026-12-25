@@ -202,7 +202,7 @@ import { callsignProblem, saidOf } from '../state/roster-add'
 import { setPublishGate, setOilPlan } from '../state/inputgate-hook'
 import { stampPlaced, stampChanged, stampWho } from '../state/inputstamp'
 import { absencesAt, setAbsenceRows, setAbsenceOwner, type MergedWar } from './state/merge'
-import { validIso, planFor, monthAnswers, type DayFacts, type DayAnswer, type FlyPlan, type FlyRun, type Tones } from '../state/flyplan-model'
+import { validIso, planFor, monthAnswers, type DayFacts, type DayAnswer, type FlyPlan, type FlyRun, type SeatCount, type Tones } from '../state/flyplan-model'
 import {
   getFlyPlan as planOfUnit, getTones as tonesOfUnit, sansFly, setFlyDays as setFlyDaysOf, setFlyRun as setFlyRunOf,
   dropFlyRun as dropFlyRunOf, type FlyDayPatch, type FlySave,
@@ -5363,6 +5363,8 @@ export function showWarGrid(): void {
    names another, never the pick by default: helper "war", second pass. The day's facts are the named squadron's own —
    ownDayFacts, below.) */
 const sansFlyOf = (unit: string) => (iso: string) => sansFly(iso, undefined, unitPeople(unit, iso))
+/** the same count on its own, for a screen that shows it beside the answer it went into (the Available figure's working) */
+export const sansFlyOwn = (iso: string, unit: string = warUnit()): SeatCount => sansFlyOf(unit)(iso)
 /** WHAT A DAY IS FOR A NAMED SQUADRON — what an own page reads (the SANS calendar and its day, the Inputs calendar, the
  *  Calendar window), never `dayFacts` itself, which is the LOADED war's.
  *  - Its holiday kind, name and short tag are the named squadron's own — a public holiday or an Off day from its own

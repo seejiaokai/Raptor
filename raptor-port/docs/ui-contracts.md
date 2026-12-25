@@ -8813,7 +8813,7 @@ The Inputs / SANS redesign, plan §3.3. `leavewar/ui/FlyRows.tsx`.
   rule the rows always had: red where it is UNDER its Required. Red wins where both hold; a no-fly day or a day with no
   Required shows neither; the figure takes the colour, never a filled box (a Manning row's look) —
   `engine/availrows.ts availVerdict`, the ONE answer every later screen reads too (the bid window, the day panel,
-  Approvals). A tap opens the working — required, available, SANS committed to fly, still needed — a small read-only
+  Approvals). A tap opens the working — required, available, SANS committed to fly (this war's squadron's own men, `sync.ts sansFlyOwn`), still needed — a small read-only
   menu for everyone (a press outside, Escape, a scroll or a second tap closes it). Pins: `ui/flyrows.test.tsx`,
   `ui/reqname.test.tsx`, `engine/availpoints.test.ts`.
 - **The pairs tinted faintly (D1194, 21 Oct 26):** Required P and Available P wear one faint tint, the pilots' olive;

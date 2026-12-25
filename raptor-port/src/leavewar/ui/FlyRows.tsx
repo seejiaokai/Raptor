@@ -56,7 +56,7 @@ import { createPortal } from 'react-dom'
 import { FIXED_ROWS, REQ_NAMES_ORIGINAL, availPointsOf, availVerdict, type AvailPoints, type DayInfo } from '../engine'
 import { availRules } from '../state/store'
 import {
-  availRowNames, dayFacts, flyAnswer, flyMonth, reqRowNames, sansFly, usePlanVersion, useWarFacts,
+  availRowNames, dayFacts, flyAnswer, flyMonth, reqRowNames, sansFlyOwn, usePlanVersion, useWarFacts,
   type DayAnswer,
 } from '../sync'
 import { dayLabel } from './dates'
@@ -391,7 +391,7 @@ function Working({ row, iso, x, y }: { row: RowId; iso: string; x: number; y: nu
       <div className="flywork-hd">{s === 'p' ? 'Pilots' : 'WSOs'} <span>{dayLabel(iso)}</span></div>
       <div className="flywork-ln" data-testid="fly-working-req"><span>Required</span><b>{a.reqFrom[s] === 'nf' ? 'NF' : dash(a.req[s])}</b></div>
       <div className="flywork-ln" data-testid="fly-working-avail"><span>Available</span><b>{dash(avail)}</b></div>
-      <div className="flywork-ln" data-testid="fly-working-sans"><span>SANS committed to fly</span><b>{show(sansFly(iso)[s] || 0)}</b></div>
+      <div className="flywork-ln" data-testid="fly-working-sans"><span>SANS committed to fly</span><b>{show(sansFlyOwn(iso)[s] || 0)}</b></div>
       <div className={`flywork-ln need${(a.need[s] ?? 0) > 0 ? ' short' : ''}`} data-testid="fly-working-need"><span>Still needed</span><b>{dash(a.need[s])}</b></div>
     </div>
   )
