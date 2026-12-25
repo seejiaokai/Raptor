@@ -403,6 +403,8 @@ export function elogRemap(move: (k: any) => any) {
   const apply = () => {
     for (const r of ELOG.rows) {
       if (!r.key) continue
+      // A day note's place is a weekday's, not a date's: moving one never renumbers another week's lines (chat 592, 25 Dec 26).
+      if (r.key.startsWith('dn:') && r.date !== dateOfDi(dayOf(r.key))) continue
       const m = move(r.key); const k = m == null ? '' : m
       if (k !== r.key) { r.key = k; writeRow(r) }
     }
