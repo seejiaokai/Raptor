@@ -183,6 +183,39 @@ PASS  3-phone  Board Wed, nothing new: History opens "*All changes 5" Changes ·
 PASS  3-phone  a second press of History closes it
   AGREE s3 for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoWed":"✓ Published — APPROVED","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 21 | To go out 3","newWed":"*New to you 0 []","allWed":"*All changes 5 [\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardWed":"clock OG0","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
 errors 3-phone: []
+== scenario fixture-2 on desktop (Chrome 159.0.8154.112)
+  3: ap:3.1.rmks dr:3.0.0.rmks dr:3.0.1.rmks dr:3.0.2.rmks dr:3.1.0.rmks dr:3.1.1.rmks dr:3.1.2.rmks sr:3.amt.0.rmks sr:3.amt.1.rmks sr:3.amt.2.rmks
+  4: ap:4.0.rmks ap:4.2.rmks dr:4.0.0.rmks dr:4.0.1.rmks sr:4.oft.0.rmks sr:4.oft.1.rmks gr:4.0.rmks gr:4.1.rmks ap:4.0.prog ap:4.1.prog
+  AGREE fixture 2 for saber: {"edit":"Mon:- Tue:clock Wed:clock Thu:12 pending(dot) Fri:12 new OG1 Sat:clock Sun:-","clock":"24","infoTue":"Draft — not yet published","infoThu":"✓ Published — APPROVED12 unpublished edits","infoFri":"Draft — not yet published12 new","dots":"Thu,Fri","opens":"*New to you 24 | All changes 42 | To go out 12","newTue":"*New to you 0 []","allTue":"*All changes 7 [\"The Original withdrawnSaber · 13/7 09:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\",\"Programme · SODBSaber · 13/7 08:00Remarks— → Doors at 0730\"]","newThu":"*New to you 12 [\"• Sim · AMT DEBRIEFHunter · 13/7 09:00Remarks— → Change 10\",\"• Sim · AMT BOXHunter · 13/7 09:00Remarks— → Change 9\",\"• Sim · AMT BRIEFHunter · 13/7 09:00Remarks— → Change 8\",\"• Duty · OPS-OHunter · 13/7 09:00Remarks— → Change 7\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 6\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 5\",\"• Duty · OPS-OHunter · 13/7 09:00Remarks— → Change 4\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 3\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 2\",\"• Programme · HQ ENGAGEMENTHunter · 13/7 09:00Remarks— → Change 1\",\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\"]","allThu":"*All changes 17 [\"• Sim · AMT DEBRIEFHunter · 13/7 09:00Remarks— → Change 10\",\"• Sim · AMT BOXHunter · 13/7 09:00Remarks— → Change 9\",\"• Sim · AMT BRIEFHunter · 13/7 09:00Remarks— → Change 8\",\"• Duty · OPS-OHunter · 13/7 09:00Remarks— → Change 7\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 6\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 5\",\"• Duty · OPS-OHunter · 13/7 09:00Remarks— → Change 4\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 3\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 2\",\"• Programme · HQ ENGAGEMENTHunter · 13/7 09:00Remarks— → Change 1\",\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 12 [\"• ItemSQN PT → Change 10Hunter · 13/7 09:00\",\"• Remarks— → Main hallHunter · 13/7 08:00\",\"• ItemSODB → Change 9Hunter · 13/7 09:00\",\"• Remarks— → Change 1Hunter · 13/7 09:00\",\"• Cinder put onHunter · 13/7 08:00\",\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Change 8\",\"• Ground · GROUND SCHOOL - EWHunter · 13/7 09:00Remarks— → Change 7\",\"• Sim · OFT EP-6Hunter · 13/7 09:00Remarks— → Change 6\",\"• Sim · OFT SIMS (EXT SQN)Hunter · 13/7 09:00Remarks— → Change 5\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 4\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 3\",\"• Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Remarks— → Change 2\"]","allFri":"*All changes 12 [\"• ItemSQN PT → Change 10Hunter · 13/7 09:00\",\"• Remarks— → Main hallHunter · 13/7 08:00\",\"• ItemSODB → Change 9Hunter · 13/7 09:00\",\"• Remarks— → Change 1Hunter · 13/7 09:00\",\"• Cinder put onHunter · 13/7 08:00\",\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Change 8\",\"• Ground · GROUND SCHOOL - EWHunter · 13/7 09:00Remarks— → Change 7\",\"• Sim · OFT EP-6Hunter · 13/7 09:00Remarks— → Change 6\",\"• Sim · OFT SIMS (EXT SQN)Hunter · 13/7 09:00Remarks— → Change 5\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 4\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 3\",\"• Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Remarks— → Change 2\"]","boardTue":"clock OG0","boardThu":"12 pending(dot) OG0","boardFri":"12 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:12 new OG1 Sat:clock Sun:-"}
+errors fixture-2-desktop: []
+== scenario 10 on desktop (Chrome 159.0.8154.112)
+  RECORD before midnight: {"now":"Mon Jul 13 2026 23:50","edit":"1 new 1 pending clock 2 pending(dot) 2 new OG1 clock -","clock":"5"}, "· Today" on Mon
+  RECORD twenty minutes on, nothing pressed: {"now":"Tue Jul 14 2026 00:10","edit":"1 new 1 pending clock 2 pending(dot) 2 new OG1 clock -","clock":"5"}, "· Today" on Mon, the window *New to you 5 Changes · week of 13/722 entries this week
+PASS  10-desktop  past midnight the counts hold: 1 new 1 pending clock 2 pending(dot) 2 new OG1 clock -, top clock 5
+PASS  10-desktop  closed and reopened: *New to you 5 | All changes 22 | To go out 3, Changes · week of 13/722 entries this week
+  RECORD after a change of page: "· Today" on View-only Mon
+  RECORD and on Edit Schedule: Mon
+FAIL  10-desktop  the page opened again: "· Today" on Mon
+PASS  10-desktop  the counts the same: {"now":"Tue Jul 14 2026 00:10","edit":"1 new 1 pending clock 2 pending(dot) 2 new OG1 clock -","clock":"5"}
+  AGREE s10 for saber: {"edit":"Mon:1 new Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"5","infoMon":"Draft — not yet published1 new","infoFri":"Draft — not yet published2 new","dots":"Mon,Thu,Fri","opens":"*New to you 5 | All changes 22 | To go out 3","newMon":"*New to you 1 [\"• Day noteHunter · 13/7 23:50EP: ENGINE FIRE ON TAKE OFF → Late note\"]","allMon":"*All changes 1 [\"• Day noteHunter · 13/7 23:50EP: ENGINE FIRE ON TAKE OFF → Late note\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardMon":"1 new OG0","boardFri":"2 new OG1","view":"Mon:1 new Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+  AGREE s10 for ranger: {"view":"Mon:1 new Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:1 new Sun:-","infoMon":"Draft — not yet published1 new","opensMon":"*New to you 1 | All changes 1","dots":"Mon,Tue,Thu,Fri,Sat","newMon":"*New to you 1 [\"• Day noteHunter · 13/7 23:50EP: ENGINE FIRE ON TAKE OFF → Late note\"]","allMon":"*All changes 1 [\"• Day noteHunter · 13/7 23:50EP: ENGINE FIRE ON TAKE OFF → Late note\"]"}
+errors 10-desktop: []
+== scenario 10 on phone (WebKit 26.5)
+  RECORD before midnight: {"now":"Mon Jul 13 2026 23:50","edit":"1 new 1 pending clock 2 pending(dot) 2 new OG1 clock -","clock":"5"}, "· Today" on Mon
+  RECORD twenty minutes on, nothing pressed: {"now":"Tue Jul 14 2026 00:10","edit":"1 new 1 pending clock 2 pending(dot) 2 new OG1 clock -","clock":"5"}, "· Today" on Mon, the window *New to you 5 Changes · week of 13/722 entries this week
+PASS  10-phone  past midnight the counts hold: 1 new 1 pending clock 2 pending(dot) 2 new OG1 clock -, top clock 5
+PASS  10-phone  closed and reopened: *New to you 5 | All changes 22 | To go out 3, Changes · week of 13/722 entries this week
+  RECORD after a change of page: "· Today" on View-only Mon
+  RECORD and on Edit Schedule: Mon
+FAIL  10-phone  the page opened again: "· Today" on Mon
+PASS  10-phone  the counts the same: {"now":"Tue Jul 14 2026 00:10","edit":"1 new 1 pending clock 2 pending(dot) 2 new OG1 clock -","clock":"5"}
+  AGREE s10 for saber: {"edit":"Mon:1 new Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"5","infoMon":"Draft — not yet published1 new","infoFri":"Draft — not yet published2 new","dots":"Mon,Thu,Fri","opens":"*New to you 5 | All changes 22 | To go out 3","newMon":"*New to you 1 [\"• Day noteHunter · 13/7 23:50EP: ENGINE FIRE ON TAKE OFF → Late note\"]","allMon":"*All changes 1 [\"• Day noteHunter · 13/7 23:50EP: ENGINE FIRE ON TAKE OFF → Late note\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardMon":"1 new OG0","boardFri":"2 new OG1","view":"Mon:1 new Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+  AGREE s10 for ranger: {"view":"Mon:1 new Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:1 new Sun:-","infoMon":"Draft — not yet published1 new","opensMon":"*New to you 1 | All changes 1","dots":"Mon,Tue,Thu,Fri,Sat","newMon":"*New to you 1 [\"• Day noteHunter · 13/7 23:50EP: ENGINE FIRE ON TAKE OFF → Late note\"]","allMon":"*All changes 1 [\"• Day noteHunter · 13/7 23:50EP: ENGINE FIRE ON TAKE OFF → Late note\"]"}
+errors 10-phone: []
+  RECORD a fresh browser, the app's date Mon 13 July 09:00: "· Today" on ["Monday Jul 13 · Today"]; the week button with the dot: Jul 13 (shown),Jul 13 (shown)
+  RECORD a fresh browser, the app's date Tue 14 July 09:00: "· Today" on ["Monday Jul 13 · Today"]; the week button with the dot: Jul 13 (shown),Jul 13 (shown)
+  RECORD a fresh browser, the app's date Thu 16 July 09:00: "· Today" on ["Monday Jul 13 · Today"]; the week button with the dot: Jul 13 (shown),Jul 13 (shown)
+  RECORD a fresh browser, the app's date Wed 22 July 09:00: "· Today" on ["Monday Jul 13 · Today"]; the week button with the dot: Jul 13 (shown),Jul 13 (shown)
 == scenario 4 on desktop (Chrome 159.0.8154.112)
   before: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":"","sel":"Live working copy▾"} top clock 4
 PASS  4-desktop  the Original, on Edit Schedule: {"counts":["2 pending"],"og":0,"tosign":[],"banner":"← Back to live copyViewing the issued Original: read-only. It never changes.Load onto working copy","sel":"Original▾"}
@@ -265,3 +298,339 @@ PASS  5-phone  the cross closes it
 PASS  5-phone  its gold dots go with it
   AGREE s5 end for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:3 new OG1 Sat:clock Sun:-","clock":"5","infoFri":"Draft — not yet published3 new","dots":"Thu,Fri","opens":"*New to you 5 | All changes 22 | To go out 3","newFri":"*New to you 3 [\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Forms to office\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Forms to office\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardFri":"3 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:3 new OG1 Sat:clock Sun:-"}
 errors 5-phone: []
+== scenario 6 on desktop (Chrome 159.0.8154.112)
+  numbers at the start: {"heads":["-","clock","clock","12 pending(dot)","12 new OG1","clock","-"],"clock":"24","neu":"New to you 24","out":"To go out 12","dots":["Thu","Fri"]}
+  by Who: ["▾Hunter · 20 entriesNEW13/7 09:00–09:00","▾Hunter · 4 entriesNEW13/7 08:00–08:00"]
+PASS  6-desktop  Group by Who: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-desktop  Group by Item: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-desktop  a fold: 24 lines to 22
+PASS  6-desktop  a fold: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-desktop  unfolded: all lines back
+PASS  6-desktop  All changes starts on "Affects schedule", *All changes 42
+PASS  6-desktop  All changes: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-desktop  Everything: *All changes 42, "Changes · week of 13/742 entries this week"
+PASS  6-desktop  Everything: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-desktop  the long list scrolled to 1662 of 1662
+PASS  6-desktop  then New to you: first line in sight, {"scroll":0,"room":928,"first":"▾Fri · Programme · Change 10 · 2NEW09:00","inSight":true}
+PASS  6-desktop  scrolled, then To go out: {"scroll":0,"room":0,"first":"Wednesday nothing waiting","inSight":true}
+PASS  6-desktop  scrolled, then the day dot Fri: {"scroll":0,"room":298,"first":"▾Programme · Change 10 · 2NEW09:00ItemSQ","inSight":true}
+  a day picked: New to you and To go out count that day alone: New to you 12, 
+PASS  6-desktop  a day: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-desktop  scrolled, then Affects schedule: {"scroll":0,"room":298,"first":"▾Programme · Change 10 · 2NEW09:00ItemSQ","inSight":true}
+PASS  6-desktop  scrolled, then Who: {"scroll":0,"room":334,"first":"▾Hunter · 10 entriesNEW13/7 09:00–09:00P","inSight":true}
+  the week: {"title":"Changes · week of 13/742 entries this week","tabs":["New to you 24","*All changes 42","To go out 12"]}
+PASS  6-desktop  the week: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-desktop  closed and reopened: "Affects schedule", Week, group Item
+PASS  6-desktop  Sunday, a calendar note alone: "No changes on Sunday affect the schedule. Show everything"
+PASS  6-desktop  Show everything: ["New to you 0","*All changes 1"] ["The daySaber · 13/7 09:00Note “Room 2” · added"]
+PASS  6-desktop  Show everything moves no number
+PASS  6-desktop  a calendar note of his own adds nothing to Sunday: clock
+  AGREE s6 end for saber: {"edit":"Mon:- Tue:clock Wed:clock Thu:12 pending(dot) Fri:12 new OG1 Sat:clock Sun:clock","clock":"24","infoFri":"Draft — not yet published12 new","infoSun":"Draft — not yet published","dots":"Thu,Fri","opens":"*New to you 24 | All changes 42 | To go out 12","newFri":"*New to you 12 [\"• ItemSQN PT → Change 10Hunter · 13/7 09:00\",\"• Remarks— → Main hallHunter · 13/7 08:00\",\"• ItemSODB → Change 9Hunter · 13/7 09:00\",\"• Remarks— → Change 1Hunter · 13/7 09:00\",\"• Cinder put onHunter · 13/7 08:00\",\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Change 8\",\"• Ground · GROUND SCHOOL - EWHunter · 13/7 09:00Remarks— → Change 7\",\"• Sim · OFT EP-6Hunter · 13/7 09:00Remarks— → Change 6\",\"• Sim · OFT SIMS (EXT SQN)Hunter · 13/7 09:00Remarks— → Change 5\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 4\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 3\",\"• Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Remarks— → Change 2\"]","allFri":"*All changes 12 [\"• ItemSQN PT → Change 10Hunter · 13/7 09:00\",\"• Remarks— → Main hallHunter · 13/7 08:00\",\"• ItemSODB → Change 9Hunter · 13/7 09:00\",\"• Remarks— → Change 1Hunter · 13/7 09:00\",\"• Cinder put onHunter · 13/7 08:00\",\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Change 8\",\"• Ground · GROUND SCHOOL - EWHunter · 13/7 09:00Remarks— → Change 7\",\"• Sim · OFT EP-6Hunter · 13/7 09:00Remarks— → Change 6\",\"• Sim · OFT SIMS (EXT SQN)Hunter · 13/7 09:00Remarks— → Change 5\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 4\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 3\",\"• Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Remarks— → Change 2\"]","newSun":"*New to you 0 []","allSun":"*All changes 1 [\"The daySaber · 13/7 09:00Note “Room 2” · added\"]","boardFri":"12 new OG1","boardSun":"clock OG0","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:12 new OG1 Sat:clock Sun:clock"}
+errors 6-desktop: []
+== scenario 6 on phone (WebKit 26.5)
+  numbers at the start: {"heads":["-","clock","clock","12 pending(dot)","12 new OG1","clock","-"],"clock":"24","neu":"New to you 24","out":"To go out 12","dots":["Thu","Fri"]}
+  by Who: ["▾Hunter · 20 entriesNEW13/7 09:00–09:00","▾Hunter · 4 entriesNEW13/7 08:00–08:00"]
+PASS  6-phone  Group by Who: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-phone  Group by Item: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-phone  a fold: 24 lines to 22
+PASS  6-phone  a fold: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-phone  unfolded: all lines back
+PASS  6-phone  All changes starts on "Affects schedule", *All changes 42
+PASS  6-phone  All changes: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-phone  Everything: *All changes 42, "Changes · week of 13/742 entries this week"
+PASS  6-phone  Everything: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-phone  the long list scrolled to 1716 of 1716
+PASS  6-phone  then New to you: first line in sight, {"scroll":0,"room":981,"first":"▾Fri · Programme · Change 10 · 2NEW09:00","inSight":true}
+PASS  6-phone  scrolled, then To go out: {"scroll":0,"room":0,"first":"Wednesday nothing waiting","inSight":true}
+PASS  6-phone  scrolled, then the day dot Fri: {"scroll":0,"room":352,"first":"▾Programme · Change 10 · 2NEW09:00ItemSQ","inSight":true}
+  a day picked: New to you and To go out count that day alone: New to you 12, 
+PASS  6-phone  a day: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-phone  scrolled, then Affects schedule: {"scroll":0,"room":352,"first":"▾Programme · Change 10 · 2NEW09:00ItemSQ","inSight":true}
+PASS  6-phone  scrolled, then Who: {"scroll":0,"room":388,"first":"▾Hunter · 10 entriesNEW13/7 09:00–09:00P","inSight":true}
+  the week: {"title":"Changes · week of 13/742 entries this week","tabs":["New to you 24","*All changes 42","To go out 12"]}
+PASS  6-phone  the week: the headings, the top clock, New to you, To go out and the gold dots unmoved
+PASS  6-phone  closed and reopened: "Affects schedule", Week, group Item
+PASS  6-phone  Sunday, a calendar note alone: "No changes on Sunday affect the schedule. Show everything"
+PASS  6-phone  Show everything: ["New to you 0","*All changes 1"] ["The daySaber · 13/7 09:00Note “Room 2” · added"]
+PASS  6-phone  Show everything moves no number
+PASS  6-phone  a calendar note of his own adds nothing to Sunday: clock
+  AGREE s6 end for saber: {"edit":"Mon:- Tue:clock Wed:clock Thu:12 pending(dot) Fri:12 new OG1 Sat:clock Sun:clock","clock":"24","infoFri":"Draft — not yet published12 new","infoSun":"Draft — not yet published","dots":"Thu,Fri","opens":"*New to you 24 | All changes 42 | To go out 12","newFri":"*New to you 12 [\"• ItemSQN PT → Change 10Hunter · 13/7 09:00\",\"• Remarks— → Main hallHunter · 13/7 08:00\",\"• ItemSODB → Change 9Hunter · 13/7 09:00\",\"• Remarks— → Change 1Hunter · 13/7 09:00\",\"• Cinder put onHunter · 13/7 08:00\",\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Change 8\",\"• Ground · GROUND SCHOOL - EWHunter · 13/7 09:00Remarks— → Change 7\",\"• Sim · OFT EP-6Hunter · 13/7 09:00Remarks— → Change 6\",\"• Sim · OFT SIMS (EXT SQN)Hunter · 13/7 09:00Remarks— → Change 5\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 4\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 3\",\"• Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Remarks— → Change 2\"]","allFri":"*All changes 12 [\"• ItemSQN PT → Change 10Hunter · 13/7 09:00\",\"• Remarks— → Main hallHunter · 13/7 08:00\",\"• ItemSODB → Change 9Hunter · 13/7 09:00\",\"• Remarks— → Change 1Hunter · 13/7 09:00\",\"• Cinder put onHunter · 13/7 08:00\",\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Change 8\",\"• Ground · GROUND SCHOOL - EWHunter · 13/7 09:00Remarks— → Change 7\",\"• Sim · OFT EP-6Hunter · 13/7 09:00Remarks— → Change 6\",\"• Sim · OFT SIMS (EXT SQN)Hunter · 13/7 09:00Remarks— → Change 5\",\"• Duty · SXOHunter · 13/7 09:00Remarks— → Change 4\",\"• Duty · SDOHunter · 13/7 09:00Remarks— → Change 3\",\"• Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Remarks— → Change 2\"]","newSun":"*New to you 0 []","allSun":"*All changes 1 [\"The daySaber · 13/7 09:00Note “Room 2” · added\"]","boardFri":"12 new OG1","boardSun":"clock OG0","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:12 new OG1 Sat:clock Sun:clock"}
+errors 6-phone: []
+== scenario 7 on phone-chrome (Chrome 159.0.8154.112)
+PASS  7-phone-chrome  Tab reaches Friday's count: page: chg4 2 new [ring]
+PASS  7-phone-chrome  Enter opens *New to you 2; the keys on "page: chg4 2 new [ring]"
+  put on the window: window: ✕ [ring]
+PASS  7-phone-chrome  Tab to the tab: window: All changes 2 [ring] after 2 Tabs
+PASS  7-phone-chrome  Enter switches: *All changes 2
+PASS  7-phone-chrome  Tab to the choice: window: Affects schedule [ring] after 9 Tabs
+PASS  7-phone-chrome  right arrow: "Everything", keys on window: Everything [ring]
+PASS  7-phone-chrome  left arrow: "Affects schedule"
+PASS  7-phone-chrome  End "Everything", Home "Affects schedule"
+PASS  7-phone-chrome  Shift+Tab back to New to you: window: New to you 2 [ring]
+PASS  7-phone-chrome  Tab to the Mark button: window: ✓ Mark all as seen [ring] after 14 Tabs
+PASS  7-phone-chrome  Enter marks: *New to you 0, top clock 4 to 2; the keys on "window: New to you 0 [ring]"
+PASS  7-phone-chrome  Escape closes the window
+PASS  7-phone-chrome  the keys back where they came from: "page: chg4  [ring]"
+PASS  7-phone-chrome  the top clock by Enter: *New to you 2, Week
+PASS  7-phone-chrome  Escape: closed, the keys on "page: #histBtn 2 [ring]"
+PASS  7-phone-chrome  Enter twice on the top clock opens and closes it
+PASS  7-phone-chrome  the Board's History by Enter: *New to you 2
+PASS  7-phone-chrome  Escape: the window closed, the Board still open, the keys on "page: #sbHist History [ring]"
+PASS  7-phone-chrome  the Board's "2 pending" by Space: *New to you 2
+  on the cross: window: ✕ [ring]
+PASS  7-phone-chrome  the cross by Enter: closed, the keys on "page: pending3 2 pending [ring]"
+errors 7-phone-chrome: []
+== scenario 7 on desktop (Chrome 159.0.8154.112)
+PASS  7-desktop  Tab reaches Friday's count: page: chg4 2 new [ring]
+PASS  7-desktop  Enter opens *New to you 2; the keys on "page: chg4 2 new [ring]"
+  put on the window: window: ✕ [ring]
+PASS  7-desktop  Tab to the tab: window: All changes 2 [ring] after 2 Tabs
+PASS  7-desktop  Enter switches: *All changes 2
+PASS  7-desktop  Tab to the choice: window: Affects schedule [ring] after 9 Tabs
+PASS  7-desktop  right arrow: "Everything", keys on window: Everything [ring]
+PASS  7-desktop  left arrow: "Affects schedule"
+PASS  7-desktop  End "Everything", Home "Affects schedule"
+PASS  7-desktop  Shift+Tab back to New to you: window: New to you 2 [ring]
+PASS  7-desktop  Tab to the Mark button: window: ✓ Mark all as seen [ring] after 14 Tabs
+PASS  7-desktop  Enter marks: *New to you 0, top clock 4 to 2; the keys on "window: New to you 0 [ring]"
+PASS  7-desktop  Escape closes the window
+PASS  7-desktop  the keys back where they came from: "page: chg4  [ring]"
+PASS  7-desktop  the top clock by Enter: *New to you 2, Week
+PASS  7-desktop  Escape: closed, the keys on "page: #histBtn 2 [ring]"
+PASS  7-desktop  Enter twice on the top clock opens and closes it
+PASS  7-desktop  the Board's History by Enter: *New to you 2
+PASS  7-desktop  Escape: the window closed, the Board still open, the keys on "page: #sbHist History [ring]"
+PASS  7-desktop  the Board's "2 pending" by Space: *New to you 2
+  on the cross: window: ✕ [ring]
+PASS  7-desktop  the cross by Enter: closed, the keys on "page: pending3 2 pending [ring]"
+errors 7-desktop: []
+== scenario 7 on phone-chrome (Chrome 159.0.8154.112)
+  RECORD 7-phone-chrome Friday's count: the window first reached after 256 Tabs, on "Hide ▾"
+  RECORD 7-phone-chrome Friday's count: the window first reached after 664 Shift+Tabs, on "✓ Mark all as seen"
+  RECORD 7-phone-chrome the top clock: the window first reached after 901 Tabs, on "null"
+  RECORD 7-phone-chrome the Board's History: the window first reached after 901 Tabs, on "null"
+errors 7-phone-chrome: []
+== scenario 7 on desktop (Chrome 159.0.8154.112)
+  RECORD 7-desktop Friday's count: the window first reached after 263 Tabs, on "✕"
+  RECORD 7-desktop Friday's count: the window first reached after 680 Shift+Tabs, on "✓ Mark all as seen"
+  RECORD 7-desktop the top clock: the window first reached after 901 Tabs, on "null"
+  RECORD 7-desktop the Board's History: the window first reached after 901 Tabs, on "null"
+errors 7-desktop: []
+== scenario 8 on desktop (Chrome 159.0.8154.112)
+PASS  8-desktop  "12 new" has the look of "12 pending": rgb(242, 214, 153) | rgba(229, 194, 74, 0.12) | rgba(229, 194, 74, 0.4) | 999px | 10px | 700 | 1px 7px | 16
+  M {"page":"editsched","state":"today-untouched","height":70,"width":550,"name":[13,477.9,9.5,59.1,19],"date":[80.1,393.5,12.5,76.5,15],"tag":[278.7,220.4,11.5,50.9,15],"cap":[337.6,168.1,9.5,44.3,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"publish":[431.6,13,36,105.4,25]}
+  M {"page":"editsched","state":"withdrawn","height":70,"width":550,"name":[13,474.9,9.5,62.1,19],"date":[83.1,434.4,12.5,32.5,15],"count":[96.4,419.1,40.8,34.5,15.5],"tag":[278.7,220.4,11.5,50.9,15],"cap":[337.6,168.1,9.5,44.3,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"publish":[431.6,13,36,105.4,25],"words":"clock"}
+  M {"page":"editsched","state":"published-nothing-waiting","height":70,"width":550,"name":[13,450.8,9.5,86.3,19],"date":[107.3,410.7,12.5,32,15],"count":[177.6,337.8,40.8,34.5,15.5],"tag":[278.7,220.4,12.5,51,13],"cap":[337.6,168.1,9.5,44.3,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"unpublish":[96.4,380.4,38,73.3,21],"words":"clock"}
+  M {"page":"editsched","state":"12-pending-dot","height":70,"width":550,"name":[13,467.4,9.5,69.6,19],"date":[90.6,427.2,12.5,32.2,15],"count":[177.6,287.3,40.5,85,16],"tag":[278.7,220.4,12.5,51,13],"cap":[337.6,168.1,9.5,44.3,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"unpublish":[96.4,380.4,38,73.3,21],"publish":[432.7,13,36,104.3,25],"words":"12 pending(dot)","line":24.4}
+  M {"page":"editsched","state":"12-new","height":70,"width":550,"name":[13,491.7,9.5,45.3,19],"date":[66.3,452.1,12.5,31.5,15],"count":[96.4,397.1,40.5,56.5,16],"tag":[259.6,239.5,11.5,50.9,15],"cap":[318.5,168.1,9.5,63.4,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"publish":[431.6,13,36,105.4,25],"words":"12 new"}
+  M {"page":"editsched","state":"clock","height":70,"width":550,"name":[13,471.5,9.5,65.5,19],"date":[86.5,431.3,12.5,32.2,15],"count":[96.4,419.1,40.8,34.5,15.5],"tag":[259.6,239.5,11.5,50.9,15],"cap":[318.5,168.1,9.5,63.4,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"publish":[431.6,13,36,105.4,25],"words":"clock"}
+  M {"page":"editsched","state":"untouched","height":70,"width":550,"name":[13,481.9,9.5,55.1,19],"date":[76.1,441.8,12.5,32.2,15],"tag":[259.6,239.5,11.5,50.9,15],"cap":[318.5,168.1,9.5,63.4,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"publish":[431.6,13,36,105.4,25]}
+  M {"page":"viewsched","state":"today-untouched","height":36,"width":550,"name":[13,477.9,8,59.1,19],"date":[80.1,393.5,11,76.5,15],"tag":[409.8,89.3,10,50.9,15],"cap":[468.7,37,8,44.3,19],"info":[521,13,9.5,16,16]}
+  M {"page":"viewsched","state":"withdrawn","height":36,"width":550,"name":[13,474.9,8,62.1,19],"date":[83.1,434.4,11,32.5,15],"count":[367.3,148.2,9.8,34.5,15.5],"tag":[409.8,89.3,10,50.9,15],"cap":[468.7,37,8,44.3,19],"info":[521,13,9.5,16,16],"words":"clock"}
+  M {"page":"viewsched","state":"published-nothing-waiting","height":41,"width":550,"name":[13,450.8,10.5,86.3,19],"date":[107.3,410.7,13.5,32,15],"count":[180.2,335.3,12.3,34.5,15.5],"tag":[222.7,276.3,13.5,51,13],"cap":[281.7,224,10.5,44.3,19],"selector":[334,37,8,179,24],"info":[521,13,12,16,16],"words":"clock"}
+  M {"page":"viewsched","state":"issued-face","height":41,"width":550,"name":[13,467.4,10.5,69.6,19],"date":[90.6,427.2,13.5,32.2,15],"count":[180.2,335.3,12.3,34.5,15.5],"tag":[222.7,276.3,13.5,51,13],"cap":[281.7,224,10.5,44.3,19],"selector":[334,37,8,179,24],"info":[521,13,12,16,16],"words":"clock"}
+  M {"page":"viewsched","state":"12-new","height":36,"width":550,"name":[13,491.7,8,45.3,19],"date":[66.3,452.1,11,31.5,15],"count":[326.1,167.3,9.5,56.5,16],"tag":[390.7,108.4,10,50.9,15],"cap":[449.6,37,8,63.4,19],"info":[521,13,9.5,16,16],"words":"12 new"}
+  M {"page":"viewsched","state":"clock","height":36,"width":550,"name":[13,471.5,8,65.5,19],"date":[86.5,431.3,11,32.2,15],"count":[348.2,167.3,9.8,34.5,15.5],"tag":[390.7,108.4,10,50.9,15],"cap":[449.6,37,8,63.4,19],"info":[521,13,9.5,16,16],"words":"clock"}
+  M {"page":"viewsched","state":"untouched","height":36,"width":550,"name":[13,481.9,8,55.1,19],"date":[76.1,441.8,11,32.2,15],"tag":[390.7,108.4,10,50.9,15],"cap":[449.6,37,8,63.4,19],"info":[521,13,9.5,16,16]}
+  M {"page":"viewsched","state":"working-draft-12-pending-dot","height":41,"width":550,"name":[13,467.4,10.5,69.6,19],"date":[90.6,427.2,13.5,32.2,15],"tag":[222.7,276.3,13.5,51,13],"cap":[281.7,224,10.5,44.3,19],"selector":[334,37,8,179,24],"info":[521,13,12,16,16],"line":27}
+  M {"page":"board","state":"today-untouched","height":24,"width":857,"tag":[0,806.1,4.5,50.9,15],"selector":[56.9,677,1.5,123.1,21],"info":[186,655,4,16,16],"publish":[751.6,0,0,105.4,24]}
+  M {"page":"board","state":"withdrawn","height":24,"width":857,"count":[208,614.5,4.3,34.5,15.5],"tag":[0,806.1,4.5,50.9,15],"selector":[56.9,677,1.5,123.1,21],"info":[186,655,4,16,16],"publish":[751.6,0,0,105.4,24],"words":"clock"}
+  M {"page":"board","state":"published-nothing-waiting","height":21,"width":857,"count":[287.3,535.2,2.8,34.5,15.5],"tag":[0,806,4,51,13],"selector":[57,677,0,123.1,21],"info":[186,655,2.5,16,16],"unpublish":[208,575.7,0,73.3,21],"words":"clock"}
+  M {"page":"board","state":"12-pending-dot","height":24,"width":857,"count":[287.3,484.6,4,85,16],"tag":[0,806,5.5,51,13],"selector":[57,677,1.5,123.1,21],"info":[186,655,4,16,16],"unpublish":[208,575.7,1.5,73.3,21],"publish":[752.7,0,0,104.3,24],"words":"12 pending(dot)","line":20.4}
+  M {"page":"board","state":"12-new","height":24,"width":857,"count":[208,592.5,4,56.5,16],"tag":[0,806.1,4.5,50.9,15],"selector":[56.9,677,1.5,123.1,21],"info":[186,655,4,16,16],"publish":[751.6,0,0,105.4,24],"words":"12 new"}
+  M {"page":"board","state":"clock","height":24,"width":857,"count":[208,614.5,4.3,34.5,15.5],"tag":[0,806.1,4.5,50.9,15],"selector":[56.9,677,1.5,123.1,21],"info":[186,655,4,16,16],"publish":[751.6,0,0,105.4,24],"words":"clock"}
+  M {"page":"board","state":"untouched","height":24,"width":857,"tag":[0,806.1,4.5,50.9,15],"selector":[56.9,677,1.5,123.1,21],"info":[186,655,4,16,16],"publish":[751.6,0,0,105.4,24]}
+  M {"page":"editsched","state":"1-new","height":70,"width":550,"name":[13,481.9,9.5,55.1,19],"date":[76.1,441.8,12.5,32.2,15],"count":[96.4,403.4,40.5,50.3,16],"tag":[259.6,239.5,11.5,50.9,15],"cap":[318.5,168.1,9.5,63.4,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"publish":[431.6,13,36,105.4,25],"words":"1 new"}
+  M {"page":"viewsched","state":"1-new","height":36,"width":550,"name":[13,481.9,8,55.1,19],"date":[76.1,441.8,11,32.2,15],"count":[332.4,167.3,9.5,50.3,16],"tag":[390.7,108.4,10,50.9,15],"cap":[449.6,37,8,63.4,19],"info":[521,13,9.5,16,16],"words":"1 new"}
+  M {"page":"editsched","state":"12-pending","height":70,"width":550,"name":[13,467.4,9.5,69.6,19],"date":[90.6,427.2,12.5,32.2,15],"count":[177.6,296.3,40.5,76,16],"tag":[278.7,220.4,12.5,51,13],"cap":[337.6,168.1,9.5,44.3,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"unpublish":[96.4,380.4,38,73.3,21],"publish":[432.7,13,36,104.3,25],"words":"12 pending","line":24.4}
+  M {"page":"editsched","state":"seen-clock","height":70,"width":550,"name":[13,491.7,9.5,45.3,19],"date":[66.3,452.1,12.5,31.5,15],"count":[96.4,419.1,40.8,34.5,15.5],"tag":[259.6,239.5,11.5,50.9,15],"cap":[318.5,168.1,9.5,63.4,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"publish":[431.6,13,36,105.4,25],"words":"clock"}
+  M {"page":"board","state":"12-pending","height":24,"width":857,"count":[287.3,493.6,4,76,16],"tag":[0,806,5.5,51,13],"selector":[57,677,1.5,123.1,21],"info":[186,655,4,16,16],"unpublish":[208,575.7,1.5,73.3,21],"publish":[752.7,0,0,104.3,24],"words":"12 pending","line":20.4}
+  M {"page":"board","state":"signed-draft","height":24,"width":857,"count":[208,614.5,4.3,34.5,15.5],"tag":[0,806.1,4.5,50.9,15],"selector":[56.9,677,1.5,123.1,21],"info":[186,655,4,16,16],"publish":[765.4,0,0,91.6,24],"words":"clock"}
+  M {"page":"board","state":"signed-to-publish","height":24,"width":857,"count":[287.3,493.6,4,76,16],"tag":[0,806,5.5,51,13],"selector":[57,677,1.5,123.1,21],"info":[186,655,4,16,16],"unpublish":[208,575.7,1.5,73.3,21],"publish":[766.5,0,0,90.5,24],"words":"12 pending","line":20.4}
+  M {"page":"editsched","state":"signed-draft","height":70,"width":550,"name":[13,491.7,9.5,45.3,19],"date":[66.3,452.1,12.5,31.5,15],"count":[96.4,419.1,40.8,34.5,15.5],"tag":[259.6,239.5,11.5,50.9,15],"cap":[318.5,168.1,9.5,63.4,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"publish":[445.4,13,36,91.6,25],"words":"clock"}
+  M {"page":"editsched","state":"signed-to-publish","height":70,"width":550,"name":[13,467.4,9.5,69.6,19],"date":[90.6,427.2,12.5,32.2,15],"count":[177.6,296.3,40.5,76,16],"tag":[278.7,220.4,12.5,51,13],"cap":[337.6,168.1,9.5,44.3,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"unpublish":[96.4,380.4,38,73.3,21],"publish":[446.5,13,36,90.5,25],"words":"12 pending","line":24.4}
+  M {"page":"editsched","state":"look-original","height":39,"width":550,"name":[13,467.4,9.5,69.6,19],"date":[90.6,427.2,12.5,32.2,15],"count":[243.5,238.1,11,68.4,16],"tag":[319.9,179.2,12.5,51,13],"cap":[378.8,126.9,9.5,44.3,19],"selector":[431.1,37,8,81.9,22],"info":[521,13,11,16,16],"words":"12 pending"}
+  M {"page":"board","state":"look-original","height":21,"width":857,"tag":[0,806,4,51,13],"selector":[57,718.2,0,81.9,21]}
+  M {"page":"board","state":"published-AL1","height":21,"width":857,"count":[269,553.4,2.8,34.5,15.5],"tag":[0,824.3,4,32.7,13],"selector":[38.7,695.2,0,123.1,21],"info":[167.8,673.2,2.5,16,16],"unpublish":[189.8,594,0,73.3,21],"words":"clock","line":19}
+  M {"page":"editsched","state":"published-AL1","height":70,"width":550,"name":[13,467.4,9.5,69.6,19],"date":[90.6,427.2,12.5,32.2,15],"count":[177.6,337.8,40.8,34.5,15.5],"tag":[296.9,220.4,12.5,32.7,13],"cap":[337.6,168.1,9.5,44.3,19],"selector":[389.9,37,8,123.1,22],"info":[521,13,11,16,16],"templates":[13,461.6,37.5,75.4,22],"unpublish":[96.4,380.4,38,73.3,21],"words":"clock","line":23}
+  M {"page":"viewsched","state":"published-AL1","height":41,"width":550,"name":[13,467.4,10.5,69.6,19],"date":[90.6,427.2,13.5,32.2,15],"count":[198.5,317,12.3,34.5,15.5],"tag":[241,276.3,13.5,32.7,13],"cap":[281.7,224,10.5,44.3,19],"selector":[334,37,8,179,24],"info":[521,13,12,16,16],"words":"clock","line":23}
+errors 8-desktop: []
+== scenario 8 on phone (WebKit 26.5)
+PASS  8-phone  "12 new" has the look of "12 pending": rgb(242, 214, 153) | rgba(229, 194, 74, 0.12) | rgba(229, 194, 74, 0.4) | 999px | 10px | 700 | 1px 7px | 16
+  M {"page":"editsched","state":"today-untouched","height":97,"width":376,"name":[15,298,9,63,21],"date":[84,215.5,13,76.5,15],"tag":[259.9,65.3,11.5,50.8,16],"cap":[316.7,15,10,44.3,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"publish":[255.6,15,64,105.4,23]}
+  M {"page":"editsched","state":"withdrawn","height":97,"width":376,"name":[15,294.8,9,66.2,21],"date":[87.2,256.3,13,32.5,15],"count":[15,326.5,39.3,34.5,15.5],"tag":[259.9,65.3,11.5,50.8,16],"cap":[316.7,15,10,44.3,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"publish":[255.6,15,64,105.4,23],"words":"clock"}
+  M {"page":"editsched","state":"published-nothing-waiting","height":97,"width":376,"name":[15,269,9,92,21],"date":[113,231,13,32,15],"count":[15,326.5,39.3,34.5,15.5],"tag":[260.5,65.3,12.5,50.1,14],"cap":[316.7,15,10,44.3,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"unpublish":[96.4,206.4,65,73.3,21],"words":"clock"}
+  M {"page":"editsched","state":"12-pending-dot","height":97,"width":376,"name":[15,286.7,9,74.3,21],"date":[95.3,248.5,13,32.2,15],"count":[15,276,39,85,16],"tag":[260.5,65.3,12.5,50.1,14],"cap":[316.7,15,10,44.3,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"unpublish":[96.4,206.4,65,73.3,21],"publish":[256.7,15,64,104.3,23],"words":"12 pending(dot)","line":24.4}
+  M {"page":"editsched","state":"12-new","height":97,"width":376,"name":[15,312.6,9,48.4,21],"date":[69.4,275.1,13,31.5,15],"count":[15,304.5,39,56.5,16],"tag":[240.8,84.4,11.5,50.8,16],"cap":[297.6,15,10,63.4,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"publish":[255.6,15,64,105.4,23],"words":"12 new"}
+  M {"page":"editsched","state":"clock","height":97,"width":376,"name":[15,291.1,9,69.9,21],"date":[90.9,252.9,13,32.2,15],"count":[15,326.5,39.3,34.5,15.5],"tag":[240.8,84.4,11.5,50.8,16],"cap":[297.6,15,10,63.4,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"publish":[255.6,15,64,105.4,23],"words":"clock"}
+  M {"page":"editsched","state":"untouched","height":97,"width":376,"name":[15,302.3,9,58.8,21],"date":[79.8,264.1,13,32.2,15],"tag":[240.8,84.4,11.5,50.8,16],"cap":[297.6,15,10,63.4,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"publish":[255.6,15,64,105.4,23]}
+  M {"page":"viewsched","state":"today-untouched","height":61,"width":376,"name":[15,298,9,63,20],"date":[84,215.5,12.5,76.5,15],"tag":[259.9,65.3,11,50.8,16],"cap":[316.7,15,9.5,44.3,19],"info":[345,15,35,16,16]}
+  M {"page":"viewsched","state":"withdrawn","height":61,"width":376,"name":[15,294.8,9,66.2,20],"date":[87.2,256.3,12.5,32.5,15],"count":[15,326.5,35.3,34.5,15.5],"tag":[259.9,65.3,11,50.8,16],"cap":[316.7,15,9.5,44.3,19],"info":[345,15,35,16,16],"words":"clock"}
+  M {"page":"viewsched","state":"published-nothing-waiting","height":77,"width":376,"name":[15,269,9,92,20],"date":[113,231,12.5,32,15],"count":[15,326.5,43.3,34.5,15.5],"tag":[260.5,65.3,12,50.1,14],"cap":[316.7,15,9.5,44.3,19],"selector":[154,37,35,185,32],"info":[345,15,43,16,16],"words":"clock"}
+  M {"page":"viewsched","state":"issued-face","height":77,"width":376,"name":[15,286.7,9,74.3,20],"date":[95.3,248.5,12.5,32.2,15],"count":[15,326.5,43.3,34.5,15.5],"tag":[260.5,65.3,12,50.1,14],"cap":[316.7,15,9.5,44.3,19],"selector":[154,37,35,185,32],"info":[345,15,43,16,16],"words":"clock"}
+  M {"page":"viewsched","state":"12-new","height":61,"width":376,"name":[15,312.6,9,48.4,20],"date":[69.4,275.1,12.5,31.5,15],"count":[15,304.5,35,56.5,16],"tag":[240.8,84.4,11,50.8,16],"cap":[297.6,15,9.5,63.4,19],"info":[345,15,35,16,16],"words":"12 new"}
+  M {"page":"viewsched","state":"clock","height":61,"width":376,"name":[15,291.1,9,69.9,20],"date":[90.9,252.9,12.5,32.2,15],"count":[15,326.5,35.3,34.5,15.5],"tag":[240.8,84.4,11,50.8,16],"cap":[297.6,15,9.5,63.4,19],"info":[345,15,35,16,16],"words":"clock"}
+  M {"page":"viewsched","state":"untouched","height":61,"width":376,"name":[15,302.3,9,58.8,20],"date":[79.8,264.1,12.5,32.2,15],"tag":[240.8,84.4,11,50.8,16],"cap":[297.6,15,9.5,63.4,19],"info":[345,15,35,16,16]}
+  M {"page":"viewsched","state":"working-draft-12-pending-dot","height":77,"width":376,"name":[15,286.7,9,74.3,20],"date":[95.3,248.5,12.5,32.2,15],"count":[15,276,43,85,16],"tag":[260.5,65.3,12,50.1,14],"cap":[316.7,15,9.5,44.3,19],"selector":[154,37,35,185,32],"info":[345,15,43,16,16],"words":"12 pending(dot)","line":24.4}
+  M {"page":"board","state":"withdrawn","height":51,"width":338,"count":[0,303.5,2.8,34.5,15.5],"tag":[0,287.2,31,50.8,16],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"publish":[232.6,0,27,105.4,24],"words":"clock"}
+  M {"page":"board","state":"published-nothing-waiting","height":48,"width":338,"count":[0,303.5,2.8,34.5,15.5],"tag":[0,287.9,30.5,50.1,14],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"unpublish":[56.1,208.6,27,73.3,21],"words":"clock"}
+  M {"page":"board","state":"12-pending-dot","height":51,"width":338,"count":[0,253,2.5,85,16],"tag":[0,287.9,32,50.1,14],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"unpublish":[56.1,208.6,28.5,73.3,21],"publish":[233.7,0,27,104.3,24],"words":"12 pending(dot)","line":20.4}
+  M {"page":"board","state":"12-new","height":51,"width":338,"count":[0,281.5,2.5,56.5,16],"tag":[0,287.2,31,50.8,16],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"publish":[232.6,0,27,105.4,24],"words":"12 new"}
+  M {"page":"board","state":"clock","height":51,"width":338,"count":[0,303.5,2.8,34.5,15.5],"tag":[0,287.2,31,50.8,16],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"publish":[232.6,0,27,105.4,24],"words":"clock"}
+  M {"page":"board","state":"untouched","height":51,"width":338,"tag":[0,287.2,31,50.8,16],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"publish":[232.6,0,27,105.4,24]}
+  M {"page":"editsched","state":"1-new","height":97,"width":376,"name":[15,302.3,9,58.8,21],"date":[79.8,264.1,13,32.2,15],"count":[15,310.8,39,50.3,16],"tag":[240.8,84.4,11.5,50.8,16],"cap":[297.6,15,10,63.4,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"publish":[255.6,15,64,105.4,23],"words":"1 new"}
+  M {"page":"viewsched","state":"1-new","height":61,"width":376,"name":[15,302.3,9,58.8,20],"date":[79.8,264.1,12.5,32.2,15],"count":[15,310.8,35,50.3,16],"tag":[240.8,84.4,11,50.8,16],"cap":[297.6,15,9.5,63.4,19],"info":[345,15,35,16,16],"words":"1 new"}
+  M {"page":"editsched","state":"12-pending","height":97,"width":376,"name":[15,286.7,9,74.3,21],"date":[95.3,248.5,13,32.2,15],"count":[15,285,39,76,16],"tag":[260.5,65.3,12.5,50.1,14],"cap":[316.7,15,10,44.3,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"unpublish":[96.4,206.4,65,73.3,21],"publish":[256.7,15,64,104.3,23],"words":"12 pending","line":24.4}
+  M {"page":"editsched","state":"seen-clock","height":97,"width":376,"name":[15,312.6,9,48.4,21],"date":[69.4,275.1,13,31.5,15],"count":[15,326.5,39.3,34.5,15.5],"tag":[240.8,84.4,11.5,50.8,16],"cap":[297.6,15,10,63.4,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"publish":[255.6,15,64,105.4,23],"words":"clock"}
+  M {"page":"board","state":"12-pending","height":51,"width":338,"count":[0,262,2.5,76,16],"tag":[0,287.9,32,50.1,14],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"unpublish":[56.1,208.6,28.5,73.3,21],"publish":[233.7,0,27,104.3,24],"words":"12 pending","line":20.4}
+  M {"page":"board","state":"signed-draft","height":51,"width":338,"count":[0,303.5,2.8,34.5,15.5],"tag":[0,287.2,31,50.8,16],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"publish":[246.4,0,27,91.6,24],"words":"clock"}
+  M {"page":"board","state":"signed-to-publish","height":51,"width":338,"count":[0,262,2.5,76,16],"tag":[0,287.9,32,50.1,14],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"unpublish":[56.1,208.6,28.5,73.3,21],"publish":[247.5,0,27,90.5,24],"words":"12 pending","line":20.4}
+  M {"page":"editsched","state":"signed-draft","height":97,"width":376,"name":[15,312.6,9,48.4,21],"date":[69.4,275.1,13,31.5,15],"count":[15,326.5,39.3,34.5,15.5],"tag":[240.8,84.4,11.5,50.8,16],"cap":[297.6,15,10,63.4,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"publish":[269.4,15,64,91.6,23],"words":"clock"}
+  M {"page":"editsched","state":"signed-to-publish","height":97,"width":376,"name":[15,286.7,9,74.3,21],"date":[95.3,248.5,13,32.2,15],"count":[15,285,39,76,16],"tag":[260.5,65.3,12.5,50.1,14],"cap":[316.7,15,10,44.3,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"unpublish":[96.4,206.4,65,73.3,21],"publish":[270.5,15,64,90.5,23],"words":"12 pending","line":24.4}
+  M {"page":"editsched","state":"look-original","height":68,"width":376,"name":[15,286.7,9,74.3,21],"date":[95.3,248.5,13,32.2,15],"count":[15,292.6,39,68.4,16],"tag":[260.5,65.3,12.5,50.1,14],"cap":[316.7,15,10,44.3,19],"selector":[257.1,37,36,81.9,22],"info":[345,15,39,16,16],"words":"12 pending"}
+  M {"page":"board","state":"look-original","height":41,"width":338,"tag":[0,287.9,27,50.1,14],"selector":[256.1,0,0,81.9,21]}
+  M {"page":"board","state":"published-AL1","height":48,"width":338,"count":[0,303.5,2.8,34.5,15.5],"tag":[0,306.9,30.5,31.1,14],"selector":[192.9,22,0,123.1,21],"info":[322,0,2.5,16,16],"unpublish":[37.1,227.6,27,73.3,21],"words":"clock","line":19}
+  M {"page":"editsched","state":"published-AL1","height":97,"width":376,"name":[15,286.7,9,74.3,21],"date":[95.3,248.5,13,32.2,15],"count":[15,326.5,39.3,34.5,15.5],"tag":[279.6,65.3,12.5,31.1,14],"cap":[316.7,15,10,44.3,19],"selector":[215.9,37,36,123.1,22],"info":[345,15,39,16,16],"templates":[15,285.6,64.5,75.4,22],"unpublish":[96.4,206.4,65,73.3,21],"words":"clock","line":23}
+  M {"page":"viewsched","state":"published-AL1","height":77,"width":376,"name":[15,286.7,9,74.3,20],"date":[95.3,248.5,12.5,32.2,15],"count":[15,326.5,43.3,34.5,15.5],"tag":[279.6,65.3,12,31.1,14],"cap":[316.7,15,9.5,44.3,19],"selector":[154,37,35,185,32],"info":[345,15,43,16,16],"words":"clock","line":23}
+errors 8-phone: []
+== scenario 9 on desktop (Chrome 159.0.8154.112)
+  ALL AVAIL stands on Friday, by Saber
+PASS  9-desktop  editsched: its cross closes it
+PASS  9-desktop  editsched: Escape closes it
+PASS  9-desktop  editsched: the top clock again closes it
+  a press elsewhere on editsched: window stays
+  (that press opened the Board: the window over it stays)
+PASS  9-desktop  editsched: ALL AVAIL opens beside it, both up
+PASS  9-desktop  editsched: Escape closes ALL AVAIL, the last opened, and leaves Changes
+PASS  9-desktop  editsched: a second Escape closes it
+PASS  9-desktop  editsched: ALL AVAIL alone
+PASS  9-desktop  editsched: Changes opened over ALL AVAIL
+PASS  9-desktop  editsched: its cross closes Changes alone
+PASS  9-desktop  editsched: ALL AVAIL closed
+PASS  9-desktop  editsched: day details open over it
+PASS  9-desktop  editsched: Escape closes the details, Changes stays
+PASS  9-desktop  editsched: Escape after the details closes it
+PASS  9-desktop  editsched: Traffic opens over it
+PASS  9-desktop  editsched: Escape closes Traffic, Changes stays
+PASS  9-desktop  editsched: its cross after Traffic closes it
+PASS  9-desktop  viewsched: its cross closes it
+PASS  9-desktop  viewsched: Escape closes it
+  a press elsewhere on viewsched: window stays
+PASS  9-desktop  viewsched: ALL AVAIL opens beside it, both up
+PASS  9-desktop  viewsched: Escape closes ALL AVAIL, the last opened, and leaves Changes
+PASS  9-desktop  viewsched: a second Escape closes it
+PASS  9-desktop  viewsched: ALL AVAIL alone
+PASS  9-desktop  viewsched: Changes opened over ALL AVAIL
+PASS  9-desktop  viewsched: its cross closes Changes alone
+PASS  9-desktop  viewsched: ALL AVAIL closed
+PASS  9-desktop  viewsched: day details open over it
+PASS  9-desktop  viewsched: Escape closes the details, Changes stays
+PASS  9-desktop  viewsched: Escape after the details closes it
+PASS  9-desktop  viewsched: Traffic opens over it
+PASS  9-desktop  viewsched: Escape closes Traffic, Changes stays
+PASS  9-desktop  viewsched: its cross after Traffic closes it
+PASS  9-desktop  board: its cross closes it
+PASS  9-desktop  board: Escape closes it
+PASS  9-desktop  board: the Board itself stays
+PASS  9-desktop  board: History again closes it
+  a press elsewhere on board: window stays
+PASS  9-desktop  board: ALL AVAIL opens beside it, both up
+PASS  9-desktop  board: Escape closes ALL AVAIL, the last opened, and leaves Changes
+PASS  9-desktop  board: a second Escape closes it
+PASS  9-desktop  board: ALL AVAIL alone
+PASS  9-desktop  board: Changes opened over ALL AVAIL
+PASS  9-desktop  board: its cross closes Changes alone
+PASS  9-desktop  board: ALL AVAIL closed
+PASS  9-desktop  board: day details open over it
+PASS  9-desktop  board: Escape closes the details, Changes stays
+PASS  9-desktop  board: Escape after the details closes it
+PASS  9-desktop  board: Traffic opens over it
+PASS  9-desktop  board: Escape closes Traffic, Changes stays
+PASS  9-desktop  board: its cross after Traffic closes it
+PASS  9-desktop  editsched: a change of page closes it
+PASS  9-desktop  editsched: and it does not come back
+PASS  9-desktop  editsched: a change to Inputs closes it
+PASS  9-desktop  editsched: a change of week closes it
+  the next week on editsched: - - - - - - -
+PASS  9-desktop  editsched: back on the week, the headings the same: - 1 pending clock 2 pending(dot) 2 new OG1 clock -
+PASS  9-desktop  viewsched: a change of page closes it
+PASS  9-desktop  viewsched: and it does not come back
+PASS  9-desktop  viewsched: a change to Inputs closes it
+PASS  9-desktop  viewsched: a change of week closes it
+  the next week on viewsched: - - - - - - -
+PASS  9-desktop  viewsched: back on the week, the headings the same: - clock clock clock 2 new OG1 clock -
+  RECORD the Board closed by Done with it open: window stays
+PASS  9-desktop  signing out with it open closes it
+PASS  9-desktop  the next person signs in to no window
+  AGREE s9 Ranger for ranger: {"view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:3 new OG2 Sat:1 new Sun:-","infoFri":"Draft — not yet published3 new","opensFri":"*New to you 3 | All changes 3","dots":"Tue,Thu,Fri,Sat","newFri":"*New to you 3 [\"• Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:00ALL AVAIL put on\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"• Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:00ALL AVAIL put on\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]"}
+  AGREE s9 Saber for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 22 | To go out 3","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:00ALL AVAIL put on\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+errors 9-desktop: []
+== scenario 9 on phone (WebKit 26.5)
+  ALL AVAIL stands on Friday, by Saber
+PASS  9-phone  editsched: its cross closes it
+PASS  9-phone  editsched: Escape closes it
+PASS  9-phone  editsched: the top clock again closes it
+  a press elsewhere on editsched: window stays
+  (that press opened the Board: the window over it stays)
+PASS  9-phone  editsched: ALL AVAIL opens beside it, both up
+PASS  9-phone  editsched: Escape closes ALL AVAIL, the last opened, and leaves Changes
+PASS  9-phone  editsched: a second Escape closes it
+PASS  9-phone  editsched: ALL AVAIL alone
+PASS  9-phone  editsched: Changes opened over ALL AVAIL
+PASS  9-phone  editsched: its cross closes Changes alone
+PASS  9-phone  editsched: ALL AVAIL closed
+PASS  9-phone  editsched: day details open over it
+PASS  9-phone  editsched: Escape closes the details, Changes stays
+PASS  9-phone  editsched: Escape after the details closes it
+PASS  9-phone  editsched: Traffic opens over it
+PASS  9-phone  editsched: Escape closes Traffic, Changes stays
+PASS  9-phone  editsched: its cross after Traffic closes it
+PASS  9-phone  viewsched: its cross closes it
+PASS  9-phone  viewsched: Escape closes it
+  a press elsewhere on viewsched: window stays
+PASS  9-phone  viewsched: ALL AVAIL opens beside it, both up
+PASS  9-phone  viewsched: Escape closes ALL AVAIL, the last opened, and leaves Changes
+PASS  9-phone  viewsched: a second Escape closes it
+PASS  9-phone  viewsched: ALL AVAIL alone
+PASS  9-phone  viewsched: Changes opened over ALL AVAIL
+PASS  9-phone  viewsched: its cross closes Changes alone
+PASS  9-phone  viewsched: ALL AVAIL closed
+PASS  9-phone  viewsched: day details open over it
+PASS  9-phone  viewsched: Escape closes the details, Changes stays
+PASS  9-phone  viewsched: Escape after the details closes it
+PASS  9-phone  viewsched: Traffic opens over it
+PASS  9-phone  viewsched: Escape closes Traffic, Changes stays
+PASS  9-phone  viewsched: its cross after Traffic closes it
+PASS  9-phone  board: its cross closes it
+PASS  9-phone  board: Escape closes it
+PASS  9-phone  board: the Board itself stays
+PASS  9-phone  board: History again closes it
+  a press elsewhere on board: window stays
+PASS  9-phone  board: ALL AVAIL opens beside it, both up
+PASS  9-phone  board: Escape closes ALL AVAIL, the last opened, and leaves Changes
+PASS  9-phone  board: a second Escape closes it
+PASS  9-phone  board: ALL AVAIL alone
+PASS  9-phone  board: Changes opened over ALL AVAIL
+PASS  9-phone  board: its cross closes Changes alone
+PASS  9-phone  board: ALL AVAIL closed
+PASS  9-phone  board: Traffic opens over it
+PASS  9-phone  board: Escape closes Traffic, Changes stays
+PASS  9-phone  board: its cross after Traffic closes it
+PASS  9-phone  editsched: a change of page closes it
+PASS  9-phone  editsched: and it does not come back
+PASS  9-phone  editsched: a change to Inputs closes it
+PASS  9-phone  editsched: a change of week closes it
+  the next week on editsched: - - - - - - -
+PASS  9-phone  editsched: back on the week, the headings the same: - 1 pending clock 2 pending(dot) 2 new OG1 clock -
+PASS  9-phone  viewsched: a change of page closes it
+PASS  9-phone  viewsched: and it does not come back
+PASS  9-phone  viewsched: a change to Inputs closes it
+PASS  9-phone  viewsched: a change of week closes it
+  the next week on viewsched: - - - - - - -
+PASS  9-phone  viewsched: back on the week, the headings the same: - clock clock clock 2 new OG1 clock -
+  RECORD the Board closed by Done with it open: window stays
+PASS  9-phone  signing out with it open closes it
+PASS  9-phone  the next person signs in to no window
+  AGREE s9 Ranger for ranger: {"view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:3 new OG2 Sat:1 new Sun:-","infoFri":"Draft — not yet published3 new","opensFri":"*New to you 3 | All changes 3","dots":"Tue,Thu,Fri,Sat","newFri":"*New to you 3 [\"• Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:00ALL AVAIL put on\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"• Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:00ALL AVAIL put on\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]"}
+  AGREE s9 Saber for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 22 | To go out 3","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:00ALL AVAIL put on\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+errors 9-phone: []
