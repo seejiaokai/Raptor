@@ -20,6 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/serene-vaughan-8e6637 -->
+### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished 25 Dec 26, its records live on his "merge live" of that day (pull request 1066) — verify before use
+- **State:** done. A helper type that starts at 53,000 tokens, not 96,000, was tried on one real build beside the usual one: 3% dearer, and one small fault the other lacked. Dropped; its file is not in the project or in his personal Claude folder. All of it: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.
+- **Left by it:** a written fix for [BOARD-COUNT-HELD], on `claude/board-count-held-591` and `claude/count-in-place-591`, neither checked nor merged; the item says which part of each to take.
+- **Rulings:** none; his one-off yeses are in the plan · **Limit raised (D3601):** the backlog 4168 to 4171, three lines added to two open items · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 594 (check the titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/peaceful-bose-1ec8c8 -->
 ### CHAT 586: THE LOOSE COPIES AT THE TOP OF D ([COPY-CLEANUP-STEPS]): cleared; the guide step and the guard built and read by two, wait for his "merge live" — written 25 Dec 26 — verify before use
 - **State:** no app change, nothing on screen. Pull request 1063. The reads: `raptor-port/docs/superpowers/briefs/2026-12-25-copy-place-guard-reads.md`. What was deleted, what was saved and what is left of the item: the backlog item. `D:/r500-design` and `D:/r517-d2` stay till pull request 1021 is live.
