@@ -1349,7 +1349,7 @@ export function BidPicker({
                   cards only (bidpicker.css .po-del); the app-wide reddish .abtn.danger is left as it is elsewhere */}
               <button type="button" className="abtn po-del" data-testid="po-delete-go"
                 onClick={() => { setDelArmed(false); if (postingDim(personId, 'out', poDate, 'delete') || !flushWords()) return; const why = onPostOut(poDate, 'delete'); setPostErr(why || '') }}>Delete</button>
-              <button type="button" className="abtn primary" data-testid="po-delete-cancel" autoFocus onClick={() => setDelArmed(false)}>Cancel</button>
+              <button type="button" className="abtn primary" data-testid="po-delete-cancel" onClick={() => setDelArmed(false)}>Cancel</button>
             </AskCard>
           )}
           {/* a refusal's reason under the button (as drawn, s4-*-error) */}
@@ -1729,7 +1729,7 @@ export function PostOutSheet({
               (his D2732 Q4, D332; "now?" too by his D2744, 26 Nov 26); Cancel stays the blue main button */}
           <button type="button" className="abtn po-del" data-testid="postout-delete-go"
             onClick={() => { const at = shownFrom; setDelArm(false); setAskDate(null); setErr(onChange(at, 'delete') || '') }}>Delete</button>
-          <button type="button" className="abtn primary" data-testid="postout-delete-cancel" autoFocus
+          <button type="button" className="abtn primary" data-testid="postout-delete-cancel"
             onClick={() => { setDelArm(false); setAskDate(null) }}>Cancel</button>
         </AskCard>
       )}

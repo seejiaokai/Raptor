@@ -45,6 +45,7 @@ import { clickedOutside } from './outside'
 import { useSheet } from './sheetfocus'
 import { AskCard, eatAnswerTwin, useQuestion } from './AskCard'
 import { discardStanding } from './discard'
+import { backToHisBox } from './DiscardCard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
 import { staysRejected, rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
@@ -293,7 +294,13 @@ export function InputEditor() {
   /* …and it is a question card like every other (ui/AskCard.tsx useQuestion): a press off it (his D3225) and Escape are its
      "Keep editing", Tab stays on its two answers, and the text-undo keys are held behind it (G1-fix3 item 6) */
   const escCard = useRef<HTMLDivElement>(null)
-  useQuestion(escCard, () => setEscAsk(false), escAsk && !swap)
+  /* KEEP EDITING, HERE AND AT THE SWAP'S QUESTION, IS "DISCARD WHAT YOU TYPED?"'S OWN (DiscardCard.tsx backToHisBox; his D3413 142 A): the box he
+     typed in brought back into sight, the window in front, the keys in it. By its button, by Escape and by a press off the card alike. A
+     question that steps down for another, or because nothing is unsaved any more, is no answer of his: it only goes */
+  const hisForm = () => box.current?.closest<HTMLElement>('.floatwin') ?? pop.current
+  const keepX = () => { backToHisBox([hisForm()], null); setEscAsk(false) }
+  const keepSwap = () => { backToHisBox([hisForm()], swapAt.current); setSwap(null) }
+  useQuestion(escCard, keepX, escAsk && !swap)
   const swapOk = useRef(false)
   /* THE QUESTION IS ABOUT AN INPUT OF THE SQUADRON IT WAS ASKED ON, AND GOES WITH A PICK (the night of 24 Nov 26, the
      re-walk's C1; his D2323 — ui/msq-pick-swap-question.test.tsx). Left up across a pick, its "Discard and open" took up
@@ -1517,7 +1524,7 @@ export function InputEditor() {
               <AskCard at={outBtn.current} onCancel={() => setTakeOut(false)} testid="inped-takeout-ask" label="Take yourself out?"
                 question={<>Take yourself out of this input? It stays for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl.filter(p => !isMe(p))) : `the other ${recPpl.length - 1 === 1 ? 'person' : `${recPpl.length - 1} people`}`}.</>}>
                 <button type="button" className="abtn danger" data-testid="inped-takeout-yes" onClick={takeMeOut}>Take me out</button>
-                <button type="button" className="abtn primary" data-testid="inped-takeout-no" autoFocus onClick={() => setTakeOut(false)}>Stay in</button>
+                <button type="button" className="abtn primary" data-testid="inped-takeout-no" onClick={() => setTakeOut(false)}>Stay in</button>
               </AskCard>
             )}
           </div>
@@ -1526,7 +1533,7 @@ export function InputEditor() {
           <AskCard at={delBtn.current} onCancel={() => setDelAll(false)} testid="inped-delall" label="Delete for everyone?"
             question={<>Delete this input for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl) : `all ${recPpl.length} people`}?</>}>
             <button type="button" className="abtn danger" data-testid="inped-delall-yes" onClick={delEntry}>Delete</button>
-            <button type="button" className="abtn primary" data-testid="inped-delall-no" autoFocus onClick={() => setDelAll(false)}>Keep</button>
+            <button type="button" className="abtn primary" data-testid="inped-delall-no" onClick={() => setDelAll(false)}>Keep</button>
           </AskCard>
         )}
         <div className="airpop-foot">
@@ -1666,7 +1673,7 @@ export function InputEditor() {
         <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
         <span className="inped-xask-btns">
           <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={() => { eatAnswerTwin(); close() }}>Discard and close</button>
-          <button type="button" className="abtn primary" data-testid="inped-escask-stay" autoFocus onClick={() => { eatAnswerTwin(); setEscAsk(false) }}>Keep editing</button>
+          <button type="button" className="abtn primary" data-testid="inped-escask-stay" onClick={() => { eatAnswerTwin(); keepX() }}>Keep editing</button>
         </span>
       </div>
     </div>
@@ -1680,11 +1687,11 @@ export function InputEditor() {
         {swap && (
           /* it hangs from what was pressed on the page behind, over every window (portal): on a phone the opened day stands
              in front of this window, and the card must show at the card tapped there (D1627) */
-          <AskCard at={swapAt.current} portal onCancel={() => setSwap(null)} testid="inped-swap" label="Unsaved changes"
+          <AskCard at={swapAt.current} portal onCancel={keepSwap} testid="inped-swap" label="Unsaved changes"
             question={<>This input has unsaved changes. Open {swap._new ? 'a new input' : `${inputWho(swap) || 'the other'}’s input`} and lose them?</>}>
             <button type="button" className="abtn danger" data-testid="inped-swap-go"
               onClick={() => { eatAnswerTwin(); if (swapOn.current !== pageSqn) { setSwap(null); return } const to = swap._new ? swap : (INPUTS.find((x: any) => x.iid === swap.iid) || null); swapOk.current = true; setSwap(null); setInpEdit(to); notify() }}>Discard and open</button>
-            <button type="button" className="abtn primary" data-testid="inped-swap-stay" autoFocus onClick={() => { eatAnswerTwin(); setSwap(null) }}>Keep editing</button>
+            <button type="button" className="abtn primary" data-testid="inped-swap-stay" onClick={() => { eatAnswerTwin(); keepSwap() }}>Keep editing</button>
           </AskCard>
         )}
         {xCard}
