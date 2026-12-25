@@ -2,7 +2,7 @@
 
 Commit ce5d65f56274edad04dd98f0be21735156f18c30, bundle index-CW4p9e2k.js. The app shows Monday, Jul 13 · Today. Chrome 159.0.8154.112 at 1229; WebKit 26.5 at 402. thinking=high. 25 Dec 26, 12:49 to 13:09 UTC.
 
-**No FAIL in the app.** Hunter acts, Saber looks after a reload. Each check compares View-only Sched, Edit Schedule, the Board, ⓘ, the top clock, "New to you" with its lines, and the day dots. Pictures: `pics/<run>/`; d = desktop, p1 = phone.
+**No FAIL in the app.** Hunter acts, Saber looks after a reload. Compared: View-only Sched, Edit Schedule, the Board, ⓘ, the top clock, "New to you" with its lines, and the day dots. Pictures: `pics/<run>/`; d = desktop, p1 = phone.
 
 ## Adds nothing, its line under "Everything" only
 
@@ -42,11 +42,11 @@ Every number pressed opened a list with something in it.
 - An approval put back to waiting by hand reads 2, as D4571 says; by Undo, 0 (d6).
 - A plan made, then Plan A chosen again: 1 (d3).
 - Other ticks (d3): IMC 0, SXO 1, SANS 1. SC DAY off reads 2: it takes SC NIGHT off too.
-- A clock without a number can open an empty "Affects schedule" list; it says so and offers "Show everything".
+- A clock without a number can open an empty "Affects schedule" list, offering "Show everything".
 
 ## My scripts' mistakes, not the app's
 
-Two FAILs in d2 searched for "Anvil", who had also signed the day; right in d4. Two stops in d3 looked for an answered bid after a reload; walked in d5.
+Two FAILs in d2 matched "Anvil", who had signed the day; right in d4. Two stops in d3, walked in d5.
 
 ## NOT DONE
 
