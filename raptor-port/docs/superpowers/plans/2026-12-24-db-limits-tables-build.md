@@ -237,6 +237,11 @@ for i in 0 1 2 3 4 5; do node --import file:///D:/raptor-work/497/host/hook.mjs 
 - **`STOPPED EXISTS` after a removal that ended `DONE`.** Its last note says whether something might still come ("sent without a clear answer", "on record, and not there") or stood there already ("there, and not ours"). The same look. Ours is deleted by hand (steps 5 to 7), because its journal is closed; then `tables make`. Another's: its maker takes it away; until then no `tables make`.
 - **Microsoft keeps refusing a delete, or the program cannot run.** Only what is ours: the thing's own id (steps 3 and 4) must be among that step's `ids`. One in `byName`, or one not on record whose step has a sending `open`, goes only if its look says it is ours. Anything else stays. Then steps 5 to 7. Step 8 only when the program runs again; until then the journal stays open, and `bind` and `signin` stay shut.
 - Nobody makes anything under these names by hand while the journal is open (the agent's reading, in D4542).
+- **Before the first `tables make`: the harmless look (the agent's rule).** The agent has him open two addresses, typed as in step 3, in the private window of step 1, signed in as the test admin. They only read; **not tried**. `<url>` is here the database's address in the test's private file, because no journal stands yet.
+  1. `<url>/api/data/v9.2/publishers?$select=uniquename,customizationprefix`: every row must show `customizationprefix`.
+  2. `<url>/api/data/v9.2/EntityDefinitions(LogicalName='account')/Attributes/Microsoft.Dynamics.CRM.StringAttributeMetadata?$select=LogicalName,MaxLength,AutoNumberFormat`: every row must show `MaxLength` and `AutoNumberFormat`.
+
+  `null` or empty counts as shown. If one row does not show it, no tables word is typed: back to the agent, and the check is corrected first. It costs one sign-in on Microsoft's page and a few minutes (a guess), and saves him the one that a `tables make` ending in `FORM` would cost.
 
 **The steps.** He clicks, and the agent names each page (the agent's reading). Nothing of this was tried: it is what Microsoft's pages said on 25 Dec 26. They are on learn.microsoft.com, under `/en-us/power-apps/maker/data-platform/` unless given otherwise.
 1. Open make.powerapps.com in a private window (the agent's advice, so that his work account stays out of it) and sign in as the test admin. The environment named at the top must be the test one.
@@ -263,6 +268,7 @@ The agent who types the words puts all of it to him, in these plain words. `tabl
 6. He was told he could clear up to five things by hand. For the name tag we know no way, so it may stay. While it stays, the accounts' sign-ins and any new making stay shut, and it comes back to him. Deleting by hand cannot be undone.
 7. If a run ends with no line, nobody types a tables word until the agent has looked. The screen can stay silent for 10 minutes or more; he leaves the window open.
 8. From the first `tables make` until a removal has ended `DONE`, also while no table stands yet, he makes nothing under their names; and (the agent's advice) he adds no link, column or form to them.
+9. Before the first `tables make` he opens two addresses, signed in as the test admin. They only read, and nobody has tried them. They show whether Microsoft's answers hold two things that the program must be told. If not, the program is corrected before he types anything. One sign-in on Microsoft's page and a few minutes ("By hand", the harmless look).
 
 **True first:** his three accounts are checked; all four readers, Astra itself in its own two seats, have read this program, and Astra has read that check (D4531, D4537); every smaller fault left has been shown to him and rechecked (D4310). **No reason to wait, only a reminder:** he extends the test environment, once, from about 31 Dec, or it ends about 7 Jan.
 
@@ -353,3 +359,21 @@ The findings: `D:/raptor-work/592/reads/astra-b40fcbb6ad/tables/out/astra1.md`, 
 **The alarm test.** In every green run before, nothing had got past the built stop, so its claim had never been tried. Made on purpose, the race takes files out past the old stop; the built stop gets them too, in every run, and its hold (D4382) refuses them: nothing leaves. The browser never announces those files, so the alarm that listens would not hear them: with the hold taken away in a scratch copy, up to 20 files left and the run said `DONE`. So the hold alone keeps them in. The alarm's own claim is now tried in six runs with a file that the browser announces and that is let past the stop: it trips every time.
 
 **How it was tried:** 6,000 fresh histories (seeds 530001 to 536000), 0 wrong; the same on the program before, under today's judge: 7 times something built on another's thing, 5 times `DONE` on one, and in about 30 of 100 it had not looked just before. 27 parts taken out one at a time, each seen red (`D:/raptor-work/592/tables-astra/cuts.mjs`). Nothing was tried on Microsoft's side.
+
+## The reader of that cure (chat 592, 25 Dec 26)
+
+The findings: `D:/raptor-work/592/reads/tables-astra-fix/report.md`, no serious one: three smaller, one for judgment, four paper lines. Program: `limits-live.mjs` and `limits-shapes.mjs`. The safety stop's files are byte for byte as they were, and no approved entry changed. What is ours, `shown` and `removing` are unchanged.
+1. **A column under the refused running number is left out of the comparison** (1): told, left, and the making ends `DONE`. One taken by its name, after an earlier sending, is compared as before.
+2. **What an answer leaves out is "not known" in the other lists too** (2): a table's ownership and set name, a column's kind, a link's tables, column and delete rule.
+3. **The run's note says what was not known** (3), each word once: "publisher prefix not known"; and of the comparison "ownership", "set name", "kind", "link", "length", "format", "range", "behaviour", and "text columns", "long columns", "whole columns" or "date columns" (that list has a row without a name, or does not hold a column of ours once), each with "not known". All that are met in one run, so that he does not sign in for each. It is the run's own note, because the words of the window's note stand in the safety stop. A list that did not come whole, or has a row without its id or name, has no word.
+4. **"Gone" only after two readings in a row** (4), some 15 seconds apart. The wait of 10 minutes is as it was. A removal still goes by one reading: if that one lacks the name tag by a slip, it ends `DONE` with the name tag still there, its note saying "on record, and not there 1". Not changed here.
+5. **By hand, new:** the harmless look before the first `tables make`; point 9 of the list for him.
+
+**Tests.** New in `limits-tables-ours`: O32 (1), O33 (2), O34 (3), O35 (4: every reading of the first list, every fourth of the second); in `limits-tables` two of T6. Each is red on the program before, for its own reason. In the histories one reading in 50 of a making now lacks what is on record; the judge asks of "gone" two readings in a row; U2 takes that out too.
+
+| Standing test | Said | Says now, and why |
+|---|---|---|
+| O29 | `FORM`, and no word of it in the note | the same, and the one fixed word: point 3 |
+| U1, U2 | "gone" is true if the last reading lacked the name | only if the one before it, 15 seconds earlier or more, lacked it too: point 4 |
+
+**How it was tried:** 6,000 fresh histories (seeds 630001 to 636000), 0 wrong; under the same judge the program before said "gone" after one reading in 128 of the first 1,000. 24 parts taken out one at a time, each seen red (`D:/raptor-work/592/tables-astra2/cuts.mjs`). Nothing was tried on Microsoft's side.
