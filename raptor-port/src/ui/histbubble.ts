@@ -10,6 +10,7 @@ import { inpById, inpLabel, idsOf, listedUnavail } from '../engine/inputs'
 import type { ELogRow } from '../engine/editlog'
 import { HISTMODE, SBDAY, esc } from '../state/view'
 import { screenBox } from './kbscroll'
+import { cxWords, isCx } from './changesmodel'
 
 /* THE HISTORY BUBBLE (owner, 11 Aug 26) — with History on, one detail tells
    you what it was, who changed it and when.
@@ -352,7 +353,11 @@ function sentenceOf(r: ELogRow): string {
   if (r.sub && r.fld !== 'mission-role') for (const lead of [`Leave War · ${csOf(r.sub)} · `, `${csOf(r.sub)} · `]) if (lbl.startsWith(lead)) return lbl.slice(lead.length)
   return lbl
 }
+/* A ROW CANCELLED OR RESTORED (D4572): its line carries the row's name and what happened. The bubble's head names the row, so
+   the line under it says what happened alone, "CX DUE WX" */
+const nameOf = (r: ELogRow): string => isCx(r) ? r.lbl.slice(0, -cxWords(r).length).replace(/ · $/, '').trim() : r.lbl
 function chgHTML(r: ELogRow) {
+  if (isCx(r)) return esc(cxWords(r))
   if (!r.from && !r.to) return esc(sentenceOf(r))
   /* a person is said by his live callsign (the log keeps his id — Fable F4, 28 Sep 26) */
   const from = elogVal(r, 'from'), to = elogVal(r, 'to')
@@ -390,7 +395,7 @@ function paint(all: ELogRow[]) {
   const at = anchor ? iuParts(keyOf(anchor)) : null, iid = at ? at.iid : ''
   const inp: any = iid ? inpById(iid) : null
   const whose = inp ? (at && at.person ? csOf(at.person) : idsOf(inp).map(csOf).join(', ')) : ''
-  b.innerHTML = `<div class="hb-what">${esc(inp ? `${whose} · ${inpLabel(inp)}` : row.lbl)}</div>`
+  b.innerHTML = `<div class="hb-what">${esc(inp ? `${whose} · ${inpLabel(inp)}` : nameOf(row))}</div>`
     + `<ol class="hb-all">` + rows.map(r =>
       `<li><span class="hb-chg">${chgHTML(r)}</span>`
       + `<span class="hb-who">${esc(elogWho(r))} · ${esc(elogWhen(r.t))}</span></li>`).join('') + `</ol>`

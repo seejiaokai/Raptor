@@ -208,8 +208,8 @@ function roleItem(date: string, r: ELogRow): Item {
 /* A CANCEL'S OR A RESTORE'S LINE (his answer 6 of 25 Dec 26, in place of D346 (1); ui/board.ts cxCommit): what happened, the
    line's own words after the row's name — "CX DUE WX", "Restored". '' for any other line, and for a cancel written before
    that day, which has no key and goes on reading "CX DUE WX — this line" under "The day" */
-const isCx = (r: ELogRow) => !!r.key && !!r.pl?.startsWith('cx:')
-const cxWords = (r: ELogRow) => (!isCx(r) ? '' : r.pv?.[1] ? cxText({ cxr: r.pv[1].slice('cx:'.length) }) : 'Restored')
+export const isCx = (r: ELogRow) => !!r.key && !!r.pl?.startsWith('cx:')
+export const cxWords = (r: ELogRow) => (!isCx(r) ? '' : r.pv?.[1] ? cxText({ cxr: r.pv[1].slice('cx:'.length) }) : 'Restored')
 
 export function itemOf(r: ELogRow, day?: string | null): Item {
   const date = day || r.date || ''
@@ -573,8 +573,10 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    · NO SIGN-OFF COUNTS (D4192): signed, cleared by hand or by a change to the schedule, signed again by another;
    · PUBLISHING ADDS NOTHING (D4296): the Original or an amendment, whoever puts it out, nor its Undo and Redo;
    · AN INPUTS CALENDAR NOTE, AN INPUT'S DOCUMENTS, ITS LATE MARK AND A DAY TITLE ADD NOTHING (D4296), nor their Undo and
-     Redo. Your own document or LATE mark still shows you knew the input was there (D3954: `observed`, below), so those two
-     are read with the rest and left out of the answer alone;
+     Redo. Your own document or LATE mark still shows you knew the input was there, so someone else deleting it later is
+     new (D3954: `observed`, below): those two are read with the rest and left out of the answer alone;
+   · AN ITEM SOMEONE ELSE ADDED STAYS "1 NEW" UNTIL YOU MARK IT SEEN, whatever you change on it yourself, an input as a row
+     (D4571);
    · NOR DOES A CHANGE NO SCHEDULE SHOWS (D4195, his answer 5 of 25 Dec 26): NEVER_NEW, below, names the kinds. Every other
      kind counts;
    · A WITHDRAWAL THAT STANDS COUNTS 1 (D4292): issueNews, below.
@@ -667,8 +669,9 @@ type Place = {
 }
 /* one change of one place, kept by its step so an Undo can play it back and a Redo forward */
 type Op = { place: Place; fwd: (cur: string) => string; back: (cur: string) => string; spanRow?: ELogRow }
-/* `rows` — the lines behind it; `gone` — on a row that has gone, whose removal alone is news */
-type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; rows: ELogRow[]; coveredByRow?: boolean; gone?: boolean }
+/* `rows` — the lines behind it; `gone` — on a row that has gone, whose removal alone is news; `filedFor` — on an input there
+   or gone: who it named before anyone was put in or taken out (absent, everyone in it) */
+type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; rows: ELogRow[]; coveredByRow?: boolean; gone?: boolean; filedFor?: Set<string> }
 // A11 (D3466): replacing the entire day need not write any of its individual cells.
 // Legacy positional rows have no durable identity after a reorder. Only resolve anchored rows.
 function liveCell(p: Place): string {
@@ -727,7 +730,8 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   for (const r of ELOG.rows) {
     const dates = wk.filter(d => rowTouches(r, d))
     // C2: the input can leave even this week, change there, then return.
-    const input = inputDetail(r)
+    // An input filed or deleted is read whatever its day, for the same reason: you may have moved it here yourself (D4571).
+    const input = inputDetail(r) ?? (r.iid && r.pl === 'inp:' + r.iid ? r.pl : undefined)
     if (!dates.length && !input && !r.rv) continue
     const known = !isNew(r)
     /* AN UNDO'S OR A REDO'S LINE: its steps' changes played back, or forward again, as this line's own */
@@ -789,7 +793,7 @@ function newPlaces(isNew: IsNew): NewPlace[] {
           if (before !== after) write('inp:' + r.iid, before ? '1' : '', after ? '1' : '')
         } else if (rejection) {
           write('inp:' + r.iid, from === 'r' ? '' : '1', to === 'r' ? '' : '1')
-        } else if (!input) {
+        } else if (!input || r.pl === input) {
           for (const pl of r.pl.startsWith('row:') ? r.pl.split('|') : [r.pl]) write(pl, from, to)
         }
       }
@@ -807,6 +811,8 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   // for a row only once that row has gone: one that stands, and that you never marked, stays the one new
   // thing it was, covering its cells, however much you do on it yourself (D4569, D4297, D4130; his
   // answer 1 of 25 Dec 26 — "1 new" jumped to 4 as she cancelled the item someone else had just filled in).
+  // An input the same (D4571): its presence on a day is settled by your own edit, but the input ITSELF, `inp:<id>` with no
+  // date, is known only by its own filing line, and is counted on each day it now stands on, wherever you moved it.
   const observed = new Map<string, number>()
   const parents = (p: Place) => owners(p).map(id => p.date + '|row:' + id)
   const parentId = (p: Place) => p.key.startsWith('row:')
@@ -820,7 +826,7 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     // A later save on Tuesday says nothing about what was known on Thursday.
     for (const { row: r, known } of p.evs) {
       if (!known) continue
-      if (p.input && !r.rv) for (const date of wk) {
+      if (p.input && p.key !== p.input && !r.rv) for (const date of wk) {
         if (!rowTouches({ date: r.date, end: r.end, days: r.days }, date)) continue
         const id = date + '|' + p.input
         observed.set(id, Math.max(r.seq, observed.get(id) || 0))
@@ -894,10 +900,22 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     const ups = parents(x.p), rowless = x.p.kind === 'role' && !!x.p.date && !present(x.p.date, x.p.key)
     x.gone = rowless || ups.some(id => goneRows.has(id))
     x.coveredByRow = rowless || ups.some(id => covered.has(id))
+    const people = isInput(x.p) && places.get(x.p.key + ':people')
+    if (people) x.filedFor = new Set(idList(people.first))
   }
   return out
 }
 const placeOn = (x: NewPlace, d: string) => x.p.date === d
+/* an input itself, there or gone — not one of its details */
+const isInput = (p: Place) => p.kind === 'pl' && /^inp:[^:]+$/.test(p.key)
+/* a membership as its line keeps it; none for an older or incomplete one */
+function idList(value: string): string[] {
+  try {
+    const ids: unknown = JSON.parse(value)
+    if (Array.isArray(ids) && ids.every(id => typeof id === 'string')) return ids
+  } catch { /* an older line */ }
+  return []
+}
 
 // A8 (D736): compare the two memberships, however many adds, removals and replacements came between.
 function membership(x: Pick<NewPlace, 'p' | 'from' | 'to'>) {
@@ -905,14 +923,7 @@ function membership(x: Pick<NewPlace, 'p' | 'from' | 'to'>) {
   // so the count and the puck tag both read one membership difference.
   const match = /^inp:[^:]+:(?:people|p:(.+))$/.exec(x.p.key)
   if (!match) return null
-  const read = (value: string): string[] => {
-    if (match[1]) return value ? [match[1]] : []
-    try {
-      const ids: unknown = JSON.parse(value)
-      if (Array.isArray(ids) && ids.every(id => typeof id === 'string')) return ids
-    } catch { /* older or incomplete line */ }
-    return []
-  }
+  const read = (value: string): string[] => match[1] ? (value ? [match[1]] : []) : idList(value)
   const a = read(x.from), b = read(x.to)
   const before = new Set(a), after = new Set(b)
   return { off: a.filter(id => !after.has(id)), on: b.filter(id => !before.has(id)), sole: a.length === 1 && b.length === 1 }
@@ -923,7 +934,7 @@ function membership(x: Pick<NewPlace, 'p' | 'from' | 'to'>) {
 function unitsOf(set: NewPlace[]): number {
   const places = new Map<string, { date: string | null; list: boolean; before: string[]; after: string[] }>()
   const inputs = new Set<string>(), lines = new Set<string>(), members = new Set<string>()
-  const filed = new Set(set.filter(x => x.p.kind === 'pl' && /^inp:[^:]+$/.test(x.p.key)).map(x => x.p.key))
+  const filed = new Set(set.filter(x => isInput(x.p)).map(x => x.p.key))
   const people = (p: Place, key: string, list: boolean, before: string[], after: string[]) => {
     const id = p.date + '|' + key
     const group = places.get(id) || { date: p.date, list, before: [], after: [] }
@@ -991,18 +1002,19 @@ function freshOf(isNew: IsNew): Fresh {
   for (const d of wk) byDay[d] = unitsOf(counted.filter(x => placeOn(x, d))) + (taken.has(d) ? 1 : 0)
   // A11, A26 (D172, D4569): the tag follows the new person onto the actual cell on today's row.
   const og: Fresh['og'] = new Map()
-  for (const { p, to, from } of np) {
+  for (const { p, to, from, filedFor } of np) {
     const date = p.date
     if (!date || !to) continue
     if (p.kind === 'key' && isPersonKey(p.key) && p.cur === to) og.set(p.key, { date, person: to })
     if (p.kind !== 'pl') continue
     const change = membership({ p, from, to })
-    if (!change && !/^inp:[^:]+$/.test(p.key)) continue
+    if (!change && !isInput(p)) continue
     const iid = (p.input ?? p.key).slice(4)
     const di = wk.indexOf(date)
     const ri = DAYS[di]?.ground?.findIndex((row: { src?: string; kept?: boolean }) => !row.kept && row.src === iid) ?? -1
     if (ri < 0) continue
-    const added = change ? new Set(change.on) : null
+    // (someone you put in yourself on an input still new to you wears none — D4569)
+    const added = change ? new Set(change.on) : filedFor
     for (const { key, id } of rowPlaces(`g:${di}.${ri}`)) {
       if (!added || added.has(id)) og.set(ridKey(key, DAYS), { date, person: id })
     }

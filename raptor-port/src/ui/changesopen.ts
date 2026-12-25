@@ -19,10 +19,9 @@ import { forward, gone } from './winorder'
    One question decides: is anything there new to the person looking? It is asked of the very number the heading, its gold
    dot and the top clock show, never counted again here, so a door cannot disagree with what it says; a number that cannot
    be worked out reads as nothing new.
-   THE NUMBER ALONE IS NOT ENOUGH: the window's own list must hold a new line too (the read of 25 Dec 26). An input's unseen
-   change is counted on every day the input now covers, and listed there only while its man is this squadron's that day; his
-   posting left "1 new", or a dot, on a line the list leaves out, and the press opened "Nothing new to you". The door then goes
-   where it goes with nothing new. The number itself is not touched here.
+   The window's own list is asked too (the read of 25 Dec 26). It lists every line behind the number, one the day alone would
+   leave out among them (ui/changesmodel.ts linesFor, D4571), so the two agree; the second question only makes sure that no
+   press can ever open "Nothing new to you".
    A day's own clock never asks: it stands where no count does, and beside the issued
    face, which counts nothing, the working copy may well hold something new. */
 export type ChgDoor = 'new' | 'pending' | 'history' | 'board' | 'top'

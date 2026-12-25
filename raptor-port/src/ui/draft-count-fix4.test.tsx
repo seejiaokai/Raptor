@@ -289,7 +289,7 @@ describe('D3 D4569 — a known save keeps the input on that day in your history'
     await file('hunter')
     as('saber')
     await save({ remarks: 'Room 1' })
-    expect(chgDayNew(3)).toBe(0)
+    expect(chgDayNew(3), 'his filing, which she never marked (D4571)').toBe(1)
     as('hunter')
     await save({ start: '2026-07-14' })
     as('saber')
@@ -354,7 +354,7 @@ describe('D3 D4569 — a known save keeps the input on that day in your history'
       expect(chgDayNew(3)).toBe(1)
       await edit(detail === 'time' ? { sTime: '09:20' } : detail === 'title' ? { title: 'Second' } : {}, [PID.ranger])
       expect(chgDayNew(3)).toBe(1)
-      expect(chgDayNew(1)).toBe(0)
+      expect(chgDayNew(1), 'on Tuesday his filing is still new to her: she never marked it (D4571)').toBe(start === '2026-07-14' ? 1 : 0)
     })
   }
 })

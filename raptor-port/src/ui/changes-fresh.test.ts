@@ -426,12 +426,13 @@ describe('D4296 — a calendar note, an input\'s documents, its LATE mark and ol
       row({ sect: 'abs', sub: 'bane', lbl: 'Leave War · Ranger · FO 14 Jul: OIL award given · 1 day' }))
     expect([fresh(), weekNew(isNew), news().length, linesFor([TUE], isNew).length]).toEqual([0, 0, 0, 3])
   })
-  /* THE TRAP: leaving these lines out of the answer must not lose what they prove. True before the change and after */
+  /* THE TRAP: leaving these lines out of the answer must not lose what they prove, once the input has gone */
   describe.each([['document', docs], ['LATE mark', late]] as const)('your own %s shows you knew the input was there (D3954)', (_n, own) => {
     const his = { who: 'Saber', pid: ME }
-    it('…so its filing, which you never marked seen, is settled', () => {
+    it('…yet its filing stays "1 new" until you mark it seen (D4571)', () => {
       put(filed()); expect(fresh()).toBe(1)
-      put(own(his)); expect(fresh()).toBe(0)
+      put(own(his)); expect([fresh(), news().map(l => l.title)]).toEqual([1, ['Ranger · Dentist added · 14 Jul']])
+      markAll(); expect(fresh()).toBe(0)
     })
     it('…and someone else deleting it later is "1 new", the deletion NEW', () => {
       put(filed(), own(his), gone())

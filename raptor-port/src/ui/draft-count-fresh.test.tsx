@@ -29,7 +29,7 @@ import { routeClick } from './interactions'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { DayPop } from './Modals'
 import { setDayPop } from './pops'
-import { INPUTS } from '../engine/inputs'
+import { INPUTS, idsOf } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
 import { setPage, setBoardDay, setLateOff, VWORK, DPREV, toggleWarnOff, setHistMode } from '../state/view'
 import { isNewToMe, markSeen } from '../state/changes'
@@ -71,13 +71,13 @@ const press = (data: Record<string, string>) => { const b = document.createEleme
 const settle = async () => { await Promise.resolve(); await Promise.resolve() }
 /* what the window lists as NEW on a day, for whoever is signed in */
 const news = (di = FRI) => linesFor([weekDates(CURWEEK)[di]!]).filter(l => l.fresh)
-/* the day's "N new" for whoever is signed in — and, each time it is read, the invariant: a day reads new only where a
-   line on it is new to you and "New to you" lists one; one that reads nothing lists nothing (D4296, his answer 4 of 25 Dec 26) */
+/* the day's "N new" for whoever is signed in — and, each time it is read, the invariant: a day reads new only where
+   "New to you" lists a line, each of them new to you (an input you moved brings its filing to its new day, D4571); one that reads nothing lists nothing (D4296, his answer 4 of 25 Dec 26) */
 const fresh = (di = FRI): number => {
   const wk = weekDates(CURWEEK)
   wk.forEach((d, i) => {
     if (chgDayNew(i) > 0) {
-      expect(ELOG.rows.some(r => rowTouches(r, d) && isNewToMe(r)), `${d} reads new, so a line on it is new to you`).toBe(true)
+      expect(news(i).every(l => l.rows.some(r => isNewToMe(r))), `${d} reads new, and every line it lists as NEW is new to you`).toBe(true)
       expect(news(i).length, `${d} reads new, so "New to you" is not empty`).toBeGreaterThan(0)
     } else expect(news(i).map(l => l.title), `${d} reads nothing new`).toEqual([])
   })
@@ -533,12 +533,11 @@ describe('D4296 — a calendar note, an input\'s documents, its LATE mark and a 
     as('hunter'); saveZed({ docIds: ['d1', 'd2'] }); await settle()
     as('saber'); expect([fresh(THU), fresh(), weekNew(), news().length]).toEqual([1, 1, 1, 1])
   })
-  /* THE TRAP: true before the change and after */
-  it.each<[string, () => void]>([['document', () => saveZed({ docIds: ['d1'] })], ['LATE mark', () => late(true)]])('Saber\'s own %s on an input shows she knew it was there: its filing is settled, and Hunter deleting it is "1 new" (D3954)', async (_n, own) => {
+  it.each<[string, () => void]>([['document', () => saveZed({ docIds: ['d1'] })], ['LATE mark', () => late(true)]])('Saber\'s own %s on an input she never marked leaves it "1 new" (D4571), and shows she knew it was there: Hunter deleting it is "1 new" (D3954)', async (_n, own) => {
     as('hunter'); fileZed(); await settle()
     as('saber'); expect(fresh()).toBe(1)
     own(); await settle()
-    expect([fresh(THU), fresh(), weekNew()]).toEqual([0, 0, 0])
+    expect([fresh(THU), fresh(), weekNew()]).toEqual([1, 1, 1])
     as('hunter'); removeInput(zed()); await settle()
     expect(zed()).toBeUndefined()
     as('saber'); expect([fresh(THU), fresh(), weekNew()]).toEqual([1, 1, 1])
@@ -1157,7 +1156,89 @@ describe('answer 6 (D346 (1) replaced) — a cancelled or restored row names its
       const [row, other] = root.querySelectorAll<HTMLElement>('[data-bfld]')
       expect([row!.hasAttribute('data-histdot'), other!.hasAttribute('data-histdot')]).toEqual([true, false])
       expect(pinHistBubAt(row!)).toBe(true)
-      expect(document.querySelector('.histbub .hb-all')!.textContent).toMatch(/^Ground · PLANNING · CX DUE WXHunter · /)
+      const bubble = () => [document.querySelector('.histbub .hb-what')!.textContent, ...[...document.querySelectorAll('.histbub .hb-chg')].map(e => e.textContent)]
+      expect(bubble(), 'the row named once, the reason alone').toEqual(['Ground · PLANNING', 'CX DUE WX'])
+      hideHistBub(); press({ grcx: `${FRI}.0` }); cxCommit(false, ''); await settle()
+      expect(pinHistBubAt(row!)).toBe(true)
+      expect(bubble()).toEqual(['Ground · PLANNING', 'CX DUE WX', 'Restored'])
+      hideHistBub(); writeText(`gr:${FRI}.0.prog`, 'BRIEFING'); await settle()
+      expect(pinHistBubAt(row!)).toBe(true)
+      expect(bubble().slice(1), 'beside the words typed there').toEqual(['CX DUE WX', 'Restored', 'PLANNING → BRIEFING'])
     } finally { hideHistBub(); setHistMode(false); refreshHistDots(root); root.remove() }
+  })
+})
+
+describe('D4571 — an input is an item too: someone else\'s new one stays "1 new" through your own edits, until you mark it', () => {
+  const THU = 3, thu = () => weekDates(CURWEEK)[THU]!
+  const save = (patch: object, people: string[] = idsOf(meeting()).map(String)) => { expect(commitInput(meeting(), { ...draftOf(meeting()), ...patch }, people)).toBe(true) }
+  const file = async () => { as('hunter'); fileMeeting(); await settle(); as('saber'); expect([fresh(), weekNew()]).toEqual([1, 1]) }
+  const row = () => { const r = meetingRow(); expect(r, 'its row on the schedule').toBeGreaterThanOrEqual(0); return r }
+  const OWN: [string, () => void][] = [
+    ['its time', () => save({ s: 600, e: 660, sTime: '10:00', eTime: '11:00' })],
+    ['its remarks', () => save({ remarks: 'Room 2' })],
+    ['a person put in', () => save({}, [PID.ranger, PID.saber])],
+    ['the only person changed', () => save({}, [PID.saber])],
+    ['her document', () => save({ docIds: ['d1'] })],
+    ['its LATE mark', () => { expect(writeInputsAs(SCHED_TYPES.lateOff, () => { setLateOff(meeting(), true) })).toBe(true) }],
+    ['a person put in on its row', () => { rowPut(`g:${FRI}.${row()}.+`, PID.saber); expect(idsOf(meeting())).toContain(PID.saber) }],
+    ['its row\'s start', () => { writeText(`gr:${FRI}.${row()}.str`, '08:30') }],
+    ['its row cancelled', () => { press({ grcx: `${FRI}.${row()}` }); cxCommit(true, 'WX'); expect(meeting().cx).toBe(true) }],
+    ['a second day', () => save({ start: thu(), end: fri() })],   // last: over two days its row is not Friday's alone
+  ]
+  it.each(OWN)('%s: still "1 new" with Hunter\'s filing NEW and hers not; marked: nothing, and her next edit nothing', async (_n, own) => {
+    await file(); const n = ELOG.rows.length
+    own(); await settle()
+    expect(ELOG.rows.length, 'her edit is in the history').toBeGreaterThan(n)
+    expect([fresh(), weekNew(), headWords(true)]).toEqual([1, 1, ['1 new']])
+    expect(news().flatMap(l => l.rows).map(r => [r.pid, r.pl])).toEqual([[PID.hunter, `inp:${meeting().iid}`]])
+    markAll(); expect([fresh(), weekNew()]).toEqual([0, 0])
+    save({ remarks: 'Bring the file' }); await settle(); expect([fresh(), weekNew()], 'marked: her own edit').toEqual([0, 0])
+    as('hunter'); save({ remarks: 'Room 9' }); await settle()
+    as('saber'); expect([fresh(), weekNew()], 'his later change').toEqual([1, 1])
+  })
+  it.each(OWN)('%s, then Hunter deletes it: 1; then nothing once marked. Deleted by her: nothing', async (_n, own) => {
+    await file(); own(); await settle()
+    as('hunter'); removeInput(meeting()); await settle()
+    as('saber'); expect(fresh()).toBe(1); expect(news().some(l => / deleted · /.test(l.title))).toBe(true)
+    markAll(); expect([fresh(), weekNew()]).toEqual([0, 0])
+    await file(); own(); await settle(); removeInput(meeting()); await settle()
+    expect([fresh(THU), fresh(), weekNew()]).toEqual([0, 0, 0])
+  })
+  it('all of them, one after another, with Hunter\'s own later edits between: 1 throughout', async () => {
+    await file()
+    for (const [name, own] of OWN) { own(); await settle(); expect([fresh(), weekNew()], name).toEqual([1, 1]) }
+    as('hunter'); save({ remarks: 'Room 9' }); await settle()
+    as('saber'); expect([fresh(), weekNew()]).toEqual([1, 1])
+  })
+  it('moved by her to Thursday: the 1 goes with it, its filing listed there; moved back too; marking Thursday clears it', async () => {
+    await file()
+    save({ start: thu(), end: thu() }); await settle()
+    expect([fresh(THU), fresh(), weekNew()]).toEqual([1, 0, 1])
+    expect(news(THU).flatMap(l => l.rows).map(r => r.pl)).toEqual([`inp:${meeting().iid}`])
+    save({ start: fri(), end: fri() }); await settle(); expect([fresh(THU), fresh(), weekNew()]).toEqual([0, 1, 1])
+    save({ start: thu(), end: thu() }); await settle()
+    markSeen(linesFor([thu()]).flatMap(l => l.rows)); expect([fresh(THU), fresh(), weekNew()]).toEqual([0, 0, 0])
+  })
+  it('filed by Hunter for another week and brought into this one by her: 1 on its day; taken out again: nothing here', async () => {
+    const next = '2026-07-30'
+    as('hunter'); fileMeeting(next); await settle()
+    as('saber'); expect(weekNew()).toBe(0)
+    save({ start: fri(), end: fri() }); await settle(); expect([fresh(), weekNew(), news().length]).toEqual([1, 1, 1])
+    save({ start: next, end: next }); await settle(); expect([fresh(), weekNew()]).toEqual([0, 0])
+  })
+  it('its filing undone and redone by Hunter: nothing, then 1, her own edit on another input not disturbing it', async () => {
+    as('hunter'); fileMeeting(); await settle()
+    const saber = () => seenBy(PID.saber, () => [fresh(), weekNew()])
+    expect(saber()).toEqual([1, 1])
+    expect(globalUndo().ok).toBe(true); await settle(); expect(saber()).toEqual([0, 0])
+    expect(globalRedo().ok).toBe(true); await settle(); expect(saber()).toEqual([1, 1])
+    seenBy(PID.saber, markAll); expect(saber()).toEqual([0, 0])
+    expect(globalUndo().ok).toBe(true); await settle(); expect(saber(), 'seen, then gone').toEqual([1, 1])
+  })
+  it('the man she put in herself wears no OG; the man Hunter filed it for does', async () => {
+    await file()
+    rowPut(`g:${FRI}.${row()}.+`, PID.saber); await settle()
+    const at = (pid: string) => placeOnRow(`g:${FRI}.${row()}.+`, pid)
+    expect([HOOKS.newToMe(at(PID.ranger)), HOOKS.newToMe(at(PID.saber))]).toEqual([true, false])
   })
 })
