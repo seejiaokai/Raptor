@@ -657,3 +657,260 @@ USERNAME
 PASSWORD
 Sign in
 build 29JUL·B55
+== p1, the phone (Chromium, real touch input)
+PASS P1-402 opening pinch out, ☰ quals while holding, fingers go on, lift: quals at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 opening back from quals: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false}}
+PASS P1-402 opening pinch in, ☰ quals while holding, fingers go on, lift: quals at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 opening back from quals: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false}}
+PASS P1-402 opening pinch out, ☰ inputs while holding, fingers go on, lift: inputs at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 opening back from inputs: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false}}
+PASS P1-402 opening pinch in, ☰ viewsched while holding, fingers go on, lift: viewsched at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 opening back from viewsched: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false}}
+PASS P1-402 opening pinch out, ☰ help while holding, fingers go on, lift: help at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 opening back from help: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":629,"day":"07-17","dayX":192,"row":"plasma","rowY":451,"lit":"JUL","stretched":false}}
+FAIL P1-402 one finger still scrolls the grid | [629,629]
+PASS P1-402 no errors | []
+PASS P1-402 NOV pinch out, ☰ quals while holding, fingers go on, lift: quals at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 NOV back from quals: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false}}
+PASS P1-402 NOV pinch in, ☰ quals while holding, fingers go on, lift: quals at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 NOV back from quals: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false}}
+PASS P1-402 NOV pinch out, ☰ inputs while holding, fingers go on, lift: inputs at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 NOV back from inputs: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false}}
+PASS P1-402 NOV pinch in, ☰ viewsched while holding, fingers go on, lift: viewsched at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 NOV back from viewsched: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false}}
+PASS P1-402 NOV pinch out, ☰ help while holding, fingers go on, lift: help at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-402 NOV back from help: size, name, day as before | {"g":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":629,"day":"11-05","dayX":192,"row":"plasma","rowY":451,"lit":"NOV","stretched":false}}
+FAIL P1-402 one finger still scrolls the grid | [629,629]
+PASS P1-402 no errors | []
+PASS P1-402 an ordinary pinch finishes at the lift and stays | {"zoom":0.6,"y":369,"day":"09-05","dayX":191,"row":"ammo","rowY":464,"lit":"SEP","stretched":false}
+PASS P1-402 two pinches, left during the second: the first kept, the second dropped | {"one":{"zoom":0.6,"y":369,"day":"09-05","dayX":191,"row":"ammo","rowY":464,"lit":"SEP","stretched":false},"g":{"zoom":0.6,"y":369,"day":"09-05","dayX":191,"row":"ammo","rowY":464,"lit":"SEP","stretched":false}}
+PASS P1-402 pinched again at once: clean | {"zoom":1,"y":768,"day":"09-05","dayX":185,"row":"pain","rowY":448,"lit":"SEP","stretched":false}
+PASS P1-402 pinch, approvals while holding: in its place; the grid back as it was | {"by":"mouse","m":false,"st":{"y":0,"h":1149,"top":141},"b":{"zoom":1,"y":0,"day":"09-03","dayX":182,"row":"bane","rowY":446,"lit":"SEP","stretched":false},"top":{"zoom":1,"y":0,"day":"09-03","dayX":182,"row":"bane","rowY":446,"lit":"SEP","stretched":false}}
+PASS P1-402 pinch, balances while holding: in its place; the grid back as it was | {"by":"mouse","m":false,"st":{"y":0,"h":733,"top":141},"b":{"zoom":1,"y":0,"day":"09-03","dayX":182,"row":"bane","rowY":446,"lit":"SEP","stretched":false},"top":{"zoom":1,"y":0,"day":"09-03","dayX":182,"row":"bane","rowY":446,"lit":"SEP","stretched":false}}
+PASS P1-402 pinch, bell while holding, lift, closed: the grid whole | {"by":"mouse","up":1,"gone":true,"c0":1,"g":{"zoom":0.867,"y":0,"day":"09-03","dayX":185,"row":"stiff","rowY":438,"lit":"SEP","stretched":false},"g3":{"zoom":0.867,"y":0,"day":"09-03","dayX":185,"row":"stiff","rowY":438,"lit":"SEP","stretched":false}}
+PASS P1-402 pinch, MY LEAVE while holding, lift, closed: the grid whole | {"by":"mouse","up":1,"gone":true,"c0":0.867,"g":{"zoom":0.751,"y":0,"day":"09-04","dayX":184,"row":"nact","rowY":447,"lit":"SEP","stretched":false},"g3":{"zoom":0.751,"y":0,"day":"09-04","dayX":184,"row":"nact","rowY":447,"lit":"SEP","stretched":false}}
+PASS P1-402 pinch, OIL while holding, lift, closed: the grid whole | {"by":"mouse","up":1,"gone":true,"c0":0.751,"g":{"zoom":0.651,"y":0,"day":"09-06","dayX":197,"row":"slipway","rowY":439,"lit":"SEP","stretched":false},"g3":{"zoom":0.651,"y":0,"day":"09-06","dayX":197,"row":"slipway","rowY":439,"lit":"SEP","stretched":false}}
+PASS P1-402 pinch, settings while holding, lift, closed: the grid whole | {"by":"mouse","up":1,"gone":true,"c0":0.651,"g":{"zoom":0.564,"y":0,"day":"09-07","dayX":190,"row":"glass","rowY":443,"lit":"SEP","stretched":false},"g3":{"zoom":0.564,"y":0,"day":"09-07","dayX":190,"row":"glass","rowY":443,"lit":"SEP","stretched":false}}
+PASS P1-402 (two) no errors | []
+PASS P1-402 from Approvals, pinch out, Back while holding: Approvals at the same line | {"by":"mouse","now":{"y":248,"line":"appr-line-slash","at":307},"was":{"y":248,"line":"appr-line-slash","at":307}}
+PASS P1-402 from Approvals, pinch in, Back while holding: Approvals at the same line | {"by":"mouse","now":{"y":248,"line":"appr-line-slash","at":307},"was":{"y":248,"line":"appr-line-slash","at":307}}
+PASS P1-402 (back) no errors | []
+PASS P1-402 sign out while holding; the member opens it at its opening size | {"by":"mouse","c":[0,1],"m":{"zoom":0.8,"y":0,"day":"07-17","dayX":192,"row":"mamba","rowY":441,"lit":"JUL","stretched":false}}
+PASS P1-402 turned mid-pinch and back: nothing stretched | {"t":{"zoom":0.56,"y":567,"day":"08-02","dayX":429,"row":"bruise","rowY":219,"lit":"JUL","stretched":false},"u":{"zoom":0.56,"y":313,"day":"07-22","dayX":199,"row":"stuff","rowY":439,"lit":"JUL","stretched":false},"left":0}
+PASS P1-402 (out) no errors | []
+PASS P1-375 opening pinch out, ☰ quals while holding, fingers go on, lift: quals at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 opening back from quals: size, name, day as before | {"g":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false}}
+PASS P1-375 opening pinch in, ☰ quals while holding, fingers go on, lift: quals at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 opening back from quals: size, name, day as before | {"g":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false}}
+PASS P1-375 opening pinch out, ☰ inputs while holding, fingers go on, lift: inputs at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 opening back from inputs: size, name, day as before | {"g":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false}}
+PASS P1-375 opening pinch in, ☰ viewsched while holding, fingers go on, lift: viewsched at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 opening back from viewsched: size, name, day as before | {"g":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false}}
+PASS P1-375 opening pinch out, ☰ help while holding, fingers go on, lift: help at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 opening back from help: size, name, day as before | {"g":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"was":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false},"first":{"zoom":0.8,"y":700,"day":"07-16","dayX":171,"row":"psy","rowY":345,"lit":"JUL","stretched":false}}
+PASS P1-375 one finger still scrolls the grid | [700,836]
+PASS P1-375 no errors | []
+PASS P1-375 NOV pinch out, ☰ quals while holding, fingers go on, lift: quals at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 NOV back from quals: size, name, day as before | {"g":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false}}
+PASS P1-375 NOV pinch in, ☰ quals while holding, fingers go on, lift: quals at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 NOV back from quals: size, name, day as before | {"g":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false}}
+PASS P1-375 NOV pinch out, ☰ inputs while holding, fingers go on, lift: inputs at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 NOV back from inputs: size, name, day as before | {"g":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false}}
+PASS P1-375 NOV pinch in, ☰ viewsched while holding, fingers go on, lift: viewsched at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 NOV back from viewsched: size, name, day as before | {"g":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false}}
+PASS P1-375 NOV pinch out, ☰ help while holding, fingers go on, lift: help at its top, never moves | {"pressedBy":"mouse","pinching":[true,true,false],"yHeld":0,"y":0,"ys":[0]}
+PASS P1-375 NOV back from help: size, name, day as before | {"g":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"was":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false},"first":{"zoom":0.8,"y":836,"day":"11-04","dayX":171,"row":"shrek","rowY":351,"lit":"NOV","stretched":false}}
+FAIL P1-375 one finger still scrolls the grid | [836,836]
+PASS P1-375 no errors | []
+PASS P1-375 an ordinary pinch finishes at the lift and stays | {"zoom":0.6,"y":576,"day":"09-04","dayX":173,"row":"sufa","rowY":338,"lit":"SEP","stretched":false}
+PASS P1-375 two pinches, left during the second: the first kept, the second dropped | {"one":{"zoom":0.6,"y":576,"day":"09-04","dayX":173,"row":"sufa","rowY":338,"lit":"SEP","stretched":false},"g":{"zoom":0.6,"y":576,"day":"09-04","dayX":173,"row":"sufa","rowY":338,"lit":"SEP","stretched":false}}
+PASS P1-375 pinched again at once: clean | {"zoom":1,"y":1026,"day":"09-04","dayX":164,"row":"xray","rowY":344,"lit":"SEP","stretched":false}
+PASS P1-375 pinch, approvals while holding: in its place; the grid back as it was | {"by":"mouse","m":false,"st":{"y":0,"h":1163,"top":141},"b":{"zoom":1,"y":0,"day":"09-03","dayX":182,"row":"dice","rowY":358,"lit":"SEP","stretched":false},"top":{"zoom":1,"y":0,"day":"09-03","dayX":182,"row":"dice","rowY":358,"lit":"SEP","stretched":false}}
+PASS P1-375 pinch, balances while holding: in its place; the grid back as it was | {"by":"mouse","m":false,"st":{"y":0,"h":526,"top":141},"b":{"zoom":1,"y":0,"day":"09-03","dayX":182,"row":"dice","rowY":358,"lit":"SEP","stretched":false},"top":{"zoom":1,"y":0,"day":"09-03","dayX":182,"row":"dice","rowY":358,"lit":"SEP","stretched":false}}
+PASS P1-375 pinch, bell while holding, lift, closed: the grid whole | {"by":"mouse","up":1,"gone":true,"c0":1,"g":{"zoom":0.867,"y":0,"day":"09-03","dayX":183,"row":"dice","rowY":341,"lit":"SEP","stretched":false},"g3":{"zoom":0.867,"y":0,"day":"09-03","dayX":183,"row":"dice","rowY":341,"lit":"SEP","stretched":false}}
+PASS P1-375 pinch, MY LEAVE while holding, lift, closed: the grid whole | {"by":"mouse","up":1,"gone":true,"c0":0.867,"g":{"zoom":0.751,"y":0,"day":"09-04","dayX":182,"row":"shaft","rowY":345,"lit":"SEP","stretched":false},"g3":{"zoom":0.751,"y":0,"day":"09-04","dayX":182,"row":"shaft","rowY":345,"lit":"SEP","stretched":false}}
+PASS P1-375 pinch, OIL while holding, lift, closed: the grid whole | {"by":"mouse","up":1,"gone":true,"c0":0.751,"g":{"zoom":0.651,"y":0,"day":"09-05","dayX":179,"row":"shaft","rowY":336,"lit":"SEP","stretched":false},"g3":{"zoom":0.651,"y":0,"day":"09-05","dayX":179,"row":"shaft","rowY":336,"lit":"SEP","stretched":false}}
+PASS P1-375 pinch, settings while holding, lift, closed: the grid whole | {"by":"mouse","up":1,"gone":true,"c0":0.651,"g":{"zoom":0.564,"y":0,"day":"09-06","dayX":174,"row":"snap","rowY":339,"lit":"SEP","stretched":false},"g3":{"zoom":0.564,"y":0,"day":"09-06","dayX":174,"row":"snap","rowY":339,"lit":"SEP","stretched":false}}
+PASS P1-375 (two) no errors | []
+PASS P1-375 from Approvals, pinch out, Back while holding: Approvals at the same line | {"by":"mouse","now":{"y":185,"line":"appr-line-bane","at":305},"was":{"y":185,"line":"appr-line-bane","at":305}}
+PASS P1-375 from Approvals, pinch in, Back while holding: Approvals at the same line | {"by":"mouse","now":{"y":185,"line":"appr-line-bane","at":305},"was":{"y":185,"line":"appr-line-bane","at":305}}
+PASS P1-375 (back) no errors | []
+PASS P1-375 sign out while holding; the member opens it at its opening size | {"by":"mouse","c":[0,1],"m":{"zoom":0.8,"y":0,"day":"07-16","dayX":171,"row":"dice","rowY":334,"lit":"JUL","stretched":false}}
+PASS P1-375 turned mid-pinch and back: nothing stretched | {"t":{"zoom":0.56,"y":466,"day":"07-26","dayX":321,"row":"casper","rowY":197,"lit":"JUL","stretched":false},"u":{"zoom":0.56,"y":466,"day":"07-20","dayX":184,"row":"pain","rowY":342,"lit":"JUL","stretched":false},"left":0}
+PASS P1-375 (out) no errors | []
+-- 77 pass, 3 fail --
+== p2 (p1's 3 one-finger FAILs: the page already stood at its foot)
+PASS P2-402 Leave War from 320 down, pinch out, Quals while holding, back | {"y":0,"g":{"zoom":0.8,"y":320,"day":"10-05","dayX":188,"row":"salsa","rowY":440,"lit":"OCT","stretched":false},"was":{"zoom":0.8,"y":320,"day":"10-05","dayX":188,"row":"salsa","rowY":440,"lit":"OCT","stretched":false}}
+PASS P2-402 Leave War from 320 down, pinch in, Quals while holding, back | {"y":0,"g":{"zoom":0.8,"y":320,"day":"10-05","dayX":188,"row":"salsa","rowY":440,"lit":"OCT","stretched":false},"was":{"zoom":0.8,"y":320,"day":"10-05","dayX":188,"row":"salsa","rowY":440,"lit":"OCT","stretched":false}}
+PASS P2-402 one finger still scrolls the grid | [320,436]
+P2-402 one small step out: under the fingers ["10-05","pike"] -> ["10-05","pike"]
+PASS P2-402 ordinary pinch one small step out: finishes, stays | {"a":["10-05","pike"],"b":["10-05","pike"],"zoom":0.725,"y":252}
+P2-402 in: under the fingers ["10-05","bruise"] -> ["10-05","bruise"]
+PASS P2-402 ordinary pinch in: finishes, stays | {"a":["10-05","bruise"],"b":["10-05","bruise"],"zoom":1.191,"y":526}
+P2-402 in to the limit: under the fingers ["10-05","salsa"] -> ["10-05","salsa"]
+PASS P2-402 ordinary pinch in to the limit: finishes, stays | {"a":["10-05","salsa"],"b":["10-05","salsa"],"zoom":1.4,"y":641}
+P2-402 out to the limit: under the fingers ["10-05","dj"] -> ["10-05","dj"]
+PASS P2-402 ordinary pinch out to the limit: finishes, stays | {"a":["10-05","dj"],"b":["10-05","dj"],"zoom":0.428,"y":40}
+PASS P2-402 (war) no errors | []
+PASS P2-402 Quals: an ordinary pinch stays, headings over their columns | {"q0":{"z":1,"y":451,"sl":0,"who":"Saint","headOff":0,"nameLeft":21},"q1":{"z":0.65,"y":124,"sl":0,"who":"Reaper","headOff":null,"nameLeft":21}}
+PASS P2-402 Quals left while holding: Inputs at its top; Quals again at normal size, at its top (D1110) | {"iy":0,"q2":{"z":1,"y":0,"sl":0,"who":"Drifter","headOff":null,"nameLeft":21}}
+PASS P2-402 Quals: one finger scrolls, down and sideways; headings and names lined up | {"z":1,"y":451,"sl":145,"who":"Saint","headOff":0,"nameLeft":20}
+PASS P2-402 Quals turned mid-pinch: nothing stretched | {"s":0}
+PASS P2-402 (quals) no errors | []
+PASS P2-402 the board: pinch and lift, the next day keeps the zoom; its bar its own size | {"b0":{"z":1,"tf":"","barW":402,"barH":75,"barL":0,"beak":"0","sl":0,"st":0},"b1":{"z":0.6,"tf":"","barW":402,"barH":75,"barL":0,"beak":"0","sl":0,"st":0},"b2":{"z":0.6,"tf":"","barW":402,"barH":75,"barL":0,"beak":"1","sl":0,"st":0}}
+FAIL P2-402 the board: the day arrow while holding, lift: the new day whole, its bar its own size | {"z":0.6,"tf":"translate(0px, 33.3333px) scale(1.58333)","barW":402,"barH":75,"barL":0,"beak":"2","sl":0,"st":0}
+PASS P2-402 the board turned mid-pinch: nothing stretched | {"z":0.6,"tf":"","barW":700,"barH":75,"barL":0,"beak":"2","sl":0,"st":0}
+FAIL P2-402 the board: ✓ Done while holding, lift: the week stands where it was | {"w0":{"y":120,"day":"Monday","x":0},"w1":{"y":0,"day":"Wednesday","x":0},"which":"0"}
+PASS P2-402 opened again: today's size (D1109) | {"z":1,"tf":"","barW":402,"barH":75,"barL":0,"beak":"0","sl":0,"st":0}
+PASS P2-402 (board) no errors | []
+PASS P2-402 Balances: an ordinary pinch part-way down stays | {"v0":{"z":1,"tf":"","y":0,"st":"668","sl":0,"who":"boosh","at":452,"headTop":230,"nameL":12,"gap":-8},"v1":{"z":0.7,"tf":"","y":0,"st":"379","sl":0,"who":"chaps","at":439,"headTop":230,"nameL":8,"gap":-8}}
+PASS P2-402 Balances: an OIL figure, ✕: the same place and zoom (D1503) | {"v1":{"z":0.7,"tf":"","y":0,"st":"379","sl":0,"who":"chaps","at":439,"headTop":230,"nameL":8,"gap":-8},"v2":{"z":0.7,"tf":"","y":0,"st":"379","sl":0,"who":"chaps","at":439,"headTop":230,"nameL":8,"gap":-8}}
+PASS P2-402 Balances: Days taken while holding, lift: headings and names held, no blank strip | {"z":0.7,"tf":"","y":0,"st":"379","sl":0,"who":"prowler","at":471,"headTop":193,"nameL":8,"gap":-8}
+PASS P2-402 Days taken slid sideways: the names hold the left edge | {"v3":{"z":0.7,"tf":"","y":0,"st":"379","sl":0,"who":"prowler","at":471,"headTop":193,"nameL":8,"gap":-8},"v4":{"z":0.7,"tf":"","y":0,"st":"379","sl":45,"who":"prowler","at":471,"headTop":193,"nameL":8,"gap":-8}}
+PASS P2-402 Balances: the Leave War left while holding, back: the grid, unmoved | {"iy":0,"cameBackOn":"the grid","g":{"zoom":0.8,"y":0,"day":"10-05","dayX":188,"row":"mamba","rowY":441,"lit":"OCT","stretched":false},"g0":{"zoom":0.8,"y":0,"day":"10-05","dayX":188,"row":"mamba","rowY":441,"lit":"OCT","stretched":false}}
+PASS P2-402 (bal) no errors | []
+PASS P2-375 Leave War from 320 down, pinch out, Quals while holding, back | {"y":0,"g":{"zoom":0.8,"y":320,"day":"10-04","dayX":168,"row":"prowler","rowY":344,"lit":"OCT","stretched":false},"was":{"zoom":0.8,"y":320,"day":"10-04","dayX":168,"row":"prowler","rowY":344,"lit":"OCT","stretched":false}}
+PASS P2-375 Leave War from 320 down, pinch in, Quals while holding, back | {"y":0,"g":{"zoom":0.8,"y":320,"day":"10-04","dayX":168,"row":"prowler","rowY":344,"lit":"OCT","stretched":false},"was":{"zoom":0.8,"y":320,"day":"10-04","dayX":168,"row":"prowler","rowY":344,"lit":"OCT","stretched":false}}
+PASS P2-375 one finger still scrolls the grid | [320,405]
+P2-375 one small step out: under the fingers ["10-04","harpoon"] -> ["10-04","harpoon"]
+PASS P2-375 ordinary pinch one small step out: finishes, stays | {"a":["10-04","harpoon"],"b":["10-04","harpoon"],"zoom":0.725,"y":262}
+P2-375 in: under the fingers ["10-04","prowler"] -> ["10-04","prowler"]
+PASS P2-375 ordinary pinch in: finishes, stays | {"a":["10-04","prowler"],"b":["10-04","prowler"],"zoom":1.191,"y":473}
+P2-375 in to the limit: under the fingers ["10-04","boosh"] -> ["10-04","boosh"]
+PASS P2-375 ordinary pinch in to the limit: finishes, stays | {"a":["10-04","boosh"],"b":["10-04","boosh"],"zoom":1.4,"y":559}
+P2-375 out to the limit: under the fingers ["10-04","chaps"] -> ["10-04","chaps"]
+PASS P2-375 ordinary pinch out to the limit: finishes, stays | {"a":["10-04","chaps"],"b":["10-04","chaps"],"zoom":0.398,"y":75}
+PASS P2-375 (war) no errors | []
+PASS P2-375 Quals: an ordinary pinch stays, headings over their columns | {"q0":{"z":1,"y":500,"sl":0,"who":"Recon","headOff":0,"nameLeft":21},"q1":{"z":0.65,"y":270,"sl":0,"who":"Rebel","headOff":0,"nameLeft":21}}
+PASS P2-375 Quals left while holding: Inputs at its top; Quals again at normal size, at its top (D1110) | {"iy":0,"q2":{"z":1,"y":0,"sl":0,"who":"Bolt","headOff":null,"nameLeft":21}}
+PASS P2-375 Quals: one finger scrolls, down and sideways; headings and names lined up | {"z":1,"y":504,"sl":135,"who":"Ridge","headOff":0,"nameLeft":20}
+PASS P2-375 Quals turned mid-pinch: nothing stretched | {"s":0}
+PASS P2-375 (quals) no errors | []
+PASS P2-375 the board: pinch and lift, the next day keeps the zoom; its bar its own size | {"b0":{"z":1,"tf":"","barW":375,"barH":75,"barL":0,"beak":"0","sl":0,"st":0},"b1":{"z":0.6,"tf":"","barW":375,"barH":75,"barL":0,"beak":"0","sl":0,"st":0},"b2":{"z":0.6,"tf":"","barW":375,"barH":75,"barL":0,"beak":"1","sl":0,"st":0}}
+FAIL P2-375 the board: the day arrow while holding, lift: the new day whole, its bar its own size | {"z":0.6,"tf":"translate(0px, 33.3333px) scale(1.58333)","barW":375,"barH":75,"barL":0,"beak":"2","sl":0,"st":0}
+PASS P2-375 the board turned mid-pinch: nothing stretched | {"z":0.6,"tf":"","barW":700,"barH":75,"barL":0,"beak":"2","sl":0,"st":0}
+FAIL P2-375 the board: ✓ Done while holding, lift: the week stands where it was | {"w0":{"y":120,"day":"Monday","x":0},"w1":{"y":0,"day":"Wednesday","x":0},"which":"0"}
+PASS P2-375 opened again: today's size (D1109) | {"z":1,"tf":"","barW":375,"barH":75,"barL":0,"beak":"0","sl":0,"st":0}
+PASS P2-375 (board) no errors | []
+PASS P2-375 Balances: an ordinary pinch part-way down stays | {"v0":{"z":1,"tf":"","y":0,"st":"504","sl":0,"who":"freak","at":336,"headTop":230,"nameL":12,"gap":-24},"v1":{"z":0.7,"tf":"","y":0,"st":"302","sl":0,"who":"freak","at":355,"headTop":230,"nameL":8,"gap":-1}}
+PASS P2-375 Balances: an OIL figure, ✕: the same place and zoom (D1503) | {"v1":{"z":0.7,"tf":"","y":0,"st":"302","sl":0,"who":"freak","at":355,"headTop":230,"nameL":8,"gap":-1},"v2":{"z":0.7,"tf":"","y":0,"st":"302","sl":0,"who":"freak","at":355,"headTop":230,"nameL":8,"gap":-1}}
+PASS P2-375 Balances: Days taken while holding, lift: headings and names held, no blank strip | {"z":0.842,"tf":"","y":0,"st":"447","sl":38,"who":"taipan","at":368,"headTop":193,"nameL":10,"gap":-1}
+PASS P2-375 Days taken slid sideways: the names hold the left edge | {"v3":{"z":0.842,"tf":"","y":0,"st":"447","sl":38,"who":"taipan","at":368,"headTop":193,"nameL":10,"gap":-1},"v4":{"z":0.842,"tf":"","y":0,"st":"447","sl":163,"who":"taipan","at":368,"headTop":193,"nameL":10,"gap":-1}}
+PASS P2-375 Balances: the Leave War left while holding, back: the grid, unmoved | {"iy":0,"cameBackOn":"the grid","g":{"zoom":0.8,"y":0,"day":"10-04","dayX":168,"row":"dice","rowY":334,"lit":"OCT","stretched":false},"g0":{"zoom":0.8,"y":0,"day":"10-04","dayX":168,"row":"dice","rowY":334,"lit":"OCT","stretched":false}}
+PASS P2-375 (bal) no errors | []
+-- 46 pass, 4 fail --
+== p2, the Leave War on main
+FAIL before-P2-402 Leave War from 320 down, pinch out, Quals while holding, back | {"y":451,"g":{"zoom":0.55,"y":0,"day":"10-05","dayX":191,"row":"glass","rowY":439,"lit":"OCT","stretched":false},"was":{"zoom":0.8,"y":320,"day":"10-05","dayX":188,"row":"salsa","rowY":440,"lit":"OCT","stretched":false}}
+FAIL before-P2-402 Leave War from 320 down, pinch in, Quals while holding, back | {"y":451,"g":{"zoom":1.332,"y":302,"day":"10-09","dayX":183,"row":"slash","rowY":480,"lit":"OCT","stretched":false},"was":{"zoom":0.8,"y":320,"day":"10-05","dayX":188,"row":"salsa","rowY":440,"lit":"OCT","stretched":false}}
+P2-402 one small step out: under the fingers ["10-01","slash"] -> ["10-01","slash"]
+PASS before-P2-402 ordinary pinch one small step out: finishes, stays | {"a":["10-01","slash"],"b":["10-01","slash"],"zoom":1.207,"y":246}
+P2-402 in: under the fingers ["10-01","slash"] -> ["10-01","slash"]
+PASS before-P2-402 ordinary pinch in: finishes, stays | {"a":["10-01","slash"],"b":["10-01","slash"],"zoom":1.4,"y":306}
+P2-402 in to the limit: under the fingers ["10-01","slash"] -> ["10-01","slash"]
+PASS before-P2-402 ordinary pinch in to the limit: finishes, stays | {"a":["10-01","slash"],"b":["10-01","slash"],"zoom":1.4,"y":286}
+P2-402 out to the limit: under the fingers ["10-01","freak"] -> ["10-01","harpoon"]
+PASS before-P2-402 ordinary pinch out to the limit: finishes, stays | {"a":["10-01","freak"],"b":["10-01","harpoon"],"zoom":0.428,"y":0}
+PASS before-P2-402 (war) no errors | []
+FAIL before-P2-375 Leave War from 320 down, pinch out, Quals while holding, back | {"y":680,"g":{"zoom":0.55,"y":44,"day":"10-04","dayX":174,"row":"mamba","rowY":345,"lit":"OCT","stretched":false},"was":{"zoom":0.8,"y":320,"day":"10-04","dayX":168,"row":"prowler","rowY":344,"lit":"OCT","stretched":false}}
+FAIL before-P2-375 Leave War from 320 down, pinch in, Quals while holding, back | {"y":680,"g":{"zoom":1.332,"y":320,"day":"10-08","dayX":168,"row":"razer","rowY":334,"lit":"OCT","stretched":false},"was":{"zoom":0.8,"y":320,"day":"10-04","dayX":168,"row":"prowler","rowY":344,"lit":"OCT","stretched":false}}
+P2-375 one small step out: under the fingers ["10-01","glass"] -> ["10-01","glass"]
+PASS before-P2-375 ordinary pinch one small step out: finishes, stays | {"a":["10-01","glass"],"b":["10-01","glass"],"zoom":1.207,"y":257}
+P2-375 in: under the fingers ["10-01","razer"] -> ["10-01","razer"]
+PASS before-P2-375 ordinary pinch in: finishes, stays | {"a":["10-01","razer"],"b":["10-01","razer"],"zoom":1.4,"y":300}
+P2-375 in to the limit: under the fingers ["10-01","slipway"] -> ["10-01","slipway"]
+PASS before-P2-375 ordinary pinch in to the limit: finishes, stays | {"a":["10-01","slipway"],"b":["10-01","slipway"],"zoom":1.4,"y":280}
+P2-375 out to the limit: under the fingers ["10-01","slipway"] -> ["10-01","razer"]
+PASS before-P2-375 ordinary pinch out to the limit: finishes, stays | {"a":["10-01","slipway"],"b":["10-01","razer"],"zoom":0.398,"y":0}
+PASS before-P2-375 (war) no errors | []
+-- 10 pass, 4 fail --
+== p3, the board again, both builds
+FAIL P3-new-402 board, pinch in, arrow while holding: the new day laid out, nothing left stretched | {"at1s":{"z":1,"k":"translate(0px, 20px) scale(1.58333)","wide":1868,"top":-142,"beak":"1","sl":0,"st":0},"at4s":{"z":1,"k":"translate(0px, 20px) scale(1.58333)","wide":1868,"top":-142,"beak":"1","sl":0,"st":0},"opened":{"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}}
+P3-new-402 in, stuck: after a one-finger scroll {"z":1.583,"k":"","wide":1868,"top":75,"beak":"1","sl":0,"st":0} after the next day {"z":1.583,"k":"","wide":1868,"top":75,"beak":"2","sl":0,"st":0} after a fresh pinch {"z":1.794,"k":"","wide":2117,"top":75,"beak":"2","sl":27,"st":0}
+PASS P3-new-402 board, pinch in, arrow after the lift: the new day laid out, nothing left stretched | {"at1s":{"z":1.583,"k":"","wide":1868,"top":75,"beak":"1","sl":117,"st":0},"at4s":{"z":1.583,"k":"","wide":1868,"top":75,"beak":"1","sl":117,"st":0},"opened":{"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}}
+FAIL P3-new-402 board, pinch out, arrow while holding: the new day laid out, nothing left stretched | {"at1s":{"z":1,"k":"translate(0px, 20px) scale(0.6)","wide":708,"top":257,"beak":"1","sl":0,"st":0},"at4s":{"z":1,"k":"translate(0px, 20px) scale(0.6)","wide":708,"top":257,"beak":"1","sl":0,"st":0},"opened":{"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}}
+P3-new-402 out, stuck: after a one-finger scroll {"z":0.6,"k":"","wide":708,"top":75,"beak":"1","sl":0,"st":0} after the next day {"z":0.6,"k":"","wide":708,"top":75,"beak":"2","sl":0,"st":0} after a fresh pinch {"z":0.68,"k":"","wide":802,"top":75,"beak":"2","sl":27,"st":0}
+PASS P3-new-402 board, pinch out, arrow after the lift: the new day laid out, nothing left stretched | {"at1s":{"z":0.6,"k":"","wide":708,"top":75,"beak":"1","sl":0,"st":0},"at4s":{"z":0.6,"k":"","wide":708,"top":75,"beak":"1","sl":0,"st":0},"opened":{"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}}
+P3-new-402 ✓ Done, nothing held, no day changed: week {"y":120,"day":"Monday"} -> {"y":0,"day":"Monday"}
+P3-new-402 opened again {"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}
+P3-new-402 ✓ Done, held, no day changed: week {"y":120,"day":"Monday"} -> {"y":0,"day":"Monday"}
+P3-new-402 opened again {"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}
+FAIL P3-main-402 board, pinch in, arrow while holding: the new day laid out, nothing left stretched | {"at1s":{"z":1,"k":"translate(0px, 20px) scale(1.58333)","wide":1868,"top":-142,"beak":"1","sl":0,"st":0},"at4s":{"z":1,"k":"translate(0px, 20px) scale(1.58333)","wide":1868,"top":-142,"beak":"1","sl":0,"st":0},"opened":{"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}}
+P3-main-402 in, stuck: after a one-finger scroll {"z":1.583,"k":"","wide":1868,"top":75,"beak":"1","sl":0,"st":0} after the next day {"z":1.583,"k":"","wide":1868,"top":75,"beak":"2","sl":0,"st":0} after a fresh pinch {"z":1.794,"k":"","wide":2117,"top":75,"beak":"2","sl":27,"st":0}
+PASS P3-main-402 board, pinch in, arrow after the lift: the new day laid out, nothing left stretched | {"at1s":{"z":1.583,"k":"","wide":1868,"top":75,"beak":"1","sl":117,"st":0},"at4s":{"z":1.583,"k":"","wide":1868,"top":75,"beak":"1","sl":117,"st":0},"opened":{"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}}
+FAIL P3-main-402 board, pinch out, arrow while holding: the new day laid out, nothing left stretched | {"at1s":{"z":1,"k":"translate(0px, 20px) scale(0.6)","wide":708,"top":257,"beak":"1","sl":0,"st":0},"at4s":{"z":1,"k":"translate(0px, 20px) scale(0.6)","wide":708,"top":257,"beak":"1","sl":0,"st":0},"opened":{"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}}
+P3-main-402 out, stuck: after a one-finger scroll {"z":0.6,"k":"","wide":708,"top":75,"beak":"1","sl":0,"st":0} after the next day {"z":0.6,"k":"","wide":708,"top":75,"beak":"2","sl":0,"st":0} after a fresh pinch {"z":0.68,"k":"","wide":802,"top":75,"beak":"2","sl":27,"st":0}
+PASS P3-main-402 board, pinch out, arrow after the lift: the new day laid out, nothing left stretched | {"at1s":{"z":0.6,"k":"","wide":708,"top":75,"beak":"1","sl":0,"st":0},"at4s":{"z":0.6,"k":"","wide":708,"top":75,"beak":"1","sl":0,"st":0},"opened":{"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}}
+P3-main-402 ✓ Done, nothing held, no day changed: week {"y":120,"day":"Monday"} -> {"y":0,"day":"Monday"}
+P3-main-402 opened again {"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}
+P3-main-402 ✓ Done, held, no day changed: week {"y":120,"day":"Monday"} -> {"y":0,"day":"Monday"}
+P3-main-402 opened again {"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}
+-- 4 pass, 4 fail --
+P4 new 402: week at 60, with the board up 0, after ✓ Done 60
+P4 new 402 desktop layout: week at 60, with the board up 0, after ✓ Done 60
+P4 new 1536: week at 60, with the board up 0, after ✓ Done 60
+P4 main 402: week at 60, with the board up 0, after ✓ Done 60
+P4 main 402 desktop layout: week at 60, with the board up 0, after ✓ Done 60
+P4 main 1536: week at 60, with the board up 0, after ✓ Done 60
+== p5: p3's done step from 60 down (at 120 the test browser had scrolled the week up to press its button)
+P3-new-402 ✓ Done, nothing held, no day changed: week {"y":60,"day":"Monday"} -> {"y":60,"day":"Monday"}
+P3-new-402 opened again {"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}
+P3-new-402 ✓ Done, held, no day changed: week {"y":60,"day":"Monday"} -> {"y":60,"day":"Monday"}
+P3-new-402 opened again {"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}
+P3-main-402 ✓ Done, nothing held, no day changed: week {"y":60,"day":"Monday"} -> {"y":60,"day":"Monday"}
+P3-main-402 opened again {"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}
+P3-main-402 ✓ Done, held, no day changed: week {"y":60,"day":"Monday"} -> {"y":60,"day":"Monday"}
+P3-main-402 opened again {"z":1,"k":"","wide":1180,"top":75,"beak":"0","sl":0,"st":0}
+-- 0 pass, 0 fail --
+== p6
+PASS P6-402 OIL: an ordinary pinch stays, the same person under the fingers | {"a0":{"z":0.8,"k":"","st":0,"sl":0},"a1":{"z":1.169,"k":"","st":184,"sl":94},"n0":"Basher","n1":"Basher"}
+PASS P6-402 OIL: ✕ while holding, lift: closed, the grid unmoved | {"g1":{"zoom":0.8,"y":0,"day":"11-05","dayX":193,"row":"mamba","rowY":441,"lit":"NOV","stretched":false},"g0":{"zoom":0.8,"y":0,"day":"11-05","dayX":193,"row":"mamba","rowY":441,"lit":"NOV","stretched":false}}
+PASS P6-402 OIL from a zoomed Balances, pinch, ✕ while holding: the same place and zoom | {"b0":{"z":0.7,"k":"","who":"bal-row-stiff","at":447,"sl":0},"b1":{"z":0.7,"k":"","who":"bal-row-stiff","at":447,"sl":0}}
+P6-402 pinch, AUG pressed while holding, lift: 03-05 -> 08-17, lit AUG {"zoom":0.7,"y":0,"day":"08-17","dayX":191,"row":"slipway","rowY":451,"lit":"AUG","stretched":false}
+PASS P6-402 that grid is whole | {"zoom":0.7,"y":0,"day":"08-17","dayX":191,"row":"slipway","rowY":451,"lit":"AUG","stretched":false}
+PASS P6-402 the next month press works | {"zoom":0.7,"y":0,"day":"09-07","dayX":201,"row":"slipway","rowY":451,"lit":"SEP","stretched":false}
+PASS P6-402 no errors | []
+PASS P6-375 OIL: an ordinary pinch stays, the same person under the fingers | {"a0":{"z":0.8,"k":"","st":0,"sl":0},"a1":{"z":1.169,"k":"","st":127,"sl":88},"n0":"Warden","n1":"Warden"}
+PASS P6-375 OIL: ✕ while holding, lift: closed, the grid unmoved | {"g1":{"zoom":0.8,"y":0,"day":"11-04","dayX":171,"row":"dice","rowY":334,"lit":"NOV","stretched":false},"g0":{"zoom":0.8,"y":0,"day":"11-04","dayX":171,"row":"dice","rowY":334,"lit":"NOV","stretched":false}}
+PASS P6-375 OIL from a zoomed Balances, pinch, ✕ while holding: the same place and zoom | {"b0":{"z":0.7,"k":"","who":"bal-row-snap","at":342,"sl":0},"b1":{"z":0.7,"k":"","who":"bal-row-snap","at":342,"sl":0}}
+P6-375 pinch, AUG pressed while holding, lift: 03-04 -> 08-06, lit AUG {"zoom":0.8,"y":0,"day":"08-06","dayX":187,"row":"shaft","rowY":336,"lit":"AUG","stretched":true}
+FAIL P6-375 that grid is whole | {"zoom":0.8,"y":0,"day":"08-06","dayX":187,"row":"shaft","rowY":336,"lit":"AUG","stretched":true}
+FAIL P6-375 the next month press works | {"zoom":0.7,"y":0,"day":"01-06","dayX":187,"row":"shaft","rowY":340,"lit":"JAN","stretched":false}
+PASS P6-375 no errors | []
+-- 10 pass, 2 fail --
+== p6 on main
+PASS before-P6-402 OIL: an ordinary pinch stays, the same person under the fingers | {"a0":{"z":0.8,"k":"","st":0,"sl":0},"a1":{"z":1.169,"k":"","st":184,"sl":94},"n0":"Basher","n1":"Basher"}
+PASS before-P6-402 OIL: ✕ while holding, lift: closed, the grid unmoved | {"g1":{"zoom":0.8,"y":0,"day":"11-05","dayX":192,"row":"mamba","rowY":441,"lit":"NOV","stretched":false},"g0":{"zoom":0.8,"y":0,"day":"11-05","dayX":192,"row":"mamba","rowY":441,"lit":"NOV","stretched":false}}
+PASS before-P6-402 OIL from a zoomed Balances, pinch, ✕ while holding: the same place and zoom | {"b0":{"z":0.7,"k":"","who":"bal-row-stiff","at":447,"sl":0},"b1":{"z":0.7,"k":"","who":"bal-row-stiff","at":447,"sl":0}}
+P6-402 pinch, AUG pressed while holding, lift: 03-05 -> 08-16, lit AUG {"zoom":0.7,"y":0,"day":"08-16","dayX":197,"row":"slipway","rowY":451,"lit":"AUG","stretched":false}
+PASS before-P6-402 that grid is whole | {"zoom":0.7,"y":0,"day":"08-16","dayX":197,"row":"slipway","rowY":451,"lit":"AUG","stretched":false}
+PASS before-P6-402 the next month press works | {"zoom":0.7,"y":0,"day":"09-07","dayX":201,"row":"slipway","rowY":451,"lit":"SEP","stretched":false}
+PASS before-P6-402 no errors | []
+PASS before-P6-375 OIL: an ordinary pinch stays, the same person under the fingers | {"a0":{"z":0.8,"k":"","st":0,"sl":0},"a1":{"z":1.169,"k":"","st":127,"sl":88},"n0":"Warden","n1":"Warden"}
+PASS before-P6-375 OIL: ✕ while holding, lift: closed, the grid unmoved | {"g1":{"zoom":0.8,"y":0,"day":"11-04","dayX":171,"row":"dice","rowY":334,"lit":"NOV","stretched":false},"g0":{"zoom":0.8,"y":0,"day":"11-04","dayX":171,"row":"dice","rowY":334,"lit":"NOV","stretched":false}}
+PASS before-P6-375 OIL from a zoomed Balances, pinch, ✕ while holding: the same place and zoom | {"b0":{"z":0.7,"k":"","who":"bal-row-snap","at":342,"sl":0},"b1":{"z":0.7,"k":"","who":"bal-row-snap","at":342,"sl":0}}
+P6-375 pinch, AUG pressed while holding, lift: 03-04 -> 08-06, lit AUG {"zoom":0.8,"y":0,"day":"08-06","dayX":187,"row":"shaft","rowY":336,"lit":"AUG","stretched":true}
+FAIL before-P6-375 that grid is whole | {"zoom":0.8,"y":0,"day":"08-06","dayX":187,"row":"shaft","rowY":336,"lit":"AUG","stretched":true}
+FAIL before-P6-375 the next month press works | {"zoom":0.7,"y":0,"day":"01-06","dayX":187,"row":"shaft","rowY":340,"lit":"JAN","stretched":false}
+PASS before-P6-375 no errors | []
+-- 10 pass, 2 fail --
+== p6 repeated, fresh browser
+PASS P6-402 OIL: an ordinary pinch stays, the same person under the fingers | {"a0":{"z":0.8,"k":"","st":0,"sl":0},"a1":{"z":1.169,"k":"","st":184,"sl":94},"n0":"Basher","n1":"Basher"}
+PASS P6-402 OIL: ✕ while holding, lift: closed, the grid unmoved | {"g1":{"zoom":0.8,"y":0,"day":"11-05","dayX":192,"row":"mamba","rowY":441,"lit":"NOV","stretched":false},"g0":{"zoom":0.8,"y":0,"day":"11-05","dayX":192,"row":"mamba","rowY":441,"lit":"NOV","stretched":false}}
+PASS P6-402 OIL from a zoomed Balances, pinch, ✕ while holding: the same place and zoom | {"b0":{"z":0.7,"k":"","who":"bal-row-stiff","at":447,"sl":0},"b1":{"z":0.7,"k":"","who":"bal-row-stiff","at":447,"sl":0}}
+P6-402 pinch, AUG pressed while holding, lift: 03-05 -> 08-16, lit AUG {"zoom":0.7,"y":0,"day":"08-16","dayX":197,"row":"slipway","rowY":451,"lit":"AUG","stretched":false}
+PASS P6-402 that grid is whole | {"zoom":0.7,"y":0,"day":"08-16","dayX":197,"row":"slipway","rowY":451,"lit":"AUG","stretched":false}
+PASS P6-402 the next month press works | {"zoom":0.7,"y":0,"day":"09-07","dayX":201,"row":"slipway","rowY":451,"lit":"SEP","stretched":false}
+PASS P6-402 no errors | []
+PASS P6-375 OIL: an ordinary pinch stays, the same person under the fingers | {"a0":{"z":0.8,"k":"","st":0,"sl":0},"a1":{"z":1.169,"k":"","st":127,"sl":88},"n0":"Warden","n1":"Warden"}
+PASS P6-375 OIL: ✕ while holding, lift: closed, the grid unmoved | {"g1":{"zoom":0.8,"y":0,"day":"11-04","dayX":171,"row":"dice","rowY":334,"lit":"NOV","stretched":false},"g0":{"zoom":0.8,"y":0,"day":"11-04","dayX":171,"row":"dice","rowY":334,"lit":"NOV","stretched":false}}
+PASS P6-375 OIL from a zoomed Balances, pinch, ✕ while holding: the same place and zoom | {"b0":{"z":0.7,"k":"","who":"bal-row-snap","at":342,"sl":0},"b1":{"z":0.7,"k":"","who":"bal-row-snap","at":342,"sl":0}}
+P6-375 pinch, AUG pressed while holding, lift: 03-04 -> 08-06, lit AUG {"zoom":0.8,"y":0,"day":"08-06","dayX":187,"row":"shaft","rowY":336,"lit":"AUG","stretched":true}
+FAIL P6-375 that grid is whole | {"zoom":0.8,"y":0,"day":"08-06","dayX":187,"row":"shaft","rowY":336,"lit":"AUG","stretched":true}
+FAIL P6-375 the next month press works | {"zoom":0.7,"y":0,"day":"01-06","dayX":187,"row":"shaft","rowY":340,"lit":"JAN","stretched":false}
+PASS P6-375 no errors | []
+-- 10 pass, 2 fail --
+PASS S8 OIL from Approvals, in: one notch finishes and stays, then the limit | {"r0":{"z":1,"st":300,"row":"Blade","k":""},"one":{"z":1.221,"st":447,"row":"Blade","k":""},"z1":{"z":1.4,"st":570,"row":"Blade","k":""}}
+PASS S8 OIL from Approvals, out: one notch finishes and stays, then the limit | {"r0":{"z":1,"st":300,"row":"Blade","k":""},"one":{"z":1.146,"st":398,"row":"Blade","k":""},"z1":{"z":1,"st":299,"row":"Blade","k":""}}
+PASS S8 OIL zoom unfinished, cross at once: Approvals as left | {"k":"translate(-70.2927px, 0px) scale(0.88692)","a0":["appr-line-bruise",327,0],"a1":["appr-line-bruise",327,0]}
+PASS S8 no errors | []
+-- 4 pass, 0 fail --
