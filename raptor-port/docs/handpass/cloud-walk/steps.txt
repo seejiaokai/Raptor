@@ -5,7 +5,9 @@ Ranger phone (WebKit): Tuesday heading "3 new" (wave, note, ground item); New to
 Ranger phone: Inputs > 15 Jul > + Input > Appointment 14:00-15:00 "Eye check" + document (png) > Add: filed, LATE, paper clip. WebKit test browser could not keep the document: "Couldn't save that document" (the test browser, walk-scripts 7a) [p1-10, p1-11]
 Hunter desktop: AGREE Tue 3 new, Wed 1 new, top clock 4, info and board and view the same, OG on 7 pucks [p1-12, p1-13]. Marks Wed as seen. Board Tue: swaps Nomad and Torch (drag), SAFETY WALK 10:30-11:30, cancels the 2nd ZU line (CX DUE WX), moves Vandal SAFETY WALK > EP-5 extra seat (first drop missed: "Vandal removed", Undo, again), Sort all [p1-14]; Inputs calendar note 14 Jul "Range closed pm" [p1-15]; signs and publishes Tue "Tuesday published and approved" [p1-16]; Mon STANDARDISATION MEETING start 13:45. AGREE: Mon 1 pending, Tue 13 new, Wed clock, top clock 13 [p1-17]
 Saber phone: top 9 = Mon 1 pending with dot + Tue 7 new + Wed 1 new [p1-18]; window per day [p1-19, p1-20]; tap on "CX DUE WX - this line" goes nowhere [p1-21]; SAFETY WALK start 10:30>10:45: top 8, Tue 1 pending with dot [p1-22]; Mark: all clear [p1-23]; signs, Publish AL1 Tue [p1-24]; 20 Jul and back, reload (asks sign-in): the same [p1-25, p1-26]
-Repeat, fresh browsers: Saber adds a wave ZU ACM 18:00-19:20 Nomad/Ledger on Tue; Hunter: 1 new; Hunter presses CX on it (WX): 6 new, everywhere the same [p2-01, p2-02, p2-03]. The same with a new ground item: 1 > 4. Changing one seat or publishing leaves it at 1.
+Hunter desktop: Mon 1 pending, Tue 14 new, top 14 [p1-27]. Unpublish on Tue: "AL1 withdrawn", 1 pending with dot, still 14 [p1-28]. SAFETY WALK start 11:00, signs, Publish AL1 [p1-29]: 13 new
+All three look: Saber Tue 1 new, SAFETY WALK 10:45 > 11:00, everything in All changes [p1-30]; Ranger phone Mon 1 pending with the dot on the working draft (issued face: the clock alone), Tue 7 new [p1-31, p1-32]; Hunter Tue 13 new
+Repeat, fresh browsers: Saber adds a wave ZU ACM 18:00-19:20 Nomad/Ledger on Tue; Hunter: 1 new; Hunter presses CX on it (WX): 6 new, everywhere the same [p2-01, p2-02, p2-03]. The same with a new ground item: 1 > 4. Publishing leaves it at 1. (A first try at "changing one seat" also read 1, but that press never landed; done properly in B10c and B10e it reads 5.)
 Hunter cancels an old line (VL SAT); Saber, desktop: listed as 'The day / CX DUE WX - this line', a press on it goes nowhere, its hover says 'This change has no place on this page to go to' [p2-04]
 
 # THE BREAKER (each in its own fresh browser, from one base: Monday published, nobody with anything new)
@@ -18,3 +20,279 @@ B5 Tue published, AL1 published, Hunter marks. Saber withdraws: Hunter 1 (1 pend
 B5r repeated fresh: marks AL1, withdrawn 1, marks, published again 0 (the Mark button greyed), withdrawn again: 0 everywhere; "AL1 withdrawn" stands twice in All changes
 B6 Saber: a document on Saint's appointment, a calendar note, a start time: Hunter 1, all three in Everything. Undo x3: nothing, all six lines in Everything [b06-*]
 B8 Saber changes Tue, Hunter Wed; Hunter marks the week: Ranger still 2, Saber still 1. Saber marks Wed, Ranger marks Tue: Ranger 1 (Wed). Reload: the same [b08-*]
+===== B9 a member's own input, retimed by an admin
+Input added
+Hunter: top 1 {"0":"clock","2":"1 new"} og 1/1 AGREE
+     new(1): Wed · Input · Ranger · Appointment ; Appointment added · 15 Jul (on the programme)
+gr:2.0.prog=MAINT CONF @ ENG WING gr:2.0.str=14:00 gr:2.1.prog=NAV-SYS TRIAL PREP gr:2.1.str=14:00 gr:2.2.prog=APPOINTMENT gr:2.2.str=14:00
+Saving…
+Hunter retimes the row Changes {"2":"clock"}
+STOPPED locator.click: Timeout 5000ms exceeded. (the walk script's own press; the order was run again below)
+[2
+===== B7 quick presses and a reload
+3 quick + Item, 2 quick Undo gr:1.0.prog=OPS BRIEFER / EP SUP gr:1.1.prog=FLY W EXT SQN gr:1.2.prog=MEDICAL APPT gr:1.3.prog=APPOINTMENT gr:1.4.prog=
+Hunter: top 2 {"0":"clock","1":"2 new"} og 0/0 AGREE
+     new(7): Tue · Ground · FLY W EXT SQN ; Start0845 → 08:50 ; Tue · Ground · FAST ITEM ; Item— → FAST ITEM ; Tue · The day · 5 ; Undo — a change to the schedule ; Undo — a change to the schedule ; Ground item added ; Ground item added ; Ground item added
+     ALL: Tue · Ground · FLY W EXT SQN ; Start0845 → 08:50 ; Tue · Ground · FAST ITEM ; Item— → FAST ITEM ; Tue · The day · 5 ; Undo — a change to the schedule ; Undo — a change to the schedule ; Ground item added ; Ground item added ; Ground item added ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+double mark Changes {"0":"clock","1":"clock"}
+Ranger: top - {"0":"clock","1":"2 new"} og 0/0 AGREE
+     new(7): Tue · Ground · FLY W EXT SQN ; Start0845 → 08:50 ; Tue · Ground · FAST ITEM ; Item— → FAST ITEM ; Tue · The day · 5 ; Undo — a change to the schedule ; Undo — a change to the schedule ; Ground item added ; Ground item added ; Ground item added
+Saber: top clock {"0":"clock","1":"clock"} og 0/0 AGREE
+     new(0): Nothing new to you this week.
+===== B12 a whole wave deleted and undone
+Wave removed — WAVE 2, 2 formations · 4 aircraft seats left 0
+Hunter: top 1 {"0":"clock","1":"1 new"} og 0/0 AGREE
+     new(1): Tue · The day ; Wave removed — WAVE 2, 2 formations · 4 aircraft
+     ALL: Tue · The day ; Wave removed — WAVE 2, 2 formations · 4 aircraft ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+undo: Undid: a change to the schedule
+Hunter: top clock {"0":"clock","1":"clock"} og 0/0 AGREE
+     new(2): Tue · The day · 2 ; Undo — a change to the schedule ; Wave removed — WAVE 2, 2 formations · 4 aircraft
+marked removed wave Changes {"0":"clock","1":"clock"}
+undo: Undid: a change to the schedule
+Hunter: top 1 {"0":"clock","1":"1 new"} og 0/0 AGREE
+     new(1): Tue · The day ; Undo — a change to the schedule
+===== B11 an input moved to another day
+Input updated
+Hunter: top 1 {"0":"clock","1":"1 new","3":"1 new"} og 1/1 !! DIFFER top clock 1 / headings 2
+     new(1): Tue · Input · Saint · Appointment ; Appointment · dates 14 Jul → 16 Jul
+     ALL: Tue · Input · Saint · Appointment ; Appointment · dates 14 Jul → 16 Jul ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+===== B13 two weeks
+ap:0.0.str=07:45 ap:0.1.str=08:00 ap:0.2.str=13:30 gr:0.2.str=10:00 gr:0.0.str=10:30 gr:0.1.str=14:00
+Saber on 20 Jul Changes {"0":"clock"}
+13 Jul Changes, 1 new to you this week {"0":"clock","1":"1 new"}
+20 Jul Changes, 1 new to you this week {"0":"1 new"}
+marks 20 Jul true Changes {"0":"clock"}
+13 Jul Changes, 1 new to you this week {"0":"clock","1":"1 new"}
+reloaded Changes, 1 new to you this week {"0":"clock","1":"1 new"}
+20 Jul Changes {"0":"clock"}
+===== B10 own cancel inside another's unseen wave, taken back
+first Changes, 1 new to you this week {"0":"clock","1":"1 new"}
+cancelled Changes, 6 new to you this week {"1":"6 new"}
+undo: Undid: a change to the schedule Changes, 6 new to you this week {"1":"6 new"}
+redo: Redid: a change to the schedule Changes, 6 new to you this week {"1":"6 new"}
+pressed CX again Redid: a change to the schedule Changes, 6 new to you this week {"1":"6 new"}
+STOPPED locator.click: Timeout 5000ms exceeded. (the walk script's own press; the order was run again below)
+===== B9 a member's own input, retimed by an admin
+Hunter Changes, 1 new to you this week {"0":"clock","2":"1 new"}
+Hunter retimes the row Changes {"2":"clock"}
+Saber: top 1 {"0":"clock","2":"1 new"} og 1/1 AGREE
+     new(2): Wed · Input · Ranger · Appointment · 2 ; Appointment 15 Jul · times 14:00–15:00 → 14:30–15:00 ; Appointment added · 15 Jul (on the programme)
+     ALL: Wed · Input · Ranger · Appointment · 2 ; Appointment 15 Jul · times 14:00–15:00 → 14:30–15:00 ; Appointment added · 15 Jul (on the programme) ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+Ranger: top - {"0":"clock","2":"1 new"} og 0/0 AGREE
+     new(1): Wed · Input · Ranger · Appointment ; Appointment 15 Jul · times 14:00–15:00 → 14:30–15:00
+===== B16 pending beside new, the issued face
+Changes, 1 new to you this week {"0":"2 pending*dot(2 changes are waiting to go out as AL1 on Monday. See what is new to you.)"}
+Saber: top 1 {"0":"2 pending+dot"} og 0/0 AGREE
+     new(1): Mon · Programme · STANDARDISATION MEETING ; Start1330 → 13:45
+STOPPED locator.click: Timeout 5000ms exceeded. (the walk script's own press; the order was run again below)
+
+
+
+===== B11b the moved input, each day's window and mark
+Thu window Input · Saint · Appointment ; Appointment · dates 14 Jul → 16 Jul
+Tue window Input · Saint · Appointment ; Appointment · dates 14 Jul → 16 Jul
+marks Thu true Changes {"0":"clock","1":"clock","3":"clock"}
+Hunter: top clock {"0":"clock","1":"clock","3":"clock"} og 0/0 AGREE
+     new(0): Nothing new to you this week.
+Input updated
+Hunter: top 1 {"0":"clock","1":"clock","3":"1 new"} og 0/0 AGREE
+     new(1): Thu · Input · Saint · Appointment ; Appointment 16 Jul · times 14:00–16:00 → 14:00–16:30
+===== B10b the others after the cancel; the cancel taken off by the CX button
+Hunter Changes, 6 new to you this week {"0":"clock","1":"6 new"}
+Ranger: top - {"0":"clock","1":"1 new"} og 2/2 AGREE
+     new(8): Tue · The day · 2 ; CX DUE WX — this line ; Wave added ; Tue · Flying · ZU ACM · 6 ; RCPLedger put on ; FCPNomad put on ; Land— → 19:20 ; Take-off— → 18:00 ; Mission— → ACM ; Callsign— → ZU
+Saber: top 1 {"0":"clock","1":"1 new"} og 0/0 AGREE
+     new(1): Tue · The day ; CX DUE WX — this line
+795,311 button#cxClose "✕" | 615,386 input#cxReason "WX" | 440,448 button{cxq=WX} "WX" | 488,448 button{cxq=OPS} "OPS" | 542,448 button{cxq=LOGS} "LOGS" | 780,448 button{cxedit=true} "Edit" [Add, rename or remove the quick reasons] | 462,489 button#cxUn "Un-cancel" | 760,489 button#cxSave "Save reason"
+un-cancelled? Restored Changes, 6 new to you this week {"1":"6 new"}
+Ranger: top - {"0":"clock","1":"1 new"} og 2/2 AGREE
+     new(9): Tue · The day · 3 ; Restored this line ; CX DUE WX — this line ; Wave added ; Tue · Flying · ZU ACM · 6 ; RCPLedger put on ; FCPNomad put on ; Land— → 19:20 ; Take-off— → 18:00 ; Mission— → ACM ; Callsign— → ZU
+Hunter marks Changes {"0":"clock","1":"clock"}
+===== B14 swap, swapped back, seen and unseen
+dropped over nm moved -240
+1.0.0.0.p=Outlaw 1.0.0.0.w=Basher 1.0.0.1.p=Warden 1.0.0.1.w=Hex
+Hunter: top 2 {"0":"clock","1":"2 new"} og 2/2 AGREE
+     new(2): Tue · Flying · VL BFM · 2 ; #1 FCPWarden → Outlaw ; #2 FCPOutlaw → Warden
+swapped back 1.0.0.0.p=Warden 1.0.0.0.w=Basher 1.0.0.1.p=Outlaw 1.0.0.1.w=Hex
+Hunter: top 2 {"0":"clock","1":"2 new"} og 2/2 AGREE
+     new(2): Tue · Flying · VL BFM · 2 ; #1 FCPOutlaw → Warden ; #2 FCPWarden → Outlaw
+Ranger: top - {"0":"clock","1":"clock"} og 0/0 AGREE
+     new(4): Tue · Flying · VL BFM · 4 ; #1 FCPOutlaw → Warden ; #2 FCPWarden → Outlaw ; #1 FCPWarden → Outlaw ; #2 FCPOutlaw → Warden
+===== B15 a day template
+733,75 button#undoBtn{ownLeave=true} "↶ Undo" [Undo] DISABLED | 773,75 button#redoBtn{ownLeave=true} "↷ Redo" [Redo] DISABLED | 817,75 button#histBtn "" [Changes this week, and who made them] | 862,75 button#fastSync "Sync · slow" [Toggle 1-second sync (for publishing / meetings)] | 902,75 button#notifyBell{ownLeave=true} "" [Notifications] | 963,75 button#insightBtn "Insights" [Week insights] | 1041,75 button#logout "Logout" | 1146,75 button#roleBadge "Saber · Admin" [Switch to the member view] | 39,127 button "" [Jump to a date] | 420,127 button#exportSched "" [Export to Excel (CSV)] | 468,127 button#exportPdf "" [Export as PDF (print)] | 551,127 button{hlgrpBtn=cat} "CAT" [CAT filters — tap to expand] | 625,127 button{hlgrpBtn=type} "Type" [Type filters — tap to expand] | 708,127 button{hlgrpBtn=quals} "Quals" [Quals filters — tap to expand] | 1123,127 input#searchE "name / callsign" | 64,276 span{crewday=0} "Monday" [Show this day's crew in the aircrew panel] | 139,277 span{sbday=0} "Jul 13 · Today" [Open scheduler board] | 472,276 button{planmenu=0} "Live working copy▾" [Switch between your plans, or look back at an issued version] | 550,276 button{dayinfo=0} "i" [Monday — approval, AL versions, advisories] | 72,306 button{daytplopen=0} "Templates" [Save this day, or apply a saved template] | 154,306 button{unpub=0} "Unpublish" [Unpublish Monday — pull Original back to a working copy to c] | 216,306 button{chgday=0,chgtab=all} "" [History: the changes on Monday, and who made them] | 103,407 select{sign=cur,signday=0} "— name —AceAnvilBasherBladeBoltCinchCind" | 232,407 select{sign=sked,signday=0} "— name —AnvilBasherBoltCinchDrifterEchoF" | 361,407 select{sign=plan,signday=0} "— name —AnvilBasherBoltCinchDrifterEchoF" | 490,407 select{sign=appr,signday=0} "— name —AnvilBasherBoltCinchDrifterEchoF" | 629,276 span{crewday=1} "Tuesday" [Show this day's crew in the aircrew panel] | 684,277 span{sbday=1} "Jul 14" [Open scheduler board] | 636,306 button{daytplopen=1} "Templates" [Save this day, or apply a saved template] | 925,380 select{sign=plan,signday=1} "— name —AnvilBasherBoltCinchDrifterEchoF" | 758,634 button{notepub=pn:1} "Make public" [Show this note on the view-only schedule] | 705,739 button{air=1|0} "Traffic" | 773,739 button{itadd=1|0} "+ In-time" [Add an In-time line to this wave] | 1205,276 span{crewday=2} "Wednesday" [Show this day's crew in the aircrew panel] | 1050,276 button{crewstep=-1} "‹" [Previous day] DISABLED | 1147,276 button{crewstep=1} "›" [Next day] | 1216,192 button{roshide=true} "CREW" [Hide or show the aircrew panel] | 7,416 button#weekPrev "‹" | 1222,416 button#weekNext "›" | 23,783 button#hsL "‹" | 847,783 button#hsR "›" | 752,394 button{daytplsave=1} "+ Save this day as a template" | 663,421 button{daytpledit=1} "Manage templates"
+===== B16 pending beside new, the issued face
+Saber: top 1 {"0":"2 pending+dot"} og 0/0 AGREE
+     new(1): Mon · Programme · STANDARDISATION MEETING ; Start1330 → 13:45
+Ranger: top - {"0":"2 pending+dot"} og 0/0 AGREE
+     new(2): Mon · Programme · OCU PROGRESS REVIEW ; Start1445 → 14:50 ; Mon · Programme · STANDARDISATION MEETING ; Start1330 → 13:45
+issued face  History: the changes on Monday, and who made them
+Published AL1 · 2 items on Mon only · approved by Basher
+Saber: top 1 {"0":"1 new"} og 0/0 AGREE
+     new(1): Mon · Programme · STANDARDISATION MEETING ; Start1330 → 13:45
+Hunter: top 1 {"0":"1 new"} og 0/0 AGREE
+     new(1): Mon · Programme · OCU PROGRESS REVIEW ; Start1445 → 14:50
+===== B17 every kind of change on one day
+did: day note text - 
+did: scheduler note - 
+did: make public - Note now shows on the view-only schedule
+did: programme item name - Note now shows on the view-only schedule
+did: programme remark - Note now shows on the view-only schedule
+did: programme cancelled - Saving… / CX
+did: in-time added - CX
+did: in-time removed - In-time line removed — 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS
+COULD NOT: callsign locator.fill: Error: strict mode violation: locator('#schedBoard [data-bfld="ff:1.0.0.cs"]') resolved to 2 elements:
+COULD NOT: mission locator.fill: Error: strict mode violation: locator('#schedBoard [data-bfld="ff:1.0.0.msn"]') resolved to 2 elements:
+COULD NOT: take-off locator.fill: Error: strict mode violation: locator('#schedBoard [data-bfld="ff:1.0.0.to"]') resolved to 2 elements:
+COULD NOT: brief locator.fill: Error: strict mode violation: locator('#schedBoard [data-bfld="ff:1.0.0.br"]') resolved to 2 elements:
+COULD NOT: line remark locator.fill: Timeout 5000ms exceeded.
+COULD NOT: a store taken off locator.click: Timeout 5000ms exceeded.
+COULD NOT: an aircraft added locator.click: Timeout 5000ms exceeded.
+COULD NOT: duty time locator.fill: Timeout 5000ms exceeded.
+COULD NOT: duty row added locator.click: Timeout 5000ms exceeded.
+COULD NOT: sim row added locator.click: Timeout 5000ms exceeded.
+COULD NOT: ground item cancelled locator.click: Timeout 5000ms exceeded.
+COULD NOT: red box locator.click: Timeout 5000ms exceeded.
+COULD NOT: info only locator.click: Timeout 5000ms exceeded.
+dl:1.0=1st wave dr:1.0.0.role=SDO dr:1.0.0.str=05:30 dr:1.0.0.end=12:00 dr:1.0.0.rmks= dr:1.0.1.role=SXO dr:1.0.1.str=05:00 dr:1.0.1.end=12:00 dr:1.0.1.rmks= dr:1.0.2.role=OPS-O dr:1.0.2.str=05:00 dr:1.0.2.end=12:00 dr:1.0.2.rmks= dl:1.1=2nd wave
+Hunter: top 7 {"0":"clock","1":"7 new"} og 0/0 AGREE
+     new(8): Tue · Wave · WAVE 1 · 2 ; In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS / 06:00H: IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 06:00H: IN TIME + WX/NOTAMS ; In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS / 06:00H: IN TIME + WX/NOTAMS ; Tue · The day ; CX — this item ; Tue · Programme · SODB LATE · 2 ; Remarks— → bring card ; ItemSODB → SODB LATE ; Tue · Programme notes · 2 ; scheduler-only → public ; — → call the tower ; Tue · Day note ; ORDERS: FLYING ORDERS SECTION 3 → ORDERS: FLYING ORDERS SECTION 5
+     ALL: Tue · Wave · WAVE 1 · 2 ; In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS / 06:00H: IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 06:00H: IN TIME + WX/NOTAMS ; In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS / 06:00H: IN TIME + WX/NOTAMS ; Tue · The day ; CX — this item ; Tue · Programme · SODB LATE · 2 ; Remarks— → bring card ; ItemSODB → SODB LATE ; Tue · Programme notes · 2 ; scheduler-only → public ; — → call the tower ; Tue · Day note ; ORDERS: FLYING ORDERS SECTION 3 → ORDERS: FLYING ORDERS SECTION 5 ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+===== B15 plans explored
+Live working copy▾{"planmenu":"0"} | Live working copy▾{"planmenu":"1"} | Live working copy▾{"planmenu":"2"} | Live working copy▾{"planmenu":"3"} | Live working copy▾{"planmenu":"4"} | Live working copy▾{"planmenu":"5"} | Live working copy▾{"planmenu":"6"} | Live working copy ●live now — this is wh{"plangolive":"1"} | + Alt Plan{"plandup":"1"}
+===== B17b flying changes, kind by kind
+did: callsign
+did: mission
+did: take-off
+did: brief
+did: line remark
+did: a store taken off
+did: an aircraft added
+did: line deleted
+did: red box
+Hunter: top 8 {"0":"clock","1":"8 new"} og 0/0 AGREE
+     new(8): Tue · The day · 2 ; Line removed — VL · SAT, 14:40–16:05, Saint/Rune ; Aircraft added ; Tue · Flying · VX BFM2 · 6 ; #1 storesTPOD, 2 TKS → 2 TKS ; #1 remarks1B: BFM-3 → 1B: BFM-4 ; Brief— → 06:30 ; Take-off08:40 → 08:45 ; MissionBFM → BFM2 ; CallsignVL → VX
+     ALL: Tue · The day · 2 ; Line removed — VL · SAT, 14:40–16:05, Saint/Rune ; Aircraft added ; Tue · Flying · VX BFM2 · 6 ; #1 storesTPOD, 2 TKS → 2 TKS ; #1 remarks1B: BFM-3 → 1B: BFM-4 ; Brief— → 06:30 ; Take-off08:40 → 08:45 ; MissionBFM → BFM2 ; CallsignVL → VX ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+===== B17c duties, sims, ground, kind by kind
+did: duty start
+did: duty man changed
+did: duty row added
+did: sim row added
+did: sim start
+did: ground item cancelled
+did: info only
+did: a duty block added
+Hunter: top 5 {"0":"clock","1":"5 new"} og 0/0 AGREE
+     new(5): Tue · The day · 3 ; CX — this item ; Sim row added ; Duty row added ; Tue · Sim · OFT EP-5 ; Start0930 → 09:45 ; Tue · Duty · SDO ; Start0530 → 06:15
+     ALL: Tue · The day · 3 ; CX — this item ; Sim row added ; Duty row added ; Tue · Sim · OFT EP-5 ; Start0930 → 09:45 ; Tue · Duty · SDO ; Start0530 → 06:15 ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+===== B18 deleted by the other, both had changed it
+Hunter Changes, 2 new to you this week {"0":"clock","1":"2 new"}
+Ground item removed — FLY W EXT SQN, 08:50–0945, Jester
+deletes it Changes {"1":"clock"}
+Saber: top 1 {"0":"clock","1":"1 new"} og 0/0 AGREE
+     new(1): Tue · The day ; Ground item removed — FLY W EXT SQN, 08:50–0945, Jester
+Ranger: top - {"0":"clock","1":"1 new"} og 0/0 AGREE
+     new(3): Tue · The day ; Ground item removed — FLY W EXT SQN, 08:50–0945, Jester ; Tue · Ground · FLY W EXT SQN · 2 ; Remarks— → bring card ; Start0845 → 08:50
+Hunter back Changes {"0":"clock","1":"clock"}
+reload Changes {"0":"clock","1":"clock"}
+===== B15 an alternative plan
+Tuesday — "Plan B" is now the live day, edit over it Changes {"0":"clock","1":"clock"}
+Plan B▾
+Plan Atap to make it the live day{"plansel":"dr1"} | {"planedit":"dr1"} | Plan B ●live now — this is what publishes{"plangolive":"1"} | {"planedit":"dr2"} | + Alt Plan{"plandup":"1"} | Manage plans{"planmanage":"1"}
+===== B17d a duty man replaced, a duty block added
+dropped over nm moved 0 d:1.0.0=Blade d:1.0.1=Cinch d:1.0.2=Static
+
+Hunter: top 1 {"0":"clock","1":"1 new"} og 1/1 AGREE
+     new(1): Tue · Duty · SDO ; Havoc → Blade
+===== B10d a store added or a cancel on an unseen changed line
+first Changes, 1 new to you this week {"0":"clock","1":"1 new"}
+cancelled the first aircraft: Changes, 1 new to you this week {"1":"1 new"}
+Hunter: top 1 {"0":"clock","1":"1 new"} og 0/0 AGREE
+     new(1): Tue · Flying · VL SAT ; Take-off14:40 → 14:45
+Ranger: top - {"0":"clock","1":"2 new"} og 0/0 AGREE
+     new(2): Tue · The day ; CX DUE WX — this line ; Tue · Flying · VL SAT ; Take-off14:40 → 14:45
+===== B10c Hunter only changes a seat, a time, or swaps in Saber's unseen wave
+first Changes, 1 new to you this week {"1":"1 new"}
+dropped over nm moved 0 1.2.0.0.p=Torch 1.2.0.0.w=Ledger replaced a seat: Changes, 5 new to you this week {"1":"5 new"}
+retimed the take-off: Changes, 4 new to you this week {"1":"4 new"}
+typed a remark: Changes, 4 new to you this week {"1":"4 new"}
+red box: Changes, 4 new to you this week {"1":"4 new"}
+added an aircraft: Changes, 4 new to you this week {"1":"4 new"}
+Hunter: top 4 {"0":"clock","1":"4 new"} og 1/1 AGREE
+     new(7): Tue · Flying · ZU ACM · 6 ; #1 RCPLedger put on ; #1 FCPNomad put on ; Land— → 19:20 ; Take-off— → 18:00 ; Mission— → ACM ; Callsign— → ZU ; Tue · The day ; Wave added
+===== B19 a day saved as a template and put on Wednesday
+Saved as "Template 1"
+STOPPED locator.click: Timeout 5000ms exceeded. (the walk script's own press; the order was run again below)
+===== B17e a duty block added
+
+Hunter: top 1 {"0":"clock","1":"1 new"} og 0/0 AGREE
+     new(1): Tue · The day ; Duty block added · DUTY
+===== B10e repeat: one seat replaced in an unseen wave; the same after marking first
+first Changes, 1 new to you this week {"1":"1 new"}
+1.2.0.0.p=Torch 1.2.0.0.w=Ledger Changes, 5 new to you this week {"1":"5 new"}
+marked first, then another seat change Changes {"1":"clock"}
+Ranger: top - {"0":"clock","1":"1 new"} og 2/2 AGREE
+     new(9): Tue · Flying · ZU ACM · 8 ; FCPTorch → Trident ; FCPNomad → Torch ; RCPLedger put on ; FCPNomad put on ; Land— → 19:20 ; Take-off— → 18:00 ; Mission— → ACM ; Callsign— → ZU ; Tue · The day ; Wave added
+===== B15 an alternative plan, switched to and back
+Tuesday — "Plan B" is now the live day, edit over it
+Hunter: top 1 {"0":"clock","1":"1 new"} og 0/0 AGREE
+     new(1): Tue · The day ; Plan "Plan B" created — a copy of the day as it stood
+     ALL: Tue · The day ; Plan "Plan B" created — a copy of the day as it stood ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+Hunter: top 3 {"0":"clock","1":"3 new"} og 0/0 AGREE
+     new(3): Tue · Ground · FLY W EXT SQN · 2 ; Remarks— → bring card ; Start0845 → 08:50 ; Tue · The day ; Plan "Plan B" created — a copy of the day as it stood
+asks: Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public,Make public
+Note now shows on the view-only schedule
+Hunter: top 3 {"0":"1 new","1":"2 new"} og 0/0 !! DIFFER top clock 3 / headings 2
+     new(5): Mon · Programme notes ; scheduler-only → public ; Tue · The day · 2 ; Tuesday is now "Plan A". ; Plan "Plan B" created — a copy of the day as it stood ; Tue · Ground · FLY W EXT SQN · 2 ; Remarks— → bring card ; Start0845 → 08:50
+     ALL: Mon · Programme notes ; scheduler-only → public ; Tue · The day · 2 ; Tuesday is now "Plan A". ; Plan "Plan B" created — a copy of the day as it stood ; Tue · Ground · FLY W EXT SQN · 2 ; Remarks— → bring card ; Start0845 → 08:50 ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+===== B15r plan B made, changed, plan A again (clean repeat)
+Tuesday is now "Plan A".
+Hunter: top 2 {"0":"clock","1":"2 new"} og 0/0 AGREE
+     new(3): Tue · The day · 2 ; Tuesday is now "Plan A". ; Plan "Plan B" created — a copy of the day as it stood ; Tue · Ground · FLY W EXT SQN ; Start0845 → 08:50
+     ALL: Tue · The day · 2 ; Tuesday is now "Plan A". ; Plan "Plan B" created — a copy of the day as it stood ; Tue · Ground · FLY W EXT SQN ; Start0845 → 08:50 ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+gr:1.1.prog=FLY W EXT SQN gr:1.1.str=08:45 gr:1.1.end=09:45 gr:1.1.rmks=
+marked Changes {"0":"clock","1":"clock"}
+reloaded Changes {"0":"clock","1":"clock"}
+===== B19 a day saved as a template and put on Wednesday
+Saved as "Template 1"
+offered 1
+asks: 
+Applied "Template 1" to Wednesday
+Hunter: top 1 {"0":"clock","2":"1 new"} og 0/0 AGREE
+     new(1): Wed · The day ; Day template "Template 1" applied
+     ALL: Wed · The day ; Day template "Template 1" applied ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+undo: Undid: a change to the schedule
+Hunter: top clock {"0":"clock","2":"clock"} og 0/0 AGREE
+     new(2): Wed · The day · 2 ; Undo — a change to the schedule ; Day template "Template 1" applied
+===== B20b Mark, then again after a switch of page and a new change
+Changes, 1 new to you this week {"0":"clock","1":"1 new"}
+Mark true
+Mark again false Changes {"0":"clock","1":"clock"}
+Changes, 1 new to you this week {"0":"clock","1":"1 new"}
+Mark true Changes {"0":"clock","1":"clock"}
+reload Changes {"0":"clock","1":"clock"}
+Hunter: top clock {"0":"clock","1":"clock"} og 0/0 AGREE
+     new(0): Nothing new to you this week.
+     ALL: Tue · Ground · FLY W EXT SQN · 2 ; Remarksone → two ; Remarks— → one ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+===== B20c publish, withdraw, each pressed again after a switch of page
+Changes {"0":"clock","1":"clock"}
+Tuesday unpublished. It is a draft again, and publishing reissues the Original.
+Unpublish still there 0
+Tuesday published and approved
+Hunter: top clock {"0":"clock","1":"clock"} og 0/0 AGREE
+     new(0): Nothing new to you this week.
+     ALL: Tue · The day · 11 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace ; The Original withdrawn ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
+Hunter: top clock {"0":"clock","1":"clock"} og 0/0 AGREE
+     new(0): Nothing new to you this week.
+===== B20a the last button pressed again after a switch of page: delete, Undo, Redo
+two items deleted 
+Hunter: top 2 {"0":"clock","1":"2 new"} og 0/0 AGREE
+     new(2): Tue · The day · 2 ; Item removed — SODB, 0545–0600 ; Item removed — MASS BRIEF, 0600–0630
+undo: Undid: a change to the schedule
+undo: Undid: a change to the schedule
+Hunter: top clock {"0":"clock","1":"clock"} og 0/0 AGREE
+     new(4): Tue · The day · 4 ; Undo — a change to the schedule ; Undo — a change to the schedule ; Item removed — SODB, 0545–0600 ; Item removed — MASS BRIEF, 0600–0630
+redo: Redid: a change to the schedule
+redo: Redid: a change to the schedule
+Hunter: top 2 {"0":"clock","1":"2 new"} og 0/0 AGREE
+     new(6): Tue · The day · 6 ; Redo — a change to the schedule ; Redo — a change to the schedule ; Undo — a change to the schedule ; Undo — a change to the schedule ; Item removed — SODB, 0545–0600 ; Item removed — MASS BRIEF, 0600–0630
+     ALL: Tue · The day · 6 ; Redo — a change to the schedule ; Redo — a change to the schedule ; Undo — a change to the schedule ; Undo — a change to the schedule ; Item removed — SODB, 0545–0600 ; Item removed — MASS BRIEF, 0600–0630 ; Mon · The day · 5 ; Published — the Original ; Signed · APPROVED BY · Basher ; Signed · PLANNED BY · Anvil ; Signed · SKED CK · Anvil ; Signed · CUR CK · Ace
