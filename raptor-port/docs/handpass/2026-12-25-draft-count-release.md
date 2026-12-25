@@ -73,6 +73,10 @@ Branch `claude/draft-count-handover-360`, pull request 965, the exact count's sw
 3. **A withdrawal is not counted once the issue's own publish line has left the history** (edit history cleared, or 2,000 newer lines). The code read; shown failing by the host. Rare; the withdrawal is still listed. For the backlog.
 4. **An account made after an issue went out gets "1 new" when that issue is withdrawn,** though he never marked it seen (D4292, T4). The code read; not run. Rare, hides nothing. For the backlog.
 5. **A withdrawal by Undo reads "Undo — publishing a day" as its NEW line** where D4292's example says "AL1 withdrawn". The count is right, the words are not his. To tell him.
+6. **ORDINARY, of the change: your own edit on a new row you have not marked seen makes the number jump.** Hunter adds PLANNING and fills name, start, end and remarks: Saber reads "1 new". She types a new end: 3. She puts a man on it: 4. Walker 5 met it by a cancel: 1 to 6. Reproduced by the host with the real commands (`D:/raptor-work/595/ownedit-probe-595.test.tsx`). Cause: her edit proves she knew the row (`observed`, A25, D3954, `ui/changesmodel.ts newPlaces`), so the row is no longer "added" and stops covering its cells, which then count one by one. For him, recommended: it stays 1. The mend must keep A25 (the row's later deletion by someone else is 1).
+7. **A cancelled line is listed as "The day: CX DUE WX, this line"**: it does not say which line, and a press on it goes nowhere. Walker 5, ORDINARY. Not reproduced yet; is it on `main` too?
+8. **A day withdrawn, published again and withdrawn a second time counts 0** for someone who marked the first withdrawal seen. Walker 5. As ruled, not a fault: she never pressed Mark while the second issue was out (D4292, T4).
+9. **Not a finding (D56):** a time put back on the demo week's own rows still reads "1 new": the demo stores "0600", a typed time is "06:00" (`engine/data.ts` alone).
 
 ## Walks
 
