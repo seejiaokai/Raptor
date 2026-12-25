@@ -30,6 +30,7 @@ import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { fmtTxt, intimeLineHTML, intimeBoxHTML, areaText, atimeText, boxText, reportNote, typingNote } from './html'
 import { fmtHM } from '../engine/time'
 import { routeScheduleTab } from './schedule-tab'
+import { typedIn } from './dayswap'
 
 let SCRATCH: any = null
 function sameInner(el: any, want: any) {
@@ -137,6 +138,9 @@ export function intimePressed(di: number, gi: number, ix: number, typing: Elemen
    Its words are plain while he types (D4460: bold once the box is left): a browser puts letters typed over a bold name in that
    bold, so the line is marked and the stylesheet draws it plain. */
 export function routeReportingInput(e:Event){
+  /* every key in a box of the week or the board: the page no longer shows there what it was given (dayswap.ts typedIn) */
+  const box=(e.target as HTMLElement)?.closest?.(ARRIVALS);
+  if(box?.closest('#eWeek,#schedBoard'))typedIn(box);
   const line=(e.target as HTMLElement)?.closest?.('[data-itline]') as HTMLElement|null;
   if(line)line.dataset.typed='1';
   noteWhileTyping(line);
@@ -486,13 +490,15 @@ function boxLeft(e: FocusEvent) {
     if (away && !one) return
     /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
     const block = il.closest('.intimes')
-    const readdress = () => block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
+    /* (a line has just been taken away, or put in under this one, with no drawing: the lines' block is named as typed in, for
+       the box itself may be gone — dayswap.ts typedIn) */
+    const readdress = () => { typedIn(block); block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
       line.dataset.itline = `${di}|${gi}|${index}`
       const del = line.nextElementSibling as HTMLElement | null
       if (del?.matches('[data-itdel]')) del.dataset.itdel = `${di}|${gi}|${index}`
       const r = line.parentElement
       if (r?.classList.contains('itrow')) r.dataset.move = `mv:it.${di}.${gi}.${index}`
-    })
+    }) }
     /* on the Scheduler Board each line sits in a row of its own with its grip (D593, html.ts intimesInner) */
     const row = il.parentElement?.classList.contains('itrow') ? il.parentElement : null
     if (!nv) {

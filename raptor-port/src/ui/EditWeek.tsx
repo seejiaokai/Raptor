@@ -22,7 +22,7 @@ import { wireRowDrag } from './rowdrag'
 import { putDownForMove } from './pagemove'
 import { useVersion } from './useStore'
 import { canEditSched } from '../state/auth'
-import { swapDay, swapDayAround, holdingPlace, chunksOfHTML, type DayChunks } from './dayswap'
+import { swapDay, swapDayAround, holdingPlace, chunksOfHTML, asWritten, type DayChunks } from './dayswap'
 
 /* the seven day strings of the edit week — ONE body for the live repaint and
    the idle warm build below, so the two can never draw a different week */
@@ -157,7 +157,7 @@ export function EditWeek() {
       let any = false
       const short = holdingPlace(caret, () => {
         now.forEach((h, i) => {
-          if (h === was.html[i]) return
+          if (h === was.html[i] && asWritten(days[i]!, caret)) return   // a box typed in beside the caret's own: dayswap.ts asWritten
           const r = swapDayAround(days[i]!, h, was.chunks[i] || chunksOfHTML(was.html[i]!), caret, drawingRound())
           any = true; kept[i] = r.chunks
           /* a day with a block still owed is never "unchanged" to the next paint: its string is kept unequal to any real one */
@@ -200,7 +200,14 @@ export function EditWeek() {
     let wrote = whole
     if (!whole) {
       const secs = [...root.children] as HTMLElement[]
-      chunks = html.map((h, i) => { if (h === p!.html[i]) return p!.chunks[i] ?? null; wrote = true; return swapDay(secs[i]!, h, p!.chunks[i] || chunksOfHTML(p!.html[i]!)) })
+      /* a day whose words are the last ones written is still sent to the swap when a box in it has been typed in (dayswap.ts
+         asWritten): only that block is written, with the words it had before the typing, so nothing moves and the scroll is
+         not held for it (`wrote` stays as it was) */
+      chunks = html.map((h, i) => {
+        if (h !== p!.html[i]) wrote = true
+        else if (asWritten(secs[i]!)) return p!.chunks[i] ?? null
+        return swapDay(secs[i]!, h, p!.chunks[i] || chunksOfHTML(p!.html[i]!))
+      })
     } else {
       root.innerHTML = html.join('')
       chunks = html.map(() => null)

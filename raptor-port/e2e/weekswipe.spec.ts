@@ -240,3 +240,26 @@ test('a phone: next week\'s In-time line half typed, a swipe back to this week: 
     expect(await line0(), 'next week\'s line').toBe('VL IN TIME 09:00')
   } finally { await context.close() }
 })
+
+/* THE WEEK COME TO READS ITS OWN WORDS (the redesign of [INTIME-WEEK-STEP-CARET], 26 Dec 26; src/ui/weekredraw.test.tsx; the
+   rule: src/ui/dayswap.ts typedIn, asWritten). Sunday's duty block reads the same in both weeks, so the page, which writes a
+   block only when its markup differs from the markup it last wrote, passed it over, and the 0900 typed on 19 Jul stood on
+   26 Jul over a saved 08:00 (walker B, 25 Dec 26). What only a browser shows: real keys in the box, a real finger's swipe. */
+test('a phone: 0900 typed over Sunday\'s SDO start, a swipe on to next week: next Sunday reads its own 08:00, this Sunday keeps 09:00', async ({ browser, baseURL }) => {
+  const { context, page, cdp } = await phone(browser, baseURL)
+  try {
+    const KEY = 'dr:6.0.0.str', box = page.locator(`#eWeek .day[data-day="6"]:not(.peek) [data-txt="${KEY}"]`), saved = () => page.evaluate(k => String((window as any).txtGet(k)), KEY)
+    await page.evaluate(() => (window as any).loadWeek('20/07/2026')); const theirs = await saved(); await page.evaluate(() => (window as any).loadWeek('13/07/2026'))
+    await park(page, 6)
+    expect(await box.innerText(), 'the two Sundays read the same before anything is typed (or this proves nothing)').toBe('08:00')
+    await box.tap(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type('0900')
+    const from = await week(page)
+    await finger(page, cdp, line(322, -220, 10, 700))
+    await crossed(page, from)
+    expect(await week(page), 'the swipe went on to next week').toBe('20/07/2026')
+    expect(await saved(), 'next Sunday is saved as it was').toBe(theirs)
+    await expect(box, 'and reads so').toHaveText('08:00')
+    await page.evaluate(() => (window as any).loadWeek('13/07/2026'))
+    await expect(box, 'this Sunday keeps the time typed').toHaveText('09:00')
+  } finally { await context.close() }
+})

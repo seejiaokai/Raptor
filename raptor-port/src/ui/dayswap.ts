@@ -80,6 +80,27 @@ function syncAttrs(live: Element, next: Element) {
     if (live.getAttribute(a.name) !== a.value) live.setAttribute(a.name, a.value)
   }
 }
+/* A BOX TYPED IN IS NO LONGER WHAT WAS WRITTEN THERE ([INTIME-WEEK-STEP-CARET], the redesign of 26 Dec 26). Every comparison
+   in this file, and the two that send a day or a panel here (EditWeek.tsx, SchedBoard.tsx), asks whether the new markup
+   differs from the markup LAST WRITTEN, never from what stands on the page. Typing changes what stands there and writes
+   nothing here, so a block whose next markup was word for word the last one written was passed over with the typed words
+   still in it: 0900 typed over Sunday's SDO, the week swiped on, and next Sunday read 09:00 over a saved 08:00, until the
+   box was tapped or the page loaded again. The save and the change of week are one turn, so no drawing came between to
+   remember the typed time. ONE RULE, KEPT HERE: a box typed in, or written in by the app without a key (a suggested time
+   placed, an In-time line taken away or cut in two), is named by `typedIn`; until the block holding it has been written
+   again, `asWritten` says that block is not what was written, and every comparison writes it whatever its words. The
+   name dies with the box: once its block is replaced it stands nowhere. `but`: the box that holds the caret is never a
+   reason to write its own block (it is never drawn under him); its name stays, for the drawing after the caret has left. */
+const TYPED = new Set<Element>()
+export function typedIn(el: Element | null | undefined) { if (el) TYPED.add(el) }
+export function asWritten(el: Element, but?: Element | null): boolean {
+  let ok = true
+  for (const b of TYPED) {
+    if (!b.isConnected) TYPED.delete(b)
+    else if (ok && b !== but && el.contains(b)) ok = false
+  }
+  return ok
+}
 /* does the freshly parsed shape line up, block for block, with BOTH what was
    previously written and what is live now? Only then are blocks matched by
    position. */
@@ -109,11 +130,11 @@ export function swapDay(live: Element, html: string, prev: DayChunks | null): Da
   const lk = kidsOf(live), nk = kidsOf(next)
   chunks.kids.forEach((k, i) => {
     const p = prev!.kids[i]!, l = lk[i]!, n = nk[i]!
-    if (typeof k === 'string') { if (k !== p) l.replaceWith(n); return }
+    if (typeof k === 'string') { if (k !== p || !asWritten(l)) l.replaceWith(n); return }
     const pb = p as BodyChunk
     if (k.attrs !== pb.attrs) syncAttrs(l, n)
     const lb = kidsOf(l), nb = kidsOf(n)
-    k.kids.forEach((s, j) => { if (s !== pb.kids[j]) lb[j]!.replaceWith(nb[j]!) })
+    k.kids.forEach((s, j) => { if (s !== pb.kids[j] || !asWritten(lb[j]!)) lb[j]!.replaceWith(nb[j]!) })
   })
   return chunks
 }
@@ -205,7 +226,7 @@ export function swapDayAround(live: Element, html: string, prev: DayChunks | nul
   chunks.kids.forEach((k, i) => {
     const p = prev.kids[i]!, l = lk[i]!, n = nk[i]!
     if (typeof k === 'string') {
-      if (k === p) { shown.kids.push(k); return }
+      if (k === p && asWritten(l, keep)) { shown.kids.push(k); return }
       if (holds(l)) { held = true; if (round) writeRound(l, n, keep); shown.kids.push(OWED); return }
       l.replaceWith(n); shown.kids.push(k); return
     }
@@ -213,7 +234,7 @@ export function swapDayAround(live: Element, html: string, prev: DayChunks | nul
     if (k.attrs !== pb.attrs) syncAttrs(l, n)
     const lb = kidsOf(l), nb = kidsOf(n)
     shown.kids.push({ attrs: k.attrs, kids: k.kids.map((s, j) => {
-      if (s === pb.kids[j]) return s
+      if (s === pb.kids[j] && asWritten(lb[j]!, keep)) return s
       if (holds(lb[j]!)) { held = true; if (round) writeRound(lb[j]!, nb[j]!, keep); return OWED }
       lb[j]!.replaceWith(nb[j]!); return s
     }) })
@@ -247,9 +268,8 @@ export function swapKidsAround(live: Element, html: string, prev: PanelKids | nu
   if (loose || !prev || prev.html.length !== nk.length || lk.length !== nk.length || ids.some((id, i) => id !== prev.ids[i])) return { kids: prev, held: true }
   let held = false
   const kids = nk.map((n, i) => {
-    const s = n.outerHTML
-    if (s === prev.html[i]) return s
-    const l = lk[i]!
+    const s = n.outerHTML, l = lk[i]!
+    if (s === prev.html[i] && asWritten(l, keep)) return s
     if (l === keep || l.contains(keep)) { held = true; return OWED }
     l.replaceWith(n); return s
   })

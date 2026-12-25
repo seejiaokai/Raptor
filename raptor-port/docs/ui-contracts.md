@@ -1080,6 +1080,18 @@ needs nothing of its own. Any text box of `#eWeek` or `#schedBoard`; a box of an
 not ask: at midnight of his own move the words go into neither squadron (below). Pinned: `ui/weekleave.test.tsx`,
 `ui/weekleave-reload.test.tsx`, `ui/board-heldpanel.test.tsx` (D4408).
 
+**A box typed in is no longer what was written there, so its block is written again at the next drawing**
+(`[INTIME-WEEK-STEP-CARET]`, the redesign of 26 Dec 26; `ui/dayswap.ts`, the one owner). The page writes a block only when
+its new markup differs from the markup last written, and typing changes the page, not that memory. So where the week come to
+read word for word like the week left, its block was passed over with the typed words still in it: 0900 typed over Sunday
+19 July's SDO, the week swiped on, and Sunday 26 July read 09:00 over a saved 08:00, until the box was tapped or the page
+loaded again; the Scheduler Board's week arrow did the same. `typedIn(el)` names such a box and `asWritten(el, but?)` is
+asked by every comparison; the name dies with the box. The box that holds the caret is never a reason to write its own block.
+Told by the app's one `input` listener, by a suggested time placed, and by an In-time line taken away or put in. **Code that
+puts words in a schedule box, or takes a line off the page, without a drawing must call `typedIn`.** A box typed in with
+nothing saved has its block written once more after the caret leaves it. Pins: `src/ui/weekredraw.test.tsx`,
+`src/ui/dayswap-typed.test.ts`, `e2e/weekswipe.spec.ts`.
+
 **A small thing a finger presses is a real `<button>` (`[STORE-CHIP-FINGER]`, his iPhone, 23 Dec 26).** An iPhone gives a tap
 to the nearest thing it knows takes a press; a span the page listens for from above is not one, so a tap on a jet's lit
 store went to the remark beside it, and one on a sim row's empty "+" to the name beside it. Both are buttons now
