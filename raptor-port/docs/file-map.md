@@ -1923,6 +1923,10 @@ Empty since 10 Dec 26 (chat 339): every one of the 172 has its row. The heading 
 | `msq-guard-closeopen-kit.ts` | Test-only: what the guard rail's closing-step, wait and check tests share (`ui/msq-guard-closeopen.test.tsx`), including `krDoor`, a door built from the closing step's own pieces. |
 | `msq-guard-closers-kit.ts` | Test-only: what the guard rail's closer tests share (`ui/msq-guard-closers.test.tsx`): each row's own `close` called alone, then a read that the row is shut and every store is as it was. |
 | `msq-guard-drops-kit.ts` | Test-only: the presses and reads the guard rail's red-first "drops" tests share (`ui/msq-guard-drops.test.tsx`), each press the whole sequence on the real controls. |
+| `undo-rng.ts` | Test-only: `rng`, a seeded random source, so that a random run can be run again as it was. Used by `undo-steps.ts`. |
+| `undo-places.ts` | Test-only: `placeIdOf`, a place's id by its name, and the places' own doors handed on (`state/msq-undo-place-left.test.ts`). |
+| `undo-steps.ts` | Test-only: real steps of access, squadrons, places and inputs taken at random (`act`), one press of Undo or Redo held against the saved records (`press`: nothing but its own records changed, no two sign-ins, men or squadrons of one name, a reload reads the same), and a press on every squadron until nothing more goes (`drain`). `state/msq-undo-redo-behind.test.ts`. |
+| `undo-walk.ts` | Test-only: `world`, a random walk through the doors Saber or Hunter can press on the squadrons he can pick, which then follows the words a refused Undo or Redo says and notes where they lead nowhere or a grey arrow says something untrue; `summary` prints what it found (`state/msq-undo-both-arrows.test.ts`, `-demo-rows`, `-place-left`, `-redo-chain`). |
 | `msq-guard-undo-kit.ts` | Test-only: what the guard rail's Undo tests share since Undo reaches only the squadron picked: the presses on 142, and `askHook`, the belt that asks the Undo's own hook and landing. |
 
 ### `raptor-port/src/powerapps/` — the Power Apps build (the M365 hosting trial; none of it in the normal build)
