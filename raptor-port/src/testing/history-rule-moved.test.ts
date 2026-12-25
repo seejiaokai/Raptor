@@ -29,3 +29,18 @@ describe('a waiting bid moved onto the day an approved leave left', () => {
   it('the leave’s line lost: found', () => { expect(press(r => (isLeave(r) ? [] : [r]))).toContain(8) })
   it('two bids, the line of the one that landed there lost: found', () => { expect(press(r => (isBid(r) && r.date === D(21) ? [] : [r]), [21], [19, 20])).toContain(8) })
 })
+/* 593-R13 A, F3: another part of the man's day landing beside the bid made the check look away */
+describe('half days: a waiting bid of the morning beside approved leave of the afternoon, moved onto the day whole leave left', () => {
+  const half = (turn: (r: ELogRow) => ELogRow[]) => {
+    signInAs('saber'); expect(openDates(D(13), D(31))).toBe('set')
+    expect(placeApproved(cells(21), 'LL', { remarks: 'Dentist' }).approved).toBe(1)
+    expect(placeApproved(cells(20), 'LL*', { remarks: 'Shop' }).approved).toBe(1)
+    expect(setCell(R, D(20), '*LL', { remarks: 'Bank' })).toBe(true)
+    expect(rules(), 'the set-up').toEqual([])
+    HOOKS.elogKept = r => { for (const x of turn(r)) kept(x) }
+    expect(moveCells(cells(20, 21), 1)).toBe('moved')
+    return rules()
+  }
+  it('all told: nothing found', () => { expect(half(r => [r])).toEqual([]) })
+  it('the bid’s line lost: found', () => { expect(half(r => (isBid(r) ? [] : [r]))).toContain(8) })
+})

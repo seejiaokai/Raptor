@@ -422,7 +422,8 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     const days = [b.run[0], b.run[1], a.run[0], a.run[1]].filter(d => on(b, d) && on(a, d)
       && !B.some(h => h.man === a.man && NEXT.get(h)!.has(a.ref) && on(h, d)) && !A.some(h => h.man === b.man && NEXT.get(b)!.has(h.ref) && on(h, d)))
     if (!days.length) continue
-    if (m.M.movedIn(env).some(x => x.personId === a.man && days.includes(x.to))) continue
+    /* (leave a Move brought there: only where it is the very entry asked about, never because something else of his landed beside it) */
+    if (m.M.movedIn(env).some(x => x.personId === a.man && days.includes(x.to) && B.some(h => h.man === a.man && h.ref === m.M.inputRef(x.iid) && NEXT.get(h)!.has(a.ref)))) continue
     /* (a waiting bid brought by a Move onto the day an approved leave left in that same Move: the bid keeps its id, so nothing became it. Said by
        two lines, the bid's own on the day it landed and the leave's on the day it left: with either missing it is asked as any other) */
     const moved = (its: (r: ELogRow) => boolean) => mine.some(r => r.fld === 'moved' && there(r, a.man, days[0]!) && r.sub === a.man && its(r))
