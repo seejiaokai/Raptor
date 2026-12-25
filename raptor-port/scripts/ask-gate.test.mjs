@@ -439,3 +439,37 @@ test('only a title that draws for him makes a drawing order: real titles of six 
 test('a line cut at 200 never ends in half an emoji, which the app could not send', () => {
   assert.ok(L.cut('x'.repeat(198) + '😀 and on it goes').isWellFormed())
 })
+
+/* ---------- the last read, of the fixes (25 Dec 26, chat 597) ---------- */
+test('the last read, 1.1: however many questions and rulings, the refusal stays under 9,500 letters, its list and its steps whole', () => {
+  const near = { rulings: Array.from({ length: 36 }, (_, i) => `D${4000 + i} ${'the bell and its count '.repeat(12)}`), order: Array(4).fill('Once it is live '.repeat(20)), helpers: Array(4).fill('HIS TO DECIDE: ' + 'who may see it '.repeat(20)), his: Array(3).fill('yes to all but the bell '.repeat(12)), list, note: 'The list of rulings: 194 branches, read 40 minutes ago.' }
+  for (const n of [1, 15, 40]) {
+    const t = L.R1({ parts: Array(n).fill('Shall the bell keep its count on a phone? '.repeat(8)), near, script: S.SCRIPT })
+    assert.ok(t.length < 9500, `${n} questions: ${t.length}`); assert.match(t, /D4000 /); assert.match(t, /5\. It is his alone to decide/); assert.match(t, /man-moved/)
+  }
+  assert.ok(L.R6(near, S.SCRIPT).length < 9500); assert.ok(L.R6(near, S.SCRIPT, 7000).length < 7000); assert.match(L.R6(near, S.SCRIPT, 7000), /Then send it again/)
+  const few = { ...near, rulings: near.rulings.slice(0, 12) }; assert.match(L.R1({ parts: ['Shall it?'], near: few, script: S.SCRIPT }), /D4011 /, 'nothing is dropped that fits')
+})
+inWorld('the last read, 1.4 and 3.2: a file git cannot find stops the reading, the list there is stays', async (w) => {
+  project(w)
+  const was = readFileSync(`${w.home}/list-app.json`, 'utf8'), git = (...a) => execFileSync('git', ['-C', w.app, ...a], { encoding: 'utf8' }).trim()
+  const id = git('rev-parse', 'refs/remotes/origin/main:.claude/decisions-full/a.md')
+  rmSync(`${w.app}/.git/objects/${id.slice(0, 2)}/${id.slice(2)}`, { force: true })
+  assert.equal((await go(w, 'list', '--refresh')).code, 1); assert.equal(readFileSync(`${w.home}/list-app.json`, 'utf8'), was)
+})
+inWorld('the last read, 1.8 and 3.3: a reading that failed is logged, and not started again for ten minutes', async (w) => {
+  let started = 0
+  const s = () => S.store(w.where), start = () => S.refreshBehind(s(), w.app, w.now, () => { started++ })
+  w.now += 60 * MIN; start(); assert.equal(started, 1)
+  assert.equal((await go(w, 'list', '--refresh')).code, 1, 'no git here'); assert.equal(w.lanes().at(-1).lane, 'open')
+  w.now += 5 * MIN; start(); assert.equal(started, 1); w.now += 6 * MIN; start(); assert.equal(started, 2)
+})
+test('the last read, 2.8 and 3.4: the order is the first .md it names, a .txt only when it names none', () => {
+  assert.equal(L.orderFile('Keep your notes in D:/x/run.txt. Your whole order is D:/x/order.md.'), 'D:/x/order.md')
+  assert.equal(L.orderFile('Your whole order is D:/x/order.txt.'), 'D:/x/order.txt')
+})
+inWorld('the last read, 3: a copy half written goes after a day wherever it lies', async (w) => {
+  project(w); const t = (Date.now() - 2 * DAY) / 1000
+  for (const d of ['looked', 'finds', 'handback']) utimesSync(w.put(`${w.home}/${d}/x.json.12.tmp`, '{}'), t, t)
+  assert.equal((await go(w, 'list', '--refresh')).code, 0); for (const d of ['looked', 'finds', 'handback']) assert.deepEqual(readdirSync(`${w.home}/${d}`), [])
+})

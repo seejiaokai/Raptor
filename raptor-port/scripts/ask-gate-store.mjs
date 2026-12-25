@@ -98,8 +98,8 @@ export function store({ home, now, dry }) {
 /** What is old goes, or his PC would keep every call for good: only the gate's own files, by their names. */
 function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`) } catch { /* another chat was quicker */ } }
-  for (const d of ['looked', 'finds', 'handback']) gone(`${home}/${d}`, /\.(?:jsonl?|tmp)$/, 30)
-  gone(home, /^list-.*\.(?:json|lock)$/, 30); gone(home, /^log-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
+  for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
+  gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^log-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
 }
 
 /* ---------- the chats' logs ---------- */
@@ -176,7 +176,12 @@ function* blobs(root, ids, size) {
     for (let n = 0; i < ids.length && (n < 50e6 || !share.length); i++) { share.push(ids[i]); n += size.get(ids[i]) ?? 0 }
     const buf = batch(root, share, '--batch')
     let at = 0
-    for (const id of share) { const nl = buf.indexOf(10, at), len = Number(buf.subarray(at, nl).toString().split(' ')[2]); yield [id, buf.subarray(nl + 1, nl + 1 + len)]; at = nl + len + 2 }
+    for (const id of share) {
+      // git says "missing" for a file it cannot find, and all is well with it: read on, and every file after it is misread
+      const nl = buf.indexOf(10, at), len = Number(/^\S+ (?:blob|tree) (\d+)$/.exec(buf.subarray(at, nl).toString())?.[1] ?? NaN)
+      if (Number.isNaN(len)) throw new Error('git could not read one of the files')
+      yield [id, buf.subarray(nl + 1, nl + 1 + len)]; at = nl + len + 2
+    }
   }
 }
 /** `main` and every branch on origin that `main` does not hold already: 194 of 934, a third of the time, and nothing lost but rows
@@ -229,6 +234,8 @@ export function refreshBehind(s, root, now, how, stale = STALE) {
   let at = 0
   try { const f = openSync(`${s.home}/${listName(root)}`, 'r'), b = Buffer.alloc(40); readSync(f, b, 0, 40, 0); closeSync(f); at = +(/"at":(\d+)/.exec(b.toString())?.[1] ?? 0) } catch { /* none yet */ }
   if (now - at < stale) return
+  // one that failed is tried again in ten minutes, not at every call of every chat
+  if (now - (s.read(`${listName(root)}.tried`, 0) || 0) < STALE) return
   if (how) return how()
   const child = spawn(process.execPath, [SCRIPT, 'list', '--refresh'], { cwd: root, detached: true, stdio: 'ignore', windowsHide: true })
   child.on('error', () => { /* the list as it is */ }); child.unref()
@@ -244,10 +251,14 @@ export function refresh(s, root, now) {
     writeFileSync(lock, String(process.pid))
   }
   try {
+    s.write(`${listName(root)}.tried`, now)
     prune(s.home)
     const list = buildList({ root, now })
     s.write(listName(root), list)
     return list
+  } catch (e) {
+    s.log({ door: 'list', lane: 'open', why: String(e?.message ?? e).slice(0, 200) })
+    throw e
   } finally { rmSync(lock, { force: true }) }
 }
 

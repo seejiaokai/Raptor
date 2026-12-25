@@ -381,8 +381,8 @@ export const orderWords = (prompt, file = null) => {
   const own = clean(prompt)
   return file && !(DRAW.some((r) => r.test(head(prompt))) && own.length > 60) ? clean(file) : own
 }
-/** The first file an order names that is no guide of the project. */
-export const orderFile = (prompt) => namedFiles(prompt).find((f) => !guide(f.path))?.path ?? null
+/** The first file an order names that is no guide of the project; a .txt, often only his words or a log, when it names no .md. */
+export const orderFile = (prompt) => { const fs = namedFiles(prompt).filter((f) => !guide(f.path)); return (fs.find((f) => /\.md$/i.test(f.path)) ?? fs[0])?.path ?? null }
 
 /* ---------- the search: plain BM25, by words only, a help and never the catch ---------- */
 const STOP = new Set(('a an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its ' +
@@ -463,9 +463,14 @@ const shown = (near) => [
   ...(near.helpers.length ? [block('Sorted by your helpers', near.helpers)] : []), block('His own last words here', near.his), ...(near.note ? [near.note] : []),
 ].join('\n')
 const SEARCH = (script) => `The search goes by words only, and the ruling that settles this may not be among them (tried on past questions it was, about every second time): open the whole row of any that touches it (\`node "${script}" row D<n>\`) and search once more in other words, the thing, the place, the act (\`node "${script}" near "<words>"\`).`
+/** The app may hand a chat only the head of a very long refusal: under 9,500 letters whatever is asked, by leaving out the
+ *  rulings furthest down, never the list or the steps. */
+export const ROOM = 9400
+const fit = (say, near, room) => { let n = near; while (say(n).length > room && n.rulings.length > 1) n = { ...n, rulings: n.rulings.slice(0, -1) }; return say(n) }
 /** Before a question: `parts`, the questions not yet shown the look. The answers stand in the order they are to be tried: on 25 Dec
  *  26 a ruling had settled the amber line AND his order of work made it wait, and its page went up as "a new case". */
-export const R1 = ({ parts, near, script }) => `ASK GATE (his D4568, D4573): stopped once; send it again and it goes through. It asks him: ${parts.map((p) => `"${cut(p)}"`).join(', ')}. Hold it first against what he has ruled and what a person can do today.\n${shown(near)}\n${SEARCH(script)}\nTake the first that fits:\n` + [
+export const R1 = ({ parts, near, script }) => fit((n) => r1(parts, n, script), near, ROOM)
+const r1 = (parts, near, script) => `ASK GATE (his D4568, D4573): stopped once; send it again and it goes through. It asks him: ${parts.map((p) => `"${cut(p, Math.max(40, Math.min(200, Math.floor(2400 / parts.length))))}"`).join(', ')}. Hold it first against what he has ruled and what a person can do today.\n${shown(near)}\n${SEARCH(script)}\nTake the first that fits:\n` + [
   '1. It needs something nobody can do today, or his order of work makes it wait: file it at that step, stop work on it, do not ask. If he raised it himself just now, tell him so.',
   '2. A ruling answers it, or a rule he gave for such cases: do not ask; do it and tell him in a line by which decision. The same thing in another place (another line, note, button or window) is no new case: his rule covers it.',
   '3. It is yours to decide: decide it and tell him.',
@@ -484,7 +489,8 @@ export const R5 = (left, unread = []) => `ASK GATE (his D4568, D4573): not start
   'Say in the prompt itself, a line for each: `LEAVE <it>` (the helper does no work on it and reports nothing of it as a fault), `BUILDS <it>` (this order designs, tries, builds, reads or walks that step or ruling itself) or `HIS WORD <it>: "<his own words>"` (he raised or ordered it; three words or more, as he typed them here or as a ruling quotes them). `<it>` is the name or number at the end of each line above. Then send it again.' +
   (unread.length ? `\nRead, but it names none of them: ${unread.map((l) => `"${cut(l, 90)}"`).join(', ')}.` : '')
 /** Before a drawing. */
-export const R6 = (near, script) => `ASK GATE (his D4568, D4573): not started yet. This orders a drawing for him. Look before it is drawn.\n${shown(near)}\n${SEARCH(script)}\nIf a ruling answers it and nothing new is seen on screen, draw nothing: do what it says and tell him. If something new is seen, it is still drawn before it is built (D1625), with nothing to choose: add that to the order. Then send it again; it goes through.`
+export const R6 = (near, script, room = ROOM) => fit((n) => r6(n, script), near, room)
+const r6 = (near, script) => `ASK GATE (his D4568, D4573): not started yet. This orders a drawing for him. Look before it is drawn.\n${shown(near)}\n${SEARCH(script)}\nIf a ruling answers it and nothing new is seen on screen, draw nothing: do what it says and tell him. If something new is seen, it is still drawn before it is built (D1625), with nothing to choose: add that to the order. Then send it again; it goes through.`
 /** The words that reach the chat straight before its closing message, when a box passes. `finds`: each helper's last report. */
 export function boxContext({ finds, list }) {
   const last = 'A question you type in your reply is not checked here: hold it against his rulings by hand first (D4568).'

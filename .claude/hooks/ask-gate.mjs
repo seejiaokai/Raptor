@@ -116,7 +116,7 @@ function order(w, tool) {
   let seen = false, note = () => {}
   if (L.drawing(prompt, file, message, String(w.given.description ?? ''))) {
     const f = fresh(w, 'draw', [`${w.given.description ?? ''} ${L.orderWords(prompt, file)}`], (t) => [L.keyOfWords(t)])
-    if (f.left.length) { says.push(L.R6(look(w, f.left), S.SCRIPT)); note = f.noteLook } else { seen = true; note = f.noteGone }
+    if (f.left.length) { says.push(L.R6(look(w, f.left), S.SCRIPT, L.ROOM - says.join('').length)); note = f.noteLook } else { seen = true; note = f.noteGone }
   }
   const about = { ...(named.known ? { named: true } : {}), ...(unread ? { unread } : {}) }
   note()
