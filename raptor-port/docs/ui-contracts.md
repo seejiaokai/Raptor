@@ -1428,7 +1428,7 @@ history).
   boxes and publishing add nothing (D4192, D4296; D3957 and D4076 are replaced); someone else's withdrawal of the newest issue you marked seen, or issued
   yourself, is 1 until you mark it seen or it goes out again (D4292). An Inputs calendar note, an input's documents, its
   LATE mark and a day title add nothing either, nor their Undo and Redo, and are never NEW (D4296); your own document or
-  LATE mark on an input still shows you knew it was there, so someone else deleting it later is new; its filing stays 1 until you mark it, whatever you change on it yourself, as an added row does (D4571). Their lines stay in "All changes". This simple count
+  LATE mark on an input still shows you knew it was there, so someone else deleting it later is new; its filing stays 1 until you mark it, whatever you change on it yourself, as an added row does (D4571). A change that stands undone is as if never written, its Undo and Redo lines with it: his item you deleted and brought back is still 1, his value under a change you took back is new again, and what he undid before you looked is never NEW. Their lines stay in "All changes". This simple count
   is the one released; the exact one is parked behind its switch (D4567). Units as
   "N pending" counts them: a move one (D109), a replacement one (D113), ONE INPUT ONE however many of its lines are new
   (D3956), each person put in or taken out of an input you knew one each (D736), the rows of one structural line one;

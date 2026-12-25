@@ -576,7 +576,7 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
      Redo. Your own document or LATE mark still shows you knew the input was there, so someone else deleting it later is
      new (D3954: `observed`, below): those two are read with the rest and left out of the answer alone;
    · AN ITEM SOMEONE ELSE ADDED STAYS "1 NEW" UNTIL YOU MARK IT SEEN, whatever you change on it yourself, an input as a row
-     (D4571);
+     (D4571) — deleting it and pressing Undo included;
    · NOR DOES A CHANGE NO SCHEDULE SHOWS (D4195, his answer 5 of 25 Dec 26): NEVER_NEW, below, names the kinds. Every other
      kind counts;
    · A WITHDRAWAL THAT STANDS COUNTS 1 (D4292): issueNews, below.
@@ -585,7 +585,14 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    own place (`pl`: a row added or removed, a cancel, a hidden warning, an input, one of its details, its whole membership),
    a Blue/Red answer; a line that names none is its own place, and a signing, a publish, a withdrawal or a calendar note is
    none. An Undo's line plays its steps' changes backwards, a Redo's forwards, as that line's own change. Input details have
-   no date of their own until counted. Then, per place:
+   no date of their own until counted.
+   A CHANGE THAT STANDS UNDONE IS AS IF NEVER WRITTEN, its Undo and Redo lines with it, because an Undo only puts back what
+   stood: it teaches you nothing, and it is no news of its own. So where every line of it is yours or marked seen, the lines
+   are passed over ("dead") and what you knew is what you knew before it: his row you deleted and brought back is still his
+   new row, and his value under your undone change is unseen again (D4571, D4567). Where you saw none of it, its lines are
+   never NEW ("mute"), though the place still remembers them, so his next change there is one line (D4133). A Redo makes it an
+   ordinary change again (D4150). Where you saw a part of it, every line is read as it stands: a change you had seen, undone
+   by him, is "1 new" (D3466). Then, per place:
      · the value YOU LAST KNEW is where the last line that is yours, or that you marked seen, left it (with none, where
        it stood before the first line kept); NOW is the live cell, or the last recorded value for a keyless act;
      · the place is new exactly when the two differ — so every line behind it is another person's, unseen.
@@ -665,10 +672,13 @@ type Place = {
   key: string              // the cell's stored key / the `pl` place
   first: string            // where it stood before the first line kept
   cur: string
-  evs: { to: string; known: boolean; row: ELogRow }[]
+  evs: Ev[]
 }
-/* one change of one place, kept by its step so an Undo can play it back and a Redo forward */
-type Op = { place: Place; fwd: (cur: string) => string; back: (cur: string) => string; spanRow?: ELogRow }
+/* one line's change of a place; `dead` and `mute` — of a change that stands undone, all of it known to you or none of it */
+type Ev = { to: string; known: boolean; row: ELogRow; dead?: boolean; mute?: boolean }
+/* one change of one place, kept by its step so an Undo can play it back and a Redo forward; `evs` — its own line's change,
+   then each of its Undo's and Redo's */
+type Op = { place: Place; evs: Ev[]; fwd: (cur: string) => string; back: (cur: string) => string; spanRow?: ELogRow }
 /* `rows` — the lines behind it; `gone` — on a row that has gone, whose removal alone is news; `filedFor` — on an input there
    or gone: who it named before anyone was put in or taken out (absent, everyone in it) */
 type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; rows: ELogRow[]; coveredByRow?: boolean; gone?: boolean; filedFor?: Set<string> }
@@ -745,10 +755,13 @@ function newPlaces(isNew: IsNew): NewPlace[] {
           const date = op.place.date ?? (un ? op.spanRow?.wdate ?? op.spanRow?.date : op.spanRow?.date)
           if (!date || !rowTouches(r, date) || un === undone.has(op)) continue
           const to = (un ? op.back : op.fwd)(op.place.cur)
-          op.place.evs.push({ to, known, row: r })
+          const ev: Ev = { to, known, row: r }
+          op.place.evs.push(ev); op.evs.push(ev)
           op.place.cur = to
           if (un) undone.add(op)
           else undone.delete(op)
+          const mine = op.evs[0]!.known, whole = un && op.evs.every(e => e.known === mine)
+          for (const e of op.evs) { e.dead = whole && mine; e.mute = whole && !mine }
         }
       }
       continue
@@ -759,8 +772,9 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     /* a plain change of one place: to `to`, from where the line says it stood (else where the place stands) */
     const set = (p: Place, to: string, from?: string) => {
       const prev = from ?? p.cur
-      p.evs.push({ to, known, row: r }); p.cur = to
-      ops.push({ place: p, fwd: () => to, back: () => prev, spanRow: p.input ? r : undefined })
+      const ev: Ev = { to, known, row: r }
+      p.evs.push(ev); p.cur = to
+      ops.push({ place: p, evs: [ev], fwd: () => to, back: () => prev, spanRow: p.input ? r : undefined })
     }
     if (r.key && !r.pl?.startsWith('note:') && !isCx(r)) {
       // A5 (D3466): the published mark is shared, but each field has its own before and after.
@@ -813,21 +827,27 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   // answer 1 of 25 Dec 26 — "1 new" jumped to 4 as she cancelled the item someone else had just filled in).
   // An input the same (D4571): its presence on a day is settled by your own edit, but the input ITSELF, `inp:<id>` with no
   // date, is known only by its own filing line, and is counted on each day it now stands on, wherever you moved it.
+  // Your own delete of the thing speaks here too once you have undone it. The count passes over an undone change, but you
+  // cannot delete a thing without knowing it is there, so someone else deleting it afterwards is new (D3954, D4567).
   const observed = new Map<string, number>()
   const parents = (p: Place) => owners(p).map(id => p.date + '|row:' + id)
   const parentId = (p: Place) => p.key.startsWith('row:')
     ? p.date + '|row:' + p.key.slice(4).split('.').at(-1) : p.id
-  const lastKnown = (p: Place) => {
-    let k = p.evs.length - 1
-    while (k >= 0 && !p.evs[k]!.known) k--
+  const lastKnown = (evs: Ev[]) => {
+    let k = evs.length - 1
+    while (k >= 0 && !evs[k]!.known) k--
     return k
   }
   for (const p of places.values()) {
+    const thing = !!p.date && (p.key.startsWith('row:') || isInput(p))
     // A later save on Tuesday says nothing about what was known on Thursday.
-    for (const { row: r, known } of p.evs) {
+    for (const { row: r, known, dead, to } of p.evs) {
       if (!known) continue
+      if (thing && dead && !to && !r.rv) observed.set(parentId(p), Math.max(r.seq, observed.get(parentId(p)) || 0))
       if (p.input && p.key !== p.input && !r.rv) for (const date of wk) {
         if (!rowTouches({ date: r.date, end: r.end, days: r.days }, date)) continue
+        // A move you took back does not show you knew the input on a day it had not stood on before it.
+        if (dead && r.wdate && p.key === p.input + ':dates' && !rowTouches({ date: r.wdate, end: r.wend }, date)) continue
         const id = date + '|' + p.input
         observed.set(id, Math.max(r.seq, observed.get(id) || 0))
       }
@@ -847,12 +867,13 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   }
   const out: NewPlace[] = []
   for (const p of places.values()) {
-    const n = p.evs.length
-    if (!n || p.quiet) continue
-    const last = p.evs[n - 1]!
-    const k = lastKnown(p)
+    if (p.quiet) continue
+    const evs = p.evs.filter(e => !e.dead), n = evs.length
+    if (!n) continue
+    const last = evs[n - 1]!
+    const k = lastKnown(evs)
     const id = parentId(p)
-    const known = p.evs[k]
+    const known = evs[k]
     const isRow = p.kind === 'pl' && p.key.startsWith('row:')
     const knownAt = known?.row.seq || 0, seenAt = isRow && p.cur ? 0 : observed.get(id) || 0
     const from = seenAt > knownAt ? '1' : known?.to ?? p.first
@@ -872,7 +893,9 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     }
     if (from === to) continue
     // What stood before you were last known to know of it is settled; with nothing after that, the last act is the news.
-    const since = p.evs.filter(e => e.row.seq > Math.max(knownAt, seenAt)), rows = (since.length ? since : p.evs.slice(k + 1)).map(e => e.row)
+    // A change undone before you saw it is not NEW, unless its Undo is all the news there is: his row you had typed on, gone.
+    const since = evs.filter(e => e.row.seq > Math.max(knownAt, seenAt)), loud = since.filter(e => !e.mute)
+    const rows = (loud.length ? loud : since.length ? since : evs.slice(k + 1)).map(e => e.row)
     // A mute survives a change of rows only while the warning itself survives.
     if (p.warningKey) {
       const warnings = workingWarn().byDay[wk.indexOf(p.date!)]?.warns || []

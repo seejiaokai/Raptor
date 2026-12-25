@@ -35,7 +35,7 @@ import { setPage, setBoardDay, setLateOff, VWORK, DPREV, toggleWarnOff, setHistM
 import { isNewToMe, markSeen } from '../state/changes'
 import { applyDrop, setDrag } from './drag'
 import { addWave, askSortAll, boardMbtn, cxCommit, sortAllCommit, switchDraft } from './board'
-import { byItem, chgDayNew, dayCounts, linesFor, weekNew, weekRows, type Entry } from './changesmodel'
+import { byItem, chgDayCounts, chgDayNew, dayCounts, linesFor, weekNew, weekRows, type Entry } from './changesmodel'
 import { jumpOf } from './changesjump'
 import { hideHistBub, pinHistBubAt, refreshHistDots } from './histbubble'
 import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
@@ -1240,5 +1240,154 @@ describe('D4571 — an input is an item too: someone else\'s new one stays "1 ne
     rowPut(`g:${FRI}.${row()}.+`, PID.saber); await settle()
     const at = (pid: string) => placeOnRow(`g:${FRI}.${row()}.+`, pid)
     expect([HOOKS.newToMe(at(PID.ranger)), HOOKS.newToMe(at(PID.saber))]).toEqual([true, false])
+  })
+})
+
+/* A change that stands undone is as if never written, its Undo and Redo lines with it: an Undo puts back what stood, and with it
+   what you did or did not know. The design: docs/superpowers/briefs/2026-12-25-draft-count-own-edit-redesign-fable.md.
+   People change by setMe here, as a sign-in would empty their Undo lists */
+describe('D4571 — an Undo puts back what you knew', () => {
+  const THU = 3, thu = () => weekDates(CURWEEK)[THU]!
+  const d = () => DAYS[FRI] as any
+  const hunter = () => setMe(PID.hunter), saber = () => setMe(PID.saber)
+  const undo = async () => { expect(globalUndo().ok, 'Undo').toBe(true); await settle() }
+  const redo = async () => { expect(globalRedo().ok, 'Redo').toBe(true); await settle() }
+  /* what Saber reads: the day's number and the week's, and the lines that are NEW to her */
+  const reads = () => seenBy(PID.saber, () => [fresh(), weekNew()])
+  const onBoth = () => seenBy(PID.saber, () => [fresh(THU), fresh(), weekNew()])
+  const lit = () => seenBy(PID.saber, () => news().map(l => l.title))
+  const litRows = () => seenBy(PID.saber, () => news().flatMap(l => l.rows))
+  const mark = () => { seenBy(PID.saber, markAll); expect(reads()).toEqual([0, 0]) }
+  const NONE = [0, 0], ONE = [1, 1]
+  const file = async () => { as('hunter'); fileMeeting(); await settle() }
+  const save = async (patch: object) => { expect(commitInput(meeting(), { ...draftOf(meeting()), ...patch }, idsOf(meeting()).map(String))).toBe(true); await settle() }
+  const last = (list: any[]) => list.length - 1
+
+  const KINDS: [name: string, add: () => void, del: () => void][] = [
+    ['a ground item', () => press({ gradd: `${FRI}` }), () => press({ grdel: `${FRI}.${last(d().ground)}` })],
+    ['a programme item', () => press({ padd: `${FRI}` }), () => press({ pdel: `${FRI}.${last(d().allhands)}` })],
+    ['a duty', () => press({ dradd: `${FRI}.0` }), () => press({ drdel: `${FRI}.0.${last(d().dutywaves[0].rows)}` })],
+    ['a sim', () => press({ sradd: `${FRI}.oft` }), () => press({ srdel: `${FRI}.oft.${last(d().sims.oft)}` })],
+    ['a note', () => press({ nadd: `${FRI}` }), () => press({ ndel: `${FRI}.${last(d().notes)}` })],
+    ['a wave', () => { addWave(FRI, null) }, () => press({ gdel: `${FRI}.${last(d().waves)}` })],
+    ['a line', () => press({ gline: `${FRI}.0` }), () => press({ ldel: `${FRI}.0.${last(d().waves[0].formations)}.0` })],
+    ['a jet', () => press({ lac: `${FRI}.0.0` }), () => press({ ldel: `${FRI}.0.0.${last(d().waves[0].formations[0].aircraft)}` })],
+    ['an input', () => fileMeeting(), () => { removeInput(meeting()) }],
+  ]
+  it.each(KINDS)('%s: Hunter adds it; Saber, unmarked, deletes it: nothing; Undo: 1, his adding NEW, none of hers; Redo: nothing; Undo: 1; marked: nothing', async (_n, add, del) => {
+    await board(); hunter(); add(); await settle()
+    expect(reads()).toEqual(ONE); const added = lit(); expect(added).toHaveLength(1); expect(added[0]).toMatch(/ added\b/)
+    saber(); del(); await settle(); expect(reads(), 'her delete').toEqual(NONE)
+    saber(); await undo(); expect([reads(), lit()], 'her Undo').toEqual([ONE, added])
+    expect(litRows().every(r => r.pid === PID.hunter)).toBe(true)
+    saber(); await redo(); expect(reads(), 'her Redo').toEqual(NONE)
+    saber(); await undo(); expect([reads(), lit()], 'her Undo again').toEqual([ONE, added])
+    mark()
+  })
+  it.each(KINDS)('%s, marked first: her delete, its Undo and Redo leave nothing new; Hunter\'s delete after them is 1', async (_n, add, del) => {
+    await board(); hunter(); add(); await settle(); mark()
+    saber(); del(); await settle(); expect(reads()).toEqual(NONE)
+    for (const act of [undo, redo, undo]) { saber(); await act(); expect(reads()).toEqual(NONE) }
+    hunter(); del(); await settle(); expect(reads()).toEqual(ONE); expect(lit()[0]).toMatch(/ (removed|deleted)\b/)
+  })
+  it.each(KINDS)('%s: her delete, though undone, shows she knew of it (D3954): Hunter\'s delete then is 1, the removal NEW; his Undo: 1, his adding', async (_n, add, del) => {
+    await board(); hunter(); add(); await settle(); const added = lit()
+    saber(); del(); await settle(); await undo(); expect(reads()).toEqual(ONE)
+    hunter(); del(); await settle(); expect(reads()).toEqual(ONE)
+    expect(lit()).toHaveLength(1); expect(lit()[0]).toMatch(/ (removed|deleted)\b/)
+    hunter(); await undo(); expect([reads(), lit()]).toEqual([ONE, added])
+    mark()
+  })
+  it.each(KINDS)('%s she never touched, added and deleted by Hunter: nothing', async (_n, add, del) => {
+    await board(); hunter(); add(); await settle(); del(); await settle(); expect(reads()).toEqual(NONE)
+  })
+  it('an input\'s row on the Ground Programme, deleted by her: nothing; her Undo: 1, his filing NEW', async () => {
+    await file(); saber(); press({ grdel: `${FRI}.${meetingRow()}` }); await settle(); expect(reads()).toEqual(NONE)
+    saber(); await undo(); expect(reads()).toEqual(ONE)
+    expect(litRows().map(r => [r.pid, r.pl])).toEqual([[PID.hunter, `inp:${meeting().iid}`]])
+  })
+  it('an input she moves to Thursday: 1 there, none on Friday; her Undo: the other way round', async () => {
+    await file()
+    saber(); await save({ start: thu(), end: thu() }); expect(onBoth()).toEqual([1, 0, 1])
+    saber(); await undo(); expect(onBoth()).toEqual([0, 1, 1])
+    saber(); await redo(); expect(onBoth()).toEqual([1, 0, 1])
+  })
+  it('an input Hunter filed and moved to Thursday, moved back by her: 1 on Friday; her Undo: 1 on Thursday, none on Friday', async () => {
+    await file(); await save({ start: thu(), end: thu() }); expect(onBoth()).toEqual([1, 0, 1])
+    saber(); await save({ start: fri(), end: fri() }); expect(onBoth()).toEqual([0, 1, 1])
+    saber(); await undo(); expect(onBoth()).toEqual([1, 0, 1])
+  })
+  it('Hunter adds PLANNING with its end; Saber changes the end and presses Undo: 1, his End line NEW again', async () => {
+    const r = await planning(), all = lit()
+    saber(); writeText(`gr:${FRI}.${r}.end`, '12:30'); await settle(); expect([reads(), lit().length], 'the end is hers now (D4569)').toEqual([ONE, all.length - 1])
+    saber(); await undo(); expect([reads(), lit()]).toEqual([ONE, all])
+    saber(); await redo(); expect([reads(), lit().length]).toEqual([ONE, all.length - 1])
+  })
+  it('a box on a row she knows: his change 1, hers 0 (D4569), her Undo 1, her Redo 0', async () => {
+    await board(); hunter(); writeText(`ap:${FRI}.0.str`, '07:11'); await settle(); expect(reads()).toEqual(ONE); const his = lit()
+    saber(); writeText(`ap:${FRI}.0.str`, '07:30'); await settle(); expect(reads()).toEqual(NONE)
+    saber(); await undo(); expect([reads(), lit()], 'his value stands there, unseen').toEqual([ONE, his])
+    saber(); await redo(); expect(reads()).toEqual(NONE)
+  })
+  it('his change and its Undo unseen, then his next: 1, one line NEW (D4133); his Redo instead: three (D4150)', async () => {
+    await board(); hunter(); writeText(`ap:${FRI}.0.str`, '07:11'); await settle(); await undo(); expect([reads(), lit()]).toEqual([NONE, []])
+    hunter(); await redo(); expect([reads(), lit().length]).toEqual([ONE, 3])
+    hunter(); await undo(); expect([reads(), lit()]).toEqual([NONE, []])
+    writeText(`ap:${FRI}.0.str`, '07:12'); await settle(); expect([reads(), lit().length]).toEqual([ONE, 1])
+  })
+  it('a row she edited, its adding undone by Hunter once she has taken her edit back (refused till then): 1, his Undo\'s line NEW (D3954)', async () => {
+    as('hunter'); press({ gradd: `${FRI}` }); await settle()
+    saber(); writeText(`gr:${FRI}.${last(d().ground)}.end`, '12:30'); await settle(); expect(reads()).toEqual(ONE)
+    hunter(); expect(globalUndo().ok, 'over her edit').toBe(false); await settle()
+    saber(); await undo(); expect(reads()).toEqual(ONE)
+    hunter(); await undo(); expect(reads()).toEqual(ONE); expect(litRows().map(r => [r.pid, r.rv])).toEqual([[PID.hunter, 'undo']])
+  })
+  it('a change she marked, undone by Hunter: 1; redone unseen: nothing (D3466)', async () => {
+    await board(); hunter(); writeText(`ap:${FRI}.0.str`, '07:11'); await settle(); mark()
+    hunter(); await undo(); expect([reads(), litRows().map(r => r.rv)]).toEqual([ONE, ['undo']])
+    hunter(); await redo(); expect(reads()).toEqual(NONE)
+  })
+})
+
+/* The five cases a fresh reader showed failing on 25 Dec 26, as written there but for the helpers this file already has */
+describe('D4571 — the reader\'s five cases', () => {
+  const n = () => chgDayCounts(FRI).fresh
+  const lit = () => linesFor([weekDates(CURWEEK)[FRI]!]).filter(l => l.fresh).map(l => l.title)
+  const d = () => DAYS[FRI] as any
+  const dentist = () => (INPUTS as any[]).find(x => x.title === 'Dentist')
+  const file = async () => {
+    as('hunter')
+    expect(commitNewInput(draftOf({ person: PID.ranger, type: 'Meeting', title: 'Dentist', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }))).toBe(true)
+    await settle()
+  }
+  it('claim 1a: Hunter files Ranger\'s Dentist on the programme; Saber, who has not marked it, adds a remark: still "1 new"', async () => {
+    await file(); as('saber'); expect(n()).toBe(1)
+    expect(commitInput(dentist(), { ...draftOf(dentist()), remarks: 'Bring card' }, [PID.ranger])).toBe(true); await settle()
+    expect([n(), lit().some(t => /Dentist added/.test(t))]).toEqual([1, true])
+  })
+  it('claim 1b: …or cancels its row on the Ground Programme: still "1 new"', async () => {
+    await file(); as('saber'); expect(n()).toBe(1)
+    press({ grcx: `${FRI}.${d().ground.findIndex((r: any) => r.src === dentist().iid)}` }); cxCommit(true, 'WX'); await settle()
+    expect([n(), lit().some(t => /Dentist added/.test(t))]).toEqual([1, true])
+  })
+  it('claim 2a: Hunter adds and fills PLANNING; Saber deletes it by mistake and presses Undo: still "1 new"', async () => {
+    const r = await planning()
+    as('saber'); expect(n()).toBe(1)
+    press({ grdel: `${FRI}.${r}` }); await settle(); expect(n()).toBe(0)
+    expect(globalUndo().ok).toBe(true); await settle()
+    expect([n(), lit().includes('Ground item added')]).toEqual([1, true])
+  })
+  it('claim 2b: the same with a new empty wave: still "1 new"', async () => {
+    as('hunter'); addWave(FRI, null); await settle()
+    as('saber'); expect(n()).toBe(1)
+    press({ gdel: `${FRI}.${d().waves.length - 1}` }); await settle()
+    expect(globalUndo().ok).toBe(true); await settle()
+    expect([n(), lit()]).toEqual([1, ['Wave added']])
+  })
+  it('claim 3: Hunter\'s change and its Undo, both before Saber looks, are never NEW, his next change to that start is (D4133)', async () => {
+    as('hunter'); writeText(`ap:${FRI}.0.str`, '07:11'); await settle(); expect(globalUndo().ok).toBe(true); await settle()
+    as('saber'); expect([n(), lit()]).toEqual([0, []])
+    as('hunter'); writeText(`ap:${FRI}.0.str`, '07:12'); await settle()
+    as('saber'); expect([n(), lit().length]).toEqual([1, 1])
   })
 })
