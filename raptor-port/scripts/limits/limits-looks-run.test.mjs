@@ -247,26 +247,57 @@ const bound=(change=nothing)=>()=>start(w=>{
   w.store.put('pins',saved(w.privateValues))
   change(w)
 })
-for(const [name,make,change] of [['his word to record again is taken back',corrected,w=>setMark(w)],
+// What the table judged, each changed by itself. The last one is what is made at Microsoft.
+const others=[['his word to record again is taken back',corrected,w=>setMark(w)],
   ['he asks to record again',bound(),w=>setMark(w,{again:moment(today)})],
   ['a binding has come',start,w=>w.store.put('pins',saved(w.privateValues))],
   ['another binding has come, of the same settings',bound(),w=>w.store.put('pins',saved(w.privateValues,userRows,today-2000))],
   ['another binding has come, of the same moment',bound(),w=>w.store.put('pins',saved({...w.privateValues,LT_HOSTING_APP_ID:id(81)}))],
   ['the pin has changed',start,w=>w.store.put('base',fingerprint('moved'))],
-  ['something is made at Microsoft',start,w=>w.store.put('ledger',[{kind:'table',id:id(30),name:'Talon',operation:'made'}])]])
-test('Z13 after the table was asked and before the window, '+name+': stopped, nothing saved',async()=>{
+  ['a value of his file that is no base value has changed',bound(),w=>{w.privateValues.LT_C_MAIL=mail('moved')}],
+  ['signin B: such a value of his file has changed',()=>start(his('B')),w=>{w.privateValues.LT_C_MAIL=mail('moved')},'B'],
+  ['signin C: he asks to record again',()=>start(his('C')),w=>setMark(w,{again:moment(today)}),'C'],
+  ['something is made at Microsoft',start,w=>w.store.put('ledger',[{kind:'table',id:id(30),name:'Talon',operation:'made'}])]]
+// The change is made once, just before the first reading that `at` names.
+async function changedAt(at,make,change,letter='A') {
   const w=make(),{get}=w.store
-  let asked=0,left
-  // The first thing that the run reads after the table.
+  let fired=false,left
   w.store.get=key=>{
-    if(key==='lookAddress'&&!asked++) {
+    if(!fired&&at(key)) {
+      fired=true
       change(w)
       left=kept(w)
     }
     return get(key)
   }
-  const x=await on(w)
-  assert.deepEqual([asked>0,x.said,kept(w)],[true,['STOPPED FIRST_LOOK_CHANGED A 0 results/'],left])
+  const x=await on(w,{words:letter==='A'?['bind']:['signin',letter]})
+  assert.deepEqual([fired,x.said,kept(w)],[true,['STOPPED FIRST_LOOK_CHANGED '+letter+' 0 results/'],left])
+  return x
+}
+for(const [name,make,change,letter] of others)
+test('Z13 after the table was asked and before the window, '+name+': no window opens, nothing is noted or saved',async()=>{
+  // The first thing that the run reads after the table.
+  const x=await changedAt(key=>key==='lookAddress',make,change,letter)
+  assert.deepEqual([x.s.stop,x.note],[undefined,undefined],'a window opened, and he signed in for nothing')
+})
+// Between the table's own readings and the answer it takes. That answer holds the change already, so the last act tells it.
+const within=()=>{
+  let pinned=false
+  return key=>{
+    pinned||=key==='base'
+    return pinned&&key==='lists'
+  }
+}
+for(const [name,make,change,letter] of others.slice(0,-1))
+test('Z13a while the table is being asked, '+name+': stopped, nothing saved',async()=>{
+  const x=await changedAt(within(),make,change,letter)
+  assert.ok(x.s.stop,'control: the window opened')
+})
+// Only what is made is asked for once more by itself: the start and the last act hold the same answer, and it is in both.
+for(const [letter,make] of [['A',start],['B',()=>start(his('B'))],['C',()=>start(his('C'))]])
+test('Z13b while the table is being asked, something is made at Microsoft, '+letter+': no window opens, nothing is noted or saved',async()=>{
+  const x=await changedAt(within(),make,others.at(-1).at(2),letter)
+  assert.deepEqual([x.s.stop,x.note],[undefined,undefined])
 })
 test('Z20 the same for signin: something made at Microsoft after the table was asked is no DONE',async()=>{
   const w=start(his('B')),{get}=w.store
@@ -295,6 +326,37 @@ test('Z22 the list of users has changed and he asks for the accounts to be recor
   })
   assert.deepEqual((await on(w,{day})).said,['DONE OK A 0 results/'])
   assert.ok(Date.parse(w.store.get('pins').saved)<today+3600000,'saved anew, by the clock as it is')
+})
+// The clock moves straight after the window has opened, before he signs in.
+const wordAndBinding=(again,at)=>()=>start(w=>{
+  w.store.put('pins',saved(w.privateValues,userRows,today+at))
+  setMark(w,{again:moment(today+again)})
+})
+const hour=3600000
+for(const [name,make,moves,letter,said] of [
+  ['the binding was saved a second before his word, and two minutes pass (control)',wordAndBinding(0,-1000),120000,'A','DONE OK'],
+  ['the binding was saved a minute later than now, and no time passes (control)',wordAndBinding(-hour,60000),0,'A','DONE OK'],
+  ['the binding was saved a day later than now, and two minutes pass (control)',wordAndBinding(-hour,24*hour),120000,'A','DONE OK'],
+  ['the binding was saved a minute later than now, by a clock that was wrong, and two minutes pass',wordAndBinding(-hour,60000),120000,'A','DONE OK'],
+  ['the binding is a good one, and the clock is put back by five minutes',()=>start(w=>{
+    his('B')(w)
+    setMark(w,{again:moment(today-hour)})
+  }),-300000,'B','DONE OK'],
+  ['his mark ends meanwhile: its end goes by the clock as it is (control)',()=>start(w=>setMark(w,{until:moment(today+60000)})),120000,'A','STOPPED FIRST_LOOK_CHANGED']])
+test('Z25 whether his word to record again still counts goes by the moment of the start: '+name+': '+said,async()=>{
+  const w=make(),before=kept(w),x=await whole(s=>{s.ahead+=moves},1,undefined,{words:letter==='A'?['bind']:['signin',letter],day:today,world:()=>w})
+  assert.deepEqual([x.fired.phase,Boolean(x.s.stop)],['opening',true],'control: it moved once the window was there')
+  assert.deepEqual(x.said,[said+' '+letter+' 0 results/'],'the note says '+x.note?.code)
+  if(letter==='B'||said!=='DONE OK') assert.deepEqual(kept(w),before)
+  else assert.ok(Math.abs(Date.parse(w.store.get('pins').saved)-today-moves)<50000,'saved anew, by the clock as it is')
+})
+test('Z26 a binding on file whose people’s fingerprint is a list is of other settings: the next bind saves anew',async()=>{
+  const w=start(w=>{
+    const binding=saved(w.privateValues)
+    w.store.put('pins',{...binding,people:{...binding.people,digest:[binding.people.digest]}})
+  })
+  ends(await on(w),['DONE OK A 0 results/'],['A','OK',good+' saved'])
+  assert.equal(typeof w.store.get('pins').people.digest,'string')
 })
 for(const words of [['bind'],['signin','B'],['signin','C']])
 test('Z24 '+words.join(' ')+': something made at Microsoft after the table was asked and before the window: no window opens, and there is no note',async()=>{

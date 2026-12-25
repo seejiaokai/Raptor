@@ -197,7 +197,7 @@ test('L6 the table cell by cell: bind is open in each, signin only on a binding 
 const malformed=[['nothing in it',()=>({})],['text',()=>'x'],['null',()=>null],['no accounts',({accounts:_,...b})=>b],['no destination',({destination:_,...b})=>b],
   ['no moment',({saved:_,...b})=>b],['a day for a moment',b=>({...b,saved:'2026-12-28'})],['no people',({people:_,...b})=>b],
   ...[{},{rows:3},{rows:-1,enabled:0,digest:fingerprint(1)},{rows:3,enabled:4,digest:fingerprint(1)},{rows:3,enabled:3,digest:'x'},
-    {rows:'3',enabled:3,digest:fingerprint(1)}].map(people=>['people '+JSON.stringify(people).slice(0,40),b=>({...b,people})]),
+    {rows:'3',enabled:3,digest:fingerprint(1)},{enabled:3,rows:3,digest:[fingerprint(1)]}].map(people=>['people '+JSON.stringify(people).slice(0,40),b=>({...b,people})]),
   ['a user twice',b=>({...b,accounts:{...b.accounts,B:{...b.accounts.B,user:b.accounts.A.user}}})]]
 test('L7 a binding is none, fitting or of other settings; a malformed one is of other settings',()=>{
   const {privateValues:v}=world(),fits=boundTo(v)

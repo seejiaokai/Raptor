@@ -61,7 +61,12 @@ test('a refusal without a shape still counts',async t=>{
   o.endpoint='https://signin.invalid/reply'
   await open('A',{})
   const {page}=open.admin()
+  // The made-up page asks for its environment by itself as it loads, and the stop refuses that too. On a busy PC that
+  // refusal came only once the look had begun, and was counted in it (2, not 1). So the look waits until it is over: what
+  // is counted then is the look's own request, once, and nothing else.
+  const ofThePage=page.waitForEvent('requestfailed',r=>r.url()===fixtures.environment.url)
   await openWork(io,'A')
+  await ofThePage
   const failed=page.waitForEvent('requestfailed',r=>r.url()===o.endpoint)
   await assert.rejects(source.details('A'),{code:'LOOK_BOX'})
   await failed

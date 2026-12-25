@@ -505,6 +505,6 @@ test('V6 the binding is written in two places: by the old command, which no word
   assert.ok(act.indexOf("put('base'")>0&&act.indexOf("put('base'")<act.indexOf("put('pins'"))
   assert.doesNotMatch(act,/\bawait\b|\bthen\b/)
   assert.equal(live.split('finish()').length,2)
-  assert.match(live,/ else if\(look&&!refused\) finish\(\)\n  \}\n  \} finally \{release\?\.\(\)\}\n\}/)
+  assert.match(live,/ else if\(look&&!refused\) finish\(\)\n  \}\n  \} finally \{\n    release\?\.\(\)\n    \/\/ [^\n]*\n    if\(letGo\) await after\(letGo,'A'\)\n  \}\n\}/)
 })
 }

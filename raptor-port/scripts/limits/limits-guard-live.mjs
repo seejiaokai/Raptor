@@ -5,8 +5,8 @@ import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
 import { after, withLater, translated, followedBy, current, fingerprint, firstSettings, need, parseLimitsPrivate, Refusal } from './limits-lib.mjs'
 import { canonical } from './limits-privacy.mjs'
-import { pageRows, firstReads, rows, shape, vocabulary, checkLook, readSession } from './limits-shapes.mjs'
-import { lookMark, madeKinds } from './limits-local.mjs'
+import { pageRows, firstReads, rows, shape, vocabulary, checkLook, readSession, onward, tableRequest, tableSteps, listMark, madeId, root } from './limits-shapes.mjs'
+import { lookMark, madeKinds, tablesMark, journalMove, momentOf } from './limits-local.mjs'
 
 const issued=new WeakMap()
 // Only this module owns the page callbacks. The reviewed rows in the
@@ -116,8 +116,11 @@ export function hostKind(io,address,change=false,first=true,personal=false) {
 // D4522. A look (`bind`, `signin`) runs under his own mark for its word and its letter, one of those marks. Its answer
 // also holds that mark, the binding, the real pin of his base values and what is made at Microsoft, so that none of them
 // can change between the start and the save. On the real store nothing but a look passes here any more.
+// D4526. `tables make` and `tables remove` run under his mark for the tables. Their own journal and ledger change during
+// the run, so what is made stays out of the answer; the accounts' mark, gone before a making, is in it.
 export function proofHosts(io,look,letter) {
-  const three=marks=>[marks?.firstLook,marks?.vocabulary,marks?.relay,...(look?[marks?.looks]:[])]
+  const tables=look?.word==='tables'
+  const three=marks=>[marks?.firstLook,marks?.vocabulary,marks?.relay,...(look?[marks?.looks]:[]),...(tables?[marks?.tables]:[])]
   const read=io.store.get('lists'),[first,words,mark]=three(read)
   const v=firstSettings(io),list=approvedList(io)
   const database=list.hosts.find(x=>x.kind==='data').origin
@@ -132,8 +135,8 @@ export function proofHosts(io,look,letter) {
   named(relays[0].origin,'relay','prove','NOT_APPROVED')
   const moment=x=>typeof x?.date==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x.date)&&Number.isFinite(Date.parse(x.date))
   need([first,words,mark].every(moment),'NOT_APPROVED')
-  need(look?look.letter===letter&&lookMark(read,look,Date.now()):!io.store.disk,'NOT_APPROVED')
-  const held=look?[read.looks,io.store.get('pins'),io.store.get('base'),madeKinds(io.store)]:[]
+  need(look?look.letter===letter&&(tables?tablesMark:lookMark)(read,look,Date.now()):!io.store.disk,'NOT_APPROVED')
+  const held=look?[read.looks,io.store.get('pins'),io.store.get('base'),tables?read.tables:madeKinds(io.store)]:[]
   // D4383. Every value of his private file that a first look reads, not only the four of the address.
   const address=fingerprint(firstSettings(io))
   need(equal(three(io.store.get('lists')),three(read)),'FIRST_LOOK_CHANGED')
@@ -176,8 +179,11 @@ export function outline(controls,silent=false) {
 // the request unsent and the browser took the refusal (settled 'refused'). The browser's: open, and failed. Both are
 // read here, where every check of the requests reads them. Such a request counts as refused while the browser has
 // said nothing of it, or says that it failed. If the browser says that it finished, the refusal did not hold.
+// D4526. A listed instruction of the practice tables that was sent and never answered (settled 'reading') is 'unanswered',
+// not uncertain, under the same two words of the browser: the run reads on, in the same window, to see what came of it.
 export function states(attempts,letter) {
   const result=attempts.map(x=>x.settled==='refused'&&(x.open||x.failed)?'refused':
+    x.settled==='reading'&&(x.open||x.failed)?'unanswered':
     x.open?'uncertain':x.reply&&x.fetched?'confirmed':x.aborted&&x.failed&&!x.fetched?'refused':'uncertain')
   if(result.includes('uncertain')||attempts.some((x,i)=>result[i]==='confirmed'&&!x.approved)) {
     const e=new Refusal(result.includes('uncertain')?'REQUEST_UNCERTAIN':'UNROUTED',letter)
@@ -289,7 +295,18 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
   const need=(ok,code)=>profileCheck(ok,code,letter)
   need(['observe','act'].includes(mode)&&(!first||mode==='observe')&&(!prove||first)&&(!look||prove),'OBSERVE_ONLY')
   // D4522. What a look may ask of the database: the admin's window the three questions, the other two only who is signed in.
-  const questions=look&&(look.word==='bind'?['WhoAmI','RetrieveCurrentOrganization','systemusers']:['WhoAmI'])
+  // D4526. A making of the practice tables asks the same three, a removal never the list of users. Beside them each has its
+  // own reads (tableRead), and 45 minutes for all it reads; every other look has none, and two minutes.
+  const tables=look?.word==='tables',making=tables&&look.part==='make'
+  const questions=look&&(look.word==='bind'||making?['WhoAmI','RetrieveCurrentOrganization','systemusers']:
+    tables?['WhoAmI','RetrieveCurrentOrganization']:['WhoAmI'])
+  const tableNames=making?['organisation','publisherList','solutionList','tableList','columnList','textColumns','longColumns','wholeColumns',
+    'dateColumns','linkList']:tables?['publisherList','solutionList','tableList']:[]
+  const readTime=tables?2700000:120000
+  // Who the database last said is signed in, if nothing was asked since; the instruction under way; and what was sent in
+  // this window: a making by its step's number, a removal by its id.
+  let who,sending
+  const wasSent=new Set()
   let pending,identityRequest,confirmed,silent=true,capture,dataPage,replySeen=false
   let click,makerPage,sentAt,skewMs,signinOK=false
   const pass=fingerprint([Date.now(),Math.random(),letter])
@@ -443,11 +460,19 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
         return {relay:true}
       }
       if(stage==='done') {
-        need(!personal&&proving&&reading&&frame===reading.mainFrame()&&plain&&pending&&!pending.seen&&
+        // D4526. Under the first list a change never leaves (hostKind), but for the one instruction that step() has built.
+        need(!personal&&proving&&reading&&frame===reading.mainFrame()&&(plain||sending)&&pending&&!pending.seen&&
           pending.url===raw,'NOT_ON_READ_LIST')
         need(equal(wireOf(req),pending),'REQUEST')
+        // The journal is the one the step was judged by and, for a making, the one that says it is sent.
+        if(sending&&!equal(io.store.get('tables'),sending.journal)) throw stop('FIRST_LOOK_CHANGED')
         pending.seen=true
-        return {data:true}
+        // How long the answer may take: an instruction five minutes, a read of the tables one, the rest the library's half.
+        if(sending) {
+          sending.req=req
+          return {data:true,step:sending,limit:io.store.disk?300000:io.stepLimit??300000}
+        }
+        return {data:true,...(tableNames.includes(asking)?{limit:60000}:{})}
       }
       need(personal==='prove'&&nav&&raw===database+'/','DEST_NOT_CONFIRMED')
       if(plain) {
@@ -464,8 +489,26 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       throw e
     }
   }
+  // D4526. An instruction's answer, told by the stop from the server's own: its number, Microsoft's code of a refusal, and
+  // the id a making was given. It judges nothing, and the page is handed a blank page in its place.
+  async function stepReply(step,response) {
+    const status=response.status()
+    let code,id
+    if(status===204&&making) {
+      const named=response.headersArray().filter(x=>x.name.toLowerCase()==='odata-entityid')
+      if(named.length===1) id=madeId(named[0].value)
+    }
+    if(status>=400) try {code=(await response.json())?.error?.code} catch { /* told by the number alone */ }
+    step.over({status,code:typeof code==='string'?code:undefined,id})
+    return true
+  }
+  // Who is signed in, for the instruction that may follow.
+  async function heard(response) {
+    try {who=(await response.json()).UserId} catch { /* nobody named */ }
+  }
   function proveReply(info,response) {
     if(ended()) throw stop(stuck)
+    if(info.step) return stepReply(info.step,response)
     const status=response.status()
     if(info.data) {
       if(Date.now()>readUntil) throw stop('FORM')
@@ -476,6 +519,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       }
       got=status===200?'answer':String(status)
       if(pending) pending.answered=true
+      if(tables&&status===200&&pending&&pending===identityRequest) return heard(response)
       return
     }
     // Neither handed over nor opened again.
@@ -603,6 +647,79 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       throw later.length?withLater(e,later,letter):e
     }
   }
+  // D4526. One page of one read of the practice tables' run, built here and matched whole as it leaves (proveCheck). Any
+  // answer comes back with its number, for the caller to judge; a 401, a 403 or a redirect still ends the run.
+  async function tablePage(page,name,slots,next,ask) {
+    need(proving&&page===reading&&new URL(page.url()).origin===proving&&!pending,'DEST_NOT_CONFIRMED')
+    const request=tableRequest(name,slots,proving,next)
+    asking=name
+    got='late'
+    need(Date.now()<=readUntil,'FORM')
+    pending=structuredClone(request)
+    try {
+      const answer=await ask(request)
+      need(pending.seen,'FORM')
+      return answer
+    } catch(e) {
+      if(e instanceof Refusal||shut(page)) throw e
+      need(!pending.unanswered&&!(e?.name==='TimeoutError'&&pending.seen&&!pending.answered),'NO_REPLY')
+      throw e
+    } finally {
+      pending=undefined
+      if(stuck) throw stop(stuck)
+      need(!denied,'ACCOUNT')
+    }
+  }
+  // D4526. One instruction of the practice tables: a making by its step's number, a removal by an id the journal records.
+  // Nothing of the request comes from the caller. The stop builds it, and lets it leave only if it is the next step of the
+  // list his mark names (or a thing of a step that was sent), was not sent in this window, and `told`, the answer to the
+  // last question asked, names the admin: the binding's, or for a removal the journal's.
+  async function step(page,order,told,ask) {
+    need(proving&&page===reading&&new URL(page.url()).origin===proving&&!pending,'DEST_NOT_CONFIRMED')
+    asking='step'
+    got='late'
+    need(Date.now()<=readUntil,'FORM')
+    if(stuck) throw stop(stuck)
+    unchanged()
+    const {n,id,absentAt,...others}=order??{}
+    need(equal(others,{})&&(making?id:absentAt)===undefined&&!wasSent.has(id??n),'REQUEST')
+    let journal=io.store.get('tables'),request
+    const named=admin=>need(typeof told==='string'&&typeof admin==='string'&&told.toLowerCase()===admin.toLowerCase(),'ACCOUNT')
+    if(making) {
+      named(io.store.get('pins')?.accounts?.A?.user)
+      const form=tablesMark(io.store.get('lists'),look,Date.now())?.form
+      need(form&&journal?.list===listMark(form),'NOT_APPROVED')
+      const next=journalMove(journal,n,'sent',{absentAt},Date.now())
+      // The first step makes the publisher, and names no id: any will do to build it.
+      const [{ids}]=n===1?[{ids:[told]}]:journal.stages
+      need(ids?.length===1,'TARGET')
+      const {method,path,headers,body}=tableSteps(ids[0],form).find(x=>x.n===n)
+      request={method,url:proving+root+path,headers,body}
+      journal=next
+    } else {
+      need(journal?.closed===null&&Array.isArray(journal.stages),'STATE_MISMATCH')
+      named(journal.admin)
+      const kind=new Map([[1,'publisher'],[2,'solution'],[3,'table'],[4,'table'],[5,'table']]).get(n)
+      const stage=journal.stages.find(x=>x?.n===n)
+      need(kind&&momentOf(stage?.sentAt)!==undefined&&Array.isArray(stage.ids)&&stage.ids.includes(id),'TARGET')
+      request=shape('delete '+kind,Object.fromEntries([['url',proving],[kind,id]]))
+    }
+    // From here the step counts as sent, whatever then becomes of it.
+    if(making) io.store.put('tables',journal)
+    wasSent.add(id??n)
+    let over
+    const answer=new Promise(done=>{over=done}),mine=structuredClone(request)
+    pending=mine
+    sending={journal,over}
+    try {
+      // What became of it is the route's to say, never the page's. Only one that never came to the route has no such word.
+      await ask(request).catch(()=>{})
+      const said=mine.seen&&await answer
+      if(stuck) throw stop(stuck)
+      if(!said) throw shut(page)?new Refusal('INTERRUPTED',letter):Object.assign(new Refusal('REQUEST',letter),{status:'FAILED'})
+      return said
+    } finally {pending=sending=undefined}
+  }
   const policy=Object.freeze({
     first,mode,prove,look,check,record,observed:()=>structuredClone(records),
     lookStart,keepLook,lookNow,expire,
@@ -629,6 +746,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     },
     // The route's word on a request that failed after it passed, or was never answered.
     refused(req,code,unanswered) {
+      // D4526. An instruction that was sent and has no answer to tell: that is all that is known of it, and it ends nothing.
+      if(sending&&sending.req===req) sending.over({status:undefined})
       if(!prove||!tab||ended()||code==='UNROUTED') return
       // A read is judged by its own tab.
       if(stage==='done') {
@@ -735,6 +854,20 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       confirmed=address
     },
     async database(page,request,name,slots) {
+      // D4526. Who is signed in counts for the very next thing asked, and for nothing after it.
+      const told=who
+      who=undefined
+      // An instruction. The stop builds it itself: here `request` is only which one.
+      if(tables&&name==='step') return step(page,request,told,wire=>page.evaluate(async({url,method,headers,body})=>{
+        await fetch(url,{method,headers,body,redirect:'error',cache:'no-store',credentials:'same-origin'})
+      },wire))
+      // D4526. The tables' own reads. The stop builds each itself: here `request` is only a next page's address, or nothing.
+      if(tableNames.includes(name)) return tablePage(page,name,slots,request,({url,headers})=>page.evaluate(async sent=>{
+        const result=await fetch(sent.url,{headers:sent.headers,redirect:'error',cache:'no-store',credentials:'same-origin'})
+        let body
+        try {body=await result.json()} catch { /* no JSON: told by the number alone */ }
+        return {status:result.status,body}
+      },{url,headers}))
       const list=approvedList(io,first)
       need(Object.hasOwn(rows,name)&&rows[name].method==='GET'&&rows[name].host==='data'&&
         list.reads.includes(name)&&(!first||firstReads.includes(name))&&(!questions||questions.includes(name)),'NOT_ON_READ_LIST')
@@ -743,8 +876,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       if(prove) {
         reading??=page
         need(page===reading,'DEST_NOT_CONFIRMED')
-        // The reads have their own end: two minutes in all, and twenty further pages of the user list.
-        readUntil??=Date.now()+(io.store.disk?120000:io.proveReadLimit??120000)
+        // The reads have their own end: two minutes in all (45 for the tables), and twenty further pages of the user list.
+        readUntil??=Date.now()+(io.store.disk?readTime:io.proveReadLimit??readTime)
         if(name==='systemusers') userPages++
         // Named before its limit is tested, so a refusal here is laid to this question, not to the one before it.
         asking=name
@@ -939,6 +1072,16 @@ export function keepProfile(io,letter,context,guard) {
     // whether its first page is still there. Neither asks the browser anything.
     failed:guard.failed,open:()=>context.pages().includes(maker),
     async close(){
+      // D4526. The browser answers a second closing at once, while the first still runs. So the closing that a trip began is
+      // waited for first. After half a minute this goes on without it: the run's own words still come. Without a trip
+      // nothing is waited for.
+      const begun=guard.ending?.()
+      if(begun) {
+        const until=Date.now()+30000
+        let over=false
+        void begun.then(()=>{over=true})
+        while(!over&&Date.now()<until) await new Promise(resolve=>setTimeout(resolve,10))
+      }
       try {await context.close()}
       finally {if(table.get(letter)?.handle===handle) table.delete(letter)}
     }})
@@ -1050,6 +1193,41 @@ export function browserSource(io,profiles) {
       need(p.data.context()===p.maker.context(),'ACCOUNT',letter)
       // Drain the original request even on expiry, before closing its page.
       return followedBy(()=>p.policy.database(p.data,request,name,slots),()=>p.guard.readStates(),letter)
+    },
+    // D4526. One read of the tables' run, to its last page. Only a whole list comes back with its body: anything else is
+    // its number alone, which says neither that a thing is there nor that it is not (foundIn).
+    async tableRead(name,slots) {
+      const p=context('A'),all=[]
+      need(p.data,'DEST_NOT_CONFIRMED','A')
+      const {url:first}=tableRequest(name,slots,approvedList(io).hosts.find(x=>x.kind==='data').origin)
+      let next
+      for(let count=0;count<21;count++) {
+        const {status,body}=await followedBy(()=>p.policy.database(p.data,next,name,slots),()=>p.guard.readStates(),'A')
+        if(status!==200||!Array.isArray(body?.value)||Object.hasOwn(body,'error')) return {status}
+        all.push(...body.value)
+        if(!Object.hasOwn(body,'@odata.nextLink')) return {status,body:next?{value:all}:body}
+        next=body['@odata.nextLink']
+        if(!onward(first,next)) return {status}
+      }
+      return {status:200}
+    },
+    // D4526. One instruction: {n,absentAt} makes the journal's step n, whose name was read absent at that moment; {n,id}
+    // removes the thing with that id of step n. {status,code,id} is the answer, and {status:undefined} says that none came:
+    // the window reads on. Only a refusal of ours is thrown: it was refused unsent, or the stop has tripped.
+    async tableStep(order) {
+      const p=context('A')
+      need(p.data,'DEST_NOT_CONFIRMED','A')
+      // D4538. A stop that has tripped lets nothing leave: asked before "sent" is written, and again with the answer.
+      const whole=()=>{
+        const tripped=p.guard.failed()
+        if(tripped) throw Object.assign(new Refusal(tripped,'A'),{status:'FAILED'})
+      }
+      try {
+        whole()
+        const answer=await followedBy(()=>p.policy.database(p.data,order,'step'),()=>p.guard.readStates(),'A')
+        whole()
+        return answer
+      } catch(e) {throw e instanceof Refusal?e:withLater(e,[],'A')}
     },
   }
 }
