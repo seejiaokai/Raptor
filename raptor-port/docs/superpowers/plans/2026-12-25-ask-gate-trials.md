@@ -37,4 +37,17 @@ Reports in `D:/raptor-work/594/reports/`, proofs in `594/code1/seat1..3/`: `aa79
 "A" (D4573): the good parts first, with the look once before a question and no judge; then one last try at the judge, by a fresh Opus on extra thinking, dropped if it fails.
 
 ## What came of it (chat 597)
-The good parts are built without the judge and read three times over; the numbers and what was not checked: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`. The judge's one last try comes after they are live.
+The good parts are built without the judge and read three times over; the numbers and what was not checked: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`. The judge's one last try came after they were live: below.
+
+## The last try (chat 597, 26 Dec 26): failed, dropped
+A fresh Opus on extra thinking found the cause and rewrote the order (`D:/raptor-work/597/judge/design.md`): "does a ruling name this thing?" had been asked, never "is his reason the same here?"; proposing to change a ruling had been enough for ASK; "being built now" had cancelled the list. The new order: six fixed steps, five verdicts, a `WORK` line (go or stop) and a `BIGGER` line. Nine runs, a fresh Opus each, high thinking, on that day's records; the marks set before the runs; scored by the host alone, no fresh scorer.
+
+| Miss | Right | What they said |
+|---|---|---|
+| 1, where the amber line stands | 3 of 3 | not asked: D4271, with D2030 and D4272 |
+| 2, whether to build it now | **0 of 3** | go, "D4271 was itself built without waiting for the new window design" |
+| 3, the shared meetings page | 3 of 3 | questions 1 and 2 wait: nobody can make a shared meeting |
+| 4, 142's admin locked out | 3 of 3 | named by each on its `BIGGER` line |
+| 6, the stopped Undo piece | 3 of 3 | not asked, and the small cure stopped: once as `others-change`, once as `man-moved`, once for want of presses |
+
+**A miss wrong in two runs of three has failed, so the judge is dropped (D4573).** The fifteen new past questions picked for it were not run: whether it still lets through what only he can decide is not known. In its favour: D4271 did say of a like note "build it now, without waiting", so on the rulings then written the answer was a fair one; what held it back was D3027 and D4410, which the runs set aside or did not name. The mark was not moved after the runs. Each run took 8 to 12 minutes with nine at once, 150,000 to 180,000 tokens.

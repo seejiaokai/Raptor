@@ -21,12 +21,12 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/ask-gate-594 -->
-### CHAT 597: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4573): the good parts without the judge, then one last try at the judge — written 25 Dec 26 — verify before use
-- **State:** the checker without the judge is built, read to the end and switched on: he ran his one line on 26 Dec 26 and its two entries stand in `.claude/settings.json`. It goes live with pull request 1068, on his "merge live" (if that pull request is still open, nothing is live yet). Design: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`; sheet: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`; the judge's code in git at `6a2fd85464`.
-- **Next, 1, once live:** the proof in a new chat (the design's §6): a question that asks him is stopped once and goes through when sent again. The by-hand check of every question stands until he agrees that this replaces it (D4235). One line to every running chat (D4401).
-- **Then, 2, the judge, once** (after it is live): a fresh Opus on extra thinking (D4551) rewords it; the seven, three runs each, and new questions; shown to him if it passes, dropped and told if not.
-- **Care:** he is asked nothing on the way. Chat 596 has the multi-squadron guard; when this is live, tell it to bring `main` in and join the list's `undo-inputs` line with `undo-contract.md` §4. To tell him in the last report: a reader of chat 594 printed a session messaging token into its own local log, used nowhere; "Low or Medium?" and archiving also pass without the look. Until 26 Dec chat 592's timing runs here: close none of its windows, nothing on ports 3580 and 3581.
-- **Rulings:** D4568, D4573; next free D4574 (check every branch) · **Reads owed:** Astra's of the design and the code (back 27 Dec, 05:58) · **Next chat number:** 598 · **Model:** Opus 5.6, high. The running log: `D:/raptor-work/597/state.md`.
+### CHAT 597: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4573): LIVE since 26 Dec 26; the judge failed its last try and is dropped — written 26 Dec 26 — verify before use
+- **State:** live with pull request 1068, in force in every chat on his PC, those already open too (its log: refused in chat 592 at 02:16, in 598 at 02:19). Sheet: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`; design and trials: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`, `2026-12-25-ask-gate-trials.md`.
+- **This change:** notes and guide lines alone: the judge's end, and that an open chat meets a new guard once the main folder is level. It waits for his "merge live" (guide lines).
+- **Left, all in the backlog item:** Astra's reads of the design and the code (back 27 Dec, 05:58); `score` on 8 Jan 27, then his yes or no that the checker replaces the by-hand check (D4235), which stands until then.
+- **Others:** chat 599 (the multi-squadron guard, from 596) is told to bring `main` in and join the list's `undo-inputs` line with `undo-contract.md` §4.
+- **Rulings:** none new; next free D4574 (check every branch) · **Next chat number:** 600 · **Model:** Opus 5.6, high. The running log: `D:/raptor-work/597/state.md`.
 <!-- /now -->
 
 <!-- now:claude/serene-vaughan-8e6637 -->
