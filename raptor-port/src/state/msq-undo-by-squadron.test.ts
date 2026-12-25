@@ -3,7 +3,7 @@
    squadron too: an input, a man's sign-in, a right, a squadron added. Each used to be taken back from whichever squadron was picked, out of
    his sight, its file with it. The plan: docs/superpowers/plans/2026-12-25-undo-by-squadron-plan.md.
    The world: test-support/msq-world.ts, three squadrons; Saber the master admin, Hunter 142's admin with Plan of 149, Ranger 142's member. */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { ACCT, PID, on, signInAs, third, withThird } from '../test-support/msq-world'
 import { rawEnter, rawRole } from '../test-support/raw-entry'
 import { INPUTS } from '../engine/inputs'
@@ -15,6 +15,7 @@ import { addRosterPerson } from './roster-add'
 import { archivePerson } from '../leavewar/sync'
 import { addUnit, grantOfOn, moveUnit, setPlace, unitById, units } from './units'
 import { notify } from './store'
+import { setTrackerUndo } from '../tracker/undo-bridge.js'
 
 withThird()
 
@@ -144,6 +145,22 @@ describe('"+ New squadron" (D4249): undone only on the squadron he added it from
   it('with an input filed while it was on screen: the same', () => {
     const u = add(); rawEnter(u); file(PID.kestrel); rawEnter('u142')
     expect([undo(), !!unitById(u)]).toEqual(['Undo your changes on 151 first.', true])
+  })
+})
+
+describe('"+ New squadron" and the new squadron’s Tracker, whose steps are in a list of their own (D349)', () => {
+  afterEach(() => setTrackerUndo(null))
+  it('with something left to undo on 151’s Tracker: refused at every press, until it is undone there', () => {
+    saber(); const r: any = addUnit('151', 'p1', ACCT.kestrel); expect(r.ok, JSON.stringify(r)).toBe(true)
+    const u = String(r.id); let held = true
+    setTrackerUndo({ holds: (x: string) => held && x === u })
+    expect([undo(), undo(), !!unitById(u), why()[0]]).toEqual(['Undo your changes on 151 first.', 'Undo your changes on 151 first.', true, 'lit'])
+    held = false; expect([undo(), !!unitById(u)]).toEqual(['goes', false])
+  })
+  it('another squadron’s Tracker work stops nothing', () => {
+    saber(); const r: any = addUnit('151', 'p1', ACCT.kestrel), u = String(r.id)
+    setTrackerUndo({ holds: (x: string) => x !== u })
+    expect([undo(), !!unitById(u)]).toEqual(['goes', false])
   })
 })
 

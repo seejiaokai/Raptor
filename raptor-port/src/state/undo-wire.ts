@@ -23,6 +23,7 @@ import { peopleStore, settingsStore } from './people-settings-commit'
 import { rosterRestoreProblem } from './roster-restore'
 import { seedAccounts, levelIn, accountById, ACCOUNT_PFX, signedInAccount, adminNow, masterRightLeft, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
 import { unitRows, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds } from './units'
+import { trackerWaitsOn } from '../tracker/undo-bridge.js'
 import { setDescribeUnits } from '../undo/describe'
 import { store } from '../engine/hooks'
 import { deletedRestoreProblem } from './person-delete'
@@ -961,7 +962,10 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   const takesUnit = changes.some(c => c.collection === 'settings' && String(c.id) === row
     && !sameImage(c.before, c.op === 'delete' ? null : c.after))
   /* ("Not saved" stops the Undo that removes a squadron, his D4249 and D2825, from wherever it is pressed: since D2593 that is the squadron he added it from) */
-  const removes = changes.some(c => c.collection === 'settings' && String(c.id).startsWith(UNIT_PFX) && (c.op === 'delete' || c.after == null))
+  const gone = changes.find(c => c.collection === 'settings' && String(c.id).startsWith(UNIT_PFX) && (c.op === 'delete' || c.after == null))
+  const removes = !!gone, goneId = gone ? String(gone.id).slice(UNIT_PFX.length) : ''
+  /* (its Tracker's steps are in a list of their own, D349, which standsOn above cannot see) */
+  if (removes && trackerWaitsOn(goneId)) return `Undo your changes on ${unitById(goneId)?.num} first.`
   const land = takesUnit ? null : landingOf(entry, dir)
   /* (the landing's page change — read exactly as snapView reads it) */
   const moves = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)
