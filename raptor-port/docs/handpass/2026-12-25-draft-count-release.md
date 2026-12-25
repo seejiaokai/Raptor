@@ -95,6 +95,10 @@ Finding 7 seen by walkers 1 and 5 alike: every cancelled or restored row says "t
 23. **The small History card on a cancelled or restored row said its words twice** ("DUTY · SDO · CX DUE MX", then the same). ORDINARY, small, from the fix of finding 7. Part 4 in the cloud (its check 18), the picture opened by the host. Mended in e131394f32 (the row's name, then "CX DUE MX"); not walked yet.
 24. **Your own edit (or delete) and its Undo hide someone's unseen move of an input to another day**: Hunter moves Ranger's Meeting from Thursday to Friday, "1 new" on both; Saber types a remark and presses Undo; Friday reads nothing. ORDINARY, a hidden change. The second read; shown failing by the host (`D:/raptor-work/595/reader3/raptor-port/src/ui/r3claims.test.tsx`, A1, A2, A4). Finding 20's fault again after Fable's redesign, so a fresh Opus on extra thinking redesigns the piece (D4551): `raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-undone-redesign2-brief.md`.
 25. **Rare, of the same piece:** her change, his change and his Undo on top, then her Undo: a number for a thing that is gone, or his standing cancel hidden (B1 to B3; needs both people's Undo alive, not possible in one browser today); "1 new" on a day an input reached only by her own undone move (C1). Shown failing by the host.
+26. **His unmarked new item, deleted by her on a second plan of her own, reads "4 new" once she goes back to the first plan**, 1 expected; a flying line too. RARE. Last walk A (its FAIL B), the picture opened by the host. Given to the redesign of finding 24.
+27. **An unseen input moved to another day stands in the week's list under its old day, NEW**, while the number and the gold dot are on the new day. ORDINARY, small. Last walk A (its FAIL A), the picture opened by the host. Given to the same redesign.
+28. **The changes window can hide the item a press lands on (desktop)**: at 1229 wide 7 of 28 landings wholly hidden, 6 partly; Edit Schedule too. ORDINARY: the press seems to do nothing. At 1536 the one tried was clear. Last walk B (5), the picture opened by the host. In hand: `raptor-port/docs/superpowers/briefs/2026-12-25-change-landing-in-sight-order.md`.
+29. **On a phone the ring round a remark is cut at its sides**, View-only Sched and Edit Schedule alike; a jet's remark is whole. ORDINARY, small, older. Last walk B (9), the picture opened by the host. In the same order.
 
 **The eight questions against his rulings** (he asked, 25 Dec about 19:45; the host had not searched for 2 and 6 before): 1 is answered by D4130 and D4296 (a new item is 1) with D4569 and D4297 (your edit settles that box alone). 2: "a long list scrolls inside the window" (the scheduler page). 3: the words, D4078; a reorder counts once a list, D4293 T3 and D4210 P2. 4: D4296. 5: D4195, and D4204 with D4293 name the same kinds as "Everything" only. **6 goes against D346 (1), his answer of 28 Sep: a cancelled line's reason sits under "The day"; the page now says so.** 7: D3498, where D3494 asks for lesser height; D3962's drawing is the taller one. 8: D3461, D3462, D4297; only whether to mend it now is open. And finding 18's raw dates are ruled: "Mon 13 Jul → Wed 15 Jul" (D4293 T14), so mended with this release if he agrees.
 
@@ -129,6 +133,15 @@ Order: `raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-release-rewal
 | 5 the breaker (cloud) | 13 of 15 | 130 | finding 22; no other fault through reloads, sign-outs, two tabs, long names and switches of day, week, plan and page |
 
 Of the PC part, not reached: the finger ran in the desktop browser's touch, not on an iPhone; at 125% the signed and look-back states were not measured. The host opened the smallest wheel picture, the phone's Board list and Sunday beside the preview days.
+
+### The last walk, on 2a4f82c49e
+
+Order: `raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-release-walk3.md`. Two fresh Opuses in the cloud, 22:03 to 22:39.
+
+| Part | Done | Pictures | What came of it |
+|---|---|---|---|
+| A "1 new" through your own changes | 27 of 27 | 300 | findings 19 to 21 held on every kind of item, an input too, desktop, parts on the phone; findings 26, 27. It did not try finding 24's case (an input she knew, moved by him) |
+| B the press on View-only, the History card | 15 of 16 | 363 | finding 22 held: every kind lands, a member and an admin, draft, published, issued and Plan B, desktop and phone; nothing given away or editable; finding 23 held; findings 28, 29 |
 
 ## Reads
 
