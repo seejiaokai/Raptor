@@ -351,15 +351,18 @@ itself is (D2621).
   undo your last change there.", "Pick 149 to redo what you undid there.", else "Nothing to undo." / "Nothing to redo.". A reason of D350's, or of
   a step here that can never be taken, is said first.
 - **A step that a later one on another squadron stands on** is refused with "Undo your changes on 149 first." (`waitsOn`, `standsOn`), and its
-  Redo the other way round: the same record; the same right, place, squadron number, sign-in or name under a new id; a right on a sign-in or a
-  squadron it created, a place it created, any step on the squadron it added; a right and the sign-in it rests on, only where that sign-in can no
-  longer bear it (a Plan on a man made a member, any right on a master admin, another man: `rightsUnborne`). An admin may hold a View, so making him
-  one stands in nobody's way. Whatever else the app's own rules refuse (a callsign given to another man, a squadron's last admin) is asked again as
-  if his later steps were undone, one squadron at a time, a step that is itself stuck left out: where it then goes, the same words are said
-  (`elsewhereFirst`). The save gate cannot be asked this: it judges one step's own rows.
-- **A new step ends an undone one's Redo** only where it is of the same record or the same thing under a new id (`endsRedo`), and with it the Redo of
-  what rests on something that one created (`restsOnMade`). Any other Redo stays; one whose sign-in can bear its right no more is said once and
-  passed over (`unborneNow`).
+  Redo the other way round: the same record; the same right, place or squadron number under a new id; a right on a sign-in or a squadron it created;
+  a place it created; any step on the squadron it added.
+- **Whatever else one step needs of another is not listed: the rules are asked of what would stand** (`undo/timeline.ts ruledOut`): one name and one
+  callsign each, a squadron's last admin, and no right on a sign-in that cannot bear it (`state/undo-wire.ts unborne`: a Plan on a member, any
+  right on a master admin). An admin may hold a View, so making him one is in nobody's way. Refused, the same rules are asked again as if he had
+  pressed on another squadron already (`elsewhereFirst`): his Undo there, newest first, or his Redo there, last undone first, the direction of this
+  press before the other. Where this step would then go he is told so: "Undo your changes on 149 first." or "Redo your changes on 149 first.",
+  whichever press clears the way. A step there that is itself stuck or waiting is left out, so the words never send him round in a circle.
+  With no way on elsewhere, a right its sign-in cannot bear is said once and passed over while that stands; any other refusal keeps its words.
+- **A new step ends an undone one's Redo** only where it is of the same record, or of the same thing under a new id or on another man (`endsRedo`: a
+  right, a place, a squadron's number or colour slot, a man's sign-in, a sign-in name, a callsign), and with it the Redo of what rests on something
+  that one created (`restsOnMade`). Any other Redo stays.
 - "Not saved" stops the Undo that removes a squadron, wherever it is pressed (D4249, D2825).
 - The Tracker's steps are in a list of their own (D349), kept for each squadron: its arrow says the same words by the same rule
   (`ui/topstate.ts trackerWhy`), and work left on a new squadron's Tracker
