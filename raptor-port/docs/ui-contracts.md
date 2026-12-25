@@ -9627,6 +9627,9 @@ Pinned in `ui/board.test.tsx` (toggle + read-only mark) and
   note, as the zoom scrolls the page while it runs (D1288): `onLeft` → `state/screen.ts setLwBeforeZoomY`, taken once by
   the return. Quals, the Scheduler Board, the OIL tab and Balances are taken down when left, which ends their zoom.
   Pins: `src/ui/pinchzoom.test.ts`, `e2e/pinchzoom.spec.ts` "the Leave War left in the middle of a zoom".
+  *[NOT YET TRUE OF THE DAYS on a desktop, 26 Dec 26: left late in the year he comes back months away. The leave's own
+  `resize` measures the months while they are still stretched, and with the zoom dropped nothing clears those widths. The
+  browser test above fails on it until the redesign.]*
 - **Global listeners must check they're the page showing** (bug-hunt fix,
   1 Sep 26). A document/window listener owned by a Leave War overlay now
   SURVIVES a tab switch — `Sheet.tsx`'s and `Chrome.tsx`'s capture-phase

@@ -569,6 +569,17 @@ test.describe('the Leave War left in the middle of a zoom', () => {
     await expect(page.locator('.mx-wrap > table.mx .mxhead th.day[data-d]').first()).toBeAttached(); await sleep(1500)
     await page.evaluate(y => window.scrollTo(0, y), y); await sleep(400)
   }
+  /* late in the year with every month drawn (a desktop): at January nothing stands left of the view, so a month left at the
+     wrong width would move nothing and the test would pass over it */
+  const toNovember = async (page: Page) => {
+    await expect(page.locator('.mx-wrap > table.mx .mxhead th.lwph')).toHaveCount(0, { timeout: 20000 })
+    await page.evaluate(() => {
+      const w = document.querySelector<HTMLElement>('.mx-wrap')!, d = w.querySelector<HTMLElement>('.mxhead th.day[data-d="2026-11-10"]')!
+      w.scrollLeft += d.getBoundingClientRect().left - innerWidth / 2
+    })
+    await sleep(500)
+    expect((await grid(page)).day, 'late in the year').toMatch(/^2026-11/)
+  }
   /* the notch and the tab in one go, so nothing can settle between them */
   const notchThenTab = (page: Page, deltaY: number, tab: string) => page.evaluate(({ deltaY, tab }) => {
     const x = innerWidth / 2 + 60, y = innerHeight * 0.65
@@ -581,6 +592,7 @@ test.describe('the Leave War left in the middle of a zoom', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await login(page)
     await toGrid(page, 420)
+    await toNovember(page)
     const was = await grid(page)
     expect(was.y, 'part-way down').toBe(420)
     for (const [dy, to] of [[-120, 'viewsched'], [120, 'quals'], [-120, 'inputs']] as const) {
@@ -590,7 +602,7 @@ test.describe('the Leave War left in the middle of a zoom', () => {
       await sleep(300)
       expect(await page.evaluate(() => window.scrollY), `${to}, after a Ctrl+scroll of ${dy}, at its top`).toBe(0)
       await page.locator('#topnav a[data-page="leavewar"]').click()
-      await expect.poll(async () => (await grid(page)).day).toBe(was.day)
+      await expect(page.locator('.mx-wrap > table.mx .mxhead th.lwph'), 'the whole year drawn again').toHaveCount(0, { timeout: 20000 })
       await sleep(600)
       same(await grid(page), was, `back from ${to} after ${dy}`)
     }
@@ -599,6 +611,7 @@ test.describe('the Leave War left in the middle of a zoom', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await login(page)
     await toGrid(page, 60)
+    await toNovember(page)
     const was = await grid(page)
     expect(await notchThenTab(page, -120, '[data-testid="lw-tab-approvals"]'), 'left with the zoom under way').toBe(true)
     await expect(page.locator('.lw-gridhost')).toBeHidden()
@@ -606,7 +619,8 @@ test.describe('the Leave War left in the middle of a zoom', () => {
     await sleep(300)
     /* (its own click: a little way down the page the tab stands under the top bar) */
     await page.evaluate(() => document.querySelector<HTMLElement>('[data-testid="lw-tab-grid"]')!.click())
-    await expect(page.locator('.lw-gridhost')).toBeVisible(); await sleep(600)
+    await expect(page.locator('.lw-gridhost')).toBeVisible()
+    await expect(page.locator('.mx-wrap > table.mx .mxhead th.lwph'), 'the whole year drawn again').toHaveCount(0, { timeout: 20000 }); await sleep(600)
     same(await grid(page), was, 'back from Approvals')
   })
   test('on a phone, two fingers down and a tab pressed: the same at the lift', async ({ browser, baseURL }) => {
