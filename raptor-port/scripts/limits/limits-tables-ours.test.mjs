@@ -3,7 +3,8 @@
 // readers of the mends (chat 580) stand in here: security P1 and P1b in O1, P2 in O9; Fable's F-A in O3. Those of the two
 // readers of the counting (chat 592): S1 in O14, S1b, S1c and F1b in O15, S1a in O7, S2 in O16, S3 in O17. Those of the two
 // readers of that mend: security SM1 in O20, SM2 in O22, SM4 in O23; Fable's A in O21. The last Fable's: F1 and F2 in O24,
-// F3 in O25. Those of Astra's first seat: 1 in O26 and O27, 2 in O28, 3 in O29, 4 in O30, 5 in O31.
+// F3 in O25. Those of Astra's first seat: 1 in O26 and O27, 2 in O28, 3 in O29, 4 in O30, 5 in O31. Those of the reader of
+// that cure: 1 in O32, 2 in O33, 3 in O29, O33 and O34, 4 in O35.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {isDeepStrictEqual} from 'node:util'
@@ -732,15 +733,17 @@ test('O28 the first check: a publisher whose prefix the answer leaves out, or gi
     assert.deepEqual([x.said,x.sent.length,m.journal===undefined],[line,line===done?8:0,line!==done],String(prefix))
   }
 })
-test('O29 the comparison: a row of the four typed lists that cannot be read, or one of ours that its list lacks, is “not known”, never a difference: FORM, no word of it, and the word again ends it',async()=>{
+test('O29 the comparison: a row of the four typed lists that cannot be read, or one of ours that its list lacks, is “not known”, never a difference: FORM, one fixed word of what was not known, and the word again ends it',async()=>{
   const ours={textColumns:['talon_title',{MaxLength:null},{MaxLength:'300'},{AutoNumberFormat:undefined},{AutoNumberFormat:7}],longColumns:['talon_contents',{MaxLength:undefined}],
     wholeColumns:['talon_pos',{MinValue:null},{MaxValue:undefined},{MaxValue:'x'}],dateColumns:['talon_date',{Format:undefined},{DateTimeBehavior:null},{DateTimeBehavior:{}}]}
+  const words={MaxLength:'length',AutoNumberFormat:'format',MinValue:'range',MaxValue:'range',Format:'behaviour',DateTimeBehavior:'behaviour'}
   for(const [list,[name,...facts]] of Object.entries(ours)) {
+    const itself={textColumns:'text',longColumns:'long',wholeColumns:'whole',dateColumns:'date'}[list]+' columns'
     const one=change=>v=>v.map(x=>x.LogicalName===name?{...x,...change}:x)
-    for(const [why,change] of [['null',v=>[null,...v.slice(1)]],['no name',v=>[{...v[0],LogicalName:undefined},...v.slice(1)]],['a name that is no text',v=>[...v,{LogicalName:7}]],['lacks it',v=>v.filter(x=>x.LogicalName!==name)],
-      ['twice',v=>[...v,...v]],...facts.map(x=>[JSON.stringify(x),one(x)])]) {
+    for(const [why,change,word=itself] of [['null',v=>[null,...v.slice(1)]],['no name',v=>[{...v[0],LogicalName:undefined},...v.slice(1)]],['a name that is no text',v=>[...v,{LogicalName:7}]],['lacks it',v=>v.filter(x=>x.LogicalName!==name)],
+      ['twice',v=>[...v,...v]],...facts.map(x=>[JSON.stringify(x),one(x),words[Object.keys(x)[0]]])]) {
       const m=new Microsoft(),x=await m.run('make',{at:{read:(key,{logical,value})=>key===list&&logical===(list==='dateColumns'?'talon_day':'talon_event')?change(value):undefined}})
-      assert.deepEqual([x.said,x.sent.length,x.told],[stopped('FORM'),8,[]],list+', '+why)
+      assert.deepEqual([x.said,x.sent.length,x.told],[stopped('FORM'),8,[word+' not known']],list+', '+why)
       const again=await m.run('make')
       assert.deepEqual([again.said,again.sent],[done,[]])
     }
@@ -782,4 +785,108 @@ test('O31 a trip that comes just as the window’s note is written: no DONE, and
     assert.deepEqual([x.said[0],x.notes.at(-1).detail,x.window.at(-1)?.code],how==='the note is not saved'?[stopped('INTERNAL')[0],'not done',undefined]:[failed('UNROUTED')[0],'not done','OK'],why)
     if(part==='remove') assert.equal(m.journal.closed,null,why)
   }
+})
+
+// The reader of that cure (chat 592).
+test('O32 the running number refused, and another’s column of its name, whatever it is made like: told, left, compared with nothing; DONE, and the removal goes on',async()=>{
+  for(const form of ['whole','single']) {
+    const last=form==='whole'?8:26
+    for(const change of [{},{MaxLength:100},{AutoNumberFormat:undefined},{AttributeType:'Memo','@odata.type':'Microsoft.Dynamics.CRM.MemoAttributeMetadata'}]) {
+      const m=new Microsoft({form}),why=form+' '+JSON.stringify(change)
+      const x=await m.run('make',{at:{step:n=>{
+        if(n!==last) return
+        m.put(last,{stranger:true,body:{...JSON.parse(m.step(last).body),...change}})
+        return {status:400,code:no}
+      }}})
+      assert.deepEqual([x.said,m.stage(last).state,m.stage(last).ids],[done,'refused',[]],why)
+      assert.deepEqual(x.told.filter(y=>!y.endsWith('read back')),['refused, and there '+last,'there, and not ours '+last,'serial refused'],why)
+      const again=await m.run('make')
+      assert.deepEqual([again.said,again.sent],[done,[]],why)
+      assert.deepEqual((await m.run('remove')).said,done,why)
+    }
+  }
+})
+test('O33 the comparison: an ownership, a set name, a kind or a link’s own words that an answer leaves out are “not known”, never a difference: FORM, its one fixed word, and the word again ends it',async()=>{
+  const cases=[['tableList',undefined,'LogicalName','talon_day','OwnershipType','ownership'],['tableList',undefined,'LogicalName','talon_event','EntitySetName','set name'],['columnList','talon_day','LogicalName','talon_title','AttributeType','kind'],
+    ['columnList','talon_item','LogicalName','talon_dayid','AttributeType','kind'],...['ReferencedEntity','ReferencingEntity','ReferencingAttribute','CascadeConfiguration'].map(key=>['linkList','talon_item','SchemaName','talon_item_day',key,'link'])]
+  for(const [list,logical,by,name,key,word] of cases) for(const value of [undefined,null,'']) {
+    const m=new Microsoft(),why=[list,key,String(value)].join(' ')
+    const x=await m.run('make',{at:{read:(k,{logical:of,value:all})=>k===list&&of===logical?all.map(y=>y[by]===name?{...y,[key]:value}:y):undefined}})
+    assert.deepEqual([x.said,x.sent.length,x.told],[stopped('FORM'),8,[word+' not known']],why)
+    const again=await m.run('make')
+    assert.deepEqual([again.said,again.sent],[done,[]],why)
+  }
+})
+test('O34 a FORM that would come back every time says on file what was not known, in our own words: the prefix of a publisher, or a fact of the comparison; a list that failed says nothing',async()=>{
+  const secret='someone@example.invalid',run=async read=>{
+    const x=await new Microsoft().run('make',{at:{read}})
+    assert.deepEqual(x.said,stopped('FORM'))
+    assert.ok(!JSON.stringify([x.notes,x.window]).includes(secret))
+    return [x.sent.length,x.told]
+  }
+  const on=(list,change)=>(name,{value})=>name===list?change(value):undefined
+  assert.deepEqual(await run(on('publisherList',v=>v.map(({customizationprefix:_,...x})=>x))),[0,['publisher prefix not known']])
+  assert.deepEqual(await run(on('publisherList',v=>v.map(x=>({...x,customizationprefix:{Value:secret}})))),[0,['publisher prefix not known']])
+  assert.deepEqual(await run(on('publisherList',()=>500)),[0,[]])
+  // Left out of every column that has none, in all three tables: one word.
+  assert.deepEqual(await run(on('textColumns',v=>v.map(({AutoNumberFormat:f,...x})=>f?{...x,AutoNumberFormat:f}:x))),[8,['format not known']])
+  assert.deepEqual(await run(on('textColumns',v=>v.map(x=>({...x,MaxLength:secret,AutoNumberFormat:{Value:secret}})))),[8,['length not known','format not known']])
+  assert.deepEqual(await run(on('textColumns',()=>500)),[8,[]])
+})
+test('O35 a thing on record that one reading lacks, long after its sending, is looked for once more, 15 seconds on: gone only if that one lacks it too',async()=>{
+  for(const [form,every] of [['whole',1],['single',4]]) {
+    const last=form==='whole'?8:26,lists=Object.values(listOf)
+    // `lacks` says of the reading number k, and of those that follow, whether each lacks all that is ours, or how it fails.
+    const tried=async(k,...lacks)=>{
+      const m=standing(new Microsoft({form}),upTo(last)),ours=new Set(m.journal.stages.flatMap(y=>y.ids)),lacked=[]
+      let count=0
+      const x=await m.run('make',{at:{read(name,{logical,value}) {
+        if(!lists.includes(name)) return
+        const how=lacks[++count-k]
+        if(how!==true) return how||undefined
+        const rest=value.filter(y=>!ours.has(y.publisherid??y.solutionid??y.MetadataId))
+        if(rest.length===value.length) return
+        lacked.push([name+(logical?' '+logical:''),Date.now()])
+        return rest
+      }}})
+      return {m,x,lacked,count}
+    }
+    const {count:reads,x:good}=await tried(0)
+    assert.deepEqual(good.said,done)
+    let met=0
+    for(let k=1;k<=reads;k+=every) {
+      const one=await tried(k,true),why=form+' '+k
+      assert.deepEqual([one.x.said,one.x.sent,one.m.waits,one.x.told.some(y=>y.startsWith('gone'))],[done,[],one.lacked.length,false],why)
+      if(!one.lacked.length) continue
+      met++
+      assert.equal(one.count,reads+1,'one reading more, '+why)
+      const [[key]]=one.lacked,n=Array.from({length:last},(_,i)=>i+1).find(y=>itsList(one.m,y)===key)
+      const two=await tried(k,true,true)
+      assert.deepEqual([two.x.said,two.x.sent,two.x.told],[failed('TABLE_MISMATCH'),[],['gone '+n]],why)
+      assert.deepEqual(two.lacked.map(([y])=>y),[key,key],why)
+      assert.ok(two.lacked[1][1]-two.lacked[0][1]>=15000,why)
+      // Two that lack it, but not in a row; and a second one that says nothing.
+      assert.deepEqual((await tried(k,true,false,true)).x.said,done,why)
+      const failing=await tried(k,true,500)
+      assert.deepEqual([failing.x.said,failing.x.told],[stopped('FORM'),[]],why)
+    }
+    assert.ok(met>5,'control: '+met)
+  }
+  // Two in a row, and each lacks another table: neither is gone.
+  const two=standing(new Microsoft(),upTo(8)),missing=['talon_day','talon_item']
+  const each=await two.run('make',{at:{read(name,{value}) {
+    if(name!=='tableList'||!missing.length) return
+    const its=missing.shift()
+    return value.filter(y=>y.LogicalName!==its)
+  }}})
+  assert.deepEqual([each.said,each.sent,missing,two.waits],[done,[],[],2])
+  // The reader's own: in mid-making, the folder's list, once.
+  const m=new Microsoft({form:'single'})
+  let hit=false
+  const x=await m.run('make',{at:{step:()=>({slow:40000}),read(name,{value}) {
+    if(name!=='solutionList'||hit||m.arrived.length<20) return
+    hit=true
+    return value.slice(0,1)
+  }}})
+  assert.deepEqual([x.said,x.sent.length,hit],[done,26,true])
 })

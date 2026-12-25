@@ -229,7 +229,7 @@ function made() {
   }
   return [of('talon_day','OrganizationOwned',dayColumns),of('talon_item','UserOwned',itemColumns,'talon_item_day'),of('talon_event','UserOwned',[...eventColumns,serial],'talon_event_day')]
 }
-const judged=(change=()=>{},refused=false)=>{const r=made();change(r);return shapes.compareMade(r,refused)}
+const judged=(change=()=>{},refused=false,say)=>{const r=made();change(r);return shapes.compareMade(r,refused,say)}
 const find=(rows,name)=>rows.find(x=>x.LogicalName===name)
 const drop=(t,name)=>{for(const k of ['columnList','textColumns','longColumns','wholeColumns','dateColumns']) t[k]=t[k].filter(x=>x.LogicalName!==name)}
 
@@ -274,6 +274,38 @@ test('T6 the running number may be missing only when the run says its step was r
   assert.deepEqual(judged(r=>drop(r[2],'talon_serial'),false).wrong,['talon_event talon_serial missing'])
   assert.deepEqual(judged(r=>drop(r[2],'talon_pos'),true).wrong,['talon_event talon_pos missing'])
   for(const word of ['yes',1,{}]) assert.deepEqual(judged(r=>drop(r[2],'talon_serial'),word).wrong,['talon_event talon_serial missing'])
+})
+test('T6 the running number refused: a column of its name is another’s, and nothing of it is compared, nor asked to be known',()=>{
+  const cases=[r=>{find(r[2].columnList,'talon_serial').AttributeType='Memo'},r=>{delete find(r[2].columnList,'talon_serial').AttributeType},r=>{find(r[2].textColumns,'talon_serial').MaxLength=100},
+    r=>{find(r[2].textColumns,'talon_serial').AutoNumberFormat=null},r=>{delete find(r[2].textColumns,'talon_serial').AutoNumberFormat},r=>{r[2].textColumns=r[2].textColumns.filter(x=>x.LogicalName!=='talon_serial')}]
+  for(const change of [()=>{},...cases]) assert.deepEqual(judged(change,true),{wrong:[],noted:['serial refused']},String(change))
+  // It is ours if its step was not refused.
+  for(const change of cases) {
+    let out
+    try {out=judged(change).wrong.length} catch(e) {out=e.code}
+    assert.ok(out===1||out==='FORM',String(change))
+  }
+})
+test('T6 not known: FORM, and each thing that an answer did not say in one fixed word, once, whatever else is wrong',()=>{
+  const told=change=>{
+    const said=[]
+    assert.throws(()=>judged(change,false,x=>said.push(x)),{code:'FORM'},String(change))
+    return said
+  }
+  const no=(on,key,word)=>[undefined,null,'',7].map(value=>[word,r=>{on(r)[key]=value}])
+  for(const [word,change] of [...no(r=>r[0].tableList,'OwnershipType','ownership'),...no(r=>r[2].tableList,'EntitySetName','set name'),...no(r=>find(r[1].columnList,'talon_dayid'),'AttributeType','kind'),
+    ...['ReferencedEntity','ReferencingEntity','ReferencingAttribute','CascadeConfiguration'].flatMap(key=>no(r=>r[1].linkList[0],key,'link')),...no(r=>r[1].linkList[0].CascadeConfiguration,'Delete','link'),
+    ['text columns',r=>{r[2].textColumns.push({LogicalName:''})}],['whole columns',r=>{r[2].wholeColumns=[]}],['long columns',r=>{r[0].longColumns.push(...r[0].longColumns)}],['date columns',r=>{r[0].dateColumns[1]=null}],
+    ['length',r=>{find(r[0].longColumns,'talon_contents').MaxLength='his-secret'}],['format',r=>{find(r[0].textColumns,'talon_title').AutoNumberFormat=7}],
+    ['range',r=>{find(r[2].wholeColumns,'talon_pos').MinValue=null}],['behaviour',r=>{find(r[0].dateColumns,'talon_date').Format=undefined}]])
+    assert.deepEqual(told(change),[word+' not known'],word+' '+change)
+  // All of it at once, so that he does not sign in for each; and a true difference beside it is not said.
+  assert.deepEqual(told(r=>{
+    for(const t of r) for(const x of t.textColumns) delete x.AutoNumberFormat
+    for(const t of r) t.tableList.OwnershipType=''
+    r[1].linkList[0].ReferencedEntity=null
+    r[0].tableList.EntitySetName='talon_daies'
+  }),['ownership not known','format not known','link not known'])
 })
 test('T6 written down, never wrong: an extra column, the change log off or not known, change tracking on or not known, a range',()=>{
   const cases=[

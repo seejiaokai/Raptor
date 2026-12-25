@@ -392,25 +392,31 @@ export function foundIn(kind,answer,name) {
   const ids=all.filter(([,called])=>called.toLowerCase()===name.toLowerCase()).map(([id])=>id.toLowerCase())
   return {state:ids.length?'there':'absent',ids}
 }
-// Of each kind of column its typed list, and whether a row of it says all that is compared here.
+// Of each kind of column its typed list, and of each fact that is compared here its word, and whether a row of that list says it.
+const lengthSaid=['length',x=>Number.isInteger(x.MaxLength)]
 const columnFacts=new Map([
-  ['text',[t=>t.textColumns,x=>Number.isInteger(x.MaxLength)&&(x.AutoNumberFormat===null||typeof x.AutoNumberFormat==='string')]],
-  ['long',[t=>t.longColumns,x=>Number.isInteger(x.MaxLength)]],
-  ['whole',[t=>t.wholeColumns,x=>Number.isInteger(x.MinValue)&&Number.isInteger(x.MaxValue)]],
-  ['date',[t=>t.dateColumns,x=>typeof x.Format==='string'&&typeof x.DateTimeBehavior?.Value==='string']],
+  ['text',[t=>t.textColumns,lengthSaid,['format',x=>x.AutoNumberFormat===null||typeof x.AutoNumberFormat==='string']]],
+  ['long',[t=>t.longColumns,lengthSaid]],
+  ['whole',[t=>t.wholeColumns,['range',x=>Number.isInteger(x.MinValue)&&Number.isInteger(x.MaxValue)]]],
+  ['date',[t=>t.dateColumns,['behaviour',x=>typeof x.Format==='string'&&typeof x.DateTimeBehavior?.Value==='string']]],
 ])
 // A switch of Microsoft's as it reads back, in our own words.
 export const switched=x=>x===true?'on':x===false?'off':'not known'
 // H6. `reads` holds, for each table found, its row of tableList and its six lists, all read whole. The words are fixed: no value of an answer is in them.
-// "Not known" is never a difference: a typed list with a row that names no column, or one that does not say once, whole,
-// what is compared of a column of ours that columnList shows, ends it all (FORM).
-export function compareMade(reads,serialRefused) {
-  const wrong=[],noted=[],{first,tables:asked,links,linked,serial}=practiceTables,known=ok=>need(ok,'FORM','A')
+// "Not known" is never a difference. A fact that is compared here and that an answer does not say, a typed list with a row
+// that names no column, or one that does not hold a column of ours once: that ends it all (FORM), whatever else is wrong.
+// Each such word is said once (`say`), so that the run's note tells which check met it.
+export function compareMade(reads,serialRefused,say=()=>{}) {
+  const wrong=[],noted=[],unsaid=new Set(),{first,tables:asked,links,linked,serial}=practiceTables
+  const text=x=>typeof x==='string'&&x!=='',known=(ok,word)=>{if(!ok) unsaid.add(word)}
   for(const t of asked) {
     const found=reads.find(x=>x.name===t.name),bad=word=>wrong.push(t.name+' '+word),note=word=>noted.push(t.name+' '+word)
     if(!found) {bad('missing');continue}
-    const {tableList:row,columnList,linkList}=found,typedLists=[...columnFacts.values()].map(([listOf])=>listOf(found))
-    known(row&&[columnList,linkList,...typedLists].every(Array.isArray)&&typedLists.flat().every(x=>typeof x?.LogicalName==='string'&&x.LogicalName))
+    const {tableList:row,columnList,linkList}=found
+    need(row&&[columnList,linkList,...[...columnFacts.values()].map(([listOf])=>listOf(found))].every(Array.isArray),'FORM','A')
+    for(const [kind,[listOf]] of columnFacts) known(listOf(found).every(x=>text(x?.LogicalName)),kind+' columns')
+    known(text(row.OwnershipType),'ownership')
+    known(text(row.EntitySetName),'set name')
     if(row.OwnershipType!==t.owner) bad('ownership')
     if(row.EntitySetName!==t.name+'s') bad('set name')
     const log=switched(row.IsAuditEnabled?.Value),tracking=switched(row.ChangeTrackingEnabled)
@@ -420,28 +426,35 @@ export function compareMade(reads,serialRefused) {
     const named=(list,name)=>list.find(x=>x?.LogicalName===name)
     let whole=true
     for(const c of columns) {
+      // Its step was refused: a column of its name is not ours, whatever it is like.
+      if(c===serial&&serialRefused===true) {noted.push('serial refused');continue}
       const [type]=columnKinds.get(c.kind),seen=named(columnList,c.name)
       if(!seen) {
         if(c.kind==='link') whole=false
-        if(c===serial&&serialRefused===true) noted.push('serial refused')
-        else bad(c.name+' missing')
+        bad(c.name+' missing')
         continue
       }
+      known(text(seen.AttributeType),'kind')
       if(seen.AttributeType!==type) {bad(c.name+' kind');continue}
       if(c.kind==='link') continue
-      const [listOf,says]=columnFacts.get(c.kind),[detail,...more]=listOf(found).filter(x=>x.LogicalName===c.name)
-      known(detail&&!more.length&&says(detail))
+      const [listOf,...facts]=columnFacts.get(c.kind),[detail,...more]=listOf(found).filter(x=>x?.LogicalName===c.name)
+      known(detail&&!more.length,c.kind+' columns')
+      if(!detail) continue
+      for(const [word,says] of facts) known(says(detail),word)
       if(c.length&&detail.MaxLength!==c.length) bad(c.name+' length')
       if(c.kind==='text'&&(detail.AutoNumberFormat||'')!==(c.format??'')) bad(c.name+' format')
-      if(c.kind==='date'&&(detail.Format!=='DateOnly'||detail.DateTimeBehavior.Value!=='DateOnly')) bad(c.name+' behaviour')
+      if(c.kind==='date'&&(detail.Format!=='DateOnly'||detail.DateTimeBehavior?.Value!=='DateOnly')) bad(c.name+' behaviour')
       if(c.kind==='whole'&&(detail.MinValue!==-2147483648||detail.MaxValue!==2147483647)) note(c.name+' range')
     }
     if(link&&whole) {
       const l=linkList.find(x=>x?.SchemaName===link.name)
+      known(!l||[l.ReferencedEntity,l.ReferencingEntity,l.ReferencingAttribute,l.CascadeConfiguration?.Delete].every(text),'link')
       if(l?.ReferencedEntity!==linked.table||l.ReferencingEntity!==t.name||l.ReferencingAttribute!==linked.column||l.CascadeConfiguration?.Delete!=='Restrict')
         bad(link.name+' link')
     }
     if(columnList.some(x=>x?.IsCustomAttribute===true&&x.LogicalName!==t.name+'id'&&!columns.some(c=>c.name===x.LogicalName)&&x.AttributeType!=='Virtual')) note('extra column')
   }
+  for(const word of unsaid) say(word+' not known')
+  need(!unsaid.size,'FORM','A')
   return {wrong,noted}
 }

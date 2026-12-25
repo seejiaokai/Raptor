@@ -989,15 +989,16 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     alive()
   }
   // Anything but a whole list says nothing of the name, and ends the run. A making also asks of every list whether what is
-  // on record stands there (`rule`, makeTables): the list is read again until it does.
+  // on record stands there (`rule`, makeTables): the list is read again until it does. `before` is the reading just before.
   let stands=()=>true
   const rule=ok=>{stands=ok}
   async function find(step) {
-    for(;;) {
+    for(let before;;) {
       const seen=await glance(step)
       need(seen.state!=='not known','FORM','A')
-      if(stands(step,seen)) return seen
+      if(stands(step,seen,before)) return seen
       await rest()
+      before=seen
     }
   }
   // Reads until what is waited for is seen, or 10 minutes after `from`.
@@ -1143,7 +1144,10 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
       const reply=await tableRead(tableLists.get(kind),{})
       need(foundIn(kind,reply,'talon').state!=='not known','FORM','A')
       // A publisher may have no prefix. One whose answer does not say so may have ours.
-      if(kind==='publisher') need(reply.body.value.every(x=>x.customizationprefix===null||typeof x.customizationprefix==='string'),'FORM','A')
+      if(kind==='publisher'&&!reply.body.value.every(x=>x.customizationprefix===null||typeof x.customizationprefix==='string')) {
+        say('publisher prefix not known')
+        throw new Refusal('FORM','A')
+      }
       if(reply.body.value.some(x=>/^talon/i.test(kind==='table'?x.LogicalName:x.uniquename)||alike(x.customizationprefix,ourPublisher.prefix))) {
         say(kind)
         throw new Refusal('EXISTS','A')
@@ -1162,14 +1166,15 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
   }
   // D4542. The one rule of every list that a making reads and goes on from: each thing on record that belongs on it stands
   // there under its name by its own id, alone. A list may be a little behind, so what it lacks is looked for until 10
-  // minutes after its sending, and is gone only then. The step whose answer is just in (`fresh`) is waited for below.
+  // minutes after its sending, and is gone only then, and only if the reading just before lacked it too: one alone may be
+  // a slip of Microsoft's. The step whose answer is just in (`fresh`) is waited for below.
   let fresh
-  bench.rule(({kind,table=null},seen)=>list.every(x=>{
+  bench.rule(({kind,table=null},seen,before)=>list.every(x=>{
     const {n}=x
     if(x.kind!==kind||x.table!==table||n===fresh||!at(n).ids.length) return true
     const ids=seen.of(x.name)
     if(ids.length) single(n,ids)
-    else if(seen.since-momentOf(at(n).sentAt)>=tableWait) {
+    else if(before&&!before.of(x.name).length&&seen.since-momentOf(at(n).sentAt)>=tableWait) {
       say('gone',{step:n})
       throw halted('TABLE_MISMATCH')
     }
@@ -1255,7 +1260,7 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     if(at(last).state==='made') say('sent without a clear answer',{step:last})
     else if(bench.strange(last,numbered)) throw halted('TARGET')
   }
-  const {wrong,noted}=compareMade(reads,at(last).state==='refused')
+  const {wrong,noted}=compareMade(reads,at(last).state==='refused',say)
   // Names of ours only, in their own form.
   const plain=x=>typeof x==='string'&&/^talon_\w{1,90}$/i.test(x)?x:null,log=switched(about.isauditenabled)
   for(const {name,tableList,columnList,linkList} of reads) say(name+' read back',{address:plain(tableList.EntitySetName),
