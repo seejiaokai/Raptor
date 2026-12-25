@@ -421,13 +421,15 @@ for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a 
 }
 
 /* G1-4 — "DISCARD WHAT YOU TYPED?" AT THE TOP BAR'S UNDO (chat 323, the night of 8 Dec 26 — the G1-4 brief, Revision 4, and its
-   second Fable check's F9 browser list). Row 21, pressed as a person presses it: Saber makes 151 by "+ New squadron", picks it,
-   types two boxes of "Add a person" on 151's Users, then presses the top bar's Undo — the Undo of "+ New squadron", which takes
-   the squadron in view away. On a desktop the card hangs 9px from Undo and the middle of Keep editing is that button; Discard
-   takes the step (151 gone, 142 in view), the Undo's own "Undid: …" said (his D3368). On his iPhone the card stays on screen,
-   its left edge clear of the screen's edge (round three's 06), and Keep editing gives the caret back. Not seen failing on the
-   old code but by the card's absence (the old code draws none at Undo). */
-async function saberMakes151AndPicksIt(page: Page) {
+   second Fable check's F9 browser list). Pressed as a person presses it: Saber, on 142, makes 151 by "+ New squadron", opens 151's
+   row and types two boxes in it (a new place and its name), then presses the top bar's Undo — the Undo of "+ New squadron", which
+   closes that row with its squadron. On a desktop the card hangs 9px from Undo and the middle of Keep editing is that button;
+   Discard takes the step (151 gone), the Undo's own "Undid: …" said (his D3368). On his iPhone the card stays on screen, its left
+   edge clear of the screen's edge (round three's 06), and Keep editing gives the caret back. Not seen failing on the old code but
+   by the card's absence (the old code draws none at Undo).
+   RE-POINTED IN CHAT 596, 25 Dec 26 (his D4249): both picked 151 first and typed "Add a person" there, and Discard brought 142 back.
+   With 151 picked that Undo now waits on 142, where he added it, so it is pressed there. */
+async function saberMakes151(page: Page) {
   await page.evaluate(() => (window as any).go('admin'))
   await page.waitForFunction(() => (window as any).CURPAGE === 'admin')
   await page.locator('#page-admin .adm-cat', { hasText: 'Squadrons' }).first().click()
@@ -436,21 +438,25 @@ async function saberMakes151AndPicksIt(page: Page) {
   const admin = await page.locator('#sqNewAdmin option').evaluateAll(os => (os as HTMLOptionElement[]).map(o => o.value).find(v => v))
   await page.locator('#sqNewAdmin').selectOption(admin!)
   await page.locator('#sqNewSave').click()
-  await page.locator('#sqnMenuBtn').click()
-  await page.locator('#sqnMenu .sqm-row').filter({ hasText: '151' }).first().click()
-  await page.waitForFunction(() => (document.querySelector('#sqnMenuBtn')?.getAttribute('aria-label') ?? '').startsWith('Squadron 151 '))
+  await expect(row151(page)).toHaveCount(1)
+}
+/* 151's row on Admin → Squadrons, and two boxes typed in it: a new place, and its name */
+const row151 = (page: Page) => page.locator('#sqList .acc-row').filter({ has: page.locator('.acc-name', { hasText: /^151$/ }) })
+async function row151Two(page: Page) {
+  await row151(page).locator('.acc-tap').click()
+  await page.locator('#sqPlace').selectOption('+new')
+  await page.locator('#sqPlaceName').fill('Far base')
 }
 const inView = (page: Page) => page.evaluate(() => (document.querySelector('#sqnMenuBtn')?.getAttribute('aria-label') ?? '').split(' ').slice(0, 2).join(' '))
 
-test('G1-4 on a desktop: the top bar\'s Undo of "+ New squadron" with 151 in view and "Add a person" typed — the card 9px under Undo, the middle of Keep editing is that button; Discard takes the step, "Undid: …" said', async ({ page }) => {
+test('G1-4 on a desktop: the top bar\'s Undo of "+ New squadron" on 142, 151\'s row typed in — the card 9px under Undo, the middle of Keep editing is that button; Discard takes the step, "Undid: …" said', async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 864 })
   await login(page)
-  await saberMakes151AndPicksIt(page)
-  await users(page)
-  await addPersonTwo(page)
+  await saberMakes151(page)
+  await row151Two(page)
   await page.locator('#undoBtn').click()
   await page.waitForSelector(CARD)
-  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Add a person')
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('151\'s place')
   const keep = await atMiddle(page, '[data-testid="discard-stay"]')
   expect(keep, `the middle of Keep editing: ${keep.hit}`).toEqual({ same: true, hit: keep.hit })
   const go = await atMiddle(page, '[data-testid="discard-go"]')
@@ -463,24 +469,22 @@ test('G1-4 on a desktop: the top bar\'s Undo of "+ New squadron" with 151 in vie
   })
   expect(raw.onScreen, 'the card wholly on screen').toBe(true)
   expect(Math.abs(raw.gap - 9) < 0.1, `9px under Undo (measured ${raw.gap}, Undo's lower edge at ${raw.undoBottom})`).toBe(true)
-  expect(await inView(page), 'nothing taken yet').toBe('Squadron 151')
+  await expect(row151(page), 'nothing taken yet').toHaveCount(1)
   await page.locator('[data-testid="discard-go"]').click()
   await expect(page.locator(CARD)).toHaveCount(0)
-  await page.waitForFunction(() => (document.querySelector('#sqnMenuBtn')?.getAttribute('aria-label') ?? '').startsWith('Squadron 142 '))
+  await expect(row151(page), '151 gone').toHaveCount(0)
+  expect(await inView(page), 'still 142').toBe('Squadron 142')
   await expect(page.locator('#toastEl')).toContainText('Undid')
-  await expect(page.locator('#accAddBlock')).toHaveCount(0)
+  await expect(page.locator('#sqPlaceName')).toHaveCount(0)
 })
 
 test('G1-4 on his iPhone: the same Undo — the card wholly on screen, its left edge clear of the screen\'s, the middle of Keep editing is that button; Keep editing gives the caret back, nothing taken', async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 864 })
   await login(page)
-  await saberMakes151AndPicksIt(page)
+  await saberMakes151(page)
+  /* (on a phone Admin shows one card at a time: Squadrons, left open) */
   await page.setViewportSize({ width: 402, height: 874 })
-  /* on a phone Admin shows one card at a time: back to its list first (Squadrons was left open) */
-  const back = page.locator('#page-admin [aria-label="Back to categories"]')
-  if (await back.isVisible()) await back.click()
-  await users(page)
-  await addPersonTwo(page)
+  await row151Two(page)
   await page.locator('#undoBtn').click()
   await page.waitForSelector(CARD)
   const keep = await atMiddle(page, '[data-testid="discard-stay"]')
@@ -490,8 +494,9 @@ test('G1-4 on his iPhone: the same Undo — the card wholly on screen, its left 
   expect(box!.x + box!.width, 'its right edge on screen').toBeLessThanOrEqual(402)
   await page.locator('[data-testid="discard-stay"]').click()
   await expect(page.locator(CARD)).toHaveCount(0)
-  expect(await page.evaluate(() => document.activeElement?.id), 'the caret back in Initials').toBe('accAddIni')
-  expect(await inView(page), 'nothing taken').toBe('Squadron 151')
+  expect(await page.evaluate(() => document.activeElement?.id), 'the caret back in the place\'s name').toBe('sqPlaceName')
+  expect(await page.locator('#sqPlaceName').inputValue(), 'the row as typed').toBe('Far base')
+  await expect(row151(page), 'nothing taken').toHaveCount(1)
 })
 
 /* G1-4 PART (e) — A MAN'S ROW AT THE TOP BAR'S UNDO AND REDO (the second Fable check's F9 browser cases 1 and 2; F8). Saber
