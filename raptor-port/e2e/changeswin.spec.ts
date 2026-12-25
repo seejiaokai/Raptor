@@ -799,3 +799,50 @@ test.describe('a change whose seat is empty now lands on its row — a phone, by
     expect(board.onTop, 'nothing is drawn over it').toBe(true)
   })
 })
+
+/* "TO GO OUT" UNDER THE MOUSE WHEEL (the fit check of 25 Dec 26, finding 10; his answer 2 of that day): its lines sat in a
+   scroll box of their own inside the window's, with nothing to scroll in it, and it kept the wheel — nothing moved while the
+   pointer stood over a line. Pressed over a line, on both surfaces and both sizes, the page behind still. */
+for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) for (const on of ['the week', 'the Scheduler Board'] as const) {
+  test(`the mouse wheel over a line of "To go out" scrolls to its last line and back to its heading — ${on}, ${label}`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await page.goto('/')
+    await signIn(page, 'ad', 'a')
+    await go(page, 'editsched')
+    /* Monday published, then enough of its rows changed to fill the list past the window's foot */
+    await page.evaluate(() => {
+      const w = window as any, g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+      w.setDayApproved(0, true)
+      const keys = [...document.querySelectorAll<HTMLElement>('#eWeek .day[data-day="0"] [data-txt]')].map(e => e.dataset.txt!)
+      for (const k of keys.filter(k => /^ap:.*\.(str|end)$/.test(k))) w.txtSet(k, k.endsWith('str') ? '05:10' : '22:10')
+      for (const k of keys.filter(k => /^fr:/.test(k)).slice(0, 16)) w.txtSet(k, 'NEW REMARK')
+      w.afterSchedMutate()
+    })
+    if (on === 'the Scheduler Board') { await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForSelector('#sbSignBar') }
+    await page.locator(on === 'the week' ? '#eWeek .day[data-day="0"] .day-head [data-pendlist]' : '#sbSignBar [data-pendlist]').first().click()
+    await expect(page.locator('.chgwin .win-tab.on')).toHaveText(/^\s*To go out/)
+    await page.waitForTimeout(200)
+    const list = page.locator('.chgwin .cw-body'), at = () => list.evaluate(e => Math.round(e.scrollTop))
+    /* everything scrolled outside the window, so a page moving behind it shows */
+    const behind = () => page.evaluate(() => JSON.stringify([scrollX, scrollY, ...[...document.querySelectorAll('*')].filter(e => !e.closest('.chgwin') && (e.scrollTop || e.scrollLeft)).map(e => [e.id || e.className, Math.round(e.scrollTop), Math.round(e.scrollLeft)])]))
+    const inView = (sel: string, last = false) => page.evaluate(([sel, last]) => {
+      const b = document.querySelector('.chgwin .cw-body')!.getBoundingClientRect(), all = document.querySelectorAll('.chgwin ' + sel), r = all[last ? all.length - 1 : 0]!.getBoundingClientRect()
+      return r.top >= b.top - 1 && r.bottom <= b.bottom + 1
+    }, [sel, last] as const)
+    const room = await list.evaluate(e => e.scrollHeight - e.clientHeight)
+    expect(room, 'more lines than the window holds').toBeGreaterThan(150)
+    expect(await inView('.pl-item', true), 'the last line starts out of sight').toBe(false)
+    /* the pointer over a line in the middle of the list */
+    const box = (await list.boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('.chgwin .pl-item'), [x, y]), 'the pointer is over a line').toBe(true)
+    const still = await behind()
+    for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(40) }
+    await expect.poll(at, { message: 'the wheel over a line scrolls the list to its end' }).toBeGreaterThanOrEqual(room - 1)
+    expect(await inView('.pl-item', true), 'the last line is reached').toBe(true)
+    for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, -300); await page.waitForTimeout(40) }
+    await expect.poll(at, { message: 'and back to its top' }).toBe(0)
+    expect(await inView('.pl-head'), 'the heading is in sight again').toBe(true)
+    expect(await behind(), 'the page behind never moved, past either end').toBe(still)
+  })
+}

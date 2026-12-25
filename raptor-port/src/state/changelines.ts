@@ -48,6 +48,7 @@ import { homeUnitOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { isOD, dateOrd, INPUTS, inpLabel, inpKindTag, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, idsOf, leadOf, namedOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
 import { parseVerId, dayIso } from '../engine/verid'
+import { isoDayWords } from '../engine/weekstash'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin } from './perms'
 import { rowDocIds } from './docs'
@@ -523,7 +524,8 @@ function noteLines(c: Change): void {
   if (!b) { logAction(null, `${noteName(a)} · added`, at); return }
   if (!a) { logAction(null, `${item} · taken away`, at); return }
   if (String(b.text || '') !== String(a.text || '')) logAction(null, `${item} · words`, { ...at, from: String(b.text || ''), to: String(a.text || '') })
-  if (b.date !== a.date) logAction(null, `${item} · moved`, { ...at, from: String(b.date || ''), to: String(a.date || '') })
+  /* its dates as every other date in the window: "Mon 13 Jul → Wed 15 Jul" (owner D4293 T14) */
+  if (b.date !== a.date) logAction(null, `${item} · moved`, { ...at, from: isoDayWords(b.date), to: isoDayWords(a.date) })
   const was = new Set<string>((b.ids || []).filter(Boolean)), now = new Set<string>((a.ids || []).filter(Boolean))
   for (const id of was) if (!now.has(id)) logAction(null, `${item} · ${csOf(id)} taken off`, at)
   for (const id of now) if (!was.has(id)) logAction(null, `${item} · ${csOf(id)} added`, at)

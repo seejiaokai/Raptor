@@ -482,7 +482,8 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
    "To go out" tab ([DRAFT-PENDING], D168 — the pop-up under the chip is gone; its lines are the same). */
 .cw-out .pl-head{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);margin:0 2px 8px;flex:0 0 auto}
 .cw-out .pl-head .verchip{font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:5px}
-.cw-out .pl-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto}
+/* .pl-list is no scroll box of its own: the window's list (.cw-body) scrolls it. Given overflow and overscroll-behavior here
+   it had nothing to scroll, yet kept the mouse wheel over every line (the fit check of 25 Dec 26, his answer 2). */
 .cw-out .pl-item{display:grid;grid-template-columns:1fr auto;gap:1px 10px;width:100%;text-align:left;
   padding:7px 8px;border-radius:7px;background:none;border:0;font:inherit;color:inherit}
 .cw-out button.pl-item{cursor:pointer}
@@ -526,7 +527,7 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 /* .dstat .dver is the VIEW page's own select (viewDraftSelHTML / viewVerSelHTML);
    the edit surfaces no longer carry a select (the plans selector replaced it,
    15 Sep 26). */
-.dstat .dver{font-family:inherit;font-size:11px;font-weight:600;color:var(--ink);
+.dstat .dver,.dhver .dverroom{font-family:inherit;font-size:11px;font-weight:600;color:var(--ink);
   background:var(--panel-2);border:1px solid var(--edge-2);border-radius:8px;padding:3px 6px;cursor:pointer}
 /* the whole day wears the version's colour while previewing, dashed — the same
    dashed-vs-solid grammar the pending marks use: dashed means "not the issued

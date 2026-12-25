@@ -29,6 +29,14 @@
 .day-head .dunpub{max-height:var(--day-publish-height)}
 .day-head [data-beak],.day-head [data-alpub]{height:var(--day-publish-height)}
 .sb-pub{row-gap:3px}
+/* ONE HEIGHT WITH NO TALL PART DRAWN (D3498; the fit check of 25 Dec 26, his answer 7). The version selector is the tallest
+   thing in a View-only heading, and a draft day with no saved plan has none: it keeps the height by a selector nobody sees
+   (html.ts), no width, on the line the real one stands on — a real one, because each browser draws a selector at its own
+   height (23.6 on his PC, 30 in the walk's Safari), which no number here would follow. On the Board, Publish is the tallest
+   control: with none drawn, its line keeps the height of its words, padding and edge (.dbeak, 03-week.css). */
+.day-head .dverroom{visibility:hidden;width:0;min-width:0;padding-left:0;padding-right:0;border-left:0;border-right:0}
+.sb-pub:not(:has(>.dbeak:not(.dunpub)))::after{content:'\200b';order:9;width:0;margin-left:-6px;visibility:hidden;
+  font-size:11.5px;font-weight:700;line-height:normal;padding:4px 0;border:solid transparent;border-width:1px 0}
 #sbSignBar>.sb-pub{margin-top:0!important;margin-bottom:4px!important}
 /* the History button (D3502): the top bar's clock alone, in the quiet count's grey (.dchg, 20-changes-quals.css) */
 .dhist{display:inline-flex!important;align-items:center;gap:3px}
@@ -43,6 +51,7 @@
 /* ---- a PC ---- */
 @media (min-width:821px){
   .day-head{column-gap:8px!important;--day-publish-height:25px}
+  .day-head .dverroom{order:3!important}
   .day-head .dpend{order:8!important}
   .day-head .verchip{order:10!important}
   .day-head .badge{order:11!important}
@@ -74,6 +83,7 @@
   .day-head .badge{order:4!important}
   .day-head::before{order:5!important}
   .day-head .dpend{order:6!important}
+  .day-head .dverroom{order:7!important}
   .day-head .planselbtn,.day-head .dver{order:8!important;margin-left:auto!important}
   .day-head .dinfobtn{order:9!important;margin-left:auto!important}
   .day-head:has(.planselbtn,.dver) .dinfobtn{margin-left:0!important}

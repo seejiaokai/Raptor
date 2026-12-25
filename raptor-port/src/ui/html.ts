@@ -2171,14 +2171,19 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
     const dowDt=ed
         ? `<span class="dow crewday" data-crewday="${di}" role="button" tabindex="0" title="Show this day's crew in the aircrew panel">${d.dow}</span><span class="dt sb-open" data-sbday="${di}" role="button" tabindex="0" title="Open scheduler board">${shortYear(d.dt)}${d.today?' · Today':''}</span>`
         : `<span class="dow di-open" data-dayinfo="${di}" title="Day details">${d.dow}</span><span class="dt di-open" data-dayinfo="${di}" title="Day details">${shortYear(d.dt)}${d.today?' · Today':''}</span>`
+    /* a View-only day with no version selector (a draft with no saved plan) keeps the selector's height by one nobody sees
+       or reaches, so its heading is as tall as every other day's (D3498; 29-day-head-places.css .dverroom). It stands in the
+       version tag's span, which the parity compare already lifts off. */
+    const verSel=editHead?'':viewVerSelHTML(di)
+    const selRoom=editHead||verSel?'':'<select class="dverroom"><option></option></select>'
     const badge=`<span class="badge" title="Aircraft per wave · standalone lines after the slash">${dayCount(d)}</span>`
     const head=editHead
       ? `<div class="day-head dh-ed">${dowDt}<span class="dhver">${verTagHTML(di)}</span>${badge}<span class="dhtpl">${planSelectorHTML(di)}</span><span class="dstat">${sp.info}</span>`
         +(ed?`<span class="dhtpl"><button class="dhbtn" data-daytplopen="${di}" title="Save this day, or apply a saved template">Templates</button></span>`:'')
         +`<span class="dstat">${sp.unpub}${sp.count}${sp.beak}${sp.alpub}</span></div>`
-      : `<div class="day-head">${dowDt}<span class="dhver">${verTagHTML(di)}</span>
+      : `<div class="day-head">${dowDt}<span class="dhver">${verTagHTML(di)}${selRoom}</span>
       ${badge}
-      <span class="dstat">${viewVerSelHTML(di)}${viewKey?sp.count.replace('class="dpend','class="dpend dp-head'):sp.count}${sp.info}${sp.beak}${sp.alpub}${sp.unpub}</span></div>`
+      <span class="dstat">${verSel}${viewKey?sp.count.replace('class="dpend','class="dpend dp-head'):sp.count}${sp.info}${sp.beak}${sp.alpub}${sp.unpub}</span></div>`
     let h=`<section class="day ${d.today?'today':''} ${ok?'dok':''}${PV?(PVQ?' issued':' preview'):''}" data-day="${di}">
       ${head}`
       /* who signed the version on screen (D95, D102) — the previewed / issued one inside the swap, else the

@@ -93,3 +93,74 @@ for (const [name, vp, drawn] of [['desktop', DESK, 70], ['phone', PHONE, 97]] as
     expect(undone.parts, 'the Undo moves nothing, the History button included').toEqual(changed.parts)
   })
 }
+
+/* VIEW-ONLY SCHED AND THE SCHEDULER BOARD KEEP ONE HEIGHT TOO (D3498 with D3494 and D3962; the fit check of 25 Dec 26,
+   finding 11, and his answer 7 of that day). The version selector is the tallest part of a View-only heading and a draft
+   day with no saved plan draws none; Publish is the tallest of the Board's controls and a published day with nothing
+   waiting, or a look back at a version, draws none. */
+const tenth = (n: number) => Math.round(n * 10) / 10
+const sign = (page: Page, days: number[]) => page.evaluate(days => {
+  const w = window as any
+  for (const di of days) { const g = w.signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(di, true) }
+  w.afterSchedMutate()
+}, days)
+for (const [name, vp] of [['desktop', DESK], ['phone', PHONE]] as const) {
+  test(`${name}: every day's heading on View-only Sched is one height, a draft with no saved plan too (D3498)`, async ({ page }) => {
+    await page.setViewportSize(vp)
+    await login(page)
+    await go(page, 'editsched')
+    await sign(page, [0, 1])
+    await go(page, 'viewsched')
+    await page.waitForTimeout(300)
+    const all = (await page.evaluate(() => [...document.querySelectorAll('#vWeek .day[data-day] .day-head')].map(h => {
+      const R = h.getBoundingClientRect(), s = getComputedStyle(h)
+      const box = (q: string) => { const e = h.querySelector(q); if (!e || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return { x: r.left - R.left, right: R.right - r.right, y: r.top - R.top, w: r.width, h: r.height } }
+      return { h: R.height, around: parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + parseFloat(s.borderBottomWidth), selector: box('.dver'), info: box('.dinfobtn')!, dow: box('.dow')!, badge: box('.badge')! }
+    })))
+    expect(all.length, 'the week is drawn').toBe(7)
+    expect(all.map(d => !!d.selector), 'two published days with their selector, five drafts with none to see').toEqual([true, true, false, false, false, false, false])
+    expect(new Set(all.map(d => tenth(d.h))).size, `one height on every day — ${all.map(d => tenth(d.h))}`).toBe(1)
+    /* …and every part on the line it has on a published day; ⓘ at the same place exactly */
+    for (const [i, d] of all.entries()) {
+      for (const part of ['info', 'dow', 'badge'] as const) expect(Math.abs(d[part].y - all[0]![part].y), `day ${i}: ${part} on its own line`).toBeLessThan(1)
+      expect(Math.abs(d.info.right - all[0]!.info.right), `day ${i}: ⓘ at the right`).toBeLessThan(1)
+      /* nothing keeps a place open beside ⓘ where the selector is not drawn (a PC: the wave count stands next to it) */
+      if (name === 'desktop' && !d.selector) expect(d.info.x - d.badge.x - d.badge.w, `day ${i}: the wave count next to ⓘ`).toBeLessThan(10)
+    }
+    /* the published days did not grow: on a PC their one line is the selector's own height */
+    if (name === 'desktop') expect(Math.abs(all[0]!.h - all[0]!.around - all[0]!.selector!.h), 'a published day is as tall as its selector, no taller').toBeLessThan(1)
+  })
+
+  test(`${name}: the Scheduler Board's row of controls keeps one height with and without a Publish button (D3498)`, async ({ page }) => {
+    await page.setViewportSize(vp)
+    await login(page)
+    await go(page, 'editsched')
+    await page.evaluate(() => (window as any).openScheduler(0))
+    await page.waitForSelector('#sbSignBar')
+    const row = async (what: string) => {
+      await page.waitForTimeout(300)
+      return { what, ...await page.evaluate(() => {
+        const s = document.querySelector('#sbSignBar .sb-pub')!, R = s.getBoundingClientRect()
+        const box = (q: string) => { const e = s.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left - R.left, mid: r.top + r.height / 2 - R.top } }
+        return { h: R.height, publish: !!s.querySelector('.dbeak:not(.dunpub)'), selector: box('.planselbtn')!, info: box('.dinfobtn'), unpublish: box('.dunpub'), under: s.nextElementSibling!.getBoundingClientRect().top - R.top }
+      }) }
+    }
+    const draft = await row('a draft')
+    await sign(page, [0])
+    const out = await row('published, nothing waiting')
+    await page.evaluate(() => { const w = window as any; w.txtSet('ap:0.0.str', '06:10'); w.afterSchedMutate() })
+    const waiting = await row('published, one change waiting')
+    await page.locator('#schedBoard [data-planmenu="0"]').click()
+    await page.locator('[data-planpv]').first().click()
+    const look = await row('a look back at the Original')
+    const all = [draft, out, waiting, look]
+    expect(all.map(r => r.publish), 'a Publish button on the draft and with a change waiting alone').toEqual([true, false, true, false])
+    expect(new Set(all.map(r => tenth(r.h))).size, `one height — ${all.map(r => [r.what, tenth(r.h)])}`).toBe(1)
+    expect(new Set(all.map(r => tenth(r.under))).size, 'what stands under it keeps its place').toBe(1)
+    for (const r of all) expect(Math.abs(r.selector.mid - draft.selector.mid), `${r.what}: the selector on its own line`).toBeLessThan(1)
+    for (const r of [out, waiting]) expect(Math.abs(r.info!.mid - draft.info!.mid), `${r.what}: ⓘ on its own line`).toBeLessThan(1)
+    for (const part of ['selector', 'info', 'unpublish'] as const) {
+      expect(Math.abs(out[part]!.x - waiting[part]!.x) + Math.abs(out[part]!.mid - waiting[part]!.mid), `${part} does not move as the Publish button comes`).toBeLessThan(1)
+    }
+  })
+}

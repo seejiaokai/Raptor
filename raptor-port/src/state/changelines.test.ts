@@ -290,6 +290,20 @@ describe('D710 — a note on the planning calendar', () => {
     expect(l[3]).toBe('Note “Sports day” · taken away')
     expect(ELOG.rows.find(r => r.lbl.endsWith('words'))).toMatchObject({ from: 'Sports day', to: 'Sports afternoon' })
   })
+  it('moved: its dates read as the window writes a date, over a month and a year too (D4293 T14)', async () => {
+    const moved = async (from: string, to: string) => {
+      elogClear()
+      changeLinesFor(env({ ...note, date: from }, { ...note, date: to }))
+      await turnEnds()
+      const l = ELOG.rows.filter(r => r.sect === 'day')
+      expect(l.map(r => r.lbl)).toEqual(['Note “Sports day” · moved'])
+      expect(l[0]!.date, 'filed on the day it moved to').toBe(to)
+      return `${l[0]!.from} → ${l[0]!.to}`
+    }
+    expect(await moved('2026-07-13', '2026-07-15')).toBe('Mon 13 Jul → Wed 15 Jul')
+    expect(await moved('2026-07-31', '2026-08-02')).toBe('Fri 31 Jul → Sun 2 Aug')
+    expect(await moved('2026-12-31', '2027-01-01')).toBe('Thu 31 Dec → Fri 1 Jan')
+  })
   it('a note of people and no words is named as such', async () => {
     const bare = { id: 'n711', date: '2026-07-18', text: '', ids: ['bane'] }
     changeLinesFor(env(bare, { ...bare, ids: [''] }))
