@@ -1,0 +1,984 @@
+
+== s1
+  pic s1-01-hold.png
+PASS [s1] caret in the line before the swipe | saw: it:0|0|0
+PASS [s1] landed on Sun 19 Jul, the box left | saw: 13/07/2026 day 6 held:
+  pic s1-02-landed.png
+  pic s1-03-r-mon13.png
+  pic s1-04-r-mon20.png
+PASS [s1] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s1-05-r-reloaded-mon13.png
+  pic s1-06-r-reloaded-mon20.png
+PASS [s1] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s1] VL and 05:30 bold (D4460) | saw: ["VL","05:30"]
+  saved weeks:
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["VL IN TIME 05:30","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+  pic s1-07-hist-20.png
+PASS [s1] All changes, week of 2026-07-20: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 05:30 / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+  pic s1-08-hist-13.png
+PASS [s1] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+
+== s3
+FAIL [s3] day 1 reached, caret kept | saw: 13/07/2026 day 0 held:it:0|0|0
+FAIL [s3] day 2 reached, caret kept | saw: 13/07/2026 day 0 held:it:0|0|0
+FAIL [s3] day 3 reached, caret kept | saw: 13/07/2026 day 0 held:it:0|0|0
+FAIL [s3] day 4 reached, caret kept | saw: 13/07/2026 day 0 held:it:0|0|0
+FAIL [s3] day 5 reached, caret kept | saw: 13/07/2026 day 0 held:it:0|0|0
+FAIL [s3] day 6 reached, caret kept | saw: 13/07/2026 day 0 held:it:0|0|0
+PASS [s3] nothing saved on the way (no Undo step) | saw: undo off, redo off
+PASS [s3] no saved row holds it yet | saw: no saved week
+  pic s3-01-sunday.png
+FAIL [s3] crossed to Mon 20 | saw: 13/07/2026 day 0 held:it:0|0|0
+  pic s3-02-crossed.png
+  pic s3-03-r-mon13.png
+  pic s3-04-r-mon20.png
+PASS [s3] r both Mondays on screen | saw: {"m13":["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s3-05-r-reloaded-mon13.png
+  pic s3-06-r-reloaded-mon20.png
+PASS [s3] r both Mondays after a reload | saw: {"m13":["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@13-07-2026 
+u142@13-07-2026#0 "intimes":["VL IN TIME 09:00","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]
+
+  pic s3-07-hist-20.png
+PASS [s3] All changes, week of 2026-07-20: 0 expected | saw: 0: No changes this week yet.
+  pic s3-08-hist-13.png
+PASS [s3] All changes, week of 2026-07-13: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+errors []
+
+== s2
+changed RU: ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 05:00"]
+PASS [s2] Undo put RU back | saw: ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+before: undo off, redo on
+PASS [s2] held, nothing typed | saw: it:0|0|0
+  pic s2-01-held.png
+  pic s2-02-landed.png
+PASS [s2] Redo still lit, no new Undo step | saw: undo off, redo on
+  pic s2-03-r-mon13.png
+  pic s2-04-r-mon20.png
+PASS [s2] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s2-05-hist-20.png
+  All changes 2026-07-20 2: Mon · The day | Saber · 13/7 09:00 | Undo — an In-time line | Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / RU IN TIME 05:00 | Tap a change to go to it — the window stays open.
+  pic s2-06-hist-13.png
+PASS [s2] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+  pic s2-07-redone.png
+PASS [s2] Redo works | saw: ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 05:00"]
+  pic s2-08-end-mon13.png
+  pic s2-09-end-mon20.png
+PASS [s2] end both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s2-10-end-reloaded-mon13.png
+  pic s2-11-end-reloaded-mon20.png
+PASS [s2] end both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["0540H: FIRST WAVE VL IN TIME + WX/NOTAMS","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+errors []
+
+== dbg
+no caret 320,548 DIV.ah-row in allhands sec sec-prog -> 13/07/2026 day 1 0
+no caret 320,375 DIV.ah-h in allhands sec sec-prog -> 13/07/2026 day 2 0
+no caret 200,375 DIV.ah-h in allhands sec sec-prog -> 13/07/2026 day 2 0
+no caret 300,600 DIV.go-tab in go   -> 13/07/2026 day 2 0
+caret 320,428 DIV.intimes iedit in go   -> 13/07/2026 day 0 689
+caret 320,375 DIV.sub-h wv-sech in dsec -> 13/07/2026 day 1 689
+caret 200,375 SPAN. in cols formcols -> 13/07/2026 day 1 689
+caret 300,600 DIV.form-area in form -> 13/07/2026 day 1 689
+
+== s3
+PASS [s3] day 1 reached, caret kept | saw: 13/07/2026 day 1 held:it:0|0|0
+PASS [s3] day 2 reached, caret kept | saw: 13/07/2026 day 2 held:it:0|0|0
+PASS [s3] day 3 reached, caret kept | saw: 13/07/2026 day 3 held:it:0|0|0
+PASS [s3] day 4 reached, caret kept | saw: 13/07/2026 day 4 held:it:0|0|0
+PASS [s3] day 5 reached, caret kept | saw: 13/07/2026 day 5 held:it:0|0|0
+PASS [s3] day 6 reached, caret kept | saw: 13/07/2026 day 6 held:it:0|0|0
+PASS [s3] nothing saved on the way (no Undo step) | saw: undo off, redo off
+PASS [s3] no saved row holds it yet | saw: no saved week
+  pic s3-01-sunday.png
+PASS [s3] crossed to Mon 20 | saw: 20/07/2026 day 0 held:
+  pic s3-02-crossed.png
+  pic s3-03-r-mon13.png
+  pic s3-04-r-mon20.png
+PASS [s3] r both Mondays on screen | saw: {"m13":["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s3-05-r-reloaded-mon13.png
+  pic s3-06-r-reloaded-mon20.png
+PASS [s3] r both Mondays after a reload | saw: {"m13":["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@13-07-2026 
+u142@13-07-2026#0 "intimes":["VL IN TIME 09:00","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]
+
+  pic s3-07-hist-20.png
+PASS [s3] All changes, week of 2026-07-20: 0 expected | saw: 0: No changes this week yet.
+  pic s3-08-hist-13.png
+PASS [s3] All changes, week of 2026-07-13: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+errors []
+
+== probe
+["{\"txt\":\"dn:0.0\"}DEMO — SECOND SCHEDULE W","{\"txt\":\"dn:0.1\"}ORDERS: FLYING ORDERS SE","{\"txt\":\"ap:0.0.prog\"}SODB","{\"txt\":\"ap:0.0.sub\"}","{\"txt\":\"ap:0.0.str\"}07:45","{\"txt\":\"ap:0.0.end\"}08:00","{\"txt\":\"ap:0.0.rmks\"}","{\"txt\":\"ap:0.1.prog\"}MASS BRIEF","{\"txt\":\"ap:0.1.sub\"}","{\"txt\":\"ap:0.1.str\"}08:00","{\"txt\":\"ap:0.1.end\"}08:30","{\"txt\":\"ap:0.1.rmks\"}","{\"txt\":\"ap:0.2.prog\"}STANDARDISATION MEETING","{\"txt\":\"ap:0.2.sub\"}","{\"txt\":\"ap:0.2.str\"}13:30","{\"txt\":\"ap:0.2.end\"}14:30","{\"txt\":\"ap:0.2.rmks\"}","{\"txt\":\"pn:0\"}","{\"txt\":\"wl:0.0\"}WAVE 1","{\"itline\":\"0|0|0\"}05:40H: FIRST WAVE VL IN","{\"itline\":\"0|0|1\"}05:40H: FIRST WAVE RU IN","{\"txt\":\"ff:0.0.0.cs\"}VL","{\"txt\":\"ff:0.0.0.msn\"}BFM","{\"txt\":\"ff:0.0.0.rl\",\"ph\":\"05:40\"}","{\"txt\":\"ff:0.0.0.br\",\"ph\":\"06:20\"}","{\"txt\":\"ff:0.0.0.to\"}08:40","{\"txt\":\"ff:0.0.0.ld\"}10:05","{\"txt\":\"fr:0.0.0.0\",\"ph\":\"Remarks\"}1B: BFM-4","{\"bombs\":\"0.0.0.0\"}","{\"txt\":\"fr:0.0.0.1\",\"ph\":\"Remarks\"}2A: OCU CREW SOLO","{\"bombs\":\"0.0.0.1\"}","{\"area\":\"0.0.0\"}NORTH · SOUTH","{\"atime\":\"0.0.0\"}0840-1005","{\"txt\":\"ff:0.0.1.cs\"}RU","{\"txt\":\"ff:0.0.1.msn\"}BFM","{\"txt\":\"ff:0.0.1.rl\",\"ph\":\"05:40\"}","{\"txt\":\"ff:0.0.1.br\",\"ph\":\"06:20\"}","{\"txt\":\"ff:0.0.1.to\"}08:40","{\"txt\":\"ff:0.0.1.ld\"}10:05","{\"txt\":\"fr:0.0.1.0\",\"ph\":\"Remarks\"}1A: CO APPR PAIR","{\"bombs\":\"0.0.1.0\"}","{\"txt\":\"fr:0.0.1.1\",\"ph\":\"Remarks\"}2A: BFM-5 (ALSO ON SIM)","{\"bombs\":\"0.0.1.1\"}","{\"area\":\"0.0.1\"}NORTH · SOUTH","{\"atime\":\"0.0.1\"}0840-1005","{\"txt\":\"wl:0.1\"}WAVE 2","{\"itline\":\"0|1|0\"}07:30H: SECOND WAVE VL I","{\"txt\":\"ff:0.1.0.cs\"}VL","{\"txt\":\"ff:0.1.0.msn\"}ACM","{\"txt\":\"ff:0.1.0.rl\",\"ph\":\"07:30\"}","{\"txt\":\"ff:0.1.0.br\",\"ph\":\"08:10\"}","{\"txt\":\"ff:0.1.0.to\"}10:30","{\"txt\":\"ff:0.1.0.ld\"}11:55","{\"txt\":\"fr:0.1.0.0\",\"ph\":\"Remarks\"}1B: ACM // TIGHT TURN OF","{\"bombs\":\"0.1.0.0\"}","{\"txt\":\"fr:0.1.0.1\",\"ph\":\"Remarks\"}2A: ACM-2","{\"bombs\":\"0.1.0.1\"}","{\"area\":\"0.1.0\"}NORTH · SOUTH","{\"atime\":\"0.1.0\"}1030-1155","{\"txt\":\"dl:0.0\"}1ST WAVE","{\"txt\":\"dr:0.0.0.role\"}SDO","{\"txt\":\"dr:0.0.0.str\"}07:00","{\"txt\":\"dr:0.0.0.end\"}13:00","{\"txt\":\"dr:0.0.0.rmks\"}","{\"txt\":\"dr:0.0.1.role\"}SXO","{\"txt\":\"dr:0.0.1.str\"}06:00","{\"txt\":\"dr:0.0.1.end\"}13:00","{\"txt\":\"dr:0.0.1.rmks\"}","{\"txt\":\"dr:0.0.2.role\"}OPS-O","{\"txt\":\"dr:0.0.2.str\"}06:00","{\"txt\":\"dr:0.0.2.end\"}14:00","{\"txt\":\"dr:0.0.2.rmks\"}","{\"txt\":\"dl:0.1\"}2ND WAVE","{\"txt\":\"dr:0.1.0.role\"}SDO","{\"txt\":\"dr:0.1.0.str\"}13:00","{\"txt\":\"dr:0.1.0.end\"}19:00","{\"txt\":\"dr:0.1.0.rmks\"}","{\"txt\":\"dr:0.1.1.role\"}SXO","{\"txt\":\"dr:0.1.1.str\"}13:00","{\"txt\":\"dr:0.1.1.end\"}19:00","{\"txt\":\"dr:0.1.1.rmks\"}","{\"txt\":\"dtn:0\"}","{\"txt\":\"sr:0.amt.0.label\"}BRIEF","{\"txt\":\"sr:0.amt.0.str\"}11:00","{\"txt\":\"sr:0.amt.0.end\"}","{\"txt\":\"sr:0.amt.0.rmks\"}PAX @ AMT BLDG","{\"txt\":\"sr:0.amt.1.label\"}BOX","{\"txt\":\"sr:0.amt.1.str\"}11:30","{\"txt\":\"sr:0.amt.1.end\"}12:30","{\"txt\":\"sr:0.amt.1.rmks\"}2 X 2-SHIP","{\"txt\":\"sr:0.amt.2.label\"}DEBRIEF","{\"txt\":\"sr:0.amt.2.str\"}12:30","{\"txt\":\"sr:0.amt.2.end\"}","{\"txt\":\"sr:0.amt.2.rmks\"}","{\"txt\":\"sr:0.oft.0.label\"}EP-4","{\"txt\":\"sr:0.oft.0.str\"}09:00","{\"txt\":\"sr:0.oft.0.end\"}10:30","{\"txt\":\"sr:0.oft.0.rmks\"}A: EP // BRIEF 30 PRIOR","{\"txt\":\"sr:0.oft.1.label\"}SIMS (EXT SQN)","{\"txt\":\"sr:0.oft.1.str\"}13:30","{\"txt\":\"sr:0.oft.1.end\"}15:00","{\"txt\":\"sr:0.oft.1.rmks\"}EXT SQN SLOT","{\"txt\":\"sn:0\"}","{\"txt\":\"gr:0.2.prog\"}APPOINTMENT","{\"txt\":\"gr:0.2.str\"}10:00","{\"txt\":\"gr:0.2.end\"}12:00","{\"txt\":\"gr:0.2.rmks\"}Medical / PHA","{\"txt\":\"gr:0.0.prog\"}MEDICAL APPT","{\"txt\":\"gr:0.0.str\"}10:30","{\"txt\":\"gr:0.0.end\"}12:30","{\"txt\":\"gr:0.0.rmks\"}","{\"txt\":\"gr:0.1.prog\"}AIRCREW ADMIN","{\"txt\":\"gr:0.1.str\"}14:00","{\"txt\":\"gr:0.1.end\"}15:00","{\"txt\":\"gr:0.1.rmks\"}","{\"txt\":\"gn:0\"}"]
+
+== s6
+  pic s6-01-emptied.png
+  pic s6-02-landed.png
+  pic s6-03-gone-mon13.png
+  pic s6-04-gone-mon20.png
+PASS [s6] gone both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+undo on, redo off
+PASS [s6] Undo goes to Mon 20 with the line back | saw: 20/07/2026 day 0 ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s6-05-undone.png
+  pic s6-06-end-mon13.png
+  pic s6-07-end-mon20.png
+PASS [s6] end both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s6-08-end-reloaded-mon13.png
+  pic s6-09-end-reloaded-mon20.png
+PASS [s6] end both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["0540H: FIRST WAVE VL IN TIME + WX/NOTAMS","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+errors []
+
+== s4a
+caret after + In-time: it:0|0|2 ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS","05:40H: IN TIME + WX/NOTAMS"]
+  pic s4a-01-typed.png
+  pic s4a-02-landed.png
+PASS [s4a] landed on Sun 19 | saw: 13/07/2026 day 6
+  pic s4a-03-r-mon13.png
+  pic s4a-04-r-mon20.png
+PASS [s4a] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS","RU IN TIME 05:45"]}
+  pic s4a-05-r-reloaded-mon13.png
+  pic s4a-06-r-reloaded-mon20.png
+PASS [s4a] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS","RU IN TIME 05:45"]}
+PASS [s4a] r both Mondays' WAVE 2 | saw: {"m13":["16:45H: NIGHT WAVE VL IN TIME + WX/NOTAMS","16:20H: NIGHT WAVE RU IN TIME + WX/NOTAMS"],"m20":["07:30H: SECOND WAVE VL IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["0540H: FIRST WAVE VL IN TIME + WX/NOTAMS","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS","RU IN TIME 05:45"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+  pic s4a-07-hist-20.png
+  All changes 2026-07-20 2: ▾ | Mon · Wave · WAVE 1 · 2 | 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS / 05:40H: IN TIME + WX/NOTAMS → 0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS / RU IN TIME 05:45 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0540H: FIRST WAVE VL IN TIME + WX/NOTAMS
+  pic s4a-08-hist-13.png
+PASS [s4a] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+
+== s4b
+  pic s4b-01-typed.png
+PASS [s4b] crossed to Mon 20 | saw: 20/07/2026 day 0 
+  pic s4b-02-crossed.png
+  pic s4b-03-r-mon13.png
+  pic s4b-04-r-mon20.png
+PASS [s4b] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s4b-05-r-reloaded-mon13.png
+  pic s4b-06-r-reloaded-mon20.png
+PASS [s4b] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s4b] after reload both Mondays' WAVE 2 | saw: {"m13":["16:45H: NIGHT WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 16:00"],"m20":["07:30H: SECOND WAVE VL IN TIME + WX/NOTAMS"]}
+  pic s4b-07-wave2-mon13.png
+  saved weeks:
+u142@13-07-2026 
+u142@13-07-2026#0 "intimes":["0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 16:00"]
+
+  pic s4b-08-hist-20.png
+PASS [s4b] All changes, week of 2026-07-20: 0 expected | saw: 0: No changes this week yet.
+  pic s4b-09-hist-13.png
+PASS [s4b] All changes, week of 2026-07-13: 1 expected | saw: 1: Mon · Wave · WAVE 2 | Saber · 13/7 09:00 | In-time1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS / 1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS → 1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS / RU IN TIME 16:00 | Tap a change to go to it — the window stays open.
+errors []
+
+== s5
+  pic s5-01-one-row.png
+  pic s5-02-one-row-landed.png
+  pic s5-03-one-row-mon13.png
+  pic s5-04-one-row-mon20.png
+PASS [s5] one-row both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","RU IN TIME 05:45","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s5-05-one-row-reloaded-mon13.png
+  pic s5-06-one-row-reloaded-mon20.png
+PASS [s5] one-row both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","RU IN TIME 05:45","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["VL IN TIME 05:30","RU IN TIME 05:45","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+  pic s5-07-hist-20.png
+PASS [s5] All changes, week of 2026-07-20: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 05:30 / RU IN TIME 05:45 / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+  pic s5-08-hist-13.png
+PASS [s5] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+  pic s5-09-two-rows.png
+  pic s5-10-two-rows-landed.png
+  pic s5-11-two-rows-mon13.png
+  pic s5-12-two-rows-mon20.png
+PASS [s5] two-rows both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","RU IN TIME 05:45","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s5-13-two-rows-reloaded-mon13.png
+  pic s5-14-two-rows-reloaded-mon20.png
+PASS [s5] two-rows both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","RU IN TIME 05:45","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["VL IN TIME 05:30","RU IN TIME 05:45","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+  pic s5-15-hist-20.png
+PASS [s5] All changes, week of 2026-07-20: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 05:30 / RU IN TIME 05:45 / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+  pic s5-16-hist-13.png
+PASS [s5] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+
+== s7b
+  pic s7b-01-signed-mon13.png
+PASS [s7b] mon13 published | saw: ORIG
+  pic s7b-02-published-mon13.png
+  pic s7b-03-signed-mon20.png
+PASS [s7b] mon20 published | saw: ORIG
+  pic s7b-04-published-mon20.png
+Mon 20 before {"head":"Monday Jul 20 Templates Live working copy ▾ ORIG 4 X 2 5 changes i Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"SIGNED"}
+Mon 13 before {"head":"Monday Jul 13 · Today Templates Live working copy ▾ ORIG 4 X 4 5 changes i Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"SIGNED"}
+  pic s7b-05-held.png
+  pic s7b-06-landed.png
+  pic s7b-07-r-mon13.png
+  pic s7b-08-r-mon20.png
+PASS [s7b] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s7b] Mon 13 heading and names as they were | saw: {"head":"Monday Jul 13 · Today Templates Live working copy ▾ ORIG 4 X 4 5 changes i Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"SIGNED"}
+PASS [s7b] Mon 20 heading and names as they were | saw: {"head":"Monday Jul 20 Templates Live working copy ▾ ORIG 4 X 2 5 changes i Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"SIGNED"}
+  saved weeks:
+u142@13-07-2026 
+u142@13-07-2026#0 "intimes":["0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]
+u142@13-07-2026:is:2026-07-13#0~0 "intimes":["0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["0540H: FIRST WAVE VL IN TIME + WX/NOTAMS","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+u142@20-07-2026:is:2026-07-20#0~0 "intimes":["0540H: FIRST WAVE VL IN TIME + WX/NOTAMS","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+  pic s7b-09-hist-20.png
+  All changes 2026-07-20 5: ▾ | Mon · The day · 5 | 09:00 | Published — the Original | Saber · 13/7 09:00 | Signed · APPROVED BY · Anvil | Saber · 13/7 09:00 | Signed · PLANNED BY · Anvil | Saber · 13/7 09:00 | Signed · SKED CK · Anvil | Saber · 13/7 09:00 | Signed · CUR CK · Ace | Saber · 13/7 09:00
+  pic s7b-10-hist-13.png
+  All changes 2026-07-13 5: ▾ | Mon · The day · 5 | 09:00 | Published — the Original | Saber · 13/7 09:00 | Signed · APPROVED BY · Anvil | Saber · 13/7 09:00 | Signed · PLANNED BY · Anvil | Saber · 13/7 09:00 | Signed · SKED CK · Anvil | Saber · 13/7 09:00 | Signed · CUR CK · Ace | Saber · 13/7 09:00
+PASS [s7b] View-only Sched still 05:40H | saw: ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s7b-11-view-only.png
+  pic s7b-12-reloaded-mon13.png
+  pic s7b-13-reloaded-mon20.png
+PASS [s7b] reloaded both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+reloaded Mon 20 {"head":"Monday Jul 20 Templates Live working copy ▾ ORIG 4 X 2 5 changes i Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"SIGNED"}
+errors []
+
+== s7a
+  pic s7a-01-signed-mon13.png
+PASS [s7a] mon13 published | saw: ORIG
+  pic s7a-02-published-mon13.png
+  pic s7a-03-signed-mon20.png
+PASS [s7a] mon20 published | saw: ORIG
+  pic s7a-04-published-mon20.png
+Mon 20 before {"head":"Monday Jul 20 Templates Live working copy ▾ ORIG 4 X 2 5 changes i Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"SIGNED"}
+Mon 13 before {"head":"Monday Jul 13 · Today Templates Live working copy ▾ ORIG 4 X 4 5 changes i Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"SIGNED"}
+  pic s7a-05-held.png
+  pic s7a-06-landed.png
+  pic s7a-07-r-mon13.png
+  pic s7a-08-r-mon20.png
+PASS [s7a] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s7a] Mon 13 heading and names as they were | saw: {"head":"Monday Jul 13 · Today Templates Live working copy ▾ ORIG 4 X 4 5 changes i Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"SIGNED"}
+PASS [s7a] Mon 20: 1 pending, Publish AL1, names | saw: {"head":"Monday Jul 20 Templates Live working copy ▾ ORIG Not yet signed 4 X 2 1 pending i Publish AL1 Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"signed"}
+  saved weeks:
+u142@13-07-2026 
+u142@13-07-2026#0 "intimes":["0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]
+u142@13-07-2026:is:2026-07-13#0~0 "intimes":["0940H: FIRST WAVE VL IN TIME + WX/NOTAMS","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["VL IN TIME 05:30","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+u142@20-07-2026:is:2026-07-20#0~0 "intimes":["0540H: FIRST WAVE VL IN TIME + WX/NOTAMS","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+  pic s7a-09-hist-20.png
+  All changes 2026-07-20 6: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 05:30 / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS | ▾ | Mon · The day · 5 | 09:00 | Published — the Original | Saber · 13/7 09:00 | Signed · APPROVED BY · Anvil | Saber · 13/7 09:00 | Signed · PLANNED BY · Anvil | Saber · 13/7 09:00 | Signed · SKED CK · Anvil | Saber · 13/7
+  pic s7a-10-hist-13.png
+  All changes 2026-07-13 5: ▾ | Mon · The day · 5 | 09:00 | Published — the Original | Saber · 13/7 09:00 | Signed · APPROVED BY · Anvil | Saber · 13/7 09:00 | Signed · PLANNED BY · Anvil | Saber · 13/7 09:00 | Signed · SKED CK · Anvil | Saber · 13/7 09:00 | Signed · CUR CK · Ace | Saber · 13/7 09:00
+PASS [s7a] View-only Sched still 05:40H | saw: ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s7a-11-view-only.png
+  pic s7a-12-reloaded-mon13.png
+  pic s7a-13-reloaded-mon20.png
+PASS [s7a] reloaded both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+reloaded Mon 20 {"head":"Monday Jul 20 Templates Live working copy ▾ ORIG Not yet signed 4 X 2 1 pending i Publish AL1 Unpublish","signs":["— name —","— name —","— name —","— name —"],"signText":"signed"}
+errors []
+
+== probe3
+  pic probe3-01-week.png
+  pic probe3-02-board.png
+[["<span class=\"sbday sbweek\" data-sbweek=\"-1\" title=\"Previous week\" aria-label=\"Previous week\" role=\"button\" tabindex=\"0\">",452,13,24],["<span class=\"sbday on\" data-sbtab=\"0\" data-fit=\"Mon 30\" role=\"button\" tabindex=\"0\" aria-current=\"date\">Mon 13</span>",484,12,68],["<span class=\"sbday \" data-sbtab=\"1\" data-fit=\"Tue 30\" role=\"button\" tabindex=\"0\">Tue 14</span>",557,12,63],["<span class=\"sbday \" data-sbtab=\"2\" data-fit=\"Wed 30\" role=\"button\" tabindex=\"0\">Wed 15</span>",626,12,68],["<span class=\"sbday \" data-sbtab=\"3\" data-fit=\"Thu 30\" role=\"button\" tabindex=\"0\">Thu 16</span>",700,12,64],["<span class=\"sbday \" data-sbtab=\"4\" data-fit=\"Fri 30\" role=\"button\" tabindex=\"0\">Fri 17</span>",770,12,57],["<span class=\"sbday \" data-sbtab=\"5\" data-fit=\"Sat 30\" role=\"button\" tabindex=\"0\">Sat 18</span>",832,12,61],["<span class=\"sbday \" data-sbtab=\"6\" data-fit=\"Sun 30\" role=\"button\" tabindex=\"0\">Sun 19</span>",898,12,64],["<span class=\"sbday sbweek\" data-sbweek=\"1\" title=\"Next week\" aria-label=\"Next week\" role=\"button\" tabindex=\"0\">›</span>",971,13,24]]
+["{\"bfld\":\"ap:0.0.rmks\"}","{\"bfld\":\"ap:0.1.rmks\"}","{\"bfld\":\"ap:0.2.rmks\"}","{\"bfld\":\"ap:0.3.rmks\"}","{\"bfld\":\"ap:0.4.rmks\"}","{\"bfld\":\"ap:0.5.rmks\"}","{\"bfld\":\"ap:0.6.rmks\"}","{\"bfld\":\"ap:0.7.rmks\"}","{\"bfld\":\"ap:0.8.rmks\"}","{\"bfld\":\"ap:0.9.rmks\"}","{\"itline\":\"0|0|0\"}09:40H: FIRST WAVE V","{\"itline\":\"0|0|1\"}10:40H: FIRST WAVE R","{\"bfld\":\"ff:0.0.0.to\"}12:40","{\"bfld\":\"fr:0.0.0.0\"}1B: BFM-6","{\"bfld\":\"ff:0.0.0.to\"}12:40","{\"bfld\":\"fr:0.0.0.1\"}2A: BFM-5","{\"bfld\":\"ff:0.0.1.to\"}13:40","{\"bfld\":\"fr:0.0.1.0\"}PRI LSR","{\"bfld\":\"ff:0.0.1.to\"}13:40","{\"bfld\":\"fr:0.0.1.1\"}2A: BFM-ADD","{\"itline\":\"0|1|0\"}16:45H: NIGHT WAVE V","{\"itline\":\"0|1|1\"}16:20H: NIGHT WAVE R","{\"bfld\":\"ff:0.1.0.to\"}19:45","{\"bfld\":\"fr:0.1.0.0\"}1B: NIGHT BFM","{\"bfld\":\"ff:0.1.0.to\"}19:45","{\"bfld\":\"fr:0.1.0.1\"}2A: DT / OCU","{\"bfld\":\"ff:0.1.1.to\"}19:20","{\"bfld\":\"fr:0.1.1.0\"}1A: NIGHT","{\"bfld\":\"ff:0.1.1.to\"}19:20","{\"bfld\":\"fr:0.1.1.1\"}2A: NIGHT BFM","{\"bfld\":\"dr:0.0.0.rmks\"}","{\"bfld\":\"dr:0.0.1.rmks\"}","{\"bfld\":\"dr:0.0.2.rmks\"}","{\"bfld\":\"dr:0.1.0.rmks\"}","{\"bfld\":\"dr:0.1.1.rmks\"}","{\"bfld\":\"dr:0.1.2.rmks\"}","{\"bfld\":\"sr:0.amt.0.rmks\"}ALL 8 PAX @ AMT BLDG","{\"bfld\":\"sr:0.amt.1.rmks\"}2 X 4-SHIP // 2TK TP","{\"bfld\":\"sr:0.amt.2.rmks\"}","{\"bfld\":\"sr:0.oft.0.rmks\"}A: IEPE / EP-3N // B"]
+  pic probe3-03-board-cal.png
+"<button type=\"button\" class=\"dcal-nav\" data-testid=\"wcal-prev\" aria-label=\"Previous month\">‹</button>"
+
+== probe2
+2026-07-13 ["0 {\"inp\":\"imriimcuoh614km.str\",\"ph\":\"all day\"}","0 {\"inp\":\"imriimcuoh614km.end\"}","0 {\"inp\":\"imriimcuoh614km.rmks\",\"ph\":\"remarks\"}Medical leave 13 Jul","0 {\"inp\":\"imriimcuoyk47f3.str\",\"ph\":\"all day\"}","0 {\"inp\":\"imriimcuoyk47f3.end\"}","0 {\"inp\":\"imriimcuoyk47f3.rmks\",\"ph\":\"remarks\"}Medically down","1 {\"inp\":\"imriimcuozu1ucy.str\",\"ph\":\"all day\"}","1 {\"inp\":\"imriimcuozu1ucy.end\"}","1 {\"inp\":\"imriimcuozu1ucy.rmks\",\"ph\":\"remarks\"}Local leave","1 {\"inp\":\"imriimcuoqm8qxf.str\",\"ph\":\"all day\"}","1 {\"inp\":\"imriimcuoqm8qxf.end\"}","1 {\"inp\":\"imriimcuoqm8qxf.rmks\",\"ph\":\"remarks\"}OIL — CO approved, p","1 {\"inp\":\"imriimcuoyk47f3.str\",\"ph\":\"all day\"}","1 {\"inp\":\"imriimcuoyk47f3.end\"}","1 {\"inp\":\"imriimcuoyk47f3.rmks\",\"ph\":\"remarks\"}Medically down","2 {\"inp\":\"imriimcuo087quw.str\",\"ph\":\"all day\"}","2 {\"inp\":\"imriimcuo087quw.end\"}","2 {\"inp\":\"imriimcuo087quw.rmks\",\"ph\":\"remarks\"}Overseas leave — off","2 {\"inp\":\"imriimcuoyk47f3.str\",\"ph\":\"all day\"}","2 {\"inp\":\"imriimcuoyk47f3.end\"}","2 {\"inp\":\"imriimcuoyk47f3.rmks\",\"ph\":\"remarks\"}Medically down","2 {\"inp\":\"imriimcuoeisg66.str\",\"ph\":\"all day\"}","2 {\"inp\":\"imriimcuoeisg66.end\"}","2 {\"inp\":\"imriimcuoeisg66.rmks\",\"ph\":\"remarks\"}Overseas duty — exer","2 {\"inp\":\"imriimcwj3jr19o.str\",\"ph\":\"all day\"}","2 {\"inp\":\"imriimcwj3jr19o.end\"}","2 {\"inp\":\"imriimcwj3jr19o.rmks\",\"ph\":\"remarks\"}","3 {\"inp\":\"imriimcuoyk47f3.str\",\"ph\":\"all day\"}","3 {\"inp\":\"imriimcuoyk47f3.end\"}","3 {\"inp\":\"imriimcuoyk47f3.rmks\",\"ph\":\"remarks\"}Medically down","3 {\"inp\":\"imriimcuoeisg66.str\",\"ph\":\"all day\"}","3 {\"inp\":\"imriimcuoeisg66.end\"}","3 {\"inp\":\"imriimcuoeisg66.rmks\",\"ph\":\"remarks\"}Overseas duty — exer","3 {\"inp\":\"imriimcwjwm61x6.str\",\"ph\":\"all day\"}","3 {\"inp\":\"imriimcwjwm61x6.end\"}","3 {\"inp\":\"imriimcwjwm61x6.rmks\",\"ph\":\"remarks\"}","4 {\"inp\":\"imriimcuoyk47f3.str\",\"ph\":\"all day\"}","4 {\"inp\":\"imriimcuoyk47f3.end\"}","4 {\"inp\":\"imriimcuoyk47f3.rmks\",\"ph\":\"remarks\"}Medically down","4 {\"inp\":\"imriimcuoeisg66.str\",\"ph\":\"all day\"}","4 {\"inp\":\"imriimcuoeisg66.end\"}","4 {\"inp\":\"imriimcuoeisg66.rmks\",\"ph\":\"remarks\"}Overseas duty — exer"]
+2026-07-20 ["3 {\"inp\":\"imriimcuo16u8ub.str\",\"ph\":\"all day\"}","3 {\"inp\":\"imriimcuo16u8ub.end\"}","3 {\"inp\":\"imriimcuo16u8ub.rmks\",\"ph\":\"remarks\"}Medical leave — grou","4 {\"inp\":\"imriimcuo6eohzw.str\",\"ph\":\"all day\"}","4 {\"inp\":\"imriimcuo6eohzw.end\"}","4 {\"inp\":\"imriimcuo6eohzw.rmks\",\"ph\":\"remarks\"}Local leave"]
+2026-07-06 ["0 {\"inp\":\"imriimcuoaweu2p.str\",\"ph\":\"all day\"}","0 {\"inp\":\"imriimcuoaweu2p.end\"}","0 {\"inp\":\"imriimcuoaweu2p.rmks\",\"ph\":\"remarks\"}Medically down","1 {\"inp\":\"imriimcuoaweu2p.str\",\"ph\":\"all day\"}","1 {\"inp\":\"imriimcuoaweu2p.end\"}","1 {\"inp\":\"imriimcuoaweu2p.rmks\",\"ph\":\"remarks\"}Medically down","2 {\"inp\":\"imriimcuoaweu2p.str\",\"ph\":\"all day\"}","2 {\"inp\":\"imriimcuoaweu2p.end\"}","2 {\"inp\":\"imriimcuoaweu2p.rmks\",\"ph\":\"remarks\"}Medically down","3 {\"inp\":\"imriimcuoaweu2p.str\",\"ph\":\"all day\"}","3 {\"inp\":\"imriimcuoaweu2p.end\"}","3 {\"inp\":\"imriimcuoaweu2p.rmks\",\"ph\":\"remarks\"}Medically down"]
+  pic probe2-01-blank-week.png
+  pic probe2-02-bell.png
+
+== s8d
+boxes read on Mon 13 / Mon 20: 212 / 118
+  pic s8d-01-wave-title-SC.png
+PASS [s8d] wave title SC (caret in wl:0.0): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"wl:0.0\"}: WAVE 1 → SC","{\"itline\":\"0|0|0\"}: 05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS → undefined","{\"itline\":\"0|0|1\"}: 05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS → undefined","{\"txt\":\"ff:0.0.0.rl\"}:  (05:40) → ","{\"txt\":\"ff:0.0.0.br\"}:  (06:20) → ","{\"bombs\":\"0.0.0.0\"}:  → undefined","{\"bombs\":\"0.0.0.1\"}:  → undefined","{\"area\":\"0.0.0\"}: NORTH · SOUTH → undefined","{\"atime\":\"0.0.0\"}: 0840-1005 → undefined","{\"txt\":\"ff:0.0.1.rl\"}:  (05:40) → ","{\"txt\":\"ff:0.0.1.br\"}:  (06:20) → ","{\"bombs\":\"0.0.1.0\"}:  → undefined","{\"bombs\":\"0.0.1.1\"}:  → undefined","{\"area\":\"0.0.1\"}: NORTH · SOUTH → undefined","{\"atime\":\"0.0.1\"}: 0840-1005 → undefined","wave 0: flying lines 2 → STANDALONE lines 0"]}
+  pic s8d-02-wave-title-SC-mon20.png
+  pic s8d-03-second-wave-title.png
+PASS [s8d] second wave title (caret in wl:0.1): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"wl:0.1\"}: WAVE 2 → LATE GO"]}
+  pic s8d-04-second-wave-title-mon20.png
+PASS [s8d] after a reload both Mondays as they were read | saw: {"r13":[],"r20":[]}
+PASS [s8d] no saved row for the week of 13 Jul | saw: ["raptor:weeks/u142@20-07-2026","raptor:weeks/u142@20-07-2026#0"]
+  pic s8d-05-mon13-end.png
+  pic s8d-06-hist-20.png
+  All changes 2026-07-20 2: Mon · Wave · LATE GO | Saber · 13/7 09:00 | LabelWAVE 2 → LATE GO | Mon · Wave · SC | Saber · 13/7 09:00 | LabelWAVE 1 → SC | Tap a change to go to it — the window stays open.
+  pic s8d-07-hist-13.png
+PASS [s8d] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+
+== s8e
+inputs, week of 20 Jul: ["3 str ","3 end ","3 rmks Medical leave — grounded","4 str ","4 end ","4 rmks Local leave"]
+  pic s8e-01-rmks-typed.png
+at 20/07/2026 day 0 caret in "SPAN"; then 13/07/2026 day 6
+  pic s8e-02-rmks-landed.png
+PASS [s8e] rmks: inputs of the week of 13 Jul unchanged | saw: 42 boxes
+PASS [s8e] rmks: saved on Thu 23 Jul | saw: ["3 str ","3 end ","3 rmks SEEN BY DOC","4 str ","4 end ","4 rmks Local leave"]
+  pic s8e-03-rmks-thu23.png
+  pic s8e-04-str-typed.png
+at 20/07/2026 day 0 caret in "SPAN"; then 13/07/2026 day 6
+  pic s8e-05-str-landed.png
+PASS [s8e] str: inputs of the week of 13 Jul unchanged | saw: 42 boxes
+PASS [s8e] str: saved on Thu 23 Jul | saw: ["3 str 08:00","3 end 23:59","3 rmks SEEN BY DOC","4 str ","4 end ","4 rmks Local leave"]
+  pic s8e-06-str-thu23.png
+PASS [s8e] after a reload | saw: ["3 str 08:00","3 end 23:59","3 rmks SEEN BY DOC","4 str ","4 end ","4 rmks Local leave"]
+errors []
+
+== s8a
+boxes read on Mon 13 / Mon 20: 212 / 118
+  pic s8a-01-remark.png
+PASS [s8a] remark (caret in fr:0.0.0.0): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"fr:0.0.0.0\"}: 1B: BFM-4 (Remarks) → 1B: BFM-9 (Remarks)"]}
+  pic s8a-02-remark-mon20.png
+  pic s8a-03-take-off.png
+PASS [s8a] take-off (caret in ff:0.0.0.to): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"ff:0.0.0.rl\"}:  (05:40) →  (05:45)","{\"txt\":\"ff:0.0.0.br\"}:  (06:20) →  (06:25)","{\"txt\":\"ff:0.0.0.to\"}: 08:40 → 08:45","{\"atime\":\"0.0.0\"}: 0840-1005 → 0845-1005"]}
+  pic s8a-04-take-off-mon20.png
+  pic s8a-05-callsign.png
+PASS [s8a] callsign (caret in ff:0.0.0.cs): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"ff:0.0.0.cs\"}: VL → UR"]}
+  pic s8a-06-callsign-mon20.png
+  pic s8a-07-mission.png
+PASS [s8a] mission (caret in ff:0.0.0.msn): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"ff:0.0.0.msn\"}: BFM → ACM"]}
+  pic s8a-08-mission-mon20.png
+PASS [s8a] after a reload both Mondays as they were read | saw: {"r13":[],"r20":[]}
+PASS [s8a] no saved row for the week of 13 Jul | saw: ["raptor:weeks/u142@20-07-2026","raptor:weeks/u142@20-07-2026#0"]
+  pic s8a-09-mon13-end.png
+  pic s8a-10-hist-20.png
+  All changes 2026-07-20 4: ▾ | Mon · Flying · UR ACM · 4 | 09:00 | MissionBFM → ACM | Saber · 13/7 09:00 | CallsignVL → UR | Saber · 13/7 09:00 | Take-off08:40 → 08:45 | Saber · 13/7 09:00 | #1 remarks1B: BFM-4 → 1B: BFM-9 | Saber · 13/7 09:00 | Tap a change to go to it — the window stays open.
+  pic s8a-11-hist-13.png
+PASS [s8a] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+
+== s8b
+boxes read on Mon 13 / Mon 20: 212 / 118
+  pic s8b-01-area.png
+PASS [s8b] area (caret in SPAN): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"area\":\"0.0.0\"}: NORTH · SOUTH → EAST"]}
+  pic s8b-02-area-mon20.png
+  pic s8b-03-area-time.png
+PASS [s8b] area time (caret in SPAN): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"atime\":\"0.0.0\"}: 0840-1005 → 0850-0950"]}
+  pic s8b-04-area-time-mon20.png
+  pic s8b-05-typed-stores.png
+PASS [s8b] typed stores (caret in SPAN): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"bombs\":\"0.0.0.0\"}:  → 2 X GBU"]}
+  pic s8b-06-typed-stores-mon20.png
+  pic s8b-07-landing.png
+PASS [s8b] landing (caret in ff:0.0.1.ld): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"ff:0.0.1.ld\"}: 10:05 → 10:10","{\"atime\":\"0.0.1\"}: 0840-1005 → 0840-1010"]}
+  pic s8b-08-landing-mon20.png
+PASS [s8b] after a reload both Mondays as they were read | saw: {"r13":[],"r20":[]}
+PASS [s8b] no saved row for the week of 13 Jul | saw: ["raptor:weeks/u142@20-07-2026","raptor:weeks/u142@20-07-2026#0"]
+  pic s8b-09-mon13-end.png
+  pic s8b-10-hist-20.png
+  All changes 2026-07-20 4: Mon · Flying · RU BFM | Saber · 13/7 09:00 | Land10:05 → 10:10 | ▾ | Mon · Flying · VL BFM · 3 | 09:00 | #1 storesTPOD, 2 TKS → TPOD, 2 TKS, 2 X GBU | Saber · 13/7 09:00 | Area time0840-1005 → 0850-0950 | Saber · 13/7 09:00 | AreaNORTH · SOUTH → EAST | Saber · 13/7 09:00 | Tap a change to go to it — the window stays open.
+  pic s8b-11-hist-13.png
+PASS [s8b] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+
+== s8c
+boxes read on Mon 13 / Mon 20: 212 / 118
+  pic s8c-01-day-note.png
+PASS [s8c] day note (caret in dn:0.0): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"dn:0.0\"}: DEMO — SECOND SCHEDULE WEEK → NOTE OF THE 20TH"]}
+  pic s8c-02-day-note-mon20.png
+  pic s8c-03-programme-time.png
+PASS [s8c] programme time (caret in ap:0.0.str): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"ap:0.0.str\"}: 07:45 → 07:50"]}
+  pic s8c-04-programme-time-mon20.png
+  pic s8c-05-duty-time.png
+PASS [s8c] duty time (caret in dr:0.0.0.str): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"dr:0.0.0.str\"}: 07:00 → 07:10"]}
+  pic s8c-06-duty-time-mon20.png
+  pic s8c-07-scheduler-note.png
+PASS [s8c] scheduler note (caret in pn:0): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"pn:0\"}:  → KEEP THIS ON 20 JUL"]}
+  pic s8c-08-scheduler-note-mon20.png
+  pic s8c-09-sim-time.png
+PASS [s8c] sim time (caret in sr:0.oft.0.str): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"sr:0.oft.0.str\"}: 09:00 → 09:15"]}
+  pic s8c-10-sim-time-mon20.png
+  pic s8c-11-ground-remark.png
+PASS [s8c] ground remark (caret in gr:0.0.rmks): Mon 20 alone changes | saw: {"landed":"13/07/2026 day 6","mon13":[],"mon20":["{\"txt\":\"gr:0.0.rmks\"}:  → BRING CARD"]}
+  pic s8c-12-ground-remark-mon20.png
+PASS [s8c] after a reload both Mondays as they were read | saw: {"r13":[],"r20":[]}
+PASS [s8c] no saved row for the week of 13 Jul | saw: ["raptor:weeks/u142@20-07-2026","raptor:weeks/u142@20-07-2026#0"]
+  pic s8c-13-mon13-end.png
+  pic s8c-14-hist-20.png
+  All changes 2026-07-20 6: Mon · Ground · MEDICAL APPT | Saber · 13/7 09:00 | Remarks— → BRING CARD | Mon · Sim · OFT EP-4 | Saber · 13/7 09:00 | Start0900 → 09:15 | Mon · Programme notes | Saber · 13/7 09:00 | — → KEEP THIS ON 20 JUL | Mon · Duty · SDO | Saber · 13/7 09:00 | Start0700 → 07:10 | Mon · Programme · SODB | Saber · 13/7 09:00 | Start0745 → 07:50 | Mon · Day note | Saber · 13/7 09:00 | DEMO — SECOND SCHEDULE WEEK → NOTE OF THE 20TH
+  pic s8c-15-hist-13.png
+PASS [s8c] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+
+== s8f
+held only: 0840-1005 undo off, redo off
+PASS [s8f] the untouched area time follows the new take-off | saw: ["0900-1005","Mon 13 1240-1405"]
+  pic s8f-01-area-follows.png
+
+== s10b
+  pic s10b-01-held.png
+  pic s10b-02-undone.png
+PASS [s10b] Undo with the caret in: only the held words go | saw: ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 05:00"] undo on, redo on held undoBtn
+  pic s10b-03-r-mon13.png
+  pic s10b-04-r-mon20.png
+PASS [s10b] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 05:00"]}
+  pic s10b-05-r-reloaded-mon13.png
+  pic s10b-06-r-reloaded-mon20.png
+PASS [s10b] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 05:00"]}
+
+== s14
+  pic s14-01-plan-menu.png
+  pic s14-02-alt-plan.png
+plan in use: Plan B
+▾
+  pic s14-03-held.png
+  pic s14-04-in use-mon13.png
+  pic s14-05-in use-mon20.png
+PASS [s14] in use both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s14-06-in use-reloaded-mon13.png
+  pic s14-07-in use-reloaded-mon20.png
+PASS [s14] in use both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s14-08-menu.png
+menu: ["<button class=\"wm\" style=\"flex:1\" data-plansel=\"dr1\">Plan A<span class=\"wm-sub\">tap to make it the live day</span></button>"]
+
+== s9
+  pic s9-01-typed.png
+  pic s9-02-landed.png
+PASS [s9] landed on Sun 12 Jul | saw: 06/07/2026 day 6 
+PASS [s9] week of 6 Jul blank | saw: {"waves":0,"it":0}
+  saved weeks:
+u142@13-07-2026 
+u142@13-07-2026#0 "intimes":["VL IN TIME 09:00","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]
+
+PASS [s9] saved on 13 Jul only, no row for 6 Jul | saw: u142@13-07-2026 
+u142@13-07-2026#0 "intimes":["VL IN TIME 09:00","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NO
+PASS [s9] no console error | saw: []
+PASS [s9] swiped forward again: Mon 13 with 09:00 | saw: 13/07/2026 day 0["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s9-03-returned.png
+  pic s9-04-r-mon13.png
+  pic s9-05-r-mon20.png
+PASS [s9] r both Mondays on screen | saw: {"m13":["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s9-06-r-reloaded-mon13.png
+  pic s9-07-r-reloaded-mon20.png
+PASS [s9] r both Mondays after a reload | saw: {"m13":["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s9-08-week-of-6.png
+  pic s9-09-hist-06.png
+changes there: All changes 0
+errors []
+
+== s7c
+Mon 20 names ["Ace","Anvil","Anvil","Anvil"]
+  pic s7c-01-signed.png
+PASS [s7c] held, nothing typed: Mon 20 names stay | saw: ["Ace","Anvil","Anvil","Anvil"]
+  pic s7c-02-r-mon13.png
+  pic s7c-03-r-mon20.png
+PASS [s7c] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s7c] typed: Mon 20 four names cleared | saw: ["— name —","— name —","— name —","— name —"]
+  pic s7c-04-mon20-cleared.png
+PASS [s7c] Mon 13 names kept | saw: ["Ace","Anvil","Anvil","Anvil"]
+  pic s7c-05-mon13-kept.png
+
+== s12
+FAIL [s12] 15px nudge: caret, words stay, nothing saved | saw: ["20/07/2026 day 0","ap:0.0.sub","VL IN TIME 05:30","undo on, redo off","y27"]
+  pic s12-01-nudge.png
+FAIL [s12] scroll down: caret, words stay, nothing saved | saw: ["20/07/2026 day 0","ap:0.0.sub","VL IN TIME 05:30","undo on, redo off","y152"]
+  pic s12-02-scrolled.png
+sideways in the wave: {"cls":"form","over":0,"y":735,"l":0} moved to 0
+FAIL [s12] sideways inside the wave: caret, words stay, nothing saved | saw: ["20/07/2026 day 0","ap:0.0.sub","VL IN TIME 05:30","undo on, redo off","y152"]
+  pic s12-03-in-wave.png
+FAIL [s12] and back inside the wave: caret, words stay, nothing saved | saw: ["13/07/2026 day 6","","09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","undo on, redo off","y152"]
+FAIL [s12] on Tuesday | saw: 13/07/2026 day 6
+FAIL [s12] Mon to Tue: caret, words stay, nothing saved | saw: ["13/07/2026 day 6","","09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","undo on, redo off","y152"]
+  pic s12-04-tuesday.png
+FAIL [s12] and back to Mon: caret, words stay, nothing saved | saw: ["13/07/2026 day 5","","09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","undo on, redo off","y152"]
+FAIL [s12] Escape restores 05:40H | saw: ["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","undo on, redo off",""]
+  pic s12-05-escape.png
+  pic s12-06-half-mon13.png
+  pic s12-07-half-mon20.png
+FAIL [s12] half both Mondays on screen | saw: {"m13":["RU IN TIME 10:0","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s12-08-half-reloaded-mon13.png
+  pic s12-09-half-reloaded-mon20.png
+FAIL [s12] half both Mondays after a reload | saw: {"m13":["RU IN TIME 10:0","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+Mon 20 under the lines: ["⠿","WAVE 1","Traffic","+ In-time","VL IN TIME 05:30","✕","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS","✕","CS"]
+  pic s12-10-red-note.png
+Mon 13 under the lines: ["⠿","WAVE 1","Traffic","+ In-time","RU IN TIME 10:0","✕","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS","✕","RU: the app can’t read the time on In-time line 1. Type a time like 09:00."]
+  pic s12-11-mon13-no-note.png
+
+== s10
+  pic s10-01-made-mon13.png
+  pic s10-02-made-mon20.png
+PASS [s10] made both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 10:00"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s10] Undo 1 to Mon 20 | saw: 20/07/2026 day 0 ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"] undo on, redo on
+  pic s10-03-Undo-1-to-Mon-20.png
+PASS [s10] Undo 2 to Mon 13 | saw: 13/07/2026 day 0 ["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"] undo off, redo on
+  pic s10-04-Undo-2-to-Mon-13.png
+PASS [s10] Redo 1 on Mon 13 | saw: 13/07/2026 day 0 ["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 10:00"] undo on, redo on
+  pic s10-05-Redo-1-on-Mon-13.png
+PASS [s10] Redo 2 on Mon 20 | saw: 20/07/2026 day 0 ["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"] undo on, redo off
+  pic s10-06-Redo-2-on-Mon-20.png
+  pic s10-07-after redo-mon13.png
+  pic s10-08-after redo-mon20.png
+PASS [s10] after redo both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 10:00"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s10-09-after redo-reloaded-mon13.png
+  pic s10-10-after redo-reloaded-mon20.png
+PASS [s10] after redo both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","RU IN TIME 10:00"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s10-11-hist-20.png
+  All changes 2026-07-20 3: ▾ | Mon · The day · 2 | 09:00 | Redo — an In-time line | Saber · 13/7 09:00 | Undo — an In-time line | Saber · 13/7 09:00 | Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 05:30 / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+  pic s10-12-hist-13.png
+  All changes 2026-07-13 3: ▾ | Mon · The day · 2 | 09:00 | Redo — an In-time line | Saber · 13/7 09:00 | Undo — an In-time line | Saber · 13/7 09:00 | Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / RU IN TIME 10:00 | Tap a change to go to it — the window stays open.
+
+== s13-week-07-14
+held it:0|0|0
+  pic s13-week-07-14-01-held.png
+with the calendar open: caret in wcal-prev; line reads VL IN TIME 05:30
+keys Tab Tab ArrowUp ArrowRight -> wcal-day-2026-07-14
+  pic s13-week-07-14-02-on-the-date.png
+  pic s13-week-07-14-03-landed.png
+FAIL [s13-week-07-14] back a week: the right day opens | saw: 13/07/2026 day 2 scrolled to 564
+  pic s13-week-07-14-04-r-mon13.png
+  pic s13-week-07-14-05-r-mon20.png
+PASS [s13-week-07-14] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s13-week-07-14-06-r-reloaded-mon13.png
+  pic s13-week-07-14-07-r-reloaded-mon20.png
+PASS [s13-week-07-14] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s13-week-07-14] no console error | saw: []
+
+== s13-week-today
+held it:0|0|0
+  pic s13-week-today-01-held.png
+with the calendar open: caret in wcal-prev; line reads VL IN TIME 05:30
+keys Shift+Tab -> wcal-today
+  pic s13-week-today-02-on-the-date.png
+  pic s13-week-today-03-landed.png
+FAIL [s13-week-today] Today: the right day opens | saw: 13/07/2026 day 1 scrolled to 0
+  pic s13-week-today-04-r-mon13.png
+  pic s13-week-today-05-r-mon20.png
+PASS [s13-week-today] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s13-week-today-06-r-reloaded-mon13.png
+  pic s13-week-today-07-r-reloaded-mon20.png
+PASS [s13-week-today] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s13-week-today] no console error | saw: []
+
+== s13-week-07-23
+held it:0|0|0
+  pic s13-week-07-23-01-held.png
+with the calendar open: caret in wcal-prev; line reads VL IN TIME 05:30
+keys Tab Tab ArrowRight ArrowRight ArrowRight -> wcal-day-2026-07-23
+  pic s13-week-07-23-02-on-the-date.png
+  pic s13-week-07-23-03-landed.png
+PASS [s13-week-07-23] the same week: the right day opens | saw: 20/07/2026 day 4 scrolled to 1692
+  pic s13-week-07-23-04-r-mon13.png
+  pic s13-week-07-23-05-r-mon20.png
+PASS [s13-week-07-23] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s13-week-07-23-06-r-reloaded-mon13.png
+  pic s13-week-07-23-07-r-reloaded-mon20.png
+PASS [s13-week-07-23] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s13-week-07-23] no console error | saw: []
+
+== s13-board-today
+held it:0|0|0
+  pic s13-board-today-01-held.png
+with the calendar open: caret in wcal-prev; line reads VL IN TIME 05:30
+keys Shift+Tab -> wcal-today
+  pic s13-board-today-02-on-the-date.png
+  pic s13-board-today-03-landed.png
+PASS [s13-board-today] Today: the right day opens | saw: {"day":"Mon 13","title":"Monday Jul 13 · scheduler board ‹","lines":["0|0|0 09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","0|0|1 10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]} scrolled to 0
+  pic s13-board-today-04-r-mon13.png
+  pic s13-board-today-05-r-mon20.png
+PASS [s13-board-today] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s13-board-today-06-r-reloaded-mon13.png
+  pic s13-board-today-07-r-reloaded-mon20.png
+PASS [s13-board-today] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s13-board-today] no console error | saw: []
+
+== s13-board-07-23
+held it:0|0|0
+  pic s13-board-07-23-01-held.png
+with the calendar open: caret in wcal-prev; line reads VL IN TIME 05:30
+keys Tab Tab ArrowRight ArrowRight ArrowRight -> wcal-day-2026-07-23
+  pic s13-board-07-23-02-on-the-date.png
+  pic s13-board-07-23-03-landed.png
+PASS [s13-board-07-23] the same week: the right day opens | saw: {"day":"Thu 23","title":"Thursday Jul 23 · scheduler board ‹","lines":["3|0|0 04:30H: FIRST WAVE VL IN TIME + WX/NOTAMS"]} scrolled to 0
+  pic s13-board-07-23-04-r-mon13.png
+  pic s13-board-07-23-05-r-mon20.png
+PASS [s13-board-07-23] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s13-board-07-23-06-r-reloaded-mon13.png
+  pic s13-board-07-23-07-r-reloaded-mon20.png
+PASS [s13-board-07-23] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s13-board-07-23] no console error | saw: []
+
+== s13-board-07-14
+held it:0|0|0
+  pic s13-board-07-14-01-held.png
+with the calendar open: caret in wcal-prev; line reads VL IN TIME 05:30
+keys Tab Tab ArrowUp ArrowRight -> wcal-day-2026-07-14
+  pic s13-board-07-14-02-on-the-date.png
+  pic s13-board-07-14-03-landed.png
+PASS [s13-board-07-14] back a week: the right day opens | saw: {"day":"Tue 14","title":"Tuesday Jul 14 · scheduler board ‹","lines":["1|0|0 06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS","1|0|1 07:00H: FIRST WAVE RU IN TIME + WX/NOTAMS"]} scrolled to 0
+  pic s13-board-07-14-04-r-mon13.png
+  pic s13-board-07-14-05-r-mon20.png
+PASS [s13-board-07-14] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s13-board-07-14-06-r-reloaded-mon13.png
+  pic s13-board-07-14-07-r-reloaded-mon20.png
+PASS [s13-board-07-14] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s13-board-07-14] no console error | saw: []
+
+== s11a
+Thu 16 as it was: {"day":"Thu 16","title":"Thursday Jul 16 · scheduler board ‹","lines":["3|0|0 09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","3|0|1 09:45H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s11a-01-typed.png
+FAIL [s11a] slid to Thu 16: its own lines, nothing of Monday's | saw: {"day":"Thu 16","title":"Thursday Jul 16 · scheduler board ‹","lines":["0|0|0 VL IN TIME 0900","0|0|1 10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s11a-02-thu16.png
+next week: {"day":"Thu 23","title":"Thursday Jul 23 · scheduler board ‹","lines":["3|0|0 04:30H: FIRST WAVE VL IN TIME + WX/NOTAMS"]}
+  pic s11a-03-next-week.png
+PASS [s11a] Thu 23 keeps 04:30H | saw: ["3|0|0 04:30H: FIRST WAVE VL IN TIME + WX/NOTAMS"]
+  pic s11a-04-r-mon13.png
+  pic s11a-05-r-mon20.png
+PASS [s11a] r both Mondays on screen | saw: {"m13":["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s11a-06-r-reloaded-mon13.png
+  pic s11a-07-r-reloaded-mon20.png
+PASS [s11a] r both Mondays after a reload | saw: {"m13":["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@13-07-2026 
+u142@13-07-2026#0 "intimes":["VL IN TIME 09:00","1040H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["1645H: NIGHT WAVE VL IN TIME + WX/NOTAMS","1620H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]
+
+  pic s11a-08-hist-20.png
+PASS [s11a] All changes, week of 2026-07-20: 0 expected | saw: 0: No changes this week yet.
+  pic s11a-09-hist-13.png
+PASS [s11a] All changes, week of 2026-07-13: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+errors []
+
+== s11b
+  pic s11b-01-mon-tue-mon-slow.png
+mon-tue-mon-slow landed: {"day":"Mon 13","title":"Monday Jul 13 · scheduler board ‹","lines":["0|0|0 VL IN TIME 0900","0|0|1 10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s11b] mon-tue-mon-slow: the day under the chip is drawn | saw: Mon 13
+PASS [s11b] mon-tue-mon-slow: Tue to Sun unchanged | saw: compared whole
+PASS [s11b] mon-tue-mon-slow: Monday saved | saw: ["12:40","VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+PASS [s11b] mon-tue-mon-slow: after a reload | saw: ["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s11b-02-mon-tue-mon-quick.png
+mon-tue-mon-quick landed: {"day":"Mon 13","title":"Monday Jul 13 · scheduler board ‹","lines":["0|0|0 VL IN TIME 0900","0|0|1 10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s11b] mon-tue-mon-quick: the day under the chip is drawn | saw: Mon 13
+PASS [s11b] mon-tue-mon-quick: Tue to Sun unchanged | saw: compared whole
+PASS [s11b] mon-tue-mon-quick: Monday saved | saw: ["12:40","VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+PASS [s11b] mon-tue-mon-quick: after a reload | saw: ["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s11b-03-to-sat-quick.png
+to-sat-quick landed: {"day":"Sat 18","title":"Saturday Jul 18 · scheduler board ‹","lines":["0|0|0 VL IN TIME 0900","0|0|1 10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+FAIL [s11b] to-sat-quick: the day under the chip is drawn | saw: Sat 18
+PASS [s11b] to-sat-quick: Tue to Sun unchanged | saw: compared whole
+PASS [s11b] to-sat-quick: Monday saved | saw: ["12:40","VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+PASS [s11b] to-sat-quick: after a reload | saw: ["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s11b-04-to-sat-slow.png
+to-sat-slow landed: {"day":"Sat 18","title":"Saturday Jul 18 · scheduler board ‹","lines":["0|0|0 VL IN TIME 0900","0|0|1 10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+FAIL [s11b] to-sat-slow: the day under the chip is drawn | saw: Sat 18
+PASS [s11b] to-sat-slow: Tue to Sun unchanged | saw: compared whole
+PASS [s11b] to-sat-slow: Monday saved | saw: ["12:40","VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+PASS [s11b] to-sat-slow: after a reload | saw: ["VL IN TIME 09:00","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s11b-05-take-off-to-thu.png
+take-off-to-thu landed: {"day":"Thu 16","title":"Thursday Jul 16 · scheduler board ‹","lines":["3|0|0 09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","3|0|1 09:45H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s11b] take-off-to-thu: the day under the chip is drawn | saw: Thu 16
+PASS [s11b] take-off-to-thu: Tue to Sun unchanged | saw: compared whole
+PASS [s11b] take-off-to-thu: Monday saved | saw: ["12:30","09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+PASS [s11b] take-off-to-thu: after a reload | saw: ["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+
+== s11c-press
+PASS [s11c-press] a plain press on Thu 16: its body drawn | saw: {"heading":"Thu 16","bodyDay":"3","caret":"","line1":"09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== s11c-click-bare
+after the slide {"heading":"Thu 16","bodyDay":"0","caret":"0|0|0","line1":"VL IN TIME 0900","mon":"0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+  pic s11c-click-bare-01-after.png
+PASS [s11c-click-bare] then a press on the bare bar: Thursday's body | saw: {"heading":"Thu 16","bodyDay":"3","caret":"","line1":"09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== s11c-next-button
+  pic s11c-next-button-01-after.png
+FAIL [s11c-next-button] + In-time pressed under the heading Thursday adds nothing to Monday | saw: {"heading":"Thu 16","bodyDay":"3","caret":"","line1":"09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS / 09:00H: IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== s11c-next-box
+  pic s11c-next-box-01-slid.png
+caret now {"heading":"Thu 16","bodyDay":"0","caret":"ff:0.0.0.to","line1":"VL IN TIME 09:00","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+  pic s11c-next-box-02-typed-under-thursday.png
+  pic s11c-next-box-03-after.png
+slid {"heading":"Thu 16","bodyDay":"0","caret":"0|0|0","line1":"VL IN TIME 0900","mon":"0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+FAIL [s11c-next-box] a take-off typed under the heading Thursday does not go to Monday | saw: {"heading":"Thu 16","bodyDay":"0","caret":"ff:0.0.0.to","line1":"VL IN TIME 09:00","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 13:30","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== s11c-untyped
+  pic s11c-untyped-01-after.png
+FAIL [s11c-untyped] slide, nothing typed, 3 s later: Thursday's body | saw: {"heading":"Thu 16","bodyDay":"0","caret":"0|0|0","line1":"09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","mon":"0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== before-s11c-press
+PASS [before-s11c-press] a plain press on Thu 16: its body drawn | saw: {"heading":"Thu 16","bodyDay":"3","caret":"","line1":"09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== before-s11c-click-bare
+after the slide {"heading":"Thu 16","bodyDay":"0","caret":"0|0|0","line1":"VL IN TIME 0900","mon":"0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+  pic before-s11c-click-bare-01-after.png
+PASS [before-s11c-click-bare] then a press on the bare bar: Thursday's body | saw: {"heading":"Thu 16","bodyDay":"3","caret":"","line1":"09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== before-s11c-next-button
+  pic before-s11c-next-button-01-after.png
+FAIL [before-s11c-next-button] + In-time pressed under the heading Thursday adds nothing to Monday | saw: {"heading":"Thu 16","bodyDay":"3","caret":"","line1":"09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS / 09:00H: IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== before-s11c-next-box
+  pic before-s11c-next-box-01-slid.png
+caret now {"heading":"Thu 16","bodyDay":"0","caret":"ff:0.0.0.to","line1":"VL IN TIME 09:00","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+  pic before-s11c-next-box-02-typed-under-thursday.png
+  pic before-s11c-next-box-03-after.png
+slid {"heading":"Thu 16","bodyDay":"0","caret":"0|0|0","line1":"VL IN TIME 0900","mon":"0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+FAIL [before-s11c-next-box] a take-off typed under the heading Thursday does not go to Monday | saw: {"heading":"Thu 16","bodyDay":"0","caret":"ff:0.0.0.to","line1":"VL IN TIME 09:00","mon":"VL IN TIME 09:00 / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 13:30","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== before-s11c-untyped
+  pic before-s11c-untyped-01-after.png
+FAIL [before-s11c-untyped] slide, nothing typed, 3 s later: Thursday's body | saw: {"heading":"Thu 16","bodyDay":"0","caret":"0|0|0","line1":"09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","mon":"0940H: FIRST WAVE VL IN TIME + WX/NOTAMS / 1040H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:40","thu":"0945H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0945H: FIRST WAVE RU IN TIME + WX/NOTAMS TO 12:45"}
+
+== s12-narrow
+360 wide, sideways scrollers: []
+320 wide, sideways scrollers: []
+
+== s15-flick
+PASS [s15-flick] a quick 60px flick crossed | saw: 13/07/2026 day 6
+  pic s15-flick-01-landed.png
+  pic s15-flick-02-r-mon13.png
+  pic s15-flick-03-r-mon20.png
+PASS [s15-flick] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s15-flick-04-r-reloaded-mon13.png
+  pic s15-flick-05-r-reloaded-mon20.png
+PASS [s15-flick] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s15-flick-06-hist-20.png
+PASS [s15-flick] All changes, week of 2026-07-20: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 05:30 / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+  pic s15-flick-07-hist-13.png
+PASS [s15-flick] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+
+== s15-arc
+PASS [s15-arc] a curling thumb crossed | saw: 13/07/2026 day 6
+  pic s15-arc-01-landed.png
+  pic s15-arc-02-r-mon13.png
+  pic s15-arc-03-r-mon20.png
+PASS [s15-arc] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s15-arc-04-r-reloaded-mon13.png
+  pic s15-arc-05-r-reloaded-mon20.png
+PASS [s15-arc] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s15-arc-06-hist-20.png
+PASS [s15-arc] All changes, week of 2026-07-20: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 05:30 / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+  pic s15-arc-07-hist-13.png
+PASS [s15-arc] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+
+== s12
+PASS [s12] 16px nudge: caret, words stay, nothing saved | saw: ["20/07/2026 day 0","it:0|0|0","VL IN TIME 0530","undo off, redo off","y0"]
+PASS [s12] 22px nudge: caret, words stay, nothing saved | saw: ["20/07/2026 day 0","it:0|0|0","VL IN TIME 0530","undo off, redo off","y0"]
+  pic s12-01-nudge.png
+PASS [s12] scroll down: caret, words stay, nothing saved | saw: ["20/07/2026 day 0","it:0|0|0","VL IN TIME 0530","undo off, redo off","y125"]
+  pic s12-02-scrolled.png
+PASS [s12] on Tuesday | saw: 20/07/2026 day 1
+PASS [s12] Mon to Tue: caret, words stay, nothing saved | saw: ["20/07/2026 day 1","it:0|0|0","VL IN TIME 0530","undo off, redo off","y125"]
+  pic s12-03-tuesday.png
+PASS [s12] and back to Mon: caret, words stay, nothing saved | saw: ["20/07/2026 day 0","it:0|0|0","VL IN TIME 0530","undo off, redo off","y125"]
+blocks that scroll sideways inside the day at this width: []
+PASS [s12] Escape restores 05:40H | saw: ["05:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","undo off, redo off",""]
+  pic s12-04-escape.png
+  pic s12-05-half-mon13.png
+  pic s12-06-half-mon20.png
+PASS [s12] half both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["RU IN TIME 10:0","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s12-07-half-reloaded-mon13.png
+  pic s12-08-half-reloaded-mon20.png
+PASS [s12] half both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["RU IN TIME 10:0","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s12-09-red-note.png
+PASS [s12] the red note on Mon 20 only (D4405) | saw: {"n20":["RU: the app can’t read the time on In-time line 1. Type a time like 09:00."],"n13":[]}
+
+== s15-forward-at-once
+week as the second swipe began 13/07/2026; now 13/07/2026 day 6
+  pic s15-forward-at-once-01-arrived.png
+FAIL [s15-forward-at-once] back on Mon 20, 05:30 on arrival | saw: 13/07/2026 day 6["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]
+  pic s15-forward-at-once-02-r-mon13.png
+  pic s15-forward-at-once-03-r-mon20.png
+PASS [s15-forward-at-once] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s15-forward-at-once-04-r-reloaded-mon13.png
+  pic s15-forward-at-once-05-r-reloaded-mon20.png
+PASS [s15-forward-at-once] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  saved weeks:
+u142@20-07-2026 
+u142@20-07-2026#0 "intimes":["VL IN TIME 05:30","0540H: FIRST WAVE RU IN TIME + WX/NOTAMS"] "intimes":["0730H: SECOND WAVE VL IN TIME + WX/NOTAMS"]
+
+  pic s15-forward-at-once-06-hist-20.png
+PASS [s15-forward-at-once] All changes, week of 2026-07-20: 1 expected | saw: 1: Mon · Wave · WAVE 1 | Saber · 13/7 09:00 | In-time0540H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS → VL IN TIME 05:30 / 0540H: FIRST WAVE RU IN TIME + WX/NOTAMS | Tap a change to go to it — the window stays open.
+  pic s15-forward-at-once-07-hist-13.png
+PASS [s15-forward-at-once] All changes, week of 2026-07-13: 0 expected | saw: 0: No changes this week yet.
+errors []
+
+== s15-frames
+no box: {"copy up at / day stood at":[12,12],"slide ms":498,"backward steps":1,"arriving copy ends / Sunday rests":[0,0],"Sunday moved after":0,"page scroll before/during/after":[0,[0],0],"strip top":[122],"lines on the leaving copy":["05:40H: FIRST WAVE",null],"longest frame ms":187}
+FAIL [s15-frames] no box: no jump, Sunday at rest in place | saw: as above
+  pic s15-frames-01-no-box-at-rest.png
+held typed: {"copy up at / day stood at":[12,12],"slide ms":512,"backward steps":1,"arriving copy ends / Sunday rests":[0,0],"Sunday moved after":0,"page scroll before/during/after":[0,[0],0],"strip top":[122],"lines on the leaving copy":["VL IN TIME 05:30",null],"longest frame ms":207}
+FAIL [s15-frames] held typed: no jump, Sunday at rest in place | saw: as above
+  pic s15-frames-02-held-typed-at-rest.png
+held only: {"copy up at / day stood at":[12,12],"slide ms":487,"backward steps":1,"arriving copy ends / Sunday rests":[0,0],"Sunday moved after":0,"page scroll before/during/after":[0,[0],0],"strip top":[122],"lines on the leaving copy":["05:40H: FIRST WAVE",null],"longest frame ms":147}
+FAIL [s15-frames] held only: no jump, Sunday at rest in place | saw: as above
+  pic s15-frames-03-held-only-at-rest.png
+
+== s16-webkit-phone-calendar
+PASS [s16-webkit-phone-calendar] held | saw: it:0|0|0
+  pic s16-webkit-phone-calendar-01-before.png
+PASS [s16-webkit-phone-calendar] one press works | saw: week 13/07/2026 title 
+  pic s16-webkit-phone-calendar-02-after.png
+  pic s16-webkit-phone-calendar-03-r-mon13.png
+  pic s16-webkit-phone-calendar-04-r-mon20.png
+PASS [s16-webkit-phone-calendar] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-webkit-phone-calendar-05-r-reloaded-mon13.png
+  pic s16-webkit-phone-calendar-06-r-reloaded-mon20.png
+PASS [s16-webkit-phone-calendar] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-webkit-phone-calendar] no console error | saw: []
+
+== s16-webkit-board-arrow-back
+PASS [s16-webkit-board-arrow-back] held | saw: it:0|0|0
+  pic s16-webkit-board-arrow-back-01-before.png
+FAIL [s16-webkit-board-arrow-back] one press works | saw: board Sun 19 13/07/2026 title 
+  pic s16-webkit-board-arrow-back-02-after.png
+  pic s16-webkit-board-arrow-back-03-r-mon13.png
+  pic s16-webkit-board-arrow-back-04-r-mon20.png
+PASS [s16-webkit-board-arrow-back] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-webkit-board-arrow-back-05-r-reloaded-mon13.png
+  pic s16-webkit-board-arrow-back-06-r-reloaded-mon20.png
+PASS [s16-webkit-board-arrow-back] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-webkit-board-arrow-back] no console error | saw: []
+
+== s16-webkit-board-calendar
+PASS [s16-webkit-board-calendar] held | saw: it:0|0|0
+  pic s16-webkit-board-calendar-01-before.png
+FAIL [s16-webkit-board-calendar] one press works | saw: board Wed 15 13/07/2026 title 
+  pic s16-webkit-board-calendar-02-after.png
+  pic s16-webkit-board-calendar-03-r-mon13.png
+  pic s16-webkit-board-calendar-04-r-mon20.png
+PASS [s16-webkit-board-calendar] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-webkit-board-calendar-05-r-reloaded-mon13.png
+  pic s16-webkit-board-calendar-06-r-reloaded-mon20.png
+PASS [s16-webkit-board-calendar] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-webkit-board-calendar] no console error | saw: []
+
+== s16-webkit-desktop-week-button
+PASS [s16-webkit-desktop-week-button] held | saw: it:0|0|0
+  pic s16-webkit-desktop-week-button-01-before.png
+PASS [s16-webkit-desktop-week-button] press and slide off: caret stays, nothing saved (D4408) | saw: ["it:0|0|0","VL IN TIME 0530","week 20/07/2026 title ","undo off, redo off"]
+PASS [s16-webkit-desktop-week-button] one press works | saw: week 13/07/2026 title 
+  pic s16-webkit-desktop-week-button-02-after.png
+  pic s16-webkit-desktop-week-button-03-r-mon13.png
+  pic s16-webkit-desktop-week-button-04-r-mon20.png
+PASS [s16-webkit-desktop-week-button] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-webkit-desktop-week-button-05-r-reloaded-mon13.png
+  pic s16-webkit-desktop-week-button-06-r-reloaded-mon20.png
+PASS [s16-webkit-desktop-week-button] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-webkit-desktop-week-button] no console error | saw: []
+
+== s16-desktop-week-button
+PASS [s16-desktop-week-button] held | saw: it:0|0|0
+  pic s16-desktop-week-button-01-before.png
+PASS [s16-desktop-week-button] press and slide off: caret stays, nothing saved (D4408) | saw: ["it:0|0|0","VL IN TIME 0530","week 20/07/2026 title ","undo off, redo off"]
+PASS [s16-desktop-week-button] one press works | saw: week 13/07/2026 title 
+  pic s16-desktop-week-button-02-after.png
+  pic s16-desktop-week-button-03-r-mon13.png
+  pic s16-desktop-week-button-04-r-mon20.png
+PASS [s16-desktop-week-button] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-desktop-week-button-05-r-reloaded-mon13.png
+  pic s16-desktop-week-button-06-r-reloaded-mon20.png
+PASS [s16-desktop-week-button] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-desktop-week-button] no console error | saw: []
+
+== s16-chrome-phone-calendar
+PASS [s16-chrome-phone-calendar] held | saw: it:0|0|0
+  pic s16-chrome-phone-calendar-01-before.png
+PASS [s16-chrome-phone-calendar] one press works | saw: week 13/07/2026 title 
+  pic s16-chrome-phone-calendar-02-after.png
+  pic s16-chrome-phone-calendar-03-r-mon13.png
+  pic s16-chrome-phone-calendar-04-r-mon20.png
+PASS [s16-chrome-phone-calendar] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-chrome-phone-calendar-05-r-reloaded-mon13.png
+  pic s16-chrome-phone-calendar-06-r-reloaded-mon20.png
+PASS [s16-chrome-phone-calendar] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-chrome-phone-calendar] no console error | saw: []
+
+== s16-chrome-phone-board-arrow-back
+PASS [s16-chrome-phone-board-arrow-back] held | saw: it:0|0|0
+  pic s16-chrome-phone-board-arrow-back-01-before.png
+FAIL [s16-chrome-phone-board-arrow-back] one press works | saw: board Sun 19 13/07/2026 title 
+  pic s16-chrome-phone-board-arrow-back-02-after.png
+  pic s16-chrome-phone-board-arrow-back-03-r-mon13.png
+  pic s16-chrome-phone-board-arrow-back-04-r-mon20.png
+PASS [s16-chrome-phone-board-arrow-back] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-chrome-phone-board-arrow-back-05-r-reloaded-mon13.png
+  pic s16-chrome-phone-board-arrow-back-06-r-reloaded-mon20.png
+PASS [s16-chrome-phone-board-arrow-back] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-chrome-phone-board-arrow-back] no console error | saw: []
+
+== s16-webkit-desktop-board-week-arrow
+PASS [s16-webkit-desktop-board-week-arrow] held | saw: it:0|0|0
+  pic s16-webkit-desktop-board-week-arrow-01-before.png
+PASS [s16-webkit-desktop-board-week-arrow] press and slide off: caret stays, nothing saved (D4408) | saw: ["it:0|0|0","VL IN TIME 0530","board Mon 20 20/07/2026 title Monday Jul 20","undo off, redo off"]
+PASS [s16-webkit-desktop-board-week-arrow] one press works | saw: board Mon 13 13/07/2026 title Monday Jul 13
+  pic s16-webkit-desktop-board-week-arrow-02-after.png
+  pic s16-webkit-desktop-board-week-arrow-03-r-mon13.png
+  pic s16-webkit-desktop-board-week-arrow-04-r-mon20.png
+PASS [s16-webkit-desktop-board-week-arrow] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-webkit-desktop-board-week-arrow-05-r-reloaded-mon13.png
+  pic s16-webkit-desktop-board-week-arrow-06-r-reloaded-mon20.png
+PASS [s16-webkit-desktop-board-week-arrow] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-webkit-desktop-board-week-arrow] no console error | saw: []
+
+== s16-desktop-calendar
+PASS [s16-desktop-calendar] held | saw: it:0|0|0
+  pic s16-desktop-calendar-01-before.png
+PASS [s16-desktop-calendar] press and slide off: caret stays, nothing saved (D4408) | saw: ["it:0|0|0","VL IN TIME 0530","week 20/07/2026 title ","undo off, redo off"]
+PASS [s16-desktop-calendar] one press works | saw: week 13/07/2026 title 
+  pic s16-desktop-calendar-02-after.png
+  pic s16-desktop-calendar-03-r-mon13.png
+  pic s16-desktop-calendar-04-r-mon20.png
+PASS [s16-desktop-calendar] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-desktop-calendar-05-r-reloaded-mon13.png
+  pic s16-desktop-calendar-06-r-reloaded-mon20.png
+PASS [s16-desktop-calendar] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-desktop-calendar] no console error | saw: []
+
+== s16-desktop-board-week-arrow
+PASS [s16-desktop-board-week-arrow] held | saw: it:0|0|0
+  pic s16-desktop-board-week-arrow-01-before.png
+PASS [s16-desktop-board-week-arrow] press and slide off: caret stays, nothing saved (D4408) | saw: ["it:0|0|0","VL IN TIME 0530","board Mon 20 20/07/2026 title Monday Jul 20","undo off, redo off"]
+PASS [s16-desktop-board-week-arrow] one press works | saw: board Mon 13 13/07/2026 title Monday Jul 13
+  pic s16-desktop-board-week-arrow-02-after.png
+  pic s16-desktop-board-week-arrow-03-r-mon13.png
+  pic s16-desktop-board-week-arrow-04-r-mon20.png
+PASS [s16-desktop-board-week-arrow] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-desktop-board-week-arrow-05-r-reloaded-mon13.png
+  pic s16-desktop-board-week-arrow-06-r-reloaded-mon20.png
+PASS [s16-desktop-board-week-arrow] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-desktop-board-week-arrow] no console error | saw: []
+
+== s16-chrome-desktop-next-week-day
+PASS [s16-chrome-desktop-next-week-day] held | saw: it:0|0|0
+scrolled to 5600 caret it:0|0|0
+  pic s16-chrome-desktop-next-week-day-01-before.png
+FAIL [s16-chrome-desktop-next-week-day] press and slide off: caret stays, nothing saved (D4408) | saw: ["","VL IN TIME 05:30","week 20/07/2026 title ","undo on, redo off"]
+PASS [s16-chrome-desktop-next-week-day] one press works | saw: week 27/07/2026 title 
+  pic s16-chrome-desktop-next-week-day-02-after.png
+  pic s16-chrome-desktop-next-week-day-03-r-mon13.png
+  pic s16-chrome-desktop-next-week-day-04-r-mon20.png
+PASS [s16-chrome-desktop-next-week-day] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-chrome-desktop-next-week-day-05-r-reloaded-mon13.png
+  pic s16-chrome-desktop-next-week-day-06-r-reloaded-mon20.png
+PASS [s16-chrome-desktop-next-week-day] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-chrome-desktop-next-week-day] no console error | saw: []
+
+== s16-webkit-desktop-next-week-day
+PASS [s16-webkit-desktop-next-week-day] held | saw: it:0|0|0
+scrolled to 5600 caret it:0|0|0
+  pic s16-webkit-desktop-next-week-day-01-before.png
+FAIL [s16-webkit-desktop-next-week-day] press and slide off: caret stays, nothing saved (D4408) | saw: ["","VL IN TIME 05:30","week 20/07/2026 title ","undo on, redo off"]
+PASS [s16-webkit-desktop-next-week-day] one press works | saw: week 27/07/2026 title 
+  pic s16-webkit-desktop-next-week-day-02-after.png
+  pic s16-webkit-desktop-next-week-day-03-r-mon13.png
+  pic s16-webkit-desktop-next-week-day-04-r-mon20.png
+PASS [s16-webkit-desktop-next-week-day] r both Mondays on screen | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+  pic s16-webkit-desktop-next-week-day-05-r-reloaded-mon13.png
+  pic s16-webkit-desktop-next-week-day-06-r-reloaded-mon20.png
+PASS [s16-webkit-desktop-next-week-day] r both Mondays after a reload | saw: {"m13":["09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"],"m20":["VL IN TIME 05:30","05:40H: FIRST WAVE RU IN TIME + WX/NOTAMS"]}
+PASS [s16-webkit-desktop-next-week-day] no console error | saw: []
