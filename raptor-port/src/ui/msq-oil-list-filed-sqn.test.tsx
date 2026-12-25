@@ -79,7 +79,8 @@ it('D2201, D2197, D782, D804 — a 149 filing stays with 149 despite a live 142 
   expect(setGrant(ACCT.hunter, 'u149', 'admin', PID.hunter).ok).toBe(true)
   INPUTS.length = 0
   settleWorld()
-  for (const [admin, day] of [['hunter', 17], ['saber', 16]] as const) {
+  /* (the list answered with 142 on screen is reached by no press: a pick closes it. The third road is the one a person has: 149 on screen) */
+  for (const [admin, day, seen] of [['hunter', 17, 'u142'], ['saber', 16, 'u142'], ['saber', 20, 'u149']] as const) {
     signInAs(admin)
     enterSquadron('u142')
     notify()
@@ -100,9 +101,9 @@ it('D2201, D2197, D782, D804 — a 149 filing stays with 149 despite a live 142 
     const people = [PID.kestrel, PID.osprey]
     expect(fileStraight(people.map(personId => ({ personId, date })), 'CSE').done).toBe(2)
     expect(OILLIST).toMatchObject({ from: date, to: date, unit: 'u149' })
-    enterSquadron('u142')
+    enterSquadron(seen)
     notify()
-    expect(worldUnit()).toBe('u142')
+    expect(worldUnit()).toBe(seen)
     const ids = ['u142', 'u149'].map(unit => oilOpenOn(date, date, unit).map(o => o.iid))
     expect(ids.map(group => group.length)).toEqual([1, 2])
     const yes = () => ids.map(group => group.filter(id => Number(INPUTS.find(r => r.iid === id)?.oil?.[date]) > 0).length)
@@ -120,8 +121,7 @@ it('D2201, D2197, D782, D804 — a 149 filing stays with 149 despite a live 142 
       vi.unstubAllGlobals()
     }
     expect.soft(yes(), 'Yes answers saved in [142, 149]').toEqual([0, 2])
-    enterSquadron('u149')
-    notify()
+    /* (his D2593: the answers are taken back on the squadron they were given on; pressed on 149 whichever it was, until chat 596) */
     expect(globalUndo().ok).toBe(true)
     expect(yes()).toEqual([0, 0])
     expect(globalRedo().ok).toBe(true)

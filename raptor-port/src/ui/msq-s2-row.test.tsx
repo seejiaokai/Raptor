@@ -271,11 +271,12 @@ describe('V4 — the line still saves, and reports its unsaved change', () => {
 /* (U6's fix round 3 — Astra 1, the host's settling of his D3101: his sign-in's name is part of his sign-in, and the admin's
    own Undo counts as a change. The first two tests held the reading before it — the Undo of the rename under the open
    short row, then the Save sent straight away; now that Save stops with the note, and the row opened again sends the
-   line alone, which is what they are here to hold.) */
+   line alone, which is what they are here to hold.)
+   (Turned by his D2593: the rename, made on 142, is no longer taken back from 149's page — it waits there. The Undo that stops the
+   Save is of his 149 line, made on 149, D3167. A rename taken back under the short row: msq-s2-rejudge.test.tsx A3.) */
 describe('V4b — the save sends the line alone, and judges the row again', () => {
   const renameUndoSave = async (who: 'saber' | 'hunter') => {
     signInAs(who)
-    const was = accountById(ACCT.ranger)!.name
     const p = panel()
     /* on 142's page: rename his sign-in from his whole row */
     await p.open(PID.ranger)
@@ -287,12 +288,22 @@ describe('V4b — the save sends the line alone, and judges the row again', () =
     await p.find(String(P(PID.ranger).cs))
     await p.open(PID.ranger)
     expect(p.$('#accEdName'), 'the short row').toBeNull()
-    /* Undo, under the open row: the rename taken back */
+    /* Undo, under the open row: the rename waits on 142 (D2593), and the row's Save goes — his 149 line, alone */
+    const waits = await act(async () => globalUndo())
+    expect([waits.ok, (waits as any).reason]).toEqual([false, 'Pick 142 to undo your last change there.'])
+    expect(accountById(ACCT.ranger)!.name, 'the rename stands').toBe('renamed@mail')
+    spy.calls.length = 0
+    await p.pickLine('u149', 'none')
+    await p.press('#accEdSave')
+    expect(spy.calls, 'his 149 line alone').toEqual([[ACCT.ranger, { grants: { u149: 'none' } }]])
+    expect(level(ACCT.ranger, 'u149'), 'setup: his View of 149 ended, on 149').toBeNull()
+    /* opened again, and Undo under the open row: his View of 149 back */
+    await p.open(PID.ranger)
     const u = await act(async () => globalUndo())
     expect(u.ok, `the Undo went through${u.ok ? '' : ` — ${(u as any).reason}`}`).toBe(true)
-    expect(accountById(ACCT.ranger)!.name, 'the rename taken back').toBe(was)
+    expect(level(ACCT.ranger, 'u149'), 'his View of 149 back').toBe('view')
     expect(p.$('.acc-edit'), 'the row still open').not.toBeNull()
-    /* his 149 line changed, Save: his sign-in was renamed back under the open row — nothing sent, the note (D3101) */
+    /* his 149 line changed, Save: his access changed under the open row — nothing sent, the note (D3101, D3167) */
     spy.calls.length = 0
     const cs = String(P(PID.ranger).cs)
     await p.pickLine('u149', 'none')
@@ -305,13 +316,13 @@ describe('V4b — the save sends the line alone, and judges the row again', () =
     await p.pickLine('u149', 'none')
     await p.press('#accEdSave')
     expect(spy.calls, 'one call of the door: one key, grants, holding one squadron').toEqual([[ACCT.ranger, { grants: { u149: 'none' } }]])
-    expect(accountById(ACCT.ranger)!.name, 'his sign-in name the one the Undo left').toBe(was)
+    expect(accountById(ACCT.ranger)!.name, 'his sign-in name as it stands').toBe('renamed@mail')
     expect(accountById(ACCT.ranger)!.role, 'his role as it was').toBe('main')
     expect(accountById(ACCT.ranger)!.master, 'no master mark').toBeUndefined()
     expect(level(ACCT.ranger, 'u149'), 'his 149 line saved').toBeNull()
     expect(level(ACCT.ranger, third.u150), 'his 150 line as it was').toBe('view')
   }
-  it('Saber: rename on 142, pick 149, open his short row, Undo, change his 149 line, Save', async () => { await renameUndoSave('saber') })
+  it('Saber: rename on 142, pick 149, open his short row, Undo (it waits), end his View of 149, open the row, Undo, change his 149 line, Save', async () => { await renameUndoSave('saber') })
   it('Hunter: the same', async () => { await renameUndoSave('hunter') })
 
   /* (re-pointed by U1's fix, chat 205's brief: the row is judged again on every draw, so it closes as the move lands —

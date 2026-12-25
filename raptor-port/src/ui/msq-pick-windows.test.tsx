@@ -405,8 +405,12 @@ describe('an open Input window on Inputs (the drawing f7b)', () => {
     setPage('inputs'); setInpView('cal')
     await act(async () => { root.render(<InputEditor />) })
     const iid0 = INPUTS[0].iid
+    /* (his D2593: only a step made with 149 picked is taken there, so his change is made on 149 before the window is opened on 142; it was made on 142) */
+    await act(async () => { rawPick('u149') })
     await act(async () => { expect(commitInputEdit(INPUTS[0], { ...draftOf(INPUTS[0]), remarks: 'PROBE-UNDO' })).toBe(true); notify() })
+    await act(async () => { rawPick('u142') })
     await act(async () => { setInpEdit(INPUTS.find((x: any) => x.iid === iid0)); notify() })
+    expect($('[data-testid="inped-moveband"]'), 'no band on 142, where it is opened').toBeNull()
     await act(async () => { rawPick('u149') })
     expect(UNIT).toBe('u149')
     expect($('[data-testid="inped-moveband"]'), 'held at the pick').not.toBeNull()

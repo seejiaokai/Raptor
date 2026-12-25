@@ -292,11 +292,15 @@ describe('the guard — the one record of open work and the one judge need no ch
   it('…and a Plan his own Undo ends: the row closes with the note, nothing written', async () => {
     expect(as('kestrel', () => updateAccount(ACCT.osprey, { role: 'admin' })), 'setup: Kestrel makes Osprey an admin').toBeNull()
     reload()
+    /* (his D2593: only what he did on 149 is taken back there, so he gives it on Osprey's row on 149's page; it was given on 142's) */
     signInAs('hunter')
-    expect(saveAccess(ACCT.osprey, { grants: { u142: 'plan' } }), 'Hunter, 142\'s own admin, gives Osprey Plan of 142').toBeNull()
-    reload()
     await pick('u149')
     const p = panel()
+    await p.open(PID.osprey)
+    await p.pickLine('u142', 'plan')
+    await p.press('#accEdSave')
+    expect(level(ACCT.osprey, 'u142'), 'Hunter, 142\'s own admin, gives Osprey Plan of 142').toBe('admin')
+    expect(p.$('.acc-edit'), 'the row closed on its Save').toBeNull()
     await p.open(PID.osprey)
     expect(p.lines().find(l => l.n === '142')?.what, 'premise: the row opened on Plan of 142').toBe('None View Plan*')
     await p.set('#accEdName', 'osprey@mail')

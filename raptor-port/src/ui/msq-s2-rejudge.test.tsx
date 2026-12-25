@@ -174,9 +174,11 @@ describe('§2 — a whole row is never left standing for another squadron\'s man
      admin's own Undo counts as a change, so the Undo of the rename under the open short row now STOPS its Save with the
      note. This test held the reading before it — the name not part of what the short row holds — and sent the line
      straight after the Undo. Its lasting point stands, a step later: opened again, the Save sends 149's line alone.) */
+  /* (Turned by his D2593: the rename made on 142's page waits there, and nothing under the row on 149 moves. The one taken back under the
+     row is made with 149 picked, through the door: no press makes it, for his sign-in's name is changed on 142's page alone. The same
+     stop by a press he has, his Undo of the 149 line: msq-s2-row.test.tsx V4b.) */
   it('A3 Saber: the pick closes the row; opened again on 149\'s page it is the short row; an Undo of the rename under it stops its Save with the note, and opened again its Save sends 149\'s line alone — never his sign-in name', async () => {
     signInAs('saber')
-    const was = accountById(ACCT.ranger)!.name
     const p = panel()
     await p.find(String(P(PID.ranger).cs))
     await p.open(PID.ranger)
@@ -191,9 +193,14 @@ describe('§2 — a whole row is never left standing for another squadron\'s man
     expect(p.rowOf(PID.ranger)?.querySelector('.acc-edit'), 'the pick closed his row').toBeNull()
     await p.open(PID.ranger)
     expect(p.$('#accEdName'), 'opened again on 149\'s page: the short row').toBeNull()
+    const waits = await act(async () => globalUndo())
+    expect([waits.ok, waits.reason, accountById(ACCT.ranger)!.name], 'the rename waits on 142').toEqual([false, 'Pick 142 to undo your last change there.', 'renamed@mail'])
+    await p.press('#accEdCancel')
+    await act(async () => { expect(updateAccount(ACCT.ranger, { name: 'again@mail' }), 'setup: renamed again, with 149 picked').toBeNull(); notify() })
+    await p.open(PID.ranger)
     const u = await act(async () => globalUndo())
     expect(u.ok, 'the Undo went through').toBe(true)
-    expect(accountById(ACCT.ranger)!.name, 'the rename taken back').toBe(was)
+    expect(accountById(ACCT.ranger)!.name, 'the second rename taken back').toBe('renamed@mail')
     spy.calls.length = 0
     vi.mocked(HOOKS.toast).mockClear()
     await p.pickLine('u149', 'none')
@@ -204,7 +211,7 @@ describe('§2 — a whole row is never left standing for another squadron\'s man
     await p.pickLine('u149', 'none')
     await p.press('#accEdSave')
     expect(spy.calls, 'one call: grants alone, holding 149').toEqual([[ACCT.ranger, { grants: { u149: 'none' } }]])
-    expect(accountById(ACCT.ranger)!.name, 'his sign-in name the one the Undo left').toBe(was)
+    expect(accountById(ACCT.ranger)!.name, 'his sign-in name the one the Undo left').toBe('renamed@mail')
   })
 
   it('A4 Hunter (142\'s admin, Plan of 149): nothing on 149\'s page suspends a 142 man whose row was opened on 142\'s', async () => {

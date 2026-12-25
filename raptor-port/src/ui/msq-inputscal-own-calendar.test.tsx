@@ -167,10 +167,16 @@ describe('a 142 plain admin with View of 149 picks 149 — his Inputs calendar s
     /* rewritten by his D2381 (23 Nov 26): 149 he only views offers no Inputs page, so the Undo's landing on his Inputs
        brings 142 back into view (store.ts landOnOfferedPage) — the note 142's all along, now on the calendar loaded */
     expect(UNIT, 'the Undo landing on his Inputs brought 142 back').toBe('u142')
+    /* (turned by his D2593: the Redo was pressed on 142; the step was made with 149 picked, so it is offered there alone — as the day title's
+       Redo below is pressed) */
+    expect(globalUndoEngine().canRedo, 'not offered on 142').toBe(false)
+    await closeDay()
+    await act(async () => { switchUnit('u149'); notify() })
     const r = await press('redo')
     expect(r.ok, JSON.stringify(r.reason)).toBe(true)
     expect(savedRow('u142', `pp:${id}`)?.text).toBe('Range day — moved')
     expect(loaded(id)?.text, 'back on 142, the calendar loaded holds it').toBe('Range day — moved')
+    await openDay(DAY)
     expect(notesShown()).toEqual(['Range day — moved'])
   })
 

@@ -8,6 +8,7 @@
    squadron by itself. His history is kept, not cleared (D148): his steps in the old squadron wait there, by their stamp. */
 import { describe, it, expect } from 'vitest'
 import { useMsqWorld, signInAs, PID, ACCT, on, moveMan, pastMidnight } from '../test-support/msq-world'
+import { rawEnter } from '../test-support/raw-entry'
 import { homeAtEntry } from './store'
 import { setSession, setMe } from './auth'
 import { signIn, sessionFor, updateAccount } from './accounts'
@@ -128,7 +129,8 @@ describe('A-v across the midnight swap — his Undo after the clock moved him', 
     expect(inputOf(iid)?.endDate).toBe('Aug 12')
   })
 
-  it('Fable 4 for an admin with Plan of 142 after his move: "undo that first"', () => {
+  /* (turned by his D2593, D4248: it said "undo that first" at every press on 149; his 142 steps wait on 142, and the grey arrow says so) */
+  it('Fable 4 for an admin with Plan of 142 after his move: both wait on 142, named by the arrow, and go there, newest first', () => {
     const { iid } = fable4()
     pastMidnight()
     /* the master admin gives him Plan of 142 — on another sign-in, which leaves his Undo list as it stands */
@@ -140,8 +142,15 @@ describe('A-v across the midnight swap — his Undo after the clock moved him', 
     setSession(sessionFor(signIn('ad2', 'a2'))); setMe(PID.hunter); setRole('admin')
     expect(lastEntry().actor.personId, 'the grant belongs to the master admin').toBe(PID.saber)
     expect(lwUnitNow(), 'permissions read 149’s war before Undo').toBe('u149')
-    const u = globalUndo()
-    expect({ ok: u.ok, reason: u.reason }).toEqual({ ok: false, reason: 'A later change touches the same thing — undo that first.' })
+    for (let i = 0; i < 2; i++) {
+      const u = globalUndo()
+      expect({ ok: u.ok, reason: u.reason }).toEqual({ ok: false, reason: 'Pick 142 to undo your last change there.' })
+    }
     expect(inputOf(iid)?.endDate).toBe('Aug 12')
+    rawEnter('u142'); expect(lwUnitNow()).toBe('u142')
+    const edit = globalUndo()
+    expect(edit.ok, JSON.stringify(edit.reason)).toBe(true); expect(inputOf(iid)?.endDate).toBe('Aug 11')
+    const filing = globalUndo()
+    expect(filing.ok, JSON.stringify(filing.reason)).toBe(true); expect(inputOf(iid)).toBeUndefined()
   })
 })

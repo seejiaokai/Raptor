@@ -41,7 +41,8 @@ const as = (who: keyof typeof NAMES | 'mako') => {
   setSession(s); setMe(pid)
   return s
 }
-const back = (s: any, pid: string) => { setSession(s); setMe(pid); reload() }
+/* (his own page holds 149 all along: what the other admin did here may have entered 142 for him, since the two share this one page) */
+const back = (s: any, pid: string) => { setSession(s); setMe(pid); enterSquadron('u149'); reload() }
 const reload = () => { unitsLoad(); accountsLoad() }
 const level = (acct: string, unit: string) => { reload(); return levelIn(acct, unit, todayIso()) }
 const grants = () => { reload(); return JSON.stringify(unitRows().grants) }

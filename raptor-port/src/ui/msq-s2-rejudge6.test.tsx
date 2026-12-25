@@ -198,12 +198,30 @@ describe('§35 — a short row with a pick made, his sign-in gone or changed, an
     expect(level(fresh.id, 'u149'), 'his new sign-in keeps what Saber gave it').toBe('view')
     expect(spy.calls, 'nothing sent').toEqual([])
   })
-  it('one person: Saber gives a 142 man a sign-in, then on 149\'s page opens his short row and picks View; his own Undo takes the sign-in — the row closes with the note, once; his Redo brings no row back open and no pick with it', async () => {
+  /* (turned by his D2593: his own Undo on 149 took the sign-in he had given on 142; it waits on 142) */
+  it('one person: Saber gives a 142 man a sign-in on 142\'s page, then on 149\'s opens his short row and picks View; his Undo there waits for 142 — the row open, his pick kept, no note', async () => {
     signInAs('saber')
     const x = noSignIn('u142')
     expect(addAccount('xman.new@mail', x, 'main'), 'setup: Saber gives him a sign-in (on 142\'s page)').toBeNull()
     reload()
     await pick('u149')
+    const p = panel()
+    await p.find(csOf(x))
+    await p.open(x)
+    await p.pickLine('u149', 'view')
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { const u = globalUndo(); expect([u.ok, u.reason]).toEqual([false, 'Pick 142 to undo your last change there.']); reload(); notify() })
+    expect(accountOfPid(x), 'his sign-in stands').toBeTruthy()
+    expect([p.pressed('u149'), p.unsaved(), anyRowNote()], 'his pick kept, no note').toEqual(['view', 'true', 0])
+  })
+  /* (…and what the row does when the sign-in does go by his own Undo: the sign-in given with 149 picked, through the door. No press makes that:
+     a 142 man is given his sign-in on 142's page alone) */
+  it('a sign-in given with 149 picked, his short row open there and View picked; his own Undo takes the sign-in — the row closes with the note, once; his Redo brings no row back open and no pick with it', async () => {
+    signInAs('saber')
+    const x = noSignIn('u142')
+    await pick('u149')
+    expect(addAccount('xman.new@mail', x, 'main'), 'setup: Saber gives him a sign-in').toBeNull()
+    reload()
     const p = panel()
     await p.find(csOf(x))
     await p.open(x)
