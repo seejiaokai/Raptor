@@ -1,0 +1,756 @@
+######## W1-1 D
+== W11D · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1297,"box":[938.2,-1315,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> W11D-02-2-refuse-dentist-a.png, W11D-03-2-refuse-dentist.png
+  [2-refuse-dentist] {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+   line at: null · moved: ["row 1 \"Delete\"->\"A.pdf\" 906,553,129,31 -> 510,636,28.9,14","row 1 \"A.pdf\"->\"✕\" 510,636,28.9,14 -> 542.9,635,16,16","row 1 \"✕\"->\"Add\" 542.9,635,16,16 -> 569.9,628,71.3,30","row 1 \"Add\" gone"] · +LVE 12/8 · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> W11D-04-3-refuse-bank-a.png, W11D-05-3-refuse-bank.png
+  [3-refuse-bank] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+   line at: {"box":[501,820.3,534,16.7],"inWin":true,"top":true} · moved: ["row 1 \"Approve\"->\"Approve\" 501,553,129,31 -> 501,530.3,129,31","row 1 \"Refused\"->\"Refused\" 636,553,129,31 -> 636,530.3,129,31","row 1 \"Delete\"->\"Delete\" 771,553,129,31 -> 771,530.3,129,31","row 1 \"A.pdf\"->\"A.pdf\" 510,636,28.9,14 -> 510,613.3,28.9,14","row 1 \"✕\"->\"✕\" 542.9,635,16,16 -> 542.9,612.3,16,16","row 1 \"Add\"->\"Add\" 569.9,628,71.3,30 -> 569.9,605.3,71.3,30","row 2 \"Approved\"->\"Approved\" 501,722,129,31 -> 501,699.3,129,31","row 2 \"Refuse\"->\"Refuse\" 636,722,129,31 -> 636,699.3,129,31","row 2 \"⇄Move\"->\"⇄Move\" 771,722,129,31 -> 771,699.3,129,31","row 2 \"Delete\"->\"Delete\" 906,722,129,31 -> 906,699.3,129,31","row 2 \"B.pdf\"->\"B.pdf\" 510,805,28.3,14 -> 510,782.3,28.3,14","row 2 \"✕\"->\"✕\" 542.3,804,16,16 -> 542.3,781.3,16,16","row 2 \"Add\"->\"Add\" 569.3,797,71.3,30 -> 569.3,774.3,71.3,30"] · +LVE 12/8 · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Approved" -> W11D-06-4-lit-approved-bank-a.png, W11D-07-4-lit-approved-bank.png
+  [4-lit-approved-bank] {"msg":"Delete the refused LL (AM) first. Then this LL can go back to pending.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+   line at: {"box":[501,820.3,534,16.7],"inWin":true,"top":true} · moved: none moved · +LVE 12/8 · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  [5-double] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+   line at: {"box":[501,820.3,534,16.7],"inWin":true,"top":true} · moved: none moved · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refused" -> W11D-10-6-lit-refused-dentist-a.png, W11D-11-6-lit-refused-dentist.png
+  [6-lit-refused-dentist] {"msg":"Couldn’t change that","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+   line at: {"box":[501,820.3,534,16.7],"inWin":true,"top":true} · moved: none moved · +LVE 12/8 · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  Dentist after 6: LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add ["Approve(grey: LL (AM) holds 24 Jul, so the bid can’t be approved)","Refused","Delete","A.pdf","✕","Add"]
+  grey Approve: disabled true · its reason: LL (AM) holds 24 Jul, so the bid can’t be approved · on screen now: null {"msg":"Couldn’t change that","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+  small windows on screen: []
+  DAY 24 (W11D-14-8-open-again.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  (reloaded, signed in again)
+  DAY 24 (W11D-15-8-after-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  file A.pdf on its row: true
+  press "A.pdf" -> W11D-16-8-file-A-a.png, W11D-17-8-file-A.png
+  viewer: Ranger Fri 24 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add LL 10:00–11:00 · approved Placed Saber · Wed 15 
+  file B.pdf on its row: true
+  press "B.pdf" -> W11D-18-8-file-B-a.png, W11D-19-8-file-B.png
+  viewer: Ranger Fri 24 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add LL 10:00–11:00 · approved Placed Saber · Wed 15 
+  errors in this world: none
+
+######## W1-1 D, the figures
+== W11Df · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1297,"box":[938.2,-1315,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  before 2: {"bal-war-":"12","bal-pend-":"2.5","bal-row-":"Ranger IP Senior pilot +36 2.5 12 0 › 1 0.5 1"} 12/8
+  press "Refuse" -> W11Df-03-2-refuse-dentist-a.png, W11Df-04-2-refuse-dentist.png
+  after 2: {"bal-war-":"12","bal-pend-":"2.5","bal-row-":"Ranger IP Senior pilot +36 2.5 12 0 › 1 0.5 1"} 12/8
+  press "Refuse" -> W11Df-07-3-refuse-bank-a.png, W11Df-08-3-refuse-bank.png
+   {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+  after 3: {"bal-war-":"12","bal-pend-":"2.5","bal-row-":"Ranger IP Senior pilot +36 2.5 12 0 › 1 0.5 1"} 12/8
+  errors in this world: none
+
+######## W1-1 P
+== W11P · P · browser 26.5 · fresh world · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":297,"y":-2732,"box":[280,-2750,34,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  press "Refuse" -> W11P-02-2-refuse-dentist-a.png, W11P-03-2-refuse-dentist.png
+  [2-refuse-dentist] {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+   line at: null · moved: ["row 1 \"Delete\"->\"Document\" 293.5,622,83.5,31 -> 269.2,661,107.8,30","row 1 \"Document\" gone"] · +LVE 12/8 · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> W11P-04-3-refuse-bank-a.png, W11P-05-3-refuse-bank.png
+  [3-refuse-bank] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+   line at: {"box":[25,830.3,352,16.7],"inWin":true,"top":true} · moved: ["row 1 \"Approve\"->\"Approve\" 25,622,83.5,31 -> 25,599.3,83.5,31","row 1 \"Refused\"->\"Refused\" 114.5,622,83.5,31 -> 114.5,599.3,83.5,31","row 1 \"Delete\"->\"Delete\" 204,622,83.5,31 -> 204,599.3,83.5,31","row 1 \"Document\"->\"Document\" 269.2,661,107.8,30 -> 269.2,638.3,107.8,30","row 2 \"Approved\"->\"Approved\" 25,768,83.5,31 -> 25,745.3,83.5,31","row 2 \"Refuse\"->\"Refuse\" 114.5,768,83.5,31 -> 114.5,745.3,83.5,31","row 2 \"⇄Move\"->\"⇄Move\" 204,768,83.5,31 -> 204,745.3,83.5,31","row 2 \"Delete\"->\"Delete\" 293.5,768,83.5,31 -> 293.5,745.3,83.5,31","row 2 \"Document\"->\"Document\" 269.2,807,107.8,30 -> 269.2,784.3,107.8,30"] · +LVE 12/8 · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Approved" -> W11P-06-4-lit-approved-bank-a.png, W11P-07-4-lit-approved-bank.png
+  [4-lit-approved-bank] {"msg":"Delete the refused LL (AM) first. Then this LL can go back to pending.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+   line at: {"box":[25,813.7,352,33.3],"inWin":true,"top":true} · moved: ["row 1 \"Approve\"->\"Approve\" 25,599.3,83.5,31 -> 25,582.7,83.5,31","row 1 \"Refused\"->\"Refused\" 114.5,599.3,83.5,31 -> 114.5,582.7,83.5,31","row 1 \"Delete\"->\"Delete\" 204,599.3,83.5,31 -> 204,582.7,83.5,31","row 1 \"Document\"->\"Document\" 269.2,638.3,107.8,30 -> 269.2,621.7,107.8,30","row 2 \"Approved\"->\"Approved\" 25,745.3,83.5,31 -> 25,728.7,83.5,31","row 2 \"Refuse\"->\"Refuse\" 114.5,745.3,83.5,31 -> 114.5,728.7,83.5,31","row 2 \"⇄Move\"->\"⇄Move\" 204,745.3,83.5,31 -> 204,728.7,83.5,31","row 2 \"Delete\"->\"Delete\" 293.5,745.3,83.5,31 -> 293.5,728.7,83.5,31","row 2 \"Document\"->\"Document\" 269.2,784.3,107.8,30 -> 269.2,767.7,107.8,30"] · +LVE 12/8 · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  [5-double] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+   line at: {"box":[25,830.3,352,16.7],"inWin":true,"top":true} · moved: ["row 1 \"Approve\"->\"Approve\" 25,582.7,83.5,31 -> 25,599.3,83.5,31","row 1 \"Refused\"->\"Refused\" 114.5,582.7,83.5,31 -> 114.5,599.3,83.5,31","row 1 \"Delete\"->\"Delete\" 204,582.7,83.5,31 -> 204,599.3,83.5,31","row 1 \"Document\"->\"Document\" 269.2,621.7,107.8,30 -> 269.2,638.3,107.8,30","row 2 \"Approved\"->\"Approved\" 25,728.7,83.5,31 -> 25,745.3,83.5,31","row 2 \"Refuse\"->\"Refuse\" 114.5,728.7,83.5,31 -> 114.5,745.3,83.5,31","row 2 \"⇄Move\"->\"⇄Move\" 204,728.7,83.5,31 -> 204,745.3,83.5,31","row 2 \"Delete\"->\"Delete\" 293.5,728.7,83.5,31 -> 293.5,745.3,83.5,31","row 2 \"Document\"->\"Document\" 269.2,767.7,107.8,30 -> 269.2,784.3,107.8,30"] · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refused" -> W11P-10-6-lit-refused-dentist-a.png, W11P-11-6-lit-refused-dentist.png
+  [6-lit-refused-dentist] {"msg":"Couldn’t change that","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+   line at: {"box":[25,830.3,352,16.7],"inWin":true,"top":true} · moved: none moved · +LVE 12/8 · ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  Dentist after 6: LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document ["Approve(grey: LL (AM) holds 24 Jul, so the bid can’t be approved)","Refused","Delete","Document"]
+  grey Approve: disabled true · its reason: LL (AM) holds 24 Jul, so the bid can’t be approved · on screen now: null {"msg":"Couldn’t change that","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+  small windows on screen: []
+  DAY 24 (W11P-14-8-open-again.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  (reloaded, signed in again)
+  DAY 24 (W11P-15-8-after-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  errors in this world: none
+
+######## W1-1 D, second try
+== W11bD · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1297,"box":[938.2,-1315,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> W11bD-02-2-refuse-dentist-a.png, W11bD-03-2-refuse-dentist.png
+  grey Approve: are the words "holds 24 Jul" anywhere on screen? false · list line: null
+  under the finger before: BUTTON dl-refuse-imrldikqtxvu4t6 ""
+  after the first press: TEXTAREA dl-imrldikqtxvu4t6-remarks "Bank"
+  after both: {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · moved: ["row 1 \"Approve\"->\"Approve\" 501,553,129,31 -> 501,530.3,129,31","row 1 \"Refused\"->\"Refused\" 636,553,129,31 -> 636,530.3,129,31","row 1 \"Delete\"->\"Delete\" 771,553,129,31 -> 771,530.3,129,31","row 1 \"A.pdf\"->\"A.pdf\" 510,636,28.9,14 -> 510,613.3,28.9,14","row 1 \"✕\"->\"✕\" 542.9,635,16,16 -> 542.9,612.3,16,16","row 1 \"Add\"->\"Add\" 569.9,628,71.3,30 -> 569.9,605.3,71.3,30","row 2 \"Approved\"->\"Approved\" 501,722,129,31 -> 501,699.3,129,31","row 2 \"Refuse\"->\"Refuse\" 636,722,129,31 -> 636,699.3,129,31","row 2 \"⇄Move\"->\"⇄Move\" 771,722,129,31 -> 771,699.3,129,31","row 2 \"Delete\"->\"Delete\" 906,722,129,31 -> 906,699.3,129,31","row 2 \"B.pdf\"->\"B.pdf\" 510,805,28.3,14 -> 510,782.3,28.3,14","row 2 \"✕\"->\"✕\" 542.3,804,16,16 -> 542.3,781.3,16,16","row 2 \"Add\"->\"Add\" 569.3,797,71.3,30 -> 569.3,774.3,71.3,30"] · focus: dl-imrldikqtxvu4t6-remarks
+  press "Refused" -> W11bD-08-6-lit-refused-a.png, W11bD-09-6-lit-refused.png
+  6 again: Couldn’t change that {"msg":"Couldn’t change that","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+  errors in this world: none
+
+######## W1-1 P, second try
+== W11bP · P · browser 26.5 · fresh world · page clock Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":297,"y":-2732,"box":[280,-2750,34,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  press "Refuse" -> W11bP-02-2-refuse-dentist-a.png, W11bP-03-2-refuse-dentist.png
+  grey Approve: are the words "holds 24 Jul" anywhere on screen? false · list line: null
+  under the finger before: BUTTON dl-refuse-imrldilvk4by47o ""
+  after the first tap: TEXTAREA dl-imrldilvk4by47o-remarks "Bank"
+  after both: {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} · moved: ["row 1 \"Approve\"->\"Approve\" 25,622,83.5,31 -> 25,599.3,83.5,31","row 1 \"Refused\"->\"Refused\" 114.5,622,83.5,31 -> 114.5,599.3,83.5,31","row 1 \"Delete\"->\"Delete\" 204,622,83.5,31 -> 204,599.3,83.5,31","row 1 \"Document\"->\"Document\" 269.2,661,107.8,30 -> 269.2,638.3,107.8,30","row 2 \"Approved\"->\"Approved\" 25,768,83.5,31 -> 25,745.3,83.5,31","row 2 \"Refuse\"->\"Refuse\" 114.5,768,83.5,31 -> 114.5,745.3,83.5,31","row 2 \"⇄Move\"->\"⇄Move\" 204,768,83.5,31 -> 204,745.3,83.5,31","row 2 \"Delete\"->\"Delete\" 293.5,768,83.5,31 -> 293.5,745.3,83.5,31","row 2 \"Document\"->\"Document\" 269.2,807,107.8,30 -> 269.2,784.3,107.8,30"] · focus: dl-refuse-imrldilvk4by47o
+  press "Refused" -> W11bP-08-6-lit-refused-a.png, W11bP-09-6-lit-refused.png
+  6 again: Couldn’t change that {"msg":"Couldn’t change that","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+  errors in this world: none
+
+######## W1-1 touch Chrome, with files
+== W11bT · T · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":297,"y":-2740,"box":[280,-2758,34,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> W11bT-02-2-refuse-dentist-a.png, W11bT-03-2-refuse-dentist.png
+  grey Approve: are the words "holds 24 Jul" anywhere on screen? false · list line: null
+  long press: words on screen? false
+  under the finger before: BUTTON dl-refuse-imrldikbps35am6 ""
+  after the first tap: TEXTAREA dl-imrldikbps35am6-remarks "Bank"
+  after both: {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · moved: ["row 1 \"Approve\"->\"Approve\" 25,550,83.5,31 -> 25,527.3,83.5,31","row 1 \"Refused\"->\"Refused\" 114.5,550,83.5,31 -> 114.5,527.3,83.5,31","row 1 \"Delete\"->\"Delete\" 204,550,83.5,31 -> 204,527.3,83.5,31","row 1 \"A.pdf\"->\"A.pdf\" 34,633,28.9,14 -> 34,610.3,28.9,14","row 1 \"✕\"->\"✕\" 66.9,632,16,16 -> 66.9,609.3,16,16","row 1 \"Add\"->\"Add\" 93.9,625,71.3,30 -> 93.9,602.3,71.3,30","row 2 \"Approved\"->\"Approved\" 25,732,83.5,31 -> 25,709.3,83.5,31","row 2 \"Refuse\"->\"Refuse\" 114.5,732,83.5,31 -> 114.5,709.3,83.5,31","row 2 \"⇄Move\"->\"⇄Move\" 204,732,83.5,31 -> 204,709.3,83.5,31","row 2 \"Delete\"->\"Delete\" 293.5,732,83.5,31 -> 293.5,709.3,83.5,31","row 2 \"B.pdf\"->\"B.pdf\" 34,815,28.3,14 -> 34,792.3,28.3,14","row 2 \"✕\"->\"✕\" 66.3,814,16,16 -> 66.3,791.3,16,16","row 2 \"Add\"->\"Add\" 93.3,807,71.3,30 -> 93.3,784.3,71.3,30"] · focus: dl-refuse-imrldikbps35am6
+  press "Refused" -> W11bT-09-6-lit-refused-a.png, W11bT-10-6-lit-refused.png
+  6 again: Couldn’t change that {"msg":"Couldn’t change that","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+  errors in this world: none
+
+######## W1-2 D
+== W12 · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> W12-02-refuse-dentist-a.png, W12-03-refuse-dentist.png
+  undo list: ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Delete" -> W12-04-1-delete-dentist-a.png, W12-05-1-delete-dentist.png
+  after Delete: null ["undoBtn: Undo — removing Ranger’s bid","redoBtn: Redo (off)"]
+  DAY 24 (W12-06-2-open.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM Pick a range <LL 12 <O","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 12/8
+  press "Refuse" -> W12-07-2-refuse-bank-a.png, W12-08-2-refuse-bank.png
+  window after: 
+  DAY 24 (W12-09-2-after.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pl","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  -- 3.1 undo
+  press "↶ Undo" -> W12-10-3-undo1-a.png, W12-11-3-undo1.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  DAY 24 (W12-12-3-undo1-day.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM Pick a range <LL 12 <O","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 12/8
+  -- 3.2 undo
+  press "↶ Undo" -> W12-13-3-undo2-a.png, W12-14-3-undo2.png
+  UNDO: undoBtn: Undo — removing Ranger’s bid | note: Undid: removing Ranger’s bid
+  DAY 24 (W12-15-3-undo2-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- 3.3 undo
+  press "↶ Undo" -> W12-16-3-undo3-a.png, W12-17-3-undo3.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  DAY 24 (W12-18-3-undo3-day.png): {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- 4.1 redo
+  press "↷ Redo" -> W12-19-4-redo1-a.png, W12-20-4-redo1.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  DAY 24 (W12-21-4-redo1-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- 4.2 redo
+  press "↷ Redo" -> W12-22-4-redo2-a.png, W12-23-4-redo2.png
+  REDO: redoBtn: Redo — removing Ranger’s bid | note: Redid: removing Ranger’s bid
+  DAY 24 (W12-24-4-redo2-day.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM Pick a range <LL 12 <O","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 12/8
+  -- 4.3 redo
+  press "↷ Redo" -> W12-25-4-redo3-a.png, W12-26-4-redo3.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  DAY 24 (W12-27-4-redo3-day.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pl","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  -- 5.1 undo
+  press "↶ Undo" -> W12-28-5-undo1-a.png, W12-29-5-undo1.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  DAY 24 (W12-30-5-undo1-day.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM Pick a range <LL 12 <O","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 12/8
+  -- 5.2 undo
+  press "↶ Undo" -> W12-31-5-undo2-a.png, W12-32-5-undo2.png
+  UNDO: undoBtn: Undo — removing Ranger’s bid | note: Undid: removing Ranger’s bid
+  DAY 24 (W12-33-5-undo2-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- 5.3 undo
+  press "↶ Undo" -> W12-34-5-undo3-a.png, W12-35-5-undo3.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  DAY 24 (W12-36-5-undo3-day.png): {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- 6.1 redo
+  press "↷ Redo" -> W12-37-6-redo1-a.png, W12-38-6-redo1.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  DAY 24 (W12-39-6-redo1-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- 6.2 redo
+  press "↷ Redo" -> W12-40-6-redo2-a.png, W12-41-6-redo2.png
+  REDO: redoBtn: Redo — removing Ranger’s bid | note: Redid: removing Ranger’s bid
+  DAY 24 (W12-42-6-redo2-day.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM Pick a range <LL 12 <O","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 12/8
+  -- 6.3 redo
+  press "↷ Redo" -> W12-43-6-redo3-a.png, W12-44-6-redo3.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  DAY 24 (W12-45-6-redo3-day.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pl","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  bars at the end: ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  (reloaded, signed in again)
+  DAY 24 (W12-46-6-reload.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pl","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  press "Approve" -> W12-47-7-approve-bank-a.png, W12-48-7-approve-bank.png
+  DAY 24 (W12-49-7-after.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM Pick a range <LL ","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 12/8
+  cell: {"text":"LL","title":null} Blade 8 Jul: LL
+  CHANGES (W12-50-7-changes.png): ⠿ Changes · week of 13/7 0 changes this week ✕ New to you 0 All changes 0 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who No changes this week yet.
+  (reloaded, signed in again)
+  DAY 24 (W12-51-7-reload.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM Pick a range <LL ","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 12/8
+  errors in this world: none
+
+######## W1-5 (b) D
+== W15b · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> W15b-02-refuse-dentist-a.png, W15b-03-refuse-dentist.png
+  press "Delete" -> W15b-05-b-delete-a.png, W15b-06-b-delete.png
+  still on screen: [] undo: ["undoBtn: Undo — Ranger’s LL (10:00–11:00)","redoBtn: Redo (off)"]
+  rows left with Bank: []
+  DAY 24 (W15b-07-b-0-taken.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  -- undo
+  press "↶ Undo" -> W15b-08-b-1-undo-a.png, W15b-09-b-1-undo.png
+  UNDO: undoBtn: Undo — Ranger’s LL (10:00–11:00) | note: Undid: Ranger’s LL (10:00–11:00)
+  DAY 24 (W15b-10-b-1-undo-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- redo
+  press "↷ Redo" -> W15b-11-b-2-redo-a.png, W15b-12-b-2-redo.png
+  REDO: redoBtn: Redo — Ranger’s LL (10:00–11:00) | note: Redid: Ranger’s LL (10:00–11:00)
+  DAY 24 (W15b-13-b-2-redo-day.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  -- undo
+  press "↶ Undo" -> W15b-14-b-3-undo-a.png, W15b-15-b-3-undo.png
+  UNDO: undoBtn: Undo — Ranger’s LL (10:00–11:00) | note: Undid: Ranger’s LL (10:00–11:00)
+  DAY 24 (W15b-16-b-3-undo-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  CHANGES (W15b-17-b-changes.png): ⠿ Changes · week of 20/7 11 changes this week ✕ New to you 0 All changes 11 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who ▾ Fri · The day · 3 09:01 Undo — Ranger’s LL (10:00–11:00) Saber · 15/7 09:01 Redo — Ranger’s LL (10:00–11:00) Saber · 15/7 09:00 Undo — Ranger’s LL (10:00–11:00) Saber · 15/7 09:00 ▾ Fri · Input · Ranger · LL · 4 09:00 LL (10:00–11:00) deleted · 24 Jul Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 ▾ Fri · Input · Ranger · LL · 4 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tap a change to go to it — the window stays open.
+  (reloaded, signed in again)
+  DAY 24 (W15b-18-b-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  errors in this world: none
+
+######## W1-5 (c) and (d) D
+== W15c · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> W15c-02-refuse-dentist-a.png, W15c-03-refuse-dentist.png
+  press "Save" -> W15c-05-c-hours-save-a.png, W15c-06-c-hours-save.png
+  hours saved: true ["Ranger 24 Jul 13:00–14:00 LL LATEBank till 24 JulBy Saber now"]
+  DAY 24 (W15c-07-c-0-taken.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,A.pdf,✕,Add","LL 13:00–14:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- undo
+  press "↶ Undo" -> W15c-08-c-1-undo-a.png, W15c-09-c-1-undo.png
+  UNDO: undoBtn: Undo — Ranger’s LL (13:00–14:00) | note: Undid: Ranger’s LL (13:00–14:00)
+  DAY 24 (W15c-10-c-1-undo-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- redo
+  press "↷ Redo" -> W15c-11-c-2-redo-a.png, W15c-12-c-2-redo.png
+  REDO: redoBtn: Redo — Ranger’s LL (13:00–14:00) | note: Redid: Ranger’s LL (13:00–14:00)
+  DAY 24 (W15c-13-c-2-redo-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,A.pdf,✕,Add","LL 13:00–14:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  -- undo
+  press "↶ Undo" -> W15c-14-c-3-undo-a.png, W15c-15-c-3-undo.png
+  UNDO: undoBtn: Undo — Ranger’s LL (13:00–14:00) | note: Undid: Ranger’s LL (13:00–14:00)
+  DAY 24 (W15c-16-c-3-undo-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  CHANGES (W15c-17-c-changes.png): ⠿ Changes · week of 20/7 11 changes this week ✕ New to you 0 All changes 11 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who ▾ Fri · The day · 3 09:01 Undo — Ranger’s LL (13:00–14:00) Saber · 15/7 09:01 Redo — Ranger’s LL (13:00–14:00) Saber · 15/7 09:00 Undo — Ranger’s LL (13:00–14:00) Saber · 15/7 09:00 ▾ Fri · Input · Ranger · LL · 4 09:00 LL (13:00–14:00) 24 Jul · times 10:00–11:00 → 13:00–14:00 Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 ▾ Fri · Input · Ranger · LL · 4 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tap a change to go to it — the window stays open.
+  -- (d) once more
+  press "↶ Undo" -> W15c-18-d-undo-a.png, W15c-19-d-undo.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  DAY 24 (W15c-20-d-day.png): {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  (reloaded, signed in again)
+  DAY 24 (W15c-21-c-reload.png): {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  errors in this world: none
+
+######## W2a-2 steps 1, 3, 4 D
+== W2a2 · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> W2a2-02-refuse-dentist-a.png, W2a2-03-refuse-dentist.png
+  undo before: ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  DRAG of 23 px (W2a2-04-1-drag.png) opened: Ranger 24 Jul · 1 day Auto-approve ✕ LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row is amber or red Approve Refuse ⇄Move Delete “Bank” · 24 Jul till 24 Jul Document Whole day AM PM LL 12 OL 12 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯ · span: 24 Jul · 1 day
+  press "Refuse" -> W2a2-05-1-refuse-a.png, W2a2-06-1-refuse.png
+  1 after Refuse: {"note":"1 not changed: Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused.","blocked":null,"refnote":null,"remarks":"No cover","up":true} ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "✕" -> W2a2-07-1-close-a.png, W2a2-08-1-close.png
+  DAY 24 (W2a2-09-1-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  undo after 1 closed: ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  (reloaded, signed in again)
+  DAY 24 (W2a2-10-1-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  DRAG of 23 px (W2a2-11-3-drag.png) opened: Ranger 24 Jul · 1 day Auto-approve ✕ LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row is amber or red Approve Refuse ⇄Move Delete “Bank” · 24 Jul till 24 Jul Document Whole day AM PM LL 12 OL 12 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯ · span: 24 Jul · 1 day
+  press "Refuse" -> W2a2-12-3-refuse-a.png, W2a2-13-3-refuse.png
+  3 after Refuse: {"note":"1 not changed: Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused.","blocked":null,"refnote":null,"remarks":"No cover","up":true}
+  press "✕" -> W2a2-14-3-close-a.png, W2a2-15-3-close.png
+  closed?  {"note":null,"blocked":null,"refnote":null,"remarks":null,"up":false} note: null ["undoBtn: Undo — a leave request’s remarks or documents","redoBtn: Redo (off)"]
+  DAY 24 (W2a2-16-3-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"No cover\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"No cover\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "↶ Undo" -> W2a2-17-3-undo-a.png, W2a2-18-3-undo.png
+  UNDO: undoBtn: Undo — a leave request’s remarks or documents | note: Undid: a leave request’s remarks or documents
+  DAY 24 (W2a2-19-3-undone.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  bars: ["undoBtn: Undo (off)","redoBtn: Redo — a leave request’s remarks or documents"]
+  DRAG of 23 px (W2a2-20-4-drag.png) opened: Ranger 24 Jul · 1 day Auto-approve ✕ LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row is amber or red Approve Refuse ⇄Move Delete “Bank” · 24 Jul till 24 Jul Document Whole day AM PM LL 12 OL 12 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯ · span: 24 Jul · 1 day
+  press "Approve" -> W2a2-21-4-approve-a.png, W2a2-22-4-approve.png
+  4 after Approve: {"note":"1 not approved: LL (AM) holds 24 Jul, so the bid can’t be approved.","blocked":null,"refnote":null,"remarks":"","up":true} ["undoBtn: Undo (off)","redoBtn: Redo — a leave request’s remarks or documents"]
+  press "✕" -> W2a2-23-4-close-a.png, W2a2-24-4-close.png
+  DAY 24 (W2a2-25-4-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  (reloaded, signed in again)
+  DAY 24 (W2a2-26-4-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  CHANGES (W2a2-27-4-changes.png): ⠿ Changes · week of 20/7 10 changes this week ✕ New to you 0 All changes 10 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Fri · The day Saber · 15/7 09:01 Undo — a leave request’s remarks or documents ▾ Fri · Input · Ranger · LL · 4 09:01 LL (10:00–11:00) 24 Jul · remarks Bank → No cover Saber · 15/7 09:01 LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Fri · Leave War · Ranger Saber · 15/7 09:01 LL (AM) 24 Jul · remarks Dentist → No cover ▾ Fri · Input · Ranger · LL · 4 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tap a change to go to it — the window stays open.
+  errors in this world: none
+
+######## W2b-1 D
+== W2b1D · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  the input window reads: PERSON Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratchet Reaper Rebel Recon Relay Ridge Rune Ryder Saber Saint Scope Scribe Sidewinder Static Talisman Tally Tor ["10:00","11:00"]
+  press "Save" -> W2b1D-04-stretch-save-a.png, W2b1D-05-stretch-save.png
+  Bank on Inputs: ["Ranger 21 Jul 10:00 24 Jul 11:00 LL LATEBank till 24 JulBy Saber now"] window still up: false
+  press "Refuse" -> W2b1D-06-refuse-dentist-a.png, W2b1D-07-refuse-dentist.png
+  24 Jul: {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+  press "LL" -> W2b1D-08-1-tap-wed-a.png, W2b1D-09-1-tap-wed.png
+  [1] {"text":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"*","scope-day=\"Wed 22\""],"warn":[]} · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {"decide-approve":[501,594],"decide-refuse":[636,594]}
+  press "Refuse" -> W2b1D-10-2-refuse-all-a.png, W2b1D-11-2-refuse-all.png
+  [2] {"text":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete Nothing was decided. Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused. till 24 Jul B.pdf ✕ Add Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"*","scope-day=\"Wed 22\""],"warn":["shift-problem: Nothing was decided. Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused. [592-625 of 864]"]} · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {"decide-approve":[501,555],"decide-refuse":[636,555]}
+  press "Approved" -> W2b1D-12-3-lit-approved-a.png, W2b1D-13-3-lit-approved.png
+  [3] {"text":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete Nothing was decided. Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can go back to pending. till 24 Jul B.pdf ✕ Add Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"*","scope-day=\"Wed 22\""],"warn":["shift-problem: Nothing was decided. Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can go back to pending. [592-625 of 864]"]} · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {"decide-approve":[501,555],"decide-refuse":[636,555]}
+  press "Wed 22" -> W2b1D-14-4-pick-wed-a.png, W2b1D-15-4-pick-wed.png
+  [4 picked] {"text":"Ranger Wed 22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"","scope-day=\"Wed 22\"*"],"warn":[]} · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> W2b1D-16-4-refuse-wed-a.png, W2b1D-17-4-refuse-wed.png
+  [4] null · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  DAY 21 (W2b1D-18-4-d21.png): {"window":"Ranger Tue 21 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 21 Jul B.pdf ✕ Add Whole day AM PM Pick a range <LL 11 <O","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 11/9
+  DAY 22 (W2b1D-19-4-d22.png): {"window":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 22 Jul Document Pl","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 11/9
+  DAY 24 (W2b1D-20-4-d24.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 11/9
+  CHANGES (W2b1D-21-5-changes.png): ⠿ Changes · week of 20/7 9 changes this week ✕ New to you 0 All changes 9 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Wed · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approval taken back — refused · 22 Jul ▾ Fri · Input · Ranger · LL · 4 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) · dates 24 Jul → 21 Jul–24 Jul ▾ Fri · Input · Ranger · LL · 3 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tap a change to go to it — the window stays open.
+  press "↶ Undo" -> W2b1D-22-5-undo-a.png, W2b1D-23-5-undo.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  cells 20:- 21:LL 22:LL 23:LL 24:LL+1
+  DAY 22 (W2b1D-24-5-undo-wed.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM All 4 days Wed 22 <LL 1","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 10.5/9.5
+  press "↷ Redo" -> W2b1D-25-5-redo-a.png, W2b1D-26-5-redo.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  cells 20:- 21:LL 22:LL 23:LL 24:LL+1
+  DAY 22 (W2b1D-27-5-redo-wed.png): {"window":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 22 Jul Document Pl","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 11/9
+  press "↶ Undo" -> W2b1D-28-6-undo-a.png, W2b1D-29-6-undo.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  cells 20:- 21:LL 22:LL 23:LL 24:LL+1
+  press "Delete" -> W2b1D-30-6-delete-dentist-a.png, W2b1D-31-6-delete-dentist.png
+  press "LL" -> W2b1D-32-6-tap-wed-a.png, W2b1D-33-6-tap-wed.png
+  [6 wed] {"text":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"*","scope-day=\"Wed 22\""],"warn":[]} · cells 20:- 21:LL 22:LL 23:LL 24:LL ["undoBtn: Undo — removing Ranger’s bid","redoBtn: Redo — a decision on a bid"]
+  press "Refuse" -> W2b1D-34-6-refuse-all-a.png, W2b1D-35-6-refuse-all.png
+  [6] null · cells 20:- 21:LL 22:LL 23:LL 24:LL ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  DAY 21 (W2b1D-36-6-d21.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pla","remarks":"","files":["1"],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  DAY 22 (W2b1D-37-6-d22.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pla","remarks":"","files":["1"],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  DAY 24 (W2b1D-38-6-d24.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pla","remarks":"","files":["1"],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  (reloaded, signed in again)
+  after the reload: cells 20:- 21:LL 22:LL 23:LL 24:LL
+  DAY 21 (W2b1D-39-6-reload-d21.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pla","remarks":"","files":["1"],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  DAY 22 (W2b1D-40-6-reload-d22.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pla","remarks":"","files":["1"],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  DAY 24 (W2b1D-41-6-reload-d24.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pla","remarks":"","files":["1"],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  errors in this world: none
+
+######## W2b-1 D, step 5 read in every view of Changes
+== W2b1Dc · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> W2b1Dc-02-wed-refused-a.png, W2b1Dc-03-wed-refused.png
+  DAY 23 (W2b1Dc-04-thu.png): {"window":"Ranger 23–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add Whole day AM PM All 2 days Thu 23 <LL 1","remarks":"Bank","files":["B.pdf"],"refnote":null,"heldhalf":null} +LVE 11/9
+  CHANGES (W2b1Dc-05-week-item.png): ⠿ Changes · week of 20/7 9 changes this week ✕ New to you 0 All changes 9 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Wed · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approval taken back — refused · 22 Jul ▾ Fri · Input · Ranger · LL · 4 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) · dates 24 Jul → 21 Jul–24 Jul ▾ Fri · Input · Ranger · LL · 3 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tap a change to go to it — the window stays open.
+  press "Wed" -> W2b1Dc-06-wed-item-a.png, W2b1Dc-07-wed-item.png
+  wed-item: ⠿ Changes · Wednesday 22/7 Not yet published ✕ New to you 0 All changes 2 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who ▾ Input · Ranger · LL · 2 09:00 LL (10:00–11:00) approval taken back — refused · 22 Jul Saber · 15/7 09:00 LL (10:00–11:00) · dates 24 Jul → 21 Jul–24 Jul Saber · 15/7 09:00
+  press "Who" -> W2b1Dc-08-wed-who-a.png, W2b1Dc-09-wed-who.png
+  wed-who: ⠿ Changes · Wednesday 22/7 Not yet published ✕ New to you 0 All changes 2 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who ▾ Saber · 2 changes 15/7 09:00–09:00 Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approval taken back — refused · 22 Jul Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) · dates 24 Jul → 21 Jul–24 Jul
+  press "Week" -> W2b1Dc-10-week-who-a.png, W2b1Dc-11-week-who.png
+  week-who: ⠿ Changes · week of 20/7 9 changes this week ✕ New to you 0 All changes 9 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who ▾ Saber · 9 changes 15/7 09:00–09:00 Wed · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approval taken back — refused · 22 Jul Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) · dates 24 Jul → 21 Jul–24 Jul Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Tap a change to go to it — the window stays open.
+  errors in this world: none
+
+######## W2b-1 P, a run whose stretch did not happen (the walker's own tap landed on the LATE chip; not used)
+== W2b1P · P · browser 26.5 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":297,"y":-2732,"box":[280,-2750,34,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  the input window did not open
+  NOT DRAWN: [data-testid="inpEdCal-day-2026-07-21"]
+  NOT DRAWN: [data-testid="inpEdCal-day-2026-07-24"]
+  the input window reads: ✕DeleteCancelSave [null,null]
+  NOT DRAWN: #inpEditSave
+  Bank on Inputs: ["LATE No document 10:00–11:00 RangerLL after the cut-off, Mon 6 Jul Bank By Saber"] window still up: false
+  press "Refuse" -> W2b1Pmiss-04-refuse-dentist-a.png, W2b1Pmiss-05-refuse-dentist.png
+  24 Jul: {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+  press "" -> W2b1Pmiss-06-1-tap-wed-a.png, W2b1Pmiss-07-1-tap-wed.png
+  [1] {"text":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","scopes":[],"warn":[]} · cells 20:- 21:- 22:- 23:- 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {}
+  NOT DRAWN: [data-testid="decide-refuse"]
+  [2] {"text":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","scopes":[],"warn":[]} · cells 20:- 21:- 22:- 23:- 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {}
+  NOT DRAWN: [data-testid="decide-approve"]
+  [3] {"text":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","scopes":[],"warn":[]} · cells 20:- 21:- 22:- 23:- 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {}
+  NOT DRAWN: [data-w1="1"]
+  [4 picked] {"text":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","scopes":[],"warn":[]} · cells 20:- 21:- 22:- 23:- 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  NOT DRAWN: [data-testid="decide-refuse"]
+  [4] {"text":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","scopes":[],"warn":[]} · cells 20:- 21:- 22:- 23:- 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  DAY 21 (W2b1Pmiss-08-4-d21.png): {"window":"Ranger Tue 21 Jul Auto-approve ✕ No manning row turns amber or red till 21 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","remarks":"","files":[],"refnote":null,"heldhalf":null} +LVE 12/8
+  DAY 22 (W2b1Pmiss-09-4-d22.png): {"window":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","remarks":"","files":[],"refnote":null,"heldhalf":null} +LVE 12/8
+  DAY 24 (W2b1Pmiss-10-4-d24.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  CHANGES (W2b1Pmiss-11-5-changes.png): ⠿ Changes · week of 20/7 5 changes this week Hide ▾ ✕ History on: Tap a gold dot on the schedule New to you 0 All changes 5 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who ▾ Fri · Input · Ranger · LL · 3 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 ▾ Fri · Input · Ranger · LL · 2 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tap a change to go to it — the window stays open.
+  press "↶ Undo" -> W2b1Pmiss-12-5-undo-a.png, W2b1Pmiss-13-5-undo.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  cells 20:- 21:- 22:- 23:- 24:LL+1
+  still not reachable [data-testid="cell-bane-2026-07-22"] {"x":75.875,"y":413.3125,"box":[65.5,404.2,20.7,18.3],"inWin":true,"top":false,"text":"","dis":false,"title":null}
+  DAY 22 (W2b1Pmiss-14-5-undo-wed.png): null +LVE 12/8
+  press "↷ Redo" -> W2b1Pmiss-15-5-redo-a.png, W2b1Pmiss-16-5-redo.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  cells 20:- 21:- 22:- 23:- 24:LL+1
+  still not reachable [data-testid="cell-bane-2026-07-22"] {"x":75.875,"y":413.3125,"box":[65.5,404.2,20.7,18.3],"inWin":true,"top":false,"text":"","dis":false,"title":null}
+  DAY 22 (W2b1Pmiss-17-5-redo-wed.png): null +LVE 12/8
+  press "↶ Undo" -> W2b1Pmiss-18-6-undo-a.png, W2b1Pmiss-19-6-undo.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  cells 20:- 21:- 22:- 23:- 24:LL+1
+  press "Delete" -> W2b1Pmiss-20-6-delete-dentist-a.png, W2b1Pmiss-21-6-delete-dentist.png
+  still not reachable [data-testid="cell-bane-2026-07-22"] {"x":75.875,"y":413.3125,"box":[65.5,404.2,20.7,18.3],"inWin":true,"top":false,"text":"","dis":false,"title":null}
+  [6 wed] null · cells 20:- 21:- 22:- 23:- 24:LL ["undoBtn: Undo — removing Ranger’s LL (08:00–09:00)","redoBtn: Redo (off)"]
+  NOT DRAWN: [data-testid="decide-refuse"]
+  [6] null · cells 20:- 21:- 22:- 23:- 24:LL ["undoBtn: Undo — removing Ranger’s LL (08:00–09:00)","redoBtn: Redo (off)"]
+  still not reachable [data-testid="cell-bane-2026-07-21"] {"x":55.953125,"y":413.3125,"box":[46.4,404.2,19.2,18.3],"inWin":true,"top":false,"text":"","dis":false,"title":null}
+  DAY 21 (W2b1Pmiss-22-6-d21.png): null +LVE 12/8
+  still not reachable [data-testid="cell-bane-2026-07-22"] {"x":75.875,"y":413.3125,"box":[65.5,404.2,20.7,18.3],"inWin":true,"top":false,"text":"","dis":false,"title":null}
+  DAY 22 (W2b1Pmiss-23-6-d22.png): null +LVE 12/8
+  DAY 24 (W2b1Pmiss-24-6-d24.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range <LL 12 <OL 1","remarks":"Bank","files":[],"refnote":null,"heldhalf":null} +LVE 12/8
+  (reloaded, signed in again)
+  after the reload: cells 20:- 21:- 22:- 23:- 24:LL
+  DAY 21 (W2b1Pmiss-25-6-reload-d21.png): {"window":"Ranger Tue 21 Jul Auto-approve ✕ No manning row turns amber or red till 21 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","remarks":"","files":[],"refnote":null,"heldhalf":null} +LVE 12/8
+  DAY 22 (W2b1Pmiss-26-6-reload-d22.png): {"window":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM Pick a range LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯","remarks":"","files":[],"refnote":null,"heldhalf":null} +LVE 12/8
+  DAY 24 (W2b1Pmiss-27-6-reload-d24.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range <LL 12 <OL 1","remarks":"Bank","files":[],"refnote":null,"heldhalf":null} +LVE 12/8
+  errors in this world: none
+
+######## W2b-1 P
+== W2b1P · P · browser 26.5 · fresh world · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":297,"y":-2732,"box":[280,-2750,34,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  the input window reads: PERSON Several people TYPE ? DURATION ALL DAY AM PM CUSTOM DOCUMENT Document REMARKS till 24 Jul DATES July 2026 › 13 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jul 21 → Jul 24 Placed by Saber for Ranger · 15 Jul 26, 09:00 · changed by Saber · 15 Jul 26, 09 ["10:00","11:00"]
+  press "Save" -> W2b1P-04-stretch-save-a.png, W2b1P-05-stretch-save.png
+  Bank on Inputs: ["LATE No document 10:00–11:00 · till 24 Jul RangerLL Bank By Saber"] window still up: false
+  press "Refuse" -> W2b1P-06-refuse-dentist-a.png, W2b1P-07-refuse-dentist.png
+  24 Jul: {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+  press "LL" -> W2b1P-08-1-tap-wed-a.png, W2b1P-09-1-tap-wed.png
+  [1] {"text":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"*","scope-day=\"Wed 22\""],"warn":[]} · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {"decide-approve":[25,640],"decide-refuse":[115,640]}
+  press "Refuse" -> W2b1P-10-2-refuse-all-a.png, W2b1P-11-2-refuse-all.png
+  [2] {"text":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete Nothing was decided. Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused. till 24 Jul Document Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"*","scope-day=\"Wed 22\""],"warn":["shift-problem: Nothing was decided. Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused. [638-671 of 874]"]} · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {"decide-approve":[25,601],"decide-refuse":[115,601]}
+  press "Approved" -> W2b1P-12-3-lit-approved-a.png, W2b1P-13-3-lit-approved.png
+  [3] {"text":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete Nothing was decided. Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can go back to pending. till 24 Jul Document Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"*","scope-day=\"Wed 22\""],"warn":["shift-problem: Nothing was decided. Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can go back to pending. [638-671 of 874]"]} · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  buttons at {"decide-approve":[25,601],"decide-refuse":[115,601]}
+  press "Wed 22" -> W2b1P-14-4-pick-wed-a.png, W2b1P-15-4-pick-wed.png
+  [4 picked] {"text":"Ranger Wed 22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"","scope-day=\"Wed 22\"*"],"warn":[]} · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> W2b1P-16-4-refuse-wed-a.png, W2b1P-17-4-refuse-wed.png
+  [4] null · cells 20:- 21:LL 22:LL 23:LL 24:LL+1 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  DAY 21 (W2b1P-18-4-d21.png): {"window":"Ranger Tue 21 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 21 Jul Document Whole day AM PM Pick a range <LL 11 <OL 1","remarks":"Bank","files":[],"refnote":null,"heldhalf":null} +LVE 11/9
+  DAY 22 (W2b1P-19-4-d22.png): {"window":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Approve Refused ⇄Move Delete till 22 Jul Document Plac","remarks":"","files":[],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks won't carry over.","heldhalf":null} +LVE 11/9
+  DAY 24 (W2b1P-20-4-d24.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,Document","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 11/9
+  CHANGES (W2b1P-21-5-changes.png): ⠿ Changes · week of 20/7 7 changes this week Hide ▾ ✕ History on: Tap a gold dot on the schedule New to you 0 All changes 7 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Wed · Input · Ranger · LL Saber · 15/7 09:01 LL (10:00–11:00) approval taken back — refused · 22 Jul ▾ Fri · Input · Ranger · LL · 3 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) · dates 24 Jul → 21 Jul–24 Jul ▾ Fri · Input · Ranger · LL · 2 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tap a change to go to it — the window stays open.
+  press "↶ Undo" -> W2b1P-22-5-undo-a.png, W2b1P-23-5-undo.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  cells 20:- 21:LL 22:LL 23:LL 24:LL+1
+  DAY 22 (W2b1P-24-5-undo-wed.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM All 4 days Wed 22 <LL 10.5","remarks":"Bank","files":[],"refnote":null,"heldhalf":null} +LVE 10.5/9.5
+  press "↷ Redo" -> W2b1P-25-5-redo-a.png, W2b1P-26-5-redo.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  cells 20:- 21:LL 22:LL 23:LL 24:LL+1
+  DAY 22 (W2b1P-27-5-redo-wed.png): {"window":"Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Approve Refused ⇄Move Delete till 22 Jul Document Plac","remarks":"","files":[],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks won't carry over.","heldhalf":null} +LVE 11/9
+  press "↶ Undo" -> W2b1P-28-6-undo-a.png, W2b1P-29-6-undo.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  cells 20:- 21:LL 22:LL 23:LL 24:LL+1
+  press "Delete" -> W2b1P-30-6-delete-dentist-a.png, W2b1P-31-6-delete-dentist.png
+  press "LL" -> W2b1P-32-6-tap-wed-a.png, W2b1P-33-6-tap-wed.png
+  [6 wed] {"text":"Ranger 21–24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM All 4 days Wed 22 <LL 10.5 <OL 10.5 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯","scopes":["scope-all=\"All 4 days\"*","scope-day=\"Wed 22\""],"warn":[]} · cells 20:- 21:LL 22:LL 23:LL 24:LL ["undoBtn: Undo — removing Ranger’s bid","redoBtn: Redo — a decision on a bid"]
+  press "Refuse" -> W2b1P-34-6-refuse-all-a.png, W2b1P-35-6-refuse-all.png
+  [6] null · cells 20:- 21:LL 22:LL 23:LL 24:LL ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  still not reachable [data-testid="cell-bane-2026-07-21"] {"x":97.5234375,"y":413.3125,"box":[87.1,404.2,20.8,18.3],"inWin":true,"top":false,"text":"LL","dis":false,"title":null}
+  DAY 21 (W2b1P-36-6-d21.png): null +LVE 12.5/7.5
+  DAY 22 (W2b1P-37-6-d22.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Approve Refused ⇄Move Delete till 24 Jul Document Placi","remarks":"","files":[],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  DAY 24 (W2b1P-38-6-d24.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Approve Refused ⇄Move Delete till 24 Jul Document Placi","remarks":"","files":[],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  (reloaded, signed in again)
+  after the reload: cells 20:- 21:LL 22:LL 23:LL 24:LL
+  DAY 21 (W2b1P-39-6-reload-d21.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Approve Refused ⇄Move Delete till 24 Jul Document Placi","remarks":"","files":[],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  DAY 22 (W2b1P-40-6-reload-d22.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Approve Refused ⇄Move Delete till 24 Jul Document Placi","remarks":"","files":[],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  DAY 24 (W2b1P-41-6-reload-d24.png): {"window":"Ranger 21–24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Approve Refused ⇄Move Delete till 24 Jul Document Placi","remarks":"","files":[],"refnote":"Placing leave replaces all 4 days of Ranger's refused LL (AM) (21–24 Jul). Its remarks won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  errors in this world: none
+
+######## S1a-X hours that touch
+== X-touch · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–10:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  Inputs rows of the day: []
+  [before] {"msg":null,"lines":["LL 08:00–10:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — Ranger’s LL (10:00–11:00)","redoBtn: Redo (off)"]
+  press "Refuse" -> X-touch-02-1-refuse-first-a.png, X-touch-03-1-refuse-first.png
+  [first Refuse] {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> X-touch-04-2-refuse-second-a.png, X-touch-05-2-refuse-second.png
+  [second Refuse] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Approved" -> X-touch-06-3-lit-approved-a.png, X-touch-07-3-lit-approved.png
+  [lit Approved] {"msg":"Delete the refused LL (AM) first. Then this LL can go back to pending.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> X-touch-08-4-refuse-again-a.png, X-touch-09-4-refuse-again.png
+  [second Refuse again] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  (reloaded, signed in again)
+  DAY 24 (X-touch-10-5-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  SAVED is what the screen said: true
+  errors in this world: none
+
+######## S1a-X the same hours twice
+== X-same · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  input window still up: eting Attach Personal Appointment Duty Event OD Other DURATION ALL DAY AM PM CUSTOM DOCUMENT Document REMARKS till 24 Jul DATES July 2026 › 13 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jul 24 Placed by Saber for Ranger · 15 Jul 26, 09:00 Delete Cancel Save
+  SET-UP: the second hours did not save
+  still not reachable [data-testid="month-JUL"] {"x":324.296875,"y":204,"box":[304.7,194,39.2,20],"inWin":true,"top":false,"text":"JUL","dis":false,"title":"Jump to JUL"}
+  still not reachable [data-testid="cell-bane-2026-07-24"] {"x":811.1875,"y":670.5,"box":[798.2,659,26,23],"inWin":true,"top":false,"text":"LLLL","dis":false,"title":null}
+  no file input in null
+  no file input in null
+  PAIR DOES NOT HOLD: null +LVE 11.5/8.5
+  press "✕" -> X-same-03-same-close-a.png, X-same-04-same-close.png
+  NOT IN SIGHT: #topnav a[data-page="leavewar"] {"x":626.96875,"y":28,"box":[581.6,12.5,90.8,31],"inWin":true,"top":false,"text":"Leave War","dis":false,"title":null}
+  still not reachable [data-testid="month-JUL"] {"x":324.296875,"y":204,"box":[304.7,194,39.2,20],"inWin":true,"top":false,"text":"JUL","dis":false,"title":"Jump to JUL"}
+  still not reachable [data-testid="cell-bane-2026-07-24"] {"x":811.1875,"y":670.5,"box":[798.2,659,26,23],"inWin":true,"top":false,"text":"LLLL","dis":false,"title":null}
+  what stands: null
+  row not found: Dentist
+  row not found: Bank
+  both refused? null
+  (reloaded, signed in again)
+  DAY 24 (X-same-05-same-reload.png): {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document","LL PM · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 11.5/8.5
+  errors in this world: none
+
+######## S1a-X the same hours twice, to its end
+== X-same2 · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1297,"box":[938.2,-1315,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  input window still up: ng Attach Personal Appointment Duty Event OD Other DURATION ALL DAY AM PM CUSTOM DOCUMENT B.pdf ✕ Add REMARKS till 24 Jul DATES July 2026 › 13 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jul 24 Placed by Saber for Ranger · 15 Jul 26, 09:00 Delete Cancel Save
+  the app says: Ranger already has LL on 24 Jul (08:00–09:00) — LL can't overlap it
+  (reloaded, signed in again)
+  what stands: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL PM · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+  press "Refuse" -> X-same2-02-1-a.png, X-same2-03-1.png
+  press "Refuse" -> X-same2-04-2-a.png, X-same2-05-2.png
+  after two Refuses: {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,A.pdf,✕,Add","LL PM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,B.pdf,✕,Add"]}
+  (reloaded, signed in again)
+  DAY 24 (X-same2-06-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,A.pdf,✕,Add","LL PM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12.5/7.5
+  errors in this world: none
+
+######## S1a-X 11:00 to 13:00
+== X-noon · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 11:00–13:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  Inputs rows of the day: []
+  [before] {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 11:00–13:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — Ranger’s LL (11:00–13:00)","redoBtn: Redo (off)"]
+  press "Refuse" -> X-noon-02-1-refuse-first-a.png, X-noon-03-1-refuse-first.png
+  [first Refuse] {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 11:00–13:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> X-noon-04-2-refuse-second-a.png, X-noon-05-2-refuse-second.png
+  [second Refuse] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 11:00–13:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Approved" -> X-noon-06-3-lit-approved-a.png, X-noon-07-3-lit-approved.png
+  [lit Approved] {"msg":"Delete the refused LL (AM) first. Then this LL can go back to pending.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 11:00–13:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> X-noon-08-4-refuse-again-a.png, X-noon-09-4-refuse-again.png
+  [second Refuse again] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 11:00–13:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  (reloaded, signed in again)
+  DAY 24 (X-noon-10-5-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 11:00–13:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  SAVED is what the screen said: true
+  press "Delete" -> X-noon-11-6-delete-a.png, X-noon-12-6-delete.png
+  press "Refuse" -> X-noon-13-7-refuse-a.png, X-noon-14-7-refuse.png
+  DAY 24 (X-noon-15-7-day.png): {"window":"Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1 Approve Refused ⇄Move Delete till 24 Jul Document Pl","remarks":"","files":["1"],"refnote":"Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over.","heldhalf":null} +LVE 12.5/7.5
+  press "↶ Undo" -> X-noon-16-8-undo-a.png, X-noon-17-8-undo.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  press "↶ Undo" -> X-noon-18-8-undo-a.png, X-noon-19-8-undo.png
+  UNDO: undoBtn: Undo — removing Ranger’s bid | note: Undid: removing Ranger’s bid
+  DAY 24 (X-noon-20-8-day.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 11:00–13:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  errors in this world: none
+
+######## S1a-X 200 letters
+== X-long · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1299,"box":[938.2,-1317,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is keptz\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  Inputs rows of the day: []
+  [before] {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is keptz\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — Ranger’s LL (10:00–11:00)","redoBtn: Redo (off)"]
+  press "Refuse" -> X-long-02-1-refuse-first-a.png, X-long-03-1-refuse-first.png
+  [first Refuse] {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is keptz\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> X-long-04-2-refuse-second-a.png, X-long-05-2-refuse-second.png
+  [second Refuse] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is keptz\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Approved" -> X-long-06-3-lit-approved-a.png, X-long-07-3-lit-approved.png
+  [lit Approved] {"msg":"Delete the refused LL (AM) first. Then this LL can go back to pending.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is keptz\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> X-long-08-4-refuse-again-a.png, X-long-09-4-refuse-again.png
+  [second Refuse again] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is keptz\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  (reloaded, signed in again)
+  DAY 24 (X-long-10-5-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is kept long remark of many letters to see what is keptz\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  SAVED is what the screen said: true
+  letters kept of 200: [200,4]
+  errors in this world: none
+
+######## S1a-X a file with accents
+== X-accent · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul réçu-à-voir.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,réçu-à-voir.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  Inputs rows of the day: []
+  [before] {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul réçu-à-voir.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,réçu-à-voir.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — Ranger’s LL (10:00–11:00)","redoBtn: Redo (off)"]
+  press "Refuse" -> X-accent-02-1-refuse-first-a.png, X-accent-03-1-refuse-first.png
+  [first Refuse] {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul réçu-à-voir.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,réçu-à-voir.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> X-accent-04-2-refuse-second-a.png, X-accent-05-2-refuse-second.png
+  [second Refuse] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul réçu-à-voir.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,réçu-à-voir.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Approved" -> X-accent-06-3-lit-approved-a.png, X-accent-07-3-lit-approved.png
+  [lit Approved] {"msg":"Delete the refused LL (AM) first. Then this LL can go back to pending.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul réçu-à-voir.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,réçu-à-voir.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "Refuse" -> X-accent-08-4-refuse-again-a.png, X-accent-09-4-refuse-again.png
+  [second Refuse again] {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul réçu-à-voir.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,réçu-à-voir.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} · +LVE 12/8 ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  (reloaded, signed in again)
+  DAY 24 (X-accent-10-5-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul réçu-à-voir.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,réçu-à-voir.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  SAVED is what the screen said: true
+  press "réçu-à-voir.pdf" -> X-accent-11-open-accent-file-a.png, X-accent-12-open-accent-file.png
+  errors in this world: none
+
+######## S1a-X a switch of man
+== X-man · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "LL+1" -> X-man-02-list-ranger-a.png, X-man-03-list-ranger.png
+  press "Refuse" -> X-man-04-refuse-ranger-first-a.png, X-man-05-refuse-ranger-first.png
+  open: Ranger Fri 24 Jul ✕ LL AM · refused Plac
+  the other man's day in sight beside the list: {"x":813.8125,"y":737.5,"box":[798.2,726,31.3,23],"inWin":true,"top":false,"text":"LLLL","dis":false,"title":null}
+  covered by the list: another of his days pressed instead
+   {"x":403.2890625,"y":737.5,"box":[390.2,726,26.2,23],"inWin":true,"top":false,"text":"","dis":false,"title":null}
+  just after: no window
+  after the press at the old spot: Warden Mon 20 Jul Auto-approve ✕ No mann null ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  DAY 24 (X-man-09-ranger.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  DAY 24 (X-man-10-other.png): {"msg":null,"lines":["LL AM · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Dentist of another\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add","LL PM · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Errand\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/1
+  open: Warden Fri 24 Jul ✕ LL AM · approved Pla
+  press "Refuse" -> X-man-11-refuse-other-a.png, X-man-12-refuse-other.png
+   {"msg":null,"lines":["LL AM · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Dentist of another\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add","LL PM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul Document | words=[\"Errand\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,Document"]}
+  DAY 24 (X-man-13-ranger-2.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  DAY 24 (X-man-14-other-2.png): {"msg":null,"lines":["LL AM · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Dentist of another\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add","LL PM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul Document | words=[\"Errand\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,Document"]} +LVE 12.5/0.5
+  (reloaded, signed in again)
+  DAY 24 (X-man-15-ranger-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  DAY 24 (X-man-16-other-reload.png): {"msg":null,"lines":["LL AM · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Dentist of another\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add","LL PM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 24 Jul Document | words=[\"Errand\",\"tick:true\"] | Approve,Refused,⇄Move,Delete,Document"]} +LVE 12.5/0.5
+  errors in this world: none
+
+######## S1a-X a switch of squadron, Undo pressed in 149, first try
+== X-sqn · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> X-sqn1st-02-refuse-dentist-a.png, X-sqn1st-03-refuse-dentist.png
+  press "149Full access" -> X-sqn1st-04-pick-149-a.png, X-sqn1st-05-pick-149.png
+  squadron on screen: 149TALON ["undoBtn: Undo — Ranger’s LL (10:00–11:00)","redoBtn: Redo (off)"] note: null
+  Undo pressed in 149: note Undid: Ranger’s LL (10:00–11:00) ["undoBtn: Undo — Ranger’s LL (08:00–09:00)","redoBtn: Redo — Ranger’s LL (10:00–11:00)"]
+  press "142Your squadron" -> X-sqn1st-08-pick-142-a.png, X-sqn1st-09-pick-142.png
+  squadron on screen: 142TALON ["undoBtn: Undo — a decision on a bid","redoBtn: Redo — Ranger’s LL (10:00–11:00)"] note: null
+  DAY 24 (X-sqn1st-10-back-142.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  press "↶ Undo" -> X-sqn1st-11-undo-back-a.png, X-sqn1st-12-undo-back.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  DAY 24 (X-sqn1st-13-undone.png): {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  Blade 8 Jul: LL
+  press "↷ Redo" -> X-sqn1st-14-redo-back-a.png, X-sqn1st-15-redo-back.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  DAY 24 (X-sqn1st-16-redone.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  press "Refuse" -> X-sqn1st-17-second-refuse-a.png, X-sqn1st-18-second-refuse.png
+  second Refuse after the switch: {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]}
+  (reloaded, signed in again)
+  DAY 24 (X-sqn1st-19-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  errors in this world: none
+
+######## S1a-X a switch of squadron, Undo pressed in 149, second try
+== X-sqn · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> X-sqn-02-refuse-dentist-a.png, X-sqn-03-refuse-dentist.png
+  in 142: ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "149Full access" -> X-sqn-04-pick-149-a.png, X-sqn-05-pick-149.png
+  squadron on screen: 149TALON leavewar ["undoBtn: Undo — Ranger’s LL (10:00–11:00)","redoBtn: Redo (off)"]
+  Undo pressed with 149 on screen: note Undid: Ranger’s LL (10:00–11:00) ["undoBtn: Undo — Ranger’s LL (08:00–09:00)","redoBtn: Redo — Ranger’s LL (10:00–11:00)"]
+  press "142Your squadron" -> X-sqn-08-pick-142-a.png, X-sqn-09-pick-142.png
+  squadron on screen: 142TALON leavewar ["undoBtn: Undo — a decision on a bid","redoBtn: Redo — Ranger’s LL (10:00–11:00)"]
+  DAY 24 (X-sqn-10-back-142.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  CHANGES (X-sqn-11-changes-142.png): ⠿ Changes · week of 20/7 8 changes this week ✕ New to you 0 All changes 8 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Fri · The day Saber · 15/7 09:00 Undo — Ranger’s LL (10:00–11:00) ▾ Fri · Input · Ranger · LL · 4 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 ▾ Fri · Input · Ranger · LL · 3 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 Tap a change to go to it — the window stays open.
+  (reloaded, signed in again)
+  DAY 24 (X-sqn-12-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,Document"]} +LVE 12/8
+  errors in this world: none
+
+######## S1a-X a switch of squadron, Undo pressed only back in 142
+== X-sqn2 · D · browser 159.0.8154.112 · fresh world · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  chip: Bidding closed -> Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 Templates Live working cop
+  Ranger 20-24 Jul: - · - · - · - · -
+  Blade 8 Jul: LL
+  NOT IN SIGHT: #inListBtn {"x":969.828125,"y":-1269,"box":[938.2,-1287,63.3,36],"inWin":false,"top":false,"text":"List","dis":false,"title":"List"}
+  PAIR holds: {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> X-sqn2-02-refuse-dentist-a.png, X-sqn2-03-refuse-dentist.png
+  in 142: ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  press "149Full access" -> X-sqn2-04-pick-149-a.png, X-sqn2-05-pick-149.png
+  squadron on screen: 149TALON leavewar ["undoBtn: Undo — Ranger’s LL (10:00–11:00)","redoBtn: Redo (off)"]
+  149 on Edit Schedule: ["undoBtn: Undo — Ranger’s LL (10:00–11:00)","redoBtn: Redo (off)"]
+  press "142Your squadron" -> X-sqn2-07-pick-142-a.png, X-sqn2-08-pick-142.png
+  squadron on screen: 142TALON leavewar ["undoBtn: Undo — a decision on a bid","redoBtn: Redo (off)"]
+  DAY 24 (X-sqn2-09-back-142.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "↶ Undo" -> X-sqn2-10-undo-back-a.png, X-sqn2-11-undo-back.png
+  UNDO: undoBtn: Undo — a decision on a bid | note: Undid: a decision on a bid
+  DAY 24 (X-sqn2-12-undone.png): {"msg":null,"lines":["LL 08:00–09:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  Blade 8 Jul: LL
+  press "↷ Redo" -> X-sqn2-13-redo-back-a.png, X-sqn2-14-redo-back.png
+  REDO: redoBtn: Redo — a decision on a bid | note: Redid: a decision on a bid
+  DAY 24 (X-sqn2-15-redone.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  press "Refuse" -> X-sqn2-16-second-refuse-a.png, X-sqn2-17-second-refuse.png
+  second Refuse after the switch: {"msg":"Delete the refused LL (AM) first. Then this LL can be refused.","lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]}
+  (reloaded, signed in again)
+  DAY 24 (X-sqn2-18-reload.png): {"msg":null,"lines":["LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add | words=[\"Dentist\",\"tick:true\"] | Approve(grey),Refused,Delete,A.pdf,✕,Add","LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul B.pdf ✕ Add | words=[\"Bank\",\"tick:true\"] | Approved,Refuse,⇄Move,Delete,B.pdf,✕,Add"]} +LVE 12/8
+  errors in this world: none
