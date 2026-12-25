@@ -80,6 +80,25 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 /** "Morning · approved", "Pending", "09:00–12:00 · change it on the Inputs page" */
 const said = (part: string, state: string) => cap([part, state].filter(Boolean).join(' · '))
 
+/* EACH ENTRY KEEPS ITS PLACE WHILE THE LIST IS OPEN. A place: the entry standing in it, or the last that did */
+interface Place { entry: Contrib; here: boolean }
+/** The places after a change: an entry still there keeps its own, one that Undo or Redo brings back takes its old one, and what comes as another
+ *  goes takes the place left (a leave refused, sent back or approved is another record under a new id). Anything else that joins goes last,
+ *  so nothing moves under a finger. */
+function keepPlaces(was: readonly Place[], now: readonly Contrib[]): readonly Place[] {
+  const next = was.map((p): Place => {
+    const c = now.find(x => x.id === p.entry.id)
+    return !c ? (p.here ? { ...p, here: false } : p) : p.here && p.entry === c ? p : { entry: c, here: true }
+  })
+  const left = next.filter((p, i) => was[i]!.here && !p.here)
+  for (const entry of now.filter(c => !was.some(p => p.entry.id === c.id))) {
+    const p = left.shift()
+    if (p) next[next.indexOf(p)] = { entry, here: true }
+    else next.push({ entry, here: true })
+  }
+  return next.length === was.length && next.every((p, i) => p === was[i]) ? was : next
+}
+
 /** A pending or refused bid's own Remarks and Document row in the list — the bid windows' one row, saved onto the bid as it
  *  changes (the box when it is left or Enter pressed), one `lw.reqmeta` each (setRequestWords) */
 function BidWords({ personId, date, rec, onDone, flushRef }: { personId: string; date: string; rec: RequestRec; onDone: (fn: () => boolean | string | null | number) => void; flushRef?: FlushRef }) {
@@ -280,15 +299,20 @@ export function DayListSheet({
   const oilRecs: OilShown[] = oilOnDay(personId, date)
   /* EACH ENTRY KEEPS ITS PLACE (round 3's FULL check — a quick double tap on the list's lit Approve sent BOTH leaves back:
      the first tap turned the morning leave into a bid, the list re-ordered approved leave before bids, and the second tap
-     landed on the afternoon's Approve). The list reads by the day's own order — the morning before the afternoon — so an
-     action changes an entry's words, never where it stands; the store's own order breaks a tie. */
-  /* …by the window's start, then the longer first (a whole day before a half that starts with it), then the code — none of
-     which an action changes; the store's order (which ranks by kind and state) last. The fresh read's R3: with a tie on the
+     landed on the afternoon's Approve). The list opens in the day's own order, the morning before the afternoon, and keeps
+     it while it is open (`keepPlaces`): read again at each change it still moved one, for a refused leave forgets its hours and counts from
+     the start of its half (the walk of 25 Dec 26, W1-4). */
+  /* …by the window's start, then the longer first (a whole day before a half that starts with it), then the code; the store's
+     order (which ranks by kind and state) last. The fresh read's R3: with a tie on the
      start alone, a leave refused beside a half-day award dropped below it, and a quick second tap deleted the award. */
   /* (a leave by its TYPED hours — the fix round of pull request 875, Fable F3 / Opus 5 / Astra 2: by the half it counts in,
      a leave of 09:00–13:00 stood above one of 08:00–09:00) */
-  const ordered = view.all.map((c, i) => ({ c, i, w: c.win ? typedOf(c) : undefined })).sort((a, b) => ((a.w?.[0] ?? 0) - (b.w?.[0] ?? 0))
+  const byDay = view.all.map((c, i) => ({ c, i, w: c.win ? typedOf(c) : undefined })).sort((a, b) => ((a.w?.[0] ?? 0) - (b.w?.[0] ?? 0))
     || ((b.w?.[1] ?? 0) - (a.w?.[1] ?? 0)) || String(a.c.code).localeCompare(String(b.c.code)) || a.i - b.i).map(x => x.c)
+  const [places, setPlaces] = useState(() => keepPlaces([], byDay))
+  const standing = keepPlaces(places, byDay)
+  if (standing !== places) setPlaces(standing)
+  const ordered = standing.filter(p => p.here).map(p => p.entry)
   const lines = ordered.map(c => {
     const row0 = c.kind === 'absence' ? inputRows().find(r => String(r.iid) === c.id) : null
     /* PRINTED AS FILED (the absence-record re-test, W1-F4, 26 Sep 26): N1 starts a window filed at exactly 12:00 at
