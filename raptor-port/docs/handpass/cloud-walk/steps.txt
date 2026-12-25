@@ -1,0 +1,468 @@
+Date shown: Monday Jul 13 · Today DRAFT 4 X 4 i clock Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+dn:1.0=ORDERS: FLYING ORDERS SECTION 3 ; ap:1.0.prog=SODB ; ap:1.0.str=05:45 ; ap:1.0.end=06:00 ; ap:1.0.rmks= ; ap:1.1.prog=MASS BRIEF ; ap:1.1.str=06:00 ; ap:1.1.end=06:30 ; ap:1.1.rmks= ; pn:1= ; ff:1.0.0.cs=VL ; ff:1.0.0.msn=BFM ; ff:1.0.0.rl= ; ff:1.0.0.br= ; ff:1.0.0.to=08:40 ; ff:1.0.0.ld=10:05 ; fr:1.0.0.0=1B: BFM-3 ; ff:1.0.0.cs=VL ; ff:1.0.0.msn=BFM ; ff:1.0.0.rl= ; ff:1.0.0.br= ; ff:1.0.0.to=08:40 ; ff:1.0.0.ld=10:05 ; fr:1.0.0.1=2A: BFM-6 ; ff:1.0.1.cs=RU ; ff:1.0.1.msn=BFM ; ff:1.0.1.rl= ; ff:1.0.1.br= ; ff:1.0.1.to=09:40 ; ff:1.0.1.ld=11:05 ; fr:1.0.1.0=1A: NO AAR ; ff:1.0.1.cs=RU ; ff:1.0.1.msn=BFM ; ff:1.0.1.rl= ; ff:1.0.1.br= ; ff:1.0.1.to=09:40 ; ff:1.0.1.ld=11:05 ; fr:1.0.1.1=PRI LSR ; ff:1.1.0.cs=VL ; ff:1.1.0.msn=SAT ; ff:1.1.0.rl= ; ff:1.1.0.br= ; ff:1.1.0.to=14:40 ; ff:1.1.0.ld=16:05 ; fr:1.1.0.0=SAT 2VX ; ff:1.1.0.cs=VL ; ff:1.1.0.msn=SAT ; ff:1.1.0.rl= ; ff:1.1.0.br= ; ff:1.1.0.to=14:40 ; ff:1.1.0.ld=16:05 ; fr:1.1.0.1=2A: SAT-REF ; ff:1.1.1.cs=RU ; ff:1.1.1.msn=ACM ; ff:1.1.1.rl= ; ff:1.1.1.br= ; ff:1.1.1.to=14:40 ; ff:1.1.1.ld=16:05 ; fr:1.1.1.0=RED AIR ; ff:1.1.1.cs=RU ; ff:1.1.1.msn=ACM ; ff:1.1.1.rl= ; ff:1.1.1.br= ; ff:1.1.1.to=14:40 ; ff:1.1.1.ld=16:05 ; fr:1.1.1.1=2A: ACM-2 ; dl:1.0=1st wave ; dr:1.0.0.role=SDO ; dr:1.0.0.str=05:30 ; dr:1.0.0.end=12:00 ; dr:1.0.0.rmks= ; dr:1.0.1.role=SXO ; dr:1.0.1.str=05:00 ; dr:1.0.1.end=12:00 ; dr:1.0.1.rmks= ; dr:1.0.2.role=OPS-O ; dr:1.0.2.str=05:00 ; dr:1.0.2.end=12:00 ; dr:1.0.2.rmks= ; dl:1.1=2nd wave ; dr:1.1.0.role=SDO ; dr:1.1.0.str=12:00 ; dr:1.1.0.end=17:00 ; dr:1.1.0.rmks= ; dr:1.1.1.role=SXO ; dr:1.1.1.str=12:00 ; dr:1.1.1.end=17:00 ; dr:1.1.1.rmks= ; dr:1.1.2.role=OPS-O ; dr:1.1.2.str=12:00 ; dr:1.1.2.end=17:00 ; dr:1.1.2.rmks= ; dtn:1= ; sr:1.amt.0.label=BRIEF ; sr:1.amt.0.str=14:00 ; sr:1.amt.0.end= ; sr:1.amt.0.rmks= ; sr:1.amt.1.label=BOX ; sr:1.amt.1.str=14:30 ; sr:1.amt.1.end=15:30 ; sr:1.amt.1.rmks= ; sr:1.amt.2.label=DEBRIEF ; sr:1.amt.2.str=15:30 ; sr:1.amt.2.end= ; sr:1.amt.2.rmks= ; sr:1.oft.0.label=EP-5 ; sr:1.oft.0.str=09:30 ; sr:1.oft.0.end=11:00 ; sr:1.oft.0.rmks= ; sr:1.oft.1.label=SIMS (EXT SQN) ; sr:1.oft.1.str=12:00 ; sr:1.oft.1.end=13:30 ; sr:1.oft.1.rmks= ; sn:1= ; gr:1.0.prog=OPS BRIEFER / EP SUP ; gr:1.0.str=05:00 ; gr:1.0.end=06:00 ; gr:1.0.rmks= ; gr:1.1.prog=FLY W EXT SQN ; gr:1.1.str=08:45 ; gr:1.1.end=09:45 ; gr:1.1.rmks= ; gr:1.2.prog=MEDICAL APPT ; gr:1.2.str=13:30 ; gr:1.2.end=15:00 ; gr:1.2.rmks= ; gr:1.3.prog=APPOINTMENT ; gr:1.3.str=14:00 ; gr:1.3.end=16:00 ; gr:1.3.rmks=Dental appt ; gn:1=
+data-sbweek data-sbtab data-fit data-own-leave data-hlgrp data-hlgrp-btn data-hl data-planmenu data-dayinfo data-beak data-sign data-signday data-unit data-daytpladd data-secmove data-nadd data-move data-bfld data-ndel data-sortsec data-padd data-fill data-pcx data-pinfo data-pflag data-pdel data-notepub data-wvadd data-wsel data-air data-itadd data-gline data-gdel data-warnkey data-intimes data-itline data-itdel data-reporting-feedback data-slot data-drag data-person data-store data-stcfg data-bombs data-lcx data-lflag data-lac data-ldel data-area data-atime data-dwadd data-dradd data-dwdel data-rolepick data-drcx data-drflag data-drdel data-sblkadd data-sradd data-srcx data-srflag data-srdel data-inpadd data-gradd data-grcx data-grinfo data-grflag data-grdel data-pitog data-avtog data-inpedit data-inprow data-lateoff data-ifld data-inpseat data-sidegrip data-sbwtog data-wdi data-wix data-wkey data-woff data-wsplit data-why
+0:MondayJul 13 · TodayDRAFT 4 X 4 i | 1:TuesdayJul 14DRAFT 4 X 4 i | 2:WednesdayJul 15DRAFT 4 X 4 i | 3:ThursdayJul 16DRAFT 4 X 4 i | 4:FridayJul 17DRAFT 0 X 0 X 0 i | 5:SaturdayJul 18DRAFT 0 X 0 X 0 i | 6:SundayJul 19DRAFT 0 X 0 X 0 i | undefined:Next week: click a day to load itMondayJul 204 X 2 | undefined:TuesdayJul 214 X 1 | undefined:WednesdayJul 222 X 2 | undefined:ThursdayJul 232 | undefined:FridayJul 240 X 0 X 0 | undefined:SaturdayJul 250 X 0 X 0 | undefined:SundayJul 260 X 0 X 0
+data-store 10 × <button type="button" tabindex="-1" class="stchip on" data-store="1.0.0.0.tpod" title="Remove TPOD">TPOD</button>
+     <button type="button" tabindex="-1" class="stchip on" data-store="1.0.0.0.tk2" title="Remove 2 TKS">2 TKS</button>
+     <button type="button" tabindex="-1" class="stchip on" data-store="1.0.0.1.tk2" title="Remove 2 TKS">2 TKS</button>
+data-bombs 8 × <span class="bombs" contenteditable="true" data-bombs="1.0.0.0"></span>
+     <span class="bombs" contenteditable="true" data-bombs="1.0.0.1"></span>
+     <span class="bombs" contenteditable="true" data-bombs="1.0.1.0"></span>
+data-area 4 × <span class="areacell" contenteditable="true" spellcheck="false" data-area="1.0.0">EAST  ·  SOUTH</span>
+     <span class="areacell" contenteditable="true" spellcheck="false" data-area="1.0.1">EAST  ·  SOUTH</span>
+     <span class="areacell" contenteditable="true" spellcheck="false" data-area="1.1.0">NORTH+EAST  ·  SOUTH</span>
+data-atime 4 × <span class="timecell" contenteditable="true" spellcheck="false" data-atime="1.0.0">0840-1005</span>
+     <span class="timecell" contenteditable="true" spellcheck="false" data-atime="1.0.1">0940-1105</span>
+     <span class="timecell" contenteditable="true" spellcheck="false" data-atime="1.1.0">1440-1605</span>
+data-intimes 2 × <div class="intimes iedit itdrag" data-warnkey="it:1.0" data-intimes="1|0"><div class="itrow" data-move="mv:it.1.0.0"><span class="sb-grip" title="Drag to move this line">⠿</span><span class="itline" contenteditable="true" spellcheck="false" data-itline="1|0|0"><b>06:00H</b>: FIRST WAVE <b>VL</b> IN TIME + WX/NOTAMS</span><butto
+     <div class="intimes iedit itdrag" data-warnkey="it:1.1" data-intimes="1|1"><div class="itrow" data-move="mv:it.1.1.0"><span class="sb-grip" title="Drag to move this line">⠿</span><span class="itline" contenteditable="true" spellcheck="false" data-itline="1|1|0"><b>12:00H</b>: SECOND WAVE <b>VL</b> IN TIME + WX/NOTAMS</span><butt
+data-itadd 2 × <button class="mbtn add" data-itadd="1|0" title="Add an In-time line to this wave">+ In-time</button>
+     <button class="mbtn add" data-itadd="1|1" title="Add an In-time line to this wave">+ In-time</button>
+data-itline 4 × <span class="itline" contenteditable="true" spellcheck="false" data-itline="1|0|0"><b>06:00H</b>: FIRST WAVE <b>VL</b> IN TIME + WX/NOTAMS</span>
+     <span class="itline" contenteditable="true" spellcheck="false" data-itline="1|0|1"><b>07:00H</b>: FIRST WAVE <b>RU</b> IN TIME + WX/NOTAMS</span>
+     <span class="itline" contenteditable="true" spellcheck="false" data-itline="1|1|0"><b>12:00H</b>: SECOND WAVE <b>VL</b> IN TIME + WX/NOTAMS</span>
+data-wsel 2 × <select class="sb-wtitle" aria-label="Wave" data-wsel="1.0"><option selected="">1st wave</option><option>2nd wave</option><option>3rd wave</option><option>4th wave</option><option>5th wave</option><option>Night wave</option><option>SC</option><option>AVALON</option></select>
+     <select class="sb-wtitle" aria-label="Wave" data-wsel="1.1"><option>1st wave</option><option selected="">2nd wave</option><option>3rd wave</option><option>4th wave</option><option>5th wave</option><option>Night wave</option><option>SC</option><option>AVALON</option></select>
+data-notepub 4 × <button class="notepub" data-notepub="pn:1" title="Show this note on the view-only schedule">Make public</button>
+     <button class="notepub" data-notepub="dtn:1" title="Show this note on the view-only schedule">Make public</button>
+     <button class="notepub" data-notepub="sn:1" title="Show this note on the view-only schedule">Make public</button>
+data-nadd 1 × <button class="mbtn add" data-nadd="1" title="Add a note line">+ Note</button>
+data-padd 1 × <button class="mbtn add" data-padd="1" title="Add a squadron-wide item">+ Item</button>
+data-gline 2 × <button class="mbtn add" data-gline="1.0" title="Add a line to this wave">+ Line</button>
+     <button class="mbtn add" data-gline="1.1" title="Add a line to this wave">+ Line</button>
+data-wvadd 1 × <button class="mbtn add" data-wvadd="1" title="Add a flying wave">+ Wave</button>
+data-fill 15 × <div class="ppl" data-fill="a:1.0.+"><span class="addz" aria-hidden="true">+ add</span></div>
+     <div class="ppl" data-fill="a:1.1.+"><span class="addz" aria-hidden="true">+ add</span></div>
+     <div class="ppl" data-fill="d:1.0.0.+"><span class="seat" data-slot="d:1.0.0" data-drag="1"><span class="puck sm" tabindex="0" data-person="boosh" title="Havoc · IP · instructor pilot"><span class="nm">Havoc</span><span class="role q-ins">IP</span></span></span><span class="addz" aria-hidden="true">+ add</span></div>
+data-pflag 2 × <button class="mbtn red" data-pflag="1.0" title="Red box — flag for the next scheduler">■</button>
+     <button class="mbtn red" data-pflag="1.1" title="Red box — flag for the next scheduler">■</button>
+data-lac 8 × <button class="mbtn add" data-lac="1.0.0" title="Add another aircraft to this formation">+</button>
+     <button class="mbtn add" data-lac="1.0.0" title="Add another aircraft to this formation">+</button>
+     <button class="mbtn add" data-lac="1.0.1" title="Add another aircraft to this formation">+</button>
+data-inpedit 5 × <button class="sanscard" data-inpedit="imriimclhtnkm3v" title="Edit this input — times, type, remarks or delete"><span class="sanscard-top"><span class="puck r sm san" tabindex="0" data-person="bullet" title="Zulu · OCU (ab-initio) · SANS"><span class="nm">Zulu</span><span class="role q-ocu">O</span></span><span class="sanscard-
+     <button class="sanscard" data-inpedit="imriimclhpsyrnn" title="Edit this input — times, type, remarks or delete"><span class="sanscard-top"><span class="puck sm san" tabindex="0" data-person="romeo" title="Rebel · B · 2-ship FL · SANS"><span class="nm">Rebel</span><span class="role q-b">B</span></span><span class="sanscard-l">F<
+     <button class="sbi-ty inpty ty-lv inpedit" data-inpedit="imriimclhlk5pby" title="Edit this input — times, type, remarks or delete">LL</button>
+data-lflag 8 × <button class="mbtn red" data-lflag="1.0.0.0" title="Red box — flag this for the next scheduler">■</button>
+     <button class="mbtn red" data-lflag="1.0.0.1" title="Red box — flag this for the next scheduler">■</button>
+     <button class="mbtn red" data-lflag="1.0.1.0" title="Red box — flag this for the next scheduler">■</button>
+data-ndel 1 × <button class="mbtn del" data-ndel="1.0" title="Remove this note">✕</button>
+   kinds done · Blade planned
+taken off? Havoc
+IP
++ ADD 
+window 
+Programme · MASS BRIEF Q · 4 | Blade put on
+Programme · MASS BRIEF Q · 4 | Remarks— → PROG REMARK Q
+Programme · MASS BRIEF Q · 4 | End0630 → 06:35
+Programme · MASS BRIEF Q · 4 | ItemMASS BRIEF → MASS BRIEF Q
+Duty notes · 2 | scheduler-only → public
+Duty notes · 2 | — → PUBLIC NOTE Q
+Wave · WAVE 5 | Label2nd wave → 5th wave
+Flying · VL BFM | #1 storesTPOD, 2 TKS → 2 TKS
+Flying · RUX BFMX · 7 | #1 stores2 TKS → 2 TKS, 2 GBU Q
+Flying · RUX BFMX · 7 | AreaEAST · SOUTH → WESTQ
+Flying · RUX BFMX · 7 | #2 remarksPRI LSR → JET REMARK Q
+Flying · RUX BFMX · 7 | Land11:05 → 11:15
+Flying · RUX BFMX · 7 | Take-off09:40 → 09:45
+Flying · RUX BFMX · 7 | MissionBFM → BFMX
+Flying · RUX BFMX · 7 | CallsignRU → RUX
+Wave · WAVE 1 | In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 07:05H: RU IN TIME Q
+Programme notes | — → SECRET SCHEDULER NOTE
+Day note | ORDERS: FLYING ORDERS SECTION 3 → ORDERS Q
+Ground · FLY W EXT Q · 3 | Remarks— → GROUND REMARK Q
+Ground · FLY W EXT Q · 3 | Start0845 → 08:50
+Ground · FLY W EXT Q · 3 | ItemFLY W EXT SQN → FLY W EXT Q
+Sim · OFT SIMS (EXT SQN) | Remarks— → SIM REMARK Q
+Sim · AMT BOX Q · 2 | Start1430 → 14:35
+Sim · AMT BOX Q · 2 | LabelBOX → BOX Q
+Duty · OPS-O | Remarks— → DUTY REMARK Q
+Duty · SXO Q · 2 | Start0500 → 05:10
+Duty · SXO Q · 2 | RoleSXO → SXO Q
+dragged to the crew list: + ADD Havoc removed
+line CX DUE WX
+duty CX DUE MX
+   hunter changes "Dental" (14 Jul): {"rmk":"INPUT REMARK Q"} → saved · note: Input updated
+sim CX DUE SIM U/S
+ground CX DUE CREW
+programme CX DUE NO ROOM
+ ["Programme · MASS BRIEF Q · 4 | Blade put on","Programme · MASS BRIEF Q · 4 | Remarks— → PROG REMARK Q","Programme · MASS BRIEF Q · 4 | End0630 → 06:35","Programme · MASS BRIEF Q · 4 | ItemMASS BRIEF → MASS BRIEF Q","Duty notes · 2 | scheduler-only → public","Duty notes · 2 | — → PUBLIC NOTE Q"]
+input CX DUE MOVED
+restored line Restored
+restored duty Restored
+restored sim Restored
+restored ground Restored
+restored programme Restored
+restored input Restored
+   saber publishes Wed: ORIG · note Wednesday published and approved
+   no box ap:2.1.prog
+   no box ap:2.1.end
+   no box ap:2.1.rmks
+## desktop, Saber, draft Tuesday, every kind
+
+   saber publishes Tue: ORIG · note Tuesday published and approved
+   [0] Programme · MASS BRIEF Q · 4 | Blade put on → day 1 "BladeIP" <seat> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view UNDER the window · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.fchip on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-l fresh"}] [d-saber-k-00]
+## phone, Ranger, draft Tuesday, every kind
+   [1] Programme · MASS BRIEF Q · 4 | Remarks— → PROG REMARK Q → day 1 "PROG REMARK Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view UNDER the window [d-saber-k-01]
+   [2] Programme · MASS BRIEF Q · 4 | End0630 → 06:35 → day 1 "06:35" <t> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view [d-saber-k-02]
+
+   [3] Programme · MASS BRIEF Q · 4 | ItemMASS BRIEF → MASS BRIEF Q → day 1 "MASS BRIEF Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view [d-saber-k-03]
+   [0] Programme · MASS BRIEF Q · 4 | Blade put on → day 1 "BladeIP" <seat> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.fchip on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-00]
+   [4] Duty notes · 2 | scheduler-only → public → day 1 "PUBLIC NOTE Q" <blknote> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view UNDER the window [d-saber-k-04]
+   [1] Programme · MASS BRIEF Q · 4 | Remarks— → PROG REMARK Q → day 1 "PROG REMARK Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-01]
+   [5] Duty notes · 2 | — → PUBLIC NOTE Q → day 1 "PUBLIC NOTE Q" <blknote> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view UNDER the window [d-saber-k-05]
+   [2] Programme · MASS BRIEF Q · 4 | End0630 → 06:35 → day 1 "06:35" <t> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-02]
+   [6] Wave · WAVE 5 | Label2nd wave → 5th wave → day 1 "WAVE 5" <ntx> row "WAVE 5 Traffic12:00H: SECOND WAVE VL IN TIME + WX/NOTAMS11:40H: SECOND WAVE RU IN TIME + WX/NOTAMSCSMSNRBTOLDFCP / RCPRMKS VLSAT 1" in view [d-saber-k-06]
+   [3] Programme · MASS BRIEF Q · 4 | ItemMASS BRIEF → MASS BRIEF Q → day 1 "MASS BRIEF Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-03]
+   [7] Flying · VL BFM | #1 storesTPOD, 2 TKS → 2 TKS → day 1 "1B: BFM-32 TKS" <rmkcell r1> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-32 TKSROutlawCHexC 2A: BFM-62 TKSAREAEAST · SOUTH0840-1005" in view UNDER the window · PAGE CHANGED an></div>
+              <div class="rmkcell r1" style="--gr:1"><span class="ntx">1B: BFM-3</span><span class="stores"><span class="stchip on ⇒ an></div>
+              <div class="rmkcell r1" style="-- [d-saber-k-07]
+   [8] Flying · RUX BFMX · 7 | #1 stores2 TKS → 2 TKS, 2 GBU Q → day 1 "1A: NO AAR2 TKS◈ 2 GBU Q" <rmkcell r1> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view UNDER the window · PAGE CHANGED an></div>
+              <div class="rmkcell r1" style="--gr:1"><span class="ntx">1A: NO AAR</span><span class="stores"><span class="stchip o ⇒ an></div>
+              <div class="rmkcell r1" style="-- [d-saber-k-08]
+   [4] Duty notes · 2 | scheduler-only → public → day 1 "PUBLIC NOTE Q" <blknote> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-04]
+   kinds done · Blade planned
+   [9] Flying · RUX BFMX · 7 | AreaEAST · SOUTH → WESTQ → day 1 "WESTQ" <areacell> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view [d-saber-k-09]
+   [5] Duty notes · 2 | — → PUBLIC NOTE Q → day 1 "PUBLIC NOTE Q" <blknote> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-05]
+   [10] Flying · RUX BFMX · 7 | #2 remarksPRI LSR → JET REMARK Q → day 1 "JET REMARK Q" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view UNDER the window [d-saber-k-10]
+   [6] Wave · WAVE 5 | Label2nd wave → 5th wave → day 1 "WAVE 5" <ntx> row "WAVE 5 Traffic12:00H: SECOND WAVE VL IN TIME + WX/NOTAMS11:40H: SECOND WAVE RU IN TIME + WX/NOTAMSCSMSNRBTOLDFCP / RCPRMKS VLSAT 1" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-06]
+   [11] Flying · RUX BFMX · 7 | Land11:05 → 11:15 → day 1 "11:15" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view [d-saber-k-11]
+   [7] Flying · VL BFM | #1 storesTPOD, 2 TKS → 2 TKS → day 1 "1B: BFM-32 TKS" <rmkcell r1> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-32 TKSROutlawCHexC 2A: BFM-62 TKSAREAEAST · SOUTH0840-1005" in view · PAGE CHANGED an></div>
+              <div class="rmkcell r1" style="--gr:1"><span class="ntx">1B: BFM-3</span><span class="stores"><span class="stchip on ⇒ an></div>
+              <div class="rmkcell r1" style="-- · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-07]
+   [12] Flying · RUX BFMX · 7 | Take-off09:40 → 09:45 → day 1 "09:45" <tox> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view [d-saber-k-12]
+   [8] Flying · RUX BFMX · 7 | #1 stores2 TKS → 2 TKS, 2 GBU Q → day 1 "1A: NO AAR2 TKS◈ 2 GBU Q" <rmkcell r1> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view · PAGE CHANGED an></div>
+              <div class="rmkcell r1" style="--gr:1"><span class="ntx">1A: NO AAR</span><span class="stores"><span class="stchip o ⇒ an></div>
+              <div class="rmkcell r1" style="-- · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-08]
+   [13] Flying · RUX BFMX · 7 | MissionBFM → BFMX → day 1 "BFMX" <> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view [d-saber-k-13]
+   [14] Flying · RUX BFMX · 7 | CallsignRU → RUX → day 1 "RUX" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view [d-saber-k-14]
+   [9] Flying · RUX BFMX · 7 | AreaEAST · SOUTH → WESTQ → day 1 "WESTQ" <areacell> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-09]
+   [15] Wave · WAVE 1 | In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 07:05H: RU IN TIME Q → day 1 "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME Q" <intimes> row "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME Q" in view UNDER the window [d-saber-k-15]
+   [10] Flying · RUX BFMX · 7 | #2 remarksPRI LSR → JET REMARK Q → day 1 "JET REMARK Q" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-10]
+   [16] Programme notes | — → SECRET SCHEDULER NOTE → nothing lit · note "That detail is not shown on this page" [d-saber-k-16]
+   [11] Flying · RUX BFMX · 7 | Land11:05 → 11:15 → day 1 "11:15" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-11]
+   [17] Day note | ORDERS: FLYING ORDERS SECTION 3 → ORDERS Q → day 1 "ORDERS Q" <ah-note> row "Common ProgrammeORDERS QNameStartEndPeopleRmksSODB05:4506:00MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view UNDER the window · note "That detail is not shown on this page" [d-saber-k-17]
+   [12] Flying · RUX BFMX · 7 | Take-off09:40 → 09:45 → day 1 "09:45" <tox> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-12]
+   [18] Ground · FLY W EXT Q · 3 | Remarks— → GROUND REMARK Q → day 1 "GROUND REMARK Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view UNDER the window [d-saber-k-18]
+   [13] Flying · RUX BFMX · 7 | MissionBFM → BFMX → day 1 "BFMX" <> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-13]
+   [19] Ground · FLY W EXT Q · 3 | Start0845 → 08:50 → day 1 "08:50" <t t-s> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view [d-saber-k-19]
+   [20] Ground · FLY W EXT Q · 3 | ItemFLY W EXT SQN → FLY W EXT Q → day 1 "FLY W EXT Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view [d-saber-k-20]
+   [14] Flying · RUX BFMX · 7 | CallsignRU → RUX → day 1 "RUX" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 GBU QGambitCDashC JET REMARK Q2 TKSAREAWESTQ0945-1115" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-14]
+   [21] Sim · OFT SIMS (EXT SQN) | Remarks— → SIM REMARK Q → day 1 "SIM REMARK Q" <ntx> row "SIMS (EXT SQN)12:0013:30EXT SQNSIM REMARK Q" in view UNDER the window [d-saber-k-21]
+   [15] Wave · WAVE 1 | In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 07:05H: RU IN TIME Q → day 1 "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME Q" <intimes> row "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-15]
+   [22] Sim · AMT BOX Q · 2 | Start1430 → 14:35 → day 1 "14:35" <t t-s> row "SimsNameStartEndPeopleRmksAMTBRIEF14:00BOX Q14:3515:30DEBRIEF15:30OFTEP-509:3011:00TalismanOEchoIWSIMS (EXT SQN)12:0013:30EXT SQNS" in view [d-saber-k-22]
+   [16] Programme notes | — → SECRET SCHEDULER NOTE → nothing lit · note "That detail is not shown on this page" · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-16]
+   [23] Sim · AMT BOX Q · 2 | LabelBOX → BOX Q → day 1 "BOX Q" <ntx> row "SimsNameStartEndPeopleRmksAMTBRIEF14:00BOX Q14:3515:30DEBRIEF15:30OFTEP-509:3011:00TalismanOEchoIWSIMS (EXT SQN)12:0013:30EXT SQNS" in view [d-saber-k-23]
+   [17] Day note | ORDERS: FLYING ORDERS SECTION 3 → ORDERS Q → day 1 "ORDERS Q" <ah-note> row "Common ProgrammeORDERS QNameStartEndPeopleRmksSODB05:4506:00MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view · note "That detail is not shown on this page" · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-17]
+   [24] Duty · OPS-O | Remarks— → DUTY REMARK Q → day 1 "DUTY REMARK Q" <ntx> row "OPS-O05:0012:00LStaticIWDUTY REMARK Q" in view UNDER the window [d-saber-k-24]
+   [18] Ground · FLY W EXT Q · 3 | Remarks— → GROUND REMARK Q → day 1 "GROUND REMARK Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-18]
+   [25] Duty · SXO Q · 2 | Start0500 → 05:10 → day 1 "05:10" <t t-s> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view [d-saber-k-25]
+   [26] Duty · SXO Q · 2 | RoleSXO → SXO Q → day 1 "SXO Q" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view [d-saber-k-26]
+   [19] Ground · FLY W EXT Q · 3 | Start0845 → 08:50 → day 1 "08:50" <t t-s> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-19]
+   [27] Input · Saint · Appointment | Appointment 14 Jul · remarks Dental appt → INPUT REMARK Q → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEINPUT REMARK Q" in view UNDER the window [d-saber-k-27]
+   [20] Ground · FLY W EXT Q · 3 | ItemFLY W EXT SQN → FLY W EXT Q → day 1 "FLY W EXT Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-20]
+   [28] Duty · SDO | Havoc taken off → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view · note "That seat is empty now" [d-saber-k-28]
+   [21] Sim · OFT SIMS (EXT SQN) | Remarks— → SIM REMARK Q → day 1 "SIM REMARK Q" <ntx> row "SIMS (EXT SQN)12:0013:30EXT SQNSIM REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-21]
+   [22] Sim · AMT BOX Q · 2 | Start1430 → 14:35 → day 1 "14:35" <t t-s> row "SimsNameStartEndPeopleRmksAMTBRIEF14:00BOX Q14:3515:30DEBRIEF15:30OFTEP-509:3011:00TalismanOEchoIWSIMS (EXT SQN)12:0013:30EXT SQNS" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-22]
+   [23] Sim · AMT BOX Q · 2 | LabelBOX → BOX Q → day 1 "BOX Q" <ntx> row "SimsNameStartEndPeopleRmksAMTBRIEF14:00BOX Q14:3515:30DEBRIEF15:30OFTEP-509:3011:00TalismanOEchoIWSIMS (EXT SQN)12:0013:30EXT SQNS" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-23]
+   [24] Duty · OPS-O | Remarks— → DUTY REMARK Q → day 1 "DUTY REMARK Q" <ntx> row "OPS-O05:0012:00LStaticIWDUTY REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-24]
+   [25] Duty · SXO Q · 2 | Start0500 → 05:10 → day 1 "05:10" <t t-s> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-25]
+   [26] Duty · SXO Q · 2 | RoleSXO → SXO Q → day 1 "SXO Q" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-26]
+   [27] Input · Saint · Appointment | Appointment 14 Jul · remarks Dental appt → INPUT REMARK Q → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEINPUT REMARK Q" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-27]
+   [28] Duty · SDO | Havoc taken off → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:1012:00CinchIPOPS-O05:0012:00LStaticIWDUTY REMARK Q2nd waveSDO12:0017:00C" in view · note "That seat is empty now" · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-k-28]
+## desktop, Saber, draft Tuesday, cancelled
+## phone, Ranger, draft Tuesday, cancelled
+
+
+   [0] Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED → day 1 "SaintB" <seat> row "CX DUE MOVEDAPPOINTMENT14:0016:00SaintBLATEDental appt" in view UNDER the window · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.fchip on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-l fresh"}] [d-saber-cx-00]
+   saber publishes Tue: ORIG · note Tuesday published and approved
+   [0] Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED → day 1 "SaintB" <seat> row "CX DUE MOVEDAPPOINTMENT14:0016:00SaintBLATEDental appt" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.fchip on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-cx-00]
+## desktop, Saber, EDIT SCHEDULE, draft Tuesday, for comparison
+   [1] Programme · SODB | CX DUE NO ROOM → day 1 "SODB" <ntx> row "CX DUE NO ROOMSODB05:4506:00" in view [d-saber-cx-01]
+   [1] Programme · SODB | CX DUE NO ROOM → day 1 "SODB" <ntx> row "CX DUE NO ROOMSODB05:4506:00" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-cx-01]
+   [0] Programme · MASS BRIEF Q · 4 | Blade put on → "BladeIP" in view 825,392,74,15 UNDER the window 
+   [2] Ground · OPS BRIEFER / EP SUP | CX DUE CREW → day 1 "OPS BRIEFER / EP SUP" <ntx> row "CX DUE CREWOPS BRIEFER / EP SUP" in view [d-saber-cx-02]
+   [2] Ground · OPS BRIEFER / EP SUP | CX DUE CREW → day 1 "OPS BRIEFER / EP SUP" <ntx> row "CX DUE CREWOPS BRIEFER / EP SUP" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-cx-02]
+   [3] Sim · OFT EP-5 | CX DUE SIM U/S → day 1 "EP-5" <ntx> row "CX DUE SIM U/SEP-509:3011:00TalismanOEchoIW" in view [d-saber-cx-03]
+   [1] Programme · MASS BRIEF Q · 4 | Remarks— → PROG REMARK Q → "PROG REMARK Q" in view 427,394,123,12 
+   [4] Duty notes · 2 | scheduler-only → public → "PUBLIC NOTE Q" in view 46,386,509,28 
+   [3] Sim · OFT EP-5 | CX DUE SIM U/S → day 1 "EP-5" <ntx> row "CX DUE SIM U/SEP-509:3011:00TalismanOEchoIW" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-cx-03]
+   [4] Duty · SDO | CX DUE MX → day 1 "SDO" <ntx> row "CX DUE MXSDO05:3012:00HavocIP" in view [d-saber-cx-04]
+   [7] Flying · VL BFM | #1 storesTPOD, 2 TKS → 2 TKS → "2 TKS" in view 381,392,35,15 
+   [5] Flying · VL BFM | #1CX DUE WX → day 1 "1B: BFM-3" <ntx> row "CX DUE WX1B: BFM-3TPOD2 TKS" in view UNDER the window [d-saber-cx-05]
+   [4] Duty · SDO | CX DUE MX → day 1 "SDO" <ntx> row "CX DUE MXSDO05:3012:00HavocIP" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-cx-04]
+## desktop, Saber, draft Tuesday, restored
+   [10] Flying · RUX BFMX · 7 | #2 remarksPRI LSR → JET REMARK Q → "JET REMARK Q" in view 377,393,177,13 
+
+   [5] Flying · VL BFM | #1CX DUE WX → day 1 "1B: BFM-3" <ntx> row "CX DUE WX1B: BFM-3TPOD2 TKS" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-cx-05]
+   [15] Wave · WAVE 1 | In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 07:05H: RU IN TIME Q → "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS✕07:05H: RU IN TIME Q✕" in view 34,379,526,43 
+## phone, Ranger, draft Tuesday, restored
+   [0] Input · Saint · Appointment · 2 | Appointment 14 Jul · CX cancelled — MOVED → not cancelled → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEDental appt" in view UNDER the window · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.fchip on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-l"}] [d-saber-rs-00]
+
+   [18] Ground · FLY W EXT Q · 3 | Remarks— → GROUND REMARK Q → "GROUND REMARK Q" in view 427,393,128,14 
+   [1] Input · Saint · Appointment · 2 | Appointment 14 Jul · CX not cancelled → cancelled — MOVED → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEDental appt" in view UNDER the window [d-saber-rs-01]
+   [21] Sim · OFT SIMS (EXT SQN) | Remarks— → SIM REMARK Q → "SIM REMARK Q" in view 427,393,128,14 
+   [0] Input · Saint · Appointment · 2 | Appointment 14 Jul · CX cancelled — MOVED → not cancelled → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEDental appt" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.fchip on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-00]
+   [2] Programme · SODB · 2 | Restored → day 1 "SODB" <ntx> row "Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksSODB05:4506:00MASS BRIEF06:0006:30" in view [d-saber-rs-02]
+   kinds done · Blade planned
+   [1] Input · Saint · Appointment · 2 | Appointment 14 Jul · CX not cancelled → cancelled — MOVED → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEDental appt" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-01]
+   [3] Programme · SODB · 2 | CX DUE NO ROOM → day 1 "SODB" <ntx> row "Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksSODB05:4506:00MASS BRIEF06:0006:30" in view [d-saber-rs-03]
+   [2] Programme · SODB · 2 | Restored → day 1 "SODB" <ntx> row "Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksSODB05:4506:00MASS BRIEF06:0006:30" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-02]
+   [4] Ground · OPS BRIEFER / EP SUP · 2 | Restored → day 1 "OPS BRIEFER / EP SUP" <ntx> row "OPS BRIEFER / EP SUP05:0006:00ReaperIR" in view [d-saber-rs-04]
+   [5] Ground · OPS BRIEFER / EP SUP · 2 | CX DUE CREW → day 1 "OPS BRIEFER / EP SUP" <ntx> row "OPS BRIEFER / EP SUP05:0006:00ReaperIR" in view [d-saber-rs-05]
+   [3] Programme · SODB · 2 | CX DUE NO ROOM → day 1 "SODB" <ntx> row "Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksSODB05:4506:00MASS BRIEF06:0006:30" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-03]
+   [6] Sim · OFT EP-5 · 2 | Restored → day 1 "EP-5" <ntx> row "EP-509:3011:00TalismanOEchoIW" in view [d-saber-rs-06]
+   [4] Ground · OPS BRIEFER / EP SUP · 2 | Restored → day 1 "OPS BRIEFER / EP SUP" <ntx> row "OPS BRIEFER / EP SUP05:0006:00ReaperIR" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-04]
+   [7] Sim · OFT EP-5 · 2 | CX DUE SIM U/S → day 1 "EP-5" <ntx> row "EP-509:3011:00TalismanOEchoIW" in view [d-saber-rs-07]
+   [5] Ground · OPS BRIEFER / EP SUP · 2 | CX DUE CREW → day 1 "OPS BRIEFER / EP SUP" <ntx> row "OPS BRIEFER / EP SUP05:0006:00ReaperIR" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-05]
+   [8] Duty · SDO · 2 | Restored → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO05:0012:00CinchIPOPS-O05:0012:00LStaticIW2nd waveSDO12:0017:00CometIPSX" in view [d-saber-rs-08]
+   [6] Sim · OFT EP-5 · 2 | Restored → day 1 "EP-5" <ntx> row "EP-509:3011:00TalismanOEchoIW" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-06]
+   [9] Duty · SDO · 2 | CX DUE MX → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO05:0012:00CinchIPOPS-O05:0012:00LStaticIW2nd waveSDO12:0017:00CometIPSX" in view [d-saber-rs-09]
+   [7] Sim · OFT EP-5 · 2 | CX DUE SIM U/S → day 1 "EP-5" <ntx> row "EP-509:3011:00TalismanOEchoIW" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-07]
+   [10] Flying · VL BFM · 2 | #1Restored → day 1 "1B: BFM-3" <ntx> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-3TPOD2 TKSROutlawCHexC 2A: BFM-62 TKSAREAEAST · SOUTH0840-1005" in view UNDER the window [d-saber-rs-10]
+states made
+   [11] Flying · VL BFM · 2 | #1CX DUE WX → day 1 "1B: BFM-3" <ntx> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-3TPOD2 TKSROutlawCHexC 2A: BFM-62 TKSAREAEAST · SOUTH0840-1005" in view UNDER the window [d-saber-rs-11]
+   [8] Duty · SDO · 2 | Restored → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO05:0012:00CinchIPOPS-O05:0012:00LStaticIW2nd waveSDO12:0017:00CometIPSX" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-08]
+   [9] Duty · SDO · 2 | CX DUE MX → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO05:0012:00CinchIPOPS-O05:0012:00LStaticIW2nd waveSDO12:0017:00CometIPSX" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-09]
+   [10] Flying · VL BFM · 2 | #1Restored → day 1 "1B: BFM-3" <ntx> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-3TPOD2 TKSROutlawCHexC 2A: BFM-62 TKSAREAEAST · SOUTH0840-1005" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-10]
+   [11] Flying · VL BFM · 2 | #1CX DUE WX → day 1 "1B: BFM-3" <ntx> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-3TPOD2 TKSROutlawCHexC 2A: BFM-62 TKSAREAEAST · SOUTH0840-1005" in view · EDIT [{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.win-tab on"},{"boxes":7,"drag":0,"bub":0,"focus":"BUTTON.cw-barbtn"}] [p-ranger-rs-11]
+## desktop, Ranger, published Tuesday, every kind waiting
+v f2 v1 
+heading before Tuesday Jul 14 ORIG 4 X 4 Original — as issued Working draft — not issued i
+## desktop, ranger, published Tuesday, cancelled
+
+   [0] Programme · MASS BRIEF Q · 4 | Blade put on → day 1 "BladeIP, changed, waiting to go out as AL1" <seat> row "BladeIP, changed, waiting to go out as AL1" in view UNDER the window · note "Showing the working draft — the change is on it" · PAGE CHANGED ></span></div></div></div></section><section class="day  dok issued" data-day="1">
+      <div class="day-head"><span class="dow di-open" dat ⇒ ></span></div></div></div></section><section class="day   [d-ranger-pk-00]
+heading after the first press Tuesday Jul 14 ORIG 4 X 4 Original — as issued Working draft — not issued i
+   [0] Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED → day 1 "SaintB" <seat> row "CX DUE MOVEDAPPOINTMENT14:0016:00SaintBLATEDental appt" in view UNDER the window · note "Showing the working draft — the change is on it" · PAGE CHANGED ></span></div></div></div></section><section class="day  dok issued" data-day="1">
+      <div class="day-head"><span class="dow di-open" dat ⇒ ></span></div></div></div></section><section class="day   [d-ranger-pcx-00]
+   [1] Programme · MASS BRIEF Q · 4 | Remarks— → PROG REMARK Q → day 1 "PROG REMARK Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIP, changed, waiting to go out as" in view UNDER the window · note "Showing the working draft — the change is on it" [d-ranger-pk-01]
+   [1] Programme · SODB | CX DUE NO ROOM → day 1 "SODB" <ntx> row "CX DUE NO ROOMSODB05:4506:00" in view · note "Showing the working draft — the change is on it" [d-ranger-pcx-01]
+   [2] Programme · MASS BRIEF Q · 4 | End0630 → 06:35 → day 1 "06:35" <t> row "MASS BRIEF Q06:0006:35BladeIP, changed, waiting to go out as" in view [d-ranger-pk-02]
+## Edit Schedule, cx, dots on: ["data-txt=ap:1.0.prog \"SODB\"","data-txt=fr:1.0.0.0 \"1B: BFM-3\"","data-txt=dr:1.0.0.role \"SDO\"","data-txt=sr:1.oft.0.label \"EP-5\"","data-txt=gr:1.0.prog \"OPS BRIEFER / EP SUP\""]
+## phone, Saber, published Tuesday, every kind waiting
+   data-txt=ap:1.0.prog "SODB" → card "PROGRAMME · SODB / CX DUE NO ROOM / Hunter · 13/7 09:00" [h-edit-cx-0.png]
+   [2] Ground · OPS BRIEFER / EP SUP | CX DUE CREW → day 1 "OPS BRIEFER / EP SUP" <ntx> row "CX DUE CREWOPS BRIEFER / EP SUP" in view [d-ranger-pcx-02]
+   data-txt=fr:1.0.0.0 "1B: BFM-3" → card "" [h-edit-cx-1.png]
+   [3] Programme · MASS BRIEF Q · 4 | ItemMASS BRIEF → MASS BRIEF Q → day 1 "MASS BRIEF Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIP, changed, waiting to go out as" in view [d-ranger-pk-03]
+
+   data-txt=dr:1.0.0.role "SDO" → card "DUTY · SDO / CX DUE MX / Hunter · 13/7 09:00" [h-edit-cx-2.png]
+   [3] Sim · OFT EP-5 | CX DUE SIM U/S → day 1 "EP-5" <ntx> row "CX DUE SIM U/SEP-509:3011:00TalismanOEchoIW" in view [d-ranger-pcx-03]
+   data-txt=sr:1.oft.0.label "EP-5" → card "SIM · OFT EP-5 / CX DUE SIM U/S / Hunter · 13/7 09:00" [h-edit-cx-3.png]
+   [4] Duty notes · 2 | scheduler-only → public → day 1 "PUBLIC NOTE Q" <blknote> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO " in view UNDER the window [d-ranger-pk-04]
+   data-txt=gr:1.0.prog "OPS BRIEFER / EP SUP" → card "GROUND · OPS BRIEFER / EP SUP / CX DUE CREW / Hunter · 13/7 09:00" [h-edit-cx-4.png]
+   [0] Programme · MASS BRIEF Q · 4 | Blade put on → day 1 "BladeIP, changed, waiting to go out as AL1" <seat> row "BladeIP, changed, waiting to go out as AL1" in view · note "Showing the working draft — the change is on it" · PAGE CHANGED ></span></div></div></div></section><section class="day  dok issued" data-day="1">
+      <div class="day-head"><span class="dow di-open" dat ⇒ ></span></div></div></div></section><section class="day   [p-saber-pk-00]
+   [4] The day · 5 | Published — the Original (no button) → nothing lit [d-ranger-pcx-04]
+   [5] Duty notes · 2 | — → PUBLIC NOTE Q → day 1 "PUBLIC NOTE Q" <blknote> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO " in view UNDER the window [d-ranger-pk-05]
+## Board, cx, dots on: ["data-bfld=ap:1.0.prog \"SODB\"","data-bfld=fr:1.0.0.0 \"1B: BFM-3\"","data-bfld=dr:1.0.0.role \"SDO\"","data-bfld=sr:1.oft.0.label \"EP-5\"","data-bfld=gr:1.0.prog \"OPS BRIEFER / EP SUP\""]
+   data-bfld=ap:1.0.prog "SODB" → card "PROGRAMME · SODB / CX DUE NO ROOM / Hunter · 13/7 09:00" [h-board-cx-0.png]
+   [5] The day · 5 | Signed · APPROVED BY · Piston (no button) → nothing lit [d-ranger-pcx-05]
+   [1] Programme · MASS BRIEF Q · 4 | Remarks— → PROG REMARK Q → day 1 "PROG REMARK Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIP, changed, waiting to go out as" in view [p-saber-pk-01]
+   data-bfld=fr:1.0.0.0 "1B: BFM-3" → card "VL BFM · #1 / CX DUE WX / Hunter · 13/7 09:00" [h-board-cx-1.png]
+   [6] Wave · WAVE 5 | Label2nd wave → 5th wave → day 1 "WAVE 5" <ntx> row "WAVE 5 Traffic12:00H: SECOND WAVE VL IN TIME + WX/NOTAMS11:4" in view [d-ranger-pk-06]
+   data-bfld=dr:1.0.0.role "SDO" → card "DUTY · SDO / CX DUE MX / Hunter · 13/7 09:00" [h-board-cx-2.png]
+   [6] The day · 5 | Signed · PLANNED BY · Saber (no button) → nothing lit [d-ranger-pcx-06]
+   data-bfld=sr:1.oft.0.label "EP-5" → card "SIM · OFT EP-5 / CX DUE SIM U/S / Hunter · 13/7 09:00" [h-board-cx-3.png]
+   [2] Programme · MASS BRIEF Q · 4 | End0630 → 06:35 → day 1 "06:35" <t> row "MASS BRIEF Q06:0006:35BladeIP, changed, waiting to go out as" in view [p-saber-pk-02]
+   [7] Flying · VL BFM | #1 storesTPOD, 2 TKS → 2 TKS → day 1 "1B: BFM-32 TKS" <rmkcell r1> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-32 TKSROutlaw" in view UNDER the window [d-ranger-pk-07]
+   data-bfld=gr:1.0.prog "OPS BRIEFER / EP SUP" → card "GROUND · OPS BRIEFER / EP SUP / CX DUE CREW / Hunter · 13/7 09:00" [h-board-cx-4.png]
+   [7] The day · 5 | Signed · SKED CK · Ranger (no button) → nothing lit [d-ranger-pcx-07]
+   [8] Flying · RUX BFMX · 7 | #1 stores2 TKS → 2 TKS, 2 GBU Q → day 1 "1A: NO AAR2 TKS◈ 2 GBU Q" <rmkcell r1> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view UNDER the window [d-ranger-pk-08]
+   [3] Programme · MASS BRIEF Q · 4 | ItemMASS BRIEF → MASS BRIEF Q → day 1 "MASS BRIEF Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIP, changed, waiting to go out as" in view [p-saber-pk-03]
+   [8] The day · 5 | Signed · CUR CK · Torch (no button) → nothing lit [d-ranger-pcx-08]
+   [9] Flying · RUX BFMX · 7 | AreaEAST · SOUTH → WESTQ → day 1 "WESTQ" <areacell> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [d-ranger-pk-09]
+   [4] Duty notes · 2 | scheduler-only → public → day 1 "PUBLIC NOTE Q" <blknote> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO " in view [p-saber-pk-04]
+   [9] Duty · SDO | CX DUE MX → day 1 "SDO" <ntx> row "CX DUE MXSDO05:3012:00HavocIP" in view [d-ranger-pcx-09]
+   [10] Flying · RUX BFMX · 7 | #2 remarksPRI LSR → JET REMARK Q → day 1 "JET REMARK Q" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view UNDER the window [d-ranger-pk-10]
+   [10] Flying · VL BFM | #1CX DUE WX → day 1 "1B: BFM-3" <ntx> row "CX DUE WX1B: BFM-3TPOD2 TKS" in view UNDER the window [d-ranger-pcx-10]
+   [5] Duty notes · 2 | — → PUBLIC NOTE Q → day 1 "PUBLIC NOTE Q" <blknote> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO " in view [p-saber-pk-05]
+   [11] Flying · RUX BFMX · 7 | Land11:05 → 11:15 → day 1 "11:15" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [d-ranger-pk-11]
+## desktop, saber, published Tuesday, restored
+
+   [12] Flying · RUX BFMX · 7 | Take-off09:40 → 09:45 → day 1 "09:45" <tox> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [d-ranger-pk-12]
+   [6] Wave · WAVE 5 | Label2nd wave → 5th wave → day 1 "WAVE 5" <ntx> row "WAVE 5 Traffic12:00H: SECOND WAVE VL IN TIME + WX/NOTAMS11:4" in view [p-saber-pk-06]
+   [0] Input · Saint · Appointment · 2 | Appointment 14 Jul · CX cancelled — MOVED → not cancelled → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEDental appt" in view UNDER the window · note "Showing the working draft — the change is on it" · PAGE CHANGED ></span></div></div></div></section><section class="day  dok issued" data-day="1">
+      <div class="day-head"><span class="dow di-open" dat ⇒ ></span></div></div></div></section><section class="day   [d-saber-prs-00]
+   [13] Flying · RUX BFMX · 7 | MissionBFM → BFMX → day 1 "BFMX" <> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [d-ranger-pk-13]
+   [7] Flying · VL BFM | #1 storesTPOD, 2 TKS → 2 TKS → day 1 "1B: BFM-32 TKS" <rmkcell r1> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-32 TKSROutlaw" in view [p-saber-pk-07]
+   [1] Input · Saint · Appointment · 2 | Appointment 14 Jul · CX not cancelled → cancelled — MOVED → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEDental appt" in view UNDER the window · note "Showing the working draft — the change is on it" [d-saber-prs-01]
+   [14] Flying · RUX BFMX · 7 | CallsignRU → RUX → day 1 "RUX" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [d-ranger-pk-14]
+   [8] Flying · RUX BFMX · 7 | #1 stores2 TKS → 2 TKS, 2 GBU Q → day 1 "1A: NO AAR2 TKS◈ 2 GBU Q" <rmkcell r1> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [p-saber-pk-08]
+   [2] Programme · SODB · 2 | Restored → day 1 "SODB" <ntx> row "Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndP" in view [d-saber-prs-02]
+   [15] Wave · WAVE 1 | In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 07:05H: RU IN TIME Q → day 1 "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME Q" <intimes> row "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME " in view UNDER the window [d-ranger-pk-15]
+   [9] Flying · RUX BFMX · 7 | AreaEAST · SOUTH → WESTQ → day 1 "WESTQ" <areacell> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [p-saber-pk-09]
+   [3] Programme · SODB · 2 | CX DUE NO ROOM → day 1 "SODB" <ntx> row "Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndP" in view [d-saber-prs-03]
+   [16] Programme notes | — → SECRET SCHEDULER NOTE → nothing lit · note "That detail is not shown on this page" [d-ranger-pk-16]
+   [4] Ground · OPS BRIEFER / EP SUP · 2 | Restored → day 1 "OPS BRIEFER / EP SUP" <ntx> row "OPS BRIEFER / EP SUP05:0006:00ReaperIR" in view [d-saber-prs-04]
+   [17] Day note | ORDERS: FLYING ORDERS SECTION 3 → ORDERS Q → day 1 "ORDERS Q" <ah-note> row "Common ProgrammeORDERS QNameStartEndPeopleRmksSODB05:4506:00" in view UNDER the window · note "That detail is not shown on this page" [d-ranger-pk-17]
+   [10] Flying · RUX BFMX · 7 | #2 remarksPRI LSR → JET REMARK Q → day 1 "JET REMARK Q" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [p-saber-pk-10]
+   [5] Ground · OPS BRIEFER / EP SUP · 2 | CX DUE CREW → day 1 "OPS BRIEFER / EP SUP" <ntx> row "OPS BRIEFER / EP SUP05:0006:00ReaperIR" in view [d-saber-prs-05]
+   [18] Ground · FLY W EXT Q · 3 | Remarks— → GROUND REMARK Q → day 1 "GROUND REMARK Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view UNDER the window [d-ranger-pk-18]
+   [11] Flying · RUX BFMX · 7 | Land11:05 → 11:15 → day 1 "11:15" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [p-saber-pk-11]
+   [6] Sim · OFT EP-5 · 2 | Restored → day 1 "EP-5" <ntx> row "EP-509:3011:00TalismanOEchoIW" in view [d-saber-prs-06]
+   [19] Ground · FLY W EXT Q · 3 | Start0845 → 08:50 → day 1 "08:50" <t t-s> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view [d-ranger-pk-19]
+   [12] Flying · RUX BFMX · 7 | Take-off09:40 → 09:45 → day 1 "09:45" <tox> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [p-saber-pk-12]
+   [7] Sim · OFT EP-5 · 2 | CX DUE SIM U/S → day 1 "EP-5" <ntx> row "EP-509:3011:00TalismanOEchoIW" in view [d-saber-prs-07]
+   [20] Ground · FLY W EXT Q · 3 | ItemFLY W EXT SQN → FLY W EXT Q → day 1 "FLY W EXT Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view [d-ranger-pk-20]
+   [13] Flying · RUX BFMX · 7 | MissionBFM → BFMX → day 1 "BFMX" <> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [p-saber-pk-13]
+   [8] Duty · SDO · 2 | Restored → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO0" in view [d-saber-prs-08]
+   [21] Sim · OFT SIMS (EXT SQN) | Remarks— → SIM REMARK Q → day 1 "SIM REMARK Q" <ntx> row "SIMS (EXT SQN)12:0013:30EXT SQNSIM REMARK Q" in view UNDER the window [d-ranger-pk-21]
+   [9] Duty · SDO · 2 | CX DUE MX → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO0" in view [d-saber-prs-09]
+   [22] Sim · AMT BOX Q · 2 | Start1430 → 14:35 → day 1 "14:35" <t t-s> row "SimsNameStartEndPeopleRmksAMTBRIEF14:00BOX Q14:3515:30DEBRIE" in view [d-ranger-pk-22]
+   [14] Flying · RUX BFMX · 7 | CallsignRU → RUX → day 1 "RUX" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [p-saber-pk-14]
+   [10] Flying · VL BFM · 2 | #1Restored → day 1 "1B: BFM-3" <ntx> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-3TPOD2 TKSROu" in view UNDER the window [d-saber-prs-10]
+   [23] Sim · AMT BOX Q · 2 | LabelBOX → BOX Q → day 1 "BOX Q" <ntx> row "SimsNameStartEndPeopleRmksAMTBRIEF14:00BOX Q14:3515:30DEBRIE" in view [d-ranger-pk-23]
+   [15] Wave · WAVE 1 | In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 07:05H: RU IN TIME Q → day 1 "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME Q" <intimes> row "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME " in view [p-saber-pk-15]
+   [24] Duty · OPS-O | Remarks— → DUTY REMARK Q → day 1 "DUTY REMARK Q" <ntx> row "OPS-O05:0012:00LStaticIWDUTY REMARK Q" in view UNDER the window [d-ranger-pk-24]
+   [11] Flying · VL BFM · 2 | #1CX DUE WX → day 1 "1B: BFM-3" <ntx> row "VLBFM 06:20 08:4010:05WardenIPBasherIW 1B: BFM-3TPOD2 TKSROu" in view UNDER the window [d-saber-prs-11]
+   [16] Programme notes | — → SECRET SCHEDULER NOTE → nothing lit · note "That detail is not shown on this page" [p-saber-pk-16]
+   [12] The day · 5 | Published — the Original (no button) → nothing lit [d-saber-prs-12]
+   [25] Duty · SXO Q · 2 | Start0500 → 05:10 → day 1 "05:10" <t t-s> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO " in view [d-ranger-pk-25]
+   [17] Day note | ORDERS: FLYING ORDERS SECTION 3 → ORDERS Q → day 1 "ORDERS Q" <ah-note> row "Common ProgrammeORDERS QNameStartEndPeopleRmksSODB05:4506:00" in view [p-saber-pk-17]
+   [13] The day · 5 | Signed · APPROVED BY · Piston (no button) → nothing lit [d-saber-prs-13]
+   [26] Duty · SXO Q · 2 | RoleSXO → SXO Q → day 1 "SXO Q" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO " in view [d-ranger-pk-26]
+   [14] The day · 5 | Signed · PLANNED BY · Saber (no button) → nothing lit [d-saber-prs-14]
+   [27] The day · 5 | Published — the Original (no button) → nothing lit [d-ranger-pk-27]
+   [18] Ground · FLY W EXT Q · 3 | Remarks— → GROUND REMARK Q → day 1 "GROUND REMARK Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view [p-saber-pk-18]
+   [15] The day · 5 | Signed · SKED CK · Ranger (no button) → nothing lit [d-saber-prs-15]
+   [28] The day · 5 | Signed · APPROVED BY · Piston (no button) → nothing lit [d-ranger-pk-28]
+   [19] Ground · FLY W EXT Q · 3 | Start0845 → 08:50 → day 1 "08:50" <t t-s> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view [p-saber-pk-19]
+   [16] The day · 5 | Signed · CUR CK · Torch (no button) → nothing lit [d-saber-prs-16]
+   [29] The day · 5 | Signed · PLANNED BY · Saber (no button) → nothing lit [d-ranger-pk-29]
+   [20] Ground · FLY W EXT Q · 3 | ItemFLY W EXT SQN → FLY W EXT Q → day 1 "FLY W EXT Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view [p-saber-pk-20]
+   [30] The day · 5 | Signed · SKED CK · Ranger (no button) → nothing lit [d-ranger-pk-30]
+   [31] The day · 5 | Signed · CUR CK · Torch (no button) → nothing lit [d-ranger-pk-31]
+   [21] Sim · OFT SIMS (EXT SQN) | Remarks— → SIM REMARK Q → day 1 "SIM REMARK Q" <ntx> row "SIMS (EXT SQN)12:0013:30EXT SQNSIM REMARK Q" in view [p-saber-pk-21]
+   [22] Sim · AMT BOX Q · 2 | Start1430 → 14:35 → day 1 "14:35" <t t-s> row "SimsNameStartEndPeopleRmksAMTBRIEF14:00BOX Q14:3515:30DEBRIE" in view [p-saber-pk-22]
+   [23] Sim · AMT BOX Q · 2 | LabelBOX → BOX Q → day 1 "BOX Q" <ntx> row "SimsNameStartEndPeopleRmksAMTBRIEF14:00BOX Q14:3515:30DEBRIE" in view [p-saber-pk-23]
+   [24] Duty · OPS-O | Remarks— → DUTY REMARK Q → day 1 "DUTY REMARK Q" <ntx> row "OPS-O05:0012:00LStaticIWDUTY REMARK Q" in view [p-saber-pk-24]
+   [25] Duty · SXO Q · 2 | Start0500 → 05:10 → day 1 "05:10" <t t-s> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO " in view [p-saber-pk-25]
+   [26] Duty · SXO Q · 2 | RoleSXO → SXO Q → day 1 "SXO Q" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIPSXO " in view [p-saber-pk-26]
+   [27] The day · 5 | Published — the Original (no button) → nothing lit [p-saber-pk-27]
+   [28] The day · 5 | Signed · APPROVED BY · Piston (no button) → nothing lit [p-saber-pk-28]
+   [29] The day · 5 | Signed · PLANNED BY · Saber (no button) → nothing lit [p-saber-pk-29]
+   [30] The day · 5 | Signed · SKED CK · Ranger (no button) → nothing lit [p-saber-pk-30]
+   [31] The day · 5 | Signed · CUR CK · Torch (no button) → nothing lit [p-saber-pk-31]
+## phone, Saber, EDIT SCHEDULE, published Tuesday: the ring round a remark
+   PROG REMARK: 283,431,77,11  · cut by: rmk room left 0 right 0 top 1 foot 1 [p-edit-pk-prog]
+   JET REMARK: 298,431,64,11  · cut by: rmkcell room left 5 right 4 top 4 foot 30.4 ; go   room left 287 right 5 top 261.1 foot 50.5 [p-edit-pk-jet]
+## History card, Edit Schedule, cx
+   ap:1.0.prog at 614 → "PROGRAMME · SODB / CX DUE NO ROOM / Hunter · 13/7 09:00" [h2-edit-cx-ap10prog]
+   GROUND REMARK: 283,425,78,22  · cut by: rmk room left 0 right 0 top 1 foot 1 [p-edit-pk-ground]
+   fr:1.0.0.0 at 775 → "VL BFM · #1 / CX DUE WX / Hunter · 13/7 09:00" [h2-edit-cx-fr1000]
+   dr:1.0.0.role at 509 → "DUTY · SDO / CX DUE MX / Hunter · 13/7 09:00" [h2-edit-cx-dr100role]
+   sr:1.oft.0.label at 444 → "SIM · OFT EP-5 / CX DUE SIM U/S / Hunter · 13/7 09:00" [h2-edit-cx-sr1oft0label]
+   SIM REMARK: 281,431,80,11  · cut by: rmk room left 0 right 0 top 1 foot 1 [p-edit-pk-sim]
+   gr:1.0.prog at 444 → "GROUND · OPS BRIEFER / EP SUP / CX DUE CREW / Hunter · 13/7 09:00" [h2-edit-cx-gr10prog]
+## desktop, Ranger, the issued face up before each press; selector: ["Original — as issued*","Working draft — not issued"]
+## History card, Board, cx
+   DUTY REMARK: 281,431,80,11  · cut by: rmk room left 0 right 0 top 1 foot 1 [p-edit-pk-duty]
+   ap:1.0.prog → "PROGRAMME · SODB / CX DUE NO ROOM / Hunter · 13/7 09:00" [h2-board-cx-ap10prog]
+   fr:1.0.0.0 → "VL BFM · #1 / CX DUE WX / Hunter · 13/7 09:00" [h2-board-cx-fr1000]
+moved g FLY W EXT SQN 08:45 MEDICAL APPT 13:30 OPS BRIEFER / EP SUP 05:00 APPOINTMENT 14:00
+moved d SXO 05:00 OPS-O 05:00 SDO 05:30
+moved p MASS BRIEF 06:00 SODB 05:45
+moved w RU 09:40 RU 09:40 VL 08:40 VL 08:40
+moved s SIMS (EXT SQN) 12:00 EP-5 09:30
+   Blade put on: face Original — as issued → Working draft — not issued · "BladeIP, changed, waiting to go out as AL1" in view UNDER the window · note "Showing the working draft — the change is on it" [d-issued-bladeputon]
+   dr:1.0.0.role → "DUTY · SDO / CX DUE MX / Hunter · 13/7 09:00" [h2-board-cx-dr100role]
+   RU IN TIME Q: 14,415,352,43  · cut by: go   room left 3 right 1 top 34 foot 245.3 [p-edit-pk-ru]
+   sr:1.oft.0.label → "SIM · OFT EP-5 / CX DUE SIM U/S / Hunter · 13/7 09:00" [h2-board-cx-sr1oft0label]
+## desktop, Ranger, cancelled rows since moved
+   gr:1.0.prog → "GROUND · OPS BRIEFER / EP SUP / CX DUE CREW / Hunter · 13/7 09:00" [h2-board-cx-gr10prog]
+
+   PROG REMARK: face Original — as issued → Working draft — not issued · "PROG REMARK Q" in view UNDER the window · note "Showing the working draft — the change is on it" [d-issued-progremark]
+   [1] Programme · SODB | CX DUE NO ROOM → day 1 "SODB" <ntx> row "CX DUE NO ROOMSODB05:4506:00" in view [m-moved-01]
+   [2] Ground · OPS BRIEFER / EP SUP | CX DUE CREW → day 1 "OPS BRIEFER / EP SUP" <ntx> row "CX DUE CREWOPS BRIEFER / EP SUP" in view [m-moved-02]
+   BFMX: face Original — as issued → Working draft — not issued · "BFMX" in view · note "Showing the working draft — the change is on it" [d-issued-bfmx]
+   [3] Sim · OFT EP-5 | CX DUE SIM U/S → day 1 "EP-5" <ntx> row "CX DUE SIM U/SEP-509:3011:00TalismanOEchoIW" in view [m-moved-03]
+   [4] Duty · SDO | CX DUE MX → day 1 "SDO" <ntx> row "CX DUE MXSDO05:3012:00HavocIP" in view [m-moved-04]
+   WESTQ: face Original — as issued → Working draft — not issued · "WESTQ" in view · note "Showing the working draft — the change is on it" [d-issued-westq]
+   [5] Flying · VL BFM | #1CX DUE WX → day 1 "1B: BFM-3" <ntx> row "CX DUE WX1B: BFM-3TPOD2 TKS" in view UNDER the window [m-moved-05]
+   RU IN TIME Q: face Original — as issued → Working draft — not issued · "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME Q" in view UNDER the window · note "Showing the working draft — the change is on it" [d-issued-ruintimeq]
+Sort all: 
+sorted g FLY W EXT SQN 08:45 MEDICAL APPT 13:30 OPS BRIEFER / EP SUP 05:00 APPOINTMENT 14:00
+sorted d SXO 05:00 OPS-O 05:00 SDO 05:30
+sorted p MASS BRIEF 06:00 SODB 05:45
+sorted w RU 09:40 RU 09:40 VL 08:40 VL 08:40
+sorted s SIMS (EXT SQN) 12:00 EP-5 09:30
+   5th wave: face Original — as issued → Working draft — not issued · "WAVE 5" in view · note "Showing the working draft — the change is on it" [d-issued-thwave]
+   → public: face Original — as issued → Working draft — not issued · "PUBLIC NOTE Q" in view UNDER the window · note "Showing the working draft — the change is on it" [d-issued-public]
+   SECRET: face Original — as issued → Working draft — not issued · nothing lit · note "That detail is not shown on this page" [d-issued-secret]
+   JET REMARK: face Original — as issued → Working draft — not issued · "JET REMARK Q" in view UNDER the window · note "Showing the working draft — the change is on it" [d-issued-jetremark]
+   Published: face Original — as issued → Original — as issued · nothing lit · note "" [d-issued-published]
+   the secret words on the page, window closed, face 0: 0
+   the secret words on the page, window closed, face 1: 0
+## History card, Edit Schedule, rs
+   ap:1.0.prog at 614 → "PROGRAMME · SODB / CX DUE NO ROOM / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-edit-rs-ap10prog]
+   fr:1.0.0.0 at 775 → "VL BFM · #1 / CX DUE WX / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-edit-rs-fr1000]
+   dr:1.0.0.role at 444 → "DUTY · SDO / CX DUE MX / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-edit-rs-dr100role]
+   sr:1.oft.0.label at 444 → "SIM · OFT EP-5 / CX DUE SIM U/S / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-edit-rs-sr1oft0label]
+   gr:1.0.prog at 444 → "GROUND · OPS BRIEFER / EP SUP / CX DUE CREW / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-edit-rs-gr10prog]
+asked: Sort all — Tuesday
+✕
+Every section on Tuesday — flying, duties, sims, ground and the overall programme — goes back into its own reading order, and the flying waves and duty blocks themselves move into take-off and start-time order. Unlike every other control on this board, this acts on the WHOLE day at once, not one row; a single Undo reverses all of it together.
+Cancel
+Sort all
+Sort all: Every section on Tuesday sorted
+sorted g OPS BRIEFER / EP SUP 05:00 FLY W EXT SQN 08:45 MEDICAL APPT 13:30 APPOINTMENT 14:00
+sorted d SXO 05:00 OPS-O 05:00 SDO 05:30
+sorted p SODB 05:45 MASS BRIEF 06:00
+sorted w VL 08:40 VL 08:40 RU 09:40 RU 09:40
+sorted s EP-5 09:30 SIMS (EXT SQN) 12:00
+## History card, Board, rs
+   ap:1.0.prog → "PROGRAMME · SODB / CX DUE NO ROOM / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-board-rs-ap10prog]
+## desktop, Ranger, cancelled rows since sorted
+   fr:1.0.0.0 → "VL BFM · #1 / CX DUE WX / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-board-rs-fr1000]
+
+   dr:1.0.0.role → "DUTY · SDO / CX DUE MX / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-board-rs-dr100role]
+   sr:1.oft.0.label → "SIM · OFT EP-5 / CX DUE SIM U/S / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-board-rs-sr1oft0label]
+   [1] Programme · SODB | CX DUE NO ROOM → day 1 "SODB" <ntx> row "CX DUE NO ROOMSODB05:4506:00" in view [m-sorted-01]
+   gr:1.0.prog → "GROUND · OPS BRIEFER / EP SUP / CX DUE CREW / Hunter · 13/7 09:00 / Restored / Hunter · 13/7 09:00" [h2-board-rs-gr10prog]
+Mon types in gr:0.0.rmks
+   [2] Ground · OPS BRIEFER / EP SUP | CX DUE CREW → day 1 "OPS BRIEFER / EP SUP" <ntx> row "CX DUE CREWOPS BRIEFER / EP SUP" in view [m-sorted-02]
+Wed types in gr:2.0.rmks
+   [3] Sim · OFT EP-5 | CX DUE SIM U/S → day 1 "EP-5" <ntx> row "CX DUE SIM U/SEP-509:3011:00TalismanOEchoIW" in view [m-sorted-03]
+Thu types in gr:3.0.rmks
+## History card, Edit Schedule, k
+   ff:1.0.1.cs at 609 → "RUX · CALLSIGN / RU → RUX / Hunter · 13/7 09:00" [h2-edit-k-ff101cs]
+   [4] Duty · SDO | CX DUE MX → day 1 "SDO" <ntx> row "CX DUE MXSDO05:3012:00HavocIP" in view [m-sorted-04]
+Fri types in gr:4.0.rmks
+   gr:1.1.rmks at 412 → "GROUND · FLY W EXT Q · REMARKS / set to GROUND REMARK Q / Hunter · 13/7 09:00" [h2-edit-k-gr11rmks]
+   ap:1.1.end at 194 → "PROGRAMME · MASS BRIEF Q · END / 0630 → 06:35 / Hunter · 13/7 09:00" [h2-edit-k-ap11end]
+   [6] Flying · VL BFM | #1CX DUE WX → day 1 "1B: BFM-3" <ntx> row "CX DUE WX1B: BFM-3TPOD2 TKS" in view UNDER the window [m-sorted-06]
+## History card, Board, k
+   ff:1.0.1.cs → "RUX · CALLSIGN / RU → RUX / Hunter · 13/7 09:00" [h2-board-k-ff101cs]
+## desktop, Ranger, the WEEK list, days other than the ones in view
+   gr:1.1.rmks → "GROUND · FLY W EXT Q · REMARKS / set to GROUND REMARK Q / Hunter · 13/7 09:00" [h2-board-k-gr11rmks]
+   ap:1.1.end → "PROGRAMME · MASS BRIEF Q · END / 0630 → 06:35 / Hunter · 13/7 09:00" [h2-board-k-ap11end]
+   DAY Thu: day 3 "DAY Thu REMARK" in view 427,393,128,14 note "" same true left 0 [w-daythu]
+   deleted line 1.0.0.0 Line removed — VL · BFM, 08:40–10:05, Warden/Basher
+   DAY Mon: day 0 "DAY Mon REMARK" in view 427,393,128,14 note "" same true left 0 [w-daymon]
+   deleted duty 1.0.2 Duty row removed — SDO, Havoc, 0530–1200
+   DAY Fri: day 4 "DAY Fri REMARK" in view 427,393,128,14 note "" same true left 0 [w-dayfri]
+   deleted sim 1.oft.0 Sim row removed — OFT · EP-5, 0930–1100
+   DAY Wed: day 2 "DAY Wed REMARK" in view 427,393,128,14 note "" same true left 0 [w-daywed]
+   deleted ground 1.0 Ground item removed — OPS BRIEFER / EP SUP, 0500–0600, Reaper
+   deleted programme 1.0 Item removed — SODB, 0545–0600
+   VERY LONG: day 2 "VERY LONG GROUND ITEM NAME THAT GOES ON AND ON WEL" in view 46,347,103,105 note "" same true left 0 [w-verylong]
+   CX DUE WX: day 1 "1B: BFM-3" in view 377,394,177,13 note "" same true left 0 [w-cxduewx]
+## desktop, Ranger, cancelled rows since deleted
+
+two at once (Mon, Fri): lit ["DAY Mon REMARK x-1829","DAY Fri REMARK x427"]
+rings left 0
+   [0] The day · 6 | Item removed — SODB, 0545–0600 (no button) → nothing lit [m-gone-00]
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+window after the week change: 0
+another week, Tuesday: no door on Tue
+   [1] The day · 6 | Ground item removed — OPS BRIEFER / EP SUP, 0500–0600, Reaper (no button) → nothing lit [m-gone-01]
+   [2] The day · 6 | Sim row removed — OFT · EP-5, 0930–1100 (no button) → nothing lit [m-gone-02]
+   [3] The day · 6 | Duty row removed — SDO, Havoc, 0530–1200 (no button) → nothing lit [m-gone-03]
+   [4] The day · 6 | Line removed — VL · BFM, 08:40–10:05, Warden/Basher (no button) → nothing lit [m-gone-04]
+   [5] The day · 6 | Every section on Tuesday sorted (no button) → nothing lit [m-gone-05]
+   [6] Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED → day 1 "SaintB" <seat> row "CX DUE MOVEDAPPOINTMENT14:0016:00SaintBLATEDental appt" in view UNDER the window [m-gone-06]
+   [7] Programme · SODB | CX DUE NO ROOM → nothing lit · note "That detail is no longer on this day" [m-gone-07]
+   [8] Ground · OPS BRIEFER / EP SUP | CX DUE CREW → nothing lit · note "That detail is no longer on this day" [m-gone-08]
+   [9] Sim · OFT EP-5 | CX DUE SIM U/S → nothing lit · note "That detail is no longer on this day" [m-gone-09]
+   [10] Duty · SDO | CX DUE MX → nothing lit · note "That detail is no longer on this day" [m-gone-10]
+   [11] Flying · VL BFM | #1CX DUE WX → nothing lit · note "That detail is no longer on this day" [m-gone-11]
