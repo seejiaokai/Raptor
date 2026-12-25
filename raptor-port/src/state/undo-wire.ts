@@ -685,27 +685,15 @@ function seenOverlay(type: string, seen: Change, image: unknown): unknown {
    no world door, and nothing is stamped) — and every record is keyed by undo/derive.ts recordKey, in the revision counter
    (command/commit.ts) as in the timeline. */
 const worldNow = (w: 'lw' | 'trk'): string | null => (w === 'lw' ? lwUnitNow() : trkUnitNow())
-/* the own pages: their squadron is the page's own (perms.ts pageUnit — A-ii), the schedule pages and Logic the pick */
-const OWN_PAGES = new Set(['inputs', 'quals', 'leavewar', 'tracker', 'admin'])
-const unitInView = (): string => pageUnit(OWN_PAGES.has(CURPAGE) ? 'own' : 'schedule')
-/* A RECORD OF AN OWN PAGE (the reshape plan §3.2 A-ii, its list of own pages and their settings): the Inputs calendar's notes
-   and day titles; Quals' columns; the flying plan and the SANS calendar's colours (the war's need figures, the SANS
-   calendar); the members' filing switch (the Inputs page) — the guest switch (Admin → Users) gone with the guest view, D2239. Every other record a squadron
-   names — its weeks, its Logic rules, its templates, a blue/red answer — is a schedule page's. */
-const OWN_SETTINGS = new Set(['qualcols', 'sanscalendar', 'memberfile'])
-const OWN_SETTING_PFX = ['flyday:', 'flyrule:', 'flyrun:']
-const ownPageRecord = (c: Change): boolean => {
-  if (c.collection === 'plan') return true
-  if (c.collection !== 'settings') return false
-  const k = localOf(String(c.id))
-  return OWN_SETTINGS.has(k) || OWN_SETTING_PFX.some(p => k.startsWith(p))
-}
 /* a squadron he can still reach: his own page's squadron now, or — an admin in force — one he is an admin of today (a
    master admin's every squadron, a Plan holder's — units-model.ts levelFrom); a View holder never reaches a war */
 const canReach = (u: string): boolean => {
   if (u === pageUnit('own')) return true
   return !!SESSION && isAdmin() && levelIn(SESSION.user, u, todayIso()) === 'admin'
 }
+
+/* …and one that stands, but that he has left: his ACCOUNT gives him no page of it to change, whatever view he is in (timeline.ts hasLeft) */
+const hasLeft = (u: string): boolean => !!SESSION && !!unitById(u) && u !== myUnit(todayIso()) && levelIn(SESSION.user, u, todayIso()) !== 'admin'
 
 /* ---- Piece B: the restore lines (the reshape plan §4.3 "At the restore", "A step the leave-out empties", "At the gate") --
    The core's one body (perms.ts restoreLeavesOut) decides; this file hands it what the step recorded. */
@@ -715,6 +703,34 @@ const isAccountRow = (c: Change) => c.collection === 'settings' && String(c.id).
 function accountImage(id: string, v: unknown): any {
   if (v && typeof v === 'object') return v
   return seedAccounts().find(a => a.id === id) ?? null
+}
+/* A LATER STEP OF HIS ON ANOTHER SQUADRON THAT STANDS ON AN EARLIER ONE, no record shared (timeline.ts standsOn; his D2593, D4249): made on the
+   squadron the earlier one added; or of the same right or the same squadron's place; or a right, or a squadron's place, whose sign-in, squadron or place the earlier one made — a sign-in's role,
+   master mark or man changed counts, since a right rests on them. Undone out of that order the save gate refuses every press, saying nothing
+   of where to go; redone out of it, the right has nobody to land on. */
+/* (one man's right to one squadron, and one squadron's place, is one thing whatever row holds it: taken and given again, it has a new row) */
+const aboutOf = (c: Change): string => {
+  const r: any = c.collection === 'settings' ? c.after ?? c.before : null
+  return !r ? '' : isGrantRow(c) ? `right:${r.account}:${r.unit}` : String(c.id).startsWith(UNITPLACE_PFX) ? `place:${r.unit}` : ''
+}
+const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
+  if (c.collection !== 'settings' || c.after == null) return false
+  if (!isAccountRow(c)) return c.before == null
+  const was = accountImage(String(c.id).slice(ACCOUNT_PFX.length), c.before), is: any = c.after
+  return !was || was.role !== is.role || !!was.master !== !!is.master || String(was.pid) !== String(is.pid)
+}).map(c => String(c.id)))
+function standsOn(later: UndoEntry, earlier: UndoEntry): boolean {
+  const his = new Set(earlier.forward.map(aboutOf).filter(Boolean))
+  if (his.size && later.forward.some(c => his.has(aboutOf(c)))) return true
+  const made = madeRows(earlier)
+  if (!made.size) return false
+  if (made.has(UNIT_PFX + later.madeOn)) return true
+  return later.forward.some(c => {
+    const r: any = c.collection === 'settings' ? c.after ?? c.before : null
+    if (!r) return false
+    if (isGrantRow(c)) return made.has(ACCOUNT_PFX + r.account) || made.has(UNIT_PFX + r.unit)
+    return String(c.id).startsWith(UNITPLACE_PFX) && (made.has(PLACE_PFX + r.place) || made.has(UNIT_PFX + r.unit))
+  })
 }
 /* does this change put the account on another man — a re-link, its Undo, its Redo (guardrail 1). A row the restore takes
    away is the account gone — unless the restore takes away every stored account row, when the list reads its seeds again
@@ -959,11 +975,13 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   const row = UNIT_PFX + UNIT
   const takesUnit = changes.some(c => c.collection === 'settings' && String(c.id) === row
     && !sameImage(c.before, c.op === 'delete' ? null : c.after))
+  /* ("Not saved" stops the Undo that removes a squadron, his D4249 and D2825, from wherever it is pressed: since D2593 that is the squadron he added it from) */
+  const removes = changes.some(c => c.collection === 'settings' && String(c.id).startsWith(UNIT_PFX) && (c.op === 'delete' || c.after == null))
   const land = takesUnit ? null : landingOf(entry, dir)
   /* (the landing's page change — read exactly as snapView reads it) */
   const moves = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)
   const awayToLand = moves && !pageOffered(land!.primary!)
-  if ((takesUnit || awayToLand) && refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
+  if ((takesUnit || removes || awayToLand) && refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
   const warSwitch = !takesUnit && !awayToLand && !!warDestination(entry, land, CURPAGE, dir)?.switchTo
   const which: DiscardWhich = takesUnit ? 'all' : awayToLand ? 'signout'
     : { step: { changes, restores: !entry.forward.every(c => c.collection === 'insights.role') }, page: moves,
@@ -1273,12 +1291,11 @@ export function installGlobalUndo(): void {
     /* a move whose day has come and is not yet told is told before every Undo and Redo (acctlines.ts tellMovesFirst) */
     tellFirst: () => tellMovesFirst(),
     stoodNow: (c) => restoreStood(c),
-    /* A-v: which squadron each world holds now, the squadron in view, and the squadrons he can still reach */
+    /* A-v: which squadron each world holds now, and the squadrons he can still reach or has left */
     worldNow,
-    unitInView,
-    /* …and an own-page step of his own page's squadron is his wherever he presses (A-v "Eligibility") */
-    ownUnit: () => pageUnit('own'),
-    ownPageRecord,
+    hasLeft,
+    standsOn,
+    squadronNum: u => unitById(u)?.num ?? null,
     canReach,
     /* fix read 2: a step he can no longer reach is blocked for good, never refused on every press */
     /* …then U2's two (his D2807; the brief R3, R4), in this order: a man made an admin by one who may not (D2807's

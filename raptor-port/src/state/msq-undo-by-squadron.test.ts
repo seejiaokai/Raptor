@@ -1,0 +1,149 @@
+// @vitest-environment jsdom
+/* UNDO AND REDO REACH ONLY THE SQUADRON ON SCREEN (his D2593, 24 Nov 26; D4248, D4249, 19 Dec 26), for a step whose records name no
+   squadron too: an input, a man's sign-in, a right, a squadron added. Each used to be taken back from whichever squadron was picked, out of
+   his sight, its file with it. The plan: docs/superpowers/plans/2026-12-25-undo-by-squadron-plan.md.
+   The world: test-support/msq-world.ts, three squadrons; Saber the master admin, Hunter 142's admin with Plan of 149, Ranger 142's member. */
+import { describe, expect, it } from 'vitest'
+import { ACCT, PID, on, signInAs, third, withThird } from '../test-support/msq-world'
+import { rawEnter, rawRole } from '../test-support/raw-entry'
+import { INPUTS } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
+import { globalRedo, globalUndo, undoState } from '../undo'
+import { commitNewInput, commitInputEdit, draftOf, removeInput } from '../ui/inputedit'
+import { accountById, accountByName, addAccount, saveAccess, updateAccount } from './accounts'
+import { addRosterPerson } from './roster-add'
+import { archivePerson } from '../leavewar/sync'
+import { addUnit, grantOfOn, moveUnit, setPlace, unitById } from './units'
+import { notify } from './store'
+
+withThird()
+
+const said = (r: any) => (r.ok ? 'goes' : String(r.reason))
+const undo = () => said(globalUndo()), redo = () => said(globalRedo())
+const why = () => { const s = undoState(); return [s.canUndo ? 'lit' : s.undoWhy, s.canRedo ? 'lit' : s.redoWhy] }
+const trip = () => INPUTS.find((x: any) => x.remarks === 'Trip' || x.remarks === 'Trip north') as any
+const file = (person: string = PID.ranger, more: object = {}) => commitNewInput({ person, type: 'Duty', allday: true, half: '', start: '2026-07-20', end: '2026-07-20', sTime: '', eTime: '', remarks: 'Trip', sans: null, docIds: [], ...more } as any)
+const right = (acct: string, unit: string) => grantOfOn(accountById(acct) as any, unit)?.level ?? null
+const give = (acct: string, unit: string, line: 'none' | 'view' | 'plan') => expect(saveAccess(acct, { grants: { [unit]: line } })).toBeNull()
+const saber = () => { signInAs('saber'); rawEnter('u142'); expect([undoState().canUndo, undoState().canRedo]).toEqual([false, false]) }
+/* a 142 man with no sign-in yet */
+const viper = (): string => {
+  expect(addRosterPerson({ cs: 'Viper', ini: '', seat: 'FCP', cat: 'C' } as any, '2026-07-10')).toBeNull(); notify()
+  return Object.keys(PEOPLE).find(k => (PEOPLE as any)[k].cs === 'Viper' && !(PEOPLE as any)[k].deleted)!
+}
+
+describe('an input made on 142 waits on 142', () => {
+  it.each(['saber', 'hunter'] as const)('%s adds one: with 149 on screen nothing is taken and the arrow says where; back on 142 it goes, and its Redo waits there too', who => {
+    signInAs(who); rawEnter('u142'); file(); expect(trip()).toBeTruthy()
+    rawEnter('u149')
+    expect([undo(), !!trip(), why()]).toEqual(['Pick 142 to undo your last change there.', true, ['Pick 142 to undo your last change there.', 'Nothing to redo.']])
+    rawEnter('u142'); expect([why()[0], undo(), !!trip()]).toEqual(['lit', 'goes', false])
+    rawEnter('u149'); expect([redo(), !!trip(), why()]).toEqual(['Pick 142 to redo what you undid there.', false, ['Nothing to undo.', 'Pick 142 to redo what you undid there.']])
+    rawEnter('u142'); expect([redo(), !!trip()]).toEqual(['goes', true])
+  })
+  it('changed, then deleted: each waits, and comes back newest first', () => {
+    saber(); file()
+    const d = draftOf(trip()); expect(commitInputEdit(trip(), { ...d, remarks: 'Trip north' } as any)).toBeTruthy()
+    expect(trip().remarks).toBe('Trip north')
+    removeInput(trip()); expect(trip()).toBeUndefined()
+    rawEnter('u149'); expect([undo(), trip()]).toEqual(['Pick 142 to undo your last change there.', undefined])
+    rawEnter('u142'); expect([undo(), trip()?.remarks]).toEqual(['goes', 'Trip north']); expect([undo(), trip()?.remarks]).toEqual(['goes', 'Trip'])
+  })
+  it('his 149 change does not stand in front of the 142 one, and is taken on 149', () => {
+    saber(); file(); rawEnter('u149'); give(ACCT.osprey, 'u142', 'view'); rawEnter('u142')
+    expect([undo(), !!trip(), right(ACCT.osprey, 'u142')]).toEqual(['goes', false, 'view'])
+    expect(why()).toEqual(['Pick 149 to undo your last change there.', 'lit'])
+    rawEnter('u149'); expect([undo(), right(ACCT.osprey, 'u142')]).toEqual(['goes', null])
+  })
+})
+
+describe('what the grey arrow says (D4248)', () => {
+  it('of three squadrons, the last one he changed; taken there, the one before it', () => {
+    saber(); give(ACCT.ranger, 'u149', 'none'); rawEnter('u149'); give(ACCT.osprey, 'u142', 'view'); rawEnter(third.u150)
+    expect(why()[0]).toBe('Pick 149 to undo your last change there.')
+    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter(third.u150)
+    expect(why()).toEqual(['Pick 142 to undo your last change there.', 'Pick 149 to redo what you undid there.'])
+  })
+  it('in the member view a 149 step cannot be taken there: "Nothing to undo."; back in the admin view it is named', () => {
+    saber(); rawEnter('u149'); give(ACCT.osprey, 'u142', 'view'); rawEnter('u142'); rawRole('main')
+    expect(why()[0]).toBe('Nothing to undo.')
+    rawRole('admin'); expect(why()[0]).toBe('Pick 149 to undo your last change there.')
+  })
+  it('a step here that is not undone in this app says so first (D350), whatever waits elsewhere', () => {
+    saber(); const v = viper(); rawEnter('u149'); give(ACCT.osprey, 'u142', 'view'); rawEnter('u142')
+    archivePerson(v); expect((PEOPLE as any)[v].archived, 'the premise: archived').toBeTruthy()
+    expect(why()[0]).toMatch(/^Adding, archiving or restoring a person/)
+  })
+})
+
+describe('a step of 142 that a later one of 149 stands on: the refusal says where to go (D4249)', () => {
+  it('the same right, taken on 142 and given again on 149', () => {
+    saber(); give(ACCT.ranger, 'u149', 'none'); rawEnter('u149'); give(ACCT.ranger, 'u149', 'view'); rawEnter('u142')
+    expect([undo(), undo(), right(ACCT.ranger, 'u149')]).toEqual(['Undo your changes on 149 first.', 'Undo your changes on 149 first.', 'view'])
+    rawEnter('u149'); expect([undo(), right(ACCT.ranger, 'u149')]).toEqual(['goes', null]); rawEnter('u142'); expect([undo(), right(ACCT.ranger, 'u149')]).toEqual(['goes', 'view'])
+    rawEnter('u149'); expect(redo()).toBe('Redo your changes on 142 first.')
+    rawEnter('u142'); expect(redo()).toBe('goes'); rawEnter('u149'); expect([redo(), right(ACCT.ranger, 'u149')]).toEqual(['goes', 'view'])
+  })
+  it('the same right, raised on 142 and lowered on 149: one row, the same words', () => {
+    saber(); give(ACCT.hunter, 'u149', 'view'); rawEnter('u149'); give(ACCT.hunter, 'u149', 'plan'); rawEnter('u142')
+    expect(undo()).toBe('Undo your changes on 149 first.')
+    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect([undo(), right(ACCT.hunter, 'u149')]).toEqual(['goes', 'admin'])
+  })
+  it('149’s place, changed on 142 and again on 149', () => {
+    saber(); const p = setPlace({ name: 'Alpha', tz: 'Asia/Singapore' }) as any; expect(p.ok, JSON.stringify(p)).toBe(true)
+    expect((moveUnit('u149', String(p.id)) as any).ok).toBe(true)
+    rawEnter('u149'); expect((moveUnit('u149', 'p1') as any).ok).toBe(true); rawEnter('u142')
+    expect(undo()).toBe('Undo your changes on 149 first.')
+    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect(undo()).toBe('goes')
+  })
+  it.each(['saber', 'hunter'] as const)('%s gives a 142 man a sign-in on 142, then View of 149 on 149', who => {
+    signInAs('saber'); rawEnter('u142'); const v = viper()
+    signInAs(who); rawEnter('u142'); expect(addAccount('viper', v, 'main')).toBeNull(); const a = accountByName('viper')!.id
+    rawEnter('u149'); give(a, 'u149', 'view'); rawEnter('u142')
+    expect([undo(), undo(), !!accountById(a)]).toEqual(['Undo your changes on 149 first.', 'Undo your changes on 149 first.', true])
+    rawEnter('u149'); expect([undo(), right(a, 'u149')]).toEqual(['goes', null])
+    rawEnter('u142'); expect([undo(), !!accountById(a)]).toEqual(['goes', false])
+    rawEnter('u149'); expect(redo()).toBe('Redo your changes on 142 first.')
+    rawEnter('u142'); expect(redo()).toBe('goes'); rawEnter('u149'); expect([redo(), right(a, 'u149')]).toEqual(['goes', 'view'])
+  })
+  it('Ranger made an admin on 142, then given Plan of 149 on 149', () => {
+    saber(); give(ACCT.ranger, 'u149', 'none'); expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
+    rawEnter('u149'); give(ACCT.ranger, 'u149', 'plan'); rawEnter('u142')
+    expect(undo()).toBe('Undo your changes on 149 first.')
+    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect([undo(), accountById(ACCT.ranger)!.role]).toEqual(['goes', 'main'])
+  })
+  it('a new name for a man’s sign-in is stood on by nothing: it goes, the right given on 149 left as it is', () => {
+    saber(); give(ACCT.ranger, 'u149', 'none'); expect(updateAccount(ACCT.osprey, { name: 'osprey2' })).toBeNull()
+    rawEnter('u149'); give(ACCT.ranger, 'u149', 'view'); rawEnter('u142')
+    expect([undo(), accountById(ACCT.osprey)!.name, right(ACCT.ranger, 'u149')]).toEqual(['goes', 'us9', 'view'])
+  })
+})
+
+describe('"+ New squadron" (D4249): undone only on the squadron he added it from, and only once it is empty', () => {
+  const add = () => { saber(); const r: any = addUnit('151', 'p1', ACCT.kestrel); expect(r.ok, JSON.stringify(r)).toBe(true); return String(r.id) }
+  it('with 151 on screen the arrow points back; on 142 it goes, and its Redo is on 142', () => {
+    const u = add(); rawEnter(u)
+    expect([undo(), !!unitById(u)]).toEqual(['Pick 142 to undo your last change there.', true])
+    rawEnter('u142'); expect([undo(), !!unitById(u)]).toEqual(['goes', false]); expect([redo(), !!unitById(u)]).toEqual(['goes', true])
+  })
+  it('with a right given on it: refused in words, until that is undone there', () => {
+    const u = add(); rawEnter(u); give(ACCT.ranger, u, 'view'); rawEnter('u142')
+    expect([undo(), undo(), !!unitById(u)]).toEqual(['Undo your changes on 151 first.', 'Undo your changes on 151 first.', true])
+    rawEnter(u); expect(undo()).toBe('goes'); rawEnter('u142'); expect([undo(), !!unitById(u)]).toEqual(['goes', false])
+    /* what he undid on 151 is no Redo of 142's while 151 is gone */
+    expect(redo()).toBe('goes'); expect(why()[1]).toBe('Pick 151 to redo what you undid there.')
+  })
+  it('with an input filed while it was on screen: the same', () => {
+    const u = add(); rawEnter(u); file(PID.kestrel); rawEnter('u142')
+    expect([undo(), !!unitById(u)]).toEqual(['Undo your changes on 151 first.', true])
+  })
+})
+
+describe('a squadron he has left', () => {
+  it('Hunter’s Plan of 149 ends: what he did there that names no squadron is his on 142 (D2621), never lost', () => {
+    signInAs('hunter'); rawEnter('u149'); file(PID.osprey); rawEnter('u142')
+    expect(why()[0]).toBe('Pick 149 to undo your last change there.')
+    on(16)
+    expect(trip()).toBeTruthy()
+  })
+})

@@ -149,14 +149,15 @@ export interface UndoHooks {
      while that world holds it again, asked at selection and again just before the restore writes. None installed: every
      stamp holds (no world door, one war). */
   worldNow?(world: 'lw' | 'trk'): string | null
-  /* the squadron "in view" for a step whose ids name one: the pick on the schedule pages, the page's own squadron on the
-     own pages (state/perms.ts pageUnit — equal today). None installed: the schedule in view (engine/unitview.ts UNIT). */
-  unitInView?(): string
-  /* the squadron of his own pages (perms.ts pageUnit('own')), and whether a record is an own page's (Quals' columns, the
-     Inputs calendar, the flying plan…) rather than a schedule page's: an own-page step of that squadron is in view
-     wherever he presses (A-v "Eligibility"). None installed: only the squadron in view. */
-  ownUnit?(): string
-  ownPageRecord?(c: Change): boolean
+  /* HAS HE LEFT THIS SQUADRON: it stands, and he can no longer pick it with rights to change it (he has moved, or lost his Plan of it) —
+     read by his ACCOUNT, whatever view he is in. None installed: never. */
+  hasLeft?(unit: string): boolean
+  /* the squadron's number, for the words that name it (D4248, D4249); null once it is gone. None installed: no such words. */
+  squadronNum?(unit: string): string | null
+  /* DOES A LATER STEP OF HIS STAND ON WHAT AN EARLIER ONE MADE, with no record in common: a right on the sign-in an earlier step gave, any
+     step made on a squadron an earlier one added (state/undo-wire.ts standsOn). Asked only of two steps of different squadrons: within one,
+     the newest goes first anyway. None installed: never. */
+  standsOn?(later: UndoEntry, earlier: UndoEntry): boolean
   /* CAN HE STILL REACH THIS SQUADRON — his own page's squadron now, or one a pick of his reaches (a master admin's, or one he
      holds Plan of today)? A step sharing a record with a step left in a world he can never enter again is blocked for good
      (Fable 4 of round 3). None installed: always. */
@@ -444,6 +445,7 @@ function recordEntry(env: CommitEnvelope): void {
     boundary: env.boundary,
     ...(env.detail ? { detail: env.detail } : {}),
     ...(env.stamp ? { stamp: { ...env.stamp } } : {}),
+    madeOn: UNIT,
     ...closedAtOf(forward, env.actor, env.stamp),
     ...holdersOf(forward),
     beside: hooks.beside?.(forward),
@@ -621,19 +623,10 @@ function reverseRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string {
 function isOwn(entry: UndoEntry, cur: Actor): boolean {
   return (entry.actor.personId ?? null) === (cur.personId ?? null)
 }
-/* UNDO BY UNIT, FROM THE ONE STREAM (multi-squadron batch 1, step 2 — plan §3.4). There is one change stream and one list
-   of steps — never a list per unit. A step names the units it touched in its record ids (`days/u149@13/07/2026#2`,
-   `settings/u149@rules`, `plan/u149@pp:…` — storage/unitid.ts); a person's Undo or Redo looks only at his steps that
-   touched the unit IN VIEW (engine/unitview.ts) or no unit at all (a request, a person, an account: everyone's, whatever
-   schedule is on screen). So an Undo in 142 never takes back a change he made in 149 — that step waits for him in 149 —
-   and a step that touched two units is ONE step, eligible in either, undone whole. Read once per step and kept on it:
-   a step's records never change. */
-const UNITS_OF = new WeakMap<UndoEntry, Set<string>>()
-function unitsOf(e: UndoEntry): Set<string> {
-  let s = UNITS_OF.get(e)
-  if (!s) { s = new Set(); for (const ch of e.forward) { const u = unitOf(String(ch.id)); if (u) s.add(u) } UNITS_OF.set(e, s) }
-  return s
-}
+/* UNDO BY SQUADRON, FROM THE ONE STREAM (multi-squadron batch 1, step 2 — plan §3.4; whole since chat 596, his D2593). There is one change
+   stream and one list of steps, never a list per squadron: a step keeps the squadron he had picked when he made it (`madeOn`), and a
+   person's Undo or Redo looks only at his steps of the squadron he has picked now. So an Undo on 142 never takes back a change he made on
+   149: it waits for him there. */
 /* …AND EACH WORLD IT WROTE HOLDS NOW THE SQUADRON IT WAS WRITTEN IN (the reshape plan §3.2 A-v — Fable F2, Astra 2 of
    round 1). A Leave War or Tracker step names no squadron in its ids, so it passed here in any squadron: after the midnight
    swap (or a master admin's pick) an Undo would have written 142's war step into 149's war. Its stamp says which squadron
@@ -646,21 +639,19 @@ function stampHolds(e: UndoEntry): boolean {
   for (const w of Object.keys(st)) if (now(w as 'lw' | 'trk') !== st[w]) return false
   return true
 }
-function unitInView(): string { return hooks.unitInView ? hooks.unitInView() : UNIT }
-/* …AND AN OWN-PAGE STEP OF HIS OWN PAGE'S SQUADRON IS HIS WHEREVER HE PRESSES (the reshape plan §3.2 A-v "Eligibility": "in
-   view" is the pick on the schedule pages, the page's own squadron on the own pages). Undo is the top bar's, on every page:
-   a 142 admin with View of 149 who picked 149 and changed 142's Quals columns found it passed over from a schedule page,
-   though his own pages are still 142's. A step whose every record of that squadron is an own page's is taken; a schedule
-   step of it still waits for its pick. */
-function ownStepInView(e: UndoEntry, us: Set<string>): boolean {
-  const own = hooks.ownUnit ? hooks.ownUnit() : null
-  if (!own || !us.has(own) || !hooks.ownPageRecord) return false
-  return e.forward.every(c => unitOf(String(c.id)) !== own || hooks.ownPageRecord!(c))
-}
+/* A STEP BELONGS TO THE SQUADRON HE HAD PICKED WHEN HE MADE IT (his D2593, D4248, D4249), and Undo and Redo reach it only with that squadron
+   picked. One whose records name no squadron (an input, a person, an account), made on a squadron he has since left, is his where he is, as
+   the input itself is (his D2621: filed at 23:50, his move counting at midnight). */
+const namesSquadron = (e: UndoEntry): boolean => e.forward.some(c => !!unitOf(String(c.id)))
 function inUnitView(e: UndoEntry): boolean {
-  const us = unitsOf(e)
-  return (us.size === 0 || us.has(unitInView()) || ownStepInView(e, us)) && stampHolds(e)
+  return (e.madeOn === UNIT || (!!hooks.hasLeft?.(e.madeOn) && !namesSquadron(e))) && stampHolds(e)
 }
+/* the number of the squadron a step of his waits on, where he can pick it and take the step there; null: it is in view, or he cannot */
+function waitsOn(e: UndoEntry): string | null {
+  return !inUnitView(e) && e.madeOn !== UNIT && (!hooks.canReach || hooks.canReach(e.madeOn)) ? hooks.squadronNum?.(e.madeOn) ?? null : null
+}
+/* two steps of different squadrons that share no record, the later standing on the earlier (`standsOn` above) */
+const standsOn = (later: UndoEntry, earlier: UndoEntry): boolean => later.madeOn !== earlier.madeOn && !!hooks.standsOn?.(later, earlier)
 /* A STEP LEFT IN A WORLD HE CAN NEVER ENTER AGAIN (Fable 4 of round 3): its stamp names a squadron that is not his own
    page's now, and no pick of his reaches it (he is no master admin and holds no Plan of it today). It can never be taken,
    so a step that shares a record with it — an input filed at 23:30 and moved in 142's Leave War at 23:50, his move to 149
@@ -966,16 +957,19 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
   for (const o of entries) {
     if (o === entry || o.undone || o.seq <= entry.seq) continue
     /* (D4093: or it holds his own later leave or refusal that stands in the way, a record of its own) */
-    if (sharesKeys(keySet(o), keys) || (conflict?.on != null && holdsEntry(o, conflict.on))) {
+    const stands = standsOn(o, entry)
+    if (stands || sharesKeys(keySet(o), keys) || (conflict?.on != null && holdsEntry(o, conflict.on))) {
       /* the newer step is BLOCKED for good (refusedFor — D1263's code read): no press will ever take it, so this one can
          never pass either — passed over the same way, naming the step the next press takes */
       if ((o as any)[BLOCKED_U]) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true }
       /* …and so is one left in a world he can never enter again (A-v, Fable 4 of round 3): today's sticky words */
       if (unreachable(o)) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true }
-      if (isEligible(o) && !deadFor(o, 'undo')) return { text: 'A later change touches the same thing — undo that first.', sticky: false }
+      /* (one that waits on another squadron: say which — his D4249's words) */
+      const num = waitsOn(o)
+      if (isEligible(o) && !deadFor(o, 'undo')) return { text: num ? `Undo your changes on ${num} first.` : 'A later change touches the same thing — undo that first.', sticky: false }
       /* the newer step is one Undo never takes (D350): say which act, and that the way back is by hand (plan B3; Fable's
          final read, F3 — the generic sentence left a suspension behind an added person with no way forward) */
-      if (NOT_UNDONE_TYPES.has(o.type)) return { text: 'A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.', sticky: false }
+      if (NOT_UNDONE_TYPES.has(o.type)) return { text: 'A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.', sticky: stands }
       return { text: isEligible(o) ? 'A later change touches the same thing and can’t be undone.' : 'A later change touches the same thing and can’t be undone yet.', sticky: false }
     }
   }
@@ -990,13 +984,14 @@ function redoConflictOf(entry: UndoEntry): Conflict | null {
   for (const o of entries) {
     if (o === entry) continue
     // an ABANDONED entry is never redone, so it can never be "redone first" (F-w3-2)
-    if (o.undone && !o.abandoned && o.seq < entry.seq && sharesKeys(keySet(o), keys)) {
+    if (o.undone && !o.abandoned && o.seq < entry.seq && (standsOn(entry, o) || sharesKeys(keySet(o), keys))) {
       /* the earlier step is BLOCKED for good (refusedFor — the narrow read of D1263's fix, R1): no press will redo it, so
          this one never passes either — passed over, naming the step the next press takes */
       if ((o as any)[BLOCKED_R]) return { text: 'An earlier undone change touches the same thing and can’t be redone.', sticky: true }
       /* (A-v, Fable 4 of round 3: an earlier step left in a world he can never enter again is never redone) */
       if (unreachable(o)) return { text: 'An earlier undone change touches the same thing and can’t be redone.', sticky: true }
-      return { text: 'An earlier undone change touches the same thing — redo that first.', sticky: false }
+      const num = waitsOn(o)
+      return { text: num ? `Redo your changes on ${num} first.` : 'An earlier undone change touches the same thing — redo that first.', sticky: false }
     }
     if (!o.undone && o.seq > entry.seq && sharesKeys(keySet(o), keys)) {
       /* (…and a later one there is never undone: sticky in this case only) */
@@ -1215,9 +1210,23 @@ function newestUndoable(): UndoEntry | null {
   return null
 }
 function allCutOver(e: UndoEntry): boolean { for (const m of modulesOf(e)) if (!cutover.has(m)) return false; return true }
+/* HIS LAST STEP ELSEWHERE (D4248): with nothing to take here, the grey arrow names the last squadron he changed that he can still pick for that step */
+function pickHint(dir: 'undo' | 'redo'): string | null {
+  const cur = currentActor(), blocked = dir === 'undo' ? BLOCKED_U : BLOCKED_R
+  const his = entries.filter(e => (dir === 'undo' ? !e.undone : e.undone && !e.abandoned) && isOwn(e, cur) && e.madeOn !== UNIT)
+  if (dir === 'redo') his.sort((a, b) => (a.undoneAt ?? 0) - (b.undoneAt ?? 0))
+  for (const e of his.reverse()) {
+    const num = waitsOn(e)
+    if (num && isEligible(e) && !(e as any)[blocked] && !deadFor(e, dir)) return dir === 'undo' ? `Pick ${num} to undo your last change there.` : `Pick ${num} to redo what you undid there.`
+  }
+  return null
+}
 /* what the greyed Undo (or a press with nothing to take) says: a step said blocked, a deleted man's, one not undone here */
-function nothingToUndoWhy(): string | null {
-  return LAST_BLOCKED || LAST_DEAD || (LAST_INELIG ? NOT_UNDONE_HERE : null)
+function nothingToUndoWhy(): string {
+  return LAST_BLOCKED || LAST_DEAD || (LAST_INELIG ? NOT_UNDONE_HERE : null) || pickHint('undo') || 'Nothing to undo.'
+}
+function nothingToRedoWhy(): string {
+  return LAST_BLOCKED || LAST_DEAD || pickHint('redo') || 'Nothing to redo.'
 }
 function mostRecentlyUndone(): UndoEntry | null {
   let best: UndoEntry | null = null
@@ -1260,7 +1269,7 @@ export function globalUndo(onlyStep?: number): UndoResult {
   if (hooks.tellFirst) hooks.tellFirst()
   const entry = newestUndoable()
   if (onlyStep !== undefined && entry?.seq !== onlyStep) return { ok: false }
-  if (!entry) return { ok: false, reason: nothingToUndoWhy() || 'Nothing to undo.' }
+  if (!entry) return { ok: false, reason: nothingToUndoWhy() }
   /* the newest own step of the kind not undone here, if Undo is about to go past it (A2-F3) — read before the apply */
   const passedInelig = LAST_INELIG && LAST_INELIG.seq > entry.seq ? LAST_INELIG : null
   /* a step he can no longer reach (fix read 2): blocked for good, before any other answer — "switch back to the admin
@@ -1304,7 +1313,7 @@ export function globalUndo(onlyStep?: number): UndoResult {
 export function globalRedo(): UndoResult {
   if (hooks.tellFirst) hooks.tellFirst()
   const entry = mostRecentlyUndone()
-  if (!entry) return { ok: false, reason: LAST_BLOCKED || LAST_DEAD || 'Nothing to redo.' }
+  if (!entry) return { ok: false, reason: nothingToRedoWhy() }
   const stR = hooks.stuck ? hooks.stuck(keptOf(entry, entry.forward, 'redo'), 'redo', entry) : false
   if (stR) return { ok: false, reason: sayBlocked(entry, 'redo', typeof stR === 'string' ? stR : OUT_OF_BAND) }
   if (!mayReverse(entry, currentActor())) return { ok: false, reason: reverseRefusal(entry, 'redo') }
@@ -1343,7 +1352,7 @@ export function undoState(): { canUndo: boolean; canRedo: boolean; undoLabel: st
      B3 (D350): and a step not undone here says so too */
   const undoWhy = u ? null : nothingToUndoWhy()
   const r = mostRecentlyUndone()
-  const redoWhy = r ? null : (LAST_BLOCKED || LAST_DEAD)
+  const redoWhy = r ? null : nothingToRedoWhy()
   return {
     canUndo: !!u,
     canRedo: !!r,
