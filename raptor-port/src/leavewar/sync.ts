@@ -98,7 +98,6 @@ import {
   shortOf,
   normShort,
   isWeekend,
-  canEditCell,
   memberToday,
   type PostOutcome,
   type Person,
@@ -168,6 +167,7 @@ import {
   noteLeaveMoved,
   type MovedDay,
   type PutBack,
+  dayOpenForMember,
   notThisWarsDay,
   worldUnit,
   readStoredPeriods,
@@ -353,8 +353,9 @@ export function installAbsenceDoor(): void {
   /* who a request's "placed by" / "decided by" names (M4 8.6): the person the running command acts for, as an Input's stamp */
   setActorLookup(stampWho)
   /* THE OPEN DAYS JOIN THE WAR'S PERMISSION (the red team's B8): the permissions module asks, of a member's war record
-     (`war:person:date`), whether that day is open for HIM — the one rule (`canEditCell`), asked of the period holding
-     the date, with a member's today (D1211). Read from the right: a war id may carry a colon. */
+     (`war:person:date`), whether that day is open for HIM — the store's one rule (`dayOpenForMember`), asked of the period
+     holding the date, with a member's today (D1211), and no day between two of his stints (D320). Read from the right:
+     a war id may carry a colon. */
   /* WHICH SQUADRON'S WAR IS LOADED (perms.ts setLwUnitProbe — the second fix read, H2): a war record's id names no unit, so
      the gate asks here; only while each squadron has a world of its own (the world door, set at boot) */
   setLwUnitProbe(() => (WORLD_DOOR ? worldUnit() : null))
@@ -390,8 +391,7 @@ export function installAbsenceDoor(): void {
   setLwDayOpenProbe((cellId: string) => {
     const iDate = cellId.lastIndexOf(':')
     if (iDate < 0) return true
-    const date = cellId.slice(iDate + 1)
-    return canEditCell(warHolding(getState().wars, date)?.period ?? null, 'member', date, memberToday())
+    return dayOpenForMember(cellId.slice(cellId.lastIndexOf(':', iDate - 1) + 1, iDate), cellId.slice(iDate + 1))
   })
   /* M5a — A MEMBER'S TYPED FIGURE (perms.ts setLwBalanceProbe): the lock as it stands when his change is saved, the
      app's today, and whether his snapshot is the one the store builds from his approved leave now; and who a man with

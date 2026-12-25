@@ -7751,7 +7751,9 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
   account: its second half), then **Restore** `#accArRestore` (or "Restore as <typed>" when the box differs), **Save
   name** `#accArSave` (a rename alone, only when the box differs — D295), **Delete** `#accArDel` (two taps), Cancel. A
   refusal reads in `#accArErr`. **Restore** lifts the archive, **turns his sign-in on whatever suspended it** (D322),
-  opens a new stint on the Leave War from the post-in date (D320; the day after he left reopens his stint instead), sets
+  opens a new stint on the Leave War from the post-in date (D320; the day after he left reopens his stint instead;
+  on the days between the two the man himself bids on nothing, they read to him as closed days —
+  `leavewar/state/store.ts dayOpenForMember`), sets
   his welcome note (D305) and the admin's Quals prompt (D284). **No Enable on an archived row** — and the write path
   refuses one (D322).
 - **Add a person** (`#accAddBlock`) — **New person only** (a man on the roster gets his sign-in on his own row): the four

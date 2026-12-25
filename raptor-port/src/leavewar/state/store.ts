@@ -35,6 +35,7 @@ import {
   MGMT_KEY,
   type GroupDef,
   inSquadron,
+  betweenStints,
   awayFromHome,
   isBiddable,
   isDuty,
@@ -3572,14 +3573,25 @@ function occupiedFor(c: Contrib, personId: string, date: string, ignore: readonl
 /** THE DAY HALF OF A WRITE — asked of the period HOLDING the date, never the one on screen (the red team's B3: a range
  *  30 Dec – 5 Jan asked the period on screen and wrote five days into the next), with a member's today (D1211). The one
  *  body every door below asks, so the grid, the sheets and the store cannot disagree on which day is open. */
-function dayWritable(date: string): boolean {
+function dayWritable(personId: string, date: string): boolean {
+  if (state.role !== 'admin') return dayOpenForMember(personId, date)
   return canEditCell(warHolding(state.wars, date)?.period ?? null, state.role, date, memberToday())
+}
+/** …AND A MEMBER'S HALF OF IT: open for bidding, from today, and not a day between two of his stints — posted out or
+ *  archived, then restored from a later date, he is away on the days between, and they take no bid (D320; R6-6 of the
+ *  look-back). To him such a day is a closed one: the closed note, his own pending bid there his to delete. The commit
+ *  gate asks this one too (sync.ts setLwDayOpenProbe). An admin is bound by neither the open dates nor this (D1177). */
+export function dayOpenForMember(personId: string, date: string): boolean {
+  if (!canEditCell(warHolding(state.wars, date)?.period ?? null, 'member', date, memberToday())) return false
+  // eslint-disable-next-line react-doctor/js-index-maps -- one look a write, never a loop over the roster
+  const p = state.people.find(x => x.id === personId)
+  return !p || !betweenStints(p, date)
 }
 
 /** Is this day open for this person to BID on? The same answer the store's writes use — what the grid asks before it
  *  offers a bid window, and the closed note otherwise (D1176). */
 export function canBidOn(personId: string, date: string): boolean {
-  return dayWritable(date) && canEditRow(state.role, state.viewer, personId)
+  return dayWritable(personId, date) && canEditRow(state.role, state.viewer, personId)
 }
 
 /** A MEMBER'S OWN PENDING BID ON A DAY SINCE CLOSED MAY STILL BE DELETED (owner, D1225, 22 Oct 26: "a member may delete
@@ -3592,7 +3604,7 @@ function mayTakeOwnPending(personId: string, date: string): boolean {
 /** The live (not refused) requests on a day this role may delete though the day is closed for it — what the closed
  *  day's note offers Delete for (D1225). Empty when the day is writable (every door then works as ever). */
 export function ownPendingOnClosedDay(personId: string, date: string): RequestRec[] {
-  if (dayWritable(date) || !mayTakeOwnPending(personId, date)) return []
+  if (dayWritable(personId, date) || !mayTakeOwnPending(personId, date)) return []
   return listAt(personId, date).filter((r): r is RequestRec => r.kind === 'request' && r.state !== 'refused')
 }
 
@@ -3604,7 +3616,7 @@ export function ownPendingOnClosedDay(personId: string, date: string): RequestRe
  *  never a second copy of them — the `moveProblem` idiom. */
 export function cellProblem(personId: string, date: string, code: string): string | null {
   if (!warHolding(state.wars, date)) return 'That day is in no leave period.'
-  if (!dayWritable(date)) return date < memberToday() ? 'You can’t bid on a day before today.' : 'Bidding is closed on that day.'
+  if (!dayWritable(personId, date)) return date < memberToday() ? 'You can’t bid on a day before today.' : 'Bidding is closed on that day.'
   if (!canEditRow(state.role, state.viewer, personId)) return 'You can only bid on your own row.'
   const clean = code.trim().toUpperCase()
   if (isMedical(clean)) return 'Medical is filed on the Inputs page, not here.'
@@ -3652,7 +3664,7 @@ export function bidLanding(personId: string, date: string, code: string): { list
   if (!warHolding(state.wars, date)) return null
   if (!canEditRow(state.role, state.viewer, personId)) return null
   const clean = code.trim().toUpperCase()
-  if (!clean || notThisWarsDay(personId, date) || !dayWritable(date) || isMedical(clean)) return null
+  if (!clean || notThisWarsDay(personId, date) || !dayWritable(personId, date) || isMedical(clean)) return null
   /* FO / HO is never a cell code: an award is given from the +OIL panel or the tracker (`cellProblem` says so) */
   if (clean === 'FO' || clean === 'HO') return null
   if (!isBiddable(clean) || !parseCell(clean)) return null
@@ -3676,7 +3688,7 @@ export function setCell(personId: string, date: string, code: string, words?: Re
   const clean = code.trim().toUpperCase()
   /* A7: a day that is another squadron's takes no bid here (a clear still goes — it only removes) */
   if (clean && notThisWarsDay(personId, date)) return false
-  if (!clean && !dayWritable(date)) {
+  if (!clean && !dayWritable(personId, date)) {
     /* a day closed for him: only his own pending bids go (D1225) — never an award, a refused bid or anything else */
     const pend = ownPendingOnClosedDay(personId, date)
     if (!pend.length) return false
@@ -3684,7 +3696,7 @@ export function setCell(personId: string, date: string, code: string, words?: Re
     const pendSet = new Set<WarRec>(pend)
     return gesture('lw.edit', () => putList(personId, date, list.filter(r => !pendSet.has(r))))
   }
-  if (!dayWritable(date)) return false
+  if (!dayWritable(personId, date)) return false
   if (isMedical(clean)) return false
   const list = listAt(personId, date)
 
@@ -3801,7 +3813,7 @@ export function wordsMayGoOn(personId: string, date: string, r: RequestRec): boo
   if (!canEditRow(state.role, state.viewer, personId)) return false
   if (canDecide(state.role) || r.state === 'pending') return true
   /* any day of its run, not only the one dragged: the run is written whole (the narrow read, N1) */
-  return bidRun(personId, date, r).every(x => dayWritable(x.date))
+  return bidRun(personId, date, r).every(x => dayWritable(personId, x.date))
 }
 
 /** THE DRAG WINDOW'S TYPED WORDS ON THE DAYS DRAGGED (his D1339, D1341 — 25 Oct 26: "1 remarks will apply to all that 3
@@ -4015,7 +4027,7 @@ export function clearCells(cells: { personId: string; date: string }[], awardIds
  *  The same gates as every cell write. True when something was removed. */
 function clearRequestsAt(personId: string, date: string, awards = false): boolean {
   if (!canEditRow(state.role, state.viewer, personId)) return false
-  if (!dayWritable(date)) {
+  if (!dayWritable(personId, date)) {
     /* closed for him: his own pending bids only (D1225) */
     const pend = ownPendingOnClosedDay(personId, date)
     const pendSet = new Set<WarRec>(pend)
@@ -4063,7 +4075,7 @@ export function awardsIn(cells: readonly { personId: string; date: string }[]): 
   const out: Array<{ id: string; personId: string; date: string; code: 'FO' | 'HO'; days: number }> = []
   for (const { personId, date } of cells) {
     if (!warHolding(state.wars, date)) continue
-    if (!dayWritable(date) || !canEditRow(state.role, state.viewer, personId)) continue
+    if (!dayWritable(personId, date) || !canEditRow(state.role, state.viewer, personId)) continue
     /* the AMOUNT is what an award is worth — never worked back from its FO / HO label (Astra's plan read F05) */
     for (const e of awardIdsAt(personId, date).map(id => state.ledger.find(x => x.id === id)!)) {
       out.push({ id: e.id, personId, date, code: e.amount === 0.5 ? 'HO' : 'FO', days: e.amount })
@@ -4590,7 +4602,7 @@ function recordTakeable(m: MoveRec): boolean {
   if (!canEditRow(state.role, state.viewer, m.personId)) return false
   const r = listAt(m.personId, m.date).find((x): x is RequestRec => x.kind === 'request' && x.id === m.id)
   if (!r) return false
-  return dayWritable(m.date) || ownPendingOnClosedDay(m.personId, m.date).includes(r)
+  return dayWritable(m.personId, m.date) || ownPendingOnClosedDay(m.personId, m.date).includes(r)
 }
 /** How many of these records a Delete would take (asked without writing). */
 export function deletableRecords(recs: readonly MoveRec[]): number {
@@ -4742,7 +4754,7 @@ export function clearRecordById(personId: string, date: string, recId: string): 
   if (!r || r.kind !== 'request') return false
   if (!canEditRow(state.role, state.viewer, personId)) return false
   /* a day closed for him: only his own PENDING bid (D1225) */
-  if (!dayWritable(date) && !ownPendingOnClosedDay(personId, date).includes(r)) return false
+  if (!dayWritable(personId, date) && !ownPendingOnClosedDay(personId, date).includes(r)) return false
   return gesture('lw.edit', () => putList(personId, date, list.filter(x => x !== r)))
 }
 
@@ -6449,7 +6461,7 @@ function viewAt(personId: string, date: string) {
    two live bids on one half (Fable's S32). */
 function requestMovable(personId: string, date: string, r: RequestRec, list: readonly WarRec[]): boolean {
   if (!canEditRow(state.role, state.viewer, personId)) return false
-  if (!isBiddable(r.code) || !dayWritable(date)) return false
+  if (!isBiddable(r.code) || !dayWritable(personId, date)) return false
   if (r.state === 'refused' && !canDecide(state.role)) return false
   if (r.state === 'refused' && liveRequestsOn(list, portionOfCode(r.code)).length) return false
   /* …AND BENEATH AN ABSENCE ON ITS HALF (Fable's final read, finding 2, 27 Sep 26): a refused morning stays as history
@@ -6562,7 +6574,7 @@ export function moveRecordsProblem(recs: readonly MoveRec[], dayDelta: number): 
     /* A7: the landing is asked whose day it is BEFORE anything leaves its own day (the source was taken off and the
        landing refused in silence — the bid was lost) */
     if (notThisWarsDay(r.personId, to)) return { reason: 'away', at: to }
-    if (!dayWritable(to)) return { reason: 'closed', at: to }
+    if (!dayWritable(r.personId, to)) return { reason: 'closed', at: to }
     const landing = listAt(r.personId, to).filter(x => !moving.has(x as RequestRec))
     const c: Contrib = { id: r.rec.id, kind: 'request', code: parseCell(r.rec.code)!.type, win: requestWin(r.rec.code), state: 'pending' }
     /* the selection's own approved leave sliding away frees its landing too — THAT DAY of it only (the final reads, Fable 1
@@ -6725,7 +6737,7 @@ export function deletableIn(cells: readonly { personId: string; date: string }[]
   let n = 0
   for (const { personId, date } of cells) {
     if (!warHolding(state.wars, date)) continue
-    const writable = dayWritable(date) && canEditRow(state.role, state.viewer, personId)
+    const writable = dayWritable(personId, date) && canEditRow(state.role, state.viewer, personId)
     /* an award only-day offers Delete to the admin (D260 (c)) — the award is a ledger entry, asked of the ledger */
     const own = writable && (listAt(personId, date).some(r => r.kind === 'request') || awardIdsAt(personId, date).length > 0)
     if (own || warLeavesAt(personId, date).length || ownPendingOnClosedDay(personId, date).length) n++
