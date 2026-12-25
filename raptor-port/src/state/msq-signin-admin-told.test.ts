@@ -12,8 +12,8 @@
    - Approve a request, linked to a man on the roster (approveRequest)                          — told (the ruling names it)
    - the same two, as a MEMBER                                                                  — nothing (the ruling: "as an admin")
    - "+ Add a person" with a sign-in (addPersonAndAccount), Approve with New person
-     (approveRequestNew): a BRAND-NEW man and his sign-in in one step                           — NOT ORDERED ("already on the
-     roster"): pinned as it stands today, no line; put to him as a question
+     (approveRequestNew): a BRAND-NEW man and his sign-in in one step                           — told too since his D3328
+     (5 Dec 26, his answer to the question this file's pins were kept for): the describe block of that number, below
    - the re-link door (updateAccount with another `pid` — on no screen, his D2266): an admin's
      sign-in moved to a man of the roster                                                       — NOT ORDERED ("a new sign-in"
      could mean new to him, or newly made): pinned as it stands today, no line; a question
@@ -35,11 +35,15 @@ import {
   addAccount, approveRequest, approveRequestNew, addPersonAndAccount, requestAccess, updateAccount, saveAccess,
   accountsLoad, accountOfPid, accountByName, adminNow, levelIn, stampMoments, ACCESS_REQS, ACCOUNT_PFX,
 } from './accounts'
-import { unitsLoad, todayIso, addUnit, homeOn } from './units'
+import { unitsLoad, todayIso, addUnit, homeOn, putNewHome } from './units'
 import { enterSquadron } from './store'
 import { NOTICES, noticeWords, noticeAccount, noticesFor } from './notices'
 import { NOTICESEEN_PFX, noticeSeenLoad, hasRead, isUnread } from './noticeseen'
-import { commitSettingsIntent } from './people-settings-commit'
+import { commitSettingsIntent, commitPeopleSettingsIntent } from './people-settings-commit'
+import { putNewPerson } from './roster-add'
+import { ME } from './auth'
+import { hydrate, wirePersist } from './persist'
+import { Whiteboard } from '../storage/whiteboard'
 import { accessWas, tellAccess } from './acctlines'
 import { HOOKS, store } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
@@ -148,29 +152,108 @@ describe('D2952 — the doors that give a man already on the roster a new sign-i
   })
 })
 
-describe('D2952 — what the ruling does not order, pinned as it stands today', () => {
-  /* NOT ORDERED — "already on the roster": a brand-new man added with an admin sign-in in one step gets no line today
-     (test-support/msq-world.ts makes Mako this way). Whether he should is a question for the owner; this pin changes
-     only on his answer. */
-  it('"+ Add a person" with an admin sign-in — a brand-new man: saved, an admin, and no line (as it stands)', () => {
+/* HIS D3328 (5 Dec 26): "A brand-new man given an admin sign-in in one step is told 'Made an admin · <who>' on his bell too".
+   Built 26 Dec 26 (the Astra look-back's R3-6 and R4-6). Two pins here said "no line (as it stands)" until his answer. */
+describe('D3328 — a brand-new man given an admin sign-in in one step is told too', () => {
+  const man = (cs: string): any => ({ cs, ini: 'NV', seat: 'FCP', cat: 'C' })
+  /* his bell as he sees it, signed in as himself: the words, and whether the line is unread */
+  const bell = (mail: string): string[] => {
+    signInAs(mail)
+    return noticesFor(ME).filter(isAcct).map(n => { const w = noticeWords(n); return `${w.what} · ${w.who}${isUnread(n, ME) ? ' · unread' : ''}` })
+  }
+  it('"+ Add a person" with an admin sign-in: Kestrel adds Blaze to 149 — his bell says "Made an admin of 149 · Kestrel", unread, once, and nobody else\'s says anything', () => {
     asKestrel()
-    expect(addPersonAndAccount('blaze@mail', { cs: 'Blaze', ini: 'BZ', seat: 'FCP', cat: 'C' } as any, 'admin')).toBeNull()
+    expect(addPersonAndAccount('blaze@mail', man('Blaze'), 'admin')).toBeNull()
     reload()
     const a = accountByName('blaze@mail')!
     expect(adminNow(a)).toBe(true)
-    expect(own(String(a.pid))).toEqual([])
-    expect(allAcct()).toEqual([])
+    expect(allAcct()).toEqual([`${a.pid} · Made an admin of 149`])
+    expect(others(), 'no squadron line, no other line').toBe(0)
+    expect(bell('blaze@mail')).toEqual(['Made an admin of 149 · Kestrel · unread'])
   })
-  it('Approve with New person, as an admin — a brand-new man: saved, an admin, and no line (as it stands)', () => {
+  it('Approve with New person, as an admin: Wren is told the same, signed by the approver', () => {
     const id = ask('Wren')
     NOTICES.length = 0
     asKestrel()
-    expect(approveRequestNew(id, { cs: 'Wren', ini: 'WR', seat: 'FCP', cat: 'C' } as any, 'admin')).toBeNull()
+    expect(approveRequestNew(id, man('Wren'), 'admin')).toBeNull()
     reload()
     const a = accountByName('wren@mail')!
     expect(adminNow(a)).toBe(true)
-    expect(allAcct()).toEqual([])
+    expect(allAcct()).toEqual([`${a.pid} · Made an admin of 149`])
+    expect(bell('wren@mail')).toEqual(['Made an admin of 149 · Kestrel · unread'])
   })
+  it('the line is still there after the app is opened again', () => {
+    const wb = new Whiteboard()
+    wirePersist(wb)
+    asKestrel()
+    expect(addPersonAndAccount('blaze@mail', man('Blaze'), 'admin')).toBeNull()
+    NOTICES.length = 0
+    hydrate(wb); reload()
+    expect(bell('blaze@mail')).toEqual(['Made an admin of 149 · Kestrel · unread'])
+  })
+  it('as a MEMBER, by either door, he is told nothing', () => {
+    const id = ask('Wren')
+    NOTICES.length = 0
+    asKestrel()
+    expect(addPersonAndAccount('blaze@mail', man('Blaze'), 'main')).toBeNull()
+    expect(approveRequestNew(id, man('Wren'), 'main')).toBeNull()
+    expect(NOTICES.length).toBe(0)
+  })
+  it('with no sign-in typed there is no account, and nobody is told', () => {
+    asKestrel()
+    expect(addPersonAndAccount('', man('Blaze'), 'admin')).toBeNull()
+    expect(NOTICES.length).toBe(0)
+  })
+  it('the number is the squadron he is put in, never the adder\'s: Saber, 142\'s, adds one man to 142, one to 149 and one to 150, from 142\'s page', () => {
+    signInAs('saber'); reload()
+    for (const [cs, unit, num] of [['Blaze', 'u142', '142'], ['Swift', 'u149', '149'], ['Frost', third.u150, '150']] as const) {
+      expect(addPersonAndAccount(`${cs.toLowerCase()}@mail`, man(cs), 'admin', todayIso(), unit)).toBeNull()
+      reload()
+      const a = accountByName(`${cs.toLowerCase()}@mail`)!
+      expect(homeOn(String(a.pid), todayIso())).toBe(unit)
+      expect(own(String(a.pid)), cs).toEqual([`Made an admin of ${num} · Saber`])
+    }
+  })
+  it('a post-in date ahead (D308 — his sign-in works at once): told at once, once, and not again on the day', () => {
+    asKestrel()
+    expect(addPersonAndAccount('blaze@mail', man('Blaze'), 'admin', '2026-07-16')).toBeNull()
+    reload()
+    const pid = String(accountByName('blaze@mail')!.pid)
+    expect(own(pid)).toEqual(['Made an admin of 149 · Kestrel'])
+    pastMidnight(); reload()
+    expect(own(pid)).toEqual(['Made an admin of 149 · Kestrel'])
+  })
+  it('a refused add tells nobody and leaves nobody', () => {
+    asKestrel()
+    expect(addPersonAndAccount('blaze@mail', man('Osprey'), 'admin')).toMatch(/already taken/)
+    expect(accountByName('blaze@mail')).toBeUndefined()
+    expect(NOTICES.length).toBe(0)
+  })
+  /* …and the commit gate owes the line, as it does for a man already on the roster: the door's own rows, by hand */
+  const byHand = (lines: (txn: any, was: any, pid: string) => void): any => commitPeopleSettingsIntent('account.addNew', null, txn => {
+    const was = accessWas()
+    const pid = putNewPerson(man('Blaze'))
+    putNewHome(pid, PID.kestrel, 'u149')
+    store.set(ACCOUNT_PFX + 'acforge9', stampMoments(undefined, { id: 'acforge9', name: 'blaze@mail', role: 'admin', pid, on: true, createdAt: Date.now() } as any))
+    lines(txn, was, pid)
+  })
+  it('the same rows by hand with NO line: refused — "no line to tell him"; no man, no sign-in saved', () => {
+    asKestrel()
+    const r = byHand(() => {})
+    reload()
+    expect({ saved: okOf(r), account: accountByName('blaze@mail'), man: Object.values(PEOPLE).some((p: any) => p?.cs === 'Blaze') }).toEqual({ saved: false, account: undefined, man: false })
+    expect(said(r)).toMatch(/no line to tell him/)
+  })
+  it('…and with the line the doors write: saved', () => {
+    asKestrel()
+    const r = byHand((txn, was) => { tellAccess(txn, was) })
+    reload()
+    expect(okOf(r), said(r)).toBe(true)
+    expect(own(String(accountByName('blaze@mail')!.pid))).toEqual(['Made an admin of 149 · Kestrel'])
+  })
+})
+
+describe('D2952 — what the ruling does not order, pinned as it stands today', () => {
   /* NOT ORDERED — "a new sign-in": the re-link door (on no screen, his D2266) hands an existing admin sign-in to another
      man of the roster. It is no newly made sign-in, though it is new to him; "a re-link owes nothing" is the agent's
      reading told to him (acctlines.ts accessParts, READING D2626). Pinned as it stands; a question for the owner. */

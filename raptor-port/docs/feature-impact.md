@@ -578,7 +578,7 @@ each asks the POST-IN date (D308), written on the Leave War inside the same comm
 `leavewar/sync.ts` — the war's record named in the command's permission row). Every route
 calls the one add, `state/roster-add.ts` (`newPersonProblem` — the one callsign rule, PID-01; `putNewPerson` inside the
 command), through ONE command (`person.add`, `account.addNew` or `access.approveNew` — `state/people-settings-commit.ts`,
-enlisting the people store and, with an account, the settings store; one storage group). Quals' "+ Add person" is only a
+enlisting the people store and, with an account, the settings store; made an admin, the scheduler store too, for the line on his own bell "Made an admin of 149 · <who>" — D3328; one storage group). Quals' "+ Add person" is only a
 button there (`ui/adminopen.ts`). After the command seals, `notify()` carries the new `PEOPLE` entry to every projection
 of the roster: the Quals table (his seat view), the scheduler's crew lists (edit week palette, the board's Available
 crew), the Inputs person picker, the Highlight chips and search, the Leave War roster (`reprojectRoster` — aircrew by CAT,

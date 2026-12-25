@@ -129,8 +129,13 @@ describe('the one body (acctlines.ts newSignInWas) — what a new sign-in is rea
     const m = acct({ role: 'main' })
     expect(newSignInWas(m, man)).toBe(m)
   })
-  it('(unchanged) a brand-new man, a deleted man, a placeholder: read as itself, mark or no mark', () => {
+  it('(unchanged) nobody at all, a deleted man, a placeholder: read as itself, mark or no mark', () => {
     const a = acct({ role: 'admin', master: true })
     for (const who of [undefined, null, { deleted: true }, { special: true }]) expect(newSignInWas(a, who), JSON.stringify(who)).toBe(a)
+  })
+  it('D3328 — a brand-new man, made by the same command: a member\'s, as a man already on the roster; one made a placeholder or deleted: itself', () => {
+    const a = acct({ role: 'admin' })
+    for (const before of [undefined, null]) expect(newSignInWas(a, before, man)).toEqual({ id: 'a1', name: 'm', pid: MERLIN, on: true, role: 'main' })
+    for (const now of [{ deleted: true }, { special: true }]) expect(newSignInWas(a, null, now), JSON.stringify(now)).toBe(a)
   })
 })

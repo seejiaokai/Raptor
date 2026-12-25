@@ -52,7 +52,7 @@ import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
 import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, poFailedLineId, lineName } from './notices'
-import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, newSignInWas, type AcctPart } from './acctlines'
+import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, newSignInWas, rowsForNewSignIn, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster as saved — people-settings-commit.ts imports nothing of this file) */
 import { savedPerson } from './people-settings-commit'
@@ -844,8 +844,10 @@ export const COMMAND_OPS: Record<string, CommandOp> = {
      waiting sign-in name answers — deletes — its request; approving creates the User) */
   'access.request': op(T.accessreq, 'C', 'required'),
   'access.decline': op(T.accessreq, 'D'),
-  'access.approve': op(T.accessreq, 'D', 'never', [[T.user, 'C']]),
-  'account.add': op(T.user, 'C', 'never', [[T.accessreq, 'D']]),
+  /* (…a new sign-in as an admin tells its man, a Notice created in the same command — D2952; a brand-new man too, in
+     `account.addNew` and `access.approveNew` below — D3328) */
+  'access.approve': op(T.accessreq, 'D', 'never', [[T.user, 'C'], [T.notice, 'C']]),
+  'account.add': op(T.user, 'C', 'never', [[T.accessreq, 'D'], [T.notice, 'C']]),
   /* (…and every door that changes a man's access tells him, a Notice created in the same command — batch 1's second half
      §7 item 6, his D2251, state/acctlines.ts; the gate's acctLineViolation judges each line) */
   'account.update': op(T.user, 'U', 'never', [[T.accessreq, 'D'], [T.notice, 'C']]),
@@ -857,8 +859,8 @@ export const COMMAND_OPS: Record<string, CommandOp> = {
      Astra 6) */
   /* …each of the three writes the new man's home unit in the same command since multi-squadron batch 1, step 1 (D2094) */
   'person.add': op(T.person, 'C', 'never', [[T.profile, 'U'], [T.home, 'C']]),
-  'account.addNew': op(T.user, 'C', 'never', [[T.person, 'C'], [T.accessreq, 'D'], [T.profile, 'U'], [T.home, 'C']]),
-  'access.approveNew': op(T.accessreq, 'D', 'never', [[T.user, 'C'], [T.person, 'C'], [T.profile, 'U'], [T.home, 'C']]),
+  'account.addNew': op(T.user, 'C', 'never', [[T.person, 'C'], [T.accessreq, 'D'], [T.profile, 'U'], [T.home, 'C'], [T.notice, 'C']]),
+  'access.approveNew': op(T.accessreq, 'D', 'never', [[T.user, 'C'], [T.person, 'C'], [T.profile, 'U'], [T.home, 'C'], [T.notice, 'C']]),
   /* his OWN row of the requests he has seen (AccessRequestSeen — [DB-READINESS] group A, phase 4.4) */
   'access.seen': op(T.reqseen, 'U', 'required'),
   /* [DRAFT-PENDING] (D170): "Mark all as seen" in the changes window — the signed-in person's OWN entry only */
@@ -4869,7 +4871,7 @@ function acctLineViolation(env: CommitEnvelope): string | null {
     if (!b || !f) continue
     const pid = String(f.pid)
     const why = w.personB(pid)?.archived !== true && w.personA(pid)?.archived === true ? 'archived' as const : undefined
-    const parts = accessParts(accessIn(b, w.rowsB, today), accessIn(f, w.rowsA, today), why)
+    const parts = accessParts(accessIn(b, rowsBeforeOf(w, acctB, id, pid), today), accessIn(f, w.rowsA, today), why)
     if (parts.length) owed.set(pid, [...(owed.get(pid) ?? []), ...parts.map(p => ({ p, app: acctByApp(p, f) }))])
   }
   for (const c of ch) {
@@ -4921,10 +4923,15 @@ const noMan = (p: any): boolean => !p || !!p.deleted || !!p.special
    sign-in, approving a request linked to him) and by any hand-made `account.add` alike. Where his person stood on the
    roster before the command, the new sign-in is read against the same sign-in as a member's (acctlines.ts newSignInWas
    — the one body the doors' writer asks too), so it owes him "Made an admin of 149", signed by whoever did it, exactly
-   as a Role change does, and a command that leaves the line out is refused whole, below. A brand-new man made in the
-   same command (no person before) is read as before and owes nothing — not ordered by D2952, put to the owner. */
+   as a Role change does, and a command that leaves the line out is refused whole, below.
+   …AND A BRAND-NEW MAN'S THE SAME (his D3328, 5 Dec 26: "A brand-new man given an admin sign-in in one step is told …
+   too"): his person is the one the command makes (`personA`), his squadron the one it puts him in (rowsBeforeOf). */
 const madeHere = (w: Worlds, id: string, f: Account | undefined): Account | undefined =>
-  (f && !w.rawB.has(ACCOUNT_ROW + id) && !w.rowsB.grants.some(g => g.account === id) ? newSignInWas(f, w.personB(String(f.pid))) : undefined)
+  (f && !w.rawB.has(ACCOUNT_ROW + id) && !w.rowsB.grants.some(g => g.account === id) ? newSignInWas(f, w.personB(String(f.pid)), w.personA(String(f.pid))) : undefined)
+/* (the squadron rows an account is read over BEFORE the command: a sign-in the command makes by the writer's own reading,
+   acctlines.ts rowsForNewSignIn; every other by the rows as they stood) */
+const rowsBeforeOf = (w: Worlds, acctB: ReadonlyMap<string, Account>, id: string, pid: string): UnitRows =>
+  (acctB.has(id) ? w.rowsB : rowsForNewSignIn(w.personB(pid), w.rowsB, w.rowsA))
 /* …AND A NEW SIGN-IN OF A MAN WHOSE OLD ONE GOES IN THE SAME COMMAND IS READ AGAINST THE OLD ONE (U2 fix round 8, R7-3's
    belt — Fable's 1, Astra's A1): a sign-in swapped for another id is the same man's access changing, so his role, his
    switch and the rights the old id held are compared with what the new one holds, and every difference owes its line.
@@ -5099,7 +5106,7 @@ function planLineViolation(env: CommitEnvelope): string | null {
       let parts: AcctPart[]
       if (f) {
         const why = w.personB(pid)?.archived !== true && w.personA(pid)?.archived === true ? 'archived' as const : undefined
-        parts = accessParts(accessIn(b, w.rowsB, today), accessIn(f, w.rowsA, today), why)
+        parts = accessParts(accessIn(b, rowsBeforeOf(w, acctB, id, pid), today), accessIn(f, w.rowsA, today), why)
       } else if (how === 'deleted') parts = deletedParts(accessIn(b, w.rowsB, today))
       else continue
       for (const l of planLinesOf(pid, parts, how)) if (tied(l.part.c, pid)) out.push({ pid, u: l.u, part: l.part })

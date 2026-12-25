@@ -1442,6 +1442,7 @@ export function addPersonAndAccount(nameIn: any, np: NewPerson, role: AccountRol
     || (role === 'admin' ? makeAdminProblem(unit ?? pageUnit('own')) : null)
   if (bad) return bad
   return saidOf(commitPeopleSettingsIntent('account.addNew', null, txn => {
+    const was = accessWas()
     const pid = putNewPerson(np)
     /* his home unit, in the same command — the adder's own by default (D2094); written BEFORE the war's post-in, which
        finds him in the projection of the war's own squadron (the second fix read, 18 Nov 26 — Astra 4) */
@@ -1449,6 +1450,7 @@ export function addPersonAndAccount(nameIn: any, np: NewPerson, role: AccountRol
     if (postIn !== undefined) HOOKS.warPostIn(txn, pid, postIn)
     writeAccounts([...ACCOUNTS_LIST, { id: newAccountId(), name, role, pid, on: true, ...newAccountStamp() }])
     if (requestByName(name)) writeReqs(ACCESS_REQS.filter(r => r.name !== name))
+    tellAccess(txn, was)   // made an admin, he is told who made him one — his D3328 (a member's sign-in tells nothing)
   }))
 }
 /* approving with New person: the person from what he gave, with the admin's corrections,
@@ -1467,11 +1469,13 @@ export function approveRequestNew(reqId: string, np: NewPerson, role: AccountRol
     || (role === 'admin' ? makeAdminProblem(unit) : null)
   if (bad) return bad
   return saidOf(commitPeopleSettingsIntent('access.approveNew', null, txn => {
+    const was = accessWas()
     const pid = putNewPerson(np)
     putNewHome(pid, me(), unit)   // his home unit, before the war's post-in (Astra 4) — the squadron he asked to join (§5)
     if (postIn !== undefined) HOOKS.warPostIn(txn, pid, postIn)
     writeAccounts([...ACCOUNTS_LIST, { id: newAccountId(), name: rq.name, role, pid, on: true, ...newAccountStamp() }])
     writeReqs(ACCESS_REQS.filter(r => r.id !== reqId))
+    tellAccess(txn, was)   // (as addPersonAndAccount — D3328)
   }))
 }
 
