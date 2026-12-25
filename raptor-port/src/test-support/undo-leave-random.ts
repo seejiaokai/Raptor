@@ -3,7 +3,7 @@
    Every entry carries its own name as its remark ("N12"), which each road keeps: cut, moved, shared out, approved or refused, it is N12. The answer is worked
    out from what the days held, by those names, and never by the app's ids or its moments of placing. `unsure`: this file does not say; the app's answer stands. */
 import { vi } from 'vitest'
-import { commandStream, deriveActor } from '../command'
+import { deriveActor } from '../command'
 import { commitAs } from '../command/commit'
 import { INPUTS } from '../engine/inputs'
 import { ownInputOf } from '../engine/inputown'
@@ -234,15 +234,12 @@ export function alone(seed: number, who: Who = 'saber'): Told {
 }
 
 /** Presses of his and of others from their own devices, his Undo and Redo among them; then Undo again and again. None of it was his own doing elsewhere, and
- *  no day is published: every step is taken back, or refused once and passed over. What sticks, or null.
- *  One way in is known and is not judged (`known`): a step of his redone after a newer press of his stands in the newer one's way
- *  (OUTSTANDING.md [UNDO-LIST-MOVES-ON]). */
+ *  no day is published: every step is taken back, or refused once and passed over, so he comes to the end of the list. What sticks, or null. */
 export function listMoves(seed: number, tally: Tally): Told {
   const r = rng(seed + 9_000_000), told = [`seed ${seed}`, ...start(r, 'saber', r() < 0.6)]
   const count = (k: string) => { tally[k] = (tally[k] ?? 0) + 1 }
-  let newest = -1, behind = false
-  const he = (aim: Aim) => { const was = text(raw()), w = tried(() => random(r, true, aim)); if (text(raw()) !== was) { told.push(`HE: ${w}`); newest = commandStream().at(-1)!.seq } }
-  const step = (redo: boolean) => { const res = (redo ? globalRedo : globalUndo)() as any; told.push(`${redo ? 'Redo' : 'Undo'}: ${res.ok ? 'went' : String(res.reason).slice(0, 40)}`); if (redo && res.ok && res.entry.seq < newest) behind = true }
+  const he = (aim: Aim) => { const was = text(raw()), w = tried(() => random(r, true, aim)); if (text(raw()) !== was) told.push(`HE: ${w}`) }
+  const step = (redo: boolean) => { const res = (redo ? globalRedo : globalUndo)() as any; told.push(`${redo ? 'Redo' : 'Undo'}: ${res.ok ? 'went' : String(res.reason).slice(0, 40)}`) }
   const any = (k: number) => { for (let i = 0; i < k; i++) { const p = r(); if (p < 0.4) he({ from: r() < 0.4 ? ROADS : EVERY }); else if (p < 0.7) told.push(other(r, false)); else step(p >= 0.92) } }
   any(Math.floor(r() * 3))
   /* most runs: he takes one entry away, another person puts something on its hours, he changes that too and takes his change back */
@@ -256,13 +253,8 @@ export function listMoves(seed: number, tally: Tally): Told {
     step(false); if (r() < 0.3) step(false); if (r() < 0.2) { step(true); step(false) }
   }
   any(Math.floor(r() * 4))
-  for (let last = '', same = 0, i = 0; undoState().canUndo; i++) {
-    const res = globalUndo() as any, said = res.ok ? '' : String(res.reason); count(res.ok ? 'went' : 'refused')
-    same = said && said === last ? same + 1 : 0; last = said; told.push(`Undo: ${said || 'went'}`)
-    if (same < 2 && i < 60) continue
-    if (behind) { count('known'); return null }
-    return `the list sticks: ${said}\n   ${told.join(' | ')}\n   ${show(snap())}`
-  }
-  count('ended')
-  return null
+  /* (he has made far fewer steps than forty. Two steps refused in turn may read alike: the sentence is no sign) */
+  let said = ''
+  for (let i = 0; i < 40 && undoState().canUndo; i++) { const res = globalUndo() as any; said = res.ok ? 'went' : String(res.reason); count(res.ok ? 'went' : 'refused'); if (i < 14) told.push(`Undo: ${said}`) }
+  return undoState().canUndo ? `the list sticks: ${said}\n   ${told.join(' | ')}\n   ${show(snap())}` : null
 }
