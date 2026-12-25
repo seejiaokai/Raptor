@@ -35,7 +35,7 @@ describe('Undo pressed twice, a Leave War window up', () => {
     await app('saber'); await goLeaveWar()
     await doing(() => { expect(openDates('2026-07-01', '2026-07-31')).toBe('set'); leave('Dentist', 480, 540); leave('Bank', 600, 660) })
   }
-  it.each([[250, 'quick'], [900, 'slow']] as const)('Dentist refused, Bank deleted from the list; Undo, Undo %d ms later (%s): both are back', async ms => {
+  it.each<[number, string]>([[250, 'quick'], [900, 'slow']])('Dentist refused, Bank deleted from the list; Undo, Undo %d ms later (%s): both are back', async ms => {
     await start()
     await doing(() => { expect(changeAbsenceById(R, D, String(find('Dentist').iid), 'refused')).toBeNull() })
     await tap(tid(`cell-${R}-${D}`)!, 300, 400)

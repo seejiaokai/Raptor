@@ -18,7 +18,7 @@ const MEN = ['bane', 'pump'] as const, THU = '2026-07-23', FRI = '2026-07-24'
 const el = (id: string) => screen.getByTestId(id)
 const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
 const find = (pid: string, name: string) => leaveInputsAt(pid, FRI).find(r => String(r.remarks) === name) as any
-const thu = () => MEN.map(pid => [leaveInputsAt(pid, THU).map(r => String(r.code ?? r.type)).length, recordsAt(pid, THU).length])
+const thu = () => MEN.map(pid => [leaveInputsAt(pid, THU).length, recordsAt(pid, THU).length])
 const EMPTY = [[0, 0], [0, 0]]
 /* a press as a browser sends it, all at one spot unless told */
 const tap = (id: string, kind = 'mouse', y = 700, x = 300) => {
