@@ -1428,7 +1428,7 @@ history).
   boxes and publishing add nothing (D4192, D4296; D3957 and D4076 are replaced); someone else's withdrawal of the newest issue you marked seen, or issued
   yourself, is 1 until you mark it seen or it goes out again (D4292). An Inputs calendar note, an input's documents, its
   LATE mark and a day title add nothing either, nor their Undo and Redo, and are never NEW (D4296); your own document or
-  LATE mark on an input still shows you knew it was there. Their lines stay in "All changes". This simple count
+  LATE mark on an input still shows you knew it was there, so someone else deleting it later is new; its filing stays 1 until you mark it, whatever you change on it yourself, as an added row does (D4571). Their lines stay in "All changes". This simple count
   is the one released; the exact one is parked behind its switch (D4567). Units as
   "N pending" counts them: a move one (D109), a replacement one (D113), ONE INPUT ONE however many of its lines are new
   (D3956), each person put in or taken out of an input you knew one each (D736), the rows of one structural line one;
@@ -1436,7 +1436,7 @@ history).
   (`freshMemo`), is read by every place that shows it — the day heading's "N new" and the gold dot inside "N pending",
   the ⓘ panel (through `html.ts dayNewToYou`, the heading's own function — D3960: the panel says "N new" on a
   published day's working copy too, where nothing waits), the window's day-picker dots, the admin's clock number, the
-  OG tag. The window's lines and its "New to you" tab stay line by line (D3501, D3958), so the tab may read higher. A
+  OG tag. The window lists line by line (D3501, D3958), but its "New to you" tab says this same number, and only the lines behind it are NEW (D4571). A
   line that carries no place (a Leave War decision, a Quals change, "sorted", a template, an OIL switch; any line kept
   before 12 Dec 26) is its own place: new until seen.
 - **The phone's clock icon** carries its number as a small badge on the icon's top-right corner (the phone's buttons are
