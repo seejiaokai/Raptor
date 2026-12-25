@@ -4,7 +4,7 @@
 - **The app's date:** Wed 15 Jul 2026, 09:00 (UTC+08:00), in every world
 - **Browsers:** desktop Google Chrome for Testing 159.0.8154.112 at 1536 × 864; phone WebKit 26.5 at 402 × 874, touch, scale 3
 - `thinking=high`
-- **Start** 25 Dec 2026 04:03 UTC · **end** still walking (a first save)
+- **Start** 25 Dec 2026 04:03 UTC · **end** 25 Dec 2026 04:32 UTC
 - Every world was new, on real storage. Ranger held no leave on 20 to 24 Jul in any of them. The presses, and the day as it was read after each, are in `steps.txt`.
 
 ## In short
@@ -25,8 +25,8 @@ Steps 1 to 6, 8 and 9 on D (`w81D-…`); steps 7, 8 and 9 again in a second worl
 | 2, 3 | PASS, D and P | Each Undo and Redo goes; the day, the state, hours, remark, file and +LVE are the same each time. | `w81D-049-3-1undo-b.png`, `w81P-024-1-grey-approve.png` |
 | 4, 5 | PASS | The remark "Dentist 2" goes and comes back; Bank comes back whole, with its hours and B.pdf. | `w81D-079-5-3undo-day24.png` |
 | 6 | PASS for Undo and Redo | Saving Bank at 10:30–11:00 **took the waiting Dentist off the day**. The note said "This replaces Ranger's LL bid on 24 Jul on the Leave War · Input updated", and the day's list then reads "Ranger’s LL (AM) bid was replaced by LL (Saber)" with "Dentist 2", A.pdf and "OK, seen". One Undo put Dentist back whole; Redo took it out again. It did the same in the second world. | `w81D-082-6-hours-b.png`, `w81D-083-6-bank-1030-day24.png`, `w81D-086-6-1undo-day24.png` |
-| 7 | PASS (from one Undo earlier) | With Dentist back on the day, "Refuse" Dentist, "Delete" Bank and "Approve" Dentist all went. Dentist is then approved as the whole morning, "LL (AM)", its own hours gone, with its remark and A.pdf. | in the next save |
-| 8 | PASS, both worlds | First world: 11 down and 11 up, twice, the same at each depth. The second world's rounds are still being walked. One depth holds the pair as it was made, 08:00–09:00 and 10:00–11:00. Blade's LL is the last to go and the first to come back. Under it the arrow still offers "Undo — opening bidding 15 Jul – 31 Jul"; it was left. | `w81D-134-8r1-under-blade.png` |
+| 7 | PASS (from one Undo earlier) | With Dentist back on the day, "Refuse" Dentist, "Delete" Bank and "Approve" Dentist all went. Dentist is then approved as the whole morning, "LL (AM)", its own hours gone, with its remark and A.pdf. | `w81D-7-059-7b-day24.png`, `w81D-7-062-7c-day24.png` |
+| 8 | PASS, both worlds | First world: 11 down and 11 up, twice, the same at each depth. Second world, with step 7 in it: 12 down and 12 up, twice, the same at each depth. One depth holds the pair as it was made, 08:00–09:00 and 10:00–11:00. Blade's LL is the last to go and the first to come back. Under it the arrow still offers "Undo — opening bidding 15 Jul – 31 Jul"; it was left. | `w81D-134-8r1-under-blade.png` |
 | 9 | PASS | After the reload the day is as the last Redo left it; both arrows are grey; a press changes nothing. | `w81D-252-9-reloaded-day24.png`, `w81D-253-9-press-grey.png` |
 | "Changes" | PASS | 55 presses of the arrows, 55 lines, all on Fri 24; every other day of the week reads "No changes on … yet." | `w81D-245-chg8-fri-item.png` |
 
@@ -95,8 +95,9 @@ No row of this order carries that mark.
 - Files on the phone: left out, as the order says. Fit, wrapping and exact looks: not judged.
 - Up to six walks ran side by side on one machine, each in its own browser, so the "within 100 ms" pictures may be a little late.
 - Runs that stopped on a mistake of the walking script were walked again from the start, and only the full run is here. One such mistake: a tap in the middle of an Inputs card on the phone lands on its "LATE" tag, which explains the cut-off and opens nothing; the name opens the card.
+- The two lines marked "DIFF" in `steps.txt` are the first world of W8-1: step 7 found no Dentist to refuse, as said above.
 - No finger drag was needed or used. W8-5's drag was by mouse.
 
-**Pictures:** 1594 · **Branch:** `claude/cloud-walk-593-msqguard-w8`
+**Pictures:** 1825 · **Branch:** `claude/cloud-walk-593-msqguard-w8`
 
 END: 6 of 6

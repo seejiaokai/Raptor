@@ -269,6 +269,264 @@
 END-TIME 2026-12-25T04:16:05.498Z
 -- 105 ok, 2 different: 7 Dentist approved as the whole morning; 8 the way down matches the way there
 
+#### W8-1 v4 · D · 2026-12-25T04:26:59.225Z
+== world w81D-7 · D · browser 159.0.8154.112
+  the app's date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  the chip reads: Open for bidding 15 Jul – 31 Jul
+  Ranger 20–24 Jul on the grid: 20:- 21:- 22:- 23:- 24:-
+  ([data-testid="cell-slash-2026-07-08"]: off screen (403,879); scrolled to it)
+  Blade 8 Jul: LL · Ranger +LVE 12.5/7.5
+  THE PAIR on 2026-07-24
+  pair-dentist: am, remark box “Dentist”
+  opened again: bid-picker, remark “Dentist”
+  after PM the box reads “”
+  (#page-inputs [data-iid="imrldiff3496sby"] .in-open: off screen (64,1891); scrolled to it)
+  pair-hours-dentist: “Dentist” to 08:00–09:00 (was AM) · passing note: -
+  pair-hours-bank: “Bank” to 10:00–11:00 (was PM) · passing note: -
+  pair-A: file on “Dentist” · window now ["LL 08:00–09:00 · approved “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00}","LL 10:00–11:00 · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00}"]
+  pair-B: file on “Bank” · window now ["LL 08:00–09:00 · approved “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00}","LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00}"]
+  the pair stands: 24: LL 08:00–09:00 · approved “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  ok   the pair is as the order asks
+  pressed 1-lit-approved: approve on “Dentist” 24 · window says: - · passing note: -
+  after 1-waiting: 24: <Two of these can’t both stand on the same time — an admin needs to change one.> LL AM · pending “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  the greyed Approve beside it: [["Dentist","AM · pending",["Approve[grey: LL (AM) holds 24 Jul, so the bid can’t be approved]","Refuse","⇄Move","Delete"]],["Bank","10:00–11:00 · approved",["Approved*","Refuse","⇄Move","Delete"]]]
+  pressed 2-refuse: refuse on “Dentist” 24 · window says: - · passing note: -
+  after 2-refused: 24: LL AM · refused “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  2-1undo: undo “Undo — a decision on a bid” → note “Undid: a decision on a bid”
+  pressed 3-delete: delete on “Dentist” 24 · window says: - · passing note: -
+  after 3-deleted: 24: ONE LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 “Bank” till✓ [B.pdf] Approved*/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  3-1undo: undo “Undo — removing Ranger’s bid” → note “Undid: removing Ranger’s bid”
+  after 4-remark: 24: <Two of these can’t both stand on the same time — an admin needs to change one.> LL AM · pending “Dentist 2” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  pressed 5-delete-bank: delete on “Bank” 24 · window says: - · passing note: -
+  after 5-bank-gone: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 “Dentist 2” till✓ [A.pdf] Approve/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  5-1undo: undo “Undo — removing Ranger’s LL (10:00–11:00)” → note “Undid: removing Ranger’s LL (10:00–11:00)”
+  (#page-inputs [data-iid="imrldiid8r0a0nb"] .in-open: off screen (64,1898); scrolled to it)
+  6-hours: “Bank” to 10:30–11:00 (was CUSTOM) · passing note: This replaces Ranger's LL bid on 24 Jul on the Leave War · Input updated
+  after 6-bank-1030: 24: Ranger’s LL (AM) bid was replaced by LL (Saber) “Dentist 2” A.pdf Ranger’s LL (AM) bid was replaced by LL (Saber) ““Dentist 2”” [A.pdf] {} | LL 10:30–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  6-3undo: undo “Undo — Ranger’s LL (10:30–11:00)” → note “Undid: Ranger’s LL (10:30–11:00)”
+  ok   6-3undo goes :: Undid: Ranger’s LL (10:30–11:00)
+  ok   6-3undo whole records
+  pressed 7-refuse: refuse on “Dentist 2” 24 · window says: - · passing note: -
+  after 7a: 24: LL AM · refused “Dentist 2” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  pressed 7-delete-bank: delete on “Bank” 24 · window says: Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · passing note: -
+  after 7b: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Dentist 2” 1 “” till✓ [] Approve/Refused*/⇄Move/Delete ‖ +LVE 12.5/7.5 ‖ Blade LL
+  pressed 7-approve: approve on “Dentist 2” 24 · window says: - · passing note: -
+  after 7c: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:01 “Dentist 2” till✓ [A.pdf] Approved*/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  ok   7 Dentist approved as the whole morning :: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:01 “Dentist 2” till✓ [A.pdf] Approved*/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  Changes week/Item: Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ ▾ ¦ Fri · Input · Ranger · LL · 6 ¦ 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Saber · 15/7 09:01 ¦ LL (10:30–11:00) 24 Jul · times 10:00–11:00 → 10:30–11:00 ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) 24 Jul · documents none → 1 document ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 ¦ Saber · 15/7 09:00 ¦ LL (PM) approved on the Leave War · 24 Jul ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Fri · Leave War · Ranger · 5 ¦ 09:01 ¦ LL (AM) 24 Jul: refused ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: bid taken away — an input covers it ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul · remarks Dentist → Dentist 2 ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: deleted ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: refused ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Fri · The day · 4 ¦ 09:01 ¦ Undo — Ranger’s LL (10:30–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s bid ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Fri · Input · Ranger · LL · 4 ¦ 09:00 ¦ LL (08:00–09:00) approval taken back — back to a bid · 24 Jul ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · documents none → 1 document ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 ¦ Saber · 15/7 09:00 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ Saber · 15/7 09:00
+  Changes week/Who: ▾ ¦ Saber · 20 changes ¦ 15/7 09:00–09:01 ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: refused ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:30–11:00) ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: bid taken away — an input covers it ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:30–11:00) 24 Jul · times 10:00–11:00 → 10:30–11:00 ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul · remarks Dentist → Dentist 2 ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s bid ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: deleted ¦ Fri · The day ¦ Saber · 15/7 09:00 ¦ Undo — a decision on a bid ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: refused ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) approval taken back — back to a bid · 24 Jul ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · documents none → 1 document ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · documents none → 1 document ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (PM) approved on the Leave War · 24 Jul ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (AM) approved on the Leave War · 24 Jul
+  Changes 4/Item: Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ ▾ ¦ Input · Ranger · LL · 6 ¦ 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Saber · 15/7 09:01 ¦ LL (10:30–11:00) 24 Jul · times 10:00–11:00 → 10:30–11:00 ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) 24 Jul · documents none → 1 document ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 ¦ Saber · 15/7 09:00 ¦ LL (PM) approved on the Leave War · 24 Jul ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Leave War · Ranger · 5 ¦ 09:01 ¦ LL (AM) 24 Jul: refused ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: bid taken away — an input covers it ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul · remarks Dentist → Dentist 2 ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: deleted ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: refused ¦ Saber · 15/7 09:00 ¦ ▾ ¦ The day · 4 ¦ 09:01 ¦ Undo — Ranger’s LL (10:30–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s bid ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Input · Ranger · LL · 4 ¦ 09:00 ¦ LL (08:00–09:00) approval taken back — back to a bid · 24 Jul ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · documents none → 1 document ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 ¦ Saber · 15/7 09:00 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ Saber · 15/7 09:00
+  Changes 4/Who: ▾ ¦ Saber · 20 changes ¦ 15/7 09:00–09:01 ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: refused ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:30–11:00) ¦ Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: bid taken away — an input covers it ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:30–11:00) 24 Jul · times 10:00–11:00 → 10:30–11:00 ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul · remarks Dentist → Dentist 2 ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s bid ¦ Leave War · Ranger ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: deleted ¦ The day ¦ Saber · 15/7 09:00 ¦ Undo — a decision on a bid ¦ Leave War · Ranger ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: refused ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) approval taken back — back to a bid · 24 Jul ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · documents none → 1 document ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · documents none → 1 document ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (PM) approved on the Leave War · 24 Jul ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (AM) approved on the Leave War · 24 Jul
+  8r1-down1: undo “Undo — a decision on a bid” → note “Undid: a decision on a bid”
+  ok   8r1 down 1 goes :: Undid: a decision on a bid
+    depth 1: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Dentist 2” 1 “” till✓ [] Approve/Refused*/⇄Move/Delete ‖ +LVE 12.5/7.5 ‖ Blade LL
+  8r1-down2: undo “Undo — removing Ranger’s LL (10:00–11:00)” → note “Undid: removing Ranger’s LL (10:00–11:00)”
+  ok   8r1 down 2 goes :: Undid: removing Ranger’s LL (10:00–11:00)
+    depth 2: 24: LL AM · refused “Dentist 2” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r1-down3: undo “Undo — a decision on a bid” → note “Undid: a decision on a bid”
+  ok   8r1 down 3 goes :: Undid: a decision on a bid
+    depth 3: 24: <Two of these can’t both stand on the same time — an admin needs to change one.> LL AM · pending “Dentist 2” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r1-down4: undo “Undo — a leave request’s remarks or documents” → note “Undid: a leave request’s remarks or documents”
+  ok   8r1 down 4 goes :: Undid: a leave request’s remarks or documents
+    depth 4: 24: <Two of these can’t both stand on the same time — an admin needs to change one.> LL AM · pending “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r1-down5: undo “Undo — a decision on a bid” → note “Undid: a decision on a bid”
+  ok   8r1 down 5 goes :: Undid: a decision on a bid
+    depth 5: 24: LL 08:00–09:00 · approved “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r1-down6: undo “Undo — Ranger’s LL (10:00–11:00)” → note “Undid: Ranger’s LL (10:00–11:00)”
+  ok   8r1 down 6 goes :: Undid: Ranger’s LL (10:00–11:00)
+    depth 6: 24: LL 08:00–09:00 · approved “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r1-down7: undo “Undo — Ranger’s LL (08:00–09:00)” → note “Undid: Ranger’s LL (08:00–09:00)”
+  ok   8r1 down 7 goes :: Undid: Ranger’s LL (08:00–09:00)
+    depth 7: 24: LL 08:00–09:00 · approved “Dentist” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r1-down8: undo “Undo — Ranger’s LL (10:00–11:00)” → note “Undid: Ranger’s LL (10:00–11:00)”
+  ok   8r1 down 8 goes :: Undid: Ranger’s LL (10:00–11:00)
+    depth 8: 24: LL 08:00–09:00 · approved “Dentist” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL PM · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 11.5/8.5 ‖ Blade LL
+  8r1-down9: undo “Undo — Ranger’s LL (08:00–09:00)” → note “Undid: Ranger’s LL (08:00–09:00)”
+  ok   8r1 down 9 goes :: Undid: Ranger’s LL (08:00–09:00)
+    depth 9: 24: LL AM · approved “Dentist” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL PM · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 11.5/8.5 ‖ Blade LL
+  8r1-down10: undo “Undo — placing and approving leave” → note “Undid: placing and approving leave”
+  ok   8r1 down 10 goes :: Undid: placing and approving leave
+    depth 10: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 “Dentist” till✓ [] Approved*/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  8r1-down11: undo “Undo — placing and approving leave” → note “Undid: placing and approving leave”
+  ok   8r1 down 11 goes :: Undid: placing and approving leave
+    depth 11: 24: NO RECORD OF THE WAR; window reads: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red till 24 Jul Document Whole day AM PM Pick a range LL  ‖ +LVE 12.5/7.5 ‖ Blade LL
+  8r1-down12: undo “Undo — placing and approving leave” → note “Undid: placing and approving leave”
+  ok   8r1 down 12 goes :: Undid: placing and approving leave
+    depth 12: 24: NO RECORD OF THE WAR; window reads: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red till 24 Jul Document Whole day AM PM Pick a range LL  ‖ +LVE 12.5/7.5 ‖ Blade -
+  under Blade's LL the arrow still offers: “Undo — opening bidding 15 Jul – 31 Jul” — left
+  8r1-up1: redo “Redo — placing and approving leave” → note “Redid: placing and approving leave”
+  ok   8r1 up 1 goes :: Redid: placing and approving leave
+  ok   8r1 up 1 same as on the way down
+  ok   8r1 Blade's LL is the first to come back :: LL
+  8r1-up2: redo “Redo — placing and approving leave” → note “Redid: placing and approving leave”
+  ok   8r1 up 2 goes :: Redid: placing and approving leave
+  ok   8r1 up 2 same as on the way down
+  8r1-up3: redo “Redo — placing and approving leave” → note “Redid: placing and approving leave”
+  ok   8r1 up 3 goes :: Redid: placing and approving leave
+  ok   8r1 up 3 same as on the way down
+  8r1-up4: redo “Redo — Ranger’s LL (08:00–09:00)” → note “Redid: Ranger’s LL (08:00–09:00)”
+  ok   8r1 up 4 goes :: Redid: Ranger’s LL (08:00–09:00)
+  ok   8r1 up 4 same as on the way down
+  8r1-up5: redo “Redo — Ranger’s LL (10:00–11:00)” → note “Redid: Ranger’s LL (10:00–11:00)”
+  ok   8r1 up 5 goes :: Redid: Ranger’s LL (10:00–11:00)
+  ok   8r1 up 5 same as on the way down
+  8r1-up6: redo “Redo — Ranger’s LL (08:00–09:00)” → note “Redid: Ranger’s LL (08:00–09:00)”
+  ok   8r1 up 6 goes :: Redid: Ranger’s LL (08:00–09:00)
+  ok   8r1 up 6 same as on the way down
+  8r1-up7: redo “Redo — Ranger’s LL (10:00–11:00)” → note “Redid: Ranger’s LL (10:00–11:00)”
+  ok   8r1 up 7 goes :: Redid: Ranger’s LL (10:00–11:00)
+  ok   8r1 up 7 same as on the way down
+  8r1-up8: redo “Redo — a decision on a bid” → note “Redid: a decision on a bid”
+  ok   8r1 up 8 goes :: Redid: a decision on a bid
+  ok   8r1 up 8 same as on the way down
+  8r1-up9: redo “Redo — a leave request’s remarks or documents” → note “Redid: a leave request’s remarks or documents”
+  ok   8r1 up 9 goes :: Redid: a leave request’s remarks or documents
+  ok   8r1 up 9 same as on the way down
+  8r1-up10: redo “Redo — a decision on a bid” → note “Redid: a decision on a bid”
+  ok   8r1 up 10 goes :: Redid: a decision on a bid
+  ok   8r1 up 10 same as on the way down
+  8r1-up11: redo “Redo — removing Ranger’s LL (10:00–11:00)” → note “Redid: removing Ranger’s LL (10:00–11:00)”
+  ok   8r1 up 11 goes :: Redid: removing Ranger’s LL (10:00–11:00)
+  ok   8r1 up 11 same as on the way down
+  8r1-up12: redo “Redo — a decision on a bid” → note “Redid: a decision on a bid”
+  ok   8r1 up 12 goes :: Redid: a decision on a bid
+  ok   8r1 up 12 same as on the way down
+  ok   8r1 as many up as down :: 12 down, 12 up
+  steps, newest first: ["Undo — a decision on a bid","Undo — removing Ranger’s LL (10:00–11:00)","Undo — a decision on a bid","Undo — a leave request’s remarks or documents","Undo — a decision on a bid","Undo — Ranger’s LL (10:00–11:00)","Undo — Ranger’s LL (08:00–09:00)","Undo — Ranger’s LL (10:00–11:00)","Undo — Ranger’s LL (08:00–09:00)","Undo — placing and approving leave","Undo — placing and approving leave","Undo — placing and approving leave"]
+  8r2-down1: undo “Undo — a decision on a bid” → note “Undid: a decision on a bid”
+  ok   8r2 down 1 goes :: Undid: a decision on a bid
+    depth 1: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Dentist 2” 1 “” till✓ [] Approve/Refused*/⇄Move/Delete ‖ +LVE 12.5/7.5 ‖ Blade LL
+  8r2-down2: undo “Undo — removing Ranger’s LL (10:00–11:00)” → note “Undid: removing Ranger’s LL (10:00–11:00)”
+  ok   8r2 down 2 goes :: Undid: removing Ranger’s LL (10:00–11:00)
+    depth 2: 24: LL AM · refused “Dentist 2” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r2-down3: undo “Undo — a decision on a bid” → note “Undid: a decision on a bid”
+  ok   8r2 down 3 goes :: Undid: a decision on a bid
+    depth 3: 24: <Two of these can’t both stand on the same time — an admin needs to change one.> LL AM · pending “Dentist 2” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r2-down4: undo “Undo — a leave request’s remarks or documents” → note “Undid: a leave request’s remarks or documents”
+  ok   8r2 down 4 goes :: Undid: a leave request’s remarks or documents
+    depth 4: 24: <Two of these can’t both stand on the same time — an admin needs to change one.> LL AM · pending “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r2-down5: undo “Undo — a decision on a bid” → note “Undid: a decision on a bid”
+  ok   8r2 down 5 goes :: Undid: a decision on a bid
+    depth 5: 24: LL 08:00–09:00 · approved “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [B.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r2-down6: undo “Undo — Ranger’s LL (10:00–11:00)” → note “Undid: Ranger’s LL (10:00–11:00)”
+  ok   8r2 down 6 goes :: Undid: Ranger’s LL (10:00–11:00)
+    depth 6: 24: LL 08:00–09:00 · approved “Dentist” till✓ [A.pdf] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r2-down7: undo “Undo — Ranger’s LL (08:00–09:00)” → note “Undid: Ranger’s LL (08:00–09:00)”
+  ok   8r2 down 7 goes :: Undid: Ranger’s LL (08:00–09:00)
+    depth 7: 24: LL 08:00–09:00 · approved “Dentist” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL 10:00–11:00 · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 12/8 ‖ Blade LL
+  8r2-down8: undo “Undo — Ranger’s LL (10:00–11:00)” → note “Undid: Ranger’s LL (10:00–11:00)”
+  ok   8r2 down 8 goes :: Undid: Ranger’s LL (10:00–11:00)
+    depth 8: 24: LL 08:00–09:00 · approved “Dentist” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL PM · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 11.5/8.5 ‖ Blade LL
+  8r2-down9: undo “Undo — Ranger’s LL (08:00–09:00)” → note “Undid: Ranger’s LL (08:00–09:00)”
+  ok   8r2 down 9 goes :: Undid: Ranger’s LL (08:00–09:00)
+    depth 9: 24: LL AM · approved “Dentist” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} | LL PM · approved “Bank” till✓ [] {Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00} ‖ +LVE 11.5/8.5 ‖ Blade LL
+  8r2-down10: undo “Undo — placing and approving leave” → note “Undid: placing and approving leave”
+  ok   8r2 down 10 goes :: Undid: placing and approving leave
+    depth 10: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 “Dentist” till✓ [] Approved*/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  8r2-down11: undo “Undo — placing and approving leave” → note “Undid: placing and approving leave”
+  ok   8r2 down 11 goes :: Undid: placing and approving leave
+    depth 11: 24: NO RECORD OF THE WAR; window reads: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red till 24 Jul Document Whole day AM PM Pick a range LL  ‖ +LVE 12.5/7.5 ‖ Blade LL
+  8r2-down12: undo “Undo — placing and approving leave” → note “Undid: placing and approving leave”
+  ok   8r2 down 12 goes :: Undid: placing and approving leave
+    depth 12: 24: NO RECORD OF THE WAR; window reads: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red till 24 Jul Document Whole day AM PM Pick a range LL  ‖ +LVE 12.5/7.5 ‖ Blade -
+  under Blade's LL the arrow still offers: “Undo — opening bidding 15 Jul – 31 Jul” — left
+  8r2-up1: redo “Redo — placing and approving leave” → note “Redid: placing and approving leave”
+  ok   8r2 up 1 goes :: Redid: placing and approving leave
+  ok   8r2 up 1 same as on the way down
+  ok   8r2 Blade's LL is the first to come back :: LL
+  8r2-up2: redo “Redo — placing and approving leave” → note “Redid: placing and approving leave”
+  ok   8r2 up 2 goes :: Redid: placing and approving leave
+  ok   8r2 up 2 same as on the way down
+  8r2-up3: redo “Redo — placing and approving leave” → note “Redid: placing and approving leave”
+  ok   8r2 up 3 goes :: Redid: placing and approving leave
+  ok   8r2 up 3 same as on the way down
+  8r2-up4: redo “Redo — Ranger’s LL (08:00–09:00)” → note “Redid: Ranger’s LL (08:00–09:00)”
+  ok   8r2 up 4 goes :: Redid: Ranger’s LL (08:00–09:00)
+  ok   8r2 up 4 same as on the way down
+  8r2-up5: redo “Redo — Ranger’s LL (10:00–11:00)” → note “Redid: Ranger’s LL (10:00–11:00)”
+  ok   8r2 up 5 goes :: Redid: Ranger’s LL (10:00–11:00)
+  ok   8r2 up 5 same as on the way down
+  8r2-up6: redo “Redo — Ranger’s LL (08:00–09:00)” → note “Redid: Ranger’s LL (08:00–09:00)”
+  ok   8r2 up 6 goes :: Redid: Ranger’s LL (08:00–09:00)
+  ok   8r2 up 6 same as on the way down
+  8r2-up7: redo “Redo — Ranger’s LL (10:00–11:00)” → note “Redid: Ranger’s LL (10:00–11:00)”
+  ok   8r2 up 7 goes :: Redid: Ranger’s LL (10:00–11:00)
+  ok   8r2 up 7 same as on the way down
+  8r2-up8: redo “Redo — a decision on a bid” → note “Redid: a decision on a bid”
+  ok   8r2 up 8 goes :: Redid: a decision on a bid
+  ok   8r2 up 8 same as on the way down
+  8r2-up9: redo “Redo — a leave request’s remarks or documents” → note “Redid: a leave request’s remarks or documents”
+  ok   8r2 up 9 goes :: Redid: a leave request’s remarks or documents
+  ok   8r2 up 9 same as on the way down
+  8r2-up10: redo “Redo — a decision on a bid” → note “Redid: a decision on a bid”
+  ok   8r2 up 10 goes :: Redid: a decision on a bid
+  ok   8r2 up 10 same as on the way down
+  8r2-up11: redo “Redo — removing Ranger’s LL (10:00–11:00)” → note “Redid: removing Ranger’s LL (10:00–11:00)”
+  ok   8r2 up 11 goes :: Redid: removing Ranger’s LL (10:00–11:00)
+  ok   8r2 up 11 same as on the way down
+  8r2-up12: redo “Redo — a decision on a bid” → note “Redid: a decision on a bid”
+  ok   8r2 up 12 goes :: Redid: a decision on a bid
+  ok   8r2 up 12 same as on the way down
+  ok   8r2 as many up as down :: 12 down, 12 up
+  steps, newest first: ["Undo — a decision on a bid","Undo — removing Ranger’s LL (10:00–11:00)","Undo — a decision on a bid","Undo — a leave request’s remarks or documents","Undo — a decision on a bid","Undo — Ranger’s LL (10:00–11:00)","Undo — Ranger’s LL (08:00–09:00)","Undo — Ranger’s LL (10:00–11:00)","Undo — Ranger’s LL (08:00–09:00)","Undo — placing and approving leave","Undo — placing and approving leave","Undo — placing and approving leave"]
+  ok   8 both rounds the same
+  ok   8 the way down matches the way there
+  Changes week/Item: ▾ ¦ Fri · The day · 48 ¦ 09:03 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:03 ¦ Redo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:03 ¦ Redo — a leave request’s remarks or documents ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:03 ¦ Redo — placing and approving leave ¦ Saber · 15/7 09:03 ¦ Redo — placing and approving leave ¦ Saber · 15/7 09:03 ¦ Undo — placing and approving leave ¦ Saber · 15/7 09:03 ¦ Undo — placing and approving leave ¦ Saber · 15/7 09:03 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Undo — a leave request’s remarks or documents ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Redo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Redo — a leave request’s remarks or documents ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Redo — placing and approving leave ¦ Saber · 15/7 09:02 ¦ Redo — placing and approving leave ¦ Saber · 15/7 09:02 ¦ Undo — placing and approving leave ¦ Saber · 15/7 09:02 ¦ Undo — placing and approving leave ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:01 ¦ Undo — a leave request’s remarks or documents ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:30–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s bid ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:00 ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ ▾ ¦ Fri · Input · Ranger · LL · 6 ¦ 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Saber · 15/7 09:01 ¦ LL (10:30–11:00) 24 Jul · times 10:00–11:00 → 10:30–11:00 ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) 24 Jul · documents none → 1 document ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 ¦ Saber · 15/7 09:00 ¦ LL (PM) approved on the Leave War · 24 Jul ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Fri · Leave War · Ranger · 5 ¦ 09:01 ¦ LL (AM) 24 Jul: refused ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: bid taken away — an input covers it ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul · remarks Dentist → Dentist 2 ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: deleted ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: refused ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Fri · Input · Ranger · LL · 4 ¦ 09:00 ¦ LL (08:00–09:00) approval taken back — back to a bid · 24 Jul ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · documents none → 1 document ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 ¦ Saber · 15/7 09:00 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ Saber · 15/7 09:00
+  Changes week/Who: ▾ ¦ Saber · 64 changes ¦ 15/7 09:00–09:03 ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — removing Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — a leave request’s remarks or documents ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — placing and approving leave ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Redo — placing and approving leave ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Undo — placing and approving leave ¦ Fri · The day ¦ Saber · 15/7 09:03 ¦ Undo — placing and approving leave ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — a leave request’s remarks or documents ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — removing Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — a leave request’s remarks or documents ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — placing and approving leave ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Redo — placing and approving leave ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — placing and approving leave ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — placing and approving leave ¦ Fri · The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — a leave request’s remarks or documents ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: refused ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:30–11:00) ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: bid taken away — an input covers it ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:30–11:00) 24 Jul · times 10:00–11:00 → 10:30–11:00 ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul · remarks Dentist → Dentist 2 ¦ Fri · The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s bid ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: deleted ¦ Fri · The day ¦ Saber · 15/7 09:00 ¦ Undo — a decision on a bid ¦ Fri · Leave War · Ranger ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: refused ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) approval taken back — back to a bid · 24 Jul ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · documents none → 1 document ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · documents none → 1 document ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (PM) approved on the Leave War · 24 Jul ¦ Fri · Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (AM) approved on the Leave War · 24 Jul
+  Changes 0/Item: No changes on Monday yet.
+  Changes 0/Who: No changes on Monday yet.
+  Changes 1/Item: No changes on Tuesday yet.
+  Changes 1/Who: No changes on Tuesday yet.
+  Changes 2/Item: No changes on Wednesday yet.
+  Changes 2/Who: No changes on Wednesday yet.
+  Changes 3/Item: No changes on Thursday yet.
+  Changes 3/Who: No changes on Thursday yet.
+  Changes 4/Item: ▾ ¦ The day · 48 ¦ 09:03 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:03 ¦ Redo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:03 ¦ Redo — a leave request’s remarks or documents ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:03 ¦ Redo — placing and approving leave ¦ Saber · 15/7 09:03 ¦ Redo — placing and approving leave ¦ Saber · 15/7 09:03 ¦ Undo — placing and approving leave ¦ Saber · 15/7 09:03 ¦ Undo — placing and approving leave ¦ Saber · 15/7 09:03 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Undo — a leave request’s remarks or documents ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Redo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Redo — a leave request’s remarks or documents ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Redo — placing and approving leave ¦ Saber · 15/7 09:02 ¦ Redo — placing and approving leave ¦ Saber · 15/7 09:02 ¦ Undo — placing and approving leave ¦ Saber · 15/7 09:02 ¦ Undo — placing and approving leave ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:01 ¦ Undo — a leave request’s remarks or documents ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:30–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s bid ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Saber · 15/7 09:00 ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ ▾ ¦ Input · Ranger · LL · 6 ¦ 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Saber · 15/7 09:01 ¦ LL (10:30–11:00) 24 Jul · times 10:00–11:00 → 10:30–11:00 ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) 24 Jul · documents none → 1 document ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 ¦ Saber · 15/7 09:00 ¦ LL (PM) approved on the Leave War · 24 Jul ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Leave War · Ranger · 5 ¦ 09:01 ¦ LL (AM) 24 Jul: refused ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: bid taken away — an input covers it ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul · remarks Dentist → Dentist 2 ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: deleted ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: refused ¦ Saber · 15/7 09:00 ¦ ▾ ¦ Input · Ranger · LL · 4 ¦ 09:00 ¦ LL (08:00–09:00) approval taken back — back to a bid · 24 Jul ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · documents none → 1 document ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 ¦ Saber · 15/7 09:00 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ Saber · 15/7 09:00
+  Changes 4/Who: ▾ ¦ Saber · 64 changes ¦ 15/7 09:00–09:03 ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — removing Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — a leave request’s remarks or documents ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — placing and approving leave ¦ The day ¦ Saber · 15/7 09:03 ¦ Redo — placing and approving leave ¦ The day ¦ Saber · 15/7 09:03 ¦ Undo — placing and approving leave ¦ The day ¦ Saber · 15/7 09:03 ¦ Undo — placing and approving leave ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — a leave request’s remarks or documents ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — removing Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — a leave request’s remarks or documents ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — Ranger’s LL (08:00–09:00) ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — placing and approving leave ¦ The day ¦ Saber · 15/7 09:02 ¦ Redo — placing and approving leave ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — placing and approving leave ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — placing and approving leave ¦ The day ¦ Saber · 15/7 09:02 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (08:00–09:00) ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — a leave request’s remarks or documents ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — a decision on a bid ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (AM) approved on the Leave War · 24 Jul ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: refused ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — Ranger’s LL (10:30–11:00) ¦ Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul: bid taken away — an input covers it ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:30–11:00) 24 Jul · times 10:00–11:00 → 10:30–11:00 ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s LL (10:00–11:00) ¦ Input · Ranger · LL ¦ Saber · 15/7 09:01 ¦ LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul ¦ Leave War · Ranger ¦ Saber · 15/7 09:01 ¦ LL (AM) 24 Jul · remarks Dentist → Dentist 2 ¦ The day ¦ Saber · 15/7 09:01 ¦ Undo — removing Ranger’s bid ¦ Leave War · Ranger ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: deleted ¦ The day ¦ Saber · 15/7 09:00 ¦ Undo — a decision on a bid ¦ Leave War · Ranger ¦ Saber · 15/7 09:00 ¦ LL (AM) 24 Jul: refused ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) approval taken back — back to a bid · 24 Jul ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · documents none → 1 document ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · documents none → 1 document ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (PM) approved on the Leave War · 24 Jul ¦ Input · Ranger · LL ¦ Saber · 15/7 09:00 ¦ LL (AM) approved on the Leave War · 24 Jul
+  Changes 5/Item: No changes on Saturday yet.
+  Changes 5/Who: No changes on Saturday yet.
+  Changes 6/Item: No changes on Sunday yet.
+  Changes 6/Who: No changes on Sunday yet.
+  no saving mark: true
+  after 9-reloaded: 24: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:01 “Dentist 2” till✓ [A.pdf] Approved*/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  ok   9 as the last Redo left it
+  ok   9 both arrows grey :: [{"off":true,"title":"Undo"},{"off":true,"title":"Redo"}]
+  ok   9 a press changes nothing :: -
+END-TIME 2026-12-25T04:31:37.976Z
+-- 85 ok, 0 different: none
+
+#### Lead: is an old Redo still offered after a new change? v1 · D · 2026-12-25T04:25:44.062Z
+== world w87 · D · browser 159.0.8154.112
+  the app's date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  the chip reads: Open for bidding 15 Jul – 31 Jul
+  Ranger 20–24 Jul on the grid: 20:- 21:- 22:- 23:- 24:-
+  ([data-testid="cell-slash-2026-07-08"]: off screen (403,879); scrolled to it)
+  Blade 8 Jul: LL · Ranger +LVE 12.5/7.5
+  Duration on: CUSTOM
+  attc: ATT C 21 Jul 08:00–09:00 · window: Jul 21 Cancel Add
+  it asks: No medical document — Ranger, ATT C ✕ THIS ATT C HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload
+  passing note: - · window closed
+  bank-20: whole, remark box “Bank”
+  (#page-inputs [data-iid="imrldin434z3pbm"] .in-open: off screen (64,1684); scrolled to it)
+  bank-move: “Bank” to 21–21 Jul 10:00–11:00 (was ALL DAY) · passing note: -
+  pressed 1-lit-approved: approve on “Bank” 21 · window says: - · passing note: -
+  1-undo: undo “Undo — a decision on a bid” → note “Undid: a decision on a bid”
+  arrows after the Undo: ["Undo — Ranger’s LL (10:00–11:00)","Redo — a decision on a bid"]
+  (#page-inputs [data-iid="imrldik3ng583zs"] .in-open: off screen (64,1719); scrolled to it)
+  arrows A after a new change made on Inputs: ["Undo — Ranger’s ATT C","Redo — a decision on a bid"]
+  the day before Redo: 21: ONE LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 “Bank” till✓ [] Approved*/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  A-redo: redo “Redo — a decision on a bid” → note “Redid: a decision on a bid”
+  A the Redo press: {"ok":true,"bad":false,"title":"Redo — a decision on a bid","n":"Redid: a decision on a bid"}
+  the day after Redo: 21: ONE LL (AM) · Placed Saber · Wed 15 Jul, 09:00 “Bank” till✓ [] Approve/Refuse/⇄Move/Delete ‖ +LVE 12/8 ‖ Blade LL
+  B-undo: undo “Undo — Ranger’s ATT C” → note “Undid: Ranger’s ATT C”
+  arrows B after an Undo: ["Undo — a decision on a bid","Redo — Ranger’s ATT C"]
+  ([data-testid="month-JUL"]: off screen (324,-243); scrolled to it)
+  ([data-testid="cell-psy-2026-07-28"]: off screen (917,1609); scrolled to it)
+  B-cutter-on-the-war: whole, remark box “”
+  arrows B after a new change made on the Leave War: ["Undo — placing and approving leave","Redo — Ranger’s ATT C"]
+END-TIME 2026-12-25T04:26:43.981Z
+-- 0 ok, 0 different: none
+
 #### W8-1 v3 · P · 2026-12-25T04:11:38.285Z
 == world w81P · P · browser 26.5
   the app's date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00)
