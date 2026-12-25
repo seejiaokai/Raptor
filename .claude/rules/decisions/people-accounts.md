@@ -79,7 +79,7 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - Until the database step the password box stays, only the two seeded sign-ins check it, no password stored [D166, D292, D223].
 - His database-step plan: everyone signs in with his own defence-mail account; an admin creates each person — callsign, name, admin or member — tied to his address [D165].
 - No "Sign up" button: signed in and on no list, he lands on "Request access" by himself [D293].
-- An account can be suspended — away overseas with another squadron he cannot sign in; back, an admin enables it — and deleted, for a man who leaves flying for good, the person going too (below) [D280, D287, D290, D297, D299, D1102, D981, D300, D1105].
+- An account can be suspended — away overseas with another squadron he cannot sign in; back, an admin enables it — and deleted, for a man who leaves flying for good, the person going too (below) [D280, D287, D290, D297, D299, D4576, D1102, D981, D300, D1105].
 - The buttons read "Suspend" / "Enable" (for "Switch off / Switch on"); the approved "Delete account" reads "Delete" since the one door [D285, D310, D322].
 
 ## How a person joins
@@ -128,7 +128,7 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 
 ## Posting out
 - A posting the app cannot run for any reason but the last admin shows its amber line on the man's row and rings his squadron's admins' bells once, a tap opening his row; drawn first [D2214].
-- Four outcomes; the app does the one picked on the posting date: Overseas Sqn — archived, account suspended, back later; Delete — leaving flying for good, deleted, person and account; SANS — another workplace, still flying with us, he becomes SANS; Transfer to Sqn — to the squadron named, SANS too, by fixed rules (below) [D2136, D2160, D2165, D2163, D229, D1709, D287, D283, D290, D299, D297, D1102, D981, D300, D1105, D1692, D1697, D1698, D2184, D2195].
+- Four outcomes; the app does the one picked on the posting date: Overseas Sqn — archived, account suspended, back later; Delete — leaving flying for good, deleted, person and account; SANS — another workplace, still flying with us, he becomes SANS; Transfer to Sqn — to the squadron named, SANS too, by fixed rules (below) [D2136, D2160, D2165, D2163, D229, D1709, D287, D283, D290, D299, D297, D4576, D1102, D981, D300, D1105, D1692, D1697, D1698, D2184, D2195].
 - Four short chips — "Overseas Sqn", "Delete", "SANS", "Transfer to Sqn" — taking little room; the "he's back" line on Quals lines up with the page's left edge [D294, D298, D1709].
 - A ground-crew man cannot be posted out as SANS: no SANS chip for him — the one-day sheet, the posting sheet, the drag window — and the posting writer refuses it; SANS stays an aircrew status, the other outcomes stay his [D1709].
 - No chip chosen — the chosen one tapped again — stays "off the manpower, nothing else": posted out on the Leave War from the date, still on Quals with his account open, nothing archived, deleted or made SANS — how a man leaving for another squadron is recorded until Transfer is built; the sheet still opens on Overseas Sqn [D303].
@@ -161,10 +161,10 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - His callsign may go to a new person — one held on the roster is still refused; restored while it is in use, one of the two is renamed first: Restore refuses a taken name, never renaming anyone itself [D286, D295, D310].
 
 ## Delete
-- A man who leaves flying for good is deleted, account and person; the delete asks twice and names what goes [D287, D290, D297, D299, D1102, D981, D300, D1105, D280].
-- Out of today and the future, the past keeps its record, shown only where the past is shown: his puck on every day he flew, published or not; past Leave War leave and OIL; past inputs with their documents; his signatures on published days (CUR CK, SKED CK, PLANNED BY, APPROVED BY); the change history; his Tracker record from finished courses [D299, D297, D981, D300, D1105].
-- Goes: account and sign-in; his Quals row from every list, the Archived one included, and every picker; every day still to come, a published day reading pending as any change does; future leave, bids and inputs; his OIL balance; his Leave War row after he left and the war's current views; his place on any Tracker course still running; how long medical records are kept is the organisation's rule, applied at the database step [D299, D297, D981, D300, D1105].
-- His callsign is free; a new man taking it, the old days still show the old one — the app knows each by his id; underneath a hidden "deleted" mark, never erased: in the database his row stays, marked deleted, invisible everywhere — the data model's tombstone [D290, D297]. A delete counts from the real calendar date, as built [D304, D297].
+- A man who leaves flying for good is deleted, account and person; the delete asks twice and names what goes [D287, D290, D297, D299, D4576, D1102, D981, D300, D1105, D280].
+- Out of today and the future, the past keeps its record (save an old period deleted on purpose, a later database job), shown only where the past is shown: his puck on every day he flew, published or not; past Leave War leave and OIL; past inputs with their documents; his signatures on published days (CUR CK, SKED CK, PLANNED BY, APPROVED BY); the change history; his Tracker record from finished courses [D299, D297, D4576, D981, D300, D1105].
+- Goes: account and sign-in; his Quals row from every list, the Archived one included, and every picker; every day still to come, a published day reading pending as any change does; future leave, bids and inputs; his OIL balance; his Leave War row after he left and the war's current views; his place on any Tracker course still running; how long medical records are kept is the organisation's rule, applied at the database step [D299, D297, D4576, D981, D300, D1105].
+- His callsign is free; a new man taking it, the old days still show the old one — the app knows each by his id; underneath a hidden "deleted" mark, never erased: in the database his row stays, marked deleted, invisible everywhere — the data model's tombstone [D290, D297]. A delete counts from the real calendar date, as built [D304, D297, D4576].
 - The chip reads "Delete", not "Fully delete" [D298, D285, D310, D322].
 
 ## Many squadrons and aircraft types — not built yet
