@@ -1733,11 +1733,11 @@ recommended "stop that Save with the same note"); U6's three questions beside th
    posting date, a held posting's too, as "Who's available" does; a man posted out ahead the same, by the day listed
    (beside [FABLE-READ-FAULTS] (r), the post-in half). The Leave War's count stays. Answers R6-3 of [C389-MSQ-FAULTS].
    Walked for an ordinary person too (W9, P-07, 23 Dec 26): Blade, posted out from Friday, is still offered in Friday's crew list.
-2. **D4248, D4252 (B6, B8):** the grey arrows' reason names the last squadron he changed and can still pick, or "Nothing
+2. **BUILT on `claude/msq-guard-496`, not live, and STOPPED 26 Dec 26 (chat 599; D4551): the arrows and their words work, but a refusal can still name no squadron and an Undo can stay stuck; he chooses the way (`raptor-port/docs/superpowers/briefs/2026-12-26-undo-across-squadrons-ways.md`, put to him 26 Dec 26 with pictures; the sheet `raptor-port/docs/handpass/2026-12-15-lw-round15-landing.md`, last part).** **D4248, D4252 (B6, B8):** the grey arrows' reason names the last squadron he changed and can still pick, or "Nothing
    to undo."; on a phone a tap shows it at the foot, the Tracker's pair too (`ui/topbits.tsx`, `ui/topstate.ts`). With it
    the known fault that Undo still offers a change made on another squadron. **Brought forward into the guard's own job (25 Dec 26, chat 593, told to him):** built for schedules, plans, settings and the Leave War; an INPUT, a person or an account names no squadron in its id, so `undo/timeline.ts` `inUnitView` takes it in any view (D2593). The plan: `raptor-port/docs/superpowers/plans/2026-12-25-undo-by-squadron-plan.md`. One of the last read's faults comes of it: `raptor-port/docs/superpowers/briefs/2026-12-25-guard-last-read-sorted.md`. **It can take a file off** (two walkers, 25 Dec 26, chat 593): Saber, with 149 on screen, presses Undo and
    his last change of a 142 leave is taken back out of sight, its file with it; Redo gives it back (`D:/raptor-work/593/walks/s1a/`, `s2a/`).
-3. **D4249 (B7):** "+ New squadron" undone only where it was added; refused while the new squadron has work on it, his
+3. **BUILT there too, but for its sentence about another person's work (drawn first, before the database step: [UNDO-LIST-MOVES-ON]).** **D4249 (B7):** "+ New squadron" undone only where it was added; refused while the new squadron has work on it, his
    own or another's; "Undid: adding 150". The sentence for another person's work is DRAWN FIRST (D1625).
 4. **D4250, D4251, D4253 (B9–B11):** the Refresh card with or without a window, never for a right given; "now" and the
    date; its button tries a waiting save once more. To draw first and put to him: the sibling notes' dated sentences —
@@ -1802,7 +1802,7 @@ K12's browser list (the Build 1 plan §21.1's KR block).
 **The night of 6 Dec 26 (chat A300):** KR-3 (`99a9606a2`) and KR-4 (`f3fd5255c`) built — every door refuses only "Not
 saved" (D2825, D2594); their one FULL check closed (`raptor-port/docs/handpass/2026-12-06-msq-s1-kr/README.md`, 1269
 pictures), four faults fixed red first (`dcef54612`). **Filed by that check, not fixed (each outside KR's change):**
-(1) **W22a** — Hunter on 149 presses Undo and his own 142 leave is undone with 149 still in view: against D2593, in the
+(1) **W22a (cured on `claude/msq-guard-496`, not live: the step waits on 142, `state/msq-undo-own-page.test.ts`)** — Hunter on 149 presses Undo and his own 142 leave is undone with 149 still in view: against D2593, in the
 Undo timeline (`undo/timeline.ts`, the bell chat's file while it runs) — a fault to fix with group B's Undo (D2636);
 (2) **W35/W44** — Logout asks nothing with a window open or under "Not saved": D2592's Logout question is not built (the
 guard's Part C) — confirm it is on the guard's list; (3) **W19** — the SANS reminder lights only 142's bell, so pressing
@@ -2342,6 +2342,7 @@ reproduced by a host. It may be the seed's own shape (a seeded account has no st
 D56's demo-data case, or a real fault for any account whose first change is undone. **The job:** reproduce it with a
 failing test; if new data would be hurt, fix it red first; if it lives only in seeded data, say so and close it.
 **Where:** `raptor-port/src/state/` (the accounts' store and the Undo timeline, `undo/timeline.ts`).
+**PROVED AND CURED 26 Dec 26 on `claude/msq-guard-496`, not live:** it was real for the demo's sign-ins (the first change stores every one, and its Undo took them all away). A sign-in or place never stored is now read as the demo's own (`state/undo-wire.ts` `asRead`; `state/msq-undo-first-write.test.ts`, `state/msq-undo-one-question.test.ts`). Closes when that branch is live; whichever way he chooses for Undo keeps this.
 
 ### [MSQ-FIXREAD4-OPEN] Fix read 4's claims on the multi-squadron fixes, to reproduce and fix red first (19 Nov 26, chat 109) — OPEN: all five fixed, a fresh read owed
 **Done 19 Nov 26 (chat 111), each red first:** claim 1 (`ebbd4aea6`) — an admin's own input on the days of a squadron
@@ -2599,6 +2600,7 @@ Seen by job 2's builder: as the Inputs List's did before 6 Nov 26, the Quals tab
 ### [UNIT-TESTS-UNSTEADY-596] Two unit tests that failed once on GitHub, then passed (26 Dec 26, chat 596) — OPEN
 GitHub's full run of `aa515df3de` (run 51809386600): both failed at the first attempt and passed at the second, the code the same.
 1. `src/tracker/leftovers.test.tsx`, "L14 — both Last Flown boxes offer no day after today": its file was running at 23:59 his time, so "today" very likely changed between two reads. Cure: hold the clock in the test.
+3. `src/ui/histjump.test.tsx`, "a man SWAPPED for another" (26 Dec 26, chat 599): red on GitHub and here, another case each time. **CURED on `claude/msq-guard-496`, not live, and it was the app:** two lines leading to one place, tapped within 1.6 seconds, and the first ring's timer took the second ring off (`ui/interactions.ts` `flashChange`).
 2. `src/ui/titleturn-press.test.tsx`, "a finger already down on a second box as the wave would be drawn" (the In-time notes): a matter of timing on a loaded machine; not traced.
 
 ### [DATECAL-GLIDE-TEST-FLAKE] The date calendar's "a glide caught, held still, then dragged" test fails on GitHub, then passes on re-run (17 Nov 26, filed by chat 105)
@@ -4656,6 +4658,7 @@ design short form, each whole. Then options for which of them stop loading there
 
 | The job | Who did read it | What it went without |
 |---|---|---|
+| **25 to 26 Dec 26 —** Undo by squadron, its two redesigns (`claude/msq-guard-496`, chats 596 and 599): four rounds of reads, the scenario lists of nine walks | fresh Opus in both Astra seats, with a Fable, the security Opus and, in the last round, three more Opus | both Astras (out of allowance until 27 Dec 26, 05:58), and Astra's scenario list. The way he chooses for Undo is read whole again, Astra in it, so nothing separate is needed once that read is done |
 | **22 Dec 26 —** the read of seven on round 15's redesigned build ([LW-UNDO-LANDING-GAPS], chat 530) on `claude/msq-guard-496`: `8330f831a5..f4aaebf6a2` | started 22 Dec: two Astras, three fresh Opus beside each main job, and the security Opus, all blind | a fresh Fable's read: its weekly allowance was 99% used. OWED, not dropped (D4335): it reads once the allowance is back, 24 Dec 26, 5 pm; the line leaves when it has |
 | **22 Dec 26 —** the check of a rewritten fix design (chat 515) on `claude/msq-faults-486`: `raptor-port/docs/superpowers/plans/2026-12-22-msq-faults-486-fix-design-2.md`, a plan, no code changed | a fresh, blind Opus, on the same order | Astra's (GPT-6.3 Astra) check, partial: its service's safety filter stopped it after about 230,000 tokens, no report; its two noted leads taken up by the host (D2232), its order not reworded |
 | **16 Dec 26 —** chat 441's fresh Fable review of permissions ([MSQ-FABLE-REVIEW]) of `claude/msq-s1-guard-340` at `4a3c1370c9`, a review (no code changed); the sheet `raptor-port/docs/handpass/2026-12-16-lookback-fable-441.md` | a fresh Fable (lead), a fresh Opus (security, D1411), Astra 1 (the saved record) — all blind | Astra 2's read (trace each action by every route): its service's safety filter stopped it before it read any code; not reworded, no stand-in (D3464: a stop other than allowance is owed) — his call, given 16 Dec 26: D4220, retry once reworded, else one fresh Opus alone, nothing owed then (the next chat runs it) — **CLOSED 16 Dec 26 (chat 452):** retried once under D4220 on a fresh blind copy, the brief reworded as "for each kind of person, does each screen follow his rulings"; it ran whole (21 failing tests, each re-run red by the host; its past-misses list answered) — no Opus stand-in needed; D4220 spent; nothing owed |
