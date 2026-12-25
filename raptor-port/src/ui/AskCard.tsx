@@ -151,7 +151,8 @@ if (typeof window !== 'undefined') {
    with its "Quals" link where Discard stood — took the second tap of the same double tap. So once an answer is pressed by
    a pointer, the next press is eaten whole (`swallowRest`) when it comes within ANSWER_TWIN_MS of that press's let-go,
    within DOUBLE_PX of where it went down, by the same kind of pointer and button — the twin rule above, for the card's
-   answers. Any other press ends it and goes through, one made after that time too: the time is asked of the press, never kept by a
+   answers. A third press in that time is eaten as the second is ("Refuse" tapped three times placed leave: a blind read, 25 Dec 26).
+   Any other press ends it and goes through, one made after that time too: the time is asked of the press, never kept by a
    timer, which would run out while the page is busy. A key's answer has no twin.
    `stood`: SOMETHING CAME UNDER THE FINGER IN PLACE OF WHAT HE PRESSED (a Leave War window in another's place, the next entry of the day's
    list: leavewar/ui/gridguard.ts eatSecondTap). Then the time runs from when he can see it: the page had spent the press's own half second
@@ -171,9 +172,8 @@ export function eatAnswerTwin(stood?: (e: PointerEvent) => boolean): void {
     seen(); requestAnimationFrame(seen)
   }
   const down = (e: PointerEvent) => {
-    off()
-    if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button || stood?.(e)) return
-    if (madeAt(e) > until || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_PX) return
+    if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button || stood?.(e)
+      || madeAt(e) > until || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_PX) return off()
     /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
     e.stopImmediatePropagation()
     if (e.cancelable) e.preventDefault()

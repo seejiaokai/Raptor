@@ -11,6 +11,7 @@ import { deriveActor } from '../command'
 import { commitAs } from '../command/commit'
 import { ELOG, elogClear, elogFlush, rowTouches } from '../engine/editlog'
 import { store } from '../engine/hooks'
+import { me } from '../state/perms'
 import { notify, writeInputs } from '../state/store'
 import { globalRedo, globalUndo } from '../undo'
 import type { RequestRec, RequestState } from './engine'
@@ -100,10 +101,15 @@ it('a refused morning and a refused afternoon, and leave of 08:30 to 15:30 betwe
 describe('both in one press', () => {
   const cell = [{ personId: R, date: FRI }]
   const DATED = 'Open his 17 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused'
+  const OWN = 'Open your 17 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused'
   it.each([['Dentist entered first', [DENTIST, BANK]], ['Bank entered first', [BANK, DENTIST]]] as const)('Refuse, %s: the one that starts first is refused, the other kept, counted and told', (_what, list) => {
     world(...list)
     expect(setBidStates(cell, 'refused')).toMatchObject({ decided: 1, skipped: 1, refused: 1, why: [DATED], whyBy: [{ personId: R, why: DATED }] })
     expect([bids(), leaves()]).toEqual([[REFUSED_A], ['Bank']])
+  })
+  it('Saber refuses his own two: "your 17 Jul"', () => {
+    world(); const S = me()!; give(FRI, S, DENTIST, BANK)
+    expect(setBidStates([{ personId: S, date: FRI }], 'refused')).toMatchObject({ decided: 1, skipped: 1, why: [OWN] })
   })
   it('Dentist, and leave of 10:00 to 14:00 which counts as that morning too: the one that starts first, whichever was entered first', () => {
     world(['Trip', 600, 660], DENTIST)
@@ -279,7 +285,7 @@ describe('the words in the windows', () => {
   it('the drag window, two men: each named before his reason', () => {
     world(DENTIST, BANK); give(FRI, V, DENTIST, BANK); sheet([R, V])
     fireEvent.click(el('sel-refuse'))
-    expect(el('sel-note').textContent).toBe(`2 decided. 2 not changed: Ranger: ${REASON} Saber: ${REASON}`)
+    expect(el('sel-note').textContent).toBe(`2 decided. 2 not changed: Ranger: ${REASON} Saber: ${REASON.replace('his', 'your')}`)
   })
   it('Refuse stopped on every leave of the press: nothing written, the remark typed for it neither', () => {
     world(DENTIST, BANK); expect(put('Dentist')).toBeNull(); sheet([R])

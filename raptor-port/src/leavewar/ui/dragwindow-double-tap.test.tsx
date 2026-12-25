@@ -60,6 +60,12 @@ describe('a second tap at the same spot, a leave button come under it', () => {
     expect(thu()).toEqual(EMPTY)
     expect(note()).toBe(said)
   })
+  it.each(['mouse', 'touch', 'pen'])('"Refuse" three times quickly (%s): the third places nothing either', async kind => {
+    dragged(); tap('sel-refuse', kind)
+    await wait(120); tap('sel-OL', kind); expect(thu(), 'the second').toEqual(EMPTY)
+    await wait(120); tap('sel-OL', kind); expect(thu(), 'the third').toEqual(EMPTY)
+    await wait(700); tap('sel-OL', kind); expect(thu(), 'a press of its own, later, counts').not.toEqual(EMPTY)
+  })
   it.each([['mouse', 150], ['touch', 350]] as const)('"Approve" over waiting bids (%s, %i ms): the same', async (kind, ms) => {
     dragged('pending'); tap('sel-approve', kind)
     const said = note()

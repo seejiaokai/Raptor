@@ -726,7 +726,7 @@ function putBackWhy(it: PutBack, before: readonly RequestRec[], dated: boolean, 
   const names = held.sort((a, b) => requestWin(a.code)[0] - requestWin(b.code)[0]).map(r => codeInWords(r.code)).join(' and ')
   const then = it.to === 'refused' ? 'be refused' : 'go back to pending', hours = leaveHours(row)
   /* (a window over days has one Delete, which takes the approved leave of the day as well: it says where the refused one's own Delete is) */
-  return dated ? `Open his ${dayMon(it.date)} and delete the refused ${names}. Then the ${hours ? `${contrib.code} ${hours}` : codeInWords(bid.code)} can ${then}`
+  return dated ? `Open ${it.personId === me() ? 'your' : 'his'} ${dayMon(it.date)} and delete the refused ${names}. Then the ${hours ? `${contrib.code} ${hours}` : codeInWords(bid.code)} can ${then}`
     : `Delete the refused ${names} first. Then this ${contrib.code} can ${then}`
 }
 /* who approved a war-approved leave — its Input's placer (D629), by callsign */
