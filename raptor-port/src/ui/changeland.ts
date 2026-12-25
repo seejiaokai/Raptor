@@ -6,20 +6,27 @@
    inside the WEEK: a remark on the second day, wholly behind the window, counted as on screen, so the page scrolled down
    and never across, and the box with its ring came to rest where nobody could see it.
 
-   THE RULE, in the order it is tried:
-     1. the box, its ring included, is in sight with nothing over it: nothing moves (his D672's sense, and the 6 Aug 26
-        "hold the lateral view");
-     2. the week stands still sideways and the page brings the box to the middle, or beside what covers the middle;
+   THE RULE. What comes in sight is the box WHOLE, its ring included — and where none of the six steps shows it whole,
+   its START by the same six: the first 240 pixels of it, the ring's leading corner and the words' beginning.
+     1. it is in sight with nothing over it: nothing moves (his D672's sense, and the 6 Aug 26 "hold the lateral view");
+     2. the week stands still sideways and the page brings it to the middle, or beside what covers the middle;
      3. the week pans by WHOLE DAYS, the fewest that do it — every day rests where a day arrow lands one (D2295); a day off
         the side goes to the front, as it always has;
      4. a narrow strip above or below the window will do, where no pan does;
      5. the week pans by part of a day (never where it snaps — a phone and a narrow window);
-     6. nowhere is clear: the most of the box that can be in sight, the days left resting unless part of a day shows a good
-        deal more of it.
+     6. no air to be had: a place that only just holds it and its ring, then one that holds the box alone, an edge of its
+        ring lost.
+   Not even its start can be clear: it rests where it would with no window at all — the middle, its day resting — unless
+   another place shows a good deal more of it.
    Steps 2 and 3 want ROOM round the box, so it is read with its section about it; step 4 takes any strip that holds it.
-   The window itself never moves and never changes size: it is where he put it. */
+   The window itself never moves and never changes size: it is where he put it.
+
+   WHY ITS START (26 Dec 26 — the walk of the first build, a fresh designer's redesign). A line as wide as the board runs
+   under the window whatever is done, so "whole and clear" had no answer for it, and what stood in for one counted the
+   box's bare pixels in sight: a wave's In-time line went flush under the bar, its ring's top cut and its wave's title out
+   of sight, to show 488 more pixels of 37,711 (1.3%). What a reader needs of a box he cannot have whole is where it
+   begins. And nothing is moved for a few pixels: the last step asks for a fifth of the place, its ring counted. */
 import * as view from '../state/view'
-import { scrollerOf } from './boardland'
 import { bringIntoView } from './highlights'
 import { scrollToShow } from './onscreen'
 import { hsSet, hsSync, panForget, weekScrollMax } from './pan'
@@ -45,7 +52,9 @@ const RING = 3
 const GAP = 8
 /** "room round the box": this much of the schedule's height, free above and below it together */
 const ROOMY = 1 / 3
-/** how much more of a box that cannot be cleared must show before a day is left resting part way */
+/** the start of a box that cannot be shown whole: this much of its width, from where its words begin */
+const START = 240
+/** how much more of a place that cannot be cleared must show, as a share of it, before it is moved for that */
 const WORTH = 1 / 5
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -54,58 +63,77 @@ const down = (a: Box, b: Box) => Math.max(0, Math.min(a.bottom, b.bottom) - Math
 
 /** The pure rule above: how far the week pans (`dx`) and the page scrolls (`dy`) for `box` — right and down positive. */
 export function placeClear(box: Box, r: Room): { dx: number; dy: number } {
+  /* written out side by side: on a real page the box is the browser's own measure, and a spread copies nothing of one */
+  const start: Box = { left: box.left, top: box.top, bottom: box.bottom, right: Math.min(box.right, box.left + START) }
+  return settle(box, r, true) ?? (start.right < box.right ? settle(start, r, true) : null) ?? settle(start, r, false)!
+}
+
+/* for one place: steps 1 to 6 (`clearOnly` — null where none of them shows it clear), or the last step */
+function settle(box: Box, r: Room, clearOnly: boolean): { dx: number; dy: number } | null {
   const v = r.view, h = box.bottom - box.top
   const at = (dx: number, dy: number): Box => ({ left: box.left - dx, right: box.right - dx, top: box.top - dy, bottom: box.bottom - dy })
   const ringed = (b: Box): Box => ({ left: b.left - RING, right: b.right + RING, top: b.top - RING, bottom: b.bottom + RING })
   const inside = (b: Box) => b.left >= v.left - 1 && b.right <= v.right + 1
-  const clear = (b: Box) => {
-    const q = ringed(b)
+  /* in sight with nothing over it — its ring too, unless `bare` */
+  const clear = (b: Box, bare = false) => {
+    const q = bare ? b : ringed(b)
     return inside(b) && q.top >= v.top && q.bottom <= v.bottom && !r.covers.some(c => across(q, c) && down(q, c))
   }
-  if (clear(box)) return { dx: 0, dy: 0 }
-
   /* the heights worth trying at a pan: the middle of the schedule, then just above and just below each thing in its way */
   const mid = box.top - (v.top + v.bottom - h) / 2
   const inWay = (dx: number) => r.covers.filter(c => across(ringed(at(dx, 0)), c))
   const heights = (dx: number) => [mid, ...inWay(dx).flatMap(c => [box.bottom + GAP - c.top, box.top - GAP - c.bottom])]
     .map(d => clamp(d, -r.up, r.down))
-  const height = (dx: number, roomy: boolean): number | null => {
-    const ok = heights(dx).filter(dy => {
-      const b = at(dx, dy)
-      if (!clear(b)) return false
-      const top = Math.max(v.top, ...inWay(dx).filter(c => c.bottom <= b.top).map(c => c.bottom))
-      const foot = Math.min(v.bottom, ...inWay(dx).filter(c => c.top >= b.bottom).map(c => c.top))
-      return !roomy || foot - top >= (v.bottom - v.top) * ROOMY
-    })
-    return ok.length ? ok.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a) : null
-  }
-
+  /* …and with no air at all: an edge — the ring's own, or the bare box's — against the schedule's top and foot and against
+     each thing in its way */
+  const edge = (dx: number, q = ringed(box)) => [q.bottom - v.bottom, q.top - v.top, ...inWay(dx).flatMap(c => [q.bottom - c.top, q.top - c.bottom])]
+    .map(d => clamp(d, -r.up, r.down))
   const near = (from: number) => (a: number, b: number) => Math.abs(a - from) - Math.abs(b - from)
   const front = r.stops[0]
   const days = inside(box) ? [0, ...[...r.stops].sort(near(0))] : front === undefined ? [] : [front, ...r.stops.slice(1).sort(near(front))]
-  for (const roomy of [true, false]) for (const dx of days) {
-    const dy = height(dx, roomy)
-    if (dy !== null) return { dx, dy }
-  }
-
   const part = r.free
     ? [box.left - GAP - v.left, box.right + GAP - v.right, ...r.covers.flatMap(c => [box.right + GAP - c.left, box.left - GAP - c.right])]
       .map(d => clamp(d, r.free![0], r.free![1])).sort(near(0))
     : []
-  for (const dx of part) {
-    const dy = height(dx, false)
-    if (dy !== null) return { dx, dy }
+
+  if (clearOnly) {
+    if (clear(box)) return { dx: 0, dy: 0 }
+    const height = (dx: number, roomy: boolean, tries = heights(dx), bare = false): number | null => {
+      const ok = tries.filter(dy => {
+        const b = at(dx, dy)
+        if (!clear(b, bare)) return false
+        const top = Math.max(v.top, ...inWay(dx).filter(c => c.bottom <= b.top).map(c => c.bottom))
+        const foot = Math.min(v.bottom, ...inWay(dx).filter(c => c.top >= b.bottom).map(c => c.top))
+        return !roomy || foot - top >= (v.bottom - v.top) * ROOMY
+      })
+      return ok.length ? ok.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a) : null
+    }
+    for (const roomy of [true, false]) for (const dx of roomy ? days : [...days, ...part]) {
+      const dy = height(dx, roomy)
+      if (dy !== null) return { dx, dy }
+    }
+    /* step 6, no air to be had: a place that only just holds it and its ring; then the box alone, an edge of its ring
+       under what it stands against — the box is still read whole */
+    for (const bare of [false, true]) for (const dx of [...days, ...part]) {
+      const dy = height(dx, false, bare ? [...edge(dx), ...edge(dx, box)] : edge(dx), bare)
+      if (dy !== null) return { dx, dy }
+    }
+    return null
   }
 
-  let best = { dx: days[0] ?? 0, dy: clamp(mid, -r.up, r.down) }, most = -1
-  const flush = (dx: number) => [box.bottom - v.bottom, box.top - v.top, ...inWay(dx).flatMap(c => [box.bottom - c.top, box.top - c.bottom])].map(d => clamp(d, -r.up, r.down))
-  for (const [n, dx] of [...days, ...part].entries()) for (const dy of [...heights(dx), ...flush(dx)]) {
-    const b = at(dx, dy)
-    const seen = across(b, v) * down(b, v) - r.covers.reduce((n, c) => {
+  /* nowhere is clear. What is in sight of it, its ring counted: of the screen's schedule, less what lies over that */
+  const seen = (dx: number, dy: number) => {
+    const b = ringed(at(dx, dy))
+    return across(b, v) * down(b, v) - r.covers.reduce((n, c) => {
       const q = { left: Math.max(c.left, v.left), right: Math.min(c.right, v.right), top: Math.max(c.top, v.top), bottom: Math.min(c.bottom, v.bottom) }
       return n + across(b, q) * down(b, q)
     }, 0)
-    if (seen > most + (n < days.length ? 1 : WORTH * across(box, box) * h)) { most = seen; best = { dx, dy } }
+  }
+  let best = { dx: days[0] ?? 0, dy: clamp(mid, -r.up, r.down) }, most = seen(best.dx, best.dy)
+  const worth = WORTH * (box.right - box.left + 2 * RING) * (h + 2 * RING)
+  for (const dx of [...days, ...part]) for (const dy of [...heights(dx), ...edge(dx)]) {
+    const n = seen(dx, dy)
+    if (n > most + worth) { most = n; best = { dx, dy } }
   }
   return best
 }
@@ -118,10 +146,11 @@ const scrolls = (e: Element, axis: 'x' | 'y') => {
 }
 
 /* what lies over the schedule on the page that is up: the changes window (on a phone its bar) and the ALL AVAIL window, the
-   CREW tab — a phone's AIRCREW tab — and a passing note while it shows (ui/toast.ts only fades one whose time is over) */
-function coversOver(surface: Element): Box[] {
+   CREW tab — a phone's AIRCREW tab — the week's own side arrows, and a passing note while it shows (ui/toast.ts only
+   fades one whose time is over) */
+function coversOver(surface: Element, onWeek: boolean): Box[] {
   const note = document.getElementById('toastEl')
-  return [...document.querySelectorAll('.chgwin, .availwin'), ...surface.querySelectorAll('.ros-rail, .ros-tab'), ...(note && note.style.opacity !== '0' ? [note] : [])]
+  return [...document.querySelectorAll('.chgwin, .availwin' + (onWeek ? ', .week-nav' : '')), ...surface.querySelectorAll('.ros-rail, .ros-tab'), ...(note && note.style.opacity !== '0' ? [note] : [])]
     .filter(shown).map(e => e.getBoundingClientRect())
 }
 
@@ -135,10 +164,15 @@ export function landChange(el: HTMLElement, week: HTMLElement | null): void {
     return
   }
   const board = week ? null : document.getElementById('schedBoard')
-  /* on the board, the outermost box that scrolls it up and down: a phone's issues list scrolls inside the board's own */
-  let list = board && scrollerOf(el)
-  for (let p = list; p; p = scrollerOf(p)) list = p
-  const strip = week || (board && [...board.querySelectorAll<HTMLElement>('.sb-main, .sb-board')].find(e => e.contains(el) && scrolls(e, 'x'))) || null
+  /* on the board, the outermost box that scrolls it each way, the board itself among them: a phone's issues list scrolls
+     inside the board's own, and in a phone's Desktop layout it is the board that scrolls sideways. Found by what scrolls,
+     never by name: the first build named two boxes, neither the one that did, and a remark stayed off the side */
+  const outer = (axis: 'x' | 'y') => {
+    let out: HTMLElement | null = null
+    for (let p = el.parentElement; board && p && board.contains(p); p = p.parentElement) if (scrolls(p, axis)) out = p
+    return out
+  }
+  const list = outer('y'), strip = week || outer('x')
 
   /* a box that scrolls inside the day (a wave wider than a phone) shows it first */
   for (let p = el.parentElement; p && p !== week && p !== list && p !== strip && p !== board; p = p.parentElement) {
@@ -161,7 +195,7 @@ export function landChange(el: HTMLElement, week: HTMLElement | null): void {
       top: Math.max(0, bar ? bar.bottom : 0, list ? list.getBoundingClientRect().top : 0),
       bottom: Math.min(window.innerHeight, shown(foot) ? foot.getBoundingClientRect().top : Infinity, list ? list.getBoundingClientRect().bottom : Infinity),
     },
-    covers: coversOver(board || week!.closest('.page') || doc),
+    covers: coversOver(board || week!.closest('.page') || doc, !!week),
     up: 0, down: 0, stops: [], free: null,
   }
   /* inside the board's desktop layout pinched on a phone a list scrolls in its own units (ui/pinchzoom.ts scaleOf) */

@@ -50,19 +50,72 @@ describe('a pressed change lands in sight', () => {
     /* …and where the week snaps to its days it may not: what can be seen of the box stays in sight */
     expect(placeClear(b, { ...r, free: null }).dx).toBe(0)
   })
-  it('nowhere is clear: the most of the box that can be in sight, the day left resting for a few pixels more', () => {
+  /* 26 Dec 26, the redesign. This case expected the box's left at 8 — the pan that showed the most of a box no pan shows
+     whole. Its start is what is judged now, and it comes clear by the least pan that clears it: 8 pixels beside the window. */
+  it('a box no place shows whole: its start comes clear by the least pan; the day left resting where that cannot be', () => {
     const big = at(300, 57, 929, 708), b = at(200, 393, 520, 14)
-    expect(rest(b, room({ covers: [big], stops: [0], free: [0, 192] })).left).toBe(8)
+    const q = rest(b, room({ covers: [big], stops: [0], free: [0, 192] }))
+    expect(q.left + 240 + 8).toBe(big.left)
     expect(rest(b, room({ covers: [big], stops: [0], free: [0, 40] })).left).toBe(200)
   })
+  /* 26 Dec 26: the 7 rows in sight were 7 of the bare box, the ring's foot under the screen's; they are 4 of the box and
+     the ring's own 3 now, so the ring's edge closes what shows */
   it('the board, which cannot pan, under a window that leaves half a box of room at the foot: that half is in sight', () => {
     const big = at(503, 57, 710, 701), b = at(614, 441, 169, 24), r = room({ covers: [big], stops: [], free: null }), q = rest(b, r)
-    expect(Math.min(q.bottom, 765) - Math.max(q.top, big.bottom)).toBe(7)
+    expect(Math.min(q.bottom + 3, 765) - Math.max(q.top - 3, big.bottom)).toBe(7)
+    expect(q.bottom + 3).toBe(765)
   })
   it('a note at the foot and the CREW tab count as covering', () => {
     const tab = at(1195, 150, 34, 90), note = at(400, 700, 420, 40)
     expect(under(rest(at(1100, 160, 126, 14), room({ covers: [tab] })), tab)).toBe(false)
     expect(under(rest(at(427, 710, 128, 14), room({ covers: [WIN, note] })), note)).toBe(false)
+  })
+  /* THE WALK OF THE FIRST BUILD (25 Dec 26, walker B) — each on the real board's own measures, read in the running app:
+     1229 × 800, the board's bar down to 106, its list 0–909 wide, the window at 833–1213 by 114–674 */
+  const BOARD = { view: { left: 0, top: 106, right: 909, bottom: 800 }, covers: [at(833, 114, 380, 560)], stops: [], free: null }
+  const line = (top: number) => at(17, top, 877, 43)
+  it('a line as wide as the board, its end under the window whatever is done: in sight where it stands, nothing moves', () => {
+    /* Wednesday's WAVE 1 In-time line as the board opens: it went flush under the bar for 488 pixels more of its 37,711 */
+    expect(placeClear(line(632.2), room({ ...BOARD, up: 0, down: 2184 }))).toEqual({ dx: 0, dy: 0 })
+    /* and at 1536 × 730 */
+    const wide = { view: { left: 0, top: 106, right: 1216, bottom: 730 }, covers: [at(1140, 114, 380, 560)], stops: [], free: null }
+    expect(placeClear(at(17, 632.2, 1184, 43), room({ ...wide, up: 0, down: 2203 }))).toEqual({ dx: 0, dy: 0 })
+  })
+  it('…and out of sight it comes to the middle, its ring whole and its wave’s title over it — never flush under the bar', () => {
+    for (const [top, up, down] of [[-300, 900, 1284], [60, 600, 1584], [-1551.8, 2184, 0]] as const) {
+      const b = line(top), q = rest(b, room({ ...BOARD, up, down }))
+      expect(q.top).toBe((106 + 800 - 43) / 2)
+    }
+    /* where the list can bring it whole into the strip under the window it still does, as the first build did */
+    expect(rest(line(1400), room({ ...BOARD, up: 0, down: 2184 })).top).toBe(674 + 8)
+    /* near the list's own start, where it cannot come down to the middle: as far down as the list goes, the ring clear of the bar */
+    expect(rest(line(-300), room({ ...BOARD, up: 420, down: 1764 })).top).toBe(120)
+  })
+  it('a wide row at the list’s foot with a passing note over its middle: it comes clear of the note, its ring’s foot on the screen', () => {
+    /* the Board's last Unavailable row, "That seat is empty now" over it: it went down until its ring's foot was off the screen */
+    const note = at(514, 714, 164, 43), row = at(25, 740, 860, 40)
+    const q = rest(row, room({ ...BOARD, covers: [...BOARD.covers, note], up: 500, down: 0 }))
+    expect(q.bottom + 3).toBe(800)
+    expect(q.top).toBe(note.bottom)
+  })
+  it('a strip that only just holds the box and its ring, with no air to spare, still shows it whole', () => {
+    /* View-only Sched, a large window in the middle, 20 pixels between the bar and it: a day's note, as wide as its day */
+    const big = at(330, 120, 640, 677), note = at(40, 293, 520, 14)
+    const q = rest(note, room({ view: { left: 0, top: 100, right: 1229, bottom: 765 }, covers: [big], stops: [0, 564], free: [0, 3384] }))
+    expect([q.top - 3, q.bottom + 3]).toEqual([100, 120])
+    expect(q.left).toBe(40)
+    /* three pixels less, as the real page has it: the box alone is whole in it, and of its ring only the foot is lost */
+    const p = rest(note, room({ view: { left: 0, top: 103, right: 1229, bottom: 765 }, covers: [big], stops: [0, 564], free: [0, 3384] }))
+    expect([p.top - 3, p.bottom]).toEqual([103, 120])
+  })
+  it('only a sliver can show: the ring’s own edge is in it, and it is at least a fifth of the place', () => {
+    /* a narrow box on the board behind the window, which cannot pan and cannot go down the screen: 8 pixels show over the window */
+    const b = at(900, 300, 120, 24), q = rest(b, room({ ...BOARD, view: { ...BOARD.view, right: 1229 }, up: 0, down: 2000 }))
+    expect(q.top - 3).toBe(106)
+    /* …and for less than a fifth of it nothing moves: it rests where it would with no window — as near the middle as
+       the list goes, which here is where it stands */
+    const tall = at(900, 300, 120, 60)
+    expect(rest(tall, room({ ...BOARD, view: { ...BOARD.view, right: 1229 }, up: 0, down: 2000 }))).toEqual(tall)
   })
   it('a box taller than the screen comes to the middle, as before', () => {
     const b = at(40, 900, 400, 2000)
