@@ -1,0 +1,79 @@
+# [DRAFT-COUNT-HANDOVER]: the FULL check of what is released first (his D4567), chat 595, 25 Dec 26
+
+Branch `claude/draft-count-handover-360`, pull request 965, the exact count's switch OFF. It takes the place of the sheet of 13 Dec (`2026-12-13-draft-count-handover.md`: its results mostly blank, its rows on D3955, D3957 and sign-offs overtaken), whose reproduced findings stand there. The night's two steps have a sheet of their own: `2026-12-25-draft-count-affects-schedule.md`. A blank cell is a place not yet walked.
+
+## The eight answers: FULL, high risk
+
+| Question | Answer |
+|---|---|
+| 1 Money, or how many count as present | NO: it counts changes. Who last changed an OIL setting is kept, no OIL figure moves |
+| 2 The published record | YES: "N pending", "To sign" / "To publish", a withdrawal's "1 new" |
+| 3 Saved data | YES: on every history line `pl`, `pv`, `page`, `affects`; who changed each OIL setting |
+| 4 A shared drawer | YES: one heading and one count, drawn on three pages, the window, the top clock, the pucks |
+| 5 A new gesture or mode | YES: the History button; "Affects schedule · Everything" |
+| 6 A new surface | NO: the heading's parts in fixed places, the window's new choice |
+| 7 Roles | YES: a member's door from View-only Sched's issued face; each person's own "seen" |
+| 8 The warning list | NO |
+
+## Rulings that apply, each checked on the running build
+
+| Ruling | In the app's words | Carried by | Result |
+|---|---|---|---|
+| D3466, D3462, D3461, D3954 | What you saw and another put back is 1; what you never saw and is put back, nothing; your own put back by another, 1 | walker 1: 1, 4 | |
+| D4569 | You change the same place: theirs is settled; the place it left still counts | walker 1: 3 | |
+| D109, D113, D118, D170 | A move 1, a swap 2, one seat's replacement 1; only "Mark" clears, for you alone | walker 1: 2, 12 | |
+| D3956, D736 | One input 1, its row included; on a known one, 1 a person in or out | walker 2: 5, 6 | |
+| D4192, D4296 | No sign-off counts; publishing adds nothing | walker 3: 1 | |
+| D4292, D4202 | Another's withdrawal of the issue you marked seen, or issued: 1 while it stands | walker 3: 2 to 5 | |
+| D4296 | Inputs calendar notes, documents, the LATE mark and day titles add nothing, never NEW | walker 2: 1 to 4, 9 | |
+| D338, D3501, D3964, D3502 | One place for the count: pending, else new, else the clock alone; "N new" in "N pending"'s look | walker 4: 8 | |
+| D4290 | Which list each count and clock opens | walker 4: 2, 3 | |
+| D3959, D3962, D171, D4561 | The member's doors; the issued face has the clock alone; no "Read only" foot | walker 4: 1 | |
+| D3494 to D3498, D3493 | Fixed places, one height; "To sign" / "To publish" on the line of amendments | walker 4: 8; walker 3: 7; the host's fit look | |
+| D4204, D4293, D4295 | "Affects schedule · Everything" | walked 25 Dec; walker 4: 6 | |
+| D4567 | "N pending" counts as in the live app | walker 3: 8 | |
+
+## Roll-call: every place that shows the count, the History button or "new"
+
+| Place | Must show | Walked |
+|---|---|---|
+| Edit Schedule's heading, desktop, phone | one count or the clock | |
+| View-only Sched, draft day; published day's working draft, desktop (count on the line of amendments), phone | one count in sight | |
+| View-only Sched, issued face | the clock alone | |
+| Scheduler Board's strip, desktop, phone; its History button | the week's count; the button never a number | |
+| Edit Schedule's top clock, admin only | the week's number | |
+| ⓘ Day details | "N new" when nothing is pending; what is pending otherwise (reading below) | |
+| The window: day dots, three tabs, NEW, Mark | as ruled | |
+| OG tag on a draft day's puck, three pages | on what is new | |
+| History bubble and its dots | while the window is open | |
+| Amendments box, "To go out", "Discard N edits", the plan-switch note | "N pending" as live | |
+| A look at an older version or a saved plan; the next-week preview; the printed page | must not have a count: a look reads a kept version | |
+| The bell, the hints | must not have it: they open no changes window | |
+
+## Sizing (D607)
+
+1. **Type:** A, C, D, E, G, H.
+2. **Only a walk can find:** a page drawing its own copy of the count and disagreeing; a change made by a real control that writes no line; a door on the wrong list; two people's "seen" through sign-out and reload; "N pending" drifting from the live app. **Carried by tests:** the count's own arithmetic (`changes-fresh.test.ts`), the commands and the heading (`draft-count-fresh.test.tsx`), the doors (`changes-doors.test.tsx`), the kinds of line (`histclass.test.ts`, `changes-view.test.tsx`), "N pending" held to the live count byte for byte (`testing/pendbefore.ts`).
+3. **The ledger:** the same count's walk of 11 Dec found 4 faults with five walkers, in the orders of publish, sign-off and Undo; the two walks of 25 Dec, two walkers each, 3 faults of the change and 3 older; the reads found the others. So the weight goes on ordinary counting, on orders, and on the comparison with the live app, which no walk has made.
+4. **Chosen:** 5 fresh Opus walkers in Claude's cloud at once, 45 scenarios (`raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-release-walk.md`), desktop and phone. Walkers 1 to 4 sign off their parts; walker 5 is the second, the plain-user round and the breaker (D4342). On the PC the host: heading fit at 402, 1229, 1536 at 125% and 2560, a window list in a browser started at 125%. Expected 30 to 45 minutes each, side by side.
+5. **After:** the ledger's row.
+
+**Scenarios:** two fresh, blind Opuses (Astra out of allowance until 27 Dec, 5:58 am: her seat owed, [NO-ASTRA-LIST]): list 1, 34; list 2, 35. All 69 are in the order but these: the ▲/▼ and Auto sort lines (list 1's S3 in part, list 2's 4 and 28 in part) are recorded, not judged, the missing line being older (finding 1); list 2's 19 and list 1's S28 are one scenario; list 2's 11 rides in walker 2's 1.
+**Lessons (the order's §7.11), each covered:** 1, 8, 9, 23b, 27: walker 4's 8 and the fit look. 2, 20, 26: walker 1's 2. 3, 23: walker 4's 2. 4, 5, 28, 30: walker 4's 5. 10: walker 4's 9 and walker 3's 10. 11, 31: the fit look. 12, 17, 19: walker 4's 9. 14: walker 4's 7. 15, 24: walker 4's 5. 16: walker 3's 7. 22: every picture of a dot or OG tag. 25: walker 1's 5 and 6. 29: walker 4's 10. 32, 33: walker 3's 7, walker 4's 1 and "For him". Cannot apply: 6, 7, 21 (no gesture handed to the phone), 13 (no pinch), 18 (the printed page has its own heading, no count).
+
+## For him, with each one's cost (his D4567: a wrong number on an ordinary day)
+
+1. **"New to you" can say 2 beside a heading that says nothing is new.** Hunter retimes and puts it back before Saber looks; or she changes the same time herself. Reproduced: a test holds it (`draft-count-fresh.test.tsx`, "the window still marks both lines new"), and last night's walk saw it (oddity 3 of walker A). His D3958 chose it, his D4130 and D4296 ruled the two numbers the same, parked by D4567.
+2. **The ⓘ panel** names what is pending and never says something is new too, where the heading has its gold dot. Open since 12 Dec (reading (e)).
+
+## Findings
+
+1. **One section's Auto sort writes no line in the history** (`ui/board.ts`, the `sortsec` branch), for a wave, a duty block, sims, Ground and the programme; "Sort all" writes one. Older: `main` has it. Its words are ruled, "Ground · Auto sorted" (D4078). Read in the code, not yet shown failing.
+
+## Walks
+
+## Reads
+
+## Checks
+
+## Not checked

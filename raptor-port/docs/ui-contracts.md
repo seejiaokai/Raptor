@@ -1426,7 +1426,9 @@ history).
   or changes further is 1 (D3954); a place someone changed that you then set yourself is not new and wears no OG tag,
   the place their change left still counts (D4569). Sign-off
   boxes and publishing add nothing (D4192, D4296; D3957 and D4076 are replaced); someone else's withdrawal of the newest issue you marked seen, or issued
-  yourself, is 1 until you mark it seen or it goes out again (D4292). Their lines stay in "All changes". This simple count
+  yourself, is 1 until you mark it seen or it goes out again (D4292). An Inputs calendar note, an input's documents, its
+  LATE mark and a day title add nothing either, nor their Undo and Redo, and are never NEW (D4296); your own document or
+  LATE mark on an input still shows you knew it was there. Their lines stay in "All changes". This simple count
   is the one released; the exact one is parked behind its switch (D4567). Units as
   "N pending" counts them: a move one (D109), a replacement one (D113), ONE INPUT ONE however many of its lines are new
   (D3956), each person put in or taken out of an input you knew one each (D736), the rows of one structural line one;
