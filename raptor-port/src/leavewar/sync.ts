@@ -683,9 +683,10 @@ function postingOutWhy(personId: string, date: string): string | null {
    than one day or one leave, so the words name both. */
 function putBackWhys(items: readonly PutBack[], dated: boolean): (string | null)[] {
   const prot = lockedDates(), went = new Map<string, RequestRec[]>(), dayOf = (it: PutBack) => `${it.personId}|${it.date}`
-  const ask = (it: PutBack) => putBackWhy(it, went.get(dayOf(it)) ?? [], dated, prot)
+  const ask = (it: PutBack, beside = went.get(dayOf(it)) ?? []) => putBackWhy(it, beside, dated, prot)
   const first = items.map(it => {
-    const out = ask(it)
+    /* what stood in its way before the press comes first: a bid the press itself makes is named only where nothing else stops it */
+    const alone = ask(it, []), out = typeof alone === 'string' ? alone : ask(it)
     if (typeof out === 'string') return out
     went.set(dayOf(it), [...(went.get(dayOf(it)) ?? []), out])
     return null

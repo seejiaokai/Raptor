@@ -9,7 +9,7 @@ import { store } from '../engine/hooks'
 import { writeInputs } from '../state/store'
 import { globalRedo, globalUndo } from '../undo'
 import type { RequestRec } from './engine'
-import { changeAbsenceById, openDates, placeApproved, recordsAt, setBidStates } from './state/store'
+import { changeAbsenceById, clearRecordById, decideRequests, openDates, placeApproved, recordsAt, setBidStates } from './state/store'
 import { leaveInputsAt } from './sync'
 
 useMsqWorld()
@@ -117,6 +117,51 @@ describe('a refused "Early" (AM), "Whole" from 08:30 to 15:30 and "Late" from 16
     expect(leaves()).toEqual(['Whole'])
     expect(bids()).toContainEqual(EARLY_BID)
     expect(out.why.join(' | ')).toMatch(/delete the refused LL \(AM\)/)
+  })
+})
+
+/* …and the same the other way about: "Early", which starts first, goes first, and "Whole" was told of the bid it had just become, not of the
+   refused "Late" that stood in its way before the press (a second blind read, 25 Dec 26) */
+describe('"Early" from 07:00 to 08:00, "Whole" from 08:30 to 15:30 and a refused "Late" (PM), the two sent back in one press', () => {
+  const LATE_BID = ['LL*', 'refused', 'Late', 'Late'], NAMED = 'Open his 17 Jul and delete the refused LL (PM). Then the LL 08:30–15:30 can go back to pending'
+  const set = (whole: object = {}) => {
+    world(['Early', 420, 480], ['Late', 960, 1020])
+    expect(placeApproved([{ personId: R, date: D(29) }], 'LL', { remarks: 'Whole' }).approved).toBe(1)
+    expect(writeInputs(() => { const r = leaveInputsAt(R, D(29))[0] as any; r.date = 'Jul 17'; delete r.endDate; r.allday = false; r.s = 510; r.e = 930; Object.assign(r, whole) })).toBe(true)
+    expect(changeAbsenceById(R, FRI, idOf('Late'), 'refused')).toBeNull()
+    expect([bids(), leaves()]).toEqual([[LATE_BID], ['Early', 'Whole']])
+  }
+  it('"Whole" alone: told of the refused "Late"', () => {
+    set()
+    expect(changeAbsenceById(R, FRI, idOf('Whole'), 'pending')).toBe('Delete the refused LL (PM) first. Then this LL can go back to pending')
+  })
+  it('both by the drag window: "Early" goes, "Whole" stays and is told of the refused "Late"', () => {
+    set()
+    expect(setBidStates([{ personId: R, date: FRI }], 'pending')).toMatchObject({ decided: 1, skipped: 1, why: [NAMED] })
+    expect(leaves()).toEqual(['Whole'])
+    expect(bids()).toContainEqual(LATE_BID)
+  })
+  it('both by one press of two lines, each a whole leave', () => {
+    set()
+    const line = (n: string) => ({ personId: R, to: 'pending' as const, parts: [{ date: FRI, iid: idOf(n), state: 'approved' as const }] })
+    expect(decideRequests([line('Early'), line('Whole')])).toMatchObject([{ kind: 'done' }, { kind: 'refused', why: NAMED }])
+    expect(leaves()).toEqual(['Whole'])
+  })
+  it('over two days, "Whole" on both: it goes back on the Monday, and stays on the Friday with that reason', () => {
+    set({ endDate: 'Jul 20' })
+    expect(setBidStates([FRI, MON].map(date => ({ personId: R, date })), 'pending')).toMatchObject({ decided: 2, skipped: 1, why: [NAMED] })
+    expect([leaves(), leaves(MON)]).toEqual([['Whole'], []])
+  })
+  it('refused, both in one press: every refused bid in its way is named, the press’s own too, for all of them have to go', () => {
+    set()
+    expect(setBidStates([{ personId: R, date: FRI }], 'refused')).toMatchObject({ decided: 1, skipped: 1, why: ['Open his 17 Jul and delete the refused LL (AM) and LL (PM). Then the LL 08:30–15:30 can be refused'] })
+  })
+  it('nothing but the press’s own bid in its way: that bid is named, in the words of today', () => {
+    set()
+    expect(clearRecordById(R, FRI, bidsOn()[0]!.id)).toBe(true)
+    const out = setBidStates([{ personId: R, date: FRI }], 'pending')
+    expect(out).toMatchObject({ decided: 1, skipped: 1 })
+    expect(out.why.join(' | ')).toMatch(/LL request on .* — decide or clear it/)
   })
 })
 
