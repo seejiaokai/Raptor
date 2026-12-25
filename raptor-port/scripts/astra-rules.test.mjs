@@ -13,6 +13,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { LIST_FILE, readList, startWords } from './ask-gate-lib.mjs'
 import { globToRegExp, frontPaths, readRules, pagesFor, itemText, startupReads, repoPath, GENERAL, DESIGN, DESIGN_GUIDE, HEADING, BEGIN, END } from './astra-rules.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -295,6 +296,16 @@ const run = (dir, args, cwd = dir) => spawnSync(process.execPath, [SCRIPT, '--ro
 const withFixture = fn => () => { const dir = fixture(); try { fn(dir) } finally { rmSync(dir, { recursive: true, force: true }) } }
 const pagesOf = text => [...text.matchAll(new RegExp('^' + BEGIN + '(.+)$', 'gm'))].map(m => m[1])
 const order = (dir, args, text = 'x\n') => { W(dir, 'order.md', text); const r = run(dir, ['--order', 'order.md', '--out', 'full.md', ...args]); assert.equal(r.status, 0, r.stderr); return readFileSync(join(dir, 'full.md'), 'utf8') }
+
+test('the order hands Astra the list of what nobody can do today and the lines its report ends with, as a Claude helper gets them ([ASK-GATE], his D4568, D4573)', withFixture(dir => {
+  assert.doesNotMatch(order(dir, ['src/area/a.ts']), /ASK GATE/, 'a repo with no list')
+  const md = readFileSync(join(HERE, 'ask-gate-fixtures', 'list.md'), 'utf8')
+  W(dir, LIST_FILE, md)
+  const text = order(dir, ['src/area/a.ts']), words = startWords(readList(md))
+  assert.equal(text.split(words).length, 2, 'once, word for word')
+  assert.match(words, /man-moved: nobody can move a man[\s\S]*undo-inputs[\s\S]*FINDS: none/)
+  assert.ok(text.trimEnd().split('\n').at(-1).startsWith('<!-- astra-rules record: '), 'the record is still the last line')
+}))
 
 test('the order: every page exactly as on disk, the general page first, the order untouched, the loader\'s words true', withFixture(dir => {
   const text = order(dir, ['src/area/a.ts', 'docs/d.md'], '# Work order\r\n\r\nDo the job.  \t')

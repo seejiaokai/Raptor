@@ -106,6 +106,13 @@ jobs:
       # silently in Astra's next work order; the rest build small throwaway repos (about 20 seconds).
       - name: The rules loader's tests
         run: node --test raptor-port/scripts/astra-rules.test.mjs
+      # The ask gate's own tests ([ASK-GATE], his D4568, D4573, 25 Dec 26): the guard that refuses a question he has already
+      # settled once, with his ruling, and the search behind it. It fails open, so one that no longer refused anything would show nowhere else;
+      # throwaway folders only, no network, no packages (a few seconds each).
+      - name: The ask gate's rules and commands' tests
+        run: node --test raptor-port/scripts/ask-gate.test.mjs
+      - name: The ask gate's guard's tests
+        run: node --test .claude/hooks/ask-gate.test.mjs
       - name: The history download and proof tests
         run: node --test raptor-port/scripts/docsize-history.test.mjs
       - name: Download the old document versions together

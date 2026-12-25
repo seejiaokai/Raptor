@@ -20,6 +20,15 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/ask-gate-594 -->
+### CHAT 597: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4573): the good parts without the judge, then one last try at the judge — written 25 Dec 26 — verify before use
+- **State:** the checker without the judge is built, read to the end and switched on: he ran his one line on 26 Dec 26 and its two entries stand in `.claude/settings.json`. It goes live with pull request 1068, on his "merge live" (if that pull request is still open, nothing is live yet). Design: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`; sheet: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`; the judge's code in git at `6a2fd85464`.
+- **Next, 1, once live:** the proof in a new chat (the design's §6): a question that asks him is stopped once and goes through when sent again. The by-hand check of every question stands until he agrees that this replaces it (D4235). One line to every running chat (D4401).
+- **Then, 2, the judge, once** (after it is live): a fresh Opus on extra thinking (D4551) rewords it; the seven, three runs each, and new questions; shown to him if it passes, dropped and told if not.
+- **Care:** he is asked nothing on the way. Chat 596 has the multi-squadron guard; when this is live, tell it to bring `main` in and join the list's `undo-inputs` line with `undo-contract.md` §4. To tell him in the last report: a reader of chat 594 printed a session messaging token into its own local log, used nowhere; "Low or Medium?" and archiving also pass without the look. Until 26 Dec chat 592's timing runs here: close none of its windows, nothing on ports 3580 and 3581.
+- **Rulings:** D4568, D4573; next free D4574 (check every branch) · **Reads owed:** Astra's of the design and the code (back 27 Dec, 05:58) · **Next chat number:** 598 · **Model:** Opus 5.6, high. The running log: `D:/raptor-work/597/state.md`.
+<!-- /now -->
+
 <!-- now:claude/serene-vaughan-8e6637 -->
 ### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished 25 Dec 26, its records live on his "merge live" of that day (pull request 1066) — verify before use
 - **State:** done. A helper type that starts at 53,000 tokens, not 96,000, was tried on one real build beside the usual one: 3% dearer, and one small fault the other lacked. Dropped; its file is not in the project or in his personal Claude folder. All of it: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.

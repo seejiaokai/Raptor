@@ -31,6 +31,7 @@ import { execFileSync } from 'node:child_process'
 import { join, relative, resolve, sep, dirname, basename, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cellsOf, rowsOf, lookItemOf, fencedFlags } from './docsize-rulings.mjs'
+import { LIST_FILE, readList, startWords } from './ask-gate-lib.mjs'
 
 export const GENERAL = '.claude/rules/decisions/how-we-work.md'
 // The design rules (D3942 "for screen work"): the two rules files Claude loads for screen work.
@@ -286,7 +287,7 @@ const RECORD_LINE = /^<!-- astra-rules record: ([A-Za-z0-9+/=]+) -->$/
 
 /** The rules section appended to a work order. Each page goes in exactly as it is on disk; only the marker lines and a
  *  line break before an END marker (when a page has no final one) are the loader's. */
-export function rulesSection({ files, pages, uncovered, named, items, textOf, commit }) {
+export function rulesSection({ files, pages, uncovered, named, items, textOf, commit, today = null }) {
   const L = []
   const screenOnly = pages.filter(p => p.forScreen).map(p => p.path)
   L.push('', '---', '', HEADING, '')
@@ -314,6 +315,8 @@ export function rulesSection({ files, pages, uncovered, named, items, textOf, co
     if (it.rows.length) L.push('Its look-only rows, from `.claude/decisions-full/`:', '', ...it.rows)
     else L.push('No full row names it as look-only.')
   }
+  // a Claude helper is handed these words by a hook as it starts ([ASK-GATE], his D4568, D4573); Codex has no such hook
+  if (today) L.push('', '### What nobody can do today, and how your report ends (his D4568, D4573)', '', today)
   let out = L.join('\n') + '\n'
   for (const p of pages) {
     const body = textOf(p.path)
@@ -426,7 +429,8 @@ export function main(argv, cwd = process.cwd()) {
     const order = readText(orderPath)
     if (STALE.some(s => order.includes(s))) throw new Error('astra-rules: the order already carries a rules section, or part of one — give the order as you wrote it')
     const commit = git(root, ['rev-parse', 'HEAD']).trim()
-    const text = order + (order.endsWith('\n') ? '' : '\n') + rulesSection({ files, pages, uncovered, named, items, textOf, commit })
+    const listAt = join(root, LIST_FILE), today = existsSync(listAt) ? startWords(readList(readText(listAt))) : null
+    const text = order + (order.endsWith('\n') ? '' : '\n') + rulesSection({ files, pages, uncovered, named, items, textOf, commit, today })
     if (Buffer.byteLength(text) > MAX_ORDER_BYTES) throw new Error(`astra-rules: the order would be ${Math.round(Buffer.byteLength(text) / 1024)} KB — too big for Astra to take in; name fewer files or shorten the order`)
     writeFileSync(outPath, text)
     console.log(`Wrote ${args.out} (${Math.round(Buffer.byteLength(text) / 1024)} KB). Give it to Astra on its input: codex exec … - < "${args.out}"`)
