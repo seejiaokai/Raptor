@@ -40,6 +40,8 @@ jobs:
         run: node --test raptor-port/scripts/vercel-ignore.test.mjs
       - name: The GitHub link's publish step's tests
         run: node --test raptor-port/scripts/pages-publish.test.mjs
+      - name: The live check's tests
+        run: node --test raptor-port/scripts/live-check.test.mjs
       - name: The lean working copies' tests
         run: node --test raptor-port/scripts/lean-copy.test.mjs
       - name: The Find your way page is what its routes say
