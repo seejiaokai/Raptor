@@ -6,7 +6,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ACCT, PID, on, signInAs, third, withThird } from '../test-support/msq-world'
 import { rawEnter, rawRole } from '../test-support/raw-entry'
-import { INPUTS } from '../engine/inputs'
+import { INPUTS, leadOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { globalRedo, globalUndo, undoState } from '../undo'
 import { commitNewInput, commitInputEdit, draftOf, removeInput } from '../ui/inputedit'
@@ -15,7 +15,7 @@ import { addRosterPerson } from './roster-add'
 import { archivePerson } from '../leavewar/sync'
 import { addUnit, grantOfOn, moveUnit, setGrant, setPlace, unitById, units } from './units'
 import { setMe, SESSION, setSession } from './auth'
-import { notify } from './store'
+import { notify, writeInputsBatch } from './store'
 import { CURPAGE, setPage } from './view'
 import { setTrackerUndo } from '../tracker/undo-bridge.js'
 
@@ -43,6 +43,14 @@ describe('an input made on 142 waits on 142', () => {
     rawEnter('u142'); expect([why()[0], undo(), !!trip()]).toEqual(['lit', 'goes', false])
     rawEnter('u149'); expect([redo(), !!trip(), why()]).toEqual(['Pick 142 to redo what you undid there.', false, ['Nothing to undo.', 'Pick 142 to redo what you undid there.']])
     rawEnter('u142'); expect([redo(), !!trip()]).toEqual(['goes', true])
+  })
+  it('one that stood already, changed on 142: not offered with 149 on screen, and not taken back there', () => {
+    saber(); const his = INPUTS.find((x: any) => String(leadOf(x)) === PID.ranger && (!Array.isArray(x.people) || x.people.length === 1)) as any
+    expect(his, 'Ranger (142\'s member) has an input of his own in the demo').toBeTruthy()
+    const before = his.remarks, now = () => (INPUTS.find((x: any) => x.iid === his.iid) as any).remarks
+    expect(writeInputsBatch(() => { his.remarks = 'changed on 142' })).toBeTruthy()
+    rawEnter('u149'); expect([undoState().canUndo, undo(), now()]).toEqual([false, 'Pick 142 to undo your last change there.', 'changed on 142'])
+    rawEnter('u142'); expect([undo(), now()]).toEqual(['goes', before])
   })
   it('changed, then deleted: each waits, and comes back newest first', () => {
     saber(); file()

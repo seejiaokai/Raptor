@@ -18,9 +18,9 @@ His D4568 and D4573, [ASK-GATE]. Every helper is handed the lines below as it st
 
 | Name | He has ruled | What the app does today | Ends when |
 |---|---|---|---|
-| `undo-inputs` | Undo and Redo reach only the squadron in view; the grey arrow says where his other steps wait, on a phone in a passing note (D2593, D4248, D4252, all three on `claude/msq-guard-496`) | a change to an input is offered to Undo whichever squadron is picked | [UNDO-REFRESH-ANSWERS] 2 (on `claude/msq-guard-496`) |
+| `undo-boxes` | When his own Undo, Redo or other change alters what a box, form or window that stays open shows, it shows what the thing now is and asks nothing: what he typed in the part that changed is replaced, the rest stays (where who an input is for changes, everything not saved goes), and an undone value never returns by itself. Not for Admin → Users rows, Display's colour slide, the war's drag window or an Undo into another period (D4360, D4359, D4451, D4452) | only an input's window follows, and only his Undo and Redo; in the other places he said yes to, 17 of them, the undone value stays in the box and the next Save, or leaving the box, saves it again, or the Save is refused wrongly | [UNDO-BOXES-FOLLOW] |
 
-A find or a question that needs a line of part 1 is filed at that step, by name, and not worked on, reported as a fault or asked now (D4568). It is never dropped. One that a line of part 2 explains is cured by building the ruling, never by a patch. Harm only in parts that go at the move to the database is accepted, not filed (D4182, on `claude/msq-guard-496`).
+A find or a question that needs a line of part 1 is filed at that step, by name, and not worked on, reported as a fault or asked now (D4568). It is never dropped. One that a line of part 2 explains is cured by building the ruling, never by a patch. Harm only in parts that go at the move to the database is accepted, not filed (D4182).
 
 An item or a ruling that stands only on another branch says so, "(on `<branch>`)". Once this folder's backlog holds the item, the mark goes.
 
@@ -33,4 +33,4 @@ An item or a ruling that stands only on another branch says so, "(on `<branch>`)
 | `man-moved` | `src/state/cannot-happen-today.test.ts` | `man-moved: no app file calls setHome` |
 | `borrowed-man` | `src/ui/msq-fix-w4f2-drag-day.test.tsx` | `Ranger dragged from his Thu 16 seat onto Fri 17: refused in words, he stays where he was` |
 | `shared-entry` | `src/state/cannot-happen-today.test.ts` | `the people picker of Saber (the master admin) offers nobody of the other squadron` |
-| `undo-inputs` | `src/state/cannot-happen-today.test.ts` | `an input changed on 142 is still offered to Undo with 149 in view, and taken back` |
+| `undo-boxes` | `src/state/cannot-happen-today.test.ts` | `a place renamed, its row opened again, the rename undone, a new time zone saved: the undone name is saved again` |
