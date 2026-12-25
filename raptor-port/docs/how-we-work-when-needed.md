@@ -186,7 +186,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Arranging a plan's or a working guide's readers
 
-- The read of a working-guide change has a narrow brief — does each change say what its note meant, does it contradict a guide or a ruling, does it drop a safeguard or add bulk; it is a read of documents and never replaces walking the app for code changes. His named exception: a line of his design lessons is read by one fresh reader and not put to him first [D941, D1417]. Design red-team loops keep their cap of about three rounds [D70, D590, D601, D790, D3471, D903, D811, D941, D1417, D1761, D4341].
+- The read of a working-guide change has a narrow brief — does each change say what its note meant, does it contradict a guide or a ruling, does it drop a safeguard or add bulk; it is a read of documents and never replaces walking the app for code changes. His named exception to the two readers: a line of his design lessons is read by one fresh reader and not put to him first [D941, D1417]. Design red-team loops keep their cap of about three rounds [D70, D590, D601, D790, D3471, D903, D811, D941, D1417, D1761, D4341].
 - Each working guide points a chat to just the lessons for its step, nothing extra loading at a chat's start [D4173].
 
 ### When a reader cannot run, and the reads-owed list
@@ -195,7 +195,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 - Astra stopped by its service's security safeguard is accepted and never run again — it flags falsely — saved findings reproduced, no stand-in, brief never reworded, read listed as partial on the reads-owed list [D2232, D2953].
 - A working-guide change differs: he has already called for Astra to read every one. Out of allowance: a fresh, blind Fable sits in, the work goes on, Astra reads it once its allowance returns — only its finds go to him, counted so he can drop that read if it finds nothing. If anything else stops Astra, its safeguard included, tell him first and hold the change until Astra reads it (the agent's reading) [D1761, D1738, D1739, D3468, D4349].
 - While Fable's allowance is nearly spent nothing waits for it — builds on Opus or cheaper, the walk, other reads go on; once spent, a fresh Opus and Astra stand in [D2380, D3091].
-- Put any job that went without Astra's required read on the reads-owed list, `[NO-ASTRA-LIST]`, naming it, who did read it and which read it went without. For an important plan or working-guide change requiring two readers, list a missed read of Astra's or Sol 6.1's. For code, list any read that went without a required code seat (the agent's reading). The reads owed are put to him to call or drop, never called by the agent on its own [D761, D1734, D1738, D1739, D1761, D1770, D3471, D4341, D3464, D3468, D4349].
+- Put any job that went without Astra's required read, unless a stand-in filled its seat because its allowance ran out, on the reads-owed list, `[NO-ASTRA-LIST]`, naming it, who did read it and which read it went without. For an important plan or working-guide change requiring two readers, list a missed read of Astra's or Sol 6.1's. For code, list any read that went without a required code seat (the agent's reading). He calls or drops the reads owed, never the agent on its own [D761, D1734, D1738, D1739, D1761, D1770, D3471, D4341, D3464, D3468, D4349].
 
 ### Closing a job: the counts
 
