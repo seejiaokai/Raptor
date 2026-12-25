@@ -14,7 +14,7 @@ import { beforeEach, afterEach, describe, expect, it } from 'vitest'
 import { storeBackend } from './hooks'
 import { setCurWeek, CURWEEK } from './waves'
 import {
-  ELOG, elogClear, logEdit, logAction, elogLoad, elogFlush, elogWeekRows, elogFor, rowTouches, posOf, posCmp,
+  ELOG, elogClear, logEdit, logAction, elogLoad, elogFlush, elogWeekRows, elogFor, rowTouches, posOf, posCmp, elogRemap,
 } from './editlog'
 
 let fake: Map<string, string>
@@ -49,6 +49,22 @@ describe('a line knows its calendar day', () => {
     expect(elogFor('dn:0.0')).not.toBeNull()
     setCurWeek('20/07/2026')
     expect(elogFor('dn:0.0')).toBeNull()
+  })
+
+  /* Deleting or dragging a day's note renumbers the notes below it. The keys carry a weekday, not a date, so the lines of the
+     same weekday's notes in other weeks were renumbered too, and named the wrong person there (chat 592, 25 Dec 26) */
+  it.each([
+    ['deleted', (k: string) => (k === 'dn:4.0' ? null : k === 'dn:4.1' ? 'dn:4.0' : k)],
+    ['dragged under the next', (k: string) => (k === 'dn:4.0' ? 'dn:4.1' : k === 'dn:4.1' ? 'dn:4.0' : k)],
+  ])('a note %s on one Friday renumbers that Friday\'s lines, never next Friday\'s', (_what, move) => {
+    setCurWeek('20/07/2026')
+    logEdit('dn:4.0', '', 'next Alpha'); logEdit('dn:4.1', '', 'next Bravo')
+    setCurWeek('13/07/2026')
+    logEdit('dn:4.0', '', 'Alpha'); logEdit('dn:4.1', '', 'Bravo')
+    elogRemap(move)
+    const key = (to: string) => ELOG.rows.find(r => r.to === to)!.key
+    expect([key('Alpha'), key('Bravo')], 'this Friday').toEqual([move('dn:4.0') ?? '', 'dn:4.0'])
+    expect([key('next Alpha'), key('next Bravo')], 'next Friday').toEqual(['dn:4.0', 'dn:4.1'])
   })
 
   it('an absence line spans its days, and shows in the week of every day it covers', () => {
