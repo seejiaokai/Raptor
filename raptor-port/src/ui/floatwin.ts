@@ -245,6 +245,9 @@ export function useFloatWin(opts: {
       n.style.left = Math.min(Math.max(0, b.x), Math.max(0, window.innerWidth - n.getBoundingClientRect().width)) + 'px'
       return
     }
+    /* The app never grows it past the foot of the screen: let go whole at 346 tall on a short one, its smallest height (371) stood
+       it at 613 of 600 on the next redraw. So that height yields to the room under him, or to the size he left if that is more */
+    room(n, Math.max(b.h, window.innerHeight - movedTop - 12))
     /* measured AFTER the size is written, so the stylesheet's max-width and max-height have had their say */
     const r = n.getBoundingClientRect()
     const x = Math.min(Math.max(0, b.x), Math.max(0, window.innerWidth - r.width))

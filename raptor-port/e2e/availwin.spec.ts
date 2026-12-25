@@ -404,6 +404,26 @@ test('desktop 1024×600: the changes window\'s smallest height gives way under t
   expect(await least(), 'dragged').toBe(371)
 })
 
+/* DRAGGED SIDEWAYS, STILL WHOLE ON THE SCREEN: the app must not then grow it past the edge (the read of 25 Dec 26) — its smallest
+   height came back over the size he let go of, and the next redraw stood it at 613 of 600 */
+test('desktop 1024×600: the changes window dragged from under the look banner keeps the size he let go of, its foot on the screen', async ({ page }) => {
+  await page.setViewportSize(SHORT)
+  await publishedBoard(page)
+  await previewOriginal(page)
+  await page.click('#sbHist')
+  const was = await rectOf(page, '.chgwin')
+  const t = (await page.locator('.chgwin .win-ttl').boundingBox())!
+  await page.mouse.move(t.x + 20, t.y + 8); await page.mouse.down()
+  await page.mouse.move(t.x - 280, t.y + 8, { steps: 6 }); await page.mouse.up()
+  for (const what of ['let go', 'a redraw', 'and another']) {
+    await page.waitForTimeout(150)
+    const w = await rectOf(page, '.chgwin')
+    expect(w.left, `${what}: moved`).toBeLessThan(was.left - 200)
+    expect([Math.round(w.bottom), Math.round(w.bottom - w.top)], what).toEqual([Math.round(was.bottom), Math.round(was.bottom - was.top)])
+    await page.evaluate(() => (window as any).afterSchedMutate())
+  }
+})
+
 test('desktop: a window he dragged is NOT moved when a preview starts under it', async ({ page }) => {
   await page.setViewportSize(PREVIEW_DESK)
   await publishedBoard(page)
