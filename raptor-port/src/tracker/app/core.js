@@ -359,6 +359,11 @@ let landOwed = false;      /* moved while the Tracker tab was not on screen: it 
    undo-wire.ts): each squadron's steps are put aside at the move and given back when it is entered again on the same
    course and chart — never applied to another squadron's chart, which holds none of them. A sign-out clears them. */
 const parkedHist = new Map();
+/* the squadrons other than this one whose steps wait, the one he changed last first (`dir`: 'undo' or 'redo'): the grey arrow names one (ui/topstate.ts) */
+const waiting = dir => { const at = p => p[dir][p[dir].length - 1].t || 0;
+  return [...parkedHist].filter(([u, p]) => u !== storageUnit() && p[dir].length).sort((a, b) => at(b[1]) - at(a[1])).map(([u]) => u); };
+/* has this squadron's Tracker something left to undo, on screen or waiting (undo-bridge.js trackerWaitsOn) */
+const holds = u => (u === storageUnit() && canUndo()) || !!(parkedHist.get(u) || { undo: [] }).undo.length;
 onStorageFollow({
   follow(to, mayHold) {
     unitWant = to;
@@ -3491,6 +3496,7 @@ function pushUndo() { pushChartStep({ syl: JSON.stringify(SYL), lay: JSON.string
    were before it; a refused save whose chart is back where that step began removes the step and puts those back. */
 let lastPush = null;
 function pushChartStep(entry) {
+  entry.t = Date.now();
   lastPush = { entry, redo: redoStack, dirty: sylDirty };
   undoStack.push(entry); trimUndo(); redoStack = []; notify();
 }
@@ -3561,7 +3567,7 @@ function applyMarkHistData(u) {
    kind as the entry it undoes, taken from the live state before it is applied. */
 function reverseOf(u) {
   if (u.group) return { group: u.group.map(g => markSnap(g.who, g.what)), what: u.what, t: Date.now() };
-  return u.who != null ? markSnap(u.who, u.what) : { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) };
+  return u.who != null ? markSnap(u.who, u.what) : { syl: JSON.stringify(SYL), lay: JSON.stringify(layout), t: Date.now() };
 }
 /* a group step, taken back or put again: every member still on the roster; the
    picker stays on whoever is picked (the step belongs to several students) */
@@ -8043,5 +8049,5 @@ function wirePageOnce() {
   }
   /* [UNDO-TOPBAR] (D349 (2)): the Tracker's ↶ ↷ are drawn in Raptor's top bar — its own history, reached through the
      no-import bridge (undo-bridge.js), repainted on every change here */
-  setTrackerUndo({ canUndo, canRedo, undoWhat, redoWhat, doUndo, doRedo }); subscribe(pingTrackerUndo);
+  setTrackerUndo({ canUndo, canRedo, undoWhat, redoWhat, doUndo, doRedo, waiting, holds }); subscribe(pingTrackerUndo);
 }
