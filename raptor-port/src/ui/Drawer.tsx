@@ -22,7 +22,7 @@ import { discardStanding } from './discard'
 import { DRAWER, setDrawer } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
-import { escCloses, keysNow } from './sheetfocus'
+import { escCloses, keysBack, keysNow } from './sheetfocus'
 import { saveRefused } from '../storage/savewait'
 
 export function Drawer() {
@@ -43,7 +43,10 @@ export function Drawer() {
     ['help', 'Help', true],
     ['admin', 'Admin', !!admin],
   ]
-  const close = () => { setDrawer(false); notify() }
+  /* A CLICK BESIDE THE MENU GIVES THE KEYS BACK TO WHAT OPENED IT, AS ESCAPE DOES (the walk of 25 Dec 26): the grey takes none, so they were on
+     nothing. It covers the whole screen, so the click presses no control under it; a control that has the keys by then keeps them (keysBack) */
+  const opener = useRef<HTMLElement | null>(null)
+  const closeBeside = (shade: HTMLElement) => { setDrawer(false); notify(); keysBack(() => opener.current, shade) }
   /* THE SWITCH LINE (G1-2b — his D3349; card 154, picture 02; the Fable check F7): the door is pressed before the menu closes,
      so "Discard what you typed?" hangs from the line inside the open menu — closed once he answers, either way (after Discard
      the switch's own notes and the Tracker's question need it gone, D2627 A16); with no card it closes at once */
@@ -85,16 +88,16 @@ export function Drawer() {
      reaches every listener on it. Joined, the newest answers alone (sheetfocus.ts escCloses). */
   useEffect(() => {
     if (!drawerOpen) return
-    const opener = keysNow()
+    const from = opener.current = keysNow()
     let byKeys = false
-    try { byKeys = !!opener && opener.matches(':focus-visible') } catch { /* a browser without :focus-visible */ }
+    try { byKeys = !!from && from.matches(':focus-visible') } catch { /* a browser without :focus-visible */ }
     if (byKeys) {
       const nav = document.getElementById('drawerNav')
       ;(nav?.querySelector<HTMLElement>('a.on') || nav?.querySelector<HTMLElement>('a'))?.focus({ preventScroll: true })
     }
     return escCloses(() => document.querySelector<HTMLElement>('#drawer .drawer-panel'), () => {
       setDrawer(false); notify()
-      if (opener && opener.isConnected) opener.focus({ preventScroll: true })
+      if (from && from.isConnected) from.focus({ preventScroll: true })
     }, null, { holds: true })
   }, [drawerOpen])
   return (
@@ -108,7 +111,7 @@ export function Drawer() {
          detail 0) reads the note away and acts, so a press that closed the list and never clicked (a right press, a finger
          that slid) cannot swallow the next key (the read of that fix, 23 Nov 26, the fresh Opus reader and Astra) */
       onClickCapture={e => { if (pressClosedList() && e.detail > 0) { e.stopPropagation(); e.preventDefault() } }}
-      onClick={e => { if (clickedOutside(e, 'drawer')) close() }}>
+      onClick={e => { if (clickedOutside(e, 'drawer')) closeBeside(e.currentTarget) }}>
       <div className="drawer-panel">
         <DrawerSquadron />
         <h4>Menu</h4>

@@ -193,7 +193,7 @@ Whether they fit is MEASURED on the screen in use, never set at a width: an iPho
 wide the PC measured 695 needed of 706, and his iPhone wrapped). **D1643 — a phone held sideways is always ☰ and one row,**
 for everyone, even where a member's names would fit; an iPad keeps the measure. The side menu scrolls to its Account part.
 It closes `[SHELL-SIDEWAYS-BAR]` (28 Sep 26): at 844 × 390 the bar wrapped onto two rows, 149 of 390px; it is one row now.
-How it is built: `ui/navfold.ts`; the menu closes on Escape, the keys back on ☰ (`ui/Drawer.tsx`); pinned by
+How it is built: `ui/navfold.ts`; the menu closes on Escape and at a click beside it, the keys back on ☰ (`ui/Drawer.tsx`); pinned by
 `navfold.test.tsx`, `drawer-keys.test.tsx`, `e2e/topbar-names.spec.ts`; its check `docs/handpass/2026-11-04-topbar-names.md`.
 
 ## The Schedules menu — "142 ▾" (his D2301, D2304, D2132, D2253, 22 Nov 26 — batch 1's second half §3, built chat 149)
@@ -2040,6 +2040,13 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   A window fixed to the screen that scrolls itself (the one-day window) is one of them. The page comes last, and never for a box
   in a window fixed to the screen. Never counted as pinned at the top: what reaches the foot, a window's own shade among them, and a question
   card, the one asking included. In a real browser: `e2e/msq-guard-discard.spec.ts`, its last describe.
+  **One body for every "Keep editing"** (`DiscardCard.tsx backToHisBox`; 25 Dec 26): the Input window's own two questions, "Close it and lose
+  them?" and "Open another's input and lose them?", in the window and in the schedule's pop-up, call it too, by the button, by Escape and by a
+  press off the card. The box is brought into sight, the window in front, the keys in the box. A new question about typed work that may be
+  lost calls it as well.
+- **A question scrolls nothing as it appears** (25 Dec 26). Its safe answer, the filled button, is given the keys by `useQuestion` with no scrolling,
+  never by `autoFocus`: a card is first drawn at the head of what it hangs in, and in a Leave War window, itself the box that scrolls, the
+  browser then jumped the list to its top. `ui/keep-editing-who-scrolls.test.tsx` fails a card that does it.
   What hangs inside a thing goes before it. Out of sight it is passed
   over, not forgotten, so it holds no press back. **One answer to "can this be seen now?"** (`inSight`), asked by the list, by what holds Tab and
   by the tests' checker; a page that hides a part of itself by its stylesheet says so there (`hidesPart`: the Tracker's Info panel behind its
@@ -12035,7 +12042,7 @@ first — so the window that comes forward as one closes never takes the same pr
 (an input, a text area, a select, editable text) is that box's; a BUTTON behind that still holds the keys owns no Escape, and
 the front window closes. A question up in a window answers Escape wherever the keys are: the opened day's "Delete this
 input?" is Keep, the day staying; the input's window with anything not saved asks "Close it and lose them?" (Discard and
-close · Keep editing — Escape on it is Keep editing). A bar being carried on the Inputs calendar is put back by Escape and
+close · Keep editing — Escape on it is Keep editing, the keys back in his box and the box in sight: `backToHisBox`). A bar being carried on the Inputs calendar is put back by Escape and
 nothing moves (D1581, `ui/caldrag.ts`). **Its ✕ asks the same question as Escape when anything is not saved, and Cancel still closes at once (D1622, 3 Nov 26 — built in [INPUT-WIN-X-ASKS], `ui/InputWindow.tsx askClose`): with nothing of his unsaved ✕ closes at once; pressed again while the question stands it changes nothing; over the "open the other input?" question it asks the close question in its place; his own Undo or Redo that leaves nothing unsaved takes the question away (23 Dec 26, `ui/msq-input-window-undo.test.tsx`).** *[D1624, D1626, 3 Nov 26: the close question is a small card hanging from the window's ✕, pointing at it (design C, his pick — "if u want to close, you position your hand to reach it"); the swap question and the app's other confirmations follow it once each is drawn for him, filed as [ASK-AT-THE-CONTROL]. D1627, 4 Nov 26: of those only the swap question, the window's Delete and Take me out — and, beyond this window, the Leave War posting's delete, from its chip, its date and (D1628) its Post out button, and the Delete key's "Delete this input?" (D1628) — are built so; the rest stay as today.]*)*
 
 *(And which one is "in front" — the same check, 8 Oct 26: the shell keeps the windows that are up in the order they were

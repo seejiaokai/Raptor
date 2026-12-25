@@ -27,7 +27,7 @@ import { notify } from '../state/store'
 import { usersOutOfSight, squadronsOutOfSight } from './guard'
 import { AskCard } from './AskCard'
 import { useVersion } from './useStore'
-import { discardStanding, discardStale, type DiscardStanding } from './discard'
+import { discardStanding, discardStale } from './discard'
 import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
 import { keptClear } from './kbscroll'
@@ -139,24 +139,27 @@ function bringIntoView(form: HTMLElement, box: HTMLElement, ignore: HTMLElement 
   }
 }
 /** where the keys go back: the box typed in last, inside a form the card named; else the first box of the first form */
-function caretBox(s: DiscardStanding): { box: HTMLElement; form: HTMLElement } | null {
+function caretBox(els: readonly (HTMLElement | null)[]): { box: HTMLElement; form: HTMLElement } | null {
   const last = lastCaret()
-  const forms = s.forms.map(f => f.el()).filter((e): e is HTMLElement => !!e && e.isConnected)
+  const forms = els.filter((e): e is HTMLElement => !!e && e.isConnected)
   if (last) { const form = forms.find(f => f.contains(last.box)); if (form) return { box: last.box, form } }
   for (const form of forms) { const box = form.querySelector<HTMLElement>(TYPED); if (box) return { box, form } }
   return null
 }
 
-/** Keep editing: the form into view, the keys back in its box, then the answer — in the press's own handler */
-function keepEditing(s: DiscardStanding): void {
-  const to = caretBox(s)
+/** KEEP EDITING, WHATEVER QUESTION ASKED: the form into view, the keys back in its box, in the press's own handler, before the question goes.
+ *  `forms`: their own boxes on the page, the first the one meant where he typed in none. `at`: the control the question hangs from. This
+ *  card's, and the Input window's own two questions' (InputWindow.tsx), which left the box out of sight and the keys on the cross */
+// eslint-disable-next-line react-doctor/only-export-components -- the one body of "Keep editing", beside the card it was made for and the measuring only it uses; the Input window's own two questions call it too
+export function backToHisBox(forms: readonly (HTMLElement | null)[], at: HTMLElement | null): void {
+  const to = caretBox(forms)
   if (to) {
     /* THE ☰ MENU IT WAS ASKED FROM CLOSED FIRST (the fix round's item 3, chat 325 — Astra's finding 4; Keep editing closes the
        menu it was asked from, ruled D3442, card 154's reading 2): the menu holds the page still while open and, as it closes
        on the page and squadron it opened on, puts the page's old scroll back (Drawer.tsx). Closed after the form was brought
        into view, it scrolled the form out of sight again; closed here, committed at once, its old scroll is put back first
        and the form is brought into view after it. Every other way the menu closes is as before */
-    if (DRAWER && s.at?.closest('#drawer')) flushSync(() => { setDrawer(false); notify() })
+    if (DRAWER && at?.closest('#drawer')) flushSync(() => { setDrawer(false); notify() })
     /* THE FORM'S OWN PART OF ADMIN SHOWN FIRST (ruled D3442, card 154's reading 1 — Keep editing brings Users back into view
        with the cursor in his box when he had moved to Squadrons, "on another part of Admin too"; the G1-2b brief's Fable check
        F8): both lists stay mounted while another section shows, so the form keeps its words; Admin takes one outside request
@@ -172,13 +175,12 @@ function keepEditing(s: DiscardStanding): void {
        order (winorder.ts bringForward, a no-op when it is in front already), committed at once, before it is measured */
     const win = to.form.closest<HTMLElement>('.floatwin[data-winid]')?.getAttribute('data-winid')
     if (win) flushSync(() => { bringForward(win) })
-    bringIntoView(to.form, to.box, s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null)
+    bringIntoView(to.form, to.box, at?.closest<HTMLElement>(MENU_HOSTS) ?? null)
     caretBack(to.box)
   }
   /* (Keep editing closes the bell's list the question came from, the line left unread — ruled D3442, card 154's reading 2;
      the G1-2b brief's Fable check F5. The bar's menu and the ☰ menu are closed by their own press once it is answered) */
-  if (s.at?.closest('.bell-list')) closeBellList()
-  s.answer(false)
+  if (at?.closest('.bell-list')) closeBellList()
 }
 
 /* THE SECOND LINE, WRAPPED, NEVER CUT (a fresh Fable's read of the names — docs/superpowers/briefs/
@@ -209,15 +211,14 @@ export function DiscardCard() {
   if (!s) return null
   /* (an answer pressed by a pointer: the second tap of the same double tap presses nothing that arrives under it — G1-fix2
      item 13, and every question card's since 23 Dec 26, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */
-  const keep = () => keepEditing(s)
+  const keep = () => { backToHisBox(s.forms.map(f => f.el()), s.at); s.answer(false) }
   const go = () => s.answer(true)
   const host = s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
   const card = (
     <AskCard at={s.at} onCancel={keep} portal={!host} look="panel" testid="discard-card" label="Discard what you typed?"
       question="Discard what you typed?" sub={<NamesLine names={s.forms.map(f => f.name)} />}>
       <button type="button" className="abtn danger" data-testid="discard-go" onClick={go}>Discard</button>
-      {/* eslint-disable-next-line react-doctor/no-autofocus -- the card opens only because a press asked it, and its safe answer holds the keys (every question card's rule: the safe one last, filled, holding the keyboard), so Enter never discards by default */}
-      <button type="button" className="abtn primary" data-testid="discard-stay" autoFocus onClick={keep}>Keep editing</button>
+      <button type="button" className="abtn primary" data-testid="discard-stay" onClick={keep}>Keep editing</button>
     </AskCard>
   )
   return host ? createPortal(card, host) : card

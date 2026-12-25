@@ -47,3 +47,38 @@ it('a closed menu leaves Escape alone', async () => {
   document.removeEventListener('keydown', below)
   expect(heard).toBe(1)
 })
+
+/* A CLICK BESIDE THE MENU IS THE SAME WAY OUT (the walk of 25 Dec 26): the press lands on the grey, which takes no keys, so they were on nothing
+   once the menu had closed. The grey covers the whole screen, so no control under it is ever pressed by that click. */
+const openMenu = async () => {
+  await act(async () => { $('#burger')!.focus(); $('#burger')!.click() })
+  expect(DRAWER, 'the premise: the menu is open').toBe(true)
+}
+const clickBeside = () => act(async () => { $('#drawer')!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })) })
+it('a click beside the menu closes it and puts the keyboard back on ☰', async () => {
+  await openMenu()
+  /* (what a browser does with the keys as the press goes down on the grey) */
+  await act(async () => { (document.activeElement as HTMLElement).blur() })
+  await clickBeside()
+  expect([DRAWER, document.activeElement === $('#burger')]).toEqual([false, true])
+})
+it('...from a line of the menu the keyboard had reached, too', async () => {
+  await openMenu()
+  await act(async () => { $('#drawerNav a')!.focus() })
+  await clickBeside()
+  expect([DRAWER, document.activeElement === $('#burger')]).toEqual([false, true])
+})
+it('...but a control that has the keyboard by then keeps it', async () => {
+  const other = document.body.appendChild(document.createElement('button'))
+  await openMenu()
+  await act(async () => { other.focus() })
+  await clickBeside()
+  expect([DRAWER, document.activeElement === other]).toEqual([false, true])
+  other.remove()
+})
+it('a line of the menu chosen: as before, the keyboard is not sent back to ☰', async () => {
+  await openMenu()
+  await act(async () => { (document.activeElement as HTMLElement).blur() })
+  await act(async () => { $('#drawerNav a[data-page="inputs"]')!.click() })
+  expect([DRAWER, document.activeElement === $('#burger')]).toEqual([false, false])
+})

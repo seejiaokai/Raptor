@@ -289,7 +289,7 @@ export interface AskCardProps {
   question: ReactNode
   /** a second line under the question, in the card's lighter grey */
   sub?: ReactNode
-  /** the answers, right-aligned: the safe one last, filled, holding the keyboard */
+  /** the answers, right-aligned: the safe one last, filled (`abtn primary`), given the keyboard by useQuestion: no `autoFocus` */
   children: ReactNode
   /** look A, "Panel" (his D3614): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
    *  makes it every card's look (the G1-2 brief's Fable check F7) */
@@ -299,10 +299,15 @@ export interface AskCardProps {
 /** WHAT EVERY QUESTION CARD IS, in one place: `cancel`, its safe answer, is a press off it and is Escape; it stands in the app's one
  *  list (ui/sheetfocus.ts), so it answers in its turn, is drawn in front and keeps Tab on its own answers (the design guide's keyboard
  *  rules; round 15, rows 4 and 10); and the text-undo keys are held behind it. The input window's own card, drawn without AskCard, had
- *  each of these by hand and was missing Tab. `on`: the card stands. */
+ *  each of these by hand and was missing Tab. `on`: the card stands.
+ *  ITS SAFE ANSWER TAKES THE KEYS, AND NOTHING SCROLLS FOR IT (the walk of 25 Dec 26): the filled button, given them here and never by its own
+ *  `autoFocus`. A card is first drawn at the head of what it hangs in, to be measured. In a Leave War window, which is itself the box that
+ *  scrolls, the browser then brought that head into sight as the button took the keys: a long one-day window jumped to its top as the
+ *  question appeared, before he had answered. */
 // eslint-disable-next-line react-doctor/only-export-components -- the question cards' one body, beside the card it was made for; the Input window's own card calls it too
 export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true): void {
   useOffCard(card, on ? cancel : null)
+  useLayoutEffect(() => { if (on) card.current?.querySelector<HTMLElement>('.abtn.primary')?.focus({ preventScroll: true }) }, [on, card])
   useNoTextUndoBehind(on)
   useStands(card, on, cancel, { holds: 'each' })
 }

@@ -900,7 +900,7 @@ export function SelectSheet({
               sub={outcomeLine('delete', poDate, !!(hasAccount && hasAccount(sel.people[0])))}>
               {/* the Leave War's dashed grey Delete (his D2732 Q4, D332) */}
               <button type="button" className="abtn po-del" data-testid="sel-po-delete-go" onClick={() => postNow('delete')}>Delete</button>
-              <button type="button" className="abtn primary" data-testid="sel-po-delete-cancel" autoFocus onClick={() => setDelArmed(false)}>Cancel</button>
+              <button type="button" className="abtn primary" data-testid="sel-po-delete-cancel" onClick={() => setDelArmed(false)}>Cancel</button>
             </AskCard>
           )}
         </div>

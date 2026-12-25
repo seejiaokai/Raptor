@@ -19,8 +19,11 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { act, fireEvent } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { $, app, goLeaveWar, guardTeardown, OPEN, openAddForm, press, settle, tid, typeIn } from '../test-support/msq-guard-testkit'
+import { $, app, doing, escape, goLeaveWar, guardTeardown, OPEN, openAddForm, press, settle, tid, typeIn } from '../test-support/msq-guard-testkit'
+import { fileFor } from '../test-support/msq-guard-drops-kit'
 import { PID, withThird } from '../test-support/msq-world'
+import { setInpView, setPage } from '../state/view'
+import { INPEDIT, setInpEdit } from './pops'
 
 withThird()
 const doc = document as any
@@ -270,5 +273,133 @@ describe('rows 2 and 5: "Add a person" lying whole in a box that scrolls (100 to
     await keep()
     expect(m.at(inner), 'under its foot: 50 + (1160 − 710)').toBe(formTop > 1100 ? 500 : 50)
     expect(m.page, 'and the page, by the form’s top as it was measured, to 66').toEqual([page])
+  })
+})
+
+/* THE INPUT WINDOW'S OWN TWO QUESTIONS DO THE SAME, BY THE SAME FUNCTION (the walk of 25 Dec 26; D3413 142 A). "Close it and lose them?" and "Open
+   another's input and lose them?" are its own cards, not "Discard what you typed?": after their Keep editing the words stayed, but Remarks
+   stood out of sight below the foot and the keys were on the cross, on what he had pressed behind, or nowhere */
+describe('the Input window’s own questions (D1622, D3413 142 A): Keep editing brings Remarks back into sight and the keys into it', () => {
+  type Shape = { form: HTMLElement; body: HTMLElement; box: HTMLElement; foot: number }
+  /** a desktop press: the keys go to the control first */
+  const deskPress = async (el: HTMLElement | null, what: string) => { await act(async () => { el?.focus() }); await press(el, what) }
+  async function windowShape(): Promise<Shape> {
+    await app('hunter')
+    const x = await fileFor(PID.hunter, 'LL', '2026-07-15')
+    await doing(() => { setPage('inputs'); setInpView('table') }); await doing(() => { setInpEdit(x) })
+    await typeIn('#inpEditRmk', 'Dentist')
+    const box = $('#inpEditRmk') as HTMLElement
+    return { form: tid('win-inputedit')!, body: box.closest('.win-body') as HTMLElement, box, foot: 486 }
+  }
+  async function popUpShape(): Promise<Shape> {
+    await app('hunter')
+    const x = await fileFor(PID.hunter, 'LL', '2026-07-15')
+    await doing(() => { setPage('editsched') }); await doing(() => { setInpEdit(x) })
+    await typeIn('#inpEditRmk', 'Dentist')
+    const form = $('#inpEditPop') as HTMLElement, box = $('#inpEditRmk') as HTMLElement
+    expect([form.classList.contains('airpop'), !!tid('win-inputedit')], 'the premise: the pop-up over the schedule, no window').toEqual([true, false])
+    return { form, body: box.closest('.airpop-box') as HTMLElement, box, foot: 550 }
+  }
+  /** its body 150 to 550 the box that scrolls (1200 long, scrolled to 200); in the window its buttons are stuck to the body's foot, 486 to 550 */
+  const laid = ({ form, body, box, foot }: Shape, top: number, bottom: number) => measured([bar(), { el: form, top: 96, bottom: 656, css: { position: 'fixed' } },
+    { el: body, top: 150, bottom: 550, css: { overflowY: 'auto' }, scroll: { all: 1200, shown: 400, at: 200 } },
+    ...(foot < 550 ? [{ el: $('#inpEditPop > .airpop-foot')!, top: foot, bottom: 550, css: STUCK, met: true }] : []), { el: box, top, bottom }])
+  const card = () => tid('inped-escask') ?? tid('inped-swap')
+  const stay = () => press(tid('inped-escask-stay') ?? tid('inped-swap-stay'), 'Keep editing')
+
+  const SHAPES: [string, () => Promise<Shape>, string][] = [
+    ['its window on the Inputs page', windowShape, '[data-testid="win-inputedit-x"]'],
+    ['the pop-up over the schedule', popUpShape, '#inpEditClose'],
+  ]
+  describe.each(SHAPES)('%s', (_name, open, cross) => {
+    const WAYS: [string, () => Promise<void>][] = [['its cross', () => deskPress($(cross), 'the cross')], ['Escape', escape]]
+    it.each(WAYS)('asked by %s, Remarks 640 to 670, below the foot: brought to stand 10 above what covers the foot, the keys in it', async (_way, ask) => {
+      const at = await open()
+      await ask()
+      expect(card(), 'the premise: its own question').not.toBeNull()
+      const m = laid(at, 640, 670)
+      await stay()
+      expect([!!card(), !!INPEDIT, (at.box as HTMLInputElement).value], 'answered, the form open as typed').toEqual([false, true, 'Dentist'])
+      expect(document.activeElement, 'the keys are back in Remarks').toBe(at.box)
+      expect([m.page, m.at(at.body)], 'the page never, the form’s own body').toEqual([[], 200 + 670 - at.foot + 10])
+    })
+    it.each(WAYS)('asked by %s, Remarks in sight: the keys in it, and nothing moves', async (_way, ask) => {
+      const at = await open()
+      await ask()
+      const m = laid(at, 400, 430)
+      await stay()
+      expect(document.activeElement).toBe(at.box)
+      expect([m.page, m.at(at.body)]).toEqual([[], 200])
+    })
+    it('Escape on the question is its Keep editing: the same', async () => {
+      const at = await open()
+      await deskPress($(cross), 'the cross')
+      const m = laid(at, 640, 670)
+      await escape()
+      expect([!!card(), !!INPEDIT], 'answered, the form open').toEqual([false, true])
+      expect(document.activeElement).toBe(at.box)
+      expect([m.page, m.at(at.body)]).toEqual([[], 200 + 670 - at.foot + 10])
+    })
+  })
+  it('another input asked for, "+ Input" pressed on the page behind: the same', async () => {
+    const at = await windowShape()
+    await deskPress($('#inNew'), '+ Input')
+    expect(!!tid('inped-swap'), 'the premise: "Open a new input and lose them?"').toBe(true)
+    const m = laid(at, 640, 670)
+    await stay()
+    expect([!!card(), (at.box as HTMLInputElement).value, at.box.isConnected]).toEqual([false, 'Dentist', true])
+    expect(document.activeElement, 'the keys are in Remarks, not left on "+ Input"').toBe(at.box)
+    expect([m.page, m.at(at.body)]).toEqual([[], 394])
+  })
+  it('...with Remarks in sight nothing moves; Escape on it is the same answer', async () => {
+    const at = await windowShape()
+    await deskPress($('#inNew'), '+ Input')
+    const m = laid(at, 400, 430)
+    await escape()
+    expect([!!card(), !!INPEDIT]).toEqual([false, true])
+    expect(document.activeElement).toBe(at.box)
+    expect([m.page, m.at(at.body)]).toEqual([[], 200])
+  })
+})
+
+/* THE QUESTION ITSELF MOVES NOTHING AS IT APPEARS (the walk of 25 Dec 26, a long one-day window on the Leave War: its list jumped to its top
+   before he had answered). A card is first drawn at the head of what it hangs in, to be measured, and its safe answer took the keys there by the
+   browser's own way, which scrolls what takes the keys into sight. jsdom scrolls nothing, so what is asked here is how the keys are given */
+describe('a question card gives its safe answer the keys and scrolls nothing (D1626)', () => {
+  const keysGiven = () => {
+    const seen: [string, boolean][] = [], real = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, o?: FocusOptions) {
+      if (this.closest('.askcard, .inped-xask')) seen.push([this.dataset.testid ?? '', o?.preventScroll === true])
+      real.call(this, o)
+    })
+    return seen
+  }
+  it('"Discard what you typed?" over the one-day window', async () => {
+    const seen = keysGiven()
+    await oneDayAsked()
+    expect(document.activeElement, 'the safe answer has the keys').toBe(tid('discard-stay'))
+    expect(seen).toEqual([['discard-stay', true]])
+  })
+  it('the Input window’s own two', async () => {
+    await app('hunter')
+    const x = await fileFor(PID.hunter, 'LL', '2026-07-15')
+    await doing(() => { setPage('inputs'); setInpView('table') }); await doing(() => { setInpEdit(x) })
+    await typeIn('#inpEditRmk', 'Dentist')
+    const seen = keysGiven()
+    await press(tid('win-inputedit-x'), 'the cross')
+    expect(document.activeElement).toBe(tid('inped-escask-stay'))
+    await press(tid('inped-escask-stay'), 'Keep editing')
+    await press($('#inNew'), '+ Input')
+    expect(document.activeElement).toBe(tid('inped-swap-stay'))
+    expect(seen).toEqual([['inped-escask-stay', true], ['inped-swap-stay', true]])
+  })
+  it('and no question card anywhere in the app leaves it to the browser (`autoFocus` scrolls); each has the filled button the keys go to', () => {
+    const files: string[] = []
+    const walk = (dir: string) => { for (const f of readdirSync(dir, { withFileTypes: true })) { if (f.isDirectory()) { if (f.name !== 'node_modules') walk(join(dir, f.name)) } else if (f.name.endsWith('.tsx') && !f.name.includes('.test.')) files.push(join(dir, f.name)) } }
+    walk(SRC)
+    const cards = files.flatMap(f => readFileSync(f, 'utf8').match(/<AskCard [\s\S]*?<\/AskCard>|<div ref=\{escCard\}[\s\S]*?<\/div>/g) ?? [])
+    expect(cards.length, 'the premise: the cards were found').toBeGreaterThanOrEqual(9)
+    expect(cards.filter(c => /\bautoFocus\b/.test(c)).map(c => c.slice(0, 120))).toEqual([])
+    expect(cards.filter(c => !/className="abtn primary"/.test(c)).map(c => c.slice(0, 120))).toEqual([])
   })
 })

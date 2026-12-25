@@ -62,12 +62,14 @@ it('with a remark typed it asks first, the day staying in front with the questio
   expect(title()).toContain('20')
   expect(frontWin()).toBe('inputedit')
 })
-it('..."Keep editing" leaves the first one as it was, and the day in front', async () => {
+/* (it used to expect the day left in front. His D3413 142 A: Keep editing brings the form back into view, the cursor in its box; behind the day the
+   keys would be in a box he cannot see. "Discard what you typed?" has brought the form's window forward since 9 Dec 26; this is the same answer) */
+it('..."Keep editing" leaves the first one as it was, and brings it in front of the day, the keys in its Remarks', async () => {
   await app(); await goInputsCal('member')
   await day(15); await press(add(), '+ Input'); await typeIn('#inpEditRmk', 'keep')
   await day(20); await pressIn(add()); await pressIn(tid('inped-swap-stay')!)
   expect(title()).toContain('15')
-  expect(frontWin()).toBe('inputsday')
+  expect([frontWin(), document.activeElement?.id]).toEqual(['inputedit', 'inpEditRmk'])
 })
 it('an input\'s own card pressed again, its window behind the day: it comes forward', async () => {
   const a = leave('Jul 20')
