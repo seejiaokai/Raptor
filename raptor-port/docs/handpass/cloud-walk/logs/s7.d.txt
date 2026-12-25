@@ -1,0 +1,14 @@
+== step 7 · desktop · browser 159.0.8154.112 · the walked build
+Sunday AVALON {"br":"15:00"} seat split “Vandal · IP · instructor pilot · Long day (>12h) · earns a full day of OIL”
+now on Monday Jul 20
+Monday B {"br":"15:00"}
+AGREE d7a-mon-B1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+Monday B {"br":"18:59"}
+AGREE d7b-mon-B1859: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 18:59: 11h59 rest, needs 12h.","Vandal — Long day: 12h01 (limit 12h), 18:59 → 07:00"] · times 19:00 / 19:00
+Monday B {"br":""}
+AGREE d7c-mon-nothing-typed: list “Vandal” · seated true · warning [] · times null / null
+Monday R {"rl":"15:00"}
+AGREE d7d-mon-R1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT rally 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+R cleared, then TBC typed in the empty B {"rl":"","br":""} note: TBC is not a time. Try 0900 or 09:00.
+B 1500, then TBC over it {"br":"15:00"} {"br":"15:00"} note: TBC is not a time. Try 0900 or 09:00.
+page errors []

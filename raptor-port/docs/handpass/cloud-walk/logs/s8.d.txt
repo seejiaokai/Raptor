@@ -1,0 +1,11 @@
+== step 8 · desktop · browser 159.0.8154.112 · the walked build
+PM {"br":"09:00"}
+a drag, held over the seat: ["Saber IP crew rest — not clear until 11:10 (shown true)"]
+  a-drag, after: seat stiff “Saber · IP · instructor pilot · SXO · Crew rest breach (<12h)” · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.” · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."]
+  Undo: EMPTY
+b man picked first: note “Undid: a change to the schedule”
+  then the seat: seated EMPTY · note “Undid: a change to the schedule” · list strip “Planning FCP · SC PMSC DAY current only · shift 13:00–19:00✕” · Saber — crew rest — not clear until 11:10 [STRUCK]
+c seat first: Saber — crew rest — not clear until 11:10 [STRUCK]
+  c-seat-first, after: seat stiff “Saber · IP · instructor pilot · SXO · Crew rest breach (<12h)” · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.” · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."]
+  Undo: EMPTY
+page errors []

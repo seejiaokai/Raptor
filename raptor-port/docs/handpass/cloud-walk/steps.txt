@@ -1,0 +1,205 @@
+== step 1 desktop browser 159.0.8154.112
+SC PM line {"br":"09:00"}
+rear seat, struck by rest: ["Forge — crew rest — not clear until 09:30","Outlaw — crew rest — not clear until 10:45","Piston — crew rest — not clear until 10:45","Saber — crew rest — not clear until 11:10","Echo — crew rest — not clear until 11:10","Relay — crew rest — not clear until 10:45"]
+AGREE d1a-main-front-piston: list “Piston — crew rest — not clear until 10:45 [STRUCK]” · seated true · warning ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."] · times 10:45 / 10:45
+AGREE d1b-main-front-saber: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+AGREE d1c-main-rear-piston: list “Piston — crew rest — not clear until 10:45 [STRUCK]” · seated true · warning ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."] · times 10:45 / 10:45
+AGREE d1d-main-rear-wso: list “Echo — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.","Echo — Busy before SC PM: Sim EP-5 09:30–11:00 is between his 09:00 in-time and the 13:00 start"] · times 11:10 / 11:10
+AGREE d1e-spare-front: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+avalon {"to":"13:00","ld":"19:00","br":"09:00"}
+AGREE d1f-avalon-front: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. AVALON NIGHT in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+AGREE d1g-avalon-rear: list “Echo — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. AVALON NIGHT in-time 09:00: 9h50 rest, needs 12h.","Echo — Busy before AVALON NIGHT: Sim EP-5 09:30–11:00 is between his 09:00 in-time and the 13:00 start"] · times 11:10 / 11:10
+bb {"to":"13:00","ld":"19:00","br":"09:00"}
+AGREE d1f-bb-front: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. BB SHIFT in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+AGREE d1g-bb-rear: list “Echo — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. BB SHIFT in-time 09:00: 9h50 rest, needs 12h.","Echo — Busy before BB SHIFT: Sim EP-5 09:30–11:00 is between his 09:00 in-time and the 13:00 start"] · times 11:10 / 11:10
+page errors []
+== step 1 phone browser 26.5
+SC PM line {"br":"09:00"}
+rear seat, struck by rest: ["Forge — crew rest — not clear until 09:30","Outlaw — crew rest — not clear until 10:45","Piston — crew rest — not clear until 10:45","Saber — crew rest — not clear until 11:10","Echo — crew rest — not clear until 11:10","Relay — crew rest — not clear until 10:45"]
+AGREE p1a-main-front-piston: list “Piston — crew rest — not clear until 10:45 [STRUCK]” · seated true · warning ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."] · times 10:45 / 10:45
+AGREE p1b-main-front-saber: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+AGREE p1c-main-rear-piston: list “Piston — crew rest — not clear until 10:45 [STRUCK]” · seated true · warning ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."] · times 10:45 / 10:45
+AGREE p1d-main-rear-wso: list “Echo — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.","Echo — Busy before SC PM: Sim EP-5 09:30–11:00 is between his 09:00 in-time and the 13:00 start"] · times 11:10 / 11:10
+AGREE p1e-spare-front: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+avalon {"to":"13:00","ld":"19:00","br":"09:00"}
+AGREE p1f-avalon-front: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. AVALON NIGHT in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+AGREE p1g-avalon-rear: list “Echo — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. AVALON NIGHT in-time 09:00: 9h50 rest, needs 12h.","Echo — Busy before AVALON NIGHT: Sim EP-5 09:30–11:00 is between his 09:00 in-time and the 13:00 start"] · times 11:10 / 11:10
+bb {"to":"13:00","ld":"19:00","br":"09:00"}
+AGREE p1f-bb-front: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. BB SHIFT in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+AGREE p1g-bb-rear: list “Echo — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. BB SHIFT in-time 09:00: 9h50 rest, needs 12h.","Echo — Busy before BB SHIFT: Sim EP-5 09:30–11:00 is between his 09:00 in-time and the 13:00 start"] · times 11:10 / 11:10
+page errors []
+== steps 2-5 · desktop · browser 159.0.8154.112 · the walked build
+  line PM {"rl":"09:00"}
+AGREE d2a-R0900-alone: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"09:00","br":"12:00"}
+AGREE d2b-R0900-B1200: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"12:00","br":"09:00"}
+AGREE d2c-R1200-B0900: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"12:00","br":"11:30"}
+AGREE d2d-R1200-B1130: list “Saber” · seated true · warning [] · times null / null
+  line PM {"rl":"","br":"11:09"}
+AGREE d3a-B1109: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 11:09: 11h59 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":"11:10"}
+AGREE d3b-B1110: list “Saber” · seated true · warning [] · times null / null
+  line PM {"br":"11:09"}
+AGREE d3c-mate-seated: list “Anvil” · seated true · warning [] · times null / null
+AGREE d3d-B1109-with-mate: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 11:09: 11h59 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":"11:10"}
+AGREE d3e-B1110-with-mate: list “Saber” · seated true · warning [] · times null / null
+  mate taken off by Undo twice: EMPTY
+  line PM {"to":"10:00","ld":"16:00","br":"12:00"}
+AGREE d4-START1000-B1200: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM starts 10:00: 10h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"to":"13:00","ld":"19:00","br":"09:00"}
+AGREE d5a-B0900: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":""}
+AGREE d5b-B-cleared: list “Saber” · seated true · warning [] · times null / null
+  line PM {"br":"09:00"}
+  line PM {"br":"09:00"}
+AGREE d5c-B-TBC: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  undo1: B “” → Saber
+  undo2: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+  undo3: B “12:00” → Saber
+  redo1: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+  redo2: B “” → Saber
+  redo3: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+page errors []
+== steps 2-5 · phone · browser 26.5 · the walked build
+  line PM {"rl":"09:00"}
+AGREE p2a-R0900-alone: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"09:00","br":"12:00"}
+AGREE p2b-R0900-B1200: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"12:00","br":"09:00"}
+AGREE p2c-R1200-B0900: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"12:00","br":"11:30"}
+AGREE p2d-R1200-B1130: list “Saber” · seated true · warning [] · times null / null
+  line PM {"rl":"","br":"11:09"}
+AGREE p3a-B1109: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 11:09: 11h59 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":"11:10"}
+AGREE p3b-B1110: list “Saber” · seated true · warning [] · times null / null
+  line PM {"br":"11:09"}
+AGREE p3c-mate-seated: list “Anvil” · seated true · warning [] · times null / null
+AGREE p3d-B1109-with-mate: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 11:09: 11h59 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":"11:10"}
+AGREE p3e-B1110-with-mate: list “Saber” · seated true · warning [] · times null / null
+  mate taken off by Undo twice: EMPTY
+  line PM {"to":"10:00","ld":"16:00","br":"12:00"}
+AGREE p4-START1000-B1200: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM starts 10:00: 10h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"to":"13:00","ld":"19:00","br":"09:00"}
+AGREE p5a-B0900: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":""}
+AGREE p5b-B-cleared: list “Saber” · seated true · warning [] · times null / null
+  line PM {"br":"09:00"}
+  line PM {"br":"09:00"}
+AGREE p5c-B-TBC: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  undo1: B “” → Saber
+  undo2: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+  undo3: B “12:00” → Saber
+  redo1: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+  redo2: B “” → Saber
+  redo3: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+page errors []
+== step 6 · desktop · browser 159.0.8154.112 · the walked build
+Thursday AVALON {"br":"15:00"} START 19:00 END 07:00 seat split “Vandal · IP · instructor pilot · Long day (>12h)”
+Friday B {"br":"15:00"}
+AGREE d6a-fri-B1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+  said once: true
+Friday B {"br":""}
+AGREE d6b-fri-nothing-typed: list “Vandal” · seated true · warning [] · times null / null
+Friday B {"br":"15:00"}
+Thursday, Vandal’s row, CX put on: mbtn on “Restore this line”
+AGREE d6c-fri-thursday-cx: list “Vandal” · seated true · warning ["Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times null / null
+Thursday, CX taken off: mbtn “Cancel this line (CX)”
+AGREE d6d-fri-cx-off-again: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+Thursday B {"br":""}
+AGREE d6e-fri-thursday-standing-by: list “Vandal” · seated true · warning ["Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times null / null
+page errors []
+== step 6 · phone · browser 26.5 · the walked build
+Thursday AVALON {"br":"15:00"} START 19:00 END 07:00 seat split “Vandal · IP · instructor pilot · Long day (>12h)”
+Friday B {"br":"15:00"}
+AGREE p6a-fri-B1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+  said once: true
+Friday B {"br":""}
+AGREE p6b-fri-nothing-typed: list “Vandal” · seated true · warning [] · times null / null
+Friday B {"br":"15:00"}
+Thursday, Vandal’s row, CX put on: mbtn on “Restore this line”
+AGREE p6c-fri-thursday-cx: list “Vandal” · seated true · warning ["Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times null / null
+Thursday, CX taken off: mbtn “Cancel this line (CX)”
+AGREE p6d-fri-cx-off-again: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+Thursday B {"br":""}
+AGREE p6e-fri-thursday-standing-by: list “Vandal” · seated true · warning ["Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times null / null
+page errors []
+== step 7 · desktop · browser 159.0.8154.112 · the walked build
+Sunday AVALON {"br":"15:00"} seat split “Vandal · IP · instructor pilot · Long day (>12h) · earns a full day of OIL”
+now on Monday Jul 20
+Monday B {"br":"15:00"}
+AGREE d7a-mon-B1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+Monday B {"br":"18:59"}
+AGREE d7b-mon-B1859: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 18:59: 11h59 rest, needs 12h.","Vandal — Long day: 12h01 (limit 12h), 18:59 → 07:00"] · times 19:00 / 19:00
+Monday B {"br":""}
+AGREE d7c-mon-nothing-typed: list “Vandal” · seated true · warning [] · times null / null
+Monday R {"rl":"15:00"}
+AGREE d7d-mon-R1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT rally 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+R cleared, then TBC typed in the empty B {"rl":"","br":""} note: TBC is not a time. Try 0900 or 09:00.
+B 1500, then TBC over it {"br":"15:00"} {"br":"15:00"} note: TBC is not a time. Try 0900 or 09:00.
+page errors []
+== step 7 · phone · browser 26.5 · the walked build
+Sunday AVALON {"br":"15:00"} seat split “Vandal · IP · instructor pilot · Long day (>12h) · earns a full day of OIL”
+now on Monday Jul 20
+Monday B {"br":"15:00"}
+AGREE p7a-mon-B1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+Monday B {"br":"18:59"}
+AGREE p7b-mon-B1859: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 18:59: 11h59 rest, needs 12h.","Vandal — Long day: 12h01 (limit 12h), 18:59 → 07:00"] · times 19:00 / 19:00
+Monday B {"br":""}
+AGREE p7c-mon-nothing-typed: list “Vandal” · seated true · warning [] · times null / null
+Monday R {"rl":"15:00"}
+AGREE p7d-mon-R1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Sunday duty ended 07:00 → clear 19:00. AVALON NIGHT rally 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+R cleared, then TBC typed in the empty B {"rl":"","br":""} note: TBC is not a time. Try 0900 or 09:00.
+B 1500, then TBC over it {"br":"15:00"} {"br":"15:00"} note: TBC is not a time. Try 0900 or 09:00.
+page errors []
+== step 8 · desktop · browser 159.0.8154.112 · the walked build
+PM {"br":"09:00"}
+a drag, held over the seat: ["Saber IP crew rest — not clear until 11:10 (shown true)"]
+  a-drag, after: seat stiff “Saber · IP · instructor pilot · SXO · Crew rest breach (<12h)” · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.” · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."]
+  Undo: EMPTY
+b man picked first: note “Undid: a change to the schedule”
+  then the seat: seated EMPTY · note “Undid: a change to the schedule” · list strip “Planning FCP · SC PMSC DAY current only · shift 13:00–19:00✕” · Saber — crew rest — not clear until 11:10 [STRUCK]
+c seat first: Saber — crew rest — not clear until 11:10 [STRUCK]
+  c-seat-first, after: seat stiff “Saber · IP · instructor pilot · SXO · Crew rest breach (<12h)” · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.” · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."]
+  Undo: EMPTY
+page errors []
+== step 8 · phone · browser 26.5 · the walked build
+PM {"br":"09:00"}
+b man picked first: note “SC added: standalone, SPARE is checked for availability, SC currency, front seat and overlapping SC seats or the SC desk only”
+  then the seat: seated EMPTY · note “SC added: standalone, SPARE is checked for availability, SC currency, front seat and overlapping SC seats or the SC desk only” · list strip “Planning FCP · SC PMSC DAY current only · shift 13:00–19:00✕” · Saber — crew rest — not clear until 11:10 [STRUCK]
+c seat first: Saber — crew rest — not clear until 11:10 [STRUCK]
+  c-seat-first, after: seat stiff “Saber · IP · instructor pilot · SXO · Crew rest breach (<12h)” · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.” · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."]
+  Undo: EMPTY
+page errors []
+== step 8 finger · phone · browser 159.0.8154.112 · the walked build
+PM {"br":"09:00"}
+puck at {"x":158,"y":365,"width":74,"height":15} seat at {"x":28,"y":459.09375,"width":74,"height":31}
+held over the seat: ["Saber IP crew rest — not clear until 11:10 (shown true)"]
+after: seat stiff “Saber · IP · instructor pilot · SXO · Crew rest breach (<12h)” · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.” · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."]
+page errors []
+== step 9 · desktop · browser 159.0.8154.112 · the walked build
+week: B typed 0900 → {"shows":"09:00","left":true,"note":"SC added: standalone, SPARE is checked for availability, SC currency, front seat and overlapping SC seats or the SC desk only"}
+AGREE d9b-board-after-week: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+board: B cleared, R 0900 → {"br":"","rl":"09:00"}
+week: the seat pressed, the list: Saber — crew rest — not clear until 11:10 [STRUCK]
+week: seated R Saber IP | Saber · IP · instructor pilot · SXO · Crew rest breach (<12h) · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h.”
+week: after Undo the seat reads + FCP
+week: R cleared → {"shows":"","left":true,"note":"Undid: a change to the schedule"}
+week: B typed TBC → {"shows":"","left":true,"note":"TBC is not a time. Try 0900 or 09:00."}
+week: the seat pressed, the list: Saber
+page errors []
+== step 9 · phone · browser 26.5 · the walked build
+week: B typed 0900 → {"shows":"09:00","left":true,"note":"SC added: standalone, SPARE is checked for availability, SC currency, front seat and overlapping SC seats or the SC desk only"}
+AGREE p9b-board-after-week: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+board: B cleared, R 0900 → {"br":"","rl":"09:00"}
+week: the seat pressed, the list: Saber — crew rest — not clear until 11:10 [STRUCK]
+week: seated R Saber IP | Saber · IP · instructor pilot · SXO · Crew rest breach (<12h) · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h.”
+week: after Undo the seat reads + FCP
+week: R cleared → {"shows":"","left":true,"note":"Undid: a change to the schedule"}
+week: B typed TBC → {"shows":"","left":true,"note":"TBC is not a time. Try 0900 or 09:00."}
+week: the seat pressed, the list: Saber
+page errors []

@@ -1,0 +1,15 @@
+== step 6 · desktop · browser 159.0.8154.112 · the walked build
+Thursday AVALON {"br":"15:00"} START 19:00 END 07:00 seat split “Vandal · IP · instructor pilot · Long day (>12h)”
+Friday B {"br":"15:00"}
+AGREE d6a-fri-B1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+  said once: true
+Friday B {"br":""}
+AGREE d6b-fri-nothing-typed: list “Vandal” · seated true · warning [] · times null / null
+Friday B {"br":"15:00"}
+Thursday, Vandal’s row, CX put on: mbtn on “Restore this line”
+AGREE d6c-fri-thursday-cx: list “Vandal” · seated true · warning ["Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times null / null
+Thursday, CX taken off: mbtn “Cancel this line (CX)”
+AGREE d6d-fri-cx-off-again: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+Thursday B {"br":""}
+AGREE d6e-fri-thursday-standing-by: list “Vandal” · seated true · warning ["Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times null / null
+page errors []

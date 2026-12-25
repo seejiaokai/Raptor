@@ -1,0 +1,35 @@
+== steps 2-5 · phone · browser 26.5 · the walked build
+  line PM {"rl":"09:00"}
+AGREE p2a-R0900-alone: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"09:00","br":"12:00"}
+AGREE p2b-R0900-B1200: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"12:00","br":"09:00"}
+AGREE p2c-R1200-B0900: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"rl":"12:00","br":"11:30"}
+AGREE p2d-R1200-B1130: list “Saber” · seated true · warning [] · times null / null
+  line PM {"rl":"","br":"11:09"}
+AGREE p3a-B1109: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 11:09: 11h59 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":"11:10"}
+AGREE p3b-B1110: list “Saber” · seated true · warning [] · times null / null
+  line PM {"br":"11:09"}
+AGREE p3c-mate-seated: list “Anvil” · seated true · warning [] · times null / null
+AGREE p3d-B1109-with-mate: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 11:09: 11h59 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":"11:10"}
+AGREE p3e-B1110-with-mate: list “Saber” · seated true · warning [] · times null / null
+  mate taken off by Undo twice: EMPTY
+  line PM {"to":"10:00","ld":"16:00","br":"12:00"}
+AGREE p4-START1000-B1200: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM starts 10:00: 10h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"to":"13:00","ld":"19:00","br":"09:00"}
+AGREE p5a-B0900: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  line PM {"br":""}
+AGREE p5b-B-cleared: list “Saber” · seated true · warning [] · times null / null
+  line PM {"br":"09:00"}
+  line PM {"br":"09:00"}
+AGREE p5c-B-TBC: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+  undo1: B “” → Saber
+  undo2: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+  undo3: B “12:00” → Saber
+  redo1: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+  redo2: B “” → Saber
+  redo3: B “09:00” → Saber — crew rest — not clear until 11:10 [STRUCK]
+page errors []

@@ -1,0 +1,6 @@
+== step 8 finger · phone · browser 159.0.8154.112 · the walked build
+PM {"br":"09:00"}
+puck at {"x":158,"y":365,"width":74,"height":15} seat at {"x":28,"y":459.09375,"width":74,"height":31}
+held over the seat: ["Saber IP crew rest — not clear until 11:10 (shown true)"]
+after: seat stiff “Saber · IP · instructor pilot · SXO · Crew rest breach (<12h)” · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.” · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."]
+page errors []

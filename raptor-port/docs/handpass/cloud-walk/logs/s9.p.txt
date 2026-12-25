@@ -1,0 +1,11 @@
+== step 9 · phone · browser 26.5 · the walked build
+week: B typed 0900 → {"shows":"09:00","left":true,"note":"SC added: standalone, SPARE is checked for availability, SC currency, front seat and overlapping SC seats or the SC desk only"}
+AGREE p9b-board-after-week: list “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times 11:10 / 11:10
+board: B cleared, R 0900 → {"br":"","rl":"09:00"}
+week: the seat pressed, the list: Saber — crew rest — not clear until 11:10 [STRUCK]
+week: seated R Saber IP | Saber · IP · instructor pilot · SXO · Crew rest breach (<12h) · note “Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM rally 09:00: 9h50 rest, needs 12h.”
+week: after Undo the seat reads + FCP
+week: R cleared → {"shows":"","left":true,"note":"Undid: a change to the schedule"}
+week: B typed TBC → {"shows":"","left":true,"note":"TBC is not a time. Try 0900 or 09:00."}
+week: the seat pressed, the list: Saber
+page errors []
