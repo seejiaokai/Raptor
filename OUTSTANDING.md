@@ -116,7 +116,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [SANS-PREVIOUS-REPORT-OFFER] — a previous evening's availability is not combined with the day's — his rule first; with caps and ops limits.
 
 - [ROUND3-SMALL-BUILDS] — small builds from round 3's small points (his D2858): the export's draft words, the day's figures (built, pull request 1040), the crew list by the day, the SANS counts by the day, an offer's window.
-- [CREW-LIST-STRIP-FINDS] — seven small older faults of the Available crew strip, the crew list and one warning's wording, met on the night of 26 Dec 26; one question to him.
+- [CREW-LIST-STRIP-FINDS] — seven small older faults of the Available crew strip, the crew list and one warning's wording, met on the night of 26 Dec 26.
 - [CREW-STRIP-HALF-DAY] — on a day with one wave, a man on half a day's leave is in no list at all — his answer and a picture first.
 - [LOOK-BACK-CREW-INFO] — looking back at an older version, the board has no ⓘ and the crew list shows today's tasking — small, a picture first.
 - [CREW-STRIP-WAVES] — a cancelled wave still cuts the Available crew list, and two night waves folded read alike — small, one picture.
@@ -3504,8 +3504,8 @@ with those in place before it is asked again (D1301's step 4). **Place:** after 
 7. **A cancelled second MAIN row strikes a man for nothing:** an SC line with B 05:00 and one man on it, its second row cancelled; the list says "not clear until 12:30" there, and seating him warns of nothing.
 
 **Where:** 1 to 4 `raptor-port/src/engine/avail.ts`; 5 and 7 `raptor-port/src/engine/validate.ts` (`restIfPlaced`) and the drag's hover; 6 the sentence in `validate.ts`. Failing tests for 6 and 7: `raptor-port/docs/superpowers/briefs/2026-12-26-crew-reader-finds.test.ts.txt`.
-**To put to him (search the rulings first):** a man whose standby line flies, in at 15:00 for a 19:00 START, still counts in an ALL AVAIL item at 15:30 and so can earn its OIL. Recommended: no, he is already at work for that line. Picture: `raptor-port/docs/handpass/kept/2026-12-26-crew-strip/5-all-avail-still-counts-him.png`.
-**Place:** the scheduler's next batch of small faults; crew rest and OIL, so high risk where 3, 4 or the question is built.
+**Asked and answered by his rulings, not to be put to him:** a man whose standby line flies, in at 15:00 for a 19:00 START, still counts in an ALL AVAIL item at 15:30 and earns its OIL. D1045 treats such a line "like a jet that's flying", and a jet's crew counts there too until an hour before take-off (the step), brief or not. So today's answer stands; to change it is to change it for every flying man. Picture: `raptor-port/docs/handpass/kept/2026-12-26-crew-strip/5-all-avail-still-counts-him.png`.
+**Place:** the scheduler's next batch of small faults; crew rest and OIL, so high risk where 3 or 4 is built.
 
 ### [CREW-STRIP-HALF-DAY] On a one-wave day, a man on half a day's leave is in no list (same walk; older)
 **What:** Friday, only wave a BB 08:00–18:00, Blade on morning leave: not tasked, not on leave, not free all day, in no wave, though the crew list draws him free. The same with one ordinary wave at 15:00, which he could fly. With no wave at all he reads "Available all day", also untrue.

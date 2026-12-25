@@ -25,7 +25,7 @@
 | Drag hover, drop note, green rings | the same body as the crew list |
 | Warnings: crew rest, long day, "Busy before" | yes, as before |
 | Warnings: part-day leave or medical between the brief and START | MISSING, older: filed |
-| ALL AVAIL crowd | must not, pinned by a test; a question to him |
+| ALL AVAIL crowd | must not, pinned by a test: a jet's crew counts through its brief too, and D1045 treats this line like a jet |
 | The man's own OIL | yes, as before |
 | Insights' hours and count | yes, as before |
 
@@ -41,7 +41,7 @@
 | `2-strip-b1500-phone.png` | the same on a phone, the same names |
 | `3-crew-list-says-it-first-desktop.png` | an empty SC line, B 09:00: Piston "not clear until 10:45", Saber 11:10, before anyone is seated |
 | `4-crew-list-says-it-first-phone.png` | the same on an AVALON line, phone |
-| `5-all-avail-still-counts-him.png` | unchanged: Vandal, in from 15:00, still one of the 45 at 15:30 (the question to him) |
+| `5-all-avail-still-counts-him.png` | unchanged: Vandal, in from 15:00, still one of the 45 at 15:30, as a jet's crew is through its brief |
 
 The others: `D:/raptor-work/598/walks/crew-a/` and `crew-b/`, two weeks past merge live. The host opened seven of them.
 
