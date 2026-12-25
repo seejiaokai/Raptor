@@ -120,7 +120,7 @@ Priority: **must** (shapes the tables or a feature), **should**, **could**. Hour
 | M3 | A posting that runs on its date with nobody signed in (a scheduled flow); who the database says made the change | A:T2, F:M4 | should | 2 |
 | M4 | Tapping the message opens the right day; the app posting to Teams itself, as a fallback | F:M5, F:M6 | could | 3 |
 
-**Added to M1 by his words of 24 Dec 26 (D4528):** the message also carries two buttons; the press is saved, and a second question with its own choices follows. Its design is shown to him before it is built. What Microsoft's pages say of such cards: [TEAMS-CARD-BUTTONS] in the backlog.
+**Added to M1 by his words of 24 Dec 26 (D4528):** the message also carries two buttons; the press is saved, and a second question with its own choices follows. Its design is shown to him before it is built. What Microsoft's pages say of such cards: [TEAMS-CARD-BUTTONS] in the backlog. **D4546 (25 Dec 26): tried by hand, a flow he clicks together himself, started by a button; the press is not saved.**
 
 ### Raptor's own features (Astra's — the brief's list would have missed them)
 
