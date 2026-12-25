@@ -86,8 +86,11 @@ Branch `claude/draft-count-handover-360`, pull request 965, the exact count's sw
 16. **Small, for the backlog or his list:** a new person signs in to "1 new", his own adding (the live app too); an Undo's line does not name the item; "To go out" says "Day note added" without the note or who (the live app too); a day template's line does not say what it took away; the Board's arrows leave the window on the day before.
 Finding 7 seen by walkers 1 and 5 alike: every cancelled or restored row says "this line", "this duty", "this sim", "this item". `main` passes the same words (`ui/board.ts`, `askCx`).
 
+17. **On the Leave War, Balances and Quals a change and its put-back by hand do not cancel.** Walker 2; pressed by the host (`D:/raptor-work/595/host/r4.mjs`): a leave placed approved reads "1 new", its approval taken back, or the leave deleted there, "2 new"; D3461 and D3462 make it nothing. By Undo it cancels, and so does a leave filed and deleted on the Inputs calendar (walker 2). Cause: those lines name no place, so each counts for itself (`ui/changesmodel.ts`, "a line with no place is its own"). The mend saves a place on each such line: saved data, high risk. ORDINARY for an approval, a refusal or a placing taken back; the moves, a balance and a CAT put back RARE. For him, question 8, recommended: not in this release.
+18. **As ruled, or as built and left:** a day title and a note put above another write no line ("Skip day titles and pure reordering of notes", the scheduler page). A leave over two weeks whose last day moves in next week reads 1 on each day of this week it covers: one input, one change, on each day it stands. For the backlog, small: a moved calendar note's line shows raw dates ("2026-07-15 → 2026-07-16"); a leave moved on the Leave War stands as two groups of one title.
+
 **The host's own presses, 25 Dec, 19:13 to 19:19:** `D:/raptor-work/595/host/` (`r1.mjs` for 7, 10 and 15, on the frozen build and the live link; `r2.mjs` for 6; `r3.mjs` for the pictures of how a choice would look).
-**His list:** seven questions, by finding: 1 = 6, 2 = 10, 3 = 1, 4 = "For him" 1 with 2, 5 = the kinds no schedule prints, 6 = 7, 7 = 11.
+**His list:** eight questions, by finding: 8 = 17; 1 = 6, 2 = 10, 3 = 1, 4 = "For him" 1 with 2, 5 = the kinds no schedule prints, 6 = 7, 7 = 11.
 
 ## Walks
 
@@ -96,7 +99,7 @@ Walker 2's start in the cloud was refused by the app's auto mode; it walks on th
 | Walker | Done | Pictures | What came of it |
 |---|---|---|---|
 | 1 a day's planning (cloud) | 12 of 12, 4 finger steps in WebKit left for the PC | 798 | findings 7, 13, 14; the six places never disagreed, no change missing but Auto sort's |
-| 2 inputs, notes, documents, leave (PC) | running at 19:12 | | |
+| 2 inputs, notes, documents, leave (PC) | 11 of 11, 18:20 to 19:32 | 154 | findings 17, 18; no number wrong in its other ten scenarios; the headings, the panel, the dots and the clock agreed at every look |
 | 3 publishing, signing, withdrawing (cloud) | 10 of 10 | 645 | **"N pending" the same as the live app in 61 readings**; finding 16's new person |
 | 4 the places, the doors, the member, the phone (cloud) | 10 of 10 | 318 | no number and no first tab wrong; findings 11 (heights again), 15 |
 | 5 the plain user, then the breaker (cloud) | 21 of 21 | 74 | finding 6 (seen as far as 13), 7, 8; every change listed |
