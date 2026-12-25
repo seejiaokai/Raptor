@@ -15,9 +15,10 @@
 
    EVERY PRESS IS THE WHOLE SEQUENCE ON THE REAL CONTROLS, as the door files make it (ui/msq-guard-doors.test.tsx and its
    -switch, -bell and -undo twins; their presses shared in test-support/msq-guard-drops-kit.ts). Two belts, named so:
-   row 13's landing (an Undo that brings his own squadron back — no button reaches it: on a squadron he only views the
-   View-only Sched draws no Undo), driven through the engine the Undo button calls; and the OIL list over a squadron he
-   only views, reached by the raw entry. Every test is about what he would see or what is saved: no function KR has yet
+   row 13's landing (a step that brings his own squadron back — since his D2593, chat 596, 25 Dec 26, no press and no engine
+   reaches it: his 142 step waits on 142), asked of the Undo's own hook and landing (test-support/msq-guard-undo-kit.ts
+   askHook); and the OIL list over a squadron he only views, reached by the raw entry. "+ New squadron" is undone on 142, where
+   it was added (his D4249); what the hook does with the new squadron in view (row 21) is a belt too (D14). Every test is about what he would see or what is saved: no function KR has yet
    to add is called. Each test marked [U2] presses Admin → Users' rows or forms, which chat S2's U2 changes: re-checked
    once U2 lands.
 
@@ -35,7 +36,7 @@ import { dayDrafts } from '../engine/drafts'
 import { CURPAGE, INPMODE, setPage, OILWAIT, INPVIEW, CALMONTH, SANSDAYASK, ADMINOPEN, setInpView, setInpMode, setCalMonth } from '../state/view'
 import { INPEDIT, OILLIST, TPLEDIT, DRAFTSEDIT, DAYSWIN, BELLLIST, INSIGHTS, setOilList, setTplEdit, setDrawer, setInsights } from './pops'
 import { INSTALLED } from '../testing/entry-checker'
-import { setGuardCloseOpen } from '../state/guard'
+import { setGuardCloseOpen, UNSAID } from '../state/guard'
 import { isUnread } from '../state/noticeseen'
 import { NOTICES, type Notice } from '../state/notices'
 import { bellAccessAlert } from '../state/belltap'
@@ -50,7 +51,7 @@ import { homeOn, todayIso, units, unitsLoad } from '../state/units'
 import { holdNow, trackerCover } from '../state/typing-hold'
 import { LGEDIT } from '../state/auth'
 import { undoState } from '../undo/timeline'
-import { globalUndoEngine } from './topstate'
+import type { UndoEntry } from '../undo/types'
 import { rawEnter, rawRole } from '../test-support/raw-entry'
 import { getState as lwState, worldUnit, setCell, recordsAt, createWar } from '../leavewar/state/store'
 import { reqRowNames } from '../leavewar/sync'
@@ -67,8 +68,9 @@ import {
 import {
   WORDS, storedAnywhere, toastCount, toastsSince, noNote, windowWithWords, wordsGone, fileFor, drawerPick, topPickByKeys,
   keyPress, badge, drawerRole, of, inputLine, sansReminder, tapLine, bellOpen, askAccess, holidayLine, hasUnit, saberOn151,
-  rangerFiledThen149, ownNow, line,
+  ownNow, line,
 } from '../test-support/msq-guard-drops-kit'
+import { PLACE_TYPED, addedStep, askHook, greyUndoOn151, rangerOn149, row151With, saberMakes151, stepOf, undoList } from '../test-support/msq-guard-undo-kit'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -116,6 +118,14 @@ async function discardIfAsked() { if (tid('discard-card')) await press(tid('disc
 async function andDiscard(f: () => Promise<void>) { await f(); await discardIfAsked() }
 async function tapLineD(n: Notice) { await tapLine(n); await discardIfAsked() }
 async function pressD(el: Element | null, what: string) { await press(el, what); await discardIfAsked() }
+/* row 13 (a belt): the hook asked, the card it raises over his window answered Discard (his D3413 137 A), then the landing. The
+   answer is handed to a second asking, as the press's own re-run carries it. Hands back what the hook said last */
+async function row13(step: UndoEntry): Promise<string | null> {
+  const r = await askHook(step, 'undo', { land: true })
+  if (!tid('discard-card')) return r
+  await press(tid('discard-stay'), 'Keep editing')
+  return askHook(step, 'undo', { land: true, answer: ['inputdlg'] })
+}
 const DOORS: Record<string, Door> = {
   'the pick, by the bar\'s list': {
     prep: async () => { await app('hunter') },
@@ -208,30 +218,33 @@ const DOORS: Record<string, Door> = {
     through: ({ b }) => { expect([UNIT, CURPAGE, INPEDIT?.iid], '142, his other input open on his Inputs').toEqual(['u142', 'inputs', b.iid]) },
     ending: GUARD_ENDINGS.line,
   },
-  'the Undo of "+ New squadron" with 151 picked': {
-    prep: async () => saberOn151(),
-    /* (151 has no inputs: the family this door reaches is the Calendar with a holiday typed — B24's) */
-    win: async () => { await OPEN.holiday!.open(); expect(named(), 'the premise: the holiday counts').toBe('holiday') },
-    press: () => press($('#undoBtn'), 'the top bar\'s Undo'),
+  /* RE-POINTED IN CHAT 596, 25 Dec 26 (his D4249): was "with 151 picked", which now waits on 142 (ui/msq-guard-doors-undo.test.tsx
+     B24). Pressed on 142, where he added it, with the one form it closes there: 151's own row, a new place and its name typed */
+  'the Undo of "+ New squadron", on 142 where he added it': {
+    prep: async () => saberMakes151(),
+    win: async id => { await row151With(id, 2); expect(named(), 'the premise: the row counts').toBe('sqnmove') },
+    press: () => pressD($('#undoBtn'), 'the top bar\'s Undo'),
     through: id => { expect(hasUnit(id), '151 gone').toBe(false); expect(UNIT, '142 in view').toBe('u142') },
     ending: GUARD_ENDINGS.undo,
     undoStep: true,
   },
-  'row 13\'s landing (a belt: an Undo that brings his own squadron back, by the engine the Undo button calls)': {
-    prep: async () => rangerFiledThen149(true),
+  /* RE-POINTED IN CHAT 596 (his D2593): was the engine the Undo button calls, asked on 149, which took his leave and brought 142
+     back. The leave waits on 142 now (B23's first test), so the hook and the landing are asked of that same step; the step
+     itself is not taken */
+  'row 13\'s landing (a belt: a step that would bring his own squadron back, asked of the Undo\'s hook and landing)': {
+    prep: async () => rangerOn149(true),
     win: async ({ other }) => { await windowWithWords(other) },
-    /* (re-pointed at G1-4 — his D3413 137 A: the card asks first, in the Undo's hook; Discard where it stands, as the other doors) */
-    press: () => andDiscard(() => doing(() => { globalUndoEngine().undo() })),
-    through: ({ leave }) => { expect(INPUTS.includes(leave), 'his leave undone').toBe(false); expect([UNIT, CURPAGE], '142 back on his Inputs').toEqual(['u142', 'inputs']) },
+    press: async ({ step }) => { await row13(step) },
+    through: () => { expect([UNIT, CURPAGE], '142 back on his Inputs').toEqual(['u142', 'inputs']) },
     ending: GUARD_ENDINGS.undo,
     undoStep: true,
   },
 }
-/** what is dropped of the door's family: the Input window's words (or, at the Undo's door, the holiday typed) */
+/** what is dropped of the door's family: the Input window's words (or, at the Undo's door, 151's row) */
 const dropped = (name: string) => {
   if (name.startsWith('the Undo of')) {
-    expect($('[data-testid="win-holiday"]'), 'the holiday form gone').toBeNull()
-    expect(storedAnywhere('Founders'), 'the holiday typed stored nowhere').toEqual([])
+    expect($('[data-moving]'), '151\'s row gone').toBeNull()
+    expect(storedAnywhere(PLACE_TYPED), 'the place\'s name typed stored nowhere').toEqual([])
   } else wordsGone()
 }
 
@@ -869,21 +882,22 @@ describe('D7 — the OIL list\'s card bringing 142: the list it is pressed in st
    that would take the Redo away; Logic's value at a landing is K8c's, at row 21's road (ui/msq-guard-doors-undo.test.tsx,
    its hard case, which also presses the Redo). */
 describe('D8 — row 13\'s landing and its Redo (D2825)', () => {
-  it('(a belt: the engine the Undo button calls) Ranger\'s own leave undone from 149 with an Input window of his open and words typed: through — the leave undone, 142 back on his Inputs, the window closed and its words dropped, and the Redo of that Undo still offered (the closing adds no step)', async () => {
-    const { leave, other } = await rangerFiledThen149(true)
+  /* (re-pointed in chat 596 — his D2593: was the engine asked on 149, the leave undone from there and its Redo still offered.
+     The leave waits on 142 now; that an Undo which closed his window keeps its Redo is pressed in
+     ui/msq-guard-discard-undo-inplace.test.tsx, "Discard: the input removed, the window closed") */
+  it('(a belt, asked of the hook and the landing) Ranger on 149, his 142 leave the step, an Input window of his open and words typed: let through — 142 back on his Inputs, the window closed and its words dropped, and no step added by the closing; the Redo\'s landing the same', async () => {
+    const { other, step } = await rangerOn149(true)
     await windowWithWords(other)
-    const t0 = toastCount()
-    /* (re-pointed at G1-4 — his D3413 137 A: the Input window at one change is asked about first, in the Undo's hook; this test
-       is of what the press does once it goes through, so it answers Discard where the card stands) */
-    await doing(() => { globalUndoEngine().undo() }); await discardIfAsked()
-    expect(INPUTS.includes(leave), 'his leave undone').toBe(false)
+    const t0 = toastCount(), list = undoList()
+    expect(await row13(step), 'let through').toBeNull()
     expect([UNIT, CURPAGE], '142 back on his Inputs').toEqual(['u142', 'inputs'])
     expect(INPEDIT, 'the window closed').toBeNull()
-    noNote(t0, true)
+    noNote(t0)
     wordsGone()
-    expect(undoState().canRedo, 'the Redo of that Undo still offered').toBe(true)
-    await doing(() => { globalUndoEngine().redo() })
-    expect(INPUTS.some((r: any) => r.iid === leave.iid), 'the Redo puts his leave back').toBe(true)
+    expect(undoList(), 'the closing adds no step, so no Redo is lost to it').toEqual(list)
+    await topPick('u149')
+    expect(await askHook(step, 'redo', { land: true }), 'the Redo\'s: let through').toBeNull()
+    expect([UNIT, CURPAGE], '142 on his Inputs again').toEqual(['u142', 'inputs'])
   })
   it.todo('row 13\'s landing with Logic\'s value typed (the plan §8.1 D8): the value on its squadron — no press reaches it (see above); the builder decides whether a belt is wanted')
 })
@@ -1116,21 +1130,18 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
     expect(isUnread(n, PID.ranger), 'the line read').toBe(false)
     wordsGone()
   })
-  it('row 13 (a belt, as D8): Ranger\'s leave undone from 149 with a window of his open and words typed, the closing\'s save failing: the leave undone (the step is made before its landing), 149\'s View-only Sched, the window closed, nothing said — the page door has no ending of his yet (Q1)', async () => {
-    const { leave, other } = await rangerFiledThen149(true)
+  /* (re-pointed in chat 596 — his D2593: was the engine asked on 149, his leave undone from there; asked of the hook and the
+     landing now, the step not taken) */
+  it('row 13 (a belt, as D8): Ranger on 149, his 142 leave the step, a window of his open and words typed, the closing\'s save failing: 149\'s View-only Sched, the window closed, nothing said — the page door has no ending of his yet (Q1)', async () => {
+    const { other, step } = await rangerOn149(true)
     await windowWithWords(other)
     const s = closingStartsSave()
     const t0 = toastCount()
-    /* (re-pointed at G1-4 — his D3413 137 A: the Input window at one change is asked about first, in the Undo's hook; this test
-       is of what the press does once it goes through, so it answers Discard where the card stands) */
-    await doing(() => { globalUndoEngine().undo() }); await discardIfAsked()
+    expect(await row13(step), 'let through').toBeNull()
     expect({ unit: UNIT, page: CURPAGE, edit: INPEDIT }, 'waiting: the page he was on').toEqual({ unit: 'u149', page: 'viewsched', edit: null })
     await s.answer(false)
-    expect(INPUTS.includes(leave), 'his leave undone').toBe(false)
     expect({ unit: UNIT, page: CURPAGE, edit: INPEDIT }, 'nothing entered').toEqual({ unit: 'u149', page: 'viewsched', edit: null })
-    /* (the Undo's own "Undid: …" bubble is the step's, said as every Undo says it — D1582; the door says nothing of its own) */
-    expect(note(), 'nothing said by the door — only the Undo\'s own words').toMatch(/^(Undid: .*)?$/)
-    expect(toastsSince(t0).filter(t => t.startsWith('Blocked:')), 'no "Blocked:" toast').toEqual([])
+    noNote(t0)
     wordsGone()
   })
   it('the OIL list\'s card (a belt, as D7): the closing\'s save failing — nothing said (the card has no ending of his yet, Q1), 150 still in view, no window, the list still open', async () => {
@@ -1252,18 +1263,14 @@ describe('D12 — two things open at a landing: both closed before the entry (th
     noNote(t0)
     wordsGone()
   })
-  it('row 13 (a belt, as D8): his newest leave undone — through, 142 on his Inputs; Insights closed, the window\'s words stored nowhere, nothing open at the entry', async () => {
+  /* (re-pointed in chat 596 — his D2593, as D11's) */
+  it('row 13 (a belt, as D8): his newest leave the step — let through, 142 on his Inputs; Insights closed, the window\'s words stored nowhere, nothing open at the entry', async () => {
     const { leave } = await twoOpenOn149()
     const t0 = toastCount()
-    /* (re-pointed at G1-4 — his D3413 137 A: the Input window at one change is asked about first, in the Undo's hook; this test
-       is of what the press does once it goes through, so it answers Discard where the card stands) */
-    await doing(() => { globalUndoEngine().undo() }); await discardIfAsked()
-    expect(INPUTS.includes(leave), 'his leave undone').toBe(false)
+    expect(await row13(stepOf(String(leave.iid))), 'let through').toBeNull()
     expect([UNIT, CURPAGE, INPEDIT, INSIGHTS], 'through').toEqual(['u142', 'inputs', null, false])
     expect(INSTALLED.failures, 'the entry checker: nothing open at the entry').toEqual([])
-    /* (no note of the door's own: the Undo's "Undid: …" bubble is the step's, as every Undo says it — D1582) */
-    expect(note(), 'only the Undo\'s own words').toMatch(/^(Undid: .*)?$/)
-    expect(toastsSince(t0).filter(t => t.startsWith('Blocked:')), 'no "Blocked:" toast').toEqual([])
+    noNote(t0)
     wordsGone()
   })
 })
@@ -1337,9 +1344,12 @@ describe('D13 — the Tracker at a bell line reached by the keys and at the land
   })
 })
 
-/* ---- row 21 with work that keeps (the brief's F4) — the hook is synchronous (§14 risk 7): steps 2, 6 and the step ---- */
-describe('D14 — the Undo of "+ New squadron" with 151 picked, work open that keeps or is held (the brief\'s F4)', () => {
-  it('Duty templates\' Start box, "0730" still focused on 151 (the press leaves it focused, as Safari\'s does), Undo: what he is left with (reported); 142\'s template untouched', async () => {
+/* ---- "+ New squadron" with work open that keeps or is held (the brief's F4); row 21's hook is synchronous (§14 risk 7) ---- */
+describe('D14 — "+ New squadron" with 151 picked, work open that keeps or is held (the brief\'s F4)', () => {
+  /* WHAT HE IS LEFT WITH (re-pointed in chat 596, 25 Dec 26 — his D4249). Before, on 151: the first Undo took the typed time back,
+     the second took 151 away and brought 142 in. The first is the same; the second is grey now and points to 142, where 151 goes.
+     Held as before: the typed time is a step of 151's own, taken before "+ New squadron", and 142's template is never touched. */
+  it('Duty templates\' Start box, "0730" still focused on 151 (the press leaves it focused, as Safari\'s does): the first Undo takes the typed time back, the window still up; the second is grey and points to 142; there the Undo takes 151 — the window closed, 142\'s template untouched', async () => {
     const id = await saberOn151()
     const was = JSON.stringify(unitSetting('u142', 'dutytpl', null))
     await doing(() => { setPage('editsched'); setTplEdit(true) })
@@ -1352,24 +1362,24 @@ describe('D14 — the Undo of "+ New squadron" with 151 picked, work open that k
     /* (the press lets the caret go first and runs the Undo on a timer of 0 — ui/topstate.ts offCaret) */
     await act(async () => { await new Promise(r => setTimeout(r, 5)) })
     await settle()
-    /* WHAT HE IS LEFT WITH, AS BUILT (the brief's F4 and F9 — reported, not a fault): the press lets the caret go BEFORE the
-       Undo runs (ui/topstate.ts offCaret), so "0730" is saved on 151 as a step of its own, and that newest step is the
-       one this Undo takes back — never "+ New squadron". The squadron in view does not change, so row 21's hook does not
-       run and nothing closes: the window stays, 151 stays, and 142 is never touched. A second Undo is row 21's (D1). */
-    const first = { tpl: TPLEDIT, unit: UNIT, has151: hasUnit(id) }
-    expect(first, 'the first Undo: the typed time taken back, 151 still in view, the window still up').toEqual({ tpl: true, unit: id, has151: true })
+    expect(undoState().redoLabel, 'the typed time was a step of 151\'s own, taken back').toBeTruthy()
+    expect({ tpl: TPLEDIT, unit: UNIT, has151: hasUnit(id) }, 'the first Undo: the typed time taken back, 151 still in view, the window still up').toEqual({ tpl: true, unit: id, has151: true })
+    expect((unitSetting(id, 'dutytpl', null) as any)?.[0]?.rows?.[0]?.str ?? null, '07:30 gone from 151').not.toBe('07:30')
     expect(JSON.stringify(unitSetting('u142', 'dutytpl', null)), '142\'s template untouched — "0730" stored nowhere under 142').toBe(was)
-    await press($('#undoBtn'), 'the top bar\'s Undo, again')
-    expect({ tpl: TPLEDIT, unit: UNIT, has151: hasUnit(id) }, 'the second: row 21 — 151 gone, 142 in view, the window closed').toEqual({ tpl: false, unit: 'u142', has151: false })
+    await greyUndoOn151(id)
+    expect(TPLEDIT, 'the window still up').toBe(true)
+    await topPick('u142')
+    await press($('#undoBtn'), 'the top bar\'s Undo on 142')
+    expect({ tpl: TPLEDIT, unit: UNIT, has151: hasUnit(id) }, 'on 142: 151 gone, the window closed').toEqual({ tpl: false, unit: 'u142', has151: false })
     expect(JSON.stringify(unitSetting('u142', 'dutytpl', null)), '142\'s template still untouched').toBe(was)
   })
-  it('closeOpen\'s false at the hook (a belt: the Leave War\'s sheets could not all close): the Undo refused, nothing said, 151 still there and in view', async () => {
+  it('closeOpen\'s false at the hook (a belt: the Leave War\'s sheets could not all close; asked of the hook with 151 in view, since no press reaches it — his D4249): the step refused, nothing said, 151 still there and in view', async () => {
     const id = await saberOn151()
     setGuardCloseOpen(() => false)
     unwrapClosing = () => { setGuardCloseOpen(guardCloseOpen) }
     const t0 = toastCount()
-    await press($('#undoBtn'), 'the top bar\'s Undo')
-    expect([hasUnit(id), UNIT], 'refused: 151 still there and in view').toEqual([true, id])
+    expect(await askHook(addedStep(id)), 'refused, in the words no engine says').toBe(UNSAID)
+    expect([hasUnit(id), UNIT], '151 still there and in view').toEqual([true, id])
     expect(note(), 'nothing said').toBe('')
     expect(toastsSince(t0), 'no toast at all').toEqual([])
   })

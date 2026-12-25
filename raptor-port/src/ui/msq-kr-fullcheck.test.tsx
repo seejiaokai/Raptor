@@ -23,8 +23,8 @@ import { isUnread } from '../state/noticeseen'
 import { INPUTS } from '../engine/inputs'
 import { CURPAGE } from '../state/view'
 import { watchSaves } from '../storage/savewait'
-import { globalUndoEngine } from './topstate'
-import { rangerFiledThen149, windowWithWords, drawerPick } from '../test-support/msq-guard-drops-kit'
+import { windowWithWords, drawerPick } from '../test-support/msq-guard-drops-kit'
+import { askHook, rangerOn149 } from '../test-support/msq-guard-undo-kit'
 import { act, fireEvent } from '@testing-library/react'
 import { setPage } from '../state/view'
 import { DRAWER, setTplEdit } from './pops'
@@ -58,28 +58,34 @@ async function onWithWindow() {
    save refused in the same turn was closed and ENTERED under "Not saved". The order is the plan's §5: "Not saved" (2), a
    save still going waited for (3), only then the closing (6). A press during the wait dropping the landing is the
    reading R3 (his), not changed here. */
-const saverAfterUndo = (leave: any, after: () => string) => {
+/* RE-POINTED IN CHAT 596, 25 Dec 26 (his D2593): each of these asked the engine on 149, which took Ranger's own 142 leave and brought
+   142 back. That leave waits on 142 now, so no press and no engine reaches this landing: a belt, the hook and the landing asked
+   of the same step (test-support/msq-guard-undo-kit.ts askHook), `write` standing in for the step's own write. The first two had
+   also gone hollow since G1-4: the card stopped them before any landing, so nothing could close. They carry his answer now. */
+const saverAfterWrite = (after: () => string) => {
   const subs = new Set<() => void>()
-  const pm: any = { get status() { return INPUTS.includes(leave) ? 'saved' : after() }, onStatus(fn: () => void) { subs.add(fn); return () => subs.delete(fn) }, flush: async () => {} }
+  let wrote = false
+  const pm: any = { get status() { return wrote ? after() : 'saved' }, onStatus(fn: () => void) { subs.add(fn); return () => subs.delete(fn) }, flush: async () => {} }
   watchSaves(pm)
-  return { tell: () => subs.forEach(f => f()) }
+  return { write: () => { wrote = true }, tell: () => subs.forEach(f => f()) }
 }
-describe('FX3 — row 13: the Undo\'s own save at its landing, asked before anything closes (Fable F2)', () => {
+describe('FX3 — row 13 (a belt): the step\'s own save at its landing, asked before anything closes (Fable F2)', () => {
   afterEach(() => { watchSaves(null) })
+  const DISCARD = { land: true, answer: ['inputdlg'] }
   it('refused in the same turn ("Not saved"): the squadron unchanged, his window not closed', async () => {
-    const { leave, other } = await rangerFiledThen149(true)
+    const { other, step } = await rangerOn149(true)
     await windowWithWords(other)
-    saverAfterUndo(leave, () => 'failed')
-    await doing(() => { globalUndoEngine().undo() })
+    const s = saverAfterWrite(() => 'failed')
+    expect(await askHook(step, 'undo', { ...DISCARD, write: s.write }), 'the hook lets it through: nothing had failed yet').toBeNull()
     expect(UNIT, '"Not saved" stops a squadron change until Retry (D2594)').toBe('u149')
     expect(INPEDIT, 'nothing closed under "Not saved"').not.toBeNull()
   })
   it('still going at the landing, then refused: nothing closed before the wait, and he stays on 149', async () => {
-    const { leave, other } = await rangerFiledThen149(true)
+    const { other, step } = await rangerOn149(true)
     await windowWithWords(other)
     let st = 'saving'
-    const s = saverAfterUndo(leave, () => st)
-    await doing(() => { globalUndoEngine().undo() })
+    const s = saverAfterWrite(() => st)
+    expect(await askHook(step, 'undo', { ...DISCARD, write: s.write })).toBeNull()
     expect(INPEDIT, 'a save still going is waited for BEFORE anything closes (the plan §5 steps 3 then 6)').not.toBeNull()
     st = 'failed'
     await doing(() => { s.tell() })
@@ -87,23 +93,23 @@ describe('FX3 — row 13: the Undo\'s own save at its landing, asked before anyt
     expect(INPEDIT, 'still nothing closed: the landing refused').not.toBeNull()
   })
   /* (re-pointed by his D3413, 137 A and 141 A — G1-4: an Undo that would close the Input window asks "Discard what you typed?"
-     first, and that window asks at one change; so the card comes first, then Discard, then FX3's own order as before) */
+     first, and that window asks at one change; so the card comes first, then his answer, then FX3's own order as before) */
   it('(control) still going, then saved: the landing comes — 142 on his Inputs, the window closed', async () => {
-    const { leave, other } = await rangerFiledThen149(true)
+    const { leave, other, step } = await rangerOn149(true)
     await windowWithWords(other)
     let st = 'saving'
-    const s = saverAfterUndo(leave, () => st)
-    await doing(() => { globalUndoEngine().undo() })
-    expect(tid('discard-card'), 'the Undo asks first: it would close the Input window holding words (his D3413 137 A, 141 A)').not.toBeNull()
-    expect(INPUTS.includes(leave), 'nothing undone while the card stands').toBe(true)
-    await press(tid('discard-go'), 'Discard')
-    expect([UNIT, INPUTS.includes(leave)], 'Discard: the Undo made, its landing waiting on the save still going').toEqual(['u149', false])
+    const s = saverAfterWrite(() => st)
+    expect(await askHook(step, 'undo', { land: true, write: s.write }), 'refused for now').toBeTruthy()
+    expect(tid('discard-card'), 'the hook asks first: the landing would close the Input window holding words (his D3413 137 A, 141 A)').not.toBeNull()
+    expect([UNIT, INPUTS.includes(leave)], 'nothing done while the card stands').toEqual(['u149', true])
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(await askHook(step, 'undo', { ...DISCARD, write: s.write }), 'his answer: let through').toBeNull()
+    expect([UNIT, INPEDIT?.iid], 'its landing waiting on the save still going').toEqual(['u149', other.iid])
     st = 'saved'
     await doing(() => { s.tell() })
     await doing(() => {})
     expect([UNIT, CURPAGE], 'landed').toEqual(['u142', 'inputs'])
     expect(INPEDIT, 'closed at the landing').toBeNull()
-    expect(INPUTS.includes(leave), 'the Undo made').toBe(false)
   })
 })
 
