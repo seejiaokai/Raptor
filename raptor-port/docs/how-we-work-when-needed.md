@@ -142,6 +142,8 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### A mock-up, new or redrawn
 
+- [ASK-GATE]'s checker, not built yet, starts small. In the main chat only, a fresh reader must agree he needs asking before he sees a questions page, question card or next-step box question. The agent's reading: "Merge live?", handing off and asking whether he has done something need no reader. It only counts a question typed in a reply; that check is added, and he is told, once one he has settled reaches him that way. Until he agrees that the checker replaces it, every chat still checks every question and fault by hand, typed ones included [D4570, D4568, D4235].
+- Once [ASK-GATE]'s checker is live, a helper ends each fault it reports with one line: who is signed in, on which screen and what they press, or that nobody can do this today. An automatic check holds the main chat to those lines [D4570].
 - A mock-up put to him says what the agent recommends building, one choice or a combination of items, and highlights the pictures of what it would build [D3263].
 - When he asks for a change to a drawing or mock-up he has seen, the order for the redraw says: change what he asked for and anything that has to change because of it, list each of those, leave everything else as it was, and say where pictures disagree. What a later ruling requires still goes in. Tell him each extra change. Redraw every picture of the changed part of that screen (the agent's reading). The same part on another screen of the app is named and put to him, not changed. Any other improvement is a suggestion at most [D4374, D1478, D3271].
 

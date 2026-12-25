@@ -428,7 +428,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ### [ASK-GATE] A checker: nothing he has settled, and nothing that cannot happen, reaches him again (filed 25 Dec 26, chat 593) — OPEN, his order, first
 **What:** his D4568. Seven misses of one afternoon got past rules that were already written and loaded, so it is a check that refuses, not another rule. His words, the seven misses as its own test cases, why the rules failed and a starting idea: `raptor-port/docs/superpowers/briefs/2026-12-25-ask-gate-brief.md`.
-**The design (chat 594, a fresh Fable; being read, not built):** `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`.
+**He chose the small start (D4570, 25 Dec 26): typed questions only counted at first. The design, cut down to that, not built:** `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`.
 **Next:** a fresh Fable designs it, Opus builds it, two fresh readers read it blind; on its own branch from `main`; hooks and guides wait for his "merge live". He is asked nothing on the way, but for his yes that it replaces the by-hand step (D4235).
 
 ### [LOAD-CUT-INPUT-PLACE] "Load onto working copy" moves a cut-out person from Unavailable to the Ground Programme (found 24 Dec 26, chat 569, two of the sign-off fix's code reads) — OPEN
