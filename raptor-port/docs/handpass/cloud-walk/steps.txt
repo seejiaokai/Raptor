@@ -1,0 +1,1855 @@
+The steps of walk R1, one block a run. Bundle index-Di_z6p5X.js, commit 7814d86da.
+
+== r11Da · helper v1 · 2026-12-25T05:58:28.133Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Da-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Da-002-hours-Bank.png); said: []
+  THE PAIR (r11Da-003-pair-ready.png):  [{"key":"dl-a-imrldiglopum92n","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldijfvv00p9s","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+STEP 1 - Refuse on Bank, once
+  press "LL+1" -> r11Da-005-s1-open.png
+  buttons before:  {"Dentist:Approved":[501,553],"Dentist:Refuse":[636,553],"Dentist:⇄Move":[771,553],"Dentist:Delete":[906,553],"Bank:Approved":[501,722],"Bank:Refuse":[636,722],"Bank:⇄Move":[771,722],"Bank:Delete":[906,722]}
+  press "Refuse" -> r11Da-007-s1-refuse.png
+  buttons after:  {"Dentist:Approved":[501,553],"Dentist:Refuse":[636,553],"Dentist:⇄Move":[771,553],"Dentist:Delete":[906,553],"Bank:Approve":[501,722],"Bank:Refused":[636,722],"Bank:Delete":[771,722]}
+  moved:  {"Bank:Approved":"gone","Bank:Refuse":"gone","Bank:⇄Move":"gone","Bank:Delete":[-135,0],"Bank:Approve":"new at 501,722","Bank:Refused":"new at 636,722"}
+  list:  ["Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add","Bank [AM · refused] lit Refused files B.pdf ✕,B.pdf,Add"]
+  said:  [] []
+STEP 1b - one slow press on the lit Refused of Bank (for the amber line)
+  press "Refused" -> r11Da-009-s1b-lit.png
+  moved:  {"Dentist:Approved":[0,-23],"Dentist:Refuse":[0,-23],"Dentist:⇄Move":[0,-23],"Dentist:Delete":[0,-23],"Bank:Approve":[0,-23],"Bank:Refused":[0,-23],"Bank:Delete":[0,-23]}
+  list:  ["Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add","Bank [AM · refused] lit Refused files B.pdf ✕,B.pdf,Add"]
+  words:  ["daylist-msg: Fri 24 Jul is now taken at that time — clear it first"] [] in sight:  {"y":820,"on":true,"txt":"Fri 24 Jul is now taken at that time — clear it first"}
+  figures: who=Ranger IP · bal-bane=12 8
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+STEP 2 - Undo, then Refuse on Bank twice, 0.15 s
+  press "↶ Undo" -> r11Da-011-s2-undo0.png
+  undo (offered: "Undo — a decision on a bid") said:  ["Undid: a decision on a bid"]
+  press "LL+1" -> r11Da-013-s2-open.png
+  list before:  ["Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+  twice "Refuse" 150 ms -> clicks [[0,"dl-refuse-imrldijfvv00p9s \"Refuse\""],[198,"dl-refuse-rmrldj7dm5syv5 \"Refused\""]] -> r11Da-015-s2-twice.png
+  moved:  {"Dentist:Approved":[0,-23],"Dentist:Refuse":[0,-23],"Dentist:⇄Move":[0,-23],"Dentist:Delete":[0,-23],"Bank:Approved":"gone","Bank:Refuse":"gone","Bank:⇄Move":"gone","Bank:Delete":[-135,-23],"Bank:Approve":"new at 501,699","Bank:Refused":"new at 636,699"}
+  list after:  ["Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add","Bank [AM · refused] lit Refused files B.pdf ✕,B.pdf,Add"]
+  words:  ["daylist-msg: Fri 24 Jul is now taken at that time — clear it first"] []
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+STEP 3 - Delete on the refused Bank, once; Undo; Redo
+  before: Dentist > Bank
+  press "Delete" -> r11Da-017-s3-delete.png
+  after Delete:  the list gave way to: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add Whole day AM PM Pick a range <LL 12 <OL 12 <OIL 0 <CCL 2 <FCL 5 <PL 
+  said:  []
+  (#undoBtn was out of sight [DIV.sheetscrim], scrolled to; now reachable: false - covered by DIV.sheetscrim)
+  Undo pressed with the window up; list now:  no list dialog: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber ·
+  said:  []
+  press "LL" -> r11Da-020-s3-look.png
+  NO LIST: the day opened as Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add Whole day AM PM Pick a range <LL 12 <OL 12 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  on the day:  null
+  press "↶ Undo" -> r11Da-022-s3-undo.png
+  undo (offered: "Undo — removing Ranger’s bid") said:  ["Undid: removing Ranger’s bid"]
+  press "LL+1" -> r11Da-024-s3-after-undo.png
+  after Undo:  ["Bank [AM · refused] lit Refused files B.pdf ✕,B.pdf,Add","Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add"]
+  order after Undo: Bank > Dentist
+  press "↷ Redo" -> r11Da-026-s3-redo.png
+  redo (offered: "Redo — removing Ranger’s bid") said:  ["Redid: removing Ranger’s bid"]
+  press "LL" -> r11Da-028-s3-after-redo.png
+  after Redo the day opens as:  Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul A.pdf ✕ Add Whole da
+  press "↶ Undo" -> r11Da-030-s3-undo2.png
+  undo (offered: "Undo — removing Ranger’s bid") said:  ["Undid: removing Ranger’s bid"]
+STEP 4 - the list opened afresh
+  press "LL+1" -> r11Da-032-s4-open.png
+  order: Bank > Dentist
+  press "LL+1" -> r11Da-034-s4-again.png
+  order again: Bank > Dentist
+  list:  ["Bank [AM · refused] lit Refused files B.pdf ✕,B.pdf,Add","Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add"]
+  figures: who=Ranger IP · bal-bane=12 8
+CHANGES, then a reload
+  no day button Week
+  no day button Fri
+  signed in ad
+  press "LL+1" -> r11Da-036-reloaded.png
+  after the reload:  ["Bank [AM · refused] lit Refused files B.pdf ✕,B.pdf,Add","Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add"]
+  figures: who=Ranger IP · bal-bane=12 8 · Blade 8 Jul LL
+== end 2026-12-25T05:59:53.859Z
+
+== r11Db · helper v1 · 2026-12-25T05:58:28.106Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Db-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Db-002-hours-Bank.png); said: []
+  THE PAIR (r11Db-003-pair-ready.png):  [{"key":"dl-a-imrldig8ns6tist","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldij4qa3yyvx","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  press "LL+1" -> r11Db-005-s2-open.png
+  list before:  ["Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+  twice "Refuse" 350 ms -> clicks [[0,"dl-refuse-imrldij4qa3yyvx \"Refuse\""],[356,"dl-refuse-rmrldizfs4lh56 \"Refused\""]] -> r11Db-007-s2-twice.png
+  moved:  {"Dentist:Approved":[0,-23],"Dentist:Refuse":[0,-23],"Dentist:⇄Move":[0,-23],"Dentist:Delete":[0,-23],"Bank:Approved":"gone","Bank:Refuse":"gone","Bank:⇄Move":"gone","Bank:Delete":[-135,-23],"Bank:Approve":"new at 501,699","Bank:Refused":"new at 636,699"}
+  list after:  ["Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add","Bank [AM · refused] lit Refused files B.pdf ✕,B.pdf,Add"]
+  words:  ["daylist-msg: Fri 24 Jul is now taken at that time — clear it first"] []
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  figures: who=Ranger IP · bal-bane=12 8
+CHANGES, then a reload
+  no day button Week
+  no day button Fri
+  signed in ad
+  press "LL+1" -> r11Db-009-reloaded.png
+  after the reload:  ["Bank [AM · refused] lit Refused files B.pdf ✕,B.pdf,Add","Dentist [08:00–09:00 · approved] lit Approved files A.pdf ✕,A.pdf,Add"]
+  figures: who=Ranger IP · bal-bane=12 8 · Blade 8 Jul LL
+== end 2026-12-25T05:59:27.579Z
+
+== r11Dc · helper v1 · 2026-12-25T06:22:59.827Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Dc-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Dc-002-hours-Bank.png); said: []
+  THE PAIR (r11Dc-003-pair-ready.png):  [{"key":"dl-a-imrldig7idq638v","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldij2xga84qn","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  press "LL+1" -> r11Dc-005-open.png
+  the day:  ["Dentist [08:00–09:00 · approved] lit Approved","Bank [10:00–11:00 · approved] lit Approved"]
+  press "Refuse" -> r11Dc-007-refuse.png
+  Bank refused:  ["Dentist [08:00–09:00 · approved] lit Approved","Bank [AM · refused] lit Refused"]
+  order before: Dentist > Bank
+  press "Delete" -> r11Dc-009-delete.png
+  after Delete, list still open: false · no list
+  said:  []
+  Undo with the window up: list no list
+  said:  []
+  press "LL" -> r11Dc-013-afresh.png
+  NO LIST: the day opened as Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range <LL 12 <OL 12 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  opened afresh: no list
+  now:  null
+  CHANGES Week by Item (r11Dc-014-chg-Week-Item.png) 3 group(s):
+     · Fri · Leave War · Ranger Saber · 15/7 09:00 LL (AM) 24 Jul: deleted [plain text]
+     · ▾ Fri · Input · Ranger · LL · 3 09:00 >> LL (10:00–11:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Fri · Input · Ranger · LL · 2 09:00 >> LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00
+  CHANGES Week by Who (r11Dc-015-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 6 changes 15/7 09:00–09:00 >> Fri · Leave War · Ranger Saber · 15/7 09:00 LL (AM) 24 Jul: deleted [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approval taken back — refused · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul
+  CHANGES Fri by Item (r11Dc-016-chg-Fri-Item.png) 3 group(s):
+     · Leave War · Ranger Saber · 15/7 09:00 LL (AM) 24 Jul: deleted [plain text]
+     · ▾ Input · Ranger · LL · 3 09:00 >> LL (10:00–11:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Input · Ranger · LL · 2 09:00 >> LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00
+  CHANGES Fri by Who (r11Dc-017-chg-Fri-Who.png) 1 group(s):
+     · ▾ Saber · 6 changes 15/7 09:00–09:00 >> Leave War · Ranger Saber · 15/7 09:00 LL (AM) 24 Jul: deleted [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approval taken back — refused · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul
+== end 2026-12-25T06:23:56.922Z
+
+== r11Dd · helper v1 · 2026-12-25T06:21:30.675Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-22 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Dd-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Dd-002-hours-Bank.png); said: []
+  THE PAIR (r11Dd-003-pair-ready.png):  [{"key":"dl-a-imrldigivvh1qyv","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldijd7b5rtfg","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  drag 2026-07-21 to 2026-07-22 (r11Dd-005-third-drag.png): the window reads "Ranger 21–22 Jul · 2 days Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete “Dentist” · 22 Jul “Bank” · 22 Jul till 22 Jul Document Whole day AM PM LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯"
+  press "LL>11" -> r11Dd-007-third-placed.png
+  third said:  [] []
+  three entries:  ["Dentist [08:00–09:00 · approved] Approved","Bank [10:00–11:00 · approved] Approved"," [PM · approved] Approved"]
+  press "LL+2" -> r11Dd-009-open.png
+  the day:  ["Dentist [08:00–09:00 · approved] lit Approved","Bank [10:00–11:00 · approved] lit Approved","? [PM · approved] lit Approved"]
+  press "Refuse" -> r11Dd-011-refuse.png
+  Bank refused:  ["Dentist [08:00–09:00 · approved] lit Approved","Bank [AM · refused] lit Refused","? [PM · approved] lit Approved"]
+  order before: Dentist > Bank > PM · approved
+  press "Delete" -> r11Dd-013-delete.png
+  after Delete, list still open: true · Dentist > PM · approved
+  said:  []
+  Undo with the window up: list Dentist > PM · approved
+  said:  []
+  Redo with the window up: list Dentist > PM · approved
+  said:  []
+  Undo again: list Dentist > PM · approved
+  press "LLLL" -> r11Dd-018-afresh.png
+  opened afresh: Dentist > PM · approved
+  now:  ["Dentist [08:00–09:00 · approved] lit Approved","? [PM · approved] lit Approved"]
+== end 2026-12-25T06:22:28.646Z
+
+== r11Pa · helper v1 · 2026-12-25T05:58:28.108Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Pa-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Pa-002-hours-Bank.png); said: []
+  THE PAIR (r11Pa-003-pair-ready.png):  [{"key":"dl-a-imrldik0xyxr29q","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldimq9k4lzfp","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+STEP 1 - Refuse on Bank, once
+  press "LL+1" -> r11Pa-005-s1-open.png
+  buttons before:  {"Dentist:Approved":[25,622],"Dentist:Refuse":[115,622],"Dentist:⇄Move":[204,622],"Dentist:Delete":[294,622],"Bank:Approved":[25,768],"Bank:Refuse":[115,768],"Bank:⇄Move":[204,768],"Bank:Delete":[294,768]}
+  press "Refuse" -> r11Pa-007-s1-refuse.png
+  buttons after:  {"Dentist:Approved":[25,622],"Dentist:Refuse":[115,622],"Dentist:⇄Move":[204,622],"Dentist:Delete":[294,622],"Bank:Approve":[25,768],"Bank:Refused":[115,768],"Bank:Delete":[204,768]}
+  moved:  {"Bank:Approved":"gone","Bank:Refuse":"gone","Bank:⇄Move":"gone","Bank:Delete":[-90,0],"Bank:Approve":"new at 25,768","Bank:Refused":"new at 115,768"}
+  list:  ["Dentist [08:00–09:00 · approved] lit Approved files Document","Bank [AM · refused] lit Refused files Document"]
+  said:  [] []
+STEP 1b - one slow press on the lit Refused of Bank (for the amber line)
+  press "Refused" -> r11Pa-009-s1b-lit.png
+  moved:  {"Dentist:Approved":[0,-23],"Dentist:Refuse":[0,-23],"Dentist:⇄Move":[0,-23],"Dentist:Delete":[0,-23],"Bank:Approve":[0,-23],"Bank:Refused":[0,-23],"Bank:Delete":[0,-23]}
+  list:  ["Dentist [08:00–09:00 · approved] lit Approved files Document","Bank [AM · refused] lit Refused files Document"]
+  words:  ["daylist-msg: Fri 24 Jul is now taken at that time — clear it first"] [] in sight:  {"y":830,"on":true,"txt":"Fri 24 Jul is now taken at that time — clear it first"}
+  figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+STEP 2 - Undo, then Refuse on Bank twice, 0.15 s
+  press "↶ Undo" -> r11Pa-011-s2-undo0.png
+  undo (offered: "Undo — a decision on a bid") said:  ["Undid: a decision on a bid"]
+  press "LL+1" -> r11Pa-013-s2-open.png
+  list before:  ["Dentist [08:00–09:00 · approved] lit Approved files Document","Bank [10:00–11:00 · approved] lit Approved files Document"]
+  twice "Refuse" 150 ms -> clicks [[0,"dl-refuse-imrldimq9k4lzfp \"Refuse\""],[187,"dl-refuse-rmrldjdbg5exdb \"Refused\""]] -> r11Pa-015-s2-twice.png
+  moved:  {"Dentist:Approved":[0,-23],"Dentist:Refuse":[0,-23],"Dentist:⇄Move":[0,-23],"Dentist:Delete":[0,-23],"Bank:Approved":"gone","Bank:Refuse":"gone","Bank:⇄Move":"gone","Bank:Delete":[-90,-23],"Bank:Approve":"new at 25,745","Bank:Refused":"new at 115,745"}
+  list after:  ["Dentist [08:00–09:00 · approved] lit Approved files Document","Bank [AM · refused] lit Refused files Document"]
+  words:  ["daylist-msg: Fri 24 Jul is now taken at that time — clear it first"] []
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+STEP 3 - Delete on the refused Bank, once; Undo; Redo
+  before: Dentist > Bank
+  press "Delete" -> r11Pa-017-s3-delete.png
+  after Delete:  the list gave way to: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range <LL 12 <OL 12 <OIL 0 <CCL 2 <FCL 5 <PL 1.5
+  said:  []
+  press "↶ Undo" -> r11Pa-019-s3-undo-list-open.png
+  Undo pressed with the window up; list now:  Bank > Dentist dialog: Ranger Fri 24 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Approve Refused
+  said:  ["Undid: removing Ranger’s bid"]
+  press "LL+1" -> r11Pa-021-s3-look.png
+  on the day:  ["Bank [AM · refused] lit Refused files Document","Dentist [08:00–09:00 · approved] lit Approved files Document"]
+  order after Undo: Bank > Dentist
+  press "↷ Redo" -> r11Pa-023-s3-redo.png
+  redo (offered: "Redo — removing Ranger’s bid") said:  ["Redid: removing Ranger’s bid"]
+  press "LL" -> r11Pa-025-s3-after-redo.png
+  after Redo the day opens as:  Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day A
+  press "↶ Undo" -> r11Pa-027-s3-undo2.png
+  undo (offered: "Undo — removing Ranger’s bid") said:  ["Undid: removing Ranger’s bid"]
+STEP 4 - the list opened afresh
+  press "LL+1" -> r11Pa-029-s4-open.png
+  order: Bank > Dentist
+  press "LL+1" -> r11Pa-031-s4-again.png
+  order again: Bank > Dentist
+  list:  ["Bank [AM · refused] lit Refused files Document","Dentist [08:00–09:00 · approved] lit Approved files Document"]
+  figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+CHANGES, then a reload
+  no day button Week
+  no day button Fri
+  signed in ad
+  press "LL+1" -> r11Pa-033-reloaded.png
+  after the reload:  ["Bank [AM · refused] lit Refused files Document","Dentist [08:00–09:00 · approved] lit Approved files Document"]
+  figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r= · Blade 8 Jul LL
+== end 2026-12-25T06:00:07.924Z
+
+== r11Pb · helper v1 · 2026-12-25T05:58:28.099Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Pb-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Pb-002-hours-Bank.png); said: []
+  THE PAIR (r11Pb-003-pair-ready.png):  [{"key":"dl-a-imrldikfa65heqf","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldin8untdihe","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  press "LL+1" -> r11Pb-005-s2-open.png
+  list before:  ["Dentist [08:00–09:00 · approved] lit Approved files Document","Bank [10:00–11:00 · approved] lit Approved files Document"]
+  twice "Refuse" 350 ms -> clicks [[0,"dl-refuse-imrldin8untdihe \"Refuse\""],[345,"dl-refuse-rmrldj3ri4crv1 \"Refused\""]] -> r11Pb-007-s2-twice.png
+  moved:  {"Dentist:Approved":[0,-23],"Dentist:Refuse":[0,-23],"Dentist:⇄Move":[0,-23],"Dentist:Delete":[0,-23],"Bank:Approved":"gone","Bank:Refuse":"gone","Bank:⇄Move":"gone","Bank:Delete":[-90,-23],"Bank:Approve":"new at 25,745","Bank:Refused":"new at 115,745"}
+  list after:  ["Dentist [08:00–09:00 · approved] lit Approved files Document","Bank [AM · refused] lit Refused files Document"]
+  words:  ["daylist-msg: Fri 24 Jul is now taken at that time — clear it first"] []
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+CHANGES, then a reload
+  no day button Week
+  no day button Fri
+  signed in ad
+  press "LL+1" -> r11Pb-009-reloaded.png
+  after the reload:  ["Bank [AM · refused] lit Refused files Document","Dentist [08:00–09:00 · approved] lit Approved files Document"]
+  figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r= · Blade 8 Jul LL
+== end 2026-12-25T05:59:35.655Z
+
+== r11Pc · helper v1 · 2026-12-25T06:22:59.837Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Pc-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Pc-002-hours-Bank.png); said: []
+  THE PAIR (r11Pc-003-pair-ready.png):  [{"key":"dl-a-imrldihp2s6rbf1","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldikevh4f34f","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  press "LL+1" -> r11Pc-005-open.png
+  the day:  ["Dentist [08:00–09:00 · approved] lit Approved","Bank [10:00–11:00 · approved] lit Approved"]
+  press "Refuse" -> r11Pc-007-refuse.png
+  Bank refused:  ["Dentist [08:00–09:00 · approved] lit Approved","Bank [AM · refused] lit Refused"]
+  order before: Dentist > Bank
+  press "Delete" -> r11Pc-009-delete.png
+  after Delete, list still open: false · no list
+  said:  []
+  press "↶ Undo" -> r11Pc-011-undo-open.png
+  Undo with the window up: list Bank > Dentist
+  said:  ["Undid: removing Ranger’s bid"]
+  press "LL+1" -> r11Pc-013-afresh.png
+  opened afresh: Bank > Dentist
+  now:  ["Bank [AM · refused] lit Refused","Dentist [08:00–09:00 · approved] lit Approved"]
+  CHANGES Week by Item (r11Pc-014-chg-Week-Item.png) 4 group(s):
+     · Fri · The day Saber · 15/7 09:00 Undo — removing Ranger’s bid [plain text]
+     · Fri · Leave War · Ranger Saber · 15/7 09:00 LL (AM) 24 Jul: deleted [plain text]
+     · ▾ Fri · Input · Ranger · LL · 3 09:00 >> LL (10:00–11:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Fri · Input · Ranger · LL · 2 09:00 >> LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00
+  CHANGES Week by Who (r11Pc-015-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 7 changes 15/7 09:00–09:00 >> Fri · The day Saber · 15/7 09:00 Undo — removing Ranger’s bid [plain text] || Fri · Leave War · Ranger Saber · 15/7 09:00 LL (AM) 24 Jul: deleted [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approval taken back — refused · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul
+  CHANGES Fri by Item (r11Pc-016-chg-Fri-Item.png) 4 group(s):
+     · The day Saber · 15/7 09:00 Undo — removing Ranger’s bid [plain text]
+     · Leave War · Ranger Saber · 15/7 09:00 LL (AM) 24 Jul: deleted [plain text]
+     · ▾ Input · Ranger · LL · 3 09:00 >> LL (10:00–11:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Input · Ranger · LL · 2 09:00 >> LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00
+  CHANGES Fri by Who (r11Pc-017-chg-Fri-Who.png) 1 group(s):
+     · ▾ Saber · 7 changes 15/7 09:00–09:00 >> The day Saber · 15/7 09:00 Undo — removing Ranger’s bid [plain text] || Leave War · Ranger Saber · 15/7 09:00 LL (AM) 24 Jul: deleted [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approval taken back — refused · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul
+== end 2026-12-25T06:24:08.756Z
+
+== r11Pd · helper v1 · 2026-12-25T06:01:58.893Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-22"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-22 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Pd-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Pd-002-hours-Bank.png); said: []
+  THE PAIR (r11Pd-003-pair-ready.png):  [{"key":"dl-a-imrldijlg80jsyu","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldim9sriax1m","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  press "[data-testid="cell-bane-2026-07-21"]" -> r11Pd-005-third-drag.png
+  press "22" -> r11Pd-007-third-drag-range.png
+  by touch, the day window with Pick a range 2026-07-21 to 2026-07-22: Ranger Tue 21 Jul Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM 21 Jul 26 – 22 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 21 Jul 26 – 22 
+  press "LL>11" -> r11Pd-009-third-placed.png
+  third said:  [] []
+  three entries:  ["Dentist [08:00–09:00 · approved] Approved","Bank [10:00–11:00 · approved] Approved","Late [PM · approved] Approved"]
+  press "LL+2" -> r11Pd-011-open.png
+  the day:  ["Dentist [08:00–09:00 · approved] lit Approved","Bank [10:00–11:00 · approved] lit Approved","Late [PM · approved] lit Approved"]
+  press "Refuse" -> r11Pd-013-refuse.png
+  Bank refused:  ["Dentist [08:00–09:00 · approved] lit Approved","Bank [AM · refused] lit Refused","Late [PM · approved] lit Approved"]
+  order before: Dentist > Bank > Late
+  press "Delete" -> r11Pd-015-delete.png
+  after Delete, list still open: true · Dentist > Late
+  said:  []
+  press "↶ Undo" -> r11Pd-017-undo-open.png
+  Undo with the window up: list Dentist > Bank > Late
+  said:  ["Undid: removing Ranger’s bid"]
+  press "↷ Redo" -> r11Pd-019-redo-open.png
+  Redo with the window up: list Dentist > Late
+  said:  ["Redid: removing Ranger’s bid"]
+  Undo again: list Dentist > Bank > Late
+  press "LL+2" -> r11Pd-021-afresh.png
+  opened afresh: Bank > Dentist > Late
+  now:  ["Bank [AM · refused] lit Refused","Dentist [08:00–09:00 · approved] lit Approved","Late [PM · approved] lit Approved"]
+== end 2026-12-25T06:03:13.200Z
+
+== r12Da · helper v1 · 2026-12-25T06:21:30.662Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r12Da-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r12Da-002-hours-Bank.png); said: []
+  THE PAIR (r12Da-003-pair-ready.png):  [{"key":"dl-a-imrldigutejv17z","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldijo8694dw4","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  press "Refuse" -> r12Da-005-dentist-refused.png
+  Dentist refused:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+STEP 1 - the lit Refused on Dentist
+  press "Refused" -> r12Da-007-s1-lit.png
+  words:  ["daylist-msg: Fri 24 Jul is now taken at that time — clear it first"] [] in sight:  {"y":820,"on":true,"txt":"Fri 24 Jul is now taken at that time — clear it first"}
+  list:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+STEP 2 - drag 23 to 24, Refuse
+  drag 2026-07-23 to 2026-07-24 (r12Da-009-s2-drag.png): the window reads "Ranger 23–24 Jul · 2 days Auto-approve ✕ LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row turns amber or red Approve Refuse ⇄Move Delete “Bank” · 24 Jul till 24 Jul Document Whole day AM PM LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯"
+  press "Refuse" -> r12Da-011-s2-refuse.png
+  words:  ["sel-note: 1 not changed: Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused. 1 skipped (no bid, or filed on the Inputs page)."] [] in sight:  {"y":804,"on":true,"txt":"1 not changed: Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00"}
+  window now: Ranger 23–24 Jul · 2 days Auto-approve ✕ LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row turns amber or red Approve Refuse ⇄Move Delete “Bank” · 24 Jul till 24 Jul Document Whole day AM PM LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯ 1 not changed: Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused. 1 skipped (no 
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  press "LL+1" -> r12Da-013-s2-list.png
+  the 24th after it:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+  CHANGES Week by Item (r12Da-014-s2-chg-Week-Item.png) 2 group(s):
+     · ▾ Fri · Input · Ranger · LL · 4 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Fri · Input · Ranger · LL · 3 09:00 >> LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00
+  CHANGES Week by Who (r12Da-015-s2-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 7 changes 15/7 09:00–09:00 >> Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+  CHANGES Fri by Item (r12Da-016-s2-chg-Fri-Item.png) 2 group(s):
+     · ▾ Input · Ranger · LL · 4 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Input · Ranger · LL · 3 09:00 >> LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00
+  CHANGES Fri by Who (r12Da-017-s2-chg-Fri-Who.png) 1 group(s):
+     · ▾ Saber · 7 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+== end 2026-12-25T06:22:34.184Z
+
+== r12Db · helper v1 · 2026-12-25T06:22:59.835Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+STEP 3 - a three-day LL, refused, then an approved morning LL on the 21st
+  drag 2026-07-20 to 2026-07-22 (r12Db-002-s3-drag.png): the window reads "Ranger 20–22 Jul · 3 days Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM LL 9.5 OL 9.5 OIL −3 CCL −1 FCL 2 PL −1.5 EL 1 CL −3 CSE OD Grant OIL ⋯"
+  press "LL9.5" -> r12Db-004-s3-bid.png
+  said:  [] []
+  cells:  ["LL","LL","LL"]
+  press "LL" -> r12Db-006-s3-day.png
+  the window: Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 Approve Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Tue 21 LL 9.5 OL 9.5 OIL −3 CCL −1 FCL 2 PL −1.5 EL 1 CL −3 CSE OD Grant OIL ⋯
+  press "Refuse" -> r12Db-008-s3-refused.png
+  after Refuse: undefined
+  said:  [] []
+  now the approved morning LL on the 21st
+  press "<LL11" -> r12Db-010-s3-am.png
+  placed LL am Bank on 2026-07-21 (approve true): cell reads "LL"
+  words:  []
+  cells:  ["LL","LL","LL"]
+  press "LL" -> r12Db-012-s3-open21.png
+  the 21th opens as  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Tue 21 <LL 11 <OL 11 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "LL" -> r12Db-014-s3-open20.png
+  the 20th opens as  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Mon 20 <LL 11 <OL 11 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "LL" -> r12Db-016-s3-open22.png
+  the 22th opens as  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Wed 22 <LL 11 <OL 11 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "LL" -> r12Db-018-s3-end20.png
+  at the end the 20th:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole d
+  press "LL" -> r12Db-020-s3-end21.png
+  at the end the 21th:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole d
+  press "LL" -> r12Db-022-s3-end22.png
+  at the end the 22th:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole d
+== end 2026-12-25T06:23:43.056Z
+
+== r12Pa · helper v1 · 2026-12-25T06:13:43.963Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r12Pa-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r12Pa-002-hours-Bank.png); said: []
+  THE PAIR (r12Pa-003-pair-ready.png):  [{"key":"dl-a-imrldij0i73hanf","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldilrnvhghks","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  press "Refuse" -> r12Pa-005-dentist-refused.png
+  Dentist refused:  ["Dentist [AM · refused] lit Refused files Document","Bank [10:00–11:00 · approved] lit Approved files Document"]
+STEP 1 - the lit Refused on Dentist
+  press "Refused" -> r12Pa-007-s1-lit.png
+  words:  ["daylist-msg: Fri 24 Jul is now taken at that time — clear it first"] [] in sight:  {"y":830,"on":true,"txt":"Fri 24 Jul is now taken at that time — clear it first"}
+  list:  ["Dentist [AM · refused] lit Refused files Document","Bank [10:00–11:00 · approved] lit Approved files Document"]
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+STEP 2 - drag 23 to 24, Refuse
+  press "[data-testid="cell-bane-2026-07-23"]" -> r12Pa-009-s2-drag.png
+  press "24" -> r12Pa-011-s2-drag-range.png
+  by touch, the day window with Pick a range 2026-07-23 to 2026-07-24: Ranger Thu 23 Jul Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM 23 Jul 26 – 24 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 23 Jul 26 – 24 
+  press "Refuse" -> r12Pa-013-s2-refuse.png
+  words:  ["shift-problem: Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused."] [] in sight:  null
+  window now: Ranger Thu 23 Jul Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete Open his 24 Jul and delete the refused LL (AM). Then the LL 10:00–11:00 can be refused. till 24 Jul Document Whole day AM PM 23 Jul 26 – 24 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 23 Jul 26 – 24 Jul 26 LL 11 OL 11 OIL −1 CCL 1 
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  press "LL+1" -> r12Pa-015-s2-list.png
+  the 24th after it:  ["Dentist [AM · refused] lit Refused files Document","Bank [10:00–11:00 · approved] lit Approved files Document"]
+  CHANGES Week by Item (r12Pa-016-s2-chg-Week-Item.png) 2 group(s):
+     · ▾ Fri · Input · Ranger · LL · 3 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Fri · Input · Ranger · LL · 2 09:00 >> 
+  CHANGES Week by Who (r12Pa-017-s2-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 5 changes 15/7 09:00–09:00 >> Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+  CHANGES Fri by Item (r12Pa-018-s2-chg-Fri-Item.png) 2 group(s):
+     · ▾ Input · Ranger · LL · 3 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Input · Ranger · LL · 2 09:00 >> 
+  CHANGES Fri by Who (r12Pa-019-s2-chg-Fri-Who.png) 1 group(s):
+     · ▾ Saber · 5 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+== end 2026-12-25T06:14:56.467Z
+
+== r12Pb · helper v1 · 2026-12-25T06:03:33.135Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+STEP 3 - a three-day LL, refused, then an approved morning LL on the 21st
+  ([data-testid="cell-bane-2026-07-20"] was out of sight [off screen], scrolled to; now reachable: true)
+  press "[data-testid="cell-bane-2026-07-20"]" -> r12Pb-002-s3-drag.png
+  press "22" -> r12Pb-004-s3-drag-range.png
+  by touch, the day window with Pick a range 2026-07-20 to 2026-07-22: Ranger Mon 20 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM 20 Jul 26 – 22 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 20 Jul 26 – 22 Jul 26 LL 9.5 OL 9.5 OIL −3 
+  press "LL9.5" -> r12Pb-006-s3-bid.png
+  said:  [] []
+  cells:  ["LL","LL","LL"]
+  press "LL" -> r12Pb-008-s3-day.png
+  the window: Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 Approve Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Tue 21 LL 9.5 OL 9.5 OIL −3 CCL −1 FCL 2 PL −1.5 EL 1 CL −3 CSE OD Grant OIL ⋯
+  press "Refuse" -> r12Pb-010-s3-refused.png
+  after Refuse: undefined
+  said:  [] []
+  now the approved morning LL on the 21st
+  press "<LL11" -> r12Pb-012-s3-am.png
+  placed LL am Bank on 2026-07-21 (approve true): cell reads "LL"
+  words:  []
+  cells:  ["LL","LL","LL"]
+  press "LL" -> r12Pb-014-s3-open21.png
+  the 21th opens as  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Tue 21 <LL 11 <OL 11 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "LL" -> r12Pb-016-s3-open20.png
+  the 20th opens as  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Mon 20 <LL 11 <OL 11 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "LL" -> r12Pb-018-s3-open22.png
+  the 22th opens as  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Wed 22 <LL 11 <OL 11 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "LL" -> r12Pb-020-s3-end20.png
+  at the end the 20th:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole d
+  press "LL" -> r12Pb-022-s3-end21.png
+  at the end the 21th:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole d
+  press "LL" -> r12Pb-024-s3-end22.png
+  at the end the 22th:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole d
+== end 2026-12-25T06:04:30.518Z
+
+== r12xD · helper v1 · 2026-12-25T06:10:53.760Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  drag 2026-07-20 to 2026-07-22 (r12xD-002-long-drag.png): the window reads "Ranger 20–22 Jul · 3 days Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM LL 9.5 OL 9.5 OIL −3 CCL −1 FCL 2 PL −1.5 EL 1 CL −3 CSE OD Grant OIL ⋯"
+  press "<LL11" -> r12xD-004-long-placed.png
+  said:  [] []
+  hours of "Long" set 08:00-09:00; window gone: true (r12xD-005-hours-Long.png); said: []
+  Remarks box: ""
+  press "LL>10.5" -> r12xD-007-short-placed.png
+  said:  [] []
+  hours of "Short" set 10:00-11:00; window gone: true (r12xD-008-hours-Short.png); said: []
+  press "LL" -> r12xD-010-set-20.png
+  20 Jul:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM
+  press "LL+1" -> r12xD-012-set-21.png
+  21 Jul:  ["Long [08:00–09:00 · approved] Approved","Short [10:00–11:00 · approved] Approved"]
+  press "LL" -> r12xD-014-set-22.png
+  22 Jul:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM
+  now all three days of the long leave refused
+  press "LL" -> r12xD-016-open20.png
+  20 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Mon 20 <LL 11 <OL 11 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "Refuse" -> r12xD-018-refuse-all.png
+  words:  [] []
+  press "LL" -> r12xD-020-after20.png
+  20 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+  press "LL+1" -> r12xD-022-after21.png
+  21 Jul:  ["Long [AM · refused] lit Refused","Short [10:00–11:00 · approved] lit Approved"]
+  press "LL" -> r12xD-024-after22.png
+  22 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+STEP 3 - the lit Refused with "All 3 days" picked
+  press "LL" -> r12xD-026-s3-open.png
+  20 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+  scope:  ["button#.pchip on[scope-all] All 3 days","button#.pchip[scope-day] Mon 20"]
+  press "All 3 days" -> r12xD-028-s3-all.png
+  press "Refused" -> r12xD-030-s3-lit.png
+  WORDS:  ["shift-problem: Nothing was decided. Tue 21 Jul is now taken at that time — clear it first.","bid-refused-note: Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over."] []
+  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete Nothing was decided. Tue 21 Jul is now taken at that time — clear it first. till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over. Whole day AM PM All 3 days Mon 20 LL 10 OL 10 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  press "LL" -> r12xD-032-s3-end20.png
+  20 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+  press "LL+1" -> r12xD-034-s3-end21.png
+  21 Jul:  ["Long [AM · refused] lit Refused","Short [10:00–11:00 · approved] lit Approved"]
+  press "LL" -> r12xD-036-s3-end22.png
+  22 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+== end 2026-12-25T06:12:00.882Z
+
+== r12xP · helper v1 · 2026-12-25T06:21:30.638Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-20"] was out of sight [off screen], scrolled to; now reachable: true)
+  press "[data-testid="cell-bane-2026-07-20"]" -> r12xP-002-long-drag.png
+  press "22" -> r12xP-004-long-drag-range.png
+  by touch, the day window with Pick a range 2026-07-20 to 2026-07-22: Ranger Mon 20 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM 20 Jul 26 – 22 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 20 Jul 26 – 22 Jul 26 LL 9.5 OL 9.5 OIL −3 
+  press "<LL11" -> r12xP-006-long-placed.png
+  said:  [] []
+  hours of "Long" set 08:00-09:00; window gone: true (r12xP-007-hours-Long.png); said: []
+  Remarks box: ""
+  press "LL>10.5" -> r12xP-009-short-placed.png
+  said:  [] []
+  hours of "Short" set 10:00-11:00; window gone: true (r12xP-010-hours-Short.png); said: []
+  press "LL" -> r12xP-012-set-20.png
+  20 Jul:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM
+  press "LL+1" -> r12xP-014-set-21.png
+  21 Jul:  ["Long [08:00–09:00 · approved] Approved","Short [10:00–11:00 · approved] Approved"]
+  press "LL" -> r12xP-016-set-22.png
+  22 Jul:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM
+  now all three days of the long leave refused
+  press "LL" -> r12xP-018-open20.png
+  20 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM All 3 days Mon 20 <LL 11 <OL 11 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "Refuse" -> r12xP-020-refuse-all.png
+  words:  [] []
+  press "LL" -> r12xP-022-after20.png
+  20 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+  press "LL+1" -> r12xP-024-after21.png
+  21 Jul:  ["Long [AM · refused] lit Refused","Short [10:00–11:00 · approved] lit Approved"]
+  press "LL" -> r12xP-026-after22.png
+  22 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+STEP 3 - the lit Refused with "All 3 days" picked
+  press "LL" -> r12xP-028-s3-open.png
+  20 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+  scope:  ["button#.pchip on[scope-all] All 3 days","button#.pchip[scope-day] Mon 20"]
+  press "All 3 days" -> r12xP-030-s3-all.png
+  press "Refused" -> r12xP-032-s3-lit.png
+  WORDS:  ["shift-problem: Nothing was decided. Tue 21 Jul is now taken at that time — clear it first.","bid-refused-note: Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over."] []
+  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete Nothing was decided. Tue 21 Jul is now taken at that time — clear it first. till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over. Whole day AM PM All 3 days Mon 20 LL 10 OL 10 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  press "LL" -> r12xP-034-s3-end20.png
+  20 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+  press "LL+1" -> r12xP-036-s3-end21.png
+  21 Jul:  ["Long [AM · refused] lit Refused","Short [10:00–11:00 · approved] lit Approved"]
+  press "LL" -> r12xP-038-s3-end22.png
+  22 Jul:  window: Ranger 20–22 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Long” Approve Refused ⇄Move Delete till 22 Jul Document Placing leave replaces 2 days of Ranger's refused LL (AM) (20 Jul, 22 Jul). Its remarks won't carry over.
+== end 2026-12-25T06:22:59.380Z
+
+== r13Ca · helper v1 · 2026-12-25T06:08:14.000Z
+browser C 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r13Ca-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r13Ca-002-hours-Bank.png); said: []
+  THE PAIR (r13Ca-003-pair-ready.png):  [{"key":"dl-a-imrldig5491rhkw","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldiiqx07uqsk","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  press "Refuse" -> r13Ca-005-dentist-refused.png
+  ready:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+  figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+STEP 1 - Delete on Bank twice, 150 ms
+  press "LL+1" -> r13Ca-007-s1-open.png
+  twice "Delete" 150 ms -> clicks [[0,"dl-remove-imrldiiqx07uqsk \"Delete\""]] -> r13Ca-009-s1-twice.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  said:  [] ["bid-refused-note: Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over."]
+  cell: LL · offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  figures: who=Ranger IP · bal-bane=12.5 7.5 · lwph lwph-l= · lwph lwph-r=
+  press "LL" -> r13Ca-011-s1-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  CHANGES Week by Item (r13Ca-012-s1-chg-Week-Item.png) 2 group(s):
+     · ▾ Fri · Input · Ranger · LL · 4 09:00 >> LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Fri · Input · Ranger · LL · 4 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+  CHANGES Week by Who (r13Ca-013-s1-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 8 changes 15/7 09:00–09:00 >> Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+  CHANGES Fri by Item (r13Ca-014-s1-chg-Fri-Item.png) 2 group(s):
+     · ▾ Input · Ranger · LL · 4 09:00 >> LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Input · Ranger · LL · 4 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+  CHANGES Fri by Who (r13Ca-015-s1-chg-Fri-Who.png) 1 group(s):
+     · ▾ Saber · 8 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+  press "↶ Undo" -> r13Ca-017-s1-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after Undo:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+STEP 2 - Delete on Bank twice, 350 ms
+  press "LL+1" -> r13Ca-019-s2-open.png
+  twice "Delete" 350 ms -> clicks [[0,"dl-remove-imrldiiqx07uqsk \"Delete\""]] -> r13Ca-021-s2-twice.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  said:  [] ["bid-refused-note: Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over."]
+  cell: LL · offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  figures: who=Ranger IP · bal-bane=12.5 7.5 · lwph lwph-l= · lwph lwph-r=
+  press "LL" -> r13Ca-023-s2-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  press "↶ Undo" -> r13Ca-025-s2-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after Undo:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+STEP 3 - Delete once, wait a second, then CCL once
+  press "Delete" -> r13Ca-027-s3-delete.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  press "CCL1" -> r13Ca-029-s3-ccl.png
+  clicks:  [[75679,"bid-CCL \"CCL\n1\""]] said:  [] []
+  window still up: false
+  cell: CCL
+  press "CCL" -> r13Ca-031-s3-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red CCL · Placed Saber · Wed 15 Jul, 09:01 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range LL 12.5 OL 
+  signed in ad
+  press "CCL" -> r13Ca-033-s3-reloaded.png
+  after a reload:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red CCL · Placed Saber · Wed 15 Jul, 09:01 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range LL 12.5 OL 
+  figures: who=Ranger IP · bal-bane=12.5 7.5 · lwph lwph-l= · lwph lwph-r= · Blade 8 Jul LL
+== end 2026-12-25T06:09:43.072Z
+
+== r13Cb · helper v1 · 2026-12-25T06:08:13.968Z
+browser C 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-22"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-22 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r13Cb-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r13Cb-002-hours-Bank.png); said: []
+  THE PAIR (r13Cb-003-pair-ready.png):  [{"key":"dl-a-imrldig9wva9fog","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldiiui3hrykw","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  press "[data-testid="cell-bane-2026-07-21"]" -> r13Cb-005-third-drag.png
+  press "22" -> r13Cb-007-third-drag-range.png
+  by touch, the day window with Pick a range 2026-07-21 to 2026-07-22: Ranger Tue 21 Jul Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM 21 Jul 26 – 22 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 21 Jul 26 – 22 
+  press "LL>11" -> r13Cb-009-third-placed.png
+  third said:  [] []
+  three entries:  ["Dentist [08:00–09:00 · approved] Approved","Bank [10:00–11:00 · approved] Approved"," [PM · approved] Approved"]
+  press "Refuse" -> r13Cb-011-dentist-refused.png
+  ready:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add","? [PM · approved] lit Approved files Document"]
+STEP 4 - Delete on the middle one, twice, 150 ms
+  twice "Delete" 150 ms -> clicks [[0,"dl-remove-imrldiiui3hrykw \"Delete\""]] -> r13Cb-013-s4-twice.png
+  now up:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+  said:  [] []
+  offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  press "LLLL" -> r13Cb-015-s4-day.png
+  the day:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+  press "↶ Undo" -> r13Cb-017-s4-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after Undo:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add","? [PM · approved] lit Approved files Document"]
+  the same, 350 ms
+  twice "Delete" 350 ms -> clicks [[0,"dl-remove-imrldiiui3hrykw \"Delete\""]] -> r13Cb-019-s4-twice350.png
+  now up:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+  signed in ad
+  press "LLLL" -> r13Cb-021-s4-reloaded.png
+  after a reload:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+== end 2026-12-25T06:09:22.978Z
+
+== r13Cc · helper v1 · 2026-12-25T06:08:13.986Z
+browser C 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+STEP 5 - ordinary speed, one press each, 0.7 s apart
+  ([data-testid="settings-open"] was out of sight [off screen], scrolled to; now reachable: true)
+  press "[data-testid="settings-open"]" -> r13Cc-002-s5-gear.png
+  s5-gear: first press worked = true
+  press "＋ Counter" -> r13Cc-004-s5-counter.png
+  s5-counter: first press worked = true
+  front: New counter build a counting rule ✕ NAME COUNT People Sets / teams Adds up everyone matchi
+  press "Cancel" -> r13Cc-006-s5-counter-out.png
+  s5-counter-out: first press worked = true
+  press "[data-testid="settings-open"]" -> r13Cc-008-s5-gear2.png
+  s5-gear2: first press worked = true
+  press "Events…" -> r13Cc-010-s5-events.png
+  s5-events: first press worked = true
+  row: evedit-0-2026-01-01
+  press "[data-testid="evedit-0-2026-01-01"]" -> r13Cc-012-s5-event-row.png
+  front: EVENT 1 1 Jan 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… Public holiday · wor
+  s5-event-row: first press worked = true
+  ([data-testid="person-bane"] was out of sight [off screen], scrolled to; now reachable: true)
+  press "RangerIP" -> r13Cc-014-s5-name.png
+  s5-name: first press worked = true
+  press "✕" -> r13Cc-016-s5-name-out.png
+  s5-name-out: first press worked = true
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  press "[data-testid="cell-bane-2026-07-24"]" -> r13Cc-018-s5-day.png
+  s5-day: first press worked = true
+  press "PM" -> r13Cc-020-s5-pm.png
+  s5-pm: first press worked = true
+  press "LL>12" -> r13Cc-022-s5-LL.png
+  s5-LL: first press worked = true
+  press "LL" -> r13Cc-024-s5-check.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL (PM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range LL> 12 
+== end 2026-12-25T06:08:43.661Z
+
+== r13Da · helper v1 · 2026-12-25T06:06:42.653Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r13Da-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r13Da-002-hours-Bank.png); said: []
+  THE PAIR (r13Da-003-pair-ready.png):  [{"key":"dl-a-imrldih64ssa97p","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldik01578i5j","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  press "Refuse" -> r13Da-005-dentist-refused.png
+  ready:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+  figures: who=Ranger IP · bal-bane=12 8
+STEP 1 - Delete on Bank twice, 150 ms
+  press "LL+1" -> r13Da-007-s1-open.png
+  twice "Delete" 150 ms -> clicks [[0,"dl-remove-imrldik01578i5j \"Delete\""],[297,"bid-CCL \"CCL\n1\""]] -> r13Da-009-s1-twice.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  said:  [] ["bid-refused-note: Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over."]
+  cell: LL · offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  figures: who=Ranger IP · bal-bane=12.5 7.5
+  press "LL" -> r13Da-011-s1-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  CHANGES Week by Item (r13Da-012-s1-chg-Week-Item.png) 2 group(s):
+     · ▾ Fri · Input · Ranger · LL · 4 09:00 >> LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Fri · Input · Ranger · LL · 4 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+  CHANGES Week by Who (r13Da-013-s1-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 8 changes 15/7 09:00–09:00 >> Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+  CHANGES Fri by Item (r13Da-014-s1-chg-Fri-Item.png) 2 group(s):
+     · ▾ Input · Ranger · LL · 4 09:00 >> LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Input · Ranger · LL · 4 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · documents none → 1 document Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+  CHANGES Fri by Who (r13Da-015-s1-chg-Fri-Who.png) 1 group(s):
+     · ▾ Saber · 8 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · documents none → 1 document [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · documents none → 1 document [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+  press "↶ Undo" -> r13Da-017-s1-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after Undo:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+STEP 2 - Delete on Bank twice, 350 ms
+  press "LL+1" -> r13Da-019-s2-open.png
+  twice "Delete" 350 ms -> clicks [[0,"dl-remove-imrldik01578i5j \"Delete\""],[341,"bid-CCL \"CCL\n1\""]] -> r13Da-021-s2-twice.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  said:  [] ["bid-refused-note: Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over."]
+  cell: LL · offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  figures: who=Ranger IP · bal-bane=12.5 7.5
+  press "LL" -> r13Da-023-s2-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  press "↶ Undo" -> r13Da-025-s2-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after Undo:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+STEP 3 - Delete once, wait a second, then CCL once
+  press "Delete" -> r13Da-027-s3-delete.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  press "CCL1" -> r13Da-029-s3-ccl.png
+  clicks:  [[77554,"bid-CCL \"CCL\n1\""]] said:  [] []
+  window still up: false
+  cell: CCL
+  press "CCL" -> r13Da-031-s3-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red CCL · Placed Saber · Wed 15 Jul, 09:01 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range LL 12.5 OL 
+  signed in ad
+  press "CCL" -> r13Da-033-s3-reloaded.png
+  after a reload:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red CCL · Placed Saber · Wed 15 Jul, 09:01 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range LL 12.5 OL 
+  figures: who=Ranger IP · bal-bane=12.5 7.5 · Blade 8 Jul LL
+== end 2026-12-25T06:08:13.573Z
+
+== r13Db · helper v1 · 2026-12-25T06:06:42.711Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-22 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r13Db-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r13Db-002-hours-Bank.png); said: []
+  THE PAIR (r13Db-003-pair-ready.png):  [{"key":"dl-a-imrldigxhf2qqu6","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldijpc5r3mf2","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  drag 2026-07-21 to 2026-07-22 (r13Db-005-third-drag.png): the window reads "Ranger 21–22 Jul · 2 days Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete “Dentist” · 22 Jul “Bank” · 22 Jul till 22 Jul Document Whole day AM PM LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯"
+  press "LL>11" -> r13Db-007-third-placed.png
+  third said:  [] []
+  three entries:  ["Dentist [08:00–09:00 · approved] Approved","Bank [10:00–11:00 · approved] Approved"," [PM · approved] Approved"]
+  press "Refuse" -> r13Db-009-dentist-refused.png
+  ready:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add","? [PM · approved] lit Approved files Document"]
+STEP 4 - Delete on the middle one, twice, 150 ms
+  twice "Delete" 150 ms -> clicks [[0,"dl-remove-imrldijpc5r3mf2 \"Delete\""],[236,"dl-clear-rmrldj4ba6uuqq \"Delete\""]] -> r13Db-011-s4-twice.png
+  now up:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+  said:  [] []
+  offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  press "LLLL" -> r13Db-013-s4-day.png
+  the day:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+  press "↶ Undo" -> r13Db-015-s4-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after Undo:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add","? [PM · approved] lit Approved files Document"]
+  the same, 350 ms
+  twice "Delete" 350 ms -> clicks [[0,"dl-remove-imrldijpc5r3mf2 \"Delete\""],[341,"dl-clear-rmrldj4ba6uuqq \"Delete\""]] -> r13Db-017-s4-twice350.png
+  now up:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+  signed in ad
+  press "LLLL" -> r13Db-019-s4-reloaded.png
+  after a reload:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+== end 2026-12-25T06:07:52.376Z
+
+== r13Dc · helper v1 · 2026-12-25T06:06:42.651Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+STEP 5 - ordinary speed, one press each, 0.7 s apart
+  ([data-testid="settings-open"] was out of sight [off screen], scrolled to; now reachable: true)
+  press "[data-testid="settings-open"]" -> r13Dc-002-s5-gear.png
+  s5-gear: first press worked = true
+  press "＋ Counter" -> r13Dc-004-s5-counter.png
+  s5-counter: first press worked = true
+  front: New counter build a counting rule ✕ NAME COUNT People Sets / teams Adds up everyone matchi
+  press "Cancel" -> r13Dc-006-s5-counter-out.png
+  s5-counter-out: first press worked = true
+  press "[data-testid="settings-open"]" -> r13Dc-008-s5-gear2.png
+  s5-gear2: first press worked = true
+  press "Events…" -> r13Dc-010-s5-events.png
+  s5-events: first press worked = true
+  row: evedit-0-2026-01-01
+  press "[data-testid="evedit-0-2026-01-01"]" -> r13Dc-012-s5-event-row.png
+  front: EVENT 1 1 Jan 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… Public holiday · wor
+  s5-event-row: first press worked = true
+  press "RangerIP" -> r13Dc-014-s5-name.png
+  s5-name: first press worked = true
+  press "✕" -> r13Dc-016-s5-name-out.png
+  s5-name-out: first press worked = true
+  press "[data-testid="cell-bane-2026-07-24"]" -> r13Dc-018-s5-day.png
+  s5-day: first press worked = true
+  press "PM" -> r13Dc-020-s5-pm.png
+  s5-pm: first press worked = true
+  press "LL>12" -> r13Dc-022-s5-LL.png
+  s5-LL: first press worked = true
+  press "LL" -> r13Dc-024-s5-check.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL (PM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range LL> 12 
+== end 2026-12-25T06:07:14.481Z
+
+== r13Dk · helper v1 · 2026-12-25T06:06:42.711Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r13Dk-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r13Dk-002-hours-Bank.png); said: []
+  THE PAIR (r13Dk-003-pair-ready.png):  [{"key":"dl-a-imrldigpun4sznk","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldijhe9gdhwg","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  press "Refuse" -> r13Dk-005-dentist-refused.png
+  ready:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+  figures: who=Ranger IP · bal-bane=12 8
+STEP 6 - by the keyboard
+  press "LL+1" -> r13Dk-007-s6-open.png
+  Tab pressed 12 times; the keys are on: BUTTON dl-remove-imrldijhe9gdhwg "Delete"
+  after the first Enter the keys are on: BODY  "142 TALON Edit Schedule View-o"
+  after the second Enter the keys are on: BODY  "142 TALON Edit Schedule View-o"
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  said:  [] ["bid-refused-note: Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over."]
+  cell: LL offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  press "LL" -> r13Dk-012-s6-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1 Approve Refused ⇄Move Delete till 24 Jul Document
+  press "↶ Undo" -> r13Dk-014-s6-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after one Undo:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add"]
+== end 2026-12-25T06:07:40.208Z
+
+== r13Dk3 · helper v1 · 2026-12-25T06:21:30.609Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-22 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r13Dk3-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r13Dk3-002-hours-Bank.png); said: []
+  THE PAIR (r13Dk3-003-pair-ready.png):  [{"key":"dl-a-imrldigymrcztgk","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["A.pdf ✕","A.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldijt6fc0215","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["B.pdf ✕","B.pdf","Add"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  drag 2026-07-21 to 2026-07-22 (r13Dk3-005-third-drag.png): the window reads "Ranger 21–22 Jul · 2 days Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete “Dentist” · 22 Jul “Bank” · 22 Jul till 22 Jul Document Whole day AM PM LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯"
+  press "LL>11" -> r13Dk3-007-third-placed.png
+  third said:  [] []
+  three entries:  ["Dentist [08:00–09:00 · approved] Approved","Bank [10:00–11:00 · approved] Approved"," [PM · approved] Approved"]
+  press "Refuse" -> r13Dk3-009-dentist-refused.png
+  ready:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add","? [PM · approved] lit Approved files Document"]
+  figures: who=Ranger IP · bal-bane=11 9
+STEP 6 - by the keyboard
+  press "LL+2" -> r13Dk3-011-s6-open.png
+  Tab pressed 12 times; the keys are on: BUTTON dl-remove-imrldijt6fc0215 "Delete"
+  after the first Enter the keys are on: BODY  "142 TALON Edit Schedule View-o"
+  after the second Enter the keys are on: BODY  "142 TALON Edit Schedule View-o"
+  now up:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+  said:  [] []
+  cell: LLLL offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  press "LLLL" -> r13Dk3-016-s6-day.png
+  the day:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","? [PM · approved] lit Approved files Document"]
+  press "↶ Undo" -> r13Dk3-018-s6-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after one Undo:  ["Dentist [AM · refused] lit Refused files A.pdf ✕,A.pdf,Add","Bank [10:00–11:00 · approved] lit Approved files B.pdf ✕,B.pdf,Add","? [PM · approved] lit Approved files Document"]
+== end 2026-12-25T06:22:35.245Z
+
+== r13Pa · helper v1 · 2026-12-25T06:13:43.774Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r13Pa-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r13Pa-002-hours-Bank.png); said: []
+  THE PAIR (r13Pa-003-pair-ready.png):  [{"key":"dl-a-imrldik8prer6wu","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldimyunpdexs","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  press "Refuse" -> r13Pa-005-dentist-refused.png
+  ready:  ["Dentist [AM · refused] lit Refused files Document","Bank [10:00–11:00 · approved] lit Approved files Document"]
+  figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+STEP 1 - Delete on Bank twice, 150 ms
+  press "LL+1" -> r13Pa-007-s1-open.png
+  twice "Delete" 150 ms -> clicks [[0,"dl-remove-imrldimyunpdexs \"Delete\""]] -> r13Pa-009-s1-twice.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” Approve Refused ⇄Move Delete till 24 Jul Document P
+  said:  [] ["bid-refused-note: Placing leave replaces Ranger's refused LL (AM). Its remarks won't carry over."]
+  cell: LL · offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  figures: who=Ranger IP · bal-bane=12.5 7.5 · lwph lwph-l= · lwph lwph-r=
+  press "LL" -> r13Pa-011-s1-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” Approve Refused ⇄Move Delete till 24 Jul Document P
+  CHANGES Week by Item (r13Pa-012-s1-chg-Week-Item.png) 2 group(s):
+     · ▾ Fri · Input · Ranger · LL · 3 09:00 >> LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Fri · Input · Ranger · LL · 3 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+  CHANGES Week by Who (r13Pa-013-s1-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 6 changes 15/7 09:00–09:00 >> Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Fri · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+  CHANGES Fri by Item (r13Pa-014-s1-chg-Fri-Item.png) 2 group(s):
+     · ▾ Input · Ranger · LL · 3 09:00 >> LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text] || LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Input · Ranger · LL · 3 09:00 >> LL (08:00–09:00) approval taken back — refused · 24 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 24 Jul Saber · 15/7 09:00 [plain text]
+  CHANGES Fri by Who (r13Pa-015-s1-chg-Fri-Who.png) 1 group(s):
+     · ▾ Saber · 6 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) approved leave deleted on the Leave War · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 24 Jul · times PM → 10:00–11:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 24 Jul · times AM → 08:00–09:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 24 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 24 Jul [plain text]
+  press "↶ Undo" -> r13Pa-017-s1-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after Undo:  ["Dentist [AM · refused] lit Refused files Document","Bank [10:00–11:00 · approved] lit Approved files Document"]
+STEP 2 - Delete on Bank twice, 350 ms
+  press "LL+1" -> r13Pa-019-s2-open.png
+  twice "Delete" 350 ms -> clicks [[0,"dl-remove-imrldimyunpdexs \"Delete\""]] -> r13Pa-021-s2-twice.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” Approve Refused ⇄Move Delete till 24 Jul Document P
+  said:  [] ["bid-refused-note: Placing leave replaces Ranger's refused LL (AM). Its remarks won't carry over."]
+  cell: LL · offers:  ["undoBtn: Undo — removing Ranger’s LL (10:00–11:00)","redoBtn grey: Redo"]
+  figures: who=Ranger IP · bal-bane=12.5 7.5 · lwph lwph-l= · lwph lwph-r=
+  press "LL" -> r13Pa-023-s2-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” Approve Refused ⇄Move Delete till 24 Jul Document P
+  press "↶ Undo" -> r13Pa-025-s2-undo.png
+  undo (offered: "Undo — removing Ranger’s LL (10:00–11:00)") said:  ["Undid: removing Ranger’s LL (10:00–11:00)"]
+  after Undo:  ["Dentist [AM · refused] lit Refused files Document","Bank [10:00–11:00 · approved] lit Approved files Document"]
+STEP 3 - Delete once, wait a second, then CCL once
+  press "Delete" -> r13Pa-027-s3-delete.png
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” Approve Refused ⇄Move Delete till 24 Jul Document P
+  press "CCL1" -> r13Pa-029-s3-ccl.png
+  clicks:  [[93928,"bid-CCL \"CCL\n1\""]] said:  [] []
+  window still up: false
+  cell: CCL
+  press "CCL" -> r13Pa-031-s3-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red CCL · Placed Saber · Wed 15 Jul, 09:01 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range LL 12.5 OL 
+  signed in ad
+  press "CCL" -> r13Pa-033-s3-reloaded.png
+  after a reload:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red CCL · Placed Saber · Wed 15 Jul, 09:01 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range LL 12.5 OL 
+  figures: who=Ranger IP · bal-bane=12.5 7.5 · lwph lwph-l= · lwph lwph-r= · Blade 8 Jul LL
+== end 2026-12-25T06:15:34.701Z
+
+== r13tC · helper v1 · 2026-12-25T06:10:53.769Z
+browser C 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r13tC-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r13tC-002-hours-Bank.png); said: []
+  THE PAIR (r13tC-003-pair-ready.png):  [{"key":"dl-a-imrldic05nzd2gw","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldieqx62icvk","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  events:  ["35388 pointerdown dl-remove-im","35388 touchstart dl-remove-im","35426 pointerup dl-remove-im","35426 touchend dl-remove-im","35443 click dl-remove-im","35799 pointerdown bid-CL","35799 touchstart bid-CL","35833 pointerup bid-CL","35833 touchend bid-CL"]
+  now up:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range <LL 12 <OL 12 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+  press "LL" -> r13tC-007-raw-day.png
+  24 Jul:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day AM PM Pick a range <LL 12 <OL 12 <OIL 0 <CCL 2 <FCL 5 <PL 1.5 <EL 4 <CL 0 CSE OD Grant OIL ⋯
+== end 2026-12-25T06:11:36.200Z
+
+== r14Da · helper v1 · 2026-12-25T06:12:22.755Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r14Da-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r14Da-002-hours-Bank.png); said: []
+  THE PAIR (r14Da-003-pair-ready.png):  [{"key":"dl-a-imrldibdz8meqnx","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldie6u7avi1s","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  Ranger's bell before any refusal is read at the end of each act; first the act
+STEP 1 - Saber refuses Dentist
+  press "Refuse" -> r14Da-005-s1-refuse.png
+  now:  ["Dentist [AM · refused] lit Refused","Bank [10:00–11:00 · approved] lit Approved"] said:  [] []
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Da-007-s1-bell-ranger.png
+  THE BELL of us: 6 line(s):
+     · Your leaveFri 24 Jul LL (AM) refused · Saber now
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+STEP 2 - Saber deletes the refused Dentist, refuses Bank
+  signed out
+  signed in ad
+  press "#notifyBell" -> r14Da-009-s2-bell-saber.png
+  THE BELL of ad: 1 line(s):
+     · Nothing new
+  press "Delete" -> r14Da-011-s2-delete.png
+  now:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day A
+  press "Refuse" -> r14Da-013-s2-refuse.png
+  said:  [] []
+  press "LL" -> r14Da-015-s2-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” Approve Refused ⇄Move De
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Da-017-s2-bell-ranger.png
+  THE BELL of us: 8 line(s):
+     · Your leaveFri 24 Jul LL (AM) refused · Saber now
+     · Your leaveFri 24 Jul LL (AM) bid deleted · Saber now
+     · Your leaveFri 24 Jul LL (AM) refused · Saber now
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  press "LL" -> r14Da-019-s2-ranger-day.png
+  Ranger sees his day:  window: Ranger Fri 24 Jul ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” Delete till 24 Jul Document A new bid
+  signed out
+  signed in ad
+  press "#notifyBell" -> r14Da-021-s2-bell-saber-after.png
+  THE BELL of ad: 1 line(s):
+     · Nothing new
+== end 2026-12-25T06:13:33.668Z
+
+== r14Db · helper v1 · 2026-12-25T06:19:49.317Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Visit on 2026-07-22 (approve true): cell reads "LL"
+  hours of "Visit" set 10:00-11:00; window gone: true (r14Db-001-hours-Visit.png); said: []
+  placed LL am Dentist on 2026-07-23 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r14Db-002-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r14Db-003-hours-Bank.png); said: []
+  THE PAIR (r14Db-004-pair-ready.png):  [{"key":"dl-a-imrldikj6l806iz","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldinco9riq2g","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=11.5 8.5
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Db-006-s3-bell-before.png
+  THE BELL of us: 7 line(s):
+     · LLThu 23 Jul Now 10:00–11:00 · Saber now
+     · LLThu 23 Jul Now 08:00–09:00 · Saber now
+     · Your leaveThu 23 Jul LL (PM) added and approved · Saber now
+     · Your leaveThu 23 Jul LL (AM) added and approved · Saber now
+     · LLWed 22 Jul Now 10:00–11:00 · Saber now
+     · Your leaveWed 22 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  signed out
+  signed in ad
+STEP 3 - Dentist moved from the 23rd to the 22nd
+  press "LL+1" -> r14Db-008-s3-open.png
+  press "⇄Move" -> r14Db-010-s3-move.png
+  banner: Tap a day to move 1 entry · 1 approved leave stays Cancel
+  press "LL" -> r14Db-012-s3-target.png
+  banner: null
+  confirm:  null
+  said:  []
+  banner after: null
+  press "LL+1" -> r14Db-014-s3-day22.png
+  the 22rd/nd:  ["Dentist [08:00–09:00 · approved · moved from 23 Jul 26] lit Approved","Visit [10:00–11:00 · approved] lit Approved"]
+  press "LL" -> r14Db-016-s3-day23.png
+  the 23rd/nd:  window: Ranger Thu 23 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 23 Jul Document Whole day A
+  week loaded: Monday Jul 20 
+  CHANGES Week by Item (r14Db-017-s3-chg-Week-Item.png) 4 group(s):
+     · Wed · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) moved on the Leave War · 23 Jul → 22 Jul
+     · ▾ Thu · Input · Ranger · LL · 2 09:00 >> LL (10:00–11:00) 23 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 || LL (PM) approved on the Leave War · 23 Jul Saber · 15/7 09:00
+     · ▾ Thu · Input · Ranger · LL · 2 09:00 >> LL (08:00–09:00) 23 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 23 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Wed · Input · Ranger · LL · 2 09:00 >> LL (10:00–11:00) 22 Jul · times AM → 10:00–11:00 Saber · 15/7 09:00 || LL (AM) approved on the Leave War · 22 Jul Saber · 15/7 09:00
+  CHANGES Week by Who (r14Db-018-s3-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 7 changes 15/7 09:00–09:00 >> Wed · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) moved on the Leave War · 23 Jul → 22 Jul || Thu · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 23 Jul · times PM → 10:00–11:00 || Thu · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 23 Jul · times AM → 08:00–09:00 [plain text] || Thu · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 23 Jul || Thu · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 23 Jul [plain text] || Wed · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 22 Jul · times AM → 10:00–11:00 || Wed · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 22 Jul
+  CHANGES Wed by Item (r14Db-019-s3-chg-Wed-Item.png) 2 group(s):
+     · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) moved on the Leave War · 23 Jul → 22 Jul
+     · ▾ Input · Ranger · LL · 2 09:00 >> LL (10:00–11:00) 22 Jul · times AM → 10:00–11:00 Saber · 15/7 09:00 || LL (AM) approved on the Leave War · 22 Jul Saber · 15/7 09:00
+  CHANGES Wed by Who (r14Db-020-s3-chg-Wed-Who.png) 1 group(s):
+     · ▾ Saber · 3 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) moved on the Leave War · 23 Jul → 22 Jul || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 22 Jul · times AM → 10:00–11:00 || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 22 Jul
+  CHANGES Thu by Item (r14Db-021-s3-chg-Thu-Item.png) 3 group(s):
+     · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) moved on the Leave War · 23 Jul → 22 Jul
+     · ▾ Input · Ranger · LL · 2 09:00 >> LL (10:00–11:00) 23 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 || LL (PM) approved on the Leave War · 23 Jul Saber · 15/7 09:00
+     · ▾ Input · Ranger · LL · 2 09:00 >> LL (08:00–09:00) 23 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 23 Jul Saber · 15/7 09:00 [plain text]
+  CHANGES Thu by Who (r14Db-022-s3-chg-Thu-Who.png) 1 group(s):
+     · ▾ Saber · 5 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) moved on the Leave War · 23 Jul → 22 Jul || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 23 Jul · times PM → 10:00–11:00 || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 23 Jul · times AM → 08:00–09:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 23 Jul || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 23 Jul [plain text]
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Db-024-s3-bell-ranger.png
+  THE BELL of us: 8 line(s):
+     · Your leaveThu 23 Jul LL (AM) moved to Wed 22 Jul · Saber now
+     · LLThu 23 Jul Now 10:00–11:00 · Saber now
+     · LLThu 23 Jul Now 08:00–09:00 · Saber now
+     · Your leaveThu 23 Jul LL (PM) added and approved · Saber now
+     · Your leaveThu 23 Jul LL (AM) added and approved · Saber now
+     · LLWed 22 Jul Now 10:00–11:00 · Saber now
+     · Your leaveWed 22 Jul LL (AM) added and approved · Saber 1 min
+     · Leave War15 Jul – 31 Jul Bidding open · Saber 1 min
+== end 2026-12-25T06:21:10.895Z
+
+== r14Dc · helper v1 · 2026-12-25T06:19:49.296Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  drag 2026-07-20 to 2026-07-22 (r14Dc-002-long-drag.png): the window reads "Ranger 20–22 Jul · 3 days Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM LL 9.5 OL 9.5 OIL −3 CCL −1 FCL 2 PL −1.5 EL 1 CL −3 CSE OD Grant OIL ⋯"
+  press "<LL11" -> r14Dc-004-long-placed.png
+  said:  [] []
+  hours of "Long" set 08:00-09:00; window gone: true (r14Dc-005-hours-Long.png); said: []
+  Remarks box: ""
+  press "LL>10.5" -> r14Dc-007-short-placed.png
+  said:  [] []
+  hours of "Short" set 10:00-11:00; window gone: true (r14Dc-008-hours-Short.png); said: []
+  press "LL" -> r14Dc-010-set-20.png
+  20 Jul:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM
+  press "LL+1" -> r14Dc-012-set-21.png
+  21 Jul:  ["Long [08:00–09:00 · approved] Approved","Short [10:00–11:00 · approved] Approved"]
+  press "LL" -> r14Dc-014-set-22.png
+  22 Jul:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Dc-016-s4-bell-before.png
+  THE BELL of us: 5 line(s):
+     · LLTue 21 Jul Now 10:00–11:00 · Saber now
+     · Your leaveTue 21 Jul LL (PM) added and approved · Saber now
+     · LLMon 20 Jul Now 08:00–09:00 · Saber now
+     · Your leaveMon 20 – Wed 22 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  signed out
+  signed in ad
+STEP 4 - only the 21st of the three-day leave refused
+  press "Refuse" -> r14Dc-018-s4-refuse.png
+  now:  ["Long [AM · refused] lit Refused","Short [10:00–11:00 · approved] lit Approved"] said:  [] []
+  press "LL" -> r14Dc-020-s4-day20.png
+  the 20:  window: Ranger Mon 20 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 20 Jul Document Whole day A
+  press "LL+1" -> r14Dc-022-s4-day21.png
+  the 21:  ["Long [AM · refused] lit Refused","Short [10:00–11:00 · approved] lit Approved"]
+  press "LL" -> r14Dc-024-s4-day22.png
+  the 22:  window: Ranger Wed 22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day A
+  week loaded: Monday Jul 20 
+  CHANGES Week by Item (r14Dc-025-s4-chg-Week-Item.png) 3 group(s):
+     · Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 21 Jul [plain text]
+     · ▾ Tue · Input · Ranger · LL · 2 09:00 >> LL (10:00–11:00) 21 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 || LL (PM) approved on the Leave War · 21 Jul Saber · 15/7 09:00
+     · ▾ Mon · Input · Ranger · LL · 2 09:00 >> LL (08:00–09:00) 20 Jul–22 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 || LL (AM) approved on the Leave War · 20 Jul–22 Jul Saber · 15/7 09:00
+  CHANGES Week by Who (r14Dc-026-s4-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 5 changes 15/7 09:00–09:00 >> Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 21 Jul [plain text] || Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 21 Jul · times PM → 10:00–11:00 || Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 21 Jul || Mon · Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 20 Jul–22 Jul · times AM → 08:00–09:00 || Mon · Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 20 Jul–22 Jul
+  CHANGES Tue by Item (r14Dc-027-s4-chg-Tue-Item.png) 2 group(s):
+     · ▾ Input · Ranger · LL · 3 09:00 >> LL (08:00–09:00) approval taken back — refused · 21 Jul Saber · 15/7 09:00 [plain text] || LL (08:00–09:00) 20 Jul–22 Jul · times AM → 08:00–09:00 Saber · 15/7 09:00 [plain text] || LL (AM) approved on the Leave War · 20 Jul–22 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Input · Ranger · LL · 2 09:00 >> LL (10:00–11:00) 21 Jul · times PM → 10:00–11:00 Saber · 15/7 09:00 || LL (PM) approved on the Leave War · 21 Jul Saber · 15/7 09:00
+  CHANGES Tue by Who (r14Dc-028-s4-chg-Tue-Who.png) 1 group(s):
+     · ▾ Saber · 5 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) approval taken back — refused · 21 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (10:00–11:00) 21 Jul · times PM → 10:00–11:00 || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 21 Jul || Input · Ranger · LL Saber · 15/7 09:00 LL (08:00–09:00) 20 Jul–22 Jul · times AM → 08:00–09:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (AM) approved on the Leave War · 20 Jul–22 Jul [plain text]
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Dc-030-s4-bell-ranger.png
+  THE BELL of us: 6 line(s):
+     · Your leaveTue 21 Jul LL (AM) refused · Saber now
+     · LLTue 21 Jul Now 10:00–11:00 · Saber now
+     · Your leaveTue 21 Jul LL (PM) added and approved · Saber now
+     · LLMon 20 Jul Now 08:00–09:00 · Saber now
+     · Your leaveMon 20 – Wed 22 Jul LL (AM) added and approved · Saber 1 min
+     · Leave War15 Jul – 31 Jul Bidding open · Saber 1 min
+== end 2026-12-25T06:21:08.029Z
+
+== r14Dd · helper v1 · 2026-12-25T06:12:22.776Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r14Dd-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r14Dd-002-hours-Bank.png); said: []
+  THE PAIR (r14Dd-003-pair-ready.png):  [{"key":"dl-a-imrldibbimdzf7d","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldiebtzj8tin","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Dd-005-s5-bell-before.png
+  THE BELL of us: 5 line(s):
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  signed out
+  signed in ad
+STEP 5 - refuse, Undo, out
+  press "Refuse" -> r14Dd-007-s5-refuse.png
+  now:  ["Dentist [AM · refused] lit Refused","Bank [10:00–11:00 · approved] lit Approved"] said:  [] []
+  press "↶ Undo" -> r14Dd-009-s5-undo.png
+  undo (offered: "Undo — a decision on a bid") said:  ["Undid: a decision on a bid"]
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Dd-011-s5-bell-after-undo.png
+  THE BELL of us: 5 line(s):
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  refuse, Undo, Redo, out
+  signed out
+  signed in ad
+  press "#notifyBell" -> r14Dd-013-s5-bell-saber.png
+  THE BELL of ad: 1 line(s):
+     · Nothing new
+  press "Refuse" -> r14Dd-015-s5-refuse2.png
+  now:  ["Dentist [AM · refused] lit Refused","Bank [10:00–11:00 · approved] lit Approved"] said:  [] []
+  press "↶ Undo" -> r14Dd-017-s5-undo2.png
+  undo (offered: "Undo — a decision on a bid") said:  ["Undid: a decision on a bid"]
+  press "↷ Redo" -> r14Dd-019-s5-redo.png
+  redo (offered: "Redo — a decision on a bid") said:  ["Redid: a decision on a bid"]
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Dd-021-s5-bell-after-redo.png
+  THE BELL of us: 6 line(s):
+     · Your leaveFri 24 Jul LL (AM) refused · Saber now
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber 1 min
+  signed out
+  signed in ad
+  press "#notifyBell" -> r14Dd-023-s5-bell-saber-after.png
+  THE BELL of ad: 1 line(s):
+     · Nothing new
+  press "LL+1" -> r14Dd-025-s5-end.png
+  the day at the end:  ["Dentist [AM · refused] lit Refused","Bank [10:00–11:00 · approved] lit Approved"]
+== end 2026-12-25T06:13:43.335Z
+
+== r14Pa · helper v1 · 2026-12-25T06:17:31.347Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r14Pa-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r14Pa-002-hours-Bank.png); said: []
+  THE PAIR (r14Pa-003-pair-ready.png):  [{"key":"dl-a-imrldig9my2vcyr","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldij1b07ddh2","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  Ranger's bell before any refusal is read at the end of each act; first the act
+STEP 1 - Saber refuses Dentist
+  press "Refuse" -> r14Pa-005-s1-refuse.png
+  now:  ["Dentist [AM · refused] lit Refused","Bank [10:00–11:00 · approved] lit Approved"] said:  [] []
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pa-007-s1-bell-ranger.png
+  THE BELL of us: 6 line(s):
+     · Your leaveFri 24 Jul LL (AM) refused · Saber now
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+STEP 2 - Saber deletes the refused Dentist, refuses Bank
+  signed out
+  signed in ad
+  press "#notifyBell" -> r14Pa-009-s2-bell-saber.png
+  THE BELL of ad: 1 line(s):
+     · Nothing new
+  press "Delete" -> r14Pa-011-s2-delete.png
+  now:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 24 Jul Document Whole day A
+  press "Refuse" -> r14Pa-013-s2-refuse.png
+  said:  [] []
+  press "LL" -> r14Pa-015-s2-day.png
+  the day:  window: Ranger Fri 24 Jul Auto-approve ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Approve Refused ⇄Move De
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pa-017-s2-bell-ranger.png
+  THE BELL of us: 8 line(s):
+     · Your leaveFri 24 Jul LL (AM) refused · Saber now
+     · Your leaveFri 24 Jul LL (AM) bid deleted · Saber now
+     · Your leaveFri 24 Jul LL (AM) refused · Saber now
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber 1 min
+  press "LL" -> r14Pa-019-s2-ranger-day.png
+  Ranger sees his day:  window: Ranger Fri 24 Jul ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” Delete till 24 Jul Document A new bid
+  signed out
+  signed in ad
+  press "#notifyBell" -> r14Pa-021-s2-bell-saber-after.png
+  THE BELL of ad: 1 line(s):
+     · Nothing new
+== end 2026-12-25T06:19:02.844Z
+
+== r14Pb · helper v1 · 2026-12-25T06:17:31.325Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-22"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Visit on 2026-07-22 (approve true): cell reads "LL"
+  hours of "Visit" set 10:00-11:00; window gone: true (r14Pb-001-hours-Visit.png); said: []
+  placed LL am Dentist on 2026-07-23 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r14Pb-002-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r14Pb-003-hours-Bank.png); said: []
+  THE PAIR (r14Pb-004-pair-ready.png):  [{"key":"dl-a-imrldipj4w4lcjz","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldis79n61lbb","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=11.5 8.5 · lwph lwph-l= · lwph lwph-r=
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pb-006-s3-bell-before.png
+  THE BELL of us: 7 line(s):
+     · LLThu 23 Jul Now 10:00–11:00 · Saber now
+     · LLThu 23 Jul Now 08:00–09:00 · Saber now
+     · Your leaveThu 23 Jul LL (PM) added and approved · Saber now
+     · Your leaveThu 23 Jul LL (AM) added and approved · Saber now
+     · LLWed 22 Jul Now 10:00–11:00 · Saber now
+     · Your leaveWed 22 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  signed out
+  signed in ad
+STEP 3 - Dentist moved from the 23rd to the 22nd
+  press "LL+1" -> r14Pb-008-s3-open.png
+  press "⇄Move" -> r14Pb-010-s3-move.png
+  banner: Tap a day to move 1 entry · 1 approved leave stays Cancel
+  press "LL" -> r14Pb-012-s3-target.png
+  banner: Move 1 entry here? Confirm Cancel
+  confirm:  {"x":200,"y":816,"w":87,"h":31,"cx":243.5625,"cy":831.171875,"on":true,"over":"BUTTON.dchip confirm","dis":false,"txt":"Confirm"}
+  press "Confirm" -> r14Pb-014-s3-confirm.png
+  said:  []
+  banner after: null
+  press "LL+1" -> r14Pb-016-s3-day22.png
+  the 22rd/nd:  ["Dentist [08:00–09:00 · approved · moved from 23 Jul 26] lit Approved","Visit [10:00–11:00 · approved] lit Approved"]
+  press "LL" -> r14Pb-018-s3-day23.png
+  the 23rd/nd:  window: Ranger Thu 23 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 23 Jul Document Whole day A
+  CHANGES Week by Item (r14Pb-019-s3-chg-Week-Item.png) 0 group(s):
+  CHANGES Week by Who (r14Pb-020-s3-chg-Week-Who.png) 0 group(s):
+  CHANGES Wed by Item (r14Pb-021-s3-chg-Wed-Item.png) 0 group(s):
+  CHANGES Wed by Who (r14Pb-022-s3-chg-Wed-Who.png) 0 group(s):
+  CHANGES Thu by Item (r14Pb-023-s3-chg-Thu-Item.png) 0 group(s):
+  CHANGES Thu by Who (r14Pb-024-s3-chg-Thu-Who.png) 0 group(s):
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pb-026-s3-bell-ranger.png
+  THE BELL of us: 8 line(s):
+     · Your leaveThu 23 Jul LL (AM) moved to Wed 22 Jul · Saber now
+     · LLThu 23 Jul Now 10:00–11:00 · Saber now
+     · LLThu 23 Jul Now 08:00–09:00 · Saber now
+     · Your leaveThu 23 Jul LL (PM) added and approved · Saber 1 min
+     · Your leaveThu 23 Jul LL (AM) added and approved · Saber 1 min
+     · LLWed 22 Jul Now 10:00–11:00 · Saber 1 min
+     · Your leaveWed 22 Jul LL (AM) added and approved · Saber 1 min
+     · Leave War15 Jul – 31 Jul Bidding open · Saber 1 min
+== end 2026-12-25T06:19:17.093Z
+
+== r14Pc · helper v1 · 2026-12-25T06:17:31.460Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-20"] was out of sight [off screen], scrolled to; now reachable: true)
+  press "[data-testid="cell-bane-2026-07-20"]" -> r14Pc-002-long-drag.png
+  press "22" -> r14Pc-004-long-drag-range.png
+  by touch, the day window with Pick a range 2026-07-20 to 2026-07-22: Ranger Mon 20 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM 20 Jul 26 – 22 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 20 Jul 26 – 22 Jul 26 LL 9.5 OL 9.5 OIL −3 
+  press "<LL11" -> r14Pc-006-long-placed.png
+  said:  [] []
+  hours of "Long" set 08:00-09:00; window gone: true (r14Pc-007-hours-Long.png); said: []
+  Remarks box: ""
+  press "LL>10.5" -> r14Pc-009-short-placed.png
+  said:  [] []
+  hours of "Short" set 10:00-11:00; window gone: true (r14Pc-010-hours-Short.png); said: []
+  press "LL" -> r14Pc-012-set-20.png
+  20 Jul:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM
+  press "LL+1" -> r14Pc-014-set-21.png
+  21 Jul:  ["Long [08:00–09:00 · approved] Approved","Short [10:00–11:00 · approved] Approved"]
+  press "LL" -> r14Pc-016-set-22.png
+  22 Jul:  Ranger 20–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pc-018-s4-bell-before.png
+  THE BELL of us: 5 line(s):
+     · LLTue 21 Jul Now 10:00–11:00 · Saber now
+     · Your leaveTue 21 Jul LL (PM) added and approved · Saber now
+     · LLMon 20 Jul Now 08:00–09:00 · Saber now
+     · Your leaveMon 20 – Wed 22 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  signed out
+  signed in ad
+STEP 4 - only the 21st of the three-day leave refused
+  press "Refuse" -> r14Pc-020-s4-refuse.png
+  now:  ["Long [AM · refused] lit Refused","Short [10:00–11:00 · approved] lit Approved"] said:  [] []
+  press "LL" -> r14Pc-022-s4-day20.png
+  the 20:  window: Ranger Mon 20 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 20 Jul Document Whole day A
+  press "LL+1" -> r14Pc-024-s4-day21.png
+  the 21:  ["Long [AM · refused] lit Refused","Short [10:00–11:00 · approved] lit Approved"]
+  press "LL" -> r14Pc-026-s4-day22.png
+  the 22:  window: Ranger Wed 22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day A
+  CHANGES Week by Item (r14Pc-027-s4-chg-Week-Item.png) 0 group(s):
+  CHANGES Week by Who (r14Pc-028-s4-chg-Week-Who.png) 0 group(s):
+  CHANGES Tue by Item (r14Pc-029-s4-chg-Tue-Item.png) 0 group(s):
+  CHANGES Tue by Who (r14Pc-030-s4-chg-Tue-Who.png) 0 group(s):
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pc-032-s4-bell-ranger.png
+  THE BELL of us: 6 line(s):
+     · Your leaveTue 21 Jul LL (AM) refused · Saber now
+     · LLTue 21 Jul Now 10:00–11:00 · Saber now
+     · Your leaveTue 21 Jul LL (PM) added and approved · Saber 1 min
+     · LLMon 20 Jul Now 08:00–09:00 · Saber 1 min
+     · Your leaveMon 20 – Wed 22 Jul LL (AM) added and approved · Saber 1 min
+     · Leave War15 Jul – 31 Jul Bidding open · Saber 1 min
+== end 2026-12-25T06:19:13.372Z
+
+== r14Pd · helper v1 · 2026-12-25T06:17:31.349Z
+browser P 26.5 · app clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  ([data-testid="cell-bane-2026-07-24"] was out of sight [off screen], scrolled to; now reachable: true)
+  placed LL am Dentist on 2026-07-24 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r14Pd-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r14Pd-002-hours-Bank.png); said: []
+  THE PAIR (r14Pd-003-pair-ready.png):  [{"key":"dl-a-imrldifkqrqd9ub","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldiidogms8fs","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8 · lwph lwph-l= · lwph lwph-r=
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pd-005-s5-bell-before.png
+  THE BELL of us: 5 line(s):
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  signed out
+  signed in ad
+STEP 5 - refuse, Undo, out
+  press "Refuse" -> r14Pd-007-s5-refuse.png
+  now:  ["Dentist [AM · refused] lit Refused","Bank [10:00–11:00 · approved] lit Approved"] said:  [] []
+  press "↶ Undo" -> r14Pd-009-s5-undo.png
+  undo (offered: "Undo — a decision on a bid") said:  ["Undid: a decision on a bid"]
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pd-011-s5-bell-after-undo.png
+  THE BELL of us: 5 line(s):
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber now
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber now
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber now
+     · Leave War15 Jul – 31 Jul Bidding open · Saber now
+  refuse, Undo, Redo, out
+  signed out
+  signed in ad
+  press "#notifyBell" -> r14Pd-013-s5-bell-saber.png
+  THE BELL of ad: 1 line(s):
+     · Nothing new
+  press "Refuse" -> r14Pd-015-s5-refuse2.png
+  now:  ["Dentist [AM · refused] lit Refused","Bank [10:00–11:00 · approved] lit Approved"] said:  [] []
+  press "↶ Undo" -> r14Pd-017-s5-undo2.png
+  undo (offered: "Undo — a decision on a bid") said:  ["Undid: a decision on a bid"]
+  press "↷ Redo" -> r14Pd-019-s5-redo.png
+  redo (offered: "Redo — a decision on a bid") said:  ["Redid: a decision on a bid"]
+  signed out
+  signed in us
+  press "#notifyBell" -> r14Pd-021-s5-bell-after-redo.png
+  THE BELL of us: 6 line(s):
+     · Your leaveFri 24 Jul LL (AM) refused · Saber now
+     · LLFri 24 Jul Now 10:00–11:00 · Saber now
+     · LLFri 24 Jul Now 08:00–09:00 · Saber 1 min
+     · Your leaveFri 24 Jul LL (PM) added and approved · Saber 1 min
+     · Your leaveFri 24 Jul LL (AM) added and approved · Saber 1 min
+     · Leave War15 Jul – 31 Jul Bidding open · Saber 1 min
+  signed out
+  signed in ad
+  press "#notifyBell" -> r14Pd-023-s5-bell-saber-after.png
+  THE BELL of ad: 1 line(s):
+     · Nothing new
+  press "LL+1" -> r14Pd-025-s5-end.png
+  the day at the end:  ["Dentist [AM · refused] lit Refused","Bank [10:00–11:00 · approved] lit Approved"]
+== end 2026-12-25T06:19:17.898Z
+
+== r15D · helper v1 · 2026-12-25T06:15:54.571Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Early on 2026-07-21 (approve true): cell reads "LL"
+  hours of "Early" set 07:00-08:00; window gone: true (r15D-001-hours-Early.png); said: []
+  placed LL pm Late on 2026-07-21 (approve true): cell reads "LLLL"
+  hours of "Late" set 16:00-17:00; window gone: true (r15D-002-hours-Late.png); said: []
+  placed LL whole Whole on 2026-07-22 (approve true): cell reads "LL"
+  hours of "Whole" set 08:30-15:30; window gone: true (r15D-003-hours-Whole.png); said: []
+  press "LL" -> r15D-005-set-22.png
+  NOT DRAWN [data-testid="decide-move"]
+  press "⇄Move" -> r15D-008-set-move.png
+  press "LLLL" -> r15D-010-set-target.png
+  banner: null
+  NOT DRAWN [data-testid="move-confirm"]
+  said:  [] null
+  press "LL+2" -> r15D-013-set-three.png
+  21 Jul:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 22 Jul 26] lit Approved","Late [16:00–17:00 · approved] lit Approved"]
+  press "Refuse" -> r15D-015-set-late-refused.png
+  ready:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 22 Jul 26] lit Approved","Late [PM · refused] lit Refused"] []
+STEP 1 - drag over the 21st and the 22nd
+  drag 2026-07-21 to 2026-07-22 (r15D-017-s1-drag.png): the window reads "Ranger 21–22 Jul · 2 days Auto-approve ✕ LL (PM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row is amber or red Approve Refuse ⇄Move Delete “Whole” · 21 Jul “Early” · 21 Jul till 22 Jul Document Whole day AM PM LL 10.5 OL 10.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯"
+  its buttons:  ["button#.dchip dec approve[sel-approve] Approve","button#.dchip dec refuse[sel-refuse] Refuse","button#.dchip move[sel-move] ⇄Move","button#.dchip del[sel-delete] Delete"]
+  the lit Approved: on the 22nd an approved LL stands, its window takes a range
+  placed LL whole Next on 2026-07-22 (approve true): cell reads "LL"
+  press "LL" -> r15D-019-s1-next.png
+  press "21" -> r15D-021-s1-range.png
+  press "22" -> r15D-023-s1-range2.png
+  the window: Ranger Wed 22 Jul Auto-approve ✕ No manning row is amber or red Approve Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM 21 Jul 26 – 22 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 21 Jul 26 – 22 Jul 26 LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯
+  the button:  {"x":501,"y":253,"w":129,"h":31,"cx":565.5,"cy":268.625,"on":true,"over":"BUTTON.dchip dec approve","dis":false,"txt":"Approve"}
+  press "Approve" -> r15D-025-s1-back.png
+  WORDS:  ["shift-problem: LL holds 21 Jul, so the bid can’t be approved"] []
+  window: Ranger Wed 22 Jul Auto-approve ✕ No manning row is amber or red Approve Refuse ⇄Move Delete LL holds 21 Jul, so the bid can’t be approved till 22 Jul Document Whole day AM PM 21 Jul 26 – 22 Jul 26 July 2026 › 15 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 21 Jul 26 – 22 Jul 26 LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯
+STEP 2 - the list after it, then Undo
+  offers:  ["undoBtn: Undo — placing and approving leave","redoBtn grey: Redo"]
+  press "LL+2" -> r15D-027-s2-list.png
+  21 Jul:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 22 Jul 26] lit Approved","Late [PM · refused] lit Refused"]
+  press "LL" -> r15D-029-s2-next.png
+  22 Jul:  window: Ranger Wed 22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:01 · Approved Saber · Wed 15 Jul, 09:01 Approved Refuse ⇄Move Delete till 22 Jul Document Whole day AM PM Pick a range LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯
+  CHANGES Week by Item (r15D-030-s2-chg-Week-Item.png) 5 group(s):
+     · 
+     · ▾ Tue · Input · Ranger · LL · 3 09:00 >> LL (16:00–17:00) approval taken back — refused · 21 Jul Saber · 15/7 09:00 [plain text] || LL (16:00–17:00) 21 Jul · times PM → 16:00–17:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 21 Jul Saber · 15/7 09:00 [plain text]
+     · 
+     · ▾ Wed · Input · Ranger · LL · 2 09:00 >> LL (08:30–15:30) 22 Jul · times all day → 08:30–15:30 Saber · 15/7 09:00 [plain text] || LL approved on the Leave War · 22 Jul Saber · 15/7 09:00 [plain text]
+     · ▾ Tue · Input · Ranger · LL · 2 09:00 >> 
+  CHANGES Week by Who (r15D-031-s2-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 9 changes 15/7 09:00–09:01 >> Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (16:00–17:00) approval taken back — refused · 21 Jul [plain text] || Wed · Input · Ranger · LL Saber · 15/7 09:00 LL (08:30–15:30) 22 Jul · times all day → 08:30–15:30 [plain text] || Wed · Input · Ranger · LL Saber · 15/7 09:00 LL approved on the Leave War · 22 Jul [plain text] || Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (16:00–17:00) 21 Jul · times PM → 16:00–17:00 [plain text] || Tue · Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 21 Jul [plain text]
+  CHANGES Tue by Item (r15D-032-s2-chg-Tue-Item.png) 3 group(s):
+     · ▾ Input · Ranger · LL · 3 09:00 >> LL (16:00–17:00) approval taken back — refused · 21 Jul Saber · 15/7 09:00 [plain text] || LL (16:00–17:00) 21 Jul · times PM → 16:00–17:00 Saber · 15/7 09:00 [plain text] || LL (PM) approved on the Leave War · 21 Jul Saber · 15/7 09:00 [plain text]
+     · 
+     · ▾ Input · Ranger · LL · 2 09:00 >> 
+  CHANGES Tue by Who (r15D-033-s2-chg-Tue-Who.png) 1 group(s):
+     · ▾ Saber · 6 changes 15/7 09:00–09:00 >> Input · Ranger · LL Saber · 15/7 09:00 LL (16:00–17:00) approval taken back — refused · 21 Jul [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (16:00–17:00) 21 Jul · times PM → 16:00–17:00 [plain text] || Input · Ranger · LL Saber · 15/7 09:00 LL (PM) approved on the Leave War · 21 Jul [plain text]
+  press "↶ Undo" -> r15D-035-s2-undo.png
+  undo (offered: "Undo — placing and approving leave") said:  ["Undid: placing and approving leave"]
+  press "LL+2" -> r15D-037-s2-after-undo.png
+  21 Jul:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 22 Jul 26] lit Approved","Late [PM · refused] lit Refused"]
+  press "[data-testid="cell-bane-2026-07-22"]" -> r15D-039-s2-next-after.png
+  22 Jul:  window: Ranger Wed 22 Jul Auto-approve ✕ No manning row turns amber or red till 22 Jul Document Whole day AM PM Pick a range LL 10.5 OL 10.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯
+  one at a time: the lit Approved of Whole, in the day's list
+  press "Approved" -> r15D-041-s2-lit-whole.png
+  words:  ["daylist-msg: Delete the refused LL (PM) first. Then this LL can go back to pending."] []
+  list:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 22 Jul 26] lit Approved","Late [PM · refused] lit Refused"]
+== end 2026-12-25T06:17:30.861Z
+
+== r15bD · helper v1 · 2026-12-25T06:19:49.318Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Early on 2026-07-21 (approve true): cell reads "LL"
+  hours of "Early" set 07:00-08:00; window gone: true (r15bD-001-hours-Early.png); said: []
+  placed LL pm Late on 2026-07-21 (approve true): cell reads "LLLL"
+  hours of "Late" set 16:00-17:00; window gone: true (r15bD-002-hours-Late.png); said: []
+  drag 2026-07-27 to 2026-07-28 (r15bD-004-set-drag.png): the window reads "Ranger 27–28 Jul · 2 days Auto-approve ✕ No manning row turns amber or red till 28 Jul Document Whole day AM PM LL 9.5 OL 9.5 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯"
+  press "LL9.5" -> r15bD-006-set-whole.png
+  hours of "Whole" set 08:30-15:30; window gone: true (r15bD-007-hours-Whole.png); said: []
+  press "LL" -> r15bD-009-set-27.png
+  press "⇄Move" -> r15bD-011-set-move.png
+  banner: Tap a day to move 2 entries Cancel
+  press "LLLL" -> r15bD-013-set-target.png
+  banner: null []
+  press "LL+2" -> r15bD-015-set-three.png
+  21 Jul:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 27 Jul 26] lit Approved","Late [16:00–17:00 · approved] lit Approved"]
+  press "Refuse" -> r15bD-017-set-late.png
+  ready:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 27 Jul 26] lit Approved","Late [PM · refused] lit Refused"]
+  press "LL" -> r15bD-019-set-22.png
+  22 Jul:  window: Ranger 21–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete moved from 28 Jul 26 till 22 Jul Document Whole day AM PM All 2 days Wed 22 LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯
+STEP 1 - drag 21 to 22
+  drag 2026-07-21 to 2026-07-22 (r15bD-021-s1-drag.png): the window reads "Ranger 21–22 Jul · 2 days Auto-approve ✕ LL (PM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row is amber or red Approve Refuse ⇄Move Delete “Whole” · 21–22 Jul “Early” · 21 Jul till 22 Jul Document Whole day AM PM LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯"
+  its buttons:  ["button#.dchip dec approve[sel-approve] Approve","button#.dchip dec refuse[sel-refuse] Refuse","button#.dchip move[sel-move] ⇄Move","button#.dchip del[sel-delete] Delete"]
+  press "LL" -> r15bD-023-s1-22.png
+  22 Jul:  window: Ranger 21–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete moved from 28 Jul 26 till 22 Jul Document Whole day AM PM All 2 days Wed 22 LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯
+  scope:  ["button#.pchip on[scope-all] All 2 days","button#.pchip[scope-day] Wed 22"]
+  the lit button:  Approved
+  press "Approved" -> r15bD-025-s1-lit.png
+  WORDS:  ["shift-problem: Nothing was decided. Open his 21 Jul and delete the refused LL (PM). Then the LL 08:30–15:30 can go back to pending."] []
+  window: Ranger 21–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete moved from 28 Jul 26 Nothing was decided. Open his 21 Jul and delete the refused LL (PM). Then the LL 08:30–15:30 can go back to pending. till 22 Jul Document Whole day AM PM All 2 days Wed 22 LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  press "LL+2" -> r15bD-027-s1-after21.png
+  21 Jul:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 27 Jul 26] lit Approved","Late [PM · refused] lit Refused"]
+  press "LL" -> r15bD-029-s1-after22.png
+  22 Jul:  window: Ranger 21–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete moved from 28 Jul 26 till 22 Jul Document Whole day AM PM All 2 days Wed 22 LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯
+STEP 1b - in the list, one press each: Early sent back, then Whole
+  press "Approved" -> r15bD-031-s1b-early.png
+  words:  [] []
+  list:  ["Early [AM · pending] lit ","Whole [08:30–15:30 · approved · moved from 27 Jul 26] lit Approved","Late [PM · refused] lit Refused"]
+  press "Approved" -> r15bD-033-s1b-whole.png
+  words:  ["daylist-msg: *LL request on 21 Jul 26 — decide or clear it before changing the LL"] []
+  list:  ["Early [AM · pending] lit ","Whole [08:30–15:30 · approved · moved from 27 Jul 26] lit Approved","Late [PM · refused] lit Refused"]
+STEP 2 - Undo
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  press "↶ Undo" -> r15bD-035-s2-undo.png
+  undo (offered: "Undo — a decision on a bid") said:  ["Undid: a decision on a bid"]
+  press "LL+2" -> r15bD-037-s2-21.png
+  21 Jul:  ["Early [07:00–08:00 · approved] lit Approved","Whole [08:30–15:30 · approved · moved from 27 Jul 26] lit Approved","Late [PM · refused] lit Refused"]
+  press "LL" -> r15bD-039-s2-22.png
+  22 Jul:  window: Ranger 21–22 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 Approved Refuse ⇄Move Delete moved from 28 Jul 26 till 22 Jul Document Whole day AM PM All 2 days Wed 22 LL 10.5 OL 10.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯
+== end 2026-12-25T06:21:08.166Z
+
+== r16D · helper v1 · 2026-12-25T06:15:54.636Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  signed out
+  signed in us
+  press "[data-testid="cell-bane-2026-07-17"]" -> r16D-002-bid17.png
+  press "LL11.5" -> r16D-004-bid17-LL.png
+  Ranger bids LL on 17 Jul: cell "LL" said:  []
+  press "[data-testid="cell-bane-2026-07-20"]" -> r16D-006-bid20.png
+  press "LL10.5" -> r16D-008-bid20-LL.png
+  Ranger bids LL on 20 Jul: cell "LL" said:  []
+  signed out
+  signed in ad
+STEP 1 - drag 17 to 20, Refuse, the first time
+  drag 2026-07-17 to 2026-07-20 (r16D-010-s1-first-drag.png): the window reads "Ranger 17–20 Jul · 4 days Auto-approve ✕ No manning row is amber or red Approve Refuse ⇄Move Delete till 20 Jul Document Whole day AM PM LL 10.5 OL 10.5 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯"
+  press "Refuse" -> r16D-012-s1-first-refuse.png
+  WORDS:  ["sel-refused-note: Placing leave replaces 2 days of Ranger's refused LL (17 Jul, 20 Jul)","sel-note: 2 decided. 2 skipped (no bid, or filed on the Inputs page)."] [] in sight:  {"y":820,"on":true,"txt":"2 decided. 2 skipped (no bid, or filed on the Inputs page)."}
+  window: Ranger 17–20 Jul · 4 days Auto-approve ✕ LL · Placed Ranger · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row turns amber or red Approve Refuse ⇄Move Delete till 20 Jul Document Placing leave replaces 2 days of Ranger's refused LL (17 Jul, 20 Jul) Whole day AM PM LL 10.5 OL 10.5 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯ 2 decided. 2 skipped (no bid, or filed on the Inputs page).
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  press "LL" -> r16D-014-s1-first-17.png
+  17 Jul:  window: Ranger Fri 17 Jul Auto-approve ✕ No manning row turns amber or red LL · Placed Ranger · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 17 Jul Document Placing leave replaces Ranger's refused LL Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant 
+  press "LL" -> r16D-016-s1-first-20.png
+  20 Jul:  window: Ranger Mon 20 Jul Auto-approve ✕ No manning row turns amber or red LL · Placed Ranger · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 20 Jul Document Placing leave replaces Ranger's refused LL Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant 
+STEP 1 - drag 17 to 20, Refuse, the second time
+  drag 2026-07-17 to 2026-07-20 (r16D-018-s1-second-drag.png): the window reads "Ranger 17–20 Jul · 4 days Auto-approve ✕ LL · Placed Ranger · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row turns amber or red Approve Refuse ⇄Move Delete till 20 Jul Document Placing leave replaces 2 days of Ranger's refused LL (17 Jul, 20 Jul) Whole day AM PM LL 10.5 OL 10.5 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯"
+  press "Refuse" -> r16D-020-s1-second-refuse.png
+  WORDS:  ["sel-refused-note: Placing leave replaces 2 days of Ranger's refused LL (17 Jul, 20 Jul)","sel-note: 2 not changed: Already refused by Saber. 2 skipped (no bid, or filed on the Inputs page)."] [] in sight:  {"y":820,"on":true,"txt":"2 not changed: Already refused by Saber. 2 skipped (no bid, or filed on the Inpu"}
+  window: Ranger 17–20 Jul · 4 days Auto-approve ✕ LL · Placed Ranger · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 No manning row turns amber or red Approve Refuse ⇄Move Delete till 20 Jul Document Placing leave replaces 2 days of Ranger's refused LL (17 Jul, 20 Jul) Whole day AM PM LL 10.5 OL 10.5 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯ 2 not changed: Already refused by Saber. 2 skipped (no bid, or filed on the Inputs page).
+  offers:  ["undoBtn: Undo — a decision on a bid","redoBtn grey: Redo"]
+  press "LL" -> r16D-022-s1-second-17.png
+  17 Jul:  window: Ranger Fri 17 Jul Auto-approve ✕ No manning row turns amber or red LL · Placed Ranger · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 17 Jul Document Placing leave replaces Ranger's refused LL Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant 
+  press "LL" -> r16D-024-s1-second-20.png
+  20 Jul:  window: Ranger Mon 20 Jul Auto-approve ✕ No manning row turns amber or red LL · Placed Ranger · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused ⇄Move Delete till 20 Jul Document Placing leave replaces Ranger's refused LL Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant 
+  week loaded: Monday Jul 20 
+  CHANGES Week by Item (r16D-025-s1-chg-Week-Item.png) 1 group(s):
+     · Mon · Leave War · Ranger Saber · 15/7 09:00 LL 20 Jul: refused [plain text]
+  CHANGES Week by Who (r16D-026-s1-chg-Week-Who.png) 1 group(s):
+     · ▾ Saber · 1 change 15/7 09:00 >> Mon · Leave War · Ranger Saber · 15/7 09:00 LL 20 Jul: refused [plain text]
+  CHANGES Mon by Item (r16D-027-s1-chg-Mon-Item.png) 1 group(s):
+     · Leave War · Ranger Saber · 15/7 09:00 LL 20 Jul: refused [plain text]
+  CHANGES Mon by Who (r16D-028-s1-chg-Mon-Who.png) 1 group(s):
+     · ▾ Saber · 1 change 15/7 09:00 >> Leave War · Ranger Saber · 15/7 09:00 LL 20 Jul: refused [plain text]
+STEP 2 - drag over empty days 27 to 28, Refuse
+  drag 2026-07-27 to 2026-07-28 (r16D-030-s2-drag.png): the window reads "Ranger 27–28 Jul · 2 days Auto-approve ✕ No manning row turns amber or red till 28 Jul Document Whole day AM PM LL 10.5 OL 10.5 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯"
+  its buttons:  [] null
+  press "↶ Undo" -> r16D-032-s2-undo.png
+  undo (offered: "Undo — a decision on a bid") said:  ["Undid: a decision on a bid"]
+  press "LL" -> r16D-034-s2-17-after-undo.png
+  17 Jul:  window: Ranger Fri 17 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Ranger · Wed 15 Jul, 09:00 Approve Refuse ⇄Move Delete till 17 Jul Document Whole day AM PM Pick a range LL 10.5 OL 10.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯
+  press "LL" -> r16D-036-s2-20-after-undo.png
+  20 Jul:  window: Ranger Mon 20 Jul Auto-approve ✕ No manning row is amber or red LL · Placed Ranger · Wed 15 Jul, 09:00 Approve Refuse ⇄Move Delete till 20 Jul Document Whole day AM PM Pick a range LL 10.5 OL 10.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯
+== end 2026-12-25T06:17:06.146Z
+
+lead 1, the earlier run of r11Dd:
+== r11Dd · helper v1 · 2026-12-25T06:19:49.311Z
+browser D 159.0.8154.112 · app clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  open-dates chip: Open for bidding 15 Jul – 31 Jul
+  week loaded: Monday Jul 20 
+  Ranger July as found: 15: 16: 17: 20: 21: 22: 23: 24:
+  ([data-testid="cell-slash-2026-07-08"] was out of sight [off screen], scrolled to; now reachable: true)
+  unrelated: Blade 8 Jul = LL
+  placed LL am Dentist on 2026-07-22 (approve true): cell reads "LL"
+  after PM the Remarks box holds: ""
+  hours of "Dentist" set 08:00-09:00; window gone: true (r11Dd-001-hours-Dentist.png); said: []
+  (#inListBtn was out of sight [off screen], scrolled to; now reachable: true)
+  hours of "Bank" set 10:00-11:00; window gone: true (r11Dd-002-hours-Bank.png); said: []
+  THE PAIR (r11Dd-003-pair-ready.png):  [{"key":"dl-a-imrldig3d2xs9bu","main":"08:00–09:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Dentist","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]},{"key":"dl-a-imrldij09dzkb7g","main":"10:00–11:00 · approved","sub":"Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00","rem":"Bank","files":["Document"],"lit":["Approved"],"acts":["Approved","Refuse","⇄Move","Delete"]}]
+  PAIR AS ASKED: true · figures: who=Ranger IP · bal-bane=12 8
+  drag 2026-07-21 to 2026-07-22 (r11Dd-005-third-drag.png): the window reads "Ranger 21–22 Jul · 2 days Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete “Dentist” · 22 Jul “Bank” · 22 Jul till 22 Jul Document Whole day AM PM LL 11 OL 11 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯"
+  press "LL>11" -> r11Dd-007-third-placed.png
+  third said:  [] []
+  three entries:  ["Late [08:00–09:00 · approved] Approved","Late [10:00–11:00 · approved] Approved","Late [PM · approved] Approved"]
+  press "LL+2" -> r11Dd-009-open.png
+  the day:  ["Late [08:00–09:00 · approved] lit Approved","Late [10:00–11:00 · approved] lit Approved","Late [PM · approved] lit Approved"]
+  NOT DRAWN null
+  Bank refused:  ["Late [08:00–09:00 · approved] lit Approved","Late [10:00–11:00 · approved] lit Approved","Late [PM · approved] lit Approved"]
+  order before: Late > Late > Late
+  NOT DRAWN null
+  after Delete, list still open: true · Late > Late > Late
+  said:  []
+  Undo with the window up: list Late > Late > Late
+  said:  []
+  Redo with the window up: list Late > Late > Late
+  said:  []
+  Undo again: list Late > Late > Late
+  press "LL+2" -> r11Dd-016-afresh.png
+  opened afresh: Late > Late > Late
+  now:  ["Late [08:00–09:00 · approved] lit Approved","Late [10:00–11:00 · approved] lit Approved","Late [PM · approved] lit Approved"]
+== end 2026-12-25T06:20:44.496Z
