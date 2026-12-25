@@ -25,13 +25,13 @@ const cal = iso => ({ then: w => DATE(w, iso) })
 const sets = {
   a: () => [
     go('webkit-phone-calendar', 'phone', 'webkit', false, '#page-editsched .filt-cal', cal('2026-07-14'), /^week 13\/07/),
-    go('webkit-board-arrow-back', 'phone', 'webkit', true, '#sbPrevDay', {}, /13\/07\/2026 title Sunday Jul 19/),
-    go('webkit-board-calendar', 'phone', 'webkit', true, '#schedBoard [aria-label="Jump to a date"]', cal('2026-07-15'), /13\/07\/2026 title Wednesday/),
+    go('webkit-board-arrow-back', 'phone', 'webkit', true, '#sbPrevDay', {}, /board Sun 19 13\/07/),
+    go('webkit-board-calendar', 'phone', 'webkit', true, '#schedBoard [aria-label="Jump to a date"]', cal('2026-07-15'), /board Wed 15 13\/07/),
     go('webkit-desktop-week-button', 'desktop', 'webkit', false, '#page-editsched [data-wk="13/07/2026"]', {}, /^week 13\/07/)],
   b: () => [
     go('webkit-desktop-board-week-arrow', 'desktop', 'webkit', true, '#sbDays [data-sbweek="-1"]', {}, /board Mon 13 13\/07/),
     go('chrome-phone-calendar', 'phone', 'chrome', false, '#page-editsched .filt-cal', cal('2026-07-14'), /^week 13\/07/),
-    go('chrome-phone-board-arrow-back', 'phone', 'chrome', true, '#sbPrevDay', {}, /13\/07\/2026 title Sunday Jul 19/),
+    go('chrome-phone-board-arrow-back', 'phone', 'chrome', true, '#sbPrevDay', {}, /board Sun 19 13\/07/),
     go('desktop-week-button', 'desktop', 'chrome', false, '#page-editsched [data-wk="13/07/2026"]', {}, /^week 13\/07/)],
   c: () => [
     go('desktop-calendar', 'desktop', 'chrome', false, '#page-editsched .wk-cal', cal('2026-07-14'), /^week 13\/07/),

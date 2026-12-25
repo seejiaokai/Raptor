@@ -7,7 +7,7 @@ const TAG = process.env.WALK_URL ? 'before-' : ''
 const HERE = new URL('.', import.meta.url).pathname
 fs.mkdirSync(HERE + 'pics', { recursive: true })
 /* the app's clock: Monday 13 July 2026 09:00 at UTC+08:00, running on */
-const off = Date.parse('2026-07-13T09:00:00+08:00') - Date.now()
+const off = Date.parse((process.env.WALK_DAY || '2026-07-13') + 'T09:00:00+08:00') - Date.now()
 /* steps run side by side in one process: each keeps its own name, picture count and log */
 const als = new AsyncLocalStorage()
 const cx = () => als.getStore()
@@ -151,7 +151,7 @@ export async function history(w, tag) {
   return t
 }
 export const run = (name, fn) => als.run({ step: TAG + name, n: 0, out: [], wins: [] }, async () => {
-  if (process.env.ONLY && !process.env.ONLY.split(',').includes(name)) return
+  if (process.env.ONLY && !process.env.ONLY.split(',').some(o => name === o || (o.endsWith('*') && name.startsWith(o.slice(0, -1))))) return
   const c = cx()
   say('\n== ' + c.step)
   try { await fn() } catch (e) { say('ERROR ' + name + ' ' + String(e.stack).split('\n').filter(l => !/node_modules|node:/.test(l)).slice(0, 8).join(' / ')); for (const w of c.wins) await pic(w, 'at-error').catch(() => {}) }

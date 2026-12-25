@@ -29,7 +29,7 @@ L.run('s11b', async () => {
     const to = await p.evaluate(() => document.querySelector('#eWeek [data-txt="ff:0.0.0.to"]').innerText), l = await L.lines(p); L.check(/take/.test(tag) ? to === '12:30' && J(l) === J(M13) : J(l) === J(['VL IN TIME 09:00', M13[1]]), tag + ': Monday saved', [to, ...l]); await L.reload(w); L.check(/take/.test(tag) ? await p.evaluate(() => document.querySelector('#eWeek [data-txt="ff:0.0.0.to"]').innerText) === '12:30' : (await L.lines(p))[0] === 'VL IN TIME 09:00', tag + ': after a reload', await L.lines(p)); await w.b.close()
   }
 }),
-...['week', 'board'].flatMap(where => [['2026-07-14', 'back a week'], ['2026-07-23', 'the same week'], ['today', 'Today']].map(([to, what]) => L.run('s13-' + where + '-' + to.slice(-5), async () => {
+...['week', 'board'].flatMap(where => [['2026-07-14', 'back a week'], ['2026-07-23', 'the same week'], ['today', 'Today'], ['2026-07-08', 'a week never opened']].map(([to, what]) => L.run('s13-' + where + '-' + to.slice(-5), async () => {
   const w = await L.start({ size: 'desktop' }), p = w.page
   if (to === 'today') await p.evaluate(() => 0)
   await L.toDate(w, '2026-07-20'); if (where === 'board') await openBoard(w)
@@ -40,7 +40,7 @@ L.run('s11b', async () => {
   for (let i = 0; i < 8 && !(to === 'today' ? await at() === t : /wcal-day/.test(await at())); i++) { const k = to === 'today' ? 'Shift+Tab' : 'Tab'; await p.keyboard.press(k); keys.push(k) }
   if (to !== 'today') for (let i = 0; i < 12 && await at() !== t; i++) { const now = Number((await at()).slice(-2)), want = Number(to.slice(-2)), k = want - now >= 7 ? 'ArrowDown' : want - now <= -4 ? 'ArrowUp' : want > now ? 'ArrowRight' : 'ArrowLeft'; await p.keyboard.press(k); keys.push(k); await p.waitForTimeout(60) }
   L.say('keys ' + keys.join(' ') + ' -> ' + await at()); await L.pic(w, 'on-the-date'); await p.keyboard.press('Enter'); await p.waitForTimeout(700); await L.settled(w)
-  const now = where === 'board' ? J(await bl(p)) : await L.shownDay(p); await L.pic(w, 'landed'); L.check((to === '2026-07-14' ? /13\/07\/2026 day 1|Tue 14/ : to === '2026-07-23' ? /20\/07\/2026 day|Thu 23/ : /13\/07\/2026 day 0|Mon 13/).test(now), what + ': the right day opens', now + ' scrolled to ' + await p.evaluate(() => document.querySelector('#eWeek').scrollLeft))
+  const now = where === 'board' ? J(await bl(p)) : await p.evaluate(() => { const l = document.getElementById('eWeek').getBoundingClientRect().left; const d = [...document.querySelectorAll('#eWeek .day:not(.peek)')].find(d => d.getBoundingClientRect().right > l + 60); return window.CURWEEK + ' day ' + d.dataset.day }); await L.pic(w, 'landed'); L.check((to === '2026-07-14' ? /13\/07\/2026 day 1|Tue 14/ : to === '2026-07-08' ? /06.07.2026 day 2|Wed 8|Wed 08/ : to === '2026-07-23' ? /20\/07\/2026 day|Thu 23/ : /13\/07\/2026 day 0|Mon 13/).test(now), what + ': the right day opens', now + ' scrolled to ' + await p.evaluate(() => document.querySelector('#eWeek').scrollLeft))
   if (where === 'board') { await L.press(w, L.vis(p, '#sbDone')); await p.waitForTimeout(500) }
   await L.bothReload(w, 'r', M13, ['VL IN TIME 05:30', M20[1]]); L.check(!w.errs.length, 'no console error', w.errs); await w.b.close()
 })))])
