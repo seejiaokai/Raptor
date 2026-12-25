@@ -31,7 +31,7 @@ import {
   restoreMark,
 } from '../undo'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
-import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
+import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, me, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
@@ -173,22 +173,26 @@ const foldChange = (net: Map<string, Change>, c: Change) => { const first = net.
 // A man's day, whichever squadron's war it is in.
 const dayKey = (pid: string, date: string) => `${pid}:${date}`
 const cellDay = (c: Change) => { const { pid, date } = cellParts(c.id); return dayKey(pid, date) }
-// The hours of leave these changes take off that day and put on it.
-function leaveOnDay(inputs: readonly Change[], pid: string, date: string): { before: Win[]; after: Win[] } {
-  const of = inputHours(inputs).filter(h => h.personId === pid && h.date === date), on = (side: string) => of.filter(h => h.side === side).flatMap(h => winsOf(h.c))
+// The hours of leave (or of another kind) these changes take off that day and put on it.
+function leaveOnDay(inputs: readonly Change[], pid: string, date: string, kinds?: (type: unknown) => boolean): { before: Win[]; after: Win[] } {
+  const of = inputHours(inputs, kinds).filter(h => h.personId === pid && h.date === date), on = (side: string) => of.filter(h => h.side === side).flatMap(h => winsOf(h.c))
   return { before: on('before'), after: on('after') }
 }
 
-// WHO to name for it, never whether: the filer wins over a later edit.
+/* The commands made since that still stand, the newest first. A step an Undo has taken back is left out, and that Undo with it: what he had
+   changed is as the other person left it, and is the other's again. (Undo and Redo of a step take turns, so an odd number of them is an Undo.) */
+function standingSince(since: number) {
+  const stream = commandStream(), turns = new Map<number, number>(), step = (e: typeof stream[number]) => e.causedBy ?? e.seq
+  for (const e of stream) if (e.origin === 'restore') turns.set(step(e), (turns.get(step(e)) ?? 0) + 1)
+  return stream.filter(e => e.seq > since && (turns.get(step(e)) ?? 0) % 2 === 0).reverse()
+}
+// WHO to name for it, never whether: the filer, or whoever approved it, wins over a later edit.
 // Null: no command since names those hours.
 function leaveWriter(pid: string, date: string, hours: readonly Win[], since: number): LeaveWriter | null {
-  const stream = commandStream()
   const touches = (w: Win) => hours.some(h => overlaps(w, h))
   const bids = (value: unknown) => requests(value).filter(r => r.state !== 'refused' && touches(requestWin(r.code)))
   let latest: LeaveWriter | undefined
-  for (let i = stream.length - 1; i >= 0; i--) {
-    const env = stream[i]!
-    if (env.seq <= since) break
+  for (const env of standingSince(since)) {
     const cell = env.changes.find(c => c.collection === 'lw.cell' && cellDay(c) === dayKey(pid, date))
     const inputs = env.changes.filter(c => c.collection === 'inputs')
     if (!cell && !inputs.length) continue
@@ -198,7 +202,7 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
     const after = [...day.after, ...liveHours(next)]
     const by = env.actor.personId
     if (addedLeaveHours(after, before).some(touches)) return { action: 'filed', by }
-    if (latest) continue
+    if (latest?.action === 'approved') continue
     if (sameImage(prior, next) && !day.before.some(touches) && !day.after.some(touches)) continue
     // Like the bell, count Auto-approve as approving the old bid only
     // when the leave that took its place was of the same kind.
@@ -209,9 +213,17 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
         c.op === 'put' && warCodeOf((c.after as InputRead).type) === r.code.replace(/\*/g, '') &&
         leaveOnDay([c], pid, date).after.some(w => overlaps(w, requestWin(r.code))))
     })
-    latest = { action: approved ? 'approved' : 'changed', by }
+    if (approved || !latest) latest = { action: approved ? 'approved' : 'changed', by }
   }
   return latest ?? null
+}
+// The same of a medical: whoever put it on those hours, in one piece or in more, never whoever has changed it since.
+function medicalWriter(n: Held, pid: string, date: string, hours: readonly Win[], since: number): string | undefined {
+  const its = (image: unknown) => { const x = image as InputRead | null; return x && same(n, heldInput({ ...n, id: String(x.iid) }, x)) ? x : null }
+  return standingSince(since).find(e => {
+    const day = leaveOnDay(e.changes.filter(c => c.collection === 'inputs').map(c => ({ ...c, before: its(c.before), after: its(c.after) })), pid, date, type => isSickCode(warCodeOf(type)))
+    return addedLeaveHours(day.after, day.before).some(w => hours.some(h => overlaps(w, h)))
+  })?.actor.personId
 }
 
 /* ---- MAY HIS UNDO OR REDO PUT LEAVE BACK THERE (his D148, D4093): ONE QUESTION, ASKED HERE ------------------------------
@@ -226,13 +238,15 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
 type Held = Contrib & { by?: string; at?: number; placed?: number }
 type Beside = ReadonlyMap<string, readonly Held[]>
 const heldBids = (list: unknown): Held[] => requests(list).map(r => ({ ...recContribs([r])[0]!, by: r.decidedBy, at: r.decidedAt, placed: r.placedAt }))
+/* the same of an input, from its record: the one maker for what stands there and for what comes back, so each is known by when it was placed */
+const heldInput = (c: Contrib, record: unknown): Held => { const x = record as { lwAt?: number; at?: number } | null; return { ...c, placed: x?.lwAt ?? x?.at } }
 /** what a man's day holds now: his bids, his leave, his medicals. HIS squadron's war is read, loaded or not: an Undo of a change to Inputs may be
  *  pressed, or that change made, while another squadron's war is on screen. */
 function heldNow(): (day: string) => Held[] {
   const bids = bidsReader(), absences = restoreAbsencesOf([])
   return day => {
     const [pid, date] = day.split(':') as [string, string]
-    return [...heldBids(bids(pid, date)), ...absences(pid, date).map((c): Held => { const x = inputById(c.id); return { ...c, placed: x?.lwAt ?? x?.at } })]
+    return [...heldBids(bids(pid, date)), ...absences(pid, date).map(c => heldInput(c, inputById(c.id)))]
   }
 }
 const leaveOrSick = (type: unknown) => { const code = warCodeOf(type); return isLeaveCode(code) || isSickCode(code) }
@@ -275,6 +289,8 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
   let changedBid: LeaveConflict | null = null, ours: LeaveConflict | null = null
   // Another person's entry stays, so it is said before one of his own, which he can still take away.
   const mine = (c: LeaveConflict) => !!c.by && c.by === entry.actor.personId
+  // Something stands in the way on a day of another squadron's Leave War, which he may not see (his D2252, D2381).
+  let unseen = false
   for (const day of days) {
     const [pid, date] = day.split(':') as [string, string], unit = warUnitOn(pid, date), now = held(day), then = stood?.get(day) ?? [], cell = cellOn.get(day)
     // On a shared timeline the decision can be a local step of another
@@ -282,28 +298,33 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
     const theirs = now.find(h => h.state === 'refused' && h.by &&
       requests(cell?.before).some(b => b.id === h.id && b.state !== 'refused') && !requests(cell?.after).some(b => b.id === h.id))
     if (theirs) changedBid = leaveConflictWords(date, { action: 'changed', by: theirs.by })
-    const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(cell?.after), ...leave(pid, date).filter(c => inputs.has(c.id))]
+    // (A bid still standing as the step leaves it does not come back. It is read in the step's own war, which the man may have left since.)
+    const stands = cell && warHolding(rawState().wars, date)?.recs[pid]?.[date], comes = requests(cell?.after).filter(r => !requests(stands).some(b => sameImage(b, r)))
+    const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(comes), ...leave(pid, date).filter(c => inputs.has(c.id)).map(c => heldInput(c, inputs.get(c.id)!.after))]
     for (const n of now) {
       if (own.has(n.id)) continue
-      // Where the entry coming back stands beside this one now, it may come back on that half of the day.
-      const besideNow = (b: Held) => his.filter(h => same(h, b) && apart(h, n, unit)).map(h => requestWin(notation(h.code, h.win)))
+      // Where the entry coming back stands beside this one now, it may come back on that half of the day: on both, where its hours cross noon.
+      const besideNow = (b: Held) => his.filter(h => same(h, b) && apart(h, n, unit)).flatMap(h => winsOf(h).map(w => requestWin(notation(h.code, w))))
       const m = back.find(b => apart({ ...b, wins: addedLeaveHours(winsOf(b), besideNow(b)) }, { ...n, wins: newerHours(n, then, b, unit) }, unit))
       if (!m) continue
+      if (pid !== me() && !canReach(unit)) { unseen = true; break }
+      const hours = newerHours(n, then, m, unit)
       if (isSickCode(n.code)) {
-        const by = commandStream().filter(e => e.changes.some(c => c.collection === 'inputs' && c.id === n.id)).at(-1)?.actor.personId
-        const on = { by, on: n.id, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : onMedical(pid, n, date) }
+        const on = { by: medicalWriter(n, pid, date, hours, since), on: n.id, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : `${onMedical(pid, n, date)}.` }
         if (!mine(on)) return on
         ours ??= on
         continue
       }
       // (No writer: no command since wrote those hours. Without one the words say leave was added, and name nobody.)
-      const who = n.state === 'refused' ? { action: 'refused' as const, by: n.by } : leaveWriter(pid, date, newerHours(n, then, m, unit), since) ?? { action: 'filed' as const }
+      const who = n.state === 'refused' ? { action: 'refused' as const, by: n.by } : leaveWriter(pid, date, hours, since) ?? { action: 'filed' as const }
       const on = { ...leaveConflictWords(date, who), on: n.id, refusal: n.state === 'refused' || m.state === 'refused' }
       if (!mine(on)) return on
       ours ??= on
     }
   }
-  return ours ?? changedBid
+  // He is refused all the same, and reads what he reads when nothing has happened there: his own entry, or the Leave War's own sentence, which is said
+  // after this (D2243), or that something else changed it. So the refusal gives nothing of that war away.
+  return ours ?? changedBid ?? (unseen && !warDayRefusal(changes) ? { text: changedByWords() } : null)
 }
 
 /* Approvals can only show pending requests. Prefer the first one restored by
