@@ -1,6 +1,6 @@
 # What nobody can do in the app today, and what he has ruled that is not built yet
 
-His D4568 and D4573, [ASK-GATE]. Every helper is handed the lines below as it starts, and a chat is shown them before a question or a drawing goes to him. A line is written only after it is checked against the code, and only with a test that fails when the thing becomes possible (part 1) or is built (part 2): the line and its test go in that same change. The document check (`scripts/docsize.mjs`) fails a line with no test, a test that is gone or skipped, an "Ends when" that is no open item, a name that stands twice and a row it cannot read.
+His D4568 and D4573, [ASK-GATE]. Every helper is handed the lines below as it starts, and a chat is shown them before a question or a drawing goes to him. A line is written only after it is checked against the code, and only with a test that fails when the thing becomes possible (part 1) or is built (part 2): the line and its test go in that same change. The document check (`scripts/docsize.mjs`) fails a line with no test, a test that is gone or skipped, an "Ends when" that is no open item, a name that stands twice and a row it cannot read (a name without a hyphen among them).
 
 **How to read "Gives it away":** each phrase in backticks is looked for in a find's plain words; `/` parts the words that may stand in one place. They flag a line for a second look and refuse nothing.
 

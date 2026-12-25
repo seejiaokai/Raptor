@@ -8,7 +8,7 @@
 export const HOUR = 3600e3, DAY = 24 * HOUR
 export const LIST_FILE = 'raptor-port/docs/cannot-happen-today.md'
 /** A line shown to a chat is 200 characters at most. */
-export const cut = (s, n = 200) => { const t = String(s).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t }
+export const cut = (s, n = 200) => { const t = String(s).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + '…' : t }
 
 /* ---------- words made plain: two texts are "the same words" when this makes them equal ---------- */
 const ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', middot: '·', ndash: '–', mdash: '—', hellip: '…', times: '×', rarr: '→', larr: '←' }
@@ -365,12 +365,13 @@ const DRAW = [
   new RegExp('\\b(?:you |please )?(?:make|draw|build|design)s?\\b (?:and draw |only )?(?:me )?(?:a|an|one|the|two|three|\\d+)?\\b[^.\\n]{0,30}?' + THING, 'i'),
 ]
 const READER = /\b(?:you )?(?:did not|didn.t) (?:make|draw|write|build)\b|\bmade none\b|\b(?:fresh|one|blind) (?:reviewer|reader|checker)\b|\b(?:reading|reads?|review|check) (?:a|the|one) (?:short )?(?:mock|questions?)|\border: review\b|^#* ?review\b|^you (?:are|check|review|correct)\b[^.]{0,60}\b(?:review|check|reader|walker|correct)/im
-const TITLED = /\b(?:draw|page|mock|picture|question|drawing|redraw|card|sketch|design)/i, OTHER = /\b(?:review|check|read|walk|bug|judge|scenario|blind|fix|mend)/i
+const TITLED = /\b(?:re)?draws?\b|\bmock-?ups?\b|\b(?:draft|make|add|correct)s?\b.{0,30}\b(?:questions?|cards?|(?:owner's|his|morning) page)\b|\bpictures?\b.{0,40}\b(?:questions?|cards?|owner)/i, OTHER = /\b(?:review|check|read|walk|bug|judge|scenario|blind|fix|mend)/i
 export function drawing(prompt, file, message = false, title = '') {
   // a message to a helper at work is an order to draw only when it opens as one
   if (message) { const h = head(prompt).slice(0, 200); return !READER.test(h) && DRAW.slice(0, 4).some((r) => r.exec(h)?.index === 0) }
   const parts = [head(prompt), ...(file ? [head(file)] : [])]
-  // by its title: ten real orders the prompt's own words did not give away, no false one among 1,182
+  // by its title too, when the prompt only names a file: a dozen real orders in six days. Any title with "page" or "design" in it
+  // was tried and dropped: it stopped 65, most of them design notes and builds he never sees
   return !parts.some((p) => READER.test(p)) && ((TITLED.test(title) && !OTHER.test(title)) || parts.some((p) => DRAW.some((r) => r.test(p))))
 }
 /** The words of an order the look searches by and knows it by: its first 1,500 characters rank his rulings best of the four

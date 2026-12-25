@@ -429,3 +429,13 @@ test('the head of the commands says each one there is, and a wrong one is told t
   const head = readFileSync(new URL('./ask-gate.mjs', import.meta.url), 'utf8').split('\nimport ')[0], out = (await run(['nonsense'], S.realWhere())).out
   for (const c of /commands: ([\w, ]+)/.exec(out)[1].split(', ')) assert.match(head, new RegExp(`^//     ${c.trim()} `, 'm'), c)
 })
+test('only a title that draws for him makes a drawing order: real titles of six days, caught and not', () => {
+  const order = 'You are a fresh helper. Your whole order is the file named below: do exactly what it says.', by = (t) => L.drawing(order, null, false, t)
+  for (const t of ["Draw the morning's questions page", 'Pictures and draft question card', 'Pictures for the missing box question', 'Draft the questions page and its pictures', 'Job 1: OIL pictures and question page',
+    'Job 4: pictures for the other five questions', 'Correct the questions page', "Make the owner's morning page", 'Add two questions to the morning page', 'Draft two questions for his page', "Marked pictures for the owner's list", 'Mock-up: the drag window without a list']) assert.ok(by(t), t)
+  for (const t of ["Rethink the bell list's closing design", 'Fable: design and build plan', "Design cure: week view's tap", 'Build design 5', 'Build the practice page and its rehearsal', "Fable's opinion on Question 4", "Fable's view on three questions",
+    'What is drawn in front, in a real browser', 'Which trials need no app page', "The page drawer's lines, run 1", 'Two hook facts from the official page', 'Write pointers and organise both pages', 'Place our lines on the new rules page', 'Review the questions page']) assert.ok(!by(t), t)
+})
+test('a line cut at 200 never ends in half an emoji, which the app could not send', () => {
+  assert.ok(L.cut('x'.repeat(198) + '😀 and on it goes').isWellFormed())
+})
