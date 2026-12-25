@@ -1,0 +1,1643 @@
+r1 v4
+== R2-1a D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T05:58:11.017Z)
+  press #topnav [data-page="editsched"] @202,29
+  press #eWeek [data-sbday="0"] @140,232
+  press #schedBoard [data-sbtab="2"] @694,26
+  press #schedBoard [data-fill="a:2.0.+"] @819,429
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @1301,570
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-beak="2"] @360,210 -> R2-1a-D-01-orig-first.png / R2-1a-D-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 1
+  press #schedBoard [data-fill="a:2.0.+"] @819,463
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @1301,732 -> R2-1a-D-03-ranger-on-first.png / R2-1a-D-04-ranger-on-settled.png
+  put bane on a:2.0.+: ["BladeIP","RangerIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @336,247 -> R2-1a-D-05-s1-list-board-first.png / R2-1a-D-06-s1-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,281 -> R2-1a-D-07-s1-line-board-first.png / R2-1a-D-08-s1-line-board-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"RangerIP, changed, waiting to go out as AL1","box":[594,456,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @130,295 -> R2-1a-D-09-s1-list-week-first.png / R2-1a-D-10-s1-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,263 -> R2-1a-D-11-s1-line-week-first.png / R2-1a-D-12-s1-line-week-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"RangerIP, changed, waiting to go out as AL1","box":[339,424,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: 
+  press .chgwin .win-x @1499,120
+  press #eWeek [data-sbday="2"] @145,131
+-- step 2
+  press #schedBoard [data-alpub="2"] @459,247 -> R2-1a-D-13-al1-first.png / R2-1a-D-14-al1-settled.png
+  day now reads AL1|AL1
+  drag #schedBoard [data-slot="a:2.0.1"] -> [1102,595] -> R2-1a-D-15-ranger-off-first.png / R2-1a-D-16-ranger-off-settled.png
+  people ["BladeIP"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @318,247 -> R2-1a-D-17-s2-list-board-first.png / R2-1a-D-18-s2-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL2","tabs":["New to you 0","All changes 13","To go out · AL2 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,281 -> R2-1a-D-19-s2-line-board-first.png / R2-1a-D-20-s2-line-board-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIP, Empty, changed, waiting to go out as AL2+ add","box":[516,456,309,15],"inSight":true,"coveredBy":null}] | note: ["Ranger removed","That seat is empty now"] | bubble: 
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @130,165 -> R2-1a-D-21-s2-list-week-first.png / R2-1a-D-22-s2-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL2","tabs":["New to you 0","All changes 13","To go out · AL2 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,263 -> R2-1a-D-23-s2-line-week-first.png / R2-1a-D-24-s2-line-week-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIP, Empty, changed, waiting to go out as AL2+ add","box":[261,415,158,34],"inSight":true,"coveredBy":null}] | note: ["That seat is empty now"] | bubble: 
+  press .chgwin .win-x @1499,120
+  press #eWeek [data-sbday="2"] @145,122
+-- step 3
+  press #schedBoard [data-fill="a:2.0.+"] @819,466
+  press #sbRoster [data-person="rocky"], .roster [data-person="rocky"], #dockRoster [data-person="rocky"] @1453,660 -> R2-1a-D-25-hex-on-first.png / R2-1a-D-26-hex-on-settled.png
+  put rocky on a:2.0.+: ["BladeIP","HexC, changed, waiting to go out as AL2"]
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @319,247 -> R2-1a-D-27-s3-list-board-first.png / R2-1a-D-28-s3-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL2","tabs":["New to you 0","All changes 14","To go out · AL2 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Hex","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,281 -> R2-1a-D-29-s3-line-board-first.png / R2-1a-D-30-s3-line-board-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"HexC, changed, waiting to go out as AL2","box":[594,456,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex planned"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00 | Ranger → — | Saber · 15/7 09:00 | set to Hex | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @131,151 -> R2-1a-D-31-s3-list-week-first.png / R2-1a-D-32-s3-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL2","tabs":["New to you 0","All changes 14","To go out · AL2 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Hex","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,263 -> R2-1a-D-33-s3-line-week-first.png / R2-1a-D-34-s3-line-week-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"HexC, changed, waiting to go out as AL2","box":[339,424,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex planned"] | bubble: 
+  press .chgwin .win-x @1499,120
+  press #eWeek [data-sbday="2"] @145,131
+
+r1 v4
+== R2-1b D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T05:58:10.953Z)
+  press #topnav [data-page="editsched"] @202,29
+  press #eWeek [data-sbday="0"] @140,232
+  press #schedBoard [data-sbtab="2"] @694,26
+  press #schedBoard [data-fill="a:2.0.+"] @819,429
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @1301,570
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-beak="2"] @360,210 -> R2-1b-D-01-orig-first.png / R2-1b-D-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 4 desk
+  (person scrolls to #schedBoard [data-fill="d:2.0.0.+"] was {"there":true,"x":516,"y":1462,"w":309,"h":15,"on":false,"over":null} )
+  press #schedBoard [data-fill="d:2.0.0.+"] @819,488
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @1301,714 -> R2-1b-D-03-desk-extra-on-first.png / R2-1b-D-04-desk-extra-on-settled.png
+  put bane on d:2.0.0.+: ["SidewinderIP","RangerIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 1 pending
+  (person scrolls to #schedBoard [data-pendlist="2"] was {"there":true,"x":301,"y":-748,"w":70,"h":16,"on":false,"over":null} )
+  press #schedBoard [data-pendlist="2"] @336,247 -> R2-1b-D-05-s4desk-list-board-first.png / R2-1b-D-06-s4desk-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SDO · extras | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,281 -> R2-1b-D-07-s4desk-line-board-first.png / R2-1b-D-08-s4desk-line-board-settled.png
+  -> marked: [{"what":"d:2.0.0.x0","text":"RangerIP, changed, waiting to go out as AL1","box":[594,478,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: DUTY · SDO | set to Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @130,295 -> R2-1b-D-09-s4desk-list-week-first.png / R2-1b-D-10-s4desk-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SDO · extras | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,263 -> R2-1b-D-11-s4desk-line-week-first.png / R2-1b-D-12-s4desk-line-week-settled.png
+  -> marked: [{"what":"d:2.0.0.x0","text":"RangerIP, changed, waiting to go out as AL1","box":[339,424,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: 
+  press .chgwin .win-x @1499,120
+  (person scrolls to #eWeek [data-sbday="0"] was {"there":true,"x":-1026,"y":-728,"w":76,"h":15,"on":false,"over":null} )
+  press #eWeek [data-sbday="0"] @140,266
+  press #schedBoard [data-sbtab="2"] @694,26
+-- step 4 passenger
+  (person scrolls to #schedBoard [data-fill="s:2.oft.0.+"] was {"there":true,"x":516,"y":922,"w":309,"h":15,"on":false,"over":null} )
+  press #schedBoard [data-fill="s:2.oft.0.+"] @819,488
+  press #sbRoster [data-person="rocky"], .roster [data-person="rocky"], #dockRoster [data-person="rocky"] @1453,837 -> R2-1b-D-13-pax-on-first.png / R2-1b-D-14-pax-on-settled.png
+  put rocky on s:2.oft.0.+: ["HavocIP","RyderC","ScribeD","CHexC, changed, waiting to go out as AL1"]
+  the count beside the day reads: 2 pending
+  (person scrolls to #schedBoard [data-pendlist="2"] was {"there":true,"x":301,"y":-1192,"w":72,"h":16,"on":false,"over":null} )
+  press #schedBoard [data-pendlist="2"] @337,247 -> R2-1b-D-15-s4pax-list-board-first.png / R2-1b-D-16-s4pax-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 8","To go out · AL1 2"],"list":[{"t":"OFT EP-4 · extras | Saber | 15/7 09:00 | Hex","btn":true},{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: OFT EP-4 · extras | Saber | 15/7 09:00 | Hex | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Hex/ }).first() @1330,281 -> R2-1b-D-17-s4pax-line-board-first.png / R2-1b-D-18-s4pax-line-board-settled.png
+  -> marked: [{"what":"s:2.oft.0.x0","text":"CHexC, changed, waiting to go out as AL1","box":[750,477,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex — Conflict: Sim EP-4 09:00–10:30 & VL ACM (step 09:35, T/O 10:35) (+2 more)"] | bubble: SIM · OFT EP-4 | set to Hex | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @131,295 -> R2-1b-D-19-s4pax-list-week-first.png / R2-1b-D-20-s4pax-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 8","To go out · AL1 2"],"list":[{"t":"OFT EP-4 · extras | Saber | 15/7 09:00 | Hex","btn":true},{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: OFT EP-4 · extras | Saber | 15/7 09:00 | Hex | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Hex/ }).first() @1330,263 -> R2-1b-D-21-s4pax-line-week-first.png / R2-1b-D-22-s4pax-line-week-settled.png
+  -> marked: [{"what":"s:2.oft.0.x0","text":"CHexC, changed, waiting to go out as AL1","box":[339,425,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex — Conflict: Sim EP-4 09:00–10:30 & VL ACM (step 09:35, T/O 10:35) (+2 more)"] | bubble: 
+  press .chgwin .win-x @1499,120
+  (person scrolls to #eWeek [data-sbday="0"] was {"there":true,"x":-1026,"y":-1104,"w":76,"h":15,"on":false,"over":null} )
+  press #eWeek [data-sbday="0"] @140,266
+  press #schedBoard [data-sbtab="2"] @694,26
+-- step 4 the passenger seat itself (Scribe to Scope)
+  drag #sbRoster [data-person="stuff"] -> "#schedBoard [data-slot=\"s:2.oft.0.pax.2\"]" -> R2-1b-D-23-pax-scope-first.png / R2-1b-D-24-pax-scope-settled.png
+  people ["HavocIP","RyderC","ScopeIW, changed, waiting to go out as AL1","CHexC, changed, waiting to go out as AL1"]
+  the count beside the day reads: 4 pending
+  (person scrolls to #schedBoard [data-pendlist="2"] was {"there":true,"x":301,"y":-1187,"w":72,"h":16,"on":false,"over":null} )
+  press #schedBoard [data-pendlist="2"] @337,247 -> R2-1b-D-25-s4paxseat-list-board-first.png / R2-1b-D-26-s4paxseat-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 4 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 4"],"list":[{"t":"OFT EP-4 · passengers | Saber | 15/7 09:00 | Scribe → taken off","btn":true},{"t":"OFT EP-4 · passengers | Saber | 15/7 09:00 | Scope","btn":true},{"t":"OFT EP-4 · extras | Saber | 15/7 09:00 | Hex","btn":true},{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"4 pending","pub":"Publish AL1","gold":[]}
+  line: OFT EP-4 · passengers | Saber | 15/7 09:00 | Scope | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Scope/ }).first() @1330,326 -> R2-1b-D-27-s4paxseat-line-board-first.png / R2-1b-D-28-s4paxseat-line-board-settled.png
+  -> marked: [{"what":"s:2.oft.0.pax.2","text":"ScopeIW, changed, waiting to go out as AL1","box":[672,477,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex — Conflict: Sim EP-4 09:00–10:30 & VL ACM (step 09:35, T/O 10:35) (+2 more)"] | bubble: SIM · OFT EP-4 | Scribe → Scope | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 4 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @131,295 -> R2-1b-D-29-s4paxseat-list-week-first.png / R2-1b-D-30-s4paxseat-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 4 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 4"],"list":[{"t":"OFT EP-4 · passengers | Saber | 15/7 09:00 | Scribe → taken off","btn":true},{"t":"OFT EP-4 · passengers | Saber | 15/7 09:00 | Scope","btn":true},{"t":"OFT EP-4 · extras | Saber | 15/7 09:00 | Hex","btn":true},{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"4 pending","pub":"Publish AL1","gold":[]}
+  line: OFT EP-4 · passengers | Saber | 15/7 09:00 | Scope | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Scope/ }).first() @1330,308 -> R2-1b-D-31-s4paxseat-line-week-first.png / R2-1b-D-32-s4paxseat-line-week-settled.png
+  -> marked: [{"what":"s:2.oft.0.pax.2","text":"ScopeIW, changed, waiting to go out as AL1","box":[261,425,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex — Conflict: Sim EP-4 09:00–10:30 & VL ACM (step 09:35, T/O 10:35) (+2 more)"] | bubble: 
+  press .chgwin .win-x @1499,120
+  (person scrolls to #eWeek [data-sbday="0"] was {"there":true,"x":-1026,"y":-1104,"w":76,"h":15,"on":false,"over":null} )
+  press #eWeek [data-sbday="0"] @140,266
+  press #schedBoard [data-sbtab="2"] @694,26
+
+r1 v4
+== R2-1c D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T05:58:10.694Z)
+  press #topnav [data-page="editsched"] @202,29
+  press #eWeek [data-sbday="0"] @140,232
+  press #schedBoard [data-sbtab="2"] @694,26
+  press #schedBoard [data-fill="a:2.0.+"] @819,429
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @1301,570
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-fill="a:2.0.+"] @819,429
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @1301,732
+  put bane on a:2.0.+: ["BladeIP","RangerIP"]
+  press #schedBoard [data-beak="2"] @360,210 -> R2-1c-D-01-orig-first.png / R2-1c-D-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 5
+  drag #schedBoard [data-slot="a:2.0.1"] -> "#schedBoard [data-slot=\"a:2.0.0\"]" -> R2-1c-D-03-swap-first.png / R2-1c-D-04-swap-settled.png
+  people ["RangerIP, changed, waiting to go out as AL1","BladeIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @336,247 -> R2-1c-D-05-s5-list-board-first.png / R2-1c-D-06-s5-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | order changed","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | order changed | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /SODB/ }).first() @1330,281 -> R2-1c-D-07-s5-line-board-first.png / R2-1c-D-08-s5-line-board-settled.png
+  -> marked: [{"what":"a:2.0.0","text":"RangerIP, changed, waiting to go out as AL1","box":[516,456,74,15],"inSight":true,"coveredBy":null}] | note: ["Wednesday published and approved"] | bubble: PROGRAMME · SODB | set to Blade | Saber · 15/7 09:00 | Blade → Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @130,295 -> R2-1c-D-09-s5-list-week-first.png / R2-1c-D-10-s5-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | order changed","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | order changed | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /SODB/ }).first() @1330,263 -> R2-1c-D-11-s5-line-week-first.png / R2-1c-D-12-s5-line-week-settled.png
+  -> marked: [{"what":"a:2.0.0","text":"RangerIP, changed, waiting to go out as AL1","box":[261,424,74,15],"inSight":true,"coveredBy":null}] | note: ["Wednesday published and approved"] | bubble: 
+  press .chgwin .win-x @1499,120
+  press #eWeek [data-sbday="2"] @145,131
+
+r1 v4
+== R2-1d D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T05:58:10.914Z)
+  press #topnav [data-page="editsched"] @202,29
+  press #eWeek [data-sbday="0"] @140,232
+  press #schedBoard [data-sbtab="2"] @694,26
+  press #schedBoard [data-fill="a:2.0.+"] @819,429
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @1301,570
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-fill="a:2.0.+"] @819,429
+  press #sbRoster [data-person="psy"], .roster [data-person="psy"], #dockRoster [data-person="psy"] @1453,570
+  put psy on a:2.0.+: ["BladeIP","CutterC"]
+  press #schedBoard [data-beak="2"] @360,210 -> R2-1d-D-01-orig-first.png / R2-1d-D-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 6
+  press #schedBoard [data-fill="a:2.0.+"] @819,463
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @1301,732 -> R2-1d-D-03-ranger-on-first.png / R2-1d-D-04-ranger-on-settled.png
+  put bane on a:2.0.+: ["BladeIP","CutterC","RangerIP, changed, waiting to go out as AL1"]
+  drag #schedBoard [data-slot="a:2.0.1"] -> [1102,598] -> R2-1d-D-05-cutter-off-first.png / R2-1d-D-06-cutter-off-settled.png
+  people ["BladeIP","RangerIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @337,247 -> R2-1d-D-07-s6ranger-list-board-first.png / R2-1d-D-08-s6ranger-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,326 -> R2-1d-D-09-s6ranger-line-board-first.png / R2-1d-D-10-s6ranger-line-board-settled.png
+  -> marked: [{"what":"a:2.0.2","text":"RangerIP, changed, waiting to go out as AL1","box":[594,456,74,15],"inSight":true,"coveredBy":null}] | note: ["Cutter removed"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @131,295 -> R2-1d-D-11-s6ranger-list-week-first.png / R2-1d-D-12-s6ranger-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,308 -> R2-1d-D-13-s6ranger-line-week-first.png / R2-1d-D-14-s6ranger-line-week-settled.png
+  -> marked: [{"what":"a:2.0.2","text":"RangerIP, changed, waiting to go out as AL1","box":[339,424,74,15],"inSight":true,"coveredBy":null}] | note: ["Cutter removed"] | bubble: 
+  press .chgwin .win-x @1499,120
+  press #eWeek [data-sbday="2"] @145,131
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @337,247 -> R2-1d-D-15-s6cutter-list-board-first.png / R2-1d-D-16-s6cutter-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Cutter → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Cutter/ }).first() @1330,281 -> R2-1d-D-17-s6cutter-line-board-first.png / R2-1d-D-18-s6cutter-line-board-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIPRangerIP, changed, waiting to go out as AL1, Empty, c","box":[516,456,309,15],"inSight":true,"coveredBy":null}] | note: ["Cutter removed","That seat is empty now"] | bubble: 
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @131,160 -> R2-1d-D-19-s6cutter-list-week-first.png / R2-1d-D-20-s6cutter-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Cutter → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Cutter/ }).first() @1330,263 -> R2-1d-D-21-s6cutter-line-week-first.png / R2-1d-D-22-s6cutter-line-week-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIPRangerIP, changed, waiting to go out as AL1, Empty, c","box":[261,405,158,53],"inSight":true,"coveredBy":null}] | note: ["That seat is empty now"] | bubble: 
+  press .chgwin .win-x @1499,120
+  press #eWeek [data-sbday="2"] @145,112
+
+r1 v4
+== R2-1a P browser 26.5 app date: Wed Jul 15 2026 09:00:03 GMT+0800 (GMT+08:00) (real 2026-12-25T05:59:08.901Z)
+  press #burger @30,24
+  press #drawer [data-page="editsched"] @170,121
+  press #eWeek [data-sbday="0"] @123,152
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+  press #schedBoard [data-fill="a:2.0.+"] @174,553
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @195,267
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-beak="2"] @70,247 -> R2-1a-P-01-orig-first.png / R2-1a-P-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 1
+  press #schedBoard [data-fill="a:2.0.+"] @174,612
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @195,429 -> R2-1a-P-03-ranger-on-first.png / R2-1a-P-04-ranger-on-settled.png
+  put bane on a:2.0.+: ["BladeIP","RangerIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @59,284 -> R2-1a-P-05-s1-list-board-first.png / R2-1a-P-06-s1-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-P-07-s1-line-board-first.png / R2-1a-P-08-s1-line-board-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"RangerIP, changed, waiting to go out as AL1","box":[106,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @132,184 -> R2-1a-P-09-s1-list-week-first.png / R2-1a-P-10-s1-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-P-11-s1-line-week-first.png / R2-1a-P-12-s1-line-week-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"RangerIP, changed, waiting to go out as AL1","box":[204,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,65
+-- step 2
+  (person scrolls to #schedBoard [data-sign="cur"][data-signday="2"] was {"there":true,"x":25,"y":15,"w":165,"h":19,"on":false,"over":"sbDate"} )
+  press #schedBoard [data-alpub="2"] @167,306 -> R2-1a-P-13-al1-first.png / R2-1a-P-14-al1-settled.png
+  day now reads AL1|AL1
+  drag #schedBoard [data-slot="a:2.0.1"] -> [270,801] -> R2-1a-P-15-ranger-off-first.png / R2-1a-P-16-ranger-off-settled.png
+  people ["BladeIP","RangerIP, changed in AL1"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @314,253 -> R2-1a-P-17-s2-list-board-first.png / R2-1a-P-18-s2-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL2","tabs":["New to you 0","All changes 13","To go out · AL2 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-P-19-s2-line-board-first.png / R2-1a-P-20-s2-line-board-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIP, Empty, changed, waiting to go out as AL2+ add","box":[28,457,152,34],"inSight":true,"coveredBy":null}] | note: ["Ranger removed","That seat is empty now"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @132,97 -> R2-1a-P-21-s2-list-week-first.png / R2-1a-P-22-s2-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL2","tabs":["New to you 0","All changes 13","To go out · AL2 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-P-23-s2-line-week-first.png / R2-1a-P-24-s2-line-week-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIP, Empty, changed, waiting to go out as AL2+ add","box":[202,412,76,49],"inSight":true,"coveredBy":null}] | note: ["That seat is empty now"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,65
+-- step 3
+  press #schedBoard [data-fill="a:2.0.+"] @174,486
+  press #sbRoster [data-person="rocky"], .roster [data-person="rocky"], #dockRoster [data-person="rocky"] @277,357 -> R2-1a-P-25-hex-on-first.png / R2-1a-P-26-hex-on-settled.png
+  put rocky on a:2.0.+: ["BladeIP","HexC, changed, waiting to go out as AL2"]
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @315,88 -> R2-1a-P-27-s3-list-board-first.png / R2-1a-P-28-s3-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL2","tabs":["New to you 0","All changes 14","To go out · AL2 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Hex","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-P-29-s3-line-board-first.png / R2-1a-P-30-s3-line-board-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"HexC, changed, waiting to go out as AL2","box":[106,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex planned"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00 | Ranger → — | Saber · 15/7 09:00 | set to Hex | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @133,97 -> R2-1a-P-31-s3-list-week-first.png / R2-1a-P-32-s3-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL2","tabs":["New to you 0","All changes 14","To go out · AL2 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Hex","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-P-33-s3-line-week-first.png / R2-1a-P-34-s3-line-week-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"HexC, changed, waiting to go out as AL2","box":[204,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex planned"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,65
+
+r1 v4
+== R2-1b P browser 26.5 app date: Wed Jul 15 2026 09:00:03 GMT+0800 (GMT+08:00) (real 2026-12-25T05:59:08.871Z)
+  press #burger @30,24
+  press #drawer [data-page="editsched"] @170,121
+  press #eWeek [data-sbday="0"] @123,152
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+  press #schedBoard [data-fill="a:2.0.+"] @174,553
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @195,267
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-beak="2"] @70,247 -> R2-1b-P-01-orig-first.png / R2-1b-P-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 4 desk
+  (person scrolls to #schedBoard [data-fill="d:2.0.0.+"] was {"there":true,"x":28,"y":2526,"w":152,"h":15,"on":false,"over":null} )
+  press #schedBoard [data-fill="d:2.0.0.+"] @174,477
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @195,411 -> R2-1b-P-03-desk-extra-on-first.png / R2-1b-P-04-desk-extra-on-settled.png
+  put bane on d:2.0.0.+: ["SidewinderIP","RangerIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 1 pending
+  (person scrolls to #schedBoard [data-pendlist="2"] was {"there":true,"x":24,"y":-1810,"w":70,"h":16,"on":false,"over":null} )
+  press #schedBoard [data-pendlist="2"] @59,284 -> R2-1b-P-05-s4desk-list-board-first.png / R2-1b-P-06-s4desk-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SDO · extras | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1b-P-07-s4desk-line-board-first.png / R2-1b-P-08-s4desk-line-board-settled.png
+  -> marked: [{"what":"d:2.0.0.x0","text":"RangerIP, changed, waiting to go out as AL1","box":[106,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: DUTY · SDO | set to Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @132,184 -> R2-1b-P-09-s4desk-list-week-first.png / R2-1b-P-10-s4desk-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SDO · extras | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1b-P-11-s4desk-line-week-first.png / R2-1b-P-12-s4desk-line-week-settled.png
+  -> marked: [{"what":"d:2.0.0.x0","text":"RangerIP, changed, waiting to go out as AL1","box":[200,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: 
+  press .chgwin .win-x @367,838
+  (person scrolls to #eWeek [data-sbday="0"] was {"there":true,"x":-695,"y":-831,"w":76,"h":15,"on":false,"over":null} )
+  press #eWeek [data-sbday="0"] @123,152
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+-- step 4 passenger
+  (person scrolls to #schedBoard [data-fill="s:2.oft.0.+"] was {"there":true,"x":28,"y":1289,"w":152,"h":34,"on":false,"over":null} )
+  press #schedBoard [data-fill="s:2.oft.0.+"] @174,486
+  press #sbRoster [data-person="rocky"], .roster [data-person="rocky"], #dockRoster [data-person="rocky"] @277,569 -> R2-1b-P-13-pax-on-first.png / R2-1b-P-14-pax-on-settled.png
+  put rocky on s:2.oft.0.+: ["HavocIP","RyderC","ScribeD","CHexC, changed, waiting to go out as AL1"]
+  the count beside the day reads: 2 pending
+  (person scrolls to #schedBoard [data-pendlist="2"] was {"there":true,"x":24,"y":-2637,"w":72,"h":16,"on":false,"over":null} )
+  press #schedBoard [data-pendlist="2"] @60,284 -> R2-1b-P-15-s4pax-list-board-first.png / R2-1b-P-16-s4pax-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 8","To go out · AL1 2"],"list":[{"t":"OFT EP-4 · extras | Saber | 15/7 09:00 | Hex","btn":true},{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: OFT EP-4 · extras | Saber | 15/7 09:00 | Hex | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Hex/ }).first() @201,522 -> R2-1b-P-17-s4pax-line-board-first.png / R2-1b-P-18-s4pax-line-board-settled.png
+  -> marked: [{"what":"s:2.oft.0.x0","text":"CHexC, changed, waiting to go out as AL1","box":[106,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex — Conflict: Sim EP-4 09:00–10:30 & VL ACM (step 09:35, T/O 10:35) (+2 more)"] | bubble: SIM · OFT EP-4 | set to Hex | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @133,184 -> R2-1b-P-19-s4pax-list-week-first.png / R2-1b-P-20-s4pax-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 8","To go out · AL1 2"],"list":[{"t":"OFT EP-4 · extras | Saber | 15/7 09:00 | Hex","btn":true},{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: OFT EP-4 · extras | Saber | 15/7 09:00 | Hex | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Hex/ }).first() @201,522 -> R2-1b-P-21-s4pax-line-week-first.png / R2-1b-P-22-s4pax-line-week-settled.png
+  -> marked: [{"what":"s:2.oft.0.x0","text":"CHexC, changed, waiting to go out as AL1","box":[200,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex — Conflict: Sim EP-4 09:00–10:30 & VL ACM (step 09:35, T/O 10:35) (+2 more)"] | bubble: 
+  press .chgwin .win-x @367,838
+  (person scrolls to #eWeek [data-sbday="0"] was {"there":true,"x":-695,"y":-1246,"w":76,"h":15,"on":false,"over":null} )
+  press #eWeek [data-sbday="0"] @123,152
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+-- step 4 the passenger seat itself (Scribe to Scope)
+  people ["HavocIP","RyderC","ScribeD","CHexC, changed, waiting to go out as AL1"]
+  the count beside the day reads: 2 pending
+  (person scrolls to #schedBoard [data-pendlist="2"] was {"there":true,"x":24,"y":-2646,"w":72,"h":16,"on":false,"over":null} )
+  press #schedBoard [data-pendlist="2"] @60,284 -> R2-1b-P-23-s4paxseat-list-board-first.png / R2-1b-P-24-s4paxseat-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 8","To go out · AL1 2"],"list":[{"t":"OFT EP-4 · extras | Saber | 15/7 09:00 | Hex","btn":true},{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  NO LINE with /Scope/
+  press .chgwin .win-x @369,344
+  press #sbDone @379,21
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @133,184 -> R2-1b-P-25-s4paxseat-list-week-first.png / R2-1b-P-26-s4paxseat-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 8","To go out · AL1 2"],"list":[{"t":"OFT EP-4 · extras | Saber | 15/7 09:00 | Hex","btn":true},{"t":"SDO · extras | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  NO LINE with /Scope/
+  press .chgwin .win-x @369,344
+  press #eWeek [data-sbday="2"] @130,152
+
+r1 v4
+== R2-1c P browser 26.5 app date: Wed Jul 15 2026 09:00:03 GMT+0800 (GMT+08:00) (real 2026-12-25T05:59:08.820Z)
+  press #burger @30,24
+  press #drawer [data-page="editsched"] @170,121
+  press #eWeek [data-sbday="0"] @123,152
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+  press #schedBoard [data-fill="a:2.0.+"] @174,553
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @195,267
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-fill="a:2.0.+"] @174,580
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @195,429
+  put bane on a:2.0.+: ["BladeIP","RangerIP"]
+  press #schedBoard [data-beak="2"] @70,247 -> R2-1c-P-01-orig-first.png / R2-1c-P-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 5
+  drag #schedBoard [data-slot="a:2.0.1"] -> "#schedBoard [data-slot=\"a:2.0.0\"]" -> R2-1c-P-03-swap-first.png / R2-1c-P-04-swap-settled.png
+  people ["RangerIP, changed, waiting to go out as AL1","BladeIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @59,284 -> R2-1c-P-05-s5-list-board-first.png / R2-1c-P-06-s5-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | order changed","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | order changed | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /SODB/ }).first() @201,522 -> R2-1c-P-07-s5-line-board-first.png / R2-1c-P-08-s5-line-board-settled.png
+  -> marked: [{"what":"a:2.0.0","text":"RangerIP, changed, waiting to go out as AL1","box":[28,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Wednesday published and approved"] | bubble: PROGRAMME · SODB | set to Blade | Saber · 15/7 09:00 | Blade → Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @132,184 -> R2-1c-P-09-s5-list-week-first.png / R2-1c-P-10-s5-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | order changed","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | order changed | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /SODB/ }).first() @201,522 -> R2-1c-P-11-s5-line-week-first.png / R2-1c-P-12-s5-line-week-settled.png
+  -> marked: [{"what":"a:2.0.0","text":"RangerIP, changed, waiting to go out as AL1","box":[204,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Wednesday published and approved"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,82
+
+r1 v4
+== R2-1d P browser 26.5 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T05:59:04.147Z)
+  press #burger @30,24
+  press #drawer [data-page="editsched"] @170,121
+  press #eWeek [data-sbday="0"] @123,152
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+  press #schedBoard [data-fill="a:2.0.+"] @174,553
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @195,267
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-fill="a:2.0.+"] @174,580
+  press #sbRoster [data-person="psy"], .roster [data-person="psy"], #dockRoster [data-person="psy"] @277,267
+  put psy on a:2.0.+: ["BladeIP","CutterC"]
+  press #schedBoard [data-beak="2"] @70,247 -> R2-1d-P-01-orig-first.png / R2-1d-P-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 6
+  press #schedBoard [data-fill="a:2.0.+"] @174,627
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @195,429 -> R2-1d-P-03-ranger-on-first.png / R2-1d-P-04-ranger-on-settled.png
+  put bane on a:2.0.+: ["BladeIP","CutterC","RangerIP, changed, waiting to go out as AL1"]
+  drag #schedBoard [data-slot="a:2.0.1"] -> [270,804] -> R2-1d-P-05-cutter-off-first.png / R2-1d-P-06-cutter-off-settled.png
+  people ["BladeIP","CutterC","RangerIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @60,284 -> R2-1d-P-07-s6ranger-list-board-first.png / R2-1d-P-08-s6ranger-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,567 -> R2-1d-P-09-s6ranger-line-board-first.png / R2-1d-P-10-s6ranger-line-board-settled.png
+  -> marked: [{"what":"a:2.0.2","text":"RangerIP, changed, waiting to go out as AL1","box":[106,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Cutter removed"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @133,184 -> R2-1d-P-11-s6ranger-list-week-first.png / R2-1d-P-12-s6ranger-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,567 -> R2-1d-P-13-s6ranger-line-week-first.png / R2-1d-P-14-s6ranger-line-week-settled.png
+  -> marked: [{"what":"a:2.0.2","text":"RangerIP, changed, waiting to go out as AL1","box":[204,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Cutter removed"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,65
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @60,126 -> R2-1d-P-15-s6cutter-list-board-first.png / R2-1d-P-16-s6cutter-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Cutter → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Cutter/ }).first() @201,522 -> R2-1d-P-17-s6cutter-line-board-first.png / R2-1d-P-18-s6cutter-line-board-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIPRangerIP, changed, waiting to go out as AL1, Empty, c","box":[28,457,152,34],"inSight":true,"coveredBy":null}] | note: ["Cutter removed","That seat is empty now"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @133,97 -> R2-1d-P-19-s6cutter-list-week-first.png / R2-1d-P-20-s6cutter-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Cutter → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Cutter/ }).first() @201,522 -> R2-1d-P-21-s6cutter-line-week-first.png / R2-1d-P-22-s6cutter-line-week-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIPRangerIP, changed, waiting to go out as AL1, Empty, c","box":[202,404,76,66],"inSight":true,"coveredBy":null}] | note: ["That seat is empty now"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,57
+
+r1 v4
+== R2-1a T browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:00:07.949Z)
+  press #burger @30,24
+  press #drawer [data-page="editsched"] @170,122
+  press #eWeek [data-sbday="0"] @123,150
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+  press #schedBoard [data-fill="a:2.0.+"] @174,552
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @195,263
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-beak="2"] @70,247 -> R2-1a-T-01-orig-first.png / R2-1a-T-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 1
+  press #schedBoard [data-fill="a:2.0.+"] @174,611
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @195,425 -> R2-1a-T-03-ranger-on-first.png / R2-1a-T-04-ranger-on-settled.png
+  put bane on a:2.0.+: ["BladeIP","RangerIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @59,284 -> R2-1a-T-05-s1-list-board-first.png / R2-1a-T-06-s1-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-T-07-s1-line-board-first.png / R2-1a-T-08-s1-line-board-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"RangerIP, changed, waiting to go out as AL1","box":[106,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @132,183 -> R2-1a-T-09-s1-list-week-first.png / R2-1a-T-10-s1-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 7","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-T-11-s1-line-week-first.png / R2-1a-T-12-s1-line-week-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"RangerIP, changed, waiting to go out as AL1","box":[204,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Ranger planned"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,66
+-- step 2
+  (person scrolls to #schedBoard [data-sign="cur"][data-signday="2"] was {"there":true,"x":25,"y":16,"w":165,"h":19,"on":false,"over":"sbDate"} )
+  press #schedBoard [data-alpub="2"] @167,306 -> R2-1a-T-13-al1-first.png / R2-1a-T-14-al1-settled.png
+  day now reads AL1|AL1
+  finger drag #schedBoard [data-slot="a:2.0.1"] -> [272,802] -> R2-1a-T-15-ranger-off-first.png / R2-1a-T-16-ranger-off-settled.png
+  people ["BladeIP"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @316,256 -> R2-1a-T-17-s2-list-board-first.png / R2-1a-T-18-s2-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL2","tabs":["New to you 0","All changes 13","To go out · AL2 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-T-19-s2-line-board-first.png / R2-1a-T-20-s2-line-board-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIP, Empty, changed, waiting to go out as AL2+ add","box":[28,458,152,34],"inSight":true,"coveredBy":null}] | note: ["Ranger removed","That seat is empty now"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @132,99 -> R2-1a-T-21-s2-list-week-first.png / R2-1a-T-22-s2-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL2","tabs":["New to you 0","All changes 13","To go out · AL2 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-T-23-s2-line-week-first.png / R2-1a-T-24-s2-line-week-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIP, Empty, changed, waiting to go out as AL2+ add","box":[202,412,76,49],"inSight":true,"coveredBy":null}] | note: ["That seat is empty now"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,66
+-- step 3
+  press #schedBoard [data-fill="a:2.0.+"] @174,487
+  press #sbRoster [data-person="rocky"], .roster [data-person="rocky"], #dockRoster [data-person="rocky"] @277,353 -> R2-1a-T-25-hex-on-first.png / R2-1a-T-26-hex-on-settled.png
+  put rocky on a:2.0.+: ["BladeIP","HexC, changed, waiting to go out as AL2"]
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @317,90 -> R2-1a-T-27-s3-list-board-first.png / R2-1a-T-28-s3-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL2","tabs":["New to you 0","All changes 14","To go out · AL2 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Hex","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-T-29-s3-line-board-first.png / R2-1a-T-30-s3-line-board-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"HexC, changed, waiting to go out as AL2","box":[106,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex planned"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00 | Ranger → — | Saber · 15/7 09:00 | set to Hex | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @133,99 -> R2-1a-T-31-s3-list-week-first.png / R2-1a-T-32-s3-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL2","tabs":["New to you 0","All changes 14","To go out · AL2 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Ranger → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Hex","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL2","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,522 -> R2-1a-T-33-s3-line-week-first.png / R2-1a-T-34-s3-line-week-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"HexC, changed, waiting to go out as AL2","box":[204,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Hex planned"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,66
+
+r1 v4
+== R2-1c T browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:00:07.957Z)
+  press #burger @30,24
+  press #drawer [data-page="editsched"] @170,122
+  press #eWeek [data-sbday="0"] @123,150
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+  press #schedBoard [data-fill="a:2.0.+"] @174,552
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @195,263
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-fill="a:2.0.+"] @174,579
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @195,425
+  put bane on a:2.0.+: ["BladeIP","RangerIP"]
+  press #schedBoard [data-beak="2"] @70,247 -> R2-1c-T-01-orig-first.png / R2-1c-T-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 5
+  finger drag #schedBoard [data-slot="a:2.0.1"] -> "#schedBoard [data-slot=\"a:2.0.0\"]" -> R2-1c-T-03-swap-first.png / R2-1c-T-04-swap-settled.png
+  people ["RangerIP, changed, waiting to go out as AL1","BladeIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @59,284 -> R2-1c-T-05-s5-list-board-first.png / R2-1c-T-06-s5-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | order changed","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | order changed | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /SODB/ }).first() @201,522 -> R2-1c-T-07-s5-line-board-first.png / R2-1c-T-08-s5-line-board-settled.png
+  -> marked: [{"what":"a:2.0.0","text":"RangerIP, changed, waiting to go out as AL1","box":[28,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Wednesday published and approved"] | bubble: PROGRAMME · SODB | set to Blade | Saber · 15/7 09:00 | Blade → Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @132,183 -> R2-1c-T-09-s5-list-week-first.png / R2-1c-T-10-s5-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 1"],"list":[{"t":"SODB | Saber | 15/7 09:00 | order changed","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | order changed | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /SODB/ }).first() @201,522 -> R2-1c-T-11-s5-line-week-first.png / R2-1c-T-12-s5-line-week-settled.png
+  -> marked: [{"what":"a:2.0.0","text":"RangerIP, changed, waiting to go out as AL1","box":[204,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Wednesday published and approved"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,83
+
+r1 v4
+== R2-1d T browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:00:07.880Z)
+  press #burger @30,24
+  press #drawer [data-page="editsched"] @170,122
+  press #eWeek [data-sbday="0"] @123,150
+  press #sbNextDay @374,55
+  press #sbNextDay @374,55
+  press #schedBoard [data-fill="a:2.0.+"] @174,552
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @195,263
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-fill="a:2.0.+"] @174,579
+  press #sbRoster [data-person="psy"], .roster [data-person="psy"], #dockRoster [data-person="psy"] @277,263
+  put psy on a:2.0.+: ["BladeIP","CutterC"]
+  press #schedBoard [data-beak="2"] @70,247 -> R2-1d-T-01-orig-first.png / R2-1d-T-02-orig-settled.png
+  day now reads ORIG|ORIG
+-- step 6
+  press #schedBoard [data-fill="a:2.0.+"] @174,626
+  press #sbRoster [data-person="bane"], .roster [data-person="bane"], #dockRoster [data-person="bane"] @195,425 -> R2-1d-T-03-ranger-on-first.png / R2-1d-T-04-ranger-on-settled.png
+  put bane on a:2.0.+: ["BladeIP","CutterC","RangerIP, changed, waiting to go out as AL1"]
+  finger drag #schedBoard [data-slot="a:2.0.1"] -> [272,805] -> R2-1d-T-05-cutter-off-first.png / R2-1d-T-06-cutter-off-settled.png
+  people ["BladeIP","RangerIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @60,284 -> R2-1d-T-07-s6ranger-list-board-first.png / R2-1d-T-08-s6ranger-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,567 -> R2-1d-T-09-s6ranger-line-board-first.png / R2-1d-T-10-s6ranger-line-board-settled.png
+  -> marked: [{"what":"a:2.0.2","text":"RangerIP, changed, waiting to go out as AL1","box":[106,467,74,15],"inSight":true,"coveredBy":null}] | note: ["Cutter removed"] | bubble: PROGRAMME · SODB | set to Ranger | Saber · 15/7 09:00
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @133,183 -> R2-1d-T-11-s6ranger-list-week-first.png / R2-1d-T-12-s6ranger-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Ranger | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @201,567 -> R2-1d-T-13-s6ranger-line-week-first.png / R2-1d-T-14-s6ranger-line-week-settled.png
+  -> marked: [{"what":"a:2.0.2","text":"RangerIP, changed, waiting to go out as AL1","box":[204,429,74,15],"inSight":true,"coveredBy":null}] | note: ["Cutter removed"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,66
+  the count beside the day reads: 2 pending
+  press #schedBoard [data-pendlist="2"] @60,127 -> R2-1d-T-15-s6cutter-list-board-first.png / R2-1d-T-16-s6cutter-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Cutter → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Cutter/ }).first() @201,522 -> R2-1d-T-17-s6cutter-line-board-first.png / R2-1d-T-18-s6cutter-line-board-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIPRangerIP, changed, waiting to go out as AL1, Empty, c","box":[28,458,152,34],"inSight":true,"coveredBy":null}] | note: ["Cutter removed","That seat is empty now"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #sbDone @379,21
+  the count beside the day reads: 2 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @133,99 -> R2-1d-T-19-s6cutter-list-week-first.png / R2-1d-T-20-s6cutter-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 2 changes waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 2"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Cutter → taken off","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Ranger","btn":true}]}
+  the day: {"count":"2 pending","pub":"Publish AL1","gold":[]}
+  line: SODB | Saber | 15/7 09:00 | Cutter → taken off | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Cutter/ }).first() @201,522 -> R2-1d-T-21-s6cutter-line-week-first.png / R2-1d-T-22-s6cutter-line-week-settled.png
+  -> marked: [{"what":"a:2.0.+","text":"BladeIPRangerIP, changed, waiting to go out as AL1, Empty, c","box":[202,404,76,66],"inSight":true,"coveredBy":null}] | note: ["That seat is empty now"] | bubble: 
+  press .chgwin .win-x @367,838
+  press #eWeek [data-sbday="2"] @130,58
+
+== R2-2 D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:04:09.081Z)
+-- set-up: the shared input
+  press #topnav [data-page="inputs"] @423,29
+  press #inListBtn @970,91
+  press #inNew @1491,147
+  press [data-testid="pp-several"] @1434,189
+  press #inpEditPop [data-pp="bane"] @1456,379
+  press #inpEditPop [data-pp="psy"] @1356,541
+  press #inpEditPop [data-pp="stiff"] @1456,405
+  (person scrolls to [data-testid="inpEdCal-day-2026-07-15"] was {"there":true,"x":1210,"y":785,"w":47,"h":44,"on":false,"over":"airpop-foot"} )
+  press [data-testid="inpEdCal-day-2026-07-15"] @1234,593 -> R2-2-D-01-shared-day-first.png / R2-2-D-02-shared-day-settled.png
+  press [data-testid="inpEdCal-day-2026-07-15"] @1234,593
+  the window says Jul 15
+  press #inpEditSave @1480,815 -> R2-2-D-03-shared-saved-first.png / R2-2-D-04-shared-saved-settled.png
+  press #topnav [data-page="editsched"] @202,29
+  press #eWeek [data-sbday="0"] @140,232
+  press #schedBoard [data-sbtab="2"] @694,26 -> R2-2-D-05-board-first.png / R2-2-D-06-board-settled.png
+  rows naming Cutter on the board: ["sb-arow c6r gr-frominput lateinp ⠿ Cutter C Ranger IP + ADD CXⓘ■✕ 16:30/17:30"]
+  press #schedBoard [data-fill="a:2.0.+"] @819,429
+  press #sbRoster [data-person="slash"], .roster [data-person="slash"], #dockRoster [data-person="slash"] @1301,570
+  put slash on a:2.0.+: ["BladeIP"]
+  press #schedBoard [data-fill="a:2.0.+"] @819,429
+  press #sbRoster [data-person="allavail"], .roster [data-person="allavail"], #dockRoster [data-person="alla @1377,467 -> R2-2-D-07-allavail-on-first.png / R2-2-D-08-allavail-on-settled.png
+  put allavail on a:2.0.+: ["BladeIP","ALL AVAIL"]
+  press #schedBoard [data-beak="2"] @359,210 -> R2-2-D-10-orig-first.png / R2-2-D-11-orig-settled.png
+  day now reads ORIG|ORIG
+  press #sbDone @1484,81
+-- step 1: leave for Comet
+  press #topnav [data-page="inputs"] @423,29
+  press #inListBtn @970,91
+  press #inNew @1491,147
+  press [data-testid="inpEdCal-day-2026-07-15"] @1234,667 -> R2-2-D-12-leave-day-first.png / R2-2-D-13-leave-day-settled.png
+  the window says Jul 15
+  press #inpEditSave @1480,815 -> R2-2-D-14-leave-add-first.png / R2-2-D-15-leave-add-settled.png
+  press button:has-text("No document") @847,485 -> R2-2-D-16-leave-nodoc-first.png / R2-2-D-17-leave-nodoc-settled.png
+  press #topnav [data-page="editsched"] @202,29
+  the count beside the day reads: 1 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @130,295 -> R2-2-D-18-s1-list-week-first.png / R2-2-D-19-s1-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 1"],"list":[{"t":"Comet · LL | Saber | 15/7 09:00 | filed","btn":true}]}
+  the day: {"gold":[]}
+  line: Comet · LL | Saber | 15/7 09:00 | filed | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Comet/ }).first() @1330,263 -> R2-2-D-20-s1-line-week-first.png / R2-2-D-21-s1-line-week-settled.png
+  -> marked: [{"what":"pl-row chgflash","text":"LLCometIPLATEtill 15 Jul","box":[40,418,521,27],"inSight":true,"coveredBy":null}] | note: ["Wednesday published and approved"] | bubble: 
+  press .chgwin .win-x @1499,120
+  (person scrolls to #eWeek [data-sbday="0"] was {"there":true,"x":-1026,"y":-1928,"w":76,"h":15,"on":false,"over":null} )
+  press #eWeek [data-sbday="0"] @140,266
+  press #schedBoard [data-sbtab="2"] @694,26
+  the count beside the day reads: 1 pending
+  press #schedBoard [data-pendlist="2"] @336,247 -> R2-2-D-22-s1-list-board-first.png / R2-2-D-23-s1-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 1 change waiting to go out as AL1","tabs":["New to you 0","All changes 9","To go out · AL1 1"],"list":[{"t":"Comet · LL | Saber | 15/7 09:00 | filed","btn":true}]}
+  the day: {"count":"1 pending","pub":"Publish AL1","gold":[]}
+  line: Comet · LL | Saber | 15/7 09:00 | filed | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Comet/ }).first() @1330,281 -> R2-2-D-24-s1-line-board-first.png / R2-2-D-25-s1-line-board-settled.png
+  -> marked: [{"what":"sb-arow c6r inprow chgflash","text":"⠿LLLATECometIPtill 15 Jul","box":[28,654,1162,35],"inSight":true,"coveredBy":null}] | note: ["Wednesday published and approved"] | bubble: COMET · LL | LL added · 15 Jul | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+-- step 1 again: Warden is named on the same row, so he is no longer one of those ALL AVAIL stands for
+  press #eWeek [data-sbday="2"] @145,266
+  (person scrolls to #schedBoard [data-fill="a:2.0.+"] was {"there":true,"x":516,"y":-1695,"w":309,"h":15,"on":false,"over":null} )
+  press #schedBoard [data-fill="a:2.0.+"] @819,466
+  (person scrolls to #sbRoster [data-person="nact"], .roster [data-person="nact"], #dockRoster [data- was {"there":true,"x":1229,"y":904,"w":144,"h":15,"on":false,"over":null} )
+  press #sbRoster [data-person="nact"], .roster [data-person="nact"], #dockRoster [data-person="nact"] @1301,633 -> R2-2-D-26-warden-on-first.png / R2-2-D-27-warden-on-settled.png
+  put nact on a:2.0.+: ["BladeIP","ALL AVAIL","WardenIP, changed, waiting to go out as AL1"]
+  the count beside the day reads: 3 pending
+  press #schedBoard [data-pendlist="2"] @337,247 -> R2-2-D-28-s1b-list-board-first.png / R2-2-D-29-s1b-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 3 changes waiting to go out as AL1","tabs":["New to you 0","All changes 10","To go out · AL1 3"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Warden","btn":true},{"t":"Comet · LL | Saber | 15/7 09:00 | filed","btn":true},{"t":"SODB · who it stands for | Warden, Comet → no longer free","btn":true}]}
+  the day: {"count":"3 pending","pub":"Publish AL1","gold":[]}
+  line: SODB · who it stands for | Warden, Comet → no longer free | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /stands for/ }).first() @1330,372 -> R2-2-D-30-s1b-line-board-first.png / R2-2-D-31-s1b-line-board-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"ALL AVAIL45","box":[594,450,99,15],"inSight":true,"coveredBy":null}] | note: ["Warden planned"] | bubble: PROGRAMME · SODB | set to ALL AVAIL | Saber · 15/7 09:00
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+  the count beside the day reads: 3 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @131,295 -> R2-2-D-32-s1b-list-week-first.png / R2-2-D-33-s1b-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 3 changes waiting to go out as AL1","tabs":["New to you 0","All changes 10","To go out · AL1 3"],"list":[{"t":"SODB | Saber | 15/7 09:00 | Warden","btn":true},{"t":"Comet · LL | Saber | 15/7 09:00 | filed","btn":true},{"t":"SODB · who it stands for | Warden, Comet → no longer free","btn":true}]}
+  the day: {"count":"3 pending","pub":"Publish AL1","gold":[]}
+  line: SODB · who it stands for | Warden, Comet → no longer free | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /stands for/ }).first() @1330,354 -> R2-2-D-34-s1b-line-week-first.png / R2-2-D-35-s1b-line-week-settled.png
+  -> marked: [{"what":"a:2.0.1","text":"ALL AVAIL45","box":[261,424,99,15],"inSight":true,"coveredBy":null}] | note: ["Warden planned"] | bubble: 
+  press .chgwin .win-x @1499,120
+-- step 2: Ranger out of the shared input
+  press #topnav [data-page="inputs"] @423,29
+  press #inListBtn @970,91
+  press #intbl [data-iid]:has-text("Range talk") @768,418 -> R2-2-D-36-shared-row-first.png / R2-2-D-37-shared-row-settled.png
+  press #inpEditPop [data-pp="bane"] @1456,379 -> R2-2-D-38-ranger-unpicked-first.png / R2-2-D-39-ranger-unpicked-settled.png
+  press #inpEditSave @1477,815 -> R2-2-D-40-shared-saved2-first.png / R2-2-D-41-shared-saved2-settled.png
+  press #topnav [data-page="editsched"] @202,29
+  the count beside the day reads: 4 pending
+  press #eWeek .day[data-day="2"] [data-pendlist="2"] @131,295 -> R2-2-D-42-s2-list-week-first.png / R2-2-D-43-s2-list-week-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 4 changes waiting to go out as AL1","tabs":["New to you 0","All changes 11","To go out · AL1 4"],"list":[{"t":"Ranger · Meeting | Saber | 15/7 09:00 | taken out","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Warden","btn":true},{"t":"Comet · LL | Saber | 15/7 09:00 | filed","btn":true},{"t":"SODB · who it stands for | Warden, Comet → no longer free","btn":true}]}
+  the day: {"count":"3 pending","pub":"Publish AL1","gold":[]}
+  line: Ranger · Meeting | Saber | 15/7 09:00 | taken out | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,263 -> R2-2-D-44-s2-line-week-first.png / R2-2-D-45-s2-line-week-settled.png
+  -> marked: [{"what":"g:2.2.+","text":"CutterC, changed, waiting to go out as AL1, Empty, changed, ","box":[261,415,158,34],"inSight":true,"coveredBy":null}] | note: ["Warden planned","That seat is empty now"] | bubble: 
+  press .chgwin .win-x @1499,120
+  (person scrolls to #eWeek [data-sbday="0"] was {"there":true,"x":-1026,"y":-1447,"w":76,"h":15,"on":false,"over":null} )
+  press #eWeek [data-sbday="0"] @140,266
+  press #schedBoard [data-sbtab="2"] @694,26
+  the count beside the day reads: 4 pending
+  press #schedBoard [data-pendlist="2"] @337,247 -> R2-2-D-46-s2-list-board-first.png / R2-2-D-47-s2-list-board-settled.png
+  To go out: {"head":"Changes · Wednesday 15/7Published · 4 changes waiting to go out as AL1","tabs":["New to you 0","All changes 11","To go out · AL1 4"],"list":[{"t":"Ranger · Meeting | Saber | 15/7 09:00 | taken out","btn":true},{"t":"SODB | Saber | 15/7 09:00 | Warden","btn":true},{"t":"Comet · LL | Saber | 15/7 09:00 | filed","btn":true},{"t":"SODB · who it stands for | Warden, Comet → no longer free","btn":true}]}
+  the day: {"count":"4 pending","pub":"Publish AL1","gold":[]}
+  line: Ranger · Meeting | Saber | 15/7 09:00 | taken out | a button: true
+  press locator('.chgwin .pl-item, .chgwin .pl-sub').filter({ hasText: /Ranger/ }).first() @1330,281 -> R2-2-D-48-s2-line-board-first.png / R2-2-D-49-s2-line-board-settled.png
+  -> marked: [{"what":"g:2.2.+","text":"CutterC, changed, waiting to go out as AL1, Empty, changed, ","box":[516,477,309,15],"inSight":true,"coveredBy":null}] | note: ["That seat is empty now"] | bubble: 
+  press .chgwin .win-x @1499,138
+  press #sbDone @1484,81
+-- step 2: the same line under All changes
+  press #histBtn @1124,29 -> R2-2-D-50-s2-changes-first.png / R2-2-D-51-s2-changes-settled.png
+  press .chgwin .win-tab:has-text("All changes") @1330,158 -> R2-2-D-52-s2-all-first.png / R2-2-D-53-s2-all-settled.png
+  press .chgwin .cw-day:has-text("Wed") @1310,194 -> R2-2-D-54-s2-all-wed-first.png / R2-2-D-55-s2-all-wed-settled.png
+  All changes: ["BUTTON ▾ | Input · Cutter · Meeting · 2 | 09:00","BUTTON Ranger · Meeting 15 Jul · taken out | Saber · 15/7 09:00","BUTTON Cutter, Ranger · Meeting added · 15 Jul (on the programme) | Saber · 15/7 09:00","BUTTON ▾ | Programme · SODB · 3 | 09:00","BUTTON Warden put on | Saber · 15/7 09:00","BUTTON ALL AVAIL put on | Saber · 15/7 09:00","BUTTON Blade put on | Saber · 15/7 09:00","BUTTON Input · Comet · LL | Saber · 15/7 09:00 | LL added · 15 Jul","BUTTON ▾ | The day · 5 | 09:00","DIV Published — the Original | Saber · 15/7 09:00","DIV Signed · APPROVED BY · Saber | Saber · 15/7 09:00","DIV Signed · PLANNED BY · Saber | Saber · 15/7 09:00","DIV Signed · SKED CK · Saber | Saber · 15/7 09:00","DIV Signed · CUR CK · Saber | Saber · 15/7 09:00"]
+  press locator('.chgwin .cw-l').filter({ hasText: 'Ranger' }) @1330,300 -> R2-2-D-56-s2-all-line-first.png / R2-2-D-57-s2-all-line-settled.png
+  -> marked: [{"what":"seat chgflash","d":{"slot":"g:2.2","alp":"1","aln":"1","drag":"1"},"text":"Cutter\nC\n, changed, waiting to go out as AL1"}] note: That seat is empty now
+
+r3 v1
+== R2-3a N browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:05:47.203Z)
+-- step 1
+  press #burger @30,24 -> R2-3a-N-01-s1-menu-first.png / R2-3a-N-02-s1-menu-settled.png
+  after ☰: page viewsched · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="inputs"] @170,195 -> R2-3a-N-03-s1-chosen-first.png / R2-3a-N-04-s1-chosen-settled.png
+  after choosing inputs: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  key Tab -> R2-3a-N-05-s1-tab-first.png / R2-3a-N-06-s1-tab-settled.png
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+-- step 3: the page already shown
+  press #burger @30,24 -> R2-3a-N-07-s3-menu-first.png / R2-3a-N-08-s3-menu-settled.png
+  after ☰: page inputs · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="inputs"] @170,195 -> R2-3a-N-09-s3-chosen-first.png / R2-3a-N-10-s3-chosen-settled.png
+  after choosing inputs: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  key Tab -> R2-3a-N-11-s3-tab-first.png / R2-3a-N-12-s3-tab-settled.png
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+-- step 5: scrolled down
+  press #burger @30,24 -> R2-3a-N-13-s5a-menu-first.png / R2-3a-N-14-s5a-menu-settled.png
+  after ☰: page inputs · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="quals"] @170,232 -> R2-3a-N-15-s5a-chosen-first.png / R2-3a-N-16-s5a-chosen-settled.png
+  after choosing quals: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  scrolled: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 389
+  press #burger @30,24 -> R2-3a-N-18-s5-menu-first.png / R2-3a-N-19-s5-menu-settled.png
+  after ☰: page quals · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 389
+  press #drawer [data-page="quals"] @170,232 -> R2-3a-N-20-s5-chosen-first.png / R2-3a-N-21-s5-chosen-settled.png
+  after choosing quals: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 389
+  half a second later: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 389
+
+== R2-3b N browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:06:38.118Z)
+-- step 2 by Enter
+  ☰ reached by Tab after 9 presses
+  before: page viewsched · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=true · scrolled 0
+  key Enter -> R2-3b-N-01-s2-enter-menu-first.png / R2-3b-N-02-s2-enter-menu-settled.png
+  after Enter on ☰: page viewsched · menu open true · keys on A "View-only Sched" @16,139 307x37 fv=true · scrolled 0
+  Inputs reached after 1
+  key Enter -> R2-3b-N-04-s2-enter-inputs-first.png / R2-3b-N-05-s2-enter-inputs-settled.png
+  after Enter on Inputs: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=true · scrolled 0
+  key Tab -> R2-3b-N-06-s2-tab-first.png / R2-3b-N-07-s2-tab-settled.png
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+  back by Shift+Tab: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=true · scrolled 0
+-- step 2 by Space
+  key Space -> R2-3b-N-08-s2-space-menu-first.png / R2-3b-N-09-s2-space-menu-settled.png
+  after Space on ☰: page inputs · menu open true · keys on A "Inputs" @16,176 307x37 fv=true · scrolled 0
+  Quals reached after 1
+  key Space -> R2-3b-N-10-s2-space-quals-first.png / R2-3b-N-11-s2-space-quals-settled.png
+  after Space on Quals: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=true · scrolled 0
+  key Tab -> R2-3b-N-12-s2-space-tab-first.png / R2-3b-N-13-s2-space-tab-settled.png
+  after one Tab: page quals · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+  back by Shift+Tab: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=true · scrolled 0
+-- step 3 by keyboard
+  key Enter -> R2-3b-N-14-s3k-menu-first.png / R2-3b-N-15-s3k-menu-settled.png
+  key Enter -> R2-3b-N-16-s3k-chosen-first.png / R2-3b-N-17-s3k-chosen-settled.png
+  after Enter on the page already shown: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=true · scrolled 0
+  key Tab -> R2-3b-N-18-s3k-tab-first.png / R2-3b-N-19-s3k-tab-settled.png
+  after one Tab: page quals · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+
+r3 v1
+== R2-3c N browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:05:47.017Z)
+-- step 4
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417 -> R2-3c-N-01-s4-admin-first.png / R2-3c-N-02-s4-admin-settled.png
+  on Admin: page admin · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press .adm-cat:has-text("Users") @380,128 -> R2-3c-N-03-s4-users-first.png / R2-3c-N-04-s4-users-settled.png
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":37,"y":2953,"w":574,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @324,503 -> R2-3c-N-05-s4-man-first.png / R2-3c-N-06-s4-man-settled.png
+  press #accGiveName @206,570
+  two boxes changed: page admin · menu open false · keys on SELECT#accGiveRole "Role" @385,550 338x40 fv=true · scrolled 2466
+  press #burger @30,24 -> R2-3c-N-08-s4-menu-first.png / R2-3c-N-09-s4-menu-settled.png
+  press #drawer [data-page="inputs"] @170,195 -> R2-3c-N-10-s4-ask-first.png / R2-3c-N-11-s4-ask-settled.png
+  the question: ["Discard what you typed? | Vandal | Discard | Keep editing"]
+  press button:has-text("Keep editing") @254,303 -> R2-3c-N-12-s4-keep-first.png / R2-3c-N-13-s4-keep-settled.png
+  after Keep editing: page admin · menu open false · keys on SELECT#accGiveRole "Role" @385,550 338x40 fv=true · scrolled 2466
+  the form: name box "vandal1" role "Admin" the role box {"there":true,"x":385,"y":550,"w":338,"h":40,"on":true,"over":"accGiveRole"}
+  press #burger @30,24 -> R2-3c-N-14-s4-menu2-first.png / R2-3c-N-15-s4-menu2-settled.png
+  press #drawer [data-page="inputs"] @170,195 -> R2-3c-N-16-s4-ask2-first.png / R2-3c-N-17-s4-ask2-settled.png
+  press button:text-matches("^Discard") @162,303 -> R2-3c-N-18-s4-discard-first.png / R2-3c-N-19-s4-discard-settled.png
+  after Discard: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Users") @380,128
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":37,"y":2953,"w":574,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @324,503 -> R2-3c-N-21-s4-after-discard-first.png / R2-3c-N-22-s4-after-discard-settled.png
+  opened again: name box "" role "Member" the role box {"there":true,"x":385,"y":550,"w":338,"h":40,"on":true,"over":"accGiveRole"}
+
+r3 v1
+== R2-3a T browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:05:47.168Z)
+-- step 1
+  press #burger @30,24 -> R2-3a-T-01-s1-menu-first.png / R2-3a-T-02-s1-menu-settled.png
+  after ☰: page viewsched · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="inputs"] @170,196 -> R2-3a-T-03-s1-chosen-first.png / R2-3a-T-04-s1-chosen-settled.png
+  after choosing inputs: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  key Tab -> R2-3a-T-05-s1-tab-first.png / R2-3a-T-06-s1-tab-settled.png
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+-- step 3: the page already shown
+  press #burger @30,24 -> R2-3a-T-07-s3-menu-first.png / R2-3a-T-08-s3-menu-settled.png
+  after ☰: page inputs · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="inputs"] @170,196 -> R2-3a-T-09-s3-chosen-first.png / R2-3a-T-10-s3-chosen-settled.png
+  after choosing inputs: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  key Tab -> R2-3a-T-11-s3-tab-first.png / R2-3a-T-12-s3-tab-settled.png
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+-- step 5: scrolled down
+  press #burger @30,24 -> R2-3a-T-13-s5a-menu-first.png / R2-3a-T-14-s5a-menu-settled.png
+  after ☰: page inputs · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="quals"] @170,233 -> R2-3a-T-15-s5a-chosen-first.png / R2-3a-T-16-s5a-chosen-settled.png
+  after choosing quals: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  scrolled: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 451
+  press #burger @30,24 -> R2-3a-T-18-s5-menu-first.png / R2-3a-T-19-s5-menu-settled.png
+  after ☰: page quals · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 451
+  press #drawer [data-page="quals"] @170,233 -> R2-3a-T-20-s5-chosen-first.png / R2-3a-T-21-s5-chosen-settled.png
+  after choosing quals: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 451
+  half a second later: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 451
+
+r3 v1
+== R2-3c T browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:06:07.770Z)
+-- step 4
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,418 -> R2-3c-T-01-s4-admin-first.png / R2-3c-T-02-s4-admin-settled.png
+  on Admin: page admin · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press .adm-cat:has-text("Users") @201,128 -> R2-3c-T-03-s4-users-first.png / R2-3c-T-04-s4-users-settled.png
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":37,"y":2970,"w":216,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @145,508 -> R2-3c-T-05-s4-man-first.png / R2-3c-T-06-s4-man-settled.png
+  press #accGiveName @117,575
+  two boxes changed: page admin · menu open false · keys on SELECT#accGiveRole "Role" @206,555 159x40 fv=true · scrolled 2478
+  press #burger @30,24 -> R2-3c-T-08-s4-menu-first.png / R2-3c-T-09-s4-menu-settled.png
+  press #drawer [data-page="inputs"] @170,196 -> R2-3c-T-10-s4-ask-first.png / R2-3c-T-11-s4-ask-settled.png
+  the question: ["Discard what you typed? | Vandal | Discard | Keep editing"]
+  press button:has-text("Keep editing") @254,308 -> R2-3c-T-12-s4-keep-first.png / R2-3c-T-13-s4-keep-settled.png
+  after Keep editing: page admin · menu open false · keys on SELECT#accGiveRole "Role" @206,555 159x40 fv=true · scrolled 2478
+  the form: name box "vandal1" role "Admin" the role box {"there":true,"x":206,"y":555,"w":159,"h":40,"on":true,"over":"accGiveRole"}
+  press #burger @30,24 -> R2-3c-T-14-s4-menu2-first.png / R2-3c-T-15-s4-menu2-settled.png
+  press #drawer [data-page="inputs"] @170,196 -> R2-3c-T-16-s4-ask2-first.png / R2-3c-T-17-s4-ask2-settled.png
+  press button:text-matches("^Discard") @162,308 -> R2-3c-T-18-s4-discard-first.png / R2-3c-T-19-s4-discard-settled.png
+  after Discard: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,418
+  press .adm-cat:has-text("Users") @201,128
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":37,"y":2970,"w":216,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @145,508 -> R2-3c-T-21-s4-after-discard-first.png / R2-3c-T-22-s4-after-discard-settled.png
+  opened again: name box "" role "Member" the role box {"there":true,"x":206,"y":555,"w":159,"h":40,"on":true,"over":"accGiveRole"}
+
+r3 v1
+== R2-3a P browser 26.5 app date: Wed Jul 15 2026 09:00:03 GMT+0800 (GMT+08:00) (real 2026-12-25T06:06:08.953Z)
+-- step 1
+  press #burger @30,24 -> R2-3a-P-01-s1-menu-first.png / R2-3a-P-02-s1-menu-settled.png
+  after ☰: page viewsched · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="inputs"] @170,195 -> R2-3a-P-03-s1-chosen-first.png / R2-3a-P-04-s1-chosen-settled.png
+  after choosing inputs: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  key Tab -> R2-3a-P-05-s1-tab-first.png / R2-3a-P-06-s1-tab-settled.png
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+-- step 3: the page already shown
+  press #burger @30,24 -> R2-3a-P-07-s3-menu-first.png / R2-3a-P-08-s3-menu-settled.png
+  after ☰: page inputs · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="inputs"] @170,195 -> R2-3a-P-09-s3-chosen-first.png / R2-3a-P-10-s3-chosen-settled.png
+  after choosing inputs: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  key Tab -> R2-3a-P-11-s3-tab-first.png / R2-3a-P-12-s3-tab-settled.png
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+-- step 5: scrolled down
+  press #burger @30,24 -> R2-3a-P-13-s5a-menu-first.png / R2-3a-P-14-s5a-menu-settled.png
+  after ☰: page inputs · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press #drawer [data-page="quals"] @170,232 -> R2-3a-P-15-s5a-chosen-first.png / R2-3a-P-16-s5a-chosen-settled.png
+  after choosing quals: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  scrolled: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 408
+  press #burger @30,24 -> R2-3a-P-18-s5-menu-first.png / R2-3a-P-19-s5-menu-settled.png
+  after ☰: page quals · menu open true · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 408
+  press #drawer [data-page="quals"] @170,232 -> R2-3a-P-20-s5-chosen-first.png / R2-3a-P-21-s5-chosen-settled.png
+  after choosing quals: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 408
+  half a second later: page quals · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 408
+
+r3 v1
+== R2-3c P browser 26.5 app date: Wed Jul 15 2026 09:00:03 GMT+0800 (GMT+08:00) (real 2026-12-25T06:06:08.714Z)
+-- step 4
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417 -> R2-3c-P-01-s4-admin-first.png / R2-3c-P-02-s4-admin-settled.png
+  on Admin: page admin · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  press .adm-cat:has-text("Users") @201,128 -> R2-3c-P-03-s4-users-first.png / R2-3c-P-04-s4-users-settled.png
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":37,"y":2970,"w":216,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @145,508 -> R2-3c-P-05-s4-man-first.png / R2-3c-P-06-s4-man-settled.png
+  press #accGiveName @117,575
+  two boxes changed: page admin · menu open false · keys on SELECT#accGiveRole "Role" @206,555 159x40 fv=true · scrolled 2478
+  press #burger @30,24 -> R2-3c-P-08-s4-menu-first.png / R2-3c-P-09-s4-menu-settled.png
+  press #drawer [data-page="inputs"] @170,195 -> R2-3c-P-10-s4-ask-first.png / R2-3c-P-11-s4-ask-settled.png
+  the question: ["Discard what you typed? | Vandal | Discard | Keep editing"]
+  press button:has-text("Keep editing") @254,307 -> R2-3c-P-12-s4-keep-first.png / R2-3c-P-13-s4-keep-settled.png
+  after Keep editing: page admin · menu open false · keys on SELECT#accGiveRole "Role" @206,555 159x40 fv=true · scrolled 2478
+  the form: name box "vandal1" role "Admin" the role box {"there":true,"x":206,"y":555,"w":159,"h":40,"on":true,"over":"accGiveRole"}
+  press #burger @30,24 -> R2-3c-P-14-s4-menu2-first.png / R2-3c-P-15-s4-menu2-settled.png
+  press #drawer [data-page="inputs"] @170,195 -> R2-3c-P-16-s4-ask2-first.png / R2-3c-P-17-s4-ask2-settled.png
+  press button:text-matches("^Discard") @161,307 -> R2-3c-P-18-s4-discard-first.png / R2-3c-P-19-s4-discard-settled.png
+  after Discard: page inputs · menu open false · keys on BUTTON#burger "Menu" @14,9 32x30 fv=false · scrolled 0
+  after one Tab: page inputs · menu open false · keys on BUTTON#sqnMenuBtn "Squadron 142 — pick a squadron's schedul" @54,11 92x27 fv=true · scrolled 0
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Users") @201,128
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":37,"y":2970,"w":216,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @145,508 -> R2-3c-P-21-s4-after-discard-first.png / R2-3c-P-22-s4-after-discard-settled.png
+  opened again: name box "" role "Member" the role box {"there":true,"x":206,"y":555,"w":159,"h":40,"on":true,"over":"accGiveRole"}
+
+r4 v2
+== R2-4datadbl D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:21.872Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Data") @450,401
+-- Data: Old clutter
+  press #admWipeDate @899,252 -> R2-4datadbl-D-02-Old-date-first.png / R2-4datadbl-D-03-Old-date-settled.png
+  press [data-iso="2026-07-06"] @642,417 -> R2-4datadbl-D-04-Old-picked-first.png / R2-4datadbl-D-05-Old-picked-settled.png
+  keys now on BUTTON#admWipeDate "Date: Mon 6 Jul 2026" @607,234 584x36 fv=false box now {"there":true,"x":607,"y":234,"w":584,"h":36,"on":true,"over":"datebox-txt"}
+  press button:has-text("Logout") @1348,28 -> R2-4datadbl-D-06-logout-Old-first.png / R2-4datadbl-D-07-logout-Old-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 DOUBLE 110ms -> R2-4datadbl-D-08-keep-Old-first.png / R2-4datadbl-D-09-keep-Old-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:page-admin","click:page-admin"]
+  after: page admin · scrolled 0 · bar ends 57 · keys on SELECT#admWipeMode "Which period to clear" @607,173 584x35 fv=true
+    the box: {"there":true,"x":607,"y":234,"w":584,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"OLD CLUTTER","box":[607,135,584,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+-- Data: Edit history
+  press #admLogDate @899,517 -> R2-4datadbl-D-11-Edit-date-first.png / R2-4datadbl-D-12-Edit-date-settled.png
+  press [data-iso="2026-07-06"] @642,282 -> R2-4datadbl-D-13-Edit-picked-first.png / R2-4datadbl-D-14-Edit-picked-settled.png
+  keys now on BUTTON#admLogDate "Date: Mon 6 Jul 2026" @607,499 584x36 fv=false box now {"there":true,"x":607,"y":499,"w":584,"h":36,"on":true,"over":"datebox-txt"}
+  press button:has-text("Logout") @1348,28 -> R2-4datadbl-D-15-logout-Edit-first.png / R2-4datadbl-D-16-logout-Edit-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter · Clear edit history | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 DOUBLE 110ms -> R2-4datadbl-D-17-keep-Edit-first.png / R2-4datadbl-D-18-keep-Edit-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:page-admin","click:page-admin"]
+  after: page admin · scrolled 0 · bar ends 57 · keys on SELECT#admLogMode "Which period to clear" @607,438 584x35 fv=true
+    the box: {"there":true,"x":607,"y":499,"w":584,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"EDIT HISTORY","box":[607,400,584,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+
+r4 v2
+== R2-4data D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:08:56.334Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Data") @450,401
+-- Data: Old clutter
+  press #admWipeDate @899,252 -> R2-4data-D-02-Old-date-first.png / R2-4data-D-03-Old-date-settled.png
+  press [data-iso="2026-07-06"] @642,417 -> R2-4data-D-04-Old-picked-first.png / R2-4data-D-05-Old-picked-settled.png
+  keys now on BUTTON#admWipeDate "Date: Mon 6 Jul 2026" @607,234 584x36 fv=false box now {"there":true,"x":607,"y":234,"w":584,"h":36,"on":true,"over":"datebox-txt"}
+  press button:has-text("Logout") @1348,28 -> R2-4data-D-06-logout-Old-first.png / R2-4data-D-07-logout-Old-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 -> R2-4data-D-08-keep-Old-first.png / R2-4data-D-09-keep-Old-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 0 · bar ends 57 · keys on SELECT#admWipeMode "Which period to clear" @607,173 584x35 fv=true
+    the box: {"there":true,"x":607,"y":234,"w":584,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"OLD CLUTTER","box":[607,135,584,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+-- Data: Edit history
+  press #admLogDate @899,517 -> R2-4data-D-11-Edit-date-first.png / R2-4data-D-12-Edit-date-settled.png
+  press [data-iso="2026-07-06"] @642,282 -> R2-4data-D-13-Edit-picked-first.png / R2-4data-D-14-Edit-picked-settled.png
+  keys now on BUTTON#admLogDate "Date: Mon 6 Jul 2026" @607,499 584x36 fv=false box now {"there":true,"x":607,"y":499,"w":584,"h":36,"on":true,"over":"datebox-txt"}
+  press button:has-text("Logout") @1348,28 -> R2-4data-D-15-logout-Edit-first.png / R2-4data-D-16-logout-Edit-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter · Clear edit history | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 -> R2-4data-D-17-keep-Edit-first.png / R2-4data-D-18-keep-Edit-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 0 · bar ends 57 · keys on SELECT#admLogMode "Which period to clear" @607,438 584x35 fv=true
+    the box: {"there":true,"x":607,"y":499,"w":584,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"EDIT HISTORY","box":[607,400,584,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+
+r4 v2
+== R2-4mondbl D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:21.737Z)
+  press #topnav [data-page="leavewar"] @628,29
+  press [data-testid="settings-open"] @1494,89
+  press button:has-text("Calendar…") @631,250 -> R2-4mondbl-D-01-calendar-first.png / R2-4mondbl-D-02-calendar-settled.png
+  press [data-testid="days-wd-0"] @494,236 -> R2-4mondbl-D-03-monday-first.png / R2-4mondbl-D-04-monday-settled.png
+  press [data-testid="every-cls-night"] @206,198 -> R2-4mondbl-D-05-night-first.png / R2-4mondbl-D-06-night-settled.png
+  press [data-testid="every-until-date"] @293,352 -> R2-4mondbl-D-07-lastdate-first.png / R2-4mondbl-D-08-lastdate-settled.png
+  buttons in the window: ["everyClsLab \"Flying\"","every-cls-day \"Day\"","every-cls-night \"Night\"","every-cls-nf \"NF · no fly\"","every-from \"Mon 20 Jul 26▾\"","everyUntilLab \"Until\"","every-until-none \"No end\"","every-until-date \"A date\"","every-until \"Pick a date▾\"","every-says \"Every Monday from Mon 20 Jul 2\"","every-cancel \"Cancel\"","every-save \"Save\""]
+  press [data-testid="every-until"], #everyUntil @206,404 -> R2-4mondbl-D-09-lastdate-open-first.png / R2-4mondbl-D-10-lastdate-open-settled.png
+  a last date to pick: 2026-07-25
+  press .dcal-d[data-iso="2026-07-25"] @285,660 -> R2-4mondbl-D-11-lastdate-picked-first.png / R2-4mondbl-D-12-lastdate-picked-settled.png
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+  scroll Night away: the window does not scroll
+  Night now {"there":true,"x":150,"y":178,"w":112,"h":40,"on":true,"over":"every-opt c-night lit"}
+  press [data-testid="win-every-x"] @373,119 -> R2-4mondbl-D-14-x-first.png / R2-4mondbl-D-15-x-settled.png
+  the question: {"words":"Discard what you typed? | Every Monday | Discard | Keep editing","at":[87,142,300,112]}
+  press button:text-is("Keep editing") @325,223 DOUBLE 110ms -> R2-4mondbl-D-16-keep-first.png / R2-4mondbl-D-17-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:FlyingDayNightNF · no fl","click:FlyingDayNightNF · no fl"]
+  after: page leavewar · scrolled 0 · bar ends 57 · keys on BUTTON "Night" @150,178 112x40 fv=false
+    the box: {"there":true,"x":150,"y":178,"w":112,"h":40,"on":true,"over":"every-opt c-night lit"} · whose: {"text":"Every Monday","box":[44,111,308,16],"inSight":[true,true]} · question still up: false
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+
+r4 v2
+== R2-4mon D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:08:52.018Z)
+  press #topnav [data-page="leavewar"] @628,29
+  press [data-testid="settings-open"] @1494,89
+  press button:has-text("Calendar…") @631,250 -> R2-4mon-D-01-calendar-first.png / R2-4mon-D-02-calendar-settled.png
+  press [data-testid="days-wd-0"] @494,236 -> R2-4mon-D-03-monday-first.png / R2-4mon-D-04-monday-settled.png
+  press [data-testid="every-cls-night"] @206,198 -> R2-4mon-D-05-night-first.png / R2-4mon-D-06-night-settled.png
+  press [data-testid="every-until-date"] @293,352 -> R2-4mon-D-07-lastdate-first.png / R2-4mon-D-08-lastdate-settled.png
+  buttons in the window: ["everyClsLab \"Flying\"","every-cls-day \"Day\"","every-cls-night \"Night\"","every-cls-nf \"NF · no fly\"","every-from \"Mon 20 Jul 26▾\"","everyUntilLab \"Until\"","every-until-none \"No end\"","every-until-date \"A date\"","every-until \"Pick a date▾\"","every-says \"Every Monday from Mon 20 Jul 2\"","every-cancel \"Cancel\"","every-save \"Save\""]
+  press [data-testid="every-until"], #everyUntil @206,404 -> R2-4mon-D-09-lastdate-open-first.png / R2-4mon-D-10-lastdate-open-settled.png
+  a last date to pick: 2026-07-25
+  press .dcal-d[data-iso="2026-07-25"] @285,660 -> R2-4mon-D-11-lastdate-picked-first.png / R2-4mon-D-12-lastdate-picked-settled.png
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+  scroll Night away: the window does not scroll
+  Night now {"there":true,"x":150,"y":178,"w":112,"h":40,"on":true,"over":"every-opt c-night lit"}
+  press [data-testid="win-every-x"] @373,119 -> R2-4mon-D-14-x-first.png / R2-4mon-D-15-x-settled.png
+  the question: {"words":"Discard what you typed? | Every Monday | Discard | Keep editing","at":[87,142,300,112]}
+  press button:text-is("Keep editing") @325,223 -> R2-4mon-D-16-keep-first.png / R2-4mon-D-17-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page leavewar · scrolled 0 · bar ends 57 · keys on BUTTON "Night" @150,178 112x40 fv=false
+    the box: {"there":true,"x":150,"y":178,"w":112,"h":40,"on":true,"over":"every-opt c-night lit"} · whose: {"text":"Every Monday","box":[44,111,308,16],"inSight":[true,true]} · question still up: false
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+
+r4 v3
+== R2-4sqdbl D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:12:20.189Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Squadrons") @450,269
+-- Squadrons: 149
+  press #page-admin .acc-main:has-text("149"):not(:has-text("142")) @863,232 -> R2-4sqdbl-D-01-open-first.png / R2-4sqdbl-D-02-open-settled.png
+  boxes ["SELECT#sqPlace","INPUT#sqPlaceName","SELECT#sqPlaceTz"]
+  press #sqPlaceName @751,365
+  box now {"there":true,"x":607,"y":345,"w":287,"h":40,"on":true,"over":"sqPlaceName"}
+  press button:has-text("Logout") @1348,28 -> R2-4sqdbl-D-06-logout-first.png / R2-4sqdbl-D-07-logout-settled.png
+  the question: {"words":"Discard what you typed? | 149's place | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 DOUBLE 110ms -> R2-4sqdbl-D-08-keep-first.png / R2-4sqdbl-D-09-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:page-admin","click:page-admin"]
+  after: page admin · scrolled 0 · bar ends 57 · keys on INPUT#sqPlaceName "Testfield" @607,345 287x40 fv=true
+    the box: {"there":true,"x":607,"y":345,"w":287,"h":40,"on":true,"over":"sqPlaceName"} · whose: {"text":"149 | Home base · 10 people","box":[607,216,512,32],"inSight":[true,true]} · question still up: false
+    typed: Testfield
+-- Squadrons: + New squadron
+  press #sqMoveCancel @700,436 -> R2-4sqdbl-D-10-cancel-first.png / R2-4sqdbl-D-11-cancel-settled.png
+  press #sqNew @667,281 -> R2-4sqdbl-D-12-new-first.png / R2-4sqdbl-D-13-new-settled.png
+  press #sqNewNum @751,348
+  box now {"there":true,"x":607,"y":394,"w":584,"h":40,"on":true,"over":"sqNewAdmin"}
+  press button:has-text("Logout") @1348,28 -> R2-4sqdbl-D-15-logout2-first.png / R2-4sqdbl-D-16-logout2-settled.png
+  the question: {"words":"Discard what you typed? | New squadron | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 DOUBLE 110ms -> R2-4sqdbl-D-17-keep2-first.png / R2-4sqdbl-D-18-keep2-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:page-admin","click:page-admin"]
+  after: page admin · scrolled 0 · bar ends 57 · keys on SELECT#sqNewAdmin "acad2" @607,394 584x40 fv=true
+    the box: {"there":true,"x":607,"y":394,"w":584,"h":40,"on":true,"over":"sqNewAdmin"} · whose: {"text":"New squadron","box":[607,265,512,16],"inSight":[true,true]} · question still up: false
+    typed: {"num":"77","admin":"Hunter · 142"}
+
+r4 v3
+== R2-4sq D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:11:55.704Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Squadrons") @450,269
+-- Squadrons: 149
+  press #page-admin .acc-main:has-text("149"):not(:has-text("142")) @863,232 -> R2-4sq-D-01-open-first.png / R2-4sq-D-02-open-settled.png
+  boxes ["SELECT#sqPlace","INPUT#sqPlaceName","SELECT#sqPlaceTz"]
+  press #sqPlaceName @751,365
+  box now {"there":true,"x":607,"y":345,"w":287,"h":40,"on":true,"over":"sqPlaceName"}
+  press button:has-text("Logout") @1348,28 -> R2-4sq-D-06-logout-first.png / R2-4sq-D-07-logout-settled.png
+  the question: {"words":"Discard what you typed? | 149's place | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 -> R2-4sq-D-08-keep-first.png / R2-4sq-D-09-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 0 · bar ends 57 · keys on INPUT#sqPlaceName "Testfield" @607,345 287x40 fv=true
+    the box: {"there":true,"x":607,"y":345,"w":287,"h":40,"on":true,"over":"sqPlaceName"} · whose: {"text":"149 | Home base · 10 people","box":[607,216,512,32],"inSight":[true,true]} · question still up: false
+    typed: Testfield
+-- Squadrons: + New squadron
+  press #sqMoveCancel @700,436 -> R2-4sq-D-10-cancel-first.png / R2-4sq-D-11-cancel-settled.png
+  press #sqNew @667,281 -> R2-4sq-D-12-new-first.png / R2-4sq-D-13-new-settled.png
+  press #sqNewNum @751,348
+  box now {"there":true,"x":607,"y":394,"w":584,"h":40,"on":true,"over":"sqNewAdmin"}
+  press button:has-text("Logout") @1348,28 -> R2-4sq-D-15-logout2-first.png / R2-4sq-D-16-logout2-settled.png
+  the question: {"words":"Discard what you typed? | New squadron | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 -> R2-4sq-D-17-keep2-first.png / R2-4sq-D-18-keep2-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 0 · bar ends 57 · keys on SELECT#sqNewAdmin "acad2" @607,394 584x40 fv=true
+    the box: {"there":true,"x":607,"y":394,"w":584,"h":40,"on":true,"over":"sqNewAdmin"} · whose: {"text":"New squadron","box":[607,265,512,16],"inSight":[true,true]} · question still up: false
+    typed: {"num":"77","admin":"Hunter · 142"}
+
+r4 v2
+== R2-4usersdbl D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:21.745Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Users") @451,137
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":607,"y":2861,"w":388,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @801,491 -> R2-4usersdbl-D-01-open-first.png / R2-4usersdbl-D-02-open-settled.png
+  press #accGiveName @751,558
+  keys now on SELECT#accGiveRole "Role" @904,538 287x40 fv=true
+-- Users: the form below the screen
+  box now {"there":true,"x":904,"y":2924,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1348,28 -> R2-4usersdbl-D-05-logout-first.png / R2-4usersdbl-D-06-logout-settled.png
+  the question: {"words":"Discard what you typed? | Vandal | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 DOUBLE 110ms -> R2-4usersdbl-D-07-keep-first.png / R2-4usersdbl-D-08-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:page-admin","click:page-admin"]
+  after: page admin · scrolled 2786 · bar ends 57 · keys on SELECT#accGiveRole "Role" @904,138 287x40 fv=true
+    the box: {"there":true,"x":904,"y":138,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Vandal | no sign-in · Pilot · CAT IP","box":[607,75,388,32],"inSight":[false,false]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+
+r4 v2
+== R2-4users D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:08:56.114Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Users") @451,137
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":607,"y":2861,"w":388,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @801,491 -> R2-4users-D-01-open-first.png / R2-4users-D-02-open-settled.png
+  press #accGiveName @751,558
+  keys now on SELECT#accGiveRole "Role" @904,538 287x40 fv=true
+-- Users: the form below the screen
+  box now {"there":true,"x":904,"y":2924,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1348,28 -> R2-4users-D-05-logout-first.png / R2-4users-D-06-logout-settled.png
+  the question: {"words":"Discard what you typed? | Vandal | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 -> R2-4users-D-07-keep-first.png / R2-4users-D-08-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2786 · bar ends 57 · keys on SELECT#accGiveRole "Role" @904,138 287x40 fv=true
+    the box: {"there":true,"x":904,"y":138,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Vandal | no sign-in · Pilot · CAT IP","box":[607,75,388,32],"inSight":[false,false]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+-- Users: the form above the screen
+  box now {"there":true,"x":904,"y":-42,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1348,28 -> R2-4users-D-10-logout-first.png / R2-4users-D-11-logout-settled.png
+  the question: {"words":"Discard what you typed? | Vandal | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 -> R2-4users-D-12-keep-first.png / R2-4users-D-13-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2738 · bar ends 57 · keys on SELECT#accGiveRole "Role" @904,186 287x40 fv=true
+    the box: {"there":true,"x":904,"y":186,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Vandal | no sign-in · Pilot · CAT IP","box":[607,123,388,32],"inSight":[true,true]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+
+r4 v2
+== R2-4users2 D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:08:55.993Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Users") @451,137
+  (person scrolls to #accList .acc-row:has-text("Warden") .acc-main was {"there":true,"x":607,"y":3008,"w":388,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Warden") .acc-main @801,491 -> R2-4users2-D-01-open-first.png / R2-4users2-D-02-open-settled.png
+  press #accGiveName @751,558
+  keys now on SELECT#accGiveRole "Role" @904,538 287x40 fv=true
+-- Users: the form below the screen, the list scrolled part way
+  box now {"there":true,"x":904,"y":2371,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1348,28 -> R2-4users2-D-05-logout-first.png / R2-4users2-D-06-logout-settled.png
+  the question: {"words":"Discard what you typed? | Warden | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 -> R2-4users2-D-07-keep-first.png / R2-4users2-D-08-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2885 · bar ends 57 · keys on SELECT#accGiveRole "Role" @904,186 287x40 fv=true
+    the box: {"there":true,"x":904,"y":186,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Warden | no sign-in · Pilot · CAT IP","box":[607,123,388,32],"inSight":[true,true]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+-- Users: the form below the screen, the list at its top
+  box now {"there":true,"x":904,"y":3071,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1348,28 -> R2-4users2-D-10-logout-first.png / R2-4users2-D-11-logout-settled.png
+  the question: {"words":"Discard what you typed? | Warden | Discard | Keep editing","at":[1081,51,300,112]}
+  press button:text-is("Keep editing") @1319,132 -> R2-4users2-D-12-keep-first.png / R2-4users2-D-13-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2933 · bar ends 57 · keys on SELECT#accGiveRole "Role" @904,138 287x40 fv=true
+    the box: {"there":true,"x":904,"y":138,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Warden | no sign-in · Pilot · CAT IP","box":[607,75,388,32],"inSight":[false,false]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+
+r4 v2
+== R2-4datadbl P browser 26.5 app date: Wed Jul 15 2026 09:00:03 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:44.525Z)
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Data") @201,326
+-- Data: Old clutter
+  press #admWipeDate @201,261 -> R2-4datadbl-P-02-Old-date-first.png / R2-4datadbl-P-03-Old-date-settled.png
+  press [data-iso="2026-07-06"] @62,410 -> R2-4datadbl-P-04-Old-picked-first.png / R2-4datadbl-P-05-Old-picked-settled.png
+  keys now on BUTTON#admWipeDate "Date: Mon 6 Jul 2026" @37,243 328x36 fv=false box now {"there":true,"x":37,"y":243,"w":328,"h":36,"on":true,"over":"datebox-txt"}
+  press #burger @30,24 -> R2-4datadbl-P-06-logout-Old-menu-first.png / R2-4datadbl-P-07-logout-Old-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4datadbl-P-08-logout-Old-first.png / R2-4datadbl-P-09-logout-Old-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 DOUBLE 110ms -> R2-4datadbl-P-10-keep-Old-first.png / R2-4datadbl-P-11-keep-Old-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:Permanently removes entr"]
+  after: page admin · scrolled 0 · bar ends 49 · keys on SELECT#admWipeMode "Which period to clear" @37,173 328x44 fv=true
+    the box: {"there":true,"x":37,"y":243,"w":328,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"OLD CLUTTER","box":[37,135,328,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+-- Data: Edit history
+  press #admLogDate @201,569 -> R2-4datadbl-P-13-Edit-date-first.png / R2-4datadbl-P-14-Edit-date-settled.png
+  press [data-iso="2026-07-06"] @62,410 -> R2-4datadbl-P-15-Edit-picked-first.png / R2-4datadbl-P-16-Edit-picked-settled.png
+  keys now on BUTTON#admLogDate "Date: Mon 6 Jul 2026" @37,551 328x36 fv=false box now {"there":true,"x":37,"y":551,"w":328,"h":36,"on":true,"over":"datebox-txt"}
+  press #burger @30,24 -> R2-4datadbl-P-17-logout-Edit-menu-first.png / R2-4datadbl-P-18-logout-Edit-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4datadbl-P-19-logout-Edit-first.png / R2-4datadbl-P-20-logout-Edit-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter · Clear edit history | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 DOUBLE 110ms -> R2-4datadbl-P-21-keep-Edit-first.png / R2-4datadbl-P-22-keep-Edit-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:Permanently removes entr"]
+  after: page admin · scrolled 0 · bar ends 49 · keys on SELECT#admLogMode "Which period to clear" @37,481 328x44 fv=true
+    the box: {"there":true,"x":37,"y":551,"w":328,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"EDIT HISTORY","box":[37,443,328,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+
+r4 v2
+== R2-4data P browser 26.5 app date: Wed Jul 15 2026 09:00:04 GMT+0800 (GMT+08:00) (real 2026-12-25T06:09:20.714Z)
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Data") @201,326
+-- Data: Old clutter
+  press #admWipeDate @201,261 -> R2-4data-P-02-Old-date-first.png / R2-4data-P-03-Old-date-settled.png
+  press [data-iso="2026-07-06"] @62,410 -> R2-4data-P-04-Old-picked-first.png / R2-4data-P-05-Old-picked-settled.png
+  keys now on BUTTON#admWipeDate "Date: Mon 6 Jul 2026" @37,243 328x36 fv=false box now {"there":true,"x":37,"y":243,"w":328,"h":36,"on":true,"over":"datebox-txt"}
+  press #burger @30,24 -> R2-4data-P-06-logout-Old-menu-first.png / R2-4data-P-07-logout-Old-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4data-P-08-logout-Old-first.png / R2-4data-P-09-logout-Old-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 -> R2-4data-P-10-keep-Old-first.png / R2-4data-P-11-keep-Old-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 0 · bar ends 49 · keys on SELECT#admWipeMode "Which period to clear" @37,173 328x44 fv=true
+    the box: {"there":true,"x":37,"y":243,"w":328,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"OLD CLUTTER","box":[37,135,328,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+-- Data: Edit history
+  press #admLogDate @201,569 -> R2-4data-P-13-Edit-date-first.png / R2-4data-P-14-Edit-date-settled.png
+  press [data-iso="2026-07-06"] @62,410 -> R2-4data-P-15-Edit-picked-first.png / R2-4data-P-16-Edit-picked-settled.png
+  keys now on BUTTON#admLogDate "Date: Mon 6 Jul 2026" @37,551 328x36 fv=false box now {"there":true,"x":37,"y":551,"w":328,"h":36,"on":true,"over":"datebox-txt"}
+  press #burger @30,24 -> R2-4data-P-17-logout-Edit-menu-first.png / R2-4data-P-18-logout-Edit-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4data-P-19-logout-Edit-first.png / R2-4data-P-20-logout-Edit-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter · Clear edit history | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 -> R2-4data-P-21-keep-Edit-first.png / R2-4data-P-22-keep-Edit-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 0 · bar ends 49 · keys on SELECT#admLogMode "Which period to clear" @37,481 328x44 fv=true
+    the box: {"there":true,"x":37,"y":551,"w":328,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"EDIT HISTORY","box":[37,443,328,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+
+r4 v2
+== R2-4mondbl P browser 26.5 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:40.272Z)
+  press #burger @30,24
+  press #drawer [data-page="leavewar"] @170,306
+  press [data-testid="settings-open"] @368,75
+  press button:has-text("Calendar…") @153,224 -> R2-4mondbl-P-01-calendar-first.png / R2-4mondbl-P-02-calendar-settled.png
+  press [data-testid="days-wd-0"] @41,284 -> R2-4mondbl-P-03-monday-first.png / R2-4mondbl-P-04-monday-settled.png
+  press [data-testid="every-cls-night"] @201,328 -> R2-4mondbl-P-05-night-first.png / R2-4mondbl-P-06-night-settled.png
+  press [data-testid="every-until-date"] @288,482 -> R2-4mondbl-P-07-lastdate-first.png / R2-4mondbl-P-08-lastdate-settled.png
+  buttons in the window: ["everyClsLab \"Flying\"","every-cls-day \"Day\"","every-cls-night \"Night\"","every-cls-nf \"NF · no fly\"","every-from \"Mon 20 Jul 26▾\"","everyUntilLab \"Until\"","every-until-none \"No end\"","every-until-date \"A date\"","every-until \"Pick a date▾\"","every-says \"Every Monday from Mon 20 Jul 2\"","every-cancel \"Cancel\"","every-save \"Save\""]
+  press [data-testid="every-until"], #everyUntil @201,519 -> R2-4mondbl-P-09-lastdate-open-first.png / R2-4mondbl-P-10-lastdate-open-settled.png
+  a last date to pick: 2026-07-25
+  press .dcal-d[data-iso="2026-07-25"] @293,498 -> R2-4mondbl-P-11-lastdate-picked-first.png / R2-4mondbl-P-12-lastdate-picked-settled.png
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+  scroll Night away: the window does not scroll
+  Night now {"there":true,"x":145,"y":284,"w":111,"h":40,"on":true,"over":"every-opt c-night lit"}
+  press [data-testid="win-every-x"] @361,219 -> R2-4mondbl-P-14-x-first.png / R2-4mondbl-P-15-x-settled.png
+  the question: {"words":"Discard what you typed? | Every Monday | Discard | Keep editing","at":[83,250,300,120]}
+  press button:text-is("Keep editing") @321,334 DOUBLE 110ms -> R2-4mondbl-P-16-keep-first.png / R2-4mondbl-P-17-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:FlyingDayNightNF · no fl"]
+  after: page leavewar · scrolled 0 · bar ends 49 · keys on BUTTON "Night" @145,284 111x40 fv=false
+    the box: {"there":true,"x":145,"y":284,"w":111,"h":40,"on":true,"over":"every-opt c-night lit"} · whose: {"text":"Every Monday","box":[42,211,290,16],"inSight":[true,true]} · question still up: false
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+
+r4 v2
+== R2-4mon P browser 26.5 app date: Wed Jul 15 2026 09:00:04 GMT+0800 (GMT+08:00) (real 2026-12-25T06:09:20.806Z)
+  press #burger @30,24
+  press #drawer [data-page="leavewar"] @170,306
+  press [data-testid="settings-open"] @368,75
+  press button:has-text("Calendar…") @153,224 -> R2-4mon-P-01-calendar-first.png / R2-4mon-P-02-calendar-settled.png
+  press [data-testid="days-wd-0"] @41,284 -> R2-4mon-P-03-monday-first.png / R2-4mon-P-04-monday-settled.png
+  press [data-testid="every-cls-night"] @201,328 -> R2-4mon-P-05-night-first.png / R2-4mon-P-06-night-settled.png
+  press [data-testid="every-until-date"] @288,482 -> R2-4mon-P-07-lastdate-first.png / R2-4mon-P-08-lastdate-settled.png
+  buttons in the window: ["everyClsLab \"Flying\"","every-cls-day \"Day\"","every-cls-night \"Night\"","every-cls-nf \"NF · no fly\"","every-from \"Mon 20 Jul 26▾\"","everyUntilLab \"Until\"","every-until-none \"No end\"","every-until-date \"A date\"","every-until \"Pick a date▾\"","every-says \"Every Monday from Mon 20 Jul 2\"","every-cancel \"Cancel\"","every-save \"Save\""]
+  press [data-testid="every-until"], #everyUntil @201,519 -> R2-4mon-P-09-lastdate-open-first.png / R2-4mon-P-10-lastdate-open-settled.png
+  a last date to pick: 2026-07-25
+  press .dcal-d[data-iso="2026-07-25"] @293,498 -> R2-4mon-P-11-lastdate-picked-first.png / R2-4mon-P-12-lastdate-picked-settled.png
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+  scroll Night away: the window does not scroll
+  Night now {"there":true,"x":145,"y":284,"w":111,"h":40,"on":true,"over":"every-opt c-night lit"}
+  press [data-testid="win-every-x"] @361,219 -> R2-4mon-P-14-x-first.png / R2-4mon-P-15-x-settled.png
+  the question: {"words":"Discard what you typed? | Every Monday | Discard | Keep editing","at":[83,250,300,120]}
+  press button:text-is("Keep editing") @321,334 -> R2-4mon-P-16-keep-first.png / R2-4mon-P-17-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page leavewar · scrolled 0 · bar ends 49 · keys on BUTTON "Night" @145,284 111x40 fv=false
+    the box: {"there":true,"x":145,"y":284,"w":111,"h":40,"on":true,"over":"every-opt c-night lit"} · whose: {"text":"Every Monday","box":[42,211,290,16],"inSight":[true,true]} · question still up: false
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+
+r4 v3
+== R2-4sqdbl P browser 26.5 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:12:23.986Z)
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Squadrons") @201,194
+-- Squadrons: 149
+  press #page-admin .acc-main:has-text("149"):not(:has-text("142")) @201,232 -> R2-4sqdbl-P-01-open-first.png / R2-4sqdbl-P-02-open-settled.png
+  boxes ["SELECT#sqPlace","INPUT#sqPlaceName","SELECT#sqPlaceTz"]
+  press #sqPlaceName @117,365
+  box now {"there":true,"x":37,"y":345,"w":159,"h":40,"on":true,"over":"sqPlaceName"}
+  press #burger @30,24 -> R2-4sqdbl-P-06-logout-menu-first.png / R2-4sqdbl-P-07-logout-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4sqdbl-P-08-logout-first.png / R2-4sqdbl-P-09-logout-settled.png
+  the question: {"words":"Discard what you typed? | 149's place | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 DOUBLE 110ms -> R2-4sqdbl-P-10-keep-first.png / R2-4sqdbl-P-11-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:142TALONEdit ScheduleVie"]
+  after: page admin · scrolled 0 · bar ends 49 · keys on INPUT#sqPlaceName "Testfield" @37,345 159x40 fv=true
+    the box: {"there":true,"x":37,"y":345,"w":159,"h":40,"on":true,"over":"sqPlaceName"} · whose: {"text":"149 | Home base · 10 people","box":[37,216,328,32],"inSight":[true,true]} · question still up: false
+    typed: Testfield
+-- Squadrons: + New squadron
+  press #sqMoveCancel @130,437 -> R2-4sqdbl-P-12-cancel-first.png / R2-4sqdbl-P-13-cancel-settled.png
+  press #sqNew @98,282 -> R2-4sqdbl-P-14-new-first.png / R2-4sqdbl-P-15-new-settled.png
+  press #sqNewNum @117,348
+  box now {"there":true,"x":37,"y":394,"w":328,"h":40,"on":true,"over":"sqNewAdmin"}
+  press #burger @30,24 -> R2-4sqdbl-P-17-logout2-menu-first.png / R2-4sqdbl-P-18-logout2-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4sqdbl-P-19-logout2-first.png / R2-4sqdbl-P-20-logout2-settled.png
+  the question: {"words":"Discard what you typed? | New squadron | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 DOUBLE 110ms -> R2-4sqdbl-P-21-keep2-first.png / R2-4sqdbl-P-22-keep2-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:AdminUsersSign-in and ro"]
+  after: page admin · scrolled 0 · bar ends 49 · keys on SELECT#sqNewAdmin "acad2" @37,394 328x40 fv=true
+    the box: {"there":true,"x":37,"y":394,"w":328,"h":40,"on":true,"over":"sqNewAdmin"} · whose: {"text":"New squadron","box":[37,265,328,16],"inSight":[true,true]} · question still up: false
+    typed: {"num":"77","admin":"Hunter · 142"}
+
+r4 v3
+== R2-4sq P browser 26.5 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:11:56.112Z)
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Squadrons") @201,194
+-- Squadrons: 149
+  press #page-admin .acc-main:has-text("149"):not(:has-text("142")) @201,232 -> R2-4sq-P-01-open-first.png / R2-4sq-P-02-open-settled.png
+  boxes ["SELECT#sqPlace","INPUT#sqPlaceName","SELECT#sqPlaceTz"]
+  press #sqPlaceName @117,365
+  box now {"there":true,"x":37,"y":345,"w":159,"h":40,"on":true,"over":"sqPlaceName"}
+  press #burger @30,24 -> R2-4sq-P-06-logout-menu-first.png / R2-4sq-P-07-logout-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4sq-P-08-logout-first.png / R2-4sq-P-09-logout-settled.png
+  the question: {"words":"Discard what you typed? | 149's place | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 -> R2-4sq-P-10-keep-first.png / R2-4sq-P-11-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 0 · bar ends 49 · keys on INPUT#sqPlaceName "Testfield" @37,345 159x40 fv=true
+    the box: {"there":true,"x":37,"y":345,"w":159,"h":40,"on":true,"over":"sqPlaceName"} · whose: {"text":"149 | Home base · 10 people","box":[37,216,328,32],"inSight":[true,true]} · question still up: false
+    typed: Testfield
+-- Squadrons: + New squadron
+  press #sqMoveCancel @130,437 -> R2-4sq-P-12-cancel-first.png / R2-4sq-P-13-cancel-settled.png
+  press #sqNew @98,282 -> R2-4sq-P-14-new-first.png / R2-4sq-P-15-new-settled.png
+  press #sqNewNum @117,348
+  box now {"there":true,"x":37,"y":394,"w":328,"h":40,"on":true,"over":"sqNewAdmin"}
+  press #burger @30,24 -> R2-4sq-P-17-logout2-menu-first.png / R2-4sq-P-18-logout2-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4sq-P-19-logout2-first.png / R2-4sq-P-20-logout2-settled.png
+  the question: {"words":"Discard what you typed? | New squadron | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 -> R2-4sq-P-21-keep2-first.png / R2-4sq-P-22-keep2-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 0 · bar ends 49 · keys on SELECT#sqNewAdmin "acad2" @37,394 328x40 fv=true
+    the box: {"there":true,"x":37,"y":394,"w":328,"h":40,"on":true,"over":"sqNewAdmin"} · whose: {"text":"New squadron","box":[37,265,328,16],"inSight":[true,true]} · question still up: false
+    typed: {"num":"77","admin":"Hunter · 142"}
+
+r4 v2
+== R2-4usersdbl P browser 26.5 app date: Wed Jul 15 2026 09:00:03 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:44.566Z)
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Users") @201,128
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":37,"y":2970,"w":216,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @145,508 -> R2-4usersdbl-P-01-open-first.png / R2-4usersdbl-P-02-open-settled.png
+  press #accGiveName @117,575
+  keys now on SELECT#accGiveRole "Role" @206,555 159x40 fv=true
+-- Users: the form below the screen
+  box now {"there":true,"x":206,"y":3033,"w":159,"h":40,"on":false,"over":null}
+  press #burger @30,24 -> R2-4usersdbl-P-05-logout-menu-first.png / R2-4usersdbl-P-06-logout-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4usersdbl-P-07-logout-first.png / R2-4usersdbl-P-08-logout-settled.png
+  the question: {"words":"Discard what you typed? | Vandal | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 DOUBLE 110ms -> R2-4usersdbl-P-09-keep-first.png / R2-4usersdbl-P-10-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing","pointerdown:Wispno sign-in · WSO · C"]
+  after: page admin · scrolled 2902 · bar ends 49 · keys on SELECT#accGiveRole "Role" @206,131 159x40 fv=true
+    the box: {"there":true,"x":206,"y":131,"w":159,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Vandal | no sign-in · Pilot · CAT IP","box":[37,68,216,32],"inSight":[false,false]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+
+r4 v2
+== R2-4users P browser 26.5 app date: Wed Jul 15 2026 09:00:03 GMT+0800 (GMT+08:00) (real 2026-12-25T06:09:19.483Z)
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Users") @201,128
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":37,"y":2970,"w":216,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @145,508 -> R2-4users-P-01-open-first.png / R2-4users-P-02-open-settled.png
+  press #accGiveName @117,575
+  keys now on SELECT#accGiveRole "Role" @206,555 159x40 fv=true
+-- Users: the form below the screen
+  box now {"there":true,"x":206,"y":3033,"w":159,"h":40,"on":false,"over":null}
+  press #burger @30,24 -> R2-4users-P-05-logout-menu-first.png / R2-4users-P-06-logout-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4users-P-07-logout-first.png / R2-4users-P-08-logout-settled.png
+  the question: {"words":"Discard what you typed? | Vandal | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 -> R2-4users-P-09-keep-first.png / R2-4users-P-10-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2902 · bar ends 49 · keys on SELECT#accGiveRole "Role" @206,131 159x40 fv=true
+    the box: {"there":true,"x":206,"y":131,"w":159,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Vandal | no sign-in · Pilot · CAT IP","box":[37,68,216,32],"inSight":[false,false]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+-- Users: the form above the screen
+  box now {"there":true,"x":206,"y":-35,"w":159,"h":40,"on":false,"over":null}
+  press #burger @30,24 -> R2-4users-P-12-logout-menu-first.png / R2-4users-P-13-logout-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4users-P-14-logout-first.png / R2-4users-P-15-logout-settled.png
+  the question: {"words":"Discard what you typed? | Vandal | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 -> R2-4users-P-16-keep-first.png / R2-4users-P-17-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2820 · bar ends 49 · keys on SELECT#accGiveRole "Role" @206,213 159x40 fv=true
+    the box: {"there":true,"x":206,"y":213,"w":159,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Vandal | no sign-in · Pilot · CAT IP","box":[37,150,216,32],"inSight":[true,true]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+
+r4 v2
+== R2-4users2 P browser 26.5 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:09:14.949Z)
+  press #burger @30,24
+  press #drawer [data-page="admin"] @170,417
+  press .adm-cat:has-text("Users") @201,128
+  (person scrolls to #accList .acc-row:has-text("Warden") .acc-main was {"there":true,"x":37,"y":3117,"w":216,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Warden") .acc-main @145,508 -> R2-4users2-P-01-open-first.png / R2-4users2-P-02-open-settled.png
+  press #accGiveName @117,575
+  keys now on SELECT#accGiveRole "Role" @206,555 159x40 fv=true
+-- Users: the form below the screen, the list scrolled part way
+  box now {"there":true,"x":206,"y":2480,"w":159,"h":40,"on":false,"over":null}
+  press #burger @30,24 -> R2-4users2-P-05-logout-menu-first.png / R2-4users2-P-06-logout-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4users2-P-07-logout-first.png / R2-4users2-P-08-logout-settled.png
+  the question: {"words":"Discard what you typed? | Warden | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 -> R2-4users2-P-09-keep-first.png / R2-4users2-P-10-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2967 · bar ends 49 · keys on SELECT#accGiveRole "Role" @206,213 159x40 fv=true
+    the box: {"there":true,"x":206,"y":213,"w":159,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Warden | no sign-in · Pilot · CAT IP","box":[37,150,216,32],"inSight":[true,true]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+-- Users: the form below the screen, the list at its top
+  box now {"there":true,"x":206,"y":3180,"w":159,"h":40,"on":false,"over":null}
+  press #burger @30,24 -> R2-4users2-P-12-logout-menu-first.png / R2-4users2-P-13-logout-menu-settled.png
+  press #drawer button:has-text("Logout") @50,537 -> R2-4users2-P-14-logout-first.png / R2-4users2-P-15-logout-settled.png
+  the question: {"words":"Discard what you typed? | Warden | Discard | Keep editing","at":[16,560,300,120]}
+  press button:text-is("Keep editing") @254,645 -> R2-4users2-P-16-keep-first.png / R2-4users2-P-17-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 3049 · bar ends 49 · keys on SELECT#accGiveRole "Role" @206,131 159x40 fv=true
+    the box: {"there":true,"x":206,"y":131,"w":159,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Warden | no sign-in · Pilot · CAT IP","box":[37,68,216,32],"inSight":[false,false]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+
+r4 v2
+== R2-4data S browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:00.539Z)
+  press #topnav [data-page="admin"] @840,29
+  (person scrolls to .adm-cat:has-text("Data") was {"there":true,"x":175,"y":418,"w":244,"h":58,"on":false,"over":null} )
+  press .adm-cat:has-text("Data") @297,201
+-- Data: Old clutter
+  press #admWipeDate @746,298 -> R2-4data-S-02-Old-date-first.png / R2-4data-S-03-Old-date-settled.png
+  press [data-iso="2026-07-06"] @489,228 -> R2-4data-S-04-Old-picked-first.png / R2-4data-S-05-Old-picked-settled.png
+  keys now on BUTTON#admWipeDate "Date: Mon 6 Jul 2026" @454,-116 584x36 fv=false box now {"there":true,"x":454,"y":-116,"w":584,"h":36,"on":false,"over":null}
+  press button:has-text("Logout") @1041,74 -> R2-4data-S-06-logout-Old-first.png / R2-4data-S-07-logout-Old-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter | Discard | Keep editing","at":[774,97,300,112]}
+  press button:text-is("Keep editing") @1012,178 -> R2-4data-S-08-keep-Old-first.png / R2-4data-S-09-keep-Old-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 68 · bar ends 103 · keys on SELECT#admWipeMode "Which period to clear" @454,151 584x35 fv=true
+    the box: {"there":true,"x":454,"y":212,"w":584,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"OLD CLUTTER","box":[454,113,584,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+-- Data: Edit history
+  (person scrolls to #admLogMode was {"there":true,"x":454,"y":416,"w":584,"h":35,"on":false,"over":null} )
+  press #admLogDate @746,272 -> R2-4data-S-11-Edit-date-first.png / R2-4data-S-12-Edit-date-settled.png
+  press [data-iso="2026-07-06"] @489,228 -> R2-4data-S-13-Edit-picked-first.png / R2-4data-S-14-Edit-picked-settled.png
+  keys now on BUTTON#admLogDate "Date: Mon 6 Jul 2026" @454,545 584x36 fv=false box now {"there":true,"x":454,"y":545,"w":584,"h":36,"on":false,"over":null}
+  press button:has-text("Logout") @1041,74 -> R2-4data-S-15-logout-Edit-first.png / R2-4data-S-16-logout-Edit-settled.png
+  the question: {"words":"Discard what you typed? | Clear old clutter · Clear edit history | Discard | Keep editing","at":[774,97,300,112]}
+  press button:text-is("Keep editing") @1012,178 -> R2-4data-S-17-keep-Edit-first.png / R2-4data-S-18-keep-Edit-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 333 · bar ends 103 · keys on SELECT#admLogMode "Which period to clear" @454,151 584x35 fv=true
+    the box: {"there":true,"x":454,"y":212,"w":584,"h":36,"on":true,"over":"datebox-txt"} · whose: {"text":"EDIT HISTORY","box":[454,113,584,13],"inSight":[true,true]} · question still up: false
+    chosen: {"mode":"A specific date","date":"Mon 6 Jul 26▾"}
+
+r4 v2
+== R2-4mon S browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:00.804Z)
+  press #topnav [data-page="leavewar"] @628,29
+  press [data-testid="settings-open"] @1187,135
+  press button:has-text("Calendar…") @478,137 -> R2-4mon-S-01-calendar-first.png / R2-4mon-S-02-calendar-settled.png
+  press [data-testid="days-wd-0"] @408,309 -> R2-4mon-S-03-monday-first.png / R2-4mon-S-04-monday-settled.png
+  press [data-testid="every-cls-night"] @206,213 -> R2-4mon-S-05-night-first.png / R2-4mon-S-06-night-settled.png
+  press [data-testid="every-until-date"] @293,367 -> R2-4mon-S-07-lastdate-first.png / R2-4mon-S-08-lastdate-settled.png
+  buttons in the window: ["everyClsLab \"Flying\"","every-cls-day \"Day\"","every-cls-night \"Night\"","every-cls-nf \"NF · no fly\"","every-from \"Mon 20 Jul 26▾\"","everyUntilLab \"Until\"","every-until-none \"No end\"","every-until-date \"A date\"","every-until \"Pick a date▾\"","every-says \"Every Monday from Mon 20 Jul 2\"","every-cancel \"Cancel\"","every-save \"Save\""]
+  (person scrolls to [data-testid="every-until"], #everyUntil was {"there":true,"x":29,"y":398,"w":354,"h":42,"on":false,"over":"mx-hbar"} )
+  press [data-testid="every-until"], #everyUntil @206,282 -> R2-4mon-S-09-lastdate-open-first.png / R2-4mon-S-10-lastdate-open-settled.png
+  a last date to pick: 2026-07-25
+  press .dcal-d[data-iso="2026-07-25"] @285,304 -> R2-4mon-S-11-lastdate-picked-first.png / R2-4mon-S-12-lastdate-picked-settled.png
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+  scroll Night away: win-body scrolled to 186
+  Night now {"there":true,"x":150,"y":7,"w":112,"h":40,"on":false,"over":"A"}
+  press [data-testid="win-every-x"] @373,134 -> R2-4mon-S-14-x-first.png / R2-4mon-S-15-x-settled.png
+  the question: {"words":"Discard what you typed? | Every Monday | Discard | Keep editing","at":[87,157,300,112]}
+  press button:text-is("Keep editing") @325,238 -> R2-4mon-S-16-keep-first.png / R2-4mon-S-17-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page leavewar · scrolled 0 · bar ends 103 · keys on BUTTON "Night" @150,167 112x40 fv=false
+    the box: {"there":true,"x":150,"y":167,"w":112,"h":40,"on":true,"over":"every-opt c-night lit"} · whose: {"text":"Every Monday","box":[44,126,308,16],"inSight":[true,true]} · question still up: false
+  chosen: ["Night","Mon 20 Jul 26▾","A date","Sat 25 Jul 26▾"]
+
+r4 v3
+== R2-4sq S browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:11:55.745Z)
+  press #topnav [data-page="admin"] @840,29
+  the side list by the wheel: {"there":true,"x":175,"y":86,"w":244,"h":58,"on":false,"over":"adm-inner"}
+  (person scrolls to .adm-cat:has-text("Squadrons") was {"there":true,"x":175,"y":86,"w":244,"h":58,"on":false,"over":"adm-inner"} )
+  press .adm-cat:has-text("Squadrons") @297,201
+-- Squadrons: 149
+  press #page-admin .acc-main:has-text("149"):not(:has-text("142")) @710,278 -> R2-4sq-S-03-open-first.png / R2-4sq-S-04-open-settled.png
+  boxes ["SELECT#sqPlace","INPUT#sqPlaceName","SELECT#sqPlaceTz"]
+  press #sqPlaceName @598,411
+  box now {"there":true,"x":454,"y":22,"w":287,"h":40,"on":false,"over":"A"}
+  press button:has-text("Logout") @1041,74 -> R2-4sq-S-08-logout-first.png / R2-4sq-S-09-logout-settled.png
+  the question: {"words":"Discard what you typed? | 149's place | Discard | Keep editing","at":[774,97,300,112]}
+  press button:text-is("Keep editing") @1012,178 -> R2-4sq-S-10-keep-first.png / R2-4sq-S-11-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 141 · bar ends 103 · keys on INPUT#sqPlaceName "Testfield" @454,250 287x40 fv=true
+    the box: {"there":true,"x":454,"y":250,"w":287,"h":40,"on":true,"over":"sqPlaceName"} · whose: {"text":"149 | Home base · 10 people","box":[454,121,512,32],"inSight":[true,true]} · question still up: false
+    typed: Testfield
+-- Squadrons: + New squadron
+  press #sqMoveCancel @547,341 -> R2-4sq-S-12-cancel-first.png / R2-4sq-S-13-cancel-settled.png
+  press #sqNew @514,186 -> R2-4sq-S-14-new-first.png / R2-4sq-S-15-new-settled.png
+  press #sqNewNum @598,253
+  box now {"there":true,"x":454,"y":440,"w":584,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1041,74 -> R2-4sq-S-17-logout2-first.png / R2-4sq-S-18-logout2-settled.png
+  the question: {"words":"Discard what you typed? | New squadron | Discard | Keep editing","at":[774,97,300,112]}
+  press button:text-is("Keep editing") @1012,178 -> R2-4sq-S-19-keep2-first.png / R2-4sq-S-20-keep2-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 190 · bar ends 103 · keys on SELECT#sqNewAdmin "acad2" @454,250 584x40 fv=true
+    the box: {"there":true,"x":454,"y":250,"w":584,"h":40,"on":true,"over":"sqNewAdmin"} · whose: {"text":"New squadron","box":[454,121,512,16],"inSight":[true,true]} · question still up: false
+    typed: {"num":"77","admin":"Hunter · 142"}
+
+r4 v2
+== R2-4users S browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:09:56.718Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Users") @298,183
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":454,"y":2907,"w":388,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @648,292 -> R2-4users-S-01-open-first.png / R2-4users-S-02-open-settled.png
+  press #accGiveName @598,359
+  keys now on SELECT#accGiveRole "Role" @751,339 287x40 fv=true
+-- Users: the form below the screen
+  box now {"there":true,"x":751,"y":2970,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1041,74 -> R2-4users-S-05-logout-first.png / R2-4users-S-06-logout-settled.png
+  the question: {"words":"Discard what you typed? | Vandal | Discard | Keep editing","at":[774,97,300,112]}
+  press button:text-is("Keep editing") @1012,178 -> R2-4users-S-07-keep-first.png / R2-4users-S-08-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2786 · bar ends 103 · keys on SELECT#accGiveRole "Role" @751,184 287x40 fv=true
+    the box: {"there":true,"x":751,"y":184,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Vandal | no sign-in · Pilot · CAT IP","box":[454,121,388,32],"inSight":[false,false]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+-- Users: the form above the screen
+  box now {"there":true,"x":751,"y":-486,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1041,74 -> R2-4users-S-10-logout-first.png / R2-4users-S-11-logout-settled.png
+  the question: {"words":"Discard what you typed? | Vandal | Discard | Keep editing","at":[774,97,300,112]}
+  press button:text-is("Keep editing") @1012,178 -> R2-4users-S-12-keep-first.png / R2-4users-S-13-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2603 · bar ends 103 · keys on SELECT#accGiveRole "Role" @751,367 287x40 fv=true
+    the box: {"there":true,"x":751,"y":367,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Vandal | no sign-in · Pilot · CAT IP","box":[454,304,388,32],"inSight":[true,true]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+
+r4 v2
+== R2-4users2 S browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:02 GMT+0800 (GMT+08:00) (real 2026-12-25T06:10:00.753Z)
+  press #topnav [data-page="admin"] @840,29
+  press .adm-cat:has-text("Users") @298,183
+  (person scrolls to #accList .acc-row:has-text("Warden") .acc-main was {"there":true,"x":454,"y":3054,"w":388,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Warden") .acc-main @648,292 -> R2-4users2-S-01-open-first.png / R2-4users2-S-02-open-settled.png
+  press #accGiveName @598,359
+  keys now on SELECT#accGiveRole "Role" @751,339 287x40 fv=true
+-- Users: the form below the screen, the list scrolled part way
+  box now {"there":true,"x":751,"y":2417,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1041,74 -> R2-4users2-S-05-logout-first.png / R2-4users2-S-06-logout-settled.png
+  the question: {"words":"Discard what you typed? | Warden | Discard | Keep editing","at":[774,97,300,112]}
+  press button:text-is("Keep editing") @1012,178 -> R2-4users2-S-07-keep-first.png / R2-4users2-S-08-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2750 · bar ends 103 · keys on SELECT#accGiveRole "Role" @751,367 287x40 fv=true
+    the box: {"there":true,"x":751,"y":367,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Warden | no sign-in · Pilot · CAT IP","box":[454,304,388,32],"inSight":[true,true]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+-- Users: the form below the screen, the list at its top
+  box now {"there":true,"x":751,"y":3117,"w":287,"h":40,"on":false,"over":null}
+  press button:has-text("Logout") @1041,74 -> R2-4users2-S-10-logout-first.png / R2-4users2-S-11-logout-settled.png
+  the question: {"words":"Discard what you typed? | Warden | Discard | Keep editing","at":[774,97,300,112]}
+  press button:text-is("Keep editing") @1012,178 -> R2-4users2-S-12-keep-first.png / R2-4users2-S-13-keep-settled.png
+  taps received: ["pointerdown:Keep editing","click:Keep editing"]
+  after: page admin · scrolled 2933 · bar ends 103 · keys on SELECT#accGiveRole "Role" @751,184 287x40 fv=true
+    the box: {"there":true,"x":751,"y":184,"w":287,"h":40,"on":true,"over":"accGiveRole"} · whose: {"text":"Warden | no sign-in · Pilot · CAT IP","box":[454,121,388,32],"inSight":[false,false]} · question still up: false
+    typed: {"name":"vandal1","role":"Admin"}
+
+== R2-4keys D browser 159.0.8154.112 app date: Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00) (real 2026-12-25T06:13:18.356Z)
+  press #topnav [data-page="admin"] @840,29
+  (person scrolls to #accList .acc-row:has-text("Vandal") .acc-main was {"there":true,"x":607,"y":2861,"w":388,"h":32,"on":false,"over":null} )
+  press #accList .acc-row:has-text("Vandal") .acc-main @801,491
+  press #accGiveName @751,558
+  typed: {"name":"vandal1","role":"Admin","question":false,"page":"admin"} keys on SELECT#accGiveRole "Role" @904,538 287x40 fv=true
+  press button:has-text("Logout") @1348,28 -> R2-4keys-D-01-logout-first.png / R2-4keys-D-02-logout-settled.png
+  the question up: {"name":"vandal1","role":"Admin","question":true,"page":"admin"} keys on BUTTON "Keep editing" @1270,114 98x36 fv=false
+  after Control+z: {"name":"vandal1","role":"Admin","question":true,"page":"admin"} keys on BUTTON "Keep editing" @1270,114 98x36 fv=false
+  after Control+z: {"name":"vandal1","role":"Admin","question":true,"page":"admin"} keys on BUTTON "Keep editing" @1270,114 98x36 fv=false
+  after Control+y: {"name":"vandal1","role":"Admin","question":true,"page":"admin"} keys on BUTTON "Keep editing" @1270,114 98x36 fv=false
+  after Control+Shift+z: {"name":"vandal1","role":"Admin","question":true,"page":"admin"} keys on BUTTON "Keep editing" @1270,114 98x36 fv=false
+  after Escape: {"name":"vandal1","role":"Admin","question":false,"page":"admin"} keys on SELECT#accGiveRole "Role" @904,538 287x40 fv=true
+  press button:has-text("Logout") @1348,28 -> R2-4keys-D-06-logout-again-first.png / R2-4keys-D-07-logout-again-settled.png
+  asked again: {"name":"vandal1","role":"Admin","question":true,"page":"admin"} keys on BUTTON "Keep editing" @1270,114 98x36 fv=false
+  press button:text-is("Keep editing") @1319,132 -> R2-4keys-D-08-keep-again-first.png / R2-4keys-D-09-keep-again-settled.png
+  after Keep editing: {"name":"vandal1","role":"Admin","question":false,"page":"admin"} keys on SELECT#accGiveRole "Role" @904,538 287x40 fv=true
