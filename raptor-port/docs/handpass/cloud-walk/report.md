@@ -5,7 +5,7 @@
 - The app's date: Wed 15 Jul 2026, 09:00, UTC+08:00 (Edit Schedule marks Mon 13 Jul as "Today": known)
 - Browsers: D, the 760-wide window (N), the short window (S) and touch Chrome (T) = installed Chrome 159.0.8154.112; P = WebKit 26.5 at 402 × 874, scale 3
 - `thinking=high`
-- Start 05:46 UTC, end 06:17 UTC, 25 Dec 2026
+- Start 05:46 UTC, end 06:15 UTC, 25 Dec 2026
 - Every press, with its pictures: `steps.txt`. A picture's name is scenario and part, size, number, step; `-first` is taken about 0.1 s after the press, `-settled` later.
 
 | Row | Result |
