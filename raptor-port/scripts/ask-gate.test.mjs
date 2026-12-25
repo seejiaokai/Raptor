@@ -536,3 +536,15 @@ test('the second redesign: the refusals say in a clause what must stay as it is'
   const near = { rulings: [], order: [], helpers: [], his: [], list, note: '' }
   assert.match(L.R1({ parts: ['Shall it?'], near, script: S.SCRIPT }), /if each question named here stays word for word/); assert.match(L.R6(near, S.SCRIPT), /under the same title/)
 })
+test('the end read, 3.1: a long run of marks does not hold a call up', () => {
+  const at = Date.now(); L.boxParts({ ask: `Shall it stay? ${'─'.repeat(20000)} yes` }); assert.ok(Date.now() - at < 1000, String(Date.now() - at))
+})
+test('the end read, 2.2 and 3.2: a short ask with no "?" counts for an hour, one that says enough for a day', () => {
+  const sent = (ask, more, wait) => { const [p] = L.boxParts({ ask }); return L.goes(L.boxParts({ ask: more })[0], [{ at: NOW, kind: 'ask', ...L.noted(p) }], 'ask', NOW + wait) }
+  assert.equal(sent('Pick one.', 'Guests may delete it. Pick one.', 30 * MIN), true); assert.equal(sent('Pick one.', 'Guests may delete it. Pick one.', 2 * 60 * MIN), false)
+  assert.equal(sent('Pick the hour of the long walk tonight.', 'D4424 sends it to the cloud. Pick the hour of the long walk tonight.', 5 * 60 * MIN), true)
+})
+test('the end read, 1.3 and 2.5: a number in bold inside a question cuts nothing; a badge at the head of its line still does', () => {
+  assert.deepEqual(asks('<p>Should the men of <b>149</b> SQN see it?</p>'), ['should the men of 149 sqn see it?'])
+  assert.deepEqual(asks('<h2><span class="n">12</span> Should it stay?</h2><h2><span>3</span>Shall it go?</h2>'), ['should it stay?', 'shall it go?'])
+})

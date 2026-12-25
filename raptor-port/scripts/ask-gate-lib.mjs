@@ -27,7 +27,7 @@ const DATA = /data:[a-z]+\/[\w.+-]+;base64,[A-Za-z0-9+/=]+/gi
  *  `tags`: a piece of a page, whatever tag it opens with. */
 const toLines = (raw, tags = false) => {
   const t = String(raw ?? '').replace(DATA, '')
-  return (tags || isPage(t) ? decode(t.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/(?<=[^>\s])[ \t]*\r?\n[ \t]*(?=[^<\s])/g, isPage(t) ? ' ' : '\n').replace(BLOCK, '\n').replace(/(?<=[^\s.?!:>])<\/[^>]*>(?:<[^>]*>)*(?=[\p{Lu}\d“])|(?<=\d)<\/[^>]*>(?:<[^>]*>|[ \t])*(?=\p{Lu})/gu, '. ').replace(/([.?!:])(?:<[^>]*>)+(?=[\p{L}\p{N}"“(])/gu, '$1 ').replace(/<[^>]*>/g, '')) : t).split(/\r?\n/)
+  return (tags || isPage(t) ? decode(t.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/(?<=[^>\s])[ \t]*\r?\n[ \t]*(?=[^<\s])/g, isPage(t) ? ' ' : '\n').replace(BLOCK, '\n').replace(/(?<=[^\s.?!:>])<\/[^>]*>(?:<[^>]*>)*(?=[\p{Lu}\d“])|(?=<\/)(?<=(?:^|\n)[ \t]*(?:<[^<>]{0,200}>[ \t]*){0,4}\d{1,3})<\/[^>]*>(?:<[^>]*>|[ \t])*(?=\p{Lu})/gu, '. ').replace(/([.?!:])(?:<[^>]*>)+(?=[\p{L}\p{N}"“(])/gu, '$1 ').replace(/<[^>]*>/g, '')) : t).split(/\r?\n/)
 }
 const tidy = (l) => l.replace(/[*_#|`]/g, '').replace(/\s+/g, ' ').trim()
 const plainLine = (l) => tidy(l).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').toLowerCase()
@@ -53,7 +53,7 @@ const settled = (l) => l.replace(QUOTED, (m, at) => {
   return m[0] + (/[?.!]$/.test(inside) && /^["”'’)\]]*(?:$|\s+\P{Ll})/u.test(after) ? still.slice(0, -1) + '.' : still) + m.at(-1)
 })
 // a sentence ends at a stop, or at a "?" whatever marks follow it
-const END = /(?<=[.!]["”'’)\]\u0004]*|\?[^\p{L}\p{N}\s?,;]*)\s+/gu, MARKED = /\S\?[^\p{L}\p{N}\s?]*$/u
+const END = /(?=\s)(?<=[.!]["”'’)\]\u0004]*|\?[^\p{L}\p{N}\s?,;]*)\s+/gu, MARKED = /\S\?[^\p{L}\p{N}\s?]*$/u
 // "say if you'd change it", "or tell me which": he is asked with no "?"
 const SAY = /(?:^|[,:;]\s|\b(?:or|so|then|please)\s)(?:say|tell me)\b[^.?!]{0,40}?\b(?:if|whether|which|what|so)\b|\blet me know\b/i
 /** A line cut into sentences: { text, marked, asks, t, from, to }: `t`, the settled line, and the sentence's place in it. */
@@ -172,13 +172,13 @@ export function orderPart(prompt, file, title = '') {
   return { text, h: mark(plain(text)), keys: k ? [{ k: mark(k), short: short(k), end: k }] : [] }
 }
 /** What is noted of a part that was shown the look: marks alone. */
-export const noted = (p) => ({ h: p.h, keys: p.keys.map(({ k, short }) => ({ k, short })), ...(p.told ? { told: p.told.map((x) => x.k) } : {}) })
+export const noted = (p) => ({ h: p.h, keys: p.keys.map(({ k, short }) => ({ k, short })), ...(p.told ? { told: p.told.map((x) => x.k), ...(p.told.every((x) => x.short) ? { short: true } : {}) } : {}) })
 /** Those of a call's parts that do not go through yet. `lines`: what this chat was shown, { at, kind, h, keys, told }. A part goes when
  *  all its words are the same; or when each of its questions is one that was shown, within the day, or within the hour of the look
  *  for a `short` one; or, in a box that asks with no "?", when all it was shown with still stands in it. Beside a question that
  *  was shown, a quotation that stands by itself is his words. Nothing is compared by likeness, so nothing is spent. */
 export function unseen(parts, lines, kind, now) {
-  const day = lines.filter((l) => l.kind === kind && now - l.at <= DAY), whole = new Set(day.map((l) => l.h)), told = day.filter((l) => l.told)
+  const day = lines.filter((l) => l.kind === kind && now - l.at <= DAY), whole = new Set(day.map((l) => l.h)), told = day.filter((l) => l.told && (!l.short || now - l.at <= HOUR))
   const shown = new Set(day.flatMap((l) => (l.keys ?? []).filter((k) => !k.short || now - l.at <= HOUR).map((k) => k.k)))
   const seen = (k) => shown.has(k.k) || (shown.size > 0 && tails(k).some((x) => shown.has(x)))
   const beside = parts.some((p) => p.keys.some((k) => k.marked && !k.quoted && seen(k)))
