@@ -668,15 +668,6 @@ PASS 3 edge: marked [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 
    (refuseApproved: 87 s)
 
 TOTAL 3 pass, 0 fail of 3
-===== p1-grade
-
-##### v1 2026-12-25T13:02:40.915Z phone webkit 26.5
-
-# grade
-   hunter gives Anvil another grade → "" reads Junior pilot · +33
-PASS 3 a grade [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-saber
-      A Mon · Leave War · Anvil | Hunter · 13/7 09:00 | Grade Senior pilot → Junior pilot
-      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
 ===== p1-oil
 
 ##### v1 2026-12-25T13:02:12.682Z phone webkit 26.5
@@ -693,9 +684,292 @@ PASS 3 OIL given by hand, his Undo [saber] 0 — view - edit - board - (clock -)
       A Mon · Leave War · Blade | Hunter · 13/7 09:00 | FO 13 Jul: OIL award given · 1 day
       ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
    hunter Redo (Redo — Blade’s OIL award) → "Redid: Blade’s OIL award"
+PASS 3 OIL given by hand, his Redo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-OIL-given-by-hand-his-Redo-saber
+      A {▾Mon · The day · 209:00} Redo — Blade’s OIL award | Hunter · 13/7 09:00 // Undo — Blade’s OIL award | Hunter · 13/7 09:00
+      A Mon · Leave War · Blade | Hunter · 13/7 09:00 | FO 13 Jul: OIL award given · 1 day
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   (oil: 70 s)
+
+TOTAL 4 pass, 0 fail of 4
+===== p1-grade
+
+##### v1 2026-12-25T13:02:40.915Z phone webkit 26.5
+
+# grade
+   hunter gives Anvil another grade → "" reads Junior pilot · +33
+PASS 3 a grade [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-saber
+      A Mon · Leave War · Anvil | Hunter · 13/7 09:00 | Grade Senior pilot → Junior pilot
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+PASS 3 a grade: every number and clock opens a list with something in it — viewsched Mon "clock" → All changes 1, 1 group(s) ; editsched Mon "clock" → All changes 0, 0 group(s) ; (it says: No changes on Monday affect the schedule. Show everything) ; top clock → All changes 0, 0 group(s) ; (it says: No changes this week affect the schedule. Show everything) ; board Mon "clock" → All changes 0, 0 group(s) ; (it says: No changes on Monday affect the schedule. Show everything)
+   hunter Undo (Undo — Anvil’s grade) → "Undid: Anvil’s grade"
+PASS 3 a grade, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-his-Undo-saber
+      A Mon · The day | Hunter · 13/7 09:00 | Undo — Anvil’s grade
+      A Mon · Leave War · Anvil | Hunter · 13/7 09:00 | Grade Senior pilot → Junior pilot
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   hunter Redo (Redo — Anvil’s grade) → "Redid: Anvil’s grade"
+PASS 3 a grade, his Redo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-his-Redo-saber
+      A {▾Mon · The day · 209:00} Redo — Anvil’s grade | Hunter · 13/7 09:00 // Undo — Anvil’s grade | Hunter · 13/7 09:00
+      A Mon · Leave War · Anvil | Hunter · 13/7 09:00 | Grade Senior pilot → Junior pilot
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   (grade: 68 s)
+
+TOTAL 4 pass, 0 fail of 4
 ===== p1-lock
 
 ##### v1 2026-12-25T13:02:59.114Z phone webkit 26.5
 
 # lock
    hunter presses Lock for members → "" checked true
+PASS 3 the balances' lock [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-the-balances-lock-saber
+      A Mon · The day | Hunter · 13/7 09:00 | Balances locked for members
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+PASS 3 the balances' lock: every number and clock opens a list with something in it — viewsched Mon "clock" → All changes 1, 1 group(s) ; editsched Mon "clock" → All changes 0, 0 group(s) ; (it says: No changes on Monday affect the schedule. Show everything) ; top clock → All changes 0, 0 group(s) ; (it says: No changes this week affect the schedule. Show everything) ; board Mon "clock" → All changes 0, 0 group(s) ; (it says: No changes on Monday affect the schedule. Show everything)
+   hunter Undo (Undo — the balance lock) → "Undid: the balance lock"
+PASS 3 the balances' lock, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-the-balances-lock-his-Undo-saber
+      A {▾Mon · The day · 209:00} Undo — the balance lock | Hunter · 13/7 09:00 // Balances locked for members | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   hunter Redo (Redo — the balance lock) → "Redid: the balance lock"
+PASS 3 the balances' lock, his Redo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-the-balances-lock-his-Redo-saber
+      A {▾Mon · The day · 309:00} Redo — the balance lock | Hunter · 13/7 09:00 // Undo — the balance lock | Hunter · 13/7 09:00 // Balances locked for members | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   (lock: 67 s)
+
+TOTAL 4 pass, 0 fail of 4
+===== d6-gridOil
+
+##### v1 2026-12-25T13:03:58.582Z desk chromium 159.0.8154.112
+
+# gridOil
+   hunter grants Blade OIL on Sat 18 Jul → "" · the day now: FO
+PASS 3 door: OIL granted on the Leave War grid, Sat 18 Jul [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-door-OIL-granted-on-the-Leave-War-grid-Sat-18-Jul-saber
+      A Sat · Leave War · Blade | Hunter · 13/7 09:00 | FO 18 Jul: OIL award given · 1 day
+      ⓘ Saturday · Jul 18 · 0 X 0 X 0 ✕ Draft — not yet published AL VERSIONS COVERING SATURDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 0 
+   hunter Undo (Undo — Blade’s OIL award) → "Undid: Blade’s OIL award"
+PASS 3 door: that OIL, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-door-that-OIL-his-Undo-saber
+      A Sat · The day | Hunter · 13/7 09:00 | Undo — Blade’s OIL award
+      A Sat · Leave War · Blade | Hunter · 13/7 09:00 | FO 18 Jul: OIL award given · 1 day
+      ⓘ Saturday · Jul 18 · 0 X 0 X 0 ✕ Draft — not yet published AL VERSIONS COVERING SATURDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 0 
+   (gridOil: 48 s)
+
+TOTAL 2 pass, 0 fail of 2
+===== d6-gridLeave
+
+##### v1 2026-12-25T13:03:58.573Z desk chromium 159.0.8154.112
+
+# gridLeave
+   hunter files LL for Blade on Wed 15 Jul → "" · the day now: LL
+PASS 3 door: leave filed approved on the Leave War grid [saber] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Wed NEW marks 0/0 opens on "New to you 1" · picture 3-door-leave-filed-approved-on-the-Leave-War-grid-saber
+      N *Input · Blade · LL | Hunter · 13/7 09:00 | LL approved on the Leave War · 15 Jul
+      A *Wed · Input · Blade · LL | Hunter · 13/7 09:00 | LL approved on the Leave War · 15 Jul
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim row
+PASS 3 door: that leave: every number and clock opens a list with something in it — viewsched Wed "1 new" → New to you 1, 1 group(s) ; editsched Wed "1 new" → New to you 1, 1 group(s) ; top clock 1 → New to you 1, 1 group(s) ; board Wed "1 new" → New to you 1, 1 group(s) ; board Wed History → New to you 1, 1 group(s)
+   (saber marks the week as seen)
+PASS 3 door: that leave, marked [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 1" · picture 3-door-that-leave-marked-saber
+      A Wed · Input · Blade · LL | Hunter · 13/7 09:00 | LL approved on the Leave War · 15 Jul
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   (gridLeave: 61 s)
+
+TOTAL 3 pass, 0 fail of 3
+===== p1-refused
+
+##### v1 2026-12-25T13:03:26.605Z phone webkit 26.5
+
+# refused
+   July: open
+   ranger bids LL on 15 Jul → ""
+   ranger bids LL on 17 Jul → ""
+   (saber marks the week as seen)
+PASS 3 bids: both known [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-bids-both-known-saber
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ Draft — not yet published AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duti
+   hunter presses appr-refuse on Ranger's 17 Jul → "" · Ranger IP LL 17 Jul › Approve Refused 13 Jul 09:00
+PASS 3 a leave bid refused [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-leave-bid-refused-saber
+      A Fri · Leave War · Ranger | Hunter · 13/7 09:00 | LL 17 Jul: refused
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ Draft — not yet published AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duti
+PASS 3 a leave bid refused: every number and clock opens a list with something in it — viewsched Fri "clock" → All changes 1, 1 group(s) ; editsched Fri "clock" → All changes 0, 0 group(s) ; (it says: No changes on Friday affect the schedule. Show everything) ; top clock → All changes 0, 0 group(s) ; (it says: No changes this week affect the schedule. Show everything) ; board Fri "clock" → All changes 0, 0 group(s) ; (it says: No changes on Friday affect the schedule. Show everything)
+   hunter Undo (Undo — a decision on a bid) → "Undid: a decision on a bid"
+PASS 3 a leave bid refused, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-leave-bid-refused-his-Undo-saber
+      A Fri · The day | Hunter · 13/7 09:01 | Undo — a decision on a bid
+      A Fri · Leave War · Ranger | Hunter · 13/7 09:00 | LL 17 Jul: refused
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ Draft — not yet published AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duti
+   hunter Redo (Redo — a decision on a bid) → "Redid: a decision on a bid"
+PASS 3 a leave bid refused, his Redo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-leave-bid-refused-his-Redo-saber
+      A {▾Fri · The day · 209:01} Redo — a decision on a bid | Hunter · 13/7 09:01 // Undo — a decision on a bid | Hunter · 13/7 09:01
+      A Fri · Leave War · Ranger | Hunter · 13/7 09:00 | LL 17 Jul: refused
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ Draft — not yet published AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duti
+   (refused: 109 s)
+
+TOTAL 5 pass, 0 fail of 5
+===== p1-approved
+
+##### v1 2026-12-25T13:03:52.217Z phone webkit 26.5
+
+# approved
+   July: open
+   ranger bids LL on 15 Jul → ""
+   ranger bids LL on 17 Jul → ""
+   (saber marks the week as seen)
+   hunter presses appr-approve on Ranger's 15 Jul → "" · Ranger IP LL 15 Jul › Approved Refuse 13 Jul 09:00
+PASS 3 a leave approved [saber] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Wed NEW marks 0/0 opens on "New to you 1" · picture 3-a-leave-approved-saber
+      N *Input · Ranger · LL | Hunter · 13/7 09:00 | LL approved on the Leave War · 15 Jul
+      A *Wed · Input · Ranger · LL | Hunter · 13/7 09:00 | LL approved on the Leave War · 15 Jul
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim row
+PASS 3 a leave approved: every number and clock opens a list with something in it — viewsched Wed "1 new" → New to you 1, 1 group(s) ; editsched Wed "1 new" → New to you 1, 1 group(s) ; top clock 1 → New to you 1, 1 group(s) ; board Wed "1 new" → New to you 1, 1 group(s)
+   hunter Undo (Undo — a decision on a bid) → "Undid: a decision on a bid"
+PASS 3 a leave approved, his Undo unseen (all places alike) → 0 [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 2" · picture 3-a-leave-approved-his-Undo-unseen-all-places-alike-0-saber
+      A Wed · The day | Hunter · 13/7 09:01 | Undo — a decision on a bid
+      A Wed · Input · Ranger · LL | Hunter · 13/7 09:00 | LL approved on the Leave War · 15 Jul
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   (saber marks the week as seen)
+PASS 3 a leave approved: marked [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 2" · picture 3-a-leave-approved-marked-saber
+      A Wed · The day | Hunter · 13/7 09:01 | Undo — a decision on a bid
+      A Wed · Input · Ranger · LL | Hunter · 13/7 09:00 | LL approved on the Leave War · 15 Jul
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   (approved: 107 s)
+
+TOTAL 4 pass, 0 fail of 4
+===== p1-planswitch
+
+##### v1 2026-12-25T13:04:10.228Z phone webkit 26.5
+
+# planswitch
+   hunter makes an Alt Plan → "Wednesday — "Plan B" is now the live day, edit over it" · the button reads "Plan B
+▾"
+   hunter types ap:2.0.str = "07:55" → box "07:55"
+   (saber marks the week as seen)
+PASS 3 plan: Plan B, SODB at 07:55 in it, known to her [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 1" · picture 3-plan-Plan-B-SODB-at-07-55-in-it-known-to-her-saber
+      A Wed · Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 07:55
+      A Wed · The day | Hunter · 13/7 09:00 | Plan "Plan B" created — a copy of the day as it stood
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   hunter chooses Plan A → "Wednesday is now "Plan A"." · the button reads "Plan A
+▾"
+PASS 3 a plan switched: Hunter goes back to Plan A [saber] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Wed NEW marks 0/0 opens on "New to you 1" · picture 3-a-plan-switched-Hunter-goes-back-to-Plan-A-saber
+      N *The day | Hunter · 13/7 09:00 | Wednesday is now "Plan A".
+      A {▾Wed · The day · 2NEW09:00} *Wednesday is now "Plan A". | Hunter · 13/7 09:00 // Plan "Plan B" created — a copy of the day as it stood | Hunter · 13/7 09:00
+      A Wed · Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 07:55
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim row
+PASS 3 a plan switched: every number and clock opens a list with something in it — viewsched Wed "1 new" → New to you 1, 1 group(s) ; editsched Wed "1 new" → New to you 1, 1 group(s) ; top clock 1 → New to you 1, 1 group(s) ; board Wed "1 new" → New to you 1, 1 group(s)
+   (saber marks the week as seen)
+PASS 3 a plan switched: marked [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 2" · picture 3-a-plan-switched-marked-saber
+      A {▾Wed · The day · 209:00} Wednesday is now "Plan A". | Hunter · 13/7 09:00 // Plan "Plan B" created — a copy of the day as it stood | Hunter · 13/7 09:00
+      A Wed · Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 07:55
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   (planswitch: 92 s)
+
+TOTAL 4 pass, 0 fail of 4
+===== d6-pressAgain
+
+##### v1 2026-12-25T13:05:03.360Z desk chromium 159.0.8154.112
+
+# pressAgain
+   July: open
+   ranger bids LL on 15 Jul → ""
+   ranger bids LL on 17 Jul → ""
+   (saber marks the week as seen)
+   hunter presses appr-refuse on Ranger's 17 Jul → "" · Ranger IP LL Fri 17 Jul › 13 Jul 09:00 Approve Refused
+   hunter presses the lit button again on 17 Jul: Ranger IP LL Fri 17 Jul › 1 day 10.5 P 26 13 Jul 09:00 Approve Refuse
+PASS 3 door: a bid refused, then put back to waiting [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-door-a-bid-refused-then-put-back-to-waiting-saber
+      A {▾Fri · Leave War · Ranger · 209:00} LL 17 Jul: back to a bid | Hunter · 13/7 09:00 // LL 17 Jul: refused | Hunter · 13/7 09:00
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ Draft — not yet published AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duti
+   hunter presses appr-approve on Ranger's 15 Jul → "" · Ranger IP LL Wed 15 Jul › 13 Jul 09:00 Approved Refuse
+   hunter presses the lit button again on 15 Jul: Ranger IP LL Wed 15 Jul › 1 day 10.5 P 24 13 Jul 09:00 Approve Refuse
+PASS 3 door: leave approved, then put back to waiting unseen (his D4571: may read 2) → 2 [saber] 2 — view 2 new edit 2 new board 2 new (clock -) ⓘ 2 clock 2 tab 2/2 dots Wed NEW marks 0/0 opens on "New to you 2" · picture 3-door-leave-approved-then-put-back-to-waiting-unseen-his-D4-saber
+      N {▾Input · Ranger · LL · 2NEW09:01} *LL approval taken back — back to a bid · 15 Jul | Hunter · 13/7 09:01 // *LL approved on the Leave War · 15 Jul | Hunter · 13/7 09:01
+      A {▾Wed · Input · Ranger · LL · 2NEW09:01} *LL approval taken back — back to a bid · 15 Jul | Hunter · 13/7 09:01 // *LL approved on the Leave War · 15 Jul | Hunter · 13/7 09:01
+      A {▾Fri · Leave War · Ranger · 209:00} LL 17 Jul: back to a bid | Hunter · 13/7 09:00 // LL 17 Jul: refused | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published 2 new AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim row
+   (saber marks the week as seen)
+PASS 3 door: put back, marked [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 2" · picture 3-door-put-back-marked-saber
+      A {▾Wed · Input · Ranger · LL · 209:01} LL approval taken back — back to a bid · 15 Jul | Hunter · 13/7 09:01 // LL approved on the Leave War · 15 Jul | Hunter · 13/7 09:01
+      A {▾Fri · Leave War · Ranger · 209:00} LL 17 Jul: back to a bid | Hunter · 13/7 09:00 // LL 17 Jul: refused | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   (pressAgain: 100 s)
+
+TOTAL 3 pass, 0 fail of 3
+===== p1-mixed
+
+##### v1 2026-12-25T13:05:19.734Z phone webkit 26.5
+
+# mixed
+   hunter types ap:0.0.str = "08:05" → box "08:05"
+   hunter types Anvil's LVE 16 → "" reads 16
+   hunter gives Anvil another grade → "" reads Junior pilot · +33
+   hunter gives Blade 1 OIL → ""
+   hunter presses Lock for members → "" checked true
+PASS 3 mixed: Monday's first start changed, with a balance, a grade, OIL and the lock [saber] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Mon NEW marks 0/0 opens on "New to you 1" · picture 3-mixed-Monday-s-first-start-changed-with-a-balance-a-grade--saber
+      N *Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 08:05
+      A Mon · The day | Hunter · 13/7 09:00 | Balances locked for members
+      A Mon · Leave War · Blade | Hunter · 13/7 09:00 | FO 13 Jul: OIL award given · 1 day
+      A {▾Mon · Leave War · Anvil · 209:00} Grade Senior pilot → Junior pilot | Hunter · 13/7 09:00 // LVE balance 19 → 16 | Hunter · 13/7 09:00
+      A *Mon · Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 08:05
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Du
+PASS 3 mixed: every number and clock opens a list with something in it — viewsched Mon "1 new" → New to you 1, 1 group(s) ; editsched Mon "1 new" → New to you 1, 1 group(s) ; top clock 1 → New to you 1, 1 group(s) ; board Mon "1 new" → New to you 1, 1 group(s)
+   (saber marks the week as seen)
+PASS 3 mixed: marked [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 1" · picture 3-mixed-marked-saber
+      A Mon · The day | Hunter · 13/7 09:00 | Balances locked for members
+      A Mon · Leave War · Blade | Hunter · 13/7 09:00 | FO 13 Jul: OIL award given · 1 day
+      A {▾Mon · Leave War · Anvil · 209:00} Grade Senior pilot → Junior pilot | Hunter · 13/7 09:00 // LVE balance 19 → 16 | Hunter · 13/7 09:00
+      A Mon · Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 08:05
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   hunter types Anvil's LVE 12 → reads 12
+PASS 3 mixed: another balance after marking [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 1" · picture 3-mixed-another-balance-after-marking-saber
+      A {▾Mon · Leave War · Anvil · 309:01} LVE balance 16 → 12 | Hunter · 13/7 09:01 // Grade Senior pilot → Junior pilot | Hunter · 13/7 09:00 // LVE balance 19 → 16 | Hunter · 13/7 09:00
+      A Mon · The day | Hunter · 13/7 09:00 | Balances locked for members
+      A Mon · Leave War · Blade | Hunter · 13/7 09:00 | FO 13 Jul: OIL award given · 1 day
+      A Mon · Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 08:05
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   (mixed: 106 s)
+
+TOTAL 4 pass, 0 fail of 4
+===== p1-grades
+
+##### v1 2026-12-25T13:05:40.420Z phone webkit 26.5
+
+# grades
+   grade added
+   the grades now: sp:Senior pilot +36 | jp:Junior pilot +33 | sw:Senior WSO +21 | jw:Junior WSO +18 | opsa:Ops A +14 | g1:ZGRADE +0 · note ""
+PASS 3 a grade added in the grades' list [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-added-in-the-grades-list-saber
+      A Mon · The day | Hunter · 13/7 09:00 | Leave grades · add ZGRADE
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   hunter Undo (Undo — the grades list) → "Undid: the grades list"
+PASS 3 a grade added, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-added-his-Undo-saber
+      A {▾Mon · The day · 209:00} Undo — the grades list | Hunter · 13/7 09:00 // Leave grades · add ZGRADE | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   grade renamed
+   the grades now: sp:Senior pilot +36 | jp:JPX +33 | sw:Senior WSO +21 | jw:Junior WSO +18 | opsa:Ops A +14 · note ""
+PASS 3 a grade renamed in the grades' list [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-renamed-in-the-grades-list-saber
+      A {▾Mon · The day · 309:00} Leave grades · rename Junior pilot → JPX | Hunter · 13/7 09:00 // Undo — the grades list | Hunter · 13/7 09:00 // Leave grades · add ZGRADE | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   hunter Undo (Undo — the grades list) → "Undid: the grades list"
+PASS 3 a grade renamed, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-renamed-his-Undo-saber
+      A {▾Mon · The day · 409:00} Undo — the grades list | Hunter · 13/7 09:00 // Leave grades · rename Junior pilot → JPX | Hunter · 13/7 09:00 // Undo — the grades list | Hunter · 13/7 09:00 // Leave grades · add ZGRADE | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   grade given other days
+   the grades now: sp:Senior pilot +36 | jp:Junior pilot +9 | sw:Senior WSO +21 | jw:Junior WSO +18 | opsa:Ops A +14 · note ""
+PASS 3 a grade given other days in the grades' list [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-given-other-days-in-the-grades-list-saber
+      A {▾Mon · The day · 509:01} Leave grades · Junior pilot +9 | Hunter · 13/7 09:01 // Undo — the grades list | Hunter · 13/7 09:00 // Leave grades · rename Junior pilot → JPX | Hunter · 13/7 09:00 // Undo — the grades list | Hunter · 13/7 09:00 // Leave grades · a
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   hunter Undo (Undo — the grades list) → "Undid: the grades list"
+PASS 3 a grade given other days, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-given-other-days-his-Undo-saber
+      A {▾Mon · The day · 609:01} Undo — the grades list | Hunter · 13/7 09:01 // Leave grades · Junior pilot +9 | Hunter · 13/7 09:01 // Undo — the grades list | Hunter · 13/7 09:00 // Leave grades · rename Junior pilot → JPX | Hunter · 13/7 09:00 // Undo — the grade
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   grade moved
+   the grades now: jp:Junior pilot +33 | sp:Senior pilot +36 | sw:Senior WSO +21 | jw:Junior WSO +18 | opsa:Ops A +14 · note ""
+PASS 3 a grade moved in the grades' list [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-moved-in-the-grades-list-saber
+      A {▾Mon · The day · 709:01} Leave grades · move Senior pilot | Hunter · 13/7 09:01 // Undo — the grades list | Hunter · 13/7 09:01 // Leave grades · Junior pilot +9 | Hunter · 13/7 09:01 // Undo — the grades list | Hunter · 13/7 09:00 // Leave grades · rename Ju
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   hunter Undo (Undo — the grades list) → "Undid: the grades list"
+PASS 3 a grade moved, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-moved-his-Undo-saber
+      A {▾Mon · The day · 809:01} Undo — the grades list | Hunter · 13/7 09:01 // Leave grades · move Senior pilot | Hunter · 13/7 09:01 // Undo — the grades list | Hunter · 13/7 09:01 // Leave grades · Junior pilot +9 | Hunter · 13/7 09:01 // Undo — the grades list |
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   grade deleted
+   the grades now: sp:Senior pilot +36 | jp:Junior pilot +33 | sw:Senior WSO +21 | jw:Junior WSO +18 · note ""
+PASS 3 a grade deleted in the grades' list [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-deleted-in-the-grades-list-saber
+      A {▾Mon · The day · 909:02} Leave grades · delete Ops A | Hunter · 13/7 09:02 // Undo — the grades list | Hunter · 13/7 09:01 // Leave grades · move Senior pilot | Hunter · 13/7 09:01 // Undo — the grades list | Hunter · 13/7 09:01 // Leave grades · Junior pilot
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   hunter Undo (Undo — the grades list) → "Undid: the grades list"
+PASS 3 a grade deleted, his Undo [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 3-a-grade-deleted-his-Undo-saber
+      A {▾Mon · The day · 1009:02} Undo — the grades list | Hunter · 13/7 09:02 // Leave grades · delete Ops A | Hunter · 13/7 09:02 // Undo — the grades list | Hunter · 13/7 09:01 // Leave grades · move Senior pilot | Hunter · 13/7 09:01 // Undo — the grades list | H
+      ⓘ Monday · Jul 13 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 8 Duties 6
+   (grades: 160 s)
+
+TOTAL 10 pass, 0 fail of 10
