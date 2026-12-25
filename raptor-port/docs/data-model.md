@@ -1965,6 +1965,11 @@ are kept for a period the squadron sets, then purged by a scheduled job;
    Azure Blob? It decides what `Attachment.storeRef` holds and who enforces
    the 8 MB cap. **ANSWERED 8 Nov 26:** Dataverse by default, but space is limited — large files in SharePoint, the
    link saved (`Attachment`). Who may read them there: still to ask.
+   **25 Dec 26 (chat 592):** his IT side also said: photos in an image column, or in SharePoint with a link. By Microsoft's pages an image column
+   takes GIF, JPEG, BMP and PNG only, up to 30 MB, never a PDF; a file column takes both; both are "preview" in code apps. So: one file column. Space, by the
+   Power Platform Licensing Guide of December 2026: a tenant gets 20 GB for the database and 20 GB for files, and each Power Apps Premium licence adds 250 MB and
+   2 GB, one pool for the whole tenant, shared with its other apps. For 60 people that adds 15 GB and 120 GB; 600 certificates of 2 MB a year are about 1.2 GB.
+   Not known: what his workplace already uses. "We should find out ourselves" (D4527): his own look at his work environment, nothing changed (D3364).
 3. **Auth provider** — Entra ID is assumed. How is a signed-in principal
    matched to a `Person` on first sign-in: by callsign, by an admin mapping
    step, or automatically by email? **ANSWERED by the owner, 25 Sep 26 (D165): an
