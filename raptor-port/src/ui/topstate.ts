@@ -11,7 +11,7 @@ import { globalUndo, globalRedo, undoState } from '../undo'
 import { editingText } from './textedit'
 import { oilUndoBoundary } from './oilmode'
 import { bellAccessAlert, openBellRequest, enterForLine, tapLoses, type LineEntry } from '../state/belltap'
-import { homeOn, todayIso } from '../state/units'
+import { homeOn, todayIso, unitById } from '../state/units'
 import { bugAlert, unseenReports } from '../state/reports'
 import { openAdminUsers } from './adminopen'
 import { hasUsersRow } from './userslist-model'
@@ -19,7 +19,9 @@ import { oilOpenOn, oilPendingFor, openWarAt } from '../leavewar/sync'
 import { inpById } from '../engine/inputs'
 import { setOilAsk, BELLLIST, setBellList, setOilList } from './pops'
 import { showInputWin } from './winorder'
-import { me, pageUnit } from '../state/perms'
+import { isAdmin, me, pageUnit } from '../state/perms'
+import { levelIn } from '../state/accounts'
+import { SESSION } from '../state/auth'
 import { inputSqn } from '../state/inputsqn'
 import { holidayLineOn, noticeSpan, isWarNotice, postOf, isAcctNotice, noticeLive, sansDueOf, type HolidaySpan, type Notice } from '../state/notices'
 import { PEOPLE } from '../engine/people'
@@ -471,7 +473,11 @@ export interface UndoEngine {
   redoTitle: string
   undo(): void
   redo(): void
+  /* the tap on a grey arrow, where there is no hover to say its reason (his D4252) */
+  grey(dir: 'undo' | 'redo'): void
 }
+/* the device's truth, never a width: an iPhone on its side is wide */
+export const noHover = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches
 /* THE ONE UNDO — every page but the Tracker. UNDO STOPS AT THE DOOR OF OIL EARN (fix 5, 22 Sep 26): inside the mode Undo
    walks back OIL decisions freely, but the press that would reach past the point the mode was opened at closes the mode
    instead of changing the schedule underneath a screen that says it cannot be changed; the next press behaves normally.
@@ -491,6 +497,12 @@ const offCaret = (body: () => void) => {
   if (a && a !== document.body && editingText()) { a.blur(); setTimeout(body, 0); return }
   body()
 }
+/* A TAP ON A GREY ARROW (his D4252, D4360). The caret goes first, as at every press: words just typed in a box that saves itself are saved. Undo may
+   be lit by them now, and then this is that Undo; otherwise the reason is said and nothing else done, so OIL Earn stays open. */
+const greyTap = (now: () => UndoEngine, dir: 'undo' | 'redo'): void => offCaret(() => {
+  const e = now(), undo = dir === 'undo'
+  if (undo ? e.canUndo : e.canRedo) e[dir](); else HOOKS.toast(undo ? e.undoTitle : e.redoTitle, 'warn')
+})
 /* THE PRESS'S BODY, NAMED ONCE A DIRECTION (G1-4 — the G1-4 brief's second Fable check, F3 and F7): what a press of the one
    Undo or Redo does once the caret is let go. It is handed to the Undo's hook for the length of the call
    (state/undo-wire.ts undoPress), so where the hook asks "Discard what you typed?" (his D3413 137 A) Discard runs this very
@@ -534,12 +546,22 @@ export function globalUndoEngine(): UndoEngine {
     redoTitle: us.redoLabel ? `Redo — ${us.redoLabel}` : (us.redoWhy || 'Redo'),
     undo: () => offCaret(() => undoPress('undo', runUndo, closeNamed)),
     redo: () => offCaret(() => undoPress('redo', runRedo, closeNamed)),
+    grey: dir => greyTap(globalUndoEngine, dir),
   }
 }
 /* THE TRACKER'S OWN HISTORY (D349 (2): "the Tracker's own Undo and Redo move to the top bar too", still taking back the
    Tracker's own changes), through the no-import bridge core.js registers at the end of its init — so a Raptor visit
    never downloads the chart engine. Before the Tracker has loaded there is nothing to take back: both greyed. */
 export function useTrackerUndoVersion(): number { return useSyncExternalStore(onTrackerUndo, trackerUndoVersion) }
+/* Its grey arrow says what the one undo's says, by the same rule (undo/timeline.ts pickHint; his D2593, D4248): the last squadron whose Tracker he
+   changed and can still pick to change (state/undo-wire.ts canReach) */
+function trackerWhy(t: any, dir: 'undo' | 'redo'): string {
+  for (const u of (t ? t.waiting(dir) : []) as string[]) {
+    const num = SESSION && isAdmin() && levelIn(SESSION.user, u, todayIso()) === 'admin' ? unitById(u)?.num : null
+    if (num) return dir === 'undo' ? `Pick ${num} to undo your last change there.` : `Pick ${num} to redo what you undid there.`
+  }
+  return dir === 'undo' ? 'Nothing to undo.' : 'Nothing to redo.'
+}
 export function trackerUndoEngine(): UndoEngine {
   /* while the Tracker page wears its cover after a pick (§16 D2′, his D2318 — read only or hidden), no control is offered:
      its Undo and Redo too (state/typing-hold.ts trackerCover) */
@@ -548,9 +570,10 @@ export function trackerUndoEngine(): UndoEngine {
   return {
     canUndo: cu,
     canRedo: cr,
-    undoTitle: cu ? `Undo ${t.undoWhat()} (Ctrl+Z)` : 'Nothing to undo',
-    redoTitle: cr ? `Redo ${t.redoWhat()} (Ctrl+Y)` : 'Nothing to redo',
+    undoTitle: cu ? `Undo ${t.undoWhat()} (Ctrl+Z)` : trackerWhy(t, 'undo'),
+    redoTitle: cr ? `Redo ${t.redoWhat()} (Ctrl+Y)` : trackerWhy(t, 'redo'),
     undo: () => { if (t) t.doUndo() },
     redo: () => { if (t) t.doRedo() },
+    grey: dir => greyTap(trackerUndoEngine, dir),
   }
 }

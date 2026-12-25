@@ -6651,7 +6651,7 @@ test.describe('Quals: the outline\'s one trip, and a column dragged by a pinned 
   const marks = (page: Page) => page.evaluate(() => ({
     frames: document.querySelectorAll('.lift-frame.lift').length,
     marks: document.querySelectorAll('#page-quals th.qdrop, #page-quals th.qdragging').length,
-    undo: !(document.getElementById('undoBtn') as HTMLButtonElement).disabled,
+    undo: !document.querySelector('#undoBtn:disabled, #undoBtn[aria-disabled="true"]'),
   }))
 
   /* A SECOND FINGER DURING A DRAG (Astra's read, finding 1): the first finger holds a heading; a second goes down on

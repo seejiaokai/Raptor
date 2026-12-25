@@ -195,7 +195,8 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
       const t = e.target as HTMLElement | null
       if (t && typeof t.closest === 'function' && t.closest('.flyedit, .flyedit-strip, .flypad')) return
       // Committing an unfinished pad here would replace the step being undone, or clear Redo.
-      if (at.touch && t?.closest('#undoBtn:enabled, #redoBtn:enabled')) { live.current.close(); return }
+      // A grey one that only hears a tap (ui/topbits.tsx) takes no step, so the figure is kept, as at any press outside.
+      if (at.touch && t?.closest(':is(#undoBtn, #redoBtn):enabled:not([aria-disabled="true"])')) { live.current.close(); return }
       live.current.finish()
     }
     /* Esc leaves the cell as it was, in its turn: the app's one Escape list (lwescape.ts), so never under a newer window, never while

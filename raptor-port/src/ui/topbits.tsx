@@ -25,7 +25,7 @@ import { SquadronMenu } from './SquadronMenu'
 import { sqnNum } from './export'
 import { holdPageScroll } from './floatwin'
 import { fixedOrigin } from './kbscroll'
-import { fastSync, toggleFastSync, bellOn, bellTap, closeBellList, openNotice, useBellVersion, type UndoEngine } from './topstate'
+import { fastSync, toggleFastSync, bellOn, bellTap, closeBellList, noHover, openNotice, useBellVersion, type UndoEngine } from './topstate'
 
 /* ---- the squadron's mark, with the number of the schedule in view (ui/export.ts sqnNum — never a written-in "142", the
    walk of 21 Nov 26). Read again whenever the store moves, so it follows his own move at midnight with no reload: the bar
@@ -329,10 +329,21 @@ export function BellButton({ id }: { id: string }) {
 export function UndoPair({ eng, ids }: { eng: UndoEngine; ids: [string, string] }) {
   return (
     <>
-      <button className="abtn hbtn" id={ids[0]} data-own-leave aria-label="Undo" title={eng.undoTitle} disabled={!eng.canUndo} onClick={() => eng.undo()}>
-        <span className="bi">↶</span><span className="bl"> Undo</span></button>
-      <button className="abtn hbtn" id={ids[1]} data-own-leave aria-label="Redo" title={eng.redoTitle} disabled={!eng.canRedo} onClick={() => eng.redo()}>
-        <span className="bi">↷</span><span className="bl"> Redo</span></button>
+      <PairButton eng={eng} dir="undo" id={ids[0]} />
+      <PairButton eng={eng} dir="redo" id={ids[1]} />
     </>
+  )
+}
+/* GREY, IT SAYS WHY (his D350, D4252). With a mouse it is truly disabled, its reason the hover's. A screen that cannot hover has no hover to read,
+   so there it is greyed (`aria-disabled`) but hears the tap, which shows the reason. The second tap of a double tap says nothing: not the reason
+   twice, nor over the note of the Undo the first one did (half a second, as the app's other double taps: ui/AskCard.tsx) */
+function PairButton({ eng, dir, id }: { eng: UndoEngine; dir: 'undo' | 'redo'; id: string }) {
+  const undo = dir === 'undo', word = undo ? 'Undo' : 'Redo'
+  const lit = undo ? eng.canUndo : eng.canRedo, tells = !lit && noHover()
+  const last = useRef(-Infinity)
+  return (
+    <button className="abtn hbtn" id={id} data-own-leave aria-label={word} title={undo ? eng.undoTitle : eng.redoTitle} disabled={!lit && !tells} aria-disabled={tells || undefined}
+      onClick={e => { const twin = e.timeStamp - last.current < 500; last.current = e.timeStamp; if (lit) eng[dir](); else if (!twin) eng.grey(dir) }}>
+      <span className="bi">{undo ? '↶' : '↷'}</span><span className="bl"> {word}</span></button>
   )
 }
