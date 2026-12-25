@@ -90,17 +90,20 @@ const SCENES = {
     const p = w.page; if (phone) return
     await LIB.board(p, FRI); await sleep(500)
     const S = '#schedBoard .sb-panel.simr', R = i => `${S} .sb-arow:has([data-bfld="sr:${FRI}.oft.${i}.str"])`
-    const shot = async (name, want) => {
+    const shot = async (name, want, rows = []) => {
       await p.mouse.move(2, 2); await p.evaluate(() => { document.activeElement?.blur(); const s = [...document.querySelectorAll('#schedBoard .sb-panel.simr')].find(e => e.getClientRects().length); s.scrollIntoView({ block: 'start' }); let q = s.parentElement; while (q && !(q.scrollTop > 0)) q = q.parentElement; if (q) q.scrollTop -= 8 }); await sleep(400)
       if (want) check(name + ' drawn part still there', await p.locator(want + ':visible').count() > 0, true)
       const b = await p.locator(S + ':visible').first().boundingBox(), l = await p.locator('#sbWarn:visible').first().boundingBox(), y = Math.min(b.y, l.y) - 6
       record(name, [b, l, y])
+      /* a row runs on past the picture's right edge, so its orange box is laid over the part shown, whole on all four sides */
+      await p.evaluate(rows => { for (const s of rows) { const r = [...document.querySelectorAll(s)].find(e => e.getClientRects().length).getBoundingClientRect(); document.body.insertAdjacentHTML('beforeend', `<div class="mock-over" style="position:fixed;z-index:99999;pointer-events:none;box-sizing:border-box;border:2.5px solid #ff8a00;left:${r.left}px;top:${r.top}px;width:${690 - r.left}px;height:${r.height}px"></div>`) } }, rows)
+      check(name + ' rows marked', await p.locator('.mock-over').count(), rows.length)
       const n = await p.locator(`${S} .sb-note:visible`).first().boundingBox()
       await p.screenshot({ path: `${SHOTS}/${name}-list-desk.png`, clip: { x: l.x, y: l.y - 4, width: 1536 - l.x, height: Math.min(l.height, 100) + 8 } })
-      await p.screenshot({ path: `${SHOTS}/${name}-sims-desk.png`, clip: { x: 6, y: b.y - 6, width: 690, height: n.y - b.y + 4 } })
+      await p.screenshot({ path: `${SHOTS}/${name}-sims-desk.png`, clip: { x: 6, y: b.y - 6, width: 690, height: n.y - b.y + 4 } }); await p.evaluate(() => document.querySelectorAll('.mock-over').forEach(e => e.remove()))
     }
     check('the board says none today', await p.locator('#sbWarn .wh:visible').innerText(), 'No conflicts flagged for Friday ✓')
-    await mark(p, ['#sbWarn .wh', R(1), R(2)], -1); await shot('board-now')
+    await mark(p, ['#sbWarn .wh'], -1); await shot('board-now', null, [R(1), R(2)])
     const L = await simLines(p); check('board time boxes red', await redTimes(p, '#schedBoard', L), 4)
     await p.evaluate(m => { const h = [...document.querySelectorAll('#sbWarn .wh')].find(e => e.getClientRects().length); h.className = 'wh hard'; h.innerHTML = '<span class="sbw-car">▸</span><b>⚠ 1 issue</b> · 1 warning'
       const l = h.parentElement.querySelector('.wln'); l.className = 'wln hard'; l.innerHTML = `<span class="wln-t">${m}</span><button class="wln-mute">✕</button>` }, msgHTML(L[0].msg))
