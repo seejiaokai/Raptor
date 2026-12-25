@@ -381,6 +381,8 @@ stood before the command against the list as it stands and pushes one notice a p
 - **The commit gate** (`state/perms.ts ownershipViolation`): a member's command may put a notice only beside its own
   change to the input it names, naming himself its maker and addressed to someone else; only his own restore removes one.
 
+**Never taken back, once built at the database step (owner, D4577, 26 Dec 26):** a delete of old data or old files (D4576). Undo reaching one is greyed and says why, and no earlier change is undone to bring deleted data back (the agent's readings).
+
 **What the one undo does NOT take back yet (owner, D350, 28 Sep 26 — "4 ok"):** adding a person, Archive, Restore /
 Restore as, Delete (never — D287) and a posting — each writes the Leave War's posting record (`lw.postouts`), deferred
 since CMDL-FINISH (CMDLF-002); `OUTSTANDING.md` `[UNDO-POSTING-RECORD]`. Every other roster and settings change is
