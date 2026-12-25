@@ -37,7 +37,7 @@ changed the brief setting and each OIL setting) shows nothing on screen: tests a
 3. The desktop window at its smallest showed no line. **Mended:** its smallest height is 371, was 240. Told to him.
 4. A count could open an empty "New to you" when an input's man has been posted away since. **Mended** at the door; the count's leftover number is an older fault, the new count's job.
 5. A list opened by another day's count while scrolled down stayed scrolled down. **Mended.**
-6. A member's foot says "every change" on "Affects schedule" too. **He took the line out whole** (D4561, 25 Dec 26, about noon); the hovers are still his to word.
+6. A member's foot says "every change" on "Affects schedule" too. **He took the line out whole** (D4561, 25 Dec 26, about noon); the hovers reworded (D4563), "Show everything" rounded (D4564).
 7. A man moved between two items shows under both and counts once: on purpose (`raptor-port/docs/ui-contracts.md`). Left.
 8. Finding 3's mend made the window hang 13px below a short screen (Scheduler Board, 1024 by 600, a published version on show). Found by the last code read, measured in a browser, **mended**. The read of that mend found the window grew past the edge again once dragged sideways: shown failing in a browser (613 of 600), **mended**. A window he parks partly off the screen stays there, on purpose.
 9. For the new count, not mended here: a change made and undone is still listed in "New to you", so the tab can say 5 beside a heading's "3 new".

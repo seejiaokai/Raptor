@@ -448,6 +448,26 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
   })
 }
 
+/* "Show everything" borrows the look of the pair "Item | Who", whose right half has no left edge; alone it is round on every side
+   (his D4564, 25 Dec 26). The week's one change is a calendar note, which does not affect the schedule. */
+for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) test(`"Show everything" is rounded and edged on every side, and "Item | Who" keep theirs — ${label}`, async ({ page }) => {
+  await page.setViewportSize(size)
+  await page.goto('/'); await signIn(page, 'ad', 'a'); await go(page, 'inputs')
+  const cal = page.locator('#inCalBtn'); if (await cal.isVisible()) await cal.click()
+  await page.locator('[data-icday]').nth(8).press('Enter'); await page.getByRole('button', { name: '+ Note' }).click()
+  await page.locator('.ic-newnote input').fill('Room 2'); await page.locator('.ic-newnote input').press('Enter'); await page.waitForTimeout(300)
+  const day = await page.locator('[data-icday]').nth(8).getAttribute('data-icday')
+  await page.keyboard.press('Escape')
+  await page.evaluate(d => { const [y, m, dd] = d!.split('-').map(Number), t = new Date(y!, m! - 1, dd!); t.setDate(t.getDate() - (t.getDay() + 6) % 7); (window as any).loadWeek(`${String(t.getDate()).padStart(2, '0')}/${String(t.getMonth() + 1).padStart(2, '0')}/${t.getFullYear()}`) }, day)
+  await go(page, 'editsched'); await page.click('#histBtn')
+  const corners = (sel: string) => page.locator(sel).evaluate(e => { const c = getComputedStyle(e); return [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius, c.borderBottomLeftRadius, c.borderLeftWidth] })
+  await expect(page.locator('.chgwin .cw-none button')).toHaveText('Show everything')
+  expect(await corners('.chgwin .cw-none button')).toEqual(['7px', '7px', '7px', '7px', '1px'])
+  expect(await corners('.chgwin .cw-grp button:first-of-type')).toEqual(['7px', '0px', '0px', '7px', '1px'])
+  expect(await corners('.chgwin .cw-grp button:last-of-type')).toEqual(['0px', '7px', '7px', '0px', '0px'])
+  await page.locator('.chgwin').screenshot({ path: `test-results/show-everything-${label}.png` })
+})
+
 /* AT ITS SMALLEST (the walk of 25 Dec 26, scenario 3): the row "Affects schedule · Everything" left the list 16px of a
    window dragged to its smallest, and its foot below the window's own edge. Measured on the tallest head there is — the days
    in two rows, "To go out · AL1" in two lines — and on the list that needs the most room, a group's heading over its first

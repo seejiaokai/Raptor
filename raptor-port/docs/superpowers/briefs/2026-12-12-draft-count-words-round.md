@@ -44,7 +44,7 @@ the explanation of each change put to him in his questions round). Nothing here 
 
 | # | Final wording | Changed? | Fable's reason |
 |---|---|---|---|
-| W1 | `History: every change on Friday, and who made it` | Yes | New words take a colon, not the long dash (D834); the rest true and plain |
+| W1 | `History: every change on Friday, and who made it` (replaced by D4563, 25 Dec 26) | Yes | New words take a colon, not the long dash (D834); the rest true and plain |
 | W2 | — not built | Dropped | No spoken words: his D3071 (2 Dec 26) — no screen-reader work anywhere, no new words for one — caught by chat 361 after the build; Fable had read "History for Friday" |
 | W3 | `4 entries this week` (`1 entry this week`) | No | Fits H5's choice |
 | W4 | `New to you 2` · `All changes 4` | No | The tab names are the app's own and the History button's door |

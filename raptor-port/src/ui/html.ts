@@ -1982,7 +1982,7 @@ export function dayStatParts(di:any,ed:any){
     const dot=cc.fresh?'<span class="dnewdot" aria-label="something new to you"></span>':'';
     const pendChip=nd
       ? (pendBtn
-        ? `<button class="dpend dpendbtn" data-pendlist="${di}" aria-haspopup="dialog" title="See the ${nd} change${nd>1?'s':''} waiting to go out as AL${nextSeq(di)} on ${d.dow}, and go to each">${nd}&nbsp;pending${dot}</button>`
+        ? `<button class="dpend dpendbtn" data-pendlist="${di}" aria-haspopup="dialog" title="${cc.fresh?`${nd} change${nd>1?'s are':' is'} waiting to go out as AL${nextSeq(di)} on ${d.dow}. See what is new to you.`:`See the ${nd} change${nd>1?'s':''} waiting to go out as AL${nextSeq(di)} on ${d.dow}, and go to each`}">${nd}&nbsp;pending${dot}</button>`
         : `<span class="dpend" title="${nd} change${nd>1?'s':''} on this day — ahead of the issued schedule until you publish an AL">${nd}&nbsp;pending</span>`)
       : cc.fresh
         ? `<button class="dpend dpendbtn dnew" data-chgday="${di}" data-chgtab="new" aria-haspopup="dialog" title="${cc.fresh} change${cc.fresh>1?'s':''} on ${d.dow} new to you — see who made ${cc.fresh>1?'them':'it'}, and go to each">${cc.fresh}&nbsp;new</button>`
@@ -1998,11 +1998,11 @@ export function dayStatParts(di:any,ed:any){
            (docs/mock/2026-12-11-draft-history-button/round5/): the markup puts it right after the version selector, and
            29-day-head-places.css places it where the working draft draws what waits. The day's history is the working
            copy's change log, read here inside the issued snapshot — the log is not part of what the snapshot swaps.
-           Its hover words: Opus's draft as a fresh Fable adjusted it (D2441, chat 368 —
-           docs/superpowers/briefs/2026-12-12-draft-count-words-round.md, W1), for his look. No spoken words: no
+           Its hover words are his D4563 (25 Dec 26), in place of W1 of
+           docs/superpowers/briefs/2026-12-12-draft-count-words-round.md. No spoken words: no
            screen-reader work anywhere from 2 Dec 26 (his D3071), so W2's label is not written. */
         : (viewer&&(PV?(PVQ&&chgDayHasLines(di)):chgDayHasLines(di)))
-          ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" title="History: every change on ${d.dow}, and who made it">${glyphSvg(HIST_INNER)}</button>`
+          ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" title="History: the changes on ${d.dow}, and who made them">${glyphSvg(HIST_INNER)}</button>`
           : '';
     const sgOK=daySigned(di);
     /* [END-TIME-GUARD] (his D2855 E1, D2853): the greyed Publish day / Publish AL still takes a press while an item on the

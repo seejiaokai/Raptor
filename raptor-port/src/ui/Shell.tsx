@@ -454,7 +454,7 @@ export function Shell() {
                 Edit Schedule is the admin's page, so the door is his by where it sits; isAdmin() says so outright. */}
             {page === 'editsched' && isAdmin() ? (() => { const wn = weekNew(); return (
               <button className={'abtn chgbtn' + (chgOpen ? ' on' : '')} id="histBtn" aria-pressed={chgOpen}
-                title={wn ? `Changes — ${wn} new to you this week` : 'Changes — every change this week, and who made it'}
+                title={wn ? `Changes — ${wn} new to you this week` : 'Changes this week, and who made them'}
                 aria-label={wn ? `Changes, ${wn} new to you this week` : 'Changes'}
                 onClick={() => { toggleChanges('week', doorTab('top', 'week')) }}><span className="bi"><HistIcon /></span>{wn ? <span className="chgnum">{wn}</span> : null}</button>
             ) })() : null}

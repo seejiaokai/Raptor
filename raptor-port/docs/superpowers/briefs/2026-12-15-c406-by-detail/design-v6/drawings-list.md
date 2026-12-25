@@ -104,7 +104,7 @@ Board.
 | e | View-only Sched, a member | "All changes" starts on "Everything"; no read-only line at the foot (his D4561, 25 Dec 26; as drawn, it stood there) |
 | f | A Quals change on the day it was made | Hex changed Ranger's CAT on Monday; Saber is planning draft Tuesday: the line under Monday in "Affects schedule" |
 | g | OIL both ways | "OIL given by hand to Ranger" only under "Everything"; "Ranger · OIL day off Tue" under "Affects schedule" |
-| h | Nothing that affects the schedule | A day whose only entries are a calendar note and a document: the empty line under "Affects schedule" and the way across to "Everything" |
+| h | Nothing that affects the schedule | A day whose only entries are a calendar note and a document: the empty line under "Affects schedule" and the way across to "Everything", the button rounded and edged all round (his D4564, 25 Dec 26; as drawn, its left side was flat) |
 | i | Keyboard | Focus on the choice (desktop): Tab reaches it, the arrow keys switch it |
 | j | Phone fit | Where the choice sits with "Group by: Item / Who" on the narrowest phone; the number on the "All changes" tab under each view |
 
