@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* WHAT HE DID ON ONE SQUADRON STANDS ON WHAT HE DID ON ANOTHER (his D2593, D4249): one admin, his own presses, two picks. Every refusal says where to
    go, following it always gets there, and no Redo that can never go is left in front of the others. From the blind reads of 25 Dec 26 (chat 596);
-   undo/timeline.ts elsewhereFirst and endsRedo, state/undo-wire.ts standsOn. */
+   undo/timeline.ts elsewhereFirst and endsRedo, state/undo-wire.ts standsOn, and its redesign the same night (rightsUnborne, restsOnMade, unborneNow). */
 import { describe, expect, it } from 'vitest'
 import { ACCT, PID, signInAs, withThird } from '../test-support/msq-world'
 import { rawEnter } from '../test-support/raw-entry'
@@ -10,6 +10,8 @@ import { INPUTS } from '../engine/inputs'
 import { globalRedo, globalUndo, undoState } from '../undo'
 import { accountById, addAccount, linkablePeople, saveAccess, updateAccount } from '../state/accounts'
 import { addUnit, grantOfOn, units } from '../state/units'
+import { addRosterPerson } from '../state/roster-add'
+import { notify } from '../state/store'
 import { updatePersonField } from '../state/quals-write'
 import { commitNewInput } from '../ui/inputedit'
 
@@ -86,5 +88,49 @@ describe('a right taken off or lowered on 149, then the man’s sign-in changed 
     expect([undo(), undo()]).toEqual([FIRST142, FIRST142])
     rawEnter('u142'); expect(undo()).toBe('goes'); rawEnter('u149')
     expect([undo(), right(man, 'u149'), undo(), right(ACCT.osprey, 'u142')]).toEqual(['goes', was, 'goes', null])
+  })
+})
+
+describe('…read exactly: what his sign-in can still bear stands in nobody’s way', () => {
+  const admin = (a: string) => ok(updateAccount(a, { role: 'admin' }))
+  it('View of 149 taken off on 149, the man made an admin on 142: the View comes back at once, as an admin may hold it', () => {
+    saber(); rawEnter('u149'); give(ACCT.ranger, 'u149', 'none'); rawEnter('u142'); admin(ACCT.ranger); rawEnter('u149')
+    expect([undo(), right(ACCT.ranger, 'u149'), accountById(ACCT.ranger)!.role]).toEqual(['goes', 'view', 'admin'])
+  })
+  it('a master mark taken off on 142, Plan of 149 given on 149: Undo on 142 waits, since a master admin holds no Plan', () => {
+    saber(); ok(saveAccess(ACCT.hunter, { role: 'admin', master: true })); ok(saveAccess(ACCT.hunter, { role: 'admin', master: false }))
+    rawEnter('u149'); give(ACCT.hunter, 'u149', 'plan'); rawEnter('u142'); expect([undo(), undo()]).toEqual([FIRST, FIRST])
+    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect([undo(), accountById(ACCT.hunter)!.master]).toEqual(['goes', true])
+  })
+  it('one of his steps on 149 is itself stuck (a callsign since taken): Undo on 142 still says where to go', () => {
+    saber(); ok(saveAccess(ACCT.ranger, { name: 'ranger' })); rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'us' }))
+    const was = String((PEOPLE as any)[PID.kestrel].cs); ok(updatePersonField(PID.kestrel, { callsign: 'Kite' } as any))
+    expect(addRosterPerson({ cs: was, ini: '', seat: 'FCP', cat: 'C' } as any, '2026-07-10')).toBeNull(); notify()
+    rawEnter('u142'); expect([undo(), undo()]).toEqual([FIRST, FIRST])
+  })
+})
+
+describe('a new step ends only the Redo that is of the same thing', () => {
+  const role = (a: string) => accountById(a)!.role
+  it.each([['on one squadron', 'u142'], ['from two picks', 'u149']] as const)('%s: View given and undone, the man made an admin: its Redo goes', (_n, on) => {
+    saber(); rawEnter(on); give(ACCT.ranger, 'u149', 'none'); give(ACCT.ranger, 'u149', 'view'); expect(undo()).toBe('goes')
+    rawEnter('u142'); ok(updateAccount(ACCT.ranger, { role: 'admin' })); rawEnter(on)
+    expect([redo(), right(ACCT.ranger, 'u149')]).toEqual(['goes', 'view'])
+  })
+  it('made an admin, then given View; both undone; his sign-in name changed: the View’s Redo goes', () => {
+    saber(); give(ACCT.ranger, 'u149', 'none'); ok(updateAccount(ACCT.ranger, { role: 'admin' })); give(ACCT.ranger, 'u149', 'view')
+    expect([undo(), undo()]).toEqual(['goes', 'goes']); ok(saveAccess(ACCT.ranger, { name: 'ranger7' }))
+    expect([redo(), right(ACCT.ranger, 'u149'), role(ACCT.ranger)]).toEqual(['goes', 'view', 'main'])
+  })
+  it.each([['on one squadron', 'u142'], ['from two picks', 'u149']] as const)('%s: View taken off, then made an admin; both undone; the View taken off again: the admin’s Redo goes', (_n, on) => {
+    saber(); rawEnter(on); give(ACCT.ranger, 'u149', 'none'); rawEnter('u142'); ok(updateAccount(ACCT.ranger, { role: 'admin' }))
+    expect(undo()).toBe('goes'); rawEnter(on); expect(undo()).toBe('goes'); give(ACCT.ranger, 'u149', 'none'); rawEnter('u142')
+    expect([redo(), role(ACCT.ranger)]).toEqual(['goes', 'admin'])
+  })
+  it('Plan given and undone, then the man made a member: its Redo is said once and passed over, never lit for good', () => {
+    saber(); give(ACCT.hunter, 'u149', 'none'); rawEnter('u149'); give(ACCT.osprey, 'u142', 'view'); give(ACCT.hunter, 'u149', 'plan'); expect([undo(), undo()]).toEqual(['goes', 'goes'])
+    rawEnter('u142'); ok(updateAccount(ACCT.hunter, { role: 'main' })); rawEnter('u149')
+    expect([redo(), redo()]).toEqual(['goes', expect.stringMatching(/^Something else changed this/)])
+    expect([undoState().canRedo, right(ACCT.osprey, 'u142'), right(ACCT.hunter, 'u149')]).toEqual([false, 'view', null])
   })
 })

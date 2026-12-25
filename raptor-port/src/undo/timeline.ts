@@ -158,8 +158,13 @@ export interface UndoHooks {
      step made on a squadron an earlier one added (state/undo-wire.ts standsOn). Asked only of two steps of different squadrons: within one,
      the newest goes first anyway. None installed: never. */
   standsOn?(later: UndoEntry, earlier: UndoEntry): boolean
-  /* DOES A NEW STEP END THE REDO OF AN UNDONE ONE, no record shared (a right given again, a squadron of the same number added again, a right whose
-     sign-in has changed since)? As a new change to the same record does: the save gate would refuse that Redo at every press. None installed: never. */
+  /* …the part of it that rests on what the earlier one CREATED: with that Redo ended, the later one's can never go again (abandonForkedRedo). Any
+     other Redo is left, and one the app then refuses is said once and passed over */
+  restsOnMade?(later: UndoEntry, earlier: UndoEntry): boolean
+  /* a right among these changes whose sign-in can bear it no more */
+  unborneNow?(changes: Change[]): boolean
+  /* DOES A NEW STEP END THE REDO OF AN UNDONE ONE, no record shared: only where it is of the same thing under a new id (a right given again, a
+     squadron of the same number added again). As a new change to the same record does. None installed: never. */
   endsRedo?(undone: UndoEntry, fresh: UndoEntry): boolean
   /* CAN HE STILL REACH THIS SQUADRON — his own page's squadron now, or one a pick of his reaches (a master admin's, or one he
      holds Plan of today)? A step sharing a record with a step left in a world he can never enter again is blocked for good
@@ -485,7 +490,7 @@ function abandonForkedRedo(fresh: UndoEntry): void {
     const d = dead[i], dk = keySet(d)
     for (const o of entries) {
       if (o === fresh || !o.undone || o.abandoned || o.seq <= d.seq) continue
-      if (sharesKeys(keySet(o), dk) || hooks.standsOn?.(o, d)) { o.abandoned = true; dead.push(o) }
+      if (sharesKeys(keySet(o), dk) || hooks.restsOnMade?.(o, d)) { o.abandoned = true; dead.push(o) }
     }
   }
 }
@@ -907,7 +912,7 @@ export function changedByWords(nm?: string | null): string {
 }
 /* a refusal, and whether it can NEVER pass (a sticky barrier — someone else's, or the app's, change on the same thing):
    only those are passed over on the next press (§11.5 (a)); every other conflict refuses every press */
-interface Conflict { text: string; sticky: boolean; own?: boolean; on?: string }
+interface Conflict { text: string; sticky: boolean; own?: boolean; on?: string; soft?: boolean }
 /* `refusal`: a refused bid is one of the two, so D4093's own words come before any other. `medical`: what stands in the way is a medical,
    whose words say so whoever filed it. `on`: the entry that stands in the way. */
 export interface LeaveConflict { text: string; by?: string; on?: string; refusal?: boolean; medical?: boolean }
@@ -964,7 +969,7 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
     if (stands || sharesKeys(keySet(o), keys) || (conflict?.on != null && holdsEntry(o, conflict.on))) {
       /* the newer step is BLOCKED for good (refusedFor — D1263's code read): no press will ever take it, so this one can
          never pass either — passed over the same way, naming the step the next press takes */
-      if ((o as any)[BLOCKED_U]) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true }
+      if ((o as any)[BLOCKED_U]) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true, soft: !!(o as any)[SOFT_U] }
       /* …and so is one left in a world he can never enter again (A-v, Fable 4 of round 3): today's sticky words */
       if (unreachable(o)) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true }
       /* (one that waits on another squadron: say which — his D4249's words) */
@@ -974,7 +979,7 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
          final read, F3 — the generic sentence left a suspension behind an added person with no way forward) */
       if (NOT_UNDONE_TYPES.has(o.type)) return { text: 'A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.', sticky: stands }
       /* (…and work on the squadron it added that no Undo takes, a student added on its Tracker: said once, and passed over) */
-      if (stands) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true }
+      if (stands) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true, soft: true }
       return { text: isEligible(o) ? 'A later change touches the same thing and can’t be undone.' : 'A later change touches the same thing and can’t be undone yet.', sticky: false }
     }
   }
@@ -1196,6 +1201,15 @@ function notUndoneWhat(e: UndoEntry): string {
    the same thing — it can NEVER be taken). It stays `undone:false`, so it still guards every older step that shares its
    records (undoConflict's non-linear rule, SEQ-003); only the choice of the NEXT step moves past it. */
 const BLOCKED_U = '__blockedU', BLOCKED_R = '__blockedR'
+/* …but where it was the work on a squadron this step added (a student on its Tracker), taking that work off again leaves the squadron empty, and its
+   adding can be undone after all (his D4249): that mark is asked again, and lifted once nothing stands there. */
+const SOFT_U = '__softU'
+function stillBlocked(e: UndoEntry): boolean {
+  const x = e as any
+  if (!x[BLOCKED_U] || !x[SOFT_U] || undoConflictOf(e)?.sticky) return !!x[BLOCKED_U]
+  delete x[BLOCKED_U]; delete x[SOFT_U]
+  return false
+}
 let LAST_BLOCKED: string | null = null
 function newestUndoable(): UndoEntry | null {
   LAST_DEAD = null; LAST_INELIG = null; LAST_BLOCKED = null
@@ -1209,7 +1223,7 @@ function newestUndoable(): UndoEntry | null {
     if (!isEligible(e)) { if (!LAST_INELIG && touchesDeferred(e) && allCutOver(e)) LAST_INELIG = e; continue }
     const dead = deadFor(e, 'undo')
     if (dead) { if (!LAST_DEAD) LAST_DEAD = dead; continue }
-    if ((e as any)[BLOCKED_U]) { if (!LAST_BLOCKED) LAST_BLOCKED = (e as any)[BLOCKED_U]; continue }
+    if (stillBlocked(e)) { if (!LAST_BLOCKED) LAST_BLOCKED = (e as any)[BLOCKED_U]; continue }
     return e
   }
   return null
@@ -1249,8 +1263,9 @@ function mostRecentlyUndone(): UndoEntry | null {
 }
 /* §11.5 (c) — the first refusal of a sticky step, naming who; it names the step the NEXT press will take, so one button
    never does two different things with nothing said between */
-function sayBlocked(entry: UndoEntry, dir: 'undo' | 'redo', text: string): string {
+function sayBlocked(entry: UndoEntry, dir: 'undo' | 'redo', text: string, soft?: boolean): string {
   ;(entry as any)[dir === 'undo' ? BLOCKED_U : BLOCKED_R] = text
+  if (soft) (entry as any)[SOFT_U] = true
   const next = dir === 'undo' ? newestUndoable() : mostRecentlyUndone()
   bumpUndo()
   return next ? `${text} Press ${dir === 'undo' ? 'Undo' : 'Redo'} again for: ${next.label}.` : text
@@ -1271,17 +1286,25 @@ function refusedFor(entry: UndoEntry, dir: 'undo' | 'redo', reason?: string): st
 }
 
 /* REFUSED FOR WHAT HE DID LATER ON ANOTHER SQUADRON (his D2593, D4249): a sign-in name or a callsign he has since given to another man, a squadron's
-   last admin. Within one squadron the newest step goes first, so this can only come of a step elsewhere. The same rule is asked again as if his
-   later steps were undone already (of a Redo, his earlier ones redone): where it then lets this one go, say where to go. */
+   last admin. Within one squadron the newest step goes first, so this can only come of steps elsewhere. The same rule is asked again as if his later
+   steps there were undone already, newest first (of a Redo, his earlier ones redone): one squadron at a time, then all of them together. A step whose
+   own turn the rule refuses is left out, so one that is stuck never hides the way on. Where this one would then go, say where to go. */
 function elsewhereFirst(entry: UndoEntry, dir: 'undo' | 'redo'): string | null {
-  const undo = dir === 'undo', cur = currentActor(), first: Change[] = []
-  const his = entries.filter(o => isOwn(o, cur) && isEligible(o) && (undo ? !o.undone && o.seq > entry.seq : o.undone && !o.abandoned && o.seq < entry.seq))
-  for (const o of undo ? his.reverse() : his) {
-    first.push(...(undo ? o.inverse : o.forward))
-    const num = waitsOn(o)
-    if (num && !hooks.restoreRefusal!([...first, ...(undo ? entry.inverse : entry.forward)], dir, entry)) return `${undo ? 'Undo' : 'Redo'} your changes on ${num} first.`
+  const undo = dir === 'undo', cur = currentActor(), rule = hooks.restoreRefusal!, of = (o: UndoEntry) => (undo ? o.inverse : o.forward)
+  const his = entries.filter(o => isOwn(o, cur) && isEligible(o) && !!waitsOn(o) && (undo ? !o.undone && o.seq > entry.seq : o.undone && !o.abandoned && o.seq < entry.seq))
+  if (undo) his.reverse()
+  const opens = (steps: UndoEntry[]): boolean => {
+    let first: Change[] = []
+    return steps.some(o => {
+      const next = [...first, ...of(o)]
+      if (rule(next, dir, o)) return false
+      first = next
+      return !rule([...first, ...of(entry)], dir, entry)
+    })
   }
-  return null
+  const nums = [...new Set(his.map(o => waitsOn(o)!))]
+  const num = nums.find(n => opens(his.filter(o => waitsOn(o) === n))) ?? (nums.length > 1 && opens(his) ? nums[0] : null)
+  return num ? `${undo ? 'Undo' : 'Redo'} your changes on ${num} first.` : null
 }
 
 export function globalUndo(onlyStep?: number): UndoResult {
@@ -1297,11 +1320,11 @@ export function globalUndo(onlyStep?: number): UndoResult {
   if (stU) {
     /* (a man he added himself on the squadron this step added: say that, never "something else changed this") */
     const own = typeof stU === 'string' ? null : undoConflictOf(entry)
-    return { ok: false, reason: sayBlocked(entry, 'undo', typeof stU === 'string' ? stU : own?.sticky ? own.text : OUT_OF_BAND) }
+    return { ok: false, reason: sayBlocked(entry, 'undo', typeof stU === 'string' ? stU : own?.sticky ? own.text : OUT_OF_BAND, own?.soft) }
   }
   if (!mayReverse(entry, currentActor())) return { ok: false, reason: reverseRefusal(entry, 'undo') }
   const conflict = undoConflictOf(entry)
-  if (conflict) return { ok: false, reason: conflict.sticky ? sayBlocked(entry, 'undo', conflict.text) : conflict.text }
+  if (conflict) return { ok: false, reason: conflict.sticky ? sayBlocked(entry, 'undo', conflict.text, conflict.soft) : conflict.text }
   /* Piece B (the reshape plan §4.3): a right given since standing on a re-linked sign-in; a step the leave-out empties */
   const standU = standingConflict(entry, entry.inverse, 'undo')
   if (standU) return { ok: false, reason: standU.sticky ? sayBlocked(entry, 'undo', standU.text) : standU.text }
@@ -1347,7 +1370,11 @@ export function globalRedo(): UndoResult {
   if (emptiedBy(entry, entry.forward, 'redo')) return { ok: false, reason: sayBlocked(entry, 'redo', OUT_OF_BAND) }
   if (hooks.stuckLate && hooks.stuckLate(keptOf(entry, entry.forward, 'redo'), 'redo', entry)) return { ok: false, reason: sayBlocked(entry, 'redo', OUT_OF_BAND) }
   const ruleR = hooks.restoreRefusal ? hooks.restoreRefusal(entry.forward, 'redo', entry) : null   // W3-F8
-  if (ruleR) return { ok: false, reason: elsewhereFirst(entry, 'redo') ?? ruleR }
+  const goR = ruleR ? elsewhereFirst(entry, 'redo') : null
+  if (goR) return { ok: false, reason: goR }
+  /* a right whose sign-in has changed under it since, on the picked squadron or another: found here, said once, and the Redo behind it is reached */
+  if (hooks.unborneNow?.(keptOf(entry, entry.forward, 'redo'))) return { ok: false, reason: sayBlocked(entry, 'redo', ruleR ?? OUT_OF_BAND) }
+  if (ruleR) return { ok: false, reason: ruleR }
   if (missingStores(entry.forward).length) return { ok: false, reason: plainRestoreReason() }
   const sq = hooks.squadronRefusal ? hooks.squadronRefusal(entry, 'redo') : null; if (sq) return { ok: false, reason: sq }
   const landing = snap(entry, 'redo')

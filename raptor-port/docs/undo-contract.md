@@ -351,17 +351,23 @@ itself is (D2621).
   undo your last change there.", "Pick 149 to redo what you undid there.", else "Nothing to undo." / "Nothing to redo.". A reason of D350's, or of
   a step here that can never be taken, is said first.
 - **A step that a later one on another squadron stands on** is refused with "Undo your changes on 149 first." (`waitsOn`, `standsOn`), and its
-  Redo the other way round: the same record; the same right, place, squadron number, sign-in or name under a new id; a right on the sign-in or the
-  role it gave, or a sign-in changed since under a right it took off; any step on the squadron it added. And whatever else the app's own rules refuse
-  (a callsign given to another man, a squadron's last admin) is asked again as if his later steps were undone: where it then goes, the same words
-  are said (`elsewhereFirst`). A new step ends the Redo of one that could then never go (`endsRedo`). Within one squadron the newest goes first anyway.
+  Redo the other way round: the same record; the same right, place, squadron number, sign-in or name under a new id; a right on a sign-in or a
+  squadron it created, a place it created, any step on the squadron it added; a right and the sign-in it rests on, only where that sign-in can no
+  longer bear it (a Plan on a man made a member, any right on a master admin, another man: `rightsUnborne`). An admin may hold a View, so making him
+  one stands in nobody's way. Whatever else the app's own rules refuse (a callsign given to another man, a squadron's last admin) is asked again as
+  if his later steps were undone, one squadron at a time, a step that is itself stuck left out: where it then goes, the same words are said
+  (`elsewhereFirst`). The save gate cannot be asked this: it judges one step's own rows.
+- **A new step ends an undone one's Redo** only where it is of the same record or the same thing under a new id (`endsRedo`), and with it the Redo of
+  what rests on something that one created (`restsOnMade`). Any other Redo stays; one whose sign-in can bear its right no more is said once and
+  passed over (`unborneNow`).
 - "Not saved" stops the Undo that removes a squadron, wherever it is pressed (D4249, D2825).
 - The Tracker's steps are in a list of their own (D349), kept for each squadron: its arrow says the same words by the same rule
   (`ui/topstate.ts trackerWhy`), and work left on a new squadron's Tracker
   stops the Undo that would remove it: "Undo your changes on 151’s Tracker first." while its own Undo can take it back (`undo-bridge.js trackerWaitsOn`), else
-  said once and passed over (a student added, a chart saved: `state/undo-wire.ts trackerWork`).
+  said once and passed over (a student added, a chart saved: `state/undo-wire.ts trackerWork`, that squadron's writes less its own Undo's; in doubt
+  it is work and the squadron stays). Once that work is taken off again the squadron's adding can be undone after all (`stillBlocked`).
 - On a screen that cannot hover, a grey arrow hears the tap and says its reason in a passing note (`ui/topbits.tsx PairButton`, `greyTap`; D4252).
-- Undo never changes the squadron picked. Held by `state/msq-undo-by-squadron.test.ts` and `state/units-switch.test.ts`.
+- Undo never changes the squadron picked. Held by `state/msq-undo-by-squadron.test.ts`, `state/msq-undo-across.test.ts`, `tracker/undo-grey-words.test.tsx` and `state/units-switch.test.ts`.
 
 **An input is ONE record — since the one-rule build (12 Oct 26, `[ALL-AVAIL-AS-MEMBER]`; owner D756, D759 reading 9;
 the plan `superpowers/plans/2026-10-11-one-rule-plan.md` §4.9, §4.11).** An input filed for several people was one

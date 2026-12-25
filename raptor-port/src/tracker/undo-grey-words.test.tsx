@@ -174,6 +174,25 @@ describe('"+ New squadron" with a real change on its Tracker (his D4249)', () =>
     await pick(u); later(); await C.doUndo(); await kept(); expect(C.canUndo()).toBe(false); await pick('u142')
     expect([said(), !!unitById(u)]).toEqual(['goes', false])
   })
+  const taken = async () => { expect(C.canUndo(), 'the premise: a chart step').toBe(true); later(); await C.doUndo(); await kept(); expect(C.canUndo()).toBe(false) }
+  it('a chart saved there, then one more edit undone: the saved chart is still work, so 151 stays', async () => {
+    const u = await fresh(); await pick(u); later(); await chartEdit(); later(); C.setFont(12); await taken(); expect([C.currentFont(), trackerWaitsOn(u)]).toEqual([10, false])
+    await pick('u142'); expect([said(), !!unitById(u)]).toEqual([expect.stringMatching(/can’t be undone/), true])
+  })
+  it('a chart saved there, then one edited and undone on 142’s own Tracker, its records under the same names: 151 stays', async () => {
+    const u = await fresh(); await pick(u); later(); await chartEdit(); await pick('u142'); later(); C.setFont(12); await taken()
+    expect([said(), !!unitById(u)]).toEqual([expect.stringMatching(/can’t be undone/), true])
+  })
+  it('nothing left on its chart, then a chart saved on 142’s own Tracker: 151 goes', async () => {
+    const u = await fresh(); await pick(u); later(); const p = C.resetLayoutClick(); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); if (C.dlg) C.dlgClose(true); await p; await C.whenLoaded()
+    await taken(); await pick('u142'); later(); C.setFont(11); await kept()
+    expect([said(), !!unitById(u)]).toEqual(['goes', false])
+  })
+  it('a student added there, the refusal said once, then the student taken off: 151 is empty again, so it goes (D4249)', async () => {
+    const u = await fresh(); await pick(u); later(); await student(); const s = C.active; await pick('u142')
+    expect([said(), !!unitById(u)]).toEqual([expect.stringMatching(/can’t be undone/), true])
+    await pick(u); later(); await gone(s); await pick('u142'); expect([said(), !!unitById(u)]).toEqual(['goes', false])
+  })
   it('a student added there and taken off again: 151 goes', async () => {
     const u = await fresh(); await pick(u); later(); await student(); later(); await gone(C.active); await pick('u142')
     expect([said(), !!unitById(u)]).toEqual(['goes', false])
