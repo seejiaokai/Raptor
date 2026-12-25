@@ -3214,8 +3214,9 @@ export { noteLeaveMoved, type MovedDay } from './moved'
 /* D1142 — the bell reads the grid code alone. Only Changes needs the Input type. */
 type MovedDay = Omit<CarriedDay, 'type'>
 export interface TellHooks {
-  /** each man's war-approved leave as it stands: person → "date|notation" → the leave's notation (LL, *LL) — one entry a
-   *  half, so a day holding two war-approved halves keeps both (M2) */
+  /** each man's war-approved leave as it stands: person → "date|notation|its Input's id" → the leave's notation (LL, *LL) —
+   *  one entry a leave a day, so a day holding two war-approved halves keeps both (M2), and so does a half holding two
+   *  leaves of set hours */
   leave(): Map<string, Map<string, string>>
   decisions(tells: WarTell[]): void
   openings(tells: OpenTell[]): void
@@ -3236,7 +3237,18 @@ function requestsOf(s: State, pid: string): Map<string, { date: string; rec: Req
 const dayGap = (a: string, b: string): number =>
   Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86_400_000)
 
-export function decisionTells(type: string, before: State, after: State, leaveBefore: Map<string, Map<string, string>>, leaveAfter: Map<string, Map<string, string>>, actor: string | undefined, moved: readonly MovedDay[] = []): WarTell[] {
+/* ONE LEAVE THE WAR APPROVED ON ONE DAY, KNOWN BY ITS OWN INPUT (25 Dec 26, the walk's find; D1142). The day before a command
+   and the day after it were compared by their short names, "LL (AM)": two leaves of one morning, 08:00 and 10:00, have the
+   same one, so while the other stood nothing seemed to have changed. He was not told that one was refused, sent back, deleted
+   or moved away, and one moved in beside the other read as deleted. Now each entry is followed by its id, and through the ids
+   the doors gave its pieces and what it became (state/moved.ts noteBecame), never worked out from its half. */
+type HeldDay = { date: string; code: string; iid: string }
+const heldDays = (m: Map<string, string> | undefined): HeldDay[] =>
+  [...(m ?? [])].map(([k, code]) => ({ date: k.slice(0, 10), code, iid: k.split('|')[2] ?? '' }))
+/** what a record became in the running command, of those that stand after it (moved.ts becameIn) */
+type Became = (ref: string, stands: (ref: string) => boolean) => string[]
+
+export function decisionTells(type: string, before: State, after: State, leaveBefore: Map<string, Map<string, string>>, leaveAfter: Map<string, Map<string, string>>, actor: string | undefined, moved: readonly MovedDay[] = [], became: Became = () => []): WarTell[] {
   /* the men whose war rows or approved leave moved — nobody else is looked at */
   const who = new Set<string>()
   const was = new Map(before.wars.map(w => [w.period.id, w] as const))
@@ -3254,26 +3266,44 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
   for (const pid of who) {
     if (actor && pid === actor) continue                                  // his own change tells nobody
     const RB = requestsOf(before, pid), RA = requestsOf(after, pid)
-    const LB = leaveBefore.get(pid) ?? new Map<string, string>(), LA = leaveAfter.get(pid) ?? new Map<string, string>()
-    /* keyed "date|notation" — one entry a half (M2); a key's date is its first ten letters */
-    const lost = new Map([...LB].filter(([k]) => !LA.has(k)))
-    const gained = new Map([...LA].filter(([k]) => !LB.has(k)))
+    const LB = heldDays(leaveBefore.get(pid)), LA = heldDays(leaveAfter.get(pid))
+    /* what each record turned into, asked once a record */
+    const standing = new Set([...LA.map(e => inputRef(e.iid)), ...[...RA.keys()].map(bidRef)])
+    const turned = new Map<string, ReadonlySet<string>>()
+    const into = (ref: string): ReadonlySet<string> => {
+      let to = turned.get(ref)
+      if (!to) turned.set(ref, to = new Set(became(ref, r => standing.has(r))))
+      return to
+    }
+    /* the same leave: its Input kept its id, or this is a piece cut from it, or the one it was joined into */
+    const sameLeave = (b: HeldDay, a: HeldDay) => b.iid === a.iid || into(inputRef(b.iid)).has(inputRef(a.iid))
+    const spot = (e: HeldDay) => `${e.date}|${e.code}`
+    const bySpot = (list: readonly HeldDay[]) => {
+      const m = new Map<string, HeldDay[]>()
+      for (const e of list) { const at = m.get(spot(e)); if (at) at.push(e); else m.set(spot(e), [e]) }
+      return m
+    }
+    const stoodAt = bySpot(LB), standsAt = bySpot(LA)
+    const lost = new Set(LB.filter(b => !standsAt.get(spot(b))?.some(a => sameLeave(b, a))))
+    const gained = new Set(LA.filter(a => !stoodAt.get(spot(a))?.some(b => sameLeave(b, a))))
     // A whole-day Auto-approve can cover two former bids. Both are
     // accounted for even after the first consumes the one notification.
-    const coverage = type === 'lw.placeApproved' ? new Map(gained) : gained
-    const dateOf = (k: string) => k.slice(0, 10)
+    const coverage = type === 'lw.placeApproved' ? new Set(gained) : gained
+    /* the leave a decision on a bid has told of already: no move may tell of it again */
+    const told = new Set<HeldDay>()
     // Keep the incoming leave available to its own move or Auto-approve line.
     // A direct decision approves the very request that left.
     const replaced = new Set<string>()
     const dates = new Set([...RB.values()].filter(x => x.rec.state === 'refused' && !RA.has(x.rec.id)).map(x => x.date))
     for (const date of dates) {
       const onDay = (rows: typeof RB) => [...rows.values()].filter(x => x.date === date).map(x => x.rec)
-      const leave = type === 'lw.decide' ? [] : [...gained].filter(([k]) => dateOf(k) === date).map(([, code]) => requestWin(code))
+      const leave = type === 'lw.decide' ? [] : [...gained].filter(e => e.date === date).map(e => requestWin(e.code))
       for (const r of replacedRefusals(onDay(RB), onDay(RA), leave)) replaced.add(r.id)
     }
-    /* the leave of `m` on that date standing on the half a request takes — never the other half's (M2) */
-    const onHalf = (m: Map<string, string>, date: string, code: string) =>
-      [...m.keys()].find(k => dateOf(k) === date && overlaps(requestWin(m.get(k)!), requestWin(code)))
+    /* the leave of `from` on that date that a request became, or that became the request (`linked`, by their ids) — never the
+       other half's (M2), nor another of the same half. One given with no id is known by its half alone */
+    const itsLeave = (from: ReadonlySet<HeldDay>, date: string, code: string, linked: (e: HeldDay) => boolean) =>
+      [...from].find(e => e.date === date && (e.iid ? linked(e) : overlaps(requestWin(e.code), requestWin(code))))
     const evs: Ev[] = []
     /* the days where a NEW request came — a re-typed kind is a new record on the same day (store.ts setCell): the bid
        still stands, so its old record's going is no "deleted" (the scenario designer's ★5) — it is told as what it now is,
@@ -3288,12 +3318,12 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
       if (!now) {
         /* approved: the leave that came is this bid's own kind — leave of ANOTHER kind placed approved over it is the
            admin's own placing, told as "added and approved" below (★6) */
-        const g = onHalf(coverage, date, rec.code)
+        const g = itsLeave(coverage, date, rec.code, e => into(bidRef(id)).has(inputRef(e.iid)))
         if (g) {
-          const code = gained.get(g)
-          if (code && (type !== 'lw.placeApproved' || kind(code) === kind(rec.code))) {
-            evs.push({ d: 'approved', code, date })
+          if (gained.has(g) && (type !== 'lw.placeApproved' || kind(g.code) === kind(rec.code))) {
+            evs.push({ d: 'approved', code: g.code, date })
             gained.delete(g)
+            told.add(g)
           }
           continue
         }
@@ -3322,35 +3352,32 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
     }
     for (const [id, { date, rec }] of RA) {
       if (RB.has(id)) continue
-      const l = onHalf(lost, date, rec.code)
+      const l = itsLeave(lost, date, rec.code, e => into(inputRef(e.iid)).has(bidRef(id)))
       if (!l) continue
       evs.push({ d: rec.state === 'refused' ? 'refused' : 'putback', code: rec.code, date })
       lost.delete(l)
+      told.add(l)
     }
     /* D1142 — a day held both before and after may have moved or simply stayed beside the move.
-       Check every pair Move supplied for this kind and half against the leave at both ends.
+       Check every pair Move supplied for this kind and half against the leave that travelled, at both ends.
        A request already told above cannot also supply a move. */
     const mine = type === 'lw.move' ? moved.filter(m => m.personId === pid) : []
-    if (mine.length && lost.size && gained.size) {
-      const notation = (key: string) => key.slice(11)
-      const daysOf = (leave: Map<string, string>, code: string) =>
-        new Set([...leave.keys()].filter(k => notation(k) === code).map(dateOf))
-      for (const code of new Set(mine.map(m => m.code))) {
-        const beforeDays = daysOf(LB, code), afterDays = daysOf(LA, code)
-        const pairs = mine.filter(m => m.code === code).map(m => [m.from, m.to] as const)
-        if (!pairs.every(([from, to]) =>
-          beforeDays.has(from) && afterDays.has(to) &&
-          (afterDays.has(from) || lost.has(`${from}|${code}`)) &&
-          (beforeDays.has(to) || gained.has(`${to}|${code}`)))) continue
-        for (const [from, to] of pairs) {
-          evs.push({ d: 'moved', code, date: from, dest: to })
-          lost.delete(`${from}|${code}`)
-          gained.delete(`${to}|${code}`)
-        }
+    for (const code of new Set(mine.map(m => m.code))) {
+      const days = mine.filter(m => m.code === code)
+      const pairs = days.flatMap(m => {
+        const b = stoodAt.get(`${m.from}|${code}`)?.find(e => e.iid === (m.iid ?? '') && !told.has(e))
+        const a = b && standsAt.get(`${m.to}|${code}`)?.find(e => sameLeave(b, e) && !told.has(e))
+        return b && a ? [{ b, a }] : []
+      })
+      if (pairs.length !== days.length) continue
+      for (const { b, a } of pairs) {
+        evs.push({ d: 'moved', code, date: b.date, dest: a.date })
+        lost.delete(b)
+        gained.delete(a)
       }
     }
-    for (const [k, code] of lost) evs.push({ d: 'deleted', code, date: dateOf(k) })
-    if (type === 'lw.placeApproved') for (const [k, code] of gained) evs.push({ d: 'added', code, date: dateOf(k) })
+    for (const e of lost) evs.push({ d: 'deleted', code: e.code, date: e.date })
+    if (type === 'lw.placeApproved') for (const e of gained) evs.push({ d: 'added', code: e.code, date: e.date })
     /* ONE LINE A RUN: the same news about the same kind on days in a row (a move, the same distance) */
     evs.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0) || (a.date < b.date ? -1 : 1))
     for (const e of evs) {
@@ -3369,7 +3396,8 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
 }
 function tellDecisions(type: string, before: State, leaveBefore: Map<string, Map<string, string>>): void {
   if (!TELL) return
-  const tells = decisionTells(type, before, state, leaveBefore, TELL.leave(), actorNow(), movedIn(activeEnvelope()))
+  const cmd = activeEnvelope()
+  const tells = decisionTells(type, before, state, leaveBefore, TELL.leave(), actorNow(), movedIn(cmd), cmd ? (ref, stands) => becameIn(cmd, ref, stands) : undefined)
   if (tells.length) TELL.decisions(tells)
 }
 

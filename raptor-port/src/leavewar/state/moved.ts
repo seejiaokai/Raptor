@@ -8,6 +8,8 @@ export interface MovedDay {
   code: string
   from: string
   to: string
+  /** the Input it left: two leaves of one morning share a code, so only its id says which of them travelled */
+  iid?: string
   /** the hours of a leave of set hours (leavewar/leavewords.ts leaveHours): two of one morning have one code */
   hours?: string
 }

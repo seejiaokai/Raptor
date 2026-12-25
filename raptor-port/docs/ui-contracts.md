@@ -13531,6 +13531,10 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   "LL approved again" on the Redo. A tap opens the Leave War there, the cell ringed (`sync.ts openWarAt`); a man with no
   row opens his person window. A bid replaced by an Inputs-page leave is said on the Inputs door's own line: "You were
   added · replaces your LL bid".
+  **Two leaves of one half (25 Dec 26, the walk's find):** each leave of a day is followed by its own input, never by its short
+  name, so with "Dentist" 08:00–09:00 and "Bank" 10:00–11:00 both "LL (AM)", a decision on one tells him of that one, and
+  nothing of the other (`store.ts decisionTells`; `leavewar/bell-same-half.test.ts`). The line names the half, not the hours, so
+  a line of each reads alike; both decided in one press are one line.
 - **Documents on the war open, read only (the spec's reading 8):** the Approvals paperclip, the day's list's chips and the
   Inputs-leave window's Document row open the app's document viewer with no "Edit input" and no "Upchit" in its foot
   (`sync.ts openRequestDocs`, `openInputDocs`). A replaced bid's grid notice shows the bid's remarks and documents and
