@@ -463,5 +463,79 @@ describe('pinch to zoom', () => {
         } finally { t.done() }
       })
     }
+    /* …AND A PAGE KEPT IN THE BACKGROUND SAYS SO ITSELF, the moment it is hidden (`drop`) — it does not wait for the notches'
+       0.18 s or for the lift. Left stretched till then, the Leave War's own leave measured its months 1.27 times too wide
+       (it came back at August for November), and fingers that moved on kept scrolling the page he had gone to (D1288's
+       scroll, on Quals). The page is 300 down as the zoom begins, and the zoom has scrolled it with it. */
+    const kept = () => {
+      let y = 300, on = true
+      const desc = Object.getOwnPropertyDescriptor(window, 'scrollY'), to = window.scrollTo
+      Object.defineProperty(window, 'scrollY', { configurable: true, get: () => y })
+      const scrolled = vi.fn((_x: number, yy: number) => { y = yy })
+      window.scrollTo = scrolled as unknown as typeof window.scrollTo
+      const onEnd = vi.fn(), onLeft = vi.fn()
+      const t = setup({ wheel: undefined, edges: true, scrollPage: true, canStart: () => on, onEnd, onLeft })
+      return {
+        ...t, onEnd, onLeft, scrolled, y: () => y,
+        hide: () => { on = false; y = 0; scrolled.mockClear(); t.off.drop() },   // the next page has the window, at its top
+        done: () => { t.off(); if (desc) Object.defineProperty(window, 'scrollY', desc); else delete (window as any).scrollY; window.scrollTo = to },
+      }
+    }
+    it('two fingers, the page hidden with them still down: the stretch is off at once, the page is told where it stood, and fingers that move on or lift do nothing', () => {
+      const t = kept()
+      try {
+        fire(t.surface, 'touchstart', [[100, 100]])
+        fire(t.surface, 'touchstart', [[50, 100], [150, 100]])
+        fire(t.surface, 'touchmove', [[75, 120], [125, 120]])
+        expect(t.target.style.transform, 'the zoom had begun').toMatch(/scale\(0\.5\)/)
+        expect(t.y(), 'and had scrolled the page with it').toBe(230)
+        t.hide()
+        expect([t.target.style.transform, t.target.style.transformOrigin, t.target.style.willChange]).toEqual(['', '', ''])
+        expect(t.onEnd).toHaveBeenCalledTimes(1)
+        expect(t.onLeft.mock.calls, 'where the page stood before the zoom').toEqual([[300]])
+        fire(t.surface, 'touchmove', [[85, 150], [115, 150]])
+        fire(t.surface, 'touchmove', [[90, 180], [110, 180]])
+        expect(t.target.style.transform, 'nothing is stretched again').toBe('')
+        expect(t.scrolled, 'the page he went to is not scrolled').not.toHaveBeenCalled()
+        fire(t.surface, 'touchend', [])
+        expect(t.apply).not.toHaveBeenCalled()
+        expect(t.scrolled).not.toHaveBeenCalled()
+        expect(t.onEnd).toHaveBeenCalledTimes(1)
+        expect(t.onLeft).toHaveBeenCalledTimes(1)
+      } finally { t.done() }
+    })
+    it('a Ctrl+scroll, the page hidden before its wait runs out: the same, and the wait finds nothing', () => {
+      vi.useFakeTimers()
+      const t = kept()
+      const page = t.surface
+      const off = wirePinch({ surface: page, wheel: page, target: () => t.target, get: () => 1, min: () => 0.34, apply: t.apply, edges: true, scrollPage: true, onEnd: t.onEnd, onLeft: t.onLeft })
+      try {
+        notch(page)
+        expect(t.target.style.transform, 'the zoom had begun').toMatch(/scale\(1\.2/)
+        off.drop()
+        expect([t.target.style.transform, t.target.style.willChange]).toEqual(['', ''])
+        expect(t.onLeft.mock.calls).toEqual([[300]])
+        t.scrolled.mockClear()
+        vi.advanceTimersByTime(250)
+        expect(t.apply).not.toHaveBeenCalled()
+        expect(t.scrolled).not.toHaveBeenCalled()
+        expect(t.onEnd).toHaveBeenCalledTimes(1)
+        off.drop()   // with no zoom under way it does nothing
+        expect(t.onEnd).toHaveBeenCalledTimes(1)
+        expect(t.onLeft).toHaveBeenCalledTimes(1)
+      } finally { off(); t.done(); vi.useRealTimers() }
+    })
+    it('a page taken down in the middle of a zoom leaves no word of where it stood', () => {
+      const t = kept()
+      try {
+        fire(t.surface, 'touchstart', [[100, 100]])
+        fire(t.surface, 'touchstart', [[50, 100], [150, 100]])
+        fire(t.surface, 'touchmove', [[75, 120], [125, 120]])
+        t.off()
+        expect(t.target.style.transform).toBe('')
+        expect(t.onEnd).toHaveBeenCalledTimes(1)
+        expect(t.onLeft).not.toHaveBeenCalled()
+      } finally { t.done() }
+    })
   })
 })

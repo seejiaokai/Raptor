@@ -198,8 +198,12 @@ type Live = {
   lo: number
 }
 
+/** What `wirePinch` returns: the clean-up, and on it `drop` — for a page kept in the background, which calls it the moment
+ *  it is hidden ([PINCH-PAGE-LEFT]). */
+export type PinchOff = (() => void) & { drop: () => void }
+
 /** Wire a pinch on `opts.surface`. Returns the clean-up. */
-export function wirePinch(opts: PinchOpts): () => void {
+export function wirePinch(opts: PinchOpts): PinchOff {
   const max = opts.max ?? PINCH_MAX
   let live: Live | null = null
   const may = () => !opts.canStart || opts.canStart()
@@ -452,17 +456,30 @@ export function wirePinch(opts: PinchOpts): () => void {
        finding 2) */
     if (e.touches.length >= 2 && e.cancelable && (may() || (opts.blockTwo && opts.blockTwo()))) e.preventDefault()
   }
-  const finish = () => {
+  /* A ZOOM NOT YET LAID OUT IS DROPPED, in one place ([PINCH-PAGE-LEFT], 26 Dec 26 — a Ctrl+scroll and another tab pressed
+     before the notches had settled; two fingers down, and a third on a tab): the stretch comes off and that is all — no zoom
+     written, nothing scrolled, and the page told where its own scroll stood before it (`onLeft`). He comes back to the page
+     as it was before this zoom. Two callers: the page's own word that it was hidden (`drop` on what `wirePinch` returns —
+     a page kept in the background; it comes BEFORE anything measures that page, which while stretched reads every width k
+     times too big), and `finish` where the notches' wait or the lift got there before that word. (A page taken down
+     drops its zoom in the clean-up, with no word of where it stood.) After it, fingers still down find no zoom: their moves
+     stretch and scroll nothing and their lift lays nothing out — so long as the page's `canStart` refuses a new pinch
+     while it is hidden, as the Leave War's does. */
+  const drop = () => {
     const l = live; live = null
     if (!l) return
     unstretch(l)
+    if (l.edge) opts.onLeft?.(l.edge.y0)
+  }
+  const finish = () => {
+    if (!live) return
     const t = opts.target()
+    /* left in the middle of it, and nobody has said so yet: measured off a page no longer drawn the spot under the fingers
+       says nothing, and the scroll meant to bring it back would go to the page he went to (View-only Sched opened at its foot) */
+    if (t && !isDrawn(t)) { drop(); return }
+    const l = live; live = null
+    unstretch(l)
     if (!t) return
-    /* THE PAGE WAS LEFT IN THE MIDDLE OF IT ([PINCH-PAGE-LEFT], 26 Dec 26 — a Ctrl+scroll and another tab pressed before the
-       notches had settled; two fingers down, and a third on a tab): nothing is laid out. Measured off a page no longer drawn
-       the spot under the fingers says nothing, and the scroll meant to bring it back was handed to the page he went to —
-       View-only Sched opened at its foot. He comes back to the page as it was before this zoom. */
-    if (!isDrawn(t)) { if (l.edge) opts.onLeft?.(l.edge.y0); return }
     const z1 = clamp(l.z0 * l.k, l.lo, max)
     if (Math.abs(z1 - l.z0) >= 0.001) opts.apply(z1)
     /* bring the remembered spot back under where the fingers lifted — at a limit too, where the zoom did not change but
@@ -510,9 +527,9 @@ export function wirePinch(opts: PinchOpts): () => void {
   s.addEventListener('gesturestart', gesture as any)
   s.addEventListener('gesturechange', gesture as any)
   opts.wheel?.addEventListener('wheel', onWheel, { passive: false })
-  return () => {
+  const off = () => {
     opts.wheel?.removeEventListener('wheel', onWheel)
-    if (live) { unstretch(live); live = null }
+    if (live) { unstretch(live); live = null }   // (taken down: nobody is left to tell where its page stood — no `onLeft`)
     s.removeEventListener('touchstart', start)
     s.removeEventListener('touchmove', move)
     s.removeEventListener('touchend', end)
@@ -520,4 +537,5 @@ export function wirePinch(opts: PinchOpts): () => void {
     s.removeEventListener('gesturestart', gesture as any)
     s.removeEventListener('gesturechange', gesture as any)
   }
+  return Object.assign(off, { drop })
 }
