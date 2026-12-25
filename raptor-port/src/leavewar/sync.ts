@@ -683,9 +683,10 @@ function postingOutWhy(personId: string, date: string): string | null {
    than one day or one leave, so the words name both. */
 function putBackWhys(items: readonly PutBack[], dated: boolean): (string | null)[] {
   const prot = lockedDates(), went = new Map<string, RequestRec[]>(), dayOf = (it: PutBack) => `${it.personId}|${it.date}`
-  const ask = (it: PutBack) => putBackWhy(it, went.get(dayOf(it)) ?? [], dated, prot)
+  const ask = (it: PutBack, beside = went.get(dayOf(it)) ?? []) => putBackWhy(it, beside, dated, prot)
   const first = items.map(it => {
-    const out = ask(it)
+    /* what stood in its way before the press comes first: a bid the press itself makes is named only where nothing else stops it */
+    const alone = ask(it, []), out = typeof alone === 'string' ? alone : ask(it)
     if (typeof out === 'string') return out
     went.set(dayOf(it), [...(went.get(dayOf(it)) ?? []), out])
     return null
@@ -1137,7 +1138,7 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
     if ([...here, ...reqs].some(o => barsWrite({ ...contrib, id: 'moving' }, o))) return { reason: 'occupied', at: to }
     if (liveRequestsOn(landing, portionOf(contrib.win)).length) return { reason: 'occupied', at: to }
     if (!check) carried.push({
-      personId: it.personId, type: String(row.type), code: notationOf(contrib.code, contrib.win), from: it.date, to, hours: leaveHours(row) || undefined,
+      personId: it.personId, type: String(row.type), code: notationOf(contrib.code, contrib.win), iid: it.iid, from: it.date, to, hours: leaveHours(row) || undefined,
     })
   }
   if (check) return null
@@ -1743,8 +1744,10 @@ export function holidayLineCovered(owed: readonly OwedHolidayLine[], n: { to?: u
    state before and after, never raised by a door); this is where it becomes his line: written through the scheduler
    store's own input command, as a child of the war's, so the decision's Undo takes the line and its Redo puts it back
    (9.3's "taken back" is the follow-up below). */
-/* each man's war-approved leave as it stands — person → "date|notation" → its notation (LL, *LL, LL*). Keyed by the date
-   AND the half (the fixes' M2 — the Opus read's 2, 28 Oct 26): a day may hold two war-approved halves, and keyed by the
+/* each man's war-approved leave as it stands — person → "date|notation|its Input's id" → its notation (LL, *LL, LL*).
+   BY ITS OWN ID (25 Dec 26, the walk's find): two leaves of set hours in one morning have the same notation, so without the
+   id they were one entry here — "Dentist" was refused while "Bank" stood, the day read the same before and after, and he
+   was told nothing. And by the date AND the half (the fixes' M2 — the Opus read's 2, 28 Oct 26): a day may hold two war-approved halves, and keyed by the
    date alone the later Input overwrote the earlier, so the bell read a half that stood all along as "deleted", an
    approval as "bid deleted", or a put-back as nothing. */
 function warLeaveNow(): Map<string, Map<string, string>> {
@@ -1757,7 +1760,7 @@ function warLeaveNow(): Map<string, Map<string, string>> {
     for (const d of inputDates(row)) {
       const c = absencesAt(String(pid), d).find(x => x.id === String(row.iid))
       const n = c ? notationOf(c.code, c.win) : String(row.type)
-      m.set(`${d}|${n}`, n)
+      m.set(`${d}|${n}|${String(row.iid)}`, n)
     }
     out.set(String(pid), m)
   }
