@@ -336,23 +336,25 @@ new id; a refusal by who made it and when. The question is asked of each pair, t
 waiting bid is no answer for the ATT C it is made since, and only the entry coming back, standing beside the other now, may return to that half
 of the day, or to both where its hours cross noon. The newer entry stays and whoever made it is named (D148, D4093, D4510); a newer medical is named
 itself, whoever filed it, and leave no command of this session wrote names nobody. The man named is whoever put leave on those hours; where nobody has, whoever changed it last
-(`leaveWriter`); of a medical, its last writer. His day is read in the war of the squadron he is in that day, stored or on screen, since a change to an input is
-offered to Undo whichever squadron he looks at. Someone else's change to the step's own record is named first, save where a refused bid is one
+(`leaveWriter`); of a medical, its last writer. His day is read in the war of the squadron he is in that day, stored or on screen. Someone else's change to the step's own record is named first, save where a refused bid is one
 of the two. His own later step that holds the entry in the way is undone first; where it can never be undone, the older one is said once and passed
 over. Where another person's entry stands in the way too, that one is said, since his own can still go. Held by the tables
 (`state/undo-leave-table*.test.ts`), by one person's presses alone (`state/undo-leave-own-redo.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
 
-**HIS RULE, NOT YET WHOLE IN THE APP (D2593, 24 Nov 26; D4248): Undo and Redo reach only the squadron in view.** Where this section says that a change to an input is
-offered whichever squadron he looks at, or that a step naming no unit goes in any view, it describes a GAP to close ([UNDO-REFRESH-ANSWERS] 2), never how it should be: no
-fault that needs it is worked on by itself.
-
-**And of the unit in view (multi-squadron batch 1, step 2, 18 Nov 26).** There is still ONE change stream and one
-timeline — never a stack per unit. The next step is chosen among his own entries that touched the unit in view
-(`undo/timeline.ts inUnitView`: an entry whose records name the unit in view — `storage/unitid.ts unitOf` of each
-change's id — or name no unit at all, a roster or an input change), so his Undo on 142's schedule never steps back what
-he did on 149's, and back on 149 that step is still his to undo. A step that touched two units is ONE step, taken from
-either. Redo is chosen the same way. Undo never changes the unit in view: a change to another unit's week is put back
-through the stash, as an off-week one is (`state/undo-wire.ts loadContext`). Pinned by `state/units-switch.test.ts`.
+**Undo and Redo reach only the squadron picked (his D2593, 24 Nov 26; D4248, D4249; whole since chat 596, 25 Dec 26).** There is ONE change
+stream and one timeline, never a list per squadron. A step belongs to the squadron he had PICKED when he made it (`UndoEntry.madeOn`), whatever
+its records name: an input, a sign-in, a right and "+ New squadron" as much as a week or a plan. His Undo or Redo takes only steps of the
+squadron picked now (`undo/timeline.ts inUnitView`), and, for the Leave War and the Tracker, only while that squadron's own is loaded
+(`stampHolds`). One exception: a step whose records name no squadron, made on a squadron he has since left, is his where he is, as the input
+itself is (D2621).
+- **The grey arrow** names the last squadron he changed that he can still pick for that step, in the role in force (`pickHint`): "Pick 149 to
+  undo your last change there.", "Pick 149 to redo what you undid there.", else "Nothing to undo." / "Nothing to redo.". A reason of D350's, or of
+  a step here that can never be taken, is said first.
+- **A step that a later one on another squadron stands on** is refused with "Undo your changes on 149 first." (`waitsOn`, `standsOn`), and its
+  Redo the other way round: the same record; the same right, place or squadron number under a new id; a right on the sign-in or the role it gave;
+  any step on the squadron it added. Within one squadron the newest goes first anyway.
+- "Not saved" stops the Undo that removes a squadron, wherever it is pressed (D4249, D2825).
+- Undo never changes the squadron picked. Held by `state/msq-undo-by-squadron.test.ts` and `state/units-switch.test.ts`.
 
 **An input is ONE record — since the one-rule build (12 Oct 26, `[ALL-AVAIL-AS-MEMBER]`; owner D756, D759 reading 9;
 the plan `superpowers/plans/2026-10-11-one-rule-plan.md` §4.9, §4.11).** An input filed for several people was one
