@@ -77,6 +77,9 @@ Branch `claude/draft-count-handover-360`, pull request 965, the exact count's sw
 7. **A cancelled line is listed as "The day: CX DUE WX, this line"**: it does not say which line, and a press on it goes nowhere. Walker 5, ORDINARY. Not reproduced yet; is it on `main` too?
 8. **A day withdrawn, published again and withdrawn a second time counts 0** for someone who marked the first withdrawal seen. Walker 5. As ruled, not a fault: she never pressed Mark while the second issue was out (D4292, T4).
 9. **Not a finding (D56):** a time put back on the demo week's own rows still reads "1 new": the demo stores "0600", a typed time is "06:00" (`engine/data.ts` alone).
+10. **"To go out" does not scroll with the mouse wheel over its lines**, on the week and the Board, at eight window heights, in fresh Chromium and Edge; 18 waiting, 8 in sight. ORDINARY once about 9 wait. The fit helper, measured; not yet pressed by the host. Cause: `.cw-out .pl-list` (`ui/scheduler/03-week.css` line 485) is its own scroll box inside the window's, and keeps the wheel; with that rule off it scrolled. Older: `main` has the same rule. Picture `D:/raptor-work/595/walks/2026-12-25-release-fit/pics/go-msedge-over-a-line.png`. For him: mend it with this release, recommended.
+11. **View-only Sched's heading has two heights:** a draft day with no saved plan 36.8 on a PC and 59 on a phone, every other day 40.4 and 73 (the plan selector makes it taller, as D3962's drawing has it). ORDINARY where drafts and published days stand together. The 13 Dec claim A15, now measured. The Board's strip is 4.4 shorter on a PC, 2 on a phone, with nothing to publish. D3498 asks for one height whatever the day's state. For him, small.
+12. A plan name of 24 capitals is cut with "…", the full name on its hover: on purpose, RARE. Left.
 
 ## Walks
 
@@ -85,6 +88,10 @@ Walker 2's start in the cloud was refused by the app's auto mode; it walks on th
 ## Reads
 
 080b750432 and ee2b1a3723 together: one fresh, blind Opus (`raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-simple-new-read-opus.md`), the security side with it: no fault on an ordinary day, findings 2 to 5. Astra's two seats owed from 27 Dec.
+
+## Fit, on the PC (a fresh Opus helper, browsers started at 125%, and WebKit 402)
+
+Edit Schedule's heading one height in every state asked for: 69.8 on a PC, 97 on a phone, the same at 1229, 1536 and 2560. Nothing overlaps or runs past the side. The changes window's list of 40 to 45 lines passes at every height from 420 to 1000. Departures: findings 10 to 12. Not reached: "· Today" on another day than Monday, Unpublish's confirm, a look at an older version, a finger's scroll, a real iPhone. Figures and pictures: `D:/raptor-work/595/walks/2026-12-25-release-fit/`.
 
 ## Checks
 
