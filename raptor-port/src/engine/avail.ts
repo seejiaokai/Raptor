@@ -8,13 +8,17 @@ import { isStandalone, scSpare, saExempt, saExemptKind, saFlies, saDeskFlies, CU
 import { dayIso } from './verid'
 import { rosterToday } from './roster'
 import { WARN, restClear, dayEvents, crossDayIfPlaced } from './validate'
+import { scReport } from './reporting'
 import { waveWindows, inpShow, shiftEvHard, seatIntime, scSeatHit, avSeatHit } from './events'
 import { whoArr, rowRef, rowPlaces, XKEY, sentinelSeatOK, SENTINEL_JET_BAR } from './slots'
 import { keyDay, seatRow } from './keys'
 import { isoDayWords } from './weekstash'   // a function, called only at run time, so the import loop is safe
 /* busy windows [s,e] for one person on a day (fly/duty/sim/ground). `standbyFree` leaves out the hours he only stands by
    (standbyRow below, and that standby's desk): he "can be planned for other thing" (owner D2065), so they close no wave to
-   him. Asked by the free-crew strip (availByWave); the Leave War does not ask, and reads them as busy (D2858). */
+   him. Asked by the free-crew strip (availByWave); the Leave War does not ask, and reads them as busy (D2858).
+   It also starts a standby line that FLIES at the earliest of its R, B and START ([STANDBY-FLIES-STRIP-START], the agent's
+   reading, READING D1045): a man in at 15:00 for a 19:00 shift is not free for a wave flying at 17:00. scReport is the reader crew
+   rest and OIL ask; a row only ticked has nothing typed and stays at START. The Leave War's crowd keeps START, as built. */
 export function personBusy(d:any,id:any,standbyFree?:any){
   const out:any[]=[];
   if(isSpecial(id))return out;                                  // sentinel never occupies anyone's time
@@ -38,7 +42,7 @@ export function personBusy(d:any,id:any,standbyFree?:any){
       /* D2046 (15 Nov 26): a sortie with its take-off and no landing typed is busy to its ASSUMED landing (take-off
          plus Logic's flight length), so the crew list agrees with the conflict list; a shift keeps START to END */
       if(to!=null&&ld==null&&!shift)ld=to+VCONF.fltLen;
-      if(to!=null&&ld!=null){if(ld<to)ld+=1440; out.push(shift?[to,ld]:[to-VCONF.step,ld+VCONF.dekit]);}}});});});
+      if(to!=null&&ld!=null){if(ld<to)ld+=1440; out.push(shift?[standbyFree?Math.min(to,scReport(f,to)??to):to,ld]:[to-VCONF.step,ld+VCONF.dekit]);}}});});});
   /* both sim devices count, and a row's pax list counts as much as its p/w seats —
      an AMT box session with 8 aircrew makes all 8 of them busy for that window. */
   /* sim `who` is FREE TEXT since 1C (an "EXT SQN" label), never a person — crew
