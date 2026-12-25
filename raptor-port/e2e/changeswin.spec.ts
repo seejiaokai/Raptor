@@ -322,6 +322,43 @@ test.describe('the changes and ALL AVAIL windows beside the Scheduler Board, by 
     await page.keyboard.press('Shift+Tab')
     expect((await at(page)).where, 'back out of the ALL AVAIL window').toBe('board')
   })
+
+  /* neither was opened from a control of the board, so both come after its last stop, one after the other */
+  test('both opened on the week, then the board over them: Tab from its last stop goes through ALL AVAIL, then the changes window, to its first — and back the same way', async ({ page }) => {
+    await hexEditsThenSaber(page)
+    await page.evaluate(() => {
+      const w = window as any
+      w.DAYS[1].allhands = [{ prog: 'SAFETY BRIEF', str: '08:00', end: '10:00', who: 'allavail' }]
+      w.afterSchedMutate()
+    })
+    await page.click('#histBtn')
+    await page.locator('#eWeek [data-oilsent]').first().click()
+    await page.evaluate(() => (window as any).openScheduler(1))
+    await page.waitForSelector('#sbHist')
+    await expect(page.locator('.chgwin:not([hidden])')).toBeVisible()
+    await expect(page.locator('.availwin:not([hidden])')).toBeVisible()
+    /* which end of the board's own round the keys are on; `go` puts them on its last stop first */
+    const end = (go = false) => page.evaluate(go => {
+      const s = [...document.getElementById('schedBoard')!.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[contenteditable="true"],[contenteditable=""]')]
+        .filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled && !n.closest('[hidden], [inert]') && n.getClientRects().length > 0)
+      if (go) s[s.length - 1]!.focus()
+      return document.activeElement === s[0] ? 'first' : document.activeElement === s[s.length - 1] ? 'last' : 'between'
+    }, go)
+    /* where the keys go, a press at a time, each place named once */
+    const round = async (press: string, until: string) => {
+      const seen: string[] = []
+      for (let i = 0; i < 80 && seen[seen.length - 1] !== until; i++) {
+        await page.keyboard.press(press)
+        const { where } = await at(page), here = where === 'board' ? `board, ${await end()}` : where
+        if (seen[seen.length - 1] !== here) seen.push(here)
+      }
+      return seen
+    }
+    expect(await end(true)).toBe('last')
+    expect(await round('Tab', 'board, first')).toEqual(['avail', 'changes', 'board, first'])
+    await page.locator('.chgwin .win-tab').nth(1).focus()
+    expect(await round('Shift+Tab', 'board, last')).toEqual(['changes', 'avail', 'board, last'])
+  })
 })
 
 /* ANOTHER LIST STARTS AT ITS TOP (the walk of 25 Dec 26, scenario 12): Monday's list scrolled to its foot, then Tuesday's count

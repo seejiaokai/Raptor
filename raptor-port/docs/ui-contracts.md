@@ -1312,7 +1312,7 @@ history).
 
 - **The window** — the ALL AVAIL window's pattern (D167, D38–D41): moved by its six-dot grip, resized by its corner on a
   desktop (380 × 560 to start, top right; no smaller than 280 × 371, so every tab shows one whole change and its foot — on a screen
-  under 591 tall the least is lower, down to 240), the full-width bottom panel on a phone (12px margins, 62% tall — moves, does
+  under 591 tall the least is lower, down to 240, and where it opens under a bar it is never more than the room left there), the full-width bottom panel on a phone (12px margins, 62% tall — moves, does
   not resize, D77); the schedule behind stays usable. Like the ALL AVAIL window it never opens over the board's preview
   bar — an unmoved desktop window whose corner would meet the shown bar sits below it (`[AVAILWIN-PREVIEW-BAR]`, 28 Sep 26;
   §[ALL-AVAIL-WINDOW], "Never over the board's preview bar"). It closes on ✕, a page change, a week change and a sign-in or
@@ -11438,7 +11438,7 @@ window's top-right corner sat on its buttons. So on a desktop, with no box of hi
 shown bar opens BELOW it (8px under), its height capped to the screen; the bar coming or going moves an unmoved window
 to match (`ui/floatwin.ts` `BOARD_BAR` — the `clear` element and a watcher on `#sbWarn`). A window he has dragged or
 resized is his and never moves; a phone keeps its bottom panel. The changes window shares the rule (§The one changes
-window). Pinned: `e2e/availwin.spec.ts` (both windows at 1440×900 and 1440×700, a dragged window left alone, the
+window). Pinned: `e2e/availwin.spec.ts` (both windows at 1440×900, 1440×700 and 1024×600, a dragged window left alone, the
 phone panel); walked `scripts/handpass/sf/sf-a-windows.mjs`.
 
 **It reads the world its chip was drawn in — ALL of it.** The chip says which:

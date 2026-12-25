@@ -29,7 +29,7 @@ import { deletePerson } from '../state/person-delete'
 import { changeLinesFor } from '../state/changelines'
 import { PLANPUCKS, addPlanPuck, addPuckPeople, editPlanPuck, movePlanPuck, movePlanSection, movePuckPerson, removePlanPuck } from '../state/plan'
 import { globalUndo, globalRedo } from '../undo/timeline'
-import { addGrade, getState, grantOil, openDates, setBalanceLock, setBidState, setCell, setPersonGrade, setPostIn, setRequestWords, setTypedBalance } from '../leavewar/state/store'
+import { addGrade, getState, grantOil, openDates, setBalanceLock, setBidState, setCell, setCellRange, setCells, setPersonGrade, setPostIn, setRequestWords, setTypedBalance } from '../leavewar/state/store'
 import { postOut } from '../leavewar/sync'
 import { applyDrop, setDrag } from './drag'
 import { boardMbtn, dayTplMenu, planMenu, switchDraft } from './board'
@@ -225,6 +225,10 @@ const QUIET: Quiet[] = [
   ['a calendar note’s people in another order', 'inputs', inOrder, () => writeInputsBatch(() => movePuckPerson(PLANPUCKS[1]!.id, 0, 1))],
   ['a bid placed for a man by an admin', 'leavewar', () => {}, () => setCell(PID.ranger, iso(3), 'LL')],
   ['a bid’s remarks', 'leavewar', () => setCell(PID.ranger, iso(3), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { remarks: 'Wedding' })],
+  ['a bid’s papers', 'leavewar', () => setCell(PID.ranger, iso(3), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { docIds: ['d1'] })],
+  ['a bid’s till date', 'leavewar', () => setCellRange(PID.ranger, iso(2), iso(4), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { till: true })],
+  ['bids for one man on several days', 'leavewar', () => {}, () => setCellRange(PID.ranger, iso(1), iso(3), 'LL')],
+  ['bids for several men on several days', 'leavewar', () => {}, () => setCells([PID.ranger, PID.hunter].flatMap(personId => [iso(2), iso(3)].map(date => ({ personId, date }))), 'LL')],
   ['a refused bid’s remarks', 'leavewar', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'refused') }, () => setRequestWords(PID.ranger, iso(3), bidOf(), { remarks: 'Wedding' })],
   ['a man’s initials', 'quals', () => {}, () => updatePersonField(PID.ranger, { initials: 'ZZ' })],
   ['his flight', 'quals', () => {}, () => updatePersonField(PID.ranger, { flight: 'Z' })],
