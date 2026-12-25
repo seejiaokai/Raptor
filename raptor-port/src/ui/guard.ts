@@ -674,7 +674,11 @@ function formEl(f: FormAtRisk): HTMLElement | null {
     const sel = TRK_FORM_EL[trackerFormWindow(f.count) ?? '']
     return sel ? document.querySelector<HTMLElement>(sel) : null
   }
-  return document.querySelector<HTMLElement>(f.row.sel)
+  const el = document.querySelector<HTMLElement>(f.row.sel)
+  /* THE LINE THAT NAMES A FORM IS PART OF IT (the walk of 25 Dec 26, his D3413 142 A): a row of Admin's lists, whose name line stands over the boxes
+     opened in it, and a part of Admin → Data with its heading. Brought back by the boxes alone, the name stood behind what is pinned at the top,
+     and nothing on the screen said whose they were */
+  return el?.closest<HTMLElement>('.acc-row, .adm-part') ?? el
 }
 /* the heading the form shows on the page — a window's title (its own label), the input dialog's, a Tracker window's. Not a
    Leave War sheet's: its label is for a screen reader and mostly not on screen, so a sheet is named by its head

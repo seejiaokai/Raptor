@@ -23,6 +23,7 @@ import { $, app, doing, escape, goLeaveWar, guardTeardown, OPEN, openAddForm, pr
 import { fileFor } from '../test-support/msq-guard-drops-kit'
 import { PID, withThird } from '../test-support/msq-world'
 import { setInpView, setPage } from '../state/view'
+import { pickDate } from './datecal-testkit'
 import { INPEDIT, setInpEdit } from './pops'
 
 withThird()
@@ -402,4 +403,69 @@ describe('a question card gives its safe answer the keys and scrolls nothing (D1
     expect(cards.filter(c => /\bautoFocus\b/.test(c)).map(c => c.slice(0, 120))).toEqual([])
     expect(cards.filter(c => !/className="abtn primary"/.test(c)).map(c => c.slice(0, 120))).toEqual([])
   })
+})
+
+/* WHOSE ROW IT IS COMES BACK WITH IT (the walk of 25 Dec 26; D3413 142 A): a form opened inside a row of Admin's lists stands under that row's own
+   name line, and only the boxes were named as the form. They came back just under what is pinned, the name behind it: nothing on the screen
+   said whose row it was. "Add a person" and "+ New squadron" are whole rows of their own */
+describe('row 1, a row opened on Admin (D3413, 142 A): the row 200 above the screen, its boxes 50 under its name line, the top bar pinned 56 high', () => {
+  /** another choice of a list than the one that stands */
+  const another = async (sel: string) => {
+    const list = $(sel) as HTMLSelectElement
+    await typeIn(sel, [...list.options].find(o => !o.disabled && o.value !== list.value)!.value)
+  }
+  const ROWS: [string, string, string, () => Promise<void>][] = [
+    ['a man’s row on Users', 'userrow', '#accEdName, #accGiveName', () => another('#accEdRole, #accGiveRole')],
+    ['a request’s Give access', 'giveaccess', '#apvCs', async () => { await typeIn('#apvCs', 'Zed') }],
+    ['a squadron’s row on Squadrons', 'sqnmove', '#sqPlaceName', async () => { await typeIn('#sqPlaceName', 'North field') }],
+    ['a place’s row on Squadrons', 'placeedit', '#plName', () => another('#plTz')],
+  ]
+  it.each(ROWS)('%s: the row’s own top, its name with it, to just under the bar', async (_name, id, last, second) => {
+    await app('hunter'); await OPEN[id]!.open()
+    await second()
+    const form = $(last)!.closest('.acc-edit') as HTMLElement, row = form.closest('.acc-row') as HTMLElement
+    expect(!!row && row !== form && !!row.querySelector('.acc-name, .acc-main'), 'the premise: the boxes stand inside a row that names itself').toBe(true)
+    await press($('#logout'), 'the top bar’s Logout')
+    const m = measured([bar(), { el: row, top: -200, bottom: 100 }, { el: form, top: -150, bottom: 90 }, ...[...form.querySelectorAll('*')].map(el => ({ el, top: -120, bottom: -90 }))])
+    await keep()
+    expect(form.contains(document.activeElement), 'the keys are in the form').toBe(true)
+    expect(m.page, 'the row’s top to 66, not the boxes’').toEqual([-266])
+  })
+  it.each([['Old clutter', 'clearold', 'admWipe'], ['Edit history', 'clearlog', 'admLog']])('Admin → Data’s "%s": its heading comes with it', async (words, id, idp) => {
+    await app('hunter'); await OPEN[id]!.open()
+    pickDate($(`#${idp}Date`)!, '2026-07-06'); await settle()
+    const form = $(`#${idp}Form`) as HTMLElement, head = [...document.querySelectorAll('#admData .adm-sub')].find(h => h.textContent === words)!
+    const part = head.parentElement as HTMLElement
+    await press($('#logout'), 'the top bar’s Logout')
+    const m = measured([bar(), { el: part, top: -200, bottom: 100 }, { el: head, top: -200, bottom: -180 }, { el: form, top: -170, bottom: 90 },
+      ...[...form.querySelectorAll('*')].map(el => ({ el, top: -120, bottom: -90 }))])
+    await keep()
+    expect(document.activeElement, 'the keys are on its Period').toBe($(`#${idp}Mode`))
+    expect(m.page, 'the heading’s top to 66, not the boxes’').toEqual([-266])
+    expect([part.contains(form), part.querySelectorAll('.adm-sub').length], 'the two stand in a part of their own').toEqual([true, 1])
+  })
+  it('a row longer than the room there is: the box he typed in last wins over the name', async () => {
+    await app('hunter'); await OPEN.userrow!.open()
+    await another('#accEdRole, #accGiveRole')
+    const last = $('#accEdRole, #accGiveRole') as HTMLElement, form = last.closest('.acc-edit') as HTMLElement, row = form.closest('.acc-row') as HTMLElement
+    await press($('#logout'), 'the top bar’s Logout')
+    const m = measured([bar(), { el: row, top: -900, bottom: 300 }, { el: form, top: -850, bottom: 290 }, { el: last, top: -120, bottom: -90 }])
+    await keep()
+    expect(document.activeElement).toBe(last)
+    expect(m.page, 'the box’s own top to 66').toEqual([-186])
+  })
+})
+
+/* A FORM WITH NOTHING TO TYPE IN: "Every Monday" is buttons and dates alone, so no box was found, the keys were left where they were and a choice
+   scrolled away was not brought back (the same walk). Its first box is its first row of choices, at the choice that is lit */
+it('row 5, "Every Monday" (D3413, 142 A): Night and a last date picked, Night scrolled off above: brought back, the keys on it', async () => {
+  await app('hunter'); await OPEN.everywd!.open()
+  await press(tid('every-cls-night'), 'Night'); await press(tid('every-until-date'), 'A date')
+  await press(tid('win-every-x'), 'the cross')
+  const night = tid('every-cls-night')!, win = tid('win-every')!, body = night.closest('.win-body') as HTMLElement
+  const m = measured([bar(), { el: win, top: 96, bottom: 656, css: { position: 'fixed' } },
+    { el: body, top: 150, bottom: 550, css: { overflowY: 'auto' }, scroll: { all: 1200, shown: 400, at: 200 } }, { el: night, top: 90, bottom: 120 }])
+  await keep()
+  expect(document.activeElement).toBe(night)
+  expect([m.page, m.at(body)], '200 + (90 − 160)').toEqual([[], 130])
 })
