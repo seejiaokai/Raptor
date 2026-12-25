@@ -342,7 +342,8 @@ offered to Undo whichever squadron he looks at. On a day of a squadron he may no
 in the words he reads when nothing has happened there: the refusal tells nothing of that Leave War, nor who pressed in it (D2243, D2252, D2381). What
 stands on a day he may see is said first. A bid the step leaves standing where it is does not come back, so it is no reason to refuse. Someone else's change to the step's own record is named first, save where a refused bid is one
 of the two. His own later step that holds the entry in the way is undone first; where it can never be undone, the older one is said once and passed
-over. Where another person's entry stands in the way too, that one is said, since his own can still go.
+over. Where another person's entry stands in the way too, that one is said, since his own can still go. Held by the tables
+(`state/undo-leave-table*.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
 
 **And of the unit in view (multi-squadron batch 1, step 2, 18 Nov 26).** There is still ONE change stream and one
 timeline — never a stack per unit. The next step is chosen among his own entries that touched the unit in view
