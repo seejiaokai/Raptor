@@ -1,3 +1,6 @@
+thinking=high   commit 512fef71cd1640c43f447363121ed72b76798505
+
+===== 00b-look-week.txt =====
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
   typed "15:00" in ff:3.2.0.br; it reads "15:00"
@@ -22,6 +25,8 @@
 4 AVAILABLE ALL DAY · 41 [41 drawn]
 5 AVAILABLE ALL DAY · 46 [46 drawn]
 6 AVAILABLE ALL DAY · 46 [46 drawn]
+
+===== 01-basic-desk.txt =====
 == 01-basic desktop ==
 app date Mon Jul 13 2026 09:00:03 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave AVALON: 3.2
@@ -71,6 +76,8 @@ PASS d4-b2100 — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc
 PASS d1-reload — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
 tally: 13 pass, 0 fail
 page errors: none
+
+===== 01-basic-phone.txt =====
 == 01-basic phone ==
 app date Mon Jul 13 2026 09:00:05 GMT+0800 (GMT+08:00) 26.5
   + Wave AVALON: 3.2
@@ -120,6 +127,8 @@ PASS p4-b2100 — want {"Vandal":"1+2","Havoc":"1+2"} got {"Vandal":"1+2","Havoc
 PASS p1-reload — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Havoc":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
 tally: 13 pass, 0 fail
 page errors: none
+
+===== 02-flies-cx-desk.txt =====
 app date Mon Jul 13 2026 09:00:03 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -153,6 +162,8 @@ PASS d6-undo-same — the whole strip reads as before the wave went
 PASS d6-wave-redo — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
 tally: 12 pass, 0 fail
 page errors: none
+
+===== 02-flies-cx-phone.txt =====
 app date Mon Jul 13 2026 09:00:05 GMT+0800 (GMT+08:00) 26.5
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -186,6 +197,8 @@ PASS p6-undo-same — the whole strip reads as before the wave went
 PASS p6-wave-redo — want {"Vandal":"ALL","Havoc":"ALL"} got {"Vandal":"ALL","Havoc":"ALL"}; 1ST WAVE AM–13:45 · 31 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–END · 24 CAN FLY [3 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
 tally: 12 pass, 0 fail
 page errors: none
+
+===== 03-sc-bb-desk.txt =====
 app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave SC: 3.2
 SC rows:
@@ -230,6 +243,8 @@ PASS d8-bb-cleared — want {"Vandal":"1+2"} got {"Vandal":"1+2"}; 1ST WAVE · N
 PASS d8-both-cleared — want {"Vandal":"ALL"} got {"Vandal":"ALL"}; 1ST WAVE · NIGHT AM–09:45 · 38 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
 tally: 6 pass, 0 fail
 page errors: none
+
+===== 03-sc-bb-phone.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
   + Wave SC: 3.2
 SC rows:
@@ -274,6 +289,8 @@ PASS p8-bb-cleared — want {"Vandal":"1+2"} got {"Vandal":"1+2"}; 1ST WAVE · N
 PASS p8-both-cleared — want {"Vandal":"ALL"} got {"Vandal":"ALL"}; 1ST WAVE · NIGHT AM–09:45 · 38 CAN FLY [17 drawn] | 2ND WAVE 09:45–13:45 · 31 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 13:45–19:00 · 24 CAN FLY [3 drawn] | 4TH WAVE · NIGHT 19:00–END · 44 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 21 [21 drawn]
 tally: 6 pass, 0 fail
 page errors: none
+
+===== 04-retitle-fri-desk.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
 lines at first cs=VL rl=(13:45) br=(14:25) to=16:45 ld=18:10 / cs=RU rl=(13:45) br=(14:25) to=16:45 ld=18:10
   title Night wave
@@ -304,6 +321,8 @@ PASS d10-b2330 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM�
 PASS d10-b0030 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–15:00 · 40 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [2 drawn] | AVAILABLE ALL DAY · 40 [40 drawn]
 tally: 5 pass, 0 fail
 page errors: none
+
+===== 04-retitle-fri-phone.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
 lines at first cs=VL rl=(13:45) br=(14:25) to=16:45 ld=18:10 / cs=RU rl=(13:45) br=(14:25) to=16:45 ld=18:10
   title Night wave
@@ -334,6 +353,8 @@ PASS p10-b2330 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM�
 PASS p10-b0030 — want {"Vandal":"2"} got {"Vandal":"2"}; 1ST WAVE · NIGHT AM–15:00 · 40 CAN FLY [0 drawn] | 2ND WAVE 15:00–END · 42 CAN FLY [2 drawn] | AVAILABLE ALL DAY · 40 [40 drawn]
 tally: 5 pass, 0 fail
 page errors: none
+
+===== 05-plans-desk.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -360,6 +381,8 @@ PASS d11-reload-planA — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Hav
 PASS d11-same — both whole strips the same after the reload
 tally: 7 pass, 0 fail
 page errors: none
+
+===== 05-plans-phone.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -386,6 +409,8 @@ PASS p11-reload-planA — want {"Vandal":"1","Havoc":"1"} got {"Vandal":"1","Hav
 PASS p11-same — both whole strips the same after the reload
 tally: 7 pass, 0 fail
 page errors: none
+
+===== 06-publish-desk.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -410,6 +435,8 @@ PASS d12-view-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 1
 PASS d12-member-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 15:00 19:00 07:00 L Vandal IP MAIN ✓ FLIES MAIN ✓ FLIES L Havoc IP SPARE ✓ FLIES SPARE ✓ FLIES"; strips on the page 0
 tally: 8 pass, 0 fail
 page errors: none
+
+===== 06-publish-phone.txt =====
 app date Mon Jul 13 2026 09:00:03 GMT+0800 (GMT+08:00) 26.5
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -434,6 +461,8 @@ PASS p12-view-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 1
 PASS p12-member-after-al1 — wanted B 15:00 and FLIES; the line reads "AV NIGHT 15:00 19:00 07:00 L Vandal IP MAIN ✓ FLIES MAIN ✓ FLIES L Havoc IP SPARE ✓ FLIES SPARE ✓ FLIES"; strips on the page 0
 tally: 8 pass, 0 fail
 page errors: none
+
+===== 07-week-fold-desk.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -468,6 +497,8 @@ PASS d13-b1200-week-folded — the week now folded: ⠿ AVAILABLE CREW 19 ALL DA
   pressed the strip heading, to open it
 tally: 17 pass, 0 fail
 page errors: none
+
+===== 07-week-fold-phone.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -502,6 +533,8 @@ PASS p13-b1200-week-folded — the week now folded: ⠿ AVAILABLE CREW 19 ALL DA
   pressed the strip heading, to open it
 tally: 17 pass, 0 fail
 page errors: none
+
+===== 08-break-desk.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave AVALON: 3.2
   + Wave BB: 3.3
@@ -550,6 +583,8 @@ PASS d14-15 — AVALON B 12:00: want {"Vandal":"none","Havoc":"none","Piston":"n
 PASS d14-16 — Havoc dragged off onto the column headings: want {"Vandal":"none","Havoc":"ALL","Piston":"none"} got {"Vandal":"none","Havoc":"ALL","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B12:00 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
 tally: 16 pass, 0 fail
 page errors: none
+
+===== 08-break-phone.txt =====
 app date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00) 26.5
   + Wave AVALON: 3.2
   + Wave BB: 3.3
@@ -587,6 +622,8 @@ PASS p14-12 — another week and back: want {"Vandal":"none","Havoc":"none","Pis
 NOT DONE p14-drag — a finger drag cannot be made in this WebKit; done in Chrome as a phone (t14)
 tally: 12 pass, 0 fail
 page errors: none
+
+===== 08-break-touch.txt =====
 app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave AVALON: 3.2
   + Wave BB: 3.3
@@ -635,8 +672,12 @@ PASS t14-15 — AVALON B 12:00: want {"Vandal":"none","Havoc":"none","Piston":"n
 PASS t14-16 — Havoc dragged off onto the column headings: want {"Vandal":"none","Havoc":"ALL","Piston":"none"} got {"Vandal":"none","Havoc":"ALL","Piston":"none"}; rows Vandal IP 3.2.0.0 SPARE R B12:00 16:00-18:30 flies; Piston IP 3.3.0.0 MAIN R B07:00 15:00-18:00 flies; 1ST WAVE AM–13:45 · 29 CAN FLY [10 drawn] | 2ND WAVE · NIGHT 13:45–15:00 · 29 CAN FLY [10 drawn] | 3RD WAVE · NIGHT 15:00–16:00 · 31 CAN FLY [12 drawn] | 4TH WAVE · NIGHT 16:00–END · 31 CAN FLY [12 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
 tally: 16 pass, 0 fail
 page errors: none
+
+===== 09-extra-member.txt =====
 the menu reads Signed in as Saber · Member ; Edit Schedule shown: false
 page errors: none
+
+===== 10-further-desk.txt =====
 app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 159.0.8154.112
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
@@ -654,6 +695,8 @@ NOTED dx-start-missing: Vandal 1+2, Relay 1+2; 1ST WAVE AM–13:45 · 31 CAN FLY
 PASS d1x-times-back — want {"Vandal":"1","Relay":"1"} got {"Vandal":"1","Relay":"1"}; 1ST WAVE AM–13:45 · 31 CAN FLY [12 drawn] | 2ND WAVE · NIGHT 13:45–19:00 · 22 CAN FLY [3 drawn] | 3RD WAVE · NIGHT 19:00–END · 42 CAN FLY [23 drawn] | AVAILABLE ALL DAY · 19 [19 drawn]
 tally: 3 pass, 0 fail
 page errors: none
+
+===== 10-further-phone.txt =====
 app date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00) 26.5
   + Wave AVALON: 3.2
   Vandal in seat 3.2.0.0.p
