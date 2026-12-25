@@ -1,6 +1,6 @@
 // A pretend PC for the ask gate's tests ([ASK-GATE], his D4568, D4573): a project folder, the gate's store, a chat's log and
 // its helpers' logs, all in one throwaway folder. Nothing here reads or writes the real ones.
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, appendFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,25 +17,18 @@ export function world() {
   put(`${w.app}/.claude/decisions-full/here.md`, '| D9001 | 25 Dec 26 | *"put the kettle on before the brief"* | **A row this folder alone holds, not committed yet: the kettle goes on before every brief.** | a page |\n')
   put(`${w.app}/.claude/rules/decisions/here.md`, '# Here\n\n## The kettle\n- The kettle goes on before every brief [D9001].\n- Once the kettle is built, build the teapot [D9001].\n')
   put(`${w.app}/OUTSTANDING.md`, '# Outstanding\n\n**His order, as it stands:**\n- **First:** the checker.\n- **Then:** the multi-squadron build.\n\n**Schedule**\n- a line of the list\n\n### [KETTLE-JOB] The kettle and its brief — OPEN\n\nPut the kettle on.\n')
-  put(`${w.home}/list-app.json`, JSON.stringify({ at: NOW - MIN, branches: 925, dead: ['D4343'], units: JSON.parse(fixture('list.json')) }))
+  // D4343 stands in some branch's archive with his same words: not in force
+  const units = JSON.parse(fixture('list.json')), gone = units.filter((u) => u.kind === 'ruling' && u.id === 'D4343').map((u) => u.body.replace('| **', '| **— REPLACED.** **'))
+  put(`${w.home}/list-app.json`, JSON.stringify({ at: NOW - MIN, branches: 194, deadRows: { D4343: gone }, units }))
   const log = `${w.projects}/p/${SESSION}.jsonl`
   put(log, '')
   const stamp = (ago) => new Date(w.now - ago * MIN).toISOString()
   /** a line of the chat's log; his own typed line unless told otherwise */
   w.log = (entry, ago = 5) => appendFileSync(log, JSON.stringify({ timestamp: stamp(ago), sessionId: SESSION, ...entry }) + '\n')
   w.he = (text, ago) => w.log({ type: 'user', origin: { kind: 'human' }, message: { role: 'user', content: text } }, ago)
-  w.uses = (name, input, ago) => w.log({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name, input }] } }, ago)
-  /** a helper of this chat: its own log, with its first message and, once given, its report */
-  w.helper = (id, first, { type = 'general-purpose', report, session = SESSION } = {}) => {
-    const p = `${w.projects}/p/${session}/subagents/agent-${id}`
-    put(`${p}.meta.json`, JSON.stringify({ agentType: type }))
-    put(`${p}.jsonl`, JSON.stringify({ type: 'user', timestamp: stamp(4), message: { role: 'user', content: first } }) + '\n')
-    if (report) w.back(id, report)
-  }
-  w.back = (id, message) => appendFileSync(`${w.projects}/p/${SESSION}/subagents/agent-${id}.jsonl`, JSON.stringify({ type: 'assistant', timestamp: stamp(1), message: { content: [{ type: 'tool_use', name: 'SubagentHandback', input: { message } }] } }) + '\n')
-  w.where = { home: w.home, projects: w.projects, get now() { return w.now }, session: SESSION, cwd: w.app, wait: 0, refresh: false }
+  w.where = { home: w.home, projects: w.projects, get now() { return w.now }, session: SESSION, cwd: w.app, refresh: false }
   w.input = (tool_name, tool_input, more = {}) => ({ hook_event_name: 'PreToolUse', session_id: SESSION, transcript_path: log, cwd: w.app, tool_name, tool_input, ...more })
-  w.lanes = () => { try { return readFileSync(`${w.home}/log.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) } catch { return [] } }
+  w.lanes = () => { try { return readdirSync(w.home).filter((n) => /^log-/.test(n)).flatMap((n) => readFileSync(`${w.home}/${n}`, 'utf8').trim().split('\n').map((l) => JSON.parse(l))) } catch { return [] } }
   w.end = () => rmSync(dir, { recursive: true, force: true })
   return w
 }

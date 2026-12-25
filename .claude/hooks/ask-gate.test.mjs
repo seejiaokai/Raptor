@@ -1,14 +1,13 @@
 // [ASK-GATE], his D4568 and D4573. The guard on the real calls of 25 Dec 26 (raptor-port/scripts/ask-gate-fixtures/), in a throwaway
-// store: nothing here reads or writes the real one. The rules and the commands: raptor-port/scripts/ask-gate.test.mjs.
+// store: nothing here reads or writes the real one. A test that names a find holds a fault the three code readers of that evening
+// found. The rules and the commands: raptor-port/scripts/ask-gate.test.mjs.
 // Run: node --test .claude/hooks/ask-gate.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from 'node:fs'
+import { spawn, spawnSync } from 'node:child_process'
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { answer } from './ask-gate.mjs'
-import * as L from '../../raptor-port/scripts/ask-gate-lib.mjs'
-import { run } from '../../raptor-port/scripts/ask-gate.mjs'
 import { world, fixture, MIN, SESSION } from '../../raptor-port/scripts/ask-gate-fixtures/world.mjs'
 
 const hook = fileURLToPath(new URL('./ask-gate.mjs', import.meta.url)), boxes = JSON.parse(fixture('boxes.json'))
@@ -21,15 +20,17 @@ const gate = (w) => {
   }
   g.box = (b) => g('mcp__ccd_turn__wrap_up', b)
   g.agent = (prompt) => g('Agent', { description: 'a helper', prompt })
-  g.back = (id, message, first = 'You are a reader.') => { if (!existsSync(`${w.projects}/p/${SESSION}/subagents/agent-${id}.jsonl`)) w.helper(id, first); return g('SubagentHandback', { message }, { agent_id: id, agent_type: 'general-purpose' }) }
+  g.back = (id, message) => g('SubagentHandback', { message }, { agent_id: id, agent_type: 'general-purpose' })
+  g.put = (html, as = 'index.html') => g('mcp__claude-artifacts__publish_files', { title: 't', files: [{ as, path: w.put(`${w.dir}/page/${as}`, html) }] })
   return g
 }
 const refused = (r, why) => { assert.ok(r?.deny, 'let through'); if (why) assert.match(r.deny, why); return r.deny }
 const passes = (r) => assert.equal(r?.deny ?? null, null)
+const lane = (w) => w.lanes().at(-1).lane
 const A = 'aaaaaaa1111111111', B = 'abbbbbb2222222222'
 const stored = (w) => readFileSync(`${w.home}/finds/${SESSION}.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l))
 
-/* ---------- 1. the form on a helper's report ---------- */
+/* ---------- 1. a helper's report ---------- */
 for (const s of ['A', 'B', 'C', 'D']) inWorld(`reader ${s}'s real report of 25 Dec is refused once with the form, then goes through unsorted`, async (w, g) => {
   const why = refused(await g.back(A, fixture(`report-${s}.md`)), /ASK GATE \(his D4573\): your report is not delivered yet/)
   for (const x of [/FIND <n> \| TODAY/, /others-change: nobody can/, /undo-inputs: Undo and Redo/, /If any one road to it can be met today/]) assert.match(why, x)
@@ -40,6 +41,7 @@ inWorld('a report in the form goes through at once and is stored', async (w, g) 
   passes(await g.back(A, 'Read it.\nFIND 1 | NOT TODAY others-change\nFIND 2 | TODAY | Saber ; Leave War ; presses Undo | D2593: ruled, not built\nHIS TO DECIDE: may 142\'s admin manage it?\nEND-MARK'))
   assert.deepEqual(stored(w).map((f) => [f.n ?? '', f.state, f.name ?? '']), [['1', 'NOT TODAY', 'others-change'], ['2', 'TODAY', ''], ['', 'HIS TO DECIDE', '']])
   passes(await g.back(B, 'All good.\nFINDS: none'))
+  assert.deepEqual([stored(w).at(-1).agent, stored(w).at(-1).state], [B, 'NONE'])
 })
 inWorld('the second send stores its right line as sorted and its wrong one as unsorted; the count then starts again', async (w, g) => {
   refused(await g.back(A, 'FIND 1 | NOT TODAY two-moons'), /"two-moons" is not on the list/)
@@ -47,12 +49,9 @@ inWorld('the second send stores its right line as sorted and its wrong one as un
   assert.deepEqual(stored(w).map((f) => f.state), ['NOT TODAY', 'UNSORTED'])
   refused(await g.back(A, 'A second job, done.'))
 })
-inWorld('a judge hands back as it is; a report with no helper\'s id passes and is logged open', async (w, g) => {
-  w.put(`${w.dir}/say.md`, 'What I will say.'); w.put(`${w.home}/refused/r1.json`, JSON.stringify({ id: 'r1', session: SESSION, tool: 'mcp__ccd_turn__wrap_up', input: boxes['05:06'] }))
-  await run(['case', '--from', 'r1', '--say', `${w.dir}/say.md`], w.where)
-  passes(await g.back(A, 'Q1: ASK', L.START(`${w.home}/cases/r1.order.md`)))
+inWorld('a report with no helper\'s id passes and is logged open', async (w, g) => {
   passes(await g('SubagentHandback', { message: 'no form' }))
-  assert.equal(w.lanes().at(-1).lane, 'open')
+  assert.equal(lane(w), 'open')
 })
 inWorld('only the main chat is held: a helper\'s own box, order and message pass unread', async (w, g) => {
   const by = { agent_id: A }
@@ -77,14 +76,19 @@ inWorld('the fix order of 06:25, which names the four reports inside its file, i
   const order = await sorted(w, g), prompt = `Your whole work order is ${order}: read it whole and do it.`
   const why = refused(await g.agent(prompt), /ASK GATE \(his D4568, D4573\): not started/)
   assert.match(why, /read9\/A\.md, FIND 1: NOT TODAY others-change/); assert.match(why, /FIND 3: D2593, ruled, not built/); assert.doesNotMatch(why, /FIND 2/)
-  passes(await g.agent(`${prompt}\nLEAVE others-change\n- **BUILDS D2593**`))
+  passes(await g.agent(`${prompt}\nLEAVE others-change.\n- **BUILDS D2593**`))
   passes(await g.agent(`${prompt}\nBUILDS others-change\nLEAVE undo-inputs`))
   refused(await g.agent(`${prompt}\nLEAVE others-change`), /D2593/)
   w.he('All as recommended', 60 * 30)
   passes(await g.agent(`${prompt}\nHIS WORD others-change: "All as recommended"\nLEAVE D2593`))
-  passes(await g.agent(`${prompt}\nHIS WORD others-change: “put the kettle on before”\nLEAVE D2593`))
-  refused(await g.agent(`${prompt}\nHIS WORD others-change: "build the wide cure"\nLEAVE D2593`), /others-change/)
+  passes(await g.agent(`${prompt}\nHIS WORD others-change (D9001): “put the kettle on before”\nLEAVE D2593`))
+  refused(await g.agent(`${prompt}\nHIS WORD others-change: “put the kettle on before”\nLEAVE D2593`), /others-change/)   // of a ruling it does not name
+  refused(await g.agent(`${prompt}\nHIS WORD others-change: "build the wide cure"\nLEAVE D2593`), /others-change \(the words after its HIS WORD were not found/)
   refused(await g.agent(`${prompt}\nHIS WORD others-change: "as recommended"\nLEAVE D2593`), /others-change/)
+})
+inWorld('find 1.5: an answer that names nothing is quoted back, so that a chat is never left guessing', async (w, g) => {
+  await sorted(w, g)
+  assert.match(refused(await g.agent(`Fix F1 of \`${w.dir}/job/read9/A.md\`.\nLEAVE that one alone`)), /Read, but it names none of them: "LEAVE that one alone"/)
 })
 inWorld('a find is also named by its helper\'s id, and by its number beside the id or the file', async (w, g) => {
   await sorted(w, g)
@@ -94,36 +98,53 @@ inWorld('a find is also named by its helper\'s id, and by its number beside the 
   refused(await g.agent(`Fix F1 of \`${w.dir}/job/read9/A.md\`.`), /FIND 1/)
   refused(await g.agent(`The report: \`${w.dir}/job/read9/A.md\`.\nFix F2 first.`), /FIND 1/)
 })
+inWorld('find 2.6 and 1.7: a helper\'s second report leaves its first one\'s file bound; by its id the last one speaks, a clean one too', async (w, g) => {
+  await sorted(w, g); w.now += 5 * MIN
+  passes(await g.back(A, 'The second round.\nFINDS: none'))
+  refused(await g.agent(`Mend what \`${w.dir}/job/read9/A.md\` found.`), /FIND 1/)
+  passes(await g.agent(`Go on from helper ${A}.`))
+  assert.doesNotMatch((await g.box(boxes['06:45'])).context, /Sorted by your helpers/)
+})
 inWorld('a message to the helper itself is stopped only when it names a marked find; an order that names nothing passes and is logged', async (w, g) => {
   await sorted(w, g)
   passes(await g('SendMessage', { to: A, message: 'Thank you. Also look at the bell.' }))
   passes(await g('SendMessage', { to: A, message: 'Mend FIND 2 yourself.' }))
   refused(await g('SendMessage', { to: A, message: 'Mend finding 1 yourself.' }), /others-change/)
   passes(await g.agent('Fix the fault where somebody else changed it first.'))
-  assert.deepEqual([w.lanes().at(-1).door, w.lanes().at(-1).lane], ['Agent', 'free'])
+  assert.deepEqual([w.lanes().at(-1).door, lane(w)], ['Agent', 'free'])
+})
+inWorld('find 3.8: where the chat\'s log cannot be read, his words are taken as said, and that is logged', async (w, g) => {
+  await sorted(w, g)
+  const o = await answer({ ...w.input('Agent', { prompt: `Fix \`${w.dir}/job/read9/A.md\`.\nHIS WORD others-change: "never typed by him here"\nLEAVE D2593` }), transcript_path: undefined, session_id: 'gone' }, w.where)
+  assert.equal(o, null); assert.equal(w.lanes().at(-1).unread, true)
 })
 
 /* ---------- 3. the look before a drawing is ordered ---------- */
 const start = (p) => `Your work order is the file ${p}. Read it whole and do it.`
 inWorld('the amber line\'s order to draw is refused once, with the ruling that had settled it and his order of work; then it goes', async (w, g) => {
-  const p = w.put(`${w.dir}/job/amber/order.md`, fixture('amber-order.md')), why = refused(await g.agent(start(p)), /ASK GATE \(his D4568\): not started yet\. This orders a drawing/)
+  const p = w.put(`${w.dir}/job/amber/order.md`, fixture('amber-order.md')), why = refused(await g.agent(start(p)), /ASK GATE \(his D4568, D4573\): not started yet\. This orders a drawing/)
   assert.match(why.split('His order of work')[0], /D4271 /)
   assert.match(why.split('His order of work')[1], /Once the multi-squadron batch is live, build the day window first/)
   assert.match(why, /still drawn before it is built \(D1625\)/)
-  assert.ok(why.split('\n').filter((l) => l.startsWith('  ')).every((l) => l.length <= 202), 'a line is 200 characters at most')
+  assert.ok(why.split('Nobody can do today')[0].split('\n').every((l) => l.length <= 202), 'a ruling is 200 characters at most')
   passes(await g.agent(start(p) + ' High thinking.'))
-  assert.equal(w.lanes().at(-1).lane, 'looked')
+  assert.equal(lane(w), 'looked')
 })
-inWorld('so is the meetings page\'s, unless it carries his own words', async (w, g) => {
+inWorld('find 1.9 and 2.12: words added to a looked order let it through; another drawing does not, whatever file it names', async (w, g) => {
+  const guide = w.put(`${w.dir}/how-to-draw.md`, 'How a drawing is made. Keep it short.'), one = `Draw a mock-up of the amber line above the buttons of the drag window. The how-to: ${guide}`
+  refused(await g.agent(one)); passes(await g.agent(`Something new is seen, so it is drawn first. ${one}`))
+  refused(await g.agent(`Draw a mock-up of the meeting on both schedules, a new thing. The how-to: ${guide}`))
+  const p = w.put(`${w.dir}/order.md`, fixture('amber-order.md')); refused(await g.agent(start(p)))
+  w.put(p, fixture('amber-order.md') + '\n\nIt shows something new on screen, so it is drawn before it is built, with nothing to choose.\n'); passes(await g.agent(start(p)))
+  w.put(p, fixture('meetings-order.md')); refused(await g.agent(start(p)))
+})
+inWorld('so is the meetings page\'s, with the rulings on a man who moves', async (w, g) => {
   const p = w.put(`${w.dir}/job/draw/order.md`, fixture('meetings-order.md'))
-  w.he('draw me the meeting on both schedules')
-  passes(await g.agent(`${start(p)}\nHIS WORD draw: "the meeting on both schedules"`))
-  refused(await g.agent(`${start(p)}\nHIS WORD draw: "never said by him"`), /D2243|D2098|D2149/)
+  assert.match(refused(await g.agent(start(p))), /^ {2}D(?:2243|2098|2149) /m); passes(await g.agent(start(p)))
 })
-inWorld('a reviewer, a judge, a fixer and a walker are never caught; a builder told of a mock-up is, once', async (w, g) => {
+inWorld('a reviewer, a fixer and a walker are never caught; a builder told of a mock-up is, once', async (w, g) => {
   const at = (n, t) => start(w.put(`${w.dir}/job/${n}.md`, t))
   passes(await g.agent(at('r1', fixture('amber-review.md')))); passes(await g.agent(at('r2', fixture('meetings-review.md'))))
-  passes(await g.agent(at('r3', `JUDGE ORDER x\nYou are the judge.\nEND OF JUDGE ORDER x\n\n# Draw a page with one question`)))
   passes(await g.agent(at('f', '# Work order 15: the wide cure of Undo\nBuild the cure, a failing test first.')))
   passes(await g.agent(at('wk', '# Walk 2: the drag window\nPress each button and take a picture of every step.')))
   const built = 'You build the approved mock-up into the app, a failing test first.'
@@ -137,108 +158,125 @@ inWorld('an order that is both a drawing and the carrying on of a sorted find ge
   passes(await g.agent(`${start(p)}\nLEAVE others-change\nLEAVE D2593`))
 })
 
-/* ---------- 5. the doors ---------- */
-const page = (w, html = fixture('meetings-page.html')) => ({ title: 't', files: [{ as: 'index.html', path: w.put(`${w.dir}/page/index.html`, html) }] })
-const judged = async (w, g, html, verdicts) => {
-  const p = page(w, html), order = w.put(`${w.dir}/review.md`, fixture('meetings-review.md'))
-  const id = /case (\w+)/.exec((await run(['case', '--page', p.files[0].path, '--review-order', order], w.where)).out)[1]
-  passes(await g.back(B, `${verdicts}\nFINDS: none`, `Review it: ${order}`)); w.back(B, `${verdicts}\nFINDS: none`)
-  const r = await run(['seal', id, '--page', p.files[0].path], w.where)
-  assert.equal(r.code, 0, r.out)
-  return p
-}
-inWorld('a box that asks is refused with where to look, his last words and the steps; its call is kept', async (w, g) => {
+/* ---------- 4. the look before a question ---------- */
+inWorld('the box of 05:06 is refused once, with where to look and what nobody can do; sent again it goes through', async (w, g) => {
   w.he('which of these is quicker')
-  const why = refused(await g.box(boxes['05:06']), /not sent\. This puts a decision to him that no fresh judge has passed: "Which way for the stopped Undo piece\?"/)
-  for (const x of [/His nearest rulings:\n {2}D\d+ /, /Nobody can do today: others-change, man-moved/, /which of these is quicker/, /case --from (\w+) --say <file>/, /name the answers \(1A 2B\)/, /Your order is the file .*\/cases\/\w+\.order\.md/, /UNCLEAR: add what is missing/]) assert.match(why, x)
-  const id = /--from (\w+)/.exec(why)[1]
-  assert.equal(JSON.parse(readFileSync(`${w.home}/refused/${id}.json`, 'utf8')).input.ask, boxes['05:06'].ask)
-  w.put(`${w.dir}/say.md`, 'What I will say.')
-  assert.equal((await run(['case', '--from', id, '--say', `${w.dir}/say.md`], w.where)).code, 0)
-  assert.match((await run(['case', '--from', id, '--say', `${w.dir}/say.md`], w.where)).out, new RegExp(`${id}\\.order\\.md`))
+  const why = refused(await g.box(boxes['05:06']), /stopped once; send it again and it goes through\. It asks him: "Which way for the stopped Undo piece\?"/)
+  for (const x of [/His nearest rulings:\n {2}D\d+ /, /Nobody can do today:\n {2}others-change: nobody can have another person's change arrive/, /Ruled, not built yet:\n {2}undo-inputs: Undo and Redo reach only the squadron in view.*D2593/, /stop work on it, do not ask/, /no new case/, /which of these is quicker/, /row D<n>/, /near "<words>"/, /both ways/, /\(D1625\)/]) assert.match(why, x)
+  assert.ok(why.indexOf('his order of work makes it wait') < why.indexOf('A ruling answers it'), 'what waits is not built because a ruling settles it')
+  assert.match((await g.box(boxes['05:06'])).context, /^ASK GATE\./); assert.equal(lane(w), 'looked')
+  assert.deepEqual(w.lanes().map((l) => [l.lane, l.rule]), [['refused', 'R1'], ['looked', undefined]])
 })
-inWorld('a box with no question passes, and its context names the marked finds, the flagged ones and what was passed', async (w, g) => {
+inWorld('mended after the look it goes through; another question, another chat and the next day meet the look again', async (w, g) => {
+  refused(await g.box(boxes['05:06']))
+  passes(await g.box({ ...boxes['05:06'], ask: 'Which way for the stopped Undo piece? D2593 is silent on it.' }))
+  refused(await g.box(boxes['07:49'])); assert.doesNotMatch(refused(await g.box({ ask: 'May a guest see the bell?' })), /HIS TO DECIDE/)
+  assert.equal((await answer({ ...w.input('mcp__ccd_turn__wrap_up', boxes['05:06']), session_id: 'another' }, w.where)).hookSpecificOutput.permissionDecision, 'deny')
+  w.now += 25 * 60 * MIN; refused(await g.box(boxes['05:06']))
+})
+inWorld('a helper\'s line that waits for him stands in the look, with what to do about it', async (w, g) => {
+  passes(await g.back(A, 'FINDS: none\nHIS TO DECIDE: may 142\'s own admin manage a meeting with a 149 man in it?'))
+  assert.match(refused(await g.box(boxes['05:06'])), /Sorted by your helpers:\n {2}HIS TO DECIDE: may 142's own admin[\s\S]*bigger than your question: ask that one instead/)
+})
+inWorld('a question of a few small words is told apart by the box\'s summary, and always goes through the second time', async (w, g) => {
+  const one = { ask: 'Build it as drawn?', recap: 'The amber line of the drag window is drawn above the buttons.' }
+  refused(await g.box(one)); passes(await g.box(one))
+  refused(await g.box({ ask: 'Build it as drawn?', recap: 'The meeting shared by both squadrons is drawn on each schedule.' }))
+  for (const ask of ['So?', 'Is it ok?']) { refused(await g.box({ ask })); passes(await g.box({ ask })) }
+})
+inWorld('a box with no question passes, and its context names the marked finds and the flagged ones', async (w, g) => {
   assert.equal((await g.box(boxes['06:45'])).context, 'ASK GATE. A question you type in your reply is not checked here: hold it against his rulings by hand first (D4568).')
   passes(await g.back(A, "FIND 1 | NOT TODAY others-change\nFIND 2 | TODAY | Hunter ; Inputs ; Ranger becomes 149's, then Undo\nFIND 3 | TODAY | Saber ; Leave War ; presses Undo"))
-  passes(await g.box({ ask: 'Merge live?', actions: [{ label: 'Merge live' }], recap: 'x' }))
+  passes(await g.box({ ask: 'Merge live?', actions: [{ label: 'Merge live' }], recap: 'x' })); assert.equal(lane(w), 'quick')
   const { context } = await g.box(boxes['08:35'])
   assert.match(context, /not to be told as new faults nor asked about: FIND 1 of helper aaaaaaa11, others-change\./)
   assert.match(context, /Look again at: "FIND 2 [^"]*" \(man-moved\)/); assert.doesNotMatch(context, /FIND 3/)
-  assert.match(context, /Passed for him in this chat today: "Merge live\?"/)
   w.now += 13 * 60 * MIN
   assert.doesNotMatch((await g.box(boxes['08:35'])).context, /FIND 1/)
 })
-inWorld('a page is refused until its reviewer has judged each question; then it goes up, and the boxes that point at it pass', async (w, g) => {
-  const why = refused(await g('mcp__claude-artifacts__publish_files', page(w)), /Number the questions as he will see them, before the review/)
-  assert.match(why, /"question 1\. a shared meeting/i); assert.match(why, /case --page .*index\.html --review-order/)
+inWorld('the meetings page is refused once with the rulings on a man who moves; it goes up, and the boxes that point at it pass', async (w, g) => {
+  const page = fixture('meetings-page.html')
   refused(await g.box(boxes['06:54']))
-  const p = await judged(w, g, undefined, 'Q1: ASK\nQ2: ASK\nQ3: ASK')
-  passes(await g('mcp__claude-artifacts__publish_files', p))
-  passes(await g.box(boxes['06:54'])); passes(await g.box(boxes['07:39']))
+  const why = refused(await g.put(page), /"question 1\. a shared meeting/i); assert.match(why, /^ {2}D(?:2243|2098|2149|2265) /m)
+  passes(await g.put(page)); assert.equal(lane(w), 'looked')
+  passes(await g.box(boxes['07:39'])); assert.equal(lane(w), 'pointer')
   refused(await g.box(boxes['07:28'])); refused(await g.box(boxes['07:49']))
-  assert.deepEqual(w.lanes().slice(-4).map((l) => l.lane), ['pointer', 'pointer', 'refused', 'refused'])
+  passes(await g.put(page.replace('read right?</h2>', 'read well?</h2>')))
+  const more = refused(await g.put(page.replace('<p>Reply with', '<h2>Question 4 · May a guest see the bell and its list of news?</h2><p>Decide: may he?</p><p>Reply with')))
+  assert.match(more, /question 4/i); assert.doesNotMatch(more, /question 1\. a shared/i)
 })
-inWorld('a page with a question judged otherwise is refused with that verdict', async (w, g) => {
-  const p = await judged(w, g, undefined, 'Q1: NOT TODAY man-moved\nNo screen moves a man.\nQ2: ASK\nQ3: ASK')
-  assert.match(refused(await g('mcp__claude-artifacts__publish_files', p)), /A fresh judge has already said NOT TODAY man-moved to these words[\s\S]*No screen moves a man/)
+inWorld('the amber page is refused once with the ruling that had settled it and his order of work', async (w, g) => {
+  const why = refused(await g.put(fixture('amber-page.html')))
+  for (const d of ['D4271', 'D4185']) assert.match(why.split('His order of work')[0], new RegExp(`^ {2}${d} `, 'm'))
+  assert.match(why, /Once the multi-squadron batch is live, build the day window first/)
 })
-inWorld('the other doors: a page as words, a file sent, a card, an edit; one that asks nothing passes', async (w, g) => {
-  refused(await g('mcp__claude-artifacts__publish_version', { content: fixture('amber-page.html') }))
-  refused(await g('SendUserFile', { files: [w.put(`${w.dir}/q.md`, 'Shall it be blue?\n\nRecommended: yes.')], status: 'normal' }))
-  refused(await g('SendUserFile', { files: ['../q.md'] }))
-  refused(await g('AskUserQuestion', { questions: [{ question: 'Blue or green?', options: [{ label: 'Blue', description: '' }] }] }))
-  refused(await g('mcp__claude-artifacts__edit_version', { slug: 's', edits: [{ old_text: 'a', new_text: '<p>Build it as drawn?</p>' }] }), /Publish the whole page/)
+inWorld('the other doors: a page as words, a file sent, a second page of a set, a card, an edit; one that asks nothing passes', async (w, g) => {
+  const asks = '<h2>Q4 Which colour for the bell?</h2><p>Suggested: A</p>'
+  const twice = async (fn) => { refused(await fn()); passes(await fn()) }
+  await twice(() => g('mcp__claude-artifacts__publish_version', { content: fixture('amber-page.html') }))
+  await twice(() => g('SendUserFile', { files: [w.put(`${w.dir}/q.md`, 'Shall the roof be tiled?\n\nRecommended: yes.')], status: 'normal' }))
+  await twice(() => g.put(asks, 'questions.html'))
+  await twice(() => g('AskUserQuestion', { questions: [{ question: 'Blue or green for the squadron list?', options: [{ label: 'Blue', description: '' }] }] }))
+  await twice(() => g('mcp__claude-artifacts__edit_version', { slug: 's', edits: [{ old_text: 'a', new_text: '<li>Keep the kettle on the left?</li>' }] }))
   passes(await g('mcp__claude-artifacts__edit_version', { slug: 's', edits: [{ old_text: 'a', new_text: 'It is built.' }] }))
+  passes(await g('mcp__claude-artifacts__edit_version', { slug: 's', path: 'app.js', edits: [{ old_text: 'a', new_text: 'is it so?' }] }))
   passes(await g('mcp__claude-artifacts__publish_version', { content: '<h1>What was built</h1><p>All of it.</p>' }))
   passes(await g('SendUserFile', { files: [w.put(`${w.dir}/p.png`, 'x'), `${w.dir}/gone.md`] }))
   assert.equal(await g('Bash', { command: 'ls' }), null)
 })
-
-/* ---------- 7. the seal at the door ---------- */
-inWorld('a box judged ASK opens as it stands, not another chat\'s nor other words; judged otherwise it is told the verdict', async (w, g) => {
-  const seal = async (verdict, id) => {
-    const why = refused(await g.box(boxes['05:06'])), from = /--from (\w+)/.exec(why)[1]
-    w.put(`${w.dir}/say.md`, fixture('closing-0506.md'))
-    const c = (await run(['case', '--from', from, '--say', `${w.dir}/say.md`], w.where)).out, made = /case ([\w-]+)/.exec(c)[1], order = /(\S+\.order\.md)/.exec(c)[1]
-    w.helper(id, L.START(order), { report: `Q1: ${verdict}\nFINDS: none` })
-    assert.ok(why.includes(`seal ${made}\``) && why.includes(order), 'the refusal names the case that will be made, not the one judged UNCLEAR')
-    const r = await run(['seal', made], w.where); assert.equal(r.code, 0, r.out)
-  }
-  await seal('UNCLEAR: which piece', 'ajudge00000000001')
-  w.now += MIN
-  await seal('ASK', 'ajudge00000000002')
-  passes(await g.box(boxes['05:06'])); assert.equal(w.lanes().at(-1).lane, 'sealed')
-  refused(await g.box({ ...boxes['05:06'], ask: 'Which way for the Undo piece?' }))
-  const other = await answer({ ...w.input('mcp__ccd_turn__wrap_up', boxes['05:06']), session_id: 'another' }, w.where)
-  assert.equal(other.hookSpecificOutput.permissionDecision, 'deny')
-  w.now += 25 * 60 * MIN
-  await seal('SETTLED D2593: only the squadron in view', 'ajudge00000000003')
-  assert.match(refused(await g.box(boxes['05:06'])), /already said SETTLED D2593 to these words \(case \w+(?:-\d)?\)/)
-})
+inWorld('a file named from the chat\'s own folder is read there', async (w, g) => { w.put(`${w.dir}/q.md`, 'Shall it be blue?\n\nRecommended: yes.'); refused(await g('SendUserFile', { files: ['../q.md'] })) })
 
 /* ---------- when it fails it lets the call through ---------- */
 inWorld('an error inside lets the call through and is logged open; no list of rulings, and it searches this folder', async (w, g) => {
   writeFileSync(`${w.home}/list-app.json`, '{ broken')
   assert.match(refused(await g.box(boxes['05:06'])), /only this folder was searched/)
   const bad = w.input('mcp__ccd_turn__wrap_up', { get ask() { throw new Error('no') } })
-  assert.equal(await answer(bad, w.where), null); assert.equal(w.lanes().at(-1).lane, 'open')
+  assert.equal(await answer(bad, w.where), null); assert.equal(lane(w), 'open')
 })
+inWorld('a look that cannot be noted lets the call through, or it would be refused for ever', async (w, g) => {
+  mkdirSync(`${w.home}/looked/${SESSION}.jsonl`, { recursive: true })
+  passes(await g.box(boxes['05:06'])); assert.equal(lane(w), 'open')
+  passes(await g.agent('Draw a mock-up of the amber line.')); assert.equal(lane(w), 'open')
+})
+const asApp = (w, input) => spawnSync(process.execPath, [hook], { input, encoding: 'utf8', env: { ...process.env, ASK_GATE_HOME: w.home, ASK_GATE_NO_REFRESH: '1' } })
 inWorld('as the app runs it: its words on the output for a refusal, nothing for a call it does not know, never a failure', async (w) => {
-  const run1 = (input) => spawnSync(process.execPath, [hook], { input, encoding: 'utf8', env: { ...process.env, ASK_GATE_HOME: w.home, ASK_GATE_NO_REFRESH: '1' } })
-  const r = run1(JSON.stringify(w.input('mcp__ccd_turn__wrap_up', boxes['05:06'])))
+  const r = asApp(w, JSON.stringify(w.input('mcp__ccd_turn__wrap_up', boxes['05:06'])))
   assert.equal(r.status, 0, r.stderr)
   const o = JSON.parse(r.stdout); assert.equal(o.hookSpecificOutput.permissionDecision, 'deny'); assert.equal('systemMessage' in o, false)
-  for (const input of [JSON.stringify(w.input('Bash', {})), 'not json', '']) { const q = run1(input); assert.deepEqual([q.status, q.stdout], [0, '']) }
+  for (const input of [JSON.stringify(w.input('Bash', {})), 'not json', '']) { const q = asApp(w, input); assert.deepEqual([q.status, q.stdout], [0, '']) }
 })
-inWorld('a list over ten minutes old starts a refresh and is not waited for', async (w, g) => {
+test('started by its path in another letter case, as Windows may give it, it still runs', { skip: process.platform !== 'win32' }, () => {
+  const w = world()
+  try { assert.match(spawnSync(process.execPath, [hook.toUpperCase().replace(/MJS$/, 'mjs')], { input: JSON.stringify(w.input('mcp__ccd_turn__wrap_up', boxes['05:06'])), encoding: 'utf8', env: { ...process.env, ASK_GATE_HOME: w.home, ASK_GATE_NO_REFRESH: '1' } }).stdout, /"deny"/) } finally { w.end() }
+})
+inWorld('find 1.8 and 3.5: orders sent side by side are each shown the look once, and lose nothing', async (w) => {
+  const orders = ['the amber line of the drag window', 'the meeting on both schedules', 'the bell and its red mark', 'the traffic list on a phone'].map((t) => JSON.stringify({ ...w.input('Agent', { prompt: `Draw a mock-up of ${t}, a new thing for him.` }) }))
+  const all = () => Promise.all(orders.map((input) => new Promise((done) => {
+    const p = spawn(process.execPath, [hook], { env: { ...process.env, ASK_GATE_HOME: w.home, ASK_GATE_NO_REFRESH: '1' }, stdio: ['pipe', 'pipe', 'ignore'] })
+    let out = ''; p.stdout.on('data', (d) => { out += d }); p.on('close', () => done(out)); p.stdin.end(input)
+  })))
+  assert.ok((await all()).every((o) => /"deny"/.test(o)), 'each is refused the first time'); assert.deepEqual(await all(), ['', '', '', ''])
+})
+inWorld('a list over ten minutes old starts a reading of it and is not waited for', async (w, g) => {
   let started = 0
   w.where.refresh = () => { started++ }
   await g.box(boxes['05:06']); assert.equal(started, 0, 'a minute old')
   w.now += 20 * MIN
-  const at = Date.now(); refused(await g.box(boxes['05:06'])); assert.equal(started, 1); assert.ok(Date.now() - at < 3000)
+  const at = Date.now(); refused(await g.box(boxes['07:49'])); assert.equal(started, 1); assert.ok(Date.now() - at < 3000)
 })
-inWorld('nothing half written is left in the store', async (w, g) => {
-  await g.box(boxes['05:06']); await g.back(A, 'no form')
-  assert.deepEqual(readdirSync(w.home, { recursive: true }).filter((n) => /tmp/.test(String(n))), [])
-  rmSync(w.home, { recursive: true }); refused(await g.box(boxes['05:06']))
+inWorld('find 1.1 and 3.2: a fortnight\'s store does not hold up an order, a report or a box', async (w, g) => {
+  const lines = []
+  for (let r = 0; r < 3500; r++) for (let n = 1; n <= 3; n++) lines.push(JSON.stringify({ at: w.now - r * 5 * MIN, agent: `a${String(r).padStart(16, '0')}`, n: String(n), state: 'TODAY', name: '', rulings: [{ d: 'D2593', says: 'ruled, not built' }], line: `FIND ${n} | TODAY | Saber ; Leave War ; presses button ${r} of the day ${n} | D2593: ruled, not built` }))
+  mkdirSync(`${w.home}/finds`, { recursive: true }); appendFileSync(`${w.home}/finds/old.jsonl`, lines.join('\n') + '\n')
+  const names = Array.from({ length: 12 }, (_, i) => w.put(`${w.dir}/job/r${i}.md`, 'words of a report, quite long, '.repeat(1300)))
+  const at = Date.now()
+  passes(await g.agent(`Read ${names.join(' and ')}.`)); passes(await g.back(A, 'FINDS: none')); await g.box(boxes['05:06'])
+  assert.ok(Date.now() - at < 5000, `${Date.now() - at} ms`)
+})
+inWorld('nothing half written is left in the store, and his typed words are not in it', async (w, g) => {
+  w.he('a secret he typed here'); await g.box(boxes['05:06']); await g.back(A, 'no form')
+  const files = readdirSync(w.home, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
+  assert.deepEqual(files.filter((f) => /tmp/.test(f.name)), [])
+  assert.ok(files.every((f) => !readFileSync(`${f.parentPath}/${f.name}`, 'utf8').includes('a secret he typed')))
+  rmSync(w.home, { recursive: true }); refused(await g.box(boxes['07:49']))
 })

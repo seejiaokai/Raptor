@@ -1228,11 +1228,10 @@ function fileMapGaps() {
    stands only on another branch says "(on `<branch>`)", and loses those words once this folder's backlog holds it. */
 function todayListGaps() {
   const md = readNow(TODAY), fails = []
-  if (!md) return readBase(TODAY) ? [`${TODAY} is gone — every helper is handed it and every question is judged by it; restore it from the base (git show <base>:${TODAY})`] : []
+  if (!md) return readBase(TODAY) ? [`${TODAY} is gone — every helper is handed it and every question is held against it; restore it from the base (git show <base>:${TODAY})`] : []
   const list = readList(md), lines = [...list.cannot, ...list.ruled], bad = why => fails.push(`${TODAY}: ${why}`)
   if (!lines.length) bad('no line of it could be read — its two parts are tables under "## Part 1" and "## Part 2", each name in backticks')
-  const rows = md.replace(/\r/g, '').split(/\n(?=## )/).filter(p => /^## (?:Part [12]|The test)/.test(p)).flatMap(p => p.split('\n').filter(l => l.startsWith('|')).slice(2))
-  for (const l of rows) if (!/^\|\s*`[a-z][a-z0-9-]*`\s*\|/.test(l)) bad(`a line it cannot read: "${l.slice(0, 80)}" — it opens with its name in backticks, small letters and hyphens`)
+  for (const why of list.bad) bad(why)   // a line it cannot read, a name twice, a cell too few, a table outside its three
   const open = new Set([...readNow(LIVE).matchAll(/^### \[([A-Z0-9-]+)\](?!.*— (?:DONE|CLOSED)\b)/gm)].map(m => m[1]))
   for (const x of lines) {
     if (!list.tests.some(t => t.name === x.name)) bad(`\`${x.name}\` has no test — a line is written only with a test that fails when the thing becomes possible, or is built`)

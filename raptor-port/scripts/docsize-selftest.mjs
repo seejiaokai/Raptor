@@ -461,6 +461,9 @@ scenario('…a test title that is gone fails', true, withToday({ tests: ['| `man
 scenario('…an "Ends when" that is no open item fails', true, withToday({ line: '| `man-moved` | move a man | no screen does it | `moveman` | [OLD] |' }), { mustSay: 'ends with [OLD], which is no open item' })
 scenario('…an item said to stand on another branch that this backlog holds fails', true, withToday({ ruled: '| `undo-inputs` | Undo reaches one squadron | it reaches both | [BRAVO] 2 (on `claude/x`) |' }), { mustSay: 'take the "(on …)" mark off [BRAVO]' })
 scenario('…a line the check cannot read fails', true, withToday({ line: '| man-moved | move a man | no screen does it | `moveman` | [CHARLIE] |', tests: ['| `undo-inputs` | `src/held.test.ts` | `here` |'] }), { mustSay: 'a line it cannot read' })
+scenario('…a name that stands twice, the second untrue, fails', true, withToday({ line: '| `man-moved` | move a man | no screen does it | `moveman` | [CHARLIE] |\n| `man-moved` | press Undo | none | `undo` | [CHARLIE] |' }), { mustSay: '`man-moved` stands twice' })
+scenario('…a line that lost a cell fails', true, withToday({ line: '| `man-moved` | move a man | no screen does it | [CHARLIE] |' }), { mustSay: '4 cells, not 5' })
+scenario('…a second line set in by a space is read, and wants its test', true, withToday({ line: '| `man-moved` | move a man | no screen does it | `moveman` | [CHARLIE] |\n | `two-moons` | see two | none | `moon` | [CHARLIE] |' }), { mustSay: '`two-moons` has no test' })
 scenario('…with no row in the project guide\'s map it fails', true, withToday({ map: 'nothing' }), { mustSay: 'no row in raptor-port/CLAUDE.md' })
 scenario('…the list gone though the base had it fails', true, c => { withToday()(c); c.commit('the list'); c.listed = c.git('rev-parse', 'HEAD').trim(); rmSync(join(c.dir, TODAY)) }, { mustSay: TODAY + ' is gone', base: c => c.listed })
 /* the two blind reads' cases (4 Dec 26): what counts as the item NAMING the ruling */

@@ -106,7 +106,7 @@ jobs:
       - name: The rules loader's tests
         run: node --test raptor-port/scripts/astra-rules.test.mjs
       # The ask gate's own tests ([ASK-GATE], his D4568, D4573, 25 Dec 26): the guard that refuses a question he has already
-      # settled, and what it is judged by. It fails open, so one that no longer refused anything would show nowhere else;
+      # settled once, with his ruling, and the search behind it. It fails open, so one that no longer refused anything would show nowhere else;
       # throwaway folders only, no network, no packages (a few seconds each).
       - name: The ask gate's rules and commands' tests
         run: node --test raptor-port/scripts/ask-gate.test.mjs
