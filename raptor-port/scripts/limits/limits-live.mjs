@@ -988,18 +988,29 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     await pause(tableBeat)
     alive()
   }
-  // Anything but a whole list says nothing of the name, and ends the run. A making also asks of every list whether what is
-  // on record stands there (`rule`, makeTables): the list is read again until it does. `before` is the reading just before.
-  let stands=()=>true
+  // Those of these things on record that are absent: their list, just read, lacks them, and so did every reading of it in
+  // the last 15 seconds or more. So two in a row at least: one alone may be a slip of Microsoft's. For both runs.
+  const lacking=new Map()
+  const absent=(ids,seen)=>ids.filter(id=>{
+    if(seen.all.includes(id)) lacking.delete(id)
+    else if(!lacking.has(id)) lacking.set(id,seen.since)
+    return seen.since-(lacking.get(id)??seen.since)>=tableBeat
+  })
+  // Each run has its rule of what a list must show before it goes on from it (`rule`): until then it is read again.
+  let stands
   const rule=ok=>{stands=ok}
-  async function find(step) {
-    for(let before;;) {
+  async function reading(step) {
+    for(;;) {
       const seen=await glance(step)
-      need(seen.state!=='not known','FORM','A')
-      if(stands(step,seen,before)) return seen
+      if(seen.state==='not known'||stands(step,seen)) return seen
       await rest()
-      before=seen
     }
+  }
+  // Anything but a whole list says nothing of the name, and ends the run.
+  async function find(step) {
+    const seen=await reading(step)
+    need(seen.state!=='not known','FORM','A')
+    return seen
   }
   // Reads until what is waited for is seen, or 10 minutes after `from`.
   async function until(ok,step,from) {
@@ -1095,7 +1106,7 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     }
     return {reply,word:status===undefined?'lost':answerOf(absentAt===undefined?'delete':n,status,code)}
   }
-  return {at,hold,keep,move,say,register,removed,glance,find,rule,rest,until,there,record,strange,sayOpen,owed,tell,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
+  return {at,hold,keep,move,say,register,removed,glance,absent,reading,find,rule,rest,until,there,record,strange,sayOpen,owed,tell,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
 }
 // Section 3 of the design.
 async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
@@ -1166,20 +1177,22 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
   }
   // D4542. The one rule of every list that a making reads and goes on from: each thing on record that belongs on it stands
   // there under its name by its own id, alone. A list may be a little behind, so what it lacks is looked for until 10
-  // minutes after its sending, and is gone only then, and only if the reading just before lacked it too: one alone may be
-  // a slip of Microsoft's. The step whose answer is just in (`fresh`) is waited for below.
+  // minutes after its sending, and is gone only then, if it is absent (tableBench). The step whose answer is just in
+  // (`fresh`) is waited for below.
   let fresh
-  bench.rule(({kind,table=null},seen,before)=>list.every(x=>{
-    const {n}=x
-    if(x.kind!==kind||x.table!==table||n===fresh||!at(n).ids.length) return true
-    const ids=seen.of(x.name)
-    if(ids.length) single(n,ids)
-    else if(before&&!before.of(x.name).length&&seen.since-momentOf(at(n).sentAt)>=tableWait) {
-      say('gone',{step:n})
-      throw halted('TABLE_MISMATCH')
-    }
-    return ids.length>0
-  }))
+  bench.rule(({kind,table=null},seen)=>{
+    const those=list.filter(x=>x.kind===kind&&x.table===table&&x.n!==fresh&&at(x.n).ids.length)
+    const absent=bench.absent(those.flatMap(({n})=>at(n).ids),seen)
+    return those.every(({n,name})=>{
+      const ids=seen.of(name)
+      if(ids.length) single(n,ids)
+      else if(at(n).ids.every(id=>absent.includes(id))&&seen.since-momentOf(at(n).sentAt)>=tableWait) {
+        say('gone',{step:n})
+        throw halted('TABLE_MISMATCH')
+      }
+      return ids.length>0
+    })
+  })
   // What a step names and so builds on, looked at just before: the table of a column or a link, and with it every other of
   // ours, and the folder. Without its table a column or a link cannot even be looked for.
   async function grounds({n,table}) {
@@ -1288,6 +1301,11 @@ async function removeTables({store},bench) {
   need(!madeKinds(store).some(kind=>['role','flow','app'].includes(kind)),'REMOVAL_NOT_READY','A')
   await bench.signedIn(destination,admin)
   bench.register()
+  // Each thing on record under the name that is looked for is there, or absent. A slip is neither.
+  bench.rule(({n},seen)=>{
+    const {ids}=at(n),absent=bench.absent(ids,seen)
+    return ids.every(id=>seen.all.includes(id)||absent.includes(id))
+  })
   // D4542. More things under a name than can be ours, with a sending open: nobody can say which is ours, so none goes.
   const crowded=(n,seen)=>{
     if(at(n).open&&bench.strange(n,seen.ids)) throw halted('TARGET')
@@ -1329,7 +1347,7 @@ async function removeTables({store},bench) {
       const {word,reply}=await bench.send({n,id})
       if(['refused','busy'].includes(word)) {
         // Gone all the same: the list decides.
-        const now=await bench.glance(step)
+        const now=await bench.reading(step)
         if(now.state!=='not known'&&!now.all.includes(id)) continue
         if(word==='refused') {
           say('delete refused',{step:n,status:reply.status,code:codeOf(reply.code)})

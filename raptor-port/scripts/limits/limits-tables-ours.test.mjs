@@ -4,7 +4,7 @@
 // readers of the counting (chat 592): S1 in O14, S1b, S1c and F1b in O15, S1a in O7, S2 in O16, S3 in O17. Those of the two
 // readers of that mend: security SM1 in O20, SM2 in O22, SM4 in O23; Fable's A in O21. The last Fable's: F1 and F2 in O24,
 // F3 in O25. Those of Astra's first seat: 1 in O26 and O27, 2 in O28, 3 in O29, 4 in O30, 5 in O31. Those of the reader of
-// that cure: 1 in O32, 2 in O33, 3 in O29, O33 and O34, 4 in O35.
+// that cure: 1 in O32, 2 in O33, 3 in O29, O33 and O34, 4 in O35, and for a removal in O36 and O37.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {isDeepStrictEqual} from 'node:util'
@@ -889,4 +889,90 @@ test('O35 a thing on record that one reading lacks, long after its sending, is l
     return value.slice(0,1)
   }}})
   assert.deepEqual([x.said,x.sent.length,hit],[done,26,true])
+})
+// One reading alone lacks what is on record, though it stands there. `k` counts a removal's lists; `lacks` says of number k
+// and of those that follow whether each lacks all that is ours, or how it fails.
+async function slipping(m,how,k,...lacks) {
+  const lists=Object.values(listOf),ours=new Set(m.journal.stages.flatMap(y=>y.ids)),lacked=[]
+  let count=0
+  const x=await m.run('remove',{at:{step:how,read(name,{value}) {
+    if(!lists.includes(name)) return
+    const said=lacks[++count-k]
+    if(said!==true) return said||undefined
+    const rest=value.filter(y=>!ours.has(y.publisherid??y.solutionid??y.MetadataId))
+    if(rest.length===value.length) return
+    lacked.push(name)
+    return rest
+  }}})
+  return {x,lacked,count}
+}
+const gives=m=>[m.stage(1).ids,m.ledger.map(x=>[x.name,x.removed]),m.journal.closed!==null,live(m).filter(x=>['publisher','solution','table'].includes(x.kind)).map(x=>x.name)]
+test('O36 a removal: one reading that lacks what is on record changes nothing, wherever it comes: at the first look, after a delete, at the last look',async()=>{
+  // The name tag, the folder and a table, each lacking once at the last look: before, the first ended DONE with it still there.
+  for(const [list,nth] of [['publisherList',2],['solutionList',2],['tableList',4],['publisherList',1],['solutionList',1],['tableList',1]]) {
+    const m=standing(new Microsoft(),upTo(8))
+    let n=0
+    const x=await m.run('remove',{at:{read(name,{value}) {if(name===list&&++n===nth) return value.slice(0,1)}}})
+    assert.deepEqual([x.said,x.told,x.sent,m.waits>0],[done,[],order,true],list+' '+nth)
+    assert.deepEqual([live(m).length,m.ledger.every(y=>y.removed),m.journal.closed!==null],[0,true,true],list+' '+nth)
+  }
+  // At any reading of a removal of any kind he sees, reads and gets just what he would have.
+  const whole=()=>standing(new Microsoft(),upTo(8)),byHand=()=>{
+    const m=whole()
+    m.things.find(y=>y.name==='talon_day').until=m.now
+    return m
+  }
+  const byName=async()=>{
+    const m=new Microsoft()
+    await m.run('make',{at:only(4,{lost:true})})
+    return m
+  }
+  for(const [why,start,how] of [['plain',whole],['26',()=>standing(new Microsoft({form:'single'}),upTo(26))],['each delete slow',whole,()=>({late:40000})],['refused',whole,n=>n===2?{status:400,code:no}:undefined],
+    ['busy',whole,n=>n===3?{status:400,code:busy}:undefined],['refused, and gone all the same',whole,n=>n===2?{status:400,code:no,make:true}:undefined],['lost',whole,n=>n===5?{lost:true}:undefined],['one cleared by hand',byHand],['by its name alone',byName]]) {
+    const good=await start(),one=await slipping(good,how,0)
+    let met=0
+    for(let k=1;k<=one.count;k++) {
+      const m=await start(),y=await slipping(m,how,k,true)
+      assert.deepEqual([y.x.said,y.x.told,y.x.sent,...gives(m)],[one.x.said,one.x.told,one.x.sent,...gives(good)],why+', reading '+k)
+      met+=y.lacked.length
+    }
+    assert.ok(met>=(why==='by its name alone'?4:9),why+' '+met)
+  }
+})
+test('O37 a removal calls a thing of ours absent only when two readings in a row, 15 seconds apart, lack it: only then its row is marked and the word is said; a second that shows it goes on, one that is not known is FORM',async()=>{
+  // Cleared by hand: nothing is on file of it before the second reading.
+  for(const [n,list] of [[1,'publisherList'],[2,'solutionList'],[3,'tableList']]) {
+    const m=standing(new Microsoft(),upTo(n)),{name}=m.step(n),row=()=>m.ledger.find(x=>x.name===name),at=[]
+    m.things.find(x=>x.name===name).until=m.now
+    const x=await m.run('remove',{at:{read(key) {
+      if(key!==list||row().removed) return
+      at.push(Date.now())
+      const words=m.w.store.entries('looks').flat().filter(y=>y.stage==='remove').length
+      assert.deepEqual([row().removed,words],[undefined,0],'nothing on file yet, reading '+at.length)
+    }}})
+    assert.deepEqual([x.said,x.told,row().removed],[done,['on record, and not there '+n],true],name)
+    assert.ok(at.length>1&&at[1]-at[0]>=15000,name+': two, 15 seconds apart')
+  }
+  // The second one fails: nothing is said, nothing is marked, and the word again ends it.
+  const good=await slipping(standing(new Microsoft(),upTo(8)),undefined,0)
+  let shown=0
+  for(let k=1;k<=good.count;k++) {
+    const m=standing(new Microsoft(),upTo(8)),{x,lacked}=await slipping(m,undefined,k,true,500)
+    if(!lacked.length) continue
+    shown++
+    assert.deepEqual([x.said,x.told,m.ledger.filter(y=>y.removed&&live(m).some(z=>z.id===y.id))],[stopped('FORM'),[],[]],String(k))
+    const again=await m.run('remove')
+    assert.deepEqual([again.said,m.arrived.length,live(m).length],[done,5,0],String(k))
+  }
+  assert.ok(shown>=9,'control: '+shown)
+  // After a delete that Microsoft is slow with, one that lacks it is no end of the wait; and it is sent once.
+  const m=standing(new Microsoft(),upTo(8))
+  let after=0
+  const x=await m.run('remove',{at:{step:n=>n===5?{late:3*minute}:undefined,read(name,{value}) {
+    if(name==='tableList'&&m.arrived.some(y=>y.n===5)&&++after===3) return value.filter(y=>y.LogicalName!=='talon_event')
+  }}})
+  assert.deepEqual([x.said,x.sent,x.told,after>10],[done,order,[],true])
+  // What it costs: one reading and its 15 seconds more for each of the five.
+  const plain=standing(new Microsoft(),upTo(8)),p=await plain.run('remove')
+  assert.deepEqual([p.said,plain.waits,p.took<2.5*minute],[done,5,true])
 })

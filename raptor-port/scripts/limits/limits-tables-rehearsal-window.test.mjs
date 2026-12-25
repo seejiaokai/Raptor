@@ -303,11 +303,12 @@ test(name+': made whole, removed whole, and made again in a new journal: DONE ea
   standsWhole(s,form)
   assert.deepEqual(said(made.note),readBack)
   assert.deepEqual([made.window.code,made.window.detail],['OK',null])
-  // Removed: each thing asked for once, then its list, one delete, and its list until it is gone.
+  // Removed: each thing asked for once, then its list, one delete, and its list until two readings in a row lack it; and once
+  // more, for the last look at its name.
   const first=s.journal(),gone=await s.type('remove'),paths=deletes(first),its=n=>listOf(steps[n-1])
   ends(gone,done)
   assert.deepEqual(deleted(gone),paths)
-  assert.deepEqual(gone.trail,[...signedIn,...upTo(5).map(its),...order.flatMap((n,i)=>[its(n),'WhoAmI','delete '+paths[i],its(n),its(n)])])
+  assert.deepEqual(gone.trail,[...signedIn,...upTo(5).map(its),...order.flatMap((n,i)=>[its(n),'WhoAmI','delete '+paths[i],its(n),its(n),its(n)])])
   assert.deepEqual([gone.note,gone.window.code],[[],'OK'])
   standsNothing(s)
   const {removing,...closed}=s.journal()

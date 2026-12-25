@@ -70,6 +70,11 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
   shown=new Set(); said=new Set(); named=new Set(); asks=new Set(); everAsked=new Set(); held=[]
   // The steps whose list was read since the last instruction; and the moments of the last readings, in a row, that lacked a step's name.
   looked=new Set(); lacked=new Map()
+  // Since when each thing on record has been lacking, in every reading of its list in this run.
+  since=new Map()
+  // What truly stood under each name as its list was last read, whatever that reading showed: a removal reads the one list of
+  // the tables for each of the three, and a slip in the last of them takes nothing from what the first had shown.
+  stood=new Map()
   // A removal has asked for a delete, and none has ended DONE since ('perhaps': one was killed, and may have been about to).
   begun=false
   // `unique`: this Microsoft never holds two things of one name.
@@ -83,8 +88,13 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
       const reply=await read(name,slots),kind={publisherList:'publisher',solutionList:'solution',tableList:'table',columnList:'column',linkList:'link'}[name]
       // The stand-in shows its list as it is once the second of its answer has passed.
       if(kind&&reply.status===200) for(const {n} of this.journal?.stages??[]) if(this.step(n).kind===kind&&(this.step(n).table??undefined)===slots?.logical) {
-        const shows=new Set(reply.body.value.map(x=>x.publisherid??x.solutionid??x.MetadataId)),list=this.under(n).filter(x=>shows.has(x.id))
+        const shows=new Set(reply.body.value.map(x=>x.publisherid??x.solutionid??x.MetadataId)),stands=this.under(n),list=stands.filter(x=>shows.has(x.id))
+        this.stood.set(n,stands)
         this.snap.set(n,list)
+        for(const id of this.stage(n).ids) {
+          if(shows.has(id)) this.since.delete(id)
+          else if(!this.since.has(id)) this.since.set(id,this.asked)
+        }
         this.lacked.set(n,list.length?[]:[...this.lacked.get(n)??[],this.asked])
         this.looked.add(n)
         this.readAt.set(n,this.asked)
@@ -138,6 +148,8 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
     const {ids}=this.stage(n),list=this.snap.get(n)??[]
     return ids.length===1&&list.length===1&&list[0].id===ids[0]
   }
+  // Two readings in a row, 15 seconds apart or more, lacked it.
+  twice(n,id) {return this.readAt.get(n)-this.since.get(id)>=15000}
   unclear(n) {return this.sent(n).filter(x=>!clear.includes(x.end)).length}
   async making(act,order) {
     const {n}=order,earlier=this.sent(n),its={n,at:Date.now(),end:'cut'},had=this.things.length,was=this.stage(n).sentAt
@@ -199,13 +211,14 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
     if(['there, and not ours','there and never sent'].includes(detail)||/, and there$/.test(detail)) so(others.length&&others.every(x=>x.stranger))
     if(detail==='there, and more than was sent') so(others.length&&this.unclear(n)&&this.things.some(x=>x.stranger&&(byName.includes(x.id)||others.includes(x))))
     if(detail==='by its name alone') {
-      so(there.some(x=>byName.includes(x.id))&&this.unclear(n))
-      this.told.push({n,window:this.window,ids:there.map(x=>x.id)})
+      const stood=this.stood.get(n)??[]
+      so(stood.some(x=>byName.includes(x.id))&&this.unclear(n))
+      this.told.push({n,window:this.window,ids:stood.map(x=>x.id)})
     }
     if(detail==='sent without a clear answer') so(this.unclear(n)>0)
     if(detail==='on record, and not there') {
       const lost=ids.filter(id=>!there.some(x=>x.id===id))
-      so(lost.length)
+      so(lost.length&&lost.every(id=>this.twice(n,id)))
       if(lost.length&&lost.every(id=>this.asks.has(id)||this.shown.has(id)&&this.named.has(id))) this.wrong('named as if it might still land, though a list had shown it, and it was named or deleted since: '+n)
       for(const id of lost) {
         this.said.add(id)
@@ -248,6 +261,7 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
       if(stays.some(x=>x.from<=this.now&&list.includes(x))) this.wrong('DONE, and ours was seen standing: '+n)
       // Ours that still comes, or came after its name's turn: a word of this very run says that it may.
       if(stays.length&&!this.says('sent without a clear answer',n)&&!this.says('on record, and not there',n)) this.wrong('DONE, and ours stands or still comes, untold: '+n)
+      if(ids.some(id=>!list.some(x=>x.id===id)&&!this.twice(n,id))) this.wrong('DONE, and only one reading lacked it: '+n)
       if(last.some(x=>x.stranger)&&!this.says('there, and not ours',n)) this.wrong('DONE, and another’s stands there, untold: '+n)
       if(ids.some(id=>!list.some(x=>x.id===id)&&!this.everAsked.has(id)&&!this.said.has(id))) this.wrong('DONE, and no run ever said that it was not there: '+n)
     }
@@ -258,6 +272,7 @@ const worldOf=({Microsoft,liveReads,Refusal})=>class World extends Microsoft {
     this.trail.length=0
     this.asks.clear()
     this.lacked.clear()
+    this.since.clear()
     Object.assign(this,{count:{},points:undefined,dead:false,open:false,waits:0,at:{},cut:undefined,breaks:undefined,answered:undefined},options)
     const s=this.s={ahead:0,shut:false,close() {this.shut=true}},real=Date.now
     Date.now=()=>this.now+s.ahead
@@ -313,8 +328,20 @@ async function history(World,seed) {
     {closes:true},{closes:true,make:false},{stop:'before',code:'HOSTS_CHANGED'},{stop:'sent',code:'REQUEST',failed:true},{stop:'sent',code:'UNROUTED',failed:true})
   const remove=()=>pick({},{},{},{},{},{},{slow:4*minute},{late:pick(2,9)*minute},{lost:true},{lost:true,make:false},{status:400,code:no},{status:403,make:draw()<.5},{status:500,make:draw()<.5},
     {status:400,code:pick(...concurrent,...nothingStarted),make:draw()<.2},{status:404,make:true},{closes:true})
+  // One reading in 50 lacks what is on record, though it stands there; never two of one list in a row.
+  const slipped=new Set(),slip=(name,{logical,value})=>{
+    const list=name+' '+logical
+    if(slipped.delete(list)||!value||slips()>=.02) return
+    const held=new Set((m.journal?.stages??[]).flatMap(x=>x.ids)),rest=value.filter(x=>!held.has(x.publisherid??x.solutionid??x.MetadataId))
+    if(rest.length===value.length) return
+    slipped.add(list)
+    m.seen.add('a reading that lacked ours, '+(m.stepping??''))
+    return rest
+  }
   const run=async(part,faults)=>{
-    const options={at:{}}
+    m.stepping=part
+    slipped.clear()
+    const options={at:part==='remove'?{read:slip}:{}}
     // Only the power goes, or a save fails, or its deletes go wrong: a run that would else have told him, or cleared it all.
     if(faults==='shaky') {
       const how=draw()
@@ -324,7 +351,7 @@ async function history(World,seed) {
     } else if(faults) {
       if(draw()<.2) options.cut=1+Math.floor(draw()*80)
       if(draw()<.25) options.breaks=()=>draw()<.03
-      options.at.read=(name,{value})=>{
+      options.at.read=(name,more)=>{
         // A moment after this list was read.
         if(draw()<.006) stranger(pick(...five),Date.now()+1)
         if(part==='make'&&draw()<.004) meddle()
@@ -332,12 +359,7 @@ async function history(World,seed) {
           m.seen.add('closed during a read')
           m.s.close()
         }
-        const failed=draw()<.015?pick(500,429,401):undefined
-        if(failed||!value||part!=='make'||slips()>=.02) return failed
-        // This one reading lacks what is on record, though it stands there.
-        const held=new Set((m.journal?.stages??[]).flatMap(x=>x.ids)),rest=value.filter(x=>!held.has(x.publisherid??x.solutionid??x.MetadataId))
-        if(rest.length<value.length) m.seen.add('a reading that lacked ours')
-        return rest
+        return draw()<.015?pick(500,429,401):slip(name,more)
       }
       options.at.step=(n,{making})=>{
         if(!making) return remove()
@@ -429,7 +451,7 @@ test('U1 500 made-up histories: another’s thing never goes but by its name, af
   const {wrong,seen}=await histories(1,500)
   assert.equal(wrong.length,0,wrong.slice(0,3).map(story).join('\n'))
   // They are worth something only if they met it all.
-  for(const x of [...clear,'a save failed','closed during a read','replaced','taken away','a reading that lacked ours','accepted, no id','lost','busy, does not say','bare refusal','not known','cut','sent again','another’s deleted',...['there, and not ours','there and never sent','there, and more than was sent',
+  for(const x of [...clear,'a save failed','closed during a read','replaced','taken away','a reading that lacked ours, make','a reading that lacked ours, remove','accepted, no id','lost','busy, does not say','bare refusal','not known','cut','sent again','another’s deleted',...['there, and not ours','there and never sent','there, and more than was sent',
     'by its name alone','sent without a clear answer','on record, and not there','two things','gone','refused, and there','not there after 10 minutes'].map(y=>'word: '+y)]) assert.ok(seen.has(x),'met: '+x)
 })
 test('U2 the judge itself goes red when a part of the rule is taken out of the program',async()=>{
@@ -448,11 +470,12 @@ test('U2 the judge itself goes red when a part of the rule is taken out of the p
     if(first) word()`]],
     ['made something after a removal had asked for a delete',10,['limits-live.mjs',`    if(removing!==undefined) {`,`    if(false) {`]],
     ['about to vanish',12765,['limits-live.mjs',`    if(removing!==undefined) {`,`    if(false) {`]],
-    ['built on what is not ours',1,['limits-live.mjs',`      if(stands(step,seen,before)) return seen
+    ['built on what is not ours',1,['limits-live.mjs',`      if(seen.state==='not known'||stands(step,seen)) return seen
       await rest()`,`      return seen`]],
-    ['DONE, and not just the one thing',2000,['limits-live.mjs',`    if(ids.length) single(n,ids)
-    else if(`,`    if(!ids.length&&`]],
-    ['an untrue word: gone',1,['limits-live.mjs',`before&&!before.of(x.name).length&&`,``]],
+    ['DONE, and not just the one thing',2000,['limits-live.mjs',`      if(ids.length) single(n,ids)
+      else if(`,`      if(!ids.length&&`]],
+    ['an untrue word: gone',1,['limits-live.mjs',`at(n).ids.every(id=>absent.includes(id))&&`,``]],
+    ['DONE, and only one reading lacked it',1,['limits-live.mjs',`    return ids.every(id=>seen.all.includes(id)||absent.includes(id))`,`    return true`]],
     ['did not look at what it builds on',1,['limits-live.mjs',`    if(state!=='made') await grounds(step)`,``]],
     ['ours was seen standing',470,['limits-local.mjs',`open:open+1,answer:null`,`open:1,answer:null`]]]) {
     const {tried,wrong}=await histories(first,500,{cuts,until:why})

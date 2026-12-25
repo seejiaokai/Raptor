@@ -106,7 +106,7 @@ test('R4 '+form+': a column or a link sent under 10 minutes ago: no delete befor
     cleared(m)
   }
   const old=fresh(form,{...upTo(5),6:['sent',11]}),x=await old.run('remove')
-  assert.deepEqual([x.said,old.waits],[done,0],'11 minutes ago: nothing to wait for')
+  assert.deepEqual([x.said,old.waits],[done,5],'11 minutes ago: nothing to wait for but the second reading after each delete')
 })
 for(const form of forms)
 test('R5 '+form+': a refused column, and the run cut after its table is deleted: the next run ends DONE',async()=>{
@@ -197,7 +197,7 @@ test('R9a a step refused at its only sending is not ours, whatever stands under 
   }
   // Nothing there: nothing to tell, and nothing to wait for.
   const m=fresh('whole',{...upTo(2,3),3:['refused',2]}),x=await m.run('remove')
-  assert.deepEqual([x.said,x.sent,x.told,m.waits],[done,[2,1],[],0])
+  assert.deepEqual([x.said,x.sent,x.told,m.waits],[done,[2,1],[],2],'but for the second reading after each delete')
   cleared(m)
 })
 test('R9b the same through the making itself: refused, or refused and there; what stands there a day later is left',async()=>{
@@ -447,8 +447,11 @@ test('R24 a role, a flow or an app that appears after the word was typed shuts i
   }
 })
 test('R25 a thing that shows again after its delete is not asked to go twice in one run',async()=>{
-  const m=fresh('whole',upTo(8))
-  let n=0
-  const x=await m.run('remove',{at:{read:(name,{value})=>name==='tableList'&&m.arrived.length===1&&++n===2?[...value,{MetadataId:m.arrived[0].id,LogicalName:'talon_item'}]:undefined}})
-  assert.deepEqual([x.said,x.sent],[failed('REMOVAL_INTERRUPTED'),[4]])
+  // After one reading that lacked it, it is not gone yet: the run waits on. After two it is.
+  for(const [nth,said,sent] of [[2,done,[4,5,3,2,1]],[3,failed('REMOVAL_INTERRUPTED'),[4]]]) {
+    const m=fresh('whole',upTo(8))
+    let n=0
+    const x=await m.run('remove',{at:{read:(name,{value})=>name==='tableList'&&m.arrived.length===1&&++n===nth?[...value,{MetadataId:m.arrived[0].id,LogicalName:'talon_item'}]:undefined}})
+    assert.deepEqual([x.said,x.sent,n>=nth],[said,sent,true],String(nth))
+  }
 })
