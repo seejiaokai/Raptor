@@ -210,3 +210,33 @@ test('a phone: an ordinary swipe inside the week still moves one day and never c
     expect(Math.abs(after - before - step), `moved ${after - before}px, one day is ${step}px`).toBeLessThanOrEqual(2)
   } finally { await context.close() }
 })
+
+/* THE LINE HALF TYPED AS THE WEEK IS SWIPED AWAY ([INTIME-WEEK-STEP-CARET], 26 Dec 26; src/ui/weekleave.test.tsx). What only a
+   browser shows: a finger's swipe leaves the caret in the box until the app takes it out, and the week drawn after the slide
+   is the one come to. Next week's Monday and this one's each have an In-time line at the same place. */
+test('a phone: next week\'s In-time line half typed, a swipe back to this week: the line is saved in next week, this week\'s is as it was', async ({ browser, baseURL }) => {
+  const { context, page, cdp } = await phone(browser, baseURL)
+  try {
+    const now = await week(page), line0 = () => page.evaluate(() => String((window as any).DAYS[0].waves[0].intimes[0]))
+    const theirs = await line0()
+    await page.evaluate(() => (window as any).loadWeek('20/07/2026'))
+    await park(page, 0)
+    const box = page.locator('#eWeek [data-itline="0|0|0"]')
+    await box.tap()
+    await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type('VL IN TIME 0900')
+    const held = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset?.itline ?? '')
+    expect(await held(), 'the caret is in the line').toBe('0|0|0')
+    /* the premise: a swipe down the page leaves the caret where it is, so nothing but the app can take it out */
+    await finger(page, cdp, [[200, 600], [200, 590], [200, 570], [200, 550]])
+    expect(await held(), 'a finger on the page moves the caret nowhere').toBe('0|0|0')
+    const from = await week(page)
+    await finger(page, cdp, line(80, 220, 10, 700))
+    await crossed(page, from)
+    expect(await week(page), 'the swipe went back to this week').toBe(now)
+    expect(await held(), 'the box was left').toBe('')
+    expect(await line0(), 'this week\'s line').toBe(theirs)
+    await expect(page.locator('#eWeek [data-itline="0|0|0"]')).not.toContainText('09:00')
+    await page.evaluate(() => (window as any).loadWeek('20/07/2026'))
+    expect(await line0(), 'next week\'s line').toBe('VL IN TIME 09:00')
+  } finally { await context.close() }
+})

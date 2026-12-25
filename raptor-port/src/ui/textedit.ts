@@ -263,6 +263,45 @@ if (typeof document !== 'undefined') {
   }, true)
 }
 
+/* A BOX LEFT BY THE APP ITSELF — the board's day changed (board.ts boardTab), or the week (below) — saved as the caret going
+   would save it. A box of the week, and an In-time line, save on the blur. The board's own fields save on their `change`: a
+   browser's blur fires it when the value moved, but only some engines do (jsdom none, WebKit historically not on a
+   programmatic teardown), so if the model still disagrees with the field after the blur, `change` is said by hand. The
+   compare keeps the real-browser path from committing twice and a merely-focused, untouched field from writing at all. */
+export function leaveBox(ae: any) {
+  const iv = ae.value
+  ae.blur()
+  if (ae.dataset.bfld == null && ae.dataset.ifld == null) return
+  let want = iv
+  if (ae.dataset.bfld != null) want = boxText(ae.dataset.bfld)
+  else {
+    const [tail, field] = ae.dataset.ifld.split('.')
+    /* his held row is compared with HIS input once a change cut it out (rowInputOf — the fresh Opus scenario
+       designer's M4: compared with the others', an untouched box fired a change nobody typed) */
+    const at = iuParts('iu:' + tail) || { iid: tail, person: null }
+    const inp = rowInputOf(inpById(at.iid), at.person)
+    if (inp) want = field === 'rmks' ? remarksTyped(inp.remarks, inp) : inpTimeText(inp, field)   // the box's typed words (D948)
+  }
+  /* a TIME box SHOWS fmtHM(model) — a legacy compact '0900' reads '09:00' —
+     so compare the field to what the model would DISPLAY, not to its raw
+     stored form. Without the fold, stepping the day with an untouched legacy
+     box focused makes iv ('09:00') differ from want ('0900') and synthesises
+     a no-op `change`: it rewrites the model and logs a phantom History row
+     nobody typed (owner adversarial pass, 30 Aug 26). An untouched box then
+     reads iv === fmtHM(want) exactly, so it stays silent, while a real typed
+     value (raw iv) still differs and still commits on the way out. The
+     data-ifld branch needs none of this — inpTimeText already returns colon
+     off stored minutes, so its want matches the field. */
+  const shows = (ae.dataset.bfld != null && TIME_TXT.test(ae.dataset.bfld)) ? fmtHM(want) : want
+  if (iv !== shows) ae.dispatchEvent(new Event('change', { bubbles: true }))
+}
+/* THE WEEK IS ABOUT TO CHANGE (state/store.ts loadWeek, [INTIME-WEEK-STEP-CARET]): a box of the week or the board holding
+   the caret is left first, so its words go into the week they were typed on. Any other box keeps its caret. */
+HOOKS.weekLeaving = () => {
+  const a = typeof document === 'undefined' ? null : document.activeElement
+  if (a && textBoxOf(a)?.closest('#eWeek,#schedBoard')) leaveBox(a)
+}
+
 /* THE SQUADRON A BOX WAS ENTERED ON (state/typing-hold.ts "the schedule side" — the walk of 21 Nov 26, W3-F2; D2243 Q7's
    rule). The schedule in view moves with a man at midnight of his own move; a box he was typing in then belongs to a page
    that is no longer shown. What he typed is never written into the squadron now in view — where its week has a box at the
