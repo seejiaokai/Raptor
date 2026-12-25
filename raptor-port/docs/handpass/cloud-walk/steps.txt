@@ -211,6 +211,72 @@ AGREE 2-flick-tue-to-wed · saber: agrees
    pictures: s2f-002-2-flick-tue-to-wed-info.jpg, s2f-003-2-flick-tue-to-wed-new-to-you.jpg, s2f-004-2-flick-tue-to-wed-everything.jpg, s2f-005-2-flick-tue-to-wed-board-Tue.jpg, s2f-006-2-flick-tue-to-wed-board-Wed.jpg, s2f-007-2-flick-tue-to-wed-view-only.jpg
 errors: none
 
+######## run f2a ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 2 phone slow: on to a second item, then a third: 1
+   finger [data-fill="a:0.1.+"] [data-person="nact"] to [data-fill="a:0.0.+"] (slow) f2a-001-finger-down.jpg f2a-002-finger-lifted.jpg
+   finger [data-fill="a:0.0.+"] [data-person="nact"] to [data-fill="a:0.8.+"] (slow) f2a-003-finger-down.jpg f2a-004-finger-lifted.jpg
+   the third holds "+ ADD"
+AGREE 2-phone-slow-third · saber: MISMATCH OG on [], due on [Warden]
+   headings Mon "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Mon] · OG [] · panel {"0":"1 new"}
+   New to you 2: Mon · Programme · SODB · 2 NEW: * Warden taken off ~ Hunter · 13/7 09:30 / * Warden moved in from MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 || * Mon · Programme · MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 ~ Warden moved out to SODB
+   All changes: Affects schedule 7, Everything 7: Mon · Programme · SODB · 2 NEW: * Warden taken off ~ Hunter · 13/7 09:30 / * Warden moved in from MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 || * Mon · Programme · MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 ~ Warden moved out to SODB || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f2a-005-2-phone-slow-third-info.jpg, f2a-006-2-phone-slow-third-new-to-you.jpg, f2a-007-2-phone-slow-third-everything.jpg, f2a-008-2-phone-slow-third-board-Mon.jpg, f2a-009-2-phone-slow-third-view-only.jpg
+
+== 2 phone quick: on to a second item, then a third: 1
+   finger [data-fill="a:0.2.+"] [data-person="bane"] to [data-fill="a:0.0.+"] (quick) f2a-010-finger-down.jpg f2a-011-finger-lifted.jpg
+   finger [data-fill="a:0.0.+"] [data-person="bane"] to [data-fill="a:0.1.+"] (quick) f2a-012-finger-down.jpg f2a-013-finger-lifted.jpg
+   the third holds "C Ranger IP + ADD"
+AGREE 2-phone-quick-third · saber: agrees
+   headings Mon "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Mon] · OG [a:0.1.0:Ranger] · panel {"0":"1 new"}
+   New to you 2: * Mon · Programme · MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 ~ Ranger moved in from SODB || Mon · Programme · SODB · 2 NEW: * Ranger moved out to MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 / * Ranger moved in from FLIGHT SAFETY STAND-DOWN ~ Hunter · 13/7 09:30 || * Mon · Programme · FLIGHT SAFETY STAND-DOWN ~ Hunter · 13/7 09:30 ~ Ranger moved out to SODB
+   All changes: Affects schedule 9, Everything 9: Mon · Programme · MET + NOTAM BRIEF · 2 NEW: * Ranger moved in from SODB ~ Hunter · 13/7 09:30 / Warden moved out to SODB ~ Hunter · 13/7 09:30 || Mon · Programme · SODB · 4 NEW: * Ranger moved out to MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 / * Ranger moved in from FLIGHT SAFETY STAND-DOWN ~ Hunter · 13/7 09:30 / Warden taken off ~ Hunter · 13/7 09:30 / Warden moved in from MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 || * Mon · Programme · FLIGHT SAFETY STAND-DOWN ~ Hunter · 13/7 09:30 ~ Ranger moved out to SODB || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f2a-014-2-phone-quick-third-info.jpg, f2a-015-2-phone-quick-third-new-to-you.jpg, f2a-016-2-phone-quick-third-everything.jpg, f2a-017-2-phone-quick-third-board-Mon.jpg, f2a-018-2-phone-quick-third-view-only.jpg
+errors: none
+
+######## run f2b ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 2 phone slow: a swap: 2
+   finger [data-slot="1.0.0.0.p"] to [data-slot="1.0.0.1.p"] (slow) f2b-001-finger-down.jpg f2b-002-finger-lifted.jpg
+   "Outlaw" / "Warden"
+AGREE 2-phone-slow-swap · saber: agrees
+   headings Tue "2 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "2" · dots [Tue] · OG [1.0.0.0.p:Outlaw,1.0.0.1.p:Warden] · panel {"1":"2 new"}
+   New to you 2: Tue · Flying · VL BFM · 2 NEW: * #1 FCPWarden → Outlaw ~ Hunter · 13/7 09:30 / * #2 FCPOutlaw → Warden ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · Flying · VL BFM · 2 NEW: * #1 FCPWarden → Outlaw ~ Hunter · 13/7 09:30 / * #2 FCPOutlaw → Warden ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f2b-003-2-phone-slow-swap-info.jpg, f2b-004-2-phone-slow-swap-new-to-you.jpg, f2b-005-2-phone-slow-swap-everything.jpg, f2b-006-2-phone-slow-swap-board-Tue.jpg, f2b-007-2-phone-slow-swap-view-only.jpg
+
+== 2 phone quick: a swap: 2
+   finger [data-slot="1.0.0.0.p"] to [data-slot="1.0.0.1.p"] (quick) f2b-008-finger-down.jpg f2b-009-finger-lifted.jpg
+   "Warden" / "Outlaw"
+AGREE 2-phone-quick-swap · saber: agrees
+   headings Tue "2 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "2" · dots [Tue] · OG [1.0.0.0.p:Warden,1.0.0.1.p:Outlaw] · panel {"1":"2 new"}
+   New to you 2: Tue · Flying · VL BFM · 2 NEW: * #1 FCPOutlaw → Warden ~ Hunter · 13/7 09:30 / * #2 FCPWarden → Outlaw ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 9, Everything 9: Tue · Flying · VL BFM · 4 NEW: * #1 FCPOutlaw → Warden ~ Hunter · 13/7 09:30 / * #2 FCPWarden → Outlaw ~ Hunter · 13/7 09:30 / #1 FCPWarden → Outlaw ~ Hunter · 13/7 09:30 / #2 FCPOutlaw → Warden ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f2b-010-2-phone-quick-swap-info.jpg, f2b-011-2-phone-quick-swap-new-to-you.jpg, f2b-012-2-phone-quick-swap-everything.jpg, f2b-013-2-phone-quick-swap-board-Tue.jpg, f2b-014-2-phone-quick-swap-view-only.jpg
+errors: none
+
+######## run f2c ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 2 phone: a replacement in one seat: 1; a man off Tuesday and on to Wednesday: 1 on each
+   f2c-002-list.jpg
+   the seat holds "Warden" 
+AGREE 2-phone-replacement · saber: MISMATCH Tue: 0 shown, 1 due ; OG on [], due on [Blade]
+   headings Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 0: Nothing new to you this week.
+   All changes: Affects schedule 5, Everything 5: Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f2c-003-2-phone-replacement-info.jpg, f2c-004-2-phone-replacement-new-to-you.jpg, f2c-005-2-phone-replacement-everything.jpg, f2c-006-2-phone-replacement-board-Tue.jpg, f2c-007-2-phone-replacement-view-only.jpg
+   finger [data-slot="1.0.0.0.p"] to 200,128 (slow) f2c-008-finger-down.jpg f2c-009-finger-lifted.jpg
+   Tuesday's seat ""
+AGREE 2-phone-tue-to-wed · saber: agrees
+   headings Tue "1 new", Wed "1 new", Thu "clock", Fri "clock", Sun "clock" · top "2" · dots [Tue,Wed] · OG [a:2.0.0:Blade] · panel {"1":"1 new","2":"1 new"}
+   New to you 2: * Wed · Programme · SODB ~ Hunter · 13/7 09:30 ~ Blade put on || * Tue · Flying · VL BFM ~ Hunter · 13/7 09:30 ~ #1 FCPWarden taken off
+   All changes: Affects schedule 7, Everything 7: Wed · Programme · SODB · 2 NEW: * Blade put on ~ Hunter · 13/7 09:30 / Start0745 → 07:40 ~ Saber · 13/7 09:00 || * Tue · Flying · VL BFM ~ Hunter · 13/7 09:30 ~ #1 FCPWarden taken off || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f2c-010-2-phone-tue-to-wed-info.jpg, f2c-011-2-phone-tue-to-wed-new-to-you.jpg, f2c-012-2-phone-tue-to-wed-everything.jpg, f2c-013-2-phone-tue-to-wed-board-Tue.jpg, f2c-014-2-phone-tue-to-wed-board-Wed.jpg, f2c-015-2-phone-tue-to-wed-view-only.jpg
+errors: none
+
 ######## run s3a ########
 world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 159.0.8154.112
 
@@ -659,6 +725,202 @@ AGREE 6-prog-restored · saber: agrees
    pictures: s6prog-012-6-prog-restored-info.jpg, s6prog-013-6-prog-restored-new-to-you.jpg, s6prog-014-6-prog-restored-everything.jpg, s6prog-015-6-prog-restored-board-Tue.jpg, s6prog-016-6-prog-restored-view-only.jpg
 errors: none
 
+######## run f6line ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 6 line: cancelled and restored, both unseen: nothing
+   pressed CX -> "Cancel this line ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+   f6line-001-cancelled.jpg
+   pressed CX again -> "This line is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-line-both-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · The day · 2 NEW: * Restored this line ~ Hunter · 13/7 09:30 / * CX DUE WX — this line ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · The day · 2 NEW: * Restored this line ~ Hunter · 13/7 09:30 / * CX DUE WX — this line ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6line-002-6-line-both-unseen-info.jpg, f6line-003-6-line-both-unseen-new-to-you.jpg, f6line-004-6-line-both-unseen-everything.jpg, f6line-005-6-line-both-unseen-board-Tue.jpg, f6line-006-6-line-both-unseen-view-only.jpg
+
+== 6 line: cancelled 1, marked, restored 1
+   pressed CX -> "Cancel this line ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+AGREE 6-line-cancelled · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 3: Tue · The day · 3 NEW: * CX DUE WX — this line ~ Hunter · 13/7 09:30 / * Restored this line ~ Hunter · 13/7 09:30 / * CX DUE WX — this line ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 8, Everything 8: Tue · The day · 3 NEW: * CX DUE WX — this line ~ Hunter · 13/7 09:30 / * Restored this line ~ Hunter · 13/7 09:30 / * CX DUE WX — this line ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6line-007-6-line-cancelled-info.jpg, f6line-008-6-line-cancelled-new-to-you.jpg, f6line-009-6-line-cancelled-everything.jpg, f6line-010-6-line-cancelled-board-Tue.jpg, f6line-011-6-line-cancelled-view-only.jpg
+   pressed CX again -> "This line is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-line-restored · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 1: * Tue · The day ~ Hunter · 13/7 09:30 ~ Restored this line
+   All changes: Affects schedule 9, Everything 9: Tue · The day · 4 NEW: * Restored this line ~ Hunter · 13/7 09:30 / CX DUE WX — this line ~ Hunter · 13/7 09:30 / Restored this line ~ Hunter · 13/7 09:30 / CX DUE WX — this line ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6line-012-6-line-restored-info.jpg, f6line-013-6-line-restored-new-to-you.jpg, f6line-014-6-line-restored-everything.jpg, f6line-015-6-line-restored-board-Tue.jpg, f6line-016-6-line-restored-view-only.jpg
+errors: none
+
+######## run f6duty ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 6 duty: cancelled and restored, both unseen: nothing
+   pressed CX -> "Cancel this duty ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+   f6duty-001-cancelled.jpg
+   pressed CX again -> "This duty is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-duty-both-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · The day · 2 NEW: * Restored this duty ~ Hunter · 13/7 09:30 / * CX DUE WX — this duty ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · The day · 2 NEW: * Restored this duty ~ Hunter · 13/7 09:30 / * CX DUE WX — this duty ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6duty-002-6-duty-both-unseen-info.jpg, f6duty-003-6-duty-both-unseen-new-to-you.jpg, f6duty-004-6-duty-both-unseen-everything.jpg, f6duty-005-6-duty-both-unseen-board-Tue.jpg, f6duty-006-6-duty-both-unseen-view-only.jpg
+
+== 6 duty: cancelled 1, marked, restored 1
+   pressed CX -> "Cancel this duty ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+AGREE 6-duty-cancelled · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 3: Tue · The day · 3 NEW: * CX DUE WX — this duty ~ Hunter · 13/7 09:30 / * Restored this duty ~ Hunter · 13/7 09:30 / * CX DUE WX — this duty ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 8, Everything 8: Tue · The day · 3 NEW: * CX DUE WX — this duty ~ Hunter · 13/7 09:30 / * Restored this duty ~ Hunter · 13/7 09:30 / * CX DUE WX — this duty ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6duty-007-6-duty-cancelled-info.jpg, f6duty-008-6-duty-cancelled-new-to-you.jpg, f6duty-009-6-duty-cancelled-everything.jpg, f6duty-010-6-duty-cancelled-board-Tue.jpg, f6duty-011-6-duty-cancelled-view-only.jpg
+   pressed CX again -> "This duty is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-duty-restored · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 1: * Tue · The day ~ Hunter · 13/7 09:30 ~ Restored this duty
+   All changes: Affects schedule 9, Everything 9: Tue · The day · 4 NEW: * Restored this duty ~ Hunter · 13/7 09:30 / CX DUE WX — this duty ~ Hunter · 13/7 09:30 / Restored this duty ~ Hunter · 13/7 09:30 / CX DUE WX — this duty ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6duty-012-6-duty-restored-info.jpg, f6duty-013-6-duty-restored-new-to-you.jpg, f6duty-014-6-duty-restored-everything.jpg, f6duty-015-6-duty-restored-board-Tue.jpg, f6duty-016-6-duty-restored-view-only.jpg
+errors: none
+
+######## run f6ground ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 6 ground: cancelled and restored, both unseen: nothing
+   pressed CX -> "Cancel this item ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+   f6ground-001-cancelled.jpg
+   pressed CX again -> "This item is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-ground-both-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · The day · 2 NEW: * Restored this item ~ Hunter · 13/7 09:30 / * CX DUE WX — this item ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · The day · 2 NEW: * Restored this item ~ Hunter · 13/7 09:30 / * CX DUE WX — this item ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6ground-002-6-ground-both-unseen-info.jpg, f6ground-003-6-ground-both-unseen-new-to-you.jpg, f6ground-004-6-ground-both-unseen-everything.jpg, f6ground-005-6-ground-both-unseen-board-Tue.jpg, f6ground-006-6-ground-both-unseen-view-only.jpg
+
+== 6 ground: cancelled 1, marked, restored 1
+   pressed CX -> "Cancel this item ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+AGREE 6-ground-cancelled · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 3: Tue · The day · 3 NEW: * CX DUE WX — this item ~ Hunter · 13/7 09:30 / * Restored this item ~ Hunter · 13/7 09:30 / * CX DUE WX — this item ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 8, Everything 8: Tue · The day · 3 NEW: * CX DUE WX — this item ~ Hunter · 13/7 09:30 / * Restored this item ~ Hunter · 13/7 09:30 / * CX DUE WX — this item ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6ground-007-6-ground-cancelled-info.jpg, f6ground-008-6-ground-cancelled-new-to-you.jpg, f6ground-009-6-ground-cancelled-everything.jpg, f6ground-010-6-ground-cancelled-board-Tue.jpg, f6ground-011-6-ground-cancelled-view-only.jpg
+   pressed CX again -> "This item is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-ground-restored · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 1: * Tue · The day ~ Hunter · 13/7 09:30 ~ Restored this item
+   All changes: Affects schedule 9, Everything 9: Tue · The day · 4 NEW: * Restored this item ~ Hunter · 13/7 09:30 / CX DUE WX — this item ~ Hunter · 13/7 09:30 / Restored this item ~ Hunter · 13/7 09:30 / CX DUE WX — this item ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f6ground-012-6-ground-restored-info.jpg, f6ground-013-6-ground-restored-new-to-you.jpg, f6ground-014-6-ground-restored-everything.jpg, f6ground-015-6-ground-restored-board-Tue.jpg, f6ground-016-6-ground-restored-view-only.jpg
+errors: none
+
+######## run p6line ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:04 GMT+0800 (GMT+08:00) / 26.5
+
+== 6 line: cancelled and restored, both unseen: nothing
+   pressed CX -> "Cancel this line ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+   p6line-001-cancelled.jpg
+   pressed CX again -> "This line is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-line-both-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · The day · 2 NEW: * Restored this line ~ Hunter · 13/7 09:30 / * CX DUE WX — this line ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · The day · 2 NEW: * Restored this line ~ Hunter · 13/7 09:30 / * CX DUE WX — this line ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6line-002-6-line-both-unseen-info.jpg, p6line-003-6-line-both-unseen-new-to-you.jpg, p6line-004-6-line-both-unseen-everything.jpg, p6line-005-6-line-both-unseen-board-Tue.jpg, p6line-006-6-line-both-unseen-view-only.jpg
+
+== 6 line: cancelled 1, marked, restored 1
+   pressed CX -> "Cancel this line ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+AGREE 6-line-cancelled · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 3: Tue · The day · 3 NEW: * CX DUE WX — this line ~ Hunter · 13/7 09:30 / * Restored this line ~ Hunter · 13/7 09:30 / * CX DUE WX — this line ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 8, Everything 8: Tue · The day · 3 NEW: * CX DUE WX — this line ~ Hunter · 13/7 09:30 / * Restored this line ~ Hunter · 13/7 09:30 / * CX DUE WX — this line ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6line-007-6-line-cancelled-info.jpg, p6line-008-6-line-cancelled-new-to-you.jpg, p6line-009-6-line-cancelled-everything.jpg, p6line-010-6-line-cancelled-board-Tue.jpg, p6line-011-6-line-cancelled-view-only.jpg
+   pressed CX again -> "This line is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-line-restored · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 1: * Tue · The day ~ Hunter · 13/7 09:30 ~ Restored this line
+   All changes: Affects schedule 9, Everything 9: Tue · The day · 4 NEW: * Restored this line ~ Hunter · 13/7 09:30 / CX DUE WX — this line ~ Hunter · 13/7 09:30 / Restored this line ~ Hunter · 13/7 09:30 / CX DUE WX — this line ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6line-012-6-line-restored-info.jpg, p6line-013-6-line-restored-new-to-you.jpg, p6line-014-6-line-restored-everything.jpg, p6line-015-6-line-restored-board-Tue.jpg, p6line-016-6-line-restored-view-only.jpg
+errors: none
+
+######## run p6duty ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 26.5
+
+== 6 duty: cancelled and restored, both unseen: nothing
+   pressed CX -> "Cancel this duty ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+   p6duty-001-cancelled.jpg
+   pressed CX again -> "This duty is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-duty-both-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · The day · 2 NEW: * Restored this duty ~ Hunter · 13/7 09:30 / * CX DUE WX — this duty ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · The day · 2 NEW: * Restored this duty ~ Hunter · 13/7 09:30 / * CX DUE WX — this duty ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6duty-002-6-duty-both-unseen-info.jpg, p6duty-003-6-duty-both-unseen-new-to-you.jpg, p6duty-004-6-duty-both-unseen-everything.jpg, p6duty-005-6-duty-both-unseen-board-Tue.jpg, p6duty-006-6-duty-both-unseen-view-only.jpg
+
+== 6 duty: cancelled 1, marked, restored 1
+   pressed CX -> "Cancel this duty ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+AGREE 6-duty-cancelled · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 3: Tue · The day · 3 NEW: * CX DUE WX — this duty ~ Hunter · 13/7 09:30 / * Restored this duty ~ Hunter · 13/7 09:30 / * CX DUE WX — this duty ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 8, Everything 8: Tue · The day · 3 NEW: * CX DUE WX — this duty ~ Hunter · 13/7 09:30 / * Restored this duty ~ Hunter · 13/7 09:30 / * CX DUE WX — this duty ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6duty-007-6-duty-cancelled-info.jpg, p6duty-008-6-duty-cancelled-new-to-you.jpg, p6duty-009-6-duty-cancelled-everything.jpg, p6duty-010-6-duty-cancelled-board-Tue.jpg, p6duty-011-6-duty-cancelled-view-only.jpg
+   pressed CX again -> "This duty is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-duty-restored · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 1: * Tue · The day ~ Hunter · 13/7 09:30 ~ Restored this duty
+   All changes: Affects schedule 9, Everything 9: Tue · The day · 4 NEW: * Restored this duty ~ Hunter · 13/7 09:30 / CX DUE WX — this duty ~ Hunter · 13/7 09:30 / Restored this duty ~ Hunter · 13/7 09:30 / CX DUE WX — this duty ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6duty-012-6-duty-restored-info.jpg, p6duty-013-6-duty-restored-new-to-you.jpg, p6duty-014-6-duty-restored-everything.jpg, p6duty-015-6-duty-restored-board-Tue.jpg, p6duty-016-6-duty-restored-view-only.jpg
+errors: none
+
+######## run p6sim ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:04 GMT+0800 (GMT+08:00) / 26.5
+
+== 6 sim: cancelled and restored, both unseen: nothing
+   pressed CX -> "Cancel this sim ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+   p6sim-001-cancelled.jpg
+   pressed CX again -> "This sim is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-sim-both-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · The day · 2 NEW: * Restored this sim ~ Hunter · 13/7 09:30 / * CX DUE WX — this sim ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · The day · 2 NEW: * Restored this sim ~ Hunter · 13/7 09:30 / * CX DUE WX — this sim ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6sim-002-6-sim-both-unseen-info.jpg, p6sim-003-6-sim-both-unseen-new-to-you.jpg, p6sim-004-6-sim-both-unseen-everything.jpg, p6sim-005-6-sim-both-unseen-board-Tue.jpg, p6sim-006-6-sim-both-unseen-view-only.jpg
+
+== 6 sim: cancelled 1, marked, restored 1
+   pressed CX -> "Cancel this sim ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+AGREE 6-sim-cancelled · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 3: Tue · The day · 3 NEW: * CX DUE WX — this sim ~ Hunter · 13/7 09:30 / * Restored this sim ~ Hunter · 13/7 09:30 / * CX DUE WX — this sim ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 8, Everything 8: Tue · The day · 3 NEW: * CX DUE WX — this sim ~ Hunter · 13/7 09:30 / * Restored this sim ~ Hunter · 13/7 09:30 / * CX DUE WX — this sim ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6sim-007-6-sim-cancelled-info.jpg, p6sim-008-6-sim-cancelled-new-to-you.jpg, p6sim-009-6-sim-cancelled-everything.jpg, p6sim-010-6-sim-cancelled-board-Tue.jpg, p6sim-011-6-sim-cancelled-view-only.jpg
+   pressed CX again -> "This sim is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-sim-restored · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 1: * Tue · The day ~ Hunter · 13/7 09:30 ~ Restored this sim
+   All changes: Affects schedule 9, Everything 9: Tue · The day · 4 NEW: * Restored this sim ~ Hunter · 13/7 09:30 / CX DUE WX — this sim ~ Hunter · 13/7 09:30 / Restored this sim ~ Hunter · 13/7 09:30 / CX DUE WX — this sim ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6sim-012-6-sim-restored-info.jpg, p6sim-013-6-sim-restored-new-to-you.jpg, p6sim-014-6-sim-restored-everything.jpg, p6sim-015-6-sim-restored-board-Tue.jpg, p6sim-016-6-sim-restored-view-only.jpg
+errors: none
+
+######## run p6ground ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 26.5
+
+== 6 ground: cancelled and restored, both unseen: nothing
+   pressed CX -> "Cancel this item ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+   p6ground-001-cancelled.jpg
+   pressed CX again -> "This item is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-ground-both-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · The day · 2 NEW: * Restored this item ~ Hunter · 13/7 09:30 / * CX DUE WX — this item ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · The day · 2 NEW: * Restored this item ~ Hunter · 13/7 09:30 / * CX DUE WX — this item ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6ground-002-6-ground-both-unseen-info.jpg, p6ground-003-6-ground-both-unseen-new-to-you.jpg, p6ground-004-6-ground-both-unseen-everything.jpg, p6ground-005-6-ground-both-unseen-board-Tue.jpg, p6ground-006-6-ground-both-unseen-view-only.jpg
+
+== 6 ground: cancelled 1, marked, restored 1
+   pressed CX -> "Cancel this item ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Cancel line"
+AGREE 6-ground-cancelled · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 3: Tue · The day · 3 NEW: * CX DUE WX — this item ~ Hunter · 13/7 09:30 / * Restored this item ~ Hunter · 13/7 09:30 / * CX DUE WX — this item ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 8, Everything 8: Tue · The day · 3 NEW: * CX DUE WX — this item ~ Hunter · 13/7 09:30 / * Restored this item ~ Hunter · 13/7 09:30 / * CX DUE WX — this item ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6ground-007-6-ground-cancelled-info.jpg, p6ground-008-6-ground-cancelled-new-to-you.jpg, p6ground-009-6-ground-cancelled-everything.jpg, p6ground-010-6-ground-cancelled-board-Tue.jpg, p6ground-011-6-ground-cancelled-view-only.jpg
+   pressed CX again -> "This item is cancelled — reason ✕ CX DUE Reads CX DUE <reason> on the line. Leave it blank for a plain CX. WX OPS LOGS Edit Un-cancel Save reason"
+AGREE 6-ground-restored · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [] · panel {"1":"1 new"}
+   New to you 1: * Tue · The day ~ Hunter · 13/7 09:30 ~ Restored this item
+   All changes: Affects schedule 9, Everything 9: Tue · The day · 4 NEW: * Restored this item ~ Hunter · 13/7 09:30 / CX DUE WX — this item ~ Hunter · 13/7 09:30 / Restored this item ~ Hunter · 13/7 09:30 / CX DUE WX — this item ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p6ground-012-6-ground-restored-info.jpg, p6ground-013-6-ground-restored-new-to-you.jpg, p6ground-014-6-ground-restored-everything.jpg, p6ground-015-6-ground-restored-board-Tue.jpg, p6ground-016-6-ground-restored-view-only.jpg
+errors: none
+
 ######## run s7a ########
 world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 159.0.8154.112
 
@@ -937,6 +1199,63 @@ AGREE 11-stores-RECORD · saber: agrees
    pictures: s11d-011-11-stores-RECORD-info.jpg, s11d-012-11-stores-RECORD-new-to-you.jpg, s11d-013-11-stores-RECORD-everything.jpg, s11d-014-11-stores-RECORD-board-Tue.jpg, s11d-015-11-stores-RECORD-view-only.jpg
 errors: none
 
+######## run s11e ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 11 repeat from a fresh browser: one man off OIL and on again, both unseen
+   oil-off: Fable was taken off this event — tap to put him back on it s11e-001-oil-off.jpg
+   oil-on: Fable earns a full day — tap to take him off this event s11e-002-oil-on.jpg
+AGREE 11-repeat-oil-off-and-on-unseen · saber: agrees
+   headings Wed "clock", Thu "clock", Fri "clock", Sat "2 new", Sun "clock" · top "2" · dots [Sat] · OG [] · panel {"5":"2 new"}
+   New to you 2: Sat · The day · 2 NEW: * Fable earns OIL from SDO again ~ Hunter · 13/7 09:30 / * Fable earns nothing from SDO ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Sat · The day · 2 NEW: * Fable earns OIL from SDO again ~ Hunter · 13/7 09:30 / * Fable earns nothing from SDO ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: s11e-003-11-repeat-oil-off-and-on-unseen-info.jpg, s11e-004-11-repeat-oil-off-and-on-unseen-new-to-you.jpg, s11e-005-11-repeat-oil-off-and-on-unseen-everything.jpg, s11e-006-11-repeat-oil-off-and-on-unseen-board-Sat.jpg, s11e-007-11-repeat-oil-off-and-on-unseen-view-only.jpg
+
+== 11 the whole item off OIL and on again, both unseen
+   item-off: Earns nothing — tap to let it earn again s11e-008-item-off.jpg
+   item-on: Earns OIL — tap to stop this item earning s11e-009-item-on.jpg
+AGREE 11-oil-item-off-and-on-unseen · saber: agrees
+   headings Wed "clock", Thu "clock", Fri "clock", Sat "2 new", Sun "clock" · top "2" · dots [Sat] · OG [] · panel {"5":"2 new"}
+   New to you 2: Sat · The day · 2 NEW: * SDO earns OIL again ~ Hunter · 13/7 09:30 / * SDO earns nobody any OIL ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 9, Everything 9: Sat · The day · 4 NEW: * SDO earns OIL again ~ Hunter · 13/7 09:30 / * SDO earns nobody any OIL ~ Hunter · 13/7 09:30 / Fable earns OIL from SDO again ~ Hunter · 13/7 09:30 / Fable earns nothing from SDO ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: s11e-010-11-oil-item-off-and-on-unseen-info.jpg, s11e-011-11-oil-item-off-and-on-unseen-new-to-you.jpg, s11e-012-11-oil-item-off-and-on-unseen-everything.jpg, s11e-013-11-oil-item-off-and-on-unseen-board-Sat.jpg, s11e-014-11-oil-item-off-and-on-unseen-view-only.jpg
+errors: none
+
+######## run s11f ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 11 a warning hidden and flagged again, both unseen
+   hidden s11f-001-hidden.jpg
+   flagged-again s11f-002-flagged-again.jpg
+AGREE 11-warning-hidden-and-back-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · The day · 2 NEW: * Warning · Marlin — SANS: no availability filed for today. Planned on RU ACM (T/O 14:40) hidden → flagged again ~ Hunter · 13/7 09:30 / * Warning · Marlin — SANS: no availability filed for today. Planned on RU ACM (T/O 14:40) flagged → hidden ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Tue · The day · 2 NEW: * Warning · Marlin — SANS: no availability filed for today. Planned on RU ACM (T/O 14:40) hidden → flagged again ~ Hunter · 13/7 09:30 / * Warning · Marlin — SANS: no availability filed for today. Planned on RU ACM (T/O 14:40) flagged → hidden ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: s11f-003-11-warning-hidden-and-back-unseen-info.jpg, s11f-004-11-warning-hidden-and-back-unseen-new-to-you.jpg, s11f-005-11-warning-hidden-and-back-unseen-everything.jpg, s11f-006-11-warning-hidden-and-back-unseen-board-Tue.jpg, s11f-007-11-warning-hidden-and-back-unseen-view-only.jpg
+
+== 11 a store off and on again, both unseen
+   s11f-008-store-back.jpg
+AGREE 11-store-off-and-on-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · Flying · VL BFM · 2 NEW: * #1 stores2 TKS → TPOD, 2 TKS ~ Hunter · 13/7 09:30 / * #1 storesTPOD, 2 TKS → 2 TKS ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 9, Everything 9: Tue · Flying · VL BFM · 2 NEW: * #1 stores2 TKS → TPOD, 2 TKS ~ Hunter · 13/7 09:30 / * #1 storesTPOD, 2 TKS → 2 TKS ~ Hunter · 13/7 09:30 || Tue · The day · 2: Warning · Marlin — SANS: no availability filed for today. Planned on RU ACM (T/O 14:40) hidden → flagged again ~ Hunter · 13/7 09:30 / Warning · Marlin — SANS: no availability filed for today. Planned on RU ACM (T/O 14:40) flagged → hidden ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: s11f-009-11-store-off-and-on-unseen-info.jpg, s11f-010-11-store-off-and-on-unseen-new-to-you.jpg, s11f-011-11-store-off-and-on-unseen-everything.jpg, s11f-012-11-store-off-and-on-unseen-board-Tue.jpg, s11f-013-11-store-off-and-on-unseen-view-only.jpg
+errors: none
+
+######## run s11g ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 11 a Blue / Red answer given, changed and changed back, unseen
+   Blue and Red switched true
+   blue s11g-001-blue.jpg
+   red s11g-002-red.jpg
+AGREE 11-blue-and-back-to-red-unseen · saber: agrees
+   headings Tue "clock", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 2: Tue · Flying · VL BFM · 2 NEW: * Mission roleWorking copy Blue → Red ~ Hunter · 13/7 09:30 / * Mission roleWorking copy Red → Blue ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 9, Everything 9: Tue · Flying · VL BFM · 4 NEW: * Mission roleWorking copy Blue → Red ~ Hunter · 13/7 09:30 / * Mission roleWorking copy Red → Blue ~ Hunter · 13/7 09:30 / Mission roleWorking copy Unresolved → Red ~ Hunter · 13/7 09:30 / #1 remarks1B: BFM-3 → 1B: BFM-3 RED AIR ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: s11g-003-11-blue-and-back-to-red-unseen-info.jpg, s11g-004-11-blue-and-back-to-red-unseen-new-to-you.jpg, s11g-005-11-blue-and-back-to-red-unseen-everything.jpg, s11g-006-11-blue-and-back-to-red-unseen-board-Tue.jpg, s11g-007-11-blue-and-back-to-red-unseen-view-only.jpg
+errors: none
+
 ######## run s12 ########
 world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 159.0.8154.112
 
@@ -957,4 +1276,98 @@ AGREE 12-week-marked · saber: agrees
    New to you 0: Nothing new to you this week.
    All changes: Affects schedule 55, Everything 55: Fri · Sim · OFT EP-6 ~ Saber · 13/7 09:30 ~ Remarks— → S50 || Thu · Sim · AMT BOX ~ Saber · 13/7 09:30 ~ Remarks— → S49 || Thu · Sim · AMT BRIEF ~ Saber · 13/7 09:30 ~ Remarks— → S48 || Thu · Duty · OPS-O ~ Saber · 13/7 09:30 ~ Remarks— → S47 || Wed · Ground · MAINT CONF @ ENG WING ~ Saber · 13/7 09:30 ~ Remarks— → S46 || Wed · Sim · OFT IAT-3 ~ Saber · 13/7 09:30 ~ Remarks— → S45 || Wed · Sim · OFT EP-4 ~ Saber · 13/7 09:30 ~ Remarks— → S44 || Tue · Sim · AMT BOX ~ Saber · 13/7 09:30 ~ Remarks— → S43 || Tue · Sim · AMT BRIEF ~ Saber · 13/7 09:30 ~ Remarks— → S42 || Tue · Duty · OPS-O ~ Saber · 13/7 09:30 ~ Remarks— → S41 || Mon · Duty · SDO ~ Saber · 13/7 09:30 ~ Remarks— → S40 || Mon · Programme · CMD ENGAGEMENT @ CREW ROOM (ALL) ~ Saber · 13/7 09:30 ~ Remarks— → S39 || Mon · Programme · DINNER WITH CMD ~ Saber · 13/7 09:30 ~ Remarks— → S38 || Sun · Duty · SDO ~ Hunter · 13/7 09:30 ~ Remarks— → H37 || Sat · Duty · SDO ~ Hunter · 13/7 09:30 ~ Remarks— → H36 || Fri · Sim · OFT SIMS (EXT SQN) ~ Hunter · 13/7 09:30 ~ Remarks— → H35 || Fri · Duty · SXO ~ Hunter · 13/7 09:30 ~ Remarks— → H34 || Fri · Duty · SDO ~ Hunter · 13/7 09:30 ~ Remarks— → H33 || Fri · Programme · MASS DEBRIEF + BEER CALL ~ Hunter · 13/7 09:30 ~ Remarks— → H32 || Fri · Programme · SQN PT ~ Hunter · 13/7 09:30 ~ Remarks— → H31 || Fri · Programme · SODB · 2: Remarks— → H30 ~ Hunter · 13/7 09:30 / Start0745 → 07:40 ~ Saber · 13/7 09:00 || Thu · Duty · SXO ~ Hunter · 13/7 09:30 ~ Remarks— → H29 || Thu · Duty · SDO ~ Hunter · 13/7 09:30 ~ Remarks— → H28 || Thu · Duty · OPS-O ~ Hunter · 13/7 09:30 ~ Remarks— → H27 || Thu · Duty · SXO ~ Hunter · 13/7 09:30 ~ Remarks— → H26 || Thu · Duty · SDO ~ Hunter · 13/7 09:30 ~ Remarks— → H25 || Thu · Programme · HQ ENGAGEMENT ~ Hunter · 13/7 09:30 ~ Remarks— → H24 || Thu · Programme · SODB · 2: Remarks— → H23 ~ Hunter · 13/7 09:30 / Start0745 → 07:40 ~ Saber · 13/7 09:00 || Wed · Sim · AMT DEBRIEF ~ Hunter · 13/7 09:30 ~ Remarks— → H22 || Wed · Sim · AMT BOX ~ Hunter · 13/7 09:30 ~ Remarks— → H21 || Wed · Sim · AMT BRIEF ~ Hunter · 13/7 09:30 ~ Remarks— → H20 || Wed · Duty · OPS-O ~ Hunter · 13/7 09:30 ~ Remarks— → H19 || Wed · Duty · SXO ~ Hunter · 13/7 09:30 ~ Remarks— → H18 || Wed · Duty · SDO ~ Hunter · 13/7 09:30 ~ Remarks— → H17 || Wed · Programme · SODB · 2: Remarks— → H16 ~ Hunter · 13/7 09:30 / Start0745 → 07:40 ~ Saber · 13/7 09:00 || Tue · Duty · SXO ~ Hunter · 13/7 09:30 ~ Remarks— → H15 || Tue · Duty · SDO ~ Hunter · 13/7 09:30 ~ Remarks— → H14 || Tue · Duty · OPS-O ~ Hunter · 13/7 09:30 ~ Remarks— → H13 || Tue · Duty · SXO ~ Hunter · 13/7 09:30 ~ Remarks— → H12 || Tue · Duty · SDO ~ Hunter · 13/7 09:30 ~ Remarks— → H11 || Tue · Programme · MASS BRIEF ~ Hunter · 13/7 09:30 ~ Remarks— → H10 || Tue · Programme · SODB ~ Hunter · 13/7 09:30 ~ Remarks— → H9 || Mon · Programme · OPS SHARING + NAV SYS BRIEF ~ Hunter · 13/7 09:30 ~ Remarks— → H8 || Mon · Programme · INTEL UPDATE ~ Hunter · 13/7 09:30 ~ Remarks— → H7 || Mon · Programme · OCU PROGRESS REVIEW ~ Hunter · 13/7 09:30 ~ Remarks— → H6 || Mon · Programme · STANDARDISATION MEETING ~ Hunter · 13/7 09:30 ~ Remarks— → H5 || Mon · Programme · WPNS & TACTICS SYNC ~ Hunter · 13/7 09:30 ~ Remarks— → H4 || Mon · Programme · FLIGHT SAFETY STAND-DOWN ~ Hunter · 13/7 09:30 ~ Remarks— → H3 || Mon · Programme · MET + NOTAM BRIEF ~ Hunter · 13/7 09:30 ~ Remarks— → H2 || Mon · Programme · SODB ~ Hunter · 13/7 09:30 ~ Remarks— → H1 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
    pictures: s12-014-12-week-marked-info.jpg, s12-015-12-week-marked-new-to-you.jpg, s12-016-12-week-marked-everything.jpg, s12-017-12-week-marked-board-Wed.jpg, s12-018-12-week-marked-view-only.jpg
+errors: none
+
+######## run f2d ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:03 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 2 phone slow: on to a second item, then a third (Tuesday, all in view): 1
+   finger [data-slot="1.0.0.0.p"] to [data-fill="a:1.1.+"] (slow) f2d-001-finger-down.jpg f2d-002-finger-lifted.jpg
+   finger [data-fill="a:1.1.+"] [data-person="nact"] to [data-fill="a:1.0.+"] (slow) f2d-003-finger-down.jpg f2d-004-finger-lifted.jpg
+   the third holds "Warden IP + ADD"
+AGREE 2-phone-slow-third-again · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [a:1.0.0:Warden] · panel {"1":"1 new"}
+   New to you 2: * Tue · Programme · SODB ~ Hunter · 13/7 09:30 ~ Warden moved in from MASS BRIEF || Tue · Programme · MASS BRIEF · 2 NEW: * Warden moved out to SODB ~ Hunter · 13/7 09:30 / * Warden moved in from Flying · VL BFM ~ Hunter · 13/7 09:30 || * Tue · Flying · VL BFM ~ Hunter · 13/7 09:30 ~ #1 FCPWarden moved out to Programme · MASS BRIEF
+   All changes: Affects schedule 7, Everything 7: * Tue · Programme · SODB ~ Hunter · 13/7 09:30 ~ Warden moved in from MASS BRIEF || Tue · Programme · MASS BRIEF · 2 NEW: * Warden moved out to SODB ~ Hunter · 13/7 09:30 / * Warden moved in from Flying · VL BFM ~ Hunter · 13/7 09:30 || * Tue · Flying · VL BFM ~ Hunter · 13/7 09:30 ~ #1 FCPWarden moved out to Programme · MASS BRIEF || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f2d-005-2-phone-slow-third-again-info.jpg, f2d-006-2-phone-slow-third-again-new-to-you.jpg, f2d-007-2-phone-slow-third-again-everything.jpg, f2d-008-2-phone-slow-third-again-board-Tue.jpg, f2d-009-2-phone-slow-third-again-view-only.jpg
+errors: none
+
+######## run f2e ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 2 phone: a replacement in one seat, from the open crew list: 1
+   the list open f2e-001-list-open.jpg
+   finger [data-person="slash"] to [data-slot="1.0.0.0.p"] (slow) f2e-002-finger-down.jpg f2e-003-finger-lifted.jpg
+   the seat holds "Blade"
+AGREE 2-phone-replacement-again · saber: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [1.0.0.0.p:Blade] · panel {"1":"1 new"}
+   New to you 1: * Tue · Flying · VL BFM ~ Hunter · 13/7 09:30 ~ #1 FCPWarden → Blade
+   All changes: Affects schedule 6, Everything 6: * Tue · Flying · VL BFM ~ Hunter · 13/7 09:30 ~ #1 FCPWarden → Blade || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: f2e-004-2-phone-replacement-again-info.jpg, f2e-005-2-phone-replacement-again-new-to-you.jpg, f2e-006-2-phone-replacement-again-everything.jpg, f2e-007-2-phone-replacement-again-board-Tue.jpg, f2e-008-2-phone-replacement-again-view-only.jpg
+errors: none
+
+######## run f2z ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== OLDER lead: a finger held near the foot of the screen, over a lit box
+   finger [data-fill="a:0.1.+"] [data-person="nact"] to [data-fill="a:0.8.+"] (slow) f2z-001-finger-down.jpg f2z-002-finger-lifted.jpg
+   the last holds "R Warden IP + ADD"; where he was "+ ADD"
+errors: none
+
+######## run p2a ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:04 GMT+0800 (GMT+08:00) / 26.5
+
+== 2 phone (WebKit), by taps: on to a second item, then a third: 1
+   tapped [data-slot="1.0.0.0.p"] then [data-fill="a:1.1.+"]:  p2a-001-second-tapped.jpg
+   the second holds "+ ADD"
+STOPPED 2 phone (WebKit), by taps: on to a second item, then a third: 1: locator.tap: Timeout 9000ms exceeded. | Call log: | [2m  - waiting for locator('#sbBoard [data-fill="a:1.1.+"] [data-person="nact"]').first()[22m | 
+   picture: p2a-002-stopped.jpg
+errors: none
+
+######## run p2b ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:04 GMT+0800 (GMT+08:00) / 26.5
+
+== 2 phone (WebKit), by taps: a swap: 2
+   tapped [data-slot="1.0.0.0.p"] then [data-slot="1.0.0.1.p"]:  p2b-001-swap-tapped.jpg
+   "Warden" / "Outlaw"
+AGREE 2-webkit-swap · saber: agrees
+   headings Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"1":""}
+   New to you 0: Nothing new to you this week.
+   All changes: Affects schedule 5, Everything 5: Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p2b-002-2-webkit-swap-info.jpg, p2b-003-2-webkit-swap-new-to-you.jpg, p2b-004-2-webkit-swap-everything.jpg, p2b-005-2-webkit-swap-board-Tue.jpg, p2b-006-2-webkit-swap-view-only.jpg
+errors: none
+
+######## run p4 ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:04 GMT+0800 (GMT+08:00) / 26.5
+
+== 4 phone (WebKit): Saber puts Ranger on by taps; Hunter looks; Hunter takes him off if a tap can
+AGREE 4-webkit-hunter-sees-him · hunter: agrees
+   headings Tue "1 new", Wed "clock", Thu "clock", Fri "clock", Sun "clock" · top "1" · dots [Tue] · OG [a:1.0.0:Ranger] · panel {"1":"1 new"}
+   New to you 1: * Tue · Programme · SODB ~ Saber · 13/7 09:30 ~ Ranger put on
+   All changes: Affects schedule 6, Everything 6: * Tue · Programme · SODB ~ Saber · 13/7 09:30 ~ Ranger put on || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: p4-001-4-webkit-hunter-sees-him-info.jpg, p4-002-4-webkit-hunter-sees-him-new-to-you.jpg, p4-003-4-webkit-hunter-sees-him-everything.jpg, p4-004-4-webkit-hunter-sees-him-board-Tue.jpg, p4-005-4-webkit-hunter-sees-him-view-only.jpg
+   he is picked, the list open p4-006-list.jpg
+   taken off by taps: false  p4-007-after.jpg
+errors: none
+
+######## run s11h ########
+world reopened: 07:40 / WEEKEND - NO FLYING 1 / Mon Jul 13 2026 09:30:02 GMT+0800 (GMT+08:00) / 159.0.8154.112
+
+== 11 the whole day off OIL and on again, both unseen
+   day-off: the switch is on true s11h-001-day-off.jpg
+   day-on: the switch is on false s11h-002-day-on.jpg
+AGREE 11-oil-day-off-and-on-unseen · saber: agrees
+   headings Wed "clock", Thu "clock", Fri "clock", Sat "2 new", Sun "clock" · top "2" · dots [Sat] · OG [] · panel {"5":"2 new"}
+   New to you 2: Sat · The day · 2 NEW: * This day can earn OIL again, and the marks underneath are back ~ Hunter · 13/7 09:30 / * Nothing on this day earns OIL, including anything added later ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 7, Everything 7: Sat · The day · 2 NEW: * This day can earn OIL again, and the marks underneath are back ~ Hunter · 13/7 09:30 / * Nothing on this day earns OIL, including anything added later ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: s11h-003-11-oil-day-off-and-on-unseen-info.jpg, s11h-004-11-oil-day-off-and-on-unseen-new-to-you.jpg, s11h-005-11-oil-day-off-and-on-unseen-everything.jpg, s11h-006-11-oil-day-off-and-on-unseen-board-Sat.jpg, s11h-007-11-oil-day-off-and-on-unseen-view-only.jpg
+
+== 11 one man off OIL, taken back by Undo, both unseen
+   oil-off: Fable was taken off this event — tap to put him back on it s11h-008-oil-off.jpg
+   after his Undo s11h-009-oil-undone.jpg
+AGREE 11-oil-off-and-undone-unseen · saber: agrees
+   headings Wed "clock", Thu "clock", Fri "clock", Sat "clock", Sun "clock" · top "" · dots [] · OG [] · panel {"5":""}
+   New to you 2: Sat · The day · 2 NEW: * Undo — an OIL decision ~ Hunter · 13/7 09:30 / * Fable earns nothing from SDO ~ Hunter · 13/7 09:30
+   All changes: Affects schedule 9, Everything 9: Sat · The day · 4 NEW: * Undo — an OIL decision ~ Hunter · 13/7 09:30 / * Fable earns nothing from SDO ~ Hunter · 13/7 09:30 / This day can earn OIL again, and the marks underneath are back ~ Hunter · 13/7 09:30 / Nothing on this day earns OIL, including anything added later ~ Hunter · 13/7 09:30 || Fri · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Thu · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Wed · Programme · SODB ~ Saber · 13/7 09:00 ~ Start0745 → 07:40 || Sun · Day note ~ Saber · 13/7 09:00 ~ WEEKEND - NO FLYING → WEEKEND - NO FLYING 1 || Sun · Day note ~ Hunter · 13/7 09:00 ~ DUTY CREW ON CALL → DUTY CREW ON CALL 1
+   pictures: s11h-010-11-oil-off-and-undone-unseen-info.jpg, s11h-011-11-oil-off-and-undone-unseen-new-to-you.jpg, s11h-012-11-oil-off-and-undone-unseen-everything.jpg, s11h-013-11-oil-off-and-undone-unseen-board-Sat.jpg, s11h-014-11-oil-off-and-undone-unseen-view-only.jpg
 errors: none
