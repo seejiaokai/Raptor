@@ -38,7 +38,7 @@ Pictures: `pics/final/<desk or phone>-<folder>/`, named after the check.
 
 **How it was walked:** both people used tabs of one browser, reloaded and signed in before each turn. Each look ran in a copy of that browser. My first copying method sometimes lost records, and twice the app then said "Your access is suspended". That was the script's fault: ordinary sign-ins worked 59 of 59. I changed the method to prove each copy whole and walked everything again; only that run is cited. One phone wave picture had a blank panel, so that case was repeated: 7 of 7, `phone-wave-again`.
 
-**NOT DONE:** fit, wrapping and exact looks (for the PC). No finger drag was needed. The live app was not compared.
+**NOT DONE:** fit, wrapping and exact looks (for the PC). The live app was not compared.
 
 Pictures: 157, of which 88 are the cited run and its repeat. Branch: `claude/cloud-walk-595-fixes-1`.
 
