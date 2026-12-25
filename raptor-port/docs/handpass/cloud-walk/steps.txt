@@ -1,0 +1,1562 @@
+
+=== W1-1-D · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:22:48.124Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → W1-1-D-01-world-week-0.png, W1-1-D-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-1-D-03-pair-dentist-0.png, W1-1-D-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-1-D-05-pair-bank-0.png, W1-1-D-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,510 → W1-1-D-07-pair-hours-dentist-open-0.png, W1-1-D-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → W1-1-D-09-pair-hours-dentist-0.png, W1-1-D-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,559 → W1-1-D-11-pair-hours-bank-open-0.png, W1-1-D-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → W1-1-D-13-pair-hours-bank-0.png, W1-1-D-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+s1 v3
+  figures at the start: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+    24 Jul stood at 798 before his window opened and stands at 798
+  Ranger's own window at the start: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. … LEAVE 2026  … n 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Approved
+STEP 1
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-1-D-17-1-list-0.png, W1-1-D-18-1-list.png
+  the pair: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  boxes {"Dentist/Approve":"501,553,129,31","Dentist/Refuse":"636,553,129,31","Dentist/⇄Move":"771,553,129,31","Dentist/Delete":"906,553,129,31","Dentist/A.pdf":"510,636,29,14","Dentist/✕":"543,635,16,16","Dentist/Add":"570,628,71,30","Bank/Approve":"501,722,129,31","Bank/Refuse":"636,722,129,31","Bank/⇄Move":"771,722,129,31","Bank/Delete":"906,722,129,31","Bank/B.pdf":"510,805,28,14","Bank/✕":"542,804,16,16","Bank/Add":"569,797,71,30"}
+STEP 2
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,569 → W1-1-D-19-2-refuse-dentist-0.png, W1-1-D-20-2-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,553,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+  figures after 2: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+    24 Jul stood at 798 before his window opened and stands at 798
+  Ranger's own window after 2: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. … LEAVE 2026  … on 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Refused
+STEP 3
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 701,738 → W1-1-D-23-3-refuse-bank-0.png, W1-1-D-24-3-refuse-bank.png
+    at the pressed point there is now: textarea "Bank" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 820, foot 837 of 864)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 501,553,129,31 → 501,530,129,31 · Dentist/Refuse: 636,553,129,31 → 636,530,129,31 · Dentist/Delete: 771,553,129,31 → 771,530,129,31 · Dentist/A.pdf: 510,636,29,14 → 510,613,29,14 · Dentist/✕: 543,635,16,16 → 543,612,16,16 · Dentist/Add: 570,628,71,30 → 570,605,71,30 · Bank/Approve: 501,722,129,31 → 501,699,129,31 · Bank/Refuse: 636,722,129,31 → 636,699,129,31 · Bank/⇄Move: 771,722,129,31 → 771,699,129,31 · Bank/Delete: 906,722,129,31 → 906,699,129,31 · Bank/B.pdf: 510,805,28,14 → 510,782,28,14 · Bank/✕: 542,804,16,16 → 542,781,16,16 · Bank/Add: 569,797,71,30 → 569,774,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 4
+  pressing "Approved" (lit) on Bank
+  press "Approved" on Bank at 566,715 → W1-1-D-25-4-lit-approved-bank-0.png, W1-1-D-26-4-lit-approved-bank.png
+    at the pressed point there is now: button "Approved" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can go back to pending." · in sight: true (top 820, foot 837 of 864)
+    buttons moved at "Approved" on Bank: none
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 5
+  pressing "Refuse" on Bank, twice fast
+  press "Refuse" on Bank TWICE fast at 701,715 → W1-1-D-27-5-refuse-bank-double-0.png, W1-1-D-28-5-refuse-bank-double.png
+    at the pressed point there is now: button "Refuse" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 820, foot 837 of 864)
+    buttons moved at "Refuse" on Bank: none
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+    buttons moved at steps 2 to 5 together: Dentist/Approve: 501,553,129,31 → 501,530,129,31 · Dentist/Refuse: 636,553,129,31 → 636,530,129,31 · Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,530,129,31 · Dentist/A.pdf: 510,636,29,14 → 510,613,29,14 · Dentist/✕: 543,635,16,16 → 543,612,16,16 · Dentist/Add: 570,628,71,30 → 570,605,71,30 · Bank/Approve: 501,722,129,31 → 501,699,129,31 · Bank/Refuse: 636,722,129,31 → 636,699,129,31 · Bank/⇄Move: 771,722,129,31 → 771,699,129,31 · Bank/Delete: 906,722,129,31 → 906,699,129,31 · Bank/B.pdf: 510,805,28,14 → 510,782,28,14 · Bank/✕: 542,804,16,16 → 542,781,16,16 · Bank/Add: 569,797,71,30 → 569,774,71,30
+  figures after 3 to 5: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+    24 Jul stood at 798 before his window opened and stands at 798
+  Ranger's own window after 3 to 5: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. … LEAVE 2026  … on 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Refused
+STEP 6
+  pressing "Refused" (lit) on Dentist
+  press "Refused" on Dentist at 701,569 → W1-1-D-31-6-lit-refused-dentist-0.png, W1-1-D-32-6-lit-refused-dentist.png
+    at the pressed point there is now: textarea "Dentist" of Dentist
+    line in the list: "Couldn’t change that" · in sight: true (top 820, foot 837 of 864)
+    buttons moved at "Refused" on Dentist: Dentist/Approve: 501,553,129,31 → 501,530,129,31 · Dentist/Refuse: 636,553,129,31 → 636,530,129,31 · Dentist/Delete: 771,553,129,31 → 771,530,129,31 · Dentist/A.pdf: 510,636,29,14 → 510,613,29,14 · Dentist/✕: 543,635,16,16 → 543,612,16,16 · Dentist/Add: 570,628,71,30 → 570,605,71,30 · Bank/Approve: 501,722,129,31 → 501,699,129,31 · Bank/Refuse: 636,722,129,31 → 636,699,129,31 · Bank/⇄Move: 771,722,129,31 → 771,699,129,31 · Bank/Delete: 906,722,129,31 → 906,699,129,31 · Bank/B.pdf: 510,805,28,14 → 510,782,28,14 · Bank/✕: 542,804,16,16 → 542,781,16,16 · Bank/Add: 569,797,71,30 → 569,774,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 7
+  Dentist did not go back to waiting
+  Dentist's Approve: {"n":"Approve","id":"dl-approve-rmrldizq64gywg","lit":false,"grey":true,"t":"LL (AM) holds 24 Jul, so the bid can’t be approved","x":501,"y":530,"w":129,"h":31}
+  what is said: {"list":"Couldn’t change that","note":null,"tip":[]}
+  after 7: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 8
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-1-D-34-8-opened-again-0.png, W1-1-D-35-8-opened-again.png
+  8-opened-again: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-1-D-36-8-after-reload-0.png, W1-1-D-37-8-after-reload.png
+  after the reload: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  press ["[data-testid=\"daylist\"] button","^A\\.pdf"] at 524,643 → W1-1-D-38-8-open-A-0.png, W1-1-D-39-8-open-A.png
+  the viewer reads: Ranger Fri 24 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add LL 10:00–11:00 · approved Placed Saber · Wed 15 
+  press ["[data-testid=\"daylist\"] button","^B\\.pdf"] at 524,812 → W1-1-D-41-8-open-B-0.png, W1-1-D-42-8-open-B.png
+  the viewer reads: Ranger Fri 24 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add LL 10:00–11:00 · approved Placed Saber · Wed 15 
+
+=== W1-1-P · size P · browser 26.5 · lib v1 · 2026-12-25T04:25:22.059Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 154,529 → W1-1-P-01-world-week-0.png, W1-1-P-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  Blade 8 Jul reads: LL
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 67,763 → W1-1-P-03-pair-dentist-0.png, W1-1-P-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 67,763 → W1-1-P-05-pair-bank-0.png, W1-1-P-06-pair-bank.png
+  the cell reads: LLLL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 201,437 → W1-1-P-07-pair-hours-dentist-open-0.png, W1-1-P-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 347,837 → W1-1-P-09-pair-hours-dentist-0.png, W1-1-P-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 201,492 → W1-1-P-11-pair-hours-bank-open-0.png, W1-1-P-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 347,837 → W1-1-P-13-pair-hours-bank-0.png, W1-1-P-14-pair-hours-bank.png
+s1 v3
+  figures at the start: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  (scrolled to find "[data-testid=\"person-bane\"]")
+    24 Jul stood at 574 before his window opened and stands at not drawn
+  Ranger's own window at the start: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd till 31 Dec Only leave after post-in is deducted. … LEAVE LL Mon  … n 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Approved
+STEP 1
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 201,413 → W1-1-P-17-1-list-0.png, W1-1-P-18-1-list.png
+  the pair: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  boxes {"Dentist/Approve":"25,622,84,31","Dentist/Refuse":"115,622,84,31","Dentist/⇄Move":"204,622,84,31","Dentist/Delete":"294,622,84,31","Dentist/Document":"269,661,108,30","Bank/Approve":"25,768,84,31","Bank/Refuse":"115,768,84,31","Bank/⇄Move":"204,768,84,31","Bank/Delete":"294,768,84,31","Bank/Document":"269,807,108,30"}
+STEP 2
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 156,638 → W1-1-P-19-2-refuse-dentist-0.png, W1-1-P-20-2-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 204,622,84,31 → gone · Dentist/Delete: 294,622,84,31 → 204,622,84,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+  figures after 2: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  (scrolled to find "[data-testid=\"person-bane\"]")
+    24 Jul stood at 190 before his window opened and stands at not drawn
+  Ranger's own window after 2: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd till 31 Dec Only leave after post-in is deducted. … LEAVE LL Mon  … on 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Refused
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+STEP 3
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 156,784 → W1-1-P-23-3-refuse-bank-0.png, W1-1-P-24-3-refuse-bank.png
+    at the pressed point there is now: textarea "Bank" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 830, foot 847 of 874)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 25,622,84,31 → 25,599,84,31 · Dentist/Refuse: 115,622,84,31 → 115,599,84,31 · Dentist/Delete: 204,622,84,31 → 204,599,84,31 · Dentist/Document: 269,661,108,30 → 269,638,108,30 · Bank/Approve: 25,768,84,31 → 25,745,84,31 · Bank/Refuse: 115,768,84,31 → 115,745,84,31 · Bank/⇄Move: 204,768,84,31 → 204,745,84,31 · Bank/Delete: 294,768,84,31 → 294,745,84,31 · Bank/Document: 269,807,108,30 → 269,784,108,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 4
+  pressing "Approved" (lit) on Bank
+  press "Approved" on Bank at 67,761 → W1-1-P-25-4-lit-approved-bank-0.png, W1-1-P-26-4-lit-approved-bank.png
+    at the pressed point there is now: no control (dl-line dl-card appr)
+    line in the list: "Delete the refused LL (AM) first. Then this LL can go back to pending." · in sight: true (top 814, foot 847 of 874)
+    buttons moved at "Approved" on Bank: Dentist/Approve: 25,599,84,31 → 25,583,84,31 · Dentist/Refuse: 115,599,84,31 → 115,583,84,31 · Dentist/Delete: 204,599,84,31 → 204,583,84,31 · Dentist/Document: 269,638,108,30 → 269,622,108,30 · Bank/Approve: 25,745,84,31 → 25,729,84,31 · Bank/Refuse: 115,745,84,31 → 115,729,84,31 · Bank/⇄Move: 204,745,84,31 → 204,729,84,31 · Bank/Delete: 294,745,84,31 → 294,729,84,31 · Bank/Document: 269,784,108,30 → 269,768,108,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 5
+  pressing "Refuse" on Bank, twice fast
+  press "Refuse" on Bank TWICE fast at 156,744 → W1-1-P-27-5-refuse-bank-double-0.png, W1-1-P-28-5-refuse-bank-double.png
+    at the pressed point there is now: no control (dl-line dl-card appr)
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 830, foot 847 of 874)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 25,583,84,31 → 25,599,84,31 · Dentist/Refuse: 115,583,84,31 → 115,599,84,31 · Dentist/Delete: 204,583,84,31 → 204,599,84,31 · Dentist/Document: 269,622,108,30 → 269,638,108,30 · Bank/Approve: 25,729,84,31 → 25,745,84,31 · Bank/Refuse: 115,729,84,31 → 115,745,84,31 · Bank/⇄Move: 204,729,84,31 → 204,745,84,31 · Bank/Delete: 294,729,84,31 → 294,745,84,31 · Bank/Document: 269,768,108,30 → 269,784,108,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+    buttons moved at steps 2 to 5 together: Dentist/Approve: 25,622,84,31 → 25,599,84,31 · Dentist/Refuse: 115,622,84,31 → 115,599,84,31 · Dentist/⇄Move: 204,622,84,31 → gone · Dentist/Delete: 294,622,84,31 → 204,599,84,31 · Dentist/Document: 269,661,108,30 → 269,638,108,30 · Bank/Approve: 25,768,84,31 → 25,745,84,31 · Bank/Refuse: 115,768,84,31 → 115,745,84,31 · Bank/⇄Move: 204,768,84,31 → 204,745,84,31 · Bank/Delete: 294,768,84,31 → 294,745,84,31 · Bank/Document: 269,807,108,30 → 269,784,108,30
+  figures after 3 to 5: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  (scrolled to find "[data-testid=\"person-bane\"]")
+    24 Jul stood at 190 before his window opened and stands at not drawn
+  Ranger's own window after 3 to 5: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd till 31 Dec Only leave after post-in is deducted. … LEAVE LL Mon  … on 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Refused
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+STEP 6
+  pressing "Refused" (lit) on Dentist
+  press "Refused" on Dentist at 156,638 → W1-1-P-31-6-lit-refused-dentist-0.png, W1-1-P-32-6-lit-refused-dentist.png
+    at the pressed point there is now: textarea "Dentist" of Dentist
+    line in the list: "Couldn’t change that" · in sight: true (top 830, foot 847 of 874)
+    buttons moved at "Refused" on Dentist: Dentist/Approve: 25,622,84,31 → 25,599,84,31 · Dentist/Refuse: 115,622,84,31 → 115,599,84,31 · Dentist/Delete: 204,622,84,31 → 204,599,84,31 · Dentist/Document: 269,661,108,30 → 269,638,108,30 · Bank/Approve: 25,768,84,31 → 25,745,84,31 · Bank/Refuse: 115,768,84,31 → 115,745,84,31 · Bank/⇄Move: 204,768,84,31 → 204,745,84,31 · Bank/Delete: 294,768,84,31 → 294,745,84,31 · Bank/Document: 269,807,108,30 → 269,784,108,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 7
+  Dentist did not go back to waiting
+  Dentist's Approve: {"n":"Approve","id":"dl-approve-rmrldjbni4rr05","lit":false,"grey":true,"t":"LL (AM) holds 24 Jul, so the bid can’t be approved","x":25,"y":599,"w":84,"h":31}
+  press "[data-testid=\"dl-approve-rmrldjbni4rr05\"]" (greyed) at 67,615 → W1-1-P-33-7-tap-grey-approve-0.png, W1-1-P-34-7-tap-grey-approve.png
+  what is said: {"list":"Couldn’t change that","note":null,"tip":[]}
+  after 7: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 8
+  press "[data-testid=\"dl-approve-rmrldjbni4rr05\"]" (greyed) at 67,638 → W1-1-P-35-7-tap-grey-approve-clean-0.png, W1-1-P-36-7-tap-grey-approve-clean.png
+    no line and no passing note
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 201,413 → W1-1-P-37-8-opened-again-0.png, W1-1-P-38-8-opened-again.png
+  8-opened-again: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 201,413 → W1-1-P-39-8-after-reload-0.png, W1-1-P-40-8-after-reload.png
+  after the reload: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== W1-1-C · size C · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:28:18.936Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 154,528 → W1-1-C-01-world-week-0.png, W1-1-C-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  Blade 8 Jul reads: LL
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 67,763 → W1-1-C-03-pair-dentist-0.png, W1-1-C-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 67,763 → W1-1-C-05-pair-bank-0.png, W1-1-C-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 201,437 → W1-1-C-07-pair-hours-dentist-open-0.png, W1-1-C-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 347,837 → W1-1-C-09-pair-hours-dentist-0.png, W1-1-C-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 201,492 → W1-1-C-11-pair-hours-bank-open-0.png, W1-1-C-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 347,837 → W1-1-C-13-pair-hours-bank-0.png, W1-1-C-14-pair-hours-bank.png
+s1 v3
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures at the start: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  (scrolled to find "[data-testid=\"person-bane\"]")
+    24 Jul stood at 191 before his window opened and stands at not drawn
+  Ranger's own window at the start: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd till 31 Dec Only leave after post-in is deducted. … LEAVE 2026 an … n 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Approved
+STEP 1
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 201,414 → W1-1-C-17-1-list-0.png, W1-1-C-18-1-list.png
+  the pair: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  boxes {"Dentist/Approve":"25,550,84,31","Dentist/Refuse":"115,550,84,31","Dentist/⇄Move":"204,550,84,31","Dentist/Delete":"294,550,84,31","Dentist/A.pdf":"34,633,29,14","Dentist/✕":"67,632,16,16","Dentist/Add":"94,625,71,30","Bank/Approve":"25,732,84,31","Bank/Refuse":"115,732,84,31","Bank/⇄Move":"204,732,84,31","Bank/Delete":"294,732,84,31","Bank/B.pdf":"34,815,28,14","Bank/✕":"66,814,16,16","Bank/Add":"93,807,71,30"}
+STEP 2
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 156,566 → W1-1-C-19-2-refuse-dentist-0.png, W1-1-C-20-2-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 204,550,84,31 → gone · Dentist/Delete: 294,550,84,31 → 204,550,84,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+  figures after 2: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  (scrolled to find "[data-testid=\"person-bane\"]")
+    24 Jul stood at 191 before his window opened and stands at not drawn
+  Ranger's own window after 2: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd till 31 Dec Only leave after post-in is deducted. … LEAVE 2026 an … on 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Refused
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+STEP 3
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 156,748 → W1-1-C-23-3-refuse-bank-0.png, W1-1-C-24-3-refuse-bank.png
+    at the pressed point there is now: textarea "Bank" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 830, foot 847 of 874)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 25,550,84,31 → 25,527,84,31 · Dentist/Refuse: 115,550,84,31 → 115,527,84,31 · Dentist/Delete: 204,550,84,31 → 204,527,84,31 · Dentist/A.pdf: 34,633,29,14 → 34,610,29,14 · Dentist/✕: 67,632,16,16 → 67,609,16,16 · Dentist/Add: 94,625,71,30 → 94,602,71,30 · Bank/Approve: 25,732,84,31 → 25,709,84,31 · Bank/Refuse: 115,732,84,31 → 115,709,84,31 · Bank/⇄Move: 204,732,84,31 → 204,709,84,31 · Bank/Delete: 294,732,84,31 → 294,709,84,31 · Bank/B.pdf: 34,815,28,14 → 34,792,28,14 · Bank/✕: 66,814,16,16 → 66,791,16,16 · Bank/Add: 93,807,71,30 → 93,784,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 4
+  pressing "Approved" (lit) on Bank
+  press "Approved" on Bank at 67,725 → W1-1-C-25-4-lit-approved-bank-0.png, W1-1-C-26-4-lit-approved-bank.png
+    at the pressed point there is now: no control (dl-line dl-card appr)
+    line in the list: "Delete the refused LL (AM) first. Then this LL can go back to pending." · in sight: true (top 814, foot 847 of 874)
+    buttons moved at "Approved" on Bank: Dentist/Approve: 25,527,84,31 → 25,511,84,31 · Dentist/Refuse: 115,527,84,31 → 115,511,84,31 · Dentist/Delete: 204,527,84,31 → 204,511,84,31 · Dentist/A.pdf: 34,610,29,14 → 34,594,29,14 · Dentist/✕: 67,609,16,16 → 67,593,16,16 · Dentist/Add: 94,602,71,30 → 94,586,71,30 · Bank/Approve: 25,709,84,31 → 25,693,84,31 · Bank/Refuse: 115,709,84,31 → 115,693,84,31 · Bank/⇄Move: 204,709,84,31 → 204,693,84,31 · Bank/Delete: 294,709,84,31 → 294,693,84,31 · Bank/B.pdf: 34,792,28,14 → 34,776,28,14 · Bank/✕: 66,791,16,16 → 66,775,16,16 · Bank/Add: 93,784,71,30 → 93,768,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 5
+  pressing "Refuse" on Bank, twice fast
+  press "Refuse" on Bank TWICE fast at 156,708 → W1-1-C-27-5-refuse-bank-double-0.png, W1-1-C-28-5-refuse-bank-double.png
+    at the pressed point there is now: no control (dl-line dl-card appr)
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 830, foot 847 of 874)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 25,511,84,31 → 25,527,84,31 · Dentist/Refuse: 115,511,84,31 → 115,527,84,31 · Dentist/Delete: 204,511,84,31 → 204,527,84,31 · Dentist/A.pdf: 34,594,29,14 → 34,610,29,14 · Dentist/✕: 67,593,16,16 → 67,609,16,16 · Dentist/Add: 94,586,71,30 → 94,602,71,30 · Bank/Approve: 25,693,84,31 → 25,709,84,31 · Bank/Refuse: 115,693,84,31 → 115,709,84,31 · Bank/⇄Move: 204,693,84,31 → 204,709,84,31 · Bank/Delete: 294,693,84,31 → 294,709,84,31 · Bank/B.pdf: 34,776,28,14 → 34,792,28,14 · Bank/✕: 66,775,16,16 → 66,791,16,16 · Bank/Add: 93,768,71,30 → 93,784,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+    buttons moved at steps 2 to 5 together: Dentist/Approve: 25,550,84,31 → 25,527,84,31 · Dentist/Refuse: 115,550,84,31 → 115,527,84,31 · Dentist/⇄Move: 204,550,84,31 → gone · Dentist/Delete: 294,550,84,31 → 204,527,84,31 · Dentist/A.pdf: 34,633,29,14 → 34,610,29,14 · Dentist/✕: 67,632,16,16 → 67,609,16,16 · Dentist/Add: 94,625,71,30 → 94,602,71,30 · Bank/Approve: 25,732,84,31 → 25,709,84,31 · Bank/Refuse: 115,732,84,31 → 115,709,84,31 · Bank/⇄Move: 204,732,84,31 → 204,709,84,31 · Bank/Delete: 294,732,84,31 → 294,709,84,31 · Bank/B.pdf: 34,815,28,14 → 34,792,28,14 · Bank/✕: 66,814,16,16 → 66,791,16,16 · Bank/Add: 93,807,71,30 → 93,784,71,30
+  figures after 3 to 5: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  (scrolled to find "[data-testid=\"person-bane\"]")
+    24 Jul stood at 191 before his window opened and stands at not drawn
+  Ranger's own window after 3 to 5: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd till 31 Dec Only leave after post-in is deducted. … LEAVE 2026 an … on 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Fri 24 Jul, AM 0.5 Approved LL Fri 24 Jul, AM 0.5 Refused
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+STEP 6
+  pressing "Refused" (lit) on Dentist
+  press "Refused" on Dentist at 156,566 → W1-1-C-31-6-lit-refused-dentist-0.png, W1-1-C-32-6-lit-refused-dentist.png
+    at the pressed point there is now: textarea "Dentist" of Dentist
+    line in the list: "Couldn’t change that" · in sight: true (top 830, foot 847 of 874)
+    buttons moved at "Refused" on Dentist: Dentist/Approve: 25,550,84,31 → 25,527,84,31 · Dentist/Refuse: 115,550,84,31 → 115,527,84,31 · Dentist/Delete: 204,550,84,31 → 204,527,84,31 · Dentist/A.pdf: 34,633,29,14 → 34,610,29,14 · Dentist/✕: 67,632,16,16 → 67,609,16,16 · Dentist/Add: 94,625,71,30 → 94,602,71,30 · Bank/Approve: 25,732,84,31 → 25,709,84,31 · Bank/Refuse: 115,732,84,31 → 115,709,84,31 · Bank/⇄Move: 204,732,84,31 → 204,709,84,31 · Bank/Delete: 294,732,84,31 → 294,709,84,31 · Bank/B.pdf: 34,815,28,14 → 34,792,28,14 · Bank/✕: 66,814,16,16 → 66,791,16,16 · Bank/Add: 93,807,71,30 → 93,784,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 7
+  Dentist did not go back to waiting
+  Dentist's Approve: {"n":"Approve","id":"dl-approve-rmrldj58u4k08c","lit":false,"grey":true,"t":"LL (AM) holds 24 Jul, so the bid can’t be approved","x":25,"y":527,"w":84,"h":31}
+  press "[data-testid=\"dl-approve-rmrldj58u4k08c\"]" (greyed) at 67,543 → W1-1-C-33-7-tap-grey-approve-0.png, W1-1-C-34-7-tap-grey-approve.png
+  what is said: {"list":"Couldn’t change that","note":null,"tip":[]}
+  after 7: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 8
+  press "[data-testid=\"dl-approve-rmrldj58u4k08c\"]" (greyed) at 67,566 → W1-1-C-35-7-tap-grey-approve-clean-0.png, W1-1-C-36-7-tap-grey-approve-clean.png
+    no line and no passing note
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 201,414 → W1-1-C-37-8-opened-again-0.png, W1-1-C-38-8-opened-again.png
+  8-opened-again: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-24\"]")
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 201,414 → W1-1-C-39-8-after-reload-0.png, W1-1-C-40-8-after-reload.png
+  after the reload: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  press ["[data-testid=\"daylist\"] button","^A\\.pdf"] at 48,640 → W1-1-C-41-8-open-A-0.png, W1-1-C-42-8-open-A.png
+  the viewer reads: Ranger Fri 24 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add LL 10:00–11:00 · approved Placed Saber · Wed 15 
+  press ["[data-testid=\"daylist\"] button","^B\\.pdf"] at 48,822 → W1-1-C-44-8-open-B-0.png, W1-1-C-45-8-open-B.png
+  the viewer reads: Ranger Fri 24 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Approve Refused Delete till 24 Jul A.pdf ✕ Add LL 10:00–11:00 · approved Placed Saber · Wed 15 
+
+=== W1-2-D · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:22:47.925Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → W1-2-D-01-world-week-0.png, W1-2-D-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-2-D-03-pair-dentist-0.png, W1-2-D-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-2-D-05-pair-bank-0.png, W1-2-D-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,531 → W1-2-D-07-pair-hours-dentist-open-0.png, W1-2-D-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → W1-2-D-09-pair-hours-dentist-0.png, W1-2-D-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,567 → W1-2-D-11-pair-hours-bank-open-0.png, W1-2-D-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → W1-2-D-13-pair-hours-bank-0.png, W1-2-D-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+s2 v2
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+SET-UP: "Refuse" on Dentist once
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,569 → W1-2-D-15-0-refuse-dentist-0.png, W1-2-D-16-0-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,553,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 1
+  pressing "Delete" on Dentist
+  press "Delete" on Dentist at 836,569 → W1-2-D-17-1-delete-dentist-0.png, W1-2-D-18-1-delete-dentist.png
+    at the pressed point there is now: no control (dl-pairs)
+    no line and no passing note
+    the list is closed
+    Undo "Undo — removing Ranger’s bid" · Redo GREY "Redo"
+STEP 2
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-19-2-opened-0.png, W1-2-D-20-2-opened.png
+  a day with one leave opens its own window: "LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files B.pdf
+  opened again: 0 entries
+  press "Refuse" in the one-leave window at 701,610 → W1-2-D-21-2-refuse-bank-0.png, W1-2-D-22-2-refuse-bank.png
+    no line and no passing note
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → W1-2-D-24-2-bank-after-0.png, W1-2-D-25-2-bank-after.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  2-bank-after: 0 entries
+STEP 3: Undo x3
+  Undo offers: "Undo — a decision on a bid"
+  press Undo at 1088,28 → W1-2-D-26-3-undo-1-0.png, W1-2-D-27-3-undo-1.png
+    passing note: "Undid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-28-3-undo-1-day-0.png, W1-2-D-29-3-undo-1-day.png
+  a day with one leave opens its own window: "LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files B.pdf
+  3-undo-1-day: 0 entries
+  Undo offers: "Undo — removing Ranger’s bid"
+  press Undo at 1088,28 → W1-2-D-30-3-undo-2-0.png, W1-2-D-31-3-undo-2.png
+    passing note: "Undid: removing Ranger’s bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-32-3-undo-2-day-0.png, W1-2-D-33-3-undo-2-day.png
+  3-undo-2-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  Undo offers: "Undo — a decision on a bid"
+  press Undo at 1088,28 → W1-2-D-34-3-undo-3-0.png, W1-2-D-35-3-undo-3.png
+    passing note: "Undid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-36-3-undo-3-day-0.png, W1-2-D-37-3-undo-3-day.png
+  3-undo-3-day: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — Ranger’s LL (10:00–11:00)" · Redo "Redo — a decision on a bid"
+STEP 4: Redo x3
+  Redo offers: "Redo — a decision on a bid"
+  press Redo at 1128,28 → W1-2-D-38-4-redo-1-0.png, W1-2-D-39-4-redo-1.png
+    passing note: "Redid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-40-4-redo-1-day-0.png, W1-2-D-41-4-redo-1-day.png
+  4-redo-1-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  Redo offers: "Redo — removing Ranger’s bid"
+  press Redo at 1128,28 → W1-2-D-42-4-redo-2-0.png, W1-2-D-43-4-redo-2.png
+    passing note: "Redid: removing Ranger’s bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-44-4-redo-2-day-0.png, W1-2-D-45-4-redo-2-day.png
+  a day with one leave opens its own window: "LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files B.pdf
+  4-redo-2-day: 0 entries
+  Redo offers: "Redo — a decision on a bid"
+  press Redo at 1128,28 → W1-2-D-46-4-redo-3-0.png, W1-2-D-47-4-redo-3.png
+    passing note: "Redid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → W1-2-D-48-4-redo-3-day-0.png, W1-2-D-49-4-redo-3-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  4-redo-3-day: 0 entries
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+STEP 5: Undo x3
+  Undo offers: "Undo — a decision on a bid"
+  press Undo at 1088,28 → W1-2-D-50-5-undo-1-0.png, W1-2-D-51-5-undo-1.png
+    passing note: "Undid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-52-5-undo-1-day-0.png, W1-2-D-53-5-undo-1-day.png
+  a day with one leave opens its own window: "LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files B.pdf
+  5-undo-1-day: 0 entries
+  Undo offers: "Undo — removing Ranger’s bid"
+  press Undo at 1088,28 → W1-2-D-54-5-undo-2-0.png, W1-2-D-55-5-undo-2.png
+    passing note: "Undid: removing Ranger’s bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-56-5-undo-2-day-0.png, W1-2-D-57-5-undo-2-day.png
+  5-undo-2-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  Undo offers: "Undo — a decision on a bid"
+  press Undo at 1088,28 → W1-2-D-58-5-undo-3-0.png, W1-2-D-59-5-undo-3.png
+    passing note: "Undid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-60-5-undo-3-day-0.png, W1-2-D-61-5-undo-3-day.png
+  5-undo-3-day: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — Ranger’s LL (10:00–11:00)" · Redo "Redo — a decision on a bid"
+STEP 6: Redo x3, reload
+  Redo offers: "Redo — a decision on a bid"
+  press Redo at 1128,28 → W1-2-D-62-6-redo-1-0.png, W1-2-D-63-6-redo-1.png
+    passing note: "Redid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-64-6-redo-1-day-0.png, W1-2-D-65-6-redo-1-day.png
+  6-redo-1-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  Redo offers: "Redo — removing Ranger’s bid"
+  press Redo at 1128,28 → W1-2-D-66-6-redo-2-0.png, W1-2-D-67-6-redo-2.png
+    passing note: "Redid: removing Ranger’s bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-68-6-redo-2-day-0.png, W1-2-D-69-6-redo-2-day.png
+  a day with one leave opens its own window: "LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files B.pdf
+  6-redo-2-day: 0 entries
+  Redo offers: "Redo — a decision on a bid"
+  press Redo at 1128,28 → W1-2-D-70-6-redo-3-0.png, W1-2-D-71-6-redo-3.png
+    passing note: "Redid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → W1-2-D-72-6-redo-3-day-0.png, W1-2-D-73-6-redo-3-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  6-redo-3-day: 0 entries
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → W1-2-D-74-6-after-reload-0.png, W1-2-D-75-6-after-reload.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  6-after-reload: 0 entries
+STEP 7
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Bank” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  press "Approve" in the one-leave window at 566,623 → W1-2-D-76-7-approve-bank-0.png, W1-2-D-77-7-approve-bank.png
+    no line and no passing note
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-78-7-day-0.png, W1-2-D-79-7-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:01" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files B.pdf
+  7-day: 0 entries
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-2-D-80-7-after-reload-0.png, W1-2-D-81-7-after-reload.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:01" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files B.pdf
+  7-after-reload: 0 entries
+
+=== W1-3-D · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:25:03.735Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → W1-3-D-01-world-week-0.png, W1-3-D-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-3-D-03-pair-dentist-0.png, W1-3-D-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-3-D-05-pair-bank-0.png, W1-3-D-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,461 → W1-3-D-07-pair-hours-dentist-open-0.png, W1-3-D-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → W1-3-D-09-pair-hours-dentist-0.png, W1-3-D-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,531 → W1-3-D-11-pair-hours-bank-open-0.png, W1-3-D-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → W1-3-D-13-pair-hours-bank-0.png, W1-3-D-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+s3 v2
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 1
+  figures before: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → W1-3-D-15-1-list-0.png, W1-3-D-16-1-list.png
+  the pair: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  pressing "Approved" (lit) on Dentist
+  press "Approved" on Dentist at 566,569 → W1-3-D-17-1-lit-approved-dentist-0.png, W1-3-D-18-1-lit-approved-dentist.png
+    at the pressed point there is now: button "Approve" of Dentist
+    no line and no passing note
+    buttons moved at "Approved" on Dentist: none
+  after: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files ["A.pdf"] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 2
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 701,738 → W1-3-D-19-2-refuse-bank-0.png, W1-3-D-20-2-refuse-bank.png
+    at the pressed point there is now: no control (inped-rmk bp-rmk dark)
+    line in the list: "*LL request on 23 Jul 26 — decide or clear it before changing the LL" · in sight: true (top 820, foot 837 of 864)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 501,553,129,31 → 501,530,129,31 · Dentist/Refuse: 636,553,129,31 → 636,530,129,31 · Dentist/⇄Move: 771,553,129,31 → 771,530,129,31 · Dentist/Delete: 906,553,129,31 → 906,530,129,31 · Dentist/A.pdf: 510,636,29,14 → 510,613,29,14 · Dentist/✕: 543,635,16,16 → 543,612,16,16 · Dentist/Add: 570,628,71,30 → 570,605,71,30 · Bank/Approve: 501,722,129,31 → 501,699,129,31 · Bank/Refuse: 636,722,129,31 → 636,699,129,31 · Bank/⇄Move: 771,722,129,31 → 771,699,129,31 · Bank/Delete: 906,722,129,31 → 906,699,129,31 · Bank/B.pdf: 510,805,28,14 → 510,782,28,14 · Bank/✕: 542,804,16,16 → 542,781,16,16 · Bank/Add: 569,797,71,30 → 569,774,71,30
+  after: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files ["A.pdf"] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 3
+  press "[data-testid=\"lw-tab-approvals\"]" at 177,89 → W1-3-D-21-3-approvals-0.png, W1-3-D-22-3-approvals.png
+  before the press: {"lines":12,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 12","his":"Ranger IP LL Thu 23 Jul, AM › 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":[],"note":null,"toast":null,"bank":0}
+  (scrolled to find "[data-w1=\"appr-approve\"]")
+  press "[data-w1=\"appr-approve\"]" at 1121,732 → W1-3-D-23-3-approve-0.png, W1-3-D-24-3-approve.png
+  after "Approve": {"lines":12,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 12","his":"Ranger IP LL Thu 23 Jul, AM › LL (AM) holds 23 Jul, so the bid can’t be approved 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":["LL (AM) holds 23 Jul, so the bid can’t be approved"],"note":null,"toast":null,"bank":0}
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,686 → W1-3-D-25-3-day-0.png, W1-3-D-26-3-day.png
+  3-day: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files ["A.pdf"] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures then: Ranger's grid row ["Ranger IP","12 8"] · Approvals 14
+STEP 4
+  press "[data-testid=\"lw-tab-approvals\"]" at 177,89 → W1-3-D-27-4-approvals-0.png, W1-3-D-28-4-approvals.png
+  before: {"lines":12,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 12","his":"Ranger IP LL Thu 23 Jul, AM › 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":[],"note":null,"toast":null,"bank":0}
+  press "[data-testid=\"appr-approve-all\"]" at 1212,207 → W1-3-D-29-4-all-first-0.png, W1-3-D-30-4-all-first.png
+  after the first tap: {"lines":12,"tab":"Approvals 14","sub":"12 pending","all":"Approve 12 — tap again","his":"Ranger IP LL Thu 23 Jul, AM › 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":[],"note":null,"toast":null,"bank":0}
+  press "[data-testid=\"appr-approve-all\"]" at 1179,207 → W1-3-D-31-4-all-second-0.png, W1-3-D-32-4-all-second.png
+  after the second tap: {"lines":1,"tab":"Approvals 3","sub":"1 pending","all":"Approve all 1","his":"Ranger IP LL Thu 23 Jul, AM › LL (AM) holds 23 Jul, so the bid can’t be approved 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":["LL (AM) holds 23 Jul, so the bid can’t be approved"],"note":"Approved 11 of 12 bids","toast":null,"bank":0}
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,686 → W1-3-D-33-4-day-0.png, W1-3-D-34-4-day.png
+  4-day: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files ["A.pdf"] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures then: Ranger's grid row ["Ranger IP","12 8"] · Approvals 3
+STEP 5
+  press "[data-testid=\"lw-tab-approvals\"]" at 174,89 → W1-3-D-35-5-approvals-0.png, W1-3-D-36-5-approvals.png
+  before: {"lines":1,"tab":"Approvals 3","sub":"1 pending","all":"Approve all 1","his":"Ranger IP LL Thu 23 Jul, AM › 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":[],"note":null,"toast":null,"bank":0}
+  press "[data-w1=\"appr-refuse\"]" at 1229,300 → W1-3-D-37-5-refuse-0.png, W1-3-D-38-5-refuse.png
+  after "Refuse": {"lines":0,"tab":"Approvals 2","sub":"0 pending","all":"Approve all 0 (greyed)","his":"his line is not in the list","btns":[],"why":[],"note":"Refused Ranger's LL (AM) · Thu 23 Jul","toast":null,"bank":0}
+STEP 6
+  press "[data-testid=\"appr-note-undo\"]" at 972,817 → W1-3-D-39-6-note-undo-0.png, W1-3-D-40-6-note-undo.png
+  after the note's "Undo": {"lines":1,"tab":"Approvals 3","sub":"1 pending","all":"Approve all 1","his":"Ranger IP LL Thu 23 Jul, AM › 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":[],"note":null,"toast":"Undid: a decision on a bid","bank":0}
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,686 → W1-3-D-41-6-day-0.png, W1-3-D-42-6-day.png
+  6-day: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files ["A.pdf"] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures then: Ranger's grid row ["Ranger IP","12 8"] · Approvals 3
+STEP 7
+  press "[data-testid=\"lw-tab-approvals\"]" at 174,89 → W1-3-D-43-7-approvals-0.png, W1-3-D-44-7-approvals.png
+  before: {"lines":1,"tab":"Approvals 3","sub":"1 pending","all":"Approve all 1","his":"Ranger IP LL Thu 23 Jul, AM › 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":[],"note":null,"toast":"Undid: a decision on a bid","bank":0}
+  press "[data-w1=\"appr-refuse\"]" at 1229,300 → W1-3-D-45-7-refuse-0.png, W1-3-D-46-7-refuse.png
+  after "Refuse": {"lines":0,"tab":"Approvals 2","sub":"0 pending","all":"Approve all 0 (greyed)","his":"his line is not in the list","btns":[],"why":[],"note":"Refused Ranger's LL (AM) · Thu 23 Jul","toast":null,"bank":0}
+  the note has gone: {"lines":0,"tab":"Approvals 2","sub":"0 pending","all":"Approve all 0 (greyed)","his":"his line is not in the list","btns":[],"why":[],"note":null,"toast":null,"bank":0}
+  Undo offers: "Undo — a decision on a bid"
+  press Undo at 1088,28 → W1-3-D-48-7-top-undo-0.png, W1-3-D-49-7-top-undo.png
+    passing note: "Undid: a decision on a bid"
+  after the top bar's Undo: {"lines":1,"tab":"Approvals 3","sub":"1 pending","all":"Approve all 1","his":"Ranger IP LL Thu 23 Jul, AM › 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber Approve Refuse","btns":["Thu 23 Jul, AM ›","","Approve","Refuse"],"why":[],"note":null,"toast":"Undid: a decision on a bid","bank":0}
+  Redo offers: "Redo — a decision on a bid"
+  press Redo at 1128,28 → W1-3-D-50-7-top-redo-0.png, W1-3-D-51-7-top-redo.png
+    passing note: "Redid: a decision on a bid"
+  after Redo: {"lines":0,"tab":"Approvals 2","sub":"0 pending","all":"Approve all 0 (greyed)","his":"his line is not in the list","btns":[],"why":[],"note":null,"toast":"Redid: a decision on a bid","bank":0}
+STEP 8
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → W1-3-D-52-8-list-0.png, W1-3-D-53-8-list.png
+  the day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 701,738 → W1-3-D-54-8-refuse-bank-0.png, W1-3-D-55-8-refuse-bank.png
+    at the pressed point there is now: textarea "Bank" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 820, foot 837 of 864)
+    passing note: "Redid: a decision on a bid"
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 501,553,129,31 → 501,530,129,31 · Dentist/Refuse: 636,553,129,31 → 636,530,129,31 · Dentist/Delete: 771,553,129,31 → 771,530,129,31 · Dentist/A.pdf: 510,636,29,14 → 510,613,29,14 · Dentist/✕: 543,635,16,16 → 543,612,16,16 · Dentist/Add: 570,628,71,30 → 570,605,71,30 · Bank/Approve: 501,722,129,31 → 501,699,129,31 · Bank/Refuse: 636,722,129,31 → 636,699,129,31 · Bank/⇄Move: 771,722,129,31 → 771,699,129,31 · Bank/Delete: 906,722,129,31 → 906,699,129,31 · Bank/B.pdf: 510,805,28,14 → 510,782,28,14 · Bank/✕: 542,804,16,16 → 542,781,16,16 · Bank/Add: 569,797,71,30 → 569,774,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures after 8: Ranger's grid row ["Ranger IP","12 8"] · Approvals 2
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → W1-3-D-56-8-after-reload-0.png, W1-3-D-57-8-after-reload.png
+  8-after-reload: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== W1-3-P · size P · browser 26.5 · lib v1 · 2026-12-25T04:26:39.381Z
+  app clock: Wed Jul 15 2026 09:00:01 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 154,529 → W1-3-P-01-world-week-0.png, W1-3-P-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  Blade 8 Jul reads: LL
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 67,763 → W1-3-P-03-pair-dentist-0.png, W1-3-P-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 67,763 → W1-3-P-05-pair-bank-0.png, W1-3-P-06-pair-bank.png
+  the cell reads: LLLL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 201,437 → W1-3-P-07-pair-hours-dentist-open-0.png, W1-3-P-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 347,837 → W1-3-P-09-pair-hours-dentist-0.png, W1-3-P-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 201,548 → W1-3-P-11-pair-hours-bank-open-0.png, W1-3-P-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 347,837 → W1-3-P-13-pair-hours-bank-0.png, W1-3-P-14-pair-hours-bank.png
+s3 v2
+STEP 1
+  figures before: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-3-P-15-1-list-0.png, W1-3-P-16-1-list.png
+  the pair: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  pressing "Approved" (lit) on Dentist
+  press "Approved" on Dentist at 67,638 → W1-3-P-17-1-lit-approved-dentist-0.png, W1-3-P-18-1-lit-approved-dentist.png
+    at the pressed point there is now: button "Approve" of Dentist
+    no line and no passing note
+    buttons moved at "Approved" on Dentist: none
+  after: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files [] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 2
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 156,784 → W1-3-P-19-2-refuse-bank-0.png, W1-3-P-20-2-refuse-bank.png
+    at the pressed point there is now: textarea "Bank" of Bank
+    line in the list: "*LL request on 23 Jul 26 — decide or clear it before changing the LL" · in sight: true (top 814, foot 847 of 874)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 25,622,84,31 → 25,583,84,31 · Dentist/Refuse: 115,622,84,31 → 115,583,84,31 · Dentist/⇄Move: 204,622,84,31 → 204,583,84,31 · Dentist/Delete: 294,622,84,31 → 294,583,84,31 · Dentist/Document: 269,661,108,30 → 269,622,108,30 · Bank/Approve: 25,768,84,31 → 25,729,84,31 · Bank/Refuse: 115,768,84,31 → 115,729,84,31 · Bank/⇄Move: 204,768,84,31 → 204,729,84,31 · Bank/Delete: 294,768,84,31 → 294,729,84,31 · Bank/Document: 269,807,108,30 → 269,768,108,30
+  after: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files [] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 3
+  press "[data-testid=\"lw-tab-approvals\"]" at 135,75 → W1-3-P-21-3-approvals-0.png, W1-3-P-22-3-approvals.png
+  press "[data-testid=\"appr-m-2026-07\"]" at 306,210 → W1-3-P-23-3-approvals-jul-0.png, W1-3-P-24-3-approvals-jul.png
+  before the press: {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 1","his":"Ranger IP LL 23 Jul AM › Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":[],"note":null,"toast":null,"bank":0}
+  press "[data-w1=\"appr-approve\"]" at 276,346 → W1-3-P-25-3-approve-0.png, W1-3-P-26-3-approve.png
+  after "Approve": {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 1","his":"Ranger IP LL 23 Jul AM › LL (AM) holds 23 Jul, so the bid can’t be approved Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":["LL (AM) holds 23 Jul, so the bid can’t be approved"],"note":null,"toast":null,"bank":0}
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,491 → W1-3-P-27-3-day-0.png, W1-3-P-28-3-day.png
+  3-day: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files [] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures then: Ranger's grid row ["Ranger IP","12 8"] · Approvals 14
+STEP 4
+  press "[data-testid=\"lw-tab-approvals\"]" at 135,75 → W1-3-P-29-4-approvals-0.png, W1-3-P-30-4-approvals.png
+  press "[data-testid=\"appr-m-2026-07\"]" at 306,210 → W1-3-P-31-4-approvals-jul-0.png, W1-3-P-32-4-approvals-jul.png
+  before: {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 1","his":"Ranger IP LL 23 Jul AM › Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":[],"note":null,"toast":null,"bank":0}
+  press "[data-testid=\"appr-approve-all\"]" at 318,252 → W1-3-P-33-4-all-first-0.png, W1-3-P-34-4-all-first.png
+  after the first tap: {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve 1 — tap again","his":"Ranger IP LL 23 Jul AM › Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":[],"note":null,"toast":null,"bank":0}
+  press "[data-testid=\"appr-approve-all\"]" at 286,252 → W1-3-P-35-4-all-second-0.png, W1-3-P-36-4-all-second.png
+  after the second tap: {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 1","his":"Ranger IP LL 23 Jul AM › LL (AM) holds 23 Jul, so the bid can’t be approved Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":["LL (AM) holds 23 Jul, so the bid can’t be approved"],"note":null,"toast":null,"bank":0}
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,491 → W1-3-P-37-4-day-0.png, W1-3-P-38-4-day.png
+  4-day: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files [] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures then: Ranger's grid row ["Ranger IP","12 8"] · Approvals 14
+STEP 5
+  press "[data-testid=\"lw-tab-approvals\"]" at 135,75 → W1-3-P-39-5-approvals-0.png, W1-3-P-40-5-approvals.png
+  press "[data-testid=\"appr-m-2026-07\"]" at 306,210 → W1-3-P-41-5-approvals-jul-0.png, W1-3-P-42-5-approvals-jul.png
+  before: {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 1","his":"Ranger IP LL 23 Jul AM › Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":[],"note":null,"toast":null,"bank":0}
+  press "[data-w1=\"appr-refuse\"]" at 346,346 → W1-3-P-43-5-refuse-0.png, W1-3-P-44-5-refuse.png
+  after "Refuse": {"lines":0,"tab":"Approvals 13","sub":"11 pending","all":"Approve all 0 (greyed)","his":"his line is not in the list","btns":[],"why":[],"note":"Refused Ranger's LL (AM) · Thu 23 Jul","toast":null,"bank":0}
+STEP 6
+  press "[data-testid=\"appr-note-undo\"]" at 354,839 → W1-3-P-45-6-note-undo-0.png, W1-3-P-46-6-note-undo.png
+  after the note's "Undo": {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 1","his":"Ranger IP LL 23 Jul AM › Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":[],"note":null,"toast":"Undid: a decision on a bid","bank":0}
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,491 → W1-3-P-47-6-day-0.png, W1-3-P-48-6-day.png
+  6-day: 2 entries
+    [LL] AM · pending · remark "Dentist" · till true · files [] · lit: none · grey: Approve · Placed Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures then: Ranger's grid row ["Ranger IP","12 8"] · Approvals 14
+STEP 7
+  press "[data-testid=\"lw-tab-approvals\"]" at 135,75 → W1-3-P-49-7-approvals-0.png, W1-3-P-50-7-approvals.png
+  press "[data-testid=\"appr-m-2026-07\"]" at 306,210 → W1-3-P-51-7-approvals-jul-0.png, W1-3-P-52-7-approvals-jul.png
+  before: {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 1","his":"Ranger IP LL 23 Jul AM › Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":[],"note":null,"toast":"Undid: a decision on a bid","bank":0}
+  press "[data-w1=\"appr-refuse\"]" at 346,346 → W1-3-P-53-7-refuse-0.png, W1-3-P-54-7-refuse.png
+  after "Refuse": {"lines":0,"tab":"Approvals 13","sub":"11 pending","all":"Approve all 0 (greyed)","his":"his line is not in the list","btns":[],"why":[],"note":"Refused Ranger's LL (AM) · Thu 23 Jul","toast":null,"bank":0}
+  the note has gone: {"lines":0,"tab":"Approvals 13","sub":"11 pending","all":"Approve all 0 (greyed)","his":"his line is not in the list","btns":[],"why":[],"note":null,"toast":null,"bank":0}
+  Undo offers: "Undo — a decision on a bid"
+  press Undo at 264,24 → W1-3-P-56-7-top-undo-0.png, W1-3-P-57-7-top-undo.png
+    passing note: "Undid: a decision on a bid"
+  after the top bar's Undo: {"lines":1,"tab":"Approvals 14","sub":"12 pending","all":"Approve all 1","his":"Ranger IP LL 23 Jul AM › Approve Refuse 0.5 day 12 P 26.5 15 Jul 09:00 · by Saber","btns":["23 Jul AM ›","Approve","Refuse"],"why":[],"note":null,"toast":"Undid: a decision on a bid","bank":0}
+  Redo offers: "Redo — a decision on a bid"
+  press Redo at 300,24 → W1-3-P-58-7-top-redo-0.png, W1-3-P-59-7-top-redo.png
+    passing note: "Redid: a decision on a bid"
+  after Redo: {"lines":0,"tab":"Approvals 13","sub":"11 pending","all":"Approve all 0 (greyed)","his":"his line is not in the list","btns":[],"why":[],"note":null,"toast":"Redid: a decision on a bid","bank":0}
+STEP 8
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-3-P-60-8-list-0.png, W1-3-P-61-8-list.png
+  the day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 156,784 → W1-3-P-62-8-refuse-bank-0.png, W1-3-P-63-8-refuse-bank.png
+    at the pressed point there is now: textarea "Bank" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 830, foot 847 of 874)
+    passing note: "Redid: a decision on a bid"
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 25,622,84,31 → 25,599,84,31 · Dentist/Refuse: 115,622,84,31 → 115,599,84,31 · Dentist/Delete: 204,622,84,31 → 204,599,84,31 · Dentist/Document: 269,661,108,30 → 269,638,108,30 · Bank/Approve: 25,768,84,31 → 25,745,84,31 · Bank/Refuse: 115,768,84,31 → 115,745,84,31 · Bank/⇄Move: 204,768,84,31 → 204,745,84,31 · Bank/Delete: 294,768,84,31 → 294,745,84,31 · Bank/Document: 269,807,108,30 → 269,784,108,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  figures after 8: Ranger's grid row ["Ranger IP","12 8"] · Approvals 13
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-3-P-64-8-after-reload-0.png, W1-3-P-65-8-after-reload.png
+  8-after-reload: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== W1-4-D · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:22:48.070Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → W1-4-D-01-world-week-0.png, W1-4-D-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-4-D-03-pair-dentist-0.png, W1-4-D-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-4-D-05-pair-bank-0.png, W1-4-D-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,531 → W1-4-D-07-pair-hours-dentist-open-0.png, W1-4-D-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → W1-4-D-09-pair-hours-dentist-0.png, W1-4-D-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,567 → W1-4-D-11-pair-hours-bank-open-0.png, W1-4-D-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → W1-4-D-13-pair-hours-bank-0.png, W1-4-D-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+s4 v1
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 1
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-4-D-15-1-list-0.png, W1-4-D-16-1-list.png
+  the pair: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  boxes {"Dentist/Approve":"501,553,129,31","Dentist/Refuse":"636,553,129,31","Dentist/⇄Move":"771,553,129,31","Dentist/Delete":"906,553,129,31","Dentist/A.pdf":"510,636,29,14","Dentist/✕":"543,635,16,16","Dentist/Add":"570,628,71,30","Bank/Approve":"501,722,129,31","Bank/Refuse":"636,722,129,31","Bank/⇄Move":"771,722,129,31","Bank/Delete":"906,722,129,31","Bank/B.pdf":"510,805,28,14","Bank/✕":"542,804,16,16","Bank/Add":"569,797,71,30"}
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 701,738 → W1-4-D-17-1-refuse-bank-0.png, W1-4-D-18-1-refuse-bank.png
+    at the pressed point there is now: button "Refuse" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 501,553,129,31 → 501,722,129,31 · Dentist/Refuse: 636,553,129,31 → 636,722,129,31 · Dentist/⇄Move: 771,553,129,31 → 771,722,129,31 · Dentist/Delete: 906,553,129,31 → 906,722,129,31 · Dentist/A.pdf: 510,636,29,14 → 510,805,29,14 · Dentist/✕: 543,635,16,16 → 543,804,16,16 · Dentist/Add: 570,628,71,30 → 570,797,71,30 · Bank/Approve: 501,722,129,31 → 501,553,129,31 · Bank/Refuse: 636,722,129,31 → 636,553,129,31 · Bank/⇄Move: 771,722,129,31 → gone · Bank/Delete: 906,722,129,31 → 771,553,129,31 · Bank/B.pdf: 510,805,28,14 → 510,636,28,14 · Bank/✕: 542,804,16,16 → 542,635,16,16 · Bank/Add: 569,797,71,30 → 569,628,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Bank" · till true · files ["B.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  boxes {"Bank/Approve":"501,553,129,31","Bank/Refuse":"636,553,129,31","Bank/Delete":"771,553,129,31","Bank/B.pdf":"510,636,28,14","Bank/✕":"542,635,16,16","Bank/Add":"569,628,71,30","Dentist/Approve":"501,722,129,31","Dentist/Refuse":"636,722,129,31","Dentist/⇄Move":"771,722,129,31","Dentist/Delete":"906,722,129,31","Dentist/A.pdf":"510,805,29,14","Dentist/✕":"543,804,16,16","Dentist/Add":"570,797,71,30"}
+STEP 2
+  Undo offers: "Undo — a decision on a bid"
+  press Undo at 1088,28 → W1-4-D-19-2-undo-0.png, W1-4-D-20-2-undo.png
+    passing note: "Undid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-4-D-21-2-opened-0.png, W1-4-D-22-2-opened.png
+  after the Undo: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 3
+  pressing "Refuse" on Bank, twice fast
+  press "Refuse" on Bank TWICE fast at 701,738 → W1-4-D-23-3-refuse-bank-double-0.png, W1-4-D-24-3-refuse-bank-double.png
+    at the pressed point there is now: textarea "Dentist" of Dentist
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 820, foot 837 of 864)
+    passing note: "Undid: a decision on a bid"
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 501,553,129,31 → 501,699,129,31 · Dentist/Refuse: 636,553,129,31 → 636,699,129,31 · Dentist/⇄Move: 771,553,129,31 → 771,699,129,31 · Dentist/Delete: 906,553,129,31 → 906,699,129,31 · Dentist/A.pdf: 510,636,29,14 → 510,782,29,14 · Dentist/✕: 543,635,16,16 → 543,781,16,16 · Dentist/Add: 570,628,71,30 → 570,774,71,30 · Bank/Approve: 501,722,129,31 → 501,530,129,31 · Bank/Refuse: 636,722,129,31 → 636,530,129,31 · Bank/⇄Move: 771,722,129,31 → gone · Bank/Delete: 906,722,129,31 → 771,530,129,31 · Bank/B.pdf: 510,805,28,14 → 510,613,28,14 · Bank/✕: 542,804,16,16 → 542,612,16,16 · Bank/Add: 569,797,71,30 → 569,605,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Bank" · till true · files ["B.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo GREY "Redo"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-4-D-25-3-opened-again-0.png, W1-4-D-26-3-opened-again.png
+  opened again after the double tap: 2 entries
+    [LL] AM · refused · remark "Bank" · till true · files ["B.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 4
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,738 → W1-4-D-27-4-refuse-dentist-0.png, W1-4-D-28-4-refuse-dentist.png
+    at the pressed point there is now: textarea "Dentist" of Dentist
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 820, foot 837 of 864)
+    passing note: "Undid: a decision on a bid"
+    buttons moved at "Refuse" on Dentist: Bank/Approve: 501,553,129,31 → 501,530,129,31 · Bank/Refuse: 636,553,129,31 → 636,530,129,31 · Bank/Delete: 771,553,129,31 → 771,530,129,31 · Bank/B.pdf: 510,636,28,14 → 510,613,28,14 · Bank/✕: 542,635,16,16 → 542,612,16,16 · Bank/Add: 569,628,71,30 → 569,605,71,30 · Dentist/Approve: 501,722,129,31 → 501,699,129,31 · Dentist/Refuse: 636,722,129,31 → 636,699,129,31 · Dentist/⇄Move: 771,722,129,31 → 771,699,129,31 · Dentist/Delete: 906,722,129,31 → 906,699,129,31 · Dentist/A.pdf: 510,805,29,14 → 510,782,29,14 · Dentist/✕: 543,804,16,16 → 543,781,16,16 · Dentist/Add: 570,797,71,30 → 570,774,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Bank" · till true · files ["B.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-4-D-29-4-after-reload-0.png, W1-4-D-30-4-after-reload.png
+  4-after-reload: 2 entries
+    [LL] AM · refused · remark "Bank" · till true · files ["B.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== W1-5-D-a · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:23:52.848Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → W1-5-D-a-01-world-week-0.png, W1-5-D-a-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-5-D-a-03-pair-dentist-0.png, W1-5-D-a-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-5-D-a-05-pair-bank-0.png, W1-5-D-a-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,531 → W1-5-D-a-07-pair-hours-dentist-open-0.png, W1-5-D-a-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → W1-5-D-a-09-pair-hours-dentist-0.png, W1-5-D-a-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,567 → W1-5-D-a-11-pair-hours-bank-open-0.png, W1-5-D-a-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → W1-5-D-a-13-pair-hours-bank-0.png, W1-5-D-a-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+s5 v1
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+SET-UP: Dentist refused
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,569 → W1-5-D-a-15-0-refuse-dentist-0.png, W1-5-D-a-16-0-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,553,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+WAY (a)
+  pressing "Delete" on Bank
+  press "Delete" on Bank at 971,738 → W1-5-D-a-17-a-delete-bank-0.png, W1-5-D-a-18-a-delete-bank.png
+    at the pressed point there is now: button "CCL
+1" of -
+    no line and no passing note
+    the list is closed
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → W1-5-D-a-19-a-after-0.png, W1-5-D-a-20-a-after.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  a-after: 0 entries
+    Undo "Undo — removing Ranger’s LL (10:00–11:00)" · Redo GREY "Redo"
+  Undo offers: "Undo — removing Ranger’s LL (10:00–11:00)"
+  press Undo at 1088,28 → W1-5-D-a-21-a-undo1-0.png, W1-5-D-a-22-a-undo1.png
+    passing note: "Undid: removing Ranger’s LL (10:00–11:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-a-23-a-undo1-day-0.png, W1-5-D-a-24-a-undo1-day.png
+  a-undo1-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo "Redo — removing Ranger’s LL (10:00–11:00)"
+  Redo offers: "Redo — removing Ranger’s LL (10:00–11:00)"
+  press Redo at 1128,28 → W1-5-D-a-25-a-redo-0.png, W1-5-D-a-26-a-redo.png
+    passing note: "Redid: removing Ranger’s LL (10:00–11:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → W1-5-D-a-27-a-redo-day-0.png, W1-5-D-a-28-a-redo-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  a-redo-day: 0 entries
+    Undo "Undo — removing Ranger’s LL (10:00–11:00)" · Redo GREY "Redo"
+  Undo offers: "Undo — removing Ranger’s LL (10:00–11:00)"
+  press Undo at 1088,28 → W1-5-D-a-29-a-undo2-0.png, W1-5-D-a-30-a-undo2.png
+    passing note: "Undid: removing Ranger’s LL (10:00–11:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-a-31-a-undo2-day-0.png, W1-5-D-a-32-a-undo2-day.png
+  a-undo2-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo "Redo — removing Ranger’s LL (10:00–11:00)"
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-a-33-a-after-reload-0.png, W1-5-D-a-34-a-after-reload.png
+  a-after-reload: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== W1-5-D-b · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:24:05.934Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → W1-5-D-b-01-world-week-0.png, W1-5-D-b-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-5-D-b-03-pair-dentist-0.png, W1-5-D-b-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-5-D-b-05-pair-bank-0.png, W1-5-D-b-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,531 → W1-5-D-b-07-pair-hours-dentist-open-0.png, W1-5-D-b-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → W1-5-D-b-09-pair-hours-dentist-0.png, W1-5-D-b-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,567 → W1-5-D-b-11-pair-hours-bank-open-0.png, W1-5-D-b-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → W1-5-D-b-13-pair-hours-bank-0.png, W1-5-D-b-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+s5 v1
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+SET-UP: Dentist refused
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,569 → W1-5-D-b-15-0-refuse-dentist-0.png, W1-5-D-b-16-0-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,553,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+WAY (b)
+  (scrolled to find ["#page-inputs [data-iid]","Bank"])
+  press ["#page-inputs [data-iid]","Bank"] at 768,559 → W1-5-D-b-17-b-open-0.png, W1-5-D-b-18-b-open.png
+  the window: Remarks Bank
+  press "#inpEditDel" at 1137,815 → W1-5-D-b-19-b-delete-0.png, W1-5-D-b-20-b-delete.png
+  after Delete, note: Input deleted · window still open: false null
+  Bank row on the Inputs page now: false
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → W1-5-D-b-21-b-after-0.png, W1-5-D-b-22-b-after.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  b-after: 0 entries
+    Undo "Undo — Ranger’s LL (10:00–11:00)" · Redo GREY "Redo"
+  Undo offers: "Undo — Ranger’s LL (10:00–11:00)"
+  press Undo at 1088,28 → W1-5-D-b-23-b-undo1-0.png, W1-5-D-b-24-b-undo1.png
+    passing note: "Undid: Ranger’s LL (10:00–11:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-b-25-b-undo1-day-0.png, W1-5-D-b-26-b-undo1-day.png
+  b-undo1-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo "Redo — Ranger’s LL (10:00–11:00)"
+  Redo offers: "Redo — Ranger’s LL (10:00–11:00)"
+  press Redo at 1128,28 → W1-5-D-b-27-b-redo-0.png, W1-5-D-b-28-b-redo.png
+    passing note: "Redid: Ranger’s LL (10:00–11:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → W1-5-D-b-29-b-redo-day-0.png, W1-5-D-b-30-b-redo-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  b-redo-day: 0 entries
+    Undo "Undo — Ranger’s LL (10:00–11:00)" · Redo GREY "Redo"
+  Undo offers: "Undo — Ranger’s LL (10:00–11:00)"
+  press Undo at 1088,28 → W1-5-D-b-31-b-undo2-0.png, W1-5-D-b-32-b-undo2.png
+    passing note: "Undid: Ranger’s LL (10:00–11:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-b-33-b-undo2-day-0.png, W1-5-D-b-34-b-undo2-day.png
+  b-undo2-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo "Redo — Ranger’s LL (10:00–11:00)"
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-b-35-b-after-reload-0.png, W1-5-D-b-36-b-after-reload.png
+  b-after-reload: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== W1-5-D-c · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:24:42.711Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → W1-5-D-c-01-world-week-0.png, W1-5-D-c-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-5-D-c-03-pair-dentist-0.png, W1-5-D-c-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-5-D-c-05-pair-bank-0.png, W1-5-D-c-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,531 → W1-5-D-c-07-pair-hours-dentist-open-0.png, W1-5-D-c-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → W1-5-D-c-09-pair-hours-dentist-0.png, W1-5-D-c-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,567 → W1-5-D-c-11-pair-hours-bank-open-0.png, W1-5-D-c-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → W1-5-D-c-13-pair-hours-bank-0.png, W1-5-D-c-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+s5 v1
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+SET-UP: Dentist refused
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,569 → W1-5-D-c-15-0-refuse-dentist-0.png, W1-5-D-c-16-0-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,553,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+WAY (c)
+  (scrolled to find ["#page-inputs [data-iid]","Bank"])
+  press ["#page-inputs [data-iid]","Bank"] at 768,559 → W1-5-D-c-17-c-hours-open-0.png, W1-5-D-c-18-c-hours-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["13:00","14:00"]
+  press "#inpEditSave" at 1477,815 → W1-5-D-c-19-c-hours-0.png, W1-5-D-c-20-c-hours.png
+  note: null
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-c-21-c-after-0.png, W1-5-D-c-22-c-after.png
+  c-after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 13:00–14:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — Ranger’s LL (13:00–14:00)" · Redo GREY "Redo"
+  Undo offers: "Undo — Ranger’s LL (13:00–14:00)"
+  press Undo at 1088,28 → W1-5-D-c-23-c-undo1-0.png, W1-5-D-c-24-c-undo1.png
+    passing note: "Undid: Ranger’s LL (13:00–14:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-c-25-c-undo1-day-0.png, W1-5-D-c-26-c-undo1-day.png
+  c-undo1-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo "Redo — Ranger’s LL (13:00–14:00)"
+  Redo offers: "Redo — Ranger’s LL (13:00–14:00)"
+  press Redo at 1128,28 → W1-5-D-c-27-c-redo-0.png, W1-5-D-c-28-c-redo.png
+    passing note: "Redid: Ranger’s LL (13:00–14:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-c-29-c-redo-day-0.png, W1-5-D-c-30-c-redo-day.png
+  c-redo-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 13:00–14:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — Ranger’s LL (13:00–14:00)" · Redo GREY "Redo"
+  Undo offers: "Undo — Ranger’s LL (13:00–14:00)"
+  press Undo at 1088,28 → W1-5-D-c-31-c-undo2-0.png, W1-5-D-c-32-c-undo2.png
+    passing note: "Undid: Ranger’s LL (13:00–14:00)"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-c-33-c-undo2-day-0.png, W1-5-D-c-34-c-undo2-day.png
+  c-undo2-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — a decision on a bid" · Redo "Redo — Ranger’s LL (13:00–14:00)"
+(d) Undo once more
+  Undo offers: "Undo — a decision on a bid"
+  press Undo at 1088,28 → W1-5-D-c-35-d-undo-0.png, W1-5-D-c-36-d-undo.png
+    passing note: "Undid: a decision on a bid"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-c-37-d-day-0.png, W1-5-D-c-38-d-day.png
+  d-day: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    Undo "Undo — Ranger’s LL (10:00–11:00)" · Redo "Redo — a decision on a bid"
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → W1-5-D-c-39-c-after-reload-0.png, W1-5-D-c-40-c-after-reload.png
+  c-after-reload: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== W1-6-D · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:26:04.190Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → W1-6-D-01-world-week-0.png, W1-6-D-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-6-D-03-pair-dentist-0.png, W1-6-D-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → W1-6-D-05-pair-bank-0.png, W1-6-D-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,461 → W1-6-D-07-pair-hours-dentist-open-0.png, W1-6-D-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → W1-6-D-09-pair-hours-dentist-0.png, W1-6-D-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,531 → W1-6-D-11-pair-hours-bank-open-0.png, W1-6-D-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → W1-6-D-13-pair-hours-bank-0.png, W1-6-D-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+s6 v2
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+STEP 1: Saber
+    24 Jul stood at 803 before his window opened and stands at 803
+  Ranger's own window before: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. … LEAVE 2026  … n 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Thu 23 Jul, AM 0.5 Approved LL Thu 23 Jul, AM 0.5 Approved
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → W1-6-D-16-1-list-0.png, W1-6-D-17-1-list.png
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,569 → W1-6-D-18-1-refuse-dentist-0.png, W1-6-D-19-1-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,553,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  signed out
+  signed in: Hunter
+STEP 2: Hunter
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → W1-6-D-20-2-list-0.png, W1-6-D-21-2-list.png
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 701,738 → W1-6-D-22-2-refuse-bank-0.png, W1-6-D-23-2-refuse-bank.png
+    at the pressed point there is now: textarea "Bank" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 820, foot 837 of 864)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 501,553,129,31 → 501,530,129,31 · Dentist/Refuse: 636,553,129,31 → 636,530,129,31 · Dentist/Delete: 771,553,129,31 → 771,530,129,31 · Dentist/A.pdf: 510,636,29,14 → 510,613,29,14 · Dentist/✕: 543,635,16,16 → 543,612,16,16 · Dentist/Add: 570,628,71,30 → 570,605,71,30 · Bank/Approve: 501,722,129,31 → 501,699,129,31 · Bank/Refuse: 636,722,129,31 → 636,699,129,31 · Bank/⇄Move: 771,722,129,31 → 771,699,129,31 · Bank/Delete: 906,722,129,31 → 906,699,129,31 · Bank/B.pdf: 510,805,28,14 → 510,782,28,14 · Bank/✕: 542,804,16,16 → 542,781,16,16 · Bank/Add: 569,797,71,30 → 569,774,71,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  signed out
+  signed in: Saber
+STEP 3: Saber
+    Undo GREY "Undo" · Redo GREY "Redo"
+  press "#undoBtn" (greyed) at 1088,28 → W1-6-D-24-3-undo-0.png, W1-6-D-25-3-undo.png
+  note: null
+  press "#redoBtn" (greyed) at 1128,28 → W1-6-D-26-3-redo-0.png, W1-6-D-27-3-redo.png
+  note: null
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → W1-6-D-28-3-day-0.png, W1-6-D-29-3-day.png
+  3-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  signed out
+  signed in: Ranger
+STEP 4: Ranger
+  press "#notifyBell" at 1184,28 → W1-6-D-30-4-bell-0.png, W1-6-D-31-4-bell.png
+  the bell reads: ["LLThu 23 Jul","Now 10:00–11:00 · Saber","now","LLThu 23 Jul","Now 08:00–09:00 · Saber","now","Your leaveThu 23 Jul","LL (PM) added and approved · Saber","now","Your leaveThu 23 Jul","LL (AM) added and approved · Saber","now","Leave War15 Jul – 31 Jul","Bidding open · Saber","1 min","Mark all read"]
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → W1-6-D-32-4-day-0.png, W1-6-D-33-4-day.png
+  4-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: none · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: none · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  the whole window reads: Ranger Thu 23 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Delete till 23 Jul A.pdf ✕ Add LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 till 23 Jul B.pdf ✕ Add
+  "Approve" / "Refuse" buttons in sight: [] · tabs: ["Grid","Balances","OIL"]
+  press "[data-testid=\"my-leave\"]" at 1344,89 → W1-6-D-34-4-my-leave-0.png, W1-6-D-35-4-my-leave.png
+  My leave reads: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd · till 31 Dec Only leave after post-in is ded … ri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Thu 23 Jul, AM 0.5 Approved changed by Saber · today 09:00 LL Thu 23 Jul, AM 0.5 Refused put back to a bid by Saber · today 09:00
+  "Approve" / "Refuse" buttons in sight: []
+  signed out
+  signed in: Hunter
+STEP 5: Hunter
+  pressing "Delete" on Dentist
+  press "Delete" on Dentist at 836,569 → W1-6-D-36-5-delete-dentist-0.png, W1-6-D-37-5-delete-dentist.png
+    at the pressed point there is now: no control (dl-pairs)
+    no line and no passing note
+    the list is closed
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → W1-6-D-38-5-day-0.png, W1-6-D-39-5-day.png
+  a day with one leave opens its own window: "LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files B.pdf
+  press "Refuse" on Bank in the one-leave window at 701,610 → W1-6-D-40-5-refuse-bank-0.png, W1-6-D-41-5-refuse-bank.png
+    no line and no passing note
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 785,671 → W1-6-D-42-5-after-0.png, W1-6-D-43-5-after.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  5-after: 0 entries
+  signed out
+  signed in: Saber
+STEP 6: Saber
+    Undo GREY "Undo" · Redo GREY "Redo"
+  press "#undoBtn" (greyed) at 1088,28 → W1-6-D-44-6-undo-0.png, W1-6-D-45-6-undo.png
+  press "#redoBtn" (greyed) at 1128,28 → W1-6-D-46-6-redo-0.png, W1-6-D-47-6-redo.png
+  note: null
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 785,671 → W1-6-D-48-6-day-0.png, W1-6-D-49-6-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  6-day: 0 entries
+    24 Jul stood at 798 before his window opened and stands at 798
+  Ranger's own window after step 5: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12.5 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. … LEAVE 202 … Thu 29 Jan, AM 0.5 Pending LL Mon 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Thu 23 Jul, AM 0.5 Refused
+  press "#histBtn" at 1114,30 → W1-6-D-51-6-changes-0.png, W1-6-D-52-6-changes.png
+  press [".chgwin .win-tab","All changes"] at 1425,158 → W1-6-D-53-6-all-changes-0.png, W1-6-D-54-6-all-changes.png
+  controls of Changes: ["button#[] \"✕\"","button#[] \"New to you 2\"","button#[] \"All changes 9\"","button#[] \"Week\"","button#[] \"Mon\"","button#[] \"Tue\"","button#[] \"Wed\"","button#[] \"Thu\"","button#[] \"Fri\"","button#[] \"Sat\"","button#[] \"Sun\"","button#[] \"Item\"","button#[] \"Who\"","button#[] \"▾ Thu · Input · Ranger · LL · 4 NEW 09:01\"","button#[] \"▾ Thu · Input · Ranger · LL · 4 09:00\""]
+  Changes, 6-week-by-item: ["⠿","Changes · week of 20/7","9 changes this week","✕","New to you 2","All changes 9","Week","Mon","Tue","Wed","Thu","Fri","Sat","Sun","GROUP BY","Item","Who","▾","Thu · Input · Ranger · LL · 4","NEW","09:01","LL (10:00–11:00) approval taken back — refused · 23 Jul","Hunter · 15/7 09:01","LL (10:00–11:00) 23 Jul · documents none → 1 document","Saber · 15/7 09:00","LL (10:00–11:00) 23 Jul · times PM → 10:00–11:00","Saber · 15/7 09:00","LL (PM) approved on the Leave War · 23 Jul","Saber · 15/7 09:00","Thu · Leave War · Ranger","Hunter · 15/7 09:01","LL (AM) 23 Jul: deleted","▾","Thu · Input · Ranger · LL · 4","09:00","LL (08:00–09:00) approval taken back — refused · 23 Jul","Saber · 15/7 09:00","LL (08:00–09:00) 23 Jul · documents none → 1 document","Saber · 15/7 09:00","LL (08:00–09:00) 23 Jul · times AM → 08:00–09:00","Saber · 15/7 09:00","LL (AM) approved on the Leave War · 23 Jul","Saber · 15/7 09:00"]
+  Changes, 6-week-by-who: ["⠿","Changes · week of 20/7","9 changes this week","✕","New to you 2","All changes 9","Week","Mon","Tue","Wed","Thu","Fri","Sat","Sun","GROUP BY","Item","Who","▾","Hunter · 2 changes","NEW","15/7 09:01–09:01","Thu · Input · Ranger · LL","Hunter · 15/7 09:01","LL (10:00–11:00) approval taken back — refused · 23 Jul","Thu · Leave War · Ranger","Hunter · 15/7 09:01","LL (AM) 23 Jul: deleted","▾","Saber · 7 changes","15/7 09:00–09:00","Thu · Input · Ranger · LL","Saber · 15/7 09:00","LL (08:00–09:00) approval taken back — refused · 23 Jul","Thu · Input · Ranger · LL","Saber · 15/7 09:00","LL (10:00–11:00) 23 Jul · documents none → 1 document","Thu · Input · Ranger · LL","Saber · 15/7 09:00","LL (08:00–09:00) 23 Jul · documents none → 1 document","Thu · Input · Ranger · LL","Saber · 15/7 09:00","LL (10:00–11:00) 23 Jul · times PM → 10:00–11:00","Thu · Input · Ranger · LL","Saber · 15/7 09:00","LL (08:00–09:00) 23 Jul · times AM → 08:00–09:00","Thu · Input · Ranger · LL","Saber · 15/7 09:00","LL (PM) approved on the Leave War · 23 Jul","Thu · Input · Ranger · LL","Saber · 15/7 09:00","LL (AM) approved on the Leave War · 23 Jul"]
+  Changes, 6-thu-by-who: ["⠿","Changes · Thursday 23/7","Not yet published","✕","New to you 2","All changes 9","Week","Mon","Tue","Wed","Thu","Fri","Sat","Sun","GROUP BY","Item","Who","▾","Hunter · 2 changes","NEW","15/7 09:01–09:01","Input · Ranger · LL","Hunter · 15/7 09:01","LL (10:00–11:00) approval taken back — refused · 23 Jul","Leave War · Ranger","Hunter · 15/7 09:01","LL (AM) 23 Jul: deleted","▾","Saber · 7 changes","15/7 09:00–09:00","Input · Ranger · LL","Saber · 15/7 09:00","LL (08:00–09:00) approval taken back — refused · 23 Jul","Input · Ranger · LL","Saber · 15/7 09:00","LL (10:00–11:00) 23 Jul · documents none → 1 document","Input · Ranger · LL","Saber · 15/7 09:00","LL (08:00–09:00) 23 Jul · documents none → 1 document","Input · Ranger · LL","Saber · 15/7 09:00","LL (10:00–11:00) 23 Jul · times PM → 10:00–11:00","Input · Ranger · LL","Saber · 15/7 09:00","LL (08:00–09:00) 23 Jul · times AM → 08:00–09:00","Input · Ranger · LL","Saber · 15/7 09:00","LL (PM) approved on the Leave War · 23 Jul","Input · Ranger · LL","Saber · 15/7 09:00","LL (AM) approved on the Leave War · 23 Jul"]
+  Changes, 6-thu-by-item: ["⠿","Changes · Thursday 23/7","Not yet published","✕","New to you 2","All changes 9","Week","Mon","Tue","Wed","Thu","Fri","Sat","Sun","GROUP BY","Item","Who","▾","Input · Ranger · LL · 4","NEW","09:01","LL (10:00–11:00) approval taken back — refused · 23 Jul","Hunter · 15/7 09:01","LL (10:00–11:00) 23 Jul · documents none → 1 document","Saber · 15/7 09:00","LL (10:00–11:00) 23 Jul · times PM → 10:00–11:00","Saber · 15/7 09:00","LL (PM) approved on the Leave War · 23 Jul","Saber · 15/7 09:00","Leave War · Ranger","Hunter · 15/7 09:01","LL (AM) 23 Jul: deleted","▾","Input · Ranger · LL · 4","09:00","LL (08:00–09:00) approval taken back — refused · 23 Jul","Saber · 15/7 09:00","LL (08:00–09:00) 23 Jul · documents none → 1 document","Saber · 15/7 09:00","LL (08:00–09:00) 23 Jul · times AM → 08:00–09:00","Saber · 15/7 09:00","LL (AM) approved on the Leave War · 23 Jul","Saber · 15/7 09:00"]
+  signed out
+  signed in: Ranger
+STEP 7: Ranger
+  press "#notifyBell" at 1184,28 → W1-6-D-59-7-bell-0.png, W1-6-D-60-7-bell.png
+  the bell reads: ["Your leaveThu 23 Jul","LL (AM) refused · Hunter","now","Your leaveThu 23 Jul","LL (AM) bid deleted · Hunter","now","LLThu 23 Jul","Now 10:00–11:00 · Saber","1 min","LLThu 23 Jul","Now 08:00–09:00 · Saber","1 min","Your leaveThu 23 Jul","LL (PM) added and approved · Saber","1 min","Your leaveThu 23 Jul","LL (AM) added and approved · Saber","1 min","Leave War15 Jul – 31 Jul","Bidding open · Saber","1 min","Mark all read"]
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 785,671 → W1-6-D-61-7-day-0.png, W1-6-D-62-7-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1" · buttons: Delete · Remarks box "" · A new bid replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  7-day: 0 entries
+  the whole window reads: Ranger Thu 23 Jul ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1 Delete till 23 Jul Document A new bid replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD ⋯
+  "Approve" / "Refuse" buttons in sight: [] · tabs: ["Grid","Balances","OIL"]
+  press "[data-testid=\"my-leave\"]" at 1374,89 → W1-6-D-63-7-my-leave-0.png, W1-6-D-64-7-my-leave.png
+  My leave reads: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12.5 incl. carried fwd · till 31 Dec Only leave after post-in is d … i 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Thu 23 Jul, AM 0.5 Deleted deleted by Hunter · today 09:01 LL Thu 23 Jul, AM 0.5 Refused put back to a bid by Hunter · today 09:01
+  "Approve" / "Refuse" buttons in sight: []
+  signed in: Ranger
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 785,671 → W1-6-D-65-7-after-reload-0.png, W1-6-D-66-7-after-reload.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1" · buttons: Delete · Remarks box "" · A new bid replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. · files none on the box
+  7-after-reload: 0 entries
+  the whole window reads: Ranger Thu 23 Jul ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:01 Refused bid’s remarks: “Bank” 1 Delete till 23 Jul Document A new bid replaces Ranger's refused LL (AM). Its remarks and Document won't carry over. Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD ⋯
+  "Approve" / "Refuse" buttons in sight: [] · tabs: ["Grid","Balances","OIL"]
+
+=== W1-6-P · size P · browser 26.5 · lib v1 · 2026-12-25T04:27:28.882Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 154,529 → W1-6-P-01-world-week-0.png, W1-6-P-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  Blade 8 Jul reads: LL
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 67,763 → W1-6-P-03-pair-dentist-0.png, W1-6-P-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 67,763 → W1-6-P-05-pair-bank-0.png, W1-6-P-06-pair-bank.png
+  the cell reads: LLLL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 201,437 → W1-6-P-07-pair-hours-dentist-open-0.png, W1-6-P-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 347,837 → W1-6-P-09-pair-hours-dentist-0.png, W1-6-P-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 201,548 → W1-6-P-11-pair-hours-bank-open-0.png, W1-6-P-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 347,837 → W1-6-P-13-pair-hours-bank-0.png, W1-6-P-14-pair-hours-bank.png
+s6 v2
+STEP 1: Saber
+  (scrolled to find "[data-testid=\"person-bane\"]")
+    24 Jul stood at 574 before his window opened and stands at not drawn
+  Ranger's own window before: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd till 31 Dec Only leave after post-in is deducted. … LEAVE LL Mon  … n 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Thu 23 Jul, AM 0.5 Approved LL Thu 23 Jul, AM 0.5 Approved
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-6-P-16-1-list-0.png, W1-6-P-17-1-list.png
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 156,638 → W1-6-P-18-1-refuse-dentist-0.png, W1-6-P-19-1-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 204,622,84,31 → gone · Dentist/Delete: 294,622,84,31 → 204,622,84,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  signed out
+  signed in: Hunter
+STEP 2: Hunter
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-6-P-20-2-list-0.png, W1-6-P-21-2-list.png
+  pressing "Refuse" on Bank
+  press "Refuse" on Bank at 156,784 → W1-6-P-22-2-refuse-bank-0.png, W1-6-P-23-2-refuse-bank.png
+    at the pressed point there is now: textarea "Bank" of Bank
+    line in the list: "Delete the refused LL (AM) first. Then this LL can be refused." · in sight: true (top 830, foot 847 of 874)
+    buttons moved at "Refuse" on Bank: Dentist/Approve: 25,622,84,31 → 25,599,84,31 · Dentist/Refuse: 115,622,84,31 → 115,599,84,31 · Dentist/Delete: 204,622,84,31 → 204,599,84,31 · Dentist/Document: 269,661,108,30 → 269,638,108,30 · Bank/Approve: 25,768,84,31 → 25,745,84,31 · Bank/Refuse: 115,768,84,31 → 115,745,84,31 · Bank/⇄Move: 204,768,84,31 → 204,745,84,31 · Bank/Delete: 294,768,84,31 → 294,745,84,31 · Bank/Document: 269,807,108,30 → 269,784,108,30
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  signed out
+  signed in: Saber
+STEP 3: Saber
+    Undo GREY "Undo" · Redo GREY "Redo"
+  press "#undoBtn" (greyed) at 264,24 → W1-6-P-24-3-undo-0.png, W1-6-P-25-3-undo.png
+  note: null
+  press "#redoBtn" (greyed) at 300,24 → W1-6-P-26-3-redo-0.png, W1-6-P-27-3-redo.png
+  note: null
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-6-P-28-3-day-0.png, W1-6-P-29-3-day.png
+  3-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  signed out
+  signed in: Ranger
+STEP 4: Ranger
+  press "#notifyBell" at 371,24 → W1-6-P-30-4-bell-0.png, W1-6-P-31-4-bell.png
+  the bell reads: ["LLThu 23 Jul","Now 10:00–11:00 · Saber","1 min","LLThu 23 Jul","Now 08:00–09:00 · Saber","1 min","Your leaveThu 23 Jul","LL (PM) added and approved · Saber","1 min","Your leaveThu 23 Jul","LL (AM) added and approved · Saber","1 min","Leave War15 Jul – 31 Jul","Bidding open · Saber","1 min","Mark all read"]
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,416 → W1-6-P-32-4-day-0.png, W1-6-P-33-4-day.png
+  4-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: none · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: none · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  the whole window reads: Ranger Thu 23 Jul ✕ LL AM · refused Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:01 Delete till 23 Jul Document LL 10:00–11:00 · approved Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00 till 23 Jul Document
+  "Approve" / "Refuse" buttons in sight: [] · tabs: ["Grid","Balances","OIL"]
+  press "[data-testid=\"my-leave\"]" at 286,122 → W1-6-P-34-4-my-leave-0.png, W1-6-P-35-4-my-leave.png
+  My leave reads: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12 incl. carried fwd till 31 Dec Only leave after post-in is deduc … ri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Thu 23 Jul, AM 0.5 Approved changed by Saber · today 09:00 LL Thu 23 Jul, AM 0.5 Refused put back to a bid by Saber · today 09:01
+  "Approve" / "Refuse" buttons in sight: []
+  signed out
+  signed in: Hunter
+STEP 5: Hunter
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  pressing "Delete" on Dentist
+  press "Delete" on Dentist at 246,638 → W1-6-P-36-5-delete-dentist-0.png, W1-6-P-37-5-delete-dentist.png
+    at the pressed point there is now: no control (bidsheet)
+    no line and no passing note
+    the list is closed
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-6-P-38-5-day-0.png, W1-6-P-39-5-day.png
+  a day with one leave opens its own window: "LL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Bank" · - · files none on the box
+  press "Refuse" on Bank in the one-leave window at 156,656 → W1-6-P-40-5-refuse-bank-0.png, W1-6-P-41-5-refuse-bank.png
+    no line and no passing note
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-6-P-42-5-after-0.png, W1-6-P-43-5-after.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:02 Refused bid’s remarks: “Bank”" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks won't carry over. · files none on the box
+  5-after: 0 entries
+  signed out
+  signed in: Saber
+STEP 6: Saber
+    Undo GREY "Undo" · Redo GREY "Redo"
+  press "#undoBtn" (greyed) at 264,24 → W1-6-P-44-6-undo-0.png, W1-6-P-45-6-undo.png
+  press "#redoBtn" (greyed) at 300,24 → W1-6-P-46-6-redo-0.png, W1-6-P-47-6-redo.png
+  note: null
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-6-P-48-6-day-0.png, W1-6-P-49-6-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:02 Refused bid’s remarks: “Bank”" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks won't carry over. · files none on the box
+  6-day: 0 entries
+  (scrolled to find "[data-testid=\"person-bane\"]")
+    24 Jul stood at 212 before his window opened and stands at not drawn
+  Ranger's own window after step 5: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12.5 incl. carried fwd till 31 Dec Only leave after post-in is deducted. … LEAVE LL Mo … Thu 29 Jan, AM 0.5 Pending LL Mon 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Thu 23 Jul, AM 0.5 Refused
+  signed out
+  signed in: Ranger
+STEP 7: Ranger
+  press "#notifyBell" at 371,24 → W1-6-P-51-7-bell-0.png, W1-6-P-52-7-bell.png
+  the bell reads: ["Your leaveThu 23 Jul","LL (AM) refused · Hunter","now","Your leaveThu 23 Jul","LL (AM) bid deleted · Hunter","now","LLThu 23 Jul","Now 10:00–11:00 · Saber","2 min","LLThu 23 Jul","Now 08:00–09:00 · Saber","2 min","Your leaveThu 23 Jul","LL (PM) added and approved · Saber","2 min","Your leaveThu 23 Jul","LL (AM) added and approved · Saber","2 min","Leave War15 Jul – 31 Jul","Bidding open · Saber","2 min","Mark all read"]
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-6-P-53-7-day-0.png, W1-6-P-54-7-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:02 Refused bid’s remarks: “Bank”" · buttons: Delete · Remarks box "" · A new bid replaces Ranger's refused LL (AM). Its remarks won't carry over. · files none on the box
+  7-day: 0 entries
+  the whole window reads: Ranger Thu 23 Jul ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:02 Refused bid’s remarks: “Bank” Delete till 23 Jul Document A new bid replaces Ranger's refused LL (AM). Its remarks won't carry over. Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD ⋯
+  "Approve" / "Refuse" buttons in sight: [] · tabs: ["Grid","Balances","OIL"]
+  press "[data-testid=\"my-leave\"]" at 286,121 → W1-6-P-55-7-my-leave-0.png, W1-6-P-56-7-my-leave.png
+  My leave reads: Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12.5 incl. carried fwd till 31 Dec Only leave after post-in is ded … i 13 Feb 2 Pending CCL Mon 2 Mar 1 Pending PL Mon 16 Mar, AM 0.5 Pending CL Tue 17 Mar 1 Pending LL Thu 23 Jul, AM 0.5 Deleted deleted by Hunter · today 09:02 LL Thu 23 Jul, AM 0.5 Refused put back to a bid by Hunter · today 09:02
+  "Approve" / "Refuse" buttons in sight: []
+  signed in: Ranger
+  (the day is not in sight on the grid: JUL pressed, then found on the grid)
+  (scrolled to find "[data-testid=\"cell-bane-2026-07-23\"]")
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 201,413 → W1-6-P-57-7-after-reload-0.png, W1-6-P-58-7-after-reload.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:02 Refused bid’s remarks: “Bank”" · buttons: Delete · Remarks box "" · A new bid replaces Ranger's refused LL (AM). Its remarks won't carry over. · files none on the box
+  7-after-reload: 0 entries
+  the whole window reads: Ranger Thu 23 Jul ✕ No manning row turns amber or red LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Hunter · Wed 15 Jul, 09:02 Refused bid’s remarks: “Bank” Delete till 23 Jul Document A new bid replaces Ranger's refused LL (AM). Its remarks won't carry over. Whole day AM PM Pick a range LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD ⋯
+  "Approve" / "Refuse" buttons in sight: [] · tabs: ["Grid","Balances","OIL"]
+
+=== FILES-D · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:32:54.434Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → FILES-D-01-world-week-0.png, FILES-D-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → FILES-D-03-pair-dentist-0.png, FILES-D-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → FILES-D-05-pair-bank-0.png, FILES-D-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,510 → FILES-D-07-pair-hours-dentist-open-0.png, FILES-D-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → FILES-D-09-pair-hours-dentist-0.png, FILES-D-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,559 → FILES-D-11-pair-hours-bank-open-0.png, FILES-D-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → FILES-D-13-pair-hours-bank-0.png, FILES-D-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+sf v1
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,569 → FILES-D-15-1-refuse-0.png, FILES-D-16-1-refuse.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,553,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  press ["[data-testid=\"daylist\"] button","^A\\.pdf"] at 524,643 → FILES-D-17-2-before-reload-open-A-0.png, FILES-D-18-2-before-reload-open-A.png
+   frames: ["blob:http://localhost:4610/c6b","chrome-extension://mhjfbmdgcfj","blob:http://localhost:4610/c6b"]
+  press ["[data-testid=\"daylist\"] button","^B\\.pdf"] at 524,812 → FILES-D-19-2-before-reload-open-B-0.png, FILES-D-20-2-before-reload-open-B.png
+   frames: ["blob:http://localhost:4610/92e","chrome-extension://mhjfbmdgcfj","blob:http://localhost:4610/92e"]
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press ["[data-testid=\"daylist\"] button","^A\\.pdf"] at 524,643 → FILES-D-21-3-after-reload-open-A-0.png, FILES-D-22-3-after-reload-open-A.png
+   frames: ["blob:http://localhost:4610/e39","chrome-extension://mhjfbmdgcfj","blob:http://localhost:4610/e39"]
+  press ["[data-testid=\"daylist\"] button","^B\\.pdf"] at 524,812 → FILES-D-23-3-after-reload-open-B-0.png, FILES-D-24-3-after-reload-open-B.png
+   frames: ["blob:http://localhost:4610/19b","chrome-extension://mhjfbmdgcfj","blob:http://localhost:4610/19b"]
+  press ["[data-testid=\"daylist\"] button","^A\\.pdf"] at 524,643 → FILES-D-25-4-after-reload-again-open-A-0.png, FILES-D-26-4-after-reload-again-open-A.png
+   frames: ["blob:http://localhost:4610/a97","chrome-extension://mhjfbmdgcfj","blob:http://localhost:4610/a97"]
+  press ["[data-testid=\"daylist\"] button","^B\\.pdf"] at 524,812 → FILES-D-27-4-after-reload-again-open-B-0.png, FILES-D-28-4-after-reload-again-open-B.png
+   frames: ["blob:http://localhost:4610/0ae","chrome-extension://mhjfbmdgcfj","blob:http://localhost:4610/0ae"]
+
+=== BELL-read · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:29:33.937Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → BELL-read-01-world-week-0.png, BELL-read-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → BELL-read-03-pair-dentist-0.png, BELL-read-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → BELL-read-05-pair-bank-0.png, BELL-read-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,461 → BELL-read-07-pair-hours-dentist-open-0.png, BELL-read-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → BELL-read-09-pair-hours-dentist-0.png, BELL-read-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,531 → BELL-read-11-pair-hours-bank-open-0.png, BELL-read-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → BELL-read-13-pair-hours-bank-0.png, BELL-read-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+sb v1 · read
+  signed out
+  signed in: Ranger
+  press "#notifyBell" at 1184,28 → BELL-read-15-0-bell-read-first-0.png, BELL-read-16-0-bell-read-first.png
+  the bell reads: ["LLThu 23 Jul","Now 10:00–11:00 · Saber","now","LLThu 23 Jul","Now 08:00–09:00 · Saber","now","Your leaveThu 23 Jul","LL (PM) added and approved · Saber","now","Your leaveThu 23 Jul","LL (AM) added and approved · Saber","now","Leave War15 Jul – 31 Jul","Bidding open · Saber","now","Mark all read"]
+  signed out
+  signed in: Saber
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,641 → BELL-read-17-1-refuse-0.png, BELL-read-18-1-refuse.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,625,129,31 → gone · Dentist/Delete: 906,625,129,31 → 771,625,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  signed out
+  signed in: Ranger
+  press "#notifyBell" at 1184,28 → BELL-read-19-2-bell-0.png, BELL-read-20-2-bell.png
+  the bell reads: ["LLThu 23 Jul","Now 10:00–11:00 · Saber","now","LLThu 23 Jul","Now 08:00–09:00 · Saber","now","Your leaveThu 23 Jul","LL (PM) added and approved · Saber","now","Your leaveThu 23 Jul","LL (AM) added and approved · Saber","now","Leave War15 Jul – 31 Jul","Bidding open · Saber","now","Mark all read"]
+  signed out
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → BELL-read-21-3-day-0.png, BELL-read-22-3-day.png
+  3-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== BELL-later · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:29:54.615Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → BELL-later-01-world-week-0.png, BELL-later-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → BELL-later-03-pair-dentist-0.png, BELL-later-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → BELL-later-05-pair-bank-0.png, BELL-later-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,461 → BELL-later-07-pair-hours-dentist-open-0.png, BELL-later-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → BELL-later-09-pair-hours-dentist-0.png, BELL-later-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,531 → BELL-later-11-pair-hours-bank-open-0.png, BELL-later-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → BELL-later-13-pair-hours-bank-0.png, BELL-later-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+sb v1 · later
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,641 → BELL-later-15-1-refuse-0.png, BELL-later-16-1-refuse.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,625,129,31 → gone · Dentist/Delete: 906,625,129,31 → 771,625,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:10
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  signed out
+  signed in: Ranger
+  press "#notifyBell" at 1184,28 → BELL-later-17-2-bell-0.png, BELL-later-18-2-bell.png
+  the bell reads: ["LLThu 23 Jul","Now 10:00–11:00 · Saber","10 min","LLThu 23 Jul","Now 08:00–09:00 · Saber","10 min","Your leaveThu 23 Jul","LL (PM) added and approved · Saber","10 min","Your leaveThu 23 Jul","LL (AM) added and approved · Saber","10 min","Leave War15 Jul – 31 Jul","Bidding open · Saber","10 min","Mark all read"]
+  signed out
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 788,671 → BELL-later-19-3-day-0.png, BELL-later-20-3-day.png
+  3-day: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files [] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:10
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files [] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+
+=== BELL-whole · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:30:38.144Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → BELL-whole-01-world-week-0.png, BELL-whole-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+sb v1 · whole
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "Dentist" · - · files none on the box
+  press "[data-testid=\"decide-refuse\"]" at 701,646 → BELL-whole-03-1-refuse-0.png, BELL-whole-04-1-refuse.png
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 1150,224 → BELL-whole-05-1-day-0.png, BELL-whole-06-1-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist”" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks won't carry over. · files none on the box
+  1-day: 0 entries
+  signed out
+  signed in: Ranger
+  press "#notifyBell" at 1184,28 → BELL-whole-07-2-bell-0.png, BELL-whole-08-2-bell.png
+  the bell reads: ["Your leaveThu 23 Jul","LL (AM) refused · Saber","now","Your leaveThu 23 Jul","LL (AM) added and approved · Saber","now","Leave War15 Jul – 31 Jul","Bidding open · Saber","now","Mark all read"]
+  signed out
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-23\"]" at 785,671 → BELL-whole-09-3-day-0.png, BELL-whole-10-3-day.png
+  a day with one leave opens its own window: "LL (AM) · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00 Refused bid’s remarks: “Dentist”" · buttons: Approve, Refused (lit), ⇄Move, Delete · Remarks box "" · Placing leave replaces Ranger's refused LL (AM). Its remarks won't carry over. · files none on the box
+  3-day: 0 entries
+
+=== LEAD-delete-D · size D · browser 159.0.8154.112 · lib v1 · 2026-12-25T04:30:20.215Z
+  app clock: Wed Jul 15 2026 09:00:00 GMT+0800 
+  signed in: Saber
+  bidding chip reads: Open for bidding 15 Jul – 31 Jul
+  press "[data-testid=\"wcal-day-2026-07-22\"]" at 698,527 → LEAD-delete-D-01-world-week-0.png, LEAD-delete-D-02-world-week.png
+  Ranger 20–24 Jul on the grid: ["20:-","21:-","22:-","23:-","24:-"]
+  (scrolled to find "[data-testid=\"cell-slash-2026-07-08\"]")
+  Blade 8 Jul reads: LL
+  auto-approve on: true
+  press "[data-testid=\"bid-LL\"]" at 566,753 → LEAD-delete-D-03-pair-dentist-0.png, LEAD-delete-D-04-pair-dentist.png
+  opened again, Remarks read: Dentist
+  after PM, Remarks read: ""
+  press "[data-testid=\"bid-LL\"]" at 566,753 → LEAD-delete-D-05-pair-bank-0.png, LEAD-delete-D-06-pair-bank.png
+  the cell reads: LL LL
+  (scrolled to find ["#page-inputs [data-iid]","Dentist"])
+  press ["#page-inputs [data-iid]","Dentist"] at 768,531 → LEAD-delete-D-07-pair-hours-dentist-open-0.png, LEAD-delete-D-08-pair-hours-dentist-open.png
+  Inputs: "Dentist" row opened (its Remarks read "Dentist"), hours typed ["08:00","09:00"]
+  press "#inpEditSave" at 1477,815 → LEAD-delete-D-09-pair-hours-dentist-0.png, LEAD-delete-D-10-pair-hours-dentist.png
+  press ["#page-inputs [data-iid]","Bank"] at 768,567 → LEAD-delete-D-11-pair-hours-bank-open-0.png, LEAD-delete-D-12-pair-hours-bank-open.png
+  Inputs: "Bank" row opened (its Remarks read "Bank"), hours typed ["10:00","11:00"]
+  press "#inpEditSave" at 1477,815 → LEAD-delete-D-13-pair-hours-bank-0.png, LEAD-delete-D-14-pair-hours-bank.png
+  (scrolled to find "[data-testid=\"month-JUL\"]")
+sl v3
+  files put on: 2 entries
+    [LL] 08:00–09:00 · approved · remark "Dentist" · till true · files ["A.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+  pressing "Refuse" on Dentist
+  press "Refuse" on Dentist at 701,569 → LEAD-delete-D-15-0-refuse-dentist-0.png, LEAD-delete-D-16-0-refuse-dentist.png
+    at the pressed point there is now: button "Refused" of Dentist
+    no line and no passing note
+    buttons moved at "Refuse" on Dentist: Dentist/⇄Move: 771,553,129,31 → gone · Dentist/Delete: 906,553,129,31 → 771,553,129,31
+  after: 2 entries
+    [LL] AM · refused · remark "Dentist" · till true · files ["A.pdf"] · lit: Refused · grey: Approve · Placed Saber · Wed 15 Jul, 09:00 · Refused Saber · Wed 15 Jul, 09:00
+    [LL] 10:00–11:00 · approved · remark "Bank" · till true · files ["B.pdf"] · lit: Approved · grey: none · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00
+LEAD: "Delete" on Bank as a fast double tap
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 814,671 → LEAD-delete-D-17-1-list-0.png, LEAD-delete-D-18-1-list.png
+  pressing "Delete" on Bank, twice fast
+  press "Delete" on Bank TWICE fast at 971,738 → LEAD-delete-D-19-1-delete-bank-double-0.png, LEAD-delete-D-20-1-delete-bank-double.png
+    at the pressed point there is now: no control ( act)
+    no line and no passing note
+    the list is closed
+  the cell reads: CCL
+    Undo "Undo — placing and approving leave" · Redo GREY "Redo"
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → LEAD-delete-D-21-1-after-0.png, LEAD-delete-D-22-1-after.png
+  a day with one leave opens its own window: "CCL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "" · - · files none on the box
+  1-after: 0 entries
+  reload; the save light: Toggle 1-second sync (for publishing / meetings)
+  signed in: Saber
+  press "[data-testid=\"cell-bane-2026-07-24\"]" at 811,671 → LEAD-delete-D-23-1-after-reload-0.png, LEAD-delete-D-24-1-after-reload.png
+  a day with one leave opens its own window: "CCL · Placed Saber · Wed 15 Jul, 09:00 · Approved Saber · Wed 15 Jul, 09:00" · buttons: Approved (lit), Refuse, ⇄Move, Delete · Remarks box "" · - · files none on the box
+  1-after-reload: 0 entries
