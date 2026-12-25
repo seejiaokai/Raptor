@@ -130,4 +130,4 @@ WALKER'S NOTES
   a saved-changes counter that does not exist; swipes begun on a wide row of a scrolled day, which this test browser gives to the row (main too);
   Redo expected to grey after a new change in another week (lead D, main too); a question left open after Sort all.
 - Lead A on this build: s13 seed 2 (three runs, presses 61, 61 and 101) and seed 4 (press 69) ended with no caret in the second box; the page's own record
-  shows the second tap 600 ms after the first each time. With taps kept 0.7 s apart the same seeds pass, above.
+  shows the second tap 600 ms after the first in the two runs traced (seed 2 at press 101, seed 4). With taps kept 0.7 s apart the same seeds pass, above.

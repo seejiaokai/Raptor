@@ -17,9 +17,9 @@ No fault of this change found. The control: on `main` the same swipes fail for t
 11. PASS, Chrome and WebKit, every key read. `s11-*`
 12. PASS: no hop at either end; no typed word in the arriving day in the painted frames I sampled (12 a slide); ten swipes. `s12-*`
 13. PASS, four to five minutes a size, with lead A below. `s13-*`
-14. PASS: nine seeded orders of typing, swiping, Undo, Redo, View-only and the board (two in WebKit), every box read after every press, then a reload; plans in step 10 only. `s14-*`
+14. PASS: ten seeded orders of typing, swiping, Undo, Redo, View-only and the board (two in WebKit), every box read after every press, then a reload; plans in step 10 only. `s14-*`
 
-**Lead A, RARE, not from this change (`main` does it).** Phone, Scheduler Board: tap a box and change it, then tap a second box about 0.6 s after the first tap. The first saves; the second gets no caret and what is typed next is lost. Seen four times here (`s13-402-seed4.png`; each second tap 600 ms after the first) and three times on `main` (`main-lead4-board-580.png`, 587 ms). Timed taps on this build did not repeat it in nine tries. Likely cause, from the code: a lifted finger's 600 ms timer in `textedit.ts` is not cancelled by the next tap. With taps 0.7 s apart, no loss.
+**Lead A, RARE, not from this change (`main` does it).** Phone, Scheduler Board: tap a box and change it, then tap a second box about 0.6 s after the first tap. The second gets no caret; what is typed next is lost. Seen four times here (`s13-402-seed4.png`; in the two runs I traced, the second tap came 600 ms after the first) and three times on `main` (`main-lead4-board-580.png`, 587 ms). Timed taps on this build did not repeat it in nine tries. Likely cause, from the code: a lifted finger's 600 ms timer in `textedit.ts` is not cancelled by the next tap. Taps 0.7 s apart: no loss.
 
 **Lead B, small, `main` too.** Board: "99" refused in the demo's own SDO times reads back "1800", not "18:00", until redrawn. `leadB-1536.png`
 
@@ -27,7 +27,7 @@ No fault of this change found. The control: on `main` the same swipes fail for t
 
 **The test browser's own.** A swipe back begun on a wide row went to the browser's previous page, or did not move the week; `main` too.
 
-NOT DONE: a finger's swipe in WebKit (its weeks were changed by the calendar); fit, wrapping and exact looks; the live app, not reachable, so `main` was built instead.
+NOT DONE: a finger's swipe in WebKit (its weeks were changed by the calendar); fit, wrapping and exact looks; the live app.
 
 280 pictures, opened on contact sheets, the doubtful ones full size; every line in `steps.txt`. Branch claude/cloud-walk-598-intime-c.
 
