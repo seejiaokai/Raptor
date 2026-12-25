@@ -560,7 +560,7 @@ leave the folder as it is and say what holds it. Never reset, restore or clean t
 skills in a new chat, by what the app reports (`get_usage`, the skill list), never by running the script by hand.
 A hook added or changed in a worktree is not in force in that worktree's chat: the main checkout's is. Once the main checkout
 is level, chats already open meet it too, without a restart (26 Dec 26: the ask gate stopped a question in chats 592 and
-598, both open before the step). Before that, prove it by running the settings file's exact command on one input it must refuse and one it must let through
+598, both open before the main checkout was level). Before that, prove it by running the settings file's exact command on one input it must refuse and one it must let through
 (the tool call's JSON on its input), leave the in-force proof to a chat's next real call once the main checkout is level, and say so in the handoff; and before
 a refusal's message gives a remedy, measure the remedy for each tool it will reach — "add `< /dev/null`" is right for
 `node` and wrong for Python, which takes it for a keyboard and waits (`.claude/hooks/script-guard.mjs` M3, 8 Nov 26).

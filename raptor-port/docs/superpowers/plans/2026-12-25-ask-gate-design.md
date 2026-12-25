@@ -173,7 +173,7 @@ Reports `aa79eb22` (1.x), `a6eb42ff` (2.x), `aef82470` (3.x) in `D:/raptor-work/
 ## 6. The tests, and the guide pages
 Each find above has a test that failed first. The real calls of 25 December are the fixtures. Run: `node --test raptor-port/scripts/ask-gate.test.mjs .claude/hooks/ask-gate.test.mjs`; both have a step in `docs-guard.yml`.
 
-**In force,** in a new chat after "merge live", the main folder level: a helper's report without the form is refused once, one box question is refused once and goes through sent again, one plain box passes with its context, one drawing order is refused once.
+**In force,** in any chat, once the main folder is level after "merge live": a helper's report without the form is refused once, one box question is refused once and goes through sent again, one plain box passes with its context, one drawing order is refused once.
 
 | Page | What goes in |
 |---|---|
