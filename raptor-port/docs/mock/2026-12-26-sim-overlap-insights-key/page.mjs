@@ -9,7 +9,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Two small drawings to approve</title>
+<title>Two small drawings to approve</title><meta name="claude:search" content="Two mock-ups of small changes to a flying schedule app, shown for approval: a warning when two sessions overlap on one simulator, and a new entry in a chart key. Each has today and as-drawn pictures that enlarge when tapped.">
 <style>
 :root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--ink:#1b222b;--soft:#55606e;--line:#d5dae1;--link:#0b62a8;--yes:#1d7a45;--yesbg:#eef8f1}
 @media(prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#161c24;--ink:#e6eaf0;--soft:#aab4c2;--line:#2c3643;--link:#7cc4ff;--yes:#6fdc9a;--yesbg:#13211a}}
@@ -98,7 +98,7 @@ ${fig('Phone, Logic page', pic('logic-new-phone', 'Phone: the Logic page, Sims, 
 <h2><span class="n">2</span>Insights' key names the grey part of a bar</h2>
 <p><b>Are the new words in the key, and their place, right?</b></p>
 <p><b>When it happens:</b> “Track Blue and Red sorties” is on (a switch on the Logic page), and someone on SC, AVALON or BB standby flies that week. A scheduler opens Insights to see who has flown how much, and looks at that person's bar.</p>
-<p><b>Example:</b> this week Piston has one blue sortie, one red sortie and one SC standby line that flew. His bar is a third blue, a third red and a third grey, and the 3 at the end of his row counts them all.</p>
+<p><b>Example:</b> this week Piston has one blue sortie, one red sortie and one SC standby line that flew. The bar is a third blue, a third red and a third grey, and the 3 at the end of the row counts them all.</p>
 <h3>Today</h3>
 <p>The key names Blue and Red only. On a phone, nothing says what the grey part is.</p>
 ${fig('Phone, Insights', pic('key-now-phone', 'Phone: Insights today, the key naming only Blue and Red, one bar with a grey part marked'))}
