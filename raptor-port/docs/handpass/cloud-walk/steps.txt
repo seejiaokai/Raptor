@@ -1,0 +1,659 @@
+== NEW build, s1 21:21:53
+S1-1536-opening before {"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false}
+PASS S1-1536-opening out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS S1-1536-opening out to inputs: opens at its top, still in every frame | {"frames":49,"ys":[0],"stretchedFrames":0}
+PASS S1-1536-opening back from inputs: same size, name, day | {"now":{"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false},"first":{"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false}}
+PASS S1-1536-opening in to quals: unfinished at the press | {"on":"Quals","pending":true,"oilStretch":false}
+PASS S1-1536-opening in to quals: opens at its top, still in every frame | {"frames":48,"ys":[0],"stretchedFrames":0}
+PASS S1-1536-opening back from quals: same size, name, day | {"now":{"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false},"first":{"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false}}
+PASS S1-1536-opening out to viewsched: unfinished at the press | {"on":"View-only Sched","pending":true,"oilStretch":false}
+PASS S1-1536-opening out to viewsched: opens at its top, still in every frame | {"frames":47,"ys":[0],"stretchedFrames":0}
+PASS S1-1536-opening back from viewsched: same size, name, day | {"now":{"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false},"first":{"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false}}
+PASS S1-1536-opening in to help: unfinished at the press | {"on":"Help","pending":true,"oilStretch":false}
+PASS S1-1536-opening in to help: opens at its top, still in every frame | {"frames":51,"ys":[0],"stretchedFrames":0}
+PASS S1-1536-opening back from help: same size, name, day | {"now":{"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false},"first":{"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false}}
+PASS S1-1536-opening control: the zoom finished | {"zoom":0.787,"y":721,"day":"08-03","dayX":762,"row":"stuff","rowY":449,"lit":"JUL","stretched":false}
+PASS S1-1536-opening control: kept on return | {"zoom":0.787,"y":721,"day":"08-03","dayX":762,"row":"stuff","rowY":449,"lit":"JUL","stretched":false}
+PASS S1-1536-opening no errors | []
+S1-2560-opening before {"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false}
+PASS S1-2560-opening out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS S1-2560-opening out to inputs: opens at its top, still in every frame | {"frames":35,"ys":[0],"stretchedFrames":0}
+PASS S1-2560-opening back from inputs: same size, name, day | {"now":{"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false},"first":{"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false}}
+PASS S1-2560-opening in to quals: unfinished at the press | {"on":"Quals","pending":true,"oilStretch":false}
+PASS S1-2560-opening in to quals: opens at its top, still in every frame | {"frames":51,"ys":[0],"stretchedFrames":0}
+PASS S1-2560-opening back from quals: same size, name, day | {"now":{"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false},"first":{"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false}}
+PASS S1-2560-opening out to viewsched: unfinished at the press | {"on":"View-only Sched","pending":true,"oilStretch":false}
+PASS S1-2560-opening out to viewsched: opens at its top, still in every frame | {"frames":38,"ys":[0],"stretchedFrames":0}
+PASS S1-2560-opening back from viewsched: same size, name, day | {"now":{"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false},"first":{"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false}}
+PASS S1-2560-opening in to help: unfinished at the press | {"on":"Help","pending":true,"oilStretch":false}
+PASS S1-2560-opening in to help: opens at its top, still in every frame | {"frames":43,"ys":[0],"stretchedFrames":0}
+PASS S1-2560-opening back from help: same size, name, day | {"now":{"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false},"first":{"zoom":1,"y":600,"day":"08-24","dayX":1273,"row":"fantom","rowY":677,"lit":"JUL","stretched":false}}
+PASS S1-2560-opening control: the zoom finished | {"zoom":0.787,"y":345,"day":"08-23","dayX":1266,"row":"pike","rowY":659,"lit":"JUL","stretched":false}
+PASS S1-2560-opening control: kept on return | {"zoom":0.787,"y":345,"day":"08-23","dayX":1266,"row":"pike","rowY":659,"lit":"JUL","stretched":false}
+PASS S1-2560-opening no errors | []
+S1-1100-NOV before {"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}
+PASS S1-1100-NOV out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS S1-1100-NOV out to inputs: opens at its top, still in every frame | {"frames":47,"ys":[0],"stretchedFrames":0}
+PASS S1-1100-NOV back from inputs: same size, name, day | {"now":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S1-1100-NOV in to quals: unfinished at the press | {"on":"Quals","pending":true,"oilStretch":false}
+PASS S1-1100-NOV in to quals: opens at its top, still in every frame | {"frames":64,"ys":[0],"stretchedFrames":0}
+PASS S1-1100-NOV back from quals: same size, name, day | {"now":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S1-1100-NOV out to viewsched: unfinished at the press | {"on":"View-only Sched","pending":true,"oilStretch":false}
+PASS S1-1100-NOV out to viewsched: opens at its top, still in every frame | {"frames":52,"ys":[0],"stretchedFrames":0}
+PASS S1-1100-NOV back from viewsched: same size, name, day | {"now":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S1-1100-NOV in to help: unfinished at the press | {"on":"Help","pending":true,"oilStretch":false}
+PASS S1-1100-NOV in to help: opens at its top, still in every frame | {"frames":54,"ys":[0],"stretchedFrames":0}
+PASS S1-1100-NOV back from help: same size, name, day | {"now":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S1-1100-NOV control: the zoom finished | {"zoom":0.787,"y":739,"day":"12-05","dayX":543,"row":"drill","rowY":423,"lit":"DEC","stretched":false}
+PASS S1-1100-NOV control: kept on return | {"zoom":0.787,"y":739,"day":"12-05","dayX":543,"row":"drill","rowY":423,"lit":"DEC","stretched":false}
+PASS S1-1100-NOV no errors | []
+S1-1440-NOV before {"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}
+PASS S1-1440-NOV out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS S1-1440-NOV out to inputs: opens at its top, still in every frame | {"frames":46,"ys":[0],"stretchedFrames":0}
+PASS S1-1440-NOV back from inputs: same size, name, day | {"now":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+PASS S1-1440-NOV in to quals: unfinished at the press | {"on":"Quals","pending":true,"oilStretch":false}
+PASS S1-1440-NOV in to quals: opens at its top, still in every frame | {"frames":54,"ys":[0],"stretchedFrames":0}
+PASS S1-1440-NOV back from quals: same size, name, day | {"now":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+PASS S1-1440-NOV out to viewsched: unfinished at the press | {"on":"View-only Sched","pending":true,"oilStretch":false}
+PASS S1-1440-NOV out to viewsched: opens at its top, still in every frame | {"frames":52,"ys":[0],"stretchedFrames":0}
+PASS S1-1440-NOV back from viewsched: same size, name, day | {"now":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+PASS S1-1440-NOV in to help: unfinished at the press | {"on":"Help","pending":true,"oilStretch":false}
+PASS S1-1440-NOV in to help: opens at its top, still in every frame | {"frames":61,"ys":[0],"stretchedFrames":0}
+PASS S1-1440-NOV back from help: same size, name, day | {"now":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+PASS S1-1440-NOV control: the zoom finished | {"zoom":0.787,"y":258,"day":"11-26","dayX":703,"row":"slash","rowY":475,"lit":"NOV","stretched":false}
+PASS S1-1440-NOV control: kept on return | {"zoom":0.787,"y":258,"day":"11-26","dayX":703,"row":"slash","rowY":475,"lit":"NOV","stretched":false}
+PASS S1-1440-NOV no errors | []
+S1-1536-NOV before {"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false}
+PASS S1-1536-NOV out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS S1-1536-NOV out to inputs: opens at its top, still in every frame | {"frames":51,"ys":[0],"stretchedFrames":0}
+PASS S1-1536-NOV back from inputs: same size, name, day | {"now":{"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false}}
+PASS S1-1536-NOV in to quals: unfinished at the press | {"on":"Quals","pending":true,"oilStretch":false}
+PASS S1-1536-NOV in to quals: opens at its top, still in every frame | {"frames":66,"ys":[0],"stretchedFrames":0}
+PASS S1-1536-NOV back from quals: same size, name, day | {"now":{"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false}}
+PASS S1-1536-NOV out to viewsched: unfinished at the press | {"on":"View-only Sched","pending":true,"oilStretch":false}
+PASS S1-1536-NOV out to viewsched: opens at its top, still in every frame | {"frames":53,"ys":[0],"stretchedFrames":0}
+PASS S1-1536-NOV back from viewsched: same size, name, day | {"now":{"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false}}
+PASS S1-1536-NOV in to help: unfinished at the press | {"on":"Help","pending":true,"oilStretch":false}
+PASS S1-1536-NOV in to help: opens at its top, still in every frame | {"frames":63,"ys":[0],"stretchedFrames":0}
+PASS S1-1536-NOV back from help: same size, name, day | {"now":{"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":700,"day":"11-23","dayX":763,"row":"salsa","rowY":443,"lit":"NOV","stretched":false}}
+PASS S1-1536-NOV control: the zoom finished | {"zoom":0.787,"y":484,"day":"11-24","dayX":759,"row":"salsa","rowY":467,"lit":"NOV","stretched":false}
+PASS S1-1536-NOV control: kept on return | {"zoom":0.787,"y":484,"day":"11-24","dayX":759,"row":"salsa","rowY":467,"lit":"NOV","stretched":false}
+PASS S1-1536-NOV no errors | []
+S1-1440-DEC before {"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false}
+PASS S1-1440-DEC out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS S1-1440-DEC out to inputs: opens at its top, still in every frame | {"frames":52,"ys":[0],"stretchedFrames":0}
+PASS S1-1440-DEC back from inputs: same size, name, day | {"now":{"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false},"first":{"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false}}
+PASS S1-1440-DEC in to quals: unfinished at the press | {"on":"Quals","pending":true,"oilStretch":false}
+PASS S1-1440-DEC in to quals: opens at its top, still in every frame | {"frames":56,"ys":[0],"stretchedFrames":0}
+PASS S1-1440-DEC back from quals: same size, name, day | {"now":{"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false},"first":{"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false}}
+PASS S1-1440-DEC out to viewsched: unfinished at the press | {"on":"View-only Sched","pending":true,"oilStretch":false}
+PASS S1-1440-DEC out to viewsched: opens at its top, still in every frame | {"frames":50,"ys":[0],"stretchedFrames":0}
+PASS S1-1440-DEC back from viewsched: same size, name, day | {"now":{"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false},"first":{"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false}}
+PASS S1-1440-DEC in to help: unfinished at the press | {"on":"Help","pending":true,"oilStretch":false}
+PASS S1-1440-DEC in to help: opens at its top, still in every frame | {"frames":62,"ys":[0],"stretchedFrames":0}
+PASS S1-1440-DEC back from help: same size, name, day | {"now":{"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false},"first":{"zoom":1,"y":900,"day":"12-03","dayX":697,"row":"drill","rowY":452,"lit":"DEC","stretched":false}}
+PASS S1-1440-DEC control: the zoom finished | {"zoom":0.787,"y":637,"day":"11-26","dayX":703,"row":"drill","rowY":479,"lit":"NOV","stretched":false}
+PASS S1-1440-DEC control: kept on return | {"zoom":0.787,"y":637,"day":"11-26","dayX":703,"row":"drill","rowY":479,"lit":"NOV","stretched":false}
+PASS S1-1440-DEC no errors | []
+S1-2560-NOV before {"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}
+PASS S1-2560-NOV out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS S1-2560-NOV out to inputs: opens at its top, still in every frame | {"frames":53,"ys":[0],"stretchedFrames":0}
+PASS S1-2560-NOV back from inputs: same size, name, day | {"now":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":600,"day":"11-11","dayX":1264,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S1-2560-NOV in to quals: unfinished at the press | {"on":"Quals","pending":true,"oilStretch":false}
+PASS S1-2560-NOV in to quals: opens at its top, still in every frame | {"frames":62,"ys":[0],"stretchedFrames":0}
+PASS S1-2560-NOV back from quals: same size, name, day | {"now":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":600,"day":"11-11","dayX":1264,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S1-2560-NOV out to viewsched: unfinished at the press | {"on":"View-only Sched","pending":true,"oilStretch":false}
+PASS S1-2560-NOV out to viewsched: opens at its top, still in every frame | {"frames":40,"ys":[0],"stretchedFrames":0}
+PASS S1-2560-NOV back from viewsched: same size, name, day | {"now":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":600,"day":"11-11","dayX":1264,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S1-2560-NOV in to help: unfinished at the press | {"on":"Help","pending":true,"oilStretch":false}
+PASS S1-2560-NOV in to help: opens at its top, still in every frame | {"frames":63,"ys":[0],"stretchedFrames":0}
+PASS S1-2560-NOV back from help: same size, name, day | {"now":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false},"first":{"zoom":1,"y":600,"day":"11-11","dayX":1264,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S1-2560-NOV control: the zoom finished | {"zoom":0.787,"y":345,"day":"10-29","dayX":1265,"row":"pike","rowY":659,"lit":"NOV","stretched":false}
+PASS S1-2560-NOV control: kept on return | {"zoom":0.787,"y":345,"day":"10-29","dayX":1265,"row":"pike","rowY":659,"lit":"NOV","stretched":false}
+PASS S1-2560-NOV no errors | []
+-- 105 pass, 0 fail --
+== BEFORE (main), s1
+S1-1536-opening before {"zoom":1,"y":1000,"day":"08-03","dayX":745,"row":"wolf","rowY":441,"lit":"JUL","stretched":false}
+PASS before-S1-1536-opening out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS before-S1-1536-opening out to inputs: opens at its top, still in every frame | {"frames":48,"ys":[0],"stretchedFrames":2}
+FAIL before-S1-1536-opening back from inputs: same size, name, day | {"now":{"zoom":0.787,"y":716,"day":"08-03","dayX":761,"row":"dirty","rowY":436,"lit":"JUL","stretched":false},"first":{"zoom":0.787,"y":716,"day":"08-03","dayX":762,"row":"dirty","rowY":436,"lit":"JUL","stretched":false}}
+PASS before-S1-1536-opening control: the zoom finished | {"zoom":0.619,"y":627,"day":"08-02","dayX":758,"row":"pain","rowY":437,"lit":"JUL","stretched":false}
+PASS before-S1-1536-opening control: kept on return | {"zoom":0.619,"y":627,"day":"08-02","dayX":758,"row":"pain","rowY":437,"lit":"JUL","stretched":false}
+PASS before-S1-1536-opening no errors | []
+S1-1440-NOV before {"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}
+PASS before-S1-1440-NOV out to inputs: unfinished at the press | {"on":"Inputs","pending":true,"oilStretch":false}
+PASS before-S1-1440-NOV out to inputs: opens at its top, still in every frame | {"frames":42,"ys":[0],"stretchedFrames":2}
+FAIL before-S1-1440-NOV back from inputs: same size, name, day | {"now":{"zoom":0.787,"y":255,"day":"11-20","dayX":709,"row":"slash","rowY":478,"lit":"NOV","stretched":false},"first":{"zoom":0.787,"y":255,"day":"11-20","dayX":710,"row":"slash","rowY":478,"lit":"NOV","stretched":false}}
+PASS before-S1-1440-NOV control: the zoom finished | {"zoom":0.619,"y":270,"day":"11-18","dayX":716,"row":"harpoon","rowY":452,"lit":"OCT","stretched":false}
+PASS before-S1-1440-NOV control: kept on return | {"zoom":0.619,"y":270,"day":"11-18","dayX":716,"row":"harpoon","rowY":452,"lit":"OCT","stretched":false}
+PASS before-S1-1440-NOV no errors | []
+-- 10 pass, 2 fail --
+S1X 1100 NOV new, fresh: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","off":21,"sl":7701,"max":8362,"z":1,"ph":0},"mid":{"day":"12-08","off":7,"sl":6431,"max":6431,"z":0.787,"ph":0},"b":{"day":"12-08","off":7,"sl":6431,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 NOV new, after a zoom left unfinished and back: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","off":21,"sl":7701,"max":8362,"z":1,"ph":0},"mid":{"day":"11-16","off":17,"sl":7701,"max":8362,"z":1,"ph":0},"b":{"day":"12-08","off":7,"sl":6431,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 NOV new, after leaving and back: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","off":21,"sl":7701,"max":8362,"z":1,"ph":0},"mid":{"day":"11-16","off":17,"sl":7701,"max":8362,"z":1,"ph":0},"b":{"day":"12-08","off":7,"sl":6431,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 NOV main, fresh: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","off":21,"sl":7701,"max":8362,"z":1,"ph":0},"mid":{"day":"11-16","off":17,"sl":7701,"max":8362,"z":1,"ph":0},"b":{"day":"12-08","off":7,"sl":6431,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 NOV main, after leaving and back: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","off":21,"sl":7701,"max":8362,"z":1,"ph":0},"mid":{"day":"11-16","off":17,"sl":7701,"max":8362,"z":1,"ph":0},"b":{"day":"12-08","off":7,"sl":6431,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 SEP new, fresh: under the pointer 09-16 -> 09-16 {"a":{"day":"09-16","off":25,"sl":6179,"max":8362,"z":1,"ph":0},"mid":{"day":"09-16","off":20,"sl":4790,"max":6431,"z":0.787,"ph":0},"b":{"day":"09-16","off":20,"sl":4790,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 SEP new, after a zoom left unfinished and back: under the pointer 09-16 -> 09-16 {"a":{"day":"09-16","off":25,"sl":6179,"max":8362,"z":1,"ph":0},"mid":{"day":"09-16","off":19,"sl":6179,"max":8362,"z":1,"ph":0},"b":{"day":"09-16","off":20,"sl":4790,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 SEP new, after leaving and back: under the pointer 09-16 -> 09-16 {"a":{"day":"09-16","off":25,"sl":6179,"max":8362,"z":1,"ph":0},"mid":{"day":"09-16","off":20,"sl":4790,"max":6431,"z":0.787,"ph":0},"b":{"day":"09-16","off":20,"sl":4790,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 SEP main, fresh: under the pointer 09-16 -> 09-16 {"a":{"day":"09-16","off":25,"sl":6179,"max":8362,"z":1,"ph":0},"mid":{"day":"09-16","off":19,"sl":6179,"max":8362,"z":1,"ph":0},"b":{"day":"09-16","off":20,"sl":4790,"max":6431,"z":0.787,"ph":0}}
+S1X 1100 SEP main, after leaving and back: under the pointer 09-16 -> 09-16 {"a":{"day":"09-16","off":25,"sl":6179,"max":8362,"z":1,"ph":0},"mid":{"day":"09-16","off":19,"sl":6179,"max":8362,"z":1,"ph":0},"b":{"day":"09-16","off":20,"sl":4790,"max":6431,"z":0.787,"ph":0}}
+S1X 1440 NOV new, fresh: under the pointer 11-23 -> 11-29 {"a":{"day":"11-23","off":17,"sl":7701,"max":8022,"z":1,"ph":0},"mid":{"day":"11-29","off":20,"sl":6091,"max":6091,"z":0.787,"ph":0},"b":{"day":"11-29","off":20,"sl":6091,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 NOV new, after a zoom left unfinished and back: under the pointer 11-23 -> 11-29 {"a":{"day":"11-23","off":17,"sl":7701,"max":8022,"z":1,"ph":0},"mid":{"day":"11-23","off":13,"sl":7701,"max":8022,"z":1,"ph":0},"b":{"day":"11-29","off":20,"sl":6091,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 NOV new, after leaving and back: under the pointer 11-23 -> 11-29 {"a":{"day":"11-23","off":17,"sl":7701,"max":8022,"z":1,"ph":0},"mid":{"day":"11-23","off":13,"sl":7701,"max":8022,"z":1,"ph":0},"b":{"day":"11-29","off":20,"sl":6091,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 NOV main, fresh: under the pointer 11-23 -> 11-29 {"a":{"day":"11-23","off":17,"sl":7701,"max":8022,"z":1,"ph":0},"mid":{"day":"11-23","off":13,"sl":7701,"max":8022,"z":1,"ph":0},"b":{"day":"11-29","off":20,"sl":6091,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 NOV main, after leaving and back: under the pointer 11-23 -> 11-29 {"a":{"day":"11-23","off":17,"sl":7701,"max":8022,"z":1,"ph":0},"mid":{"day":"11-29","off":20,"sl":6091,"max":6091,"z":0.787,"ph":0},"b":{"day":"11-29","off":20,"sl":6091,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 SEP new, fresh: under the pointer 09-23 -> 09-23 {"a":{"day":"09-23","off":20,"sl":6179,"max":8022,"z":1,"ph":0},"mid":{"day":"09-23","off":16,"sl":4755,"max":6091,"z":0.787,"ph":0},"b":{"day":"09-23","off":16,"sl":4755,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 SEP new, after a zoom left unfinished and back: under the pointer 09-23 -> 09-23 {"a":{"day":"09-23","off":20,"sl":6179,"max":8022,"z":1,"ph":0},"mid":{"day":"09-23","off":16,"sl":4755,"max":6091,"z":0.787,"ph":0},"b":{"day":"09-23","off":16,"sl":4755,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 SEP new, after leaving and back: under the pointer 09-23 -> 09-23 {"a":{"day":"09-23","off":20,"sl":6179,"max":8022,"z":1,"ph":0},"mid":{"day":"09-23","off":16,"sl":4755,"max":6091,"z":0.787,"ph":0},"b":{"day":"09-23","off":16,"sl":4755,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 SEP main, fresh: under the pointer 09-23 -> 09-23 {"a":{"day":"09-23","off":20,"sl":6179,"max":8022,"z":1,"ph":0},"mid":{"day":"09-23","off":16,"sl":6179,"max":8022,"z":1,"ph":0},"b":{"day":"09-23","off":16,"sl":4755,"max":6091,"z":0.787,"ph":0}}
+S1X 1440 SEP main, after leaving and back: under the pointer 09-23 -> 09-23 {"a":{"day":"09-23","off":20,"sl":6179,"max":8022,"z":1,"ph":0},"mid":{"day":"09-23","off":16,"sl":6179,"max":8022,"z":1,"ph":0},"b":{"day":"09-23","off":16,"sl":4755,"max":6091,"z":0.787,"ph":0}}
+S1X 1536 NOV new, fresh: under the pointer 11-25 -> 11-27 {"a":{"day":"11-25","off":14,"sl":7701,"max":7926,"z":1,"ph":0},"mid":{"day":"11-27","off":9,"sl":5995,"max":5995,"z":0.787,"ph":0},"b":{"day":"11-27","off":9,"sl":5995,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 NOV new, after a zoom left unfinished and back: under the pointer 11-25 -> 11-27 {"a":{"day":"11-25","off":14,"sl":7701,"max":7926,"z":1,"ph":0},"mid":{"day":"11-25","off":11,"sl":7701,"max":7926,"z":1,"ph":0},"b":{"day":"11-27","off":9,"sl":5995,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 NOV new, after leaving and back: under the pointer 11-25 -> 11-27 {"a":{"day":"11-25","off":14,"sl":7701,"max":7926,"z":1,"ph":0},"mid":{"day":"11-27","off":9,"sl":5995,"max":5995,"z":0.787,"ph":0},"b":{"day":"11-27","off":9,"sl":5995,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 NOV main, fresh: under the pointer 11-25 -> 11-27 {"a":{"day":"11-25","off":14,"sl":7701,"max":7926,"z":1,"ph":0},"mid":{"day":"11-25","off":11,"sl":7701,"max":7926,"z":1,"ph":0},"b":{"day":"11-27","off":9,"sl":5995,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 NOV main, after leaving and back: under the pointer 11-25 -> 11-27 {"a":{"day":"11-25","off":14,"sl":7701,"max":7926,"z":1,"ph":0},"mid":{"day":"11-25","off":11,"sl":7701,"max":7926,"z":1,"ph":0},"b":{"day":"11-27","off":9,"sl":5995,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 SEP new, fresh: under the pointer 09-25 -> 09-25 {"a":{"day":"09-25","off":17,"sl":6179,"max":7926,"z":1,"ph":0},"mid":{"day":"09-25","off":14,"sl":6179,"max":7926,"z":1,"ph":0},"b":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 SEP new, after a zoom left unfinished and back: under the pointer 09-25 -> 09-25 {"a":{"day":"09-25","off":17,"sl":6179,"max":7926,"z":1,"ph":0},"mid":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0},"b":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 SEP new, after leaving and back: under the pointer 09-25 -> 09-25 {"a":{"day":"09-25","off":17,"sl":6179,"max":7926,"z":1,"ph":0},"mid":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0},"b":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 SEP main, fresh: under the pointer 09-25 -> 09-25 {"a":{"day":"09-25","off":17,"sl":6179,"max":7926,"z":1,"ph":0},"mid":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0},"b":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0}}
+S1X 1536 SEP main, after leaving and back: under the pointer 09-25 -> 09-25 {"a":{"day":"09-25","off":17,"sl":6179,"max":7926,"z":1,"ph":0},"mid":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0},"b":{"day":"09-25","off":13,"sl":4745,"max":5995,"z":0.787,"ph":0}}
+S1Y new OCT button notch 120: under the pointer 10-16 -> 10-16 {"a":{"day":"10-16","sl":6928,"max":8362},"mid":{"day":"10-16","sl":6928,"max":8362},"b":{"day":"10-16","sl":5386,"max":6431}}
+S1Y new by hand 6900 notch 120: under the pointer 10-15 -> 10-15 {"a":{"day":"10-15","sl":6900,"max":8362},"mid":{"day":"10-15","sl":6900,"max":8362},"b":{"day":"10-15","sl":5363,"max":6431}}
+S1Y new by hand 7200 notch 120: under the pointer 10-27 -> 10-27 {"a":{"day":"10-27","sl":7200,"max":8362},"mid":{"day":"10-27","sl":7200,"max":8362},"b":{"day":"10-27","sl":5602,"max":6431}}
+S1Y new by hand 7400 notch 120: under the pointer 11-04 -> 11-04 {"a":{"day":"11-04","sl":7400,"max":8362},"mid":{"day":"11-04","sl":7400,"max":8362},"b":{"day":"11-04","sl":5761,"max":6431}}
+S1Y new by hand 7550 notch 120: under the pointer 11-10 -> 11-10 {"a":{"day":"11-10","sl":7550,"max":8362},"mid":{"day":"11-10","sl":7550,"max":8362},"b":{"day":"11-10","sl":5880,"max":6431}}
+S1Y new by hand 7701 notch 120: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","sl":7701,"max":8362},"mid":{"day":"11-16","sl":7701,"max":8362},"b":{"day":"12-08","sl":6431,"max":6431}}
+S1Y new NOV button notch 40: under the pointer 11-16 -> 11-16 {"a":{"day":"11-16","sl":7701,"max":8362},"mid":{"day":"11-16","sl":7701,"max":8362},"b":{"day":"11-16","sl":7084,"max":7661}}
+S1Y new NOV button notch -120: under the pointer 11-16 -> 11-16 {"a":{"day":"11-16","sl":7701,"max":8362},"mid":{"day":"11-16","sl":7701,"max":8669},"b":{"day":"11-16","sl":9842,"max":10794}}
+S1Y new NOV button, page at its top notch 120: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","sl":7701,"max":8362},"mid":{"day":"12-08","sl":6431,"max":6431},"b":{"day":"12-08","sl":6431,"max":6431}}
+S1Y main OCT button notch 120: under the pointer 10-16 -> 10-16 {"a":{"day":"10-16","sl":6928,"max":8362},"mid":{"day":"10-16","sl":6928,"max":8362},"b":{"day":"10-16","sl":5386,"max":6431}}
+S1Y main by hand 6900 notch 120: under the pointer 10-15 -> 10-15 {"a":{"day":"10-15","sl":6900,"max":8362},"mid":{"day":"10-15","sl":6900,"max":8362},"b":{"day":"10-15","sl":5363,"max":6431}}
+S1Y main by hand 7200 notch 120: under the pointer 10-27 -> 10-27 {"a":{"day":"10-27","sl":7200,"max":8362},"mid":{"day":"10-27","sl":7200,"max":8362},"b":{"day":"10-27","sl":5602,"max":6431}}
+S1Y main by hand 7400 notch 120: under the pointer 11-04 -> 11-04 {"a":{"day":"11-04","sl":7400,"max":8362},"mid":{"day":"11-04","sl":7400,"max":8362},"b":{"day":"11-04","sl":5761,"max":6431}}
+S1Y main by hand 7550 notch 120: under the pointer 11-10 -> 11-10 {"a":{"day":"11-10","sl":7550,"max":8362},"mid":{"day":"11-10","sl":7550,"max":8362},"b":{"day":"11-10","sl":5880,"max":6431}}
+S1Y main by hand 7701 notch 120: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","sl":7701,"max":8362},"mid":{"day":"11-16","sl":7701,"max":8362},"b":{"day":"12-08","sl":6431,"max":6431}}
+S1Y main NOV button notch 40: under the pointer 11-16 -> 11-16 {"a":{"day":"11-16","sl":7701,"max":8362},"mid":{"day":"11-16","sl":7701,"max":8362},"b":{"day":"11-16","sl":7084,"max":7661}}
+S1Y main NOV button notch -120: under the pointer 11-16 -> 11-16 {"a":{"day":"11-16","sl":7701,"max":8362},"mid":{"day":"11-16","sl":7701,"max":8669},"b":{"day":"11-16","sl":9842,"max":10794}}
+S1Y main NOV button, page at its top notch 120: under the pointer 11-16 -> 12-08 {"a":{"day":"11-16","sl":7701,"max":8362},"mid":{"day":"11-16","sl":7701,"max":8362},"b":{"day":"12-08","sl":6431,"max":6431}}
+== s2
+PASS S2-1536 out then inputs, scrolled at once: never jumps back up | {"pending":true,"frames":59,"back":0,"ys":[0],"max":0}
+PASS S2-1536 back from inputs | {"zoom":1,"y":900,"day":"11-23","dayX":763,"row":"drill","rowY":452,"lit":"NOV","stretched":false}
+PASS S2-1536 out then viewsched, scrolled at once: never jumps back up | {"pending":true,"frames":35,"back":0,"ys":[0,200,400],"max":1806}
+PASS S2-1536 back from viewsched | {"zoom":1,"y":900,"day":"11-23","dayX":763,"row":"drill","rowY":452,"lit":"NOV","stretched":false}
+PASS S2-1536 out then quals, scrolled at once: never jumps back up | {"pending":true,"frames":62,"back":0,"ys":[0,200,397],"max":397}
+PASS S2-1536 back from quals | {"zoom":1,"y":900,"day":"11-23","dayX":763,"row":"drill","rowY":452,"lit":"NOV","stretched":false}
+PASS S2-1536 out then admin, scrolled at once: never jumps back up | {"pending":true,"frames":43,"back":0,"ys":[0,200,400],"max":3350}
+PASS S2-1536 back from admin | {"zoom":1,"y":900,"day":"11-23","dayX":763,"row":"drill","rowY":452,"lit":"NOV","stretched":false}
+PASS S2-1536 no errors | []
+PASS S2-1536 in then inputs, scrolled at once: never jumps back up | {"pending":true,"frames":41,"back":0,"ys":[0],"max":0}
+PASS S2-1536 back from inputs | {"zoom":1,"y":900,"day":"11-23","dayX":763,"row":"drill","rowY":452,"lit":"NOV","stretched":false}
+PASS S2-1536 in then viewsched, scrolled at once: never jumps back up | {"pending":true,"frames":52,"back":0,"ys":[0,200,400],"max":1806}
+PASS S2-1536 back from viewsched | {"zoom":1,"y":900,"day":"11-23","dayX":763,"row":"drill","rowY":452,"lit":"NOV","stretched":false}
+PASS S2-1536 in then quals, scrolled at once: never jumps back up | {"pending":true,"frames":51,"back":0,"ys":[0,200,397],"max":397}
+PASS S2-1536 back from quals | {"zoom":1,"y":900,"day":"11-23","dayX":763,"row":"drill","rowY":452,"lit":"NOV","stretched":false}
+PASS S2-1536 in then admin, scrolled at once: never jumps back up | {"pending":true,"frames":61,"back":0,"ys":[0,200,400],"max":3350}
+PASS S2-1536 back from admin | {"zoom":1,"y":900,"day":"11-23","dayX":763,"row":"drill","rowY":452,"lit":"NOV","stretched":false}
+PASS S2-1536 no errors | []
+PASS S2-1100 out then inputs, scrolled at once: never jumps back up | {"pending":true,"frames":48,"back":0,"ys":[0,25],"max":25}
+PASS S2-1100 back from inputs | {"zoom":1,"y":900,"day":"11-14","dayX":540,"row":"fantom","rowY":423,"lit":"NOV","stretched":false}
+PASS S2-1100 out then viewsched, scrolled at once: never jumps back up | {"pending":true,"frames":55,"back":0,"ys":[0,200,400],"max":1916}
+PASS S2-1100 back from viewsched | {"zoom":1,"y":900,"day":"11-14","dayX":540,"row":"fantom","rowY":423,"lit":"NOV","stretched":false}
+PASS S2-1100 out then quals, scrolled at once: never jumps back up | {"pending":true,"frames":59,"back":0,"ys":[0,200,400],"max":507}
+PASS S2-1100 back from quals | {"zoom":1,"y":900,"day":"11-14","dayX":540,"row":"fantom","rowY":423,"lit":"NOV","stretched":false}
+PASS S2-1100 out then admin, scrolled at once: never jumps back up | {"pending":true,"frames":64,"back":0,"ys":[0,200,400],"max":3460}
+PASS S2-1100 back from admin | {"zoom":1,"y":900,"day":"11-14","dayX":540,"row":"fantom","rowY":423,"lit":"NOV","stretched":false}
+PASS S2-1100 no errors | []
+PASS S2-1100 in then inputs, scrolled at once: never jumps back up | {"pending":true,"frames":50,"back":0,"ys":[0,25],"max":25}
+PASS S2-1100 back from inputs | {"zoom":1,"y":900,"day":"11-14","dayX":540,"row":"fantom","rowY":423,"lit":"NOV","stretched":false}
+PASS S2-1100 in then viewsched, scrolled at once: never jumps back up | {"pending":true,"frames":43,"back":0,"ys":[0,200,400],"max":1916}
+PASS S2-1100 back from viewsched | {"zoom":1,"y":900,"day":"11-14","dayX":540,"row":"fantom","rowY":423,"lit":"NOV","stretched":false}
+PASS S2-1100 in then quals, scrolled at once: never jumps back up | {"pending":true,"frames":58,"back":0,"ys":[0,200,400],"max":507}
+PASS S2-1100 back from quals | {"zoom":1,"y":900,"day":"11-14","dayX":540,"row":"fantom","rowY":423,"lit":"NOV","stretched":false}
+PASS S2-1100 in then admin, scrolled at once: never jumps back up | {"pending":true,"frames":63,"back":0,"ys":[0,200,400],"max":3460}
+PASS S2-1100 back from admin | {"zoom":1,"y":900,"day":"11-14","dayX":540,"row":"fantom","rowY":423,"lit":"NOV","stretched":false}
+PASS S2-1100 no errors | []
+FAIL S4-1536 out then approvals: in its proper place | {"pending":true,"y":0,"shown":false,"pinching":false}
+FAIL S4-1536 back on the grid from approvals | {"now":{"zoom":0.787,"y":0,"day":"08-03","dayX":762,"row":"dice","rowY":498,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":40,"day":"08-03","dayX":745,"row":"dice","rowY":531,"lit":"JUL","stretched":false}}
+FAIL S4-1536 in then approvals: in its proper place | {"pending":true,"y":162,"shown":false,"pinching":false}
+FAIL S4-1536 back on the grid from approvals | {"now":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":40,"day":"08-03","dayX":745,"row":"dice","rowY":531,"lit":"JUL","stretched":false}}
+FAIL S4-1536 out then balances: in its proper place | {"pending":true,"y":0,"shown":false,"pinching":false}
+FAIL S4-1536 back on the grid from balances | {"now":{"zoom":0.787,"y":0,"day":"08-03","dayX":762,"row":"dice","rowY":498,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":40,"day":"08-03","dayX":745,"row":"dice","rowY":531,"lit":"JUL","stretched":false}}
+FAIL S4-1536 in then balances: in its proper place | {"pending":true,"y":162,"shown":false,"pinching":false}
+FAIL S4-1536 back on the grid from balances | {"now":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":40,"day":"08-03","dayX":745,"row":"dice","rowY":531,"lit":"JUL","stretched":false}}
+PASS S4-1536 from 700 down, out, approvals and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"08-03","dayX":745,"row":"salsa","rowY":443,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":700,"day":"08-03","dayX":745,"row":"salsa","rowY":443,"lit":"JUL","stretched":false}}
+PASS S4-1536 from 700 down, in, approvals and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"08-03","dayX":745,"row":"salsa","rowY":443,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":700,"day":"08-03","dayX":745,"row":"salsa","rowY":443,"lit":"JUL","stretched":false}}
+PASS S4-1536 from 700 down, out, balances and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"08-03","dayX":745,"row":"salsa","rowY":443,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":700,"day":"08-03","dayX":745,"row":"salsa","rowY":443,"lit":"JUL","stretched":false}}
+PASS S4-1536 from 700 down, in, balances and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"08-03","dayX":745,"row":"salsa","rowY":443,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":700,"day":"08-03","dayX":745,"row":"salsa","rowY":443,"lit":"JUL","stretched":false}}
+PASS S4-1536 no errors | []
+FAIL S4-1440 out then approvals: in its proper place | {"pending":true,"y":0,"shown":false,"pinching":false}
+FAIL S4-1440 back on the grid from approvals | {"now":{"zoom":0.787,"y":0,"day":"11-26","dayX":703,"row":"dice","rowY":498,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":40,"day":"11-21","dayX":715,"row":"dice","rowY":531,"lit":"NOV","stretched":false}}
+FAIL S4-1440 in then approvals: in its proper place | {"pending":true,"y":169,"shown":false,"pinching":false}
+FAIL S4-1440 back on the grid from approvals | {"now":{"zoom":1,"y":0,"day":"11-27","dayX":707,"row":"dice","rowY":571,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":40,"day":"11-21","dayX":715,"row":"dice","rowY":531,"lit":"NOV","stretched":false}}
+FAIL S4-1440 out then balances: in its proper place | {"pending":true,"y":0,"shown":false,"pinching":false}
+FAIL S4-1440 back on the grid from balances | {"now":{"zoom":0.787,"y":0,"day":"11-26","dayX":703,"row":"dice","rowY":498,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":40,"day":"11-21","dayX":715,"row":"dice","rowY":531,"lit":"NOV","stretched":false}}
+FAIL S4-1440 in then balances: in its proper place | {"pending":true,"y":169,"shown":false,"pinching":false}
+FAIL S4-1440 back on the grid from balances | {"now":{"zoom":1,"y":0,"day":"11-27","dayX":707,"row":"dice","rowY":571,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":40,"day":"11-21","dayX":715,"row":"dice","rowY":531,"lit":"NOV","stretched":false}}
+PASS S4-1440 from 700 down, out, approvals and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S4-1440 from 700 down, in, approvals and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S4-1440 from 700 down, out, balances and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S4-1440 from 700 down, in, balances and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S4-1440 no errors | []
+FAIL S4-1100 out then approvals: in its proper place | {"pending":true,"y":0,"shown":false,"pinching":false}
+FAIL S4-1100 back on the grid from approvals | {"now":{"zoom":0.787,"y":0,"day":"12-05","dayX":543,"row":"dice","rowY":544,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":40,"day":"11-14","dayX":540,"row":"dice","rowY":577,"lit":"NOV","stretched":false}}
+FAIL S4-1100 in then approvals: in its proper place | {"pending":true,"y":137,"shown":false,"pinching":false}
+FAIL S4-1100 back on the grid from approvals | {"now":{"zoom":1,"y":0,"day":"11-20","dayX":538,"row":"dice","rowY":617,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":40,"day":"11-14","dayX":540,"row":"dice","rowY":577,"lit":"NOV","stretched":false}}
+FAIL S4-1100 out then balances: in its proper place | {"pending":true,"y":0,"shown":false,"pinching":false}
+FAIL S4-1100 back on the grid from balances | {"now":{"zoom":0.787,"y":0,"day":"12-05","dayX":543,"row":"dice","rowY":544,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":40,"day":"11-14","dayX":540,"row":"dice","rowY":577,"lit":"NOV","stretched":false}}
+FAIL S4-1100 in then balances: in its proper place | {"pending":true,"y":137,"shown":false,"pinching":false}
+FAIL S4-1100 back on the grid from balances | {"now":{"zoom":1,"y":0,"day":"11-20","dayX":538,"row":"dice","rowY":617,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":40,"day":"11-14","dayX":540,"row":"dice","rowY":577,"lit":"NOV","stretched":false}}
+PASS S4-1100 from 700 down, out, approvals and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"11-14","dayX":540,"row":"dj","rowY":444,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":700,"day":"11-14","dayX":540,"row":"dj","rowY":444,"lit":"NOV","stretched":false}}
+PASS S4-1100 from 700 down, in, approvals and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"11-14","dayX":540,"row":"dj","rowY":444,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":700,"day":"11-14","dayX":540,"row":"dj","rowY":444,"lit":"NOV","stretched":false}}
+PASS S4-1100 from 700 down, out, balances and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"11-14","dayX":540,"row":"dj","rowY":444,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":700,"day":"11-14","dayX":540,"row":"dj","rowY":444,"lit":"NOV","stretched":false}}
+PASS S4-1100 from 700 down, in, balances and back (page there at 0) | {"pend":true,"now":{"zoom":1,"y":700,"day":"11-14","dayX":540,"row":"dj","rowY":444,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":700,"day":"11-14","dayX":540,"row":"dj","rowY":444,"lit":"NOV","stretched":false}}
+PASS S4-1100 no errors | []
+S4b list {"n":11,"y":0,"st":40,"line":"appr-line-slash","at":449}
+PASS S4b-1536 out then Back: Approvals at the same line | {"p":{"on":"Back ▴","pending":true,"oilStretch":false},"now":{"n":11,"y":0,"st":40,"line":"appr-line-slash","at":449},"was":{"n":11,"y":0,"st":40,"line":"appr-line-slash","at":449}}
+PASS S4b-1536 in then Back: Approvals at the same line | {"p":{"on":"Back ▴","pending":true,"oilStretch":false},"now":{"n":11,"y":0,"st":40,"line":"appr-line-slash","at":449},"was":{"n":11,"y":0,"st":40,"line":"appr-line-slash","at":449}}
+PASS S4b-1536 no errors | []
+S4b list {"n":11,"y":0,"st":90,"line":"appr-line-bane","at":375}
+PASS S4b-1100 out then Back: Approvals at the same line | {"p":{"on":"Back ▴","pending":true,"oilStretch":false},"now":{"n":11,"y":0,"st":90,"line":"appr-line-bane","at":375},"was":{"n":11,"y":0,"st":90,"line":"appr-line-bane","at":375}}
+PASS S4b-1100 in then Back: Approvals at the same line | {"p":{"on":"Back ▴","pending":true,"oilStretch":false},"now":{"n":11,"y":0,"st":90,"line":"appr-line-bane","at":375},"was":{"n":11,"y":0,"st":90,"line":"appr-line-bane","at":375}}
+PASS S4b-1100 no errors | []
+-- 57 pass, 24 fail --
+== s4 (s2's 24 S4 FAILs were the script's: it pressed where the tab had stood before the zoom moved it)
+PASS S4r-1536-null out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1536-null back on the grid from approvals | {"now":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS S4r-1536-null in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1536-null back on the grid from approvals | {"now":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS S4r-1536-null out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1536-null back on the grid from balances | {"now":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS S4r-1536-null in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1536-null back on the grid from balances | {"now":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false},"was":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS S4r-1536 no errors | []
+PASS S4r-1536-NOV out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1536-NOV back on the grid from approvals | {"now":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false}}
+PASS S4r-1536-NOV in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1536-NOV back on the grid from approvals | {"now":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false}}
+PASS S4r-1536-NOV out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1536-NOV back on the grid from balances | {"now":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false}}
+PASS S4r-1536-NOV in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1536-NOV back on the grid from balances | {"now":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false}}
+PASS S4r-1536 no errors | []
+PASS S4r-1440-NOV out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1440-NOV back on the grid from approvals | {"now":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS S4r-1440-NOV in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1440-NOV back on the grid from approvals | {"now":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS S4r-1440-NOV out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1440-NOV back on the grid from balances | {"now":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS S4r-1440-NOV in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-1440-NOV back on the grid from balances | {"now":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS S4r-1440 no errors | []
+PASS S4r-1100-NOV out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":168,"pinching":false}
+PASS S4r-1100-NOV back on the grid from approvals | {"now":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false}}
+PASS S4r-1100-NOV in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":168,"pinching":false}
+PASS S4r-1100-NOV back on the grid from approvals | {"now":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false}}
+PASS S4r-1100-NOV out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":168,"pinching":false}
+PASS S4r-1100-NOV back on the grid from balances | {"now":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false}}
+PASS S4r-1100-NOV in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":168,"pinching":false}
+PASS S4r-1100-NOV back on the grid from balances | {"now":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false}}
+PASS S4r-1100 no errors | []
+PASS S4r-2560-NOV out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-2560-NOV back on the grid from approvals | {"now":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false}}
+PASS S4r-2560-NOV in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-2560-NOV back on the grid from approvals | {"now":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false}}
+PASS S4r-2560-NOV out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-2560-NOV back on the grid from balances | {"now":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false}}
+PASS S4r-2560-NOV in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+PASS S4r-2560-NOV back on the grid from balances | {"now":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false}}
+PASS S4r-2560 no errors | []
+-- 45 pass, 0 fail --
+== s4 on main
+PASS before-S4r-1536-null out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1536-null back on the grid from approvals | {"now":{"zoom":0.787,"y":0,"day":"10-03","dayX":767,"row":"dice","rowY":498,"lit":"SEP","stretched":false},"was":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS before-S4r-1536-null in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1536-null back on the grid from approvals | {"now":{"zoom":0.853,"y":0,"day":"09-15","dayX":754,"row":"dice","rowY":520,"lit":"SEP","stretched":false},"was":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS before-S4r-1536-null out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1536-null back on the grid from balances | {"now":{"zoom":0.671,"y":0,"day":"11-18","dayX":760,"row":"dice","rowY":463,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS before-S4r-1536-null in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1536-null back on the grid from balances | {"now":{"zoom":0.727,"y":0,"day":"10-29","dayX":765,"row":"dice","rowY":480,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS before-S4r-1536 no errors | []
+PASS before-S4r-1536-NOV out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1536-NOV back on the grid from approvals | {"now":{"zoom":0.787,"y":0,"day":"11-24","dayX":763,"row":"dice","rowY":498,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false}}
+PASS before-S4r-1536-NOV in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1536-NOV back on the grid from approvals | {"now":{"zoom":0.853,"y":25,"day":"11-02","dayX":745,"row":"dice","rowY":495,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false}}
+PASS before-S4r-1536-NOV out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1536-NOV back on the grid from balances | {"now":{"zoom":0.671,"y":0,"day":"11-18","dayX":760,"row":"dice","rowY":463,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false}}
+PASS before-S4r-1536-NOV in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1536-NOV back on the grid from balances | {"now":{"zoom":0.727,"y":25,"day":"10-29","dayX":764,"row":"dice","rowY":455,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":25,"day":"11-23","dayX":763,"row":"dice","rowY":546,"lit":"NOV","stretched":false}}
+PASS before-S4r-1536 no errors | []
+PASS before-S4r-1440-NOV out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1440-NOV back on the grid from approvals | {"now":{"zoom":0.787,"y":0,"day":"11-26","dayX":707,"row":"dice","rowY":498,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS before-S4r-1440-NOV in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1440-NOV back on the grid from approvals | {"now":{"zoom":0.853,"y":0,"day":"11-05","dayX":716,"row":"dice","rowY":520,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS before-S4r-1440-NOV out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1440-NOV back on the grid from balances | {"now":{"zoom":0.671,"y":0,"day":"11-21","dayX":717,"row":"dice","rowY":463,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS before-S4r-1440-NOV in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-1440-NOV back on the grid from balances | {"now":{"zoom":0.727,"y":0,"day":"10-31","dayX":704,"row":"dice","rowY":480,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS before-S4r-1440 no errors | []
+PASS before-S4r-1100-NOV out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":168,"pinching":false}
+FAIL before-S4r-1100-NOV back on the grid from approvals | {"now":{"zoom":0.787,"y":0,"day":"12-05","dayX":547,"row":"dice","rowY":544,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false}}
+PASS before-S4r-1100-NOV in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":168,"pinching":false}
+FAIL before-S4r-1100-NOV back on the grid from approvals | {"now":{"zoom":0.853,"y":10,"day":"10-29","dayX":544,"row":"dice","rowY":556,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false}}
+PASS before-S4r-1100-NOV out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":168,"pinching":false}
+FAIL before-S4r-1100-NOV back on the grid from balances | {"now":{"zoom":0.671,"y":0,"day":"12-01","dayX":549,"row":"dice","rowY":509,"lit":"NOV","stretched":false},"was":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false}}
+PASS before-S4r-1100-NOV in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":168,"pinching":false}
+FAIL before-S4r-1100-NOV back on the grid from balances | {"now":{"zoom":0.727,"y":10,"day":"11-02","dayX":534,"row":"dice","rowY":516,"lit":"OCT","stretched":false},"was":{"zoom":1,"y":10,"day":"11-14","dayX":540,"row":"dice","rowY":607,"lit":"NOV","stretched":false}}
+PASS before-S4r-1100 no errors | []
+PASS before-S4r-2560-NOV out then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-2560-NOV back on the grid from approvals | {"now":{"zoom":0.787,"y":0,"day":"10-29","dayX":1267,"row":"razer","rowY":657,"lit":"SEP","stretched":false},"was":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false}}
+PASS before-S4r-2560-NOV in then approvals: in its proper place | {"p":{"on":"Approvals13","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-2560-NOV back on the grid from approvals | {"now":{"zoom":0.853,"y":20,"day":"10-10","dayX":1273,"row":"slipway","rowY":652,"lit":"SEP","stretched":false},"was":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false}}
+PASS before-S4r-2560-NOV out then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-2560-NOV back on the grid from balances | {"now":{"zoom":0.671,"y":0,"day":"10-19","dayX":1267,"row":"slash","rowY":665,"lit":"AUG","stretched":false},"was":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false}}
+PASS before-S4r-2560-NOV in then balances: in its proper place | {"p":{"on":"Balances","pending":true,"oilStretch":false},"y":0,"shown":true,"top":122,"pinching":false}
+FAIL before-S4r-2560-NOV back on the grid from balances | {"now":{"zoom":0.727,"y":20,"day":"09-30","dayX":1264,"row":"slash","rowY":678,"lit":"AUG","stretched":false},"was":{"zoom":1,"y":20,"day":"11-11","dayX":1265,"row":"stiff","rowY":662,"lit":"NOV","stretched":false}}
+PASS before-S4r-2560 no errors | []
+-- 25 pass, 20 fail --
+== s3
+PASS S3-1440 at rest before (the measure's own control) | {"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false}
+PASS S3-1440 in, back by the page name: every frame lined up | {"pending":true,"n":20,"first":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"bad":[]}
+PASS S3-1440 in same place, DEC lit | {"now":{"zoom":1,"y":700,"day":"12-03","dayX":697,"row":"bruise","rowY":487,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":700,"day":"12-03","dayX":697,"row":"bruise","rowY":487,"lit":"DEC","stretched":false}}
+PASS S3-1440 then scrolled: lined up at rest | {"end":{"y":880,"z":1,"first":"11-02","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"notLined":0,"of":3}
+PASS S3-1440 out, back by the page name: every frame lined up | {"pending":true,"n":20,"first":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"bad":[]}
+PASS S3-1440 out same place, DEC lit | {"now":{"zoom":1,"y":700,"day":"12-03","dayX":697,"row":"bruise","rowY":487,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":700,"day":"12-03","dayX":697,"row":"bruise","rowY":487,"lit":"DEC","stretched":false}}
+PASS S3-1440 then scrolled: lined up at rest | {"end":{"y":880,"z":1,"first":"11-02","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"notLined":0,"of":3}
+== s3 again (Logout reloads the app: the script reads the press first)
+PASS S3-1440 at rest before (the measure's own control) | {"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false}
+PASS S3-1440 in, back by the page name: every frame lined up | {"pending":true,"n":21,"first":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"bad":[]}
+PASS S3-1440 in same place, DEC lit | {"now":{"zoom":1,"y":700,"day":"12-03","dayX":697,"row":"bruise","rowY":487,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":700,"day":"12-03","dayX":697,"row":"bruise","rowY":487,"lit":"DEC","stretched":false}}
+PASS S3-1440 then scrolled: lined up at rest | {"end":{"y":880,"z":1,"first":"11-02","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"notLined":0,"of":3}
+PASS S3-1440 out, back by the page name: every frame lined up | {"pending":true,"n":22,"first":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"bad":[]}
+PASS S3-1440 out same place, DEC lit | {"now":{"zoom":1,"y":700,"day":"12-03","dayX":697,"row":"bruise","rowY":487,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":700,"day":"12-03","dayX":697,"row":"bruise","rowY":487,"lit":"DEC","stretched":false}}
+PASS S3-1440 then scrolled: lined up at rest | {"end":{"y":880,"z":1,"first":"11-02","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"notLined":0,"of":3}
+PASS S3-1440 zoom then sign out: the card still | {"p":{"pending":true},"c1":{"y":0,"card":375.421875},"c2":{"y":0,"card":375.421875}}
+PASS S3-1440 the member opens it at normal size | {"zoom":1,"y":0,"day":"12-03","dayX":698,"row":"dice","rowY":571,"lit":"NOV","stretched":false}
+FAIL S3-1440 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"dec1":644,"w":1440,"p":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+FAIL S3-1440 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"dec1":802,"w":1440,"p":{"y":475,"z":0.787,"first":"11-02","shown":true,"copies":59,"off":0,"body":0,"starts":1,"lineOff":0.3,"box":0,"headTop":57,"stretched":false},"zoom":0.787,"lit":"NOV","firstFrame":{"y":475,"z":0.787,"first":"11-02","shown":true,"copies":59,"off":0,"body":0,"starts":1,"lineOff":0.3,"box":0,"headTop":57,"stretched":false},"states":1}
+PASS S3-1440 no errors | []
+PASS S3-1100 at rest before (the measure's own control) | {"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false}
+PASS S3-1100 in, back by the page name: every frame lined up | {"pending":true,"n":22,"first":{"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"bad":[]}
+PASS S3-1100 in same place, DEC lit | {"now":{"zoom":1,"y":700,"day":"12-10","dayX":531,"row":"dj","rowY":444,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":700,"day":"12-10","dayX":531,"row":"dj","rowY":444,"lit":"DEC","stretched":false}}
+PASS S3-1100 then scrolled: lined up at rest | {"end":{"y":880,"z":1,"first":"11-16","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"notLined":0,"of":3}
+PASS S3-1100 out, back by the page name: every frame lined up | {"pending":true,"n":22,"first":{"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"bad":[]}
+PASS S3-1100 out same place, DEC lit | {"now":{"zoom":1,"y":700,"day":"12-10","dayX":531,"row":"dj","rowY":444,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":700,"day":"12-10","dayX":531,"row":"dj","rowY":444,"lit":"DEC","stretched":false}}
+PASS S3-1100 then scrolled: lined up at rest | {"end":{"y":880,"z":1,"first":"11-16","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"notLined":0,"of":3}
+PASS S3-1100 zoom then sign out: the card still | {"p":{"pending":true},"c1":{"y":0,"card":325.421875},"c2":{"y":0,"card":325.421875}}
+PASS S3-1100 the member opens it at normal size | {"zoom":1,"y":0,"day":"12-10","dayX":531,"row":"dice","rowY":617,"lit":"DEC","stretched":false}
+FAIL S3-1100 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"dec1":304,"w":1100,"p":{"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"zoom":1,"lit":"DEC","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"states":2}
+FAIL S3-1100 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"dec1":304,"w":1100,"p":{"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"zoom":1,"lit":"DEC","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"states":2}
+PASS S3-1100 no errors | []
+PASS S3-1536 at rest before (the measure's own control) | {"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false}
+PASS S3-1536 in, back by the page name: every frame lined up | {"pending":true,"n":19,"first":{"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"bad":[]}
+PASS S3-1536 in same place, DEC lit | {"now":{"zoom":1,"y":700,"day":"12-02","dayX":767,"row":"salsa","rowY":443,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":700,"day":"12-02","dayX":767,"row":"salsa","rowY":443,"lit":"DEC","stretched":false}}
+PASS S3-1536 then scrolled: lined up at rest | {"end":{"y":880,"z":1,"first":"10-29","shown":true,"copies":51,"off":0,"body":0,"starts":2,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"notLined":0,"of":3}
+PASS S3-1536 out, back by the page name: every frame lined up | {"pending":true,"n":24,"first":{"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"bad":[]}
+PASS S3-1536 out same place, DEC lit | {"now":{"zoom":1,"y":700,"day":"12-02","dayX":767,"row":"salsa","rowY":443,"lit":"DEC","stretched":false},"was":{"zoom":1,"y":700,"day":"12-02","dayX":767,"row":"salsa","rowY":443,"lit":"DEC","stretched":false}}
+PASS S3-1536 then scrolled: lined up at rest | {"end":{"y":880,"z":1,"first":"10-29","shown":true,"copies":51,"off":0,"body":0,"starts":2,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"notLined":0,"of":3}
+PASS S3-1536 zoom then sign out: the card still | {"p":{"pending":true},"c1":{"y":0,"card":357.421875},"c2":{"y":0,"card":357.421875}}
+PASS S3-1536 the member opens it at normal size | {"zoom":1,"y":0,"day":"12-02","dayX":768,"row":"dice","rowY":571,"lit":"NOV","stretched":false}
+FAIL S3-1536 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"dec1":740,"w":1536,"p":{"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+FAIL S3-1536 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"dec1":740,"w":1536,"p":{"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1536 no errors | []
+-- 30 pass, 6 fail --
+== s3, the bell steps again (the 6 FAILs above: the script's recorder was lost at the sign-out's reload)
+PASS S3-1440 at rest before (the measure's own control) | {"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false}
+PASS S3-1440 zoom then sign out: the card still | {"p":{"pending":true},"c1":{"y":0,"card":375.421875},"c2":{"y":0,"card":375.421875}}
+PASS S3-1440 the member opens it at normal size | {"zoom":1,"y":0,"day":"12-03","dayX":697,"row":"dice","rowY":571,"lit":"NOV","stretched":false}
+PASS S3-1440 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":644,"w":1440,"p":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1440 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":644,"w":1440,"p":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1440 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":644,"w":1440,"p":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1440 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":644,"w":1440,"p":{"y":700,"z":1,"first":"11-14","shown":true,"copies":47,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1440 no errors | []
+PASS S3-1100 at rest before (the measure's own control) | {"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false}
+PASS S3-1100 zoom then sign out: the card still | {"p":{"pending":true},"c1":{"y":0,"card":325.421875},"c2":{"y":0,"card":325.421875}}
+PASS S3-1100 the member opens it at normal size | {"zoom":1,"y":0,"day":"12-10","dayX":531,"row":"dice","rowY":617,"lit":"DEC","stretched":false}
+PASS S3-1100 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":304,"w":1100,"p":{"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"zoom":1,"lit":"DEC","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"states":2}
+PASS S3-1100 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":304,"w":1100,"p":{"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"zoom":1,"lit":"DEC","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"states":2}
+PASS S3-1100 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":304,"w":1100,"p":{"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"zoom":1,"lit":"DEC","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"states":2}
+PASS S3-1100 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":304,"w":1100,"p":{"y":700,"z":1,"first":"11-28","shown":true,"copies":33,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"zoom":1,"lit":"DEC","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":103,"stretched":false},"states":2}
+PASS S3-1100 no errors | []
+PASS S3-1536 at rest before (the measure's own control) | {"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false}
+PASS S3-1536 zoom then sign out: the card still | {"p":{"pending":true},"c1":{"y":0,"card":357.421875},"c2":{"y":0,"card":357.421875}}
+PASS S3-1536 the member opens it at normal size | {"zoom":1,"y":0,"day":"12-02","dayX":767,"row":"dice","rowY":571,"lit":"NOV","stretched":false}
+PASS S3-1536 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":740,"w":1536,"p":{"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1536 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":740,"w":1536,"p":{"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1536 in, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":740,"w":1536,"p":{"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1536 out, back by the bell (Leave War1 Dec – 31 Dec Bidding open · Saber now): its day in sight, lined up | {"pending":true,"dec1":740,"w":1536,"p":{"y":700,"z":1,"first":"11-10","shown":true,"copies":51,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"zoom":1,"lit":"NOV","firstFrame":{"y":700,"z":1,"first":"12-01","shown":true,"copies":30,"off":0,"body":0,"starts":1,"lineOff":0.1,"box":0,"headTop":57,"stretched":false},"states":2}
+PASS S3-1536 no errors | []
+-- 24 pass, 0 fail --
+== s5
+S5-1536 OIL scrolled {"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false}
+PASS S5-1536 (a) OIL out, x at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"08-03","dayX":745,"row":"slash","rowY":447,"lit":"JUL","stretched":false}}
+PASS S5-1536 (a) OIL in, x at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"08-03","dayX":745,"row":"slash","rowY":447,"lit":"JUL","stretched":false}}
+PASS S5-1536 (a) OIL out, Escape at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"08-03","dayX":745,"row":"slash","rowY":447,"lit":"JUL","stretched":false}}
+PASS S5-1536 (a) OIL in, Escape at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"08-03","dayX":745,"row":"slash","rowY":447,"lit":"JUL","stretched":false}}
+FAIL S5-1536 an ordinary zoom on OIL finishes, the same person under the pointer | {"s0":"Blade","s1":"Blade","z0":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"z1":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false}}
+PASS S5-1536 (b) OIL, zoom, Inputs, return (page name in a person's reach over OIL: false) | {"pend":true,"iy":["inputs",0],"pre":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"back":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"gb":{"zoom":1,"y":420,"day":"08-03","dayX":745,"row":"slash","rowY":447,"lit":"JUL","stretched":false}}
+PASS S5-1536 (c) grid out, OIL at once: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false},"b":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false}}
+PASS S5-1536 (c) OIL closed: the grid whole | {"g":{"zoom":0.787,"y":0,"day":"08-03","dayX":762,"row":"dice","rowY":498,"lit":"JUL","stretched":false},"c0":{"zoom":1,"y":0,"day":"08-03","dayX":745,"row":"dice","rowY":571,"lit":"JUL","stretched":false}}
+PASS S5-1536 (c) grid in, OIL at once: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false},"b":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false}}
+PASS S5-1536 (c) OIL closed: the grid whole | {"g":{"zoom":0.853,"y":30,"day":"08-03","dayX":757,"row":"dice","rowY":490,"lit":"JUL","stretched":false},"c0":{"zoom":0.787,"y":0,"day":"08-03","dayX":762,"row":"dice","rowY":498,"lit":"JUL","stretched":false}}
+PASS S5-1536 (d) OIL from Balances, zoom, ✕ at once: Balances as left | {"pd":true,"b0":{"st":300,"y":0,"who":"bal-oil-freak","at":448},"b1":{"st":300,"y":0,"who":"bal-oil-freak","at":448}}
+PASS S5-1536 no errors | []
+S5-1440 OIL scrolled {"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false}
+PASS S5-1440 (a) OIL out, x at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+PASS S5-1440 (a) OIL in, x at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+PASS S5-1440 (a) OIL out, Escape at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+PASS S5-1440 (a) OIL in, Escape at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+FAIL S5-1440 an ordinary zoom on OIL finishes, the same person under the pointer | {"s0":"Blade","s1":"Blade","z0":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"z1":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false}}
+PASS S5-1440 (b) OIL, zoom, Inputs, return (page name in a person's reach over OIL: false) | {"pend":true,"iy":["inputs",0],"pre":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"back":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"gb":{"zoom":1,"y":420,"day":"11-21","dayX":715,"row":"taipan","rowY":470,"lit":"NOV","stretched":false}}
+PASS S5-1440 (c) grid out, OIL at once: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false},"b":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false}}
+PASS S5-1440 (c) OIL closed: the grid whole | {"g":{"zoom":0.787,"y":0,"day":"11-26","dayX":703,"row":"dice","rowY":498,"lit":"NOV","stretched":false},"c0":{"zoom":1,"y":0,"day":"11-21","dayX":715,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS S5-1440 (c) grid in, OIL at once: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false},"b":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false}}
+PASS S5-1440 (c) OIL closed: the grid whole | {"g":{"zoom":0.853,"y":32,"day":"11-27","dayX":718,"row":"dice","rowY":488,"lit":"NOV","stretched":false},"c0":{"zoom":0.787,"y":0,"day":"11-26","dayX":703,"row":"dice","rowY":498,"lit":"NOV","stretched":false}}
+PASS S5-1440 (d) OIL from Balances, zoom, ✕ at once: Balances as left | {"pd":true,"b0":{"st":300,"y":0,"who":"bal-oil-slash","at":522},"b1":{"st":300,"y":0,"who":"bal-oil-slash","at":522}}
+PASS S5-1440 no errors | []
+S5-1100 OIL scrolled {"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false}
+PASS S5-1100 (a) OIL out, x at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+PASS S5-1100 (a) OIL in, x at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+PASS S5-1100 (a) OIL out, Escape at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+PASS S5-1100 (a) OIL in, Escape at once: closed, the grid unmoved | {"pend":true,"up":0,"g":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+FAIL S5-1100 an ordinary zoom on OIL finishes, the same person under the pointer | {"s0":"IP·","s1":"IP·","z0":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"z1":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false}}
+PASS S5-1100 (b) OIL, zoom, Inputs, return (page name in a person's reach over OIL: false) | {"pend":true,"iy":["inputs",0],"pre":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"back":{"z":1,"st":250,"sl":0,"row":"Echo","at":417,"stretched":false},"gb":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+FAIL S5-1100 (c) grid out, OIL at once: OIL still | {"p":{"on":"OIL","pending":false,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false},"b":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false}}
+PASS S5-1100 (c) OIL closed: the grid whole | {"g":{"zoom":0.787,"y":0,"day":"12-05","dayX":543,"row":"dice","rowY":544,"lit":"DEC","stretched":false},"c0":{"zoom":1,"y":0,"day":"11-14","dayX":540,"row":"dice","rowY":617,"lit":"NOV","stretched":false}}
+PASS S5-1100 (c) grid in, OIL at once: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false},"b":{"z":1,"st":0,"sl":0,"row":"Ranger","at":357,"stretched":false}}
+PASS S5-1100 (c) OIL closed: the grid whole | {"g":{"zoom":0.853,"y":23,"day":"12-05","dayX":538,"row":"dice","rowY":543,"lit":"DEC","stretched":false},"c0":{"zoom":0.787,"y":0,"day":"12-05","dayX":543,"row":"dice","rowY":544,"lit":"DEC","stretched":false}}
+PASS S5-1100 (d) OIL from Balances, zoom, ✕ at once: Balances as left | {"pd":true,"b0":{"st":300,"y":0,"who":"bal-oil-razer","at":414},"b1":{"st":300,"y":0,"who":"bal-oil-razer","at":414}}
+PASS S5-1100 no errors | []
+-- 32 pass, 4 fail --
+== s5b (s5's 4 FAILs: OIL cannot zoom out from normal size, so the script's 'did it zoom' was wrong; one press came late)
+FAIL S5b-new-1536 an ordinary zoom in on OIL finishes; the list scrolls down and sideways | {"n0":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"o0":{"z":1.221,"st":383,"sl":0,"max":0,"row":"Echo","at":399,"k":""}}
+PASS S5b-new-1536 (a) OIL out, ✕ at once: the grid unmoved | {"k":"translate(-70.2927px, 0px) scale(0.88692)","g":{"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}}
+PASS S5b-new-1536 (a) OIL in, ✕ at once: the grid unmoved | {"k":"translate(0px, 0px) scale(1.1275)","g":{"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}}
+PASS S5b-new-1536 (b) OIL, zoom, Inputs, return: same list place and size | {"k":"translate(-70.2927px, 0px) scale(0.88692)","iy":0,"pre":{"z":1.221,"st":383,"sl":0,"max":0,"row":"Echo","at":399,"k":""},"back":{"z":1.221,"st":383,"sl":0,"max":0,"row":"Echo","at":399,"k":""}}
+PASS S5b-new-1536 (b) and the grid under it | {"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}
+PASS S5b-new-1536 (c) try 0: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-new-1536 (c) try 0: the grid whole | {"g":{"zoom":0.887,"y":0,"day":"11-28","dayX":756,"row":"dice","rowY":531,"lit":"NOV","stretched":false},"c0":{"zoom":1,"y":0,"day":"11-23","dayX":763,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS S5b-new-1536 (c) try 1: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-new-1536 (c) try 1: the grid whole | {"g":{"zoom":0.961,"y":32,"day":"11-28","dayX":751,"row":"dice","rowY":525,"lit":"NOV","stretched":false},"c0":{"zoom":0.887,"y":0,"day":"11-28","dayX":756,"row":"dice","rowY":531,"lit":"NOV","stretched":false}}
+PASS S5b-new-1536 (c) try 2: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-new-1536 (c) try 2: the grid whole | {"g":{"zoom":0.852,"y":0,"day":"11-27","dayX":764,"row":"dice","rowY":520,"lit":"NOV","stretched":false},"c0":{"zoom":0.961,"y":32,"day":"11-28","dayX":751,"row":"dice","rowY":525,"lit":"NOV","stretched":false}}
+PASS S5b-new-1536 (d) OIL from Balances, zoom, x at once: Balances as left | {"kk":"translate(0px, 0px) scale(1.1275)","b0":{"st":300,"y":0,"who":"bal-oil-freak","at":448},"b1":{"st":300,"y":0,"who":"bal-oil-freak","at":448}}
+PASS S5b-new-1536 (d) OIL from Balances, zoom, Escape at once: Balances as left | {"kk":"translate(0px, 0px) scale(1.1275)","b0":{"st":300,"y":0,"who":"bal-oil-freak","at":448},"b1":{"st":300,"y":0,"who":"bal-oil-freak","at":448}}
+PASS S5b-new-1536 no errors | []
+PASS S5b-new-1100 an ordinary zoom in on OIL finishes; the list scrolls down and sideways | {"n0":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"o0":{"z":1.221,"st":375,"sl":75,"max":75,"row":"Echo","at":407,"k":""}}
+PASS S5b-new-1100 (a) OIL out, ✕ at once: the grid unmoved | {"k":"translate(4.37591px, 0px) scale(0.88692)","g":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+PASS S5b-new-1100 (a) OIL in, ✕ at once: the grid unmoved | {"k":"translate(0px, 0px) scale(1.1275)","g":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+PASS S5b-new-1100 (b) OIL, zoom, Inputs, return: same list place and size | {"k":"translate(4.37591px, 0px) scale(0.88692)","iy":0,"pre":{"z":1.221,"st":375,"sl":75,"max":75,"row":"Echo","at":407,"k":""},"back":{"z":1.221,"st":375,"sl":75,"max":75,"row":"Echo","at":407,"k":""}}
+PASS S5b-new-1100 (b) and the grid under it | {"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}
+PASS S5b-new-1100 (c) try 0: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-new-1100 (c) try 0: the grid whole | {"g":{"zoom":0.887,"y":0,"day":"12-08","dayX":546,"row":"dice","rowY":577,"lit":"DEC","stretched":false},"c0":{"zoom":1,"y":0,"day":"11-14","dayX":540,"row":"dice","rowY":617,"lit":"NOV","stretched":false}}
+PASS S5b-new-1100 (c) try 1: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-new-1100 (c) try 1: the grid whole | {"g":{"zoom":0.961,"y":24,"day":"12-08","dayX":540,"row":"dice","rowY":579,"lit":"DEC","stretched":false},"c0":{"zoom":0.887,"y":0,"day":"12-08","dayX":546,"row":"dice","rowY":577,"lit":"DEC","stretched":false}}
+PASS S5b-new-1100 (c) try 2: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-new-1100 (c) try 2: the grid whole | {"g":{"zoom":0.852,"y":0,"day":"12-07","dayX":542,"row":"dice","rowY":566,"lit":"DEC","stretched":false},"c0":{"zoom":0.961,"y":24,"day":"12-08","dayX":540,"row":"dice","rowY":579,"lit":"DEC","stretched":false}}
+PASS S5b-new-1100 (d) OIL from Balances, zoom, x at once: Balances as left | {"kk":"translate(0px, 0px) scale(1.1275)","b0":{"st":300,"y":0,"who":"bal-oil-razer","at":414},"b1":{"st":300,"y":0,"who":"bal-oil-razer","at":414}}
+PASS S5b-new-1100 (d) OIL from Balances, zoom, Escape at once: Balances as left | {"kk":"translate(0px, 0px) scale(1.1275)","b0":{"st":300,"y":0,"who":"bal-oil-razer","at":414},"b1":{"st":300,"y":0,"who":"bal-oil-razer","at":414}}
+PASS S5b-new-1100 no errors | []
+FAIL S5b-main-1536 an ordinary zoom in on OIL finishes; the list scrolls down and sideways | {"n0":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"o0":{"z":1.221,"st":383,"sl":0,"max":0,"row":"Echo","at":399,"k":""}}
+PASS S5b-main-1536 (a) OIL out, ✕ at once: the grid unmoved | {"k":"translate(-70.2927px, 0px) scale(0.88692)","g":{"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}}
+PASS S5b-main-1536 (a) OIL in, ✕ at once: the grid unmoved | {"k":"translate(0px, 0px) scale(1.1275)","g":{"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}}
+FAIL S5b-main-1536 (b) OIL, zoom, Inputs, return: same list place and size | {"k":"translate(-70.2927px, 0px) scale(0.88692)","iy":0,"pre":{"z":1.221,"st":383,"sl":0,"max":0,"row":"Echo","at":399,"k":""},"back":{"z":1.083,"st":1159,"sl":0,"max":0,"row":"Torch","at":391,"k":""}}
+PASS S5b-main-1536 (b) and the grid under it | {"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}
+PASS S5b-main-1536 (c) try 0: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-main-1536 (c) try 0: the grid whole | {"g":{"zoom":0.887,"y":0,"day":"11-28","dayX":756,"row":"dice","rowY":531,"lit":"NOV","stretched":false},"c0":{"zoom":1,"y":0,"day":"11-23","dayX":763,"row":"dice","rowY":571,"lit":"NOV","stretched":false}}
+PASS S5b-main-1536 (c) try 1: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-main-1536 (c) try 1: the grid whole | {"g":{"zoom":0.961,"y":32,"day":"11-28","dayX":751,"row":"dice","rowY":525,"lit":"NOV","stretched":false},"c0":{"zoom":0.887,"y":0,"day":"11-28","dayX":756,"row":"dice","rowY":531,"lit":"NOV","stretched":false}}
+PASS S5b-main-1536 (c) try 2: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-main-1536 (c) try 2: the grid whole | {"g":{"zoom":0.852,"y":0,"day":"11-27","dayX":764,"row":"dice","rowY":520,"lit":"NOV","stretched":false},"c0":{"zoom":0.961,"y":32,"day":"11-28","dayX":751,"row":"dice","rowY":525,"lit":"NOV","stretched":false}}
+PASS S5b-main-1536 (d) OIL from Balances, zoom, x at once: Balances as left | {"kk":"translate(0px, 0px) scale(1.1275)","b0":{"st":300,"y":0,"who":"bal-oil-freak","at":448},"b1":{"st":300,"y":0,"who":"bal-oil-freak","at":448}}
+PASS S5b-main-1536 (d) OIL from Balances, zoom, Escape at once: Balances as left | {"kk":"translate(0px, 0px) scale(1.1275)","b0":{"st":300,"y":0,"who":"bal-oil-freak","at":448},"b1":{"st":300,"y":0,"who":"bal-oil-freak","at":448}}
+PASS S5b-main-1536 no errors | []
+PASS S5b-main-1100 an ordinary zoom in on OIL finishes; the list scrolls down and sideways | {"n0":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"o0":{"z":1.221,"st":375,"sl":75,"max":75,"row":"Echo","at":407,"k":""}}
+PASS S5b-main-1100 (a) OIL out, ✕ at once: the grid unmoved | {"k":"translate(4.37591px, 0px) scale(0.88692)","g":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+PASS S5b-main-1100 (a) OIL in, ✕ at once: the grid unmoved | {"k":"translate(0px, 0px) scale(1.1275)","g":{"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}}
+FAIL S5b-main-1100 (b) OIL, zoom, Inputs, return: same list place and size | {"k":"translate(4.37591px, 0px) scale(0.88692)","iy":0,"pre":{"z":1.221,"st":375,"sl":75,"max":75,"row":"Echo","at":407,"k":""},"back":{"z":1.083,"st":1126,"sl":0,"max":0,"row":"Torch","at":424,"k":""}}
+PASS S5b-main-1100 (b) and the grid under it | {"zoom":1,"y":420,"day":"11-14","dayX":540,"row":"glass","rowY":418,"lit":"NOV","stretched":false}
+PASS S5b-main-1100 (c) try 0: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-main-1100 (c) try 0: the grid whole | {"g":{"zoom":0.887,"y":0,"day":"12-08","dayX":546,"row":"dice","rowY":577,"lit":"DEC","stretched":false},"c0":{"zoom":1,"y":0,"day":"11-14","dayX":540,"row":"dice","rowY":617,"lit":"NOV","stretched":false}}
+PASS S5b-main-1100 (c) try 1: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-main-1100 (c) try 1: the grid whole | {"g":{"zoom":0.961,"y":24,"day":"12-08","dayX":540,"row":"dice","rowY":579,"lit":"DEC","stretched":false},"c0":{"zoom":0.887,"y":0,"day":"12-08","dayX":546,"row":"dice","rowY":577,"lit":"DEC","stretched":false}}
+PASS S5b-main-1100 (c) try 2: OIL still | {"p":{"on":"OIL","pending":true,"oilStretch":false},"a":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""},"b":{"z":1,"st":0,"sl":0,"max":0,"row":"Ranger","at":357,"k":""}}
+PASS S5b-main-1100 (c) try 2: the grid whole | {"g":{"zoom":0.852,"y":0,"day":"12-07","dayX":542,"row":"dice","rowY":566,"lit":"DEC","stretched":false},"c0":{"zoom":0.961,"y":24,"day":"12-08","dayX":540,"row":"dice","rowY":579,"lit":"DEC","stretched":false}}
+PASS S5b-main-1100 (d) OIL from Balances, zoom, x at once: Balances as left | {"kk":"translate(0px, 0px) scale(1.1275)","b0":{"st":300,"y":0,"who":"bal-oil-razer","at":414},"b1":{"st":300,"y":0,"who":"bal-oil-razer","at":414}}
+PASS S5b-main-1100 (d) OIL from Balances, zoom, Escape at once: Balances as left | {"kk":"translate(0px, 0px) scale(1.1275)","b0":{"st":300,"y":0,"who":"bal-oil-razer","at":414},"b1":{"st":300,"y":0,"who":"bal-oil-razer","at":414}}
+PASS S5b-main-1100 no errors | []
+-- 52 pass, 4 fail --
+== s6
+PASS S6-1440 two zooms out, left during the second: the first kept, the second dropped | {"p":true,"one":{"zoom":0.787,"y":479,"day":"11-26","dayX":703,"row":"salsa","rowY":472,"lit":"NOV","stretched":false},"g":{"zoom":0.787,"y":479,"day":"11-26","dayX":703,"row":"salsa","rowY":472,"lit":"NOV","stretched":false}}
+PASS S6-1440 and zoomed again at once: finishes, nothing left stretched | {"mid":true,"g2":{"zoom":0.619,"y":317,"day":"11-18","dayX":716,"row":"dj","rowY":467,"lit":"OCT","stretched":false}}
+PASS S6-1440 two zooms in, left during the second: the first kept, the second dropped | {"p":true,"one":{"zoom":0.698,"y":696,"day":"11-18","dayX":709,"row":"pain","rowY":459,"lit":"NOV","stretched":false},"g":{"zoom":0.698,"y":696,"day":"11-18","dayX":709,"row":"pain","rowY":459,"lit":"NOV","stretched":false}}
+PASS S6-1440 and zoomed again at once: finishes, nothing left stretched | {"mid":true,"g2":{"zoom":0.787,"y":820,"day":"11-18","dayX":700,"row":"psy","rowY":479,"lit":"NOV","stretched":false}}
+PASS S6-1440 both limits still reached (out about 0.4, in 1.4) | {"lo":0.361,"hi":1.4}
+PASS S6-1440 no errors | []
+FAIL S6-1440 away and back at once by keys, out: one whole state | {"t":"quals","pending":[],"qualsForMs":71,"torn":0,"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S6-1440 away and back at once by mouse, out: one whole state | {"t":"quals","pending":[true,false],"qualsForMs":0,"torn":0,"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+FAIL S6-1440 away and back at once by keys, in: one whole state | {"t":"quals","pending":[],"qualsForMs":64,"torn":0,"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S6-1440 away and back at once by mouse, in: one whole state | {"t":"quals","pending":[true,false],"qualsForMs":0,"torn":0,"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S6-1440 (7) no errors | []
+FAIL S6-1440 out then bell: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":false,"mouse":true,"b1":[782,50,348],"b2":[782,50,348],"zoom":[1,0.887],"gone":true,"g2":{"zoom":0.887,"y":0,"day":"09-21","dayX":717,"row":"dice","rowY":531,"lit":"SEP","stretched":false}}
+PASS S6-1440 in then bell: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[782,50,348],"b2":[782,50,348],"zoom":[0.887,0.942],"gone":true,"g2":{"zoom":0.942,"y":24,"day":"09-21","dayX":713,"row":"dice","rowY":526,"lit":"SEP","stretched":false}}
+PASS S6-1440 out then MY LEAVE: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[852,130,560],"b2":[852,130,560],"zoom":[0.942,0.835],"gone":true,"g2":{"zoom":0.835,"y":0,"day":"09-20","dayX":700,"row":"dice","rowY":514,"lit":"SEP","stretched":false}}
+PASS S6-1440 in then MY LEAVE: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[852,130,560],"b2":[852,130,560],"zoom":[0.835,0.887],"gone":true,"g2":{"zoom":0.887,"y":24,"day":"09-21","dayX":717,"row":"dice","rowY":507,"lit":"SEP","stretched":false}}
+PASS S6-1440 out then settings: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[440,207,560],"b2":[440,207,560],"zoom":[0.887,0.787],"gone":true,"g2":{"zoom":0.787,"y":0,"day":"09-20","dayX":704,"row":"dice","rowY":498,"lit":"SEP","stretched":false}}
+PASS S6-1440 in then settings: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[440,207,560],"b2":[440,207,560],"zoom":[0.787,0.836],"gone":true,"g2":{"zoom":0.836,"y":24,"day":"09-20","dayX":699,"row":"dice","rowY":491,"lit":"SEP","stretched":false}}
+PASS S6-1440 (8) no errors | []
+S6-1440 periods [["\u0000new","+ New period"],["y2026","JAN - DEC 26"],["y2027","JAN - DEC 27"]]
+PASS S6-1440 VIEW to JAN - DEC 27 mid-zoom: that period whole, and still | {"pend":true,"a":{"zoom":0.887,"y":0,"day":"02-24","dayX":697,"row":"dice","rowY":531,"lit":"FEB","stretched":false},"b":{"zoom":0.887,"y":0,"day":"02-24","dayX":697,"row":"dice","rowY":531,"lit":"FEB","stretched":false}}
+PASS S6-1440 VIEW to JAN - DEC 26 mid-zoom: that period whole, and still | {"pend":true,"a":{"zoom":1,"y":53,"day":"07-27","dayX":702,"row":"dice","rowY":518,"lit":"JUL","stretched":false},"b":{"zoom":1,"y":53,"day":"07-27","dayX":702,"row":"dice","rowY":518,"lit":"JUL","stretched":false}}
+PASS S6-1440 (9) no errors | []
+PASS S6-1440 out then your own name: the member view, the zoom finished | {"p":{"on":"Saber · Admin","pending":true,"oilStretch":false},"g0":{"zoom":1,"y":700,"day":"07-27","dayX":702,"row":"bruise","rowY":487,"lit":"JUL","stretched":false},"g":{"zoom":0.887,"y":580,"day":"07-27","dayX":711,"row":"salsa","rowY":458,"lit":"JUL","stretched":false},"badge":"SABER · MEMBER"}
+PASS S6-1100 two zooms out, left during the second: the first kept, the second dropped | {"p":true,"one":{"zoom":0.787,"y":739,"day":"10-13","dayX":533,"row":"drill","rowY":423,"lit":"OCT","stretched":false},"g":{"zoom":0.787,"y":739,"day":"10-13","dayX":533,"row":"drill","rowY":423,"lit":"OCT","stretched":false}}
+PASS S6-1100 and zoomed again at once: finishes, nothing left stretched | {"mid":true,"g2":{"zoom":0.619,"y":548,"day":"10-13","dayX":548,"row":"vegas","rowY":409,"lit":"OCT","stretched":false}}
+PASS S6-1100 two zooms in, left during the second: the first kept, the second dropped | {"p":true,"one":{"zoom":0.698,"y":846,"day":"10-27","dayX":548,"row":"spaceman","rowY":402,"lit":"OCT","stretched":false},"g":{"zoom":0.698,"y":846,"day":"10-27","dayX":548,"row":"spaceman","rowY":402,"lit":"OCT","stretched":false}}
+PASS S6-1100 and zoomed again at once: finishes, nothing left stretched | {"mid":true,"g2":{"zoom":0.787,"y":975,"day":"10-27","dayX":541,"row":"plasma","rowY":405,"lit":"OCT","stretched":false}}
+PASS S6-1100 both limits still reached (out about 0.4, in 1.4) | {"lo":0.374,"hi":1.4}
+PASS S6-1100 no errors | []
+FAIL S6-1100 away and back at once by keys, out: one whole state | {"t":"quals","pending":[],"qualsForMs":0,"torn":0,"g":{"zoom":1,"y":1000,"day":"10-14","dayX":537,"row":"nasty","rowY":420,"lit":"OCT","stretched":false}}
+PASS S6-1100 away and back at once by mouse, out: one whole state | {"t":"quals","pending":[true,false],"qualsForMs":0,"torn":0,"g":{"zoom":1,"y":1000,"day":"10-14","dayX":537,"row":"nasty","rowY":420,"lit":"OCT","stretched":false}}
+FAIL S6-1100 away and back at once by keys, in: one whole state | {"t":"quals","pending":[],"qualsForMs":0,"torn":0,"g":{"zoom":1,"y":1000,"day":"10-14","dayX":537,"row":"nasty","rowY":420,"lit":"OCT","stretched":false}}
+PASS S6-1100 away and back at once by mouse, in: one whole state | {"t":"quals","pending":[true,false],"qualsForMs":0,"torn":0,"g":{"zoom":1,"y":1000,"day":"10-14","dayX":537,"row":"nasty","rowY":420,"lit":"OCT","stretched":false}}
+PASS S6-1100 (7) no errors | []
+PASS S6-1100 out then bell: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[442,96,348],"b2":[442,96,348],"zoom":[1,0.887],"gone":true,"g2":{"zoom":0.887,"y":0,"day":"09-14","dayX":543,"row":"dice","rowY":577,"lit":"SEP","stretched":false}}
+PASS S6-1100 in then bell: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[442,96,348],"b2":[442,96,348],"zoom":[0.887,0.942],"gone":true,"g2":{"zoom":0.942,"y":18,"day":"09-14","dayX":538,"row":"dice","rowY":578,"lit":"SEP","stretched":false}}
+PASS S6-1100 out then MY LEAVE: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[512,176,560],"b2":[512,176,560],"zoom":[0.942,0.835],"gone":true,"g2":{"zoom":0.835,"y":0,"day":"09-14","dayX":546,"row":"dice","rowY":560,"lit":"SEP","stretched":false}}
+PASS S6-1100 in then MY LEAVE: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[512,176,560],"b2":[512,176,560],"zoom":[0.835,0.887],"gone":true,"g2":{"zoom":0.887,"y":17,"day":"09-14","dayX":542,"row":"dice","rowY":560,"lit":"SEP","stretched":false}}
+PASS S6-1100 out then settings: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[270,107,560],"b2":[270,107,560],"zoom":[0.887,0.787],"gone":true,"g2":{"zoom":0.787,"y":0,"day":"09-14","dayX":549,"row":"dice","rowY":544,"lit":"SEP","stretched":false}}
+PASS S6-1100 in then settings: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[270,107,560],"b2":[270,107,560],"zoom":[0.787,0.836],"gone":true,"g2":{"zoom":0.836,"y":18,"day":"09-14","dayX":545,"row":"dice","rowY":543,"lit":"SEP","stretched":false}}
+PASS S6-1100 (8) no errors | []
+S6-1100 periods [["\u0000new","+ New period"],["y2026","JAN - DEC 26"],["y2027","JAN - DEC 27"]]
+PASS S6-1100 VIEW to JAN - DEC 27 mid-zoom: that period whole, and still | {"pend":true,"a":{"zoom":0.887,"y":0,"day":"02-16","dayX":539,"row":"dice","rowY":577,"lit":"FEB","stretched":false},"b":{"zoom":0.887,"y":0,"day":"02-16","dayX":539,"row":"dice","rowY":577,"lit":"FEB","stretched":false}}
+PASS S6-1100 VIEW to JAN - DEC 26 mid-zoom: that period whole, and still | {"pend":true,"a":{"zoom":1,"y":37,"day":"07-21","dayX":528,"row":"dice","rowY":580,"lit":"JUL","stretched":false},"b":{"zoom":1,"y":37,"day":"07-21","dayX":528,"row":"dice","rowY":580,"lit":"JUL","stretched":false}}
+PASS S6-1100 (9) no errors | []
+PASS S6-1100 out then your own name: the member view, the zoom finished | {"p":{"on":"Saber · Admin","pending":true,"oilStretch":false},"g0":{"zoom":1,"y":700,"day":"07-21","dayX":528,"row":"dj","rowY":444,"lit":"JUL","stretched":false},"g":{"zoom":0.887,"y":592,"day":"07-21","dayX":537,"row":"dj","rowY":452,"lit":"JUL","stretched":false},"badge":"SABER · MEMBER"}
+PASS S6-1536 two zooms out, left during the second: the first kept, the second dropped | {"p":true,"one":{"zoom":0.787,"y":263,"day":"11-24","dayX":759,"row":"slash","rowY":470,"lit":"NOV","stretched":false},"g":{"zoom":0.787,"y":263,"day":"11-24","dayX":759,"row":"slash","rowY":470,"lit":"NOV","stretched":false}}
+PASS S6-1536 and zoomed again at once: finishes, nothing left stretched | {"mid":true,"g2":{"zoom":0.619,"y":149,"day":"11-15","dayX":763,"row":"glass","rowY":440,"lit":"OCT","stretched":false}}
+PASS S6-1536 two zooms in, left during the second: the first kept, the second dropped | {"p":true,"one":{"zoom":0.698,"y":503,"day":"11-15","dayX":755,"row":"casper","rowY":436,"lit":"OCT","stretched":false},"g":{"zoom":0.698,"y":503,"day":"11-15","dayX":755,"row":"casper","rowY":436,"lit":"OCT","stretched":false}}
+PASS S6-1536 and zoomed again at once: finishes, nothing left stretched | {"mid":true,"g2":{"zoom":0.787,"y":601,"day":"11-16","dayX":767,"row":"fantom","rowY":457,"lit":"NOV","stretched":false}}
+PASS S6-1536 both limits still reached (out about 0.4, in 1.4) | {"lo":0.387,"hi":1.4}
+PASS S6-1536 no errors | []
+FAIL S6-1536 away and back at once by keys, out: one whole state | {"t":"quals","pending":[],"qualsForMs":70,"torn":0,"g":{"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}}
+PASS S6-1536 away and back at once by mouse, out: one whole state | {"t":"quals","pending":[true,false],"qualsForMs":0,"torn":0,"g":{"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}}
+FAIL S6-1536 away and back at once by keys, in: one whole state | {"t":"quals","pending":[],"qualsForMs":48,"torn":0,"g":{"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}}
+PASS S6-1536 away and back at once by mouse, in: one whole state | {"t":"quals","pending":[true,false],"qualsForMs":0,"torn":0,"g":{"zoom":1,"y":420,"day":"11-23","dayX":763,"row":"slash","rowY":447,"lit":"NOV","stretched":false}}
+PASS S6-1536 (7) no errors | []
+PASS S6-1536 out then bell: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[878,50,348],"b2":[878,50,348],"zoom":[1,0.887],"gone":true,"g2":{"zoom":0.887,"y":0,"day":"09-23","dayX":767,"row":"dice","rowY":531,"lit":"SEP","stretched":false}}
+PASS S6-1536 in then bell: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[878,50,348],"b2":[878,50,348],"zoom":[0.887,0.942],"gone":true,"g2":{"zoom":0.942,"y":23,"day":"09-23","dayX":764,"row":"dice","rowY":527,"lit":"SEP","stretched":false}}
+PASS S6-1536 out then MY LEAVE: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[948,130,560],"b2":[948,130,560],"zoom":[0.942,0.835],"gone":true,"g2":{"zoom":0.835,"y":0,"day":"09-22","dayX":750,"row":"dice","rowY":514,"lit":"SEP","stretched":false}}
+PASS S6-1536 in then MY LEAVE: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[948,130,560],"b2":[948,130,560],"zoom":[0.835,0.887],"gone":true,"g2":{"zoom":0.887,"y":22,"day":"09-23","dayX":767,"row":"dice","rowY":509,"lit":"SEP","stretched":false}}
+PASS S6-1536 out then settings: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[488,171,560],"b2":[488,171,560],"zoom":[0.887,0.787],"gone":true,"g2":{"zoom":0.787,"y":0,"day":"09-22","dayX":755,"row":"dice","rowY":498,"lit":"SEP","stretched":false}}
+PASS S6-1536 in then settings: opens in place and holds still; the zoom finishes; closed, the grid whole | {"pending":true,"mouse":true,"b1":[488,171,560],"b2":[488,171,560],"zoom":[0.787,0.836],"gone":true,"g2":{"zoom":0.836,"y":23,"day":"09-22","dayX":750,"row":"dice","rowY":492,"lit":"SEP","stretched":false}}
+PASS S6-1536 (8) no errors | []
+S6-1536 periods [["\u0000new","+ New period"],["y2026","JAN - DEC 26"],["y2027","JAN - DEC 27"]]
+PASS S6-1536 VIEW to JAN - DEC 27 mid-zoom: that period whole, and still | {"pend":true,"a":{"zoom":0.887,"y":0,"day":"02-27","dayX":757,"row":"dice","rowY":531,"lit":"FEB","stretched":false},"b":{"zoom":0.887,"y":0,"day":"02-27","dayX":757,"row":"dice","rowY":531,"lit":"FEB","stretched":false}}
+PASS S6-1536 VIEW to JAN - DEC 26 mid-zoom: that period whole, and still | {"pend":true,"a":{"zoom":1,"y":49,"day":"07-29","dayX":759,"row":"dice","rowY":522,"lit":"JUL","stretched":false},"b":{"zoom":1,"y":49,"day":"07-29","dayX":759,"row":"dice","rowY":522,"lit":"JUL","stretched":false}}
+PASS S6-1536 (9) no errors | []
+PASS S6-1536 out then your own name: the member view, the zoom finished | {"p":{"on":"Saber · Admin","pending":true,"oilStretch":false},"g0":{"zoom":1,"y":700,"day":"07-29","dayX":759,"row":"salsa","rowY":443,"lit":"JUL","stretched":false},"g":{"zoom":0.887,"y":582,"day":"07-29","dayX":766,"row":"salsa","rowY":456,"lit":"JUL","stretched":false},"badge":"SABER · MEMBER"}
+-- 59 pass, 7 fail --
+== s7 (s6's 6 'by keys' FAILs: the recorder heard clicks only; its bell FAIL: the press came late, passed at the other sizes)
+PASS S7-1536 keys, out to quals: opens at its top; back as before | {"pending":[true],"y0":1000,"ys":[0],"frames":48,"g":{"zoom":1,"y":1000,"day":"06-22","dayX":741,"row":"wolf","rowY":441,"lit":"JUN","stretched":false}}
+PASS S7-1536 keys, in to inputs: opens at its top; back as before | {"pending":[true],"y0":1000,"ys":[0],"frames":63,"g":{"zoom":1,"y":1000,"day":"06-22","dayX":741,"row":"wolf","rowY":441,"lit":"JUN","stretched":false}}
+PASS S7-1536 keys, out to help: opens at its top; back as before | {"pending":[true],"y0":1000,"ys":[0],"frames":55,"g":{"zoom":1,"y":1000,"day":"06-22","dayX":741,"row":"wolf","rowY":441,"lit":"JUN","stretched":false}}
+PASS S7-1536 keys, in to admin: opens at its top; back as before | {"pending":[true],"y0":1000,"ys":[0],"frames":55,"g":{"zoom":1,"y":1000,"day":"06-22","dayX":741,"row":"wolf","rowY":441,"lit":"JUN","stretched":false}}
+PASS S7-1536 keys, away and back at once, out: one whole state | {"pending":[true,false],"mid":"quals","f":{"torn":0,"n":26},"g":{"zoom":1,"y":1000,"day":"06-22","dayX":741,"row":"wolf","rowY":441,"lit":"JUN","stretched":false}}
+PASS S7-1536 keys, away and back at once, in: one whole state | {"pending":[true,false],"mid":"quals","f":{"torn":0,"n":17},"g":{"zoom":1,"y":1000,"day":"06-22","dayX":741,"row":"wolf","rowY":441,"lit":"JUN","stretched":false}}
+PASS S7-1536 no errors | []
+PASS S7-1100 keys, out to quals: opens at its top; back as before | {"pending":[true],"y0":1000,"ys":[0],"frames":62,"g":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S7-1100 keys, in to inputs: opens at its top; back as before | {"pending":[true],"y0":1000,"ys":[0],"frames":57,"g":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S7-1100 keys, out to help: opens at its top; back as before | {"pending":[true],"y0":1000,"ys":[0],"frames":56,"g":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S7-1100 keys, in to admin: opens at its top; back as before | {"pending":[true],"y0":1000,"ys":[0],"frames":63,"g":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S7-1100 keys, away and back at once, out: one whole state | {"pending":[true,false],"mid":"quals","f":{"torn":0,"n":30},"g":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S7-1100 keys, away and back at once, in: one whole state | {"pending":[true,false],"mid":"quals","f":{"torn":0,"n":21},"g":{"zoom":1,"y":1000,"day":"11-14","dayX":540,"row":"nasty","rowY":420,"lit":"NOV","stretched":false}}
+PASS S7-1100 no errors | []
+PASS S7-1440 keys, out to quals: opens at its top; back as before | {"pending":[true],"y0":700,"ys":[0],"frames":56,"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S7-1440 keys, in to inputs: opens at its top; back as before | {"pending":[true],"y0":700,"ys":[0],"frames":50,"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S7-1440 keys, out to help: opens at its top; back as before | {"pending":[true],"y0":700,"ys":[0],"frames":60,"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S7-1440 keys, in to admin: opens at its top; back as before | {"pending":[true],"y0":700,"ys":[0],"frames":63,"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S7-1440 keys, away and back at once, out: one whole state | {"pending":[true,false],"mid":"quals","f":{"torn":0,"n":20},"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S7-1440 keys, away and back at once, in: one whole state | {"pending":[true,false],"mid":"quals","f":{"torn":0,"n":20},"g":{"zoom":1,"y":700,"day":"11-21","dayX":715,"row":"bruise","rowY":487,"lit":"NOV","stretched":false}}
+PASS S7-1440 no errors | []
+PASS S7-2560 keys, out to quals: opens at its top; back as before | {"pending":[true],"y0":600,"ys":[0],"frames":49,"g":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S7-2560 keys, in to inputs: opens at its top; back as before | {"pending":[true],"y0":600,"ys":[0],"frames":46,"g":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S7-2560 keys, out to help: opens at its top; back as before | {"pending":[true],"y0":600,"ys":[0],"frames":51,"g":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S7-2560 keys, in to admin: opens at its top; back as before | {"pending":[true],"y0":600,"ys":[0],"frames":64,"g":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S7-2560 keys, away and back at once, out: one whole state | {"pending":[true,false],"mid":"quals","f":{"torn":0,"n":22},"g":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S7-2560 keys, away and back at once, in: one whole state | {"pending":[true,false],"mid":"quals","f":{"torn":0,"n":22},"g":{"zoom":1,"y":600,"day":"11-11","dayX":1265,"row":"fantom","rowY":677,"lit":"NOV","stretched":false}}
+PASS S7-2560 no errors | []
+S7 KNOWN new 1440 keys: zoom unfinished true; from 03-19 pressed AUG -> 03-19, lit MAR, zoom 0.887 (AUG itself: 08-21)
+S7 KNOWN new 1440 mouse: zoom unfinished false; from 03-19 pressed AUG -> 08-24, lit AUG, zoom 0.887 (AUG itself: 08-21)
+S7 KNOWN new 1440 mouse after a second: zoom unfinished false; from 03-19 pressed AUG -> 08-24, lit AUG, zoom 0.887 (AUG itself: 08-21)
+S7 KNOWN new 1100 keys: zoom unfinished true; from 03-13 pressed AUG -> 03-13, lit MAR, zoom 0.887 (AUG itself: 08-14)
+S7 KNOWN new 1100 mouse: zoom unfinished true; from 03-13 pressed AUG -> 03-13, lit MAR, zoom 0.887 (AUG itself: 08-14)
+S7 KNOWN new 1100 mouse after a second: zoom unfinished false; from 03-13 pressed AUG -> 08-16, lit AUG, zoom 0.887 (AUG itself: 08-14)
+S7 KNOWN main 1440 keys: zoom unfinished true; from 03-19 pressed AUG -> 03-19, lit MAR, zoom 0.887 (AUG itself: 08-21)
+S7 KNOWN main 1440 mouse: zoom unfinished true; from 03-19 pressed AUG -> 03-19, lit MAR, zoom 0.887 (AUG itself: 08-21)
+S7 KNOWN main 1440 mouse after a second: zoom unfinished false; from 03-19 pressed AUG -> 08-24, lit AUG, zoom 0.887 (AUG itself: 08-21)
+S7 KNOWN main 1100 keys: zoom unfinished true; from 03-13 pressed AUG -> 03-13, lit MAR, zoom 0.887 (AUG itself: 08-14)
+S7 KNOWN main 1100 mouse: zoom unfinished true; from 03-13 pressed AUG -> 03-13, lit MAR, zoom 0.887 (AUG itself: 08-14)
+S7 KNOWN main 1100 mouse after a second: zoom unfinished false; from 03-13 pressed AUG -> 08-16, lit AUG, zoom 0.887 (AUG itself: 08-14)
+-- 28 pass, 0 fail --
+FADE new, no zoom: [ms, opacity] [[121,0],[141,0],[264,0],[386,0.18],[410,1],[530,1],[568,1],[569,1],[1390,1],0]
+sign-in small line 0
+TALON
+TRAINING · AVAILABILITY
+LEAVE & OPS NEXUS
+USERNAME
+PASSWORD
+Sign in
+build 29JUL·B55
+FADE main, no zoom: [ms, opacity] [[177,0],[209,0],[338,0],[492,0.18],[520,1],[541,1],[544,1],[678,1],[1283,1],0]
+sign-in small line 0
+TALON
+TRAINING · AVAILABILITY
+LEAVE & OPS NEXUS
+USERNAME
+PASSWORD
+Sign in
+build 29JUL·B55
