@@ -80,6 +80,16 @@ let PVND=0
 /* …and the day's own "N pending" — the count the working copy's head shows — captured with it ([LOOK-PENDING-COUNT], 2 Nov 26).
    The two differ on purpose: a load leaves a member's own input alone (D863), so it is pending but not discarded. */
 let PVPC=0
+/* THE READ-ONLY DAY WITH ITS ADDRESSES ON ([VIEWONLY-CHANGE-JUMP]) — a copy never shown: a press on a change draws the day
+   once more to find where that change stands (ui/viewland.ts). `adr` is asked wherever a box is drawn read-only that Edit
+   Schedule draws with an address, and answers '' in every ordinary draw, so the page prints none; and nothing under PV — a
+   version's boxes are not the working copy's. A new read-only box asks it too (the roll-call: viewjump.test.tsx). */
+let ADR=false
+const adr=(key:any)=>ADR&&!PV?` data-bfld="${esc(key)}"`:''
+export function viewDayAddressed(di:any):string{
+  ADR=true
+  try{return viewDayHTML(di)}finally{ADR=false}
+}
 const sev=(di:any,id:any)=>(PV&&!OFW)?null:sevOf(di,id)
 /* THE PREVIOUS-DAY TRACE (owner, 6 Aug 26; made a standing mark 6 Aug 26).
    A crew-rest breach is raised on the day the man is told to report, but the
@@ -982,7 +992,7 @@ export function plRmk(base:any,ed:any,o:any,rmkTxt:any,late?:any){
     const v=(o&&o.rmks)||'';
     /* a remark an amendment DELETED keeps a marked place where its words were (D2975): read-only, an empty marked
        element the short mark is drawn on; never deleted on a published day, nothing new is drawn */
-    if(!v&&!live){const g=goneAttr(base+'.rmks');return `<span class="rmk rk-e${lc}">${lt}${g?`<span class="ntx"${g}></span>`:''}</span>`;}
+    if(!v&&!live){const g=goneAttr(base+'.rmks');return `<span class="rmk rk-e${lc}">${lt}${g?`<span class="ntx"${g}${adr(base+'.rmks')}></span>`:''}</span>`;}
     return `<span class="rmk${lc}">${lt}${ted(base+'.rmks',v,ed,'ntx')}</span>`;
   }
   const v=rmkTxt||'';
@@ -1008,7 +1018,7 @@ export function blkNoteHTML(di:any,d:any,ed:any,key:any,field:any){
     /* a public note an amendment emptied keeps its heading and its empty marked box while the emptying keeps a mark (the
        fix list's item 5; D3018), as a deleted remark does; otherwise nothing, as before */
     if(!pub||(!v&&!goneAttr(k)))return '';
-    return `<div class="blknote-h">Notes</div><div class="blknote"${a}>${esc(v)}</div>`;
+    return `<div class="blknote-h">Notes</div><div class="blknote"${a}${adr(k)}>${esc(v)}</div>`;
   }
   const ce=canEditSched();
   return `<div class="blknote-h">${pub?'Public notes':'Scheduler notes'}${ce?notePubTog(k,pub,/data-alp=/.test(a)):''}</div>`
@@ -1671,7 +1681,7 @@ export function ted(path:any,val:any,ed:any,cls:any,tag?:any,ph?:any,extra?:stri
   const em=emptyBoxMark(path,val,alAttr(path))
   if(em.nemp)cls=`${cls||''} alnemp`
   const a=em.at+(ph?` data-ph="${esc(ph)}"`:'')+(extra||'');
-  if(!ed||!canEditSched())return `<${tag} class="${cls||''}"${a}>${t}</${tag}>`;
+  if(!ed||!canEditSched())return `<${tag} class="${cls||''}"${a}${adr(path)}>${t}</${tag}>`;
   return `<${tag} class="${cls||''} txed" contenteditable="true" spellcheck="false" data-txt="${path}"${a}>${t}</${tag}>`;
 }
 /* Committing inside focusout would tear out the element the user is tabbing
@@ -2294,7 +2304,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
       /* the mark on the changed line's words alone, never the block (the walk's fault 3: itMarks) */
       /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425; BB the same, D4461) */
       if(!sa&&w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
-        h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
+        h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:adr(`it:${di}.${gi}`)}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
       h+=sa
         ? `<div class="cols formcols"><span>${esc(w.label||'')}<br>SHIFT</span><span class="c-c">${SA_TIME_HEAD[0]}</span><span class="c-c sa-se">${SA_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`
         : `<div class="cols formcols"><span>CS<br>MSN</span><span class="c-c">${WEEK_TIME_HEAD[0]}</span><span class="c-c">${WEEK_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`;
@@ -2431,15 +2441,15 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
           const sv=(id:any)=>chk?sev(di,id):(own(id)?'hard':null), cp=(id:any)=>chk?chip(di,id):own(id), dh=(id:any)=>chk?dsh(di,id):false,
                 tr=(id:any)=>chk?traceHit(di,id):null;
           h+=`<div class="acrow${ai?'':' r1'}${acx}" style="--gr:${ai+1}"><span class="pucks">${slotCell(a.p,sv(a.p),key+'.p','FCP',ed,cp(a.p),dh(a.p),tr(a.p),di)}${slotCell(a.w,sv(a.w),key+'.w','RCP',ed,cp(a.w),dh(a.w),tr(a.w),di)}</span></div>
-              <div class="rmkcell${ai?'':' r1'}${acx}${rmkE}" style="--gr:${ai+1}"${alAttr(`st:${key}`)}>${cxTag(a)}${flagTag(a)}${sa?saBadgesHTML(key,a,ed):''}${ted(`fr:${key}`,a.rmks,ed,'ntx',null,ed?'Remarks':null)}${sa?'':stores}</div>`;
+              <div class="rmkcell${ai?'':' r1'}${acx}${rmkE}" style="--gr:${ai+1}"${alAttr(`st:${key}`)}${ed||sa?'':adr(`st:${key}`)}>${cxTag(a)}${flagTag(a)}${sa?saBadgesHTML(key,a,ed):''}${ted(`fr:${key}`,a.rmks,ed,'ntx',null,ed?'Remarks':null)}${sa?'':stores}</div>`;
         });
         /* AREA strip: full-width row under this formation's aircraft. Rendered whenever
            there is something to show, or always in edit mode so it can be filled in. */
         /* …and, read-only, while an amendment's emptying of either keeps its mark (D2975, D3018): the strip it stood in */
         if(!sa&&(ed||areaTxt||timeTxt||goneAttr(`ar:${di}.${gi}.${li}`)||goneAttr(`at:${di}.${gi}.${li}`)))
           h+=`<div class="form-area" style="--ga:${rows+1}"><span class="fa-lb">AREA</span>`
-            +`<span class="areacell"${alAttr(`ar:${di}.${gi}.${li}`)} ${ed?`contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`:''}>${esc(areaTxt)}</span>`
-            +`<span class="timecell"${alAttr(`at:${di}.${gi}.${li}`)} ${ed?`contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`:''}>${esc(timeTxt)}</span></div>`;
+            +`<span class="areacell"${alAttr(`ar:${di}.${gi}.${li}`)} ${ed?`contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`:adr(`ar:${di}.${gi}.${li}`)}>${esc(areaTxt)}</span>`
+            +`<span class="timecell"${alAttr(`at:${di}.${gi}.${li}`)} ${ed?`contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`:adr(`at:${di}.${gi}.${li}`)}>${esc(timeTxt)}</span></div>`;
         h+=`</div>`;
       });
       h+=`</div>`;

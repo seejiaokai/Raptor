@@ -846,3 +846,62 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) for 
     expect(await behind(), 'the page behind never moved, past either end').toBe(still)
   })
 }
+
+/* [VIEWONLY-CHANGE-JUMP] — A PRESS ON A CHANGE LANDS ON VIEW-ONLY SCHED (his D99, D107, D4572). Every kind of box is the
+   loop in src/ui/viewjump.test.tsx; what only a real browser can prove: the place has a size (an emptied remark is a speck
+   on a desktop and not drawn at all on a phone), it is brought on screen, clear of the phone's bar, and nothing on the
+   read-only page took an address or an edit look for it. */
+for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
+  test.describe(`a member presses a change on View-only Sched — ${label}`, () => {
+    test.use({ viewport: size, hasTouch: size === PHONE })
+    test('a cancelled jet, a remark, a mission, an In-time line and a day note each land in sight', async ({ page }) => {
+      const FRI = 3
+      await page.goto('/')
+      await signIn(page, 'ad', 'a')
+      await go(page, 'editsched')
+      const at = await page.evaluate(di => {
+        const w = window as any, g = w.signOf(di), d = w.DAYS[di]
+        g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+        w.setDayApproved(di, true)
+        const gr = d.ground.findIndex((x: any) => !x.src)
+        w.txtSet(`fr:${di}.0.0.0`, ''); w.txtSet(`gr:${di}.${gr}.rmks`, 'HALL B'); w.txtSet(`ff:${di}.0.0.msn`, 'BFM 9'); w.txtSet(`dn:${di}.0`, 'NOTE NINE')
+        const was = d.waves[0].intimes.slice(); d.waves[0].intimes = ['IN TIME 0555H', ...was.slice(1)]; w.markEdit(`it:${di}.0`, was.join(' / '), d.waves[0].intimes.join(' / '))
+        w.afterSchedMutate()
+        return { gr, note: d.notes.length > 0 }
+      }, FRI)
+      /* the cancel by its own button and dialog, as a scheduler does it */
+      await page.evaluate(di => (window as any).openScheduler(di), FRI)
+      await page.evaluate(k => (document.querySelector(`#sbBoard [data-lcx="${k}"]`) as HTMLElement).click(), `${FRI}.0.0.0`)
+      await page.fill('#cxReason', 'WX'); await page.click('#cxSave')
+      await page.click('#sbDone')
+      await signOut(page)
+      await signIn(page, 'us', 'us')
+      const day = page.locator(`#vWeek .day[data-day="${FRI}"]`)
+      const marks = '[data-bfld],[data-txt],[contenteditable],[data-area],[data-atime],[data-intimes]'
+      await day.locator('.day-head .dpend:visible, .day-head .dhist:visible').first().click()
+      await page.locator('.chgwin .win-tab', { hasText: 'All changes' }).click()
+      await page.locator('.chgwin .cw-view button', { hasText: 'Everything' }).click()
+      const lands: [string, string][] = [[`fr:${FRI}.0.0.0`, 'CX DUE WX'], [`gr:${FRI}.${at.gr}.rmks`, 'HALL B'], [`ff:${FRI}.0.0.msn`, 'BFM 9'], [`it:${FRI}.0`, '05:55']]
+      if (at.note) lands.push([`dn:${FRI}.0`, 'NOTE NINE'])
+      for (const [key, words] of lands) {
+        await expect(page.locator('.chgflash')).toHaveCount(0)
+        const show = page.locator('.cw-show:visible')
+        if (await show.count()) await show.click()
+        const line = await page.evaluateHandle(k => [...document.querySelectorAll('.chgwin button.cw-l')].find(e => (window as any).posKey((e as HTMLElement).dataset.cwkey || '') === k) as HTMLElement, key)
+        await line.asElement()!.click()
+        const lit = page.locator('.chgflash')
+        await expect(lit, key).toHaveCount(1)
+        await expect(lit, key).toContainText(words)
+        const seen = await lit.evaluate(async el => {
+          let top = NaN
+          for (let i = 0; i < 8; i++) { const t = Math.round(el.getBoundingClientRect().top); if (t === top) break; top = t; await new Promise(r => setTimeout(r, 110)) }
+          const r = el.getBoundingClientRect(), b = document.querySelector('.chgwin.bar')?.getBoundingClientRect()
+          return { onDay: !!el.closest('#vWeek .day[data-day="3"]'), size: r.width >= 20 && r.height >= 8, inView: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth, clear: !b || r.bottom <= b.top, said: document.getElementById('toastEl')?.textContent || '' }
+        })
+        expect(seen, key).toMatchObject({ onDay: true, size: true, inView: true, clear: true })
+        expect(seen.said, key).not.toMatch(/not shown|no longer/)
+      }
+      expect(await day.locator(marks).count(), 'the read-only day took no address and no edit look').toBe(0)
+    })
+  })
+}

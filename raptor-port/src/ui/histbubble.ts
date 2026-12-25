@@ -262,7 +262,8 @@ export function findSeatRow(root: ParentNode, key: string, who?: string): HTMLEl
     const mate = findHistCell(root, k.replace(/[pw]$/, m => (m === 'p' ? 'w' : 'p')))
     if (mate) return live(mate.parentElement)
     const a = k.split('.'), d: any = (DAYS as any)[+a[0]!], f = d && ((d.waves || [])[+a[1]!] || {}).formations
-    return oilRow(f && f[+a[2]!] && f[+a[2]!].rid)
+    /* …and with nobody in the jet at all, its remark cell: the read-only page draws no seat to land on */
+    return oilRow(f && f[+a[2]!] && f[+a[2]!].rid) || findHistCell(root, 'fr:' + k.replace(/\.[pw]$/, ''))
   }
   const row = seatRow(k), r: any = rowRef(k.slice(0, c), row.slice(c + 1).split('.'))
   const box = ([...root.querySelectorAll('[data-fill]')] as HTMLElement[]).find(e => e.dataset.fill === row + '.+')

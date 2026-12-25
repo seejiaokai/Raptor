@@ -1551,6 +1551,14 @@ not draw says so on screen, and differently from a change whose row has since go
 has since taken lands on that place, whoever stands there now, and says nothing more — the line tapped already names
 who moved (D733, 10 Oct 26).
 
+**On View-only Sched the same press lands too (`[VIEWONLY-CHANGE-JUMP]`, 25 Dec 26 — D99, D107, D4572).** Its boxes print no address,
+and still print none: at the press `viewland.ts readOnlyDay` has the page's own builder draw the day once more, off screen, with
+addresses on (`html.ts viewDayAddressed`, `adr`), the place is found on that copy by the finders above, and the box at the same
+spot of the page is landed on. A box with nothing in it is not drawn there, so the ring goes round its cell or its row; a remark,
+second line or area strip left out while empty lands on its row. Still "not shown on this page": a scheduler-only or empty note, an
+In-time list with no line left, the Traffic window. A new read-only box asks `adr` too; the roll-call is `viewjump.test.tsx`, read off
+Edit Schedule's own boxes.
+
 **A change whose seat is empty now lands on its row (`[HIST-JUMP-EMPTY-SEAT]` — the owner's find, 10 Oct 26: Edit
 Schedule said "shown on the scheduler board", the board said "shown on the week").** A row that lists its people — a
 Common Programme row, a duty desk and its extra people, a sim's passengers, a ground row — draws a seat only while
@@ -1565,7 +1573,8 @@ left. As built (`interactions.ts jumpToChange`, `histbubble.ts findSeatRow` / `i
 - **What it says:** "That seat is empty now" — once, and only of a seat nobody is in. A man who is there on a row
   that page draws no people on lands on his row and nothing is said. No History bubble on a row landing: the box is
   not the seat, and a bubble there would tell another detail's story.
-- **Where nothing of the row can be marked** — View-only Sched, a row nobody is left on — the sentence alone is said.
+- **On View-only Sched too** (`[VIEWONLY-CHANGE-JUMP]`, 25 Dec 26 — until then a row nobody is left on got the sentence alone): the
+  row's name, or in an empty jet its line, with the same sentence.
 - **Each place of a line in turn, its own row before the next place.** A To go out line carries several
   (`canonical.ts placeJump`); tried all as cells first, an extra man's removal landed on the desk's own man with his
   History pinned open.

@@ -42,6 +42,7 @@ import { openAvailWinFrom } from './availopen'
 import { withDaySnap, lateMates } from './html'
 import { openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, noteOilPlan, takeOilPlan, SBWOPEN } from './board'
 import { findInputCell, hideHistBub, pinHistBubAt, findHistCell, findSeatRow, isSeatKey, onlyOn } from './histbubble'
+import { readOnlyDay, rowOfUndrawn } from './viewland'
 import { pickRosDay, hsSync } from './pan'
 import { isStandalone, saTyped, saFlies, CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
@@ -277,6 +278,10 @@ export function jumpToChange(key: string | string[], di: any) {
     const root: any = onBoard
       ? document.querySelector('.sb-boardwrap')
       : document.querySelector(`#${warnWeekId()} .day[data-day="${di}"]`)
+    /* VIEW-ONLY SCHED PRINTS NO ADDRESSES ([VIEWONLY-CHANGE-JUMP]): the place is found on a copy of the day that has them,
+       by the same steps as on the other two pages, and the landing is that spot of the page (ui/viewland.ts) */
+    const ro = root && !onBoard && view.CURPAGE === 'viewsched' ? readOnlyDay(root, +di) : null
+    const on: any = ro ? ro.copy : root
     let el: HTMLElement | null = null
     /* THE SEAT IS EMPTY NOW ([HIST-JUMP-EMPTY-SEAT] — the owner's find, 10 Oct 26: "It says the detail is shown on the
        scheduler board. But when I go to the schedule board and click the same thing it says the detail is shown on the
@@ -288,18 +293,19 @@ export function jumpToChange(key: string | string[], di: any) {
        the place's first cell, its main seat, its row's name), and trying them all as cells first landed an extra man's
        removal on the desk's OWN man, with his History pinned open (Astra's scenario read, 10 Oct 26). */
     let empty = false, onRow = false
-    if (root) for (const k of cands) {
+    if (on) for (const k of cands) {
       /* the exact cell; else, for an input's line, the line of that INPUT whoever of its people it is addressed by
          (ui/histbubble.ts findInputCell) */
-      el = findHistCell(root, k) || findHistCell(root, posKey(k, DAYS) ?? k) || (k.startsWith('iu:') ? findInputCell(root, k) : null); if (el) break
+      el = findHistCell(on, k) || findHistCell(on, posKey(k, DAYS) ?? k) || (k.startsWith('iu:') ? findInputCell(on, k) : null) || (ro && rowOfUndrawn(ro.copy, k)); if (el) break
       const pk = posKey(k, DAYS); if (pk == null || !isSeatKey(pk)) continue
       /* "empty" is said only of a seat nobody is in. A man who IS there, on a row this page draws no people on (the
          board's AMT brief and debrief rows), lands on his row all the same, and nothing is said */
       const who = slotVal(pk), vacant = !who
-      el = findSeatRow(root, pk, who)
+      el = findSeatRow(on, pk, who)
       if (el) { onRow = true; empty = vacant; break }
       empty = empty || vacant
     }
+    if (el && ro) el = ro.onPage(el)
     if (!el) {
       /* why it is not here: its row was deleted since (today's words); its seat is empty and this page draws nothing of
          its row to land on (View-only Sched, a row nobody is left on); or this page does not draw that box — and only
