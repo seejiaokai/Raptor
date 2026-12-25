@@ -541,7 +541,7 @@ and confirm the exclusive has ended before building.
 stops the main chat's questions on a page, card or next-step box, its drawing orders and its orders on marked finds, and a
 helper's report without its lines, once each (an order on a marked find, until it answers). It lets a call through on any
 error of its own; most are noted in its log, a missing file or a time-out nowhere: silence is no proof that it ran. The
-proof is a new chat with the main folder level with `main`: its first real question is refused once, then sent. Its store is
+proof is its own log in the store, once the main folder is level with `main`: a real question `refused`, then `looked`. Its store is
 `~/.claude/ask-gate/` on his PC; `node raptor-port/scripts/ask-gate.mjs score` counts what it did, `check <file>` tries it on
 a hook's JSON without writing. A worktree chat's own copy of the guard is never the one in force: the next paragraph.
 
@@ -558,9 +558,10 @@ refs/heads/main refs/remotes/origin/main` exits 0; then `switch main` if needed 
 confirm `rev-parse HEAD` equals `rev-parse refs/remotes/origin/main` before calling the update complete. An unpublished commit, a failed check or a refused command stops this update:
 leave the folder as it is and say what holds it. Never reset, restore or clean the folder. Verify the loaded settings and
 skills in a new chat, by what the app reports (`get_usage`, the skill list), never by running the script by hand.
-A hook added or changed in a chat is not in force in that chat either: the hook settings are read when a chat starts.
-There, prove it by running the settings file's exact command on one input it must refuse and one it must let through
-(the tool call's JSON on its input), leave the in-force proof to the next new chat and say so in the handoff; and before
+A hook added or changed in a worktree is not in force in that worktree's chat: the main checkout's is. Once the main checkout
+is level, chats already open meet it too, without a restart (26 Dec 26: the ask gate stopped a question in chats 592 and
+598, both open before the main checkout was level). Before that, prove it by running the settings file's exact command on one input it must refuse and one it must let through
+(the tool call's JSON on its input), leave the in-force proof to a chat's next real call once the main checkout is level, and say so in the handoff; and before
 a refusal's message gives a remedy, measure the remedy for each tool it will reach — "add `< /dev/null`" is right for
 `node` and wrong for Python, which takes it for a keyboard and waits (`.claude/hooks/script-guard.mjs` M3, 8 Nov 26).
 

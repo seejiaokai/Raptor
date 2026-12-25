@@ -173,7 +173,7 @@ Reports `aa79eb22` (1.x), `a6eb42ff` (2.x), `aef82470` (3.x) in `D:/raptor-work/
 ## 6. The tests, and the guide pages
 Each find above has a test that failed first. The real calls of 25 December are the fixtures. Run: `node --test raptor-port/scripts/ask-gate.test.mjs .claude/hooks/ask-gate.test.mjs`; both have a step in `docs-guard.yml`.
 
-**In force,** in a new chat after "merge live", the main folder level: a helper's report without the form is refused once, one box question is refused once and goes through sent again, one plain box passes with its context, one drawing order is refused once.
+**In force,** in any chat, once the main folder is level after "merge live": a helper's report without the form is refused once, one box question is refused once and goes through sent again, one plain box passes with its context, one drawing order is refused once.
 
 | Page | What goes in |
 |---|---|
@@ -188,8 +188,8 @@ Each find above has a test that failed first. The real calls of 25 December are 
 3. An order that names no report, helper or find passes, whatever it says. So does a wrong TODAY.
 4. A page a helper publishes itself, one written through another tool than those of §2.1, and an order for Astra are not seen. A chat that draws a page by itself meets the look at the page, not before the drawing.
 5. Codex and cloud chats have no guard, and Astra's reports are not stored. A helper hands back by `SubagentHandback` only in auto mode; elsewhere its report has no form.
-6. The guard loads from the main folder: a chat meets it only once that folder is level with `main`.
+6. The guard loads from the main folder: a chat, one already open too, meets it only once that folder is level with `main`.
 7. A ruling another chat has recorded and not yet pushed is not seen. One just pushed is seen from the next reading, which a call starts and does not wait for: a look may use a list of up to half an hour in a busy chat, older after a pause, and says its age.
 8. An edit that changes a judged choice with no "?" in it passes. `HIS WORD` rests on three words of his, whatever he said them of.
 
-**The judge** gets one last try after this is live, apart from it (D4573): a fresh Opus on extra thinking rewords it, and before anything of it is built it must pass the seven, three runs each, and questions neither it nor the last trials used. If it passes, he is shown it with its results and its cost, and it goes live only on his "merge live". Dropped if it fails, and he is told.
+**The judge failed its last try on 26 Dec 26 and is dropped** (`2026-12-25-ask-gate-trials.md`, "The last try"). What was set for it: one last try after this is live, apart from it (D4573): a fresh Opus on extra thinking rewords it, and before anything of it is built it must pass the seven, three runs each, and questions neither it nor the last trials used. If it passes, he is shown it with its results and its cost, and it goes live only on his "merge live". Dropped if it fails, and he is told.
