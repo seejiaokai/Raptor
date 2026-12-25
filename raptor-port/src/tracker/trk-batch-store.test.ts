@@ -145,7 +145,7 @@ describe('D981, D299 — a man deleted through Post out is not brought back by a
   const deleteMen = async (...more: string[]) => { setGonePeople([...getGonePeople(), ...more]); await C.whenLoaded(); await settle() }
 
   beforeAll(() => {
-    setPeople(['E', 'F', 'G', 'H', 'I', 'J', 'K'].map(x => ({ id: 'pgo' + x, cs: 'GO' + x, seat: 'FCP', q: 'OCU', sxo: false })))
+    setPeople(['E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'].map(x => ({ id: 'pgo' + x, cs: 'GO' + x, seat: 'FCP', q: 'OCU', sxo: false })))
   })
 
   it('D981, D128 — a course deleted, then the men: restored, the man with events to do is off it at once, his marks kept; the finished man is on it', async () => {
@@ -203,6 +203,19 @@ describe('D981, D299 — a man deleted through Post out is not brought back by a
     expect(pids(), 'and the import does not bring him back').toEqual(['pgoJ', 'pgoK'])
     expect((await storedList(c, syl)).map((r: any) => r.pid).sort(), 'nor on the stored list').toEqual(['pgoJ', 'pgoK'])
     expect(stored(`v3:${c}:${syl}:m:${i}`), 'his marks are kept, out of sight').toBe(true)
+    await go(home)
+  })
+  it('D981, D299 — a backup made while he still had an event to do, imported after he finished and was deleted: he is not tested again, and stays', async () => {
+    const home = C.course
+    const { c, syl } = await courseWith('OLDFILE', 'pgoL', 'pgoM')
+    const file = structuredClone(await C.collectStudents())
+    await finish(c, syl, idOf('pgoL'))
+    await deleteMen('pgoL')
+    expect(pids(), 'the premise: he had finished, so he stayed at the delete').toEqual(['pgoL', 'pgoM'])
+    await C.applyStudents(file, null, 3); await C.whenLoaded(); await settle()
+    expect(C.course).toBe(c)
+    expect(pids(), 'on the chart after the import').toEqual(['pgoL', 'pgoM'])
+    expect((await storedList(c, syl)).map((r: any) => r.pid).sort(), 'and on the stored list').toEqual(['pgoL', 'pgoM'])
     await go(home)
   })
 })

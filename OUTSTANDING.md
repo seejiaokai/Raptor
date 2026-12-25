@@ -1400,6 +1400,7 @@ file anything they now find. Walk scripts only — no app change.
 
 ### [SIGNIN-ADMIN-TOLD] A man given a new sign-in as an admin is told on his bell (29 Nov 26, his D2952, answering question 2 of chat A217's night — from round 8's read, the fresh Fable reader's finding 5) — OPEN
 
+**26 Dec 26 (chat 599), on `claude/msq-older-599`: the brand-new man is built (D3328)**, by "+ Add a person" and by a request approved as a new person. Nothing of this item is left to build but its close at the merge.
 **His D3328 (5 Dec 26, questions 97–98):** a brand-new man given an admin sign-in in one step is told too; a line he read stays when the sign-in is undone.
 
 **What:** Kestrel (149's admin) gives Osprey (149's member), already on the roster, a new sign-in as an admin (Add a sign-in, or Approve a request linking him) — today his bell says nothing; a Role change says "Made an admin · Kestrel" (D2251). His ruling: he is told the same. "+ New squadron"'s first admin keeps its own lines.
@@ -5136,6 +5137,7 @@ An Undo that takes the input away stays D3413's. **Its four open readings** (his
 
 ### [UNDO-BOXES-FOLLOW] The 17 places where his own Undo comes back, or a Save is refused wrongly (his D4360, 22 Dec 26, chat 515) — OPEN, once the multi-squadron faults are live
 
+**Added 26 Dec 26 (chat 599):** a Manning row's window (touch screens) loses a typed Red at Undo after its Amber was saved: beside the box kept in step, the rest of what he typed goes too. Its failing probe, and [C389-MSQ-FAULTS] R5-4's: `D:/raptor-work/599/reports/c/`.
 **What:** a box, form or window that stays open does not notice his own Undo or Redo; a later Save, or leaving the box, writes the undone value back. **The list,** his yes to all of it: `raptor-port/docs/superpowers/briefs/2026-12-22-undo-boxes-list.md` (group 1; OIL first). Read in the code by five readers, none pressed: a failing test first, each. Of his six, "a squadron's place" was read again and is no fault (a move starts tomorrow, the row shows today's place); a PLACE's name and time zone, on the same page, is.
 **The design,** one shared part and builders who never touch the same file: `raptor-port/docs/superpowers/plans/2026-12-22-undo-boxes-design.md`, read by Astra and a fresh Opus. Closes [HOLIDAY-FORM-AFTER-UNDO]. High risk: OIL, the members switch, saved inputs.
 
@@ -5378,6 +5380,7 @@ D3) — no ruling names where it sits. (23) **His D2570 (25 Nov 26, chat 176) �
 **Chat 478 (19 Dec 26), a question for him with (11)–(18):** (27) he is told of a change to his SANS date, with nothing filed hidden, only where the reminder he read is still on his bell; one that had already gone (he was taken off that day) gives no line — the coordinator's reading of D2391 ("he had read the reminder"), marked "for him to confirm" in `raptor-port/src/leavewar/sansunfiled.ts` and never put to him.
 
 ### [C389-MSQ-FAULTS] The Astra look-back's 15 confirmed faults in the multi-squadron batch's own code (filed 13 Dec 26, chat 388) — OPEN
+**Chat 599 (26 Dec 26), on `claude/msq-older-599`, cut from the guard; its reads, walks and sheet: `raptor-port/docs/handpass/2026-12-26-msq-older-599.md`.** Cured: **R3-4** (with an older backup's import, which took off a man who had finished, and a 142 file imported on 149), **R3-6 = R4-6**, **R6-6**, **R6-7**; **R3-5** was already cured (`495593a72d`), its test there. **R5-4 is not built here:** ruled by D4360, held by [UNDO-BOXES-FOLLOW]. **Still open: R6-1 and R6-2,** which need a man moved between squadrons (D4568: with [XFER]). For the database step: an admin sign-in saved for a person who does not exist is accepted, then the person, so no bell line is owed (two hand-made commands, no presses known; `state/perms.ts madeHere`; the security read's `twostep.test.ts`, `D:/raptor-work/599/read18/D/tests/`).
 **Chat 483 (19 Dec 26): R6-3 is turned over by his D4247, since 20 Dec 26 carried by D4280** — a held posting takes the man out of the Leave War's count and "Who's available" from its date, as built; what changes is the crew lists, in [UNDO-REFRESH-ANSWERS]. Its test is re-pointed there, never "fixed" the old way.
 **Chat 518's re-run of the look-back's tests (22 Dec 26) on `claude/msq-faults-486`, reported to chat 536 and not run again by it:** pass there now: R1-2, R1-5, R1-6, R1-7, R3-1, R6-4, R6-5; still fail: R3-4, R3-6, R5-4, R6-1, R6-2, R6-6, R6-7; R3-5's test must be adapted first. Its table: `claude/great-vaughan-580ecd`, `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md`.
 

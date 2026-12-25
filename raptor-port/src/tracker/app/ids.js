@@ -145,6 +145,8 @@ export function reconcileIds(block, existing) {
       if (!isEntry(e)) return e;
       const out = { ...e, id: re(e.id) };
       const s = storeOf[out.id]; if (s && s.pid && !out.pid) out.pid = s.pid;
+      /* …and so does "tested at his delete, and stays" (`goneKept`, D981): a file made before it would have him tested again, and taken off the course he finished */
+      if (s && s.goneKept) out.goneKept = true;
       return out;
     });
     bySyllabus[syl] = { ...sv, roster, marks: rekey(sv.marks), dates: rekey(sv.dates) };

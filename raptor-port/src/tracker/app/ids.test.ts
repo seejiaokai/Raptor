@@ -121,6 +121,10 @@ describe('reconcileIds', () => {
     expect(remapped).toEqual({ fB: 'sB' })
     expect(block.bySyllabus.A.roster[1]).toEqual({ id: 'sB', name: 'BRAVO', pid: 'p2' })
   })
+  it('D981: "tested at his delete, and stays" rides from the store onto the file’s entry of the same man, never onto another', () => {
+    const { block } = reconcileIds(file(), [{ id: 'sB', name: 'BRAVO', pid: 'p2', goneKept: true }, { id: 'sA', name: 'ALPHA', pid: 'p1' }])
+    expect(block.bySyllabus.A.roster).toEqual([{ id: 'sA', name: 'ALPHA', pid: 'p1' }, { id: 'sB', name: 'BRAVO', pid: 'p2', goneKept: true }])
+  })
   it('two different people under one callsign are NOT merged, and are REPORTED as a conflict (bug-check 11 Sep 26)', () => {
     const r = reconcileIds(file(), [{ id: 'sX', name: 'BRAVO', pid: 'p9' }])
     expect(r.remapped).toEqual({})

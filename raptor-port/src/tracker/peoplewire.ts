@@ -8,6 +8,7 @@
 import { HOOKS } from '../engine/hooks'
 import { inputsTouching, isDownchit, isUpchit, inpType, leadOf } from '../engine/inputs'
 import { unitPeople, rosterToday } from '../engine/roster'
+import { PEOPLE } from '../engine/people'
 import { storageUnit, onStorageDoorMoved } from './storage.js'
 import { medStartOrd, medEndOrd, firstEndOrd, firstEndIso, ordShift } from '../engine/medical'
 import { subscribe, notify as raptorNotify } from '../state/store'
@@ -116,13 +117,14 @@ export function wireTrackerPeople(): void {
   const push = () => {
     /* ONE SQUADRON'S PEOPLE (multi-squadron batch 1, step 4): the Tracker is a world per squadron — the one its doorway
        is bound to (tracker/storage.js), else the signed-in person's own (it binds that one at its first load) — so its
-       + Add offers that squadron's roster alone, and its down days and gone men are that squadron's (engine/roster.ts
+       + Add offers that squadron's roster alone, and its down days are that squadron's (engine/roster.ts
        unitPeople, engine/inputs.ts inputsTouching — every medical touching that squadron, a list reader). A 149 man is
-       never offered on 142's course. Unbound, the page's own squadron (state/perms.ts pageUnit — the reshape plan §3.2
+       never offered on 142's course. The DELETED men are every squadron's, by id alone: a file of 142's course imported on
+       149 holds 142's men, and a deleted man leaves every course (D981). Unbound, the page's own squadron (state/perms.ts pageUnit — the reshape plan §3.2
        A-ii): his own, a master admin's or Plan holder's following his pick (D2197). */
     const unit = storageUnit() || pageUnit('own')
     const people = unitPeople(unit, rosterToday())
-    setPeople(projectForTracker(people)); setGonePeople(deletedForTracker(people)); setMedInputs(medForTracker(inputsTouching(unit)))
+    setPeople(projectForTracker(people)); setGonePeople(deletedForTracker(PEOPLE)); setMedInputs(medForTracker(inputsTouching(unit)))
   }
   subscribe(push)
   /* the door moved to another squadron (his D2395): its roster, down days and gone men at once, before its records are

@@ -11747,6 +11747,8 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   of sight (D132, D290); a course where all of his are done or N.A. keeps him. A deleted course is tested with the rest, so
   Restore (D128) never brings back a man who had events to do on it; and an import is tested as it ends, so a file made
   before the delete does not either (26 Dec 26 — pins `src/tracker/trk-batch-store.test.ts`).
+  An import never tests again a man who had finished and stayed: "tested, and stays" (`goneKept`) is carried from the store onto the file's entry (`tracker/app/ids.js`).
+  Each squadron's Tracker is told of every squadron's deleted men, by id alone: a file of 142's course imported on 149 holds 142's men (26 Dec 26, chat 599).
 - **D982.** As ruled.
 - **Landing.** Coming back to the Tracker (a Log out and in, a member's first visit) lands as a pick does, on the last
   mark, else the first event. Every landing centres its event wherever that shows no empty space, and never scrolls into the
