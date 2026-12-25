@@ -68,7 +68,7 @@ Branch `claude/draft-count-handover-360`, pull request 965, the exact count's sw
 
 ## Findings
 
-1. **One section's Auto sort writes no line in the history** (`ui/board.ts`, the `sortsec` branch), for a wave, a duty block, sims, Ground and the programme; "Sort all" writes one. Older: `main` has it. Its words are ruled, "Ground · Auto sorted" (D4078). Read in the code, not yet shown failing.
+1. **One section's Auto sort writes no line in the history** (`ui/board.ts`, the `sortsec` branch), for a wave, a duty block, sims, Ground and the programme; "Sort all" writes one. Older: `main` has it. Its words are ruled, "Ground · Auto sorted" (D4078). Shown failing by the host for the Common Programme and the Ground Programme, the rows moved and no line kept (`D:/raptor-work/595/autosort-probe-595.test.tsx`); the other three read in the code only.
 
 ## Walks
 
