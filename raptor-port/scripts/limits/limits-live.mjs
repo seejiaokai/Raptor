@@ -982,23 +982,47 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     const since=Date.now(),reply=await tableRead(tableLists.get(kind),table?{logical:table}:{}),{state,ids}=foundIn(kind,reply,name)
     const all=state==='not known'?[]:reply.body.value.map(x=>(kind==='publisher'?x.publisherid:kind==='solution'?x.solutionid:x.MetadataId).toLowerCase())
     register(kind,all)
-    return {since,state,ids,all,rows:reply.body?.value,of:other=>foundIn(kind,reply,other).ids}
+    const seen={since,state,ids,all,rows:reply.body?.value,of:other=>foundIn(kind,reply,other).ids}
+    if(state!=='not known') heard(kind,table??null,seen)
+    return seen
   }
   async function rest() {
     await pause(tableBeat)
     alive()
   }
-  // Those of these things on record that are absent: their list, just read, lacks them, and so did every reading of it in
-  // the last 15 seconds or more. So two in a row at least: one alone may be a slip of Microsoft's. For both runs.
-  const lacking=new Map()
-  const absent=(ids,seen)=>ids.filter(id=>{
-    if(seen.all.includes(id)) lacking.delete(id)
-    else if(!lacking.has(id)) lacking.set(id,seen.since)
-    return seen.since-(lacking.get(id)??seen.since)>=tableBeat
-  })
-  // Each run has its rule of what a list must show before it goes on from it (`rule`): until then it is read again.
+  // The board, for both runs (design 2b). Of everything of ours that a list can show the run keeps one fact: since when
+  // every reading of that list has lacked it. A thing is an id on record, or a step's name (`under`). Every whole reading
+  // says it of all of them on its list, whoever asked and for whichever step: no caller chooses what is remembered.
+  // Absent: lacked for 15 seconds or more, so by two readings in a row at least; one alone may be a slip of Microsoft's.
+  // There: shown by the last reading. Neither: not settled, and the list is read again.
+  const lacking=new Map(),under=n=>'under '+n
+  let listed
+  function heard(kind,table,seen) {
+    for(const {n,name} of listed.filter(x=>x.kind===kind&&(x.table??null)===table)) for(const key of [...at(n).ids,under(n)]) {
+      if(key===under(n)?seen.of(name).length:seen.all.includes(key)) lacking.delete(key)
+      else lacking.set(key,{from:lacking.get(key)?.from??seen.since,to:seen.since})
+    }
+  }
+  const absent=key=>{
+    const gap=lacking.get(key)
+    return gap!==undefined&&gap.to-gap.from>=tableBeat
+  }
+  // What of step n may stand there: each id on record, and what its name shows while a sending is open that has brought
+  // nothing yet. Settled: each of them is there or absent.
+  const sought=n=>{
+    const {ids,open,byName=[]}=at(n)
+    return [...ids,...open>byName.length?[under(n)]:[]]
+  }
+  const settled=n=>sought(n).every(key=>!lacking.has(key)||absent(key))
+  // Nothing more can be under its name: no sending is open that has brought nothing, or the name is absent.
+  const empty=n=>!sought(n).includes(under(n))||absent(under(n))
+  // Each run names the steps whose things its lists hold, and its rule of what a list must show before it goes on from it
+  // (`rule`): until then it is read again.
   let stands
-  const rule=ok=>{stands=ok}
+  const rule=(ours,ok)=>{
+    listed=ours
+    stands=ok
+  }
   async function reading(step) {
     for(;;) {
       const seen=await glance(step)
@@ -1106,7 +1130,7 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     }
     return {reply,word:status===undefined?'lost':answerOf(absentAt===undefined?'delete':n,status,code)}
   }
-  return {at,hold,keep,move,say,register,removed,glance,absent,reading,find,rule,rest,until,there,record,strange,sayOpen,owed,tell,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
+  return {at,hold,keep,move,say,register,removed,glance,absent,settled,empty,reading,find,rule,rest,until,there,record,strange,sayOpen,owed,tell,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
 }
 // Section 3 of the design.
 async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
@@ -1180,18 +1204,19 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
   // minutes after its sending, and is gone only then, if it is absent (tableBench). The step whose answer is just in
   // (`fresh`) is waited for below.
   let fresh
-  bench.rule(({kind,table=null},seen)=>{
+  bench.rule(list,({kind,table=null,n:hand},seen)=>{
     const those=list.filter(x=>x.kind===kind&&x.table===table&&x.n!==fresh&&at(x.n).ids.length)
-    const absent=bench.absent(those.flatMap(({n})=>at(n).ids),seen)
     return those.every(({n,name})=>{
       const ids=seen.of(name)
       if(ids.length) single(n,ids)
-      else if(at(n).ids.every(id=>absent.includes(id))&&seen.since-momentOf(at(n).sentAt)>=tableWait) {
+      // Not under its name. Gone, if each of its ids stands under another name, or is absent 10 minutes after its sending.
+      else if(at(n).ids.every(id=>seen.all.includes(id)||bench.absent(id)&&seen.since-momentOf(at(n).sentAt)>=tableWait)) {
         say('gone',{step:n})
         throw halted('TABLE_MISMATCH')
       }
       return ids.length>0
-    })
+    // The step in hand, or in comparison, not made, with a sending open: its name is absent only by two readings too.
+    })&&(hand===undefined||at(hand).ids.length>0||bench.settled(hand))
   })
   // What a step names and so builds on, looked at just before: the table of a column or a link, and with it every other of
   // ours, and the folder. Without its table a column or a link cannot even be looked for.
@@ -1261,7 +1286,7 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
   const {rows:tableRows}=await bench.find({kind:'table',name:'talon'})
   let numbered
   for(const {name} of ourTables) {
-    const pairs=[['name',name],['tableList',tableRows.find(x=>alike(x.LogicalName,name))]],columns=await bench.find({kind:'column',name:number,table:name})
+    const pairs=[['name',name],['tableList',tableRows.find(x=>alike(x.LogicalName,name))]],columns=await bench.find({kind:'column',name:number,table:name,n:name===its?last:undefined})
     if(name===its) numbered=columns.ids
     pairs.push(['columnList',columns.rows])
     for(const key of ['textColumns','longColumns','wholeColumns','dateColumns']) pairs.push([key,await whole(key,{logical:name})])
@@ -1301,11 +1326,8 @@ async function removeTables({store},bench) {
   need(!madeKinds(store).some(kind=>['role','flow','app'].includes(kind)),'REMOVAL_NOT_READY','A')
   await bench.signedIn(destination,admin)
   bench.register()
-  // Each thing on record under the name that is looked for is there, or absent. A slip is neither.
-  bench.rule(({n},seen)=>{
-    const {ids}=at(n),absent=bench.absent(ids,seen)
-    return ids.every(id=>seen.all.includes(id)||absent.includes(id))
-  })
+  // Everything of ours under the name that is looked for is there, or absent. A slip is neither.
+  bench.rule(deletable,({n})=>bench.settled(n))
   // D4542. More things under a name than can be ours, with a sending open: nobody can say which is ours, so none goes.
   const crowded=(n,seen)=>{
     if(at(n).open&&bench.strange(n,seen.ids)) throw halted('TARGET')
@@ -1322,10 +1344,10 @@ async function removeTables({store},bench) {
   // It waits as long for a second thing that a sending still open may bring under a name.
   const landing=Math.max(0,...bench.journal().stages.filter(x=>x.sentAt!==null&&(x.n>deletable.length||x.open)).map(x=>momentOf(x.sentAt)))
   while(Date.now()-landing<tableWait) await bench.rest()
-  // Each has its turn, in order. One that was absent then, and that a later list shows, landed late: its row is no longer
-  // marked removed, and it has its turn again before the next.
+  // Whose turn (design 5): the first in order that had none, or has a thing on record whose row is not marked removed, or a
+  // name that may still show something. So what lands late, and any list shows, has its turn before the next.
   const asked=new Set(),had=new Set(),turns=removalOrder.map(place=>deletable.find(x=>place===(x.kind==='table'?'table:'+x.name:x.kind)))
-  const next=()=>turns.find(({n})=>!had.has(n)||at(n).ids.some(id=>!bench.ledger().some(x=>alike(x.id,id)&&x.removed)))
+  const next=()=>turns.find(({n})=>!had.has(n)||at(n).ids.some(id=>!bench.ledger().some(x=>alike(x.id,id)&&x.removed))||!bench.empty(n))
   for(let step=next();step;step=next()) {
     const {n,kind}=step
     had.add(n)
@@ -1345,6 +1367,8 @@ async function removeTables({store},bench) {
         bench.strange(n,seen.ids)
         break
       }
+      // This very list may be the first to show what an earlier turn left: the turn is asked for anew before anything leaves.
+      if(next()!==step) break
       // Nothing is sent twice in one run, even if a list shows it again.
       if(asked.has(id)) throw halted('REMOVAL_INTERRUPTED')
       asked.add(id)
