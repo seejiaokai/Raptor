@@ -423,6 +423,11 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
       && !B.some(h => h.man === a.man && NEXT.get(h)!.has(a.ref) && on(h, d)) && !A.some(h => h.man === b.man && NEXT.get(b)!.has(h.ref) && on(h, d)))
     if (!days.length) continue
     if (m.M.movedIn(env).some(x => x.personId === a.man && days.includes(x.to))) continue
+    /* (a waiting bid brought by a Move onto the day an approved leave left in that same Move: the bid keeps its id, so nothing became it. Said by
+       two lines, the bid's own on the day it landed and the leave's on the day it left: with either missing it is asked as any other) */
+    const moved = (its: (r: ELogRow) => boolean) => mine.some(r => r.fld === 'moved' && there(r, a.man, days[0]!) && r.sub === a.man && its(r))
+    if (a.bid && !b.bid && B.some(h => h.ref === a.ref) && moved(r => !r.iid && r.itype === a.bid.code && r.date === a.run[0])
+      && moved(r => m.L.lineIds(r).some(i => m.M.inputRef(i) === b.ref || NEXT.get(b)!.has(m.M.inputRef(i))))) continue
     /* a clean start, nothing going on: a refused bid new leave or a new bid replaces (D4098), a bid an input is filed over
        (D3044), an absence of another kind filed over his leave */
     /* (the very same absence under another id, its words, days and hours as they were: a test world put back between two
