@@ -5,7 +5,7 @@
 - thinking=high
 - The app's date: Mon 13 July 2026, from 09:00, zone Etc/GMT-8, clock running
 - Browsers: Chrome for Testing 159.0.8154.112 (desktop, 1229 wide), WebKit 26.5 (phone, 402 wide)
-- Start 10:26, end 10:52 UTC, 25 Dec 2026
+- Start 10:26, end 10:50 UTC, 25 Dec 2026
 - Branch: claude/cloud-walk-595-release-5
 - Hunter needed no new sign-in: the demo already has him as an admin with one.
 
@@ -59,7 +59,7 @@ Hunter marks AL1 as seen. Saber withdraws it: Hunter reads 1, and marks it. Sabe
 | B14 | A swap, swapped back | PASS | 2; swapped back after seen 2; never seen, nothing. b14 |
 | B15 | A second plan made, changed, the first plan again | RECORD | 2 new on a day that is just as it was. b15 |
 | B16 | Two people's pending changes, then AL1 | PASS | 2 pending with the dot, the issued face a clock alone; after AL1 each reads the other's 1. b16 |
-| B17 | About 27 kinds of change, one by one | PASS | Each listed, but for the red box and "information only", which are not meant to be. b17 |
+| B17 | 25 kinds of change, one by one | PASS | Each listed, but for the red box and "information only", which are not meant to be. b17 |
 | B18 | Two unseen changes, the row then deleted by the other person | PASS | The deleter nothing, the others 1. No picture |
 | B19 | A day template put on Wednesday, undone | PASS | 1, then nothing. b19 |
 | B20 | Delete, Undo, Redo, Mark, Publish pressed again after a switch of page, then a reload | PASS | All kept and counted once. b20 |
