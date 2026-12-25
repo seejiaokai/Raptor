@@ -185,14 +185,14 @@ function other(r: Rnd, here: boolean, aim?: Aim | null): string {
 }
 
 export type Tally = Record<string, number>
-/** One story: a morning, his press, others' presses, his Undo, others' presses, his Redo. What is wrong with it, or null. `away`: he looks at 149 when he
- *  presses Undo and Redo. */
+/** One story: a morning, his press, others' presses, his Undo, others' presses, his Redo. What is wrong with it, or null. `away`: he presses
+ *  Undo and Redo with 149 picked first, where each waits for 142 and writes nothing (D2593), then on 142, where the step was made. */
 export function story(seed: number, tally: Tally, { who = 'saber' as Who, here = false, away = false, roads = true } = {}): Told {
   const r = rng(seed), told = [`seed ${seed}`, ...start(r, who, roads)], s0 = snap(), r0 = raw()
   let r1 = r0
   for (let i = 0; i < 12 && !differ(r0, r1).length; i++) { const w = tried(() => random(r, who === 'saber', { from: roads && i < 8 ? ROADS : EVERY })); r1 = raw(); if (differ(r0, r1).length) told.push(`HE: ${w}`) }
   const own = differ(r0, r1), s1 = snap()
-  if (!own.length || (away && own.some(k => k.startsWith('b:')))) return null
+  if (!own.length) return null
   const names = new Set(own.map(k => nameOf(r1.get(k) ?? r0.get(k)!)))
   const count = (k: string) => { tally[k] = (tally[k] ?? 0) + 1 }
   /* others press; what they wrote, and whose names it carried */
@@ -203,10 +203,15 @@ export function story(seed: number, tally: Tally, { who = 'saber' as Who, here =
   }
   const judge = (dir: 'Undo' | 'Redo', since: ReturnType<typeof between>, goal: Snap, goalRaw: Raw, then: Snap): { wrong: Told; went: boolean } => {
     const before = raw(), now = snap(), want = answer(own, since.touched, names, since.named, goal, then, now)
-    if (away) rawEnter('u149'); const res = (dir === 'Undo' ? globalUndo : globalRedo)() as any; if (away) rawEnter('u142')
+    const go = () => (dir === 'Undo' ? globalUndo : globalRedo)() as any
+    let there: any = null; if (away) { rawEnter('u149'); there = go(); rawEnter('u142') }
+    const still = text(raw()) === text(before), res = go()
+    /* (a Redo given up, another's press since having written the same record, is offered on neither) */
+    const gone = 'Nothing to redo.', waited = !there || (!there.ok && still && (String(there.reason).startsWith(`Pick 142 to ${dir.toLowerCase()} `) || (there.reason === gone && res.reason === gone)))
     const after = raw(), got = res.ok ? 'goes' : 'refused', went = !!res.ok
     count(`${dir} ${want}/${got}`)
     const tell = (w: string) => ({ wrong: `${w}\n   ${told.join(' | ')}\n   goal: ${show(goal)}\n   then: ${show(then)}\n   now: ${show(now)}\n   after: ${show(snap())}\n   says: ${res.ok ? 'done' : res.reason}`, went })
+    if (!waited) return tell(`${dir} with 149 picked did not wait for 142: ${there.ok ? 'done' : there.reason}`)
     if (!went && text(before) !== text(after)) return tell(`${dir} refused, and yet something changed`)
     if (!went && !String(res.reason ?? '').trim()) return tell(`${dir} refused without a word`)
     if (want !== 'unsure' && want !== got) return tell(`${dir} should be ${want}, was ${got}`)

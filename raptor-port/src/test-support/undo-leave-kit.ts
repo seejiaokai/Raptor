@@ -17,9 +17,14 @@ import { leaveInputsAt } from '../leavewar/sync'
 import { SESSION, setMe, setSession } from '../state/auth'
 import { me } from '../state/perms'
 import { writeInputs } from '../state/store'
-import { signInAs } from './msq-world'
+import { PID, signInAs } from './msq-world'
+import { rawEnter } from './raw-entry'
 
-export const R = 'bane', MON = '2026-07-20', TUE = '2026-07-21', SAT = '2026-07-18'
+/* whose rows they are: Ranger of 142, or Osprey of 149, told with 149 picked (state/undo-leave-other-war.test.ts) */
+export let R: string = PID.ranger
+let HIS: 'ranger' | 'osprey' = 'ranger'
+export const toldOf = (who: 'ranger' | 'osprey') => { HIS = who; R = PID[who] }
+export const MON = '2026-07-20', TUE = '2026-07-21', SAT = '2026-07-18'
 const SUN = '2026-07-19'
 const HOURS: Record<string, string> = { Dentist: '08:00-09:00', Bank: '10:00-11:00', Trip: '08:00-09:00', Flu: '08:00-09:00', Noon: '11:00-12:00', Shop: '14:00-15:00', Lunch: '10:00-14:00', School: '16:00-17:00' }
 const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3)
@@ -36,9 +41,9 @@ export const day = (d = MON) => [
   ...INPUTS.filter((x: any) => x.type === 'ATT C' && x.date === label(d) && x.people?.some((q: any) => q.p === R)).map((x: any) => `${x.remarks} medical`),
   ...bids(d).map(b => `${b.remarks} ${b.state} ${b.code}`),
 ].sort().join(', ')
-/** every record of his on the days a row touches, as kept (a list's order aside) */
+/** every record of his on the days a row touches, as kept (a list's order aside, and the order of a bid's own fields: a war loaded again reads them in its own) */
 export const kept = () => JSON.stringify([INPUTS.filter((x: any) => x.people?.some((q: any) => q.p === R)).map((x: any) => ({ ...x, ord: 0 })).sort((a: any, b: any) => (String(a.iid) < String(b.iid) ? -1 : 1)),
-  ['2026-07-17', SAT, SUN, MON, TUE].map(d => bids(d).map(b => ({ ...b, ord: 0 })).sort((a, b) => (a.id < b.id ? -1 : 1)))])
+  ['2026-07-17', SAT, SUN, MON, TUE].map(d => bids(d).map((b): any => Object.fromEntries(Object.entries({ ...b, ord: 0 }).sort(([x], [y]) => (x < y ? -1 : 1)))).sort((a, b) => (a.id < b.id ? -1 : 1)))])
 
 /* (each press at its own minute: a refusal made again is told from the first by its moment) */
 const later = () => vi.setSystemTime(new Date(Date.now() + 60_000))
@@ -76,8 +81,9 @@ export function press(words: string) {
 
 export let hunter: ReturnType<typeof deriveActor>, ranger: ReturnType<typeof deriveActor>
 export function morning(list: string) {
-  signInAs('hunter'); hunter = deriveActor(); signInAs('ranger'); ranger = deriveActor()   /* (asked first: a sign-in empties the Undo list) */
-  signInAs('saber'); openDates('2026-07-13', '2026-07-31')
+  signInAs('hunter'); hunter = deriveActor(); signInAs(HIS); ranger = deriveActor()   /* (asked first: a sign-in empties the Undo list) */
+  signInAs('saber'); if (HIS === 'osprey') rawEnter('u149')
+  openDates('2026-07-13', '2026-07-31')
   const names = list.split(' ').filter(Boolean)
   for (const w of names) {
     const n = w.replace(/\W/g, ''), [s, e] = span(HOURS[n]!)
@@ -100,7 +106,7 @@ export function since(words: string) {
     try { for (const w of list.split('; ')) press(w) } finally { setSession(was); setMe(here) }
     return
   }
-  const actor = who === 'Ranger' ? ranger : hunter
+  const actor = who === 'Hunter' ? hunter : ranger
   for (const w of list.split('; ')) {
     const n = w.split(' ')[1]!, decides = /^(refuse|wait|approve|cut)/.test(w), onBid = decides || /^(bid|kind)/.test(w) || !!bid(n)
     /* (his own device stamps a refusal: what arrives from elsewhere is not stamped again here, so the test writes his name) */
@@ -117,6 +123,7 @@ const NAMED: Record<string, string> = {
   'Hunter added Tue': 'Hunter added leave for Tue 21 Jul after your action — it can’t be undone now.',
   'Hunter changed': 'Hunter changed this after your action — it can’t be undone now.',
   'Ranger added': 'Ranger added leave for Mon 20 Jul after your action — it can’t be undone now.',
+  'Osprey added': 'Osprey added leave for Mon 20 Jul after your action — it can’t be undone now.',
   'Ranger added Tue': 'Ranger added leave for Tue 21 Jul after your action — it can’t be undone now.',
   'Ranger changed': 'Ranger changed this after your action — it can’t be undone now.',
   'medical, undo': 'Can’t undo that — Ranger’s ATT C now holds 20 Jul, and a bid can’t go over it.',
