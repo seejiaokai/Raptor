@@ -6006,9 +6006,12 @@ async function removeStudentNow(v) {
    way back to plan for. A course whose names are still being moved to ids (rosterHeld) is not touched until they are.
    ONCE, AT THE DELETE (the fresh code read of 17 Oct 26, its finding 1): a man who STAYS is marked so on his own entry in
    that course's lists (`goneKept`), and is never tested there again — a chart edited later (D474), a newly shipped event
-   or a grade put back must not take a finished man off his finished course on some later start. A course restored or
-   imported without the mark gets its own first test. And the course's "last graded" pointer is cleared when it names the
-   man who left (its finding 2), as the Students card's Remove does. */
+   or a grade put back must not take a finished man off his finished course on some later start. A course
+   imported without the mark gets its own first test, as the import ends (reloadFromStore). And the course's "last graded"
+   pointer is cleared when it names the man who left (its finding 2), as the Students card's Remove does.
+   A DELETED COURSE IS TESTED WITH THE REST ([C389-MSQ-FAULTS] R3-4, 26 Dec 26): it keeps its lists for its Restore (D128),
+   and, left out, it brought back a man deleted since, until the next start. Tested here and not at the Restore, so the
+   test is still made at the delete: a man who had finished it is on it when it comes back, whatever its charts gained. */
 export function leaveRunningCourses() {
   if (!ready || bootError || !getGonePeople().length) return Promise.resolve(0);
   return onChain(() => leaveRunningCoursesNow(new Set(getGonePeople())));
@@ -6019,7 +6022,7 @@ async function leaveRunningCoursesNow(gone) {
   /* the charts' definitions as stored — the boot runs this before any course is loaded (customDefs is the loaded course's) */
   const defs = sParse(await sGet(kSyls(null)), {}, 'object');
   const sylSource = n => (has(defs, n) && sylEntry(n)) ? defs[n] : (baseOf(n) ? SYLLABI[baseOf(n)] : null);
-  for (const ce of COURSES.slice()) {
+  for (const ce of [...COURSES, ...DELCOURSES]) {
     if (!isCourseEntry(ce)) continue; const c = ce.id;
     if (!(await sGet(kIdMig(c)))) continue;
     const here = n => c === course && n === curSylId();
@@ -7169,6 +7172,9 @@ async function reloadFromStore() {
   await loadFlex();
   const c = COURSES.some(x => isCourseEntry(x) && x.id === course) ? course : (COURSES[0] && COURSES[0].id);
   await loadCourse(c);
+  /* a file made before a man was deleted names him again: he leaves the courses still running for him here, as at a start
+     (D981) — after the chart on screen is loaded, whose list this reads */
+  await leaveRunningCourses();
   if (keepActive && roster.some(r => r.id === keepActive)) active = keepActive;
   if (keepCal) calView = keepCal;
   refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide();
