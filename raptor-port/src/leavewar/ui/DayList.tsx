@@ -19,6 +19,7 @@ import { creditGiver, type Half, type NoticeRec, type RequestRec } from '../engi
 import { ackReplacement, getState, canBidOn,ownPendingOnClosedDay, changeAbsenceById, clearRecordById, decideRequestById, defaultAwardHalf, editAward, movableRecords, oilOnDay, recordsAt, setRequestWords, type OilShown } from '../state/store'
 import { bidHeldWhy, docGet, openInputDocs, openRequestDocs, replacedCarry, rowDocIds } from '../sync'
 import { setLeaveRemarks } from '../../ui/inputedit'
+import { KeepWhole } from '../../ui/KeepWhole'
 import { EntryBox } from './BidBits'
 import { LEAVE_WORDS_REFUSED, LeaveWords, ReqWordsRows, type FlushRef } from './ReqWords'
 import { draftOf, patchOf, runEnd, type ReqDraft } from './reqdraft'
@@ -499,11 +500,11 @@ export function DayListSheet({
       {view.conflicts.length > 0 && (
         <div className="bidsheet-row">
           <span className="note warn" data-testid="daylist-clash">
-            {own && liveBids.length > 0
+            <KeepWhole text={own && liveBids.length > 0
               ? `Your ${liveBids.join(' and ')} ${liveBids.length > 1 ? 'bids are' : 'bid is'} still live — something else on this day covers the same time, so an admin has to decide between them. Nothing has been thrown out.`
               : own
                 ? 'Two things on this day cover the same time. An admin has to decide between them — nothing has been thrown out.'
-                : 'Two of these can’t both stand on the same time — an admin needs to change one.'}
+                : 'Two of these can’t both stand on the same time — an admin needs to change one.'} />
           </span>
         </div>
       )}
@@ -591,7 +592,7 @@ export function DayListSheet({
       })}
       {msg && (
         <div className="bidsheet-row">
-          <span className="note warn" data-testid="daylist-msg">{msg}</span>
+          <span className="note warn" data-testid="daylist-msg"><KeepWhole text={msg} /></span>
         </div>
       )}
     </Sheet>

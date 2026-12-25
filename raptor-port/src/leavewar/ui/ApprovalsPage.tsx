@@ -36,6 +36,7 @@ import { openApprovals } from '../../state/apprseen'
 import { onCommit, type CommitEnvelope } from '../../command'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
+import { KeepWhole } from '../../ui/KeepWhole'
 import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
 import { ringCell, verticallyInView } from './cellring'
 import { RangePicker, type Range } from './RangePicker'
@@ -613,7 +614,7 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   const dates = (
     <span className="appr-dates">
       <button type="button" className="appr-dlink" data-testid="appr-dates" onClick={() => onDates(r)}>{datesWords(l.code, l.from, l.to, phone)} ›</button>
-      {r.msg && <span className="appr-why" role="status" data-testid="appr-why">{aloneWhy(r.msg)}</span>}
+      {r.msg && <span className="appr-why" role="status" data-testid="appr-why"><KeepWhole text={aloneWhy(r.msg)} /></span>}
     </span>
   )
   /* every figure reads from the left (his D1438): no right-aligned column — the list's old right-align class, `r`, was also the

@@ -50,6 +50,7 @@ import { HOOKS } from '../../engine/hooks'
 import { changedBoxes } from './sheetcount'
 import { DateBox } from '../../ui/DateBox'
 import { AskCard } from '../../ui/AskCard'
+import { KeepWhole } from '../../ui/KeepWhole'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
 import { useCloseOnCellClick } from './gridclick'
 import { useFootNoteGuard } from './gridguard'
@@ -727,7 +728,7 @@ export function SelectSheet({
           the one-day sheet — what is already there first (Decide, then Selected: Move · Delete), then placing new leave
           (How much, Which leave) — and the same two buttons for Move and Delete (SheetActions.tsx). The drag IS this
           sheet's selection, so it has no How many (the one-day sheet's, D335). */}
-      {note && noteAt === 'sel' && <div className="bidsheet-row"><span className="note warn" data-testid="sel-note">{note}</span></div>}
+      {note && noteAt === 'sel' && <div className="bidsheet-row"><span className="note warn" data-testid="sel-note"><KeepWhole text={note} /></span></div>}
       {blockedRow('acts')}
       {(decideHere || hasBids || canDelete) && (
         <div className="bidsheet-row bp-acts" data-testid="sel-actions" role="group" aria-label="Actions">
@@ -761,7 +762,7 @@ export function SelectSheet({
           {/* the note's line, directly above the Duration row (D4185) — no room kept for it, no `aria-live` (D3071) */}
           {topLine && (
             <div className="bidsheet-row bp-refnote" data-testid="sel-refnote-row">
-              <span className="note warn" data-testid={pressLine ? 'sel-note' : 'sel-refused-note'}>{topLine}</span>
+              <span className="note warn" data-testid={pressLine ? 'sel-note' : 'sel-refused-note'}><KeepWhole text={topLine} /></span>
             </div>
           )}
           <div className="bidsheet-row bp-dur" role="group" aria-label="Duration" ref={durRow}>
@@ -786,7 +787,7 @@ export function SelectSheet({
                 clicked to not move?"). The window stands on the foot of the screen and grows upward (bidpicker.css), so
                 whatever appears lifts all that is above it and nothing below it: under the buttons, the below-zero ask
                 raised them by its own height and the second tap it asks for missed (e2e/leavewar.spec.ts, "stays put"). */}
-            {note && noteAt === 'leave' && <span className="note warn" data-testid="sel-note">{note}</span>}
+            {note && noteAt === 'leave' && <span className="note warn" data-testid="sel-note"><KeepWhole text={note} /></span>}
             <LeaveButtons portion={portion} onPick={fill} filled={approving} testPrefix="sel"
               figure={wouldLeave && nPeople === 1 ? code => { const r = wouldLeave(sel.people[0]!, sel.cells.map(c => c.date), code); return r ? (r.notTyped ? 'nt' : r.after) : null } : undefined} />
           </div>
@@ -909,7 +910,7 @@ export function SelectSheet({
         </div>
       )}
 
-      {footNote && <div className="bidsheet-row"><span className="note warn" data-testid="sel-note">{footNote}</span></div>}
+      {footNote && <div className="bidsheet-row"><span className="note warn" data-testid="sel-note"><KeepWhole text={footNote} /></span></div>}
     </Sheet>
   )
 }

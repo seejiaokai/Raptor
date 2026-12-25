@@ -2082,6 +2082,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   come and is pressed as ever: Undo twice takes back two steps, Undo then Redo does both (`gridguard.ts eatSecondTap`, `undo-twice.test.tsx`).
   The drag window's note at its foot moves every button when it comes, goes or changes, so the same holds there: "Refuse" or "Approve" twice
   places no leave; the same leave tapped twice still goes ahead (`gridguard.ts useFootNoteGuard`, `dragwindow-double-tap.test.tsx`).
+- **A date, a leave and its half, and hours never part at a line's end** in the bid windows' amber and grey lines, Approvals' red words and
+  "Changes": "24 Jul", "LL (AM)", "10:00–11:00". One component draws them (`ui/KeepWhole.tsx`); the words keep ordinary spaces, so a copy or a
+  search is as before. In Approvals' column at 360 hours may still part, where the column is narrower than they are. `keep-whole.test.tsx`.
 - **The layer (`ui/layers.ts`).** `STANDS` holds each thing's own number in the stylesheets. It keeps that number until something older stands at
   or above it, and then stands one higher, its shade with it; worked out from the list alone, never from what is in sight, and written on
   the box itself. Windows count up from 411. What is not in the list keeps its place over them all: the phone's slim Changes bar 437, a note with a

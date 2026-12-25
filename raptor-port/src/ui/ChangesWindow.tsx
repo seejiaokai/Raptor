@@ -24,6 +24,7 @@ import { useFloatWin, phoneLayout, useIsFront, openKey, BOARD_BAR } from './floa
 import { escRedraw, useEscWindow } from './sheetfocus'
 import { bringForward, pressForward } from './winorder'
 import { closeChanges } from './changesopen'
+import { KeepWhole } from './KeepWhole'
 import { chgDrawn } from './windrawn'
 import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
@@ -69,10 +70,10 @@ function EntryChange({ e }: { e: Entry }) {
   return (
     <>
       {e.detail ? <span className="cw-det">{e.detail}</span> : null}
-      {e.text}
+      <KeepWhole text={e.text} />
       {/* a line with its own words AND a from → to (a warning hidden, [WARN-HIDE-KEPT]) keeps a gap between the two */}
       {e.text && (e.from || e.to) ? ' ' : null}
-      {e.from || e.to ? <>{e.from ? <s>{e.from}</s> : null}{e.from && e.to ? ' → ' : ''}{e.to ? <b>{e.to}</b> : null}</> : null}
+      {e.from || e.to ? <>{e.from ? <s><KeepWhole text={e.from} /></s> : null}{e.from && e.to ? ' → ' : ''}{e.to ? <b><KeepWhole text={e.to} /></b> : null}</> : null}
     </>
   )
 }

@@ -959,7 +959,7 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
       fireEvent.click(screen.getByTestId(`dl-approve-${id}`))
       /* the tense follows the app's clock, fixed by T() at 15 Jul 26 08:00: the 9 Feb posting has run, so the past tense,
          exactly (the second fix read, 18 Nov 26 — a pattern taking either tense checked neither) */
-      expect(screen.getByText('He posted out on 9 Feb: refuse or delete it')).toBeTruthy()
+      expect(screen.getByTestId('daylist-msg').textContent).toBe('He posted out on 9 Feb: refuse or delete it')
       expect(screen.queryByText(/something else is on that time/)).toBeNull()
       expect(reqs('bane', TUE)[0]!.state).toBe('pending')
     } finally { setMemberTodayForTests(null) }
@@ -988,7 +988,7 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
         fireEvent.click(screen.getByTestId('bid-LL'))
         fireEvent.click(screen.getByTestId('bid-LL'))          // his balance goes below zero: the same leave again goes ahead
         expect(reqs('bane', THU).map(r => r.state)).toEqual(['pending'])
-        expect(screen.getByText(/kept pending — He posted out on 11 Feb: refuse or delete it/)).toBeTruthy()
+        expect(screen.getByTestId('span-note').textContent).toMatch(/kept pending — He posted out on 11 Feb: refuse or delete it/)
         expect(screen.queryByText(/a locked week, or leave or a medical already there/)).toBeNull()
       } finally { setAbsenceDoor(door) }
     })

@@ -292,6 +292,8 @@ img,a{-webkit-user-drag:none;user-drag:none}
 .navbadge{display:inline-block;min-width:16px;height:16px;padding:0 4px;margin-left:6px;border-radius:8px;
   background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:700;line-height:16px;
   text-align:center;vertical-align:1px;box-sizing:border-box}
+/* a date, a leave and its half, and hours never part at a line's end (KeepWhole.tsx) */
+.keep-whole{white-space:nowrap}
 /* the drawer's Account line — who is signed in (D166 (3)) */
 .drawer-acct{margin:0 0 8px;font-size:12.5px;color:var(--ink-3)}
 .drawer-acct b{color:var(--ink);font-weight:600}

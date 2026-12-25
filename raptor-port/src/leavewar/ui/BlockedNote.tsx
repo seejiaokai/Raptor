@@ -1,3 +1,4 @@
+import { KeepWhole } from '../../ui/KeepWhole'
 import { blockedParts } from '../../ui/toast'
 
 export function BlockedNote({ text, testid }: { text: string; testid: string }) {
@@ -5,7 +6,7 @@ export function BlockedNote({ text, testid }: { text: string; testid: string }) 
   return (
     <span className="bp-err bp-blocked in-sheet" data-testid={testid}>
       <span className="bk-sign" aria-hidden="true" />
-      <span className="bk-words"><b>{lead}</b>{rest && <span className="bk-rest"> {rest}</span>}</span>
+      <span className="bk-words"><b><KeepWhole text={lead} /></b>{rest && <span className="bk-rest"> <KeepWhole text={rest} /></span>}</span>
     </span>
   )
 }
@@ -13,6 +14,6 @@ export function BlockedNote({ text, testid }: { text: string; testid: string }) 
  *  in the actions' grid. */
 export function SaidNote({ text, testid, wide = false }: { text: string; testid: string; wide?: boolean }) {
   const line = text.startsWith('Blocked:') ? <BlockedNote text={text} testid={testid} />
-    : <span className={'note warn' + (wide ? ' bp-wide' : '')} data-testid={testid}>{text}</span>
+    : <span className={'note warn' + (wide ? ' bp-wide' : '')} data-testid={testid}><KeepWhole text={text} /></span>
   return wide && text.startsWith('Blocked:') ? <div className="bp-wide">{line}</div> : line
 }

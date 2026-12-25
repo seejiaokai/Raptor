@@ -2,7 +2,7 @@
 /* "REFUSE" OR "APPROVE" PRESSED TWICE IN THE DRAG WINDOW (the fit walk of 25 Dec 26, on a phone). A note came at the window's foot and lifted every
    button, so the second tap fell on "OL" and leave was placed and approved for both men on the empty day beside the one he was deciding. A note
    there that comes, goes or changes its length moves the buttons, so what it brings under the finger takes nothing from the same double tap. */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { notify, writeInputs } from '../../state/store'
@@ -21,12 +21,12 @@ const find = (pid: string, name: string) => leaveInputsAt(pid, FRI).find(r => St
 const thu = () => MEN.map(pid => [leaveInputsAt(pid, THU).map(r => String(r.code ?? r.type)).length, recordsAt(pid, THU).length])
 const EMPTY = [[0, 0], [0, 0]]
 /* a press as a browser sends it, all at one spot unless told */
-const tap = (id: string, kind = 'mouse', y = 700) => {
-  const at = el(id), ev = { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind, isPrimary: true, button: 0, clientX: 300, clientY: y }
+const tap = (id: string, kind = 'mouse', y = 700, x = 300) => {
+  const at = el(id), ev = { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind, isPrimary: true, button: 0, clientX: x, clientY: y }
   document.elementFromPoint = () => at
   act(() => { at.dispatchEvent(new PointerEvent('pointerdown', ev)) })
   act(() => { at.dispatchEvent(new PointerEvent('pointerup', ev)) })
-  act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: 300, clientY: y })) })
+  act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: x, clientY: y })) })
 }
 /* Ranger and Piston each hold 8 to 9 and 10 to 11 on the Friday, the Thursday empty, and both days of both are dragged */
 function dragged(state?: 'pending', noCl = false) {
@@ -45,7 +45,7 @@ function dragged(state?: 'pending', noCl = false) {
   act(() => { a.dispatchEvent(new PointerEvent('pointerdown', { ...at, bubbles: true })) })
   act(() => { window.dispatchEvent(new PointerEvent('pointermove', { ...at, clientX: 40 })) })
   act(() => { window.dispatchEvent(new PointerEvent('pointerup', { ...at, clientX: 40 })) })
-  fireEvent.click(b)
+  act(() => { b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: 5, clientY: 5 })) })
   expect(el('sel-who').textContent).toMatch(/Ranger.*Piston|Piston.*Ranger|2 people/)
   expect(thu()).toEqual(EMPTY)
 }
@@ -77,6 +77,10 @@ describe('a second tap at the same spot, a leave button come under it', () => {
 })
 
 describe('what he means is pressed', () => {
+  it('the first press in the window the drag opened, at once and where the drag began', () => {
+    dragged(); tap('sel-refuse', 'mouse', 5, 5)
+    expect(note()).toContain('delete the refused LL (AM)')
+  })
   it('the same spot after the half second', async () => {
     dragged(); tap('sel-refuse'); await wait(700); tap('sel-OL')
     expect(thu()).not.toEqual(EMPTY)
