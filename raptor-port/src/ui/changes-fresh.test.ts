@@ -3,7 +3,7 @@
    running app — the rest, through the app's own doors, are in draft-count-fresh.test.tsx).
    His rulings: D3466 (a change you had seen, put back by someone else: "1 new"; never seen in between: nothing; put back
    by yourself: nothing), D3462, D3461, D170, D118 (a move one, put back nothing), D113 (a replacement in one seat is
-   one), D109 (a move is one, a swap two), D3954 (your own change put back by someone else: "1 new"), D4568 (a place
+   one), D109 (a move is one, a swap two), D3954 (your own change put back by someone else: "1 new"), D4569 (a place
    someone changed that you then set yourself is not new; the place their change left still counts), D3956 (one changed
    input counts once, as "N pending" does), D4192 (no sign-off counts), D4296 (publishing adds nothing), D4292 and D4202
    (someone else taking back the issue you last marked seen or issued yourself is "1 new" while it stands). The window
@@ -126,7 +126,7 @@ describe('the design\'s cases — a move, its put-back, Undo and Redo (D3466, D3
   })
 })
 
-describe('your own changes (D3954, D4568 — the design\'s Q1, Q2, the walk\'s F17)', () => {
+describe('your own changes (D3954, D4569 — the design\'s Q1, Q2, the walk\'s F17)', () => {
   it('D3954: Saber puts Blade on MASS BRIEF; Hex takes him off again: 1 new — the day is not as Saber left it', () => {
     put(mine({ ...BRIEF, from: '—', to: 'blade' }))
     expect(fresh(), 'his own change is never new to him').toBe(0)
@@ -137,7 +137,7 @@ describe('your own changes (D3954, D4568 — the design\'s Q1, Q2, the walk\'s F
     put(mine({ key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start', from: '06:00', to: '06:15' }), row({ key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start', from: '06:15', to: '06:30' }))
     expect(fresh()).toBe(1)
   })
-  it('D4568: Hex moves Tally SODB → MASS BRIEF (unseen); Saber puts Viper there: MASS BRIEF is not new, SODB still counts 1', () => {
+  it('D4569: Hex moves Tally SODB → MASS BRIEF (unseen); Saber puts Viper there: MASS BRIEF is not new, SODB still counts 1', () => {
     put(row({ ...SODB, from: 'tally', to: '—', step: 'p.s1' }), row({ ...BRIEF, from: '—', to: 'tally', step: 'p.s1' }))
     expect(fresh(), 'the move, unseen').toBe(1)
     put(mine({ ...BRIEF, from: 'tally', to: 'viper', step: 'p.s2' }))

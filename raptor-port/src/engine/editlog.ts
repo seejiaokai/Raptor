@@ -92,7 +92,7 @@ export type ELogRow = {
   step?: string       // the step (one person's command, as Undo knows it) whose line this is — elogStepId, given as the line is kept
   rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
   steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)
-  /* THE PLACE OF A LINE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954, D3956, D4568; the design
+  /* THE PLACE OF A LINE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954, D3956, D4569; the design
      docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). A day's "N new" compares, place by place, what
      you last knew with what stands now (ui/changesmodel.ts); a line with a `key` names its place, a line without one — a row
      added or removed, a cancel, an input's own change, a warning hidden — had none, so its put-back could never net to

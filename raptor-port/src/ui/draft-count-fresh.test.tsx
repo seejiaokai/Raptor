@@ -5,7 +5,7 @@
    changes-fresh.test.ts; here the lines are the ones the app itself writes — a drag's drop, the board's buttons, an
    input's save, a sign-off, Publish day — with "Mark all as seen" as the window presses it (state/changes.ts markSeen),
    and the count is read where a person reads it: the day's heading and the ⓘ Day details panel.
-   His rulings: D3466, D3462, D3461, D170, D118 (the count); D3954, D4568, D3956 (round 4's N1–N3); D4192 (no sign-off
+   His rulings: D3466, D3462, D3461, D170, D118 (the count); D3954, D4569, D3956 (round 4's N1–N3); D4192 (no sign-off
    counts), D4296 (publishing adds nothing), D4292 with D4202 (a withdrawal that stands); D3960 (the panel shows "N new" when something is new to you, otherwise no count, as on the heading); D3501, D3958 (every line of
    the window stays, and its own numbers are not changed). */
 import { describe, it, expect, beforeEach } from 'vitest'
@@ -132,7 +132,7 @@ describe('seen, then put back by someone else (D3466); never seen (D3462); put b
   })
 })
 
-describe('your own changes (D3954, D4568)', () => {
+describe('your own changes (D3954, D4569)', () => {
   it('D3954: Saber puts a man on a row; Hunter takes him somewhere else: "1 new" — the day is not as Saber left it', () => {
     as('saber')
     const [x, y] = freeRows()
@@ -143,7 +143,7 @@ describe('your own changes (D3954, D4568)', () => {
     as('saber')
     expect(fresh()).toBe(1)
   })
-  it('D4568: Hunter moves a man X → Y (unseen); Saber moves him on himself, Y → Z: Y and Z are not new and wear no tag; X, which he left, still counts 1', () => {
+  it('D4569: Hunter moves a man X → Y (unseen); Saber moves him on himself, Y → Z: Y and Z are not new and wear no tag; X, which he left, still counts 1', () => {
     as('saber')
     const [x, y, z] = freeRows()
     fromCrewList(PID.ranger, x!)

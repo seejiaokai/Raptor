@@ -552,7 +552,7 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    · a change you had seen, put back by someone else, by Undo or by hand, is "1 new", and so is your own change put back or
      changed further; a change and its put-back you never saw, or a put-back you make yourself, is nothing (D3466, D3462,
      D3461, D3954); a place someone changed that you then set yourself is settled, and wears no tag; the place their change
-     left still counts (D4568);
+     left still counts (D4569);
    · one changed input counts once (D3956);
    · NO SIGN-OFF COUNTS (D4192): signed, cleared by hand or by a change to the schedule, signed again by another;
    · PUBLISHING ADDS NOTHING (D4296): the Original or an amendment, whoever puts it out, nor its Undo and Redo;
@@ -940,7 +940,7 @@ function freshOf(isNew: IsNew): Fresh {
   const counted = np.filter(x => !x.coveredByRow)
   const byDay: Record<string, number> = {}
   for (const d of wk) byDay[d] = unitsOf(counted.filter(x => placeOn(x, d))) + (taken.has(d) ? 1 : 0)
-  // A11, A26 (D172, D4568): the tag follows the new person onto the actual cell on today's row.
+  // A11, A26 (D172, D4569): the tag follows the new person onto the actual cell on today's row.
   const og: Fresh['og'] = new Map()
   for (const { p, to, from } of np) {
     const date = p.date
@@ -1075,7 +1075,7 @@ export const weekRows = () => elogWeekRows(CURWEEK)
    row had been, on whoever slid in (Fable's scenario design, P1). And a LOOK at a version or a saved plan wears none —
    a preview reads a document, not your news (P4). */
 /* (since the count's rebuild, [DRAFT-COUNT-HANDOVER] step (2): the places are the new-to-you memo's own — a cell that
-   holds a man now and differs from what you last knew, so a place you have since set yourself wears no tag, D4568 — and
+   holds a man now and differs from what you last knew, so a place you have since set yourself wears no tag, D4569 — and
    whether its day is published is asked as the puck is drawn (a published day wears no tag — Fable's final read, F8),
    never frozen into the set) */
 /* (kept by a check of its own, a handful of plain compares: this is asked for every puck drawn — alAttr, the hot paint

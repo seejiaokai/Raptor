@@ -284,7 +284,7 @@ describe('D2 D4192 — no signature counts, whatever emptied or restored its box
   })
 })
 
-describe('D3 D4568 — a known save keeps the input on that day in your history', () => {
+describe('D3 D4569 — a known save keeps the input on that day in your history', () => {
   it('editing the same remark again on Tuesday keeps the known Thursday removal', async () => {
     await file('hunter')
     as('saber')
@@ -359,7 +359,7 @@ describe('D3 D4568 — a known save keeps the input on that day in your history'
   }
 })
 
-describe('D4 D4568 — the day of your own edit is known', () => {
+describe('D4 D4569 — the day of your own edit is known', () => {
   const week = () => [0, 1, 2, 3, 4, 5, 6].map(d => chgDayNew(d))
 
   it('Hunter moves Thursday to Tuesday (unseen); Saber writes a remark on it on Tuesday', async () => {
