@@ -54,6 +54,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - **Now (D994, 18 Oct 26):** the small fixes that need no answer or look from him, batched by area with one check each.
   The scheduling pages on a phone are done (pull request 533); the next area is next. The questions the backlog keeps
   for him wait until he says so.
+- **First of all (his order, D4568, 25 Dec 26): [ASK-GATE]** — a checker, so that nothing he has settled and nothing that cannot happen reaches him again.
 - **The old "Next, in order — sized 5 Nov 26" block (nights 1–3, the pictures round, the rules diet, the batch live 14 Nov 26):** done; moved whole to `OUTSTANDING-ARCHIVE.md` on 4 Dec 26 (chat 264); the diet's three offers now in [START-CONTEXT-AUDIT].
 - **Then (D495, D585; his order D2086, 16 Nov 26, changed 17 Nov 26 by D2186, D2187):** the multi-squadron and detachment
   BUILD now, in batches, each batch's agreed design and mock-up shown to him before it starts ([MULTI-SQN-DESIGN]; D2187, D2188);
@@ -424,6 +425,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [ASK-GATE] A checker: nothing he has settled, and nothing that cannot happen, reaches him again (filed 25 Dec 26, chat 593) — OPEN, his order, first
+**What:** his D4568. Seven misses of one afternoon got past rules that were already written and loaded, so it is a check that refuses, not another rule. His words, the seven misses as its own test cases, why the rules failed and a starting idea: `raptor-port/docs/superpowers/briefs/2026-12-25-ask-gate-brief.md`.
+**Next:** a fresh Fable designs it, Opus builds it, two fresh readers read it blind; on its own branch from `main`; hooks and guides wait for his "merge live". He is asked nothing on the way, but for his yes that it replaces the by-hand step (D4235).
 
 ### [LOAD-CUT-INPUT-PLACE] "Load onto working copy" moves a cut-out person from Unavailable to the Ground Programme (found 24 Dec 26, chat 569, two of the sign-off fix's code reads) — OPEN
 **What:** a one-day course for four, published under Unavailable; Hex's remark is changed on Hex's own row (1 pending); the Original is loaded onto the working copy. The other three stay under Unavailable, Hex's part lands on the Ground Programme with a new row, and the day reads 2 pending instead of going back. The same for an Attach, an Other that goes to Unavailable and a meeting put there; an overseas duty and a leave are not touched. The names clear, so nothing goes out unsigned. Against D98. **Seen:** in tests, by two blind readers apart, on `main`'s code too: `D:/raptor-work/569/readers/read-seat1.md` finding 1 (its failing test `zz-seat1-findings.test.ts` beside it) and `read-seat2.md` F2; never on screen. **Wider, same cause:** a course filed for one man after the day went out moves the same way (D1372). **Cause:** `raptor-port/src/engine/publish.ts filingRestorePlan` looks the part up by its own new id, finds none in the version and files it afresh. **To do:** `engine/inputs.ts frozenInputMatch` also says which input each part came from; `filingRestorePlan` then uses that input's place in the version, and leaves alone a kind that stands under Unavailable by itself when the version never held it; both callers (`drafts.ts loadVersionToWorkingCopy`, `dayDiscardCount`) hand it the version's inputs, so the "Discard N edits" count follows. The steps and the files to run again are in finding 1. Published record: high risk.
