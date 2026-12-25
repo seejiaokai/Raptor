@@ -1,0 +1,1035 @@
+== probe · w10-lib v1 · 2026-12-25T04:05:35.583Z
+chrome 159.0.8154.112
+== probe2D · w10-lib v1 · 2026-12-25T04:05:59.082Z
+== probe2T · w10-lib v1 · 2026-12-25T04:05:59.083Z
+== probe2P · w10-lib v1 · 2026-12-25T04:05:59.088Z
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+webkit 26.5
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip ["Bidding closed"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  chip now ["Open 15 Jul – 31 Jul"]
+  Blade 8 Jul LL
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+== W10-1a-P · w10-lib v1 · 2026-12-25T04:07:29.313Z
+== W10-1a-D · w10-lib v1 · 2026-12-25T04:07:29.328Z
+chrome 159.0.8154.112
+webkit 26.5
+  chip ["Bidding closed"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip ["Bidding closed"]
+  Blade 8 Jul LL
+  chip now ["Open 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  list row ["Hunter, Ranger, Saber21 Jul 06:00–18:00MeetingLATEfirst meetingBy Sabernow"]
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  picked: ["5 picked"] ["Blade","Hunter","Ranger","Saber","Hex"]
+  list row ["LATE06:00–18:00Hunter, Ranger, SaberMeetingfirst meetingBy Saber"]
+-- below · x | before: rmk 1117.6-1151.6 foot 790 list 0/768 page 0 win 1090,96 hit off/off "typed"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 730.6-764.6 foot 790 list 387/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typed" | keys INPUT#inpEditRmk[Remarks]@5 "typed" | card gone | win moved 0,0 | list moved 387 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 25.4 | letter -> "typedz"
+  picked: ["5 picked"] ["Blade","Hunter","Ranger","Saber","Hex"]
+-- below · esc | before: rmk 1117.6-1151.6 foot 790 list 0/768 page 0 win 1090,96 hit off/off "typedz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 730.6-764.6 foot 790 list 387/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedz" | keys INPUT#inpEditRmk[Remarks]@6 "typedz" | card gone | win moved 0,0 | list moved 387 page 0
+-- below · x | before: rmk 1325-1359 foot 811 list 0/955 page 0 win 12,12 hit off/off "typed"
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 25.4 | letter -> "typedzz"
+-- below · x+beside | before: rmk 1117.6-1151.6 foot 790 list 0/768 page 0 win 1090,96 hit off/off "typedzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typed" | keys INPUT#inpEditRmk[Remarks]@5 "typed" | card gone | win moved 0,0 | list moved 572 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 24.0 | letter -> "typedz"
+  after: rmk 730.6-764.6 foot 790 list 387/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzz" | keys INPUT#inpEditRmk[Remarks]@7 "typedzz" | card gone | win moved 0,0 | list moved 387 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 25.4 | letter -> "typedzzz"
+-- below · esc | before: rmk 1325-1359 foot 811 list 0/955 page 0 win 12,12 hit off/off "typedz"
+-- below · x+esc | before: rmk 1117.6-1151.6 foot 790 list 0/768 page 0 win 1090,96 hit off/off "typedzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedz" | keys INPUT#inpEditRmk[Remarks]@6 "typedz" | card gone | win moved 0,0 | list moved 572 page 0
+  after: rmk 730.6-764.6 foot 790 list 387/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzz" | keys INPUT#inpEditRmk[Remarks]@8 "typedzzz" | card gone | win moved 0,0 | list moved 387 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 24.0 | letter -> "typedzz"
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 25.4 | letter -> "typedzzzz"
+-- half · x | before: rmk 772.6-806.6 foot 790 list 345/768 page 0 win 1090,96 hit airpop-foot/airpop-foot "typedzzzz"
+-- below · x+beside | before: rmk 1325-1359 foot 811 list 0/955 page 0 win 12,12 hit off/off "typedzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 730.6-764.6 foot 790 list 387/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzz" | keys INPUT#inpEditRmk[Remarks]@9 "typedzzzz" | card gone | win moved 0,0 | list moved 42 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 25.4 | letter -> "typedzzzzz"
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzz" | keys INPUT#inpEditRmk[Remarks]@7 "typedzz" | card gone | win moved 0,0 | list moved 572 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 24.0 | letter -> "typedzzz"
+-- half · esc | before: rmk 773.6-807.6 foot 790 list 344/768 page 0 win 1090,96 hit airpop-foot/airpop-foot "typedzzzzz"
+-- below · x+esc | before: rmk 1325-1359 foot 811 list 0/955 page 0 win 12,12 hit off/off "typedzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 730.6-764.6 foot 790 list 387/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzz" | keys INPUT#inpEditRmk[Remarks]@10 "typedzzzzz" | card gone | win moved 0,0 | list moved 43 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 25.4 | letter -> "typedzzzzzz"
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzz" | keys INPUT#inpEditRmk[Remarks]@8 "typedzzz" | card gone | win moved 0,0 | list moved 572 page 0
+-- half · x+beside | before: rmk 772.6-806.6 foot 790 list 345/768 page 0 win 1090,96 hit airpop-foot/airpop-foot "typedzzzzzz"
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 24.0 | letter -> "typedzzzz"
+-- half · x | before: rmk 794-828 foot 811 list 531/955 page 0 win 12,12 hit airpop-foot/airpop-foot "typedzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 730.6-764.6 foot 790 list 387/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzz" | keys INPUT#inpEditRmk[Remarks]@11 "typedzzzzzz" | card gone | win moved 0,0 | list moved 42 page 0
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 25.4 | letter -> "typedzzzzzzz"
+-- half · x+esc | before: rmk 773.6-807.6 foot 790 list 344/768 page 0 win 1090,96 hit airpop-foot/airpop-foot "typedzzzzzzz"
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzz" | keys INPUT#inpEditRmk[Remarks]@9 "typedzzzz" | card gone | win moved 0,0 | list moved 41 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 24.0 | letter -> "typedzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+-- half · esc | before: rmk 794-828 foot 811 list 531/955 page 0 win 12,12 hit airpop-foot/airpop-foot "typedzzzzz"
+  after: rmk 730.6-764.6 foot 790 list 387/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@12 "typedzzzzzzz" | card gone | win moved 0,0 | list moved 43 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 25.4 | letter -> "typedzzzzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+-- sight · x | before: rmk 448.6-482.6 foot 790 list 669/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzzz"
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzz" | keys INPUT#inpEditRmk[Remarks]@10 "typedzzzzz" | card gone | win moved 0,0 | list moved 41 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 24.0 | letter -> "typedzzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+-- half · x+beside | before: rmk 794-828 foot 811 list 531/955 page 0 win 12,12 hit airpop-foot/airpop-foot "typedzzzzzz"
+  after: rmk 448.6-482.6 foot 790 list 669/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@13 "typedzzzzzzzz" | card gone | win moved 0,0 | list moved 0 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 307.4 | letter -> "typedzzzzzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+-- sight · esc | before: rmk 448.6-482.6 foot 790 list 669/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzzzz"
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzz" | keys INPUT#inpEditRmk[Remarks]@11 "typedzzzzzz" | card gone | win moved 0,0 | list moved 41 page 0
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 24.0 | letter -> "typedzzzzzzz"
+  after: rmk 448.6-482.6 foot 790 list 669/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@14 "typedzzzzzzzzz" | card gone | win moved 0,0 | list moved 0 page 0
+-- half · x+esc | before: rmk 794-828 foot 811 list 531/955 page 0 win 12,12 hit airpop-foot/airpop-foot "typedzzzzzzz"
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 307.4 | letter -> "typedzzzzzzzzzz"
+-- sight · x+beside | before: rmk 449.6-483.6 foot 790 list 668/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@12 "typedzzzzzzz" | card gone | win moved 0,0 | list moved 41 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 24.0 | letter -> "typedzzzzzzzz"
+  after: rmk 449.6-483.6 foot 790 list 668/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@15 "typedzzzzzzzzzz" | card gone | win moved 0,0 | list moved 0 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 306.4 | letter -> "typedzzzzzzzzzzz"
+-- sight · x | before: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzzz"
+-- sight · x+esc | before: rmk 448.6-482.6 foot 790 list 669/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":1216,"y":148,"w":300,"b":253.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@13 "typedzzzzzzzz" | card gone | win moved 0,0 | list moved 0 page 0
+  after: rmk 448.6-482.6 foot 790 list 669/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typedzzzzzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@16 "typedzzzzzzzzzzz" | card gone | win moved 0,0 | list moved 0 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 353.0 | letter -> "typedzzzzzzzzz"
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 307.4 | letter -> "typedzzzzzzzzzzzz"
+-- sight · esc | before: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after Discard: window false
+  after: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@14 "typedzzzzzzzzz" | card gone | win moved 0,0 | list moved 0 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 353.0 | letter -> "typedzzzzzzzzzz"
+-- sight · x+beside | before: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@15 "typedzzzzzzzzzz" | card gone | win moved 0,0 | list moved 0 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 353.0 | letter -> "typedzzzzzzzzzzz"
+-- sight · x+esc | before: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzzzzzz"
+  question: {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":76,"w":300,"b":189.8,"whole":true,"keys":"Keep editing"} list moved 0 page moved 0
+  after reload: "typed…" rows 0 · first meeting rows 1
+  errors []
+  after: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzzzzzzzzzz" | keys INPUT#inpEditRmk[Remarks]@16 "typedzzzzzzzzzzz" | card gone | win moved 0,0 | list moved 0 page 0
+  ok press meets the box {"middle":true,"foot":true,"head":true} clear above buttons by 353.0 | letter -> "typedzzzzzzzzzzzz"
+  after Discard: window false
+  after reload: "typed…" rows 0 · first meeting rows 1
+  errors []
+== probe3P · w10-lib v1 · 2026-12-25T04:09:09.473Z
+== probe3D · w10-lib v1 · 2026-12-25T04:09:09.484Z
+webkit 26.5
+chrome 159.0.8154.112
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  press: NOT ON TOP #burger {"x":14,"y":9,"w":32,"h":30,"cx":30,"cy":24,"top":false,"over":"win-bar","text":""}
+  press: NOT DRAWN #drawer [data-page="editsched"]
+  go: page is inputs not editsched
+  press: NOT DRAWN #page-editsched .wk-cal, #page-editsched .filt-cal
+  press: NOT DRAWN [data-testid="wcal-day-2026-07-22"]
+== W10-1b-D · w10-lib v1 · 2026-12-25T04:10:14.911Z
+== W10-1d-D · w10-lib v1 · 2026-12-25T04:10:14.931Z
+== W10-1b-P · w10-lib v1 · 2026-12-25T04:10:15.088Z
+== W10-1c-D · w10-lib v1 · 2026-12-25T04:10:15.098Z
+== W10-1d-P · w10-lib v1 · 2026-12-25T04:10:15.109Z
+== W10-1c-P · w10-lib v1 · 2026-12-25T04:10:15.122Z
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+webkit 26.5
+webkit 26.5
+webkit 26.5
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  its card on the schedule null
+  press: NOT DRAWN #eWeek [data-inpedit="null"]
+  pop-up {"cls":"airpop","parent":"","r":[0,0,0,0],"head":"✕DeleteCancelSave","btns":["Close","Delete","Cancel","Save"]}
+  press: NOT DRAWN #eWeek [data-inpedit="null"]
+  no Remarks box
+  press: NOT DRAWN #eWeek [data-inpedit="null"]
+  no Remarks box
+  picked: ["4 picked"] ["Blade","Hunter","Ranger","Hex"]
+  picked: ["4 picked"] ["Blade","Hunter","Ranger","Hex"]
+  its card on the schedule null
+  press: NOT DRAWN #eWeek [data-inpedit="null"]
+  window at {"x":770,"y":146,"w":430,"b":856}
+  pop-up {"cls":"airpop","parent":"","r":[0,0,0,0],"head":"✕DeleteCancelSave","btns":["Close","Delete","Cancel","Save"]}
+  press: NOT DRAWN #eWeek [data-inpedit="null"]
+  no Remarks box
+  press: NOT DRAWN #eWeek [data-inpedit="null"]
+  no Remarks box
+-- row · below | before: rmk 1167.6-1201.6 foot 806 list 0/802 page 0 win 770,146 hit off/off "typed"
+  picked: ["4 picked"] ["Blade","Hunter","Ranger","Hex"]
+  windows ["Tue 21 Jul z411 @1090,96 430x255","New input · Jul 21 FRONT z412 @1090,96 430x744"]
+-- below | before rmk 1117.6-1151.6 foot 790 list 0/768 page 0 win 1090,96 hit off/off "typed"
+  question: {"t":"This input has unsaved changes. Open Hunter +1’s input and lose them?Discard and openKeep editing","x":32,"y":515,"w":300,"b":620.8,"whole":true,"keys":"Keep editing"} list moved 0
+  the card is covered; the day's own strip in sight at null
+  NOT REACHABLE
+  after: rmk 746.6-780.6 foot 806 list 421/802 page 0 win 770,146 hit inpEditRmk/inpEditRmk "typed" | keys INPUT#inpEditRmk[Remarks]@5 "typed" | card gone | list moved 421 page 0
+-- sight | before rmk 448.6-482.6 foot 790 list 669/768 page 0 win 1090,96 hit inpEditRmk/inpEditRmk "typed"
+  window at {"x":12,"y":12,"w":378,"b":862}
+  ok the box meets the press true, letter -> "typedz", title ["New input · Jul 22"]
+  the card is covered; the day's own strip in sight at null
+  NOT REACHABLE
+-- row · below | before: rmk 1325-1359 foot 811 list 0/955 page 0 win 12,12 hit off/off "typed"
+  part in sight on the phone: {"x":9,"y":650.265625}
+-- row · sight | before: rmk 481.6-515.6 foot 806 list 686/802 page 0 win 770,146 hit inpEditRmk/inpEditRmk "typedz"
+  question: {"t":"This input has unsaved changes. Open Hunter +1’s input and lose them?Discard and openKeep editing","x":32,"y":515,"w":300,"b":620.8,"whole":true,"keys":"Keep editing"} list moved 0
+  picked: ["4 picked"] ["Blade","Hunter","Ranger","Hex"]
+  question: {"t":"This input has unsaved changes. Open Hunter +1’s input and lose them?Discard and openKeep editing","x":8,"y":708.7,"w":300,"b":822.5,"whole":true,"keys":"Keep editing"} list moved 0
+  after: rmk 481.6-515.6 foot 806 list 686/802 page 0 win 770,146 hit inpEditRmk/inpEditRmk "typedz" | keys INPUT#inpEditRmk[Remarks]@6 "typedz" | card gone | list moved 0 page 0
+  windows ["Tue 21 Jul z411 @0,8 402x854","New input · Jul 21 FRONT z412 @12,12 378x850"]
+  ok the box meets the press true, letter -> "typedzz", title ["New input · Jul 22"]
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typed" | keys INPUT#inpEditRmk[Remarks]@5 "typed" | card gone | list moved 572 page 0
+  ok the box meets the press true, letter -> "typedz", title ["New input · Jul 22"]
+-- below | before rmk 1325-1359 foot 811 list 0/955 page 0 win 12,12 hit off/off "typed"
+-- plus · below | before: rmk 1167.6-1201.6 foot 806 list 0/802 page 0 win 770,146 hit off/off "typedzz"
+  the card is covered; the day's own strip in sight at {"x":6,"y":14}
+-- row · sight | before: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedz"
+  part in sight on the phone: {"x":9,"y":650.265625}
+  question: {"t":"This input has unsaved changes. Open a new input and lose them?Discard and openKeep editing","x":1224,"y":174,"w":300,"b":279.8,"whole":true,"keys":"Keep editing"} list moved 0
+  question: {"t":"This input has unsaved changes. Open Hunter +1’s input and lose them?Discard and openKeep editing","x":8,"y":708.7,"w":300,"b":822.5,"whole":true,"keys":"Keep editing"} list moved 0
+  after: rmk 746.6-780.6 foot 806 list 421/802 page 0 win 770,146 hit inpEditRmk/inpEditRmk "typedzz" | keys INPUT#inpEditRmk[Remarks]@7 "typedzz" | card gone | list moved 421 page 0
+  question {"t":"This input has unsaved changes. Open Hunter +1’s input and lose them?Discard and openKeep editing","x":18,"y":240.1,"w":300,"b":353.9,"whole":true,"keys":"Keep editing"} ["Tue 21 Jul FRONT z412 @0,8 402x854","New input · Jul 21 z411 @12,12 378x850"]
+  ok the box meets the press true, letter -> "typedzzz", title ["New input · Jul 22"]
+  after: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedz" | keys INPUT#inpEditRmk[Remarks]@6 "typedz" | card gone | list moved 0 page 0
+-- plus · sight | before: rmk 481.6-515.6 foot 806 list 686/802 page 0 win 770,146 hit inpEditRmk/inpEditRmk "typedzzz"
+  ok the box meets the press true, letter -> "typedzz", title ["New input · Jul 22"]
+  after rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typed" | keys INPUT#inpEditRmk[Remarks]@5 "typed" | card gone | list moved 572 ["Tue 21 Jul z411 @0,8 402x854","New input · Jul 21 FRONT z412 @12,12 378x850"]
+  ok letter -> "typedz"
+-- plus · below | before: rmk 1325-1359 foot 811 list 0/955 page 0 win 12,12 hit off/off "typedzz"
+  part in sight on the phone: {"x":9,"y":104}
+  question: {"t":"This input has unsaved changes. Open a new input and lose them?Discard and openKeep editing","x":1224,"y":174,"w":300,"b":279.8,"whole":true,"keys":"Keep editing"} list moved 0
+-- sight | before rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedz"
+  the card is covered; the day's own strip in sight at {"x":6,"y":14}
+  after: rmk 481.6-515.6 foot 806 list 686/802 page 0 win 770,146 hit inpEditRmk/inpEditRmk "typedzzz" | keys INPUT#inpEditRmk[Remarks]@8 "typedzzz" | card gone | list moved 0 page 0
+  question: {"t":"This input has unsaved changes. Open a new input and lose them?Discard and openKeep editing","x":8,"y":147,"w":300,"b":260.8,"whole":true,"keys":"Keep editing"} list moved 0
+  ok the box meets the press true, letter -> "typedzzzz", title ["New input · Jul 22"]
+  after: rmk 753-787 foot 811 list 572/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzz" | keys INPUT#inpEditRmk[Remarks]@7 "typedzz" | card gone | list moved 572 page 0
+  question {"t":"This input has unsaved changes. Open Hunter +1’s input and lose them?Discard and openKeep editing","x":18,"y":240.1,"w":300,"b":353.9,"whole":true,"keys":"Keep editing"} ["Tue 21 Jul FRONT z412 @0,8 402x854","New input · Jul 21 z411 @12,12 378x850"]
+  ok the box meets the press true, letter -> "typedzzz", title ["New input · Jul 22"]
+-- plus · sight | before: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzz"
+  part in sight on the phone: {"x":9,"y":104}
+  after rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedz" | keys INPUT#inpEditRmk[Remarks]@6 "typedz" | card gone | list moved 0 ["Tue 21 Jul z411 @0,8 402x854","New input · Jul 21 FRONT z412 @12,12 378x850"]
+  ok letter -> "typedzz"
+  question: {"t":"This input has unsaved changes. Open a new input and lose them?Discard and openKeep editing","x":8,"y":147,"w":300,"b":260.8,"whole":true,"keys":"Keep editing"} list moved 0
+  after: rmk 424-458 foot 811 list 901/955 page 0 win 12,12 hit inpEditRmk/inpEditRmk "typedzzz" | keys INPUT#inpEditRmk[Remarks]@8 "typedzzz" | card gone | list moved 0 page 0
+  ok the box meets the press true, letter -> "typedzzzz", title ["New input · Jul 22"]
+== W10-1c-D · w10-lib v1 · 2026-12-25T04:11:16.891Z
+== probe4D · w10-lib v1 · 2026-12-25T04:11:16.892Z
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  picked: ["4 picked"] ["Blade","Hunter","Ranger","Hex"]
+  windows ["Tue 21 Jul z411 @1090,96 430x255","New input · Jul 21 FRONT z412 @610,96 430x760"]
+-- below | before rmk 1117.6-1151.6 foot 806 list 0/752 page 0 win 610,96 hit off/off "typed"
+  question {"t":"This input has unsaved changes. Open Hunter +1’s input and lose them?Discard and openKeep editing","x":1113,"y":316,"w":300,"b":421.8,"whole":true,"keys":"Keep editing"} ["Tue 21 Jul FRONT z412 @1090,96 430x255","New input · Jul 21 z411 @610,96 430x760"]
+  after rmk 746.6-780.6 foot 806 list 371/752 page 0 win 610,96 hit inpEditRmk/inpEditRmk "typed" | keys INPUT#inpEditRmk[Remarks]@5 "typed" | card gone | list moved 371 ["Tue 21 Jul z411 @1090,96 430x255","New input · Jul 21 FRONT z412 @610,96 430x760"]
+  ok letter -> "typedz"
+-- sight | before rmk 456.6-490.6 foot 806 list 661/752 page 0 win 610,96 hit inpEditRmk/inpEditRmk "typedz"
+  question {"t":"This input has unsaved changes. Open Hunter +1’s input and lose them?Discard and openKeep editing","x":1113,"y":316,"w":300,"b":421.8,"whole":true,"keys":"Keep editing"} ["Tue 21 Jul FRONT z412 @1090,96 430x255","New input · Jul 21 z411 @610,96 430x760"]
+  after rmk 456.6-490.6 foot 806 list 661/752 page 0 win 610,96 hit inpEditRmk/inpEditRmk "typedz" | keys INPUT#inpEditRmk[Remarks]@6 "typedz" | card gone | list moved 0 ["Tue 21 Jul z411 @1090,96 430x255","New input · Jul 21 FRONT z412 @610,96 430x760"]
+  ok letter -> "typedzz"
+== probe4D · w10-lib v1 · 2026-12-25T04:12:01.051Z
+chrome 159.0.8154.112
+  picked: ["2 picked"] ["Hunter","Ranger"]
+== W10-1d-D · w10-lib v1 · 2026-12-25T04:12:21.602Z
+== W10-1d-P · w10-lib v1 · 2026-12-25T04:12:21.641Z
+webkit 26.5
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  its card on the schedule imrldij7ohl0vnv
+  its card on the schedule imrldiht3n1ni9d
+  pop-up {"cls":"airpop","parent":"","r":[0,0,402,874],"head":"Hunter +1 · 21 Jul✕People2 pickedSeveral peopleWhoever is fr","btns":["Close","Delete","Cancel","Save"]}
+  pop-up {"cls":"airpop","parent":"","r":[0,0,1536,864],"head":"Hunter +1 · 21 Jul✕People2 pickedSeveral peopleWhoever is fr","btns":["Close","Delete","Cancel","Save"]}
+-- below · x | before rmk 1317-1351 foot 1414.5 list 0/604 page 1413 win 0,0 hit off/off "first meeting typed"
+-- below · x | before rmk 1109-1143 foot 1206.6 list 0/479 page 1377 win 0,0 hit off/off "first meeting typed"
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":70,"w":300,"b":183.8,"whole":true,"keys":"Keep editing"} window open list moved 0
+  press: NOT DRAWN .inped-xask button ::Keep editing, .askcard button ::Keep editing
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":673,"y":142.4,"w":300,"b":248.2,"whole":true,"keys":"Keep editing"} window open list moved 0
+  press: NOT DRAWN .inped-xask button ::Keep editing, .askcard button ::Keep editing
+  after rmk 732-766 foot 829.6 list 377/479 page 1377 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typed" | keys INPUT#inpEditRmk[Remarks]@19 "first meeting typed" | card gone | list moved 377 page 0
+  after rmk 817-851 foot 914.5 list 500/604 page 1413 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typed" | keys INPUT#inpEditRmk[Remarks]@19 "first meeting typed" | card gone | list moved 500 page 0
+  ok letter -> "first meeting typedz"
+  ok letter -> "first meeting typedz"
+-- below · esc | before rmk 1109-1143 foot 1206.6 list 0/479 page 1377 win 0,0 hit off/off "first meeting typedz"
+-- below · esc | before rmk 1317-1351 foot 1414.5 list 0/604 page 1413 win 0,0 hit off/off "first meeting typedz"
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":673,"y":142.4,"w":300,"b":248.2,"whole":true,"keys":"Keep editing"} window open list moved 0
+  press: NOT DRAWN .inped-xask button ::Keep editing, .askcard button ::Keep editing
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":70,"w":300,"b":183.8,"whole":true,"keys":"Keep editing"} window open list moved 0
+  press: NOT DRAWN .inped-xask button ::Keep editing, .askcard button ::Keep editing
+  after rmk 732-766 foot 829.6 list 377/479 page 1377 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedz" | keys INPUT#inpEditRmk[Remarks]@20 "first meeting typedz" | card gone | list moved 377 page 0
+  after rmk 817-851 foot 914.5 list 500/604 page 1413 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedz" | keys INPUT#inpEditRmk[Remarks]@20 "first meeting typedz" | card gone | list moved 500 page 0
+  ok letter -> "first meeting typedzz"
+  ok letter -> "first meeting typedzz"
+-- below · grey | before rmk 1109-1143 foot 1206.6 list 0/479 page 1377 win 0,0 hit off/off "first meeting typedzz"
+  beside at null
+-- below · grey | before rmk 1317-1351 foot 1414.5 list 0/604 page 1413 win 0,0 hit off/off "first meeting typedzz"
+  beside at null
+-- sight · x | before rmk 630-664 foot 727.6 list 479/479 page 1377 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedzz"
+  press: NOT ON TOP .inpedwin .win-x, #inpEditPop [aria-label^="Close"], .inped-x, #inpEditX {"x":939.90625,"y":-379.59375,"w":27.09375,"h":24,"cx":953.453125,"cy":-367.59375,"top":false,"over":null,"text":"✕"}
+  no cross <div class="airpop" id="inpEditPop"><div class="airpop-box inpedbox" tabindex="-1" style="outline: none;"><div class="airpop-head"><b id="inpEditTitle">Hunter +1 · 21 Jul</b><button class="x" id="inpEditClose" aria-label="Close">✕</button></div><div class="airpop-body inped-body"><div class="inped-f pp" data-testid="pp"><span class="inped-k">People</span><div class="pp-body"><div class="pp-top"><span class="pp-count" data-testid="pp-count" aria-live="polite">2 picked</span><button type="button" class="pp-sw on" role="switch" aria-checked="true" data-testid="pp-several"><span class="pp-sw-dot" aria-hidden="true"></span>Several people</button></div><div class="pp-group" data-ppgroup="ph" role=
+  question null window open list moved 0
+-- sight · x | before rmk 713-747 foot 810.5 list 604/604 page 1413 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedzz"
+  press: NOT ON TOP .inpedwin .win-x, #inpEditPop [aria-label^="Close"], .inped-x, #inpEditX {"x":346.90625,"y":-579,"w":27.09375,"h":26,"cx":360.453125,"cy":-566,"top":false,"over":null,"text":"✕"}
+  no cross <div class="airpop" id="inpEditPop"><div class="airpop-box inpedbox" tabindex="-1" style="outline: medium;"><div class="airpop-head"><b id="inpEditTitle">Hunter +1 · 21 Jul</b><button class="x" id="inpEditClose" aria-label="Close">✕</button></div><div class="airpop-body inped-body"><div class="inped-f pp" data-testid="pp"><span class="inped-k">People</span><div class="pp-body"><div class="pp-top"><span class="pp-count" data-testid="pp-count" aria-live="polite">2 picked</span><button type="button" class="pp-sw on" role="switch" aria-checked="true" data-testid="pp-several"><span class="pp-sw-dot" aria-hidden="true"></span>Several people</button></div><div class="pp-group" data-ppgroup="ph" rol
+  question null window open list moved 0
+-- sight · esc | before rmk 630-664 foot 727.6 list 479/479 page 1617 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedzz"
+-- sight · esc | before rmk 713-747 foot 810.5 list 604/604 page 1413 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedzz"
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":673,"y":93.4,"w":300,"b":199.2,"whole":true,"keys":"Keep editing"} window open list moved 0
+  press: NOT DRAWN .inped-xask button ::Keep editing, .askcard button ::Keep editing
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":19,"w":300,"b":132.8,"whole":true,"keys":"Keep editing"} window open list moved 0
+  press: NOT DRAWN .inped-xask button ::Keep editing, .askcard button ::Keep editing
+  after rmk 630-664 foot 727.6 list 479/479 page 1617 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedzz" | keys INPUT#inpEditRmk[Remarks]@21 "first meeting typedzz" | card gone | list moved 0 page 0
+  ok letter -> "first meeting typedzzz"
+  after rmk 713-747 foot 810.5 list 604/604 page 1413 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedzz" | keys INPUT#inpEditRmk[Remarks]@21 "first meeting typedzz" | card gone | list moved 0 page 0
+  ok letter -> "first meeting typedzzz"
+-- sight · grey | before rmk 630-664 foot 727.6 list 479/479 page 1857 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedzzz"
+  beside at null
+-- sight · grey | before rmk 713-747 foot 810.5 list 604/604 page 1413 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedzzz"
+  beside at null
+== W10-1e-D · w10-lib v1 · 2026-12-25T04:13:28.572Z
+== W10-1e-P · w10-lib v1 · 2026-12-25T04:13:28.580Z
+webkit 26.5
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  picked: ["2 picked"] ["Hunter","Ranger"]
+-- first meeting · below · grey | before rmk 1317-1351 foot 1414.5 list 0/604 page 1455 win 0,0 hit off/off "first meeting typed"
+  the grey at {"x":7,"y":300,"on":"inpEditPop"}
+-- first meeting · below · grey | before rmk 1109-1143 foot 1206.6 list 0/479 page 1420 win 0,0 hit off/off "first meeting typed"
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":70,"w":300,"b":183.8,"whole":true,"keys":"Keep editing"} pop-up open
+  the grey at {"x":513,"y":300,"on":"inpEditPop"}
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":673,"y":142.4,"w":300,"b":248.2,"whole":true,"keys":"Keep editing"} pop-up open
+  after rmk 817-851 foot 914.5 list 500/604 page 1455 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typed" | keys INPUT#inpEditRmk[Remarks]@19 "first meeting typed" | card gone | list moved 500 page 0
+  ok letter -> "first meeting typedz"
+  after rmk 732-766 foot 829.6 list 377/479 page 1420 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typed" | keys INPUT#inpEditRmk[Remarks]@19 "first meeting typed" | card gone | list moved 377 page 0
+-- first meeting · sight · grey | before rmk 817-851 foot 914.5 list 500/604 page 1455 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedz typed"
+  ok letter -> "first meeting typedz"
+  the grey at {"x":7,"y":300,"on":"inpEditPop"}
+-- first meeting · sight · grey | before rmk 732-766 foot 829.6 list 377/479 page 1420 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedz typed"
+  the grey at {"x":513,"y":300,"on":"inpEditPop"}
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":19,"w":300,"b":132.8,"whole":true,"keys":"Keep editing"} pop-up open
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":673,"y":93.4,"w":300,"b":199.2,"whole":true,"keys":"Keep editing"} pop-up open
+  after rmk 817-851 foot 914.5 list 500/604 page 1455 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedz typed" | keys INPUT#inpEditRmk[Remarks]@26 "first meeting typedz typed" | card gone | list moved 0 page 0
+  ok letter -> "first meeting typedz typedz"
+  after rmk 732-766 foot 829.6 list 377/479 page 1420 win 0,0 hit inpEditRmk/inpEditRmk "first meeting typedz typed" | keys INPUT#inpEditRmk[Remarks]@26 "first meeting typedz typed" | card gone | list moved 0 page 0
+  ok letter -> "first meeting typedz typedz"
+-- solo · sight · x | before rmk 582.7-616.7 foot 680.3 list null/null page 1455 win 0,0 hit inpEditRmk/inpEditRmk "solo typed"
+-- solo · sight · x | before rmk 567.5-601.5 foot 665.1 list null/null page 1420 win 0,0 hit inpEditRmk/inpEditRmk "solo typed"
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":200.7,"w":300,"b":314.5,"whole":true,"keys":"Keep editing"} pop-up open
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":673,"y":204.9,"w":300,"b":310.7,"whole":true,"keys":"Keep editing"} pop-up open
+  after rmk 582.7-616.7 foot 680.3 list null/null page 1455 win 0,0 hit inpEditRmk/inpEditRmk "solo typed" | keys INPUT#inpEditRmk[Remarks]@10 "solo typed" | card gone | list moved 0 page 0
+  ok letter -> "solo typedz"
+  after rmk 567.5-601.5 foot 665.1 list null/null page 1420 win 0,0 hit inpEditRmk/inpEditRmk "solo typed" | keys INPUT#inpEditRmk[Remarks]@10 "solo typed" | card gone | list moved 0 page 0
+  ok letter -> "solo typedz"
+-- solo · sight · grey | before rmk 582.7-616.7 foot 680.3 list null/null page 1455 win 0,0 hit inpEditRmk/inpEditRmk "solo typedz typed"
+  the grey at {"x":7,"y":300,"on":"inpEditPop"}
+-- solo · sight · grey | before rmk 567.5-601.5 foot 665.1 list null/null page 1420 win 0,0 hit inpEditRmk/inpEditRmk "solo typedz typed"
+  the grey at {"x":513,"y":300,"on":"inpEditPop"}
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":80,"y":200.7,"w":300,"b":314.5,"whole":true,"keys":"Keep editing"} pop-up open
+  question {"t":"This input has unsaved changes. Close it and lose them?Discard and closeKeep editing","x":673,"y":204.9,"w":300,"b":310.7,"whole":true,"keys":"Keep editing"} pop-up open
+  after rmk 582.7-616.7 foot 680.3 list null/null page 1455 win 0,0 hit inpEditRmk/inpEditRmk "solo typedz typed" | keys INPUT#inpEditRmk[Remarks]@17 "solo typedz typed" | card gone | list moved 0 page 0
+  after rmk 567.5-601.5 foot 665.1 list null/null page 1420 win 0,0 hit inpEditRmk/inpEditRmk "solo typedz typed" | keys INPUT#inpEditRmk[Remarks]@17 "solo typedz typed" | card gone | list moved 0 page 0
+  ok letter -> "solo typedz typedz"
+  ok letter -> "solo typedz typedz"
+  pop-up after Discard false
+  pop-up after Discard false
+  after reload ["Blade21 Jul 06:00–18:00MeetingLATEsoloBy Sabernow","Hunter, Ranger21 Jul 06:00–18:00MeetingLATEfirst meetingBy Sabernow"]
+  after reload ["LATE06:00–18:00BladeMeetingsoloBy Saber","LATE06:00–18:00Hunter, RangerMeetingfirst meetingBy Saber"]
+== probe5D · w10-lib v1 · 2026-12-25T04:14:35.297Z
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+== W10-2-D · w10-lib v1 · 2026-12-25T04:15:23.630Z
+== W10-2-T · w10-lib v1 · 2026-12-25T04:15:23.632Z
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  window {"open":true,"win":{"x":12,"y":145,"r":390,"b":860},"scr":"none","top":0,"max":0,"rmk":{"x":25,"y":221,"r":289,"b":251},"val":"typed","rmkSeen":"true/true","till":true,"tillAt":{"x":301,"y":229.5,"r":314,"b":242.5},"files":45,"small":45,"page":0,"q":null}
+  window {"open":true,"win":{"x":488,"y":275,"r":1048,"b":850},"scr":"none","top":0,"max":0,"rmk":{"x":501,"y":351,"r":947,"b":381},"val":"typed","rmkSeen":"true/true","till":true,"tillAt":{"x":959,"y":359.5,"r":972,"b":372.5},"files":45,"small":45,"page":0,"q":null}
+-- mid · x | before: list 0/0, Remarks 221-251 seen true/true, keys INPUT#[bid-till] "on"
+-- mid · x | before: list 0/0, Remarks 351-381 seen true/true, keys INPUT#[bid-till] "on"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":192,"r":377,"b":311.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":322,"r":1035,"b":433.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 0->0 page 0 Remarks 221-251 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":12,"y":145,"r":390,"b":860}
+-- mid · outside | before: list 0/0, Remarks 221-251 seen true/true, keys INPUT#[bid-till] "on"
+  after Keep editing: card gone list 0->0 page 0 Remarks 351-381 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":488,"y":275,"r":1048,"b":850}
+  outside at {"x":72,"y":105,"on":"war-picker"}
+-- mid · outside | before: list 0/0, Remarks 351-381 seen true/true, keys INPUT#[bid-till] "on"
+  outside at {"x":428,"y":335,"on":"sheet-scrim"}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":51,"y":146.3,"r":351,"b":266,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":322,"r":1035,"b":433.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 0->0 page 0 Remarks 221-251 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":12,"y":145,"r":390,"b":860}
+-- mid · esc | before: list 0/0, Remarks 221-251 seen true/true, keys INPUT#[bid-till] "on"
+  after Keep editing: card gone list 0->0 page 0 Remarks 351-381 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":488,"y":275,"r":1048,"b":850}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":192,"r":377,"b":311.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+-- mid · esc | before: list 0/0, Remarks 351-381 seen true/true, keys INPUT#[bid-till] "on"
+  after Enter: card gone list 0->0 page 0 Remarks 221-251 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":12,"y":145,"r":390,"b":860}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":322,"r":1035,"b":433.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+-- foot · x | before: list 0/0, Remarks 221-251 seen true/true, keys INPUT#[bid-till] "on"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":192,"r":377,"b":311.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Enter: card gone list 0->0 page 0 Remarks 351-381 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":488,"y":275,"r":1048,"b":850}
+-- foot · x | before: list 0/0, Remarks 351-381 seen true/true, keys INPUT#[bid-till] "on"
+  after Keep editing: card gone list 0->0 page 0 Remarks 221-251 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":12,"y":145,"r":390,"b":860}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":322,"r":1035,"b":433.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+-- foot · outside | before: list 0/0, Remarks 221-251 seen true/true, keys INPUT#[bid-till] "on"
+  outside at {"x":72,"y":105,"on":"war-picker"}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":51,"y":146.3,"r":351,"b":266,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 0->0 page 0 Remarks 351-381 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":488,"y":275,"r":1048,"b":850}
+-- foot · outside | before: list 0/0, Remarks 351-381 seen true/true, keys INPUT#[bid-till] "on"
+  after Keep editing: card gone list 0->0 page 0 Remarks 221-251 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":12,"y":145,"r":390,"b":860}
+  outside at {"x":428,"y":335,"on":"sheet-scrim"}
+-- foot · esc | before: list 0/0, Remarks 221-251 seen true/true, keys INPUT#[bid-till] "on"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":322,"r":1035,"b":433.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":192,"r":377,"b":311.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 0->0 page 0 Remarks 351-381 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":488,"y":275,"r":1048,"b":850}
+  after Enter: card gone list 0->0 page 0 Remarks 221-251 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":12,"y":145,"r":390,"b":860}
+-- foot · esc | before: list 0/0, Remarks 351-381 seen true/true, keys INPUT#[bid-till] "on"
+-- top · x | before: list 0/0, Remarks 221-251 seen true/true, keys INPUT#[bid-till] "on"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":192,"r":377,"b":311.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":322,"r":1035,"b":433.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 0->0 page 0 Remarks 221-251 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":12,"y":145,"r":390,"b":860}
+  after Enter: card gone list 0->0 page 0 Remarks 351-381 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":488,"y":275,"r":1048,"b":850}
+-- top · x | before: list 0/0, Remarks 351-381 seen true/true, keys INPUT#[bid-till] "on"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":322,"r":1035,"b":433.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  the posting ["✕","✓ Overseas Sqn","Delete","SANS","Wed 22 Jul 26▾","Post out"] {"open":true,"win":{"x":12,"y":550.3,"r":390,"b":860},"scr":"none","top":0,"max":0,"rmk":null,"val":null,"rmkSeen":null,"till":null,"tillAt":null,"files":0,"small":0,"page":0,"q":null}
+  after Keep editing: card gone list 0->0 page 0 Remarks 351-381 seen true/true till true files 45 keys INPUT#[bid-till] "on" | letter -> "typed" | win {"x":488,"y":275,"r":1048,"b":850}
+  its question {"t":"Delete Ranger?On 22 Jul the app deletes him automatically, with his account. Days he flew keep his puck.DeleteCancel","x":25,"y":673.1,"r":325,"b":807,"whole":true,"keys":"Cancel"} list 0->0 of 0
+  after Cancel: card gone list 0
+  the posting ["✕","✓ Overseas Sqn","Delete","SANS","Wed 22 Jul 26▾","Post out"] {"open":true,"win":{"x":488,"y":575.3,"r":1048,"b":850},"scr":"none","top":0,"max":0,"rmk":null,"val":null,"rmkSeen":null,"till":null,"tillAt":null,"files":0,"small":0,"page":0,"q":null}
+  asked again, Enter: card gone window true
+  the ✕: {"t":"Discard what you typed?Post out: RangerDiscardKeep editing","x":77,"y":580.7,"r":377,"b":700.4,"whole":true,"keys":"Keep editing"} true
+  its question {"t":"Delete Ranger?On 22 Jul the app deletes him automatically, with his account. Days he flew keep his puck.DeleteCancel","x":501,"y":671.1,"r":801,"b":797,"whole":true,"keys":"Cancel"} list 0->0 of 0
+  window after false
+  after Cancel: card gone list 0
+  asked again, Enter: card gone window true
+  the ✕: {"t":"Discard what you typed?Post out: RangerDiscardKeep editing","x":735,"y":622.3,"r":1035,"b":734.1,"whole":true,"keys":"Keep editing"} true
+  window after false
+  after reload: Ranger drawn true 22 Jul: 
+  after reload: Ranger drawn true 22 Jul: 
+== W10-2b-T · w10-lib v1 · 2026-12-25T04:16:35.803Z
+== W10-2b-D · w10-lib v1 · 2026-12-25T04:16:35.829Z
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip ["Bidding closed"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  Blade 8 Jul LL
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  window {"open":true,"win":{"x":488,"y":58,"r":1048,"b":850},"scr":"window","top":0,"max":511,"rmk":{"x":501,"y":134,"r":947,"b":164},"val":"typed last","rmkSeen":"true/true","till":true,"tillAt":{"x":959,"y":142.5,"r":972,"b":155.5},"files":150,"small":150,"page":0,"q":null}
+-- mid · x | before: list 256/511, Remarks -122--92 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@10 "typed last"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":95,"r":1035,"b":206.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 256->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@10 "typed last" | letter -> "typed lastz" | win {"x":488,"y":58,"r":1048,"b":850}
+  window {"open":true,"win":{"x":12,"y":58,"r":390,"b":860},"scr":"window","top":0,"max":893,"rmk":{"x":25,"y":134,"r":289,"b":164},"val":"typed last","rmkSeen":"true/true","till":true,"tillAt":{"x":301,"y":142.5,"r":314,"b":155.5},"files":150,"small":150,"page":0,"q":null}
+-- mid · outside | before: list 256/511, Remarks -122--92 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@11 "typed lastz"
+-- mid · x | before: list 447/893, Remarks -313--283 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@10 "typed last"
+  outside at {"x":428,"y":118,"on":"sheet-scrim"}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":95,"r":377,"b":214.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":95,"r":1035,"b":206.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 447->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@10 "typed last" | letter -> "typed lastz" | win {"x":12,"y":58,"r":390,"b":860}
+  after Keep editing: card gone list 256->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@11 "typed lastz" | letter -> "typed lastzz" | win {"x":488,"y":58,"r":1048,"b":850}
+-- mid · outside | before: list 447/893, Remarks -313--283 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@11 "typed lastz"
+  outside at {"x":72,"y":18,"on":"[object SVGAnimatedString]"}
+-- mid · esc | before: list 256/511, Remarks -122--92 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@12 "typed lastzz"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":54,"y":46.3,"r":354,"b":166,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":95,"r":1035,"b":206.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 447->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@11 "typed lastz" | letter -> "typed lastzz" | win {"x":12,"y":58,"r":390,"b":860}
+-- mid · esc | before: list 447/893, Remarks -313--283 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@12 "typed lastzz"
+  after Enter: card gone list 256->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@12 "typed lastzz" | letter -> "typed lastzzz" | win {"x":488,"y":58,"r":1048,"b":850}
+-- foot · x | before: list 511/511, Remarks -377--347 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@13 "typed lastzzz"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":95,"r":377,"b":214.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":95,"r":1035,"b":206.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Enter: card gone list 447->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@12 "typed lastzz" | letter -> "typed lastzzz" | win {"x":12,"y":58,"r":390,"b":860}
+-- foot · x | before: list 893/893, Remarks -759--729 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@13 "typed lastzzz"
+  after Keep editing: card gone list 511->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@13 "typed lastzzz" | letter -> "typed lastzzzz" | win {"x":488,"y":58,"r":1048,"b":850}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":95,"r":377,"b":214.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+-- foot · outside | before: list 511/511, Remarks -377--347 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@14 "typed lastzzzz"
+  outside at {"x":428,"y":118,"on":"sheet-scrim"}
+  after Keep editing: card gone list 893->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@13 "typed lastzzz" | letter -> "typed lastzzzz" | win {"x":12,"y":58,"r":390,"b":860}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":95,"r":1035,"b":206.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+-- foot · outside | before: list 893/893, Remarks -759--729 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@14 "typed lastzzzz"
+  outside at {"x":72,"y":18,"on":"[object SVGAnimatedString]"}
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":54,"y":46.3,"r":354,"b":166,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 511->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@14 "typed lastzzzz" | letter -> "typed lastzzzzz" | win {"x":488,"y":58,"r":1048,"b":850}
+-- foot · esc | before: list 511/511, Remarks -377--347 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@15 "typed lastzzzzz"
+  after Keep editing: card gone list 893->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@14 "typed lastzzzz" | letter -> "typed lastzzzzz" | win {"x":12,"y":58,"r":390,"b":860}
+-- foot · esc | before: list 893/893, Remarks -759--729 seen false/false, keys TEXTAREA#bid-remarks[bid-remarks]@15 "typed lastzzzzz"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":95,"r":1035,"b":206.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":95,"r":377,"b":214.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Enter: card gone list 511->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@15 "typed lastzzzzz" | letter -> "typed lastzzzzzz" | win {"x":488,"y":58,"r":1048,"b":850}
+  after Enter: card gone list 893->29 page 0 Remarks 105-135 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@15 "typed lastzzzzz" | letter -> "typed lastzzzzzz" | win {"x":12,"y":58,"r":390,"b":860}
+-- top · x | before: list 0/511, Remarks 134-164 seen true/true, keys TEXTAREA#bid-remarks[bid-remarks]@16 "typed lastzzzzzz"
+-- top · x | before: list 0/893, Remarks 134-164 seen true/true, keys TEXTAREA#bid-remarks[bid-remarks]@16 "typed lastzzzzzz"
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":77,"y":105,"r":377,"b":224.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  question {"t":"Discard what you typed?Ranger, Wed 22 JulDiscardKeep editing","x":735,"y":105,"r":1035,"b":216.7,"whole":true,"keys":"Keep editing"}  list moved 0 page 0
+  after Keep editing: card gone list 0->0 page 0 Remarks 134-164 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@16 "typed lastzzzzzz" | letter -> "typed lastzzzzzzz" | win {"x":12,"y":58,"r":390,"b":860}
+  after Keep editing: card gone list 0->0 page 0 Remarks 134-164 seen true/true till true files 150 keys TEXTAREA#bid-remarks[bid-remarks]@16 "typed lastzzzzzz" | letter -> "typed lastzzzzzzz" | win {"x":488,"y":58,"r":1048,"b":850}
+  the posting ["✕","✓ Overseas Sqn","Delete","SANS","Wed 22 Jul 26▾","Post out"] {"open":true,"win":{"x":12,"y":550.3,"r":390,"b":860},"scr":"none","top":0,"max":0,"rmk":null,"val":null,"rmkSeen":null,"till":null,"tillAt":null,"files":0,"small":0,"page":0,"q":null}
+  the posting ["✕","✓ Overseas Sqn","Delete","SANS","Wed 22 Jul 26▾","Post out"] {"open":true,"win":{"x":488,"y":575.3,"r":1048,"b":850},"scr":"none","top":0,"max":0,"rmk":null,"val":null,"rmkSeen":null,"till":null,"tillAt":null,"files":0,"small":0,"page":0,"q":null}
+  its question {"t":"Delete Ranger?On 22 Jul the app deletes him automatically, with his account. Days he flew keep his puck.DeleteCancel","x":25,"y":673.1,"r":325,"b":807,"whole":true,"keys":"Cancel"} list 0->0 of 0
+  after Cancel: card gone list 0
+  its question {"t":"Delete Ranger?On 22 Jul the app deletes him automatically, with his account. Days he flew keep his puck.DeleteCancel","x":501,"y":671.1,"r":801,"b":797,"whole":true,"keys":"Cancel"} list 0->0 of 0
+  after Cancel: card gone list 0
+  asked again, Enter: card gone window true
+  the ✕: {"t":"Discard what you typed?Post out: RangerDiscardKeep editing","x":77,"y":580.7,"r":377,"b":700.4,"whole":true,"keys":"Keep editing"} true
+  asked again, Enter: card gone window true
+  window after false
+  the ✕: {"t":"Discard what you typed?Post out: RangerDiscardKeep editing","x":735,"y":622.3,"r":1035,"b":734.1,"whole":true,"keys":"Keep editing"} true
+  window after false
+  after reload: Ranger drawn true 22 Jul: 
+  after reload: Ranger drawn true 22 Jul: 
+== W10-3-T · w10-lib v1 · 2026-12-25T04:18:21.545Z
+== W10-3-D760 · w10-lib v1 · 2026-12-25T04:18:21.550Z
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+-- step 1
+  panel {"l":0,"r":340,"w":402,"h":874} open true keys BUTTON#burger[Menu] ""
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+-- step 1
+  beside {"x":371,"y":814,"under":"dsec"} open false keys BUTTON#burger[Menu] "" page moved 0
+  Enter: open true keys A#[on] "Edit Schedule"
+  panel {"l":0,"r":340,"w":760,"h":864} open true keys BUTTON#burger[Menu] ""
+  Escape: open false keys BUTTON#burger[Menu] ""
+  beside {"x":550,"y":804,"under":"go-tab"} open false keys BUTTON#burger[Menu] "" page moved 0
+  Space: open true keys A#[on] "Edit Schedule" page 0
+  Enter: open true keys A#[on] "Edit Schedule"
+  beside again: open false keys BUTTON#burger[Menu] ""
+  Escape: open false keys BUTTON#burger[Menu] ""
+  Tab: keys BUTTON#sqnMenuBtn[Squadron 142 — pick a squadron's schedule] "" open false
+  Space: open true keys A#[on] "Edit Schedule" page 0
+  beside again: open false keys BUTTON#burger[Menu] ""
+  Tab: keys BUTTON#sqnMenuBtn[Squadron 142 — pick a squadron's schedule] "" open false
+  beside then Escape at once: open false keys BUTTON#burger[Menu] ""
+  beside then Escape at once: open false keys BUTTON#burger[Menu] ""
+  beside then Space at once: open true keys A#[on] "Edit Schedule"
+-- step 3
+  nothing of #undoBtn under the grey
+  beside then Space at once: open true keys A#[on] "Edit Schedule"
+-- step 3
+  nothing of #histBtn under the grey
+  under the grey: #undoBtn "↶ Undo" at 586,24 → open false nothing pressed keys BUTTON#burger[Menu] ""
+  under the grey: #notifyBell "notifyBell" at 371,24 → open false nothing pressed keys BUTTON#burger[Menu] ""
+  under the grey: #histBtn "histBtn" at 658,24 → open false nothing pressed keys BUTTON#burger[Menu] ""
+  nothing of #insBtn under the grey
+  nothing of #page-editsched .wkchip, #page-editsched [data-wk], #page-editsched .wk-btn under the grey
+  under the grey: #notifyBell "notifyBell" at 729,24 → open false nothing pressed keys BUTTON#burger[Menu] ""
+  nothing of #insBtn under the grey
+  under the grey: #eWeek button "C" at 343,725 → open false nothing pressed keys BUTTON#burger[Menu] ""
+  nothing of #page-editsched .wkchip, #page-editsched [data-wk], #page-editsched .wk-btn under the grey
+  under the grey: #page-editsched button "C" at 343,725 → open false nothing pressed keys BUTTON#burger[Menu] ""
+-- step 2: the caret in a note first
+  note ORDERS: FLYING ORDERS SECTION 2
+  under the grey: #eWeek button "C" at 343,700 → open false nothing pressed keys BUTTON#burger[Menu] ""
+  keys DIV#[ah-note txed] "ORDERS: FLYING ORDERS SECTION 2 WALKWORD"
+  ☰ in sight true
+  menu open true keys BODY
+  under the grey: #page-editsched button "C" at 343,700 → open false nothing pressed keys BUTTON#burger[Menu] ""
+-- step 2: the caret in a note first
+  note ORDERS: FLYING ORDERS SECTION 2
+  beside: open false keys BUTTON#burger[Menu] "" the word stands 1 time(s)
+  keys DIV#[ah-note txed] "ORDERS: FLYING ORDERS SECTION 2 WALKWORD"
+  ☰ in sight true
+  Enter: open true keys A#[on] "Edit Schedule"
+  menu open true keys BODY
+  Tab: keys BUTTON#sqnMenuBtn[Squadron 142 — pick a squadron's schedule] ""
+  beside: open false keys BUTTON#burger[Menu] "" the word stands 1 time(s)
+  one Undo: the word stands 0
+  Enter: open true keys A#[on] "Edit Schedule"
+  Redo: 1
+-- step 4
+  Tab: keys BUTTON#sqnMenuBtn[Squadron 142 — pick a squadron's schedule] ""
+  one Undo: the word stands 0
+  page inputs open false keys BODY
+  Redo: 1
+-- step 4
+  squadrons ["142Your squadron","149Full access"]
+  page inputs open false keys BODY
+  open true keys BUTTON#drawerSqnBtn[Squadron 149 — pick a squadron's schedule] "" heading ["149TALON"] drawer line 149TALON
+  squadrons ["142Your squadron","149Full access"]
+  menu still open → closed beside; keys BUTTON#burger[Menu] ""
+  open true keys BUTTON#drawerSqnBtn[Squadron 149 — pick a squadron's schedule] "" heading ["149TALON"] drawer line 149TALON
+  menu still open → closed beside; keys BUTTON#burger[Menu] ""
+  after reload the word stands 1 time(s)
+  after reload the word stands 1 time(s)
+== W10-3b-T · w10-lib v1 · 2026-12-25T04:20:03.553Z
+== W10-3b-D760 · w10-lib v1 · 2026-12-25T04:20:03.563Z
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+-- step 4 again: ☰ → Inputs
+  at once: keys BODY
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+-- step 4 again: ☰ → Inputs
+  settled: page inputs keys BODY
+  at once: keys BODY
+  Tab lands on BODY
+  Tab again BUTTON#burger[Menu] ""
+-- the same by the keys alone
+  settled: page inputs keys BODY
+  Tab lands on BODY
+  Tab again BUTTON#burger[Menu] ""
+-- the same by the keys alone
+  menu open true keys A#[on] "Inputs"
+  Tab A#[] "Quals"
+  menu open true keys A#[on] "Inputs"
+  Enter: page quals open false keys BODY
+-- ☰ → the page already shown
+  Tab A#[] "Quals"
+  Enter: page quals open false keys BODY
+-- ☰ → the page already shown
+   quals open false keys BODY
+   quals open false keys BODY
+-- a week button and others under the grey, by name
+  no button Jul 27
+  no button Aug 03
+   Templates is not under the grey here
+  no button Live working copy
+-- a finger beside the menu: rest and lift, then a slide on the grey
+-- a week button and others under the grey, by name
+  no button Jul 27
+  no button Aug 03
+   Templates is not under the grey here
+  no button Live working copy
+-- step 2 on the scheduler board: a note there first
+  finger: open false keys BUTTON#burger[Menu] ""
+  the board's note null
+  ☰ in sight over the board false [object SVGAnimatedString]
+  press: NOT DRAWN #sbClose, #sbBoard [aria-label^="Close"], #sbBoard .sb-close
+  buttons ["Templates","+ Note","✕","Auto sort","+ Item","CX","ⓘ","■","✕","CX","ⓘ","■","✕","Make public"]
+  press: NOT ON TOP #burger {"x":14,"y":9,"w":32,"h":30,"cx":30,"cy":24,"top":false,"over":"[object SVGAnimatedString]","text":""}
+  a slide on the grey: open true page moved 0 keys BUTTON#burger[Menu] ""
+  board closed, ☰, beside: open false keys BODY the board word stands 0
+-- step 2 on the scheduler board: a note there first
+  the board's note null
+  ☰ in sight over the board false [object SVGAnimatedString]
+  press: NOT DRAWN #sbClose, #sbBoard [aria-label^="Close"], #sbBoard .sb-close
+  buttons ["Templates","+ Note","✕","Auto sort","+ Item","CX","ⓘ","■","✕","CX","ⓘ","■","✕","Make public"]
+  press: NOT ON TOP #burger {"x":14,"y":9,"w":32,"h":30,"cx":30,"cy":24,"top":false,"over":"[object SVGAnimatedString]","text":""}
+  board closed, ☰, beside: open false keys BODY the board word stands 0
+== W10-4a-P · w10-lib v1 · 2026-12-25T04:21:29.686Z
+== W10-4b-P · w10-lib v1 · 2026-12-25T04:21:29.757Z
+== W10-3c-D760 · w10-lib v1 · 2026-12-25T04:21:29.846Z
+== W10-4a-D · w10-lib v1 · 2026-12-25T04:21:29.904Z
+== W10-3c-T · w10-lib v1 · 2026-12-25T04:21:29.917Z
+== W10-4b-D · w10-lib v1 · 2026-12-25T04:21:29.920Z
+webkit 26.5
+webkit 26.5
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  Blade 8 Jul LL
+  chip now ["Open 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+   Live copy is under the menu itself, not the grey
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+   Publish day is under the menu itself, not the grey
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+   the issues bar is under the menu itself, not the grey
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+   Live copy is under the menu itself, not the grey
+   AIRCREW not in sight null
+-- the scheduler board
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  press: NOT ON TOP [data-testid="lw-settings"], #page-leavewar [aria-label="Settings"], #page-leavewar [title^="Settings"] {"x":1472,"y":-380,"w":44,"h":44,"cx":1494,"cy":-358,"top":false,"over":null,"text":""}
+  lw buttons ["lw-tab-grid|Grid","lw-tab-approvals|Approvals13","lw-tab-balances|Balances","oil-tracker|OIL","my-leave|My leaveLVE 17.5 · O","settings-open|Settings","counts-toggle|▾ Manning","open-chip|Open for bidding 15 ","legend-open|Legend","month-JAN|JAN","month-FEB|FEB","month-MAR|MAR","month-APR|APR","month-MAY|MAY","month-JUN|JUN","month-JUL|JUL","month-AUG|AUG","month-SEP|SEP","month-OCT|OCT","month-NOV|NOV","month-DEC|DEC","manning-info-sets|Crew sets","manning-info-ip|IP","manning-info-iwso|IWSO","manning-info-opsp|OPSP","manning-info-opsw|OPSW","manning-info-sxo|SXO","fly-name-req-p|Required PReq P","fly-name-req-w|Required WReq W","fly-name-avail-p|Available PAvail P"]
+  press: NOT DRAWN button ::Calendar…
+  press: NOT DRAWN [data-testid="days-tabs"] button ::~Holidays
+  press: NOT DRAWN [data-testid="hol-add"]
+  press: NOT DRAWN [data-testid="hol-name"]
+   Publish day is under the menu itself, not the grey
+  press: NOT DRAWN [data-testid="hol-short"]
+  press: NOT DRAWN [data-testid="win-holiday-x"]
+  holiday Enter: NO QUESTION CLOSED
+  the Calendar window stands false holidays named Walk Day false
+  press: NOT DRAWN [data-testid="win-days-x"]
+  after + Note keys BODY <body class="sb-lock sb-board-up">
+    
+    <div id="root"><div id="shell"><div class="topbar editing has-undo"><button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></s
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  the word stands {"week":0,"board":0} windows []
+  ☰ in sight over the board: false
+  "the issues bar" under the grey pressed at 368,307: menu open false, nothing opened, keys BUTTON#burger[Menu] ""
+   AIRCREW not in sight null
+-- the scheduler board
+  after the board's ✕: ☰ in sight false keys BODY {"week":0,"board":0}
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  Escape: ☰ in sight true
+  after + Note keys BODY <body class="sb-lock sb-board-up">
+    
+    <div id="root"><div id="shell"><div class="topbar editing has-undo"><button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></s
+  the row true ["None","View","Plan","Save","Suspend","Archive","Delete","Cancel"]
+  the word stands {"week":0,"board":0} windows []
+  ☰ in sight over the board: false
+  ☰, beside: open false keys BUTTON#burger[Menu] "" the word {"week":0,"board":0}
+  Enter: open true
+-- from the list: window up true, buttons ["Document","Delete","Cancel","Save"]
+  after the board's ✕: ☰ in sight false keys BODY {"week":0,"board":0}
+  users Enter: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  Escape: ☰ in sight true
+  Enter: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+-- from the list: window up true, buttons ["Document","Delete","Cancel","Save"]
+  users Escape: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  ☰, beside: open false keys BUTTON#burger[Menu] "" the word {"week":0,"board":0}
+  Escape: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  Enter: open true
+  Enter: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  users beside: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  holiday Enter: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  beside: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  users double-Keep: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  Escape: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  holiday Escape: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  Ctrl+Z while it stands: card still up ["typed zz kept","admin"]
+  users undo-keys: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  beside: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  holiday beside: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  users double-Discard: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form "CLOSED", keys A#[on] "Help"
+  after: page help ["142TALON"]
+  holiday double-Keep: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  Ctrl+Z while it stands: card still up ["Walk Day","WDW"]
+  holiday undo-keys: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  holiday double-Discard: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form "CLOSED", keys BUTTON#[hol-add] ""
+  the Calendar window stands true holidays named Walk Day false
+  after reload the row ["NOT TYPED","main"]
+  the row true ["None","View","Plan","Save","Suspend","Archive","Delete","Cancel"]
+  users Enter: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  users Escape: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  users beside: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  users double-Keep: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  Ctrl+Z while it stands: card still up ["typed zz kept","admin"]
+  users undo-keys: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  users double-Discard: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form "CLOSED", keys BUTTON#sqnMenuBtn[Squadron 149 — pick a squadron's schedule] ""
+  after: page admin ["149TALON"]
+  after reload the row ["NOT TYPED","main"]
+== W10-4a-P · w10-lib v1 · 2026-12-25T04:23:19.389Z
+== W10-4a-D · w10-lib v1 · 2026-12-25T04:23:19.402Z
+== W10-3d-D760 · w10-lib v1 · 2026-12-25T04:23:19.546Z
+== W10-4c-D · w10-lib v1 · 2026-12-25T04:23:19.573Z
+== W10-4c-P · w10-lib v1 · 2026-12-25T04:23:19.595Z
+== W10-3d-T · w10-lib v1 · 2026-12-25T04:23:19.657Z
+== W10-4b-D · w10-lib v1 · 2026-12-25T04:23:19.658Z
+webkit 26.5
+chrome 159.0.8154.112
+webkit 26.5
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip ["Bidding closed"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  chip ["Bidding closed"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip ["Bidding closed"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  chip now ["Open 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  Blade 8 Jul LL
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  keys TEXTAREA#[nin]@32 "ORDERS: FLYING ORDERS  BOARDWORDSECTION 2"
+  ☰ in sight over the board: false
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  the board closed; keys BODY the word stands 1
+  menu open true keys BUTTON#burger[Menu] ""
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  keys TEXTAREA#[nin]@41 "ORDERS: FLYING ORDERS SECTION 2 BOARDWORD"
+  ☰ in sight over the board: false
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  beside: open false keys BUTTON#burger[Menu] "" the word stands 1
+  Tab: keys BUTTON#sqnMenuBtn[Squadron 142 — pick a squadron's schedule] ""
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  the board closed; keys BODY the word stands 1
+  one Undo: the word stands 0
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  menu open true keys BUTTON#burger[Menu] ""
+  Redo 1
+  beside: open false keys BUTTON#burger[Menu] "" the word stands 1
+  Tab: keys BUTTON#sqnMenuBtn[Squadron 142 — pick a squadron's schedule] ""
+  one Undo: the word stands 0
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  picked: ["3 picked"] ["Hunter","Ranger","Saber"]
+  Redo 1
+  Saber's own window on it: "Take me out" offered false ["Document","Delete","Cancel","Save"]
+-- from the list: window up true, buttons ["Document","Delete","Cancel","Save"]
+  holiday Enter: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  Enter: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  holiday Escape: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  picked: ["2 picked"] ["Blade","Hex"]
+-- from the list: window up true, buttons ["Document","Delete","Cancel","Save"]
+  press: NOT DRAWN #intbl [data-iid] ::~first meeting
+  Escape: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  Saber's own window on it: "Take me out" offered false ["Document","Delete","Cancel","Save"]
+  after reload 1
+  holiday beside: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  beside: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  Enter: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  holiday double-Keep: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  double-Keep: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  OIL Escape: {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (grey) (blue)"],"keys":"Yes: credit FO"} → question null, input window true, filed 0, keys BUTTON#inpEditSave[abtn primary] ""
+  Escape: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  Ctrl+Z while it stands: card still up ["Walk Day","WDW"]
+  after reload 1
+  picked: ["2 picked"] ["Blade","Hex"]
+  Ctrl+Z while it stands: card still up window true
+  holiday undo-keys: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["Walk Day","WDW"], keys INPUT#[hol-short]@3 "WDW"
+  OIL beside: {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (grey) (blue)"],"keys":"Yes: credit FO"} → question null, input window true, filed 0, keys BUTTON#inpEditSave[abtn primary] ""
+  beside: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  undo-keys: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  holiday double-Discard: "Discard what you typed?Add a holidayDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form "CLOSED", keys BUTTON#[hol-add] ""
+  the Calendar window stands true holidays named Walk Day false
+  OIL Back: {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (grey) (blue)"],"keys":"Yes: credit FO"} → question null, input window true, filed 0, keys BUTTON#inpEditSave[abtn primary] ""
+  double-Keep: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  OIL Escape: {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (grey) (blue)"],"keys":"Yes: credit FO"} → question null, input window true, filed 0, keys BUTTON#inpEditSave[abtn primary] ""
+  OIL Enter: {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (grey) (blue)"],"keys":"Yes: credit FO"} → question {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (blue)"],"keys":"Yes: credit FO"}, input window true, filed 0, keys BUTTON#[oil-yes] ""
+  Ctrl+Z while it stands: card still up window true
+-- from the day: window up true, buttons ["Document","Delete","Cancel","Save"]
+  undo-keys: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  OIL beside: {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (grey) (blue)"],"keys":"Yes: credit FO"} → question null, input window true, filed 0, keys BUTTON#inpEditSave[abtn primary] ""
+  "No OIL" then the blue button: filed ["Blade, Hex25 Jul 06:00–18:00DutyLATEweekend dutyBy Sabernow"]
+  Enter: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  the row true ["None","View","Plan","Save","Suspend","Archive","Delete","Cancel"]
+  OIL Back: {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (grey) (blue)"],"keys":"Yes: credit FO"} → question null, input window true, filed 0, keys BUTTON#inpEditSave[abtn primary] ""
+  Escape: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  users Enter: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  OIL Enter: {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (grey) (blue)"],"keys":"Yes: credit FO"} → question {"t":"OIL: Blade +1, Duty✕This input falls on Sat 25 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL?Yes: credit FONo OILBackAdd","btns":["✕","Yes: credit FO","No OIL","Back","Add (blue)"],"keys":"Yes: credit FO"}, input window true, filed 0, keys BUTTON#[oil-yes] ""
+-- from the day: window up true, buttons ["Document","Delete","Cancel","Save"]
+  beside: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  users Escape: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  double-Keep: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  Ranger's list ["Hunter, Ranger, Saber21 Jul 06:00–18:00MeetingLATEfirst meetingBy Sabernow"]
+  Enter: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  "No OIL" then the blue button: filed ["LATE06:00–18:00Blade, HexDutyweekend dutyBy Saber"]
+  users beside: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+-- from the list: "Take me out" offered true
+  Ctrl+Z while it stands: card still up window true
+  users double-Keep: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  undo-keys: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  Escape: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  Enter: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  Ctrl+Z while it stands: card still up ["typed zz kept","admin"]
+  users undo-keys: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form ["typed zz kept","admin"], keys INPUT#accEdName[]@4 "..zz"
+  beside: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  rows before the yes ["Hunter, Ranger, Saber21 Jul 06:00–18:00MeetingLATEfirst meetingBy Sabernow"]
+  Escape: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  users double-Discard: "Discard what you typed?RangerDiscardKeep editing" blue Keep editing keys Keep editing → card gone, form "CLOSED", keys A#[on] "Help"
+  after: page help ["142TALON"]
+  double-Keep: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  beside: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  Ranger's list ["LATE06:00–18:00Hunter, Ranger, SaberMeetingfirst meetingBy Saber"]
+  press: NOT DRAWN #intbl [data-iid] ::~first meeting
+  Delete double-tapped: rows [] windows [] Undo offers Undo — Meeting for 3 people
+  Ctrl+Z while it stands: card still up window true
+-- from the list: "Take me out" offered true
+  undo-keys: "Delete this input for all 3 people?DeleteKeep" blue Keep keys Keep → card gone, window open, keys BUTTON#inpEditDel[abtn danger] ""
+  one Undo: rows ["Hunter, Ranger, Saber21 Jul 06:00–18:00MeetingLATEfirst meetingBy Sabernow"]
+  Redo: rows []
+-- from the day: "Take me out" offered true
+  Enter: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  rows before the yes ["LATE06:00–18:00Hunter, Ranger, SaberMeetingfirst meetingBy Saber"]
+  Enter: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  Escape: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  beside: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  after reload the row ["NOT TYPED","main"]
+  Escape: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  Delete double-tapped: rows [] windows [] Undo offers Undo — Meeting for 3 people
+  beside: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  after reload: rows []
+  one Undo: rows ["LATE06:00–18:00Hunter, Ranger, SaberMeetingfirst meetingBy Saber"]
+  Redo: rows []
+-- from the day: "Take me out" offered true
+  yes: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window closed, keys BODY
+  Enter: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  Escape: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  beside: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window open, keys BUTTON#[inped-takeout] ""
+  after reload: rows []
+  after reload, as Saber: the meeting ["Hunter, Saber21 Jul 06:00–18:00MeetingLATEfirst meetingBy Sabernow"] the weekend duty ["Blade, Hex25 Jul 06:00–18:00DutyLATEweekend dutyBy Sabernow"]
+  yes: {"t":"Take yourself out of this input? It stays for the other 2 people.Take me outStay in","blue":["Stay in"],"keys":"Stay in"} → card gone, window closed, keys BODY
+  after reload, as Saber: the meeting ["LATE06:00–18:00Hunter, SaberMeetingfirst meetingBy Saber"] the weekend duty ["LATE06:00–18:00Blade, HexDutyweekend dutyBy Saber"]
+== W10-1f-D · w10-lib v1 · 2026-12-25T04:25:02.076Z
+chrome 159.0.8154.112
+  chip ["Bidding closed"]
+  chip now ["Open for bidding 15 Jul – 31 Jul"]
+  Ranger bane Blade slash ["20:","21:","22:","23:","24:"]
+  Blade 8 Jul LL
+  week ["Jul 20","Jul 21","Jul 22","Jul 23","Jul 24","Jul 25","Jul 26"] app date Wed Jul 15 2026 09:00
+  picked: ["2 picked"] ["Hunter","Ranger"]
+  the pop-up opened: rmk 1109-1143 foot 1206.6 list 0/479 page 1377 win 0,0 hit off/off "first meeting"
+  wheel 1: its list 120/479, the page behind 1377
+  wheel 2: its list 240/479, the page behind 1377
+  wheel 3: its list 360/479, the page behind 1377
+  wheel 4: its list 479/479, the page behind 1377
+  wheel 5: its list 479/479, the page behind 1497
+  wheel 6: its list 479/479, the page behind 1617
+  wheel 7: its list 479/479, the page behind 1737
+  wheel 8: its list 479/479, the page behind 1857
+  wheel 9: its list 479/479, the page behind 1889
+  low window: before {"list":117,"max":117,"q":null,"keys":"✓ Delete"}
+  asked {"list":117,"max":117,"q":[37,163,230],"keys":"Cancel"}
+  Cancel {"list":117,"max":117,"q":null,"keys":"Post out"}
