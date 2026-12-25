@@ -1,6 +1,6 @@
 # The database limits test: what works, what needs a way round, what is not tried
 
-For [DB-LIMITS-TEST] (D3402, cut down by D4545). **DRAFT, 25 Dec 26, evening, chat 592: two tries are still to come (marked "to come").**
+For [DB-LIMITS-TEST] (D3402, cut down by D4545). **DRAFT, 25 Dec 26, evening, chat 592: one try is still to come (marked "to come").**
 Tried by the owner on his Microsoft test account with made-up data, from his PC, in the Power Apps player. Seen once, on a trial
 account, by one admin account: the times are not a promise for his workplace, whose rules and speed are its own.
 
@@ -27,7 +27,7 @@ as "works" means that Microsoft gives Raptor what the design counts on, not that
 | Making a photo smaller before it is sent (his idea) | **Works on this PC**, not tried in the player with a real photo | A made-up certificate of 4032 x 3024: 3.8 MB to 0.26 MB at 2000 px, in 0.16 s, its small print readable. Raptor does not do it today; a PDF is not made smaller this way |
 | Two years of data, 60 people looking | to come | |
 | A member who may only look | **Works** | With no role he reaches no table ("Basic User" alone gives nothing on them). With a role holding only Read on the three tables, all 30 saves came back for him and his change was refused, though Raptor itself let him edit; after a reload it was gone |
-| Raptor itself gives a new person his Microsoft right | to come | Built and passing on the made-up Microsoft: one button puts the member in a team that carries the role |
+| Raptor itself gives a person his Microsoft right, so that nobody enrols him twice | **Works, pressed by a full Microsoft admin** | Once, by hand: a team "Raptor members" (type Owner) that carries the look-only role. The member was locked out; one button on the page put him in the team (`AddMembersTeam`, 0.92 s); 16 s later his own window read all 30 saves. **Not tried:** the button pressed by a Raptor admin who is not a Microsoft admin, as at his work (he needs at least the rights the team has, and rights on teams and users); taking somebody out; a person the environment does not know yet, who still needs a licence and entry to the environment from the IT side |
 | Microsoft's "Sign in required" box on a page left open | being timed | None in the first 4 hours (17:13 to 21:13), one window, clicked in at some time |
 
 **The named way for the two clash rows:** nothing is overwritten. Each save is a new version whose ID is worked out from the version
