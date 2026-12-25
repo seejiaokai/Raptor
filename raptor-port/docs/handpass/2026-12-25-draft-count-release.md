@@ -69,10 +69,18 @@ Branch `claude/draft-count-handover-360`, pull request 965, the exact count's sw
 ## Findings
 
 1. **One section's Auto sort writes no line in the history** (`ui/board.ts`, the `sortsec` branch), for a wave, a duty block, sims, Ground and the programme; "Sort all" writes one. Older: `main` has it. Its words are ruled, "Ground · Auto sorted" (D4078). Shown failing by the host for the Common Programme and the Ground Programme, the rows moved and no line kept (`D:/raptor-work/595/autosort-probe-595.test.tsx`); the other three read in the code only.
+2. **An Undo of a change that wrote no line is NEW beside a heading with no number** (a row moved by its arrows, a bid placed, a man's initials, flight or remarks). The code read and the builder; shown failing by the host. Older. With "For him" 1: the same gap between the number and the list.
+3. **A withdrawal is not counted once the issue's own publish line has left the history** (edit history cleared, or 2,000 newer lines). The code read; shown failing by the host. Rare; the withdrawal is still listed. For the backlog.
+4. **An account made after an issue went out gets "1 new" when that issue is withdrawn,** though he never marked it seen (D4292, T4). The code read; not run. Rare, hides nothing. For the backlog.
+5. **A withdrawal by Undo reads "Undo — publishing a day" as its NEW line** where D4292's example says "AL1 withdrawn". The count is right, the words are not his. To tell him.
 
 ## Walks
 
+Walker 2's start in the cloud was refused by the app's auto mode; it walks on the PC. Walkers 1, 3, 4 and 5 in the cloud. All on 385f09b7b3.
+
 ## Reads
+
+080b750432 and ee2b1a3723 together: one fresh, blind Opus (`raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-simple-new-read-opus.md`), the security side with it: no fault on an ordinary day, findings 2 to 5. Astra's two seats owed from 27 Dec.
 
 ## Checks
 
