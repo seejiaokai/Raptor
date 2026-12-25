@@ -7,3 +7,14 @@ Hunter desktop: AGREE Tue 3 new, Wed 1 new, top clock 4, info and board and view
 Saber phone: top 9 = Mon 1 pending with dot + Tue 7 new + Wed 1 new [p1-18]; window per day [p1-19, p1-20]; tap on "CX DUE WX - this line" goes nowhere [p1-21]; SAFETY WALK start 10:30>10:45: top 8, Tue 1 pending with dot [p1-22]; Mark: all clear [p1-23]; signs, Publish AL1 Tue [p1-24]; 20 Jul and back, reload (asks sign-in): the same [p1-25, p1-26]
 Repeat, fresh browsers: Saber adds a wave ZU ACM 18:00-19:20 Nomad/Ledger on Tue; Hunter: 1 new; Hunter presses CX on it (WX): 6 new, everywhere the same [p2-01, p2-02, p2-03]. The same with a new ground item: 1 > 4. Changing one seat or publishing leaves it at 1.
 Hunter cancels an old line (VL SAT); Saber, desktop: listed as 'The day / CX DUE WX - this line', a press on it goes nowhere, its hover says 'This change has no place on this page to go to' [p2-04]
+
+# THE BREAKER (each in its own fresh browser, from one base: Monday published, nobody with anything new)
+B1 (Saber's tab and Hunter's side by side, hers reloaded before each look). Tue MASS BRIEF start 06:00>06:05: 1. Dragged above SODB: 1. End 06:30>06:45: 2. Deleted: 1. Undo: 2. Undo x3: nothing, clock alone. Everything listed each time [b01-*]
+B2 Hunter changes Saint's Tue appointment to end 16:30 in Inputs: Saber 1. Its row's remark on the board: 1. Its row's start: 1. Marked, then put back in Inputs: Saber 1, Ranger nothing [b02-*]
+B3 FLY W EXT SQN start, Saber and Hunter in turn, six changes: each reads 1 on coming back. The last back to 08:45: Saber 1. Saber marks: 0, Ranger still 1 (his own part: the seed's time is written 0845 without the colon, see B3b) [b03-*]
+B3b The same put-back once the time carries its colon (typed 0850, 08:45 / 1000, 10:30, 1000): Ranger nothing, the other changer 1. Only the demo's own colon-less time counts 1 after its put-back. B3c typed on the week: 0845 is written 08:45
+B4 Saber changes Tue and Wed; Hunter 2; marks Tue: 1; marks the week: 0. Saber's Undo (Wed): 1; Undo (Tue): 2; Redo x2: nothing [b04-*]
+B5 Tue published, AL1 published, Hunter marks. Saber withdraws: Hunter 1 (1 pending with dot). Published again: 0. Withdrawn again without a mark between: 1. Hunter marks, published again, withdrawn a third time: 0 [b05-*]
+B5r repeated fresh: marks AL1, withdrawn 1, marks, published again 0 (the Mark button greyed), withdrawn again: 0 everywhere; "AL1 withdrawn" stands twice in All changes
+B6 Saber: a document on Saint's appointment, a calendar note, a start time: Hunter 1, all three in Everything. Undo x3: nothing, all six lines in Everything [b06-*]
+B8 Saber changes Tue, Hunter Wed; Hunter marks the week: Ranger still 2, Saber still 1. Saber marks Wed, Ranger marks Tue: Ranger 1 (Wed). Reload: the same [b08-*]
