@@ -2,7 +2,7 @@
 
 For [UNDO-DAY-ROW-LOST] and the Transfer step. The page: https://claude.ai/artifact/BhJUuoCMXm2btNgaihrYgy (three questions, recommended 1A 2A 3A). His words are saved here as he gives them; the rules are written together at the round's end (D4172, D4349).
 
-**The round is open: questions 2 and 3 are not answered yet.**
+**The round is closed: question 1 became D4566; questions 2 and 3 were withdrawn by the agent (about 15:58), never answered.**
 
 ## Question 1, and who may manage such a meeting
 
@@ -20,8 +20,9 @@ He was told: any scheduler, Saber (the master admin) too; nobody can newly put a
 
 The agent's reading, to tell him with the rules: this answers question 1 too (A: the meeting goes back, with both names), since putting it back is one of the things named.
 
-## Question 2: who earns OIL from 142's ALL AVAIL meeting
-Not answered yet.
+## Questions 2 and 3: withdrawn, not answered
+Both asked about a version built another way than he had settled. His words: *"dont understand Q2 why are there 2 same inputs on 142 and 149?"*, *"did we agree both schedules will show the same input?"* (told: no; D2098 and D2149 say the opposite), *"im utterly confused. fable whats going on can u fix what mess had opus created? Idk whats true now, what we have agreed on. why is opus coming up with weird questions we didnt agree on"*, *"are u lazy, how can we fix lazyness on opus? seems like u are skipping things, lack of intelligence, poor recommendations"*, *"fable what do u think"*.
 
-## Question 3: the three notes, and the reading that a meeting with nobody from 142 left is 149's
-Not answered yet.
+**The cause:** the app reads whose a shared entry is off the men named in it (`engine/inputs.ts` `inputOnDay`, `inputSquadrons`); he ruled that it stays on the squadron it was filed on (D2243, D2265). So the whole meeting showed on 149's schedule too, and its ALL AVAIL counted 149's people. A fresh Opus checked the whole rule against his rulings (25 Dec 26): an entry for one person is his and moves with him; an entry shared by several people, or for ALL AVAIL, belongs to the squadron it was filed on, whoever moves or is taken out; leave, medicals, overseas duties, courses, Attach and SANS availability follow each person; its ALL AVAIL counts that squadron's people and anyone it has planned that day (D2332; that each squadron's counts only its own is D2097, a lean, not confirmed). The agent's reading, to tell him: to be built with borrowing, the first step that can make such a meeting; he was told "the step that lets a man move squadron". Of 149's admin he was told first that he "can't touch" the meeting, then, about 15:58: "He can't change the meeting, but you also settled that a squadron can take its own man off by deleting his row."
+
+**Not to be asked again as they were.** Never build: a meeting that jumps to another squadron when its last own man is taken out, and the two notes about it.
