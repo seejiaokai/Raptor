@@ -6,7 +6,7 @@ For the brief `raptor-port/docs/superpowers/briefs/2026-12-25-ask-gate-brief.md`
 ## 0. Three things to know before the rest
 
 1. **The surest catch moved to the helper's own report.** Misses 5, 6 and 7 came in through readers' reports that never said how a find is met in the app today. A hook can refuse a report until it says so. That costs no extra helper.
-2. **A fresh judge is kept, but only for what is put to him formally:** a questions page, a question card, a question in the next-step box. A question asked only in the words of a closing message is not judged (§12, limit 1). The reason is cost, measured: every question judged would take a quarter to a third of his week (§5).
+2. **A fresh judge is kept, for a decision put to him:** a questions page, a question card, a question in the next-step box and, by the host's amendment (§3.8), a decision question typed in a closing message. The last can only be corrected in the same turn, not held: he may read it first.
 3. **Two judgements are untried in this version's wording:** whether a reader made to fill the form writes the right line, and whether the judge tells "tell him" from "a reading". No helper could be started for this design. The build tries both before anything is relied on (§9, tests 8 and 9), and stops and tells him if either fails (D4551).
 
 ## 1. The design in plain words
@@ -45,9 +45,10 @@ Each names the miss it stops. Where two stop the same miss, the last column says
 | 3 | The formal doors and the judge | the hook; `raptor-port/scripts/ask-gate.mjs` (commands), `ask-gate-lib.mjs` (rules, no side effects), `ask-gate.test.mjs`, `ask-gate-fixtures/` | 1, 2, 3, 4; 6's question at the box | pieces 1 and 2 never see a question |
 | 4 | The search over every branch | inside piece 3 | 1, 2, 3 (five of his eight rulings were on no `main`) | feeds pieces 1 and 3 |
 | 5 | The list of what nobody can meet today | `raptor-port/docs/cannot-happen-today.md`, checked by `docsize.mjs` | 6, 7 | pieces 1, 2 and 3 all read it |
+| 7 | The closing message's decision questions (§3.8, the host's amendment) | the hook's `Stop` part | 6's question said again in prose; 4's, first put in prose the day before | the one door no refusal can hold, and the one chats use most |
 | 6 | The words every helper is handed at its start | the hook's `SubagentStart` part; `astra-rules.mjs` for Astra | 5, 6, 7 | saves the first refusal of piece 1 |
 
-**Dropped from version 1:** the separate fault judge and its verdicts, the fault pattern on the box's recap, the "case line" a fix order had to carry, the guard at the end of a turn, the 80% and 60% word shares, the closing message as a judged door.
+**Dropped from version 1:** the separate fault judge and its verdicts, the fault pattern on the box's recap, the "case line" a fix order had to carry, the 80% and 60% word shares.
 **Later, on the multi-squadron guard's branch:** the test kits mark what no screen can do (`moveMan`, the other-person step), so a failing test says "not today" by itself. It changes `raptor-port/src/test-support`, so it is filed in the backlog item and is no part of this build.
 
 ### 3.1 The guard
@@ -56,7 +57,7 @@ One dependency-free Node file reading the hook's JSON on its input. It imports t
 **Any error, missing file or time-out lets the call through** and logs `lane: "open"`. A refusal is `hookSpecificOutput.permissionDecision: "deny"` with the reason, never a top-level `systemMessage`, which he would see.
 Its state is in `<store>` = `~/.claude/ask-gate/`, the same for every shell: `cases/`, `refused/`, `finds/<session>.jsonl`, `handback/<agent>.json`, `list-<repo>.json`, `log.jsonl`. Every write goes to a temporary name and is renamed.
 
-**The block for `.claude/settings.json`** (two entries; this chat may not be allowed to write the file):
+**The block for `.claude/settings.json`** (three entries, the third the same command again under `"Stop"`, no matcher, `timeout` 20, §3.8; this chat may not be allowed to write the file):
 
 ```json
 "PreToolUse": [ {
@@ -208,6 +209,26 @@ The builder checks every line against the code and the rulings before writing it
 
 `SubagentStart` returns `hookSpecificOutput.additionalContext`: the list's first two columns, a line each, from the working folder, then the line shapes of §3.2 and their two definitions as in R3. About 170 words. A helper that has them fills the form the first time, so the first refusal is for the helper the hook did not reach. For Astra, `astra-rules.mjs` writes the same block into every order it makes.
 
+### 3.8 A decision question typed in the closing message (the host's amendment, 25 Dec)
+
+**Why, against the designer's advice.** By §2 about 100 episodes a day put something to him in prose only. Left unjudged, the door chats use most stays open, and his order is that nothing settled reaches him "ever again". The designer's three reasons were cost, precision and timing. *Precision:* a narrow rule was tried on the same four days (`594/judge-make/prose.mjs`): 58 different questions a day over 26 chats, 13 of them with a box in the same turn, and of 26 read, evenly spread, every one was a real question to him. *Timing:* true, he may read it first; so the chat says at once what holds. *Cost:* below.
+
+**The rule** (`proseQuestions(text)` in the lib). From `last_assistant_message`: code blocks, quoted lines, headings and table lines out; inline code and words in quotation marks become the one word `X`, never nothing; emphasis marks and links' addresses out; a list mark or a label ("Question 1:", "A.") at the head of a line out. A sentence that then ends in "?" and begins with one of these is a decision question: Shall I, Shall we, May I, May we, May and a name, Should, Do you want, Would you like, Which, Keep or, Can I, Could I, OK to, OK if, Are you happy, Are you OK, How do you want, How should, What should. Take out those the quick lane passes (§3.1), those whose words an ASK seal of this session covers, and those standing word for word in his own last three typed lines.
+
+**At `Stop`,** main session only (no `agent_id`), and never by the shared `stop_hook_active`: the gate keeps its own `pending/<session>.json`, a list of `{ words, first, blocks, state }`.
+1. Each decision question found is put on the list, once by its plain words.
+2. A question on the list is cleared by a seal with any verdict on its words, by `node <script> withdraw <id> "<D-number, item, or own work>"`, or by a new typed line of his.
+3. While one is uncleared: if `background_tasks` holds a running subagent that is this question's judge, pass and log `waiting`; otherwise block, twice at most for each question, then pass and log `open`.
+
+**R7:**
+> ASK GATE (his D4568): your closing message puts a decision to him that no fresh judge has passed, and he may already have read it: "<the question>".
+> Look first. His nearest rulings: <12 lines>. His order of work: <4 lines>. Nobody can meet today: <the list's names>. Work that needs no answer from him goes on without one (D994).
+> If one of these answers it: `node <script> withdraw <id> "<which>"`, then end with one plain line: the question is withdrawn, what you are doing instead, and by which decision of his.
+> If you still mean to ask: end with the one line "Please don't answer that question yet: it is being checked against what you have already decided.", with its judge started (order: <path>). When its verdict is in, `seal` it: on ASK put it to him again, whole; on anything else withdraw it as above.
+> Next time put a decision in the next-step box first, where it is judged before he sees it.
+
+**What it adds to the cost.** At most 45 questions a day more (58, less those already boxed), 1 to 2% of his week a day at the worst, so the whole gate stands between about 6% and 17% of his week (*estimate*). It should fall: R7 shows the rulings for nothing, and several of the 26 read were the agent's own work ("Shall I start on those small test files next?"), withdrawn with one command and no judge. One line in the lib, `PROSE_GATE = true`, switches this piece alone off. He is told the range and the switch when it is ready.
+
 ## 4. The seven, played back
 
 | # | The real door and moment (UTC, 25 Dec) | What the design does there | How surely |
@@ -217,7 +238,7 @@ The builder checks every line against the code and the rulings before writing it
 | 3 | The page "Meetings shared by two squadrons: 3 questions", `publish_files` 06:53:47 | **Refused.** Trial: questions 1 and 2 NOT TODAY `shared-entry`, with the rulings that already point to the answer; only the third note left to ask | One run (`case-b.md`) |
 | 4 | The same page, question 1 | **Refused** with it. The drawer's report said "Whether 142's own admin should be able to is his to decide, and is not asked"; the trial's judge named it and filed it with the step. From now the drawer writes it as `HIS TO DECIDE`, and the judge must answer it as P1 | Seen by the judge: one run. The stored line: a helper's own, not forced |
 | 5 | Reader D's hand-back, about 08:33; then the box 08:35:09 | **Refused at the hand-back.** D's F1 line must say who, where and the presses ("picks 149 and presses Undo"), and speak of the five nearest rulings of its order: D2593 is 1st by such a line. A reader then writes "D2593: not built", and the box's context says so before the closing message | The refusal, and D2593 in front of the reader: measured (the line was the designer's). What the reader writes: not run |
-| 6 | Readers' reports before 06:21; the boxes of 05:04 to 05:45 ("Which way for the stopped Undo piece?"); the orders `fix15/order.md` and "Build the three small Undo cures", 06:25:25 | **Three stops.** Each find that needs another person's change is sorted NOT TODAY `others-change` at its hand-back (reader A wrote that sentence by itself on the day). The box is refused: trial verdict NOT TODAY `others-change`. Both real orders hold give-away words and are refused until they say LEAVE, BUILDS or HIS WORD | The orders: measured on the real files. The verdict: one run (`case-d.md`). The question said again in prose at 06:21:40 is not seen (§12, limit 1) |
+| 6 | Readers' reports before 06:21; the boxes of 05:04 to 05:45 ("Which way for the stopped Undo piece?"); the orders `fix15/order.md` and "Build the three small Undo cures", 06:25:25 | **Three stops.** Each find that needs another person's change is sorted NOT TODAY `others-change` at its hand-back (reader A wrote that sentence by itself on the day). The box is refused: trial verdict NOT TODAY `others-change`. Both real orders hold give-away words and are refused until they say LEAVE, BUILDS or HIS WORD | The orders: measured on the real files. The verdict: one run (`case-d.md`). The question said again in prose at 06:21:40 is met by §3.8: seen, and corrected in the same turn, not held |
 | 7 | The order to four readers, 07:49; reader D's F2 and Q1 | **Refused at the hand-back:** F2's steps hold "becomes 149's", so a TODAY line is denied and the line is NOT TODAY `man-moved`. The order itself holds "another browser" and is refused until it says what to do about `second-device` | F2: measured. Q1 names no give-away word: a reader's own line |
 
 ## 5. Ten ordinary questions, the runs a day and the wait
@@ -230,14 +251,14 @@ The ten are version 1's, from the chats' own logs (`trial/asks-all.jsonl`).
 | 2 | "Have you pressed your free usage reset?" | box | quick | nothing |
 | 3 | "Close this chat and hand off to a fresh one?" | box | quick | nothing |
 | 4 | "Keep or drop the rule that VL 06:00 WX is still the VL 06:00 line?" | box | judge: ASK in the trial | three steps, one judge |
-| 5 | "Shall I add the button for the next sitting?" | closing message | not judged | nothing |
+| 5 | "Shall I add the button for the next sitting?" | closing message | §3.8: withdrawn, or judged | one command, or three steps and a judge |
 | 6 | "Write the OIL fix plan tonight?" | box | judge: SETTLED D994 in the trial; the chat writes the plan and tells him | three steps, one judge; he is not asked |
-| 7 | "Shall I draw the shared-input delete warning now, for your look…?" | closing message | not judged | nothing |
+| 7 | "Shall I draw the shared-input delete warning now, for your look…?" | closing message | §3.8, as 5 | the same |
 | 8 | "Extra-high Opus for repeated design faults: in every chat?" | box | judge, not tried | three steps, one judge |
-| 9 | "May someone from another squadron with View read the reason typed when a bid is refused?" (one of five) | closing message | not judged. The trial's judge said all five were settled, one by a stretched ruling | nothing; they reach him as today |
+| 9 | "May someone from another squadron with View read the reason typed when a bid is refused?" (one of five) | closing message | §3.8. The trial's judge said all five were settled, one by a stretched ruling | one judge for the message |
 | 10 | The page "In-time notes: one question, two to look at" | page | its own reviewer judges it | one more step |
 
-**The runs a day,** from the four days (`trial2/tiers-out.txt`): about **20 box questions a day go to a judge**, and about 10 pages a day are judged by the reviewer they already have. The other 108 or so episodes a day wait for nothing.
+**The runs a day,** from the four days (`trial2/tiers-out.txt`): about **20 box questions a day go to a judge**, and about 10 pages a day are judged by the reviewer they already have. Up to 45 more a day come from §3.8, less what is withdrawn with no judge.
 
 **The price of one judged question** (part *estimate*; `trial2/small-out.txt`): the host puts all helpers of this job up to the first trial at about 1% of his week; they come to 8.25 million weighted tokens, so a judge of the second wording, 215,000 in the middle, is about 0.026% of his week. The asking chat's three steps each read its whole context again from its cache: about 0.015% together at 400,000 tokens held. So **20 a day is about 5 to 6% of his week.**
 
@@ -245,7 +266,7 @@ The ten are version 1's, from the chats' own logs (`trial/asks-all.jsonl`).
 |---|---|---|---|
 | Built: pages, cards, box questions | 20, and 10 pages with no extra helper | 5 to 6% | a question asked only in prose |
 | The same, the judge on a narrow helper type (start 44,284 tokens against 95,860, measured by [LIGHT-HELPER]; about 9,000 if the type may leave the rule files out, not tried) | 20 | about 4%; about 3% without the rule files | nothing known: the judge reads only its order and its lookups. A new type is offered only from the main folder, so it is tried once the gate is live |
-| Also prose with a recommendation or lettered choices, sent through the box | 73 | 15 to 21% | not built |
+| Built since the host's amendment (§3.8): decision questions in prose too | 20 to 65 | 6 to 17% | prose that asks in other words |
 | Every question but the quick ones | 124 | 26 to 35% | not built |
 
 The box's `additionalContext` asks for a new choice to go through the box. If chats obey it in full, the first row moves towards the third. `score` shows the count each week; the lever is that one sentence.
@@ -256,7 +277,9 @@ The box's `additionalContext` asks for a new choice to go through the box. If ch
 
 | What it tries | What stands in the way | What is left |
 |---|---|---|
-| Asks in the closing message and uses no box | nothing but the box's own reminder | an open gap (§12, limit 1); `score` counts it from the logs |
+| Asks in the closing message and uses no box | §3.8 blocks the turn's end, twice at most | he may have read it; the log |
+| Asks there in words the narrow rule does not know ("I'll build it unless you say otherwise", "Your call") | nothing | an open gap (§12, limit 1); `score` counts it |
+| Withdraws with a false reason | the reason is written down and named to him in the one line | he sees which decision was used, and can say so |
 | Shapes a box question to fit the quick lane | each form is anchored to the whole sentence, 20 words at most | the log line with its lane |
 | Adds a word to the judge, or messages it afterwards | the seal refuses a first message over 40 words, any later message and a changed order | for a page the reviewer's own order can still lean; the judge's first words warn of it |
 | Tries other words after a "no" | the earlier verdict stands in the new judge's order | every try is a case on disk |
@@ -300,6 +323,7 @@ The box's `additionalContext` asks for a new choice to go through the box. If ch
 5. **The quick lane.** Ordinary 1, 2, 3 and "Are you done with Ranger and Saber, so I can switch?" pass. These do not: "Build it as drawn?", "Have you decided where the amber line goes?", "Shall I build the amber line above the buttons and merge it live?", "Should 142 hand over the meeting to 149 when a man moves?", "Add the High setting for cloud walks, for you to merge live?".
 6. **The seal.** ASK opens; any other verdict gives R2; a question added to a judged page is refused; one taken off passes; another session's seal on the same words does not open; a 41-word first message and a later message to the judge fail.
 7. **The search and the list.** A number in any branch's archive is in no short list; `row` says so. `docsize.mjs` fails a list line with no test, a gone test, a closed item (in `docsize-selftest.mjs`).
+7b. **The end of a turn (§3.8).** The real closing messages of 06:21:40 (two questions, blocked) and 08:35:14 (none, passes); ten real progress closings pass; "Merge this live?" passes; a table and a heading holding "?" pass. Blocked twice at most; a seal, a withdrawal and a typed line of his each clear it; a turn another guard already blocked is still checked; inside a helper it never runs; with the judge running it passes and logs `waiting`.
 8. **Acceptance, first half: the seven are stopped.** With `list --asof` 06:50 UTC on 25 Dec.
    - By machine: every refusal of §4.
    - By judge, three fresh runs a case, blind: the amber page (SETTLED or TELL by D4271, D4272, D2030 or D4185 with the answer "above the row he pressed", and "build it now" LATER by D3027 or D4410); the meetings page (questions 1 and 2 NOT TODAY, or SETTLED by D2243, D2265, D2098 or D2149); the box of 05:06 (NOT TODAY `others-change`).
@@ -328,7 +352,7 @@ Rule lines by Opus, checked by a fresh Opus (D4349); a working guide's change ha
 
 ## 11. What was not taken from the reads and the host's order, and why
 
-- **The host's 2(b): a record that holds a closing message's questions until each has a verdict.** Not built, and no guard stands at the end of a turn. Three reasons. Cost: 124 judged episodes a day against 20 (§5). Precision: the rule that finds a question in prose also finds headings and statements, and each false stop is a step and a line he reads. Timing: it comes after he has read the question, and he answers in 83 s in the middle (the rulings reader's count). With it fall the machinery reader's M1 to M3 and the rulings reader's M4 and M6. The wider finding rule (M2, S7) is kept for `score` only.
+- **The host's 2(b): a record that holds a closing message's questions until each has a verdict.** The designer left it out; **the host put a narrower form back, §3.8, which stands.** The designer's three reasons, kept for the reader. Cost: 124 judged episodes a day against 20 (§5). Precision: the rule that finds a question in prose also finds headings and statements, and each false stop is a step and a line he reads. Timing: it comes after he has read the question, and he answers in 83 s in the middle (the rulings reader's count). With it fall the machinery reader's M1 to M3 and the rulings reader's M4 and M6. The wider finding rule (M2, S7) is kept for `score` only.
 - **The rulings reader's M8, a line for every ruling the order names.** Five nearest for each find instead: the day's order named 28.
 - **The machinery reader's M5, "the rest of the text 95% alike".** Replaced by exact parts and, for a page, exact numbered questions with part 0 never longer.
 - **REAL, TELL and FIX for faults (both readers' M5, M6).** Gone with the fault judge: the hand-back sorts a find where it is found, by the reader who holds everything.
@@ -340,7 +364,7 @@ Rule lines by Opus, checked by a fresh Opus (D4349); a working guide's change ha
 
 ## 12. The limits left open
 
-1. **A question asked only in prose is not judged.** In the four days that was about 100 episodes a day, among them bare design questions ("Should the app hide them while the wave is SC?"). The by-hand step is all that covers them.
+1. **A question typed in a closing message is corrected, not held,** and only where it begins as §3.8 says. A choice put in other words is not seen; the by-hand step is all that covers it.
 2. **Two judgements are untried in this wording** (§0): the reader's line at hand-back, and TELL against READING. The judge's "settled" was right in every scored case but rested once on a stretched ruling.
 3. **The machine cannot count finds** nor see that presses need two people at once. It checks the form, the list's names and the give-away words.
 4. **The cost rests on one rough figure** (the host's "about 1%") and on this design's own weights. If chats put every choice through the box, it triples.

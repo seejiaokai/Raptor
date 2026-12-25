@@ -20,6 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/ask-gate-594 -->
+### CHAT 594: THE CHECKER HE ORDERED ([ASK-GATE], D4568): designed, read, its judge tried; being built — written 25 Dec 26 — verify before use
+- **State:** nothing live, no pull request yet. The design, version 2 with the host's §3.8, is the one file to build from: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`. The running log, the reads, the judge's trials and the scripts: `D:/raptor-work/594/` (`state.md` first; reports in `reports/`).
+- **Next:** one fresh Opus checks the rewrite; a fresh Opus builds by its §9, failing tests first; the acceptance trials (tests 8 and 9); code reads by risk (a safety guard: high); the guide pages of its §10, each rule line checked by a fresh Opus; the pull request; his "merge live", asked with the cost and the switch.
+- **Care:** he is asked nothing on the way; if a miss comes back wrong twice in three, stop and tell him. The app refused this chat a settings file in a scratch folder: try the branch's own by the normal tool only, and if refused hand him the block. Do not touch the multi-squadron guard; the opening line for its next chat comes from the CHAT 593 line on `claude/msq-guard-496`, with chat 590's note: `page` and `affects` join `OWN_FIELDS`, `wordsOf` and the standing check.
+- **Rulings:** D4568 brought over; chat 590's of the same number is D4569, next free D4570 · **Limit raised (D3601):** the backlog 4171 to 4180 · **Reads owed:** Astra's of the design (out of allowance until 27 Dec, a fresh Opus read in its place) · **Next chat number:** 596 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/serene-vaughan-8e6637 -->
 ### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished 25 Dec 26, its records live on his "merge live" of that day (pull request 1066) — verify before use
 - **State:** done. A helper type that starts at 53,000 tokens, not 96,000, was tried on one real build beside the usual one: 3% dearer, and one small fault the other lacked. Dropped; its file is not in the project or in his personal Claude folder. All of it: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.
