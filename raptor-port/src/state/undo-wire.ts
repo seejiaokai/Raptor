@@ -21,8 +21,8 @@ import { roleStore, invalidateRoleTargets } from './mission-roles'
 import { decodeRoleId } from '../engine/mission-role'
 import { peopleStore, settingsStore } from './people-settings-commit'
 import { rosterRestoreProblem } from './roster-restore'
-import { seedAccounts, levelIn, accountById, ACCOUNT_PFX, signedInAccount, adminNow, masterRightLeft, plansOnMembers, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
-import { unitRows, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds } from './units'
+import { seedAccounts, seedAccountRow, levelIn, accountById, ACCOUNT_PFX, signedInAccount, adminNow, masterRightLeft, plansOnMembers, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
+import { unitRows, seedUnitRow, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds } from './units'
 import { trackerWaitsOn } from '../tracker/undo-bridge.js'
 import { setDescribeUnits } from '../undo/describe'
 import { store } from '../engine/hooks'
@@ -686,11 +686,8 @@ function accountImage(id: string, v: unknown): any {
   if (v && typeof v === 'object') return v
   return seedAccounts().find(a => a.id === id) ?? null
 }
-/* A LATER STEP OF HIS ON ANOTHER SQUADRON THAT STANDS ON AN EARLIER ONE, no record shared (timeline.ts standsOn; his D2593, D4249): made on the
-   squadron the earlier one added; of the same right or the same squadron's place; or a right, or a squadron's place, whose sign-in, squadron or place
-   the earlier one made. Undone out of that order the save gate refuses every press, saying nothing of where to go. Whatever else one step needs of
-   another (a right and the sign-in under it, a name, a last admin) is not listed here: the rules are asked of what would stand (unborne below,
-   timeline.ts elsewhereFirst). */
+/* WHAT ENDS A REDO WITH NO RECORD SHARED (timeline.ts endsRedo, restsOn; his D2593): a new step of the same thing under a new id. Only that: whether an
+   Undo or a Redo may go is never read off these lists, but asked of the rules and of the save gate (timeline.ts refusalOf). */
 /* (one man's right to one squadron, one squadron's place, a squadron of one number or one colour slot, a man's sign-in, a sign-in name and a callsign, is one
    thing whatever row holds it: taken and given again, or undone and added again, it has a new row) */
 const aboutOf = (c: Change): string[] => {
@@ -703,7 +700,7 @@ const sameThing = (a: UndoEntry, b: UndoEntry, but?: RegExp): boolean => {
   const his = new Set(a.forward.flatMap(aboutOf).filter(x => !but?.test(x)))
   return his.size > 0 && b.forward.some(c => aboutOf(c).some(x => his.has(x)))
 }
-/* (a name he took and let go again holds nobody up: whether it is free NOW is the rules' to say) */
+/* (…with a Redo that has ended, a later one of the same right, place or number goes too, never one of only the same name: that may be free) */
 const NAMES = /^(man|name|cs):/
 /* the rows a step CREATED: a sign-in (or one it put on another man), a squadron, a place, a right that was not there before */
 const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
@@ -715,7 +712,7 @@ const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
 /* WOULD A PLAN STAND ON A MEMBER'S SIGN-IN, were these changes made now (accounts.ts plansOnMembers; a right under the master mark is masterRightRefusal's,
    below)? Read of what would stand, not of who did what when: an admin of 142 may hold View of 149, so making him one is in nobody's way. One that
    stands so already is not this change's doing. */
-function unborne(changes: Change[]): boolean {
+function unborne(changes: readonly Change[]): boolean {
   if (!changes.some(c => isAccountRow(c) || isGrantRow(c))) return false
   const then = plansOnMembers(accountsAfter(changes) ?? ACCOUNTS_LIST, unitRowsAfter(changes as any))
   if (!then.size) return false
@@ -737,20 +734,36 @@ function trackerWork(e: UndoEntry): boolean {
     return left > 0 && !sameImage(bare(his[0]?.x.before), bare(his[his.length - 1]?.x.after))
   })
 }
-/* what a step rests on that the earlier one CREATED: the squadron it was made on, a right's sign-in or squadron, a place given to a squadron */
-function restsOnMade(later: UndoEntry, earlier: UndoEntry): boolean {
-  const made = madeRows(earlier)
-  if (!made.size) return false
-  if (made.has(UNIT_PFX + later.madeOn)) return !later.forward.some(c => c.collection.startsWith('trk.')) || trackerWork(later)
-  return later.forward.some(c => {
+/* the squadron these changes take away, if any; and whether a step is work done on it (his D4249) */
+const goneBy = (changes: readonly Change[]): string => {
+  const c = changes.find(x => x.collection === 'settings' && String(x.id).startsWith(UNIT_PFX) && (x.op === 'delete' || x.after == null))
+  return c ? String(c.id).slice(UNIT_PFX.length) : ''
+}
+const workOn = (e: UndoEntry, changes: readonly Change[]): boolean => {
+  const u = goneBy(changes)
+  return !!u && e.madeOn === u && (!e.forward.some(c => c.collection.startsWith('trk.')) || trackerWork(e))
+}
+/* does a later undone step go with an earlier one whose Redo has ended: of the same right, place or number, or resting on what that one made? */
+function restsOn(later: UndoEntry, ended: UndoEntry): boolean {
+  if (sameThing(ended, later, NAMES)) return true
+  const made = madeRows(ended)
+  return made.size > 0 && (made.has(UNIT_PFX + later.madeOn) || later.forward.some(c => {
     const r: any = c.collection === 'settings' ? c.after ?? c.before : null
     if (!r) return false
     if (isGrantRow(c)) return made.has(ACCOUNT_PFX + r.account) || made.has(UNIT_PFX + r.unit)
     return String(c.id).startsWith(UNITPLACE_PFX) && (made.has(PLACE_PFX + r.place) || made.has(UNIT_PFX + r.unit))
-  })
+  }))
 }
-/* (…or it is of the same right, place or squadron number, a name aside) */
-const standsOn = (later: UndoEntry, earlier: UndoEntry): boolean => sameThing(earlier, later, NAMES) || restsOnMade(later, earlier)
+/* A ROW NEVER STORED YET IS ITS SEED, not nothing: the first change of the demo's sign-ins stores every one of them, and the first of its place has no row
+   before it. Read as nothing, that step's Undo took them all away, and any later change of another man's was "the same record". */
+function asRead(changes: readonly Change[]): Change[] {
+  const out = changes.flatMap(c => {
+    if (c.collection !== 'settings' || c.before != null || c.after == null) return [c]
+    const id = String(c.id), seed = isAccountRow(c) ? seedAccountRow(id.slice(ACCOUNT_PFX.length)) : seedUnitRow(id)
+    return !seed ? [c] : sameImage(seed, c.after) ? [] : [{ ...c, before: seed }]
+  })
+  return out.length ? out : changes.slice()
+}
 /* does this change put the account on another man — a re-link, its Undo, its Redo (guardrail 1). A row the restore takes
    away is the account gone — unless the restore takes away every stored account row, when the list reads its seeds again
    (the Undo of the list's very first stored write; the gate reads it so too — perms.ts accountAfter) */
@@ -995,8 +1008,7 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   const takesUnit = changes.some(c => c.collection === 'settings' && String(c.id) === row
     && !sameImage(c.before, c.op === 'delete' ? null : c.after))
   /* ("Not saved" stops the Undo that removes a squadron, his D4249 and D2825, from wherever it is pressed: since D2593 that is the squadron he added it from) */
-  const gone = changes.find(c => c.collection === 'settings' && String(c.id).startsWith(UNIT_PFX) && (c.op === 'delete' || c.after == null))
-  const removes = !!gone, goneId = gone ? String(gone.id).slice(UNIT_PFX.length) : ''
+  const goneId = goneBy(changes), removes = !!goneId
   /* (what its Tracker's own Undo can still take back: a list of its own, D349, so the words send him to that page) */
   if (removes && trackerWaitsOn(goneId)) return `Undo your changes on ${unitById(goneId)?.num}’s Tracker first.`
   const land = takesUnit ? null : landingOf(entry, dir)
@@ -1271,7 +1283,6 @@ export function installGlobalUndo(): void {
        anything is written — a removal, of one entry of two or of the last, still passes (leavewar/sync.ts warDayRefusal) */
     /* …and A1 / A4 (the fix reads): no right left on a master admin's account, refused naming who made him one (D148) */
     restoreRefusal: (changes, dir, entry) => rosterRestoreProblem(changes as any, dir)
-      || masterRightRefusal(changes as any)
       /* …and U2's R3 (b): a Plan given or ended by one who may not, asked here too so the gate path agrees */
       || (PLAN_CHECKS && entry && planRestoreStuck(entry, dir) ? outOfBandWords('', () => false) : null)
       || warDayRefusal(changes as any),
@@ -1316,12 +1327,12 @@ export function installGlobalUndo(): void {
     /* A-v: which squadron each world holds now, and the squadrons he can still reach or has left */
     worldNow,
     hasLeft,
-    standsOn,
-    restsOnMade,
-    adds: (e, unit) => madeRows(e).has(UNIT_PFX + unit),
+    workOn,
+    unbearable: changes => masterRightRefusal(changes) ?? (unborne(changes) ? outOfBandWords('', () => false) : null),
     endsRedo: (undone, fresh) => sameThing(undone, fresh),
-    unborne,
-    squadronNum: u => unitById(u)?.num ?? null,
+    restsOn,
+    asRead,
+    squadronNum: (u, changes) => (changes ? unitRowsAfter(changes as any).units.find(x => x.id === u) : unitById(u))?.num ?? null,
     canReach,
     /* fix read 2: a step he can no longer reach is blocked for good, never refused on every press */
     /* …then U2's two (his D2807; the brief R3, R4), in this order: a man made an admin by one who may not (D2807's

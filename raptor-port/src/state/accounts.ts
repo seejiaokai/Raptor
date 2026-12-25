@@ -1322,6 +1322,8 @@ export function requestsAfter(changes: readonly any[] | null | undefined): any[]
   return [...rows.values()]
 }
 /* the account an account row's image names, before a step — an unsaved seeded account (no row yet) reads as the seed */
+/* a seeded account as its row would store it, or null (state/undo-wire.ts asRead) */
+export const seedAccountRow = (id: string): any => { const a = SEEDS_ON ? SEED.find(x => x.id === id) : null; return a ? accountRow(a) : null }
 export const accountBefore = (id: string, image: any): any => image ?? (SEEDS_ON ? SEED.find(a => a.id === id) : null) ?? null
 
 /* NO RIGHT STANDS ON A MASTER ADMIN'S ACCOUNT AFTER A RESTORE (§15 D14 — the fix read's A1): an Undo of a right taken

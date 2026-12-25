@@ -91,6 +91,12 @@ export function unitRowsAfter(changes: readonly { collection: string; id: string
   }
   return rowsFrom(m.entries(), SEEDS_ON ? SEED : null)
 }
+/* a seeded squadron, place or home as its row would store it, by its stored name, or null (state/undo-wire.ts asRead) */
+export function seedUnitRow(key: string): unknown {
+  if (!SEEDS_ON) return null
+  const id = key.slice(key.indexOf(':') + 1), of = (l: readonly { id: string }[]) => l.find(x => x.id === id) ?? null
+  return key.startsWith(UNITPLACE_PFX) ? of(SEED.unitplaces) : key.startsWith(UNIT_PFX) ? of(SEED.units) : key.startsWith(PLACE_PFX) ? of(SEED.places) : key.startsWith(HOME_PFX) ? of(SEED.homes) : null
+}
 export const units = (): Unit[] => unitRows().units
 export const unitById = (id: string): Unit | undefined => unitIn(unitRows(), id)
 /* THE STARTING SLOT A SQUADRON READS (units-model.ts slotsIn — the slot kept on its row, or the one rule for a row with
