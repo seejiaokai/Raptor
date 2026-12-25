@@ -88,7 +88,8 @@ export function changesLoad(): void {
 
 const after = (r: ELogRow, p: LinePos) => posCmp(posOf(r), p) > 0
 
-/* is this line new to the person signed in (or to `pid`)? */
+/* has the person signed in (or `pid`) neither made this line nor marked it seen? What is SHOWN as new leaves out the
+   signings, publishes and most withdrawals among these (ui/changesmodel.ts issueNews — D4192, D4296, D4292) */
 export function isNewToMe(r: ELogRow, pid: string | null = me()): boolean {
   if (!pid || !r.pid || r.pid === pid) return false
   const s = seenIn(SEEN[pid], r.u || UNIT)
@@ -98,7 +99,7 @@ export function isNewToMe(r: ELogRow, pid: string | null = me()): boolean {
   return (s.upto == null || after(r, s.upto)) && !s.extra.includes(r.lineId)
 }
 
-/* "Mark all as seen" — the lines the window listed, for the person signed in. ONE command writing his own row; true when
+/* "Mark all as seen" — every line of the day or week the window listed, the never-new ones too, for the person signed in. ONE command writing his own row; true when
    it wrote, false when there was nothing to mark or nobody to mark it for (a refusal reads false too — the window greys
    its button whenever nothing is new, so a refusal is never a tap the person could make). */
 export function markSeen(rows: readonly ELogRow[]): boolean {

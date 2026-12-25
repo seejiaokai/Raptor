@@ -214,7 +214,7 @@ describe('B3 D3461, D3466 — removing a wave takes its lines and their Blue/Red
   })
 })
 
-describe('B4 D3462 — signing and clearing a box emptied by an edit adds nothing', () => {
+describe('B4 D4192 — signing and clearing a box emptied by an edit adds nothing', () => {
   const FRI = 4
   const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
   const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)

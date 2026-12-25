@@ -560,12 +560,6 @@ A Leave War decision, a Quals change, a posting, “sorted”, a template applie
 Each line is its own place and stays new until seen or undone. Without `pv`, the line's own `from` and `to` give the
 values (times, till, cx, flag, info, late, offer and type). Nothing a person reads is made from these extra fields.
 
-**Since 14 Dec 26** a line other than a sign-off can also carry `boxes`. For each day it touches in the loaded week
-with a sign-off record, it keeps the four boxes as shown after the action, including Undo and Redo. Each ISO date maps
-to four person ids in CUR CK, SKED CK, PLANNED BY, APPROVED BY order. An empty box is `''`. The count compares these
-with the preceding values as it reads the lines in order. The sign-off itself keeps its before and after in `pv`.
-Older lines without `boxes` still load.
-
 **The stamp, since 25 Dec 26** (`[DRAFT-COUNT-HANDOVER]` step 7, D4204, D4293). Every line kept carries `page`
 (`schedule`, `inputs`, `leavewar`, `quals` or `admin`: the page it belongs to) and `affects` (true: it is under "Affects
 schedule" in All changes; false: under "Everything" alone). Both are worked out from the line itself in the one place a line

@@ -36,12 +36,12 @@ const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, 
 const cellOn = (row: number): HTMLElement => { const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`; document.body.append(cell); return cell }
 const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0)).toBe(true) }
 
-describe('C1 D3466, D3462 — a box signed again as you last knew it adds nothing', () => {
+describe('C1 D4192 — no signature adds anything: a box signed, emptied by an edit and signed again', () => {
   it('Hunter signs (Saber marks it seen), changes the day, signs again: the day reads "1 new" (the change), not 2', async () => {
     as('hunter')
     writeSign(FRI, 'cur', PID.hunter); await settle()
     as('saber')
-    expect(chgDayNew(FRI), 'the signature, unseen').toBe(1)
+    expect(chgDayNew(FRI), 'the signature, unseen (D4192)').toBe(0)
     expect(markSeen(weekRows())).toBe(true); await settle()
     expect(chgDayNew(FRI), 'Saber has seen Hunter\'s name in the box').toBe(0)
     as('hunter')

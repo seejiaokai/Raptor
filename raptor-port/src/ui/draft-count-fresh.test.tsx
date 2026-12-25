@@ -5,8 +5,8 @@
    changes-fresh.test.ts; here the lines are the ones the app itself writes — a drag's drop, the board's buttons, an
    input's save, a sign-off, Publish day — with "Mark all as seen" as the window presses it (state/changes.ts markSeen),
    and the count is read where a person reads it: the day's heading and the ⓘ Day details panel.
-   His rulings: D3466, D3462, D3461, D170, D118 (the count); D3954, D3955, D3956, D3957 (round 4's N1–N4); D3960 (the
-   panel shows "N new" when something is new to you, otherwise no count, as on the heading); D3501, D3958 (every line of
+   His rulings: D3466, D3462, D3461, D170, D118 (the count); D3954, D4568, D3956 (round 4's N1–N3); D4192 (no sign-off
+   counts), D4296 (publishing adds nothing), D4292 with D4202 (a withdrawal that stands); D3960 (the panel shows "N new" when something is new to you, otherwise no count, as on the heading); D3501, D3958 (every line of
    the window stays, and its own numbers are not changed). */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
@@ -37,9 +37,11 @@ import { chgDayNew, dayCounts, linesFor, weekNew, weekRows } from './changesmode
 import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
 import { writeSign, signNow } from './oilsign'
 import { commitNewInput, commitInput, draftOf } from './inputedit'
-import { SCHED, dayApproved, dayShownPendCount, dayPendingItems } from '../engine/publish'
+import { SCHED, dayApproved, dayShownPendCount, dayPendingItems, signShown } from '../engine/publish'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
-import { commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { commitPublishALDay, commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { setMe } from '../state/auth'
+import { histKind } from '../engine/histclass'
 
 const WEEK0 = JSON.stringify(DAYS)
 beforeEach(() => {
@@ -63,17 +65,25 @@ const as = (who: 'saber' | 'hunter' | 'ranger', page: 'editsched' | 'viewsched' 
 const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as any); b.remove() }
 /* a line given just after its command is kept at the end of the turn (engine/editlog.ts flushHeld) */
 const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+/* what the window lists as NEW on a day, for whoever is signed in */
+const news = (di = FRI) => linesFor([weekDates(CURWEEK)[di]!]).filter(l => l.fresh)
 /* the day's "N new" for whoever is signed in — and, each time it is read, the invariant: a day reads new only where a
-   line on it is new to you */
+   line on it is new to you and "New to you" lists one; one that reads nothing lists no signing, publish or withdrawal */
 const fresh = (di = FRI): number => {
   const wk = weekDates(CURWEEK)
-  wk.forEach((d, i) => { if (chgDayNew(i) > 0) expect(ELOG.rows.some(r => rowTouches(r, d) && isNewToMe(r)), `${d} reads new, so a line on it is new to you`).toBe(true) })
+  wk.forEach((d, i) => {
+    if (chgDayNew(i) > 0) {
+      expect(ELOG.rows.some(r => rowTouches(r, d) && isNewToMe(r)), `${d} reads new, so a line on it is new to you`).toBe(true)
+      expect(news(i).length, `${d} reads new, so "New to you" is not empty`).toBeGreaterThan(0)
+    } else expect(news(i).filter(l => ['signOff', 'issue'].includes(histKind(l.rows[0]!))).map(l => l.title), `${d} reads nothing new`).toEqual([])
+  })
   expect(dayCounts()[wk[di]!]!.fresh, 'the window\'s day picker reads the same number').toBe(chgDayNew(di))
   return chgDayNew(di)
 }
 const markAll = () => markSeen(weekRows())
 const signAll = (who: string) => { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, who) }
 const publish = () => { signAll(PID.saber); expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok, 'Publish day').toBe(true); expect(dayApproved(FRI)).toBe(true) }
+const signShownNow = () => signShown(FRI) as Record<string, string>
 const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
 const words = (root: HTMLElement, sel: string) => [...root.querySelectorAll(sel)].filter(e => (e as HTMLElement).style.visibility !== 'hidden').map(e => e.textContent!.replace(/\s+/g, ' ').trim()).filter(Boolean)
 const headWords = (ed: boolean) => words(el(dayStatHTML(FRI, ed)), '.dpend')
@@ -122,7 +132,7 @@ describe('seen, then put back by someone else (D3466); never seen (D3462); put b
   })
 })
 
-describe('your own changes (D3954, D3955)', () => {
+describe('your own changes (D3954, D4568)', () => {
   it('D3954: Saber puts a man on a row; Hunter takes him somewhere else: "1 new" — the day is not as Saber left it', () => {
     as('saber')
     const [x, y] = freeRows()
@@ -133,7 +143,7 @@ describe('your own changes (D3954, D3955)', () => {
     as('saber')
     expect(fresh()).toBe(1)
   })
-  it('D3955: Hunter moves a man X → Y (unseen); Saber moves him on himself, Y → Z: Y and Z are not new and wear no tag; X, which he left, still counts 1', () => {
+  it('D4568: Hunter moves a man X → Y (unseen); Saber moves him on himself, Y → Z: Y and Z are not new and wear no tag; X, which he left, still counts 1', () => {
     as('saber')
     const [x, y, z] = freeRows()
     fromCrewList(PID.ranger, x!)
@@ -271,17 +281,26 @@ describe('D3956 — one changed input counts once, as "N pending" does', () => {
   })
 })
 
-describe('a published day (D3957, and parity with "N pending" on the ruled cases)', () => {
-  it('D3957: Hunter signs and publishes Friday, nothing else changed: Saber sees "1 new"; seen: nothing', async () => {
+describe('a published day (D4192, D4296, and parity with "N pending" on the ruled cases)', () => {
+  it('D4192, D4296: Hunter signs and publishes Friday, nothing else changed: nothing is new to Saber, and the window still lists all five lines', async () => {
     as('hunter')
     signAll(PID.saber)                               // an admin picks all four names (D212); the names are schedulers'
     expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok, 'Publish day').toBe(true); await settle()
     as('saber')
     expect(dayShownPendCount(FRI), 'nothing waits').toBe(0)
-    expect(fresh(), 'the day went out — the four sign-offs it spent count nothing').toBe(1)
-    expect(headWords(true)).toEqual(['1 new'])
-    markAll()
     expect(fresh()).toBe(0)
+    expect(weekNew(), 'nor on the clock').toBe(0)
+    expect([headWords(true), panelWords()], 'no count: the History button alone').toEqual([[], []])
+    expect([linesFor([fri()]).length, news().length]).toEqual([5, 0])
+  })
+  it('two starts, then signed and published by Hunter: "2 new", to a member too — never 3 or 7', async () => {
+    as('hunter')
+    writeText(`ap:${FRI}.0.str`, '07:11'); writeText(`ap:${FRI}.1.str`, '07:12')
+    signAll(PID.saber); expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok).toBe(true); await settle()
+    as('saber')
+    expect([fresh(), news().length, headWords(true)]).toEqual([2, 2, ['2 new']])
+    as('ranger', 'viewsched'); VWORK.add(FRI)
+    expect([fresh(), headWords(false)]).toEqual([2, ['2 new']])
   })
   it('published and unpublished by Hunter, never seen: nothing new', async () => {
     as('hunter')
@@ -317,6 +336,117 @@ describe('a published day (D3957, and parity with "N pending" on the ruled cases
   })
 })
 
+describe('D4292, D4202 — a withdrawal that stands counts 1, by the real commands', () => {
+  const START = `ap:${FRI}.0.str`
+  const out = async () => {
+    signAll(PID.saber)
+    expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok, 'Publish day').toBe(true); await settle()
+  }
+  const amend = async () => {
+    signAll(PID.saber)
+    expect((commitPublishALDay(FRI) as { ok?: boolean }).ok, 'Publish AL').toBe(true); await settle()
+  }
+  const back = async () => { expect((commitUnpublish(FRI) as { ok?: boolean }).ok, 'the Withdraw button').toBe(true); await settle() }
+  const start = async (at: string) => { expect(writeText(START, at)).toBe(true); await settle() }
+  /* the press, as the window makes it: the listed lines of a day, or of the week */
+  const press = (dates: string[]) => { const l = linesFor(dates); return l.some(x => x.fresh) && markSeen(l.flatMap(x => x.rows)) }
+  /* Saber's own page while Hunter stays signed in on his: a sign-in would empty Hunter's Undo list */
+  const saberSees = <T,>(fn: () => T): T => { setMe(PID.saber); try { return fn() } finally { setMe(PID.hunter) } }
+  const NOTHING = [0, []]
+  const seesNew = () => [fresh(), news().map(l => l.title)]
+
+  it.each(['her day', 'her week'])('AL1 marked seen on %s, then withdrawn: "1 pending" with the gold dot, "AL1 withdrawn" alone in "New to you"; a reload the same; marked: the dot goes', async which => {
+    as('hunter'); await out(); await start('07:11'); await amend()
+    as('saber')
+    expect(fresh(), 'the start').toBe(1)
+    expect(press(which === 'her day' ? [fri()] : weekDates(CURWEEK))).toBe(true)
+    expect(ELOG.rows.filter(r => isNewToMe(r)), 'the press marked the signings and publishes with it').toEqual([])
+    as('hunter'); await back()
+    as('saber')
+    expect(seesNew()).toEqual([1, ['AL1 withdrawn']])
+    elogLoad()
+    expect(seesNew(), 'after a reload').toEqual([1, ['AL1 withdrawn']])
+    expect(weekNew(), 'the clock').toBe(1)
+    expect(headWords(true)).toEqual(['1 pending'])
+    expect(el(dayStatHTML(FRI, true)).querySelectorAll('.dnewdot').length, 'the gold dot').toBe(1)
+    expect(press([fri()])).toBe(true)
+    expect(seesNew()).toEqual(NOTHING)
+    expect(el(dayStatHTML(FRI, true)).querySelectorAll('.dnewdot').length).toBe(0)
+    as('hunter'); await amend()
+    as('saber'); expect(seesNew(), 'out again: the start she knows').toEqual(NOTHING)
+  })
+  it('the Original marked seen, then withdrawn: the draft reads "1 new", on the ⓘ panel too', async () => {
+    as('hunter'); await start('07:11'); await out()
+    as('saber'); expect(press([fri()])).toBe(true)
+    as('hunter'); await back()
+    as('saber')
+    expect(seesNew()).toEqual([1, ['The Original withdrawn']])
+    expect([headWords(true), panelWords()]).toEqual([['1 new'], ['1 new']])
+  })
+  it('the same by Undo; and out again by Redo before she looks: nothing', async () => {
+    as('hunter'); await start('07:11'); await out()
+    expect(saberSees(() => press([fri()]))).toBe(true)
+    expect(globalUndo().ok).toBe(true); await settle()
+    expect(dayApproved(FRI)).toBe(false)
+    const [count, lines] = saberSees(seesNew) as [number, string[]]
+    expect(count).toBe(1); expect(lines).toHaveLength(1); expect(lines[0]).toMatch(/^Undo — /)
+    expect(globalRedo().ok).toBe(true); await settle()
+    expect(dayApproved(FRI)).toBe(true)
+    expect(saberSees(seesNew)).toEqual(NOTHING)
+  })
+  it('never marked seen — nothing was new when she looked, so there was no button (T4): the withdrawal is not new', async () => {
+    as('hunter'); await start('07:11')
+    as('saber'); expect(press([fri()])).toBe(true)
+    as('hunter'); await out()
+    as('saber'); expect(press([fri()]), 'nothing to press').toBe(false)
+    as('hunter'); await back()
+    as('saber'); expect(seesNew()).toEqual(NOTHING)
+  })
+  it('withdrawn, a start changed and AL1 out again before she looks: the start alone', async () => {
+    as('hunter'); await out(); await start('07:11'); await amend()
+    as('saber'); press([fri()])
+    as('hunter'); await back(); await start('07:12'); await amend()
+    as('saber')
+    expect(fresh()).toBe(1)
+    expect(news().map(l => l.to)).toEqual(['07:12'])
+  })
+  it('AL2 marked seen, then AL2 and AL1 withdrawn: 1', async () => {
+    as('hunter'); await out(); await start('07:11'); await amend(); await start('07:12'); await amend()
+    as('saber'); expect(press([fri()])).toBe(true)
+    as('hunter'); await back(); await back()
+    as('saber'); expect(seesNew()).toEqual([1, ['AL2 withdrawn']])
+  })
+  it('issued by Saber herself, no press, withdrawn by Hunter: 1; her own withdrawal: nothing', async () => {
+    as('saber'); await out()
+    as('hunter'); await back()
+    as('saber'); expect(seesNew()).toEqual([1, ['The Original withdrawn']])
+    press([fri()]); await out(); await back()
+    expect(seesNew()).toEqual(NOTHING)
+  })
+  it('a member the same', async () => {
+    as('hunter'); await start('07:11'); await out()
+    as('ranger', 'viewsched'); expect(press([fri()])).toBe(true)
+    as('hunter'); await back()
+    as('ranger', 'viewsched'); expect(seesNew()).toEqual([1, ['The Original withdrawn']])
+    expect(headWords(false)).toEqual(['1 new'])
+  })
+  it('"Mark" on Tuesday does not mark the issue of Friday', async () => {
+    as('hunter'); expect(writeText('ap:1.0.str', '07:31')).toBe(true); await start('07:11'); await out()
+    as('saber'); expect(press([weekDates(CURWEEK)[1]!])).toBe(true)
+    expect([fresh(1), fresh()]).toEqual([0, 1])
+    as('hunter'); await back()
+    as('saber'); expect(news().map(l => l.to), 'the start alone').toEqual(['07:11'])
+    expect(fresh()).toBe(1)
+  })
+  it('a signed day, one start moved so its four boxes empty: the start alone', async () => {
+    as('hunter'); signAll(PID.saber); await settle()
+    as('saber'); expect(fresh()).toBe(0)
+    as('hunter'); await start('07:11')
+    expect(Object.values(signShownNow()).filter(Boolean), 'the boxes are empty').toEqual([])
+    as('saber'); expect([fresh(), news().length]).toEqual([1, 1])
+  })
+})
+
 describe('D3960 — the heading and the ⓘ Day details panel read one number, so they can never disagree', () => {
   /* the real-browser check of 12 Dec 26: on View-only Sched, as the member Ranger, a published day with nothing waiting
      read "7 new" in its heading on the Working-draft face while the ⓘ panel showed no count — the panel worked "new" out
@@ -331,7 +461,7 @@ describe('D3960 — the heading and the ⓘ Day details panel read one number, s
     VWORK.add(FRI)
     expect(dayShownPendCount(FRI), 'nothing waits').toBe(0)
     const n = fresh()
-    expect(n, 'Saber\'s two changes and the publish are new to Ranger').toBe(3)
+    expect(n, 'Saber\'s two changes are new to Ranger; his publish adds nothing (D4296)').toBe(2)
     expect(headWords(false), 'the heading').toEqual([`${n} new`])
     expect(panelWords(), 'the panel, the same').toEqual([`${n} new`])
   })
@@ -390,7 +520,7 @@ describe('a member, and a reload', () => {
     writeSign(FRI, 'cur', PID.hunter); await settle()
     as('saber')
     const before = weekDates(CURWEEK).map((_, di) => fresh(di)), wk = weekNew()
-    expect(before[FRI], 'the man, the row, the cancel, the sign-off').toBe(4)
+    expect(before[FRI], 'the man, the row, the cancel — the sign-off counts nothing (D4192)').toBe(3)
     elogLoad()
     expect(weekDates(CURWEEK).map((_, di) => fresh(di))).toEqual(before)
     expect(weekNew()).toBe(wk)
@@ -590,7 +720,7 @@ describe('the count after another person edits the day', () => {
     expect(fresh()).toBe(1)
   })
 
-  it('A21f (D3466) — a sign-off cleared and restored by the same renamed person', async () => {
+  it('A21f (D4192) — a sign-off cleared and restored by the same renamed person', async () => {
     as('hunter')
     writeSign(FRI, 'cur', PID.saber)
     as('saber')
@@ -629,7 +759,7 @@ describe('the count after another person edits the day', () => {
     expect(fresh()).toBe(0)
   })
 
-  it('A23 (D3466) — the same man signing a box last seen empty counts again', () => {
+  it('A23 (D4192) — the same man signing a box last seen empty counts nothing', () => {
     as('hunter')
     writeSign(FRI, 'cur', PID.saber)
     expect(signNow(FRI, 'cur')).toBe(PID.saber)
@@ -640,7 +770,7 @@ describe('the count after another person edits the day', () => {
     as('hunter')
     writeSign(FRI, 'cur', PID.saber)
     as('saber')
-    expect(fresh()).toBe(1)
+    expect(fresh()).toBe(0)
   })
 
   it('A25 (D3954) — deleting a new row whose title I typed counts one', async () => {

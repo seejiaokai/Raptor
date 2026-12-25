@@ -37,6 +37,7 @@ import { routeClick } from './interactions'
 import { writeSign } from './oilsign'
 import { commitNewInput, draftOf } from './inputedit'
 import { chgDayNew, dayFresh, linesFor, weekNew } from './changesmodel'
+import { isNewToMe } from '../state/changes'
 import { ChangesWindow } from './ChangesWindow'
 import { openChanges, closeChanges } from './changesopen'
 
@@ -447,6 +448,50 @@ describe('DR2 (D4295) — nothing on the day affects the schedule', () => {
     expect(body()).toBe('No changes on Tuesday yet.')
     await pick('Everything')
     expect(body()).toBe('No changes on Tuesday yet.')
+  })
+})
+
+describe('D4192, D4296, D4292, D4202 — signings, publishes and withdrawals in the window', () => {
+  const lit = () => $$('.cw-l.fresh').map(e => e.textContent!.replace(/\s+/g, ' '))
+  const start = (di: number, at: string) => { expect(writeText(`ap:${di}.0.str`, at)).toBe(true) }
+  const out = (di: number) => {
+    for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(di, r, PID.saber)
+    expect((commitSetDayApproved(di, true) as { ok?: boolean }).ok).toBe(true)
+  }
+  const unread = () => ELOG.rows.filter(r => isNewToMe(r)).map(r => r.lbl)
+  it.each(['her day', 'her week'])('a start, four signings and a publish: one line in "New to you", all six in "All changes"; the press on %s marks the six; withdrawn, that line alone is NEW in both', async which => {
+    const day = which === 'her day' ? iso(FRI) : 'week'
+    as('hunter'); start(FRI, '07:11'); out(FRI); await settle()
+    as('saber'); await draw(day, 'new')
+    expect([tabNo('New to you'), tabNo('All changes'), $$('.cw-l').length]).toEqual([1, 6, 1])
+    expect(body()).not.toMatch(/Signed|Published/)
+    await click($$('.win-tab')[1]!)
+    expect(body()).toMatch(/Signed · CUR CK/); expect(body()).toMatch(/Published — the Original/)
+    expect(lit()).toHaveLength(1)
+    await click($$('.win-tab')[0]!); await click($('.cw-seen'))
+    expect(unread(), 'the signings and the publish were marked with the start').toEqual([])
+    as('hunter'); expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true); await settle()
+    as('saber'); await draw(day, 'new')
+    expect([tabNo('New to you'), chgDayNew(FRI), weekNew()]).toEqual([1, 1, 1])
+    expect(lit()).toEqual([expect.stringMatching(/The Original withdrawn/)])
+    await click($$('.win-tab')[1]!)
+    expect(lit()).toEqual([expect.stringMatching(/The Original withdrawn/)])
+    await click($$('.win-tab')[0]!); await click($('.cw-seen'))
+    expect([tabNo('New to you'), chgDayNew(FRI), unread()]).toEqual([0, 0, []])
+  })
+  it('with nothing new there is no press, so a signed and published day marks nothing (T4); a day marked leaves another day’s issue unmarked', async () => {
+    as('hunter'); out(FRI); await settle()
+    as('saber'); await draw(iso(FRI), 'new')
+    expect(($('.cw-seen') as HTMLButtonElement).disabled).toBe(true)
+    expect(body()).toBe('Nothing new to you on Friday.')
+    expect(unread()).toHaveLength(5)
+    as('hunter'); start(1, '07:31'); out(1); await settle()
+    as('saber'); await draw(iso(1), 'new'); await click($('.cw-seen'))
+    expect(unread(), 'Friday’s are not marked from Tuesday').toHaveLength(5)
+    as('hunter'); for (const di of [1, FRI]) expect((commitUnpublish(di) as { ok?: boolean }).ok).toBe(true); await settle()
+    as('saber'); await draw('week', 'new')
+    expect([tabNo('New to you'), chgDayNew(1), chgDayNew(FRI)]).toEqual([1, 1, 0])
+    expect($$('.cw-day.nd').map(e => e.textContent)).toEqual(['Tue'])
   })
 })
 

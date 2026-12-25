@@ -1,5 +1,5 @@
 import { inputsOnDay, inputSpanIso } from './inputs'
-import { SCHED, SIGN_ROLES, signShown } from './publish'
+import { SCHED } from './publish'
 import { DAYS } from './data'
 import { PEOPLE } from './people'
 import { HOOKS, store } from './hooks'
@@ -92,7 +92,7 @@ export type ELogRow = {
   step?: string       // the step (one person's command, as Undo knows it) whose line this is — elogStepId, given as the line is kept
   rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
   steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)
-  /* THE PLACE OF A LINE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954–D3957; the design
+  /* THE PLACE OF A LINE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954, D3956, D4568; the design
      docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). A day's "N new" compares, place by place, what
      you last knew with what stands now (ui/changesmodel.ts); a line with a `key` names its place, a line without one — a row
      added or removed, a cancel, an input's own change, a warning hidden — had none, so its put-back could never net to
@@ -104,7 +104,6 @@ export type ELogRow = {
      prove decides (affectsSchedule) */
   page?: HistPage     // the page the line belongs to
   affects?: boolean   //   and whether it is under "Affects schedule" in All changes, or under "Everything" alone
-  boxes?: Record<string, string[]> // visible signers after this line, by ISO day in SIGN_ROLES order
   pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
   key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
@@ -287,9 +286,6 @@ export function elogLoad(): void {
     if (typeof x.pl === 'string' && x.pl) { r.pl = x.pl; if (Array.isArray(x.pv) && x.pv.length === 2 && typeof x.pv[0] === 'string' && typeof x.pv[1] === 'string') r.pv = [x.pv[0], x.pv[1]] }
     /* …and its stamp (engine/histclass.ts): a line without one stays without one, and its fields decide each time it is read */
     if (isHistPage(x.page) && typeof x.affects === 'boolean') { r.page = x.page; r.affects = x.affects }
-    if (x.boxes && typeof x.boxes === 'object') for (const [date, names] of Object.entries(x.boxes)) {
-      if (isoOk(date) && Array.isArray(names) && names.length === SIGN_ROLES.length && names.every(v => typeof v === 'string')) (r.boxes ??= {})[date] = names
-    }
     rows.push(r)
   }
   rows.sort(lineCmp)
@@ -566,14 +562,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, was?: HistKin
     Object.assign(r, histStamp(r, r.rv ? linesReversed(r) : [], was))
     if (r.step) noteStepLine(r)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
-    if (u === UNIT) {
-      if (r.date && !r.pl?.startsWith('sign:')) weekDates().forEach((date,di)=>{
-        if (!SCHED.sign?.[di] || !rowTouches(r,date)) return
-        const shown=signShown(di)
-        ;(r.boxes ??= {})[date]=SIGN_ROLES.map(([role])=>String(shown[role]||''))
-      })
-      ELOG.rows.push(r)
-    }
+    if (u === UNIT) ELOG.rows.push(r)
     writeRow(r)
     HOOKS.elogKept?.(r, r.rv ? 'reversal' : histKind(r))
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)

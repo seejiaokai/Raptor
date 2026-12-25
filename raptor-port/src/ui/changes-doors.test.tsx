@@ -19,7 +19,7 @@ import { ELOG, weekDates } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { CHGWIN, DPREV, VWORK, setPage } from '../state/view'
 import { notify, writeText } from '../state/store'
-import { commitSetDayApproved } from '../state/sched-commit'
+import { commitPublishALDay, commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
 import { markSeen } from '../state/changes'
 import { setPersonGrade } from '../leavewar/state/store'
 import { globalUndo } from '../undo/timeline'
@@ -204,12 +204,42 @@ describe.each([['desktop', false], ['phone', true]] as const)('%s', (_w, narrow)
       expect([tabOn(), outLines()]).toEqual([OUT, 5])
     })
     it('a published day with nothing waiting: "N new" opens "New to you"; seen, its clock opens "All changes"', async () => {
-      await by('hunter', publish); await looks('saber')
-      expect(said(chipOn('#eWeek'))).toMatch(/^\d+ new$/)
-      await click(chipOn('#eWeek')); expect(tabOn()).toBe(NEW); expect(lines()).toBeGreaterThan(0)
+      await twoOfHis(); await by('hunter', publish); await looks('saber')
+      expect(said(chipOn('#eWeek')), 'the two starts — the publish adds nothing (D4296)').toBe('2 new')
+      await click(chipOn('#eWeek')); expect([tabOn(), lines()]).toEqual([NEW, 2])
       await click($('.chgwin .cw-seen')); await shut()
       expect(chipOn('#eWeek')!.classList.contains('dhist')).toBe(true)
       await click(chipOn('#eWeek')); expect([tabOn(), view()]).toEqual([ALL, SCHEDULE])
+    })
+    it('a day signed and published, nothing else changed: its clock alone, on every page, opening "All changes" (D4192, D4296)', async () => {
+      await by('hunter', publish); await looks('saber')
+      expect([chipOn('#eWeek')!.classList.contains('dhist'), $('#histBtn .chgnum')]).toEqual([true, null])
+      for (const door of ['chip', '#histBtn', '#sbHist']) {
+        if (door === '#sbHist') await board()   // it stands in the page, hidden, while the board is shut
+        await click(door === 'chip' ? chipOn('#eWeek') : $(door)); expect([tabOn(), tabNo(NEW), lines() > 0]).toEqual([ALL, 0, true]); await shut()
+      }
+    })
+    it('AL1 marked seen, then withdrawn by someone else: "1 pending" with the dot opens "New to you" on it alone; the Original the same as "1 new" (D4292)', async () => {
+      await by('hunter', publish); await by('hunter', () => start(0, '07:11'))
+      await by('hunter', () => {
+        for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber)
+        expect((commitPublishALDay(FRI) as { ok?: boolean }).ok).toBe(true)
+      })
+      await looks('saber'); expect(said(chipOn('#eWeek'))).toBe('1 new')
+      await click(chipOn('#eWeek')); await click($('.chgwin .cw-seen')); await shut()
+      const back = () => { expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true) }
+      await by('hunter', back); await looks('saber')
+      expect([said(chipOn('#eWeek')), dot(chipOn('#eWeek')), said($('#histBtn .chgnum'))]).toEqual(['1 pending', true, '1'])
+      for (const door of ['chip', '#histBtn', '#sbHist']) {
+        if (door === '#sbHist') await board()   // it stands in the page, hidden, while the board is shut
+        await click(door === 'chip' ? chipOn('#eWeek') : $(door)); expect([tabOn(), lines(), said($('.chgwin .cw-body')).includes('AL1 withdrawn')]).toEqual([NEW, 1, true])
+        if (door !== '#sbHist') await shut()
+      }
+      await click($('.chgwin .cw-seen')); await shut()
+      expect([said(boardChip()), dot(boardChip())]).toEqual(['1 pending', false])
+      await by('hunter', back); await looks('saber')   // the sign-in shut the board: its old heading stays in the page until it is shown again
+      expect([said(chipOn('#eWeek')), dayApproved(FRI)]).toEqual(['1 new', false])
+      await click(chipOn('#eWeek')); expect([tabOn(), lines()]).toEqual([NEW, 1])
     })
     it('a day\'s own History clock opens "All changes": "Affects schedule" on Edit Schedule and the Board, "Everything" on View-only Sched', async () => {
       await oneOfMine()
@@ -329,6 +359,12 @@ const STATES: [string, () => Promise<unknown>][] = [
   })],
   ['a grade they gave, which "Affects schedule" leaves out', () => by('hunter', () => { expect(setPersonGrade(PID.ranger, 'sp')).toBe(true) })],
   ['a day they put out', () => by('hunter', publish)],
+  ['a day they put out, seen, then taken back', async () => {
+    await twoOfHis(); await by('hunter', publish)
+    await by('saber', () => { markSeen(ELOG.rows.slice()) })
+    await by('hunter', () => { expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true) })
+  }],
+  ['a day they put out and took back before you looked', async () => { await by('hunter', publish); await by('hunter', () => { expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true) }) }],
   ['out, your changes waiting', pendingMine],
   ['out, some of the waiting ones theirs', pendingMixed],
   ['out, theirs put back', async () => { await by('saber', publish); await by('hunter', () => { start(0, '07:11'); globalUndo() }) }],

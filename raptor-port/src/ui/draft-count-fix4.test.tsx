@@ -44,10 +44,10 @@ const fileMeeting = async () => {
 const editMeeting = async (change: Record<string, unknown>) => {
   expect(commitInput(meeting(), { ...draftOf(meeting()), ...change }, [PID.ranger])).toBe(true); await settle()
 }
-/* what the window's "Mark all as seen" does for the days picked (ChangesWindow.tsx: linesFor(pick) -> fresh -> markSeen) */
+/* what the window's "Mark all as seen" does for the days picked (ChangesWindow.tsx: with something new listed, every line of the list) */
 const markAllSeen = async (dates: string[]) => {
-  const fresh = linesFor(dates).filter(l => l.fresh)
-  const did = fresh.length ? markSeen(fresh.flatMap(l => l.rows)) : false
+  const lines = linesFor(dates), fresh = lines.filter(l => l.fresh)
+  const did = fresh.length ? markSeen(lines.flatMap(l => l.rows)) : false
   await settle()
   return { listed: fresh.length, did }
 }
@@ -172,7 +172,7 @@ describe('D1 D170 D3501 — the day and week list and mark every line behind the
   })
 })
 
-describe('D2 D3466 D3462 — compare the box after the last known action with the box now', () => {
+describe('D2 D4192 — no signature counts, whatever emptied or restored its box', () => {
   const FRI = 4
   const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
   const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
@@ -256,7 +256,7 @@ describe('D2 D3466 D3462 — compare the box after the last known action with th
     expect(chgDayNew(4)).toBe(1)
   })
 
-  it('an unseen signature still counts after an unseen edit and Undo', async () => {
+  it('an unseen signature, an unseen edit and its Undo: nothing (D4192)', async () => {
     as('hunter')
     writeSign(FRI, 'cur', PID.hunter); await settle()
     fromCrewList(PID.ranger, freeRows()[0]!); await settle()
@@ -264,10 +264,10 @@ describe('D2 D3466 D3462 — compare the box after the last known action with th
     expect(globalUndo().ok).toBe(true); await settle()
     expect(cur()).toBe(PID.hunter)
     as('saber')
-    expect(chgDayNew(FRI)).toBe(1)
+    expect(chgDayNew(FRI)).toBe(0)
   })
 
-  it('keeps the empty box after Redo and a reload, so the same name is new again', async () => {
+  it('after a Redo empties the box and a reload, the same name signed again is not new (D4192)', async () => {
     as('saber')
     writeSign(FRI, 'cur', PID.saber); await settle()
     fromCrewList(PID.ranger, freeRows()[0]!); await settle()
@@ -279,13 +279,12 @@ describe('D2 D3466 D3462 — compare the box after the last known action with th
     writeSign(FRI, 'cur', PID.saber); await settle()
     as('saber')
     elogLoad()
-    const reversals = ELOG.rows.filter(r => r.rv)
-    expect(reversals.map(r => r.boxes?.['2026-07-17']?.[0])).toEqual([PID.saber, ''])
-    expect(chgDayNew(FRI)).toBe(1)
+    expect(ELOG.rows.some(r => 'boxes' in r), 'no line keeps a copy of the names in the boxes: no count reads one').toBe(false)
+    expect(chgDayNew(FRI)).toBe(0)
   })
 })
 
-describe('D3 D3955 — a known save keeps the input on that day in your history', () => {
+describe('D3 D4568 — a known save keeps the input on that day in your history', () => {
   it('editing the same remark again on Tuesday keeps the known Thursday removal', async () => {
     await file('hunter')
     as('saber')
@@ -360,7 +359,7 @@ describe('D3 D3955 — a known save keeps the input on that day in your history'
   }
 })
 
-describe('D4 D3955 — the day of your own edit is known', () => {
+describe('D4 D4568 — the day of your own edit is known', () => {
   const week = () => [0, 1, 2, 3, 4, 5, 6].map(d => chgDayNew(d))
 
   it('Hunter moves Thursday to Tuesday (unseen); Saber writes a remark on it on Tuesday', async () => {

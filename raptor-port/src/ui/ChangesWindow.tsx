@@ -414,7 +414,9 @@ export function ChangesWindow() {
 
       {tab === 'new' ? (
         <div className="win-foot cw-foot">
-          <button className="cw-seen" disabled={!fresh.length} onClick={() => { markSeen(fresh.flatMap(l => l.rows)); notify() }}>
+          {/* the press marks EVERY line of the day or week, the signings and publishes that are never NEW among them: having
+              seen an issue is what makes its withdrawal new (D4292, D4202) */}
+          <button className="cw-seen" disabled={!fresh.length} onClick={() => { markSeen(lines.flatMap(l => l.rows)); notify() }}>
             ✓ Mark all as seen
           </button>
         </div>
