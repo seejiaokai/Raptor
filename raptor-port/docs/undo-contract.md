@@ -350,27 +350,27 @@ itself is (D2621).
 - **The grey arrow** names the last squadron he changed that he can still pick for that step, in the role in force (`pickHint`): "Pick 149 to
   undo your last change there.", "Pick 149 to redo what you undid there.", else "Nothing to undo." / "Nothing to redo.". A reason of D350's, or of
   a step here that can never be taken, is said first.
-- **A step that a later one on another squadron stands on** is refused with "Undo your changes on 149 first." (`waitsOn`, `standsOn`), and its
-  Redo the other way round: the same record; the same right, place or squadron number under a new id; a right on a sign-in or a squadron it created;
-  a place it created; any step on the squadron it added.
-- **Whatever else one step needs of another is not listed: the rules are asked of what would stand** (`undo/timeline.ts ruledOut`): one name and one
-  callsign each, a squadron's last admin, and no right on a sign-in that cannot bear it (a Plan on a member: `state/undo-wire.ts unborne`; any
-  right on a master admin: `masterRightRefusal`). An admin may hold a View, so making him one is in nobody's way. Refused, the same rules are asked again as if he had
-  pressed on another squadron already (`elsewhereFirst`): his Undo there, newest first, or his Redo there, last undone first, the direction of this
-  press before the other. Where this step would then go he is told so: "Undo your changes on 149 first." or "Redo your changes on 149 first.",
-  whichever press clears the way. A step there that is itself stuck or waiting is left out, so the words never send him round in a circle.
-  With no way on elsewhere, a right its sign-in cannot bear is said once and passed over while that stands; any other refusal keeps its words.
-- **A new step ends an undone one's Redo** only where it is of the same record, or of the same thing under a new id or on another man (`endsRedo`: a
-  right, a place, a squadron's number or colour slot, a man's sign-in, a sign-in name, a callsign), and with it the Redo of what rests on something
-  that one created (`restsOnMade`). Any other Redo stays.
+- **May this step go, and if not what does he do?** is one question (`undo/timeline.ts refusalOf`), worked out at every press, for Undo and Redo
+  alike (D4551). Nothing of the answer is kept but that he was told it (`UndoEntry.told`).
+- **It is asked of the rules, then of the save gate itself:** the restore is run to the gate's last word and put back whole (`gateSays`: people and
+  settings, where the rules between squadrons live). No rule of the gate is copied for Undo. Never asked while a page is drawn.
+- **Each arrow takes the last thing he did there:** Undo the step made, or brought back by a Redo, last; Redo the one undone last (`lastFirst`).
+- **Refused for something he did on another squadron**, he is told the first press of the way: "Undo your changes on 149 first." or "Redo your
+  changes on 149 first." (`wayOn`): his own next presses there are tried, fewest first, each of which must go; this arrow before the other.
+- **With no way on**, a right its sign-in cannot bear (`unbearable`), or a rule only the gate knows, is said once, passed over while it stands and
+  offered again once it does not (`passedOver`). A callsign, a sign-in name and a last admin keep their words at every press.
+- **"+ New squadron"** waits for every step of his made on that squadron (`state/undo-wire.ts workOn`), its Tracker's as `trackerWork` says.
+- **A step is recorded as the app read it** (`asRead`): a row never stored yet is its seed.
+- **A new step ends an undone one's Redo** only where it is of the same record or the same thing (`endsRedo`), and with it the Redo of what is of the
+  same right, place or number as that one, or rests on what it made (`restsOn`).
 - "Not saved" stops the Undo that removes a squadron, wherever it is pressed (D4249, D2825).
 - The Tracker's steps are in a list of their own (D349), kept for each squadron: its arrow says the same words by the same rule
   (`ui/topstate.ts trackerWhy`), and work left on a new squadron's Tracker
   stops the Undo that would remove it: "Undo your changes on 151’s Tracker first." while its own Undo can take it back (`undo-bridge.js trackerWaitsOn`), else
   said once and passed over (a student added, a chart saved: `state/undo-wire.ts trackerWork`, that squadron's writes less its own Undo's; in doubt
-  it is work and the squadron stays). Once that work is taken off again the squadron's adding can be undone after all (`stillBlocked`).
+  it is work and the squadron stays). Once that work is taken off again the squadron's adding can be undone after all (`passedOver`).
 - On a screen that cannot hover, a grey arrow hears the tap and says its reason in a passing note (`ui/topbits.tsx PairButton`, `greyTap`; D4252).
-- Undo never changes the squadron picked. Held by `state/msq-undo-by-squadron.test.ts`, `state/msq-undo-across.test.ts`, `tracker/undo-grey-words.test.tsx` and `state/units-switch.test.ts`.
+- Undo never changes the squadron picked. Held by `state/msq-undo-by-squadron.test.ts`, `state/msq-undo-across.test.ts`, `state/msq-undo-one-question.test.ts` and the `msq-undo-*` files beside it, `tracker/undo-grey-words.test.tsx` and `state/units-switch.test.ts`.
 
 **An input is ONE record — since the one-rule build (12 Oct 26, `[ALL-AVAIL-AS-MEMBER]`; owner D756, D759 reading 9;
 the plan `superpowers/plans/2026-10-11-one-rule-plan.md` §4.9, §4.11).** An input filed for several people was one
