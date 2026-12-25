@@ -3437,7 +3437,9 @@ persisted and never in a history snapshot. The toggle builder is `notePubTog`
   already on and into next Monday) and crew rest in BOTH directions
   (`restIfPlaced` — the validator's own `crewRestDay` re-run in probe mode on a
   copy of the day with the candidate leg cloned from a sibling leg of the same
-  formation; an empty formation answers null; since 6 Oct 26 an SC MAIN seat is
+  formation; an empty flying formation answers null, and an empty standby line (SC,
+  AVALON, BB) is asked about yesterday only, from its B, R or START — `[SC-PICKER-TYPED-B]`,
+  26 Dec 26; since 6 Oct 26 an SC MAIN seat is
   answered too, from a seated MAIN sibling's shift and its typed in-time, and an
   SC SPARE seat never — `[SC-PICKER-INTIME-REST]`, `engine-rules.md` §Crew rest). It sits after every other
   reason because those are closer facts about the slot itself; warn-not-bar
