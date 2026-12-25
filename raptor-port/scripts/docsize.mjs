@@ -56,6 +56,7 @@ import * as RL from './docsize-rulings.mjs'
 import { checkRules, report as staleReport } from './docsize-stale.mjs'
 import { check as readingsCheck, readGit } from './readings.mjs'
 import { checkRegister, heldUnder } from './held-by-tests.mjs'
+import { LIST_FILE as TODAY, readList } from './ask-gate-lib.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = join(ROOT, '..')
@@ -1221,13 +1222,40 @@ function fileMapGaps() {
   return fails
 }
 
+/* THE LIST OF WHAT NOBODY CAN DO TODAY ([ASK-GATE], his D4568, D4570 — 25 Dec 26). Every helper is handed it and a fault that
+   needs one of its lines is filed, not mended: a line that has quietly come true would shelve real faults. So each line
+   names a test that fails when it does (read as the register's rows are) and the open item it ends with. An item that
+   stands only on another branch says "(on `<branch>`)", and loses those words once this folder's backlog holds it. */
+function todayListGaps() {
+  const md = readNow(TODAY), fails = []
+  if (!md) return readBase(TODAY) ? [`${TODAY} is gone — every helper is handed it and every question is judged by it; restore it from the base (git show <base>:${TODAY})`] : []
+  const list = readList(md), lines = [...list.cannot, ...list.ruled], bad = why => fails.push(`${TODAY}: ${why}`)
+  if (!lines.length) bad('no line of it could be read — its two parts are tables under "## Part 1" and "## Part 2", each name in backticks')
+  const rows = md.replace(/\r/g, '').split(/\n(?=## )/).filter(p => /^## (?:Part [12]|The test)/.test(p)).flatMap(p => p.split('\n').filter(l => l.startsWith('|')).slice(2))
+  for (const l of rows) if (!/^\|\s*`[a-z][a-z0-9-]*`\s*\|/.test(l)) bad(`a line it cannot read: "${l.slice(0, 80)}" — it opens with its name in backticks, small letters and hyphens`)
+  const open = new Set([...readNow(LIVE).matchAll(/^### \[([A-Z0-9-]+)\](?!.*— (?:DONE|CLOSED)\b)/gm)].map(m => m[1]))
+  for (const x of lines) {
+    if (!list.tests.some(t => t.name === x.name)) bad(`\`${x.name}\` has no test — a line is written only with a test that fails when the thing becomes possible, or is built`)
+    const ends = [...x.ends.matchAll(/\[([A-Z0-9-]+)\]([^[]*)/g)]
+    if (!ends.length) bad(`\`${x.name}\` names no item in its last cell — say which open item ends it`)
+    for (const [, id, rest] of ends) {
+      const away = /\(on `[^`]+`\)/.test(rest)
+      if (away && open.has(id)) bad(`\`${x.name}\`: take the "(on …)" mark off [${id}] — this folder's backlog holds it now`)
+      if (!away && !open.has(id)) bad(`\`${x.name}\` ends with [${id}], which is no open item of ${LIVE} — if the step is done the line and its test go; if the item stands on another branch, say "(on \`<branch>\`)"`)
+    }
+  }
+  for (const t of list.tests) if (!lines.some(x => x.name === t.name)) bad(`\`${t.name}\` is no line of the list — its row under "The test that holds each line" goes with it`)
+  if (!readNow('raptor-port/CLAUDE.md').includes('cannot-happen-today.md')) bad('no row in raptor-port/CLAUDE.md §Where things live — without it no chat knows the list is there')
+  return [...fails, ...checkRegister({ registerPath: join(REPO, TODAY), root: ROOT }).map(f => f.replace(/; supply proved cover[\s\S]*$/, "; give the line a test that holds it, or take the line off if the thing can now be met or is built"))]
+}
+
 function structure() {
   /* the register of rules held by tests (his D3306, D3307): a test title it names, gone or skipped, holds nothing */
   const fails = [...guidePairing(), ...designCheckerCopies(), ...skillLogNumbers(),
     ...checkRegister({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT })], warns = []
   const tree = treeNow()
   const listed = [...new Set([...tree.tracked, ...tree.others])].filter(tree.onDisk)
-  fails.push(...fileMapGaps())
+  fails.push(...fileMapGaps(), ...todayListGaps())
   const atBase = new Set(BASE ? (tryGit('ls-tree', '-r', '--name-only', BASE) || '').split('\n').filter(Boolean) : [])
   const isNew = f => BASE && !atBase.has(f)
   const md = listed.filter(f => f.endsWith('.md'))

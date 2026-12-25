@@ -203,6 +203,7 @@ function makeRepo(live = LIVE0) {
   w('raptor-port/scripts/readings.mjs', readFileSync(join(HERE, 'readings.mjs'), 'utf8'))   // the gate imports it (his D2610)
   w('raptor-port/scripts/held-by-tests.mjs', readFileSync(join(HERE, 'held-by-tests.mjs'), 'utf8'))   // the gate imports it (D3306)
   w('raptor-port/docs/held-by-tests.md', '# Built rules held by tests\n')   // …and fails without the register
+  w('raptor-port/scripts/ask-gate-lib.mjs', readFileSync(join(HERE, 'ask-gate-lib.mjs'), 'utf8'))   // the gate reads the list by it ([ASK-GATE])
   w('raptor-port/scripts/backlog-archive.mjs', readFileSync(MOVER, 'utf8'))
   w('raptor-port/scripts/rulecheck.mjs', RULES0)
   w('raptor-port/docs/superpowers/specs/x-behaviour-register.md', REG0)
@@ -445,6 +446,23 @@ const heldRow = title => c => {
 }
 scenario('the held-rules register naming a test title that does not exist fails, by name (D3306)', true, heldRow('gone'), { mustSay: 'no test titled "gone"' })
 scenario('…the same row naming a live test passes', false, heldRow('here'))
+/* THE LIST OF WHAT NOBODY CAN DO TODAY ([ASK-GATE], his D4568, D4570 — 25 Dec 26). Every helper is handed it, so a line that
+   has come true, or whose step is closed, would shelve real faults. Each line holds by a test and an open item. */
+const TODAY = 'raptor-port/docs/cannot-happen-today.md'
+const withToday = ({ line = '| `man-moved` | move a man | no screen does it | `moveman` | [CHARLIE] |', ruled = '| `undo-inputs` | Undo reaches one squadron | it reaches both | [ZULU] 2 (on `claude/x`) |', tests = ['| `man-moved` | `src/held.test.ts` | `here` |', '| `undo-inputs` | `src/held.test.ts` | `here` |'], map = TODAY } = {}) => c => {
+  c.write(TODAY, ['# The list', '', '## Part 1. What nobody can do today', '', '| Name | Nobody can | Why | Gives it away | Ends when |', '|---|---|---|---|---|', line, '', '## Part 2. What he has ruled that is not built yet', '', '| Name | He has ruled | Today | Ends when |', '|---|---|---|---|', ruled, '', '## The test that holds each line', '', '| Name | Test file | Title |', '|---|---|---|', ...tests, ''].join('\n'))
+  c.write('raptor-port/src/held.test.ts', "it('here', () => {})\n")
+  c.write('raptor-port/CLAUDE.md', '# The guide\n\n## Where things live\n\n| Need | Go to |\n|---|---|\n| the list | `' + map + '` |\n')
+}
+scenario('the list of what nobody can do today, each line with its test and its open item: passes', false, withToday())
+scenario('…a line with no test fails, by name', true, withToday({ tests: ['| `undo-inputs` | `src/held.test.ts` | `here` |'] }), { mustSay: '`man-moved` has no test' })
+scenario('…a test row whose line is gone fails', true, withToday({ tests: ['| `man-moved` | `src/held.test.ts` | `here` |', '| `undo-inputs` | `src/held.test.ts` | `here` |', '| `two-moons` | `src/held.test.ts` | `here` |'] }), { mustSay: '`two-moons` is no line of the list' })
+scenario('…a test title that is gone fails', true, withToday({ tests: ['| `man-moved` | `src/held.test.ts` | `gone` |', '| `undo-inputs` | `src/held.test.ts` | `here` |'] }), { mustSay: 'no test titled "gone"' })
+scenario('…an "Ends when" that is no open item fails', true, withToday({ line: '| `man-moved` | move a man | no screen does it | `moveman` | [OLD] |' }), { mustSay: 'ends with [OLD], which is no open item' })
+scenario('…an item said to stand on another branch that this backlog holds fails', true, withToday({ ruled: '| `undo-inputs` | Undo reaches one squadron | it reaches both | [BRAVO] 2 (on `claude/x`) |' }), { mustSay: 'take the "(on …)" mark off [BRAVO]' })
+scenario('…a line the check cannot read fails', true, withToday({ line: '| man-moved | move a man | no screen does it | `moveman` | [CHARLIE] |', tests: ['| `undo-inputs` | `src/held.test.ts` | `here` |'] }), { mustSay: 'a line it cannot read' })
+scenario('…with no row in the project guide\'s map it fails', true, withToday({ map: 'nothing' }), { mustSay: 'no row in raptor-port/CLAUDE.md' })
+scenario('…the list gone though the base had it fails', true, c => { withToday()(c); c.commit('the list'); c.listed = c.git('rev-parse', 'HEAD').trim(); rmSync(join(c.dir, TODAY)) }, { mustSay: TODAY + ' is gone', base: c => c.listed })
 /* the two blind reads' cases (4 Dec 26): what counts as the item NAMING the ruling */
 const intoCharlie = (c, text) => c.edit('OUTSTANDING.md', t => t.replace('### [CHARLIE] The CHARLIE item — OPEN\n', '### [CHARLIE] The CHARLIE item — OPEN\n\n' + text + '\n'))
 scenario('…an item naming only a range that spans the ruling does not name it (Opus 4)', true, c => { withLook(c, { cite: false }); intoCharlie(c, 'Rulings D5–D9 were read for this job, every one of them.') }, { mustSay: 'that item never names D7' })
