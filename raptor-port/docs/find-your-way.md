@@ -266,11 +266,10 @@ From **View-only Sched**. Route `day-details`.
 From **Edit Schedule**, as an admin. Route `changes`.
 
 1. Press the **clock** in the top bar — `#histBtn`
-2. Press **All changes** — `.chgwin .win-tab:has-text("All changes")`
 
 **Shows:** The week's changes that affect the schedule, in the **Changes** window — `.chgwin .win-tab.on`
 
-**Trap:** With a number on the clock it opens on **New to you**, which leaves out your own changes, so a change you just made looks missing. With no number it opens on **All changes** by itself.
+**Trap:** With a number on the clock it opens on **New to you** instead, which leaves out your own changes, so a change you just made looks missing: press **All changes**.
 
 ### See every other change too: a leave balance, a grade, a calendar note
 

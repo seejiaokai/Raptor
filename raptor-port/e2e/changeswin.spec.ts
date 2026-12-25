@@ -156,18 +156,37 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
 
     test('the Scheduler Board\'s History opens "New to you" or "All changes" by its day, and its button looks the same either way', async ({ page }) => {
       await hexEditsThenSaber(page)
-      const looks: string[] = []
-      for (const [di, tab] of [[1, /^\s*New to you/], [2, /^\s*All changes/]] as const) {
-        await page.evaluate(d => (window as any).openScheduler(d), di)
-        await page.waitForSelector('#sbHist')
-        await page.mouse.move(2, size.height - 2); await page.waitForTimeout(300)
-        looks.push((await page.locator('#sbHist').screenshot()).toString('base64'))
-        await page.click('#sbHist')
-        await expect(page.locator('.chgwin .win-tab.on')).toHaveText(tab)
-        await page.click('#sbHist')
-        await expect(page.locator('.chgwin:not([hidden])')).toHaveCount(0)
+      /* the button at rest: no pointer over it, no keys on it */
+      const look = async () => {
+        await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+        await page.mouse.move(2, size.height - 2); await page.waitForTimeout(400)
+        return (await page.locator('#sbHist').screenshot()).toString('base64')
       }
-      expect(looks[1] === looks[0], 'Tuesday with two new, Wednesday with none: one picture of the button').toBe(true)
+      const on = page.locator('.chgwin .win-tab.on')
+      await page.evaluate(() => (window as any).openScheduler(1))
+      await page.waitForSelector('#sbHist')
+      await expect(page.locator('#schedBoard .dnew')).toHaveText(/^2\s*new$/)
+      const withNew = await look()
+      await page.click('#sbHist')
+      await expect(on, 'two new to you that day').toHaveText(/^\s*New to you/)
+      await page.click('.chgwin .cw-seen'); await page.click('#sbHist')
+      await expect(page.locator('.chgwin:not([hidden])'), 'a second press closes it').toHaveCount(0)
+      await expect(page.locator('#schedBoard .dnew')).toHaveCount(0)
+      /* pixel by pixel: a press alone redraws the clock's soft edge one shade in 255 off, so up to 2 is the same picture;
+         a number, a dot or another colour is far past it */
+      const far = await page.evaluate(async two => {
+        const [a, b] = await Promise.all(two.map(async src => {
+          const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode()
+          const c = document.createElement('canvas'); c.width = i.width; c.height = i.height
+          const g = c.getContext('2d')!; g.drawImage(i, 0, 0)
+          return [i.width, i.height, ...g.getImageData(0, 0, i.width, i.height).data]
+        }))
+        return a!.length !== b!.length ? 999 : a!.reduce((most, v, i) => Math.max(most, Math.abs(v - b![i]!)), 0)
+      }, [withNew, await look()])
+      expect(far, 'the same day with two new and with none: one picture of the button').toBeLessThanOrEqual(2)
+      await page.click('#sbHist')
+      await expect(on, 'nothing new to you that day').toHaveText(/^\s*All changes/)
+      await expect(page.locator('.chgwin .cw-view [aria-checked="true"]')).toHaveText('Affects schedule')
     })
   })
 }
