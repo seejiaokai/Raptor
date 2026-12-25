@@ -15,7 +15,7 @@ Do not open the design's report, its random runs, a walk's report or the evidenc
 - What one person sees of another: the count and the list must show a member nothing that the day itself does not. Say plainly what you checked for this.
 
 ## Prove it
-Write every claim as a failing test before you believe it, in your own copy under `D:/raptor-work/595/reader4/`: the design's `changesmodel.after.ts` laid over the files of 0541e98726. A `node_modules` link there is removed again as a link (`cmd /c rmdir`), never by a recursive delete. One test file at a time. Nothing on ports 3580 and 3581; close no browser. No encoded inline Node code. No git command that changes anything. One wait a step, at most 4 minutes.
+Write every claim as a failing test before you believe it, in your own copy under `D:/raptor-work/595/reader5/` (never open `reader4/`, a stopped reader's): the design's `changesmodel.after.ts` laid over the files of 0541e98726. A `node_modules` link there is removed again as a link (`cmd /c rmdir`), never by a recursive delete. One test file at a time. Nothing on ports 3580 and 3581; close no browser. No encoded inline Node code. No git command that changes anything. One wait a step, at most 4 minutes.
 
 ## Not a finding
 Harm only to data already stored, where new data is right (D56; the store is demo data). The exact count behind `UNITS_V2`, switched off. A scheduler who is not an admin (D785). An edit so rare that it takes three unusual steps and leaves the number one or two too high: list it in one line as rare, without a proof.

@@ -10,6 +10,8 @@ For a fresh Opus 5.6 on high thinking. You did not write the design. Build it as
 ## Its files, in `D:/raptor-work/595/redesign2/` (read them there, change none)
 `changesmodel.after.ts`, `trial.diff`, `r4tail.txt`, and in `raptor-port/src/ui/`: `new-to-you.model.ts`, `new-to-you.random.test.tsx`, `r3claims.test.tsx`, `r4claims.test.tsx`. The app's `changesmodel.ts` has not changed since the design's base (2a4f82c49e), so the design's file fits as it is; prove that with a diff before you copy it.
 
+A first builder was stopped after 7 minutes, on 26 Dec 26 at 01:46. Its four files are in `D:/raptor-work/595/build-part/`: `changesmodel.ts` there is the design's file, line for line; its tests are unfinished and were never seen to pass. Use what helps, and check it as your own. Nothing of it is in the checkout.
+
 ## Build, in this order
 1. **Tests first.** Fold the claims of `r3claims` (A1 to A4, B1 to B3, C1) and of `r4tail.txt` into `src/ui/draft-count-fresh.test.tsx`, each title naming its ruling (D4571, D4569, D3954, D3466). Drop a claim only where a built test already holds it, and name both. Run them on today's code and keep the list that fails.
 2. **The standing check:** `new-to-you.model.ts` and the 25 fixed seeds of `new-to-you.random.test.tsx`, under about 10 seconds. The long runs do not go into the project. See it fail on today's code, seed by seed.
