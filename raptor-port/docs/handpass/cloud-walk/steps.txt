@@ -1,0 +1,871 @@
+thinking=high
+Walker B: what each script printed, in the order of the brief. s01* made the changes. Runs on the build of main are marked.
+
+### s02-board.txt
+board 1229x800 the window opens at {"x":833,"y":114,"width":380,"height":560}
+88 places to press
+== board 1229: 88 presses, 3 not clear
+  ✗ Wed Wed · Wave · WAVE 1 :: Wed · Wave · WAVE 1  In-time0735H: FIRST WAVE VL IN TIME + WX/NOTAM {"box":[17,106,877,43],"over":["sb-top 883x3","chgwin 64x38"],"hit":6,"text":"⠿ IN TIME 05:55 ✕ ⠿ 07:35H: FIRST ","pan":0,"dayLefts":null,"y":0,"note":"","winStill":true}
+  ✗ Tue Tue · Wave · WAVE 1 :: Tue · Wave · WAVE 1  In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAM {"box":[17,667,877,43],"over":["chgwin 64x10"],"hit":9,"text":"⠿ IN TIME 05:55 ✕ ⠿ 07:00H: FIRST ","pan":0,"dayLefts":null,"y":0,"note":"","winStill":true}
+  ✗ Sun Sun · Wave · WAVE 1 · 3 :: In-timeIN TIME 05:55 → IN TIME 05:55 / IN TIME + WX/NOTAMS  {"box":[17,106,877,43],"over":["sb-top 883x3","chgwin 64x38"],"hit":6,"text":"⠿ IN TIME 05:55 ✕ ⠿ IN TIME + WX/N","pan":0,"dayLefts":null,"y":0,"note":"","winStill":true}
+notes raised: []
+errors []
+
+
+### s02-editsched.txt
+editsched 1229x800 the window opens at {"x":833,"y":112,"width":380,"height":560}
+88 places to press
+== editsched 1229: 88 presses, 0 not clear
+where the days came to rest (offset of the nearest day from the week edge): [20]
+notes raised: []
+errors []
+
+
+### s02-viewsched.txt
+viewsched 1229x800 the window opens at {"x":833,"y":111,"width":380,"height":560}
+88 places to press
+== viewsched 1229: 88 presses, 0 not clear
+where the days came to rest (offset of the nearest day from the week edge): [20]
+notes raised: []
+errors []
+
+
+### ar-editsched.txt
+from the start {"pan":0,"days":"0,20 1,584","foot":"DAY 1–2 OF 7"}
+pressed Tue · Flying · RU ACM · 2 :: #2 remarks2A: ACM-2 → LAST JET REMARK  {"box":[377,428,177,13],"over":[],"hit":9,"text":"LAST JET REMARK","day":"1","pan":564,"dayLefts":[-544,20,584,1148,1712,2276,2840],"y":924,"note":"","moved":[564,924],"needless":false,"seen":1,"best":1,"winStill":true}
+rests {"pan":564,"days":"1,20 2,584","foot":"DAY 2–3 OF 7"}
+arrows on the page: 2
+› once {"pan":1128,"days":"2,20 3,584","foot":"DAY 3–4 OF 7"}
+› twice {"pan":1692,"days":"3,20 4,584","foot":"DAY 4–5 OF 7"}
+‹ once {"pan":1128,"days":"2,20 3,584","foot":"DAY 3–4 OF 7"}
+foot buttons 2
+foot › {"pan":1692,"days":"3,20 4,584","foot":"DAY 4–5 OF 7"}
+foot ‹ {"pan":1128,"days":"2,20 3,584","foot":"DAY 3–4 OF 7"}
+foot bar ["hs-arrow 10 772 26 22","hs-track 44 775 782 16","hs-in -879 776 6787 1","hs-arrow 834 772 26 22","hs-lbl 868 778 74 10"]
+pressed again [] 1 {"pan":564,"days":"1,20 2,584","foot":"DAY 2–3 OF 7"}
+the ring {"on":755,"off":2392,"boxes":10464,"movedDuring":"another count 10464/10656","movedAfter":"another count 10464/10749","left":0,"last":"rgb(182, 192, 203)"}
+two presses [["LAST JET REMARK"],["LAST JET REMARK"],"the second went at 1906"]
+errors []
+
+### ar-viewsched.txt
+from the start {"pan":0,"days":"0,20 1,584","foot":"DAY 1–2 OF 7"}
+pressed Tue · Flying · RU ACM · 2 :: #2 remarks2A: ACM-2 → LAST JET REMARK  {"box":[377,428,177,13],"over":[],"hit":9,"text":"LAST JET REMARK","day":"1","pan":564,"dayLefts":[-544,20,584,1148,1712,2276,2840],"y":548,"note":"","moved":[564,548],"needless":false,"seen":1,"best":1,"winStill":true}
+rests {"pan":564,"days":"1,20 2,584","foot":"DAY 2–3 OF 7"}
+arrows on the page: 2
+› once {"pan":1128,"days":"2,20 3,584","foot":"DAY 3–4 OF 7"}
+› twice {"pan":1692,"days":"3,20 4,584","foot":"DAY 4–5 OF 7"}
+‹ once {"pan":1128,"days":"2,20 3,584","foot":"DAY 3–4 OF 7"}
+foot buttons 2
+foot › {"pan":1692,"days":"3,20 4,584","foot":"DAY 4–5 OF 7"}
+foot ‹ {"pan":1128,"days":"2,20 3,584","foot":"DAY 3–4 OF 7"}
+foot bar ["hs-arrow 10 772 26 22","hs-track 44 775 1059 16","hs-in -925 776 6878 1","hs-arrow 1111 772 26 22","hs-lbl 1145 778 74 10"]
+pressed again [] 1 {"pan":564,"days":"1,20 2,584","foot":"DAY 2–3 OF 7"}
+the ring {"on":151,"off":1809,"boxes":10656,"movedDuring":"another count 10656/10749","movedAfter":"another count 10656/10749","left":0,"last":"rgba(248, 243, 55, 0.086)"}
+two presses [["LAST JET REMARK"],["LAST JET REMARK"],"the second went at 1839"]
+errors []
+
+### matrix.txt
+#### s03-places viewsched left 1229 800 Mon,Wed,Sun
+viewsched left 1229x800 window {"x":6,"y":200,"width":380,"height":560}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["hscroll 527x3","chgwin 349x25"],"seen":0.41,"best":0.433,"bs":[0,3],"moved":[-564,1793],"needless":false,"note":"","box":[40,738,521,27],"still":true}
+  ? Mon Mon · Ground · GROUND NAME :: Mon · Ground · GROUND NAME  ItemMEDICAL APPT → GROUND NAME #97 {"over":["hscroll 97x3","chgwin 97x13"],"seen":0.238,"best":0.238,"moved":[0,851],"needless":false,"note":"","box":[46,750,91,15],"still":true}
+  ? Mon Mon · Input · Gambit · Attach :: Mon · Input · Gambit · Attach  Attach 13 Jul · remarks Ke #98 {"over":["hscroll 80x3","chgwin 80x13"],"seen":0.238,"best":0.238,"moved":[0,135],"needless":false,"note":"","box":[261,750,74,15],"still":true}
+== viewsched left 1229: 42 presses; whole and clear 39; partly covered 3; nothing lit 0; moved needlessly 0; stayed put as in sight 24; worse than the best place 1
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places editsched left 1229 800 Mon,Wed,Sun
+editsched left 1229x800 window {"x":6,"y":200,"width":380,"height":560}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["hscroll 527x3","chgwin 349x25"],"seen":0.405,"best":0.415,"bs":[0,1],"moved":[-1128,2871],"needless":false,"note":"","box":[40,738,521,27],"still":true}
+== editsched left 1229: 42 presses; whole and clear 41; partly covered 1; nothing lit 0; moved needlessly 0; stayed put as in sight 13; worse than the best place 0
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places board left 1229 800 Mon,Wed,Sun
+board left 1229x800 window {"x":6,"y":200,"width":380,"height":560}
+  ? Wed Wed · Input · Nomad · OD :: Wed · Input · Nomad · OD  OD 15 Jul–17 Jul · remarks Overseas  #38 {"over":["toastEl 170x12","off foot"],"seen":0.938,"best":0.982,"bs":[0,2],"moved":[0,1979],"needless":false,"note":"That seat is empty now","box":[28,765,855,35],"still":true}
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["toastEl 170x12","off foot"],"seen":0.938,"best":0.985,"bs":[0,3],"moved":[0,35],"needless":false,"note":"That seat is empty now","box":[28,765,855,35],"still":true}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["off foot"],"seen":0.921,"best":0.986,"bs":[0,3],"moved":[0,2870],"needless":false,"note":"","box":[28,765,855,35],"still":true}
+== board left 1229: 42 presses; whole and clear 39; partly covered 3; nothing lit 0; moved needlessly 0; stayed put as in sight 17; worse than the best place 3
+notes ["That seat is empty now"] errors []
+
+#### s03-places viewsched top 1229 800 Mon,Wed,Sun
+viewsched top 1229x800 window {"x":420,"y":2,"width":380,"height":560}
+  ? Sun Sun · Day note :: Sun · Day note  WEEKEND - NO FLYING → NOTE NINE BRING FORM #34 {"over":["chgwin 143x22"],"seen":0.728,"best":0.728,"moved":[0,-89],"needless":false,"note":"That seat is empty now","box":[40,253,520,16],"still":true}
+  ? Wed Wed · Wave · WAVE 1 :: Wed · Wave · WAVE 1  In-time0735H: FIRST WAVE VL IN TIME + WX/NOTAM #70 {"over":["chgwin 143x48"],"seen":0.731,"best":0.731,"moved":[0,-1068],"needless":false,"note":"That seat is empty now","box":[34,403,526,42],"still":true}
+  ? Wed Wed · Day note :: Wed · Day note  ORDERS: FLYING ORDERS SECTION 2 → NOTE NINE BRING FORM #81 {"over":["chgwin 143x22"],"seen":0.728,"best":0.728,"moved":[564,0],"needless":false,"note":"","box":[40,291,520,16],"still":true}
+  ? Sun Sun · Wave · WAVE 1 · 3 :: In-timeIN TIME 05:55 → IN TIME 05:55 / IN TIME + WX/NOTAMS  #100 {"over":["chgwin 143x48"],"seen":0.731,"best":0.731,"moved":[3384,-1477],"needless":false,"note":"","box":[34,329,526,42],"still":true}
+  ? Mon Mon · Day note :: Mon · Day note  EP: ENGINE FIRE ON TAKE OFF → NOTE NINE BRING FORM #113 {"over":["chgwin 143x22"],"seen":0.728,"best":0.728,"moved":[-138,0],"needless":false,"note":"","box":[40,291,520,16],"still":true}
+== viewsched top 1229: 42 presses; whole and clear 37; partly covered 5; nothing lit 0; moved needlessly 0; stayed put as in sight 11; worse than the best place 0
+days resting off the 20 mark: 2
+notes ["That seat is empty now"] errors []
+
+#### s03-places editsched top 1229 800 Mon,Wed,Sun
+editsched top 1229x800 window {"x":420,"y":2,"width":380,"height":560}
+  ? Sun Sun · Day note :: Sun · Day note  WEEKEND - NO FLYING → NOTE NINE BRING FORM #34 {"over":["chgwin 143x22"],"seen":0.728,"best":0.728,"moved":[0,-251],"needless":false,"note":"That seat is empty now","box":[40,426,520,16],"still":true}
+  ? Wed Wed · Day note :: Wed · Day note  ORDERS: FLYING ORDERS SECTION 2 → NOTE NINE BRING FORM #81 {"over":["chgwin 143x22"],"seen":0.728,"best":0.728,"moved":[-138,-45],"needless":false,"note":"","box":[40,426,520,16],"still":true}
+  ? Mon Mon · Day note :: Mon · Day note  EP: ENGINE FIRE ON TAKE OFF → NOTE NINE BRING FORM #113 {"over":["chgwin 143x22"],"seen":0.728,"best":0.728,"moved":[0,81],"needless":false,"note":"","box":[40,426,520,16],"still":true}
+== editsched top 1229: 42 presses; whole and clear 39; partly covered 3; nothing lit 0; moved needlessly 0; stayed put as in sight 13; worse than the best place 0
+days resting off the 20 mark: 2
+notes ["That seat is empty now"] errors []
+
+#### s03-places board top 1229 800 Mon,Wed,Sun
+board top 1229x800 window {"x":420,"y":2,"width":380,"height":560}
+  ? Sun Sun · Day note :: Sun · Day note  WEEKEND - NO FLYING → NOTE NINE BRING FORM #34 {"over":["chgwin 380x30"],"seen":0.485,"best":0.485,"moved":[0,-302],"needless":false,"note":"That seat is empty now","box":[82,295,732,24],"still":true}
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["toastEl 170x12","off foot"],"seen":0.938,"best":1,"bs":[0,3],"moved":[0,-35],"needless":true,"note":"That seat is empty now","box":[28,765,855,35],"still":true}
+  ? Wed Wed · Programme · SODB · 3 :: Remarks— → HALL B  #79 {"over":["chgwin 175x30"],"seen":0,"best":0,"moved":[0,0],"needless":false,"note":"","box":[614,414,169,24],"still":true}
+  ? Wed Wed · Programme · SODB · 3 :: Forge put on  #80 {"over":["chgwin 59x21"],"seen":0.259,"best":0.259,"moved":[0,0],"needless":false,"note":"","box":[402,419,74,15],"still":true}
+  ? Wed Wed · Day note :: Wed · Day note  ORDERS: FLYING ORDERS SECTION 2 → NOTE NINE BRING FORM #81 {"over":["chgwin 380x30"],"seen":0.485,"best":0.485,"moved":[0,0],"needless":false,"note":"","box":[82,295,732,24],"still":true}
+  ? Mon Mon · Programme · SODB · 3 :: Remarks— → HALL B  #111 {"over":["chgwin 175x30"],"seen":0,"best":0,"moved":[0,0],"needless":false,"note":"","box":[614,441,169,24],"still":true}
+  ? Mon Mon · Programme · SODB · 3 :: Comet put on  #112 {"over":["chgwin 59x21"],"seen":0.259,"best":0.259,"moved":[0,0],"needless":false,"note":"","box":[402,446,74,15],"still":true}
+  ? Mon Mon · Day note :: Mon · Day note  EP: ENGINE FIRE ON TAKE OFF → NOTE NINE BRING FORM #113 {"over":["chgwin 380x30"],"seen":0.485,"best":0.485,"moved":[0,-2],"needless":false,"note":"","box":[82,295,732,24],"still":true}
+== board top 1229: 42 presses; whole and clear 34; partly covered 8; nothing lit 0; moved needlessly 1; stayed put as in sight 19; worse than the best place 1
+notes ["That seat is empty now"] errors []
+
+#### s03-places viewsched large 1229 800 Mon,Wed,Sun
+viewsched large 1229x800 window {"x":330,"y":120,"width":640,"height":677}
+  ? Sun Sun · Flying · KITE · 6 :: CX DUE WX  #0 {"over":["weekNext 9x19"],"seen":1,"best":1,"moved":[2717,0],"needless":false,"note":"","box":[1044,418,177,13],"still":true}
+  ? Wed Wed · Flying · KITE ACM · 3 :: #2CX DUE WX  #22 {"over":["weekPrev 9x19"],"seen":1,"best":1,"moved":[-1887,103],"needless":false,"note":"","box":[8,428,177,13],"still":true}
+  ? Wed Wed · Flying · KITE ACM · 3 :: #1 remarks1B: ACM-4 → LEAD REMARK  #23 {"over":["weekPrev 9x10"],"seen":1,"best":1,"moved":[0,0],"needless":false,"note":"","box":[8,375,177,13],"still":true}
+  ? Mon Mon · Flying · KITE BFM · 3 :: #2CX DUE WX  #28 {"over":["weekPrev 9x19"],"seen":1,"best":1,"moved":[-759,479],"needless":false,"note":"","box":[8,428,177,13],"still":true}
+  ? Mon Mon · Flying · KITE BFM · 3 :: #1 remarks1B: BFM-6 → LEAD REMARK  #29 {"over":["weekPrev 9x10"],"seen":1,"best":1,"moved":[0,0],"needless":false,"note":"","box":[8,375,177,13],"still":true}
+  ? Sun Sun · Day note :: Sun · Day note  WEEKEND - NO FLYING → NOTE NINE BRING FORM #34 {"over":["topbar 526x3","chgwin 233x2"],"seen":0.823,"best":0.874,"bs":[0,-2],"moved":[0,61],"needless":false,"note":"That seat is empty now","box":[40,103,520,16],"still":true}
+  ? Wed Wed · Input · Nomad · OD :: Wed · Input · Nomad · OD  OD 15 Jul–17 Jul · remarks Overseas  #38 {"over":["topbar 527x3","chgwin 234x13"],"seen":0.737,"best":0.782,"bs":[0,-3],"moved":[-2256,1385],"needless":false,"note":"That seat is empty now","box":[40,103,521,27],"still":true}
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["topbar 527x3","chgwin 234x13"],"seen":0.737,"best":0.771,"bs":[0,-2],"moved":[0,27],"needless":false,"note":"That seat is empty now","box":[40,103,521,27],"still":true}
+  ? Wed Wed · Wave · WAVE 1 :: Wed · Wave · WAVE 1  In-time0735H: FIRST WAVE VL IN TIME + WX/NOTAM #70 {"over":["topbar 532x3","chgwin 233x28"],"seen":0.681,"best":0.707,"bs":[0,-4],"moved":[0,-1262],"needless":false,"note":"That seat is empty now","box":[34,103,526,42],"still":true}
+  ? Wed Wed · Day note :: Wed · Day note  ORDERS: FLYING ORDERS SECTION 2 → NOTE NINE BRING FORM #81 {"over":["topbar 526x3","chgwin 233x2"],"seen":0.823,"best":0.879,"bs":[0,-4],"moved":[717,188],"needless":false,"note":"","box":[40,103,520,16],"still":true}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["chgwin 234x33"],"seen":0.556,"best":0.556,"moved":[-1128,1741],"needless":false,"note":"","box":[40,602,521,27],"still":true}
+  ? Mon Mon · Wave · WAVE 1 :: Mon · Wave · WAVE 1  In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAM #96 {"over":["topbar 532x3","chgwin 233x28"],"seen":0.681,"best":0.716,"bs":[0,-3],"moved":[0,-1202],"needless":false,"note":"","box":[34,103,526,42],"still":true}
+  ? Sun Sun · Wave · WAVE 1 · 3 :: In-timeIN TIME 05:55 → IN TIME 05:55 / IN TIME + WX/NOTAMS  #100 {"over":["topbar 532x3","chgwin 233x28"],"seen":0.681,"best":0.704,"bs":[0,-2],"moved":[3151,-1394],"needless":false,"note":"","box":[34,103,526,42],"still":true}
+  ? Mon Mon · Day note :: Mon · Day note  EP: ENGINE FIRE ON TAKE OFF → NOTE NINE BRING FORM #113 {"over":["topbar 526x3","chgwin 233x2"],"seen":0.823,"best":0.879,"bs":[0,-4],"moved":[-228,188],"needless":false,"note":"","box":[40,103,520,16],"still":true}
+== viewsched large 1229: 42 presses; whole and clear 33; partly covered 9; nothing lit 0; moved needlessly 0; stayed put as in sight 7; worse than the best place 8
+days resting off the 20 mark: 13
+notes ["That seat is empty now"] errors []
+
+#### s03-places editsched large 1229 800 Mon,Wed,Sun
+editsched large 1229x800 window {"x":330,"y":120,"width":640,"height":676}
+  ? Sun Sun · Flying · KITE · 6 :: CX DUE WX  #0 {"over":["topbar 183x3"],"seen":0.831,"best":0.865,"bs":[0,-3],"moved":[3384,627],"needless":false,"note":"","box":[377,104,177,13],"still":true}
+  ? Wed Wed · Flying · KITE ACM · 3 :: #2CX DUE WX  #22 {"over":["weekPrev 9x19"],"seen":1,"best":1,"moved":[-1887,148],"needless":false,"note":"","box":[8,428,177,13],"still":true}
+  ? Wed Wed · Flying · KITE ACM · 3 :: #1 remarks1B: ACM-4 → LEAD REMARK  #23 {"over":["weekPrev 9x10"],"seen":1,"best":1,"moved":[0,0],"needless":false,"note":"","box":[8,376,177,13],"still":true}
+  ? Mon Mon · Flying · KITE BFM · 3 :: #2CX DUE WX  #28 {"over":["weekPrev 9x19"],"seen":1,"best":1,"moved":[-759,688],"needless":false,"note":"","box":[8,428,177,13],"still":true}
+  ? Mon Mon · Flying · KITE BFM · 3 :: #1 remarks1B: BFM-6 → LEAD REMARK  #29 {"over":["weekPrev 9x10"],"seen":1,"best":1,"moved":[0,0],"needless":false,"note":"","box":[8,376,177,13],"still":true}
+  ? Sun Sun · Duty · DESK NINE · 3 :: Dash taken off  #33 {"over":["topbar 164x3","chgwin 92x2"],"seen":0.794,"best":0.836,"bs":[0,-2],"moved":[0,-3],"needless":false,"note":"That seat is empty now","box":[261,104,158,15],"still":true}
+  ? Sun Sun · Day note :: Sun · Day note  WEEKEND - NO FLYING → NOTE NINE BRING FORM #34 {"over":["topbar 526x3","chgwin 233x3"],"seen":0.803,"best":0.854,"bs":[0,-2],"moved":[0,-392],"needless":false,"note":"That seat is empty now","box":[40,104,520,16],"still":true}
+  ? Wed Wed · Input · Nomad · OD :: Wed · Input · Nomad · OD  OD 15 Jul–17 Jul · remarks Overseas  #38 {"over":["topbar 527x3","chgwin 234x39"],"seen":0.653,"best":0.672,"bs":[0,-2],"moved":[-2256,2100],"needless":false,"note":"That seat is empty now","box":[40,104,521,52],"still":true}
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["topbar 527x3","chgwin 234x14"],"seen":0.726,"best":0.76,"bs":[0,-2],"moved":[0,52],"needless":false,"note":"That seat is empty now","box":[40,104,521,27],"still":true}
+  ? Wed Wed · Wave · WAVE 1 :: Wed · Wave · WAVE 1  In-time0735H: FIRST WAVE VL IN TIME + WX/NOTAM #70 {"over":["topbar 532x3","chgwin 233x30"],"seen":0.667,"best":0.69,"bs":[0,-2],"moved":[0,-1884],"needless":false,"note":"That seat is empty now","box":[34,104,526,43],"still":true}
+  ? Wed Wed · Day note :: Wed · Day note  ORDERS: FLYING ORDERS SECTION 2 → NOTE NINE BRING FORM #81 {"over":["topbar 526x3","chgwin 233x3"],"seen":0.803,"best":0.859,"bs":[0,-4],"moved":[-228,277],"needless":false,"note":"","box":[40,104,520,16],"still":true}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["chgwin 234x33"],"seen":0.556,"best":0.556,"moved":[-1128,2935],"needless":false,"note":"","box":[40,602,521,27],"still":true}
+  ? Mon Mon · Wave · WAVE 1 :: Mon · Wave · WAVE 1  In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAM #96 {"over":["topbar 532x3","chgwin 233x30"],"seen":0.67,"best":0.692,"bs":[0,-2],"moved":[0,-2069],"needless":false,"note":"","box":[34,104,526,43],"still":true}
+  ? Sun Sun · Wave · WAVE 1 · 3 :: In-timeIN TIME 05:55 → IN TIME 05:55 / IN TIME + WX/NOTAMS  #100 {"over":["topbar 532x3","chgwin 233x30"],"seen":0.675,"best":0.687,"bs":[0,-1],"moved":[3151,-1857],"needless":false,"note":"","box":[34,104,526,43],"still":true}
+  ? Mon Mon · Day note :: Mon · Day note  EP: ENGINE FIRE ON TAKE OFF → NOTE NINE BRING FORM #113 {"over":["topbar 526x3","chgwin 233x3"],"seen":0.803,"best":0.859,"bs":[0,-4],"moved":[-228,261],"needless":false,"note":"","box":[40,104,520,16],"still":true}
+== editsched large 1229: 42 presses; whole and clear 30; partly covered 12; nothing lit 0; moved needlessly 0; stayed put as in sight 9; worse than the best place 8
+days resting off the 20 mark: 16
+notes ["That seat is empty now"] errors []
+
+#### s03-places board large 1229 800 Mon,Wed,Sun
+board large 1229x800 window {"x":330,"y":120,"width":640,"height":674}
+  ? Sun Sun · Flying · KITE · 6 :: CX DUE WX  #0 {"over":["sb-top 146x3","chgwin 146x13"],"seen":0.467,"best":0.467,"moved":[0,590],"needless":false,"note":"","box":[645,106,140,24],"still":true}
+  ? Sun Sun · Flying · KITE · 6 :: Take-off— → 13:05  #3 {"over":["sb-top 54x3","chgwin 13x15"],"seen":0.799,"best":0.855,"bs":[0,-4],"moved":[0,6],"needless":false,"note":"","box":[292,106,48,26],"still":true}
+  ? Sun Sun · Flying · KITE · 6 :: FCPBlade put on  #5 {"over":["sb-top 80x3","chgwin 80x4"],"seen":0.667,"best":0.667,"moved":[0,340],"needless":false,"note":"","box":[401,106,74,15],"still":true}
+  ? Wed Wed · Flying · KITE ACM · 3 :: #2CX DUE WX  #22 {"over":["sb-top 146x3","chgwin 146x13"],"seen":0.467,"best":0.467,"moved":[0,44],"needless":false,"note":"","box":[645,106,140,24],"still":true}
+  ? Wed Wed · Flying · KITE ACM · 3 :: #1 remarks1B: ACM-4 → LEAD REMARK  #23 {"over":["sb-top 146x3","chgwin 146x13"],"seen":0.467,"best":0.467,"moved":[0,-50],"needless":false,"note":"","box":[645,106,140,24],"still":true}
+  ? Mon Mon · Flying · KITE BFM · 3 :: #2CX DUE WX  #28 {"over":["sb-top 146x3","chgwin 146x13"],"seen":0.467,"best":0.467,"moved":[0,404],"needless":false,"note":"","box":[645,106,140,24],"still":true}
+  ? Mon Mon · Flying · KITE BFM · 3 :: #1 remarks1B: BFM-6 → LEAD REMARK  #29 {"over":["sb-top 146x3","chgwin 146x13"],"seen":0.467,"best":0.467,"moved":[0,-50],"needless":false,"note":"","box":[645,106,140,24],"still":true}
+  ? Sun Sun · Duty · DESK NINE · 3 :: Remarks— → KEYS WITH OPS  #32 {"over":["sb-top 175x3","chgwin 175x13"],"seen":0.467,"best":0.467,"moved":[0,335],"needless":false,"note":"","box":[614,106,169,24],"still":true}
+  ? Sun Sun · Duty · DESK NINE · 3 :: Dash taken off  #33 {"over":["sb-top 209x3","chgwin 209x4"],"seen":0.667,"best":0.667,"moved":[0,4],"needless":false,"note":"That seat is empty now","box":[402,106,203,15],"still":true}
+  ? Sun Sun · Day note :: Sun · Day note  WEEKEND - NO FLYING → NOTE NINE BRING FORM #34 {"over":["sb-top 738x4","chgwin 487x13"],"seen":0.608,"best":0.62,"bs":[0,-1],"moved":[0,-581],"needless":false,"note":"That seat is empty now","box":[82,106,732,24],"still":true}
+  ? Wed Wed · Input · Nomad · OD :: Wed · Input · Nomad · OD  OD 15 Jul–17 Jul · remarks Overseas  #38 {"over":["chgwin 556x32","toastEl 170x12","off foot"],"seen":0.427,"best":0.444,"bs":[0,2],"moved":[0,1917],"needless":false,"note":"That seat is empty now","box":[28,765,855,35],"still":true}
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["chgwin 556x32","toastEl 170x12","off foot"],"seen":0.427,"best":0.442,"bs":[0,3],"moved":[0,35],"needless":false,"note":"That seat is empty now","box":[28,765,855,35],"still":true}
+  ? Wed Wed · Wave · WAVE 1 :: Wed · Wave · WAVE 1  In-time0735H: FIRST WAVE VL IN TIME + WX/NOTAM #70 {"over":["sb-top 883x3","chgwin 567x32"],"seen":0.521,"best":0.536,"bs":[0,-2],"moved":[0,-1615],"needless":false,"note":"That seat is empty now","box":[17,106,877,43],"still":true}
+  ? Wed Wed · Ground · GROUND NAME · 2 :: Remarks— → ROOM 4  #72 {"over":["sb-top 175x3","chgwin 175x13"],"seen":0.467,"best":0.467,"moved":[0,335],"needless":false,"note":"","box":[614,106,169,24],"still":true}
+  ? Wed Wed · Sim · OFT IAT-3 :: Wed · Sim · OFT IAT-3  Remarks— → SIM BAY 2 #73 {"over":["sb-top 175x3","chgwin 175x13"],"seen":0.467,"best":0.467,"moved":[0,-242],"needless":false,"note":"","box":[614,106,169,24],"still":true}
+  ? Wed Wed · Duty · SDO :: Wed · Duty · SDO  Remarks— → KEYS WITH OPS #75 {"over":["sb-top 175x3","chgwin 175x13"],"seen":0.467,"best":0.467,"moved":[0,265],"needless":false,"note":"","box":[614,106,169,24],"still":true}
+  ? Wed Wed · Flying · RU BFM · 2 :: #2 remarks2A: BFM-8 → LAST JET REMARK  #76 {"over":["sb-top 146x3","chgwin 146x13"],"seen":0.467,"best":0.467,"moved":[0,-176],"needless":false,"note":"","box":[645,106,140,24],"still":true}
+  ? Wed Wed · Flying · RU BFM · 2 :: Take-off13:00 → 13:05  #77 {"over":["sb-top 54x3","chgwin 13x15"],"seen":0.799,"best":0.848,"bs":[0,-5],"moved":[0,-44],"needless":false,"note":"","box":[292,106,48,26],"still":true}
+  ? Wed Wed · Programme · SODB · 3 :: Start0745 → 06:10  #78 {"over":["sb-top 58x3","chgwin 7x15"],"seen":0.848,"best":0.93,"bs":[0,-3],"moved":[0,-802],"needless":false,"note":"","box":[282,106,52,26],"still":true}
+  ? Wed Wed · Programme · SODB · 3 :: Remarks— → HALL B  #79 {"over":["sb-top 175x3","chgwin 175x13"],"seen":0.467,"best":0.467,"moved":[0,1],"needless":false,"note":"","box":[614,106,169,24],"still":true}
+  ? Wed Wed · Programme · SODB · 3 :: Forge put on  #80 {"over":["sb-top 80x4","chgwin 80x4"],"seen":0.667,"best":0.667,"moved":[0,5],"needless":false,"note":"","box":[402,106,74,15],"still":true}
+  ? Wed Wed · Day note :: Wed · Day note  ORDERS: FLYING ORDERS SECTION 2 → NOTE NINE BRING FORM #81 {"over":["sb-top 738x4","chgwin 487x13"],"seen":0.608,"best":0.62,"bs":[0,-1],"moved":[0,-124],"needless":false,"note":"","box":[82,106,732,24],"still":true}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["chgwin 556x32","off foot"],"seen":0.421,"best":0.447,"bs":[0,3],"moved":[0,2808],"needless":false,"note":"","box":[28,765,855,35],"still":true}
+  ? Mon Mon · Wave · WAVE 1 :: Mon · Wave · WAVE 1  In-time0940H: FIRST WAVE VL IN TIME + WX/NOTAM #96 {"over":["sb-top 883x3","chgwin 567x32"],"seen":0.521,"best":0.525,"moved":[0,-2117],"needless":false,"note":"","box":[17,106,877,43],"still":true}
+  ? Mon Mon · Input · Gambit · Attach :: Mon · Input · Gambit · Attach  Attach 13 Jul · remarks Ke #98 {"over":["chgwin 80x9"],"seen":0.57,"best":0.57,"moved":[0,474],"needless":false,"note":"","box":[402,111,74,15],"still":true}
+  ? Mon Mon · Sim · OFT EP-6N :: Mon · Sim · OFT EP-6N  RemarksNIGHT EP // 3RD BODY = OBSERVER → S #99 {"over":["sb-top 175x3","chgwin 175x13"],"seen":0.467,"best":0.467,"moved":[0,-504],"needless":false,"note":"","box":[614,106,169,24],"still":true}
+  ? Sun Sun · Wave · WAVE 1 · 3 :: In-timeIN TIME 05:55 → IN TIME 05:55 / IN TIME + WX/NOTAMS  #100 {"over":["sb-top 883x3","chgwin 567x32"],"seen":0.521,"best":0.525,"moved":[0,-2008],"needless":false,"note":"","box":[17,106,877,43],"still":true}
+  ? Mon Mon · Duty · SDO :: Mon · Duty · SDO  Remarks— → KEYS WITH OPS #104 {"over":["sb-top 175x3","chgwin 175x13"],"seen":0.467,"best":0.467,"moved":[0,97],"needless":false,"note":"","box":[614,106,169,24],"still":true}
+  ? Mon Mon · Flying · RU BFM · 2 :: #2 remarks2A: NIGHT BFM → LAST JET REMARK  #105 {"over":["sb-top 146x3","chgwin 146x13"],"seen":0.467,"best":0.467,"moved":[0,-177],"needless":false,"note":"","box":[645,106,140,24],"still":true}
+  ? Mon Mon · Flying · RU BFM · 2 :: Take-off19:20 → 13:05  #106 {"over":["sb-top 54x3","chgwin 13x15"],"seen":0.792,"best":0.858,"bs":[0,-4],"moved":[0,-43],"needless":false,"note":"","box":[292,106,48,26],"still":true}
+  ? Mon Mon · Programme · SODB · 3 :: Start0745 → 06:10  #110 {"over":["sb-top 58x3","chgwin 7x15"],"seen":0.848,"best":0.926,"bs":[0,-4],"moved":[0,-1132],"needless":false,"note":"","box":[282,106,52,26],"still":true}
+  ? Mon Mon · Programme · SODB · 3 :: Remarks— → HALL B  #111 {"over":["sb-top 175x3","chgwin 175x13"],"seen":0.467,"best":0.467,"moved":[0,1],"needless":false,"note":"","box":[614,106,169,24],"still":true}
+  ? Mon Mon · Programme · SODB · 3 :: Comet put on  #112 {"over":["sb-top 80x4","chgwin 80x4"],"seen":0.667,"best":0.667,"moved":[0,5],"needless":false,"note":"","box":[402,106,74,15],"still":true}
+  ? Mon Mon · Day note :: Mon · Day note  EP: ENGINE FIRE ON TAKE OFF → NOTE NINE BRING FORM #113 {"over":["sb-top 738x4","chgwin 487x13"],"seen":0.608,"best":0.62,"bs":[0,-1],"moved":[0,-153],"needless":false,"note":"","box":[82,106,732,24],"still":true}
+== board large 1229: 42 presses; whole and clear 8; partly covered 34; nothing lit 0; moved needlessly 0; stayed put as in sight 2; worse than the best place 6
+notes ["That seat is empty now"] errors []
+
+#### s03-places viewsched small 1229 800 Mon,Wed,Sun
+viewsched small 1229x800 window {"x":933,"y":111,"width":280,"height":371}
+== viewsched small 1229: 42 presses; whole and clear 42; partly covered 0; nothing lit 0; moved needlessly 0; stayed put as in sight 26; worse than the best place 0
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places editsched small 1229 800 Mon,Wed,Sun
+editsched small 1229x800 window {"x":933,"y":112,"width":280,"height":371}
+== editsched small 1229: 42 presses; whole and clear 42; partly covered 0; nothing lit 0; moved needlessly 0; stayed put as in sight 24; worse than the best place 0
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places board small 1229 800 Mon,Wed,Sun
+board small 1229x800 window {"x":933,"y":114,"width":280,"height":371}
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["toastEl 170x12","off foot"],"seen":0.938,"best":1,"bs":[0,3],"moved":[0,-35],"needless":true,"note":"That seat is empty now","box":[28,765,855,35],"still":true}
+== board small 1229: 42 presses; whole and clear 41; partly covered 1; nothing lit 0; moved needlessly 1; stayed put as in sight 26; worse than the best place 1
+notes ["That seat is empty now"] errors []
+
+#### s03-places viewsched middle 1229 800 Mon,Wed,Sun
+viewsched middle 1229x800 window {"x":280,"y":260,"width":380,"height":560}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["chgwin 284x33"],"seen":0.461,"best":0.461,"moved":[-564,1874],"needless":false,"note":"","box":[40,602,521,27],"still":true}
+== viewsched middle 1229: 42 presses; whole and clear 41; partly covered 1; nothing lit 0; moved needlessly 0; stayed put as in sight 14; worse than the best place 0
+days resting off the 20 mark: 2
+notes ["That seat is empty now"] errors []
+
+#### s03-places editsched middle 1229 800 Mon,Wed,Sun
+editsched middle 1229x800 window {"x":280,"y":260,"width":380,"height":560}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["chgwin 284x33"],"seen":0.461,"best":0.461,"moved":[-1128,3024],"needless":false,"note":"","box":[40,602,521,27],"still":true}
+== editsched middle 1229: 42 presses; whole and clear 41; partly covered 1; nothing lit 0; moved needlessly 0; stayed put as in sight 15; worse than the best place 0
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places board middle 1229 800 Mon,Wed,Sun
+board middle 1229x800 window {"x":280,"y":260,"width":380,"height":560}
+  ? Wed Wed · Input · Nomad · OD :: Wed · Input · Nomad · OD  OD 15 Jul–17 Jul · remarks Overseas  #38 {"over":["chgwin 380x41"],"seen":0.559,"best":0.559,"moved":[0,2109],"needless":false,"note":"That seat is empty now","box":[28,695,855,35],"still":true}
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["chgwin 380x41","toastEl 170x12","off foot"],"seen":0.524,"best":0.559,"bs":[0,3],"moved":[0,-35],"needless":false,"note":"That seat is empty now","box":[28,765,855,35],"still":true}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["chgwin 380x41"],"seen":0.559,"best":0.559,"moved":[0,2965],"needless":false,"note":"","box":[28,730,855,35],"still":true}
+== board middle 1229: 42 presses; whole and clear 39; partly covered 3; nothing lit 0; moved needlessly 0; stayed put as in sight 14; worse than the best place 1
+notes ["That seat is empty now"] errors []
+
+#### s03-places viewsched open 1229 800 Tue,Thu,Sat
+viewsched open 1229x800 window {"x":833,"y":111,"width":380,"height":560}
+== viewsched open 1229: 39 presses; whole and clear 39; partly covered 0; nothing lit 0; moved needlessly 0; stayed put as in sight 24; worse than the best place 0
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places viewsched open 1536 730 Tue,Wed,Sat,Sun
+viewsched open 1536x730 window {"x":1140,"y":96,"width":380,"height":560}
+== viewsched open 1536: 49 presses; whole and clear 49; partly covered 0; nothing lit 0; moved needlessly 0; stayed put as in sight 32; worse than the best place 0
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places editsched open 1229 800 Tue,Thu,Sat
+editsched open 1229x800 window {"x":833,"y":112,"width":380,"height":560}
+== editsched open 1229: 39 presses; whole and clear 39; partly covered 0; nothing lit 0; moved needlessly 0; stayed put as in sight 23; worse than the best place 0
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places editsched open 1536 730 Tue,Wed,Sat,Sun
+editsched open 1536x730 window {"x":1140,"y":96,"width":380,"height":560}
+== editsched open 1536: 49 presses; whole and clear 49; partly covered 0; nothing lit 0; moved needlessly 0; stayed put as in sight 30; worse than the best place 0
+days resting off the 20 mark: 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places board open 1229 800 Tue,Thu,Sat
+board open 1229x800 window {"x":833,"y":114,"width":380,"height":560}
+  ? Tue Tue · Wave · WAVE 1 :: Tue · Wave · WAVE 1  In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAM #82 {"over":["chgwin 64x10"],"seen":0.986,"best":0.986,"moved":[0,-2],"needless":false,"note":"","box":[17,667,877,43],"still":true}
+== board open 1229: 39 presses; whole and clear 38; partly covered 1; nothing lit 0; moved needlessly 0; stayed put as in sight 26; worse than the best place 0
+notes ["That seat is empty now"] errors []
+
+#### s03-places board open 1536 730 Tue,Wed,Sat,Sun
+board open 1536x730 window {"x":1140,"y":114,"width":380,"height":560}
+  ? Wed Wed · Input · Nomad · OD :: Wed · Input · Nomad · OD  OD 15 Jul–17 Jul · remarks Overseas  #38 {"over":["off foot"],"seen":0.938,"best":1,"bs":[0,5],"moved":[0,2127],"needless":false,"note":"","box":[28,695,1162,35],"still":true}
+  ? Wed Wed · Wave · WAVE 1 :: Wed · Wave · WAVE 1  In-time0735H: FIRST WAVE VL IN TIME + WX/NOTAM #70 {"over":["sb-top 1190x3","chgwin 64x38"],"seen":0.901,"best":0.951,"bs":[0,-6],"moved":[0,-1649],"needless":false,"note":"","box":[17,106,1184,43],"still":true}
+  ? Tue Tue · Wave · WAVE 1 :: Tue · Wave · WAVE 1  In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAM #82 {"over":["chgwin 64x10"],"seen":0.989,"best":0.989,"moved":[0,-8],"needless":false,"note":"","box":[17,667,1184,43],"still":true}
+  ? Sun Sun · Wave · WAVE 1 · 3 :: In-timeIN TIME 05:55 → IN TIME 05:55 / IN TIME + WX/NOTAMS  #100 {"over":["sb-top 1190x3","chgwin 64x38"],"seen":0.901,"best":0.954,"bs":[0,-4],"moved":[0,512],"needless":false,"note":"","box":[17,106,1184,43],"still":true}
+== board open 1536: 49 presses; whole and clear 45; partly covered 4; nothing lit 0; moved needlessly 0; stayed put as in sight 33; worse than the best place 3
+notes ["That seat is empty now"] errors []
+
+
+### ring.txt
+#### s06-ring viewsched motion desk
+Tue · Programme · SODB · 3 :: Remarks— → HALL B  {"up":"1610ms","boxes":3806,"during":0,"after":0,"left":0,"looks":22,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Remarks— → KEYS WITH OPS  {"up":"1617ms","boxes":3806,"during":0,"after":0,"left":0,"looks":22,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Flying · RU ACM · 2 :: #2 remarks2A: ACM-2 → {"up":"1618ms","boxes":3806,"during":0,"after":0,"left":0,"looks":19,"first":"rgb(248, 243, 55) 3px","opacity":1}
+no line 05:55
+Tue · Flying · RU ACM · 2 :: Take-off14:40 → 13:05 {"up":"1595ms","boxes":3806,"during":0,"after":0,"left":0,"looks":22,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Havoc taken off  {"up":"1582ms","boxes":3806,"during":0,"after":0,"left":0,"looks":24,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Ground · GROUND NAME :: Tue · Ground · GROUN {"up":"1615ms","boxes":3806,"during":0,"after":0,"left":0,"looks":24,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Input · Saint · Appointment :: Tue · Input · {"up":"1618ms","boxes":3806,"during":0,"after":0,"left":0,"looks":19,"first":"rgb(248, 243, 55) 3px","opacity":1}
+a second press 0.6 s after the first ["HALL B","116:KEYS WITH OPS","1700:gone"]
+the foot bar dragged: the week went 564 → 564
+errors []
+
+#### s06-ring editsched motion desk
+Tue · Programme · SODB · 3 :: Remarks— → HALL B  {"up":"1610ms","boxes":6686,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Remarks— → KEYS WITH OPS  {"up":"1616ms","boxes":6686,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Flying · RU ACM · 2 :: #2 remarks2A: ACM-2 → {"up":"1615ms","boxes":6686,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+no line 05:55
+Tue · Flying · RU ACM · 2 :: Take-off14:40 → 13:05 {"up":"1611ms","boxes":6686,"during":0,"after":0,"left":0,"looks":27,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Havoc taken off  {"up":"1601ms","boxes":6686,"during":0,"after":0,"left":0,"looks":27,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Ground · GROUND NAME :: Tue · Ground · GROUN {"up":"1609ms","boxes":6686,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Input · Saint · Appointment :: Tue · Input · {"up":"1614ms","boxes":6686,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+a second press 0.6 s after the first ["HALL B","110:KEYS WITH OPS","1724:gone"]
+the foot bar dragged: the week went 564 → 564
+errors []
+
+#### s06-ring board motion desk
+Tue · Programme · SODB · 3 :: Remarks— → HALL B  {"up":"1587ms","boxes":1084,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Remarks— → KEYS WITH OPS  {"up":"1573ms","boxes":1084,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Flying · RU ACM · 2 :: #2 remarks2A: ACM-2 → {"up":"1590ms","boxes":1084,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+no line 05:55
+Tue · Flying · RU ACM · 2 :: Take-off14:40 → 13:05 {"up":"1592ms","boxes":1084,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Havoc taken off  {"up":"1590ms","boxes":1084,"during":0,"after":0,"left":0,"looks":27,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Ground · GROUND NAME :: Tue · Ground · GROUN {"up":"1591ms","boxes":1084,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Input · Saint · Appointment :: Tue · Input · {"up":"1605ms","boxes":1084,"during":0,"after":0,"left":0,"looks":28,"first":"rgb(248, 243, 55) 3px","opacity":1}
+a second press 0.6 s after the first ["HALL B","141:KEYS WITH OPS","1723:gone"]
+errors []
+
+#### s06-ring editsched calm desk
+Tue · Programme · SODB · 3 :: Remarks— → HALL B  {"up":"1612ms","boxes":6686,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Remarks— → KEYS WITH OPS  {"up":"1616ms","boxes":6686,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Flying · RU ACM · 2 :: #2 remarks2A: ACM-2 → {"up":"1623ms","boxes":6686,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+no line 05:55
+Tue · Flying · RU ACM · 2 :: Take-off14:40 → 13:05 {"up":"1612ms","boxes":6686,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Havoc taken off  {"up":"1584ms","boxes":6686,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Ground · GROUND NAME :: Tue · Ground · GROUN {"up":"1612ms","boxes":6686,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Input · Saint · Appointment :: Tue · Input · {"up":"1611ms","boxes":6686,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+a second press 0.6 s after the first ["HALL B","112:KEYS WITH OPS","1724:gone"]
+the foot bar dragged: the week went 564 → 564
+errors []
+
+#### s05-phone viewsched Mon,Wed,Sun
+webkit 26.5
+42 places
+  ? Sun Sun · Flying · KITE · 6 :: CX DUE WX  #0 {"over":[],"seen":0.943,"best":1,"bs":[0,204],"moved":[2328,0],"note":"","box":[310,403,64,21]}
+  ? Mon Mon · Flying · KITE BFM · 3 :: #2CX DUE WX  #28 {"over":["chgwin 70x17"],"seen":0,"best":1,"bs":[0,36],"moved":[-780,17],"note":"","box":[298,834,64,11]}
+  ? Sun Sun · Duty · DESK NINE · 3 :: Remarks— → KEYS WITH OPS  #32 {"over":[],"seen":0.965,"best":1,"bs":[0,238],"moved":[0,0],"note":"","box":[293,447,80,11]}
+  ? Wed Wed · Input · Nomad · OD :: Wed · Input · Nomad · OD  OD 15 Jul–17 Jul · remarks Overseas  #38 {"over":["off foot"],"seen":0,"best":1,"bs":[0,878],"moved":[-1548,8],"note":"That seat is empty now","box":[20,1647,347,39]}
+STOPPED after 15 Error: page.screenshot: Expected options.clip.height to be greater than 0.
+
+#### s05-phone editsched Mon,Wed,Sun
+webkit 26.5
+42 places
+  ? Mon Mon · Flying · KITE BFM · 3 :: #2CX DUE WX  #28 {"over":["off foot"],"seen":0,"best":1,"bs":[0,103],"moved":[-780,69],"note":"","box":[298,900,64,11]}
+STOPPED after 8 Error: page.screenshot: Expected options.clip.height to be greater than 0.
+
+#### s05-phone board Mon,Wed
+webkit 26.5
+33 places
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["chgwin 338x29"],"seen":0.624,"best":0.624,"moved":[0,0],"note":"","box":[28,768,332,71]}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["chgwin 338x29"],"seen":0.629,"best":0.629,"moved":[0,6062],"note":"","box":[28,768,332,71]}
+== phone board: 33 presses; whole and clear 31; partly 2; nothing lit 0; needless 0; stayed put 16; worse than best 0
+the shown day off its rest place: 0 notes [] errors []
+
+#### s06-ring viewsched motion phone
+Tue · Programme · SODB · 3 :: Remarks— → HALL B  {"up":"1603ms","boxes":2606,"during":0,"after":0,"left":0,"looks":21,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Remarks— → KEYS WITH OPS  {"up":"1594ms","boxes":2606,"during":0,"after":0,"left":0,"looks":19,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Flying · RU ACM · 2 :: #2 remarks2A: ACM-2 → {"up":"1599ms","boxes":2606,"during":0,"after":0,"left":0,"looks":17,"first":"rgb(248, 243, 55) 3px","opacity":1}
+no line 05:55
+Tue · Flying · RU ACM · 2 :: Take-off14:40 → 13:05 {"up":"1605ms","boxes":2606,"during":0,"after":0,"left":0,"looks":27,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Havoc taken off  {"up":"1584ms","boxes":2606,"during":0,"after":0,"left":0,"looks":19,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Ground · GROUND NAME :: Tue · Ground · GROUN {"up":"1594ms","boxes":2606,"during":0,"after":0,"left":0,"looks":24,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Input · Saint · Appointment :: Tue · Input · {"up":"1598ms","boxes":2606,"during":0,"after":0,"left":0,"looks":25,"first":"rgb(248, 243, 55) 3px","opacity":1}
+STOPPED Error: page.evaluate: TypeError: undefined is not an object (evaluating 'L[a].click')
+
+#### s06-ring editsched calm phone
+Tue · Programme · SODB · 3 :: Remarks— → HALL B  {"up":"1609ms","boxes":5486,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Remarks— → KEYS WITH OPS  {"up":"1608ms","boxes":5486,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Flying · RU ACM · 2 :: #2 remarks2A: ACM-2 → {"up":"1608ms","boxes":5486,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+no line 05:55
+Tue · Flying · RU ACM · 2 :: Take-off14:40 → 13:05 {"up":"1611ms","boxes":5486,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Duty · SDO · 2 :: Havoc taken off  {"up":"1611ms","boxes":5486,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Ground · GROUND NAME :: Tue · Ground · GROUN {"up":"1613ms","boxes":5486,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+Tue · Input · Saint · Appointment :: Tue · Input · {"up":"1608ms","boxes":5486,"during":0,"after":0,"left":0,"looks":1,"first":"rgb(248, 243, 55) 3px","opacity":1}
+STOPPED Error: page.evaluate: TypeError: undefined is not an object (evaluating 'L[a].click')
+
+
+### s05-phone-board-Mon-Wed.txt
+webkit 26.5
+33 places
+  ? Wed Wed · Input · Gambit · OIL :: Wed · Input · Gambit · OIL  OIL 15 Jul · remarks INPUT REMAR #69 {"over":["chgwin 338x29"],"seen":0.624,"best":0.624,"moved":[0,0],"note":"","box":[28,768,332,71]}
+  ? Mon Mon · Input · Grit · ATT C :: Mon · Input · Grit · ATT C  ATT C 13 Jul–17 Jul · remarks Me #95 {"over":["chgwin 338x29"],"seen":0.629,"best":0.629,"moved":[0,6062],"note":"","box":[28,768,332,71]}
+== phone board: 33 presses; whole and clear 31; partly 2; nothing lit 0; needless 0; stayed put 16; worse than best 0
+the shown day off its rest place: 0 notes [] errors []
+
+### s05-phone-editsched-Fri-Sun.txt
+webkit 26.5
+22 places
+== phone editsched: 22 presses; whole and clear 22; partly 0; nothing lit 0; needless 0; stayed put 13; worse than best 0
+the shown day off its rest place: 0 notes ["That seat is empty now"] errors []
+
+### s05-phone-editsched-Mon-Wed-Sun.txt
+webkit 26.5
+42 places
+  ? Mon Mon · Flying · KITE BFM · 3 :: #2CX DUE WX  #28 {"over":["off foot"],"seen":0,"best":1,"bs":[0,103],"moved":[-780,69],"note":"","box":[298,900,64,11]}
+STOPPED after 8 Error: page.screenshot: Expected options.clip.height to be greater than 0.
+
+### s05-phone-editsched-Mon-Wed.txt
+webkit 26.5
+33 places
+== phone editsched: 33 presses; whole and clear 33; partly 0; nothing lit 0; needless 0; stayed put 20; worse than best 0
+the shown day off its rest place: 0 notes [] errors []
+
+### s05-phone-viewsched-Fri-Sun.txt
+webkit 26.5
+22 places
+  ? Sun Sun · Flying · KITE · 6 :: CX DUE WX  #0 {"over":[],"seen":0.943,"best":1,"bs":[0,204],"moved":[2328,0],"note":"","box":[310,403,64,21]}
+  ? Sun Sun · Duty · DESK NINE · 3 :: Remarks— → KEYS WITH OPS  #32 {"over":[],"seen":0.965,"best":1,"bs":[0,238],"moved":[0,0],"note":"","box":[293,447,80,11]}
+  ? Sun Sun · Wave · WAVE 1 · 3 :: In-timeIN TIME 05:55 → IN TIME 05:55 / IN TIME + WX/NOTAMS  #100 {"over":[],"seen":0.978,"best":1,"bs":[0,128],"moved":[768,0],"note":"","box":[26,309,352,40]}
+== phone viewsched: 22 presses; whole and clear 19; partly 3; nothing lit 0; needless 0; stayed put 15; worse than best 3
+the shown day off its rest place: 9 notes ["Showing the working draft — the change is on it","That seat is empty now"] errors []
+
+### s05-phone-viewsched-Mon-Wed-Sun.txt
+webkit 26.5
+42 places
+  ? Sun Sun · Flying · KITE · 6 :: CX DUE WX  #0 {"over":[],"seen":0.943,"best":1,"bs":[0,204],"moved":[2328,0],"note":"","box":[310,403,64,21]}
+  ? Mon Mon · Flying · KITE BFM · 3 :: #2CX DUE WX  #28 {"over":["chgwin 70x17"],"seen":0,"best":1,"bs":[0,36],"moved":[-780,17],"note":"","box":[298,834,64,11]}
+  ? Sun Sun · Duty · DESK NINE · 3 :: Remarks— → KEYS WITH OPS  #32 {"over":[],"seen":0.965,"best":1,"bs":[0,238],"moved":[0,0],"note":"","box":[293,447,80,11]}
+  ? Wed Wed · Input · Nomad · OD :: Wed · Input · Nomad · OD  OD 15 Jul–17 Jul · remarks Overseas  #38 {"over":["off foot"],"seen":0,"best":1,"bs":[0,878],"moved":[-1548,8],"note":"That seat is empty now","box":[20,1647,347,39]}
+STOPPED after 15 Error: page.screenshot: Expected options.clip.height to be greater than 0.
+
+### s05-phone-viewsched-Mon-Wed.txt
+webkit 26.5
+33 places
+== phone viewsched: 33 presses; whole and clear 33; partly 0; nothing lit 0; needless 0; stayed put 20; worse than best 0
+the shown day off its rest place: 0 notes [] errors []
+
+### s05b-phonering-board.txt
+Wed LEAD REMARK {"b":[206,463.46875,154,24],"bar":813,"day":null}
+Wed LAST JET {"b":[206,462.703125,154,24],"bar":813,"day":null}
+Tue Wave · WAVE 1 {"b":[17,652.71875,354,43],"bar":813,"day":null}
+Wed Wave · WAVE 1 {"b":[17,652.46875,354,43],"bar":813,"day":null}
+Sun Blade put on {"b":[29,788.46875,74,15],"bar":813,"day":null}
+Wed Forge put on {"b":[28,379,74,15],"bar":813,"day":null}
+Wed Take-off {"b":[314,462.203125,46,26],"bar":813,"day":null}
+Wed HALL B {"b":[206,462.5,154,24],"bar":813,"day":null}
+Wed KEYS WITH {"b":[206,463.28125,154,24],"bar":813,"day":null}
+Tue CX DUE {"b":[206,463.21875,154,24],"bar":813,"day":null}
+Tue Havoc taken off {"b":[28,467.328125,152,15],"bar":813,"day":null}
+Wed Day note {"b":[84,402,195,24],"bar":813,"day":null}
+Wed Input · Nomad {"b":[28,678.9375,332,89],"bar":813,"day":null}
+Thu SIM BAY {"b":[206,462.84375,154,24],"bar":813,"day":null}
+errors []
+
+### s05b-phonering-editsched.txt
+Wed LEAD REMARK {"b":[298,456.40625,64,10.625],"bar":813,"day":0}
+Wed LAST JET {"b":[298,451.765625,64,21.25],"bar":813,"day":0}
+Tue Wave · WAVE 1 {"b":[14,440.40625,352,43],"bar":813,"day":0}
+Wed Wave · WAVE 1 {"b":[14,440.40625,352,43],"bar":813,"day":0}
+Sun Blade put on {"b":[138,454.40625,74,15],"bar":813,"day":0}
+Wed Forge put on {"b":[204,436,74,15],"bar":813,"day":0}
+Wed Take-off {"b":[104,456.765625,27,10.34375],"bar":813,"day":0}
+Wed HALL B {"b":[283,438,77,11.046875],"bar":813,"day":0}
+Wed KEYS WITH {"b":[281,456.53125,80,11.046875],"bar":813,"day":0}
+Tue CX DUE {"b":[298,456.71875,64,10.625],"bar":813,"day":0}
+Tue Havoc taken off {"b":[122,454.578125,154,15],"bar":813,"day":0}
+Wed Day note {"b":[20,395,346,16],"bar":813,"day":0}
+Wed Input · Nomad {"b":[20,430.75,347,62],"bar":813,"day":0}
+Thu SIM BAY {"b":[281,456.78125,80,11.046875],"bar":813,"day":0}
+errors []
+
+### s05b-phonering-viewsched.txt
+Wed LEAD REMARK {"b":[298,456.59375,64,10.625],"bar":813,"day":0}
+Wed LAST JET {"b":[298,451.546875,64,21.25],"bar":813,"day":0}
+Tue Wave · WAVE 1 {"b":[14,437,352,39.59375],"bar":813,"day":0}
+Wed Wave · WAVE 1 {"b":[14,395,352,39.59375],"bar":813,"day":0}
+Sun Blade put on {"b":[150,378.59375,74,15],"bar":813,"day":12}
+Wed Forge put on {"b":[204,311,74,15],"bar":813,"day":0}
+Wed Take-off {"b":[104,456.546875,27,10.34375],"bar":813,"day":0}
+Wed HALL B {"b":[283,313,77,11.046875],"bar":813,"day":0}
+Wed KEYS WITH {"b":[281,456.3125,80,11.046875],"bar":813,"day":0}
+Tue CX DUE {"b":[298,456.90625,64,10.625],"bar":813,"day":0}
+Tue Havoc taken off {"b":[26,455.4375,30,13.75],"bar":813,"day":0}
+Wed Day note {"b":[20,270,346,16],"bar":813,"day":0}
+Wed Input · Nomad {"b":[20,442.3125,347,39],"bar":813,"day":0}
+Thu SIM BAY {"b":[281,456.3125,80,11.046875],"bar":813,"day":0}
+errors []
+
+### s07-lists-board-desk-main-state4m.txt
+main http://localhost:4611/ board desk
+board warnings 19
+warning 0 Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 &  [0,0] [" out of sight"," out of sight"," out of sight"," out of sight"," out of sight"," out of sight"]
+warning 5 Vector — Downchit + planned: RU BFM (T/O 13:40). Reason: Med [0,0] [" out of sight"," out of sight"," out of sight"," out of sight"," out of sight"," out of sight"]
+warning 12 Wildcard, Tally — Crew solo: OCU pilot Wildcard & OCU WSO Ta [0,0] [" out of sight"," out of sight"," out of sight"," out of sight"," out of sight"," out of sight"]
+errors []
+
+### s07-lists-board-desk-new.txt
+new http://localhost:4610/ board desk
+board warnings 19
+warning 0 Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 &  [0,0] [" out of sight"," out of sight"," out of sight"," out of sight"," out of sight"," out of sight"]
+warning 5 Vector — Downchit + planned: RU BFM (T/O 13:40). Reason: Med [0,0] [" out of sight"," out of sight"," out of sight"," out of sight"," out of sight"," out of sight"]
+warning 12 Wildcard, Tally — Crew solo: OCU pilot Wildcard & OCU WSO Ta [0,0] [" out of sight"," out of sight"," out of sight"," out of sight"," out of sight"," out of sight"]
+errors []
+
+### s07-lists-editsched-desk-main-state4m.txt
+main http://localhost:4611/ editsched desk
+day 0 warnings 19
+  warning 0 Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55 rests [0,1788] ["C in sight","C out of sight","C out of sight","C out of sight","C out of sight","Saber out of sight"]
+  warning 3 Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & rests [0,2381] ["C out of sight","C in sight","C in sight","C out of sight","Piston in sight","Piston out of sight"]
+day 1 warnings 6
+  warning 0 In-time / Rally — timings out of order RU: in-time 11:40 is  rests [564,1128] []
+  warning 3 SANS availability — not filed, or planned outside it Marlin  rests [564,1336] ["A in sight"]
+day 3 warnings 13
+  warning 0 Conflict Ace — Conflict: HQ ENGAGEMENT 08:45–16:30 & RU AD ( rests [1692,1042] ["Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight"]
+  warning 3 Crew not authorised Wildcard, Pixel — Crew not authorised: O rests [1692,1471] ["CP out of sight","CP out of sight","CP out of sight","Wildcard out of sight","CP out of sight","Wildcard out of sight"]
+Friday reads Friday | Jul 17 | Templates | Live working copy | ▾ | ORIG | Not yet signed | 0 | 4 pending | i | Publish AL1 | Unpublish
+to go out 4
+  pending KITE · remarks Saber 13/7 09:00 LAST JET REMARK · CX (WX) →  rests [2256,584] {"box":[377,394,177,13],"onTop":true,"text":"JET AFTER ORIG"}
+  pending Duty · SDO · remarks Saber 13/7 09:00 KEYS WITH OPS → DESK A rests [2256,718] {"box":[427,393,128,14],"onTop":true,"text":"DESK AFTER ORIG"}
+  pending Programme · SODB · remarks Saber 13/7 09:00 HALL B → PROG AF rests [2256,192] {"box":[427,394,123,12],"onTop":true,"text":"PROG AFTER ORIG"}
+  pending Day note Saber 13/7 09:00 NOTE NINE BRING FORM → NOTE AFTER  rests [2256,131] {"box":[40,392,520,16],"onTop":true,"text":"NOTE AFTER ORIG"}
+errors []
+
+### s07-lists-editsched-desk-new.txt
+new http://localhost:4610/ editsched desk
+day 0 warnings 19
+  warning 0 Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55 rests [0,1785] ["C in sight","C out of sight","C out of sight","C out of sight","C out of sight","Saber out of sight"]
+  warning 3 Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & rests [0,2378] ["C out of sight","C in sight","C in sight","C out of sight","Piston in sight","Piston out of sight"]
+day 1 warnings 6
+  warning 0 In-time / Rally — timings out of order RU: in-time 11:40 is  rests [564,1125] []
+  warning 3 SANS availability — not filed, or planned outside it Marlin  rests [564,1333] ["A in sight"]
+day 3 warnings 13
+  warning 0 Conflict Ace — Conflict: HQ ENGAGEMENT 08:45–16:30 & RU AD ( rests [1692,1039] ["Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight"]
+  warning 3 Crew not authorised Wildcard, Pixel — Crew not authorised: O rests [1692,1468] ["CP out of sight","CP out of sight","CP out of sight","Wildcard out of sight","CP out of sight","Wildcard out of sight"]
+Friday reads Friday | Jul 17 | ORIG | 0 | Live working copy | ▾ | i | Templates | Unpublish | 4 pending | Publish AL1
+to go out 4
+  pending KITE · remarks Saber 13/7 09:00 LAST JET REMARK · CX (WX) →  rests [2256,548] {"box":[377,428,177,13],"onTop":true,"text":"JET AFTER ORIG"}
+  pending Duty · SDO · remarks Saber 13/7 09:00 KEYS WITH OPS → DESK A rests [2256,548] {"box":[427,562,128,14],"onTop":true,"text":"DESK AFTER ORIG"}
+  pending Programme · SODB · remarks Saber 13/7 09:00 HALL B → PROG AF rests [2256,156] {"box":[427,428,123,12],"onTop":true,"text":"PROG AFTER ORIG"}
+  pending Day note Saber 13/7 09:00 NOTE NINE BRING FORM → NOTE AFTER  rests [2256,156] {"box":[40,365,520,16],"onTop":true,"text":"NOTE AFTER ORIG"}
+errors []
+
+### s07-lists-editsched-phone-main-state4m.txt
+main http://localhost:4611/ editsched phone
+day 0 warnings 19
+  warning 0 Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55 rests [12,0] ["C out of sight","C out of sight","C out of sight","C out of sight","C out of sight","Saber out of sight"]
+  warning 3 Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & rests [12,169] ["C out of sight","C out of sight","C out of sight","C out of sight","Piston out of sight","Piston out of sight"]
+day 1 warnings 6
+  warning 0 In-time / Rally — timings out of order RU: in-time 11:40 is  rests [402,0] []
+  warning 3 SANS availability — not filed, or planned outside it Marlin  rests [402,161] ["A out of sight"]
+day 3 warnings 13
+  warning 0 Conflict Ace — Conflict: HQ ENGAGEMENT 08:45–16:30 & RU AD ( rests [1182,0] ["Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight"]
+  warning 3 Crew not authorised Wildcard, Pixel — Crew not authorised: O rests [1182,207] ["CP out of sight","CP out of sight","CP out of sight","Wildcard out of sight","CP out of sight","Wildcard out of sight"]
+Friday reads Friday | Jul 17 | Templates | Live working copy | ▾ | ORIG | Not yet signed | 0 | 4 pending | i | Publish AL1 | Unpublish
+to go out 4
+  pending KITE · remarks Saber 13/7 09:00 LAST JET REMARK · CX (WX) →  rests [1572,443] {"box":[298,426,64,21],"onTop":true,"text":"JET AFTER ORIG"}
+errors []
+
+### s07-lists-editsched-phone-new.txt
+new http://localhost:4610/ editsched phone
+day 0 warnings 19
+  warning 0 Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55 rests [12,0] ["C out of sight","C out of sight","C out of sight","C out of sight","C out of sight","Saber out of sight"]
+  warning 3 Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & rests [12,156] ["C out of sight","C out of sight","C out of sight","C out of sight","Piston out of sight","Piston out of sight"]
+day 1 warnings 6
+  warning 0 In-time / Rally — timings out of order RU: in-time 11:40 is  rests [402,0] []
+  warning 3 SANS availability — not filed, or planned outside it Marlin  rests [402,148] ["A out of sight"]
+day 3 warnings 13
+  warning 0 Conflict Ace — Conflict: HQ ENGAGEMENT 08:45–16:30 & RU AD ( rests [1182,0] ["Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight"]
+  warning 3 Crew not authorised Wildcard, Pixel — Crew not authorised: O rests [1182,1176] ["CP out of sight","CP out of sight","CP out of sight","Wildcard out of sight","CP out of sight","Wildcard out of sight"]
+Friday reads Friday | Jul 17 | ORIG | 0 | Live working copy | ▾ | i | Templates | Unpublish | 4 pending | Publish AL1
+to go out 4
+  pending KITE · remarks Saber 13/7 09:00 LAST JET REMARK · CX (WX) →  rests [1572,406] {"box":[298,451,64,21],"onTop":true,"text":"JET AFTER ORIG"}
+errors []
+
+### s07-lists-viewsched-desk-main-state4m.txt
+main http://localhost:4611/ viewsched desk
+day 0 warnings 18
+  warning 0 Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55 rests [0,0] ["C out of sight","C out of sight","C out of sight","C out of sight","Saber out of sight"," out of sight"]
+  warning 3 Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & rests [0,76] ["C out of sight","C out of sight","C out of sight"," out of sight"," out of sight"," out of sight"]
+day 1 warnings 6
+  warning 0 In-time / Rally — timings out of order RU: in-time 11:40 is  rests [564,0] []
+  warning 3 SANS availability — not filed, or planned outside it Marlin  rests [564,944] ["A in sight"," out of sight"]
+day 3 warnings 12
+  warning 0 Conflict Ace — Conflict: HQ ENGAGEMENT 08:45–16:30 & RU AD ( rests [1692,0] ["Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","C in sight","C out of sight"]
+  warning 3 Crew not authorised Wildcard, Pixel — Crew not authorised: O rests [1692,1046] ["CP out of sight","CP out of sight","CP out of sight","CP in sight","CP in sight","Wildcard out of sight"]
+Friday reads Friday | Jul 17 | ORIG | 0 | Original — as issued | Working draft — not issued | i
+STOPPED TimeoutError: locator.click: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#histBtn')[22m
+
+
+### s07-lists-viewsched-desk-new.txt
+new http://localhost:4610/ viewsched desk
+day 0 warnings 18
+  warning 0 Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55 rests [0,0] ["C out of sight","C out of sight","C out of sight","C out of sight","Saber out of sight"," out of sight"]
+  warning 3 Conflict Piston — Conflict: RU BFM (step 12:40, T/O 13:40) & rests [0,75] ["C out of sight","C out of sight","C out of sight"," out of sight"," out of sight"," out of sight"]
+day 1 warnings 6
+  warning 0 In-time / Rally — timings out of order RU: in-time 11:40 is  rests [564,0] []
+  warning 3 SANS availability — not filed, or planned outside it Marlin  rests [564,943] ["A in sight"," out of sight"]
+day 3 warnings 12
+  warning 0 Conflict Ace — Conflict: HQ ENGAGEMENT 08:45–16:30 & RU AD ( rests [1692,0] ["Ace out of sight","Ace out of sight","Ace out of sight","Ace out of sight","C out of sight","C out of sight"]
+  warning 3 Crew not authorised Wildcard, Pixel — Crew not authorised: O rests [1692,1045] ["CP out of sight","CP out of sight","CP out of sight","CP in sight","CP in sight","Wildcard out of sight"]
+Friday reads Friday | Jul 17 | ORIG | 0 | Original — as issued | Working draft — not issued | i
+to go out 4
+  pending KITE · remarks Saber 13/7 09:00 LAST JET REMARK · CX (WX) →  rests [2256,0] {"box":[377,627,177,13],"onTop":true,"text":"JET AFTER ORIG"}
+  pending Duty · SDO · remarks Saber 13/7 09:00 KEYS WITH OPS → DESK A rests [2256,298] {"box":[427,427,128,14],"onTop":true,"text":"DESK AFTER ORIG"}
+  pending Programme · SODB · remarks Saber 13/7 09:00 HALL B → PROG AF rests [2256,0] {"box":[427,400,123,12],"onTop":true,"text":"PROG AFTER ORIG"}
+  pending Day note Saber 13/7 09:00 NOTE NINE BRING FORM → NOTE AFTER  rests [2256,0] {"box":[40,337,520,16],"onTop":true,"text":"NOTE AFTER ORIG"}
+errors []
+
+### s08-break-editsched-avail.txt
+ALL AVAIL window {"x":1001,"y":112,"width":212,"height":540}
+both windows {"x":1001,"y":112,"width":212,"height":540} {"x":833,"y":112,"width":380,"height":560}
+both at the right 42 presses 0 odd
+ALL AVAIL moved left {"x":1001,"y":112,"width":212,"height":540}
+one each side 84 presses 0 odd
+errors []
+
+### s08-break-editsched-fast.txt
+double press Mon · Flying · RU BFM · 2 :: #2 remarks2 {"t":"LAST JET REMARK","over":[],"seen":1,"best":1,"box":[377,428,177,13],"pan":0,"moved":[0,607]} rings 1
+double press Wed · Duty · SDO :: Wed · Duty · SDO  Re {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[427,428,128,14],"pan":1128,"moved":[0,-9]} rings 1
+double press Sun · Duty · DESK NINE · 3 :: Remarks— → {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[427,428,128,14],"pan":3384,"moved":[0,-5]} rings 1
+double press Tue · Wave · WAVE 1 :: Tue · Wave · WAVE {"t":"IN TIME 05:55 ✕ 07:00H: FIRST WAVE","over":[],"seen":1,"best":1,"box":[34,413,526,43],"pan":564,"moved":[0,-57]} rings 1
+two lines 40 ms apart Mon · Flying · RU BFM · 2 :: # | Sun · Duty · DESK NINE · 3 ::  {"rings":1,"text":"KEYS WITH OPS","box":[427,428,128,14],"under":false,"off":false}
+two lines 40 ms apart Sun · Duty · DESK NINE · 3 ::  | Mon · Flying · RU BFM · 2 :: # {"rings":1,"text":"LAST JET REMARK","box":[377,428,177,13],"under":false,"off":false}
+two lines 40 ms apart Wed · Duty · SDO :: Wed · Duty | Tue · Wave · WAVE 1 :: Tue · W {"rings":1,"text":"IN TIME 05:55\n✕\n07:00H: ","box":[34,413,526,43],"under":false,"off":false}
+pressed and scrolled Mon · Flying · RU BFM · 2 :: #2 rema {"y":1628,"box":[377,308],"rings":0} then pressed again {"t":"LAST JET REMARK","over":[],"seen":1,"best":1,"box":[377,308,177,13],"pan":0,"moved":[0,0]}
+pressed and scrolled Wed · Duty · SDO :: Wed · Duty · SDO {"y":992,"box":[427,428],"rings":0} then pressed again {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[427,428,128,14],"pan":1128,"moved":[0,0]}
+pressed and scrolled Sun · Duty · DESK NINE · 3 :: Remark {"y":677,"box":[427,188],"rings":0} then pressed again {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[427,188,128,14],"pan":3384,"moved":[0,0]}
+pressed and scrolled Tue · Wave · WAVE 1 :: Tue · Wave ·  {"y":617,"box":[34,173],"rings":0} then pressed again {"t":"IN TIME 05:55 ✕ 07:00H: FIRST WAVE","over":[],"seen":1,"best":1,"box":[34,173,526,43],"pan":564,"moved":[0,0]}
+errors []
+
+### s08-break-editsched-last.txt
+last day: 18 presses, 0 not clear; the week rests at 3384
+long day Mon · Day note :: Mon ·  {"t":"NOTE NINE BRING FORM","over":[],"seen":1,"best":1,"box":[40,426,520,16],"pan":0,"moved":[-3384,-221]}
+long day Mon · Input · Grit · ATT {"t":"ATT C C Grit C INPUT REMARKtill 17","over":[],"seen":1,"best":1,"box":[40,602,521,27],"pan":0,"moved":[0,3257]}
+long day Mon · Day note :: Mon ·  {"t":"NOTE NINE BRING FORM","over":[],"seen":1,"best":1,"box":[40,426,520,16],"pan":0,"moved":[0,-3257]}
+long day Mon · Input · Grit · ATT {"t":"ATT C C Grit C INPUT REMARKtill 17","over":[],"seen":1,"best":1,"box":[40,602,521,27],"pan":0,"moved":[0,3257]}
+errors []
+
+### s08-break-viewsched-last.txt
+last day: 18 presses, 0 not clear; the week rests at 3384
+long day Mon · Day note :: Mon ·  {"t":"NOTE NINE BRING FORM","over":[],"seen":1,"best":1,"box":[40,291,520,16],"pan":0,"moved":[-3384,0]}
+long day Mon · Input · Grit · ATT {"t":"ATT C all day C Grit C INPUT REMAR","over":[],"seen":1,"best":1,"box":[40,602,521,27],"pan":0,"moved":[0,1929]}
+long day Mon · Day note :: Mon ·  {"t":"NOTE NINE BRING FORM","over":[],"seen":1,"best":1,"box":[40,291,520,16],"pan":0,"moved":[0,-1929]}
+long day Mon · Input · Grit · ATT {"t":"ATT C all day C Grit C INPUT REMAR","over":[],"seen":1,"best":1,"box":[40,602,521,27],"pan":0,"moved":[0,1929]}
+errors []
+
+### s08-break-viewsched-part.txt
+the arrow over the box {"arrow":[0,381,14,70],"box":[1044,428,177,13]}
+next from 461 to 1128 whole day? true {"t":"2A: ACM ADD","over":["weekNext 9x19"],"seen":1,"best":1,"box":[1044,428,177,13],"pan":461,"moved":[461,103]}
+prev from 1360 to 1128 whole day? true {"t":"2A: ACM ADD","over":[],"seen":1,"best":1,"box":[145,428,177,13],"pan":1360,"moved":[232,0]}
+foot next from 1360 to 1692 whole day? true {"t":"2A: ACM ADD","over":[],"seen":1,"best":1,"box":[145,428,177,13],"pan":1360,"moved":[232,0]}
+foot prev from 1497 to 1128 whole day? true {"t":"2A: ACM ADD","over":["weekPrev 9x19"],"seen":1,"best":1,"box":[8,428,177,13],"pan":1497,"moved":[-195,0]}
+errors []
+
+### s08p-finger-editsched-fast.txt
+two taps 70 ms apart on Wed · Flying · RU BFM · 2 :: #2 re {"rings":1,"box":[298,451],"bar":true,"open":[]}
+then Sun · Duty · DESK NINE · 3 ::  {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[1560,-474]}
+a tap, and a scroll at once: rests {"pan":792,"days":"1,-390 2,0 3,390"} 773
+two taps 70 ms apart on Mon · Duty · SDO :: Mon · Duty · S {"rings":1,"box":[281,456],"bar":true,"open":[]}
+then Wed · Wave · WAVE 1 :: Wed · W {"t":"IN TIME 05:55 ✕ 07:35H: FIRST WAVE","over":[],"seen":1,"best":1,"box":[14,440,352,43],"moved":[780,-1309]}
+a tap, and a scroll at once: rests {"pan":12,"days":"0,0 1,390"} 1484
+errors []
+
+### s08p-finger-editsched-swipe.txt
+a swipe leaves the days at {"0":{"pan":12,"days":"0,0 1,390"},"1":{"pan":402,"days":"0,-390 1,0 2,390"},"2":{"pan":792,"days":"1,-390 2,0 3,390"},"3":{"pan":792,"days":"1,-390 2,0 3,390"},"4":{"pan":792,"days":"1,-390 2,0 3,390"},"5":{"pan":792,"days":"1,-390 2,0 3,390"},"6":{"pan":792,"days":"1,-390 2,0 3,390"}}
+Tue the same as a swipe {"pan":402,"days":"0,-390 1,0 2,390"} {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[390,984]}
+Wed the same as a swipe {"pan":792,"days":"1,-390 2,0 3,390"} {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[390,-69]}
+Fri DIFFERS {"pan":1572,"days":"3,-390 4,0 5,390"} {"t":"DESK AFTER ORIG","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[780,-385]}
+Sun DIFFERS {"pan":2352,"days":"5,-390 6,0"} {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[780,-231]}
+Mon the same as a swipe {"pan":12,"days":"0,0 1,390"} {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[-2340,1185]}
+a swipe after a landing {"pan":12,"days":"0,0 1,390"} → {"pan":402,"days":"0,-390 1,0 2,390"}
+errors []
+
+### s08p-finger-editsched-wave.txt
+402 wide, scrolls sideways inside a day: []
+340 wide, scrolls sideways inside a day: []
+Wed LAST JET frame put at null →  {"t":"LAST JET REMARK","over":[],"seen":1,"best":1,"box":[274,442,27,40],"moved":[0,0]}
+Wed KITE frame put at null →  {"t":"2A: ACM ADD","over":[],"seen":1,"best":1,"box":[274,447,27,30],"moved":[0,0]}
+Mon Take-off frame put at null →  {"t":"13:05","over":[],"seen":1,"best":1,"box":[88,456,25,10],"moved":[0,0]}
+Wed Wave · WAVE 1 frame put at null →  {"t":"IN TIME 05:55 ✕ 07:35H: FIRST WAVE","over":[],"seen":1,"best":1,"box":[14,440,290,43],"moved":[0,0]}
+errors []
+
+### s08p-finger-editsched-zoom.txt
+as it opens board width, zoom, left [860,1,0]
+  ? Flying · KITE ACM · 3 :: #2CX DUE WX  {"t":"2A: ACM ADD","over":["off right 316"],"seen":0,"best":0,"box":[626,462,92,24],"moved":[0,411],"note":"Desktop layout: pan sideways to read the whole day"} 0
+  ? Flying · KITE ACM · 3 :: #1 remarks1B: A {"t":"LEAD REMARK","over":["off right 316"],"seen":0,"best":0,"box":[626,456,92,36],"moved":[0,-69]} 0
+  ? Input · Nomad · OD :: Input · Nomad · OD {"t":"OD CP Nomad C till 17 Jul REJECT","over":["off right 416"],"seen":0.477,"best":0.477,"box":[28,769,790,35],"moved":[0,2010]} 3
+  ? Input · Gambit · OIL :: Input · Gambit · {"t":"OIL Gambit C till 15 Jul","over":["chgwin 365x29","off right 416"],"seen":0.154,"best":0.154,"box":[28,804,790,35],"moved":[0,0]} 1
+as it opens 14 presses 9 odd
+pinched larger board width, zoom, left [1720,2,-200]
+  ? Flying · KITE ACM · 3 :: #2CX DUE WX  {"t":"2A: ACM ADD","over":["off right 834"],"seen":0,"best":0,"box":[1052,450,184,48],"moved":[0,382]} 0
+  ? Flying · KITE ACM · 3 :: #1 remarks1B: A {"t":"LEAD REMARK","over":["off right 834"],"seen":0,"best":0,"box":[1052,438,184,72],"moved":[0,-69]} 0
+  ? Flying · KITE ACM · 3 :: CallsignVL → KI {"t":"KITE","over":["off left -92"],"seen":0.313,"best":0.313,"box":[-92,451,128,48],"moved":[0,14]} 3
+  ? Input · Nomad · OD :: Input · Nomad · OD {"t":"OD CP Nomad C till 17 Jul REJECT","over":["off left -144","off right 1034"],"seen":0.257,"best":0.257,"box":[-144,663,1580,71],"moved":[0,2208]} 0
+pinched larger 14 presses 13 odd
+pinched smaller board width, zoom, left [397,0.46,0]
+  ? Input · Nomad · OD :: Input · Nomad · OD {"t":"OD CP Nomad C till 17 Jul REJECT","over":["chgwin 368x9","off foot"],"seen":0.497,"best":1,"box":[13,856,365,18],"moved":[0,1610]} 6
+  ? Input · Gambit · OIL :: Input · Gambit · {"t":"OIL Gambit C till 15 Jul","over":["chgwin 368x9","off foot"],"seen":0.497,"best":0.498,"box":[13,856,365,18],"moved":[0,39]} 6
+pinched smaller 14 presses 2 odd
+errors []
+
+### s08p-finger-viewsched-swipe.txt
+a swipe leaves the days at {"0":{"pan":12,"days":"0,0 1,390"},"1":{"pan":402,"days":"0,-390 1,0 2,390"},"2":{"pan":402,"days":"0,-390 1,0 2,390"},"3":{"pan":402,"days":"0,-390 1,0 2,390"},"4":{"pan":402,"days":"0,-390 1,0 2,390"},"5":{"pan":402,"days":"0,-390 1,0 2,390"},"6":{"pan":402,"days":"0,-390 1,0 2,390"}}
+Tue the same as a swipe {"pan":402,"days":"0,-390 1,0 2,390"} {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[390,646]}
+Wed DIFFERS {"pan":792,"days":"1,-390 2,0 3,390"} {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[390,-62]}
+Fri DIFFERS {"pan":1572,"days":"3,-390 4,0 5,390"} {"t":"DESK AFTER ORIG","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[780,-305],"note":"Showing the working draft — the change is on it"}
+Sun DIFFERS {"pan":2340,"days":"5,-378 6,12"} {"t":"KEYS WITH OPS","over":[],"seen":0.965,"best":1,"box":[293,456,80,11],"moved":[768,-244],"note":"Showing the working draft — the change is on it"}
+Mon the same as a swipe {"pan":12,"days":"0,0 1,390"} {"t":"KEYS WITH OPS","over":[],"seen":1,"best":1,"box":[281,456,80,11],"moved":[-2328,948]}
+a swipe after a landing {"pan":12,"days":"0,0 1,390"} → {"pan":402,"days":"0,-390 1,0 2,390"}
+errors []
+
+### s09-wide-chrome-main.txt
+main http://localhost:4611/ chrome
+LEAD REMARK {"box":[310,456,92,36],"insight":true,"sideways":["schedBoard 316 of 778"]}
+KEYS WITH OPS {"box":[215,463,187,24],"insight":true,"sideways":["schedBoard 316 of 778"]}
+GROUND NAME {"box":[0,462,150,24],"insight":true,"sideways":["schedBoard 54 of 778"]}
+LAST JET REMARK {"box":[310,457,92,36],"insight":true,"sideways":["schedBoard 316 of 778"]}
+KITE {"box":[0,462,64,24],"insight":true,"sideways":["schedBoard 54 of 778"]}
+DESK NINE {"box":[0,463,150,24],"insight":true,"sideways":["schedBoard 54 of 778"]}
+
+### s09-wide-chrome-new.txt
+new http://localhost:4610/ chrome
+LEAD REMARK {"box":[626,456,92,36],"insight":false,"sideways":["schedBoard 0 of 778"]}
+KEYS WITH OPS {"box":[531,463,187,24],"insight":false,"sideways":["schedBoard 0 of 778"]}
+GROUND NAME {"box":[54,462,150,24],"insight":true,"sideways":["schedBoard 0 of 778"]}
+LAST JET REMARK {"box":[626,457,92,36],"insight":false,"sideways":["schedBoard 0 of 778"]}
+KITE {"box":[54,462,64,24],"insight":true,"sideways":["schedBoard 0 of 778"]}
+DESK NINE {"box":[54,463,150,24],"insight":true,"sideways":["schedBoard 0 of 778"]}
+
+### s09-wide-webkit-main.txt
+main http://localhost:4611/ webkit
+LEAD REMARK {"box":[310,456,92,36],"insight":true,"sideways":["schedBoard 316 of 778"]}
+KEYS WITH OPS {"box":[215,462,187,24],"insight":true,"sideways":["schedBoard 316 of 778"]}
+GROUND NAME {"box":[0,462,150,24],"insight":true,"sideways":["schedBoard 54 of 778"]}
+LAST JET REMARK {"box":[310,456,92,36],"insight":true,"sideways":["schedBoard 316 of 778"]}
+KITE {"box":[0,462,64,24],"insight":true,"sideways":["schedBoard 54 of 778"]}
+DESK NINE {"box":[0,462,150,24],"insight":true,"sideways":["schedBoard 54 of 778"]}
+
+### s09-wide-webkit-new.txt
+new http://localhost:4610/ webkit
+LEAD REMARK {"box":[626,457,92,36],"insight":false,"sideways":["schedBoard 0 of 778"]}
+KEYS WITH OPS {"box":[531,463,187,24],"insight":false,"sideways":["schedBoard 0 of 778"]}
+GROUND NAME {"box":[54,463,150,24],"insight":true,"sideways":["schedBoard 0 of 778"]}
+LAST JET REMARK {"box":[626,457,92,36],"insight":false,"sideways":["schedBoard 0 of 778"]}
+KITE {"box":[54,463,64,24],"insight":true,"sideways":["schedBoard 0 of 778"]}
+DESK NINE {"box":[54,463,150,24],"insight":true,"sideways":["schedBoard 0 of 778"]}
+
+### r-new.txt
+#### s10-repeat intime new
+new http://localhost:4610/ intime
+In-time, Wednesday {"box":[17,106.2,877,43],"barFoot":106,"screen":800,"window":[833,114,380,560],"scrollers":["sb-boardwrap h 527 of 2180"]}
+
+#### s10-repeat intime1536 new
+new http://localhost:4610/ intime1536
+In-time, Wednesday {"box":[17,106.2,1184,43],"barFoot":106,"screen":730,"window":[1140,114,380,560],"scrollers":["sb-boardwrap h 527 of 2201"]}
+
+#### s10-repeat foot1536 new
+new http://localhost:4610/ foot1536
+Nomad OD, the last rows {"box":[28,681.6,1162,35],"barFoot":106,"screen":730,"window":[1140,114,380,560],"scrollers":["sb-boardwrap h 2144 of 2201"]}
+
+#### s10-repeat note new
+new http://localhost:4610/ note
+Gambit OIL, a note still showing {"box":[28,764.6,855,35],"barFoot":106,"screen":800,"window":[833,114,380,560],"scrollers":["sb-boardwrap h 2145 of 2180"]} ["That seat is empty now","1",529,737,170,37]
+
+#### s10-repeat phonelast new
+new http://localhost:4610/ phonelast
+Nomad OD {"box":[28,679.4,332,89],"barFoot":75,"screen":874,"window":[12,813,378,49],"scrollers":["sb-main 4006 of 4006"]}
+Gambit OIL, the last row {"box":[28,768.4,332,71],"barFoot":75,"screen":874,"window":[12,813,378,49],"scrollers":["sb-main 4006 of 4006"]}
+
+#### s10-repeat phonesmall new
+new http://localhost:4610/ phonesmall
+Nomad OD {"box":[9.5,859.6,268.5,14.1],"barFoot":75,"screen":874,"window":[12,813,378,49],"scrollers":["sb-boardwrap h 1289 of 1367"]}
+Gambit OIL, the last row {"box":[9.5,859.8,268.5,14.1],"barFoot":75,"screen":874,"window":[12,813,378,49],"scrollers":["sb-boardwrap h 1330 of 1367"]}
+
+
+### r-main.txt
+#### s10-repeat intime main
+main http://localhost:4611/ intime
+In-time, Wednesday {"box":[17,431.2,877,43],"barFoot":106,"screen":800,"window":[833,114,380,560],"scrollers":["sb-boardwrap h 202 of 2180"]}
+
+#### s10-repeat intime1536 main
+main http://localhost:4611/ intime1536
+In-time, Wednesday {"box":[17,396.2,1184,43],"barFoot":106,"screen":730,"window":[1140,114,380,560],"scrollers":["sb-boardwrap h 237 of 2201"]}
+
+#### s10-repeat foot1536 main
+main http://localhost:4611/ foot1536
+STOPPED TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('.chgwin button.cw-l').filter({ hasText: 'Nomad' }).first()[22m
+
+
+#### s10-repeat note main
+main http://localhost:4611/ note
+Gambit OIL, a note still showing {"box":[28,729.6,855,35],"barFoot":106,"screen":800,"window":[833,114,380,560],"scrollers":["sb-boardwrap h 2180 of 2180"]} ["That seat is empty now","1",529,737,170,37]
+
+#### s10-repeat phonelast main
+main http://localhost:4611/ phonelast
+Nomad OD {"box":[28,679.4,332,89],"barFoot":75,"screen":874,"window":[12,813,378,49],"scrollers":["sb-main 4006 of 4006"]}
+Gambit OIL, the last row {"box":[28,768.4,332,71],"barFoot":75,"screen":874,"window":[12,813,378,49],"scrollers":["sb-main 4006 of 4006"]}
+
+#### s10-repeat phonesmall main
+main http://localhost:4611/ phonesmall
+Nomad OD {"box":[9.5,833.6,268.5,14.1],"barFoot":75,"screen":874,"window":[12,813,378,49],"scrollers":["sb-boardwrap h 1336 of 1337"]}
+Gambit OIL, the last row {"box":[9.5,847.7,268.5,14.1],"barFoot":75,"screen":874,"window":[12,813,378,49],"scrollers":["sb-boardwrap h 1336 of 1337"]}
+
+
+### s11-gaps-avail.txt
+windows {"x":20,"y":120,"width":380,"height":560} {"x":1001,"y":112,"width":212,"height":540}
+one each side: 42 presses, 0 odd
+errors []
+the foot bar dragged after a landing: bar height 16 the week [564,484] → [1832,1572]
+
+### s11-gaps-checks-board.txt
+board the hidden warning’s line  
+STOPPED TypeError: Cannot read properties of undefined (reading 'i')
+
+### s11-gaps-checks-editsched.txt
+editsched the hidden warning’s line  
+STOPPED TypeError: Cannot read properties of undefined (reading 'i')
+
+### s11-gaps-checks-viewsched.txt
+viewsched the hidden warning’s line  
+STOPPED TypeError: Cannot read properties of undefined (reading 'i')
+
+### s11-gaps-checksphone-board.txt
+board the hidden warning’s line  
+STOPPED TypeError: Cannot read properties of undefined (reading 'i')
+
+### s11-gaps-member.txt
+the member sees 55 places
+member desktop 0 odd
+errors []
+
+### s11-gaps-memberphone.txt
+the member sees 55 places
+member phone 0 odd
+errors []
+
+### s11b-checks-board-desk.txt
+All changes, Thursday, the newest: ["BUTTON fr:3.rs130720263x2.rs130 #2CX DUE WX Saber · 13/7 09:00","BUTTON fr:3.rs130720263x2.rs130 #1 remarks1B: SAT-REF → LEAD REMARK Saber · 13/7 09:00","BUTTON ff:3.rs130720263x2.rs130 CallsignVL → KITE Saber · 13/7 09:00","BUTTON - Input · Nomad · OD Saber · 13/7 09:00 OD 15 Jul–17 Jul · remarks Overseas duty — exercise,"]
+To go out: ["Warning · Wildcard, Pixel — Crew not authorised: OCU pilot Wildcard & CAT D WSO Pixel on RU AD (T/O 12:45). An OCU needs an instructor in the other seat. Saber 13/7 09:00 flagged → hidden"]
+where it opens {"t":"Wildcard, Pixel — Crew not authori","box":[922,106,295,75],"over":["sb-top 301x3","chgwin 294x70"],"seen":0.119,"best":0.119,"hit":0,"windowStill":true}
+again {"t":"Wildcard, Pixel — Crew not authori","box":[922,106,295,75],"over":["sb-top 301x3","chgwin 294x70"],"seen":0.119,"best":0.119,"hit":0,"windowStill":true}
+small {"t":"Wildcard, Pixel — Crew not authori","box":[922,106,295,75],"over":["sb-top 301x3","chgwin 280x70"],"seen":0.159,"best":0.16,"hit":0,"windowStill":true}
+on the left {"t":"Wildcard, Pixel — Crew not authori","box":[922,200,295,75],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+large on the left {"t":"Wildcard, Pixel — Crew not authori","box":[922,200,295,75],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+errors []
+
+### s11b-checks-board-phone.txt
+All changes, Thursday, the newest: ["BUTTON fr:3.rs130720263x2.rs130 #2CX DUE WX Saber · 13/7 09:00","BUTTON fr:3.rs130720263x2.rs130 #1 remarks1B: SAT-REF → LEAD REMARK Saber · 13/7 09:00","BUTTON ff:3.rs130720263x2.rs130 CallsignVL → KITE Saber · 13/7 09:00","BUTTON - Input · Nomad · OD Saber · 13/7 09:00 OD 15 Jul–17 Jul · remarks Overseas duty — exercise,"]
+To go out: ["Warning · Wildcard, Pixel — Crew not authorised: OCU pilot Wildcard & CAT D WSO Pixel on RU AD (T/O 12:45). An OCU needs an instructor in the other seat. Saber 13/7 09:00 flagged → hidden"]
+where it opens {"t":"Wildcard, Pixel — Crew not authori","box":[30,160,342,58],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+again {"t":"Wildcard, Pixel — Crew not authori","box":[30,160,342,58],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+errors []
+
+### s11b-checks-editsched-desk.txt
+All changes, Thursday, the newest: ["BUTTON fr:3.rs130720263x2.rs130 #2CX DUE WX Saber · 13/7 09:00","BUTTON fr:3.rs130720263x2.rs130 #1 remarks1B: SAT-REF → LEAD REMARK Saber · 13/7 09:00","BUTTON ff:3.rs130720263x2.rs130 CallsignVL → KITE Saber · 13/7 09:00","BUTTON - Input · Nomad · OD Saber · 13/7 09:00 OD 15 Jul–17 Jul · remarks Overseas duty — exercise,"]
+To go out: ["Warning · Wildcard, Pixel — Crew not authorised: OCU pilot Wildcard & CAT D WSO Pixel on RU AD (T/O 12:45). An OCU needs an instructor in the other seat. Saber 13/7 09:00 flagged → hidden"]
+where it opens {"t":"Crew not authorised Wildcard, Pixe","box":[39,405,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+again {"t":"Crew not authorised Wildcard, Pixe","box":[39,405,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+small {"t":"Crew not authorised Wildcard, Pixe","box":[39,405,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+on the left {"t":"Crew not authorised Wildcard, Pixe","box":[39,217,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+large on the left {"t":"Crew not authorised Wildcard, Pixe","box":[39,217,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+errors []
+
+### s11b-checks-viewsched-desk.txt
+All changes, Thursday, the newest: ["BUTTON fr:3.rs130720263x2.rs130 #2CX DUE WX Saber · 13/7 09:00","BUTTON fr:3.rs130720263x2.rs130 #1 remarks1B: SAT-REF → LEAD REMARK Saber · 13/7 09:00","BUTTON ff:3.rs130720263x2.rs130 CallsignVL → KITE Saber · 13/7 09:00","BUTTON - Input · Nomad · OD Saber · 13/7 09:00 OD 15 Jul–17 Jul · remarks Overseas duty — exercise,"]
+To go out: ["Warning · Wildcard, Pixel — Crew not authorised: OCU pilot Wildcard & CAT D WSO Pixel on RU AD (T/O 12:45). An OCU needs an instructor in the other seat. Saber 13/7 09:00 flagged → hidden"]
+where it opens {"t":"Crew not authorised Wildcard, Pixe","box":[39,404,514,60],"over":[],"seen":1,"best":1,"hit":9,"note":"Showing the working draft — the change is on it","windowStill":true}
+again {"t":"Crew not authorised Wildcard, Pixe","box":[39,404,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+small {"t":"Crew not authorised Wildcard, Pixe","box":[39,404,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+on the left {"t":"Crew not authorised Wildcard, Pixe","box":[603,404,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+large on the left {"t":"Crew not authorised Wildcard, Pixe","box":[603,218,514,60],"over":[],"seen":1,"best":1,"hit":9,"windowStill":true}
+errors []
