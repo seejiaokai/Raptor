@@ -121,9 +121,13 @@ describe('reconcileIds', () => {
     expect(remapped).toEqual({ fB: 'sB' })
     expect(block.bySyllabus.A.roster[1]).toEqual({ id: 'sB', name: 'BRAVO', pid: 'p2' })
   })
-  it('D981: "tested at his delete, and stays" rides from the store onto the file’s entry of the same man, never onto another', () => {
-    const { block } = reconcileIds(file(), [{ id: 'sB', name: 'BRAVO', pid: 'p2', goneKept: true }, { id: 'sA', name: 'ALPHA', pid: 'p1' }])
-    expect(block.bySyllabus.A.roster).toEqual([{ id: 'sA', name: 'ALPHA', pid: 'p1' }, { id: 'sB', name: 'BRAVO', pid: 'p2', goneKept: true }])
+  /* D981, changed 26 Dec 26 (the redesign of chat 599): this case used to expect the older mark (`goneKept`) to ride from
+     the store onto the file's entry. Where a deleted man stays is now the course's own record (core.js kGone), so no
+     entry carries a mark out of an import: not the store's, and not one written in the file. */
+  it('D981: an import carries no mark of where a deleted man stays — neither the store’s nor the file’s own', () => {
+    const f: any = file(); f.bySyllabus.A.roster[0].goneKept = true
+    const { block } = reconcileIds(f, [{ id: 'sB', name: 'BRAVO', pid: 'p2', goneKept: true }, { id: 'sA', name: 'ALPHA', pid: 'p1' }])
+    expect(block.bySyllabus.A.roster).toEqual([{ id: 'sA', name: 'ALPHA', pid: 'p1' }, { id: 'sB', name: 'BRAVO', pid: 'p2' }])
   })
   it('two different people under one callsign are NOT merged, and are REPORTED as a conflict (bug-check 11 Sep 26)', () => {
     const r = reconcileIds(file(), [{ id: 'sX', name: 'BRAVO', pid: 'p9' }])

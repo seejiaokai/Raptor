@@ -11717,7 +11717,8 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   to the same event; the event the keyboard is on wears the plain blue ring (D876). Not a Tab stop per event.
 - **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** Deleted through Post out, he leaves every course on which he still
   has an event neither done (DCO, DPCO, Marginal) nor N.A., and stays, his record kept, where all of his are — what D299's
-  "a course still running" means; tested at the delete, by his own marks.
+  "a course still running" means; tested at the delete, by his own marks, course by course: on two charts of one course with an
+  event to do on either, he leaves both.
 - **D982 — the Currency & flex bars' words, built and live 17 Oct 26 (pull request 530).** Dark words (Raptor's background colour) on the green, amber and red
   bars; white stays on grey; the bar's colour and its ink come from one place.
 - **D1002, D1003, D1005, D1018 — the down days, worked out from the Inputs (built 18 Oct 26, `[TRK-DOWN-DAYS-AUTO]`).** The Currency
@@ -11747,7 +11748,12 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   of sight (D132, D290); a course where all of his are done or N.A. keeps him. A deleted course is tested with the rest, so
   Restore (D128) never brings back a man who had events to do on it; and an import is tested as it ends, so a file made
   before the delete does not either (26 Dec 26 — pins `src/tracker/trk-batch-store.test.ts`).
-  An import never tests again a man who had finished and stayed: "tested, and stays" (`goneKept`) is carried from the store onto the file's entry (`tracker/app/ids.js`).
+  Where he stays is decided once for a course, the first time it meets him as a deleted man, and kept in the course's own
+  record (`v3:<course>:gone`), not on his list entry. Every list is then held to it: he is on a chart's list only where the
+  record names that chart, whatever an import ("Replace it" or "Add as new") or a Restore brought back, and a chart that later
+  gains an event never takes him off. On a chart that was put away when he was first met he does not stay
+  (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`). One road is left, until the build of D1931 removes it: his
+  callsign typed in "+ Add" puts him on a chart until the next start.
   Each squadron's Tracker is told of every squadron's deleted men, by id alone: a file of 142's course imported on 149 holds 142's men (26 Dec 26, chat 599).
 - **D982.** As ruled.
 - **Landing.** Coming back to the Tracker (a Log out and in, a member's first visit) lands as a pick does, on the last

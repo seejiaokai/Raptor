@@ -1052,6 +1052,12 @@ a reserved or colon-bearing legacy course name stops the boot (`bootError` → t
 reload panel, no board, no writers). Course-id grammar `^c[0-9a-z]+$`; Import
 refuses a reserved name or a non-matching id at the file boundary.
 
+**Where a deleted man stays (26 Dec 26 — D981).** `v3:<course>:gone` = `{ personId: [chart ids he stays on] }`, one row a
+course (`Enrolment`): written once for each man, the first time the course meets him as a deleted man, by
+`core.js leaveRunningCoursesNow` alone; an empty list is "he left this course". No import, Restore or chart change writes
+it, a backup does not carry it, and it replaced the `goneKept` mark on his list entry (an old store's mark is read into it
+once, then dropped).
+
 A mark record is `{ g, f, fd, d, by?, at? }` — grade code, failure count,
 one ISO date per failure (oldest first, null when undated), the done date,
 and since 9 Sep 26 **who** made the last write (Raptor's `HOOKS.whoami()`

@@ -27,6 +27,7 @@ const TRACKER = (id: string): string => {
   if (last2 === 'd') return 'Enrolment'
   if (last2 === 'pace' || last2 === 'lulls') return 'CoursePlan'
   if (last === 'roster') return 'Enrolment'
+  if (last === 'gone' && p.length === 3) return 'Enrolment'   /* where a deleted man stays on a course (D981) */
   if (last === 'courses' || last === 'delcourses') return 'Course'
   if (last === 'syls' || last === 'syl' || last === 'sylcat' || last === 'sylorder' || last === 'sylhidden' || last === 'syltomb') return 'Syllabus'
   if (last === 'eventinfo') return 'TrainingEvent'

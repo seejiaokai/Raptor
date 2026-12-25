@@ -103,7 +103,10 @@ describe('D981 — a man deleted through Post out leaves the courses still runni
   it('tested ONCE, at the delete: a man who stayed is not taken off later, when his chart gains an event to do', async () => {
     const c = C.course, syl = C.curSylId()
     const id = C.roster.find((r: any) => r.pid === 'pgoC').id
-    expect(C.roster.find((r: any) => r.id === id).goneKept, 'marked as tested where he stayed').toBe(true)
+    /* D981, changed 26 Dec 26 (chat 599): this line used to read a mark on his list entry; the course's own record says it */
+    const gone = JSON.parse(await C.storedRecordForTests(`v3:${c}:gone`))
+    expect(gone.pgoC, 'the course has it on record that he stays on this chart').toEqual([syl])
+    expect(gone.pgoA, 'and that the man with events to do left it').toEqual([])
     /* a grade of his put back to Not done (as a chart gaining an event would leave him one to do) */
     const m = { ...C.marks[id], [C.SYL[4].id]: { g: 0, f: 0 } }
     C.marks[id] = m; await C.storeRecordForTests(`v3:${c}:${syl}:m:${id}`, JSON.stringify(m)); await settle()
