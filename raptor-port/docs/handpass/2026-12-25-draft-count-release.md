@@ -80,10 +80,25 @@ Branch `claude/draft-count-handover-360`, pull request 965, the exact count's sw
 10. **"To go out" does not scroll with the mouse wheel over its lines**, on the week and the Board, at eight window heights, in fresh Chromium and Edge; 18 waiting, 8 in sight. ORDINARY once about 9 wait. The fit helper, measured; not yet pressed by the host. Cause: `.cw-out .pl-list` (`ui/scheduler/03-week.css` line 485) is its own scroll box inside the window's, and keeps the wheel; with that rule off it scrolled. Older: `main` has the same rule. Picture `D:/raptor-work/595/walks/2026-12-25-release-fit/pics/go-msedge-over-a-line.png`. For him: mend it with this release, recommended.
 11. **View-only Sched's heading has two heights:** a draft day with no saved plan 36.8 on a PC and 59 on a phone, every other day 40.4 and 73 (the plan selector makes it taller, as D3962's drawing has it). ORDINARY where drafts and published days stand together. The 13 Dec claim A15, now measured. The Board's strip is 4.4 shorter on a PC, 2 on a phone, with nothing to publish. D3498 asks for one height whatever the day's state. For him, small.
 12. A plan name of 24 capitals is cut with "…", the full name on its hover: on purpose, RARE. Left.
+13. **A member reads a scheduler-only note's words.** View-only Sched hides the note from Ranger, but his heading says "1 new" and his changes window prints it whole. ORDINARY. Walker 1, seen on screen (`s7b-006` to `s7b-008`). D169 lets members read the whole history; no ruling speaks of these notes' words there. For him, recommended: the member's list says a scheduler-only note changed, without its words, or leaves it out. To check: does `main` do the same (the list's code there is the same kind)?
+14. **OIL Earn taken off and put back by hand, neither seen, reads "2 new"**; by Undo, nothing. RARE. Walker 1. Known since 12 Dec (an OIL switch names no place). For the backlog.
+15. **By keys, the window a count opens is hundreds of Tabs away** on Edit Schedule and View-only Sched (the Board was mended on 25 Dec). Walker 4. Older by its nature; to check on `main`.
+16. **Small, for the backlog or his list:** a new person signs in to "1 new", his own adding (the live app too); an Undo's line does not name the item; "To go out" says "Day note added" without the note or who (the live app too); a day template's line does not say what it took away; the Board's arrows leave the window on the day before.
+Finding 7 seen by walkers 1 and 5 alike: every cancelled or restored row says "this line", "this duty", "this sim", "this item". `main` passes the same words (`ui/board.ts`, `askCx`).
 
 ## Walks
 
 Walker 2's start in the cloud was refused by the app's auto mode; it walks on the PC. Walkers 1, 3, 4 and 5 in the cloud. All on 385f09b7b3.
+
+| Walker | Done | Pictures | What came of it |
+|---|---|---|---|
+| 1 a day's planning (cloud) | 12 of 12, 4 finger steps in WebKit left for the PC | 798 | findings 7, 13, 14; the six places never disagreed, no change missing but Auto sort's |
+| 2 inputs, notes, documents, leave (PC) | running at 19:12 | | |
+| 3 publishing, signing, withdrawing (cloud) | 10 of 10 | 645 | **"N pending" the same as the live app in 61 readings**; finding 16's new person |
+| 4 the places, the doors, the member, the phone (cloud) | 10 of 10 | 318 | no number and no first tab wrong; findings 11 (heights again), 15 |
+| 5 the plain user, then the breaker (cloud) | 21 of 21 | 74 | finding 6 (seen as far as 13), 7, 8; every change listed |
+
+Cloud walkers: Opus 5.6, thinking=high, 28 to 45 minutes, all opened 18:21. Copies: `D:/raptor-work/595/walks/2026-12-25-release-1` to `-5`.
 
 ## Reads
 
