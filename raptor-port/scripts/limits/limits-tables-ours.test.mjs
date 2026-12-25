@@ -3,7 +3,7 @@
 // readers of the mends (chat 580) stand in here: security P1 and P1b in O1, P2 in O9; Fable's F-A in O3. Those of the two
 // readers of the counting (chat 592): S1 in O14, S1b, S1c and F1b in O15, S1a in O7, S2 in O16, S3 in O17. Those of the two
 // readers of that mend: security SM1 in O20, SM2 in O22, SM4 in O23; Fable's A in O21. The last Fable's: F1 and F2 in O24,
-// F3 in O25.
+// F3 in O25. Those of Astra's first seat: 1 in O26 and O27, 2 in O28, 3 in O29, 4 in O30, 5 in O31.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {isDeepStrictEqual} from 'node:util'
@@ -645,5 +645,141 @@ test('O25 only a row of what this journal holds is marked as shown or loses “r
   for(const part of ['make','remove']) {
     assert.deepEqual((await k.run(part)).said,done)
     assert.deepEqual(k.ledger.find(x=>x.name==='microsoft'),theirs,part)
+  }
+})
+
+// Astra's first seat (chat 592). Everything on record stands there under its own id, alone, on every list that a making reads.
+// Somebody takes our thing of step n away and puts his own under its name (swap), only takes it (gone), or puts his beside
+// it. His is made like ours, and what stood in our table stands in his: only the ids tell them apart.
+function meddle(m,n,how) {
+  const now=Date.now()
+  if(how!=='beside') m.things.find(x=>x.id===m.stage(n).ids[0]).until=now
+  if(how!=='gone') m.put(n,{stranger:true,from:now})
+}
+// The steps whose things an instruction names: the folder, and the tables of a column or a link.
+const names=(m,n)=>n<3?[]:n<6?[2]:[2,...m.step(n).kind==='link'?[3]:[],[3,4,5].find(k=>m.step(k).name===m.step(n).table)]
+const listOf={publisher:'publisherList',solution:'solutionList',table:'tableList',column:'columnList',link:'linkList'}
+const itsList=(m,n)=>listOf[m.step(n).kind]+(n>5?' '+m.step(n).table:'')
+test('O26 a thing on record replaced, taken away or doubled after any reading of a making: the next list of its kind ends the run, and nothing that names it leaves after that list',async()=>{
+  // Every fifth way of the first list and every 101st of the second; all of the first were tried once (the build order).
+  for(const [form,every] of [['whole',5],['single',101]]) {
+    const good=new Microsoft({form}),made=new Map()
+    let reads=0
+    await good.run('make',{at:{read() {
+      reads++
+      for(const x of good.journal?.stages??[]) if(x.ids.length&&!made.has(x.n)) made.set(x.n,reads)
+    }}})
+    let tried=0,turn=0
+    const met=new Set()
+    for(const [n,first] of made) for(let k=first;k<=reads;k++) for(const how of ['swap','gone','beside']) {
+      if(turn++%every) continue
+      const m=new Microsoft({form}),{tableStep}=m,seen=new Map(),why=[form,how,'step '+n,'reading '+k].join(', ')
+      const bad=[]
+      let count=0,sent=0
+      const after=b=>seen.get(itsList(m,b))>k
+      m.tableStep=order=>{
+        for(const b of names(m,order.n)) {
+          if(!(seen.get(itsList(m,b))>sent)) bad.push('it did not look at '+b+' since the last instruction, before '+order.n)
+          if(b===n&&after(n)) bad.push('built on it: '+order.n)
+        }
+        sent=count
+        return tableStep(order)
+      }
+      const x=await m.run('make',{at:{read(name,{logical}) {
+        seen.set(name+(logical?' '+logical:''),++count)
+        if(count===k) meddle(m,n,how)
+      }}})
+      assert.deepEqual(bad,[],why)
+      const end=how==='gone'?[failed('TABLE_MISMATCH'),'gone '+n]:[failed('TARGET'),'there, and not ours '+n]
+      tried++
+      met.add([how,after(n)].join())
+      if(after(n)) {
+        assert.deepEqual([x.said,x.told.at(-1)],end,why)
+        continue
+      }
+      // Its list was not read again. The next word finds it, before anything is sent.
+      if(how==='swap') assert.deepEqual(x.said,done,why)
+      const next=await m.run('make')
+      assert.deepEqual([next.said,next.sent,next.told.at(-1)],[end[0],[],end[1]],why)
+    }
+    assert.ok(tried>50,'control: '+tried)
+    assert.equal(met.size,6,[...met].join(' '))
+  }
+})
+test('O27 a list a little behind lacks what is on record, wherever a making reads it: it looks again, sends nothing twice and ends DONE',async()=>{
+  const lists=Object.values(listOf),good=new Microsoft()
+  let reads=0,waited=0
+  await good.run('make',{at:{read:name=>{if(lists.includes(name)) reads++}}})
+  for(let k=1;k<=reads;k++) {
+    const m=new Microsoft()
+    let count=0,from
+    const x=await m.run('make',{at:{read(name,{value}) {
+      if(!lists.includes(name)) return
+      if(++count===k) from=Date.now()
+      if(!m.journal||from===undefined||Date.now()-from>=40000) return
+      const ours=new Set(m.journal.stages.flatMap(y=>y.ids))
+      return value.filter(y=>!ours.has(y.publisherid??y.solutionid??y.MetadataId))
+    }}})
+    assert.deepEqual([x.said,x.sent,m.things.length],[done,[1,2,3,4,5,6,7,8],8],String(k))
+    if(m.waits) waited++
+  }
+  assert.ok(waited>25,'control: '+waited)
+})
+test('O28 the first check: a publisher whose prefix the answer leaves out, or gives as no text, is “not known”: FORM, nothing saved and nothing sent; one that has none is in nobody’s way',async()=>{
+  for(const [prefix,line] of [[undefined,stopped('FORM')],[7,stopped('FORM')],[{},stopped('FORM')],['Talon',stopped('EXISTS')],[null,done],['',done],['other',done]]) {
+    const its={publisherid:id(80),uniquename:'other',...prefix===undefined?{}:{customizationprefix:prefix}}
+    const m=new Microsoft(),x=await m.run('make',{at:{read:(name,{value})=>name==='publisherList'?[its,...value]:undefined}})
+    assert.deepEqual([x.said,x.sent.length,m.journal===undefined],[line,line===done?8:0,line!==done],String(prefix))
+  }
+})
+test('O29 the comparison: a row of the four typed lists that cannot be read, or one of ours that its list lacks, is “not known”, never a difference: FORM, no word of it, and the word again ends it',async()=>{
+  const ours={textColumns:['talon_title',{MaxLength:null},{MaxLength:'300'},{AutoNumberFormat:undefined},{AutoNumberFormat:7}],longColumns:['talon_contents',{MaxLength:undefined}],
+    wholeColumns:['talon_pos',{MinValue:null},{MaxValue:undefined},{MaxValue:'x'}],dateColumns:['talon_date',{Format:undefined},{DateTimeBehavior:null},{DateTimeBehavior:{}}]}
+  for(const [list,[name,...facts]] of Object.entries(ours)) {
+    const one=change=>v=>v.map(x=>x.LogicalName===name?{...x,...change}:x)
+    for(const [why,change] of [['null',v=>[null,...v.slice(1)]],['no name',v=>[{...v[0],LogicalName:undefined},...v.slice(1)]],['a name that is no text',v=>[...v,{LogicalName:7}]],['lacks it',v=>v.filter(x=>x.LogicalName!==name)],
+      ['twice',v=>[...v,...v]],...facts.map(x=>[JSON.stringify(x),one(x)])]) {
+      const m=new Microsoft(),x=await m.run('make',{at:{read:(key,{logical,value})=>key===list&&logical===(list==='dateColumns'?'talon_day':'talon_event')?change(value):undefined}})
+      assert.deepEqual([x.said,x.sent.length,x.told],[stopped('FORM'),8,[]],list+', '+why)
+      const again=await m.run('make')
+      assert.deepEqual([again.said,again.sent],[done,[]])
+    }
+    // Of a column that is not ours nothing is asked but its name.
+    const m=new Microsoft(),x=await m.run('make',{at:{read:(key,{value})=>key===list?[...value,{LogicalName:'createdon'}]:undefined}})
+    assert.deepEqual(x.said,done,list)
+  }
+})
+test('O30 the change log as it reads back, of each column of ours, each table and the environment: on, off or not known, and no other text',async()=>{
+  const secret='someone@example.invalid',states=[[{Value:true},'on'],[{Value:false},'off'],[undefined,'not known'],[null,'not known'],[{},'not known'],[{Value:secret},'not known']]
+  for(const [state,word] of states) {
+    const m=new Microsoft(),x=await m.run('make',{at:{read(name,{logical,value}) {
+      if(name==='columnList'&&logical==='talon_day') return value.map(y=>y.LogicalName==='talon_title'?{...y,IsAuditEnabled:state}:y)
+      if(name==='tableList') return value.map(y=>y.LogicalName==='talon_item'?{...y,IsAuditEnabled:state,ChangeTrackingEnabled:word==='not known'?undefined:false}:y)
+      if(name==='organisation') return [{...value[0],isauditenabled:state?.Value}]
+    }}}),[day,item,event]=x.notes
+    assert.deepEqual(x.said,done)
+    assert.deepEqual(day.audit,[['talon_dayid','on'],['talon_name','on'],['talon_title',word],['talon_contents','on'],['talon_date','on']])
+    assert.deepEqual([item,event].map(y=>[y.audit.length,y.audit.every(([,z])=>z==='on')]),[[6,true],[16,true]])
+    assert.deepEqual(x.told.slice(3),word==='on'?[]:['change log switch '+word,'talon_item change log '+word,...word==='off'?[]:['talon_item change tracking not known']])
+    assert.ok(!JSON.stringify(x.notes).includes(secret))
+  }
+})
+test('O31 a trip that comes just as the window’s note is written: no DONE, and the run’s own note still ends with “not done”',async()=>{
+  for(const part of ['make','remove']) for(const how of ['trip','frame','the note is not saved','nothing']) {
+    const m=part==='make'?new Microsoft():standing(new Microsoft(),upTo(8)),{put}=m.w.store
+    m.w.store.put=(key,value)=>{
+      const its=key.startsWith('looks:')&&value.at(-1).code==='OK'
+      if(its&&how==='the note is not saved') throw Error('EPERM')
+      put(key,value)
+      if(its&&how==='trip') trip(m)
+      if(its&&how==='frame') m.s.tab.heard.frameattached({})
+    }
+    const x=await m.run(part),why=part+', '+how
+    if(how==='nothing') {
+      assert.deepEqual([x.said,x.told.includes('not done')],[done,false],why)
+      continue
+    }
+    assert.deepEqual([x.said[0],x.notes.at(-1).detail,x.window.at(-1)?.code],how==='the note is not saved'?[stopped('INTERNAL')[0],'not done',undefined]:[failed('UNROUTED')[0],'not done','OK'],why)
+    if(part==='remove') assert.equal(m.journal.closed,null,why)
   }
 })

@@ -511,7 +511,7 @@ test('P15 a read that is not known, wherever it comes: STOPPED, nothing sent aft
   const whole=new Microsoft()
   await whole.run('make')
   const reads=whole.points.filter(name=>name.startsWith('read')).length
-  assert.equal(reads,40,'control')
+  assert.equal(reads,49,'control')
   for(let k=1;k<=reads;k++) {
     let n=0
     const m=new Microsoft(),x=await m.run('make',{at:{read:()=>++n===k?[500,429,401][k%3]:undefined}})
@@ -563,8 +563,8 @@ const wrongs=[['a column left out','columnList','talon_event',v=>v.filter(x=>x.L
   ['a day that moves with the clock','dateColumns','talon_day',v=>v.map(x=>({...x,DateTimeBehavior:{Value:'UserLocal'}})),'talon_day talon_date behaviour'],
   ['no running number','textColumns','talon_event',v=>v.map(x=>({...x,AutoNumberFormat:''})),'talon_event talon_serial format'],
   ['a link that deletes on','linkList','talon_item',v=>v.map(x=>({...x,CascadeConfiguration:{Delete:'Cascade'}})),'talon_item talon_item_day link'],
-  ['a running number that was made and is not there','columnList','talon_event',v=>v.filter(x=>x.LogicalName!=='talon_serial'),'talon_event talon_serial missing'],
-  ['a table that is not listed','tableList',undefined,v=>v.filter(x=>x.LogicalName!=='talon_item'),'talon_item missing'],
+  ['a running number that was made and is not there','columnList','talon_event',v=>v.filter(x=>x.LogicalName!=='talon_serial'),'gone 8'],
+  ['a table that is not listed','tableList',undefined,v=>v.filter(x=>x.LogicalName!=='talon_item'),'gone 4'],
   ['another ownership','tableList',undefined,v=>v.map(x=>x.LogicalName==='talon_day'?{...x,OwnershipType:'UserOwned'}:x),'talon_day ownership'],
   ['another set name','tableList',undefined,v=>v.map(x=>x.LogicalName==='talon_day'?{...x,EntitySetName:'talon_daies'}:x),'talon_day set name']]
 test('P18 the comparison fails: FAILED TABLE_MISMATCH, all made, the note in fixed words; a read corrected later ends it',async()=>{

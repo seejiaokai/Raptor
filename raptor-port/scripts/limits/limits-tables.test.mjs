@@ -263,7 +263,11 @@ test('T6 wrong: a kind, a length, a date’s behaviour or form, the number’s f
   ]
   for(const [word,change] of cases) assert.deepEqual(judged(change).wrong,[word],word)
   assert.deepEqual(judged(r=>{r.pop()}).wrong,['talon_event missing'])
-  assert.deepEqual(judged(r=>{r[0].textColumns=undefined}).wrong.slice(0,1),['talon_day unread'])
+  // Not read, or not to be read: nothing is said of it, right or wrong.
+  for(const change of [r=>{r[0].textColumns=undefined},r=>{r[0].tableList=undefined},r=>{r[2].wholeColumns[0]=null},r=>{delete r[2].wholeColumns[0].LogicalName},
+    r=>{find(r[2].wholeColumns,'talon_pos').MaxValue=null},r=>{find(r[2].textColumns,'talon_kind').MaxLength='40'},r=>{delete find(r[2].textColumns,'talon_kind').AutoNumberFormat},
+    r=>{find(r[0].dateColumns,'talon_date').DateTimeBehavior=null},r=>{r[0].longColumns=[]},r=>{r[0].longColumns.push(...r[0].longColumns)}])
+    assert.throws(()=>judged(change),{code:'FORM'},String(change))
 })
 test('T6 the running number may be missing only when the run says its step was refused',()=>{
   assert.deepEqual(judged(r=>drop(r[2],'talon_serial'),true),{wrong:[],noted:['serial refused']})
@@ -271,11 +275,13 @@ test('T6 the running number may be missing only when the run says its step was r
   assert.deepEqual(judged(r=>drop(r[2],'talon_pos'),true).wrong,['talon_event talon_pos missing'])
   for(const word of ['yes',1,{}]) assert.deepEqual(judged(r=>drop(r[2],'talon_serial'),word).wrong,['talon_event talon_serial missing'])
 })
-test('T6 written down, never wrong: an extra column, the change log off, change tracking on, a range',()=>{
+test('T6 written down, never wrong: an extra column, the change log off or not known, change tracking on or not known, a range',()=>{
   const cases=[
     ['talon_item extra column',r=>{r[1].columnList.push({MetadataId:ID,LogicalName:'talon_more',AttributeType:'String',IsCustomAttribute:true})}],
     ['talon_day change log off',r=>{r[0].tableList.IsAuditEnabled.Value=false}],
+    ['talon_day change log not known',r=>{r[0].tableList.IsAuditEnabled={Value:'on'}}],
     ['talon_event change tracking on',r=>{r[2].tableList.ChangeTrackingEnabled=true}],
+    ['talon_event change tracking not known',r=>{r[2].tableList.ChangeTrackingEnabled=null}],
     ['talon_event talon_pos range',r=>{find(r[2].wholeColumns,'talon_pos').MaxValue=100}],
   ]
   for(const [word,change] of cases) assert.deepEqual(judged(change),{wrong:[],noted:[word]},word)
@@ -283,7 +289,8 @@ test('T6 written down, never wrong: an extra column, the change log off, change 
 test('T6 no value from an answer reaches the words',()=>{
   const out=JSON.stringify(judged(r=>{
     r[1].columnList.push({MetadataId:ID,LogicalName:'his-secret',AttributeType:'String',IsCustomAttribute:true})
-    find(r[2].textColumns,'talon_kind').MaxLength='his-secret'
+    find(r[2].textColumns,'talon_kind').AutoNumberFormat='his-secret'
+    r[0].tableList.IsAuditEnabled='his-secret'
     r[0].tableList.OwnershipType='his-secret'
   }))
   assert.ok(!out.includes('his-secret'),out)

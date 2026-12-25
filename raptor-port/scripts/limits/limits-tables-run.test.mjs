@@ -111,8 +111,8 @@ export class Microsoft {
     const columns=[...its.body.Attributes.map((b,i)=>[id(5000+i),b]),...of('column').filter(x=>x.table===table).map(x=>[x.id,x.body]),
       ...links.map(x=>[id(6000),x.body.Lookup])],own=(word)=>columns.filter(([,b])=>b['@odata.type'].endsWith('.'+word+'AttributeMetadata'))
     if(name==='columnList') return [{MetadataId:id(93),LogicalName:'createdon',AttributeType:'DateTime',IsCustomAttribute:false},
-      {MetadataId:id(94),LogicalName:table+'id',AttributeType:'Uniqueidentifier',IsCustomAttribute:true},
-      ...columns.map(([key,b])=>({MetadataId:key,LogicalName:b.SchemaName,AttributeType:b.AttributeType,IsCustomAttribute:true}))]
+      {MetadataId:id(94),LogicalName:table+'id',AttributeType:'Uniqueidentifier',IsCustomAttribute:true,IsAuditEnabled:{Value:true}},
+      ...columns.map(([key,b])=>({MetadataId:key,LogicalName:b.SchemaName,AttributeType:b.AttributeType,IsCustomAttribute:true,IsAuditEnabled:{Value:true}}))]
     if(name==='textColumns') return own('String').map(([,b])=>({LogicalName:b.SchemaName,MaxLength:b.MaxLength,AutoNumberFormat:b.AutoNumberFormat??''}))
     if(name==='longColumns') return own('Memo').map(([,b])=>({LogicalName:b.SchemaName,MaxLength:b.MaxLength}))
     if(name==='wholeColumns') return own('Integer').map(([,b])=>({LogicalName:b.SchemaName,MinValue:b.MinValue,MaxValue:b.MaxValue}))

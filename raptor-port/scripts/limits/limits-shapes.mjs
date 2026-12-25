@@ -392,18 +392,30 @@ export function foundIn(kind,answer,name) {
   const ids=all.filter(([,called])=>called.toLowerCase()===name.toLowerCase()).map(([id])=>id.toLowerCase())
   return {state:ids.length?'there':'absent',ids}
 }
+// Of each kind of column its typed list, and whether a row of it says all that is compared here.
+const columnFacts=new Map([
+  ['text',[t=>t.textColumns,x=>Number.isInteger(x.MaxLength)&&(x.AutoNumberFormat===null||typeof x.AutoNumberFormat==='string')]],
+  ['long',[t=>t.longColumns,x=>Number.isInteger(x.MaxLength)]],
+  ['whole',[t=>t.wholeColumns,x=>Number.isInteger(x.MinValue)&&Number.isInteger(x.MaxValue)]],
+  ['date',[t=>t.dateColumns,x=>typeof x.Format==='string'&&typeof x.DateTimeBehavior?.Value==='string']],
+])
+// A switch of Microsoft's as it reads back, in our own words.
+export const switched=x=>x===true?'on':x===false?'off':'not known'
 // H6. `reads` holds, for each table found, its row of tableList and its six lists, all read whole. The words are fixed: no value of an answer is in them.
+// "Not known" is never a difference: a typed list with a row that names no column, or one that does not say once, whole,
+// what is compared of a column of ours that columnList shows, ends it all (FORM).
 export function compareMade(reads,serialRefused) {
-  const wrong=[],noted=[],{first,tables:asked,links,linked,serial}=practiceTables
+  const wrong=[],noted=[],{first,tables:asked,links,linked,serial}=practiceTables,known=ok=>need(ok,'FORM','A')
   for(const t of asked) {
     const found=reads.find(x=>x.name===t.name),bad=word=>wrong.push(t.name+' '+word),note=word=>noted.push(t.name+' '+word)
     if(!found) {bad('missing');continue}
-    const {tableList:row,columnList,textColumns,longColumns,wholeColumns,dateColumns,linkList}=found
-    if(!row||![columnList,textColumns,longColumns,wholeColumns,dateColumns,linkList].every(Array.isArray)) {bad('unread');continue}
+    const {tableList:row,columnList,linkList}=found,typedLists=[...columnFacts.values()].map(([listOf])=>listOf(found))
+    known(row&&[columnList,linkList,...typedLists].every(Array.isArray)&&typedLists.flat().every(x=>typeof x?.LogicalName==='string'&&x.LogicalName))
     if(row.OwnershipType!==t.owner) bad('ownership')
     if(row.EntitySetName!==t.name+'s') bad('set name')
-    if(row.IsAuditEnabled?.Value!==true) note('change log off')
-    if(row.ChangeTrackingEnabled===true) note('change tracking on')
+    const log=switched(row.IsAuditEnabled?.Value),tracking=switched(row.ChangeTrackingEnabled)
+    if(log!=='on') note('change log '+log)
+    if(tracking!=='off') note('change tracking '+tracking)
     const link=links.find(l=>l.table===t.name),columns=[first,...t.columns,...(link?[{kind:'link',name:linked.column}]:[]),...(serial.table===t.name?[serial]:[])]
     const named=(list,name)=>list.find(x=>x?.LogicalName===name)
     let whole=true
@@ -416,11 +428,13 @@ export function compareMade(reads,serialRefused) {
         continue
       }
       if(seen.AttributeType!==type) {bad(c.name+' kind');continue}
-      const detail=named(new Map([['text',textColumns],['long',longColumns],['whole',wholeColumns],['date',dateColumns]]).get(c.kind)??columnList,c.name)
-      if(c.length&&detail?.MaxLength!==c.length) bad(c.name+' length')
-      if(c.kind==='text'&&(detail?.AutoNumberFormat||'')!==(c.format??'')) bad(c.name+' format')
-      if(c.kind==='date'&&(detail?.Format!=='DateOnly'||detail.DateTimeBehavior?.Value!=='DateOnly')) bad(c.name+' behaviour')
-      if(c.kind==='whole'&&(detail?.MinValue!==-2147483648||detail.MaxValue!==2147483647)) note(c.name+' range')
+      if(c.kind==='link') continue
+      const [listOf,says]=columnFacts.get(c.kind),[detail,...more]=listOf(found).filter(x=>x.LogicalName===c.name)
+      known(detail&&!more.length&&says(detail))
+      if(c.length&&detail.MaxLength!==c.length) bad(c.name+' length')
+      if(c.kind==='text'&&(detail.AutoNumberFormat||'')!==(c.format??'')) bad(c.name+' format')
+      if(c.kind==='date'&&(detail.Format!=='DateOnly'||detail.DateTimeBehavior.Value!=='DateOnly')) bad(c.name+' behaviour')
+      if(c.kind==='whole'&&(detail.MinValue!==-2147483648||detail.MaxValue!==2147483647)) note(c.name+' range')
     }
     if(link&&whole) {
       const l=linkList.find(x=>x?.SchemaName===link.name)

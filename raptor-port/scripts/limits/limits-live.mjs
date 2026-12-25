@@ -4,7 +4,7 @@
 import { isDeepStrictEqual as equal } from 'node:util'
 import { GUID } from '../pa-publish-lib.mjs'
 import { after,withLater,translated,recordBinding,recordData,recordMaker,need,digest,fingerprint,Refusal,firstSettings,current,tables,validate,holdBase,base as baseOf,extended } from './limits-lib.mjs'
-import { rows,shape,matchRequest,pageRows,practiceTables,tableSteps,foundIn,answerOf,compareMade,listMark } from './limits-shapes.mjs'
+import { rows,shape,matchRequest,pageRows,practiceTables,tableSteps,foundIn,answerOf,compareMade,listMark,switched } from './limits-shapes.mjs'
 import { approvedList,beforeKey,beforeRequired,complete,hostKind,browserSource,readPolicy } from './limits-guard-live.mjs'
 import { evidence } from './limits-privacy.mjs'
 import { permissionTable } from './limits-perms.mjs'
@@ -977,21 +977,28 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     keepRows(ledger.map(x=>gone.some(id=>its(x,id))?{...x,removed:true}:x))
   }
   // One reading of a name's own list. `since` is the moment before it was asked: a name it lacks was absent then or later.
+  // `of` gives the ids under any other name on it.
   async function glance({kind,name,table}) {
     const since=Date.now(),reply=await tableRead(tableLists.get(kind),table?{logical:table}:{}),{state,ids}=foundIn(kind,reply,name)
     const all=state==='not known'?[]:reply.body.value.map(x=>(kind==='publisher'?x.publisherid:kind==='solution'?x.solutionid:x.MetadataId).toLowerCase())
     register(kind,all)
-    return {since,state,ids,all}
-  }
-  // Anything but a whole list says nothing of the name, and ends the run.
-  async function find(step) {
-    const seen=await glance(step)
-    need(seen.state!=='not known','FORM','A')
-    return seen
+    return {since,state,ids,all,rows:reply.body?.value,of:other=>foundIn(kind,reply,other).ids}
   }
   async function rest() {
     await pause(tableBeat)
     alive()
+  }
+  // Anything but a whole list says nothing of the name, and ends the run. A making also asks of every list whether what is
+  // on record stands there (`rule`, makeTables): the list is read again until it does.
+  let stands=()=>true
+  const rule=ok=>{stands=ok}
+  async function find(step) {
+    for(;;) {
+      const seen=await glance(step)
+      need(seen.state!=='not known','FORM','A')
+      if(stands(step,seen)) return seen
+      await rest()
+    }
   }
   // Reads until what is waited for is seen, or 10 minutes after `from`.
   async function until(ok,step,from) {
@@ -1016,9 +1023,12 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     if(found) say(at(n).open?'there, and more than was sent':'there, and not ours',{step:n})
     return found
   }
-  // Said as long as a sending is open: what stands there is ours by its name alone, or may still come.
+  // Said as long as a sending is open, once a run: what stands there is ours by its name alone, or may still come.
+  const spoken=new Set()
   const sayOpen=n=>{
-    if(n<=deletable.length&&at(n).open) say('sent without a clear answer',{step:n})
+    if(n>deletable.length||!at(n).open||spoken.has(n)) return
+    spoken.add(n)
+    say('sent without a clear answer',{step:n})
   }
   // On record by its name alone, still there, and he was not told yet. A removal tells him first and stops; the same word
   // typed again is his yes. So "he was told" goes on file only when that stop is what he sees: the command saves it as its
@@ -1084,7 +1094,7 @@ function tableBench(look,{store,v,ask,tableRead,tableStep,pause,alive,told}) {
     }
     return {reply,word:status===undefined?'lost':answerOf(absentAt===undefined?'delete':n,status,code)}
   }
-  return {at,hold,keep,move,say,register,removed,glance,find,rest,until,there,record,strange,sayOpen,owed,tell,shown,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
+  return {at,hold,keep,move,say,register,removed,glance,find,rule,rest,until,there,record,strange,sayOpen,owed,tell,settle,signedIn,send,journal:()=>journal,ledger:()=>ledger}
 }
 // Section 3 of the design.
 async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
@@ -1132,6 +1142,8 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     for(const kind of ['publisher','solution','table']) {
       const reply=await tableRead(tableLists.get(kind),{})
       need(foundIn(kind,reply,'talon').state!=='not known','FORM','A')
+      // A publisher may have no prefix. One whose answer does not say so may have ours.
+      if(kind==='publisher') need(reply.body.value.every(x=>x.customizationprefix===null||typeof x.customizationprefix==='string'),'FORM','A')
       if(reply.body.value.some(x=>/^talon/i.test(kind==='table'?x.LogicalName:x.uniquename)||alike(x.customizationprefix,ourPublisher.prefix))) {
         say(kind)
         throw new Refusal('EXISTS','A')
@@ -1140,14 +1152,39 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     bench.keep(openJournal(form,destination,admin,Date.now()))
   }
   bench.register()
-  // Settled first: a sent step may turn out to be one that was refused.
-  for(const {n} of bench.journal().stages.filter(x=>x.state==='sent')) {
-    // A column or a link can be looked for only while its table stands, and a removal that was begun may have taken that.
-    const step=list.at(n-1),its=list.find(x=>x.kind==='table'&&x.name===step.table)
-    if(its&&!there(await bench.find(its))) {
-      say('gone',{step:its.n})
+  // One thing under each name, ours, and only one. Neither a second of ours nor another's is built on.
+  const single=(n,ids)=>{
+    record(n,ids)
+    bench.sayOpen(n)
+    const two=at(n).ids.length>1
+    if(two) say('two things',{step:n})
+    if(bench.strange(n,ids)||two) throw halted('TARGET')
+  }
+  // D4542. The one rule of every list that a making reads and goes on from: each thing on record that belongs on it stands
+  // there under its name by its own id, alone. A list may be a little behind, so what it lacks is looked for until 10
+  // minutes after its sending, and is gone only then. The step whose answer is just in (`fresh`) is waited for below.
+  let fresh
+  bench.rule(({kind,table=null},seen)=>list.every(x=>{
+    const {n}=x
+    if(x.kind!==kind||x.table!==table||n===fresh||!at(n).ids.length) return true
+    const ids=seen.of(x.name)
+    if(ids.length) single(n,ids)
+    else if(seen.since-momentOf(at(n).sentAt)>=tableWait) {
+      say('gone',{step:n})
       throw halted('TABLE_MISMATCH')
     }
+    return ids.length>0
+  }))
+  // What a step names and so builds on, looked at just before: the table of a column or a link, and with it every other of
+  // ours, and the folder. Without its table a column or a link cannot even be looked for.
+  async function grounds({n,table}) {
+    if(n>2) await bench.find(list.at(1))
+    if(table) await bench.find(list.find(x=>x.name===table))
+  }
+  // Settled first: a sent step may turn out to be one that was refused.
+  for(const {n} of bench.journal().stages.filter(x=>x.state==='sent')) {
+    const step=list.at(n-1)
+    if(step.table) await grounds(step)
     await bench.settle(step)
   }
   const refused=bench.journal().stages.find(x=>x.state==='refused'&&x.n!==last)
@@ -1155,37 +1192,25 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     say('refused before',{step:refused.n})
     throw new Refusal('ROUTE_NO_SWITCH','A')
   }
-  // One thing under each name, ours, and only one. Neither a second of ours nor another's is built on.
-  const single=(n,ids)=>{
-    bench.sayOpen(n)
-    const two=at(n).ids.length>1
-    if(two) say('two things',{step:n})
-    if(bench.strange(n,ids)||two) throw halted('TARGET')
-  }
-  // What stands there after a sending is ours, or perhaps ours. If it is neither, it is another's.
-  const mayBeOurs=(n,seen)=>{
-    if(!there(seen)) return false
-    record(n,seen.ids)
-    return at(n).ids.length+at(n).open>0
+  // What stands there after a sending is ours, or perhaps ours, and then it must be the only one. If it is neither, it is another's.
+  const ours=(n,seen)=>{
+    if(!there(seen)||!(at(n).ids.length+at(n).open)) return false
+    single(n,seen.ids)
+    return true
   }
   for(const step of list) {
     const {n}=step,{state,sentAt,answer:earlier}=at(n)
     // Only the last one gets here refused.
     if(state==='refused') continue
-    let seen=await (state==='made'?bench.shown(step):bench.find(step))
-    if(mayBeOurs(n,seen)) {
-      single(n,seen.ids)
-      continue
-    }
+    if(state!=='made') await grounds(step)
+    let seen=await bench.find(step)
+    if(ours(n,seen)) continue
     if(there(seen)) {
       say(sentAt===null?'there and never sent':'there, and not ours',{step:n})
       throw new Refusal('EXISTS','A')
     }
-    if(state==='made') {
-      say('gone',{step:n})
-      throw halted('TABLE_MISMATCH')
-    }
     const {reply,word}=await bench.send({n,absentAt:seen.since})
+    fresh=n
     // Before anything else is asked: what the answer names is ours from here on, and a refused step must never look like
     // one that may be sent again. With an earlier sending open the refusal may only say that that one landed: the step
     // stays sent, with this answer, until its name is read.
@@ -1194,10 +1219,8 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
     else move(n,word==='refused'&&only?'refused':'sent',{answer:reply})
     const awaited=['accepted','lost'].includes(word)
     seen=await (awaited?bench.until(there,step,Date.now()):word==='refused'&&!only?bench.find(step):bench.glance(step))
-    if(mayBeOurs(n,seen)) {
-      single(n,seen.ids)
-      continue
-    }
+    fresh=undefined
+    if(ours(n,seen)) continue
     if(awaited) {
       say('not there after 10 minutes',{step:n})
       throw halted('SENT_UNCONFIRMED')
@@ -1215,25 +1238,18 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
   }
   // The comparison: what is wrong ends the run, and the rest is written down. The last step may stand refused with an
   // earlier sending open. A column of its name that has landed by now is ours by that name, and is compared like any other.
-  // Of a list that is not well formed nothing is called missing here either: "not known" is never "absent".
-  const known=(kind,value,name)=>{
-    const {state:whether,ids}=foundIn(kind,{status:200,body:{value}},name)
-    need(whether!=='not known','FORM','A')
-    return ids
-  }
-  const about=await organisation(),tableRows=await whole('tableList'),reads=[]
-  known('table',tableRows,'talon')
+  // The rule holds here too, so what is compared under a name of ours is what is on record.
+  const {name:number,table:its}=list.at(last-1),about=await organisation(),reads=[]
+  const {rows:tableRows}=await bench.find({kind:'table',name:'talon'})
+  let numbered
   for(const {name} of ourTables) {
-    const row=tableRows.find(x=>alike(x?.LogicalName,name))
-    if(!row) continue
-    const pairs=[['name',name],['tableList',row]]
-    for(const key of ['columnList','textColumns','longColumns','wholeColumns','dateColumns','linkList']) pairs.push([key,await whole(key,{logical:name})])
-    const its=Object.fromEntries(pairs)
-    known('column',its.columnList,'talon')
-    known('link',its.linkList,'talon')
-    reads.push(its)
+    const pairs=[['name',name],['tableList',tableRows.find(x=>alike(x.LogicalName,name))]],columns=await bench.find({kind:'column',name:number,table:name})
+    if(name===its) numbered=columns.ids
+    pairs.push(['columnList',columns.rows])
+    for(const key of ['textColumns','longColumns','wholeColumns','dateColumns']) pairs.push([key,await whole(key,{logical:name})])
+    pairs.push(['linkList',(await bench.find({kind:'link',name:'talon',table:name})).rows])
+    reads.push(Object.fromEntries(pairs))
   }
-  const {name:number,table:its}=list.at(last-1),numbered=known('column',reads.find(x=>x.name===its)?.columnList??[],number)
   if(at(last).state==='refused'&&at(last).open) {
     record(last,numbered)
     if(at(last).state==='made') say('sent without a clear answer',{step:last})
@@ -1241,11 +1257,12 @@ async function makeTables(look,{store,v,bound,ask,tableRead},bench) {
   }
   const {wrong,noted}=compareMade(reads,at(last).state==='refused')
   // Names of ours only, in their own form.
-  const plain=x=>typeof x==='string'&&/^talon_\w{1,90}$/i.test(x)?x:null
+  const plain=x=>typeof x==='string'&&/^talon_\w{1,90}$/i.test(x)?x:null,log=switched(about.isauditenabled)
   for(const {name,tableList,columnList,linkList} of reads) say(name+' read back',{address:plain(tableList.EntitySetName),
+    audit:columnList.filter(x=>plain(x.LogicalName)).map(x=>[x.LogicalName,switched(x.IsAuditEnabled?.Value)]),
     microsoft:columnList.filter(x=>x?.IsCustomAttribute!==true).length,links:linkList.filter(x=>plain(x?.SchemaName)).map(x=>
       [plain(x.SchemaName),plain(x.ReferencedEntityNavigationPropertyName),plain(x.ReferencingEntityNavigationPropertyName)])})
-  if(about.isauditenabled!==true) say('change log switch off')
+  if(log!=='on') say('change log switch '+log)
   // The running number refused at its only sending, and a column of its name there all the same.
   if(at(last).state==='refused') bench.strange(last,numbered)
   for(const word of noted) say(word)
@@ -1406,6 +1423,9 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[],look,approv
     result=await visiting(io,handles,op,letter,watched,prompt,flags,look,approved)
     if(op==='prove') {
       unfailed(io)
+      // D4542. From here the window's note may say OK. Whatever ends the run after that, its own note says "not done"
+      // (command): so the way to write it is handed over first.
+      io.unsay=result?.say
       const failed=note('OK',result?.detail)
       if(failed.length) throw withLater(new Refusal('INTERNAL',letter),failed,letter)
     }
@@ -1666,7 +1686,7 @@ async function command(argv) {
       if(practice) {
         try {need(proofHosts(disk,look,a)===seen.approvals,'FIRST_LOOK_CHANGED',a)} catch {throw new Refusal('FIRST_LOOK_CHANGED',a)}
         seen.end()
-        seen=undefined
+        io.unsay=undefined
         return
       }
       let pin,held
@@ -1698,7 +1718,7 @@ async function command(argv) {
   io.signinOption(flags.length?waitForOwner:undefined)
   // D4542. If the run ended otherwise after the window's note had said OK, its own note says so last. The line says why.
   if(practice) letGo=()=>{
-    try {seen?.say('not done')} catch { /* the line stands */ }
+    try {io.unsay?.('not done')} catch { /* the line stands */ }
     // D4542. The window has closed, the lock is still held, and the line that he is about to see begins with this refusal.
     // Only so was he told; the same word typed again is then his yes. The line is printed next.
     if(stop?.code==='SENT_UNCONFIRMED') try {io.told?.()} catch { /* he is told once more */ }
