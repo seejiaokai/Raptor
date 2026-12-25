@@ -38,6 +38,7 @@ export async function answer(input, where = S.realWhere()) {
   const s = S.store(where)
   try {
     const root = S.rootOf(input.cwd) ?? S.rootOf(process.env.CLAUDE_PROJECT_DIR) ?? S.rootOf(fileURLToPath(import.meta.url))
+    S.refreshBehind(s, root, where.now, where.refresh, 3 * S.STALE)
     if (event === 'SubagentStart') return tell('SubagentStart', L.startWords(S.todayList(root)))
     const w = { input, session, root, s, now: where.now, refresh: where.refresh, given: input.tool_input ?? {}, log: S.chatLog({ projects: where.projects, session, transcript: input.transcript_path }), looked: s.looked(session) }
     const { deny: no, context, ...said } = tool === 'SubagentHandback' ? report(w) : tool === 'Agent' || tool === 'SendMessage' ? order(w, tool) : tool === BOX ? box(w) : tool === 'AskUserQuestion' ? asking(w, L.cardParts(w.given)) : page(w, tool)
@@ -57,11 +58,19 @@ function look(w, texts) {
 }
 /** Which of these go through, having been shown the look (`goes`): { left, noteLook, noteGone }. A look is noted as shown last of
  *  all, just before the refusal: one that never reached the chat must not count, and one that cannot be noted must not refuse. */
-function fresh(w, kind, items, textOf) {
-  const all = items.map((item) => { const key = L.keyOfWords(textOf(item)); return { item, key, way: L.goes(key, w.looked, kind, w.now) } }), left = all.filter((x) => !x.way)
+function fresh(w, kind, items, keysOf) {
+  const left = [], gone = []
+  for (const item of items) {
+    const keys = keysOf(item), way = L.goes(keys, w.looked, kind, w.now)
+    if (!way) { left.push({ item, keys }); continue }
+    if (way.known) continue
+    // spent at once: four questions in one call never go through on one look
+    const entry = { kind, ...keys[0], from: way.from }
+    gone.push(entry); w.looked.push({ at: w.now, ...entry })
+  }
   return {
-    left: left.map((x) => x.item), noteLook: () => w.s.note(w.session, left.map(({ key }) => ({ kind, ...key }))),
-    noteGone: () => w.s.note(w.session, all.filter((x) => x.way && !x.way.known).map(({ key, way }) => ({ kind, ...key, from: way.from }))),
+    left: left.map((x) => x.item), noteGone: () => w.s.note(w.session, gone),
+    noteLook: () => w.s.note(w.session, left.flatMap(({ keys }) => keys.map((k) => ({ kind, ...k, look: keys[0].h })))),
   }
 }
 
@@ -70,8 +79,8 @@ function fresh(w, kind, items, textOf) {
 function asking(w, parts) {
   if (!parts.length) return { lane: 'free' }
   const up = new Set(w.looked.filter((l) => l.kind === 'page' && w.now - l.at < L.DAY).flatMap((l) => l.ns))
-  const way = (p) => L.pointer(p.ask, up) ? 'pointer' : L.quick(p.ask, p.buttons) ? 'quick' : null
-  const { left, noteLook, noteGone } = fresh(w, 'ask', parts.filter((p) => !way(p)), (p) => p.text)
+  const way = (p) => L.pointer(p.ask, up, p.buttons) ? 'pointer' : L.quick(p.ask, p.buttons) ? 'quick' : null
+  const { left, noteLook, noteGone } = fresh(w, 'ask', parts.filter((p) => !way(p)), (p) => p.keys)
   if (!left.length) { noteGone(); return { lane: parts.every(way) ? way(parts[0]) : 'looked' } }
   const why = L.R1({ parts: left.map((p) => p.ask), near: look(w, left.flatMap((p) => [...new Set(p.search)])), script: S.SCRIPT })
   noteLook()
@@ -86,10 +95,11 @@ function page(w, tool) {
   const g = w.given, at = (p) => resolve(w.input.cwd ?? '.', String(p))   // a path may be given from the chat's own folder
   if (tool === PAGES + 'edit_version') return g.path && !PAGE.test(g.path) ? { lane: 'free' } : asking(w, (g.edits ?? []).flatMap((e) => L.editParts(e?.new_text)))
   const files = tool === PAGES + 'publish_version' ? [g.content] : (g.files ?? []).map((f) => f?.path ?? f).filter((p) => typeof p === 'string' && PAGE.test(p)).map((p) => small(64e6)(at(p)))
-  const parts = files.filter((raw) => raw && L.pageAsks(raw)).flatMap((raw) => L.pageParts(raw)), r = asking(w, parts)
+  const pages = files.filter((raw) => raw && L.pageAsks(raw)).flatMap((raw) => L.pageParts(raw)), parts = [...pages, ...L.editParts(g.caption)], r = asking(w, parts)
   // the boxes that name this page's answers may now point at it
-  if (parts.length && !r.deny) w.s.note(w.session, [{ kind: 'page', ns: parts.map((p) => p.n).filter(Boolean) }])
-  return r
+  if (pages.length && !r.deny) w.s.note(w.session, [{ kind: 'page', ns: pages.map((p) => p.n).filter(Boolean) }])
+  // a page nobody could read is not one that asked nothing
+  return r.lane === 'free' && files.some((raw) => raw === null) ? { lane: 'open' } : r
 }
 
 /* ---------- 2 and 4. an order to a helper ---------- */
@@ -104,8 +114,8 @@ function order(w, tool) {
   if (left.length) says.push(L.R5(left, answers.filter((a) => !a.names.length).map((a) => a.line)))
   const first = L.orderFile(prompt), file = first ? read(first) : null
   let seen = false, note = () => {}
-  if (L.drawing(prompt, file, message)) {
-    const f = fresh(w, 'draw', [L.orderWords(prompt, file)], (t) => t)
+  if (L.drawing(prompt, file, message, String(w.given.description ?? ''))) {
+    const f = fresh(w, 'draw', [`${w.given.description ?? ''} ${L.orderWords(prompt, file)}`], (t) => [L.keyOfWords(t)])
     if (f.left.length) { says.push(L.R6(look(w, f.left), S.SCRIPT)); note = f.noteLook } else { seen = true; note = f.noteGone }
   }
   const about = { ...(named.known ? { named: true } : {}), ...(unread ? { unread } : {}) }

@@ -46,8 +46,10 @@ function score(w, { o }) {
   const cost = { all: 0, again: 0, reports: 0, words: 0 }, typed = []
   // every helper carries the start words with each step it takes, written once and read from then on; a letter is about a quarter of a token
   const start = L.startWords(S.todayList(w.root)).length / 4
+  // a chat that only reads about the gate is refused nothing: the answer to a call it watches, and an error
+  const WATCHED = /^(?:mcp__ccd_turn__wrap_up|AskUserQuestion|SendUserFile|mcp__claude-artifacts__\w+|Agent|SendMessage|SubagentHandback)$/
   const count = (path, helper) => {
-    const use = new Map()
+    const use = new Map(), watched = new Set()
     let again = false, handed = false, box = ''
     for (const l of S.linesOf(path)) {
       let j
@@ -56,12 +58,14 @@ function score(w, { o }) {
       if (j.type !== 'assistant') {
         if (helper && !handed && l.includes('End your final report with')) handed = true
         // only what follows a call the gate itself refused: a helper may also be sent on after a good report
-        const said = j.type === 'user' && Array.isArray(j.message?.content) ? JSON.stringify(j.message.content.filter((x) => x?.type === 'tool_result')) : ''
+        const said = j.type === 'user' && Array.isArray(j.message?.content) ? JSON.stringify(j.message.content.filter((x) => x?.type === 'tool_result' && x.is_error && watched.has(x.tool_use_id))) : ''
         if (/ASK GATE \(his D\d+(?:, D\d+)*\): (?:stopped once|not started|your report is not delivered yet)/.test(said)) again = true
         continue
       }
+      const calls = L.toolCalls(j)
+      for (const u of calls) if (WATCHED.test(u.name)) watched.add(u.id)
       if (!(at >= since)) continue
-      const calls = L.toolCalls(j), m = j.message ?? {}, e = use.get(m.id) ?? { w: 0, again: false, first: !use.size }
+      const m = j.message ?? {}, e = use.get(m.id) ?? { w: 0, again: false, first: !use.size }
       if (m.usage) e.w = weigh(m.usage)
       if (again) e.again = true
       use.set(m.id, e)

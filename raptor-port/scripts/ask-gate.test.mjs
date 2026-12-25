@@ -100,6 +100,61 @@ test('the last report of each helper speaks: an earlier one of its own does not,
   assert.deepEqual(L.lastOf([f('a', 1, FIND(1)), f('a', 2, FIND(2)), f('a', 1, { state: 'HIS TO DECIDE', line: 'x' }), f('b', 1, FIND(3)), f('b', 2, { state: 'NONE', line: '' })]).map((x) => x.n ?? x.line), ['2', 'x'])
 })
 
+/* ---------- the second read of the code (25 Dec 26, chat 597): seat and number ---------- */
+test('seat 2.5: a sentence about a find that has its right line is no wrong line; one without is', () => {
+  assert.deepEqual(report('FIND 1 | NOT TODAY others-change', 'FIND 1: all four roads need another person.').problems, [])
+  assert.equal(report('FIND 1 | NOT TODAY others-change', 'FIND 1: all four roads need another person.').finds.length, 1)
+  assert.match(report('FIND 1 | NOT TODAY others-change', 'FIND 2: Undo sticks').problems.join(), /"FIND 2: Undo sticks"/)
+})
+test('seat 1.4: a name of the list has a hyphen, in the list and in a report, or no order could ever answer for it', () => {
+  assert.match(L.readList(md({ one: ['| `moved` | move a man | no screen | `moveman` | [NEW-JOB] |'] })).bad.join(), /a line it cannot read/)
+  assert.match(L.readReport('FIND 1 | NOT TODAY moved', null).problems.join(), /"no name" is not on the list/)
+})
+test('seat 2.2: a find pasted into the order itself binds as its report does; the shapes alone do not', () => {
+  const named = (prompt) => L.findsNamed(prompt, { reports, files: [] }).finds.map((x) => [x.from, +x.find.n])
+  assert.deepEqual(named('Mend this:\n- FIND 1 | NOT TODAY others-change\nand look at the bell.'), [['the prompt', 1]])
+  assert.deepEqual(named('End with lines like FIND <n> | TODAY | who ; where ; what'), [])
+  assert.deepEqual(L.namedFiles('The report: /tmp/job/A.txt').map((f) => f.path), ['/tmp/job/A.txt'])
+})
+test('seat 2.9: a file called f2 names no find', () => {
+  assert.deepEqual(inFile('Fix what /job/r/f2.md found'), [1, 2, 3]); assert.deepEqual(inFile('Fix F1 of /job/r/f2.md'), [1])
+})
+test('seat 2.1: a page numbers its questions by a badge, a short name or a heading; each is a part of its own', () => {
+  const asks = (html) => L.pageParts(html).map((p) => [p.n, p.ask])
+  assert.deepEqual(asks('<h1>Day count</h1><p>Pick one each.</p><h2><span>1</span>Should the count skip a holiday?</h2><p>A or B</p><h2><span>2</span>Where does it stand?</h2><p>x</p>'), [['1', '1 should the count skip a holiday?'], ['2', '2 where does it stand?']])
+  assert.deepEqual(asks('<h3>B7 The bell</h3><p>Red or blue?</p><h3>S1 The list</h3><p>Long or short?</p><p>Recommended: long</p>').map((x) => x[0]), ['b7', 's1'])
+  assert.deepEqual(asks('<h2>What is new</h2><p>All.</p><h2>Shall the bell be red?</h2><p>I suggest red.</p><h2>May a guest see it?</h2>').map((x) => x[1]), ['shall the bell be red?', 'may a guest see it?'])
+  assert.deepEqual(asks('Recommended below.\nShall it be blue?\nA line.\nAnother line.\nShall it be long?').map((x) => x[1]), ['shall it be blue?', 'shall it be long?'])
+  assert.deepEqual(ns(amber), ['4']); assert.deepEqual(ns(meetings), ['1', '2', '3'])
+})
+test('seat 2.6: what only he can tell, and a pointer that stands in the buttons, need no look', () => {
+  for (const q of ['Has your usage reset?', 'Are the two test windows closed?', 'Have your files been restarted?']) assert.equal(L.quick(q), true, q)
+  for (const q of ['Is the line right as drawn?', 'Are the two looks fine, or should one go?', 'Has your view changed on which look to keep?']) assert.equal(L.quick(q), false, q)
+  assert.equal(L.quick('Close this chat and hand off to a fresh one?', ['Close it', 'Keep it open']), true)
+  const up = new Set(['1', '2'])
+  assert.equal(L.pointer('What are your answers?', up, ['1A 2A', 'Not yet']), true); assert.equal(L.pointer('What are your answers?', up, ['1A 2A', 'Drop the bell']), false); assert.equal(L.pointer('What are your answers?', up, []), false)
+})
+test('seat 1.2 and 2.6: a short question goes through again by its own words, whatever its box\'s summary says then', () => {
+  const lines = [], part = (ask, recap) => L.boxParts({ ask, recap, actions: [{ label: 'Yes' }] })[0]
+  const send = (p) => { const way = L.goes(p.keys, lines, 'ask', NOW); lines.push(...(way ? (way.known ? [] : [{ at: NOW, kind: 'ask', ...p.keys[0], from: way.from }]) : p.keys.map((k) => ({ at: NOW, kind: 'ask', ...k, look: p.keys[0].h })))); return !!way }
+  assert.equal(send(part('Build it as drawn?', 'The amber line of the window is drawn above the buttons.')), false)
+  assert.equal(send(part('Build it as drawn? You ruled that a note stands above the row he pressed; this line is another one.', 'The amber line of the window is drawn above the buttons.')), true)
+  assert.equal(send(part('Build it as drawn?', 'All checks are green and the page is up.')), true, 'the very same ask and buttons')
+})
+test('seat 2.3: one look lets one mended question through, never a page of others that happen to hold its words', () => {
+  const send = chat(), q = 'May an admin of 142 see the leave of 149 on the Leave War?'
+  send(q); assert.equal(send(q + ' ' + Array.from({ length: 60 }, (_, i) => `word${i}x`).join(' ')), false)
+})
+test('seat 2.8: a number and a "not" make another question of the same words', () => {
+  const k = (t) => L.keyOfWords(t).w
+  assert.notDeepEqual(k('Kept for 30 days?'), k('Kept for 5 days?')); assert.notDeepEqual(k('Should a guest see it?'), k('Should a guest not see it?'))
+})
+test('seat 2.7: only a line that opens like an order is his order of work, and R1 says that the ruling may be missing', () => {
+  const line = (t) => ({ kind: 'page', id: 'war §Days', body: `- ${t} [D1].` }), s = L.search([line('The amber line stays as built until the step is live'), line('Once the batch is live, build the day window first'), { kind: 'ruling', id: 'D1', body: '| D1 | x | x | x |' }])
+  assert.deepEqual(L.orderLines(s, ['D1'], 'the amber line').length, 1)
+  assert.match(L.R1({ parts: ['x?'], near: { rulings: [], order: [], helpers: [], his: [], list }, script: 's' }), /may not be among them/)
+})
+
 /* ---------- his typed lines ---------- */
 inWorld('from a log with every kind of line, only what he typed or pressed is his', (w) => {
   w.he('All as recommended')
@@ -119,6 +174,12 @@ inWorld('find 3.8: a log is read in pieces, a line longer than a piece whole, it
   assert.equal(S.his(`${w.dir}/gone.jsonl`), null)
 })
 
+inWorld('seat 1.1: what he types while the chat works is his too, as the app stores it; what another chat or a task sends is not', (w) => {
+  const put = (attachment) => w.log({ type: 'attachment', attachment: { type: 'queued_command', ...attachment } })
+  put({ prompt: 'stop and look at this', origin: { kind: 'human' } }); put({ prompt: [{ type: 'text', text: 'as a list' }], origin: { kind: 'human' } })
+  put({ prompt: 'a task ended', origin: { kind: 'task-notification' } }); put({ prompt: 'no origin "human"' })
+  assert.deepEqual(S.his(`${w.projects}/p/${SESSION}.jsonl`).map((h) => h.text), ['stop and look at this', 'as a list'])
+})
 /* ---------- the pages and the boxes ---------- */
 const ns = (raw) => L.pageParts(raw).map((p) => p.n)
 test('the amber page is one question, numbered 4; the meetings page three, each with its line in the list at the top', () => {
@@ -207,11 +268,11 @@ test('a ruling any branch holds as replaced is in no short list', () => {
   assert.ok(L.search(units.map((u) => ({ ...u }))).rulings(words).slice(0, 12).includes('D4343'))
   assert.ok(!L.search(units.map((u) => ({ ...u })), ['D4343']).rulings(words).includes('D4343'))
 })
-test('his order of work: a line that itself begins "Once" comes before lines nearer by their words', () => {
+test('his order of work: only a line that itself begins "Once", whatever lines are nearer by their words', () => {
   const line = (t, d) => ({ kind: 'page', id: 'war §Days', body: `- ${t} [${d}].` })
   const s = L.search([1, 2, 3, 4, 5].map((n) => line(`The amber line above the buttons, number ${n}, stays as it is until the step is built`, 'D1')).concat(line('Once the batch is live, build the day window first', 'D2'), line('The amber line is amber', 'D3')))
   const out = L.orderLines(s, ['D1', 'D3'], 'the amber line above the buttons')
-  assert.equal(out.length, 4); assert.match(out[0], /^Once the batch is live/); assert.ok(out.every((l) => !/is amber/.test(l)))
+  assert.equal(out.length, 1); assert.match(out[0], /^Once the batch is live/)
 })
 test('the look over several questions gives each its nearest rulings in turn', () => {
   const s = { rulings: (t) => t === 'a' ? ['D1', 'D2', 'D3', 'D4'] : ['D9', 'D1', 'D8', 'D7'] }
@@ -294,6 +355,21 @@ inWorld('find 3.7: old files go when the list is read anew, new ones and what is
   for (const n of gone) assert.equal(existsSync(`${w.home}/${n}`), false, n)
   for (const n of stay) assert.equal(existsSync(`${w.home}/${n}`), true, n)
 })
+inWorld('seat 1.6: half a line left by a full disk does not swallow the next', (w) => {
+  const s = store(w); w.put(`${w.home}/looked/x.jsonl`, '{"at":1,"ki'); s.note('x', [{ kind: 'ask', h: 1, w: [] }])
+  assert.deepEqual(s.looked('x').map((l) => l.h), [1])
+})
+inWorld('seat 3.1: a reading of the branches that fails keeps the list there is; a list of no branch counts as none', async (w) => {
+  const was = readFileSync(`${w.home}/list-app.json`, 'utf8')
+  assert.equal((await go(w, 'list', '--refresh')).code, 1, 'no git here'); assert.equal(readFileSync(`${w.home}/list-app.json`, 'utf8'), was)
+  project(w); execFileSync('git', ['-C', w.app, 'update-ref', '-d', 'refs/remotes/origin/main']); assert.equal((await go(w, 'list', '--refresh')).code, 1, 'no main')
+  w.put(`${w.home}/list-app.json`, JSON.stringify({ at: w.now, branches: 0, units: [], deadRows: {} })); assert.match((await go(w, 'near', 'kettle')).out, /only this folder was searched/)
+})
+inWorld('seat 3.4: lists and locks nobody has touched for a month go too', async (w) => {
+  project(w); const t = (Date.now() - 31 * DAY) / 1000
+  for (const n of ['list-old.json', 'list-old.json.lock']) utimesSync(w.put(`${w.home}/${n}`, '{}'), t, t)
+  assert.equal((await go(w, 'list', '--refresh')).code, 0); assert.deepEqual(readdirSync(w.home).filter((n) => /old/.test(n)), [])
+})
 inWorld('every report of a helper is kept for its file, the newest first; one over fourteen days old is not', (w) => {
   const s = store(w), f = (at, n) => ({ at, agent: 'a1', ...FIND(n) })
   s.append(`finds/${SESSION}.jsonl`, [f(w.now - 20 * DAY, 9), f(w.now - 2 * DAY, 1), f(w.now - 2 * DAY, 2), f(w.now - DAY, 3), { at: w.now, agent: 'a1', state: 'NONE', line: '' }, { at: w.now, agent: 'a2', state: 'HIS TO DECIDE', line: 'x' }])
@@ -323,10 +399,10 @@ test('the two typed questions of 06:21:40 are counted; a quick one and a quoted 
 inWorld('score counts doors, lanes, typed questions and a question in a box\'s own summary, and what the gate cost', async (w) => {
   const at = new Date(w.now - MIN).toISOString()
   const says = (id, content, usage = { output_tokens: 200 }, more = {}) => ({ type: 'assistant', timestamp: at, message: { id, usage, content, ...more } })
-  const told = (text) => ({ type: 'user', timestamp: at, message: { content: [{ type: 'tool_result', content: text }] } }), hand = [{ type: 'tool_use', name: 'SubagentHandback', input: { message: 'x' } }]
+  const told = (text, id = 'h') => ({ type: 'user', timestamp: at, message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: /^ASK GATE/.test(text), content: text }] } }), hand = [{ type: 'tool_use', id: 'h', name: 'SubagentHandback', input: { message: 'x' } }]
   const lines = (p, ls) => w.put(`${w.projects}/p/${p}.jsonl`, ls.map((l) => JSON.stringify(l)).join('\n') + '\n')
   lines(SESSION, [
-    says('m0', [{ type: 'tool_use', name: 'mcp__ccd_turn__wrap_up', input: { ask: 'Blue?', recap: 'It is built. Shall I also build the wide one?' } }]), told('ASK GATE (his D4568, D4573): stopped once'),
+    told('ASK GATE (his D4568, D4573): stopped once', 'a file it read'), says('m0', [{ type: 'tool_use', id: 'b', name: 'mcp__ccd_turn__wrap_up', input: { ask: 'Blue?', recap: 'It is built. Shall I also build the wide one?' } }]), told('ASK GATE (his D4568, D4573): stopped once', 'b'),
     says('m1', [{ type: 'tool_use', name: 'mcp__ccd_turn__wrap_up', input: { ask: 'Blue?' } }]), told('shown'),
     says('m2', [{ type: 'text', text: fixture('closing-0621.md') }], { output_tokens: 200 }, { stop_reason: 'end_turn' })])
   // a helper sent on again after its report has not been refused; one whose report the gate refused has

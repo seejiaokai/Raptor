@@ -181,6 +181,7 @@ inWorld('a helper\'s line that waits for him stands in the look, with what to do
 inWorld('a question of a few small words is told apart by the box\'s summary, and always goes through the second time', async (w, g) => {
   const one = { ask: 'Build it as drawn?', recap: 'The amber line of the drag window is drawn above the buttons.' }
   refused(await g.box(one)); passes(await g.box(one))
+  w.now += 90 * MIN   // for an hour its own words are enough, so that a summary may be rewritten
   refused(await g.box({ ask: 'Build it as drawn?', recap: 'The meeting shared by both squadrons is drawn on each schedule.' }))
   for (const ask of ['So?', 'Is it ok?']) { refused(await g.box({ ask })); passes(await g.box({ ask })) }
 })
@@ -200,7 +201,8 @@ inWorld('the meetings page is refused once with the rulings on a man who moves; 
   const why = refused(await g.put(page), /"question 1\. a shared meeting/i); assert.match(why, /^ {2}D(?:2243|2098|2149|2265) /m)
   passes(await g.put(page)); assert.equal(lane(w), 'looked')
   passes(await g.box(boxes['07:39'])); assert.equal(lane(w), 'pointer')
-  refused(await g.box(boxes['07:28'])); refused(await g.box(boxes['07:49']))
+  passes(await g.box(boxes['06:54'])); w.now += 25 * 60 * MIN   // its look is a day old
+  refused(await g.box(boxes['07:28'])); refused(await g.box(boxes['07:49'])); refused(await g.put(page))
   passes(await g.put(page.replace('read right?</h2>', 'read well?</h2>')))
   const more = refused(await g.put(page.replace('<p>Reply with', '<h2>Question 4 · May a guest see the bell and its list of news?</h2><p>Decide: may he?</p><p>Reply with')))
   assert.match(more, /question 4/i); assert.doesNotMatch(more, /question 1\. a shared/i)
@@ -225,6 +227,31 @@ inWorld('the other doors: a page as words, a file sent, a second page of a set, 
   assert.equal(await g('Bash', { command: 'ls' }), null)
 })
 inWorld('a file named from the chat\'s own folder is read there', async (w, g) => { w.put(`${w.dir}/q.md`, 'Shall it be blue?\n\nRecommended: yes.'); refused(await g('SendUserFile', { files: ['../q.md'] })) })
+
+/* ---------- the second read of the code (25 Dec 26, chat 597): seat and number ---------- */
+inWorld('seat 1.3 and 3.2: an old list says its age in the look, and any call, a helper\'s start too, has it read anew behind it', async (w, g) => {
+  let started = 0
+  w.where.refresh = () => { started++ }
+  assert.doesNotMatch(refused(await g.box(boxes['05:06'])), /read \d+ minutes ago/)
+  w.now += 40 * MIN
+  await answer({ hook_event_name: 'SubagentStart', session_id: SESSION, cwd: w.app }, w.where); assert.equal(started, 1)
+  await g.box(boxes['06:45']); assert.equal(started, 2)
+  assert.match(refused(await g.box(boxes['07:49'])), /194 branches, read 41 minutes ago/)
+})
+inWorld('seat 2.3: several questions in one call never go through on one look', async (w, g) => {
+  const ask = (...qs) => g('AskUserQuestion', { questions: qs.map((question) => ({ question, options: [] })) }), q = (v) => `May 142's admin ${v} 149's leave on the Leave War?`
+  refused(await ask(q('see'))); const why = refused(await ask(q('change'), q('delete'))); assert.match(why, /delete/)
+})
+inWorld('seat 2.4: a drawing order is known by its title too', async (w, g) => {
+  const order = (description, about) => g('Agent', { description, prompt: `Your order is below. ${about}` })
+  for (const [d, about] of [["Draw the morning's questions page", 'The bell on a phone, its count and where it sits.'], ['Make the owner\'s morning page', 'Leave War rows, a guest and their colours.'], ['Pictures and draft question card', 'Duty desks at night, the amber line, who signs.']]) refused(await order(d, about), /This orders a drawing/)
+  for (const d of ['Review the questions page', 'Walk the drawing screen', 'Fix the bell']) { w.now += MIN; passes(await order(d, 'Sims on a weekend and the brief printed there.')) }
+})
+inWorld('seat 2.10 and 3.3: a file\'s caption that asks is stopped once; a page that cannot be read is logged open', async (w, g) => {
+  const send = (caption) => g('SendUserFile', { files: [w.put(`${w.dir}/p.png`, 'x')], caption })
+  refused(await send('Which of these two bells do you want on the phone?')); passes(await send('Which of these two bells do you want on the phone?')); passes(await send('The bell on a phone.'))
+  passes(await g('SendUserFile', { files: [`${w.dir}/gone.html`] })); assert.equal(lane(w), 'open')
+})
 
 /* ---------- when it fails it lets the call through ---------- */
 inWorld('an error inside lets the call through and is logged open; no list of rulings, and it searches this folder', async (w, g) => {

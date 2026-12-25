@@ -60,7 +60,15 @@ export function store({ home, now, dry }) {
       for (let i = 0; ; i++) { try { renameSync(t, p); return } catch (e) { if (i >= 20 || !/^(?:EPERM|EACCES|EBUSY)$/.test(e.code)) throw e; nap(50) } }
     } catch (e) { rmSync(t, { force: true }); throw e }
   }
-  const append = (name, lines) => { if (!dry && lines.length) { mkdirSync(dirname(`${home}/${name}`), { recursive: true }); appendFileSync(`${home}/${name}`, lines.map((l) => JSON.stringify(l) + '\n').join('')) } }
+  const append = (name, lines) => {
+    if (dry || !lines.length) return
+    const p = `${home}/${name}`
+    mkdirSync(dirname(p), { recursive: true })
+    // half a line left by a full disk must not swallow this one
+    let cut = false
+    try { const f = openSync(p, 'r'); try { const at = statSync(p).size - 1, b = Buffer.alloc(1); cut = at >= 0 && readSync(f, b, 0, 1, at) === 1 && b[0] !== 10 } finally { closeSync(f) } } catch { /* a new file */ }
+    appendFileSync(p, (cut ? '\n' : '') + lines.map((l) => JSON.stringify(l) + '\n').join(''))
+  }
   const lines = (name) => { const t = readText(`${home}/${name}`); return t ? t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }) : [] }
   const names = (dir) => { try { return readdirSync(`${home}/${dir}`) } catch { return [] } }
   return {
@@ -91,7 +99,7 @@ export function store({ home, now, dry }) {
 function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`) } catch { /* another chat was quicker */ } }
   for (const d of ['looked', 'finds', 'handback']) gone(`${home}/${d}`, /\.(?:jsonl?|tmp)$/, 30)
-  gone(home, /^log-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
+  gone(home, /^list-.*\.(?:json|lock)$/, 30); gone(home, /^log-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
 }
 
 /* ---------- the chats' logs ---------- */
@@ -159,7 +167,8 @@ const archived = (u, deadRows) => {
   const x = saying(u.body)
   return (deadRows[u.id] ?? []).some((row) => { const y = saying(row); return !x || !y || x.includes(y.slice(0, 40)) || y.includes(x.slice(0, 40)) })
 }
-const batch = (root, asks, format) => spawnSync('git', ['-C', root, 'cat-file', format], { input: asks.join('\n') + '\n', maxBuffer: 1 << 30, windowsHide: true }).stdout
+// a reading that fails or is cut off halfway throws: the list there is stays, never half a one or an empty one over it
+const batch = (root, asks, format) => { const r = spawnSync('git', ['-C', root, 'cat-file', format], { input: asks.join('\n') + '\n', maxBuffer: 1 << 30, windowsHide: true }); if (r.error || r.status !== 0) throw r.error ?? new Error('git could not read the branches'); return r.stdout }
 /** Many objects at once, read as they come back: name → its bytes. In shares, or 500 MB would stand in memory together. */
 function* blobs(root, ids, size) {
   for (let i = 0; i < ids.length;) {
@@ -174,7 +183,8 @@ function* blobs(root, ids, size) {
  *  archived since (25 Dec 26). As this PC knows them: every chat here shares one copy of the branches, so each chat's push and
  *  fetch brings it up to date, and a fetch of the gate's own, cut off halfway, could stop everybody's. */
 export function buildList({ root, now }) {
-  const refsOf = (...more) => { try { return git(root, ['for-each-ref', '--format=%(objectname) %(committerdate:unix) %(refname)', ...more]).trim().split('\n') } catch { return [] } }
+  const refsOf = (...more) => git(root, ['for-each-ref', '--format=%(objectname) %(committerdate:unix) %(refname)', ...more]).trim().split('\n').filter(Boolean)
+  if (!refsOf('refs/remotes/origin/main').length) throw new Error('no origin/main here: the list of rulings stays as it is')
   const refs = [...refsOf('refs/remotes/origin/main'), ...refsOf('--no-merged=refs/remotes/origin/main', 'refs/remotes/origin')].filter((r) => r && !/\/(?:HEAD|gh-pages)$/.test(r)).map((r) => { const [sha, at] = r.split(' '); return { sha, at: at * 1000 } })
   const asks = refs.flatMap((r) => WANT.map((p) => ({ p, at: r.at, q: `${r.sha}:${p}` })))
   const size = new Map(), files = new Map(), trees = new Map()
@@ -199,7 +209,7 @@ export const listName = (root) => `list-${repoName(root)}.json`
 /** The rulings ready to be searched: every branch's by the list, with this folder's own files as they stand. Never built here:
  *  with no list, this folder only. */
 export function rulings({ s, root, now }) {
-  const saved = s.read(listName(root)), own = ownFiles(root), mine = joinUnits(own)
+  const list = s.read(listName(root)), saved = list?.branches ? list : null, own = ownFiles(root), mine = joinUnits(own)
   const keys = new Set(mine.units.map(keyOf)), done = new Set(own.filter((f) => f.path === WANT[4]).flatMap((f) => cutFile(f.path, f.text)).map((u) => u.id))
   // a page line of another branch counts for the search; a section shown or ranked is this folder's page
   const pages = new Set(mine.units.filter((u) => u.kind === 'page').map((u) => u.id.split(' §')[0]))
@@ -211,13 +221,14 @@ export function rulings({ s, root, now }) {
   const about = saved ? `The list of rulings: ${saved.branches} branches, read ${Math.max(0, Math.round((now - saved.at) / 60e3))} minutes ago.` : 'There is no list of every branch yet: only this folder was searched.'
   return { ...search(units, Object.keys(deadRows).filter((id) => !live.has(id))), deadRows, own, about, saved }
 }
-/** Starts the list anew behind this call when it is over ten minutes old. The guard never waits for it. */
-export function refreshBehind(s, root, now, how) {
+/** Starts the list anew behind this call when it is over `stale` old: ten minutes at a look, thirty at any other call, so that the
+ *  first look of a morning does not stand on last evening's rulings. The guard never waits for it. */
+export function refreshBehind(s, root, now, how, stale = STALE) {
   if (how === false) return
   // its age stands at the head of the file: 15 MB need not be read to learn it
   let at = 0
   try { const f = openSync(`${s.home}/${listName(root)}`, 'r'), b = Buffer.alloc(40); readSync(f, b, 0, 40, 0); closeSync(f); at = +(/"at":(\d+)/.exec(b.toString())?.[1] ?? 0) } catch { /* none yet */ }
-  if (now - at < STALE) return
+  if (now - at < stale) return
   if (how) return how()
   const child = spawn(process.execPath, [SCRIPT, 'list', '--refresh'], { cwd: root, detached: true, stdio: 'ignore', windowsHide: true })
   child.on('error', () => { /* the list as it is */ }); child.unref()
@@ -244,7 +255,7 @@ export function refresh(s, root, now) {
 export const rulingLine = (r, id) => `${id} ${ruleOf(r.rows(id)[0] ?? '(its row was not found)')}`
 /** `texts`: the words of each question, or of the one order. */
 export function near({ s, r, list, texts, log, session, now }) {
-  const ids = shortList(r, texts, Math.min(20, Math.max(12, 5 * texts.length))), typed = (his(log) ?? []).filter((h) => now - h.at < DAY).slice(-3)
+  const ids = shortList(r, texts, Math.min(36, Math.max(12, 3 * texts.length))), typed = (his(log) ?? []).filter((h) => now - h.at < DAY).slice(-3)
   const helpers = s.finds(session, now - DAY / 2).filter((f) => f.state === 'HIS TO DECIDE' || marked(f)).slice(-4)
-  return { rulings: ids.map((id) => rulingLine(r, id)), order: orderLines(r, ids, texts.join(' ')), helpers: helpers.map((f) => (f.state === 'HIS TO DECIDE' ? 'HIS TO DECIDE: ' : '') + f.line), his: typed.map((h) => cut(h.text)), list, note: r.saved ? '' : r.about }
+  return { rulings: ids.map((id) => rulingLine(r, id)), order: orderLines(r, ids, texts.join(' ')), helpers: helpers.map((f) => (f.state === 'HIS TO DECIDE' ? 'HIS TO DECIDE: ' : '') + f.line), his: typed.map((h) => cut(h.text)), list, note: r.saved && now - r.saved.at <= STALE ? '' : r.about }
 }
