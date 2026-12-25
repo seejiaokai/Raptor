@@ -25,59 +25,55 @@ const DATA = /data:[a-z]+\/[\w.+-]+;base64,[A-Za-z0-9+/=]+/gi
  *  `tags`: a piece of a page, whatever tag it opens with. */
 const toLines = (raw, tags = false) => {
   const t = String(raw ?? '').replace(DATA, '')
-  return (tags || isPage(t) ? decode(t.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<h[1-6]\b[^>]*>/gi, '\n' + HEADING).replace(BLOCK, '\n').replace(/(\d)(?:<\/[^>]*>)(?:<[^>]*>)*(?=\p{L})/gu, '$1 ').replace(/([.?!:])(?:<[^>]*>)+(?=[\p{L}\p{N}"“])/gu, '$1 ').replace(/<[^>]*>/g, '')) : t.replace(/^#{1,6}\s+/gm, HEADING)).split(/\r?\n/)
+  return (tags || isPage(t) ? decode(t.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(BLOCK, '\n').replace(/(\d)(?:<\/[^>]*>)(?:<[^>]*>)*(?=\p{L})/gu, '$1 ').replace(/([.?!:])(?:<[^>]*>)+(?=[\p{L}\p{N}"“])/gu, '$1 ').replace(/<[^>]*>/g, '')) : t).split(/\r?\n/)
 }
-const HEADING = '\u0001'   // stands before a heading's words, and goes with everything but pageParts
 const plainLine = (l) => l.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[*_#|`]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
-const plainLines = (raw, tags, heads = false) => toLines(raw, tags).map((l) => plainLine(heads ? l : l.replaceAll(HEADING, ''))).filter((l) => l && l !== HEADING)
+const plainLines = (raw, tags) => toLines(raw, tags).map(plainLine).filter(Boolean)
 export const plain = (raw) => plainLines(raw).join(' ')
+/* ---------- a sentence that asks: the one thing every door reads ---------- */
+// a "?" inside quotation marks ends no sentence and asks nothing: "REMOVE?" is the app's own word
+const MASKED = { '?': '\u0002', '.': '\u0003', '!': '\u0004' }, UNMASK = { '\u0002': '?', '\u0003': '.', '\u0004': '!' }
+const mask = (l) => l.replace(/"[^"\n]{1,80}"/g, (m) => m.replace(/[?.!]/g, (c) => MASKED[c]))
+const unmask = (x) => x.replace(/[\u0002-\u0004]/g, (c) => UNMASK[c])
 /** Its sentences, a line's end ending one too. */
-const sentencesOf = (lines) => lines.flatMap((l) => l.split(/(?<=[.?!]["')\]]*)\s+/)).filter(Boolean)
+const sentencesOf = (lines) => lines.flatMap((l) => mask(l).split(/(?<=[.?!]["')\]]*)\s+/)).filter(Boolean)
 const QUESTION = /\?["')\]]*$/
+// "say if you'd change it", "or tell me which": he is asked with no "?"
+const SAY = /(?:^|[,:;]\s|\b(?:or|so|then|please)\s)(?:say|tell me)\b[^.?!]{0,40}?\b(?:if|whether|which|what|so)\b|\blet me know\b/
+const asks = (x) => QUESTION.test(x) || SAY.test(x)
+/** What a sentence is known by: itself, word for word, its marks off. `short`: fewer than five content words. */
+const known = (x) => { const k = x.replace(/[^a-z0-9]+/g, ' ').trim(); return { k, short: new Set(wordsOf(k)).size < 5 } }
+/** The questions in these plain lines, each once: { ask, key, short, line, text }. A question is a sentence that asks. `line`: the one it
+ *  stands on; `text`: from there to the next line that asks, 1,000 letters at most. `whole`: a box's ask or a card's question asks him whatever its marks. */
+export function questionsOf(lines, whole = false) {
+  const stream = lines.flatMap((l, i) => sentencesOf([l]).map((x) => ({ x, i }))), by = new Map()
+  const asking = stream.map((e) => asks(e.x)), lineAsks = new Set(stream.filter((e, j) => asking[j]).map((e) => e.i))
+  const add = (ask, line, text) => { const { k, short } = known(ask); if (k && (!by.has(k) || by.get(k).text.length < text.length)) by.set(k, { ask, key: k, short, line: line.slice(0, 1000), text }) }
+  stream.forEach((e, j) => {
+    if (!asking[j]) return
+    let end = e.i + 1
+    while (end < lines.length && !lineAsks.has(end)) end++
+    add(unmask(e.x), lines[e.i], lines.slice(e.i, end).join(' ').slice(0, 1000))
+  })
+  if (!by.size && whole && lines.length) add(lines.join(' '), lines[0], lines.join(' '))
+  return [...by.values()]
+}
 
 /* ---------- a page and its questions ---------- */
-// "Question 4 …", "Q4 …?", "Question A: …"; a letter needs its mark, or "Question a man on duty" would be one
-const HEAD = /^(?:[-•>]\s+)?(?:question|q)\s?(?:(\d{1,3})\b|([a-z])(?=\s*(?:[.:·?)–—-]|$)))/
 const CHOICE = /\b(?:decid|decision|recommend|suggest|repl(?:y|ies)\b|pick|choos|choice|which\b|option)/
 /** Does this page put something to him? */
 export function pageAsks(raw) {
   const lines = plainLines(raw)
-  return lines.some((l) => HEAD.test(l)) || (sentencesOf(lines).some((s) => QUESTION.test(s)) && CHOICE.test(lines.join(' ')))
+  return sentencesOf(lines).some(asks) && CHOICE.test(lines.join(' '))
 }
-/** One question: known by `keys`, looked up by each of `search`. A long question's whole words drown it: its own line, and its
- *  first 1,000 letters, ranked best on the two pages of 25 Dec 26 (the whole of the amber one did not show D4271). */
-const part = (n, ask, text) => ({ n, ask, text, keys: [keyOfWords(text)], search: [ask, text.slice(0, 1000)] })
-const LABEL = /^\(?([a-z]?\d{1,2})(?:[).:·–—-]+\s*|\s+)(?=\S)/
-/** A page's parts. "Question n" where the page has such lines; else every heading that is numbered ("1", "B7") or asks, and every
- *  numbered line that asks, each with what stands under it; else each line that asks, with the one before and the one after. All
- *  lines of one number are one part, the one in a list at the top too. Eight questions read as one had only the first looked up. */
-export function pageParts(raw) {
-  const lines = plainLines(raw, false, true), by = new Map(), above = [], own = (l) => l.replace(HEADING, '').trim()
-  const asked = (ls) => sentencesOf(ls).filter((x) => QUESTION.test(x)), named = lines.some((l) => HEAD.test(own(l)))
-  const starts = (l) => {
-    const t = own(l), m = HEAD.exec(t)
-    if (named) return m && (m[1] ?? m[2])
-    const label = LABEL.exec(t)?.[1], asks = asked([t]).length > 0
-    return l.startsWith(HEADING) ? label ?? (asks ? '?' + t : null) : label && asks ? label : null
-  }
-  let at = null
-  for (const l of lines) {
-    at = starts(l) ?? (l.startsWith(HEADING) && !named && /^\?/.test(at ?? '') ? null : at)
-    if (at === null) above.push(own(l)); else if (by.has(at)) by.get(at).push(own(l)); else by.set(at, [own(l)])
-  }
-  const parts = [...by].filter(([, ls]) => named || asked(ls).length).map(([n, ls]) => part(n.startsWith('?') ? null : n, ls[0], ls.join(' ')))
-  if (!parts.length) {
-    const all = lines.map(own), out = all.flatMap((l, i) => asked([l]).length ? [part(null, asked([l])[0], [all[i - 1], l, all[i + 1]].filter(Boolean).join(' '))] : [])
-    return out.length ? out : [part(null, all[0] ?? '', all.join(' '))]
-  }
-  const first = asked(above)
-  return [...(first.length ? [part(null, first[0], first.join(' '))] : []), ...parts]
-}
-/** What an edit's new words ask: one part, or none. A piece may open with any tag, or close one it never opened. */
-export function editParts(raw) {
-  const lines = plainLines(raw, true), asks = lines.filter((l) => HEAD.test(l) || sentencesOf([l]).some((s) => QUESTION.test(s)))
-  return asks.length ? [part(null, asks[0], lines.join(' '))] : []
-}
+const mark = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h }
+/** One part of a call: `h`, all its words in one mark; `keys`, its questions; looked up by each of `search`: the line it stands on,
+ *  which says what "build it as drawn?" is about, and the words under it. "Say which part." is named to the chat and looks nothing up. */
+const part = (q) => ({ ask: q.ask, text: q.text, h: mark(q.text), keys: [{ k: q.key, short: q.short }], search: q.short && !QUESTION.test(q.ask) ? [] : [q.line, q.text] })
+/** A page's questions: every sentence of it that asks, however the page numbers them. */
+export const pageParts = (raw, tags = false) => questionsOf(plainLines(raw, tags)).map(part)
+/** What an edit's new words, or a caption, ask. A piece may open with any tag, or close one it never opened. */
+export const editParts = (raw) => pageParts(raw, true)
 
 /* ---------- the questions that need no look ---------- */
 const OPENER = '(?:shall i |shall we |may i |can i |do you want me to |is it ok(?:ay)? to |ok(?:ay)? to |ready to )?'
@@ -89,12 +85,10 @@ const QUICK = [
   new RegExp(`^(?:can you )?${OPENER}(?:close|archive|hand off|hand over)\\b(?!.*\\b(?:or|build|keep|add)\\b)(?=.*\\b(?:chat|hand off)\\b).*\\?$`),
   new RegExp(`^(?:have|did) you (?:${DID})\\b${RIDER}.*\\?$`),
   new RegExp(`^are you (?:done|finished) with\\b${RIDER}.*\\?$`),
-  new RegExp(`^(?:has|have) your\\b${RIDER}.*\\?$`),
-  new RegExp(`^(?:is|are) (?:the|your|both|all)\\b${RIDER}.*\\b(?:closed|reset|restarted|installed|signed in|switched (?:on|off))\\?$`),
   /^low or medium\?$/,
 ]
-// a button that does nothing: he says yes, or not now
-const DECLINES = /^(?:yes|no|not|wait|hold|later|stay|keep|leave it|done|ok)\b/i
+// a button that does nothing: he says yes, or not now, in three words at most ("Keep the old amber line" is a choice)
+const DECLINES = { test: (b) => /^(?:yes|no|not|wait|hold|later|stay|keep|leave it|done|ok)\b/i.test(b) && String(b).trim().split(/\s+/).length <= 3 }
 /** Merge live, hand over, what he has done or seen: he alone knows, or it is his go. Every sentence that asks is such a one,
  *  and neither another sentence nor the buttons offer him a choice. */
 export function quick(ask, buttons = []) {
@@ -104,50 +98,46 @@ export function quick(ask, buttons = []) {
     (/^low or medium\?$/.test(qs[0]) || buttons.filter((b) => !DECLINES.test(b)).length < 2)
 }
 const ANSWER = /\b(\d{1,2})[a-z]\b/g
-const LINKING = /^(?:take|go|going|ok|okay|yes|please|all|both|the|your|my|answers?|questions?|as|recommended|and|or|with|to|on|for|one|two|three|four|five|six|page|\d{1,2})$/
-/** Only a pointer at a page's own answers ("Take 1A, 2A and 3A?"): `up`, the question numbers of the pages that went up here.
- *  One word more, and something else may be asked along with them. */
+const LINKING = /^(?:take|go|going|with|ok|okay|yes|please|all|both|the|your|my|answers?|questions?|as|recommended|recommendations?|and|or|to|on|for|of|page|what|are|is|how|do|you|want|i|shall|we|only|now|but|rest|fine|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})$/
+const linking = (t) => plain(t).replace(ANSWER, ' ').split(/[^a-z0-9]+/).filter(Boolean).every((w) => LINKING.test(w))
+/** Only a pointer at a page's own answers ("Take 1A, 2A and 3A?"): the ask and every button hold answers and linking words alone, a
+ *  button may also decline, and a page that asks went up in this chat (`up`). One word more, and something else may be asked. */
 export function pointer(ask, up, buttons = []) {
-  const t = plain(ask), ns = [...t.matchAll(ANSWER)].map((m) => m[1])
-  // "What are your answers?", the answers on its buttons
-  if (!ns.length) { const acts = buttons.filter((b) => !DECLINES.test(b)); return acts.length > 0 && acts.every((b) => pointer(b, up)) }
-  return ns.length > 0 && t.split(' ').length <= 14 && ns.every((n) => up.has(n)) && t.replace(ANSWER, ' ').split(/[^a-z0-9]+/).filter(Boolean).every((w) => LINKING.test(w))
+  const t = plain(ask)
+  return !!up && t.split(' ').length <= 14 && linking(t) && buttons.every((b) => linking(b) || DECLINES.test(b)) && [t, ...buttons.map((b) => plain(b))].some((x) => /\b\d{1,2}[a-z]\b/.test(x))
 }
 
 /* ---------- what a call would put to him ---------- */
-/** A box's question with its buttons, one part, looked up by its words and by those of the box's own summary with them. One of a
- *  few small words ("Build it as drawn?") says nothing by itself: it is known by the summary too, and by its own words for an
- *  hour alone, long enough to be sent again with the summary rewritten. */
+const keysOf = (lines) => questionsOf(lines, true).map((q) => ({ k: q.key, short: q.short }))
+/** A box's question with its buttons, one part: known by the sentences of its ask that ask, looked up by its words and by those of
+ *  the box's own summary with them. */
 export function boxParts(input) {
   if (!String(input?.ask ?? '').trim()) return []
-  const buttons = (input.actions ?? []).map((a) => String(a?.label ?? '')), text = plain([input.ask, ...buttons].join('\n')), all = `${text} ${plain(input.recap ?? '')}`.trim(), key = keyOfWords(text)
-  return [{ n: null, ask: input.ask, buttons, text, keys: key.w.length < 5 ? [{ ...key, short: true }, keyOfWords(all)] : [key], search: [text, all] }]
+  const buttons = (input.actions ?? []).map((a) => String(a?.label ?? '')), text = plain([input.ask, ...buttons].join('\n')), all = `${text} ${plain(input.recap ?? '')}`.trim()
+  return [{ ask: input.ask, buttons, text, h: mark(all), keys: keysOf(plainLines(input.ask)), search: [text, all] }]
 }
-export const cardParts = (input) => (input?.questions ?? []).map((q) => part(null, String(q?.question ?? ''), plain([q?.question ?? '', ...(q?.options ?? []).flatMap((o) => [o?.label ?? '', o?.description ?? ''])].join('\n'))))
+export const cardParts = (input) => (input?.questions ?? []).map((q) => {
+  const ask = String(q?.question ?? ''), text = plain([ask, ...(q?.options ?? []).flatMap((o) => [o?.label ?? '', o?.description ?? ''])].join('\n'))
+  return { ask, text, h: mark(text), keys: keysOf(plainLines(ask)), search: [ask, text.slice(0, 1000)] }
+})
 
 /* ---------- "the same one": what was shown the look once is not stopped again ---------- */
-/** What a question or an order is known by: its content words, and all its words in one mark for one that has none. */
-export function keyOfWords(text) {
-  const t = plain(text)
-  let h = 5381
-  for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0
-  // "kept for 30 days" and "5 days", "should" and "should not" are not the same question
-  return { h, w: [...new Set([...wordsOf(t), ...(t.match(/\b(?:not|no|never|\d{1,2})\b/g) ?? [])])].slice(0, 400) }
+/** An order to draw, one part: known by its title, word for word (a message's or an untitled one's first line), so that its file may
+ *  take in the rulings it is shown; looked up by its title and its words. */
+export function orderPart(prompt, file, title = '') {
+  const text = `${title} ${orderWords(prompt, file)}`.trim(), k = known(plain(title || String(prompt).trim().split('\n')[0])).k
+  return { text, h: mark(plain(text)), keys: k ? [{ k }] : [] }
 }
-/** Does this go through, having been shown the look in the last day? `keys`: what it is known by. `lines`: { at, kind, h, w } a look (`look`,
- *  the first key of the same one), with `from` a sending that went through on one. The very same words always do, or nothing would
- *  ever let them through, and so do words that share nine in ten (a long page with a word mended). Otherwise a look lets one mended
- *  sending through: one that keeps six in ten of the words that were shown and adds 25 at most, room for the ruling the look asks
- *  to be named, not for a page of others. The next one like it is another question ("see 149's leave", "change 149's leave") with
- *  other rulings near it. Gives { from, known } or null. */
-export function goes(keys, lines, kind, now) {
-  const ks = [keys].flat(), day = lines.filter((l) => l.kind === kind && now - l.at <= DAY), id = (l) => l.look ?? l.h
-  const both = (l, k) => { const was = new Set(l.w); return k.w.filter((x) => was.has(x)).length }
-  const is = (l, k) => !(l.short && k.short && now - l.at > HOUR) && (l.h === k.h || (both(l, k) > 0 && both(l, k) / (l.w.length + k.w.length - both(l, k)) >= 0.9))
-  const same = day.find((l) => ks.some((k) => is(l, k)))
-  if (same) return { from: same.from ?? id(same), known: same.from !== undefined }
-  const look = day.find((l) => l.from === undefined && l.w.length > 0 && ks.some((k) => both(l, k) / l.w.length >= 0.6 && k.w.length - both(l, k) <= 25) && !day.some((x) => x.from === id(l) && x.at >= l.at))
-  return look ? { from: id(look), known: false } : null
+/** Does this go through, having been shown the look? `lines`: what this chat was shown, { at, kind, h, keys: [{ k, short }] }. The very
+ *  same words do for a day. Otherwise a question does when every sentence of it that asks was shown: within the day, or within the
+ *  hour for a `short` one ("Build it as drawn?"), counted from the look. Nothing is compared by likeness, where an honest mend and
+ *  another question overlap ("see 149's leave", "change 149's leave"): so nothing is spent, and what stands beside a question is
+ *  free, the rulings the look asks to be named above all. */
+export function goes(part, lines, kind, now) {
+  const day = lines.filter((l) => l.kind === kind && now - l.at <= DAY)
+  if (day.some((l) => l.h === part.h)) return true
+  const shown = new Set(day.flatMap((l) => (l.keys ?? []).filter((k) => !k.short || now - l.at <= HOUR).map((k) => k.k)))
+  return part.keys.length > 0 && part.keys.every((k) => shown.has(k.k))
 }
 
 /* ---------- the form on a helper's report ---------- */
@@ -163,13 +153,26 @@ export const SHAPES = [
   'FIND <n> or <n>-<m> | NOT THE APP | <the test, script or document it is in>',
   'HIS TO DECIDE: <one line>        (optional: something that is his to decide and that nobody has asked him)',
 ]
-/** One `FIND` line: { n, state, name, rulings, problem }. */
+const LABEL = '[A-Za-z]{0,2}-?\\d+(?:\\.\\d+)*[A-Za-z]?'
+// a line that is about a find: "FIND 3", "FIND A1", "FIND 4-5", whatever follows
+const ABOUT = new RegExp(`^FIND\\s+(${LABEL})(?:\\s*[-–]\\s*(${LABEL}))?(?![\\w-])\\s*(.*)$`)
+/** A find's name made plain: "F-3", "f3" and "3" are one name, "A1" and "B1" two. */
+const label = (x) => String(x).toUpperCase().replace(/-/g, '').replace(/^F(?=\d)/, '')
+const nameOf = (m) => label(m[1]) + (m[2] ? '-' + label(m[2]) : '')
+/** Every name a stored `n` stands for: "4-5" is 4 and 5, "A1-A3" three; a range that cannot be counted is its two ends. */
+export function labelsOf(n) {
+  const [a, b] = String(n).split('-'), pa = /^([A-Z]*)(\d+)$/.exec(a), pb = /^([A-Z]*)(\d+)$/.exec(b ?? '')
+  if (!b) return [a]
+  if (!pa || !pb || pa[1] !== pb[1] || +pb[2] < +pa[2] || +pb[2] - +pa[2] > 100) return [a, b]
+  return Array.from({ length: +pb[2] - +pa[2] + 1 }, (_, i) => pa[1] + (+pa[2] + i))
+}
+/** One `FIND` line that holds a "|": { n, state, name, rulings, problem }. */
 function findLine(l, list) {
-  const m = /^FIND\s+([A-Z]{0,2}-?\d+)(?:\s*[-–]\s*([A-Z]{0,2}\d+))?\s*(?:\|\s*(.*))?$/i.exec(l)
-  const f = { n: /^FIND\s+[A-Z]{0,2}-?(\d+)/i.exec(l)?.[1] ?? '?', state: '', name: '', rulings: [], line: l }
+  const m = ABOUT.exec(l)
+  const f = { n: nameOf(m), state: '', name: '', rulings: [], line: l }
   const wrong = (why) => ({ ...f, state: 'UNSORTED', problem: `"${cut(l, 90)}": ${why}` })
-  if (!m || m[3] === undefined) return wrong('it is not in one of the four shapes')
-  const fields = m[3].split(/\s*\|\s*/), own = /^NOT TODAY\b/.test(fields[0]) ? 1 : 2
+  if (!m[3].startsWith('|')) return wrong('it is not in one of the four shapes')
+  const fields = m[3].slice(1).trim().split(/\s*\|\s*/), own = /^NOT TODAY\b/.test(fields[0]) ? 1 : 2
   // what follows a line's own fields is about rulings: one that cannot be read there is said, or its mark would be lost in silence
   for (const extra of fields.splice(own).filter(Boolean)) {
     const s = SAYS.exec(extra), t = s ? null : TURNED.exec(extra)
@@ -194,16 +197,23 @@ function findLine(l, list) {
   if (state === 'NO PRESSES KNOWN' || state === 'NOT THE APP') return rest ? { ...f, state } : wrong('say after the second "|" what was tried, or where it is')
   return wrong('it is not in one of the four shapes')
 }
-/** A report read by its shape alone: { problems, finds, decide }. */
+/** A report read by its shape alone: { problems, finds, decide }. A line about a find that holds a "|" is a line of the form, right
+ *  or wrong. One that holds none is a sentence: no fault where a line of the form covers its name, by itself or in its range, and
+ *  an unsorted find of its own where none does, said once. */
 export function readReport(message, list) {
-  const lines = String(message ?? '').split(/\r?\n/).map(bare)
-  const finds = lines.filter((l) => /^FIND\s+[A-Z]{0,2}-?\d/.test(l)).map((l) => findLine(l, list))
-  const decide = lines.map((l) => /^HIS TO DECIDE:\s*(.+)$/.exec(l)?.[1]).filter((x) => x && !/^none\b/i.test(x))
-  // "FIND 1: all four roads need …" beside FIND 1's right line is a sentence about it, not a line gone wrong
-  const right = new Set(finds.filter((f) => !f.problem).map((f) => f.n)), kept = finds.filter((f) => !f.problem || f.line.includes('|') || !right.has(f.n))
-  const problems = kept.filter((f) => f.problem).map((f) => f.problem)
-  if (!kept.length && !lines.some((l) => /^FINDS:\s*none\b/i.test(l))) problems.push('It has neither "FINDS: none" nor a "FIND" line.')
-  return { problems, finds: kept.map(({ problem, ...f }) => f), decide }
+  const lines = String(message ?? '').split(/\r?\n/).map(bare), about = lines.flatMap((l) => { const m = ABOUT.exec(l); return m ? [{ l, m }] : [] })
+  const formed = about.filter((x) => x.l.includes('|')).map((x) => findLine(x.l, list)), held = new Set(formed.flatMap((f) => labelsOf(f.n)))
+  const loose = []
+  for (const { l, m } of about.filter((x) => !x.l.includes('|'))) {
+    const n = nameOf(m), miss = labelsOf(n).filter((x) => !held.has(x))
+    if (!miss.length) continue
+    for (const x of miss) held.add(x)
+    loose.push({ n, state: 'UNSORTED', name: '', rulings: [], line: l, problem: `"${cut(l, 90)}": FIND ${miss.join(', ')} has no line in one of the four shapes` })
+  }
+  const finds = [...formed, ...loose], decide = lines.map((l) => /^HIS TO DECIDE:\s*(.+)$/.exec(l)?.[1]).filter((x) => x && !/^none\b/i.test(x))
+  const problems = finds.filter((f) => f.problem).map((f) => f.problem)
+  if (!finds.length && !lines.some((l) => /^FINDS:\s*none\b/i.test(l))) problems.push('It has neither "FINDS: none" nor a "FIND" line.')
+  return { problems, finds: finds.map(({ problem, ...f }) => f), decide }
 }
 
 /** The last report of each helper: what it said before is not its word any more. Lines that wait for him stay. */
@@ -278,23 +288,25 @@ export function reach(prompt, read) {
   const one = take(namedFiles(prompt))
   return [...one, ...take(one.slice(0, 3).flatMap((f) => namedFiles(f.text)), one)]
 }
-const NUMBERS = /\b(f|find(?:ing)?s?\s*#?\s*)(\d+)((?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*|\s*\/\s*|\s+to\s+|\s*[-–]\s*)(?:f|find(?:ing)?\s*)?\d+)*)(?![\d\w])(?:\s+([a-z]+))?/gi
+const NAME = '[a-z]{0,2}-?\\d+(?:\\.\\d+)*[a-z]?'
+const NUMBERS = new RegExp(`\\b(f(?=\\d)|find(?:ing)?s?\\s*#?\\s*)(${NAME})((?:(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+|\\s*&\\s*|\\s*\\/\\s*|\\s+to\\s+|\\s*[-–]\\s*)(?:f(?=\\d)|find(?:ing)?\\s*)?${NAME})*)(?![\\d\\w]|\\.[a-z])(?:\\s+([a-z]+))?`, 'gi')
 const FOLLOWS = /^(?:of|in|and|is|are|was|were|by|from|at|on|with|as|only|first|yourself|too|now|again|itself|to|for|here|there|alone|before|after|then|which|that|it|the|a|nothing|not|but)$/i
-/** The find numbers a line speaks of ("F1", "FIND 1 to 3", "findings 4, 2, and 1"), or null for none, or for one that cannot be
- *  read for certain: a count ("finds 4 faults") is no number, and "all" means all. */
+/** The finds a line speaks of, by their names made plain ("F1", "FIND 1 to 3", "findings 4, 2, and 1", "FIND A1"), or null for none,
+ *  or for one that cannot be read for certain: a count ("finds 4 faults") is no name, and "all" means all. */
 function numbersIn(text) {
   const line = String(text).replace(PATHS, ' ')   // "f2.md" is no find 2
   const out = new Set()
   if (/\b(?:all|every|each|the rest|\d+ (?:faults?|finds?|findings|gaps?))\b/i.test(line)) return null
   for (const [, word, first, more, next] of String(line).matchAll(NUMBERS)) {
     if (/^finds?\b/i.test(word) && !more && next && !FOLLOWS.test(next)) return null
-    let was = +first
+    let was = label(first)
     out.add(was)
-    for (const [, link, n] of more.matchAll(/(,|and|&|\/|to|[-–])\D*?(\d+)/gi)) { if (/^(?:to|[-–])$/i.test(link)) for (let i = was; i < +n && i - was < 100; i++) out.add(i); was = +n; out.add(was) }
+    for (const [, link, n] of more.matchAll(new RegExp(`(,|and|&|\\/|to|[-–])(?:\\s|and|f(?=\\d)|find(?:ing)?)*(${NAME})`, 'gi'))) { const now = label(n); for (const x of /^(?:to|[-–])$/i.test(link) ? labelsOf(`${was}-${now}`) : [now]) out.add(x); was = now }
   }
   return out.size ? out : null
 }
-const picked = (finds, lines) => { const ns = lines.map(numbersIn); return ns.some((n) => !n) ? finds : finds.filter((f) => ns.some((n) => n.has(+f.n))) }
+const speaks = (f, n) => labelsOf(f.n).some((x) => n.has(x))
+const picked = (finds, lines) => { const ns = lines.map(numbersIn); return ns.some((n) => !n) ? finds : finds.filter((f) => ns.some((n) => speaks(f, n))) }
 const findKey = (l) => plainLine(bare(l))
 /** The marked finds an order carries on, each with where it was named: { finds: [{ from, find }], known }, `known` when it names
  *  any stored report at all. `reports`: [{ agent, at, finds }], newest first; a helper may have several. */
@@ -303,7 +315,7 @@ export function findsNamed(prompt, { to = null, reports, files }) {
   let known = false
   const add = (from, finds) => { known = true; for (const f of finds) if (marked(f) && !out.some((x) => x.find === f)) out.push({ from, find: f }) }
   // a plain message to a reader about its own report is not stopped: it names a find only by its number
-  if (to) { const r = reports.find((x) => x.agent === to), ns = numbersIn(String(prompt)); if (r && ns) add(`helper ${to.slice(0, 9)}`, r.finds.filter((f) => ns.has(+f.n))) }
+  if (to) { const r = reports.find((x) => x.agent === to), ns = numbersIn(String(prompt)); if (r && ns) add(`helper ${to.slice(0, 9)}`, r.finds.filter((f) => speaks(f, ns))) }
   for (const line of String(prompt).split(/\r?\n/)) for (const [id] of line.matchAll(/\ba(?=[0-9a-f]*\d)[0-9a-f]{7,16}\b/g)) {
     const r = reports.find((x) => x.agent.startsWith(id))   // its last one
     if (r && r.agent !== to) add(`helper ${id}`, picked(r.finds, [line]))
@@ -446,11 +458,12 @@ export function orderLines(s, ids, text) {
   return [...new Set(lines.filter(first))].sort((a, z) => near(z) - near(a)).slice(0, 4)
 }
 
-/** Each question's nearest rulings in turn, so that the first of several does not take every place. */
+/** Each search's nearest ruling first, so that no question of several goes without; then those near to most of the searches. In turn
+ *  all the way, a page of 16 searches showed two of each: D2243, third by one of them, stood 28th (the meetings page, 25 Dec 26). */
 export function shortList(s, texts, n) {
-  const lists = texts.map((t) => s.rulings(t)), out = []
-  for (let i = 0; i < n; i++) for (const l of lists) if (l[i] && !out.includes(l[i]) && out.length < n) out.push(l[i])
-  return out
+  const lists = texts.map((t) => s.rulings(t)), near = new Map()
+  for (const l of lists) l.slice(0, 60).forEach((d, i) => near.set(d, (near.get(d) ?? 0) + 1 / (3 + i)))
+  return [...new Set([...lists.flatMap((l) => l.slice(0, 1)), ...[...near].sort((a, z) => z[1] - a[1]).map(([d]) => d)])].slice(0, n)
 }
 
 /* ---------- the words a chat is given ---------- */
@@ -475,7 +488,7 @@ const r1 = (parts, near, script) => `ASK GATE (his D4568, D4573): stopped once; 
   '2. A ruling answers it, or a rule he gave for such cases: do not ask; do it and tell him in a line by which decision. The same thing in another place (another line, note, button or window) is no new case: his rule covers it.',
   '3. It is yours to decide: decide it and tell him.',
   '4. A ruling would have to be stretched to something his words do not name, and a person would see the difference: ask that, with what he ruled in plain words and both ways; low-harm ones together in one list (D2610).',
-  '5. It is his alone to decide: say beside it, in plain words, the nearest thing he ruled and why it does not settle it, and send it again.',
+  '5. It is his alone to decide: say beside it, in a sentence of its own or in the summary, in plain words, the nearest thing he ruled and why it does not settle it, and send it again.',
 ].map((l) => '  ' + l).join('\n') + `\nIn 2 and 3, something new on screen is still drawn and shown before it is built (D1625).${near.helpers.some((h) => /^HIS TO DECIDE/.test(h)) ? ' A HIS TO DECIDE line above that is bigger than your question: ask that one instead.' : ''}`
 const MEANS = 'TODAY means: people signing in one after another, in one browser, can press it in the app as the branch you read builds it. If any one road to it can be met today, write TODAY with that road. NO PRESSES KNOWN is honest: it is not told to him as a fault until its presses are known; a permission or saved-data fault is still fixed. "Ruled, not built" means his ruling already says what should happen here and the app does not do it yet: its cure is to build the ruling, never a patch.'
 const FORM = `\`FINDS: none\`, or with one line for each fault, gap or wrong behaviour you found or confirmed and did not cure:\n${SHAPES.map((s) => '  ' + s).join('\n')}\nA FIND line may end with one field more, for each ruling it names: \`| D<n>: breaks it\`, \`| D<n>: ruled, not built\`, \`| D<n>: means it so\`.`

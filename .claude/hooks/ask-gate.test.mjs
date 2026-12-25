@@ -132,11 +132,12 @@ inWorld('the amber line\'s order to draw is refused once, with the ruling that h
 })
 inWorld('find 1.9 and 2.12: words added to a looked order let it through; another drawing does not, whatever file it names', async (w, g) => {
   const guide = w.put(`${w.dir}/how-to-draw.md`, 'How a drawing is made. Keep it short.'), one = `Draw a mock-up of the amber line above the buttons of the drag window. The how-to: ${guide}`
-  refused(await g.agent(one)); passes(await g.agent(`Something new is seen, so it is drawn first. ${one}`))
-  refused(await g.agent(`Draw a mock-up of the meeting on both schedules, a new thing. The how-to: ${guide}`))
-  const p = w.put(`${w.dir}/order.md`, fixture('amber-order.md')); refused(await g.agent(start(p)))
-  w.put(p, fixture('amber-order.md') + '\n\nIt shows something new on screen, so it is drawn before it is built, with nothing to choose.\n'); passes(await g.agent(start(p)))
-  w.put(p, fixture('meetings-order.md')); refused(await g.agent(start(p)))
+  const titled = (description, prompt) => g('Agent', { description, prompt })
+  refused(await titled('Draw the amber line', one)); passes(await titled('Draw the amber line', `Something new is seen, so it is drawn first. ${one}`))
+  refused(await titled('Draw the meeting', `Draw a mock-up of the meeting on both schedules, a new thing. The how-to: ${guide}`))
+  const p = w.put(`${w.dir}/order.md`, fixture('amber-order.md')); refused(await titled('The page of question 4', start(p)))
+  w.put(p, fixture('amber-order.md') + '\n\nIt shows something new on screen, so it is drawn before it is built, with nothing to choose.\n'); passes(await titled('The page of question 4', start(p)))
+  w.put(p, fixture('meetings-order.md')); refused(await titled('The page of questions 1 to 3', start(p)))
 })
 inWorld('so is the meetings page\'s, with the rulings on a man who moves', async (w, g) => {
   const p = w.put(`${w.dir}/job/draw/order.md`, fixture('meetings-order.md'))
@@ -198,14 +199,14 @@ inWorld('a box with no question passes, and its context names the marked finds a
 inWorld('the meetings page is refused once with the rulings on a man who moves; it goes up, and the boxes that point at it pass', async (w, g) => {
   const page = fixture('meetings-page.html')
   refused(await g.box(boxes['06:54']))
-  const why = refused(await g.put(page), /"question 1\. a shared meeting/i); assert.match(why, /^ {2}D(?:2243|2098|2149|2265) /m)
+  const why = refused(await g.put(page), /"question 1 · may the button put the meeting back\?"/); assert.match(why, /^ {2}D(?:2243|2098|2149|2265) /m)
   passes(await g.put(page)); assert.equal(lane(w), 'looked')
   passes(await g.box(boxes['07:39'])); assert.equal(lane(w), 'pointer')
   passes(await g.box(boxes['06:54'])); w.now += 25 * 60 * MIN   // its look is a day old
   refused(await g.box(boxes['07:28'])); refused(await g.box(boxes['07:49'])); refused(await g.put(page))
-  passes(await g.put(page.replace('read right?</h2>', 'read well?</h2>')))
+  passes(await g.put(page.replace('by mistake', 'by accident')))
   const more = refused(await g.put(page.replace('<p>Reply with', '<h2>Question 4 · May a guest see the bell and its list of news?</h2><p>Decide: may he?</p><p>Reply with')))
-  assert.match(more, /question 4/i); assert.doesNotMatch(more, /question 1\. a shared/i)
+  assert.match(more, /question 4/i); assert.doesNotMatch(more, /question 1/i)
 })
 inWorld('the amber page is refused once with the ruling that had settled it and his order of work', async (w, g) => {
   const why = refused(await g.put(fixture('amber-page.html')))
@@ -251,6 +252,36 @@ inWorld('seat 2.10 and 3.3: a file\'s caption that asks is stopped once; a page 
   const send = (caption) => g('SendUserFile', { files: [w.put(`${w.dir}/p.png`, 'x')], caption })
   refused(await send('Which of these two bells do you want on the phone?')); passes(await send('Which of these two bells do you want on the phone?')); passes(await send('The bell on a phone.'))
   passes(await g('SendUserFile', { files: [`${w.dir}/gone.html`] })); assert.equal(lane(w), 'open')
+})
+
+/* ---------- the redesign of 25 Dec 26 (a fresh Fable's): the same question is the same sentence ---------- */
+const RULED = 'You ruled that the grey note stands above the row he pressed, in this window and for one note only, and later that a line which moves must move for a reason he can see, which says nothing of the amber line; you also ruled that no button moves under his thumb, whatever stands above it, and that the days beside it stay where they are when a note opens.'
+inWorld('the redesign, B: sent again with rulings named beside it, a question goes through whatever their length, for a day', async (w, g) => {
+  const q = 'Shall the amber line of the drag window stand above the buttons?', box = (ask, recap = 'It is drawn.') => g.box({ ask, recap, actions: [{ label: 'Above' }, { label: 'Below' }] })
+  refused(await box(q)); passes(await box(q, RULED)); passes(await box(`${RULED} ${q}`)); passes(await box(`${q} ${RULED}`))
+  w.now += 25 * 60 * MIN; refused(await box(q, RULED))
+})
+inWorld('the redesign, B: a question like it is another question: a word that turns it round, in one call or the next', async (w, g) => {
+  const box = (ask) => g.box({ ask, recap: '', actions: [] })
+  refused(await box("May a guest see 149's leave on the Leave War?")); refused(await box("May a guest not see 149's leave on the Leave War?")); passes(await box("May a guest see 149's leave on the Leave War?"))
+  refused(await box('Shall only admins of 142 see the leave of 149?')); refused(await box('Shall all admins of 142 see the leave of 149?'))
+  refused(await box('Is it red?')); refused(await box('May a guest of 149 see the red names of men on leave of 142 in the Leave War, and change them?'))
+})
+inWorld('the redesign, B: a short question is its own for an hour from the look, and word for word for a day', async (w, g) => {
+  const box = (recap) => g.box({ ask: 'Build it as drawn?', recap, actions: [{ label: 'Build it' }] }), first = 'The amber line is drawn above the buttons.'
+  refused(await box(first)); passes(await box('The amber line, drawn; you ruled nothing on it.')); w.now += 50 * MIN; passes(await box('The amber line once more.'))
+  w.now += 45 * MIN; refused(await box('The shared meetings page is drawn.')); w.now += 3 * 60 * MIN; passes(await box(first))
+})
+inWorld('the redesign, B: an order to draw is known by its title: its file may take the rulings in; another title is another drawing', async (w, g) => {
+  const p = `${w.dir}/order-7.md`, order = (description) => g('Agent', { description, prompt: `Your order is ${p}. Read it whole.` })
+  w.put(p, 'Work order: draw one questions page about the amber line.\nAbove the buttons.'); refused(await order("Draw the amber line's place"), /This orders a drawing/)
+  w.put(p, `${RULED}\nWork order: draw one questions page about the amber line.\nBelow the buttons, as ruled.`); passes(await order("Draw the amber line's place")); refused(await order('Draw the bell on a phone'), /This orders a drawing/)
+})
+inWorld('the redesign, A: a page numbered by badges, the box that points at it, and a question added to it', async (w, g) => {
+  const item = (n, t) => `<h2><span>${n}</span>${t}</h2><p>Recommended: yes</p>`, page = `<h1>Day count</h1><h2>Questions</h2>${item(1, 'Should the count skip a holiday?')}${item(2, 'Should it skip a sick day?')}${item(3, 'Who may see the count?')}`
+  const why = refused(await g.put(page)); for (const t of [/skip a holiday/, /skip a sick day/, /who may see the count/]) assert.match(why, t)
+  passes(await g.put(page)); passes(await g.box({ ask: 'Take 1A, 2A and 3A?', actions: [{ label: '1A 2A 3A' }] })); assert.equal(lane(w), 'pointer')
+  const more = refused(await g.put(page + item(4, 'Shall guests lose their bell?'))); assert.match(more, /It asks him: "4 shall guests lose their bell\?"\./)
 })
 
 /* ---------- when it fails it lets the call through ---------- */

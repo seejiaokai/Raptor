@@ -32,7 +32,7 @@ test('the form: FINDS none and each of the four shapes pass, with and without a 
 test('the form: bold, a list mark, backticks, a letter before the number, a third ";" and an END-MARK below are read', () => {
   const r = report('- **FIND F1 | TODAY | Saber ; Leave War ; presses Refuse; then Approve; then Undo**', '2. `FIND D-2 | NOT TODAY man-moved`', '', 'HIS TO DECIDE: may 142\'s admin manage it?', 'END-MARK')
   assert.deepEqual(r.problems, [])
-  assert.deepEqual(r.finds.map((f) => [f.n, f.state, f.name]), [['1', 'TODAY', ''], ['2', 'NOT TODAY', 'man-moved']])
+  assert.deepEqual(r.finds.map((f) => [f.n, f.state, f.name]), [['1', 'TODAY', ''], ['D2', 'NOT TODAY', 'man-moved']])
   assert.deepEqual(r.decide, ['may 142\'s admin manage it?'])
 })
 test('the form: a missing form, a missing field, a name not on the list, a range on TODAY and an unknown word are said', () => {
@@ -120,34 +120,19 @@ test('seat 2.9: a file called f2 names no find', () => {
   assert.deepEqual(inFile('Fix what /job/r/f2.md found'), [1, 2, 3]); assert.deepEqual(inFile('Fix F1 of /job/r/f2.md'), [1])
 })
 test('seat 2.1: a page numbers its questions by a badge, a short name or a heading; each is a part of its own', () => {
-  const asks = (html) => L.pageParts(html).map((p) => [p.n, p.ask])
-  assert.deepEqual(asks('<h1>Day count</h1><p>Pick one each.</p><h2><span>1</span>Should the count skip a holiday?</h2><p>A or B</p><h2><span>2</span>Where does it stand?</h2><p>x</p>'), [['1', '1 should the count skip a holiday?'], ['2', '2 where does it stand?']])
-  assert.deepEqual(asks('<h3>B7 The bell</h3><p>Red or blue?</p><h3>S1 The list</h3><p>Long or short?</p><p>Recommended: long</p>').map((x) => x[0]), ['b7', 's1'])
-  assert.deepEqual(asks('<h2>What is new</h2><p>All.</p><h2>Shall the bell be red?</h2><p>I suggest red.</p><h2>May a guest see it?</h2>').map((x) => x[1]), ['shall the bell be red?', 'may a guest see it?'])
-  assert.deepEqual(asks('Recommended below.\nShall it be blue?\nA line.\nAnother line.\nShall it be long?').map((x) => x[1]), ['shall it be blue?', 'shall it be long?'])
-  assert.deepEqual(ns(amber), ['4']); assert.deepEqual(ns(meetings), ['1', '2', '3'])
+  assert.deepEqual(asks('<h1>Day count</h1><p>Pick one each.</p><h2><span>1</span>Should the count skip a holiday?</h2><p>A or B</p><h2><span>2</span>Where does it stand?</h2><p>x</p>'), ['1 should the count skip a holiday?', '2 where does it stand?'])
+  assert.deepEqual(asks('<h3>B7 The bell</h3><p>Red or blue?</p><h3>S1 The list</h3><p>Long or short?</p><p>Recommended: long</p>'), ['red or blue?', 'long or short?'])
+  assert.deepEqual(asks('<h2>What is new</h2><p>All.</p><h2>Shall the bell be red?</h2><p>I suggest red.</p><h2>May a guest see it?</h2>'), ['shall the bell be red?', 'may a guest see it?'])
+  assert.deepEqual(asks('Recommended below.\nShall it be blue?\nA line.\nAnother line.\nShall it be long?'), ['shall it be blue?', 'shall it be long?'])
 })
-test('seat 2.6: what only he can tell, and a pointer that stands in the buttons, need no look', () => {
-  for (const q of ['Has your usage reset?', 'Are the two test windows closed?', 'Have your files been restarted?']) assert.equal(L.quick(q), true, q)
-  for (const q of ['Is the line right as drawn?', 'Are the two looks fine, or should one go?', 'Has your view changed on which look to keep?']) assert.equal(L.quick(q), false, q)
+test('seat 2.6: closing a chat needs no look, nor does a pointer that stands in the buttons', () => {
+  for (const q of ['Is the line right as drawn?', 'Are the two looks fine, or should one go?', 'Has your view changed on which look to keep?', 'Has your usage reset?']) assert.equal(L.quick(q), false, q)
   assert.equal(L.quick('Close this chat and hand off to a fresh one?', ['Close it', 'Keep it open']), true)
-  const up = new Set(['1', '2'])
-  assert.equal(L.pointer('What are your answers?', up, ['1A 2A', 'Not yet']), true); assert.equal(L.pointer('What are your answers?', up, ['1A 2A', 'Drop the bell']), false); assert.equal(L.pointer('What are your answers?', up, []), false)
-})
-test('seat 1.2 and 2.6: a short question goes through again by its own words, whatever its box\'s summary says then', () => {
-  const lines = [], part = (ask, recap) => L.boxParts({ ask, recap, actions: [{ label: 'Yes' }] })[0]
-  const send = (p) => { const way = L.goes(p.keys, lines, 'ask', NOW); lines.push(...(way ? (way.known ? [] : [{ at: NOW, kind: 'ask', ...p.keys[0], from: way.from }]) : p.keys.map((k) => ({ at: NOW, kind: 'ask', ...k, look: p.keys[0].h })))); return !!way }
-  assert.equal(send(part('Build it as drawn?', 'The amber line of the window is drawn above the buttons.')), false)
-  assert.equal(send(part('Build it as drawn? You ruled that a note stands above the row he pressed; this line is another one.', 'The amber line of the window is drawn above the buttons.')), true)
-  assert.equal(send(part('Build it as drawn?', 'All checks are green and the page is up.')), true, 'the very same ask and buttons')
-})
-test('seat 2.3: one look lets one mended question through, never a page of others that happen to hold its words', () => {
-  const send = chat(), q = 'May an admin of 142 see the leave of 149 on the Leave War?'
-  send(q); assert.equal(send(q + ' ' + Array.from({ length: 60 }, (_, i) => `word${i}x`).join(' ')), false)
+  assert.equal(L.pointer('What are your answers?', true, ['1A 2A', 'Not yet']), true); assert.equal(L.pointer('What are your answers?', true, ['1A 2A', 'Drop the bell']), false); assert.equal(L.pointer('What are your answers?', true, []), false)
 })
 test('seat 2.8: a number and a "not" make another question of the same words', () => {
-  const k = (t) => L.keyOfWords(t).w
-  assert.notDeepEqual(k('Kept for 30 days?'), k('Kept for 5 days?')); assert.notDeepEqual(k('Should a guest see it?'), k('Should a guest not see it?'))
+  const k = (ask) => L.boxParts({ ask })[0].keys[0].k
+  assert.notEqual(k('Kept for 30 days?'), k('Kept for 5 days?')); assert.notEqual(k('Should a guest see it?'), k('Should a guest not see it?')); assert.equal(k('Should a guest see it?'), k('**Should a guest see it?**'))
 })
 test('seat 2.7: only a line that opens like an order is his order of work, and R1 says that the ruling may be missing', () => {
   const line = (t) => ({ kind: 'page', id: 'war §Days', body: `- ${t} [D1].` }), s = L.search([line('The amber line stays as built until the step is live'), line('Once the batch is live, build the day window first'), { kind: 'ruling', id: 'D1', body: '| D1 | x | x | x |' }])
@@ -181,23 +166,21 @@ inWorld('seat 1.1: what he types while the chat works is his too, as the app sto
   assert.deepEqual(S.his(`${w.projects}/p/${SESSION}.jsonl`).map((h) => h.text), ['stop and look at this', 'as a list'])
 })
 /* ---------- the pages and the boxes ---------- */
-const ns = (raw) => L.pageParts(raw).map((p) => p.n)
-test('the amber page is one question, numbered 4; the meetings page three, each with its line in the list at the top', () => {
-  assert.equal(L.pageAsks(amber), true); assert.deepEqual(ns(amber), ['4'])
-  assert.match(L.pageParts(amber)[0].text, /^question 4\. the amber line moves above the buttons.*decide: build it as drawn here\?/)
+const asks = (raw) => L.pageParts(raw).map((p) => p.ask)
+test('the amber page and the meetings page: every sentence that asks, looked up by the line it stands on', () => {
+  assert.equal(L.pageAsks(amber), true); assert.deepEqual(asks(amber), ['build it as drawn?', 'decide: build it as drawn here?', 'say which part, and how you want it.'])
+  assert.match(L.pageParts(amber)[0].search[0], /^question 4\. the amber line moves above the buttons/)
   const p = L.pageParts(meetings)
-  assert.deepEqual(p.map((x) => x.n), ['1', '2', '3'])
-  assert.match(p[2].text, /^question 3\. do the three new notes read right\?.*question 3 · do these three notes read right\?/)
-  assert.match(p[0].text, /decide: may "→ ground" put sync back/)
+  for (const q of [/^may the button put it back\?$/, /^question 1 · may the button put the meeting back\?$/, /^decide: may "→ ground" put sync back/, /^who earns oil\?$/, /^question 3 · do these three notes read right\?$/]) assert.ok(p.some((x) => q.test(x.ask)), String(q))
+  assert.match(p[0].search[0], /^question 1\. a shared meeting was taken off a published day/)
 })
 test('find 2.3: pages headed "Q4 …?", "Question A", or that suggest, recommend or say pick one are seen as asking', () => {
-  for (const [html, want] of [['<h2>Q4 Where does the line stand?</h2><p>Suggested: A</p><h2>Q5: which colour?</h2>', ['4', '5']], ['<h2>Question A: where?</h2><p>x</p>', ['a']], ['<p>Where does it stand?</p><p>I recommend the top.</p>', [null]], ['<p>Where does it stand?</p><p>Pick one.</p>', [null]], ['Shall it be blue?\nRecommended: yes', [null]]]) { assert.equal(L.pageAsks(html), true, html); assert.deepEqual(ns(html), want, html) }
+  for (const [html, want] of [['<h2>Q4 Where does the line stand?</h2><p>Suggested: A</p><h2>Q5: which colour?</h2>', ['q4 where does the line stand?', 'q5: which colour?']], ['<h2>Question A: where?</h2><p>Pick a place.</p>', ['question a: where?']], ['<p>Where does it stand?</p><p>I recommend the top.</p>', ['where does it stand?']], ['<p>Where does it stand?</p><p>Pick one.</p>', ['where does it stand?']], ['Shall it be blue?\nRecommended: yes', ['shall it be blue?']]]) { assert.equal(L.pageAsks(html), true, html); assert.deepEqual(asks(html), want, html) }
   for (const t of ['How do I sign in? Press the button.', 'A report. Nothing to decide.', '<h1>What was built</h1><p>All of it, as recommended.</p>', 'Question a man on duty and he will say so.']) assert.equal(L.pageAsks(t), false, t)
 })
-test('a page with no number is one part: each question with the lines round it; words above the first number that ask are a part', () => {
-  assert.deepEqual(L.pageParts('# The plan\n\nIt is long.\n\nShall it be blue?\n\nDecide by Friday.\n\nThe end.').map((p) => [p.n, p.ask, p.text]), [[null, 'shall it be blue?', 'it is long. shall it be blue? decide by friday.']])
-  const p = L.pageParts('Shall we also drop the Undo of leave?\nQuestion 1. Blue?\nyes or no')
-  assert.deepEqual(p.map((x) => [x.n, x.ask]), [[null, 'shall we also drop the undo of leave?'], ['1', 'question 1. blue?']])
+test('a question holds the words from its line to the next that asks; the same sentence twice is one question', () => {
+  assert.deepEqual(L.pageParts('# The plan\n\nIt is long.\n\nShall it be blue?\n\nDecide by Friday.\n\nThe end.').map((p) => [p.ask, p.text]), [['shall it be blue?', 'shall it be blue? decide by friday. the end.']])
+  assert.deepEqual(asks('Shall we also drop the Undo of leave?\nQuestion 1. Blue?\nyes or no\nBlue?'), ['shall we also drop the undo of leave?', 'blue?'])
 })
 test('find 2.15: pictures held inside a page weigh nothing', () => {
   const at = Date.now(), p = L.pageParts(amber.replace('</main>', `<img src="data:image/png;base64,${'QUJD'.repeat(2e6)}"></main>`))
@@ -207,7 +190,7 @@ test('words parted on the page only by their look are not run together', () => {
   assert.match(L.pageParts('<main><p>Put it back?<span>Recommended: A, yes.</span> The <b>row</b>s stay.</p></main>')[0].text, /^put it back\? recommended: a, yes\. the rows stay\.$/)
 })
 test('find 2.2 and 1.12: an edit that asks is seen behind any tag; one that asks nothing is not', () => {
-  for (const t of ['<p>Build it as drawn?</p>', '<li>Keep it?</li>', '<span>Keep it?</span>', '<td>Keep it?</td>', 'as drawn?</h2>', '<li><b>Question 4.</b> The line moves']) assert.equal(L.editParts(t).length, 1, t)
+  for (const t of ['<p>Build it as drawn?</p>', '<li>Keep it?</li>', '<span>Keep it?</span>', '<td>Keep it?</td>', 'as drawn?</h2>', '<li><b>Question 4.</b> The line moves, or say if not']) assert.equal(L.editParts(t).length, 1, t)
   for (const t of ['It is built.', '<li>Done</li>', '']) assert.equal(L.editParts(t).length, 0, t)
 })
 test('find 2.14: buttons that each do something are a choice, whatever stands above them', () => {
@@ -221,10 +204,10 @@ test('a box is its ask with its buttons; one with no ask has no part', () => {
   assert.equal(L.cardParts({ questions: [{ question: 'A?', options: [{ label: 'x', description: 'y' }] }, { question: 'B?', options: [] }] }).length, 2)
 })
 test('the boxes that point at a page are pointers, the one that asks is not; find 2.4: nor one with a second question in it', () => {
-  const up = new Set(['1', '2', '3', '4'])
+  const up = true
   for (const b of ['06:54', '07:28', '07:39']) assert.equal(L.pointer(boxes[b].ask, up), true, b)
   for (const q of ['Take 1A?', 'All as recommended: 1A, 2B and 3A?', 'Ok to go with 1A and 2A?']) assert.equal(L.pointer(q, up), true, q)
-  for (const q of [boxes['07:49'].ask, 'Take 5A?', 'Take 1A, or should 142 manage 149\'s leave too?', '1A, and shall I build the wide cure of Undo too?', 'Take 1C instead and drop the note altogether?', 'All as recommended?']) assert.equal(L.pointer(q, up), false, q)
+  for (const q of [boxes['07:49'].ask, 'Take 1A, or should 142 manage 149\'s leave too?', '1A, and shall I build the wide cure of Undo too?', 'Take 1C instead and drop the note altogether?', 'All as recommended?']) assert.equal(L.pointer(q, up), false, q)
 })
 test('the quick lane: merge live, hand over, what he has done', () => {
   for (const q of ['Merge the note about Bitdefender live?', 'Have you pressed your free usage reset?', 'Close this chat and hand off to a fresh one?', 'Are you done with Ranger and Saber, so I can switch?',
@@ -238,27 +221,26 @@ test('the quick lane: merge live, hand over, what he has done', () => {
 })
 
 /* ---------- "the same question" ---------- */
-const chat = () => {   // what a chat sends, one after another, as the guard notes it: true, it went through; false, it was shown the look
+const chat = () => {   // the boxes a chat sends, one after another, as the guard notes them: true, it went through; false, it was shown the look
   const lines = []
   let now = NOW
-  return (t, { kind = 'ask', wait = MIN } = {}) => { now += wait; const key = L.keyOfWords(t), way = L.goes(key, lines, kind, now); if (!way || !way.known) lines.push({ at: now, kind, ...key, ...(way ? { from: way.from } : {}) }); return !!way }
+  return (ask, { kind = 'ask', wait = MIN, recap = '' } = {}) => { now += wait; const [p] = L.boxParts({ ask, recap }), way = L.goes(p, lines, kind, now); if (!way) lines.push({ at: now, kind, h: p.h, keys: p.keys }); return way }
 }
 test('once: sent again it goes, and so it does again and again; a day later it is shown the look anew', () => {
   const send = chat(), q = 'Which way for the stopped Undo piece? 1: small cure only 2: finish the wide one'
   assert.deepEqual([send(q), send(q), send(q.toUpperCase()), send(q, { kind: 'draw' }), send(q), send(q, { wait: DAY + 1 })], [false, true, true, false, true, false])
 })
-test('mended as the look asks, with a ruling named beside it, it goes through once; then a question like it is another question', () => {
-  for (const [q, more] of [['Which way for the stopped Undo piece?', 'He ruled that Undo reaches only the squadron in view, which says nothing of a refused one.'], ["May 142's own admin manage 142's meeting when a 149 man is named in it?", 'You ruled that a meeting stays on the squadron it was filed on; it does not say who may change it.'], ['Turn Bitdefender off for the work folder?', 'You ruled nothing on it yet, and the nearest, about the checks on this PC, is silent.'], ['Build the amber line above the buttons?', 'You ruled that the grey note stands above the row he pressed, in this window and for one note only.']]) {
+test('mended as the look asks, with a ruling named beside it, it goes through; a question like it is another question', () => {
+  for (const [q, more] of [['Which way for the stopped Undo piece?', 'He ruled that Undo reaches only the squadron in view, which says nothing of a refused one.'], ["May 142's own admin manage 142's meeting when a 149 man is named in it?", 'You ruled that a meeting stays on the squadron it was filed on; it does not say who may change it.'], ['Turn Bitdefender off for the work folder?', 'You ruled nothing on it yet, and the nearest, about the checks on this PC, is silent.']]) {
     const send = chat()
-    assert.deepEqual([send(q), send(`${q} ${more}`), send(`${q} ${more}`)], [false, true, true], q)
+    assert.deepEqual([send(q), send(`${q} ${more}`), send(`${more} ${q}`), send(q, { recap: more })], [false, true, true, true], q)
   }
   const send = chat()
-  assert.deepEqual(["May 142's own admin see 149's leave on the Leave War?", "May 142's own admin see 149's leave on the Leave War?", "May 142's own admin change 149's leave on the Leave War?", 'Should the bell be red?'].map((q) => send(q)), [false, true, false, false])
+  assert.deepEqual(["May 142's own admin see 149's leave on the Leave War?", "May 142's own admin change 149's leave on the Leave War?", 'Should the bell be red?'].map((q) => send(q)), [false, false, false])
+  const long = Array.from({ length: 60 }, (_, i) => `word${i}x`).join(' '); assert.equal(send(`May 142's own admin see 149's leave, and ${long}?`), false, 'never a page of others that happen to hold its words')
 })
-test('a long page with a word mended is the same page; words that are all small ones still go through the second time', () => {
-  const send = chat(), long = L.pageParts(meetings)[0].text
-  assert.deepEqual([send(long), send(long), send(long.replace('by mistake', 'by accident')), send(long.replace('by mistake', 'wrongly'))], [false, true, true, true])
-  assert.deepEqual([send('Ok?'), send('Ok?'), send('So?')], [false, true, false])
+test('words that are all small ones still go through the second time', () => {
+  const send = chat(); assert.deepEqual([send('Ok?'), send('Ok?'), send('So?'), send('???'), send('???')], [false, true, false, false, true])
 })
 
 /* ---------- the search and the list ---------- */
@@ -472,4 +454,38 @@ inWorld('the last read, 3: a copy half written goes after a day wherever it lies
   project(w); const t = (Date.now() - 2 * DAY) / 1000
   for (const d of ['looked', 'finds', 'handback']) utimesSync(w.put(`${w.home}/${d}/x.json.12.tmp`, '{}'), t, t)
   assert.equal((await go(w, 'list', '--refresh')).code, 0); for (const d of ['looked', 'finds', 'handback']) assert.deepEqual(readdirSync(`${w.home}/${d}`), [])
+})
+
+/* ---------- the redesign of 25 Dec 26 (a fresh Fable's, after three mends had failed once) ---------- */
+test('the redesign, A: a question is a sentence that asks, however the page numbers it; one with no "?" that asks for his word too', () => {
+  const asks = (html) => L.pageParts(html).map((p) => p.ask)
+  assert.deepEqual(asks('<h1>Day count</h1><h2>Questions</h2><h2><span>1</span>Should the count skip a holiday?</h2><p>Recommended: yes</p><h2><span>2</span>Should it skip a sick day?</h2><h2>B3 Who may see the count?</h2>'), ['1 should the count skip a holiday?', '2 should it skip a sick day?', 'b3 who may see the count?'])
+  assert.deepEqual(asks("<h2>1 May a guest see it?</h2><p>Suggested: no</p><h2>2 Two wordings</h2><p>New wording: say if you'd change it.</p>"), ['1 may a guest see it?', "new wording: say if you'd change it."])
+  assert.deepEqual(L.editParts('SC DAY asks "REMOVE?" before it goes.'), []); assert.deepEqual(L.editParts('Question 20, in order: the bell'), [])
+  assert.equal(L.editParts('Which of these two bells do you want?').length, 1)
+})
+test('the redesign, A: a pointer holds answers and linking words alone, in the question and on every button, once a page has asked', () => {
+  const at = (ask, ...buttons) => L.pointer(ask, true, buttons)
+  for (const x of [['Take 1A, 2A and 3A?'], ['What are your answers?', '1A 2A 3A', 'Not yet'], ['How do you want to answer?', '1A, 2B', 'Yes to all']]) assert.equal(at(...x), true, x.join(' / '))
+  for (const x of [['Shall guests lose their bell?', '1A', '1B'], ['What are your answers?', '1A 2A 3A', 'Keep the old amber line'], ['What are your answers?', 'Yes'], ['Take 1A and drop the note?']]) assert.equal(at(...x), false, x.join(' / '))
+  assert.equal(L.pointer('Take 1A?', false), false, 'no page asked')
+})
+test('the redesign, A: what sounds like something only he can tell, and is a question to look up', () => {
+  for (const [q, ...b] of [['Has your ruling on the amber line changed?'], ['Is the bell for guests switched off?'], ['Merge the new amber line live?', 'Merge live', 'Keep the old amber line']]) assert.equal(L.quick(q, b), false, q)
+  assert.equal(L.quick('Merge live?', ['Merge live', 'Keep it open']), true)
+})
+test('the redesign, C: a range and a letter are kept whole; a sentence is no fault beside its own line, and no find is lost in silence', () => {
+  const range = report('FIND 4-5 | NOT THE APP | the draft page', 'FIND 5: the draft says Sync is not back.'); assert.deepEqual(range.problems, []); assert.deepEqual(range.finds.map((f) => f.n), ['4-5'])
+  const lost = report('FIND A1 | NOT TODAY others-change', 'FIND B1: Undo sticks.'); assert.equal(lost.problems.length, 1); assert.match(lost.problems[0], /B1/)
+  assert.deepEqual(lost.finds.map((f) => [f.n, f.state]), [['A1', 'NOT TODAY'], ['B1', 'UNSORTED']])
+  assert.deepEqual(report('FIND 1 | NOT TODAY others-change', 'FIND 2: Undo sticks.', 'FIND 2: it sticks on a phone too.').problems.length, 1, 'said once')
+  const reports = [{ agent: 'a1b2c3d4e5f6', at: NOW, finds: [{ n: '4-5', state: 'NOT THE APP', name: '', rulings: [{ d: 'D2593', says: 'ruled, not built' }], line: 'FIND 4-5 | NOT THE APP | x | D2593: ruled, not built' }, { n: 'A1', state: 'NOT TODAY', name: 'man-moved', rulings: [], line: 'FIND A1 | NOT TODAY man-moved' }] }]
+  const named = (prompt) => L.findsNamed(prompt, { reports, files: [] }).finds.map((x) => x.find.n)
+  assert.deepEqual(named('Mend find 5 of a1b2c3d4e5f6'), ['4-5']); assert.deepEqual(named('Mend find A1 of a1b2c3d4e5f6'), ['A1']); assert.deepEqual(named('Mend find 6 of a1b2c3d4e5f6'), []); assert.deepEqual(named('Mend finds 1 to 4 of a1b2c3d4e5f6'), ['4-5'])
+})
+test('the look finds what a short question is about by the line it stands on; the ruling most of a page\'s searches agree on comes early', () => {
+  const p = L.pageParts('<h2>Question 4. The amber line moves above the buttons. Build it as drawn?</h2><p>Recommended: yes</p><p>Say which part.</p>')
+  assert.equal(p[0].ask, 'build it as drawn?'); assert.match(p[0].search[0], /^question 4\. the amber line moves above the buttons/); assert.deepEqual(p[1].search, [])
+  const lists = { a: ['D1', 'D2', 'D3', 'D9'], b: ['D4', 'D5', 'D9'], c: ['D6', 'D9', 'D7'] }
+  assert.deepEqual(L.shortList({ rulings: (t) => lists[t] }, ['a', 'b', 'c'], 5), ['D1', 'D4', 'D6', 'D9', 'D2'])
 })
