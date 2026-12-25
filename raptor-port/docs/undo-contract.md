@@ -331,10 +331,13 @@ another person's change never reaches the list (it empties at every sign-in); th
 **One question decides whether an Undo or Redo may put leave back** (`state/undo-wire.ts leaveConflict`, 25 Dec 26): would it put on the same
 hours two entries of one man that the rules keep apart, and that stood together neither when he pressed nor now? What stood beside the step is
 kept with it in memory (`UndoEntry.beside`), read as he presses, as he undoes and as he redoes. An entry is known by its id or by when it was
-placed; a refusal by who made it and when. The newer entry stays and whoever made it is named (D148, D4093, D4510); a newer medical is named
+placed; a refusal by who made it and when. The question is asked of each pair, the entry coming back and the entry there: an ATT B beside a
+waiting bid is no answer for the ATT C it is made since, and only the entry coming back, standing beside the other now, may return to that half
+of the day. The newer entry stays and whoever made it is named (D148, D4093, D4510); a newer medical is named
 itself, whoever filed it, and leave no command of this session wrote names nobody. His day is read in the war of the squadron he is in that day, stored or on screen, since a change to an input is
 offered to Undo whichever squadron he looks at. Someone else's change to the step's own record is named first, save where a refused bid is one
-of the two. His own later step in the way is undone first; where it can never be undone, the older one is said once and passed over.
+of the two. His own later step that holds the entry in the way is undone first; where it can never be undone, the older one is said once and passed
+over. Where another person's entry stands in the way too, that one is said, since his own can still go.
 
 **And of the unit in view (multi-squadron batch 1, step 2, 18 Nov 26).** There is still ONE change stream and one
 timeline — never a stack per unit. The next step is chosen among his own entries that touched the unit in view

@@ -256,11 +256,14 @@ function apart(a: Held, b: Held, unit: string): boolean {
     winsOf(no).some(x => winsOf(leave).some(y => overlaps(x, y)))
   return barsWrite(a, b) || over(a, b) || over(b, a)
 }
-/** the hours of this entry that are newer than his press: held now, and not by the same entry then. Re-worded, cut shorter, sent back to
- *  pending or known under a new id, it holds none; made longer or moved here, those hours; a refusal made since, even of a bid refused before, all */
-function newerHours(n: Held, then: readonly Held[]): readonly Win[] {
-  const was = then.filter(t => t.id === n.id || (t.placed != null && t.placed === n.placed))
-  if (n.state === 'refused') return was.some(t => t.by === n.by && t.at === n.at) ? [] : winsOf(n)
+/** one entry, though it may be known under a new id */
+const same = (a: Held, b: Held) => a.id === b.id || (a.placed != null && a.placed === b.placed)
+/** the hours of entry `n` that are newer TO `m`, the entry coming back: held now, and not then by the same entry as one kept apart from `m`.
+ *  Re-worded, cut shorter, sent back to pending or known under a new id, `n` holds none; made longer or moved here, those hours; all of them for
+ *  a refusal made since, even of a bid refused before, and for one that stood there as a kind that may stand beside `m` (an ATT B made ATT C) */
+function newerHours(n: Held, then: readonly Held[], m: Held, unit: string): readonly Win[] {
+  const was = then.filter(t => same(t, n) &&
+    (n.state !== 'refused' || (t.state === 'refused' && t.by === n.by && t.at === n.at)) && apart(m, { ...t, wins: winsOf(n) }, unit))
   return addedLeaveHours(winsOf(n), was.flatMap(t => (n.kind === 'request' ? [requestWin(notation(t.code, t.win))] : t.kind === 'absence' ? winsOf(t) : [])))
 }
 function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo', since: number): LeaveConflict | null {
@@ -269,7 +272,9 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
   for (const c of changes) if (c.collection === 'lw.cell' || c.collection === 'inputs') foldChange(c.collection === 'lw.cell' ? cells : inputs, c)
   const { days, own } = daysOfStep(changes), stood = entry.beside as Beside | undefined, held = heldNow(), leave = restoreAbsencesOf([...inputs.values()])
   const cellOn = new Map([...cells.values()].map(c => [cellDay(c), c]))
-  let changedBid: LeaveConflict | null = null
+  let changedBid: LeaveConflict | null = null, ours: LeaveConflict | null = null
+  // Another person's entry stays, so it is said before one of his own, which he can still take away.
+  const mine = (c: LeaveConflict) => !!c.by && c.by === entry.actor.personId
   for (const day of days) {
     const [pid, date] = day.split(':') as [string, string], unit = warUnitOn(pid, date), now = held(day), then = stood?.get(day) ?? [], cell = cellOn.get(day)
     // On a shared timeline the decision can be a local step of another
@@ -279,19 +284,26 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
     if (theirs) changedBid = leaveConflictWords(date, { action: 'changed', by: theirs.by })
     const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(cell?.after), ...leave(pid, date).filter(c => inputs.has(c.id))]
     for (const n of now) {
-      const newer = own.has(n.id) ? [] : newerHours(n, then)
-      const m = newer.length ? back.find(b => apart(b, { ...n, wins: newer }, unit)) : undefined
-      if (!m || his.some(h => apart(h, n, unit))) continue
+      if (own.has(n.id)) continue
+      // Where the entry coming back stands beside this one now, it may come back on that half of the day.
+      const besideNow = (b: Held) => his.filter(h => same(h, b) && apart(h, n, unit)).map(h => requestWin(notation(h.code, h.win)))
+      const m = back.find(b => apart({ ...b, wins: addedLeaveHours(winsOf(b), besideNow(b)) }, { ...n, wins: newerHours(n, then, b, unit) }, unit))
+      if (!m) continue
       if (isSickCode(n.code)) {
         const by = commandStream().filter(e => e.changes.some(c => c.collection === 'inputs' && c.id === n.id)).at(-1)?.actor.personId
-        return { by, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : onMedical(pid, n, date) }
+        const on = { by, on: n.id, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : onMedical(pid, n, date) }
+        if (!mine(on)) return on
+        ours ??= on
+        continue
       }
       // (No writer: no command since wrote those hours. Without one the words say leave was added, and name nobody.)
-      const who = n.state === 'refused' ? { action: 'refused' as const, by: n.by } : leaveWriter(pid, date, newer, since) ?? { action: 'filed' as const }
-      return { ...leaveConflictWords(date, who), refusal: n.state === 'refused' || m.state === 'refused' }
+      const who = n.state === 'refused' ? { action: 'refused' as const, by: n.by } : leaveWriter(pid, date, newerHours(n, then, m, unit), since) ?? { action: 'filed' as const }
+      const on = { ...leaveConflictWords(date, who), on: n.id, refusal: n.state === 'refused' || m.state === 'refused' }
+      if (!mine(on)) return on
+      ours ??= on
     }
   }
-  return changedBid
+  return ours ?? changedBid
 }
 
 /* Approvals can only show pending requests. Prefer the first one restored by

@@ -61,6 +61,10 @@ export function press(words: string) {
     case 'cut': expect(changeAbsenceById(R, SAT, String(row(n).iid), 'refused'), words).toBeNull(); break
     case 'file': input('OL', hours); break
     case 'sick': input('ATT C', hours); break
+    /* (an ATT B and a course keep no leave out; "type" makes an input another kind, its hours kept) */
+    case 'attb': input('ATT B', hours); break
+    case 'course': input('Course', hours); break
+    case 'type': writeInputs(() => { row(n).type = more.replace('_', ' ') }); break
     case 'share': input('OL', hours, true); break
     case 'own': writeInputs(() => { ownInputOf(row(n), R).remarks = `${n}!` }); break
     case 'bid': setCell(R, d, more.replace('@tue', '').trim(), { remarks: n }); break
@@ -70,8 +74,7 @@ export function press(words: string) {
   expect(kept() === was, `"${words}" did nothing on: ${day()}`).toBe(false)
 }
 
-export let hunter: ReturnType<typeof deriveActor>
-let ranger: ReturnType<typeof deriveActor>
+export let hunter: ReturnType<typeof deriveActor>, ranger: ReturnType<typeof deriveActor>
 export function morning(list: string) {
   signInAs('hunter'); hunter = deriveActor(); signInAs('ranger'); ranger = deriveActor()   /* (asked first: a sign-in empties the Undo list) */
   signInAs('saber'); openDates('2026-07-13', '2026-07-31')

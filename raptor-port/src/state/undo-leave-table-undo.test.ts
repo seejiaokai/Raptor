@@ -6,7 +6,7 @@ import { deriveActor } from '../command'
 import { commitAs } from '../command/commit'
 import { INPUTS } from '../engine/inputs'
 import { useMsqWorld } from '../test-support/msq-world'
-import { TUE, check, day, kept, morning, press, row, since, type Row } from '../test-support/undo-leave-kit'
+import { R, TUE, bids, check, day, kept, morning, press, ranger, row, said, since, type Row } from '../test-support/undo-leave-kit'
 import { globalUndo } from '../undo'
 import { writeInputs } from './store'
 
@@ -118,6 +118,16 @@ const AFTER: Row[] = [
   ['Flu+', 'delete Flu', 'Ranger: file Later 09:30-10:30', 'goes: Flu medical, Later 09:30-10:30'],
   ['Flu+ Bank', 'delete Flu', 'Hunter: refuse Bank', 'goes: Bank refused *LL, Flu medical'],
   ['Flu+ Bank?', 'delete Flu', 'Hunter: word Bank', 'goes: Bank! pending *LL, Flu medical'],
+  // an entry that stood there as a kind the rules let stand beside his, made one they keep apart since: the two never stood together as that
+  ['Dentist?', 'attb Flu 08:00-12:00; delete Dentist', 'Hunter: type Flu ATT_C', 'medical, undo'],
+  ['Dentist?', 'attb Flu 08:00-12:00; refuse Dentist', 'Hunter: type Flu ATT_C', 'medical, undo'],
+  ['Dentist-', 'attb Flu 08:00-12:00; delete Dentist', 'Hunter: type Flu OL', 'Hunter added'],
+  ['Bank', 'attb Flu 08:00-12:00; delete Bank', 'Hunter: type Flu ATT_C', 'medical, leave'],
+  ['Bank', 'course Flu 08:00-12:00; delete Bank', 'Hunter: type Flu OL', 'Hunter added'],
+  ['Flu+ Bank-', 'delete Flu', 'Hunter: wait Bank', 'Hunter added'],
+  ['Flu+ Bank-', 'time Flu 14:00-15:00', 'Hunter: wait Bank', 'Hunter added'],
+  // his leave stands beside the refusal made since in the afternoon, and never stood beside it in the morning it would go back to
+  ['Bank', 'time Bank 14:00-15:00', 'Hunter: bid Long *LL; approve Long; time Long 06:00-13:30; refuse Long', 'Hunter refused'],
   // at the same PC, Saber's list kept
   ['Dentist Bank', 'delete Bank', 'Hunter here: wait Dentist; refuse Dentist', 'Hunter refused'],
   ['Dentist', 'word Dentist', 'Hunter here: refuse Dentist; approve Dentist', 'Hunter added'],
@@ -125,7 +135,7 @@ const AFTER: Row[] = [
 ]
 describe('his Undo, others having pressed since', () => {
   it.each(AFTER)('%s · Saber: %s · %s → %s', (holds, does, then, answer) => {
-    morning(holds); press(does); since(then); const before = kept()
+    morning(holds); for (const p of does.split('; ')) press(p); since(then); const before = kept()
     check(globalUndo(), answer, before)
   })
 })
@@ -144,5 +154,24 @@ describe('who is named: whoever took his hours of that day, never who has since 
     morning('Bank'); press('delete Bank'); since('Hunter: file Later 10:30-11:30')
     phone('inputs.batch', () => { writeInputs(() => { INPUTS.unshift({ iid: 'xOther', people: [{ p: 'prowler' }], by: 'stiff', at: Date.now(), type: 'OL', date: 'Jul 20', yr: 2026, allday: false, s: 630, e: 690, remarks: 'Other' } as any) }) })
     check(globalUndo(), 'Hunter added', kept())
+  })
+})
+describe('one press takes Bank away and re-words the other leave of his; a refusal is made since that the other stands beside: Bank does not go back onto it', () => {
+  it.each([['Shop', 'bid Long *LL; approve Long; time Long 06:00-13:30; refuse Long'], ['Dentist', 'bid Long LL*; approve Long; time Long 09:00-09:30; refuse Long']])('%s · Hunter: %s', (other, then) => {
+    morning(`Bank ${other}`); expect(writeInputs(() => { INPUTS.splice(INPUTS.indexOf(row('Bank')), 1); row(other).remarks = `${other}!` })).toBe(true)
+    since(`Hunter: ${then}`); check(globalUndo(), 'Hunter refused', kept())
+  })
+  it('the re-worded one alone: it stood beside the refusal already, and its Undo goes', () => {
+    morning('Shop'); press('word Shop'); since('Hunter: bid Long *LL; approve Long; time Long 06:00-13:30; refuse Long')
+    check(globalUndo(), 'goes: Long refused LL, Shop 14:00-15:00', kept())
+  })
+})
+describe('a day no Leave War holds: newer leave or a medical is said once, and the step before goes', () => {
+  const far = (n: string, type: string, h: [number, number]) => { INPUTS.unshift({ iid: `x${n}`, people: [{ p: R }], by: R, at: Date.now(), type, date: 'Jul 21', yr: 2031, allday: false, s: h[0], e: h[1], remarks: n } as any) }
+  it.each([['OL', 'OL', /^Ranger added leave for .* after your action/], ['OL', 'ATT C', /^Ranger is on ATT C on 21 Jul/], ['ATT C', 'OL', /^Ranger added leave for .* after your action/]])('%s deleted, Ranger files %s since', (was, now, words) => {
+    morning(''); press('bid Early LL*@tue'); expect(writeInputs(() => far('Trip', was, [480, 540]))).toBe(true); expect(writeInputs(() => { INPUTS.splice(INPUTS.indexOf(row('Trip')), 1) })).toBe(true)
+    expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply: () => { writeInputs(() => far('Later', now, [510, 570])) } } as any, { actor: ranger, origin: 'remote' })).toMatchObject({ ok: true })
+    /* (the filing of that same input goes with it) */
+    expect(said(globalUndo())).toMatch(words); expect(said(globalUndo())).toMatch(/^A later change touches the same thing/); expect(said(globalUndo())).toBe('goes'); expect(bids(TUE)).toEqual([])
   })
 })

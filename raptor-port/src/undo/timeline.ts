@@ -913,10 +913,10 @@ export function changedByWords(nm?: string | null): string {
 }
 /* a refusal, and whether it can NEVER pass (a sticky barrier — someone else's, or the app's, change on the same thing):
    only those are passed over on the next press (§11.5 (a)); every other conflict refuses every press */
-interface Conflict { text: string; sticky: boolean; own?: boolean }
+interface Conflict { text: string; sticky: boolean; own?: boolean; on?: string }
 /* `refusal`: a refused bid is one of the two, so D4093's own words come before any other. `medical`: what stands in the way is a medical,
-   whose words say so whoever filed it. */
-export interface LeaveConflict { text: string; by?: string; refusal?: boolean; medical?: boolean }
+   whose words say so whoever filed it. `on`: the entry that stands in the way. */
+export interface LeaveConflict { text: string; by?: string; on?: string; refusal?: boolean; medical?: boolean }
 /* the sticky part of the check, shared by undo and redo: the barrier after `since`, and the stateless revision check
    (§8.1, B6.5 — a record whose revision is not the one this timeline expects has been changed by someone outside it:
    refused in words BEFORE the view moves, never reaching the restore's "stale revision") */
@@ -939,9 +939,11 @@ function recordConflict(entry: UndoEntry, dir: 'undo' | 'redo'): Conflict | null
   const other = outOfBandConflict(entry, since)
   const own = !!leave?.by && leave.by === entry.actor.personId
   if (!leave || (other && !(leave.refusal && leave.by && !own))) return other
-  if (own) return { text: leave.medical ? leave.text : OWN_CHANGE, sticky: false, own }
+  if (own) return { text: leave.medical ? leave.text : OWN_CHANGE, sticky: false, own, on: leave.on }
   return { text: leave.text, sticky: !!leave.by || !leave.medical }
 }
+/* whether a step wrote this entry: an input, or a bid in a day's list */
+const holdsEntry = (o: UndoEntry, id: string) => o.forward.some(c => c.id === id || [c.before, c.after].flat().some(r => (r as { id?: unknown } | null | undefined)?.id === id))
 function undoConflictOf(entry: UndoEntry): Conflict | null {
   const conflict = recordConflict(entry, 'undo')
   if (conflict && !conflict.own) return conflict
@@ -963,8 +965,8 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
   // 28 Sep 26 — "undo that first" pointed at a publish no press could ever reach.
   for (const o of entries) {
     if (o === entry || o.undone || o.seq <= entry.seq) continue
-    /* (D4093: or his own later leave or refusal of that very day, in a record of its own, is what stands in the way) */
-    if (sharesKeys(keySet(o), keys) || (conflict && [...o.beside?.keys() ?? []].some(day => entry.beside?.has(day)))) {
+    /* (D4093: or it holds his own later leave or refusal that stands in the way, a record of its own) */
+    if (sharesKeys(keySet(o), keys) || (conflict?.on != null && holdsEntry(o, conflict.on))) {
       /* the newer step is BLOCKED for good (refusedFor — D1263's code read): no press will ever take it, so this one can
          never pass either — passed over the same way, naming the step the next press takes */
       if ((o as any)[BLOCKED_U]) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true }

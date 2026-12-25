@@ -74,6 +74,12 @@ describe('refused before by the same man, or at the same minute by another', () 
   })
 })
 
+it('refused since with no name kept on the refusal: still a refusal made since, and nobody is named', () => {
+  morning('Dentist? Bank'); press('delete Bank')
+  expect(commitAs({ type: 'lw.decide', scope: { module: 'lw' }, apply: () => { press('refuse Dentist'); const b = bid('Dentist'); delete b.decidedBy; delete b.decidedAt } } as any, { actor: hunter, origin: 'remote' })).toMatchObject({ ok: true })
+  expect(said(globalUndo())).toMatch(/^A bid was refused for Mon 20 Jul after your action/)
+})
+
 /* ---- records no command of this session wrote, or that carry no stamp ---- */
 describe('leave no command of this session wrote', () => {
   const appears = (more: object) => { INPUTS.unshift({ iid: 'xSeen', people: [{ p: R }], type: 'OL', date: 'Jul 20', yr: 2026, allday: false, s: 510, e: 570, remarks: 'Seen', ...more } as any); syncAbsences() }

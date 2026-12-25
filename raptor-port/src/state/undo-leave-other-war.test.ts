@@ -60,4 +60,8 @@ describe('the step made with 149’s war on screen', () => {
   ])('%s · 149 picked, Saber: delete Bank · back in 142: %s → %s', (holds, then, answer) => {
     morning(holds); pick('u149'); press('delete Bank'); pick('u142'); since(then); check(globalUndo(), answer, kept())
   })
+  it('Ranger files leave on those hours since: said once by name, and the step before goes', () => {
+    morning('Trip@'); press('bid Early LL*@tue'); pick('u149'); press('delete Trip'); pick('u142'); since('Ranger: file Later 08:30-09:30')
+    check(globalUndo(), 'Ranger added', kept()); expect(said(globalUndo())).toBe('goes'); expect(day(TUE)).toBe('')
+  })
 })
