@@ -31,7 +31,7 @@ import {
   restoreMark,
 } from '../undo'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
-import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
+import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, me, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
@@ -289,6 +289,8 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
   let changedBid: LeaveConflict | null = null, ours: LeaveConflict | null = null
   // Another person's entry stays, so it is said before one of his own, which he can still take away.
   const mine = (c: LeaveConflict) => !!c.by && c.by === entry.actor.personId
+  // Something stands in the way on a day of another squadron's Leave War, which he may not see (his D2252, D2381).
+  let unseen = false
   for (const day of days) {
     const [pid, date] = day.split(':') as [string, string], unit = warUnitOn(pid, date), now = held(day), then = stood?.get(day) ?? [], cell = cellOn.get(day)
     // On a shared timeline the decision can be a local step of another
@@ -296,13 +298,16 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
     const theirs = now.find(h => h.state === 'refused' && h.by &&
       requests(cell?.before).some(b => b.id === h.id && b.state !== 'refused') && !requests(cell?.after).some(b => b.id === h.id))
     if (theirs) changedBid = leaveConflictWords(date, { action: 'changed', by: theirs.by })
-    const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(cell?.after), ...leave(pid, date).filter(c => inputs.has(c.id)).map(c => heldInput(c, inputs.get(c.id)!.after))]
+    // (A bid still standing as the step leaves it does not come back. It is read in the step's own war, which the man may have left since.)
+    const stands = cell && warHolding(rawState().wars, date)?.recs[pid]?.[date], comes = requests(cell?.after).filter(r => !requests(stands).some(b => sameImage(b, r)))
+    const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(comes), ...leave(pid, date).filter(c => inputs.has(c.id)).map(c => heldInput(c, inputs.get(c.id)!.after))]
     for (const n of now) {
       if (own.has(n.id)) continue
       // Where the entry coming back stands beside this one now, it may come back on that half of the day: on both, where its hours cross noon.
       const besideNow = (b: Held) => his.filter(h => same(h, b) && apart(h, n, unit)).flatMap(h => winsOf(h).map(w => requestWin(notation(h.code, w))))
       const m = back.find(b => apart({ ...b, wins: addedLeaveHours(winsOf(b), besideNow(b)) }, { ...n, wins: newerHours(n, then, b, unit) }, unit))
       if (!m) continue
+      if (pid !== me() && !canReach(unit)) { unseen = true; break }
       const hours = newerHours(n, then, m, unit)
       if (isSickCode(n.code)) {
         const on = { by: medicalWriter(n, pid, date, hours, since), on: n.id, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : `${onMedical(pid, n, date)}.` }
@@ -317,7 +322,9 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
       ours ??= on
     }
   }
-  return ours ?? changedBid
+  // He is refused all the same, and reads what he reads when nothing has happened there: his own entry, or the Leave War's own sentence, which is said
+  // after this (D2243), or that something else changed it. So the refusal gives nothing of that war away.
+  return ours ?? changedBid ?? (unseen && !warDayRefusal(changes) ? { text: changedByWords() } : null)
 }
 
 /* Approvals can only show pending requests. Prefer the first one restored by
