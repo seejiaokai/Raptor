@@ -10,10 +10,11 @@ import { INPUTS } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { globalRedo, globalUndo, undoState } from '../undo'
 import { commitNewInput, commitInputEdit, draftOf, removeInput } from '../ui/inputedit'
-import { accountById, accountByName, addAccount, saveAccess, updateAccount } from './accounts'
+import { accountById, accountByName, addAccount, saveAccess, sessionFor, signIn, updateAccount } from './accounts'
 import { addRosterPerson } from './roster-add'
 import { archivePerson } from '../leavewar/sync'
-import { addUnit, grantOfOn, moveUnit, setPlace, unitById, units } from './units'
+import { addUnit, grantOfOn, moveUnit, setGrant, setPlace, unitById, units } from './units'
+import { setMe, SESSION, setSession } from './auth'
 import { notify } from './store'
 import { setTrackerUndo } from '../tracker/undo-bridge.js'
 
@@ -165,10 +166,13 @@ describe('"+ New squadron" and the new squadron’s Tracker, whose steps are in 
 })
 
 describe('a squadron he has left', () => {
-  it('Hunter’s Plan of 149 ends: what he did there that names no squadron is his on 142 (D2621), never lost', () => {
-    signInAs('hunter'); rawEnter('u149'); file(PID.osprey); rawEnter('u142')
+  /* (his Plan of 149 ended by Saber while his own list stands: no two people do that in one browser today, so it is asked of the rule alone) */
+  it('Hunter’s Plan of 149 ends: what he did there that names no squadron is his where he is (D2621), never lost', () => {
+    signInAs('hunter'); rawEnter('u149'); file(PID.ranger); rawEnter('u142')
     expect(why()[0]).toBe('Pick 149 to undo your last change there.')
-    on(16)
-    expect(trip()).toBeTruthy()
+    const mine = SESSION
+    setSession(sessionFor(signIn('ad', 'a'))); setMe(PID.saber); expect(setGrant(ACCT.hunter, 'u149', 'view', PID.hunter)).toMatchObject({ ok: true })
+    setSession(mine); setMe(PID.hunter)
+    expect([why()[0], undo(), !!trip()]).toEqual(['lit', 'goes', false])
   })
 })
