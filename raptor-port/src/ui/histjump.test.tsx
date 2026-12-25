@@ -728,6 +728,18 @@ describe.each(SURFS)('To go out, a row that lists its men — tapped on the %s',
     onHim(await tapOut(csOf(c)), b.key, c)
     onHim(await tapOut(`${csOf(b.man)} → taken off`), b.key, c)
   })
+  it('two lines of one place tapped a second apart: the second ring lasts its whole time, not the first one’s', async () => {
+    const { b } = await issued(LISTS[0]!), row = rowOf(b.key), c = men().find(m => !rowPlaces(row).some(p => p.id === m))!
+    await act(async () => { setSlotVal(b.key, c) })
+    await see()
+    await tapOut(csOf(c))
+    await act(async () => { await new Promise(r => setTimeout(r, 1000)) })
+    const { lit } = await tapOut(`${csOf(b.man)} → taken off`), second = performance.now(); expect(lit, 'ringed at the second tap').toBeTruthy()
+    await act(async () => { await new Promise(r => setTimeout(r, 900)) })
+    expect(lit!.classList.contains('chgflash'), `still ringed ${Math.round(performance.now() - second)} ms after the second tap`).toBe(true)
+    await act(async () => { await new Promise(r => setTimeout(r, 900)) })
+    expect(lit!.classList.contains('chgflash'), 'and then gone').toBe(false)
+  })
   it.each(LISTS.map(k => [k.name, k] as const))('%s: a man MOVED onto it from a desk — his own puck there', async (_n, k) => {
     const desk = `d:${DI}.1.0`
     let base = '', key = '', man = ''

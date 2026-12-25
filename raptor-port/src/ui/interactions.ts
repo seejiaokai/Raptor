@@ -342,8 +342,11 @@ function flashChange(el: HTMLElement, di: any) {
   const tgt = el
   tgt.style.setProperty('--chgc', alColor(nextSeq(+di)))
   tgt.classList.remove('chgflash'); void tgt.offsetWidth; tgt.classList.add('chgflash')
-  setTimeout(() => { tgt.classList.remove('chgflash'); tgt.style.removeProperty('--chgc') }, 1600)
+  /* one timer a cell: two lines of "To go out" can lead to one place, and the first ring's end must not take the second ring off */
+  clearTimeout(flashEnds.get(tgt))
+  flashEnds.set(tgt, setTimeout(() => { tgt.classList.remove('chgflash'); tgt.style.removeProperty('--chgc') }, 1600))
 }
+const flashEnds = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
 
 /* HOLD THE SCREEN STILL ON SELECTION (owner, 7 Aug 26 — "it should just turn
    blue"). Selecting a man also opens his issue boxes, and a box opens ABOVE
