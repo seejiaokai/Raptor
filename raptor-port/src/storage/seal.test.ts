@@ -156,9 +156,6 @@ describe('the table each stored row belongs to', () => {
     ['tracker', 'v3:c1:lulls:e7', 'CoursePlan'],
     ['tracker', 'v3:c1:plan', 'CoursePlan'],
     ['tracker', 'v3:c1:sb2026:enr:e7', 'Enrolment'],
-    /* where each deleted man stays on a course (D981) — a chart's or a course's own word never reads as it */
-    ['tracker', 'v3:c1:gone', 'Enrolment'],
-    ['tracker', 'u149@v3:c1:gone', 'Enrolment'],
     ['tracker', 'v3:master:course:c1', 'Course'],
     ['tracker', 'v3:master:chart:sb2026', 'Syllabus'],
     /* a ball's code may spell a word the later checks look for — its details row is read first */

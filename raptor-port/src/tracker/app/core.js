@@ -1393,7 +1393,6 @@ const kPace = (c, s) => 'v3:' + c + ':pace:' + s;
    top of a 10,000px chart every time. */
 const kLast = (c, s) => 'v3:' + c + ':last:' + s;
 const kLastStudent = c => 'v3:' + c + ':lastStudent';
-const kGone = c => 'v3:' + c + ':gone';    /* where each deleted man stays on this course — written once, by leaveRunningCoursesNow alone (D981) */
 const kIdMig = c => 'v3:' + c + ':idmig';  /* one-shot name → id migration flag */
 const kIdMap = c => 'v3:' + c + ':idmap';  /* the name → id mapping of a run still in progress; gone once the flag is in */
 /* SYLLABUS IDS ([TRK-CSID] 1B-ii). A syllabus is now an opaque id and the typed
@@ -5994,34 +5993,23 @@ async function removeStudentNow(v) {
     refreshActive(); renderBoard(); renderSide();
   });
 }
-/* A MAN DELETED THROUGH POST OUT LEAVES EVERY COURSE STILL RUNNING FOR HIM (owner D981, 17 Oct 26 — "As recommended",
-   round 1, question 3; what D299's "his place on any course still running — goes" means here). A course is still running
-   for him while he has an event on it to do — one neither done (DCO, DPCO, Marginal) nor N.A., on any chart of the
-   course he is on; there he leaves the student list of every chart of that course. Where all of his are done he STAYS,
-   his record kept (D299: "his Tracker record from courses he finished" stays). The test is his own marks, read when the
-   Tracker learns of the delete — on its boot, or the moment the delete happens while it is open — so no date has to be
-   kept up to date; nothing can be marked for him in between, since marking needs the Tracker.
-   "Leaves" is his place on the list, nothing more: his marks, dates, pace and lull periods stay stored, out of sight, as
-   an import keeps a dropped ball's marks (D132) — the past keeps its record of him (D299), and his row is never erased
-   (D290); unlike the Students card's Remove, which asks and deletes them. A delete is not undone (D350), so there is no
-   way back to plan for. A course whose names are still being moved to ids (rosterHeld) is not touched until they are.
-   DECIDED ONCE FOR A COURSE, IN A RECORD OF ITS OWN (the redesign of 26 Dec 26, chat 599): `v3:<course>:gone` (kGone) =
-   { personId: [the chart ids he stays on] }, written here alone, the first time the course meets him as a deleted man —
-   the delete, for every course already here; as it lands, for a course a file brings new. An empty list: he left it. He
-   is never tested there again: a chart edited later (D474), a newly shipped event or a grade put back must not take a
-   finished man off his finished course on some later start. It was a mark on his own entry in each list (`goneKept`,
-   17 Oct 26), and a list is what every door writes: an import dropped the mark or spread it to a chart he was never
-   tested on, and a chart put away was marked without a test. A mark still in an old store is read once, into the record.
-   EVERY LIST IS THEN HELD TO THE RECORD: whatever an import, a Restore or a chart change wrote, a deleted man is on a
-   list only where the record names that chart for him, so after the first meeting he can only come off lists. Run at the
-   Tracker's start, at a delete while it is open, and as an import ends (reloadFromStore). On a list whose chart is put
-   away he never stays: its events cannot be read, so he cannot have been found to have finished it. (One road adds him
-   with no run after it, a callsign typed in + Add: he is there until the next start. The build of D1931 removes it.)
-   The course's "last graded" pointer is cleared when it names a man now on none of its lists, as the Students card's
-   Remove does.
-   A DELETED COURSE IS SETTLED WITH THE REST ([C389-MSQ-FAULTS] R3-4, 26 Dec 26): it keeps its lists for its Restore (D128),
-   and, left out, it brought back a man deleted since, until the next start. Settled here and not at the Restore, so the
-   test is still made at the delete: a man who had finished it is on it when it comes back, whatever its charts gained. */
+/* A DELETED MAN ON THE TRACKER (owner D981, D299). He stays on a course only if all his events there were done when that
+   Tracker first found him on it as a deleted man; from then on only a hand on the Tracker changes his place or his record
+   there, and a file that brings him in anew is judged the same way.
+   THE TEST: done is DCO, DPCO, Marginal or N.A., and it is by the course — one event to do on any chart of it that is
+   there, and he leaves every list of it. Run at the Tracker's start, at a delete while it is open, and as an import ends
+   (reloadFromStore).
+   HE STAYS: his own entry on that chart's list is marked (`goneKept`). He is not tested there again, whatever the chart
+   gains (D474), and an import passes him by (applyStudents). The mark goes with his entry: with Remove or the chart's
+   delete, and into a file beside his marks.
+   HE LEAVES: his place on the lists, nothing more. His marks, dates, pace and lull periods stay stored, out of sight (D132,
+   D290). That he left is not kept: a newer file in which he had finished puts him on.
+   TESTED TOO: a deleted course, whose lists wait for its Restore (D128); and a built-in chart an import put away, by its
+   saved edits, else as shipped — what he has to do on it takes him off no chart that is there. A list whose chart's events
+   cannot be found is left as it is, never marked. A course still being moved from names to ids waits until it is.
+   "Last graded" is cleared when it names a man now on none of the course's lists.
+   HISTORY: the mark, 17 Oct 26; for some hours a record of the course's own instead; the mark again, closed to an import,
+   26 Dec 26 (chat 599). */
 export function leaveRunningCourses() {
   if (!ready || bootError || !getGonePeople().length) return Promise.resolve(0);
   return onChain(() => leaveRunningCoursesNow(new Set(getGonePeople())));
@@ -6031,7 +6019,11 @@ async function leaveRunningCoursesNow(gone) {
   const wasActive = active;
   /* the charts' definitions as stored — the boot runs this before any course is loaded (customDefs is the loaded course's) */
   const defs = sParse(await sGet(kSyls(null)), {}, 'object');
-  const sylSource = n => (has(defs, n) && sylEntry(n)) ? defs[n] : (baseOf(n) ? SYLLABI[baseOf(n)] : null);
+  /* a chart's events: a built-in's even while it is put away (its saved edits, else as shipped) */
+  const eventsOf = n => {
+    const shipped = isBuiltinSylId(n) ? SYLLABI[builtinBaseOf(n)] : null;
+    return (has(defs, n) && (shipped || sylEntry(n))) ? defs[n] : shipped;
+  };
   for (const ce of [...COURSES, ...DELCOURSES]) {
     if (!isCourseEntry(ce)) continue; const c = ce.id;
     if (!(await sGet(kIdMig(c)))) continue;
@@ -6040,48 +6032,42 @@ async function leaveRunningCoursesNow(gone) {
     const syls = await storeSylIds(c), onScreen = syls.map(here);
     /* the stored lists read together (reads only — every write waits for the gesture below), kept in chart order */
     const stored = await Promise.all(syls.map((n, i) => (onScreen[i] ? null : sGet(kRosterFor(c, n)))));
-    const charts = syls.map((n, i) => ({ n, list: onScreen[i] ? roster.slice() : sParse(stored[i], [], 'array').filter(isEntry) }));
-    /* the deleted men on this course, each with the lists he is on */
-    const on = Object.create(null);
-    for (const { n, list } of charts) for (const e of list) if (e.pid && gone.has(e.pid)) (on[e.pid] = on[e.pid] || []).push({ n, e });
-    if (!Object.keys(on).length) continue;
-    /* WHERE EACH STAYS: the course's own record, written the first time the course meets him as a deleted man and never
-       again — no import, restore or chart change writes it, so none can lose it, spread it or set it untested */
-    const rec = sParse(await sGet(kGone(c)), {}, 'object'); let decided = false;
-    const stays = Object.create(null);
-    for (const pid of Object.keys(on)) {
-      if (has(rec, pid) && Array.isArray(rec[pid])) { stays[pid] = new Set(rec[pid]); continue; }
-      /* a store from before the record: the mark the older build left on his entries says where he stays */
-      let stay = on[pid].filter(x => x.e.goneKept).map(x => x.n);
-      if (!stay.length) {
-        /* THE TEST, once (D981): by the course — an event to do on any chart of it that he is on, and he leaves them all.
-           Only a chart that is there counts: on a list whose chart is put away or unknown he never stays. */
-        const live = on[pid].filter(x => Array.isArray(sylSource(x.n)));
-        let running = false;
-        for (const { n, e } of live) {
-          // eslint-disable-next-line react-doctor/async-await-in-loop -- each read is skipped once that man is already known to be leaving, which depends on the reads before it
-          const m = here(n) ? (marks[e.id] || {}) : sParse(await sGet(kMarksFor(c, n, e.id)), {}, 'object');
-          if (sylSource(n).some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; })) { running = true; break; }
-        }
-        stay = running ? [] : live.map(x => x.n);
+    const charts = syls.map((n, i) => ({ n, list: onScreen[i] ? roster.slice() : sParse(stored[i], [], 'array').filter(isEntry), owes: new Set() }));
+    /* one enrolment is one man on every chart of the course, though only one of its lists may name the person (picked in
+       + Add on a second chart after a pencil gave the first his callsign) */
+    const pidOf = Object.create(null);
+    for (const { list } of charts) for (const e of list) if (e.pid && !pidOf[e.id]) pidOf[e.id] = e.pid;
+    const isGone = e => gone.has(e.pid || pidOf[e.id]), untested = e => isGone(e) && !e.goneKept;
+    if (!charts.some(({ list }) => list.some(untested))) continue;
+    /* THE TEST (D981), by the course: an event to do on any chart that is there, and he leaves them all. A man already
+       found to have finished the course is asked only about a list that is new to him, by that chart alone. */
+    const finished = new Set(), running = new Set();
+    for (const { list } of charts) for (const e of list) if (isGone(e) && e.goneKept) finished.add(e.id);
+    for (const ch of charts) {
+      const evs = eventsOf(ch.n); ch.readable = Array.isArray(evs); if (!ch.readable) continue;
+      for (const e of ch.list) {
+        if (!untested(e)) continue;
+        // eslint-disable-next-line react-doctor/async-await-in-loop -- reads only, one man's marks on one chart at a time; every write waits for the gesture below
+        const m = here(ch.n) ? (marks[e.id] || {}) : sParse(await sGet(kMarksFor(c, ch.n, e.id)), {}, 'object');
+        if (!evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; })) continue;
+        ch.owes.add(e.id); if (sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);
       }
-      rec[pid] = stay; stays[pid] = new Set(stay); decided = true;
     }
-    /* THE ONE RULE FOR EVERY LIST: a deleted man is on it only where the record says he stays */
-    const goes = (e, n) => !!(e.pid && gone.has(e.pid) && !stays[e.pid].has(n));
+    const goes = (ch, e) => untested(e) && (ch.owes.has(e.id) || running.has(e.id));
     /* an enrolment is one id on every chart of the course: `off` is who is now on none of its lists */
-    const went = new Set(), stayed = new Set();
-    for (const { n, list } of charts) for (const e of list) if (e.pid && gone.has(e.pid)) (goes(e, n) ? went : stayed).add(e.id);
-    const off = new Set([...went].filter(v => !stayed.has(v)));
+    const went = new Set(), stays = new Set();
+    for (const ch of charts) for (const e of ch.list) if (isGone(e)) (goes(ch, e) ? went : stays).add(e.id);
+    const off = new Set([...went].filter(v => !stays.has(v)));
     const lastS = await sGet(kLastStudent(c));
     trkGesture(() => {
-      if (decided) sSet(kGone(c), JSON.stringify(rec));
-      for (const { n, list } of charts) {
-        const keep = list.filter(e => !goes(e, n)).map(e => { if (!('goneKept' in e)) return e; const plain = { ...e }; delete plain.goneKept; return plain; });
-        if (keep.length === list.length && !list.some(e => 'goneKept' in e)) continue;
+      for (const ch of charts) {
+        /* who leaves goes; a deleted man who stays has his place closed on this list */
+        const { n, list } = ch; let closed = false;
+        const keep = list.filter(e => !goes(ch, e)).map(e => (ch.readable && untested(e)) ? (closed = true, { ...e, pid: e.pid || pidOf[e.id], goneKept: true }) : e);
+        if (keep.length === list.length && !closed) continue;
         if (!here(n)) { sSet(kRosterFor(c, n), JSON.stringify(keep)); continue; }
         /* the chart on screen: as the Students card's Remove leaves it, but nothing of his record is deleted */
-        const leaving = new Set(list.filter(e => goes(e, n)).map(e => e.id));
+        const leaving = new Set(list.filter(e => goes(ch, e)).map(e => e.id));
         roster = keep; for (const v of leaving) { delete marks[v]; delete dates[v]; }
         undoStack = undoStack.filter(u => !leaving.has(u.who)); redoStack = redoStack.filter(u => !leaving.has(u.who));
         for (const u of [...undoStack, ...redoStack]) if (u.group) u.group = u.group.filter(g => !leaving.has(g.who));
@@ -7545,6 +7531,11 @@ export async function applyStudents(students, links, version) {
     // eslint-disable-next-line react-doctor/async-await-in-loop -- Import's check of the students already here (D464), kept in one fixed pass beside the writes that follow; the storage under it is synchronous, so reading together would gain nothing
     for (const n of await storeSylIds(c)) for (const e of sParse(await sGet(kRosterFor(c, n)), [], 'array')) if (isEntry(e)) existing.push(e);
     const { block } = reconcileIds(up, existing);
+    /* A DELETED MAN WHO HAD FINISHED IS PASSED BY (D981 — leaveRunningCourses): on a chart where his entry is marked, the
+       entry, his marks and his dates stay as they are, and so do his pace and lull periods, which are the course's. The
+       file gives him its label alone, one label a course. On any other chart he comes in as everyone does and is tested
+       as the import ends. */
+    for (const e of existing) if (e.goneKept) { delete block.pace[e.id]; delete block.lulls[e.id]; }
     /* ADDED TO WHAT IS HERE, NOT WRITTEN OVER IT — the promise the Import
        dialog makes. Writing the file's roster whole dropped every student
        added to that chart since the export (their marks stayed in storage,
@@ -7557,6 +7548,10 @@ export async function applyStudents(students, links, version) {
       const b = block.bySyllabus[n], roster = b.roster || [];
       const ids = new Set(roster.map(e => isEntry(e) ? e.id : e)), names = new Set(roster.map(e => isEntry(e) ? e.name : e));
       for (const e of sParse(await sGet(kRosterFor(c, n)), [], 'array')) {
+        if (isEntry(e) && e.goneKept && ids.has(e.id)) {
+          const i = roster.findIndex(x => isEntry(x) && x.id === e.id);
+          roster[i] = { ...e, name: roster[i].name }; delete b.marks[e.id]; delete b.dates[e.id]; continue;
+        }
         if (isEntry(e) ? (!ids.has(e.id) && !names.has(e.name)) : (typeof e === 'string' && e && !names.has(e))) roster.push(e);
       }
       b.roster = roster;

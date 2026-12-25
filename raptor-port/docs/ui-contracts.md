@@ -11748,12 +11748,17 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   of sight (D132, D290); a course where all of his are done or N.A. keeps him. A deleted course is tested with the rest, so
   Restore (D128) never brings back a man who had events to do on it; and an import is tested as it ends, so a file made
   before the delete does not either (26 Dec 26 — pins `src/tracker/trk-batch-store.test.ts`).
-  Where he stays is decided once for a course, the first time it meets him as a deleted man, and kept in the course's own
-  record (`v3:<course>:gone`), not on his list entry. Every list is then held to it: he is on a chart's list only where the
-  record names that chart, whatever an import ("Replace it" or "Add as new") or a Restore brought back, and a chart that later
-  gains an event never takes him off. On a chart that was put away when he was first met he does not stay
-  (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`). One road is left, until the build of D1931 removes it: his
-  callsign typed in "+ Add" puts him on a chart until the next start.
+  **The rule in one sentence:** a deleted man stays on a course only if all his events there were done when that Tracker first
+  found him on it as a deleted man; from then on only a hand on the Tracker changes his place or his record there, and a file
+  that brings him in anew is judged the same way.
+  Where he stays, his entry on that chart's list is marked (`goneKept`). A chart that later gains an event never takes him
+  off, and an import passes him by: "Replace it" leaves his marks, dates, pace and lull periods as they are, though the
+  Import question says a student already here takes the file's. The mark goes with his entry: with Remove or the chart's
+  delete, and into a backup. That he left is not kept: a newer file in which he had finished puts him on, "+ Add" never does.
+  A built-in chart an import put away holds him after its Restore only if he had finished it, and takes him off no other
+  chart. A student given his callsign with the pencil on one chart and picked from the list on another is one man, and leaves
+  both. (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`, `src/tracker/gone-random.test.ts`.) One road is left,
+  until the build of D1931 removes it: his callsign typed in "+ Add" puts him on a chart until the next start.
   Each squadron's Tracker is told of every squadron's deleted men, by id alone: a file of 142's course imported on 149 holds 142's men (26 Dec 26, chat 599).
 - **D982.** As ruled.
 - **Landing.** Coming back to the Tracker (a Log out and in, a member's first visit) lands as a pick does, on the last
