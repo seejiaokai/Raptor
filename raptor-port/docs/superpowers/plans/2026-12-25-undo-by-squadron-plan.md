@@ -26,6 +26,10 @@ On a PC: on resting the mouse; a click does nothing. On a phone (D4252): a tap o
 | the same files, "row 13": Ranger's 142 leave undone from 149's schedule (the tests say "a belt: no button reaches it") | taken | waits on 142 | D2593 |
 | `msq-s2-u2-row`: a Plan given on 142's page undone from 149's | taken | waits on 142 | D2593, "belongs to the squadron it was made on" |
 | `msq-undo-own-page`, first case | taken | waits on 142 | D2593 |
+| `undo-leave-other-war`, 23 cases: leave of 142 undone with 149's Leave War on screen, or deleted there and undone on 142 | judged, by the small cures' reading of another squadron's war | waits on the squadron it was made on | D2593. The file is there only because the rule was not whole; what it holds of who is named is held by `undo-leave-table*` with 142 on screen |
+| `midnight-swap-undo` and `msq-undo-worlds`, "undo that first" for one who may still pick 142 | refused every press on 149 | waits on 142, named by the grey arrow | D2593, D4248 |
+| `msq-inputscal-own-calendar`: a 142 day title undone from 149 (the test says no press reaches it) | taken | waits on 142 | D2593 |
+| `msq-s2-u2-replay` V7, 4 cases: Kestrel, archived, loses his rights; the next press was to name his older step | named | "Pick 149 to undo your last change there." | Q5 below |
 
 What those tests also hold ("Discard what you typed?" at an Undo that closes a form, D3413; "Not saved", D2594) keeps a test, told by a step that can still be taken. The guard's code for an Undo that changes the squadron on screen (`squadronRefusal`, rows 13 and 21) can then hardly be reached: left as a belt, not removed here.
 
@@ -34,6 +38,7 @@ What those tests also hold ("Discard what you typed?" at an Undo that closes a f
 - **Q2. Which reason comes first** when a step here can never be undone and another waits on 149? The plan: the one here.
 - **Q3. An input changed on 142 and again on 149.** On 142, Undo says "A later change touches the same thing — undo that first.", and that later one waits on 149. True, but is it enough?
 - **Q4. The View holder (rule 3).** Does any ruling want his own step taken with the other's schedule on screen?
+- **Q5. `msq-s2-u2-replay` V7.** Another admin archives Kestrel while he is signed in: not possible today in one browser (the list empties at a sign-in), so nothing is built for it; but the four tests stand. Which squadron is on screen for him then, and should `mayPick` say no to a man archived?
 
 ## Not in this job
 D4249's refusal while the new squadron has work on it; the Refresh card; [UNDO-LIST-MOVES-ON]; anything that needs another person's change to arrive or a man moved between squadrons.
