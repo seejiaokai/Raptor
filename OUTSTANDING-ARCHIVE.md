@@ -9409,3 +9409,10 @@ In Edit quals with the page scrolled down, each heading in the pinned row under 
 ### [INTIME-NOTE-LINES] Two red notes under a wave's In-time lines get a line each (his D4552, 25 Dec 26, chat 577) — OPEN, built, his look next
 **Low risk, LOOK.** Each note starts on a line of its own, not one paragraph: `onceEach` in `raptor-port/src/ui/html.ts` joins with a line break, the style keeps it (`.reporting-feedback`, `white-space:pre-line`). Tests: `raptor-port/src/ui/reportnote.test.tsx`, two failing first; `intimequiet.test.tsx` (also while typing) and `intimehide.test.tsx` now expect the line break where they expected a space (D4552).
 
+
+*Moved here 2026-12-26 by backlog-archive.mjs ([PINCH-PAGE-LEFT]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [PINCH-PAGE-LEFT] A page left in the middle of a zoom (from a code read, 23 Dec 26; not reproduced)
+**DONE 26 Dec 26, pull request 1072, live on his "merge live" (chat 598).** Real on the Leave War grid only.
+Ctrl+scroll on the Leave War and press another tab within about 0.2 seconds, or put a third finger on a tab: `finish()` in `src/ui/pinchzoom.ts` still writes the zoom, measured off a page no longer drawn, and hands what is left of the scroll to the page he went to. The Leave War's month lines and outline right themselves on return (a browser test holds it). The design is ready: `finish()` returns when its page is not drawn, so he comes back to the grid as it was; its tests first, and nothing fixed if none fails. Shared by the Leave War, Quals, the board, the OIL tab and Balances. **Place:** low; its own small check across the five.
+
